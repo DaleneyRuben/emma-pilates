@@ -13,6 +13,28 @@ export function placesLabel(booked: number, capacity: number): string {
 }
 
 /**
+ * At or under this many free places, a class row says how few are left
+ * (FIX-082; from 3 since the owner's walk of 2026-11-28).
+ */
+const fewPlaces = 3;
+
+/**
+ * A class row's places, the Client's Reservar and the Assistant's «Reservar
+ * una clase» alike: «Quedan 3 lugares» or «Queda 1 lugar» once few are left,
+ * otherwise «N de M». A full class's word («Lleno», «Completa») is the caller's.
+ */
+export function rowPlacesLabel(seats: {
+  availableSeats: number;
+  bookedCount: number;
+  capacity: number;
+}): string {
+  const { availableSeats } = seats;
+  if (availableSeats === 1) return "Queda 1 lugar";
+  if (availableSeats > 1 && availableSeats <= fewPlaces) return `Quedan ${availableSeats} lugares`;
+  return placesLabel(seats.bookedCount, seats.capacity);
+}
+
+/**
  * The next class (Rosa Emma): the solid 600 hero with the time and class in
  * large Lora, the places, and the branch and who is coming.
  */

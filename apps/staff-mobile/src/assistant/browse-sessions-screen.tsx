@@ -12,7 +12,7 @@ import {
   hasStarted,
   LoadingState,
   OtherDateSheet,
-  placesLabel,
+  rowPlacesLabel,
   QueryFailure,
   Screen,
   SectionTitle,
@@ -146,7 +146,7 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
   const dayLabel = `${dayTitle} · ${countLabel(visible.length, "clase", "clases")}`;
   const rows = rest.map((session) => {
     const exception = exceptionOf(session);
-    const places = placesLabel(session.bookedCount, session.capacity);
+    const places = rowPlacesLabel(session);
     return (
       <SessionRow
         key={session.id}
@@ -245,11 +245,11 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
             {rest.length === 0 || tablet ? <SectionTitle>{dayLabel}</SectionTitle> : null}
             {next === undefined ? null : (
               <TodayHero
-                accessibilityLabel={`${next.classTypeName} ${formatTimeRange(next.startsAt, next.endsAt)}, ${exceptionOf(next) ?? placesLabel(next.bookedCount, next.capacity)}`}
+                accessibilityLabel={`${next.classTypeName} ${formatTimeRange(next.startsAt, next.endsAt)}, ${exceptionOf(next) ?? rowPlacesLabel(next)}`}
                 detail={`${next.branchName} · ${next.trainerName}`}
                 now={now}
                 onPress={() => openSession(next)}
-                places={exceptionOf(next) ?? placesLabel(next.bookedCount, next.capacity)}
+                places={exceptionOf(next) ?? rowPlacesLabel(next)}
                 startsAt={next.startsAt}
                 testID={`session-card-${next.id}`}
                 title={`${startTime(next.startsAt, next.endsAt)} · ${next.classTypeName}`}
