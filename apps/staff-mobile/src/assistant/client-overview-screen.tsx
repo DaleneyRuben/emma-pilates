@@ -1,4 +1,9 @@
-import { useGetAssistantClientOverview, formatDateTime } from "@pilates/api-contracts";
+import {
+  formatDateTime,
+  getGetAssistantClientOverviewQueryKey,
+  getGetClientInvitationQueryKey,
+  useGetAssistantClientOverview,
+} from "@pilates/api-contracts";
 import {
   ClientFace,
   colors,
@@ -12,8 +17,11 @@ import {
   spacing,
   Text,
   OutlinedButton,
+  usePullToRefresh,
+  useRefetchOnFocus,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
+import { useMemo } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
 import { ClientContactPanel } from "../coordinator/client-contact-panel";
@@ -64,6 +72,17 @@ export function ClientOverviewScreen({
     fetcher,
     query: { refetchOnMount: "always" },
   });
+  // Owner, iPad on 1.3.0: a payment approved from another phone must show
+  // here on a pull or on coming back, as on the other Staff screens.
+  const refreshKeys = useMemo(
+    () => [
+      getGetAssistantClientOverviewQueryKey(clientId),
+      getGetClientInvitationQueryKey(clientId),
+    ],
+    [clientId],
+  );
+  useRefetchOnFocus(refreshKeys);
+  const refreshControl = usePullToRefresh(refreshKeys);
 
   // Beside the search on a tablet there is nowhere to go back to.
   const inPanel = useInClientPanel();
@@ -149,7 +168,12 @@ export function ClientOverviewScreen({
           </View>
         </View>
       </ScreenHeader>
-      <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+      <ScrollView
+        contentContainerStyle={bodyScroll.content}
+        refreshControl={refreshControl}
+        style={bodyScroll.scroll}
+        testID="client-overview-scroll"
+      >
         {pending ? (
           <PendingInvitationCard
             clientEmail={client.email}
