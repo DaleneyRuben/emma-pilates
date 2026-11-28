@@ -54,7 +54,7 @@ const session = (id: string, hoursAhead: number, availableSeats: number, left: n
   };
 };
 
-async function openBrowse(sessions: unknown[], windowDays = 7) {
+async function openBrowse(sessions: unknown[], windowDays = 7, subscription: unknown = active) {
   const screen = await render(
     <App
       runtime={createClientRuntime(
@@ -67,7 +67,7 @@ async function openBrowse(sessions: unknown[], windowDays = 7) {
               phone: null,
               referralCode: "REF-CARLA",
             }),
-          "/api/v1/clients/current/subscription": () => jsonResponse(active),
+          "/api/v1/clients/current/subscription": () => jsonResponse(subscription),
           "/api/v1/branches": () =>
             jsonResponse([{ id: "branch-centro", name: "Centro", address: "Calle Ayacucho 245" }]),
           "/api/v1/class-types": () => jsonResponse(classTypes),
@@ -118,6 +118,19 @@ describe("Client Reservar, palette B", () => {
         "Ya usaste tus clases de esta semana",
       ),
     ).toBeOnTheScreen();
+  });
+
+  // Test session (C04r): with an extra class left the week's classes being
+  // used says nothing, as the class detail does; Reservar still books.
+  it("leaves the used-week notice out while an extra class is left", async () => {
+    const screen = await openBrowse([session("s-1", 1, 7, 0)], 7, {
+      ...active,
+      subscription: { ...active.subscription, extraClasses: 1 },
+    });
+
+    expect((await screen.findAllByText("Reformer Pilates")).length).toBeGreaterThan(0);
+    expect(screen.queryByTestId("browse-week-notice")).toBeNull();
+    expect(screen.queryByText(/Ya usaste tus clases/)).toBeNull();
   });
 
   // Review of FIX-082: the count is for the chosen day's week, so a later
