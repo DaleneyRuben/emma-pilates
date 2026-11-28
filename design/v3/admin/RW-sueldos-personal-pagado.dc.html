@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Rosa Emma · Web · Dinero · Sueldos · Personal · después de pagar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&amp;family=Work+Sans:wght@400;500;600;700&amp;display=swap"><style>
+body{margin:0}
+a{color:#93615D}a:hover{color:#6E4642}
+.app{width:1440px;height:900px;overflow:hidden;position:relative;font-family:'Work Sans',sans-serif;font-size:15px;font-weight:400;line-height:1.5;color:#93615D;background:#F9E7DF;display:flex}
+.nav{width:232px;flex-shrink:0;background:#93615D;padding:28px 16px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px}
+.brand{font-family:Lora,serif;font-weight:500;font-size:22px;line-height:1.2;color:#FFFBFB;padding:0 12px 20px}
+.ni{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;font-size:16px;font-weight:600;line-height:1.35;color:#FFFBFB}
+.ni.on{background:rgba(255,251,251,.18)}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.band{background:#E7CCBF;padding:20px 36px 22px;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;align-items:center;gap:12px}
+.pill{display:flex;align-items:center;gap:10px;height:44px;padding:0 14px;border-radius:14px;background:#FFFBFB;box-sizing:border-box;font-size:14px;line-height:1.45;box-shadow:0 1px 2px rgba(147,97,93,.08),0 4px 14px rgba(147,97,93,.10)}
+.h1{font-family:Lora,serif;font-weight:500;font-size:34px;line-height:1.1}
+.sub{font-size:19px;font-weight:700;line-height:1.3}
+.body{padding:20px 36px 28px;display:flex;flex-direction:column;gap:16px}
+.seg{display:inline-flex;align-self:flex-start;flex-shrink:0;gap:4px;padding:4px;border-radius:16px;background:#FFFBFB;box-shadow:0 1px 2px rgba(147,97,93,.08),0 4px 14px rgba(147,97,93,.10)}
+.seg span{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:12px;font-size:14px;font-weight:600;white-space:nowrap}
+.seg.big span{height:40px;padding:0 16px;font-size:16px}
+.seg .on{background:#93615D;color:#FFFBFB}
+.card{background:#FFFBFB;border-radius:20px;box-shadow:0 1px 2px rgba(147,97,93,.08),0 4px 14px rgba(147,97,93,.10)}
+.period{display:inline-flex;align-items:center;gap:12px}
+.arrow{width:36px;height:36px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1.5px #93615D;background:#FFFBFB}
+.arrow.off{box-shadow:inset 0 0 0 1.5px #DAB9AB}
+.ptitle{font-family:Lora,serif;font-weight:500;font-size:22px;line-height:1.2;white-space:nowrap}
+.ulink{font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.stat{padding:14px 20px;display:flex;flex-direction:column;gap:2px}
+.k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.v{font-family:Lora,serif;font-weight:500;font-size:28px;line-height:1.15;font-variant-numeric:tabular-nums}
+.small{font-size:13px;line-height:1.45}
+.row{display:grid;grid-template-columns:240px minmax(0,1fr) 196px 168px 176px;align-items:center;gap:16px;padding:11px 20px;border-top:1px solid #F3DCD2}
+.row.th{border-top:none;padding:12px 20px 8px}
+.row.th span{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.cell{display:flex;flex-direction:column;gap:1px;min-width:0}
+.name{font-size:16px;font-weight:600;line-height:1.35}
+.amt{font-size:16px;font-weight:600;line-height:1.35;font-variant-numeric:tabular-nums}
+.st{display:inline-flex;align-items:center;align-self:flex-start;gap:6px;height:28px;padding:0 11px;border-radius:14px;font-size:13px;font-weight:700;white-space:nowrap;box-sizing:border-box}
+.st.pend{background:#93615D;color:#FFFBFB}
+.st.paid{background:#FEF6F2;box-shadow:inset 0 0 0 1.5px #CDA697}
+.st.wait{box-shadow:inset 0 0 0 1.5px #DAB9AB}
+.qr{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;white-space:nowrap}
+.qr.bad{color:#9B3B3B}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:14px;font-size:15px;font-weight:700;line-height:1;white-space:nowrap;text-decoration:none;box-sizing:border-box;justify-self:end}
+.btn.p{background:#93615D;color:#FFFBFB}
+.btn.s{background:#FFFBFB;color:#93615D;box-shadow:inset 0 0 0 1.5px #93615D}
+.btn.off{background:#FFFBFB;color:#93615D;box-shadow:inset 0 0 0 1.5px #DAB9AB;opacity:.6}
+a.btn:hover{color:#FFFBFB;background:#6E4642}
+a.btn.s:hover{color:#6E4642;background:#FEF6F2}
+.row{padding:7px 20px}.stat{padding:10px 20px}.body{gap:14px}
+</style></helmet>
+<div class="app">
+<nav class="nav" aria-label="Menú">
+<span class="brand">Emma Pilates Studio</span>
+<span class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFBFB" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z"/></svg>Inicio</span>
+<span class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFBFB" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Horario</span>
+<span class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFBFB" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.2-5 6.5-5s5.7 1.5 6.5 5M15 4.5a3.5 3.5 0 010 7M18 15c2 .6 3.2 2.2 3.6 5"/></svg>Clientas</span>
+<span class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFBFB" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4l12 5V5zM16 9a3 3 0 010 6"/></svg>Promociones</span>
+<span class="ni on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFBFB" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.5"/><path d="M6 9.5h.01M18 15.5h.01"/></svg>Dinero</span>
+<span class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFBFB" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.9-3.6 3.6-5.5 7-5.5s6.1 1.9 7 5.5"/></svg>Equipo</span>
+<span class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFBFB" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Reportes</span>
+</nav>
+<div class="main">
+<div class="band">
+<div class="top">
+<span class="pill" style="width:420px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#93615D" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><span style="font-style:italic">Buscar una clienta</span></span>
+<span style="margin-left:auto"></span>
+<span class="pill" style="font-weight:700">Todo el estudio</span>
+<span class="pill" style="padding:0 14px 0 6px"><span style="width:32px;height:32px;border-radius:16px;background:#93615D;color:#FFFBFB;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">AM</span><span style="display:flex;flex-direction:column;line-height:1.3"><span style="font-size:15px;font-weight:600">Ana Méndez</span><span style="font-size:12px">Administradora</span></span></span>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<span class="h1">Sueldos</span>
+<span class="sub">Todo el personal del mes en un solo lugar: lo que se le debe a cada una y lo que ya pagaste.</span>
+</div>
+</div>
+<div class="body">
+<div class="seg big"><span>Pagos</span><span>Caja</span><span class="on">Sueldos</span><span>Gastos</span></div>
+<div style="display:flex;align-items:center;gap:20px">
+<div class="seg"><span class="on">Personal</span><span>Pagados</span></div>
+<span style="margin-left:auto"></span>
+<span class="period"><span class="arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#93615D" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span><span class="ptitle">Noviembre de 2026</span><span class="arrow off"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#93615D" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span>
+<span class="ulink">Otro período</span>
+</div>
+<div class="card" role="status" style="display:flex;align-items:center;gap:12px;padding:12px 18px;font-size:14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#93615D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>Pagaste Bs 450 a Sofía Mercado. Le avisamos y ya lo ve en Mis pagos.</div>
+<div class="stats">
+<div class="card stat"><span class="k">Por pagar</span><span class="v">Bs 5.270</span><span class="small">3 personas</span></div>
+<div class="card stat"><span class="k">Ya pagado</span><span class="v">Bs 1.425</span><span class="small">2 personas</span></div>
+<div class="card stat"><span class="k">Se paga más adelante</span><span class="v">Bs 3.780</span><span class="small">Paula · su bono espera las renovaciones</span></div>
+</div>
+<div class="card" style="padding:4px 0 6px">
+<div class="row th"><span>Persona</span><span>Lo que se le debe</span><span>Estado</span><span>QR de cobro</span><span></span></div>
+<div class="row">
+<div class="cell"><span class="name">Daniela Ortiz</span><span class="small">Instructora</span></div>
+<div class="cell"><span class="amt">Bs 1.430</span><span class="small">22 clases</span></div>
+<span class="st pend">Por pagar</span>
+<span class="qr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#93615D" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>Listo</span>
+<span class="btn p">Pagar</span>
+</div>
+<div class="row">
+<div class="cell"><span class="name">Lucía Rojas</span><span class="small">Instructora</span></div>
+<div class="cell"><span class="amt">Bs 975</span><span class="small">15 clases</span></div>
+<span class="st paid"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#93615D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Pagado el mié 25 nov</span>
+<span class="qr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#93615D" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>Listo</span>
+<span class="btn s">Ver comprobante</span>
+</div>
+<div class="row">
+<div class="cell"><span class="name">Camila Torres</span><span class="small">Instructora</span></div>
+<div class="cell"><span class="amt">Bs 1.040</span><span class="small">16 clases</span></div>
+<span class="st pend">Por pagar</span>
+<span class="qr bad"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9B3B3B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>Tiene un problema</span>
+<span class="btn p">Pagar</span>
+</div>
+<div class="row">
+<div class="cell"><span class="name">Sofía Mercado</span><span class="small">Nutricionista</span></div>
+<div class="cell"><span class="amt">Bs 450</span><span class="small">9 evaluaciones × Bs 50</span></div>
+<span class="st paid"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#93615D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Pagado el sáb 28 nov</span>
+<span class="qr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#93615D" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>Listo</span>
+<span class="btn s">Ver comprobante</span>
+</div>
+<div class="row">
+<div class="cell"><span class="name">Valeria Suárez</span><span class="small">Asistente</span></div>
+<div class="cell"><span class="amt">Bs 2.800</span><span class="small">Sueldo mensual</span></div>
+<span class="st pend">Por pagar</span>
+<span class="qr">Sin subir</span>
+<span class="btn p">Pagar</span>
+</div>
+<div class="row">
+<div class="cell"><span class="name">Paula Vargas</span><span class="small">Coordinadora</span></div>
+<div class="cell"><span class="amt">Bs 3.780</span><span class="small">Base Bs 3.500, 6 clientas nuevas y bono</span></div>
+<span class="st wait">Se paga desde el 8 dic</span>
+<span class="qr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#93615D" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>Listo</span>
+<span class="btn off">Pagar</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

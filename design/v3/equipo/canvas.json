@@ -631,7 +631,7 @@
    "y": 10412,
    "w": 390,
    "h": 844,
-   "title": "D01 · Pagos pendientes · con pagos por confirmar y fallas abiertas"
+   "title": "D01 · Inicio de la administradora · mosaico con pendientes"
   },
   "E-D02.dc.html": {
    "x": 470,
@@ -1164,6 +1164,34 @@
    "w": 390,
    "h": 844,
    "title": "H11 · Fallas de equipos · sin fallas abiertas"
+  },
+  "E-D31.dc.html": {
+   "x": 0,
+   "y": 21424,
+   "w": 390,
+   "h": 844,
+   "title": "D31 · Sueldos del personal · por pagar, más adelante y pagado"
+  },
+  "E-D32.dc.html": {
+   "x": 470,
+   "y": 21424,
+   "w": 390,
+   "h": 844,
+   "title": "D32 · Pagar sueldo · falta el comprobante"
+  },
+  "E-D33.dc.html": {
+   "x": 940,
+   "y": 21424,
+   "w": 390,
+   "h": 844,
+   "title": "D33 · Pagar sueldo · comprobante adjunto"
+  },
+  "E-D34.dc.html": {
+   "x": 1410,
+   "y": 21424,
+   "w": 390,
+   "h": 844,
+   "title": "D34 · Sueldos del personal · después de pagar"
   }
  },
  "order": [
@@ -1331,7 +1359,11 @@
   "E-H08.dc.html",
   "E-H09.dc.html",
   "E-H10.dc.html",
-  "E-H11.dc.html"
+  "E-H11.dc.html",
+  "E-D31.dc.html",
+  "E-D32.dc.html",
+  "E-D33.dc.html",
+  "E-D34.dc.html"
  ],
  "notes": {
   "t0": {
@@ -1451,6 +1483,13 @@
    "y": 20160,
    "w": 560,
    "text": "Entrada: coordinadora en Horario (H03), administradora en Pagos → Accesos (D01): «Fallas de equipos», con «2 abiertas» solo si hay fallas abiertas. H06–H11 se dibujan con el menú de la coordinadora.\n\nPush a la administradora y a la coordinadora cuando una instructora reporta:\nTítulo «Nueva falla en Achumani»; texto «Reformer 2 · Daniela Ortiz: «La correa…»» o, por cantidad, «Balones · 1 dañado · Camila Rojas: «Uno está pinchado…»». Abre H06 en esa sucursal; en Notificaciones, grupo «Fallas de equipos».\n\nPor cantidad, la confirmación dice «¿Marcar resuelta la falla de Balones?» / «Vuelven a contar como que se pueden usar.» «Dar de baja» sigue solo en la web."
+  },
+  "t_sueldos_personal": {
+   "x": 0,
+   "y": 21164,
+   "text": "Administradora · Sueldos del personal",
+   "kind": "title1",
+   "maxW": 1800
   }
  },
  "designSystems": []
