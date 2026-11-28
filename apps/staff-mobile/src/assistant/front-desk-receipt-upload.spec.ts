@@ -1,3 +1,4 @@
+import { waitFor } from "@testing-library/react-native";
 import * as ImageManipulator from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 
@@ -47,6 +48,8 @@ describe("choosing the front-desk receipt", () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(uploading).toHaveBeenCalledWith({ localUri: "content://media/picked.jpg", progress: 0 });
+    // The re-encode starts a frame after the picked photo paints.
+    await waitFor(() => expect(finishEncoding).toBeDefined());
     finishEncoding?.();
     await expect(chosen).rejects.toThrow();
     for (const [state] of uploading.mock.calls) {
