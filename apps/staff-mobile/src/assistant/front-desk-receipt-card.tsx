@@ -4,6 +4,7 @@ import {
   Glyph,
   loadPrivateImageWithRatio,
   radii,
+  ReceiptUploadingRow,
   spacing,
   surfaces,
   Text,
@@ -58,15 +59,29 @@ export type ReceiptSource = "camera" | "library";
 export function FrontDeskReceiptCard({
   onChoose,
   receipt,
+  uploading = null,
 }: {
   onChoose: (source: ReceiptSource) => void;
   receipt: FrontDeskReceipt | null;
+  /** C10u, as in the Client app: the photo on its way up, nothing to tap. */
+  uploading?: { localUri: string; progress: number } | null;
 }) {
   const [changing, setChanging] = useState(false);
   const choose = (source: ReceiptSource) => {
     setChanging(false);
     onChoose(source);
   };
+  if (uploading !== null) {
+    return (
+      <View style={styles.uploading}>
+        <ReceiptUploadingRow
+          localUri={uploading.localUri}
+          progress={uploading.progress}
+          testID="front-desk-receipt-uploading"
+        />
+      </View>
+    );
+  }
   if (receipt === null || changing) {
     return (
       <View style={styles.choice} testID="front-desk-receipt-choice">
@@ -185,4 +200,5 @@ const styles = StyleSheet.create({
   },
   sourceLabel: { textAlign: "center" },
   sources: { flexDirection: "row", gap: spacing.smLg },
+  uploading: { ...surfaces.card, overflow: "hidden" },
 });

@@ -1,4 +1,12 @@
-import { Chevron, colors, Glyph, radii, spacing, Text } from "@pilates/mobile-core";
+import {
+  Chevron,
+  colors,
+  Glyph,
+  radii,
+  ReceiptUploadingRow,
+  spacing,
+  Text,
+} from "@pilates/mobile-core";
 import { Image, Pressable, StyleSheet, View } from "react-native";
 
 /** Where the receipt stands: none yet, uploading with its progress, or attached. */
@@ -59,33 +67,12 @@ export function ReceiptRow({
     );
   }
   if (receipt.status === "uploading") {
-    const percent = receipt.progress === undefined ? undefined : Math.round(receipt.progress * 100);
     return (
-      // A second tap does nothing while the receipt uploads.
-      <View accessibilityState={{ busy: true, disabled: true }} style={styles.row} testID={testID}>
-        {receipt.localUri === undefined ? (
-          <View style={styles.icon}>
-            <Glyph color={colors.text} name="upload" size={18} strokeWidth={1.7} />
-          </View>
-        ) : (
-          <Image source={{ uri: receipt.localUri }} style={styles.uploadingThumbnail} />
-        )}
-        <View style={styles.uploadingBody}>
-          <Text variant="titulo-fila">Subiendo comprobante</Text>
-          {percent === undefined ? null : (
-            <View
-              accessible
-              accessibilityLabel="Avance de la subida"
-              accessibilityRole="progressbar"
-              accessibilityValue={{ max: 100, min: 0, now: percent }}
-              style={styles.track}
-            >
-              <View style={[styles.fill, { width: `${percent}%` }]} />
-            </View>
-          )}
-        </View>
-        {percent === undefined ? null : <Text variant="titulo-fila">{`${percent} %`}</Text>}
-      </View>
+      <ReceiptUploadingRow
+        localUri={receipt.localUri}
+        progress={receipt.progress}
+        testID={testID}
+      />
     );
   }
   const thumbnail = (
@@ -153,7 +140,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: spacing.mdLg,
   },
-  fill: { backgroundColor: colors.text, height: "100%" },
   // Rosa Emma C10: the glyph on a 36 pt 50 disc.
   icon: {
     alignItems: "center",
@@ -187,14 +173,4 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   thumbnail: { borderRadius: radii.control, height: 50, width: 40 },
-  track: {
-    backgroundColor: colors.surfaceSubtle,
-    borderColor: colors.hairline,
-    borderRadius: 3,
-    borderWidth: 1,
-    height: 6,
-    overflow: "hidden",
-  },
-  uploadingBody: { flex: 1, gap: spacing.sm },
-  uploadingThumbnail: { borderRadius: radii.control, height: 56, width: 44 },
 });

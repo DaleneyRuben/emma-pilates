@@ -100,6 +100,8 @@ export function ConfirmCashPaymentScreen({
   const [nextStart, setNextStart] = useState(renewalStartsOn);
   const [receipt, setReceipt] = useState<FrontDeskReceipt | null>(null);
   const [photographing, setPhotographing] = useState(false);
+  // C10u: the photo on its way up; the card shows it with its progress.
+  const [uploading, setUploading] = useState<{ localUri: string; progress: number } | null>(null);
   // PAY-007: prefilled from the Client's last sale; a failed read leaves «Sin factura».
   const lastInvoice = useGetAssistantClientInvoiceData(clientId, { fetcher });
   const [invoiceEdit, setInvoiceEdit] = useState<InvoiceChoice | null>(null);
@@ -125,11 +127,12 @@ export function ConfirmCashPaymentScreen({
     setFailure(null);
     try {
       const { chooseTransferReceipt } = await loadReceiptUpload();
-      const chosen = await chooseTransferReceipt(fetcher, source);
+      const chosen = await chooseTransferReceipt(fetcher, source, setUploading);
       if (chosen !== null) setReceipt(chosen);
     } catch {
       setFailure("No pudimos subir la foto. Inténtalo de nuevo.");
     } finally {
+      setUploading(null);
       setPhotographing(false);
     }
   };
@@ -228,9 +231,16 @@ export function ConfirmCashPaymentScreen({
       ) : (
         <PrimaryButton
           busy={submitting}
-          disabled={branchId === null || receipt === null || lockedTo === "cash"}
+          disabled={
+            branchId === null || receipt === null || uploading !== null || lockedTo === "cash"
+          }
           disabledReason={
-            branchMissing ?? (receipt === null ? "Primero fotografía el comprobante" : undefined)
+            branchMissing ??
+            (uploading !== null
+              ? "Espera a que termine de subir"
+              : receipt === null
+                ? "Primero fotografía el comprobante"
+                : undefined)
           }
           label={`Confirmar ${amount} por QR`}
           onPress={() => void sendReceipt()}
@@ -261,6 +271,7 @@ export function ConfirmCashPaymentScreen({
                 <FrontDeskReceiptCard
                   onChoose={(source) => void chooseReceipt(source)}
                   receipt={receipt}
+                  uploading={uploading}
                 />
               </>
             )}
