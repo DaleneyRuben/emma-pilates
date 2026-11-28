@@ -111,6 +111,28 @@ describe('paying a Pay Statement (PostgreSQL)', () => {
       state: 'approved',
       totalCentavos: 280_000,
     });
+    // Review: a second Administrator paying the same statement with her own
+    // receipt hears it was already paid; the same receipt again is a retry.
+    await expect(
+      codeOf(
+        statements().approveStatement(
+          { statementId: statement.id, receiptImageAssetId: await receipt() },
+          admin,
+        ),
+      ),
+    ).resolves.toBe('pay_statement_already_paid');
+    const paid = await prisma.salaryPayment.findUniqueOrThrow({
+      where: { id: approved.salaryPaymentId! },
+    });
+    await expect(
+      statements().approveStatement(
+        {
+          statementId: statement.id,
+          receiptImageAssetId: paid.receiptImageAssetId!,
+        },
+        admin,
+      ),
+    ).resolves.toMatchObject({ salaryPaymentId: approved.salaryPaymentId });
     await expect(
       prisma.salaryPayment.findUniqueOrThrow({
         where: { id: approved.salaryPaymentId! },

@@ -222,7 +222,22 @@ export const createPrismaPayStatements = (
         if (statement === null) {
           throw new BackOfficeError('pay_statement_not_found');
         }
-        if (statement.state === 'APPROVED') return toView(statement);
+        if (statement.state === 'APPROVED') {
+          // The same receipt again is a retry of this payment; another one
+          // means a second Administrator paid her too (review, 2026-11-28).
+          const paid = await transaction.salaryPayment.findUnique({
+            where: { id: statement.salaryPaymentId ?? '' },
+            select: { receiptImageAssetId: true },
+          });
+          if (
+            paid !== null &&
+            paid.receiptImageAssetId !== null &&
+            paid.receiptImageAssetId === input.receiptImageAssetId
+          ) {
+            return toView(statement);
+          }
+          throw new BackOfficeError('pay_statement_already_paid');
+        }
         if (now < approvableFrom(statement)) {
           throw new BackOfficeError('pay_statement_month_open');
         }
