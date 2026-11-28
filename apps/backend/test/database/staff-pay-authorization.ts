@@ -19,4 +19,7 @@ export const staffPayAuthorizationRows = (): Record<string, MatrixRow> => ({
         effectiveFrom: `${new Date().getUTCFullYear() + 1}-01`,
       },
     }),
+  'GET /api/v1/administrator/staff-pay': administratorOnly({
+    query: '?month=2026-11',
+  }),
 });

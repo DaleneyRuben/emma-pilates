@@ -55,6 +55,9 @@ const sharedContextSlices = [
   'booking/payments/open-verified-guest-pass',
   // Finanzas asks Booking for the month's Nutritionist cost (ADR-0103).
   'booking/evaluations/nutritionist-cost',
+  // A Nutritionist's pay asks Booking for the month's Evaluations she held
+  // (owner, 2026-11-28, ADR-0103).
+  'booking/evaluations/nutritionist-month-evaluations',
   // One definition of «renovó» for the Coordinator's bonus and the KPIs
   // (owner decision 5, 2026-10-28).
   'booking/payments/plan-renewals',

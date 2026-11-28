@@ -1,3 +1,4 @@
+import type { StaffPay } from './payroll/staff-pay';
 import type { StaffSalaries } from './payroll/staff-salaries';
 import {
   BadRequestException,
@@ -48,6 +49,7 @@ export type BackOfficeOperations = {
   cashCloses: CashCloses;
   payoutQrs: PayoutQrs;
   staffSalaries: StaffSalaries;
+  staffPay: StaffPay;
 };
 
 export const idempotencyHeader = {

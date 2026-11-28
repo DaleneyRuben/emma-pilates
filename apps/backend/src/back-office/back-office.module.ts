@@ -22,6 +22,7 @@ import { createPayoutQrs } from './payout-qr/payout-qrs';
 import { createPrismaPayoutQrs } from './payout-qr/prisma-payout-qrs';
 import { createPrismaStaffSalaries } from './payroll/prisma-staff-salaries';
 import { createStaffSalaries } from './payroll/staff-salaries';
+import { createPrismaStaffPay } from './payroll/staff-pay';
 import { createPrismaPayStatements } from './payroll/prisma-pay-statements';
 import { createPrismaSalaryPayments } from './payroll/prisma-salary-payments';
 import { createPrismaSalaryReceipts } from './payroll/prisma-salary-receipts';
@@ -89,6 +90,7 @@ import type { NotificationRecorder } from '../notifications/prisma-notification-
             gateway: createPrismaPayoutQrs(prisma, recordNotification),
             now,
           }),
+          staffPay: createPrismaStaffPay(prisma, { now }),
           staffSalaries: createStaffSalaries({
             gateway: createPrismaStaffSalaries(prisma),
             now,
