@@ -80,6 +80,10 @@ export function Calendar({
   today: string;
 }) {
   const [month, setMonth] = useState(firstMonth);
+  // Each day is a seventh of the measured width, so a month never wraps at 6
+  // in a narrow or centring container (test session, iPhone 17).
+  const [gridWidth, setGridWidth] = useState<number | null>(null);
+  const columnWidth = gridWidth === null ? null : { width: gridWidth / 7 };
   const { blanks, days } = monthDays(month);
   const [year, index] = month.split("-").map(Number);
   const title = `${months[index - 1].charAt(0).toUpperCase()}${months[index - 1].slice(1)} ${year}`;
@@ -124,14 +128,18 @@ export function Calendar({
         style={styles.week}
       >
         {header.map((letter, column) => (
-          <Text key={column} style={styles.weekday} variant="pastilla">
+          <Text key={column} style={[styles.weekday, columnWidth]} variant="pastilla">
             {letter}
           </Text>
         ))}
       </View>
-      <View style={styles.grid}>
+      <View
+        onLayout={(event) => setGridWidth(event.nativeEvent.layout.width)}
+        style={styles.grid}
+        testID="calendar-grid"
+      >
         {Array.from({ length: blanks }, (_, blank) => (
-          <View key={`blank-${blank}`} style={styles.cell} testID="calendar-blank" />
+          <View key={`blank-${blank}`} style={[styles.cell, columnWidth]} testID="calendar-blank" />
         ))}
         {days.map((day) => {
           const off = isOff(day);
@@ -147,6 +155,7 @@ export function Calendar({
               onPress={() => onPressDay(day)}
               style={[
                 styles.cell,
+                columnWidth,
                 place === "inside" && styles.band,
                 place === "start" && styles.bandStart,
                 place === "end" && styles.bandEnd,
@@ -196,7 +205,7 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 22,
     borderTopLeftRadius: 22,
   },
-  calendar: { gap: spacing.sm },
+  calendar: { alignSelf: "stretch", gap: spacing.sm },
   cell: {
     alignItems: "center",
     height: cellHeight,
@@ -215,9 +224,9 @@ const styles = StyleSheet.create({
   },
   filled: { backgroundColor: colors.primary },
   flip: { transform: [{ rotate: "180deg" }] },
-  grid: { flexDirection: "row", flexWrap: "wrap" },
+  grid: { alignSelf: "stretch", flexDirection: "row", flexWrap: "wrap" },
   monthBar: { alignItems: "center", flexDirection: "row", justifyContent: "space-between" },
   today: { borderColor: colors.primary, borderWidth: 1.5 },
-  week: { flexDirection: "row" },
+  week: { alignSelf: "stretch", flexDirection: "row" },
   weekday: { textAlign: "center", width: `${100 / 7}%` },
 });
