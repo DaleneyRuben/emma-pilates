@@ -4,7 +4,7 @@ import { Chevron, colors, Glyph, spacing, Text } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { RowCard } from "../ui/card-pieces";
-import { type StatementStatus, statementStatus, statusLine } from "./pay-ledger";
+import { type StatementStatus, paidCentavos, statementStatus, statusLine } from "./pay-ledger";
 import { payPeriodHeading } from "./pay-period-heading";
 
 // Each status keeps one icon, here and on the statement screen; its words say
@@ -32,9 +32,10 @@ export function PayHistory({
         const { heading, label } = payPeriodHeading(statement);
         const status = statementStatus(statement, payments);
         const tone = statusTone[status.kind];
+        const amount = formatMoney(paidCentavos(statement, status));
         return (
           <Pressable
-            accessibilityLabel={`${label}, ${statusLine(status)}, ${formatMoney(statement.totalCentavos)}`}
+            accessibilityLabel={`${label}, ${statusLine(status)}, ${amount}`}
             accessibilityRole="button"
             key={statement.id}
             onPress={() => onOpen(statement.id)}
@@ -50,7 +51,7 @@ export function PayHistory({
                 </Text>
               </View>
             </View>
-            <Text variant="cifra">{formatMoney(statement.totalCentavos)}</Text>
+            <Text variant="cifra">{amount}</Text>
             <Chevron size={16} strokeWidth={1.5} tone="muted" />
           </Pressable>
         );

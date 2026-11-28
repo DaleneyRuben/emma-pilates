@@ -1,4 +1,4 @@
-import { formatListDate } from "@pilates/api-contracts";
+import { formatListDate, formatMoney } from "@pilates/api-contracts";
 import type { OwnSalaryPaymentDto, PayStatementDto } from "@pilates/api-contracts";
 
 import { payPeriodHeading } from "./pay-period-heading";
@@ -36,8 +36,24 @@ export function statusLine(status: StatementStatus): string {
  * E2 B: the state under the statement's total, with its real date: when an
  * open period can be approved, or when an approved one was paid.
  */
+/**
+ * What she was paid for a statement: the Administrator may pay an amount
+ * other than its total (staff payments review); otherwise the total.
+ */
+export function paidCentavos(
+  statement: Pick<PayStatementDto, "totalCentavos" | "paidAmountCentavos">,
+  status: StatementStatus,
+): number {
+  if (status.kind !== "paid") return statement.totalCentavos;
+  return status.payment?.amountCentavos ?? statement.paidAmountCentavos ?? statement.totalCentavos;
+}
+
 export function totalStateLine(
-  statement: { approvableOn?: string | null },
+  statement: {
+    approvableOn?: string | null;
+    totalCentavos?: number;
+    paidAmountCentavos?: number | null;
+  },
   status: StatementStatus,
 ): string {
   if (status.kind === "open") {
@@ -47,9 +63,18 @@ export function totalStateLine(
       : `En curso · se aprueba desde el ${formatListDate(approvableOn)}`;
   }
   if (status.kind === "unpaid") return "Aprobada · por pagar";
-  return status.payment === undefined
-    ? "Aprobada · pagada"
-    : `Aprobada · pagada el ${formatListDate(status.payment.paidOn)}`;
+  const paidLine =
+    status.payment === undefined
+      ? "Aprobada · pagada"
+      : `Aprobada · pagada el ${formatListDate(status.payment.paidOn)}`;
+  if (statement.totalCentavos === undefined) return paidLine;
+  const paid = paidCentavos(
+    { totalCentavos: statement.totalCentavos, paidAmountCentavos: statement.paidAmountCentavos },
+    status,
+  );
+  return paid === statement.totalCentavos
+    ? paidLine
+    : `${paidLine} · te pagamos ${formatMoney(paid)}`;
 }
 
 /** Payments Nómina recorded without a statement, such as one paid by hand. */
@@ -69,9 +94,15 @@ export type PaySummary = {
   receipt: OwnSalaryPaymentDto | null;
 };
 
-const classCount = (statement: PayStatementDto) => {
-  const classes = statement.lines.filter((line) => line.kind === "class").length;
-  return `${classes} ${classes === 1 ? "clase dictada" : "clases dictadas"}`;
+// What the open period counts so far: a Trainer's classes or a Nutritionist's
+// Evaluations; a monthly salary or a base counts no work (review).
+const workSoFar = (statement: PayStatementDto): string | null => {
+  const count = (kind: string) => statement.lines.filter((line) => line.kind === kind).length;
+  const classes = count("class");
+  if (classes > 0) return `${classes} ${classes === 1 ? "clase dictada" : "clases dictadas"}`;
+  const evaluations = count("evaluation");
+  if (evaluations > 0) return `${evaluations} ${evaluations === 1 ? "evaluación" : "evaluaciones"}`;
+  return null;
 };
 
 /**
@@ -103,7 +134,10 @@ export function paySummary(
     return {
       eyebrow: `En curso · ${payPeriodHeading(open).heading}`,
       centavos: open.totalCentavos,
-      note: `${classCount(open)} hasta hoy · puede cambiar hasta que administración lo apruebe.`,
+      note:
+        workSoFar(open) === null
+          ? "Puede cambiar hasta que administración lo apruebe."
+          : `${workSoFar(open)} hasta hoy · puede cambiar hasta que administración lo apruebe.`,
       receipt: null,
     };
   }
