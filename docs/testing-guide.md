@@ -85,7 +85,7 @@ numbered tests.
 | No badge after sign-out | Signing out releases this phone's push registration (`account_devices` row `logout`, even if an older session of the phone was never revoked), so nothing reaches the icon after a sign-out or a reinstall; the app icon's badge is cleared whenever nobody is signed in (Test 210) | The icon badge needs push permission and a real push to be seen |
 | Face ID switch after «Ahora no» or «No permitir» | Perfil keeps **Entrar con Face ID** (**Entrar con huella**) on a phone that supports it after «Ahora no», and turning it on asks for Face ID; where iOS refuses Face ID to the app («No permitir»), the switch stays and opens the app's Ajustes; a Face ID locked out or no longer set up says «Face ID no está disponible» (Test 211) | **Needs a native build** (`expo-local-authentication`, release 1.3.1); the Simulator never asks for the app's Face ID permission, so «No permitir» is seen only on an iPhone |
 | Booking toasts on a Plan bought over a Guest Pass | A class from the Plan bought over a spent Guest Pass confirms «Te quedan N clases en tu plan», not «Usaste tu clase gratis…», and cancelling it says «La clase volvió a tu plan · Te quedan N clases» (Test 212) | Needs the 1.3.1 app with the API from the same release; an older API leaves the app reading the Subscription in force today, as 1.3.0 did |
-| App improvements 1.3.1 | The week's classes used turns Reservar off with the reopening Monday (C04r); without a plan Inicio's rows have no lock, a class offers **Ver planes** and the evaluation shows real times with a sheet (C02b, C04c, C13b, C13b2); «Quedan N lugares» from 3 in both apps; invoice data saved once and one «Factura» switch per payment; the Staff QR receipt shows its upload and takes «Pide factura»; the Staff client overview refreshes on a pull and on return; «Mi QR de cobro» from the gallery with a problem Administration reports instead of an expiry; the Agenda heading counts only running classes and saving attendance returns to the Agenda (Test 213) | Saved invoice data and the payout QR problem need the API and their migrations from the same release (Test 213 C, H) |
+| App improvements 1.3.1 | The week's classes used turns Reservar off with the reopening Monday (C04r); without a plan Inicio's rows have no lock, a class offers **Ver planes** and the evaluation shows real times with a sheet (C02b, C04c, C13b, C13b2); «Quedan N lugares» from 3 in both apps; invoice data saved once and one «Factura» switch per payment; the Staff QR receipt shows its upload and takes «Pide factura»; the Staff client overview refreshes on a pull and on return; «Mi QR de cobro» from the gallery with a problem Administration reports instead of an expiry; the Agenda heading counts only running classes and saving attendance returns to the Agenda; the Administrator and the Coordinator see and resolve equipment faults, with a push for each new one (Test 213) | Saved invoice data and the payout QR problem need the API and their migrations from the same release (Test 213 C, H) |
 
 ## Where each designed screen is tested
 
@@ -13054,3 +13054,21 @@ J. **Saving attendance goes back to the Agenda (owner, Trainer).** Open a
    the class again shows the saved marks for a correction. With the API
    stopped, the save says «No pudimos guardar la asistencia.» and stays on
    the roster with the marks.
+K. **Equipment faults in the Staff app (owner, placement A).** With the
+   API and **worker** running, as Emma report a fault on a class (Test 82):
+   «Reformer 2», «No frena», out of service. Paola (Administrator) and
+   Carolina (Coordinator, if she has no Branches or has that one) get the
+   push «Nueva falla en Centro» / «Reformer 2 · Emma Vargas: «No frena»»
+   (a counted type reads «Balones · 2 dañados · …»); Emma does not. Tapping
+   it opens that Branch's «Fallas de equipos». Paola finds the row
+   «Fallas de equipos · N abiertas» under «Congelamientos» in Pagos ›
+   Accesos (E-D01); Carolina finds it under «Cancelar una clase» in Horario
+   (E-H03); with nothing open the row has no number. The list (E-H06) has
+   the Branch, «Abiertas · N» / «Resueltas», each fault with what was
+   written, «Reportó …» and «Fuera de servicio». A fault opens E-H07 with
+   **Marcar resuelta**; its sheet (E-H08) reads «¿Marcar resuelta la falla
+   del Reformer 2?» … **Sí, marcar resuelta** / **No, volver**; confirmed,
+   the list says «Marcamos resuelta la falla del Reformer 2.» (E-H09).
+   «Resueltas» shows «Resuelta por … · …» or «Dada de baja por …» (E-H10),
+   and an empty Branch «No hay fallas abiertas» (E-H11). «Dar de baja»
+   stays on the web.
