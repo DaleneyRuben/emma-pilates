@@ -22,10 +22,11 @@ describe("staffNotificationDestination", () => {
     ]);
   });
 
+  // E-D01: the payments to confirm open over the Administrator's home.
   it("opens the pending payments when the payment is not named", () => {
     expect(staffNotificationDestination("administrator", "payment", null)).toEqual([
       "PaymentsTab",
-      { screen: "Payments" },
+      { screen: "PendingPayments", initial: false },
     ]);
   });
 
@@ -75,5 +76,48 @@ describe("staffNotificationDestination", () => {
       { screen: "Comment", params: { feedbackId: paymentId }, initial: false },
     ]);
     expect(staffNotificationDestination("trainer", "feedback", paymentId)).toBeNull();
+  });
+
+  // Owner, 2026-11-28: the salary notices.
+  it("opens Sueldos for «Sueldos de … por pagar», for the Administrator only", () => {
+    expect(staffNotificationDestination("administrator", "staff_pay", null)).toEqual([
+      "PaymentsTab",
+      { screen: "Salaries", initial: false },
+    ]);
+    expect(staffNotificationDestination("coordinator", "staff_pay", null)).toBeNull();
+  });
+
+  it("opens the salary that became payable, or Sueldos when it is not named", () => {
+    expect(
+      staffNotificationDestination("administrator", "staff_pay_statement", "statement-1"),
+    ).toEqual([
+      "PaymentsTab",
+      { screen: "PaySalary", params: { statementId: "statement-1" }, initial: false },
+    ]);
+    expect(staffNotificationDestination("administrator", "staff_pay_statement", null)).toEqual([
+      "PaymentsTab",
+      { screen: "Salaries", initial: false },
+    ]);
+    expect(
+      staffNotificationDestination("coordinator", "staff_pay_statement", "statement-1"),
+    ).toBeNull();
+  });
+
+  it.each(["trainer", "coordinator", "nutritionist"] as const)(
+    "opens Mis pagos on its tab for the %s paid",
+    (role) => {
+      expect(staffNotificationDestination(role, "own_pay", "salary-1")).toEqual([
+        "PayTab",
+        { screen: "MyPay" },
+      ]);
+    },
+  );
+
+  it("opens Mis pagos over Perfil for the Assistant, and nothing for the Administrator", () => {
+    expect(staffNotificationDestination("assistant", "own_pay", "salary-1")).toEqual([
+      "ProfileTab",
+      { screen: "MyPay", initial: false },
+    ]);
+    expect(staffNotificationDestination("administrator", "own_pay", "salary-1")).toBeNull();
   });
 });
