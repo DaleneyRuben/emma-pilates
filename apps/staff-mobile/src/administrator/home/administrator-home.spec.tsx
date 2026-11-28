@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { StyleSheet } from "react-native";
 
 import App from "../../../App";
 import { requestedFreeze } from "../freeze-fixtures";
@@ -108,6 +109,10 @@ describe("the Administrator's home", () => {
       await screen.findByRole("button", { name: "Congelamientos, 2, Por revisar" }),
     ).toBeOnTheScreen();
     expect(await screen.findByRole("button", { name: "Facturas por subir, 1" })).toBeOnTheScreen();
+    // Test session: the count sat above the chevron; E-D01 centres it in the row.
+    expect(
+      StyleSheet.flatten(screen.getByTestId("pending-payments-invoices-pill").props.style),
+    ).toMatchObject({ alignSelf: "center" });
     expect(screen.queryByText("Cancelar una clase")).toBeNull();
     expect(screen.queryByText("Accesos")).toBeNull();
   });

@@ -216,7 +216,10 @@ export function AdministratorHomeScreen({
           <Text style={styles.rowLabel} variant="titulo-fila">
             Facturas por subir
           </Text>
-          <ExceptionPill>{invoiceCount > 0 ? String(invoiceCount) : allClearPill}</ExceptionPill>
+          {/* E-D01: the count centred on the row, beside its chevron. */}
+          <ExceptionPill style={styles.rowPill} testID="pending-payments-invoices-pill">
+            {invoiceCount > 0 ? String(invoiceCount) : allClearPill}
+          </ExceptionPill>
           <Chevron size={16} strokeWidth={1.5} tone="quiet" />
         </Pressable>
       </ScrollView>
@@ -237,6 +240,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
   },
   rowLabel: { flex: 1 },
+  rowPill: { alignSelf: "center" },
   screen: { paddingHorizontal: spacing.lg },
   totalLine: { alignItems: "baseline", flexDirection: "row", flexWrap: "wrap", gap: spacing.smLg },
 });
