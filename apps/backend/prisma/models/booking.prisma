@@ -44,6 +44,12 @@ model Client {
   referralCode        String          @unique @map("referral_code")
   // BKM-017: when she last changed her own code (one change every 30 days).
   referralCodeChangedAt DateTime?     @map("referral_code_changed_at") @db.Timestamptz(3)
+  // Follow-up 294 §3: the Invoice Data she saves once, both or neither, and
+  // whether her payments ask for the invoice by default.
+  invoiceTaxId          String?       @map("invoice_tax_id")
+  invoiceName           String?       @map("invoice_name")
+  invoiceEveryPayment   Boolean       @default(false) @map("invoice_every_payment")
+  invoiceDataUpdatedAt  DateTime?     @map("invoice_data_updated_at") @db.Timestamptz(3)
   createdAt           DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt           DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt           DateTime?       @map("deleted_at") @db.Timestamptz(3)
