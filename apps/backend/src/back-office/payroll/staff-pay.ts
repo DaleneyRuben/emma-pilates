@@ -114,7 +114,7 @@ export const createPrismaStaffPay = (
     };
     const listed = rows
       .map(({ salaryPayment, ...row }) => ({
-        statement: toView(row),
+        statement: toView({ ...row, salaryPayment }),
         role: row.staffMember.role.toLowerCase(),
         standing: staffPayStanding(
           {

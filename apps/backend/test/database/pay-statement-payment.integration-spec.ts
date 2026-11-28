@@ -143,6 +143,14 @@ describe('paying a Pay Statement (PostgreSQL)', () => {
       paidOn: new Date('2026-12-01T00:00:00.000Z'),
       staffMemberId: camila,
     });
+    // Review: her Mis pagos says what she was paid, not the statement total.
+    const own = await statements().listOwnStatements(
+      await world.principalOf('camila.rojas@example.com'),
+    );
+    expect(own.find((row) => row.id === statement.id)).toMatchObject({
+      totalCentavos: 280_000,
+      paidAmountCentavos: 285_050,
+    });
     const account = await prisma.account.findFirstOrThrow({
       where: { staffMemberId: camila },
       select: { id: true },

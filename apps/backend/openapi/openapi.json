@@ -21312,6 +21312,11 @@
             "format": "uuid",
             "nullable": true
           },
+          "paidAmountCentavos": {
+            "type": "number",
+            "nullable": true,
+            "description": "BOB centavos actually paid, which may differ from totalCentavos (owner, 2026-11-28); null until paid. Optional for older readers."
+          },
           "lines": {
             "type": "array",
             "items": {

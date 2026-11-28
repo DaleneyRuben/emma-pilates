@@ -54,6 +54,13 @@ export class PayStatementDto {
   @ApiProperty({ description: 'BOB centavos' }) totalCentavos!: number;
   @ApiProperty({ format: 'uuid', nullable: true, type: String })
   salaryPaymentId!: string | null;
+  @ApiPropertyOptional({
+    nullable: true,
+    type: Number,
+    description:
+      'BOB centavos actually paid, which may differ from totalCentavos (owner, 2026-11-28); null until paid. Optional for older readers.',
+  })
+  paidAmountCentavos?: number | null;
   @ApiProperty({ type: PayStatementLineDto, isArray: true })
   lines!: PayStatementLineDto[];
 }
