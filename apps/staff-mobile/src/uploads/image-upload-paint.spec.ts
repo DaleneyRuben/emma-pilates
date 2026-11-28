@@ -2,6 +2,8 @@ import * as FileSystem from "expo-file-system/legacy";
 import * as ImageManipulator from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 
+import { AppState } from "react-native";
+
 import { pickImage } from "./image-upload";
 
 jest.mock("expo-image-picker", () => ({
@@ -43,5 +45,33 @@ describe("picking an image", () => {
 
     expect(order).toEqual(["picked content://picked.jpg", "frame", "encode"]);
     frame.mockRestore();
+  });
+
+  // Test session, Android: the system picker closes about 0.6 s after
+  // «Done», but its promise resolves seconds later. The screen hears the
+  // return at once, so it can say «Preparando foto…» meanwhile.
+  it("says the picker returned before its result arrives", async () => {
+    const order: string[] = [];
+    let listener: ((state: string) => void) | undefined;
+    const remove = jest.fn();
+    const subscribe = jest.spyOn(AppState, "addEventListener").mockImplementation(((
+      _type: string,
+      handler: (state: string) => void,
+    ) => {
+      listener = handler;
+      return { remove };
+    }) as never);
+    jest.mocked(ImagePicker.launchImageLibraryAsync).mockImplementation(async () => {
+      listener?.("background");
+      listener?.("active");
+      order.push("resolved");
+      return { canceled: true, assets: null } as never;
+    });
+
+    await expect(pickImage({ onReturned: () => order.push("returned") })).resolves.toBeNull();
+
+    expect(order).toEqual(["returned", "resolved"]);
+    expect(remove).toHaveBeenCalled();
+    subscribe.mockRestore();
   });
 });

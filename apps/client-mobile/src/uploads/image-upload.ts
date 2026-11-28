@@ -1,4 +1,4 @@
-import { afterNextPaint } from "@pilates/mobile-core";
+import { afterNextPaint, listenForReturn } from "@pilates/mobile-core";
 import {
   createPendingUpload,
   finalizeUpload,
@@ -39,6 +39,7 @@ export const idempotency = () => ({
 export async function pickImage({
   maxEdge = uploadMaxEdge,
   onPicked,
+  onReturned,
 }: {
   maxEdge?: number;
   /**
@@ -46,12 +47,18 @@ export async function pickImage({
    * seconds on Android (a `content://` uri there): enough to draw a preview.
    */
   onPicked?: (uri: string) => void;
+  /**
+   * The picker closed and the app is back, before its result arrives
+   * (Android copies the photo first): time to say «Preparando foto…».
+   */
+  onReturned?: () => void;
 } = {}): Promise<PickedImage | null> {
+  const stopListening = listenForReturn(onReturned);
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ["images"],
     // The original, so the photo is encoded only once, by ensureAcceptedFormat.
     quality: 1,
-  });
+  }).finally(stopListening);
   const asset = result.canceled ? undefined : result.assets[0];
   if (asset === undefined) return null;
   onPicked?.(asset.uri);
