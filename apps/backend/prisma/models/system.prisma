@@ -240,6 +240,7 @@ model Account {
   uploadedPayoutQrs         StaffPayoutQr[]         @relation("StaffPayoutQrUploadedBy")
   payoutQrProblemsReported  StaffPayoutQr[]         @relation("StaffPayoutQrProblemReportedBy")
   approvedPayStatements     PayStatement[]          @relation("PayStatementApprovedBy")
+  staffSalariesCreated      StaffSalary[]           @relation("StaffSalaryCreatedBy")
   recordedExpenses          Expense[]               @relation("ExpenseRecordedBy")
   voidedExpenses            Expense[]               @relation("ExpenseVoidedBy")
   allowanceAdjustments      AllowanceAdjustment[]   @relation("AllowanceAdjustmentAuthor")

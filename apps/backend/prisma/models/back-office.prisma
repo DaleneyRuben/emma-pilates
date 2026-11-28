@@ -82,7 +82,36 @@ enum PayStatementLineKind {
   BASE             @map("base")
   NEW_CLIENT       @map("new_client")
   BONUS            @map("bonus")
+  EVALUATION       @map("evaluation")
 
+  @@schema("back_office")
+}
+
+enum StaffSalaryKind {
+  MONTHLY        @map("monthly")
+  PER_EVALUATION @map("per_evaluation")
+
+  @@schema("back_office")
+}
+
+// Owner, 2026-11-28 (staff payments): what the Administrator set, from a
+// month on, as an Assistant's monthly salary, a Coordinator's base, or a
+// Nutritionist's pay per Evaluation. One live row per person, kind and month
+// (a partial unique index in 20261128210100_staff_salaries).
+model StaffSalary {
+  id                 String          @id @default(uuid()) @db.Uuid
+  staffMemberId      String          @map("staff_member_id") @db.Uuid
+  kind               StaffSalaryKind
+  amountCentavos     Int             @map("amount_centavos")
+  effectiveFrom      DateTime        @map("effective_from") @db.Date
+  createdByAccountId String?         @map("created_by_account_id") @db.Uuid
+  createdAt          DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  deletedAt          DateTime?       @map("deleted_at") @db.Timestamptz(3)
+  staffMember        StaffMember     @relation(fields: [staffMemberId], references: [id], onDelete: Restrict)
+  createdByAccount   Account?        @relation("StaffSalaryCreatedBy", fields: [createdByAccountId], references: [id], onDelete: Restrict)
+
+  @@index([createdByAccountId])
+  @@map("staff_salaries")
   @@schema("back_office")
 }
 

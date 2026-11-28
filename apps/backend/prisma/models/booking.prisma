@@ -164,6 +164,7 @@ model StaffMember {
   salaryPayments      SalaryPayment[]
   payStatements       PayStatement[]
   payoutQrs           StaffPayoutQr[]
+  salaries            StaffSalary[]
   impersonations      ImpersonationSession[]
   acquisitionsReferred ClientAcquisition[]
   referralCodes       ReferralCode[]
