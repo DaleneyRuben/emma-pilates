@@ -86,6 +86,23 @@ const catalog: Record<string, PushPresentation> = {
   subscription_expiring: { sound: false, lockScreen: 'entry' },
   // Owner, 2026-11-28: the Administrator's reason, never an account or an amount.
   payout_qr_problem: { sound: false, lockScreen: 'entry' },
+  // Owner, 2026-11-28 (staff payments): the month and how many, never an
+  // amount; the two with an amount keep it off the lock screen (ADR-0025).
+  salaries_due: { sound: false, lockScreen: 'entry' },
+  salary_ready: {
+    sound: false,
+    lockScreen: {
+      title: 'Un sueldo listo para pagar',
+      body: 'Míralo en Sueldos del personal.',
+    },
+  },
+  salary_paid: {
+    sound: false,
+    lockScreen: {
+      title: 'Te pagamos tu sueldo',
+      body: 'Mira el detalle en Mis pagos.',
+    },
+  },
   // REL-012: names only the type and the app, never the text or the sender.
   feedback_received: { sound: false, lockScreen: 'entry' },
 };

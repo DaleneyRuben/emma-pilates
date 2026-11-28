@@ -137,6 +137,41 @@ describe('AdministratorPayStatementsController periods', () => {
     );
   });
 
+  // Owner, 2026-11-28: «Monto» and «Fecha del pago» with «Cambiar».
+  it('passes the amount and the day she chose, and refuses malformed ones', async () => {
+    const statementId = '7b0f8f8e-4d7a-4c55-9a51-2d3c5f1e9a10';
+    const receiptImageAssetId = '1f2e3d4c-5b6a-4789-8abc-def012345678';
+    approveStatement.mockResolvedValue({ ...row, state: 'approved' });
+
+    await controller.approve(bearer, statementId, {
+      receiptImageAssetId,
+      amountCentavos: 45_000,
+      paidOn: '2026-11-28',
+    });
+
+    expect(approveStatement).toHaveBeenCalledWith(
+      {
+        statementId,
+        receiptImageAssetId,
+        amountCentavos: 45_000,
+        paidOn: '2026-11-28',
+      },
+      principal,
+    );
+    await expect(
+      controller.approve(bearer, statementId, {
+        receiptImageAssetId,
+        amountCentavos: '450',
+      }),
+    ).rejects.toMatchObject({ status: 400 });
+    await expect(
+      controller.approve(bearer, statementId, {
+        receiptImageAssetId,
+        paidOn: '28/11/2026',
+      }),
+    ).rejects.toMatchObject({ status: 400 });
+  });
+
   it('leaves a missing receipt to the rule and refuses a malformed one', async () => {
     const statementId = '7b0f8f8e-4d7a-4c55-9a51-2d3c5f1e9a10';
     approveStatement.mockRejectedValue(

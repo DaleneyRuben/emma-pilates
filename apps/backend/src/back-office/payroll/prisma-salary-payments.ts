@@ -1,3 +1,5 @@
+import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
+import { salaryPaidNotice } from './salary-notices';
 import type { Prisma, PrismaClient } from '../../generated/prisma/client';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { boliviaDate } from '../../time/bolivia-time';
@@ -47,7 +49,11 @@ const toPaymentView = ({ staffMember, ...payment }: PaymentRow) => ({
 // arrived at stays outside the system (Back Office glossary).
 export const createPrismaSalaryPayments = (
   prisma: PrismaClient,
-  dependencies: { now: () => Date },
+  dependencies: {
+    now: () => Date;
+    // The paid person's «Te pagamos tu sueldo» (owner, 2026-11-28).
+    record?: NotificationRecorder;
+  },
 ) => {
   // Amounts are positive centavos and dates are Bolivia civil dates no later
   // than today (BKO-001 D12, Q2).
@@ -201,6 +207,22 @@ export const createPrismaSalaryPayments = (
                 : { receiptImageAssetId: payment.receiptImageAssetId }),
             },
           });
+          const payee = await transaction.account.findFirst({
+            where: { staffMemberId: input.staffMemberId },
+            select: { id: true },
+          });
+          if (payee !== null && dependencies.record !== undefined) {
+            await dependencies.record(
+              transaction,
+              salaryPaidNotice({
+                accountId: payee.id,
+                salaryPaymentId: payment.id,
+                amountCentavos: payment.amountCentavos,
+                month: null,
+                occurredAt: now,
+              }),
+            );
+          }
           const view = toPaymentView(payment);
           return { ...view, paidOn: civilText(view.paidOn) };
         },

@@ -27,7 +27,10 @@ import {
 } from './salary-receipt-attachment';
 import { assistantPay, nutritionistPay } from './salaried-pay';
 import type { SalariedMonthFacts } from './salaried-pay-facts';
+import { salaryPaidNotice } from './salary-notices';
+import { parsePayment } from './statement-payment';
 import { trainerPay } from './trainer-pay';
+import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
 import type { TrainerMonthFacts } from './trainer-pay-facts';
 export type CoordinatorMonthFacts = {
   coordinators: { staffMemberId: string; baseCentavos: number | null }[];
@@ -62,6 +65,8 @@ export const createPrismaPayStatements = (
       from: Date,
       until: Date,
     ) => Promise<SalariedMonthFacts>;
+    // The paid person's «Te pagamos tu sueldo» (owner, 2026-11-28).
+    record?: NotificationRecorder;
   },
 ) => {
   const draftPeriod = async (period: PayPeriod, mode: DraftMode) => {
@@ -191,12 +196,20 @@ export const createPrismaPayStatements = (
       return rows.map(toView);
     },
 
+    // Owner, 2026-11-28: the amount and the day can differ from the
+    // statement's total and today; the receipt stays required.
     approveStatement: async (
-      input: { statementId: string; receiptImageAssetId?: string },
+      input: {
+        statementId: string;
+        receiptImageAssetId?: string;
+        amountCentavos?: number;
+        paidOn?: string;
+      },
       principal: AuthenticatedPrincipal,
     ) => {
       const actor: BackOfficeActor = requireAdministrator(principal);
       const now = dependencies.now();
+      const chosen = parsePayment(input, now);
       return prisma.$transaction(async (transaction) => {
         await transaction.$queryRaw`
           SELECT "id" FROM "back_office"."pay_statements"
@@ -218,11 +231,12 @@ export const createPrismaPayStatements = (
           input.receiptImageAssetId,
         );
         await attachSalaryReceipt(transaction, actor, receiptImageAssetId, now);
-        const paidOn = boliviaDate(now);
+        const paidOn = chosen.paidOn ?? boliviaDate(now);
+        const amountCentavos = chosen.amountCentavos ?? statement.totalCentavos;
         const payment = await transaction.salaryPayment.create({
           data: {
             staffMemberId: statement.staffMemberId,
-            amountCentavos: statement.totalCentavos,
+            amountCentavos,
             paidOn,
             receiptImageAssetId,
             recordedByAccountId: actor.accountId,
@@ -249,12 +263,34 @@ export const createPrismaPayStatements = (
           branchId: null,
           metadata: {
             salaryPaymentId: payment.id,
-            amountCentavos: approved.totalCentavos,
+            amountCentavos,
+            totalCentavos: approved.totalCentavos,
             paidOn: paidOn.toISOString().slice(0, 10),
             receiptImageAssetId,
           },
           occurredAt: now,
         });
+        const payee = await transaction.account.findFirst({
+          where: { staffMemberId: statement.staffMemberId },
+          select: { id: true },
+        });
+        if (payee !== null && dependencies.record !== undefined) {
+          await dependencies.record(
+            transaction,
+            salaryPaidNotice({
+              accountId: payee.id,
+              salaryPaymentId: payment.id,
+              amountCentavos,
+              month: isWholeMonth({
+                from: statement.periodStart,
+                until: statement.periodEnd,
+              })
+                ? statement.periodStart
+                : null,
+              occurredAt: now,
+            }),
+          );
+        }
         return toView(approved);
       });
     },

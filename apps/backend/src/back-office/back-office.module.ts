@@ -48,7 +48,10 @@ import type { NotificationRecorder } from '../notifications/prisma-notification-
         const now = () => new Date();
         return {
           supplies: createPrismaSupplies(prisma, { now }),
-          salaryPayments: createPrismaSalaryPayments(prisma, { now }),
+          salaryPayments: createPrismaSalaryPayments(prisma, {
+            now,
+            record: recordNotification,
+          }),
           salaryReceipts: createPrismaSalaryReceipts(prisma),
           payStatements: createPrismaPayStatements(prisma, {
             now,
@@ -58,6 +61,7 @@ import type { NotificationRecorder } from '../notifications/prisma-notification-
               coordinatorMonthFacts(prisma, from, until),
             salariedFactsOfMonth: (from, until) =>
               salariedMonthFacts(prisma, from, until, now()),
+            record: recordNotification,
           }),
           expenses: {
             ...createPrismaExpenses(prisma, { now }),
