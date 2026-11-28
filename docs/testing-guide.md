@@ -85,7 +85,7 @@ numbered tests.
 | No badge after sign-out | Signing out releases this phone's push registration (`account_devices` row `logout`, even if an older session of the phone was never revoked), so nothing reaches the icon after a sign-out or a reinstall; the app icon's badge is cleared whenever nobody is signed in (Test 210) | The icon badge needs push permission and a real push to be seen |
 | Face ID switch after «Ahora no» or «No permitir» | Perfil keeps **Entrar con Face ID** (**Entrar con huella**) on a phone that supports it after «Ahora no», and turning it on asks for Face ID; where iOS refuses Face ID to the app («No permitir»), the switch stays and opens the app's Ajustes; a Face ID locked out or no longer set up says «Face ID no está disponible» (Test 211) | **Needs a native build** (`expo-local-authentication`, release 1.3.1); the Simulator never asks for the app's Face ID permission, so «No permitir» is seen only on an iPhone |
 | Booking toasts on a Plan bought over a Guest Pass | A class from the Plan bought over a spent Guest Pass confirms «Te quedan N clases en tu plan», not «Usaste tu clase gratis…», and cancelling it says «La clase volvió a tu plan · Te quedan N clases» (Test 212) | Needs the 1.3.1 app with the API from the same release; an older API leaves the app reading the Subscription in force today, as 1.3.0 did |
-| App improvements 1.3.1 | The week's classes used turns Reservar off with the reopening Monday (C04r); without a plan Inicio's rows have no lock, a class offers **Ver planes** and the evaluation shows real times with a sheet (C02b, C04c, C13b, C13b2); «Quedan N lugares» from 3 in both apps; invoice data saved once and one «Factura» switch per payment; the Staff QR receipt shows its upload and takes «Pide factura»; the Staff client overview refreshes on a pull and on return; «Mi QR de cobro» from the gallery with a problem Administration reports instead of an expiry (Test 213) | Saved invoice data and the payout QR problem need the API and their migrations from the same release (Test 213 C, H) |
+| App improvements 1.3.1 | The week's classes used turns Reservar off with the reopening Monday (C04r); without a plan Inicio's rows have no lock, a class offers **Ver planes** and the evaluation shows real times with a sheet (C02b, C04c, C13b, C13b2); «Quedan N lugares» from 3 in both apps; invoice data saved once and one «Factura» switch per payment; the Staff QR receipt shows its upload and takes «Pide factura»; the Staff client overview refreshes on a pull and on return; «Mi QR de cobro» from the gallery with a problem Administration reports instead of an expiry; the Agenda heading counts only running classes and saving attendance returns to the Agenda (Test 213) | Saved invoice data and the payout QR problem need the API and their migrations from the same release (Test 213 C, H) |
 
 ## Where each designed screen is tested
 
@@ -8762,8 +8762,9 @@ C. **Entrenadora.** Mi agenda (S02) opens on today, with «Entrenadora · Lunes
    de hoy**. The attendance list (S03) opens on a Palo de rosa block; before
    the class «Quién viene · N clientas» with each one's class number and
    **Tomar asistencia**, and once it starts (or on that tap) «Asistencia» with
-   **Vino** and **No vino** per Client, «Falta marcar a N clienta(s).» and a
-   toast «Asistencia guardada» (Test 187 E6); the link **Reportar una falla de
+   **Vino** and **No vino** per Client and «Falta marcar a N clienta(s).»;
+   **Guardar asistencia** goes back to the Agenda with the toast «Asistencia
+   guardada» (Test 187 E6, Test 213 J); the link **Reportar una falla de
    equipo** sits at the bottom. **Reportar una falla** (S26)
    shows one tab per kind (Reformers, Cadillacs, Mats), numbered tiles, «¿Qué
    pasó?» and a «No se puede usar» switch; sending shows «Gracias por avisar».
@@ -9411,8 +9412,9 @@ E. **At 420 px.** The day list shows the cancelled classes the same way; the
 F. **Agenda (Staff app).** Log in as the trainer of today's cancelled
    classes on the iPhone 16 Pro, the iPad and Android: the cancelled classes
    keep a muted card with a dashed edge, the class and the cause pill under
-   it, and no chevron; tapping does nothing. The title counts them («Hoy · 2
-   clases · 1 cancelada», or «Hoy · 2 canceladas» when none stands), and «Hoy
+   it, and no chevron; tapping does nothing. The title counts only the classes
+   that run («Hoy · 2 clases», or «Hoy · sin clases» when none does; Test 213
+   I), the fold below counts the cancelled ones, and «Hoy
    no tienes clases» shows only for a day with nothing at all. An older app
    build, which does not ask for `includeCancelled`, keeps showing only the
    standing classes.
@@ -9818,7 +9820,7 @@ C. **Cancelled classes on the Staff Horario (n.º 48).** As Ana, **Accesos ›
    **Horario** on that day: the class keeps its place with a dashed edge, its
    time and length muted, and «Cancelada por el estudio» («Cancelada ·
    mínimo no alcanzado» or «Serie en pausa» for the others). The heading
-   counts it apart («Martes 10 de noviembre · 5 clases · 1 cancelada»). It
+   counts only the classes that run («Martes 10 de noviembre · 5 clases»). It
    opens nothing and shows no «cupos» for Camila; **Cancelar una clase**
    does not offer it again. The Coordinator sees the same. By API,
    `GET /api/v1/sessions?…&includeCancelled=true` as staff returns it with
@@ -13041,3 +13043,14 @@ H. **Mi QR de cobro without expiry (owner, 2026-11-28).** Apply the branch's
    Notificaciones or the unread count (their rows stay). A 1.3.0 Staff build
    still uploads with its date step, and shows a reported problem as
    «Vencido».
+I. **The Agenda heading counts only the classes that run (owner, Trainer).**
+   As a Trainer with one class today and another cancelled for the minimum,
+   **Agenda** reads «HOY · 1 CLASE», never «HOY · 1 CLASE · 1 CANCELADA»;
+   the fold under it still says «1 cancelada por mínimo · Ver». With every
+   class of the day cancelled it reads «HOY · SIN CLASES» over the fold.
+J. **Saving attendance goes back to the Agenda (owner, Trainer).** Open a
+   class that has started, mark everyone and tap **Guardar asistencia**: the
+   app returns to **Agenda** with the toast «Asistencia guardada». Opening
+   the class again shows the saved marks for a correction. With the API
+   stopped, the save says «No pudimos guardar la asistencia.» and stays on
+   the roster with the marks.
