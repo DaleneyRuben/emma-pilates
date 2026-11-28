@@ -42,6 +42,32 @@ describe("staff pay wording", () => {
     expect(coordinator(["bonus"])).toBe("Base Bs 3.500 y bono");
   });
 
+  it("adds what else a Trainer is paid and leaves out a missing base", () => {
+    const trainer = (kinds: ("class" | "minimum_not_met" | "commission")[]) =>
+      owedSummary(
+        staffPayRow(
+          "t",
+          "Ema Paz",
+          "trainer",
+          kinds.map((kind) => ({ kind, detail: "", amountCentavos: 2_500 })),
+        ),
+      );
+    expect(trainer(["minimum_not_met", "minimum_not_met"])).toBe(
+      "2 canceladas por mínimo",
+    );
+    expect(trainer(["class", "class", "minimum_not_met", "commission"])).toBe(
+      "2 clases, 1 cancelada por mínimo y 1 comisión",
+    );
+    expect(trainer([])).toBe("Sin clases");
+    expect(
+      owedSummary(
+        staffPayRow("c", "Paula Vargas", "coordinator", [
+          { kind: "new_client", detail: "", amountCentavos: 5_000 },
+        ]),
+      ),
+    ).toBe("1 clienta nueva");
+  });
+
   it("counts the evaluations the Client missed only in the panel", () => {
     expect(owedSummary(sofiaMercado, { missed: true })).toBe(
       "9 evaluaciones × Bs 50 (1 no vino)",

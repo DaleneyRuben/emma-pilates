@@ -42,26 +42,47 @@ function evaluationSummary(row: StaffPayRowDto, missed: boolean): string {
   return `${base} (${noShows} ${noShows === 1 ? "no vino" : "no vinieron"})`;
 }
 
+// «Base Bs 3.500, 6 clientas nuevas y bono»: the parts with something in.
+const joined = (parts: string[]): string =>
+  parts.length <= 1
+    ? (parts[0] ?? "")
+    : `${parts.slice(0, -1).join(", ")} y ${parts.at(-1) ?? ""}`;
+
+const countOf = (
+  row: StaffPayRowDto,
+  kind: string,
+  one: string,
+  many: string,
+) => {
+  const count = linesOf(row, kind).length;
+  return count === 0 ? [] : [counted(count, one, many)];
+};
+
+function trainerSummary(row: StaffPayRowDto): string {
+  const parts = [
+    ...countOf(row, "class", "clase", "clases"),
+    ...countOf(
+      row,
+      "minimum_not_met",
+      "cancelada por mínimo",
+      "canceladas por mínimo",
+    ),
+    ...countOf(row, "commission", "comisión", "comisiones"),
+  ];
+  return parts.length === 0 ? "Sin clases" : joined(parts);
+}
+
 function coordinatorSummary(row: StaffPayRowDto): string {
-  const base = linesOf(row, "base").reduce(
-    (sum, line) => sum + line.amountCentavos,
-    0,
-  );
-  const extras = [
-    ...(linesOf(row, "new_client").length === 0
+  const base = linesOf(row, "base");
+  return joined([
+    ...(base.length === 0
       ? []
       : [
-          counted(
-            linesOf(row, "new_client").length,
-            "clienta nueva",
-            "clientas nuevas",
-          ),
+          `Base ${formatBolivianos(base.reduce((sum, line) => sum + line.amountCentavos, 0))}`,
         ]),
+    ...countOf(row, "new_client", "clienta nueva", "clientas nuevas"),
     ...(linesOf(row, "bonus").length === 0 ? [] : ["bono"]),
-  ];
-  const parts = [`Base ${formatBolivianos(base)}`, ...extras];
-  if (parts.length === 1) return parts[0] ?? "";
-  return `${parts.slice(0, -1).join(", ")} y ${parts.at(-1) ?? ""}`;
+  ]);
 }
 
 /**
@@ -74,7 +95,7 @@ export function owedSummary(
 ): string {
   switch (row.role) {
     case "trainer":
-      return counted(linesOf(row, "class").length, "clase", "clases");
+      return trainerSummary(row);
     case "nutritionist":
       return evaluationSummary(row, missed);
     case "assistant":
