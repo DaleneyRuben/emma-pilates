@@ -51,6 +51,7 @@ const refusals: Record<string, string> = {
   date_in_future: "El pago no puede tener una fecha futura.",
   invalid_back_office_value: "Revisa el monto y la fecha del pago.",
   pay_statement_month_open: "Este sueldo todavía no se puede pagar: su mes sigue abierto.",
+  pay_statement_already_paid: "Este sueldo ya estaba pagado. Vuelve a Sueldos para verlo.",
 };
 const failed = "No pudimos marcarlo como pagado. Inténtalo de nuevo.";
 

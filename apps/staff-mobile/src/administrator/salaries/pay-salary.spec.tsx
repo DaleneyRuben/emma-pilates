@@ -169,4 +169,20 @@ describe("Pagar un sueldo", () => {
     ).toBeOnTheScreen();
     expect(screen.getByRole("header", { name: "Sofía Mercado" })).toBeOnTheScreen();
   });
+
+  // Review: another Administrator paid her first; never a «Pagaste» toast.
+  it("says she was already paid when someone else paid her first", async () => {
+    const screen = await openSofia(
+      payRoutes(() => jsonResponse({ code: "pay_statement_already_paid", status: 409 }, 409))
+        .routes,
+    );
+
+    await attachReceipt(screen);
+    await fireEvent.press(screen.getByRole("button", { name: "Marcar como pagado" }));
+
+    expect(
+      await screen.findByText("Este sueldo ya estaba pagado. Vuelve a Sueldos para verlo."),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText(/Pagaste/)).toBeNull();
+  });
 });

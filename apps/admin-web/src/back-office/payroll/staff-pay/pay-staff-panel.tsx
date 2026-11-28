@@ -59,6 +59,10 @@ function failureOf(error: unknown, row: StaffPayRowDto): string {
   if (isApiError(error) && error.code === "pay_statement_month_open") {
     return `Todavía no se puede pagar: su sueldo se paga desde el ${formatListDate(row.statement.approvableOn)}.`;
   }
+  // Review: another Administrator paid her first.
+  if (isApiError(error) && error.code === "pay_statement_already_paid") {
+    return "Este sueldo ya estaba pagado. Cierra y mira Pagado.";
+  }
   return backOfficeProblem(error).message;
 }
 

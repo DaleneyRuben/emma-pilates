@@ -219,4 +219,25 @@ describe("Sueldos › Personal › Pagar", () => {
       ),
     ).toBeInTheDocument();
   });
+
+  // Review: another Administrator paid her first; never a «Pagaste» notice.
+  it("says she was already paid when someone else paid her first", async () => {
+    server.use(
+      http.post(
+        apiUrl(`${payStatementsPath}/${sofiaMercado.statement.id}/approve`),
+        () => problemResponse(409, "pay_statement_already_paid"),
+      ),
+    );
+    const { panel, user } = await openPanel("Sofía Mercado");
+
+    await attachSalaryReceipt(user, panel);
+    await user.click(
+      within(panel).getByRole("button", { name: "Pagar Bs 450" }),
+    );
+    expect(
+      await within(panel).findByText(
+        "Este sueldo ya estaba pagado. Cierra y mira Pagado.",
+      ),
+    ).toBeInTheDocument();
+  });
 });
