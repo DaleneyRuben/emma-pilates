@@ -1,3 +1,4 @@
+import { fireEvent } from "@testing-library/react-native";
 import type { AppRole, MobileRuntime } from "@pilates/mobile-core";
 import { noBiometrics } from "@pilates/mobile-core/testing";
 
@@ -82,4 +83,15 @@ export function createStaffRuntime(
     },
     ...overrides,
   };
+}
+
+/**
+ * E-D01: the Administrator's payments to confirm open from the block on her
+ * home («Por confirmar · N»), no longer on the home itself.
+ */
+export async function openPaymentsToConfirm(screen: {
+  findByTestId: (id: string, options?: object, wait?: { timeout: number }) => Promise<unknown>;
+}) {
+  const block = await screen.findByTestId("administrator-home-to-confirm", {}, { timeout: 10_000 });
+  await fireEvent.press(block as never);
 }

@@ -2,7 +2,12 @@ import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-nati
 import { boliviaCivilDate, clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
-import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
+import {
+  createStaffRuntime,
+  jsonResponse,
+  routeFetcher,
+  openPaymentsToConfirm,
+} from "../test-support";
 
 jest.setTimeout(20_000);
 
@@ -82,6 +87,7 @@ describe("A failed receipt download", () => {
       />,
     );
 
+    await openPaymentsToConfirm(screen);
     await waitFor(() => {
       expect(
         screen.getByRole("button", { name: "Revisar pago de Carla Mendoza" }),

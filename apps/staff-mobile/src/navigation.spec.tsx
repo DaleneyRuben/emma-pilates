@@ -56,7 +56,8 @@ describe("StaffNavigation", () => {
     ["trainer", "Mi agenda"],
     // E7 pick A: the Assistant opens on «Hoy», with the Client search on top.
     ["assistant", "Buscar por nombre, teléfono o correo"],
-    ["administrator", "Pagos pendientes"],
+    // E-D01: the Administrator's home is «Hoy».
+    ["administrator", "Hoy"],
     ["nutritionist", "Mi agenda"],
     ["coordinator", "Buscar clienta"],
   ] as const)("routes %s to its Staff destination", async (role, label) => {

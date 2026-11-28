@@ -21,12 +21,8 @@ import { initialWindowMetrics } from "react-native-safe-area-context";
 
 import { CancelClassScreen } from "../administrator/cancel-class-screen";
 import { CancelSessionScreen } from "../administrator/cancel-session-screen";
-import { FreezesScreen } from "../administrator/freezes-screen";
-import { PendingPaymentsScreen } from "../administrator/pending-payments-screen";
 import { InvoiceScreen } from "../invoices/invoice-screen";
 import { InvoicesScreen } from "../invoices/invoices-screen";
-import { ReviewFreezeScreen } from "../administrator/review-freeze-screen";
-import { ReviewPaymentScreen } from "../administrator/review-payment-screen";
 import { AssistantRescheduleScreen } from "../assistant/assistant-reschedule-screen";
 import { AssistantSessionDetailScreen } from "../assistant/assistant-session-detail-screen";
 import { BrowseSessionsScreen } from "../assistant/browse-sessions-screen";
@@ -60,6 +56,7 @@ import { ScheduleScreen } from "../schedule/schedule-screen";
 import { ReportFaultScreen } from "../trainer/report-fault-screen";
 import { TrainerAgendaScreen } from "../trainer/trainer-agenda-screen";
 import { TrainerRosterScreen } from "../trainer/trainer-roster-screen";
+import { administratorPaymentsScreens } from "./administrator-payments-screens";
 import { ContactsTabIcon } from "./contacts-tab-icon";
 import { StaffTabIcon, type StaffTabIconName } from "./staff-tab-icon";
 import { EquipmentFaultScreen } from "../equipment-faults/equipment-fault-screen";
@@ -315,7 +312,8 @@ export const roleNavigation: Record<StaffRole, ReturnType<typeof createStaticNav
       },
     }),
   ),
-  // Cancelar una clase, Congelamientos and Cerrar caja open from Pagos (owner, 2026-11-02).
+  // Congelamientos and Cerrar caja open from Pagos (owner, 2026-11-02);
+  // «Cancelar una clase» only from Horario since E-D01 (owner, 2026-11-28).
   administrator: createStaticNavigation(
     createBottomTabNavigator({
       ...tabConfig,
@@ -323,18 +321,7 @@ export const roleNavigation: Record<StaffRole, ReturnType<typeof createStaticNav
         PaymentsTab: {
           screen: createNativeStackNavigator({
             ...stackConfig,
-            screens: {
-              Payments: PendingPaymentsScreen,
-              ReviewPayment: ReviewPaymentScreen,
-              Freezes: FreezesScreen,
-              ReviewFreeze: ReviewFreezeScreen,
-              ...cancelClassScreens,
-              ...equipmentFaultScreens,
-              CashClose: CashCloseScreen,
-              Notifications: StaffNotificationsScreen,
-              Invoices: InvoicesScreen,
-              Invoice: InvoiceScreen,
-            },
+            screens: administratorPaymentsScreens,
           }),
           options: tabOptions("Pagos", "payments", "Payments"),
         },

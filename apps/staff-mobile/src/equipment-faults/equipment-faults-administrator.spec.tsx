@@ -50,7 +50,7 @@ describe("Fallas de equipos for the Administrator", () => {
     );
     const screen = await render(<App runtime={createStaffRuntime(fetcher, "administrator")} />);
 
-    const row = await screen.findByRole("button", { name: "Fallas de equipos, 2 abiertas" });
+    const row = await screen.findByRole("button", { name: "Fallas de equipos, 2, Abiertas" });
     await fireEvent.press(row);
 
     expect(await screen.findByTestId("equipment-faults")).toBeOnTheScreen();

@@ -136,12 +136,18 @@ async function openPendingPayments(routes: Parameters<typeof routeFetcher>[0]) {
   const screen = await render(
     <App runtime={createStaffRuntime(routeFetcher(routes), "administrator")} />,
   );
+  // E-D01: the list opens from the home's «Por confirmar» block.
   await waitFor(
     () => {
-      expect(screen.getByLabelText("Pagos pendientes")).toBeOnTheScreen();
+      expect(
+        screen.queryByTestId("administrator-home-to-confirm") ??
+          screen.getByTestId("administrator-home-all-clear"),
+      ).toBeOnTheScreen();
     },
     { timeout: 10_000 },
   );
+  const block = screen.queryByTestId("administrator-home-to-confirm");
+  if (block !== null) await fireEvent.press(block);
   return screen;
 }
 
@@ -218,10 +224,11 @@ describe("Administrator payments and Session cancellation", () => {
       expect(confirmed).toHaveBeenCalled();
       expect(screen.getByText("Pago confirmado")).toBeOnTheScreen();
     });
+    // E-D03 in the new mould: back on the home, whose block counts one less.
     await waitFor(() => {
-      expect(screen.queryByText("Carla Mendoza")).not.toBeOnTheScreen();
+      expect(screen.getByLabelText("Por confirmar · 1 · Bs 780 en total")).toBeOnTheScreen();
     });
-    expect(screen.getByText("Andrea Roca")).toBeOnTheScreen();
+    expect(screen.queryByText("Carla Mendoza")).not.toBeOnTheScreen();
     // Follow-up 225 §7: the toast stays until its × closes it.
     expect(screen.getByText("Pago confirmado")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Cerrar aviso" }));
@@ -300,6 +307,8 @@ describe("Administrator payments and Session cancellation", () => {
       },
     });
 
+    // E-D01: «Cancelar una clase» lives in Horario only.
+    await fireEvent.press(screen.getByTestId("tab-schedule"));
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "Cancelar una clase" })).toBeOnTheScreen();
     });
@@ -368,6 +377,8 @@ describe("Administrator payments and Session cancellation", () => {
         ]),
     });
 
+    // E-D01: «Cancelar una clase» lives in Horario only.
+    await fireEvent.press(screen.getByTestId("tab-schedule"));
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "Cancelar una clase" })).toBeOnTheScreen();
     });

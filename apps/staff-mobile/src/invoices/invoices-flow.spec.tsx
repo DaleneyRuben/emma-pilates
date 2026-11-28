@@ -2,7 +2,12 @@ import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react
 import { boliviaCivilDate, clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
-import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
+import {
+  createStaffRuntime,
+  jsonResponse,
+  routeFetcher,
+  openPaymentsToConfirm,
+} from "../test-support";
 
 const mockPickImage = jest.fn();
 const mockUploadImage = jest.fn();
@@ -125,6 +130,7 @@ describe("Invoices in the Staff app (FIX-044)", () => {
       />,
     );
 
+    await openPaymentsToConfirm(screen);
     await fireEvent.press(
       await screen.findByRole("button", { name: "Revisar pago de Mariana Quiroga" }),
     );

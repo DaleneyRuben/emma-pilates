@@ -127,7 +127,7 @@ describe("freeze review", () => {
   // refuse-freeze.spec.tsx.
 
   it("shows the dates, the days and where the plan end moves on their own rows", async () => {
-    const screen = await openReview(requestedFreeze, "Congelamientos, 1 por revisar");
+    const screen = await openReview(requestedFreeze, "Congelamientos, 1, Por revisar");
 
     // Walkthrough finding 52 and E9 A: the days with the dates, and where the
     // plan end would move as its own table row, its value free to wrap.
@@ -140,7 +140,11 @@ describe("freeze review", () => {
   });
 
   it("names who approved it and the new plan end", async () => {
-    const screen = await openReview(approvedFreeze, "Congelamientos", "Ver congelamiento de");
+    const screen = await openReview(
+      approvedFreeze,
+      "Congelamientos, 0, Al día",
+      "Ver congelamiento de",
+    );
 
     expect(
       screen.getByText("Aprobada por Paola Mendoza el dom 8 nov a las 10:15"),
@@ -154,7 +158,11 @@ describe("freeze review", () => {
   });
 
   it("names who refused it and keeps the plan end", async () => {
-    const screen = await openReview(refusedFreeze, "Congelamientos", "Ver congelamiento de");
+    const screen = await openReview(
+      refusedFreeze,
+      "Congelamientos, 0, Al día",
+      "Ver congelamiento de",
+    );
 
     expect(
       screen.getByText("Rechazada por Paola Mendoza el sáb 7 nov a las 18:40"),
@@ -166,7 +174,7 @@ describe("freeze review", () => {
   it("shows the stored refusal reason of a refused freeze", async () => {
     const screen = await openReview(
       { ...refusedFreeze, refusalReason: "Faltan días de aviso" },
-      "Congelamientos",
+      "Congelamientos, 0, Al día",
       "Ver congelamiento de",
     );
 
@@ -174,14 +182,18 @@ describe("freeze review", () => {
   });
 
   it("leaves the refusal reason row out when none was given", async () => {
-    const screen = await openReview(refusedFreeze, "Congelamientos", "Ver congelamiento de");
+    const screen = await openReview(
+      refusedFreeze,
+      "Congelamientos, 0, Al día",
+      "Ver congelamiento de",
+    );
 
     expect(screen.queryByText("Motivo del rechazo")).toBeNull();
   });
 
   it("leaves out the plan end when an older API does not send it", async () => {
     const { planEndsOn: _before, planEndsOnAfter: _after, ...older } = requestedFreeze;
-    const screen = await openReview(older, "Congelamientos, 1 por revisar");
+    const screen = await openReview(older, "Congelamientos, 1, Por revisar");
 
     expect(screen.getByText("Pide congelar del lun 9 al dom 15 nov (7 días)")).toBeOnTheScreen();
     expect(screen.queryByText(/vence/i)).toBeNull();

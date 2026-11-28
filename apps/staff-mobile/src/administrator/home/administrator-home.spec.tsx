@@ -1,0 +1,189 @@
+import { cleanup, fireEvent, render, within } from "@testing-library/react-native";
+import { clearMobileQueryCache } from "@pilates/mobile-core";
+
+import App from "../../../App";
+import { requestedFreeze } from "../freeze-fixtures";
+import {
+  balonesFault,
+  faultsApi,
+  reformerFault,
+  withFaults,
+} from "../../equipment-faults/equipment-faults-test-support";
+import { createStaffRuntime, jsonResponse, routeFetcher } from "../../test-support";
+import {
+  allRows,
+  homeRoutes,
+  staffPay,
+  staffPayPath,
+  today,
+} from "../salaries/salaries-test-support";
+
+jest.setTimeout(20_000);
+
+const pending = [
+  {
+    id: "payment-1",
+    clientName: "Carla Mendoza",
+    planName: "Paquete de 8 clases",
+    amountDueCentavos: 56_000,
+    submittedAt: new Date().toISOString(),
+    receiptAvailable: true,
+  },
+  {
+    id: "payment-2",
+    clientName: "Andrea Roca",
+    planName: "Paquete de 12 clases",
+    amountDueCentavos: 63_900,
+    submittedAt: new Date().toISOString(),
+    receiptAvailable: true,
+  },
+];
+
+const busyRoutes = homeRoutes({
+  "/api/v1/administrator/payments/pending": () => jsonResponse(pending),
+  "/api/v1/administrator/freezes": () =>
+    jsonResponse([requestedFreeze, { ...requestedFreeze, id: "freeze-3" }]),
+  "/api/v1/staff/invoices": () => jsonResponse({ items: [{ id: "invoice-1" }] }),
+  "/api/v1/branches": () =>
+    jsonResponse([
+      { id: "branch-centro", name: "Centro", address: "Calle Ayacucho 245" },
+      { id: "branch-equipetrol", name: "Equipetrol", address: "Av. San Martín" },
+    ]),
+  "/api/v1/cash-closes/today?branchId=branch-centro": () =>
+    jsonResponse({
+      branchId: "branch-centro",
+      businessDate: today,
+      expectedCentavos: 60_000,
+      cashPaymentCount: 2,
+      close: null,
+    }),
+  "/api/v1/cash-closes/today?branchId=branch-equipetrol": () =>
+    jsonResponse({
+      branchId: "branch-equipetrol",
+      businessDate: today,
+      expectedCentavos: 26_000,
+      cashPaymentCount: 1,
+      close: { id: "close-1" },
+    }),
+  [staffPayPath]: () => jsonResponse(staffPay(allRows)),
+});
+
+async function openHome(routes: ReturnType<typeof homeRoutes>, faults = {}) {
+  const fetcher = withFaults(routeFetcher(routes), faultsApi(faults));
+  const screen = await render(<App runtime={createStaffRuntime(fetcher, "administrator")} />);
+  await screen.findByText("Hoy");
+  return screen;
+}
+
+const busyFaults = {
+  "branch-centro": { open: [], resolved: [] },
+  "branch-equipetrol": { open: [reformerFault, balonesFault], resolved: [] },
+};
+
+// Owner, 2026-11-28 (E-D01, «Mosaico»): the Administrator's home leads with
+// what waits for her, money first; «Cancelar una clase» stays in Horario.
+describe("the Administrator's home", () => {
+  afterEach(async () => {
+    await cleanup();
+    clearMobileQueryCache();
+  });
+
+  it("shows the payments to confirm and a tile per pending kind (E-D01)", async () => {
+    const screen = await openHome(busyRoutes, busyFaults);
+
+    const block = await screen.findByRole("button", {
+      name: "Por confirmar · 2 · Bs 1.199 en total",
+    });
+    expect(within(block).getByText("Bs 1.199")).toBeOnTheScreen();
+    expect(
+      await screen.findByRole("button", { name: "Sueldos, Bs 5.720, 4 por pagar" }),
+    ).toBeOnTheScreen();
+    expect(
+      await screen.findByRole("button", { name: "Caja de hoy, Bs 860, Sin cerrar" }),
+    ).toBeOnTheScreen();
+    expect(
+      await screen.findByRole("button", { name: "Fallas de equipos, 2, Abiertas" }),
+    ).toBeOnTheScreen();
+    expect(
+      await screen.findByRole("button", { name: "Congelamientos, 2, Por revisar" }),
+    ).toBeOnTheScreen();
+    expect(await screen.findByRole("button", { name: "Facturas por subir, 1" })).toBeOnTheScreen();
+    expect(screen.queryByText("Cancelar una clase")).toBeNull();
+    expect(screen.queryByText("Accesos")).toBeNull();
+  });
+
+  it("says «Al día» on every tile with nothing pending (E-D02 in the new mould)", async () => {
+    const screen = await openHome(homeRoutes());
+
+    const allClear = await screen.findByTestId("administrator-home-all-clear");
+    expect(within(allClear).getByText("Todo al día")).toBeOnTheScreen();
+    expect(within(allClear).getByText("No hay pagos por confirmar")).toBeOnTheScreen();
+    expect(await screen.findByRole("button", { name: "Sueldos, Bs 0, Al día" })).toBeOnTheScreen();
+    expect(
+      await screen.findByRole("button", { name: "Fallas de equipos, 0, Al día" }),
+    ).toBeOnTheScreen();
+    expect(
+      await screen.findByRole("button", { name: "Congelamientos, 0, Al día" }),
+    ).toBeOnTheScreen();
+    expect(
+      await screen.findByRole("button", { name: "Facturas por subir, Al día" }),
+    ).toBeOnTheScreen();
+  });
+
+  it("reads a closed cash box as «Al día»", async () => {
+    const screen = await openHome(
+      homeRoutes({
+        "/api/v1/cash-closes/today": () =>
+          jsonResponse({
+            branchId: "branch-centro",
+            businessDate: today,
+            expectedCentavos: 86_000,
+            cashPaymentCount: 3,
+            close: { id: "close-1" },
+          }),
+      }),
+    );
+
+    expect(
+      await screen.findByRole("button", { name: "Caja de hoy, Bs 860, Al día" }),
+    ).toBeOnTheScreen();
+  });
+
+  it("opens the payments to confirm from the block", async () => {
+    const screen = await openHome(busyRoutes, busyFaults);
+
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Por confirmar · 2 · Bs 1.199 en total" }),
+    );
+
+    expect(await screen.findByTestId("pending-payment-payment-1")).toBeOnTheScreen();
+    expect(screen.getByTestId("pending-payment-payment-2")).toBeOnTheScreen();
+  });
+
+  it("opens the faults on the Branch that has them", async () => {
+    const screen = await openHome(busyRoutes, busyFaults);
+
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Fallas de equipos, 2, Abiertas" }),
+    );
+
+    expect(await screen.findByTestId("fault-issue-reformer")).toBeOnTheScreen();
+  });
+
+  it("opens Cerrar caja and Congelamientos from their tiles", async () => {
+    const screen = await openHome(busyRoutes, busyFaults);
+
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Caja de hoy, Bs 860, Sin cerrar" }),
+    );
+    expect(await screen.findByTestId("cash-close-branch-branch-centro")).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByTestId("back-bar"));
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Congelamientos, 2, Por revisar" }),
+    );
+    expect(
+      (await screen.findAllByLabelText("Revisar congelamiento de Lucía Fernández")).length,
+    ).toBeGreaterThan(0);
+  });
+});

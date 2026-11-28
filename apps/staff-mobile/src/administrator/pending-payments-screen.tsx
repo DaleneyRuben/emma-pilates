@@ -1,11 +1,9 @@
 import {
   getListPendingPaymentsQueryKey,
   useListPendingPayments,
-  useListRequestedFreezes,
   formatMoney,
 } from "@pilates/api-contracts";
 import {
-  BrandToast,
   ClientFace,
   colors,
   EmphasisCard,
@@ -19,23 +17,15 @@ import {
   Text,
   usePullToRefresh,
   useRefetchOnFocus,
-  useStickyNotice,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { ScrollView, StyleSheet, View } from "react-native";
 
-import { openLabel } from "../equipment-faults/fault-copy";
-import { useOpenFaultCount } from "../equipment-faults/use-open-fault-count";
-import { usePendingInvoiceCount } from "../invoices/invoices-screen";
-
-import { useImpersonation } from "../impersonation/impersonation-context";
 import { describeSale } from "./administrator-format";
+import { BackBar } from "../ui/back-bar";
 import { bodyScroll, RowCard } from "../ui/card-pieces";
-import { useOwnRoleLabel } from "../profile/staff-labels";
 import { useStaffFetcher } from "../staff-fetcher";
 import { PersonRow } from "../ui/person-row";
-import { PlainRow } from "../ui/plain-rows";
-import { RootHeader } from "../ui/root-header";
 
 export type PaymentsNotice =
   | "Pago confirmado"
@@ -44,97 +34,31 @@ export type PaymentsNotice =
   | `Plan programado desde el ${string}`;
 
 type PendingPaymentsNavigation = {
-  navigate: {
-    (screen: "ReviewPayment", params: { paymentId: string }): void;
-    (screen: "CancelClass" | "CashClose" | "EquipmentFaults" | "Freezes" | "Invoices"): void;
-  };
-  setParams: (params: { notice?: PaymentsNotice }) => void;
+  goBack: () => void;
+  navigate: (screen: "ReviewPayment", params: { paymentId: string }) => void;
 };
 
-export function PendingPaymentsScreen({
-  route,
-}: {
-  route: { params?: { notice?: PaymentsNotice } };
-}) {
+/**
+ * The payments to confirm, opened from the block on the Administrator's home
+ * (E-D01); confirming one goes back to the home with its toast (E-D03).
+ */
+export function PendingPaymentsScreen() {
   const navigation = useNavigation<PendingPaymentsNavigation>();
   const fetcher = useStaffFetcher();
-  // FIX-081: the person's Role, «Administradora» or «Administrador».
-  const roleLabel = useOwnRoleLabel();
   const pending = useListPendingPayments({
     fetcher,
     query: { refetchOnMount: "always" },
   });
-  const freezes = useListRequestedFreezes({ fetcher });
-  const freezeCount = freezes.data?.status === 200 ? freezes.data.data.length : 0;
-  const faultCount = useOpenFaultCount();
-  const invoiceCount = usePendingInvoiceCount();
   const queryKeys = [getListPendingPaymentsQueryKey()];
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
-  // Confirming or rejecting returns here with a toast that stays until closed
-  // or the screen changes (follow-up 225 §7).
-  const clearPaymentsNotice = () => navigation.setParams({ notice: undefined });
-  const paymentsNotice = useStickyNotice(route.params?.notice, clearPaymentsNotice);
-  // FUT-001: «Salir» or the expiry of an Impersonation lands here with its line.
-  const impersonation = useImpersonation();
-  const impersonationNotice = useStickyNotice(
-    impersonation.notice ?? undefined,
-    impersonation.clearNotice,
-  );
-  const notice = paymentsNotice ?? impersonationNotice;
-  const toast =
-    notice === null ? null : (
-      <BrandToast
-        onClose={paymentsNotice !== null ? clearPaymentsNotice : impersonation.clearNotice}
-        title={notice}
-      />
-    );
-
-  const header = (
-    <RootHeader bell eyebrow={roleLabel} label="Pagos pendientes" title="Pagos pendientes" />
-  );
-  // Owner, 2026-11-02: what used to sit in the header opens from Pagos.
-  // Rosa Emma (E-D01): the label sits inside the white card.
-  const shortcuts = (
-    <RowCard label="Accesos">
-      <PlainRow
-        label="Facturas por subir"
-        onPress={() => navigation.navigate("Invoices")}
-        testID="pending-payments-invoices"
-        value={invoiceCount > 0 ? String(invoiceCount) : undefined}
-      />
-      <PlainRow
-        label="Cancelar una clase"
-        onPress={() => navigation.navigate("CancelClass")}
-        testID="pending-payments-cancel-class"
-      />
-      <PlainRow
-        label="Congelamientos"
-        onPress={() => navigation.navigate("Freezes")}
-        testID="pending-payments-freezes"
-        value={freezeCount > 0 ? `${freezeCount} por revisar` : undefined}
-      />
-      {/* Owner, 2026-11-28 (E-D01): the open equipment faults, every Branch. */}
-      <PlainRow
-        label="Fallas de equipos"
-        onPress={() => navigation.navigate("EquipmentFaults")}
-        testID="pending-payments-equipment-faults"
-        value={openLabel(faultCount)}
-      />
-      <PlainRow
-        label="Cerrar caja"
-        onPress={() => navigation.navigate("CashClose")}
-        testID="cash-close-entry"
-      />
-    </RowCard>
-  );
+  const header = <BackBar onBack={() => navigation.goBack()} title="Pagos pendientes" />;
 
   if (pending.isPending) {
     return (
       <Screen style={styles.screen}>
         {header}
         <LoadingState label="Cargando pagos" />
-        {toast}
       </Screen>
     );
   }
@@ -146,7 +70,6 @@ export function PendingPaymentsScreen({
           label="No pudimos cargar los pagos pendientes."
           onRetry={() => void pending.refetch()}
         />
-        {toast}
       </Screen>
     );
   }
@@ -157,7 +80,6 @@ export function PendingPaymentsScreen({
 
   return (
     <Screen style={styles.screen}>
-      {/* The staff boards keep the band fixed above the scrolling body. */}
       {header}
       <ScrollView
         contentContainerStyle={bodyScroll.content}
@@ -220,9 +142,7 @@ export function PendingPaymentsScreen({
             </RowCard>
           </>
         )}
-        {shortcuts}
       </ScrollView>
-      {toast}
     </Screen>
   );
 }

@@ -30,6 +30,8 @@ const openCancelClass = async (extra: Record<string, () => Response> = {}) => {
   const screen = await render(
     <App runtime={createStaffRuntime(routeFetcher({ ...routes, ...extra }), "administrator")} />,
   );
+  // E-D01 (owner, 2026-11-28): «Cancelar una clase» lives in Horario only.
+  await fireEvent.press(await screen.findByTestId("tab-schedule", {}, { timeout: 10_000 }));
   await waitFor(() =>
     expect(screen.getByRole("button", { name: "Cancelar una clase" })).toBeOnTheScreen(),
   );

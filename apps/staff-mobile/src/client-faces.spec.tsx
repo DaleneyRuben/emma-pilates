@@ -2,7 +2,12 @@ import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/re
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../App";
-import { createStaffRuntime, jsonResponse, routeFetcher } from "./test-support";
+import {
+  createStaffRuntime,
+  jsonResponse,
+  routeFetcher,
+  openPaymentsToConfirm,
+} from "./test-support";
 
 jest.setTimeout(20_000);
 
@@ -105,6 +110,7 @@ describe("Client faces on the staff screens", () => {
     });
     const screen = await render(<App runtime={createStaffRuntime(fetcher, "administrator")} />);
 
+    await openPaymentsToConfirm(screen);
     const row = await screen.findByTestId("pending-payment-payment-1");
     await waitFor(() =>
       expect(within(row).getByLabelText("Foto de Ana Pérez")).toHaveStyle({ width: 36 }),
