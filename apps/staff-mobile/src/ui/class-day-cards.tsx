@@ -7,7 +7,7 @@ import { RowCard } from "./card-pieces";
 /**
  * A day's classes under the hero (equipo boards I01–I03, H01–H04): the
  * standing classes in one white card headed by the day's label («Hoy · 3
- * clases · 1 cancelada»), then the cancelled ones folded into their own card,
+ * clases»), then the cancelled ones folded into their own card,
  * «1 cancelada por mínimo · Ver». Opened, the cancelled rows come in a card
  * of their own above the fold. The label heads whichever card comes first, so
  * a day of only cancelled classes still says so while folded.
