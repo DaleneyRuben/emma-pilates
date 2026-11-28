@@ -12981,7 +12981,8 @@ A. **The week's classes used (C04r).** Log in as a Client whose Plan has a
    «Usarás 1 de tus N clases.» are gone. With an extra class left (a gift or
    a campaign class, Test 176), the same class still offers **Reservar esta
    clase** with no «Te quedan 0 clases esta semana» above it, and the server
-   books it.
+   books it. Reservar's notice above the days says nothing of that used
+   week either (no «Ya usaste tus clases de esa semana»).
 B. **No lock without a plan (C02b, C04c, C13b, C13b2).** As
    `mariana@example.com` (never bought) on Inicio: **Reservar una clase**
    («Mira los horarios») and **Evaluación nutricional** («Agenda tu cita»)
