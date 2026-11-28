@@ -193,4 +193,51 @@ describe('salaried pay statements (PostgreSQL)', () => {
     // The two test Nutritionists have no pay per Evaluation set.
     expect(of(deterministicId('test-nutritionist:carla'))).toBeUndefined();
   });
+
+  // Review: deactivating her before payday must not erase the month she
+  // worked; someone gone before the month began is not drafted.
+  it('keeps the last month of someone deactivated after it began', async () => {
+    const prisma = world.prisma;
+    const draft = () =>
+      createPrismaPayStatements(prisma, {
+        now: () => afterNovember,
+        factsOfMonth: () =>
+          Promise.resolve({
+            rates: {
+              classCentavos: 6_500,
+              includedStudents: 4,
+              extraStudentCentavos: 800,
+              minimumNotMetCentavos: 2_500,
+              commissionPercent: 10,
+            },
+            trainers: [],
+          }),
+        salariedFactsOfMonth: (from, until) =>
+          salariedMonthFacts(prisma, from, until, afterNovember),
+      }).draftMonth(november);
+    const camilaNovember = () =>
+      prisma.payStatement.count({
+        where: {
+          staffMemberId: camila,
+          periodStart: november,
+          deletedAt: null,
+        },
+      });
+    await draft();
+    expect(await camilaNovember()).toBe(1);
+
+    await prisma.account.updateMany({
+      where: { staffMemberId: camila },
+      data: { disabledAt: new Date('2026-12-01T14:00:00.000Z') },
+    });
+    await draft();
+    expect(await camilaNovember()).toBe(1);
+
+    await prisma.account.updateMany({
+      where: { staffMemberId: camila },
+      data: { disabledAt: new Date('2026-10-20T14:00:00.000Z') },
+    });
+    await draft();
+    expect(await camilaNovember()).toBe(0);
+  });
 });

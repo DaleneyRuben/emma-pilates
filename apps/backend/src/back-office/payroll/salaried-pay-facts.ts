@@ -1,6 +1,6 @@
 import type { PrismaClient } from '../../generated/prisma/client';
 import { nutritionistEvaluationsOfMonth } from '../../booking/evaluations/nutritionist-month-evaluations';
-import { boliviaDate } from '../../time/bolivia-time';
+import { boliviaDate, boliviaInstant } from '../../time/bolivia-time';
 import type { PaidEvaluation } from './salaried-pay';
 import { salaryInForce } from './staff-salaries';
 
@@ -54,7 +54,14 @@ export const salariedMonthFacts = async (
     where: {
       role: { in: ['ASSISTANT', 'NUTRITIONIST'] },
       deletedAt: null,
-      account: { disabledAt: null },
+      // Deactivated after the month began, she is still owed what she
+      // worked in it (review, 2026-11-28).
+      account: {
+        OR: [
+          { disabledAt: null },
+          { disabledAt: { gte: boliviaInstant(from, 0) } },
+        ],
+      },
     },
     orderBy: { createdAt: 'asc' },
     select: { id: true, role: true },
