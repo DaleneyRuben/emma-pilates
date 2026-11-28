@@ -82,7 +82,9 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
   const attaching = useRef(false);
   const [receipt, setReceipt] = useState<AttachedReceipt | null>(null);
   // Walkthrough n.º 7 (C10u): the picked photo and how far its upload got.
-  const [upload, setUpload] = useState<{ localUri: string; progress: number } | null>(null);
+  const [upload, setUpload] = useState<
+    { localUri: string; progress: number } | { preparing: true } | null
+  >(null);
   const uploading = upload !== null;
   const [viewing, setViewing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -134,6 +136,8 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
       // re-encodes it for seconds (test session, item 5).
       let localUri = "";
       const picked = await pickReceipt({
+        // Back from the picker before its photo arrives (Android copies it).
+        onReturned: () => setUpload({ preparing: true }),
         onPicked: (uri) => {
           localUri = uri;
           setUpload({ localUri, progress: 0 });

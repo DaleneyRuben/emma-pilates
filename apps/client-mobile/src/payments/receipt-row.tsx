@@ -13,6 +13,8 @@ import { Image, Pressable, StyleSheet, View } from "react-native";
 export type ReceiptState =
   | { status: "empty" }
   | { localUri?: string; progress?: number; status: "uploading" }
+  // Back from the picker, its photo not here yet (test session, Android).
+  | { preparing: true; status: "uploading" }
   | { localUri: string; status: "ready" };
 
 /** The row's state from an attached receipt and an upload in flight. */
@@ -67,6 +69,9 @@ export function ReceiptRow({
     );
   }
   if (receipt.status === "uploading") {
+    if ("preparing" in receipt) {
+      return <ReceiptUploadingRow testID={testID} title="Preparando foto…" />;
+    }
     return (
       <ReceiptUploadingRow
         localUri={receipt.localUri}
