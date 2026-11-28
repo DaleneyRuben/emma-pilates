@@ -1,0 +1,134 @@
+import type { PayStatementLineDto, StaffPayRowDto } from "@pilates/api-contracts";
+
+import {
+  moneyWithCents,
+  paidOnLabel,
+  salaryLinesRow,
+  salaryReason,
+  salarySubtitle,
+} from "./salary-format";
+
+const line = (kind: string, detail: string, amountCentavos: number) =>
+  ({ kind, detail, amountCentavos }) as PayStatementLineDto;
+
+const row = (
+  role: StaffPayRowDto["role"],
+  lines: PayStatementLineDto[],
+  extra: Partial<StaffPayRowDto> = {},
+): StaffPayRowDto =>
+  ({
+    statement: {
+      id: "statement-1",
+      staffMemberId: "staff-1",
+      staffMemberName: "Sofía Mercado",
+      month: "2026-11-01",
+      periodStart: "2026-11-01",
+      periodEnd: "2026-12-01",
+      approvableOn: "2026-12-01",
+      state: "draft",
+      totalCentavos: lines.reduce((sum, item) => sum + item.amountCentavos, 0),
+      salaryPaymentId: null,
+      lines,
+    },
+    role,
+    standing: "to_pay",
+    paidOn: null,
+    paidAmountCentavos: null,
+    hasReceipt: false,
+    payoutQr: "available",
+    ...extra,
+  }) as StaffPayRowDto;
+
+const evaluations = [
+  ...Array.from({ length: 8 }, (_, index) =>
+    line("evaluation", `mar ${index + 3} nov · Carla`, 5_000),
+  ),
+  line("evaluation", "jue 12 nov · Ana Paz · no vino", 5_000),
+];
+
+// E-D31–E-D33: what the Administrator reads of each person's month.
+describe("salary format", () => {
+  it("says why each role is owed what it is (E-D32)", () => {
+    expect(salaryReason(row("nutritionist", evaluations))).toBe("9 evaluaciones × Bs 50");
+    expect(salaryReason(row("assistant", [line("base", "Sueldo mensual", 280_000)]))).toBe(
+      "Sueldo mensual de noviembre",
+    );
+    expect(
+      salaryReason(
+        row("coordinator", [
+          line("base", "Base", 350_000),
+          ...Array.from({ length: 6 }, () => line("new_client", "Clienta", 5_000)),
+          line("bonus", "Bono de renovación", 40_000),
+        ]),
+      ),
+    ).toBe("Base Bs 3.500, 6 clientas nuevas y bono");
+    expect(
+      salaryReason(
+        row("trainer", [
+          line("class", "a", 6_500),
+          line("class", "b", 8_100),
+          line("minimum_not_met", "c", 2_500),
+          line("commission", "d", 4_500),
+        ]),
+      ),
+    ).toBe("3 clases y 1 comisión");
+  });
+
+  it("counts the lines each role can open, and none for the Assistant", () => {
+    expect(salaryLinesRow(row("nutritionist", evaluations))).toEqual({
+      label: "Evaluaciones",
+      value: "8 hechas · 1 no vino",
+    });
+    expect(salaryLinesRow(row("nutritionist", evaluations.slice(0, 2)))).toEqual({
+      label: "Evaluaciones",
+      value: "2 hechas",
+    });
+    expect(
+      salaryLinesRow(
+        row("trainer", [line("class", "a", 6_500), line("minimum_not_met", "c", 2_500)]),
+      ),
+    ).toEqual({ label: "Clases", value: "1 dictada · 1 por mínimo" });
+    expect(
+      salaryLinesRow(
+        row("coordinator", [line("base", "Base", 350_000), line("new_client", "x", 5_000)]),
+      ),
+    ).toEqual({ label: "Clientas nuevas", value: "1" });
+    expect(salaryLinesRow(row("assistant", [line("base", "Sueldo mensual", 280_000)]))).toBeNull();
+  });
+
+  it("subtitles each row by its standing (E-D31, E-D34)", () => {
+    const today = "2026-11-28";
+    expect(salarySubtitle(row("nutritionist", evaluations), today)).toEqual({
+      text: "Nutricionista",
+    });
+    expect(salarySubtitle(row("trainer", [], { payoutQr: "flagged" }), today)).toEqual({
+      text: "QR con problema",
+      icon: "alert",
+      strong: true,
+    });
+    expect(
+      salarySubtitle(
+        row("coordinator", [], {
+          standing: "later",
+          statement: { ...row("coordinator", []).statement, approvableOn: "2026-12-08" },
+        }),
+        today,
+      ),
+    ).toEqual({ text: "Desde el 8 dic", icon: "clock" });
+    expect(
+      salarySubtitle(row("trainer", [], { standing: "paid", paidOn: "2026-11-25" }), today),
+    ).toEqual({ text: "Pagado el 25 nov", icon: "check" });
+    expect(salarySubtitle(row("trainer", [], { standing: "paid", paidOn: today }), today)).toEqual({
+      text: "Pagado hoy",
+      icon: "check",
+    });
+  });
+
+  it("writes the day paid and the amount as the pay screen shows them (E-D32)", () => {
+    expect(paidOnLabel("2026-11-28", "2026-11-28")).toBe("Hoy, sáb 28 nov");
+    expect(paidOnLabel("2026-11-27", "2026-11-28")).toBe("Ayer, vie 27 nov");
+    expect(paidOnLabel("2026-11-25", "2026-11-28")).toBe("Mié 25 nov");
+    expect(moneyWithCents(45_000)).toBe("Bs 450,00");
+    expect(moneyWithCents(302_490)).toBe("Bs 3.024,90");
+  });
+});
