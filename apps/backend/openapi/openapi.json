@@ -11056,6 +11056,124 @@
         ]
       }
     },
+    "/api/v1/administrator/staff-members/{staffMemberId}/salaries": {
+      "get": {
+        "operationId": "getStaffMemberSalaries",
+        "parameters": [
+          {
+            "name": "staffMemberId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffSalariesDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "StaffSalaries"
+        ]
+      },
+      "post": {
+        "operationId": "setStaffMemberSalary",
+        "parameters": [
+          {
+            "name": "staffMemberId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetStaffSalaryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffSalariesDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "StaffSalaries"
+        ]
+      }
+    },
+    "/api/v1/administrator/staff-pay": {
+      "get": {
+        "operationId": "getStaffPay",
+        "parameters": [
+          {
+            "name": "month",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "2026-11"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffPayDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "StaffPay"
+        ]
+      }
+    },
     "/api/v1/administrator/studio-facts/recompute": {
       "post": {
         "operationId": "recomputeStudioFacts",
@@ -21125,8 +21243,10 @@
               "commission",
               "base",
               "new_client",
-              "bonus"
-            ]
+              "bonus",
+              "evaluation"
+            ],
+            "description": "evaluation (owner, 2026-11-28): one Evaluation a Nutritionist held, at her pay per Evaluation"
           },
           "detail": {
             "type": "string"
@@ -21231,6 +21351,16 @@
             "type": "string",
             "format": "uuid",
             "description": "A ready transfer_receipt upload of hers (finding 112)"
+          },
+          "amountCentavos": {
+            "type": "number",
+            "minimum": 1,
+            "description": "BOB centavos actually paid (owner, 2026-11-28); left out, the statement total"
+          },
+          "paidOn": {
+            "type": "string",
+            "format": "date",
+            "description": "The Bolivia day it was paid, not after today (owner, 2026-11-28); left out, today"
           }
         },
         "required": [
@@ -21636,6 +21766,179 @@
             "description": "«¿Qué problema tiene?», optional"
           }
         }
+      },
+      "StaffSalaryDto": {
+        "type": "object",
+        "properties": {
+          "amountCentavos": {
+            "type": "number",
+            "description": "Bs in centavos: a month, or one Evaluation"
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "example": "2026-11",
+            "description": "The first month it pays"
+          },
+          "effectiveUntil": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12",
+            "description": "The month the next amount took over; null for the current one"
+          }
+        },
+        "required": [
+          "amountCentavos",
+          "effectiveFrom",
+          "effectiveUntil"
+        ]
+      },
+      "StaffSalariesDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "monthly",
+              "per_evaluation"
+            ],
+            "description": "monthly: an Assistant’s salary or a Coordinator’s base; per_evaluation: a Nutritionist’s pay per Evaluation"
+          },
+          "history": {
+            "description": "Newest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffSalaryDto"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "history"
+        ]
+      },
+      "SetStaffSalaryDto": {
+        "type": "object",
+        "properties": {
+          "amountCentavos": {
+            "type": "number",
+            "minimum": 1
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "example": "2026-12",
+            "description": "The current month or a later one"
+          }
+        },
+        "required": [
+          "amountCentavos",
+          "effectiveFrom"
+        ]
+      },
+      "StaffPayTotalDto": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "number"
+          },
+          "totalCentavos": {
+            "type": "number",
+            "description": "BOB centavos; Pagado adds what was paid"
+          }
+        },
+        "required": [
+          "count",
+          "totalCentavos"
+        ]
+      },
+      "StaffPayRowDto": {
+        "type": "object",
+        "properties": {
+          "statement": {
+            "$ref": "#/components/schemas/PayStatementDto"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "trainer",
+              "coordinator",
+              "assistant",
+              "nutritionist"
+            ]
+          },
+          "standing": {
+            "type": "string",
+            "enum": [
+              "to_pay",
+              "later",
+              "paid"
+            ],
+            "description": "to_pay: it can be paid now; later: from its approvableOn; paid: paid in the month"
+          },
+          "paidOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "paidAmountCentavos": {
+            "type": "number",
+            "nullable": true,
+            "description": "BOB centavos"
+          },
+          "hasReceipt": {
+            "type": "boolean",
+            "description": "Its Salary Payment carries a receipt"
+          },
+          "payoutQr": {
+            "type": "string",
+            "enum": [
+              "none",
+              "available",
+              "flagged"
+            ],
+            "description": "none: no QR uploaded; flagged: the Administrator reported a problem"
+          }
+        },
+        "required": [
+          "statement",
+          "role",
+          "standing",
+          "paidOn",
+          "paidAmountCentavos",
+          "hasReceipt",
+          "payoutQr"
+        ]
+      },
+      "StaffPayDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "example": "2026-11"
+          },
+          "toPay": {
+            "$ref": "#/components/schemas/StaffPayTotalDto"
+          },
+          "later": {
+            "$ref": "#/components/schemas/StaffPayTotalDto"
+          },
+          "paid": {
+            "$ref": "#/components/schemas/StaffPayTotalDto"
+          },
+          "rows": {
+            "description": "Por pagar, then Más adelante, then Pagado (newest first)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffPayRowDto"
+            }
+          }
+        },
+        "required": [
+          "month",
+          "toPay",
+          "later",
+          "paid",
+          "rows"
+        ]
       },
       "StudioRecomputeInputDto": {
         "type": "object",
