@@ -54,5 +54,9 @@ describe("the class detail when the week's classes are used", () => {
     expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeEnabled();
     expect(screen.queryByText("Ya usaste tus clases de esta semana.")).toBeNull();
     expect(screen.queryByText(/Podrás reservar de nuevo/)).toBeNull();
+    // Test session: «Te quedan 0 clases esta semana» beside an active button
+    // read as a contradiction; the extra class books, so the 0 says nothing.
+    expect(screen.queryByTestId("session-week-notice")).toBeNull();
+    expect(screen.queryByText(/Te quedan 0 clases/)).toBeNull();
   });
 });
