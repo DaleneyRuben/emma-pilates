@@ -67,7 +67,10 @@ export function PayoutQrCard({
   report,
   staffName,
   qr,
+  compact = false,
 }: {
+  /** RW-sueldos-personal-nutricionista: the QR beside her name and links. */
+  compact?: boolean;
   /** «Avisar que el QR tiene un problema» (RW-sueldos-registrar-qr). */
   onReport?: () => void;
   /** The open report panel, drawn in place of the link (RW-sueldos-qr-avisar). */
@@ -105,30 +108,60 @@ export function PayoutQrCard({
     </TextLink>
   );
 
+  const enlarge = (
+    <TextLink onClick={() => setEnlarged(true)} className={actionClass}>
+      <Maximize2 size={16} strokeWidth={1.3} aria-hidden="true" />
+      Ampliar
+    </TextLink>
+  );
+  const reportLink =
+    report ??
+    (onReport === undefined ? null : (
+      <TextLink onClick={onReport} className={actionClass}>
+        <AlertCircle size={16} strokeWidth={1.3} aria-hidden="true" />
+        Avisar que el QR tiene un problema
+      </TextLink>
+    ));
+  const image = (size: string) => (
+    <button
+      type="button"
+      onClick={() => setEnlarged(true)}
+      className="flex-none cursor-zoom-in"
+    >
+      <img src={src} alt={label} className={cn(size, "object-contain")} />
+    </button>
+  );
+
   return (
-    <div className="flex flex-col items-center gap-2.5 rounded-tarjeta bg-superficie shadow-tarjeta p-[22px]">
-      <button
-        type="button"
-        onClick={() => setEnlarged(true)}
-        className="cursor-zoom-in"
-      >
-        <img src={src} alt={label} className="size-[190px] object-contain" />
-      </button>
-      <div className="flex justify-center gap-6">
-        <TextLink onClick={() => setEnlarged(true)} className={actionClass}>
-          <Maximize2 size={16} strokeWidth={1.3} aria-hidden="true" />
-          Ampliar
-        </TextLink>
-        {save}
-      </div>
-      <span className="text-center tipo-secundario text-texto">{label}</span>
-      {report ??
-        (onReport === undefined ? null : (
-          <TextLink onClick={onReport} className={actionClass}>
-            <AlertCircle size={16} strokeWidth={1.3} aria-hidden="true" />
-            Avisar que el QR tiene un problema
-          </TextLink>
-        ))}
+    <div
+      className={
+        compact
+          ? "flex flex-wrap items-center gap-x-[18px] gap-y-2 rounded-tarjeta px-[18px] py-3.5 inset-ring-[1.5px] inset-ring-borde"
+          : "flex flex-col items-center gap-2.5 rounded-tarjeta bg-superficie shadow-tarjeta p-[22px]"
+      }
+    >
+      {compact ? (
+        <>
+          {image("size-[104px]")}
+          <div className="flex min-w-0 flex-1 flex-col items-start">
+            <span className="tipo-titulo-fila text-texto">{label}</span>
+            {enlarge}
+            {reportLink}
+          </div>
+        </>
+      ) : (
+        <>
+          {image("size-[190px]")}
+          <div className="flex justify-center gap-6">
+            {enlarge}
+            {save}
+          </div>
+          <span className="text-center tipo-secundario text-texto">
+            {label}
+          </span>
+          {reportLink}
+        </>
+      )}
       <Dialog.Root open={enlarged} onOpenChange={setEnlarged}>
         <Dialog.Portal>
           <Dialog.Content

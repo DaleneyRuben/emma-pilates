@@ -16,6 +16,7 @@ import {
 } from "../test/payroll-fixtures";
 import { renderAdmin } from "../test/render-admin";
 import { signedInHandlers } from "../test/session-handlers";
+import { staffPay, staffPayPath } from "../test/staff-pay-fixtures";
 import { useNarrowViewport } from "../test/viewport";
 
 const renderShell = (path = "/") => renderAdmin(path);
@@ -109,6 +110,7 @@ describe("admin shell", () => {
         http.get(apiUrl("/api/v1/administrator/pay-statements"), () =>
           jsonResponse([]),
         ),
+        http.get(apiUrl(staffPayPath), () => jsonResponse(staffPay([]))),
       );
       const { user } = renderShell("/dinero/sueldos/pagados");
       await heading("Sueldos");
@@ -120,7 +122,7 @@ describe("admin shell", () => {
         within(views())
           .getAllByRole("link")
           .map((link) => link.textContent),
-      ).toEqual(["Por aprobar", "Pagados"]);
+      ).toEqual(["Personal", "Pagados"]);
       expect(
         within(views()).getByRole("link", { name: "Pagados" }),
       ).toHaveAttribute("aria-current", "page");
@@ -130,13 +132,11 @@ describe("admin shell", () => {
         ).getByRole("link", { name: "Sueldos" }),
       ).toHaveAttribute("aria-current", "page");
 
-      await user.click(
-        within(views()).getByRole("link", { name: "Por aprobar" }),
-      );
+      await user.click(within(views()).getByRole("link", { name: "Personal" }));
 
       await heading("Sueldos");
       expect(
-        within(views()).getByRole("link", { name: "Por aprobar" }),
+        within(views()).getByRole("link", { name: "Personal" }),
       ).toHaveAttribute("aria-current", "page");
     });
 

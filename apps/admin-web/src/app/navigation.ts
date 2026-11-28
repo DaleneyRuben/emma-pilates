@@ -183,7 +183,7 @@ export const destinations: readonly Destination[] = [
         label: "Sueldos",
         to: "/dinero/sueldos",
         studioWide: true,
-        viewLabel: "Por aprobar",
+        viewLabel: "Personal",
         views: [
           {
             label: "Pagados",

@@ -4,6 +4,7 @@ import { apiUrl, jsonResponse, server, useMockServer } from "../../test/msw";
 import { payrollStaffHandler } from "../../test/payroll-fixtures";
 import { renderAdmin } from "../../test/render-admin";
 import { signedInHandlers } from "../../test/session-handlers";
+import { staffPay, staffPayPath } from "../../test/staff-pay-fixtures";
 
 const statementsPath = "/api/v1/administrator/pay-statements";
 
@@ -27,10 +28,12 @@ describe("the pay period picker", () => {
   useMockServer();
   const asked: URLSearchParams[] = [];
   const drafted: URLSearchParams[] = [];
+  const months: string[] = [];
 
   beforeEach(() => {
     asked.length = 0;
     drafted.length = 0;
+    months.length = 0;
     server.use(...signedInHandlers(), payrollStaffHandler());
     server.use(
       http.get(apiUrl(statementsPath), ({ request }) => {
@@ -41,22 +44,25 @@ describe("the pay period picker", () => {
         drafted.push(new URL(request.url).searchParams);
         return jsonResponse({ drafted: 1 });
       }),
+      http.get(apiUrl(staffPayPath), ({ request }) => {
+        months.push(new URL(request.url).searchParams.get("month") ?? "");
+        return jsonResponse(staffPay([]));
+      }),
     );
   });
 
   const lastAsked = () => Object.fromEntries(asked[asked.length - 1] ?? []);
 
-  it("opens on the month and asks for it, as before", async () => {
+  // Owner, 2026-11-28: a month is Sueldos › Personal (RW-sueldos-personal).
+  it("opens on the month and asks Personal for it", async () => {
     renderAdmin("/dinero/sueldos?month=2026-09");
 
     expect(
       await screen.findByRole("button", { name: "Mes anterior" }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("radio")).not.toBeInTheDocument();
-    expect(
-      await screen.findByRole("heading", { name: "Emma Vargas" }),
-    ).toBeInTheDocument();
-    expect(lastAsked()).toEqual({ month: "2026-09" });
+    await waitFor(() => expect(months).toEqual(["2026-09"]));
+    expect(asked).toHaveLength(0);
     expect(screen.getByText("Septiembre de 2026")).toBeInTheDocument();
   });
 
@@ -134,6 +140,6 @@ describe("the pay period picker", () => {
       screen.getByRole("button", { name: "Volver a calcular" }),
     ).toBeDisabled();
     await user.click(screen.getByRole("button", { name: "Volver al mes" }));
-    await waitFor(() => expect(lastAsked()).toEqual({ month: "2026-09" }));
+    await waitFor(() => expect(months).toEqual(["2026-09"]));
   });
 });

@@ -1,4 +1,9 @@
-import { formatListDate, type StaffPayRowDto } from "@pilates/api-contracts";
+import {
+  formatListDate,
+  staffRoleLabel,
+  type StaffMemberDto,
+  type StaffPayRowDto,
+} from "@pilates/api-contracts";
 import { formatBolivianos } from "../../../lib/money";
 
 const counted = (count: number, one: string, many: string) =>
@@ -122,3 +127,13 @@ export function laterNote(rows: StaffPayRowDto[]): string {
       : `se paga desde el ${shortDay(only.statement.approvableOn)}`;
   return `${names[0] ?? ""} · ${why}`;
 }
+
+/** Her Role in her gender (FIX-081), from the staff list once it loads. */
+export const roleOf = (
+  row: StaffPayRowDto,
+  staff: StaffMemberDto[] | undefined,
+): string =>
+  staffRoleLabel(
+    row.role,
+    staff?.find((member) => member.id === row.statement.staffMemberId)?.gender,
+  );

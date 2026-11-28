@@ -1,0 +1,218 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import { http } from "msw";
+import { boliviaToday, formatCivilDate } from "../../../lib/bolivia-time";
+import {
+  apiUrl,
+  jsonResponse,
+  problemResponse,
+  server,
+  useMockServer,
+} from "../../../test/msw";
+import { payrollStaffHandler } from "../../../test/payroll-fixtures";
+import { renderAdmin } from "../../../test/render-admin";
+import {
+  attachSalaryReceipt,
+  salaryReceiptHandlers,
+} from "../../../test/salary-receipt-upload";
+import { signedInHandlers } from "../../../test/session-handlers";
+import {
+  november,
+  payStatementsPath,
+  sofiaMercado,
+  staffPay,
+  staffPayPath,
+  valeria,
+} from "../../../test/staff-pay-fixtures";
+import { uploadedAssetId } from "../../../test/upload-fixtures";
+
+const qrHandler = (staffMemberId: string) =>
+  http.get(
+    apiUrl(`/api/v1/administrator/staff-members/${staffMemberId}/payout-qr`),
+    () =>
+      jsonResponse({
+        payoutQr: {
+          id: `qr-${staffMemberId}`,
+          uploadedAt: "2026-11-20T15:00:00.000Z",
+          problem: null,
+          validUntil: "2026-11-20",
+          standing: "valid",
+          imageUrl: `/api/v1/administrator/payout-qrs/qr-${staffMemberId}/image`,
+        },
+      }),
+  );
+
+const openPanel = async (name: string) => {
+  const rendered = renderAdmin("/dinero/sueldos?month=2026-11");
+  await rendered.user.click(
+    await screen.findByRole("button", { name: `Pagar a ${name}` }),
+  );
+  const panel = await screen.findByRole("dialog", { name: `Pagar a ${name}` });
+  return { ...rendered, panel };
+};
+
+// Owner, 2026-11-28 (RW-sueldos-personal-nutricionista): one panel pays
+// any Role: what she is owed, her QR, the amount and day, and the receipt.
+describe("Sueldos › Personal › Pagar", () => {
+  useMockServer();
+  const paid: unknown[] = [];
+  beforeEach(() => {
+    paid.length = 0;
+    server.use(
+      ...signedInHandlers(),
+      payrollStaffHandler(),
+      ...salaryReceiptHandlers(),
+      http.get(apiUrl(staffPayPath), () =>
+        jsonResponse(
+          paid.length === 0
+            ? november()
+            : staffPay([
+                {
+                  ...sofiaMercado,
+                  statement: {
+                    ...sofiaMercado.statement,
+                    state: "approved",
+                    salaryPaymentId: "pay-sofia",
+                  },
+                  standing: "paid",
+                  paidOn: boliviaToday(),
+                  paidAmountCentavos: 40_000,
+                  hasReceipt: true,
+                },
+              ]),
+        ),
+      ),
+      http.post(
+        apiUrl(`${payStatementsPath}/${sofiaMercado.statement.id}/approve`),
+        async ({ request }) => {
+          paid.push(await request.json());
+          return jsonResponse({
+            ...sofiaMercado.statement,
+            state: "approved",
+            salaryPaymentId: "pay-sofia",
+          });
+        },
+      ),
+    );
+    // After the signed-in defaults, which answer «no QR» for everyone.
+    server.use(
+      qrHandler(sofiaMercado.statement.staffMemberId),
+      qrHandler(valeria.statement.staffMemberId),
+    );
+  });
+
+  it("shows what the Nutritionist is owed, her evaluations and her QR", async () => {
+    const { panel, user } = await openPanel("Sofía Mercado");
+
+    expect(
+      within(panel).getByText("Nutricionista · Noviembre de 2026"),
+    ).toBeInTheDocument();
+    const owed = within(panel).getByRole("region", {
+      name: "Lo que se le debe",
+    });
+    expect(within(owed).getByText("Bs 450")).toBeInTheDocument();
+    expect(
+      within(owed).getByText("9 evaluaciones × Bs 50 (1 no vino)"),
+    ).toBeInTheDocument();
+    expect(
+      within(owed).getByText("jue 5 nov · Mariana Paz · no vino"),
+    ).toBeInTheDocument();
+    expect(within(owed).queryByText(/Inés Gil/)).not.toBeInTheDocument();
+    await user.click(
+      within(owed).getByRole("button", { name: "Ver las 9 evaluaciones" }),
+    );
+    expect(within(owed).getByText("lun 23 nov · Inés Gil")).toBeInTheDocument();
+
+    expect(
+      await within(panel).findByRole("img", {
+        name: "QR de cobro de Sofía Mercado",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(panel).getByRole("button", {
+        name: "Avisar que el QR tiene un problema",
+      }),
+    ).toBeInTheDocument();
+
+    expect(within(panel).getByLabelText("Monto")).toHaveValue("450,00");
+    expect(within(panel).getByLabelText("Fecha")).toHaveValue(
+      formatCivilDate(boliviaToday()),
+    );
+    expect(
+      within(panel).getByText(
+        "Calculado: 9 evaluaciones × Bs 50. Puedes cambiarlo.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(panel).getByRole("button", { name: "Pagar Bs 450" }),
+    ).toBeDisabled();
+    expect(
+      within(panel).getByText("Sofía recibe un aviso y lo ve en Mis pagos."),
+    ).toBeInTheDocument();
+  });
+
+  it("pays the amount typed with the receipt and says so", async () => {
+    const { panel, user } = await openPanel("Sofía Mercado");
+
+    await attachSalaryReceipt(user, panel);
+    await user.clear(within(panel).getByLabelText("Monto"));
+    await user.type(within(panel).getByLabelText("Monto"), "400");
+    await user.click(
+      within(panel).getByRole("button", { name: "Pagar Bs 400" }),
+    );
+
+    await waitFor(() => expect(paid).toHaveLength(1));
+    expect(paid[0]).toEqual({
+      receiptImageAssetId: uploadedAssetId,
+      amountCentavos: 40_000,
+      paidOn: boliviaToday(),
+    });
+    expect(
+      await screen.findByText(
+        "Pagaste Bs 400 a Sofía Mercado. Le avisamos y ya lo ve en Mis pagos.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("dialog", { name: "Pagar a Sofía Mercado" }),
+    ).not.toBeInTheDocument();
+    const row = await screen.findByRole("row", { name: /^Sofía Mercado/ });
+    expect(
+      await within(row).findByRole("button", {
+        name: "Ver comprobante de Sofía Mercado",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("pays an Assistant in the same panel, by her monthly salary", async () => {
+    const { panel } = await openPanel("Valeria Suárez");
+
+    expect(
+      within(panel).getByText("Asistente · Noviembre de 2026"),
+    ).toBeInTheDocument();
+    expect(
+      within(panel).getByText("Calculado: sueldo mensual. Puedes cambiarlo."),
+    ).toBeInTheDocument();
+    expect(
+      within(panel).getByRole("button", { name: "Pagar Bs 2.800" }),
+    ).toBeDisabled();
+  });
+
+  it("explains a refusal instead of a bare failure", async () => {
+    server.use(
+      http.post(
+        apiUrl(`${payStatementsPath}/${sofiaMercado.statement.id}/approve`),
+        () => problemResponse(409, "pay_statement_month_open"),
+      ),
+    );
+    const { panel, user } = await openPanel("Sofía Mercado");
+
+    await attachSalaryReceipt(user, panel);
+    await user.click(
+      within(panel).getByRole("button", { name: "Pagar Bs 450" }),
+    );
+    expect(
+      await within(panel).findByText(
+        "Todavía no se puede pagar: su sueldo se paga desde el mar 1 dic.",
+      ),
+    ).toBeInTheDocument();
+  });
+});

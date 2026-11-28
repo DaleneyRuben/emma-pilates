@@ -68,7 +68,9 @@ describe("the Coordinator's pay statement", () => {
         });
       }),
     );
-    const { user } = renderAdmin("/dinero/sueldos?month=2025-12");
+    const { user } = renderAdmin(
+      "/dinero/sueldos?month=2025-12&period=range&from=2025-12-01&to=2025-12-31",
+    );
 
     expect(
       await screen.findByRole("heading", { name: "Carolina Rivas" }),
@@ -84,14 +86,18 @@ describe("the Coordinator's pay statement", () => {
     await waitFor(() => expect(approved).toBe(1));
     // FIX-084: once approved she leaves Por aprobar for Pagados.
     expect(
-      await screen.findByText(/^Diciembre de 2025: todos los sueldos/),
+      await screen.findByText(
+        /^Del lun 1 dic al mié 31 dic: todos los sueldos/,
+      ),
     ).toBeInTheDocument();
     expect(screen.queryByText("Aprobado")).not.toBeInTheDocument();
   });
 
   it("sends the Coordinator back to Horario", async () => {
     server.use(...coordinatorHandlers());
-    const { router } = renderAdmin("/dinero/sueldos?month=2025-12");
+    const { router } = renderAdmin(
+      "/dinero/sueldos?month=2025-12&period=range&from=2025-12-01&to=2025-12-31",
+    );
 
     expect(
       await screen.findByRole("heading", { level: 1, name: "Horario" }),
@@ -114,7 +120,9 @@ describe("the Coordinator's pay statement", () => {
         problemResponse(403, "back_office_access_denied"),
       ),
     );
-    renderAdmin("/dinero/sueldos?month=2025-12");
+    renderAdmin(
+      "/dinero/sueldos?month=2025-12&period=range&from=2025-12-01&to=2025-12-31",
+    );
     expect(await screen.findByRole("alert")).toBeInTheDocument();
   });
 });

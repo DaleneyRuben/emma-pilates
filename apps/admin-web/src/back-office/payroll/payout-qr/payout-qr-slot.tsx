@@ -37,9 +37,11 @@ const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
 export function PayoutQrSlot({
   staffMemberId,
   staffName,
+  compact = false,
 }: {
   staffMemberId: string;
   staffName: string;
+  compact?: boolean;
 }) {
   const options = payoutQrQueryOptions(staffMemberId);
   const qr = useQuery(options);
@@ -67,7 +69,7 @@ export function PayoutQrSlot({
     return (
       <div
         aria-hidden="true"
-        className="h-[290px] animate-pulse rounded-tarjeta bg-superficie shadow-tarjeta"
+        className={`${compact ? "h-[132px]" : "h-[290px]"} animate-pulse rounded-tarjeta bg-superficie shadow-tarjeta`}
       />
     );
   }
@@ -76,6 +78,7 @@ export function PayoutQrSlot({
   }
   return (
     <PayoutQrCard
+      compact={compact}
       onReport={() => {
         report.reset();
         setReporting(true);
