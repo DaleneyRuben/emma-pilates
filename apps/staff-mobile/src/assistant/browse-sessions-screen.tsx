@@ -12,6 +12,8 @@ import {
   hasStarted,
   LoadingState,
   OtherDateSheet,
+  fewPlacesNote,
+  placesLabel,
   rowPlacesLabel,
   QueryFailure,
   Screen,
@@ -146,12 +148,13 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
   const dayLabel = `${dayTitle} · ${countLabel(visible.length, "clase", "clases")}`;
   const rows = rest.map((session) => {
     const exception = exceptionOf(session);
-    const places = rowPlacesLabel(session);
+    const places = placesLabel(session.bookedCount, session.capacity);
     return (
       <SessionRow
         key={session.id}
         accessibilityLabel={`${session.classTypeName} ${formatTimeRange(session.startsAt, session.endsAt)}, ${exception ?? places}`}
         exception={exception}
+        note={exception === undefined ? fewPlacesNote(session) : undefined}
         onPress={() => openSession(session)}
         places={places}
         standalone={tablet}

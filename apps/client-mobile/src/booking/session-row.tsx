@@ -1,5 +1,5 @@
 import { capacityLabel } from "@pilates/api-contracts";
-import { ClassRow, formatStartTime, rowPlacesLabel } from "@pilates/mobile-core";
+import { ClassRow, fewPlacesNote, formatStartTime } from "@pilates/mobile-core";
 
 type Seats = { availableSeats: number; bookedCount: number; capacity: number };
 
@@ -10,12 +10,10 @@ export function seatsTag({ availableSeats, bookedCount, capacity }: Seats): stri
 }
 
 /**
- * The seats as the row's places (ClaseE, FIX-089): bold Rosa profundo like
- * every other count; «Quedan N» is urgency, not an error colour. A full class
- * says «Lleno».
+ * The seats as the row's places (ClaseE, FIX-089): «9 de 12», or «Lleno».
  */
 function rowPlaces(seats: Seats): string {
-  return seats.availableSeats === 0 ? seatsTag(seats) : rowPlacesLabel(seats);
+  return seats.availableSeats === 0 ? seatsTag(seats) : `${seats.bookedCount} de ${seats.capacity}`;
 }
 
 function durationMinutes(startsAt: string, endsAt: string): number {
@@ -50,6 +48,8 @@ export function SessionRow({
       detail={`${session.trainerName} · ${durationMinutes(session.startsAt, session.endsAt)} min`}
       detailLines={1}
       onPress={onPress}
+      // Test session (item 4): «Quedan N» on its own line keeps the class whole.
+      note={fewPlacesNote(session)}
       places={rowPlaces(session)}
       testID={testID}
       time={formatStartTime(session.startsAt)}

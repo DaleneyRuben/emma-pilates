@@ -49,11 +49,12 @@ describe("the Assistant's class list for a Client", () => {
     expect(
       within(screen.getByTestId("session-card-s-four")).getByText("8 de 12"),
     ).toBeOnTheScreen();
+    // Test session (item 4): the warning on its own line, «9 de 12» at the end.
+    const three = within(screen.getByTestId("session-card-s-three"));
+    expect(three.getByTestId("class-row-note")).toHaveTextContent("Quedan 3 lugares");
+    expect(three.getByText("9 de 12")).toBeOnTheScreen();
     expect(
-      within(screen.getByTestId("session-card-s-three")).getByText("Quedan 3 lugares"),
-    ).toBeOnTheScreen();
-    expect(
-      within(screen.getByTestId("session-card-s-one")).getByText("Queda 1 lugar"),
-    ).toBeOnTheScreen();
+      within(screen.getByTestId("session-card-s-one")).getByTestId("class-row-note"),
+    ).toHaveTextContent("Queda 1 lugar");
   });
 });

@@ -156,7 +156,8 @@ describe("Client Reservar, palette B", () => {
     // Follow-up 285: the seats are `pastilla` in ink.
     const seats = { color: "#93615D", ...textVariants.pastilla };
     expect(rows[0].getByText("5 de 12")).toHaveStyle(seats);
-    expect(rows[1].getByText("Quedan 2 lugares")).toHaveStyle(seats);
+    expect(rows[1].getByText("10 de 12")).toHaveStyle(seats);
+    expect(rows[1].getByText("Quedan 2 lugares")).toBeOnTheScreen();
     expect(rows[2].getByText("Lleno")).toHaveStyle(seats);
     expect(rows[0].getByTestId("type-bar", hidden)).toHaveStyle({ backgroundColor: "#93615D" });
     expect(rows[0].getByTestId("chevron", hidden)).toBeOnTheScreen();
@@ -174,8 +175,12 @@ describe("Client Reservar, palette B", () => {
       .getAllByRole("button", { name: /^Reformer Pilates \d/ })
       .map((row) => within(row));
     expect(rows[0].getByText("8 de 12")).toBeOnTheScreen();
-    expect(rows[1].getByText("Quedan 3 lugares")).toBeOnTheScreen();
-    expect(rows[2].getByText("Queda 1 lugar")).toBeOnTheScreen();
+    expect(rows[0].queryByTestId("class-row-note")).toBeNull();
+    // Test session (item 4): the warning has its own line, so the class name
+    // and the trainer keep theirs; the count stays at the end.
+    expect(rows[1].getByTestId("class-row-note")).toHaveTextContent("Quedan 3 lugares");
+    expect(rows[1].getByText("9 de 12")).toBeOnTheScreen();
+    expect(rows[2].getByTestId("class-row-note")).toHaveTextContent("Queda 1 lugar");
   });
 
   it("marks the chosen Class Type as a Rosa profundo chip", async () => {

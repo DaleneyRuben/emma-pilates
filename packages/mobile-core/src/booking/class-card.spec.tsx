@@ -6,7 +6,7 @@ import {
   ClassRow,
   NextClassHero,
   placesLabel,
-  rowPlacesLabel,
+  fewPlacesNote,
 } from "../index";
 import { Text } from "../ui/text";
 
@@ -177,19 +177,38 @@ describe("placesLabel", () => {
   });
 });
 
-// Owner, 2026-11-28: the Client and Staff rows warn from 3 places left.
-describe("rowPlacesLabel", () => {
+// Owner, 2026-11-28: the Client and Staff rows warn from 3 places left; the
+// test session (item 4): on its own line, so the class keeps its one line.
+describe("fewPlacesNote", () => {
   it("says how few places are left from 3 down to 1", () => {
-    expect(rowPlacesLabel({ availableSeats: 3, bookedCount: 5, capacity: 8 })).toBe(
-      "Quedan 3 lugares",
-    );
-    expect(rowPlacesLabel({ availableSeats: 1, bookedCount: 7, capacity: 8 })).toBe(
-      "Queda 1 lugar",
-    );
+    expect(fewPlacesNote({ availableSeats: 3 })).toBe("Quedan 3 lugares");
+    expect(fewPlacesNote({ availableSeats: 1 })).toBe("Queda 1 lugar");
   });
 
-  it("says the places as «N de M» from 4 left, and when full", () => {
-    expect(rowPlacesLabel({ availableSeats: 4, bookedCount: 4, capacity: 8 })).toBe("4 de 8");
-    expect(rowPlacesLabel({ availableSeats: 0, bookedCount: 8, capacity: 8 })).toBe("8 de 8");
+  it("says nothing from 4 left, or when full", () => {
+    expect(fewPlacesNote({ availableSeats: 4 })).toBeUndefined();
+    expect(fewPlacesNote({ availableSeats: 0 })).toBeUndefined();
+  });
+});
+
+describe("ClassRow's note", () => {
+  it("goes on its own line under the class, the places staying at the end", async () => {
+    const screen = await render(
+      <ClassRow
+        detail="Emma Vargas · 50 min"
+        note="Quedan 3 lugares"
+        places="9 de 12"
+        time="10:00"
+        title="Reformer Pilates"
+      />,
+    );
+
+    expect(screen.getByTestId("class-row-note")).toHaveTextContent("Quedan 3 lugares");
+    expect(screen.getByText("9 de 12")).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText(
+        "10:00, Reformer Pilates, Emma Vargas · 50 min, 9 de 12, Quedan 3 lugares",
+      ),
+    ).toBeOnTheScreen();
   });
 });

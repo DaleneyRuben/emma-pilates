@@ -163,7 +163,8 @@ describe("Client class list rows", () => {
     expect(cards[0].queryByTestId("seat-pill")).toBeNull();
     // Follow-up 285: the seats are `pastilla` in ink.
     const seats = { color: "#93615D", ...textVariants.pastilla };
-    expect(cards[0].getByText("Quedan 3 lugares")).toHaveStyle(seats);
+    expect(cards[0].getByText("9 de 12")).toHaveStyle(seats);
+    expect(cards[0].getByTestId("class-row-note")).toHaveTextContent("Quedan 3 lugares");
     expect(cards[1].getByText("Lleno")).toHaveStyle(seats);
   });
 });

@@ -19,19 +19,24 @@ export function placesLabel(booked: number, capacity: number): string {
 const fewPlaces = 3;
 
 /**
- * A class row's places, the Client's Reservar and the Assistant's «Reservar
- * una clase» alike: «Quedan 3 lugares» or «Queda 1 lugar» once few are left,
- * otherwise «N de M». A full class's word («Lleno», «Completa») is the caller's.
+ * The warning under a class row, the Client's Reservar and the Assistant's
+ * «Reservar una clase» alike: «Quedan 3 lugares» or «Queda 1 lugar» once few
+ * are left, nothing otherwise. Its own line (test session, item 4), so the
+ * class and the trainer keep theirs; the places stay «N de M» at the end.
  */
+export function fewPlacesNote({ availableSeats }: { availableSeats: number }): string | undefined {
+  if (availableSeats === 1) return "Queda 1 lugar";
+  if (availableSeats > 1 && availableSeats <= fewPlaces) return `Quedan ${availableSeats} lugares`;
+  return undefined;
+}
+
+/** The next-class hero's one label: the warning when few are left, else «N de M». */
 export function rowPlacesLabel(seats: {
   availableSeats: number;
   bookedCount: number;
   capacity: number;
 }): string {
-  const { availableSeats } = seats;
-  if (availableSeats === 1) return "Queda 1 lugar";
-  if (availableSeats > 1 && availableSeats <= fewPlaces) return `Quedan ${availableSeats} lugares`;
-  return placesLabel(seats.bookedCount, seats.capacity);
+  return fewPlacesNote(seats) ?? placesLabel(seats.bookedCount, seats.capacity);
 }
 
 /**
@@ -147,6 +152,7 @@ export function ClassRow({
   detail,
   detailLines,
   end,
+  note,
   onPress,
   places,
   standalone = false,
@@ -161,6 +167,8 @@ export function ClassRow({
   detailLines?: number;
   /** Replaces the places, such as an exception pill. */
   end?: ReactNode;
+  /** A bold line under the detail, such as «Quedan 3 lugares». */
+  note?: string;
   onPress?: () => void;
   places?: string;
   standalone?: boolean;
@@ -184,12 +192,18 @@ export function ClassRow({
             {detail}
           </Text>
         )}
+        {note === undefined ? null : (
+          <Text testID="class-row-note" variant="pastilla">
+            {note}
+          </Text>
+        )}
       </View>
       {end ?? (places === undefined ? null : <Text variant="pastilla">{places}</Text>)}
       {onPress === undefined ? null : <Chevron size={16} strokeWidth={1.5} tone="muted" />}
     </>
   );
-  const label = accessibilityLabel ?? [time, title, detail, places].filter(Boolean).join(", ");
+  const label =
+    accessibilityLabel ?? [time, title, detail, places, note].filter(Boolean).join(", ");
   const rowStyle = [styles.row, standalone && styles.standalone];
   if (onPress === undefined) {
     return (
