@@ -1,10 +1,14 @@
 import { useRef, useState } from "react";
 
+import type { ReceiptUploadState } from "../../assistant/front-desk-receipt-card";
 import { loadReceiptUpload } from "../../assistant/load-receipt-upload";
 import { useStaffFetcher } from "../../staff-fetcher";
 
-/** The receipt on its way up: the picked photo and how far it got. */
-export type SalaryReceiptUploading = { localUri: string; progress: number };
+/**
+ * The receipt on its way up: the picked photo and how far it got, or the
+ * moment between the picker's return and its photo («Preparando foto…»).
+ */
+export type SalaryReceiptUploading = ReceiptUploadState;
 
 const failed = "No pudimos subir el comprobante. Inténtalo de nuevo.";
 

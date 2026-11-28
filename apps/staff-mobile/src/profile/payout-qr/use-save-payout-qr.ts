@@ -12,7 +12,7 @@ import { loadImageUpload } from "../../uploads/load-image-upload";
 type QueryData = { data: PayoutQrResultDto; status: number; headers: Headers };
 
 /** E-M11: the picked image on its way up, and how far it got. */
-export type PayoutQrUploading = { localUri: string; progress: number };
+export type PayoutQrUploading = { localUri: string; progress: number } | { preparing: true };
 
 const saveFailed = "No pudimos guardar tu QR. Inténtalo de nuevo.";
 
@@ -45,6 +45,8 @@ export function useSavePayoutQr(onSaved: () => void) {
       let localUri = "";
       const picked = await pickImage({
         camera: false,
+        // Back from the picker before its photo arrives (Android copies it).
+        onReturned: () => setUploading({ preparing: true }),
         onPicked: (uri) => {
           localUri = uri;
           setUploading({ localUri, progress: 0 });

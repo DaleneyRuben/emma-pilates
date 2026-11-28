@@ -1,8 +1,12 @@
 import { pickImage, uploadImage } from "../uploads/image-upload";
-import type { FrontDeskReceipt, ReceiptSource } from "./front-desk-receipt-card";
+import type {
+  FrontDeskReceipt,
+  ReceiptSource,
+  ReceiptUploadState,
+} from "./front-desk-receipt-card";
 
 /** The picked photo and how far its upload got (C10u). */
-export type ReceiptUploading = (state: { localUri: string; progress: number }) => void;
+export type ReceiptUploading = (state: ReceiptUploadState) => void;
 
 /**
  * Photographs the Client's receipt, or picks it from the gallery, and uploads
@@ -20,6 +24,8 @@ export async function chooseTransferReceipt(
   let localUri = "";
   const picked = await pickImage({
     camera: source === "camera",
+    // Back from the picker before its photo arrives (Android copies it).
+    onReturned: () => onUploading({ preparing: true }),
     onPicked: (uri) => {
       localUri = uri;
       onUploading({ localUri, progress: 0 });

@@ -38,6 +38,7 @@ import {
   StudioQrCard,
   type FrontDeskReceipt,
   type ReceiptSource,
+  type ReceiptUploadState,
 } from "./front-desk-receipt-card";
 import { InvoiceSwitch } from "./invoice-switch";
 import { loadReceiptUpload } from "./load-receipt-upload";
@@ -101,7 +102,7 @@ export function ConfirmCashPaymentScreen({
   const [receipt, setReceipt] = useState<FrontDeskReceipt | null>(null);
   const [photographing, setPhotographing] = useState(false);
   // C10u: the photo on its way up; the card shows it with its progress.
-  const [uploading, setUploading] = useState<{ localUri: string; progress: number } | null>(null);
+  const [uploading, setUploading] = useState<ReceiptUploadState | null>(null);
   // PAY-007: prefilled from the Client's last sale; a failed read leaves «Sin factura».
   const lastInvoice = useGetAssistantClientInvoiceData(clientId, { fetcher });
   const [invoiceEdit, setInvoiceEdit] = useState<InvoiceChoice | null>(null);

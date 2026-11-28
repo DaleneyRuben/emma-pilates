@@ -3,6 +3,7 @@ import { clearMobileQueryCache, encodeBase64 } from "@pilates/mobile-core";
 import * as FileSystem from "expo-file-system/legacy";
 import * as ImageManipulator from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
+import { AppState } from "react-native";
 
 import App from "../../../App";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../../test-support";
@@ -271,5 +272,48 @@ describe("Mi QR de cobro", () => {
     ).toBeOnTheScreen();
     expect(ImagePicker.launchImageLibraryAsync).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("button", { name: "Subir mi QR" })).toBeEnabled();
+  });
+
+  // Test session, Android: the picker closed but its photo came seconds
+  // later; meanwhile the box stayed empty. Back in the app, it says so.
+  it("says «Preparando foto…» from the picker's return until its photo arrives", async () => {
+    let listener: ((state: string) => void) | undefined;
+    const subscribe = jest.spyOn(AppState, "addEventListener").mockImplementation(((
+      _type: string,
+      handler: (state: string) => void,
+    ) => {
+      listener = handler;
+      return { remove: jest.fn() };
+    }) as never);
+    try {
+      let finishPicking: (() => void) | undefined;
+      jest.mocked(ImagePicker.launchImageLibraryAsync).mockImplementation(
+        () =>
+          new Promise((resolve) => {
+            listener?.("background");
+            listener?.("active");
+            finishPicking = () => resolve({ canceled: true, assets: null } as never);
+          }),
+      );
+      const screen = await openProfile(routeFetcher(routes(null)));
+      await fireEvent.press(
+        await screen.findByRole("button", { name: "Tu QR de cobro, Sin subir" }),
+      );
+      await fireEvent.press(
+        await screen.findByRole("button", { name: "Todavía no subiste tu QR de cobro" }),
+      );
+
+      expect(await screen.findByText("Preparando foto…")).toBeOnTheScreen();
+      expect(screen.getByRole("button", { name: "Subir mi QR" })).toBeDisabled();
+
+      // She cancelled after all: the empty box comes back.
+      finishPicking?.();
+      expect(
+        await screen.findByRole("button", { name: "Todavía no subiste tu QR de cobro" }),
+      ).toBeOnTheScreen();
+      expect(screen.queryByText("Preparando foto…")).toBeNull();
+    } finally {
+      subscribe.mockRestore();
+    }
   });
 });

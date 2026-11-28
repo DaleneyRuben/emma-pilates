@@ -89,12 +89,16 @@ export function PayoutQrScreen() {
         {uploading !== null ? (
           // E-M11: the Client app's upload row (C10u), «Subiendo tu QR».
           <View style={styles.uploading}>
-            <ReceiptUploadingRow
-              localUri={uploading.localUri}
-              progress={uploading.progress}
-              testID="payout-qr-uploading"
-              title="Subiendo tu QR"
-            />
+            {"preparing" in uploading ? (
+              <ReceiptUploadingRow testID="payout-qr-uploading" title="Preparando foto…" />
+            ) : (
+              <ReceiptUploadingRow
+                localUri={uploading.localUri}
+                progress={uploading.progress}
+                testID="payout-qr-uploading"
+                title="Subiendo tu QR"
+              />
+            )}
           </View>
         ) : qr === null ? (
           // E-M10: the white dashed box opens the gallery, as «Subir mi QR» does.

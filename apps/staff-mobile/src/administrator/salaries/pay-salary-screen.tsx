@@ -180,6 +180,8 @@ function PayRow({ row }: { row: StaffPayRowDto }) {
               testID="salary-receipt"
               value={receipt.assetId === null ? "Adjuntar" : "Adjunto"}
             />
+          ) : "preparing" in receipt.uploading ? (
+            <ReceiptUploadingRow testID="salary-receipt-uploading" title="Preparando foto…" />
           ) : (
             <ReceiptUploadingRow
               localUri={receipt.uploading.localUri}
