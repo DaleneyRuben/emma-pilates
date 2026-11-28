@@ -35,6 +35,7 @@ import { useImpersonation } from "../../impersonation/impersonation-context";
 import { usePendingInvoiceCount } from "../../invoices/invoices-screen";
 import { useOwnRoleLabel } from "../../profile/staff-labels";
 import { useStaffFetcher } from "../../staff-fetcher";
+import { AllClearCard } from "../../ui/all-clear-card";
 import { bodyScroll } from "../../ui/card-pieces";
 import { RootHeader } from "../../ui/root-header";
 import type { PaymentsNotice } from "../pending-payments-screen";
@@ -140,18 +141,10 @@ export function AdministratorHomeScreen({
       >
         {payments.length === 0 ? (
           // E-D02 in the new mould: one small card instead of the block.
-          <View
-            accessibilityLabel="Todo al día. No hay pagos por confirmar"
-            accessible
-            style={styles.allClear}
+          <AllClearCard
+            message="No hay pagos por confirmar"
             testID="administrator-home-all-clear"
-          >
-            <Glyph color={colors.successText} name="check" size={22} strokeWidth={1.7} />
-            <View style={styles.allClearText}>
-              <Text variant="titulo-fila">Todo al día</Text>
-              <Text variant="secundario">No hay pagos por confirmar</Text>
-            </View>
-          </View>
+          />
         ) : (
           <Pressable
             accessibilityLabel={`Por confirmar · ${payments.length} · ${formatMoney(total)} en total`}
@@ -233,15 +226,6 @@ export function AdministratorHomeScreen({
 }
 
 const styles = StyleSheet.create({
-  allClear: {
-    ...surfaces.card,
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.mdLg,
-  },
-  allClearText: { flex: 1, gap: spacing.xxs },
   grid: { flexDirection: "row", gap: spacing.smLg },
   pressed: { opacity: 0.85 },
   row: {

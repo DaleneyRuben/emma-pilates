@@ -3,6 +3,7 @@ import { AdministratorHomeScreen } from "../administrator/home/administrator-hom
 import { PendingPaymentsScreen } from "../administrator/pending-payments-screen";
 import { ReviewFreezeScreen } from "../administrator/review-freeze-screen";
 import { ReviewPaymentScreen } from "../administrator/review-payment-screen";
+import { SalariesScreen } from "../administrator/salaries/salaries-screen";
 import { CashCloseScreen } from "../cash-close/cash-close-screen";
 import { EquipmentFaultScreen } from "../equipment-faults/equipment-fault-screen";
 import { EquipmentFaultsScreen } from "../equipment-faults/equipment-faults-screen";
@@ -24,6 +25,8 @@ export const administratorPaymentsScreens = {
   // Owner, 2026-11-28 (placement A): the equipment faults.
   EquipmentFaults: EquipmentFaultsScreen,
   EquipmentFault: EquipmentFaultScreen,
+  // E-D31: Sueldos del personal.
+  Salaries: SalariesScreen,
   CashClose: CashCloseScreen,
   Notifications: StaffNotificationsScreen,
   Invoices: InvoicesScreen,
