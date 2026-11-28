@@ -29,6 +29,7 @@ import { useCashBranches } from "../ui/branch-chips";
 import { BranchField } from "../ui/branch-field";
 import { bodyScroll } from "../ui/card-pieces";
 import { FaultRow } from "./fault-row";
+import { openFaultsParams, useOpenFaults } from "./use-open-fault-count";
 
 export type EquipmentFaultsParams = { branchId?: string; resolved?: string };
 
@@ -45,7 +46,7 @@ type Status = "open" | "resolved";
 
 function useFaultPage(branchId: string | null, status: Status) {
   const fetcher = useStaffFetcher();
-  const params = { branchId: branchId ?? "", status, page: 1, pageSize: 100 };
+  const params = { ...openFaultsParams(branchId ?? ""), status };
   return useQuery({
     queryKey: getListEquipmentIssuesQueryKey(params),
     enabled: branchId !== null,
@@ -82,6 +83,12 @@ export function EquipmentFaultsScreen({
   const notice = useStickyNotice(route?.params?.resolved, dismiss);
   const header = <BackBar onBack={() => navigation.goBack()} title="Fallas de equipos" />;
   const page = status === "open" ? open : resolved;
+  // Item 11: each Branch's open count on its choice.
+  const perBranch = useOpenFaults()?.perBranch;
+  const branchChoices = branches.options.map((option) => {
+    const count = perBranch?.get(option.id) ?? 0;
+    return count > 0 ? { ...option, name: `${option.name} · ${count}` } : option;
+  });
 
   if (branches.isPending || (branch !== null && page.isPending)) {
     return (
@@ -119,7 +126,7 @@ export function EquipmentFaultsScreen({
           <View style={styles.card}>
             <BranchField
               onSelect={setPicked}
-              options={branches.options}
+              options={branchChoices}
               selectedId={branch.id}
               selectedName={branch.name}
             />
