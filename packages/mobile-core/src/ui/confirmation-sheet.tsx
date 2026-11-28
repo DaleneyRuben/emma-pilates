@@ -17,6 +17,8 @@ type ConfirmationSheetProps = PropsWithChildren<{
   note?: string;
   confirmLabel: string;
   confirmTestID?: string;
+  /** The action waits for something, said under it (C17e: complete the NIT or CI). */
+  confirmDisabledReason?: string;
   onConfirm: () => void;
   /** «Volver» unless the frame draws «Cancelar» (S23, S24). */
   dismissLabel?: string;
@@ -42,6 +44,7 @@ export function ConfirmationSheet({
   busy = false,
   children,
   confirmLabel,
+  confirmDisabledReason,
   confirmTestID,
   dismissLabel = "Volver",
   icon,
@@ -92,7 +95,8 @@ export function ConfirmationSheet({
           )}
           <PrimaryButton
             busy={busy}
-            disabled={locked && !busy}
+            disabled={(locked && !busy) || confirmDisabledReason !== undefined}
+            disabledReason={confirmDisabledReason}
             label={confirmLabel}
             onPress={onConfirm}
             testID={confirmTestID}

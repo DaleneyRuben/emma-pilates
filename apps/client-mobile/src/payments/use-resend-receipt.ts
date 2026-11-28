@@ -3,7 +3,7 @@ import {
   getCurrentPurchaseIntent,
   getGetCurrentPurchaseIntentQueryKey,
 } from "@pilates/api-contracts";
-import { boliviaCivilDate } from "@pilates/mobile-core";
+import { boliviaCivilDate, type InvoiceData } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
@@ -11,17 +11,25 @@ import { useRef, useState } from "react";
 
 import { problemCode } from "../booking/booking-rejection-copy";
 import { useClientFetcher } from "../client-fetcher";
+import type { PaymentParams } from "./payment-screen";
 
 type ResendNavigation = {
   navigate: {
-    (screen: "Payment", params: { purchaseIntentId: string }): void;
+    (screen: "Payment", params: PaymentParams): void;
     (screen: "Plans", params: { rejectedPlanGone: true }): void;
     (screen: "PlanDetail", params: { planId: string }): void;
   };
 };
 
-/** The rejected payment the new one repeats: its Plan and chosen start. */
-export type ResendablePayment = { planId: string; startsOn?: string };
+/**
+ * The rejected payment the new one repeats: its Plan, chosen start and
+ * invoice (follow-up 294 §3; absent from an API older than 1.3.1).
+ */
+export type ResendablePayment = {
+  planId: string;
+  startsOn?: string;
+  invoiceData?: InvoiceData | null;
+};
 
 // The start the server refuses for a repeat: she picks a new one on the Plan.
 const startRefusals = new Set(["start_date_before_booked_class", "start_date_out_of_window"]);
@@ -46,7 +54,8 @@ export function useResendReceipt() {
   // start a second Purchase Intent.
   const inFlight = useRef(false);
 
-  const resend = async ({ planId, startsOn }: ResendablePayment) => {
+  const resend = async ({ planId, startsOn, invoiceData }: ResendablePayment) => {
+    const invoice = invoiceData === undefined ? {} : { invoice: invoiceData };
     if (inFlight.current) return;
     inFlight.current = true;
     setError(null);
@@ -61,7 +70,7 @@ export function useResendReceipt() {
       );
       if (created.status === 201) {
         await queryClient.invalidateQueries({ queryKey: getGetCurrentPurchaseIntentQueryKey() });
-        navigation.navigate("Payment", { purchaseIntentId: created.data.id });
+        navigation.navigate("Payment", { purchaseIntentId: created.data.id, ...invoice });
         return;
       }
       const code = problemCode(created.data);
@@ -77,7 +86,7 @@ export function useResendReceipt() {
       if (code === "purchase_intent_open_exists") {
         const open = await getCurrentPurchaseIntent(undefined, fetcher);
         if (open.status === 200) {
-          navigation.navigate("Payment", { purchaseIntentId: open.data.id });
+          navigation.navigate("Payment", { purchaseIntentId: open.data.id, ...invoice });
           return;
         }
       }

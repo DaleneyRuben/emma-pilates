@@ -95,6 +95,7 @@ export * from "./invoices/pdf-invoice";
 export * from "./ui/glyph";
 export * from "./ui/receipt-uploading-row";
 export * from "./ui/state-screen";
+export * from "./ui/switch-row";
 export * from "./ui/text-button";
 export * from "./ui/primary-button";
 export * from "./ui/query-failure";
