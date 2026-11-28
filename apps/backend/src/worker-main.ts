@@ -29,6 +29,7 @@ import { createFinalizeUploadJobCommands } from './uploads/prisma-upload-command
 import { coordinatorMonthFacts } from './back-office/payroll/coordinator-pay-facts';
 import { createPrismaPayStatements } from './back-office/payroll/prisma-pay-statements';
 import { salariedMonthFacts } from './back-office/payroll/salaried-pay-facts';
+import { createSalaryReminders } from './back-office/payroll/salary-reminders';
 import { trainerMonthFacts } from './back-office/payroll/trainer-pay-facts';
 import { recomputeCurrentStudioMonth } from './studio/studio.module';
 import { boliviaDate } from './time/bolivia-time';
@@ -166,7 +167,13 @@ async function bootstrap(): Promise<void> {
           statements.draftMonth(previous),
           statements.draftMonth(current),
         ]);
-        return { drafted: past.drafted + present.drafted };
+        // Owner, 2026-11-28: the Administrator's salary notices follow the
+        // drafts they read.
+        const notices = await createSalaryReminders(prisma, {
+          now,
+          record: recordNotification,
+        }).execute();
+        return { drafted: past.drafted + present.drafted, ...notices };
       },
     },
     retentionSweeps: createPrismaRetentionSweeps(prisma, { now }),
