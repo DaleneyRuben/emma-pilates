@@ -1,8 +1,11 @@
-import { useGetOwnPayoutQr } from "@pilates/api-contracts";
+import { getGetOwnPayoutQrQueryKey, useGetOwnPayoutQr } from "@pilates/api-contracts";
+import { useRefetchOnFocus } from "@pilates/mobile-core";
 
 import { useStaffFetcher } from "../../staff-fetcher";
 import { ProfileRow } from "../profile-row";
 import { payoutQrRowValue } from "./payout-qr-copy";
+
+const payoutQrKeys = [getGetOwnPayoutQrQueryKey()];
 
 /**
  * FIX-072: the payout QR, in Perfil for every role («Tu QR
@@ -18,6 +21,9 @@ export function PayoutQrRow({
 }) {
   const fetcher = useStaffFetcher();
   const payoutQr = useGetOwnPayoutQr({ fetcher, query: { refetchOnMount: "always" } });
+  // Test session (item 4): a tab stays mounted, so a problem reported while
+  // she was elsewhere shows when Perfil comes back into view.
+  useRefetchOnFocus(payoutQrKeys);
   const value =
     payoutQr.data?.status === 200 ? payoutQrRowValue(payoutQr.data.data.payoutQr) : undefined;
   return (

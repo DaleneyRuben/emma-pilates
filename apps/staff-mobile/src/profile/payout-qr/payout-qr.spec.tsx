@@ -159,6 +159,27 @@ describe("Mi QR de cobro", () => {
     expect(screen.getByRole("button", { name: "Subir un QR nuevo" })).toBeOnTheScreen();
   });
 
+  // Test session (item 4): the Perfil row said nothing of a reported problem
+  // until she left Perfil and came back through another screen.
+  it("shows a reported problem on the Perfil row when she comes back to the tab", async () => {
+    let current: unknown = saved;
+    const screen = await openProfile(
+      routeFetcher({
+        ...routes(saved),
+        "/api/v1/staff-members/current/payout-qr": () => jsonResponse({ payoutQr: current }),
+      }),
+    );
+    expect(await screen.findByRole("button", { name: "Tu QR de cobro" })).toBeOnTheScreen();
+
+    current = flagged("No se puede leer");
+    await fireEvent.press(screen.getByTestId("tab-agenda"));
+    await fireEvent.press(screen.getByTestId("tab-profile"));
+
+    expect(
+      await screen.findByRole("button", { name: "Tu QR de cobro, Tiene un problema" }),
+    ).toBeOnTheScreen();
+  });
+
   it("says the problem without a quote when no reason was given", async () => {
     const screen = await openProfile(routeFetcher(routes(flagged(null))));
 
