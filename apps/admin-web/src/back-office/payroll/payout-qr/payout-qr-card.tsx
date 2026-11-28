@@ -1,21 +1,17 @@
 import { formatListDate } from "@pilates/api-contracts";
 import { AlertCircle, Download, Maximize2, QrCode, X } from "lucide-react";
+import type { ReactNode } from "react";
 import { Dialog } from "radix-ui";
 import { useState } from "react";
 import { BodyScrollLock } from "../../../components/ui/body-scroll-lock";
 import { buttonVariants } from "../../../components/ui/button";
 import { closeButtonClass } from "../../../components/ui/sheet";
-import { StatusPill } from "../../../components/ui/status-pill";
 import { TextLink } from "../../../components/ui/text-link";
 import { cn } from "../../../lib/cn";
 
 export type PayoutQrView =
-  | {
-      standing: "valid" | "expiring";
-      validUntil: string;
-      imageUrl: string;
-    }
-  | { standing: "expired"; validUntil: string; imageUrl: null };
+  | { kind: "available"; imageUrl: string }
+  | { kind: "flagged"; reportedAt: string; reason: string | null };
 
 const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
 
@@ -64,11 +60,18 @@ function Notice({
 
 // FIX-072, follow-up 276: a person's payout QR as the studio QR card draws it
 // (follow-up 95: whole, Ampliar, Guardar QR), or why there is none to pay to.
-// An expired QR is never drawn, so nobody transfers to a dead account.
+// Owner, 2026-11-28: no last valid day; a QR with a reported problem is never
+// drawn, so nobody transfers to an account that does not work.
 export function PayoutQrCard({
+  onReport,
+  report,
   staffName,
   qr,
 }: {
+  /** «Avisar que el QR tiene un problema» (RW-sueldos-registrar-qr). */
+  onReport?: () => void;
+  /** The open report panel, drawn in place of the link (RW-sueldos-qr-avisar). */
+  report?: ReactNode;
   staffName: string;
   qr: PayoutQrView | null;
 }) {
@@ -83,10 +86,11 @@ export function PayoutQrCard({
       </Notice>
     );
   }
-  if (qr.standing === "expired") {
+  if (qr.kind === "flagged") {
+    const said = qr.reason === null ? "." : `: «${qr.reason}»`;
     return (
-      <Notice tone="error" title="QR vencido · pídele uno nuevo">
-        {`El QR de ${name} venció el ${formatListDate(qr.validUntil)}. No lo mostramos para que no le transfieras a una cuenta que ya no sirve.`}
+      <Notice tone="error" title="Le avisaste que su QR tiene un problema">
+        {`Se lo avisaste a ${name} el ${formatListDate(qr.reportedAt)}${said} No mostramos este QR hasta que suba uno nuevo; cuando lo suba, aparece aquí.`}
       </Notice>
     );
   }
@@ -117,13 +121,14 @@ export function PayoutQrCard({
         </TextLink>
         {save}
       </div>
-      <span className="flex flex-col items-center text-center tipo-secundario text-texto">
-        <span>{label}</span>
-        <span>{`Vale hasta el ${formatListDate(qr.validUntil)}`}</span>
-      </span>
-      {qr.standing === "expiring" ? (
-        <StatusPill tone="advertencia">Vence pronto</StatusPill>
-      ) : null}
+      <span className="text-center tipo-secundario text-texto">{label}</span>
+      {report ??
+        (onReport === undefined ? null : (
+          <TextLink onClick={onReport} className={actionClass}>
+            <AlertCircle size={16} strokeWidth={1.3} aria-hidden="true" />
+            Avisar que el QR tiene un problema
+          </TextLink>
+        ))}
       <Dialog.Root open={enlarged} onOpenChange={setEnlarged}>
         <Dialog.Portal>
           <Dialog.Content
@@ -144,9 +149,6 @@ export function PayoutQrCard({
               alt=""
               className="size-[min(520px,100%)] object-contain"
             />
-            <span className="tipo-compacto text-texto">
-              {`Vale hasta el ${formatListDate(qr.validUntil)}`}
-            </span>
             <a
               href={src}
               download={fileName(staffName)}

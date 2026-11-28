@@ -7,7 +7,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { adminFetch } from "../../../api/fetcher";
 
 // Never cached between views: the person may replace her QR at any time,
-// and an expired one must stop showing the moment it expires.
+// and one with a reported problem must stop showing at once.
 export const payoutQrQueryOptions = (staffMemberId: string) =>
   queryOptions({
     queryKey: getGetStaffMemberPayoutQrQueryKey(staffMemberId),
