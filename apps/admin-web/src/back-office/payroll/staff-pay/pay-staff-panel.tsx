@@ -124,7 +124,7 @@ function PayStaffForm({
             staffName={name}
           />
           <div className="flex flex-col gap-2">
-            <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2">
               <FormField
                 control={form.control}
                 name="amountCentavos"

@@ -80,7 +80,7 @@ function SalaryFields({
   const kept = keptLine(data, draft.from);
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={`${id}-amount`}>{text.field}</Label>
           <Input
