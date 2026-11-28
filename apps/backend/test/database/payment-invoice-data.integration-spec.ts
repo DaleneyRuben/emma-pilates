@@ -96,6 +96,23 @@ describe('Invoice Data (PostgreSQL)', () => {
     });
   });
 
+  // Follow-up 294 §3: «Subir otro comprobante» after a rejection keeps the
+  // rejected payment's choice, so the app reads it from her current payment.
+  it("tells the Client her current payment's Invoice Data, or null for «Sin factura»", async () => {
+    const invoiced = await world.newClient('Factura que se repite');
+    const plain = await world.newClient('Sin factura que se repite');
+
+    await transfer(invoiced, ana);
+    await transfer(plain, null);
+
+    await expect(
+      world.commands(now).readCurrentPayment(invoiced),
+    ).resolves.toMatchObject({ invoiceData: ana });
+    await expect(
+      world.commands(now).readCurrentPayment(plain),
+    ).resolves.toMatchObject({ invoiceData: null });
+  });
+
   it('keeps the Invoice Data the Assistant takes with a cash sale, and none for «Sin factura»', async () => {
     const withInvoice = await world.newClient('Factura en efectivo');
     const without = await world.newClient('Sin factura en efectivo');
