@@ -1,3 +1,4 @@
+import { afterNextPaint } from "@pilates/mobile-core";
 import {
   createPendingUpload,
   finalizeUpload,
@@ -54,6 +55,8 @@ export async function pickImage({
   const asset = result.canceled ? undefined : result.assets[0];
   if (asset === undefined) return null;
   onPicked?.(asset.uri);
+  // Its preview paints before the re-encode below holds the JS thread.
+  if (onPicked !== undefined) await afterNextPaint();
   const { uri, mediaType } = await ensureAcceptedFormat(asset, maxEdge);
   const base64 = await FileSystem.readAsStringAsync(uri, {
     encoding: FileSystem.EncodingType.Base64,
