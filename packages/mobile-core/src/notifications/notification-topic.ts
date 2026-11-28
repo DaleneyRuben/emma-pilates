@@ -21,6 +21,7 @@ const byType: Readonly<Record<string, GlyphName>> = {
   feedback_received: "message",
   payout_qr_expiring: "receipt",
   payout_qr_expired: "receipt",
+  payout_qr_problem: "receipt",
 };
 
 const byPrefix: readonly (readonly [string, GlyphName])[] = [
