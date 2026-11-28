@@ -49,6 +49,8 @@ const catalog: Record<string, PushPresentation> = {
   },
   payment_submitted: { sound: true, lockScreen: 'entry' },
   freeze_requested: { sound: true, lockScreen: 'entry' },
+  // Owner, 2026-11-28: a new equipment fault, heard as a freeze request is.
+  equipment_issue_reported: { sound: true, lockScreen: 'entry' },
   freeze_approved: { sound: true, lockScreen: 'entry' },
   freeze_refused: {
     sound: true,

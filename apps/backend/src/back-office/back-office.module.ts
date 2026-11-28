@@ -62,10 +62,19 @@ import type { NotificationRecorder } from '../notifications/prisma-notification-
           finance: createPrismaFinance(prisma, {
             ofMonth: (from, until) => monthFacts(prisma, from, until),
           }),
-          equipment: createPrismaEquipment(prisma, { now }),
+          equipment: createPrismaEquipment(prisma, {
+            now,
+            record: recordNotification,
+          }),
           equipmentTypes: createPrismaEquipmentTypes(prisma, { now }),
-          equipmentStocks: createPrismaEquipmentStocks(prisma, { now }),
-          sessionEquipment: createPrismaSessionEquipment(prisma, { now }),
+          equipmentStocks: createPrismaEquipmentStocks(prisma, {
+            now,
+            record: recordNotification,
+          }),
+          sessionEquipment: createPrismaSessionEquipment(prisma, {
+            now,
+            record: recordNotification,
+          }),
           cashCloses: createPrismaCashCloses(prisma, { now }),
           payoutQrs: createPayoutQrs({
             gateway: createPrismaPayoutQrs(prisma, recordNotification),
