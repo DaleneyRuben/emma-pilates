@@ -17,7 +17,7 @@ type Saved = {
   last?: typeof ana | null;
   saved?: typeof ana | null;
   every?: boolean;
-  read?: () => Response | Promise<Response>;
+  read?: () => Response;
   save?: () => Response;
 };
 
@@ -236,7 +236,10 @@ describe("Client payment invoice row", () => {
   // Review of follow-up 294: a payment never leaves before her saved
   // invoice choice is known.
   it("waits for her saved invoice data before sending", async () => {
-    const { screen } = await openPaymentWithReceipt({ read: () => new Promise(() => undefined) });
+    const { screen } = await openPaymentWithReceipt({
+      // Never answers: the read stays pending.
+      read: () => new Promise<Response>(() => undefined) as unknown as Response,
+    });
 
     expect(screen.getByRole("button", { name: "Enviar comprobante" })).toBeDisabled();
   });

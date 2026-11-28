@@ -32,7 +32,8 @@ export function InvoiceRow({
   return (
     <View style={styles.row} testID="payment-invoice-row">
       <Pressable
-        accessibilityLabel="Cambiar datos de facturación"
+        accessibilityHint="Cambiar datos de facturación"
+        accessibilityLabel={line === null ? "Factura" : `Factura, ${line}`}
         accessibilityRole="button"
         onPress={onEdit}
         style={styles.edit}
@@ -51,6 +52,7 @@ export function InvoiceRow({
         accessibilityState={{ checked: wantsInvoice }}
         hitSlop={spacing.sm}
         onPress={onToggle}
+        testID="payment-invoice-switch"
       >
         <SwitchTrack on={wantsInvoice} />
       </Pressable>

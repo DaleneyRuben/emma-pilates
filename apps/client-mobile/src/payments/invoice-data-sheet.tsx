@@ -49,7 +49,7 @@ export function InvoiceDataSheet({
   const needsData = requireData || switchOn;
   const waiting =
     (empty && needsData) || (!empty && payload === "incomplete")
-      ? (invoiceIncompleteNote(fields) ?? undefined)
+      ? sheetNote(invoiceIncompleteNote(fields))
       : undefined;
   return (
     <ConfirmationSheet
@@ -73,6 +73,10 @@ export function InvoiceDataSheet({
     </ConfirmationSheet>
   );
 }
+
+// The sheet has no invoice to close: «Completa el NIT o CI.» alone.
+const sheetNote = (note: string | null) =>
+  note === null ? undefined : `${note.replace(/, o cierra la factura$/, "")}.`;
 
 const choiceOf = (data: InvoiceData | null): InvoiceChoice => ({
   name: data?.name ?? "",

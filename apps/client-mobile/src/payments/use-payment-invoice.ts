@@ -22,25 +22,35 @@ export function usePaymentInvoice(kept: InvoiceData | null | undefined) {
   const saved = view?.savedInvoiceData ?? null;
   const every = view?.invoiceEveryPayment ?? false;
   const [edit, setEdit] = useState<{ data: InvoiceData | null; on: boolean } | null>(null);
+  const [saveFailed, setSaveFailed] = useState(false);
   const choice =
     edit ??
     (kept !== undefined
       ? { data: kept ?? saved, on: kept !== null }
       : { data: saved, on: every && saved !== null });
 
+  // Saving from a payment keeps her setting; a first save asks for the
+  // invoice on every payment, as «Guardar para próximos pagos» says.
   const save = async (data: InvoiceData) => {
-    const saving = await saveCurrentClientInvoiceData(
-      { invoiceData: data, invoiceEveryPayment: true },
-      undefined,
-      fetcher,
-    );
-    if (saving.status === 200) {
+    setSaveFailed(false);
+    try {
+      const saving = await saveCurrentClientInvoiceData(
+        { invoiceData: data, invoiceEveryPayment: saved === null ? true : every },
+        undefined,
+        fetcher,
+      );
+      if (saving.status !== 200) throw new Error("save_failed");
       await queryClient.invalidateQueries({ queryKey: getGetCurrentClientInvoiceDataQueryKey() });
+    } catch {
+      setSaveFailed(true);
     }
   };
 
   return {
     choice,
+    /** Her saved choice is still being read: the payment waits for it. */
+    loading: read.isPending,
+    saveFailed,
     /** What the payment sends: the data, or null for «Sin factura». */
     payload: choice.on ? choice.data : null,
     /** Her setting asks for an invoice that this payment turned off (C10w). */

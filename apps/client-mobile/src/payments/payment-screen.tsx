@@ -92,6 +92,9 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
       ? "Adjunta tu comprobante para continuar"
       : undefined;
 
+  const shownError =
+    error ?? (invoice.saveFailed ? "No pudimos guardar tus datos. Inténtalo de nuevo." : null);
+
   const header = (
     <>
       <ScreenTopBar fullBleed onBack={() => navigation.goBack()} title="Pago por transferencia" />
@@ -224,10 +227,10 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
             </View>
           }
         />
-        {error === null ? null : (
+        {shownError === null ? null : (
           <View style={styles.errorBox}>
             <Glyph color={colors.errorText} name="alert" size={18} strokeWidth={1.7} />
-            <InlineError style={styles.error}>{error}</InlineError>
+            <InlineError style={styles.error}>{shownError}</InlineError>
           </View>
         )}
       </FormScrollView>
@@ -241,7 +244,7 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
           ) : null}
           <PrimaryButton
             busy={submitting}
-            disabled={receipt === null || uploading}
+            disabled={receipt === null || uploading || invoice.loading}
             // FIX-089: the reason is the off button's own line, under it.
             disabledReason={offReason}
             label="Enviar comprobante"
