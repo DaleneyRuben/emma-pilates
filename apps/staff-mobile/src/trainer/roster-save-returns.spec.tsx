@@ -1,0 +1,87 @@
+import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { clearMobileQueryCache } from "@pilates/mobile-core";
+
+import App from "../../App";
+import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
+
+jest.setTimeout(20_000);
+
+const minute = 60_000;
+const bookings = [
+  { bookingId: "booking-1", clientName: "Lucía Fernández", classNumber: 12 },
+  { bookingId: "booking-2", clientName: "Elena Prueba", classNumber: 1 },
+];
+
+// A class that started ten minutes ago, so the roster takes attendance.
+async function openRoster(saveStatus: number) {
+  const session = {
+    bookedCount: bookings.length,
+    branchName: "Achumani",
+    capacity: 8,
+    classTypeName: "Mat Pilates",
+    startsAt: new Date(Date.now() - 10 * minute).toISOString(),
+    endsAt: new Date(Date.now() + 50 * minute).toISOString(),
+    sessionId: "session-1",
+  };
+  const fetcher = routeFetcher({
+    "/api/v1/trainer/sessions": () => jsonResponse([session]),
+    "/api/v1/trainer/sessions/session-1/roster": () => jsonResponse({ ...session, bookings }),
+    "POST /api/v1/sessions/session-1/attendance": () =>
+      saveStatus === 201
+        ? new Response(null, { status: 201 })
+        : jsonResponse({ code: "service_unavailable" }, saveStatus),
+    "/api/v1/staff-members/current": () =>
+      jsonResponse({
+        id: "staff-1",
+        name: "Daniela Rojas",
+        email: "daniela@example.com",
+        phone: null,
+        role: "trainer",
+        branches: [],
+      }),
+    "/api/v1/notifications/unread-count": () => jsonResponse({ unread: 0 }),
+  });
+  const screen = await render(<App runtime={createStaffRuntime(fetcher)} />);
+  await fireEvent.press(
+    await screen.findByRole("button", { name: /^(Próxima[^:]*: )?Mat Pilates,/ }),
+  );
+  await screen.findByTestId("roster-block");
+  await fireEvent.press(screen.getByRole("button", { name: "Lucía Fernández: Vino" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Elena Prueba: No vino" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Guardar asistencia" }));
+  return screen;
+}
+
+// Owner, 2026-11-28: once attendance is saved the roster has done its job, so
+// the Trainer is back on her Agenda with «Asistencia guardada»; a failed save
+// keeps her on the roster with her marks.
+describe("saving the Trainer's attendance", () => {
+  afterEach(async () => {
+    await cleanup();
+    clearMobileQueryCache();
+  });
+
+  it("goes back to the Agenda and says it was saved there", async () => {
+    const screen = await openRoster(201);
+
+    await waitFor(() => expect(screen.queryByTestId("roster-block")).toBeNull());
+    expect(screen.getByText("Asistencia guardada")).toBeOnTheScreen();
+    expect(screen.getByText(/^Hoy · 1 clase$/)).toBeOnTheScreen();
+  });
+
+  it("stays on the roster with the error and keeps the marks when saving fails", async () => {
+    const screen = await openRoster(503);
+
+    expect(await screen.findByText("No pudimos guardar la asistencia.")).toBeOnTheScreen();
+    expect(screen.getByTestId("roster-block")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Lucía Fernández: Vino" })).toHaveProp(
+      "accessibilityState",
+      { selected: true },
+    );
+    expect(screen.getByRole("button", { name: "Elena Prueba: No vino" })).toHaveProp(
+      "accessibilityState",
+      { selected: true },
+    );
+    expect(screen.queryByText("Asistencia guardada")).toBeNull();
+  });
+});
