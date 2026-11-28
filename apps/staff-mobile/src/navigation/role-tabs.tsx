@@ -62,6 +62,8 @@ import { TrainerAgendaScreen } from "../trainer/trainer-agenda-screen";
 import { TrainerRosterScreen } from "../trainer/trainer-roster-screen";
 import { ContactsTabIcon } from "./contacts-tab-icon";
 import { StaffTabIcon, type StaffTabIconName } from "./staff-tab-icon";
+import { EquipmentFaultScreen } from "../equipment-faults/equipment-fault-screen";
+import { EquipmentFaultsScreen } from "../equipment-faults/equipment-faults-screen";
 
 // Design follow-up 254 § 3 (owner, 2026-11-06): the bar stays while browsing
 // and hides only inside these tasks, which end on a button at the bottom.
@@ -154,6 +156,12 @@ const payScreens = {
   PayGroup: PayGroupScreen,
 };
 const cancelClassScreens = { CancelClass: CancelClassScreen, CancelSession: CancelSessionScreen };
+// Owner, 2026-11-28 (placement A): the Administrator's Pagos and the
+// Coordinator's Horario open the equipment faults.
+const equipmentFaultScreens = {
+  EquipmentFaults: EquipmentFaultsScreen,
+  EquipmentFault: EquipmentFaultScreen,
+};
 
 // The bar's height is its padded pill plus the device's bottom inset (the home
 // indicator), at the device's text size. Both apps are portrait only, so the
@@ -321,6 +329,7 @@ export const roleNavigation: Record<StaffRole, ReturnType<typeof createStaticNav
               Freezes: FreezesScreen,
               ReviewFreeze: ReviewFreezeScreen,
               ...cancelClassScreens,
+              ...equipmentFaultScreens,
               CashClose: CashCloseScreen,
               Notifications: StaffNotificationsScreen,
               Invoices: InvoicesScreen,
@@ -377,7 +386,7 @@ export const roleNavigation: Record<StaffRole, ReturnType<typeof createStaticNav
         ScheduleTab: {
           screen: createNativeStackNavigator({
             ...stackConfig,
-            screens: { Schedule: ScheduleScreen, ...cancelClassScreens },
+            screens: { Schedule: ScheduleScreen, ...cancelClassScreens, ...equipmentFaultScreens },
           }),
           options: tabOptions("Horario", "schedule", "Schedule"),
         },

@@ -11,6 +11,10 @@ export type StaffNotificationRoute =
   | readonly ["PaymentsTab", { screen: "ReviewPayment"; params: { paymentId: string } }]
   | readonly ["PaymentsTab", { screen: "Freezes" }]
   | readonly ["PaymentsTab", { screen: "ReviewFreeze"; params: { freezeId: string } }]
+  | readonly [
+      "PaymentsTab" | "ScheduleTab",
+      { screen: "EquipmentFaults"; params: { branchId: string }; initial: false },
+    ]
   | readonly ["ProfileTab", { screen: "PayoutQr"; initial: false }]
   | readonly ["ProfileTab", { screen: "Comments"; initial: false }]
   | readonly ["ProfileTab", { screen: "Comment"; params: { feedbackId: string }; initial: false }];
@@ -51,6 +55,16 @@ export function staffNotificationDestination(
           "ProfileTab",
           { screen: "Comment", params: { feedbackId: destinationId }, initial: false },
         ];
+  }
+  // Owner, 2026-11-28 (placement A): a new fault opens its Branch's faults, in
+  // Pagos for the Administrator and Horario for the Coordinator.
+  if (destinationType === "equipment_issues" && destinationId !== null) {
+    if (role === "administrator" || role === "coordinator") {
+      return [
+        role === "administrator" ? "PaymentsTab" : "ScheduleTab",
+        { screen: "EquipmentFaults", params: { branchId: destinationId }, initial: false },
+      ];
+    }
   }
   // FIX-072: every role keeps a payout QR; its reminder opens it over Perfil.
   if (destinationType === "payout_qr") {

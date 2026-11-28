@@ -36,10 +36,11 @@ import { splitNextClass } from "../trainer/next-class";
 import { ClassDayCards } from "../ui/class-day-cards";
 import { scheduleCancelledRows, ScheduleClassRow, ScheduleNextClass } from "./schedule-class-card";
 import { TabFooter } from "../ui/tab-footer";
+import { EquipmentFaultsRow } from "../equipment-faults/equipment-faults-row";
 
 type ScheduleNavigation = {
   navigate: {
-    (screen: "CancelClass"): void;
+    (screen: "CancelClass" | "EquipmentFaults"): void;
     (screen: "ClientsTab", params: { screen: "ClientSearch" }): void;
   };
 };
@@ -120,6 +121,9 @@ export function ScheduleScreen() {
               onPress={() => navigation.navigate("CancelClass")}
               testID="schedule-cancel-class"
             />
+            {/* Owner, 2026-11-28 (E-H03): the Coordinator's equipment faults;
+                the Administrator finds them in Pagos (E-D01). */}
+            {role === "coordinator" ? <EquipmentFaultsRow /> : null}
           </PlainRowGroup>
         )}
         <View style={styles.week}>
