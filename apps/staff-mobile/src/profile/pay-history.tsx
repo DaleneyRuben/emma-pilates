@@ -13,6 +13,7 @@ export const statusTone = {
   paid: { glyph: "check", tone: "ink" },
   unpaid: { glyph: "clock", tone: "ink" },
   open: { glyph: "hourglass", tone: "ink" },
+  closed: { glyph: "clock", tone: "ink" },
 } as const satisfies Record<StatementStatus["kind"], { glyph: string; tone: "ink" | "onDark" }>;
 
 // Finding 111, proposal B: one compact row per statement, newest first; a

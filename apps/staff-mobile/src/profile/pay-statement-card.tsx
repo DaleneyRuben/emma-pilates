@@ -20,6 +20,7 @@ const iconTint = {
   paid: colors.successTint,
   unpaid: colors.warningTint,
   open: colors.primaryTint,
+  closed: colors.warningTint,
 } as const;
 
 /** Where the statement's money stands: its payment and receipt, or why not yet. */
@@ -43,6 +44,21 @@ export function PaymentStrip({
         <StripText
           note="Puede cambiar hasta que administración lo apruebe."
           title="Todavía sin aprobar"
+        />
+      </View>
+    );
+  }
+  if (status.kind === "closed") {
+    return (
+      <View style={styles.strip}>
+        {icon}
+        <StripText
+          note={
+            status.waiting && status.approvableOn !== null
+              ? `Administración la aprueba desde el ${formatListDate(status.approvableOn)}.`
+              : "Falta que administración la apruebe."
+          }
+          title="Cerrada · todavía sin aprobar"
         />
       </View>
     );

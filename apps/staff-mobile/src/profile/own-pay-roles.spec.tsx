@@ -3,7 +3,7 @@ import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
-import { approvedOctober, staffRoutes, trainerProfile } from "./staff-pay-test-support";
+import { approvedOctober, staffRoutes, trainerProfile, pinPayDay } from "./staff-pay-test-support";
 
 jest.setTimeout(30_000);
 
@@ -72,6 +72,7 @@ async function openApp(role: PaidRole, pay: Parameters<typeof staffRoutes>[1] = 
 // Nutritionist get a tab (A); the Assistant, whose bar is full, gets rows in
 // Perfil (B).
 describe("Mis pagos for every paid Role", () => {
+  pinPayDay();
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();

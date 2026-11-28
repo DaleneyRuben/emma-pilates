@@ -2,7 +2,7 @@ import { cleanup, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import { jsonResponse } from "../test-support";
-import { approvedOctober, openMyPay, openStatement } from "./staff-pay-test-support";
+import { approvedOctober, openMyPay, openStatement, pinPayDay } from "./staff-pay-test-support";
 
 jest.setTimeout(20_000);
 
@@ -14,6 +14,7 @@ const paidLess = () =>
 // Review of staff payments: the Administrator may pay an amount other than
 // the statement's total; Mis pagos says what she was paid.
 describe("Mis pagos when the amount paid differs from the total", () => {
+  pinPayDay();
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();

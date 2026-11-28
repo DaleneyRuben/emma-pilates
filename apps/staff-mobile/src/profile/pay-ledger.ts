@@ -1,5 +1,6 @@
 import { formatListDate, formatMoney } from "@pilates/api-contracts";
 import type { OwnSalaryPaymentDto, PayStatementDto } from "@pilates/api-contracts";
+import { boliviaCivilDate } from "@pilates/mobile-core";
 
 import { payPeriodHeading } from "./pay-period-heading";
 
@@ -11,21 +12,35 @@ import { payPeriodHeading } from "./pay-period-heading";
 export type StatementStatus =
   | { kind: "paid"; payment: OwnSalaryPaymentDto | undefined }
   | { kind: "unpaid" }
-  | { kind: "open" };
+  | { kind: "open" }
+  // Its period is over but it is not approved yet (test session, item 12):
+  // never «En curso». `waiting` while its approval day has not come.
+  | { kind: "closed"; approvableOn: string | null; waiting: boolean };
 
 export function statementStatus(
   statement: PayStatementDto,
   payments: OwnSalaryPaymentDto[],
+  today: string = boliviaCivilDate(new Date()),
 ): StatementStatus {
-  if (statement.state !== "approved") return { kind: "open" };
+  if (statement.state !== "approved") {
+    if (statement.periodEnd > today) return { kind: "open" };
+    const approvableOn = statement.approvableOn ?? null;
+    return { kind: "closed", approvableOn, waiting: approvableOn !== null && approvableOn > today };
+  }
   const paymentId = statement.salaryPaymentId ?? null;
   if (paymentId === null) return { kind: "unpaid" };
   return { kind: "paid", payment: payments.find((payment) => payment.id === paymentId) };
 }
 
 /** The row's one line under the period: «Pagado el 18 de noviembre». */
+const closedLine = (status: { approvableOn: string | null; waiting: boolean }) =>
+  status.waiting && status.approvableOn !== null
+    ? `Cerrada · se aprueba desde el ${formatListDate(status.approvableOn)}`
+    : "Cerrada · por aprobar";
+
 export function statusLine(status: StatementStatus): string {
   if (status.kind === "open") return "En curso · puede cambiar";
+  if (status.kind === "closed") return closedLine(status);
   if (status.kind === "unpaid") return "Aprobada · por pagar";
   return status.payment === undefined
     ? "Pagado"
@@ -62,6 +77,7 @@ export function totalStateLine(
       ? "En curso · puede cambiar"
       : `En curso · se aprueba desde el ${formatListDate(approvableOn)}`;
   }
+  if (status.kind === "closed") return closedLine(status);
   if (status.kind === "unpaid") return "Aprobada · por pagar";
   const paidLine =
     status.payment === undefined
@@ -113,6 +129,7 @@ const workSoFar = (statement: PayStatementDto): string | null => {
 export function paySummary(
   statements: PayStatementDto[],
   payments: OwnSalaryPaymentDto[],
+  today: string = boliviaCivilDate(new Date()),
 ): PaySummary | null {
   const unpaid = statements.filter(
     (statement) => statementStatus(statement, payments).kind === "unpaid",
@@ -129,7 +146,9 @@ export function paySummary(
       receipt: null,
     };
   }
-  const open = statements.find((statement) => statement.state !== "approved");
+  const open = statements.find(
+    (statement) => statementStatus(statement, payments, today).kind === "open",
+  );
   if (open !== undefined) {
     return {
       eyebrow: `En curso · ${payPeriodHeading(open).heading}`,
@@ -138,6 +157,25 @@ export function paySummary(
         workSoFar(open) === null
           ? "Puede cambiar hasta que administración lo apruebe."
           : `${workSoFar(open)} hasta hoy · puede cambiar hasta que administración lo apruebe.`,
+      receipt: null,
+    };
+  }
+  const closed = statements.find(
+    (statement) => statementStatus(statement, payments, today).kind === "closed",
+  );
+  if (closed !== undefined) {
+    const status = statementStatus(closed, payments, today);
+    const waitsFor =
+      status.kind === "closed" && status.waiting && status.approvableOn !== null
+        ? status.approvableOn
+        : null;
+    return {
+      eyebrow: `Por aprobar · ${payPeriodHeading(closed).heading}`,
+      centavos: closed.totalCentavos,
+      note:
+        waitsFor === null
+          ? "Ya cerró. Falta que administración la apruebe."
+          : `Ya cerró. Administración la aprueba desde el ${formatListDate(waitsFor)}.`,
       receipt: null,
     };
   }

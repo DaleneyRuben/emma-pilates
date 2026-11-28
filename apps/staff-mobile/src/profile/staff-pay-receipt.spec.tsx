@@ -2,7 +2,7 @@ import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-nati
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import { jsonResponse } from "../test-support";
-import { approvedOctober, openMyPay, openStatement } from "./staff-pay-test-support";
+import { approvedOctober, openMyPay, openStatement, pinPayDay } from "./staff-pay-test-support";
 
 jest.setTimeout(20_000);
 
@@ -40,6 +40,7 @@ function receiptRoutes(asked: string[], readable: () => Response = png) {
 
 // BKO-008, finding 111: a payment with a receipt shows it wherever it appears.
 describe("Staff Mis pagos receipts", () => {
+  pinPayDay();
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
