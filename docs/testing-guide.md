@@ -48,7 +48,7 @@ numbered tests.
 | Weekly cap                   | Book up to the cap snapshotted on a Plan, see `classesLeftThisWeek` count down, and get `409 weekly_cap_reached` on the next Booking or Waitlist join unless an extra class remains (Test 91) | Reservar says «Te quedan N clases esta semana» once above the days and Inicio's plan row says «Esta semana te quedan N» (Test 176, FIX-082) |
 | Money format                 | Whole bolivianos in both apps («Bs 560») and centavos on the admin web («Bs 560,00») (Test 112) | A leftover fraction of a boliviano is not in the fixtures; the unit tests cover the rounding. Credit is retired (PAY-005), so no screen shows a credit line |
 | Mobile builds and stores     | EAS development builds (Test 45), local release builds for the launch screen and the QR save (Tests 51, 65), the staging variant beside the store app (Test 55), Play Internal testing on production (Test 48), and the release bundle smoke (Test 19); raising a Session's capacity promotes its Waitlist, and an Attendance correction is audited (Test 83) | Each EAS build spends one of the month's 15; iOS store builds go to TestFlight after the owner's one-time setup (mobile-release runbook) |
-| Trainer pay periods          | Calculate and approve a Trainer's pay by month or by «Otro período» (a range of days; a day or a week by its address) in Sueldos › Por aprobar, see an approved day keep the month from paying it again, and read the period in «Mis pagos» (Test 127) | The Coordinator stays monthly; the worker drafts whole months only, so a Trainer already paid by day or week that month is drafted by hand |
+| Trainer pay periods          | Calculate and approve a Trainer's pay by month in Sueldos › Personal (Test 213 L) or by «Otro período» (a range of days; a day or a week by its address), see an approved day keep the month from paying it again, and read the period in «Mis pagos» (Test 127) | The Coordinator stays monthly; the worker drafts whole months only, so a Trainer already paid by day or week that month is drafted by hand |
 | Studio transfer QR           | Upload the studio's transfer QR in Ajustes › QR del estudio, see it and its date, and read the same image on the apps' QR route; the Coordinator does not see the tab (Test 128) | Until the first upload the server's `TRANSFER_QR_IMAGE_PATH` file is served; a storage outage fails the route instead of falling back |
 | Weekly series and booking window | Edit the booking window in Reglas del estudio, cancel an empty class from Horario, give a weekly series a «Vigente hasta», pause and resume it, and reach a wider window's later days through «Otra» in both apps (Test 129) | A pause holds one range at a time; resuming early brings back only the classes the pause withdrew that have not started |
 | Second walkthrough fixes | The rail's labels at 12 px, a missed Minimum Bookings check settled when the worker comes back, «Fecha de apertura» as dd/mm/aaaa, and phones without +591 (Test 130) | The phone normalization migration runs once on deploy |
@@ -85,7 +85,7 @@ numbered tests.
 | No badge after sign-out | Signing out releases this phone's push registration (`account_devices` row `logout`, even if an older session of the phone was never revoked), so nothing reaches the icon after a sign-out or a reinstall; the app icon's badge is cleared whenever nobody is signed in (Test 210) | The icon badge needs push permission and a real push to be seen |
 | Face ID switch after «Ahora no» or «No permitir» | Perfil keeps **Entrar con Face ID** (**Entrar con huella**) on a phone that supports it after «Ahora no», and turning it on asks for Face ID; where iOS refuses Face ID to the app («No permitir»), the switch stays and opens the app's Ajustes; a Face ID locked out or no longer set up says «Face ID no está disponible» (Test 211) | **Needs a native build** (`expo-local-authentication`, release 1.3.1); the Simulator never asks for the app's Face ID permission, so «No permitir» is seen only on an iPhone |
 | Booking toasts on a Plan bought over a Guest Pass | A class from the Plan bought over a spent Guest Pass confirms «Te quedan N clases en tu plan», not «Usaste tu clase gratis…», and cancelling it says «La clase volvió a tu plan · Te quedan N clases» (Test 212) | Needs the 1.3.1 app with the API from the same release; an older API leaves the app reading the Subscription in force today, as 1.3.0 did |
-| App improvements 1.3.1 | The week's classes used turns Reservar off with the reopening Monday (C04r); without a plan Inicio's rows have no lock, a class offers **Ver planes** and the evaluation shows real times with a sheet (C02b, C04c, C13b, C13b2); «Quedan N lugares» from 3 in both apps; invoice data saved once and one «Factura» switch per payment; the Staff QR receipt shows its upload and takes «Pide factura»; the Staff client overview refreshes on a pull and on return; «Mi QR de cobro» from the gallery with a problem Administration reports instead of an expiry; the Agenda heading counts only running classes and saving attendance returns to the Agenda; the Administrator and the Coordinator see and resolve equipment faults, with a push for each new one (Test 213) | Saved invoice data and the payout QR problem need the API and their migrations from the same release (Test 213 C, H) |
+| App improvements 1.3.1 | The week's classes used turns Reservar off with the reopening Monday (C04r); without a plan Inicio's rows have no lock, a class offers **Ver planes** and the evaluation shows real times with a sheet (C02b, C04c, C13b, C13b2); «Quedan N lugares» from 3 in both apps; invoice data saved once and one «Factura» switch per payment; the Staff QR receipt shows its upload and takes «Pide factura»; the Staff client overview refreshes on a pull and on return; «Mi QR de cobro» from the gallery with a problem Administration reports instead of an expiry; the Agenda heading counts only running classes and saving attendance returns to the Agenda; the Administrator and the Coordinator see and resolve equipment faults, with a push for each new one; staff payments: salaries set in Estudio › Personal, monthly statements for the Assistant and the Nutritionist, Sueldos › Personal on the web, and the Administrator's Mosaico home with Sueldos and a pay screen that needs the receipt (Test 213) | Saved invoice data, the payout QR problem and staff payments need the API, the worker and their migrations from the same release (Test 213 C, H, L) |
 
 ## Where each designed screen is tested
 
@@ -2796,7 +2796,7 @@ tools (Network) you can see one small `*-route-*.js` file per page.
 2. **Tabs.** Click **Dinero**: the address becomes `/dinero/pagos` and the
    page has its title (Lora) with its actions on the right, then the tabs
    **Pagos · Caja · Sueldos · Gastos**, the current one underlined.
-   **Sueldos** has a second row of views (**Por aprobar · Pagados**: every
+   **Sueldos** has a second row of views (**Personal · Pagados**, «Personal» replacing «Por aprobar» since Test 213 L: every
    statement of the month, the Coordinator's included, then the payments
    made), Gastos has **Editar categorías** opening the categories in a
    panel, and Estudio › **Insumos** has **Stock · Movimientos**.
@@ -7235,7 +7235,8 @@ Branch, up to the moment of the close.
    as Camila answers `403` `branch_not_assigned`; as a Trainer, `403`
    `back_office_access_denied`.
 7. Log in as `paola.mendoza@example.com`: **Cerrar caja** is a row under
-   «Accesos» on **Pagos** (Pagos pendientes), opens with **Pagos** as its
+   «Accesos» on **Pagos** (since Test 213 L, the Mosaico tile «Caja de
+   hoy»), opens with **Pagos** as its
    back button, and offers every Branch under «Sucursal». Close another Branch.
 8. On the admin web, open Back Office › «Caja» (after Pagos). Expected: AW151
    «Caja» (titled «Cierres de caja» before FIX-088) for the selected Branch and the current month, one row
@@ -8075,13 +8076,13 @@ approved. Paola is the Administrator. Camila, the Assistant, cannot approve
 and lists only her own statements (ADR-0111). Log in as Test 24 describes.
 
 1. **Calculate the month.** In the admin web open **Dinero › Sueldos ›
-   Por aprobar**. The picker opens on **Mes**; its stepper cannot go past
+   Personal**. The picker opens on **Mes**; its stepper cannot go past
    the current month. Press **Volver a calcular**. Each Trainer with a line
    appears as a card: her name, the period («Octubre de 2026») and
    the total (`Bs 322,00`, never centavos), and one row per concept with its
    subtotal (Test 178 has the layout). Otro período is Test 127.
 2. **Approve once.** Press **Aprobar Bs …** on one card and confirm. The
-   card leaves Por aprobar and Nómina gains one Salary Payment for that total.
+   row moves to Pagado in Personal and Nómina gains one Salary Payment for that total.
    Calculating the month again does not add a second payment.
 3. **The figures.** A class of 3 students is Bs 65,00. A class of 6 is
    Bs 81,00. A no-show counts in the snapshot. A Session cancelled for the
@@ -8162,7 +8163,9 @@ https://github.com/DaleneyRuben/emma-pilates/pull/186.
 
 ## Test 96: coordinator pay (BKO-007)
 
-The Coordinator is paid a base of Bs 3.500,00, plus Bs 50,00 for each new
+The Coordinator is paid her base (Bs 3.500,00 in the fixtures; since
+2026-11-28 it is the amount set in Estudio › Personal › «Sueldo», Test 213 L),
+plus Bs 50,00 for each new
 Client on a 30-day Plan and Bs 80,00 on a 60- or 90-day Plan, and a bonus of
 Bs 400,00 when the month's renewal rate reaches the target in Reglas del
 estudio: 80 % in months 1 to 6 from the Opening Date, 85 % in months 7 to
@@ -8180,7 +8183,7 @@ describes.
    Concepto, Detalle, and Monto. An empty month says «Este mes no tiene un
    pago calculado.» There is no Calcular mes: the worker drafts it.
 2. **Approve once.** Press **Aprobar Bs …** (from the 8th of the next
-   month) and confirm. The card leaves Por aprobar and Nómina gains one
+   month) and confirm. The row moves to Pagado in Personal and Nómina gains one
    Salary Payment for that total. It is not offered again.
 3. **The figures.** A new Client on a 30-day Plan is Bs 50,00. One on a
    60- or 90-day Plan is Bs 80,00. A single class, a gift class, and a
@@ -8832,7 +8835,8 @@ D. **Asistente.** Buscar cliente (S04): «Asistente · Centro», the search fiel
    «Cuadra»/«Falta Bs …» quietly under it, a confirmation before closing;
    once closed, «Caja
    cerrada · La cerró … a las …» with the four rows and **Ir a Clientes**.
-E. **Administración.** Pagos pendientes (S11): «Por confirmar · N» with the
+E. **Administración.** (Since Test 213 L the home is the Mosaico, E-D01;
+   this step describes the 1.3.0 list.) Pagos pendientes (S11): «Por confirmar · N» with the
    total, person rows with the amount in Lora, and «Accesos» as plain rows
    without icons: **Facturas por subir** (count), **Cancelar una clase**,
    **Congelamientos** («N por revisar») and **Cerrar caja**. With no
@@ -9003,7 +9007,7 @@ never overlap, so a class or a commission is never paid twice; the database
 refuses it. The migration `20261104090000_pay_statement_periods` must be
 applied (owner approval 2026-11-04). Use a copy of `pilates_dev_sim`, never
 the database itself, since approving creates Salary Payments. Log in as Paola
-(Test 24) and open **Dinero › Sueldos › Por aprobar**.
+(Test 24) and open **Dinero › Sueldos › Personal**.
 
 1. **The picker.** Since FIX-084 (Test 178) one control sits above the
    cards: «‹ Noviembre de 2026 ›» and **Otro período**. The address stays
@@ -9598,7 +9602,7 @@ C. **Replace and remove.** **Reemplazar** uploads another file; the row keeps
    earlier rows of `booking.payment_invoices` stay, with `removed_at`, who,
    and `replaced` or `removed`; `system.audit_records` holds
    `payment.invoice_uploaded` and `payment.invoice_removed`.
-D. **Staff app (E2–E5).** As Paola: **Pagos › Accesos › Facturas por subir**
+D. **Staff app (E2–E5).** As Paola: **Pagos › Facturas por subir**
    with the count. As Camila (Assistant) and Carolina (Coordinator):
    **Clientes › Facturas por subir**. The list has **Por subir · n** and
    **Subidas**. Open Mariana: the hero, «Datos de la factura», the dashed
@@ -9872,7 +9876,7 @@ F. **A next plan caps the freeze.** Buy a renewal for Carla starting 10
    is off and says «… ya no se puede congelar.». If the renewal is bought
    while Congelar plan is open, **Enviar solicitud** answers with that
    sentence instead of a generic refusal.
-G. **Review in the staff app (n.º 52).** As Ana, **Pagos › Accesos ›
+G. **Review in the staff app (n.º 52).** As Ana, **Pagos ›
    Congelamientos**: the header matches the other staff lists; each row
    shows «9 al 15 nov · 7 días» uncut. **Revisar congelamiento** (Test 187
    E9): her initials, «Pide congelar del lun 9 al dom 15 nov (7 días)», the
@@ -10685,7 +10689,7 @@ Administration reports a problem instead, Test 213 H). Design option A (follow-u
    optional `reason` (over 140 answers 400
    `payout_qr_problem_reason_invalid`) is the Administrator's only (the
    Coordinator gets 403), and `imageUrl` is null while a problem stands.
-10. **Sueldos › Por aprobar.** In a period that can be approved (Rango up to
+10. **Sueldos › Personal.** In a period that can be approved (Rango up to
     yesterday, or a closed month), press **Aprobar Bs …** on Emma's card.
     Expected: the confirmation, wider, with her QR (or «Sin QR de cobro», or
     «Le avisaste que su QR tiene un problema») on the left at 1440 and above
@@ -10821,7 +10825,7 @@ recorded before (Daniela's Bs 1.534,90 of 18/11) are kept as they are.
    hasta 10 MB.», and **Guardar** stays grey even with Empleado, Monto and
    Fecha filled. Upload a photo: «Comprobante adjunto», the hint becomes «La
    entrenadora lo ve en su app.» and **Guardar** records the payment.
-3. **Aprobar.** In **Sueldos › Por aprobar**, press **Aprobar Bs …** on a
+3. **Aprobar.** In **Sueldos › Personal**, press **Aprobar Bs …** on a
    statement that can be paid. Expected: under the details, the same
    «Comprobante» field with «Sin comprobante no se puede aprobar el pago. JPG,
    PNG o WebP, hasta 10 MB.»; **Aprobar Bs …** stays grey until the photo is
@@ -10958,7 +10962,7 @@ tanto puedes subir una foto.», and on Android still saves through the folder
 picker («Factura guardada»).
 
 A. **Staff app, Elegir un PDF.** As Camila (Assistant) or Ana: **Clientes ›
-   Facturas por subir** (Paola: **Pagos › Accesos**) → a payment waiting for
+   Facturas por subir** (Paola: **Pagos**, the Mosaico row) → a payment waiting for
    its invoice → **Subir factura** → **Elegir un PDF**. iOS opens Archivos,
    Android the system file picker, both showing PDFs only. Pick a PDF under
    10 MB: «Factura subida», the file card shows the PDF's own name (a name
@@ -11213,7 +11217,7 @@ E. **Recomendaciones.** In **Informes**, press **Recalcular** so the month
    trainer's row discards every weekday of hers at once; Informes then lists
    them as «Descartada». If some fail: «No pudimos descartar 1 de las 2
    recomendaciones.».
-F. **Sueldos.** **Dinero › Sueldos › Por aprobar** on the current month.
+F. **Sueldos.** **Dinero › Sueldos › Personal** on the current month.
    One control «‹ Noviembre de 2026 ›» with **Otro período**, and one line
    «Noviembre cierra el 30. Para pagarle antes a una instructora, elige
    «Otro período».» (on the 1st only «Noviembre cierra el 30.»; **Otro
@@ -11224,7 +11228,7 @@ F. **Sueldos.** **Dinero › Sueldos › Por aprobar** on the current month.
    1 de diciembre», and the Coordinator's card («Coordinadora · …») adds
    «Su bono espera las renovaciones» with «… el 8 de diciembre». At 1440 px the cards sit two
    per row, at 420 px one.
-G. **Approved people leave Por aprobar.** Approve one person (with the
+G. **Approved people move to Pagado (Personal).** Approve one person (with the
    receipt photo, Test 171). Her card goes away, the notice says
    «Aprobamos …», and she is in **Pagados**. When everyone in the period is
    approved the page says «Noviembre de 2026: todos los sueldos están
@@ -12302,7 +12306,7 @@ B. **Signing out after a link (n.º 17).** Verify an email from its link, tap
    out never reopens the used link. A new link opened later still shows its
    own screen. A sign-in link opened while signed in is forgotten too: signing
    out afterwards opens Login.
-C. **The invoice picker (n.º 25).** Staff app as Paola: Pagos › Accesos ›
+C. **The invoice picker (n.º 25).** Staff app as Paola: Pagos ›
    Facturas por subir › Mariana › **Subir factura**. The sheet offers only
    **Elegir una imagen** and **Elegir un PDF** (no «Tomar foto»). Each one
    closes the sheet and then opens the phone's picker; on iOS it no longer
@@ -13021,8 +13025,11 @@ D. **The last places (≤ 3).** In the Client's **Reservar**, a class with 3
 E. **The receipt while it uploads (C10u in the Staff app).** As the
    Assistant, **Registrar pago › QR › Fotografiar comprobante** (or **Elegir
    de la galería**): the card shows the photo, «Subiendo comprobante» and
-   its percentage the moment the picker returns, on Android too (the photo
-   is the picker's own, shown while it is re-encoded); the two source
+   its percentage the moment the picker returns, on Android too and on the
+   first pick after opening the app (the photo is the picker's own, shown
+   while it is re-encoded; choosing QR loads the upload module ahead). The
+   same holds for «Mi QR de cobro» (first upload and **Cambiar QR**, the
+   thumbnail from 0 %) and the Client's C10u; the two source
    buttons are gone, so a second tap starts nothing, and **Confirmar … por QR** stays off with «Espera a que
    termine de subir» until «Comprobante listo» appears. On a slow network
    (Network Link Conditioner, 3G) the progress is easy to see.
@@ -13071,7 +13078,7 @@ K. **Equipment faults in the Staff app (owner, placement A).** With the
    (a counted type reads «Balones · 2 dañados · …»); Emma does not. Tapping
    it opens that Branch's «Fallas de equipos». Paola finds the row
    «Fallas de equipos · N abiertas» under «Congelamientos» in Pagos ›
-   Accesos (E-D01); Carolina finds it under «Cancelar una clase» in Horario
+   Accesos (E-D01; since Test 213 L the Mosaico tile «Fallas de equipos»); Carolina finds it under «Cancelar una clase» in Horario
    (E-H03); with nothing open the row has no number. The list (E-H06) has
    the Branch, «Abiertas · N» / «Resueltas», each fault with what was
    written, «Reportó …» and «Fuera de servicio». A fault opens E-H07 with
@@ -13081,3 +13088,85 @@ K. **Equipment faults in the Staff app (owner, placement A).** With the
    «Resueltas» shows «Resuelta por … · …» or «Dada de baja por …» (E-H10),
    and an empty Branch «No hay fallas abiertas» (E-H11). «Dar de baja»
    stays on the web.
+   The access opens the Branch with the most open faults (on a tie, the
+   one whose oldest fault is older), never an empty default Branch; the
+   Branch chips read «Equipetrol · 1» for a Branch with open faults.
+L. **Staff payments (owner, 2026-11-28; boards E-D01, E-D31–E-D34,
+   RW-sueldos-personal*, RW-personal-sueldo*).** Apply the branch's two
+   migrations (`20261128210000_pay_statement_evaluation_line`,
+   `20261128210100_staff_salaries`) and run the API **and the worker**.
+   The fixtures give Camila (Assistant) Bs 2.800 a month, Carolina
+   (Coordinator) a Bs 3.500 base and Gabriela (Nutritionist) Bs 50 per
+   Evaluation, from January 2026.
+   1. **Sueldo (web).** As Paola, **Estudio › Personal › Editar miembro**
+      on Camila: a «SUELDO» section with «Sueldo mensual Bs 2.800 · Desde
+      …», «Nuevo sueldo mensual» and «Desde» (this month and the next 12,
+      next month by default), the note that the months before keep their
+      amount, and «Historial». Save Bs 3.000 from next month with
+      **Guardar cambios**: the history shows both. Carolina shows «Sueldo
+      base» with the new-client and bonus note and **Cambiar sueldo
+      base**; Gabriela «Pago por evaluación». A Trainer or the
+      Administrator has no «SUELDO» section. The API refuses a past month
+      (`staff_salary_month_past`) and a Trainer
+      (`staff_salary_not_applicable`).
+   2. **The month's statements.** After a month ends the worker drafts
+      Camila's «Sueldo mensual», Gabriela's one line per Evaluation she
+      held that month («mar 3 nov · Carla Rivas», and «… · no vino» for a
+      Client who missed it without notice; a cancelled Evaluation or one
+      whose slot was released pays nothing), and Carolina's base from her
+      salary (no base line if none is set). The Trainer and the
+      Coordinator are drafted as before.
+   3. **Sueldos › Personal (web).** **Dinero › Sueldos** opens
+      «Personal» (it replaces «Por aprobar»; «Otro período» still drafts
+      a Trainer's day, week or range): the totals Por pagar / Ya pagado /
+      Se paga más adelante, and one row per statement with the role, what
+      is owed and its summary («22 clases», «9 evaluaciones × Bs 50»,
+      «Sueldo mensual», «Base Bs 3.500, 6 clientas nuevas y bono»), the
+      state («Por pagar», «Pagado el mié 25 nov», «Se paga desde el 8
+      dic») and the QR («Listo», «Tiene un problema», «Sin subir»). A
+      later row's **Pagar** is off.
+   4. **Pagar (web).** **Pagar** opens «Pagar a …» with the lines (three,
+      then «Ver las N …»), the QR with **Ampliar** and **Avisar que el QR
+      tiene un problema**, Monto (the total, editable), Fecha (today, not
+      future) and «Comprobante · Obligatorio»: **Pagar Bs …** stays off
+      until the receipt is attached. Paid, the page says «Pagaste Bs 450
+      a Sofía Mercado. Le avisamos y ya lo ve en Mis pagos.», the row
+      moves to Pagado with **Ver comprobante**, and the Salary Payment
+      carries the amount and day chosen.
+   5. **Staff app, Administrator home (E-D01).** Paola's **Pagos** opens
+      the Mosaico: the block «Por confirmar · N · Bs … en total» (it opens
+      the payments to confirm), the tiles Sueldos («N por pagar»), Caja de
+      hoy («Sin cerrar» while a Branch is open), Fallas de equipos
+      («Abiertas», opening the busiest Branch) and Congelamientos («Por
+      revisar»), and the row «Facturas por subir · N». A tile with nothing
+      pending says «Al día»; with no payment to confirm the block is the
+      small «Todo al día» card; after confirming a payment she lands back
+      on the home with the toast. «Cancelar una clase» is in Horario only.
+   6. **Sueldos del personal (E-D31).** The Sueldos tile opens «Por pagar ·
+      N · Bs … en total» and the cards Por pagar / Más adelante / Pagado,
+      with «QR con problema», «Desde el 8 dic» or «Pagado el 25 nov» under
+      a name. Only Por pagar rows open.
+   7. **Pagar sueldo (E-D32, E-D33, E-D34).** «Vas a pagar · Bs 450 · 9
+      evaluaciones × Bs 50», Monto and Fecha del pago with **Cambiar** (a
+      sheet each; the amount above zero, the day not future), the lines
+      row («8 hechas · 1 no vino» for a Nutritionist, «N dictadas · M por
+      mínimo» for a Trainer, «Clientas nuevas · N» for the Coordinator; it
+      opens the list), «QR de cobro · Ver» and «Comprobante · Adjuntar».
+      **Marcar como pagado** stays off with «Adjunta el comprobante para
+      marcarlo como pagado.» until the photo is up («✓ Adjunto», «Le
+      avisamos a Sofía y lo ve en Mis pagos.»). Paid, the list shows the
+      toast «Pagaste Bs 450 a Sofía» / «Le avisamos y ya lo ve en Mis
+      pagos» and her row under Pagado («Pagado hoy»).
+   8. **Pushes.** The person paid (from the app or the web, a statement
+      or a hand payment) gets «Te pagamos tu sueldo» / «Te pagamos Bs 450
+      por noviembre. Mira el detalle en Mis pagos.» (no month for a hand
+      payment); it opens her Mis pagos. On the 1st at 09:00 Paola gets
+      «Sueldos de noviembre por pagar» / «Hay N personas por pagar. Toca
+      para ver cuánto le toca a cada una.», opening Sueldos; on the 8th
+      «Ya puedes pagarle a Carolina» / «Su sueldo de noviembre está
+      listo: Bs 3.780.», opening her pay screen. Both money notices show
+      a generic text on the lock screen. The Coordinator never sees any
+      of this.
+   9. **Mis pagos.** Gabriela's statement groups her lines as
+      «Evaluaciones · 9 × Bs 50». A 1.3.0 build lists them under «Otros»
+      and the total still adds up.
