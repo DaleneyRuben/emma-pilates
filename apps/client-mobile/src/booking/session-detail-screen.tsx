@@ -156,8 +156,12 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
     weeklyCapReached(detail.classesLeftThisWeek, nextCovers ? next : view?.subscription);
   // A frozen day books nothing, so the week's count says nothing (FIX-082),
   // and a used week says it in the footer instead (C04r).
+  // At 0 the week is either used (C04r says so) or an extra class books it
+  // (test session: «Te quedan 0» beside an active button), so 0 says nothing.
   const classesLeftLine =
-    frozenOnClassDay || capReached ? null : weeklyClassesLeftLine(detail.classesLeftThisWeek);
+    frozenOnClassDay || capReached || detail.classesLeftThisWeek === 0
+      ? null
+      : weeklyClassesLeftLine(detail.classesLeftThisWeek);
 
   const book = async () => {
     setSubmitting(true);
