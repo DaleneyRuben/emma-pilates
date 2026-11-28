@@ -14,8 +14,11 @@ export function ReceiptUploadingRow({
   localUri,
   progress,
   testID,
+  title = "Subiendo comprobante",
 }: {
   localUri?: string;
+  /** E-M11 says «Subiendo tu QR». */
+  title?: string;
   /** 0 to 1; absent while the size is not known yet. */
   progress?: number;
   testID?: string;
@@ -31,7 +34,7 @@ export function ReceiptUploadingRow({
         <Image source={{ uri: localUri }} style={styles.thumbnail} />
       )}
       <View style={styles.body}>
-        <Text variant="titulo-fila">Subiendo comprobante</Text>
+        <Text variant="titulo-fila">{title}</Text>
         {percent === undefined ? null : (
           <View
             accessible
