@@ -4,7 +4,7 @@ import {
   type PayoutQrResultDto,
 } from "@pilates/api-contracts";
 import { useQueryClient } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useStaffFetcher } from "../../staff-fetcher";
 import { loadImageUpload } from "../../uploads/load-image-upload";
@@ -28,6 +28,12 @@ export function useSavePayoutQr(onSaved: () => void) {
   const [failure, setFailure] = useState<string | null>(null);
   // A second tap before the state lands must not open a second picker.
   const busy = useRef(false);
+
+  // The gallery's module loads with the screen, so the first pick shows at
+  // once (test session, Android retest of #405).
+  useEffect(() => {
+    void loadImageUpload().catch(() => undefined);
+  }, []);
 
   const start = async () => {
     if (busy.current) return;

@@ -9,8 +9,12 @@ import { createStaffRuntime, jsonResponse, routeFetcher } from "../../test-suppo
 
 jest.setTimeout(20_000);
 
+const imageUpload = { loads: 0 };
 jest.mock("../../uploads/load-image-upload", () => ({
-  loadImageUpload: async () => jest.requireActual("../../uploads/image-upload"),
+  loadImageUpload: async () => {
+    imageUpload.loads += 1;
+    return jest.requireActual("../../uploads/image-upload");
+  },
 }));
 jest.mock("expo-crypto", () => ({
   CryptoDigestAlgorithm: { SHA256: "SHA-256" },
@@ -132,8 +136,12 @@ describe("Mi QR de cobro", () => {
 
   it("shows her saved QR with its upload day and nothing at the end of the Perfil row (E-M09)", async () => {
     const screen = await openProfile(routeFetcher(routes(saved)));
+    imageUpload.loads = 0;
 
     await fireEvent.press(await screen.findByRole("button", { name: "Tu QR de cobro" }));
+    // Test session, Android retest: the first upload waited for the gallery's
+    // module; opening the screen loads it before any tap.
+    await waitFor(() => expect(imageUpload.loads).toBe(1));
 
     expect(await screen.findByText(intro)).toBeOnTheScreen();
     expect(screen.getByText("Subido el sáb 28 nov")).toBeOnTheScreen();

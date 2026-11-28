@@ -273,6 +273,9 @@ export function ConfirmCashPaymentScreen({
               onSelect={(next) => {
                 setMethod(next);
                 setFailure(null);
+                // The receipt's module loads while she reads the QR, so the
+                // first photo does not wait for it (test session, Android).
+                if (next !== "cash") void loadReceiptUpload().catch(() => undefined);
               }}
               selected={method}
             />
