@@ -57,7 +57,7 @@ numbered tests.
 | Staff profile photo | A Staff Member sets or removes her photo from Perfil; the Administrator or the Coordinator does it for anyone from Estudio › Personal; the photo shows in the top bar, Personal, Horario, the Staff app's class detail and the client's class detail; class rows name the Trainer without a photo (Test 135) | The upload needs the worker; a phone that already loaded a photo keeps it until the asset changes |
 | Settled review notices | A confirmed or rejected receipt and a decided Freeze mark every Administrator's «… por revisar» notice read; a Minimum Bookings cancellation notice names its day (Test 141) | Notices already stale before FIX-046 stay unread |
 | Walkthrough 59, 74, 88 | «Hace un momento» under a minute in both apps' Notificaciones and Pagos pendientes; «Celular incompleto» on Clientes and the client file for a missing or unusable phone; Comentarios names who sent each one, linked to the Client's file (Test 157) | A phone saved before the rule can only be fixed by the Client or from «Editar perfil»; nothing rewrites it |
-| Staff payout QR | A Staff Member uploads her bank QR and its last valid day from Perfil › «Tu QR de cobro», Sueldos' «Aprobar Bs …» and Pagados › Registrar pago show it with Ampliar and Guardar QR, an expired one is never shown («QR vencido · pídele uno nuevo»), and the worker reminds her 7 days before and when it expires (Test 166) | The upload needs the worker; «Subir comprobante» opens Pagados on the person, not her payment's panel |
+| Staff payout QR | A Staff Member uploads her bank QR from the gallery in Perfil › «Tu QR de cobro», Sueldos' «Aprobar Bs …» and Pagados › Registrar pago show it with Ampliar and Guardar QR, and Administration reports a problem with it, which hides it until she uploads a new one and notifies her (Test 166, Test 213 H) | The upload needs the worker; «Subir comprobante» opens Pagados on the person, not her payment's panel |
 | Capacity and Attendance (API) | Raise a full Session's capacity and watch the Waitlist take the new seats in queue order; correct a saved Attendance and read the audit record that names both outcomes (Test 83) | The admin web and the Staff app show the same results only after you look there; this check is curl |
 | Calmer admin web pages | Horario's white blocks with one amber dot for a class short of Equipment and faint dashed cancelled classes, Inicio's «Por resolver» list first with grouped recommendations, and Sueldos' one card per person with its own «Aprobar Bs …» (Test 178) | Recommendations are grouped on the web only; the API still lists one per weekday and per Client |
 | Client app redesign picks | Inicio led by the next class with its free places and who else is coming by initials (C7), a payment in review or rejected and a coming Freeze as one block on top (C8, C1), the lock and the frozen-day card on Reservar (C1), the class detail as a block over a table (C4), Elige tu plan with the plan to renew on top (C3), Notificaciones with topics and links (C2), the evaluation appointment block with the next three turnos (C5), and registration's one summary and short errors (C6) (Test 186) | A Freeze needs a quarterly Plan, which the Test 5A fixtures lack, so C1 uses Carla on the walkthrough database; the attendee initials need an API from this branch (an older one leaves the places and circles out) |
@@ -85,7 +85,7 @@ numbered tests.
 | No badge after sign-out | Signing out releases this phone's push registration (`account_devices` row `logout`, even if an older session of the phone was never revoked), so nothing reaches the icon after a sign-out or a reinstall; the app icon's badge is cleared whenever nobody is signed in (Test 210) | The icon badge needs push permission and a real push to be seen |
 | Face ID switch after «Ahora no» or «No permitir» | Perfil keeps **Entrar con Face ID** (**Entrar con huella**) on a phone that supports it after «Ahora no», and turning it on asks for Face ID; where iOS refuses Face ID to the app («No permitir»), the switch stays and opens the app's Ajustes; a Face ID locked out or no longer set up says «Face ID no está disponible» (Test 211) | **Needs a native build** (`expo-local-authentication`, release 1.3.1); the Simulator never asks for the app's Face ID permission, so «No permitir» is seen only on an iPhone |
 | Booking toasts on a Plan bought over a Guest Pass | A class from the Plan bought over a spent Guest Pass confirms «Te quedan N clases en tu plan», not «Usaste tu clase gratis…», and cancelling it says «La clase volvió a tu plan · Te quedan N clases» (Test 212) | Needs the 1.3.1 app with the API from the same release; an older API leaves the app reading the Subscription in force today, as 1.3.0 did |
-| App improvements 1.3.1 | The week's classes used turns Reservar off with the reopening Monday (C04r); without a plan Inicio's rows have no lock, a class offers **Ver planes** and the evaluation shows real times with a sheet (C02b, C04c, C13b, C13b2); «Quedan N lugares» from 3 in both apps; invoice data saved once and one «Factura» switch per payment; the Staff QR receipt shows its upload and takes «Pide factura»; the Staff client overview refreshes on a pull and on return (Test 213) | Saved invoice data needs the API and its migration from the same release (Test 213 C) |
+| App improvements 1.3.1 | The week's classes used turns Reservar off with the reopening Monday (C04r); without a plan Inicio's rows have no lock, a class offers **Ver planes** and the evaluation shows real times with a sheet (C02b, C04c, C13b, C13b2); «Quedan N lugares» from 3 in both apps; invoice data saved once and one «Factura» switch per payment; the Staff QR receipt shows its upload and takes «Pide factura»; the Staff client overview refreshes on a pull and on return; «Mi QR de cobro» from the gallery with a problem Administration reports instead of an expiry (Test 213) | Saved invoice data and the payout QR problem need the API and their migrations from the same release (Test 213 C, H) |
 
 ## Where each designed screen is tested
 
@@ -10613,9 +10613,9 @@ migration: each new line stores its own detail, and the statement gains
 
 ## Test 166: the staff payout QR and its expiry (FIX-072)
 
-Walkthrough finding 106: each member of the team uploads the QR of her bank
-and its last valid day; Administration pays by it and never sees an expired
-one. Design option A (follow-ups 275 and 276). The migration
+Walkthrough finding 106: each member of the team uploads the QR of her bank;
+Administration pays by it (since 2026-11-28 there is no last valid day, and
+Administration reports a problem instead, Test 213 H). Design option A (follow-ups 275 and 276). The migration
 `20261118120000_staff_payout_qrs` adds `back_office.staff_payout_qrs` and the
 `payout_qr` upload purpose; nothing existing changes.
 
@@ -10628,62 +10628,69 @@ one. Design option A (follow-ups 275 and 276). The migration
    right (Test 209). Every role
    has the row (try Camila and Carolina too).
 3. Open it. Expected: «Mi QR de cobro», the note «Administración lo usa para
-   pagarte tu sueldo. Los QR del banco vencen: …», the empty card «Todavía
-   no subiste tu QR de cobro» and **Subir mi QR**.
-4. **Subir mi QR** → «Elegir de la galería» (any QR image; JPG, PNG or WebP
-   up to 10 MB) → «¿Hasta cuándo vale?». Expected: today and earlier days
-   cannot be chosen; pick a day in January; the line «Vale hasta el
-   15/01/2027. Te avisaremos 7 días antes y cuando venza.»; **Guardar QR**.
-   Expected: «Guardamos tu QR. Vale hasta el 15/01/2027.», the QR whole in a
-   white card, «Vale hasta el 15/01/2027», **Cambiar QR**; tapping the QR
-   opens it full screen. Back in Perfil the row says «Vale hasta 15/1».
-5. **Cambiar QR** with another image and day. Expected: the new QR and day;
+   pagarte tu sueldo. Si tu QR tiene algún problema, te avisaremos para que
+   subas uno nuevo.», the dashed box «Todavía no subiste tu QR de cobro» /
+   «Toca aquí para elegir la imagen del QR de tu banco desde tu galería.»
+   and **Subir mi QR** (E-M10). Since the owner's change of 2026-11-28
+   (Test 213 H) there is no «Tomar foto» and no «¿Hasta cuándo vale?».
+4. Tap the dashed box (or **Subir mi QR**): the gallery opens at once. Pick
+   any QR image (JPG, PNG or WebP up to 10 MB). Expected: «Subiendo tu QR»
+   with the picture and its percentage, **Subir mi QR** off with «Espera a
+   que termine de subir» (E-M11); then «Guardamos tu QR.», the QR whole in a
+   white card, ✓ «Subido el …» (the upload day) and **Cambiar QR** (E-M09);
+   tapping the QR opens it full screen. Back in Perfil the row shows nothing
+   at the right, only the chevron.
+5. **Cambiar QR** opens the gallery too. Expected: the new QR;
    `back_office.staff_payout_qrs` keeps the old row with `replaced_at` set
-   and one row with `replaced_at` null; the audit record
-   `staff_member.payout_qr_changed` names the QR and day.
+   and one row with `replaced_at` null (its `valid_until` null); the audit
+   record `staff_member.payout_qr_changed` names the QR.
 6. **Admin web, Pagados › Registrar pago.** Log in as Paola, open Dinero ›
    Sueldos › Pagados › **Registrar pago** and choose Emma. Expected: under
    Empleado, her QR (190 px, whole) with **Ampliar** (full screen on a light
    background with **Guardar QR**), **Guardar QR** (downloads
-   `qr-cobro-emma-vargas.jpg`), «QR de cobro de Emma Vargas» and «Vale hasta
-   el …». Choose someone without a QR. Expected: «Sin QR de cobro» / «Camila
-   todavía no subió su QR de cobro. Pídele que lo suba en la app, en Perfil ›
-   Mi QR de cobro.». Save the payment with a receipt as before (Test 95): Emma
-   sees it in «Mis pagos».
-7. **Expiring and expired.** On the copy only, move Emma's last day:
-   `UPDATE back_office.staff_payout_qrs SET valid_until = current_date + 3
-   WHERE replaced_at IS NULL AND staff_member_id = '<Emma>'`. Expected: the
-   row «Vence el d/m» in amber, the amber banner «Tu QR vence el d/m. Sube
-   uno nuevo antes para que no se atrase tu pago.» and «Vence el d/m · sube
-   uno nuevo»; on the web the same QR with «Vence pronto». Then `SET
-   valid_until = current_date - 1`. Expected: Perfil «Vencido» in red, the
-   red banner «Tu QR venció el d/m. Administración no puede usarlo para
-   pagarte: sube uno nuevo.»; on the web **no image**, only «QR vencido ·
-   pídele uno nuevo» / «El QR de Emma venció el dd/mm/aaaa. No lo mostramos
-   para que no le transfieras a una cuenta que ya no sirve.», and `GET
-   /api/v1/administrator/payout-qrs/<id>/image` answers 409
-   `payout_qr_expired`.
-8. **Reminders.** With the worker running after 09:00 La Paz: a last day
-   seven days ahead or fewer sends one push and inbox entry «Tu QR de cobro
-   vence pronto» / «Tu QR de cobro vence el d/m, sube uno nuevo.»; the first
-   day after it, «Tu QR de cobro venció» / «Tu QR de cobro venció el d/m,
-   sube uno nuevo para que podamos pagarte.». Each goes out once per QR
-   (`payout-qr-expiring:<id>`, `payout-qr-expired:<id>`); tapping it opens
-   «Mi QR de cobro». A new QR starts its own reminders.
+   `qr-cobro-emma-vargas.jpg`), «QR de cobro de Emma Vargas» and the link
+   **Avisar que el QR tiene un problema**; no «Vale hasta» anywhere. Choose
+   someone without a QR. Expected: «Sin QR de cobro» / «Camila todavía no
+   subió su QR de cobro. Pídele que lo suba en la app, en Perfil › Mi QR de
+   cobro.». Save the payment with a receipt as before (Test 95): Emma sees
+   it in «Mis pagos».
+7. **A reported problem.** Choose Emma again and tap **Avisar que el QR
+   tiene un problema**. Expected (RW-sueldos-qr-avisar): «Avisar a Emma que
+   su QR tiene un problema», «¿Qué problema tiene? · Opcional» with «Ej.: no
+   se puede leer, la cuenta ya no existe.» and the counter «N / 140», the
+   note «Le llega una notificación y lo ve en Mi QR de cobro. Hasta que suba
+   uno nuevo, no mostramos este QR.», **Avisar a Emma** and **Cancelar**.
+   Type a reason and send. Expected: the QR is gone, replaced by «Le avisaste
+   que su QR tiene un problema» / «Se lo avisaste a Emma el …: «…» No
+   mostramos este QR hasta que suba uno nuevo; cuando lo suba, aparece
+   aquí.»; `GET /api/v1/administrator/payout-qrs/<id>/image` answers 409
+   `payout_qr_problem_reported`; the audit record
+   `staff_member.payout_qr_problem_reported` holds the reason.
+8. **Emma hears it.** With the worker running: one push and inbox entry «Tu
+   QR de cobro tiene un problema» / «Administración avisó: «…» Sube uno nuevo
+   para que puedan pagarte.» (without a reason: «Administración avisó que tu
+   QR de cobro tiene un problema. Sube uno nuevo para que puedan
+   pagarte.»); tapping it opens «Mi QR de cobro» with «Tu QR tiene un
+   problema», the QR dimmed with «Administración no lo está usando» and
+   **Subir un QR nuevo** (E-M08). Perfil's row says «Tiene un problema».
+   Uploading a new QR ends the problem: the web shows the new one again.
 9. **API.** `GET /api/v1/staff-members/current/payout-qr` (any Staff Role)
-   answers `{ payoutQr: null }` or the QR with `standing`; `PUT` with a day
-   that is not after today answers 400 `payout_qr_valid_until_invalid`;
-   `GET /api/v1/administrator/staff-members/{id}/payout-qr` is the
-   Administrator's only (the Coordinator gets 403), with `imageUrl: null`
-   once expired.
+   answers `{ payoutQr: null }` or the QR with `uploadedAt` and `problem`
+   (and, for 1.3.0 builds, `validUntil` and `standing`, «expired» while a
+   problem is reported); `PUT` takes `{ imageAssetId }` (a 1.3.0 build's
+   `validUntil` is still accepted); `POST
+   /api/v1/administrator/staff-members/{id}/payout-qr/problem` with an
+   optional `reason` (over 140 answers 400
+   `payout_qr_problem_reason_invalid`) is the Administrator's only (the
+   Coordinator gets 403), and `imageUrl` is null while a problem stands.
 10. **Sueldos › Por aprobar.** In a period that can be approved (Rango up to
     yesterday, or a closed month), press **Aprobar Bs …** on Emma's card.
     Expected: the confirmation, wider, with her QR (or «Sin QR de cobro», or
-    «QR vencido · pídele uno nuevo») on the left at 1440 and above the
-    details at 420. Approve. Expected: «Aprobamos Bs … a Emma Vargas. Quedó
-    en Pagados. ¿Ya le transferiste? Sube el comprobante y Emma lo verá en su
-    app.» and **Subir comprobante**, which opens Pagados on Emma, where the
-    row's panel takes the receipt (Test 95).
+    «Le avisaste que su QR tiene un problema») on the left at 1440 and above
+    the details at 420. Approve. Expected: «Aprobamos Bs … a Emma Vargas.
+    Quedó en Pagados. ¿Ya le transferiste? Sube el comprobante y Emma lo verá
+    en su app.» and **Subir comprobante**, which opens Pagados on Emma, where
+    the row's panel takes the receipt (Test 95).
 11. Check the admin web at 1440 px and 420 px and the Staff app on the
     iPhone 16 Pro, the iPad and the Android emulator, then drop the copy.
 
@@ -12817,7 +12824,7 @@ C. **Help rows.** **Preguntas frecuentes** opens
 D. **Instructora (E-F01, E-F24).** Sign in as `emma.vargas@example.com`.
    Under her name, in a bold small line: «Instructora · Centro, Equipetrol,
    Urubó». There is no «Tu cuenta». «Tus pagos» holds **Historial de pagos**
-   (opens her «Mis pagos» tab), **Tu QR de cobro** with its standing and
+   (opens her «Mis pagos» tab), **Tu QR de cobro** («Sin subir», nothing, or «Tiene un problema») and
    **Tu código de referido** with her code; then «Ajustes», «Ayuda», **Cerrar
    sesión** and the footer with **Política de privacidad** alone.
 E. **Nutricionista and Coordinadora (E-F29–E-F32), Asistente (E-F02,
@@ -13024,3 +13031,13 @@ G. **The Staff client overview refreshes (owner, iPad).** As the Assistant,
    approves it in AW29. Pull the overview down: the plan card shows the new
    Plan and «Registrar pago» changes with it. Leaving for another screen and
    coming back refreshes it too.
+H. **Mi QR de cobro without expiry (owner, 2026-11-28).** Apply the branch's
+   migration `20261128190000_payout_qr_problem` (`valid_until` nullable, the
+   problem columns) and walk Test 166 steps 3–9: the gallery only, «Subiendo
+   tu QR», «Subido el …», Administration's **Avisar que el QR tiene un
+   problema**, the push «Tu QR de cobro tiene un problema», E-M08 and the
+   Perfil row «Tiene un problema». The worker no longer sends «vence» or
+   «venció» notices, and old ones from TestFlight 1.3.0 no longer appear in
+   Notificaciones or the unread count (their rows stay). A 1.3.0 Staff build
+   still uploads with its date step, and shows a reported problem as
+   «Vencido».
