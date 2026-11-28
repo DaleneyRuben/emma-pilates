@@ -1,3 +1,6 @@
+import { formatListDate } from "@pilates/api-contracts";
+import { addCivilDays } from "@pilates/mobile-core";
+
 import { formatCivilDate } from "../home/home-format";
 import { bookingRejectionMessage } from "./booking-rejection-copy";
 
@@ -25,4 +28,14 @@ export function usesLine(
   if (classes === 1) return "Usarás tu última clase.";
   if (classes > 1) return `Usarás 1 de tus ${classes} clases.`;
   return "Se descuenta 1 clase de tu plan";
+}
+
+/**
+ * C04r (follow-up 294): once the week's classes are used, the Monday after
+ * the class's Monday–Sunday week, in the list date format.
+ */
+export function weekReopensLine(classDay: string): string {
+  const weekday = new Date(`${classDay}T12:00:00Z`).getUTCDay();
+  const monday = addCivilDays(classDay, weekday === 0 ? 1 : 8 - weekday);
+  return `Podrás reservar de nuevo desde el ${formatListDate(monday)}.`;
 }

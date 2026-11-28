@@ -9,7 +9,6 @@ import {
 import {
   boliviaCivilDate,
   colors,
-  InlineError,
   isInsideCancellationWindow,
   LoadingState,
   PrimaryButton,
@@ -35,12 +34,14 @@ import { useClientFetcher } from "../client-fetcher";
 import { usePaymentStanding } from "../payments/payment-standing";
 import { useResendReceipt } from "../payments/use-resend-receipt";
 import { BookingOffFooter, bookingOffReason } from "./booking-off-footer";
+import { FooterNotice } from "./footer-notice";
 import { FrozenBookingFooter } from "./frozen-booking-footer";
 import { OwnBookingFooter } from "./own-booking-footer";
 import { problemMessage, usesLine } from "./session-detail-copy";
 import { SessionFacts } from "./session-facts";
 import { SessionHero } from "./session-hero";
 import { useInSessionPanel } from "./session-panel-context";
+import { WeeklyCapFooter, weeklyCapReached } from "./weekly-cap-footer";
 
 export type ConfirmedBooking = {
   bookingId: string;
@@ -149,10 +150,14 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
     view?.freeze?.state === "approved" &&
     classDay >= view.freeze.startsOn &&
     classDay <= view.freeze.endsOn;
-  // A frozen day books nothing, so the week's count says nothing (FIX-082).
-  const classesLeftLine = frozenOnClassDay
-    ? null
-    : weeklyClassesLeftLine(detail.classesLeftThisWeek);
+  // C04r: the week's classes used, with no extra class to spend.
+  const capReached =
+    hasAllowance &&
+    weeklyCapReached(detail.classesLeftThisWeek, nextCovers ? next : view?.subscription);
+  // A frozen day books nothing, so the week's count says nothing (FIX-082),
+  // and a used week says it in the footer instead (C04r).
+  const classesLeftLine =
+    frozenOnClassDay || capReached ? null : weeklyClassesLeftLine(detail.classesLeftThisWeek);
 
   const book = async () => {
     setSubmitting(true);
@@ -272,11 +277,7 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
       </ScrollView>
       {/* C04: the action and its line sit on the white footer. */}
       <View style={[styles.actions, inPanel && styles.panelActions]} testID="session-footer">
-        {message !== null ? (
-          <View style={styles.messageBox}>
-            <InlineError>{message}</InlineError>
-          </View>
-        ) : null}
+        {message !== null ? <FooterNotice>{message}</FooterNotice> : null}
         {detail.yourBooking != null ? (
           <OwnBookingFooter
             booking={detail.yourBooking}
@@ -298,6 +299,8 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
             onOtherDay={() => navigation.goBack()}
             startsOn={view.freeze.startsOn}
           />
+        ) : capReached ? (
+          <WeeklyCapFooter classDay={classDay} />
         ) : full ? (
           waitlisted ? (
             <Text style={[styles.status, styles.statusTall]} variant="titulo-fila">
@@ -378,14 +381,6 @@ const styles = StyleSheet.create({
     paddingTop: spacing.lg,
   },
   panelScreen: { gap: spacing.md, padding: spacing.xl, paddingBottom: 0 },
-  messageBox: {
-    backgroundColor: colors.primaryTint,
-    borderColor: colors.borderStrong,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    paddingHorizontal: spacing.mdLg,
-    paddingVertical: spacing.md,
-  },
   screen: { gap: spacing.md, paddingBottom: 0 },
   status: { paddingVertical: spacing.sm, textAlign: "center" },
   statusTall: { paddingVertical: spacing.md },
