@@ -81,6 +81,8 @@ const taskRoutes: ReadonlySet<string> = new Set([
   "ReviewFreeze",
   // E-D32: paying a salary ends on «Marcar como pagado».
   "PaySalary",
+  "SalaryLines",
+  "SalaryPayoutQr",
   "Invoice",
   "ChangePassword",
   "Feedback",

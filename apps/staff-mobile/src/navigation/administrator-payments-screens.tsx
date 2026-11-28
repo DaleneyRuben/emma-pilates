@@ -5,6 +5,8 @@ import { ReviewFreezeScreen } from "../administrator/review-freeze-screen";
 import { ReviewPaymentScreen } from "../administrator/review-payment-screen";
 import { PaySalaryScreen } from "../administrator/salaries/pay-salary-screen";
 import { SalariesScreen } from "../administrator/salaries/salaries-screen";
+import { SalaryLinesScreen } from "../administrator/salaries/salary-lines-screen";
+import { SalaryPayoutQrScreen } from "../administrator/salaries/salary-payout-qr-screen";
 import { CashCloseScreen } from "../cash-close/cash-close-screen";
 import { EquipmentFaultScreen } from "../equipment-faults/equipment-fault-screen";
 import { EquipmentFaultsScreen } from "../equipment-faults/equipment-faults-screen";
@@ -29,6 +31,8 @@ export const administratorPaymentsScreens = {
   // E-D31: Sueldos del personal.
   Salaries: SalariesScreen,
   PaySalary: PaySalaryScreen,
+  SalaryLines: SalaryLinesScreen,
+  SalaryPayoutQr: SalaryPayoutQrScreen,
   CashClose: CashCloseScreen,
   Notifications: StaffNotificationsScreen,
   Invoices: InvoicesScreen,
