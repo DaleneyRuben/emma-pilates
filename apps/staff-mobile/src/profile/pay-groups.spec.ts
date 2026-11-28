@@ -50,6 +50,27 @@ describe("payGroups", () => {
   });
 });
 
+// Owner, 2026-11-28: a Nutritionist's statement pays each Evaluation she held.
+describe("payGroups for a Nutritionist", () => {
+  it("sums her Evaluations as «Evaluaciones», times their pay", () => {
+    const groups = payGroups([
+      line("evaluation", "mar 3 nov · Carla Rivas", 5_000),
+      line("evaluation", "mié 4 nov · Ana Paz · no vino", 5_000),
+    ]);
+
+    expect(
+      groups.map(({ key, label, note, centavos }) => ({ key, label, note, centavos })),
+    ).toEqual([{ key: "evaluation", label: "Evaluaciones", note: "2 × Bs 50", centavos: 10_000 }]);
+    expect(groups[0] && groupSummary(groups[0])).toBe("2 evaluaciones × Bs 50 = Bs 100.");
+  });
+
+  it("says one Evaluation times its pay, not its detail", () => {
+    const [group] = payGroups([line("evaluation", "mar 3 nov · Carla Rivas", 5_000)]);
+
+    expect(group?.note).toBe("1 × Bs 50");
+  });
+});
+
 describe("groupSummary", () => {
   it("multiplies equal classes out and says why a cancelled class pays", () => {
     const [group] = payGroups([
