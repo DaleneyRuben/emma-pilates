@@ -14,13 +14,20 @@ env:
 - runFlow: subflows/park-dev-gear.yaml
 - extendedWaitUntil:
     visible:
-      id: "pending-payments-cancel-class"
+      id: "administrator-home-salaries"
     timeout: 30000
 - swipe:
     start: "50%,70%"
     end: "50%,30%"
+# E-D01: «Cancelar una clase» lives in Horario only.
 - tapOn:
-    id: "pending-payments-cancel-class"
+    id: "tab-schedule"
+- extendedWaitUntil:
+    visible:
+      id: "schedule-cancel-class"
+    timeout: 20000
+- tapOn:
+    id: "schedule-cancel-class"
 - extendedWaitUntil:
     visible:
       id: "cancel-class-day-${output.date}"

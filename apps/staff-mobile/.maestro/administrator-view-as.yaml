@@ -6,7 +6,8 @@ env:
 ---
 - runFlow: subflows/login.yaml
 - extendedWaitUntil:
-    visible: "Pagos pendientes"
+    visible:
+      id: "administrator-home-salaries"
     timeout: 30000
 - runFlow: subflows/park-dev-gear.yaml
 - tapOn:
@@ -40,7 +41,8 @@ env:
 - tapOn:
     id: "impersonation-exit"
 - extendedWaitUntil:
-    visible: "Pagos pendientes"
+    visible:
+      id: "administrator-home-salaries"
     timeout: 20000
 - extendedWaitUntil:
     visible: "Dejaste de ver la app como Emma Vargas."
