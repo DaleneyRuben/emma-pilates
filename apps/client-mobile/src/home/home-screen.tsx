@@ -315,14 +315,21 @@ export function HomeScreen() {
                 </ShortcutTiles>
               ) : (
                 <>
-                  <LockedShortcutRow
-                    label="Reservar una clase"
-                    note={
-                      standing.kind === "none"
-                        ? "Necesitas un plan activo"
-                        : bookingLockNote[standing.kind]
-                    }
-                  />
+                  {/* Follow-up 294 §2 (C02b): she may browse without a Plan; a
+                      payment in review or rejected keeps its lock (C02c, C02d). */}
+                  {standing.kind === "none" ? (
+                    <ShortcutRow
+                      icon="calendar"
+                      label="Reservar una clase"
+                      note="Mira los horarios"
+                      onPress={() => navigation.navigate("Booking")}
+                    />
+                  ) : (
+                    <LockedShortcutRow
+                      label="Reservar una clase"
+                      note={bookingLockNote[standing.kind]}
+                    />
+                  )}
                   {/* Walkthrough n.º 22: only a paid plan can give a free class. */}
                   <ShortcutRow
                     {...evaluationTile}

@@ -1,5 +1,13 @@
-import { InlineError, PrimaryButton, TextButton } from "@pilates/mobile-core";
-import { StyleSheet } from "react-native";
+import {
+  colors,
+  Glyph,
+  InlineError,
+  PrimaryButton,
+  spacing,
+  Text,
+  TextButton,
+} from "@pilates/mobile-core";
+import { StyleSheet, View } from "react-native";
 
 import type { PaymentStanding } from "../payments/payment-standing";
 
@@ -12,8 +20,7 @@ export function bookingOffReason(standing: PaymentStanding, hasPlan: boolean): B
   return hasPlan ? "no_classes" : "no_plan";
 }
 
-const copy: Record<BookingOffReason, { note: string; action: string }> = {
-  no_plan: { note: "Necesitas un plan para reservar.", action: "Comprar un plan" },
+const copy: Record<Exclude<BookingOffReason, "no_plan">, { note: string; action: string }> = {
   no_classes: { note: "No te quedan clases en tu plan.", action: "Comprar un plan" },
   in_review: {
     note: "Tu pago está en revisión. Podrás reservar cuando el estudio lo confirme.",
@@ -21,6 +28,28 @@ const copy: Record<BookingOffReason, { note: string; action: string }> = {
   },
   rejected: { note: "No pudimos confirmar tu pago.", action: "Subir otro comprobante" },
 };
+
+/**
+ * C04c (follow-up 294 §2): without a Plan she may look at every class, and
+ * the detail stops at booking with the lock and the way to buy one.
+ */
+function NoPlanFooter({ onViewPlans }: { onViewPlans: () => void }) {
+  return (
+    <>
+      <View style={styles.noPlan}>
+        <Glyph
+          color={colors.text}
+          name="lock"
+          size={20}
+          strokeWidth={1.7}
+          testID="session-no-plan-lock"
+        />
+        <Text variant="titulo-fila">Necesitas un plan activo</Text>
+      </View>
+      <PrimaryButton label="Ver planes" onPress={onViewPlans} />
+    </>
+  );
+}
 
 export function BookingOffFooter({
   busy,
@@ -33,6 +62,7 @@ export function BookingOffFooter({
   onAction: () => void;
   reason: BookingOffReason;
 }) {
+  if (reason === "no_plan") return <NoPlanFooter onViewPlans={onAction} />;
   return (
     <>
       {/* FIX-089: the reason is the off button's own line, under it. */}
@@ -50,4 +80,10 @@ export function BookingOffFooter({
 
 const styles = StyleSheet.create({
   error: { textAlign: "center" },
+  noPlan: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.sm,
+    justifyContent: "center",
+  },
 });
