@@ -62,6 +62,20 @@ describe("pay statement concepts", () => {
     expect(newClients?.rate).toBe("2 × Bs 50 · 1 × Bs 80");
   });
 
+  it("names a Nutritionist's evaluations, one rate per evaluation", () => {
+    const [evaluations] = conceptsOf([
+      line("evaluation", 5_000, "mar 3 nov · Carla Rivas"),
+      line("evaluation", 5_000, "jue 5 nov · Mariana Paz · no vino"),
+    ]);
+
+    expect(evaluations).toMatchObject({
+      key: "evaluation",
+      label: "Evaluaciones",
+      rate: "2 × Bs 50",
+      subtotalCentavos: 10_000,
+    });
+  });
+
   it("keeps a kind a newer API adds, under «Otros», so the total adds up", () => {
     const concepts = conceptsOf([
       line("base", 350_000),

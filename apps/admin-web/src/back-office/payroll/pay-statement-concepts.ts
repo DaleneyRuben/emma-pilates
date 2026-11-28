@@ -19,6 +19,8 @@ const concepts: { kind: LineKind; label: string }[] = [
   { kind: "base", label: "Base" },
   { kind: "new_client", label: "Clientas nuevas" },
   { kind: "bonus", label: "Bono de renovación" },
+  // Owner, 2026-11-28: a Nutritionist is paid per evaluation.
+  { kind: "evaluation", label: "Evaluaciones" },
 ];
 
 const known = new Set<string>(concepts.map((concept) => concept.kind));
