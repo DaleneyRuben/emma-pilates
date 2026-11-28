@@ -70,7 +70,9 @@ describe("payout QR in Sueldos' «Aprobar pago»", () => {
         jsonResponse({
           payoutQr: {
             id: "qr-emma",
-            validUntil: "2026-12-15",
+            uploadedAt: "2026-11-20T15:00:00.000Z",
+            problem: null,
+            validUntil: "2026-11-20",
             standing: "valid",
             imageUrl: "/api/v1/administrator/payout-qrs/qr-emma/image",
           },
@@ -88,7 +90,8 @@ describe("payout QR in Sueldos' «Aprobar pago»", () => {
         name: "QR de cobro de Emma Vargas",
       }),
     ).toBeInTheDocument();
-    expect(within(dialog).getByText("Vale hasta el mar 15 dic")).toBeVisible();
+    // Owner, 2026-11-28: a QR has no last valid day any more.
+    expect(within(dialog).queryByText(/Vale hasta/)).not.toBeInTheDocument();
     const confirm = within(dialog).getByRole("button", {
       name: "Aprobar Bs 297",
     });
@@ -120,14 +123,16 @@ describe("payout QR in Sueldos' «Aprobar pago»", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("says when her QR has expired instead of showing it", async () => {
+  it("says a problem was reported instead of showing her QR", async () => {
     server.use(
       http.get(apiUrl(statementsPath), () => jsonResponse([statement])),
       http.get(apiUrl(qrPath), () =>
         jsonResponse({
           payoutQr: {
             id: "qr-emma",
-            validUntil: "2026-11-01",
+            uploadedAt: "2026-11-20T15:00:00.000Z",
+            problem: { reportedAt: "2026-11-28T15:00:00.000Z", reason: null },
+            validUntil: "2026-11-20",
             standing: "expired",
             imageUrl: null,
           },
@@ -141,7 +146,9 @@ describe("payout QR in Sueldos' «Aprobar pago»", () => {
     );
     const dialog = await screen.findByRole("alertdialog");
     expect(
-      await within(dialog).findByText("QR vencido · pídele uno nuevo"),
+      await within(dialog).findByText(
+        "Le avisaste que su QR tiene un problema",
+      ),
     ).toBeVisible();
     expect(within(dialog).queryByRole("img")).not.toBeInTheDocument();
   });
