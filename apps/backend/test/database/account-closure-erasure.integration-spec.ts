@@ -197,6 +197,12 @@ describe('erasing a closed Client Account (PostgreSQL)', () => {
     await expect(
       createPrismaSavedInvoiceData(world.prisma).savedFor(ana.clientId),
     ).resolves.toEqual({ invoiceData: null, everyPayment: false });
+    await expect(
+      world.prisma.client.findUniqueOrThrow({
+        where: { id: ana.clientId },
+        select: { invoiceDataUpdatedAt: true },
+      }),
+    ).resolves.toEqual({ invoiceDataUpdatedAt: null });
   });
 
   it('erases the Client an Administrator closes too', async () => {

@@ -62,6 +62,7 @@ export const createPersonalDataSteps = (
         invoiceTaxId: null,
         invoiceName: null,
         invoiceEveryPayment: false,
+        invoiceDataUpdatedAt: null,
       },
     });
     // PAY-007: her sales stay, without the NIT or CI and name she gave.
