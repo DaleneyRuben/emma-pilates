@@ -4,7 +4,6 @@ import {
   type TrainerRosterBookingDto,
 } from "@pilates/api-contracts";
 import {
-  BrandToast,
   EmptyState,
   LoadingState,
   NoticeRow,
@@ -35,6 +34,7 @@ import { requireOk } from "./require-ok";
 type TrainerRosterNavigation = {
   goBack: () => void;
   navigate: (screen: "ReportFault", params: { sessionId: string }) => void;
+  popTo: (screen: "Agenda", params: { attendanceSaved: true }, options: { merge: boolean }) => void;
 };
 
 function savedOutcomes(bookings: TrainerRosterBookingDto[]): Record<string, AttendanceOutcome> {
@@ -73,7 +73,6 @@ export function TrainerRosterScreen({ route }: { route: { params: { sessionId: s
   const [edits, setEdits] = useState<Record<string, AttendanceOutcome>>({});
   const [taking, setTaking] = useState(false);
   const [saveError, setSaveError] = useState(false);
-  const [saved, setSaved] = useState(false);
   // Owner, 2026-11-03: attendance opens when the class starts, with no closing
   // time; a roster opened before the start opens it by itself at the start.
   const started = useHasStarted(
@@ -113,7 +112,9 @@ export function TrainerRosterScreen({ route }: { route: { params: { sessionId: s
           outcome: outcomes[booking.bookingId],
         })),
       );
-      setSaved(true);
+      // Owner, 2026-11-28: the roster has done its job; back to the Agenda,
+      // which says «Asistencia guardada». Reopening the class shows the marks.
+      navigation.popTo("Agenda", { attendanceSaved: true }, { merge: true });
     } catch {
       setSaveError(true);
     }
@@ -213,7 +214,6 @@ export function TrainerRosterScreen({ route }: { route: { params: { sessionId: s
         ) : null}
         {reportFault}
       </TabFooter>
-      {saved ? <BrandToast onClose={() => setSaved(false)} title="Asistencia guardada" /> : null}
     </Screen>
   );
 }

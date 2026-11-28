@@ -5,6 +5,7 @@ import {
   staffRoleLabel,
 } from "@pilates/api-contracts";
 import {
+  BrandToast,
   boliviaCivilDate,
   colors,
   LoadingState,
@@ -18,6 +19,7 @@ import {
   Text,
   upcomingCivilDates,
   usePullToRefresh,
+  useStickyNotice,
   useRefetchOnFocus,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
@@ -36,6 +38,7 @@ import { agendaDayQuery, useWeekClassCounts } from "./agenda-schedule-query";
 
 type TrainerAgendaNavigation = {
   navigate: (screen: "Roster", params: { sessionId: string }) => void;
+  setParams: (params: { attendanceSaved?: true }) => void;
 };
 
 /**
@@ -44,8 +47,15 @@ type TrainerAgendaNavigation = {
  * E1 B «La semana de un vistazo»: the strip counts each day's classes. Boards
  * I01–I04: the band stays fixed; the week, the hero and the day's cards scroll.
  */
-export function TrainerAgendaScreen() {
+export function TrainerAgendaScreen({
+  route,
+}: {
+  route?: { params?: { attendanceSaved?: true } };
+} = {}) {
   const navigation = useNavigation<TrainerAgendaNavigation>();
+  // Owner, 2026-11-28: the roster comes back here once attendance is saved.
+  const dismissSaved = () => navigation.setParams({ attendanceSaved: undefined });
+  const saved = useStickyNotice(route?.params?.attendanceSaved, dismissSaved);
   const fetcher = useStaffFetcher();
   const profile = useGetCurrentStaffMemberProfile({ fetcher });
   const today = boliviaCivilDate(new Date());
@@ -170,6 +180,7 @@ export function TrainerAgendaScreen() {
           )}
         </View>
       </ScrollView>
+      {saved === null ? null : <BrandToast onClose={dismissSaved} title="Asistencia guardada" />}
     </Screen>
   );
 }
