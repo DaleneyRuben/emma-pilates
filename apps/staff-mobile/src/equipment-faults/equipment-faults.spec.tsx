@@ -1,0 +1,153 @@
+import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { clearMobileQueryCache } from "@pilates/mobile-core";
+
+import App from "../../App";
+import { assistant, assistantRoutes, from, session, until } from "../assistant/assistant-fixtures";
+import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
+import {
+  balonesFault,
+  faultsApi,
+  reformerFault,
+  resolvedFault,
+  withFaults,
+  writtenOffFault,
+} from "./equipment-faults-test-support";
+
+jest.setTimeout(20_000);
+
+const coordinator = { ...assistant, id: "staff-9", name: "Carolina Rivas", role: "coordinator" };
+const daySessions = `/api/v1/sessions?branchId=branch-centro&from=${encodeURIComponent(from)}&until=${encodeURIComponent(until)}&limit=100&includeCancelled=true`;
+
+async function openHorario(faults: Parameters<typeof faultsApi>[0]) {
+  const api = faultsApi(faults);
+  const fetcher = withFaults(
+    routeFetcher({
+      ...assistantRoutes(),
+      "/api/v1/staff-members/current": () => jsonResponse(coordinator),
+      "/api/v1/administrator/contact-alerts": () => jsonResponse({ items: [], totalItems: 0 }),
+      [daySessions]: () => jsonResponse([session]),
+    }),
+    api,
+  );
+  const screen = await render(<App runtime={createStaffRuntime(fetcher, "coordinator")} />);
+  await fireEvent.press(await screen.findByTestId("tab-schedule"));
+  await screen.findByTestId("schedule-session-session-1");
+  return { api, screen };
+}
+
+const openFaults = async (faults: Parameters<typeof faultsApi>[0]) => {
+  const opened = await openHorario(faults);
+  await fireEvent.press(await opened.screen.findByRole("button", { name: /^Fallas de equipos/ }));
+  await opened.screen.findByTestId("equipment-faults");
+  return opened;
+};
+
+// Owner, 2026-11-28 (placement A, E-H03, E-H06–E-H11): the Coordinator sees
+// the open equipment faults from Horario and marks them resolved.
+describe("Fallas de equipos for the Coordinator", () => {
+  afterEach(async () => {
+    await cleanup();
+    clearMobileQueryCache();
+  });
+
+  it("counts the open faults on Horario's row under «Cancelar una clase» (E-H03)", async () => {
+    const { screen } = await openHorario({
+      "branch-centro": { open: [reformerFault, balonesFault], resolved: [] },
+    });
+
+    const row = await screen.findByRole("button", { name: "Fallas de equipos, 2 abiertas" });
+    expect(row).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Cancelar una clase" })).toBeOnTheScreen();
+  });
+
+  it("shows the row without a number when nothing is open", async () => {
+    const { screen } = await openHorario({ "branch-centro": { open: [], resolved: [] } });
+
+    expect(await screen.findByRole("button", { name: "Fallas de equipos" })).toBeOnTheScreen();
+  });
+
+  it("lists the open faults with what was written and who reported it (E-H06)", async () => {
+    const { screen } = await openFaults({
+      "branch-centro": { open: [reformerFault, balonesFault], resolved: [] },
+    });
+
+    expect(screen.getByRole("tab", { name: "Abiertas · 2" })).toBeOnTheScreen();
+    const reformer = within(screen.getByTestId("fault-issue-reformer"));
+    expect(reformer.getByText("Reformer 2")).toBeOnTheScreen();
+    expect(reformer.getByText(reformerFault.description)).toBeOnTheScreen();
+    expect(reformer.getByText("Reportó Daniela Ortiz")).toBeOnTheScreen();
+    expect(reformer.getByText("Fuera de servicio")).toBeOnTheScreen();
+    const balones = within(screen.getByTestId("fault-issue-balones"));
+    expect(balones.getByText("Balones · 1 dañado")).toBeOnTheScreen();
+    expect(balones.queryByText("Fuera de servicio")).toBeNull();
+  });
+
+  it("opens a fault and marks it resolved, back on the list with the notice (E-H07–E-H09)", async () => {
+    const { api, screen } = await openFaults({
+      "branch-centro": { open: [reformerFault, balonesFault], resolved: [] },
+    });
+
+    await fireEvent.press(screen.getByTestId("fault-issue-reformer"));
+    expect(await screen.findByText("Falla abierta · Centro")).toBeOnTheScreen();
+    expect(
+      screen.getByText(
+        "La instructora avisó que no se puede usar. No cuenta como disponible hasta que marques resuelta la falla.",
+      ),
+    ).toBeOnTheScreen();
+    expect(screen.getByText("Lo que escribió")).toBeOnTheScreen();
+    expect(screen.getByText("Daniela Ortiz")).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Marcar resuelta" }));
+    expect(await screen.findByText("¿Marcar resuelta la falla del Reformer 2?")).toBeOnTheScreen();
+    expect(
+      screen.getByText(
+        "El Reformer 2 vuelve a contar como disponible para las clases, salvo que tenga otra falla abierta que lo deje fuera de servicio.",
+      ),
+    ).toBeOnTheScreen();
+    expect(screen.getByText("La falla queda en Resueltas, con tu nombre.")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Sí, marcar resuelta" }));
+
+    expect(await screen.findByText("Marcamos resuelta la falla del Reformer 2.")).toBeOnTheScreen();
+    expect(api.resolved).toEqual(["issue-reformer"]);
+    await waitFor(() =>
+      expect(screen.getByRole("tab", { name: "Abiertas · 1" })).toBeOnTheScreen(),
+    );
+    expect(screen.queryByTestId("fault-issue-reformer")).toBeNull();
+  });
+
+  it("asks about a counted type in its own words", async () => {
+    const { screen } = await openFaults({
+      "branch-centro": { open: [balonesFault], resolved: [] },
+    });
+
+    await fireEvent.press(screen.getByTestId("fault-issue-balones"));
+    await fireEvent.press(await screen.findByRole("button", { name: "Marcar resuelta" }));
+
+    expect(await screen.findByText("¿Marcar resuelta la falla de Balones?")).toBeOnTheScreen();
+    expect(screen.getByText("Vuelven a contar como que se pueden usar.")).toBeOnTheScreen();
+  });
+
+  it("lists the resolved ones with who resolved or wrote them off (E-H10)", async () => {
+    const { screen } = await openFaults({
+      "branch-centro": { open: [], resolved: [resolvedFault, writtenOffFault] },
+    });
+
+    await fireEvent.press(screen.getByRole("tab", { name: "Resueltas" }));
+
+    expect(await screen.findByText(/^Resuelta por Ana Méndez · /)).toBeOnTheScreen();
+    expect(screen.getByText(/^Dada de baja por Ana Méndez · /)).toBeOnTheScreen();
+    expect(screen.getByText("Balones · 2 dañados")).toBeOnTheScreen();
+  });
+
+  it("says when nothing is open in the Branch (E-H11)", async () => {
+    const { screen } = await openFaults({ "branch-centro": { open: [], resolved: [] } });
+
+    expect(screen.getByRole("tab", { name: "Abiertas · 0" })).toBeOnTheScreen();
+    expect(await screen.findByText("No hay fallas abiertas")).toBeOnTheScreen();
+    expect(
+      screen.getByText(
+        "Todo el equipo de Centro se puede usar. Si una instructora reporta una falla, te avisamos y aparece aquí.",
+      ),
+    ).toBeOnTheScreen();
+  });
+});
