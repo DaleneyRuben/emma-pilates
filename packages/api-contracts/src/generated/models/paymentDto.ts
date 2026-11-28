@@ -4,6 +4,7 @@
  * Emma Pilates API
  * OpenAPI spec version: 1.0.0
  */
+import type { InvoiceDataDto } from "./invoiceDataDto";
 import type { PaymentDtoDurationDays } from "./paymentDtoDurationDays";
 import type { PaymentDtoDurationMonths } from "./paymentDtoDurationMonths";
 import type { PaymentDtoMethod } from "./paymentDtoMethod";
@@ -43,4 +44,9 @@ export interface PaymentDto {
   rejectionReason?: string | null;
   /** @nullable */
   subscriptionId?: string | null;
+  /**
+   * FIX-044: the NIT or CI and name she asked the invoice for; null is «Sin factura». Follow-up 294: another receipt keeps it.
+   * @nullable
+   */
+  invoiceData?: InvoiceDataDto | null;
 }

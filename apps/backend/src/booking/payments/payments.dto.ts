@@ -183,6 +183,14 @@ export class PaymentDto {
 
   @ApiPropertyOptional({ type: String, format: 'uuid', nullable: true })
   subscriptionId!: string | null;
+
+  @ApiPropertyOptional({
+    type: InvoiceDataDto,
+    nullable: true,
+    description:
+      'FIX-044: the NIT or CI and name she asked the invoice for; null is «Sin factura». Follow-up 294: another receipt keeps it.',
+  })
+  invoiceData!: InvoiceDataDto | null;
 }
 
 export class CreditActivityDto {

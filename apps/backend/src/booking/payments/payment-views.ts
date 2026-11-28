@@ -48,6 +48,8 @@ export type PaymentView = {
   decidedAt: Date | null;
   rejectionReason: string | null;
   subscriptionId: string | null;
+  /** Follow-up 294 §3: «Subir otro comprobante» keeps this choice. */
+  invoiceData: { taxId: string; name: string } | null;
 };
 
 export type CreditActivityEntry = {
@@ -165,6 +167,8 @@ export const paymentSelect = {
   submittedAt: true,
   decidedAt: true,
   rejectionReason: true,
+  invoiceTaxId: true,
+  invoiceName: true,
   subscription: { select: { id: true } },
   plan: { select: { hiddenAt: true } },
 } as const;
@@ -214,4 +218,8 @@ export const toPaymentView = (row: PaymentRow): PaymentView => ({
   decidedAt: row.decidedAt,
   rejectionReason: row.rejectionReason,
   subscriptionId: row.subscription?.id ?? null,
+  invoiceData:
+    row.invoiceTaxId === null || row.invoiceName === null
+      ? null
+      : { taxId: row.invoiceTaxId, name: row.invoiceName },
 });
