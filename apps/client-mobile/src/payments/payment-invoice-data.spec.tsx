@@ -13,7 +13,13 @@ const ana = { taxId: "4567891", name: "Ana Pérez" };
 const guzman = { taxId: "78228282", name: "Guzman" };
 const hidden = { includeHiddenElements: true };
 
-type Saved = { last?: typeof ana | null; saved?: typeof ana | null; every?: boolean };
+type Saved = {
+  last?: typeof ana | null;
+  saved?: typeof ana | null;
+  every?: boolean;
+  read?: () => Response | Promise<Response>;
+  save?: () => Response;
+};
 
 // The receipt is uploaded, verified, and attached in one go.
 const receiptRoutes = {
@@ -35,18 +41,27 @@ const receiptRoutes = {
     jsonResponse({ ...intent, receiptAttached: true }),
 };
 
-async function openPaymentWithReceipt({ last = null, saved = null, every = false }: Saved = {}) {
+async function openPaymentWithReceipt({
+  last = null,
+  saved = null,
+  every = false,
+  read,
+  save,
+}: Saved = {}) {
   const submitted = jest.fn();
   const stored = jest.fn();
   const screen = await openPlanDetail(
     routeFetcher({
       ...baseRoutes(0),
       ...receiptRoutes,
-      "/api/v1/clients/current/invoice-data": () =>
-        jsonResponse({ invoiceData: last, savedInvoiceData: saved, invoiceEveryPayment: every }),
+      "/api/v1/clients/current/invoice-data":
+        read ??
+        (() =>
+          jsonResponse({ invoiceData: last, savedInvoiceData: saved, invoiceEveryPayment: every })),
       "PUT /api/v1/clients/current/invoice-data": (init) => {
         const body = JSON.parse(String(init?.body));
         stored(body);
+        if (save !== undefined) return save();
         return jsonResponse({
           savedInvoiceData: body.invoiceData,
           invoiceEveryPayment: body.invoiceEveryPayment,
@@ -67,7 +82,7 @@ async function openPaymentWithReceipt({ last = null, saved = null, every = false
   );
   await fireEvent.press(screen.getByTestId("plan-continue-to-payment"));
   await waitFor(() => {
-    expect(screen.getByRole("switch", { name: "Factura" })).toBeOnTheScreen();
+    expect(screen.getByText("2 · Sube tu comprobante")).toBeOnTheScreen();
   });
   await fireEvent.press(
     screen.getByRole("button", { name: "Sube tu comprobante de transferencia" }),
@@ -190,7 +205,7 @@ describe("Client payment invoice row", () => {
       every: true,
     });
 
-    await fireEvent.press(screen.getByRole("button", { name: "Cambiar datos de facturación" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Factura, NIT 78228282 · Guzman" }));
     const sheet = within(await screen.findByTestId("invoice-data-sheet"));
     expect(sheet.getByLabelText("NIT o CI")).toHaveProp("value", "78228282");
     await fireEvent.changeText(sheet.getByLabelText("Nombre o razón social"), "Guzman SRL");
@@ -216,6 +231,47 @@ describe("Client payment invoice row", () => {
 
     await waitFor(() => expect(screen.queryByTestId("invoice-data-sheet")).toBeNull());
     expect(invoiceSwitch(screen)).toHaveProp("accessibilityState", { checked: false });
+  });
+
+  // Review of follow-up 294: a payment never leaves before her saved
+  // invoice choice is known.
+  it("waits for her saved invoice data before sending", async () => {
+    const { screen } = await openPaymentWithReceipt({ read: () => new Promise(() => undefined) });
+
+    expect(screen.getByRole("button", { name: "Enviar comprobante" })).toBeDisabled();
+  });
+
+  it("keeps her every-payment setting off when she saves from a payment", async () => {
+    const { screen, stored } = await openPaymentWithReceipt({ saved: guzman, every: false });
+
+    await fireEvent.press(screen.getByRole("button", { name: "Factura, NIT 78228282 · Guzman" }));
+    const sheet = within(await screen.findByTestId("invoice-data-sheet"));
+    await fireEvent.changeText(sheet.getByLabelText("Nombre o razón social"), "Guzman SRL");
+    await fireEvent.press(sheet.getByRole("button", { name: "Usar en este pago" }));
+
+    await waitFor(() =>
+      expect(stored).toHaveBeenCalledWith({
+        invoiceData: { taxId: "78228282", name: "Guzman SRL" },
+        invoiceEveryPayment: false,
+      }),
+    );
+  });
+
+  it("says when her data could not be saved for the next payments", async () => {
+    const { screen } = await openPaymentWithReceipt({
+      save: () => jsonResponse({ code: "service_unavailable" }, 503),
+    });
+
+    await fireEvent.press(invoiceSwitch(screen));
+    const sheet = within(await screen.findByTestId("invoice-data-sheet"));
+    await fireEvent.changeText(sheet.getByLabelText("NIT o CI"), "1020304050");
+    await fireEvent.changeText(sheet.getByLabelText("Nombre o razón social"), "Estudio Ana SRL");
+    await fireEvent.press(sheet.getByRole("button", { name: "Usar en este pago" }));
+
+    expect(
+      await screen.findByText("No pudimos guardar tus datos. Inténtalo de nuevo."),
+    ).toBeOnTheScreen();
+    expect(screen.getByText("NIT 1020304050 · Estudio Ana SRL")).toBeOnTheScreen();
   });
 
   it("shows the amount on the hero and the two numbered steps", async () => {

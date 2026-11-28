@@ -89,7 +89,7 @@ describe("Mis facturas with saved invoice data", () => {
     await fireEvent.press(sheet.getByRole("switch", { name: "Pedir factura en cada pago" }));
 
     expect(sheet.getByRole("button", { name: "Guardar" })).toBeDisabled();
-    expect(sheet.getByText("Completa el NIT o CI, o cierra la factura")).toBeOnTheScreen();
+    expect(sheet.getByText("Completa el NIT o CI.")).toBeOnTheScreen();
     expect(stored).not.toHaveBeenCalled();
   });
 });
