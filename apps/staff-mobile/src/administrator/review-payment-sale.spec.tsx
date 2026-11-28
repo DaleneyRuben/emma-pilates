@@ -2,12 +2,7 @@ import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-nati
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
-import {
-  createStaffRuntime,
-  jsonResponse,
-  routeFetcher,
-  openPaymentsToConfirm,
-} from "../test-support";
+import { createStaffRuntime, jsonResponse, routeFetcher, openToConfirm } from "../test-support";
 
 jest.setTimeout(20_000);
 
@@ -78,7 +73,7 @@ async function openPayments(pending: Record<string, unknown>, review: ReturnType
       )}
     />,
   );
-  await openPaymentsToConfirm(screen);
+  await openToConfirm(screen);
   await waitFor(() => expect(screen.getByText("Lucia Fernandez")).toBeOnTheScreen(), {
     timeout: 10_000,
   });

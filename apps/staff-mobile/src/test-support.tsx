@@ -89,7 +89,7 @@ export function createStaffRuntime(
  * E-D01: the Administrator's payments to confirm open from the block on her
  * home («Por confirmar · N»), no longer on the home itself.
  */
-export async function openPaymentsToConfirm(screen: {
+export async function openToConfirm(screen: {
   findByTestId: (id: string, options?: object, wait?: { timeout: number }) => Promise<unknown>;
 }) {
   const block = await screen.findByTestId("administrator-home-to-confirm", {}, { timeout: 10_000 });

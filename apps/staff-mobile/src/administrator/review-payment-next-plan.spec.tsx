@@ -3,12 +3,7 @@ import { formatListDate } from "@pilates/api-contracts";
 import { boliviaCivilDate, clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
-import {
-  createStaffRuntime,
-  jsonResponse,
-  routeFetcher,
-  openPaymentsToConfirm,
-} from "../test-support";
+import { createStaffRuntime, jsonResponse, routeFetcher, openToConfirm } from "../test-support";
 
 jest.setTimeout(20_000);
 
@@ -80,7 +75,7 @@ async function reviewAndConfirm(review: ReturnType<typeof reviewOf>) {
       )}
     />,
   );
-  await openPaymentsToConfirm(screen);
+  await openToConfirm(screen);
   await waitFor(() => expect(screen.getByText("Rocío Vaca")).toBeOnTheScreen(), {
     timeout: 10_000,
   });

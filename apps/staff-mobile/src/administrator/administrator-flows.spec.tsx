@@ -4,7 +4,7 @@ import { boliviaCivilDate, civilDateRange, clearMobileQueryCache } from "@pilate
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import App from "../../App";
-import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
+import { createStaffRuntime, jsonResponse, openToConfirm, routeFetcher } from "../test-support";
 
 jest.setTimeout(20_000);
 
@@ -136,18 +136,7 @@ async function openPendingPayments(routes: Parameters<typeof routeFetcher>[0]) {
   const screen = await render(
     <App runtime={createStaffRuntime(routeFetcher(routes), "administrator")} />,
   );
-  // E-D01: the list opens from the home's «Por confirmar» block.
-  await waitFor(
-    () => {
-      expect(
-        screen.queryByTestId("administrator-home-to-confirm") ??
-          screen.getByTestId("administrator-home-all-clear"),
-      ).toBeOnTheScreen();
-    },
-    { timeout: 10_000 },
-  );
-  const block = screen.queryByTestId("administrator-home-to-confirm");
-  if (block !== null) await fireEvent.press(block);
+  await screen.findByRole("header", { name: "Hoy" }, { timeout: 10_000 });
   return screen;
 }
 
@@ -169,6 +158,7 @@ describe("Administrator payments and Session cancellation", () => {
       },
     });
 
+    await openToConfirm(screen);
     await waitFor(() => {
       expect(screen.getByText("Carla Mendoza")).toBeOnTheScreen();
     });
@@ -255,6 +245,7 @@ describe("Administrator payments and Session cancellation", () => {
       },
     });
 
+    await openToConfirm(screen);
     await waitFor(() => {
       expect(screen.getByText("Andrea Roca")).toBeOnTheScreen();
     });
