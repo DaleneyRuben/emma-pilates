@@ -85,6 +85,7 @@ numbered tests.
 | No badge after sign-out | Signing out releases this phone's push registration (`account_devices` row `logout`, even if an older session of the phone was never revoked), so nothing reaches the icon after a sign-out or a reinstall; the app icon's badge is cleared whenever nobody is signed in (Test 210) | The icon badge needs push permission and a real push to be seen |
 | Face ID switch after «Ahora no» or «No permitir» | Perfil keeps **Entrar con Face ID** (**Entrar con huella**) on a phone that supports it after «Ahora no», and turning it on asks for Face ID; where iOS refuses Face ID to the app («No permitir»), the switch stays and opens the app's Ajustes; a Face ID locked out or no longer set up says «Face ID no está disponible» (Test 211) | **Needs a native build** (`expo-local-authentication`, release 1.3.1); the Simulator never asks for the app's Face ID permission, so «No permitir» is seen only on an iPhone |
 | Booking toasts on a Plan bought over a Guest Pass | A class from the Plan bought over a spent Guest Pass confirms «Te quedan N clases en tu plan», not «Usaste tu clase gratis…», and cancelling it says «La clase volvió a tu plan · Te quedan N clases» (Test 212) | Needs the 1.3.1 app with the API from the same release; an older API leaves the app reading the Subscription in force today, as 1.3.0 did |
+| App improvements 1.3.1 | The week's classes used turns Reservar off with the reopening Monday (C04r); without a plan Inicio's rows have no lock, a class offers **Ver planes** and the evaluation shows real times with a sheet (C02b, C04c, C13b, C13b2); «Quedan N lugares» from 3 in both apps (Test 213) | Saved invoice data (Test 213 C) waits for its migration |
 
 ## Where each designed screen is tested
 
@@ -2306,10 +2307,11 @@ Load the fixtures (Test 5A) and start the backend and both apps (Test 1).
    disappear. When no unused month has open turnos, the screen shows "Ya usaste
    tu evaluación de este mes." (naming the month when the used one is a later
    month). A Client with no Plan that covers an Evaluation (the server's
-   `planCoversEvaluation`, Test 208) and nothing booked sees the centred
-   «Necesitas un plan activo» with «Con el plan trimestral, la primera
-   evaluación del trimestre es gratis.» and **Ver planes**, even with past
-   Evaluations. A studio cancellation reaches the inbox as "…Ya puedes
+   `planCoversEvaluation`, Test 208) and nothing booked sees the real days
+   and times under a card «Necesitas un plan activo» with «Con el plan
+   trimestral, la primera evaluación del trimestre es gratis.» and **Ver
+   planes**, even with past Evaluations; a time opens a sheet that never
+   books (Test 213 B). A studio cancellation reaches the inbox as "…Ya puedes
    reservar otra este mes." (or "…otra para octubre.").
 
 **In the Staff app** as `gabriela.flores@example.com`:
@@ -2417,10 +2419,11 @@ In the Client app as `lucia@example.com`:
    **Evaluación nutricional** (it opens the one evaluation screen, with the
    booked one on top when there is one; VoiceOver reads «Próxima: …» as its
    hint) and
-   **Invita a una amiga**. Without an active Plan the booking shortcut is a
-   full-width row at 60 % with «Necesitas un plan activo» and a lock, over
-   a white **Evaluación nutricional** row with «Agenda tu cita» and a
-   chevron; there is no «Invita a una amiga» without a paid Plan
+   **Invita a una amiga**. Without an active Plan both shortcuts are white
+   rows with a chevron: **Reservar una clase** with «Mira los horarios»
+   (it opens Reservar) and **Evaluación nutricional** with «Agenda tu cita»
+   (Test 213 B); a payment in review or rejected keeps the booking row's
+   lock; there is no «Invita a una amiga» without a paid Plan
    (walkthrough n.º 22, C02b, C02c, C02d, C02j).
 2. Tapping the plan row anywhere opens **Mi plan** (`C12`, Test 176 E): a
    Lino card with the plan name and an «Activo» dot, the classes left in
@@ -3906,10 +3909,11 @@ A. **Courtesy Access pays for its Evaluation.** As that Client open
 B. **No Plan: C13b up front.** As `mariana@example.com` without a Plan (or
    `sofia@example.com`, expired; or a friend with only a Guest Pass), open
    **Evaluación nutricional** from Inicio or Perfil: with nothing booked the
-   screen is only «Necesitas un plan activo», «Con el plan trimestral, la
-   primera evaluación del trimestre es gratis.» and **Ver planes**, with no
-   turnos, QR or receipt, on the iPhone and on the iPad, even with past
-   Evaluations. `GET /evaluation-slots` answers `planCoversEvaluation:
+   screen shows the real days and times under a card «Necesitas un plan
+   activo», «Con el plan trimestral, la primera evaluación del trimestre es
+   gratis.» and **Ver planes** (C13b, follow-up 294); tapping a time opens
+   the C13b2 sheet with **Ver planes** and **Volver**, never Confirma tu
+   cita. On the iPhone and on the iPad, even with past Evaluations. `GET /evaluation-slots` answers `planCoversEvaluation:
    false`. If the Plan ends while she is on Confirma tu cita, the booking
    still answers «Necesitas un plan activo para reservar tu evaluación.».
 C. **A paid quarterly Plan keeps its free one.** As a Client with a paid
@@ -9309,8 +9313,9 @@ B. **The class detail (C04c–C04f).** In **Reservar**, open any class.
    Mariana: **Reservar esta clase** is off with «Tu pago está en revisión. Podrás
    reservar cuando el estudio lo confirme.» and **Ver estado del pago**.
    Isabel: «No te quedan clases en tu plan.» with **Comprar un plan**. A new
-   Client without a Plan: «Necesitas un plan para reservar.» with **Comprar
-   un plan**. Lucía (classes left) still books.
+   Client without a Plan: «Necesitas un plan activo» with a lock and the
+   primary **Ver planes** (C04c, follow-up 294; Test 213 B). Lucía (classes
+   left) still books.
 C. **Elegir plan.** As Mariana, go to **Perfil › Mi plan › Comprar un plan**
    (or **Evaluación nutricional › Ver planes**): the payment status
    («Tu pago está en revisión») opens instead of the Plans.
@@ -12949,3 +12954,37 @@ E. **A paid Plan comes before the Guest Pass (owner, 2026-11-28).** When a
    purchase already ends the pass the day before the Plan starts (Test 122 C),
    so both rarely cover one day; the rule makes the choice explicit. Spec:
    `covering-subscription-order.integration-spec.ts`.
+
+## Test 213: app improvements for 1.3.1 (follow-up 294)
+
+The owner's picks after the TestFlight 1.3.0 walk (2026-11-28), drawn on the
+boards in `design/v3/cliente/` («Mejoras 1.3.1»). Use the iPhone 16 Pro and
+iPad Simulators and the Android emulator with the API on a fixtures copy
+(Test 5A). Item C needs the API from the same release.
+
+A. **The week's classes used (C04r).** Log in as a Client whose Plan has a
+   weekly cap (Test 91) and book every class of one week. Open another class
+   that week: the footer shows «Ya usaste tus clases de esta semana.», the
+   off **Reservar esta clase** and «Podrás reservar de nuevo desde el lun …»
+   (the Monday after that week). The «Te quedan 0 clases esta semana» box and
+   «Usarás 1 de tus N clases.» are gone. With an extra class left (a gift or
+   a campaign class, Test 176), the same class still offers **Reservar esta
+   clase**, and the server books it.
+B. **No lock without a plan (C02b, C04c, C13b, C13b2).** As
+   `mariana@example.com` (never bought) on Inicio: **Reservar una clase**
+   («Mira los horarios») and **Evaluación nutricional** («Agenda tu cita»)
+   are white rows with a chevron, no lock. **Reservar una clase** opens
+   Reservar with every class; a class shows its facts and, in the footer,
+   «Necesitas un plan activo» with a lock and **Ver planes** (Elige tu
+   plan). **Evaluación nutricional** shows the real days and times under the
+   card «Necesitas un plan activo» with **Ver planes**; tapping a time opens
+   the sheet with the same words, **Ver planes** and **Volver**, and never
+   books. A payment in review or rejected keeps Inicio's lock (C02c, C02d).
+C. **Saved invoice data (C17, C17e, C10b–C10z).** Pending the migration's
+   approval; this section is completed with it.
+D. **The last places (≤ 3).** In the Client's **Reservar**, a class with 3
+   free places reads «Quedan 3 lugares», with 1 «Queda 1 lugar», with 4 or
+   more «N de M» as before. In the Staff app, as the Assistant
+   (`camila.rojas@example.com`), open a Client › **Reservar clase**: the
+   rows and the next-class hero say the same, while «Completa» and «Ya
+   reservada» keep their pills.
