@@ -183,7 +183,17 @@ export function ClientOverviewScreen({
             reopened={reopened}
           />
         ) : null}
-        {subscription === null ? (
+        {subscription === null && data.pendingPayment !== undefined ? (
+          // Test session (item 3): a QR payment in review, as the Client sees
+          // it; no cash action, the API would refuse a second payment.
+          <StateCard
+            display
+            icon="receipt"
+            note={`${data.pendingPayment.planName} · Administración lo revisa y activa el plan de ${client.name.split(" ")[0]}.`}
+            testID="client-payment-in-review"
+            title="Pago en revisión"
+          />
+        ) : subscription === null ? (
           <StateCard
             action={canBuy ? cash : undefined}
             display
