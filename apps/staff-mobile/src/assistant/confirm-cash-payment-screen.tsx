@@ -138,11 +138,18 @@ export function ConfirmCashPaymentScreen({
   };
 
   const sendReceipt = async () => {
-    if (branchId === null || receipt === null) return;
+    if (branchId === null || receipt === null || invoiceData === "incomplete") return;
     setSubmitting(true);
     setFailure(null);
     try {
-      await api.recordFrontDeskTransfer(clientId, quote.id, branchId, receipt.imageAssetId, start);
+      await api.recordFrontDeskTransfer(
+        clientId,
+        quote.id,
+        branchId,
+        receipt.imageAssetId,
+        start,
+        invoiceData,
+      );
       setLockedTo("qr");
       setSent({ kind: "transfer" });
     } catch (error) {
@@ -232,7 +239,11 @@ export function ConfirmCashPaymentScreen({
         <PrimaryButton
           busy={submitting}
           disabled={
-            branchId === null || receipt === null || uploading !== null || lockedTo === "cash"
+            branchId === null ||
+            receipt === null ||
+            uploading !== null ||
+            invoiceData === "incomplete" ||
+            lockedTo === "cash"
           }
           disabledReason={
             branchMissing ??
@@ -240,7 +251,7 @@ export function ConfirmCashPaymentScreen({
               ? "Espera a que termine de subir"
               : receipt === null
                 ? "Primero fotografía el comprobante"
-                : undefined)
+                : (invoiceIncompleteNote(invoice) ?? undefined))
           }
           label={`Confirmar ${amount} por QR`}
           onPress={() => void sendReceipt()}
@@ -281,8 +292,8 @@ export function ConfirmCashPaymentScreen({
               selected={start ?? startsOn}
               today={today}
             />
-            {/* The transfer API takes no invoice data, so the switch is for cash only. */}
-            {cash ? <InvoiceSwitch onChange={setInvoiceEdit} value={invoice} /> : null}
+            {/* PAY-007: cash and QR alike (owner, 2026-11-28). */}
+            <InvoiceSwitch onChange={setInvoiceEdit} value={invoice} />
             <BranchCard
               label={cash ? "Sucursal donde recibes el efectivo" : "Sucursal de la venta"}
               onSelect={branches.select}

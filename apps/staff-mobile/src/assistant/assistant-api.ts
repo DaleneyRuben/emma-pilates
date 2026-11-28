@@ -51,6 +51,8 @@ export type AssistantApi = {
     branchId: string,
     imageAssetId: string,
     startsOn?: string,
+    /** Owner, 2026-11-28: the invoice, as with cash; null is «Sin factura». */
+    invoiceData?: InvoiceDataDto | null,
   ) => Promise<{ id: string; state: string }>;
   rescheduleBooking: (bookingId: string, targetSessionId: string) => Promise<{ id: string }>;
   resendInvitation: (clientId: string) => Promise<ClientInvitationDto>;
@@ -118,7 +120,7 @@ export function createAssistantApi(fetcher: typeof globalThis.fetch): AssistantA
     async leaveWaitlist(waitlistEntryId) {
       requireSuccess(await leaveWaitlist(waitlistEntryId, undefined, fetcher));
     },
-    async recordFrontDeskTransfer(clientId, planId, branchId, imageAssetId, startsOn) {
+    async recordFrontDeskTransfer(clientId, planId, branchId, imageAssetId, startsOn, invoiceData) {
       const response = await fetcher(`/api/v1/assistant/clients/${clientId}/transfer-payments`, {
         method: "POST",
         headers: idempotent(),
@@ -127,6 +129,7 @@ export function createAssistantApi(fetcher: typeof globalThis.fetch): AssistantA
           branchId,
           imageAssetId,
           ...(startsOn === undefined ? {} : { startsOn }),
+          ...(invoiceData == null ? {} : { invoiceData }),
         }),
       });
       return requireSuccess({
