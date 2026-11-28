@@ -12976,7 +12976,8 @@ A. **The week's classes used (C04r).** Log in as a Client whose Plan has a
    (the Monday after that week). The «Te quedan 0 clases esta semana» box and
    «Usarás 1 de tus N clases.» are gone. With an extra class left (a gift or
    a campaign class, Test 176), the same class still offers **Reservar esta
-   clase**, and the server books it.
+   clase** with no «Te quedan 0 clases esta semana» above it, and the server
+   books it.
 B. **No lock without a plan (C02b, C04c, C13b, C13b2).** As
    `mariana@example.com` (never bought) on Inicio: **Reservar una clase**
    («Mira los horarios») and **Evaluación nutricional** («Agenda tu cita»)
@@ -13010,11 +13011,13 @@ C. **Saved invoice data (C17, C17e, C10b–C10z).** Apply the branch's
    data on, or «Sin factura en este pago». Closing her Account erases the
    saved data (`booking.clients.invoice_*` back to null).
 D. **The last places (≤ 3).** In the Client's **Reservar**, a class with 3
-   free places reads «Quedan 3 lugares», with 1 «Queda 1 lugar», with 4 or
-   more «N de M» as before. In the Staff app, as the Assistant
+   free places reads «Quedan 3 lugares», with 1 «Queda 1 lugar», on its own
+   line under the trainer, with «9 de 12» still at the end; the class name
+   stays on one line and the trainer's name is whole. With 4 or more only
+   «N de M» shows, as before. In the Staff app, as the Assistant
    (`camila.rojas@example.com`), open a Client › **Reservar clase**: the
-   rows and the next-class hero say the same, while «Completa» and «Ya
-   reservada» keep their pills.
+   rows say the same on the same line, the next-class hero says it in its
+   count, while «Completa» and «Ya reservada» keep their pills.
 E. **The receipt while it uploads (C10u in the Staff app).** As the
    Assistant, **Registrar pago › QR › Fotografiar comprobante** (or **Elegir
    de la galería**): the card shows the photo, «Subiendo comprobante» and
@@ -13033,13 +13036,18 @@ G. **The Staff client overview refreshes (owner, iPad).** As the Assistant,
    open a Client with a payment in review. From another phone, Paola
    approves it in AW29. Pull the overview down: the plan card shows the new
    Plan and «Registrar pago» changes with it. Leaving for another screen and
-   coming back refreshes it too.
+   coming back refreshes it too. While the payment is in review (and she has
+   no Plan) the card reads «Pago en revisión» with «Paquete de 8 clases ·
+   Administración lo revisa y activa el plan de Lucía.» and no **Registrar
+   pago**, never «Sin plan activo».
 H. **Mi QR de cobro without expiry (owner, 2026-11-28).** Apply the branch's
    migration `20261128190000_payout_qr_problem` (`valid_until` nullable, the
    problem columns) and walk Test 166 steps 3–9: the gallery only, «Subiendo
    tu QR», «Subido el …», Administration's **Avisar que el QR tiene un
    problema**, the push «Tu QR de cobro tiene un problema», E-M08 and the
-   Perfil row «Tiene un problema». The worker no longer sends «vence» or
+   Perfil row «Tiene un problema». With Perfil open, go to another tab while
+   Paola reports the problem and come back: the row already says «Tiene un
+   problema», with no need to leave the app or reopen it. The worker no longer sends «vence» or
    «venció» notices, and old ones from TestFlight 1.3.0 no longer appear in
    Notificaciones or the unread count (their rows stay). A 1.3.0 Staff build
    still uploads with its date step, and shows a reported problem as
