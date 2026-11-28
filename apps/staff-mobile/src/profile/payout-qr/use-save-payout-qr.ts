@@ -35,11 +35,18 @@ export function useSavePayoutQr(onSaved: () => void) {
     setFailure(null);
     try {
       const { pickImage, uploadImage } = await loadImageUpload();
-      const picked = await pickImage({ camera: false });
+      // The picker's own image shows at once (Android re-encodes for seconds).
+      let localUri = "";
+      const picked = await pickImage({
+        camera: false,
+        onPicked: (uri) => {
+          localUri = uri;
+          setUploading({ localUri, progress: 0 });
+        },
+      });
       if (picked === null) return;
-      setUploading({ localUri: picked.uri, progress: 0 });
       const imageAssetId = await uploadImage(picked, "payout_qr", fetcher, (progress) =>
-        setUploading({ localUri: picked.uri, progress }),
+        setUploading({ localUri: localUri || picked.uri, progress }),
       );
       const response = await setOwnPayoutQr(
         { imageAssetId },

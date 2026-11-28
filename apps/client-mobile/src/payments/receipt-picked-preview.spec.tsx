@@ -42,11 +42,9 @@ describe("the receipt the Client just picked", () => {
     );
 
     await waitFor(() => expect(screen.getByText("Subiendo comprobante")).toBeOnTheScreen());
-    expect(
-      screen.UNSAFE_root.findAll(
-        (node) => node.props.source?.uri === "content://media/receipt.jpg" && node.type === "Image",
-      ).length,
-    ).toBeGreaterThan(0);
+    expect(screen.getByTestId("receipt-uploading-photo")).toHaveProp("source", {
+      uri: "content://media/receipt.jpg",
+    });
     expect(
       screen.queryByRole("button", { name: "Sube tu comprobante de transferencia" }),
     ).toBeNull();

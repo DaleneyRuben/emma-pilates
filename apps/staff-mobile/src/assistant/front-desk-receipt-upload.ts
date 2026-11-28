@@ -15,11 +15,19 @@ export async function chooseTransferReceipt(
   source: ReceiptSource,
   onUploading: ReceiptUploading = () => undefined,
 ): Promise<FrontDeskReceipt | null> {
-  const picked = await pickImage({ camera: source === "camera" });
+  // The picker's own photo shows at once and stays the preview: re-encoding
+  // it takes seconds on Android (test session, item 5).
+  let localUri = "";
+  const picked = await pickImage({
+    camera: source === "camera",
+    onPicked: (uri) => {
+      localUri = uri;
+      onUploading({ localUri, progress: 0 });
+    },
+  });
   if (picked === null) return null;
-  onUploading({ localUri: picked.uri, progress: 0 });
   const imageAssetId = await uploadImage(picked, "transfer_receipt", fetcher, (progress) =>
-    onUploading({ localUri: picked.uri, progress }),
+    onUploading({ localUri: localUri || picked.uri, progress }),
   );
   return { imageAssetId };
 }

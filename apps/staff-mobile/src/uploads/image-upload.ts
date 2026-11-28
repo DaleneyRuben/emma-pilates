@@ -42,6 +42,15 @@ const uploadJpegQuality = 0.8;
 export async function pickImage({
   camera = false,
   maxEdge = uploadMaxEdge,
+  onPicked,
+}: {
+  camera?: boolean;
+  maxEdge?: number;
+  /**
+   * The picker's own uri, before the photo is re-encoded and read, which takes
+   * seconds on Android (a `content://` uri there): enough to draw a preview.
+   */
+  onPicked?: (uri: string) => void;
 } = {}): Promise<PickedImage | null> {
   const options: ImagePicker.ImagePickerOptions = { mediaTypes: ["images"], quality: 1 };
   const useCamera = camera && (await ImagePicker.requestCameraPermissionsAsync()).granted;
@@ -50,6 +59,7 @@ export async function pickImage({
     : await ImagePicker.launchImageLibraryAsync(options);
   const asset = result.canceled ? undefined : result.assets[0];
   if (asset === undefined) return null;
+  onPicked?.(asset.uri);
 
   const converted = await ImageManipulator.manipulateAsync(
     asset.uri,

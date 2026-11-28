@@ -31,7 +31,11 @@ export function ReceiptUploadingRow({
           <Glyph color={colors.text} name="upload" size={18} strokeWidth={1.7} />
         </View>
       ) : (
-        <Image source={{ uri: localUri }} style={styles.thumbnail} />
+        <Image
+          source={{ uri: localUri }}
+          style={styles.thumbnail}
+          testID="receipt-uploading-photo"
+        />
       )}
       <View style={styles.body}>
         <Text variant="titulo-fila">{title}</Text>

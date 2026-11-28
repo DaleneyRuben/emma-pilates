@@ -33,7 +33,7 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
@@ -79,6 +79,7 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
   // choice when she sends another receipt.
   const invoice = usePaymentInvoice(route?.params?.invoice);
   const [invoiceSheet, setInvoiceSheet] = useState(false);
+  const attaching = useRef(false);
   const [receipt, setReceipt] = useState<AttachedReceipt | null>(null);
   // Walkthrough n.º 7 (C10u): the picked photo and how far its upload got.
   const [upload, setUpload] = useState<{ localUri: string; progress: number } | null>(null);
@@ -124,21 +125,32 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
   const current = intent.data.data;
 
   const attach = async () => {
+    // A second tap while the picker or the upload runs starts nothing.
+    if (attaching.current) return;
+    attaching.current = true;
     setError(null);
     try {
-      const picked = await pickReceipt();
+      // The picker's own photo shows at once and stays the preview: Android
+      // re-encodes it for seconds (test session, item 5).
+      let localUri = "";
+      const picked = await pickReceipt({
+        onPicked: (uri) => {
+          localUri = uri;
+          setUpload({ localUri, progress: 0 });
+        },
+      });
       if (picked === null) return;
-      setUpload({ localUri: picked.uri, progress: 0 });
-      setReceipt(
-        await uploadReceipt(picked, current.id, fetcher, undefined, (progress) =>
-          setUpload({ localUri: picked.uri, progress }),
-        ),
+      const preview = localUri || picked.uri;
+      const attached = await uploadReceipt(picked, current.id, fetcher, undefined, (progress) =>
+        setUpload({ localUri: preview, progress }),
       );
+      setReceipt({ ...attached, localUri: preview });
     } catch (failure) {
       if (__DEV__) console.warn("receipt upload failed", failure);
       const code = failure instanceof Error ? failure.message : "";
       setError(uploadErrorCopy[code] ?? "No pudimos subir el comprobante. Inténtalo de nuevo.");
     } finally {
+      attaching.current = false;
       setUpload(null);
     }
   };
