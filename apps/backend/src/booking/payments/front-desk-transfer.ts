@@ -37,6 +37,7 @@ import {
 import { evaluatePurchaseEligibility } from './purchase-eligibility';
 import { priceTransferForGap } from './founder-gap';
 import { repointFounderReservation } from './founder-reservation';
+import { invoiceColumns, type InvoiceData } from './invoice-data/invoice-data';
 
 const hour = 60 * 60 * 1_000;
 const intentLifetime = 24 * hour;
@@ -48,6 +49,16 @@ const rule = (code: PaymentRuleError['code'], message: string) =>
 // An Assistant's front-desk QR: the receipt is photographed, the Payment
 // stays pending, and the Administrator approves it as an in-app QR
 // (decisions §4.2). Cash keeps its own command.
+/** What the Assistant sends from S10 QR; no Invoice Data is «Sin factura». */
+export type FrontDeskTransferCommand = {
+  clientId: string;
+  planId: string;
+  branchId: string;
+  imageAssetId: string;
+  startsOn?: string;
+  invoiceData?: InvoiceData | null;
+};
+
 export const createFrontDeskTransfer = (
   prisma: PrismaClient,
   dependencies: { now: () => Date; recordNotification?: NotificationRecorder },
@@ -56,13 +67,7 @@ export const createFrontDeskTransfer = (
     dependencies.recordNotification ?? defaultNotificationRecorder;
 
   const record = async (
-    command: {
-      clientId: string;
-      planId: string;
-      branchId: string;
-      imageAssetId: string;
-      startsOn?: string;
-    },
+    command: FrontDeskTransferCommand,
     principal: AuthenticatedPrincipal,
     idempotencyKey: string,
   ): Promise<{ id: string }> => {
@@ -276,6 +281,7 @@ export const createFrontDeskTransfer = (
             startsOn: allocated.startsOn,
             method: PaymentMethod.TRANSFER,
             state: PaymentState.PENDING,
+            ...invoiceColumns(command.invoiceData),
             submittedByAccountId: principal.accountId,
             submittedAt: now,
             createdAt: now,

@@ -88,7 +88,10 @@ import {
 } from './subscription-allocation';
 
 import { grantGiftClass } from './allowance-adjustments';
-import { createFrontDeskTransfer } from './front-desk-transfer';
+import {
+  createFrontDeskTransfer,
+  type FrontDeskTransferCommand,
+} from './front-desk-transfer';
 import {
   loseFounderForGap,
   loseFounderForGapOfSale,
@@ -1466,13 +1469,7 @@ export function createPrismaPaymentCommands(
     listDecidedFreezes: freezeReads.listDecidedFreezes,
     readFreezeReview: freezeReads.readFreezeReview,
     recordFrontDeskTransfer: (
-      command: {
-        clientId: string;
-        planId: string;
-        branchId: string;
-        imageAssetId: string;
-        startsOn?: string;
-      },
+      command: FrontDeskTransferCommand,
       principal: AuthenticatedPrincipal,
       idempotencyKey: string,
     ) =>

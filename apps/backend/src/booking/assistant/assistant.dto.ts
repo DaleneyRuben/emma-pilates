@@ -199,17 +199,32 @@ export class RecordFrontDeskTransferDto {
       'Chosen Start Date (booking ADR-0005). Omitted means today, or the day after the current Plan ends while it still has classes; then any day through 28 days after that end may be chosen (booking ADR-0013). Older builds omit it.',
   })
   startsOn?: string;
+
+  @ApiPropertyOptional({
+    type: InvoiceDataDto,
+    nullable: true,
+    description:
+      'PAY-007 (owner, 2026-11-28): the NIT or CI and name for the invoice; absent or null is «Sin factura», as older builds send it',
+  })
+  invoiceData?: InvoiceDataDto | null;
 }
 
 export const parseRecordFrontDeskTransfer = (
   value: unknown,
-): RecordFrontDeskTransferDto | null => {
+): {
+  planId: string;
+  branchId: string;
+  imageAssetId: string;
+  startsOn?: string;
+  invoiceData: InvoiceData | null;
+} | null => {
   const result = z
     .strictObject({
       planId: uuid,
       branchId: uuid,
       imageAssetId: uuid,
       startsOn: z.iso.date().optional(),
+      invoiceData: invoiceDataField,
     })
     .safeParse(value);
   return result.success ? result.data : null;

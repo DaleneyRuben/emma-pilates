@@ -103,6 +103,7 @@ export type AssistantClientOperations = {
       branchId: string;
       imageAssetId: string;
       startsOn?: string;
+      invoiceData?: InvoiceData | null;
     },
     principal: AuthenticatedPrincipal,
     idempotencyKey: string,
@@ -372,6 +373,10 @@ export class AssistantClientsController {
           ...(parsed.startsOn === undefined
             ? {}
             : { startsOn: parsed.startsOn }),
+          // Left out for «Sin factura», so an older build's retry hashes the same.
+          ...(parsed.invoiceData === null
+            ? {}
+            : { invoiceData: parsed.invoiceData }),
         },
         principal,
         key,
