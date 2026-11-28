@@ -75,6 +75,44 @@ describe('a front-desk transfer receipt', () => {
     ).resolves.not.toBeNull();
   });
 
+  // Owner, 2026-11-28 (item 6): the QR path takes the Invoice Data the cash
+  // path takes; leaving it out is «Sin factura», as for older builds.
+  it('keeps the Invoice Data the Assistant takes with a QR transfer, and none without it', async () => {
+    const assistant = await world.staffPrincipal('camila.rojas@example.com');
+    const centro = fixtures.branches.find(
+      (branch) => branch.name === 'Centro',
+    )!;
+    const record = async (name: string, extra: object) => {
+      const buyer = await world.newClient(name);
+      const receipt = await world.readyReceipt(assistant.accountId);
+      const pending = await world.commands().recordFrontDeskTransfer(
+        {
+          clientId: buyer.clientId,
+          planId: plan.id,
+          branchId: centro.id,
+          imageAssetId: receipt.id,
+          ...extra,
+        },
+        assistant,
+        randomUUID(),
+      );
+      return world.prisma.payment.findUniqueOrThrow({
+        where: { id: pending.id },
+        select: { invoiceTaxId: true, invoiceName: true },
+      });
+    };
+
+    await expect(
+      record('QR con factura', {
+        invoiceData: { taxId: '4567891', name: 'Ana Pérez' },
+      }),
+    ).resolves.toEqual({ invoiceTaxId: '4567891', invoiceName: 'Ana Pérez' });
+    await expect(record('QR sin factura', {})).resolves.toEqual({
+      invoiceTaxId: null,
+      invoiceName: null,
+    });
+  });
+
   // FIX-010 / ADR-0100: the audit names the Administrator who sees the app as
   // the Assistant, with her Role and the Impersonation.
   it('audits a transfer taken while an Administrator sees the app as the Assistant', async () => {
