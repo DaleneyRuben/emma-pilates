@@ -1,0 +1,41 @@
+import { useRef, useState } from "react";
+
+import { loadReceiptUpload } from "../../assistant/load-receipt-upload";
+import { useStaffFetcher } from "../../staff-fetcher";
+
+/** The receipt on its way up: the picked photo and how far it got. */
+export type SalaryReceiptUploading = { localUri: string; progress: number };
+
+const failed = "No pudimos subir el comprobante. Inténtalo de nuevo.";
+
+/**
+ * E-D32 → E-D33: the transfer receipt of a salary, picked from the gallery
+ * and uploaded as `transfer_receipt` with the Assistant's «Registrar pago»
+ * flow (finding 112: it is required to mark the salary paid).
+ */
+export function useSalaryReceipt() {
+  const fetcher = useStaffFetcher();
+  const [assetId, setAssetId] = useState<string | null>(null);
+  const [uploading, setUploading] = useState<SalaryReceiptUploading | null>(null);
+  const [failure, setFailure] = useState<string | null>(null);
+  // A second tap before the picker opens must not open a second one.
+  const busy = useRef(false);
+
+  const start = async () => {
+    if (busy.current) return;
+    busy.current = true;
+    setFailure(null);
+    try {
+      const { chooseTransferReceipt } = await loadReceiptUpload();
+      const receipt = await chooseTransferReceipt(fetcher, "library", setUploading);
+      if (receipt !== null) setAssetId(receipt.imageAssetId);
+    } catch {
+      setFailure(failed);
+    } finally {
+      busy.current = false;
+      setUploading(null);
+    }
+  };
+
+  return { assetId, failure, start: () => void start(), uploading };
+}

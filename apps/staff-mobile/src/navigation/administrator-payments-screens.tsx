@@ -3,6 +3,7 @@ import { AdministratorHomeScreen } from "../administrator/home/administrator-hom
 import { PendingPaymentsScreen } from "../administrator/pending-payments-screen";
 import { ReviewFreezeScreen } from "../administrator/review-freeze-screen";
 import { ReviewPaymentScreen } from "../administrator/review-payment-screen";
+import { PaySalaryScreen } from "../administrator/salaries/pay-salary-screen";
 import { SalariesScreen } from "../administrator/salaries/salaries-screen";
 import { CashCloseScreen } from "../cash-close/cash-close-screen";
 import { EquipmentFaultScreen } from "../equipment-faults/equipment-fault-screen";
@@ -27,6 +28,7 @@ export const administratorPaymentsScreens = {
   EquipmentFault: EquipmentFaultScreen,
   // E-D31: Sueldos del personal.
   Salaries: SalariesScreen,
+  PaySalary: PaySalaryScreen,
   CashClose: CashCloseScreen,
   Notifications: StaffNotificationsScreen,
   Invoices: InvoicesScreen,
