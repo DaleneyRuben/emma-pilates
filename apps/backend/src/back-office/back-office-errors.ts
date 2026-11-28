@@ -43,7 +43,9 @@ export type BackOfficeErrorCode =
   | 'payout_qr_not_found'
   | 'payout_qr_problem_reported'
   | 'payout_qr_problem_reason_invalid'
-  | 'payout_qr_valid_until_invalid';
+  | 'payout_qr_valid_until_invalid'
+  | 'staff_salary_not_applicable'
+  | 'staff_salary_month_past';
 
 const statuses: Record<BackOfficeErrorCode, number> = {
   back_office_access_denied: 403,
@@ -89,6 +91,8 @@ const statuses: Record<BackOfficeErrorCode, number> = {
   payout_qr_problem_reported: 409,
   payout_qr_problem_reason_invalid: 400,
   payout_qr_valid_until_invalid: 400,
+  staff_salary_not_applicable: 409,
+  staff_salary_month_past: 400,
 };
 
 export class BackOfficeError extends Error {

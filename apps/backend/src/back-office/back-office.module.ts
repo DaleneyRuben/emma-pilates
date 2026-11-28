@@ -19,6 +19,8 @@ import { monthFacts } from './finance/month-facts';
 import { coordinatorMonthFacts } from './payroll/coordinator-pay-facts';
 import { createPayoutQrs } from './payout-qr/payout-qrs';
 import { createPrismaPayoutQrs } from './payout-qr/prisma-payout-qrs';
+import { createPrismaStaffSalaries } from './payroll/prisma-staff-salaries';
+import { createStaffSalaries } from './payroll/staff-salaries';
 import { createPrismaPayStatements } from './payroll/prisma-pay-statements';
 import { createPrismaSalaryPayments } from './payroll/prisma-salary-payments';
 import { createPrismaSalaryReceipts } from './payroll/prisma-salary-receipts';
@@ -78,6 +80,10 @@ import type { NotificationRecorder } from '../notifications/prisma-notification-
           cashCloses: createPrismaCashCloses(prisma, { now }),
           payoutQrs: createPayoutQrs({
             gateway: createPrismaPayoutQrs(prisma, recordNotification),
+            now,
+          }),
+          staffSalaries: createStaffSalaries({
+            gateway: createPrismaStaffSalaries(prisma),
             now,
           }),
         };
