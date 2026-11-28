@@ -32,6 +32,10 @@ export function ReceiptUploadingRow({
         </View>
       ) : (
         <Image
+          // A picked photo is full size: Android decodes it downsampled and
+          // draws it without the default fade (test session, #405).
+          fadeDuration={0}
+          resizeMethod="resize"
           source={{ uri: localUri }}
           style={styles.thumbnail}
           testID="receipt-uploading-photo"
