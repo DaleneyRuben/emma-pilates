@@ -100,31 +100,26 @@ describe("Client Home shortcut tiles", () => {
     expect(screen.getByTestId("shortcut-tiles")).toHaveStyle({ flexDirection: "row", gap: 12 });
   });
 
-  it("locks the booking row as a soft inset without a Plan", async () => {
+  // Follow-up 294 §2 (C02b): without a Plan she may look at everything, so
+  // both rows are ordinary white rows with a chevron and no lock.
+  it("opens the schedule from an ordinary row without a Plan (C02b)", async () => {
     const screen = await openHome({ status: "none", subscription: null });
 
     const row = screen.getByRole("button", { name: "Reservar una clase" });
-    expect(row).toBeDisabled();
-    expect(row).toHaveStyle({
-      backgroundColor: "#FEF6F2",
-      borderColor: "#E7CCBF",
-      borderRadius: 16,
-    });
-    expect(screen.getByText("Necesitas un plan activo")).toHaveStyle({
-      color: "#93615D",
-      fontSize: 13,
-    });
-    expect(screen.getByTestId("shortcut-lock", hidden)).toBeOnTheScreen();
+    expect(row).toBeEnabled();
+    expect(row).toHaveStyle({ backgroundColor: "#FFFBFB", flexDirection: "row" });
+    expect(screen.getByText("Mira los horarios")).toBeOnTheScreen();
+    expect(screen.queryByText("Necesitas un plan activo")).toBeNull();
+    expect(screen.queryByTestId("shortcut-lock", hidden)).toBeNull();
+    expect(screen.getAllByTestId("shortcut-row-chevron", hidden)).toHaveLength(2);
     expect(screen.getByText("Agenda tu cita")).toBeOnTheScreen();
     // Walkthrough n.º 22 (C02b): only a paid plan can give a free class.
     expect(screen.queryByRole("button", { name: "Invita a una amiga" })).toBeNull();
     expect(screen.queryByText("Su primera clase es gratis")).toBeNull();
-    // The evaluation is a full-width row with a chevron, as the board draws it.
     expect(screen.getByRole("button", { name: "Evaluación nutricional" })).toHaveStyle({
       backgroundColor: "#FFFBFB",
       flexDirection: "row",
     });
-    expect(screen.getByTestId("shortcut-row-chevron", hidden)).toBeOnTheScreen();
   });
 
   it("leaves «Accesos rápidos» out for a guest-pass holder, her card before the promotions (C02f)", async () => {
