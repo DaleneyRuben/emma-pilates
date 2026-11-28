@@ -91,6 +91,8 @@ describe('staff pay (PostgreSQL)', () => {
           admin.accountId,
         ),
         amountCentavos: 285_000,
+        // Review: paid on 2 Dec with November's last day as its date.
+        paidOn: '2026-11-30',
       },
       admin,
     );
@@ -102,18 +104,24 @@ describe('staff pay (PostgreSQL)', () => {
     expect(december.rows[1]).toMatchObject({
       role: 'assistant',
       standing: 'paid',
-      paidOn: civil('2026-12-02'),
+      paidOn: civil('2026-11-30'),
       paidAmountCentavos: 285_000,
       hasReceipt: true,
     });
     expect(december.paid).toEqual({ count: 1, totalCentavos: 285_000 });
-    // November no longer owes her anything, and paid her nothing in November.
+    // November shows her as paid on its last day too, and owes her nothing.
     const afterNovember = await staffPay.readStaffPay(
       { month: november },
       admin,
     );
     expect(
-      afterNovember.rows.map((row) => row.statement.staffMemberId),
-    ).toEqual([carolina]);
+      afterNovember.rows.map((row) => [
+        row.statement.staffMemberId,
+        row.standing,
+      ]),
+    ).toEqual([
+      [carolina, 'later'],
+      [camila, 'paid'],
+    ]);
   });
 });

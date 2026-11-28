@@ -20,6 +20,7 @@ type Total = { count: number; totalCentavos: number };
 
 export const summarizeStaffPay = (
   rows: {
+    staffMemberId: string;
     standing: StaffPayStanding;
     totalCentavos: number;
     paidAmountCentavos: number | null;
@@ -27,8 +28,9 @@ export const summarizeStaffPay = (
 ): { toPay: Total; later: Total; paid: Total } => {
   const totalOf = (standing: StaffPayStanding): Total => {
     const matching = rows.filter((row) => row.standing === standing);
+    // People, not statements: two unpaid periods of one Trainer are one.
     return {
-      count: matching.length,
+      count: new Set(matching.map((row) => row.staffMemberId)).size,
       totalCentavos: matching.reduce(
         (total, row) => total + (row.paidAmountCentavos ?? row.totalCentavos),
         0,
@@ -72,6 +74,15 @@ export const createPrismaStaffPay = (
             state: 'APPROVED',
             salaryPayment: {
               paidOn: { gte: window.from, lt: window.until },
+            },
+          },
+          // Paid this month with an earlier day: it still shows as paid in
+          // the month it was recorded (review, 2026-11-28).
+          {
+            state: 'APPROVED',
+            approvedAt: {
+              gte: boliviaInstant(window.from, 0),
+              lt: boliviaInstant(window.until, 0),
             },
           },
         ],
@@ -135,6 +146,7 @@ export const createPrismaStaffPay = (
       rows: listed,
       ...summarizeStaffPay(
         listed.map((row) => ({
+          staffMemberId: row.statement.staffMemberId,
           standing: row.standing,
           totalCentavos: row.statement.totalCentavos,
           paidAmountCentavos: row.paidAmountCentavos,

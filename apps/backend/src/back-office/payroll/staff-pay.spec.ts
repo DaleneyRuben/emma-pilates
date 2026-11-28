@@ -40,24 +40,25 @@ describe('staff pay standing', () => {
     ).toBe('paid');
   });
 
-  it('counts and adds up each standing, paid at what was paid', () => {
+  it('counts people, not statements, and adds up each standing at what was paid', () => {
+    const row = (
+      staffMemberId: string,
+      standing: 'to_pay' | 'later' | 'paid',
+      totalCentavos: number,
+      paidAmountCentavos: number | null = null,
+    ) => ({ staffMemberId, standing, totalCentavos, paidAmountCentavos });
+
     expect(
       summarizeStaffPay([
-        {
-          standing: 'to_pay',
-          totalCentavos: 143_000,
-          paidAmountCentavos: null,
-        },
-        { standing: 'to_pay', totalCentavos: 45_000, paidAmountCentavos: null },
-        { standing: 'later', totalCentavos: 378_000, paidAmountCentavos: null },
-        {
-          standing: 'paid',
-          totalCentavos: 97_500,
-          paidAmountCentavos: 100_000,
-        },
+        row('daniela', 'to_pay', 143_000),
+        // Review: a second unpaid period of hers is not a second person.
+        row('daniela', 'to_pay', 10_000),
+        row('sofia', 'to_pay', 45_000),
+        row('paula', 'later', 378_000),
+        row('lucia', 'paid', 97_500, 100_000),
       ]),
     ).toEqual({
-      toPay: { count: 2, totalCentavos: 188_000 },
+      toPay: { count: 2, totalCentavos: 198_000 },
       later: { count: 1, totalCentavos: 378_000 },
       paid: { count: 1, totalCentavos: 100_000 },
     });
