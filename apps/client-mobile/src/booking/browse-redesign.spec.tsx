@@ -162,6 +162,22 @@ describe("Client Reservar, palette B", () => {
     expect(rows[0].getByTestId("chevron", hidden)).toBeOnTheScreen();
   });
 
+  // Owner, 2026-11-28: «Quedan N» from 3 places left, not only from 2.
+  it("says how few places are left from 3, and the count from 4", async () => {
+    const screen = await openBrowse([
+      session("s-1", 1, 4, 3),
+      session("s-2", 2, 3, 3),
+      session("s-3", 3, 1, 3),
+    ]);
+
+    const rows = screen
+      .getAllByRole("button", { name: /^Reformer Pilates \d/ })
+      .map((row) => within(row));
+    expect(rows[0].getByText("8 de 12")).toBeOnTheScreen();
+    expect(rows[1].getByText("Quedan 3 lugares")).toBeOnTheScreen();
+    expect(rows[2].getByText("Queda 1 lugar")).toBeOnTheScreen();
+  });
+
   it("marks the chosen Class Type as a Rosa profundo chip", async () => {
     const screen = await openBrowse([session("s-1", 1, 7, 3)]);
 

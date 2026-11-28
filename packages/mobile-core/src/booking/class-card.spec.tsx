@@ -1,6 +1,13 @@
 import { fireEvent, render } from "@testing-library/react-native";
 
-import { CancelledFold, ClassList, ClassRow, NextClassHero, placesLabel } from "../index";
+import {
+  CancelledFold,
+  ClassList,
+  ClassRow,
+  NextClassHero,
+  placesLabel,
+  rowPlacesLabel,
+} from "../index";
 import { Text } from "../ui/text";
 
 // FIX-089 (ClaseE, owner 2026-11-19): one class card for every list of classes.
@@ -167,5 +174,22 @@ describe("CancelledFold without a single reason", () => {
 describe("placesLabel", () => {
   it("says the places as «N de M»", () => {
     expect(placesLabel(2, 8)).toBe("2 de 8");
+  });
+});
+
+// Owner, 2026-11-28: the Client and Staff rows warn from 3 places left.
+describe("rowPlacesLabel", () => {
+  it("says how few places are left from 3 down to 1", () => {
+    expect(rowPlacesLabel({ availableSeats: 3, bookedCount: 5, capacity: 8 })).toBe(
+      "Quedan 3 lugares",
+    );
+    expect(rowPlacesLabel({ availableSeats: 1, bookedCount: 7, capacity: 8 })).toBe(
+      "Queda 1 lugar",
+    );
+  });
+
+  it("says the places as «N de M» from 4 left, and when full", () => {
+    expect(rowPlacesLabel({ availableSeats: 4, bookedCount: 4, capacity: 8 })).toBe("4 de 8");
+    expect(rowPlacesLabel({ availableSeats: 0, bookedCount: 8, capacity: 8 })).toBe("8 de 8");
   });
 });
