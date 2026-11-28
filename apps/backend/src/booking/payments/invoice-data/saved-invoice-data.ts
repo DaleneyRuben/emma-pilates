@@ -40,20 +40,10 @@ const clientIdOf = (principal: AuthenticatedPrincipal): string => {
   return principal.identity.clientId;
 };
 
-export const readClientInvoicePreference = async (
+export const readClientSavedInvoiceData = async (
   principal: AuthenticatedPrincipal,
-  dependencies: {
-    gateway: SavedInvoiceDataGateway;
-    lastFor: (clientId: string) => Promise<InvoiceData | null>;
-  },
-): Promise<{ last: InvoiceData | null; saved: InvoicePreference }> => {
-  const clientId = clientIdOf(principal);
-  const [last, saved] = await Promise.all([
-    dependencies.lastFor(clientId),
-    dependencies.gateway.savedFor(clientId),
-  ]);
-  return { last, saved };
-};
+  { gateway }: { gateway: SavedInvoiceDataGateway },
+): Promise<InvoicePreference> => gateway.savedFor(clientIdOf(principal));
 
 export const saveClientInvoicePreference = async (
   preference: InvoicePreference,

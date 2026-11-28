@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { z } from 'zod';
 import {
   invoiceNameMaxLength,
@@ -31,6 +31,42 @@ export class LastInvoiceDataDto {
       "The Invoice Data of the Client's latest sale that carried any, to prefill the next one",
   })
   invoiceData!: InvoiceDataDto | null;
+}
+
+export class ClientInvoiceDataDto extends LastInvoiceDataDto {
+  @ApiPropertyOptional({
+    type: InvoiceDataDto,
+    nullable: true,
+    description:
+      'Follow-up 294: the Invoice Data she saved once, null when none. Older builds ignore it.',
+  })
+  savedInvoiceData?: InvoiceDataDto | null;
+
+  @ApiPropertyOptional({
+    description:
+      '«Pedir factura en cada pago»: her payments ask for the invoice by default',
+  })
+  invoiceEveryPayment?: boolean;
+}
+
+export class SaveInvoiceDataDto {
+  @ApiProperty({
+    type: InvoiceDataDto,
+    nullable: true,
+    description: 'null clears the saved Invoice Data',
+  })
+  invoiceData!: InvoiceDataDto | null;
+
+  @ApiProperty({ description: 'Needs Invoice Data when true' })
+  invoiceEveryPayment!: boolean;
+}
+
+export class SavedInvoiceDataDto {
+  @ApiProperty({ type: InvoiceDataDto, nullable: true })
+  savedInvoiceData!: InvoiceDataDto | null;
+
+  @ApiProperty()
+  invoiceEveryPayment!: boolean;
 }
 
 export class InvoiceIssuedMarkDto {

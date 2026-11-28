@@ -92,6 +92,7 @@ import type {
   ClientEvaluationPageDto,
   ClientInvitationDto,
   ClientInvitationResultDto,
+  ClientInvoiceDataDto,
   ClientInvoiceListDto,
   ClientOverviewDto,
   ClientProfileDto,
@@ -262,6 +263,8 @@ import type {
   RevenueReportDto,
   RevokeBiometricKeyDto,
   SalaryPaymentInputDto,
+  SaveInvoiceDataDto,
+  SavedInvoiceDataDto,
   SearchAssistantClientsParams,
   SendFeedbackDto,
   SessionAvailabilityDto,
@@ -27426,7 +27429,7 @@ export const useMarkClientContacted = <TError = unknown, TContext = unknown>(
 };
 
 export type getCurrentClientInvoiceDataResponse200 = {
-  data: LastInvoiceDataDto;
+  data: ClientInvoiceDataDto;
   status: 200;
 };
 
@@ -27608,6 +27611,136 @@ export function useGetCurrentClientInvoiceData<
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+export type saveCurrentClientInvoiceDataResponse200 = {
+  data: SavedInvoiceDataDto;
+  status: 200;
+};
+
+export type saveCurrentClientInvoiceDataResponseSuccess =
+  saveCurrentClientInvoiceDataResponse200 & {
+    headers: Headers;
+  };
+export type saveCurrentClientInvoiceDataResponse =
+  saveCurrentClientInvoiceDataResponseSuccess;
+
+export const getSaveCurrentClientInvoiceDataUrl = () => {
+  return `/api/v1/clients/current/invoice-data`;
+};
+
+export const saveCurrentClientInvoiceData = async (
+  saveInvoiceDataDto: SaveInvoiceDataDto,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<saveCurrentClientInvoiceDataResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+  const res = await (fetchFn ?? fetch)(getSaveCurrentClientInvoiceDataUrl(), {
+    ...options,
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      ...getHeaders(options?.headers),
+    },
+    body: JSON.stringify(saveInvoiceDataDto),
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: saveCurrentClientInvoiceDataResponse["data"] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as saveCurrentClientInvoiceDataResponse;
+};
+
+export const getSaveCurrentClientInvoiceDataMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof saveCurrentClientInvoiceData>>,
+    TError,
+    SaveCurrentClientInvoiceDataMutationVariables,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof saveCurrentClientInvoiceData>>,
+  TError,
+  SaveCurrentClientInvoiceDataMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["saveCurrentClientInvoiceData"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof saveCurrentClientInvoiceData>>,
+    SaveCurrentClientInvoiceDataMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return saveCurrentClientInvoiceData(data, fetchOptions, fetcherFn);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SaveCurrentClientInvoiceDataMutationResult = NonNullable<
+  Awaited<ReturnType<typeof saveCurrentClientInvoiceData>>
+>;
+export type SaveCurrentClientInvoiceDataMutationBody = SaveInvoiceDataDto;
+export type SaveCurrentClientInvoiceDataMutationError = unknown;
+export type SaveCurrentClientInvoiceDataMutationVariables = {
+  data: SaveInvoiceDataDto;
+};
+
+export const useSaveCurrentClientInvoiceData = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof saveCurrentClientInvoiceData>>,
+      TError,
+      SaveCurrentClientInvoiceDataMutationVariables,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof saveCurrentClientInvoiceData>>,
+  TError,
+  SaveCurrentClientInvoiceDataMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getSaveCurrentClientInvoiceDataMutationOptions(options),
+    queryClient,
+  );
+};
 
 export type getAssistantClientInvoiceDataResponse200 = {
   data: LastInvoiceDataDto;

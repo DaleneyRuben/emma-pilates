@@ -2,7 +2,7 @@ import type { AuthenticatedPrincipal } from '../../../system-identity/authentica
 import { BookingAccessDeniedError } from '../../commands/create-booking';
 import {
   parseInvoicePreference,
-  readClientInvoicePreference,
+  readClientSavedInvoiceData,
   saveClientInvoicePreference,
   type InvoicePreference,
   type SavedInvoiceDataGateway,
@@ -72,18 +72,18 @@ describe('saved Invoice Data', () => {
     expect(parseInvoicePreference('nope')).toBe('invalid');
   });
 
-  it("reads her saved data beside the last sale's prefill", async () => {
+  it('reads what she saved, for herself only', async () => {
     const { gateway } = memoryGateway({ invoiceData: ana, everyPayment: true });
 
     await expect(
-      readClientInvoicePreference(client, {
-        gateway,
-        lastFor: () => Promise.resolve({ taxId: '1020304050', name: 'Otra' }),
-      }),
+      readClientSavedInvoiceData(client, { gateway }),
     ).resolves.toEqual({
-      last: { taxId: '1020304050', name: 'Otra' },
-      saved: { invoiceData: ana, everyPayment: true },
+      invoiceData: ana,
+      everyPayment: true,
     });
+    await expect(
+      readClientSavedInvoiceData(staff, { gateway }),
+    ).rejects.toBeInstanceOf(BookingAccessDeniedError);
   });
 
   it('saves for the signed-in Client only', async () => {

@@ -7050,7 +7050,42 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LastInvoiceDataDto"
+                  "$ref": "#/components/schemas/ClientInvoiceDataDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "ClientInvoiceData"
+        ]
+      },
+      "put": {
+        "operationId": "saveCurrentClientInvoiceData",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveInvoiceDataDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedInvoiceDataDto"
                 }
               }
             }
@@ -18485,6 +18520,82 @@
         "required": [
           "items",
           "totalItems"
+        ]
+      },
+      "ClientInvoiceDataDto": {
+        "type": "object",
+        "properties": {
+          "invoiceData": {
+            "nullable": true,
+            "description": "The Invoice Data of the Client's latest sale that carried any, to prefill the next one",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceDataDto"
+              }
+            ]
+          },
+          "savedInvoiceData": {
+            "nullable": true,
+            "description": "Follow-up 294: the Invoice Data she saved once, null when none. Older builds ignore it.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceDataDto"
+              }
+            ]
+          },
+          "invoiceEveryPayment": {
+            "type": "boolean",
+            "description": "«Pedir factura en cada pago»: her payments ask for the invoice by default"
+          }
+        },
+        "required": [
+          "invoiceData"
+        ]
+      },
+      "SaveInvoiceDataDto": {
+        "type": "object",
+        "properties": {
+          "invoiceData": {
+            "nullable": true,
+            "description": "null clears the saved Invoice Data",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceDataDto"
+              }
+            ]
+          },
+          "invoiceEveryPayment": {
+            "type": "boolean",
+            "description": "Needs Invoice Data when true"
+          }
+        },
+        "required": [
+          "invoiceData",
+          "invoiceEveryPayment"
+        ]
+      },
+      "SavedInvoiceDataDto": {
+        "type": "object",
+        "properties": {
+          "savedInvoiceData": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceDataDto"
+              }
+            ]
+          },
+          "invoiceEveryPayment": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "savedInvoiceData",
+          "invoiceEveryPayment"
         ]
       },
       "LastInvoiceDataDto": {
