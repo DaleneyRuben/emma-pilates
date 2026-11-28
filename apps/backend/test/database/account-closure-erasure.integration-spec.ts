@@ -8,6 +8,7 @@ import {
   ClosureWorld,
   startClosureWorld,
 } from './account-closure-test-support';
+import { createPrismaSavedInvoiceData } from '../../src/booking/payments/invoice-data/prisma-saved-invoice-data';
 
 // BE-021 and BE-020 on real PostgreSQL: closing a Client Account erases the
 // personal data on its rows, and a ticked promotions box keeps an unlinked
@@ -178,6 +179,24 @@ describe('erasing a closed Client Account (PostgreSQL)', () => {
       invoiceName: null,
       invoiceIssuedAt: anHourBefore,
     });
+  });
+
+  // Follow-up 294 §3: the Invoice Data she saved once goes with her Account.
+  it('erases the Invoice Data she saved for her payments', async () => {
+    const ana = await world.newClient('Ana Guardada', { subscription: false });
+    await createPrismaSavedInvoiceData(world.prisma).save(ana.clientId, {
+      invoiceData: { taxId: '4567891', name: 'Ana Guardada' },
+      everyPayment: true,
+    });
+
+    await closure().close(
+      { clientId: ana.clientId, password: closurePassword },
+      ana.principal,
+    );
+
+    await expect(
+      createPrismaSavedInvoiceData(world.prisma).savedFor(ana.clientId),
+    ).resolves.toEqual({ invoiceData: null, everyPayment: false });
   });
 
   it('erases the Client an Administrator closes too', async () => {
