@@ -17,6 +17,7 @@ import { createPrismaVoidExpense } from './expenses/prisma-void-expense';
 import { createPrismaFinance } from './finance/prisma-finance';
 import { monthFacts } from './finance/month-facts';
 import { coordinatorMonthFacts } from './payroll/coordinator-pay-facts';
+import { salariedMonthFacts } from './payroll/salaried-pay-facts';
 import { createPayoutQrs } from './payout-qr/payout-qrs';
 import { createPrismaPayoutQrs } from './payout-qr/prisma-payout-qrs';
 import { createPrismaStaffSalaries } from './payroll/prisma-staff-salaries';
@@ -55,6 +56,8 @@ import type { NotificationRecorder } from '../notifications/prisma-notification-
               trainerMonthFacts(prisma, from, until),
             coordinatorFactsOfMonth: (from, until) =>
               coordinatorMonthFacts(prisma, from, until),
+            salariedFactsOfMonth: (from, until) =>
+              salariedMonthFacts(prisma, from, until, now()),
           }),
           expenses: {
             ...createPrismaExpenses(prisma, { now }),

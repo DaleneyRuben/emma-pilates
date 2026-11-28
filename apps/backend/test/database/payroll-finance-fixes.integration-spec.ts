@@ -175,6 +175,29 @@ describe('payroll and finance fixes', () => {
       },
       select: { id: true },
     });
+    // Owner, 2026-11-28: her base is the one set for her; a third Coordinator
+    // with no base and nothing else due gets no statement.
+    await world.prisma.staffSalary.create({
+      data: {
+        staffMemberId: second.id,
+        kind: 'MONTHLY',
+        amountCentavos: 350_000,
+        effectiveFrom: civil('2027-01-01'),
+      },
+    });
+    const unset = await world.prisma.staffMember.create({
+      data: {
+        name: 'Coordinadora sin base',
+        role: 'COORDINATOR',
+        account: {
+          create: {
+            email: `${randomUUID()}@example.com`,
+            activatedAt: fixtureNow,
+          },
+        },
+      },
+      select: { id: true },
+    });
     const gone = await world.prisma.staffMember.create({
       data: {
         name: 'Coordinadora desactivada',
@@ -197,7 +220,7 @@ describe('payroll and finance fixes', () => {
       where: {
         month: march,
         deletedAt: null,
-        staffMemberId: { in: [carolinaId, second.id, gone.id] },
+        staffMemberId: { in: [carolinaId, second.id, gone.id, unset.id] },
       },
       select: { staffMemberId: true },
     });

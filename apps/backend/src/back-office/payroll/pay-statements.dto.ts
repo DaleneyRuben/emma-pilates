@@ -10,7 +10,10 @@ export class PayStatementLineDto {
       'base',
       'new_client',
       'bonus',
+      'evaluation',
     ],
+    description:
+      'evaluation (owner, 2026-11-28): one Evaluation a Nutritionist held, at her pay per Evaluation',
   })
   kind!:
     | 'class'
@@ -18,7 +21,8 @@ export class PayStatementLineDto {
     | 'commission'
     | 'base'
     | 'new_client'
-    | 'bonus';
+    | 'bonus'
+    | 'evaluation';
   @ApiProperty() detail!: string;
   @ApiProperty({ description: 'BOB centavos' }) amountCentavos!: number;
 }

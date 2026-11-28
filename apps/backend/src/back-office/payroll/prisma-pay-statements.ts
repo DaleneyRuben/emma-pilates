@@ -25,10 +25,12 @@ import {
   attachSalaryReceipt,
   requireSalaryReceipt,
 } from './salary-receipt-attachment';
+import { assistantPay, nutritionistPay } from './salaried-pay';
+import type { SalariedMonthFacts } from './salaried-pay-facts';
 import { trainerPay } from './trainer-pay';
 import type { TrainerMonthFacts } from './trainer-pay-facts';
 export type CoordinatorMonthFacts = {
-  staffMemberIds: string[];
+  coordinators: { staffMemberId: string; baseCentavos: number | null }[];
   newClients: CoordinatorNewClient[];
   renewalRatePercent: number | null;
   renewalTargetPercent: number;
@@ -55,6 +57,11 @@ export const createPrismaPayStatements = (
       from: Date,
       until: Date,
     ) => Promise<CoordinatorMonthFacts>;
+    // Owner, 2026-11-28: the Assistant's and the Nutritionist's months.
+    salariedFactsOfMonth?: (
+      from: Date,
+      until: Date,
+    ) => Promise<SalariedMonthFacts>;
   },
 ) => {
   const draftPeriod = async (period: PayPeriod, mode: DraftMode) => {
@@ -100,14 +107,39 @@ export const createPrismaPayStatements = (
       dependencies.coordinatorFactsOfMonth && isWholeMonth(period)
         ? await dependencies.coordinatorFactsOfMonth(period.from, period.until)
         : null;
-    for (const staffMemberId of coordinatorFacts?.staffMemberIds ?? []) {
-      await draft(staffMemberId, coordinatorPay(coordinatorFacts!));
+    for (const coordinator of coordinatorFacts?.coordinators ?? []) {
+      const pay = coordinatorPay({ ...coordinatorFacts!, ...coordinator });
+      if (pay.lines.length === 0) continue;
+      await draft(coordinator.staffMemberId, pay);
+    }
+    const salariedFacts =
+      dependencies.salariedFactsOfMonth && isWholeMonth(period)
+        ? await dependencies.salariedFactsOfMonth(period.from, period.until)
+        : null;
+    for (const assistant of salariedFacts?.assistants ?? []) {
+      await draft(
+        assistant.staffMemberId,
+        assistantPay(assistant.monthlyCentavos),
+      );
+    }
+    for (const nutritionist of salariedFacts?.nutritionists ?? []) {
+      const pay = nutritionistPay(
+        nutritionist.perEvaluationCentavos,
+        nutritionist.evaluations,
+      );
+      if (pay.lines.length === 0) continue;
+      await draft(nutritionist.staffMemberId, pay);
     }
     await withdrawStaleDrafts(prisma, {
       period,
       current,
-      roles:
-        coordinatorFacts === null ? ['TRAINER'] : ['TRAINER', 'COORDINATOR'],
+      roles: [
+        'TRAINER',
+        ...(coordinatorFacts === null ? [] : (['COORDINATOR'] as const)),
+        ...(salariedFacts === null
+          ? []
+          : (['ASSISTANT', 'NUTRITIONIST'] as const)),
+      ],
       now,
     });
     return { drafted };

@@ -8,6 +8,7 @@ export const lineKinds = {
   base: 'BASE',
   new_client: 'NEW_CLIENT',
   bonus: 'BONUS',
+  evaluation: 'EVALUATION',
 } as const;
 
 export type LineKind = keyof typeof lineKinds;

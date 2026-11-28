@@ -1,5 +1,6 @@
 // BKO-007 / decisions section 9. Money is centavos. The targets come from
-// the Studio Settings version in force; this function never stores them.
+// the Studio Settings version in force; this function never stores them. Her
+// base is the one the Administrator set for the month (owner, 2026-11-28).
 
 export type CoordinatorPayLine = {
   kind: 'base' | 'new_client' | 'bonus';
@@ -13,7 +14,6 @@ export type RenewalTargets = {
   fromMonth13Percent: number;
 };
 
-const baseCentavos = 350_000;
 const bonusCentavos = 40_000;
 
 export type CoordinatorNewClient = {
@@ -32,12 +32,21 @@ const commissionCentavos = (client: CoordinatorNewClient): number => {
 };
 
 export const coordinatorPay = (facts: {
+  baseCentavos: number | null;
   newClients: CoordinatorNewClient[];
   renewalRatePercent: number | null;
   renewalTargetPercent: number;
 }): { lines: CoordinatorPayLine[]; totalCentavos: number } => {
   const lines: CoordinatorPayLine[] = [
-    { kind: 'base', detail: 'Base', amountCentavos: baseCentavos },
+    ...(facts.baseCentavos === null
+      ? []
+      : [
+          {
+            kind: 'base' as const,
+            detail: 'Base',
+            amountCentavos: facts.baseCentavos,
+          },
+        ]),
     ...facts.newClients.flatMap((client): CoordinatorPayLine[] => {
       const amountCentavos = commissionCentavos(client);
       if (amountCentavos === 0) return [];

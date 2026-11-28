@@ -28,6 +28,7 @@ import { createUploadCleanupGateway } from './uploads/prisma-upload-cleanup-gate
 import { createFinalizeUploadJobCommands } from './uploads/prisma-upload-commands';
 import { coordinatorMonthFacts } from './back-office/payroll/coordinator-pay-facts';
 import { createPrismaPayStatements } from './back-office/payroll/prisma-pay-statements';
+import { salariedMonthFacts } from './back-office/payroll/salaried-pay-facts';
 import { trainerMonthFacts } from './back-office/payroll/trainer-pay-facts';
 import { recomputeCurrentStudioMonth } from './studio/studio.module';
 import { boliviaDate } from './time/bolivia-time';
@@ -154,6 +155,8 @@ async function bootstrap(): Promise<void> {
           factsOfMonth: (from, until) => trainerMonthFacts(prisma, from, until),
           coordinatorFactsOfMonth: (from, until) =>
             coordinatorMonthFacts(prisma, from, until),
+          salariedFactsOfMonth: (from, until) =>
+            salariedMonthFacts(prisma, from, until, now()),
         });
         const current = boliviaDate(now());
         const previous = new Date(

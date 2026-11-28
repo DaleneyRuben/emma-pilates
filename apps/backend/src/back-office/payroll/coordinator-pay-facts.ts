@@ -7,13 +7,14 @@ import { boliviaInstant } from '../../time/bolivia-time';
 import { settingsInForce } from '../settings-in-force';
 import { monthOfOperation, renewalTargetPercent } from './coordinator-pay';
 import { readFirstPlans } from './first-plans';
+import { salariesInForce } from './salaried-pay-facts';
 import type { CoordinatorMonthFacts } from './prisma-pay-statements';
 
 // Booking owns Payments, Subscriptions, and Studio Settings. Back Office
 // asks for them here and never writes those tables (ADR-0103). A new Client
 // is her first real Plan, approved in the month (Bolivia time). «Renovó» is
 // booking's one definition (owner decision 5). Every active Coordinator is
-// paid on the same facts.
+// paid on the same facts, with the base set for her (owner, 2026-11-28).
 export const coordinatorMonthFacts = async (
   prisma: PrismaClient,
   from: Date,
@@ -48,10 +49,18 @@ export const coordinatorMonthFacts = async (
     ],
   );
 
+  const bases = await salariesInForce(prisma, {
+    staffMemberIds: coordinators.map((coordinator) => coordinator.id),
+    kind: 'MONTHLY',
+    month: from,
+  });
   const broughtByTrainer = new Set(brought.map((row) => row.clientId));
   const openingDate = settings?.openingDate ?? from;
   return {
-    staffMemberIds: coordinators.map((coordinator) => coordinator.id),
+    coordinators: coordinators.map((coordinator) => ({
+      staffMemberId: coordinator.id,
+      baseCentavos: bases.get(coordinator.id) ?? null,
+    })),
     newClients: [...firsts.values()]
       .filter(
         (first) =>
