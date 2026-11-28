@@ -67,6 +67,11 @@ export const signedInHandlers = () => [
     apiUrl("/api/v1/administrator/staff-members/:staffMemberId/payout-qr"),
     () => jsonResponse({ payoutQr: null }),
   ),
+  // Owner, 2026-11-28: «Editar miembro» › Sueldo; no salary by default.
+  http.get(
+    apiUrl("/api/v1/administrator/staff-members/:staffMemberId/salaries"),
+    () => jsonResponse({ kind: "monthly", history: [] }),
+  ),
 ];
 
 // IDN-009: Carolina Rivas, the Coordinator (ADR-0102, ADR-0108). Her shell
