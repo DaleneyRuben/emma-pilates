@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 import { Dimensions } from "react-native";
 
@@ -20,8 +20,9 @@ const past = upcomingEvaluation("evaluation-past", new Date(Date.now() - 30 * da
   cancellable: false,
 });
 
-// Owner, 2026-11-27: with no Plan that covers an Evaluation (as the server
-// says), C13b comes up front, before any turno, QR or receipt.
+// Follow-up 294 §2 (C13b, owner 2026-11-28): with no Plan that covers an
+// Evaluation (as the server says), she sees the real days and times under a
+// notice card, and a time opens the C13b2 sheet instead of booking.
 const noPlanRoutes = (overrides: Record<string, () => Response | Promise<Response>> = {}) =>
   baseRoutes({
     "/api/v1/evaluation-slots": () =>
@@ -29,14 +30,17 @@ const noPlanRoutes = (overrides: Record<string, () => Response | Promise<Respons
     ...overrides,
   });
 
-const expectNoPlanState = (screen: Awaited<ReturnType<typeof render>>) => {
-  expect(screen.getByRole("header", { name: "Necesitas un plan activo" })).toBeOnTheScreen();
+const expectNoPlanState = async (screen: Awaited<ReturnType<typeof render>>) => {
+  await waitFor(() => expect(screen.getByTestId("evaluation-no-plan-notice")).toBeOnTheScreen());
+  const notice = within(screen.getByTestId("evaluation-no-plan-notice"));
+  expect(notice.getByText("Necesitas un plan activo")).toBeOnTheScreen();
   expect(
-    screen.getByText("Con el plan trimestral, la primera evaluación del trimestre es gratis."),
+    notice.getByText("Con el plan trimestral, la primera evaluación del trimestre es gratis."),
   ).toBeOnTheScreen();
-  expect(screen.getByRole("button", { name: "Ver planes" })).toBeOnTheScreen();
-  expect(screen.queryByRole("button", { name: /^Turno/ })).toBeNull();
-  expect(screen.queryByText("Reserva tu evaluación")).toBeNull();
+  expect(notice.getByRole("button", { name: "Ver planes" })).toBeOnTheScreen();
+  expect(screen.getByText("Reserva tu evaluación")).toBeOnTheScreen();
+  expect(await screen.findByRole("button", { name: /^Turno 09:00/ })).toBeOnTheScreen();
+  expect(screen.queryByText("Necesitas un plan activo para reservar.")).toBeNull();
 };
 
 describe("Evaluación nutricional without a Plan that covers one", () => {
@@ -46,10 +50,10 @@ describe("Evaluación nutricional without a Plan that covers one", () => {
     jest.restoreAllMocks();
   });
 
-  it("shows C13b when the server says no Plan covers her, whatever her Plan card says", async () => {
+  it("shows C13b with the real times when the server says no Plan covers her, whatever her Plan card says", async () => {
     const screen = await openProfileRow(routeFetcher(noPlanRoutes()), "Evaluación nutricional");
 
-    await waitFor(() => expectNoPlanState(screen));
+    await expectNoPlanState(screen);
   });
 
   it("shows C13b even with past Evaluations", async () => {
@@ -62,7 +66,7 @@ describe("Evaluación nutricional without a Plan that covers one", () => {
     );
     const screen = await openProfileRow(fetcher, "Evaluación nutricional");
 
-    await waitFor(() => expectNoPlanState(screen));
+    await expectNoPlanState(screen);
   });
 
   it("shows C13b from Inicio's «Evaluación nutricional»", async () => {
@@ -77,7 +81,7 @@ describe("Evaluación nutricional without a Plan that covers one", () => {
       await screen.findByRole("button", { name: /^Evaluación nutricional/ }, { timeout: 10_000 }),
     );
 
-    await waitFor(() => expectNoPlanState(screen));
+    await expectNoPlanState(screen);
   });
 
   it("shows C13b on a tablet", async () => {
@@ -93,7 +97,34 @@ describe("Evaluación nutricional without a Plan that covers one", () => {
     await fireEvent.press(screen.getByTestId("tab-profile"));
     await fireEvent.press(await screen.findByRole("button", { name: "Evaluación nutricional" }));
 
-    await waitFor(() => expectNoPlanState(screen));
+    await expectNoPlanState(screen);
+  });
+
+  it("opens the C13b2 sheet from a time, which never books", async () => {
+    const booked = jest.fn();
+    const fetcher = routeFetcher(
+      noPlanRoutes({ "POST /api/v1/evaluations": () => (booked(), jsonResponse({}, 201)) }),
+    );
+    const screen = await openProfileRow(fetcher, "Evaluación nutricional");
+    await fireEvent.press(await screen.findByRole("button", { name: /^Turno 09:00/ }));
+
+    const sheet = within(await screen.findByTestId("evaluation-no-plan-sheet"));
+    expect(sheet.getByText("Necesitas un plan activo")).toBeOnTheScreen();
+    expect(
+      sheet.getByText("Con el plan trimestral, la primera evaluación del trimestre es gratis."),
+    ).toBeOnTheScreen();
+    await fireEvent.press(sheet.getByRole("button", { name: "Volver" }));
+    await waitFor(() => expect(screen.queryByTestId("evaluation-no-plan-sheet")).toBeNull());
+    expect(booked).not.toHaveBeenCalled();
+    expect(screen.queryByText("Confirma tu cita")).toBeNull();
+
+    await fireEvent.press(screen.getByRole("button", { name: /^Turno 09:00/ }));
+    await fireEvent.press(
+      within(await screen.findByTestId("evaluation-no-plan-sheet")).getByRole("button", {
+        name: "Ver planes",
+      }),
+    );
+    expect(await screen.findByText("Elige tu plan")).toBeOnTheScreen();
   });
 
   it("offers the turnos when the server says a Plan covers her, even with no current Plan card", async () => {
