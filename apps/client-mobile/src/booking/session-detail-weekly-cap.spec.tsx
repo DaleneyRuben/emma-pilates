@@ -1,0 +1,58 @@
+import { cleanup } from "@testing-library/react-native";
+import { formatListDate } from "@pilates/api-contracts";
+import { boliviaCivilDate, clearMobileQueryCache } from "@pilates/mobile-core";
+
+import { jsonResponse } from "../test-support";
+import { detail, openDetail, startsAt, subscription } from "./session-detail-test-support";
+
+jest.setTimeout(20_000);
+
+/** The Monday after the class's Monday–Sunday week, walked day by day. */
+function mondayAfterClassWeek(): string {
+  let day = boliviaCivilDate(startsAt);
+  do {
+    const next = new Date(`${day}T12:00:00Z`);
+    next.setUTCDate(next.getUTCDate() + 1);
+    day = next.toISOString().slice(0, 10);
+  } while (new Date(`${day}T12:00:00Z`).getUTCDay() !== 1);
+  return day;
+}
+
+const weekUsed = (extraClasses: number) => ({
+  "/api/v1/sessions/session-1": () => jsonResponse(detail(3, 0)),
+  "/api/v1/clients/current/subscription": () => {
+    const view = subscription(5);
+    return jsonResponse({ ...view, subscription: { ...view.subscription, extraClasses } });
+  },
+});
+
+// Follow-up 294 §1 (C04r): once she has booked every class of the class's
+// week and has no extra class left, the detail stops offering the booking.
+describe("the class detail when the week's classes are used", () => {
+  afterEach(async () => {
+    await cleanup();
+    clearMobileQueryCache();
+  });
+
+  it("turns Reservar off and says when she can book again", async () => {
+    const { screen } = await openDetail(weekUsed(0));
+
+    expect(screen.getByText("Ya usaste tus clases de esta semana.")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeDisabled();
+    expect(
+      screen.getByText(
+        `Podrás reservar de nuevo desde el ${formatListDate(mondayAfterClassWeek())}.`,
+      ),
+    ).toBeOnTheScreen();
+    expect(screen.queryByTestId("session-week-notice")).toBeNull();
+    expect(screen.queryByText(/Usarás 1 de tus/)).toBeNull();
+  });
+
+  it("keeps Reservar on while an extra class is left", async () => {
+    const { screen } = await openDetail(weekUsed(1));
+
+    expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeEnabled();
+    expect(screen.queryByText("Ya usaste tus clases de esta semana.")).toBeNull();
+    expect(screen.queryByText(/Podrás reservar de nuevo/)).toBeNull();
+  });
+});
