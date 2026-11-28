@@ -66,8 +66,10 @@ describe("Trainer agenda with cancelled classes", () => {
     const screen = await rendering;
 
     await waitFor(() => {
-      expect(screen.getByText("Hoy · 2 clases · 1 cancelada")).toBeOnTheScreen();
+      // Owner, 2026-11-28: the heading counts only the classes that run.
+      expect(screen.getByText("Hoy · 2 clases")).toBeOnTheScreen();
     });
+    expect(screen.queryByText(/Hoy · .*cancelada/)).toBeNull();
     const urls = (fetcher.mock.calls as [string][]).map(([url]) => String(url));
     expect(
       urls.some(
@@ -91,7 +93,7 @@ describe("Trainer agenda with cancelled classes", () => {
     const screen = await rendering;
 
     await waitFor(() => {
-      expect(screen.getByText("Hoy · 2 canceladas")).toBeOnTheScreen();
+      expect(screen.getByText("Hoy · sin clases")).toBeOnTheScreen();
     });
     expect(screen.queryByText("Hoy no tienes clases")).toBeNull();
     expect(screen.queryByTestId("next-class-hero")).toBeNull();
