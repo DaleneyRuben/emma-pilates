@@ -314,9 +314,11 @@ describe("Client profile photo", () => {
       assets: [{ uri: "content://media/picker/0/42", width: 10, height: 10 }],
     } as never);
     let finishPreparing: () => void = () => undefined;
+    let preparing = false;
     jest.mocked(ImageManipulator.manipulateAsync).mockImplementation(
       () =>
         new Promise((resolve) => {
+          preparing = true;
           finishPreparing = () => resolve({ uri: "file:///me.jpg", width: 10, height: 10 });
         }),
     );
@@ -348,7 +350,7 @@ describe("Client profile photo", () => {
     });
 
     // The re-encode starts a frame after the picked photo paints.
-    await waitFor(() => expect(ImageManipulator.manipulateAsync).toHaveBeenCalled());
+    await waitFor(() => expect(preparing).toBe(true));
     finishPreparing();
     await waitFor(() => expect(screen.queryByTestId("photo-upload-ring")).toBeNull(), {
       timeout: 10_000,
