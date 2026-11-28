@@ -960,14 +960,14 @@
    "y": 14204,
    "w": 390,
    "h": 844,
-   "title": "M08 · Mi QR de cobro · vencido"
+   "title": "M08 · Mi QR de cobro · administración avisó un problema"
   },
   "E-M09.dc.html": {
    "x": 3760,
    "y": 14204,
    "w": 390,
    "h": 844,
-   "title": "M09 · Mi QR de cobro · vigente"
+   "title": "M09 · Mi QR de cobro · guardado"
   },
   "E-M10.dc.html": {
    "x": 4230,
@@ -981,7 +981,7 @@
    "y": 14204,
    "w": 390,
    "h": 844,
-   "title": "M11 · Mi QR de cobro · ¿hasta cuándo vale?"
+   "title": "M11 · Mi QR de cobro · subiendo"
   },
   "E-D27.dc.html": {
    "x": 0,
