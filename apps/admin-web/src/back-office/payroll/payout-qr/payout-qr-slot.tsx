@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { adminFetch } from "../../../api/fetcher";
 import { InlineError } from "../../../components/ui/inline-error";
+import { cn } from "../../../lib/cn";
 import { PayoutQrCard, type PayoutQrView } from "./payout-qr-card";
 import { payoutQrQueryOptions } from "./payout-qr-queries";
 import { PayoutQrReportPanel } from "./payout-qr-report-panel";
@@ -69,7 +70,10 @@ export function PayoutQrSlot({
     return (
       <div
         aria-hidden="true"
-        className={`${compact ? "h-[132px]" : "h-[290px]"} animate-pulse rounded-tarjeta bg-superficie shadow-tarjeta`}
+        className={cn(
+          compact ? "h-[132px]" : "h-[290px]",
+          "animate-pulse rounded-tarjeta bg-superficie shadow-tarjeta",
+        )}
       />
     );
   }
