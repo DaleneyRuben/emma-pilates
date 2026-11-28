@@ -41,7 +41,8 @@ export type BackOfficeErrorCode =
   | 'equipment_damage_exceeds_usable'
   | 'payout_qr_not_ready'
   | 'payout_qr_not_found'
-  | 'payout_qr_expired'
+  | 'payout_qr_problem_reported'
+  | 'payout_qr_problem_reason_invalid'
   | 'payout_qr_valid_until_invalid';
 
 const statuses: Record<BackOfficeErrorCode, number> = {
@@ -85,7 +86,8 @@ const statuses: Record<BackOfficeErrorCode, number> = {
   equipment_damage_exceeds_usable: 409,
   payout_qr_not_ready: 409,
   payout_qr_not_found: 404,
-  payout_qr_expired: 409,
+  payout_qr_problem_reported: 409,
+  payout_qr_problem_reason_invalid: 400,
   payout_qr_valid_until_invalid: 400,
 };
 

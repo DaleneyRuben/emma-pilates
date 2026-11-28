@@ -25,17 +25,23 @@ import { createPrismaSalaryReceipts } from './payroll/prisma-salary-receipts';
 import { trainerMonthFacts } from './payroll/trainer-pay-facts';
 import { createPrismaExpenseReport } from './reports/prisma-expense-report';
 import { createPrismaSupplies } from './supplies/prisma-supplies';
+import { NOTIFICATION_RECORDER } from '../notifications/notification-recorder.provider';
+import { NotificationsModule } from '../notifications/notifications.module';
+import type { NotificationRecorder } from '../notifications/prisma-notification-store';
 
 // Inventory, payroll, expenses (BKO-002), equipment (BKO-004), and the daily
 // Cash Close (BKO-003).
 @Module({
-  imports: [SystemIdentityModule],
+  imports: [SystemIdentityModule, NotificationsModule],
   controllers: backOfficeControllers,
   providers: [
     {
       provide: backOfficeOperations,
-      inject: [PRISMA_CLIENT],
-      useFactory: (prisma: PrismaClient): BackOfficeOperations => {
+      inject: [PRISMA_CLIENT, NOTIFICATION_RECORDER],
+      useFactory: (
+        prisma: PrismaClient,
+        recordNotification: NotificationRecorder,
+      ): BackOfficeOperations => {
         const now = () => new Date();
         return {
           supplies: createPrismaSupplies(prisma, { now }),
@@ -62,7 +68,7 @@ import { createPrismaSupplies } from './supplies/prisma-supplies';
           sessionEquipment: createPrismaSessionEquipment(prisma, { now }),
           cashCloses: createPrismaCashCloses(prisma, { now }),
           payoutQrs: createPayoutQrs({
-            gateway: createPrismaPayoutQrs(prisma),
+            gateway: createPrismaPayoutQrs(prisma, recordNotification),
             now,
           }),
         };

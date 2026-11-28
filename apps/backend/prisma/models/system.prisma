@@ -238,6 +238,7 @@ model Account {
   studioSettingsVersions    StudioSettingsVersion[] @relation("StudioSettingsVersionCreatedBy")
   recordedSalaryPayments    SalaryPayment[]         @relation("SalaryPaymentRecordedBy")
   uploadedPayoutQrs         StaffPayoutQr[]         @relation("StaffPayoutQrUploadedBy")
+  payoutQrProblemsReported  StaffPayoutQr[]         @relation("StaffPayoutQrProblemReportedBy")
   approvedPayStatements     PayStatement[]          @relation("PayStatementApprovedBy")
   recordedExpenses          Expense[]               @relation("ExpenseRecordedBy")
   voidedExpenses            Expense[]               @relation("ExpenseVoidedBy")

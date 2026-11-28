@@ -5,14 +5,29 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { PayoutQrDtoStanding } from "./payoutQrDtoStanding";
+import type { PayoutQrProblemDto } from "./payoutQrProblemDto";
 
 export interface PayoutQrDto {
   id: string;
-  /** The last day the QR pays */
+  /** When she uploaded it */
+  uploadedAt: string;
+  /**
+   * The Administrator reported a problem; a new upload ends it
+   * @nullable
+   */
+  problem: PayoutQrProblemDto | null;
+  /**
+   * For 1.3.0 builds only: the day 1.3.0 sent, or the upload day. A QR has no last valid day any more.
+   * @deprecated
+   */
   validUntil: string;
+  /**
+   * For 1.3.0 builds only: «expired» while a problem is reported, so they ask for a new QR; «valid» otherwise.
+   * @deprecated
+   */
   standing: PayoutQrDtoStanding;
   /**
-   * Null for the Administrator once the QR has expired
+   * Null for the Administrator while a problem is reported
    * @nullable
    */
   imageUrl: string | null;

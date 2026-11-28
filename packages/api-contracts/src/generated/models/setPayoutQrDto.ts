@@ -7,6 +7,9 @@
 
 export interface SetPayoutQrDto {
   imageAssetId: string;
-  /** The last day the QR pays */
-  validUntil: string;
+  /**
+   * Sent by 1.3.0 builds only; a QR has no last valid day any more
+   * @deprecated
+   */
+  validUntil?: string;
 }

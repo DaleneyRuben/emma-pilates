@@ -109,6 +109,11 @@ export const settleReviewNotices = (
     data: { readAt: input.settledAt },
   });
 
+// Owner, 2026-11-28: a payout QR no longer expires, so TestFlight 1.3.0's
+// expiry notices asked for something no longer needed. Their rows stay
+// (ADR-0086); the list and its count leave them out.
+const retiredTypes = { notIn: ['payout_qr_expiring', 'payout_qr_expired'] };
+
 export const createNotificationStore = (prisma: PrismaClient) => ({
   record: recordNotification,
   findPage: (input: {
@@ -123,6 +128,7 @@ export const createNotificationStore = (prisma: PrismaClient) => ({
         where: {
           accountId: input.accountId,
           deletedAt: null,
+          type: retiredTypes,
           ...(input.since === undefined
             ? {}
             : { createdAt: { gte: input.since } }),
@@ -151,6 +157,7 @@ export const createNotificationStore = (prisma: PrismaClient) => ({
         accountId,
         readAt: null,
         deletedAt: null,
+        type: retiredTypes,
         ...(since === undefined ? {} : { createdAt: { gte: since } }),
       },
     }),

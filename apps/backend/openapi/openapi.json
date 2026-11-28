@@ -10947,6 +10947,53 @@
         ]
       }
     },
+    "/api/v1/administrator/staff-members/{staffMemberId}/payout-qr/problem": {
+      "post": {
+        "operationId": "reportStaffMemberPayoutQrProblem",
+        "parameters": [
+          {
+            "name": "staffMemberId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportPayoutQrProblemDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutQrResultDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "AdministratorPayoutQr"
+        ]
+      }
+    },
     "/api/v1/administrator/payout-qrs/{payoutQrId}/image": {
       "get": {
         "operationId": "getPayoutQrImage",
@@ -21449,6 +21496,25 @@
           "days"
         ]
       },
+      "PayoutQrProblemDto": {
+        "type": "object",
+        "properties": {
+          "reportedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 140,
+            "description": "What the Administrator said is wrong; null when she gave no reason"
+          }
+        },
+        "required": [
+          "reportedAt",
+          "reason"
+        ]
+      },
       "PayoutQrDto": {
         "type": "object",
         "properties": {
@@ -21456,10 +21522,26 @@
             "type": "string",
             "format": "uuid"
           },
+          "uploadedAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "When she uploaded it"
+          },
+          "problem": {
+            "nullable": true,
+            "description": "The Administrator reported a problem; a new upload ends it",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PayoutQrProblemDto"
+              }
+            ]
+          },
           "validUntil": {
             "type": "string",
             "format": "date",
-            "description": "The last day the QR pays"
+            "deprecated": true,
+            "description": "For 1.3.0 builds only: the day 1.3.0 sent, or the upload day. A QR has no last valid day any more."
           },
           "standing": {
             "type": "string",
@@ -21467,16 +21549,20 @@
               "valid",
               "expiring",
               "expired"
-            ]
+            ],
+            "deprecated": true,
+            "description": "For 1.3.0 builds only: «expired» while a problem is reported, so they ask for a new QR; «valid» otherwise."
           },
           "imageUrl": {
             "type": "string",
             "nullable": true,
-            "description": "Null for the Administrator once the QR has expired"
+            "description": "Null for the Administrator while a problem is reported"
           }
         },
         "required": [
           "id",
+          "uploadedAt",
+          "problem",
           "validUntil",
           "standing",
           "imageUrl"
@@ -21509,13 +21595,23 @@
           "validUntil": {
             "type": "string",
             "format": "date",
-            "description": "The last day the QR pays"
+            "deprecated": true,
+            "description": "Sent by 1.3.0 builds only; a QR has no last valid day any more"
           }
         },
         "required": [
-          "imageAssetId",
-          "validUntil"
+          "imageAssetId"
         ]
+      },
+      "ReportPayoutQrProblemDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 140,
+            "description": "«¿Qué problema tiene?», optional"
+          }
+        }
       },
       "StudioRecomputeInputDto": {
         "type": "object",

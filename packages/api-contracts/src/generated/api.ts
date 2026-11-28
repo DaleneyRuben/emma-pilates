@@ -256,6 +256,7 @@ import type {
   ReferralCodeLookupDto,
   ReferralsDto,
   RejectPaymentDto,
+  ReportPayoutQrProblemDto,
   RequestEmailChangeDto,
   RequestFreezeDto,
   RequestPasswordRecoveryDto,
@@ -42095,6 +42096,149 @@ export function useGetStaffMemberPayoutQr<
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+export type reportStaffMemberPayoutQrProblemResponse200 = {
+  data: PayoutQrResultDto;
+  status: 200;
+};
+
+export type reportStaffMemberPayoutQrProblemResponseSuccess =
+  reportStaffMemberPayoutQrProblemResponse200 & {
+    headers: Headers;
+  };
+export type reportStaffMemberPayoutQrProblemResponse =
+  reportStaffMemberPayoutQrProblemResponseSuccess;
+
+export const getReportStaffMemberPayoutQrProblemUrl = (
+  staffMemberId: string,
+) => {
+  return `/api/v1/administrator/staff-members/${staffMemberId}/payout-qr/problem`;
+};
+
+export const reportStaffMemberPayoutQrProblem = async (
+  staffMemberId: string,
+  reportPayoutQrProblemDto: ReportPayoutQrProblemDto,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<reportStaffMemberPayoutQrProblemResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+  const res = await (fetchFn ?? fetch)(
+    getReportStaffMemberPayoutQrProblemUrl(staffMemberId),
+    {
+      ...options,
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...getHeaders(options?.headers),
+      },
+      body: JSON.stringify(reportPayoutQrProblemDto),
+    },
+  );
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: reportStaffMemberPayoutQrProblemResponse["data"] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as reportStaffMemberPayoutQrProblemResponse;
+};
+
+export const getReportStaffMemberPayoutQrProblemMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof reportStaffMemberPayoutQrProblem>>,
+    TError,
+    ReportStaffMemberPayoutQrProblemMutationVariables,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof reportStaffMemberPayoutQrProblem>>,
+  TError,
+  ReportStaffMemberPayoutQrProblemMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["reportStaffMemberPayoutQrProblem"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof reportStaffMemberPayoutQrProblem>>,
+    ReportStaffMemberPayoutQrProblemMutationVariables
+  > = (props) => {
+    const { staffMemberId, data } = props ?? {};
+
+    return reportStaffMemberPayoutQrProblem(
+      staffMemberId,
+      data,
+      fetchOptions,
+      fetcherFn,
+    );
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ReportStaffMemberPayoutQrProblemMutationResult = NonNullable<
+  Awaited<ReturnType<typeof reportStaffMemberPayoutQrProblem>>
+>;
+export type ReportStaffMemberPayoutQrProblemMutationBody =
+  ReportPayoutQrProblemDto;
+export type ReportStaffMemberPayoutQrProblemMutationError = unknown;
+export type ReportStaffMemberPayoutQrProblemMutationVariables = {
+  staffMemberId: string;
+  data: ReportPayoutQrProblemDto;
+};
+
+export const useReportStaffMemberPayoutQrProblem = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof reportStaffMemberPayoutQrProblem>>,
+      TError,
+      ReportStaffMemberPayoutQrProblemMutationVariables,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof reportStaffMemberPayoutQrProblem>>,
+  TError,
+  ReportStaffMemberPayoutQrProblemMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getReportStaffMemberPayoutQrProblemMutationOptions(options),
+    queryClient,
+  );
+};
 
 export type getPayoutQrImageResponse200ImageJpeg = {
   data: Blob;

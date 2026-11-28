@@ -5,6 +5,10 @@
  * OpenAPI spec version: 1.0.0
  */
 
+/**
+ * For 1.3.0 builds only: «expired» while a problem is reported, so they ask for a new QR; «valid» otherwise.
+ * @deprecated
+ */
 export type PayoutQrDtoStanding =
   (typeof PayoutQrDtoStanding)[keyof typeof PayoutQrDtoStanding];
 
