@@ -1,4 +1,4 @@
-import { fireEvent, render } from "@testing-library/react-native";
+import { render } from "@testing-library/react-native";
 import { StyleSheet, View } from "react-native";
 
 import { Calendar } from "./calendar";
@@ -31,20 +31,32 @@ describe("Calendar layout", () => {
     });
   });
 
-  it("gives every day and initial a seventh of the measured width", async () => {
+  it("gives every day and blank an equal share of its week", async () => {
     const screen = await open();
 
-    await fireEvent(screen.getByTestId("calendar-grid"), "layout", {
-      nativeEvent: { layout: { x: 0, y: 0, width: 280, height: 300 } },
-    });
-
     for (const id of ["calendar-day-2026-11-01", "calendar-day-2026-11-28"]) {
-      expect(StyleSheet.flatten(screen.getByTestId(id).props.style).width).toBe(40);
+      expect(StyleSheet.flatten(screen.getByTestId(id).props.style)).toMatchObject({ flex: 1 });
     }
-    expect(StyleSheet.flatten(screen.getAllByTestId("calendar-blank")[0].props.style).width).toBe(
-      40,
-    );
+    expect(
+      StyleSheet.flatten(screen.getAllByTestId("calendar-blank")[0].props.style),
+    ).toMatchObject({ flex: 1 });
     // Sunday 1 Nov 2026 follows six blanks, so it sits under «D».
     expect(screen.getAllByTestId("calendar-blank")).toHaveLength(6);
+  });
+
+  // Test session, iPhone 17: a seventh of the width still rounded a hair
+  // over it there, and the wrapping grid put the 7th day on the next line.
+  // Each week is its own row of exactly 7 cells, so nothing can wrap.
+  it("lays the month out as week rows of exactly 7 cells", async () => {
+    const screen = await open();
+
+    const weeks = screen.getAllByTestId("calendar-week");
+    // November 2026: Sunday 1 ends the first week; Monday 30 starts the sixth.
+    expect(weeks).toHaveLength(6);
+    for (const week of weeks) expect(week.children).toHaveLength(7);
+    expect(StyleSheet.flatten(weeks[0].props.style)).toMatchObject({ flexDirection: "row" });
+    expect(
+      StyleSheet.flatten(screen.getByTestId("calendar-day-2026-11-01").props.style),
+    ).toMatchObject({ flex: 1 });
   });
 });

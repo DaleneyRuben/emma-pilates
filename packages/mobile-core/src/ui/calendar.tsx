@@ -80,11 +80,14 @@ export function Calendar({
   today: string;
 }) {
   const [month, setMonth] = useState(firstMonth);
-  // Each day is a seventh of the measured width, so a month never wraps at 6
-  // in a narrow or centring container (test session, iPhone 17).
-  const [gridWidth, setGridWidth] = useState<number | null>(null);
-  const columnWidth = gridWidth === null ? null : { width: gridWidth / 7 };
   const { blanks, days } = monthDays(month);
+  // Each week is its own row of 7 cells sharing the width equally, so no
+  // rounding can push a day to the next line (test session, iPhone 17).
+  const cells: (string | null)[] = [...Array.from({ length: blanks }, () => null), ...days];
+  while (cells.length % 7 !== 0) cells.push(null);
+  const weeks = Array.from({ length: cells.length / 7 }, (_, week) =>
+    cells.slice(week * 7, week * 7 + 7),
+  );
   const [year, index] = month.split("-").map(Number);
   const title = `${months[index - 1].charAt(0).toUpperCase()}${months[index - 1].slice(1)} ${year}`;
   const canGoBack = month > firstMonth;
@@ -128,54 +131,59 @@ export function Calendar({
         style={styles.week}
       >
         {header.map((letter, column) => (
-          <Text key={column} style={[styles.weekday, columnWidth]} variant="pastilla">
+          <Text key={column} style={styles.weekday} variant="pastilla">
             {letter}
           </Text>
         ))}
       </View>
-      <View
-        onLayout={(event) => setGridWidth(event.nativeEvent.layout.width)}
-        style={styles.grid}
-        testID="calendar-grid"
-      >
-        {Array.from({ length: blanks }, (_, blank) => (
-          <View key={`blank-${blank}`} style={[styles.cell, columnWidth]} testID="calendar-blank" />
+      <View style={styles.grid} testID="calendar-grid">
+        {weeks.map((week, weekIndex) => (
+          <View key={`week-${weekIndex}`} style={styles.weekRow} testID="calendar-week">
+            {week.map((day, column) => {
+              if (day === null) {
+                return (
+                  <View
+                    key={`blank-${weekIndex}-${column}`}
+                    style={styles.cell}
+                    testID={weekIndex === 0 ? "calendar-blank" : "calendar-blank-end"}
+                  />
+                );
+              }
+              const off = isOff(day);
+              const place = placeIn(day, rangeStart, rangeEnd);
+              const filled = place === "single" || place === "start" || place === "end";
+              const label = `${dayLabel(day)}${day === today ? ", hoy" : ""}${off ? ", no disponible" : ""}`;
+              return (
+                <Pressable
+                  accessibilityLabel={label}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: place !== null }}
+                  key={day}
+                  onPress={() => onPressDay(day)}
+                  style={[
+                    styles.cell,
+                    place === "inside" && styles.band,
+                    place === "start" && styles.bandStart,
+                    place === "end" && styles.bandEnd,
+                  ]}
+                  testID={`calendar-day-${day}`}
+                >
+                  <View
+                    style={[
+                      styles.dot,
+                      day === today && !filled && styles.today,
+                      filled && styles.filled,
+                    ]}
+                  >
+                    <Text strike={off} tone={filled ? "onDark" : "ink"} variant="cuerpo">
+                      {String(Number(day.slice(8)))}
+                    </Text>
+                  </View>
+                </Pressable>
+              );
+            })}
+          </View>
         ))}
-        {days.map((day) => {
-          const off = isOff(day);
-          const place = placeIn(day, rangeStart, rangeEnd);
-          const filled = place === "single" || place === "start" || place === "end";
-          const label = `${dayLabel(day)}${day === today ? ", hoy" : ""}${off ? ", no disponible" : ""}`;
-          return (
-            <Pressable
-              accessibilityLabel={label}
-              accessibilityRole="button"
-              accessibilityState={{ selected: place !== null }}
-              key={day}
-              onPress={() => onPressDay(day)}
-              style={[
-                styles.cell,
-                columnWidth,
-                place === "inside" && styles.band,
-                place === "start" && styles.bandStart,
-                place === "end" && styles.bandEnd,
-              ]}
-              testID={`calendar-day-${day}`}
-            >
-              <View
-                style={[
-                  styles.dot,
-                  day === today && !filled && styles.today,
-                  filled && styles.filled,
-                ]}
-              >
-                <Text strike={off} tone={filled ? "onDark" : "ink"} variant="cuerpo">
-                  {String(Number(day.slice(8)))}
-                </Text>
-              </View>
-            </Pressable>
-          );
-        })}
       </View>
     </View>
   );
@@ -210,8 +218,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     height: cellHeight,
     justifyContent: "center",
+    flex: 1,
     marginVertical: 2,
-    width: `${100 / 7}%`,
   },
   // Half the side, not radii.pill: Android drew the filled end square.
   dot: {
@@ -224,9 +232,10 @@ const styles = StyleSheet.create({
   },
   filled: { backgroundColor: colors.primary },
   flip: { transform: [{ rotate: "180deg" }] },
-  grid: { alignSelf: "stretch", flexDirection: "row", flexWrap: "wrap" },
+  grid: { alignSelf: "stretch" },
   monthBar: { alignItems: "center", flexDirection: "row", justifyContent: "space-between" },
   today: { borderColor: colors.primary, borderWidth: 1.5 },
   week: { alignSelf: "stretch", flexDirection: "row" },
-  weekday: { textAlign: "center", width: `${100 / 7}%` },
+  weekRow: { alignSelf: "stretch", flexDirection: "row" },
+  weekday: { flex: 1, textAlign: "center" },
 });
