@@ -13002,6 +13002,12 @@ C. **Saved invoice data (C17, C17e, C10b–C10z).** Apply the branch's
    comprobante** comes back with the rejected payment's choice: the same
    data on, or «Sin factura en este pago». Closing her Account erases the
    saved data (`booking.clients.invoice_*` back to null).
+D. **The last places (≤ 3).** In the Client's **Reservar**, a class with 3
+   free places reads «Quedan 3 lugares», with 1 «Queda 1 lugar», with 4 or
+   more «N de M» as before. In the Staff app, as the Assistant
+   (`camila.rojas@example.com`), open a Client › **Reservar clase**: the
+   rows and the next-class hero say the same, while «Completa» and «Ya
+   reservada» keep their pills.
 E. **The receipt while it uploads (C10u in the Staff app).** As the
    Assistant, **Registrar pago › QR › Fotografiar comprobante** (or **Elegir
    de la galería**): the card shows the photo, «Subiendo comprobante» and
@@ -13015,9 +13021,3 @@ F. **«Pide factura» on QR (Staff).** In **Registrar pago › QR** the same
    name with the transfer; in AW29 the payment shows them. An incomplete
    NIT keeps it off with «Completa el NIT o CI, o cierra la factura». Off,
    the payment goes «Sin factura».
-D. **The last places (≤ 3).** In the Client's **Reservar**, a class with 3
-   free places reads «Quedan 3 lugares», with 1 «Queda 1 lugar», with 4 or
-   more «N de M» as before. In the Staff app, as the Assistant
-   (`camila.rojas@example.com`), open a Client › **Reservar clase**: the
-   rows and the next-class hero say the same, while «Completa» and «Ya
-   reservada» keep their pills.
