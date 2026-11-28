@@ -13018,8 +13018,9 @@ D. **The last places (≤ 3).** In the Client's **Reservar**, a class with 3
 E. **The receipt while it uploads (C10u in the Staff app).** As the
    Assistant, **Registrar pago › QR › Fotografiar comprobante** (or **Elegir
    de la galería**): the card shows the photo, «Subiendo comprobante» and
-   its percentage at once; the two source buttons are gone, so a second tap
-   starts nothing, and **Confirmar … por QR** stays off with «Espera a que
+   its percentage the moment the picker returns, on Android too (the photo
+   is the picker's own, shown while it is re-encoded); the two source
+   buttons are gone, so a second tap starts nothing, and **Confirmar … por QR** stays off with «Espera a que
    termine de subir» until «Comprobante listo» appears. On a slow network
    (Network Link Conditioner, 3G) the progress is easy to see.
 F. **«Pide factura» on QR (Staff).** In **Registrar pago › QR** the same
