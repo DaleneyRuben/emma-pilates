@@ -85,7 +85,7 @@ numbered tests.
 | No badge after sign-out | Signing out releases this phone's push registration (`account_devices` row `logout`, even if an older session of the phone was never revoked), so nothing reaches the icon after a sign-out or a reinstall; the app icon's badge is cleared whenever nobody is signed in (Test 210) | The icon badge needs push permission and a real push to be seen |
 | Face ID switch after «Ahora no» or «No permitir» | Perfil keeps **Entrar con Face ID** (**Entrar con huella**) on a phone that supports it after «Ahora no», and turning it on asks for Face ID; where iOS refuses Face ID to the app («No permitir»), the switch stays and opens the app's Ajustes; a Face ID locked out or no longer set up says «Face ID no está disponible» (Test 211) | **Needs a native build** (`expo-local-authentication`, release 1.3.1); the Simulator never asks for the app's Face ID permission, so «No permitir» is seen only on an iPhone |
 | Booking toasts on a Plan bought over a Guest Pass | A class from the Plan bought over a spent Guest Pass confirms «Te quedan N clases en tu plan», not «Usaste tu clase gratis…», and cancelling it says «La clase volvió a tu plan · Te quedan N clases» (Test 212) | Needs the 1.3.1 app with the API from the same release; an older API leaves the app reading the Subscription in force today, as 1.3.0 did |
-| App improvements 1.3.1 | The week's classes used turns Reservar off with the reopening Monday (C04r); without a plan Inicio's rows have no lock, a class offers **Ver planes** and the evaluation shows real times with a sheet (C02b, C04c, C13b, C13b2); «Quedan N lugares» from 3 in both apps; invoice data saved once and one «Factura» switch per payment; the Staff QR receipt shows its upload and takes «Pide factura» (Test 213) | Saved invoice data needs the API and its migration from the same release (Test 213 C) |
+| App improvements 1.3.1 | The week's classes used turns Reservar off with the reopening Monday (C04r); without a plan Inicio's rows have no lock, a class offers **Ver planes** and the evaluation shows real times with a sheet (C02b, C04c, C13b, C13b2); «Quedan N lugares» from 3 in both apps; invoice data saved once and one «Factura» switch per payment; the Staff QR receipt shows its upload and takes «Pide factura»; the Staff client overview refreshes on a pull and on return (Test 213) | Saved invoice data needs the API and its migration from the same release (Test 213 C) |
 
 ## Where each designed screen is tested
 
@@ -1842,15 +1842,15 @@ through `/api/v1/uploads` (hash, PUT, finalize, wait until `READY`) and attaches
 it to the Purchase Intent; the row shows the thumbnail, «Comprobante listo» and
 a × to remove it, and **Enviar comprobante** becomes available.
 
-Under the receipt, **¿Necesitas factura?** (walkthrough n.º 14) is a closed
-row: closed, the purchase goes without an invoice. Tap it: **NIT o CI** and
-**Nombre o razón social** appear and
-**Enviar comprobante** waits until both are filled (a NIT or CI takes digits,
-letters, and hyphens; "45/67" shows "Usa solo números, letras y guiones.").
-Type `4567891` and `Sofía Guzmán` and tap **Enviar comprobante**. On her next
-purchase the row starts closed again; opening it shows those values and
-"Usamos los datos de tu última compra. Puedes cambiarlos." (Test 27 shows them to the
-Administrator).
+Under the receipt, the **Factura** row (follow-up 294, Test 213 C) has a
+switch for this payment. With nothing saved it starts off; turning it on
+opens «Datos de facturación» with **NIT o CI** and **Nombre o razón social**
+(a NIT or CI takes digits, letters, and hyphens; "45/67" shows "Usa solo
+números, letras y guiones."), «Guardar para próximos pagos» and **Usar en
+este pago**, which waits until both are filled. Type `4567891` and `Sofía
+Guzmán`, keep «Guardar para próximos pagos» on and tap **Usar en este pago**,
+then **Enviar comprobante**. On her next purchase the row starts on with «NIT
+4567891 · Sofía Guzmán» (Test 27 shows them to the Administrator).
 
 **Estado del pago** (`C11`) is centred: an hourglass in a Rosa tinte disc,
 "Tu pago está en revisión", the owner's copy "Nuestro equipo está revisando
@@ -9332,14 +9332,12 @@ D. **Rejected (C02d, C8).** Log in as Sofía. **Inicio**'s Palo de rosa block
    on top with «Sube uno nuevo para activar tu renovación. Mientras, sigues
    usando tu plan actual.», her Plan row below and **Reservar una clase** as
    the outlined button.
-E. **The invoice reason (C10c).** On that payment, attach a receipt and open
-   **¿Necesitas factura?** with both fields empty: **Enviar comprobante** is
-   off and above it reads «Completa el NIT o CI, o cierra la factura». Type a
-   NIT: it reads «Completa el nombre o razón social, o cierra la factura»
-   (a NIT without a digit, such as `ABC`, reads «Revisa el NIT o CI, o
-   cierra la factura»).
-   Type the name, or close the invoice: «El estudio revisa tu pago y te
-   avisa por la app» and the button turns on.
+E. **The invoice sheet's reason (C10z).** On that payment, attach a receipt
+   and turn **Factura** on with nothing saved: in «Datos de facturación»,
+   **Usar en este pago** is off with «Completa el NIT o CI.» under it. Type a
+   NIT: «Completa el nombre o razón social.» (a NIT without a digit, such as
+   `ABC`, reads «Revisa el NIT o CI.»). Type the name: the button turns on.
+   **Volver** leaves the invoice off.
 F. **After the decision.** Paola confirms Mariana's payment: the block goes,
    Inicio shows her plan row and she books. Once Sofía sends another
    receipt, her block changes to «TU PAGO ESTÁ EN REVISIÓN».
@@ -13021,3 +13019,8 @@ F. **«Pide factura» on QR (Staff).** In **Registrar pago › QR** the same
    name with the transfer; in AW29 the payment shows them. An incomplete
    NIT keeps it off with «Completa el NIT o CI, o cierra la factura». Off,
    the payment goes «Sin factura».
+G. **The Staff client overview refreshes (owner, iPad).** As the Assistant,
+   open a Client with a payment in review. From another phone, Paola
+   approves it in AW29. Pull the overview down: the plan card shows the new
+   Plan and «Registrar pago» changes with it. Leaving for another screen and
+   coming back refreshes it too.
