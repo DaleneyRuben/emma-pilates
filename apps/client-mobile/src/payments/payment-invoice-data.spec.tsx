@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, waitFor } from "@testing-library/react-native";
+import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache, encodeBase64 } from "@pilates/mobile-core";
 import * as FileSystem from "expo-file-system/legacy";
 import * as ImageManipulator from "expo-image-manipulator";
@@ -10,6 +10,10 @@ import { baseRoutes, intent, openPlanDetail, payment, receiptBytes } from "./pur
 jest.setTimeout(30_000);
 
 const ana = { taxId: "4567891", name: "Ana Pérez" };
+const guzman = { taxId: "78228282", name: "Guzman" };
+const hidden = { includeHiddenElements: true };
+
+type Saved = { last?: typeof ana | null; saved?: typeof ana | null; every?: boolean };
 
 // The receipt is uploaded, verified, and attached in one go.
 const receiptRoutes = {
@@ -31,13 +35,23 @@ const receiptRoutes = {
     jsonResponse({ ...intent, receiptAttached: true }),
 };
 
-async function openPaymentWithReceipt(prefill: typeof ana | null) {
+async function openPaymentWithReceipt({ last = null, saved = null, every = false }: Saved = {}) {
   const submitted = jest.fn();
+  const stored = jest.fn();
   const screen = await openPlanDetail(
     routeFetcher({
       ...baseRoutes(0),
       ...receiptRoutes,
-      "/api/v1/clients/current/invoice-data": () => jsonResponse({ invoiceData: prefill }),
+      "/api/v1/clients/current/invoice-data": () =>
+        jsonResponse({ invoiceData: last, savedInvoiceData: saved, invoiceEveryPayment: every }),
+      "PUT /api/v1/clients/current/invoice-data": (init) => {
+        const body = JSON.parse(String(init?.body));
+        stored(body);
+        return jsonResponse({
+          savedInvoiceData: body.invoiceData,
+          invoiceEveryPayment: body.invoiceEveryPayment,
+        });
+      },
       "POST /api/v1/purchase-intents": () => jsonResponse(intent, 201),
       "POST /api/v1/purchase-intents/intent-1/submit": (init) => {
         submitted(JSON.parse(String(init?.body)));
@@ -53,7 +67,7 @@ async function openPaymentWithReceipt(prefill: typeof ana | null) {
   );
   await fireEvent.press(screen.getByTestId("plan-continue-to-payment"));
   await waitFor(() => {
-    expect(screen.getByRole("button", { name: "¿Necesitas factura?" })).toBeOnTheScreen();
+    expect(screen.getByRole("switch", { name: "Factura" })).toBeOnTheScreen();
   });
   await fireEvent.press(
     screen.getByRole("button", { name: "Sube tu comprobante de transferencia" }),
@@ -64,11 +78,15 @@ async function openPaymentWithReceipt(prefill: typeof ana | null) {
     },
     { timeout: 10_000 },
   );
-  return { screen, submitted };
+  return { screen, stored, submitted };
 }
 
-// PAY-007, design follow-up 145: `10` asks for the invoice data.
-describe("Client payment invoice data", () => {
+const invoiceSwitch = (screen: Awaited<ReturnType<typeof openPaymentWithReceipt>>["screen"]) =>
+  screen.getByRole("switch", { name: "Factura" });
+
+// Follow-up 294 §3: one «Factura» row under the receipt, from the data she
+// saved once; the switch decides this payment only.
+describe("Client payment invoice row", () => {
   beforeEach(() => {
     jest.mocked(ImagePicker.launchImageLibraryAsync).mockResolvedValue({
       canceled: false,
@@ -87,83 +105,121 @@ describe("Client payment invoice data", () => {
     jest.mocked(FileSystem.readAsStringAsync).mockReset();
   });
 
-  // Walkthrough n.º 14: the invoice is a collapsed «¿Necesitas factura?» row,
-  // so a purchase goes without one unless she opens it.
-  it("sends no invoice while «¿Necesitas factura?» stays closed", async () => {
-    const { screen, submitted } = await openPaymentWithReceipt(ana);
+  it("asks for the invoice with her saved data by default (C10b)", async () => {
+    const { screen, stored, submitted } = await openPaymentWithReceipt({
+      saved: guzman,
+      every: true,
+    });
 
-    expect(screen.getByRole("button", { name: "¿Necesitas factura?" })).toHaveProp(
+    expect(invoiceSwitch(screen)).toHaveProp("accessibilityState", { checked: true });
+    expect(screen.getByText("NIT 78228282 · Guzman")).toBeOnTheScreen();
+    expect(screen.getByTestId("payment-invoice-icon", hidden)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Enviar comprobante" }));
+
+    await waitFor(() => expect(submitted).toHaveBeenCalledWith({ invoiceData: guzman }));
+    expect(stored).not.toHaveBeenCalled();
+  });
+
+  it("skips the invoice for this payment only when she turns it off (C10w)", async () => {
+    const { screen, stored, submitted } = await openPaymentWithReceipt({
+      saved: guzman,
+      every: true,
+    });
+
+    await fireEvent.press(invoiceSwitch(screen));
+    expect(invoiceSwitch(screen)).toHaveProp("accessibilityState", { checked: false });
+    expect(screen.getByText("Sin factura en este pago")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Enviar comprobante" }));
+
+    await waitFor(() => expect(submitted).toHaveBeenCalledWith({ invoiceData: null }));
+    expect(stored).not.toHaveBeenCalled();
+  });
+
+  it("shows her saved data switched off when she asks for no invoice by default", async () => {
+    const { screen, submitted } = await openPaymentWithReceipt({ saved: guzman, every: false });
+
+    expect(invoiceSwitch(screen)).toHaveProp("accessibilityState", { checked: false });
+    expect(screen.getByText("NIT 78228282 · Guzman")).toBeOnTheScreen();
+    expect(screen.queryByText("Sin factura en este pago")).toBeNull();
+
+    await fireEvent.press(invoiceSwitch(screen));
+    await fireEvent.press(screen.getByRole("button", { name: "Enviar comprobante" }));
+    await waitFor(() => expect(submitted).toHaveBeenCalledWith({ invoiceData: guzman }));
+  });
+
+  it("asks for the data once and saves it for the next payments (C10x, C10z)", async () => {
+    const { screen, stored, submitted } = await openPaymentWithReceipt();
+
+    expect(invoiceSwitch(screen)).toHaveProp("accessibilityState", { checked: false });
+    await fireEvent.press(invoiceSwitch(screen));
+    const sheet = within(await screen.findByTestId("invoice-data-sheet"));
+    expect(sheet.getByText("Datos de facturación")).toBeOnTheScreen();
+    expect(sheet.getByLabelText("NIT o CI")).toHaveProp("value", "");
+    expect(sheet.getByRole("switch", { name: "Guardar para próximos pagos" })).toHaveProp(
       "accessibilityState",
-      { expanded: false },
+      { checked: true },
     );
-    expect(screen.queryByLabelText("NIT o CI")).toBeNull();
+    expect(sheet.getByRole("button", { name: "Usar en este pago" })).toBeDisabled();
 
+    await fireEvent.changeText(sheet.getByLabelText("NIT o CI"), "1020304050");
+    await fireEvent.changeText(sheet.getByLabelText("Nombre o razón social"), "Estudio Ana SRL");
+    await fireEvent.press(sheet.getByRole("button", { name: "Usar en este pago" }));
+
+    const company = { taxId: "1020304050", name: "Estudio Ana SRL" };
+    await waitFor(() =>
+      expect(stored).toHaveBeenCalledWith({ invoiceData: company, invoiceEveryPayment: true }),
+    );
+    expect(invoiceSwitch(screen)).toHaveProp("accessibilityState", { checked: true });
+    expect(screen.getByText("NIT 1020304050 · Estudio Ana SRL")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Enviar comprobante" }));
-
-    await waitFor(() => {
-      expect(submitted).toHaveBeenCalledWith({ invoiceData: null });
-    });
+    await waitFor(() => expect(submitted).toHaveBeenCalledWith({ invoiceData: company }));
   });
 
-  it("opens prefilled with her last sale's data and sends it", async () => {
-    const { screen, submitted } = await openPaymentWithReceipt(ana);
+  it("prefills the empty sheet with her last sale's data", async () => {
+    const { screen } = await openPaymentWithReceipt({ last: ana });
 
-    await fireEvent.press(screen.getByRole("button", { name: "¿Necesitas factura?" }));
-    expect(screen.getByLabelText("NIT o CI")).toHaveProp("value", "4567891");
-    expect(screen.getByLabelText("Nombre o razón social")).toHaveProp("value", "Ana Pérez");
-    expect(
-      screen.getByText("Usamos los datos de tu última compra. Puedes cambiarlos."),
-    ).toBeOnTheScreen();
-
-    await fireEvent.press(screen.getByRole("button", { name: "Enviar comprobante" }));
-
-    await waitFor(() => {
-      expect(submitted).toHaveBeenCalledWith({ invoiceData: ana });
-    });
+    await fireEvent.press(invoiceSwitch(screen));
+    const sheet = within(await screen.findByTestId("invoice-data-sheet"));
+    expect(sheet.getByLabelText("NIT o CI")).toHaveProp("value", "4567891");
+    expect(sheet.getByLabelText("Nombre o razón social")).toHaveProp("value", "Ana Pérez");
   });
 
-  it("waits for both fields once the invoice is opened", async () => {
-    const { screen, submitted } = await openPaymentWithReceipt(null);
+  it("changes the data for this payment only from the row (C10y)", async () => {
+    const { screen, stored, submitted } = await openPaymentWithReceipt({
+      saved: guzman,
+      every: true,
+    });
 
-    await fireEvent.press(screen.getByRole("button", { name: "¿Necesitas factura?" }));
-    expect(screen.getByRole("button", { name: "Enviar comprobante" })).toBeDisabled();
+    await fireEvent.press(screen.getByRole("button", { name: "Cambiar datos de facturación" }));
+    const sheet = within(await screen.findByTestId("invoice-data-sheet"));
+    expect(sheet.getByLabelText("NIT o CI")).toHaveProp("value", "78228282");
+    await fireEvent.changeText(sheet.getByLabelText("Nombre o razón social"), "Guzman SRL");
+    await fireEvent.press(sheet.getByRole("switch", { name: "Guardar para próximos pagos" }));
+    await fireEvent.press(sheet.getByRole("button", { name: "Usar en este pago" }));
 
-    await fireEvent.changeText(screen.getByLabelText("NIT o CI"), "1020304050");
-    await fireEvent.changeText(screen.getByLabelText("Nombre o razón social"), "Estudio Ana SRL");
+    expect(screen.getByText("NIT 78228282 · Guzman SRL")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Enviar comprobante" }));
-
-    await waitFor(() => {
+    await waitFor(() =>
       expect(submitted).toHaveBeenCalledWith({
-        invoiceData: { taxId: "1020304050", name: "Estudio Ana SRL" },
-      });
-    });
+        invoiceData: { taxId: "78228282", name: "Guzman SRL" },
+      }),
+    );
+    expect(stored).not.toHaveBeenCalled();
   });
 
-  // Walkthrough n.º 23, follow-up 246 (C10c): the off button says why.
-  it("says what is missing while the open invoice is incomplete", async () => {
-    const { screen } = await openPaymentWithReceipt(null);
+  it("closes the sheet with «Volver» and leaves the invoice off", async () => {
+    const { screen } = await openPaymentWithReceipt();
 
-    await fireEvent.press(screen.getByRole("button", { name: "¿Necesitas factura?" }));
-    expect(screen.getByText("Completa el NIT o CI, o cierra la factura")).toBeOnTheScreen();
-    // FIX-089: the reason is the off button's own line, under it.
-    expect(screen.getByRole("button", { name: "Enviar comprobante" })).toHaveProp(
-      "accessibilityHint",
-      "Completa el NIT o CI, o cierra la factura",
-    );
-    expect(screen.queryByText("El estudio revisa tu pago y te avisa por la app")).toBeNull();
+    await fireEvent.press(invoiceSwitch(screen));
+    const sheet = within(await screen.findByTestId("invoice-data-sheet"));
+    await fireEvent.press(sheet.getByRole("button", { name: "Volver" }));
 
-    await fireEvent.changeText(screen.getByLabelText("NIT o CI"), "1020304050");
-    expect(
-      screen.getByText("Completa el nombre o razón social, o cierra la factura"),
-    ).toBeOnTheScreen();
-
-    await fireEvent.changeText(screen.getByLabelText("Nombre o razón social"), "Estudio Ana SRL");
-    expect(screen.getByText("El estudio revisa tu pago y te avisa por la app")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Enviar comprobante" })).toBeEnabled();
+    await waitFor(() => expect(screen.queryByTestId("invoice-data-sheet")).toBeNull());
+    expect(invoiceSwitch(screen)).toHaveProp("accessibilityState", { checked: false });
   });
 
   it("shows the amount on the hero and the two numbered steps", async () => {
-    const { screen } = await openPaymentWithReceipt(null);
+    const { screen } = await openPaymentWithReceipt();
 
     expect(screen.getByTestId("payment-hero")).toHaveStyle({ backgroundColor: "#93615D" });
     expect(screen.getByText("Monto exacto a transferir")).toBeOnTheScreen();

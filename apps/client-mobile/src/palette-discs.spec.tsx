@@ -3,7 +3,7 @@ import type { ReferredClientDto } from "@pilates/api-contracts";
 import { textVariants } from "@pilates/mobile-core";
 
 import { SoleNutritionist } from "./evaluations/evaluation-slot-picker";
-import { InvoiceDisclosure } from "./payments/invoice-disclosure";
+import { InvoiceRow } from "./payments/invoice-row";
 import { ReceiptRow } from "./payments/receipt-row";
 import { ReferredList } from "./payments/referral-parts";
 import { ClientAvatar } from "./profile/client-avatar";
@@ -16,15 +16,18 @@ const initialsCircle = { backgroundColor: "#93615D" };
 // FIX-089 (palette B): no tinted disc behind an icon, and every initials
 // circle is Palo de rosa with Crema initials, like the shared PersonAvatar.
 describe("Client icons and initials in palette B", () => {
-  it("draws the invoice question's receipt icon plain", async () => {
+  it("draws the invoice row's document icon without a Rubor disc", async () => {
     const screen = await render(
-      <InvoiceDisclosure
-        onChange={jest.fn()}
-        value={{ name: "", prefilled: false, taxId: "", wantsInvoice: false }}
+      <InvoiceRow
+        invoiceData={null}
+        onEdit={jest.fn()}
+        onToggle={jest.fn()}
+        skipped={false}
+        wantsInvoice={false}
       />,
     );
 
-    expect(ancestorBackgrounds(screen.getByTestId("glyph-receipt", hidden))).not.toContain(rubor);
+    expect(ancestorBackgrounds(screen.getByTestId("glyph-document", hidden))).not.toContain(rubor);
   });
 
   it("draws the receipt row's upload icon plain", async () => {
