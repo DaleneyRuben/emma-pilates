@@ -30,7 +30,7 @@ import {
   usePushNotifications,
   type InvoiceData,
 } from "@pilates/mobile-core";
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 import { useState } from "react";
@@ -66,7 +66,7 @@ const uploadErrorCopy: Record<string, string> = {
   upload_rejected: "No pudimos leer esa imagen. Prueba con otra captura.",
 };
 
-export function PaymentScreen() {
+export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } = {}) {
   const navigation = useNavigation<PaymentNavigation>();
   const fetcher = useClientFetcher();
   const { offerPermission: offerPushPermission } = usePushNotifications();
@@ -77,8 +77,7 @@ export function PaymentScreen() {
   });
   // Follow-up 294 §3: her saved data and setting, or the rejected payment's
   // choice when she sends another receipt.
-  const route = useRoute<{ key: string; name: string; params?: PaymentParams }>();
-  const invoice = usePaymentInvoice(route.params?.invoice);
+  const invoice = usePaymentInvoice(route?.params?.invoice);
   const [invoiceSheet, setInvoiceSheet] = useState(false);
   const [receipt, setReceipt] = useState<AttachedReceipt | null>(null);
   // Walkthrough n.º 7 (C10u): the picked photo and how far its upload got.
