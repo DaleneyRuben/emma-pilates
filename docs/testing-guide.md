@@ -85,7 +85,7 @@ numbered tests.
 | No badge after sign-out | Signing out releases this phone's push registration (`account_devices` row `logout`, even if an older session of the phone was never revoked), so nothing reaches the icon after a sign-out or a reinstall; the app icon's badge is cleared whenever nobody is signed in (Test 210) | The icon badge needs push permission and a real push to be seen |
 | Face ID switch after «Ahora no» or «No permitir» | Perfil keeps **Entrar con Face ID** (**Entrar con huella**) on a phone that supports it after «Ahora no», and turning it on asks for Face ID; where iOS refuses Face ID to the app («No permitir»), the switch stays and opens the app's Ajustes; a Face ID locked out or no longer set up says «Face ID no está disponible» (Test 211) | **Needs a native build** (`expo-local-authentication`, release 1.3.1); the Simulator never asks for the app's Face ID permission, so «No permitir» is seen only on an iPhone |
 | Booking toasts on a Plan bought over a Guest Pass | A class from the Plan bought over a spent Guest Pass confirms «Te quedan N clases en tu plan», not «Usaste tu clase gratis…», and cancelling it says «La clase volvió a tu plan · Te quedan N clases» (Test 212) | Needs the 1.3.1 app with the API from the same release; an older API leaves the app reading the Subscription in force today, as 1.3.0 did |
-| App improvements 1.3.1 | The week's classes used turns Reservar off with the reopening Monday (C04r); without a plan Inicio's rows have no lock, a class offers **Ver planes** and the evaluation shows real times with a sheet (C02b, C04c, C13b, C13b2); «Quedan N lugares» from 3 in both apps (Test 213) | Saved invoice data (Test 213 C) waits for its migration |
+| App improvements 1.3.1 | The week's classes used turns Reservar off with the reopening Monday (C04r); without a plan Inicio's rows have no lock, a class offers **Ver planes** and the evaluation shows real times with a sheet (C02b, C04c, C13b, C13b2); «Quedan N lugares» from 3 in both apps; invoice data saved once and one «Factura» switch per payment; the Staff QR receipt shows its upload and takes «Pide factura» (Test 213) | Saved invoice data needs the API and its migration from the same release (Test 213 C) |
 
 ## Where each designed screen is tested
 
@@ -12980,8 +12980,41 @@ B. **No lock without a plan (C02b, C04c, C13b, C13b2).** As
    card «Necesitas un plan activo» with **Ver planes**; tapping a time opens
    the sheet with the same words, **Ver planes** and **Volver**, and never
    books. A payment in review or rejected keeps Inicio's lock (C02c, C02d).
-C. **Saved invoice data (C17, C17e, C10b–C10z).** Pending the migration's
-   approval; this section is completed with it.
+C. **Saved invoice data (C17, C17e, C10b–C10z).** Apply the branch's
+   migration (`20261128150000_client_invoice_profile`) to the copy first.
+   As `lucia@example.com`, open **Perfil › Facturas**: a first card
+   «Datos de facturación» with **Editar**, the list under «Tus facturas».
+   **Editar** opens the sheet «Datos de facturación» (NIT o CI, Nombre o
+   razón social, «Pedir factura en cada pago», **Guardar**, **Volver**);
+   the switch on with an empty NIT keeps **Guardar** off with «Completa el
+   NIT o CI, o cierra la factura». Save «78228282» / «Guzman» with the switch
+   on: the card reads «Guzman · NIT 78228282» and «Factura en cada pago».
+   Then buy a Plan: under the receipt, **Factura** reads «NIT 78228282 ·
+   Guzman» with the switch on (C10b) and the payment carries that data
+   (`invoice_tax_id` on the Payment). Off: «Sin factura en este pago» (C10w),
+   the saved data stay. Tapping the row's text opens the sheet prefilled
+   with «Guardar para próximos pagos» and **Usar en este pago** (C10y). A
+   Client with nothing saved sees the row switched off with no line (C10x);
+   turning it on opens the sheet (C10z), empty or with her last sale's data;
+   with «Guardar para próximos pagos» on it saves the data for her next
+   payments. With «Pedir factura en cada pago» off, the payment shows her
+   data switched off. After a rejection (Paola in AW29), **Subir otro
+   comprobante** comes back with the rejected payment's choice: the same
+   data on, or «Sin factura en este pago». Closing her Account erases the
+   saved data (`booking.clients.invoice_*` back to null).
+E. **The receipt while it uploads (C10u in the Staff app).** As the
+   Assistant, **Registrar pago › QR › Fotografiar comprobante** (or **Elegir
+   de la galería**): the card shows the photo, «Subiendo comprobante» and
+   its percentage at once; the two source buttons are gone, so a second tap
+   starts nothing, and **Confirmar … por QR** stays off with «Espera a que
+   termine de subir» until «Comprobante listo» appears. On a slow network
+   (Network Link Conditioner, 3G) the progress is easy to see.
+F. **«Pide factura» on QR (Staff).** In **Registrar pago › QR** the same
+   «Pide factura» switch as cash shows, prefilled from her last sale. On,
+   with the receipt photographed, **Confirmar … por QR** sends the NIT and
+   name with the transfer; in AW29 the payment shows them. An incomplete
+   NIT keeps it off with «Completa el NIT o CI, o cierra la factura». Off,
+   the payment goes «Sin factura».
 D. **The last places (≤ 3).** In the Client's **Reservar**, a class with 3
    free places reads «Quedan 3 lugares», with 1 «Queda 1 lugar», with 4 or
    more «N de M» as before. In the Staff app, as the Assistant
