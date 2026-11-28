@@ -102,7 +102,7 @@ describe("Salary Payment receipts on the admin web", () => {
       await within(panel).findByText("Comprobante adjunto"),
     ).toBeInTheDocument();
     expect(
-      within(panel).getByText("La instructora lo ve en su app."),
+      within(panel).getByText("Lo ve en su app, en Mis pagos."),
     ).toBeInTheDocument();
     await user.click(within(panel).getByRole("button", { name: "Guardar" }));
 
