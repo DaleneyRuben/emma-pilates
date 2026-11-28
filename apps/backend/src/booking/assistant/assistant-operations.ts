@@ -65,6 +65,20 @@ export const createAssistantClientOperations = (input: {
           readRenewalStartsOn(input.prisma, clientId, input.now()),
         // FIX-090: the ficha shows the plan's Freeze (audit C3).
         readFreeze: clientSubscriptionFreezeReads(input.prisma).readFreeze,
+        // Test session (item 3): a Plan payment still in review.
+        readPendingPayment: async (clientId) => {
+          const payment = await input.prisma.payment.findFirst({
+            where: { clientId, kind: 'PLAN', state: 'PENDING' },
+            orderBy: [{ submittedAt: 'desc' }, { id: 'desc' }],
+            select: { planNameSnapshot: true, submittedAt: true },
+          });
+          return payment === null
+            ? null
+            : {
+                planName: payment.planNameSnapshot,
+                submittedAt: payment.submittedAt,
+              };
+        },
         // Staff pick E4 A: the Coordinator's last contact and Para contactar.
         readContact: (clientId) =>
           readClientContact(clientId, {

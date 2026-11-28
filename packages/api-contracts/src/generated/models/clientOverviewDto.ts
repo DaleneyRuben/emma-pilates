@@ -7,6 +7,7 @@
 import type { AssistantClientDto } from "./assistantClientDto";
 import type { ClassHistoryEntryDto } from "./classHistoryEntryDto";
 import type { ClientContactDto } from "./clientContactDto";
+import type { ClientPendingPaymentDto } from "./clientPendingPaymentDto";
 import type { ClientSubscriptionDto } from "./clientSubscriptionDto";
 import type { UpcomingBookingDto } from "./upcomingBookingDto";
 
@@ -24,4 +25,6 @@ export interface ClientOverviewDto {
   creditAvailableCentavos: number;
   /** Her contact state, only for the Coordinator and the Administrator (BKM-013, ADR-0102) */
   contact?: ClientContactDto;
+  /** A Plan payment waiting for the Administrator (test session, item 3); absent when none. Older builds ignore it. */
+  pendingPayment?: ClientPendingPaymentDto;
 }

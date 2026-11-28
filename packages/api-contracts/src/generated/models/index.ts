@@ -145,6 +145,7 @@ export * from "./clientInvoiceDto";
 export * from "./clientInvoiceDtoState";
 export * from "./clientInvoiceListDto";
 export * from "./clientOverviewDto";
+export * from "./clientPendingPaymentDto";
 export * from "./clientPhotoDto";
 export * from "./clientProfileDto";
 export * from "./clientSubscriptionDto";

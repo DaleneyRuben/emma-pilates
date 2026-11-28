@@ -16330,6 +16330,22 @@
           "lastContactedByYou"
         ]
       },
+      "ClientPendingPaymentDto": {
+        "type": "object",
+        "properties": {
+          "planName": {
+            "type": "string"
+          },
+          "submittedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "planName",
+          "submittedAt"
+        ]
+      },
       "ClientOverviewDto": {
         "type": "object",
         "properties": {
@@ -16365,6 +16381,14 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/ClientContactDto"
+              }
+            ]
+          },
+          "pendingPayment": {
+            "description": "A Plan payment waiting for the Administrator (test session, item 3); absent when none. Older builds ignore it.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClientPendingPaymentDto"
               }
             ]
           }

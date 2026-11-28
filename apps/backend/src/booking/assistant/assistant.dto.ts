@@ -83,6 +83,11 @@ export class ClientContactDto {
   lastContactedByYou!: boolean;
 }
 
+export class ClientPendingPaymentDto {
+  @ApiProperty() planName!: string;
+  @ApiProperty({ format: 'date-time' }) submittedAt!: Date;
+}
+
 export class ClientOverviewDto {
   @ApiProperty({ type: AssistantClientDto })
   client!: AssistantClientDto;
@@ -109,6 +114,13 @@ export class ClientOverviewDto {
       'Her contact state, only for the Coordinator and the Administrator (BKM-013, ADR-0102)',
   })
   contact?: ClientContactDto;
+
+  @ApiPropertyOptional({
+    type: ClientPendingPaymentDto,
+    description:
+      'A Plan payment waiting for the Administrator (test session, item 3); absent when none. Older builds ignore it.',
+  })
+  pendingPayment?: ClientPendingPaymentDto;
 }
 
 export class PlanQuoteDto extends PlanDto {

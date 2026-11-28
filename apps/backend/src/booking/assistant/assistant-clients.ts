@@ -54,6 +54,8 @@ export type ClientOverview = {
   creditAvailableCentavos: number;
   /** Only for the roles that own the contact list (ADR-0102). */
   contact?: ClientContactSummary;
+  /** A Plan payment waiting for the Administrator (test session, item 3). */
+  pendingPayment?: { planName: string; submittedAt: Date };
 };
 
 export type PlanQuote = PlanSummary & {
@@ -156,21 +158,26 @@ export const readClientOverview = async (
     readRenewalStartsOn?(clientId: string): Promise<string | null>;
     readFreeze?(subscriptionId: string): Promise<ClientFreezeSummary | null>;
     readContact?(clientId: string): Promise<ClientContactRecord>;
+    readPendingPayment?(
+      clientId: string,
+    ): Promise<{ planName: string; submittedAt: Date } | null>;
   },
 ): Promise<ClientOverview> => {
   const identity = requireAssistant(dependencies.principal);
   const client = await requireClient(command.clientId, dependencies);
   // The contact list is the Coordinator's and the Administrator's (ADR-0102).
   const readsContact = identity.role !== 'assistant';
-  const [subscription, upcoming, history, contact] = await Promise.all([
-    describeSubscription(client.id, dependencies),
-    dependencies.findUpcoming({
-      clientId: client.id,
-      from: dependencies.now(),
-    }),
-    dependencies.findAttendedBookings(client.id),
-    readsContact ? dependencies.readContact?.(client.id) : undefined,
-  ]);
+  const [subscription, upcoming, history, contact, pendingPayment] =
+    await Promise.all([
+      describeSubscription(client.id, dependencies),
+      dependencies.findUpcoming({
+        clientId: client.id,
+        from: dependencies.now(),
+      }),
+      dependencies.findAttendedBookings(client.id),
+      readsContact ? dependencies.readContact?.(client.id) : undefined,
+      dependencies.readPendingPayment?.(client.id),
+    ]);
 
   return {
     client,
@@ -179,6 +186,9 @@ export const readClientOverview = async (
     recentHistory: history.slice(0, recentHistoryLength),
     // Credit is retired (booking ADR-0009); store builds still read it.
     creditAvailableCentavos: 0,
+    ...(pendingPayment === undefined || pendingPayment === null
+      ? {}
+      : { pendingPayment }),
     ...(contact === undefined
       ? {}
       : {
