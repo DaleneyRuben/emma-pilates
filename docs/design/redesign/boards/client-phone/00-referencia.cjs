@@ -13,7 +13,7 @@ const board = (file, title, html, section) => ({ file, title, w: 390, h: 844, ht
 // --- Inicio -------------------------------------------------------------
 const homeTop = [P.topHome({ date: 'Viernes 27 de noviembre', bell: '3', initials: 'GT', bellHref: '#', avatarHref: F.perfil }), P.greeting('Hola, Gilian')];
 const nextClass = (o = {}) => P.hero({ ey: 'Tu próxima clase · lun 30', title: '09:00 · Mat Pilates', lines: [['pin', 'Achumani · Daniela Ortiz']], fig: 'cobra_w.png', figO: { w: o.compact ? 170 : 200, bottom: o.compact ? 50 : 54, right: o.compact ? -30 : -46 }, compact: o.compact, pill: 'En 3 días', link: 'Ver mi reserva', linkHref: F.reservas });
-const plan = (o = {}) => P.planCard({ n: 35, of: 36, name: 'Trimestral 36 clases', lines: ['Esta semana te quedan 4', 'Vence el mié 24 feb'], href: '#', ...o });
+const plan = (o = {}) => P.planCard({ n: 35, of: 36, name: 'Trimestral 36 clases', lines: ['Esta semana te quedan 4 · vence el mié 24 feb'], href: '#', ...o });
 const shortcuts = [P.sec('Accesos rápidos'), P.tiles([{ icon: 'leaf', label: 'Evaluación nutricional' }, { icon: 'heart', label: 'Invita a una amiga' }])];
 const inicio = screen({ tabs, on: 0, body: [...homeTop, nextClass(), P.btn('Reservar otra clase', { href: F.reservar }), plan(), ...shortcuts] });
 const inicioPromo = screen({ tabs, on: 0, gap: 10, body: [...homeTop, nextClass({ compact: true }), P.btn('Reservar otra clase', { href: F.reservar }),
@@ -31,7 +31,7 @@ const reservar = screen({ tabs, on: 1, gap: 10, body: [P.title('Reservar'), P.se
 
 // --- Mis reservas -------------------------------------------------------
 const reservas = screen({ tabs, on: 2, gap: 10, body: [P.title('Mis reservas'), P.seg(['Próximas', 'Historial']),
-  P.heroBig({ pill: 'Próxima · lun 30', hour: '09:00', name: 'Mat Pilates', lines: [['pin', 'Achumani · Daniela Ortiz']], fig: 'side_w.png', figW: 168, note: 'Cancelas gratis hasta el dom 29 nov a las 09:00.', cancel: 'Cancelar reserva' }),
+  P.heroBig({ pill: 'Próxima · lun 30', hour: '09:00', name: 'Mat Pilates', lines: [['pin', 'Achumani · Daniela Ortiz']], fig: 'side_w.png', figW: 150, note: 'Cancelas gratis hasta el dom 29 nov a las 09:00.', cancel: 'Cancelar reserva' }),
   P.sec('Después'),
   P.rows([{ type: 'Reformer Pilates', top: 'mié 2 dic · 18:30', title: 'Reformer Pilates', sub: 'Achumani · Camila Rojas', href: '#' }, { type: 'Mat Pilates', top: 'vie 4 dic · 09:00', title: 'Mat Pilates', sub: 'Achumani · Daniela Ortiz', href: '#' }]),
   P.btn('Reservar otra clase', { kind: 'outline', href: F.reservar })] });
@@ -41,7 +41,7 @@ const perfil = screen({ tabs, on: 3, deco: 'plank', gap: 10, body: [P.title('Per
   h('div', 'display:flex;align-items:center;gap:14px;margin-top:4px', h('span', `width:68px;height:68px;border-radius:34px;background:${C.r600};color:${C.blanco};display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 0 0 4px ${C.blanco}`, tx('cifra', 'GT')),
     h('div', 'display:flex;flex-direction:column;gap:2px;min-width:0', tx('titulo-bloque', 'Gilian Tejada'), tx('secundario', 'gilian@ejemplo.com'), tx('secundario', '+591 62300013'))),
   P.smallBtn('Editar', 'pen'),
-  P.planCard({ n: 35, of: 36, size: 60, ringLabel: false, ey: 'Plan actual', name: 'Trimestral 36 clases', lines: ['35 de 36 · vence el mié 24 feb'], leaf: false, href: '#' }),
+  P.planCard({ n: 35, of: 36, ey: 'Plan actual', name: 'Trimestral 36 clases', lines: ['Vence el mié 24 feb'], leaf: false, href: '#' }),
   P.sec('Tu plan'), P.menu([{ icon: 'leaf', label: 'Evaluación nutricional' }, { icon: 'heart', label: 'Invita a una amiga' }, { icon: 'doc', label: 'Facturas' }]),
   P.sec('Ajustes'), P.menu([{ icon: 'bell', label: 'Notificaciones', pill: ['3 sin leer', 'solid'] }, { icon: 'lock', label: 'Cambiar contraseña' }])] });
 

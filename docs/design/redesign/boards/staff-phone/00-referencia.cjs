@@ -14,7 +14,7 @@ const head = (roleText, title, bell) => h('div', { style: 'display:flex;flex-dir
 
 // --- Instructora · Mi agenda --------------------------------------------
 const agenda = screen({ tabs: P.TABS.trainer, on: 0, gap: 10, body: [head('Instructora · Viernes 27 de noviembre', 'Hola, Daniela', '2'),
-  P.hero({ ey: 'Próxima · en 40 min', title: '08:00 · Mat Pilates', lines: [['pin', 'Achumani · 50 min'], ['users', '6 de 8']], fig: 'cobra_w.png', figO: { w: 176, bottom: 46, right: -34 }, compact: true, link: 'Ver la lista', linkHref: F.lista }),
+  P.hero({ ey: 'Próxima · en 40 min', title: '08:00 · Mat Pilates', lines: [['pin', 'Achumani · 50 min'], ['users', '4 de 8']], fig: 'cobra_w.png', figO: { w: 176, bottom: 46, right: -34 }, compact: true, link: 'Ver la lista', linkHref: F.lista }),
   P.card([h('div', 'display:flex;align-items:center;justify-content:space-between;gap:8px', tx('etiqueta', 'Esta semana · clases por día', 'padding-left:4px'), P.smallBtn('Hoy')),
     P.days([{ l: 'Hoy', n: 27, c: 4, on: 1 }, { l: 'sáb', n: 28, c: 2 }, { l: 'dom', n: 29, c: '—' }, { l: 'lun', n: 30, c: 3 }, { l: 'mar', n: 1, c: 4 }, { l: 'mié', n: 2, c: 1 }, { l: 'jue', n: 3, c: 3 }], 4)], 'padding:10px 8px 10px;display:flex;flex-direction:column;gap:8px'),
   P.sec('Hoy · 4 clases'),

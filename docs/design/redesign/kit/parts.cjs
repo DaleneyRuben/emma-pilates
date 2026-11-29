@@ -8,10 +8,11 @@ const ILL = { Mat: ['cobra.png', 76], Reformer: ['reformer.png', 86], Cadillac: 
 const illOf = (type) => ILL[Object.keys(ILL).find((k) => String(type).startsWith(k))] || ILL.otra;
 
 // --- labels -------------------------------------------------------------
-// solid = selected or needs attention · outline = neutral state · white = on the main card
+// A state label is a small rounded rectangle, never the full pill of a filter or a button, so it does not look tappable (rule 18).
+// solid = needs attention · outline = neutral state · white = on the main card
 const pill = (text, kind = 'outline', ic) => {
   const st = { solid: `background:${C.r600};color:${C.blanco};border:1px solid ${C.r600};`, outline: `background:${C.blanco};color:${C.r600};border:1px solid ${C.r400};`, white: `background:${C.blanco};color:${C.r600};border:1px solid ${C.blanco};`, danger: `background:${C.blanco};color:${C.destructivo};border:1px solid ${C.destructivo};` }[kind];
-  return h('span', { style: `display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:999px;box-sizing:border-box;white-space:nowrap;flex-shrink:0;${st}`, 'data-c': 'etiqueta' }, ic && icon(ic, 14), tx('pastilla', text));
+  return h('span', { style: `display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:8px;box-sizing:border-box;white-space:nowrap;flex-shrink:0;${st}`, 'data-c': 'etiqueta' }, ic && icon(ic, 14), tx('pastilla', text));
 };
 const disc = (ic, o = {}) => h(o.href ? 'a' : 'span', { style: `position:relative;width:44px;height:44px;border-radius:22px;background:${o.dark ? C.r600 : C.blanco};color:${o.dark ? C.blanco : C.r600};display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:${SOMBRA.disco};text-decoration:none`, href: o.href, 'aria-label': o.label },
   o.text ? tx('boton-chico', o.text) : icon(ic, 22),
@@ -48,7 +49,7 @@ const hero = (o) => h('div', { style: `${HERO}padding:20px 20px 8px;display:flex
   h('div', `display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:${o.compact ? 4 : o.fig ? 30 : 6}px;position:relative;min-height:44px`, o.pill ? pill(o.pill, 'white') : h('span'), o.link && heroLink(o.link, o.linkHref)));
 // heroBig({ pill, hour, name, lines, fig, note, cancel }) — a booking with the hour as the first thing read.
 const heroBig = (o) => h('div', { style: `${HERO}padding:16px 20px ${o.cancel ? 4 : 16}px;display:flex;flex-direction:column;gap:5px`, 'data-c': 'tarjeta-principal' },
-  o.fig && fig(o.fig, { top: 46, w: o.figW || 160, right: -10, ...(o.figO || {}) }),
+  o.fig && fig(o.fig, { top: 14, w: o.figW || 150, right: -12, ...(o.figO || {}) }),
   h('div', 'position:relative;align-self:flex-start', pill(o.pill, 'white')),
   tx('hora-grande', o.hour, 'margin-top:6px;position:relative'), tx('titulo-seccion', o.name, 'position:relative'),
   (o.lines || []).map(([ic, t]) => heroLine(ic, t)),
