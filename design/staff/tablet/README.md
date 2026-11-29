@@ -1,7 +1,7 @@
-# Staff app on tablet: pending
+# Staff app on tablet: in progress
 
-Only the sign-in is drawn (`E-A14T-iniciar-sesion.dc.html`, follow-up 288). No other staff screen has a tablet board in Rosa Emma.
+The redesign (option 3) draws this folder for the first time. Follow-up 296 exported the sign-in and three reference boards: the trainer's agenda with the class list beside it (`E-I01T`), the administrator's day (`E-D01T`) and pending payments with the review beside them (`E-D02aT`). They are indexed in `canvas.json`.
 
-The app already adapts to a tablet in code, so these screens need a board in the redesign: client search with the client's file beside it, booking a class, choosing a plan, the trainer's agenda, roster and fault report, the nutritionist's agenda, the coordinator's contact list, freeze review, and pay with its statements.
+The app's code has no tablet layout for most staff screens today, so these boards propose one: list on the left, detail on the right. That proposal is an open decision in [`docs/design/redesign-coverage.md`](../../../docs/design/redesign-coverage.md).
 
-See section 6 of [`docs/design/audit-2026-11.md`](../../../docs/design/audit-2026-11.md).
+Still to draw, in batch 10: the 69 states listed in [`docs/design/redesign-coverage/staff-tablet.md`](../../../docs/design/redesign-coverage/staff-tablet.md).

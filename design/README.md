@@ -1,6 +1,6 @@
 # Designs: Emma Pilates Studio
 
-The approved designs of the client app, the staff app and the admin web, in the **Rosa Emma** system (approved by the owner on 2026-11-20). Every board is an HTML reference exported from Claude Design. It shows the intended look, copy and behaviour; it is not production code.
+The approved designs of the client app, the staff app and the admin web, in the **Rosa Emma** system (approved by the owner on 2026-11-20). The two apps are being redrawn in the **redesign** the owner approved on 2026-11-29 (option 3), batch by batch; the admin web stays in Rosa Emma. Every board is an HTML reference exported from Claude Design. It shows the intended look, copy and behaviour; it is not production code.
 
 **Never edit a board by hand.** A change goes through a prompt or a follow-up in [`docs/design/prompts/`](../docs/design/prompts/README.md), following the [`design-workflow`](../.agents/skills/design-workflow/SKILL.md) skill.
 
@@ -10,19 +10,27 @@ One folder per surface, then one per device.
 
 | Folder | What it holds | Boards | Board size |
 |---|---|---|---|
-| [`system/`](./system/) | The Rosa Emma system: `Sistema Rosa Emma.html`, `tokens.json`, `SYS-un-solo-margen.dc.html` and the checkers in `revisor/` | 2 pages | n/a |
-| [`client/phone/`](./client/phone/) | Client app on a phone, every screen and state | 181 | 390 × 844 (two web invitation pages at 1280 × 760) |
+| [`system/`](./system/) | The Rosa Emma system (`Sistema Rosa Emma.html`, `tokens.json`, `SYS-un-solo-margen.dc.html`), the redesign system for the apps (`SYS-rediseno-1` to `4`: foundations, components, states, the 36 rules), the illustrations (`ill/`, `ilustraciones-originales/`) and the checkers in `revisor/` | 6 pages | n/a |
+| [`client/phone/`](./client/phone/) | Client app on a phone, every screen and state | 184 | 390 × 844 (two web invitation pages at 1280 × 760) |
 | [`client/tablet/`](./client/tablet/) | Client app on a tablet, the main state of each screen | 27 | 834 × 1194; one landscape, one Android at 800 × 1280 |
-| [`staff/phone/`](./staff/phone/) | Staff app on a phone, every role | 170 | 390 × 844 |
-| [`staff/tablet/`](./staff/tablet/) | Staff app on a tablet: only the sign-in so far, see its [README](./staff/tablet/README.md) | 1 | 834 × 1194 |
+| [`staff/phone/`](./staff/phone/) | Staff app on a phone, every role | 172 | 390 × 844 |
+| [`staff/tablet/`](./staff/tablet/) | Staff app on a tablet: the sign-in and three reference boards so far, see its [README](./staff/tablet/README.md) | 4 | 834 × 1194 |
 | [`web/`](./web/) | Admin web | 283 | 1440 wide, with 48 boards at 420 |
 
-The owner will redesign every screen of both apps. Until those boards arrive, the ones here are the reference, and [`docs/design/audit-2026-11.md`](../docs/design/audit-2026-11.md) lists where they no longer match the apps.
+## The redesign of the apps
+
+The owner approved «option 3» as the visual direction for both apps on 2026-11-29. The boards are redrawn in batches, one follow-up each, starting with [296](../docs/design/prompts/followups/296-app-redesign-system-and-reference-boards.md). Until a board's batch arrives it stays in the earlier Rosa Emma look, so a folder holds both looks for a while.
+
+- [`docs/design/redesign-coverage.md`](../docs/design/redesign-coverage.md) says which boards are redrawn, which states of [`missing-boards-2026-11.md`](../docs/design/missing-boards-2026-11.md) are drawn, and the decisions left to the owner.
+- `system/SYS-rediseno-4-reglas.dc.html` holds the 36 rules every redrawn board meets; `system/revisor/rediseno.cjs` measures the ones a machine can measure, AA contrast included.
+- The boards are composed with the kit in [`docs/design/redesign/`](../docs/design/redesign/) (`kit/` the components, `boards/` one module per flow), published on a Claude Design canvas and exported from there. The kit is the source to change; the files here are still never edited by hand.
+- A redrawn folder carries an `ill/` folder with the illustrations its boards load. Keep it beside the boards.
+- [`docs/design/audit-2026-11.md`](../docs/design/audit-2026-11.md) lists where the boards not yet redrawn no longer match the apps.
 
 ## Opening a board
 
 - Open any `.html` file in a browser. Each folder carries the `support.js` its boards load and, where a board draws the logo, `emma-logo.png`. Keep them beside the boards.
-- `client/phone/`, `staff/phone/` and `web/` each have a `canvas.json` that lists every board with its title, position and section. A board that is not in `canvas.json` is an orphan: index it or remove it.
+- Every folder of boards has a `canvas.json` that lists every board with its title, position and section. A board that is not in `canvas.json` is an orphan: index it or remove it.
 - `support.js` and the `<x-dc>` wrapper are the design tool's runtime. Ignore them; the markup inside is the design. Styling is inline on every element, and `style-hover`, `style-focus` and `style-active` hold the pseudo-state styles.
 
 ## How boards are named
@@ -41,6 +49,8 @@ Staff area letters: `A` access and common states, `I` trainer, `N` nutritionist,
 Client screen numbers follow the screen index in [`docs/design/prompts/README.md`](../docs/design/prompts/README.md): `C01` sign-in and sign-up, `C02` home, `C03`–`C06` booking, `C08`–`C12` plans and payments, `C13`–`C15` evaluations, `C16` referrals, `C17` invoices, `C18` profile, `C19` notifications, `C20`–`C26` account.
 
 ## Rules that hold across the boards
+
+These are the Rosa Emma rules. A redrawn board follows the 36 rules of the redesign instead where they differ (the ground, the header, the tab bar); brand, copy and money formats are the same.
 
 - **Brand:** «Emma Pilates Studio». Only the Rosa Emma colours of `system/tokens.json`; the one hue outside the rosa family is Destructivo `#A04640`, for actions that end something.
 - **Type:** the 13 text styles of follow-up [285](../docs/design/prompts/followups/285-rosa-emma-type-scale.md), shared by the web and the apps. `system/revisor/revisar.cjs` checks a board against them and `cortes.cjs` finds clipped text.
