@@ -39,7 +39,7 @@ const reservas = screen({ tabs, on: 2, gap: 10, body: [P.title('Mis reservas'), 
 // --- Perfil -------------------------------------------------------------
 const perfil = screen({ tabs, on: 3, deco: 'plank', gap: 10, body: [P.title('Perfil'),
   h('div', 'display:flex;align-items:center;gap:14px;margin-top:4px', h('span', `width:68px;height:68px;border-radius:34px;background:${C.r600};color:${C.blanco};display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 0 0 4px ${C.blanco}`, tx('cifra', 'GT')),
-    h('div', 'display:flex;flex-direction:column;gap:2px;min-width:0', tx('titulo-bloque', 'Gilian Tejada'), tx('secundario', 'gilian@ejemplo.com'), tx('secundario', '+591 62300013'))),
+    h('div', 'display:flex;flex-direction:column;gap:2px;min-width:0', tx('titulo-bloque', 'Gilian Tejada'), tx('secundario', 'gilian@ejemplo.com'), tx('secundario', '🇧🇴 +591 62300013'))),
   P.smallBtn('Editar', 'pen'),
   P.planCard({ n: 35, of: 36, ey: 'Plan actual', name: 'Trimestral 36 clases', lines: ['Vence el mié 24 feb'], leaf: false, href: '#' }),
   P.sec('Tu plan'), P.menu([{ icon: 'leaf', label: 'Evaluación nutricional' }, { icon: 'heart', label: 'Invita a una amiga' }, { icon: 'doc', label: 'Facturas' }]),
