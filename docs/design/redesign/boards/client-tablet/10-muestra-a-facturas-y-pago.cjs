@@ -15,7 +15,7 @@ const K = require('../client-phone/30-planes-0-piezas.cjs');
 const { P, C, h, tx, tarea, conBarra, columna, mitades, grilla, paneles, ancha, elegida } = M;
 
 // --- 17T · Mis facturas with the chosen invoice beside the list ---------------------------------------------------------------------
-const fila = (date, amount, label, state, sel) => (sel ? elegida : (x) => x)(P.row({ icon: 'doc', title: label, sub: `${date} · ${amount}`, pill: [state, state === 'Pago anulado' ? 'danger' : 'outline'], href: '#', sel }));
+const fila = (date, amount, label, state, sel) => (sel ? elegida : (x) => x)(P.row({ icon: 'doc', title: label, sub: `${date} · ${amount.replace(' ', '\u00a0')}`, pill: [state, state === 'Pago anulado' ? 'danger' : 'outline'], href: '#', sel }));
 const listaFacturas = [V.datos(), P.sec('Tus facturas'),
   P.rows([fila('vie 27 nov', 'Bs 1.862', 'Trimestral 36 clases', 'En preparación'), fila('mar 27 oct', 'Bs 502', '8 clases', 'Lista', true), fila('sáb 26 sept', 'Bs 80', 'Clase suelta', 'Pago anulado')]),
   P.card(tx('secundario', V.NOTA), 'padding:12px 14px', { 'data-c': 'nota' })];

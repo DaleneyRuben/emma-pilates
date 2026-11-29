@@ -19,20 +19,13 @@ const cls = (top, type, trainer, state, sel) => ({ type, top, title: type, sub: 
 const reservar = T({ on: 1, gap: 14, body: [cols(
   [P.title('Reservar'), P.select('Sucursal: Achumani'),
     P.days([{ l: 'Hoy', n: 27 }, { l: 'sáb', n: 28 }, { l: 'dom', n: 29 }, { l: 'lun', n: 30, dot: 1 }, { l: 'mar', n: 1, on: 1 }, { l: 'mié', n: 2 }, { l: 'jue', n: 3 }]),
-    P.note('cal', `Esa semana te quedan ${P.b('3 clases')}`), P.chips(['Todas', 'Cadillac', 'Mat Pilates', 'Reformer Pilates'], 0, true),
+    P.note('cal', `Esa semana te quedan ${P.b('3 clases')}`), P.chips(['Todas', 'Cadillac', 'Mat Pilates', 'Barre', 'Reformer Pilates'], 0, true),
     P.sec('Martes 1 de diciembre', '10 clases'),
     P.rows([cls('09:00', 'Cadillac', 'Daniela Ortiz', '7 lugares'), cls('10:00', 'Reformer Pilates', 'Andrea Suárez', 'llena'), cls('11:00', 'Mat Pilates', 'Daniela Ortiz', '1', true), cls('12:00', 'Mat Pilates', 'Camila Rojas', '5 lugares'), cls('13:00', 'Reformer Pilates', 'Camila Rojas', '7 lugares'), cls('16:00', 'Cadillac', 'Andrea Suárez', '6 lugares'), cls('17:00', 'Mat Pilates', 'Andrea Suárez', '4 lugares')])],
   [h('div', 'height:66px'), panel([P.heroBig({ pill: 'Martes 1 de diciembre', hour: '11:00', name: 'Mat Pilates', lines: [['clock', '50 minutos · termina 11:50']], fig: 'side_w.png', figW: 130 }),
     S.facts([['Instructora', 'Daniela Ortiz'], ['Sucursal', 'Achumani'], ['Lugares', '1 de 8 libres'], ['Cancelas gratis hasta', 'mar 1 dic · 08:30']]),
     P.card([tx('titulo-fila', 'Sobre la clase'), tx('compacto', 'Pilates en colchoneta para fortalecer el centro, mejorar la postura y ganar movilidad, en grupos pequeños.')], 'padding:14px;display:flex;flex-direction:column;gap:6px'),
     P.btn('Reservar esta clase'), tx('compacto', 'Usarás 1 de tus 35 clases.', 'text-align:center')])])] });
-
-const reservas = T({ on: 2, gap: 14, body: [P.title('Mis reservas'), cols(
-  [P.sec('Próximas'), P.heroBig({ pill: 'Próxima · lun 30', hour: '09:00', name: 'Mat Pilates', lines: [['pin', 'Achumani · Daniela Ortiz']], fig: 'side_w.png', figW: 150, note: 'Cancelas gratis hasta el lun 30 nov a las 06:30.', cancel: 'Cancelar reserva' }),
-    P.sec('Después'), P.rows([{ type: 'Reformer Pilates', top: 'mié 2 dic · 18:30', title: 'Reformer Pilates', sub: 'Achumani · Camila Rojas', href: '#' }, { type: 'Mat Pilates', top: 'vie 4 dic · 09:00', title: 'Mat Pilates', sub: 'Achumani · Daniela Ortiz', href: '#' }]),
-    P.btn('Reservar otra clase', { kind: 'outline' })],
-  [P.sec('Historial'), P.rows([{ type: 'Reformer Pilates', top: 'mié 25 nov · 18:30', title: 'Reformer Pilates', sub: 'Achumani · Camila Rojas', pillBelow: ['Asististe'] }, { type: 'Mat Pilates', top: 'lun 23 nov · 09:00', title: 'Mat Pilates', sub: 'Achumani · Daniela Ortiz', pillBelow: ['Asististe'] }, { type: 'Mat Pilates', top: 'vie 20 nov · 09:00', title: 'Mat Pilates', sub: 'Achumani · Daniela Ortiz', pillBelow: ['Cancelada'] }, { type: 'Cadillac', top: 'mié 18 nov · 18:30', title: 'Cadillac', sub: 'Achumani · Andrea Suárez', pillBelow: ['Asististe'] }]),
-    P.link('Ver todo el historial')], '1.1fr 1fr')] });
 
 const perfil = T({ on: 3, deco: 'plank', gap: 14, body: [P.title('Perfil'), cols(
   [P.card([h('span', `width:84px;height:84px;border-radius:42px;background:${C.r600};color:${C.blanco};display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px ${C.r100}`, tx('cifra-grande', 'GT')), tx('titulo-seccion', 'Gilian Tejada', 'margin-top:6px'), tx('compacto', 'gilian@ejemplo.com'), tx('compacto', '+591 62300013'), h('div', 'margin-top:8px', P.smallBtn('Editar', 'pen'))], 'padding:22px 16px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center'),
@@ -51,6 +44,5 @@ module.exports = [
   board('01T-iniciar-sesion.dc.html', '01T Iniciar Sesión (Tablet).dc.html', '01T · Iniciar sesión', login),
   board('02T-inicio.dc.html', '02T Inicio (Tablet).dc.html', '02T · Inicio', inicio),
   board('03T-reservar.dc.html', '03T Reservar (Tablet).dc.html', '03T · Reservar con el detalle al lado', reservar),
-  board('05T-mis-reservas.dc.html', '05T Mis Reservas (Tablet).dc.html', '05T · Mis reservas', reservas),
   { ...board('18T-perfil.dc.html', '18T Perfil (Tablet).dc.html', '18T · Perfil', perfil), covers: ['CT-A-1'] },
 ];
