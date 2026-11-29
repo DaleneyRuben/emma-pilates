@@ -1,0 +1,67 @@
+// System boards of the redesign, part 2: every component with its variants, and the tablet rules.
+const { C, h, tx } = require('../../kit/base.cjs');
+const { cols, panel } = require('../../kit/shell.cjs');
+const P = require('../../kit/parts.cjs');
+const S = require('../../kit/states.cjs');
+const { page, block, grid, spec, stage, W } = require('./a-fundamentos.cjs').kit;
+
+const tabsOnly = (items, on) => h('div', `width:100%;max-width:390px;height:150px;position:relative;overflow:hidden;border-radius:20px;border:1px solid ${C.r200};background:${C.r50}`, P.tabBar(items.map(([i, l]) => [i, l]), on));
+const over = (kids, hh = 420) => h('div', `width:100%;max-width:390px;height:${hh}px;position:relative;overflow:hidden;border-radius:20px;border:1px solid ${C.r200};background:${C.r50}`, kids);
+
+const a = page('Componentes · estructura y listas', 'Cada pieza con sus variantes. Los tableros se arman solo con estas piezas; el revisor rediseno.cjs las reconoce por su nombre.', [
+  block('Encabezado', 'El mismo en todas las pantallas: título en serif arriba a la izquierda. La campana y el avatar van solo en el Inicio de cada app. Las pantallas que se abren encima llevan el botón de volver con el nombre de la pantalla anterior.', grid(3, [
+    spec('Inicio de clientas', stage([P.topHome({ date: 'Viernes 27 de noviembre', bell: '3', initials: 'GT' }), P.greeting('Hola, Gilian')], 170)),
+    spec('Pantalla de pestaña', stage([P.title('Reservar')], 170)),
+    spec('Pantalla de detalle', stage([P.title('Detalle de la clase', { back: 'Reservar' })], 170))])),
+  block('Tarjeta principal', 'Rosa profundo con degradado suave y texto blanco, para lo más importante de la pantalla. Máximo una por pantalla. La ilustración va a la derecha y se desvanece antes del texto: nunca lo cruza. Sus etiquetas son blancas con texto rosa profundo.', grid(3, [
+    spec('Próxima clase', stage([P.hero({ ey: 'Tu próxima clase · lun 30', title: '09:00 · Mat Pilates', lines: [['pin', 'Achumani · Daniela Ortiz']], fig: 'cobra_w.png', figO: { w: 200, bottom: 54, right: -46 }, pill: 'En 3 días', link: 'Ver mi reserva' })], null, { plain: true })),
+    spec('Reserva, con la hora primero', stage([P.heroBig({ pill: 'Próxima · lun 30', hour: '09:00', name: 'Mat Pilates', lines: [['pin', 'Achumani · Daniela Ortiz']], fig: 'side_w.png', figW: 168, note: 'Cancelas gratis hasta el dom 29 nov a las 09:00.', cancel: 'Cancelar reserva' })], null, { plain: true })),
+    spec('Cifra', stage([P.hero({ ey: 'Por confirmar · 3', title: 'Bs 1.428', big: true, link: 'Revisar', textW: 300 })], null, { plain: true }))])),
+  block('Botones', 'Un solo botón sólido por pantalla, para la acción principal. Las demás acciones son botón de contorno o enlace subrayado. Lo que termina algo nunca es el sólido: va en Destructivo y pide confirmación. Alto 52 px (44 el chico). Sin relieve.', grid(3, [
+    spec('Sólido · la acción principal', P.btn('Reservar una clase')), spec('Contorno · secundaria', P.btn('Reservar otra clase', { kind: 'outline' })), spec('Destructivo · termina algo', P.btn('Sí, cancelar reserva', { kind: 'danger' })),
+    spec('Sólido con icono', P.btn('Entrar con Face ID', { icon: 'face' })), spec('Desactivado', P.btn('Guardar asistencia', { kind: 'off' }), 'Contorno punteado; el motivo se escribe encima o debajo.'), spec('Ocupado', P.btn('Enviando', { busy: true })),
+    spec('Botón chico', P.smallBtn('Editar', 'pen')), spec('Enlace', P.link('Cancelar reserva', { center: false })), spec('Enlace destructivo', P.link('Cerrar sesión', { danger: true, center: false }))])),
+  block('Tarjeta, anillo y accesos', 'Tarjetas blancas con sombra leve para agrupar. El avance del plan va en un anillo que siempre dice de cuánto es el total. Cada dato una sola vez.', grid(3, [
+    spec('Plan con anillo', stage([P.planCard({ n: 35, of: 36, name: 'Trimestral 36 clases', lines: ['Esta semana te quedan 4', 'Vence el mié 24 feb'] })], null, { plain: true })),
+    spec('Plan resumido', stage([P.planCard({ n: 35, of: 36, size: 60, ringLabel: false, ey: 'Plan actual', name: 'Trimestral 36 clases', lines: ['35 de 36 · vence el mié 24 feb'], leaf: false })], null, { plain: true })),
+    spec('Accesos y cifras del día', stage([P.tiles([{ icon: 'leaf', label: 'Evaluación nutricional' }, { icon: 'heart', label: 'Invita a una amiga' }]), h('div', 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px', [P.statTile({ icon: 'money', figure: 'Bs 4.200', label: 'Sueldos', pill: ['2 por pagar'] }), P.statTile({ icon: 'lock', figure: 'Bs 850', label: 'Caja de hoy', pill: ['Al día'] })])], null, { plain: true }))])),
+  block('Fila de lista y miniatura', 'Listas verticales para todo lo que puede ser más de uno; nunca carrusel con puntos. Miniatura ilustrada por tipo de clase o disco con iniciales, el dato principal arriba (la hora, si es una clase), el detalle abajo, el estado a la derecha y la flecha solo si abre algo.', grid(3, [
+    spec('Clases · con lugares, llena y último lugar', stage([P.rows([{ type: 'Cadillac', top: '09:00', title: 'Cadillac', sub: 'Daniela Ortiz · 50 min', right: '7 lugares', href: '#' }, { type: 'Reformer Pilates', top: '10:00', title: 'Reformer Pilates', sub: 'Andrea Suárez · 50 min', pill: ['Llena'] }, { type: 'Mat Pilates', top: '11:00', title: 'Mat Pilates', sub: 'Daniela Ortiz · 50 min', pill: ['1 lugar', 'solid'], href: '#' }])], null, { plain: true })),
+    spec('Personas y montos (equipo)', stage([P.rows([{ initials: 'MP', title: 'Mariana Peña', sub: 'Paquete de 8 clases · hace 34 minutos', amount: 'Bs 476', href: '#' }, { initials: 'LF', title: 'Lucía Fernández', sub: '12.ª clase', chev: false, after: P.pair(['Vino', 'No vino'], 0) }])], null, { plain: true })),
+    spec('Menú y fila seleccionada (tablet)', stage([P.menu([{ icon: 'bell', label: 'Notificaciones', pill: ['3 sin leer', 'solid'] }, { icon: 'lock', label: 'Cambiar contraseña' }]), P.rows([{ type: 'Mat Pilates', top: '11:00', title: 'Mat Pilates', sub: 'Daniela Ortiz · 50 min', pill: ['1 lugar', 'solid'], sel: true, href: '#' }])], null, { plain: true }))])),
+  block('Etiqueta de estado', 'Los estados van en palabras y como etiqueta a la derecha, nunca entre paréntesis dentro del texto ni como fracción ambigua. Contorno para el estado neutro, relleno para lo que pide atención, blanca sobre la tarjeta principal.', h('div', 'display:flex;gap:10px;flex-wrap:wrap;align-items:center', [P.pill('Llena'), P.pill('Activo'), P.pill('Asististe'), P.pill('Cancelada'), P.pill('En lista de espera'), P.pill('1 lugar', 'solid'), P.pill('3 sin leer', 'solid'), P.pill('Por vencer', 'solid'), P.pill('Pago rechazado', 'danger'), h('span', `padding:8px;border-radius:12px;background:${C.r600}`, P.pill('En 3 días', 'white'))])),
+  block('Tira de días, filtros y selectores', 'Un solo color para «seleccionado» en toda la app: relleno rosa profundo con texto blanco. El punto bajo un día marca que ya hay una reserva (propuesta pendiente). Los avisos informativos son una línea con icono sobre blanco: nunca tienen forma ni sombra de botón.', grid(2, [
+    spec('Tira de días', stage([P.days([{ l: 'Hoy', n: 27 }, { l: 'sáb', n: 28 }, { l: 'dom', n: 29 }, { l: 'lun', n: 30, dot: 1 }, { l: 'mar', n: 1, on: 1 }, { l: 'mié', n: 2 }, { l: 'jue', n: 3 }])], null, { plain: true })),
+    spec('Tira con cuenta por día (equipo)', stage([P.days([{ l: 'Hoy', n: 27, c: 4, on: 1 }, { l: 'sáb', n: 28, c: 2 }, { l: 'dom', n: 29, c: '—' }, { l: 'lun', n: 30, c: 3 }, { l: 'mar', n: 1, c: 4 }, { l: 'mié', n: 2, c: 1 }, { l: 'jue', n: 3, c: 3 }])], null, { plain: true })),
+    spec('Filtros', stage([P.chips(['Todas', 'Cadillac', 'Mat Pilates', 'Reformer Pilates'], 0, true)], null, { plain: true })),
+    spec('Selector de dos opciones', stage([P.seg(['Próximas', 'Historial'])], null, { plain: true })),
+    spec('Selector de lista', stage([P.select('Sucursal: Achumani')], null, { plain: true })),
+    spec('Aviso informativo', stage([P.note('cal', `Esa semana te quedan ${P.b('3 clases')}`), P.note('alert', 'Tu pago fue rechazado. Sube el comprobante de nuevo.', { danger: true, action: 'Ver el motivo' })], null, { plain: true }))])),
+]);
+
+const b = page('Componentes · estados, hojas y barra', 'Toda pantalla tiene dibujados sus estados: cargando, error, vacío, y los avisos y hojas que el código muestra.', [
+  block('Hoja inferior, diálogo y aviso breve', 'La pantalla de atrás se cubre con un velo rosa profundo. En una hoja, la acción que termina algo va en Destructivo y la que conserva va como enlace. El aviso breve sale sobre la barra de pestañas.', grid(3, [
+    spec('Hoja inferior', over(S.sheet({ title: '¿Cancelar esta reserva?', text: 'La clase vuelve a tu plan.', body: S.facts([['Mat Pilates', 'lun 30 nov · 09:00'], ['Daniela Ortiz', 'Achumani']]), actions: [P.btn('Sí, cancelar reserva', { kind: 'danger' }), P.link('Volver')] }))),
+    spec('Diálogo', over(S.dialog({ title: '¿Cerrar sesión?', text: 'Tendrás que escribir tu correo y tu contraseña para volver a entrar.', actions: [P.btn('Cerrar sesión', { kind: 'danger' }), P.link('Cancelar')] }))),
+    spec('Aviso breve', over([P.tabBar(P.TABS.client.map(([i, l]) => [i, l]), 2), S.toast('Reserva confirmada', { bottom: 104 })]))])),
+  block('Campo de formulario', 'El botón va al final del formulario, no fijo abajo. El error de cada campo va debajo del campo, con icono y texto, en Destructivo.', grid(3, [
+    spec('En reposo', S.field({ label: 'Correo electrónico', placeholder: '' })), spec('Con foco', S.field({ label: 'Correo electrónico', value: 'gilian@ejemplo.com', focus: true })), spec('Con error', S.field({ label: 'Correo electrónico', value: 'gilian@', error: 'Escribe un correo electrónico válido.' })),
+    spec('Contraseña', S.field({ label: 'Contraseña', value: '••••••••', right: 'eye' })), spec('Con ayuda', S.field({ label: 'Código de una amiga', value: 'LUCIA', hint: 'Código de Lucía' })), spec('Texto largo', S.field({ label: 'Cuéntanos', placeholder: 'Escribe aquí', area: true })),
+    spec('Opción elegida', S.option('Una amiga', true)), spec('Opción sin elegir', S.option('Redes sociales', false)), spec('Casilla marcada', S.option('Necesito factura', true, { check: true }))])),
+  block('Vacío, cargando y error', 'Vacío: ilustración, una frase que explica y el botón del siguiente paso. Cargando: la forma de la pantalla en tonos rosa, nunca un anillo suelto. Error: qué pasó y cómo seguir, con el botón de reintentar donde el código lo tiene.', grid(3, [
+    spec('Vacío', stage([S.empty({ title: 'Aún no tienes reservas', text: 'Cuando reserves una clase, aparecerá aquí.', action: P.btn('Reservar una clase') })], null, { plain: true })),
+    spec('Cargando', stage([S.boneHero(150), S.boneList(3)], null, { plain: true })),
+    spec('Error', stage([S.error({ text: 'No pudimos cargar tus reservas.', retry: 'Reintentar' })], null, { plain: true }))])),
+  block('Barra de pestañas', 'Flotante, solo para navegar, con etiqueta en cada pestaña y la activa en un disco relleno. Debajo lleva un degradado para que el contenido no asome. No aparece en las pantallas de detalle que se abren encima. Tres o cuatro pestañas; los roles con cinco usan la misma barra con etiquetas de una palabra.', grid(3, [
+    spec('Clientas · 4 pestañas', tabsOnly(P.TABS.client, 0)), spec('Instructora · 3 pestañas', tabsOnly(P.TABS.trainer, 0)), spec('Administradora · 4 pestañas', tabsOnly(P.TABS.admin, 0))])),
+  block('Promociones', 'La única tira horizontal de la app: tarjetas compactas, la siguiente asomando y «1 de 3» en palabras. «Ver más» es una propuesta pendiente.', stage([S.pstrip([{ fig: 'reformer.png', figW: 150, figL: -40, figB: 20, ey: 'Promoción · 1 de 3', title: 'Trae a una amiga en diciembre', text: 'Su primera clase es gratis', more: 'Ver más' }, { fig: 'plank.png', figW: 62, figL: 5, figB: 6, ey: 'Promoción · 2 de 3', title: 'Plan anual', text: 'Dos meses de regalo' }])], null, { plain: true })),
+  block('Tablet', 'Desde 768 px de ancho. Dos columnas en lugar de estirar la pantalla del teléfono: lista a la izquierda y detalle a la derecha, o datos a la izquierda y opciones a la derecha. La selección queda marcada en la lista. Margen lateral de 32 px, 24 px entre columnas, barra de pestañas centrada de 460 px. Los avisos y errores que salen igual que en celular no se redibujan.',
+    h('div', `width:770px;box-sizing:border-box;padding:20px;border-radius:20px;border:1px solid ${C.r200};background:${C.r50}`, cols(
+      [P.sec('Martes 1 de diciembre', '10 clases'), P.rows([{ type: 'Cadillac', top: '09:00', title: 'Cadillac', sub: 'Daniela Ortiz · 50 min', right: '7 lugares', href: '#' }, { type: 'Mat Pilates', top: '11:00', title: 'Mat Pilates', sub: 'Daniela Ortiz · 50 min', pill: ['1 lugar', 'solid'], sel: true, href: '#' }, { type: 'Mat Pilates', top: '12:00', title: 'Mat Pilates', sub: 'Camila Rojas · 50 min', right: '5 lugares', href: '#' }])],
+      [panel([P.heroBig({ pill: 'Martes 1 de diciembre', hour: '11:00', name: 'Mat Pilates', lines: [['clock', '50 minutos · termina 11:50']], fig: 'side_w.png', figW: 140 }), P.btn('Reservar esta clase')])]))),
+]);
+
+module.exports = [
+  { file: 'SYS-rediseno-2-componentes.dc.html', title: 'Rediseño · 2 Componentes: estructura y listas', w: W, h: 3480, html: a, section: 'Sistema del rediseño' },
+  { file: 'SYS-rediseno-3-estados.dc.html', title: 'Rediseño · 3 Componentes: estados, hojas, barra y tablet', w: W, h: 3240, html: b, section: 'Sistema del rediseño' },
+];

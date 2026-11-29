@@ -11,7 +11,7 @@ const block = (title, note, kids, style = '') => h('section', `background:${C.bl
 const grid = (n, kids, gap = 20) => h('div', `display:grid;grid-template-columns:repeat(${n},minmax(0,1fr));gap:${gap}px;align-items:start`, kids);
 const spec = (label, kids, note) => h('div', 'display:flex;flex-direction:column;gap:10px;min-width:0', tx('etiqueta', label), kids, note && tx('secundario', note));
 // A piece of phone ground (390 wide) to show a component in its real context.
-const stage = (kids, hh, o = {}) => h('div', `width:${o.w || 390}px;${hh ? `height:${hh}px;` : ''}position:relative;overflow:hidden;box-sizing:border-box;padding:${o.pad ?? 16}px;border-radius:20px;border:1px solid ${C.r200};${o.plain ? `background:${C.r50};` : ground(o.w || 390, 844)}display:flex;flex-direction:column;gap:12px;color:${C.r600}`, kids);
+const stage = (kids, hh, o = {}) => h('div', `width:100%;max-width:${o.w || 390}px;${hh ? `height:${hh}px;` : ''}position:relative;overflow:hidden;box-sizing:border-box;padding:${o.pad ?? 16}px;border-radius:20px;border:1px solid ${C.r200};${o.plain ? `background:${C.r50};` : ground(o.w || 390, 844)}display:flex;flex-direction:column;gap:12px;color:${C.r600}`, kids);
 
 const swatch = (name, hex, use, dark) => h('div', 'display:flex;flex-direction:column;gap:8px', h('div', `height:84px;border-radius:16px;background:${hex};border:1px solid ${C.r200};display:flex;align-items:flex-end;padding:10px;box-sizing:border-box;color:${dark ? C.blanco : C.r600}`, dark !== null && tx('pastilla', hex)), tx('compacto-600', name), tx('secundario', use));
 const BRAND = [['Rubor', C.r200, 'Tono 200. Manchas del fondo, pista del anillo.', false], ['Rosa arcilla', C.r400, 'Tono 400. Bordes de controles y etiquetas.', false], ['Palo de rosa', C.r500, 'Tono 500. Solo detalles e iconos sobre blanco.', true], ['Rosa profundo', C.r600, 'Tono 600. Texto, tarjeta principal, botón sólido, seleccionado. Es el tono más oscuro.', true], ['Crema', C.crema, 'Superficies neutras.', false]];
@@ -43,5 +43,5 @@ const fundamentos = page('Fundamentos', 'Evolución de Rosa Emma para las dos ap
     grid(5, [['rama.png', 'Rama'], ['rama2.png', 'Rama 2'], ['rama3.png', 'Rama 3'], ['hojas.png', 'Hojas'], ['hojas_acuarela.png', 'Hojas en acuarela']].map(([f, n]) => spec(n, h('div', `height:150px;border-radius:16px;background:${C.r50};border:1px solid ${C.r100};display:flex;align-items:center;justify-content:center`, h('img', { src: `ill/${f}`, alt: n, style: 'max-width:80%;max-height:130px' })))), 14)]),
 ]);
 
-module.exports = [{ file: 'SYS-rediseno-1-fundamentos.dc.html', title: 'Rediseño · 1 Fundamentos', w: W, h: 3900, html: fundamentos, section: 'Sistema del rediseño' }];
+module.exports = [{ file: 'SYS-rediseno-1-fundamentos.dc.html', title: 'Rediseño · 1 Fundamentos', w: W, h: 4760, html: fundamentos, section: 'Sistema del rediseño' }];
 module.exports.kit = { page, block, grid, spec, stage, W, esc };
