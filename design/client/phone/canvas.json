@@ -589,7 +589,7 @@
    "y": 6476,
    "w": 390,
    "h": 844,
-   "title": "C13a · Evaluación · cargando y errores"
+   "title": "C13a · Evaluación · cargando"
   },
   "C13b-evaluacion-sin-plan.dc.html": {
    "x": 940,
@@ -624,7 +624,7 @@
    "y": 6476,
    "w": 390,
    "h": 844,
-   "title": "C13c · Evaluación · pagada sin comprobante"
+   "title": "C13c · Evaluación · pago en revisión, falta el comprobante"
   },
   "C13e-evaluacion-pago-en-revision.dc.html": {
    "x": 3290,
@@ -659,7 +659,7 @@
    "y": 6476,
    "w": 390,
    "h": 844,
-   "title": "C15 · Evaluación · varias citas y anteriores"
+   "title": "C15 · Evaluación · varias citas"
   },
   "C13v-evaluacion-mover.dc.html": {
    "x": 5640,
@@ -708,7 +708,7 @@
    "y": 6476,
    "w": 390,
    "h": 844,
-   "title": "C14c · Confirma tu cita · comprobante listo y error"
+   "title": "C14c · Confirma tu cita · comprobante listo"
   },
   "C18-perfil.dc.html": {
    "x": 0,
@@ -806,7 +806,7 @@
    "y": 8020,
    "w": 390,
    "h": 844,
-   "title": "C16 · Invita a una amiga"
+   "title": "C16 · Invita a una amiga · código activo (sin la lista de invitadas)"
   },
   "C16b-invita-sin-invitadas.dc.html": {
    "x": 6580,
@@ -1142,14 +1142,14 @@
    "y": 11108,
    "w": 390,
    "h": 844,
-   "title": "C16g Invita a una amiga · hoja nativa para compartir"
+   "title": "C16g · Invita a una amiga · hoja del sistema para compartir (ilustrativa)"
   },
   "C16h-invita-sin-plan-activo.dc.html": {
    "x": 9400,
    "y": 11108,
    "w": 390,
    "h": 844,
-   "title": "C16h Invita a una amiga · sin plan pagado activo"
+   "title": "C16h · Invita a una amiga · sin plan pagado activo"
   },
   "C16s-invita-a-una-amiga-abajo.dc.html": {
    "x": 9870,
@@ -2781,6 +2781,321 @@
    "w": 390,
    "h": 844,
    "title": "C17j · Factura · no se pudo descargar"
+  },
+  "C13a2-evaluacion-error-al-cargar.dc.html": {
+   "x": 0,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C13a2 · Evaluación · no se pudieron cargar tus evaluaciones"
+  },
+  "C13a3-evaluacion-error-en-horarios.dc.html": {
+   "x": 470,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C13a3 · Evaluación · no se pudieron cargar los horarios"
+  },
+  "C13o-evaluacion-cuesta-con-tu-plan.dc.html": {
+   "x": 940,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C13o · Evaluación · el plan no incluye la evaluación"
+  },
+  "C13o2-evaluacion-gratis-desde-otra-fecha.dc.html": {
+   "x": 1410,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C13o2 · Evaluación · gratis desde el próximo plan, precio bajo cada hora"
+  },
+  "C13m-evaluacion-horarios-mezclados.dc.html": {
+   "x": 1880,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C13m · Evaluación · sucursales, nutricionistas y precios mezclados"
+  },
+  "C13m2-evaluacion-un-horario.dc.html": {
+   "x": 2350,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C13m2 · Evaluación · horarios mezclados, un horario ese día"
+  },
+  "C13n2-evaluacion-anteriores-etiquetas.dc.html": {
+   "x": 2820,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C13n2 · Evaluación · «Anteriores» con No asistió, Pago en revisión y Pago rechazado"
+  },
+  "C13f2-evaluacion-pagada-sin-botones.dc.html": {
+   "x": 3290,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C13f2 · Evaluación · pagada, dentro de las últimas 3 horas"
+  },
+  "C13f3-evaluacion-pagada-solo-cancelar.dc.html": {
+   "x": 3760,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C13f3 · Evaluación · pagada, se puede cancelar pero no cambiar de fecha"
+  },
+  "C13e2-evaluacion-no-se-pudo-cancelar.dc.html": {
+   "x": 4230,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C13e2 · Evaluación · falló la cancelación"
+  },
+  "C13e3-evaluacion-no-se-adjunto-el-comprobante.dc.html": {
+   "x": 4700,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C13e3 · Evaluación · falló la subida del comprobante"
+  },
+  "C13t-evaluacion-aviso-confirmada.dc.html": {
+   "x": 5170,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C13t · Evaluación · aviso «Evaluación confirmada»"
+  },
+  "C13t2-evaluacion-aviso-comprobante-enviado.dc.html": {
+   "x": 5640,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C13t2 · Evaluación · aviso «Comprobante enviado»"
+  },
+  "C13t3-evaluacion-aviso-reprogramada.dc.html": {
+   "x": 6110,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C13t3 · Evaluación · aviso «Evaluación reprogramada»"
+  },
+  "C13k-evaluacion-otra-sin-plan.dc.html": {
+   "x": 6580,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C13k · Evaluación · «¿Otra evaluación?» sin plan que la cubra"
+  },
+  "C13k2-evaluacion-otra-ver-mas-dias.dc.html": {
+   "x": 7050,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C13k2 · Evaluación · «¿Otra evaluación?» con «Ver más días» abierto"
+  },
+  "C13k3-evaluacion-otra-error-en-horarios.dc.html": {
+   "x": 7520,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C13k3 · Evaluación · «¿Otra evaluación?» no pudo cargar los horarios"
+  },
+  "C13k4-evaluacion-otra-mes-usado.dc.html": {
+   "x": 7990,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C13k4 · Evaluación · «¿Otra evaluación?» con el mes usado y sin horarios"
+  },
+  "C13k5-evaluacion-otra-horarios-distintos.dc.html": {
+   "x": 8460,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C13k5 · Evaluación · «¿Otra evaluación?» con tres horarios distintos"
+  },
+  "C13v2-evaluacion-mover-horario-ocupado.dc.html": {
+   "x": 8930,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C13v2 · Evaluación · mover: horario ocupado"
+  },
+  "C13v3-evaluacion-mover-horario-cerrado.dc.html": {
+   "x": 9400,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C13v3 · Evaluación · mover: horario cerrado"
+  },
+  "C13v4-evaluacion-mover-ya-pagada.dc.html": {
+   "x": 9870,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C13v4 · Evaluación · mover: ya pagada"
+  },
+  "C13v5-evaluacion-mover-error.dc.html": {
+   "x": 10340,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C13v5 · Evaluación · mover: falló"
+  },
+  "C13g2-evaluacion-turno-liberado-elige.dc.html": {
+   "x": 10810,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C13g2 · Evaluación · turno liberado, elige el nuevo horario"
+  },
+  "C14c2-confirma-tu-cita-horario-ocupado.dc.html": {
+   "x": 11280,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C14c2 · Confirma tu cita · pagada, ese horario ya no está disponible · al final de la página"
+  },
+  "C14u-confirma-tu-cita-subiendo.dc.html": {
+   "x": 11750,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C14u · Confirma tu cita · subiendo el comprobante"
+  },
+  "C14q-confirma-tu-cita-qr-error.dc.html": {
+   "x": 12220,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C14q · Confirma tu cita · no se pudo cargar el QR · al final de la página"
+  },
+  "C14e1-confirma-tu-cita-mes-reservado.dc.html": {
+   "x": 12690,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C14e1 · Confirma tu cita · gratis: ya tiene una ese mes"
+  },
+  "C14e2-confirma-tu-cita-horario-cerrado.dc.html": {
+   "x": 13160,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C14e2 · Confirma tu cita · gratis: el horario cerró"
+  },
+  "C14e3-confirma-tu-cita-sin-plan.dc.html": {
+   "x": 13630,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C14e3 · Confirma tu cita · gratis: sin plan activo"
+  },
+  "C14e4-confirma-tu-cita-error.dc.html": {
+   "x": 14100,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C14e4 · Confirma tu cita · gratis: falló la reserva"
+  },
+  "C14f1-confirma-tu-cita-pago-pendiente.dc.html": {
+   "x": 14570,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C14f1 · Confirma tu cita · pagada: ya tiene un pago pendiente · al final de la página"
+  },
+  "C14f2-confirma-tu-cita-fallo-la-subida.dc.html": {
+   "x": 15040,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C14f2 · Confirma tu cita · pagada: falló la subida · al final de la página"
+  },
+  "C14f3-confirma-tu-cita-reservada-sin-comprobante.dc.html": {
+   "x": 15510,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C14f3 · Confirma tu cita · pagada: reservada, sin comprobante · al final de la página"
+  },
+  "C15s-evaluaciones-varias-abajo.dc.html": {
+   "x": 15980,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C15s · Evaluación · varias citas, «¿Otra evaluación?» y «Anteriores»"
+  },
+  "C15c2-evaluacion-hoja-comprobante-subiendo.dc.html": {
+   "x": 16450,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C15c2 · Hoja «Sube tu comprobante» · subiendo"
+  },
+  "C16l-invita-cargando.dc.html": {
+   "x": 16920,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C16l · Invita a una amiga · cargando"
+  },
+  "C16l2-invita-error-al-cargar.dc.html": {
+   "x": 17390,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C16l2 · Invita a una amiga · no se pudieron cargar tus invitaciones"
+  },
+  "C16k-codigo-copiado.dc.html": {
+   "x": 17860,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C16k · Invita a una amiga · aviso «Código copiado»"
+  },
+  "C16f2-codigo-cambiado-hace-poco.dc.html": {
+   "x": 18330,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C16f2 · Invita a una amiga · código cambiado hace menos de 30 días"
+  },
+  "C16c2-codigo-no-permitido.dc.html": {
+   "x": 18800,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C16c2 · Hoja «Editar tu código» · no permitido"
+  },
+  "C16c3-codigo-actual.dc.html": {
+   "x": 19270,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C16c3 · Hoja «Editar tu código» · es tu código actual (al abrirla)"
+  },
+  "C16c4-codigo-formato.dc.html": {
+   "x": 19740,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C16c4 · Hoja «Editar tu código» · demasiado corto"
+  },
+  "C16c5-codigo-muy-pronto.dc.html": {
+   "x": 20210,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C16c5 · Hoja «Editar tu código» · el servidor lo rechazó: cambiado hace poco"
+  },
+  "C16c6-codigo-error-al-guardar.dc.html": {
+   "x": 20680,
+   "y": 23460,
+   "w": 390,
+   "h": 844,
+   "title": "C16c6 · Hoja «Editar tu código» · error al guardar"
   }
  },
  "order": [
@@ -3179,7 +3494,52 @@
   "C17c7-factura-pago-anulado.dc.html",
   "C17c8-factura-guardada-en-descargas.dc.html",
   "C17c9-factura-guardada.dc.html",
-  "C17j-factura-descarga-fallida.dc.html"
+  "C17j-factura-descarga-fallida.dc.html",
+  "C13a2-evaluacion-error-al-cargar.dc.html",
+  "C13a3-evaluacion-error-en-horarios.dc.html",
+  "C13o-evaluacion-cuesta-con-tu-plan.dc.html",
+  "C13o2-evaluacion-gratis-desde-otra-fecha.dc.html",
+  "C13m-evaluacion-horarios-mezclados.dc.html",
+  "C13m2-evaluacion-un-horario.dc.html",
+  "C13n2-evaluacion-anteriores-etiquetas.dc.html",
+  "C13f2-evaluacion-pagada-sin-botones.dc.html",
+  "C13f3-evaluacion-pagada-solo-cancelar.dc.html",
+  "C13e2-evaluacion-no-se-pudo-cancelar.dc.html",
+  "C13e3-evaluacion-no-se-adjunto-el-comprobante.dc.html",
+  "C13t-evaluacion-aviso-confirmada.dc.html",
+  "C13t2-evaluacion-aviso-comprobante-enviado.dc.html",
+  "C13t3-evaluacion-aviso-reprogramada.dc.html",
+  "C13k-evaluacion-otra-sin-plan.dc.html",
+  "C13k2-evaluacion-otra-ver-mas-dias.dc.html",
+  "C13k3-evaluacion-otra-error-en-horarios.dc.html",
+  "C13k4-evaluacion-otra-mes-usado.dc.html",
+  "C13k5-evaluacion-otra-horarios-distintos.dc.html",
+  "C13v2-evaluacion-mover-horario-ocupado.dc.html",
+  "C13v3-evaluacion-mover-horario-cerrado.dc.html",
+  "C13v4-evaluacion-mover-ya-pagada.dc.html",
+  "C13v5-evaluacion-mover-error.dc.html",
+  "C13g2-evaluacion-turno-liberado-elige.dc.html",
+  "C14c2-confirma-tu-cita-horario-ocupado.dc.html",
+  "C14u-confirma-tu-cita-subiendo.dc.html",
+  "C14q-confirma-tu-cita-qr-error.dc.html",
+  "C14e1-confirma-tu-cita-mes-reservado.dc.html",
+  "C14e2-confirma-tu-cita-horario-cerrado.dc.html",
+  "C14e3-confirma-tu-cita-sin-plan.dc.html",
+  "C14e4-confirma-tu-cita-error.dc.html",
+  "C14f1-confirma-tu-cita-pago-pendiente.dc.html",
+  "C14f2-confirma-tu-cita-fallo-la-subida.dc.html",
+  "C14f3-confirma-tu-cita-reservada-sin-comprobante.dc.html",
+  "C15s-evaluaciones-varias-abajo.dc.html",
+  "C15c2-evaluacion-hoja-comprobante-subiendo.dc.html",
+  "C16l-invita-cargando.dc.html",
+  "C16l2-invita-error-al-cargar.dc.html",
+  "C16k-codigo-copiado.dc.html",
+  "C16f2-codigo-cambiado-hace-poco.dc.html",
+  "C16c2-codigo-no-permitido.dc.html",
+  "C16c3-codigo-actual.dc.html",
+  "C16c4-codigo-formato.dc.html",
+  "C16c5-codigo-muy-pronto.dc.html",
+  "C16c6-codigo-error-al-guardar.dc.html"
  ],
  "notes": {
   "n-inicio": {
@@ -3282,7 +3642,7 @@
   },
   "n-rediseno-nuevos": {
    "x": 0,
-   "y": 21636,
+   "y": 23180,
    "text": "Rediseño · tableros nuevos",
    "kind": "title1",
    "maxW": 3000
