@@ -23,7 +23,8 @@ module.exports = [
   // --- avisos en el pie tras un rechazo ---
   board('C04k2-detalle-plan-aun-no-empieza.dc.html', 'C04k2 · Detalle · el plan aún no empieza (con fecha)', rechazo('Podrás reservar a partir del lun 7 dic.'), ['CP-B-23']),
   board('C04k3-detalle-plan-aun-no-empieza-sin-fecha.dc.html', 'C04k3 · Detalle · el plan aún no empieza (sin fecha)', rechazo('Tu plan todavía no empieza: podrás reservar desde su fecha de inicio.'), ['CP-B-24']),
-  board('C04k4-detalle-rechazo-plan-congelado.dc.html', 'C04k4 · Detalle · rechazo por plan congelado (sin fecha dice «Tu plan está congelado en esa fecha.»)', rechazo('Tu plan está congelado hasta el jue 3 dic.'), ['CP-B-25']),
+  board('C04k4-detalle-rechazo-plan-congelado.dc.html', 'C04k4 · Detalle · rechazo por plan congelado (con fecha)', rechazo('Tu plan está congelado hasta el jue 3 dic.'), ['CP-B-25']),
+  board('C04k4b-detalle-rechazo-plan-congelado-sin-fecha.dc.html', 'C04k4b · Detalle · rechazo por plan congelado (sin fecha)', rechazo('Tu plan está congelado en esa fecha.'), ['CP-B-25']),
   board('C04k5-detalle-invitada-ultimo-lugar.dc.html', 'C04k5 · Detalle · una invitada no toma el último lugar', rechazo('Un pase de invitada no puede tomar el último lugar.', { places: 'Último lugar', week: null, line: 'Es tu clase gratis de invitada' }), ['CP-B-26']),
   board('C04k6-detalle-pase-de-invitada-usado.dc.html', 'C04k6 · Detalle · el pase de invitada ya se usó', rechazo('Tu pase de invitada ya se usó.', { week: null, line: 'Es tu clase gratis de invitada' }), ['CP-B-27']),
   board('C04k7-detalle-ya-tienes-reserva-en-esta-clase.dc.html', 'C04k7 · Detalle · ya tenía una reserva en esta clase', rechazo('Ya tienes una reserva en esta clase.'), ['CP-B-28']),

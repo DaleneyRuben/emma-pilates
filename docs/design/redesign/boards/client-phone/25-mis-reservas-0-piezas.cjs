@@ -23,8 +23,8 @@ const next = (o = {}) => P.heroBig({ pill: `Próxima · ${o.day || 'lun 30'}`, h
   fig: 'side_w.png', figW: 150, note: o.note, cancel: o.action, cancelHref: o.href });
 const nextRef = (o = {}) => next({ note: 'Cancelas gratis hasta el dom 29 nov a las 09:00.', action: 'Cancelar reserva', href: L.cancelar, ...o });
 
-// A following booking as a list row: date and hour first, the class, then «branch · trainer».
-const bk = (top, type, trainer, o = {}) => ({ type, top, title: type, sub: o.sub || `Achumani · ${trainer}`, href: o.href === undefined ? '#' : o.href, ...(o.pill ? { pillBelow: [o.pill] } : {}) });
+// A following booking as a list row: date and hour first, the class, then «trainer · branch» in the code's order.
+const bk = (top, type, trainer, o = {}) => ({ type, top, title: type, sub: o.sub || `${trainer} · Achumani`, href: o.href === undefined ? '#' : o.href, ...(o.pill ? { pillBelow: [o.pill] } : {}) });
 // The same row with its action as a text link under it, when that action is the board's subject.
 const linked = (r, text, href) => h('div', 'display:flex;flex-direction:column', P.row({ ...r, href: undefined, chev: false }),
   h('a', { style: `display:inline-flex;align-items:center;min-height:44px;margin:-8px 0 0 70px;align-self:flex-start;color:${C.r600}`, href: href || '#' }, tx('enlace-secundario', text)));

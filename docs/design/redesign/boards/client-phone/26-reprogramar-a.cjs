@@ -8,7 +8,7 @@ const board = K.board('Reprogramar');
 
 const pantalla = (body) => screen({ deco: 'none', gap: 10, body: [P.title('Reprogramar clase', { back: 'Mis reservas', href: L.reservas }), body] });
 // «Tu reserva actual»: «Se reemplaza» shows only when there is a class to change to.
-const actual = (o = {}) => [P.sec('Tu reserva actual'), P.rows([{ type: o.type || 'Reformer Pilates', top: o.top || 'Hoy · 19:00', title: o.type || 'Reformer Pilates', sub: o.sub || '19:00 – 20:00 · Daniela Ortiz', ...(o.replaced === false ? {} : { pillBelow: ['Se reemplaza'] }) }])];
+const actual = (o = {}) => [P.sec('Tu reserva actual'), P.rows([{ type: o.type || 'Reformer Pilates', top: o.top || 'Hoy · 19:00', title: o.type || 'Reformer Pilates', sub: o.sub || '19:00 – 19:50 · Daniela Ortiz', ...(o.replaced === false ? {} : { pillBelow: ['Se reemplaza'] }) }])];
 // One alternative: the hour first, the class, «trainer · N de M lugares» (the code's words), and the radio.
 const radio = (on) => h('span', { style: `width:24px;height:24px;border-radius:12px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;${on ? `background:${C.blanco};color:${C.r600}` : `border:1.5px solid ${C.r500}`}`, 'aria-hidden': 'true' }, on && icon('check', 14));
 const opt = (top, type, detail, on) => ({ type, top, title: type, sub: detail, sel: on, href: on ? 'C06-reprogramar.dc.html' : 'C06-reprogramar.dc.html', chev: false, after: radio(on) });
@@ -25,7 +25,7 @@ const cargando = pantalla([actual({ replaced: false }), h('div', { style: 'displ
 const error = pantalla([actual({ replaced: false }), S.error({ icon: 'alert', text: 'No pudimos cargar las clases del día.', retry: 'Reintentar', retryKind: 'solid' })]);
 const rechazo = (text) => elegir({ on: 1, failure: text });
 // The booking is tomorrow's (still inside the 24 h window): its date leads the row; the list's title stays «de hoy» in the code.
-const otroDia = elegir({ list: SAB, hour: '09:00', actual: { type: 'Mat Pilates', top: 'sáb 28 nov · 09:00', sub: '09:00 – 10:00 · Daniela Ortiz' } });
+const otroDia = elegir({ list: SAB, hour: '09:00', actual: { type: 'Mat Pilates', top: 'sáb 28 nov · 09:00', sub: '09:00 – 09:50 · Daniela Ortiz' } });
 
 module.exports = [
   board('C06-reprogramar.dc.html', 'C06 · Reprogramar · clase elegida', elegir({ on: 1 })),
