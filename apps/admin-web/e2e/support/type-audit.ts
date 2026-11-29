@@ -7,7 +7,7 @@ import {
 
 /**
  * Follow-up 285's checker for the running admin web: the rules of
- * design/v3/sistema/revisor/revisar.cjs (which measures the boards), applied
+ * design/system/revisor/revisar.cjs (which measures the boards), applied
  * to every visible text node of a page.
  */
 

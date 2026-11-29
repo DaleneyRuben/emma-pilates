@@ -1,6 +1,6 @@
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 
-// The v2 staff tab bar's line icons (design/v2/equipo, follow-up 225 §8).
+// The v2 staff tab bar's line icons (design/staff/phone, follow-up 225 §8).
 const shapes = {
   agenda: (
     <>

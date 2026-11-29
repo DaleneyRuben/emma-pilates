@@ -13,7 +13,7 @@ import { Sidebar } from "./rail/sidebar";
 import { BranchCell, TopBar } from "./top-bar";
 import { useIsNarrowViewport } from "./use-media-query";
 
-// Rosa Emma (design/v3/admin): the Rosa profundo sidebar on the left, the
+// Rosa Emma (design/web): the Rosa profundo sidebar on the left, the
 // Rubor band with the top bar over the page header, and the page on 100
 // (each page's header draws its destination's tabs); at phone width the
 // sidebar becomes the menu drawer of a Rosa profundo top bar and the Branch

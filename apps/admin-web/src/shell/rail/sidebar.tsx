@@ -1,7 +1,7 @@
 import { NavRow } from "./nav-row";
 import { useRail } from "./use-rail";
 
-// Rosa Emma (design/v3/admin, every page): a 232 px Rosa profundo sidebar
+// Rosa Emma (design/web, every page): a 232 px Rosa profundo sidebar
 // with «Emma Pilates Studio» in Lora and the nine destinations in white.
 export function Sidebar() {
   const { destinations, place, destinationCount } = useRail();

@@ -1,6 +1,6 @@
 # Follow-up — Stale copy found by the 2026-11 design audit
 
-Targets: Client `design/v3/cliente/` C13c, C13v, C16b, C16f, C25b; Staff `design/v3/equipo/` E-D26, E-F01, E-F03, E-F05, E-F23, E-F24, E-F28, E-F29, E-F30, E-M01, E-M03, E-M04, E-I01, E-I02, E-R02 and the title of E-F07 in `design/v3/equipo/canvas.json`.
+Targets: Client `design/client/phone/` C13c, C13v, C16b, C16f, C25b; Staff `design/staff/phone/` E-D26, E-F01, E-F03, E-F05, E-F23, E-F24, E-F28, E-F29, E-F30, E-M01, E-M03, E-M04, E-I01, E-I02, E-R02 and the title of E-F07 in `design/staff/phone/canvas.json`.
 
 Written on 2026-11-28 after the audit in [`docs/design/audit-2026-11.md`](../../audit-2026-11.md). Each board below shows a text or a state the apps on main no longer show, and every change was already approved by the owner where it was built. This follow-up only brings those words up to date. It takes no visual decision: nothing moves, nothing is restyled, and no board is added.
 

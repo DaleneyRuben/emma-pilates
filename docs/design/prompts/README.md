@@ -1,6 +1,8 @@
 # Design prompts index
 
-Prompts fed to the design-generation tool to produce the screens in `../../../design/`. Start with [`00-design-system.md`](./00-design-system.md) — every other prompt references it by name.
+Prompts fed to the design-generation tool to produce the screens in `../../../design/`.
+
+> **Paths changed on 2026-11-28.** `design/` now holds only the current boards, in `system/`, `client/phone/`, `client/tablet/`, `staff/phone/`, `staff/tablet/` and `web/`; the old palette files and `v2/` were deleted. Sent prompts and follow-ups are frozen, so they and the status notes below still name `design/v2/…`, `design/v3/…` and the loose root files. The mapping from old paths to new ones is in [`design/README.md`](../../../design/README.md#history). Start with [`00-design-system.md`](./00-design-system.md) — every other prompt references it by name.
 
 For fixes to **already-generated** screens, use [`followups/`](./followups/) instead of editing the original screen prompt — each follow-up is a short delta meant to be sent as the next message in the existing design session, so only the affected screen(s) regenerate. Only write/edit a full prompt file directly for a screen that hasn't been generated yet.
 

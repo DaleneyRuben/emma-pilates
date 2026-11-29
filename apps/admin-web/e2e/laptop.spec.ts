@@ -81,7 +81,7 @@ test.describe("the drawn widths", () => {
     await signIn(page, `/horario?week=${monday}`);
     await expect(sidebar(page)).toBeVisible();
     await fullType(page);
-    // Rosa Emma (design/v3/admin): a 232 px Rosa profundo sidebar.
+    // Rosa Emma (design/web): a 232 px Rosa profundo sidebar.
     expect((await sidebar(page).boundingBox())?.width).toBe(232);
 
     await page.setViewportSize({ width: 420, height: 860 });

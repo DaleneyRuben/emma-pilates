@@ -36,7 +36,7 @@ export type AdminPath =
   | "/ajustes/qr-del-estudio";
 
 export type NavigationItem = {
-  /** The tab's or view's label, as the boards in design/v2/admin draw it. */
+  /** The tab's or view's label, as the boards in design/web draw it. */
   label: string;
   to: AdminPath;
   /**
