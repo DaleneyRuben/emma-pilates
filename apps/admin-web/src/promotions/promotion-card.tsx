@@ -24,7 +24,7 @@ export type HandleState = {
 };
 
 /**
- * AW17 card (design/README.md → Drag to reorder): a six-dot handle on the
+ * AW17 card (design/web, RW-promos boards; drag to reorder): a six-dot handle on the
  * left edge, the carousel position in a 26 px badge, the 16:9 thumbnail
  * first (read from the private route with the session cookie, never
  * cached), the headline and window, and the derived state (follow-up 39).

@@ -30,7 +30,7 @@ The owner will redesign every screen of both apps. Until those boards arrive, th
 | Folder | Pattern | Example |
 |---|---|---|
 | `client/phone/` | `C` + screen number + state letter, then a Spanish slug | `C04c-detalle-sin-plan.dc.html` |
-| `client/phone/` | `CW` web invitation pages, `CP` permission sheet | `CW01-invitacion-web.dc.html` |
+| `client/phone/` | `CW` the three invitation link pages (phone, Android, computer), `CP` permission sheet | `CW01-invitacion-web.dc.html` |
 | `client/tablet/` | Screen number + `T`, then the screen name | `03T Reservar (Tablet).dc.html` |
 | `staff/phone/` | `E-` + area letter + number; the title is in `canvas.json` | `E-D01.dc.html` |
 | `staff/tablet/` | The phone board's name + `T` | `E-A14T-iniciar-sesion.dc.html` |

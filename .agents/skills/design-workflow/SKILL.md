@@ -9,7 +9,7 @@ This workflow is independent of the design-generation tool or AI assistant being
 
 ## The one rule
 
-**Never modify anything under `design/`.** Not the `.dc.html` screens, not the system in `design/system/`, and not `design/README.md`. They are exported generated artifacts.
+**Never modify anything under `design/`.** Not the `.dc.html` screens, not their `canvas.json`, and not the system in `design/system/`. They are exported generated artifacts. Only the two folder guides, `design/README.md` and `design/staff/tablet/README.md`, are written by hand.
 
 That includes:
 

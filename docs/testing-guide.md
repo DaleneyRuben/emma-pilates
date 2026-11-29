@@ -12149,7 +12149,7 @@ J. **Phones from PR #372.** A phone that turned biometrics on before this
 ## Test 196: the Client app on iPad and Android tablets (follow-up 289)
 
 The owner's tablet layouts for every Client screen (2026-11-24, boards
-`design/01T`–`25T`, `design/README.md` «Client app on tablet»). The app now
+`design/client/tablet/`, follow-up 289). The app now
 runs as a tablet app: `ios.supportsTablet` is on, the iPad turns to every
 orientation, and an Android tablet (shorter side 600 dp or more) lifts the
 manifest's portrait lock at launch through `expo-screen-orientation`. Phones

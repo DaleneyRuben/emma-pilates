@@ -11,7 +11,7 @@ export const Sheet = SheetPrimitive.Root;
 export const SheetTrigger = SheetPrimitive.Trigger;
 export const SheetClose = SheetPrimitive.Close;
 
-// design/README.md, side-panel header (and follow-up 21's viewer): a 30px
+// Side-panel header (the boards in design/web, and follow-up 21's viewer): a 30px
 // square, 1px Borde on Superficie, whose border turns Palo de rosa on hover.
 export const closeButtonClass =
   "inline-flex size-[40px] items-center justify-center rounded-panel bg-superficie-hundida text-texto hover:bg-rosa-200 focus-visible:shadow-foco";
