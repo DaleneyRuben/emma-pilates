@@ -8,13 +8,15 @@ const YA = 'C04p-detalle-ya-reservada.dc.html';
 const mia = (o = {}, d = {}) => detalle({ places: '4 de 12 libres', week: 'Te quedan 2 clases esta semana', ...d, foot: reservada(o) });
 // ConfirmationSheet from the detail: the question, the confirmation (it ends the booking: Destructivo) and «Volver»; no data rows.
 const hoja = S.sheet({ title: '¿Cancelar esta reserva?', actions: [P.btn('Sí, cancelar reserva', { kind: 'danger' }), P.link('Volver', { href: YA })] });
-const DOM = { day: 'Domingo 29 de noviembre', cancel: 'sáb 28 nov · 11:00' };
-const SAB = { day: 'Sábado 28 de noviembre', cancel: 'vie 27 nov · 11:00' };
+// The cancellation window is 2 h 30 and today is vie 27 nov, 09:41: the limit falls tomorrow for a class tomorrow at 11:00,
+// today for a class today at 18:00, and an 11:00 class today is already inside the window.
+const MAN = { day: 'Sábado 28 de noviembre', cancel: 'sáb 28 nov · 08:30' };
+const TARDE = { day: 'Viernes 27 de noviembre', hour: '18:00', cancel: 'vie 27 nov · 15:30' };
 const HOY = { day: 'Viernes 27 de noviembre', cancel: null };
 
 module.exports = [
-  board('C04p2-detalle-reservada-plazo-manana.dc.html', 'C04p2 · Detalle · ya reservada, el plazo vence mañana', mia({ free: 'Cancelas gratis hasta mañana a las 11:00.' }, DOM), ['CP-B-33']),
-  board('C04p2b-detalle-reservada-plazo-hoy.dc.html', 'C04p2b · Detalle · ya reservada, el plazo vence hoy', mia({ free: 'Cancelas gratis hasta hoy a las 11:00.' }, SAB), ['CP-B-33']),
+  board('C04p2-detalle-reservada-plazo-manana.dc.html', 'C04p2 · Detalle · ya reservada, el plazo vence mañana', mia({ free: 'Cancelas gratis hasta mañana a las 08:30.' }, MAN), ['CP-B-33']),
+  board('C04p2b-detalle-reservada-plazo-hoy.dc.html', 'C04p2b · Detalle · ya reservada, el plazo vence hoy', mia({ free: 'Cancelas gratis hasta hoy a las 15:30.' }, TARDE), ['CP-B-33']),
   board('C04p3-detalle-reservada-sin-cancelacion-gratis.dc.html', 'C04p3 · Detalle · ya reservada, dentro del plazo de cancelación', mia({ free: null }, HOY), ['CP-B-34']),
   board('C04p4-detalle-reservada-hoja-de-cancelacion.dc.html', 'C04p4 · Detalle · ya reservada, hoja «¿Cancelar esta reserva?»', detalle({ places: '4 de 12 libres', week: 'Te quedan 2 clases esta semana', foot: reservada({ href: YA }), over: hoja }), ['CP-B-35']),
   board('C04p5-detalle-reservada-cancelando.dc.html', 'C04p5 · Detalle · ya reservada, cancelando', mia({ busy: true }), ['CP-B-36']),

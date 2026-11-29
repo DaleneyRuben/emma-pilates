@@ -12,10 +12,11 @@ const vacio = page(S.empty({ fig: 'side.png', title: 'Aún no tienes reservas', 
 
 // --- Dentro de la ventana de cancelación --------------------------------
 // Inside the window a booking offers «Reprogramar» instead of «Cancelar reserva», and its detail is the time range and what is left.
-const inWindow = (range) => `${range} · faltan menos de 24 h`;
-const hoy = () => next({ day: 'hoy', hour: '19:00', name: 'Reformer Pilates', lines: [['clock', inWindow('19:00 – 19:50')]], action: 'Reprogramar', href: L.reprogramar });
-const manana = linked(bk('sáb 28 nov · 09:00', 'Mat Pilates', '', { sub: inWindow('09:00 – 09:50') }), 'Reprogramar', 'C06k-reprogramar-otro-dia.dc.html');
-const ventana = page([hoy(), after([manana, R.mie])], { failure: 'Ya no se puede cancelar: falta menos que la ventana de cancelación.' });
+// The window is 2 h 30 and it is 09:41: both of today's bookings start before 12:11.
+const inWindow = (range) => `${range} · faltan menos de 2 h 30`;
+const hoy = () => next({ day: 'hoy', hour: '11:00', name: 'Reformer Pilates', lines: [['clock', inWindow('11:00 – 11:50')]], action: 'Reprogramar', href: L.reprogramar });
+const luego = linked(bk('Hoy · 12:00', 'Mat Pilates', '', { sub: inWindow('12:00 – 12:50') }), 'Reprogramar', L.reprogramar);
+const ventana = page([hoy(), after([luego, R.mie])], { failure: 'Ya no se puede cancelar: falta menos que la ventana de cancelación.' });
 
 // --- Plazo de cancelación aún desconocido -------------------------------
 // Until the studio's rule arrives a booking offers neither action: the main card has no link and no «Cancelas gratis hasta…».
@@ -28,7 +29,7 @@ const conEspera = page([nextRef(), after([R.mie, waitRow()])]);
 
 // --- Lugares de la próxima clase ----------------------------------------
 // The code's own words for the places left in the next class (freePlacesLabel), as a line of the main card.
-const lugares = (places) => page([nextRef({ day: 'mar 1', places, note: 'Cancelas gratis hasta el lun 30 nov a las 09:00.' }), after([R.mie, R.vie]), bookMore()]);
+const lugares = (places) => page([nextRef({ day: 'mar 1', places, note: 'Cancelas gratis hasta el mar 1 dic a las 06:30.' }), after([R.mie, R.vie]), bookMore()]);
 
 // --- Rechazos -----------------------------------------------------------
 const falloCancelar = page(std({ more: false }), { failure: 'No pudimos cancelar la reserva. Inténtalo de nuevo.' });

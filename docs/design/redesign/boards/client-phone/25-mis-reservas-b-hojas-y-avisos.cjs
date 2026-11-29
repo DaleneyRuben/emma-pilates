@@ -19,17 +19,17 @@ const aviso = (title, note, body) => page(body || std({ more: false }), { over: 
 // After a cancellation the cancelled class is gone from the list.
 const sinMie = [nextRef(), after([R.vie]), bookMore()];
 // A guest holds one class: her free one is the only booking, and cancelling it leaves the list empty.
-const invitada = [next({ day: 'mañana', hour: '13:00', name: 'Reformer Pilates', trainer: 'Andrea Suárez', note: 'Cancelas gratis hasta hoy a las 13:00.', action: 'Cancelar reserva', href: L.cancelar })];
+const invitada = [next({ day: 'mañana', hour: '13:00', name: 'Reformer Pilates', trainer: 'Andrea Suárez', note: 'Cancelas gratis hasta mañana a las 10:30.', action: 'Cancelar reserva', href: L.cancelar })];
 const vacio = [S.empty({ fig: 'side.png', title: 'Aún no tienes reservas', text: 'Cuando reserves una clase, aparecerá aquí.', action: P.btn('Reservar una clase', { href: L.reservar }) })];
-// After a change the new class is the next one.
-const cambiada = [next({ day: 'hoy', hour: '20:00', name: 'Reformer Pilates', lines: [['clock', '20:00 – 20:50 · faltan menos de 24 h']], action: 'Reprogramar', href: L.reprogramar }), after([R.mie, R.vie]), bookMore()];
+// After a change the new class is the next one: today's 12:00, still inside the 2 h 30 window at 09:41.
+const cambiada = [next({ day: 'hoy', hour: '12:00', name: 'Reformer Pilates', lines: [['clock', '12:00 – 12:50 · faltan menos de 2 h 30']], action: 'Reprogramar', href: L.reprogramar }), after([R.mie, R.vie]), bookMore()];
 
 module.exports = [
   board('C05c-cancelar-reserva.dc.html', 'C05c · Hoja «¿Cancelar esta reserva?»', cancelar()),
   board('C05c2-cancelar-reserva-en-curso.dc.html', 'C05c2 · Hoja «¿Cancelar esta reserva?» · cancelando: se ve igual que C05c mientras la solicitud está en curso', cancelar(), ['CP-B-47']),
   board('C05f-salir-de-la-lista.dc.html', 'C05f · Hoja «¿Salir de la lista de espera?»', salir),
   board('C05g-mis-reservas-avisos.dc.html', 'C05g · Mis reservas · aviso «Reserva confirmada», con las clases que quedan', aviso('Reserva confirmada', 'Te quedan 34 clases en tu plan')),
-  board('C05g2-mis-reservas-aviso-clase-cambiada.dc.html', 'C05g2 · Mis reservas · aviso «Clase cambiada»', aviso('Clase cambiada', 'Reformer Pilates · vie 27 nov · 20:00', cambiada)),
+  board('C05g2-mis-reservas-aviso-clase-cambiada.dc.html', 'C05g2 · Mis reservas · aviso «Clase cambiada»', aviso('Clase cambiada', 'Reformer Pilates · vie 27 nov · 12:00', cambiada)),
   board('C05g3-mis-reservas-aviso-reserva-cancelada.dc.html', 'C05g3 · Mis reservas · aviso «Reserva cancelada», con las clases que quedan', aviso('Reserva cancelada', 'La clase volvió a tu plan · Te quedan 35 clases', sinMie)),
   board('C05g4-mis-reservas-aviso-saliste-de-la-lista.dc.html', 'C05g4 · Mis reservas · aviso «Saliste de la lista de espera»', aviso('Saliste de la lista de espera')),
   board('C05g5-mis-reservas-aviso-confirmada-sin-plan-conocido.dc.html', 'C05g5 · Mis reservas · aviso «Reserva confirmada», suscripción desconocida', aviso('Reserva confirmada', 'Reformer Pilates · mié 2 dic · 18:30 – 19:20', [nextRef(), after([R.mie]), bookMore()]), ['CP-B-48']),
