@@ -20,6 +20,7 @@ const [width, height, ...files] = process.argv.slice(2);
         if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).textOverflow === 'ellipsis') why = 'cortado con «…»';
         for (let a = el; a && a !== document.body && !why; a = a.parentElement) {
           const cs = getComputedStyle(a); if (!/(hidden|clip|auto|scroll)/.test(cs.overflow + cs.overflowX + cs.overflowY)) continue;
+          if (a.hasAttribute('data-asoma')) continue; // a strip whose next item peeks on purpose (promotions, filters): follow-up 296
           const ar = a.getBoundingClientRect();
           // ignore the outer device frame (the screen itself clips scrolled content by design)
           if (ar.width >= innerWidth - 2 && ar.height >= 600) continue;

@@ -1,0 +1,234 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-11-29T12:00:00Z"
+ },
+ "title": "Rosa Emma · App de clientas en tablet",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "01T Iniciar Sesión (Tablet).dc.html": {
+   "x": 0,
+   "y": 300,
+   "w": 834,
+   "h": 1194,
+   "title": "01T · Iniciar sesión"
+  },
+  "02T Inicio (Tablet Android).dc.html": {
+   "x": 914,
+   "y": 300,
+   "w": 800,
+   "h": 1280,
+   "title": "02T Inicio (Tablet Android)"
+  },
+  "02T Inicio (Tablet).dc.html": {
+   "x": 1794,
+   "y": 300,
+   "w": 834,
+   "h": 1194,
+   "title": "02T · Inicio"
+  },
+  "03T Reservar (Tablet).dc.html": {
+   "x": 2708,
+   "y": 300,
+   "w": 834,
+   "h": 1194,
+   "title": "03T · Reservar con el detalle al lado"
+  },
+  "03T Reservar Horizontal (Tablet).dc.html": {
+   "x": 3622,
+   "y": 300,
+   "w": 1194,
+   "h": 834,
+   "title": "03T Reservar Horizontal (Tablet)"
+  },
+  "04T Detalle de Sesión (Tablet).dc.html": {
+   "x": 4896,
+   "y": 300,
+   "w": 834,
+   "h": 1194,
+   "title": "04T Detalle de Sesión (Tablet)"
+  },
+  "05T Mis Reservas (Tablet).dc.html": {
+   "x": 5810,
+   "y": 300,
+   "w": 834,
+   "h": 1194,
+   "title": "05T · Mis reservas"
+  },
+  "06T Reprogramar (Tablet).dc.html": {
+   "x": 6724,
+   "y": 300,
+   "w": 834,
+   "h": 1194,
+   "title": "06T Reprogramar (Tablet)"
+  },
+  "07T Historial de Clases (Tablet).dc.html": {
+   "x": 7638,
+   "y": 300,
+   "w": 834,
+   "h": 1194,
+   "title": "07T Historial de Clases (Tablet)"
+  },
+  "08T Elegir Plan (Tablet).dc.html": {
+   "x": 8552,
+   "y": 300,
+   "w": 834,
+   "h": 1194,
+   "title": "08T Elegir Plan (Tablet)"
+  },
+  "09T Detalle del Plan (Tablet).dc.html": {
+   "x": 9466,
+   "y": 300,
+   "w": 834,
+   "h": 1194,
+   "title": "09T Detalle del Plan (Tablet)"
+  },
+  "10T Pago (Tablet).dc.html": {
+   "x": 10380,
+   "y": 300,
+   "w": 834,
+   "h": 1194,
+   "title": "10T Pago (Tablet)"
+  },
+  "11T Estado del Pago (Tablet).dc.html": {
+   "x": 11294,
+   "y": 300,
+   "w": 834,
+   "h": 1194,
+   "title": "11T Estado del Pago (Tablet)"
+  },
+  "12T Mi Plan (Tablet).dc.html": {
+   "x": 12208,
+   "y": 300,
+   "w": 834,
+   "h": 1194,
+   "title": "12T Mi Plan (Tablet)"
+  },
+  "13T Evaluación Nutricional (Tablet).dc.html": {
+   "x": 13122,
+   "y": 300,
+   "w": 834,
+   "h": 1194,
+   "title": "13T Evaluación Nutricional (Tablet)"
+  },
+  "14T Confirmar Evaluación (Tablet).dc.html": {
+   "x": 14036,
+   "y": 300,
+   "w": 834,
+   "h": 1194,
+   "title": "14T Confirmar Evaluación (Tablet)"
+  },
+  "15T Mis Evaluaciones (Tablet).dc.html": {
+   "x": 14950,
+   "y": 300,
+   "w": 834,
+   "h": 1194,
+   "title": "15T Mis Evaluaciones (Tablet)"
+  },
+  "16T Mis Referidos (Tablet).dc.html": {
+   "x": 15864,
+   "y": 300,
+   "w": 834,
+   "h": 1194,
+   "title": "16T Mis Referidos (Tablet)"
+  },
+  "17T Mis Facturas (Tablet).dc.html": {
+   "x": 16778,
+   "y": 300,
+   "w": 834,
+   "h": 1194,
+   "title": "17T Mis Facturas (Tablet)"
+  },
+  "18T Perfil (Tablet).dc.html": {
+   "x": 17692,
+   "y": 300,
+   "w": 834,
+   "h": 1194,
+   "title": "18T · Perfil"
+  },
+  "19T Notificaciones (Tablet).dc.html": {
+   "x": 18606,
+   "y": 300,
+   "w": 834,
+   "h": 1194,
+   "title": "19T Notificaciones (Tablet)"
+  },
+  "20T Recuperar Contraseña (Tablet).dc.html": {
+   "x": 19520,
+   "y": 300,
+   "w": 834,
+   "h": 1194,
+   "title": "20T Recuperar Contraseña (Tablet)"
+  },
+  "21T Crear Contraseña (Tablet).dc.html": {
+   "x": 20434,
+   "y": 300,
+   "w": 834,
+   "h": 1194,
+   "title": "21T Crear Contraseña (Tablet)"
+  },
+  "22T Editar Perfil (Tablet).dc.html": {
+   "x": 21348,
+   "y": 300,
+   "w": 834,
+   "h": 1194,
+   "title": "22T Editar Perfil (Tablet)"
+  },
+  "23T Cambiar Contraseña (Tablet).dc.html": {
+   "x": 22262,
+   "y": 300,
+   "w": 834,
+   "h": 1194,
+   "title": "23T Cambiar Contraseña (Tablet)"
+  },
+  "24T Cerrar Mi Cuenta (Tablet).dc.html": {
+   "x": 23176,
+   "y": 300,
+   "w": 834,
+   "h": 1194,
+   "title": "24T Cerrar Mi Cuenta (Tablet)"
+  },
+  "25T Enviar Comentarios (Tablet).dc.html": {
+   "x": 24090,
+   "y": 300,
+   "w": 834,
+   "h": 1194,
+   "title": "25T Enviar Comentarios (Tablet)"
+  }
+ },
+ "order": [
+  "01T Iniciar Sesión (Tablet).dc.html",
+  "02T Inicio (Tablet Android).dc.html",
+  "02T Inicio (Tablet).dc.html",
+  "03T Reservar (Tablet).dc.html",
+  "03T Reservar Horizontal (Tablet).dc.html",
+  "04T Detalle de Sesión (Tablet).dc.html",
+  "05T Mis Reservas (Tablet).dc.html",
+  "06T Reprogramar (Tablet).dc.html",
+  "07T Historial de Clases (Tablet).dc.html",
+  "08T Elegir Plan (Tablet).dc.html",
+  "09T Detalle del Plan (Tablet).dc.html",
+  "10T Pago (Tablet).dc.html",
+  "11T Estado del Pago (Tablet).dc.html",
+  "12T Mi Plan (Tablet).dc.html",
+  "13T Evaluación Nutricional (Tablet).dc.html",
+  "14T Confirmar Evaluación (Tablet).dc.html",
+  "15T Mis Evaluaciones (Tablet).dc.html",
+  "16T Mis Referidos (Tablet).dc.html",
+  "17T Mis Facturas (Tablet).dc.html",
+  "18T Perfil (Tablet).dc.html",
+  "19T Notificaciones (Tablet).dc.html",
+  "20T Recuperar Contraseña (Tablet).dc.html",
+  "21T Crear Contraseña (Tablet).dc.html",
+  "22T Editar Perfil (Tablet).dc.html",
+  "23T Cambiar Contraseña (Tablet).dc.html",
+  "24T Cerrar Mi Cuenta (Tablet).dc.html",
+  "25T Enviar Comentarios (Tablet).dc.html"
+ ],
+ "notes": {},
+ "designSystems": []
+}
