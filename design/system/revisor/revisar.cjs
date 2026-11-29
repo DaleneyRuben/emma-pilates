@@ -1,5 +1,5 @@
-// Type-scale checker for design/v3 boards (docs/design/prompts/followups/285-rosa-emma-type-scale.md). Usage: node revisar.cjs <web|app> <width> <file.html>...
-const { chromium } = require(require('path').resolve(__dirname, '../../../../apps/admin-web/node_modules/@playwright/test'));
+// Type-scale checker for the design boards (docs/design/prompts/followups/285-rosa-emma-type-scale.md). Usage: node revisar.cjs <web|app> <width> <file.html>...
+const { chromium } = require(require('path').resolve(__dirname, '../../../apps/admin-web/node_modules/@playwright/test'));
 const [surface, width, ...files] = process.argv.slice(2);
 const web = surface === 'web', narrow = +width <= 420;
 const L = 'Lora', S = 'Work Sans';
