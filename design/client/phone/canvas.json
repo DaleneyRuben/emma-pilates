@@ -491,21 +491,21 @@
    "y": 4932,
    "w": 390,
    "h": 844,
-   "title": "C12h · Mi plan · congelar no disponible"
+   "title": "C12h · Mi plan · congelar no disponible: el siguiente empieza al día siguiente"
   },
   "C12c-mi-plan-congelamiento-en-revision.dc.html": {
    "x": 9870,
    "y": 4932,
    "w": 390,
    "h": 844,
-   "title": "C12c · Mi plan · congelamiento en revisión"
+   "title": "C12c · Mi plan · congelamiento en revisión, abierto"
   },
   "C12c2-retirar-solicitud.dc.html": {
    "x": 10340,
    "y": 4932,
    "w": 390,
    "h": 844,
-   "title": "C12c2 · Hoja «¿Retirar tu solicitud?»"
+   "title": "C12c2 · Mi plan · hoja «¿Retirar tu solicitud?»"
   },
   "C12d-mi-plan-congelamiento-aprobado.dc.html": {
    "x": 10810,
@@ -533,42 +533,42 @@
    "y": 4932,
    "w": 390,
    "h": 844,
-   "title": "C12i · Congelar plan · fechas elegidas"
+   "title": "C12i · Congelar plan · fechas elegidas (hasta el final)"
   },
   "C12i2-congelar-plan-errores.dc.html": {
    "x": 12690,
    "y": 4932,
    "w": 390,
    "h": 844,
-   "title": "C12i2 · Congelar plan · faltan datos y día no permitido"
+   "title": "C12i2 · Congelar plan · faltan 2 datos"
   },
   "C12j-congelar-plan-bloqueado.dc.html": {
    "x": 13160,
    "y": 4932,
    "w": 390,
    "h": 844,
-   "title": "C12j · Congelar plan · bloqueado"
+   "title": "C12j · Congelar plan · bloqueado: ya pidió un congelamiento"
   },
   "C17-mis-facturas.dc.html": {
    "x": 13630,
    "y": 4932,
    "w": 390,
    "h": 844,
-   "title": "C17 · Mis facturas · datos de facturación"
+   "title": "C17 · Mis facturas · datos de facturación y lista"
   },
   "C17b-mis-facturas-vacio.dc.html": {
    "x": 14100,
    "y": 4932,
    "w": 390,
    "h": 844,
-   "title": "C17b · Mis facturas · vacío"
+   "title": "C17b · Mis facturas · vacío, con la tarjeta de datos encima"
   },
   "C17c-factura.dc.html": {
    "x": 14570,
    "y": 4932,
    "w": 390,
    "h": 844,
-   "title": "C17c · Factura lista"
+   "title": "C17c · Factura lista (PDF de 2 páginas)"
   },
   "C17d-factura-en-preparacion.dc.html": {
    "x": 15040,
@@ -1240,7 +1240,7 @@
    "y": 12652,
    "w": 390,
    "h": 844,
-   "title": "C17e · Mis facturas · editar datos de facturación"
+   "title": "C17e · Mis facturas · hoja «Datos de facturación», editar"
   },
   "C10w-pago-sin-factura-esta-vez.dc.html": {
    "x": 1410,
@@ -2445,6 +2445,342 @@
    "w": 390,
    "h": 844,
    "title": "C11c4 · Estado del pago · rechazado, no se pudo iniciar el nuevo pago"
+  },
+  "C12l-mi-plan-cargando.dc.html": {
+   "x": 0,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C12l · Mi plan · cargando"
+  },
+  "C12l2-mi-plan-error.dc.html": {
+   "x": 470,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C12l2 · Mi plan · error al cargar"
+  },
+  "C12r-mi-plan-renovacion-con-descuento.dc.html": {
+   "x": 940,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C12r · Mi plan · renovar manteniendo el descuento"
+  },
+  "C12m-mi-plan-plan-de-menos-de-90-dias.dc.html": {
+   "x": 1410,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C12m · Mi plan · plan de menos de 90 días, sin «Tu plan»"
+  },
+  "C12b2-mi-plan-vencido-sin-precio.dc.html": {
+   "x": 1880,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C12b2 · Mi plan · vencido o invitada, sin el precio más bajo del estudio"
+  },
+  "C12k2-mi-plan-invitada-usada.dc.html": {
+   "x": 2350,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C12k2 · Mi plan · clase de invitada usada, sin plan"
+  },
+  "C12k3-mi-plan-invitada-usada-con-plan.dc.html": {
+   "x": 2820,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C12k3 · Mi plan · clase de invitada usada y un plan ya pagado"
+  },
+  "C12h2-mi-plan-congelar-no-disponible-fin-del-plan.dc.html": {
+   "x": 3290,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C12h2 · Mi plan · «Congelar plan» apagado por el fin del plan"
+  },
+  "C12c3-mi-plan-congelamiento-en-revision-cerrado.dc.html": {
+   "x": 3760,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C12c3 · Mi plan · congelamiento en revisión, tarjeta cerrada"
+  },
+  "C12g-mi-plan-solicitud-retirada.dc.html": {
+   "x": 4230,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C12g · Mi plan · aviso «Retiramos tu solicitud»"
+  },
+  "C12g2-mi-plan-retiro-ya-decidido.dc.html": {
+   "x": 4700,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C12g2 · Mi plan · no se pudo retirar: la administración ya decidió"
+  },
+  "C12g3-mi-plan-retiro-ya-no-en-revision.dc.html": {
+   "x": 5170,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C12g3 · Mi plan · no se pudo retirar: ya no está en revisión"
+  },
+  "C12g4-mi-plan-retiro-fallido.dc.html": {
+   "x": 5640,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C12g4 · Mi plan · no se pudo retirar la solicitud"
+  },
+  "C12d2-mi-plan-congelado-un-dia.dc.html": {
+   "x": 6110,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C12d2 · Mi plan · congelamiento aprobado de un solo día"
+  },
+  "C12i1-congelar-plan-toca-el-primer-dia.dc.html": {
+   "x": 6580,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C12i1 · Congelar plan · calendario abierto, nada elegido"
+  },
+  "C12i5-congelar-plan-toca-el-ultimo-dia.dc.html": {
+   "x": 7050,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C12i5 · Congelar plan · primer día elegido, falta el último"
+  },
+  "C12i6-congelar-plan-un-solo-dia.dc.html": {
+   "x": 7520,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C12i6 · Congelar plan · un solo día elegido (hasta el final)"
+  },
+  "C12i7-congelar-plan-falta-un-dato.dc.html": {
+   "x": 7990,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C12i7 · Congelar plan · falta 1 dato (Fechas; con «Motivo» es igual)"
+  },
+  "C12i3-congelar-plan-dia-que-ya-paso.dc.html": {
+   "x": 8460,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C12i3 · Congelar plan · día que ya pasó"
+  },
+  "C12i8-congelar-plan-dia-despues-del-fin-del-plan.dc.html": {
+   "x": 8930,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C12i8 · Congelar plan · día después del fin del plan"
+  },
+  "C12i9-congelar-plan-mas-de-15-dias.dc.html": {
+   "x": 9400,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C12i9 · Congelar plan · último día más allá de 15 días"
+  },
+  "C12i4-congelar-plan-plan-siguiente-en-cola.dc.html": {
+   "x": 9870,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C12i4 · Congelar plan · último día más allá de lo que permite el plan siguiente"
+  },
+  "C12o-congelar-plan-cargando.dc.html": {
+   "x": 10340,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C12o · Congelar plan · cargando"
+  },
+  "C12o2-congelar-plan-error.dc.html": {
+   "x": 10810,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C12o2 · Congelar plan · error al cargar"
+  },
+  "C12j2-congelar-plan-plan-de-menos-de-90-dias.dc.html": {
+   "x": 11280,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C12j2 · Congelar plan · bloqueado: plan de menos de 90 días"
+  },
+  "C12j3-congelar-plan-siguiente-al-dia-siguiente.dc.html": {
+   "x": 11750,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C12j3 · Congelar plan · bloqueado: el plan siguiente empieza al día siguiente"
+  },
+  "C12j4-congelar-plan-plazo-terminado.dc.html": {
+   "x": 12220,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C12j4 · Congelar plan · bloqueado: el plazo para congelar terminó"
+  },
+  "C12q-congelar-plan-rechazo-sin-explicacion.dc.html": {
+   "x": 12690,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C12q · Congelar plan · solicitud rechazada sin explicación"
+  },
+  "C12q2-congelar-plan-no-se-puede-congelar.dc.html": {
+   "x": 13160,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C12q2 · Congelar plan · solicitud rechazada: el plan no se puede congelar"
+  },
+  "C12q3-congelar-plan-fechas-no-validas.dc.html": {
+   "x": 13630,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C12q3 · Congelar plan · solicitud rechazada: fechas no válidas"
+  },
+  "C12q4-congelar-plan-no-se-pudo-enviar.dc.html": {
+   "x": 14100,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C12q4 · Congelar plan · no se pudo enviar la solicitud"
+  },
+  "C17a-mis-facturas-cargando.dc.html": {
+   "x": 14570,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C17a · Mis facturas · cargando"
+  },
+  "C17a2-mis-facturas-error.dc.html": {
+   "x": 15040,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C17a2 · Mis facturas · error al cargar"
+  },
+  "C17f-mis-facturas-sin-datos-guardados.dc.html": {
+   "x": 15510,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C17f · Mis facturas · tarjeta de datos sin nada guardado"
+  },
+  "C17g-mis-facturas-datos-sin-factura-en-cada-pago.dc.html": {
+   "x": 15980,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C17g · Mis facturas · datos guardados, sin factura en cada pago"
+  },
+  "C17h-mis-facturas-no-se-guardaron-los-datos.dc.html": {
+   "x": 16450,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C17h · Mis facturas · no se pudieron guardar los datos"
+  },
+  "C17e2-mis-facturas-hoja-vacia.dc.html": {
+   "x": 16920,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C17e2 · Mis facturas · hoja «Datos de facturación» vacía"
+  },
+  "C17e3-mis-facturas-hoja-falta-el-nit.dc.html": {
+   "x": 17390,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C17e3 · Mis facturas · hoja con factura en cada pago y sin NIT o CI (igual con «Revisa el NIT o CI.» y «Completa el nombre o razón social.»)"
+  },
+  "C17c2-factura-cargando.dc.html": {
+   "x": 17860,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C17c2 · Factura · cargando"
+  },
+  "C17c3-factura-error.dc.html": {
+   "x": 18330,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C17c3 · Factura · error al cargar o no encontrada"
+  },
+  "C17c4-factura-foto.dc.html": {
+   "x": 18800,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C17c4 · Factura subida como foto"
+  },
+  "C17c5-factura-pdf-de-una-pagina.dc.html": {
+   "x": 19270,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C17c5 · Factura · PDF de una página"
+  },
+  "C17c6-factura-vista-previa-no-cargo.dc.html": {
+   "x": 19740,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C17c6 · Factura · no se pudo cargar la vista previa del PDF"
+  },
+  "C17v-factura-visor-del-pdf.dc.html": {
+   "x": 20210,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C17v · Factura · visor del PDF a pantalla completa"
+  },
+  "C17c7-factura-pago-anulado.dc.html": {
+   "x": 20680,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C17c7 · Factura de un pago anulado"
+  },
+  "C17c8-factura-guardada-en-descargas.dc.html": {
+   "x": 21150,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C17c8 · Factura · aviso «Guardada en Descargas» (Android)"
+  },
+  "C17c9-factura-guardada.dc.html": {
+   "x": 21620,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C17c9 · Factura · aviso «Factura guardada»"
+  },
+  "C17j-factura-descarga-fallida.dc.html": {
+   "x": 22090,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C17j · Factura · no se pudo descargar"
   }
  },
  "order": [
@@ -2795,7 +3131,55 @@
   "C11b2-pago-confirmado-sin-vencimiento.dc.html",
   "C11c2-pago-rechazado-sin-motivo.dc.html",
   "C11c3-pago-rechazado-preparando.dc.html",
-  "C11c4-pago-rechazado-error.dc.html"
+  "C11c4-pago-rechazado-error.dc.html",
+  "C12l-mi-plan-cargando.dc.html",
+  "C12l2-mi-plan-error.dc.html",
+  "C12r-mi-plan-renovacion-con-descuento.dc.html",
+  "C12m-mi-plan-plan-de-menos-de-90-dias.dc.html",
+  "C12b2-mi-plan-vencido-sin-precio.dc.html",
+  "C12k2-mi-plan-invitada-usada.dc.html",
+  "C12k3-mi-plan-invitada-usada-con-plan.dc.html",
+  "C12h2-mi-plan-congelar-no-disponible-fin-del-plan.dc.html",
+  "C12c3-mi-plan-congelamiento-en-revision-cerrado.dc.html",
+  "C12g-mi-plan-solicitud-retirada.dc.html",
+  "C12g2-mi-plan-retiro-ya-decidido.dc.html",
+  "C12g3-mi-plan-retiro-ya-no-en-revision.dc.html",
+  "C12g4-mi-plan-retiro-fallido.dc.html",
+  "C12d2-mi-plan-congelado-un-dia.dc.html",
+  "C12i1-congelar-plan-toca-el-primer-dia.dc.html",
+  "C12i5-congelar-plan-toca-el-ultimo-dia.dc.html",
+  "C12i6-congelar-plan-un-solo-dia.dc.html",
+  "C12i7-congelar-plan-falta-un-dato.dc.html",
+  "C12i3-congelar-plan-dia-que-ya-paso.dc.html",
+  "C12i8-congelar-plan-dia-despues-del-fin-del-plan.dc.html",
+  "C12i9-congelar-plan-mas-de-15-dias.dc.html",
+  "C12i4-congelar-plan-plan-siguiente-en-cola.dc.html",
+  "C12o-congelar-plan-cargando.dc.html",
+  "C12o2-congelar-plan-error.dc.html",
+  "C12j2-congelar-plan-plan-de-menos-de-90-dias.dc.html",
+  "C12j3-congelar-plan-siguiente-al-dia-siguiente.dc.html",
+  "C12j4-congelar-plan-plazo-terminado.dc.html",
+  "C12q-congelar-plan-rechazo-sin-explicacion.dc.html",
+  "C12q2-congelar-plan-no-se-puede-congelar.dc.html",
+  "C12q3-congelar-plan-fechas-no-validas.dc.html",
+  "C12q4-congelar-plan-no-se-pudo-enviar.dc.html",
+  "C17a-mis-facturas-cargando.dc.html",
+  "C17a2-mis-facturas-error.dc.html",
+  "C17f-mis-facturas-sin-datos-guardados.dc.html",
+  "C17g-mis-facturas-datos-sin-factura-en-cada-pago.dc.html",
+  "C17h-mis-facturas-no-se-guardaron-los-datos.dc.html",
+  "C17e2-mis-facturas-hoja-vacia.dc.html",
+  "C17e3-mis-facturas-hoja-falta-el-nit.dc.html",
+  "C17c2-factura-cargando.dc.html",
+  "C17c3-factura-error.dc.html",
+  "C17c4-factura-foto.dc.html",
+  "C17c5-factura-pdf-de-una-pagina.dc.html",
+  "C17c6-factura-vista-previa-no-cargo.dc.html",
+  "C17v-factura-visor-del-pdf.dc.html",
+  "C17c7-factura-pago-anulado.dc.html",
+  "C17c8-factura-guardada-en-descargas.dc.html",
+  "C17c9-factura-guardada.dc.html",
+  "C17j-factura-descarga-fallida.dc.html"
  ],
  "notes": {
   "n-inicio": {
@@ -2898,7 +3282,7 @@
   },
   "n-rediseno-nuevos": {
    "x": 0,
-   "y": 20092,
+   "y": 21636,
    "text": "Rediseño · tableros nuevos",
    "kind": "title1",
    "maxW": 3000
