@@ -12,9 +12,9 @@ Cada fila es un estado visible distinto (carga, error, vacío, hoja, diálogo, a
 | App del equipo, celular | `staff/phone/` | 288 | completo |
 | App de clientas, tablet | `client/tablet/` | 32 | completo |
 | App del equipo, tablet | `staff/tablet/` | 69 | completo |
-| Web de administración | `web/` | — | falta: Acceso, marco, Inicio, Horario, Clientas, Promociones, Comentarios; Dinero, Informes, Estudio, Ajustes |
+| Web de administración | `web/` | 123 (parcial) | falta: Dinero, Informes, Estudio, Ajustes |
 
-Total inventariado hasta ahora: **654**.
+Total inventariado hasta ahora: **777**.
 
 ## App de clientas, celular (`design/client/phone/`)
 
@@ -729,9 +729,135 @@ Path prefixes: `S/` = /Users/rubendaleney/projects/emma/.claude/worktrees/app-fi
 
 ## Web de administración (`design/web/`)
 
-### Acceso, marco, Inicio, Horario, Clientas, Promociones, Comentarios
+### Acceso, marco, Inicio, Horario, Clientas, Promociones, Comentarios: 123
 
-Pendiente de inventariar.
+Code paths are relative to `apps/admin-web/src/`.
+
+| # | Page | State to draw | Exact copy shown (Spanish, quoted from code) | Code path:line | width |
+|---|---|---|---|---|---|
+| 1 | Acceso · Iniciar sesión | Aviso «sesión terminada» | «Tu sesión terminó. Vuelve a iniciar sesión.» | auth/login-page.tsx:11 | 1440 |
+| 2 | Acceso · Iniciar sesión | Aviso cuenta activada | «Tu cuenta está activa. Inicia sesión con tu nueva contraseña.» | auth/login-page.tsx:15 | 1440 |
+| 3 | Acceso · Iniciar sesión | Aviso contraseña actualizada | «Tu contraseña se actualizó. Inicia sesión con la nueva contraseña.» | auth/login-page.tsx:19 | 1440 |
+| 4 | Acceso · Iniciar sesión | Demasiados intentos (espera con cuenta atrás, botón apagado) | «Demasiados intentos. Intenta de nuevo en un momento.» · «Podrás intentarlo en …» | auth/login-form.tsx:114 | 1440 |
+| 5 | Acceso · Iniciar sesión | Dirección no confiable | «No podemos iniciar sesión desde esta dirección. Abre el panel desde su enlace habitual.» | auth/login-form.tsx:124 | 1440 |
+| 6 | Acceso · Iniciar sesión | No se pudo iniciar sesión | «No pudimos iniciar sesión. Inténtalo de nuevo en unos minutos.» | auth/login-form.tsx:130 | 1440 |
+| 7 | Acceso · Recuperar contraseña | Correo no válido | «Escribe un correo electrónico válido.» | auth/auth-fields.ts:3 | 1440 |
+| 8 | Acceso · Recuperar contraseña | Demasiadas solicitudes (espera) | «Demasiadas solicitudes. Intenta de nuevo en un momento; si ya recibiste un enlace, sigue sirviendo.» · «Podrás pedirlo en …» | auth/request-limit-notice.tsx:43 | 1440 |
+| 9 | Acceso · Recuperar contraseña | No se pudo enviar | «No pudimos enviar el enlace. Inténtalo de nuevo en unos minutos.» | auth/recover-password-page.tsx:112 | 1440 |
+| 10 | Acceso · Crear contraseña | Variante de recuperación | «Crea una contraseña nueva» · «Elige una contraseña nueva para tu cuenta.» | auth/create-password-page.tsx:38 | 1440 |
+| 11 | Acceso · Crear contraseña | Revisando el enlace | «Revisando el enlace…» | auth/create-password-page.tsx:179 | 1440 |
+| 12 | Acceso · Crear contraseña | No se pudo revisar el enlace | «No pudimos revisar el enlace. Inténtalo de nuevo en unos minutos.» | auth/create-password-page.tsx:184 | 1440 |
+| 13 | Acceso · Crear contraseña | Invitación vencida | «Este enlace ya no es válido» · «Las invitaciones vencen a los 7 días y sirven una sola vez. Pide a la administración del estudio que te envíe una nueva.» | auth/create-password-page.tsx:57 | 1440 |
+| 14 | Acceso · Crear contraseña | Enlace de recuperación vencido, con botón | «Los enlaces para restablecer la contraseña vencen a los 30 minutos y sirven una sola vez.» · «Pedir un enlace nuevo» | auth/create-password-page.tsx:65 | 1440 |
+| 15 | Acceso · Crear contraseña | Invitación eliminada | «Esta invitación ya no está activa» · «Pasaron 30 días sin activarla, así que se eliminó. Para tener una cuenta, una administradora tiene que crear una invitación nueva en Personal.» | auth/create-password-page.tsx:197 | 1440 |
+| 16 | Acceso · Crear contraseña | No se pudo guardar | «No pudimos guardar la contraseña. Inténtalo de nuevo en unos minutos.» | auth/create-password-form.tsx:75 | 1440 |
+| 17 | Acceso · Confirmar correo | Confirmando | «Confirmando tu correo…» | auth/confirm-email-page.tsx:84 | 1440 |
+| 18 | Acceso · Confirmar correo | No se pudo confirmar | «No pudimos confirmar el correo. Inténtalo de nuevo en unos minutos.» | auth/confirm-email-page.tsx:88 | 1440 |
+| 19 | Acceso · Confirmar correo | Enlace vencido | «El enlace ya no sirve» · «Este enlace venció o ya no sirve. Pide en el estudio que te envíen otro; mientras tanto sigues entrando con tu correo anterior.» | auth/confirm-email-page.tsx:33 | 1440 |
+| 20 | Acceso · Confirmar correo | Correo ya usado | «No pudimos cambiar el correo» · «Ese correo ya lo usa otra cuenta, así que no lo cambiamos. Habla con el estudio.» | auth/confirm-email-page.tsx:38 | 1440 |
+| 21 | Acceso · Confirmar correo | Vista principal a 420 px (no hay ninguna) | «Correo confirmado» · «Desde ahora entras con tu correo nuevo. Tu contraseña no cambió.» | auth/confirm-email-page.tsx:28 | 420 |
+| 22 | Marco · Arranque | Logo sobre Crema antes de que cargue la app | (solo el logo, sin texto) | ../index.html:19 ; app/startup-state.tsx:9 | 1440 |
+| 23 | Marco · Panel lateral | Panel cargando (logo dentro del panel) | (solo el logo; etiqueta leída «Cargando la ficha…») | people/clients/client-detail-panel.tsx:179 ; components/page/branded-loading.tsx:44 | 1440 |
+| 24 | Marco · Página | Sección sin permiso | «No tienes permiso para ver esta sección.» | components/page/query-failure.tsx:24 | 1440 |
+| 25 | Marco · Selector de sucursal | Sin sucursales | «Sin sucursal» · «Todavía no hay sucursales activas.» | shell/branch/branch-selector.tsx:84,160 | 1440 |
+| 26 | Marco · Selector de sucursal | Error de carga | «No pudimos cargar las sucursales. Inténtalo de nuevo.» | shell/branch/branch-selector.tsx:81 | 1440 |
+| 27 | Marco · Selector de sucursal | Cargando | «Cargando sucursales…» | shell/branch/branch-selector.tsx:83 | 1440 |
+| 28 | Marco · Buscar una clienta | Buscando | «Busca clientas por nombre, celular o correo» · «Buscando…» | shell/search/global-search.tsx:72 | 1440 |
+| 29 | Marco · Buscar una clienta | Error de búsqueda | «No pudimos buscar. Inténtalo de nuevo.» | shell/search/global-search.tsx:71 | 1440 |
+| 30 | Marco · Menú de cuenta | ¿Cerrar sesión? · error | «No pudimos cerrar la sesión. Inténtalo de nuevo.» | shell/account/account-menu.tsx:24 | 1440 |
+| 31 | Marco · Cambiar contraseña | Contraseña actual incorrecta | «La contraseña actual no es correcta.» | shell/account/change-password-panel.tsx:78 | 1440 |
+| 32 | Marco · Cambiar contraseña | Guardada | «Tu contraseña se actualizó. Cerramos tus otras sesiones abiertas.» | shell/account/change-password-panel.tsx:99 | 1440 |
+| 33 | Marco · Cambiar contraseña | No se pudo guardar | «No pudimos guardar la contraseña. Inténtalo de nuevo.» | shell/account/change-password-panel.tsx:128 | 1440 |
+| 34 | Marco · Coordinadora | Aviso «sin acceso» al abrir una página de dinero (cae en Horario) | ««Dinero · Pagos» es solo para administración.» / «Esa sección es solo para administración.» | schedule/schedule-page.tsx:192-193 ; app/root-routes.tsx:100 | 1440 |
+| 35 | Inicio | Por resolver vacío | «Todo al día: nada espera tu respuesta.» | home/home-page.tsx:34 | 1440 |
+| 36 | Inicio | Por resolver con las filas no dibujadas (pagos, congelamientos, stock bajo) | «N pagos por revisar» · «Por QR, desde la app» · «N congelamientos por decidir» · «Pedidos desde la app» · «N insumos con stock bajo» · «Sucursal …» | home/home-pending.ts:57-118 | 1440 |
+| 37 | Inicio | Cobrado hoy con QR por revisar | «N QR por revisar, aún no cuentan» | home/home-cards.tsx:157 | 1440 |
+| 38 | Inicio | Cobrado hoy · error | «No pudimos cargar lo cobrado.» | home/home-cards.tsx:143 | 1440 |
+| 39 | Inicio (Coordinadora) | Tarjeta Clientas · error | «No pudimos cargar las clientas.» | home/home-cards.tsx:181 | 1440 |
+| 40 | Inicio | Recomendaciones vacías | «Nada que revisar este mes.» · «Ir a Informes» | home/home-recommendations.tsx:131 | 1440 |
+| 41 | Inicio | Recomendaciones · error de carga | «No pudimos cargar las recomendaciones.» · «Reintentar» | home/home-recommendations.tsx:124 | 1440 |
+| 42 | Inicio | Descartar · error | «No pudimos descartar la recomendación.» / «No pudimos descartar N de las M recomendaciones.» | home/home-recommendations.tsx:30-31 | 1440 |
+| 43 | Inicio | Sin sucursal elegida (sin tarjeta Hoy, subtítulo solo con el día) | (subtítulo sin «· Sucursal …») | home/home-page.tsx:93,104 | 1440 |
+| 44 | Horario · Clases | Error de carga | «No pudimos cargar el horario.» · «Reintentar» | schedule/schedule-page.tsx:126 | 1440 |
+| 45 | Horario · Clases | Sin sucursales activas | «Todavía no hay sucursales activas. Crea una en Sucursales para armar su horario.» | schedule/schedule-page.tsx:210 | 1440 |
+| 46 | Horario · Clases | Semana recortada al límite | «Se muestran las primeras N clases de la semana.» | schedule/schedule-page.tsx:138 | 1440 |
+| 47 | Horario · Clases | Semana con bloque lleno y canceladas por el estudio / serie en pausa | «Llena · N en espera» · «cancelada · estudio» · «serie en pausa» | schedule/session-block.tsx:37 ; schedule/session-cancellation.ts:18-19 | 1440 |
+| 48 | Horario · Clases | Aviso tras crear una clase | «Clase creada.» | schedule/schedule-notices.ts:29 | 1440 |
+| 49 | Horario · Clases | Aviso tras crear una serie | «Serie semanal creada: N clases en los próximos 30 días. 1 se omitió porque se cruzaba con otra clase.» | schedule/schedule-notices.ts:14,37 | 1440 |
+| 50 | Horario · Clases | Aviso tras editar una clase | «Clase actualizada.» | schedule/occurrence-form.tsx:126 | 1440 |
+| 51 | Horario · Clases | Aviso tras cambiar la serie | «Serie actualizada desde el …: N clases nuevas; N sin reservas se reemplazaron y N con reservas se mantienen sin cambios.» | schedule/schedule-notices.ts:49-56 | 1440 |
+| 52 | Horario · Clases | Aviso tras terminar la serie | «La serie deja de repetirse desde el …: N clases sin reservas se cancelaron.» / «… No había clases futuras que cambiar.» | schedule/schedule-notices.ts:73-74 | 1440 |
+| 53 | Horario · Clases | Aviso tras cancelar una clase | «Clase cancelada: N reservas reembolsadas y avisos enviados.» / «Clase cancelada.» | schedule/schedule-notices.ts:78-80 | 1440 |
+| 54 | Horario · Clases | Aviso tras pausar la serie | «Serie en pausa hasta que la reanudes» / «Serie en pausa · vuelve el …» | schedule/schedule-notices.ts:85-86 | 1440 |
+| 55 | Horario · Clases | Aviso tras reanudar la serie | «Serie reanudada · sus clases vuelven a la app» | schedule/schedule-notices.ts:88 | 1440 |
+| 56 | Horario · Clases | Día sin clases en la lista de 420 px | «Sin clases este día.» | schedule/day-list.tsx:70 | 420 |
+| 57 | Horario · Panel de clase | Reservas con «Quitar» y número de clase en cada fila | «Primera clase» · «12.ª clase · Fundadora» · «Quitar» | schedule/session-roster.tsx:43-45 ; schedule/remove-booking-action.tsx:47 | 1440 |
+| 58 | Horario · Panel de clase | Confirmar quitar una reserva | «¿Quitar a … de esta clase?» · «La clase vuelve a su plan y, si hay lista de espera, entra la primera.» · «Quitar» | schedule/remove-booking-action.tsx:54,59 | 1440 |
+| 59 | Horario · Panel de clase | Quitar reserva rechazado | «La clase ya está dentro del plazo de cancelación: no se puede quitar esta reserva.» | schedule/booking-problems.ts:39 | 1440 |
+| 60 | Horario · Panel de clase | Aviso tras quitar | «Quitamos a … de la clase.» | schedule/remove-booking-action.tsx:32 | 1440 |
+| 61 | Horario · Panel de clase | Aviso tras reservar | «… quedó reservada.» / «… quedó en la lista de espera.» | schedule/book-client-form.tsx:101-102 | 1440 |
+| 62 | Horario · Panel de clase | Clase pasada, solo lectura (con asistencia) | «Clase pasada: solo lectura.» · «Asistió» · «No vino» | schedule/session-detail.tsx:86 ; schedule/session-roster.tsx:9-10 | 1440 |
+| 63 | Horario · Panel de clase | Reservas · error de carga | «No pudimos cargar quiénes reservaron.» · «Reintentar» | schedule/session-bookings-tab.tsx:54 | 1440 |
+| 64 | Horario · Reservar a una clienta | Buscando | «Buscando…» | schedule/book-client-form.tsx:33 | 1440 |
+| 65 | Horario · Reservar a una clienta | Búsqueda sin resultados | «No encontramos clientas con esa búsqueda.» | schedule/book-client-form.tsx:41 | 1440 |
+| 66 | Horario · Reservar a una clienta | Error de búsqueda | «No pudimos buscar. Inténtalo de nuevo.» | schedule/book-client-form.tsx:36 | 1440 |
+| 67 | Horario · Agregar a la lista de espera | Clase llena: aviso y confirmación | «La clase está llena: la clienta entra a la lista de espera en el puesto N.» · «¿Agregar a … a la lista de espera?» · «Agregar a la lista» · «Si se libera un lugar, entra sola y le llega el aviso.» | schedule/book-client-form.tsx:112,140,157,162 | 1440 |
+| 68 | Horario · Clase cancelada | Cancelada por el estudio | «Cancelada por el estudio» · «La canceló el estudio el … a las …. Las clientas que reservaron recuperaron su clase y les llegó un aviso.» | schedule/session-cancellation.ts:18,41 | 1440 |
+| 69 | Horario · Clase cancelada | No publicada por serie en pausa | «Serie en pausa» · «Esta clase no se publica: su serie está en pausa.» | schedule/session-cancellation.ts:19,43 | 1440 |
+| 70 | Horario · Cancelar esta clase | Con reservas y lista de espera | «Se cancelan las N reservas y cada clienta recupera su clase, aunque falten menos de …. Avisamos a cada clienta y a las N personas en lista de espera. No se puede deshacer.» | schedule/cancel-session-action.tsx:27-38 | 1440 |
+| 71 | Horario · Panel de clase · Editar | Choque de horario y capacidad bajo las reservas | «Se cruza con otra clase de esta sucursal o con otra clase de la instructora.» · «Debe ser al menos N.» · «No puedes bajar de N: ya hay N reservas confirmadas.» | schedule/schedule-problems.ts:12 ; schedule/occurrence-form.tsx:54,210 | 1440 |
+| 72 | Horario · Panel de clase | Cambio rechazado: la clase ya no se puede cambiar | «Esta clase ya empezó o fue cancelada; ya no se puede cambiar.» / «Esta clase ya no existe. Cierra el panel y actualiza el horario.» | schedule/schedule-problems.ts:30,33 | 1440 |
+| 73 | Horario · Panel de clase · Serie semanal | Serie ya no vigente | «Esta serie semanal ya no está vigente. Cambia solo esta clase en Editar.» | schedule/session-series-tab.tsx:34 | 1440 |
+| 74 | Horario · Panel de clase · Serie semanal | Errores de validación | «Elige un día.» · «Elige desde qué fecha rige.» · «Elige una fecha desde hoy y posterior al inicio de la serie.» · «Elige una fecha desde «Vigente desde» en adelante.» | schedule/series-form.tsx:50,60,64 ; schedule/effective-until-dates.ts:21 | 1440 |
+| 75 | Horario · Nueva clase · cada semana | Días repetidos o cruzados | «Dos días se repiten o se cruzan. Revisa las filas.» · «Ya está …» · «Se cruza con …» | schedule/schedule-problems.ts:27 ; schedule/weekly-rows.ts:47 | 1440 |
+| 76 | Horario · Nutrición | Error de carga | «No pudimos cargar las evaluaciones.» · «Reintentar» | oversight/evaluations/evaluations-page.tsx:128 | 1440 |
+| 77 | Horario · Nutrición | Filtro de nutricionista sin evaluaciones | «Sin evaluaciones en este rango.» · «Prueba con otra semana o quita el filtro de nutricionista.» | oversight/evaluations/evaluations-page.tsx:77 | 1440 |
+| 78 | Horario · Nutrición | Sin sucursales activas | «Todavía no hay sucursales activas. Las evaluaciones se ven por sucursal.» | oversight/evaluations/evaluations-page.tsx:187 | 1440 |
+| 79 | Clientas · Todas | Error de carga | «No pudimos cargar las clientas.» · «Reintentar» | people/clients/clients-page.tsx:234 | 1440 |
+| 80 | Clientas · Todas | Estudio sin clientas | «Todavía no hay clientas.» · «Las cuentas se crean desde la app del personal o cuando la clienta se registra.» | people/clients/clients-page.tsx:87 | 1440 |
+| 81 | Clientas · Cuenta cerrada | Búsqueda sin resultados | «No se encontró ninguna exclienta.» · «Revisa cómo escribiste el nombre, el correo o el teléfono.» | people/clients/clients-page.tsx:96-97 | 1440 |
+| 82 | Clientas · Todas | Exportar CSV · error | «No pudimos exportar las clientas. Inténtalo de nuevo.» | people/clients/clients-page.tsx:191 | 1440 |
+| 83 | Clientas · Cuenta cerrada | Aviso tras «Dejar de enviar» | «Borramos el contacto de ….» | people/clients/closed-accounts/withdraw-contact-action.tsx:28 | 1440 |
+| 84 | Clientas · Dejar de enviar | Error | «No pudimos borrar el contacto. Inténtalo de nuevo.» | people/clients/closed-accounts/withdraw-contact-action.tsx:64 | 1440 |
+| 85 | Clientas · Todas | Aviso tras cerrar una cuenta | «Cuenta de … cerrada.» | people/clients/close-client-account-action.tsx:45 | 1440 |
+| 86 | Clientas · Ficha (Coordinadora) | Ficha sin pestaña Pagos, sin «¿Cómo nos conociste?» ni Acciones | pestañas «Resumen» · «Reservas» · «Evaluaciones» | people/clients/client-file-tabs.tsx:26 ; people/clients/client-detail-panel.tsx:116,200 | 1440 |
+| 87 | Clientas · Ficha | Error de carga | «No pudimos cargar la ficha de la clienta.» · «Reintentar» | people/clients/client-detail-panel.tsx:187 | 1440 |
+| 88 | Clientas · Ficha | La clienta ya no existe | «Esta clienta ya no existe.» | people/clients/client-detail-panel.tsx:183 | 1440 |
+| 89 | Clientas · Ficha · Resumen | Plan congelado y plan siguiente | «Congelado» · «Plan siguiente» · «… · empieza el …» | people/clients/client-plan-block.tsx:65,73-74 | 1440 |
+| 90 | Clientas · Ficha · Pagos | Vacía | «Todavía no tiene pagos.» | people/clients/client-payments-tab.tsx:28 | 1440 |
+| 91 | Clientas · Ficha · Reservas / Pagos / Evaluaciones | Pestaña con error de carga | «No pudimos cargar sus reservas.» (igual «su historial», «sus pagos», «sus evaluaciones») · «Reintentar» | people/clients/client-bookings-tab.tsx:27 ; people/clients/client-file-list.tsx:58 | 1440 |
+| 92 | Clientas · Ficha · Evaluaciones | Con evaluaciones (solo existe la vacía) | «Primera evaluación» · «Seguimiento» · «Próxima» | people/clients/client-evaluations-tab.tsx:27,32 | 1440 |
+| 93 | Clientas · Ficha · pendiente de activación | Enlace reenviado | «Enviamos un nuevo enlace de activación.» · «Reenviar enlace» · «El enlace vence el ….» | people/clients/client-pending-activation.tsx:30,74,138 | 1440 |
+| 94 | Clientas · Ficha · pendiente de activación | Reenvío rechazado | «Ya activó su cuenta o la invitación ya no existe; vuelve a abrir la ficha.» / «No pudimos reenviar el enlace. Inténtalo de nuevo.» | people/clients/client-pending-activation.tsx:89-90 | 1440 |
+| 95 | Clientas · Ficha · pendiente de activación | No se pudo comprobar el enlace | «No pudimos comprobar su enlace de activación.» · «Reintentar» | people/clients/client-pending-activation.tsx:144 | 1440 |
+| 96 | Clientas · Ficha · Editar perfil | No se pudo guardar | «No pudimos guardar los cambios. Inténtalo de nuevo.» | people/clients/client-profile-form.tsx:119 | 1440 |
+| 97 | Clientas · Ficha · ¿Cómo nos conociste? | No se pudo leer el dato | «No pudimos leer este dato.» | people/clients/client-acquisition-block.tsx:228 | 1440 |
+| 98 | Clientas · Devolver una clase | Error | «No pudimos registrar la clase. Inténtalo de nuevo.» | people/clients/allowance-adjustment-action.tsx:57 | 1440 |
+| 99 | Clientas · Cerrar cuenta | Con reservas, lista de espera y próximo plan pagado | «Se cancelan sus N reservas futuras y su evaluación nutricional, sin descontar nada.» · «Sale de N listas de espera.» · «Su próximo plan …, ya pagado, que empezaba el …, también termina, sin reembolso.» | people/clients/close-client-account-lines.ts:32,38,58 | 1440 |
+| 100 | Clientas · Cerrar cuenta | Error | «No pudimos cerrar la cuenta. Inténtalo de nuevo.» | people/clients/close-client-account-action.tsx:96 | 1440 |
+| 101 | Clientas · Para contactar | Error de carga | «No pudimos cargar la lista.» · «Reintentar» | people/contact-alerts/contact-alerts-page.tsx:147 | 1440 |
+| 102 | Clientas · Para contactar | No se pudo marcar como contactada | «No pudimos marcar a …. Inténtalo de nuevo.» | people/contact-alerts/contact-alerts-page.tsx:139 | 1440 |
+| 103 | Clientas · Congelamientos | Error de carga | «No pudimos cargar los congelamientos.» · «Reintentar» | oversight/freezes/freezes-page.tsx:41 | 1440 |
+| 104 | Clientas · Congelamientos · Decididos | Vacío | «Todavía no hay congelamientos decididos.» | oversight/freezes/freezes-page.tsx:88 | 1440 |
+| 105 | Clientas · Congelamientos | Aviso tras decidir | «Congelamiento aprobado» / «Congelamiento rechazado» | oversight/freezes/freeze-review-panel.tsx:86-87 | 1440 |
+| 106 | Promociones · Carrusel | Error de carga | «No pudimos cargar las promociones.» · «Reintentar» | promotions/promotions-page.tsx:73 | 1440 |
+| 107 | Promociones · Carrusel | Aviso tras guardar (borrador / cambios) | «Promoción «…» guardada como borrador.» / «Promoción «…» guardada.» | promotions/promotion-panel.tsx:69-70,164 | 1440 |
+| 108 | Promociones · Carrusel | Aviso tras dejar de publicar | «Promoción «…» ya no se publica en la app.» | promotions/promotion-panel.tsx:174 | 1440 |
+| 109 | Promociones · Carrusel | Aviso tras eliminar | «Promoción «…» eliminada.» | promotions/promotion-panel.tsx:183 | 1440 |
+| 110 | Promociones · Carrusel | Tarjetas «Programada» y «Finalizada», con una sola fecha | «Programada» · «Finalizada» · «Desde el …» · «Hasta el …» | promotions/promotion-format.ts:12,14,28-29 | 1440 |
+| 111 | Promociones · Editar promoción | Subiendo la imagen | «Subiendo la imagen…» | promotions/promotion-image-field.tsx:109 | 1440 |
+| 112 | Promociones · Editar promoción | Imagen rechazada | «Elige un archivo JPG, PNG o WEBP.» / «La imagen pesa más de 20 MB.» / «La imagen debe medir al menos 1200 × 675 píxeles.» / «La imagen no puede ser animada.» / «No pudimos subir la imagen. Inténtalo de nuevo.» | api/upload-image.ts:96-101 | 1440 |
+| 113 | Promociones · Editar promoción | Publicada fuera de rango y aviso al cambiar la imagen | «Hoy está fuera del rango: se guarda pero no se muestra.» · «Al cambiar la imagen, la promoción deja de publicarse al guardar; publícala de nuevo cuando la nueva imagen esté lista.» | promotions/promotion-form-schema.ts:59,64 | 1440 |
+| 114 | Promociones · Nueva / Editar promoción | Textos demasiado largos y fechas al revés | «Escribe hasta 80 caracteres.» · «Escribe hasta 280 caracteres.» · «La fecha de fin no puede ser anterior a la de inicio.» | promotions/promotion-form-schema.ts:28,33,42 | 1440 |
+| 115 | Promociones · Editar promoción | Rechazo del servidor | «Esta promoción ya no existe. Cierra el panel y vuelve a abrir la lista.» / «La imagen todavía se está procesando. Espera un momento y vuelve a intentarlo.» | promotions/promotion-problems.ts:5,9 | 1440 |
+| 116 | Promociones · Carrusel (Coordinadora) | Pestañas sin «Clases de campaña» | pestañas «Carrusel» · «Referidos» | app/navigation.ts:128-146 | 1440 |
+| 117 | Promociones · Clases de campaña | Error de carga | «No pudimos cargar las clientas de la campaña.» · «Reintentar» | campaigns/campaign-page.tsx:123 | 1440 |
+| 118 | Promociones · Nueva campaña | No se pudieron dar las clases | «No pudimos dar las clases. Inténtalo de nuevo.» / «No tienes permiso para crear una campaña.» | campaigns/campaign-page.tsx:28,31 | 1440 |
+| 119 | Promociones · Clases de campaña | Aviso con clientas sin plan | «N clientas recibieron 1 clase extra. N sin plan: se les suma en su próximo plan (…).» | campaigns/campaign-copy.ts:14,39-40 | 1440 |
+| 120 | Promociones · Referidos | Error de carga | «No pudimos cargar los referidos.» · «Reintentar» | oversight/referrals/referrals-page.tsx:133 | 1440 |
+| 121 | Promociones · Referidos | Premio todavía no sumado | «Se suma con su próximo plan» | oversight/referrals/referrals-page.tsx:87 | 1440 |
+| 122 | Comentarios | Error de carga | «No pudimos cargar los comentarios.» · «Reintentar» | feedback/feedback-page.tsx:92 | 1440 |
+| 123 | Comentarios · Comentario | El comentario ya no existe / sin permiso | «Este comentario ya no existe. Cierra el panel y vuelve a abrir la lista.» / «No tienes permiso para cambiar comentarios.» | feedback/feedback-panel.tsx:35,38 | 1440 |
 
 ### Dinero, Informes, Estudio, Ajustes
 
