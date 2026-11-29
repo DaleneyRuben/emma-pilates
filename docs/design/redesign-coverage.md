@@ -8,7 +8,7 @@ Las cuatro tablas se generan con `node docs/design/redesign/kit/coverage.cjs` y 
 |---|---|---|---|
 | Clientas en celular | [`client-phone.md`](./redesign-coverage/client-phone.md) | 477 de 478 | 261 de 265 |
 | Equipo en celular | [`staff-phone.md`](./redesign-coverage/staff-phone.md) | 6 de 172 | 1 de 297 |
-| Clientas en tablet | [`client-tablet.md`](./redesign-coverage/client-tablet.md) | 5 de 27 | 1 de 32 |
+| Clientas en tablet | [`client-tablet.md`](./redesign-coverage/client-tablet.md) | 13 de 32 | 8 de 32 |
 | Equipo en tablet | [`staff-tablet.md`](./redesign-coverage/staff-tablet.md) | 4 de 4 | 0 de 69 |
 
 Los tableros nuevos de cada lote ya cuentan en el total de su carpeta: por eso el total de clientas en celular pasó de 184 a 234 con el lote 2, a 307 con el lote 3, a 396 con el lote 4 y a 478 con el lote 5. Por eso el total de las cuatro superficies crece de lote en lote (437 después del lote 2, 510 después del lote 3, 599 después del lote 4, 681 después del lote 5): cada lote suma como tableros nuevos los estados del inventario que no tenían uno. Un tablero «Pendiente» sigue en el estilo anterior hasta que llegue su lote.
@@ -22,7 +22,7 @@ Los tableros nuevos de cada lote ya cuentan en el total de su carpeta: por eso e
 | 3 | Clientas en celular: Reservar, detalle de clase, Mis reservas y Reprogramar (108 tableros: 35 redibujados y 73 nuevos) | [298](./prompts/followups/298-app-redesign-client-booking.md) | Exportado |
 | 4 | Clientas en celular: planes, pago, Mi plan, congelar y facturas | [299](./prompts/followups/299-app-redesign-client-plans-payment.md) (planes y pago: 58 tableros, 22 redibujados y 36 nuevos) y [300](./prompts/followups/300-app-redesign-client-my-plan-invoices.md) (Mi plan, congelar y facturas: 67 tableros, 19 redibujados y 48 nuevos) | Exportado |
 | 5 | Clientas en celular: evaluaciones, Invita a una amiga, Perfil y cuenta | [301](./prompts/followups/301-app-redesign-client-evaluations-invites.md) (evaluaciones e Invita a una amiga: 73 tableros, 28 redibujados y 45 nuevos) y [302](./prompts/followups/302-app-redesign-client-profile-account.md) (Perfil y cuenta: 53 tableros, 16 redibujados y 37 nuevos) | Exportado |
-| 6 | Clientas en tablet | | Pendiente |
+| 6 | Clientas en tablet | | Muestra de 8 tableros exportada (lista con detalle, formulario, pago, vacío, error, hoja, cuadrícula y columna de 300 + resto); el resto espera la confirmación de la dueña |
 | 7 | Equipo en celular: acceso, instructora, nutricionista, Hoy y caja | | Pendiente; espera la confirmación de la dueña |
 | 8 | Equipo en celular: clientas, reservas, cobros, Para contactar y Horario | | Pendiente; espera la confirmación de la dueña |
 | 9 | Equipo en celular: administradora, perfil, notificaciones y pagos | | Pendiente; espera la confirmación de la dueña |
@@ -193,6 +193,16 @@ Los tableros de referencia siguen a la opción 3 porque es lo que se aprobó. Si
 | CP-D-12 (en parte) | Los tres próximos horarios del ejemplo cuestan lo mismo, así que no se ve un precio distinto bajo cada caja. |
 | CP-D-20 (en parte) | «Preparando foto…» y el porcentaje de subida no existen en «Confirma tu cita» ni en la hoja del comprobante; solo se dibuja «Subiendo comprobante». |
 
+### Decisiones de la muestra del lote 6 (tablet)
+
+| Tema | Decisión |
+|---|---|
+| Distribuciones | Siguen al código: `SplitPanels` de 392 en Mis facturas, columna centrada de 560 en Envíanos tu opinión, dos columnas iguales y botón en columna de 480 en Pago, columna de 300 + resto en Reprogramar, cuadrícula de dos tarjetas en Elige tu plan y Mis reservas, hoja a todo el ancho. |
+| Botón al final | En Pago y Factura el botón va al final del contenido dentro de la columna del código, no en el panel fijo (regla 27), como en el celular. |
+| Encabezado | El volver va sobre el título del sistema; el código pone la flecha al lado de un título de 36. |
+| Mis reservas | Sigue al código (pestañas en la fila del título, sin «Reservar otra clase»); el tablero de referencia `05T` del lote 1 no lo hace y queda para revisar con el resto de la tablet. |
+| Estado vacío | La tarjeta y el botón ocupan todo el ancho, como los estira el código; es un hueco de diseño, no un error. |
+
 ### Estados del inventario que parecen un error del código
 
 | Estado | Qué pasa |
@@ -218,6 +228,8 @@ Los tableros de referencia siguen a la opción 3 porque es lo que se aprobó. Si
 | Tableros viejos `C13h` y `C13f` | Ofrecían «Cambiar fecha» con el pago rechazado y «Cancelar» con el pago confirmado; el código no los muestra. |
 | «Cambiar contraseña» enviada vacía | Los campos actual y de confirmación usan `min(1)` sin mensaje: bajo «Confirmar contraseña» sale el texto en inglés por defecto de zod y bajo «Contraseña actual» nada. No se dibujó. |
 | «Editar perfil», fallo al reenviar o cancelar el cambio de correo | Sale como una línea chica con el mismo estilo que la de éxito. |
+| CT-A-4, Envíanos tu opinión en tablet | El inventario dice que no tiene columna en tablet; el código la centra con un ancho máximo de 560. |
+| Tableros de Mis reservas en celular | Muestran «Cancelas gratis hasta…» en la tarjeta de la próxima reserva; `NextBookingHero` no lo dibuja (sí sale en el detalle de la clase). Queda para revisar. |
 
 ## Lo que no se pudo verificar
 
