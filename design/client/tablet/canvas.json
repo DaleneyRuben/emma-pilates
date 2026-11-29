@@ -92,7 +92,7 @@
    "y": 300,
    "w": 834,
    "h": 1194,
-   "title": "10T Pago (Tablet)"
+   "title": "10T · Pago por transferencia"
   },
   "11T Estado del Pago (Tablet).dc.html": {
    "x": 11294,
@@ -141,7 +141,7 @@
    "y": 300,
    "w": 834,
    "h": 1194,
-   "title": "17T Mis Facturas (Tablet)"
+   "title": "17T · Mis facturas · factura elegida al lado de la lista"
   },
   "18T Perfil (Tablet).dc.html": {
    "x": 17692,
@@ -197,7 +197,42 @@
    "y": 300,
    "w": 834,
    "h": 1194,
-   "title": "25T Enviar Comentarios (Tablet)"
+   "title": "25T · Envíanos tu opinión"
+  },
+  "08Tr-elige-tu-plan-renovar.dc.html": {
+   "x": 0,
+   "y": 2280,
+   "w": 834,
+   "h": 1194,
+   "title": "08Tr · Elige tu plan · renovar"
+  },
+  "05Tb-mis-reservas-vacio.dc.html": {
+   "x": 914,
+   "y": 2280,
+   "w": 834,
+   "h": 1194,
+   "title": "05Tb · Mis reservas · vacío"
+  },
+  "05Tc-cancelar-reserva.dc.html": {
+   "x": 1828,
+   "y": 2280,
+   "w": 834,
+   "h": 1194,
+   "title": "05Tc · Mis reservas · hoja «¿Cancelar esta reserva?» a todo el ancho"
+  },
+  "06Td-reprogramar-error.dc.html": {
+   "x": 2742,
+   "y": 2280,
+   "w": 834,
+   "h": 1194,
+   "title": "06Td · Reprogramar · no se pudieron cargar las clases del día"
+  },
+  "06Tb-reprogramar-sin-otras-clases.dc.html": {
+   "x": 3656,
+   "y": 2280,
+   "w": 834,
+   "h": 1194,
+   "title": "06Tb · Reprogramar · sin otras clases hoy"
   }
  },
  "order": [
@@ -227,7 +262,12 @@
   "22T Editar Perfil (Tablet).dc.html",
   "23T Cambiar Contraseña (Tablet).dc.html",
   "24T Cerrar Mi Cuenta (Tablet).dc.html",
-  "25T Enviar Comentarios (Tablet).dc.html"
+  "25T Enviar Comentarios (Tablet).dc.html",
+  "08Tr-elige-tu-plan-renovar.dc.html",
+  "05Tb-mis-reservas-vacio.dc.html",
+  "05Tc-cancelar-reserva.dc.html",
+  "06Td-reprogramar-error.dc.html",
+  "06Tb-reprogramar-sin-otras-clases.dc.html"
  ],
  "notes": {},
  "designSystems": []
