@@ -1,14 +1,17 @@
 # Tableros que faltan, noviembre de 2026
 
-Lista de cada pantalla y estado que las apps y la web de Emma Pilates Studio ya tienen funcionando y que no tiene diseño en `design/`. Está pensada para entregársela al designer del rediseño: cada fila es algo que el diseño nuevo debe cubrir. Nada de esto se dibujó en el sistema actual; la dueña decidió el 2026-11-29 que se dibuje una sola vez, directamente en el diseño nuevo.
+Lista de cada pantalla y estado que las apps y la web de Emma Pilates Studio ya tienen funcionando y que no tiene diseño en `design/`, o cuyo diseño ya no coincide con lo que la app hace. Está pensada para entregársela al designer del rediseño: cada fila es algo que el diseño nuevo debe cubrir. La dueña decidió el 2026-11-29 que se dibuje una sola vez, directamente en el diseño nuevo.
 
 ## Cómo leer esta lista
 
-- **Las pantallas principales ya tienen diseño.** Están en `design/`, una carpeta por app y por equipo (`design/README.md` explica la estructura). Esta lista solo trae lo que falta alrededor de ellas.
+- **Las pantallas principales ya tienen diseño.** Están en `design/`, una carpeta por app y por dispositivo (`design/README.md` explica la estructura). Esta lista solo trae lo que falta alrededor de ellas.
 - **Un «estado» es una versión distinta de una pantalla.** La misma pantalla se ve diferente mientras carga, cuando algo falla, cuando no hay nada que mostrar, cuando se abre una hoja o un diálogo, cuando aparece un aviso, o según quién la mira (el rol, si tiene plan, iPhone o Android). Cada una de esas versiones es un estado.
 - **Cada fila es un estado sin tablero.** Cuando dos estados solo cambian en los datos de ejemplo (otro nombre, otra fecha), van en la misma fila. Cuando varios mensajes de error salen en el mismo lugar y con la misma forma, también van juntos, con todos los textos en la fila.
 - **«Texto que muestra la app»** es el texto exacto, tal como está escrito hoy. Va entre comillas «…». Lo que aparece entre llaves o entre signos `< >` es un dato que cambia (un nombre, una fecha, un monto). Algunas notas de esa columna quedaron en inglés porque vienen de la lectura del código; no son texto de la app.
-- **«Dónde está en el código»** le sirve a quien programe la pantalla después. El designer puede ignorarla. Algunas tablas abrevian la ruta: en la tablet de clientas, `cm/` es `apps/client-mobile/src/` y `core/` es `packages/mobile-core/src/`; en la tablet del equipo, `S/` es `apps/staff-mobile/src/` y `C/` es `packages/mobile-core/src/`; en la web, las rutas parten de `apps/admin-web/src/`; y en el tercer lote del equipo en celular, las que no empiezan por `apps/` o `packages/` parten de `apps/staff-mobile/src/`.
+- **«Dónde está en el código»** le sirve a quien programe la pantalla después. El designer puede ignorarla. Algunas tablas abrevian la ruta: en la tablet de clientas, `cm/` es `apps/client-mobile/src/` y `core/` es `packages/mobile-core/src/`; en la tablet del equipo, `S/` es `apps/staff-mobile/src/` y `C/` es `packages/mobile-core/src/`; en la web, las rutas parten de `apps/admin-web/src/`; y en la tabla «Administradora, perfil, notificaciones y pagos» del equipo en celular, las que no empiezan por `apps/` o `packages/` parten de `apps/staff-mobile/src/`. Cuando una fila trae solo el nombre de un archivo, está en la misma carpeta que la ruta anterior de esa fila.
+- **Unas pocas filas son tableros que existen pero quedaron viejos.** Dicen «tal como está construido» o «redibujar». Son, en clientas celular, Planes 66 y Evaluaciones 21, 39, 47, 56 y 68; en el equipo celular, Administradora 47, 102, 109 y 141; y en la tablet de clientas, las filas 1 a 6. El detalle de cada diferencia está en `audit-2026-11.md`.
+- **Algunas filas se repiten porque la misma pieza sale en dos pantallas.** Por ejemplo, «Buscando…» y el error de búsqueda aparecen en Hoy y en Buscar clienta del equipo: es un solo dibujo usado dos veces.
+- **Las columnas de tablet y de la web.** «Orientación y dispositivo» dice si la tablet está en vertical u horizontal y si es iPad o Android. «Cómo se distribuye» describe la pantalla en palabras; «pt» es la unidad de medida de los tableros. «Ancho» es el ancho de la ventana de la web en píxeles: 1440 es una computadora y 420 un celular. Una N o una M suelta dentro de un texto es un número que cambia.
 - **En tablet la lista es más corta a propósito.** Solo trae las pantallas sin tablero y los estados en que la distribución cambia de verdad (por ejemplo, lista y detalle lado a lado). Los avisos y errores que en tablet salen en el mismo lugar que en celular no se repiten: se toman del diseño de celular.
 - **La marca es «Emma Pilates Studio»** y el sistema actual es Rosa Emma (`design/system/`). El rediseño puede cambiar el aspecto, pero no los textos ni lo que cada pantalla hace, salvo que la dueña lo decida.
 
@@ -19,13 +22,13 @@ Las diferencias entre los tableros que sí existen y las apps están en otro doc
 | Superficie | Carpeta de diseños | Estados sin tablero |
 |---|---|---|
 | App de clientas en celular | `design/client/phone/` | 265 |
-| App del equipo en celular | `design/staff/phone/` | 288 |
+| App del equipo en celular | `design/staff/phone/` | 297 |
 | App de clientas en tablet | `design/client/tablet/` | 32 |
 | App del equipo en tablet | `design/staff/tablet/` | 69 |
-| Web de administración | `design/web/` | 275 |
-| **Total** | | **929** |
+| Web de administración | `design/web/` | 282 |
+| **Total** | | **945** |
 
-El inventario se hizo leyendo el código de `main` (`24c91dbee`, 2026-11-28) y comparando el texto de cada estado con el texto de los tableros.
+El inventario se hizo leyendo el código de `main` (versión del 2026-11-28, commit `24c91dbee`) y comparando el texto de cada estado con el texto de los tableros.
 
 ## App de clientas en celular: 265
 
@@ -40,8 +43,8 @@ Carpeta de diseños: `design/client/phone/`.
 | 3 | Iniciar sesión (hoja con logo) | Bienvenida biométrica en Android: ícono de huella y nota adicional | «Hola de nuevo» · «Entrar con tu huella» · «Usar otra cuenta» · ««Usar otra cuenta» quita la huella de este celular.» | packages/mobile-core/src/ui/biometric-login-button.tsx:36-55; packages/mobile-core/src/auth/biometric-copy.ts:57,60 |
 | 4 | Iniciar sesión (hoja con logo) | Bienvenida biométrica con el aviso de error de desbloqueo sobre el botón | «Hola de nuevo» · «No pudimos entrar. Revisa tu conexión e intenta de nuevo.» · «Entrar con Face ID» · «Usar otra cuenta» | packages/mobile-core/src/auth/identity-provider.tsx:24,173; packages/mobile-core/src/ui/biometric-login-button.tsx:40 |
 | 5 | Iniciar sesión (hoja con logo) | Validación de campos al tocar «Iniciar sesión» con campos incorrectos o vacíos | «Escribe un correo electrónico válido.» · «Escribe tu contraseña.» | packages/mobile-core/src/auth/login-screen.tsx:25-28 |
-| 6 | Inicio (after first sign-in) | Hoja que ofrece la huella en Android (ícono de huella) | «¿Entrar con tu huella?» · «Usar mi huella» · «Ahora no» | packages/mobile-core/src/auth/biometric-copy.ts:55-56; packages/mobile-core/src/ui/biometric-offer-sheet.tsx:35-49 |
-| 7 | Inicio (after accepting the offer) | Aviso breve sobre la barra de pestañas, biometría activada (texto de iOS; en Android cambian solo las palabras) | «Listo: la próxima vez entras con Face ID.» (Android: «Listo: la próxima vez entras con tu huella.») | packages/mobile-core/src/auth/biometric-offer.tsx:47-57; packages/mobile-core/src/auth/biometric-copy.ts:35,53 |
+| 6 | Inicio (tras el primer inicio de sesión) | Hoja que ofrece la huella en Android (ícono de huella) | «¿Entrar con tu huella?» · «Usar mi huella» · «Ahora no» | packages/mobile-core/src/auth/biometric-copy.ts:55-56; packages/mobile-core/src/ui/biometric-offer-sheet.tsx:35-49 |
+| 7 | Inicio (tras aceptar la oferta) | Aviso breve sobre la barra de pestañas, biometría activada (texto de iOS; en Android cambian solo las palabras) | «Listo: la próxima vez entras con Face ID.» (Android: «Listo: la próxima vez entras con tu huella.») | packages/mobile-core/src/auth/biometric-offer.tsx:47-57; packages/mobile-core/src/auth/biometric-copy.ts:35,53 |
 | 8 | Crea tu cuenta | Todos los errores de campo a la vez (C01b2 dibuja solo nombre, correo, celular y código) | «Revisa 6 datos antes de seguir» · «! Usa al menos 8 caracteres» · «! Repite la contraseña» · «! Elige una opción» | packages/mobile-core/src/auth/registration-screen.tsx:104-135 |
 | 9 | Crea tu cuenta | Contraseñas que no coinciden | «Revisa 1 dato antes de seguir» · «Confirmar contraseña» · «! Las contraseñas no coinciden» | packages/mobile-core/src/auth/registration-screen.tsx:27-28,117-123 |
 | 10 | Crea tu cuenta | Celular que no es un número móvil del país elegido | «! Ese número no parece un celular de Bolivia.» | packages/mobile-core/src/auth/registration-screen.tsx:107-113; packages/phone-number/src/phone-number.ts:28 |
@@ -97,7 +100,7 @@ Carpeta de diseños: `design/client/phone/`.
 | 7 | Reservar | Hoy sin clases | «Este día no hay clases» · «Elige otro día de la semana para reservar.» · «Ver mañana» | `apps/client-mobile/src/booking/browse-empty-state.tsx:105-120` |
 | 8 | Reservar | Último día del plazo sin clases: sin botón | «Este día no hay clases» · «Elige otro día de la semana para reservar.» | `apps/client-mobile/src/booking/browse-empty-state.tsx:110-112` |
 | 9 | Reservar | Día congelado cuando el primer día después del congelamiento queda fuera del plazo de reserva: sin botón blanco, solo enlace | «Viernes 20: plan congelado» · «Pediste congelar tu plan del vie 20 al dom 22 nov. Tu plan ahora vence el sáb 12 dic.» · «Ver mi congelamiento» | `apps/client-mobile/src/booking/frozen-day.tsx:101-122, 129-132` |
-| 10 | Reservar | Plan sin tope semanal, sin plan, o semana agotada con una clase extra disponible: sin tarjeta de la semana en la banda | (no notice line) | `apps/client-mobile/src/booking/browse-week-notice.ts:28`; `use-browse-sessions.ts:95-102` |
+| 10 | Reservar | Plan sin tope semanal, sin plan, o semana agotada con una clase extra disponible: sin tarjeta de la semana en la banda | (no notice line) | `apps/client-mobile/src/booking/browse-week-notice.tsx:28`; `use-browse-sessions.ts:95-102` |
 | 11 | Reservar | Fila de clase con pocos lugares: aviso en su propia línea, el conteo sigue al final | «Quedan 3 lugares» / «Queda 1 lugar» under «{Instructora} · 50 min», «9 de 12» at the end | `apps/client-mobile/src/booking/session-row.tsx:45-57`; `packages/mobile-core/src/booking/class-card.tsx:22-31` |
 | 12 | Detalle de clase | Un lugar libre | «Lugares» · «Último lugar» | `apps/client-mobile/src/booking/free-places.ts:7`; `session-facts.tsx:92-96` |
 | 13 | Detalle de clase | Instructor hombre | «Instructor» | `apps/client-mobile/src/booking/session-facts.tsx:88`; `packages/api-contracts/src/staff-role-label.ts:12` |
@@ -120,7 +123,7 @@ Carpeta de diseños: `design/client/phone/`.
 | 30 | Detalle de clase | Aviso en el pie de una clase llena: se liberó un lugar antes de que se uniera a la lista de espera | «La clase tiene lugares libres: puedes reservar directamente.» · «Unirme a la lista de espera» | `apps/client-mobile/src/booking/booking-rejection-copy.ts:24`; `session-detail-screen.tsx:242-245` |
 | 31 | Detalle de clase | Aviso en el pie de una clase llena: falló al unirse a la lista de espera | «No pudimos anotarte en la lista de espera. Inténtalo de nuevo.» | `apps/client-mobile/src/booking/session-detail-screen.tsx:243-247` |
 | 32 | Detalle de clase | Hoja de notificaciones sobre el detalle tras unirse a la lista de espera, con el estado detrás | «Ya estás en la lista de espera.» · «No te pierdas ninguna clase» · «Te avisamos antes de cada clase y cuando haya novedades sobre tus reservas, tu plan o tus pagos.» · «Activar notificaciones» · «Ahora no» | `apps/client-mobile/src/booking/session-detail-screen.tsx:233-236`; `apps/client-mobile/src/notifications/client-push-notifications.tsx:46-47` |
-| 33 | Detalle de clase · ya reservada | Plazo hoy o mañana | «Cancelas gratis hasta hoy a las 05:30.» / «Cancelas gratis hasta mañana a las 05:30.» | `apps/client-mobile/src/booking/own-booking-footer.tsx:81-84`; `packages/mobile-core/src/time/session-format.ts:136-146` |
+| 33 | Detalle de clase · ya reservada | Plazo hoy o mañana | «Cancelas gratis hasta hoy a las 05:30.» / «Cancelas gratis hasta mañana a las 05:30.» | `apps/client-mobile/src/booking/own-booking-footer.tsx:81-84`; `packages/mobile-core/src/time/session-format.ts:136-145` |
 | 34 | Detalle de clase · ya reservada | Dentro del plazo de cancelación: sin línea de cancelación gratis y sin fila de dato | «Ya reservaste esta clase» · «Cancelar reserva» | `apps/client-mobile/src/booking/own-booking-footer.tsx:81-84, 130-134` |
 | 35 | Detalle de clase · ya reservada | Hoja de cancelación abierta desde el detalle (sin filas de datos) | «¿Cancelar esta reserva?» · «Sí, cancelar reserva» · «Volver» | `apps/client-mobile/src/booking/own-booking-footer.tsx:136-144` |
 | 36 | Detalle de clase · ya reservada | «Cancelar reserva» con indicador de espera | «Ya reservaste esta clase» · «Cancelar reserva» with the busy indicator | `apps/client-mobile/src/booking/own-booking-footer.tsx:123-129` |
@@ -230,7 +233,7 @@ Carpeta de diseños: `design/client/phone/`.
 | 67 | Mis facturas | Tarjeta de datos sin nada guardado (solo título y «Editar») | «Datos de facturación» · «Editar» | apps/client-mobile/src/invoices/invoice-profile-card.tsx:56-60 |
 | 68 | Mis facturas | Tarjeta de datos con datos guardados pero sin factura en cada pago (sin tercera línea) | «Datos de facturación» · «Guzman · NIT 78228282» · «Editar» | apps/client-mobile/src/invoices/invoice-profile-card.tsx:57-60 |
 | 69 | Mis facturas · hoja «Datos de facturación» | Hoja vacía (aún nada guardado) | «Datos de facturación» · «NIT o CI» · «Nombre o razón social» · «Pedir factura en cada pago» · «Guardar» · «Volver» | apps/client-mobile/src/invoices/invoice-profile-card.tsx:72-84 |
-| 70 | Mis facturas · hoja «Datos de facturación» | Switch encendido con datos faltantes o incorrectos: confirmar apagado con su motivo | «Guardar» · «Completa el NIT o CI.» (also «Revisa el NIT o CI.», «Completa el nombre o razón social.») | apps/client-mobile/src/payments/invoice-data-sheet.tsx:47-53,78-79 |
+| 70 | Mis facturas · hoja «Datos de facturación» | Interruptor encendido con datos faltantes o incorrectos: confirmar apagado con su motivo | «Guardar» · «Completa el NIT o CI.» (also «Revisa el NIT o CI.», «Completa el nombre o razón social.») | apps/client-mobile/src/payments/invoice-data-sheet.tsx:47-53,78-79 |
 | 71 | Mis facturas | Falló el guardado de los datos (línea de error en la tarjeta) | «No pudimos guardar tus datos. Inténtalo de nuevo.» | apps/client-mobile/src/invoices/invoice-profile-card.tsx:43,71 |
 | 72 | Factura | Cargando | title «Factura» · «Cargando la factura» | apps/client-mobile/src/invoices/invoice-detail-screen.tsx:115-122 |
 | 73 | Factura | Error al cargar / factura no encontrada | «No pudimos cargar la factura.» · «Reintentar» | apps/client-mobile/src/invoices/invoice-detail-screen.tsx:127-134 |
@@ -316,7 +319,7 @@ Carpeta de diseños: `design/client/phone/`.
 | 67 | Envíanos tu opinión (C25) | Rechazado al ver la app como otra persona | «Mientras ves la app como otra persona no puedes enviar comentarios.» | packages/mobile-core/src/account/use-send-feedback.ts:10; feedback-screen.tsx:167-172 |
 | 68 | Comentario enviado (C25b) | Pantalla de agradecimiento bajo el título actual | «Envíanos tu opinión» · «¡Gracias por tu comentario!» · «Lo recibió el equipo de Emma Pilates Studio y lo vamos a revisar.» · «Volver al perfil» | packages/mobile-core/src/account/feedback-screen.tsx:84-92, 126-128 |
 
-## App del equipo en celular: 288
+## App del equipo en celular: 297
 
 Carpeta de diseños: `design/staff/phone/`.
 
@@ -345,7 +348,7 @@ Carpeta de diseños: `design/staff/phone/`.
 | 19 | Cambio de correo | Enlace no válido | «Enlace no válido» · «Este enlace no es válido.» · «Continuar» | `packages/mobile-core/src/account/email-change-link-screen.tsx:23-27,47` |
 | 20 | Cambio de correo | Correo ya en uso | «No pudimos cambiar el correo» · «Ese correo ya lo usa otra cuenta, así que no lo cambiamos. Habla con el estudio.» · «Continuar» | `packages/mobile-core/src/account/email-change-link-screen.tsx:48-52` |
 | 21 | Cualquier pantalla | Una pantalla falló al mostrarse | «Algo salió mal» · «No pudimos mostrar esta pantalla. Inténtalo de nuevo; si vuelve a pasar, cierra la app y ábrela otra vez.» · «Reintentar» | `packages/mobile-core/src/ui/recovery-screen.tsx:6-22` |
-| 22 | Cualquier pantalla | Banner de sin conexión sobre la pantalla | «Sin conexión. Mostrando la última información guardada.» | `packages/mobile-core/src/ui/offline-banner.tsx:54-70` |
+| 22 | Cualquier pantalla | Franja de sin conexión sobre la pantalla | «Sin conexión. Mostrando la última información guardada.» | `packages/mobile-core/src/ui/offline-banner.tsx:54-70` |
 | 23 | Mi agenda (instructora) | Hoy sin clases: tarjeta sin nota ni botón | «Hoy no tienes clases» | `apps/staff-mobile/src/trainer/trainer-agenda-screen.tsx:149-160` |
 | 24 | Mi agenda (instructora) | Aviso breve después de guardar la asistencia (reemplaza a E-I08) | «Asistencia guardada» | `apps/staff-mobile/src/trainer/trainer-agenda-screen.tsx:56-58,183` |
 | 25 | Mi agenda (instructora) | Clases canceladas por otros motivos, con el grupo desplegado; y la línea del grupo cuando los motivos son distintos | «Cancelada por el estudio» · «Serie en pausa» · «1 cancelada por el estudio» · «1 cancelada en pausa» · «3 canceladas» · «Ocultar» | `apps/staff-mobile/src/trainer/agenda-cancellations.ts:6-10,28-44`; `apps/staff-mobile/src/ui/class-day-cards.tsx:36-38` |
@@ -452,11 +455,11 @@ Carpeta de diseños: `design/staff/phone/`.
 | 55 | Para contactar · hoja | Error al «Marcar contactada», aviso en la hoja | «No pudimos marcar a {nombre}. Inténtalo de nuevo.» | `apps/staff-mobile/src/coordinator/contact-list-parts.tsx:141-145` |
 | 56 | Horario | Otro día elegido: sin tarjeta principal «Próxima», encabezado con la fecha completa | «Martes 3 de noviembre · 3 clases» (format «{Día} {n} de {mes} · {N} clases») | `apps/staff-mobile/src/schedule/schedule-screen.tsx:48-53, 163-176` |
 | 57 | Horario | Día con clases fijas y las canceladas agrupadas | «{N} clases hoy» · «1 cancelada por mínimo» / «2 canceladas por mínimo» · «Ver» | `apps/staff-mobile/src/ui/class-day-cards.tsx:36-66` |
-| 58 | Horario | Filas canceladas y línea de agrupación para las otras causas | «Cancelada por el estudio» · «Serie en pausa» · «{N} canceladas por el estudio» · «{N} canceladas en pausa» · «{N} canceladas» (mixed causes) · «Ocultar» | `apps/staff-mobile/src/trainer/agenda-cancellations.ts:6-10, 28-42`; `apps/staff-mobile/src/schedule/schedule-class-card.tsx:67-83` |
+| 58 | Horario | Filas canceladas y línea de agrupación para las otras causas | «Cancelada por el estudio» · «Serie en pausa» · «{N} canceladas por el estudio» · «{N} canceladas en pausa» · «{N} canceladas» (mixed causes) · «Ocultar» | `apps/staff-mobile/src/trainer/agenda-cancellations.ts:6-10, 28-42`; `apps/staff-mobile/src/schedule/schedule-class-card.tsx` |
 | 59 | Horario | Todas las clases canceladas en un día que no es hoy | «Todas las clases del {fecha} se cancelaron» | `apps/staff-mobile/src/ui/session-time.ts:28-32`; `apps/staff-mobile/src/schedule/schedule-screen.tsx:50` |
 | 60 | Horario · coordinadora / administradora | Día sin clases en la variante de solo lectura (filas arriba, nota en lugar del botón del pie; E-H05 es la asistente) | «Cancelar una clase» · «Fallas de equipos» (Coordinadora only) · «Este día no hay clases» · «Elige otro día de la semana.» · «Solo lectura. Para reservar, abre la ficha de una clienta.» | `apps/staff-mobile/src/schedule/schedule-screen.tsx:117-128, 155-161, 178-184` |
 
-### Administradora, perfil, notificaciones y pagos: 162
+### Administradora, perfil, notificaciones y pagos: 171
 
 | N.º | Pantalla | Estado por dibujar | Texto que muestra la app | Dónde está en el código |
 |---|---|---|---|---|
@@ -621,7 +624,16 @@ Carpeta de diseños: `design/staff/phone/`.
 | 159 | Mi QR de cobro | Error al guardar | «No pudimos guardar tu QR. Inténtalo de nuevo.» | `profile/payout-qr/use-save-payout-qr.ts:17`; `profile/payout-qr/payout-qr-screen.tsx:117-123` |
 | 160 | Mi QR de cobro | Problema reportado sin motivo | «Tu QR tiene un problema» / «Administración avisó que tu QR tiene un problema. Sube uno nuevo para que puedan pagarte.» | `profile/payout-qr/payout-qr-copy.ts:19-22` |
 | 161 | Mi QR de cobro | QR ampliado a pantalla completa | Title «Tu QR de cobro» | `profile/payout-qr/payout-qr-card.tsx:43-64` |
-| 162 | Viendo como… | Banner y Perfil para los otros roles (Asistente, Nutricionista, Coordinadora) | «Viendo como Camila Rojas» / «Asistente · Quedan 27 min» / «Salir»; «Dejar de ver como Camila» | `impersonation/impersonation-banner.tsx:47-63`; `profile/staff-profile-screen.tsx:196-201` |
+| 162 | Viendo como… | Franja y Perfil para los otros roles (Asistente, Nutricionista, Coordinadora) | «Viendo como Camila Rojas» / «Asistente · Quedan 27 min» / «Salir»; «Dejar de ver como Camila» | `impersonation/impersonation-banner.tsx:47-63`; `profile/staff-profile-screen.tsx:196-201` |
+| 163 | Tu código de referido | Error al cargar | «No pudimos cargar tu código.» | `apps/staff-mobile/src/profile/staff-referral-code-screen.tsx:64` |
+| 164 | Liquidación | Error al cargar | «No pudimos cargar la liquidación.» | `apps/staff-mobile/src/profile/statement-gate.tsx:37` |
+| 165 | Mi QR de cobro | Error al cargar | «No pudimos cargar tu QR.» | `apps/staff-mobile/src/profile/payout-qr/payout-qr-screen.tsx:58` |
+| 166 | Pagar sueldo | Error al cargar | «No pudimos cargar el sueldo.» | `apps/staff-mobile/src/administrator/salaries/pay-salary-screen.tsx:256` |
+| 167 | QR de cobro del personal | Error al cargar | «No pudimos cargar el QR.» | `apps/staff-mobile/src/administrator/salaries/salary-payout-qr-screen.tsx:104` |
+| 168 | Historial de la clienta | Error al cargar | «No pudimos cargar el historial.» | `apps/staff-mobile/src/assistant/client-history-screen.tsx:41` |
+| 169 | Ficha de la clienta | Error al cargar | «No pudimos cargar a la clienta.» | `apps/staff-mobile/src/assistant/client-overview-screen.tsx:104` |
+| 170 | Comentario · detalle | Error al cargar | «No pudimos cargar el comentario.» | `apps/staff-mobile/src/comments/comment-screen.tsx:139` |
+| 171 | Revisar congelamiento | Error al cargar | «No pudimos cargar el congelamiento.» | `apps/staff-mobile/src/administrator/review-freeze-screen.tsx:93` |
 
 ## App de clientas en tablet: 32
 
@@ -629,7 +641,7 @@ Carpeta de diseños: `design/client/tablet/`.
 
 ### Todas las pantallas: 32
 
-| N.º | Pantalla | Estado por dibujar | Orientación y equipo | Cómo se distribuye | Dónde está en el código |
+| N.º | Pantalla | Estado por dibujar | Orientación y dispositivo | Cómo se distribuye | Dónde está en el código |
 |---|---|---|---|---|---|
 | 1 | Perfil (redibujar 18T) | Principal | vertical / iPad | Columna izquierda de 300 pt (tarjeta principal de identidad apilada, «Cerrar sesión» con borde, pie) junto a los grupos «Tu plan» (Plan actual, Evaluación nutricional, Invita a una amiga, Facturas), «Ajustes» (Notificaciones, Cambiar contraseña, interruptor biométrico), «Ayuda» (Envíanos tu opinión, Preguntas frecuentes). 18T aún muestra «Tu plan y tus clases / Preferencias / Cuenta» | cm/profile/profile-screen.tsx:134 |
 | 2 | Pago (redibujar 10T) | Principal | vertical / iPad | Tarjeta principal del monto, luego dos columnas iguales: tarjeta del QR / fila del comprobante + fila con interruptor «Factura»; pie en columna de 480 pt. 10T aún muestra «¿Necesitas factura?» | cm/payments/payment-screen.tsx:207 |
@@ -670,7 +682,7 @@ Carpeta de diseños: `design/staff/tablet/`.
 
 ### Todas las pantallas: 69
 
-| N.º | Pantalla | Estado por dibujar | Orientación y equipo | Cómo se distribuye | Dónde está en el código |
+| N.º | Pantalla | Estado por dibujar | Orientación y dispositivo | Cómo se distribuye | Dónde está en el código |
 |---|---|---|---|---|---|
 | 1 | Recuperar contraseña (todos los roles) | Formulario vacío | vertical / iPad | Columna del ancho de un teléfono, centrada, ancho máximo 480 (el personal nunca usa la hoja de acceso para tablet) | C/auth/auth-layout.tsx:79, :192-197 |
 | 2 | Crear contraseña · activar cuenta (todos) | Formulario | vertical / iPad | Misma columna centrada de 480, el resultado se dibuja dentro de la tarjeta | C/auth/password-link-screen.tsx:50; C/auth/auth-layout.tsx:192 |
@@ -739,14 +751,14 @@ Carpeta de diseños: `design/staff/tablet/`.
 | 65 | Liquidación (los mismos cuatro roles) | Pagada | vertical / iPad | Contenido con desplazamiento centrado de 560 | S/profile/pay-statement-screen.tsx:48, :81 |
 | 66 | Liquidación · un concepto por día (los mismos cuatro roles) | Por día | vertical / iPad | Contenido con desplazamiento centrado de 560 | S/profile/pay-group-screen.tsx:80, :133 |
 | 67 | Imagen en grande (QR de cobro / comprobante / factura) (todos) | Imagen abierta | vertical / iPad | Ventana a pantalla completa, imagen en una columna del ancho de un teléfono, ancho máximo 480 | C/ui/full-screen-image.tsx:147-148 |
-| 68 | Barra de pestañas en Android (un board, sobre Hoy de asistente) | 5 pestañas | vertical / tablet Android | Cápsula más delgada (relleno mínimo, separación 1) y 4 pt más todo el margen del gesto debajo, frente a 8 pt y margen menos 14 en iOS | C/ui/tab-bar.tsx:44-49, :63-66 |
+| 68 | Barra de pestañas en Android (un tablero, sobre Hoy de asistente) | 5 pestañas | vertical / tablet Android | Cápsula más delgada (relleno mínimo, separación 1) y 4 pt más todo el margen del gesto debajo, frente a 8 pt y margen menos 14 en iOS | C/ui/tab-bar.tsx:44-49, :63-66 |
 | 69 | Selector de país del teléfono (Nueva clienta) | Abierto | vertical / tablet Android | Android dibuja la búsqueda en una barra (`barSearch`), iOS la dibuja dentro de la hoja (`sheetSearch`) | C/ui/country-picker.tsx:38, :56 |
 
-## Web de administración: 275
+## Web de administración: 282
 
 Carpeta de diseños: `design/web/`.
 
-### Acceso, marco, Inicio, Horario, Clientas, Promociones y Comentarios: 123
+### Acceso, marco, Inicio, Horario, Clientas, Promociones y Comentarios: 128
 
 | N.º | Página | Estado por dibujar | Texto que muestra la web | Dónde está en el código | Ancho |
 |---|---|---|---|---|---|
@@ -873,8 +885,13 @@ Carpeta de diseños: `design/web/`.
 | 121 | Promociones · Referidos | Premio todavía no sumado | «Se suma con su próximo plan» | oversight/referrals/referrals-page.tsx:87 | 1440 |
 | 122 | Comentarios | Error de carga | «No pudimos cargar los comentarios.» · «Reintentar» | feedback/feedback-page.tsx:92 | 1440 |
 | 123 | Comentarios · Comentario | El comentario ya no existe / sin permiso | «Este comentario ya no existe. Cierra el panel y vuelve a abrir la lista.» / «No tienes permiso para cambiar comentarios.» | feedback/feedback-panel.tsx:35,38 | 1440 |
+| 124 | Horario · Reservar a una clienta | Reserva rechazada (un mismo lugar, cinco textos) | «La clase se llenó mientras elegías…» / «{nombre} no tiene un plan activo con clases para esta fecha.» / «{nombre} ya está reservada en esta clase.» / «Esta clase todavía no abre para reservas.» / «No pudimos reservar…» | schedule/booking-problems.ts:7-17 | 1440 |
+| 125 | Horario · Panel de clase | Quitar reserva: los otros dos rechazos | «Esta reserva ya no se puede quitar…» / «No pudimos quitar la reserva…» | schedule/booking-problems.ts:41,49 | 1440 |
+| 126 | Promociones · Editar promoción | Publicación rechazada: los otros cuatro textos | «Sube una imagen antes de publicar.» / «Elige la fecha de inicio y la de fin antes de publicar.» / «Esta promoción ya fue eliminada…» / «No tienes permiso para cambiar las promociones.» | promotions/promotion-problems.ts:6-18 | 1440 |
+| 127 | Clientas · Ficha · ¿Cómo nos conociste? | Corrección rechazada | «Es el código de la misma clienta.» / «No pudimos guardar la corrección…» | people/clients/client-acquisition-block.tsx:40-41 | 1440 |
+| 128 | Horario · Nueva clase / Editar | Rechazos por datos que ya no están activos | «Esta instructora ya no puede dar clases en esta sucursal.» / «Ese tipo de clase ya no está activo. Elige otro.» / «Esta sucursal ya no está activa.» | schedule/schedule-problems.ts | 1440 |
 
-### Dinero, Informes, Estudio y Ajustes: 152
+### Dinero, Informes, Estudio y Ajustes: 154
 
 | N.º | Página | Estado por dibujar | Texto que muestra la web | Dónde está en el código | Ancho |
 |---|---|---|---|---|---|
@@ -913,7 +930,7 @@ Carpeta de diseños: `design/web/`.
 | 33 | Dinero · Sueldos · Personal | Error al cargar | «No pudimos cargar los sueldos.» «Reintentar» | back-office/payroll/staff-pay/staff-pay-view.tsx:41 | 1440 |
 | 34 | Dinero · Sueldos · Personal | Mes sin nadie | «{mes}: nadie tiene un sueldo por pagar ni pagado.» | back-office/payroll/staff-pay/staff-pay-view.tsx:70 | 1440 |
 | 35 | Dinero · Sueldos · Pagar a {nombre} | Errores de validación | «Escribe un monto como 450,00.» / «El monto debe ser mayor a cero.» / «Elige la fecha del pago.» / «La fecha no puede ser posterior a hoy.» | back-office/payroll/staff-pay/pay-staff-panel.tsx:48, 49, 51, 155 | 1440 |
-| 36 | Dinero · Sueldos · Pagar a {nombre} | Rechazo del servidor | «Todavía no se puede pagar: su sueldo se paga desde el {fecha}.» / «Este sueldo ya estaba pagado. Cierra y mira Pagado.» / «Sube el comprobante del pago para guardarlo.» / «No pudimos usar ese comprobante. Súbelo de nuevo.» | back-office/payroll/staff-pay/pay-staff-panel.tsx:60, 64; bop:61, 58 | 1440 |
+| 36 | Dinero · Sueldos · Pagar a {nombre} | Rechazo del servidor | «Todavía no se puede pagar: su sueldo se paga desde el {fecha}.» / «Este sueldo ya estaba pagado. Cierra y mira Pagado.» / «Sube el comprobante del pago para guardarlo.» / «No pudimos usar ese comprobante. Súbelo de nuevo.» | back-office/payroll/staff-pay/pay-staff-panel.tsx:60, 64; back-office/back-office-problems.ts:61, 58 | 1440 |
 | 37 | Dinero · Sueldos (Pagar / Registrar / Aprobar) | Comprobante subiéndose | «Subiendo el comprobante…» | back-office/payroll/salary-receipt-field.tsx:117 | 1440 |
 | 38 | Dinero · Sueldos (Pagar / Registrar) | QR de cobro no cargó | «No pudimos cargar su QR de cobro.» | back-office/payroll/payout-qr/payout-qr-slot.tsx:81 | 1440 |
 | 39 | Dinero · Avisar que el QR tiene un problema | Error al avisar | «No pudimos avisarle. Inténtalo de nuevo.» | back-office/payroll/payout-qr/payout-qr-report-panel.tsx:54 | 1440 |
@@ -930,7 +947,7 @@ Carpeta de diseños: `design/web/`.
 | 50 | Dinero · Sueldos · Pagados | Vacío / filtro de persona vacío | «Todavía no hay pagos registrados.» / «No hay pagos registrados para esta persona.» | back-office/payroll/payroll-page.tsx:145-146 | 1440 |
 | 51 | Dinero · Sueldos · Pagados | Aviso tras registrar / corregir | «Pago de {Bs} a {nombre} registrado.» / «Guardamos la corrección del pago de {nombre}.» | back-office/payroll/salary-payment-panel.tsx:110, 128 | 1440 |
 | 52 | Dinero · Registrar pago | Lista de personas cargando / con error | «Cargando al personal…» / «No pudimos cargar al personal» | back-office/payroll/salary-payment-panel.tsx:155, 157 | 1440 |
-| 53 | Dinero · Registrar / Editar pago | Rechazo del servidor y límites | «El monto debe ser mayor a cero.» / «La fecha no puede ser posterior a hoy.» / «Esta persona ya no está en el personal. Elige otra.» / «Este pago ya no existe. Cierra el panel y vuelve a abrir la lista.» / «Sube el comprobante del pago para guardarlo.» / «No pudimos guardar. Inténtalo de nuevo.» | back-office/payroll/salary-payment-panel.tsx:48, 200; bop:55, 65, 61, 13 | 1440 |
+| 53 | Dinero · Registrar / Editar pago | Rechazo del servidor y límites | «El monto debe ser mayor a cero.» / «La fecha no puede ser posterior a hoy.» / «Esta persona ya no está en el personal. Elige otra.» / «Este pago ya no existe. Cierra el panel y vuelve a abrir la lista.» / «Sube el comprobante del pago para guardarlo.» / «No pudimos guardar. Inténtalo de nuevo.» | back-office/payroll/salary-payment-panel.tsx:48, 200; back-office/back-office-problems.ts:55, 65, 61, 13 | 1440 |
 | 54 | Dinero · Gastos | Cargando | «Cargando gastos…» | back-office/expenses/expenses-page.tsx:161 | 1440 |
 | 55 | Dinero · Gastos | Error al cargar | «No pudimos cargar los gastos.» «Reintentar» | back-office/expenses/expenses-page.tsx:162 | 1440 |
 | 56 | Dinero · Gastos | Sin sucursales activas | «Todavía no hay sucursales activas. Crea una en Sucursales para registrar sus gastos.» | back-office/expenses/expenses-page.tsx:261 | 1440 |
@@ -939,11 +956,11 @@ Carpeta de diseños: `design/web/`.
 | 59 | Dinero · Gastos | Total del mes cargando / con error | «Sumando el mes…» / «No pudimos cargar el total del mes.» «Reintentar» | back-office/expenses/expense-month-totals.tsx:47, 51 | 1440 |
 | 60 | Dinero · Gastos | Aviso tras registrar / corregir / eliminar | «Gasto de {Bs} en {categoría} registrado en {sucursal}.» / «Guardamos la corrección del gasto de {categoría}.» / «Eliminamos el gasto de {…}» | back-office/expenses/expense-panel.tsx:114, 133; back-office/expenses/expense-void-action.tsx:37 | 1440 |
 | 61 | Dinero · Nuevo gasto | Categorías cargando / ninguna / con error | «Cargando categorías…» / «Todavía no hay categorías: crea la primera.» / «No pudimos cargar las categorías.» | back-office/expenses/expense-panel.tsx:165, 177, 179 | 1440 |
-| 62 | Dinero · Nuevo / Editar gasto | Rechazo del servidor y límites | «El monto debe ser mayor a cero.» / «Escribe hasta 120 caracteres.» / «La fecha no puede ser posterior a hoy.» / «Esta sucursal está archivada: ya no recibe registros nuevos.» / «Este gasto ya no existe. Cierra el panel y vuelve a abrir la lista.» / «Este gasto ya fue eliminado. Cierra el panel y vuelve a abrir la lista.» / «Esa categoría ya no existe. Elige otra.» | back-office/expenses/expense-panel.tsx:49, 53, 250; bop:25, 69, 73, 77 | 1440 |
-| 63 | Dinero · Eliminar gasto | Error dentro del diálogo | «Este gasto ya fue eliminado. Cierra el panel y vuelve a abrir la lista.» / «No pudimos guardar. Inténtalo de nuevo.» | back-office/expenses/expense-void-action.tsx:82; bop:73, 13 | 1440 |
+| 62 | Dinero · Nuevo / Editar gasto | Rechazo del servidor y límites | «El monto debe ser mayor a cero.» / «Escribe hasta 120 caracteres.» / «La fecha no puede ser posterior a hoy.» / «Esta sucursal está archivada: ya no recibe registros nuevos.» / «Este gasto ya no existe. Cierra el panel y vuelve a abrir la lista.» / «Este gasto ya fue eliminado. Cierra el panel y vuelve a abrir la lista.» / «Esa categoría ya no existe. Elige otra.» | back-office/expenses/expense-panel.tsx:49, 53, 250; back-office/back-office-problems.ts:25, 69, 73, 77 | 1440 |
+| 63 | Dinero · Eliminar gasto | Error dentro del diálogo | «Este gasto ya fue eliminado. Cierra el panel y vuelve a abrir la lista.» / «No pudimos guardar. Inténtalo de nuevo.» | back-office/expenses/expense-void-action.tsx:82; back-office/back-office-problems.ts:73, 13 | 1440 |
 | 64 | Dinero · Editar categorías | Cargando / error / sin categorías | «Cargando categorías…» / «No pudimos cargar las categorías.» / «Todavía no hay categorías. Agrega la primera abajo.» | back-office/expenses/categories-page.tsx:93, 97, 104 | 1440 |
 | 65 | Dinero · Editar categorías | Aviso de categoría eliminada | «Categoría «{nombre}» eliminada.» | back-office/expenses/categories-page.tsx:77 | 1440 |
-| 66 | Dinero · Editar categorías | Rechazos y validación | «Escribe el nombre.» / «Ya existe una categoría con ese nombre.» / «No puedes eliminarla: un gasto la usa.» | back-office/expenses/category-adder.tsx:21; bop:81, 84 | 1440 |
+| 66 | Dinero · Editar categorías | Rechazos y validación | «Escribe el nombre.» / «Ya existe una categoría con ese nombre.» / «No puedes eliminarla: un gasto la usa.» | back-office/expenses/category-adder.tsx:21; back-office/back-office-problems.ts:81, 84 | 1440 |
 | 67 | Estudio · Personal | Cargando | «Cargando al personal…» | people/staff/staff-page.tsx:110 | 1440 |
 | 68 | Estudio · Personal | Error al cargar | «No pudimos cargar al personal.» «Reintentar» | people/staff/staff-page.tsx:111 | 1440 |
 | 69 | Estudio · Personal | Filtro de rol vacío | «No hay miembros con este rol.» | people/staff/staff-page.tsx:112 | 1440 |
@@ -972,7 +989,7 @@ Carpeta de diseños: `design/web/`.
 | 92 | Estudio · Insumos · Stock | Sin sucursales activas | «Todavía no hay sucursales activas. Crea una en Sucursales para llevar sus insumos.» | back-office/supplies/supplies-page.tsx:188 | 1440 |
 | 93 | Estudio · Insumos · Stock (Coordinadora) | Sin «Nuevo insumo», filas que no se abren, vacío sin la segunda línea | «Todavía no hay insumos en esta sucursal.» (sin «Crea el primero con «Nuevo insumo».») | back-office/supplies/supplies-page.tsx:142, 148, 161, 126-127 | 1440 |
 | 94 | Estudio · Insumos · Stock | Avisos tras crear / guardar / archivar / retiro / reposición | «Insumo «{nombre}» creado con {n}» / «Guardamos los cambios de {nombre}.» / «{nombre} se archivó: sus retiros siguen en el historial.» / «Retiro registrado: quedan {…}» / «Reposición registrada: ahora hay {n} de {nombre}.» | back-office/supplies/supply-panel.tsx:90, 106, 118; back-office/supplies/movement-panel.tsx:46, 51 | 1440 |
-| 95 | Estudio · Nuevo / Editar insumo | Rechazo del servidor | «Ya hay un insumo activo con ese nombre en esta sucursal.» / «Este insumo ya no existe. Cierra el panel para ver la lista actual.» / «Este insumo ya está archivado. Cierra el panel para ver la lista actual.» | bop:33, 29, 37 | 1440 |
+| 95 | Estudio · Nuevo / Editar insumo | Rechazo del servidor | «Ya hay un insumo activo con ese nombre en esta sucursal.» / «Este insumo ya no existe. Cierra el panel para ver la lista actual.» / «Este insumo ya está archivado. Cierra el panel para ver la lista actual.» | back-office/back-office-problems.ts:33, 29, 37 | 1440 |
 | 96 | Estudio · Registrar retiro / reposición | Faltan datos | «Elige un insumo.» / «Escribe un número entero desde 1.» | back-office/supplies/movement-panel.tsx:63, 67 | 1440 |
 | 97 | Estudio · Registrar retiro / reposición | Lista de insumos cargando / vacía / con error | «Cargando insumos…» / «No hay insumos en esta sucursal.» / «No pudimos cargar los insumos. Cierra el panel e inténtalo de nuevo.» | back-office/supplies/movement-panel.tsx:181, 193, 195 | 1440 |
 | 98 | Estudio · Insumos · Movimientos | Cargando | «Cargando movimientos…» | back-office/supplies/withdrawals-page.tsx:189 | 1440 |
@@ -987,7 +1004,7 @@ Carpeta de diseños: `design/web/`.
 | 107 | Estudio · Equipos · tipo abierto | Unidad con falla que sigue en uso | píldora «Con falla» | back-office/equipment/equipment-format.ts:122 | 1440 |
 | 108 | Estudio · Equipos · Fallas | Cargando / error / ninguna abierta | «Cargando fallas…» / «No pudimos cargar las fallas.» / «No hay fallas abiertas.» | back-office/equipment/equipment-issues-card.tsx:162, 168, 175 | 1440 |
 | 109 | Estudio · Equipos · Fallas resueltas | Lista con fallas resueltas y dadas de baja | «Reportó {nombre} · {fecha}» «Resuelta por {nombre} · {fecha}» / «Dada de baja por {nombre} · {fecha}» | back-office/equipment/equipment-issues-card.tsx:38, 42 | 1440 |
-| 110 | Estudio · Equipos · paneles | Rechazo del servidor | «Ese número ya está en uso en esta sucursal.» / «Este equipo ya no existe. Cierra el panel para ver la lista actual.» / «Este equipo ya se dio de baja. Cierra el panel para ver la lista actual.» / «Esta falla ya no existe. Vuelve a abrir la lista.» / «Esta falla ya estaba resuelta.» / «Ya hay un tipo con ese nombre.» / «Este tipo ya no existe. Cierra el panel para ver la lista actual.» | bop:87, 91, 95, 98, 101, 105, 112 | 1440 |
+| 110 | Estudio · Equipos · paneles | Rechazo del servidor | «Ese número ya está en uso en esta sucursal.» / «Este equipo ya no existe. Cierra el panel para ver la lista actual.» / «Este equipo ya se dio de baja. Cierra el panel para ver la lista actual.» / «Esta falla ya no existe. Vuelve a abrir la lista.» / «Esta falla ya estaba resuelta.» / «Ya hay un tipo con ese nombre.» / «Este tipo ya no existe. Cierra el panel para ver la lista actual.» | back-office/back-office-problems.ts:87, 91, 95, 98, 101, 105, 112 | 1440 |
 | 111 | Estudio · Editar tipo | «Quitar tipo» bloqueado | «Primero da de baja sus unidades en todas las sucursales.» / «Primero deja su cantidad en 0 en todas las sucursales.» | back-office/equipment/equipment-format.ts:51-52 | 1440 |
 | 112 | Estudio · Registrar daño / Cambiar cantidad / Nuevo tipo | Cantidad no válida | «Solo hay {n} que se pueden usar.» / «Escribe una cantidad del 0 al 9999.» | back-office/equipment/equipment-stock-forms.tsx:138, 170; back-office/equipment/equipment-type-forms.tsx:99 | 1440 |
 | 113 | Informes · El mes | Indicadores cargando | «Cargando los indicadores…» | indicators/indicators-page.tsx:48 | 1440 |
@@ -997,7 +1014,7 @@ Carpeta de diseños: `design/web/`.
 | 117 | Informes · El mes · recomendaciones Resueltas | Recomendación descartada (sin «Descartar») | píldora «Descartada» | recommendations/recommendations-page.tsx:23, 91 | 1440 |
 | 118 | Informes · El mes · Informe del mes | Cargando / error | «Cargando el informe…» / «No pudimos cargar el informe.» «Reintentar» | indicators/month-narrative.tsx:31, 23 | 1440 |
 | 119 | Informes · El mes · Informe del mes | Pregunta que falló | «No pudimos responder la pregunta.» | indicators/month-narrative.tsx:81 | 1440 |
-| 120 | Informes · El mes (Coordinadora) | Solo lectura: sin «Recalcular», sin «Descartar», sin Informe del mes si la API lo niega | (mismos textos, sin esos controles) | indicators/indicators-route.tsx:6; recommendations/recommendations-page.tsx:91, 215; indicators/month-narrative.tsx:18 | 1440 |
+| 120 | Informes · El mes (Coordinadora) | Solo lectura: sin «Recalcular», sin «Descartar», sin Informe del mes si el servidor lo niega | (mismos textos, sin esos controles) | indicators/indicators-route.tsx:6; recommendations/recommendations-page.tsx:91, 215; indicators/month-narrative.tsx:18 | 1440 |
 | 121 | Informes · Dinero · Reporte | Cargando | «Cargando el reporte…» | report/report-page.tsx:182 | 1440 |
 | 122 | Informes · Dinero · Reporte | Error al cargar | «No pudimos cargar el reporte.» «Reintentar» | report/report-page.tsx:175 | 1440 |
 | 123 | Informes · Dinero · Reporte | Rango sin ingresos ni gastos | «Sin ingresos ni gastos en este rango.» | report/report-page.tsx:201 | 1440 |
@@ -1030,6 +1047,8 @@ Carpeta de diseños: `design/web/`.
 | 150 | Ajustes · QR del estudio | La imagen no se pudo mostrar | «No pudimos mostrar el QR.» | studio-qr/studio-qr-page.tsx:37 | 1440 |
 | 151 | Ajustes · QR del estudio | Todavía con el QR de prueba | «Es el QR de prueba del servidor» | studio-qr/studio-qr-page.tsx:21 | 1440 |
 | 152 | Ajustes · QR del estudio | Imagen muy grande / fallo al subir | «La imagen es muy grande. Elige una de hasta 5 MB y 4096 píxeles por lado.» / «No pudimos subir el QR. Inténtalo de nuevo.» | studio-qr/studio-qr-queries.ts:70, 71 | 1440 |
+| 153 | Estudio · Registrar retiro | Retiro mayor que el stock | «No hay stock suficiente para ese retiro.» | back-office/back-office-problems.ts:41 | 1440 |
+| 154 | Estudio · Editar miembro | Rechazos sobre la invitación y el cambio de correo | «Esta persona todavía no activó su cuenta; cambia el correo de su invitación.» / «Ya no hay un cambio de correo esperando…» | people/staff/staff-problems.ts:58,62 | 1440 |
 
 ## Lo que no se pudo verificar
 
@@ -1038,17 +1057,19 @@ Carpeta de diseños: `design/web/`.
 - **Los conteos dependen de cómo se agrupa.** Los rechazos que comparten lugar y forma van en una sola fila. Si cada mensaje necesitara su tablero, solo en la segunda mitad de la web el total subiría en unos 45; en las apps pasa lo mismo con las filas que listan varios textos.
 - **Cargando, en la web, se contó de dos maneras.** En Acceso, Inicio, Horario, Clientas, Promociones y Comentarios la carga de página se dio por dibujada con el tablero general `RW-marco-cargando`. En Dinero, Informes, Estudio y Ajustes cada página tiene su propia fila de «Cargando». El rediseño debe decidir si basta un solo diseño de carga.
 - **Variantes de la coordinadora en la web.** Solo se revisaron donde el código cambia según el rol. No se comprobó, página por página, qué deja de ver cuando el servidor le niega algo.
+- **La revisión independiente encontró 16 estados que faltaban** (nueve errores de carga del equipo y siete rechazos de la web) y ya están agregados al final de sus tablas. Midió que cerca del 89 % de los textos visibles del código está en un tablero o en esta lista; el resto son sobre todo etiquetas de accesibilidad, pero puede quedar algún estado sin listar.
 - **Formularios de Horario en la web** (Nueva clase, Editar, Pausar y Terminar la serie): sus estados salen de una búsqueda de textos, no de leerlos línea por línea. Puede faltar alguno.
-- **Tablet de clientas.** Los 26 tableros que se dieron por vigentes se compararon en estructura y texto, no en medidas. No se sabe cómo se ven en tablet las demás hojas (datos de factura, comprobante, selector de país, permiso de notificaciones, oferta de biometría): una sola fila, la última, las representa a todas. En «Envíanos tu opinión» el tablero `25T` y el código no coinciden en el ancho de la columna.
+- **Tablet de clientas.** Los 21 tableros que se dieron por vigentes se compararon en estructura y texto, no en medidas. No se sabe cómo se ven en tablet las demás hojas (datos de factura, comprobante, selector de país, permiso de notificaciones, oferta de biometría): una sola fila, la última, las representa a todas. En «Envíanos tu opinión» el tablero `25T` y el código no coinciden en el ancho de la columna.
 - **Tablet del equipo.** No se comprobó en un iPad que la app se mantenga en vertical y a pantalla completa, ni qué pasa en una tablet Android que ignore el bloqueo de orientación. No se abrieron la hoja de la clienta en «Para contactar» ni el visor de facturas en PDF, así que no están contados.
 - **Estados que dependen de datos del servidor.** No se siguió hasta el servidor cuándo aparecen algunos (por ejemplo, la respuesta a una pregunta en «Informe del mes» o el caso exacto de la evaluación en una sola columna en tablet).
-- **Cuatro filas repetidas se quitaron a mano** entre las dos mitades de la web (tres de Referidos y «sin permiso para ver esta sección»). Puede quedar algún otro cruce entre lotes, sobre todo en lo compartido por las dos apps: inicio de sesión, biometría, cambio de contraseña y «Envíanos tu opinión» aparecen en clientas y en el equipo porque cada app necesita su tablero.
+- **Cuatro filas repetidas se quitaron a mano** entre las dos mitades de la web (tres de Referidos y el aviso general «sin permiso»). «No tienes permiso para ver esta sección.» sigue en dos filas porque sale en dos lugares distintos: el aviso general de cualquier página y el Simulador. Puede quedar algún otro cruce entre tablas, sobre todo en lo compartido por las dos apps: inicio de sesión, biometría, cambio de contraseña y «Envíanos tu opinión» aparecen en clientas y en el equipo porque cada app necesita su tablero.
 
 ## Tableros que sobran
 
 Al hacer el inventario aparecieron tableros que dibujan algo que el código ya no tiene. No se tocaron:
 
 - `design/web/RW-clientas-cortesia` y los tres `RW-clientas-acceso-prueba`: esas acciones ya no existen en la ficha de la clienta.
-- `design/web/RW-marco-sucursal`: le falta el enlace «Gestionar sucursales».
 - `design/staff/phone/E-I08`: la pantalla «asistencia guardada» ya no existe; el aviso sale en Mi agenda.
-- `design/client/tablet/05T`: termina con un botón «Reservar otra clase» que la app no tiene.
+- `design/client/tablet/05T`: termina con un botón «Reservar otra clase» que la app no tiene (también figura como «redibujar» en la tablet de clientas).
+
+Al revés, a `design/web/RW-marco-sucursal` le falta el enlace «Gestionar sucursales», que la web sí tiene.
