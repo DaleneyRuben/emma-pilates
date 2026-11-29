@@ -2,7 +2,7 @@
 
 Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpeta: `design/client/phone/`.
 
-## Tableros (351 de 396 redibujados)
+## Tableros (424 de 441 redibujados)
 
 | Tablero | Título | Lote | Estado |
 |---|---|---|---|
@@ -298,34 +298,79 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `C12q3-congelar-plan-fechas-no-validas.dc.html` | C12q3 · Congelar plan · solicitud rechazada: fechas no válidas | 1 | Redibujado |
 | `C12q4-congelar-plan-no-se-pudo-enviar.dc.html` | C12q4 · Congelar plan · no se pudo enviar la solicitud | 1 | Redibujado |
 | `C12r-mi-plan-renovacion-con-descuento.dc.html` | C12r · Mi plan · renovar manteniendo el descuento | 1 | Redibujado |
-| `C13-evaluacion-reserva.dc.html` | C13 · Evaluación · reserva tu evaluación | 5 | Pendiente |
-| `C13a-evaluacion-cargando-error.dc.html` | C13a · Evaluación · cargando y errores | 5 | Pendiente |
-| `C13b-evaluacion-sin-plan.dc.html` | C13b · Evaluación · sin plan · con horarios | 5 | Pendiente |
-| `C13b2-evaluacion-sin-plan-hoja.dc.html` | C13b2 · Evaluación · sin plan · tocó un horario | 5 | Pendiente |
-| `C13c-evaluacion-pagada-sin-comprobante.dc.html` | C13c · Evaluación · pagada sin comprobante | 5 | Pendiente |
-| `C13d-evaluacion-gratis-reservada.dc.html` | C13d · Evaluación · cita gratis y «¿Otra evaluación?» | 5 | Pendiente |
-| `C13e-evaluacion-pago-en-revision.dc.html` | C13e · Evaluación · pago en revisión | 5 | Pendiente |
-| `C13f-evaluacion-pagada.dc.html` | C13f · Evaluación · pagada | 5 | Pendiente |
-| `C13g-evaluacion-turno-liberado.dc.html` | C13g · Evaluación · el estudio liberó tu turno | 5 | Pendiente |
-| `C13h-evaluacion-pago-rechazado.dc.html` | C13h · Evaluación · pago rechazado | 5 | Pendiente |
-| `C13n-evaluacion-sin-horarios.dc.html` | C13n · Evaluación · sin horarios | 5 | Pendiente |
-| `C13u-evaluacion-mes-usado.dc.html` | C13u · Evaluación · ya usaste la de este mes | 5 | Pendiente |
-| `C13v-evaluacion-mover.dc.html` | C13v · Evaluación · elegir el nuevo horario | 5 | Pendiente |
-| `C13w-evaluacion-hoja-mover.dc.html` | C13w · Hoja «¿Mover tu evaluación?» | 5 | Pendiente |
-| `C13x-evaluacion-hoja-cancelar.dc.html` | C13x · Hoja «¿Cancelar esta evaluación?» | 5 | Pendiente |
-| `C14-confirma-tu-cita-gratis.dc.html` | C14 · Confirma tu cita · gratis | 5 | Pendiente |
-| `C14b-confirma-tu-cita-pagada.dc.html` | C14b · Confirma tu cita · pagada, falta comprobante | 5 | Pendiente |
-| `C14c-confirma-tu-cita-comprobante-listo.dc.html` | C14c · Confirma tu cita · comprobante listo y error | 5 | Pendiente |
-| `C15-evaluaciones-varias-y-anteriores.dc.html` | C15 · Evaluación · varias citas y anteriores | 5 | Pendiente |
-| `C15c-evaluacion-hoja-comprobante.dc.html` | C15c · Hoja «Sube tu comprobante» | 5 | Pendiente |
-| `C16-invita-a-una-amiga.dc.html` | C16 · Invita a una amiga | 5 | Pendiente |
-| `C16b-invita-sin-invitadas.dc.html` | C16b · Invita a una amiga · sin invitadas | 5 | Pendiente |
-| `C16c-editar-codigo.dc.html` | C16c · Hoja «Editar tu código» · disponible | 5 | Pendiente |
-| `C16d-codigo-en-uso.dc.html` | C16d · Hoja «Editar tu código» · ya está en uso | 5 | Pendiente |
-| `C16e-confirmar-codigo.dc.html` | C16e · Hoja «¿Cambiar tu código?» | 5 | Pendiente |
-| `C16f-codigo-actualizado.dc.html` | C16f · Invita a una amiga · código actualizado | 5 | Pendiente |
-| `C16g-compartir-enlace.dc.html` | C16g Invita a una amiga · hoja nativa para compartir | 5 | Pendiente |
-| `C16h-invita-sin-plan-activo.dc.html` | C16h Invita a una amiga · sin plan pagado activo | 5 | Pendiente |
+| `C13-evaluacion-reserva.dc.html` | C13 · Evaluación · reserva tu evaluación | 1 | Redibujado |
+| `C13a-evaluacion-cargando-error.dc.html` | C13a · Evaluación · cargando | 1 | Redibujado |
+| `C13a2-evaluacion-error-al-cargar.dc.html` | C13a2 · Evaluación · no se pudieron cargar tus evaluaciones | 1 | Redibujado |
+| `C13a3-evaluacion-error-en-horarios.dc.html` | C13a3 · Evaluación · no se pudieron cargar los horarios | 1 | Redibujado |
+| `C13b-evaluacion-sin-plan.dc.html` | C13b · Evaluación · sin plan · con horarios | 1 | Redibujado |
+| `C13b2-evaluacion-sin-plan-hoja.dc.html` | C13b2 · Evaluación · sin plan · tocó un horario | 1 | Redibujado |
+| `C13c-evaluacion-pagada-sin-comprobante.dc.html` | C13c · Evaluación · pago en revisión, falta el comprobante | 1 | Redibujado |
+| `C13d-evaluacion-gratis-reservada.dc.html` | C13d · Evaluación · cita gratis y «¿Otra evaluación?» | 1 | Redibujado |
+| `C13e-evaluacion-pago-en-revision.dc.html` | C13e · Evaluación · pago en revisión | 1 | Redibujado |
+| `C13e2-evaluacion-no-se-pudo-cancelar.dc.html` | C13e2 · Evaluación · falló la cancelación | 1 | Redibujado |
+| `C13e3-evaluacion-no-se-adjunto-el-comprobante.dc.html` | C13e3 · Evaluación · falló la subida del comprobante | 1 | Redibujado |
+| `C13f-evaluacion-pagada.dc.html` | C13f · Evaluación · pagada | 1 | Redibujado |
+| `C13f2-evaluacion-pagada-sin-botones.dc.html` | C13f2 · Evaluación · pagada, dentro de las últimas 3 horas | 1 | Redibujado |
+| `C13f3-evaluacion-pagada-solo-cancelar.dc.html` | C13f3 · Evaluación · pagada, se puede cancelar pero no cambiar de fecha | 1 | Redibujado |
+| `C13g-evaluacion-turno-liberado.dc.html` | C13g · Evaluación · el estudio liberó tu turno | 1 | Redibujado |
+| `C13g2-evaluacion-turno-liberado-elige.dc.html` | C13g2 · Evaluación · turno liberado, elige el nuevo horario | 1 | Redibujado |
+| `C13h-evaluacion-pago-rechazado.dc.html` | C13h · Evaluación · pago rechazado | 1 | Redibujado |
+| `C13k-evaluacion-otra-sin-plan.dc.html` | C13k · Evaluación · «¿Otra evaluación?» sin plan que la cubra | 1 | Redibujado |
+| `C13k2-evaluacion-otra-ver-mas-dias.dc.html` | C13k2 · Evaluación · «¿Otra evaluación?» con «Ver más días» abierto | 1 | Redibujado |
+| `C13k3-evaluacion-otra-error-en-horarios.dc.html` | C13k3 · Evaluación · «¿Otra evaluación?» no pudo cargar los horarios | 1 | Redibujado |
+| `C13k4-evaluacion-otra-mes-usado.dc.html` | C13k4 · Evaluación · «¿Otra evaluación?» con el mes usado y sin horarios | 1 | Redibujado |
+| `C13k5-evaluacion-otra-horarios-distintos.dc.html` | C13k5 · Evaluación · «¿Otra evaluación?» con tres horarios distintos | 1 | Redibujado |
+| `C13m-evaluacion-horarios-mezclados.dc.html` | C13m · Evaluación · sucursales, nutricionistas y precios mezclados | 1 | Redibujado |
+| `C13m2-evaluacion-un-horario.dc.html` | C13m2 · Evaluación · horarios mezclados, un horario ese día | 1 | Redibujado |
+| `C13n-evaluacion-sin-horarios.dc.html` | C13n · Evaluación · sin horarios | 1 | Redibujado |
+| `C13n2-evaluacion-anteriores-etiquetas.dc.html` | C13n2 · Evaluación · «Anteriores» con No asistió, Pago en revisión y Pago rechazado | 1 | Redibujado |
+| `C13o-evaluacion-cuesta-con-tu-plan.dc.html` | C13o · Evaluación · el plan no incluye la evaluación | 1 | Redibujado |
+| `C13o2-evaluacion-gratis-desde-otra-fecha.dc.html` | C13o2 · Evaluación · gratis desde el próximo plan, precio bajo cada hora | 1 | Redibujado |
+| `C13t-evaluacion-aviso-confirmada.dc.html` | C13t · Evaluación · aviso «Evaluación confirmada» | 1 | Redibujado |
+| `C13t2-evaluacion-aviso-comprobante-enviado.dc.html` | C13t2 · Evaluación · aviso «Comprobante enviado» | 1 | Redibujado |
+| `C13t3-evaluacion-aviso-reprogramada.dc.html` | C13t3 · Evaluación · aviso «Evaluación reprogramada» | 1 | Redibujado |
+| `C13u-evaluacion-mes-usado.dc.html` | C13u · Evaluación · ya usaste la de este mes | 1 | Redibujado |
+| `C13v-evaluacion-mover.dc.html` | C13v · Evaluación · elegir el nuevo horario | 1 | Redibujado |
+| `C13v2-evaluacion-mover-horario-ocupado.dc.html` | C13v2 · Evaluación · mover: horario ocupado | 1 | Redibujado |
+| `C13v3-evaluacion-mover-horario-cerrado.dc.html` | C13v3 · Evaluación · mover: horario cerrado | 1 | Redibujado |
+| `C13v4-evaluacion-mover-ya-pagada.dc.html` | C13v4 · Evaluación · mover: ya pagada | 1 | Redibujado |
+| `C13v5-evaluacion-mover-error.dc.html` | C13v5 · Evaluación · mover: falló | 1 | Redibujado |
+| `C13w-evaluacion-hoja-mover.dc.html` | C13w · Hoja «¿Mover tu evaluación?» | 1 | Redibujado |
+| `C13x-evaluacion-hoja-cancelar.dc.html` | C13x · Hoja «¿Cancelar esta evaluación?» | 1 | Redibujado |
+| `C14-confirma-tu-cita-gratis.dc.html` | C14 · Confirma tu cita · gratis | 1 | Redibujado |
+| `C14b-confirma-tu-cita-pagada.dc.html` | C14b · Confirma tu cita · pagada, falta comprobante | 1 | Redibujado |
+| `C14c-confirma-tu-cita-comprobante-listo.dc.html` | C14c · Confirma tu cita · comprobante listo | 1 | Redibujado |
+| `C14c2-confirma-tu-cita-horario-ocupado.dc.html` | C14c2 · Confirma tu cita · pagada, ese horario ya no está disponible · al final de la página | 1 | Redibujado |
+| `C14e1-confirma-tu-cita-mes-reservado.dc.html` | C14e1 · Confirma tu cita · gratis: ya tiene una ese mes | 1 | Redibujado |
+| `C14e2-confirma-tu-cita-horario-cerrado.dc.html` | C14e2 · Confirma tu cita · gratis: el horario cerró | 1 | Redibujado |
+| `C14e3-confirma-tu-cita-sin-plan.dc.html` | C14e3 · Confirma tu cita · gratis: sin plan activo | 1 | Redibujado |
+| `C14e4-confirma-tu-cita-error.dc.html` | C14e4 · Confirma tu cita · gratis: falló la reserva | 1 | Redibujado |
+| `C14f1-confirma-tu-cita-pago-pendiente.dc.html` | C14f1 · Confirma tu cita · pagada: ya tiene un pago pendiente · al final de la página | 1 | Redibujado |
+| `C14f2-confirma-tu-cita-fallo-la-subida.dc.html` | C14f2 · Confirma tu cita · pagada: falló la subida · al final de la página | 1 | Redibujado |
+| `C14f3-confirma-tu-cita-reservada-sin-comprobante.dc.html` | C14f3 · Confirma tu cita · pagada: reservada, sin comprobante · al final de la página | 1 | Redibujado |
+| `C14q-confirma-tu-cita-qr-error.dc.html` | C14q · Confirma tu cita · no se pudo cargar el QR · al final de la página | 1 | Redibujado |
+| `C14u-confirma-tu-cita-subiendo.dc.html` | C14u · Confirma tu cita · subiendo el comprobante | 1 | Redibujado |
+| `C15-evaluaciones-varias-y-anteriores.dc.html` | C15 · Evaluación · varias citas | 1 | Redibujado |
+| `C15c-evaluacion-hoja-comprobante.dc.html` | C15c · Hoja «Sube tu comprobante» | 1 | Redibujado |
+| `C15c2-evaluacion-hoja-comprobante-subiendo.dc.html` | C15c2 · Hoja «Sube tu comprobante» · subiendo | 1 | Redibujado |
+| `C15s-evaluaciones-varias-abajo.dc.html` | C15s · Evaluación · varias citas, «¿Otra evaluación?» y «Anteriores» | 1 | Redibujado |
+| `C16-invita-a-una-amiga.dc.html` | C16 · Invita a una amiga · código activo (sin la lista de invitadas) | 1 | Redibujado |
+| `C16b-invita-sin-invitadas.dc.html` | C16b · Invita a una amiga · sin invitadas | 1 | Redibujado |
+| `C16c-editar-codigo.dc.html` | C16c · Hoja «Editar tu código» · disponible | 1 | Redibujado |
+| `C16c2-codigo-no-permitido.dc.html` | C16c2 · Hoja «Editar tu código» · no permitido | 1 | Redibujado |
+| `C16c3-codigo-actual.dc.html` | C16c3 · Hoja «Editar tu código» · es tu código actual (al abrirla) | 1 | Redibujado |
+| `C16c4-codigo-formato.dc.html` | C16c4 · Hoja «Editar tu código» · demasiado corto | 1 | Redibujado |
+| `C16c5-codigo-muy-pronto.dc.html` | C16c5 · Hoja «Editar tu código» · el servidor lo rechazó: cambiado hace poco | 1 | Redibujado |
+| `C16c6-codigo-error-al-guardar.dc.html` | C16c6 · Hoja «Editar tu código» · error al guardar | 1 | Redibujado |
+| `C16d-codigo-en-uso.dc.html` | C16d · Hoja «Editar tu código» · ya está en uso | 1 | Redibujado |
+| `C16e-confirmar-codigo.dc.html` | C16e · Hoja «¿Cambiar tu código?» | 1 | Redibujado |
+| `C16f-codigo-actualizado.dc.html` | C16f · Invita a una amiga · código actualizado | 1 | Redibujado |
+| `C16f2-codigo-cambiado-hace-poco.dc.html` | C16f2 · Invita a una amiga · código cambiado hace menos de 30 días | 1 | Redibujado |
+| `C16g-compartir-enlace.dc.html` | C16g · Invita a una amiga · hoja del sistema para compartir (ilustrativa) | 1 | Redibujado |
+| `C16h-invita-sin-plan-activo.dc.html` | C16h · Invita a una amiga · sin plan pagado activo | 1 | Redibujado |
+| `C16k-codigo-copiado.dc.html` | C16k · Invita a una amiga · aviso «Código copiado» | 1 | Redibujado |
+| `C16l-invita-cargando.dc.html` | C16l · Invita a una amiga · cargando | 1 | Redibujado |
+| `C16l2-invita-error-al-cargar.dc.html` | C16l2 · Invita a una amiga · no se pudieron cargar tus invitaciones | 1 | Redibujado |
 | `C16s-invita-a-una-amiga-abajo.dc.html` | C16s Invita a una amiga · Tus invitadas | 5 | Pendiente |
 | `C17-mis-facturas.dc.html` | C17 · Mis facturas · datos de facturación y lista | 1 | Redibujado |
 | `C17a-mis-facturas-cargando.dc.html` | C17a · Mis facturas · cargando | 1 | Redibujado |
@@ -403,7 +448,7 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `CW01e-invitacion-web-codigo-desconocido.dc.html` | CW01e · Enlace · iPhone: código desconocido | 1 | Redibujado |
 | `CW01f-invitacion-computadora-codigo-desconocido.dc.html` | CW01f · Enlace · computadora: código desconocido | 1 | Redibujado |
 
-## Estados del inventario (196 de 265 dibujados)
+## Estados del inventario (228 de 265 dibujados)
 
 El texto y la ruta del código de cada estado están en `docs/design/missing-boards-2026-11.md`, misma sección y número.
 
@@ -606,41 +651,41 @@ El texto y la ruta del código de cada estado están en `docs/design/missing-boa
 | CP-C-79 | Factura | Aviso breve después de descargar en Descargas (Android) | 4 | `C17c8-factura-guardada-en-descargas.dc.html` |
 | CP-C-80 | Factura | Aviso breve después de guardar en una carpeta elegida | 4 | `C17c9-factura-guardada.dc.html` |
 | CP-C-81 | Factura | Descarga fallida (aviso encima de «Descargar») | 4 | `C17j-factura-descarga-fallida.dc.html` |
-| CP-D-1 | Evaluación nutricional (C13) | Aviso breve tras reservar una evaluación gratis | 5 | Pendiente |
-| CP-D-2 | Evaluación nutricional (C13) | Aviso breve tras reservar una evaluación de pago con comprobante | 5 | Pendiente |
-| CP-D-3 | Evaluación nutricional (C13) | Aviso breve tras cambiar la fecha de una evaluación | 5 | Pendiente |
-| CP-D-4 | Evaluación nutricional (C13) | Cita reservada, sin plan que cubra otra: tarjeta «¿Otra evaluación?» bloqueada | 5 | Pendiente |
-| CP-D-5 | Evaluación nutricional (C13) | «¿Otra evaluación?» abierta con «Ver más días»: chips de días y cuadrícula de horarios dentro de la misma tarjeta blanca | 5 | Pendiente |
-| CP-D-6 | Evaluación nutricional (C13) | Cita reservada, error al cargar los horarios: error dentro de «¿Otra evaluación?» | 5 | Pendiente |
+| CP-D-1 | Evaluación nutricional (C13) | Aviso breve tras reservar una evaluación gratis | 5 | `C13t-evaluacion-aviso-confirmada.dc.html` |
+| CP-D-2 | Evaluación nutricional (C13) | Aviso breve tras reservar una evaluación de pago con comprobante | 5 | `C13t2-evaluacion-aviso-comprobante-enviado.dc.html` |
+| CP-D-3 | Evaluación nutricional (C13) | Aviso breve tras cambiar la fecha de una evaluación | 5 | `C13t3-evaluacion-aviso-reprogramada.dc.html` |
+| CP-D-4 | Evaluación nutricional (C13) | Cita reservada, sin plan que cubra otra: tarjeta «¿Otra evaluación?» bloqueada | 5 | `C13k-evaluacion-otra-sin-plan.dc.html` |
+| CP-D-5 | Evaluación nutricional (C13) | «¿Otra evaluación?» abierta con «Ver más días»: chips de días y cuadrícula de horarios dentro de la misma tarjeta blanca | 5 | `C13k2-evaluacion-otra-ver-mas-dias.dc.html` |
+| CP-D-6 | Evaluación nutricional (C13) | Cita reservada, error al cargar los horarios: error dentro de «¿Otra evaluación?» | 5 | `C13k3-evaluacion-otra-error-en-horarios.dc.html` |
 | CP-D-7 | Evaluación nutricional (C13) | Cita reservada, sin horarios abiertos: mensaje vacío dentro de «¿Otra evaluación?» | 5 | Pendiente |
-| CP-D-8 | Evaluación nutricional (C13) | Cita reservada, mes ya usado, sin horarios: bloque de mes usado dentro de «¿Otra evaluación?» | 5 | Pendiente |
-| CP-D-9 | Evaluación nutricional (C13) | Tarjeta de oferta: el plan no incluye la evaluación | 5 | Pendiente |
-| CP-D-10 | Evaluación nutricional (C13) | Tarjeta de oferta: gratis solo desde una fecha posterior (próximo plan) | 5 | Pendiente |
-| CP-D-11 | Evaluación nutricional (C13) | Cuadrícula de horarios con varias sucursales / nutricionistas / precios mezclados: sin tarjeta de nutricionista, textos bajo cada hora | 5 | Pendiente |
-| CP-D-12 | Evaluación nutricional (C13) | Cajas rápidas de «¿Otra evaluación?» cuando los tres horarios son distintos: textos bajo cada caja, línea de introducción más corta | 5 | Pendiente |
-| CP-D-13 | Evaluación nutricional (C13) | Cita pagada dentro de las últimas 3 horas: sin botones | 5 | Pendiente |
-| CP-D-14 | Evaluación nutricional (C13) | Cita pagada que se puede cancelar pero no cambiar de fecha | 5 | Pendiente |
-| CP-D-15 | Evaluación nutricional (C13) | Caja de error sobre la cita tras fallar la cancelación o la subida del comprobante | 5 | Pendiente |
-| CP-D-16 | Evaluación nutricional (C13v) | Caja de error bajo la banda «Cambias tu cita…» mientras se cambia la fecha | 5 | Pendiente |
-| CP-D-17 | Evaluación nutricional (C13g → mover) | Turno liberado tras «Elegir turno»: tarjeta tachada sin el botón + «Elige el nuevo horario» con banda y selector de horarios | 5 | Pendiente |
-| CP-D-18 | Evaluación nutricional (C13) | «Anteriores» con las etiquetas sin dibujar | 5 | Pendiente |
-| CP-D-19 | Hoja «Sube tu comprobante» (C15c) | Comprobante subiéndose dentro de la hoja; botón de la cita con indicador de espera | 5 | Pendiente |
-| CP-D-20 | Confirma tu cita · pagada (C14b) | Paso 2 mientras se prepara o sube la foto | 5 | Pendiente |
-| CP-D-21 | Confirma tu cita · pagada (C14c) | Fila de comprobante listo tal como está construida: miniatura, «Cambiar», × | 5 | Pendiente |
-| CP-D-22 | Confirma tu cita · pagada (C14b) | Error al cargar el QR del estudio | 5 | Pendiente |
-| CP-D-23 | Confirma tu cita · gratis (C14) | Caja de error tras «Confirmar evaluación» en una cita gratis | 5 | Pendiente |
-| CP-D-24 | Confirma tu cita · pagada (C14b) | Caja de error en una cita pagada: pago pendiente, error al subir, reservada sin comprobante | 5 | Pendiente |
-| CP-D-25 | Invita a una amiga (C16) | Cargando | 5 | Pendiente |
-| CP-D-26 | Invita a una amiga (C16) | Error al cargar | 5 | Pendiente |
-| CP-D-27 | Invita a una amiga (C16) | Aviso breve tras tocar el icono de copiar | 5 | Pendiente |
-| CP-D-28 | Invita a una amiga (C16f) | Código cambiado hace menos de 30 días: línea de espera en lugar de «Editar código» (también es el estado justo después de «Código actualizado») | 5 | Pendiente |
+| CP-D-8 | Evaluación nutricional (C13) | Cita reservada, mes ya usado, sin horarios: bloque de mes usado dentro de «¿Otra evaluación?» | 5 | `C13k4-evaluacion-otra-mes-usado.dc.html` |
+| CP-D-9 | Evaluación nutricional (C13) | Tarjeta de oferta: el plan no incluye la evaluación | 5 | `C13o-evaluacion-cuesta-con-tu-plan.dc.html` |
+| CP-D-10 | Evaluación nutricional (C13) | Tarjeta de oferta: gratis solo desde una fecha posterior (próximo plan) | 5 | `C13o2-evaluacion-gratis-desde-otra-fecha.dc.html` |
+| CP-D-11 | Evaluación nutricional (C13) | Cuadrícula de horarios con varias sucursales / nutricionistas / precios mezclados: sin tarjeta de nutricionista, textos bajo cada hora | 5 | `C13m2-evaluacion-un-horario.dc.html` |
+| CP-D-12 | Evaluación nutricional (C13) | Cajas rápidas de «¿Otra evaluación?» cuando los tres horarios son distintos: textos bajo cada caja, línea de introducción más corta | 5 | `C13k5-evaluacion-otra-horarios-distintos.dc.html` |
+| CP-D-13 | Evaluación nutricional (C13) | Cita pagada dentro de las últimas 3 horas: sin botones | 5 | `C13f2-evaluacion-pagada-sin-botones.dc.html` |
+| CP-D-14 | Evaluación nutricional (C13) | Cita pagada que se puede cancelar pero no cambiar de fecha | 5 | `C13f3-evaluacion-pagada-solo-cancelar.dc.html` |
+| CP-D-15 | Evaluación nutricional (C13) | Caja de error sobre la cita tras fallar la cancelación o la subida del comprobante | 5 | `C13e3-evaluacion-no-se-adjunto-el-comprobante.dc.html` |
+| CP-D-16 | Evaluación nutricional (C13v) | Caja de error bajo la banda «Cambias tu cita…» mientras se cambia la fecha | 5 | `C13v5-evaluacion-mover-error.dc.html` |
+| CP-D-17 | Evaluación nutricional (C13g → mover) | Turno liberado tras «Elegir turno»: tarjeta tachada sin el botón + «Elige el nuevo horario» con banda y selector de horarios | 5 | `C13g2-evaluacion-turno-liberado-elige.dc.html` |
+| CP-D-18 | Evaluación nutricional (C13) | «Anteriores» con las etiquetas sin dibujar | 5 | `C13n2-evaluacion-anteriores-etiquetas.dc.html` |
+| CP-D-19 | Hoja «Sube tu comprobante» (C15c) | Comprobante subiéndose dentro de la hoja; botón de la cita con indicador de espera | 5 | `C15c2-evaluacion-hoja-comprobante-subiendo.dc.html` |
+| CP-D-20 | Confirma tu cita · pagada (C14b) | Paso 2 mientras se prepara o sube la foto | 5 | `C14u-confirma-tu-cita-subiendo.dc.html` |
+| CP-D-21 | Confirma tu cita · pagada (C14c) | Fila de comprobante listo tal como está construida: miniatura, «Cambiar», × | 5 | `C14c-confirma-tu-cita-comprobante-listo.dc.html` |
+| CP-D-22 | Confirma tu cita · pagada (C14b) | Error al cargar el QR del estudio | 5 | `C14q-confirma-tu-cita-qr-error.dc.html` |
+| CP-D-23 | Confirma tu cita · gratis (C14) | Caja de error tras «Confirmar evaluación» en una cita gratis | 5 | `C14e4-confirma-tu-cita-error.dc.html` |
+| CP-D-24 | Confirma tu cita · pagada (C14b) | Caja de error en una cita pagada: pago pendiente, error al subir, reservada sin comprobante | 5 | `C14f3-confirma-tu-cita-reservada-sin-comprobante.dc.html` |
+| CP-D-25 | Invita a una amiga (C16) | Cargando | 5 | `C16l-invita-cargando.dc.html` |
+| CP-D-26 | Invita a una amiga (C16) | Error al cargar | 5 | `C16l2-invita-error-al-cargar.dc.html` |
+| CP-D-27 | Invita a una amiga (C16) | Aviso breve tras tocar el icono de copiar | 5 | `C16k-codigo-copiado.dc.html` |
+| CP-D-28 | Invita a una amiga (C16f) | Código cambiado hace menos de 30 días: línea de espera en lugar de «Editar código» (también es el estado justo después de «Código actualizado») | 5 | `C16f2-codigo-cambiado-hace-poco.dc.html` |
 | CP-D-29 | Invita a una amiga (C16s) | Fila de amiga a la que no se le dio la clase gratis | 5 | Pendiente |
 | CP-D-30 | Invita a una amiga (C16h) | Código inactivo con amigas ya invitadas: «Tus invitadas» bajo la tarjeta inactiva | 5 | Pendiente |
-| CP-D-31 | Hoja «Editar tu código» (C16c) | Estado: código no permitido | 5 | Pendiente |
-| CP-D-32 | Hoja «Editar tu código» (C16c) | Estado: igual al código actual (el estado al abrir la hoja) | 5 | Pendiente |
-| CP-D-33 | Hoja «Editar tu código» (C16c) | Estado: formato incorrecto (demasiado corto) | 5 | Pendiente |
-| CP-D-34 | Hoja «Editar tu código» (C16c) | Estado: el servidor lo rechazó, cambiado hace muy poco | 5 | Pendiente |
-| CP-D-35 | Hoja «Editar tu código» (C16c) | Estado: error al guardar («Guardar código» sigue activo) | 5 | Pendiente |
+| CP-D-31 | Hoja «Editar tu código» (C16c) | Estado: código no permitido | 5 | `C16c2-codigo-no-permitido.dc.html` |
+| CP-D-32 | Hoja «Editar tu código» (C16c) | Estado: igual al código actual (el estado al abrir la hoja) | 5 | `C16c3-codigo-actual.dc.html` |
+| CP-D-33 | Hoja «Editar tu código» (C16c) | Estado: formato incorrecto (demasiado corto) | 5 | `C16c4-codigo-formato.dc.html` |
+| CP-D-34 | Hoja «Editar tu código» (C16c) | Estado: el servidor lo rechazó, cambiado hace muy poco | 5 | `C16c5-codigo-muy-pronto.dc.html` |
+| CP-D-35 | Hoja «Editar tu código» (C16c) | Estado: error al guardar («Guardar código» sigue activo) | 5 | `C16c6-codigo-error-al-guardar.dc.html` |
 | CP-D-36 | Perfil (C18) | Pastilla «Plan actual» para un plan a punto de vencer | 5 | Pendiente |
 | CP-D-37 | Perfil (C18) | Pastilla «Plan actual» para un plan vencido | 5 | Pendiente |
 | CP-D-38 | Perfil (C18) | Sin plan, nada sin leer, celular sin biometría: sin pastilla, sin contador, «Ajustes» con dos filas, sin línea de teléfono en la tarjeta principal si no tiene | 5 | Pendiente |
