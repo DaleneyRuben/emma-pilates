@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { BackOfficeError } from '../../src/back-office/back-office-errors';
 import { createPrismaSalaryPayments } from '../../src/back-office/payroll/prisma-salary-payments';
+import type { NotificationRecorder } from '../../src/notifications/prisma-notification-store';
 import {
   fixtureNow,
   startEvaluationTestWorld,
@@ -22,8 +23,13 @@ const civil = (value: string) => new Date(`${value}T00:00:00.000Z`);
 
 describe('Prisma Back Office salary payments', () => {
   let world: EvaluationTestWorld;
+  const recorded: Parameters<NotificationRecorder>[1][] = [];
+  const record: NotificationRecorder = (_transaction, notification) => {
+    recorded.push(notification);
+    return Promise.resolve();
+  };
   const payroll = () =>
-    createPrismaSalaryPayments(world.prisma, { now: () => fixtureNow });
+    createPrismaSalaryPayments(world.prisma, { now: () => fixtureNow, record });
   const administrator = () => world.principalOf('paola.mendoza@example.com');
   const assistant = () => world.principalOf('camila.rojas@example.com');
   const principalOf = (email: string) => world.principalOf(email);
@@ -89,6 +95,22 @@ describe('Prisma Back Office salary payments', () => {
         ),
       ),
     ).resolves.toBe('idempotency_key_reused');
+    // Owner, 2026-11-28: she hears she was paid, once; a hand payment has no
+    // month.
+    expect(recorded).toEqual([
+      expect.objectContaining({
+        accountId: (
+          await world.prisma.account.findFirstOrThrow({
+            where: { staffMemberId: emma },
+          })
+        ).id,
+        type: 'salary_paid',
+        businessEventKey: `salary-paid:${payment.id}`,
+        title: 'Te pagamos tu sueldo',
+        message: 'Te pagamos Bs 3.500. Mira el detalle en Mis pagos.',
+        destination: { type: 'own_pay', id: payment.id },
+      }),
+    ]);
     await expect(auditsOf(payment.id)).resolves.toEqual([
       {
         actionCode: 'salary_payment.recorded',

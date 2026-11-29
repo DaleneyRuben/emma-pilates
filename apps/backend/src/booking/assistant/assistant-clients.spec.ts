@@ -187,6 +187,25 @@ describe('Assistant Client overview', () => {
     });
   });
 
+  // Test session (item 3): a QR payment in review showed only «Sin plan
+  // activo» on the ficha; it now names the payment waiting for review.
+  it('names a Plan payment still in review', async () => {
+    const submittedAt = new Date('2026-11-28T14:00:00.000Z');
+    const readPendingPayment = jest
+      .fn()
+      .mockResolvedValue({ planName: 'Paquete de 8 clases', submittedAt });
+
+    await expect(
+      readClientOverview(
+        { clientId: 'client-id' },
+        { ...dependencies, readPendingPayment },
+      ),
+    ).resolves.toMatchObject({
+      pendingPayment: { planName: 'Paquete de 8 clases', submittedAt },
+    });
+    expect(readPendingPayment).toHaveBeenCalledWith('client-id');
+  });
+
   it('reports a missing Client', async () => {
     await expect(
       readClientOverview(

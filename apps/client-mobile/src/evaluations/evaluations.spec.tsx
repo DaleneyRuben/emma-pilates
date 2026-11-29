@@ -231,7 +231,8 @@ describe("Client Evaluations", () => {
     expect(screen.queryByRole("button", { name: /^Turno/ })).toBeNull();
   });
 
-  it("asks for an active plan before showing any slot", async () => {
+  // Follow-up 294 §2 (C13b): the times show, under the notice card.
+  it("shows the times under «Necesitas un plan activo» without a plan", async () => {
     const fetcher = routeFetcher(
       baseRoutes({
         "/api/v1/clients/current/subscription": () =>
@@ -241,14 +242,14 @@ describe("Client Evaluations", () => {
     const screen = await openProfileRow(fetcher, "Evaluación nutricional");
 
     await waitFor(() => {
-      // C13b: the centred v2 state block.
-      expect(screen.getByRole("header", { name: "Necesitas un plan activo" })).toBeOnTheScreen();
+      expect(screen.getByTestId("evaluation-no-plan-notice")).toBeOnTheScreen();
     });
+    expect(screen.getByText("Necesitas un plan activo")).toBeOnTheScreen();
     expect(
       screen.getByText("Con el plan trimestral, la primera evaluación del trimestre es gratis."),
     ).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Ver planes" })).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: /^Turno/ })).toBeNull();
+    expect((await screen.findAllByRole("button", { name: /^Turno/ })).length).toBeGreaterThan(0);
   });
 
   it("explains a rejected booking on the confirmation screen", async () => {

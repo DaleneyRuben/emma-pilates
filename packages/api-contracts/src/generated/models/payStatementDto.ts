@@ -24,5 +24,10 @@ export interface PayStatementDto {
   totalCentavos: number;
   /** @nullable */
   salaryPaymentId: string | null;
+  /**
+   * BOB centavos actually paid, which may differ from totalCentavos (owner, 2026-11-28); null until paid. Optional for older readers.
+   * @nullable
+   */
+  paidAmountCentavos?: number | null;
   lines: PayStatementLineDto[];
 }

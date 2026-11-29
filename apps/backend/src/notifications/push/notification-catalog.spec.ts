@@ -15,14 +15,20 @@ const audible = [
   'freeze_requested',
   'freeze_approved',
   'freeze_refused',
+  // Owner, 2026-11-28: a new equipment fault, as a freeze request.
+  'equipment_issue_reported',
 ];
 const silent = [
   'evaluation_booked',
   'evaluation_cancelled',
   'payment_confirmed',
   'subscription_expiring',
-  'payout_qr_expiring',
-  'payout_qr_expired',
+  // Owner, 2026-11-28: the payout QR's only notice now.
+  'payout_qr_problem',
+  // Owner, 2026-11-28 (staff payments): quiet, as the other money notices.
+  'salaries_due',
+  'salary_ready',
+  'salary_paid',
 ];
 // Their inbox text names an Evaluation, a Client, a rejection reason, or an
 // amount, so the lock screen shows generic copy instead (ADR-0025).
@@ -36,6 +42,9 @@ const privateTypes = [
   'evaluation_cancelled',
   'payment_rejected',
   'freeze_refused',
+  // A salary's amount stays off the lock screen.
+  'salary_ready',
+  'salary_paid',
 ];
 
 describe('notification catalog (ADR-0070)', () => {

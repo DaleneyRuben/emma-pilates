@@ -84,7 +84,8 @@ export function BookEvaluationScreen({
   const attach = async () => {
     setMessage(null);
     try {
-      const picked = await pickReceipt();
+      // The upload shows the moment the picker returns (test session, item 5).
+      const picked = await pickReceipt({ onPicked: () => setUploading(true) });
       if (picked === null) return;
       setUploading(true);
       const imageAssetId = await uploadImage(picked, "transfer_receipt", fetcher);

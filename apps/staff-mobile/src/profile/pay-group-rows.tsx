@@ -5,6 +5,18 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { RowCard } from "../ui/card-pieces";
 import type { PayGroup, PayGroupKey } from "./pay-groups";
 
+// The hint names what a group opens on: a Trainer's classes or a
+// Nutritionist's Evaluations; a salary or a base opens on nothing to date
+// (test session, item 12).
+function groupsHint(groups: PayGroup[]): string | null {
+  const keys = new Set(groups.map((group) => group.key));
+  if (keys.has("class") || keys.has("minimum_not_met")) {
+    return "Toca un grupo para ver cada clase con su fecha.";
+  }
+  if (keys.has("evaluation")) return "Toca un grupo para ver cada evaluación con su fecha.";
+  return null;
+}
+
 /**
  * E2 B (E-M06): the proportions bar, then one white card with a row per
  * concept, its dot, count and sum; tapping a row opens that concept by day.
@@ -16,6 +28,7 @@ export function PayGroupRows({
   groups: PayGroup[];
   onOpen: (key: PayGroupKey) => void;
 }) {
+  const hint = groupsHint(groups);
   const whole = groups.reduce((total, group) => total + Math.max(group.centavos, 0), 0);
   return (
     <View style={styles.section}>
@@ -48,9 +61,11 @@ export function PayGroupRows({
           </Pressable>
         ))}
       </RowCard>
-      <View style={styles.hintCard}>
-        <Text variant="secundario">Toca un grupo para ver cada clase con su fecha.</Text>
-      </View>
+      {hint === null ? null : (
+        <View style={styles.hintCard}>
+          <Text variant="secundario">{hint}</Text>
+        </View>
+      )}
     </View>
   );
 }

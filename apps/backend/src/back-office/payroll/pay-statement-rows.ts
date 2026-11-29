@@ -8,6 +8,7 @@ export const lineKinds = {
   base: 'BASE',
   new_client: 'NEW_CLIENT',
   bonus: 'BONUS',
+  evaluation: 'EVALUATION',
 } as const;
 
 export type LineKind = keyof typeof lineKinds;
@@ -31,6 +32,7 @@ export const statementSelect = {
   state: true,
   totalCentavos: true,
   salaryPaymentId: true,
+  salaryPayment: { select: { amountCentavos: true } },
   staffMember: { select: { name: true, role: true } },
   lines: {
     where: { deletedAt: null },
@@ -66,6 +68,9 @@ export const toView = (row: StatementRow) => ({
   state: row.state === 'APPROVED' ? ('approved' as const) : ('draft' as const),
   totalCentavos: row.totalCentavos,
   salaryPaymentId: row.salaryPaymentId,
+  // What she was paid, which the Administrator may set apart from the total
+  // (owner, 2026-11-28); null until it is paid.
+  paidAmountCentavos: row.salaryPayment?.amountCentavos ?? null,
   lines: row.lines.map((line) => ({
     kind: kindText(line.kind),
     detail: line.detail,

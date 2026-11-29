@@ -19,6 +19,12 @@ const principal = {
   },
 };
 const civil = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
+const uploadedAt = new Date('2026-11-28T15:00:00.000Z');
+const saved = { id: qrId, validUntil: null, uploadedAt, problem: null };
+const flagged = {
+  ...saved,
+  problem: { reportedAt: uploadedAt, reason: 'No se puede leer' },
+};
 const responseSink = () => {
   const headers: Record<string, string> = {};
   return {
@@ -37,6 +43,7 @@ describe('payout QR controllers (FIX-072)', () => {
     readOwnImage: jest.fn(),
     readForStaffMember: jest.fn(),
     readImageForAdministrator: jest.fn(),
+    reportProblem: jest.fn(),
   };
   const get = jest.fn();
   const operations = { payoutQrs } as unknown as BackOfficeOperations;
@@ -52,20 +59,28 @@ describe('payout QR controllers (FIX-072)', () => {
     resolvePrincipal.mockResolvedValue(principal);
   });
 
-  it('returns her QR with its civil last day and her own image route', async () => {
-    payoutQrs.readOwn.mockResolvedValue({
-      id: qrId,
-      validUntil: civil('2026-12-15'),
-      standing: 'expired',
-    });
+  // Owner, 2026-11-28: no last valid day; 1.3.0 builds still read
+  // `validUntil` and `standing`, so the upload day and «expired» for a
+  // reported problem keep them asking for a new QR.
+  it('returns her QR with its upload day, its problem, and the fields 1.3.0 reads', async () => {
+    payoutQrs.readOwn.mockResolvedValue(flagged);
 
     await expect(own.read(bearer)).resolves.toEqual({
       payoutQr: {
         id: qrId,
-        validUntil: '2026-12-15',
+        uploadedAt,
+        problem: { reportedAt: uploadedAt, reason: 'No se puede leer' },
+        validUntil: '2026-11-28',
         standing: 'expired',
         imageUrl: `/api/v1/staff-members/current/payout-qr/${qrId}/image`,
       },
+    });
+    payoutQrs.readOwn.mockResolvedValue({
+      ...saved,
+      validUntil: civil('2027-01-15'),
+    });
+    await expect(own.read(bearer)).resolves.toMatchObject({
+      payoutQr: { validUntil: '2027-01-15', standing: 'valid', problem: null },
     });
   });
 
@@ -75,18 +90,21 @@ describe('payout QR controllers (FIX-072)', () => {
     await expect(own.read(bearer)).resolves.toEqual({ payoutQr: null });
   });
 
-  it('saves a new QR and refuses a malformed body before authenticating', async () => {
-    payoutQrs.setOwn.mockResolvedValue({
-      id: qrId,
-      validUntil: civil('2027-01-15'),
-      standing: 'valid',
-    });
-    const body = { imageAssetId: staffId, validUntil: '2027-01-15' };
+  it('saves a new QR without a day, or with the one 1.3.0 sends, and refuses a malformed body', async () => {
+    payoutQrs.setOwn.mockResolvedValue(saved);
 
-    await expect(own.set(bearer, body)).resolves.toMatchObject({
-      payoutQr: { id: qrId, validUntil: '2027-01-15' },
+    await expect(
+      own.set(bearer, { imageAssetId: staffId }),
+    ).resolves.toMatchObject({
+      payoutQr: { id: qrId, problem: null },
     });
-    expect(payoutQrs.setOwn).toHaveBeenCalledWith(body, principal);
+    expect(payoutQrs.setOwn).toHaveBeenCalledWith(
+      { imageAssetId: staffId },
+      principal,
+    );
+    const old = { imageAssetId: staffId, validUntil: '2027-01-15' };
+    await own.set(bearer, old);
+    expect(payoutQrs.setOwn).toHaveBeenLastCalledWith(old, principal);
     await expect(
       own.set(bearer, { imageAssetId: 'x', validUntil: '15/01/2027' }),
     ).rejects.toMatchObject({ status: 400 });
@@ -120,18 +138,13 @@ describe('payout QR controllers (FIX-072)', () => {
     });
   });
 
-  it('shows the Administrator no image route for an expired QR', async () => {
-    payoutQrs.readForStaffMember.mockResolvedValue({
-      id: qrId,
-      validUntil: civil('2026-11-17'),
-      standing: 'expired',
-    });
+  it('shows the Administrator no image route for a QR with a reported problem', async () => {
+    payoutQrs.readForStaffMember.mockResolvedValue(flagged);
 
-    await expect(admin.read(staffId, bearer)).resolves.toEqual({
+    await expect(admin.read(staffId, bearer)).resolves.toMatchObject({
       payoutQr: {
         id: qrId,
-        validUntil: '2026-11-17',
-        standing: 'expired',
+        problem: { reason: 'No se puede leer' },
         imageUrl: null,
       },
     });
@@ -141,12 +154,8 @@ describe('payout QR controllers (FIX-072)', () => {
     );
   });
 
-  it('gives the Administrator the image route of a valid QR', async () => {
-    payoutQrs.readForStaffMember.mockResolvedValue({
-      id: qrId,
-      validUntil: civil('2026-12-15'),
-      standing: 'expiring',
-    });
+  it('gives the Administrator the image route of a QR without a problem', async () => {
+    payoutQrs.readForStaffMember.mockResolvedValue(saved);
 
     await expect(admin.read(staffId, bearer)).resolves.toMatchObject({
       payoutQr: { imageUrl: `/api/v1/administrator/payout-qrs/${qrId}/image` },
@@ -174,16 +183,47 @@ describe('payout QR controllers (FIX-072)', () => {
     });
   });
 
-  it('refuses an expired QR image with its problem', async () => {
+  it('refuses the image of a QR with a reported problem', async () => {
     payoutQrs.readImageForAdministrator.mockRejectedValue(
-      new BackOfficeError('payout_qr_expired'),
+      new BackOfficeError('payout_qr_problem_reported'),
     );
 
     await expect(
       admin.image(qrId, 'thumbnail', bearer, responseSink().response),
     ).rejects.toMatchObject({
-      response: { code: 'payout_qr_expired' },
+      response: { code: 'payout_qr_problem_reported' },
       status: 409,
+    });
+  });
+
+  it('reports a problem with an optional reason', async () => {
+    payoutQrs.reportProblem.mockResolvedValue(flagged);
+
+    await expect(
+      admin.reportProblem(staffId, bearer, { reason: 'No se puede leer' }),
+    ).resolves.toMatchObject({
+      payoutQr: { problem: { reason: 'No se puede leer' } },
+    });
+    expect(payoutQrs.reportProblem).toHaveBeenCalledWith(
+      { staffMemberId: staffId, reason: 'No se puede leer' },
+      principal,
+    );
+    await admin.reportProblem(staffId, bearer, {});
+    expect(payoutQrs.reportProblem).toHaveBeenLastCalledWith(
+      { staffMemberId: staffId },
+      principal,
+    );
+    await expect(
+      admin.reportProblem(staffId, bearer, { reason: 7 }),
+    ).rejects.toMatchObject({ status: 400 });
+    payoutQrs.reportProblem.mockRejectedValue(
+      new BackOfficeError('payout_qr_problem_reason_invalid'),
+    );
+    await expect(
+      admin.reportProblem(staffId, bearer, { reason: 'x'.repeat(141) }),
+    ).rejects.toMatchObject({
+      response: { code: 'payout_qr_problem_reason_invalid' },
+      status: 400,
     });
   });
 

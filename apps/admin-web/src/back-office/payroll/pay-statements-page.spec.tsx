@@ -1,11 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { http } from "msw";
-import {
-  addDays,
-  boliviaMonth,
-  boliviaToday,
-  formatMonth,
-} from "../../lib/bolivia-time";
+import { addDays, boliviaMonth, boliviaToday } from "../../lib/bolivia-time";
 import {
   apiUrl,
   jsonResponse,
@@ -74,7 +69,9 @@ describe("Sueldos por aprobar", () => {
     server.use(
       http.get(apiUrl(statementsPath), () => jsonResponse([statement])),
     );
-    const { user } = renderAdmin("/dinero/sueldos?month=2026-09");
+    const { user } = renderAdmin(
+      "/dinero/sueldos?month=2026-09&period=range&from=2026-09-01&to=2026-09-30",
+    );
 
     const card = await screen.findByRole("article", { name: "Emma Vargas" });
     expect(
@@ -121,7 +118,9 @@ describe("Sueldos por aprobar", () => {
         ]),
       ),
     );
-    renderAdmin("/dinero/sueldos?month=2026-09");
+    renderAdmin(
+      "/dinero/sueldos?month=2026-09&period=range&from=2026-09-01&to=2026-09-30",
+    );
 
     await screen.findByRole("article", { name: "Emma Vargas" });
     expect(
@@ -148,7 +147,9 @@ describe("Sueldos por aprobar", () => {
         });
       }),
     );
-    const { user } = renderAdmin("/dinero/sueldos?month=2026-09");
+    const { user } = renderAdmin(
+      "/dinero/sueldos?month=2026-09&period=range&from=2026-09-01&to=2026-09-30",
+    );
 
     await user.click(
       await screen.findByRole("button", { name: "Aprobar Bs 297" }),
@@ -174,7 +175,7 @@ describe("Sueldos por aprobar", () => {
     ).toBeInTheDocument();
     expect(
       await screen.findByText(
-        "Septiembre de 2026: todos los sueldos están aprobados.",
+        /^Del mar 1 sept? al mié 30 sept?: todos los sueldos están aprobados\./,
         { exact: false },
       ),
     ).toBeInTheDocument();
@@ -184,44 +185,30 @@ describe("Sueldos por aprobar", () => {
     expect(screen.queryByText("Aprobado")).not.toBeInTheDocument();
   });
 
-  it("greys the button until the period can be paid, and points to Otro período", async () => {
+  // Owner, 2026-11-28: the month is Sueldos › Personal; «Otro período»
+  // still opens these cards, up to yesterday inside the open month.
+  it("greys the button until the period can be paid, and opens Otro período up to yesterday", async () => {
     const month = boliviaMonth();
-    const nextMonth = addDays(`${month}-28`, 7).slice(0, 7);
+    const today = boliviaToday();
     server.use(
       http.get(apiUrl(statementsPath), () =>
-        jsonResponse([
-          {
-            ...statement,
-            month: `${month}-01`,
-            periodStart: `${month}-01`,
-            periodEnd: `${nextMonth}-01`,
-            approvableOn: `${nextMonth}-01`,
-          },
-        ]),
+        jsonResponse([{ ...statement, approvableOn: "2999-01-01" }]),
+      ),
+      http.get(apiUrl("/api/v1/administrator/staff-pay"), () =>
+        jsonResponse({
+          month,
+          toPay: { count: 0, totalCentavos: 0 },
+          later: { count: 0, totalCentavos: 0 },
+          paid: { count: 0, totalCentavos: 0 },
+          rows: [],
+        }),
       ),
     );
     const { user, router } = renderAdmin(`/dinero/sueldos?month=${month}`);
 
-    const card = await screen.findByRole("article", { name: "Emma Vargas" });
-    const waiting = within(card).getByRole("button", {
-      name: /^Se aprueba desde el 1 de /,
-    });
-    expect(waiting).toBeDisabled();
     expect(
-      within(card).queryByRole("button", { name: /^Aprobar/ }),
-    ).not.toBeInTheDocument();
-    const monthName = formatMonth(month).split(" ")[0] ?? "";
-    expect(
-      screen.getByText(
-        new RegExp(
-          `^${monthName} cierra el \\d+\\.( Para pagarle antes a una instructora, elige «Otro período»\\.)?$`,
-          "i",
-        ),
-      ),
+      await screen.findByText(/nadie tiene un sueldo por pagar ni pagado\.$/),
     ).toBeInTheDocument();
-    expect(screen.queryByText(/todavía no terminó/)).not.toBeInTheDocument();
-
-    const today = boliviaToday();
     if (today.endsWith("-01")) return;
     await user.click(screen.getByRole("button", { name: "Otro período" }));
     await waitFor(() =>
@@ -231,6 +218,13 @@ describe("Sueldos por aprobar", () => {
         to: addDays(today, -1),
       }),
     );
+    const card = await screen.findByRole("article", { name: "Emma Vargas" });
+    expect(
+      within(card).getByRole("button", { name: /^Se aprueba desde el 1 de / }),
+    ).toBeDisabled();
+    expect(
+      within(card).queryByRole("button", { name: /^Aprobar/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("says the Coordinator's bonus waits for the renewals", async () => {
@@ -270,7 +264,9 @@ describe("Sueldos por aprobar", () => {
         }),
       ),
     );
-    renderAdmin("/dinero/sueldos?month=2026-09");
+    renderAdmin(
+      "/dinero/sueldos?month=2026-09&period=range&from=2026-09-01&to=2026-09-30",
+    );
 
     const card = await screen.findByRole("article", { name: "Carolina Rivas" });
     expect(
@@ -292,7 +288,9 @@ describe("Sueldos por aprobar", () => {
         problemResponse(409, "pay_statement_month_open"),
       ),
     );
-    const { user } = renderAdmin("/dinero/sueldos?month=2026-09");
+    const { user } = renderAdmin(
+      "/dinero/sueldos?month=2026-09&period=range&from=2026-09-01&to=2026-09-30",
+    );
 
     await user.click(
       await screen.findByRole("button", { name: "Aprobar Bs 297" }),
@@ -328,13 +326,15 @@ describe("Sueldos por aprobar", () => {
         return jsonResponse({ drafted: 1 });
       }),
     );
-    const { user } = renderAdmin("/dinero/sueldos?month=2026-09");
+    const { user } = renderAdmin(
+      "/dinero/sueldos?month=2026-09&period=range&from=2026-09-01&to=2026-09-30",
+    );
 
     await screen.findByRole("article", { name: "Emma Vargas" });
     await user.click(screen.getByRole("button", { name: "Volver a calcular" }));
     expect(
       await screen.findByText(
-        /^Recalculamos septiembre de 2026 a las \d\d:\d\d\. Cambió 1 sueldo: Emma Vargas pasó de Bs 297 a Bs 322\.$/,
+        /^Recalculamos del mar 1 sept? al mié 30 sept? a las \d\d:\d\d\. Cambió 1 sueldo: Emma Vargas pasó de Bs 297 a Bs 322\.$/,
       ),
     ).toBeInTheDocument();
   });
@@ -346,13 +346,15 @@ describe("Sueldos por aprobar", () => {
         jsonResponse({ drafted: 0 }),
       ),
     );
-    const { user } = renderAdmin("/dinero/sueldos?month=2026-09");
+    const { user } = renderAdmin(
+      "/dinero/sueldos?month=2026-09&period=range&from=2026-09-01&to=2026-09-30",
+    );
 
     await screen.findByRole("article", { name: "Emma Vargas" });
     await user.click(screen.getByRole("button", { name: "Volver a calcular" }));
     expect(
       await screen.findByText(
-        /^Recalculamos septiembre de 2026 a las \d\d:\d\d\. Ningún sueldo cambió\.$/,
+        /^Recalculamos del mar 1 sept? al mié 30 sept? a las \d\d:\d\d\. Ningún sueldo cambió\.$/,
       ),
     ).toBeInTheDocument();
   });
@@ -363,7 +365,9 @@ describe("Sueldos por aprobar", () => {
         problemResponse(403, "back_office_access_denied"),
       ),
     );
-    renderAdmin("/dinero/sueldos?month=2026-09");
+    renderAdmin(
+      "/dinero/sueldos?month=2026-09&period=range&from=2026-09-01&to=2026-09-30",
+    );
     expect(await screen.findByRole("alert")).toBeInTheDocument();
   });
 });

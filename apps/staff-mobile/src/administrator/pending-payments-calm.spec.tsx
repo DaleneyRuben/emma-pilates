@@ -43,7 +43,8 @@ describe("Pagos pendientes, one line a day (FIX-083, Ronda 2 pick A)", () => {
   it("says «Todo al día» in one small card instead of the big empty state", async () => {
     const screen = await openPayments([]);
 
-    const card = screen.getByTestId("pending-payments-all-clear");
+    // E-D02 in the E-D01 mould: the home keeps the one small card.
+    const card = screen.getByTestId("administrator-home-all-clear");
     expect(card).toHaveProp("accessible", true);
     expect(within(card).getByText("Todo al día")).toBeOnTheScreen();
     expect(within(card).getByText("No hay pagos por confirmar")).toBeOnTheScreen();
@@ -51,17 +52,10 @@ describe("Pagos pendientes, one line a day (FIX-083, Ronda 2 pick A)", () => {
     expect(screen.queryByTestId("state-screen-disc")).toBeNull();
   });
 
-  it("lists the shortcuts as plain rows without icon discs", async () => {
+  it("draws its tiles without icon discs", async () => {
     const screen = await openPayments([]);
 
     expect(screen.queryByTestId("icon-row-disc")).toBeNull();
-    for (const label of [
-      "Facturas por subir",
-      "Cancelar una clase",
-      "Congelamientos",
-      "Cerrar caja",
-    ]) {
-      expect(screen.getByRole("button", { name: label })).toBeOnTheScreen();
-    }
+    expect(screen.getByRole("button", { name: "Facturas por subir, Al día" })).toBeOnTheScreen();
   });
 });

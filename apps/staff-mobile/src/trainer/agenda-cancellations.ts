@@ -12,21 +12,17 @@ const causes: Record<SessionCancellationSummaryDto["cause"], string> = {
 export const causeLabel = (cause: SessionCancellationSummaryDto["cause"]): string => causes[cause];
 
 /**
- * «Hoy · 3 clases · 1 cancelada», or «Hoy · 5 canceladas» when none stands:
- * S02 and, since FIX-052, the Staff Horario.
+ * «Hoy · 3 clases», or «Hoy · sin clases» when none runs: S02 and, since
+ * FIX-052, the Staff Horario. Owner, 2026-11-28: the cancelled ones are only
+ * counted on their folded line («1 cancelada por mínimo · Ver»), so the
+ * heading never reads as if the classes it counts were cancelled.
  */
 export function agendaHeading(
   dayName: string,
   sessions: readonly { cancellation?: SessionCancellationSummaryDto | null }[],
 ): string {
-  const cancelled = sessions.filter((session) => (session.cancellation ?? null) !== null).length;
-  const standing = sessions.length - cancelled;
-  const cancelledLabel = countLabel(cancelled, "cancelada", "canceladas");
-  if (standing === 0) return `${dayName} · ${cancelledLabel}`;
-  const standingLabel = countLabel(standing, "clase", "clases");
-  return cancelled === 0
-    ? `${dayName} · ${standingLabel}`
-    : `${dayName} · ${standingLabel} · ${cancelledLabel}`;
+  const running = sessions.filter((session) => (session.cancellation ?? null) === null).length;
+  return `${dayName} · ${running === 0 ? "sin clases" : countLabel(running, "clase", "clases")}`;
 }
 
 const causeTails: Record<SessionCancellationSummaryDto["cause"], string> = {

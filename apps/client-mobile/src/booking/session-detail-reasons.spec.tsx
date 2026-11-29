@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, waitFor } from "@testing-library/react-native";
-import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { clearMobileQueryCache, textVariants } from "@pilates/mobile-core";
 
 import { payment } from "../payments/purchase-test-support";
 import { jsonResponse } from "../test-support";
@@ -26,19 +26,20 @@ describe("Client Session detail when Reservar is off", () => {
     clearMobileQueryCache();
   });
 
+  // Follow-up 294 §2 (C04c): «Necesitas un plan activo» with its lock and
+  // the primary «Ver planes», in place of the off «Reservar esta clase».
   it("asks a Client without a Plan to buy one (C04c)", async () => {
     const { screen } = await openDetail(noPlan);
 
-    expect(screen.getByText("Necesitas un plan para reservar.")).toBeOnTheScreen();
-    expect(screen.queryByText("No te quedan clases en tu plan.")).toBeNull();
-    // FIX-089: the reason is the off button's own line, under it.
-    expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Reservar esta clase" })).toHaveProp(
-      "accessibilityHint",
-      "Necesitas un plan para reservar.",
-    );
+    expect(screen.getByText("Necesitas un plan activo")).toHaveStyle(textVariants["titulo-fila"]);
+    expect(
+      screen.getByTestId("session-no-plan-lock", { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();
+    expect(screen.queryByText("Necesitas un plan para reservar.")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Comprar un plan" })).toBeNull();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Comprar un plan" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Ver planes" }));
     await waitFor(() => {
       expect(screen.getByText("Elige tu plan")).toBeOnTheScreen();
     });

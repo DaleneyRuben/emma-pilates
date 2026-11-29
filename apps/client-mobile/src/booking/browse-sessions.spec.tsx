@@ -125,7 +125,8 @@ describe("Client Browse Sessions", () => {
       ).toBeOnTheScreen();
     });
     expect(screen.getAllByText("Emma Vargas · 50 min")).toHaveLength(2);
-    expect(screen.getByText("9 de 12")).toBeOnTheScreen();
+    // Three places left: the row warns (owner, 2026-11-28); the label keeps the count.
+    expect(screen.getByText("Quedan 3 lugares")).toBeOnTheScreen();
     expect(screen.getByText("Lleno")).toBeOnTheScreen();
     expect(screen.queryByText(/clases esta semana/)).not.toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Sucursal: Centro" })).toBeOnTheScreen();

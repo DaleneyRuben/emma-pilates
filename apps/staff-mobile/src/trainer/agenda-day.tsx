@@ -21,7 +21,7 @@ export function AgendaDay({
   onOpen,
   sessions,
 }: {
-  /** The day's label at the top of its card, «Hoy · 3 clases · 1 cancelada». */
+  /** The day's label at the top of its card, «Hoy · 3 clases». */
   heading: string;
   /** Another day keeps rows only. */
   isToday?: boolean;

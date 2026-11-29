@@ -3,7 +3,7 @@ import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
-import { approvedOctober, staffRoutes, trainerProfile } from "./staff-pay-test-support";
+import { approvedOctober, staffRoutes, trainerProfile, pinPayDay } from "./staff-pay-test-support";
 
 jest.setTimeout(30_000);
 
@@ -47,7 +47,16 @@ async function openApp(role: PaidRole, pay: Parameters<typeof staffRoutes>[1] = 
         routeFetcher({
           ...staffRoutes(profiles[role], pay),
           "/api/v1/staff-members/current/payout-qr": () =>
-            jsonResponse({ payoutQr: { standing: "valid", validUntil: "2026-12-16" } }),
+            jsonResponse({
+              payoutQr: {
+                id: "qr-1",
+                uploadedAt: "2026-11-28T15:00:00.000Z",
+                problem: null,
+                standing: "valid",
+                validUntil: "2026-11-28",
+                imageUrl: null,
+              },
+            }),
         }),
         role,
       )}
@@ -63,6 +72,7 @@ async function openApp(role: PaidRole, pay: Parameters<typeof staffRoutes>[1] = 
 // Nutritionist get a tab (A); the Assistant, whose bar is full, gets rows in
 // Perfil (B).
 describe("Mis pagos for every paid Role", () => {
+  pinPayDay();
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
@@ -81,7 +91,8 @@ describe("Mis pagos for every paid Role", () => {
     expect(summary.getByText("Bs 3.780")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: /^Liquidación de octubre 2026,/ })).toBeOnTheScreen();
     await fireEvent.press(
-      await waitFor(() => screen.getByRole("button", { name: /^Mi QR de cobro, Vale hasta el / })),
+      // Owner, 2026-11-28: a saved QR says nothing at the end of the row.
+      await waitFor(() => screen.getByRole("button", { name: "Mi QR de cobro" })),
     );
     await waitFor(() =>
       expect(screen.getByRole("header", { name: "Mi QR de cobro" })).toBeOnTheScreen(),

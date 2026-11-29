@@ -1,4 +1,14 @@
-import { Chevron, chipStyles, PersonAvatar, radii, spacing, Text } from "@pilates/mobile-core";
+import {
+  Chevron,
+  chipStyles,
+  colors,
+  Glyph,
+  type GlyphName,
+  PersonAvatar,
+  radii,
+  spacing,
+  Text,
+} from "@pilates/mobile-core";
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
@@ -12,6 +22,8 @@ export function PersonRow({
   accessibilityLabel,
   amount,
   detail,
+  detailIcon,
+  detailStrong = false,
   face,
   name,
   onPress,
@@ -22,6 +34,10 @@ export function PersonRow({
   accessibilityLabel?: string;
   amount?: string;
   detail?: string;
+  /** A line icon before the quiet line, such as Sueldos' «Pagado el 25 nov» check. */
+  detailIcon?: GlyphName;
+  /** The quiet line in bold `pastilla`, for a standing that needs her (E-D31's «QR con problema»). */
+  detailStrong?: boolean;
   face?: ReactNode;
   name: string;
   onPress?: () => void;
@@ -39,9 +55,25 @@ export function PersonRow({
           {name}
         </Text>
         {detail === undefined ? null : (
-          <Text ellipsizeMode="tail" numberOfLines={1} tone={tone} variant="secundario">
-            {detail}
-          </Text>
+          <View style={styles.detail}>
+            {detailIcon === undefined ? null : (
+              <Glyph
+                color={selected ? colors.white : colors.text}
+                name={detailIcon}
+                size={14}
+                strokeWidth={1.7}
+              />
+            )}
+            <Text
+              ellipsizeMode="tail"
+              numberOfLines={1}
+              style={styles.detailText}
+              tone={tone}
+              variant={detailStrong ? "pastilla" : "secundario"}
+            >
+              {detail}
+            </Text>
+          </View>
         )}
       </View>
       {trailing}
@@ -83,6 +115,8 @@ export function PersonRow({
 
 const styles = StyleSheet.create({
   body: { flex: 1 },
+  detail: { alignItems: "center", flexDirection: "row", gap: spacing.xs },
+  detailText: { flexShrink: 1 },
   pressed: { opacity: 0.7 },
   row: {
     alignItems: "center",

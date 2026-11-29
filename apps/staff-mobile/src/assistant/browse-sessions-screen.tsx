@@ -12,7 +12,9 @@ import {
   hasStarted,
   LoadingState,
   OtherDateSheet,
+  fewPlacesNote,
   placesLabel,
+  rowPlacesLabel,
   QueryFailure,
   Screen,
   SectionTitle,
@@ -152,6 +154,7 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
         key={session.id}
         accessibilityLabel={`${session.classTypeName} ${formatTimeRange(session.startsAt, session.endsAt)}, ${exception ?? places}`}
         exception={exception}
+        note={exception === undefined ? fewPlacesNote(session) : undefined}
         onPress={() => openSession(session)}
         places={places}
         standalone={tablet}
@@ -245,11 +248,11 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
             {rest.length === 0 || tablet ? <SectionTitle>{dayLabel}</SectionTitle> : null}
             {next === undefined ? null : (
               <TodayHero
-                accessibilityLabel={`${next.classTypeName} ${formatTimeRange(next.startsAt, next.endsAt)}, ${exceptionOf(next) ?? placesLabel(next.bookedCount, next.capacity)}`}
+                accessibilityLabel={`${next.classTypeName} ${formatTimeRange(next.startsAt, next.endsAt)}, ${exceptionOf(next) ?? rowPlacesLabel(next)}`}
                 detail={`${next.branchName} · ${next.trainerName}`}
                 now={now}
                 onPress={() => openSession(next)}
-                places={exceptionOf(next) ?? placesLabel(next.bookedCount, next.capacity)}
+                places={exceptionOf(next) ?? rowPlacesLabel(next)}
                 startsAt={next.startsAt}
                 testID={`session-card-${next.id}`}
                 title={`${startTime(next.startsAt, next.endsAt)} · ${next.classTypeName}`}

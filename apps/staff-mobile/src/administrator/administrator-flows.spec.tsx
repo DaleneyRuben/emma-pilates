@@ -4,7 +4,7 @@ import { boliviaCivilDate, civilDateRange, clearMobileQueryCache } from "@pilate
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import App from "../../App";
-import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
+import { createStaffRuntime, jsonResponse, openToConfirm, routeFetcher } from "../test-support";
 
 jest.setTimeout(20_000);
 
@@ -136,12 +136,7 @@ async function openPendingPayments(routes: Parameters<typeof routeFetcher>[0]) {
   const screen = await render(
     <App runtime={createStaffRuntime(routeFetcher(routes), "administrator")} />,
   );
-  await waitFor(
-    () => {
-      expect(screen.getByLabelText("Pagos pendientes")).toBeOnTheScreen();
-    },
-    { timeout: 10_000 },
-  );
+  await screen.findByRole("header", { name: "Hoy" }, { timeout: 10_000 });
   return screen;
 }
 
@@ -163,6 +158,7 @@ describe("Administrator payments and Session cancellation", () => {
       },
     });
 
+    await openToConfirm(screen);
     await waitFor(() => {
       expect(screen.getByText("Carla Mendoza")).toBeOnTheScreen();
     });
@@ -218,10 +214,11 @@ describe("Administrator payments and Session cancellation", () => {
       expect(confirmed).toHaveBeenCalled();
       expect(screen.getByText("Pago confirmado")).toBeOnTheScreen();
     });
+    // E-D03 in the new mould: back on the home, whose block counts one less.
     await waitFor(() => {
-      expect(screen.queryByText("Carla Mendoza")).not.toBeOnTheScreen();
+      expect(screen.getByLabelText("Por confirmar · 1 · Bs 780 en total")).toBeOnTheScreen();
     });
-    expect(screen.getByText("Andrea Roca")).toBeOnTheScreen();
+    expect(screen.queryByText("Carla Mendoza")).not.toBeOnTheScreen();
     // Follow-up 225 §7: the toast stays until its × closes it.
     expect(screen.getByText("Pago confirmado")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Cerrar aviso" }));
@@ -248,6 +245,7 @@ describe("Administrator payments and Session cancellation", () => {
       },
     });
 
+    await openToConfirm(screen);
     await waitFor(() => {
       expect(screen.getByText("Andrea Roca")).toBeOnTheScreen();
     });
@@ -300,6 +298,8 @@ describe("Administrator payments and Session cancellation", () => {
       },
     });
 
+    // E-D01: «Cancelar una clase» lives in Horario only.
+    await fireEvent.press(screen.getByTestId("tab-schedule"));
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "Cancelar una clase" })).toBeOnTheScreen();
     });
@@ -368,6 +368,8 @@ describe("Administrator payments and Session cancellation", () => {
         ]),
     });
 
+    // E-D01: «Cancelar una clase» lives in Horario only.
+    await fireEvent.press(screen.getByTestId("tab-schedule"));
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "Cancelar una clase" })).toBeOnTheScreen();
     });

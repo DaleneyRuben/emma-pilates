@@ -38,6 +38,7 @@ import {
   StudioQrCard,
   type FrontDeskReceipt,
   type ReceiptSource,
+  type ReceiptUploadState,
 } from "./front-desk-receipt-card";
 import { InvoiceSwitch } from "./invoice-switch";
 import { loadReceiptUpload } from "./load-receipt-upload";
@@ -100,6 +101,8 @@ export function ConfirmCashPaymentScreen({
   const [nextStart, setNextStart] = useState(renewalStartsOn);
   const [receipt, setReceipt] = useState<FrontDeskReceipt | null>(null);
   const [photographing, setPhotographing] = useState(false);
+  // C10u: the photo on its way up; the card shows it with its progress.
+  const [uploading, setUploading] = useState<ReceiptUploadState | null>(null);
   // PAY-007: prefilled from the Client's last sale; a failed read leaves «Sin factura».
   const lastInvoice = useGetAssistantClientInvoiceData(clientId, { fetcher });
   const [invoiceEdit, setInvoiceEdit] = useState<InvoiceChoice | null>(null);
@@ -125,21 +128,29 @@ export function ConfirmCashPaymentScreen({
     setFailure(null);
     try {
       const { chooseTransferReceipt } = await loadReceiptUpload();
-      const chosen = await chooseTransferReceipt(fetcher, source);
+      const chosen = await chooseTransferReceipt(fetcher, source, setUploading);
       if (chosen !== null) setReceipt(chosen);
     } catch {
       setFailure("No pudimos subir la foto. Inténtalo de nuevo.");
     } finally {
+      setUploading(null);
       setPhotographing(false);
     }
   };
 
   const sendReceipt = async () => {
-    if (branchId === null || receipt === null) return;
+    if (branchId === null || receipt === null || invoiceData === "incomplete") return;
     setSubmitting(true);
     setFailure(null);
     try {
-      await api.recordFrontDeskTransfer(clientId, quote.id, branchId, receipt.imageAssetId, start);
+      await api.recordFrontDeskTransfer(
+        clientId,
+        quote.id,
+        branchId,
+        receipt.imageAssetId,
+        start,
+        invoiceData,
+      );
       setLockedTo("qr");
       setSent({ kind: "transfer" });
     } catch (error) {
@@ -228,9 +239,20 @@ export function ConfirmCashPaymentScreen({
       ) : (
         <PrimaryButton
           busy={submitting}
-          disabled={branchId === null || receipt === null || lockedTo === "cash"}
+          disabled={
+            branchId === null ||
+            receipt === null ||
+            uploading !== null ||
+            invoiceData === "incomplete" ||
+            lockedTo === "cash"
+          }
           disabledReason={
-            branchMissing ?? (receipt === null ? "Primero fotografía el comprobante" : undefined)
+            branchMissing ??
+            (uploading !== null
+              ? "Espera a que termine de subir"
+              : receipt === null
+                ? "Primero fotografía el comprobante"
+                : (invoiceIncompleteNote(invoice) ?? undefined))
           }
           label={`Confirmar ${amount} por QR`}
           onPress={() => void sendReceipt()}
@@ -252,6 +274,9 @@ export function ConfirmCashPaymentScreen({
               onSelect={(next) => {
                 setMethod(next);
                 setFailure(null);
+                // The receipt's module loads while she reads the QR, so the
+                // first photo does not wait for it (test session, Android).
+                if (next !== "cash") void loadReceiptUpload().catch(() => undefined);
               }}
               selected={method}
             />
@@ -261,6 +286,7 @@ export function ConfirmCashPaymentScreen({
                 <FrontDeskReceiptCard
                   onChoose={(source) => void chooseReceipt(source)}
                   receipt={receipt}
+                  uploading={uploading}
                 />
               </>
             )}
@@ -270,8 +296,8 @@ export function ConfirmCashPaymentScreen({
               selected={start ?? startsOn}
               today={today}
             />
-            {/* The transfer API takes no invoice data, so the switch is for cash only. */}
-            {cash ? <InvoiceSwitch onChange={setInvoiceEdit} value={invoice} /> : null}
+            {/* PAY-007: cash and QR alike (owner, 2026-11-28). */}
+            <InvoiceSwitch onChange={setInvoiceEdit} value={invoice} />
             <BranchCard
               label={cash ? "Sucursal donde recibes el efectivo" : "Sucursal de la venta"}
               onSelect={branches.select}

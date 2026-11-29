@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { z } from 'zod';
 
 export class PayStatementLineDto {
@@ -10,7 +10,10 @@ export class PayStatementLineDto {
       'base',
       'new_client',
       'bonus',
+      'evaluation',
     ],
+    description:
+      'evaluation (owner, 2026-11-28): one Evaluation a Nutritionist held, at her pay per Evaluation',
   })
   kind!:
     | 'class'
@@ -18,7 +21,8 @@ export class PayStatementLineDto {
     | 'commission'
     | 'base'
     | 'new_client'
-    | 'bonus';
+    | 'bonus'
+    | 'evaluation';
   @ApiProperty() detail!: string;
   @ApiProperty({ description: 'BOB centavos' }) amountCentavos!: number;
 }
@@ -50,6 +54,13 @@ export class PayStatementDto {
   @ApiProperty({ description: 'BOB centavos' }) totalCentavos!: number;
   @ApiProperty({ format: 'uuid', nullable: true, type: String })
   salaryPaymentId!: string | null;
+  @ApiPropertyOptional({
+    nullable: true,
+    type: Number,
+    description:
+      'BOB centavos actually paid, which may differ from totalCentavos (owner, 2026-11-28); null until paid. Optional for older readers.',
+  })
+  paidAmountCentavos?: number | null;
   @ApiProperty({ type: PayStatementLineDto, isArray: true })
   lines!: PayStatementLineDto[];
 }
@@ -62,11 +73,30 @@ export class PayStatementApprovalDto {
     description: 'A ready transfer_receipt upload of hers (finding 112)',
   })
   receiptImageAssetId!: string;
+  @ApiPropertyOptional({
+    minimum: 1,
+    description:
+      'BOB centavos actually paid (owner, 2026-11-28); left out, the statement total',
+  })
+  amountCentavos?: number;
+  @ApiPropertyOptional({
+    format: 'date',
+    description:
+      'The Bolivia day it was paid, not after today (owner, 2026-11-28); left out, today',
+  })
+  paidOn?: string;
 }
 
 export const parsePayStatementApproval = (value: unknown) =>
   z
-    .strictObject({ receiptImageAssetId: z.uuid().optional() })
+    .strictObject({
+      receiptImageAssetId: z.uuid().optional(),
+      amountCentavos: z.number().int().optional(),
+      paidOn: z
+        .string()
+        .regex(/^\d{4}-\d{2}-\d{2}$/)
+        .optional(),
+    })
     .safeParse(value ?? {});
 
 export class PayStatementDraftDto {

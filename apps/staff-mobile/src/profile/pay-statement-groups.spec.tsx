@@ -2,7 +2,7 @@ import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-nati
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import { jsonResponse } from "../test-support";
-import { approvedOctober, draftNovember, openStatement } from "./staff-pay-test-support";
+import { approvedOctober, draftNovember, openStatement, pinPayDay } from "./staff-pay-test-support";
 
 jest.setTimeout(20_000);
 
@@ -53,6 +53,8 @@ const paidOctober = () =>
 // E2 B: the total in a Palo de rosa block with its state, then one Crema row
 // per concept; a row opens that concept by day (board E2C).
 describe("Staff statement by concept", () => {
+  // Its period ends on 18 Nov: on the 10th it still runs.
+  pinPayDay("2026-11-10");
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();

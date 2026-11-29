@@ -184,10 +184,11 @@ describe("Client Home", () => {
       backgroundColor: "#FFFBFB",
     });
     expect(screen.getByTestId("home-purchase-card")).toHaveStyle({ backgroundColor: "#93615D" });
-    expect(screen.getByText("Necesitas un plan activo")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Reservar una clase" })).toBeDisabled();
+    // Follow-up 294 §2 (C02b): no lock without a Plan.
+    expect(screen.queryByText("Necesitas un plan activo")).toBeNull();
+    expect(screen.getByRole("button", { name: "Reservar una clase" })).toBeEnabled();
     expect(screen.queryByText("Activo")).not.toBeOnTheScreen();
-    expect(screen.getByTestId("shortcut-lock", { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(screen.queryByTestId("shortcut-lock", { includeHiddenElements: true })).toBeNull();
     expect(screen.queryByText("Su primera clase es gratis")).toBeNull();
   });
 

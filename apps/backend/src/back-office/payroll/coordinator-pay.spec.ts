@@ -26,8 +26,40 @@ const client = (
 });
 
 describe('coordinator pay', () => {
+  // Owner, 2026-11-28: her base is what the Administrator set in Estudio ›
+  // Personal › «Sueldo» for that month, no longer Bs 3,500 in code.
+  it('pays the base set for her month, and no base line without one', () => {
+    expect(
+      coordinatorPay({
+        baseCentavos: 380_000,
+        newClients: [client(30, 8)],
+        renewalRatePercent: null,
+        renewalTargetPercent: 80,
+      }),
+    ).toEqual({
+      lines: [
+        { kind: 'base', detail: 'Base', amountCentavos: 380_000 },
+        {
+          kind: 'new_client',
+          detail: 'Camila Rojas · Plan de 8 clases · 30 días',
+          amountCentavos: 5_000,
+        },
+      ],
+      totalCentavos: 385_000,
+    });
+    expect(
+      coordinatorPay({
+        baseCentavos: null,
+        newClients: [],
+        renewalRatePercent: null,
+        renewalTargetPercent: 80,
+      }),
+    ).toEqual({ lines: [], totalCentavos: 0 });
+  });
+
   it('pays the Bs 3,500 base when nothing else is due', () => {
     const pay = coordinatorPay({
+      baseCentavos: 350_000,
       newClients: [],
       renewalRatePercent: null,
       renewalTargetPercent: 80,
@@ -41,6 +73,7 @@ describe('coordinator pay', () => {
 
   it('pays Bs 50 for a new Client on a 30-day Plan', () => {
     const pay = coordinatorPay({
+      baseCentavos: 350_000,
       newClients: [client(30, 8)],
       renewalRatePercent: null,
       renewalTargetPercent: 80,
@@ -56,6 +89,7 @@ describe('coordinator pay', () => {
 
   it('pays Bs 80 for a new Client on a 60-day Plan and on a 90-day Plan', () => {
     const pay = coordinatorPay({
+      baseCentavos: 350_000,
       newClients: [client(60, 16), client(90, 24)],
       renewalRatePercent: null,
       renewalTargetPercent: 80,
@@ -77,6 +111,7 @@ describe('coordinator pay', () => {
 
   it('pays nothing for a single class or a Client a Trainer brought', () => {
     const pay = coordinatorPay({
+      baseCentavos: 350_000,
       newClients: [client(30, 1), client(60, 16, true)],
       renewalRatePercent: null,
       renewalTargetPercent: 80,
@@ -88,11 +123,13 @@ describe('coordinator pay', () => {
 
   it('pays the Bs 400 bonus exactly at the target and not one point below', () => {
     const below = coordinatorPay({
+      baseCentavos: 350_000,
       newClients: [],
       renewalRatePercent: 79,
       renewalTargetPercent: 80,
     });
     const at = coordinatorPay({
+      baseCentavos: 350_000,
       newClients: [],
       renewalRatePercent: 80,
       renewalTargetPercent: 80,

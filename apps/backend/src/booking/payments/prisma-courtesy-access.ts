@@ -352,6 +352,8 @@ export const createPrismaCourtesyAccess = (
       decidedAt: row.decidedAt,
       rejectionReason: null,
       subscriptionId: row.subscription?.id ?? null,
+      // A courtesy grant is never invoiced.
+      invoiceData: null,
     };
   };
 

@@ -1,0 +1,164 @@
+import { formatMoney, type StaffPayRowDto } from "@pilates/api-contracts";
+import {
+  boliviaCivilDate,
+  BrandToast,
+  EmphasisCard,
+  LoadingState,
+  QueryFailure,
+  Screen,
+  spacing,
+  Text,
+  usePullToRefresh,
+  useRefetchOnFocus,
+  useStickyNotice,
+} from "@pilates/mobile-core";
+import { useNavigation } from "@react-navigation/native";
+import { ScrollView, StyleSheet, View } from "react-native";
+
+import { AllClearCard } from "../../ui/all-clear-card";
+import { BackBar } from "../../ui/back-bar";
+import { bodyScroll, RowCard } from "../../ui/card-pieces";
+import { PersonRow } from "../../ui/person-row";
+import { salaryAmount, salarySubtitle } from "./salary-format";
+import { staffPayQueryKey, useStaffPay } from "./use-staff-pay";
+
+/** E-D34's toast after paying: «Pagaste Bs 450 a Sofía» over its line. */
+export type SalaryPaidNotice = { title: string; note: string };
+
+export type SalariesParams = { paid?: SalaryPaidNotice };
+
+type SalariesNavigation = {
+  goBack: () => void;
+  navigate: (screen: "PaySalary", params: { statementId: string }) => void;
+  setParams: (params: SalariesParams) => void;
+};
+
+function SalaryRow({
+  onPay,
+  row,
+  today,
+}: {
+  onPay?: () => void;
+  row: StaffPayRowDto;
+  today: string;
+}) {
+  const name = row.statement.staffMemberName;
+  const amount = formatMoney(salaryAmount(row));
+  const subtitle = salarySubtitle(row, today);
+  // A problem with her QR is worth hearing before paying (E-D31).
+  const warning = subtitle.strong === true ? `, ${subtitle.text}` : "";
+  return (
+    <PersonRow
+      accessibilityLabel={`Pagar a ${name}, ${amount}${warning}`}
+      amount={amount}
+      detail={subtitle.text}
+      detailIcon={subtitle.icon}
+      detailStrong={subtitle.strong}
+      name={name}
+      onPress={onPay}
+      testID={`salary-row-${row.statement.id}`}
+    />
+  );
+}
+
+/**
+ * E-D31 (owner, 2026-11-28): Sueldos del personal, the Administrator's only.
+ * What is left to pay leads as the 600 block; the people to pay open their
+ * payment (E-D32); «Más adelante» and «Pagado» are for reading.
+ */
+export function SalariesScreen({ route }: { route: { params?: SalariesParams } }) {
+  const navigation = useNavigation<SalariesNavigation>();
+  const pay = useStaffPay();
+  const queryKeys = [staffPayQueryKey()];
+  useRefetchOnFocus(queryKeys);
+  const refreshControl = usePullToRefresh(queryKeys);
+  const dismiss = () => navigation.setParams({ paid: undefined });
+  const notice = useStickyNotice(route.params?.paid, dismiss);
+  const header = <BackBar onBack={() => navigation.goBack()} title="Sueldos" />;
+
+  if (pay.isPending) {
+    return (
+      <Screen style={styles.screen}>
+        {header}
+        <LoadingState label="Cargando sueldos" />
+      </Screen>
+    );
+  }
+  if (pay.isError || pay.data.status !== 200) {
+    return (
+      <Screen style={styles.screen}>
+        {header}
+        <QueryFailure label="No pudimos cargar los sueldos." onRetry={() => void pay.refetch()} />
+      </Screen>
+    );
+  }
+
+  const { rows, toPay } = pay.data.data;
+  const today = boliviaCivilDate(new Date());
+  const of = (standing: StaffPayRowDto["standing"]) =>
+    rows.filter((row) => row.standing === standing);
+  const later = of("later");
+  const paid = of("paid");
+  const open = (row: StaffPayRowDto) => () =>
+    navigation.navigate("PaySalary", { statementId: row.statement.id });
+
+  return (
+    <Screen style={styles.screen}>
+      {header}
+      <ScrollView
+        contentContainerStyle={bodyScroll.content}
+        refreshControl={refreshControl}
+        style={bodyScroll.scroll}
+      >
+        {toPay.count === 0 ? (
+          <AllClearCard message="No hay sueldos por pagar" testID="salaries-all-clear" />
+        ) : (
+          <>
+            <View
+              accessibilityLabel={`Por pagar · ${toPay.count} · ${formatMoney(toPay.totalCentavos)} en total`}
+              accessible
+            >
+              <EmphasisCard eyebrow={`Por pagar · ${toPay.count}`}>
+                <View style={styles.totalLine}>
+                  <Text tone="onDark" variant="cifra-grande">
+                    {formatMoney(toPay.totalCentavos)}
+                  </Text>
+                  <Text tone="onDark" variant="destacado">
+                    en total
+                  </Text>
+                </View>
+              </EmphasisCard>
+            </View>
+            <RowCard>
+              {of("to_pay").map((row) => (
+                <SalaryRow key={row.statement.id} onPay={open(row)} row={row} today={today} />
+              ))}
+            </RowCard>
+          </>
+        )}
+        {later.length === 0 ? null : (
+          <RowCard label="Más adelante">
+            {later.map((row) => (
+              <SalaryRow key={row.statement.id} row={row} today={today} />
+            ))}
+          </RowCard>
+        )}
+        {paid.length === 0 ? null : (
+          <RowCard label="Pagado">
+            {paid.map((row) => (
+              <SalaryRow key={row.statement.id} row={row} today={today} />
+            ))}
+          </RowCard>
+        )}
+      </ScrollView>
+      {notice === null ? null : (
+        <BrandToast note={notice.note} onClose={dismiss} title={notice.title} />
+      )}
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { paddingHorizontal: spacing.lg },
+  totalLine: { alignItems: "baseline", flexDirection: "row", flexWrap: "wrap", gap: spacing.smLg },
+});

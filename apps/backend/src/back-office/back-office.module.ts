@@ -17,29 +17,42 @@ import { createPrismaVoidExpense } from './expenses/prisma-void-expense';
 import { createPrismaFinance } from './finance/prisma-finance';
 import { monthFacts } from './finance/month-facts';
 import { coordinatorMonthFacts } from './payroll/coordinator-pay-facts';
+import { salariedMonthFacts } from './payroll/salaried-pay-facts';
 import { createPayoutQrs } from './payout-qr/payout-qrs';
 import { createPrismaPayoutQrs } from './payout-qr/prisma-payout-qrs';
+import { createPrismaStaffSalaries } from './payroll/prisma-staff-salaries';
+import { createStaffSalaries } from './payroll/staff-salaries';
+import { createPrismaStaffPay } from './payroll/staff-pay';
 import { createPrismaPayStatements } from './payroll/prisma-pay-statements';
 import { createPrismaSalaryPayments } from './payroll/prisma-salary-payments';
 import { createPrismaSalaryReceipts } from './payroll/prisma-salary-receipts';
 import { trainerMonthFacts } from './payroll/trainer-pay-facts';
 import { createPrismaExpenseReport } from './reports/prisma-expense-report';
 import { createPrismaSupplies } from './supplies/prisma-supplies';
+import { NOTIFICATION_RECORDER } from '../notifications/notification-recorder.provider';
+import { NotificationsModule } from '../notifications/notifications.module';
+import type { NotificationRecorder } from '../notifications/prisma-notification-store';
 
 // Inventory, payroll, expenses (BKO-002), equipment (BKO-004), and the daily
 // Cash Close (BKO-003).
 @Module({
-  imports: [SystemIdentityModule],
+  imports: [SystemIdentityModule, NotificationsModule],
   controllers: backOfficeControllers,
   providers: [
     {
       provide: backOfficeOperations,
-      inject: [PRISMA_CLIENT],
-      useFactory: (prisma: PrismaClient): BackOfficeOperations => {
+      inject: [PRISMA_CLIENT, NOTIFICATION_RECORDER],
+      useFactory: (
+        prisma: PrismaClient,
+        recordNotification: NotificationRecorder,
+      ): BackOfficeOperations => {
         const now = () => new Date();
         return {
           supplies: createPrismaSupplies(prisma, { now }),
-          salaryPayments: createPrismaSalaryPayments(prisma, { now }),
+          salaryPayments: createPrismaSalaryPayments(prisma, {
+            now,
+            record: recordNotification,
+          }),
           salaryReceipts: createPrismaSalaryReceipts(prisma),
           payStatements: createPrismaPayStatements(prisma, {
             now,
@@ -47,6 +60,9 @@ import { createPrismaSupplies } from './supplies/prisma-supplies';
               trainerMonthFacts(prisma, from, until),
             coordinatorFactsOfMonth: (from, until) =>
               coordinatorMonthFacts(prisma, from, until),
+            salariedFactsOfMonth: (from, until) =>
+              salariedMonthFacts(prisma, from, until, now()),
+            record: recordNotification,
           }),
           expenses: {
             ...createPrismaExpenses(prisma, { now }),
@@ -56,13 +72,27 @@ import { createPrismaSupplies } from './supplies/prisma-supplies';
           finance: createPrismaFinance(prisma, {
             ofMonth: (from, until) => monthFacts(prisma, from, until),
           }),
-          equipment: createPrismaEquipment(prisma, { now }),
+          equipment: createPrismaEquipment(prisma, {
+            now,
+            record: recordNotification,
+          }),
           equipmentTypes: createPrismaEquipmentTypes(prisma, { now }),
-          equipmentStocks: createPrismaEquipmentStocks(prisma, { now }),
-          sessionEquipment: createPrismaSessionEquipment(prisma, { now }),
+          equipmentStocks: createPrismaEquipmentStocks(prisma, {
+            now,
+            record: recordNotification,
+          }),
+          sessionEquipment: createPrismaSessionEquipment(prisma, {
+            now,
+            record: recordNotification,
+          }),
           cashCloses: createPrismaCashCloses(prisma, { now }),
           payoutQrs: createPayoutQrs({
-            gateway: createPrismaPayoutQrs(prisma),
+            gateway: createPrismaPayoutQrs(prisma, recordNotification),
+            now,
+          }),
+          staffPay: createPrismaStaffPay(prisma, { now }),
+          staffSalaries: createStaffSalaries({
+            gateway: createPrismaStaffSalaries(prisma),
             now,
           }),
         };

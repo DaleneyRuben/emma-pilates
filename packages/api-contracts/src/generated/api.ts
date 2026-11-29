@@ -92,6 +92,7 @@ import type {
   ClientEvaluationPageDto,
   ClientInvitationDto,
   ClientInvitationResultDto,
+  ClientInvoiceDataDto,
   ClientInvoiceListDto,
   ClientOverviewDto,
   ClientProfileDto,
@@ -169,6 +170,7 @@ import type {
   GetReferralCodeAvailabilityParams,
   GetRevenueReportParams,
   GetSalaryPaymentReceiptParams,
+  GetStaffPayParams,
   GetStaffPhotoParams,
   GetTodayCashCloseParams,
   GrantCampaignDto,
@@ -255,6 +257,7 @@ import type {
   ReferralCodeLookupDto,
   ReferralsDto,
   RejectPaymentDto,
+  ReportPayoutQrProblemDto,
   RequestEmailChangeDto,
   RequestFreezeDto,
   RequestPasswordRecoveryDto,
@@ -262,6 +265,8 @@ import type {
   RevenueReportDto,
   RevokeBiometricKeyDto,
   SalaryPaymentInputDto,
+  SaveInvoiceDataDto,
+  SavedInvoiceDataDto,
   SearchAssistantClientsParams,
   SendFeedbackDto,
   SessionAvailabilityDto,
@@ -285,13 +290,16 @@ import type {
   SetPayoutQrDto,
   SetPromotionsConsentDto,
   SetStaffPhotoDto,
+  SetStaffSalaryDto,
   SetTrainerReferralCodeDto,
   StaffInvoiceDto,
   StaffInvoiceListDto,
   StaffMemberDto,
   StaffMemberPageDto,
+  StaffPayDto,
   StaffPhotoResultDto,
   StaffProfileDto,
+  StaffSalariesDto,
   StartClientRegistrationDto,
   StartImpersonationDto,
   StudioRecomputeDto,
@@ -27426,7 +27434,7 @@ export const useMarkClientContacted = <TError = unknown, TContext = unknown>(
 };
 
 export type getCurrentClientInvoiceDataResponse200 = {
-  data: LastInvoiceDataDto;
+  data: ClientInvoiceDataDto;
   status: 200;
 };
 
@@ -27608,6 +27616,136 @@ export function useGetCurrentClientInvoiceData<
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+export type saveCurrentClientInvoiceDataResponse200 = {
+  data: SavedInvoiceDataDto;
+  status: 200;
+};
+
+export type saveCurrentClientInvoiceDataResponseSuccess =
+  saveCurrentClientInvoiceDataResponse200 & {
+    headers: Headers;
+  };
+export type saveCurrentClientInvoiceDataResponse =
+  saveCurrentClientInvoiceDataResponseSuccess;
+
+export const getSaveCurrentClientInvoiceDataUrl = () => {
+  return `/api/v1/clients/current/invoice-data`;
+};
+
+export const saveCurrentClientInvoiceData = async (
+  saveInvoiceDataDto: SaveInvoiceDataDto,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<saveCurrentClientInvoiceDataResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+  const res = await (fetchFn ?? fetch)(getSaveCurrentClientInvoiceDataUrl(), {
+    ...options,
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      ...getHeaders(options?.headers),
+    },
+    body: JSON.stringify(saveInvoiceDataDto),
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: saveCurrentClientInvoiceDataResponse["data"] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as saveCurrentClientInvoiceDataResponse;
+};
+
+export const getSaveCurrentClientInvoiceDataMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof saveCurrentClientInvoiceData>>,
+    TError,
+    SaveCurrentClientInvoiceDataMutationVariables,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof saveCurrentClientInvoiceData>>,
+  TError,
+  SaveCurrentClientInvoiceDataMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["saveCurrentClientInvoiceData"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof saveCurrentClientInvoiceData>>,
+    SaveCurrentClientInvoiceDataMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return saveCurrentClientInvoiceData(data, fetchOptions, fetcherFn);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SaveCurrentClientInvoiceDataMutationResult = NonNullable<
+  Awaited<ReturnType<typeof saveCurrentClientInvoiceData>>
+>;
+export type SaveCurrentClientInvoiceDataMutationBody = SaveInvoiceDataDto;
+export type SaveCurrentClientInvoiceDataMutationError = unknown;
+export type SaveCurrentClientInvoiceDataMutationVariables = {
+  data: SaveInvoiceDataDto;
+};
+
+export const useSaveCurrentClientInvoiceData = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof saveCurrentClientInvoiceData>>,
+      TError,
+      SaveCurrentClientInvoiceDataMutationVariables,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof saveCurrentClientInvoiceData>>,
+  TError,
+  SaveCurrentClientInvoiceDataMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getSaveCurrentClientInvoiceDataMutationOptions(options),
+    queryClient,
+  );
+};
 
 export type getAssistantClientInvoiceDataResponse200 = {
   data: LastInvoiceDataDto;
@@ -41963,6 +42101,149 @@ export function useGetStaffMemberPayoutQr<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+export type reportStaffMemberPayoutQrProblemResponse200 = {
+  data: PayoutQrResultDto;
+  status: 200;
+};
+
+export type reportStaffMemberPayoutQrProblemResponseSuccess =
+  reportStaffMemberPayoutQrProblemResponse200 & {
+    headers: Headers;
+  };
+export type reportStaffMemberPayoutQrProblemResponse =
+  reportStaffMemberPayoutQrProblemResponseSuccess;
+
+export const getReportStaffMemberPayoutQrProblemUrl = (
+  staffMemberId: string,
+) => {
+  return `/api/v1/administrator/staff-members/${staffMemberId}/payout-qr/problem`;
+};
+
+export const reportStaffMemberPayoutQrProblem = async (
+  staffMemberId: string,
+  reportPayoutQrProblemDto: ReportPayoutQrProblemDto,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<reportStaffMemberPayoutQrProblemResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+  const res = await (fetchFn ?? fetch)(
+    getReportStaffMemberPayoutQrProblemUrl(staffMemberId),
+    {
+      ...options,
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...getHeaders(options?.headers),
+      },
+      body: JSON.stringify(reportPayoutQrProblemDto),
+    },
+  );
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: reportStaffMemberPayoutQrProblemResponse["data"] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as reportStaffMemberPayoutQrProblemResponse;
+};
+
+export const getReportStaffMemberPayoutQrProblemMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof reportStaffMemberPayoutQrProblem>>,
+    TError,
+    ReportStaffMemberPayoutQrProblemMutationVariables,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof reportStaffMemberPayoutQrProblem>>,
+  TError,
+  ReportStaffMemberPayoutQrProblemMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["reportStaffMemberPayoutQrProblem"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof reportStaffMemberPayoutQrProblem>>,
+    ReportStaffMemberPayoutQrProblemMutationVariables
+  > = (props) => {
+    const { staffMemberId, data } = props ?? {};
+
+    return reportStaffMemberPayoutQrProblem(
+      staffMemberId,
+      data,
+      fetchOptions,
+      fetcherFn,
+    );
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ReportStaffMemberPayoutQrProblemMutationResult = NonNullable<
+  Awaited<ReturnType<typeof reportStaffMemberPayoutQrProblem>>
+>;
+export type ReportStaffMemberPayoutQrProblemMutationBody =
+  ReportPayoutQrProblemDto;
+export type ReportStaffMemberPayoutQrProblemMutationError = unknown;
+export type ReportStaffMemberPayoutQrProblemMutationVariables = {
+  staffMemberId: string;
+  data: ReportPayoutQrProblemDto;
+};
+
+export const useReportStaffMemberPayoutQrProblem = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof reportStaffMemberPayoutQrProblem>>,
+      TError,
+      ReportStaffMemberPayoutQrProblemMutationVariables,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof reportStaffMemberPayoutQrProblem>>,
+  TError,
+  ReportStaffMemberPayoutQrProblemMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getReportStaffMemberPayoutQrProblemMutationOptions(options),
+    queryClient,
+  );
+};
+
 export type getPayoutQrImageResponse200ImageJpeg = {
   data: Blob;
   status: 200;
@@ -42200,6 +42481,527 @@ export function useGetPayoutQrImage<
     params,
     options,
   );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type getStaffMemberSalariesResponse200 = {
+  data: StaffSalariesDto;
+  status: 200;
+};
+
+export type getStaffMemberSalariesResponseSuccess =
+  getStaffMemberSalariesResponse200 & {
+    headers: Headers;
+  };
+export type getStaffMemberSalariesResponse =
+  getStaffMemberSalariesResponseSuccess;
+
+export const getGetStaffMemberSalariesUrl = (staffMemberId: string) => {
+  return `/api/v1/administrator/staff-members/${staffMemberId}/salaries`;
+};
+
+export const getStaffMemberSalaries = async (
+  staffMemberId: string,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<getStaffMemberSalariesResponse> => {
+  const res = await (fetchFn ?? fetch)(
+    getGetStaffMemberSalariesUrl(staffMemberId),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getStaffMemberSalariesResponse["data"] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as getStaffMemberSalariesResponse;
+};
+
+export const getGetStaffMemberSalariesQueryKey = (staffMemberId: string) => {
+  return [
+    `/api/v1/administrator/staff-members/${staffMemberId}/salaries`,
+  ] as const;
+};
+
+export const getGetStaffMemberSalariesQueryOptions = <
+  TData = Awaited<ReturnType<typeof getStaffMemberSalaries>>,
+  TError = unknown,
+>(
+  staffMemberId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getStaffMemberSalaries>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+) => {
+  const {
+    query: queryOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetStaffMemberSalariesQueryKey(staffMemberId);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getStaffMemberSalaries>>
+  > = ({ signal }) =>
+    getStaffMemberSalaries(
+      staffMemberId,
+      { signal, ...fetchOptions },
+      fetcherFn,
+    );
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: staffMemberId !== null && staffMemberId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getStaffMemberSalaries>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetStaffMemberSalariesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getStaffMemberSalaries>>
+>;
+export type GetStaffMemberSalariesQueryError = unknown;
+
+export function useGetStaffMemberSalaries<
+  TData = Awaited<ReturnType<typeof getStaffMemberSalaries>>,
+  TError = unknown,
+>(
+  staffMemberId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getStaffMemberSalaries>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getStaffMemberSalaries>>,
+          TError,
+          Awaited<ReturnType<typeof getStaffMemberSalaries>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetStaffMemberSalaries<
+  TData = Awaited<ReturnType<typeof getStaffMemberSalaries>>,
+  TError = unknown,
+>(
+  staffMemberId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getStaffMemberSalaries>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getStaffMemberSalaries>>,
+          TError,
+          Awaited<ReturnType<typeof getStaffMemberSalaries>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetStaffMemberSalaries<
+  TData = Awaited<ReturnType<typeof getStaffMemberSalaries>>,
+  TError = unknown,
+>(
+  staffMemberId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getStaffMemberSalaries>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useGetStaffMemberSalaries<
+  TData = Awaited<ReturnType<typeof getStaffMemberSalaries>>,
+  TError = unknown,
+>(
+  staffMemberId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getStaffMemberSalaries>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetStaffMemberSalariesQueryOptions(
+    staffMemberId,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type setStaffMemberSalaryResponse200 = {
+  data: StaffSalariesDto;
+  status: 200;
+};
+
+export type setStaffMemberSalaryResponseSuccess =
+  setStaffMemberSalaryResponse200 & {
+    headers: Headers;
+  };
+export type setStaffMemberSalaryResponse = setStaffMemberSalaryResponseSuccess;
+
+export const getSetStaffMemberSalaryUrl = (staffMemberId: string) => {
+  return `/api/v1/administrator/staff-members/${staffMemberId}/salaries`;
+};
+
+export const setStaffMemberSalary = async (
+  staffMemberId: string,
+  setStaffSalaryDto: SetStaffSalaryDto,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<setStaffMemberSalaryResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+  const res = await (fetchFn ?? fetch)(
+    getSetStaffMemberSalaryUrl(staffMemberId),
+    {
+      ...options,
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...getHeaders(options?.headers),
+      },
+      body: JSON.stringify(setStaffSalaryDto),
+    },
+  );
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: setStaffMemberSalaryResponse["data"] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as setStaffMemberSalaryResponse;
+};
+
+export const getSetStaffMemberSalaryMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof setStaffMemberSalary>>,
+    TError,
+    SetStaffMemberSalaryMutationVariables,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof setStaffMemberSalary>>,
+  TError,
+  SetStaffMemberSalaryMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["setStaffMemberSalary"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof setStaffMemberSalary>>,
+    SetStaffMemberSalaryMutationVariables
+  > = (props) => {
+    const { staffMemberId, data } = props ?? {};
+
+    return setStaffMemberSalary(staffMemberId, data, fetchOptions, fetcherFn);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SetStaffMemberSalaryMutationResult = NonNullable<
+  Awaited<ReturnType<typeof setStaffMemberSalary>>
+>;
+export type SetStaffMemberSalaryMutationBody = SetStaffSalaryDto;
+export type SetStaffMemberSalaryMutationError = unknown;
+export type SetStaffMemberSalaryMutationVariables = {
+  staffMemberId: string;
+  data: SetStaffSalaryDto;
+};
+
+export const useSetStaffMemberSalary = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof setStaffMemberSalary>>,
+      TError,
+      SetStaffMemberSalaryMutationVariables,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof setStaffMemberSalary>>,
+  TError,
+  SetStaffMemberSalaryMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getSetStaffMemberSalaryMutationOptions(options),
+    queryClient,
+  );
+};
+
+export type getStaffPayResponse200 = {
+  data: StaffPayDto;
+  status: 200;
+};
+
+export type getStaffPayResponseSuccess = getStaffPayResponse200 & {
+  headers: Headers;
+};
+export type getStaffPayResponse = getStaffPayResponseSuccess;
+
+export const getGetStaffPayUrl = (params: GetStaffPayParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/administrator/staff-pay?${stringifiedParams}`
+    : `/api/v1/administrator/staff-pay`;
+};
+
+export const getStaffPay = async (
+  params: GetStaffPayParams,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<getStaffPayResponse> => {
+  const res = await (fetchFn ?? fetch)(getGetStaffPayUrl(params), {
+    ...options,
+    method: "GET",
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getStaffPayResponse["data"] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as getStaffPayResponse;
+};
+
+export const getGetStaffPayQueryKey = (params?: GetStaffPayParams) => {
+  return [
+    `/api/v1/administrator/staff-pay`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getGetStaffPayQueryOptions = <
+  TData = Awaited<ReturnType<typeof getStaffPay>>,
+  TError = unknown,
+>(
+  params: GetStaffPayParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getStaffPay>>, TError, TData>
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+) => {
+  const {
+    query: queryOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetStaffPayQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getStaffPay>>> = ({
+    signal,
+  }) => getStaffPay(params, { signal, ...fetchOptions }, fetcherFn);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getStaffPay>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetStaffPayQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getStaffPay>>
+>;
+export type GetStaffPayQueryError = unknown;
+
+export function useGetStaffPay<
+  TData = Awaited<ReturnType<typeof getStaffPay>>,
+  TError = unknown,
+>(
+  params: GetStaffPayParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getStaffPay>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getStaffPay>>,
+          TError,
+          Awaited<ReturnType<typeof getStaffPay>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetStaffPay<
+  TData = Awaited<ReturnType<typeof getStaffPay>>,
+  TError = unknown,
+>(
+  params: GetStaffPayParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getStaffPay>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getStaffPay>>,
+          TError,
+          Awaited<ReturnType<typeof getStaffPay>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetStaffPay<
+  TData = Awaited<ReturnType<typeof getStaffPay>>,
+  TError = unknown,
+>(
+  params: GetStaffPayParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getStaffPay>>, TError, TData>
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useGetStaffPay<
+  TData = Awaited<ReturnType<typeof getStaffPay>>,
+  TError = unknown,
+>(
+  params: GetStaffPayParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getStaffPay>>, TError, TData>
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetStaffPayQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,

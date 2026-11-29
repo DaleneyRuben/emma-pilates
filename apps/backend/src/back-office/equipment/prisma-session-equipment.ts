@@ -19,6 +19,11 @@ import {
 } from './equipment-types';
 import { listBranchStocks } from './prisma-equipment-stocks';
 import { listActiveTypes } from './prisma-equipment-types';
+import { notifyEquipmentIssueReported } from './equipment-issue-notice';
+import {
+  recordNotification as defaultNotificationRecorder,
+  type NotificationRecorder,
+} from '../../notifications/prisma-notification-store';
 
 type Database = Prisma.TransactionClient | PrismaClient;
 
@@ -61,7 +66,7 @@ const firstWhere = <Item>(items: Item[], first: (item: Item) => boolean) => [
 // the seeded types' units for old Staff app builds; `types` has every type.
 export const createPrismaSessionEquipment = (
   prisma: PrismaClient,
-  dependencies: { now: () => Date },
+  dependencies: { now: () => Date; record?: NotificationRecorder },
 ) => ({
   // The Session's own kind (and type) comes first; the rest keep type order.
   listSessionEquipment: async (
@@ -120,12 +125,22 @@ export const createPrismaSessionEquipment = (
           input.sessionId,
           principal,
         );
-        if ('typeId' in input) {
-          return recordStockDamage(
+        const notify = async <Issue extends { id: string }>(issue: Issue) => {
+          await notifyEquipmentIssueReported(
             transaction,
-            { ...input, branchId: session.branchId },
-            actor,
-            dependencies.now(),
+            issue.id,
+            dependencies.record ?? defaultNotificationRecorder,
+          );
+          return issue;
+        };
+        if ('typeId' in input) {
+          return notify(
+            await recordStockDamage(
+              transaction,
+              { ...input, branchId: session.branchId },
+              actor,
+              dependencies.now(),
+            ),
           );
         }
         const equipment = await transaction.equipment.findUnique({
@@ -135,12 +150,14 @@ export const createPrismaSessionEquipment = (
         if (equipment === null || equipment.branchId !== session.branchId) {
           throw new BackOfficeError('equipment_not_found');
         }
-        return recordIssue(
-          transaction,
-          equipment,
-          input,
-          actor,
-          dependencies.now(),
+        return notify(
+          await recordIssue(
+            transaction,
+            equipment,
+            input,
+            actor,
+            dependencies.now(),
+          ),
         );
       })
       .catch(translateEquipmentError),

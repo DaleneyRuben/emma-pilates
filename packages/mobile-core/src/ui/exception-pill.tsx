@@ -1,4 +1,4 @@
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 
 import { Text } from "./text";
 import { colors, radii, spacing } from "./tokens";
@@ -10,13 +10,16 @@ import { colors, radii, spacing } from "./tokens";
  */
 export function ExceptionPill({
   children,
+  style,
   testID = "exception-pill",
 }: {
   children: string;
+  /** A row that centres its children passes `alignSelf: "center"`. */
+  style?: StyleProp<ViewStyle>;
   testID?: string;
 }) {
   return (
-    <View style={styles.pill} testID={testID}>
+    <View style={[styles.pill, style]} testID={testID}>
       <Text variant="pastilla">{children}</Text>
     </View>
   );

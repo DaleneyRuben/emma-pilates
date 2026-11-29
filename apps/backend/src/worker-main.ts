@@ -18,7 +18,6 @@ import { createPushDeliveryRuntime } from './notifications/push/push-delivery-ru
 import { createClassReminderJob } from './notifications/class-reminder-job';
 import { createFirst90DaysJob } from './booking/first-90-days/prisma-first-90-days';
 import { createSubscriptionReminderJob } from './notifications/subscription-reminder-job';
-import { createPayoutQrReminderJob } from './back-office/payout-qr/payout-qr-reminder-job';
 import { createFounderMembershipJob } from './booking/payments/founder-membership-job';
 import { CleanupExpiredPendingAccounts } from './system-identity/registration/cleanup-expired-pending-accounts';
 import { PrismaClientRegistrationUnitOfWork } from './system-identity/registration/prisma-client-registration-unit-of-work';
@@ -29,6 +28,8 @@ import { createUploadCleanupGateway } from './uploads/prisma-upload-cleanup-gate
 import { createFinalizeUploadJobCommands } from './uploads/prisma-upload-commands';
 import { coordinatorMonthFacts } from './back-office/payroll/coordinator-pay-facts';
 import { createPrismaPayStatements } from './back-office/payroll/prisma-pay-statements';
+import { salariedMonthFacts } from './back-office/payroll/salaried-pay-facts';
+import { createSalaryReminders } from './back-office/payroll/salary-reminders';
 import { trainerMonthFacts } from './back-office/payroll/trainer-pay-facts';
 import { recomputeCurrentStudioMonth } from './studio/studio.module';
 import { boliviaDate } from './time/bolivia-time';
@@ -110,11 +111,6 @@ async function bootstrap(): Promise<void> {
       now,
       recordNotification,
     ),
-    payoutQrReminders: createPayoutQrReminderJob(
-      prisma,
-      now,
-      recordNotification,
-    ),
     founderMemberships: createFounderMembershipJob(
       prisma,
       now,
@@ -160,6 +156,8 @@ async function bootstrap(): Promise<void> {
           factsOfMonth: (from, until) => trainerMonthFacts(prisma, from, until),
           coordinatorFactsOfMonth: (from, until) =>
             coordinatorMonthFacts(prisma, from, until),
+          salariedFactsOfMonth: (from, until) =>
+            salariedMonthFacts(prisma, from, until, now()),
         });
         const current = boliviaDate(now());
         const previous = new Date(
@@ -169,7 +167,13 @@ async function bootstrap(): Promise<void> {
           statements.draftMonth(previous),
           statements.draftMonth(current),
         ]);
-        return { drafted: past.drafted + present.drafted };
+        // Owner, 2026-11-28: the Administrator's salary notices follow the
+        // drafts they read.
+        const notices = await createSalaryReminders(prisma, {
+          now,
+          record: recordNotification,
+        }).execute();
+        return { drafted: past.drafted + present.drafted, ...notices };
       },
     },
     retentionSweeps: createPrismaRetentionSweeps(prisma, { now }),

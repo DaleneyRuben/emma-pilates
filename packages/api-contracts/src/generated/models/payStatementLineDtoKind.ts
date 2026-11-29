@@ -5,6 +5,9 @@
  * OpenAPI spec version: 1.0.0
  */
 
+/**
+ * evaluation (owner, 2026-11-28): one Evaluation a Nutritionist held, at her pay per Evaluation
+ */
 export type PayStatementLineDtoKind =
   (typeof PayStatementLineDtoKind)[keyof typeof PayStatementLineDtoKind];
 
@@ -15,4 +18,5 @@ export const PayStatementLineDtoKind = {
   base: "base",
   new_client: "new_client",
   bonus: "bonus",
+  evaluation: "evaluation",
 } as const;

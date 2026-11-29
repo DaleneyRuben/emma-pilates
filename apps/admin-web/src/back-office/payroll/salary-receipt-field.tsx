@@ -175,7 +175,7 @@ export function SalaryReceiptField({
             ? `Sin comprobante no se puede ${action} el pago. JPG, PNG o WebP, hasta 10 MB.`
             : value.kind === "attached"
               ? "Cambiarlo guarda el anterior en el registro."
-              : "La instructora lo ve en su app."}
+              : "Lo ve en su app, en Mis pagos."}
         </p>
       )}
     </div>

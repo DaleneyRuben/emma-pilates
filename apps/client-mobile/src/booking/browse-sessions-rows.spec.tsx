@@ -154,8 +154,9 @@ describe("Client class list rows", () => {
     expect(box).toHaveStyle({ flexShrink: 0, minWidth: 62 });
   });
 
-  // ClaseE draws the places short in the row («9 de 12») so the trainer line
-  // keeps its length; the detail and the spoken label say «9 de 12 lugares».
+  // ClaseE draws the places as short bold text; with three places left the
+  // row warns «Quedan 3 lugares» (owner, 2026-11-28), and the spoken label
+  // keeps «9 de 12 lugares». The «N de M» form is in browse-redesign.spec.
   it("writes the seats as short bold text, without a pill", async () => {
     const { cards } = await openClassList();
 
@@ -163,6 +164,7 @@ describe("Client class list rows", () => {
     // Follow-up 285: the seats are `pastilla` in ink.
     const seats = { color: "#93615D", ...textVariants.pastilla };
     expect(cards[0].getByText("9 de 12")).toHaveStyle(seats);
+    expect(cards[0].getByTestId("class-row-note")).toHaveTextContent("Quedan 3 lugares");
     expect(cards[1].getByText("Lleno")).toHaveStyle(seats);
   });
 });

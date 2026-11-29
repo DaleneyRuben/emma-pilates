@@ -1,0 +1,38 @@
+import { cleanup } from "@testing-library/react-native";
+import { clearMobileQueryCache } from "@pilates/mobile-core";
+
+import { jsonResponse } from "../test-support";
+import { assistantRoutes, expiredOverview, openLucia } from "./assistant-fixtures";
+
+jest.setTimeout(20_000);
+
+// Test session (item 3): with a QR payment in review the ficha said only «Sin
+// plan activo»; it now says the payment is in review, as the Client sees it.
+describe("the Staff client overview with a payment in review", () => {
+  afterEach(async () => {
+    await cleanup();
+    clearMobileQueryCache();
+  });
+
+  it("says the payment is in review instead of «Sin plan activo»", async () => {
+    const screen = await openLucia({
+      ...assistantRoutes(),
+      "/api/v1/assistant/clients/client-lucia": () =>
+        jsonResponse({
+          ...expiredOverview,
+          subscription: { status: "none", subscription: null },
+          pendingPayment: {
+            planName: "Paquete de 8 clases",
+            submittedAt: "2026-11-28T14:00:00.000Z",
+          },
+        }),
+    });
+
+    expect(await screen.findByText("Pago en revisión")).toBeOnTheScreen();
+    expect(
+      screen.getByText("Paquete de 8 clases · Administración lo revisa y activa el plan de Lucía."),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText("Sin plan activo")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Registrar pago" })).toBeNull();
+  });
+});

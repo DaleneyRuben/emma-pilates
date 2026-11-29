@@ -7050,7 +7050,42 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LastInvoiceDataDto"
+                  "$ref": "#/components/schemas/ClientInvoiceDataDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "ClientInvoiceData"
+        ]
+      },
+      "put": {
+        "operationId": "saveCurrentClientInvoiceData",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveInvoiceDataDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedInvoiceDataDto"
                 }
               }
             }
@@ -10912,6 +10947,53 @@
         ]
       }
     },
+    "/api/v1/administrator/staff-members/{staffMemberId}/payout-qr/problem": {
+      "post": {
+        "operationId": "reportStaffMemberPayoutQrProblem",
+        "parameters": [
+          {
+            "name": "staffMemberId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportPayoutQrProblemDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutQrResultDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "AdministratorPayoutQr"
+        ]
+      }
+    },
     "/api/v1/administrator/payout-qrs/{payoutQrId}/image": {
       "get": {
         "operationId": "getPayoutQrImage",
@@ -10971,6 +11053,124 @@
         "summary": "",
         "tags": [
           "AdministratorPayoutQr"
+        ]
+      }
+    },
+    "/api/v1/administrator/staff-members/{staffMemberId}/salaries": {
+      "get": {
+        "operationId": "getStaffMemberSalaries",
+        "parameters": [
+          {
+            "name": "staffMemberId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffSalariesDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "StaffSalaries"
+        ]
+      },
+      "post": {
+        "operationId": "setStaffMemberSalary",
+        "parameters": [
+          {
+            "name": "staffMemberId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetStaffSalaryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffSalariesDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "StaffSalaries"
+        ]
+      }
+    },
+    "/api/v1/administrator/staff-pay": {
+      "get": {
+        "operationId": "getStaffPay",
+        "parameters": [
+          {
+            "name": "month",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "2026-11"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffPayDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "StaffPay"
         ]
       }
     },
@@ -15410,6 +15610,16 @@
             "type": "string",
             "format": "uuid",
             "nullable": true
+          },
+          "invoiceData": {
+            "nullable": true,
+            "description": "FIX-044: the NIT or CI and name she asked the invoice for; null is «Sin factura». Follow-up 294: another receipt keeps it.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceDataDto"
+              }
+            ]
           }
         },
         "required": [
@@ -15772,6 +15982,16 @@
             "format": "uuid",
             "nullable": true
           },
+          "invoiceData": {
+            "nullable": true,
+            "description": "FIX-044: the NIT or CI and name she asked the invoice for; null is «Sin factura». Follow-up 294: another receipt keeps it.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceDataDto"
+              }
+            ]
+          },
           "clientName": {
             "type": "string"
           },
@@ -15796,16 +16016,6 @@
             "type": "number",
             "minimum": 0,
             "description": "Walkthrough n.º 73: the discount taken off planPriceCentavos, in BOB centavos. Older builds ignore it."
-          },
-          "invoiceData": {
-            "nullable": true,
-            "description": "FIX-044: the NIT or CI and name she asked the invoice for; null is «Sin factura»",
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/InvoiceDataDto"
-              }
-            ]
           },
           "clientPhoto": {
             "nullable": true,
@@ -16238,6 +16448,22 @@
           "lastContactedByYou"
         ]
       },
+      "ClientPendingPaymentDto": {
+        "type": "object",
+        "properties": {
+          "planName": {
+            "type": "string"
+          },
+          "submittedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "planName",
+          "submittedAt"
+        ]
+      },
       "ClientOverviewDto": {
         "type": "object",
         "properties": {
@@ -16273,6 +16499,14 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/ClientContactDto"
+              }
+            ]
+          },
+          "pendingPayment": {
+            "description": "A Plan payment waiting for the Administrator (test session, item 3); absent when none. Older builds ignore it.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClientPendingPaymentDto"
               }
             ]
           }
@@ -16553,6 +16787,16 @@
             "type": "string",
             "format": "date",
             "description": "Chosen Start Date (booking ADR-0005). Omitted means today, or the day after the current Plan ends while it still has classes; then any day through 28 days after that end may be chosen (booking ADR-0013). Older builds omit it."
+          },
+          "invoiceData": {
+            "nullable": true,
+            "description": "PAY-007 (owner, 2026-11-28): the NIT or CI and name for the invoice; absent or null is «Sin factura», as older builds send it",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceDataDto"
+              }
+            ]
           }
         },
         "required": [
@@ -18465,6 +18709,82 @@
         "required": [
           "items",
           "totalItems"
+        ]
+      },
+      "ClientInvoiceDataDto": {
+        "type": "object",
+        "properties": {
+          "invoiceData": {
+            "nullable": true,
+            "description": "The Invoice Data of the Client's latest sale that carried any, to prefill the next one",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceDataDto"
+              }
+            ]
+          },
+          "savedInvoiceData": {
+            "nullable": true,
+            "description": "Follow-up 294: the Invoice Data she saved once, null when none. Older builds ignore it.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceDataDto"
+              }
+            ]
+          },
+          "invoiceEveryPayment": {
+            "type": "boolean",
+            "description": "«Pedir factura en cada pago»: her payments ask for the invoice by default"
+          }
+        },
+        "required": [
+          "invoiceData"
+        ]
+      },
+      "SaveInvoiceDataDto": {
+        "type": "object",
+        "properties": {
+          "invoiceData": {
+            "nullable": true,
+            "description": "null clears the saved Invoice Data",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceDataDto"
+              }
+            ]
+          },
+          "invoiceEveryPayment": {
+            "type": "boolean",
+            "description": "Needs Invoice Data when true"
+          }
+        },
+        "required": [
+          "invoiceData",
+          "invoiceEveryPayment"
+        ]
+      },
+      "SavedInvoiceDataDto": {
+        "type": "object",
+        "properties": {
+          "savedInvoiceData": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceDataDto"
+              }
+            ]
+          },
+          "invoiceEveryPayment": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "savedInvoiceData",
+          "invoiceEveryPayment"
         ]
       },
       "LastInvoiceDataDto": {
@@ -20923,8 +21243,10 @@
               "commission",
               "base",
               "new_client",
-              "bonus"
-            ]
+              "bonus",
+              "evaluation"
+            ],
+            "description": "evaluation (owner, 2026-11-28): one Evaluation a Nutritionist held, at her pay per Evaluation"
           },
           "detail": {
             "type": "string"
@@ -20990,6 +21312,11 @@
             "format": "uuid",
             "nullable": true
           },
+          "paidAmountCentavos": {
+            "type": "number",
+            "nullable": true,
+            "description": "BOB centavos actually paid, which may differ from totalCentavos (owner, 2026-11-28); null until paid. Optional for older readers."
+          },
           "lines": {
             "type": "array",
             "items": {
@@ -21029,6 +21356,16 @@
             "type": "string",
             "format": "uuid",
             "description": "A ready transfer_receipt upload of hers (finding 112)"
+          },
+          "amountCentavos": {
+            "type": "number",
+            "minimum": 1,
+            "description": "BOB centavos actually paid (owner, 2026-11-28); left out, the statement total"
+          },
+          "paidOn": {
+            "type": "string",
+            "format": "date",
+            "description": "The Bolivia day it was paid, not after today (owner, 2026-11-28); left out, today"
           }
         },
         "required": [
@@ -21318,6 +21655,25 @@
           "days"
         ]
       },
+      "PayoutQrProblemDto": {
+        "type": "object",
+        "properties": {
+          "reportedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 140,
+            "description": "What the Administrator said is wrong; null when she gave no reason"
+          }
+        },
+        "required": [
+          "reportedAt",
+          "reason"
+        ]
+      },
       "PayoutQrDto": {
         "type": "object",
         "properties": {
@@ -21325,10 +21681,26 @@
             "type": "string",
             "format": "uuid"
           },
+          "uploadedAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "When she uploaded it"
+          },
+          "problem": {
+            "nullable": true,
+            "description": "The Administrator reported a problem; a new upload ends it",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PayoutQrProblemDto"
+              }
+            ]
+          },
           "validUntil": {
             "type": "string",
             "format": "date",
-            "description": "The last day the QR pays"
+            "deprecated": true,
+            "description": "For 1.3.0 builds only: the day 1.3.0 sent, or the upload day. A QR has no last valid day any more."
           },
           "standing": {
             "type": "string",
@@ -21336,16 +21708,20 @@
               "valid",
               "expiring",
               "expired"
-            ]
+            ],
+            "deprecated": true,
+            "description": "For 1.3.0 builds only: «expired» while a problem is reported, so they ask for a new QR; «valid» otherwise."
           },
           "imageUrl": {
             "type": "string",
             "nullable": true,
-            "description": "Null for the Administrator once the QR has expired"
+            "description": "Null for the Administrator while a problem is reported"
           }
         },
         "required": [
           "id",
+          "uploadedAt",
+          "problem",
           "validUntil",
           "standing",
           "imageUrl"
@@ -21378,12 +21754,195 @@
           "validUntil": {
             "type": "string",
             "format": "date",
-            "description": "The last day the QR pays"
+            "deprecated": true,
+            "description": "Sent by 1.3.0 builds only; a QR has no last valid day any more"
           }
         },
         "required": [
-          "imageAssetId",
-          "validUntil"
+          "imageAssetId"
+        ]
+      },
+      "ReportPayoutQrProblemDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 140,
+            "description": "«¿Qué problema tiene?», optional"
+          }
+        }
+      },
+      "StaffSalaryDto": {
+        "type": "object",
+        "properties": {
+          "amountCentavos": {
+            "type": "number",
+            "description": "Bs in centavos: a month, or one Evaluation"
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "example": "2026-11",
+            "description": "The first month it pays"
+          },
+          "effectiveUntil": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12",
+            "description": "The month the next amount took over; null for the current one"
+          }
+        },
+        "required": [
+          "amountCentavos",
+          "effectiveFrom",
+          "effectiveUntil"
+        ]
+      },
+      "StaffSalariesDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "monthly",
+              "per_evaluation"
+            ],
+            "description": "monthly: an Assistant’s salary or a Coordinator’s base; per_evaluation: a Nutritionist’s pay per Evaluation"
+          },
+          "history": {
+            "description": "Newest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffSalaryDto"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "history"
+        ]
+      },
+      "SetStaffSalaryDto": {
+        "type": "object",
+        "properties": {
+          "amountCentavos": {
+            "type": "number",
+            "minimum": 1
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "example": "2026-12",
+            "description": "The current month or a later one"
+          }
+        },
+        "required": [
+          "amountCentavos",
+          "effectiveFrom"
+        ]
+      },
+      "StaffPayTotalDto": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "number"
+          },
+          "totalCentavos": {
+            "type": "number",
+            "description": "BOB centavos; Pagado adds what was paid"
+          }
+        },
+        "required": [
+          "count",
+          "totalCentavos"
+        ]
+      },
+      "StaffPayRowDto": {
+        "type": "object",
+        "properties": {
+          "statement": {
+            "$ref": "#/components/schemas/PayStatementDto"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "trainer",
+              "coordinator",
+              "assistant",
+              "nutritionist"
+            ]
+          },
+          "standing": {
+            "type": "string",
+            "enum": [
+              "to_pay",
+              "later",
+              "paid"
+            ],
+            "description": "to_pay: it can be paid now; later: from its approvableOn; paid: paid in the month"
+          },
+          "paidOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "paidAmountCentavos": {
+            "type": "number",
+            "nullable": true,
+            "description": "BOB centavos"
+          },
+          "hasReceipt": {
+            "type": "boolean",
+            "description": "Its Salary Payment carries a receipt"
+          },
+          "payoutQr": {
+            "type": "string",
+            "enum": [
+              "none",
+              "available",
+              "flagged"
+            ],
+            "description": "none: no QR uploaded; flagged: the Administrator reported a problem"
+          }
+        },
+        "required": [
+          "statement",
+          "role",
+          "standing",
+          "paidOn",
+          "paidAmountCentavos",
+          "hasReceipt",
+          "payoutQr"
+        ]
+      },
+      "StaffPayDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "example": "2026-11"
+          },
+          "toPay": {
+            "$ref": "#/components/schemas/StaffPayTotalDto"
+          },
+          "later": {
+            "$ref": "#/components/schemas/StaffPayTotalDto"
+          },
+          "paid": {
+            "$ref": "#/components/schemas/StaffPayTotalDto"
+          },
+          "rows": {
+            "description": "Por pagar, then Más adelante, then Pagado (newest first)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffPayRowDto"
+            }
+          }
+        },
+        "required": [
+          "month",
+          "toPay",
+          "later",
+          "paid",
+          "rows"
         ]
       },
       "StudioRecomputeInputDto": {

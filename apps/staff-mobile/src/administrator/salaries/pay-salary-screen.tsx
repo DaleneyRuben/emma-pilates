@@ -1,0 +1,275 @@
+import { approvePayStatement, formatMoney, type StaffPayRowDto } from "@pilates/api-contracts";
+import {
+  boliviaCivilDate,
+  EmphasisCard,
+  EmptyState,
+  LoadingState,
+  PrimaryButton,
+  QueryFailure,
+  ReceiptUploadingRow,
+  Screen,
+  ScreenHeader,
+  spacing,
+  Text,
+} from "@pilates/mobile-core";
+import { useNavigation } from "@react-navigation/native";
+import { useQueryClient } from "@tanstack/react-query";
+import { type ReactNode, useState } from "react";
+import { ScrollView, StyleSheet, View } from "react-native";
+
+import { useStaffFetcher } from "../../staff-fetcher";
+import { bodyScroll, FooterPanel, RowCard, SoftNote, taskEdges } from "../../ui/card-pieces";
+import { ChangeRow, ValueLinkRow } from "./pay-salary-rows";
+import type { SalariesParams } from "./salaries-screen";
+import {
+  firstName,
+  moneyWithCents,
+  paidOnLabel,
+  payMonthName,
+  salaryLinesRow,
+  salaryReason,
+  salaryRoleLabel,
+} from "./salary-format";
+import { AmountSheet, PaidOnSheet } from "./salary-sheets";
+import { staffPayQueryKey, useStaffPay } from "./use-staff-pay";
+import { useSalaryReceipt } from "./use-salary-receipt";
+
+export type PaySalaryParams = { statementId: string };
+
+type PaySalaryNavigation = {
+  goBack: () => void;
+  navigate: {
+    (screen: "SalaryLines", params: { statementId: string }): void;
+    (screen: "SalaryPayoutQr", params: { staffMemberId: string; name: string }): void;
+  };
+  popTo: (screen: "Salaries", params: SalariesParams, options: { merge: boolean }) => void;
+};
+
+// The approval's refusals (RFC 9457 codes), in her words.
+const refusals: Record<string, string> = {
+  salary_receipt_required: "Adjunta el comprobante para marcarlo como pagado.",
+  date_in_future: "El pago no puede tener una fecha futura.",
+  invalid_back_office_value: "Revisa el monto y la fecha del pago.",
+  pay_statement_month_open: "Este sueldo todavía no se puede pagar: su mes sigue abierto.",
+  pay_statement_already_paid: "Este sueldo ya estaba pagado. Vuelve a Sueldos para verlo.",
+};
+const failed = "No pudimos marcarlo como pagado. Inténtalo de nuevo.";
+
+const problemCode = (body: unknown): string | null => {
+  const code = (body as { code?: unknown } | null)?.code;
+  return typeof code === "string" ? code : null;
+};
+
+const qrValue: Record<StaffPayRowDto["payoutQr"], string> = {
+  available: "Ver",
+  flagged: "Con problema",
+  none: "Sin subir",
+};
+
+/**
+ * E-D32/E-D33 (owner, 2026-11-28): one salary to pay, the same for every
+ * role. The amount and the day can change; the receipt is required (finding
+ * 112), and paying tells the person paid (`salary_paid`).
+ */
+function PayRow({ row }: { row: StaffPayRowDto }) {
+  const navigation = useNavigation<PaySalaryNavigation>();
+  const fetcher = useStaffFetcher();
+  const queryClient = useQueryClient();
+  const today = boliviaCivilDate(new Date());
+  const statement = row.statement;
+  const name = statement.staffMemberName;
+  const [amount, setAmount] = useState(statement.totalCentavos);
+  const [paidOn, setPaidOn] = useState(today);
+  const [sheet, setSheet] = useState<"amount" | "date" | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
+  const receipt = useSalaryReceipt();
+  const linesRow = salaryLinesRow(row);
+
+  const pay = async () => {
+    if (receipt.assetId === null) return;
+    setSubmitting(true);
+    setFailure(null);
+    try {
+      const response = await approvePayStatement(
+        statement.id,
+        {
+          receiptImageAssetId: receipt.assetId,
+          ...(amount === statement.totalCentavos ? {} : { amountCentavos: amount }),
+          ...(paidOn === today ? {} : { paidOn }),
+        },
+        undefined,
+        fetcher,
+      );
+      if (response.status !== 200) {
+        const code = problemCode(response.data);
+        setFailure((code === null ? undefined : refusals[code]) ?? failed);
+        setSubmitting(false);
+        return;
+      }
+      await queryClient.invalidateQueries({ queryKey: staffPayQueryKey() });
+      navigation.popTo(
+        "Salaries",
+        {
+          paid: {
+            title: `Pagaste ${formatMoney(amount)} a ${firstName(name)}`,
+            note: "Le avisamos y ya lo ve en Mis pagos",
+          },
+        },
+        { merge: true },
+      );
+    } catch {
+      setFailure(failed);
+      setSubmitting(false);
+    }
+  };
+
+  const ready = receipt.assetId !== null && receipt.uploading === null;
+
+  return (
+    <Screen edges={taskEdges} style={[styles.screen, bodyScroll.taskScreen]}>
+      <ScreenHeader
+        eyebrow={`${salaryRoleLabel(row)} · ${payMonthName(row)}`}
+        onBack={() => navigation.goBack()}
+        title={name}
+      />
+      <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+        <EmphasisCard eyebrow="Vas a pagar" note={salaryReason(row)} testID="pay-salary-block">
+          <Text tone="onDark" variant="cifra-grande">
+            {formatMoney(amount)}
+          </Text>
+        </EmphasisCard>
+        <RowCard>
+          <ChangeRow
+            label="Monto"
+            onPress={() => setSheet("amount")}
+            value={moneyWithCents(amount)}
+          />
+          <ChangeRow
+            label="Fecha del pago"
+            onPress={() => setSheet("date")}
+            value={paidOnLabel(paidOn, today)}
+          />
+        </RowCard>
+        <RowCard>
+          {linesRow === null ? null : (
+            <ValueLinkRow
+              label={linesRow.label}
+              onPress={() => navigation.navigate("SalaryLines", { statementId: statement.id })}
+              value={linesRow.value}
+            />
+          )}
+          <ValueLinkRow
+            label="QR de cobro"
+            onPress={
+              row.payoutQr === "none"
+                ? undefined
+                : () =>
+                    navigation.navigate("SalaryPayoutQr", {
+                      staffMemberId: statement.staffMemberId,
+                      name,
+                    })
+            }
+            value={qrValue[row.payoutQr]}
+          />
+          {receipt.uploading === null ? (
+            <ValueLinkRow
+              icon={receipt.assetId === null ? undefined : "check"}
+              label="Comprobante"
+              onPress={receipt.start}
+              testID="salary-receipt"
+              value={receipt.assetId === null ? "Adjuntar" : "Adjunto"}
+            />
+          ) : "preparing" in receipt.uploading ? (
+            <ReceiptUploadingRow testID="salary-receipt-uploading" title="Preparando foto…" />
+          ) : (
+            <ReceiptUploadingRow
+              localUri={receipt.uploading.localUri}
+              progress={receipt.uploading.progress}
+              testID="salary-receipt-uploading"
+            />
+          )}
+        </RowCard>
+        {[receipt.failure, failure].map((message) =>
+          message === null ? null : (
+            <View accessibilityRole="alert" key={message}>
+              <SoftNote message={message} />
+            </View>
+          ),
+        )}
+      </ScrollView>
+      <FooterPanel>
+        <PrimaryButton
+          busy={submitting}
+          disabled={!ready}
+          disabledReason="Adjunta el comprobante para marcarlo como pagado."
+          label="Marcar como pagado"
+          onPress={() => void pay()}
+          testID="pay-salary-submit"
+        />
+        {ready ? (
+          <Text style={styles.centered} variant="secundario">
+            {`Le avisamos a ${firstName(name)} y lo ve en Mis pagos.`}
+          </Text>
+        ) : null}
+      </FooterPanel>
+      {sheet === "amount" ? (
+        <AmountSheet
+          centavos={amount}
+          onClose={() => setSheet(null)}
+          onSave={(centavos) => {
+            setAmount(centavos);
+            setSheet(null);
+          }}
+          visible
+        />
+      ) : null}
+      {sheet === "date" ? (
+        <PaidOnSheet
+          day={paidOn}
+          onClose={() => setSheet(null)}
+          onSave={(day) => {
+            setPaidOn(day);
+            setSheet(null);
+          }}
+          today={today}
+          visible
+        />
+      ) : null}
+    </Screen>
+  );
+}
+
+/** Loads the statement from Sueldos' own list, as a push names only its id. */
+export function PaySalaryScreen({ route }: { route: { params: PaySalaryParams } }) {
+  const navigation = useNavigation<PaySalaryNavigation>();
+  const pay = useStaffPay();
+  const frame = (content: ReactNode) => (
+    <Screen style={styles.screen}>
+      <ScreenHeader onBack={() => navigation.goBack()} title="Pagar sueldo" />
+      {content}
+    </Screen>
+  );
+  if (pay.isPending) return frame(<LoadingState label="Cargando el sueldo" />);
+  if (pay.isError || pay.data.status !== 200) {
+    return frame(
+      <QueryFailure label="No pudimos cargar el sueldo." onRetry={() => void pay.refetch()} />,
+    );
+  }
+  const row = pay.data.data.rows.find((item) => item.statement.id === route.params.statementId);
+  if (row === undefined || row.standing !== "to_pay") {
+    return frame(
+      <EmptyState
+        icon="check"
+        message="Ya está pagado o todavía no se puede pagar. Míralo en Sueldos."
+        title="Este sueldo no está por pagar"
+      />,
+    );
+  }
+  return <PayRow row={row} />;
+}
+
+const styles = StyleSheet.create({
+  centered: { textAlign: "center" },
+  screen: { paddingHorizontal: spacing.lg },
+});

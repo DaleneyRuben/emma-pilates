@@ -22,6 +22,34 @@ const staffRoles: Record<FixtureStaffRole, StaffRole> = {
   coordinator: StaffRole.COORDINATOR,
 };
 
+const salariesFrom = new Date('2026-01-01T00:00:00.000Z');
+const fixtureSalaries: Partial<
+  Record<
+    FixtureStaffRole,
+    {
+      kind: 'MONTHLY' | 'PER_EVALUATION';
+      amountCentavos: number;
+      effectiveFrom: Date;
+    }
+  >
+> = {
+  assistant: {
+    kind: 'MONTHLY',
+    amountCentavos: 280_000,
+    effectiveFrom: salariesFrom,
+  },
+  coordinator: {
+    kind: 'MONTHLY',
+    amountCentavos: 350_000,
+    effectiveFrom: salariesFrom,
+  },
+  nutritionist: {
+    kind: 'PER_EVALUATION',
+    amountCentavos: 5_000,
+    effectiveFrom: salariesFrom,
+  },
+};
+
 const subscriptionStates = {
   active: SubscriptionState.ACTIVE,
   expired: SubscriptionState.EXPIRED,
@@ -148,6 +176,21 @@ export const applyDevelopmentFixtures = async (
           await transaction.staffBranchAssignment.createMany({
             data: [{ staffMemberId: member.id, branchId }],
             skipDuplicates: true,
+          });
+        }
+
+        // Owner, 2026-11-28: the salaries the owner gave, so Sueldos shows
+        // every role on a fresh database.
+        const salary = fixtureSalaries[member.role];
+        const salaried =
+          salary !== undefined &&
+          (await transaction.staffSalary.findFirst({
+            where: { staffMemberId: member.id, deletedAt: null },
+            select: { id: true },
+          })) !== null;
+        if (salary !== undefined && !salaried) {
+          await transaction.staffSalary.create({
+            data: { staffMemberId: member.id, ...salary },
           });
         }
 

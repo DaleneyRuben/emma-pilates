@@ -266,7 +266,12 @@ describe("Client profile photo", () => {
     await fireEvent.press(await screen.findByRole("button", { name: "Cambiar foto" }));
 
     expect(await screen.findByTestId("photo-upload-ring")).toBeOnTheScreen();
-    expect(screen.getByLabelText("Foto de perfil")).toHaveProp("source", { uri: "file:///me.jpg" });
+    // The picker's photo paints first; the re-encoded one follows a frame later.
+    await waitFor(() =>
+      expect(screen.getByLabelText("Foto de perfil")).toHaveProp("source", {
+        uri: "file:///me.jpg",
+      }),
+    );
     expect(screen.queryByText("Subiendo foto…")).toBeNull();
     expect(screen.getByRole("button", { name: "Guardar cambios" })).toBeEnabled();
     // C22c: «Quitar foto» shows beside «Cambiar foto» for a first photo too.
@@ -309,9 +314,11 @@ describe("Client profile photo", () => {
       assets: [{ uri: "content://media/picker/0/42", width: 10, height: 10 }],
     } as never);
     let finishPreparing: () => void = () => undefined;
+    let preparing = false;
     jest.mocked(ImageManipulator.manipulateAsync).mockImplementation(
       () =>
         new Promise((resolve) => {
+          preparing = true;
           finishPreparing = () => resolve({ uri: "file:///me.jpg", width: 10, height: 10 });
         }),
     );
@@ -342,6 +349,8 @@ describe("Client profile photo", () => {
       uri: "content://media/picker/0/42",
     });
 
+    // The re-encode starts a frame after the picked photo paints.
+    await waitFor(() => expect(preparing).toBe(true));
     finishPreparing();
     await waitFor(() => expect(screen.queryByTestId("photo-upload-ring")).toBeNull(), {
       timeout: 10_000,

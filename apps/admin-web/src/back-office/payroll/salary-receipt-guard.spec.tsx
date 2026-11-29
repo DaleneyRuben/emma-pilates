@@ -44,7 +44,9 @@ const withReceipt = {
 };
 
 const openApproval = async () => {
-  const rendered = renderAdmin("/dinero/sueldos?month=2026-09");
+  const rendered = renderAdmin(
+    "/dinero/sueldos?month=2026-09&period=range&from=2026-09-01&to=2026-09-30",
+  );
   await rendered.user.click(
     await screen.findByRole("button", { name: /^Aprobar Bs/ }),
   );

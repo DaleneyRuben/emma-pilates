@@ -47,6 +47,11 @@ export interface PaymentReviewDto {
   rejectionReason?: string | null;
   /** @nullable */
   subscriptionId?: string | null;
+  /**
+   * FIX-044: the NIT or CI and name she asked the invoice for; null is «Sin factura». Follow-up 294: another receipt keeps it.
+   * @nullable
+   */
+  invoiceData?: InvoiceDataDto | null;
   clientName: string;
   /** FIX-052: the Payment is for her next Plan, queued after a Plan she still has; startsOn is when it begins. Older builds ignore it. */
   nextPlan?: boolean;
@@ -59,11 +64,6 @@ export interface PaymentReviewDto {
    * @minimum 0
    */
   discountCentavos?: number;
-  /**
-   * FIX-044: the NIT or CI and name she asked the invoice for; null is «Sin factura»
-   * @nullable
-   */
-  invoiceData?: InvoiceDataDto | null;
   /**
    * The Client photo (FIX-041), null while her initials stand in
    * @nullable

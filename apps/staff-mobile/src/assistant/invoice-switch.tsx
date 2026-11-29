@@ -1,10 +1,9 @@
 import {
-  colors,
   InvoiceDataFields,
   type InvoiceChoice,
-  radii,
   spacing,
   surfaces,
+  SwitchTrack,
   Text,
 } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -36,9 +35,7 @@ export function InvoiceSwitch({
           <Text variant="titulo-fila">Pide factura</Text>
           {on ? null : <Text variant="secundario">Sin factura si no la pide</Text>}
         </View>
-        <View style={[styles.track, on && styles.trackOn]}>
-          <View style={[styles.thumb, on && styles.thumbOn]} />
-        </View>
+        <SwitchTrack on={on} />
       </Pressable>
       {on ? (
         <InvoiceDataFields
@@ -60,24 +57,4 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.mdLg,
   },
   row: { alignItems: "center", flexDirection: "row", gap: spacing.md, minHeight: 44 },
-  // Off: a 400 thumb on a 50 track ringed in 400 (no 200 fill, FIX-089);
-  // on: a white thumb on 600.
-  thumb: {
-    backgroundColor: colors.borderStrong,
-    borderRadius: radii.pill,
-    height: 23,
-    width: 23,
-  },
-  thumbOn: { alignSelf: "flex-end", backgroundColor: colors.onPrimary },
-  track: {
-    backgroundColor: colors.surfaceSubtle,
-    borderColor: colors.borderStrong,
-    borderRadius: radii.pill,
-    borderWidth: 1.5,
-    height: 32,
-    justifyContent: "center",
-    paddingHorizontal: 3,
-    width: 52,
-  },
-  trackOn: { backgroundColor: colors.primary, borderColor: colors.primary },
 });

@@ -4,6 +4,7 @@ import {
   Glyph,
   loadPrivateImageWithRatio,
   radii,
+  ReceiptUploadingRow,
   spacing,
   surfaces,
   Text,
@@ -55,18 +56,39 @@ export type ReceiptSource = "camera" | "library";
  * FIX-028); choosing it sends nothing. It comes from the camera or from the
  * gallery, for one the Client sent by WhatsApp (design follow-up 254 § 2).
  */
+/** The photo on its way up, or the moment between the picker's return and it. */
+export type ReceiptUploadState = { localUri: string; progress: number } | { preparing: true };
+
 export function FrontDeskReceiptCard({
   onChoose,
   receipt,
+  uploading = null,
 }: {
   onChoose: (source: ReceiptSource) => void;
   receipt: FrontDeskReceipt | null;
+  /** C10u, as in the Client app: the photo on its way up, nothing to tap. */
+  uploading?: ReceiptUploadState | null;
 }) {
   const [changing, setChanging] = useState(false);
   const choose = (source: ReceiptSource) => {
     setChanging(false);
     onChoose(source);
   };
+  if (uploading !== null) {
+    return (
+      <View style={styles.uploading}>
+        {"preparing" in uploading ? (
+          <ReceiptUploadingRow testID="front-desk-receipt-uploading" title="Preparando foto…" />
+        ) : (
+          <ReceiptUploadingRow
+            localUri={uploading.localUri}
+            progress={uploading.progress}
+            testID="front-desk-receipt-uploading"
+          />
+        )}
+      </View>
+    );
+  }
   if (receipt === null || changing) {
     return (
       <View style={styles.choice} testID="front-desk-receipt-choice">
@@ -185,4 +207,5 @@ const styles = StyleSheet.create({
   },
   sourceLabel: { textAlign: "center" },
   sources: { flexDirection: "row", gap: spacing.smLg },
+  uploading: { ...surfaces.card, overflow: "hidden" },
 });

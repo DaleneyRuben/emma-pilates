@@ -551,13 +551,14 @@ Quédate en la app de clientas, como Lucía.
    de lugares.
 2. Abre **8 clases**. La vigencia dice 30 días. Elige la fecha de inicio:
    hoy, o cualquier día de los próximos 14. Más lejos no se puede.
-3. En la pantalla de pago, abre **¿Necesitas factura?** y completa **NIT o
-   CI** y el nombre o la razón social. La factura se emite fuera del sistema;
-   el estudio la sube después y Lucía la recibe en **Perfil › Mis facturas**.
-   Mientras la factura está abierta y le falta un
-   dato, **Enviar comprobante** se apaga y encima dice qué falta: «Completa
-   el NIT o CI, o cierra la factura» (o «Completa el nombre o razón social, o
-   cierra la factura»). Si la cierras, se envía sin factura.
+3. En la pantalla de pago, bajo el comprobante, activa **Factura**: se abre
+   «Datos de facturación». Completa **NIT o CI** y el nombre o la razón
+   social, deja «Guardar para próximos pagos» encendido y toca **Usar en este
+   pago**. La factura se emite fuera del sistema; el estudio la sube después y
+   Lucía la recibe en **Perfil › Facturas**, donde también puede cambiar sus
+   datos. Mientras falta un dato, **Usar en este pago** se apaga y dice qué
+   falta: «Completa el NIT o CI.» (o «Completa el nombre o razón social.»).
+   Con la **Factura** apagada, el pago se envía sin factura.
 4. La pantalla de pago muestra el monto y el QR del estudio. No muestra
    número de cuenta ni banco. Transfiere el monto de mentira, o usa cualquier
    imagen como comprobante, y súbela. La pantalla pasa a «Tu pago está en revisión».

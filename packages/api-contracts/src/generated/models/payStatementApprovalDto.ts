@@ -8,4 +8,11 @@
 export interface PayStatementApprovalDto {
   /** A ready transfer_receipt upload of hers (finding 112) */
   receiptImageAssetId: string;
+  /**
+   * BOB centavos actually paid (owner, 2026-11-28); left out, the statement total
+   * @minimum 1
+   */
+  amountCentavos?: number;
+  /** The Bolivia day it was paid, not after today (owner, 2026-11-28); left out, today */
+  paidOn?: string;
 }

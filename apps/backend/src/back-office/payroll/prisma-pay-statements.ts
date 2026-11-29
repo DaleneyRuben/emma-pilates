@@ -25,10 +25,15 @@ import {
   attachSalaryReceipt,
   requireSalaryReceipt,
 } from './salary-receipt-attachment';
+import { assistantPay, nutritionistPay } from './salaried-pay';
+import type { SalariedMonthFacts } from './salaried-pay-facts';
+import { salaryPaidNotice } from './salary-notices';
+import { parsePayment } from './statement-payment';
 import { trainerPay } from './trainer-pay';
+import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
 import type { TrainerMonthFacts } from './trainer-pay-facts';
 export type CoordinatorMonthFacts = {
-  staffMemberIds: string[];
+  coordinators: { staffMemberId: string; baseCentavos: number | null }[];
   newClients: CoordinatorNewClient[];
   renewalRatePercent: number | null;
   renewalTargetPercent: number;
@@ -55,6 +60,13 @@ export const createPrismaPayStatements = (
       from: Date,
       until: Date,
     ) => Promise<CoordinatorMonthFacts>;
+    // Owner, 2026-11-28: the Assistant's and the Nutritionist's months.
+    salariedFactsOfMonth?: (
+      from: Date,
+      until: Date,
+    ) => Promise<SalariedMonthFacts>;
+    // The paid person's «Te pagamos tu sueldo» (owner, 2026-11-28).
+    record?: NotificationRecorder;
   },
 ) => {
   const draftPeriod = async (period: PayPeriod, mode: DraftMode) => {
@@ -100,14 +112,39 @@ export const createPrismaPayStatements = (
       dependencies.coordinatorFactsOfMonth && isWholeMonth(period)
         ? await dependencies.coordinatorFactsOfMonth(period.from, period.until)
         : null;
-    for (const staffMemberId of coordinatorFacts?.staffMemberIds ?? []) {
-      await draft(staffMemberId, coordinatorPay(coordinatorFacts!));
+    for (const coordinator of coordinatorFacts?.coordinators ?? []) {
+      const pay = coordinatorPay({ ...coordinatorFacts!, ...coordinator });
+      if (pay.lines.length === 0) continue;
+      await draft(coordinator.staffMemberId, pay);
+    }
+    const salariedFacts =
+      dependencies.salariedFactsOfMonth && isWholeMonth(period)
+        ? await dependencies.salariedFactsOfMonth(period.from, period.until)
+        : null;
+    for (const assistant of salariedFacts?.assistants ?? []) {
+      await draft(
+        assistant.staffMemberId,
+        assistantPay(assistant.monthlyCentavos),
+      );
+    }
+    for (const nutritionist of salariedFacts?.nutritionists ?? []) {
+      const pay = nutritionistPay(
+        nutritionist.perEvaluationCentavos,
+        nutritionist.evaluations,
+      );
+      if (pay.lines.length === 0) continue;
+      await draft(nutritionist.staffMemberId, pay);
     }
     await withdrawStaleDrafts(prisma, {
       period,
       current,
-      roles:
-        coordinatorFacts === null ? ['TRAINER'] : ['TRAINER', 'COORDINATOR'],
+      roles: [
+        'TRAINER',
+        ...(coordinatorFacts === null ? [] : (['COORDINATOR'] as const)),
+        ...(salariedFacts === null
+          ? []
+          : (['ASSISTANT', 'NUTRITIONIST'] as const)),
+      ],
       now,
     });
     return { drafted };
@@ -159,12 +196,20 @@ export const createPrismaPayStatements = (
       return rows.map(toView);
     },
 
+    // Owner, 2026-11-28: the amount and the day can differ from the
+    // statement's total and today; the receipt stays required.
     approveStatement: async (
-      input: { statementId: string; receiptImageAssetId?: string },
+      input: {
+        statementId: string;
+        receiptImageAssetId?: string;
+        amountCentavos?: number;
+        paidOn?: string;
+      },
       principal: AuthenticatedPrincipal,
     ) => {
       const actor: BackOfficeActor = requireAdministrator(principal);
       const now = dependencies.now();
+      const chosen = parsePayment(input, now);
       return prisma.$transaction(async (transaction) => {
         await transaction.$queryRaw`
           SELECT "id" FROM "back_office"."pay_statements"
@@ -177,7 +222,22 @@ export const createPrismaPayStatements = (
         if (statement === null) {
           throw new BackOfficeError('pay_statement_not_found');
         }
-        if (statement.state === 'APPROVED') return toView(statement);
+        if (statement.state === 'APPROVED') {
+          // The same receipt again is a retry of this payment; another one
+          // means a second Administrator paid her too (review, 2026-11-28).
+          const paid = await transaction.salaryPayment.findUnique({
+            where: { id: statement.salaryPaymentId ?? '' },
+            select: { receiptImageAssetId: true },
+          });
+          if (
+            paid !== null &&
+            paid.receiptImageAssetId !== null &&
+            paid.receiptImageAssetId === input.receiptImageAssetId
+          ) {
+            return toView(statement);
+          }
+          throw new BackOfficeError('pay_statement_already_paid');
+        }
         if (now < approvableFrom(statement)) {
           throw new BackOfficeError('pay_statement_month_open');
         }
@@ -186,11 +246,12 @@ export const createPrismaPayStatements = (
           input.receiptImageAssetId,
         );
         await attachSalaryReceipt(transaction, actor, receiptImageAssetId, now);
-        const paidOn = boliviaDate(now);
+        const paidOn = chosen.paidOn ?? boliviaDate(now);
+        const amountCentavos = chosen.amountCentavos ?? statement.totalCentavos;
         const payment = await transaction.salaryPayment.create({
           data: {
             staffMemberId: statement.staffMemberId,
-            amountCentavos: statement.totalCentavos,
+            amountCentavos,
             paidOn,
             receiptImageAssetId,
             recordedByAccountId: actor.accountId,
@@ -217,12 +278,34 @@ export const createPrismaPayStatements = (
           branchId: null,
           metadata: {
             salaryPaymentId: payment.id,
-            amountCentavos: approved.totalCentavos,
+            amountCentavos,
+            totalCentavos: approved.totalCentavos,
             paidOn: paidOn.toISOString().slice(0, 10),
             receiptImageAssetId,
           },
           occurredAt: now,
         });
+        const payee = await transaction.account.findFirst({
+          where: { staffMemberId: statement.staffMemberId },
+          select: { id: true },
+        });
+        if (payee !== null && dependencies.record !== undefined) {
+          await dependencies.record(
+            transaction,
+            salaryPaidNotice({
+              accountId: payee.id,
+              salaryPaymentId: payment.id,
+              amountCentavos,
+              month: isWholeMonth({
+                from: statement.periodStart,
+                until: statement.periodEnd,
+              })
+                ? statement.periodStart
+                : null,
+              occurredAt: now,
+            }),
+          );
+        }
         return toView(approved);
       });
     },

@@ -43,6 +43,8 @@ import { StaffRoleFields } from "./staff-role-fields";
 import { StaffFormSection } from "./staff-form-section";
 import { TrainerReferralCodeField } from "./trainer-referral-code-field";
 import { useReferralCodeDraft } from "./use-referral-code-draft";
+import { StaffSalarySection } from "./salary/staff-salary-section";
+import { useStaffSalaryDraft } from "./salary/use-staff-salary-draft";
 
 const sameSet = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((id) => b.includes(id));
@@ -85,6 +87,9 @@ export function StaffEditForm({
   const active = member.status === "active";
   const trainer = member.role === "trainer";
   const referral = useReferralCodeDraft(member.id, trainer);
+  // Owner, 2026-11-28: the salary saves with «Guardar cambios», after the
+  // code and before the contact, so a refused one changes nothing.
+  const salary = useStaffSalaryDraft(member.id, member.role as StaffRole);
 
   // A Branch archived since the assignment has no chip and the backend
   // refuses its id (`invalid_branch_assignment`): only the ids the chips
@@ -118,12 +123,14 @@ export function StaffEditForm({
       !roleChanged &&
       !branchesChanged &&
       !emailChanged &&
-      !referral.changed
+      !referral.changed &&
+      !salary.changed
     ) {
       onDone();
       return;
     }
     if (!(await referral.save())) return;
+    if (!(await salary.save())) return;
     let contactSaved = false;
     let othersSaved = false;
     try {
@@ -279,6 +286,7 @@ export function StaffEditForm({
               <TrainerReferralCodeField draft={referral} />
             </StaffFormSection>
           ) : null}
+          <StaffSalarySection draft={salary} role={member.role as StaffRole} />
           {failure === null ? null : <InlineError>{failure}</InlineError>}
         </SidePanelBody>
         <SidePanelFooter>

@@ -19,7 +19,6 @@ import {
   ScreenTopBar,
   SectionTitle,
   spacing,
-  StateScreen,
   surfaces,
   TabletColumns,
   Text,
@@ -46,6 +45,7 @@ import { EvaluationReceiptSheet } from "./evaluation-receipt-sheet";
 import { EvaluationBookingSection } from "./evaluation-booking-section";
 import { OfferCard } from "./evaluation-screen-parts";
 import { hasSoleNutritionist, openDays, SoleNutritionist } from "./evaluation-slot-picker";
+import { NoPlanNotice, NoPlanSheet } from "./evaluation-no-plan";
 import { NextEvaluationCard } from "./next-evaluation-card";
 import { RescheduleConfirmSheet } from "./reschedule-confirm-sheet";
 import { useEvaluationCommands } from "./use-evaluation-commands";
@@ -105,6 +105,7 @@ export function EvaluationAvailabilityScreen({
   const [cancelling, setCancelling] = useState<ClientEvaluationDto | null>(null);
   const [receiptFor, setReceiptFor] = useState<ClientEvaluationDto | null>(null);
   const [movedNotice, setMovedNotice] = useState<Notice | null>(null);
+  const [noPlanSheet, setNoPlanSheet] = useState(false);
   const dismissConfirmed = () => navigation.setParams({ confirmed: undefined });
   const confirmed = useStickyNotice(route?.params?.confirmed, dismissConfirmed);
   const notice: Notice | null =
@@ -153,22 +154,6 @@ export function EvaluationAvailabilityScreen({
   const hasPlan = covered ?? (status === "active" || status === "expiring_soon");
   const movingNow = moving === null ? null : (items.find((item) => item.id === moving.id) ?? null);
 
-  // C13b up front (owner, 2026-11-27): with nothing booked and no Plan, no
-  // turno, QR or receipt comes first, even with past Evaluations.
-  if (items.length === 0 && !hasPlan && (covered === false || pastItems.length === 0)) {
-    return (
-      <Screen style={styles.screen}>
-        {header}
-        <StateScreen
-          icon="lock"
-          note="Con el plan trimestral, la primera evaluación del trimestre es gratis."
-          primaryAction={{ label: "Ver planes", onPress: () => navigation.navigate("Plans") }}
-          title="Necesitas un plan activo"
-        />
-      </Screen>
-    );
-  }
-
   // Walkthrough finding 97: a paid Evaluation whose slot the studio released
   // still holds her payment. Until she picks its new time through Elegir
   // turno, the screen offers no other Evaluation to pay for.
@@ -176,10 +161,13 @@ export function EvaluationAvailabilityScreen({
     movingNow === null && items.some((evaluation) => evaluation.slotReleased === true);
   const days = availability === null ? [] : openDays(availability, movingNow?.slotId);
   const offer = availability === null ? null : planOfferLine(availability);
+  // C13b2 (follow-up 294 §2): without a Plan a time opens the sheet, never a booking.
   const pick = (slot: EvaluationSlotDto) =>
-    movingNow === null
-      ? navigation.navigate("BookEvaluation", { slot })
-      : setTarget({ slot, from: movingNow.startsAt });
+    movingNow !== null
+      ? setTarget({ slot, from: movingNow.startsAt })
+      : hasPlan
+        ? navigation.navigate("BookEvaluation", { slot })
+        : setNoPlanSheet(true);
   const failure =
     commands.failure === null ? null : (
       <View style={styles.failureBox}>
@@ -190,7 +178,13 @@ export function EvaluationAvailabilityScreen({
   // in a 300 pt column beside the turnos.
   const nutritionistApart =
     wide && items.length === 0 && movingNow === null && hasSoleNutritionist(days);
-  const offerCard = items.length === 0 && offer !== null ? <OfferCard offer={offer} /> : null;
+  // C13b: without a Plan, the notice stands where the Plan's offer would.
+  const offerCard =
+    items.length > 0 ? null : !hasPlan ? (
+      <NoPlanNotice onPlans={() => navigation.navigate("Plans")} />
+    ) : offer !== null ? (
+      <OfferCard offer={offer} />
+    ) : null;
   const booking = awaitingNewSlot ? null : (
     <EvaluationBookingSection
       availability={availability}
@@ -295,6 +289,14 @@ export function EvaluationAvailabilityScreen({
           />
         )}
       </ScrollView>
+      <NoPlanSheet
+        onDismiss={() => setNoPlanSheet(false)}
+        onPlans={() => {
+          setNoPlanSheet(false);
+          navigation.navigate("Plans");
+        }}
+        visible={noPlanSheet}
+      />
       <RescheduleConfirmSheet
         busy={commands.movingBusy}
         currentStartsAt={target?.from}

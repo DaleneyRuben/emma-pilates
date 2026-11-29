@@ -1,4 +1,4 @@
-import type { PayoutQrDto } from "@pilates/api-contracts";
+import { formatListDate, type PayoutQrDto } from "@pilates/api-contracts";
 import {
   colors,
   FullScreenImage,
@@ -11,14 +11,14 @@ import {
 import { useState } from "react";
 import { ActivityIndicator, Image, Pressable, StyleSheet, View } from "react-native";
 
-import { payoutQrStateLine } from "./payout-qr-copy";
 import { usePayoutQrImage } from "./use-payout-qr-image";
 
 const box = 220;
 
 /**
  * Her QR whole on a white box inside a Lino card (follow-up 95's rule: never
- * cropped, dark on light so it scans), its standing under it.
+ * cropped, dark on light so it scans). E-M09: the day she uploaded it under
+ * it; E-M08: dimmed while Administration has a problem with it.
  */
 export function PayoutQrCard({ qr }: { qr: PayoutQrDto }) {
   const image = usePayoutQrImage(qr.imageUrl, "readable");
@@ -26,11 +26,14 @@ export function PayoutQrCard({ qr }: { qr: PayoutQrDto }) {
   const ratio = image.data?.aspectRatio ?? 1;
   const size =
     ratio >= 1 ? { width: box, height: box / ratio } : { width: box * ratio, height: box };
-  const line = payoutQrStateLine(qr);
+  const flagged = qr.problem != null;
+  const line = flagged
+    ? "Administración no lo está usando"
+    : `Subido el ${formatListDate(String(qr.uploadedAt))}`;
 
   return (
     <View style={styles.card}>
-      <View style={styles.qrBox}>
+      <View style={[styles.qrBox, flagged && styles.dimmed]}>
         {image.data === undefined ? (
           <View style={[styles.placeholder, { width: box, height: box }]}>
             {image.isError ? null : <ActivityIndicator color={colors.primary} />}
@@ -47,12 +50,7 @@ export function PayoutQrCard({ qr }: { qr: PayoutQrDto }) {
         )}
       </View>
       <View style={styles.state}>
-        <Glyph
-          color={colors.text}
-          name={qr.standing === "valid" ? "check" : qr.standing === "expiring" ? "clock" : "alert"}
-          size={18}
-          strokeWidth={1.5}
-        />
+        <Glyph color={colors.text} name={flagged ? "alert" : "check"} size={18} strokeWidth={1.5} />
         {/* The standing in words and weight, in the one ink (follow-up 285). */}
         <Text style={styles.stateText} variant="titulo-fila">
           {line}
@@ -89,6 +87,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: spacing.md,
   },
+  // E-M08: the QR at 45 %, so nobody takes it for one that pays.
+  dimmed: { opacity: 0.45 },
   placeholder: { alignItems: "center", justifyContent: "center" },
   state: { alignItems: "center", flexDirection: "row", gap: spacing.sm },
   stateText: { flexShrink: 1 },

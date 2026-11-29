@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-nati
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../App";
+import { allRows, staffPay, staffPayPath } from "./administrator/salaries/salaries-test-support";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "./test-support";
 
 jest.setTimeout(30_000);
@@ -47,6 +48,7 @@ async function openNoticeAndTap(
         notice(destinationType, "Tu clase de Mat Pilates de hoy 07:00 se canceló.", destinationId),
       ),
     "/api/v1/administrator/payments/pending": () => jsonResponse([]),
+    [staffPayPath]: () => jsonResponse(staffPay(allRows)),
     "/api/v1/trainer/sessions": () => jsonResponse([]),
     "/api/v1/nutritionist/evaluations": () =>
       jsonResponse({ items: [], hasMore: false, nextCursor: null }),
@@ -88,6 +90,16 @@ describe("Staff notification destinations", () => {
       "payment",
       "Revisar pago",
       "22222222-2222-4222-8222-222222222222",
+    );
+  });
+
+  // Owner, 2026-11-28: «Ya puedes pagarle a Sofía» opens her salary to pay.
+  it("opens the salary to pay from an Administrator's staff_pay_statement notice", async () => {
+    await openNoticeAndTap(
+      "administrator",
+      "staff_pay_statement",
+      "9 evaluaciones × Bs 50",
+      "statement-sofia",
     );
   });
 

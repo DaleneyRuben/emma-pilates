@@ -3,11 +3,13 @@ import {
   BrandToast,
   colors,
   Glyph,
+  InlineError,
   LoadingState,
   OutlinedButton,
   PrimaryButton,
   QueryFailure,
   radii,
+  ReceiptUploadingRow,
   Screen,
   spacing,
   surfaces,
@@ -17,15 +19,13 @@ import {
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../../staff-fetcher";
 import { BackBar } from "../../ui/back-bar";
 import { bodyScroll, FooterPanel, taskEdges } from "../../ui/card-pieces";
 import { PayoutQrCard } from "./payout-qr-card";
-import { payoutQrBanner } from "./payout-qr-copy";
-import { qrDate } from "./payout-qr-dates";
-import { PayoutQrDateSheet, PayoutQrSourceSheet } from "./payout-qr-upload-sheets";
+import { payoutQrProblemLine } from "./payout-qr-copy";
 import { useSavePayoutQr } from "./use-save-payout-qr";
 
 const noticeMilliseconds = 3000;
@@ -38,9 +38,7 @@ export function PayoutQrScreen() {
   useRefetchOnFocus([getGetOwnPayoutQrQueryKey()]);
   const [notice, setNotice] = useState<string | undefined>();
   const toast = useTransientNotice(notice, noticeMilliseconds, () => setNotice(undefined));
-  const flow = useSavePayoutQr((validUntil) =>
-    setNotice(`Guardamos tu QR. Vale hasta el ${qrDate(validUntil)}.`),
-  );
+  const flow = useSavePayoutQr(() => setNotice("Guardamos tu QR."));
   const header = (
     <BackBar back="Perfil" onBack={() => navigation.goBack()} title="Mi QR de cobro" />
   );
@@ -63,71 +61,90 @@ export function PayoutQrScreen() {
   }
 
   const qr = own.data.data.payoutQr;
-  const banner = qr === null ? null : payoutQrBanner(qr);
-  const upload = flow.upload;
+  const flagged = qr !== null && qr.problem != null;
+  const uploading = flow.uploading;
+  const waiting = uploading === null ? undefined : "Espera a que termine de subir";
 
   return (
     <Screen edges={taskEdges} style={[styles.screen, bodyScroll.taskScreen]}>
       {header}
       <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
-        {/* E-M08: the explanation sits in a white card, the warning on a soft 50 aside. */}
-        <View style={styles.intro}>
-          <Text variant="cuerpo">
-            Administración lo usa para pagarte tu sueldo. Los QR del banco vencen: cuando subas uno
-            nuevo, dinos hasta cuándo vale y te avisamos antes de que venza.
-          </Text>
-        </View>
-        {banner === null ? null : (
-          <View style={[styles.banner, banner.tone === "error" ? styles.bad : styles.warn]}>
-            <Glyph
-              color={colors.text}
-              name={banner.tone === "error" ? "alert" : "clock"}
-              size={20}
-              strokeWidth={1.6}
-            />
-            <Text style={styles.bannerText} variant="cuerpo">
-              {banner.text}
+        {flagged ? (
+          // E-M08: what Administration reported, on the soft error aside.
+          <View style={[styles.banner, styles.bad]}>
+            <Glyph color={colors.text} name="alert" size={20} strokeWidth={1.6} />
+            <View style={styles.bannerText}>
+              <Text variant="titulo-fila">Tu QR tiene un problema</Text>
+              <Text variant="cuerpo">{payoutQrProblemLine(qr.problem?.reason ?? null)}</Text>
+            </View>
+          </View>
+        ) : (
+          <View style={styles.intro}>
+            <Text variant="cuerpo">
+              Administración lo usa para pagarte tu sueldo. Si tu QR tiene algún problema, te
+              avisaremos para que subas uno nuevo.
             </Text>
           </View>
         )}
-        {qr === null ? (
-          // Board E-M10: the white dashed box, its line in `titulo-fila`, its note in `cuerpo`.
-          <View style={styles.empty}>
+        {uploading !== null ? (
+          // E-M11: the Client app's upload row (C10u), «Subiendo tu QR».
+          <View style={styles.uploading}>
+            {"preparing" in uploading ? (
+              <ReceiptUploadingRow testID="payout-qr-uploading" title="Preparando foto…" />
+            ) : (
+              <ReceiptUploadingRow
+                localUri={uploading.localUri}
+                progress={uploading.progress}
+                testID="payout-qr-uploading"
+                title="Subiendo tu QR"
+              />
+            )}
+          </View>
+        ) : qr === null ? (
+          // E-M10: the white dashed box opens the gallery, as «Subir mi QR» does.
+          <Pressable
+            accessibilityHint="Toca aquí para elegir la imagen del QR de tu banco desde tu galería."
+            accessibilityLabel="Todavía no subiste tu QR de cobro"
+            accessibilityRole="button"
+            onPress={flow.start}
+            style={({ pressed }) => [styles.empty, pressed && styles.pressed]}
+            testID="payout-qr-empty"
+          >
             <Glyph color={colors.primary} name="image" size={40} strokeWidth={1.4} />
             <Text style={styles.center} variant="titulo-fila">
               Todavía no subiste tu QR de cobro
             </Text>
             <Text style={styles.center} variant="cuerpo">
-              Una foto o captura del QR de tu banco para recibir pagos.
+              Toca aquí para elegir la imagen del QR de tu banco desde tu galería.
             </Text>
-          </View>
+          </Pressable>
         ) : (
           <PayoutQrCard qr={qr} />
         )}
+        {flow.failure === null ? null : (
+          <View style={[styles.banner, styles.bad]}>
+            <InlineError icon="alert" style={styles.bannerText}>
+              {flow.failure}
+            </InlineError>
+          </View>
+        )}
       </ScrollView>
       <FooterPanel>
-        {qr === null ? (
-          <PrimaryButton label="Subir mi QR" onPress={flow.start} testID="payout-qr-upload" />
+        {qr === null || uploading !== null ? (
+          <PrimaryButton
+            disabled={uploading !== null}
+            disabledReason={waiting}
+            label="Subir mi QR"
+            onPress={flow.start}
+            testID="payout-qr-upload"
+          />
+        ) : flagged ? (
+          <PrimaryButton label="Subir un QR nuevo" onPress={flow.start} testID="payout-qr-new" />
         ) : (
           <OutlinedButton label="Cambiar QR" onPress={flow.start} testID="payout-qr-change" />
         )}
       </FooterPanel>
       {toast === null ? null : <BrandToast onClose={() => setNotice(undefined)} title={toast} />}
-      <PayoutQrSourceSheet
-        onCancel={flow.cancel}
-        onPick={flow.pick}
-        visible={upload.step === "source"}
-      />
-      <PayoutQrDateSheet
-        // A new photo starts with no day chosen (review finding).
-        key={upload.step === "date" ? upload.picked.uri : "none"}
-        busy={upload.step === "date" && upload.saving}
-        failure={upload.step === "date" ? upload.failure : null}
-        onCancel={flow.cancel}
-        onSave={flow.save}
-        photoUri={upload.step === "date" ? upload.picked.uri : null}
-        visible={upload.step === "date"}
-      />
     </Screen>
   );
 }
@@ -144,7 +161,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.md,
   },
-  bannerText: { flex: 1 },
+  bannerText: { flex: 1, gap: spacing.xxs },
   center: { textAlign: "center" },
   // E-M10: a white box with the 400 dashed outline.
   empty: {
@@ -159,6 +176,7 @@ const styles = StyleSheet.create({
     paddingVertical: 28,
   },
   intro: { ...surfaces.card, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
+  pressed: { opacity: 0.85 },
   screen: { paddingHorizontal: spacing.lg },
-  warn: { backgroundColor: colors.warningTint },
+  uploading: { ...surfaces.card, overflow: "hidden" },
 });

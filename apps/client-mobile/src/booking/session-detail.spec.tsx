@@ -220,10 +220,11 @@ describe("Client Session detail", () => {
 
   it("shows the classes left this week from the Session field", async () => {
     const { screen } = await openDetail({
-      "/api/v1/sessions/session-1": () => jsonResponse(detail(3, 0)),
+      "/api/v1/sessions/session-1": () => jsonResponse(detail(3, 2)),
     });
 
-    expect(screen.getByText("Te quedan 0 clases esta semana")).toBeOnTheScreen();
+    // At 0 the footer says the week is used instead (C04r, follow-up 294).
+    expect(screen.getByText("Te quedan 2 clases esta semana")).toBeOnTheScreen();
   });
 
   it("explains a rejected Booking with the problem code", async () => {

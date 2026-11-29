@@ -17,6 +17,8 @@ describe("notificationTopicIcon", () => {
     ["evaluation_cancelled_by_studio", "booking_schedule", "leaf"],
     ["evaluation_reminder_day", "reminder", "leaf"],
     ["lifecycle_week_1", "reminder", "message"],
+    // Owner, 2026-11-28: the payout QR's only notice.
+    ["payout_qr_problem", "reminder", "receipt"],
   ] as const)("draws %s with its topic icon", (type, category, icon) => {
     expect(notificationTopicIcon({ category, type })).toBe(icon);
   });

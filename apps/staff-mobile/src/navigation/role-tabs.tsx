@@ -21,12 +21,8 @@ import { initialWindowMetrics } from "react-native-safe-area-context";
 
 import { CancelClassScreen } from "../administrator/cancel-class-screen";
 import { CancelSessionScreen } from "../administrator/cancel-session-screen";
-import { FreezesScreen } from "../administrator/freezes-screen";
-import { PendingPaymentsScreen } from "../administrator/pending-payments-screen";
 import { InvoiceScreen } from "../invoices/invoice-screen";
 import { InvoicesScreen } from "../invoices/invoices-screen";
-import { ReviewFreezeScreen } from "../administrator/review-freeze-screen";
-import { ReviewPaymentScreen } from "../administrator/review-payment-screen";
 import { AssistantRescheduleScreen } from "../assistant/assistant-reschedule-screen";
 import { AssistantSessionDetailScreen } from "../assistant/assistant-session-detail-screen";
 import { BrowseSessionsScreen } from "../assistant/browse-sessions-screen";
@@ -60,8 +56,11 @@ import { ScheduleScreen } from "../schedule/schedule-screen";
 import { ReportFaultScreen } from "../trainer/report-fault-screen";
 import { TrainerAgendaScreen } from "../trainer/trainer-agenda-screen";
 import { TrainerRosterScreen } from "../trainer/trainer-roster-screen";
+import { administratorPaymentsScreens } from "./administrator-payments-screens";
 import { ContactsTabIcon } from "./contacts-tab-icon";
 import { StaffTabIcon, type StaffTabIconName } from "./staff-tab-icon";
+import { EquipmentFaultScreen } from "../equipment-faults/equipment-fault-screen";
+import { EquipmentFaultsScreen } from "../equipment-faults/equipment-faults-screen";
 
 // Design follow-up 254 § 3 (owner, 2026-11-06): the bar stays while browsing
 // and hides only inside these tasks, which end on a button at the bottom.
@@ -80,6 +79,10 @@ const taskRoutes: ReadonlySet<string> = new Set([
   "CancelSession",
   "ReviewPayment",
   "ReviewFreeze",
+  // E-D32: paying a salary ends on «Marcar como pagado».
+  "PaySalary",
+  "SalaryLines",
+  "SalaryPayoutQr",
   "Invoice",
   "ChangePassword",
   "Feedback",
@@ -154,6 +157,12 @@ const payScreens = {
   PayGroup: PayGroupScreen,
 };
 const cancelClassScreens = { CancelClass: CancelClassScreen, CancelSession: CancelSessionScreen };
+// Owner, 2026-11-28 (placement A): the Administrator's Pagos and the
+// Coordinator's Horario open the equipment faults.
+const equipmentFaultScreens = {
+  EquipmentFaults: EquipmentFaultsScreen,
+  EquipmentFault: EquipmentFaultScreen,
+};
 
 // The bar's height is its padded pill plus the device's bottom inset (the home
 // indicator), at the device's text size. Both apps are portrait only, so the
@@ -307,7 +316,8 @@ export const roleNavigation: Record<StaffRole, ReturnType<typeof createStaticNav
       },
     }),
   ),
-  // Cancelar una clase, Congelamientos and Cerrar caja open from Pagos (owner, 2026-11-02).
+  // Congelamientos and Cerrar caja open from Pagos (owner, 2026-11-02);
+  // «Cancelar una clase» only from Horario since E-D01 (owner, 2026-11-28).
   administrator: createStaticNavigation(
     createBottomTabNavigator({
       ...tabConfig,
@@ -315,17 +325,7 @@ export const roleNavigation: Record<StaffRole, ReturnType<typeof createStaticNav
         PaymentsTab: {
           screen: createNativeStackNavigator({
             ...stackConfig,
-            screens: {
-              Payments: PendingPaymentsScreen,
-              ReviewPayment: ReviewPaymentScreen,
-              Freezes: FreezesScreen,
-              ReviewFreeze: ReviewFreezeScreen,
-              ...cancelClassScreens,
-              CashClose: CashCloseScreen,
-              Notifications: StaffNotificationsScreen,
-              Invoices: InvoicesScreen,
-              Invoice: InvoiceScreen,
-            },
+            screens: administratorPaymentsScreens,
           }),
           options: tabOptions("Pagos", "payments", "Payments"),
         },
@@ -377,7 +377,7 @@ export const roleNavigation: Record<StaffRole, ReturnType<typeof createStaticNav
         ScheduleTab: {
           screen: createNativeStackNavigator({
             ...stackConfig,
-            screens: { Schedule: ScheduleScreen, ...cancelClassScreens },
+            screens: { Schedule: ScheduleScreen, ...cancelClassScreens, ...equipmentFaultScreens },
           }),
           options: tabOptions("Horario", "schedule", "Schedule"),
         },

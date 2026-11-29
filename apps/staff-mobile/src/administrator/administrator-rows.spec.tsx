@@ -68,6 +68,15 @@ async function openPayments(sessions = [session]) {
       )}
     />,
   );
+  return screen;
+}
+
+// E-D01: the payments to confirm open from the block on the home.
+async function openPendingList(sessions = [session]) {
+  const screen = await openPayments(sessions);
+  await fireEvent.press(
+    await screen.findByTestId("administrator-home-to-confirm", {}, { timeout: 10_000 }),
+  );
   await waitFor(() => {
     expect(screen.getByText("Carla Mendoza")).toBeOnTheScreen();
   });
@@ -81,10 +90,9 @@ describe("Administrator rows", () => {
     clearMobileQueryCache();
   });
 
-  // v2 S11: a person row in a Lino group, the amount in Lora 18, and the
-  // Accesos that used to sit in the header.
-  it("draws the payment as a person row with its amount and the Accesos", async () => {
-    const screen = await openPayments();
+  // v2 S11: a person row in a Lino group, the amount in Lora 18.
+  it("draws the payment as a person row with its amount", async () => {
+    const screen = await openPendingList();
 
     // FIX-089 (ListaC): bold Crema initials on a Palo de rosa circle.
     expect(screen.getByText("CM")).toHaveStyle({
@@ -103,9 +111,6 @@ describe("Administrator rows", () => {
       fontSize: 24,
       fontVariant: ["tabular-nums"],
     });
-    expect(screen.getByText("Accesos")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Congelamientos" })).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Cerrar caja" })).toBeOnTheScreen();
   });
 
   // FIX-089 (ClaseE): today's next class leads as the hero, the others are
@@ -114,7 +119,9 @@ describe("Administrator rows", () => {
     const empty = { ...session, id: "session-empty", bookedCount: 0, availableSeats: 12 };
     const screen = await openPayments([session, empty]);
 
-    await fireEvent.press(screen.getByRole("button", { name: "Cancelar una clase" }));
+    // E-D01: «Cancelar una clase» lives in Horario only.
+    await fireEvent.press(await screen.findByTestId("tab-schedule", {}, { timeout: 10_000 }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Cancelar una clase" }));
     await waitFor(() => {
       expect(screen.getAllByRole("button", { name: /^Reformer Pilates \d/ })).toHaveLength(2);
     });

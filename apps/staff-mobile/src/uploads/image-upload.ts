@@ -1,3 +1,4 @@
+import { afterNextPaint, listenForReturn } from "@pilates/mobile-core";
 import {
   createPendingUpload,
   finalizeUpload,
@@ -42,14 +43,35 @@ const uploadJpegQuality = 0.8;
 export async function pickImage({
   camera = false,
   maxEdge = uploadMaxEdge,
+  onPicked,
+  onReturned,
+}: {
+  camera?: boolean;
+  maxEdge?: number;
+  /**
+   * The picker's own uri, before the photo is re-encoded and read, which takes
+   * seconds on Android (a `content://` uri there): enough to draw a preview.
+   */
+  onPicked?: (uri: string) => void;
+  /**
+   * The picker closed and the app is back, before its result arrives
+   * (Android copies the photo first): time to say «Preparando foto…».
+   */
+  onReturned?: () => void;
 } = {}): Promise<PickedImage | null> {
   const options: ImagePicker.ImagePickerOptions = { mediaTypes: ["images"], quality: 1 };
   const useCamera = camera && (await ImagePicker.requestCameraPermissionsAsync()).granted;
-  const result = useCamera
-    ? await ImagePicker.launchCameraAsync(options)
-    : await ImagePicker.launchImageLibraryAsync(options);
+  const stopListening = listenForReturn(onReturned);
+  const result = await (
+    useCamera
+      ? ImagePicker.launchCameraAsync(options)
+      : ImagePicker.launchImageLibraryAsync(options)
+  ).finally(stopListening);
   const asset = result.canceled ? undefined : result.assets[0];
   if (asset === undefined) return null;
+  onPicked?.(asset.uri);
+  // Its preview paints before the re-encode below holds the JS thread.
+  if (onPicked !== undefined) await afterNextPaint();
 
   const converted = await ImageManipulator.manipulateAsync(
     asset.uri,

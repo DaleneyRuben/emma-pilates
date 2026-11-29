@@ -82,7 +82,36 @@ enum PayStatementLineKind {
   BASE             @map("base")
   NEW_CLIENT       @map("new_client")
   BONUS            @map("bonus")
+  EVALUATION       @map("evaluation")
 
+  @@schema("back_office")
+}
+
+enum StaffSalaryKind {
+  MONTHLY        @map("monthly")
+  PER_EVALUATION @map("per_evaluation")
+
+  @@schema("back_office")
+}
+
+// Owner, 2026-11-28 (staff payments): what the Administrator set, from a
+// month on, as an Assistant's monthly salary, a Coordinator's base, or a
+// Nutritionist's pay per Evaluation. One live row per person, kind and month
+// (a partial unique index in 20261128210100_staff_salaries).
+model StaffSalary {
+  id                 String          @id @default(uuid()) @db.Uuid
+  staffMemberId      String          @map("staff_member_id") @db.Uuid
+  kind               StaffSalaryKind
+  amountCentavos     Int             @map("amount_centavos")
+  effectiveFrom      DateTime        @map("effective_from") @db.Date
+  createdByAccountId String?         @map("created_by_account_id") @db.Uuid
+  createdAt          DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  deletedAt          DateTime?       @map("deleted_at") @db.Timestamptz(3)
+  staffMember        StaffMember     @relation(fields: [staffMemberId], references: [id], onDelete: Restrict)
+  createdByAccount   Account?        @relation("StaffSalaryCreatedBy", fields: [createdByAccountId], references: [id], onDelete: Restrict)
+
+  @@index([createdByAccountId])
+  @@map("staff_salaries")
   @@schema("back_office")
 }
 
@@ -165,16 +194,24 @@ model StaffPayoutQr {
   id                  String      @id @default(uuid()) @db.Uuid
   staffMemberId       String      @map("staff_member_id") @db.Uuid
   imageAssetId        String      @unique @map("image_asset_id") @db.Uuid
-  validUntil          DateTime    @map("valid_until") @db.Date
+  // Owner, 2026-11-28: no last valid day any more; 1.3.0 builds still send one.
+  validUntil          DateTime?   @map("valid_until") @db.Date
   uploadedByAccountId String      @map("uploaded_by_account_id") @db.Uuid
   createdAt           DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
   replacedAt          DateTime?   @map("replaced_at") @db.Timestamptz(3)
+  // The Administrator's report of a problem with this QR; a new upload
+  // replaces the QR, which ends it.
+  problemReportedAt          DateTime? @map("problem_reported_at") @db.Timestamptz(3)
+  problemReason              String?   @map("problem_reason") @db.VarChar(140)
+  problemReportedByAccountId String?   @map("problem_reported_by_account_id") @db.Uuid
   staffMember         StaffMember @relation(fields: [staffMemberId], references: [id], onDelete: Restrict)
   imageAsset          ImageAsset  @relation("StaffPayoutQrImage", fields: [imageAssetId], references: [id], onDelete: Restrict)
   uploadedByAccount   Account     @relation("StaffPayoutQrUploadedBy", fields: [uploadedByAccountId], references: [id], onDelete: Restrict)
+  problemReportedByAccount Account? @relation("StaffPayoutQrProblemReportedBy", fields: [problemReportedByAccountId], references: [id], onDelete: Restrict)
 
   @@index([staffMemberId])
   @@index([uploadedByAccountId])
+  @@index([problemReportedByAccountId])
   @@map("staff_payout_qrs")
   @@schema("back_office")
 }

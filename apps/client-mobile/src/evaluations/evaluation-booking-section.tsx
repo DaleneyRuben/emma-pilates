@@ -56,7 +56,10 @@ export function EvaluationBookingSection({
 }) {
   const [expanded, setExpanded] = useState(false);
   const quick = booked && moving === null && !expanded;
-  const canBook = availability !== null && (moving !== null || hasPlan) && days.length > 0;
+  // C13b (follow-up 294 §2): without a Plan and nothing booked she still sees
+  // the times; the screen's sheet stops a tap at booking.
+  const locked = moving === null && !hasPlan && booked;
+  const canBook = availability !== null && !locked && days.length > 0;
   // Her Plan's offer (finding 69) stays, quietly: under the three boxes, or
   // over the calendar as before.
   const offerLine =
@@ -73,7 +76,7 @@ export function EvaluationBookingSection({
   const body =
     availability === null ? (
       <QueryFailure label="No pudimos cargar los horarios de evaluación." onRetry={onRetry} />
-    ) : moving === null && !hasPlan ? (
+    ) : locked ? (
       <View style={otherOne ? styles.inCard : styles.card}>
         <Text variant="cuerpo">Necesitas un plan activo para reservar.</Text>
         <TextButton label="Ver planes" onPress={onPlans} style={styles.link} />

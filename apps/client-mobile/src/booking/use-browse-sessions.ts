@@ -1,5 +1,6 @@
 import {
   getListSessionAvailabilityQueryKey,
+  useGetCurrentClientSubscription,
   useListBranches,
   useListClassTypes,
   useListSessionAvailability,
@@ -89,8 +90,16 @@ export function useBrowseSessions() {
   if (counted !== undefined && (lastCount?.week !== week || lastCount.left !== counted)) {
     setLastCount({ week, left: counted });
   }
-  const classesLeft =
+  const weekCount =
     counted !== undefined ? counted : lastCount?.week === week ? lastCount.left : undefined;
+  // Test session (C04r): an extra class still books once the week is used,
+  // so the used week says nothing, as the class detail does.
+  const subscription = useGetCurrentClientSubscription({ fetcher });
+  const extraClasses =
+    subscription.data?.status === 200
+      ? (subscription.data.data.subscription?.extraClasses ?? 0)
+      : 0;
+  const classesLeft = weekCount === 0 && extraClasses > 0 ? null : weekCount;
 
   return {
     branchId,

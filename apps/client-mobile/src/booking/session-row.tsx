@@ -1,5 +1,5 @@
 import { capacityLabel } from "@pilates/api-contracts";
-import { ClassRow, formatStartTime } from "@pilates/mobile-core";
+import { ClassRow, fewPlacesNote, formatStartTime } from "@pilates/mobile-core";
 
 type Seats = { availableSeats: number; bookedCount: number; capacity: number };
 
@@ -9,29 +9,11 @@ export function seatsTag({ availableSeats, bookedCount, capacity }: Seats): stri
   return capacityLabel(bookedCount, capacity);
 }
 
-/** At or under this many free seats, the row says how few are left (FIX-082). */
-const fewSeats = 2;
-
 /**
- * The seats as the row's places (ClaseE, FIX-089): bold Rosa profundo like
- * every other count; «Quedan N» is urgency, not an error colour.
+ * The seats as the row's places (ClaseE, FIX-089): «9 de 12», or «Lleno».
  */
-export function seatsLabel(seats: Seats): string {
-  const few = seats.availableSeats > 0 && seats.availableSeats <= fewSeats;
-  if (!few) return seatsTag(seats);
-  return fewSeatsLabel(seats);
-}
-
-function fewSeatsLabel(seats: Seats): string {
-  return seats.availableSeats === 1 ? "Queda 1 lugar" : `Quedan ${seats.availableSeats} lugares`;
-}
-
-/** The row says the places short, «9 de 12», as ClaseE draws them. */
 function rowPlaces(seats: Seats): string {
-  const label = seatsLabel(seats);
-  return label === seatsTag(seats) && seats.availableSeats > 0
-    ? `${seats.bookedCount} de ${seats.capacity}`
-    : label;
+  return seats.availableSeats === 0 ? seatsTag(seats) : `${seats.bookedCount} de ${seats.capacity}`;
 }
 
 function durationMinutes(startsAt: string, endsAt: string): number {
@@ -66,6 +48,8 @@ export function SessionRow({
       detail={`${session.trainerName} · ${durationMinutes(session.startsAt, session.endsAt)} min`}
       detailLines={1}
       onPress={onPress}
+      // Test session (item 4): «Quedan N» on its own line keeps the class whole.
+      note={fewPlacesNote(session)}
       places={rowPlaces(session)}
       testID={testID}
       time={formatStartTime(session.startsAt)}

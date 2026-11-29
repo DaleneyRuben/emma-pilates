@@ -128,7 +128,7 @@ export const withdrawStaleDrafts = async (
   input: {
     period: PayPeriod;
     current: Set<string>;
-    roles: ('TRAINER' | 'COORDINATOR')[];
+    roles: ('TRAINER' | 'COORDINATOR' | 'ASSISTANT' | 'NUTRITIONIST')[];
     now: Date;
   },
 ) => {

@@ -1,5 +1,4 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { InvoiceDataDto } from './invoice-data/invoice-data.dto';
 import { ClientPhotoDto } from '../client/client-discovery.dto';
 import { PaymentDto } from './payments.dto';
 
@@ -85,14 +84,6 @@ export class PaymentReviewDto extends PaymentDto {
       'Walkthrough n.º 73: the discount taken off planPriceCentavos, in BOB centavos. Older builds ignore it.',
   })
   discountCentavos?: number;
-
-  @ApiPropertyOptional({
-    type: InvoiceDataDto,
-    nullable: true,
-    description:
-      'FIX-044: the NIT or CI and name she asked the invoice for; null is «Sin factura»',
-  })
-  invoiceData!: InvoiceDataDto | null;
 
   @ApiProperty({
     type: ClientPhotoDto,

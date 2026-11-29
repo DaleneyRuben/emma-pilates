@@ -95,6 +95,33 @@ describe("Client Home with a payment in review or rejected", () => {
     expect(created).toHaveBeenCalledWith({ planId: payment.planId });
   });
 
+  // Follow-up 294 §3: «Subir otro comprobante» keeps the rejected payment's
+  // invoice choice, whatever her saved default says.
+  it.each([
+    [{ taxId: "4567891", name: "Ana Pérez" }, true, "NIT 4567891 · Ana Pérez"],
+    [null, false, "Sin factura en este pago"],
+  ])("keeps the rejected payment's invoice %j", async (invoiceData, checked, line) => {
+    const screen = await openHome({
+      "/api/v1/payments/current": () => jsonResponse({ ...rejectedPayment, invoiceData }),
+      "/api/v1/clients/current/invoice-data": () =>
+        jsonResponse({
+          invoiceData: null,
+          savedInvoiceData: { taxId: "78228282", name: "Guzman" },
+          invoiceEveryPayment: !checked,
+        }),
+      "POST /api/v1/purchase-intents": () => jsonResponse(intent, 201),
+    });
+
+    await fireEvent.press(screen.getByRole("button", { name: "Subir otro comprobante" }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("switch", { name: "Factura" })).toHaveProp("accessibilityState", {
+        checked,
+      });
+    });
+    expect(screen.getByText(line)).toBeOnTheScreen();
+  });
+
   // Isabella, 2026-11-27: a Plan bought over a Guest Pass starts after the
   // pass's booked class, so the new payment keeps the start already chosen.
   it("keeps the start date of the rejected payment", async () => {

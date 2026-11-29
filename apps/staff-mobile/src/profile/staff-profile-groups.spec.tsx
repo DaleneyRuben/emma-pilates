@@ -4,7 +4,7 @@ import { Linking, StyleSheet } from "react-native";
 
 import App from "../../App";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
-import { staffRoutes } from "./staff-pay-test-support";
+import { staffRoutes, pinPayDay } from "./staff-pay-test-support";
 
 jest.setTimeout(30_000);
 
@@ -85,6 +85,7 @@ afterEach(async () => {
 // Role and Branches move into the header and «Tu cuenta» goes away; each
 // Role has its work group, then «Ajustes» and «Ayuda».
 describe("Staff Perfil groups by Role", () => {
+  pinPayDay();
   it.each([
     ["trainer", "Instructora · Achumani, Norte"],
     ["nutritionist", "Nutricionista · Centro"],

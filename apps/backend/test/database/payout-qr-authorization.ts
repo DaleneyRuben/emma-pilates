@@ -26,4 +26,7 @@ export const payoutQrAuthorizationRows = (): Record<string, MatrixRow> => ({
     administrator: 'allow',
     coordinator: 'deny',
   },
+  // Owner, 2026-11-28: only the Administrator reports a problem with a QR.
+  'POST /api/v1/administrator/staff-members/{staffMemberId}/payout-qr/problem':
+    { administrator: 'allow', coordinator: 'deny', body: {} },
 });

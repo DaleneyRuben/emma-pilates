@@ -61,6 +61,8 @@ import { payoutQrControllers } from './payout-qr/payout-qr.controller';
 import { AdministratorFinanceController } from './finance/finance.controller';
 import { payrollControllers } from './payroll/pay-statements.controller';
 import { AdministratorSalaryPaymentsController } from './payroll/salary-payments.controller';
+import { StaffSalariesController } from './payroll/staff-salaries.controller';
+import { StaffPayController } from './payroll/staff-pay.controller';
 import { AdministratorSuppliesController } from './supplies/supplies.controller';
 
 export {
@@ -335,4 +337,6 @@ export const backOfficeControllers = [
   ...payrollControllers,
   ...cashCloseControllers,
   ...payoutQrControllers,
+  StaffSalariesController,
+  StaffPayController,
 ];

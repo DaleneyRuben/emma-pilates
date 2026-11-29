@@ -78,6 +78,66 @@ describe("Registrar pago by QR (S10)", () => {
     ).toBeOnTheScreen();
   });
 
+  // Owner, 2026-11-28 (item 6): «Pide factura» on the QR path, prefilled from
+  // her last sale like the cash one, and sent with the transfer.
+  it("sends the invoice data with the QR transfer", async () => {
+    const sent = jest.fn();
+    const screen = await openRegisterPayment({
+      "/api/v1/assistant/clients/client-lucia/invoice-data": () =>
+        jsonResponse({ invoiceData: { taxId: "4567891", name: "Lucía Fernández" } }),
+      "POST /api/v1/assistant/clients/client-lucia/transfer-payments": (init) => {
+        sent(JSON.parse(String(init?.body)));
+        return jsonResponse({ id: "payment-1", state: "pending" }, 201);
+      },
+    });
+
+    await fireEvent.press(screen.getByRole("radio", { name: /^QR/ }));
+    const toggle = await screen.findByRole("switch", { name: "Pide factura" });
+    expect(toggle).toHaveProp("accessibilityState", { checked: true });
+    expect(screen.getByLabelText("NIT o CI")).toHaveProp("value", "4567891");
+    await fireEvent.press(screen.getByRole("button", { name: "Fotografiar comprobante" }));
+    await waitFor(() => expect(screen.getByText("Comprobante listo")).toBeOnTheScreen());
+
+    await fireEvent.changeText(screen.getByLabelText("NIT o CI"), "");
+    expect(screen.getByRole("button", { name: "Confirmar Bs 560 por QR" })).toBeDisabled();
+    expect(screen.getByText("Completa el NIT o CI, o cierra la factura")).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByLabelText("NIT o CI"), "1020304050");
+    await fireEvent.press(screen.getByRole("button", { name: "Confirmar Bs 560 por QR" }));
+
+    await waitFor(() => expect(screen.getByText("Comprobante enviado")).toBeOnTheScreen());
+    expect(sent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        imageAssetId: "asset-1",
+        invoiceData: { taxId: "1020304050", name: "Lucía Fernández" },
+      }),
+    );
+  });
+
+  it("sends no invoice data with the switch off", async () => {
+    const sent = jest.fn();
+    const screen = await openRegisterPayment({
+      "/api/v1/assistant/clients/client-lucia/invoice-data": () =>
+        jsonResponse({ invoiceData: null }),
+      "POST /api/v1/assistant/clients/client-lucia/transfer-payments": (init) => {
+        sent(JSON.parse(String(init?.body)));
+        return jsonResponse({ id: "payment-1", state: "pending" }, 201);
+      },
+    });
+
+    await fireEvent.press(screen.getByRole("radio", { name: /^QR/ }));
+    expect(screen.getByRole("switch", { name: "Pide factura" })).toHaveProp("accessibilityState", {
+      checked: false,
+    });
+    await fireEvent.press(screen.getByRole("button", { name: "Fotografiar comprobante" }));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Confirmar Bs 560 por QR" })).toBeEnabled(),
+    );
+    await fireEvent.press(screen.getByRole("button", { name: "Confirmar Bs 560 por QR" }));
+
+    await waitFor(() => expect(sent).toHaveBeenCalled());
+    expect(sent.mock.calls[0][0]).not.toHaveProperty("invoiceData");
+  });
+
   // Walkthrough 2 n.º 37: a next Plan is scheduled, not activated.
   it("says the next Plan is scheduled and from which day", async () => {
     const screen = await openRegisterPayment({

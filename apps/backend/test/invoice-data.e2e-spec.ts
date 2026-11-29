@@ -36,15 +36,24 @@ describe('Invoice Data endpoints (e2e)', () => {
         meaningful: boolean,
       ) => Promise<AuthenticatedPrincipal>
     >();
-  const operations: Record<'readClient' | 'readAssistant', Operation> = {
+  const operations: Record<
+    'readClient' | 'readAssistant' | 'readSaved' | 'saveClient',
+    Operation
+  > = {
     readClient: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
     readAssistant: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+    readSaved: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+    saveClient: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
   };
 
   beforeEach(async () => {
     resolvePrincipal.mockResolvedValue(principal);
     operations.readClient.mockResolvedValue(ana);
     operations.readAssistant.mockResolvedValue(null);
+    operations.readSaved.mockResolvedValue({
+      invoiceData: null,
+      everyPayment: false,
+    });
 
     const moduleFixture: TestingModule = await Test.createTestingModule({
       controllers: [
@@ -74,7 +83,11 @@ describe('Invoice Data endpoints (e2e)', () => {
       .set('authorization', bearer)
       .expect(200)
       .expect('Cache-Control', 'no-store')
-      .expect({ invoiceData: ana });
+      .expect({
+        invoiceData: ana,
+        savedInvoiceData: null,
+        invoiceEveryPayment: false,
+      });
     expect(operations.readClient).toHaveBeenCalledWith(principal);
 
     await request(app.getHttpServer())
@@ -108,6 +121,53 @@ describe('Invoice Data endpoints (e2e)', () => {
       .get('/api/v1/assistant/clients/not-a-uuid/invoice-data')
       .set('authorization', bearer)
       .expect(400);
+  });
+
+  // Follow-up 294 §3: the Invoice Data she saves once and «Pedir factura en
+  // cada pago», beside the last sale's prefill older builds read.
+  it("serves and saves the Client's saved Invoice Data", async () => {
+    operations.readSaved.mockResolvedValue({
+      invoiceData: ana,
+      everyPayment: true,
+    });
+    await request(app.getHttpServer())
+      .get('/api/v1/clients/current/invoice-data')
+      .set('authorization', bearer)
+      .expect(200)
+      .expect({
+        invoiceData: ana,
+        savedInvoiceData: ana,
+        invoiceEveryPayment: true,
+      });
+
+    operations.saveClient.mockImplementation((preference) =>
+      Promise.resolve(preference),
+    );
+    await request(app.getHttpServer())
+      .put('/api/v1/clients/current/invoice-data')
+      .set('authorization', bearer)
+      .send({
+        invoiceData: { taxId: ' 4567891 ', name: 'Ana  Pérez' },
+        invoiceEveryPayment: true,
+      })
+      .expect(200)
+      .expect({ savedInvoiceData: ana, invoiceEveryPayment: true });
+    expect(operations.saveClient).toHaveBeenCalledWith(
+      { invoiceData: ana, everyPayment: true },
+      principal,
+    );
+
+    await request(app.getHttpServer())
+      .put('/api/v1/clients/current/invoice-data')
+      .set('authorization', bearer)
+      .send({ invoiceData: null, invoiceEveryPayment: true })
+      .expect(400);
+    operations.saveClient.mockRejectedValueOnce(new BookingAccessDeniedError());
+    await request(app.getHttpServer())
+      .put('/api/v1/clients/current/invoice-data')
+      .set('authorization', bearer)
+      .send({ invoiceData: null, invoiceEveryPayment: false })
+      .expect(403);
   });
 
   // FIX-044 (owner, 2026-11-05): a payment is «Factura emitida» only by

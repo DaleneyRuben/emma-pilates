@@ -65,7 +65,7 @@ describe("Buying a Plan on a tablet", () => {
     expect(within(qr).getByText("1 · Paga con el QR del estudio")).toBeOnTheScreen();
     const receipt = screen.getByTestId("tablet-columns-right");
     expect(within(receipt).getByText("2 · Sube tu comprobante")).toBeOnTheScreen();
-    expect(within(receipt).getByTestId("invoice-disclosure")).toBeOnTheScreen();
+    expect(within(receipt).getByTestId("payment-invoice-row")).toBeOnTheScreen();
     expect(within(screen.getByTestId("payment-footer")).getByTestId("tablet-column")).toHaveStyle({
       maxWidth: 480,
     });

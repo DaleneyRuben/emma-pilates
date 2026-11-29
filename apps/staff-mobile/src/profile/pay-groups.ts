@@ -27,11 +27,18 @@ const concepts: { kind: LineKind; label: string; fill: string }[] = [
   { kind: "base", label: "Base", fill: colors.primaryTint },
   { kind: "new_client", label: "Clientas nuevas", fill: colors.primary },
   { kind: "bonus", label: "Bono", fill: colors.emphasis },
+  // Owner, 2026-11-28: the Nutritionist is paid per Evaluation she held.
+  { kind: "evaluation", label: "Evaluaciones", fill: colors.medio },
 ];
 
 const known = new Set<string>(concepts.map((concept) => concept.kind));
 
-const classKinds = new Set<PayGroupKey>(["class", "minimum_not_met"]);
+// The kinds paid per unit: what one is called, to count them.
+const unitNouns = new Map<PayGroupKey, [string, string]>([
+  ["class", ["clase", "clases"]],
+  ["minimum_not_met", ["clase", "clases"]],
+  ["evaluation", ["evaluación", "evaluaciones"]],
+]);
 const clientKinds = new Set<PayGroupKey>(["commission", "new_client"]);
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
@@ -49,8 +56,9 @@ function noteOf(key: PayGroupKey, label: string, lines: PayStatementLineDto[]): 
   const count = lines.length;
   if (clientKinds.has(key)) return plural(count, "clienta nueva", "clientas nuevas");
   const each = uniformAmount(lines);
-  if (classKinds.has(key)) {
-    return each === null ? plural(count, "clase", "clases") : `${count} × ${formatMoney(each)}`;
+  const nouns = unitNouns.get(key);
+  if (nouns !== undefined) {
+    return each === null ? plural(count, ...nouns) : `${count} × ${formatMoney(each)}`;
   }
   const [only] = lines;
   if (count === 1 && only !== undefined) return only.detail === label ? null : only.detail;
@@ -88,8 +96,9 @@ export function payGroups(lines: PayStatementLineDto[]): PayGroup[] {
 export function groupSummary(group: PayGroup): string {
   const total = formatMoney(group.centavos);
   const count = group.lines.length;
-  if (!classKinds.has(group.key)) return `${total} en total.`;
-  const classes = plural(count, "clase", "clases");
+  const nouns = unitNouns.get(group.key);
+  if (nouns === undefined) return `${total} en total.`;
+  const classes = plural(count, ...nouns);
   const each = uniformAmount(group.lines);
   const sum =
     each === null

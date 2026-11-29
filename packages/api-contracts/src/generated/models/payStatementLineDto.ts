@@ -7,6 +7,7 @@
 import type { PayStatementLineDtoKind } from "./payStatementLineDtoKind";
 
 export interface PayStatementLineDto {
+  /** evaluation (owner, 2026-11-28): one Evaluation a Nutritionist held, at her pay per Evaluation */
   kind: PayStatementLineDtoKind;
   detail: string;
   /** BOB centavos */

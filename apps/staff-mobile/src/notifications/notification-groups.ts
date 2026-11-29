@@ -17,6 +17,7 @@ const plurals: Record<string, string> = {
   evaluation_booked: "evaluaciones agendadas",
   evaluation_cancelled: "evaluaciones canceladas",
   evaluation_rescheduled: "evaluaciones reprogramadas",
+  equipment_issue_reported: "fallas de equipos",
   feedback_received: "comentarios",
   freeze_requested: "pedidos de congelamiento",
   payment_confirmed: "pagos confirmados",

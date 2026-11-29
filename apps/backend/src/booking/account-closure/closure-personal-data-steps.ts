@@ -58,6 +58,11 @@ export const createPersonalDataSteps = (
         name: closedClientName,
         phone: null,
         profileImageAssetId: null,
+        // Follow-up 294 §3: the Invoice Data she saved goes too.
+        invoiceTaxId: null,
+        invoiceName: null,
+        invoiceEveryPayment: false,
+        invoiceDataUpdatedAt: null,
       },
     });
     // PAY-007: her sales stay, without the NIT or CI and name she gave.

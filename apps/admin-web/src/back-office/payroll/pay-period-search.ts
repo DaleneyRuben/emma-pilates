@@ -175,12 +175,3 @@ export function otherPeriodSearch(
   }
   return searchFor("range", current, today);
 }
-
-/** The one help line while the month being paid is still open. */
-export function monthOpenLine(month: string, today: string): string {
-  const monthName = capitalized(formatMonth(month).split(" ")[0] ?? "");
-  const closes = `${monthName} cierra el ${Number(lastDayOf(month).slice(8))}.`;
-  return today.endsWith("-01")
-    ? closes
-    : `${closes} Para pagarle antes a una instructora, elige «Otro período».`;
-}

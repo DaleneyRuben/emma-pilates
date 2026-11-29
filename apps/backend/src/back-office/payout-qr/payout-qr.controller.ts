@@ -5,8 +5,11 @@ import {
   Get,
   Header,
   Headers,
+  HttpCode,
+  HttpStatus,
   Inject,
   Param,
+  Post,
   Put,
   Query,
   Res,
@@ -41,8 +44,10 @@ import {
   type ReceiptStorage,
 } from '../back-office-http';
 import {
+  parseReportPayoutQrProblem,
   parseSetPayoutQr,
   PayoutQrResultDto,
+  ReportPayoutQrProblemDto,
   SetPayoutQrDto,
   toPayoutQrDto,
 } from './payout-qr.dto';
@@ -147,7 +152,8 @@ export class OwnPayoutQrController extends BackOfficeController {
   }
 }
 
-// FIX-072: Dinero › Sueldos pays by the person's QR, never an expired one.
+// FIX-072: Dinero › Sueldos pays by the person's QR; owner, 2026-11-28: never
+// one with a reported problem, until she uploads a new one.
 @Controller({ path: 'administrator', version: '1' })
 @ApiBearerAuth()
 export class AdministratorPayoutQrController extends BackOfficeController {
@@ -177,8 +183,35 @@ export class AdministratorPayoutQrController extends BackOfficeController {
       ),
     );
     return toPayoutQrDto(qr, (current) =>
-      current.standing === 'expired' ? null : administratorImageUrl(current.id),
+      current.problem === null ? administratorImageUrl(current.id) : null,
     );
+  }
+
+  @Post('staff-members/:staffMemberId/payout-qr/problem')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ operationId: 'reportStaffMemberPayoutQrProblem' })
+  @ApiParam({ name: 'staffMemberId', format: 'uuid' })
+  @ApiBody({ type: ReportPayoutQrProblemDto })
+  @ApiOkResponse({ type: PayoutQrResultDto })
+  @Header('Cache-Control', 'no-store')
+  async reportProblem(
+    @Param('staffMemberId') staffMemberId: string,
+    @Headers('authorization') authorization: string | undefined,
+    @Body() body: unknown,
+  ): Promise<PayoutQrResultDto> {
+    const id = requireId(staffMemberId, 'Invalid Staff Member identifier');
+    const command = parsed(
+      parseReportPayoutQrProblem(body),
+      'Invalid payout QR problem',
+    );
+    const principal = await this.authenticate(authorization);
+    const qr = await run(() =>
+      this.operations.payoutQrs.reportProblem(
+        { staffMemberId: id, ...command },
+        principal,
+      ),
+    );
+    return toPayoutQrDto(qr, () => null);
   }
 
   @Get('payout-qrs/:payoutQrId/image')

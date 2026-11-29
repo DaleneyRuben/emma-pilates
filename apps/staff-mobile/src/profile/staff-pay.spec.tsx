@@ -10,6 +10,7 @@ import {
   openStatement,
   staffRoutes,
   trainerProfile,
+  pinPayDay,
 } from "./staff-pay-test-support";
 
 jest.setTimeout(20_000);
@@ -22,6 +23,7 @@ const paidOctober = () =>
 // Finding 111 (proposal B): a summary on top, then one row per statement
 // that opens its own screen.
 describe("Staff Mis pagos", () => {
+  pinPayDay();
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();

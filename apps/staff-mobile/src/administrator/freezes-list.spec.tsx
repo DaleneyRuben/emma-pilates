@@ -52,7 +52,7 @@ describe("freezes list", () => {
   });
 
   it("heads the list like Facturas and explains freezes in its quiet line", async () => {
-    const screen = await openFreezes([requestedFreeze], [], "Congelamientos, 1 por revisar");
+    const screen = await openFreezes([requestedFreeze], [], "Congelamientos, 1, Por revisar");
 
     await waitFor(() => expect(screen.getByText("Por revisar · 1")).toBeOnTheScreen());
     // Walkthrough finding 52: the title sits in the bar, as on Facturas and
@@ -69,7 +69,7 @@ describe("freezes list", () => {
   // Walkthrough finding 94: the note floated between the empty state and
   // Decididas; it belongs under the title, before anything the list shows.
   it("explains freezes under the title, above the empty state", async () => {
-    const screen = await openFreezes([], [approvedFreeze], "Congelamientos");
+    const screen = await openFreezes([], [approvedFreeze], "Congelamientos, 0, Al día");
 
     await waitFor(() =>
       expect(screen.getByText("No hay solicitudes por revisar")).toBeOnTheScreen(),
@@ -82,7 +82,7 @@ describe("freezes list", () => {
   });
 
   it("shows the dates and days whole, with the reason on its own line", async () => {
-    const screen = await openFreezes([requestedFreeze], [], "Congelamientos, 1 por revisar");
+    const screen = await openFreezes([requestedFreeze], [], "Congelamientos, 1, Por revisar");
 
     await waitFor(() => expect(screen.getByText("lun 9 al dom 15 nov · 7 días")).toBeOnTheScreen());
     expect(screen.getByText("lun 9 al dom 15 nov · 7 días").props.numberOfLines).toBeUndefined();
@@ -102,7 +102,7 @@ describe("freezes list", () => {
     const screen = await openFreezes(
       [requestedFreeze],
       [approvedFreeze, refusedFreeze],
-      "Congelamientos, 1 por revisar",
+      "Congelamientos, 1, Por revisar",
     );
 
     await waitFor(() => expect(screen.getByText("Decididas")).toBeOnTheScreen());
@@ -122,7 +122,7 @@ describe("freezes list", () => {
   });
 
   it("keeps the decided section when nothing waits for review", async () => {
-    const screen = await openFreezes([], [approvedFreeze], "Congelamientos");
+    const screen = await openFreezes([], [approvedFreeze], "Congelamientos, 0, Al día");
 
     await waitFor(() =>
       expect(screen.getByText("No hay solicitudes por revisar")).toBeOnTheScreen(),
@@ -132,7 +132,7 @@ describe("freezes list", () => {
   });
 
   it("still lists the pending requests when an older API has no decided list", async () => {
-    const screen = await openFreezes([requestedFreeze], null, "Congelamientos, 1 por revisar");
+    const screen = await openFreezes([requestedFreeze], null, "Congelamientos, 1, Por revisar");
 
     await waitFor(() => expect(screen.getByText("Por revisar · 1")).toBeOnTheScreen());
     expect(screen.queryByText("Decididas")).toBeNull();

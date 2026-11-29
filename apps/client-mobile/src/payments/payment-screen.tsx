@@ -2,7 +2,6 @@ import {
   getGetCurrentPaymentQueryKey,
   getGetCurrentPurchaseIntentQueryKey,
   submitPurchaseIntentTransfer,
-  useGetCurrentClientInvoiceData,
   useGetCurrentPurchaseIntent,
 } from "@pilates/api-contracts";
 import {
@@ -15,9 +14,6 @@ import {
   FullScreenImage,
   Glyph,
   InlineError,
-  invoiceChoiceFrom,
-  invoiceDataPayload,
-  invoiceIncompleteNote,
   LoadingState,
   OutlinedButton,
   PrimaryButton,
@@ -32,21 +28,26 @@ import {
   TabletColumns,
   Text,
   usePushNotifications,
-  type InvoiceChoice,
+  type InvoiceData,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
 import { formatCivilDate } from "../home/home-format";
 import { formatBolivianos } from "../plans/plan-format";
 import { pickReceipt, uploadReceipt, type AttachedReceipt } from "./receipt-upload";
-import { InvoiceDisclosure } from "./invoice-disclosure";
+import { InvoiceDataSheet } from "./invoice-data-sheet";
+import { InvoiceRow } from "./invoice-row";
+import { usePaymentInvoice } from "./use-payment-invoice";
 import { ReceiptRow, receiptStateOf } from "./receipt-row";
 import { TransferQrCard } from "./transfer-qr-card";
+
+/** Another receipt after a rejection keeps that payment's invoice (follow-up 294 §3). */
+export type PaymentParams = { purchaseIntentId?: string; invoice?: InvoiceData | null };
 
 type PaymentNavigation = {
   goBack: () => void;
@@ -65,7 +66,7 @@ const uploadErrorCopy: Record<string, string> = {
   upload_rejected: "No pudimos leer esa imagen. Prueba con otra captura.",
 };
 
-export function PaymentScreen() {
+export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } = {}) {
   const navigation = useNavigation<PaymentNavigation>();
   const fetcher = useClientFetcher();
   const { offerPermission: offerPushPermission } = usePushNotifications();
@@ -74,21 +75,16 @@ export function PaymentScreen() {
     fetcher,
     query: { refetchOnMount: "always" },
   });
-  // PAY-007: prefilled from her last sale; a failed read leaves «Sin factura».
-  const lastInvoice = useGetCurrentClientInvoiceData({ fetcher });
-  const [invoiceEdit, setInvoiceEdit] = useState<InvoiceChoice | null>(null);
-  // Walkthrough n.º 14: closed by default, so the purchase goes without an
-  // invoice; opening it shows her last sale's data.
-  const invoice = invoiceEdit ?? {
-    ...invoiceChoiceFrom(
-      lastInvoice.data?.status === 200 ? (lastInvoice.data.data.invoiceData ?? null) : null,
-    ),
-    wantsInvoice: false,
-  };
-  const invoiceData = invoiceDataPayload(invoice);
+  // Follow-up 294 §3: her saved data and setting, or the rejected payment's
+  // choice when she sends another receipt.
+  const invoice = usePaymentInvoice(route?.params?.invoice);
+  const [invoiceSheet, setInvoiceSheet] = useState(false);
+  const attaching = useRef(false);
   const [receipt, setReceipt] = useState<AttachedReceipt | null>(null);
   // Walkthrough n.º 7 (C10u): the picked photo and how far its upload got.
-  const [upload, setUpload] = useState<{ localUri: string; progress: number } | null>(null);
+  const [upload, setUpload] = useState<
+    { localUri: string; progress: number } | { preparing: true } | null
+  >(null);
   const uploading = upload !== null;
   const [viewing, setViewing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -97,9 +93,10 @@ export function PaymentScreen() {
     ? "Espera a que termine de subir"
     : receipt === null
       ? "Adjunta tu comprobante para continuar"
-      : invoiceData === "incomplete"
-        ? (invoiceIncompleteNote(invoice) ?? undefined)
-        : undefined;
+      : undefined;
+
+  const shownError =
+    error ?? (invoice.saveFailed ? "No pudimos guardar tus datos. Inténtalo de nuevo." : null);
 
   const header = (
     <>
@@ -130,33 +127,45 @@ export function PaymentScreen() {
   const current = intent.data.data;
 
   const attach = async () => {
+    // A second tap while the picker or the upload runs starts nothing.
+    if (attaching.current) return;
+    attaching.current = true;
     setError(null);
     try {
-      const picked = await pickReceipt();
+      // The picker's own photo shows at once and stays the preview: Android
+      // re-encodes it for seconds (test session, item 5).
+      let localUri = "";
+      const picked = await pickReceipt({
+        // Back from the picker before its photo arrives (Android copies it).
+        onReturned: () => setUpload({ preparing: true }),
+        onPicked: (uri) => {
+          localUri = uri;
+          setUpload({ localUri, progress: 0 });
+        },
+      });
       if (picked === null) return;
-      setUpload({ localUri: picked.uri, progress: 0 });
-      setReceipt(
-        await uploadReceipt(picked, current.id, fetcher, undefined, (progress) =>
-          setUpload({ localUri: picked.uri, progress }),
-        ),
+      const preview = localUri || picked.uri;
+      const attached = await uploadReceipt(picked, current.id, fetcher, undefined, (progress) =>
+        setUpload({ localUri: preview, progress }),
       );
+      setReceipt({ ...attached, localUri: preview });
     } catch (failure) {
       if (__DEV__) console.warn("receipt upload failed", failure);
       const code = failure instanceof Error ? failure.message : "";
       setError(uploadErrorCopy[code] ?? "No pudimos subir el comprobante. Inténtalo de nuevo.");
     } finally {
+      attaching.current = false;
       setUpload(null);
     }
   };
 
   const submit = async () => {
-    if (invoiceData === "incomplete") return;
     setError(null);
     setSubmitting(true);
     try {
       const response = await submitPurchaseIntentTransfer(
         current.id,
-        { invoiceData },
+        { invoiceData: invoice.payload },
         { headers: { "idempotency-key": randomUUID() } },
         fetcher,
       );
@@ -217,15 +226,27 @@ export function PaymentScreen() {
                   }
                 />
                 <View style={styles.hairline} />
-                <InvoiceDisclosure onChange={setInvoiceEdit} value={invoice} />
+                <InvoiceRow
+                  invoiceData={invoice.choice.data}
+                  onEdit={() => setInvoiceSheet(true)}
+                  onToggle={() =>
+                    invoice.choice.on
+                      ? invoice.turnOff()
+                      : invoice.choice.data === null
+                        ? setInvoiceSheet(true)
+                        : invoice.turnOn()
+                  }
+                  skipped={invoice.skipped}
+                  wantsInvoice={invoice.choice.on}
+                />
               </View>
             </View>
           }
         />
-        {error === null ? null : (
+        {shownError === null ? null : (
           <View style={styles.errorBox}>
             <Glyph color={colors.errorText} name="alert" size={18} strokeWidth={1.7} />
-            <InlineError style={styles.error}>{error}</InlineError>
+            <InlineError style={styles.error}>{shownError}</InlineError>
           </View>
         )}
       </FormScrollView>
@@ -239,7 +260,7 @@ export function PaymentScreen() {
           ) : null}
           <PrimaryButton
             busy={submitting}
-            disabled={receipt === null || uploading || invoiceData === "incomplete"}
+            disabled={receipt === null || uploading || invoice.loading}
             // FIX-089: the reason is the off button's own line, under it.
             disabledReason={offReason}
             label="Enviar comprobante"
@@ -248,6 +269,22 @@ export function PaymentScreen() {
           />
         </TabletColumn>
       </FooterPanel>
+      {/* C10y, C10z: her data for this payment, and for the next ones. */}
+      {invoiceSheet ? (
+        <InvoiceDataSheet
+          confirmLabel="Usar en este pago"
+          initial={invoice.prefill}
+          initialSwitch
+          onConfirm={(data, keep) => {
+            if (data !== null) invoice.use(data, keep);
+            setInvoiceSheet(false);
+          }}
+          onDismiss={() => setInvoiceSheet(false)}
+          requireData
+          switchLabel="Guardar para próximos pagos"
+          visible
+        />
+      ) : null}
       {/* C10v (walkthrough n.º 23): the receipt big, to check before sending. */}
       <FullScreenImage
         footer={

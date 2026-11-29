@@ -9,6 +9,7 @@ const row = (role: 'TRAINER' | 'COORDINATOR'): StatementRow => ({
   state: 'DRAFT',
   totalCentavos: 350_000,
   salaryPaymentId: null,
+  salaryPayment: null,
   staffMember: { name: 'Paula Vargas', role },
   lines: [],
 });

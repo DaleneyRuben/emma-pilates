@@ -25,6 +25,11 @@ export type {
   EquipmentStatus,
   EquipmentView,
 } from './equipment-records';
+import { notifyEquipmentIssueReported } from './equipment-issue-notice';
+import {
+  recordNotification as defaultNotificationRecorder,
+  type NotificationRecorder,
+} from '../../notifications/prisma-notification-store';
 
 export type EquipmentIssueStatus = 'open' | 'resolved';
 
@@ -90,7 +95,7 @@ const lockUnitType = async (
 // Sessions with more places than working Equipment of their kind.
 export const createPrismaEquipment = (
   prisma: PrismaClient,
-  dependencies: { now: () => Date },
+  dependencies: { now: () => Date; record?: NotificationRecorder },
 ) => {
   const findEquipment = async (
     database: Prisma.TransactionClient | PrismaClient,
@@ -173,15 +178,21 @@ export const createPrismaEquipment = (
     ) => {
       const actor = requireEquipmentManager(principal);
       return prisma
-        .$transaction(async (transaction) =>
-          recordIssue(
+        .$transaction(async (transaction) => {
+          const issue = await recordIssue(
             transaction,
             await findEquipment(transaction, input.equipmentId),
             input,
             actor,
             dependencies.now(),
-          ),
-        )
+          );
+          await notifyEquipmentIssueReported(
+            transaction,
+            issue.id,
+            dependencies.record ?? defaultNotificationRecorder,
+          );
+          return issue;
+        })
         .catch(translateEquipmentError);
     },
 

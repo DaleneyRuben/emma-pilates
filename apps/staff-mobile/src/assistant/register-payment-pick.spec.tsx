@@ -153,9 +153,11 @@ describe("Registrar pago, pick E3 C", () => {
         }),
       ),
     );
-    // The transfer API takes no invoice data, so the switch is for cash only.
+    // Owner, 2026-11-28 (item 6): QR asks for the invoice too, with the same data.
     await fireEvent.press(screen.getByRole("radio", { name: /^QR/ }));
-    expect(screen.queryByRole("switch", { name: "Pide factura" })).toBeNull();
+    expect(screen.getByRole("switch", { name: "Pide factura" })).toHaveProp("accessibilityState", {
+      checked: true,
+    });
   });
 
   it("titles the days «Empieza» and notes the current Plan's end on a renewal", async () => {

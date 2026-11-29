@@ -17,6 +17,11 @@ import {
   type EquipmentStockView,
 } from './equipment-stock-records';
 import { compareEquipmentTypes } from './equipment-types';
+import { notifyEquipmentIssueReported } from './equipment-issue-notice';
+import {
+  recordNotification as defaultNotificationRecorder,
+  type NotificationRecorder,
+} from '../../notifications/prisma-notification-store';
 
 export type { EquipmentStockView } from './equipment-stock-records';
 
@@ -62,7 +67,7 @@ export const listBranchStocks = async (
 // Administrator and the Coordinator like the numbered units (ADR-0106).
 export const createPrismaEquipmentStocks = (
   prisma: PrismaClient,
-  dependencies: { now: () => Date },
+  dependencies: { now: () => Date; record?: NotificationRecorder },
 ) => ({
   listStocks: async (
     query: { branchId: string },
@@ -103,7 +108,18 @@ export const createPrismaEquipmentStocks = (
     return prisma
       .$transaction(async (transaction) => {
         await requireActiveBranch(transaction, input.branchId);
-        return recordStockDamage(transaction, input, actor, dependencies.now());
+        const issue = await recordStockDamage(
+          transaction,
+          input,
+          actor,
+          dependencies.now(),
+        );
+        await notifyEquipmentIssueReported(
+          transaction,
+          issue.id,
+          dependencies.record ?? defaultNotificationRecorder,
+        );
+        return issue;
       })
       .catch(translateEquipmentError);
   },

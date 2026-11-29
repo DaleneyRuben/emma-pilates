@@ -9,6 +9,7 @@ import { ClassRow, ExceptionPill } from "@pilates/mobile-core";
 export function SessionRow({
   accessibilityLabel,
   exception,
+  note,
   onPress,
   places,
   standalone = false,
@@ -19,6 +20,8 @@ export function SessionRow({
 }: {
   accessibilityLabel?: string;
   exception?: string;
+  /** «Quedan 3 lugares» on its own line (test session, item 4). */
+  note?: string;
   onPress?: () => void;
   places?: string;
   standalone?: boolean;
@@ -32,6 +35,7 @@ export function SessionRow({
       accessibilityLabel={accessibilityLabel}
       detail={subtitle}
       end={exception === undefined ? undefined : <ExceptionPill>{exception}</ExceptionPill>}
+      note={note}
       onPress={onPress}
       places={places}
       standalone={standalone}

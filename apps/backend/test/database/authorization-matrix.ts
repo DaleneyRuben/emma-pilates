@@ -3,7 +3,9 @@ import { campaignAuthorizationRows } from './campaign-authorization';
 import { catalogAuthorizationRows } from './catalog-authorization';
 import { equipmentAuthorizationRows } from './equipment-authorization';
 import { evaluationAuthorizationRows } from './evaluation-authorization';
+import { invoiceDataAuthorizationRows } from './invoice-data-authorization';
 import { payoutQrAuthorizationRows } from './payout-qr-authorization';
+import { staffPayAuthorizationRows } from './staff-pay-authorization';
 import { payStatementAuthorizationRows } from './pay-statement-authorization';
 import { scheduleAuthorizationRows } from './schedule-authorization';
 import { studioFactsAuthorizationRows } from './studio-facts-authorization';
@@ -462,6 +464,8 @@ export const authorizationMatrix: Record<string, MatrixRow> = {
   ...staffPhotoAuthorizationRows(),
   ...walkthroughAuthorizationRows(),
   ...payoutQrAuthorizationRows(),
+  ...staffPayAuthorizationRows(),
+  ...invoiceDataAuthorizationRows(),
 };
 
 /** A concrete address for a templated path. */

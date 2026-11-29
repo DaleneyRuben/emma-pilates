@@ -1,4 +1,4 @@
-# Critical journey: the Administrator lands on Pagos pendientes and opens the
+# Critical journey: the Administrator lands on her home («Hoy», E-D01) and opens the
 # Session cancellation search without changing anything.
 appId: ${APP_ID}
 env:
@@ -6,7 +6,8 @@ env:
 ---
 - runFlow: subflows/login.yaml
 - extendedWaitUntil:
-    visible: "Pagos pendientes"
+    visible:
+      id: "administrator-home-salaries"
     timeout: 30000
 - runFlow: subflows/park-dev-gear.yaml
 - extendedWaitUntil:
@@ -14,8 +15,15 @@ env:
       text: "Por confirmar.*|Todo al día.*"
     timeout: 20000
 - takeScreenshot: staff-admin-payments
+# E-D01: «Cancelar una clase» lives in Horario only.
 - tapOn:
-    id: "pending-payments-cancel-class"
+    id: "tab-schedule"
+- extendedWaitUntil:
+    visible:
+      id: "schedule-cancel-class"
+    timeout: 20000
+- tapOn:
+    id: "schedule-cancel-class"
 - extendedWaitUntil:
     visible:
       text: "Sucursal: .*"

@@ -62,6 +62,13 @@ env:
 - tapOn:
     text: "Close"
     optional: true
+# E-D01: the payments to confirm open from the home's «Por confirmar» block.
+- extendedWaitUntil:
+    visible:
+      id: "administrator-home-to-confirm"
+    timeout: 30000
+- tapOn:
+    id: "administrator-home-to-confirm"
 - extendedWaitUntil:
     visible:
       id: "pending-payment-${PAYMENT_ID}"

@@ -18,6 +18,7 @@ export type BackOfficeErrorCode =
   | 'pay_statement_not_found'
   | 'pay_statement_month_open'
   | 'pay_statement_period_overlaps'
+  | 'pay_statement_already_paid'
   | 'expense_not_found'
   | 'expense_voided'
   | 'expense_category_not_found'
@@ -41,8 +42,11 @@ export type BackOfficeErrorCode =
   | 'equipment_damage_exceeds_usable'
   | 'payout_qr_not_ready'
   | 'payout_qr_not_found'
-  | 'payout_qr_expired'
-  | 'payout_qr_valid_until_invalid';
+  | 'payout_qr_problem_reported'
+  | 'payout_qr_problem_reason_invalid'
+  | 'payout_qr_valid_until_invalid'
+  | 'staff_salary_not_applicable'
+  | 'staff_salary_month_past';
 
 const statuses: Record<BackOfficeErrorCode, number> = {
   back_office_access_denied: 403,
@@ -62,6 +66,7 @@ const statuses: Record<BackOfficeErrorCode, number> = {
   pay_statement_not_found: 404,
   pay_statement_month_open: 409,
   pay_statement_period_overlaps: 409,
+  pay_statement_already_paid: 409,
   expense_not_found: 404,
   expense_voided: 409,
   expense_category_not_found: 404,
@@ -85,8 +90,11 @@ const statuses: Record<BackOfficeErrorCode, number> = {
   equipment_damage_exceeds_usable: 409,
   payout_qr_not_ready: 409,
   payout_qr_not_found: 404,
-  payout_qr_expired: 409,
+  payout_qr_problem_reported: 409,
+  payout_qr_problem_reason_invalid: 400,
   payout_qr_valid_until_invalid: 400,
+  staff_salary_not_applicable: 409,
+  staff_salary_month_past: 400,
 };
 
 export class BackOfficeError extends Error {

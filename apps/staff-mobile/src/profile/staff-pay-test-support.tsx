@@ -86,3 +86,16 @@ export async function openStatement(label: string, pay: PayRoutes = {}) {
   await waitFor(() => expect(screen.getByTestId("pay-statement")).toBeOnTheScreen());
   return screen;
 }
+
+/**
+ * The fixtures' November is still running: a period over but not approved
+ * reads «Cerrada» (test session, item 12), so these specs pin the day.
+ */
+export function pinPayDay(day = "2026-11-20") {
+  beforeEach(() => {
+    jest.useFakeTimers({ now: new Date(`${day}T15:00:00.000Z`), advanceTimers: true });
+  });
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+}

@@ -14,6 +14,7 @@ import {
   rosa,
   Screen,
   ScreenTopBar,
+  SectionTitle,
   spacing,
   SplitPanels,
   surfaces,
@@ -28,6 +29,7 @@ import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useClientFetcher } from "../client-fetcher";
 import { ProfileRowCard } from "../profile/profile-rows";
 import { InvoicePanel } from "./invoice-panel";
+import { InvoiceProfileCard } from "./invoice-profile-card";
 import { invoiceDate, InvoiceState, invoiceStateLabel } from "./invoice-parts";
 
 type InvoicesNavigation = {
@@ -101,8 +103,16 @@ export function MyInvoicesScreen() {
   const items = list.data.data.items;
   // An invoice a refresh no longer lists is not shown.
   const shownId = items.some((invoice) => invoice.paymentId === selectedId) ? selectedId : null;
+  // C17 (follow-up 294 §3): her saved data heads the screen, the list under «Tus facturas».
+  const profile = (
+    <>
+      <InvoiceProfileCard />
+      <SectionTitle>Tus facturas</SectionTitle>
+    </>
+  );
   const rows = (
     <>
+      {profile}
       <ProfileRowCard>
         {items.map((invoice) => (
           <InvoiceRow
@@ -130,11 +140,14 @@ export function MyInvoicesScreen() {
     <Screen style={styles.screen}>
       {header}
       {items.length === 0 ? (
-        <EmptyState
-          icon="receipt"
-          message="Cuando pidas factura al pagar, el estudio la sube aquí y te avisamos."
-          title="Aún no tienes facturas"
-        />
+        <ScrollView contentContainerStyle={styles.emptyContent} refreshControl={refreshControl}>
+          {profile}
+          <EmptyState
+            icon="receipt"
+            message="Cuando pidas factura al pagar, el estudio la sube aquí y te avisamos."
+            title="Aún no tienes facturas"
+          />
+        </ScrollView>
       ) : wide ? (
         // 17T (the S04 split): the list in the 392 pt panel, the chosen invoice beside it.
         <SplitPanels
@@ -156,6 +169,7 @@ export function MyInvoicesScreen() {
 
 const styles = StyleSheet.create({
   content: { gap: spacing.md, paddingBottom: spacing.xl, paddingTop: spacing.xs },
+  emptyContent: { flexGrow: 1, gap: spacing.md, paddingBottom: spacing.xl, paddingTop: spacing.xs },
   disc: {
     alignItems: "center",
     backgroundColor: rosa[50],
