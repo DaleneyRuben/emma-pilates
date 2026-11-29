@@ -35,6 +35,7 @@ Cada tablero pasa por las nueve preguntas de `design/system/SYS-rediseno-4-regla
 | Lote | Tablero | Pregunta | Por qué |
 |---|---|---|---|
 | 1 | `E-I06` Tomar asistencia · falta marcar | 2 · un botón sólido | El estado dibujado tiene «Guardar asistencia» desactivado, así que no hay botón sólido. Es lo que hace el código mientras falta marcar a alguien. |
+| 1 | `C03`, `C05`, `C18`, `E-D01`, `E-D02a`, `E-I01` y sus versiones de tablet `05T`, `18T`, `E-D01T`, `E-I01T` | 2 · un botón sólido | Son pantallas de lista o de menú sin una acción principal en el código: no llevan botón sólido. La regla se lee «uno como máximo»; así lo mide el revisor. |
 | 1 | `C02`, `C02p`, `C03`, `C05`, `C18` y sus versiones de tablet | 8 · el texto coincide con el código | Llevan a propósito las palabras de la opción 3 donde difieren del código. Ver «Decisiones abiertas». |
 | 1 | Todos | 9 · texto ampliado | No se dibujó ningún tablero con texto ampliado al 200 %; las filas crecen en alto por construcción, pero no está comprobado. |
 
@@ -68,6 +69,11 @@ Los tableros de referencia siguen a la opción 3 porque es lo que se aprobó. Si
 | C18 Perfil | «3 sin leer» como etiqueta | Texto en negrita, sin forma de etiqueta |
 | 02T Inicio en tablet | Lista «Tus próximas clases» | No existe; en su lugar van el botón, las promociones y los accesos |
 | 05T Mis reservas en tablet | Próximas e Historial lado a lado, sin selector | Selector «Próximas / Historial» en la fila del título y las reservas en dos columnas |
+| C05, 05T Mis reservas | Rótulo «Después» sobre las reservas siguientes | No hay rótulo; las reservas van una tras otra |
+| 05T Mis reservas en tablet | Etiquetas «Asististe» y «Cancelada» y enlace «Ver todo el historial» en la columna Historial | El historial es la otra opción del selector; sus textos se dibujan con el código en el lote 3 |
+| 03T Reservar en tablet | «1 lugar» en la lista y «1 de 8 libres» en el detalle | El detalle usa las palabras del código; la lista, las de la opción 3 |
+| E-D02a, E-D02aT Pagos pendientes | Rótulo «Por revisar» con «3 pagos» sobre la lista | La lista no tiene rótulo |
+| E-I01, E-I01T Mi agenda | Cupo como «8 de 8», «3 de 8» (texto del código) | Es una fracción, que la regla 17 pide evitar; la opción 3 la mantiene para el equipo |
 | E-I01 Mi agenda | Enlace «Ver la lista» en la tarjeta | La tarjeta entera abre la lista |
 | E-I06 Tomar asistencia | Título «Asistencia» y volver con «Agenda» | La pantalla no tiene título; «Asistencia» es el rótulo de la lista |
 | E-D01 Hoy | Enlace «Revisar» en la tarjeta | La tarjeta entera abre Pagos pendientes |
@@ -84,6 +90,9 @@ Los tableros de referencia siguen a la opción 3 porque es lo que se aprobó. Si
 | Botón desactivado | Contorno punteado, con el motivo escrito al lado. |
 | Inicio de sesión | Sin encabezado del sistema: el logo ocupa su lugar. |
 | Barra de pestañas en tablet | Flotante y centrada, de 460 px, igual que en celular. El código de clientas usa hoy una barra blanca a todo el ancho con el icono al lado del texto. |
+| Encabezado del Inicio del equipo | Cápsula con el rol (y la fecha en la instructora), la campana junto al título y sin avatar, como en el código. El Inicio de clientas lleva la fecha, la campana y el avatar. La regla 1 pide campana y avatar en el Inicio de cada app. |
+| Etiqueta de estado | Rectángulo redondeado chico, distinto de la píldora de filtros y botones, para que no parezca tocable. Las que piden atención («1 lugar», «3 sin leer») usan el mismo relleno rosa profundo que «seleccionado». |
+| Degradado de la tarjeta principal | Empieza en #9C6864, un tono entre Palo de rosa y Rosa profundo que no está en la escala. Ningún texto se apoya en ese extremo. |
 | Roles con cinco pestañas (asistente, coordinadora) | La misma barra con cinco pestañas. El revisor acepta de tres a cuatro; se ajusta cuando se dibujen en el lote 6. |
 
 ### Estados del inventario que parecen un error del código
