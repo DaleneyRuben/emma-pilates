@@ -12,9 +12,9 @@ Cada fila es un estado visible distinto (carga, error, vacío, hoja, diálogo, a
 | App del equipo, celular | `staff/phone/` | 288 | completo |
 | App de clientas, tablet | `client/tablet/` | 32 | completo |
 | App del equipo, tablet | `staff/tablet/` | 69 | completo |
-| Web de administración | `web/` | 123 (parcial) | falta: Dinero, Informes, Estudio, Ajustes |
+| Web de administración | `web/` | 275 | completo |
 
-Total inventariado hasta ahora: **777**.
+Total inventariado hasta ahora: **929**.
 
 ## App de clientas, celular (`design/client/phone/`)
 
@@ -859,6 +859,161 @@ Code paths are relative to `apps/admin-web/src/`.
 | 122 | Comentarios | Error de carga | «No pudimos cargar los comentarios.» · «Reintentar» | feedback/feedback-page.tsx:92 | 1440 |
 | 123 | Comentarios · Comentario | El comentario ya no existe / sin permiso | «Este comentario ya no existe. Cierra el panel y vuelve a abrir la lista.» / «No tienes permiso para cambiar comentarios.» | feedback/feedback-panel.tsx:35,38 | 1440 |
 
-### Dinero, Informes, Estudio, Ajustes
+### Dinero, Informes, Estudio, Ajustes: 152
 
-Pendiente de inventariar.
+Paths are relative to `apps/admin-web/src/`. `bop` = `back-office/back-office-problems.ts`. `{…}` marks interpolated data.
+
+| # | Page | State to draw | Exact copy shown (Spanish, quoted from code) | Code path:line | width |
+|---|---|---|---|---|---|
+| 1 | Dinero · Pagos | Cargando la lista | «Cargando pagos…» | payments/payments-page.tsx:107 | 1440 |
+| 2 | Dinero · Pagos | Error al cargar la lista | «No pudimos cargar los pagos.» «Reintentar» | payments/payments-page.tsx:108; components/page/query-failure.tsx:35 | 1440 |
+| 3 | Dinero · Pagos | Búsqueda sin resultados | «No se encontró ningún pago.» «Revisa cómo escribiste el nombre de la clienta.» | payments/payments-page.tsx:57 | 1440 |
+| 4 | Dinero · Pagos | Filtro «Factura por subir» vacío | «No hay facturas pendientes.» «Cuando una venta con datos de factura se confirma, aparece aquí.» | payments/payments-page.tsx:61 | 1440 |
+| 5 | Dinero · Pagos | Filtros Confirmados / Rechazados / Anulados / Todos vacíos | «Todavía no hay pagos confirmados.» / «Todavía no hay pagos rechazados.» / «Todavía no hay ventas anuladas.» / «Todavía no hay pagos.» | payments/payments-page.tsx:47-50 | 1440 |
+| 6 | Dinero · Pagos | Error al exportar CSV | «No pudimos exportar los pagos. Inténtalo de nuevo.» | payments/payments-page.tsx:165 | 1440 |
+| 7 | Dinero · Pagos | Aviso tras confirmar un pago | «Pago de {clienta} confirmado: su plan {plan} empieza hoy.» / «Pago de {clienta} confirmado: plan siguiente programado desde el {día}.» | payments/payment-decision.tsx:119-120 | 1440 |
+| 8 | Dinero · Pagos | Aviso tras rechazar un pago | «Pago de {clienta} rechazado: le avisamos el motivo.» | payments/payment-decision.tsx:129 | 1440 |
+| 9 | Dinero · Pagos | Menú de una venta por revisar / con factura por subir | «Revisar comprobante» / «Subir factura» | payments/payment-row-menu.tsx:36, 14 | 1440 |
+| 10 | Dinero · Revisar pago | Panel cargando | «Cargando el pago…» | payments/payment-review-panel.tsx:146 | 1440 |
+| 11 | Dinero · Revisar pago | Panel: el pago ya no existe / no cargó | «Este pago ya no existe. Cierra el panel y vuelve a abrir la lista.» / «No pudimos cargar el pago.» «Reintentar» | payments/payment-review-panel.tsx:156, 161 | 1440 |
+| 12 | Dinero · Revisar pago | Otra persona ya lo decidió (sin botones, con Estado y Motivo) | «Otra persona ya decidió este pago.» | payments/payment-review-panel.tsx:106 | 1440 |
+| 13 | Dinero · Revisar pago | Rechazo al confirmar (aviso sobre los botones) | «No se puede confirmar: la clienta ya tiene un plan activo. Si el pago no corresponde, recházalo con el motivo.» / «No se puede confirmar: la clienta tiene una clase reservada con su acceso actual el día de inicio o después. Cancela esa clase o espera a que pase, y vuelve a confirmar.» / «No pudimos registrar la decisión. Inténtalo de nuevo.» / «No tienes permiso para decidir pagos.» | payments/payment-problems.ts:44, 15, 39, 10 | 1440 |
+| 14 | Dinero · Revisar pago | Plan siguiente (empieza más adelante) | «Plan siguiente» «Empieza el {día}» / «Empieza» «{día}» | payments/payment-review-panel.tsx:56, 58 | 1440 |
+| 15 | Dinero · Revisar pago | Sin datos de factura | «Sin factura» «No la pidió» | payments/payment-review-panel.tsx:69 | 1440 |
+| 16 | Dinero · Revisar pago | Comprobante ausente / no se pudo mostrar | «Todavía no hay comprobante.» / «El comprobante ya no está disponible.» / «No pudimos mostrar el comprobante.» «Reintentar» | payments/receipt-viewer.tsx:47, 48, 62 | 1440 |
+| 17 | Dinero · Rechazar | Motivo fuera de límite | «Escribe hasta 300 caracteres.» / «Escribe un motivo de 1 a 300 caracteres.» | payments/payment-decision.tsx:44; payments/payment-problems.ts:31 | 1440 |
+| 18 | Dinero · Anular venta | Rechazo dentro del diálogo | «Esta venta ya fue anulada.» / «Solo se puede anular una venta confirmada.» / «Escribe el motivo de la anulación.» / «No pudimos anular la venta. Inténtalo de nuevo.» | payments/void-sale-dialog.tsx:15-17, 60 | 1440 |
+| 19 | Dinero · Factura | Panel cargando / el pago ya no existe | «Cargando el pago…» / «Este pago ya no existe. Cierra el panel y vuelve a abrir la lista.» | payments/invoice-panel.tsx:115, 125 | 1440 |
+| 20 | Dinero · Factura | La clienta no pidió factura | «Sin factura» «La clienta no la pidió al pagar.» | payments/invoice-panel.tsx:69-70 | 1440 |
+| 21 | Dinero · Factura | Pago anulado | «Estado» «Anulado»; «Pago anulado» | payments/invoice-panel.tsx:63, 25 | 1440 |
+| 22 | Dinero · Factura | Emitida sin archivo (panel y celda de la lista) | «Emitida» «sin archivo» | payments/invoice-panel.tsx:34; payments/invoice-cell.tsx:42 | 1440 |
+| 23 | Dinero · Factura | Subiendo el archivo (nombre + barra) | aria «Subiendo la factura» | payments/invoice-upload-field.tsx:101 | 1440 |
+| 24 | Dinero · Factura | Archivo no válido / fallo al subir | «No se subió»; «Este archivo no sirve. Sube un PDF, JPG o PNG de hasta 10 MB.» / «No pudimos subir la factura. Revisa tu conexión e inténtalo de nuevo.» / «La factura está tardando en procesarse. Espera un momento e inténtalo de nuevo.»; «Elegir otro archivo» «Reintentar» | payments/invoice-upload-field.tsx:107, 165; api/upload-image.ts:120, 126, 128 | 1440 |
+| 25 | Dinero · Factura | Conflicto al subir | «Este pago fue anulado y ya no recibe factura.» / «Este pago todavía no está confirmado.» / «La clienta no pidió factura en este pago.» | payments/invoice-upload-field.tsx:18-20 | 1440 |
+| 26 | Dinero · Factura | Reemplazar (zona de subida con vuelta atrás) | «Volver a la factura actual» | payments/invoice-upload-field.tsx:182 | 1440 |
+| 27 | Dinero · Factura | Error al quitar la factura | «No pudimos quitar la factura. Inténtalo de nuevo.» | payments/invoice-file-card.tsx:80 | 1440 |
+| 28 | Dinero · Caja | Cargando | «Cargando cierres de caja…» | back-office/cash-close/cash-closes-page.tsx:77 | 1440 |
+| 29 | Dinero · Caja | Error al cargar | «No pudimos cargar los cierres de caja.» «Reintentar» | back-office/cash-close/cash-closes-page.tsx:81 | 1440 |
+| 30 | Dinero · Caja | Sin sucursales activas | «Todavía no hay sucursales activas.» | back-office/cash-close/cash-closes-page.tsx:125 | 1440 |
+| 31 | Dinero · Caja | Día con ventas anuladas / ajustado después del cierre | «Ventas anuladas (efectivo en caja): {Bs}» ; nota «Una venta registrada después del cierre cambió las ventas del día.» | back-office/cash-close/cash-close-columns.tsx:26, 21 | 1440 |
+| 32 | Dinero · Sueldos · Personal | Cargando | «Cargando los sueldos…» | back-office/payroll/staff-pay/staff-pay-view.tsx:47 | 1440 |
+| 33 | Dinero · Sueldos · Personal | Error al cargar | «No pudimos cargar los sueldos.» «Reintentar» | back-office/payroll/staff-pay/staff-pay-view.tsx:41 | 1440 |
+| 34 | Dinero · Sueldos · Personal | Mes sin nadie | «{mes}: nadie tiene un sueldo por pagar ni pagado.» | back-office/payroll/staff-pay/staff-pay-view.tsx:70 | 1440 |
+| 35 | Dinero · Sueldos · Pagar a {nombre} | Errores de validación | «Escribe un monto como 450,00.» / «El monto debe ser mayor a cero.» / «Elige la fecha del pago.» / «La fecha no puede ser posterior a hoy.» | back-office/payroll/staff-pay/pay-staff-panel.tsx:48, 49, 51, 155 | 1440 |
+| 36 | Dinero · Sueldos · Pagar a {nombre} | Rechazo del servidor | «Todavía no se puede pagar: su sueldo se paga desde el {fecha}.» / «Este sueldo ya estaba pagado. Cierra y mira Pagado.» / «Sube el comprobante del pago para guardarlo.» / «No pudimos usar ese comprobante. Súbelo de nuevo.» | back-office/payroll/staff-pay/pay-staff-panel.tsx:60, 64; bop:61, 58 | 1440 |
+| 37 | Dinero · Sueldos (Pagar / Registrar / Aprobar) | Comprobante subiéndose | «Subiendo el comprobante…» | back-office/payroll/salary-receipt-field.tsx:117 | 1440 |
+| 38 | Dinero · Sueldos (Pagar / Registrar) | QR de cobro no cargó | «No pudimos cargar su QR de cobro.» | back-office/payroll/payout-qr/payout-qr-slot.tsx:81 | 1440 |
+| 39 | Dinero · Avisar que el QR tiene un problema | Error al avisar | «No pudimos avisarle. Inténtalo de nuevo.» | back-office/payroll/payout-qr/payout-qr-report-panel.tsx:54 | 1440 |
+| 40 | Dinero · Sueldos · Personal | Vista principal a 420 px (solo existe la de «Por aprobar») | «Todo el personal del mes en un solo lugar: lo que se le debe a cada una y lo que ya pagaste.» | back-office/payroll/pay-statements-page.tsx:94 | 420 |
+| 41 | Dinero · Sueldos · Otro período | Cargando | «Cargando los pagos…» | back-office/payroll/pay-statements-page.tsx:137 | 1440 |
+| 42 | Dinero · Sueldos · Otro período | Error al cargar | «No pudimos cargar los pagos.» «Reintentar» | back-office/payroll/pay-statements-page.tsx:133 | 1440 |
+| 43 | Dinero · Sueldos · Otro período | Período sin pagos calculados | «{período}: sin pagos calculados.» | back-office/payroll/pay-statements-page.tsx:141 | 1440 |
+| 44 | Dinero · Sueldos · Otro período | Fechas al revés | «La fecha final no puede ser anterior a la inicial.» | back-office/payroll/pay-period-picker.tsx:159 | 1440 |
+| 45 | Dinero · Sueldos · Otro período | Aviso tras «Volver a calcular» | «{…} Ningún sueldo cambió.» / «{…} Cambió {n} sueldos: {nombre} pasó de {Bs} a {Bs}; {nombre} ya no tiene sueldo.» | back-office/payroll/recalculation-summary.ts:54-55, 29, 35 | 1440 |
+| 46 | Dinero · Sueldos · Otro período | Error al volver a calcular | «No pudimos calcular el período.» | back-office/payroll/pay-statements-page.tsx:120 | 1440 |
+| 47 | Dinero · Aprobar sueldo | Rechazo dentro del diálogo | «Todavía no se puede aprobar: el período no terminó. Para pagarle antes a una instructora, elige Rango hasta ayer y vuelve a calcular.» / «No pudimos usar ese comprobante. Súbelo de nuevo.» / «Sube el comprobante para aprobar el pago.» / «No pudimos aprobar el pago.» | back-office/payroll/approve-statement-dialog.tsx:28, 29, 30, 35 | 1440 |
+| 48 | Dinero · Sueldos · Pagados | Cargando | «Cargando pagos…» | back-office/payroll/payroll-page.tsx:141 | 1440 |
+| 49 | Dinero · Sueldos · Pagados | Error al cargar | «No pudimos cargar la nómina.» «Reintentar» | back-office/payroll/payroll-page.tsx:142 | 1440 |
+| 50 | Dinero · Sueldos · Pagados | Vacío / filtro de persona vacío | «Todavía no hay pagos registrados.» / «No hay pagos registrados para esta persona.» | back-office/payroll/payroll-page.tsx:145-146 | 1440 |
+| 51 | Dinero · Sueldos · Pagados | Aviso tras registrar / corregir | «Pago de {Bs} a {nombre} registrado.» / «Guardamos la corrección del pago de {nombre}.» | back-office/payroll/salary-payment-panel.tsx:110, 128 | 1440 |
+| 52 | Dinero · Registrar pago | Lista de personas cargando / con error | «Cargando al personal…» / «No pudimos cargar al personal» | back-office/payroll/salary-payment-panel.tsx:155, 157 | 1440 |
+| 53 | Dinero · Registrar / Editar pago | Rechazo del servidor y límites | «El monto debe ser mayor a cero.» / «La fecha no puede ser posterior a hoy.» / «Esta persona ya no está en el personal. Elige otra.» / «Este pago ya no existe. Cierra el panel y vuelve a abrir la lista.» / «Sube el comprobante del pago para guardarlo.» / «No pudimos guardar. Inténtalo de nuevo.» | back-office/payroll/salary-payment-panel.tsx:48, 200; bop:55, 65, 61, 13 | 1440 |
+| 54 | Dinero · Gastos | Cargando | «Cargando gastos…» | back-office/expenses/expenses-page.tsx:161 | 1440 |
+| 55 | Dinero · Gastos | Error al cargar | «No pudimos cargar los gastos.» «Reintentar» | back-office/expenses/expenses-page.tsx:162 | 1440 |
+| 56 | Dinero · Gastos | Sin sucursales activas | «Todavía no hay sucursales activas. Crea una en Sucursales para registrar sus gastos.» | back-office/expenses/expenses-page.tsx:261 | 1440 |
+| 57 | Dinero · Gastos | Filtro de categoría vacío | «No hay gastos de esta categoría en {mes}.» | back-office/expenses/expenses-page.tsx:135 | 1440 |
+| 58 | Dinero · Gastos borrados del mes | Ninguno borrado | «No hay gastos borrados en {mes}.» | back-office/expenses/expenses-page.tsx:132 | 1440 |
+| 59 | Dinero · Gastos | Total del mes cargando / con error | «Sumando el mes…» / «No pudimos cargar el total del mes.» «Reintentar» | back-office/expenses/expense-month-totals.tsx:47, 51 | 1440 |
+| 60 | Dinero · Gastos | Aviso tras registrar / corregir / eliminar | «Gasto de {Bs} en {categoría} registrado en {sucursal}.» / «Guardamos la corrección del gasto de {categoría}.» / «Eliminamos el gasto de {…}» | back-office/expenses/expense-panel.tsx:114, 133; back-office/expenses/expense-void-action.tsx:37 | 1440 |
+| 61 | Dinero · Nuevo gasto | Categorías cargando / ninguna / con error | «Cargando categorías…» / «Todavía no hay categorías: crea la primera.» / «No pudimos cargar las categorías.» | back-office/expenses/expense-panel.tsx:165, 177, 179 | 1440 |
+| 62 | Dinero · Nuevo / Editar gasto | Rechazo del servidor y límites | «El monto debe ser mayor a cero.» / «Escribe hasta 120 caracteres.» / «La fecha no puede ser posterior a hoy.» / «Esta sucursal está archivada: ya no recibe registros nuevos.» / «Este gasto ya no existe. Cierra el panel y vuelve a abrir la lista.» / «Este gasto ya fue eliminado. Cierra el panel y vuelve a abrir la lista.» / «Esa categoría ya no existe. Elige otra.» | back-office/expenses/expense-panel.tsx:49, 53, 250; bop:25, 69, 73, 77 | 1440 |
+| 63 | Dinero · Eliminar gasto | Error dentro del diálogo | «Este gasto ya fue eliminado. Cierra el panel y vuelve a abrir la lista.» / «No pudimos guardar. Inténtalo de nuevo.» | back-office/expenses/expense-void-action.tsx:82; bop:73, 13 | 1440 |
+| 64 | Dinero · Editar categorías | Cargando / error / sin categorías | «Cargando categorías…» / «No pudimos cargar las categorías.» / «Todavía no hay categorías. Agrega la primera abajo.» | back-office/expenses/categories-page.tsx:93, 97, 104 | 1440 |
+| 65 | Dinero · Editar categorías | Aviso de categoría eliminada | «Categoría «{nombre}» eliminada.» | back-office/expenses/categories-page.tsx:77 | 1440 |
+| 66 | Dinero · Editar categorías | Rechazos y validación | «Escribe el nombre.» / «Ya existe una categoría con ese nombre.» / «No puedes eliminarla: un gasto la usa.» | back-office/expenses/category-adder.tsx:21; bop:81, 84 | 1440 |
+| 67 | Estudio · Personal | Cargando | «Cargando al personal…» | people/staff/staff-page.tsx:110 | 1440 |
+| 68 | Estudio · Personal | Error al cargar | «No pudimos cargar al personal.» «Reintentar» | people/staff/staff-page.tsx:111 | 1440 |
+| 69 | Estudio · Personal | Filtro de rol vacío | «No hay miembros con este rol.» | people/staff/staff-page.tsx:112 | 1440 |
+| 70 | Estudio · Personal | Fila con cambio de correo esperando | «Por confirmar: {correo}» | people/staff/staff-page.tsx:65 | 1440 |
+| 71 | Estudio · Personal (Coordinadora) | Lista sin «Nuevo miembro» y panel de solo lectura con el nombre como título | «Solo administración invita y cambia roles.» | people/staff/staff-page.tsx:109, 116; people/staff/staff-panel.tsx:174 | 1440 |
+| 72 | Estudio · Personal | Aviso de invitación enviada | «Invitación enviada a {correo}: tiene 7 días para activar su cuenta.» | people/staff/staff-panel.tsx:82 | 1440 |
+| 73 | Estudio · Personal | Aviso: ya tenía invitación pendiente | «{nombre} ya tenía una invitación pendiente. La abrimos y enviamos un enlace nuevo; su rol, su género y sus sucursales no cambiaron.» | people/staff/staff-panel.tsx:81 | 1440 |
+| 74 | Estudio · Nuevo miembro | Límite de correos al invitar | «Enviaste muchos correos en poco tiempo. Espera un momento para enviar otro; los enlaces que ya enviaste siguen sirviendo.» «Podrás intentarlo en {…}» | people/staff/staff-problems.ts:73; people/staff/staff-panel.tsx:107 | 1440 |
+| 75 | Estudio · Nuevo / Editar miembro | Rechazo del servidor | «Este correo ya pertenece a otra cuenta.» / «Este correo pertenece a una cuenta de clienta. No se creó ni se cambió nada; usa otro correo.» / «Ya usa este correo.» / «Elige sucursales activas; administración no lleva sucursales.» / «Todavía tiene clases próximas o un horario semanal en esas sucursales. Cámbiale la instructora desde Horario y vuelve a intentarlo.» / «Es la última cuenta de administración activa: no puede cambiar de rol ni desactivarse.» / «No puedes cambiar tu propio rol ni desactivar tu cuenta.» / «Esta cuenta ya está desactivada.» / «Este miembro ya no existe. Cierra el panel y vuelve a abrir la lista.» / «No tienes permiso para cambiar al personal.» / «No pudimos guardar. Inténtalo de nuevo.» | people/staff/staff-problems.ts:12, 17, 21, 25, 33, 37, 40, 43, 50, 53, 83 | 1440 |
+| 76 | Estudio · Nuevo / Editar miembro | Sin sucursal elegida | «Elige al menos una sucursal.» | people/staff/staff-form-schema.ts:38, 52 | 1440 |
+| 77 | Estudio · Nuevo / Editar miembro | Rol Administradora (sucursales implícitas) | «Todas las sucursales (implícito por el rol)» | people/staff/staff-role-fields.tsx:109 | 1440 |
+| 78 | Estudio · Nuevo / Editar miembro | Sucursales cargando / con error | «Cargando sucursales…» / «No pudimos cargar las sucursales.» | people/staff/staff-role-fields.tsx:120, 124; people/staff/staff-branch-form.tsx:39, 44 | 1440 |
+| 79 | Estudio · Personal | Aviso de cambios guardados | «Guardamos los cambios de {nombre}.» / «Guardamos las sucursales de {nombre}.» | people/staff/staff-edit-form.tsx:162; people/staff/staff-branch-form.tsx:87 | 1440 |
+| 80 | Estudio · Editar miembro | Guardado a medias | «Guardamos el nombre, el teléfono, el rol y las sucursales, pero no el correo.» / «Guardamos el nombre y el teléfono, pero no el resto. » | people/staff/staff-edit-form.tsx:181, 203 | 1440 |
+| 81 | Estudio · Personal | Aviso tras desactivar | «{nombre} ya no tiene acceso: cerramos todas sus sesiones.» | people/staff/staff-account-actions.tsx:29 | 1440 |
+| 82 | Estudio · Editar miembro · cambio de correo esperando | Enlace reenviado / cambio cancelado / límite de envío | «Enviamos otro enlace. Solo sirve el más reciente.» / «Cancelamos el cambio. {nombre} sigue entrando con {correo}.» / «Podrás enviarlo en {…}» | people/staff/staff-email-change.tsx:142; people/staff/staff-edit-form.tsx:258; people/staff/staff-email-limit.tsx:8 | 1440 |
+| 83 | Estudio · Invitación pendiente | Cambiar correo (campo abierto) | «Nuevo correo» «Los enlaces enviados a {correo} dejarán de funcionar; enviaremos uno nuevo de 7 días.» «Guardar correo» | people/staff/staff-pending-invitation.tsx:98, 107, 144 | 1440 |
+| 84 | Estudio · Invitación pendiente | Enlace vencido | «El último enlace ya no es válido; envía uno nuevo.» | people/staff/staff-pending-invitation.tsx:128 | 1440 |
+| 85 | Estudio · Invitación pendiente | Enlace reenviado / invitación cancelada / rechazos | «Enviamos un enlace nuevo a {correo}.» / «Cancelamos la invitación de {nombre}.» / «Esta persona ya activó su cuenta; no hace falta otro enlace.» | people/staff/staff-pending-invitation.tsx:59, 198; people/staff/staff-problems.ts:46 | 1440 |
+| 86 | Estudio · Editar miembro | Foto subiendo / quitando / con error | «Subiendo foto…» / «Quitando foto…» / «Elige una foto JPG, PNG o WebP de hasta 5 MB.» / «No pudimos subir la foto. Inténtalo de nuevo.» / «No pudimos quitar la foto. Inténtalo de nuevo.» | people/staff/staff-photo-block.tsx:10-11; people/staff/use-staff-photo.ts:19-21 | 1440 |
+| 87 | Estudio · Editar miembro · instructora | Código personal con error | «Ese código ya lo tiene otra clienta o instructora.» / «Ese código no está permitido.» / «Usa de 3 a 20 letras, números o guiones.» / «No pudimos guardar el código. Inténtalo de nuevo.» / «No pudimos leer su código personal.» | people/staff/use-referral-code-draft.ts:21-23, 29; people/staff/trainer-referral-code-field.tsx:18 | 1440 |
+| 88 | Estudio · Editar miembro · sueldo | Todavía sin sueldo | «Todavía no tiene sueldo mensual. Escríbelo para que Sueldos › Personal calcule lo que se le debe.» / «Todavía no tiene sueldo base. …» / «Todavía no tiene pago por evaluación. …» | people/staff/salary/staff-salary-section.tsx:36, 44, 50, 188 | 1440 |
+| 89 | Estudio · Editar miembro · sueldo | Errores del sueldo | «Escribe un monto mayor a cero, como 2.800,00.» / «Elige este mes o uno posterior.» / «Este rol no tiene sueldo en el sistema.» / «No pudimos guardar el sueldo. Inténtalo de nuevo.» / «No pudimos leer su sueldo.» | people/staff/salary/use-staff-salary-draft.ts:67, 31, 32, 37; people/staff/salary/staff-salary-section.tsx:147 | 1440 |
+| 90 | Estudio · Insumos · Stock | Cargando | «Cargando insumos…» | back-office/supplies/supplies-page.tsx:149 | 1440 |
+| 91 | Estudio · Insumos · Stock | Error al cargar | «No pudimos cargar los insumos.» «Reintentar» | back-office/supplies/supplies-page.tsx:150 | 1440 |
+| 92 | Estudio · Insumos · Stock | Sin sucursales activas | «Todavía no hay sucursales activas. Crea una en Sucursales para llevar sus insumos.» | back-office/supplies/supplies-page.tsx:188 | 1440 |
+| 93 | Estudio · Insumos · Stock (Coordinadora) | Sin «Nuevo insumo», filas que no se abren, vacío sin la segunda línea | «Todavía no hay insumos en esta sucursal.» (sin «Crea el primero con «Nuevo insumo».») | back-office/supplies/supplies-page.tsx:142, 148, 161, 126-127 | 1440 |
+| 94 | Estudio · Insumos · Stock | Avisos tras crear / guardar / archivar / retiro / reposición | «Insumo «{nombre}» creado con {n}» / «Guardamos los cambios de {nombre}.» / «{nombre} se archivó: sus retiros siguen en el historial.» / «Retiro registrado: quedan {…}» / «Reposición registrada: ahora hay {n} de {nombre}.» | back-office/supplies/supply-panel.tsx:90, 106, 118; back-office/supplies/movement-panel.tsx:46, 51 | 1440 |
+| 95 | Estudio · Nuevo / Editar insumo | Rechazo del servidor | «Ya hay un insumo activo con ese nombre en esta sucursal.» / «Este insumo ya no existe. Cierra el panel para ver la lista actual.» / «Este insumo ya está archivado. Cierra el panel para ver la lista actual.» | bop:33, 29, 37 | 1440 |
+| 96 | Estudio · Registrar retiro / reposición | Faltan datos | «Elige un insumo.» / «Escribe un número entero desde 1.» | back-office/supplies/movement-panel.tsx:63, 67 | 1440 |
+| 97 | Estudio · Registrar retiro / reposición | Lista de insumos cargando / vacía / con error | «Cargando insumos…» / «No hay insumos en esta sucursal.» / «No pudimos cargar los insumos. Cierra el panel e inténtalo de nuevo.» | back-office/supplies/movement-panel.tsx:181, 193, 195 | 1440 |
+| 98 | Estudio · Insumos · Movimientos | Cargando | «Cargando movimientos…» | back-office/supplies/withdrawals-page.tsx:189 | 1440 |
+| 99 | Estudio · Insumos · Movimientos | Error al cargar | «No pudimos cargar los movimientos.» «Reintentar» | back-office/supplies/withdrawals-page.tsx:193 | 1440 |
+| 100 | Estudio · Insumos · Movimientos | Sin sucursales activas | «Todavía no hay sucursales activas.» | back-office/supplies/withdrawals-page.tsx:260 | 1440 |
+| 101 | Estudio · Equipos | Cargando | «Cargando equipos…» | back-office/equipment/equipment-page.tsx:122 | 1440 |
+| 102 | Estudio · Equipos | Error al cargar | «No pudimos cargar los equipos.» «Reintentar» | back-office/equipment/equipment-page.tsx:118 | 1440 |
+| 103 | Estudio · Equipos | Sin sucursales activas | «Todavía no hay sucursales activas. Crea una en Sucursales para registrar sus equipos.» | back-office/equipment/equipment-page.tsx:202 | 1440 |
+| 104 | Estudio · Equipos (Coordinadora) | Sin «Nuevo tipo de equipo» ni «Editar tipo» | (mismos textos, sin esos dos botones) | back-office/equipment/equipment-page.tsx:57, 105, 128; back-office/equipment/equipment-type-detail.tsx:161 | 1440 |
+| 105 | Estudio · Equipos | Avisos tras cada acción | «Creamos el tipo {nombre}.» / «Guardamos el tipo {nombre}.» / «Quitamos el tipo {nombre}.» / «Agregamos {unidad}.» / «Registramos la falla de {equipo}.» / «Registramos {n dañados} en {tipo}.» / «{tipo}: ahora son {n}.» / «Dimos de baja {unidad}.» / «Marcamos resuelta la falla de {…}» | back-office/equipment/equipment-type-forms.tsx:116, 246, 258; equipment-forms.tsx:63, 165; equipment-stock-forms.tsx:110, 193; equipment-page.tsx:80; equipment-issues-card.tsx:90 | 1440 |
+| 106 | Estudio · Equipos · tipo abierto | Tipo sin unidades | «Sin unidades en esta sucursal.» | back-office/equipment/equipment-type-detail.tsx:59 | 1440 |
+| 107 | Estudio · Equipos · tipo abierto | Unidad con falla que sigue en uso | píldora «Con falla» | back-office/equipment/equipment-format.ts:122 | 1440 |
+| 108 | Estudio · Equipos · Fallas | Cargando / error / ninguna abierta | «Cargando fallas…» / «No pudimos cargar las fallas.» / «No hay fallas abiertas.» | back-office/equipment/equipment-issues-card.tsx:162, 168, 175 | 1440 |
+| 109 | Estudio · Equipos · Fallas resueltas | Lista con fallas resueltas y dadas de baja | «Reportó {nombre} · {fecha}» «Resuelta por {nombre} · {fecha}» / «Dada de baja por {nombre} · {fecha}» | back-office/equipment/equipment-issues-card.tsx:38, 42 | 1440 |
+| 110 | Estudio · Equipos · paneles | Rechazo del servidor | «Ese número ya está en uso en esta sucursal.» / «Este equipo ya no existe. Cierra el panel para ver la lista actual.» / «Este equipo ya se dio de baja. Cierra el panel para ver la lista actual.» / «Esta falla ya no existe. Vuelve a abrir la lista.» / «Esta falla ya estaba resuelta.» / «Ya hay un tipo con ese nombre.» / «Este tipo ya no existe. Cierra el panel para ver la lista actual.» | bop:87, 91, 95, 98, 101, 105, 112 | 1440 |
+| 111 | Estudio · Editar tipo | «Quitar tipo» bloqueado | «Primero da de baja sus unidades en todas las sucursales.» / «Primero deja su cantidad en 0 en todas las sucursales.» | back-office/equipment/equipment-format.ts:51-52 | 1440 |
+| 112 | Estudio · Registrar daño / Cambiar cantidad / Nuevo tipo | Cantidad no válida | «Solo hay {n} que se pueden usar.» / «Escribe una cantidad del 0 al 9999.» | back-office/equipment/equipment-stock-forms.tsx:138, 170; back-office/equipment/equipment-type-forms.tsx:99 | 1440 |
+| 113 | Informes · El mes | Indicadores cargando | «Cargando los indicadores…» | indicators/indicators-page.tsx:48 | 1440 |
+| 114 | Informes · El mes | Indicadores con error | «No pudimos cargar los indicadores.» «Reintentar» | indicators/indicators-page.tsx:42 | 1440 |
+| 115 | Informes · El mes · recomendaciones | Cargando / error / error al recalcular | «Cargando las recomendaciones…» / «No pudimos cargar las recomendaciones.» / «No pudimos recalcular las recomendaciones.» | recommendations/recommendations-page.tsx:238, 232, 227 | 1440 |
+| 116 | Informes · El mes · recomendaciones | Grupo sin pendientes | «Nada pendiente en este grupo.» | recommendations/recommendations-page.tsx:151 | 1440 |
+| 117 | Informes · El mes · recomendaciones Resueltas | Recomendación descartada (sin «Descartar») | píldora «Descartada» | recommendations/recommendations-page.tsx:23, 91 | 1440 |
+| 118 | Informes · El mes · Informe del mes | Cargando / error | «Cargando el informe…» / «No pudimos cargar el informe.» «Reintentar» | indicators/month-narrative.tsx:31, 23 | 1440 |
+| 119 | Informes · El mes · Informe del mes | Pregunta que falló | «No pudimos responder la pregunta.» | indicators/month-narrative.tsx:81 | 1440 |
+| 120 | Informes · El mes (Coordinadora) | Solo lectura: sin «Recalcular», sin «Descartar», sin Informe del mes si la API lo niega | (mismos textos, sin esos controles) | indicators/indicators-route.tsx:6; recommendations/recommendations-page.tsx:91, 215; indicators/month-narrative.tsx:18 | 1440 |
+| 121 | Informes · Dinero · Reporte | Cargando | «Cargando el reporte…» | report/report-page.tsx:182 | 1440 |
+| 122 | Informes · Dinero · Reporte | Error al cargar | «No pudimos cargar el reporte.» «Reintentar» | report/report-page.tsx:175 | 1440 |
+| 123 | Informes · Dinero · Reporte | Rango sin ingresos ni gastos | «Sin ingresos ni gastos en este rango.» | report/report-page.tsx:201 | 1440 |
+| 124 | Informes · Dinero · Reporte | Bloque de ventas anuladas | «Ventas anuladas» «Fuera de los totales. Una anulación corrige un error y no devuelve dinero.» | report/voided-sales.tsx:15, 17 | 1440 |
+| 125 | Informes · Dinero · Reporte | «Mes contra mes» con error | «No pudimos cargar la comparación con el mes anterior.» «Reintentar» | report/report-comparison.tsx:75 | 1440 |
+| 126 | Informes · Dinero · Reporte | Ingreso devengado cargando / con error | «Cargando el ingreso devengado…» / «No pudimos cargar el ingreso devengado.» | report/revenue-section.tsx:47, 41 | 1440 |
+| 127 | Informes · Dinero · Finanzas | Cargando / error | «Cargando las finanzas…» / «No pudimos cargar las finanzas.» «Reintentar» | report/finance-panel.tsx:143, 139 | 1440 |
+| 128 | Informes · Dinero · Finanzas | Con presupuesto cargado (tabla y punto de equilibrio calculado) | «Presupuesto frente a lo gastado» «Línea» «Presupuesto» «Gastado» «Total»; «Ingreso en caja que cubre el presupuesto y la nutricionista» | report/finance-panel.tsx:37, 42-44, 69, 174 | 1440 |
+| 129 | Informes · Dinero · Finanzas | Error al cargar el presupuesto de apertura | «No pudimos cargar el presupuesto.» | report/finance-panel.tsx:106 | 1440 |
+| 130 | Informes · Simulador | Sin permiso | «No tienes permiso para ver esta sección.» | simulator/simulator-page.tsx:164 | 1440 |
+| 131 | Ajustes · Tipos de clase | Cargando | «Cargando tipos de clase…» | catalog/class-types/class-types-page.tsx:76 | 1440 |
+| 132 | Ajustes · Tipos de clase | Error al cargar | «No pudimos cargar los tipos de clase.» «Reintentar» | catalog/class-types/class-types-page.tsx:77 | 1440 |
+| 133 | Ajustes · Nuevo / Editar tipo de clase | Rechazo del servidor y límite | «Ya existe un tipo de clase activo con ese nombre.» / «Entre 1 y 100 lugares.» / «Este tipo de clase ya no existe. Cierra el panel y vuelve a abrir la lista.» / «No tienes permiso para cambiar el catálogo.» / «No pudimos guardar. Inténtalo de nuevo.» | catalog/class-types/class-type-panel.tsx:104, 33, 50, 55, 45 | 1440 |
+| 134 | Ajustes · Planes | Cargando | «Cargando planes…» | catalog/plans/plans-page.tsx:93 | 1440 |
+| 135 | Ajustes · Planes | Error al cargar | «No pudimos cargar los planes.» «Reintentar» | catalog/plans/plans-page.tsx:94 | 1440 |
+| 136 | Ajustes · Planes | Filtro vacío | «No hay planes con este filtro.» | catalog/plans/plans-page.tsx:95 | 1440 |
+| 137 | Ajustes · Nuevo / Editar plan | Faltan datos | «Escribe el nombre.» / «Entre 1 y 1.000 clases.» / «Escribe un monto como 1.050,00.» / «El precio debe ser mayor a cero.» / «Un número desde 0.» | catalog/plans/plan-panel.tsx:38, 47, 35, 50, 52 | 1440 |
+| 138 | Ajustes · Nuevo / Editar plan | Rechazo del servidor | «Este plan ya no existe. Cierra el panel y vuelve a abrir la lista.» / «No tienes permiso para cambiar los planes.» / «No pudimos guardar. Inténtalo de nuevo.» | catalog/plans/plan-panel.tsx:62, 67, 59 | 1440 |
+| 139 | Ajustes · Sucursales | Cargando | «Cargando sucursales…» | catalog/branches/branches-page.tsx:60 | 1440 |
+| 140 | Ajustes · Sucursales | Error al cargar | «No pudimos cargar las sucursales.» «Reintentar» | catalog/branches/branches-page.tsx:61 | 1440 |
+| 141 | Ajustes · Sucursales | Filtro vacío | «No hay sucursales con este filtro.» | catalog/branches/branches-page.tsx:62 | 1440 |
+| 142 | Ajustes · Sucursales | Filtro de estado y sucursal archivada en la lista | chips «Activas» «Archivadas» «Todas»; píldora «Archivada» | catalog/branches/branches-page.tsx:16-18, 33 | 1440 |
+| 143 | Ajustes · Nueva / Editar sucursal | Faltan datos | «Escribe el nombre.» / «Escribe la dirección.» | catalog/branches/branch-panel.tsx:29-30 | 1440 |
+| 144 | Ajustes · Editar sucursal | No se puede archivar / otros rechazos | «No puedes archivarla: tiene clases programadas o un horario semanal vigente.» / «Esta sucursal ya no existe. Cierra el panel y vuelve a abrir la lista.» / «No tienes permiso para cambiar sucursales.» / «No pudimos guardar. Inténtalo de nuevo.» | catalog/branches/branch-panel.tsx:39, 41, 46, 36 | 1440 |
+| 145 | Ajustes · Reglas del estudio | Cargando | «Cargando las reglas…» | studio-rules/studio-rules-page.tsx:80 | 1440 |
+| 146 | Ajustes · Reglas del estudio | Error al cargar | «No pudimos cargar las reglas del estudio.» «Reintentar» | studio-rules/studio-rules-page.tsx:84 | 1440 |
+| 147 | Ajustes · Reglas del estudio (Coordinadora) | Solo lectura | «Reglas configurables» «{Versión …}. Solo administración las cambia.»; «Con precio · el monto y el pago a la nutricionista los ve la administración»; «Todavía sin fecha» | studio-rules/studio-rules-page.tsx:62, 111-112; studio-rules/studio-rules-format.ts:28, 78 | 1440 |
+| 148 | Ajustes · Reglas del estudio | Error al guardar | «No pudimos guardar. Inténtalo de nuevo.» / «No tienes permiso para cambiar las reglas del estudio.» / «Revisa los datos: hay un valor que no es válido.» | studio-rules/studio-rules-form.tsx:43, 49, 47 | 1440 |
+| 149 | Ajustes · QR del estudio | Error al cargar | «No pudimos cargar el QR del estudio.» «Reintentar» | studio-qr/studio-qr-page.tsx:73 | 1440 |
+| 150 | Ajustes · QR del estudio | La imagen no se pudo mostrar | «No pudimos mostrar el QR.» | studio-qr/studio-qr-page.tsx:37 | 1440 |
+| 151 | Ajustes · QR del estudio | Todavía con el QR de prueba | «Es el QR de prueba del servidor» | studio-qr/studio-qr-page.tsx:21 | 1440 |
+| 152 | Ajustes · QR del estudio | Imagen muy grande / fallo al subir | «La imagen es muy grande. Elige una de hasta 5 MB y 4096 píxeles por lado.» / «No pudimos subir el QR. Inténtalo de nuevo.» | studio-qr/studio-qr-queries.ts:70, 71 | 1440 |
