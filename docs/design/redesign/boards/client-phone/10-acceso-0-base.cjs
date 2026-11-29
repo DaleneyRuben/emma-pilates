@@ -71,7 +71,7 @@ const boneBtn = () => S.bone('100%', 52, RADIO.boton);
 // --- the home behind the sheets that open over it (same composition as C02) -------------------------------------------
 const inicioBody = [P.topHome({ date: 'Viernes 27 de noviembre', bell: '3', initials: 'GT', bellHref: '#', avatarHref: F.perfil }), P.greeting('Hola, Gilian'),
   P.hero({ ey: 'Tu próxima clase · lun 30', title: '09:00 · Mat Pilates', lines: [['pin', 'Achumani · Daniela Ortiz']], fig: 'cobra_w.png', figO: { w: 200, bottom: 54, right: -46 }, pill: 'En 3 días', link: 'Ver mi reserva', linkHref: F.reservas }),
-  P.btn('Reservar otra clase', { href: F.reservar }), P.planCard({ n: 35, of: 36, name: 'Trimestral 36 clases', lines: ['Esta semana te quedan 4', 'Vence el mié 24 feb'], href: '#' }),
+  P.btn('Reservar otra clase', { href: F.reservar }), P.planCard({ n: 35, of: 36, name: 'Trimestral 36 clases', lines: ['Esta semana te quedan 4 · vence el mié 24 feb'], href: '#' }),
   P.sec('Accesos rápidos'), P.tiles([{ icon: 'leaf', label: 'Evaluación nutricional' }, { icon: 'heart', label: 'Invita a una amiga' }])];
 const inicio = (over) => screen({ tabs: P.TABS.client, on: 0, body: inicioBody, over });
 

@@ -34,7 +34,7 @@ const group = (title, list, unread, o = {}) => [P.sec(title), P.card(list.map((n
 
 const N = {
   pago: { icon: 'money', title: 'Pago confirmado', when: 'Hace 5 minutos', text: 'Tu pago fue confirmado. ¡Ya puedes reservar clases!', action: 'Reservar una clase' },
-  clase: { icon: 'clock', title: 'Recordatorio', when: 'Hace 3 horas', text: 'Mañana tienes Reformer Pilates a las 10:00.', action: 'Ver mis reservas' },
+  clase: { icon: 'clock', title: 'Recordatorio', when: 'Hace 3 horas', text: 'Mañana tienes Mat Pilates a las 09:00.', action: 'Ver mis reservas' },
   congelar: { icon: 'snow', title: 'Congelamiento aprobado', when: 'Ayer, 18:30', text: 'Aprobamos tu congelamiento del 7 al 13 de diciembre. Tu plan ahora vence el 3 de marzo.', action: 'Ver mi plan' },
   evaluacion: { icon: 'leaf', title: 'Recordatorio', when: 'Hace 4 días', text: 'Recordatorio: tu evaluación nutricional es mañana a las 10:00.', action: 'Ver mi evaluación' },
   // A notice the client app has no screen for carries no action link (notification-actions.ts).

@@ -54,7 +54,7 @@ const countries = S.sheet({ body: [h('div', 'display:flex;align-items:center;jus
 const bd = (file, title, html, covers) => B.board(file, title, html, SEC, covers);
 module.exports = [
   bd('C01b-registrate.dc.html', 'C01b · Crea tu cuenta', page({ v: FULL, on: 0 })),
-  bd('C01b2-registrate-errores.dc.html', 'C01b2 · Crea tu cuenta · datos por revisar', page({ v: { email: 'gilian@ejemplo', pass: 1, again: 1 }, e: { name: ALL.name, email: ALL.email, phone: ALL.phone, channel: ALL.channel }, labels: ['Nombre', 'Correo electrónico', 'Celular', '¿Cómo nos conociste?'] })),
+  bd('C01b2-registrate-errores.dc.html', 'C01b2 · Crea tu cuenta · datos por revisar', page({ v: { email: 'gilian.ejemplo.com', pass: 1, again: 1 }, e: { name: ALL.name, email: ALL.email, phone: ALL.phone, channel: ALL.channel }, labels: ['Nombre', 'Correo electrónico', 'Celular', '¿Cómo nos conociste?'] })),
   bd('C01b2a-registrate-todos-los-errores.dc.html', 'C01b2a · Crea tu cuenta · todos los datos por revisar (inicio del formulario)', page({ e: ALL, labels: ALL_LABELS }), ['CP-A-8']),
   bd('C01b2b-registrate-todos-los-errores-final.dc.html', 'C01b2b · Crea tu cuenta · todos los datos por revisar (final del formulario)', page({ e: ALL, labels: ALL_LABELS }, { end: true }), ['CP-A-8']),
   bd('C01b2c-registrate-codigo-rechazado.dc.html', 'C01b2c · Crea tu cuenta · el servidor rechaza el código', page({ v: FULL, on: 4, code: { value: 'EMMA-20', error: 'Revisa el código de referido' } }, { end: true })),

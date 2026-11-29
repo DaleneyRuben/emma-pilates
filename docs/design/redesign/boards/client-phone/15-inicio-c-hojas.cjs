@@ -23,6 +23,6 @@ module.exports = [
   board('C02h3-inicio-celular-error-al-guardar.dc.html', 'C02h3 · Inicio · hoja «Agrega tu celular» · no se pudo guardar', phoneSheet({ value: '62300013', failed: true }), ['CP-A-38']),
   board('C02h4-inicio-celular-guardado.dc.html', 'C02h4 · Inicio · aviso «Celular guardado»', toast('Celular guardado'), ['CP-A-39']),
   board('C02k-inicio-oferta-de-huella.dc.html', 'C02k · Inicio · hoja que ofrece la huella (Android)', huella, ['CP-A-6']),
-  board('C02l-inicio-biometria-activada.dc.html', 'C02l · Inicio · aviso «entras con Face ID» (en Android dice «con tu huella»)', toast('Listo: la próxima vez entras con Face ID.'), ['CP-A-7']),
+  board('C02l-inicio-biometria-activada.dc.html', 'C02l · Inicio · aviso «entras con tu huella» (en iOS dice «con Face ID»)', toast('Listo: la próxima vez entras con tu huella.'), ['CP-A-7']),
   board('C02z-recuperacion-algo-salio-mal.dc.html', 'C02z · Cualquier pestaña · «Algo salió mal»', recuperacion, ['CP-A-45']),
 ];

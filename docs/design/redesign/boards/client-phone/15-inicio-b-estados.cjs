@@ -6,7 +6,7 @@ const board = K.board('Inicio · con plan, invitada y carga');
 const book = (label = 'Reservar otra clase') => P.btn(label, { href: L.reservar });
 
 // --- Con plan -----------------------------------------------------------
-const porVencer = home([...top(), nextClass(), book(), plan({ n: 6, lines: ['Esta semana te quedan 3 · vence el jue 3 dic'], pill: 'Por vencer' }), ...tiles]);
+const porVencer = home([...top(), nextClass(), book(), plan({ n: 6, lines: ['Esta semana te quedan 3 · vence el dom 29 nov'], pill: 'Por vencer' }), ...tiles]);
 // home-plan-row.tsx: the weekly cap reached, and the gift class counted with the plan's own.
 const semanaUsada = home([...top(), nextClass(), book(), plan({ n: 34, lines: ['Ya usaste tus clases de esta semana · 33 del plan + 1 de regalo · vence el mié 24 feb'], leaf: false }), ...tiles]);
 // home-freeze-notice.tsx: the freeze is the main card; «Vuelves el lunes 30.» is the code's wording (audit row 13).
