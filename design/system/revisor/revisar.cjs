@@ -1,17 +1,17 @@
-// Type-scale checker for the design boards (docs/design/prompts/followups/285-rosa-emma-type-scale.md). Usage: node revisar.cjs <web|app> <width> <file.html>...
+// Type-scale checker for the design boards (docs/design/prompts/followups/285-rosa-emma-type-scale.md; 296 adds hora-grande, titulo-lista and pestana for the app redesign). Usage: node revisar.cjs <web|app> <width> <file.html>...
 const { chromium } = require(require('path').resolve(__dirname, '../../../apps/admin-web/node_modules/@playwright/test'));
 const [surface, width, ...files] = process.argv.slice(2);
 const web = surface === 'web', narrow = +width <= 420;
 const L = 'Lora', S = 'Work Sans';
 const STYLES = [
-  ['titulo-pagina', L, web ? (narrow ? 30 : 34) : 30, 500], ['titulo-seccion', L, web ? 28 : 24, 500], ['titulo-bloque', L, 22, 500],
+  ['titulo-pagina', L, web ? (narrow ? 30 : 34) : 30, 500], ['hora-grande', L, 48, 500], ['titulo-lista', L, 18, 500], ['pestana', S, 12, 500], ['titulo-seccion', L, web ? 28 : 24, 500], ['titulo-bloque', L, 22, 500],
   ['cifra-grande', L, web && narrow ? 28 : 34, 500], ['cifra', L, 24, 500], ['destacado', S, 19, 700], ['titulo-fila', S, 16, 600],
   ['boton', S, 16, 700, 'box'], ['boton-chico', S, 14, 700, 'box'], ['cuerpo', S, 15, 400], ['compacto', S, 14, 400], ['compacto-600', S, 14, 600],
   ['secundario', S, 13, 400], ['etiqueta', S, 12, 700, 'up'], ['pastilla', S, 12, 700, 'low'],
   ['enlace', S, 14, 700, 'u'], ['enlace-cuerpo', S, 15, 700, 'u'], ['enlace-secundario', S, 13, 700, 'u'],
   ['enlace-pie', S, 12, 400, 'u'], ['pie', S, 12, 400], // Perfil's footer only, in texto-pie on Fondo (follow-up 293)
 ];
-const LARGE = new Set(['titulo-pagina', 'titulo-seccion', 'titulo-bloque', 'cifra-grande', 'cifra', 'destacado']);
+const LARGE = new Set(['hora-grande', 'titulo-pagina', 'titulo-seccion', 'titulo-bloque', 'cifra-grande', 'cifra', 'destacado']);
 const INK = 'rgb(147, 97, 93)', WHITE = 'rgb(255, 251, 251)', DESTRUCTIVO = 'rgb(160, 70, 64)'; // Destructivo #A04640 (follow-up 292)
 const PIE = 'rgb(138, 91, 87)', FONDO = 'rgb(249, 231, 223)', PIE_STYLES = new Set(['pie', 'enlace-pie']); // texto-pie #8A5B57, 4.7:1 on Fondo (follow-up 293)
 const SMALL_OK_BG = new Set(['rgb(255, 251, 251)', 'rgb(254, 246, 242)', 'rgb(147, 97, 93)', 'rgb(249, 244, 242)', 'rgb(255, 255, 255)', DESTRUCTIVO]);
@@ -28,7 +28,7 @@ const SMALL_OK_BG = new Set(['rgb(255, 251, 251)', 'rgb(254, 246, 242)', 'rgb(14
         const t = w.currentNode; const txt = t.textContent.trim(); if (!txt) continue;
         const el = t.parentElement; const cs = getComputedStyle(el); const r = el.getBoundingClientRect();
         if (r.width === 0 || cs.visibility === 'hidden' || cs.display === 'none' || el.closest('script,style,svg')) continue;
-        out.push({ txt: txt.slice(0, 50), fam: cs.fontFamily, size: parseFloat(cs.fontSize), weight: +cs.fontWeight, color: cs.color, bg: bgOf(el), op: opOf(el), upper: cs.textTransform === 'uppercase', boxed: (() => { for (let e = el, k = 0; e && k < 3; e = e.parentElement, k++) { const s = getComputedStyle(e); if (e.tagName === 'BUTTON' || (parseFloat(s.borderRadius) > 0 && (s.boxShadow !== 'none' || parseFloat(s.borderTopWidth) > 0 || (s.backgroundColor !== 'rgba(0, 0, 0, 0)' && s.backgroundColor !== 'transparent')))) return true; } return false; })(), under: [...Array(6)].reduce((a, _, i) => { let e = el; for (let k = 0; k < i && e; k++) e = e.parentElement; return a || (e && getComputedStyle(e).textDecorationLine.includes('underline')); }, false) });
+        out.push({ txt: txt.slice(0, 50), fam: cs.fontFamily, size: parseFloat(cs.fontSize), weight: +cs.fontWeight, color: cs.color, bg: bgOf(el), op: opOf(el), upper: cs.textTransform === 'uppercase', boxed: (() => { for (let e = el, k = 0; e && k < 5; e = e.parentElement, k++) { const s = getComputedStyle(e); if (e.tagName === 'BUTTON' || (parseFloat(s.borderRadius) > 0 && (s.boxShadow !== 'none' || parseFloat(s.borderTopWidth) > 0 || (s.backgroundColor !== 'rgba(0, 0, 0, 0)' && s.backgroundColor !== 'transparent')))) return true; } return false; })(), under: [...Array(6)].reduce((a, _, i) => { let e = el; for (let k = 0; k < i && e; k++) e = e.parentElement; return a || (e && getComputedStyle(e).textDecorationLine.includes('underline')); }, false) });
       }
       return out;
     });

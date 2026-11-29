@@ -1,0 +1,464 @@
+# Cobertura del rediseño: Clientas en celular
+
+Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpeta: `design/client/phone/`.
+
+## Tableros (8 de 184 redibujados)
+
+| Tablero | Título | Lote | Estado |
+|---|---|---|---|
+| `C01-iniciar-sesion.dc.html` | C01 · Iniciar sesión | 2 | Pendiente |
+| `C01b-registrate.dc.html` | C01b · Crea tu cuenta | 2 | Pendiente |
+| `C01b2-registrate-errores.dc.html` | C01b2 · Crea tu cuenta · datos por revisar y código | 2 | Pendiente |
+| `C01b3-registrate-teclado.dc.html` | C01b3 Crea tu cuenta · teclado abierto | 2 | Pendiente |
+| `C01b4-registrate-teclado-final.dc.html` | C01b4 Crea tu cuenta · teclado abierto, al final | 2 | Pendiente |
+| `C01b5-registrate-codigo-de-una-amiga.dc.html` | C01b5 Crea tu cuenta · código válido | 2 | Pendiente |
+| `C01b6-registrate-codigo-no-existe.dc.html` | C01b6 Crea tu cuenta · código que no existe | 2 | Pendiente |
+| `C01b8-codigo-copiado-de-una-amiga.dc.html` | C01b8 Crea tu cuenta · «¿Te invitó Lucía?» | 2 | Pendiente |
+| `C01c-revisa-tu-correo.dc.html` | C01c · Revisa tu correo (registro) | 2 | Pendiente |
+| `C01c2-correo-ya-confirmado.dc.html` | C01c2 Revisa tu correo · ya estaba confirmado | 2 | Pendiente |
+| `C01c3-revisa-tu-correo-rebotado.dc.html` | C01c3 Revisa tu correo · el correo rebotó | 2 | Pendiente |
+| `C01e-iniciar-sesion-error.dc.html` | C01e · Iniciar sesión · correo o contraseña incorrectos | 2 | Pendiente |
+| `C01e2-iniciar-sesion-correo-sin-confirmar.dc.html` | C01e2 Iniciar sesión · correo sin confirmar | 2 | Pendiente |
+| `C01f-iniciar-sesion-face-id.dc.html` | C01f · Iniciar sesión · con Face ID | 2 | Pendiente |
+| `C01h-iniciar-sesion-hoja-con-logo.dc.html` | C01h · Iniciar sesión | 1 | Redibujado |
+| `C01k-correo-verificado.dc.html` | C01k · Correo verificado (enlace) | 2 | Pendiente |
+| `C01k2-no-pudimos-verificar-enlace.dc.html` | C01k2 Verificar enlace · falló la conexión (#3) | 2 | Pendiente |
+| `C01k3-enlace-ya-utilizado.dc.html` | C01k3 Verificar enlace · enlace ya utilizado (#3) | 2 | Pendiente |
+| `C01m-cambiar-correo.dc.html` | C01m · Cambiar correo (registro) | 2 | Pendiente |
+| `C01n-iniciar-sesion-cuenta-cerrada.dc.html` | C01n · Iniciar sesión · aviso de cuenta cerrada | 2 | Pendiente |
+| `C01o-revisa-tu-correo-opciones.dc.html` | C01o · Hoja «Opciones» | 2 | Pendiente |
+| `C01q-face-id-primer-inicio.dc.html` | C01q Primer inicio · solo la oferta de Face ID | 2 | Pendiente |
+| `C01r-guardar-contrasena-sin-biometria.dc.html` | C01r Excepción · Android sin huella: guardar contraseña | 2 | Pendiente |
+| `C01t-iniciar-sesion-demasiados-intentos.dc.html` | C01t · Iniciar sesión · demasiados intentos | 2 | Pendiente |
+| `C01v-registro-vencio.dc.html` | C01v · El registro venció | 2 | Pendiente |
+| `C01w-bienvenida-biometrica.dc.html` | C01w · Bienvenida con Face ID | 1 | Redibujado |
+| `C01w2-bienvenida-biometrica-android.dc.html` | C01w2 · Bienvenida con huella (Android) | 1 | Redibujado |
+| `C01x-cancelar-registro.dc.html` | C01x · Hoja «¿Cancelar tu registro?» | 2 | Pendiente |
+| `C02-inicio-con-plan.dc.html` | C02 · Inicio con plan y próxima clase | 1 | Redibujado |
+| `C02b-inicio-sin-plan.dc.html` | C02b · Inicio sin plan · accesos sin candado | 2 | Pendiente |
+| `C02c-inicio-pago-en-revision.dc.html` | C02c · Inicio · pago en revisión (sin plan) | 2 | Pendiente |
+| `C02c2-inicio-renovacion-en-revision.dc.html` | C02c2 · Inicio · renovación en revisión (con plan) | 2 | Pendiente |
+| `C02d-inicio-pago-rechazado.dc.html` | C02d · Inicio · pago rechazado (sin plan) | 2 | Pendiente |
+| `C02d2-inicio-renovacion-rechazada.dc.html` | C02d2 · Inicio · renovación rechazada (con plan) | 2 | Pendiente |
+| `C02e-inicio-plan-por-vencer.dc.html` | C02e · Inicio · plan por vencer | 2 | Pendiente |
+| `C02f-inicio-clase-de-invitada.dc.html` | C02f · Inicio · clase gratis de invitada | 2 | Pendiente |
+| `C02g-inicio-plan-congelado.dc.html` | C02g · Inicio · plan congelado | 2 | Pendiente |
+| `C02h-inicio-agrega-tu-celular.dc.html` | C02h · Inicio · hoja «Agrega tu celular» | 2 | Pendiente |
+| `C02i-inicio-cargando-error.dc.html` | C02i · Inicio · cargando, error y sin conexión | 2 | Pendiente |
+| `C02j-inicio-codigo-no-activo.dc.html` | C02j Inicio · el código de la amiga no está activo | 2 | Pendiente |
+| `C02p-inicio-con-promociones.dc.html` | C02p · Inicio con promociones | 1 | Redibujado |
+| `C02s-inicio-con-plan-abajo.dc.html` | C02s · Inicio con plan · desplazado hasta abajo | 2 | Pendiente |
+| `C03-reservar.dc.html` | C03 · Reservar | 1 | Redibujado |
+| `C03a-reservar-cargando-error.dc.html` | C03a · Reservar · cargando y error | 3 | Pendiente |
+| `C03b-reservar-filtro-vacio.dc.html` | C03b · Reservar · filtro sin clases | 3 | Pendiente |
+| `C03c-reservar-dia-vacio.dc.html` | C03c · Reservar · día sin clases | 3 | Pendiente |
+| `C03d-reservar-otra-fecha.dc.html` | C03d · Reservar · hoja «Elige otra fecha» | 3 | Pendiente |
+| `C03e-reservar-sucursal.dc.html` | C03e · Reservar · elegir sucursal | 3 | Pendiente |
+| `C03f-reservar-aviso-semanal.dc.html` | C03f · Reservar · variantes del aviso semanal | 3 | Pendiente |
+| `C03g-reservar-dia-congelado.dc.html` | C03g · Reservar · día con plan congelado | 3 | Pendiente |
+| `C04-detalle-clase.dc.html` | C04 · Detalle de clase · puede reservar | 3 | Pendiente |
+| `C04a-detalle-cargando-error.dc.html` | C04a · Detalle · cargando y error | 3 | Pendiente |
+| `C04b-detalle-clase-llena.dc.html` | C04b · Detalle · clase llena, lista de espera | 3 | Pendiente |
+| `C04c-detalle-sin-plan.dc.html` | C04c · Detalle · sin plan | 3 | Pendiente |
+| `C04d-detalle-sin-clases.dc.html` | C04d · Detalle · sin clases en el plan | 3 | Pendiente |
+| `C04e-detalle-pago-en-revision.dc.html` | C04e · Detalle · pago en revisión | 3 | Pendiente |
+| `C04f-detalle-pago-rechazado.dc.html` | C04f · Detalle · pago rechazado | 3 | Pendiente |
+| `C04g-detalle-en-lista-de-espera.dc.html` | C04g · Detalle · ya en la lista de espera | 3 | Pendiente |
+| `C04h-detalle-lista-cerrada.dc.html` | C04h · Detalle · lista de espera cerrada | 3 | Pendiente |
+| `C04i-detalle-comprobando-pago.dc.html` | C04i · Detalle · comprobando el pago | 3 | Pendiente |
+| `C04j-detalle-dia-congelado.dc.html` | C04j · Detalle · plan congelado ese día | 3 | Pendiente |
+| `C04k-detalle-error-al-reservar.dc.html` | C04k · Detalle · error al reservar | 3 | Pendiente |
+| `C04n-detalle-permiso-notificaciones.dc.html` | C04n · Detalle · hoja de notificaciones tras reservar | 3 | Pendiente |
+| `C04p-detalle-ya-reservada.dc.html` | C04p Detalle · ya reservaste esta clase | 3 | Pendiente |
+| `C04q-detalle-otra-reserva-a-esa-hora.dc.html` | C04q Detalle · otra reserva a esa hora | 3 | Pendiente |
+| `C04r-detalle-clases-de-la-semana-usadas.dc.html` | C04r · Detalle · ya usaste tus clases de la semana | 3 | Pendiente |
+| `C05-mis-reservas.dc.html` | C05 · Mis reservas | 1 | Redibujado |
+| `C05a-mis-reservas-cargando-error.dc.html` | C05a · Mis reservas · cargando y error | 3 | Pendiente |
+| `C05b-mis-reservas-vacio.dc.html` | C05b · Mis reservas · vacío | 3 | Pendiente |
+| `C05c-cancelar-reserva.dc.html` | C05c · Hoja «¿Cancelar esta reserva?» | 3 | Pendiente |
+| `C05d-historial.dc.html` | C05d · Historial | 3 | Pendiente |
+| `C05e-historial-vacio.dc.html` | C05e · Historial vacío | 3 | Pendiente |
+| `C05f-salir-de-la-lista.dc.html` | C05f · Hoja «¿Salir de la lista de espera?» | 3 | Pendiente |
+| `C05g-mis-reservas-avisos.dc.html` | C05g · Mis reservas · avisos tras cada acción | 3 | Pendiente |
+| `C05i-mis-reservas-dentro-de-la-ventana.dc.html` | C05i · Mis reservas · dentro de la ventana de cancelación y error | 3 | Pendiente |
+| `C05j-mis-reservas-clase-gratis-usada.dc.html` | C05j Mis reservas · clase gratis reservada | 3 | Pendiente |
+| `C06-reprogramar.dc.html` | C06 · Reprogramar · clase elegida | 3 | Pendiente |
+| `C06b-reprogramar-sin-opciones.dc.html` | C06b · Reprogramar · sin otras clases | 3 | Pendiente |
+| `C06n-reprogramar-sin-elegir.dc.html` | C06n · Reprogramar · sin elegir todavía | 3 | Pendiente |
+| `C08-elige-tu-plan.dc.html` | C08 · Elige tu plan | 4 | Pendiente |
+| `C08b-elige-tu-plan-pocos-lugares.dc.html` | C08b · Elige tu plan · pocos lugares con descuento | 4 | Pendiente |
+| `C08r-elige-tu-plan-renovar.dc.html` | C08r · Elige tu plan · renovar | 4 | Pendiente |
+| `C08x-elige-tu-plan-cargando-vacio-error.dc.html` | C08x · Elige tu plan · cargando, sin planes y error | 4 | Pendiente |
+| `C09-detalle-del-plan.dc.html` | C09 · Detalle del plan | 4 | Pendiente |
+| `C09g-detalle-del-plan-clase-reservada.dc.html` | C09g · Detalle del plan · inicio antes de una clase reservada y error | 4 | Pendiente |
+| `C09r-detalle-del-plan-renovacion.dc.html` | C09r · Detalle del plan · renovación | 4 | Pendiente |
+| `C10-pago.dc.html` | C10 · Pago por transferencia | 4 | Pendiente |
+| `C10a-pago-qr-ampliado.dc.html` | C10a · Pago · QR ampliado y guardado | 4 | Pendiente |
+| `C10b-pago-con-factura.dc.html` | C10b · Pago · comprobante listo y con factura | 4 | Pendiente |
+| `C10c-pago-factura-sin-completar.dc.html` | C10c · Pago · factura sin completar | 4 | Pendiente |
+| `C10e-pago-errores.dc.html` | C10e · Pago · no se guardó el QR y falló la subida | 4 | Pendiente |
+| `C10u-pago-subiendo-comprobante.dc.html` | C10u Pago · subiendo el comprobante | 4 | Pendiente |
+| `C10v-pago-comprobante-ampliado.dc.html` | C10v Pago · comprobante en grande | 4 | Pendiente |
+| `C10w-pago-sin-factura-esta-vez.dc.html` | C10w · Pago · sin factura esta vez | 4 | Pendiente |
+| `C10x-pago-sin-datos-de-factura.dc.html` | C10x · Pago · sin datos de facturación | 4 | Pendiente |
+| `C10y-pago-cambiar-datos-de-factura.dc.html` | C10y · Pago · cambiar datos de facturación | 4 | Pendiente |
+| `C10z-pago-agregar-datos-de-factura.dc.html` | C10z · Pago · agregar datos de facturación | 4 | Pendiente |
+| `C11-pago-en-revision.dc.html` | C11 · Estado del pago · en revisión | 4 | Pendiente |
+| `C11b-pago-confirmado.dc.html` | C11b · Estado del pago · confirmado | 4 | Pendiente |
+| `C11c-pago-rechazado.dc.html` | C11c · Estado del pago · rechazado | 4 | Pendiente |
+| `C11n-pago-en-revision-permiso.dc.html` | C11n Pago en revisión · permiso de notificaciones | 4 | Pendiente |
+| `C12-mi-plan.dc.html` | C12 · Mi plan · activo | 4 | Pendiente |
+| `C12a-mi-plan-sin-plan.dc.html` | C12a · Mi plan · sin plan | 4 | Pendiente |
+| `C12b-mi-plan-vencido.dc.html` | C12b · Mi plan · vencido | 4 | Pendiente |
+| `C12c-mi-plan-congelamiento-en-revision.dc.html` | C12c · Mi plan · congelamiento en revisión | 4 | Pendiente |
+| `C12c2-retirar-solicitud.dc.html` | C12c2 · Hoja «¿Retirar tu solicitud?» | 4 | Pendiente |
+| `C12d-mi-plan-congelamiento-aprobado.dc.html` | C12d · Mi plan · congelamiento aprobado | 4 | Pendiente |
+| `C12e-mi-plan-congelado-ahora.dc.html` | C12e · Mi plan · congelado ahora | 4 | Pendiente |
+| `C12f-mi-plan-congelamiento-no-aprobado.dc.html` | C12f · Mi plan · congelamiento no aprobado | 4 | Pendiente |
+| `C12h-mi-plan-no-se-puede-congelar.dc.html` | C12h · Mi plan · congelar no disponible | 4 | Pendiente |
+| `C12i-congelar-plan.dc.html` | C12i · Congelar plan · fechas elegidas | 4 | Pendiente |
+| `C12i2-congelar-plan-errores.dc.html` | C12i2 · Congelar plan · faltan datos y día no permitido | 4 | Pendiente |
+| `C12j-congelar-plan-bloqueado.dc.html` | C12j · Congelar plan · bloqueado | 4 | Pendiente |
+| `C12k-mi-plan-clase-de-invitada.dc.html` | C12k · Mi plan · clase gratis de invitada | 4 | Pendiente |
+| `C12n-mi-plan-siguiente-pagado.dc.html` | C12n · Mi plan · por vencer con el siguiente ya pagado | 4 | Pendiente |
+| `C13-evaluacion-reserva.dc.html` | C13 · Evaluación · reserva tu evaluación | 5 | Pendiente |
+| `C13a-evaluacion-cargando-error.dc.html` | C13a · Evaluación · cargando y errores | 5 | Pendiente |
+| `C13b-evaluacion-sin-plan.dc.html` | C13b · Evaluación · sin plan · con horarios | 5 | Pendiente |
+| `C13b2-evaluacion-sin-plan-hoja.dc.html` | C13b2 · Evaluación · sin plan · tocó un horario | 5 | Pendiente |
+| `C13c-evaluacion-pagada-sin-comprobante.dc.html` | C13c · Evaluación · pagada sin comprobante | 5 | Pendiente |
+| `C13d-evaluacion-gratis-reservada.dc.html` | C13d · Evaluación · cita gratis y «¿Otra evaluación?» | 5 | Pendiente |
+| `C13e-evaluacion-pago-en-revision.dc.html` | C13e · Evaluación · pago en revisión | 5 | Pendiente |
+| `C13f-evaluacion-pagada.dc.html` | C13f · Evaluación · pagada | 5 | Pendiente |
+| `C13g-evaluacion-turno-liberado.dc.html` | C13g · Evaluación · el estudio liberó tu turno | 5 | Pendiente |
+| `C13h-evaluacion-pago-rechazado.dc.html` | C13h · Evaluación · pago rechazado | 5 | Pendiente |
+| `C13n-evaluacion-sin-horarios.dc.html` | C13n · Evaluación · sin horarios | 5 | Pendiente |
+| `C13u-evaluacion-mes-usado.dc.html` | C13u · Evaluación · ya usaste la de este mes | 5 | Pendiente |
+| `C13v-evaluacion-mover.dc.html` | C13v · Evaluación · elegir el nuevo horario | 5 | Pendiente |
+| `C13w-evaluacion-hoja-mover.dc.html` | C13w · Hoja «¿Mover tu evaluación?» | 5 | Pendiente |
+| `C13x-evaluacion-hoja-cancelar.dc.html` | C13x · Hoja «¿Cancelar esta evaluación?» | 5 | Pendiente |
+| `C14-confirma-tu-cita-gratis.dc.html` | C14 · Confirma tu cita · gratis | 5 | Pendiente |
+| `C14b-confirma-tu-cita-pagada.dc.html` | C14b · Confirma tu cita · pagada, falta comprobante | 5 | Pendiente |
+| `C14c-confirma-tu-cita-comprobante-listo.dc.html` | C14c · Confirma tu cita · comprobante listo y error | 5 | Pendiente |
+| `C15-evaluaciones-varias-y-anteriores.dc.html` | C15 · Evaluación · varias citas y anteriores | 5 | Pendiente |
+| `C15c-evaluacion-hoja-comprobante.dc.html` | C15c · Hoja «Sube tu comprobante» | 5 | Pendiente |
+| `C16-invita-a-una-amiga.dc.html` | C16 · Invita a una amiga | 5 | Pendiente |
+| `C16b-invita-sin-invitadas.dc.html` | C16b · Invita a una amiga · sin invitadas | 5 | Pendiente |
+| `C16c-editar-codigo.dc.html` | C16c · Hoja «Editar tu código» · disponible | 5 | Pendiente |
+| `C16d-codigo-en-uso.dc.html` | C16d · Hoja «Editar tu código» · ya está en uso | 5 | Pendiente |
+| `C16e-confirmar-codigo.dc.html` | C16e · Hoja «¿Cambiar tu código?» | 5 | Pendiente |
+| `C16f-codigo-actualizado.dc.html` | C16f · Invita a una amiga · código actualizado | 5 | Pendiente |
+| `C16g-compartir-enlace.dc.html` | C16g Invita a una amiga · hoja nativa para compartir | 5 | Pendiente |
+| `C16h-invita-sin-plan-activo.dc.html` | C16h Invita a una amiga · sin plan pagado activo | 5 | Pendiente |
+| `C16s-invita-a-una-amiga-abajo.dc.html` | C16s Invita a una amiga · Tus invitadas | 5 | Pendiente |
+| `C17-mis-facturas.dc.html` | C17 · Mis facturas · datos de facturación | 4 | Pendiente |
+| `C17b-mis-facturas-vacio.dc.html` | C17b · Mis facturas · vacío | 4 | Pendiente |
+| `C17c-factura.dc.html` | C17c · Factura lista | 4 | Pendiente |
+| `C17d-factura-en-preparacion.dc.html` | C17d · Factura en preparación | 4 | Pendiente |
+| `C17e-mis-facturas-editar-datos.dc.html` | C17e · Mis facturas · editar datos de facturación | 4 | Pendiente |
+| `C18-perfil.dc.html` | C18 · Perfil | 1 | Redibujado |
+| `C18a-perfil-cargando-error.dc.html` | C18a · Perfil · cargando y error | 5 | Pendiente |
+| `C18l-perfil-cerrar-sesion.dc.html` | C18l · Hoja «¿Cerrar sesión?» | 5 | Pendiente |
+| `C18s-perfil-abajo.dc.html` | C18s · Perfil · desplazado hasta abajo | 5 | Pendiente |
+| `C18t-perfil-contrasena-actualizada.dc.html` | C18t · Perfil · contraseña actualizada | 5 | Pendiente |
+| `C19-notificaciones.dc.html` | C19 · Notificaciones | 2 | Pendiente |
+| `C19b-notificaciones-vacio.dc.html` | C19b · Notificaciones vacío (permiso apagado) | 2 | Pendiente |
+| `C19c-notificaciones-deslizar.dc.html` | C19c Notificaciones · deslizar para borrar | 2 | Pendiente |
+| `C19d-notificaciones-deshacer.dc.html` | C19d Notificaciones · borrada, con Deshacer | 2 | Pendiente |
+| `C20-recuperar-contrasena.dc.html` | C20 · Recuperar contraseña | 2 | Pendiente |
+| `C20b-recuperar-enviado.dc.html` | C20b · Recuperar contraseña · enviado | 2 | Pendiente |
+| `C20l-recuperar-limite.dc.html` | C20l · Recuperar contraseña · demasiadas solicitudes | 2 | Pendiente |
+| `C21-crear-contrasena.dc.html` | C21 · Crea tu contraseña (activar cuenta) | 2 | Pendiente |
+| `C21b-cuenta-activada.dc.html` | C21b · Tu cuenta está activa | 2 | Pendiente |
+| `C21c-enlace-vencido.dc.html` | C21c · Este enlace ya no es válido | 2 | Pendiente |
+| `C21d-invitacion-eliminada.dc.html` | C21d · Esta invitación ya no está activa | 2 | Pendiente |
+| `C21e-enlace-vencido-restablecer.dc.html` | C21e · Este enlace ya no es válido (restablecer) | 2 | Pendiente |
+| `C21r-crear-contrasena-nueva.dc.html` | C21r · Crea una contraseña nueva (restablecer) | 2 | Pendiente |
+| `C22-editar-perfil.dc.html` | C22 · Editar perfil | 5 | Pendiente |
+| `C22b-editar-perfil-errores-y-correo.dc.html` | C22b · Editar perfil · errores y cambio de correo pendiente | 5 | Pendiente |
+| `C22c-editar-perfil-foto-nueva.dc.html` | C22c Editar perfil · foto nueva al instante | 5 | Pendiente |
+| `C22d-editar-perfil-foto-no-subio.dc.html` | C22d Editar perfil · la foto no se subió | 5 | Pendiente |
+| `C23-cambiar-contrasena.dc.html` | C23 · Cambiar contraseña | 5 | Pendiente |
+| `C24-cerrar-mi-cuenta.dc.html` | C24 · Cerrar mi cuenta | 5 | Pendiente |
+| `C24b-cerrar-cuenta-pago-en-revision.dc.html` | C24b · Cerrar mi cuenta · pago en revisión | 5 | Pendiente |
+| `C25-enviar-comentarios.dc.html` | C25 · Envíanos tu opinión | 5 | Pendiente |
+| `C25b-comentario-enviado.dc.html` | C25b · Comentario enviado | 5 | Pendiente |
+| `C25c-enviar-comentarios-falta-tipo.dc.html` | C25c Envíanos tu opinión · falta el tipo | 5 | Pendiente |
+| `C25d-enviar-comentarios-teclado.dc.html` | C25d Envíanos tu opinión · teclado abierto | 5 | Pendiente |
+| `C25e-enviar-comentarios-limite.dc.html` | C25e · Envíanos tu opinión · límite del día | 5 | Pendiente |
+| `C26-cambio-de-correo-enlace.dc.html` | C26 · Enlace de cambio de correo | 2 | Pendiente |
+| `CP-permiso-notificaciones.dc.html` | CP · Hoja «No te pierdas ninguna clase» | 2 | Pendiente |
+| `CW01-invitacion-web.dc.html` | CW01 Enlace · iPhone sin la app: copiar y abrir App Store | 2 | Pendiente |
+| `CW01b-invitacion-android.dc.html` | CW01b Enlace · Android sin página: directo a Google Play | 2 | Pendiente |
+| `CW01c-invitacion-computadora.dc.html` | CW01c Enlace · computadora u otro equipo: las dos tiendas | 2 | Pendiente |
+
+## Estados del inventario (2 de 265 dibujados)
+
+El texto y la ruta del código de cada estado están en `docs/design/missing-boards-2026-11.md`, misma sección y número.
+
+| Id | Pantalla | Estado | Lote | Tablero |
+|---|---|---|---|---|
+| CP-A-1 | Iniciar sesión (hoja con logo) | Apertura con clave biométrica: se muestra el aviso del sistema, solo el logo sobre la banda, sin hoja | 2 | Pendiente |
+| CP-A-2 | Iniciar sesión (hoja con logo) | Bienvenida biométrica en iOS: hoja sin formulario | 2 | `C01w-bienvenida-biometrica.dc.html` |
+| CP-A-3 | Iniciar sesión (hoja con logo) | Bienvenida biométrica en Android: ícono de huella y nota adicional | 2 | `C01w2-bienvenida-biometrica-android.dc.html` |
+| CP-A-4 | Iniciar sesión (hoja con logo) | Bienvenida biométrica con el aviso de error de desbloqueo sobre el botón | 2 | Pendiente |
+| CP-A-5 | Iniciar sesión (hoja con logo) | Validación de campos al tocar «Iniciar sesión» con campos incorrectos o vacíos | 2 | Pendiente |
+| CP-A-6 | Inicio (tras el primer inicio de sesión) | Hoja que ofrece la huella en Android (ícono de huella) | 2 | Pendiente |
+| CP-A-7 | Inicio (tras aceptar la oferta) | Aviso breve sobre la barra de pestañas, biometría activada (texto de iOS; en Android cambian solo las palabras) | 2 | Pendiente |
+| CP-A-8 | Crea tu cuenta | Todos los errores de campo a la vez (C01b2 dibuja solo nombre, correo, celular y código) | 2 | Pendiente |
+| CP-A-9 | Crea tu cuenta | Contraseñas que no coinciden | 2 | Pendiente |
+| CP-A-10 | Crea tu cuenta | Celular que no es un número móvil del país elegido | 2 | Pendiente |
+| CP-A-11 | Crea tu cuenta | Aviso de error del servidor sobre el formulario | 2 | Pendiente |
+| CP-A-12 | Crea tu cuenta | Límite de solicitudes: aviso de espera con cuenta regresiva, «Crear cuenta» desactivado | 2 | Pendiente |
+| CP-A-13 | Crea tu cuenta | Código válido de una instructora: «Una instructora» marcada, demás opciones bloqueadas | 2 | Pendiente |
+| CP-A-14 | Crea tu cuenta | Hoja del portapapeles con el código de una instructora (sin clase gratis) | 2 | Pendiente |
+| CP-A-15 | Crea tu cuenta → Celular | Hoja para elegir país (también se abre desde «Agrega tu celular») | 2 | Pendiente |
+| CP-A-16 | Revisa tu correo (registro) | Estado en reposo: reenvío disponible, sin cuenta regresiva | 2 | Pendiente |
+| CP-A-17 | Revisa tu correo (registro) | Después de reenviar: recuadro de confirmación | 2 | Pendiente |
+| CP-A-18 | Revisa tu correo (registro) | Espera por el servidor: cuenta regresiva en el botón junto con el aviso de espera | 2 | Pendiente |
+| CP-A-19 | Revisa tu correo (registro) | Error en la solicitud (al reenviar o al cancelar) | 2 | Pendiente |
+| CP-A-20 | Cambiar correo (registro) | Correo no válido | 2 | Pendiente |
+| CP-A-21 | Cambiar correo (registro) | Error del servidor | 2 | Pendiente |
+| CP-A-22 | Cambiar correo (registro) | Límite de solicitudes: aviso de espera, «Enviar enlace» desactivado | 2 | Pendiente |
+| CP-A-23 | Verificar enlace de correo | Cargando, sin botones | 2 | Pendiente |
+| CP-A-24 | Verificar enlace de correo | Enlace vencido en el primer uso | 2 | Pendiente |
+| CP-A-25 | Recuperar contraseña | Correo no válido | 2 | Pendiente |
+| CP-A-26 | Recuperar contraseña | Error del servidor | 2 | Pendiente |
+| CP-A-27 | Enlace de contraseña (activar / restablecer) | Cargando mientras se comprueba el enlace | 2 | Pendiente |
+| CP-A-28 | Crea tu contraseña / Crea una contraseña nueva | Errores de campo al tocar el botón | 2 | Pendiente |
+| CP-A-29 | Crea tu contraseña / Crea una contraseña nueva | Aviso de error del servidor | 2 | Pendiente |
+| CP-A-30 | Inicio | Clase de invitada ya usada, sin plan comprado | 2 | Pendiente |
+| CP-A-31 | Inicio | Clase de invitada usada y plan ya comprado que empieza más adelante | 2 | Pendiente |
+| CP-A-32 | Inicio | Fila del plan con las clases de la semana ya usadas | 2 | Pendiente |
+| CP-A-33 | Inicio | Sin plan y con evaluación ya reservada: cambia la nota de la fila | 2 | Pendiente |
+| CP-A-34 | Inicio | Pago rechazado, falló «Subir otro comprobante»: tarjeta blanca de error debajo del aviso | 2 | Pendiente |
+| CP-A-35 | Inicio | Promociones cargando: tarjeta de relleno (imagen gris, dos barras) | 2 | Pendiente |
+| CP-A-36 | Inicio | Con plan y sin promoción: el carrusel no aparece | 2 | Pendiente |
+| CP-A-37 | Inicio · hoja de celular | El número guardado no es un celular válido | 2 | Pendiente |
+| CP-A-38 | Inicio · hoja de celular | Error en el campo y error al guardar | 2 | Pendiente |
+| CP-A-39 | Inicio | Aviso breve después de guardar el celular | 2 | Pendiente |
+| CP-A-40 | Notificaciones | Cargando | 2 | Pendiente |
+| CP-A-41 | Notificaciones | Error al cargar | 2 | Pendiente |
+| CP-A-42 | Notificaciones | Vacía con permiso activado (sin el aviso de «desactivadas») | 2 | Pendiente |
+| CP-A-43 | Notificaciones | Lista con permiso desactivado: aviso sobre «Nuevas» | 2 | Pendiente |
+| CP-A-44 | Notificaciones | Solo avisos leídos: sin «Marcar leídas», solo «Anteriores»; una fila sin enlace de acción | 2 | Pendiente |
+| CP-A-45 | Cualquier pantalla (dentro de las pestañas) | Pantalla de recuperación por error al mostrar | 2 | Pendiente |
+| CP-A-46 | Enlace de invitación (web, iPhone) | Código que no da clase gratis (de una instructora o de un anfitrión inactivo) | 2 | Pendiente |
+| CP-A-47 | Enlace de invitación (web, iPhone) | Código desconocido: sin bloque de código | 2 | Pendiente |
+| CP-A-48 | Enlace de invitación (web, computadora) | Código desconocido: sin bloque de código, ambas tiendas | 2 | Pendiente |
+| CP-B-1 | Reservar | Estudio con una sola sucursal: cápsula fija, con ícono de ubicación, sin flecha, no se puede tocar | 3 | Pendiente |
+| CP-B-2 | Reservar | Leyenda bajo los días cuando la tira incluye días congelados y se elige otro día (reservable); candados en los días congelados | 3 | Pendiente |
+| CP-B-3 | Reservar | Se elige un día posterior en «Elige otra fecha»: el último día de la tira muestra el número de ese día, seleccionado, en lugar de «Otra» | 3 | Pendiente |
+| CP-B-4 | Reservar | Plazo de reserva de siete días o menos: siete días en la tira, sin «Otra» | 3 | Pendiente |
+| CP-B-5 | Reservar | Filtro por tipo de clase sin resultados hoy | 3 | Pendiente |
+| CP-B-6 | Reservar | Filtro por tipo de clase sin resultados, y ningún otro día del plazo tiene ese tipo: sin enlace de texto | 3 | Pendiente |
+| CP-B-7 | Reservar | Hoy sin clases | 3 | Pendiente |
+| CP-B-8 | Reservar | Último día del plazo sin clases: sin botón | 3 | Pendiente |
+| CP-B-9 | Reservar | Día congelado cuando el primer día después del congelamiento queda fuera del plazo de reserva: sin botón blanco, solo enlace | 3 | Pendiente |
+| CP-B-10 | Reservar | Plan sin tope semanal, sin plan, o semana agotada con una clase extra disponible: sin tarjeta de la semana en la banda | 3 | Pendiente |
+| CP-B-11 | Reservar | Fila de clase con pocos lugares: aviso en su propia línea, el conteo sigue al final | 3 | Pendiente |
+| CP-B-12 | Detalle de clase | Un lugar libre | 3 | Pendiente |
+| CP-B-13 | Detalle de clase | Instructor hombre | 3 | Pendiente |
+| CP-B-14 | Detalle de clase | Tipo de clase sin descripción: sin tarjeta «Sobre la clase» | 3 | Pendiente |
+| CP-B-15 | Detalle de clase | Cancelación gratis ya vencida: sin fila «Cancelas gratis hasta», el botón sigue activo | 3 | Pendiente |
+| CP-B-16 | Detalle de clase | Última clase del plan | 3 | Pendiente |
+| CP-B-17 | Detalle de clase | Clase de invitada sin usar | 3 | Pendiente |
+| CP-B-18 | Detalle de clase | Cubierta solo por una línea de clases extra (cantidad desconocida) | 3 | Pendiente |
+| CP-B-19 | Detalle de clase | Semana agotada pero queda una clase extra: botón activo, sin recuadro de la semana, sin aviso | 3 | Pendiente |
+| CP-B-20 | Detalle de clase | Queda una clase esta semana | 3 | Pendiente |
+| CP-B-21 | Detalle de clase | «Reservar esta clase» con indicador de espera (solicitud en curso) | 3 | Pendiente |
+| CP-B-22 | Detalle de clase | «Unirme a la lista de espera» con indicador de espera | 3 | Pendiente |
+| CP-B-23 | Detalle de clase | Aviso en el pie: el plan aún no empieza (fecha conocida) | 3 | Pendiente |
+| CP-B-24 | Detalle de clase | Aviso en el pie: el plan aún no empieza (sin fecha) | 3 | Pendiente |
+| CP-B-25 | Detalle de clase | Aviso en el pie: plan congelado, con fecha y sin fecha | 3 | Pendiente |
+| CP-B-26 | Detalle de clase | Aviso en el pie: clase de invitada y último lugar | 3 | Pendiente |
+| CP-B-27 | Detalle de clase | Aviso en el pie: clase de invitada ya usada | 3 | Pendiente |
+| CP-B-28 | Detalle de clase | Aviso en el pie: ya reservó esta clase (reserva simultánea) | 3 | Pendiente |
+| CP-B-29 | Detalle de clase | Aviso en el pie: ya no quedan clases (reserva simultánea) | 3 | Pendiente |
+| CP-B-30 | Detalle de clase | Aviso en el pie de una clase llena: se liberó un lugar antes de que se uniera a la lista de espera | 3 | Pendiente |
+| CP-B-31 | Detalle de clase | Aviso en el pie de una clase llena: falló al unirse a la lista de espera | 3 | Pendiente |
+| CP-B-32 | Detalle de clase | Hoja de notificaciones sobre el detalle tras unirse a la lista de espera, con el estado detrás | 3 | Pendiente |
+| CP-B-33 | Detalle de clase · ya reservada | Plazo hoy o mañana | 3 | Pendiente |
+| CP-B-34 | Detalle de clase · ya reservada | Dentro del plazo de cancelación: sin línea de cancelación gratis y sin fila de dato | 3 | Pendiente |
+| CP-B-35 | Detalle de clase · ya reservada | Hoja de cancelación abierta desde el detalle (sin filas de datos) | 3 | Pendiente |
+| CP-B-36 | Detalle de clase · ya reservada | «Cancelar reserva» con indicador de espera | 3 | Pendiente |
+| CP-B-37 | Detalle de clase · ya reservada | Cancelación rechazada o fallida: línea bajo el botón | 3 | Pendiente |
+| CP-B-38 | Detalle de clase · pago rechazado | Preparando un nuevo pago | 3 | Pendiente |
+| CP-B-39 | Detalle de clase · pago rechazado | No se pudo iniciar el nuevo pago: línea de error bajo el enlace | 3 | Pendiente |
+| CP-B-40 | Mis reservas | Reserva cuyo plazo de cancelación aún no se conoce: tarjeta principal y tarjeta sin acción | 3 | Pendiente |
+| CP-B-41 | Mis reservas | Solo un lugar en lista de espera: sin tarjeta principal, una sola tarjeta | 3 | Pendiente |
+| CP-B-42 | Mis reservas | Variantes de lugares en la tarjeta principal | 3 | Pendiente |
+| CP-B-43 | Mis reservas | Variantes del rótulo de la tarjeta principal (hoy, otro día) y sin círculos de asistentes | 3 | Pendiente |
+| CP-B-44 | Mis reservas | Tarjeta principal con más de cinco asistentes | 3 | Pendiente |
+| CP-B-45 | Mis reservas | Recuadro de error: falló la cancelación | 3 | Pendiente |
+| CP-B-46 | Mis reservas | Recuadro de error: falló la salida de la lista de espera | 3 | Pendiente |
+| CP-B-47 | Mis reservas | Hoja de cancelación mientras la cancelación está en curso (botón de confirmar con indicador de espera y bloqueado) | 3 | Pendiente |
+| CP-B-48 | Mis reservas | Aviso breve: reserva confirmada, suscripción desconocida | 3 | Pendiente |
+| CP-B-49 | Mis reservas | Aviso breve: cancelada una clase de invitada | 3 | Pendiente |
+| CP-B-50 | Mis reservas | Aviso breve: cancelada, cantidad desconocida | 3 | Pendiente |
+| CP-B-51 | Mis reservas | Aviso breve: cancelada, queda una clase | 3 | Pendiente |
+| CP-B-52 | Mis reservas · Historial | Cargando | 3 | Pendiente |
+| CP-B-53 | Mis reservas · Historial | Error al cargar | 3 | Pendiente |
+| CP-B-54 | Mis reservas · Historial | Historial que abarca dos años: el resumen menciona el año | 3 | Pendiente |
+| CP-B-55 | Mis reservas · Historial | Una sola clase | 3 | Pendiente |
+| CP-B-56 | Reprogramar | Cargando las otras clases del día | 3 | Pendiente |
+| CP-B-57 | Reprogramar | Error al cargar | 3 | Pendiente |
+| CP-B-58 | Reprogramar | «Confirmar cambio» con indicador de espera | 3 | Pendiente |
+| CP-B-59 | Reprogramar | Recuadro de error: fuera del plazo | 3 | Pendiente |
+| CP-B-60 | Reprogramar | Recuadro de error: la clase elegida no es elegible | 3 | Pendiente |
+| CP-B-61 | Reprogramar | Recuadro de error: la clase elegida se llenó mientras tanto | 3 | Pendiente |
+| CP-B-62 | Reprogramar | Recuadro de error: otra reserva a esa misma hora | 3 | Pendiente |
+| CP-B-63 | Reprogramar | Recuadro de error: genérico | 3 | Pendiente |
+| CP-B-64 | Reprogramar | La reserva actual no es de hoy: ficha del día con su día de la semana | 3 | Pendiente |
+| CP-B-65 | Enlace de cambio de correo | Confirmando (sin botón) | 3 | Pendiente |
+| CP-B-66 | Enlace de cambio de correo | Vencido | 3 | Pendiente |
+| CP-B-67 | Enlace de cambio de correo | No válido | 3 | Pendiente |
+| CP-B-68 | Enlace de cambio de correo | Correo no disponible | 3 | Pendiente |
+| CP-C-1 | Elige tu plan | Aviso de escasez, queda un solo lugar (singular) | 4 | Pendiente |
+| CP-C-2 | Elige tu plan | Tarjeta principal de renovación sin descuento (sin «· 15 % menos», sin precio tachado, sin aviso de lanzamiento) | 4 | Pendiente |
+| CP-C-3 | Detalle del plan | Cargando | 4 | Pendiente |
+| CP-C-4 | Detalle del plan | Error al cargar | 4 | Pendiente |
+| CP-C-5 | Detalle del plan | Plan sin descuento (tarjeta principal sin pastilla y sin precio tachado; «Desglose» sin la fila de descuento) | 4 | Pendiente |
+| CP-C-6 | Detalle del plan | Preventa: franja de fecha de inicio con la casilla del día de apertura | 4 | Pendiente |
+| CP-C-7 | Detalle del plan | Clase de invitada reservada y fecha de inicio válida elegida: la regla en una tarjeta blanca discreta (sin alerta) | 4 | Pendiente |
+| CP-C-8 | Detalle del plan | Compra rechazada: el plan actual sigue activo (alerta debajo de «Desglose») | 4 | Pendiente |
+| CP-C-9 | Detalle del plan | Compra rechazada: el plan ya no se vende | 4 | Pendiente |
+| CP-C-10 | Detalle del plan | Compra rechazada: fecha de inicio fuera del rango permitido | 4 | Pendiente |
+| CP-C-11 | Detalle del plan | Compra rechazada: ya existe un plan siguiente | 4 | Pendiente |
+| CP-C-12 | Pago | Cargando | 4 | Pendiente |
+| CP-C-13 | Pago | Sin pago abierto / error al cargar | 4 | Pendiente |
+| CP-C-14 | Pago | Tarjeta principal cuando el plan empieza otro día | 4 | Pendiente |
+| CP-C-15 | Pago | Tarjeta del QR mientras carga el QR (cuadro gris de relleno, sin acciones) | 4 | Pendiente |
+| CP-C-16 | Pago | Error al cargar el QR, dentro de la tarjeta del QR | 4 | Pendiente |
+| CP-C-17 | Pago | QR guardado desde la tarjeta (franja de éxito debajo de «Ampliar» / «Guardar QR»; hoy solo está dibujada en la vista ampliada C10a) | 4 | Pendiente |
+| CP-C-18 | Pago · QR ampliado | Guardado rechazado o fallido dentro de la vista ampliada (línea debajo de «Guardar QR») | 4 | Pendiente |
+| CP-C-19 | Pago | Fila del comprobante entre el cierre del selector y la llegada de la foto | 4 | Pendiente |
+| CP-C-20 | Pago | Subida rechazada: tipo de archivo | 4 | Pendiente |
+| CP-C-21 | Pago | Subida rechazada: imagen ilegible | 4 | Pendiente |
+| CP-C-22 | Pago | Falló el envío del comprobante (comprobante listo, alerta sobre el pie) | 4 | Pendiente |
+| CP-C-23 | Pago | «Guardar para próximos pagos» no se pudo guardar (alerta sobre el pie) | 4 | Pendiente |
+| CP-C-24 | Pago | Fila «Factura» apagada con los datos visibles, cuando su ajuste no pide factura en cada pago | 4 | Pendiente |
+| CP-C-25 | Pago · hoja «Datos de facturación» | NIT o CI vacío: confirmar apagado con su motivo | 4 | Pendiente |
+| CP-C-26 | Pago · hoja «Datos de facturación» | NIT o CI no válido | 4 | Pendiente |
+| CP-C-27 | Pago · hoja «Datos de facturación» | Falta el nombre | 4 | Pendiente |
+| CP-C-28 | Estado del pago | Cargando (sin barra superior) | 4 | Pendiente |
+| CP-C-29 | Estado del pago | Pago no encontrado / error al cargar | 4 | Pendiente |
+| CP-C-30 | Estado del pago · confirmado | Confirmado sin la fila «Vence» (el plan activo aún no se ha leído) | 4 | Pendiente |
+| CP-C-31 | Estado del pago · rechazado | Rechazado sin motivo del personal | 4 | Pendiente |
+| CP-C-32 | Estado del pago · rechazado | Iniciando el nuevo pago (texto del botón con indicador de espera) | 4 | Pendiente |
+| CP-C-33 | Estado del pago · rechazado | No se pudo iniciar el nuevo pago (línea de error) | 4 | Pendiente |
+| CP-C-34 | Mi plan | Cargando | 4 | Pendiente |
+| CP-C-35 | Mi plan | Error al cargar | 4 | Pendiente |
+| CP-C-36 | Mi plan | Sugerencia de renovación que mantiene el descuento | 4 | Pendiente |
+| CP-C-37 | Mi plan | Plan de menos de 90 días: sin sección «Tu plan» y sin fila «Congelar plan» | 4 | Pendiente |
+| CP-C-38 | Mi plan | Vencido o clase de invitada, sin conocer el precio más bajo del estudio | 4 | Pendiente |
+| CP-C-39 | Mi plan | Clase de invitada ya usada, sin plan comprado | 4 | Pendiente |
+| CP-C-40 | Mi plan | Clase de invitada usada y un plan ya pagado | 4 | Pendiente |
+| CP-C-41 | Mi plan | Tarjeta de congelamiento contraída (su estado por defecto: una fila, flecha a la derecha, sin filas debajo) | 4 | Pendiente |
+| CP-C-42 | Mi plan | Congelamiento aprobado de un solo día | 4 | Pendiente |
+| CP-C-43 | Mi plan | Aviso breve después de retirar la solicitud | 4 | Pendiente |
+| CP-C-44 | Mi plan | Retiro rechazado: ya fue decidida (tarjeta de error blanca debajo de la tarjeta de congelamiento) | 4 | Pendiente |
+| CP-C-45 | Mi plan | Retiro rechazado: ya no está en revisión | 4 | Pendiente |
+| CP-C-46 | Mi plan | Falló el retiro | 4 | Pendiente |
+| CP-C-47 | Mi plan | Fila «Congelar plan» apagada con el motivo del fin del plan | 4 | Pendiente |
+| CP-C-48 | Congelar plan | Cargando | 4 | Pendiente |
+| CP-C-49 | Congelar plan | Error al cargar | 4 | Pendiente |
+| CP-C-50 | Congelar plan | Calendario abierto, nada elegido, antes de cualquier intento de envío | 4 | Pendiente |
+| CP-C-51 | Congelar plan | Primer día elegido, falta el último | 4 | Pendiente |
+| CP-C-52 | Congelar plan | Un solo día elegido (resumen con título de un solo día) | 4 | Pendiente |
+| CP-C-53 | Congelar plan | Falta un dato después de intentar enviar | 4 | Pendiente |
+| CP-C-54 | Congelar plan | Día tocado después del fin del plan | 4 | Pendiente |
+| CP-C-55 | Congelar plan | Último día tocado más allá de 15 días | 4 | Pendiente |
+| CP-C-56 | Congelar plan | Último día tocado más allá de lo que permite un plan siguiente en cola | 4 | Pendiente |
+| CP-C-57 | Congelar plan | Bloqueado: plan de menos de 90 días (sin calendario, botón apagado) | 4 | Pendiente |
+| CP-C-58 | Congelar plan | Bloqueado: el plan siguiente empieza el día después de que termina este | 4 | Pendiente |
+| CP-C-59 | Congelar plan | Bloqueado: el plazo para congelar ya terminó | 4 | Pendiente |
+| CP-C-60 | Congelar plan | Solicitud rechazada sin que nada lo explique (alerta debajo de «Motivo») | 4 | Pendiente |
+| CP-C-61 | Congelar plan | Solicitud rechazada: el plan no se puede congelar | 4 | Pendiente |
+| CP-C-62 | Congelar plan | Solicitud rechazada: fechas no válidas | 4 | Pendiente |
+| CP-C-63 | Congelar plan | No se pudo enviar la solicitud | 4 | Pendiente |
+| CP-C-64 | Mis facturas | Cargando | 4 | Pendiente |
+| CP-C-65 | Mis facturas | Error al cargar | 4 | Pendiente |
+| CP-C-66 | Mis facturas | Lista vacía con la tarjeta de datos encima (reemplaza a C17b tal como está dibujada) | 4 | Pendiente |
+| CP-C-67 | Mis facturas | Tarjeta de datos sin nada guardado (solo título y «Editar») | 4 | Pendiente |
+| CP-C-68 | Mis facturas | Tarjeta de datos con datos guardados pero sin factura en cada pago (sin tercera línea) | 4 | Pendiente |
+| CP-C-69 | Mis facturas · hoja «Datos de facturación» | Hoja vacía (aún nada guardado) | 4 | Pendiente |
+| CP-C-70 | Mis facturas · hoja «Datos de facturación» | Interruptor encendido con datos faltantes o incorrectos: confirmar apagado con su motivo | 4 | Pendiente |
+| CP-C-71 | Mis facturas | Falló el guardado de los datos (línea de error en la tarjeta) | 4 | Pendiente |
+| CP-C-72 | Factura | Cargando | 4 | Pendiente |
+| CP-C-73 | Factura | Error al cargar / factura no encontrada | 4 | Pendiente |
+| CP-C-74 | Factura | Factura subida como foto (vista previa de imagen, sin «Ver · N páginas») | 4 | Pendiente |
+| CP-C-75 | Factura | PDF de una página | 4 | Pendiente |
+| CP-C-76 | Factura | No se pudo cargar la vista previa del PDF (ícono de documento y nombre del archivo en la tarjeta de vista previa) | 4 | Pendiente |
+| CP-C-77 | Factura · visor del PDF | Visor oscuro a pantalla completa con todas las páginas, cerrar y descargar | 4 | Pendiente |
+| CP-C-78 | Factura | Factura de una venta anulada (fila adicional) | 4 | Pendiente |
+| CP-C-79 | Factura | Aviso breve después de descargar en Descargas (Android) | 4 | Pendiente |
+| CP-C-80 | Factura | Aviso breve después de guardar en una carpeta elegida | 4 | Pendiente |
+| CP-C-81 | Factura | Descarga fallida (aviso encima de «Descargar») | 4 | Pendiente |
+| CP-D-1 | Evaluación nutricional (C13) | Aviso breve tras reservar una evaluación gratis | 5 | Pendiente |
+| CP-D-2 | Evaluación nutricional (C13) | Aviso breve tras reservar una evaluación de pago con comprobante | 5 | Pendiente |
+| CP-D-3 | Evaluación nutricional (C13) | Aviso breve tras cambiar la fecha de una evaluación | 5 | Pendiente |
+| CP-D-4 | Evaluación nutricional (C13) | Cita reservada, sin plan que cubra otra: tarjeta «¿Otra evaluación?» bloqueada | 5 | Pendiente |
+| CP-D-5 | Evaluación nutricional (C13) | «¿Otra evaluación?» abierta con «Ver más días»: chips de días y cuadrícula de horarios dentro de la misma tarjeta blanca | 5 | Pendiente |
+| CP-D-6 | Evaluación nutricional (C13) | Cita reservada, error al cargar los horarios: error dentro de «¿Otra evaluación?» | 5 | Pendiente |
+| CP-D-7 | Evaluación nutricional (C13) | Cita reservada, sin horarios abiertos: mensaje vacío dentro de «¿Otra evaluación?» | 5 | Pendiente |
+| CP-D-8 | Evaluación nutricional (C13) | Cita reservada, mes ya usado, sin horarios: bloque de mes usado dentro de «¿Otra evaluación?» | 5 | Pendiente |
+| CP-D-9 | Evaluación nutricional (C13) | Tarjeta de oferta: el plan no incluye la evaluación | 5 | Pendiente |
+| CP-D-10 | Evaluación nutricional (C13) | Tarjeta de oferta: gratis solo desde una fecha posterior (próximo plan) | 5 | Pendiente |
+| CP-D-11 | Evaluación nutricional (C13) | Cuadrícula de horarios con varias sucursales / nutricionistas / precios mezclados: sin tarjeta de nutricionista, textos bajo cada hora | 5 | Pendiente |
+| CP-D-12 | Evaluación nutricional (C13) | Cajas rápidas de «¿Otra evaluación?» cuando los tres horarios son distintos: textos bajo cada caja, línea de introducción más corta | 5 | Pendiente |
+| CP-D-13 | Evaluación nutricional (C13) | Cita pagada dentro de las últimas 3 horas: sin botones | 5 | Pendiente |
+| CP-D-14 | Evaluación nutricional (C13) | Cita pagada que se puede cancelar pero no cambiar de fecha | 5 | Pendiente |
+| CP-D-15 | Evaluación nutricional (C13) | Caja de error sobre la cita tras fallar la cancelación o la subida del comprobante | 5 | Pendiente |
+| CP-D-16 | Evaluación nutricional (C13v) | Caja de error bajo la banda «Cambias tu cita…» mientras se cambia la fecha | 5 | Pendiente |
+| CP-D-17 | Evaluación nutricional (C13g → mover) | Turno liberado tras «Elegir turno»: tarjeta tachada sin el botón + «Elige el nuevo horario» con banda y selector de horarios | 5 | Pendiente |
+| CP-D-18 | Evaluación nutricional (C13) | «Anteriores» con las etiquetas sin dibujar | 5 | Pendiente |
+| CP-D-19 | Hoja «Sube tu comprobante» (C15c) | Comprobante subiéndose dentro de la hoja; botón de la cita con indicador de espera | 5 | Pendiente |
+| CP-D-20 | Confirma tu cita · pagada (C14b) | Paso 2 mientras se prepara o sube la foto | 5 | Pendiente |
+| CP-D-21 | Confirma tu cita · pagada (C14c) | Fila de comprobante listo tal como está construida: miniatura, «Cambiar», × | 5 | Pendiente |
+| CP-D-22 | Confirma tu cita · pagada (C14b) | Error al cargar el QR del estudio | 5 | Pendiente |
+| CP-D-23 | Confirma tu cita · gratis (C14) | Caja de error tras «Confirmar evaluación» en una cita gratis | 5 | Pendiente |
+| CP-D-24 | Confirma tu cita · pagada (C14b) | Caja de error en una cita pagada: pago pendiente, error al subir, reservada sin comprobante | 5 | Pendiente |
+| CP-D-25 | Invita a una amiga (C16) | Cargando | 5 | Pendiente |
+| CP-D-26 | Invita a una amiga (C16) | Error al cargar | 5 | Pendiente |
+| CP-D-27 | Invita a una amiga (C16) | Aviso breve tras tocar el icono de copiar | 5 | Pendiente |
+| CP-D-28 | Invita a una amiga (C16f) | Código cambiado hace menos de 30 días: línea de espera en lugar de «Editar código» (también es el estado justo después de «Código actualizado») | 5 | Pendiente |
+| CP-D-29 | Invita a una amiga (C16s) | Fila de amiga a la que no se le dio la clase gratis | 5 | Pendiente |
+| CP-D-30 | Invita a una amiga (C16h) | Código inactivo con amigas ya invitadas: «Tus invitadas» bajo la tarjeta inactiva | 5 | Pendiente |
+| CP-D-31 | Hoja «Editar tu código» (C16c) | Estado: código no permitido | 5 | Pendiente |
+| CP-D-32 | Hoja «Editar tu código» (C16c) | Estado: igual al código actual (el estado al abrir la hoja) | 5 | Pendiente |
+| CP-D-33 | Hoja «Editar tu código» (C16c) | Estado: formato incorrecto (demasiado corto) | 5 | Pendiente |
+| CP-D-34 | Hoja «Editar tu código» (C16c) | Estado: el servidor lo rechazó, cambiado hace muy poco | 5 | Pendiente |
+| CP-D-35 | Hoja «Editar tu código» (C16c) | Estado: error al guardar («Guardar código» sigue activo) | 5 | Pendiente |
+| CP-D-36 | Perfil (C18) | Pastilla «Plan actual» para un plan a punto de vencer | 5 | Pendiente |
+| CP-D-37 | Perfil (C18) | Pastilla «Plan actual» para un plan vencido | 5 | Pendiente |
+| CP-D-38 | Perfil (C18) | Sin plan, nada sin leer, celular sin biometría: sin pastilla, sin contador, «Ajustes» con dos filas, sin línea de teléfono en la tarjeta principal si no tiene | 5 | Pendiente |
+| CP-D-39 | Perfil (C18) | Fila de biometría tal como está construida, interruptor apagado: segunda línea bajo la etiqueta | 5 | Pendiente |
+| CP-D-40 | Perfil (C18) | Fila de biometría, interruptor encendido (iOS) | 5 | Pendiente |
+| CP-D-41 | Perfil (C18) | Fila de biometría en Android, apagada y encendida | 5 | Pendiente |
+| CP-D-42 | Perfil (C18) | Diálogo del sistema: permiso de Face ID rechazado (iOS) | 5 | Pendiente |
+| CP-D-43 | Perfil (C18) | Diálogo del sistema: Face ID no disponible (iOS) | 5 | Pendiente |
+| CP-D-44 | Perfil (C18) | Diálogo del sistema: sin huella guardada (Android) | 5 | Pendiente |
+| CP-D-45 | Editar perfil (C22) | Cargando | 5 | Pendiente |
+| CP-D-46 | Editar perfil (C22) | Error al cargar | 5 | Pendiente |
+| CP-D-47 | Editar perfil (C22b) | Errores de campo tal como están construidos: falta un dato, correo no válido, celular vacío y no válido | 5 | Pendiente |
+| CP-D-48 | Editar perfil (C22) | Error al guardar | 5 | Pendiente |
+| CP-D-49 | Editar perfil (C22b) | Cambio de correo pendiente tras reenviar el correo con éxito («Reenviar correo») | 5 | Pendiente |
+| CP-D-50 | Editar perfil (C22b) | Cambio de correo pendiente: falló el reenvío o la cancelación | 5 | Pendiente |
+| CP-D-51 | Editar perfil (C22) | Error al quitar la foto | 5 | Pendiente |
+| CP-D-52 | Editar perfil (C22) | Hoja de país abierta desde «+591 ▾» | 5 | Pendiente |
+| CP-D-53 | Cambiar contraseña (C23) | Contraseña actual incorrecta | 5 | Pendiente |
+| CP-D-54 | Cambiar contraseña (C23) | La confirmación no coincide | 5 | Pendiente |
+| CP-D-55 | Cambiar contraseña (C23) | Error al guardar | 5 | Pendiente |
+| CP-D-56 | Cambiar contraseña (C23) | Formulario tal como está construido: «Guardar contraseña» siempre activo, al final del formulario con desplazamiento | 5 | Pendiente |
+| CP-D-57 | Cerrar mi cuenta (C24) | Cargando | 5 | Pendiente |
+| CP-D-58 | Cerrar mi cuenta (C24) | Error al cargar | 5 | Pendiente |
+| CP-D-59 | Cerrar mi cuenta (C24) | Nada que perder (sin plan, reservas ni evaluaciones): solo las dos líneas fijas | 5 | Pendiente |
+| CP-D-60 | Cerrar mi cuenta (C24) | Línea del plan con un próximo plan ya pagado | 5 | Pendiente |
+| CP-D-61 | Cerrar mi cuenta (C24) | Consentimiento marcado y contraseña escrita: «Cerrar mi cuenta» activo, sin línea de motivo | 5 | Pendiente |
+| CP-D-62 | Cerrar mi cuenta (C24) | Contraseña incorrecta | 5 | Pendiente |
+| CP-D-63 | Cerrar mi cuenta (C24) | Error al cerrar la cuenta: caja sobre el botón en el pie | 5 | Pendiente |
+| CP-D-64 | Envíanos tu opinión (C25) | Formulario vacío al llegar: sin tipo elegido, texto de ejemplo, contador en cero, botón al final del formulario | 5 | Pendiente |
+| CP-D-65 | Envíanos tu opinión (C25c) | Comentario demasiado corto tras tocar «Enviar comentario» | 5 | Pendiente |
+| CP-D-66 | Envíanos tu opinión (C25) | Error al enviar: caja sobre el botón, botón sigue activo | 5 | Pendiente |
+| CP-D-67 | Envíanos tu opinión (C25) | Rechazado al ver la app como otra persona | 5 | Pendiente |
+| CP-D-68 | Comentario enviado (C25b) | Pantalla de agradecimiento bajo el título actual | 5 | Pendiente |

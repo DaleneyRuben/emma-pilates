@@ -631,7 +631,7 @@
    "y": 10412,
    "w": 390,
    "h": 844,
-   "title": "D01 · Inicio de la administradora · mosaico con pendientes"
+   "title": "D01 · Inicio de la administradora · Hoy con pendientes"
   },
   "E-D02.dc.html": {
    "x": 470,
@@ -1198,7 +1198,21 @@
    "y": 22968,
    "w": 390,
    "h": 844,
-   "title": "A14 · Iniciar sesión · hoja abajo con el logo (el que usa la app)"
+   "title": "A14 · Iniciar sesión del equipo"
+  },
+  "E-D02a.dc.html": {
+   "x": 0,
+   "y": 24512,
+   "w": 390,
+   "h": 844,
+   "title": "D02a · Pagos pendientes · por confirmar"
+  },
+  "E-A15.dc.html": {
+   "x": 470,
+   "y": 24512,
+   "w": 390,
+   "h": 844,
+   "title": "A15 · Bienvenida con Face ID"
   }
  },
  "order": [
@@ -1371,7 +1385,9 @@
   "E-D32.dc.html",
   "E-D33.dc.html",
   "E-D34.dc.html",
-  "E-A14.dc.html"
+  "E-A14.dc.html",
+  "E-D02a.dc.html",
+  "E-A15.dc.html"
  ],
  "notes": {
   "t0": {
@@ -1505,6 +1521,13 @@
    "text": "Inicio de sesión vigente (follow-up 288, 21/11)",
    "kind": "title1",
    "maxW": 1800
+  },
+  "n-rediseno-nuevos": {
+   "x": 0,
+   "y": 24232,
+   "text": "Rediseño · tableros nuevos",
+   "kind": "title1",
+   "maxW": 3000
   }
  },
  "designSystems": []

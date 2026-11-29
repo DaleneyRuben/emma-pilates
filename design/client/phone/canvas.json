@@ -15,7 +15,7 @@
    "y": 300,
    "w": 390,
    "h": 844,
-   "title": "C02 · Inicio con plan"
+   "title": "C02 · Inicio con plan y próxima clase"
   },
   "C02s-inicio-con-plan-abajo.dc.html": {
    "x": 470,
@@ -120,7 +120,7 @@
    "y": 1844,
    "w": 390,
    "h": 844,
-   "title": "C03 · Reservar · clases del día"
+   "title": "C03 · Reservar"
   },
   "C03a-reservar-cargando-error.dc.html": {
    "x": 470,
@@ -267,7 +267,7 @@
    "y": 3388,
    "w": 390,
    "h": 844,
-   "title": "C05 · Mis reservas · próximas"
+   "title": "C05 · Mis reservas"
   },
   "C05i-mis-reservas-dentro-de-la-ventana.dc.html": {
    "x": 470,
@@ -1275,7 +1275,28 @@
    "y": 14196,
    "w": 390,
    "h": 844,
-   "title": "C01h · Iniciar sesión · hoja abajo con el logo (el que usa la app)"
+   "title": "C01h · Iniciar sesión"
+  },
+  "C02p-inicio-con-promociones.dc.html": {
+   "x": 0,
+   "y": 15740,
+   "w": 390,
+   "h": 844,
+   "title": "C02p · Inicio con promociones"
+  },
+  "C01w-bienvenida-biometrica.dc.html": {
+   "x": 470,
+   "y": 15740,
+   "w": 390,
+   "h": 844,
+   "title": "C01w · Bienvenida con Face ID"
+  },
+  "C01w2-bienvenida-biometrica-android.dc.html": {
+   "x": 940,
+   "y": 15740,
+   "w": 390,
+   "h": 844,
+   "title": "C01w2 · Bienvenida con huella (Android)"
   }
  },
  "order": [
@@ -1459,7 +1480,10 @@
   "C10x-pago-sin-datos-de-factura.dc.html",
   "C10y-pago-cambiar-datos-de-factura.dc.html",
   "C10z-pago-agregar-datos-de-factura.dc.html",
-  "C01h-iniciar-sesion-hoja-con-logo.dc.html"
+  "C01h-iniciar-sesion-hoja-con-logo.dc.html",
+  "C02p-inicio-con-promociones.dc.html",
+  "C01w-bienvenida-biometrica.dc.html",
+  "C01w2-bienvenida-biometrica-android.dc.html"
  ],
  "notes": {
   "n-inicio": {
@@ -1559,6 +1583,13 @@
    "text": "Inicio de sesión vigente (follow-up 288, 21/11)",
    "kind": "title1",
    "maxW": 1800
+  },
+  "n-rediseno-nuevos": {
+   "x": 0,
+   "y": 15460,
+   "text": "Rediseño · tableros nuevos",
+   "kind": "title1",
+   "maxW": 3000
   }
  },
  "designSystems": []

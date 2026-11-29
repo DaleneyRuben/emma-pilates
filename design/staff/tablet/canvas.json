@@ -1,0 +1,50 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-11-29T12:00:00Z"
+ },
+ "title": "Rosa Emma · App del equipo en tablet",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "E-A14T-iniciar-sesion.dc.html": {
+   "x": 0,
+   "y": 300,
+   "w": 834,
+   "h": 1194,
+   "title": "A14T · Iniciar sesión del equipo"
+  },
+  "E-D01T-hoy.dc.html": {
+   "x": 914,
+   "y": 300,
+   "w": 834,
+   "h": 1194,
+   "title": "D01T · Inicio de la administradora · Hoy"
+  },
+  "E-D02aT-pagos-con-revision.dc.html": {
+   "x": 1828,
+   "y": 300,
+   "w": 834,
+   "h": 1194,
+   "title": "D02aT · Pagos pendientes con la revisión al lado"
+  },
+  "E-I01T-mi-agenda-con-lista.dc.html": {
+   "x": 2742,
+   "y": 300,
+   "w": 834,
+   "h": 1194,
+   "title": "I01T · Mi agenda con la lista de la clase"
+  }
+ },
+ "order": [
+  "E-A14T-iniciar-sesion.dc.html",
+  "E-D01T-hoy.dc.html",
+  "E-D02aT-pagos-con-revision.dc.html",
+  "E-I01T-mi-agenda-con-lista.dc.html"
+ ],
+ "notes": {},
+ "designSystems": []
+}
