@@ -2,7 +2,7 @@
 
 Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpeta: `design/client/phone/`.
 
-## Tableros (113 de 234 redibujados)
+## Tableros (221 de 307 redibujados)
 
 | Tablero | Título | Lote | Estado |
 |---|---|---|---|
@@ -85,42 +85,111 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `C02s-inicio-con-plan-abajo.dc.html` | C02s · Inicio con plan, sin promoción · hasta abajo | 1 | Redibujado |
 | `C02z-recuperacion-algo-salio-mal.dc.html` | C02z · Cualquier pestaña · «Algo salió mal» | 1 | Redibujado |
 | `C03-reservar.dc.html` | C03 · Reservar | 1 | Redibujado |
-| `C03a-reservar-cargando-error.dc.html` | C03a · Reservar · cargando y error | 3 | Pendiente |
-| `C03b-reservar-filtro-vacio.dc.html` | C03b · Reservar · filtro sin clases | 3 | Pendiente |
-| `C03c-reservar-dia-vacio.dc.html` | C03c · Reservar · día sin clases | 3 | Pendiente |
-| `C03d-reservar-otra-fecha.dc.html` | C03d · Reservar · hoja «Elige otra fecha» | 3 | Pendiente |
-| `C03e-reservar-sucursal.dc.html` | C03e · Reservar · elegir sucursal | 3 | Pendiente |
-| `C03f-reservar-aviso-semanal.dc.html` | C03f · Reservar · variantes del aviso semanal | 3 | Pendiente |
-| `C03g-reservar-dia-congelado.dc.html` | C03g · Reservar · día con plan congelado | 3 | Pendiente |
-| `C04-detalle-clase.dc.html` | C04 · Detalle de clase · puede reservar | 3 | Pendiente |
-| `C04a-detalle-cargando-error.dc.html` | C04a · Detalle · cargando y error | 3 | Pendiente |
-| `C04b-detalle-clase-llena.dc.html` | C04b · Detalle · clase llena, lista de espera | 3 | Pendiente |
-| `C04c-detalle-sin-plan.dc.html` | C04c · Detalle · sin plan | 3 | Pendiente |
-| `C04d-detalle-sin-clases.dc.html` | C04d · Detalle · sin clases en el plan | 3 | Pendiente |
-| `C04e-detalle-pago-en-revision.dc.html` | C04e · Detalle · pago en revisión | 3 | Pendiente |
-| `C04f-detalle-pago-rechazado.dc.html` | C04f · Detalle · pago rechazado | 3 | Pendiente |
-| `C04g-detalle-en-lista-de-espera.dc.html` | C04g · Detalle · ya en la lista de espera | 3 | Pendiente |
-| `C04h-detalle-lista-cerrada.dc.html` | C04h · Detalle · lista de espera cerrada | 3 | Pendiente |
-| `C04i-detalle-comprobando-pago.dc.html` | C04i · Detalle · comprobando el pago | 3 | Pendiente |
-| `C04j-detalle-dia-congelado.dc.html` | C04j · Detalle · plan congelado ese día | 3 | Pendiente |
-| `C04k-detalle-error-al-reservar.dc.html` | C04k · Detalle · error al reservar | 3 | Pendiente |
-| `C04n-detalle-permiso-notificaciones.dc.html` | C04n · Detalle · hoja de notificaciones tras reservar | 3 | Pendiente |
-| `C04p-detalle-ya-reservada.dc.html` | C04p Detalle · ya reservaste esta clase | 3 | Pendiente |
-| `C04q-detalle-otra-reserva-a-esa-hora.dc.html` | C04q Detalle · otra reserva a esa hora | 3 | Pendiente |
-| `C04r-detalle-clases-de-la-semana-usadas.dc.html` | C04r · Detalle · ya usaste tus clases de la semana | 3 | Pendiente |
+| `C03a-reservar-cargando-error.dc.html` | C03a · Reservar · cargando | 1 | Redibujado |
+| `C03a2-reservar-error.dc.html` | C03a2 · Reservar · error al cargar | 1 | Redibujado |
+| `C03b-reservar-filtro-vacio.dc.html` | C03b · Reservar · filtro sin clases | 1 | Redibujado |
+| `C03c-reservar-dia-vacio.dc.html` | C03c · Reservar · día sin clases | 1 | Redibujado |
+| `C03d-reservar-otra-fecha.dc.html` | C03d · Reservar · hoja «Elige otra fecha» | 1 | Redibujado |
+| `C03e-reservar-sucursal.dc.html` | C03e · Reservar · elegir sucursal | 1 | Redibujado |
+| `C03f-reservar-aviso-semanal.dc.html` | C03f · Reservar · variantes del aviso semanal | 1 | Redibujado |
+| `C03g-reservar-dia-congelado.dc.html` | C03g · Reservar · día con plan congelado | 1 | Redibujado |
+| `C03h-reservar-pocos-lugares.dc.html` | C03h · Reservar · siete días sin «Otra» y filas con pocos lugares | 1 | Redibujado |
+| `C03i-reservar-una-sola-sucursal.dc.html` | C03i · Reservar · estudio con una sola sucursal | 1 | Redibujado |
+| `C03j-reservar-leyenda-de-congelamiento.dc.html` | C03j · Reservar · días congelados en la tira, con su leyenda | 1 | Redibujado |
+| `C03k-reservar-otra-fecha-elegida.dc.html` | C03k · Reservar · día elegido en «Elige otra fecha» | 1 | Redibujado |
+| `C03l-reservar-filtro-vacio-hoy.dc.html` | C03l · Reservar · filtro sin clases hoy | 1 | Redibujado |
+| `C03m-reservar-filtro-vacio-sin-otro-dia.dc.html` | C03m · Reservar · filtro sin clases y ningún otro día lo tiene | 1 | Redibujado |
+| `C03n-reservar-hoy-sin-clases.dc.html` | C03n · Reservar · hoy sin clases | 1 | Redibujado |
+| `C03o-reservar-ultimo-dia-sin-clases.dc.html` | C03o · Reservar · último día del plazo sin clases | 1 | Redibujado |
+| `C03p-reservar-congelado-sin-dia-de-vuelta.dc.html` | C03p · Reservar · día congelado sin día de vuelta en el plazo | 1 | Redibujado |
+| `C03q-reservar-sin-aviso-semanal.dc.html` | C03q · Reservar · sin aviso de la semana | 1 | Redibujado |
+| `C04-detalle-clase.dc.html` | C04 · Detalle de clase · puede reservar | 1 | Redibujado |
+| `C04a-detalle-cargando-error.dc.html` | C04a · Detalle · cargando | 1 | Redibujado |
+| `C04a2-detalle-error.dc.html` | C04a2 · Detalle · error al cargar | 1 | Redibujado |
+| `C04b-detalle-clase-llena.dc.html` | C04b · Detalle · clase llena, lista de espera | 1 | Redibujado |
+| `C04b2-detalle-uniendose-a-la-lista.dc.html` | C04b2 · Detalle · uniéndose a la lista de espera | 1 | Redibujado |
+| `C04b3-detalle-llena-se-libero-un-lugar.dc.html` | C04b3 · Detalle · clase llena, se liberó un lugar antes de unirse | 1 | Redibujado |
+| `C04b4-detalle-llena-error-al-unirse.dc.html` | C04b4 · Detalle · clase llena, falló al unirse a la lista | 1 | Redibujado |
+| `C04c-detalle-sin-plan.dc.html` | C04c · Detalle · sin plan | 1 | Redibujado |
+| `C04d-detalle-sin-clases.dc.html` | C04d · Detalle · sin clases en el plan | 1 | Redibujado |
+| `C04e-detalle-pago-en-revision.dc.html` | C04e · Detalle · pago en revisión | 1 | Redibujado |
+| `C04f-detalle-pago-rechazado.dc.html` | C04f · Detalle · pago rechazado | 1 | Redibujado |
+| `C04f2-detalle-pago-rechazado-preparando.dc.html` | C04f2 · Detalle · pago rechazado, preparando un nuevo pago | 1 | Redibujado |
+| `C04f3-detalle-pago-rechazado-error.dc.html` | C04f3 · Detalle · pago rechazado, no se pudo iniciar el nuevo pago | 1 | Redibujado |
+| `C04g-detalle-en-lista-de-espera.dc.html` | C04g · Detalle · ya en la lista de espera | 1 | Redibujado |
+| `C04h-detalle-lista-cerrada.dc.html` | C04h · Detalle · lista de espera cerrada | 1 | Redibujado |
+| `C04i-detalle-comprobando-pago.dc.html` | C04i · Detalle · comprobando el pago | 1 | Redibujado |
+| `C04j-detalle-dia-congelado.dc.html` | C04j · Detalle · plan congelado ese día | 1 | Redibujado |
+| `C04k-detalle-error-al-reservar.dc.html` | C04k · Detalle · error al reservar | 1 | Redibujado |
+| `C04k2-detalle-plan-aun-no-empieza.dc.html` | C04k2 · Detalle · el plan aún no empieza (con fecha) | 1 | Redibujado |
+| `C04k3-detalle-plan-aun-no-empieza-sin-fecha.dc.html` | C04k3 · Detalle · el plan aún no empieza (sin fecha) | 1 | Redibujado |
+| `C04k4-detalle-rechazo-plan-congelado.dc.html` | C04k4 · Detalle · rechazo por plan congelado (sin fecha dice «Tu plan está congelado en esa fecha.») | 1 | Redibujado |
+| `C04k5-detalle-invitada-ultimo-lugar.dc.html` | C04k5 · Detalle · una invitada no toma el último lugar | 1 | Redibujado |
+| `C04k6-detalle-pase-de-invitada-usado.dc.html` | C04k6 · Detalle · el pase de invitada ya se usó | 1 | Redibujado |
+| `C04k7-detalle-ya-tienes-reserva-en-esta-clase.dc.html` | C04k7 · Detalle · ya tenía una reserva en esta clase | 1 | Redibujado |
+| `C04k8-detalle-ya-no-quedan-clases.dc.html` | C04k8 · Detalle · ya no quedan clases en el plan | 1 | Redibujado |
+| `C04l-detalle-ultimo-lugar.dc.html` | C04l · Detalle · un lugar libre | 1 | Redibujado |
+| `C04m-detalle-instructor.dc.html` | C04m · Detalle · instructor hombre | 1 | Redibujado |
+| `C04n-detalle-permiso-notificaciones.dc.html` | C04n · Detalle · hoja de notificaciones tras unirse a la lista de espera | 1 | Redibujado |
+| `C04o-detalle-sin-descripcion.dc.html` | C04o · Detalle · tipo de clase sin descripción | 1 | Redibujado |
+| `C04p-detalle-ya-reservada.dc.html` | C04p · Detalle · ya reservaste esta clase | 1 | Redibujado |
+| `C04p2-detalle-reservada-plazo-manana.dc.html` | C04p2 · Detalle · ya reservada, el plazo vence mañana (si vence hoy dice «hasta hoy a las 05:30») | 1 | Redibujado |
+| `C04p3-detalle-reservada-sin-cancelacion-gratis.dc.html` | C04p3 · Detalle · ya reservada, dentro del plazo de cancelación | 1 | Redibujado |
+| `C04p4-detalle-reservada-hoja-de-cancelacion.dc.html` | C04p4 · Detalle · ya reservada, hoja «¿Cancelar esta reserva?» | 1 | Redibujado |
+| `C04p5-detalle-reservada-cancelando.dc.html` | C04p5 · Detalle · ya reservada, cancelando | 1 | Redibujado |
+| `C04p6-detalle-reservada-ya-no-se-puede-cancelar.dc.html` | C04p6 · Detalle · ya reservada, la cancelación fue rechazada | 1 | Redibujado |
+| `C04p7-detalle-reservada-error-al-cancelar.dc.html` | C04p7 · Detalle · ya reservada, falló la cancelación | 1 | Redibujado |
+| `C04q-detalle-otra-reserva-a-esa-hora.dc.html` | C04q · Detalle · otra reserva a esa hora | 1 | Redibujado |
+| `C04r-detalle-clases-de-la-semana-usadas.dc.html` | C04r · Detalle · ya usaste tus clases de la semana | 1 | Redibujado |
+| `C04s-detalle-cancelacion-gratis-vencida.dc.html` | C04s · Detalle · cancelación gratis ya vencida | 1 | Redibujado |
+| `C04t-detalle-ultima-clase-del-plan.dc.html` | C04t · Detalle · última clase del plan | 1 | Redibujado |
+| `C04u-detalle-clase-de-invitada.dc.html` | C04u · Detalle · clase gratis de invitada | 1 | Redibujado |
+| `C04v-detalle-solo-clases-extra.dc.html` | C04v · Detalle · cubierta solo por clases extra | 1 | Redibujado |
+| `C04w-detalle-semana-agotada-con-clase-extra.dc.html` | C04w · Detalle · semana agotada con una clase extra | 1 | Redibujado |
+| `C04x-detalle-queda-una-clase-esta-semana.dc.html` | C04x · Detalle · queda una clase esta semana | 1 | Redibujado |
+| `C04y-detalle-reservando.dc.html` | C04y · Detalle · reservando | 1 | Redibujado |
 | `C05-mis-reservas.dc.html` | C05 · Mis reservas | 1 | Redibujado |
-| `C05a-mis-reservas-cargando-error.dc.html` | C05a · Mis reservas · cargando y error | 3 | Pendiente |
-| `C05b-mis-reservas-vacio.dc.html` | C05b · Mis reservas · vacío | 3 | Pendiente |
-| `C05c-cancelar-reserva.dc.html` | C05c · Hoja «¿Cancelar esta reserva?» | 3 | Pendiente |
-| `C05d-historial.dc.html` | C05d · Historial | 3 | Pendiente |
-| `C05e-historial-vacio.dc.html` | C05e · Historial vacío | 3 | Pendiente |
-| `C05f-salir-de-la-lista.dc.html` | C05f · Hoja «¿Salir de la lista de espera?» | 3 | Pendiente |
-| `C05g-mis-reservas-avisos.dc.html` | C05g · Mis reservas · avisos tras cada acción | 3 | Pendiente |
-| `C05i-mis-reservas-dentro-de-la-ventana.dc.html` | C05i · Mis reservas · dentro de la ventana de cancelación y error | 3 | Pendiente |
-| `C05j-mis-reservas-clase-gratis-usada.dc.html` | C05j Mis reservas · clase gratis reservada | 3 | Pendiente |
-| `C06-reprogramar.dc.html` | C06 · Reprogramar · clase elegida | 3 | Pendiente |
-| `C06b-reprogramar-sin-opciones.dc.html` | C06b · Reprogramar · sin otras clases | 3 | Pendiente |
-| `C06n-reprogramar-sin-elegir.dc.html` | C06n · Reprogramar · sin elegir todavía | 3 | Pendiente |
+| `C05a-mis-reservas-cargando-error.dc.html` | C05a · Mis reservas · cargando | 1 | Redibujado |
+| `C05a2-mis-reservas-error.dc.html` | C05a2 · Mis reservas · error al cargar | 1 | Redibujado |
+| `C05b-mis-reservas-vacio.dc.html` | C05b · Mis reservas · vacío | 1 | Redibujado |
+| `C05c-cancelar-reserva.dc.html` | C05c · Hoja «¿Cancelar esta reserva?» | 1 | Redibujado |
+| `C05c2-cancelar-reserva-en-curso.dc.html` | C05c2 · Hoja «¿Cancelar esta reserva?» · cancelando | 1 | Redibujado |
+| `C05d-historial.dc.html` | C05d · Historial | 1 | Redibujado |
+| `C05d2-historial-cargando.dc.html` | C05d2 · Historial · cargando | 1 | Redibujado |
+| `C05d3-historial-error.dc.html` | C05d3 · Historial · error al cargar | 1 | Redibujado |
+| `C05d4-historial-dos-anos.dc.html` | C05d4 · Historial que abarca dos años | 1 | Redibujado |
+| `C05d5-historial-una-clase.dc.html` | C05d5 · Historial · una sola clase | 1 | Redibujado |
+| `C05e-historial-vacio.dc.html` | C05e · Historial vacío | 1 | Redibujado |
+| `C05f-salir-de-la-lista.dc.html` | C05f · Hoja «¿Salir de la lista de espera?» | 1 | Redibujado |
+| `C05g-mis-reservas-avisos.dc.html` | C05g · Mis reservas · aviso «Reserva confirmada», con las clases que quedan | 1 | Redibujado |
+| `C05g2-mis-reservas-aviso-clase-cambiada.dc.html` | C05g2 · Mis reservas · aviso «Clase cambiada» | 1 | Redibujado |
+| `C05g3-mis-reservas-aviso-reserva-cancelada.dc.html` | C05g3 · Mis reservas · aviso «Reserva cancelada», con las clases que quedan | 1 | Redibujado |
+| `C05g4-mis-reservas-aviso-saliste-de-la-lista.dc.html` | C05g4 · Mis reservas · aviso «Saliste de la lista de espera» | 1 | Redibujado |
+| `C05g5-mis-reservas-aviso-confirmada-sin-plan-conocido.dc.html` | C05g5 · Mis reservas · aviso «Reserva confirmada», suscripción desconocida | 1 | Redibujado |
+| `C05g6-mis-reservas-aviso-cancelada-de-invitada.dc.html` | C05g6 · Mis reservas · aviso «Reserva cancelada» de una clase de invitada | 1 | Redibujado |
+| `C05g7-mis-reservas-aviso-cancelada-sin-cantidad.dc.html` | C05g7 · Mis reservas · aviso «Reserva cancelada», cantidad desconocida | 1 | Redibujado |
+| `C05g8-mis-reservas-aviso-cancelada-queda-una.dc.html` | C05g8 · Mis reservas · aviso «Reserva cancelada», queda una clase | 1 | Redibujado |
+| `C05i-mis-reservas-dentro-de-la-ventana.dc.html` | C05i · Mis reservas · dentro de la ventana de cancelación y error · «Próxima · hoy» | 1 | Redibujado |
+| `C05j-mis-reservas-clase-gratis-usada.dc.html` | C05j · Mis reservas · clase gratis reservada | 1 | Redibujado |
+| `C05k-mis-reservas-plazo-desconocido.dc.html` | C05k · Mis reservas · plazo de cancelación aún desconocido, sin acción · «Próxima · mañana» | 1 | Redibujado |
+| `C05l-mis-reservas-solo-lista-de-espera.dc.html` | C05l · Mis reservas · solo un lugar en lista de espera | 1 | Redibujado |
+| `C05l2-mis-reservas-con-lista-de-espera.dc.html` | C05l2 · Mis reservas · una reserva y un lugar en lista de espera | 1 | Redibujado |
+| `C05m-mis-reservas-ultimo-lugar.dc.html` | C05m · Mis reservas · próxima clase con «Último lugar» · «Próxima · mar 1» | 1 | Redibujado |
+| `C05m2-mis-reservas-clase-llena.dc.html` | C05m2 · Mis reservas · próxima clase con «Clase llena» | 1 | Redibujado |
+| `C05o-mis-reservas-error-al-cancelar.dc.html` | C05o · Mis reservas · no se pudo cancelar | 1 | Redibujado |
+| `C05o2-mis-reservas-error-al-salir-de-la-lista.dc.html` | C05o2 · Mis reservas · no se pudo salir de la lista de espera | 1 | Redibujado |
+| `C06-reprogramar.dc.html` | C06 · Reprogramar · clase elegida | 1 | Redibujado |
+| `C06b-reprogramar-sin-opciones.dc.html` | C06b · Reprogramar · sin otras clases | 1 | Redibujado |
+| `C06c-reprogramar-cargando.dc.html` | C06c · Reprogramar · cargando las otras clases | 1 | Redibujado |
+| `C06d-reprogramar-error.dc.html` | C06d · Reprogramar · error al cargar | 1 | Redibujado |
+| `C06e-reprogramar-confirmando.dc.html` | C06e · Reprogramar · confirmando el cambio | 1 | Redibujado |
+| `C06f-reprogramar-fuera-del-plazo.dc.html` | C06f · Reprogramar · rechazo: fuera de la ventana de cancelación | 1 | Redibujado |
+| `C06g-reprogramar-clase-no-disponible.dc.html` | C06g · Reprogramar · rechazo: la clase no está disponible | 1 | Redibujado |
+| `C06h-reprogramar-clase-llena.dc.html` | C06h · Reprogramar · rechazo: la clase se llenó | 1 | Redibujado |
+| `C06i-reprogramar-otra-reserva-a-esa-hora.dc.html` | C06i · Reprogramar · rechazo: otra reserva a esa hora | 1 | Redibujado |
+| `C06j-reprogramar-error-generico.dc.html` | C06j · Reprogramar · no se pudo reprogramar | 1 | Redibujado |
+| `C06k-reprogramar-otro-dia.dc.html` | C06k · Reprogramar · la reserva no es de hoy | 1 | Redibujado |
+| `C06n-reprogramar-sin-elegir.dc.html` | C06n · Reprogramar · sin elegir todavía | 1 | Redibujado |
 | `C08-elige-tu-plan.dc.html` | C08 · Elige tu plan | 4 | Pendiente |
 | `C08b-elige-tu-plan-pocos-lugares.dc.html` | C08b · Elige tu plan · pocos lugares con descuento | 4 | Pendiente |
 | `C08r-elige-tu-plan-renovar.dc.html` | C08r · Elige tu plan · renovar | 4 | Pendiente |
@@ -233,6 +302,10 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `C25d-enviar-comentarios-teclado.dc.html` | C25d Envíanos tu opinión · teclado abierto | 5 | Pendiente |
 | `C25e-enviar-comentarios-limite.dc.html` | C25e · Envíanos tu opinión · límite del día | 5 | Pendiente |
 | `C26-cambio-de-correo-enlace.dc.html` | C26 · Enlace de cambio de correo | 1 | Redibujado |
+| `C26b-cambio-de-correo-confirmando.dc.html` | C26b · Enlace de cambio de correo · confirmando | 1 | Redibujado |
+| `C26c-cambio-de-correo-enlace-vencido.dc.html` | C26c · Enlace de cambio de correo · vencido | 1 | Redibujado |
+| `C26d-cambio-de-correo-enlace-no-valido.dc.html` | C26d · Enlace de cambio de correo · no válido | 1 | Redibujado |
+| `C26e-cambio-de-correo-no-disponible.dc.html` | C26e · Enlace de cambio de correo · correo no disponible | 1 | Redibujado |
 | `CP-permiso-notificaciones.dc.html` | CP · Hoja «No te pierdas ninguna clase» | 1 | Redibujado |
 | `CW01-invitacion-web.dc.html` | CW01 · Enlace · iPhone sin la app: copiar y abrir App Store | 1 | Redibujado |
 | `CW01b-invitacion-android.dc.html` | CW01b · Enlace · Android sin página: directo a Google Play | 1 | Redibujado |
@@ -241,7 +314,7 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `CW01e-invitacion-web-codigo-desconocido.dc.html` | CW01e · Enlace · iPhone: código desconocido | 1 | Redibujado |
 | `CW01f-invitacion-computadora-codigo-desconocido.dc.html` | CW01f · Enlace · computadora: código desconocido | 1 | Redibujado |
 
-## Estados del inventario (48 de 265 dibujados)
+## Estados del inventario (115 de 265 dibujados)
 
 El texto y la ruta del código de cada estado están en `docs/design/missing-boards-2026-11.md`, misma sección y número.
 
@@ -295,74 +368,74 @@ El texto y la ruta del código de cada estado están en `docs/design/missing-boa
 | CP-A-46 | Enlace de invitación (web, iPhone) | Código que no da clase gratis (de una instructora o de un anfitrión inactivo) | 2 | `CW01d-invitacion-web-sin-clase-gratis.dc.html` |
 | CP-A-47 | Enlace de invitación (web, iPhone) | Código desconocido: sin bloque de código | 2 | `CW01e-invitacion-web-codigo-desconocido.dc.html` |
 | CP-A-48 | Enlace de invitación (web, computadora) | Código desconocido: sin bloque de código, ambas tiendas | 2 | `CW01f-invitacion-computadora-codigo-desconocido.dc.html` |
-| CP-B-1 | Reservar | Estudio con una sola sucursal: cápsula fija, con ícono de ubicación, sin flecha, no se puede tocar | 3 | Pendiente |
-| CP-B-2 | Reservar | Leyenda bajo los días cuando la tira incluye días congelados y se elige otro día (reservable); candados en los días congelados | 3 | Pendiente |
-| CP-B-3 | Reservar | Se elige un día posterior en «Elige otra fecha»: el último día de la tira muestra el número de ese día, seleccionado, en lugar de «Otra» | 3 | Pendiente |
-| CP-B-4 | Reservar | Plazo de reserva de siete días o menos: siete días en la tira, sin «Otra» | 3 | Pendiente |
-| CP-B-5 | Reservar | Filtro por tipo de clase sin resultados hoy | 3 | Pendiente |
-| CP-B-6 | Reservar | Filtro por tipo de clase sin resultados, y ningún otro día del plazo tiene ese tipo: sin enlace de texto | 3 | Pendiente |
-| CP-B-7 | Reservar | Hoy sin clases | 3 | Pendiente |
-| CP-B-8 | Reservar | Último día del plazo sin clases: sin botón | 3 | Pendiente |
-| CP-B-9 | Reservar | Día congelado cuando el primer día después del congelamiento queda fuera del plazo de reserva: sin botón blanco, solo enlace | 3 | Pendiente |
-| CP-B-10 | Reservar | Plan sin tope semanal, sin plan, o semana agotada con una clase extra disponible: sin tarjeta de la semana en la banda | 3 | Pendiente |
-| CP-B-11 | Reservar | Fila de clase con pocos lugares: aviso en su propia línea, el conteo sigue al final | 3 | Pendiente |
-| CP-B-12 | Detalle de clase | Un lugar libre | 3 | Pendiente |
-| CP-B-13 | Detalle de clase | Instructor hombre | 3 | Pendiente |
-| CP-B-14 | Detalle de clase | Tipo de clase sin descripción: sin tarjeta «Sobre la clase» | 3 | Pendiente |
-| CP-B-15 | Detalle de clase | Cancelación gratis ya vencida: sin fila «Cancelas gratis hasta», el botón sigue activo | 3 | Pendiente |
-| CP-B-16 | Detalle de clase | Última clase del plan | 3 | Pendiente |
-| CP-B-17 | Detalle de clase | Clase de invitada sin usar | 3 | Pendiente |
-| CP-B-18 | Detalle de clase | Cubierta solo por una línea de clases extra (cantidad desconocida) | 3 | Pendiente |
-| CP-B-19 | Detalle de clase | Semana agotada pero queda una clase extra: botón activo, sin recuadro de la semana, sin aviso | 3 | Pendiente |
-| CP-B-20 | Detalle de clase | Queda una clase esta semana | 3 | Pendiente |
-| CP-B-21 | Detalle de clase | «Reservar esta clase» con indicador de espera (solicitud en curso) | 3 | Pendiente |
-| CP-B-22 | Detalle de clase | «Unirme a la lista de espera» con indicador de espera | 3 | Pendiente |
-| CP-B-23 | Detalle de clase | Aviso en el pie: el plan aún no empieza (fecha conocida) | 3 | Pendiente |
-| CP-B-24 | Detalle de clase | Aviso en el pie: el plan aún no empieza (sin fecha) | 3 | Pendiente |
-| CP-B-25 | Detalle de clase | Aviso en el pie: plan congelado, con fecha y sin fecha | 3 | Pendiente |
-| CP-B-26 | Detalle de clase | Aviso en el pie: clase de invitada y último lugar | 3 | Pendiente |
-| CP-B-27 | Detalle de clase | Aviso en el pie: clase de invitada ya usada | 3 | Pendiente |
-| CP-B-28 | Detalle de clase | Aviso en el pie: ya reservó esta clase (reserva simultánea) | 3 | Pendiente |
-| CP-B-29 | Detalle de clase | Aviso en el pie: ya no quedan clases (reserva simultánea) | 3 | Pendiente |
-| CP-B-30 | Detalle de clase | Aviso en el pie de una clase llena: se liberó un lugar antes de que se uniera a la lista de espera | 3 | Pendiente |
-| CP-B-31 | Detalle de clase | Aviso en el pie de una clase llena: falló al unirse a la lista de espera | 3 | Pendiente |
-| CP-B-32 | Detalle de clase | Hoja de notificaciones sobre el detalle tras unirse a la lista de espera, con el estado detrás | 3 | Pendiente |
-| CP-B-33 | Detalle de clase · ya reservada | Plazo hoy o mañana | 3 | Pendiente |
-| CP-B-34 | Detalle de clase · ya reservada | Dentro del plazo de cancelación: sin línea de cancelación gratis y sin fila de dato | 3 | Pendiente |
-| CP-B-35 | Detalle de clase · ya reservada | Hoja de cancelación abierta desde el detalle (sin filas de datos) | 3 | Pendiente |
-| CP-B-36 | Detalle de clase · ya reservada | «Cancelar reserva» con indicador de espera | 3 | Pendiente |
-| CP-B-37 | Detalle de clase · ya reservada | Cancelación rechazada o fallida: línea bajo el botón | 3 | Pendiente |
-| CP-B-38 | Detalle de clase · pago rechazado | Preparando un nuevo pago | 3 | Pendiente |
-| CP-B-39 | Detalle de clase · pago rechazado | No se pudo iniciar el nuevo pago: línea de error bajo el enlace | 3 | Pendiente |
-| CP-B-40 | Mis reservas | Reserva cuyo plazo de cancelación aún no se conoce: tarjeta principal y tarjeta sin acción | 3 | Pendiente |
-| CP-B-41 | Mis reservas | Solo un lugar en lista de espera: sin tarjeta principal, una sola tarjeta | 3 | Pendiente |
-| CP-B-42 | Mis reservas | Variantes de lugares en la tarjeta principal | 3 | Pendiente |
-| CP-B-43 | Mis reservas | Variantes del rótulo de la tarjeta principal (hoy, otro día) y sin círculos de asistentes | 3 | Pendiente |
+| CP-B-1 | Reservar | Estudio con una sola sucursal: cápsula fija, con ícono de ubicación, sin flecha, no se puede tocar | 3 | `C03i-reservar-una-sola-sucursal.dc.html` |
+| CP-B-2 | Reservar | Leyenda bajo los días cuando la tira incluye días congelados y se elige otro día (reservable); candados en los días congelados | 3 | `C03j-reservar-leyenda-de-congelamiento.dc.html` |
+| CP-B-3 | Reservar | Se elige un día posterior en «Elige otra fecha»: el último día de la tira muestra el número de ese día, seleccionado, en lugar de «Otra» | 3 | `C03k-reservar-otra-fecha-elegida.dc.html` |
+| CP-B-4 | Reservar | Plazo de reserva de siete días o menos: siete días en la tira, sin «Otra» | 3 | `C03h-reservar-pocos-lugares.dc.html` |
+| CP-B-5 | Reservar | Filtro por tipo de clase sin resultados hoy | 3 | `C03l-reservar-filtro-vacio-hoy.dc.html` |
+| CP-B-6 | Reservar | Filtro por tipo de clase sin resultados, y ningún otro día del plazo tiene ese tipo: sin enlace de texto | 3 | `C03m-reservar-filtro-vacio-sin-otro-dia.dc.html` |
+| CP-B-7 | Reservar | Hoy sin clases | 3 | `C03n-reservar-hoy-sin-clases.dc.html` |
+| CP-B-8 | Reservar | Último día del plazo sin clases: sin botón | 3 | `C03o-reservar-ultimo-dia-sin-clases.dc.html` |
+| CP-B-9 | Reservar | Día congelado cuando el primer día después del congelamiento queda fuera del plazo de reserva: sin botón blanco, solo enlace | 3 | `C03p-reservar-congelado-sin-dia-de-vuelta.dc.html` |
+| CP-B-10 | Reservar | Plan sin tope semanal, sin plan, o semana agotada con una clase extra disponible: sin tarjeta de la semana en la banda | 3 | `C03q-reservar-sin-aviso-semanal.dc.html` |
+| CP-B-11 | Reservar | Fila de clase con pocos lugares: aviso en su propia línea, el conteo sigue al final | 3 | `C03h-reservar-pocos-lugares.dc.html` |
+| CP-B-12 | Detalle de clase | Un lugar libre | 3 | `C04l-detalle-ultimo-lugar.dc.html` |
+| CP-B-13 | Detalle de clase | Instructor hombre | 3 | `C04m-detalle-instructor.dc.html` |
+| CP-B-14 | Detalle de clase | Tipo de clase sin descripción: sin tarjeta «Sobre la clase» | 3 | `C04o-detalle-sin-descripcion.dc.html` |
+| CP-B-15 | Detalle de clase | Cancelación gratis ya vencida: sin fila «Cancelas gratis hasta», el botón sigue activo | 3 | `C04s-detalle-cancelacion-gratis-vencida.dc.html` |
+| CP-B-16 | Detalle de clase | Última clase del plan | 3 | `C04t-detalle-ultima-clase-del-plan.dc.html` |
+| CP-B-17 | Detalle de clase | Clase de invitada sin usar | 3 | `C04u-detalle-clase-de-invitada.dc.html` |
+| CP-B-18 | Detalle de clase | Cubierta solo por una línea de clases extra (cantidad desconocida) | 3 | `C04v-detalle-solo-clases-extra.dc.html` |
+| CP-B-19 | Detalle de clase | Semana agotada pero queda una clase extra: botón activo, sin recuadro de la semana, sin aviso | 3 | `C04w-detalle-semana-agotada-con-clase-extra.dc.html` |
+| CP-B-20 | Detalle de clase | Queda una clase esta semana | 3 | `C04x-detalle-queda-una-clase-esta-semana.dc.html` |
+| CP-B-21 | Detalle de clase | «Reservar esta clase» con indicador de espera (solicitud en curso) | 3 | `C04y-detalle-reservando.dc.html` |
+| CP-B-22 | Detalle de clase | «Unirme a la lista de espera» con indicador de espera | 3 | `C04b2-detalle-uniendose-a-la-lista.dc.html` |
+| CP-B-23 | Detalle de clase | Aviso en el pie: el plan aún no empieza (fecha conocida) | 3 | `C04k2-detalle-plan-aun-no-empieza.dc.html` |
+| CP-B-24 | Detalle de clase | Aviso en el pie: el plan aún no empieza (sin fecha) | 3 | `C04k3-detalle-plan-aun-no-empieza-sin-fecha.dc.html` |
+| CP-B-25 | Detalle de clase | Aviso en el pie: plan congelado, con fecha y sin fecha | 3 | `C04k4-detalle-rechazo-plan-congelado.dc.html` |
+| CP-B-26 | Detalle de clase | Aviso en el pie: clase de invitada y último lugar | 3 | `C04k5-detalle-invitada-ultimo-lugar.dc.html` |
+| CP-B-27 | Detalle de clase | Aviso en el pie: clase de invitada ya usada | 3 | `C04k6-detalle-pase-de-invitada-usado.dc.html` |
+| CP-B-28 | Detalle de clase | Aviso en el pie: ya reservó esta clase (reserva simultánea) | 3 | `C04k7-detalle-ya-tienes-reserva-en-esta-clase.dc.html` |
+| CP-B-29 | Detalle de clase | Aviso en el pie: ya no quedan clases (reserva simultánea) | 3 | `C04k8-detalle-ya-no-quedan-clases.dc.html` |
+| CP-B-30 | Detalle de clase | Aviso en el pie de una clase llena: se liberó un lugar antes de que se uniera a la lista de espera | 3 | `C04b3-detalle-llena-se-libero-un-lugar.dc.html` |
+| CP-B-31 | Detalle de clase | Aviso en el pie de una clase llena: falló al unirse a la lista de espera | 3 | `C04b4-detalle-llena-error-al-unirse.dc.html` |
+| CP-B-32 | Detalle de clase | Hoja de notificaciones sobre el detalle tras unirse a la lista de espera, con el estado detrás | 3 | `C04n-detalle-permiso-notificaciones.dc.html` |
+| CP-B-33 | Detalle de clase · ya reservada | Plazo hoy o mañana | 3 | `C04p2-detalle-reservada-plazo-manana.dc.html` |
+| CP-B-34 | Detalle de clase · ya reservada | Dentro del plazo de cancelación: sin línea de cancelación gratis y sin fila de dato | 3 | `C04p3-detalle-reservada-sin-cancelacion-gratis.dc.html` |
+| CP-B-35 | Detalle de clase · ya reservada | Hoja de cancelación abierta desde el detalle (sin filas de datos) | 3 | `C04p4-detalle-reservada-hoja-de-cancelacion.dc.html` |
+| CP-B-36 | Detalle de clase · ya reservada | «Cancelar reserva» con indicador de espera | 3 | `C04p5-detalle-reservada-cancelando.dc.html` |
+| CP-B-37 | Detalle de clase · ya reservada | Cancelación rechazada o fallida: línea bajo el botón | 3 | `C04p7-detalle-reservada-error-al-cancelar.dc.html` |
+| CP-B-38 | Detalle de clase · pago rechazado | Preparando un nuevo pago | 3 | `C04f2-detalle-pago-rechazado-preparando.dc.html` |
+| CP-B-39 | Detalle de clase · pago rechazado | No se pudo iniciar el nuevo pago: línea de error bajo el enlace | 3 | `C04f3-detalle-pago-rechazado-error.dc.html` |
+| CP-B-40 | Mis reservas | Reserva cuyo plazo de cancelación aún no se conoce: tarjeta principal y tarjeta sin acción | 3 | `C05k-mis-reservas-plazo-desconocido.dc.html` |
+| CP-B-41 | Mis reservas | Solo un lugar en lista de espera: sin tarjeta principal, una sola tarjeta | 3 | `C05l-mis-reservas-solo-lista-de-espera.dc.html` |
+| CP-B-42 | Mis reservas | Variantes de lugares en la tarjeta principal | 3 | `C05m2-mis-reservas-clase-llena.dc.html` |
+| CP-B-43 | Mis reservas | Variantes del rótulo de la tarjeta principal (hoy, otro día) y sin círculos de asistentes | 3 | `C05m-mis-reservas-ultimo-lugar.dc.html` |
 | CP-B-44 | Mis reservas | Tarjeta principal con más de cinco asistentes | 3 | Pendiente |
-| CP-B-45 | Mis reservas | Recuadro de error: falló la cancelación | 3 | Pendiente |
-| CP-B-46 | Mis reservas | Recuadro de error: falló la salida de la lista de espera | 3 | Pendiente |
-| CP-B-47 | Mis reservas | Hoja de cancelación mientras la cancelación está en curso (botón de confirmar con indicador de espera y bloqueado) | 3 | Pendiente |
-| CP-B-48 | Mis reservas | Aviso breve: reserva confirmada, suscripción desconocida | 3 | Pendiente |
-| CP-B-49 | Mis reservas | Aviso breve: cancelada una clase de invitada | 3 | Pendiente |
-| CP-B-50 | Mis reservas | Aviso breve: cancelada, cantidad desconocida | 3 | Pendiente |
-| CP-B-51 | Mis reservas | Aviso breve: cancelada, queda una clase | 3 | Pendiente |
-| CP-B-52 | Mis reservas · Historial | Cargando | 3 | Pendiente |
-| CP-B-53 | Mis reservas · Historial | Error al cargar | 3 | Pendiente |
-| CP-B-54 | Mis reservas · Historial | Historial que abarca dos años: el resumen menciona el año | 3 | Pendiente |
-| CP-B-55 | Mis reservas · Historial | Una sola clase | 3 | Pendiente |
-| CP-B-56 | Reprogramar | Cargando las otras clases del día | 3 | Pendiente |
-| CP-B-57 | Reprogramar | Error al cargar | 3 | Pendiente |
-| CP-B-58 | Reprogramar | «Confirmar cambio» con indicador de espera | 3 | Pendiente |
-| CP-B-59 | Reprogramar | Recuadro de error: fuera del plazo | 3 | Pendiente |
-| CP-B-60 | Reprogramar | Recuadro de error: la clase elegida no es elegible | 3 | Pendiente |
-| CP-B-61 | Reprogramar | Recuadro de error: la clase elegida se llenó mientras tanto | 3 | Pendiente |
-| CP-B-62 | Reprogramar | Recuadro de error: otra reserva a esa misma hora | 3 | Pendiente |
-| CP-B-63 | Reprogramar | Recuadro de error: genérico | 3 | Pendiente |
-| CP-B-64 | Reprogramar | La reserva actual no es de hoy: ficha del día con su día de la semana | 3 | Pendiente |
-| CP-B-65 | Enlace de cambio de correo | Confirmando (sin botón) | 3 | Pendiente |
-| CP-B-66 | Enlace de cambio de correo | Vencido | 3 | Pendiente |
-| CP-B-67 | Enlace de cambio de correo | No válido | 3 | Pendiente |
-| CP-B-68 | Enlace de cambio de correo | Correo no disponible | 3 | Pendiente |
+| CP-B-45 | Mis reservas | Recuadro de error: falló la cancelación | 3 | `C05o-mis-reservas-error-al-cancelar.dc.html` |
+| CP-B-46 | Mis reservas | Recuadro de error: falló la salida de la lista de espera | 3 | `C05o2-mis-reservas-error-al-salir-de-la-lista.dc.html` |
+| CP-B-47 | Mis reservas | Hoja de cancelación mientras la cancelación está en curso (botón de confirmar con indicador de espera y bloqueado) | 3 | `C05c2-cancelar-reserva-en-curso.dc.html` |
+| CP-B-48 | Mis reservas | Aviso breve: reserva confirmada, suscripción desconocida | 3 | `C05g5-mis-reservas-aviso-confirmada-sin-plan-conocido.dc.html` |
+| CP-B-49 | Mis reservas | Aviso breve: cancelada una clase de invitada | 3 | `C05g6-mis-reservas-aviso-cancelada-de-invitada.dc.html` |
+| CP-B-50 | Mis reservas | Aviso breve: cancelada, cantidad desconocida | 3 | `C05g7-mis-reservas-aviso-cancelada-sin-cantidad.dc.html` |
+| CP-B-51 | Mis reservas | Aviso breve: cancelada, queda una clase | 3 | `C05g8-mis-reservas-aviso-cancelada-queda-una.dc.html` |
+| CP-B-52 | Mis reservas · Historial | Cargando | 3 | `C05d2-historial-cargando.dc.html` |
+| CP-B-53 | Mis reservas · Historial | Error al cargar | 3 | `C05d3-historial-error.dc.html` |
+| CP-B-54 | Mis reservas · Historial | Historial que abarca dos años: el resumen menciona el año | 3 | `C05d4-historial-dos-anos.dc.html` |
+| CP-B-55 | Mis reservas · Historial | Una sola clase | 3 | `C05d5-historial-una-clase.dc.html` |
+| CP-B-56 | Reprogramar | Cargando las otras clases del día | 3 | `C06c-reprogramar-cargando.dc.html` |
+| CP-B-57 | Reprogramar | Error al cargar | 3 | `C06d-reprogramar-error.dc.html` |
+| CP-B-58 | Reprogramar | «Confirmar cambio» con indicador de espera | 3 | `C06e-reprogramar-confirmando.dc.html` |
+| CP-B-59 | Reprogramar | Recuadro de error: fuera del plazo | 3 | `C06f-reprogramar-fuera-del-plazo.dc.html` |
+| CP-B-60 | Reprogramar | Recuadro de error: la clase elegida no es elegible | 3 | `C06g-reprogramar-clase-no-disponible.dc.html` |
+| CP-B-61 | Reprogramar | Recuadro de error: la clase elegida se llenó mientras tanto | 3 | `C06h-reprogramar-clase-llena.dc.html` |
+| CP-B-62 | Reprogramar | Recuadro de error: otra reserva a esa misma hora | 3 | `C06i-reprogramar-otra-reserva-a-esa-hora.dc.html` |
+| CP-B-63 | Reprogramar | Recuadro de error: genérico | 3 | `C06j-reprogramar-error-generico.dc.html` |
+| CP-B-64 | Reprogramar | La reserva actual no es de hoy: ficha del día con su día de la semana | 3 | `C06k-reprogramar-otro-dia.dc.html` |
+| CP-B-65 | Enlace de cambio de correo | Confirmando (sin botón) | 3 | `C26b-cambio-de-correo-confirmando.dc.html` |
+| CP-B-66 | Enlace de cambio de correo | Vencido | 3 | `C26c-cambio-de-correo-enlace-vencido.dc.html` |
+| CP-B-67 | Enlace de cambio de correo | No válido | 3 | `C26d-cambio-de-correo-enlace-no-valido.dc.html` |
+| CP-B-68 | Enlace de cambio de correo | Correo no disponible | 3 | `C26e-cambio-de-correo-no-disponible.dc.html` |
 | CP-C-1 | Elige tu plan | Aviso de escasez, queda un solo lugar (singular) | 4 | Pendiente |
 | CP-C-2 | Elige tu plan | Tarjeta principal de renovación sin descuento (sin «· 15 % menos», sin precio tachado, sin aviso de lanzamiento) | 4 | Pendiente |
 | CP-C-3 | Detalle del plan | Cargando | 4 | Pendiente |

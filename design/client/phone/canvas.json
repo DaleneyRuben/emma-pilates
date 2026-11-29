@@ -127,7 +127,7 @@
    "y": 1844,
    "w": 390,
    "h": 844,
-   "title": "C03a · Reservar · cargando y error"
+   "title": "C03a · Reservar · cargando"
   },
   "C03b-reservar-filtro-vacio.dc.html": {
    "x": 940,
@@ -183,7 +183,7 @@
    "y": 1844,
    "w": 390,
    "h": 844,
-   "title": "C04a · Detalle · cargando y error"
+   "title": "C04a · Detalle · cargando"
   },
   "C04b-detalle-clase-llena.dc.html": {
    "x": 4700,
@@ -260,7 +260,7 @@
    "y": 1844,
    "w": 390,
    "h": 844,
-   "title": "C04n · Detalle · hoja de notificaciones tras reservar"
+   "title": "C04n · Detalle · hoja de notificaciones tras unirse a la lista de espera"
   },
   "C05-mis-reservas.dc.html": {
    "x": 0,
@@ -274,14 +274,14 @@
    "y": 3388,
    "w": 390,
    "h": 844,
-   "title": "C05i · Mis reservas · dentro de la ventana de cancelación y error"
+   "title": "C05i · Mis reservas · dentro de la ventana de cancelación y error · «Próxima · hoy»"
   },
   "C05a-mis-reservas-cargando-error.dc.html": {
    "x": 940,
    "y": 3388,
    "w": 390,
    "h": 844,
-   "title": "C05a · Mis reservas · cargando y error"
+   "title": "C05a · Mis reservas · cargando"
   },
   "C05b-mis-reservas-vacio.dc.html": {
    "x": 1410,
@@ -309,7 +309,7 @@
    "y": 3388,
    "w": 390,
    "h": 844,
-   "title": "C05g · Mis reservas · avisos tras cada acción"
+   "title": "C05g · Mis reservas · aviso «Reserva confirmada», con las clases que quedan"
   },
   "C05d-historial.dc.html": {
    "x": 3290,
@@ -1100,21 +1100,21 @@
    "y": 11108,
    "w": 390,
    "h": 844,
-   "title": "C04p Detalle · ya reservaste esta clase"
+   "title": "C04p · Detalle · ya reservaste esta clase"
   },
   "C04q-detalle-otra-reserva-a-esa-hora.dc.html": {
    "x": 6580,
    "y": 11108,
    "w": 390,
    "h": 844,
-   "title": "C04q Detalle · otra reserva a esa hora"
+   "title": "C04q · Detalle · otra reserva a esa hora"
   },
   "C05j-mis-reservas-clase-gratis-usada.dc.html": {
    "x": 7050,
    "y": 11108,
    "w": 390,
    "h": 844,
-   "title": "C05j Mis reservas · clase gratis reservada"
+   "title": "C05j · Mis reservas · clase gratis reservada"
   },
   "C10u-pago-subiendo-comprobante.dc.html": {
    "x": 7520,
@@ -1647,6 +1647,517 @@
    "w": 1280,
    "h": 760,
    "title": "CW01f · Enlace · computadora: código desconocido"
+  },
+  "C03a2-reservar-error.dc.html": {
+   "x": 0,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C03a2 · Reservar · error al cargar"
+  },
+  "C03h-reservar-pocos-lugares.dc.html": {
+   "x": 470,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C03h · Reservar · siete días sin «Otra» y filas con pocos lugares"
+  },
+  "C03i-reservar-una-sola-sucursal.dc.html": {
+   "x": 940,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C03i · Reservar · estudio con una sola sucursal"
+  },
+  "C03j-reservar-leyenda-de-congelamiento.dc.html": {
+   "x": 1410,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C03j · Reservar · días congelados en la tira, con su leyenda"
+  },
+  "C03k-reservar-otra-fecha-elegida.dc.html": {
+   "x": 1880,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C03k · Reservar · día elegido en «Elige otra fecha»"
+  },
+  "C03l-reservar-filtro-vacio-hoy.dc.html": {
+   "x": 2350,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C03l · Reservar · filtro sin clases hoy"
+  },
+  "C03m-reservar-filtro-vacio-sin-otro-dia.dc.html": {
+   "x": 2820,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C03m · Reservar · filtro sin clases y ningún otro día lo tiene"
+  },
+  "C03n-reservar-hoy-sin-clases.dc.html": {
+   "x": 3290,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C03n · Reservar · hoy sin clases"
+  },
+  "C03o-reservar-ultimo-dia-sin-clases.dc.html": {
+   "x": 3760,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C03o · Reservar · último día del plazo sin clases"
+  },
+  "C03p-reservar-congelado-sin-dia-de-vuelta.dc.html": {
+   "x": 4230,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C03p · Reservar · día congelado sin día de vuelta en el plazo"
+  },
+  "C03q-reservar-sin-aviso-semanal.dc.html": {
+   "x": 4700,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C03q · Reservar · sin aviso de la semana"
+  },
+  "C04a2-detalle-error.dc.html": {
+   "x": 5170,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C04a2 · Detalle · error al cargar"
+  },
+  "C04l-detalle-ultimo-lugar.dc.html": {
+   "x": 5640,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C04l · Detalle · un lugar libre"
+  },
+  "C04m-detalle-instructor.dc.html": {
+   "x": 6110,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C04m · Detalle · instructor hombre"
+  },
+  "C04o-detalle-sin-descripcion.dc.html": {
+   "x": 6580,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C04o · Detalle · tipo de clase sin descripción"
+  },
+  "C04s-detalle-cancelacion-gratis-vencida.dc.html": {
+   "x": 7050,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C04s · Detalle · cancelación gratis ya vencida"
+  },
+  "C04t-detalle-ultima-clase-del-plan.dc.html": {
+   "x": 7520,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C04t · Detalle · última clase del plan"
+  },
+  "C04u-detalle-clase-de-invitada.dc.html": {
+   "x": 7990,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C04u · Detalle · clase gratis de invitada"
+  },
+  "C04v-detalle-solo-clases-extra.dc.html": {
+   "x": 8460,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C04v · Detalle · cubierta solo por clases extra"
+  },
+  "C04w-detalle-semana-agotada-con-clase-extra.dc.html": {
+   "x": 8930,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C04w · Detalle · semana agotada con una clase extra"
+  },
+  "C04x-detalle-queda-una-clase-esta-semana.dc.html": {
+   "x": 9400,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C04x · Detalle · queda una clase esta semana"
+  },
+  "C04y-detalle-reservando.dc.html": {
+   "x": 9870,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C04y · Detalle · reservando"
+  },
+  "C04b2-detalle-uniendose-a-la-lista.dc.html": {
+   "x": 10340,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C04b2 · Detalle · uniéndose a la lista de espera"
+  },
+  "C04k2-detalle-plan-aun-no-empieza.dc.html": {
+   "x": 10810,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C04k2 · Detalle · el plan aún no empieza (con fecha)"
+  },
+  "C04k3-detalle-plan-aun-no-empieza-sin-fecha.dc.html": {
+   "x": 11280,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C04k3 · Detalle · el plan aún no empieza (sin fecha)"
+  },
+  "C04k4-detalle-rechazo-plan-congelado.dc.html": {
+   "x": 11750,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C04k4 · Detalle · rechazo por plan congelado (sin fecha dice «Tu plan está congelado en esa fecha.»)"
+  },
+  "C04k5-detalle-invitada-ultimo-lugar.dc.html": {
+   "x": 12220,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C04k5 · Detalle · una invitada no toma el último lugar"
+  },
+  "C04k6-detalle-pase-de-invitada-usado.dc.html": {
+   "x": 12690,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C04k6 · Detalle · el pase de invitada ya se usó"
+  },
+  "C04k7-detalle-ya-tienes-reserva-en-esta-clase.dc.html": {
+   "x": 13160,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C04k7 · Detalle · ya tenía una reserva en esta clase"
+  },
+  "C04k8-detalle-ya-no-quedan-clases.dc.html": {
+   "x": 13630,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C04k8 · Detalle · ya no quedan clases en el plan"
+  },
+  "C04b3-detalle-llena-se-libero-un-lugar.dc.html": {
+   "x": 14100,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C04b3 · Detalle · clase llena, se liberó un lugar antes de unirse"
+  },
+  "C04b4-detalle-llena-error-al-unirse.dc.html": {
+   "x": 14570,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C04b4 · Detalle · clase llena, falló al unirse a la lista"
+  },
+  "C04p2-detalle-reservada-plazo-manana.dc.html": {
+   "x": 15040,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C04p2 · Detalle · ya reservada, el plazo vence mañana (si vence hoy dice «hasta hoy a las 05:30»)"
+  },
+  "C04p3-detalle-reservada-sin-cancelacion-gratis.dc.html": {
+   "x": 15510,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C04p3 · Detalle · ya reservada, dentro del plazo de cancelación"
+  },
+  "C04p4-detalle-reservada-hoja-de-cancelacion.dc.html": {
+   "x": 15980,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C04p4 · Detalle · ya reservada, hoja «¿Cancelar esta reserva?»"
+  },
+  "C04p5-detalle-reservada-cancelando.dc.html": {
+   "x": 16450,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C04p5 · Detalle · ya reservada, cancelando"
+  },
+  "C04p6-detalle-reservada-ya-no-se-puede-cancelar.dc.html": {
+   "x": 16920,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C04p6 · Detalle · ya reservada, la cancelación fue rechazada"
+  },
+  "C04p7-detalle-reservada-error-al-cancelar.dc.html": {
+   "x": 17390,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C04p7 · Detalle · ya reservada, falló la cancelación"
+  },
+  "C04f2-detalle-pago-rechazado-preparando.dc.html": {
+   "x": 17860,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C04f2 · Detalle · pago rechazado, preparando un nuevo pago"
+  },
+  "C04f3-detalle-pago-rechazado-error.dc.html": {
+   "x": 18330,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C04f3 · Detalle · pago rechazado, no se pudo iniciar el nuevo pago"
+  },
+  "C05a2-mis-reservas-error.dc.html": {
+   "x": 18800,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C05a2 · Mis reservas · error al cargar"
+  },
+  "C05k-mis-reservas-plazo-desconocido.dc.html": {
+   "x": 19270,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C05k · Mis reservas · plazo de cancelación aún desconocido, sin acción · «Próxima · mañana»"
+  },
+  "C05l-mis-reservas-solo-lista-de-espera.dc.html": {
+   "x": 19740,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C05l · Mis reservas · solo un lugar en lista de espera"
+  },
+  "C05l2-mis-reservas-con-lista-de-espera.dc.html": {
+   "x": 20210,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C05l2 · Mis reservas · una reserva y un lugar en lista de espera"
+  },
+  "C05m-mis-reservas-ultimo-lugar.dc.html": {
+   "x": 20680,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C05m · Mis reservas · próxima clase con «Último lugar» · «Próxima · mar 1»"
+  },
+  "C05m2-mis-reservas-clase-llena.dc.html": {
+   "x": 21150,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C05m2 · Mis reservas · próxima clase con «Clase llena»"
+  },
+  "C05o-mis-reservas-error-al-cancelar.dc.html": {
+   "x": 21620,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C05o · Mis reservas · no se pudo cancelar"
+  },
+  "C05o2-mis-reservas-error-al-salir-de-la-lista.dc.html": {
+   "x": 22090,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C05o2 · Mis reservas · no se pudo salir de la lista de espera"
+  },
+  "C05c2-cancelar-reserva-en-curso.dc.html": {
+   "x": 22560,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C05c2 · Hoja «¿Cancelar esta reserva?» · cancelando"
+  },
+  "C05g2-mis-reservas-aviso-clase-cambiada.dc.html": {
+   "x": 23030,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C05g2 · Mis reservas · aviso «Clase cambiada»"
+  },
+  "C05g3-mis-reservas-aviso-reserva-cancelada.dc.html": {
+   "x": 23500,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C05g3 · Mis reservas · aviso «Reserva cancelada», con las clases que quedan"
+  },
+  "C05g4-mis-reservas-aviso-saliste-de-la-lista.dc.html": {
+   "x": 23970,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C05g4 · Mis reservas · aviso «Saliste de la lista de espera»"
+  },
+  "C05g5-mis-reservas-aviso-confirmada-sin-plan-conocido.dc.html": {
+   "x": 24440,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C05g5 · Mis reservas · aviso «Reserva confirmada», suscripción desconocida"
+  },
+  "C05g6-mis-reservas-aviso-cancelada-de-invitada.dc.html": {
+   "x": 24910,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C05g6 · Mis reservas · aviso «Reserva cancelada» de una clase de invitada"
+  },
+  "C05g7-mis-reservas-aviso-cancelada-sin-cantidad.dc.html": {
+   "x": 25380,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C05g7 · Mis reservas · aviso «Reserva cancelada», cantidad desconocida"
+  },
+  "C05g8-mis-reservas-aviso-cancelada-queda-una.dc.html": {
+   "x": 25850,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C05g8 · Mis reservas · aviso «Reserva cancelada», queda una clase"
+  },
+  "C05d2-historial-cargando.dc.html": {
+   "x": 26320,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C05d2 · Historial · cargando"
+  },
+  "C05d3-historial-error.dc.html": {
+   "x": 26790,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C05d3 · Historial · error al cargar"
+  },
+  "C05d4-historial-dos-anos.dc.html": {
+   "x": 27260,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C05d4 · Historial que abarca dos años"
+  },
+  "C05d5-historial-una-clase.dc.html": {
+   "x": 27730,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C05d5 · Historial · una sola clase"
+  },
+  "C06c-reprogramar-cargando.dc.html": {
+   "x": 28200,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C06c · Reprogramar · cargando las otras clases"
+  },
+  "C06d-reprogramar-error.dc.html": {
+   "x": 28670,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C06d · Reprogramar · error al cargar"
+  },
+  "C06e-reprogramar-confirmando.dc.html": {
+   "x": 29140,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C06e · Reprogramar · confirmando el cambio"
+  },
+  "C06f-reprogramar-fuera-del-plazo.dc.html": {
+   "x": 29610,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C06f · Reprogramar · rechazo: fuera de la ventana de cancelación"
+  },
+  "C06g-reprogramar-clase-no-disponible.dc.html": {
+   "x": 30080,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C06g · Reprogramar · rechazo: la clase no está disponible"
+  },
+  "C06h-reprogramar-clase-llena.dc.html": {
+   "x": 30550,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C06h · Reprogramar · rechazo: la clase se llenó"
+  },
+  "C06i-reprogramar-otra-reserva-a-esa-hora.dc.html": {
+   "x": 31020,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C06i · Reprogramar · rechazo: otra reserva a esa hora"
+  },
+  "C06j-reprogramar-error-generico.dc.html": {
+   "x": 31490,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C06j · Reprogramar · no se pudo reprogramar"
+  },
+  "C06k-reprogramar-otro-dia.dc.html": {
+   "x": 31960,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C06k · Reprogramar · la reserva no es de hoy"
+  },
+  "C26b-cambio-de-correo-confirmando.dc.html": {
+   "x": 32430,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C26b · Enlace de cambio de correo · confirmando"
+  },
+  "C26c-cambio-de-correo-enlace-vencido.dc.html": {
+   "x": 32900,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C26c · Enlace de cambio de correo · vencido"
+  },
+  "C26d-cambio-de-correo-enlace-no-valido.dc.html": {
+   "x": 33370,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C26d · Enlace de cambio de correo · no válido"
+  },
+  "C26e-cambio-de-correo-no-disponible.dc.html": {
+   "x": 33840,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C26e · Enlace de cambio de correo · correo no disponible"
   }
  },
  "order": [
@@ -1883,7 +2394,80 @@
   "C21h-crear-contrasena-error-del-servidor.dc.html",
   "CW01d-invitacion-web-sin-clase-gratis.dc.html",
   "CW01e-invitacion-web-codigo-desconocido.dc.html",
-  "CW01f-invitacion-computadora-codigo-desconocido.dc.html"
+  "CW01f-invitacion-computadora-codigo-desconocido.dc.html",
+  "C03a2-reservar-error.dc.html",
+  "C03h-reservar-pocos-lugares.dc.html",
+  "C03i-reservar-una-sola-sucursal.dc.html",
+  "C03j-reservar-leyenda-de-congelamiento.dc.html",
+  "C03k-reservar-otra-fecha-elegida.dc.html",
+  "C03l-reservar-filtro-vacio-hoy.dc.html",
+  "C03m-reservar-filtro-vacio-sin-otro-dia.dc.html",
+  "C03n-reservar-hoy-sin-clases.dc.html",
+  "C03o-reservar-ultimo-dia-sin-clases.dc.html",
+  "C03p-reservar-congelado-sin-dia-de-vuelta.dc.html",
+  "C03q-reservar-sin-aviso-semanal.dc.html",
+  "C04a2-detalle-error.dc.html",
+  "C04l-detalle-ultimo-lugar.dc.html",
+  "C04m-detalle-instructor.dc.html",
+  "C04o-detalle-sin-descripcion.dc.html",
+  "C04s-detalle-cancelacion-gratis-vencida.dc.html",
+  "C04t-detalle-ultima-clase-del-plan.dc.html",
+  "C04u-detalle-clase-de-invitada.dc.html",
+  "C04v-detalle-solo-clases-extra.dc.html",
+  "C04w-detalle-semana-agotada-con-clase-extra.dc.html",
+  "C04x-detalle-queda-una-clase-esta-semana.dc.html",
+  "C04y-detalle-reservando.dc.html",
+  "C04b2-detalle-uniendose-a-la-lista.dc.html",
+  "C04k2-detalle-plan-aun-no-empieza.dc.html",
+  "C04k3-detalle-plan-aun-no-empieza-sin-fecha.dc.html",
+  "C04k4-detalle-rechazo-plan-congelado.dc.html",
+  "C04k5-detalle-invitada-ultimo-lugar.dc.html",
+  "C04k6-detalle-pase-de-invitada-usado.dc.html",
+  "C04k7-detalle-ya-tienes-reserva-en-esta-clase.dc.html",
+  "C04k8-detalle-ya-no-quedan-clases.dc.html",
+  "C04b3-detalle-llena-se-libero-un-lugar.dc.html",
+  "C04b4-detalle-llena-error-al-unirse.dc.html",
+  "C04p2-detalle-reservada-plazo-manana.dc.html",
+  "C04p3-detalle-reservada-sin-cancelacion-gratis.dc.html",
+  "C04p4-detalle-reservada-hoja-de-cancelacion.dc.html",
+  "C04p5-detalle-reservada-cancelando.dc.html",
+  "C04p6-detalle-reservada-ya-no-se-puede-cancelar.dc.html",
+  "C04p7-detalle-reservada-error-al-cancelar.dc.html",
+  "C04f2-detalle-pago-rechazado-preparando.dc.html",
+  "C04f3-detalle-pago-rechazado-error.dc.html",
+  "C05a2-mis-reservas-error.dc.html",
+  "C05k-mis-reservas-plazo-desconocido.dc.html",
+  "C05l-mis-reservas-solo-lista-de-espera.dc.html",
+  "C05l2-mis-reservas-con-lista-de-espera.dc.html",
+  "C05m-mis-reservas-ultimo-lugar.dc.html",
+  "C05m2-mis-reservas-clase-llena.dc.html",
+  "C05o-mis-reservas-error-al-cancelar.dc.html",
+  "C05o2-mis-reservas-error-al-salir-de-la-lista.dc.html",
+  "C05c2-cancelar-reserva-en-curso.dc.html",
+  "C05g2-mis-reservas-aviso-clase-cambiada.dc.html",
+  "C05g3-mis-reservas-aviso-reserva-cancelada.dc.html",
+  "C05g4-mis-reservas-aviso-saliste-de-la-lista.dc.html",
+  "C05g5-mis-reservas-aviso-confirmada-sin-plan-conocido.dc.html",
+  "C05g6-mis-reservas-aviso-cancelada-de-invitada.dc.html",
+  "C05g7-mis-reservas-aviso-cancelada-sin-cantidad.dc.html",
+  "C05g8-mis-reservas-aviso-cancelada-queda-una.dc.html",
+  "C05d2-historial-cargando.dc.html",
+  "C05d3-historial-error.dc.html",
+  "C05d4-historial-dos-anos.dc.html",
+  "C05d5-historial-una-clase.dc.html",
+  "C06c-reprogramar-cargando.dc.html",
+  "C06d-reprogramar-error.dc.html",
+  "C06e-reprogramar-confirmando.dc.html",
+  "C06f-reprogramar-fuera-del-plazo.dc.html",
+  "C06g-reprogramar-clase-no-disponible.dc.html",
+  "C06h-reprogramar-clase-llena.dc.html",
+  "C06i-reprogramar-otra-reserva-a-esa-hora.dc.html",
+  "C06j-reprogramar-error-generico.dc.html",
+  "C06k-reprogramar-otro-dia.dc.html",
+  "C26b-cambio-de-correo-confirmando.dc.html",
+  "C26c-cambio-de-correo-enlace-vencido.dc.html",
+  "C26d-cambio-de-correo-enlace-no-valido.dc.html",
+  "C26e-cambio-de-correo-no-disponible.dc.html"
  ],
  "notes": {
   "n-inicio": {
@@ -1986,7 +2570,7 @@
   },
   "n-rediseno-nuevos": {
    "x": 0,
-   "y": 17004,
+   "y": 18548,
    "text": "Rediseño · tableros nuevos",
    "kind": "title1",
    "maxW": 3000

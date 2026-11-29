@@ -6,12 +6,12 @@ Las cuatro tablas se generan con `node docs/design/redesign/kit/coverage.cjs` y 
 
 | Superficie | Tabla | Tableros redibujados | Estados del inventario dibujados |
 |---|---|---|---|
-| Clientas en celular | [`client-phone.md`](./redesign-coverage/client-phone.md) | 113 de 234 | 48 de 265 |
+| Clientas en celular | [`client-phone.md`](./redesign-coverage/client-phone.md) | 221 de 307 | 115 de 265 |
 | Equipo en celular | [`staff-phone.md`](./redesign-coverage/staff-phone.md) | 6 de 172 | 1 de 297 |
 | Clientas en tablet | [`client-tablet.md`](./redesign-coverage/client-tablet.md) | 5 de 27 | 1 de 32 |
 | Equipo en tablet | [`staff-tablet.md`](./redesign-coverage/staff-tablet.md) | 4 de 4 | 0 de 69 |
 
-Los tableros nuevos de cada lote ya cuentan en el total de su carpeta: por eso el total de clientas en celular pasó de 184 a 234 con el lote 2. Un tablero «Pendiente» sigue en el estilo anterior hasta que llegue su lote.
+Los tableros nuevos de cada lote ya cuentan en el total de su carpeta: por eso el total de clientas en celular pasó de 184 a 234 con el lote 2 y a 307 con el lote 3. Un tablero «Pendiente» sigue en el estilo anterior hasta que llegue su lote.
 
 ## Lotes
 
@@ -19,7 +19,7 @@ Los tableros nuevos de cada lote ya cuentan en el total de su carpeta: por eso e
 |---|---|---|---|
 | 1 | Sistema del rediseño y pantallas de referencia de las dos apps, en celular y tablet | [296](./prompts/followups/296-app-redesign-system-and-reference-boards.md) | Exportado |
 | 2 | Clientas en celular: acceso, Inicio, notificaciones y página de invitación (105 tableros: 55 redibujados y 50 nuevos) | [297](./prompts/followups/297-app-redesign-client-access-home.md) | Exportado |
-| 3 | Clientas en celular: Reservar, detalle de clase, Mis reservas y Reprogramar | | Pendiente |
+| 3 | Clientas en celular: Reservar, detalle de clase, Mis reservas y Reprogramar (108 tableros: 35 redibujados y 73 nuevos) | [298](./prompts/followups/298-app-redesign-client-booking.md) | Exportado |
 | 4 | Clientas en celular: planes, pago, Mi plan, congelar y facturas | | Pendiente |
 | 5 | Clientas en celular: evaluaciones, Invita a una amiga, Perfil y cuenta | | Pendiente |
 | 6 | Equipo en celular: acceso, instructora, nutricionista, Hoy y caja | | Pendiente |
@@ -40,6 +40,8 @@ Cada tablero pasa por las nueve preguntas de `design/system/SYS-rediseno-4-regla
 | 2 | `C01b` y los demás estados de «Crea tu cuenta» | 9 · cabe lo esencial sin desplazar | El formulario no cabe en 844 px. Se dibuja al inicio y al final de su desplazamiento; los estados con errores en todo el formulario llevan dos tableros. |
 | 2 | `C02c` Inicio · pago en revisión | 2 · un botón sólido | El código no tiene acción principal en ese estado. |
 | 2 | `C02d`, `C02d2`, `C02d3` Inicio · pago rechazado | 4 · nada cortado ni encimado | El sobretítulo «No pudimos confirmar tu pago» pasa a dos líneas junto al monto. No se corta. |
+| 3 | `C05e` Historial vacío | regla 24 · siguiente paso | El código no ofrece ningún paso en el historial vacío; se dibuja la ilustración y la frase. |
+| 3 | `C04d`, `C04e`, `C04f`, `C04i`, `C04j`, `C04p`, `C04q`, `C04r` y variantes | 2 · un botón sólido | El botón del detalle está desactivado o es el de cancelar (Destructivo): no hay sólido. |
 | 1 | Todos | 9 · texto ampliado | No se dibujó ningún tablero con texto ampliado al 200 %; las filas crecen en alto por construcción, pero no está comprobado. |
 
 ## Decisiones abiertas
@@ -121,6 +123,20 @@ Los tableros de referencia siguen a la opción 3 porque es lo que se aprobó. Si
 | `C02s` Inicio desplazado hasta abajo | Queda igual a `C02`: sin promociones todo cabe y no hay nada que desplazar. Puede retirarse. |
 | `C02i` | Se partió en tres: cargando (`C02i`), error (`C02i2`) y sin conexión (`C02i3`). El tablero viejo los juntaba en una pantalla. |
 
+### Decisiones del lote 3
+
+| Tema | Decisión |
+|---|---|
+| CP-B-44, iniciales de otras asistentes en la próxima reserva | No se dibuja: la regla 34 lo prohíbe. Es el único estado del inventario de este lote sin tablero; queda como decisión de la dueña si el código debe dejar de mostrarlas. |
+| Cupo fuera de los tableros de referencia | Con las palabras del código («5 de 12», «Quedan 3 lugares» en negrita, «Lleno»), a la derecha de la fila. Sin punto bajo los días. |
+| Detalle de clase | Sin título una vez cargado: solo el control de volver, como en el código; la tarjeta principal nombra la clase. Mantiene la barra de pestañas, como en el código. La instructora va solo con su nombre; el código dibuja además su foto. |
+| Aviso semanal en el detalle | Se omite en los estados sin plan, sin clases y con pago pendiente, donde la cuenta no se conoce. |
+| Mis reservas | La ventana de cancelación de ejemplo es de 24 h, para cuadrar con «Cancelas gratis hasta…» del tablero de referencia. «Último lugar» y «Clase llena» van como línea con icono en la tarjeta principal, solo en los tableros de ese estado. La fila en lista de espera lleva su etiqueta bajo el texto y su enlace debajo. |
+| Avisos breves de dos líneas | Título, detalle y cierre: el aviso breve del sistema lleva una sola frase. |
+| Historial | Las filas muestran fecha y hora primero; el código no muestra la hora en esa fila. Los meses van como título de sección con la cuenta a la derecha. |
+| Reprogramar | La opción elegida es una fila rellena con su marca; el botón va al final de la lista, no fijo abajo (regla 27); el rechazo va bajo las opciones, como en el código. |
+| Tableros partidos | `C03a`, `C04a`, `C05a` y `C05g` juntaban varios estados en una pantalla; ahora hay un tablero por estado. |
+
 ### Estados del inventario que parecen un error del código
 
 | Estado | Qué pasa |
@@ -128,6 +144,11 @@ Los tableros de referencia siguen a la opción 3 porque es lo que se aprobó. Si
 | CP-A-37 y 38, hoja «Revisa tu celular» | Muestra el error del campo apenas se abre, antes de que la clienta escriba nada. |
 | «Crea tu cuenta», error del servidor y aviso de espera | Salen arriba del formulario mientras el botón está al final; no se comprobó si el formulario vuelve arriba para mostrarlos. |
 | Tarjeta de la próxima clase | El código muestra a la clienta las iniciales de otras asistentes, contra la regla 34. |
+| `C04h` lista de espera cerrada | Sigue diciendo «Te avisamos si se libera un lugar» aunque la lista ya cerró. |
+| Detalle de clase, aviso semanal | Dice siempre «Te quedan N clases esta semana», también para una clase de otra semana; Reservar dice «Esa semana…». |
+| CP-B-30 | El aviso «La clase tiene lugares libres: puedes reservar directamente.» sale sobre un botón que sigue diciendo «Unirme a la lista de espera». |
+| CP-B-64, Reprogramar | El título de la lista sigue siendo «Otras clases de hoy» cuando la reserva es de mañana. |
+| CP-B-55, Historial | «1 clase desde noviembre» se lee raro, pero es el texto del código. |
 | Tablero viejo `C01b2` | Dibujaba «Revisa el código de referido» junto con errores de campo; el código no puede mostrar las dos cosas a la vez. Se separó en `C01b2c`. |
 
 ## Lo que no se pudo verificar
