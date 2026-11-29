@@ -6,12 +6,12 @@ Las cuatro tablas se generan con `node docs/design/redesign/kit/coverage.cjs` y 
 
 | Superficie | Tabla | Tableros redibujados | Estados del inventario dibujados |
 |---|---|---|---|
-| Clientas en celular | [`client-phone.md`](./redesign-coverage/client-phone.md) | 221 de 307 | 115 de 265 |
+| Clientas en celular | [`client-phone.md`](./redesign-coverage/client-phone.md) | 284 de 348 | 148 de 265 |
 | Equipo en celular | [`staff-phone.md`](./redesign-coverage/staff-phone.md) | 6 de 172 | 1 de 297 |
 | Clientas en tablet | [`client-tablet.md`](./redesign-coverage/client-tablet.md) | 5 de 27 | 1 de 32 |
 | Equipo en tablet | [`staff-tablet.md`](./redesign-coverage/staff-tablet.md) | 4 de 4 | 0 de 69 |
 
-Los tableros nuevos de cada lote ya cuentan en el total de su carpeta: por eso el total de clientas en celular pasó de 184 a 234 con el lote 2 y a 307 con el lote 3. Un tablero «Pendiente» sigue en el estilo anterior hasta que llegue su lote.
+Los tableros nuevos de cada lote ya cuentan en el total de su carpeta: por eso el total de clientas en celular pasó de 184 a 234 con el lote 2, a 307 con el lote 3 y a 348 con la primera parte del lote 4. Por eso el total de las cuatro superficies crece de lote en lote (437 después del lote 2, 510 después del lote 3): cada lote suma como tableros nuevos los estados del inventario que no tenían uno. Un tablero «Pendiente» sigue en el estilo anterior hasta que llegue su lote.
 
 ## Lotes
 
@@ -20,13 +20,15 @@ Los tableros nuevos de cada lote ya cuentan en el total de su carpeta: por eso e
 | 1 | Sistema del rediseño y pantallas de referencia de las dos apps, en celular y tablet | [296](./prompts/followups/296-app-redesign-system-and-reference-boards.md) | Exportado |
 | 2 | Clientas en celular: acceso, Inicio, notificaciones y página de invitación (105 tableros: 55 redibujados y 50 nuevos) | [297](./prompts/followups/297-app-redesign-client-access-home.md) | Exportado |
 | 3 | Clientas en celular: Reservar, detalle de clase, Mis reservas y Reprogramar (108 tableros: 35 redibujados y 73 nuevos) | [298](./prompts/followups/298-app-redesign-client-booking.md) | Exportado |
-| 4 | Clientas en celular: planes, pago, Mi plan, congelar y facturas | | Pendiente |
+| 4 | Clientas en celular: planes, pago, Mi plan, congelar y facturas | [299](./prompts/followups/299-app-redesign-client-plans-payment.md) (planes y pago: 58 tableros, 22 redibujados y 36 nuevos) | Planes y pago exportados; Mi plan, congelar y facturas en curso |
 | 5 | Clientas en celular: evaluaciones, Invita a una amiga, Perfil y cuenta | | Pendiente |
-| 6 | Equipo en celular: acceso, instructora, nutricionista, Hoy y caja | | Pendiente |
-| 7 | Equipo en celular: clientas, reservas, cobros, Para contactar y Horario | | Pendiente |
-| 8 | Equipo en celular: administradora, perfil, notificaciones y pagos | | Pendiente |
-| 9 | Clientas en tablet | | Pendiente |
-| 10 | Equipo en tablet | | Pendiente |
+| 6 | Clientas en tablet | | Pendiente |
+| 7 | Equipo en celular: acceso, instructora, nutricionista, Hoy y caja | | Pendiente; espera la confirmación de la dueña |
+| 8 | Equipo en celular: clientas, reservas, cobros, Para contactar y Horario | | Pendiente; espera la confirmación de la dueña |
+| 9 | Equipo en celular: administradora, perfil, notificaciones y pagos | | Pendiente; espera la confirmación de la dueña |
+| 10 | Equipo en tablet | | Pendiente; espera la confirmación de la dueña |
+
+La dueña pidió el 2026-11-29 terminar toda la app de clientas, en celular y en tablet, antes de empezar con el equipo, y confirmar antes de arrancar el equipo.
 
 ## Comprobación de nueve preguntas
 
@@ -137,6 +139,18 @@ Los tableros de referencia siguen a la opción 3 porque es lo que se aprobó. Si
 | Reprogramar | La opción elegida es una fila rellena con su marca; el botón va al final de la lista, no fijo abajo (regla 27); el rechazo va bajo las opciones, como en el código. |
 | Tableros partidos | `C03a`, `C04a`, `C05a` y `C05g` juntaban varios estados en una pantalla; ahora hay un tablero por estado. |
 
+### Decisiones del lote 4
+
+| Tema | Decisión |
+|---|---|
+| Volver | «Inicio» en Elige tu plan, «Elige tu plan» en el detalle y «Detalle del plan» en Pago (el código titula esa pantalla con el nombre del plan). Estado del pago no tiene volver, como en el código. |
+| Botón al final de la página | «Pagar Bs …» y «Enviar comprobante» van al final del contenido, no en un pie fijo como en el código (regla 27). |
+| Aviso de pocos lugares | Es la tarjeta principal, porque el código le da el tono fuerte; la oferta tranquila es una línea informativa. |
+| QR del estudio | Tarjeta horizontal con un bloque de 108 px a la izquierda y la frase y las acciones a la derecha, para que el formulario entre en una pantalla; el código apila un QR de 190 px. Nunca se dibuja un código escaneable. |
+| «Ampliar», «Guardar QR» | Enlaces subrayados con icono. |
+| Detalle del plan con aviso o rechazo | Se dibuja desplazado más allá de la tarjeta del precio. |
+| Tableros partidos | `C08x`, `C09g`, `C10e` y `C10a` juntaban varios estados; ahora hay un tablero por estado. |
+
 ### Estados del inventario que parecen un error del código
 
 | Estado | Qué pasa |
@@ -149,6 +163,10 @@ Los tableros de referencia siguen a la opción 3 porque es lo que se aprobó. Si
 | CP-B-30 | El aviso «La clase tiene lugares libres: puedes reservar directamente.» sale sobre un botón que sigue diciendo «Unirme a la lista de espera». |
 | CP-B-64, Reprogramar | El título de la lista sigue siendo «Otras clases de hoy» cuando la reserva es de mañana. |
 | CP-B-55, Historial | «1 clase desde noviembre» se lee raro, pero es el texto del código. |
+| «Clase suelta» en Detalle del plan | `PlanIncludes` dice «1 clases presenciales». Se dibujó el ejemplo sin descuento con «8 clases». |
+| QR que no se guardó | El aviso dice «Emma Pilates», no «Emma Pilates Studio». Se dibujó como lo tiene el código. |
+| Hoja de datos de factura con NIT no válido | Solo explica bajo el botón; el campo no se marca. |
+| `C05c2` cancelar en curso | La hoja de cancelar no tiene estado ocupado en el código: en vuelo se ve igual que `C05c` y «Volver» no se bloquea. |
 | Tablero viejo `C01b2` | Dibujaba «Revisa el código de referido» junto con errores de campo; el código no puede mostrar las dos cosas a la vez. Se separó en `C01b2c`. |
 
 ## Lo que no se pudo verificar

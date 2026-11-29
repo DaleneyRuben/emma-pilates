@@ -2,7 +2,7 @@
 
 Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpeta: `design/client/phone/`.
 
-## Tableros (221 de 307 redibujados)
+## Tableros (284 de 348 redibujados)
 
 | Tablero | Título | Lote | Estado |
 |---|---|---|---|
@@ -92,6 +92,9 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `C03d-reservar-otra-fecha.dc.html` | C03d · Reservar · hoja «Elige otra fecha» | 1 | Redibujado |
 | `C03e-reservar-sucursal.dc.html` | C03e · Reservar · elegir sucursal | 1 | Redibujado |
 | `C03f-reservar-aviso-semanal.dc.html` | C03f · Reservar · variantes del aviso semanal | 1 | Redibujado |
+| `C03f2-reservar-aviso-semana-usada.dc.html` | C03f2 · Reservar · aviso semanal: ya usó las clases de esta semana | 1 | Redibujado |
+| `C03f3-reservar-aviso-esa-semana-una-clase.dc.html` | C03f3 · Reservar · aviso semanal: queda una clase esa semana | 1 | Redibujado |
+| `C03f4-reservar-aviso-esa-semana-usada.dc.html` | C03f4 · Reservar · aviso semanal: ya usó las clases de esa semana | 1 | Redibujado |
 | `C03g-reservar-dia-congelado.dc.html` | C03g · Reservar · día con plan congelado | 1 | Redibujado |
 | `C03h-reservar-pocos-lugares.dc.html` | C03h · Reservar · siete días sin «Otra» y filas con pocos lugares | 1 | Redibujado |
 | `C03i-reservar-una-sola-sucursal.dc.html` | C03i · Reservar · estudio con una sola sucursal | 1 | Redibujado |
@@ -124,6 +127,7 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `C04k2-detalle-plan-aun-no-empieza.dc.html` | C04k2 · Detalle · el plan aún no empieza (con fecha) | 1 | Redibujado |
 | `C04k3-detalle-plan-aun-no-empieza-sin-fecha.dc.html` | C04k3 · Detalle · el plan aún no empieza (sin fecha) | 1 | Redibujado |
 | `C04k4-detalle-rechazo-plan-congelado.dc.html` | C04k4 · Detalle · rechazo por plan congelado (sin fecha dice «Tu plan está congelado en esa fecha.») | 1 | Redibujado |
+| `C04k4b-detalle-rechazo-plan-congelado-sin-fecha.dc.html` | C04k4b · Detalle · rechazo por plan congelado (sin fecha) | 1 | Redibujado |
 | `C04k5-detalle-invitada-ultimo-lugar.dc.html` | C04k5 · Detalle · una invitada no toma el último lugar | 1 | Redibujado |
 | `C04k6-detalle-pase-de-invitada-usado.dc.html` | C04k6 · Detalle · el pase de invitada ya se usó | 1 | Redibujado |
 | `C04k7-detalle-ya-tienes-reserva-en-esta-clase.dc.html` | C04k7 · Detalle · ya tenía una reserva en esta clase | 1 | Redibujado |
@@ -134,6 +138,7 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `C04o-detalle-sin-descripcion.dc.html` | C04o · Detalle · tipo de clase sin descripción | 1 | Redibujado |
 | `C04p-detalle-ya-reservada.dc.html` | C04p · Detalle · ya reservaste esta clase | 1 | Redibujado |
 | `C04p2-detalle-reservada-plazo-manana.dc.html` | C04p2 · Detalle · ya reservada, el plazo vence mañana (si vence hoy dice «hasta hoy a las 05:30») | 1 | Redibujado |
+| `C04p2b-detalle-reservada-plazo-hoy.dc.html` | C04p2b · Detalle · ya reservada, el plazo vence hoy | 1 | Redibujado |
 | `C04p3-detalle-reservada-sin-cancelacion-gratis.dc.html` | C04p3 · Detalle · ya reservada, dentro del plazo de cancelación | 1 | Redibujado |
 | `C04p4-detalle-reservada-hoja-de-cancelacion.dc.html` | C04p4 · Detalle · ya reservada, hoja «¿Cancelar esta reserva?» | 1 | Redibujado |
 | `C04p5-detalle-reservada-cancelando.dc.html` | C04p5 · Detalle · ya reservada, cancelando | 1 | Redibujado |
@@ -190,28 +195,64 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `C06j-reprogramar-error-generico.dc.html` | C06j · Reprogramar · no se pudo reprogramar | 1 | Redibujado |
 | `C06k-reprogramar-otro-dia.dc.html` | C06k · Reprogramar · la reserva no es de hoy | 1 | Redibujado |
 | `C06n-reprogramar-sin-elegir.dc.html` | C06n · Reprogramar · sin elegir todavía | 1 | Redibujado |
-| `C08-elige-tu-plan.dc.html` | C08 · Elige tu plan | 4 | Pendiente |
-| `C08b-elige-tu-plan-pocos-lugares.dc.html` | C08b · Elige tu plan · pocos lugares con descuento | 4 | Pendiente |
-| `C08r-elige-tu-plan-renovar.dc.html` | C08r · Elige tu plan · renovar | 4 | Pendiente |
-| `C08x-elige-tu-plan-cargando-vacio-error.dc.html` | C08x · Elige tu plan · cargando, sin planes y error | 4 | Pendiente |
-| `C09-detalle-del-plan.dc.html` | C09 · Detalle del plan | 4 | Pendiente |
-| `C09g-detalle-del-plan-clase-reservada.dc.html` | C09g · Detalle del plan · inicio antes de una clase reservada y error | 4 | Pendiente |
-| `C09r-detalle-del-plan-renovacion.dc.html` | C09r · Detalle del plan · renovación | 4 | Pendiente |
-| `C10-pago.dc.html` | C10 · Pago por transferencia | 4 | Pendiente |
-| `C10a-pago-qr-ampliado.dc.html` | C10a · Pago · QR ampliado y guardado | 4 | Pendiente |
-| `C10b-pago-con-factura.dc.html` | C10b · Pago · comprobante listo y con factura | 4 | Pendiente |
-| `C10c-pago-factura-sin-completar.dc.html` | C10c · Pago · factura sin completar | 4 | Pendiente |
-| `C10e-pago-errores.dc.html` | C10e · Pago · no se guardó el QR y falló la subida | 4 | Pendiente |
-| `C10u-pago-subiendo-comprobante.dc.html` | C10u Pago · subiendo el comprobante | 4 | Pendiente |
-| `C10v-pago-comprobante-ampliado.dc.html` | C10v Pago · comprobante en grande | 4 | Pendiente |
-| `C10w-pago-sin-factura-esta-vez.dc.html` | C10w · Pago · sin factura esta vez | 4 | Pendiente |
-| `C10x-pago-sin-datos-de-factura.dc.html` | C10x · Pago · sin datos de facturación | 4 | Pendiente |
-| `C10y-pago-cambiar-datos-de-factura.dc.html` | C10y · Pago · cambiar datos de facturación | 4 | Pendiente |
-| `C10z-pago-agregar-datos-de-factura.dc.html` | C10z · Pago · agregar datos de facturación | 4 | Pendiente |
-| `C11-pago-en-revision.dc.html` | C11 · Estado del pago · en revisión | 4 | Pendiente |
-| `C11b-pago-confirmado.dc.html` | C11b · Estado del pago · confirmado | 4 | Pendiente |
-| `C11c-pago-rechazado.dc.html` | C11c · Estado del pago · rechazado | 4 | Pendiente |
-| `C11n-pago-en-revision-permiso.dc.html` | C11n Pago en revisión · permiso de notificaciones | 4 | Pendiente |
+| `C08-elige-tu-plan.dc.html` | C08 · Elige tu plan | 1 | Redibujado |
+| `C08b-elige-tu-plan-pocos-lugares.dc.html` | C08b · Elige tu plan · pocos lugares con descuento | 1 | Redibujado |
+| `C08b2-elige-tu-plan-queda-un-lugar.dc.html` | C08b2 · Elige tu plan · queda un solo lugar con descuento | 1 | Redibujado |
+| `C08r-elige-tu-plan-renovar.dc.html` | C08r · Elige tu plan · renovar | 1 | Redibujado |
+| `C08r2-elige-tu-plan-renovar-sin-descuento.dc.html` | C08r2 · Elige tu plan · renovar sin descuento | 1 | Redibujado |
+| `C08x-elige-tu-plan-cargando-vacio-error.dc.html` | C08x · Elige tu plan · cargando | 1 | Redibujado |
+| `C08x2-elige-tu-plan-sin-planes.dc.html` | C08x2 · Elige tu plan · sin planes | 1 | Redibujado |
+| `C08x3-elige-tu-plan-error.dc.html` | C08x3 · Elige tu plan · error al cargar | 1 | Redibujado |
+| `C09-detalle-del-plan.dc.html` | C09 · Detalle del plan | 1 | Redibujado |
+| `C09a-detalle-del-plan-cargando.dc.html` | C09a · Detalle del plan · cargando | 1 | Redibujado |
+| `C09a2-detalle-del-plan-error.dc.html` | C09a2 · Detalle del plan · error al cargar | 1 | Redibujado |
+| `C09e-detalle-del-plan-plan-actual-activo.dc.html` | C09e · Detalle del plan · compra rechazada: el plan actual sigue activo | 1 | Redibujado |
+| `C09e2-detalle-del-plan-no-disponible.dc.html` | C09e2 · Detalle del plan · compra rechazada: el plan ya no se vende | 1 | Redibujado |
+| `C09e3-detalle-del-plan-fecha-no-disponible.dc.html` | C09e3 · Detalle del plan · compra rechazada: fecha de inicio fuera de rango | 1 | Redibujado |
+| `C09e4-detalle-del-plan-ya-hay-plan-siguiente.dc.html` | C09e4 · Detalle del plan · compra rechazada: ya hay un plan siguiente | 1 | Redibujado |
+| `C09g-detalle-del-plan-clase-reservada.dc.html` | C09g · Detalle del plan · inicio antes de una clase reservada | 1 | Redibujado |
+| `C09g2-detalle-del-plan-clase-reservada-inicio-valido.dc.html` | C09g2 · Detalle del plan · clase de invitada reservada, inicio válido | 1 | Redibujado |
+| `C09g3-detalle-del-plan-error-al-iniciar-el-pago.dc.html` | C09g3 · Detalle del plan · no se pudo iniciar el pago | 1 | Redibujado |
+| `C09p-detalle-del-plan-preventa.dc.html` | C09p · Detalle del plan · preventa, con el día de apertura al final de las fechas | 1 | Redibujado |
+| `C09r-detalle-del-plan-renovacion.dc.html` | C09r · Detalle del plan · renovación | 1 | Redibujado |
+| `C09s-detalle-del-plan-sin-descuento.dc.html` | C09s · Detalle del plan · plan sin descuento | 1 | Redibujado |
+| `C10-pago.dc.html` | C10 · Pago por transferencia | 1 | Redibujado |
+| `C10a-pago-qr-ampliado.dc.html` | C10a · Pago · QR ampliado | 1 | Redibujado |
+| `C10a2-pago-qr-ampliado-guardado.dc.html` | C10a2 · Pago · QR ampliado y guardado | 1 | Redibujado |
+| `C10a3-pago-qr-ampliado-no-se-guardo.dc.html` | C10a3 · Pago · QR ampliado, no se pudo guardar | 1 | Redibujado |
+| `C10b-pago-con-factura.dc.html` | C10b · Pago · comprobante listo y con factura | 1 | Redibujado |
+| `C10c-pago-factura-sin-completar.dc.html` | C10c · Pago · hoja «Datos de facturación», falta el nombre | 1 | Redibujado |
+| `C10d-pago-empieza-otro-dia.dc.html` | C10d · Pago · el plan empieza otro día | 1 | Redibujado |
+| `C10e-pago-errores.dc.html` | C10e · Pago · no se guardó el QR | 1 | Redibujado |
+| `C10e2-pago-fallo-la-subida.dc.html` | C10e2 · Pago · falló la subida del comprobante | 1 | Redibujado |
+| `C10e3-pago-tipo-de-archivo.dc.html` | C10e3 · Pago · subida rechazada: tipo de archivo | 1 | Redibujado |
+| `C10e4-pago-imagen-ilegible.dc.html` | C10e4 · Pago · subida rechazada: imagen ilegible | 1 | Redibujado |
+| `C10e5-pago-fallo-el-envio.dc.html` | C10e5 · Pago · falló el envío del comprobante | 1 | Redibujado |
+| `C10e6-pago-no-se-guardaron-los-datos.dc.html` | C10e6 · Pago · «Guardar para próximos pagos» no se pudo guardar | 1 | Redibujado |
+| `C10l-pago-cargando.dc.html` | C10l · Pago · cargando | 1 | Redibujado |
+| `C10l2-pago-sin-pago-pendiente.dc.html` | C10l2 · Pago · sin pago abierto o error al cargar | 1 | Redibujado |
+| `C10q-pago-qr-cargando.dc.html` | C10q · Pago · el QR todavía carga | 1 | Redibujado |
+| `C10q2-pago-qr-error.dc.html` | C10q2 · Pago · no se pudo cargar el QR | 1 | Redibujado |
+| `C10q3-pago-qr-guardado.dc.html` | C10q3 · Pago · QR guardado desde la tarjeta | 1 | Redibujado |
+| `C10u-pago-subiendo-comprobante.dc.html` | C10u · Pago · subiendo el comprobante | 1 | Redibujado |
+| `C10u2-pago-preparando-foto.dc.html` | C10u2 · Pago · preparando la foto del comprobante | 1 | Redibujado |
+| `C10v-pago-comprobante-ampliado.dc.html` | C10v · Pago · comprobante en grande | 1 | Redibujado |
+| `C10w-pago-sin-factura-esta-vez.dc.html` | C10w · Pago · sin factura esta vez | 1 | Redibujado |
+| `C10w2-pago-factura-apagada-con-datos.dc.html` | C10w2 · Pago · factura apagada con los datos a la vista | 1 | Redibujado |
+| `C10x-pago-sin-datos-de-factura.dc.html` | C10x · Pago · sin datos de facturación | 1 | Redibujado |
+| `C10y-pago-cambiar-datos-de-factura.dc.html` | C10y · Pago · hoja «Datos de facturación», cambiar los datos | 1 | Redibujado |
+| `C10z-pago-agregar-datos-de-factura.dc.html` | C10z · Pago · hoja «Datos de facturación» vacía: falta el NIT o CI | 1 | Redibujado |
+| `C10z2-pago-datos-de-factura-nit-no-valido.dc.html` | C10z2 · Pago · hoja «Datos de facturación», NIT o CI no válido | 1 | Redibujado |
+| `C11-pago-en-revision.dc.html` | C11 · Estado del pago · en revisión | 1 | Redibujado |
+| `C11a-estado-del-pago-cargando.dc.html` | C11a · Estado del pago · cargando | 1 | Redibujado |
+| `C11a2-estado-del-pago-no-encontrado.dc.html` | C11a2 · Estado del pago · pago no encontrado o error al cargar | 1 | Redibujado |
+| `C11b-pago-confirmado.dc.html` | C11b · Estado del pago · confirmado | 1 | Redibujado |
+| `C11b2-pago-confirmado-sin-vencimiento.dc.html` | C11b2 · Estado del pago · confirmado, sin la fila «Vence» | 1 | Redibujado |
+| `C11c-pago-rechazado.dc.html` | C11c · Estado del pago · rechazado | 1 | Redibujado |
+| `C11c2-pago-rechazado-sin-motivo.dc.html` | C11c2 · Estado del pago · rechazado sin motivo | 1 | Redibujado |
+| `C11c3-pago-rechazado-preparando.dc.html` | C11c3 · Estado del pago · rechazado, preparando el nuevo pago | 1 | Redibujado |
+| `C11c4-pago-rechazado-error.dc.html` | C11c4 · Estado del pago · rechazado, no se pudo iniciar el nuevo pago | 1 | Redibujado |
+| `C11n-pago-en-revision-permiso.dc.html` | C11n · Pago en revisión · permiso de notificaciones | 1 | Redibujado |
 | `C12-mi-plan.dc.html` | C12 · Mi plan · activo | 4 | Pendiente |
 | `C12a-mi-plan-sin-plan.dc.html` | C12a · Mi plan · sin plan | 4 | Pendiente |
 | `C12b-mi-plan-vencido.dc.html` | C12b · Mi plan · vencido | 4 | Pendiente |
@@ -314,7 +355,7 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `CW01e-invitacion-web-codigo-desconocido.dc.html` | CW01e · Enlace · iPhone: código desconocido | 1 | Redibujado |
 | `CW01f-invitacion-computadora-codigo-desconocido.dc.html` | CW01f · Enlace · computadora: código desconocido | 1 | Redibujado |
 
-## Estados del inventario (115 de 265 dibujados)
+## Estados del inventario (148 de 265 dibujados)
 
 El texto y la ruta del código de cada estado están en `docs/design/missing-boards-2026-11.md`, misma sección y número.
 
@@ -392,7 +433,7 @@ El texto y la ruta del código de cada estado están en `docs/design/missing-boa
 | CP-B-22 | Detalle de clase | «Unirme a la lista de espera» con indicador de espera | 3 | `C04b2-detalle-uniendose-a-la-lista.dc.html` |
 | CP-B-23 | Detalle de clase | Aviso en el pie: el plan aún no empieza (fecha conocida) | 3 | `C04k2-detalle-plan-aun-no-empieza.dc.html` |
 | CP-B-24 | Detalle de clase | Aviso en el pie: el plan aún no empieza (sin fecha) | 3 | `C04k3-detalle-plan-aun-no-empieza-sin-fecha.dc.html` |
-| CP-B-25 | Detalle de clase | Aviso en el pie: plan congelado, con fecha y sin fecha | 3 | `C04k4-detalle-rechazo-plan-congelado.dc.html` |
+| CP-B-25 | Detalle de clase | Aviso en el pie: plan congelado, con fecha y sin fecha | 3 | `C04k4b-detalle-rechazo-plan-congelado-sin-fecha.dc.html` |
 | CP-B-26 | Detalle de clase | Aviso en el pie: clase de invitada y último lugar | 3 | `C04k5-detalle-invitada-ultimo-lugar.dc.html` |
 | CP-B-27 | Detalle de clase | Aviso en el pie: clase de invitada ya usada | 3 | `C04k6-detalle-pase-de-invitada-usado.dc.html` |
 | CP-B-28 | Detalle de clase | Aviso en el pie: ya reservó esta clase (reserva simultánea) | 3 | `C04k7-detalle-ya-tienes-reserva-en-esta-clase.dc.html` |
@@ -400,7 +441,7 @@ El texto y la ruta del código de cada estado están en `docs/design/missing-boa
 | CP-B-30 | Detalle de clase | Aviso en el pie de una clase llena: se liberó un lugar antes de que se uniera a la lista de espera | 3 | `C04b3-detalle-llena-se-libero-un-lugar.dc.html` |
 | CP-B-31 | Detalle de clase | Aviso en el pie de una clase llena: falló al unirse a la lista de espera | 3 | `C04b4-detalle-llena-error-al-unirse.dc.html` |
 | CP-B-32 | Detalle de clase | Hoja de notificaciones sobre el detalle tras unirse a la lista de espera, con el estado detrás | 3 | `C04n-detalle-permiso-notificaciones.dc.html` |
-| CP-B-33 | Detalle de clase · ya reservada | Plazo hoy o mañana | 3 | `C04p2-detalle-reservada-plazo-manana.dc.html` |
+| CP-B-33 | Detalle de clase · ya reservada | Plazo hoy o mañana | 3 | `C04p2b-detalle-reservada-plazo-hoy.dc.html` |
 | CP-B-34 | Detalle de clase · ya reservada | Dentro del plazo de cancelación: sin línea de cancelación gratis y sin fila de dato | 3 | `C04p3-detalle-reservada-sin-cancelacion-gratis.dc.html` |
 | CP-B-35 | Detalle de clase · ya reservada | Hoja de cancelación abierta desde el detalle (sin filas de datos) | 3 | `C04p4-detalle-reservada-hoja-de-cancelacion.dc.html` |
 | CP-B-36 | Detalle de clase · ya reservada | «Cancelar reserva» con indicador de espera | 3 | `C04p5-detalle-reservada-cancelando.dc.html` |
@@ -436,39 +477,39 @@ El texto y la ruta del código de cada estado están en `docs/design/missing-boa
 | CP-B-66 | Enlace de cambio de correo | Vencido | 3 | `C26c-cambio-de-correo-enlace-vencido.dc.html` |
 | CP-B-67 | Enlace de cambio de correo | No válido | 3 | `C26d-cambio-de-correo-enlace-no-valido.dc.html` |
 | CP-B-68 | Enlace de cambio de correo | Correo no disponible | 3 | `C26e-cambio-de-correo-no-disponible.dc.html` |
-| CP-C-1 | Elige tu plan | Aviso de escasez, queda un solo lugar (singular) | 4 | Pendiente |
-| CP-C-2 | Elige tu plan | Tarjeta principal de renovación sin descuento (sin «· 15 % menos», sin precio tachado, sin aviso de lanzamiento) | 4 | Pendiente |
-| CP-C-3 | Detalle del plan | Cargando | 4 | Pendiente |
-| CP-C-4 | Detalle del plan | Error al cargar | 4 | Pendiente |
-| CP-C-5 | Detalle del plan | Plan sin descuento (tarjeta principal sin pastilla y sin precio tachado; «Desglose» sin la fila de descuento) | 4 | Pendiente |
-| CP-C-6 | Detalle del plan | Preventa: franja de fecha de inicio con la casilla del día de apertura | 4 | Pendiente |
-| CP-C-7 | Detalle del plan | Clase de invitada reservada y fecha de inicio válida elegida: la regla en una tarjeta blanca discreta (sin alerta) | 4 | Pendiente |
-| CP-C-8 | Detalle del plan | Compra rechazada: el plan actual sigue activo (alerta debajo de «Desglose») | 4 | Pendiente |
-| CP-C-9 | Detalle del plan | Compra rechazada: el plan ya no se vende | 4 | Pendiente |
-| CP-C-10 | Detalle del plan | Compra rechazada: fecha de inicio fuera del rango permitido | 4 | Pendiente |
-| CP-C-11 | Detalle del plan | Compra rechazada: ya existe un plan siguiente | 4 | Pendiente |
-| CP-C-12 | Pago | Cargando | 4 | Pendiente |
-| CP-C-13 | Pago | Sin pago abierto / error al cargar | 4 | Pendiente |
-| CP-C-14 | Pago | Tarjeta principal cuando el plan empieza otro día | 4 | Pendiente |
-| CP-C-15 | Pago | Tarjeta del QR mientras carga el QR (cuadro gris de relleno, sin acciones) | 4 | Pendiente |
-| CP-C-16 | Pago | Error al cargar el QR, dentro de la tarjeta del QR | 4 | Pendiente |
-| CP-C-17 | Pago | QR guardado desde la tarjeta (franja de éxito debajo de «Ampliar» / «Guardar QR»; hoy solo está dibujada en la vista ampliada C10a) | 4 | Pendiente |
-| CP-C-18 | Pago · QR ampliado | Guardado rechazado o fallido dentro de la vista ampliada (línea debajo de «Guardar QR») | 4 | Pendiente |
-| CP-C-19 | Pago | Fila del comprobante entre el cierre del selector y la llegada de la foto | 4 | Pendiente |
-| CP-C-20 | Pago | Subida rechazada: tipo de archivo | 4 | Pendiente |
-| CP-C-21 | Pago | Subida rechazada: imagen ilegible | 4 | Pendiente |
-| CP-C-22 | Pago | Falló el envío del comprobante (comprobante listo, alerta sobre el pie) | 4 | Pendiente |
-| CP-C-23 | Pago | «Guardar para próximos pagos» no se pudo guardar (alerta sobre el pie) | 4 | Pendiente |
-| CP-C-24 | Pago | Fila «Factura» apagada con los datos visibles, cuando su ajuste no pide factura en cada pago | 4 | Pendiente |
-| CP-C-25 | Pago · hoja «Datos de facturación» | NIT o CI vacío: confirmar apagado con su motivo | 4 | Pendiente |
-| CP-C-26 | Pago · hoja «Datos de facturación» | NIT o CI no válido | 4 | Pendiente |
-| CP-C-27 | Pago · hoja «Datos de facturación» | Falta el nombre | 4 | Pendiente |
-| CP-C-28 | Estado del pago | Cargando (sin barra superior) | 4 | Pendiente |
-| CP-C-29 | Estado del pago | Pago no encontrado / error al cargar | 4 | Pendiente |
-| CP-C-30 | Estado del pago · confirmado | Confirmado sin la fila «Vence» (el plan activo aún no se ha leído) | 4 | Pendiente |
-| CP-C-31 | Estado del pago · rechazado | Rechazado sin motivo del personal | 4 | Pendiente |
-| CP-C-32 | Estado del pago · rechazado | Iniciando el nuevo pago (texto del botón con indicador de espera) | 4 | Pendiente |
-| CP-C-33 | Estado del pago · rechazado | No se pudo iniciar el nuevo pago (línea de error) | 4 | Pendiente |
+| CP-C-1 | Elige tu plan | Aviso de escasez, queda un solo lugar (singular) | 4 | `C08b2-elige-tu-plan-queda-un-lugar.dc.html` |
+| CP-C-2 | Elige tu plan | Tarjeta principal de renovación sin descuento (sin «· 15 % menos», sin precio tachado, sin aviso de lanzamiento) | 4 | `C08r2-elige-tu-plan-renovar-sin-descuento.dc.html` |
+| CP-C-3 | Detalle del plan | Cargando | 4 | `C09a-detalle-del-plan-cargando.dc.html` |
+| CP-C-4 | Detalle del plan | Error al cargar | 4 | `C09a2-detalle-del-plan-error.dc.html` |
+| CP-C-5 | Detalle del plan | Plan sin descuento (tarjeta principal sin pastilla y sin precio tachado; «Desglose» sin la fila de descuento) | 4 | `C09s-detalle-del-plan-sin-descuento.dc.html` |
+| CP-C-6 | Detalle del plan | Preventa: franja de fecha de inicio con la casilla del día de apertura | 4 | `C09p-detalle-del-plan-preventa.dc.html` |
+| CP-C-7 | Detalle del plan | Clase de invitada reservada y fecha de inicio válida elegida: la regla en una tarjeta blanca discreta (sin alerta) | 4 | `C09g2-detalle-del-plan-clase-reservada-inicio-valido.dc.html` |
+| CP-C-8 | Detalle del plan | Compra rechazada: el plan actual sigue activo (alerta debajo de «Desglose») | 4 | `C09e-detalle-del-plan-plan-actual-activo.dc.html` |
+| CP-C-9 | Detalle del plan | Compra rechazada: el plan ya no se vende | 4 | `C09e2-detalle-del-plan-no-disponible.dc.html` |
+| CP-C-10 | Detalle del plan | Compra rechazada: fecha de inicio fuera del rango permitido | 4 | `C09e3-detalle-del-plan-fecha-no-disponible.dc.html` |
+| CP-C-11 | Detalle del plan | Compra rechazada: ya existe un plan siguiente | 4 | `C09e4-detalle-del-plan-ya-hay-plan-siguiente.dc.html` |
+| CP-C-12 | Pago | Cargando | 4 | `C10l-pago-cargando.dc.html` |
+| CP-C-13 | Pago | Sin pago abierto / error al cargar | 4 | `C10l2-pago-sin-pago-pendiente.dc.html` |
+| CP-C-14 | Pago | Tarjeta principal cuando el plan empieza otro día | 4 | `C10d-pago-empieza-otro-dia.dc.html` |
+| CP-C-15 | Pago | Tarjeta del QR mientras carga el QR (cuadro gris de relleno, sin acciones) | 4 | `C10q-pago-qr-cargando.dc.html` |
+| CP-C-16 | Pago | Error al cargar el QR, dentro de la tarjeta del QR | 4 | `C10q2-pago-qr-error.dc.html` |
+| CP-C-17 | Pago | QR guardado desde la tarjeta (franja de éxito debajo de «Ampliar» / «Guardar QR»; hoy solo está dibujada en la vista ampliada C10a) | 4 | `C10q3-pago-qr-guardado.dc.html` |
+| CP-C-18 | Pago · QR ampliado | Guardado rechazado o fallido dentro de la vista ampliada (línea debajo de «Guardar QR») | 4 | `C10a3-pago-qr-ampliado-no-se-guardo.dc.html` |
+| CP-C-19 | Pago | Fila del comprobante entre el cierre del selector y la llegada de la foto | 4 | `C10u2-pago-preparando-foto.dc.html` |
+| CP-C-20 | Pago | Subida rechazada: tipo de archivo | 4 | `C10e3-pago-tipo-de-archivo.dc.html` |
+| CP-C-21 | Pago | Subida rechazada: imagen ilegible | 4 | `C10e4-pago-imagen-ilegible.dc.html` |
+| CP-C-22 | Pago | Falló el envío del comprobante (comprobante listo, alerta sobre el pie) | 4 | `C10e5-pago-fallo-el-envio.dc.html` |
+| CP-C-23 | Pago | «Guardar para próximos pagos» no se pudo guardar (alerta sobre el pie) | 4 | `C10e6-pago-no-se-guardaron-los-datos.dc.html` |
+| CP-C-24 | Pago | Fila «Factura» apagada con los datos visibles, cuando su ajuste no pide factura en cada pago | 4 | `C10w2-pago-factura-apagada-con-datos.dc.html` |
+| CP-C-25 | Pago · hoja «Datos de facturación» | NIT o CI vacío: confirmar apagado con su motivo | 4 | `C10z-pago-agregar-datos-de-factura.dc.html` |
+| CP-C-26 | Pago · hoja «Datos de facturación» | NIT o CI no válido | 4 | `C10z2-pago-datos-de-factura-nit-no-valido.dc.html` |
+| CP-C-27 | Pago · hoja «Datos de facturación» | Falta el nombre | 4 | `C10c-pago-factura-sin-completar.dc.html` |
+| CP-C-28 | Estado del pago | Cargando (sin barra superior) | 4 | `C11a-estado-del-pago-cargando.dc.html` |
+| CP-C-29 | Estado del pago | Pago no encontrado / error al cargar | 4 | `C11a2-estado-del-pago-no-encontrado.dc.html` |
+| CP-C-30 | Estado del pago · confirmado | Confirmado sin la fila «Vence» (el plan activo aún no se ha leído) | 4 | `C11b2-pago-confirmado-sin-vencimiento.dc.html` |
+| CP-C-31 | Estado del pago · rechazado | Rechazado sin motivo del personal | 4 | `C11c2-pago-rechazado-sin-motivo.dc.html` |
+| CP-C-32 | Estado del pago · rechazado | Iniciando el nuevo pago (texto del botón con indicador de espera) | 4 | `C11c3-pago-rechazado-preparando.dc.html` |
+| CP-C-33 | Estado del pago · rechazado | No se pudo iniciar el nuevo pago (línea de error) | 4 | `C11c4-pago-rechazado-error.dc.html` |
 | CP-C-34 | Mi plan | Cargando | 4 | Pendiente |
 | CP-C-35 | Mi plan | Error al cargar | 4 | Pendiente |
 | CP-C-36 | Mi plan | Sugerencia de renovación que mantiene el descuento | 4 | Pendiente |

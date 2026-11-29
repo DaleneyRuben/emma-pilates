@@ -10,14 +10,14 @@ const root = path.join(__dirname, '..', '..', '..', '..');
 const out = path.join(root, 'docs/design/redesign-coverage');
 const SURFACES = [
   { key: 'client-phone', id: 'CP', folder: 'design/client/phone', heading: 'App de clientas en celular', name: 'Clientas en celular', lots: [2, 3, 4, 5] },
-  { key: 'staff-phone', id: 'EP', folder: 'design/staff/phone', heading: 'App del equipo en celular', name: 'Equipo en celular', lots: [6, 7, 8] },
-  { key: 'client-tablet', id: 'CT', folder: 'design/client/tablet', heading: 'App de clientas en tablet', name: 'Clientas en tablet', lots: [9] },
+  { key: 'staff-phone', id: 'EP', folder: 'design/staff/phone', heading: 'App del equipo en celular', name: 'Equipo en celular', lots: [7, 8, 9] },
+  { key: 'client-tablet', id: 'CT', folder: 'design/client/tablet', heading: 'App de clientas en tablet', name: 'Clientas en tablet', lots: [6] },
   { key: 'staff-tablet', id: 'ET', folder: 'design/staff/tablet', heading: 'App del equipo en tablet', name: 'Equipo en tablet', lots: [10] },
 ];
 // Which batch redraws an existing board, by the start of its file name.
 const LOT_OF = [
   [/^(C01|C02|C19|C20|C21|C26|CW|CP)/, 2], [/^C0[3-6]/, 3], [/^(C08|C09|C10|C11|C12|C17)/, 4], [/^C(1[3-68]|2[2-5])/, 5],
-  [/^E-[AINS]\d/, 6], [/^E-[CRPKH]\d/, 7], [/^E-[DFM]\d/, 8], [/^\d\dT/, 9], [/^E-.*T/, 10],
+  [/^E-[AINS]\d/, 7], [/^E-[CRPKH]\d/, 8], [/^E-[DFM]\d/, 9], [/^\d\dT/, 6], [/^E-.*T/, 10],
 ];
 const lotOf = (file, surface) => (surface.lots.length === 1 ? surface.lots[0] : (LOT_OF.find(([re]) => re.test(file)) || [0, surface.lots[0]])[1]);
 
