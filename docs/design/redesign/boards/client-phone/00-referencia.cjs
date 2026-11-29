@@ -31,7 +31,7 @@ const reservar = screen({ tabs, on: 1, gap: 10, body: [P.title('Reservar'), P.se
 
 // --- Mis reservas -------------------------------------------------------
 const reservas = screen({ tabs, on: 2, gap: 10, body: [P.title('Mis reservas'), P.seg(['Próximas', 'Historial']),
-  P.heroBig({ pill: 'Próxima · lun 30', hour: '09:00', name: 'Mat Pilates', lines: [['pin', 'Achumani · Daniela Ortiz']], fig: 'side_w.png', figW: 150, note: 'Cancelas gratis hasta el dom 29 nov a las 09:00.', cancel: 'Cancelar reserva' }),
+  P.heroBig({ pill: 'Próxima · lun 30', hour: '09:00', name: 'Mat Pilates', lines: [['pin', 'Achumani · Daniela Ortiz']], fig: 'side_w.png', figW: 150, note: 'Cancelas gratis hasta el lun 30 nov a las 06:30.', cancel: 'Cancelar reserva' }),
   P.sec('Después'),
   P.rows([{ type: 'Reformer Pilates', top: 'mié 2 dic · 18:30', title: 'Reformer Pilates', sub: 'Achumani · Camila Rojas', href: '#' }, { type: 'Mat Pilates', top: 'vie 4 dic · 09:00', title: 'Mat Pilates', sub: 'Achumani · Daniela Ortiz', href: '#' }]),
   P.btn('Reservar otra clase', { kind: 'outline', href: F.reservar })] });

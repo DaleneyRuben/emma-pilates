@@ -4,7 +4,9 @@
 const B = require('./10-acceso-0-base.cjs');
 const P = require('../../kit/parts.cjs');
 const board = (file, title, html, covers) => B.board(file, title, html, 'Enlace de cambio de correo', covers);
-const page = (title, icon, line, done = true) => B.outcome({ title, icon, lines: [line], actions: done ? [P.btn('Continuar', { href: 'C01h-iniciar-sesion-hoja-con-logo.dc.html' })] : [] });
+const { screen } = require('../../kit/shell.cjs');
+// No branch on the ground on any of the four: it would cross the corner of the card.
+const page = (title, icon, line, done = true) => screen({ deco: 'none', body: [P.title(title), B.resultado({ icon, lines: [line] }), done && P.btn('Continuar', { href: 'C01h-iniciar-sesion-hoja-con-logo.dc.html', style: 'margin-top:4px' })] });
 
 module.exports = [
   board('C26b-cambio-de-correo-confirmando.dc.html', 'C26b · Enlace de cambio de correo · confirmando', page('Confirmando tu correo', 'mail', 'Estamos confirmando tu enlace.', false), ['CP-B-65']),

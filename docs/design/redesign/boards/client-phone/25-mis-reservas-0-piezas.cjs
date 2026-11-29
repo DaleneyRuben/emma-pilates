@@ -2,7 +2,8 @@
 // next-booking-hero.tsx, reschedule-screen.tsx). It exports no boards: the 25-* and 26-* modules compose their states from these
 // functions, on the composition of the reference C05 (00-referencia.cjs): title, «Próximas / Historial», the next booking as the
 // main card with the hour big, the following bookings as a list under «Después», and an outline «Reservar otra clase».
-// The studio's cancellation window is 24 h here, as the reference's «Cancelas gratis hasta el dom 29 nov a las 09:00.» implies.
+// The studio's cancellation window is 2 h 30 (formatCancellationWindow(150)); today is vie 27 nov, 09:41, so a booking is inside
+// the window only if it starts before about 12:10 today. The reference's lun 30 09:00 class is free to cancel until 06:30 that day.
 const { C, SOMBRA, RADIO, h, tx, icon } = require('../../kit/base.cjs');
 const { screen } = require('../../kit/shell.cjs');
 const P = require('../../kit/parts.cjs');
@@ -18,13 +19,13 @@ const failure = (text) => h('div', { role: 'alert' }, P.note('alert', S.esc(text
 const page = (body, o = {}) => screen({ tabs, on: 2, gap: 10, over: o.over, body: [P.title('Mis reservas'), P.seg(['Próximas', 'Historial'], o.hist ? 1 : 0, [L.reservas, L.historial]), o.failure && failure(o.failure), body] });
 
 // The next booking as the main card. `o.lines` replaces «branch · trainer» (inside the window the code says the time range and
-// «faltan menos de 24 h»); `o.note` is the reference's «Cancelas gratis hasta…»; `o.action` is the booking's one action as the card's link.
+// «faltan menos de 2 h 30»); `o.note` is the reference's «Cancelas gratis hasta…»; `o.action` is the booking's one action as the card's link.
 const next = (o = {}) => P.heroBig({ pill: `Próxima · ${o.day || 'lun 30'}`, hour: o.hour || '09:00', name: o.name || 'Mat Pilates', lines: o.lines || [['pin', `Achumani · ${o.trainer || 'Daniela Ortiz'}`], o.places && ['users', o.places]].filter(Boolean),
   fig: 'side_w.png', figW: 150, note: o.note, cancel: o.action, cancelHref: o.href });
-const nextRef = (o = {}) => next({ note: 'Cancelas gratis hasta el dom 29 nov a las 09:00.', action: 'Cancelar reserva', href: L.cancelar, ...o });
+const nextRef = (o = {}) => next({ note: 'Cancelas gratis hasta el lun 30 nov a las 06:30.', action: 'Cancelar reserva', href: L.cancelar, ...o });
 
-// A following booking as a list row: date and hour first, the class, then «branch · trainer».
-const bk = (top, type, trainer, o = {}) => ({ type, top, title: type, sub: o.sub || `Achumani · ${trainer}`, href: o.href === undefined ? '#' : o.href, ...(o.pill ? { pillBelow: [o.pill] } : {}) });
+// A following booking as a list row: date and hour first, the class, then «trainer · branch» in the code's order.
+const bk = (top, type, trainer, o = {}) => ({ type, top, title: type, sub: o.sub || `${trainer} · Achumani`, href: o.href === undefined ? '#' : o.href, ...(o.pill ? { pillBelow: [o.pill] } : {}) });
 // The same row with its action as a text link under it, when that action is the board's subject.
 const linked = (r, text, href) => h('div', 'display:flex;flex-direction:column', P.row({ ...r, href: undefined, chev: false }),
   h('a', { style: `display:inline-flex;align-items:center;min-height:44px;margin:-8px 0 0 70px;align-self:flex-start;color:${C.r600}`, href: href || '#' }, tx('enlace-secundario', text)));

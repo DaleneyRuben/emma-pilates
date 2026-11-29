@@ -15,7 +15,7 @@ const sinPlan = detalle({ week: null, foot: [estado('lock', 'Necesitas un plan a
 const sinClases = detalle({ week: null, foot: apagado('No te quedan clases en tu plan.', 'Comprar un plan') });
 const enRevision = detalle({ week: null, foot: apagado('Tu pago está en revisión. Podrás reservar cuando el estudio lo confirme.', 'Ver estado del pago') });
 const rechazado = (o = {}) => detalle({ week: null, foot: apagado('No pudimos confirmar tu pago.', o.busy ? 'Preparando…' : 'Subir otro comprobante', { error: o.error }) });
-const enLista = (over) => detalle({ full: true, foot: estado('check', 'Ya estás en la lista de espera.'), over });
+const enLista = (over) => detalle({ full: true, foot: estado(null, 'Ya estás en la lista de espera.'), over });
 // The code keeps «Te avisamos si se libera un lugar» in the facts although the waitlist already closed (audit row 22): the code wins.
 const listaCerrada = detalle({ day: 'Viernes 27 de noviembre', full: true, foot: estado(null, 'Falta poco para la clase, así que la lista de espera ya cerró.') });
 const comprobando = detalle({ week: null, foot: apagado() });

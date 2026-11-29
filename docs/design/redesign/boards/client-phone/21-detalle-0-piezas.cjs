@@ -16,16 +16,16 @@ const back = h('div', { style: 'display:flex', 'data-c': 'encabezado' }, h('a', 
   h('span', `width:36px;height:36px;border-radius:18px;background:${C.blanco};display:inline-flex;align-items:center;justify-content:center;box-shadow:${SOMBRA.disco}`, icon('back', 18)), tx('compacto-600', 'Reservar')));
 
 // The class as the main card: the day as its label, the hour first, the class and «50 minutos · termina 11:50» (SessionHero).
-// `quiet` is the same on a white card, for a day she cannot book (frozen plan, C04j).
-const DUR = '50 minutos · termina 11:50';
-const clase = (o = {}) => o.quiet
-  ? P.card([tx('etiqueta', o.day), tx('titulo-seccion', '11:00 · Mat Pilates'), h('span', 'display:flex;align-items:center;gap:6px', icon('clock', 16), tx('compacto', DUR))], 'padding:16px 18px;display:flex;flex-direction:column;gap:6px', { 'data-c': 'clase' })
-  : P.heroBig({ pill: o.day, hour: '11:00', name: 'Mat Pilates', lines: [['clock', DUR]], fig: 'side_w.png', figW: 150 }).replace('padding:16px 20px 16px', 'padding:14px 20px 14px');
+// `quiet` is the same on a white card, for a day she cannot book (frozen plan, C04j). `o.hour` moves the class (11:00 by default).
+const DUR = (hour) => { const [hh, mm] = hour.split(':').map(Number); const end = hh * 60 + mm + 50; return `50 minutos · termina ${String(Math.floor(end / 60)).padStart(2, '0')}:${String(end % 60).padStart(2, '0')}`; };
+const clase = (o = {}) => { const hour = o.hour || '11:00'; return o.quiet
+  ? P.card([tx('etiqueta', o.day), tx('titulo-seccion', `${hour} · Mat Pilates`), h('span', 'display:flex;align-items:center;gap:6px', icon('clock', 16), tx('compacto', DUR(hour)))], 'padding:16px 18px;display:flex;flex-direction:column;gap:6px', { 'data-c': 'clase' })
+  : P.heroBig({ pill: o.day, hour, name: 'Mat Pilates', lines: [['clock', DUR(hour)]], fig: 'side_w.png', figW: 150 }).replace('padding:16px 20px 16px', 'padding:14px 20px 14px'); };
 // SessionFacts: the trainer, the branch, the free places and the last row (free cancellation, or the waitlist promise when full).
 // The kit's `facts` with tighter rows, so the action stays above the tab bar the code keeps on this screen.
 const facts = (list) => P.card(list.map(([k, v], i) => [i > 0 && h('div', `height:1px;background:${C.r100};margin:0 14px`), h('div', 'display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 14px', tx('compacto', k), v && tx('compacto-600', v, 'text-align:right'))]), '', { 'data-c': 'datos' });
 const datos = (o = {}) => facts([[o.role || 'Instructora', o.trainer || 'Daniela Ortiz'], ['Sucursal', 'Achumani'], ['Lugares', o.full ? 'Clase llena' : o.places || '5 de 12 libres'],
-  o.full ? ['Te avisamos si se libera un lugar', ''] : o.cancel !== null && ['Cancelas gratis hasta', o.cancel || 'lun 30 nov · 11:00']].filter(Boolean));
+  o.full ? ['Te avisamos si se libera un lugar', ''] : o.cancel !== null && ['Cancelas gratis hasta', o.cancel || 'mar 1 dic · 08:30']].filter(Boolean));
 const sobre = () => P.card([tx('titulo-fila', 'Sobre la clase'), tx('compacto', 'Fortalece el centro y mejora la postura.')], 'padding:10px 14px;display:flex;flex-direction:column;gap:4px', { 'data-c': 'sobre-la-clase' });
 
 // --- pieces of the foot -------------------------------------------------
@@ -42,11 +42,11 @@ const reservar = (line = 'Usarás 1 de tus 35 clases.', o = {}) => [reservarBtn(
 const apagado = (reason, action, o = {}) => [P.btn(o.label || 'Reservar esta clase', { kind: 'off' }), reason && centro(reason), action && P.link(action, { href: o.href }), o.error && fallo(o.error)];
 const espera = (o = {}) => [centro('La lista de espera no usa clases de tu plan'), P.btn('Unirme a la lista de espera', o)];
 // BookedFooter: the status, «Cancelar reserva» (it ends something: Destructivo) and until when it is free.
-const reservada = (o = {}) => [estado('check', 'Ya reservaste esta clase'), P.btn('Cancelar reserva', { kind: 'danger', busy: o.busy, href: o.href }).replace(`border-top-color:${C.blanco}`, `border-top-color:${C.destructivo}`), o.free !== null && centro(o.free || 'Cancelas gratis hasta el lun 30 nov a las 11:00.'), o.error && fallo(o.error)];
+const reservada = (o = {}) => [estado('check', 'Ya reservaste esta clase'), P.btn('Cancelar reserva', { kind: 'danger', busy: o.busy, href: o.href }).replace(`border-top-color:${C.blanco}`, `border-top-color:${C.destructivo}`), o.free !== null && centro(o.free || 'Cancelas gratis hasta el mar 1 dic a las 08:30.'), o.error && fallo(o.error)];
 
 const SEMANA = 'Te quedan 3 clases esta semana';
-// detalle({ day, quiet, role, trainer, places, full, cancel, week, about, foot, over })
-const detalle = (o = {}) => screen({ tabs, on: 1, gap: 7, over: o.over, body: [back, clase({ day: o.day || 'Martes 1 de diciembre', quiet: o.quiet }), datos(o),
+// detalle({ day, hour, quiet, role, trainer, places, full, cancel, week, about, foot, over })
+const detalle = (o = {}) => screen({ tabs, on: 1, gap: 7, over: o.over, body: [back, clase({ day: o.day || 'Martes 1 de diciembre', hour: o.hour, quiet: o.quiet }), datos(o),
   o.week !== null && P.note('cal', P.b(o.week || SEMANA)), o.about !== null && sobre(),
   h('div', { style: 'display:flex;flex-direction:column;gap:6px;margin-top:2px', 'data-c': 'pie-de-accion' }, o.foot)] });
 

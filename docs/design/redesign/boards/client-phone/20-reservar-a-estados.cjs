@@ -31,17 +31,17 @@ const sucursales = P.card([tx('etiqueta', 'Elige una sucursal'), h('div', 'heigh
 const elegirSucursal = page({ sheet: sucursales, body: list('Viernes 27 de noviembre', '2 clases', K.DAY.slice(0, 2)) });
 
 // --- Variantes del aviso semanal ----------------------------------------
-// weekNoticeLine: this week or the chosen day's week, plural, one and none. One board lists the six lines, as the old C03f did.
-const AVISOS = ['Te quedan 3 clases esta semana', 'Te queda 1 clase esta semana', 'Ya usaste tus clases de esta semana', 'Esa semana te quedan 3 clases', 'Esa semana te queda 1 clase', 'Ya usaste tus clases de esa semana'];
-const avisos = K.screen({ tabs: K.tabs, on: 1, gap: 10, body: [P.title('Reservar'), K.branch(), K.strip({ on: 27 }), P.sec('Aviso de la semana'), AVISOS.map((a) => K.week(a)), P.chips(K.TYPES, 0)] });
+// weekNoticeLine: this week or the chosen day's week, one class left and none. Each wording on the normal screen; the plural
+// ones («Te quedan 3…», «Esa semana te quedan…») are on the other Reservar boards.
+const aviso = (week, on) => page({ week, days: { on }, body: list(on === 27 ? 'Viernes 27 de noviembre' : 'Lunes 30 de noviembre', '4 clases') });
 
 // --- Día congelado ------------------------------------------------------
-// FrozenDayCard is the screen's main card: what happened, the first day she can book (a white button) and the way to the freeze.
-const congelado = (o) => h('div', { style: `${P.HERO}padding:20px 20px 10px;display:flex;flex-direction:column;gap:8px`, 'data-c': 'tarjeta-principal' },
+// FrozenDayCard is the screen's main card: what happened and the way to the freeze. The first day she can book is the screen's
+// one solid button, under the card.
+const congelado = (o) => [h('div', { style: `${P.HERO}padding:20px 20px 10px;display:flex;flex-direction:column;gap:8px`, 'data-c': 'tarjeta-principal' },
   h('span', `width:44px;height:44px;border-radius:22px;background:${C.blanco};color:${C.r600};display:inline-flex;align-items:center;justify-content:center`, icon('snow', 22)),
   tx('titulo-seccion', o.title, 'margin-top:4px'), tx('cuerpo', o.text),
-  o.back && h('div', 'margin-top:8px', P.btn(o.back, { kind: 'white', href: L.reservar })),
-  h('a', { style: `display:inline-flex;align-items:center;min-height:44px;align-self:flex-start;color:${C.blanco}`, href: '#' }, tx('enlace', 'Ver mi congelamiento')));
+  h('a', { style: `display:inline-flex;align-items:center;min-height:44px;align-self:flex-start;color:${C.blanco}`, href: '#' }, tx('enlace', 'Ver mi congelamiento'))), o.back && P.btn(o.back, { href: L.reservar })];
 const diaCongelado = page({ days: { on: 27, locks: [27, 28, 29] }, body: congelado({ title: 'Viernes 27: plan congelado', text: 'Pediste congelar tu plan del vie 27 al dom 29 nov. Tu plan ahora vence el sáb 27 feb.', back: 'Ver clases del lunes 30' }) });
 
 module.exports = [
@@ -51,7 +51,10 @@ module.exports = [
   board('C03c-reservar-dia-vacio.dc.html', 'C03c · Reservar · día sin clases', diaVacio),
   board('C03d-reservar-otra-fecha.dc.html', 'C03d · Reservar · hoja «Elige otra fecha»', otraFecha),
   board('C03e-reservar-sucursal.dc.html', 'C03e · Reservar · elegir sucursal', elegirSucursal),
-  board('C03f-reservar-aviso-semanal.dc.html', 'C03f · Reservar · variantes del aviso semanal', avisos),
+  board('C03f-reservar-aviso-semanal.dc.html', 'C03f · Reservar · aviso semanal: queda una clase esta semana', aviso('Te queda 1 clase esta semana', 27)),
+  board('C03f2-reservar-aviso-semana-usada.dc.html', 'C03f2 · Reservar · aviso semanal: ya usó las clases de esta semana', aviso('Ya usaste tus clases de esta semana', 27)),
+  board('C03f3-reservar-aviso-esa-semana-una-clase.dc.html', 'C03f3 · Reservar · aviso semanal: queda una clase esa semana', aviso('Esa semana te queda 1 clase', 30)),
+  board('C03f4-reservar-aviso-esa-semana-usada.dc.html', 'C03f4 · Reservar · aviso semanal: ya usó las clases de esa semana', aviso('Ya usaste tus clases de esa semana', 30)),
   board('C03g-reservar-dia-congelado.dc.html', 'C03g · Reservar · día con plan congelado', diaCongelado),
 ];
 Object.assign(module.exports, { vacio, OTRO, congelado, LATER, fechas });

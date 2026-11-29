@@ -13,11 +13,11 @@ const leyenda = page({ days: { on: 27, locks: [1, 2, 3] }, legend: 'Plan congela
 const otraElegida = page({ days: { other: true, picked: 9 }, week: 'Esa semana te quedan 4 clases', body: list('Miércoles 9 de diciembre', '4 clases') });
 // 5–6 · Class type filter without results: today (with the next day that has it) and another day (no later day has it).
 const filtroHoy = page({ chip: 1, body: A.vacio({ title: 'Hoy no hay Cadillac', text: A.OTRO, action: 'Ver todas las clases', link: 'Ver el sábado 28' }) });
-const filtroSinOtroDia = page({ days: { on: 30 }, week: 'Esa semana te quedan 4 clases', chip: 1, body: A.vacio({ title: 'El lunes no hay Cadillac', text: A.OTRO, action: 'Ver todas las clases' }) });
+const filtroSinOtroDia = page({ days: { on: 30 }, week: 'Esa semana te quedan 3 clases', chip: 1, body: A.vacio({ title: 'El lunes no hay Cadillac', text: A.OTRO, action: 'Ver todas las clases' }) });
 // 7–8 · A day without classes: today offers tomorrow; the last day of the booking window has no button.
 const SIN = { title: 'Este día no hay clases', text: 'Elige otro día de la semana para reservar.' };
 const hoyVacio = page({ body: A.vacio({ ...SIN, action: 'Ver mañana' }) });
-const ultimoVacio = page({ days: { on: 3 }, week: 'Esa semana te quedan 4 clases', body: A.vacio(SIN) });
+const ultimoVacio = page({ days: { on: 3 }, week: 'Esa semana te quedan 3 clases', body: A.vacio(SIN) });
 // 9 · Frozen day whose first day back lies outside the booking window: no white button, only the link.
 const congeladoSinVuelta = page({ days: { on: 27, locks: [27, 28, 29, 30, 1, 2, 3] }, body: A.congelado({ title: 'Viernes 27: plan congelado', text: 'Pediste congelar tu plan del vie 27 nov al dom 6 dic. Tu plan ahora vence el sáb 6 mar.' }) });
 // 10 · No weekly cap, no plan, or the week used with an extra class left: the notice line is absent.

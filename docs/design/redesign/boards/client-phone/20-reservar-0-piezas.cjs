@@ -29,7 +29,8 @@ const strip = (o = {}) => {
 };
 const week = (text) => P.note('cal', P.b(text));
 const legend = (text) => P.note('lock', text);
-const TYPES = ['Todas', 'Cadillac', 'Mat Pilates', 'Reformer Pilates'];
+// The strip scrolls sideways: the last chip is cut mid-word by the screen edge, so it reads as one that peeks.
+const TYPES = ['Todas', 'Cadillac', 'Mat Pilates', 'Barre', 'Reformer Pilates'];
 
 // A class row (SessionRow → ClassRow): the hour first, the class, «Instructora · 50 min», the «Quedan N lugares» line once three
 // or fewer are free, and the places at the end as the code says them: «9 de 12», or the label «Lleno».
