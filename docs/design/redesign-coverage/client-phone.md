@@ -158,7 +158,7 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `C05a2-mis-reservas-error.dc.html` | C05a2 · Mis reservas · error al cargar | 1 | Redibujado |
 | `C05b-mis-reservas-vacio.dc.html` | C05b · Mis reservas · vacío | 1 | Redibujado |
 | `C05c-cancelar-reserva.dc.html` | C05c · Hoja «¿Cancelar esta reserva?» | 1 | Redibujado |
-| `C05c2-cancelar-reserva-en-curso.dc.html` | C05c2 · Hoja «¿Cancelar esta reserva?» · cancelando | 1 | Redibujado |
+| `C05c2-cancelar-reserva-en-curso.dc.html` | C05c2 · Hoja «¿Cancelar esta reserva?» · cancelando: se ve igual que C05c mientras la solicitud está en curso | 1 | Redibujado |
 | `C05d-historial.dc.html` | C05d · Historial | 1 | Redibujado |
 | `C05d2-historial-cargando.dc.html` | C05d2 · Historial · cargando | 1 | Redibujado |
 | `C05d3-historial-error.dc.html` | C05d3 · Historial · error al cargar | 1 | Redibujado |

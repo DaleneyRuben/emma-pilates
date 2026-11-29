@@ -19,7 +19,7 @@ const luego = linked(bk('Hoy · 12:00', 'Mat Pilates', '', { sub: inWindow('12:0
 const ventana = page([hoy(), after([luego, R.mie])], { failure: 'Ya no se puede cancelar: falta menos que la ventana de cancelación.' });
 
 // --- Plazo de cancelación aún desconocido -------------------------------
-// Until the studio's rule arrives a booking offers neither action: the main card has no link and no «Cancelas gratis hasta…».
+// Until the studio's rule arrives a booking offers neither action: the main card has no link.
 const sinPlazo = page([next({ day: 'mañana', hour: '10:00' }), after([R.mie, R.vie]), bookMore()]);
 
 // --- Solo un lugar en lista de espera -----------------------------------
@@ -29,7 +29,7 @@ const conEspera = page([nextRef(), after([R.mie, waitRow()])]);
 
 // --- Lugares de la próxima clase ----------------------------------------
 // The code's own words for the places left in the next class (freePlacesLabel), as a line of the main card.
-const lugares = (places) => page([nextRef({ day: 'mar 1', places, note: 'Cancelas gratis hasta el mar 1 dic a las 06:30.' }), after([R.mie, R.vie]), bookMore()]);
+const lugares = (places) => page([nextRef({ day: 'mar 1', places }), after([R.mie, R.vie]), bookMore()]);
 
 // --- Rechazos -----------------------------------------------------------
 const falloCancelar = page(std({ more: false }), { failure: 'No pudimos cancelar la reserva. Inténtalo de nuevo.' });

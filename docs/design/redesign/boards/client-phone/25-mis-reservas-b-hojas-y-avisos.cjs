@@ -19,7 +19,7 @@ const aviso = (title, note, body) => page(body || std({ more: false }), { over: 
 // After a cancellation the cancelled class is gone from the list.
 const sinMie = [nextRef(), after([R.vie]), bookMore()];
 // A guest holds one class: her free one is the only booking, and cancelling it leaves the list empty.
-const invitada = [next({ day: 'mañana', hour: '13:00', name: 'Reformer Pilates', trainer: 'Andrea Suárez', note: 'Cancelas gratis hasta mañana a las 10:30.', action: 'Cancelar reserva', href: L.cancelar })];
+const invitada = [next({ day: 'mañana', hour: '13:00', name: 'Reformer Pilates', trainer: 'Andrea Suárez', action: 'Cancelar reserva', href: L.cancelar })];
 const vacio = [S.empty({ fig: 'side.png', title: 'Aún no tienes reservas', text: 'Cuando reserves una clase, aparecerá aquí.', action: P.btn('Reservar una clase', { href: L.reservar }) })];
 // After a change the new class is the next one: today's 12:00, still inside the 2 h 30 window at 09:41.
 const cambiada = [next({ day: 'hoy', hour: '12:00', name: 'Reformer Pilates', lines: [['clock', '12:00 – 12:50 · faltan menos de 2 h 30']], action: 'Reprogramar', href: L.reprogramar }), after([R.mie, R.vie]), bookMore()];

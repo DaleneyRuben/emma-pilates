@@ -19,10 +19,16 @@ const failure = (text) => h('div', { role: 'alert' }, P.note('alert', S.esc(text
 const page = (body, o = {}) => screen({ tabs, on: 2, gap: 10, over: o.over, body: [P.title('Mis reservas'), P.seg(['Próximas', 'Historial'], o.hist ? 1 : 0, [L.reservas, L.historial]), o.failure && failure(o.failure), body] });
 
 // The next booking as the main card. `o.lines` replaces «branch · trainer» (inside the window the code says the time range and
-// «faltan menos de 2 h 30»); `o.note` is the reference's «Cancelas gratis hasta…»; `o.action` is the booking's one action as the card's link.
-const next = (o = {}) => P.heroBig({ pill: `Próxima · ${o.day || 'lun 30'}`, hour: o.hour || '09:00', name: o.name || 'Mat Pilates', lines: o.lines || [['pin', `Achumani · ${o.trainer || 'Daniela Ortiz'}`], o.places && ['users', o.places]].filter(Boolean),
-  fig: 'side_w.png', figW: 150, note: o.note, cancel: o.action, cancelHref: o.href });
-const nextRef = (o = {}) => next({ note: 'Cancelas gratis hasta el lun 30 nov a las 06:30.', action: 'Cancelar reserva', href: L.cancelar, ...o });
+// «faltan menos de 2 h 30»); `o.action` is the booking's one action as the card's link. NextBookingHero has no «Cancelas gratis
+// hasta…» line (only the class detail says it: session-facts.tsx, own-booking-footer.tsx), so the card carries none.
+// The free places (freePlacesLabel: «5 de 8 libres», «Último lugar», «Clase llena») close the top row, after «Próxima · …», as the code
+// sets them (next-booking-hero.tsx:51-58); the kit's heroBig has a single label there, so the row is widened to hold both and the
+// illustration starts under it.
+const next = (o = {}) => { const ey = P.pill(`Próxima · ${o.day || 'lun 30'}`, 'white');
+  const html = P.heroBig({ pill: `Próxima · ${o.day || 'lun 30'}`, hour: o.hour || '09:00', name: o.name || 'Mat Pilates', lines: o.lines || [['pin', `Achumani · ${o.trainer || 'Daniela Ortiz'}`]],
+    fig: 'side_w.png', figW: 150, figO: o.places ? { top: 46 } : undefined, cancel: o.action, cancelHref: o.href });
+  return o.places ? html.replace(`<div style="position:relative;align-self:flex-start">${ey}</div>`, `<div style="position:relative;align-self:stretch;display:flex;align-items:center;justify-content:space-between;gap:8px" data-c="fila-superior">${ey}${P.pill(o.places, 'white')}</div>`) : html; };
+const nextRef = (o = {}) => next({ action: 'Cancelar reserva', href: L.cancelar, ...o });
 
 // A following booking as a list row: date and hour first, the class, then «trainer · branch» in the code's order.
 const bk = (top, type, trainer, o = {}) => ({ type, top, title: type, sub: o.sub || `${trainer} · Achumani`, href: o.href === undefined ? '#' : o.href, ...(o.pill ? { pillBelow: [o.pill] } : {}) });

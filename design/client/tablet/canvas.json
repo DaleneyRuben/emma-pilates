@@ -22,7 +22,7 @@
    "y": 300,
    "w": 800,
    "h": 1280,
-   "title": "02T Inicio (Tablet Android)"
+   "title": "02T · Inicio · tablet Android"
   },
   "02T Inicio (Tablet).dc.html": {
    "x": 1794,
@@ -43,14 +43,14 @@
    "y": 300,
    "w": 1194,
    "h": 834,
-   "title": "03T Reservar Horizontal (Tablet)"
+   "title": "03T · Reservar · horizontal, la clase elegida al lado de la lista"
   },
   "04T Detalle de Sesión (Tablet).dc.html": {
    "x": 4896,
    "y": 300,
    "w": 834,
    "h": 1194,
-   "title": "04T Detalle de Sesión (Tablet)"
+   "title": "04T · Detalle de clase en el panel de Reservar"
   },
   "05T Mis Reservas (Tablet).dc.html": {
    "x": 5810,
@@ -64,84 +64,84 @@
    "y": 300,
    "w": 834,
    "h": 1194,
-   "title": "06T Reprogramar (Tablet)"
+   "title": "06T · Reprogramar clase · clase elegida"
   },
   "07T Historial de Clases (Tablet).dc.html": {
    "x": 7638,
    "y": 300,
    "w": 834,
    "h": 1194,
-   "title": "07T Historial de Clases (Tablet)"
+   "title": "07T · Mis reservas · Historial"
   },
   "08T Elegir Plan (Tablet).dc.html": {
    "x": 8552,
    "y": 300,
    "w": 834,
    "h": 1194,
-   "title": "08T Elegir Plan (Tablet)"
+   "title": "08T · Elige tu plan"
   },
   "09T Detalle del Plan (Tablet).dc.html": {
    "x": 9466,
    "y": 300,
    "w": 834,
    "h": 1194,
-   "title": "09T Detalle del Plan (Tablet)"
+   "title": "09T · Detalle del plan"
   },
   "10T Pago (Tablet).dc.html": {
    "x": 10380,
    "y": 300,
    "w": 834,
    "h": 1194,
-   "title": "10T Pago (Tablet)"
+   "title": "10T · Pago por transferencia"
   },
   "11T Estado del Pago (Tablet).dc.html": {
    "x": 11294,
    "y": 300,
    "w": 834,
    "h": 1194,
-   "title": "11T Estado del Pago (Tablet)"
+   "title": "11T · Estado del pago · en revisión"
   },
   "12T Mi Plan (Tablet).dc.html": {
    "x": 12208,
    "y": 300,
    "w": 834,
    "h": 1194,
-   "title": "12T Mi Plan (Tablet)"
+   "title": "12T · Mi plan"
   },
   "13T Evaluación Nutricional (Tablet).dc.html": {
    "x": 13122,
    "y": 300,
    "w": 834,
    "h": 1194,
-   "title": "13T Evaluación Nutricional (Tablet)"
+   "title": "13T · Evaluación nutricional · reserva tu evaluación"
   },
   "14T Confirmar Evaluación (Tablet).dc.html": {
    "x": 14036,
    "y": 300,
    "w": 834,
    "h": 1194,
-   "title": "14T Confirmar Evaluación (Tablet)"
+   "title": "14T · Confirma tu cita · gratis"
   },
   "15T Mis Evaluaciones (Tablet).dc.html": {
    "x": 14950,
    "y": 300,
    "w": 834,
    "h": 1194,
-   "title": "15T Mis Evaluaciones (Tablet)"
+   "title": "15T · Evaluación nutricional · varias citas y «Anteriores»"
   },
   "16T Mis Referidos (Tablet).dc.html": {
    "x": 15864,
    "y": 300,
    "w": 834,
    "h": 1194,
-   "title": "16T Mis Referidos (Tablet)"
+   "title": "16T · Invita a una amiga"
   },
   "17T Mis Facturas (Tablet).dc.html": {
    "x": 16778,
    "y": 300,
    "w": 834,
    "h": 1194,
-   "title": "17T Mis Facturas (Tablet)"
+   "title": "17T · Mis facturas · factura elegida al lado de la lista"
   },
   "18T Perfil (Tablet).dc.html": {
    "x": 17692,
@@ -155,49 +155,238 @@
    "y": 300,
    "w": 834,
    "h": 1194,
-   "title": "19T Notificaciones (Tablet)"
+   "title": "19T · Notificaciones"
   },
   "20T Recuperar Contraseña (Tablet).dc.html": {
    "x": 19520,
    "y": 300,
    "w": 834,
    "h": 1194,
-   "title": "20T Recuperar Contraseña (Tablet)"
+   "title": "20T · Recuperar contraseña"
   },
   "21T Crear Contraseña (Tablet).dc.html": {
    "x": 20434,
    "y": 300,
    "w": 834,
    "h": 1194,
-   "title": "21T Crear Contraseña (Tablet)"
+   "title": "21T · Crea tu contraseña (activar cuenta)"
   },
   "22T Editar Perfil (Tablet).dc.html": {
    "x": 21348,
    "y": 300,
    "w": 834,
    "h": 1194,
-   "title": "22T Editar Perfil (Tablet)"
+   "title": "22T · Editar perfil"
   },
   "23T Cambiar Contraseña (Tablet).dc.html": {
    "x": 22262,
    "y": 300,
    "w": 834,
    "h": 1194,
-   "title": "23T Cambiar Contraseña (Tablet)"
+   "title": "23T · Cambiar contraseña"
   },
   "24T Cerrar Mi Cuenta (Tablet).dc.html": {
    "x": 23176,
    "y": 300,
    "w": 834,
    "h": 1194,
-   "title": "24T Cerrar Mi Cuenta (Tablet)"
+   "title": "24T · Cerrar mi cuenta"
   },
   "25T Enviar Comentarios (Tablet).dc.html": {
    "x": 24090,
    "y": 300,
    "w": 834,
    "h": 1194,
-   "title": "25T Enviar Comentarios (Tablet)"
+   "title": "25T · Envíanos tu opinión"
+  },
+  "08Tr-elige-tu-plan-renovar.dc.html": {
+   "x": 0,
+   "y": 2280,
+   "w": 834,
+   "h": 1194,
+   "title": "08Tr · Elige tu plan · renovar"
+  },
+  "05Tb-mis-reservas-vacio.dc.html": {
+   "x": 914,
+   "y": 2280,
+   "w": 834,
+   "h": 1194,
+   "title": "05Tb · Mis reservas · vacío"
+  },
+  "05Tc-cancelar-reserva.dc.html": {
+   "x": 1828,
+   "y": 2280,
+   "w": 834,
+   "h": 1194,
+   "title": "05Tc · Mis reservas · hoja «¿Cancelar esta reserva?» a todo el ancho"
+  },
+  "06Td-reprogramar-error.dc.html": {
+   "x": 2742,
+   "y": 2280,
+   "w": 834,
+   "h": 1194,
+   "title": "06Td · Reprogramar · no se pudieron cargar las clases del día"
+  },
+  "06Tb-reprogramar-sin-otras-clases.dc.html": {
+   "x": 3656,
+   "y": 2280,
+   "w": 834,
+   "h": 1194,
+   "title": "06Tb · Reprogramar · sin otras clases hoy"
+  },
+  "01Tb-crea-tu-cuenta.dc.html": {
+   "x": 0,
+   "y": 4174,
+   "w": 834,
+   "h": 1194,
+   "title": "01Tb · Crea tu cuenta"
+  },
+  "01Tc-revisa-tu-correo.dc.html": {
+   "x": 914,
+   "y": 4174,
+   "w": 834,
+   "h": 1194,
+   "title": "01Tc · Revisa tu correo (registro)"
+  },
+  "01Tm-cambiar-correo.dc.html": {
+   "x": 1828,
+   "y": 4174,
+   "w": 834,
+   "h": 1194,
+   "title": "01Tm · Cambiar correo (registro)"
+  },
+  "01Tk-correo-verificado.dc.html": {
+   "x": 2742,
+   "y": 4174,
+   "w": 834,
+   "h": 1194,
+   "title": "01Tk · Correo verificado (enlace)"
+  },
+  "26T-cambio-de-correo-enlace.dc.html": {
+   "x": 3656,
+   "y": 4174,
+   "w": 834,
+   "h": 1194,
+   "title": "26T · Enlace de cambio de correo"
+  },
+  "21Tb-cuenta-activada.dc.html": {
+   "x": 4570,
+   "y": 4174,
+   "w": 834,
+   "h": 1194,
+   "title": "21Tb · Tu cuenta está activa"
+  },
+  "01Tw-hola-de-nuevo.dc.html": {
+   "x": 5484,
+   "y": 4174,
+   "w": 834,
+   "h": 1194,
+   "title": "01Tw · Iniciar sesión · «Hola de nuevo» con Face ID"
+  },
+  "01Tf-iniciar-sesion-face-id.dc.html": {
+   "x": 6398,
+   "y": 4174,
+   "w": 834,
+   "h": 1194,
+   "title": "01Tf · Iniciar sesión · aviso automático de Face ID (solo el logo y el aviso del sistema)"
+  },
+  "02Tb-inicio-sin-plan.dc.html": {
+   "x": 7312,
+   "y": 4174,
+   "w": 834,
+   "h": 1194,
+   "title": "02Tb · Inicio sin plan"
+  },
+  "02Tn-inicio-sin-proxima-clase.dc.html": {
+   "x": 8226,
+   "y": 4174,
+   "w": 834,
+   "h": 1194,
+   "title": "02Tn · Inicio con plan, sin próxima clase"
+  },
+  "03Tc-reservar-dia-vacio.dc.html": {
+   "x": 9140,
+   "y": 4174,
+   "w": 834,
+   "h": 1194,
+   "title": "03Tc · Reservar · día sin clases, ninguna clase elegida"
+  },
+  "07Te-historial-vacio.dc.html": {
+   "x": 10054,
+   "y": 4174,
+   "w": 834,
+   "h": 1194,
+   "title": "07Te · Mis reservas · Historial vacío"
+  },
+  "12Ti-congelar-plan.dc.html": {
+   "x": 10968,
+   "y": 4174,
+   "w": 834,
+   "h": 1194,
+   "title": "12Ti · Congelar plan · fechas elegidas"
+  },
+  "12Ta-mi-plan-sin-plan.dc.html": {
+   "x": 11882,
+   "y": 4174,
+   "w": 834,
+   "h": 1194,
+   "title": "12Ta · Mi plan · sin plan"
+  },
+  "17Tb-mis-facturas-vacio.dc.html": {
+   "x": 12796,
+   "y": 4174,
+   "w": 834,
+   "h": 1194,
+   "title": "17Tb · Mis facturas · vacío, con la tarjeta de datos encima"
+  },
+  "17Tn-mis-facturas-nada-elegido.dc.html": {
+   "x": 13710,
+   "y": 4174,
+   "w": 834,
+   "h": 1194,
+   "title": "17Tn · Mis facturas · ninguna factura elegida"
+  },
+  "17Tc-factura.dc.html": {
+   "x": 14624,
+   "y": 4174,
+   "w": 834,
+   "h": 1194,
+   "title": "17Tc · Factura a pantalla completa, abierta desde una notificación"
+  },
+  "13Ta-evaluacion-error-en-horarios.dc.html": {
+   "x": 15538,
+   "y": 4174,
+   "w": 834,
+   "h": 1194,
+   "title": "13Ta · Evaluación nutricional · sin citas y sin la tarjeta de oferta (no se pudieron cargar los horarios)"
+  },
+  "19Tb-notificaciones-vacio.dc.html": {
+   "x": 16452,
+   "y": 4174,
+   "w": 834,
+   "h": 1194,
+   "title": "19Tb · Notificaciones vacío (permiso apagado)"
+  },
+  "16Th-invita-sin-plan-activo.dc.html": {
+   "x": 17366,
+   "y": 4174,
+   "w": 834,
+   "h": 1194,
+   "title": "16Th · Invita a una amiga · sin plan pagado activo"
+  },
+  "24Tb-cerrar-cuenta-pago-en-revision.dc.html": {
+   "x": 18280,
+   "y": 4174,
+   "w": 834,
+   "h": 1194,
+   "title": "24Tb · Cerrar mi cuenta · pago en revisión"
+  },
+  "25Tb-comentario-enviado.dc.html": {
+   "x": 19194,
+   "y": 4174,
+   "w": 834,
+   "h": 1194,
+   "title": "25Tb · Envíanos tu opinión · comentario enviado"
   }
  },
  "order": [
@@ -227,7 +416,34 @@
   "22T Editar Perfil (Tablet).dc.html",
   "23T Cambiar Contraseña (Tablet).dc.html",
   "24T Cerrar Mi Cuenta (Tablet).dc.html",
-  "25T Enviar Comentarios (Tablet).dc.html"
+  "25T Enviar Comentarios (Tablet).dc.html",
+  "08Tr-elige-tu-plan-renovar.dc.html",
+  "05Tb-mis-reservas-vacio.dc.html",
+  "05Tc-cancelar-reserva.dc.html",
+  "06Td-reprogramar-error.dc.html",
+  "06Tb-reprogramar-sin-otras-clases.dc.html",
+  "01Tb-crea-tu-cuenta.dc.html",
+  "01Tc-revisa-tu-correo.dc.html",
+  "01Tm-cambiar-correo.dc.html",
+  "01Tk-correo-verificado.dc.html",
+  "26T-cambio-de-correo-enlace.dc.html",
+  "21Tb-cuenta-activada.dc.html",
+  "01Tw-hola-de-nuevo.dc.html",
+  "01Tf-iniciar-sesion-face-id.dc.html",
+  "02Tb-inicio-sin-plan.dc.html",
+  "02Tn-inicio-sin-proxima-clase.dc.html",
+  "03Tc-reservar-dia-vacio.dc.html",
+  "07Te-historial-vacio.dc.html",
+  "12Ti-congelar-plan.dc.html",
+  "12Ta-mi-plan-sin-plan.dc.html",
+  "17Tb-mis-facturas-vacio.dc.html",
+  "17Tn-mis-facturas-nada-elegido.dc.html",
+  "17Tc-factura.dc.html",
+  "13Ta-evaluacion-error-en-horarios.dc.html",
+  "19Tb-notificaciones-vacio.dc.html",
+  "16Th-invita-sin-plan-activo.dc.html",
+  "24Tb-cerrar-cuenta-pago-en-revision.dc.html",
+  "25Tb-comentario-enviado.dc.html"
  ],
  "notes": {},
  "designSystems": []
