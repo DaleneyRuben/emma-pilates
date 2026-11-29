@@ -114,6 +114,10 @@ Los tableros de referencia siguen a la opción 3 porque es lo que se aprobó. Si
 | Ventanas del sistema (Face ID, guardar contraseña, teclado) | Bloques neutros, no una imitación del sistema. |
 | Página de invitación en computadora | Las dos tiendas en contorno; el código tiene dos botones sólidos. |
 | Bandera del país | Es el emoji que muestra el código. Es contenido, como una foto, y no cuenta para la regla de la paleta. |
+| Página de invitación en celular | Sin la banda Rubor que el código dibuja arriba: lleva el fondo del sistema y la marca en una cápsula. |
+| Datos de ejemplo entre tableros | Las notificaciones (`C19`) y el Inicio congelado (`C02g`) usan fechas de congelamiento distintas, y «Desde Bs 560» en `C02b` no cuadra con «Paquete de 8 clases · Bs 502» en `C02c`. Son ejemplos sueltos, no un mismo recorrido. |
+| Miniaturas por tipo de clase | Usan una versión de trazo más grueso (`ill/*_t.png`) para que la figura se distinga a 48 px. |
+| Hojas decorativas de la tarjeta del plan | Se quitaron: pisaban el texto cuando la línea del plan ocupa dos renglones (regla 13). |
 | `C02s` Inicio desplazado hasta abajo | Queda igual a `C02`: sin promociones todo cabe y no hay nada que desplazar. Puede retirarse. |
 | `C02i` | Se partió en tres: cargando (`C02i`), error (`C02i2`) y sin conexión (`C02i3`). El tablero viejo los juntaba en una pantalla. |
 
