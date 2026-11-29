@@ -3,8 +3,8 @@
 const { C, SOMBRA, RADIO, T, h, tx, icon, esc, rowf } = require('./base.cjs');
 
 const CARD = `background:${C.blanco};border-radius:${RADIO.tarjeta}px;box-shadow:${SOMBRA.tarjeta};border:1px solid ${C.r100};`;
-// Thumbnail per class type: [file, width inside the 48 px disc]. Unknown types fall back to the side stretch.
-const ILL = { Mat: ['cobra.png', 76], Reformer: ['reformer.png', 86], Cadillac: ['plank.png', 46], otra: ['side.png', 60] };
+// Thumbnail per class type: [file, width inside the 48 px disc]. The _t files carry a heavier stroke so the figure reads at this size. Unknown types fall back to the side stretch.
+const ILL = { Mat: ['cobra_t.png', 58], Reformer: ['reformer_t.png', 62], Cadillac: ['plank_t.png', 38], otra: ['side_t.png', 46] };
 const illOf = (type) => ILL[Object.keys(ILL).find((k) => String(type).startsWith(k))] || ILL.otra;
 
 // --- labels -------------------------------------------------------------
@@ -36,8 +36,8 @@ const sec = (text, right) => h('div', 'display:flex;justify-content:space-betwee
 
 // --- main card ----------------------------------------------------------
 const HERO = `position:relative;overflow:hidden;border-radius:${RADIO.principal}px;color:${C.blanco};background-color:${C.r600};background-image:linear-gradient(150deg,#9C6864,${C.r600} 60%);box-shadow:${SOMBRA.principal};`;
-// The illustration lives in the right 40% and fades out before the text column.
-const fig = (src, o = {}) => h('img', { src: `ill/${src}`, alt: '', style: `position:absolute;right:${o.right ?? -14}px;${o.top !== undefined ? `top:${o.top}px` : `bottom:${o.bottom ?? 56}px`};width:${o.w || 176}px;opacity:.9;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 40%);mask-image:linear-gradient(90deg,transparent 0,#000 40%);pointer-events:none` });
+// The illustration lives in the right 40%, fades out before the text column and fades at its foot, so a cropped drawing never ends in a hard edge.
+const fig = (src, o = {}) => h('img', { src: `ill/${src}`, alt: '', style: `position:absolute;right:${o.right ?? -14}px;${o.top !== undefined ? `top:${o.top}px` : `bottom:${o.bottom ?? 56}px`};width:${o.w || 176}px;opacity:.9;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 40%),linear-gradient(#000 78%,transparent 98%);mask-image:linear-gradient(90deg,transparent 0,#000 40%),linear-gradient(#000 78%,transparent 98%);-webkit-mask-composite:source-in;mask-composite:intersect;pointer-events:none` });
 const heroLine = (ic, text) => h('div', 'display:flex;align-items:center;gap:6px;position:relative', icon(ic, 16), tx('compacto', text));
 const heroLink = (text, href) => h('a', { style: `display:inline-flex;align-items:center;gap:2px;min-height:44px;color:${C.blanco};text-decoration:none;position:relative`, href: href || '#' }, tx('boton-chico', text), icon('chev', 16));
 // hero({ ey, title, lines:[[icon,text]], fig, pill, link, linkHref, textW }) — the next class, the total to confirm.
@@ -76,8 +76,8 @@ const ring = (n, of, size = 72, label) => {
     `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="transform:rotate(-90deg)" aria-hidden="true"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${C.r100}" stroke-width="7"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${C.r600}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${on.toFixed(1)} ${len.toFixed(1)}"/></svg>`,
     h('div', 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px', tx('cifra', String(n)), label !== false && tx('pastilla', label || `de ${of}`)));
 };
-// planCard({ n, of, ey, name, lines, href, leaf }) — the ring always says what the total is.
-const planCard = (o) => card([o.leaf !== false && h('img', { src: 'ill/hojas.png', alt: '', style: 'position:absolute;right:30px;bottom:-10px;width:64px;opacity:.7;pointer-events:none' }),
+// planCard({ n, of, ey, name, lines, href, leaf }) — the ring always says what the total is. The leaf decoration is opt-in and only for a card whose text is short enough to stay clear of it (rule 13).
+const planCard = (o) => card([o.leaf === true && h('img', { src: 'ill/hojas.png', alt: '', style: 'position:absolute;right:30px;bottom:-10px;width:64px;opacity:.7;pointer-events:none' }),
   ring(o.n, o.of, o.size || 72, o.ringLabel),
   h('div', 'flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;position:relative', o.ey && tx('etiqueta', o.ey), tx('titulo-fila', o.name), (o.lines || []).map((l) => tx('secundario', l))),
   o.chev !== false && icon('chev', 18)], 'position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;padding:14px 14px;min-height:72px', { href: o.href, 'data-c': 'plan' });

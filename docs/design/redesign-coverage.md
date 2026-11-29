@@ -6,19 +6,19 @@ Las cuatro tablas se generan con `node docs/design/redesign/kit/coverage.cjs` y 
 
 | Superficie | Tabla | Tableros redibujados | Estados del inventario dibujados |
 |---|---|---|---|
-| Clientas en celular | [`client-phone.md`](./redesign-coverage/client-phone.md) | 8 de 184 | 2 de 265 |
+| Clientas en celular | [`client-phone.md`](./redesign-coverage/client-phone.md) | 113 de 234 | 48 de 265 |
 | Equipo en celular | [`staff-phone.md`](./redesign-coverage/staff-phone.md) | 6 de 172 | 1 de 297 |
 | Clientas en tablet | [`client-tablet.md`](./redesign-coverage/client-tablet.md) | 5 de 27 | 1 de 32 |
 | Equipo en tablet | [`staff-tablet.md`](./redesign-coverage/staff-tablet.md) | 4 de 4 | 0 de 69 |
 
-Los tableros que el lote 1 agregó (C01w, C01w2, C02p, E-A15, E-D02a y los tres de tablet del equipo) ya cuentan en el total de su carpeta. Un tablero «Pendiente» sigue en el estilo anterior hasta que llegue su lote.
+Los tableros nuevos de cada lote ya cuentan en el total de su carpeta: por eso el total de clientas en celular pasó de 184 a 234 con el lote 2. Un tablero «Pendiente» sigue en el estilo anterior hasta que llegue su lote.
 
 ## Lotes
 
 | Lote | Qué cubre | Follow-up | Estado |
 |---|---|---|---|
 | 1 | Sistema del rediseño y pantallas de referencia de las dos apps, en celular y tablet | [296](./prompts/followups/296-app-redesign-system-and-reference-boards.md) | Exportado |
-| 2 | Clientas en celular: acceso, Inicio, notificaciones y página de invitación | | Pendiente |
+| 2 | Clientas en celular: acceso, Inicio, notificaciones y página de invitación (105 tableros: 55 redibujados y 50 nuevos) | [297](./prompts/followups/297-app-redesign-client-access-home.md) | Exportado |
 | 3 | Clientas en celular: Reservar, detalle de clase, Mis reservas y Reprogramar | | Pendiente |
 | 4 | Clientas en celular: planes, pago, Mi plan, congelar y facturas | | Pendiente |
 | 5 | Clientas en celular: evaluaciones, Invita a una amiga, Perfil y cuenta | | Pendiente |
@@ -37,6 +37,9 @@ Cada tablero pasa por las nueve preguntas de `design/system/SYS-rediseno-4-regla
 | 1 | `E-I06` Tomar asistencia · falta marcar | 2 · un botón sólido | El estado dibujado tiene «Guardar asistencia» desactivado, así que no hay botón sólido. Es lo que hace el código mientras falta marcar a alguien. |
 | 1 | `C03`, `C05`, `C18`, `E-D01`, `E-D02a`, `E-I01` y sus versiones de tablet `05T`, `18T`, `E-D01T`, `E-I01T` | 2 · un botón sólido | Son pantallas de lista o de menú sin una acción principal en el código: no llevan botón sólido. La regla se lee «uno como máximo»; así lo mide el revisor. |
 | 1 | `C02`, `C02p`, `C03`, `C05`, `C18` y sus versiones de tablet | 8 · el texto coincide con el código | Llevan a propósito las palabras de la opción 3 donde difieren del código. Ver «Decisiones abiertas». |
+| 2 | `C01b` y los demás estados de «Crea tu cuenta» | 9 · cabe lo esencial sin desplazar | El formulario no cabe en 844 px. Se dibuja al inicio y al final de su desplazamiento; los estados con errores en todo el formulario llevan dos tableros. |
+| 2 | `C02c` Inicio · pago en revisión | 2 · un botón sólido | El código no tiene acción principal en ese estado. |
+| 2 | `C02d`, `C02d2`, `C02d3` Inicio · pago rechazado | 4 · nada cortado ni encimado | El sobretítulo «No pudimos confirmar tu pago» pasa a dos líneas junto al monto. No se corta. |
 | 1 | Todos | 9 · texto ampliado | No se dibujó ningún tablero con texto ampliado al 200 %; las filas crecen en alto por construcción, pero no está comprobado. |
 
 ## Decisiones abiertas
@@ -95,9 +98,37 @@ Los tableros de referencia siguen a la opción 3 porque es lo que se aprobó. Si
 | Degradado de la tarjeta principal | Empieza en #9C6864, un tono entre Palo de rosa y Rosa profundo que no está en la escala. Ningún texto se apoya en ese extremo. |
 | Roles con cinco pestañas (asistente, coordinadora) | La misma barra con cinco pestañas. El revisor acepta de tres a cuatro; se ajusta cuando se dibujen en el lote 6. |
 
+### Decisiones del lote 2
+
+| Tema | Decisión |
+|---|---|
+| Botón blanco dentro de una tarjeta | Las acciones que el código pone como botón blanco dentro de la tarjeta («Comprar un plan», «Reservar mi clase gratis», «Mi plan», «Subir otro comprobante») son el botón sólido de la pantalla, debajo de la tarjeta principal. |
+| Avisos de pago y de congelamiento en el Inicio | Son la tarjeta principal, y la próxima clase baja a una fila blanca, como hace el código. |
+| «Te invitó Lucía» | Lleva un icono de regalo en lugar de las iniciales de la amiga (regla 34). |
+| «Borrar» al deslizar una notificación | En Destructivo sobre fondo claro; el código usa un relleno rosa profundo. |
+| «Sin conexión» | Aviso informativo bajo el saludo, para que el encabezado no se mueva; el código pone una franja encima de la pantalla. |
+| Cargando | La forma de la pantalla en tonos rosa (regla 26); el código muestra el logo que respira. |
+| Páginas de resultado (correo verificado, enlace vencido…) | Título a la izquierda y una tarjeta blanca con un disco de icono, no la insignia centrada del código. Las que el código firma con la marca llevan el logo chico sobre el título. |
+| Errores de campo | Sin el «!» inicial del código: el error ya lleva el icono de alerta. |
+| Fondo de los formularios largos | Sin rama ni mancha inferior, que bajaban el texto pequeño de AA. |
+| Ventanas del sistema (Face ID, guardar contraseña, teclado) | Bloques neutros, no una imitación del sistema. |
+| Página de invitación en computadora | Las dos tiendas en contorno; el código tiene dos botones sólidos. |
+| Bandera del país | Es el emoji que muestra el código. Es contenido, como una foto, y no cuenta para la regla de la paleta. |
+| Página de invitación en celular | Sin la banda Rubor que el código dibuja arriba: lleva el fondo del sistema y la marca en una cápsula. |
+| Datos de ejemplo entre tableros | Las notificaciones (`C19`) y el Inicio congelado (`C02g`) usan fechas de congelamiento distintas, y «Desde Bs 560» en `C02b` no cuadra con «Paquete de 8 clases · Bs 502» en `C02c`. Son ejemplos sueltos, no un mismo recorrido. |
+| Miniaturas por tipo de clase | Usan una versión de trazo más grueso (`ill/*_t.png`) para que la figura se distinga a 48 px. |
+| Hojas decorativas de la tarjeta del plan | Se quitaron: pisaban el texto cuando la línea del plan ocupa dos renglones (regla 13). |
+| `C02s` Inicio desplazado hasta abajo | Queda igual a `C02`: sin promociones todo cabe y no hay nada que desplazar. Puede retirarse. |
+| `C02i` | Se partió en tres: cargando (`C02i`), error (`C02i2`) y sin conexión (`C02i3`). El tablero viejo los juntaba en una pantalla. |
+
 ### Estados del inventario que parecen un error del código
 
-Ninguno todavía; se anotan al dibujar cada lote.
+| Estado | Qué pasa |
+|---|---|
+| CP-A-37 y 38, hoja «Revisa tu celular» | Muestra el error del campo apenas se abre, antes de que la clienta escriba nada. |
+| «Crea tu cuenta», error del servidor y aviso de espera | Salen arriba del formulario mientras el botón está al final; no se comprobó si el formulario vuelve arriba para mostrarlos. |
+| Tarjeta de la próxima clase | El código muestra a la clienta las iniciales de otras asistentes, contra la regla 34. |
+| Tablero viejo `C01b2` | Dibujaba «Revisa el código de referido» junto con errores de campo; el código no puede mostrar las dos cosas a la vez. Se separó en `C01b2c`. |
 
 ## Lo que no se pudo verificar
 
