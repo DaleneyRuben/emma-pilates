@@ -6,12 +6,12 @@ Las cuatro tablas se generan con `node docs/design/redesign/kit/coverage.cjs` y 
 
 | Superficie | Tabla | Tableros redibujados | Estados del inventario dibujados |
 |---|---|---|---|
-| Clientas en celular | [`client-phone.md`](./redesign-coverage/client-phone.md) | 284 de 348 | 148 de 265 |
+| Clientas en celular | [`client-phone.md`](./redesign-coverage/client-phone.md) | 351 de 396 | 196 de 265 |
 | Equipo en celular | [`staff-phone.md`](./redesign-coverage/staff-phone.md) | 6 de 172 | 1 de 297 |
 | Clientas en tablet | [`client-tablet.md`](./redesign-coverage/client-tablet.md) | 5 de 27 | 1 de 32 |
 | Equipo en tablet | [`staff-tablet.md`](./redesign-coverage/staff-tablet.md) | 4 de 4 | 0 de 69 |
 
-Los tableros nuevos de cada lote ya cuentan en el total de su carpeta: por eso el total de clientas en celular pasó de 184 a 234 con el lote 2, a 307 con el lote 3 y a 348 con la primera parte del lote 4. Por eso el total de las cuatro superficies crece de lote en lote (437 después del lote 2, 510 después del lote 3): cada lote suma como tableros nuevos los estados del inventario que no tenían uno. Un tablero «Pendiente» sigue en el estilo anterior hasta que llegue su lote.
+Los tableros nuevos de cada lote ya cuentan en el total de su carpeta: por eso el total de clientas en celular pasó de 184 a 234 con el lote 2, a 307 con el lote 3 y a 396 con el lote 4. Por eso el total de las cuatro superficies crece de lote en lote (437 después del lote 2, 510 después del lote 3, 599 después del lote 4): cada lote suma como tableros nuevos los estados del inventario que no tenían uno. Un tablero «Pendiente» sigue en el estilo anterior hasta que llegue su lote.
 
 ## Lotes
 
@@ -20,7 +20,7 @@ Los tableros nuevos de cada lote ya cuentan en el total de su carpeta: por eso e
 | 1 | Sistema del rediseño y pantallas de referencia de las dos apps, en celular y tablet | [296](./prompts/followups/296-app-redesign-system-and-reference-boards.md) | Exportado |
 | 2 | Clientas en celular: acceso, Inicio, notificaciones y página de invitación (105 tableros: 55 redibujados y 50 nuevos) | [297](./prompts/followups/297-app-redesign-client-access-home.md) | Exportado |
 | 3 | Clientas en celular: Reservar, detalle de clase, Mis reservas y Reprogramar (108 tableros: 35 redibujados y 73 nuevos) | [298](./prompts/followups/298-app-redesign-client-booking.md) | Exportado |
-| 4 | Clientas en celular: planes, pago, Mi plan, congelar y facturas | [299](./prompts/followups/299-app-redesign-client-plans-payment.md) (planes y pago: 58 tableros, 22 redibujados y 36 nuevos) | Planes y pago exportados; Mi plan, congelar y facturas en curso |
+| 4 | Clientas en celular: planes, pago, Mi plan, congelar y facturas | [299](./prompts/followups/299-app-redesign-client-plans-payment.md) (planes y pago: 58 tableros, 22 redibujados y 36 nuevos) y [300](./prompts/followups/300-app-redesign-client-my-plan-invoices.md) (Mi plan, congelar y facturas: 67 tableros, 19 redibujados y 48 nuevos) | Exportado |
 | 5 | Clientas en celular: evaluaciones, Invita a una amiga, Perfil y cuenta | | Pendiente |
 | 6 | Clientas en tablet | | Pendiente |
 | 7 | Equipo en celular: acceso, instructora, nutricionista, Hoy y caja | | Pendiente; espera la confirmación de la dueña |
@@ -44,6 +44,8 @@ Cada tablero pasa por las nueve preguntas de `design/system/SYS-rediseno-4-regla
 | 2 | `C02d`, `C02d2`, `C02d3` Inicio · pago rechazado | 4 · nada cortado ni encimado | El sobretítulo «No pudimos confirmar tu pago» pasa a dos líneas junto al monto. No se corta. |
 | 3 | `C05e` Historial vacío | regla 24 · siguiente paso | El código no ofrece ningún paso en el historial vacío; se dibuja la ilustración y la frase. |
 | 3 | `C04d`, `C04e`, `C04f`, `C04i`, `C04j`, `C04p`, `C04q`, `C04r` y variantes | 2 · un botón sólido | El botón del detalle está desactivado o es el de cancelar (Destructivo): no hay sólido. |
+| 4 | `C12i2`, `C12i7` Congelar con datos faltantes | 9 · cabe lo esencial sin desplazar | Se dibujan arriba para que se vea el aviso «Falta(n) … dato(s)»; «Enviar solicitud» queda abajo, fuera de la pantalla. |
+| 4 | `C12d`, `C12d2`, `C12e`, `C12f` Mi plan con la tarjeta de congelamiento abierta | 4 · nada encimado | «Detalles» sigue bajo la barra de pestañas: la tarjeta abierta alarga la página. Es contenido que se desplaza, no un corte. |
 | 1 | Todos | 9 · texto ampliado | No se dibujó ningún tablero con texto ampliado al 200 %; las filas crecen en alto por construcción, pero no está comprobado. |
 
 ## Decisiones abiertas
@@ -133,7 +135,7 @@ Los tableros de referencia siguen a la opción 3 porque es lo que se aprobó. Si
 | Cupo fuera de los tableros de referencia | Con las palabras del código («5 de 12», «Quedan 3 lugares» en negrita, «Lleno»), a la derecha de la fila. Sin punto bajo los días. |
 | Detalle de clase | Sin título una vez cargado: solo el control de volver, como en el código; la tarjeta principal nombra la clase. Mantiene la barra de pestañas, como en el código. La instructora va solo con su nombre; el código dibuja además su foto. |
 | Aviso semanal en el detalle | Se omite en los estados sin plan, sin clases y con pago pendiente, donde la cuenta no se conoce. |
-| Mis reservas | La ventana de cancelación de ejemplo es de 24 h, para cuadrar con «Cancelas gratis hasta…» del tablero de referencia. «Último lugar» y «Clase llena» van como línea con icono en la tarjeta principal, solo en los tableros de ese estado. La fila en lista de espera lleva su etiqueta bajo el texto y su enlace debajo. |
+| Mis reservas | La ventana de cancelación de ejemplo es de 2 h 30, la del estudio (invariante 30): con hoy vie 27 nov a las 09:41, «Cancelas gratis hasta…» es la hora de la clase menos 2 h 30, y solo las clases de hoy que empiezan antes de las 12:11 están dentro de la ventana. Hasta el follow-up 300 los tableros usaban 24 h por error. «Último lugar» y «Clase llena» van como línea con icono en la tarjeta principal, solo en los tableros de ese estado. La fila en lista de espera lleva su etiqueta bajo el texto y su enlace debajo. |
 | Avisos breves de dos líneas | Título, detalle y cierre: el aviso breve del sistema lleva una sola frase. |
 | Historial | Las filas muestran fecha y hora primero; el código no muestra la hora en esa fila. Los meses van como título de sección con la cuenta a la derecha. |
 | Reprogramar | La opción elegida es una fila rellena con su marca; el botón va al final de la lista, no fijo abajo (regla 27); el rechazo va bajo las opciones, como en el código. |
@@ -150,6 +152,13 @@ Los tableros de referencia siguen a la opción 3 porque es lo que se aprobó. Si
 | «Ampliar», «Guardar QR» | Enlaces subrayados con icono. |
 | Detalle del plan con aviso o rechazo | Se dibuja desplazado más allá de la tarjeta del precio. |
 | Tableros partidos | `C08x`, `C09g`, `C10e` y `C10a` juntaban varios estados; ahora hay un tablero por estado. |
+| Mi plan | Lleva la barra de pestañas con Inicio activo y volver «Inicio»; Mis facturas y Factura quedan bajo Perfil. El anillo dice «35 de 36» con «clases restantes» al lado; el código dice «35» con «de 36 clases restantes». |
+| Tarjeta de congelamiento | El estado va dentro de la línea («En revisión · te avisamos…»), como lo escribe el código, no como etiqueta a la derecha. |
+| «¿Retirar tu solicitud?» | «Retirar solicitud» en Destructivo de contorno (regla 22); el código usa un botón sólido. |
+| Formulario de congelar largo | Se dibuja desplazado hasta el final, con el calendario cortado arriba bajo el encabezado. |
+| Factura | «Descargar» cierra la página, no va en un panel fijo sobre la barra como en el código (regla 27). El PDF es un bloque A4 neutro. |
+| Estados vacíos de Mi plan y Mis facturas | Ilustración donde el código usa un icono (tarjeta, recibo), por la regla 24. |
+| `C06k` Reprogramar a otro día | Con una ventana de 2 h 30 y hoy a las 09:41, una reserva de otro día no puede estar dentro de la ventana; se dejó como estaba y queda como posible error de inventario. |
 
 ### Estados del inventario que parecen un error del código
 
@@ -167,6 +176,9 @@ Los tableros de referencia siguen a la opción 3 porque es lo que se aprobó. Si
 | QR que no se guardó | El aviso dice «Emma Pilates», no «Emma Pilates Studio». Se dibujó como lo tiene el código. |
 | Hoja de datos de factura con NIT no válido | Solo explica bajo el botón; el campo no se marca. |
 | `C05c2` cancelar en curso | La hoja de cancelar no tiene estado ocupado en el código: en vuelo se ve igual que `C05c` y «Volver» no se bloquea. |
+| CP-C-47 y CP-C-59, «Tu plan vence el…» como motivo | Solo aparece cuando hoy ya pasó el fin del plan, pero entonces el plan llega vencido y no se puede pedir congelamiento; en la pantalla de congelar diría «Solo los planes de 90 días se pueden congelar.». Solo se ve con datos que quedaron en pantalla pasada la medianoche. |
+| CP-C-45, «Esta solicitud ya no está en revisión.» | Tras el error se recarga el plan; la solicitud retirada oculta la tarjeta y el error desaparece casi enseguida. Se dibujó el instante antes de recargar. |
+| `C11c3` rechazado preparando | El código solo cambia el texto del botón a «Preparando…»; no hay indicador de espera, aunque el inventario lo promete. |
 | Tablero viejo `C01b2` | Dibujaba «Revisa el código de referido» junto con errores de campo; el código no puede mostrar las dos cosas a la vez. Se separó en `C01b2c`. |
 
 ## Lo que no se pudo verificar

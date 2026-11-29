@@ -2,7 +2,7 @@
 
 Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpeta: `design/client/phone/`.
 
-## Tableros (284 de 348 redibujados)
+## Tableros (351 de 396 redibujados)
 
 | Tablero | Título | Lote | Estado |
 |---|---|---|---|
@@ -253,20 +253,51 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `C11c3-pago-rechazado-preparando.dc.html` | C11c3 · Estado del pago · rechazado, preparando el nuevo pago | 1 | Redibujado |
 | `C11c4-pago-rechazado-error.dc.html` | C11c4 · Estado del pago · rechazado, no se pudo iniciar el nuevo pago | 1 | Redibujado |
 | `C11n-pago-en-revision-permiso.dc.html` | C11n · Pago en revisión · permiso de notificaciones | 1 | Redibujado |
-| `C12-mi-plan.dc.html` | C12 · Mi plan · activo | 4 | Pendiente |
-| `C12a-mi-plan-sin-plan.dc.html` | C12a · Mi plan · sin plan | 4 | Pendiente |
-| `C12b-mi-plan-vencido.dc.html` | C12b · Mi plan · vencido | 4 | Pendiente |
-| `C12c-mi-plan-congelamiento-en-revision.dc.html` | C12c · Mi plan · congelamiento en revisión | 4 | Pendiente |
-| `C12c2-retirar-solicitud.dc.html` | C12c2 · Hoja «¿Retirar tu solicitud?» | 4 | Pendiente |
-| `C12d-mi-plan-congelamiento-aprobado.dc.html` | C12d · Mi plan · congelamiento aprobado | 4 | Pendiente |
-| `C12e-mi-plan-congelado-ahora.dc.html` | C12e · Mi plan · congelado ahora | 4 | Pendiente |
-| `C12f-mi-plan-congelamiento-no-aprobado.dc.html` | C12f · Mi plan · congelamiento no aprobado | 4 | Pendiente |
-| `C12h-mi-plan-no-se-puede-congelar.dc.html` | C12h · Mi plan · congelar no disponible | 4 | Pendiente |
-| `C12i-congelar-plan.dc.html` | C12i · Congelar plan · fechas elegidas | 4 | Pendiente |
-| `C12i2-congelar-plan-errores.dc.html` | C12i2 · Congelar plan · faltan datos y día no permitido | 4 | Pendiente |
-| `C12j-congelar-plan-bloqueado.dc.html` | C12j · Congelar plan · bloqueado | 4 | Pendiente |
-| `C12k-mi-plan-clase-de-invitada.dc.html` | C12k · Mi plan · clase gratis de invitada | 4 | Pendiente |
-| `C12n-mi-plan-siguiente-pagado.dc.html` | C12n · Mi plan · por vencer con el siguiente ya pagado | 4 | Pendiente |
+| `C12-mi-plan.dc.html` | C12 · Mi plan · activo | 1 | Redibujado |
+| `C12a-mi-plan-sin-plan.dc.html` | C12a · Mi plan · sin plan | 1 | Redibujado |
+| `C12b-mi-plan-vencido.dc.html` | C12b · Mi plan · vencido | 1 | Redibujado |
+| `C12b2-mi-plan-vencido-sin-precio.dc.html` | C12b2 · Mi plan · vencido o invitada, sin el precio más bajo del estudio | 1 | Redibujado |
+| `C12c-mi-plan-congelamiento-en-revision.dc.html` | C12c · Mi plan · congelamiento en revisión, abierto | 1 | Redibujado |
+| `C12c2-retirar-solicitud.dc.html` | C12c2 · Mi plan · hoja «¿Retirar tu solicitud?» | 1 | Redibujado |
+| `C12c3-mi-plan-congelamiento-en-revision-cerrado.dc.html` | C12c3 · Mi plan · congelamiento en revisión, tarjeta cerrada | 1 | Redibujado |
+| `C12d-mi-plan-congelamiento-aprobado.dc.html` | C12d · Mi plan · congelamiento aprobado | 1 | Redibujado |
+| `C12d2-mi-plan-congelado-un-dia.dc.html` | C12d2 · Mi plan · congelamiento aprobado de un solo día | 1 | Redibujado |
+| `C12e-mi-plan-congelado-ahora.dc.html` | C12e · Mi plan · congelado ahora | 1 | Redibujado |
+| `C12f-mi-plan-congelamiento-no-aprobado.dc.html` | C12f · Mi plan · congelamiento no aprobado | 1 | Redibujado |
+| `C12g-mi-plan-solicitud-retirada.dc.html` | C12g · Mi plan · aviso «Retiramos tu solicitud» | 1 | Redibujado |
+| `C12g2-mi-plan-retiro-ya-decidido.dc.html` | C12g2 · Mi plan · no se pudo retirar: la administración ya decidió | 1 | Redibujado |
+| `C12g3-mi-plan-retiro-ya-no-en-revision.dc.html` | C12g3 · Mi plan · no se pudo retirar: ya no está en revisión | 1 | Redibujado |
+| `C12g4-mi-plan-retiro-fallido.dc.html` | C12g4 · Mi plan · no se pudo retirar la solicitud | 1 | Redibujado |
+| `C12h-mi-plan-no-se-puede-congelar.dc.html` | C12h · Mi plan · congelar no disponible: el siguiente empieza al día siguiente | 1 | Redibujado |
+| `C12h2-mi-plan-congelar-no-disponible-fin-del-plan.dc.html` | C12h2 · Mi plan · «Congelar plan» apagado por el fin del plan | 1 | Redibujado |
+| `C12i-congelar-plan.dc.html` | C12i · Congelar plan · fechas elegidas (hasta el final) | 1 | Redibujado |
+| `C12i1-congelar-plan-toca-el-primer-dia.dc.html` | C12i1 · Congelar plan · calendario abierto, nada elegido | 1 | Redibujado |
+| `C12i2-congelar-plan-errores.dc.html` | C12i2 · Congelar plan · faltan 2 datos | 1 | Redibujado |
+| `C12i3-congelar-plan-dia-que-ya-paso.dc.html` | C12i3 · Congelar plan · día que ya pasó | 1 | Redibujado |
+| `C12i4-congelar-plan-plan-siguiente-en-cola.dc.html` | C12i4 · Congelar plan · último día más allá de lo que permite el plan siguiente | 1 | Redibujado |
+| `C12i5-congelar-plan-toca-el-ultimo-dia.dc.html` | C12i5 · Congelar plan · primer día elegido, falta el último | 1 | Redibujado |
+| `C12i6-congelar-plan-un-solo-dia.dc.html` | C12i6 · Congelar plan · un solo día elegido (hasta el final) | 1 | Redibujado |
+| `C12i7-congelar-plan-falta-un-dato.dc.html` | C12i7 · Congelar plan · falta 1 dato (Fechas; con «Motivo» es igual) | 1 | Redibujado |
+| `C12i8-congelar-plan-dia-despues-del-fin-del-plan.dc.html` | C12i8 · Congelar plan · día después del fin del plan | 1 | Redibujado |
+| `C12i9-congelar-plan-mas-de-15-dias.dc.html` | C12i9 · Congelar plan · último día más allá de 15 días | 1 | Redibujado |
+| `C12j-congelar-plan-bloqueado.dc.html` | C12j · Congelar plan · bloqueado: ya pidió un congelamiento | 1 | Redibujado |
+| `C12j2-congelar-plan-plan-de-menos-de-90-dias.dc.html` | C12j2 · Congelar plan · bloqueado: plan de menos de 90 días | 1 | Redibujado |
+| `C12j3-congelar-plan-siguiente-al-dia-siguiente.dc.html` | C12j3 · Congelar plan · bloqueado: el plan siguiente empieza al día siguiente | 1 | Redibujado |
+| `C12j4-congelar-plan-plazo-terminado.dc.html` | C12j4 · Congelar plan · bloqueado: el plazo para congelar terminó | 1 | Redibujado |
+| `C12k-mi-plan-clase-de-invitada.dc.html` | C12k · Mi plan · clase gratis de invitada | 1 | Redibujado |
+| `C12k2-mi-plan-invitada-usada.dc.html` | C12k2 · Mi plan · clase de invitada usada, sin plan | 1 | Redibujado |
+| `C12k3-mi-plan-invitada-usada-con-plan.dc.html` | C12k3 · Mi plan · clase de invitada usada y un plan ya pagado | 1 | Redibujado |
+| `C12l-mi-plan-cargando.dc.html` | C12l · Mi plan · cargando | 1 | Redibujado |
+| `C12l2-mi-plan-error.dc.html` | C12l2 · Mi plan · error al cargar | 1 | Redibujado |
+| `C12m-mi-plan-plan-de-menos-de-90-dias.dc.html` | C12m · Mi plan · plan de menos de 90 días, sin «Tu plan» | 1 | Redibujado |
+| `C12n-mi-plan-siguiente-pagado.dc.html` | C12n · Mi plan · por vencer con el siguiente ya pagado | 1 | Redibujado |
+| `C12o-congelar-plan-cargando.dc.html` | C12o · Congelar plan · cargando | 1 | Redibujado |
+| `C12o2-congelar-plan-error.dc.html` | C12o2 · Congelar plan · error al cargar | 1 | Redibujado |
+| `C12q-congelar-plan-rechazo-sin-explicacion.dc.html` | C12q · Congelar plan · solicitud rechazada sin explicación | 1 | Redibujado |
+| `C12q2-congelar-plan-no-se-puede-congelar.dc.html` | C12q2 · Congelar plan · solicitud rechazada: el plan no se puede congelar | 1 | Redibujado |
+| `C12q3-congelar-plan-fechas-no-validas.dc.html` | C12q3 · Congelar plan · solicitud rechazada: fechas no válidas | 1 | Redibujado |
+| `C12q4-congelar-plan-no-se-pudo-enviar.dc.html` | C12q4 · Congelar plan · no se pudo enviar la solicitud | 1 | Redibujado |
+| `C12r-mi-plan-renovacion-con-descuento.dc.html` | C12r · Mi plan · renovar manteniendo el descuento | 1 | Redibujado |
 | `C13-evaluacion-reserva.dc.html` | C13 · Evaluación · reserva tu evaluación | 5 | Pendiente |
 | `C13a-evaluacion-cargando-error.dc.html` | C13a · Evaluación · cargando y errores | 5 | Pendiente |
 | `C13b-evaluacion-sin-plan.dc.html` | C13b · Evaluación · sin plan · con horarios | 5 | Pendiente |
@@ -296,11 +327,28 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `C16g-compartir-enlace.dc.html` | C16g Invita a una amiga · hoja nativa para compartir | 5 | Pendiente |
 | `C16h-invita-sin-plan-activo.dc.html` | C16h Invita a una amiga · sin plan pagado activo | 5 | Pendiente |
 | `C16s-invita-a-una-amiga-abajo.dc.html` | C16s Invita a una amiga · Tus invitadas | 5 | Pendiente |
-| `C17-mis-facturas.dc.html` | C17 · Mis facturas · datos de facturación | 4 | Pendiente |
-| `C17b-mis-facturas-vacio.dc.html` | C17b · Mis facturas · vacío | 4 | Pendiente |
-| `C17c-factura.dc.html` | C17c · Factura lista | 4 | Pendiente |
-| `C17d-factura-en-preparacion.dc.html` | C17d · Factura en preparación | 4 | Pendiente |
-| `C17e-mis-facturas-editar-datos.dc.html` | C17e · Mis facturas · editar datos de facturación | 4 | Pendiente |
+| `C17-mis-facturas.dc.html` | C17 · Mis facturas · datos de facturación y lista | 1 | Redibujado |
+| `C17a-mis-facturas-cargando.dc.html` | C17a · Mis facturas · cargando | 1 | Redibujado |
+| `C17a2-mis-facturas-error.dc.html` | C17a2 · Mis facturas · error al cargar | 1 | Redibujado |
+| `C17b-mis-facturas-vacio.dc.html` | C17b · Mis facturas · vacío, con la tarjeta de datos encima | 1 | Redibujado |
+| `C17c-factura.dc.html` | C17c · Factura lista (PDF de 2 páginas) | 1 | Redibujado |
+| `C17c2-factura-cargando.dc.html` | C17c2 · Factura · cargando | 1 | Redibujado |
+| `C17c3-factura-error.dc.html` | C17c3 · Factura · error al cargar o no encontrada | 1 | Redibujado |
+| `C17c4-factura-foto.dc.html` | C17c4 · Factura subida como foto | 1 | Redibujado |
+| `C17c5-factura-pdf-de-una-pagina.dc.html` | C17c5 · Factura · PDF de una página | 1 | Redibujado |
+| `C17c6-factura-vista-previa-no-cargo.dc.html` | C17c6 · Factura · no se pudo cargar la vista previa del PDF | 1 | Redibujado |
+| `C17c7-factura-pago-anulado.dc.html` | C17c7 · Factura de un pago anulado | 1 | Redibujado |
+| `C17c8-factura-guardada-en-descargas.dc.html` | C17c8 · Factura · aviso «Guardada en Descargas» (Android) | 1 | Redibujado |
+| `C17c9-factura-guardada.dc.html` | C17c9 · Factura · aviso «Factura guardada» | 1 | Redibujado |
+| `C17d-factura-en-preparacion.dc.html` | C17d · Factura en preparación | 1 | Redibujado |
+| `C17e-mis-facturas-editar-datos.dc.html` | C17e · Mis facturas · hoja «Datos de facturación», editar | 1 | Redibujado |
+| `C17e2-mis-facturas-hoja-vacia.dc.html` | C17e2 · Mis facturas · hoja «Datos de facturación» vacía | 1 | Redibujado |
+| `C17e3-mis-facturas-hoja-falta-el-nit.dc.html` | C17e3 · Mis facturas · hoja con factura en cada pago y sin NIT o CI (igual con «Revisa el NIT o CI.» y «Completa el nombre o razón social.») | 1 | Redibujado |
+| `C17f-mis-facturas-sin-datos-guardados.dc.html` | C17f · Mis facturas · tarjeta de datos sin nada guardado | 1 | Redibujado |
+| `C17g-mis-facturas-datos-sin-factura-en-cada-pago.dc.html` | C17g · Mis facturas · datos guardados, sin factura en cada pago | 1 | Redibujado |
+| `C17h-mis-facturas-no-se-guardaron-los-datos.dc.html` | C17h · Mis facturas · no se pudieron guardar los datos | 1 | Redibujado |
+| `C17j-factura-descarga-fallida.dc.html` | C17j · Factura · no se pudo descargar | 1 | Redibujado |
+| `C17v-factura-visor-del-pdf.dc.html` | C17v · Factura · visor del PDF a pantalla completa | 1 | Redibujado |
 | `C18-perfil.dc.html` | C18 · Perfil | 1 | Redibujado |
 | `C18a-perfil-cargando-error.dc.html` | C18a · Perfil · cargando y error | 5 | Pendiente |
 | `C18l-perfil-cerrar-sesion.dc.html` | C18l · Hoja «¿Cerrar sesión?» | 5 | Pendiente |
@@ -355,7 +403,7 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `CW01e-invitacion-web-codigo-desconocido.dc.html` | CW01e · Enlace · iPhone: código desconocido | 1 | Redibujado |
 | `CW01f-invitacion-computadora-codigo-desconocido.dc.html` | CW01f · Enlace · computadora: código desconocido | 1 | Redibujado |
 
-## Estados del inventario (148 de 265 dibujados)
+## Estados del inventario (196 de 265 dibujados)
 
 El texto y la ruta del código de cada estado están en `docs/design/missing-boards-2026-11.md`, misma sección y número.
 
@@ -510,54 +558,54 @@ El texto y la ruta del código de cada estado están en `docs/design/missing-boa
 | CP-C-31 | Estado del pago · rechazado | Rechazado sin motivo del personal | 4 | `C11c2-pago-rechazado-sin-motivo.dc.html` |
 | CP-C-32 | Estado del pago · rechazado | Iniciando el nuevo pago (texto del botón con indicador de espera) | 4 | `C11c3-pago-rechazado-preparando.dc.html` |
 | CP-C-33 | Estado del pago · rechazado | No se pudo iniciar el nuevo pago (línea de error) | 4 | `C11c4-pago-rechazado-error.dc.html` |
-| CP-C-34 | Mi plan | Cargando | 4 | Pendiente |
-| CP-C-35 | Mi plan | Error al cargar | 4 | Pendiente |
-| CP-C-36 | Mi plan | Sugerencia de renovación que mantiene el descuento | 4 | Pendiente |
-| CP-C-37 | Mi plan | Plan de menos de 90 días: sin sección «Tu plan» y sin fila «Congelar plan» | 4 | Pendiente |
-| CP-C-38 | Mi plan | Vencido o clase de invitada, sin conocer el precio más bajo del estudio | 4 | Pendiente |
-| CP-C-39 | Mi plan | Clase de invitada ya usada, sin plan comprado | 4 | Pendiente |
-| CP-C-40 | Mi plan | Clase de invitada usada y un plan ya pagado | 4 | Pendiente |
-| CP-C-41 | Mi plan | Tarjeta de congelamiento contraída (su estado por defecto: una fila, flecha a la derecha, sin filas debajo) | 4 | Pendiente |
-| CP-C-42 | Mi plan | Congelamiento aprobado de un solo día | 4 | Pendiente |
-| CP-C-43 | Mi plan | Aviso breve después de retirar la solicitud | 4 | Pendiente |
-| CP-C-44 | Mi plan | Retiro rechazado: ya fue decidida (tarjeta de error blanca debajo de la tarjeta de congelamiento) | 4 | Pendiente |
-| CP-C-45 | Mi plan | Retiro rechazado: ya no está en revisión | 4 | Pendiente |
-| CP-C-46 | Mi plan | Falló el retiro | 4 | Pendiente |
-| CP-C-47 | Mi plan | Fila «Congelar plan» apagada con el motivo del fin del plan | 4 | Pendiente |
-| CP-C-48 | Congelar plan | Cargando | 4 | Pendiente |
-| CP-C-49 | Congelar plan | Error al cargar | 4 | Pendiente |
-| CP-C-50 | Congelar plan | Calendario abierto, nada elegido, antes de cualquier intento de envío | 4 | Pendiente |
-| CP-C-51 | Congelar plan | Primer día elegido, falta el último | 4 | Pendiente |
-| CP-C-52 | Congelar plan | Un solo día elegido (resumen con título de un solo día) | 4 | Pendiente |
-| CP-C-53 | Congelar plan | Falta un dato después de intentar enviar | 4 | Pendiente |
-| CP-C-54 | Congelar plan | Día tocado después del fin del plan | 4 | Pendiente |
-| CP-C-55 | Congelar plan | Último día tocado más allá de 15 días | 4 | Pendiente |
-| CP-C-56 | Congelar plan | Último día tocado más allá de lo que permite un plan siguiente en cola | 4 | Pendiente |
-| CP-C-57 | Congelar plan | Bloqueado: plan de menos de 90 días (sin calendario, botón apagado) | 4 | Pendiente |
-| CP-C-58 | Congelar plan | Bloqueado: el plan siguiente empieza el día después de que termina este | 4 | Pendiente |
-| CP-C-59 | Congelar plan | Bloqueado: el plazo para congelar ya terminó | 4 | Pendiente |
-| CP-C-60 | Congelar plan | Solicitud rechazada sin que nada lo explique (alerta debajo de «Motivo») | 4 | Pendiente |
-| CP-C-61 | Congelar plan | Solicitud rechazada: el plan no se puede congelar | 4 | Pendiente |
-| CP-C-62 | Congelar plan | Solicitud rechazada: fechas no válidas | 4 | Pendiente |
-| CP-C-63 | Congelar plan | No se pudo enviar la solicitud | 4 | Pendiente |
-| CP-C-64 | Mis facturas | Cargando | 4 | Pendiente |
-| CP-C-65 | Mis facturas | Error al cargar | 4 | Pendiente |
-| CP-C-66 | Mis facturas | Lista vacía con la tarjeta de datos encima (reemplaza a C17b tal como está dibujada) | 4 | Pendiente |
-| CP-C-67 | Mis facturas | Tarjeta de datos sin nada guardado (solo título y «Editar») | 4 | Pendiente |
-| CP-C-68 | Mis facturas | Tarjeta de datos con datos guardados pero sin factura en cada pago (sin tercera línea) | 4 | Pendiente |
-| CP-C-69 | Mis facturas · hoja «Datos de facturación» | Hoja vacía (aún nada guardado) | 4 | Pendiente |
-| CP-C-70 | Mis facturas · hoja «Datos de facturación» | Interruptor encendido con datos faltantes o incorrectos: confirmar apagado con su motivo | 4 | Pendiente |
-| CP-C-71 | Mis facturas | Falló el guardado de los datos (línea de error en la tarjeta) | 4 | Pendiente |
-| CP-C-72 | Factura | Cargando | 4 | Pendiente |
-| CP-C-73 | Factura | Error al cargar / factura no encontrada | 4 | Pendiente |
-| CP-C-74 | Factura | Factura subida como foto (vista previa de imagen, sin «Ver · N páginas») | 4 | Pendiente |
-| CP-C-75 | Factura | PDF de una página | 4 | Pendiente |
-| CP-C-76 | Factura | No se pudo cargar la vista previa del PDF (ícono de documento y nombre del archivo en la tarjeta de vista previa) | 4 | Pendiente |
-| CP-C-77 | Factura · visor del PDF | Visor oscuro a pantalla completa con todas las páginas, cerrar y descargar | 4 | Pendiente |
-| CP-C-78 | Factura | Factura de una venta anulada (fila adicional) | 4 | Pendiente |
-| CP-C-79 | Factura | Aviso breve después de descargar en Descargas (Android) | 4 | Pendiente |
-| CP-C-80 | Factura | Aviso breve después de guardar en una carpeta elegida | 4 | Pendiente |
-| CP-C-81 | Factura | Descarga fallida (aviso encima de «Descargar») | 4 | Pendiente |
+| CP-C-34 | Mi plan | Cargando | 4 | `C12l-mi-plan-cargando.dc.html` |
+| CP-C-35 | Mi plan | Error al cargar | 4 | `C12l2-mi-plan-error.dc.html` |
+| CP-C-36 | Mi plan | Sugerencia de renovación que mantiene el descuento | 4 | `C12r-mi-plan-renovacion-con-descuento.dc.html` |
+| CP-C-37 | Mi plan | Plan de menos de 90 días: sin sección «Tu plan» y sin fila «Congelar plan» | 4 | `C12m-mi-plan-plan-de-menos-de-90-dias.dc.html` |
+| CP-C-38 | Mi plan | Vencido o clase de invitada, sin conocer el precio más bajo del estudio | 4 | `C12b2-mi-plan-vencido-sin-precio.dc.html` |
+| CP-C-39 | Mi plan | Clase de invitada ya usada, sin plan comprado | 4 | `C12k2-mi-plan-invitada-usada.dc.html` |
+| CP-C-40 | Mi plan | Clase de invitada usada y un plan ya pagado | 4 | `C12k3-mi-plan-invitada-usada-con-plan.dc.html` |
+| CP-C-41 | Mi plan | Tarjeta de congelamiento contraída (su estado por defecto: una fila, flecha a la derecha, sin filas debajo) | 4 | `C12c3-mi-plan-congelamiento-en-revision-cerrado.dc.html` |
+| CP-C-42 | Mi plan | Congelamiento aprobado de un solo día | 4 | `C12d2-mi-plan-congelado-un-dia.dc.html` |
+| CP-C-43 | Mi plan | Aviso breve después de retirar la solicitud | 4 | `C12g-mi-plan-solicitud-retirada.dc.html` |
+| CP-C-44 | Mi plan | Retiro rechazado: ya fue decidida (tarjeta de error blanca debajo de la tarjeta de congelamiento) | 4 | `C12g2-mi-plan-retiro-ya-decidido.dc.html` |
+| CP-C-45 | Mi plan | Retiro rechazado: ya no está en revisión | 4 | `C12g3-mi-plan-retiro-ya-no-en-revision.dc.html` |
+| CP-C-46 | Mi plan | Falló el retiro | 4 | `C12g4-mi-plan-retiro-fallido.dc.html` |
+| CP-C-47 | Mi plan | Fila «Congelar plan» apagada con el motivo del fin del plan | 4 | `C12h2-mi-plan-congelar-no-disponible-fin-del-plan.dc.html` |
+| CP-C-48 | Congelar plan | Cargando | 4 | `C12o-congelar-plan-cargando.dc.html` |
+| CP-C-49 | Congelar plan | Error al cargar | 4 | `C12o2-congelar-plan-error.dc.html` |
+| CP-C-50 | Congelar plan | Calendario abierto, nada elegido, antes de cualquier intento de envío | 4 | `C12i1-congelar-plan-toca-el-primer-dia.dc.html` |
+| CP-C-51 | Congelar plan | Primer día elegido, falta el último | 4 | `C12i5-congelar-plan-toca-el-ultimo-dia.dc.html` |
+| CP-C-52 | Congelar plan | Un solo día elegido (resumen con título de un solo día) | 4 | `C12i6-congelar-plan-un-solo-dia.dc.html` |
+| CP-C-53 | Congelar plan | Falta un dato después de intentar enviar | 4 | `C12i7-congelar-plan-falta-un-dato.dc.html` |
+| CP-C-54 | Congelar plan | Día tocado después del fin del plan | 4 | `C12i8-congelar-plan-dia-despues-del-fin-del-plan.dc.html` |
+| CP-C-55 | Congelar plan | Último día tocado más allá de 15 días | 4 | `C12i9-congelar-plan-mas-de-15-dias.dc.html` |
+| CP-C-56 | Congelar plan | Último día tocado más allá de lo que permite un plan siguiente en cola | 4 | `C12i4-congelar-plan-plan-siguiente-en-cola.dc.html` |
+| CP-C-57 | Congelar plan | Bloqueado: plan de menos de 90 días (sin calendario, botón apagado) | 4 | `C12j2-congelar-plan-plan-de-menos-de-90-dias.dc.html` |
+| CP-C-58 | Congelar plan | Bloqueado: el plan siguiente empieza el día después de que termina este | 4 | `C12j3-congelar-plan-siguiente-al-dia-siguiente.dc.html` |
+| CP-C-59 | Congelar plan | Bloqueado: el plazo para congelar ya terminó | 4 | `C12j4-congelar-plan-plazo-terminado.dc.html` |
+| CP-C-60 | Congelar plan | Solicitud rechazada sin que nada lo explique (alerta debajo de «Motivo») | 4 | `C12q-congelar-plan-rechazo-sin-explicacion.dc.html` |
+| CP-C-61 | Congelar plan | Solicitud rechazada: el plan no se puede congelar | 4 | `C12q2-congelar-plan-no-se-puede-congelar.dc.html` |
+| CP-C-62 | Congelar plan | Solicitud rechazada: fechas no válidas | 4 | `C12q3-congelar-plan-fechas-no-validas.dc.html` |
+| CP-C-63 | Congelar plan | No se pudo enviar la solicitud | 4 | `C12q4-congelar-plan-no-se-pudo-enviar.dc.html` |
+| CP-C-64 | Mis facturas | Cargando | 4 | `C17a-mis-facturas-cargando.dc.html` |
+| CP-C-65 | Mis facturas | Error al cargar | 4 | `C17a2-mis-facturas-error.dc.html` |
+| CP-C-66 | Mis facturas | Lista vacía con la tarjeta de datos encima (reemplaza a C17b tal como está dibujada) | 4 | `C17b-mis-facturas-vacio.dc.html` |
+| CP-C-67 | Mis facturas | Tarjeta de datos sin nada guardado (solo título y «Editar») | 4 | `C17f-mis-facturas-sin-datos-guardados.dc.html` |
+| CP-C-68 | Mis facturas | Tarjeta de datos con datos guardados pero sin factura en cada pago (sin tercera línea) | 4 | `C17g-mis-facturas-datos-sin-factura-en-cada-pago.dc.html` |
+| CP-C-69 | Mis facturas · hoja «Datos de facturación» | Hoja vacía (aún nada guardado) | 4 | `C17e2-mis-facturas-hoja-vacia.dc.html` |
+| CP-C-70 | Mis facturas · hoja «Datos de facturación» | Interruptor encendido con datos faltantes o incorrectos: confirmar apagado con su motivo | 4 | `C17e3-mis-facturas-hoja-falta-el-nit.dc.html` |
+| CP-C-71 | Mis facturas | Falló el guardado de los datos (línea de error en la tarjeta) | 4 | `C17h-mis-facturas-no-se-guardaron-los-datos.dc.html` |
+| CP-C-72 | Factura | Cargando | 4 | `C17c2-factura-cargando.dc.html` |
+| CP-C-73 | Factura | Error al cargar / factura no encontrada | 4 | `C17c3-factura-error.dc.html` |
+| CP-C-74 | Factura | Factura subida como foto (vista previa de imagen, sin «Ver · N páginas») | 4 | `C17c4-factura-foto.dc.html` |
+| CP-C-75 | Factura | PDF de una página | 4 | `C17c5-factura-pdf-de-una-pagina.dc.html` |
+| CP-C-76 | Factura | No se pudo cargar la vista previa del PDF (ícono de documento y nombre del archivo en la tarjeta de vista previa) | 4 | `C17c6-factura-vista-previa-no-cargo.dc.html` |
+| CP-C-77 | Factura · visor del PDF | Visor oscuro a pantalla completa con todas las páginas, cerrar y descargar | 4 | `C17v-factura-visor-del-pdf.dc.html` |
+| CP-C-78 | Factura | Factura de una venta anulada (fila adicional) | 4 | `C17c7-factura-pago-anulado.dc.html` |
+| CP-C-79 | Factura | Aviso breve después de descargar en Descargas (Android) | 4 | `C17c8-factura-guardada-en-descargas.dc.html` |
+| CP-C-80 | Factura | Aviso breve después de guardar en una carpeta elegida | 4 | `C17c9-factura-guardada.dc.html` |
+| CP-C-81 | Factura | Descarga fallida (aviso encima de «Descargar») | 4 | `C17j-factura-descarga-fallida.dc.html` |
 | CP-D-1 | Evaluación nutricional (C13) | Aviso breve tras reservar una evaluación gratis | 5 | Pendiente |
 | CP-D-2 | Evaluación nutricional (C13) | Aviso breve tras reservar una evaluación de pago con comprobante | 5 | Pendiente |
 | CP-D-3 | Evaluación nutricional (C13) | Aviso breve tras cambiar la fecha de una evaluación | 5 | Pendiente |
