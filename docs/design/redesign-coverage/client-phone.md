@@ -2,52 +2,88 @@
 
 Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpeta: `design/client/phone/`.
 
-## Tableros (8 de 184 redibujados)
+## Tableros (113 de 234 redibujados)
 
 | Tablero | Título | Lote | Estado |
 |---|---|---|---|
-| `C01-iniciar-sesion.dc.html` | C01 · Iniciar sesión | 2 | Pendiente |
-| `C01b-registrate.dc.html` | C01b · Crea tu cuenta | 2 | Pendiente |
-| `C01b2-registrate-errores.dc.html` | C01b2 · Crea tu cuenta · datos por revisar y código | 2 | Pendiente |
-| `C01b3-registrate-teclado.dc.html` | C01b3 Crea tu cuenta · teclado abierto | 2 | Pendiente |
-| `C01b4-registrate-teclado-final.dc.html` | C01b4 Crea tu cuenta · teclado abierto, al final | 2 | Pendiente |
-| `C01b5-registrate-codigo-de-una-amiga.dc.html` | C01b5 Crea tu cuenta · código válido | 2 | Pendiente |
-| `C01b6-registrate-codigo-no-existe.dc.html` | C01b6 Crea tu cuenta · código que no existe | 2 | Pendiente |
-| `C01b8-codigo-copiado-de-una-amiga.dc.html` | C01b8 Crea tu cuenta · «¿Te invitó Lucía?» | 2 | Pendiente |
-| `C01c-revisa-tu-correo.dc.html` | C01c · Revisa tu correo (registro) | 2 | Pendiente |
-| `C01c2-correo-ya-confirmado.dc.html` | C01c2 Revisa tu correo · ya estaba confirmado | 2 | Pendiente |
-| `C01c3-revisa-tu-correo-rebotado.dc.html` | C01c3 Revisa tu correo · el correo rebotó | 2 | Pendiente |
-| `C01e-iniciar-sesion-error.dc.html` | C01e · Iniciar sesión · correo o contraseña incorrectos | 2 | Pendiente |
-| `C01e2-iniciar-sesion-correo-sin-confirmar.dc.html` | C01e2 Iniciar sesión · correo sin confirmar | 2 | Pendiente |
-| `C01f-iniciar-sesion-face-id.dc.html` | C01f · Iniciar sesión · con Face ID | 2 | Pendiente |
+| `C01-iniciar-sesion.dc.html` | C01 · Iniciar sesión · datos escritos | 1 | Redibujado |
+| `C01a-iniciar-sesion-campos-por-revisar.dc.html` | C01a · Iniciar sesión · campos por revisar | 1 | Redibujado |
+| `C01b-registrate.dc.html` | C01b · Crea tu cuenta | 1 | Redibujado |
+| `C01b2-registrate-errores.dc.html` | C01b2 · Crea tu cuenta · datos por revisar | 1 | Redibujado |
+| `C01b2a-registrate-todos-los-errores.dc.html` | C01b2a · Crea tu cuenta · todos los datos por revisar (inicio del formulario) | 1 | Redibujado |
+| `C01b2b-registrate-todos-los-errores-final.dc.html` | C01b2b · Crea tu cuenta · todos los datos por revisar (final del formulario) | 1 | Redibujado |
+| `C01b2c-registrate-codigo-rechazado.dc.html` | C01b2c · Crea tu cuenta · el servidor rechaza el código | 1 | Redibujado |
+| `C01b2d-registrate-contrasenas-no-coinciden.dc.html` | C01b2d · Crea tu cuenta · las contraseñas no coinciden | 1 | Redibujado |
+| `C01b2e-registrate-celular-no-valido.dc.html` | C01b2e · Crea tu cuenta · el celular no es de Bolivia | 1 | Redibujado |
+| `C01b2f-registrate-error-del-servidor.dc.html` | C01b2f · Crea tu cuenta · no pudimos crear la cuenta | 1 | Redibujado |
+| `C01b2g-registrate-demasiadas-solicitudes.dc.html` | C01b2g · Crea tu cuenta · demasiadas solicitudes (aviso de espera) | 1 | Redibujado |
+| `C01b2h-registrate-demasiadas-solicitudes-final.dc.html` | C01b2h · Crea tu cuenta · demasiadas solicitudes («Crear cuenta» desactivado) | 1 | Redibujado |
+| `C01b3-registrate-teclado.dc.html` | C01b3 · Crea tu cuenta · teclado abierto en el código | 1 | Redibujado |
+| `C01b4-registrate-teclado-final.dc.html` | C01b4 · Crea tu cuenta · teclado abierto, al final | 1 | Redibujado |
+| `C01b5-registrate-codigo-de-una-amiga.dc.html` | C01b5 · Crea tu cuenta · código válido de una amiga | 1 | Redibujado |
+| `C01b5b-registrate-codigo-de-una-instructora.dc.html` | C01b5b · Crea tu cuenta · código válido de una instructora | 1 | Redibujado |
+| `C01b6-registrate-codigo-no-existe.dc.html` | C01b6 · Crea tu cuenta · código que no existe | 1 | Redibujado |
+| `C01b8-codigo-copiado-de-una-amiga.dc.html` | C01b8 · Crea tu cuenta · «¿Te invitó Lucía?» | 1 | Redibujado |
+| `C01b8b-codigo-copiado-de-una-instructora.dc.html` | C01b8b · Crea tu cuenta · «¿Te invitó Daniela?» (código de una instructora) | 1 | Redibujado |
+| `C01b9-registrate-elige-el-pais.dc.html` | C01b9 · Crea tu cuenta · hoja «Elige el país» | 1 | Redibujado |
+| `C01c-revisa-tu-correo.dc.html` | C01c · Revisa tu correo (registro) · en reposo | 1 | Redibujado |
+| `C01c2-correo-ya-confirmado.dc.html` | C01c2 · Iniciar sesión · el correo ya estaba confirmado | 1 | Redibujado |
+| `C01c3-revisa-tu-correo-rebotado.dc.html` | C01c3 · Revisa tu correo · el correo rebotó | 1 | Redibujado |
+| `C01c4-revisa-tu-correo-reenviado.dc.html` | C01c4 · Revisa tu correo · después de reenviar | 1 | Redibujado |
+| `C01c5-revisa-tu-correo-espera.dc.html` | C01c5 · Revisa tu correo · espera para reenviar | 1 | Redibujado |
+| `C01c6-revisa-tu-correo-error-al-reenviar.dc.html` | C01c6 · Revisa tu correo · no pudimos reenviar | 1 | Redibujado |
+| `C01c7-revisa-tu-correo-error-al-cancelar.dc.html` | C01c7 · Revisa tu correo · no pudimos cancelar el registro | 1 | Redibujado |
+| `C01e-iniciar-sesion-error.dc.html` | C01e · Iniciar sesión · correo o contraseña incorrectos | 1 | Redibujado |
+| `C01e2-iniciar-sesion-correo-sin-confirmar.dc.html` | C01e2 · Iniciar sesión · correo sin confirmar | 1 | Redibujado |
+| `C01f-iniciar-sesion-face-id.dc.html` | C01f · Iniciar sesión · apertura con Face ID (solo el logo y el aviso del sistema) | 1 | Redibujado |
 | `C01h-iniciar-sesion-hoja-con-logo.dc.html` | C01h · Iniciar sesión | 1 | Redibujado |
-| `C01k-correo-verificado.dc.html` | C01k · Correo verificado (enlace) | 2 | Pendiente |
-| `C01k2-no-pudimos-verificar-enlace.dc.html` | C01k2 Verificar enlace · falló la conexión (#3) | 2 | Pendiente |
-| `C01k3-enlace-ya-utilizado.dc.html` | C01k3 Verificar enlace · enlace ya utilizado (#3) | 2 | Pendiente |
-| `C01m-cambiar-correo.dc.html` | C01m · Cambiar correo (registro) | 2 | Pendiente |
-| `C01n-iniciar-sesion-cuenta-cerrada.dc.html` | C01n · Iniciar sesión · aviso de cuenta cerrada | 2 | Pendiente |
-| `C01o-revisa-tu-correo-opciones.dc.html` | C01o · Hoja «Opciones» | 2 | Pendiente |
-| `C01q-face-id-primer-inicio.dc.html` | C01q Primer inicio · solo la oferta de Face ID | 2 | Pendiente |
-| `C01r-guardar-contrasena-sin-biometria.dc.html` | C01r Excepción · Android sin huella: guardar contraseña | 2 | Pendiente |
-| `C01t-iniciar-sesion-demasiados-intentos.dc.html` | C01t · Iniciar sesión · demasiados intentos | 2 | Pendiente |
-| `C01v-registro-vencio.dc.html` | C01v · El registro venció | 2 | Pendiente |
+| `C01k-correo-verificado.dc.html` | C01k · Correo verificado (enlace) | 1 | Redibujado |
+| `C01k0-verificando-correo.dc.html` | C01k0 · Verificar enlace · cargando | 1 | Redibujado |
+| `C01k2-no-pudimos-verificar-enlace.dc.html` | C01k2 · Verificar enlace · falló la conexión | 1 | Redibujado |
+| `C01k3-enlace-ya-utilizado.dc.html` | C01k3 · Verificar enlace · enlace ya utilizado | 1 | Redibujado |
+| `C01k4-enlace-no-valido.dc.html` | C01k4 · Verificar enlace · enlace vencido en el primer uso | 1 | Redibujado |
+| `C01m-cambiar-correo.dc.html` | C01m · Cambiar correo (registro) | 1 | Redibujado |
+| `C01m2-cambiar-correo-no-valido.dc.html` | C01m2 · Cambiar correo · correo no válido | 1 | Redibujado |
+| `C01m3-cambiar-correo-error-del-servidor.dc.html` | C01m3 · Cambiar correo · no pudimos cambiarlo | 1 | Redibujado |
+| `C01m4-cambiar-correo-demasiadas-solicitudes.dc.html` | C01m4 · Cambiar correo · demasiadas solicitudes | 1 | Redibujado |
+| `C01n-iniciar-sesion-cuenta-cerrada.dc.html` | C01n · Iniciar sesión · aviso de cuenta cerrada | 1 | Redibujado |
+| `C01o-revisa-tu-correo-opciones.dc.html` | C01o · Hoja «Opciones» | 1 | Redibujado |
+| `C01q-face-id-primer-inicio.dc.html` | C01q · Primer inicio · solo la oferta de Face ID | 1 | Redibujado |
+| `C01r-guardar-contrasena-sin-biometria.dc.html` | C01r · Excepción · Android sin huella: guardar contraseña | 1 | Redibujado |
+| `C01t-iniciar-sesion-demasiados-intentos.dc.html` | C01t · Iniciar sesión · demasiados intentos | 1 | Redibujado |
+| `C01v-registro-vencio.dc.html` | C01v · El registro venció | 1 | Redibujado |
 | `C01w-bienvenida-biometrica.dc.html` | C01w · Bienvenida con Face ID | 1 | Redibujado |
 | `C01w2-bienvenida-biometrica-android.dc.html` | C01w2 · Bienvenida con huella (Android) | 1 | Redibujado |
-| `C01x-cancelar-registro.dc.html` | C01x · Hoja «¿Cancelar tu registro?» | 2 | Pendiente |
+| `C01w3-bienvenida-biometrica-error.dc.html` | C01w3 · Bienvenida con Face ID · no pudimos entrar | 1 | Redibujado |
+| `C01x-cancelar-registro.dc.html` | C01x · Hoja «¿Cancelar tu registro?» | 1 | Redibujado |
 | `C02-inicio-con-plan.dc.html` | C02 · Inicio con plan y próxima clase | 1 | Redibujado |
-| `C02b-inicio-sin-plan.dc.html` | C02b · Inicio sin plan · accesos sin candado | 2 | Pendiente |
-| `C02c-inicio-pago-en-revision.dc.html` | C02c · Inicio · pago en revisión (sin plan) | 2 | Pendiente |
-| `C02c2-inicio-renovacion-en-revision.dc.html` | C02c2 · Inicio · renovación en revisión (con plan) | 2 | Pendiente |
-| `C02d-inicio-pago-rechazado.dc.html` | C02d · Inicio · pago rechazado (sin plan) | 2 | Pendiente |
-| `C02d2-inicio-renovacion-rechazada.dc.html` | C02d2 · Inicio · renovación rechazada (con plan) | 2 | Pendiente |
-| `C02e-inicio-plan-por-vencer.dc.html` | C02e · Inicio · plan por vencer | 2 | Pendiente |
-| `C02f-inicio-clase-de-invitada.dc.html` | C02f · Inicio · clase gratis de invitada | 2 | Pendiente |
-| `C02g-inicio-plan-congelado.dc.html` | C02g · Inicio · plan congelado | 2 | Pendiente |
-| `C02h-inicio-agrega-tu-celular.dc.html` | C02h · Inicio · hoja «Agrega tu celular» | 2 | Pendiente |
-| `C02i-inicio-cargando-error.dc.html` | C02i · Inicio · cargando, error y sin conexión | 2 | Pendiente |
-| `C02j-inicio-codigo-no-activo.dc.html` | C02j Inicio · el código de la amiga no está activo | 2 | Pendiente |
+| `C02b-inicio-sin-plan.dc.html` | C02b · Inicio sin plan · accesos sin candado | 1 | Redibujado |
+| `C02b2-inicio-sin-plan-evaluacion-reservada.dc.html` | C02b2 · Inicio sin plan · evaluación ya reservada | 1 | Redibujado |
+| `C02c-inicio-pago-en-revision.dc.html` | C02c · Inicio · pago en revisión (sin plan) | 1 | Redibujado |
+| `C02c2-inicio-renovacion-en-revision.dc.html` | C02c2 · Inicio · renovación en revisión (con plan) | 1 | Redibujado |
+| `C02d-inicio-pago-rechazado.dc.html` | C02d · Inicio · pago rechazado (sin plan) | 1 | Redibujado |
+| `C02d2-inicio-renovacion-rechazada.dc.html` | C02d2 · Inicio · renovación rechazada (con plan) | 1 | Redibujado |
+| `C02d3-inicio-pago-rechazado-error.dc.html` | C02d3 · Inicio · pago rechazado · no se pudo iniciar el nuevo pago | 1 | Redibujado |
+| `C02e-inicio-plan-por-vencer.dc.html` | C02e · Inicio · plan por vencer | 1 | Redibujado |
+| `C02f-inicio-clase-de-invitada.dc.html` | C02f · Inicio · clase gratis de invitada | 1 | Redibujado |
+| `C02f2-inicio-clase-de-invitada-usada.dc.html` | C02f2 · Inicio · clase de invitada usada, sin plan | 1 | Redibujado |
+| `C02f3-inicio-invitada-con-plan-por-empezar.dc.html` | C02f3 · Inicio · clase de invitada usada y plan por empezar | 1 | Redibujado |
+| `C02g-inicio-plan-congelado.dc.html` | C02g · Inicio · plan congelado | 1 | Redibujado |
+| `C02h-inicio-agrega-tu-celular.dc.html` | C02h · Inicio · hoja «Agrega tu celular» | 1 | Redibujado |
+| `C02h2-inicio-revisa-tu-celular.dc.html` | C02h2 · Inicio · hoja «Revisa tu celular» · el número guardado no es un celular | 1 | Redibujado |
+| `C02h3-inicio-celular-error-al-guardar.dc.html` | C02h3 · Inicio · hoja «Agrega tu celular» · no se pudo guardar | 1 | Redibujado |
+| `C02h4-inicio-celular-guardado.dc.html` | C02h4 · Inicio · aviso «Celular guardado» | 1 | Redibujado |
+| `C02i-inicio-cargando-error.dc.html` | C02i · Inicio · cargando | 1 | Redibujado |
+| `C02i2-inicio-error.dc.html` | C02i2 · Inicio · error al cargar | 1 | Redibujado |
+| `C02i3-inicio-sin-conexion.dc.html` | C02i3 · Inicio · sin conexión, con lo último guardado | 1 | Redibujado |
+| `C02j-inicio-codigo-no-activo.dc.html` | C02j · Inicio · el código de la amiga no está activo | 1 | Redibujado |
+| `C02k-inicio-oferta-de-huella.dc.html` | C02k · Inicio · hoja que ofrece la huella (Android) | 1 | Redibujado |
+| `C02l-inicio-biometria-activada.dc.html` | C02l · Inicio · aviso «entras con Face ID» (en Android dice «con tu huella») | 1 | Redibujado |
+| `C02m-inicio-semana-usada.dc.html` | C02m · Inicio · clases de la semana ya usadas | 1 | Redibujado |
 | `C02p-inicio-con-promociones.dc.html` | C02p · Inicio con promociones | 1 | Redibujado |
-| `C02s-inicio-con-plan-abajo.dc.html` | C02s · Inicio con plan · desplazado hasta abajo | 2 | Pendiente |
+| `C02p2-inicio-promociones-cargando.dc.html` | C02p2 · Inicio · promociones cargando | 1 | Redibujado |
+| `C02s-inicio-con-plan-abajo.dc.html` | C02s · Inicio con plan, sin promoción · hasta abajo | 1 | Redibujado |
+| `C02z-recuperacion-algo-salio-mal.dc.html` | C02z · Cualquier pestaña · «Algo salió mal» | 1 | Redibujado |
 | `C03-reservar.dc.html` | C03 · Reservar | 1 | Redibujado |
 | `C03a-reservar-cargando-error.dc.html` | C03a · Reservar · cargando y error | 3 | Pendiente |
 | `C03b-reservar-filtro-vacio.dc.html` | C03b · Reservar · filtro sin clases | 3 | Pendiente |
@@ -160,19 +196,30 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `C18l-perfil-cerrar-sesion.dc.html` | C18l · Hoja «¿Cerrar sesión?» | 5 | Pendiente |
 | `C18s-perfil-abajo.dc.html` | C18s · Perfil · desplazado hasta abajo | 5 | Pendiente |
 | `C18t-perfil-contrasena-actualizada.dc.html` | C18t · Perfil · contraseña actualizada | 5 | Pendiente |
-| `C19-notificaciones.dc.html` | C19 · Notificaciones | 2 | Pendiente |
-| `C19b-notificaciones-vacio.dc.html` | C19b · Notificaciones vacío (permiso apagado) | 2 | Pendiente |
-| `C19c-notificaciones-deslizar.dc.html` | C19c Notificaciones · deslizar para borrar | 2 | Pendiente |
-| `C19d-notificaciones-deshacer.dc.html` | C19d Notificaciones · borrada, con Deshacer | 2 | Pendiente |
-| `C20-recuperar-contrasena.dc.html` | C20 · Recuperar contraseña | 2 | Pendiente |
-| `C20b-recuperar-enviado.dc.html` | C20b · Recuperar contraseña · enviado | 2 | Pendiente |
-| `C20l-recuperar-limite.dc.html` | C20l · Recuperar contraseña · demasiadas solicitudes | 2 | Pendiente |
-| `C21-crear-contrasena.dc.html` | C21 · Crea tu contraseña (activar cuenta) | 2 | Pendiente |
-| `C21b-cuenta-activada.dc.html` | C21b · Tu cuenta está activa | 2 | Pendiente |
-| `C21c-enlace-vencido.dc.html` | C21c · Este enlace ya no es válido | 2 | Pendiente |
-| `C21d-invitacion-eliminada.dc.html` | C21d · Esta invitación ya no está activa | 2 | Pendiente |
-| `C21e-enlace-vencido-restablecer.dc.html` | C21e · Este enlace ya no es válido (restablecer) | 2 | Pendiente |
-| `C21r-crear-contrasena-nueva.dc.html` | C21r · Crea una contraseña nueva (restablecer) | 2 | Pendiente |
+| `C19-notificaciones.dc.html` | C19 · Notificaciones | 1 | Redibujado |
+| `C19b-notificaciones-vacio.dc.html` | C19b · Notificaciones vacío (permiso apagado) | 1 | Redibujado |
+| `C19c-notificaciones-deslizar.dc.html` | C19c · Notificaciones · deslizar para borrar | 1 | Redibujado |
+| `C19d-notificaciones-deshacer.dc.html` | C19d · Notificaciones · borrada, con Deshacer | 1 | Redibujado |
+| `C19e-notificaciones-cargando.dc.html` | C19e · Notificaciones · cargando | 1 | Redibujado |
+| `C19f-notificaciones-error.dc.html` | C19f · Notificaciones · error al cargar | 1 | Redibujado |
+| `C19g-notificaciones-vacio-con-permiso.dc.html` | C19g · Notificaciones vacío (permiso activado) | 1 | Redibujado |
+| `C19h-notificaciones-lista-permiso-apagado.dc.html` | C19h · Notificaciones · lista con el permiso desactivado | 1 | Redibujado |
+| `C19i-notificaciones-solo-leidas.dc.html` | C19i · Notificaciones · solo leídas, una sin acción | 1 | Redibujado |
+| `C20-recuperar-contrasena.dc.html` | C20 · Recuperar contraseña | 1 | Redibujado |
+| `C20a-recuperar-correo-no-valido.dc.html` | C20a · Recuperar contraseña · correo no válido | 1 | Redibujado |
+| `C20b-recuperar-enviado.dc.html` | C20b · Recuperar contraseña · enviado | 1 | Redibujado |
+| `C20c-recuperar-error-del-servidor.dc.html` | C20c · Recuperar contraseña · no pudimos enviar el enlace | 1 | Redibujado |
+| `C20l-recuperar-limite.dc.html` | C20l · Recuperar contraseña · demasiadas solicitudes | 1 | Redibujado |
+| `C21-crear-contrasena.dc.html` | C21 · Crea tu contraseña (activar cuenta) | 1 | Redibujado |
+| `C21a-comprobando-enlace.dc.html` | C21a · Enlace de contraseña · comprobando el enlace | 1 | Redibujado |
+| `C21b-cuenta-activada.dc.html` | C21b · Tu cuenta está activa | 1 | Redibujado |
+| `C21c-enlace-vencido.dc.html` | C21c · Este enlace ya no es válido | 1 | Redibujado |
+| `C21d-invitacion-eliminada.dc.html` | C21d · Esta invitación ya no está activa | 1 | Redibujado |
+| `C21e-enlace-vencido-restablecer.dc.html` | C21e · Este enlace ya no es válido (restablecer) | 1 | Redibujado |
+| `C21f-crear-contrasena-campos-por-revisar.dc.html` | C21f · Crea tu contraseña · campos por revisar | 1 | Redibujado |
+| `C21g-crear-contrasena-nueva-no-coinciden.dc.html` | C21g · Crea una contraseña nueva · las contraseñas no coinciden | 1 | Redibujado |
+| `C21h-crear-contrasena-error-del-servidor.dc.html` | C21h · Crea tu contraseña · no pudimos guardarla | 1 | Redibujado |
+| `C21r-crear-contrasena-nueva.dc.html` | C21r · Crea una contraseña nueva (restablecer) | 1 | Redibujado |
 | `C22-editar-perfil.dc.html` | C22 · Editar perfil | 5 | Pendiente |
 | `C22b-editar-perfil-errores-y-correo.dc.html` | C22b · Editar perfil · errores y cambio de correo pendiente | 5 | Pendiente |
 | `C22c-editar-perfil-foto-nueva.dc.html` | C22c Editar perfil · foto nueva al instante | 5 | Pendiente |
@@ -185,66 +232,69 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `C25c-enviar-comentarios-falta-tipo.dc.html` | C25c Envíanos tu opinión · falta el tipo | 5 | Pendiente |
 | `C25d-enviar-comentarios-teclado.dc.html` | C25d Envíanos tu opinión · teclado abierto | 5 | Pendiente |
 | `C25e-enviar-comentarios-limite.dc.html` | C25e · Envíanos tu opinión · límite del día | 5 | Pendiente |
-| `C26-cambio-de-correo-enlace.dc.html` | C26 · Enlace de cambio de correo | 2 | Pendiente |
-| `CP-permiso-notificaciones.dc.html` | CP · Hoja «No te pierdas ninguna clase» | 2 | Pendiente |
-| `CW01-invitacion-web.dc.html` | CW01 Enlace · iPhone sin la app: copiar y abrir App Store | 2 | Pendiente |
-| `CW01b-invitacion-android.dc.html` | CW01b Enlace · Android sin página: directo a Google Play | 2 | Pendiente |
-| `CW01c-invitacion-computadora.dc.html` | CW01c Enlace · computadora u otro equipo: las dos tiendas | 2 | Pendiente |
+| `C26-cambio-de-correo-enlace.dc.html` | C26 · Enlace de cambio de correo | 1 | Redibujado |
+| `CP-permiso-notificaciones.dc.html` | CP · Hoja «No te pierdas ninguna clase» | 1 | Redibujado |
+| `CW01-invitacion-web.dc.html` | CW01 · Enlace · iPhone sin la app: copiar y abrir App Store | 1 | Redibujado |
+| `CW01b-invitacion-android.dc.html` | CW01b · Enlace · Android sin página: directo a Google Play | 1 | Redibujado |
+| `CW01c-invitacion-computadora.dc.html` | CW01c · Enlace · computadora u otro equipo: las dos tiendas | 1 | Redibujado |
+| `CW01d-invitacion-web-sin-clase-gratis.dc.html` | CW01d · Enlace · iPhone: código que no da clase gratis | 1 | Redibujado |
+| `CW01e-invitacion-web-codigo-desconocido.dc.html` | CW01e · Enlace · iPhone: código desconocido | 1 | Redibujado |
+| `CW01f-invitacion-computadora-codigo-desconocido.dc.html` | CW01f · Enlace · computadora: código desconocido | 1 | Redibujado |
 
-## Estados del inventario (2 de 265 dibujados)
+## Estados del inventario (48 de 265 dibujados)
 
 El texto y la ruta del código de cada estado están en `docs/design/missing-boards-2026-11.md`, misma sección y número.
 
 | Id | Pantalla | Estado | Lote | Tablero |
 |---|---|---|---|---|
-| CP-A-1 | Iniciar sesión (hoja con logo) | Apertura con clave biométrica: se muestra el aviso del sistema, solo el logo sobre la banda, sin hoja | 2 | Pendiente |
+| CP-A-1 | Iniciar sesión (hoja con logo) | Apertura con clave biométrica: se muestra el aviso del sistema, solo el logo sobre la banda, sin hoja | 2 | `C01f-iniciar-sesion-face-id.dc.html` |
 | CP-A-2 | Iniciar sesión (hoja con logo) | Bienvenida biométrica en iOS: hoja sin formulario | 2 | `C01w-bienvenida-biometrica.dc.html` |
 | CP-A-3 | Iniciar sesión (hoja con logo) | Bienvenida biométrica en Android: ícono de huella y nota adicional | 2 | `C01w2-bienvenida-biometrica-android.dc.html` |
-| CP-A-4 | Iniciar sesión (hoja con logo) | Bienvenida biométrica con el aviso de error de desbloqueo sobre el botón | 2 | Pendiente |
-| CP-A-5 | Iniciar sesión (hoja con logo) | Validación de campos al tocar «Iniciar sesión» con campos incorrectos o vacíos | 2 | Pendiente |
-| CP-A-6 | Inicio (tras el primer inicio de sesión) | Hoja que ofrece la huella en Android (ícono de huella) | 2 | Pendiente |
-| CP-A-7 | Inicio (tras aceptar la oferta) | Aviso breve sobre la barra de pestañas, biometría activada (texto de iOS; en Android cambian solo las palabras) | 2 | Pendiente |
-| CP-A-8 | Crea tu cuenta | Todos los errores de campo a la vez (C01b2 dibuja solo nombre, correo, celular y código) | 2 | Pendiente |
-| CP-A-9 | Crea tu cuenta | Contraseñas que no coinciden | 2 | Pendiente |
-| CP-A-10 | Crea tu cuenta | Celular que no es un número móvil del país elegido | 2 | Pendiente |
-| CP-A-11 | Crea tu cuenta | Aviso de error del servidor sobre el formulario | 2 | Pendiente |
-| CP-A-12 | Crea tu cuenta | Límite de solicitudes: aviso de espera con cuenta regresiva, «Crear cuenta» desactivado | 2 | Pendiente |
-| CP-A-13 | Crea tu cuenta | Código válido de una instructora: «Una instructora» marcada, demás opciones bloqueadas | 2 | Pendiente |
-| CP-A-14 | Crea tu cuenta | Hoja del portapapeles con el código de una instructora (sin clase gratis) | 2 | Pendiente |
-| CP-A-15 | Crea tu cuenta → Celular | Hoja para elegir país (también se abre desde «Agrega tu celular») | 2 | Pendiente |
-| CP-A-16 | Revisa tu correo (registro) | Estado en reposo: reenvío disponible, sin cuenta regresiva | 2 | Pendiente |
-| CP-A-17 | Revisa tu correo (registro) | Después de reenviar: recuadro de confirmación | 2 | Pendiente |
-| CP-A-18 | Revisa tu correo (registro) | Espera por el servidor: cuenta regresiva en el botón junto con el aviso de espera | 2 | Pendiente |
-| CP-A-19 | Revisa tu correo (registro) | Error en la solicitud (al reenviar o al cancelar) | 2 | Pendiente |
-| CP-A-20 | Cambiar correo (registro) | Correo no válido | 2 | Pendiente |
-| CP-A-21 | Cambiar correo (registro) | Error del servidor | 2 | Pendiente |
-| CP-A-22 | Cambiar correo (registro) | Límite de solicitudes: aviso de espera, «Enviar enlace» desactivado | 2 | Pendiente |
-| CP-A-23 | Verificar enlace de correo | Cargando, sin botones | 2 | Pendiente |
-| CP-A-24 | Verificar enlace de correo | Enlace vencido en el primer uso | 2 | Pendiente |
-| CP-A-25 | Recuperar contraseña | Correo no válido | 2 | Pendiente |
-| CP-A-26 | Recuperar contraseña | Error del servidor | 2 | Pendiente |
-| CP-A-27 | Enlace de contraseña (activar / restablecer) | Cargando mientras se comprueba el enlace | 2 | Pendiente |
-| CP-A-28 | Crea tu contraseña / Crea una contraseña nueva | Errores de campo al tocar el botón | 2 | Pendiente |
-| CP-A-29 | Crea tu contraseña / Crea una contraseña nueva | Aviso de error del servidor | 2 | Pendiente |
-| CP-A-30 | Inicio | Clase de invitada ya usada, sin plan comprado | 2 | Pendiente |
-| CP-A-31 | Inicio | Clase de invitada usada y plan ya comprado que empieza más adelante | 2 | Pendiente |
-| CP-A-32 | Inicio | Fila del plan con las clases de la semana ya usadas | 2 | Pendiente |
-| CP-A-33 | Inicio | Sin plan y con evaluación ya reservada: cambia la nota de la fila | 2 | Pendiente |
-| CP-A-34 | Inicio | Pago rechazado, falló «Subir otro comprobante»: tarjeta blanca de error debajo del aviso | 2 | Pendiente |
-| CP-A-35 | Inicio | Promociones cargando: tarjeta de relleno (imagen gris, dos barras) | 2 | Pendiente |
-| CP-A-36 | Inicio | Con plan y sin promoción: el carrusel no aparece | 2 | Pendiente |
-| CP-A-37 | Inicio · hoja de celular | El número guardado no es un celular válido | 2 | Pendiente |
-| CP-A-38 | Inicio · hoja de celular | Error en el campo y error al guardar | 2 | Pendiente |
-| CP-A-39 | Inicio | Aviso breve después de guardar el celular | 2 | Pendiente |
-| CP-A-40 | Notificaciones | Cargando | 2 | Pendiente |
-| CP-A-41 | Notificaciones | Error al cargar | 2 | Pendiente |
-| CP-A-42 | Notificaciones | Vacía con permiso activado (sin el aviso de «desactivadas») | 2 | Pendiente |
-| CP-A-43 | Notificaciones | Lista con permiso desactivado: aviso sobre «Nuevas» | 2 | Pendiente |
-| CP-A-44 | Notificaciones | Solo avisos leídos: sin «Marcar leídas», solo «Anteriores»; una fila sin enlace de acción | 2 | Pendiente |
-| CP-A-45 | Cualquier pantalla (dentro de las pestañas) | Pantalla de recuperación por error al mostrar | 2 | Pendiente |
-| CP-A-46 | Enlace de invitación (web, iPhone) | Código que no da clase gratis (de una instructora o de un anfitrión inactivo) | 2 | Pendiente |
-| CP-A-47 | Enlace de invitación (web, iPhone) | Código desconocido: sin bloque de código | 2 | Pendiente |
-| CP-A-48 | Enlace de invitación (web, computadora) | Código desconocido: sin bloque de código, ambas tiendas | 2 | Pendiente |
+| CP-A-4 | Iniciar sesión (hoja con logo) | Bienvenida biométrica con el aviso de error de desbloqueo sobre el botón | 2 | `C01w3-bienvenida-biometrica-error.dc.html` |
+| CP-A-5 | Iniciar sesión (hoja con logo) | Validación de campos al tocar «Iniciar sesión» con campos incorrectos o vacíos | 2 | `C01a-iniciar-sesion-campos-por-revisar.dc.html` |
+| CP-A-6 | Inicio (tras el primer inicio de sesión) | Hoja que ofrece la huella en Android (ícono de huella) | 2 | `C02k-inicio-oferta-de-huella.dc.html` |
+| CP-A-7 | Inicio (tras aceptar la oferta) | Aviso breve sobre la barra de pestañas, biometría activada (texto de iOS; en Android cambian solo las palabras) | 2 | `C02l-inicio-biometria-activada.dc.html` |
+| CP-A-8 | Crea tu cuenta | Todos los errores de campo a la vez (C01b2 dibuja solo nombre, correo, celular y código) | 2 | `C01b2b-registrate-todos-los-errores-final.dc.html` |
+| CP-A-9 | Crea tu cuenta | Contraseñas que no coinciden | 2 | `C01b2d-registrate-contrasenas-no-coinciden.dc.html` |
+| CP-A-10 | Crea tu cuenta | Celular que no es un número móvil del país elegido | 2 | `C01b2e-registrate-celular-no-valido.dc.html` |
+| CP-A-11 | Crea tu cuenta | Aviso de error del servidor sobre el formulario | 2 | `C01b2f-registrate-error-del-servidor.dc.html` |
+| CP-A-12 | Crea tu cuenta | Límite de solicitudes: aviso de espera con cuenta regresiva, «Crear cuenta» desactivado | 2 | `C01b2h-registrate-demasiadas-solicitudes-final.dc.html` |
+| CP-A-13 | Crea tu cuenta | Código válido de una instructora: «Una instructora» marcada, demás opciones bloqueadas | 2 | `C01b5b-registrate-codigo-de-una-instructora.dc.html` |
+| CP-A-14 | Crea tu cuenta | Hoja del portapapeles con el código de una instructora (sin clase gratis) | 2 | `C01b8b-codigo-copiado-de-una-instructora.dc.html` |
+| CP-A-15 | Crea tu cuenta → Celular | Hoja para elegir país (también se abre desde «Agrega tu celular») | 2 | `C01b9-registrate-elige-el-pais.dc.html` |
+| CP-A-16 | Revisa tu correo (registro) | Estado en reposo: reenvío disponible, sin cuenta regresiva | 2 | `C01c-revisa-tu-correo.dc.html` |
+| CP-A-17 | Revisa tu correo (registro) | Después de reenviar: recuadro de confirmación | 2 | `C01c4-revisa-tu-correo-reenviado.dc.html` |
+| CP-A-18 | Revisa tu correo (registro) | Espera por el servidor: cuenta regresiva en el botón junto con el aviso de espera | 2 | `C01c5-revisa-tu-correo-espera.dc.html` |
+| CP-A-19 | Revisa tu correo (registro) | Error en la solicitud (al reenviar o al cancelar) | 2 | `C01c7-revisa-tu-correo-error-al-cancelar.dc.html` |
+| CP-A-20 | Cambiar correo (registro) | Correo no válido | 2 | `C01m2-cambiar-correo-no-valido.dc.html` |
+| CP-A-21 | Cambiar correo (registro) | Error del servidor | 2 | `C01m3-cambiar-correo-error-del-servidor.dc.html` |
+| CP-A-22 | Cambiar correo (registro) | Límite de solicitudes: aviso de espera, «Enviar enlace» desactivado | 2 | `C01m4-cambiar-correo-demasiadas-solicitudes.dc.html` |
+| CP-A-23 | Verificar enlace de correo | Cargando, sin botones | 2 | `C01k0-verificando-correo.dc.html` |
+| CP-A-24 | Verificar enlace de correo | Enlace vencido en el primer uso | 2 | `C01k4-enlace-no-valido.dc.html` |
+| CP-A-25 | Recuperar contraseña | Correo no válido | 2 | `C20a-recuperar-correo-no-valido.dc.html` |
+| CP-A-26 | Recuperar contraseña | Error del servidor | 2 | `C20c-recuperar-error-del-servidor.dc.html` |
+| CP-A-27 | Enlace de contraseña (activar / restablecer) | Cargando mientras se comprueba el enlace | 2 | `C21a-comprobando-enlace.dc.html` |
+| CP-A-28 | Crea tu contraseña / Crea una contraseña nueva | Errores de campo al tocar el botón | 2 | `C21g-crear-contrasena-nueva-no-coinciden.dc.html` |
+| CP-A-29 | Crea tu contraseña / Crea una contraseña nueva | Aviso de error del servidor | 2 | `C21h-crear-contrasena-error-del-servidor.dc.html` |
+| CP-A-30 | Inicio | Clase de invitada ya usada, sin plan comprado | 2 | `C02f2-inicio-clase-de-invitada-usada.dc.html` |
+| CP-A-31 | Inicio | Clase de invitada usada y plan ya comprado que empieza más adelante | 2 | `C02f3-inicio-invitada-con-plan-por-empezar.dc.html` |
+| CP-A-32 | Inicio | Fila del plan con las clases de la semana ya usadas | 2 | `C02m-inicio-semana-usada.dc.html` |
+| CP-A-33 | Inicio | Sin plan y con evaluación ya reservada: cambia la nota de la fila | 2 | `C02b2-inicio-sin-plan-evaluacion-reservada.dc.html` |
+| CP-A-34 | Inicio | Pago rechazado, falló «Subir otro comprobante»: tarjeta blanca de error debajo del aviso | 2 | `C02d3-inicio-pago-rechazado-error.dc.html` |
+| CP-A-35 | Inicio | Promociones cargando: tarjeta de relleno (imagen gris, dos barras) | 2 | `C02p2-inicio-promociones-cargando.dc.html` |
+| CP-A-36 | Inicio | Con plan y sin promoción: el carrusel no aparece | 2 | `C02s-inicio-con-plan-abajo.dc.html` |
+| CP-A-37 | Inicio · hoja de celular | El número guardado no es un celular válido | 2 | `C02h2-inicio-revisa-tu-celular.dc.html` |
+| CP-A-38 | Inicio · hoja de celular | Error en el campo y error al guardar | 2 | `C02h3-inicio-celular-error-al-guardar.dc.html` |
+| CP-A-39 | Inicio | Aviso breve después de guardar el celular | 2 | `C02h4-inicio-celular-guardado.dc.html` |
+| CP-A-40 | Notificaciones | Cargando | 2 | `C19e-notificaciones-cargando.dc.html` |
+| CP-A-41 | Notificaciones | Error al cargar | 2 | `C19f-notificaciones-error.dc.html` |
+| CP-A-42 | Notificaciones | Vacía con permiso activado (sin el aviso de «desactivadas») | 2 | `C19g-notificaciones-vacio-con-permiso.dc.html` |
+| CP-A-43 | Notificaciones | Lista con permiso desactivado: aviso sobre «Nuevas» | 2 | `C19h-notificaciones-lista-permiso-apagado.dc.html` |
+| CP-A-44 | Notificaciones | Solo avisos leídos: sin «Marcar leídas», solo «Anteriores»; una fila sin enlace de acción | 2 | `C19i-notificaciones-solo-leidas.dc.html` |
+| CP-A-45 | Cualquier pantalla (dentro de las pestañas) | Pantalla de recuperación por error al mostrar | 2 | `C02z-recuperacion-algo-salio-mal.dc.html` |
+| CP-A-46 | Enlace de invitación (web, iPhone) | Código que no da clase gratis (de una instructora o de un anfitrión inactivo) | 2 | `CW01d-invitacion-web-sin-clase-gratis.dc.html` |
+| CP-A-47 | Enlace de invitación (web, iPhone) | Código desconocido: sin bloque de código | 2 | `CW01e-invitacion-web-codigo-desconocido.dc.html` |
+| CP-A-48 | Enlace de invitación (web, computadora) | Código desconocido: sin bloque de código, ambas tiendas | 2 | `CW01f-invitacion-computadora-codigo-desconocido.dc.html` |
 | CP-B-1 | Reservar | Estudio con una sola sucursal: cápsula fija, con ícono de ubicación, sin flecha, no se puede tocar | 3 | Pendiente |
 | CP-B-2 | Reservar | Leyenda bajo los días cuando la tira incluye días congelados y se elige otro día (reservable); candados en los días congelados | 3 | Pendiente |
 | CP-B-3 | Reservar | Se elige un día posterior en «Elige otra fecha»: el último día de la tira muestra el número de ese día, seleccionado, en lugar de «Otra» | 3 | Pendiente |
