@@ -52,5 +52,5 @@ module.exports = [
   board('02T-inicio.dc.html', '02T Inicio (Tablet).dc.html', '02T · Inicio', inicio),
   board('03T-reservar.dc.html', '03T Reservar (Tablet).dc.html', '03T · Reservar con el detalle al lado', reservar),
   board('05T-mis-reservas.dc.html', '05T Mis Reservas (Tablet).dc.html', '05T · Mis reservas', reservas),
-  board('18T-perfil.dc.html', '18T Perfil (Tablet).dc.html', '18T · Perfil', perfil),
+  { ...board('18T-perfil.dc.html', '18T Perfil (Tablet).dc.html', '18T · Perfil', perfil), covers: ['CT-A-1'] },
 ];

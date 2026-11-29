@@ -62,7 +62,7 @@ module.exports = [
   board(F.reservas, 'C05 · Mis reservas', reservas, 'Referencia · clientas'),
   board(F.perfil, 'C18 · Perfil', perfil, 'Referencia · clientas'),
   board(F.login, 'C01h · Iniciar sesión', login, 'Referencia · clientas'),
-  board(F.bio, 'C01w · Bienvenida con Face ID', bio('face', 'Entrar con Face ID'), 'Referencia · clientas'),
-  board(F.bioAndroid, 'C01w2 · Bienvenida con huella (Android)', bio('huella', 'Entrar con tu huella', '«Usar otra cuenta» quita la huella de este celular.'), 'Referencia · clientas'),
+  { ...board(F.bio, 'C01w · Bienvenida con Face ID', bio('face', 'Entrar con Face ID'), 'Referencia · clientas'), covers: ['CP-A-2'] },
+  { ...board(F.bioAndroid, 'C01w2 · Bienvenida con huella (Android)', bio('huella', 'Entrar con tu huella', '«Usar otra cuenta» quita la huella de este celular.'), 'Referencia · clientas'), covers: ['CP-A-3'] },
 ];
 module.exports.F = F;
