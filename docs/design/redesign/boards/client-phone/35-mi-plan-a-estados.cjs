@@ -21,8 +21,10 @@ const VENCIDO = { name: 'Último plan · 8 clases', of: 8, line: 'Venció el mi�
 const vencidoPlan = (note) => miPlan([vencido(VENCIDO), detalles([['Empezó', 'mar 27 oct'], ['Venció', 'mié 25 nov']]), comprar(note)]);
 
 // --- Clase de invitada (guest-pass-copy.ts): the pass is the main card, never a plan with 0 classes ---
+// A pass lasts 30 days (open-guest-pass.ts: the guest plan's durationDays); once she buys a plan the pass ends the day before it
+// starts (prisma-start-date-allocation.ts), so C12k3 ends on dom 29 nov.
 const invitadaLibre = miPlan([invitada({ title: 'Tu clase gratis de invitada', note: 'Úsala antes del vie 25 dic' }), detalles([['Empezó', 'jue 26 nov'], ['Vence', 'vie 25 dic']]), comprar()]);
-const invitadaUsada = miPlan([invitada({ title: 'Clase de invitada usada', note: 'mié 25, 10:00', icon: 'clock' }), detalles([['Empezó', 'lun 23 nov'], ['Vence', 'dom 29 nov']]), comprar()]);
+const invitadaUsada = miPlan([invitada({ title: 'Clase de invitada usada', note: 'mié 25, 10:00', icon: 'clock' }), detalles([['Empezó', 'lun 23 nov'], ['Vence', 'mar 22 dic']]), comprar()]);
 // With a plan bought, that plan takes the card; the notice says it is paid; no renewing, no freezing, no purchase.
 const invitadaConPlan = miPlan([invitada({ ey: 'Tu plan · Trimestral 36 clases', title: 'Empieza el lun 30 nov', note: 'Tu clase de invitada ya se usó.', icon: 'info' }), siguiente('lun 30 nov'),
   detalles([['Empezó', 'lun 23 nov'], ['Vence', 'dom 29 nov'], ['Siguiente plan', 'lun 30 nov']])]);
@@ -39,7 +41,7 @@ module.exports = [
   board('C12-mi-plan.dc.html', 'C12 · Mi plan · activo', miPlan(activo())),
   board('C12l-mi-plan-cargando.dc.html', 'C12l · Mi plan · cargando', cargando, ['CP-C-34']),
   board('C12l2-mi-plan-error.dc.html', 'C12l2 · Mi plan · error al cargar', error, ['CP-C-35']),
-  board('C12r-mi-plan-renovacion-con-descuento.dc.html', 'C12r · Mi plan · renovar manteniendo el descuento', miPlan(activo({ renew: 'Renueva antes del mié 24 feb y mantienes tu 15 % de descuento.' })), ['CP-C-36']),
+  board('C12r-mi-plan-renovacion-con-descuento.dc.html', 'C12r · Mi plan · renovar manteniendo el descuento (plazo: fin del plan + 7 días de gracia + 1)', miPlan(activo({ renew: 'Renueva antes del jue 4 mar y mantienes tu 15 % de descuento.' })), ['CP-C-36']),
   board('C12m-mi-plan-plan-de-menos-de-90-dias.dc.html', 'C12m · Mi plan · plan de menos de 90 días, sin «Tu plan»', corto, ['CP-C-37']),
   board('C12a-mi-plan-sin-plan.dc.html', 'C12a · Mi plan · sin plan', sinPlan),
   board('C12b-mi-plan-vencido.dc.html', 'C12b · Mi plan · vencido', vencidoPlan()),

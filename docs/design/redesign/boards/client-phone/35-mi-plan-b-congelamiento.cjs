@@ -25,7 +25,7 @@ const retirada = miPlan(activo(), { gap: 8, over: toast('Retiramos tu solicitud'
 module.exports = [
   board('C12c-mi-plan-congelamiento-en-revision.dc.html', 'C12c · Mi plan · congelamiento en revisión, abierto', enRevision()),
   board('C12c3-mi-plan-congelamiento-en-revision-cerrado.dc.html', 'C12c3 · Mi plan · congelamiento en revisión, tarjeta cerrada', enRevision({ open: false }), ['CP-C-41']),
-  board('C12c2-retirar-solicitud.dc.html', 'C12c2 · Mi plan · hoja «¿Retirar tu solicitud?»', enRevision({ open: false, over: sheet })),
+  board('C12c2-retirar-solicitud.dc.html', 'C12c2 · Mi plan · hoja «¿Retirar tu solicitud?»', enRevision({ over: sheet })),
   board('C12g-mi-plan-solicitud-retirada.dc.html', 'C12g · Mi plan · aviso «Retiramos tu solicitud»', retirada, ['CP-C-43']),
   board('C12g2-mi-plan-retiro-ya-decidido.dc.html', 'C12g2 · Mi plan · no se pudo retirar: la administración ya decidió', aprobado({ ...F.aprobado, open: false }, { error: 'La administración ya decidió tu solicitud. Mira cómo quedó.' }), ['CP-C-44']),
   board('C12g3-mi-plan-retiro-ya-no-en-revision.dc.html', 'C12g3 · Mi plan · no se pudo retirar: ya no está en revisión', enRevision({ open: false, error: 'Esta solicitud ya no está en revisión.' }), ['CP-C-45']),
