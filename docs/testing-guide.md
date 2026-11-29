@@ -62,7 +62,7 @@ numbered tests.
 | Calmer admin web pages | Horario's white blocks with one amber dot for a class short of Equipment and faint dashed cancelled classes, Inicio's «Por resolver» list first with grouped recommendations, and Sueldos' one card per person with its own «Aprobar Bs …» (Test 178) | Recommendations are grouped on the web only; the API still lists one per weekday and per Client |
 | Client app redesign picks | Inicio led by the next class with its free places and who else is coming by initials (C7), a payment in review or rejected and a coming Freeze as one block on top (C8, C1), the lock and the frozen-day card on Reservar (C1), the class detail as a block over a table (C4), Elige tu plan with the plan to renew on top (C3), Notificaciones with topics and links (C2), the evaluation appointment block with the next three turnos (C5), and registration's one summary and short errors (C6) (Test 186) | A Freeze needs a quarterly Plan, which the Test 5A fixtures lack, so C1 uses Carla on the walkthrough database; the attendee initials need an API from this branch (an older one leaves the places and circles out) |
 | Staff app redesign picks | The Trainer's week with classes per day and the next class with who is coming (E1), the roster before and during the class with «Vino» / «No vino» (E6), the statement as a «TOTAL» block whose concepts open by day (E2), «Mis pagos» for every paid role (E8), the Palo de rosa Plan, the role's actions and the Coordinator's WhatsApp, Llamar and Anotar contacto on the client file (E4), Registrar pago with large options, a day strip and the invoice switch (E3), the Nutritionist's next appointment with WhatsApp (E5), the Assistant's «Hoy» (E7), and the freeze review with a refusal reason (E9) (Test 187) | The client file's Pagos and Evaluaciones rows need staff endpoints not built yet; transfer receipts are not on the Assistant's Hoy because only the Administrator confirms them |
-| Rosa Emma in the apps        | Both apps on the approved Rosa Emma system: the 200 header band behind the status bar, the 600 hero, 500 blocks, white cards with the rosa shadow, the 600 tab pill, class-type bars, and the joined undated lines of an old Liquidación (Test 189) | The boards in `design/v3/cliente` and `design/v3/equipo` are the reference; a screen the boards never drew keeps the shared pieces' look |
+| Rosa Emma in the apps        | Both apps on the approved Rosa Emma system: the 200 header band behind the status bar, the 600 hero, 500 blocks, white cards with the rosa shadow, the 600 tab pill, class-type bars, and the joined undated lines of an old Liquidación (Test 189) | The boards in `design/client/phone` and `design/staff/phone` are the reference; a screen the boards never drew keeps the shared pieces' look |
 | Type scale in the apps       | Every text in both apps is one of the follow-up 285 styles: Lora 500 only for titles and figures, Work Sans for everything else, no text under 12 pt, small text only on white, 50 or 600, italic field examples, the same weight for a chosen chip or tab, text that grows with the phone up to 1.3 times (Test 191) | Text at the phone's largest accessibility sizes stops growing at 1.3 times by design |
 | Admin web round 2 | Insumos with one «Nuevo insumo» and «Retiro» · «Reposición» per row, Equipos' row links, compact phone cards for every list, pills only for exceptions, titles that match the menu, one date filter in Informes › Dinero, and a readable Simulador (Test 182) | Report summary tables (Totales por mes, Gastos por categoría, Proyección) keep their labelled cards at 420 px |
 | Resend a Client activation link from the admin web | Clientas › a pending Client's Resumen: the «Pendiente de activación» aviso with her link's expiry and «Reenviar enlace», the success line, and the server's wait after a second click (Test 26, step 3) | A self-registered Client still verifying her email shows the aviso without the link |
@@ -92,7 +92,7 @@ numbered tests.
 The design index ([`docs/design/prompts/README.md`](./design/prompts/README.md))
 names every screen; this table says which tests walk each one, so a screen
 can be found by its design name. Since Rosa Emma every Client and Staff
-screen's look is also walked by Test 189 against its board in `design/v3/`.
+screen's look is also walked by Test 189 against its board under `design/`.
 
 | Client app | Tests |
 | --- | --- |
@@ -8721,7 +8721,7 @@ D. **No cash sale over a pending front-desk QR (FIX-028, note 21).** As
 
 ## Test 124: the v2 Staff app (MOB-074)
 
-The staff app follows the approved boards in `design/v2/equipo` (follow-ups
+The staff app follows the approved boards in `design/staff/phone` (follow-ups
 225 and 226). Use the development fixtures (Test 3) and log in as each Staff
 Member in turn. Check on the iPhone 16 Pro and iPad Simulators and the Android
 emulator.
@@ -11803,7 +11803,7 @@ I. **E9 · The freeze review and a refusal reason.** The Test 5A fixtures
 
 ## Test 188: the admin web in Rosa Emma, and verification fixes W1, W2, W4 and W11
 
-Follow-up 284 and the boards in `design/v3/admin` (renders in
+Follow-up 284 and the boards in `design/web` (renders in
 `propuestas/v3/web/png/`). No migration. The admin roster gains two
 additive fields (`classNumber`, `founder`), so rebuild the API from the
 branch. Use a copy of `emma_vacia` (password «Password») or of the golden
@@ -11863,7 +11863,7 @@ grey, no other hue.
 ## Test 189: Rosa Emma in the Client and Staff apps
 
 The owner's approved redesign (2026-11-20, design follow-up 284; boards in
-`design/v3/cliente` and `design/v3/equipo`, system in `design/v3/sistema/`).
+`design/client/phone` and `design/staff/phone`, system in `design/system/`).
 JavaScript only: no migration, no API change, no native build. Use the Test 5A
 fixtures (password `emma-local-2026`), run the API, the worker and both Metro
 servers on your own ports, and walk the iPhone 16 Pro, the iPad Pro 11 and the
@@ -11917,7 +11917,7 @@ Follow-up 285 closed one type scale for the web and both apps: thirteen
 styles and four named variants. In the admin web each is a `tipo-*` class in
 `apps/admin-web/src/index.css` that carries family, size, weight,
 line-height, letter-spacing and case; `src/components/ui/typography.ts`
-describes the same scale for the tests. The boards in `design/v3/admin` are
+describes the same scale for the tests. The boards in `design/web` are
 the reference.
 
 A. **Automated.** From `apps/admin-web`:
@@ -11932,7 +11932,7 @@ A. **Automated.** From `apps/admin-web`:
    - `pnpm exec playwright test e2e/type-scale.spec.ts` (Test 31, item 22)
      measures every route and four open panels at 1440 and at 420 px with
      the rules of
-     `design/v3/sistema/revisor/revisar.cjs` and axe's `color-contrast`.
+     `design/system/revisor/revisar.cjs` and axe's `color-contrast`.
      Expected: 70 passed, every `type-audit` line «0 off the rules, 0
      contrast». On `main` before this change the same check counted 1021 of
      2341 texts off the rules and 2 contrast failures.
@@ -11961,8 +11961,8 @@ four named variants, the same names as the admin web. JavaScript only: no
 migration, no API change, no native build. Use the Test 5A fixtures (password
 `emma-local-2026`), run the API, the worker and both Metro servers on your own
 ports, and walk the iPhone 16 Pro, the iPad Pro 11 and the Android emulator
-with each screen next to its board in `design/v3/cliente` or
-`design/v3/equipo`.
+with each screen next to its board in `design/client/phone` or
+`design/staff/phone`.
 
 A. **Two families, one ink.** Titles and figures are Lora at one weight: the
    band title 30, a section, sheet or dialog title 24, a card or 600-block
@@ -12033,7 +12033,7 @@ The owner's Login (2026-11-21, design follow-up 288 option A) in both apps.
 JavaScript only: no migration, no API change, no native build. Run the API and
 both Metro servers on your own ports, sign out, and walk the iPhone 16 Pro,
 the iPad Pro 11 and the Android emulator next to
-`design/v2/propuestas-login/A-*.dc.html`.
+`design/client/phone/C01h-iniciar-sesion-hoja-con-logo.dc.html`, `design/staff/phone/E-A14.dc.html` and `design/staff/tablet/E-A14T-iniciar-sesion.dc.html`.
 
 A. **No empty half.** Login opens with the Rosa 200 band from the top edge
    down to the form, the studio's logo centred in it (the Staff app with
@@ -12149,7 +12149,7 @@ J. **Phones from PR #372.** A phone that turned biometrics on before this
 ## Test 196: the Client app on iPad and Android tablets (follow-up 289)
 
 The owner's tablet layouts for every Client screen (2026-11-24, boards
-`design/01T`–`25T`, `design/README.md` «Client app on tablet»). The app now
+`design/client/tablet/`, follow-up 289). The app now
 runs as a tablet app: `ios.supportsTablet` is on, the iPad turns to every
 orientation, and an Android tablet (shorter side 600 dp or more) lifts the
 manifest's portrait lock at launch through `expo-screen-orientation`. Phones
@@ -12969,7 +12969,7 @@ E. **A paid Plan comes before the Guest Pass (owner, 2026-11-28).** When a
 ## Test 213: app improvements for 1.3.1 (follow-up 294)
 
 The owner's picks after the TestFlight 1.3.0 walk (2026-11-28), drawn on the
-boards in `design/v3/cliente/` («Mejoras 1.3.1»). Use the iPhone 16 Pro and
+boards in `design/client/phone/` («Mejoras 1.3.1»). Use the iPhone 16 Pro and
 iPad Simulators and the Android emulator with the API on a fixtures copy
 (Test 5A). Item C needs the API from the same release.
 

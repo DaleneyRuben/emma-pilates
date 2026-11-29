@@ -5,7 +5,7 @@ import { collectTexts, findTypeProblems } from "./support/type-audit";
 
 /**
  * Follow-up 285: every text on every admin page keeps to the type scale
- * (the rules of design/v3/sistema/revisor/revisar.cjs) and passes axe's
+ * (the rules of design/system/revisor/revisar.cjs) and passes axe's
  * colour contrast, at 1440 and at 420 px.
  */
 const signedInRoutes = [

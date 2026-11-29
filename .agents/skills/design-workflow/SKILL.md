@@ -9,7 +9,7 @@ This workflow is independent of the design-generation tool or AI assistant being
 
 ## The one rule
 
-**Never modify anything under `design/`.** Not the `.dc.html` screens, not `Sistema de Diseño.dc.html`, and not `design/README.md`. They are exported generated artifacts.
+**Never modify anything under `design/`.** Not the `.dc.html` screens, not their `canvas.json`, and not the system in `design/system/`. They are exported generated artifacts. Only the two folder guides, `design/README.md` and `design/staff/tablet/README.md`, are written by hand.
 
 That includes:
 
@@ -33,7 +33,7 @@ Once a full prompt or follow-up has been sent to a design session (applied on a 
 
 ## Run the export
 
-Claude Design is the Artifact tool's Design type; the Pilates design system is `design/Sistema de Diseño.dc.html` and the existing screens, never an organization default design system.
+Claude Design is the Artifact tool's Design type; the Pilates design system is `design/system/` (`Sistema Rosa Emma.html` and `tokens.json`) and the existing screens, never an organization default design system.
 
 1. Create a Design canvas and seed it with the affected screens copied unchanged from `design/` (canvas-safe names: ASCII, no spaces), with their support files.
 2. Apply the follow-up on the canvas as a second publish of the edited screens, and check the rendered result against the prompt and the standing invariants.

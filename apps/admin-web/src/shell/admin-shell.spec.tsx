@@ -56,7 +56,7 @@ describe("admin shell", () => {
       expect(
         within(rail()).getByRole("link", { name: "Inicio" }),
       ).toHaveAttribute("aria-current", "page");
-      // Rosa Emma (design/v3/admin): «Emma Pilates Studio» heads the Rosa
+      // Rosa Emma (design/web): «Emma Pilates Studio» heads the Rosa
       // profundo sidebar, then Inicio; no logo image.
       expect(
         within(rail()).queryByRole("img", { name: "Emma Pilates Studio" }),
