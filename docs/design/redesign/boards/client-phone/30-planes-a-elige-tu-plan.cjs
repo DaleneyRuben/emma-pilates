@@ -18,7 +18,7 @@ const renovar = (p, o = {}) => { const pct = o.offer ? Math.round((1 - p.price /
     tx('compacto', `${p.days} días${p.cap ? ` · hasta ${p.cap} por semana` : ''}`),
     h('div', 'display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px',
       h('span', 'display:flex;flex-direction:column;gap:2px', tx('cifra-grande', bs(o.offer ? p.price : p.list)), o.offer && strike(bs(p.list))),
-      P.btn('Renovar este plan', { kind: 'white', small: true, href: L.renovacion, style: 'width:auto;flex-shrink:0' }))); };
+      P.btn('Renovar este plan', { kind: 'white', small: true, href: o.offer ? L.renovacion : '#', style: 'width:auto;flex-shrink:0' }))); };
 const otros = PLANES.filter((p) => p !== TRI);
 
 const normal = pantalla([oferta(OFERTA), lista(PLANES)]);

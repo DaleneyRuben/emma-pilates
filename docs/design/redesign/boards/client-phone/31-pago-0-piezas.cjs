@@ -2,8 +2,8 @@
 // qr-save-outcome.tsx, receipt-row.tsx, invoice-row.tsx, invoice-data-sheet.tsx; packages/mobile-core/src/ui/full-screen-image.tsx,
 // receipt-uploading-row.tsx). It exports no boards: the 31-pago-* modules compose their states from `pago`.
 // A task opened on top of «Detalle del plan»: back control, no tab bar. The amount to transfer is the main card; the studio's QR
-// sits in a white card as a neutral block with the QR icon (never a code that could be scanned); the receipt is a field-like
-// control; «Enviar comprobante» is the one solid button, at the end of the form (rule 27).
+// sits in a white card as a neutral block with the QR icon (never a code that could be scanned); the receipt and the invoice
+// are two rows of one white card; «Enviar comprobante» is the one solid button, at the end of the form (rule 27).
 // Audit rows 28 and 29: the old «¿Necesitas factura?» section is gone; the code has one «Factura» row with a switch.
 const K = require('./30-planes-0-piezas.cjs');
 const { P, S, L, C, RADIO, h, tx, icon, any, tarea, alerta, pie, centro, screen } = K;
@@ -25,19 +25,21 @@ const SCAN = 'Escanéalo con tu app bancaria y transfiere el monto exacto.';
 // QrSavedNotice and QrSaveFailure: one line with its icon under the actions (the saved line rides on rosa 50 inside the white
 // card and on white over the ground of the enlarged view; no outline, so it is not taken for a field).
 const guardado = (ground) => h('div', { style: `display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:${RADIO.celda}px;background:${ground ? C.blanco : C.r50}`, 'data-c': 'aviso', role: 'status' }, icon('check', 18), tx('compacto-600', 'QR guardado en tus fotos.'));
-const noGuardado = () => h('div', { style: `display:flex;align-items:flex-start;gap:8px;color:${C.destructivo}`, role: 'alert' }, icon('alert', 16, 'currentColor', 'margin-top:1px'), tx('secundario', 'No pudimos guardar el QR. Permite que Emma Pilates agregue fotos en Ajustes.', 'flex:1;min-width:0'));
-// qrCard({ state: 'ok' | 'loading' | 'error', notice }) — the QR on the left, what to do with it on the right.
+// QrSaveFailure is plain: the sentence centred on its own white strip, in no error colour.
+const noGuardado = () => h('div', { style: `padding:8px 12px;border-radius:${RADIO.celda}px;background:${C.blanco};text-align:center`, 'aria-live': 'polite' }, tx('secundario', 'No pudimos guardar el QR. Permite que Emma Pilates agregue fotos en Ajustes.'));
+// qrCard({ state: 'ok' | 'loading' | 'error', notice }) — the QR on the left, what to do with it on the right. When the QR cannot
+// load, QueryFailure takes its place: the alert icon on a disc, the sentence and a solid «Reintentar» (the screen's own button is off then).
 const qrCard = (o = {}) => { const st = o.state || 'ok';
-  const side = st === 'error'
-    ? [h('span', { style: `display:flex;align-items:flex-start;gap:6px;color:${C.destructivo}`, role: 'alert' }, icon('alert', 16, 'currentColor', 'margin-top:2px'), tx('compacto-600', 'No pudimos cargar el QR del estudio.')), P.btn('Reintentar', { kind: 'outline', small: true })]
-    : st === 'loading' ? null : h('span', 'display:flex;flex-wrap:wrap;gap:0 14px', accion('expand', 'Ampliar', L.qr), accion('download', 'Guardar QR'));
-  return P.card([h('div', 'display:flex;align-items:center;gap:14px', st === 'ok' ? qr(QR, L.qr) : st === 'loading' ? S.bone(QR, QR, RADIO.celda) : h('span', `width:${QR}px;height:${QR}px;border-radius:${RADIO.celda}px;border:1px dashed ${C.r400};box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0`, icon('qr', 40)),
-    h('div', 'flex:1;min-width:0;display:flex;flex-direction:column;gap:4px', tx('compacto', SCAN), side)), o.notice], 'padding:14px;display:flex;flex-direction:column;gap:10px', { 'data-c': 'qr-del-estudio' }); };
+  if (st === 'error') return P.card([h('div', { style: 'display:flex;align-items:center;gap:12px', role: 'alert' }, h('span', `width:48px;height:48px;border-radius:24px;background:${C.r50};border:1px solid ${C.r200};box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0`, icon('alert', 24)), tx('cuerpo', 'No pudimos cargar el QR del estudio.', 'flex:1;min-width:0')),
+    P.btn('Reintentar', { small: true }), tx('cuerpo', SCAN, 'text-align:center')], 'padding:14px;display:flex;flex-direction:column;gap:10px', { 'data-c': 'qr-del-estudio' });
+  return P.card([h('div', 'display:flex;align-items:center;gap:14px', st === 'ok' ? qr(QR, L.qr) : S.bone(QR, QR, RADIO.celda),
+    h('div', 'flex:1;min-width:0;display:flex;flex-direction:column;gap:4px', tx('compacto', SCAN), st === 'ok' && h('span', 'display:flex;flex-wrap:wrap;gap:0 14px', accion('expand', 'Ampliar', L.qr), accion('download', 'Guardar QR')))), o.notice], 'padding:14px;display:flex;flex-direction:column;gap:10px', { 'data-c': 'qr-del-estudio' }); };
 
 // --- 2 · the receipt and the invoice ----------------------------------------------------------------------------------------
-const CAJA = `display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 14px;box-sizing:border-box;border-radius:${RADIO.celda}px;background:${C.blanco};border:1px solid ${C.r400};color:${C.r600};text-decoration:none`;
-// The picked photo: a neutral block with the document icon (never a fake receipt).
-const foto = (href) => h(href ? 'a' : 'span', { style: `width:44px;height:48px;border-radius:8px;background:${C.r100};border:1px solid ${C.r200};box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;color:${C.r600}`, href, role: 'img', 'aria-label': href ? 'Ver comprobante en grande' : 'Comprobante adjunto' }, icon('doc', 20));
+// The receipt and the invoice are two rows of one white card with a hairline between them (payment-screen.tsx).
+const CAJA = `display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 14px;box-sizing:border-box;color:${C.r600};text-decoration:none`;
+// The picked photo: a neutral photo placeholder (never a fake receipt); on the ready row it opens the receipt big.
+const foto = (href) => h(href ? 'a' : 'span', { style: `width:44px;height:48px;border-radius:8px;background:${C.r100};border:1px solid ${C.r200};box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;color:${C.r600}`, href, role: 'img', 'aria-label': href ? 'Ver comprobante en grande' : 'Comprobante adjunto' }, icon('camera', 20));
 // receipt(state): 'empty' | 'preparing' | 'uploading' | 'ready' (ReceiptRow). Only the ready row carries controls of its own.
 const comprobante = (st = 'empty') => st === 'empty'
   ? h('a', { style: CAJA, href: L.listo, 'aria-label': 'Sube tu comprobante de transferencia', 'data-c': 'campo-de-archivo' }, disco('upload'), h('span', 'flex:1;min-width:0;display:flex;flex-direction:column;gap:1px', tx('titulo-fila', 'Elegir comprobante'), tx('secundario', 'JPG o PNG · hasta 5 MB')), icon('chev', 16))
@@ -53,8 +55,9 @@ const interruptor = (on, label) => h('a', { style: 'display:inline-flex;align-it
     h('span', `width:20px;height:20px;border-radius:10px;background:${on ? C.blanco : C.r600}`)));
 // InvoiceRow: «Factura», her data or «Sin factura en este pago» under it, and the switch for this payment only.
 const DATA = 'NIT 78228282 · Tejada';
-const factura = (o = {}) => P.card([h('a', { style: `flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:44px;color:${C.r600};text-decoration:none`, href: L.datos, 'aria-label': 'Cambiar datos de facturación' }, disco('doc'),
-  h('span', 'flex:1;min-width:0;display:flex;flex-direction:column;gap:1px', tx('titulo-fila', 'Factura'), o.line && tx('secundario', o.line))), interruptor(o.on, 'Factura')], 'display:flex;align-items:center;gap:10px;padding:8px 12px 8px 14px', { 'data-c': 'factura' });
+const factura = (o = {}) => h('div', { style: 'display:flex;align-items:center;gap:10px;padding:8px 12px 8px 14px', 'data-c': 'factura' }, [h('a', { style: `flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:44px;color:${C.r600};text-decoration:none`, href: L.datos, 'aria-label': 'Cambiar datos de facturación' }, disco('doc'),
+  h('span', 'flex:1;min-width:0;display:flex;flex-direction:column;gap:1px', tx('titulo-fila', 'Factura'), o.line && tx('secundario', o.line))), interruptor(o.on, 'Factura')]);
+const paso2 = (st, inv) => P.card([comprobante(st), h('div', `height:1px;background:${C.r100};margin:0 14px`), factura(inv)], 'overflow:hidden', { 'data-c': 'comprobante-y-factura' });
 
 // --- the screen -------------------------------------------------------------------------------------------------------------
 const NOTE = 'El estudio revisa tu pago y te avisa por la app';
@@ -64,7 +67,7 @@ const enviar = (st, o = {}) => st === 'ready' ? pie({ note: NOTE, label: 'Enviar
 const pantalla = (body, o = {}) => tarea({ title: 'Pago por transferencia', back: 'Detalle del plan', href: L.detalle, gap: o.gap ?? 8, over: o.over, body });
 // pago({ starts, qr, notice, receipt, invoice, error, over }) — `invoice` is the «Factura» row ({ on, line }); null while her data loads.
 const pago = (o = {}) => { const st = o.receipt || 'empty';
-  return pantalla([monto(o), P.sec('1 · Paga con el QR del estudio'), qrCard({ state: o.qr, notice: o.notice }), P.sec('2 · Sube tu comprobante'), comprobante(st), factura(o.invoice || {}), o.error && alerta(o.error), enviar(st, o)], o); };
+  return pantalla([monto(o), P.sec('1 · Paga con el QR del estudio'), qrCard({ state: o.qr, notice: o.notice }), P.sec('2 · Sube tu comprobante'), paso2(st, o.invoice || {}), o.error && alerta(o.error), enviar(st, o)], o); };
 
 // --- the full-screen views (FullScreenImage, light tone): its own title and «Cerrar», no back control. The ground is plain, so
 // «Cerrar» in the top-right corner keeps its contrast (rule 8) ---

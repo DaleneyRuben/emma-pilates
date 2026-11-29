@@ -25,8 +25,8 @@ const tile = (d) => h('a', { style: `flex:none;width:${d.n === undefined ? 120 :
 const inicio = (list, on, o = {}) => [P.sec('Fecha de inicio'), h('div', { style: `display:flex;gap:6px;overflow:hidden;padding:2px 0 4px;${o.end ? 'margin-left:-16px;justify-content:flex-end' : 'margin-right:-16px'}`, 'data-c': 'fecha-de-inicio', 'data-asoma': '1' }, list.map((d, i) => tile({ ...d, on: i === on })))];
 const dia = (l, n, m) => ({ l, n, m });
 const HOY = [dia('Hoy', 27, 'nov'), dia('sáb', 28, 'nov'), dia('dom', 29, 'nov'), dia('lun', 30, 'nov'), dia('mar', 1, 'dic'), dia('mié', 2, 'dic'), dia('jue', 3, 'dic'), dia('vie', 4, 'dic')];
-// Presale: the window's last days and, past them, the opening day as a tile with its words and no number.
-const PREVENTA = [...HOY.slice(2), dia('sáb', 5, 'dic'), dia('dom', 6, 'dic'), { l: 'Día de apertura' }];
+// Presale: the window (three days ahead here) and, past it, the opening day as a tile with its words and no number. «Hoy» is the default.
+const PREVENTA = [...HOY.slice(0, 4), { l: 'Día de apertura' }];
 // A renewal starts the day after the current plan ends (mié 24 feb) and may wait up to 28 days after that end.
 const RENOVACION = [dia('jue', 25, 'feb'), dia('vie', 26, 'feb'), dia('sáb', 27, 'feb'), dia('dom', 28, 'feb'), dia('lun', 1, 'mar'), dia('mar', 2, 'mar'), dia('mié', 3, 'mar'), dia('jue', 4, 'mar')];
 const regla = (text) => P.card(tx('cuerpo', text), 'padding:12px 14px', { 'data-c': 'regla' });
@@ -60,7 +60,7 @@ module.exports = [
   board('C09a-detalle-del-plan-cargando.dc.html', 'C09a · Detalle del plan · cargando', cargandoPlan, ['CP-C-3']),
   board('C09a2-detalle-del-plan-error.dc.html', 'C09a2 · Detalle del plan · error al cargar', errorPlan, ['CP-C-4']),
   board('C09s-detalle-del-plan-sin-descuento.dc.html', 'C09s · Detalle del plan · plan sin descuento', detalle({ plan: OCHO, offer: false }), ['CP-C-5']),
-  board('C09p-detalle-del-plan-preventa.dc.html', 'C09p · Detalle del plan · preventa, con el día de apertura al final de las fechas', detalle({ dates: PREVENTA, on: PREVENTA.length - 1, end: true }), ['CP-C-6']),
+  board('C09p-detalle-del-plan-preventa.dc.html', 'C09p · Detalle del plan · preventa, con el día de apertura al final de las fechas', detalle({ dates: PREVENTA }), ['CP-C-6']),
   board('C09g-detalle-del-plan-clase-reservada.dc.html', 'C09g · Detalle del plan · inicio antes de una clase reservada', invitada({ on: 0, after: alerta(RULE) })),
   board('C09g2-detalle-del-plan-clase-reservada-inicio-valido.dc.html', 'C09g2 · Detalle del plan · clase de invitada reservada, inicio válido', invitada({ on: 2, after: regla(RULE) }), ['CP-C-7']),
   board('C09g3-detalle-del-plan-error-al-iniciar-el-pago.dc.html', 'C09g3 · Detalle del plan · no se pudo iniciar el pago', invitada({ on: 2, after: regla(RULE), error: 'No pudimos iniciar el pago. Inténtalo de nuevo.' })),

@@ -9,10 +9,10 @@ const CON = { on: true, line: DATA };
 const listo = (o = {}) => pago({ receipt: 'ready', invoice: CON, ...o });
 
 // --- Cargando y sin pago abierto ----------------------------------------
-const boneCaja = () => h('div', `display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 14px;box-sizing:border-box;border-radius:${RADIO.celda}px;background:${C.blanco};border:1px solid ${C.r100}`, S.bone(36, 36, 18), h('span', 'flex:1;display:flex;flex-direction:column;gap:7px', S.bone('48%', 14), S.bone('62%', 12)));
+const boneCaja = () => h('div', `display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 14px;box-sizing:border-box`, S.bone(36, 36, 18), h('span', 'flex:1;display:flex;flex-direction:column;gap:7px', S.bone('48%', 14), S.bone('62%', 12)));
 const cargando = pantalla(K.cargando('Cargando pago', [S.boneHero(118), S.bone(230, 18, 8, 'margin-top:6px'),
   P.card(h('div', 'display:flex;align-items:center;gap:14px', S.bone(G.QR, G.QR, RADIO.celda), h('span', 'flex:1;display:flex;flex-direction:column;gap:9px', S.bone('100%', 12), S.bone('86%', 12), S.bone('54%', 12))), 'padding:14px'),
-  S.bone(200, 18, 8, 'margin-top:6px'), boneCaja(), boneCaja(), S.bone('100%', 52, RADIO.boton)]), { gap: 10 });
+  S.bone(200, 18, 8, 'margin-top:6px'), P.card([boneCaja(), h('div', `height:1px;background:${C.r100};margin:0 14px`), boneCaja()]), S.bone('100%', 52, RADIO.boton)]), { gap: 10 });
 const sinPago = pantalla(K.fallo('No encontramos un pago pendiente.'), { gap: 10 });
 
 module.exports = [

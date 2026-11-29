@@ -21,9 +21,10 @@ const permiso = revision(S.sheet({ icon: 'bell', center: true, title: 'Te avisam
   actions: [P.btn('Activar notificaciones'), P.link('Ahora no', { href: L.revision })] }));
 const confirmado = (ends) => estado({ icon: 'check', title: '¡Pago confirmado!', note: 'Tu plan ya está activo. Nos vemos pronto en el estudio.', facts: ends ? [PLAN, ['Vence', ends]] : [PLAN],
   actions: [P.btn('Reservar una clase', { href: L.reservar }), inicio('Ir al inicio')] });
-// rechazado({ reason, busy, error }) — the staff's reason opens the sentence when she left one.
+// rechazado({ reason, busy, error }) — the staff's reason opens the sentence when she left one. While the new payment starts the
+// button only changes its words to «Preparando…» (PaymentLayout passes no busy state) and «Volver al inicio» stays active.
 const rechazado = (o = {}) => estado({ icon: 'alert', title: 'No pudimos confirmar tu pago', note: `${o.reason ? `${o.reason} ` : ''}Sube uno nuevo para activar tu plan.`, facts: [PLAN, ['Monto esperado', 'Bs 1.862']], error: o.error,
-  actions: [P.btn(o.busy ? 'Preparando…' : 'Subir otro comprobante', { busy: o.busy, href: o.busy ? undefined : L.pago }), inicio('Volver al inicio')] });
+  actions: [P.btn(o.busy ? 'Preparando…' : 'Subir otro comprobante', { href: o.busy ? undefined : L.pago }), inicio('Volver al inicio')] });
 const MOTIVO = 'El monto del comprobante no coincide con el plan.';
 
 // --- Cargando y pago no encontrado --------------------------------------
