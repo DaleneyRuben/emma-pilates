@@ -15,8 +15,8 @@ const dialog = (o) => [h('div', { style: DIM, 'data-c': 'velo' }),
   h('div', 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px',
     h('div', { style: `width:100%;max-width:${o.w || 342}px;background:${C.blanco};border-radius:${RADIO.principal}px;padding:22px 20px 16px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;color:${C.r600};box-shadow:${SOMBRA.flotante}`, 'data-c': 'dialogo', role: 'alertdialog', 'aria-label': o.title },
       tx('titulo-bloque', o.title), o.text && tx('cuerpo', o.text), o.body, h('div', 'display:flex;flex-direction:column;gap:8px;margin-top:8px', o.actions)))];
-// toast(text) — a brief notice above the tab bar (or above the home indicator when there is none).
-const toast = (text, o = {}) => h('div', { style: `position:absolute;left:16px;right:16px;bottom:${o.bottom ?? 96}px;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:${RADIO.boton}px;background:${C.r600};color:${C.blanco};box-shadow:${SOMBRA.flotante}`, 'data-c': 'aviso-breve', role: 'status' }, icon(o.icon || 'check', 18), tx('compacto-600', text, 'flex:1;min-width:0'), o.action && tx('enlace', o.action));
+// toast(text) — a brief notice above the tab bar (or above the home indicator when there is none). Its shadow stays under it, so the text of the row above keeps its contrast.
+const toast = (text, o = {}) => h('div', { style: `position:absolute;left:16px;right:16px;bottom:${o.bottom ?? 96}px;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:${RADIO.boton}px;background:${C.r600};color:${C.blanco};box-shadow:0 6px 14px -10px rgba(147,97,93,.6)`, 'data-c': 'aviso-breve', role: 'status' }, icon(o.icon || 'check', 18), tx('compacto-600', text, 'flex:1;min-width:0'), o.action && tx('enlace', o.action));
 
 // field({ label, value, placeholder, error, hint, icon, right, focus, off, area }) — the error goes under the field, with icon and words.
 const field = (o) => h('label', { style: 'display:flex;flex-direction:column;gap:6px', 'data-c': 'campo' },
