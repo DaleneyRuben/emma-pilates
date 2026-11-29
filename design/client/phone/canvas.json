@@ -22,7 +22,7 @@
    "y": 300,
    "w": 390,
    "h": 844,
-   "title": "C02s · Inicio con plan · desplazado hasta abajo"
+   "title": "C02s · Inicio con plan, sin promoción · hasta abajo"
   },
   "C02b-inicio-sin-plan.dc.html": {
    "x": 940,
@@ -92,7 +92,7 @@
    "y": 300,
    "w": 390,
    "h": 844,
-   "title": "C02i · Inicio · cargando, error y sin conexión"
+   "title": "C02i · Inicio · cargando"
   },
   "C19-notificaciones.dc.html": {
    "x": 5640,
@@ -848,7 +848,7 @@
    "y": 9564,
    "w": 390,
    "h": 844,
-   "title": "C01 · Iniciar sesión"
+   "title": "C01 · Iniciar sesión · datos escritos"
   },
   "C01e-iniciar-sesion-error.dc.html": {
    "x": 470,
@@ -876,7 +876,7 @@
    "y": 9564,
    "w": 390,
    "h": 844,
-   "title": "C01f · Iniciar sesión · con Face ID"
+   "title": "C01f · Iniciar sesión · apertura con Face ID (solo el logo y el aviso del sistema)"
   },
   "C01b-registrate.dc.html": {
    "x": 2350,
@@ -890,14 +890,14 @@
    "y": 9564,
    "w": 390,
    "h": 844,
-   "title": "C01b2 · Crea tu cuenta · datos por revisar y código"
+   "title": "C01b2 · Crea tu cuenta · datos por revisar"
   },
   "C01c-revisa-tu-correo.dc.html": {
    "x": 3290,
    "y": 9564,
    "w": 390,
    "h": 844,
-   "title": "C01c · Revisa tu correo (registro)"
+   "title": "C01c · Revisa tu correo (registro) · en reposo"
   },
   "C01o-revisa-tu-correo-opciones.dc.html": {
    "x": 3760,
@@ -1009,91 +1009,91 @@
    "y": 11108,
    "w": 390,
    "h": 844,
-   "title": "C01b3 Crea tu cuenta · teclado abierto"
+   "title": "C01b3 · Crea tu cuenta · teclado abierto en el código"
   },
   "C01b4-registrate-teclado-final.dc.html": {
    "x": 470,
    "y": 11108,
    "w": 390,
    "h": 844,
-   "title": "C01b4 Crea tu cuenta · teclado abierto, al final"
+   "title": "C01b4 · Crea tu cuenta · teclado abierto, al final"
   },
   "C01b5-registrate-codigo-de-una-amiga.dc.html": {
    "x": 940,
    "y": 11108,
    "w": 390,
    "h": 844,
-   "title": "C01b5 Crea tu cuenta · código válido"
+   "title": "C01b5 · Crea tu cuenta · código válido de una amiga"
   },
   "C01b6-registrate-codigo-no-existe.dc.html": {
    "x": 1410,
    "y": 11108,
    "w": 390,
    "h": 844,
-   "title": "C01b6 Crea tu cuenta · código que no existe"
+   "title": "C01b6 · Crea tu cuenta · código que no existe"
   },
   "C01b8-codigo-copiado-de-una-amiga.dc.html": {
    "x": 1880,
    "y": 11108,
    "w": 390,
    "h": 844,
-   "title": "C01b8 Crea tu cuenta · «¿Te invitó Lucía?»"
+   "title": "C01b8 · Crea tu cuenta · «¿Te invitó Lucía?»"
   },
   "C01c2-correo-ya-confirmado.dc.html": {
    "x": 2350,
    "y": 11108,
    "w": 390,
    "h": 844,
-   "title": "C01c2 Revisa tu correo · ya estaba confirmado"
+   "title": "C01c2 · Iniciar sesión · el correo ya estaba confirmado"
   },
   "C01c3-revisa-tu-correo-rebotado.dc.html": {
    "x": 2820,
    "y": 11108,
    "w": 390,
    "h": 844,
-   "title": "C01c3 Revisa tu correo · el correo rebotó"
+   "title": "C01c3 · Revisa tu correo · el correo rebotó"
   },
   "C01e2-iniciar-sesion-correo-sin-confirmar.dc.html": {
    "x": 3290,
    "y": 11108,
    "w": 390,
    "h": 844,
-   "title": "C01e2 Iniciar sesión · correo sin confirmar"
+   "title": "C01e2 · Iniciar sesión · correo sin confirmar"
   },
   "C01k2-no-pudimos-verificar-enlace.dc.html": {
    "x": 3760,
    "y": 11108,
    "w": 390,
    "h": 844,
-   "title": "C01k2 Verificar enlace · falló la conexión (#3)"
+   "title": "C01k2 · Verificar enlace · falló la conexión"
   },
   "C01k3-enlace-ya-utilizado.dc.html": {
    "x": 4230,
    "y": 11108,
    "w": 390,
    "h": 844,
-   "title": "C01k3 Verificar enlace · enlace ya utilizado (#3)"
+   "title": "C01k3 · Verificar enlace · enlace ya utilizado"
   },
   "C01q-face-id-primer-inicio.dc.html": {
    "x": 4700,
    "y": 11108,
    "w": 390,
    "h": 844,
-   "title": "C01q Primer inicio · solo la oferta de Face ID"
+   "title": "C01q · Primer inicio · solo la oferta de Face ID"
   },
   "C01r-guardar-contrasena-sin-biometria.dc.html": {
    "x": 5170,
    "y": 11108,
    "w": 390,
    "h": 844,
-   "title": "C01r Excepción · Android sin huella: guardar contraseña"
+   "title": "C01r · Excepción · Android sin huella: guardar contraseña"
   },
   "C02j-inicio-codigo-no-activo.dc.html": {
    "x": 5640,
    "y": 11108,
    "w": 390,
    "h": 844,
-   "title": "C02j Inicio · el código de la amiga no está activo"
+   "title": "C02j · Inicio · el código de la amiga no está activo"
   },
   "C04p-detalle-ya-reservada.dc.html": {
    "x": 6110,
@@ -1163,14 +1163,14 @@
    "y": 11108,
    "w": 390,
    "h": 844,
-   "title": "C19c Notificaciones · deslizar para borrar"
+   "title": "C19c · Notificaciones · deslizar para borrar"
   },
   "C19d-notificaciones-deshacer.dc.html": {
    "x": 10810,
    "y": 11108,
    "w": 390,
    "h": 844,
-   "title": "C19d Notificaciones · borrada, con Deshacer"
+   "title": "C19d · Notificaciones · borrada, con Deshacer"
   },
   "C22c-editar-perfil-foto-nueva.dc.html": {
    "x": 11280,
@@ -1205,21 +1205,21 @@
    "y": 11108,
    "w": 390,
    "h": 844,
-   "title": "CW01 Enlace · iPhone sin la app: copiar y abrir App Store"
+   "title": "CW01 · Enlace · iPhone sin la app: copiar y abrir App Store"
   },
   "CW01b-invitacion-android.dc.html": {
    "x": 13630,
    "y": 11108,
    "w": 1280,
    "h": 760,
-   "title": "CW01b Enlace · Android sin página: directo a Google Play"
+   "title": "CW01b · Enlace · Android sin página: directo a Google Play"
   },
   "CW01c-invitacion-computadora.dc.html": {
    "x": 14990,
    "y": 11108,
    "w": 1280,
    "h": 760,
-   "title": "CW01c Enlace · computadora u otro equipo: las dos tiendas"
+   "title": "CW01c · Enlace · computadora u otro equipo: las dos tiendas"
   },
   "C04r-detalle-clases-de-la-semana-usadas.dc.html": {
    "x": 0,
@@ -1297,6 +1297,356 @@
    "w": 390,
    "h": 844,
    "title": "C01w2 · Bienvenida con huella (Android)"
+  },
+  "C01a-iniciar-sesion-campos-por-revisar.dc.html": {
+   "x": 0,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C01a · Iniciar sesión · campos por revisar"
+  },
+  "C01w3-bienvenida-biometrica-error.dc.html": {
+   "x": 470,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C01w3 · Bienvenida con Face ID · no pudimos entrar"
+  },
+  "C01b2a-registrate-todos-los-errores.dc.html": {
+   "x": 940,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C01b2a · Crea tu cuenta · todos los datos por revisar (inicio del formulario)"
+  },
+  "C01b2b-registrate-todos-los-errores-final.dc.html": {
+   "x": 1410,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C01b2b · Crea tu cuenta · todos los datos por revisar (final del formulario)"
+  },
+  "C01b2c-registrate-codigo-rechazado.dc.html": {
+   "x": 1880,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C01b2c · Crea tu cuenta · el servidor rechaza el código"
+  },
+  "C01b2d-registrate-contrasenas-no-coinciden.dc.html": {
+   "x": 2350,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C01b2d · Crea tu cuenta · las contraseñas no coinciden"
+  },
+  "C01b2e-registrate-celular-no-valido.dc.html": {
+   "x": 2820,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C01b2e · Crea tu cuenta · el celular no es de Bolivia"
+  },
+  "C01b2f-registrate-error-del-servidor.dc.html": {
+   "x": 3290,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C01b2f · Crea tu cuenta · no pudimos crear la cuenta"
+  },
+  "C01b2g-registrate-demasiadas-solicitudes.dc.html": {
+   "x": 3760,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C01b2g · Crea tu cuenta · demasiadas solicitudes (aviso de espera)"
+  },
+  "C01b2h-registrate-demasiadas-solicitudes-final.dc.html": {
+   "x": 4230,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C01b2h · Crea tu cuenta · demasiadas solicitudes («Crear cuenta» desactivado)"
+  },
+  "C01b5b-registrate-codigo-de-una-instructora.dc.html": {
+   "x": 4700,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C01b5b · Crea tu cuenta · código válido de una instructora"
+  },
+  "C01b8b-codigo-copiado-de-una-instructora.dc.html": {
+   "x": 5170,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C01b8b · Crea tu cuenta · «¿Te invitó Daniela?» (código de una instructora)"
+  },
+  "C01b9-registrate-elige-el-pais.dc.html": {
+   "x": 5640,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C01b9 · Crea tu cuenta · hoja «Elige el país»"
+  },
+  "C01c4-revisa-tu-correo-reenviado.dc.html": {
+   "x": 6110,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C01c4 · Revisa tu correo · después de reenviar"
+  },
+  "C01c5-revisa-tu-correo-espera.dc.html": {
+   "x": 6580,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C01c5 · Revisa tu correo · espera para reenviar"
+  },
+  "C01c6-revisa-tu-correo-error-al-reenviar.dc.html": {
+   "x": 7050,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C01c6 · Revisa tu correo · no pudimos reenviar"
+  },
+  "C01c7-revisa-tu-correo-error-al-cancelar.dc.html": {
+   "x": 7520,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C01c7 · Revisa tu correo · no pudimos cancelar el registro"
+  },
+  "C01m2-cambiar-correo-no-valido.dc.html": {
+   "x": 7990,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C01m2 · Cambiar correo · correo no válido"
+  },
+  "C01m3-cambiar-correo-error-del-servidor.dc.html": {
+   "x": 8460,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C01m3 · Cambiar correo · no pudimos cambiarlo"
+  },
+  "C01m4-cambiar-correo-demasiadas-solicitudes.dc.html": {
+   "x": 8930,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C01m4 · Cambiar correo · demasiadas solicitudes"
+  },
+  "C01k0-verificando-correo.dc.html": {
+   "x": 9400,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C01k0 · Verificar enlace · cargando"
+  },
+  "C01k4-enlace-no-valido.dc.html": {
+   "x": 9870,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C01k4 · Verificar enlace · enlace vencido en el primer uso"
+  },
+  "C02b2-inicio-sin-plan-evaluacion-reservada.dc.html": {
+   "x": 10340,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C02b2 · Inicio sin plan · evaluación ya reservada"
+  },
+  "C02d3-inicio-pago-rechazado-error.dc.html": {
+   "x": 10810,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C02d3 · Inicio · pago rechazado · no se pudo iniciar el nuevo pago"
+  },
+  "C02m-inicio-semana-usada.dc.html": {
+   "x": 11280,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C02m · Inicio · clases de la semana ya usadas"
+  },
+  "C02p2-inicio-promociones-cargando.dc.html": {
+   "x": 11750,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C02p2 · Inicio · promociones cargando"
+  },
+  "C02f2-inicio-clase-de-invitada-usada.dc.html": {
+   "x": 12220,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C02f2 · Inicio · clase de invitada usada, sin plan"
+  },
+  "C02f3-inicio-invitada-con-plan-por-empezar.dc.html": {
+   "x": 12690,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C02f3 · Inicio · clase de invitada usada y plan por empezar"
+  },
+  "C02i2-inicio-error.dc.html": {
+   "x": 13160,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C02i2 · Inicio · error al cargar"
+  },
+  "C02i3-inicio-sin-conexion.dc.html": {
+   "x": 13630,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C02i3 · Inicio · sin conexión, con lo último guardado"
+  },
+  "C02h2-inicio-revisa-tu-celular.dc.html": {
+   "x": 14100,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C02h2 · Inicio · hoja «Revisa tu celular» · el número guardado no es un celular"
+  },
+  "C02h3-inicio-celular-error-al-guardar.dc.html": {
+   "x": 14570,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C02h3 · Inicio · hoja «Agrega tu celular» · no se pudo guardar"
+  },
+  "C02h4-inicio-celular-guardado.dc.html": {
+   "x": 15040,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C02h4 · Inicio · aviso «Celular guardado»"
+  },
+  "C02k-inicio-oferta-de-huella.dc.html": {
+   "x": 15510,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C02k · Inicio · hoja que ofrece la huella (Android)"
+  },
+  "C02l-inicio-biometria-activada.dc.html": {
+   "x": 15980,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C02l · Inicio · aviso «entras con Face ID» (en Android dice «con tu huella»)"
+  },
+  "C02z-recuperacion-algo-salio-mal.dc.html": {
+   "x": 16450,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C02z · Cualquier pestaña · «Algo salió mal»"
+  },
+  "C19h-notificaciones-lista-permiso-apagado.dc.html": {
+   "x": 16920,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C19h · Notificaciones · lista con el permiso desactivado"
+  },
+  "C19i-notificaciones-solo-leidas.dc.html": {
+   "x": 17390,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C19i · Notificaciones · solo leídas, una sin acción"
+  },
+  "C19g-notificaciones-vacio-con-permiso.dc.html": {
+   "x": 17860,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C19g · Notificaciones vacío (permiso activado)"
+  },
+  "C19e-notificaciones-cargando.dc.html": {
+   "x": 18330,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C19e · Notificaciones · cargando"
+  },
+  "C19f-notificaciones-error.dc.html": {
+   "x": 18800,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C19f · Notificaciones · error al cargar"
+  },
+  "C20a-recuperar-correo-no-valido.dc.html": {
+   "x": 19270,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C20a · Recuperar contraseña · correo no válido"
+  },
+  "C20c-recuperar-error-del-servidor.dc.html": {
+   "x": 19740,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C20c · Recuperar contraseña · no pudimos enviar el enlace"
+  },
+  "C21a-comprobando-enlace.dc.html": {
+   "x": 20210,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C21a · Enlace de contraseña · comprobando el enlace"
+  },
+  "C21f-crear-contrasena-campos-por-revisar.dc.html": {
+   "x": 20680,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C21f · Crea tu contraseña · campos por revisar"
+  },
+  "C21g-crear-contrasena-nueva-no-coinciden.dc.html": {
+   "x": 21150,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C21g · Crea una contraseña nueva · las contraseñas no coinciden"
+  },
+  "C21h-crear-contrasena-error-del-servidor.dc.html": {
+   "x": 21620,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "C21h · Crea tu contraseña · no pudimos guardarla"
+  },
+  "CW01d-invitacion-web-sin-clase-gratis.dc.html": {
+   "x": 22090,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "CW01d · Enlace · iPhone: código que no da clase gratis"
+  },
+  "CW01e-invitacion-web-codigo-desconocido.dc.html": {
+   "x": 22560,
+   "y": 17284,
+   "w": 390,
+   "h": 844,
+   "title": "CW01e · Enlace · iPhone: código desconocido"
+  },
+  "CW01f-invitacion-computadora-codigo-desconocido.dc.html": {
+   "x": 23030,
+   "y": 17284,
+   "w": 1280,
+   "h": 760,
+   "title": "CW01f · Enlace · computadora: código desconocido"
   }
  },
  "order": [
@@ -1483,7 +1833,57 @@
   "C01h-iniciar-sesion-hoja-con-logo.dc.html",
   "C02p-inicio-con-promociones.dc.html",
   "C01w-bienvenida-biometrica.dc.html",
-  "C01w2-bienvenida-biometrica-android.dc.html"
+  "C01w2-bienvenida-biometrica-android.dc.html",
+  "C01a-iniciar-sesion-campos-por-revisar.dc.html",
+  "C01w3-bienvenida-biometrica-error.dc.html",
+  "C01b2a-registrate-todos-los-errores.dc.html",
+  "C01b2b-registrate-todos-los-errores-final.dc.html",
+  "C01b2c-registrate-codigo-rechazado.dc.html",
+  "C01b2d-registrate-contrasenas-no-coinciden.dc.html",
+  "C01b2e-registrate-celular-no-valido.dc.html",
+  "C01b2f-registrate-error-del-servidor.dc.html",
+  "C01b2g-registrate-demasiadas-solicitudes.dc.html",
+  "C01b2h-registrate-demasiadas-solicitudes-final.dc.html",
+  "C01b5b-registrate-codigo-de-una-instructora.dc.html",
+  "C01b8b-codigo-copiado-de-una-instructora.dc.html",
+  "C01b9-registrate-elige-el-pais.dc.html",
+  "C01c4-revisa-tu-correo-reenviado.dc.html",
+  "C01c5-revisa-tu-correo-espera.dc.html",
+  "C01c6-revisa-tu-correo-error-al-reenviar.dc.html",
+  "C01c7-revisa-tu-correo-error-al-cancelar.dc.html",
+  "C01m2-cambiar-correo-no-valido.dc.html",
+  "C01m3-cambiar-correo-error-del-servidor.dc.html",
+  "C01m4-cambiar-correo-demasiadas-solicitudes.dc.html",
+  "C01k0-verificando-correo.dc.html",
+  "C01k4-enlace-no-valido.dc.html",
+  "C02b2-inicio-sin-plan-evaluacion-reservada.dc.html",
+  "C02d3-inicio-pago-rechazado-error.dc.html",
+  "C02m-inicio-semana-usada.dc.html",
+  "C02p2-inicio-promociones-cargando.dc.html",
+  "C02f2-inicio-clase-de-invitada-usada.dc.html",
+  "C02f3-inicio-invitada-con-plan-por-empezar.dc.html",
+  "C02i2-inicio-error.dc.html",
+  "C02i3-inicio-sin-conexion.dc.html",
+  "C02h2-inicio-revisa-tu-celular.dc.html",
+  "C02h3-inicio-celular-error-al-guardar.dc.html",
+  "C02h4-inicio-celular-guardado.dc.html",
+  "C02k-inicio-oferta-de-huella.dc.html",
+  "C02l-inicio-biometria-activada.dc.html",
+  "C02z-recuperacion-algo-salio-mal.dc.html",
+  "C19h-notificaciones-lista-permiso-apagado.dc.html",
+  "C19i-notificaciones-solo-leidas.dc.html",
+  "C19g-notificaciones-vacio-con-permiso.dc.html",
+  "C19e-notificaciones-cargando.dc.html",
+  "C19f-notificaciones-error.dc.html",
+  "C20a-recuperar-correo-no-valido.dc.html",
+  "C20c-recuperar-error-del-servidor.dc.html",
+  "C21a-comprobando-enlace.dc.html",
+  "C21f-crear-contrasena-campos-por-revisar.dc.html",
+  "C21g-crear-contrasena-nueva-no-coinciden.dc.html",
+  "C21h-crear-contrasena-error-del-servidor.dc.html",
+  "CW01d-invitacion-web-sin-clase-gratis.dc.html",
+  "CW01e-invitacion-web-codigo-desconocido.dc.html",
+  "CW01f-invitacion-computadora-codigo-desconocido.dc.html"
  ],
  "notes": {
   "n-inicio": {
@@ -1586,7 +1986,7 @@
   },
   "n-rediseno-nuevos": {
    "x": 0,
-   "y": 15460,
+   "y": 17004,
    "text": "Rediseño · tableros nuevos",
    "kind": "title1",
    "maxW": 3000
