@@ -9,12 +9,12 @@ Cada fila es un estado visible distinto (carga, error, vacío, hoja, diálogo, a
 | Superficie | Carpeta | Estados sin tablero | Estado del inventario |
 |---|---|---|---|
 | App de clientas, celular | `client/phone/` | 265 | completo |
-| App del equipo, celular | `staff/phone/` | 126 (parcial) | falta: Administradora, perfil, notificaciones, pagos |
+| App del equipo, celular | `staff/phone/` | 288 | completo |
 | App de clientas, tablet | `client/tablet/` | — | falta: Todas las pantallas |
 | App del equipo, tablet | `staff/tablet/` | — | falta: Todas las pantallas |
 | Web de administración | `web/` | — | falta: Acceso, marco, Inicio, Horario, Clientas, Promociones, Comentarios; Dinero, Informes, Estudio, Ajustes |
 
-Total inventariado hasta ahora: **391**.
+Total inventariado hasta ahora: **553**.
 
 ## App de clientas, celular (`design/client/phone/`)
 
@@ -441,9 +441,172 @@ Total inventariado hasta ahora: **391**.
 | 59 | Horario | Every class cancelled on a day that is not today | «Todas las clases del {fecha} se cancelaron» | `apps/staff-mobile/src/ui/session-time.ts:28-32`; `apps/staff-mobile/src/schedule/schedule-screen.tsx:50` |
 | 60 | Horario · coordinadora / administradora | Day without classes in the read-only variant (rows on top, note instead of the footer button; E-H05 is the Asistente) | «Cancelar una clase» · «Fallas de equipos» (Coordinadora only) · «Este día no hay clases» · «Elige otro día de la semana.» · «Solo lectura. Para reservar, abre la ficha de una clienta.» | `apps/staff-mobile/src/schedule/schedule-screen.tsx:117-128, 155-161, 178-184` |
 
-### Administradora, perfil, notificaciones, pagos
+### Administradora, perfil, notificaciones, pagos: 162
 
-Pendiente de inventariar.
+| # | Screen | State to draw | Exact copy shown (Spanish, quoted from code) | Code path:line |
+|---|---|---|---|---|
+| 1 | Inicio de la administradora («Hoy») | Nothing to confirm and nothing pending: all-clear card over the mosaic, every tile and the invoices row with the «Al día» pill | «Todo al día» / «No hay pagos por confirmar»; pill «Al día» on «Sueldos», «Caja de hoy», «Fallas de equipos», «Congelamientos», «Facturas por subir» | `apps/staff-mobile/src/administrator/home/administrator-home-screen.tsx:142-147,174-224`; `administrator/home/home-tile.tsx:60` |
+| 2 | Inicio de la administradora | Toast after confirming a payment | «Pago confirmado» | `administrator/review-payment-screen.tsx:119`; `administrator/home/administrator-home-screen.tsx:99-105` |
+| 3 | Inicio de la administradora | Toast after rejecting a payment | «Pago rechazado» | `administrator/review-payment-screen.tsx:188` |
+| 4 | Inicio de la administradora | Toast after confirming a next Plan, on the mosaic | «Plan siguiente programado desde el lun 7 dic» (the variant «Plan programado desde el …» is only on the old E-D03 layout) | `administrator/review-payment-screen.tsx:120-122` |
+| 5 | Inicio de la administradora | Toast after leaving «Ver la app como» with «Salir» | «Dejaste de ver la app como» + name | `impersonation/impersonation-context.tsx:4-5`; `administrator/home/administrator-home-screen.tsx:93-98` |
+| 6 | Inicio de la administradora | Toast when the 30 minutes run out | «Terminó el tiempo para ver la app como» + name | `impersonation/impersonation-context.tsx:5` |
+| 7 | Pagos pendientes (pushed list) | With payments: back arrow, total block and one row per payment | Title «Pagos pendientes»; «Por confirmar · 2» / «Bs 1.199» «en total»; rows «<Clienta>» / «<plan> · hace 20 minutos» / amount | `administrator/pending-payments-screen.tsx:55,104-143` |
+| 8 | Pagos pendientes (pushed list) | Empty: one all-clear line under the back bar, no «Accesos» | «Todo al día» / «No hay pagos por confirmar» | `administrator/pending-payments-screen.tsx:89-102` |
+| 9 | Revisar pago | Rejected payment, read only | Pill «Rechazado» beside «Monto a verificar» | `administrator/review-payment-screen.tsx:47-52,270-286` |
+| 10 | Revisar pago | Voided payment, read only | Pill «Anulado» | `administrator/review-payment-screen.tsx:51` |
+| 11 | Revisar pago | Plan that starts later and is not a next Plan | Row «Empieza» / «lun 7 dic» | `administrator/review-payment-screen.tsx:294` |
+| 12 | Revisar pago | Pending with invoice asked: note above the button | «Podrás subir la factura cuando confirmes el pago.» | `administrator/review-payment-screen.tsx:248-252` |
+| 13 | Revisar pago | No receipt yet: «Confirmar pago» off, no «Ampliar» | «Todavía no hay comprobante.» | `administrator/review-payment-screen.tsx:145-147,255,311` |
+| 14 | Revisar pago | Receipt loading | «Cargando el comprobante…» | `administrator/review-payment-screen.tsx:146` |
+| 15 | Revisar pago | Receipt failed to load, with retry | «No pudimos mostrar el comprobante.» | `administrator/review-payment-screen.tsx:139-143` |
+| 16 | Revisar pago | Decision failed, notice in the footer | «No pudimos registrar la decisión. Inténtalo de nuevo.» | `administrator/review-payment-screen.tsx:132,163-168` |
+| 17 | Revisar pago · rechazar | Empty reason: placeholder, «Confirmar rechazo» off | «Motivo del rechazo»; «Ej.: El monto no coincide con la transferencia recibida.» | `administrator/review-payment-screen.tsx:183,214-222` |
+| 18 | Revisar pago | Receipt enlarged full screen | Label «Comprobante ampliado» | `administrator/review-payment-screen.tsx:326-332` |
+| 19 | Congelamientos (lista) | Decided row withdrawn by the Client | «Retirada» | `administrator/freeze-format.ts:52-57,79-83` |
+| 20 | Revisar congelamiento | Refused: table row with the reason and decision line | «Pidió congelar del …»; «Motivo del rechazo» / reason; «Rechazada por Ana Méndez el vie 20 nov a las 10:15» | `administrator/freeze-review-card.tsx:26-28`; `administrator/freeze-format.ts:63-76` |
+| 21 | Revisar congelamiento | Withdrawn by the Client | «Retirada por la clienta el … a las …» | `administrator/freeze-format.ts:66-68` |
+| 22 | Revisar congelamiento | Plan end does not move (refused or withdrawn) | Row «Vence» / «lun 25 ene» | `administrator/freeze-format.ts:45` |
+| 23 | Revisar congelamiento | Approval refused: the freeze already started | «El congelamiento ya empezó. Recházalo y pide uno desde mañana.» | `administrator/review-freeze-screen.tsx:31-33,103-108` |
+| 24 | Revisar congelamiento | Other decision errors (one board, three texts) | «Este congelamiento ya fue decidido.» / «No puedes decidir un congelamiento.» / «No pudimos guardar la decisión.» | `administrator/review-freeze-screen.tsx:34-36,67` |
+| 25 | Rechazar congelamiento | No reason chosen: button off with its reason | «Elige un motivo.» | `administrator/freeze-refusal.ts:51`; `administrator/refuse-freeze-step.tsx:88-92` |
+| 26 | Rechazar congelamiento | «Otro motivo» chosen: message required, no «(opcional)» | «Mensaje para Lucía»; «Escribe el motivo para Lucía.» | `administrator/freeze-refusal.ts:25-27,51`; `administrator/refuse-freeze-step.tsx:71-79` |
+| 27 | Cancelar una clase | Today with classes: next class as hero above the list | Hero «10:00 · Reformer Pilates» / «Achumani · Daniela Ortiz» / «6 de 8»; list «Viernes 20 de noviembre · 3 clases» | `administrator/cancel-class-screen.tsx:207-222` |
+| 28 | Cancelar una clase | «Todas las sucursales» chosen in the Branch field | Field «Todas las sucursales»; rows «Daniela Ortiz · Achumani» | `administrator/cancel-class-screen.tsx:139-145,231-233` |
+| 29 | Cancelar una clase | Branch picker open | Options: each Branch + «Todas las sucursales» | `administrator/cancel-class-screen.tsx:139-145` |
+| 30 | Cancelar una clase | Today with no classes left to cancel | «Hoy no hay clases para cancelar» / «Elige otro día o una fecha más adelante.» / «Elegir otra fecha» | `administrator/cancel-class-screen.tsx:180-191` |
+| 31 | Cancelar una clase | Another day with no classes | «Este día no hay clases» / «Elige otro día o una fecha más adelante.» / «Elegir otra fecha» | `administrator/cancel-class-screen.tsx:190` |
+| 32 | Cancelar una clase | Another day all cancelled | «Todas las clases del sáb 21 nov se cancelaron» | `ui/session-time.ts:28-32` |
+| 33 | Cancelar una clase | A class type with no classes that day | «Hoy no hay Mat Pilates» (or «El martes no hay Mat Pilates») / «Prueba otro día o mira todas las clases de este día.» / «Ver todas las clases» | `administrator/cancel-class-screen.tsx:194-203`; `ui/session-time.ts:35-38` |
+| 34 | Cancelar una clase | «Otra» date sheet (days 7 to 30) | «Elige otra fecha»; day chips; «Cerrar» | `packages/mobile-core/src/booking/other-date-sheet.tsx:34,59`; `administrator/cancel-class-screen.tsx:243-253` |
+| 35 | Cancelar una clase | A later date chosen: the «Otra» chip selected with its day number | Chip shows the day, e.g. «27» | `administrator/cancel-class-screen.tsx:153-159` |
+| 36 | Cancelar clase · confirmación | Class without bookings: no «Qué va a pasar» | «0 de 8 lugares»; «Esto no se puede deshacer. La clase no tiene reservas.»; «Sí, cancelar clase» / «Volver» | `administrator/cancel-session-screen.tsx:117-155` |
+| 37 | Cancelar clase · confirmación | One booking | «Se cancela la reserva» | `administrator/cancel-session-screen.tsx:132-136` |
+| 38 | Cancelar clase · confirmación | Studio rules not loaded | «Cada clienta recupera su clase, aun dentro del plazo de cancelación» | `administrator/cancel-session-screen.tsx:141-143` |
+| 39 | Cancelar clase · confirmación | Refusal in the footer (one board, five texts) | «Tu cuenta no puede cancelar clases.» / «El servidor todavía no deja cancelar una clase sin reservas.» / «Esta clase ya empezó o ya está cancelada.» / «El servidor no aceptó la cancelación. Inténtalo de nuevo en un momento.» / «No hay conexión con el estudio. Revisa tu internet e inténtalo de nuevo.» | `administrator/cancel-session-screen.tsx:33-47,158-162` |
+| 40 | Cancelar clase · hecho | Class had no bookings | «Clase cancelada» / «La clase no tenía reservas.» | `administrator/cancel-session-screen.tsx:96-98` |
+| 41 | Cancelar clase · hecho | Class had one booking | «Clase cancelada» / «Avisamos a la clienta y recuperó su clase.» | `administrator/cancel-session-screen.tsx:99-100` |
+| 42 | Facturas · subidas | Empty tab | «Sin facturas» / «Todavía no se subió ninguna.» | `invoices/invoices-screen.tsx:81` |
+| 43 | Factura del pago | Voided payment: no upload box, no footer | Pill «Anulado» | `invoices/invoice-screen.tsx:211,274-275,300` |
+| 44 | Factura del pago | Payment without invoice data | «Datos de la factura»; «Sin factura» / «No la pidió» | `invoices/invoice-screen.tsx:289-291` |
+| 45 | Factura del pago · PDF elegido | PDF uploading with progress | «Subiendo factura»; «60 %»; «Cambiar» | `invoices/invoice-picked-card.tsx:105-128` |
+| 46 | Factura del pago · PDF elegido | PDF failed on choosing: card and footer | Card «factura-000123.pdf» / «No se pudo subir»; footer «No pudimos subir la factura. Revisa tu conexión e inténtalo de nuevo.» / «Reintentar» / «Elegir otro archivo» / «Cancelar» | `invoices/invoice-picked-card.tsx:138-139`; `invoices/invoice-screen.tsx:213-235` |
+| 47 | Factura del pago · no se pudo subir | Same as E-D22 but with the chosen-file card kept above the footer | Card «Factura lista» / «Foto · toca la miniatura para verla» / «Cambiar»; footer as E-D22 | `invoices/invoice-screen.tsx:299-311,222-235` |
+| 48 | Factura del pago | «Subir factura» in progress | Busy «Subir factura»; «Cambiar» and × disabled | `invoices/invoice-screen.tsx:241-245`; `invoices/invoice-picked-card.tsx:66-86` |
+| 49 | Factura del pago | File rejected | «Este archivo no sirve. Sube un PDF, JPG o PNG de hasta 10 MB.» | `invoices/invoice-screen.tsx:49,174-176` |
+| 50 | Factura del pago | Picker failed | «No pudimos abrir tus archivos. Inténtalo de nuevo.» | `invoices/invoice-screen.tsx:51` |
+| 51 | Factura del pago | Build without the PDF picker | «Para subir un PDF, actualiza la app. Mientras tanto puedes subir una foto.» | `invoices/invoice-screen.tsx:53,166` |
+| 52 | Factura del pago | Payment changed meanwhile (one board, three texts) | «Este pago fue anulado y ya no recibe factura.» / «Este pago todavía no está confirmado.» / «La clienta no pidió factura en este pago.» | `invoices/invoice-screen.tsx:43-47` |
+| 53 | Factura del pago · emitida | Emitted invoice is a PDF: first-page thumbnail, no «Ver factura» | «factura-000123.pdf» / «Subida por Ana Méndez · jue 19 nov · 19:40»; «Reemplazar» / «Quitar factura» | `invoices/invoice-cards.tsx:79-96` |
+| 54 | Factura del pago · emitida | Uploaded photo opened full screen | Label «Factura ampliada» | `invoices/invoice-cards.tsx:97-103` |
+| 55 | Factura del pago · emitida | Sheet to remove the invoice | «¿Quitar la factura?» / «Mariana dejará de verla en Mis facturas y el pago vuelve a quedar por emitir. Queda registrado quién la quitó.» / «Sí, quitar factura» / «Cancelar» | `invoices/invoice-screen.tsx:349-357` |
+| 56 | Factura del pago | Toast after removing | «Factura quitada» | `invoices/invoice-screen.tsx:195,317-324` |
+| 57 | Factura del pago | Removal failed | «No pudimos quitar la factura. Inténtalo de nuevo.» | `invoices/invoice-screen.tsx:198-202` |
+| 58 | Factura del pago · PDF en grande | Pages could not be drawn | «No pudimos mostrar las páginas. Puedes subirla igual.»; «Cerrar»; «Cambiar» | `invoices/picked-pdf-viewer.tsx:130-137` |
+| 59 | Ver la app como… | Nobody to view | «Nadie a quien ver todavía» / «Cuando actives a una instructora, asistente o nutricionista, aparecerá aquí.» | `impersonation/view-as-screen.tsx:121-126` |
+| 60 | Ver la app como… | Start failed | «No pudimos empezar a ver la app como esa persona. Inténtalo de nuevo.» | `impersonation/view-as-screen.tsx:89,116-120` |
+| 61 | Sueldos del personal | Nothing to pay: all-clear card, then «Más adelante» and «Pagado» | «Todo al día» / «No hay sueldos por pagar» | `administrator/salaries/salaries-screen.tsx:113-115` |
+| 62 | Pagar sueldo | Assistant: no lines row | Eyebrow «Asistente · noviembre»; «Vas a pagar» / «Sueldo mensual de noviembre»; rows «Monto», «Fecha del pago», «QR de cobro», «Comprobante» | `administrator/salaries/salary-format.ts:61,84-103`; `administrator/salaries/pay-salary-screen.tsx:131-185` |
+| 63 | Pagar sueldo | Trainer | Note «12 clases y 2 comisiones»; row «Clases» / «10 dictadas · 2 por mínimo» | `administrator/salaries/salary-format.ts:72-77,94-99` |
+| 64 | Pagar sueldo | Coordinator | Note «Base Bs 3.000, 2 clientas nuevas y bono»; row «Clientas nuevas» / «2» | `administrator/salaries/salary-format.ts:62-70,100-102` |
+| 65 | Pagar sueldo | Her QR has a reported problem | Row «QR de cobro» / «Con problema» | `administrator/salaries/pay-salary-screen.tsx:63-67,162-174` |
+| 66 | Pagar sueldo | She has no QR: row without chevron | Row «QR de cobro» / «Sin subir» | `administrator/salaries/pay-salary-screen.tsx:66,164-166` |
+| 67 | Pagar sueldo | Sheet «Monto» | «Monto» / «¿Cuánto le pagas?» / «Bs» + amount field / «Si le pagas otro monto, en Mis pagos ve lo que le pagaste.» / «Usar este monto» | `administrator/salaries/salary-sheets.tsx:17,42-66` |
+| 68 | Pagar sueldo | Sheet «Monto» with zero or empty amount | Button off: «Escribe un monto mayor a cero.» | `administrator/salaries/salary-sheets.tsx:42` |
+| 69 | Pagar sueldo | Sheet «Fecha del pago» with the calendar | «Fecha del pago»; month calendar; «Hoy, sáb 28 nov»; «Usar esta fecha» | `administrator/salaries/salary-sheets.tsx:95-118` |
+| 70 | Pagar sueldo | Sheet «Fecha del pago» with a future day | «El pago no puede tener una fecha futura.» | `administrator/salaries/salary-sheets.tsx:118` |
+| 71 | Pagar sueldo | Receipt: preparing the photo | «Preparando foto…» | `administrator/salaries/pay-salary-screen.tsx:183-184` |
+| 72 | Pagar sueldo | Receipt uploading with thumbnail and percent | «Subiendo comprobante» / «60 %» | `administrator/salaries/pay-salary-screen.tsx:186-190`; `packages/mobile-core/src/ui/receipt-uploading-row.tsx:17,58` |
+| 73 | Pagar sueldo | Receipt upload failed | «No pudimos subir el comprobante. Inténtalo de nuevo.» | `administrator/salaries/use-salary-receipt.ts:13`; `administrator/salaries/pay-salary-screen.tsx:193-199` |
+| 74 | Pagar sueldo | Paying failed or was refused (one board, five texts) | «No pudimos marcarlo como pagado. Inténtalo de nuevo.» / «El pago no puede tener una fecha futura.» / «Revisa el monto y la fecha del pago.» / «Este sueldo todavía no se puede pagar: su mes sigue abierto.» / «Este sueldo ya estaba pagado. Vuelve a Sueldos para verlo.» | `administrator/salaries/pay-salary-screen.tsx:49-56` |
+| 75 | Pagar sueldo | Salary no longer payable | Title «Pagar sueldo»; «Este sueldo no está por pagar» / «Ya está pagado o todavía no se puede pagar. Míralo en Sueldos.» | `administrator/salaries/pay-salary-screen.tsx:249,262-266` |
+| 76 | Detalle del sueldo (líneas) | Lines of the statement, opened from «Evaluaciones» / «Clases» / «Clientas nuevas» | Eyebrow «Sofía Mercado»; title «Evaluaciones» (or «Clases», «Clientas nuevas»); rows line detail + «Bs 50» | `administrator/salaries/salary-lines-screen.tsx:24-47` |
+| 77 | QR de cobro del personal | QR shown | Eyebrow «QR de cobro»; title name; QR image; «Escanéalo desde la app de tu banco.»; «Avisar un problema» | `administrator/salaries/salary-payout-qr-screen.tsx:90,124-150` |
+| 78 | QR de cobro del personal | Sheet to report a problem | «¿Qué problema tiene?» / «Problema» / «Ej.: no se puede leer» / «Sofía recibe un aviso para subir un QR nuevo.» / «Avisar a Sofía» | `administrator/salaries/salary-payout-qr-screen.tsx:153-168` |
+| 79 | QR de cobro del personal | Report failed, inside the sheet | «No pudimos avisar el problema. Inténtalo de nuevo.» | `administrator/salaries/salary-payout-qr-screen.tsx:35,157` |
+| 80 | QR de cobro del personal | After reporting: note instead of the QR, no footer, toast | «Avisaste que tiene un problema: «no se puede leer»» (or «Avisaste que tiene un problema.»); toast «Le avisamos a Sofía para que suba uno nuevo.» | `administrator/salaries/salary-payout-qr-screen.tsx:81,116-123` |
+| 81 | QR de cobro del personal | She has no QR | «Sofía todavía no subió su QR de cobro.» | `administrator/salaries/salary-payout-qr-screen.tsx:114-115` |
+| 82 | Fallas de equipos · resueltas | Resolved tab with none: tabs only, no empty message | «Abiertas · 2» / «Resueltas» | `equipment-faults/equipment-faults-screen.tsx:139-146` |
+| 83 | Fallas de equipos | Branch picker open with each Branch's open count | «Achumani · 2», «Norte · 1», «Centro» | `equipment-faults/equipment-faults-screen.tsx:83-87,118-126` |
+| 84 | Fallas de equipos | One Branch only: no Branch field | Tabs «Abiertas · 2» / «Resueltas» directly under the title | `equipment-faults/equipment-faults-screen.tsx:118` |
+| 85 | Falla · detalle | Fault by quantity, not out of service | Title «Balones · 1 dañado»; «Falla abierta · Achumani»; «Lo que escribió»; «Reportó» / «Cuándo» / «Sucursal»; «Marcar resuelta» | `equipment-faults/fault-copy.ts:7-10`; `equipment-faults/equipment-fault-screen.tsx:91-121` |
+| 86 | Falla · ¿marcar resuelta? | Sheet for a fault by quantity | «¿Marcar resuelta la falla de Balones?» / «Vuelven a contar como que se pueden usar.» / «La falla queda en Resueltas, con tu nombre.» / «Sí, marcar resuelta» / «No, volver» | `equipment-faults/fault-copy.ts:13-16,36-39`; `equipment-faults/equipment-fault-screen.tsx:136-148` |
+| 87 | Falla · detalle | Resolving failed | «No pudimos marcar resuelta la falla. Inténtalo de nuevo.» | `equipment-faults/equipment-fault-screen.tsx:122-128` |
+| 88 | Perfil | Photo set: second link on the identity card | «Cambiar foto» «Quitar foto» | `profile/staff-photo-summary.tsx:159-164` |
+| 89 | Perfil | Photo uploading: ring around the new photo | Progress ring, links stay | `profile/staff-photo-summary.tsx:137-139` |
+| 90 | Perfil | Photo upload failed | «No pudimos subir tu foto.» / «Reintentar» | `profile/staff-photo-summary.tsx:38,169-176` |
+| 91 | Perfil | Removing the photo | «Quitando foto…» | `profile/staff-photo-summary.tsx:154-157` |
+| 92 | Perfil | Photo removal failed | «No pudimos quitar la foto. Inténtalo de nuevo.» | `profile/staff-photo-summary.tsx:39,168` |
+| 93 | Perfil | QR row once Administration reported a problem | «Tu QR de cobro» / «Tiene un problema» | `profile/payout-qr/payout-qr-copy.ts:14` |
+| 94 | Perfil | QR saved: row without a value (no «Vencido», no «Vale hasta…») | «Tu QR de cobro» | `profile/payout-qr/payout-qr-copy.ts:10-16` |
+| 95 | Perfil | Biometric row, switch off: second line under the label | «Entrar con Face ID» / «Sin escribir tu contraseña» | `packages/mobile-core/src/account/biometric-switch-row.tsx:73-77` |
+| 96 | Perfil | Biometric row, switch on | «Entrar con Face ID» / «Sirve cualquier cara guardada en el Face ID de este iPhone» | `packages/mobile-core/src/auth/biometric-copy.ts:41` |
+| 97 | Perfil (Android) | Biometric row | «Entrar con huella» / «Sin escribir tu contraseña»; on: «Sirve cualquier huella guardada en este celular» | `packages/mobile-core/src/auth/biometric-copy.ts:58-59` |
+| 98 | Perfil | System alert: Face ID unavailable | «Face ID no está disponible» / «Revisa Face ID en los ajustes del iPhone e intenta de nuevo.» / «Entendido» | `packages/mobile-core/src/auth/biometric-copy.ts:31-34`; `packages/mobile-core/src/account/biometric-switch-row.tsx:48-49` |
+| 99 | Perfil (Android) | System alert: fingerprint blocked | «Tu huella no está disponible» / «Para entrar con tu huella, guarda una en los ajustes de seguridad del celular.» / «Ahora no» / «Abrir ajustes» | `packages/mobile-core/src/auth/biometric-copy.ts:47-51`; `packages/mobile-core/src/account/biometric-switch-row.tsx:33-45` |
+| 100 | Perfil | No biometrics on the device: «Ajustes» with two rows | «Notificaciones», «Cambiar contraseña» | `profile/staff-profile-screen.tsx:203` |
+| 101 | Perfil · instructora | Trainer without a referral code: «Tus pagos» with two rows | «Historial de pagos», «Tu QR de cobro» | `profile/staff-profile-screen.tsx:168-175` |
+| 102 | Perfil · administradora | Comments row as built, without a count | «Comentarios de clientas» | `profile/staff-profile-screen.tsx:143-147` |
+| 103 | Notificaciones | Push permission denied: card above the list | «Las notificaciones están desactivadas en este dispositivo. Actívalas para enterarte a tiempo de cambios y recordatorios.» / «Abrir Ajustes» | `notifications/notification-entries.tsx:20-32` |
+| 104 | Notificaciones · vacías | Roles without an agenda | «No tienes notificaciones.» / «Te avisaremos aquí cuando haya algo que necesite tu atención.» / «Volver» | `profile/staff-notifications-screen.tsx:108-123` |
+| 105 | Notificaciones | A non-comment group opened in place: chevron up, indented rows | «35 clases canceladas» / «27 sin leer · Hace 7 horas»; indented rows message + time | `notifications/notification-entries.tsx:118-149` |
+| 106 | Notificaciones | Everything read: no «Marcar todo leído», no dots | Title «Notificaciones» only | `profile/staff-notifications-screen.tsx:141,149-163` |
+| 107 | Notificaciones (administradora) | Pending freeze in «Por revisar» | «Lucía Fernández · Trimestral 24» / «Congelamiento por revisar · Del lun 23 al dom 29 nov» / «Hace 20 minutos» | `notifications/review-notices.ts:72-75` |
+| 108 | Notificaciones (administradora) | Decided row withdrawn by the Client | «Congelamiento de Lucía Fernández retirado por la clienta · ayer 19:40» | `notifications/review-notices.ts:78-85` |
+| 109 | Notificaciones (administradora) | Decided today as built: relative time, not a clock | «Pago de Sofía Paredes aprobado por Gabriela · hace 3 horas» | `notifications/review-notices.ts:82-85` |
+| 110 | Notificaciones | Other group labels (one board listing them) | «N evaluaciones agendadas», «N evaluaciones canceladas», «N evaluaciones reprogramadas», «N fallas de equipos», «N pedidos de congelamiento», «N pagos confirmados», «N comprobantes recibidos», «N clases asignadas» | `notifications/notification-groups.ts:16-27` |
+| 111 | Cambiar contraseña | Confirmation does not match | «Las contraseñas no coinciden.» | `packages/mobile-core/src/account/change-password-screen.tsx:25` |
+| 112 | Cambiar contraseña | Save failed | «No pudimos cambiar la contraseña. Inténtalo de nuevo.» | `packages/mobile-core/src/account/change-password-screen.tsx:137` |
+| 113 | Envíanos tu opinión | Empty form | Placeholder «Escribe aquí tu comentario»; «Mínimo 10 caracteres.»; «0 / 2000» | `packages/mobile-core/src/account/feedback-screen.tsx:146-160` |
+| 114 | Envíanos tu opinión | Sent without choosing a type | «Elige el tipo de comentario» | `packages/mobile-core/src/account/feedback-screen.tsx:141` |
+| 115 | Envíanos tu opinión | Text too short | «Escribe al menos 10 caracteres.» | `packages/mobile-core/src/account/feedback-screen.tsx:161` |
+| 116 | Envíanos tu opinión | Send failed | «No pudimos enviar tu comentario. Inténtalo de nuevo.» | `packages/mobile-core/src/account/use-send-feedback.ts:12` |
+| 117 | Envíanos tu opinión | Daily limit reached | «Ya enviaste 10 comentarios hoy. Puedes enviar otro mañana.» | `packages/mobile-core/src/account/use-send-feedback.ts:9` |
+| 118 | Tu código de referido | Changed less than 30 days ago: line instead of «Editar código» | «Podrás cambiarlo de nuevo el lun 28 dic» | `packages/mobile-core/src/acquisition/own-referral-code.tsx:51-56` |
+| 119 | Tu código de referido · editar | Confirmation step | «¿Cambiar tu código a EMMA-DANI?» / «Tu código anterior DANIELA dejará de funcionar. Las amigas que ya se registraron con él siguen contando para ti.» / «Cambiar código» / «Volver» | `packages/mobile-core/src/acquisition/referral-code-sheet.tsx:112-128` |
+| 120 | Tu código de referido · editar | Code taken | «Ya está en uso» | `packages/mobile-core/src/acquisition/referral-code-sheet.tsx:25` |
+| 121 | Tu código de referido · editar | Other status lines (one board, five texts) | «Ese código no está permitido» / «Es tu código actual» / «Usa de 3 a 20 letras, números o guiones» / «Solo puedes cambiarlo una vez cada 30 días» / «No pudimos guardar tu código. Intenta de nuevo.» | `packages/mobile-core/src/acquisition/referral-code-sheet.tsx:20-27` |
+| 122 | Tu código de referido | Toast after copying | «Código copiado» | `profile/staff-referral-code-screen.tsx:78` |
+| 123 | Tu código de referido | Toast after changing | «Código actualizado» | `profile/staff-referral-code-screen.tsx:77` |
+| 124 | Comentarios | Empty tab | «0 comentarios»; «No hay comentarios aquí.» / «Cuando llegue un comentario, lo verás aquí.» | `comments/comments-screen.tsx:134-140` |
+| 125 | Comentarios | More than 50: button under the list | «Ver más comentarios» | `comments/comments-screen.tsx:148-153` |
+| 126 | Comentarios · «Revisados» / «Resueltos» | Another tab selected: the count moves to it | «Nuevos» / «Revisados · 6» / «Resueltos» | `comments/comments-screen.tsx:108-111` |
+| 127 | Comentarios · hoja Filtrar | Count still loading | «Ver comentarios» | `comments/comments-filter-sheet.tsx:111` |
+| 128 | Comentario · detalle | Saved | «Guardado.» | `comments/comment-screen.tsx:107` |
+| 129 | Comentario · detalle | Save failed | «No pudimos guardar. Inténtalo de nuevo.» | `comments/comment-screen.tsx:106` |
+| 130 | Comentario · detalle | Comment from the staff app, Android | «Instructora · daniela@example.com»; «App del personal · 1.3.0 · Android 15» | `comments/comment-words.ts:84-101` |
+| 131 | Mis pagos | Period over, waiting for approval | «Por aprobar · Noviembre 2026» / «Ya cerró. Falta que administración la apruebe.»; row «Cerrada · por aprobar» | `profile/pay-ledger.ts:36-39,163-181` |
+| 132 | Mis pagos | Period over, approval day not reached | «Ya cerró. Administración la aprueba desde el mar 8 dic.»; row «Cerrada · se aprueba desde el mar 8 dic» | `profile/pay-ledger.ts:38,178` |
+| 133 | Mis pagos | Several approved statements unpaid | «Por cobrar» / «2 liquidaciones aprobadas. Falta el pago.» | `profile/pay-ledger.ts:140-146` |
+| 134 | Mis pagos | Last payment with a receipt: action on the card | «Último pago · mié 18 nov» / «Liquidación del dom 1 nov – mar 17 nov.» / «Ver comprobante» | `profile/pay-summary-card.tsx:14-18`; `profile/pay-ledger.ts:182-195` |
+| 135 | Mis pagos | Last payment without a statement | «Pago registrado por administración. Sin comprobante adjunto.» | `profile/pay-ledger.ts:186-193` |
+| 136 | Mis pagos | Open period of a salary or base | «Puede cambiar hasta que administración lo apruebe.» | `profile/pay-ledger.ts:156-158` |
+| 137 | Mis pagos | Nutritionist's open period | «3 evaluaciones hasta hoy · puede cambiar hasta que administración lo apruebe.» | `profile/pay-ledger.ts:115-122,159` |
+| 138 | Mis pagos | Payments but no statement: list titled «Pagos» | «Pagos»; row «Bs 150,50» / «jue 15 oct · sin comprobante» | `profile/staff-pay-screen.tsx:119-124`; `profile/other-payments.tsx:10,36-43` |
+| 139 | Mis pagos | History row paid by a payment no longer listed | «Pagado» | `profile/pay-ledger.ts:45-46` |
+| 140 | Mis pagos | QR row once a problem was reported | «Mi QR de cobro» / «Tiene un problema» | `profile/payout-qr/payout-qr-copy.ts:14`; `profile/staff-pay-screen.tsx:50-54` |
+| 141 | Mis pagos · coordinadora | Tab as built, with the QR row last | «Mi QR de cobro» under «Otros pagos» | `profile/staff-pay-screen.tsx:125` |
+| 142 | Mis pagos · vacío (coordinadora) | Empty tab without agenda button, with QR row | «Todavía no tienes pagos» / «Aquí verás cada mes lo que te corresponde y lo que se te pagó.»; «Mi QR de cobro» | `profile/staff-pay-screen.tsx:81-96` |
+| 143 | Mis pagos | Receipt viewer open, and its failure | Full-screen receipt; «No pudimos mostrar el comprobante.» | `profile/receipt-viewer.tsx:63` |
+| 144 | Liquidación | Open period | Eyebrow «Periodo en curso»; «En curso · se aprueba desde el mar 8 dic» (or «En curso · puede cambiar»); strip «Todavía sin aprobar» / «Puede cambiar hasta que administración lo apruebe.» | `profile/pay-statement-screen.tsx:43`; `profile/pay-ledger.ts:74-79`; `profile/pay-statement-card.tsx:40-49` |
+| 145 | Liquidación | Closed, not approved | «Cerrada · por aprobar»; strip «Cerrada · todavía sin aprobar» / «Falta que administración la apruebe.» (or «Administración la aprueba desde el mar 8 dic.») | `profile/pay-statement-card.tsx:51-64` |
+| 146 | Liquidación | Approved, unpaid | «Aprobada · por pagar»; strip «Aprobada · falta el pago» / «Administración ya aprobó este total.» | `profile/pay-statement-card.tsx:66-72` |
+| 147 | Liquidación | Paid with a receipt: strip with thumbnail and chevron | «Pagado el mié 18 nov» / «Ver comprobante» | `profile/pay-statement-card.tsx:85-96` |
+| 148 | Liquidación | Paid an amount other than the total | «Aprobada · pagada el mié 18 nov · te pagamos Bs 1.500» | `profile/pay-ledger.ts:91-93` |
+| 149 | Liquidación · nutricionista | Evaluations concept and its hint | «Evaluaciones» / «9 × Bs 50»; «Toca un grupo para ver cada evaluación con su fecha.» | `profile/pay-groups.ts:31`; `profile/pay-group-rows.tsx:16` |
+| 150 | Liquidación · coordinadora | Base, new Clients and bonus, no hint | «Base», «Clientas nuevas» / «2 clientas nuevas», «Bono» | `profile/pay-groups.ts:27-29`; `profile/pay-group-rows.tsx:11-18` |
+| 151 | Liquidación · asistente | Monthly salary: one concept, no hint | «Base» (or the line's own detail) and its amount | `profile/pay-groups.ts:55-66`; `profile/pay-group-rows.tsx:17` |
+| 152 | Liquidación | Concept of a kind the app does not know | «Otros» | `profile/pay-groups.ts:78-83` |
+| 153 | Liquidación · un concepto | Undated lines joined in one row | «Mínimo no alcanzado» / «54 × Bs 25» / «Bs 1.350» | `profile/pay-group-screen.tsx:26-49` |
+| 154 | Liquidación · un concepto | Commissions: one row per Client, summary without units | «Comisiones de primer plan»; «Bs 119,90 en total.» | `profile/pay-groups.ts:100`; `profile/pay-line-days.ts:60-66` |
+| 155 | Liquidación · un concepto | Class row with extra detail | «Achumani · 6 clientas, 2 extra» | `profile/pay-group-screen.tsx:95-97` |
+| 156 | Liquidación | Statement recalculated and gone | «Esta liquidación ya no está» / «Puede que administración la haya vuelto a calcular.» / «Volver a Mis pagos» | `profile/statement-gate.tsx:42-53` |
+| 157 | Mi QR de cobro | Toast after saving | «Guardamos tu QR.» | `profile/payout-qr/payout-qr-screen.tsx:38` |
+| 158 | Mi QR de cobro | Preparing the chosen photo | «Preparando foto…» | `profile/payout-qr/payout-qr-screen.tsx:85-86` |
+| 159 | Mi QR de cobro | Save failed | «No pudimos guardar tu QR. Inténtalo de nuevo.» | `profile/payout-qr/use-save-payout-qr.ts:17`; `profile/payout-qr/payout-qr-screen.tsx:117-123` |
+| 160 | Mi QR de cobro | Problem reported without a reason | «Tu QR tiene un problema» / «Administración avisó que tu QR tiene un problema. Sube uno nuevo para que puedan pagarte.» | `profile/payout-qr/payout-qr-copy.ts:19-22` |
+| 161 | Mi QR de cobro | QR enlarged full screen | Title «Tu QR de cobro» | `profile/payout-qr/payout-qr-card.tsx:43-64` |
+| 162 | Viendo como… | Banner and Perfil for the other roles (Asistente, Nutricionista, Coordinadora) | «Viendo como Camila Rojas» / «Asistente · Quedan 27 min» / «Salir»; «Dejar de ver como Camila» | `impersonation/impersonation-banner.tsx:47-63`; `profile/staff-profile-screen.tsx:196-201` |
 
 ## App de clientas, tablet (`design/client/tablet/`)
 
