@@ -743,7 +743,7 @@
    "y": 8020,
    "w": 390,
    "h": 844,
-   "title": "C18a · Perfil · cargando y error"
+   "title": "C18a · Perfil · cargando"
   },
   "C22-editar-perfil.dc.html": {
    "x": 2350,
@@ -757,14 +757,14 @@
    "y": 8020,
    "w": 390,
    "h": 844,
-   "title": "C22b · Editar perfil · errores y cambio de correo pendiente"
+   "title": "C22b · Editar perfil · faltan el nombre y el celular"
   },
   "C23-cambiar-contrasena.dc.html": {
    "x": 3290,
    "y": 8020,
    "w": 390,
    "h": 844,
-   "title": "C23 · Cambiar contraseña"
+   "title": "C23 · Cambiar contraseña · al llegar, «Guardar contraseña» siempre activo"
   },
   "C25-enviar-comentarios.dc.html": {
    "x": 3760,
@@ -1177,28 +1177,28 @@
    "y": 11108,
    "w": 390,
    "h": 844,
-   "title": "C22c Editar perfil · foto nueva al instante"
+   "title": "C22c · Editar perfil · foto nueva al instante, subiendo"
   },
   "C22d-editar-perfil-foto-no-subio.dc.html": {
    "x": 11750,
    "y": 11108,
    "w": 390,
    "h": 844,
-   "title": "C22d Editar perfil · la foto no se subió"
+   "title": "C22d · Editar perfil · la foto no se subió"
   },
   "C25c-enviar-comentarios-falta-tipo.dc.html": {
    "x": 12220,
    "y": 11108,
    "w": 390,
    "h": 844,
-   "title": "C25c Envíanos tu opinión · falta el tipo"
+   "title": "C25c · Envíanos tu opinión · falta el tipo"
   },
   "C25d-enviar-comentarios-teclado.dc.html": {
    "x": 12690,
    "y": 11108,
    "w": 390,
    "h": 844,
-   "title": "C25d Envíanos tu opinión · teclado abierto"
+   "title": "C25d · Envíanos tu opinión · teclado abierto"
   },
   "CW01-invitacion-web.dc.html": {
    "x": 13160,
@@ -3096,6 +3096,265 @@
    "w": 390,
    "h": 844,
    "title": "C16c6 · Hoja «Editar tu código» · error al guardar"
+  },
+  "C18a2-perfil-error.dc.html": {
+   "x": 0,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C18a2 · Perfil · no pudimos cargar tu perfil"
+  },
+  "C18p1-perfil-plan-por-vencer.dc.html": {
+   "x": 470,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C18p1 · Perfil · «Plan actual» por vencer"
+  },
+  "C18p2-perfil-plan-vencido.dc.html": {
+   "x": 940,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C18p2 · Perfil · «Plan actual» vencido"
+  },
+  "C18p3-perfil-sin-plan-sin-telefono.dc.html": {
+   "x": 1410,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C18p3 · Perfil · sin plan, nada sin leer, sin teléfono y sin biometría"
+  },
+  "C18h1-perfil-face-id-apagado.dc.html": {
+   "x": 1880,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C18h1 · Perfil · «Entrar con Face ID» apagado"
+  },
+  "C18h2-perfil-face-id-encendido.dc.html": {
+   "x": 2350,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C18h2 · Perfil · «Entrar con Face ID» encendido"
+  },
+  "C18h3-perfil-huella-apagada.dc.html": {
+   "x": 2820,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C18h3 · Perfil · «Entrar con huella» apagado (Android)"
+  },
+  "C18h4-perfil-huella-encendida.dc.html": {
+   "x": 3290,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C18h4 · Perfil · «Entrar con huella» encendido (Android)"
+  },
+  "C18h5-perfil-face-id-desactivado.dc.html": {
+   "x": 3760,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C18h5 · Perfil · aviso «Face ID está desactivado»"
+  },
+  "C18h6-perfil-face-id-no-disponible.dc.html": {
+   "x": 4230,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C18h6 · Perfil · aviso «Face ID no está disponible»"
+  },
+  "C18h7-perfil-huella-no-disponible.dc.html": {
+   "x": 4700,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C18h7 · Perfil · aviso «Tu huella no está disponible» (Android)"
+  },
+  "C22a-editar-perfil-cargando.dc.html": {
+   "x": 5170,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C22a · Editar perfil · cargando"
+  },
+  "C22a2-editar-perfil-error.dc.html": {
+   "x": 5640,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C22a2 · Editar perfil · no pudimos cargar tu perfil"
+  },
+  "C22b2-editar-perfil-correo-no-valido.dc.html": {
+   "x": 6110,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C22b2 · Editar perfil · correo no válido"
+  },
+  "C22b3-editar-perfil-celular-no-valido.dc.html": {
+   "x": 6580,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C22b3 · Editar perfil · el celular no es de Bolivia"
+  },
+  "C22f-editar-perfil-no-pudimos-quitar-la-foto.dc.html": {
+   "x": 7050,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C22f · Editar perfil · no pudimos quitar la foto"
+  },
+  "C22g-editar-perfil-no-pudimos-guardar.dc.html": {
+   "x": 7520,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C22g · Editar perfil · no pudimos guardar los cambios"
+  },
+  "C22p-editar-perfil-correo-pendiente.dc.html": {
+   "x": 7990,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C22p · Editar perfil · cambio de correo pendiente"
+  },
+  "C22p2-editar-perfil-correo-reenviado.dc.html": {
+   "x": 8460,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C22p2 · Editar perfil · correo pendiente, enlace reenviado"
+  },
+  "C22p3-editar-perfil-no-pudimos-reenviar.dc.html": {
+   "x": 8930,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C22p3 · Editar perfil · correo pendiente, no pudimos reenviar"
+  },
+  "C22p4-editar-perfil-no-pudimos-cancelar-el-cambio.dc.html": {
+   "x": 9400,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C22p4 · Editar perfil · correo pendiente, no pudimos cancelar el cambio"
+  },
+  "C22k-editar-perfil-elige-el-pais.dc.html": {
+   "x": 9870,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C22k · Editar perfil · hoja «Elige el país»"
+  },
+  "C23a-cambiar-contrasena-actual-incorrecta.dc.html": {
+   "x": 10340,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C23a · Cambiar contraseña · la contraseña actual no es correcta"
+  },
+  "C23b-cambiar-contrasena-no-coinciden.dc.html": {
+   "x": 10810,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C23b · Cambiar contraseña · las contraseñas no coinciden"
+  },
+  "C23c-cambiar-contrasena-no-pudimos-guardar.dc.html": {
+   "x": 11280,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C23c · Cambiar contraseña · no pudimos cambiar la contraseña"
+  },
+  "C23d-cambiar-contrasena-nueva-corta.dc.html": {
+   "x": 11750,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C23d · Cambiar contraseña · la nueva tiene menos de 8 caracteres"
+  },
+  "C24a-cerrar-cuenta-cargando.dc.html": {
+   "x": 12220,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C24a · Cerrar mi cuenta · cargando"
+  },
+  "C24a2-cerrar-cuenta-error.dc.html": {
+   "x": 12690,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C24a2 · Cerrar mi cuenta · no pudimos cargar tu cuenta"
+  },
+  "C24n-cerrar-cuenta-nada-que-perder.dc.html": {
+   "x": 13160,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C24n · Cerrar mi cuenta · sin plan, reservas ni evaluaciones"
+  },
+  "C24p-cerrar-cuenta-plan-siguiente-pagado.dc.html": {
+   "x": 13630,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C24p · Cerrar mi cuenta · con el plan siguiente ya pagado"
+  },
+  "C24c-cerrar-cuenta-lista-para-cerrar.dc.html": {
+   "x": 14100,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C24c · Cerrar mi cuenta · promociones marcadas y contraseña escrita"
+  },
+  "C24d-cerrar-cuenta-contrasena-incorrecta.dc.html": {
+   "x": 14570,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C24d · Cerrar mi cuenta · la contraseña no es correcta"
+  },
+  "C24e-cerrar-cuenta-no-pudimos-cerrar.dc.html": {
+   "x": 15040,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C24e · Cerrar mi cuenta · no pudimos cerrar tu cuenta"
+  },
+  "C25a-enviar-comentarios-vacio.dc.html": {
+   "x": 15510,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C25a · Envíanos tu opinión · al llegar, sin tipo ni comentario"
+  },
+  "C25f-enviar-comentarios-muy-corto.dc.html": {
+   "x": 15980,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C25f · Envíanos tu opinión · comentario demasiado corto"
+  },
+  "C25g-enviar-comentarios-no-pudimos-enviar.dc.html": {
+   "x": 16450,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C25g · Envíanos tu opinión · no pudimos enviar tu comentario"
+  },
+  "C25h-enviar-comentarios-viendo-como-otra-persona.dc.html": {
+   "x": 16920,
+   "y": 25004,
+   "w": 390,
+   "h": 844,
+   "title": "C25h · Envíanos tu opinión · viendo la app como otra persona"
   }
  },
  "order": [
@@ -3539,7 +3798,44 @@
   "C16c3-codigo-actual.dc.html",
   "C16c4-codigo-formato.dc.html",
   "C16c5-codigo-muy-pronto.dc.html",
-  "C16c6-codigo-error-al-guardar.dc.html"
+  "C16c6-codigo-error-al-guardar.dc.html",
+  "C18a2-perfil-error.dc.html",
+  "C18p1-perfil-plan-por-vencer.dc.html",
+  "C18p2-perfil-plan-vencido.dc.html",
+  "C18p3-perfil-sin-plan-sin-telefono.dc.html",
+  "C18h1-perfil-face-id-apagado.dc.html",
+  "C18h2-perfil-face-id-encendido.dc.html",
+  "C18h3-perfil-huella-apagada.dc.html",
+  "C18h4-perfil-huella-encendida.dc.html",
+  "C18h5-perfil-face-id-desactivado.dc.html",
+  "C18h6-perfil-face-id-no-disponible.dc.html",
+  "C18h7-perfil-huella-no-disponible.dc.html",
+  "C22a-editar-perfil-cargando.dc.html",
+  "C22a2-editar-perfil-error.dc.html",
+  "C22b2-editar-perfil-correo-no-valido.dc.html",
+  "C22b3-editar-perfil-celular-no-valido.dc.html",
+  "C22f-editar-perfil-no-pudimos-quitar-la-foto.dc.html",
+  "C22g-editar-perfil-no-pudimos-guardar.dc.html",
+  "C22p-editar-perfil-correo-pendiente.dc.html",
+  "C22p2-editar-perfil-correo-reenviado.dc.html",
+  "C22p3-editar-perfil-no-pudimos-reenviar.dc.html",
+  "C22p4-editar-perfil-no-pudimos-cancelar-el-cambio.dc.html",
+  "C22k-editar-perfil-elige-el-pais.dc.html",
+  "C23a-cambiar-contrasena-actual-incorrecta.dc.html",
+  "C23b-cambiar-contrasena-no-coinciden.dc.html",
+  "C23c-cambiar-contrasena-no-pudimos-guardar.dc.html",
+  "C23d-cambiar-contrasena-nueva-corta.dc.html",
+  "C24a-cerrar-cuenta-cargando.dc.html",
+  "C24a2-cerrar-cuenta-error.dc.html",
+  "C24n-cerrar-cuenta-nada-que-perder.dc.html",
+  "C24p-cerrar-cuenta-plan-siguiente-pagado.dc.html",
+  "C24c-cerrar-cuenta-lista-para-cerrar.dc.html",
+  "C24d-cerrar-cuenta-contrasena-incorrecta.dc.html",
+  "C24e-cerrar-cuenta-no-pudimos-cerrar.dc.html",
+  "C25a-enviar-comentarios-vacio.dc.html",
+  "C25f-enviar-comentarios-muy-corto.dc.html",
+  "C25g-enviar-comentarios-no-pudimos-enviar.dc.html",
+  "C25h-enviar-comentarios-viendo-como-otra-persona.dc.html"
  ],
  "notes": {
   "n-inicio": {
@@ -3642,7 +3938,7 @@
   },
   "n-rediseno-nuevos": {
    "x": 0,
-   "y": 23180,
+   "y": 24724,
    "text": "Rediseño · tableros nuevos",
    "kind": "title1",
    "maxW": 3000
