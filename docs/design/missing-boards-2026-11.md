@@ -10,11 +10,11 @@ Cada fila es un estado visible distinto (carga, error, vacío, hoja, diálogo, a
 |---|---|---|---|
 | App de clientas, celular | `client/phone/` | 265 | completo |
 | App del equipo, celular | `staff/phone/` | 288 | completo |
-| App de clientas, tablet | `client/tablet/` | — | falta: Todas las pantallas |
+| App de clientas, tablet | `client/tablet/` | 32 | completo |
 | App del equipo, tablet | `staff/tablet/` | — | falta: Todas las pantallas |
 | Web de administración | `web/` | — | falta: Acceso, marco, Inicio, Horario, Clientas, Promociones, Comentarios; Dinero, Informes, Estudio, Ajustes |
 
-Total inventariado hasta ahora: **553**.
+Total inventariado hasta ahora: **585**.
 
 ## App de clientas, celular (`design/client/phone/`)
 
@@ -610,9 +610,44 @@ Total inventariado hasta ahora: **553**.
 
 ## App de clientas, tablet (`design/client/tablet/`)
 
-### Todas las pantallas
+### Todas las pantallas: 32
 
-Pendiente de inventariar.
+Paths: `cm/` = `apps/client-mobile/src/`, `core/` = `packages/mobile-core/src/`. All boards 834x1194 iPad portrait unless stated.
+
+| # | Screen | State to draw | orientation/platform | What the layout is (from code) | Code path:line |
+|---|---|---|---|---|---|
+| 1 | Perfil (redraw 18T) | Main | portrait / iPad | 300 pt left column (identity hero stacked, outlined «Cerrar sesión», footer) beside groups «Tu plan» (Plan actual, Evaluación nutricional, Invita a una amiga, Facturas), «Ajustes» (Notificaciones, Cambiar contraseña, biometric switch), «Ayuda» (Envíanos tu opinión, Preguntas frecuentes). 18T still shows «Tu plan y tus clases / Preferencias / Cuenta» | cm/profile/profile-screen.tsx:134 |
+| 2 | Pago (redraw 10T) | Main | portrait / iPad | Amount hero, then two equal columns: QR card / receipt row + «Factura» switch row; 480 pt footer column. 10T still shows «¿Necesitas factura?» | cm/payments/payment-screen.tsx:207 |
+| 3 | Mis facturas (redraw 17T) | Invoice selected | portrait / iPad | 392 pt list panel now headed by «Datos de facturación» card + «Tus facturas» title, rows, note card; invoice detail in right panel. 17T has no data card | cm/invoices/my-invoices-screen.tsx:153 |
+| 4 | Envíanos tu opinión (redraw 25T) | Main | portrait / iPad | Title is «Envíanos tu opinión» (25T says «Enviar comentarios»); code has no TabletColumn, so the form runs full width inside 40 pt margins while 25T draws a 560 column | core/account/feedback-screen.tsx:126 |
+| 5 | Invita a una amiga (redraw 16T) | Main | portrait / iPad | Two equal columns: code card + «Cómo funciona» / «Tus invitadas» with a next-step line under each status; last line «Puedes invitar a una amiga por mes.» (16T has the old copy and no step lines) | cm/payments/referrals-screen.tsx:84 |
+| 6 | Mis reservas (redraw 05T) | Main | portrait / iPad | Tabs in the band's title row, next-class hero, other bookings two per row. 05T ends with a «Reservar otra clase» button that the code does not have | cm/booking/bookings-screen.tsx:245 |
+| 7 | Congelar plan (no board) | Main, dates chosen (C12i) | portrait / iPad | Centred 560 pt column (dates, summary, «Motivo»), footer button in a 480 pt column, tab bar hidden | cm/subscription/freeze-plan-screen.tsx:191 |
+| 8 | Crea tu cuenta (no board) | Main (C01b) | portrait / iPad | Login A sheet: 300 pt logo on the band with round back button, 560 pt white bottom sheet with title, the whole form and actions | core/auth/registration-screen.tsx:179 |
+| 9 | Revisa tu correo, registro (no board) | Main (C01c) | portrait / iPad | Same 560 pt sheet: title, text, actions | core/auth/pending-registration-screens.tsx:175 |
+| 10 | Cambiar correo, registro (no board) | Main (C01m) | portrait / iPad | Same sheet with back button and one field | core/auth/pending-registration-screens.tsx:284 |
+| 11 | Correo verificado, enlace (no board) | Main (C01k) | portrait / iPad | Status layout, not the sheet: band with icon and title, note card in a centred 480 pt column, footer actions in 480 pt | core/auth/verify-email-screen.tsx:96 |
+| 12 | Enlace de cambio de correo (no board) | Main (C26) | portrait / iPad | 560 pt sheet with outcome title and actions | core/account/email-change-link-screen.tsx:97 |
+| 13 | Factura, pushed (no board) | Opened from a notification | portrait / iPad | Full-screen invoice with its own top bar, phone layout stretched between 40 pt margins (no split) | cm/invoices/invoice-detail-screen.tsx:112 |
+| 14 | Iniciar sesión | «Hola de nuevo» biometric (C01f) | portrait / iPad | Logo hero, 560 pt sheet holding the greeting, unlock button and «Usar otra cuenta» instead of the form | core/auth/login-screen.tsx:263 |
+| 15 | Iniciar sesión | Launch auto-prompt | portrait / iPad | Logo only on the band, no sheet, while the system prompt is up | core/auth/login-screen.tsx:172 |
+| 16 | Inicio | Sin plan (C02b) | portrait / iPad | Single 720 pt column, no two-column pair; shortcut rows («Reservar una clase», evaluation) instead of two tiles | cm/home/home-screen.tsx:321 |
+| 17 | Inicio | Con plan, sin próxima clase | portrait / iPad | Pair is off: next-class block, promotions, book button, plan card stacked in the 720 pt column | cm/home/home-screen.tsx:251 |
+| 18 | Reservar | Día sin clases (C03c) | portrait / iPad | Empty state inside the 392 pt list panel under days and types; right panel «Elige una clase» | cm/booking/browse-split.tsx:81 |
+| 19 | Mis reservas | Vacío (C05b) | portrait / iPad | Centred state screen with «Reservar una clase», no hero or grid | cm/booking/bookings-screen.tsx:228 |
+| 20 | Historial | Vacío (C05e) | portrait / iPad | Plain empty state under the band, no summary or month grids | cm/booking/class-history-tab.tsx:32 |
+| 21 | Reprogramar | Sin otras clases (C06b) | portrait / iPad | 300 pt left column with the booking; right column is a state card with «Volver a mis reservas»; no footer | cm/booking/reschedule-screen.tsx:179 |
+| 22 | Elige tu plan | Renovar (C08r) | portrait / iPad | Full-width renewal hero, then «Otros planes» as a two-per-row grid | cm/plans/plans-screen.tsx:213 |
+| 23 | Mi plan | Sin plan (C12a) | portrait / iPad | State screen instead of the two columns | cm/subscription/subscription-screen.tsx:90 |
+| 24 | Evaluación nutricional | No appointments and no offer card | portrait / iPad | Single full-width stack (notice, turnos, «Anteriores»), neither the 300 pt nor the equal columns | cm/evaluations/evaluation-availability-screen.tsx:267 |
+| 25 | Mis facturas | Vacío (C17b) | portrait / iPad | No split: «Datos de facturación» card, «Tus facturas», empty state, full width | cm/invoices/my-invoices-screen.tsx:143 |
+| 26 | Mis facturas | Nothing selected | portrait / iPad | 392 pt list, right panel «Elige una factura» (not in 17T) | cm/invoices/invoice-panel.tsx:32 |
+| 27 | Notificaciones | Vacío (C19b) | portrait / iPad | Empty state drawn outside the 640 pt column | core/notifications/notifications-screen.tsx:170 |
+| 28 | Invita a una amiga | Sin plan pagado (C16h) | portrait / iPad | Left half only (inactive code card, «Comprar un plan», «Cómo funciona»); right column absent | cm/payments/referrals-screen.tsx:108 |
+| 29 | Cerrar mi cuenta | Pago en revisión (C24b) | portrait / iPad | State screen instead of the two-column form | cm/profile/close-account-screen.tsx:116 |
+| 30 | Envíanos tu opinión | Comentario enviado (C25b) | portrait / iPad | State screen replaces the form | core/account/feedback-screen.tsx:86 |
+| 31 | Enlace de contraseña | Outcome «Tu cuenta está activa» (C21b) | portrait / iPad | 560 pt sheet with outcome disc, title and actions, no fields; same pattern serves C21c/d/e, C20b, C01v | core/auth/password-link-screen.tsx:168 |
+| 32 | Shared bottom sheet | «¿Cancelar esta reserva?» (C05c) over 05T | portrait / iPad | Confirmation sheets stay bottom sheets at the full 834 pt width (no max width, no dialog); only the phone prompt caps at 560 | core/ui/confirmation-sheet.tsx:124 |
 
 ## App del equipo, tablet (`design/staff/tablet/`)
 
