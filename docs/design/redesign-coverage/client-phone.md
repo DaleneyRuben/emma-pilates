@@ -2,7 +2,7 @@
 
 Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpeta: `design/client/phone/`.
 
-## Tableros (424 de 441 redibujados)
+## Tableros (477 de 478 redibujados)
 
 | Tablero | Título | Lote | Estado |
 |---|---|---|---|
@@ -395,10 +395,21 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `C17j-factura-descarga-fallida.dc.html` | C17j · Factura · no se pudo descargar | 1 | Redibujado |
 | `C17v-factura-visor-del-pdf.dc.html` | C17v · Factura · visor del PDF a pantalla completa | 1 | Redibujado |
 | `C18-perfil.dc.html` | C18 · Perfil | 1 | Redibujado |
-| `C18a-perfil-cargando-error.dc.html` | C18a · Perfil · cargando y error | 5 | Pendiente |
-| `C18l-perfil-cerrar-sesion.dc.html` | C18l · Hoja «¿Cerrar sesión?» | 5 | Pendiente |
-| `C18s-perfil-abajo.dc.html` | C18s · Perfil · desplazado hasta abajo | 5 | Pendiente |
-| `C18t-perfil-contrasena-actualizada.dc.html` | C18t · Perfil · contraseña actualizada | 5 | Pendiente |
+| `C18a-perfil-cargando-error.dc.html` | C18a · Perfil · cargando | 1 | Redibujado |
+| `C18a2-perfil-error.dc.html` | C18a2 · Perfil · no pudimos cargar tu perfil | 1 | Redibujado |
+| `C18h1-perfil-face-id-apagado.dc.html` | C18h1 · Perfil · «Entrar con Face ID» apagado | 1 | Redibujado |
+| `C18h2-perfil-face-id-encendido.dc.html` | C18h2 · Perfil · «Entrar con Face ID» encendido | 1 | Redibujado |
+| `C18h3-perfil-huella-apagada.dc.html` | C18h3 · Perfil · «Entrar con huella» apagado (Android) | 1 | Redibujado |
+| `C18h4-perfil-huella-encendida.dc.html` | C18h4 · Perfil · «Entrar con huella» encendido (Android) | 1 | Redibujado |
+| `C18h5-perfil-face-id-desactivado.dc.html` | C18h5 · Perfil · aviso «Face ID está desactivado» | 1 | Redibujado |
+| `C18h6-perfil-face-id-no-disponible.dc.html` | C18h6 · Perfil · aviso «Face ID no está disponible» | 1 | Redibujado |
+| `C18h7-perfil-huella-no-disponible.dc.html` | C18h7 · Perfil · aviso «Tu huella no está disponible» (Android) | 1 | Redibujado |
+| `C18l-perfil-cerrar-sesion.dc.html` | C18l · Hoja «¿Cerrar sesión?» | 1 | Redibujado |
+| `C18p1-perfil-plan-por-vencer.dc.html` | C18p1 · Perfil · «Plan actual» por vencer | 1 | Redibujado |
+| `C18p2-perfil-plan-vencido.dc.html` | C18p2 · Perfil · «Plan actual» vencido | 1 | Redibujado |
+| `C18p3-perfil-sin-plan-sin-telefono.dc.html` | C18p3 · Perfil · sin plan, nada sin leer, sin teléfono y sin biometría | 1 | Redibujado |
+| `C18s-perfil-abajo.dc.html` | C18s · Perfil · desplazado hasta abajo | 1 | Redibujado |
+| `C18t-perfil-contrasena-actualizada.dc.html` | C18t · Perfil · contraseña actualizada | 1 | Redibujado |
 | `C19-notificaciones.dc.html` | C19 · Notificaciones | 1 | Redibujado |
 | `C19b-notificaciones-vacio.dc.html` | C19b · Notificaciones vacío (permiso apagado) | 1 | Redibujado |
 | `C19c-notificaciones-deslizar.dc.html` | C19c · Notificaciones · deslizar para borrar | 1 | Redibujado |
@@ -423,18 +434,44 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `C21g-crear-contrasena-nueva-no-coinciden.dc.html` | C21g · Crea una contraseña nueva · las contraseñas no coinciden | 1 | Redibujado |
 | `C21h-crear-contrasena-error-del-servidor.dc.html` | C21h · Crea tu contraseña · no pudimos guardarla | 1 | Redibujado |
 | `C21r-crear-contrasena-nueva.dc.html` | C21r · Crea una contraseña nueva (restablecer) | 1 | Redibujado |
-| `C22-editar-perfil.dc.html` | C22 · Editar perfil | 5 | Pendiente |
-| `C22b-editar-perfil-errores-y-correo.dc.html` | C22b · Editar perfil · errores y cambio de correo pendiente | 5 | Pendiente |
-| `C22c-editar-perfil-foto-nueva.dc.html` | C22c Editar perfil · foto nueva al instante | 5 | Pendiente |
-| `C22d-editar-perfil-foto-no-subio.dc.html` | C22d Editar perfil · la foto no se subió | 5 | Pendiente |
-| `C23-cambiar-contrasena.dc.html` | C23 · Cambiar contraseña | 5 | Pendiente |
-| `C24-cerrar-mi-cuenta.dc.html` | C24 · Cerrar mi cuenta | 5 | Pendiente |
-| `C24b-cerrar-cuenta-pago-en-revision.dc.html` | C24b · Cerrar mi cuenta · pago en revisión | 5 | Pendiente |
-| `C25-enviar-comentarios.dc.html` | C25 · Envíanos tu opinión | 5 | Pendiente |
-| `C25b-comentario-enviado.dc.html` | C25b · Comentario enviado | 5 | Pendiente |
-| `C25c-enviar-comentarios-falta-tipo.dc.html` | C25c Envíanos tu opinión · falta el tipo | 5 | Pendiente |
-| `C25d-enviar-comentarios-teclado.dc.html` | C25d Envíanos tu opinión · teclado abierto | 5 | Pendiente |
-| `C25e-enviar-comentarios-limite.dc.html` | C25e · Envíanos tu opinión · límite del día | 5 | Pendiente |
+| `C22-editar-perfil.dc.html` | C22 · Editar perfil | 1 | Redibujado |
+| `C22a-editar-perfil-cargando.dc.html` | C22a · Editar perfil · cargando | 1 | Redibujado |
+| `C22a2-editar-perfil-error.dc.html` | C22a2 · Editar perfil · no pudimos cargar tu perfil | 1 | Redibujado |
+| `C22b-editar-perfil-errores-y-correo.dc.html` | C22b · Editar perfil · faltan el nombre y el celular | 1 | Redibujado |
+| `C22b2-editar-perfil-correo-no-valido.dc.html` | C22b2 · Editar perfil · correo no válido | 1 | Redibujado |
+| `C22b3-editar-perfil-celular-no-valido.dc.html` | C22b3 · Editar perfil · el celular no es de Bolivia | 1 | Redibujado |
+| `C22c-editar-perfil-foto-nueva.dc.html` | C22c · Editar perfil · foto nueva al instante, subiendo | 1 | Redibujado |
+| `C22d-editar-perfil-foto-no-subio.dc.html` | C22d · Editar perfil · la foto no se subió | 1 | Redibujado |
+| `C22f-editar-perfil-no-pudimos-quitar-la-foto.dc.html` | C22f · Editar perfil · no pudimos quitar la foto | 1 | Redibujado |
+| `C22g-editar-perfil-no-pudimos-guardar.dc.html` | C22g · Editar perfil · no pudimos guardar los cambios | 1 | Redibujado |
+| `C22k-editar-perfil-elige-el-pais.dc.html` | C22k · Editar perfil · hoja «Elige el país» | 1 | Redibujado |
+| `C22p-editar-perfil-correo-pendiente.dc.html` | C22p · Editar perfil · cambio de correo pendiente | 1 | Redibujado |
+| `C22p2-editar-perfil-correo-reenviado.dc.html` | C22p2 · Editar perfil · correo pendiente, enlace reenviado | 1 | Redibujado |
+| `C22p3-editar-perfil-no-pudimos-reenviar.dc.html` | C22p3 · Editar perfil · correo pendiente, no pudimos reenviar | 1 | Redibujado |
+| `C22p4-editar-perfil-no-pudimos-cancelar-el-cambio.dc.html` | C22p4 · Editar perfil · correo pendiente, no pudimos cancelar el cambio | 1 | Redibujado |
+| `C23-cambiar-contrasena.dc.html` | C23 · Cambiar contraseña · al llegar, «Guardar contraseña» siempre activo | 1 | Redibujado |
+| `C23a-cambiar-contrasena-actual-incorrecta.dc.html` | C23a · Cambiar contraseña · la contraseña actual no es correcta | 1 | Redibujado |
+| `C23b-cambiar-contrasena-no-coinciden.dc.html` | C23b · Cambiar contraseña · las contraseñas no coinciden | 1 | Redibujado |
+| `C23c-cambiar-contrasena-no-pudimos-guardar.dc.html` | C23c · Cambiar contraseña · no pudimos cambiar la contraseña | 1 | Redibujado |
+| `C23d-cambiar-contrasena-nueva-corta.dc.html` | C23d · Cambiar contraseña · la nueva tiene menos de 8 caracteres | 1 | Redibujado |
+| `C24-cerrar-mi-cuenta.dc.html` | C24 · Cerrar mi cuenta | 1 | Redibujado |
+| `C24a-cerrar-cuenta-cargando.dc.html` | C24a · Cerrar mi cuenta · cargando | 1 | Redibujado |
+| `C24a2-cerrar-cuenta-error.dc.html` | C24a2 · Cerrar mi cuenta · no pudimos cargar tu cuenta | 1 | Redibujado |
+| `C24b-cerrar-cuenta-pago-en-revision.dc.html` | C24b · Cerrar mi cuenta · pago en revisión | 1 | Redibujado |
+| `C24c-cerrar-cuenta-lista-para-cerrar.dc.html` | C24c · Cerrar mi cuenta · promociones marcadas y contraseña escrita | 1 | Redibujado |
+| `C24d-cerrar-cuenta-contrasena-incorrecta.dc.html` | C24d · Cerrar mi cuenta · la contraseña no es correcta | 1 | Redibujado |
+| `C24e-cerrar-cuenta-no-pudimos-cerrar.dc.html` | C24e · Cerrar mi cuenta · no pudimos cerrar tu cuenta | 1 | Redibujado |
+| `C24n-cerrar-cuenta-nada-que-perder.dc.html` | C24n · Cerrar mi cuenta · sin plan, reservas ni evaluaciones | 1 | Redibujado |
+| `C24p-cerrar-cuenta-plan-siguiente-pagado.dc.html` | C24p · Cerrar mi cuenta · con el plan siguiente ya pagado | 1 | Redibujado |
+| `C25-enviar-comentarios.dc.html` | C25 · Envíanos tu opinión | 1 | Redibujado |
+| `C25a-enviar-comentarios-vacio.dc.html` | C25a · Envíanos tu opinión · al llegar, sin tipo ni comentario | 1 | Redibujado |
+| `C25b-comentario-enviado.dc.html` | C25b · Comentario enviado | 1 | Redibujado |
+| `C25c-enviar-comentarios-falta-tipo.dc.html` | C25c · Envíanos tu opinión · falta el tipo | 1 | Redibujado |
+| `C25d-enviar-comentarios-teclado.dc.html` | C25d · Envíanos tu opinión · teclado abierto | 1 | Redibujado |
+| `C25e-enviar-comentarios-limite.dc.html` | C25e · Envíanos tu opinión · límite del día | 1 | Redibujado |
+| `C25f-enviar-comentarios-muy-corto.dc.html` | C25f · Envíanos tu opinión · comentario demasiado corto | 1 | Redibujado |
+| `C25g-enviar-comentarios-no-pudimos-enviar.dc.html` | C25g · Envíanos tu opinión · no pudimos enviar tu comentario | 1 | Redibujado |
+| `C25h-enviar-comentarios-viendo-como-otra-persona.dc.html` | C25h · Envíanos tu opinión · viendo la app como otra persona | 1 | Redibujado |
 | `C26-cambio-de-correo-enlace.dc.html` | C26 · Enlace de cambio de correo | 1 | Redibujado |
 | `C26b-cambio-de-correo-confirmando.dc.html` | C26b · Enlace de cambio de correo · confirmando | 1 | Redibujado |
 | `C26c-cambio-de-correo-enlace-vencido.dc.html` | C26c · Enlace de cambio de correo · vencido | 1 | Redibujado |
@@ -448,7 +485,7 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `CW01e-invitacion-web-codigo-desconocido.dc.html` | CW01e · Enlace · iPhone: código desconocido | 1 | Redibujado |
 | `CW01f-invitacion-computadora-codigo-desconocido.dc.html` | CW01f · Enlace · computadora: código desconocido | 1 | Redibujado |
 
-## Estados del inventario (228 de 265 dibujados)
+## Estados del inventario (261 de 265 dibujados)
 
 El texto y la ruta del código de cada estado están en `docs/design/missing-boards-2026-11.md`, misma sección y número.
 
@@ -686,36 +723,36 @@ El texto y la ruta del código de cada estado están en `docs/design/missing-boa
 | CP-D-33 | Hoja «Editar tu código» (C16c) | Estado: formato incorrecto (demasiado corto) | 5 | `C16c4-codigo-formato.dc.html` |
 | CP-D-34 | Hoja «Editar tu código» (C16c) | Estado: el servidor lo rechazó, cambiado hace muy poco | 5 | `C16c5-codigo-muy-pronto.dc.html` |
 | CP-D-35 | Hoja «Editar tu código» (C16c) | Estado: error al guardar («Guardar código» sigue activo) | 5 | `C16c6-codigo-error-al-guardar.dc.html` |
-| CP-D-36 | Perfil (C18) | Pastilla «Plan actual» para un plan a punto de vencer | 5 | Pendiente |
-| CP-D-37 | Perfil (C18) | Pastilla «Plan actual» para un plan vencido | 5 | Pendiente |
-| CP-D-38 | Perfil (C18) | Sin plan, nada sin leer, celular sin biometría: sin pastilla, sin contador, «Ajustes» con dos filas, sin línea de teléfono en la tarjeta principal si no tiene | 5 | Pendiente |
-| CP-D-39 | Perfil (C18) | Fila de biometría tal como está construida, interruptor apagado: segunda línea bajo la etiqueta | 5 | Pendiente |
-| CP-D-40 | Perfil (C18) | Fila de biometría, interruptor encendido (iOS) | 5 | Pendiente |
-| CP-D-41 | Perfil (C18) | Fila de biometría en Android, apagada y encendida | 5 | Pendiente |
-| CP-D-42 | Perfil (C18) | Diálogo del sistema: permiso de Face ID rechazado (iOS) | 5 | Pendiente |
-| CP-D-43 | Perfil (C18) | Diálogo del sistema: Face ID no disponible (iOS) | 5 | Pendiente |
-| CP-D-44 | Perfil (C18) | Diálogo del sistema: sin huella guardada (Android) | 5 | Pendiente |
-| CP-D-45 | Editar perfil (C22) | Cargando | 5 | Pendiente |
-| CP-D-46 | Editar perfil (C22) | Error al cargar | 5 | Pendiente |
-| CP-D-47 | Editar perfil (C22b) | Errores de campo tal como están construidos: falta un dato, correo no válido, celular vacío y no válido | 5 | Pendiente |
-| CP-D-48 | Editar perfil (C22) | Error al guardar | 5 | Pendiente |
-| CP-D-49 | Editar perfil (C22b) | Cambio de correo pendiente tras reenviar el correo con éxito («Reenviar correo») | 5 | Pendiente |
-| CP-D-50 | Editar perfil (C22b) | Cambio de correo pendiente: falló el reenvío o la cancelación | 5 | Pendiente |
-| CP-D-51 | Editar perfil (C22) | Error al quitar la foto | 5 | Pendiente |
-| CP-D-52 | Editar perfil (C22) | Hoja de país abierta desde «+591 ▾» | 5 | Pendiente |
-| CP-D-53 | Cambiar contraseña (C23) | Contraseña actual incorrecta | 5 | Pendiente |
-| CP-D-54 | Cambiar contraseña (C23) | La confirmación no coincide | 5 | Pendiente |
-| CP-D-55 | Cambiar contraseña (C23) | Error al guardar | 5 | Pendiente |
-| CP-D-56 | Cambiar contraseña (C23) | Formulario tal como está construido: «Guardar contraseña» siempre activo, al final del formulario con desplazamiento | 5 | Pendiente |
-| CP-D-57 | Cerrar mi cuenta (C24) | Cargando | 5 | Pendiente |
-| CP-D-58 | Cerrar mi cuenta (C24) | Error al cargar | 5 | Pendiente |
-| CP-D-59 | Cerrar mi cuenta (C24) | Nada que perder (sin plan, reservas ni evaluaciones): solo las dos líneas fijas | 5 | Pendiente |
-| CP-D-60 | Cerrar mi cuenta (C24) | Línea del plan con un próximo plan ya pagado | 5 | Pendiente |
-| CP-D-61 | Cerrar mi cuenta (C24) | Consentimiento marcado y contraseña escrita: «Cerrar mi cuenta» activo, sin línea de motivo | 5 | Pendiente |
-| CP-D-62 | Cerrar mi cuenta (C24) | Contraseña incorrecta | 5 | Pendiente |
-| CP-D-63 | Cerrar mi cuenta (C24) | Error al cerrar la cuenta: caja sobre el botón en el pie | 5 | Pendiente |
-| CP-D-64 | Envíanos tu opinión (C25) | Formulario vacío al llegar: sin tipo elegido, texto de ejemplo, contador en cero, botón al final del formulario | 5 | Pendiente |
-| CP-D-65 | Envíanos tu opinión (C25c) | Comentario demasiado corto tras tocar «Enviar comentario» | 5 | Pendiente |
-| CP-D-66 | Envíanos tu opinión (C25) | Error al enviar: caja sobre el botón, botón sigue activo | 5 | Pendiente |
-| CP-D-67 | Envíanos tu opinión (C25) | Rechazado al ver la app como otra persona | 5 | Pendiente |
-| CP-D-68 | Comentario enviado (C25b) | Pantalla de agradecimiento bajo el título actual | 5 | Pendiente |
+| CP-D-36 | Perfil (C18) | Pastilla «Plan actual» para un plan a punto de vencer | 5 | `C18p1-perfil-plan-por-vencer.dc.html` |
+| CP-D-37 | Perfil (C18) | Pastilla «Plan actual» para un plan vencido | 5 | `C18p2-perfil-plan-vencido.dc.html` |
+| CP-D-38 | Perfil (C18) | Sin plan, nada sin leer, celular sin biometría: sin pastilla, sin contador, «Ajustes» con dos filas, sin línea de teléfono en la tarjeta principal si no tiene | 5 | `C18p3-perfil-sin-plan-sin-telefono.dc.html` |
+| CP-D-39 | Perfil (C18) | Fila de biometría tal como está construida, interruptor apagado: segunda línea bajo la etiqueta | 5 | `C18h1-perfil-face-id-apagado.dc.html` |
+| CP-D-40 | Perfil (C18) | Fila de biometría, interruptor encendido (iOS) | 5 | `C18h2-perfil-face-id-encendido.dc.html` |
+| CP-D-41 | Perfil (C18) | Fila de biometría en Android, apagada y encendida | 5 | `C18h4-perfil-huella-encendida.dc.html` |
+| CP-D-42 | Perfil (C18) | Diálogo del sistema: permiso de Face ID rechazado (iOS) | 5 | `C18h5-perfil-face-id-desactivado.dc.html` |
+| CP-D-43 | Perfil (C18) | Diálogo del sistema: Face ID no disponible (iOS) | 5 | `C18h6-perfil-face-id-no-disponible.dc.html` |
+| CP-D-44 | Perfil (C18) | Diálogo del sistema: sin huella guardada (Android) | 5 | `C18h7-perfil-huella-no-disponible.dc.html` |
+| CP-D-45 | Editar perfil (C22) | Cargando | 5 | `C22a-editar-perfil-cargando.dc.html` |
+| CP-D-46 | Editar perfil (C22) | Error al cargar | 5 | `C22a2-editar-perfil-error.dc.html` |
+| CP-D-47 | Editar perfil (C22b) | Errores de campo tal como están construidos: falta un dato, correo no válido, celular vacío y no válido | 5 | `C22b3-editar-perfil-celular-no-valido.dc.html` |
+| CP-D-48 | Editar perfil (C22) | Error al guardar | 5 | `C22g-editar-perfil-no-pudimos-guardar.dc.html` |
+| CP-D-49 | Editar perfil (C22b) | Cambio de correo pendiente tras reenviar el correo con éxito («Reenviar correo») | 5 | `C22p2-editar-perfil-correo-reenviado.dc.html` |
+| CP-D-50 | Editar perfil (C22b) | Cambio de correo pendiente: falló el reenvío o la cancelación | 5 | `C22p4-editar-perfil-no-pudimos-cancelar-el-cambio.dc.html` |
+| CP-D-51 | Editar perfil (C22) | Error al quitar la foto | 5 | `C22f-editar-perfil-no-pudimos-quitar-la-foto.dc.html` |
+| CP-D-52 | Editar perfil (C22) | Hoja de país abierta desde «+591 ▾» | 5 | `C22k-editar-perfil-elige-el-pais.dc.html` |
+| CP-D-53 | Cambiar contraseña (C23) | Contraseña actual incorrecta | 5 | `C23a-cambiar-contrasena-actual-incorrecta.dc.html` |
+| CP-D-54 | Cambiar contraseña (C23) | La confirmación no coincide | 5 | `C23b-cambiar-contrasena-no-coinciden.dc.html` |
+| CP-D-55 | Cambiar contraseña (C23) | Error al guardar | 5 | `C23c-cambiar-contrasena-no-pudimos-guardar.dc.html` |
+| CP-D-56 | Cambiar contraseña (C23) | Formulario tal como está construido: «Guardar contraseña» siempre activo, al final del formulario con desplazamiento | 5 | `C23-cambiar-contrasena.dc.html` |
+| CP-D-57 | Cerrar mi cuenta (C24) | Cargando | 5 | `C24a-cerrar-cuenta-cargando.dc.html` |
+| CP-D-58 | Cerrar mi cuenta (C24) | Error al cargar | 5 | `C24a2-cerrar-cuenta-error.dc.html` |
+| CP-D-59 | Cerrar mi cuenta (C24) | Nada que perder (sin plan, reservas ni evaluaciones): solo las dos líneas fijas | 5 | `C24n-cerrar-cuenta-nada-que-perder.dc.html` |
+| CP-D-60 | Cerrar mi cuenta (C24) | Línea del plan con un próximo plan ya pagado | 5 | `C24p-cerrar-cuenta-plan-siguiente-pagado.dc.html` |
+| CP-D-61 | Cerrar mi cuenta (C24) | Consentimiento marcado y contraseña escrita: «Cerrar mi cuenta» activo, sin línea de motivo | 5 | `C24c-cerrar-cuenta-lista-para-cerrar.dc.html` |
+| CP-D-62 | Cerrar mi cuenta (C24) | Contraseña incorrecta | 5 | `C24d-cerrar-cuenta-contrasena-incorrecta.dc.html` |
+| CP-D-63 | Cerrar mi cuenta (C24) | Error al cerrar la cuenta: caja sobre el botón en el pie | 5 | `C24e-cerrar-cuenta-no-pudimos-cerrar.dc.html` |
+| CP-D-64 | Envíanos tu opinión (C25) | Formulario vacío al llegar: sin tipo elegido, texto de ejemplo, contador en cero, botón al final del formulario | 5 | `C25a-enviar-comentarios-vacio.dc.html` |
+| CP-D-65 | Envíanos tu opinión (C25c) | Comentario demasiado corto tras tocar «Enviar comentario» | 5 | `C25f-enviar-comentarios-muy-corto.dc.html` |
+| CP-D-66 | Envíanos tu opinión (C25) | Error al enviar: caja sobre el botón, botón sigue activo | 5 | `C25g-enviar-comentarios-no-pudimos-enviar.dc.html` |
+| CP-D-67 | Envíanos tu opinión (C25) | Rechazado al ver la app como otra persona | 5 | `C25h-enviar-comentarios-viendo-como-otra-persona.dc.html` |
+| CP-D-68 | Comentario enviado (C25b) | Pantalla de agradecimiento bajo el título actual | 5 | `C25b-comentario-enviado.dc.html` |

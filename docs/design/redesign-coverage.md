@@ -6,12 +6,12 @@ Las cuatro tablas se generan con `node docs/design/redesign/kit/coverage.cjs` y 
 
 | Superficie | Tabla | Tableros redibujados | Estados del inventario dibujados |
 |---|---|---|---|
-| Clientas en celular | [`client-phone.md`](./redesign-coverage/client-phone.md) | 424 de 441 | 228 de 265 |
+| Clientas en celular | [`client-phone.md`](./redesign-coverage/client-phone.md) | 477 de 478 | 261 de 265 |
 | Equipo en celular | [`staff-phone.md`](./redesign-coverage/staff-phone.md) | 6 de 172 | 1 de 297 |
 | Clientas en tablet | [`client-tablet.md`](./redesign-coverage/client-tablet.md) | 5 de 27 | 1 de 32 |
 | Equipo en tablet | [`staff-tablet.md`](./redesign-coverage/staff-tablet.md) | 4 de 4 | 0 de 69 |
 
-Los tableros nuevos de cada lote ya cuentan en el total de su carpeta: por eso el total de clientas en celular pasó de 184 a 234 con el lote 2, a 307 con el lote 3, a 396 con el lote 4 y a 441 con la primera mitad del lote 5. Por eso el total de las cuatro superficies crece de lote en lote (437 después del lote 2, 510 después del lote 3, 599 después del lote 4, 644 después de la primera mitad del lote 5): cada lote suma como tableros nuevos los estados del inventario que no tenían uno. Un tablero «Pendiente» sigue en el estilo anterior hasta que llegue su lote.
+Los tableros nuevos de cada lote ya cuentan en el total de su carpeta: por eso el total de clientas en celular pasó de 184 a 234 con el lote 2, a 307 con el lote 3, a 396 con el lote 4 y a 478 con el lote 5. Por eso el total de las cuatro superficies crece de lote en lote (437 después del lote 2, 510 después del lote 3, 599 después del lote 4, 681 después del lote 5): cada lote suma como tableros nuevos los estados del inventario que no tenían uno. Un tablero «Pendiente» sigue en el estilo anterior hasta que llegue su lote.
 
 ## Lotes
 
@@ -21,7 +21,7 @@ Los tableros nuevos de cada lote ya cuentan en el total de su carpeta: por eso e
 | 2 | Clientas en celular: acceso, Inicio, notificaciones y página de invitación (105 tableros: 55 redibujados y 50 nuevos) | [297](./prompts/followups/297-app-redesign-client-access-home.md) | Exportado |
 | 3 | Clientas en celular: Reservar, detalle de clase, Mis reservas y Reprogramar (108 tableros: 35 redibujados y 73 nuevos) | [298](./prompts/followups/298-app-redesign-client-booking.md) | Exportado |
 | 4 | Clientas en celular: planes, pago, Mi plan, congelar y facturas | [299](./prompts/followups/299-app-redesign-client-plans-payment.md) (planes y pago: 58 tableros, 22 redibujados y 36 nuevos) y [300](./prompts/followups/300-app-redesign-client-my-plan-invoices.md) (Mi plan, congelar y facturas: 67 tableros, 19 redibujados y 48 nuevos) | Exportado |
-| 5 | Clientas en celular: evaluaciones, Invita a una amiga, Perfil y cuenta | [301](./prompts/followups/301-app-redesign-client-evaluations-invites.md) (evaluaciones e Invita a una amiga: 73 tableros, 28 redibujados y 45 nuevos) | Evaluaciones e Invita a una amiga exportados; Perfil y cuenta pendientes |
+| 5 | Clientas en celular: evaluaciones, Invita a una amiga, Perfil y cuenta | [301](./prompts/followups/301-app-redesign-client-evaluations-invites.md) (evaluaciones e Invita a una amiga: 73 tableros, 28 redibujados y 45 nuevos) y [302](./prompts/followups/302-app-redesign-client-profile-account.md) (Perfil y cuenta: 53 tableros, 16 redibujados y 37 nuevos) | Exportado |
 | 6 | Clientas en tablet | | Pendiente |
 | 7 | Equipo en celular: acceso, instructora, nutricionista, Hoy y caja | | Pendiente; espera la confirmación de la dueña |
 | 8 | Equipo en celular: clientas, reservas, cobros, Para contactar y Horario | | Pendiente; espera la confirmación de la dueña |
@@ -174,6 +174,14 @@ Los tableros de referencia siguen a la opción 3 porque es lo que se aprobó. Si
 | «Tus invitadas» | Siempre vacía en los tableros: con invitadas el código muestra nombres e iniciales de otras clientas (regla 34). |
 | Hoja de compartir (`C16g`) | Solo apps, sin fila de contactos; el enlace se corta después de «/». |
 | Límite de las evaluaciones | «3 horas» es la regla propia de las evaluaciones en el backend, no la ventana de 2 h 30 de las clases. |
+| Encabezado en tableros desplazados | El título y el volver quedan fijos arriba y solo baja el contenido, como en el código. |
+| Errores de campo y de envío | Bajo el campo, en Destructivo y con icono, como en los lotes anteriores (regla 27); el código los escribe en el color del texto y sin icono. |
+| «Cerrar sesión» y «Cerrar mi cuenta» | Destructivo de contorno (regla 22); el código llena de Destructivo la confirmación de «Cerrar sesión» y pinta «Cerrar mi cuenta» en rosa. |
+| Volver con nombre | «‹ Perfil» con el nombre de la pantalla anterior, como en todo el sistema; el código dibuja solo la flecha. |
+| Plan en Perfil | Tarjeta con el anillo, como en `C18`; el código aún lo muestra como una fila. «Por vencer» y «Plan vencido» usan la misma etiqueta. |
+| Tipo de comentario | Opciones de 44 px de alto (toque mínimo); el código las hace de 36. |
+| «Cerrar mi cuenta» | Los botones van en el panel fijo de abajo, como en el código; los estados del final del formulario se dibujan desplazados. |
+| Hoja de estado del código de invitación | Sin icono salvo el check de «Disponible», como en el código: es una línea de estado, no un error de validación. |
 
 ### Filas del inventario sin tablero
 
@@ -181,6 +189,7 @@ Los tableros de referencia siguen a la opción 3 porque es lo que se aprobó. Si
 |---|---|
 | CP-D-7 | No se puede alcanzar: con una evaluación reservada, su mes siempre cuenta como usado, así que la pantalla muestra el bloque del mes usado y nunca solo «sin horarios». |
 | CP-D-29 y CP-D-30 | «Tus invitadas» con invitadas muestra nombres e iniciales de otras clientas; un tablero de clienta no los dibuja (regla 34). |
+| Tablero viejo `C16s` | Dibujaba «Tus invitadas» con nombres de otras clientas; queda «Pendiente» en la tabla de clientas en celular por la misma razón (regla 34). |
 | CP-D-12 (en parte) | Los tres próximos horarios del ejemplo cuestan lo mismo, así que no se ve un precio distinto bajo cada caja. |
 | CP-D-20 (en parte) | «Preparando foto…» y el porcentaje de subida no existen en «Confirma tu cita» ni en la hoja del comprobante; solo se dibuja «Subiendo comprobante». |
 
@@ -207,6 +216,8 @@ Los tableros de referencia siguen a la opción 3 porque es lo que se aprobó. Si
 | CP-D-4, «¿Otra evaluación?» sin plan | Dice «Cuesta Bs 100 con tu plan.» a una clienta que no tiene plan. |
 | CP-D-14, evaluación pagada que solo se puede cancelar | Solo la produce un servidor viejo; el actual nunca ofrece «Cancelar» con el pago confirmado. |
 | Tableros viejos `C13h` y `C13f` | Ofrecían «Cambiar fecha» con el pago rechazado y «Cancelar» con el pago confirmado; el código no los muestra. |
+| «Cambiar contraseña» enviada vacía | Los campos actual y de confirmación usan `min(1)` sin mensaje: bajo «Confirmar contraseña» sale el texto en inglés por defecto de zod y bajo «Contraseña actual» nada. No se dibujó. |
+| «Editar perfil», fallo al reenviar o cancelar el cambio de correo | Sale como una línea chica con el mismo estilo que la de éxito. |
 
 ## Lo que no se pudo verificar
 
