@@ -11,10 +11,10 @@ Cada fila es un estado visible distinto (carga, error, vacío, hoja, diálogo, a
 | App de clientas, celular | `client/phone/` | 265 | completo |
 | App del equipo, celular | `staff/phone/` | 288 | completo |
 | App de clientas, tablet | `client/tablet/` | 32 | completo |
-| App del equipo, tablet | `staff/tablet/` | — | falta: Todas las pantallas |
+| App del equipo, tablet | `staff/tablet/` | 69 | completo |
 | Web de administración | `web/` | — | falta: Acceso, marco, Inicio, Horario, Clientas, Promociones, Comentarios; Dinero, Informes, Estudio, Ajustes |
 
-Total inventariado hasta ahora: **585**.
+Total inventariado hasta ahora: **654**.
 
 ## App de clientas, celular (`design/client/phone/`)
 
@@ -651,9 +651,81 @@ Paths: `cm/` = `apps/client-mobile/src/`, `core/` = `packages/mobile-core/src/`.
 
 ## App del equipo, tablet (`design/staff/tablet/`)
 
-### Todas las pantallas
+### Todas las pantallas: 69
 
-Pendiente de inventariar.
+Path prefixes: `S/` = /Users/rubendaleney/projects/emma/.claude/worktrees/app-fixes-batch-7d003c/apps/staff-mobile/src/ ; `C/` = /Users/rubendaleney/projects/emma/.claude/worktrees/app-fixes-batch-7d003c/packages/mobile-core/src/ . "Estirado" = phone layout at full tablet width with the phone's 16 pt margins (the staff app is not wrapped in `WideScreens`, so core `TabletColumn`/`TabletColumns`/`TabletGrid`/`SplitPanels` and the 40 pt page margins never apply to it; C/ui/tablet-layout.tsx:25-33). Tablet = width >= 768 (C/ui/tablet-layout.tsx:7-12). All sheets stay bottom sheets at full width on tablet (C/ui/confirmation-sheet.tsx:121-125); none becomes a centred dialog.
+
+| # | Screen | State to draw | orientation/platform | What the layout is (from code) | Code path:line |
+|---|---|---|---|---|---|
+| 1 | Recuperar contraseña (todos los roles) | Formulario vacío | portrait / iPad | Phone-width column centred, maxWidth 480 (staff never uses the tablet auth sheet) | C/auth/auth-layout.tsx:79, :192-197 |
+| 2 | Crear contraseña · activar cuenta (todos) | Formulario | portrait / iPad | Same centred 480 column, outcome drawn in the card | C/auth/password-link-screen.tsx:50; C/auth/auth-layout.tsx:192 |
+| 3 | Cambio de correo · confirmado (todos) | Resultado | portrait / iPad | Same centred 480 column | C/account/email-change-link-screen.tsx:63; S/navigation.tsx:88 |
+| 4 | Permiso de notificaciones · primer inicio (todos) | Hoja abierta | portrait / iPad | Bottom sheet at full width | C/notifications/push-permission-sheet.tsx |
+| 5 | Cargando (todos) | Logo de carga | portrait / iPad | Centred, logo 300 pt wide on tablet (240 on phone) | C/ui/loading-state.tsx:61 |
+| 6 | Error de carga (todos) | Aviso con «Reintentar» | portrait / iPad | Estirado | C/ui/query-failure.tsx |
+| 7 | Iniciar sesión · con biometría («Hola de nuevo») (todos) | Hoja sin formulario | portrait / iPad | Same 560 centred sheet as E-A14T, different content | C/auth/login-screen.tsx:307-322 |
+| 8 | Mi agenda (instructora) | Hoy con próxima clase; barra de 3 pestañas | portrait / iPad | Column centred, maxWidth 560 | S/trainer/trainer-agenda-screen.tsx:147, :194 |
+| 9 | Lista de la clase / Tomar asistencia (instructora) | Falta marcar, con pie «Guardar» | portrait / iPad | Scroll content centred 560 and footer centred 560 | S/trainer/trainer-roster-screen.tsx:140, :187, :228-229 |
+| 10 | Reportar una falla (instructora) | Por unidad | portrait / iPad | Column centred 560 | S/trainer/report-fault-screen.tsx:86, :262 |
+| 11 | Mi agenda (nutricionista) | Próxima cita y después; barra de 4 pestañas | portrait / iPad | Column centred 560 | S/nutritionist/nutritionist-agenda-screen.tsx:142, :201 |
+| 12 | Mi disponibilidad (nutricionista) | Con horarios | portrait / iPad | Estirado | S/nutritionist/availability-screen.tsx:60 |
+| 13 | Nuevo horario / Editar horario (nutricionista) | Formulario | portrait / iPad | Estirado | S/nutritionist/availability-block-form-screen.tsx:59 |
+| 14 | Hoy (asistente) | Próxima clase, pendientes y más tarde; barra de 5 pestañas | portrait / iPad | Centred card, maxWidth 640 | S/assistant/today-screen.tsx:117 |
+| 15 | Buscar clienta (asistente, administradora) | Inicio, panel derecho vacío «Selecciona una clienta para ver sus detalles» | portrait / iPad | Split: 360 pt search panel left, hairline, detail panel fills the rest; empty state in panel | S/assistant/client-search-screen.tsx:84-93, :99-102; S/assistant/client-panel.tsx:54-65 |
+| 16 | Buscar clienta + Ficha (asistente, administradora) | Resultados con una clienta elegida y su ficha al lado (sin barra «Clientas») | portrait / iPad | Split; selected row in list; ClientOverview in panel without BackBar | S/assistant/client-search-screen.tsx:34-42, :66; S/assistant/client-overview-screen.tsx:87-89; S/assistant/client-panel.tsx:73 |
+| 17 | Buscar clienta + Reservas de… (asistente, coordinadora, administradora) | Panel con «Próximas» | portrait / iPad | Split; panel swaps to bookings with back to her file + segmented tabs | S/assistant/client-panel.tsx:75; S/assistant/client-records-header.tsx:31-35; S/assistant/show-client-bookings.ts:21-24 |
+| 18 | Buscar clienta + Historial de clases (asistente, coordinadora, administradora) | Panel con «Historial» | portrait / iPad | Split; panel swaps to history (rows, not the client app's card grid) | S/assistant/client-panel.tsx:77; C/history/class-history-list.tsx:62 |
+| 19 | Buscar clienta + Ficha (coordinadora) | Ficha con contacto en lugar de venta; barra de 5 pestañas de coordinadora | portrait / iPad | Same split; overview without selling actions | S/assistant/client-overview-screen.tsx:68-70; S/navigation/role-tabs.tsx:323 |
+| 20 | Ficha a pantalla completa (asistente, coordinadora, administradora) | Abierta desde «Nueva clienta», una notificación o «Para contactar» | portrait / iPad | Estirado, with BackBar «Clientas» (not in the panel) | S/assistant/new-client-screen.tsx:106; S/notifications/notification-destinations.ts:50; S/coordinator/contact-list-screen.tsx:86 |
+| 21 | Reservas de… a pantalla completa (asistente, coordinadora, administradora) | Próximas, abierta desde la ficha a pantalla completa | portrait / iPad | Estirado | S/assistant/client-overview-screen.tsx:256; S/assistant/client-bookings-screen.tsx:123 |
+| 22 | Historial de clases a pantalla completa (asistente, coordinadora, administradora) | Con clases | portrait / iPad | Estirado | S/assistant/client-overview-screen.tsx:264; S/assistant/client-history-screen.tsx:16 |
+| 23 | Nueva clienta (asistente, coordinadora, administradora) | Completando | portrait / iPad | Centred card, maxWidth 560; no tab bar | S/assistant/new-client-screen.tsx:197 |
+| 24 | Reservar una clase (asistente, coordinadora, administradora) | Hoy con clases | portrait / iPad | Section title + two-column grid of standalone session cards (48% each) | S/assistant/browse-sessions-screen.tsx:160, :248, :261-262; S/assistant/assistant-layout.tsx:27-42 |
+| 25 | Detalle de clase (asistente, coordinadora, administradora) | Puede reservar | portrait / iPad | Centred card, maxWidth 640 | S/assistant/assistant-session-detail-screen.tsx:211 |
+| 26 | Reprogramar clase (asistente, coordinadora, administradora) | Lista de clases | portrait / iPad | Estirado (single column of standalone cards) | S/assistant/assistant-reschedule-screen.tsx:66, :215 |
+| 27 | Elige un plan (asistente, administradora) | Planes disponibles | portrait / iPad | «Planes disponibles» title + two-column grid of plan cards | S/assistant/select-plan-screen.tsx:107, :133-136 |
+| 28 | Registrar pago (asistente, administradora) | Efectivo | portrait / iPad | Centred card, maxWidth 520 | S/assistant/confirm-cash-payment-screen.tsx:267 |
+| 29 | Pago registrado (asistente, administradora) | Efectivo | portrait / iPad | Centred card, maxWidth 520 | S/assistant/confirm-cash-payment-screen.tsx:191 |
+| 30 | Caja / Cerrar caja (asistente; administradora desde Pagos) | Conteo | portrait / iPad | Centred card, maxWidth 520 | S/cash-close/cash-close-screen.tsx:153 |
+| 31 | Horario (asistente) | Día con clases | portrait / iPad | Estirado | S/schedule/schedule-screen.tsx:63 |
+| 32 | Horario (administradora) | Día con clases, con «Cancelar una clase» | portrait / iPad | Estirado | S/schedule/schedule-screen.tsx:63; S/navigation/role-tabs.tsx:296 |
+| 33 | Horario (coordinadora) | Día con clases y fila «Fallas de equipos» | portrait / iPad | Estirado | S/schedule/schedule-screen.tsx:63; S/navigation/role-tabs.tsx:337 |
+| 34 | Facturas por subir (asistente, coordinadora, administradora) | Por subir | portrait / iPad | Estirado | S/invoices/invoices-screen.tsx:45 |
+| 35 | Factura del pago (asistente, coordinadora, administradora) | Por emitir | portrait / iPad | Estirado | S/invoices/invoice-screen.tsx:67 |
+| 36 | Para contactar (coordinadora) | Lista | portrait / iPad | Scroll content centred 560 | S/coordinator/contact-list-screen.tsx:128, :169 |
+| 37 | Fallas de equipos (coordinadora, administradora) | Abiertas | portrait / iPad | Estirado | S/equipment-faults/equipment-faults-screen.tsx:66 |
+| 38 | Falla · detalle (coordinadora, administradora) | Por unidad | portrait / iPad | Estirado | S/equipment-faults/equipment-fault-screen.tsx:53 |
+| 39 | Hoy · inicio de la administradora | Mosaico con pendientes; barra de 4 pestañas | portrait / iPad | Estirado; tiles in one row (flexDirection row) | S/administrator/home/administrator-home-screen.tsx:62, :232 |
+| 40 | Pagos pendientes (administradora) | Con pagos | portrait / iPad | Estirado | S/administrator/pending-payments-screen.tsx:45 |
+| 41 | Revisar pago (administradora) | Con descuento y factura | portrait / iPad | Estirado | S/administrator/review-payment-screen.tsx:54 |
+| 42 | Congelamientos (administradora) | Con un pedido | portrait / iPad | Estirado | S/administrator/freezes-screen.tsx:22 |
+| 43 | Revisar congelamiento (administradora) | Pedido | portrait / iPad | Column centred, maxWidth 560 | S/administrator/review-freeze-screen.tsx:143, :180-184 |
+| 44 | Cancelar una clase (administradora, coordinadora) | Elegir clase | portrait / iPad | Estirado | S/administrator/cancel-class-screen.tsx:59 |
+| 45 | Cancelar clase · confirmación (administradora, coordinadora) | Motivo y confirmación | portrait / iPad | Estirado | S/administrator/cancel-session-screen.tsx:54 |
+| 46 | Sueldos del personal (administradora) | Por pagar, más adelante y pagado | portrait / iPad | Estirado | S/administrator/salaries/salaries-screen.tsx:69 |
+| 47 | Pagar sueldo (administradora) | Falta el comprobante | portrait / iPad | Estirado | S/administrator/salaries/pay-salary-screen.tsx:244 |
+| 48 | Detalle del sueldo (administradora) | Conceptos | portrait / iPad | Estirado | S/administrator/salaries/salary-lines-screen.tsx:15 |
+| 49 | QR de cobro del personal (administradora) | QR guardado | portrait / iPad | Estirado | S/administrator/salaries/salary-payout-qr-screen.tsx:42 |
+| 50 | Ver la app como… (administradora) | El equipo | portrait / iPad | Content centred, maxWidth 600 (560 of text) | S/impersonation/view-as-screen.tsx:173-178 |
+| 51 | Viendo como… (administradora) | Franja sobre la agenda de otra persona | portrait / iPad | Full-width banner above the impersonated role's whole navigation | S/navigation.tsx:120-133; S/impersonation/impersonation-frame.tsx |
+| 52 | Comentarios (administradora) | Nuevos | portrait / iPad | Estirado | S/comments/comments-screen.tsx:48 |
+| 53 | Comentario · detalle (administradora) | Detalle | portrait / iPad | Estirado | S/comments/comment-screen.tsx:119 |
+| 54 | Perfil (instructora) | Principal | portrait / iPad | Estirado | S/profile/staff-profile-screen.tsx:58 |
+| 55 | Perfil (nutricionista) | Principal | portrait / iPad | Estirado | S/profile/staff-profile-screen.tsx:58 |
+| 56 | Perfil (asistente) | Principal, con «Mis pagos» | portrait / iPad | Estirado | S/profile/staff-profile-screen.tsx:58; S/navigation/role-tabs.tsx:208 |
+| 57 | Perfil (coordinadora) | Principal | portrait / iPad | Estirado | S/profile/staff-profile-screen.tsx:58 |
+| 58 | Perfil (administradora) | Principal, con «Ver la app como…» y «Comentarios» | portrait / iPad | Estirado | S/profile/staff-profile-screen.tsx:58; S/navigation/role-tabs.tsx:306-311 |
+| 59 | Notificaciones (todos) | Con avisos sin leer | portrait / iPad | Estirado (core's 640 column is a no-op in the staff app) | S/profile/staff-notifications-screen.tsx:48; C/notifications/notifications-screen.tsx:204 |
+| 60 | Cambiar contraseña (todos) | Formulario | portrait / iPad | Estirado (core's 480 column is a no-op in the staff app) | S/profile/staff-change-password-screen.tsx:12; C/account/change-password-screen.tsx:86 |
+| 61 | Envíanos tu opinión (todos) | Formulario | portrait / iPad | Column centred, maxWidth 560 | C/account/feedback-screen.tsx:186-187 |
+| 62 | Tu código de referido (todos) | Código | portrait / iPad | Estirado | S/profile/staff-referral-code-screen.tsx:40 |
+| 63 | Mi QR de cobro (todos) | Guardado | portrait / iPad | Estirado | S/profile/payout-qr/payout-qr-screen.tsx:34 |
+| 64 | Mis pagos (instructora, nutricionista, coordinadora; asistente desde Perfil) | Último pago | portrait / iPad | Scroll content centred 560 | S/profile/staff-pay-screen.tsx:78, :107, :133 |
+| 65 | Liquidación (los mismos cuatro roles) | Pagada | portrait / iPad | Scroll content centred 560 | S/profile/pay-statement-screen.tsx:48, :81 |
+| 66 | Liquidación · un concepto por día (los mismos cuatro roles) | Por día | portrait / iPad | Scroll content centred 560 | S/profile/pay-group-screen.tsx:80, :133 |
+| 67 | Imagen en grande (QR de cobro / comprobante / factura) (todos) | Imagen abierta | portrait / iPad | Full-screen modal, image in a phone column maxWidth 480 | C/ui/full-screen-image.tsx:147-148 |
+| 68 | Barra de pestañas en Android (un board, sobre Hoy de asistente) | 5 pestañas | portrait / Android tablet | Slimmer pill (padding xxs, gap 1) and 4 pt + whole gesture inset under it, vs iOS 8 pt and inset minus 14 | C/ui/tab-bar.tsx:44-49, :63-66 |
+| 69 | Selector de país del teléfono (Nueva clienta) | Abierto | portrait / Android tablet | Android draws the search in a bar (`barSearch`), iOS in the sheet (`sheetSearch`) | C/ui/country-picker.tsx:38, :56 |
 
 ## Web de administración (`design/web/`)
 
