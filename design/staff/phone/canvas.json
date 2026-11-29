@@ -1192,6 +1192,13 @@
    "w": 390,
    "h": 844,
    "title": "D34 · Sueldos del personal · después de pagar"
+  },
+  "E-A14.dc.html": {
+   "x": 0,
+   "y": 22968,
+   "w": 390,
+   "h": 844,
+   "title": "A14 · Iniciar sesión · hoja abajo con el logo (el que usa la app)"
   }
  },
  "order": [
@@ -1363,7 +1370,8 @@
   "E-D31.dc.html",
   "E-D32.dc.html",
   "E-D33.dc.html",
-  "E-D34.dc.html"
+  "E-D34.dc.html",
+  "E-A14.dc.html"
  ],
  "notes": {
   "t0": {
@@ -1488,6 +1496,13 @@
    "x": 0,
    "y": 21164,
    "text": "Administradora · Sueldos del personal",
+   "kind": "title1",
+   "maxW": 1800
+  },
+  "n-inicio-de-sesion-vigente": {
+   "x": 0,
+   "y": 22688,
+   "text": "Inicio de sesión vigente (follow-up 288, 21/11)",
    "kind": "title1",
    "maxW": 1800
   }
