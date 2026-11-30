@@ -7,11 +7,11 @@ Las cuatro tablas se generan con `node docs/design/redesign/kit/coverage.cjs` y 
 | Superficie | Tabla | Tableros redibujados | Estados del inventario dibujados |
 |---|---|---|---|
 | Clientas en celular | [`client-phone.md`](./redesign-coverage/client-phone.md) | 477 de 478 | 261 de 265 |
-| Equipo en celular | [`staff-phone.md`](./redesign-coverage/staff-phone.md) | 20 de 172 | 1 de 297 |
+| Equipo en celular | [`staff-phone.md`](./redesign-coverage/staff-phone.md) | 124 de 237 | 66 de 297 |
 | Clientas en tablet | [`client-tablet.md`](./redesign-coverage/client-tablet.md) | 54 de 54 | 32 de 32 |
 | Equipo en tablet | [`staff-tablet.md`](./redesign-coverage/staff-tablet.md) | 17 de 17 | 10 de 69 |
 
-Los tableros nuevos de cada lote ya cuentan en el total de su carpeta: por eso el total de clientas en celular pasó de 184 a 234 con el lote 2, a 307 con el lote 3, a 396 con el lote 4 y a 478 con el lote 5. Por eso el total de las cuatro superficies crece de lote en lote (437 después del lote 2, 510 después del lote 3, 599 después del lote 4, 681 después del lote 5 y 708 después del lote 6, en el que la tablet de clientas pasó de 27 a 54, y 721 con las referencias del equipo, que suman 13 tableros de tablet): cada lote suma como tableros nuevos los estados del inventario que no tenían uno. Un tablero «Pendiente» sigue en el estilo anterior hasta que llegue su lote.
+Los tableros nuevos de cada lote ya cuentan en el total de su carpeta: por eso el total de clientas en celular pasó de 184 a 234 con el lote 2, a 307 con el lote 3, a 396 con el lote 4 y a 478 con el lote 5. Por eso el total de las cuatro superficies crece de lote en lote (437 después del lote 2, 510 después del lote 3, 599 después del lote 4, 681 después del lote 5 y 708 después del lote 6, en el que la tablet de clientas pasó de 27 a 54, 721 con las referencias del equipo, que suman 13 tableros de tablet, y 786 con el lote 7, que suma 65 tableros nuevos del equipo en celular): cada lote suma como tableros nuevos los estados del inventario que no tenían uno. Un tablero «Pendiente» sigue en el estilo anterior hasta que llegue su lote.
 
 ## Lotes
 
@@ -24,7 +24,7 @@ Los tableros nuevos de cada lote ya cuentan en el total de su carpeta: por eso e
 | 5 | Clientas en celular: evaluaciones, Invita a una amiga, Perfil y cuenta | [301](./prompts/followups/301-app-redesign-client-evaluations-invites.md) (evaluaciones e Invita a una amiga: 73 tableros, 28 redibujados y 45 nuevos) y [302](./prompts/followups/302-app-redesign-client-profile-account.md) (Perfil y cuenta: 53 tableros, 16 redibujados y 37 nuevos) | Exportado |
 | 6 | Clientas en tablet (50 tableros: 23 redibujados y 27 nuevos; además 16 de Mis reservas en celular) | [303](./prompts/followups/303-app-redesign-client-tablet.md) | Exportado |
 | 7a | Equipo: referencias de cada rol y cada flujo grande, en celular (14 tableros redibujados) y en tablet (13 nuevos y 3 reexportados) | [304](./prompts/followups/304-app-redesign-staff-reference.md) | Exportado; el resto del equipo espera la aprobación de la dueña |
-| 7 | Equipo en celular: acceso, instructora, nutricionista, Hoy y caja | | Pendiente; espera la confirmación de la dueña |
+| 7 | Equipo en celular: acceso, instructora, nutricionista, Hoy y caja (104 tableros: 39 redibujados y 65 nuevos) | [305](./prompts/followups/305-app-redesign-staff-access-day.md) | Exportado; el lote 8 espera a que la dueña lo indique |
 | 8 | Equipo en celular: clientas, reservas, cobros, Para contactar y Horario | | Pendiente; espera la confirmación de la dueña |
 | 9 | Equipo en celular: administradora, perfil, notificaciones y pagos | | Pendiente; espera la confirmación de la dueña |
 | 10 | Equipo en tablet | | Pendiente; espera la confirmación de la dueña |
@@ -227,6 +227,19 @@ Los tableros de referencia siguen a la opción 3 porque es lo que se aprobó. Si
 | Horario y Mis pagos en tablet (`E-H01T`, `E-M01T`) | A pedido de la dueña, en dos columnas: la lista a la izquierda y el detalle de lo elegido a la derecha, con lo elegido marcado (reglas 31 y 32). El código no tiene esa distribución: Horario estira la columna del celular y sus filas no abren nada (`schedule-screen.tsx:63`, `schedule-class-card.tsx`), y Mis pagos es una columna de 560 que abre la liquidación como otra pantalla (`staff-pay-screen.tsx:107`, `:114`). El detalle de la clase toma las palabras del detalle de la asistente (`assistant-session-detail-screen.tsx`); el del mes, las de la liquidación (`pay-statement-card.tsx`, `pay-group-rows.tsx`). Decisión abierta para el rediseño del código. |
 | `E-I01T` (referencia del lote 1) | Sigue mostrando agenda y lista lado a lado; el código da una columna de 560. Queda para que la dueña decida. |
 
+### Decisiones del lote 7
+
+| Tema | Decisión |
+|---|---|
+| Pantallas sin sesión | Todas con el molde de `E-A14`: logo sobre el fondo y hoja blanca abajo; «Acceso del equipo» solo donde el código lo muestra. |
+| Horas a las 09:41 | La próxima clase de la instructora es la de las 11:00 Cadillac; la de las 08:00 ya terminó («Terminó a las 08:50»); la caja cerrada dice «a las 09:32». Se corrigieron así también las referencias `E-I01` y `E-I06`. |
+| Sucursal sin ventas en efectivo | Los estados de caja sin efectivo y «Hoy no quedan clases» se dibujan en Norte, porque Achumani tiene 3 ventas en efectivo y clases por delante. |
+| Caja cerrada | La diferencia es la tarjeta principal; el código la pinta en un bloque rosa 500. |
+| Volver con nombre | «Agenda», «Mi disponibilidad», «Pagos» y «Mat Pilates · 08:00», como en las referencias; el código ya no dibuja el nombre en `BackBar`. |
+| Sin conexión | Franja rosa a todo el ancho arriba de la pantalla, sin icono, como el código (`offline-banner.tsx`); el tablero de clientas `C02i3` todavía la dibuja como aviso bajo el encabezado. |
+| Botones que el código fija abajo | Al final del contenido (regla 27). |
+| Carga | Esqueletos con la forma de la pantalla; el código muestra el logo. |
+
 ### Estados del inventario que parecen un error del código
 
 | Estado | Qué pasa |
@@ -259,6 +272,12 @@ Los tableros de referencia siguen a la opción 3 porque es lo que se aprobó. Si
 | CT-A-17, Inicio sin próxima clase | El inventario habla de un bloque de próxima clase, pero el código no dibuja nada ahí. |
 | CT-A-24, Evaluación sin tarjeta de oferta | Solo pasa cuando fallan los horarios (o con un servidor viejo); se dibujó ese error. |
 | Perfil del equipo en tablet | La nota de Face ID dice «de este iPhone» también en un iPad (`biometric-copy.ts`). |
+| Referencia `E-I01` | Mostraba un enlace «Ver la lista» que el código no tiene; la tarjeta de la próxima clase ya no lo lleva. |
+| Lista de la clase que no carga (`E-I05a`) | El código no muestra encabezado ni volver: solo la barra de pestañas permite salir. |
+| Recuperar contraseña, error al enviar (`E-A04c`) | Texto suelto sin icono, distinto de los demás errores del formulario. |
+| «Hoy no tienes clases» y «Sin equipos registrados» | No ofrecen un paso siguiente (regla 24). |
+| Caja cerrada en cero | El resumen usa `formatMoney` («Bs 0») y la hoja de cierre en cero escribe «Bs 0,00». |
+| Caja con «Sí hay efectivo en la caja» | Nada vuelve a la vista sin efectivo salvo cambiar de sucursal. |
 
 ## Lo que no se pudo verificar
 
