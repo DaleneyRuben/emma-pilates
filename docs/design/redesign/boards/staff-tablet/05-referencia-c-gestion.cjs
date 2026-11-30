@@ -6,9 +6,9 @@
 //   end the form in that column (rule 27; the code pins them on a footer of the same column).
 // K01T · coordinator/contact-list-screen.tsx:128 and :169 — the note and the list in a centred column of 560; the title stays
 //   on the screen's edge.
-// H01T · schedule/schedule-screen.tsx:63 (`screen: { paddingHorizontal: spacing.lg }`, no tablet style) — the code only
-//   stretches the phone layout: the week, the next class, «Reservar para una clienta» (TabFooter, :186-194) and the day's
-//   classes run between the page's margins.
+// H01T · the code has NO two-column Horario: schedule/schedule-screen.tsx:63 stretches the phone layout (`screen: { paddingHorizontal:
+//   spacing.lg }`, no tablet style) and its rows open nothing (schedule-class-card.tsx:19 «read-only, so it opens nothing»; the
+//   SessionRow at :58-66 has no onPress). The board draws the owner's list and detail anyway: an open redesign decision.
 const Y = require('./05-referencia-0-piezas.cjs');
 const { X, F, TABS, K, P, S, C, RADIO, h, tx, icon, raiz, tarea, head, columna } = Y;
 const board = Y.board('Referencia · el día en el estudio en tablet');
@@ -43,18 +43,29 @@ const contactar = Y.barraCoord(raiz({ tabs: TABS.coordinator, on: 1, over: Y.tab
   P.rows([contacto('CM', 'Carla Mendoza', DOS, 'Empezó el lun 9 nov', true), contacto('RV', 'Rocío Vargas', DOS, 'Sin teléfono · empezó el mié 11 nov'),
     contacto('NF', 'Natalia Flores', '7 días sin reservar', 'Empezó el lun 16 nov', true), contacto('AS', 'Andrea Salinas', '7 días sin reservar', 'Empezó el mar 17 nov', true)])])] }));
 
-// --- Horario · asistente (estirado) ---------------------------------------------------------------------------------------------------
+// --- Horario · asistente, con la clase elegida al lado ---------------------------------------------------------------------------------
+// The owner's two columns (rules 31 and 32): the week, the day's classes with the chosen one filled, and «Reservar para una
+// clienta» ending the list on the left; that class on the right, with what the staff's class detail shows
+// (assistant/assistant-session-detail-screen.tsx:215-240: CapacitySummary, her trainer, the branch and the hours).
 const SEMANA = [{ l: 'Hoy', n: 27, on: 1 }, { l: 'sáb', n: 28 }, { l: 'dom', n: 29 }, { l: 'lun', n: 30 }, { l: 'mar', n: 1 }, { l: 'mié', n: 2 }, { l: 'jue', n: 3 }];
-const siguiente = Y.ancha(X.main([X.entre(tx('etiqueta', 'Próxima'), P.pill('3 de 8', 'white')), tx('titulo-seccion', '11:00 · Cadillac'), P.heroLine('pin', 'Achumani · Daniela Ortiz · 50 min')],
-  { fig: 'plank_w.png', figO: { top: 12, w: 104, right: 110 }, pad: '18px 24px 22px' }));
-const horario = raiz({ tabs: TABS.assistant, on: 2, body: [head('Asistente · Achumani', 'Horario'), P.days(SEMANA, 8), siguiente,
-  P.sec('4 clases hoy'),
-  P.rows([X.cls({ hour: '08:00', type: 'Mat Pilates', sub: 'Daniela Ortiz · 50 min', places: '4 de 8' }), X.cls({ hour: '09:00', type: 'Reformer Pilates', sub: 'Daniela Ortiz · 50 min', pill: 'Completa' }), X.cls({ hour: '18:00', type: 'Mat Pilates', sub: 'Daniela Ortiz · 50 min', places: '5 de 8' })]),
-  P.btn('Reservar para una clienta', { href: F.buscar })] });
+const clase = (o) => h('a', { style: `display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:48px;text-decoration:none;color:${o.sel ? C.blanco : C.r600};${o.sel ? `background:${C.r600};` : ''}`, href: F.horario, 'data-c': 'fila', 'data-sel': o.sel ? '1' : undefined }, P.thumb(o.type),
+  h('span', 'flex:1;min-width:0;display:flex;flex-direction:column;gap:1px', tx('titulo-lista', o.hour), tx('compacto-600', o.type), tx('secundario', 'Daniela Ortiz · 50 min')),
+  o.pill ? P.pill(o.pill) : tx('compacto-600', o.places, 'white-space:nowrap'));
+const delDia = P.rows([clase({ hour: '08:00', type: 'Mat Pilates', places: '4 de 8' }), clase({ hour: '09:00', type: 'Reformer Pilates', pill: 'Completa' }), clase({ hour: '11:00', type: 'Cadillac', places: '3 de 8', sel: true }), clase({ hour: '18:00', type: 'Mat Pilates', places: '5 de 8' })]);
+// CapacitySummary: the day and the hour, the class, the free places of the total and their bar (3 of 8 taken).
+const cupo = X.main([tx('etiqueta', 'Viernes 27 de noviembre · 11:00'), tx('titulo-seccion', 'Cadillac'),
+  h('div', 'display:flex;align-items:baseline;gap:10px;margin-top:8px', tx('cifra-grande', '5'), tx('destacado', 'lugares libres de 8')),
+  h('div', { style: `height:8px;border-radius:4px;background:${C.r500};margin-top:8px;overflow:hidden`, role: 'img', 'aria-label': '3 de 8 lugares ocupados' }, h('span', `display:block;width:37.5%;height:100%;background:${C.blanco}`))],
+{ fig: 'plank_w.png', figO: { top: 30, w: 96, right: 10 }, pad: '20px 20px 22px', tall: true });
+const dato = (lead, label, value) => h('div', { style: 'display:flex;align-items:center;gap:10px;padding:8px 12px;min-height:44px', 'data-c': 'fila' }, lead, tx('titulo-fila', label, 'flex:1;min-width:0'), value && tx('compacto', value, 'white-space:nowrap'));
+const datos = P.card([dato(P.avatar('DO'), 'Daniela Ortiz', 'Instructora'), X.raya(), dato(P.icoDisc('pin'), 'Sucursal Achumani'), X.raya(), dato(P.icoDisc('clock'), '11:00 – 11:50', '50 min')], 'overflow:hidden', { 'data-c': 'lista' });
+const horario = raiz({ tabs: TABS.assistant, on: 2, deco: 'none', body: Y.dividida(
+  [head('Asistente · Achumani', 'Horario'), P.days(SEMANA), P.sec('4 clases hoy'), delDia, Y.hueco(), P.btn('Reservar para una clienta', { href: F.buscar })],
+  [h('div', 'height:76px;flex-shrink:0'), cupo, datos]) });
 
 module.exports = [
   board(F.congelar, 'D09T · Revisar congelamiento · pedido', congelar, ['ET-A-43']),
   board(F.caja, 'S05T · Caja · conteo con diferencia', caja, ['ET-A-30']),
   board(F.contactar, 'K01T · Para contactar · lista', contactar, ['ET-A-36']),
-  board(F.horario, 'H01T · Horario · asistente (estirado)', horario, ['ET-A-31']),
+  board(F.horario, 'H01T · Horario · asistente, con la clase elegida al lado', horario),
 ];
