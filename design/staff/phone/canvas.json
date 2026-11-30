@@ -15,7 +15,7 @@
    "y": 300,
    "w": 390,
    "h": 844,
-   "title": "A01 · Iniciar sesión"
+   "title": "A01 · Iniciar sesión · datos escritos"
   },
   "E-A02.dc.html": {
    "x": 470,
@@ -92,14 +92,14 @@
    "y": 300,
    "w": 390,
    "h": 844,
-   "title": "A12 · Cargando · igual en toda la app"
+   "title": "A12 · Cargando · igual en toda la app (Mi agenda)"
   },
   "E-A13.dc.html": {
    "x": 5640,
    "y": 300,
    "w": 390,
    "h": 844,
-   "title": "A13 · Error de carga · igual en toda la app"
+   "title": "A13 · Error de carga · igual en toda la app (Mi agenda)"
   },
   "E-I01.dc.html": {
    "x": 0,
@@ -113,7 +113,7 @@
    "y": 1564,
    "w": 390,
    "h": 844,
-   "title": "I02 · Mi agenda · hoy todo cancelado (pliegue abierto)"
+   "title": "I02 · Mi agenda · hoy todo cancelado (pliegue abierto, motivos distintos)"
   },
   "E-I03.dc.html": {
    "x": 940,
@@ -155,7 +155,7 @@
    "y": 1564,
    "w": 390,
    "h": 844,
-   "title": "I08 · Tomar asistencia · guardada"
+   "title": "I08 · Mi agenda · aviso «Asistencia guardada»"
   },
   "E-I09.dc.html": {
    "x": 3760,
@@ -169,7 +169,7 @@
    "y": 1564,
    "w": 390,
    "h": 844,
-   "title": "I10 · Reportar una falla · por unidad"
+   "title": "I10 · Reportar una falla · por unidad, falta contar qué pasó"
   },
   "E-I11.dc.html": {
    "x": 4700,
@@ -190,7 +190,7 @@
    "y": 1564,
    "w": 390,
    "h": 844,
-   "title": "I13 · Reportar una falla · enviado"
+   "title": "I13 · Reportar una falla · enviado (por unidad)"
   },
   "E-N01.dc.html": {
    "x": 0,
@@ -274,7 +274,7 @@
    "y": 4092,
    "w": 390,
    "h": 844,
-   "title": "S02 · Hoy · ya no quedan clases"
+   "title": "S02 · Hoy · ya no quedan clases (Norte, con dos sucursales)"
   },
   "E-S03.dc.html": {
    "x": 940,
@@ -288,7 +288,7 @@
    "y": 4092,
    "w": 390,
    "h": 844,
-   "title": "S04 · Caja · sin pagos en efectivo"
+   "title": "S04 · Caja · sin pagos en efectivo (Norte)"
   },
   "E-S05.dc.html": {
    "x": 1880,
@@ -316,7 +316,7 @@
    "y": 4092,
    "w": 390,
    "h": 844,
-   "title": "S08 · Cerrar caja · desde Pagos (administración), sin efectivo"
+   "title": "S08 · Cerrar caja · desde Pagos (administración), sin efectivo (Norte)"
   },
   "E-C01.dc.html": {
    "x": 0,
@@ -1213,6 +1213,461 @@
    "w": 390,
    "h": 844,
    "title": "A15 · Bienvenida con Face ID"
+  },
+  "E-A01a.dc.html": {
+   "x": 0,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "A01a · Iniciar sesión · campos por revisar"
+  },
+  "E-A15a.dc.html": {
+   "x": 470,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "A15a · Apertura con Face ID · solo el logo y el aviso del sistema"
+  },
+  "E-A15b.dc.html": {
+   "x": 940,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "A15b · Bienvenida con huella (Android)"
+  },
+  "E-A15c.dc.html": {
+   "x": 1410,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "A15c · Bienvenida · no pudimos entrar"
+  },
+  "E-A11a.dc.html": {
+   "x": 1880,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "A11a · Mi agenda · hoja «¿Entrar con Face ID?» tras iniciar sesión"
+  },
+  "E-A11b.dc.html": {
+   "x": 2350,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "A11b · Mi agenda · hoja «¿Entrar con tu huella?» (Android)"
+  },
+  "E-A11c.dc.html": {
+   "x": 2820,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "A11c · Mi agenda · aviso «entras con Face ID» (en Android «con tu huella»)"
+  },
+  "E-A04a.dc.html": {
+   "x": 3290,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "A04a · Recuperar contraseña · correo no válido"
+  },
+  "E-A04b.dc.html": {
+   "x": 3760,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "A04b · Recuperar contraseña · demasiadas solicitudes"
+  },
+  "E-A04c.dc.html": {
+   "x": 4230,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "A04c · Recuperar contraseña · no pudimos enviar el enlace"
+  },
+  "E-A06a.dc.html": {
+   "x": 4700,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "A06a · Enlace de contraseña · comprobando el enlace"
+  },
+  "E-A06b.dc.html": {
+   "x": 5170,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "A06b · Restablecer contraseña · crea una contraseña nueva"
+  },
+  "E-A06c.dc.html": {
+   "x": 5640,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "A06c · Crear contraseña · campos por revisar"
+  },
+  "E-A06d.dc.html": {
+   "x": 6110,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "A06d · Restablecer contraseña · las contraseñas no coinciden"
+  },
+  "E-A06e.dc.html": {
+   "x": 6580,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "A06e · Crear contraseña · no pudimos guardarla"
+  },
+  "E-A08a.dc.html": {
+   "x": 7050,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "A08a · Crear contraseña · invitación eliminada tras 30 días"
+  },
+  "E-A10a.dc.html": {
+   "x": 7520,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "A10a · Cambio de correo · confirmando el enlace"
+  },
+  "E-A10b.dc.html": {
+   "x": 7990,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "A10b · Cambio de correo · el enlace ya no sirve"
+  },
+  "E-A10c.dc.html": {
+   "x": 8460,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "A10c · Cambio de correo · enlace no válido"
+  },
+  "E-A10d.dc.html": {
+   "x": 8930,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "A10d · Cambio de correo · el correo ya lo usa otra cuenta"
+  },
+  "E-A13a.dc.html": {
+   "x": 9400,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "A13a · Cualquier pantalla · «Algo salió mal»"
+  },
+  "E-A13b.dc.html": {
+   "x": 9870,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "A13b · Cualquier pantalla · sin conexión, con lo último guardado"
+  },
+  "E-I02a.dc.html": {
+   "x": 10340,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "I02a · Mi agenda · una cancelada plegada («1 cancelada por el estudio»; igual «1 cancelada en pausa»)"
+  },
+  "E-I04a.dc.html": {
+   "x": 10810,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "I04a · Mi agenda · hoy sin clases"
+  },
+  "E-I05a.dc.html": {
+   "x": 11280,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "I05a · Lista de la clase · no se pudo cargar"
+  },
+  "E-I06a.dc.html": {
+   "x": 11750,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "I06a · Tomar asistencia · reabierta después de guardar"
+  },
+  "E-I06b.dc.html": {
+   "x": 12220,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "I06b · Tomar asistencia · no se pudo guardar"
+  },
+  "E-I09a.dc.html": {
+   "x": 12690,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "I09a · Tomar asistencia · clase sin reservas, ya terminada"
+  },
+  "E-I10a.dc.html": {
+   "x": 13160,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "I10a · Reportar una falla · por unidad, nada elegido"
+  },
+  "E-I10b.dc.html": {
+   "x": 13630,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "I10b · Reportar una falla · descrita, sin número"
+  },
+  "E-I10c.dc.html": {
+   "x": 14100,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "I10c · Reportar una falla · el único equipo de su tipo, ya elegido"
+  },
+  "E-I10d.dc.html": {
+   "x": 14570,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "I10d · Reportar una falla · no se pudo enviar (igual por unidad)"
+  },
+  "E-I11a.dc.html": {
+   "x": 15040,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "I11a · Reportar una falla · por cantidad, ninguno utilizable"
+  },
+  "E-I11b.dc.html": {
+   "x": 15510,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "I11b · Reportar una falla · por cantidad, más dañados que utilizables"
+  },
+  "E-I12a.dc.html": {
+   "x": 15980,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "I12a · Reportar una falla · no se pudieron cargar los equipos"
+  },
+  "E-I13a.dc.html": {
+   "x": 16450,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "I13a · Reportar una falla · enviado (por cantidad)"
+  },
+  "E-N01a.dc.html": {
+   "x": 16920,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "N01a · Mi agenda · cita en curso, sin «Cancelar evaluación»"
+  },
+  "E-N01b.dc.html": {
+   "x": 17390,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "N01b · Mi agenda · sin teléfono para WhatsApp (igual «Celular incompleto para WhatsApp»)"
+  },
+  "E-N02a.dc.html": {
+   "x": 17860,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "N02a · Mi agenda · ¿cancelar? una evaluación sin pagar"
+  },
+  "E-N03a.dc.html": {
+   "x": 18330,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "N03a · Mi agenda · no se pudo cancelar"
+  },
+  "E-N05a.dc.html": {
+   "x": 18800,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "N05a · Mi disponibilidad · cargando (la nota se queda)"
+  },
+  "E-N05b.dc.html": {
+   "x": 19270,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "N05b · Mi disponibilidad · no se pudo cargar"
+  },
+  "E-N07a.dc.html": {
+   "x": 19740,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "N07a · Nuevo horario · una sola sucursal (igual al editar)"
+  },
+  "E-N07b.dc.html": {
+   "x": 20210,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "N07b · Nuevo horario · guardado rechazado («Se superpone…»; igual los demás motivos)"
+  },
+  "E-N09a.dc.html": {
+   "x": 20680,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "N09a · Rueda de hora · hora de inicio"
+  },
+  "E-N09b.dc.html": {
+   "x": 21150,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "N09b · Rueda de hora · hora de fin con filas tachadas"
+  },
+  "E-N10a.dc.html": {
+   "x": 21620,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "N10a · Editar horario · ¿quitar este horario?"
+  },
+  "E-S01a.dc.html": {
+   "x": 22090,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "S01a · Hoy · dos sucursales, tarjeta de sucursal cerrada"
+  },
+  "E-S01b.dc.html": {
+   "x": 22560,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "S01b · Hoy · tarjeta de sucursal abierta"
+  },
+  "E-S01c.dc.html": {
+   "x": 23030,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "S01c · Hoy · cargando las clases"
+  },
+  "E-S01d.dc.html": {
+   "x": 23500,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "S01d · Hoy · no se pudieron cargar las clases"
+  },
+  "E-S01e.dc.html": {
+   "x": 23970,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "S01e · Hoy · no se pudieron cargar las sucursales"
+  },
+  "E-S03a.dc.html": {
+   "x": 24440,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "S03a · Hoy · buscando… (cargan los resultados)"
+  },
+  "E-S03b.dc.html": {
+   "x": 24910,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "S03b · Hoy · no se pudo buscar"
+  },
+  "E-S05a.dc.html": {
+   "x": 25380,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "S05a · Caja · conteo antes de escribir"
+  },
+  "E-S05b.dc.html": {
+   "x": 25850,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "S05b · Caja · el conteo cuadra"
+  },
+  "E-S05c.dc.html": {
+   "x": 26320,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "S05c · Caja · sobra efectivo"
+  },
+  "E-S05d.dc.html": {
+   "x": 26790,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "S05d · Caja · con una venta en efectivo anulada"
+  },
+  "E-S05e.dc.html": {
+   "x": 27260,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "S05e · Caja · conteo en un día sin ventas en efectivo (Norte)"
+  },
+  "E-S05f.dc.html": {
+   "x": 27730,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "S05f · Caja · no se pudo cerrar (igual «Solo puedes cerrar la caja de tus sucursales.»)"
+  },
+  "E-S06a.dc.html": {
+   "x": 28200,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "S06a · Caja · ¿cerrar la caja de hoy? en cero (Norte)"
+  },
+  "E-S07a.dc.html": {
+   "x": 28670,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "S07a · Caja · otra persona la cerró mientras tanto"
+  },
+  "E-S07b.dc.html": {
+   "x": 29140,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "S07b · Caja · no se pudo cargar"
+  },
+  "E-S08a.dc.html": {
+   "x": 29610,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "S08a · Cerrar caja · desde Pagos (administración), conteo"
+  },
+  "E-S08b.dc.html": {
+   "x": 30080,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "S08b · Caja · cerrada, desde Pagos (administración)"
   }
  },
  "order": [
@@ -1387,7 +1842,72 @@
   "E-D34.dc.html",
   "E-A14.dc.html",
   "E-D02a.dc.html",
-  "E-A15.dc.html"
+  "E-A15.dc.html",
+  "E-A01a.dc.html",
+  "E-A15a.dc.html",
+  "E-A15b.dc.html",
+  "E-A15c.dc.html",
+  "E-A11a.dc.html",
+  "E-A11b.dc.html",
+  "E-A11c.dc.html",
+  "E-A04a.dc.html",
+  "E-A04b.dc.html",
+  "E-A04c.dc.html",
+  "E-A06a.dc.html",
+  "E-A06b.dc.html",
+  "E-A06c.dc.html",
+  "E-A06d.dc.html",
+  "E-A06e.dc.html",
+  "E-A08a.dc.html",
+  "E-A10a.dc.html",
+  "E-A10b.dc.html",
+  "E-A10c.dc.html",
+  "E-A10d.dc.html",
+  "E-A13a.dc.html",
+  "E-A13b.dc.html",
+  "E-I02a.dc.html",
+  "E-I04a.dc.html",
+  "E-I05a.dc.html",
+  "E-I06a.dc.html",
+  "E-I06b.dc.html",
+  "E-I09a.dc.html",
+  "E-I10a.dc.html",
+  "E-I10b.dc.html",
+  "E-I10c.dc.html",
+  "E-I10d.dc.html",
+  "E-I11a.dc.html",
+  "E-I11b.dc.html",
+  "E-I12a.dc.html",
+  "E-I13a.dc.html",
+  "E-N01a.dc.html",
+  "E-N01b.dc.html",
+  "E-N02a.dc.html",
+  "E-N03a.dc.html",
+  "E-N05a.dc.html",
+  "E-N05b.dc.html",
+  "E-N07a.dc.html",
+  "E-N07b.dc.html",
+  "E-N09a.dc.html",
+  "E-N09b.dc.html",
+  "E-N10a.dc.html",
+  "E-S01a.dc.html",
+  "E-S01b.dc.html",
+  "E-S01c.dc.html",
+  "E-S01d.dc.html",
+  "E-S01e.dc.html",
+  "E-S03a.dc.html",
+  "E-S03b.dc.html",
+  "E-S05a.dc.html",
+  "E-S05b.dc.html",
+  "E-S05c.dc.html",
+  "E-S05d.dc.html",
+  "E-S05e.dc.html",
+  "E-S05f.dc.html",
+  "E-S06a.dc.html",
+  "E-S07a.dc.html",
+  "E-S07b.dc.html",
+  "E-S08a.dc.html",
+  "E-S08b.dc.html"
  ],
  "notes": {
   "t0": {
