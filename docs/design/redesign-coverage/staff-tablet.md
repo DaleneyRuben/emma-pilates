@@ -14,17 +14,17 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `E-D09T-revisar-congelamiento.dc.html` | D09T · Revisar congelamiento · pedido | 1 | Redibujado |
 | `E-F01T-perfil.dc.html` | F01T · Perfil · instructora (estirado) | 1 | Redibujado |
 | `E-F06T-notificaciones.dc.html` | F06T · Notificaciones · con avisos sin leer (estirado) | 1 | Redibujado |
-| `E-H01T-horario.dc.html` | H01T · Horario · asistente (estirado) | 1 | Redibujado |
+| `E-H01T-horario.dc.html` | H01T · Horario · asistente, con la clase elegida al lado | 1 | Redibujado |
 | `E-I01T-mi-agenda-con-lista.dc.html` | I01T · Mi agenda con la lista de la clase | 1 | Redibujado |
 | `E-K01T-para-contactar.dc.html` | K01T · Para contactar · lista | 1 | Redibujado |
-| `E-M01T-mis-pagos.dc.html` | M01T · Mis pagos · periodo en curso (instructora) | 1 | Redibujado |
+| `E-M01T-mis-pagos.dc.html` | M01T · Mis pagos · historial con el periodo en curso al lado (instructora) | 1 | Redibujado |
 | `E-N01T-mi-agenda.dc.html` | N01T · Mi agenda · próxima cita y después | 1 | Redibujado |
 | `E-P02T-registrar-pago.dc.html` | P02T · Registrar pago · efectivo | 1 | Redibujado |
 | `E-R01T-reservar-una-clase.dc.html` | R01T · Reservar una clase · hoy | 1 | Redibujado |
 | `E-S01T-hoy.dc.html` | S01T · Hoy · próxima clase, pendientes y más tarde | 1 | Redibujado |
 | `E-S05T-cerrar-caja.dc.html` | S05T · Caja · conteo con diferencia | 1 | Redibujado |
 
-## Estados del inventario (11 de 69 dibujados)
+## Estados del inventario (10 de 69 dibujados)
 
 El texto y la ruta del código de cada estado están en `docs/design/missing-boards-2026-11.md`, misma sección y número.
 
@@ -60,7 +60,7 @@ El texto y la ruta del código de cada estado están en `docs/design/missing-boa
 | ET-A-28 | Registrar pago (asistente, administradora) | Efectivo | 10 | `E-P02T-registrar-pago.dc.html` |
 | ET-A-29 | Pago registrado (asistente, administradora) | Efectivo | 10 | Pendiente |
 | ET-A-30 | Caja / Cerrar caja (asistente; administradora desde Pagos) | Conteo | 10 | `E-S05T-cerrar-caja.dc.html` |
-| ET-A-31 | Horario (asistente) | Día con clases | 10 | `E-H01T-horario.dc.html` |
+| ET-A-31 | Horario (asistente) | Día con clases | 10 | Pendiente |
 | ET-A-32 | Horario (administradora) | Día con clases, con «Cancelar una clase» | 10 | Pendiente |
 | ET-A-33 | Horario (coordinadora) | Día con clases y fila «Fallas de equipos» | 10 | Pendiente |
 | ET-A-34 | Facturas por subir (asistente, coordinadora, administradora) | Por subir | 10 | Pendiente |

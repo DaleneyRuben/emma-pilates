@@ -9,7 +9,7 @@ Las cuatro tablas se generan con `node docs/design/redesign/kit/coverage.cjs` y 
 | Clientas en celular | [`client-phone.md`](./redesign-coverage/client-phone.md) | 477 de 478 | 261 de 265 |
 | Equipo en celular | [`staff-phone.md`](./redesign-coverage/staff-phone.md) | 20 de 172 | 1 de 297 |
 | Clientas en tablet | [`client-tablet.md`](./redesign-coverage/client-tablet.md) | 54 de 54 | 32 de 32 |
-| Equipo en tablet | [`staff-tablet.md`](./redesign-coverage/staff-tablet.md) | 17 de 17 | 11 de 69 |
+| Equipo en tablet | [`staff-tablet.md`](./redesign-coverage/staff-tablet.md) | 17 de 17 | 10 de 69 |
 
 Los tableros nuevos de cada lote ya cuentan en el total de su carpeta: por eso el total de clientas en celular pasó de 184 a 234 con el lote 2, a 307 con el lote 3, a 396 con el lote 4 y a 478 con el lote 5. Por eso el total de las cuatro superficies crece de lote en lote (437 después del lote 2, 510 después del lote 3, 599 después del lote 4, 681 después del lote 5 y 708 después del lote 6, en el que la tablet de clientas pasó de 27 a 54, y 721 con las referencias del equipo, que suman 13 tableros de tablet): cada lote suma como tableros nuevos los estados del inventario que no tenían uno. Un tablero «Pendiente» sigue en el estilo anterior hasta que llegue su lote.
 
@@ -224,6 +224,7 @@ Los tableros de referencia siguen a la opción 3 porque es lo que se aprobó. Si
 | Caja | Conteo con diferencia («Falta Bs 10»), el estado más completo; el primero que muestra el código es el campo vacío. |
 | «Después» de la nutricionista | La cita de otro día empieza con el día («lun 30 nov · 09:00») para que no se lea como de hoy. |
 | Tablet | Márgenes de 16 a los lados, como el código del equipo; panel de Clientas de 360 con la ficha al lado; en `E-C02T` la búsqueda es «Lu» para que la ficha elegida sea la de Lucía Fernández. |
+| Horario y Mis pagos en tablet (`E-H01T`, `E-M01T`) | A pedido de la dueña, en dos columnas: la lista a la izquierda y el detalle de lo elegido a la derecha, con lo elegido marcado (reglas 31 y 32). El código no tiene esa distribución: Horario estira la columna del celular y sus filas no abren nada (`schedule-screen.tsx:63`, `schedule-class-card.tsx`), y Mis pagos es una columna de 560 que abre la liquidación como otra pantalla (`staff-pay-screen.tsx:107`, `:114`). El detalle de la clase toma las palabras del detalle de la asistente (`assistant-session-detail-screen.tsx`); el del mes, las de la liquidación (`pay-statement-card.tsx`, `pay-group-rows.tsx`). Decisión abierta para el rediseño del código. |
 | `E-I01T` (referencia del lote 1) | Sigue mostrando agenda y lista lado a lado; el código da una columna de 560. Queda para que la dueña decida. |
 
 ### Estados del inventario que parecen un error del código
