@@ -2,25 +2,47 @@
 
 Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpeta: `design/staff/phone/`.
 
-## Tableros (20 de 172 redibujados)
+## Tableros (124 de 237 redibujados)
 
 | Tablero | Título | Lote | Estado |
 |---|---|---|---|
-| `E-A01.dc.html` | A01 · Iniciar sesión | 7 | Pendiente |
-| `E-A02.dc.html` | A02 · Iniciar sesión · credenciales incorrectas | 7 | Pendiente |
-| `E-A03.dc.html` | A03 · Iniciar sesión · demasiados intentos | 7 | Pendiente |
-| `E-A04.dc.html` | A04 · Recuperar contraseña | 7 | Pendiente |
-| `E-A05.dc.html` | A05 · Recuperar contraseña · revisa tu correo | 7 | Pendiente |
-| `E-A06.dc.html` | A06 · Crear contraseña · activar cuenta | 7 | Pendiente |
-| `E-A07.dc.html` | A07 · Crear contraseña · cuenta activa | 7 | Pendiente |
-| `E-A08.dc.html` | A08 · Crear contraseña · invitación vencida | 7 | Pendiente |
-| `E-A09.dc.html` | A09 · Restablecer contraseña · enlace vencido | 7 | Pendiente |
-| `E-A10.dc.html` | A10 · Cambio de correo · confirmado | 7 | Pendiente |
-| `E-A11.dc.html` | A11 · Permiso de notificaciones · primer inicio | 7 | Pendiente |
-| `E-A12.dc.html` | A12 · Cargando · igual en toda la app | 7 | Pendiente |
-| `E-A13.dc.html` | A13 · Error de carga · igual en toda la app | 7 | Pendiente |
+| `E-A01.dc.html` | A01 · Iniciar sesión · datos escritos | 1 | Redibujado |
+| `E-A01a.dc.html` | A01a · Iniciar sesión · campos por revisar | 1 | Redibujado |
+| `E-A02.dc.html` | A02 · Iniciar sesión · credenciales incorrectas | 1 | Redibujado |
+| `E-A03.dc.html` | A03 · Iniciar sesión · demasiados intentos | 1 | Redibujado |
+| `E-A04.dc.html` | A04 · Recuperar contraseña | 1 | Redibujado |
+| `E-A04a.dc.html` | A04a · Recuperar contraseña · correo no válido | 1 | Redibujado |
+| `E-A04b.dc.html` | A04b · Recuperar contraseña · demasiadas solicitudes | 1 | Redibujado |
+| `E-A04c.dc.html` | A04c · Recuperar contraseña · no pudimos enviar el enlace | 1 | Redibujado |
+| `E-A05.dc.html` | A05 · Recuperar contraseña · revisa tu correo | 1 | Redibujado |
+| `E-A06.dc.html` | A06 · Crear contraseña · activar cuenta | 1 | Redibujado |
+| `E-A06a.dc.html` | A06a · Enlace de contraseña · comprobando el enlace | 1 | Redibujado |
+| `E-A06b.dc.html` | A06b · Restablecer contraseña · crea una contraseña nueva | 1 | Redibujado |
+| `E-A06c.dc.html` | A06c · Crear contraseña · campos por revisar | 1 | Redibujado |
+| `E-A06d.dc.html` | A06d · Restablecer contraseña · las contraseñas no coinciden | 1 | Redibujado |
+| `E-A06e.dc.html` | A06e · Crear contraseña · no pudimos guardarla | 1 | Redibujado |
+| `E-A07.dc.html` | A07 · Crear contraseña · cuenta activa | 1 | Redibujado |
+| `E-A08.dc.html` | A08 · Crear contraseña · invitación vencida | 1 | Redibujado |
+| `E-A08a.dc.html` | A08a · Crear contraseña · invitación eliminada tras 30 días | 1 | Redibujado |
+| `E-A09.dc.html` | A09 · Restablecer contraseña · enlace vencido | 1 | Redibujado |
+| `E-A10.dc.html` | A10 · Cambio de correo · confirmado | 1 | Redibujado |
+| `E-A10a.dc.html` | A10a · Cambio de correo · confirmando el enlace | 1 | Redibujado |
+| `E-A10b.dc.html` | A10b · Cambio de correo · el enlace ya no sirve | 1 | Redibujado |
+| `E-A10c.dc.html` | A10c · Cambio de correo · enlace no válido | 1 | Redibujado |
+| `E-A10d.dc.html` | A10d · Cambio de correo · el correo ya lo usa otra cuenta | 1 | Redibujado |
+| `E-A11.dc.html` | A11 · Permiso de notificaciones · primer inicio | 1 | Redibujado |
+| `E-A11a.dc.html` | A11a · Mi agenda · hoja «¿Entrar con Face ID?» tras iniciar sesión | 1 | Redibujado |
+| `E-A11b.dc.html` | A11b · Mi agenda · hoja «¿Entrar con tu huella?» (Android) | 1 | Redibujado |
+| `E-A11c.dc.html` | A11c · Mi agenda · aviso «entras con Face ID» (en Android «con tu huella») | 1 | Redibujado |
+| `E-A12.dc.html` | A12 · Cargando · igual en toda la app (Mi agenda) | 1 | Redibujado |
+| `E-A13.dc.html` | A13 · Error de carga · igual en toda la app (Mi agenda) | 1 | Redibujado |
+| `E-A13a.dc.html` | A13a · Cualquier pantalla · «Algo salió mal» | 1 | Redibujado |
+| `E-A13b.dc.html` | A13b · Cualquier pantalla · sin conexión, con lo último guardado | 1 | Redibujado |
 | `E-A14.dc.html` | A14 · Iniciar sesión del equipo | 1 | Redibujado |
 | `E-A15.dc.html` | A15 · Bienvenida con Face ID | 1 | Redibujado |
+| `E-A15a.dc.html` | A15a · Apertura con Face ID · solo el logo y el aviso del sistema | 1 | Redibujado |
+| `E-A15b.dc.html` | A15b · Bienvenida con huella (Android) | 1 | Redibujado |
+| `E-A15c.dc.html` | A15c · Bienvenida · no pudimos entrar | 1 | Redibujado |
 | `E-C01.dc.html` | C01 · Buscar clienta · inicio | 8 | Pendiente |
 | `E-C02.dc.html` | C02 · Buscar clienta · resultados | 1 | Redibujado |
 | `E-C03.dc.html` | C03 · Buscar clienta · sin resultados | 8 | Pendiente |
@@ -113,18 +135,32 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `E-H10.dc.html` | H10 · Fallas de equipos · resueltas | 8 | Pendiente |
 | `E-H11.dc.html` | H11 · Fallas de equipos · sin fallas abiertas | 8 | Pendiente |
 | `E-I01.dc.html` | I01 · Mi agenda · hoy con próxima clase | 1 | Redibujado |
-| `E-I02.dc.html` | I02 · Mi agenda · hoy todo cancelado (pliegue abierto) | 7 | Pendiente |
-| `E-I03.dc.html` | I03 · Mi agenda · otro día de la semana | 7 | Pendiente |
-| `E-I04.dc.html` | I04 · Mi agenda · día sin clases | 7 | Pendiente |
-| `E-I05.dc.html` | I05 · Lista de la clase · quién viene | 7 | Pendiente |
+| `E-I02.dc.html` | I02 · Mi agenda · hoy todo cancelado (pliegue abierto, motivos distintos) | 1 | Redibujado |
+| `E-I02a.dc.html` | I02a · Mi agenda · una cancelada plegada («1 cancelada por el estudio»; igual «1 cancelada en pausa») | 1 | Redibujado |
+| `E-I03.dc.html` | I03 · Mi agenda · otro día de la semana | 1 | Redibujado |
+| `E-I04.dc.html` | I04 · Mi agenda · día sin clases | 1 | Redibujado |
+| `E-I04a.dc.html` | I04a · Mi agenda · hoy sin clases | 1 | Redibujado |
+| `E-I05.dc.html` | I05 · Lista de la clase · quién viene | 1 | Redibujado |
+| `E-I05a.dc.html` | I05a · Lista de la clase · no se pudo cargar | 1 | Redibujado |
 | `E-I06.dc.html` | I06 · Tomar asistencia · falta marcar | 1 | Redibujado |
-| `E-I07.dc.html` | I07 · Tomar asistencia · antes de empezar | 7 | Pendiente |
-| `E-I08.dc.html` | I08 · Tomar asistencia · guardada | 7 | Pendiente |
-| `E-I09.dc.html` | I09 · Lista de la clase · sin reservas | 7 | Pendiente |
-| `E-I10.dc.html` | I10 · Reportar una falla · por unidad | 7 | Pendiente |
-| `E-I11.dc.html` | I11 · Reportar una falla · por cantidad | 7 | Pendiente |
-| `E-I12.dc.html` | I12 · Reportar una falla · sucursal sin equipos | 7 | Pendiente |
-| `E-I13.dc.html` | I13 · Reportar una falla · enviado | 7 | Pendiente |
+| `E-I06a.dc.html` | I06a · Tomar asistencia · reabierta después de guardar | 1 | Redibujado |
+| `E-I06b.dc.html` | I06b · Tomar asistencia · no se pudo guardar | 1 | Redibujado |
+| `E-I07.dc.html` | I07 · Tomar asistencia · antes de empezar | 1 | Redibujado |
+| `E-I08.dc.html` | I08 · Mi agenda · aviso «Asistencia guardada» | 1 | Redibujado |
+| `E-I09.dc.html` | I09 · Lista de la clase · sin reservas | 1 | Redibujado |
+| `E-I09a.dc.html` | I09a · Tomar asistencia · clase sin reservas, ya terminada | 1 | Redibujado |
+| `E-I10.dc.html` | I10 · Reportar una falla · por unidad, falta contar qué pasó | 1 | Redibujado |
+| `E-I10a.dc.html` | I10a · Reportar una falla · por unidad, nada elegido | 1 | Redibujado |
+| `E-I10b.dc.html` | I10b · Reportar una falla · descrita, sin número | 1 | Redibujado |
+| `E-I10c.dc.html` | I10c · Reportar una falla · el único equipo de su tipo, ya elegido | 1 | Redibujado |
+| `E-I10d.dc.html` | I10d · Reportar una falla · no se pudo enviar (igual por unidad) | 1 | Redibujado |
+| `E-I11.dc.html` | I11 · Reportar una falla · por cantidad | 1 | Redibujado |
+| `E-I11a.dc.html` | I11a · Reportar una falla · por cantidad, ninguno utilizable | 1 | Redibujado |
+| `E-I11b.dc.html` | I11b · Reportar una falla · por cantidad, más dañados que utilizables | 1 | Redibujado |
+| `E-I12.dc.html` | I12 · Reportar una falla · sucursal sin equipos | 1 | Redibujado |
+| `E-I12a.dc.html` | I12a · Reportar una falla · no se pudieron cargar los equipos | 1 | Redibujado |
+| `E-I13.dc.html` | I13 · Reportar una falla · enviado (por unidad) | 1 | Redibujado |
+| `E-I13a.dc.html` | I13a · Reportar una falla · enviado (por cantidad) | 1 | Redibujado |
 | `E-K01.dc.html` | K01 · Para contactar · lista | 1 | Redibujado |
 | `E-K02.dc.html` | K02 · Para contactar · hoja de la clienta | 8 | Pendiente |
 | `E-K03.dc.html` | K03 · Para contactar · hoja sin teléfono | 8 | Pendiente |
@@ -142,15 +178,26 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `E-M10.dc.html` | M10 · Mi QR de cobro · sin subir | 9 | Pendiente |
 | `E-M11.dc.html` | M11 · Mi QR de cobro · subiendo | 9 | Pendiente |
 | `E-N01.dc.html` | N01 · Mi agenda · próxima cita y después | 1 | Redibujado |
-| `E-N02.dc.html` | N02 · Mi agenda · ¿cancelar esta evaluación? | 7 | Pendiente |
-| `E-N03.dc.html` | N03 · Mi agenda · evaluación cancelada | 7 | Pendiente |
-| `E-N04.dc.html` | N04 · Mi agenda · sin evaluaciones | 7 | Pendiente |
-| `E-N05.dc.html` | N05 · Mi disponibilidad · con horarios | 7 | Pendiente |
-| `E-N06.dc.html` | N06 · Mi disponibilidad · sin horarios | 7 | Pendiente |
-| `E-N07.dc.html` | N07 · Nuevo horario · vacío | 7 | Pendiente |
-| `E-N08.dc.html` | N08 · Editar horario · con reservas | 7 | Pendiente |
-| `E-N09.dc.html` | N09 · Rueda de hora · hora de fin | 7 | Pendiente |
-| `E-N10.dc.html` | N10 · Editar horario · ¿aplicar el cambio? | 7 | Pendiente |
+| `E-N01a.dc.html` | N01a · Mi agenda · cita en curso, sin «Cancelar evaluación» | 1 | Redibujado |
+| `E-N01b.dc.html` | N01b · Mi agenda · sin teléfono para WhatsApp (igual «Celular incompleto para WhatsApp») | 1 | Redibujado |
+| `E-N02.dc.html` | N02 · Mi agenda · ¿cancelar esta evaluación? | 1 | Redibujado |
+| `E-N02a.dc.html` | N02a · Mi agenda · ¿cancelar? una evaluación sin pagar | 1 | Redibujado |
+| `E-N03.dc.html` | N03 · Mi agenda · evaluación cancelada | 1 | Redibujado |
+| `E-N03a.dc.html` | N03a · Mi agenda · no se pudo cancelar | 1 | Redibujado |
+| `E-N04.dc.html` | N04 · Mi agenda · sin evaluaciones | 1 | Redibujado |
+| `E-N05.dc.html` | N05 · Mi disponibilidad · con horarios | 1 | Redibujado |
+| `E-N05a.dc.html` | N05a · Mi disponibilidad · cargando (la nota se queda) | 1 | Redibujado |
+| `E-N05b.dc.html` | N05b · Mi disponibilidad · no se pudo cargar | 1 | Redibujado |
+| `E-N06.dc.html` | N06 · Mi disponibilidad · sin horarios | 1 | Redibujado |
+| `E-N07.dc.html` | N07 · Nuevo horario · vacío | 1 | Redibujado |
+| `E-N07a.dc.html` | N07a · Nuevo horario · una sola sucursal (igual al editar) | 1 | Redibujado |
+| `E-N07b.dc.html` | N07b · Nuevo horario · guardado rechazado («Se superpone…»; igual los demás motivos) | 1 | Redibujado |
+| `E-N08.dc.html` | N08 · Editar horario · con reservas | 1 | Redibujado |
+| `E-N09.dc.html` | N09 · Rueda de hora · hora de fin | 1 | Redibujado |
+| `E-N09a.dc.html` | N09a · Rueda de hora · hora de inicio | 1 | Redibujado |
+| `E-N09b.dc.html` | N09b · Rueda de hora · hora de fin con filas tachadas | 1 | Redibujado |
+| `E-N10.dc.html` | N10 · Editar horario · ¿aplicar el cambio? | 1 | Redibujado |
+| `E-N10a.dc.html` | N10a · Editar horario · ¿quitar este horario? | 1 | Redibujado |
 | `E-P01.dc.html` | P01 · Elige un plan | 8 | Pendiente |
 | `E-P02.dc.html` | P02 · Registrar pago · efectivo | 1 | Redibujado |
 | `E-P03.dc.html` | P03 · Registrar pago · efectivo con factura | 8 | Pendiente |
@@ -171,86 +218,104 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `E-R11.dc.html` | R11 · Historial · vacío | 8 | Pendiente |
 | `E-R12.dc.html` | R12 · Reprogramar clase | 8 | Pendiente |
 | `E-S01.dc.html` | S01 · Hoy · próxima clase, pendientes y más tarde | 1 | Redibujado |
-| `E-S02.dc.html` | S02 · Hoy · ya no quedan clases | 7 | Pendiente |
-| `E-S03.dc.html` | S03 · Hoy · buscando una clienta | 7 | Pendiente |
-| `E-S04.dc.html` | S04 · Caja · sin pagos en efectivo | 7 | Pendiente |
+| `E-S01a.dc.html` | S01a · Hoy · dos sucursales, tarjeta de sucursal cerrada | 1 | Redibujado |
+| `E-S01b.dc.html` | S01b · Hoy · tarjeta de sucursal abierta | 1 | Redibujado |
+| `E-S01c.dc.html` | S01c · Hoy · cargando las clases | 1 | Redibujado |
+| `E-S01d.dc.html` | S01d · Hoy · no se pudieron cargar las clases | 1 | Redibujado |
+| `E-S01e.dc.html` | S01e · Hoy · no se pudieron cargar las sucursales | 1 | Redibujado |
+| `E-S02.dc.html` | S02 · Hoy · ya no quedan clases (Norte, con dos sucursales) | 1 | Redibujado |
+| `E-S03.dc.html` | S03 · Hoy · buscando una clienta | 1 | Redibujado |
+| `E-S03a.dc.html` | S03a · Hoy · buscando… (cargan los resultados) | 1 | Redibujado |
+| `E-S03b.dc.html` | S03b · Hoy · no se pudo buscar | 1 | Redibujado |
+| `E-S04.dc.html` | S04 · Caja · sin pagos en efectivo (Norte) | 1 | Redibujado |
 | `E-S05.dc.html` | S05 · Caja · conteo con diferencia | 1 | Redibujado |
-| `E-S06.dc.html` | S06 · Caja · ¿cerrar la caja de hoy? | 7 | Pendiente |
-| `E-S07.dc.html` | S07 · Caja · cerrada | 7 | Pendiente |
-| `E-S08.dc.html` | S08 · Cerrar caja · desde Pagos (administración), sin efectivo | 7 | Pendiente |
+| `E-S05a.dc.html` | S05a · Caja · conteo antes de escribir | 1 | Redibujado |
+| `E-S05b.dc.html` | S05b · Caja · el conteo cuadra | 1 | Redibujado |
+| `E-S05c.dc.html` | S05c · Caja · sobra efectivo | 1 | Redibujado |
+| `E-S05d.dc.html` | S05d · Caja · con una venta en efectivo anulada | 1 | Redibujado |
+| `E-S05e.dc.html` | S05e · Caja · conteo en un día sin ventas en efectivo (Norte) | 1 | Redibujado |
+| `E-S05f.dc.html` | S05f · Caja · no se pudo cerrar (igual «Solo puedes cerrar la caja de tus sucursales.») | 1 | Redibujado |
+| `E-S06.dc.html` | S06 · Caja · ¿cerrar la caja de hoy? | 1 | Redibujado |
+| `E-S06a.dc.html` | S06a · Caja · ¿cerrar la caja de hoy? en cero (Norte) | 1 | Redibujado |
+| `E-S07.dc.html` | S07 · Caja · cerrada | 1 | Redibujado |
+| `E-S07a.dc.html` | S07a · Caja · otra persona la cerró mientras tanto | 1 | Redibujado |
+| `E-S07b.dc.html` | S07b · Caja · no se pudo cargar | 1 | Redibujado |
+| `E-S08.dc.html` | S08 · Cerrar caja · desde Pagos (administración), sin efectivo (Norte) | 1 | Redibujado |
+| `E-S08a.dc.html` | S08a · Cerrar caja · desde Pagos (administración), conteo | 1 | Redibujado |
+| `E-S08b.dc.html` | S08b · Caja · cerrada, desde Pagos (administración) | 1 | Redibujado |
 
-## Estados del inventario (1 de 297 dibujados)
+## Estados del inventario (66 de 297 dibujados)
 
 El texto y la ruta del código de cada estado están en `docs/design/missing-boards-2026-11.md`, misma sección y número.
 
 | Id | Pantalla | Estado | Lote | Tablero |
 |---|---|---|---|---|
-| EP-A-1 | Iniciar sesión | Errores de campo bajo los dos campos al tocar «Iniciar sesión» con todo vacío | 7 | Pendiente |
-| EP-A-2 | Iniciar sesión · biometría | Al abrir la app: solo la franja del logo (y «Acceso del equipo») mientras está abierto el aviso del sistema, sin hoja | 7 | Pendiente |
+| EP-A-1 | Iniciar sesión | Errores de campo bajo los dos campos al tocar «Iniciar sesión» con todo vacío | 7 | `E-A01a.dc.html` |
+| EP-A-2 | Iniciar sesión · biometría | Al abrir la app: solo la franja del logo (y «Acceso del equipo») mientras está abierto el aviso del sistema, sin hoja | 7 | `E-A15a.dc.html` |
 | EP-A-3 | Iniciar sesión · biometría (iOS) | Hoja de saludo en lugar del formulario | 7 | `E-A15.dc.html` |
-| EP-A-4 | Iniciar sesión · biometría (Android) | La misma hoja con el ícono de huella y la nota | 7 | Pendiente |
-| EP-A-5 | Iniciar sesión · biometría | Falló el desbloqueo: alerta dentro de la hoja de saludo | 7 | Pendiente |
-| EP-A-6 | Oferta de biometría (iOS) | Hoja inferior justo después de iniciar sesión con contraseña | 7 | Pendiente |
-| EP-A-7 | Oferta de biometría (Android) | La misma hoja, con huella | 7 | Pendiente |
-| EP-A-8 | Biometría activada | Aviso breve sobre la barra de pestañas después de aceptar la oferta | 7 | Pendiente |
-| EP-A-9 | Recuperar contraseña | Error de correo no válido bajo el campo | 7 | Pendiente |
-| EP-A-10 | Recuperar contraseña | Límite de solicitudes: aviso de espera con cuenta regresiva, botón desactivado, enlace para volver | 7 | Pendiente |
-| EP-A-11 | Recuperar contraseña | Error al enviar | 7 | Pendiente |
-| EP-A-12 | Enlace de contraseña | Comprobando el enlace | 7 | Pendiente |
-| EP-A-13 | Crear contraseña · invitación eliminada | Invitación eliminada tras 30 días | 7 | Pendiente |
-| EP-A-14 | Restablecer contraseña | El formulario en sí (solo se dibuja su enlace vencido) | 7 | Pendiente |
-| EP-A-15 | Crear / restablecer contraseña | Errores de campo | 7 | Pendiente |
-| EP-A-16 | Crear / restablecer contraseña | Error al guardar: alerta sobre los campos | 7 | Pendiente |
-| EP-A-17 | Cambio de correo | Confirmando el enlace (sin botón) | 7 | Pendiente |
-| EP-A-18 | Cambio de correo | Enlace vencido | 7 | Pendiente |
-| EP-A-19 | Cambio de correo | Enlace no válido | 7 | Pendiente |
-| EP-A-20 | Cambio de correo | Correo ya en uso | 7 | Pendiente |
-| EP-A-21 | Cualquier pantalla | Una pantalla falló al mostrarse | 7 | Pendiente |
-| EP-A-22 | Cualquier pantalla | Franja de sin conexión sobre la pantalla | 7 | Pendiente |
-| EP-A-23 | Mi agenda (instructora) | Hoy sin clases: tarjeta sin nota ni botón | 7 | Pendiente |
-| EP-A-24 | Mi agenda (instructora) | Aviso breve después de guardar la asistencia (reemplaza a E-I08) | 7 | Pendiente |
-| EP-A-25 | Mi agenda (instructora) | Clases canceladas por otros motivos, con el grupo desplegado; y la línea del grupo cuando los motivos son distintos | 7 | Pendiente |
-| EP-A-26 | Lista de la clase | Error al cargar (sin franja, solo la tarjeta) | 7 | Pendiente |
-| EP-A-27 | Tomar asistencia | Reabierta después de guardar: todas marcadas, botón disponible otra vez | 7 | Pendiente |
-| EP-A-28 | Tomar asistencia | Clase iniciada sin reservas: tarjeta vacía, botón desactivado | 7 | Pendiente |
-| EP-A-29 | Tomar asistencia | Error al guardar: aviso bajo la lista | 7 | Pendiente |
-| EP-A-30 | Reportar una falla · por unidad | Todavía no se ha elegido nada | 7 | Pendiente |
-| EP-A-31 | Reportar una falla · por unidad | Descrita pero sin elegir unidad | 7 | Pendiente |
-| EP-A-32 | Reportar una falla · por unidad | Tipo con una sola unidad, ya elegida | 7 | Pendiente |
-| EP-A-33 | Reportar una falla · por cantidad | No queda ninguno utilizable: sin selector de cantidad, botón desactivado | 7 | Pendiente |
-| EP-A-34 | Reportar una falla | Error al enviar: aviso en el pie | 7 | Pendiente |
-| EP-A-35 | Reportar una falla · por cantidad | Conflicto: más dañados que utilizables | 7 | Pendiente |
-| EP-A-36 | Reportar una falla · enviado (por cantidad) | Tarjeta de agradecimiento para un reporte por cantidad | 7 | Pendiente |
-| EP-A-37 | Reportar una falla | Error al cargar los equipos | 7 | Pendiente |
-| EP-A-38 | Mi agenda (nutricionista) | Cita ya iniciada: tarjeta principal sin «Cancelar evaluación» | 7 | Pendiente |
-| EP-A-39 | Mi agenda (nutricionista) | Tarjeta principal sin el botón de WhatsApp | 7 | Pendiente |
-| EP-A-40 | Mi agenda (nutricionista) | Hoja de cancelar una evaluación sin pagar: dos filas, sin línea de pago | 7 | Pendiente |
-| EP-A-41 | Mi agenda (nutricionista) | Error al cancelar: aviso sobre la tarjeta principal | 7 | Pendiente |
-| EP-A-42 | Mi disponibilidad | Cargando: la nota se queda sobre el logo | 7 | Pendiente |
-| EP-A-43 | Mi disponibilidad | Error al cargar | 7 | Pendiente |
-| EP-A-44 | Nuevo / Editar horario | Nutricionista con una sola sucursal: nombre como texto, sin pastillas | 7 | Pendiente |
-| EP-A-45 | Rueda de hora · hora de inicio | Rueda para la hora de inicio | 7 | Pendiente |
-| EP-A-46 | Rueda de hora · hora de fin | Filas que el campo no admite, tachadas (horas anteriores al inicio + 45 min) | 7 | Pendiente |
-| EP-A-47 | Editar horario · ¿quitar este horario? | Hoja detrás de «Eliminar horario» | 7 | Pendiente |
-| EP-A-48 | Nuevo / Editar horario | Guardado rechazado: aviso bajo las tarjetas | 7 | Pendiente |
-| EP-A-49 | Hoy (asistente) | Asistente con 2 o más sucursales: tarjeta de sucursal bajo la franja, cerrada | 7 | Pendiente |
-| EP-A-50 | Hoy (asistente) | La misma tarjeta abierta con las opciones de sucursal | 7 | Pendiente |
-| EP-A-51 | Hoy (asistente) | Buscando: tarjeta discreta mientras cargan los resultados | 7 | Pendiente |
-| EP-A-52 | Hoy (asistente) | Error en la búsqueda | 7 | Pendiente |
-| EP-A-53 | Hoy (asistente) | Error al cargar las sucursales | 7 | Pendiente |
-| EP-A-54 | Hoy (asistente) | Cargando las clases en su lugar: el logo donde va la tarjeta principal, «Pendientes» debajo | 7 | Pendiente |
-| EP-A-55 | Hoy (asistente) | Error al cargar las clases en su lugar, con «Pendientes» todavía debajo | 7 | Pendiente |
-| EP-A-56 | Caja · conteo | Antes de escribir: sin tarjeta «Esperado / Diferencia», sin «Nota», botón desactivado | 7 | Pendiente |
-| EP-A-57 | Caja · conteo | El conteo coincide: sin campo «Nota» | 7 | Pendiente |
-| EP-A-58 | Caja · conteo | El conteo supera lo esperado | 7 | Pendiente |
-| EP-A-59 | Caja · conteo | Día con una venta en efectivo anulada: fila adicional | 7 | Pendiente |
-| EP-A-60 | Caja · conteo | Abierta desde «Sí hay efectivo en la caja» en un día sin ventas en efectivo | 7 | Pendiente |
-| EP-A-61 | Caja · sin efectivo · ¿cerrar la caja de hoy? | Hoja de confirmación para un cierre en cero | 7 | Pendiente |
-| EP-A-62 | Caja | Error al cerrar: aviso bajo las tarjetas | 7 | Pendiente |
-| EP-A-63 | Caja · cerrada | Otra persona la cerró mientras tanto: aviso sobre el resumen | 7 | Pendiente |
-| EP-A-64 | Caja | Error al cargar | 7 | Pendiente |
-| EP-A-65 | Cerrar caja · desde Pagos (administración) · conteo | El conteo como tarea: flecha de volver, sin barra de pestañas | 7 | Pendiente |
-| EP-A-66 | Caja · cerrada · desde Pagos (administración) | El resumen como tarea: flecha de volver, botón «Volver» | 7 | Pendiente |
+| EP-A-4 | Iniciar sesión · biometría (Android) | La misma hoja con el ícono de huella y la nota | 7 | `E-A15b.dc.html` |
+| EP-A-5 | Iniciar sesión · biometría | Falló el desbloqueo: alerta dentro de la hoja de saludo | 7 | `E-A15c.dc.html` |
+| EP-A-6 | Oferta de biometría (iOS) | Hoja inferior justo después de iniciar sesión con contraseña | 7 | `E-A11a.dc.html` |
+| EP-A-7 | Oferta de biometría (Android) | La misma hoja, con huella | 7 | `E-A11b.dc.html` |
+| EP-A-8 | Biometría activada | Aviso breve sobre la barra de pestañas después de aceptar la oferta | 7 | `E-A11c.dc.html` |
+| EP-A-9 | Recuperar contraseña | Error de correo no válido bajo el campo | 7 | `E-A04a.dc.html` |
+| EP-A-10 | Recuperar contraseña | Límite de solicitudes: aviso de espera con cuenta regresiva, botón desactivado, enlace para volver | 7 | `E-A04b.dc.html` |
+| EP-A-11 | Recuperar contraseña | Error al enviar | 7 | `E-A04c.dc.html` |
+| EP-A-12 | Enlace de contraseña | Comprobando el enlace | 7 | `E-A06a.dc.html` |
+| EP-A-13 | Crear contraseña · invitación eliminada | Invitación eliminada tras 30 días | 7 | `E-A08a.dc.html` |
+| EP-A-14 | Restablecer contraseña | El formulario en sí (solo se dibuja su enlace vencido) | 7 | `E-A06b.dc.html` |
+| EP-A-15 | Crear / restablecer contraseña | Errores de campo | 7 | `E-A06d.dc.html` |
+| EP-A-16 | Crear / restablecer contraseña | Error al guardar: alerta sobre los campos | 7 | `E-A06e.dc.html` |
+| EP-A-17 | Cambio de correo | Confirmando el enlace (sin botón) | 7 | `E-A10a.dc.html` |
+| EP-A-18 | Cambio de correo | Enlace vencido | 7 | `E-A10b.dc.html` |
+| EP-A-19 | Cambio de correo | Enlace no válido | 7 | `E-A10c.dc.html` |
+| EP-A-20 | Cambio de correo | Correo ya en uso | 7 | `E-A10d.dc.html` |
+| EP-A-21 | Cualquier pantalla | Una pantalla falló al mostrarse | 7 | `E-A13a.dc.html` |
+| EP-A-22 | Cualquier pantalla | Franja de sin conexión sobre la pantalla | 7 | `E-A13b.dc.html` |
+| EP-A-23 | Mi agenda (instructora) | Hoy sin clases: tarjeta sin nota ni botón | 7 | `E-I04a.dc.html` |
+| EP-A-24 | Mi agenda (instructora) | Aviso breve después de guardar la asistencia (reemplaza a E-I08) | 7 | `E-I08.dc.html` |
+| EP-A-25 | Mi agenda (instructora) | Clases canceladas por otros motivos, con el grupo desplegado; y la línea del grupo cuando los motivos son distintos | 7 | `E-I02a.dc.html` |
+| EP-A-26 | Lista de la clase | Error al cargar (sin franja, solo la tarjeta) | 7 | `E-I05a.dc.html` |
+| EP-A-27 | Tomar asistencia | Reabierta después de guardar: todas marcadas, botón disponible otra vez | 7 | `E-I06a.dc.html` |
+| EP-A-28 | Tomar asistencia | Clase iniciada sin reservas: tarjeta vacía, botón desactivado | 7 | `E-I09a.dc.html` |
+| EP-A-29 | Tomar asistencia | Error al guardar: aviso bajo la lista | 7 | `E-I06b.dc.html` |
+| EP-A-30 | Reportar una falla · por unidad | Todavía no se ha elegido nada | 7 | `E-I10a.dc.html` |
+| EP-A-31 | Reportar una falla · por unidad | Descrita pero sin elegir unidad | 7 | `E-I10b.dc.html` |
+| EP-A-32 | Reportar una falla · por unidad | Tipo con una sola unidad, ya elegida | 7 | `E-I10c.dc.html` |
+| EP-A-33 | Reportar una falla · por cantidad | No queda ninguno utilizable: sin selector de cantidad, botón desactivado | 7 | `E-I11a.dc.html` |
+| EP-A-34 | Reportar una falla | Error al enviar: aviso en el pie | 7 | `E-I10d.dc.html` |
+| EP-A-35 | Reportar una falla · por cantidad | Conflicto: más dañados que utilizables | 7 | `E-I11b.dc.html` |
+| EP-A-36 | Reportar una falla · enviado (por cantidad) | Tarjeta de agradecimiento para un reporte por cantidad | 7 | `E-I13a.dc.html` |
+| EP-A-37 | Reportar una falla | Error al cargar los equipos | 7 | `E-I12a.dc.html` |
+| EP-A-38 | Mi agenda (nutricionista) | Cita ya iniciada: tarjeta principal sin «Cancelar evaluación» | 7 | `E-N01a.dc.html` |
+| EP-A-39 | Mi agenda (nutricionista) | Tarjeta principal sin el botón de WhatsApp | 7 | `E-N01b.dc.html` |
+| EP-A-40 | Mi agenda (nutricionista) | Hoja de cancelar una evaluación sin pagar: dos filas, sin línea de pago | 7 | `E-N02a.dc.html` |
+| EP-A-41 | Mi agenda (nutricionista) | Error al cancelar: aviso sobre la tarjeta principal | 7 | `E-N03a.dc.html` |
+| EP-A-42 | Mi disponibilidad | Cargando: la nota se queda sobre el logo | 7 | `E-N05a.dc.html` |
+| EP-A-43 | Mi disponibilidad | Error al cargar | 7 | `E-N05b.dc.html` |
+| EP-A-44 | Nuevo / Editar horario | Nutricionista con una sola sucursal: nombre como texto, sin pastillas | 7 | `E-N07a.dc.html` |
+| EP-A-45 | Rueda de hora · hora de inicio | Rueda para la hora de inicio | 7 | `E-N09a.dc.html` |
+| EP-A-46 | Rueda de hora · hora de fin | Filas que el campo no admite, tachadas (horas anteriores al inicio + 45 min) | 7 | `E-N09b.dc.html` |
+| EP-A-47 | Editar horario · ¿quitar este horario? | Hoja detrás de «Eliminar horario» | 7 | `E-N10a.dc.html` |
+| EP-A-48 | Nuevo / Editar horario | Guardado rechazado: aviso bajo las tarjetas | 7 | `E-N07b.dc.html` |
+| EP-A-49 | Hoy (asistente) | Asistente con 2 o más sucursales: tarjeta de sucursal bajo la franja, cerrada | 7 | `E-S01a.dc.html` |
+| EP-A-50 | Hoy (asistente) | La misma tarjeta abierta con las opciones de sucursal | 7 | `E-S01b.dc.html` |
+| EP-A-51 | Hoy (asistente) | Buscando: tarjeta discreta mientras cargan los resultados | 7 | `E-S03a.dc.html` |
+| EP-A-52 | Hoy (asistente) | Error en la búsqueda | 7 | `E-S03b.dc.html` |
+| EP-A-53 | Hoy (asistente) | Error al cargar las sucursales | 7 | `E-S01e.dc.html` |
+| EP-A-54 | Hoy (asistente) | Cargando las clases en su lugar: el logo donde va la tarjeta principal, «Pendientes» debajo | 7 | `E-S01c.dc.html` |
+| EP-A-55 | Hoy (asistente) | Error al cargar las clases en su lugar, con «Pendientes» todavía debajo | 7 | `E-S01d.dc.html` |
+| EP-A-56 | Caja · conteo | Antes de escribir: sin tarjeta «Esperado / Diferencia», sin «Nota», botón desactivado | 7 | `E-S05a.dc.html` |
+| EP-A-57 | Caja · conteo | El conteo coincide: sin campo «Nota» | 7 | `E-S05b.dc.html` |
+| EP-A-58 | Caja · conteo | El conteo supera lo esperado | 7 | `E-S05c.dc.html` |
+| EP-A-59 | Caja · conteo | Día con una venta en efectivo anulada: fila adicional | 7 | `E-S05d.dc.html` |
+| EP-A-60 | Caja · conteo | Abierta desde «Sí hay efectivo en la caja» en un día sin ventas en efectivo | 7 | `E-S05e.dc.html` |
+| EP-A-61 | Caja · sin efectivo · ¿cerrar la caja de hoy? | Hoja de confirmación para un cierre en cero | 7 | `E-S06a.dc.html` |
+| EP-A-62 | Caja | Error al cerrar: aviso bajo las tarjetas | 7 | `E-S05f.dc.html` |
+| EP-A-63 | Caja · cerrada | Otra persona la cerró mientras tanto: aviso sobre el resumen | 7 | `E-S07a.dc.html` |
+| EP-A-64 | Caja | Error al cargar | 7 | `E-S07b.dc.html` |
+| EP-A-65 | Cerrar caja · desde Pagos (administración) · conteo | El conteo como tarea: flecha de volver, sin barra de pestañas | 7 | `E-S08a.dc.html` |
+| EP-A-66 | Caja · cerrada · desde Pagos (administración) | El resumen como tarea: flecha de volver, botón «Volver» | 7 | `E-S08b.dc.html` |
 | EP-B-1 | Buscar clienta | Buscando (tarjeta bajo el campo mientras la búsqueda está pendiente) | 8 | Pendiente |
 | EP-B-2 | Buscar clienta | Error en la búsqueda, con el botón de crear debajo de la tarjeta de error | 8 | Pendiente |
 | EP-B-3 | Buscar clienta | Variante de administradora (etiqueta superior y su barra de pestañas; solo se dibujan asistente E-C01 y coordinadora E-C04) | 8 | Pendiente |
