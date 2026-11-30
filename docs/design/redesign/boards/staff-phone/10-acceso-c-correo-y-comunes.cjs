@@ -21,8 +21,10 @@ const error = D.screen({ tabs: K.tabs, on: 0, gap: 10, body: [K.head(), K.falla(
 // RecoveryScreen: a screen that failed to render draws no header; the state is the only heading, centred in the space.
 const recuperacion = D.screen({ tabs: K.tabs, on: 0, body: [h('div', 'flex:1;display:flex;flex-direction:column;justify-content:center', S.error({ icon: 'alert', title: 'Algo salió mal', text: 'No pudimos mostrar esta pantalla. Inténtalo de nuevo; si vuelve a pasar, cierra la app y ábrela otra vez.', retry: 'Reintentar', retryKind: 'solid' }))] })
   .replace('data-c="pantalla"', 'data-c="pantalla" data-sin-encabezado="1"');
-// OfflineBanner: the last saved answer stays on screen under the one «Sin conexión» notice (as the client's C02i3).
-const sinConexion = K.hoy({ note: P.note('wifi', 'Sin conexión. Mostrando la última información guardada.') });
+// OfflineBanner (ui/offline-banner.tsx): a full-width rosa profundo band at the very top, over the clock's area, with the sentence
+// in white and no icon; the screen with the last saved answer starts under it.
+const banda = h('div', { style: `position:absolute;left:0;right:0;top:0;padding:54px 16px 8px;background:${D.C.r600};color:${D.C.blanco};text-align:center`, role: 'alert', 'data-c': 'aviso' }, D.tx('cuerpo', 'Sin conexión. Mostrando la última información guardada.'));
+const sinConexion = K.hoy({ top: 112, over: banda });
 
 module.exports = [
   board('E-A10.dc.html', 'A10 · Cambio de correo · confirmado', correo('check', 'Correo confirmado', 'Desde ahora entras con tu correo nuevo. Tu contraseña no cambió.')),

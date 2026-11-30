@@ -12,7 +12,7 @@ const BACK = 'Mat Pilates · 08:00';
 const TIPOS = ['Reformer', 'Mat', 'Silla', 'Balones'];
 const cardStyle = 'padding:16px;display:flex;flex-direction:column;gap:10px';
 // BackBar: the class it came from, the title and the branch whose equipment it lists.
-const cabeza = () => P.title('Reportar una falla', { back: BACK, href: I.asistencia, sub: 'Equipos de la sucursal Achumani' });
+const cabeza = (back = BACK, branch = 'Achumani') => P.title('Reportar una falla', { back, href: I.asistencia, sub: `Equipos de la sucursal ${branch}` });
 const tipos = (on) => P.card([tx('etiqueta', '¿Qué equipo?'), P.chips(TIPOS, on, true)], cardStyle);
 // UnitTiles: «N.º n» tiles, selected = rosa profundo fill; an out-of-service unit says so inside its tile.
 const tile = (n, o = {}) => h('a', { style: `display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:72px;min-height:${o.out ? 62 : 44}px;padding:4px;box-sizing:border-box;border-radius:${RADIO.celda}px;text-decoration:none;text-align:center;${o.on ? `background:${C.r600};color:${C.blanco};border:1px solid ${C.r600}` : `background:${C.blanco};color:${C.r600};border:1px solid ${C.r400}`}`, href: '#', 'data-sel': o.on ? '1' : undefined, 'aria-label': o.out ? `Reformer ${n}, fuera de servicio` : undefined },
@@ -49,7 +49,8 @@ const agotados = form([tipos(3), ninguno(), que('', qHint)], { missing: 'No hay 
 const conflicto = form([tipos(3), contador(1, 1), que('Dos se pincharon en la clase de las 08:00.', qHint)], { notice: 'Solo hay 1 que se pueden usar.' });
 
 // --- the branch, the load, the thanks ---------------------------------------------------------------------------------------------------
-const sinEquipos = X.screen({ deco: 'none', gap: 12, body: [cabeza(), P.card(S.empty({ fig: 'side.png', title: 'Sin equipos registrados', text: 'Administración todavía no cargó los equipos de esta sucursal.' }), 'padding:0 16px 4px')] });
+// A class at Norte, whose equipment administration has not loaded yet.
+const sinEquipos = X.screen({ deco: 'none', gap: 12, body: [cabeza('Mat Pilates · 10:00', 'Norte'), P.card(S.empty({ fig: 'side.png', title: 'Sin equipos registrados', text: 'Administración todavía no cargó los equipos de esta sucursal.' }), 'padding:0 16px 4px')] });
 const errorCarga = X.screen({ deco: 'none', gap: 12, body: [cabeza(), falla('No pudimos cargar los equipos.')] });
 // StateScreen «card» in the middle of the space under a header that keeps only the way back.
 const gracias = (text) => X.screen({ deco: 'none', gap: 12, body: [h('div', { style: 'display:flex', 'data-c': 'encabezado' }, X.volver(BACK, I.asistencia)), h('div', 'flex:1'),

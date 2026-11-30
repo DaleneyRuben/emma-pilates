@@ -20,7 +20,7 @@ const quienViene = lista({ title: 'Quién viene · 3 clientas',
   end: [P.btn('Tomar asistencia', { href: 'E-I07.dc.html' }), reportar()] });
 
 // «Tomar asistencia» before the start: the marks can be taken, «Guardar asistencia» waits for the class and says why under it.
-const antes = lista({ title: 'Asistencia', block: bloque({ kind: 'Cadillac', ey: 'Empieza en 20 min', title: '11:00 · Cadillac', marked: 'Marcadas 1 de 3' }),
+const antes = lista({ title: 'Asistencia', block: bloque({ kind: 'Cadillac', ey: 'Empieza a las 11:00', title: '11:00 · Cadillac', marked: 'Marcadas 1 de 3' }),
   list: marcas(CAD, [0]), end: [centro('Falta marcar a 2 clientas.'), h('div', 'display:flex;flex-direction:column;gap:6px', guardar(false), centro('Podrás guardar la asistencia cuando empiece la clase.', 'secundario')), reportar()] });
 
 // --- After saving ------------------------------------------------------------------------------------------------------------------------
@@ -28,14 +28,15 @@ const antes = lista({ title: 'Asistencia', block: bloque({ kind: 'Cadillac', ey:
 const reabierta = lista({ title: 'Asistencia', block: bloque({ ey: 'Terminó a las 08:50', title: '08:00 · Mat Pilates', marked: 'Marcadas 4 de 4' }),
   list: marcas(MAT, [0, 0, 1, 0]), end: [guardar(true), reportar()] });
 // The save failed: NoticeRow under the list, «Guardar asistencia» still there to try again.
-const errorAlGuardar = lista({ title: 'Asistencia', block: bloque({ ey: 'En curso · termina 08:50', title: '08:00 · Mat Pilates', marked: 'Marcadas 4 de 4' }),
+const errorAlGuardar = lista({ title: 'Asistencia', block: bloque({ ey: 'Terminó a las 08:50', title: '08:00 · Mat Pilates', marked: 'Marcadas 4 de 4' }),
   list: marcas(MAT, [0, 0, 1, 0]), end: [aviso('No pudimos guardar la asistencia.'), guardar(true), reportar()] });
 
 // --- Without bookings --------------------------------------------------------------------------------------------------------------------
 // Before the start there is nothing to take: no list and no «Tomar asistencia», only the empty state and the fault link.
 const vacia = lista({ title: 'Quién viene', block: bloque({ ey: 'Empieza a las 10:00', title: '10:00 · Mat Pilates', detail: 'sáb 28 nov · Achumani · 0 de 8 lugares' }), list: sinReservas(), end: [reportar()] });
-// Once started the screen takes attendance: «Marcadas 0 de 0» and «Guardar asistencia» unavailable, with no reason under it.
-const vaciaEnCurso = lista({ title: 'Asistencia', block: bloque({ ey: 'En curso · termina 10:50', title: '10:00 · Mat Pilates', marked: 'Marcadas 0 de 0' }), list: sinReservas(), end: [guardar(false), reportar()] });
+// Once started (here already over: the 07:00 class at 09:41) the screen takes attendance: «Marcadas 0 de 0» and «Guardar
+// asistencia» unavailable, with no reason under it.
+const vaciaEnCurso = lista({ title: 'Asistencia', block: bloque({ ey: 'Terminó a las 07:50', title: '07:00 · Mat Pilates', marked: 'Marcadas 0 de 0' }), list: sinReservas(), end: [guardar(false), reportar()] });
 
 // --- Failed to load ------------------------------------------------------------------------------------------------------------------------
 // QueryFailure alone: the code draws no header and no block over it (the tab bar stays, so Agenda is the way back).
@@ -48,5 +49,5 @@ module.exports = [
   board('E-I06a.dc.html', 'I06a · Tomar asistencia · reabierta después de guardar', reabierta, ['EP-A-27']),
   board('E-I06b.dc.html', 'I06b · Tomar asistencia · no se pudo guardar', errorAlGuardar, ['EP-A-29']),
   board('E-I09.dc.html', 'I09 · Lista de la clase · sin reservas', vacia),
-  board('E-I09a.dc.html', 'I09a · Tomar asistencia · clase iniciada sin reservas', vaciaEnCurso, ['EP-A-28']),
+  board('E-I09a.dc.html', 'I09a · Tomar asistencia · clase sin reservas, ya terminada', vaciaEnCurso, ['EP-A-28']),
 ];

@@ -14,16 +14,16 @@ const head = (roleText, title, bell) => h('div', { style: 'display:flex;flex-dir
 
 // --- Instructora · Mi agenda --------------------------------------------
 const agenda = screen({ tabs: P.TABS.trainer, on: 0, gap: 10, body: [head('Instructora · Viernes 27 de noviembre', 'Hola, Daniela', '2'),
-  P.hero({ ey: 'Próxima · en 40 min', title: '08:00 · Mat Pilates', lines: [['pin', 'Achumani · 50 min'], ['users', '4 de 8']], fig: 'cobra_w.png', figO: { w: 176, bottom: 46, right: -34 }, compact: true, link: 'Ver la lista', linkHref: F.lista }),
+  P.hero({ ey: 'Próxima', title: '11:00 · Cadillac', lines: [['pin', 'Achumani · 50 min'], ['users', '3 de 8']], fig: 'plank_w.png', figO: { w: 118, bottom: 50, right: 0 }, compact: true, link: 'Ver la lista', linkHref: F.lista }),
   P.card([h('div', 'display:flex;align-items:center;justify-content:space-between;gap:8px', tx('etiqueta', 'Esta semana · clases por día', 'padding-left:4px'), P.smallBtn('Hoy')),
     P.days([{ l: 'Hoy', n: 27, c: 4, on: 1 }, { l: 'sáb', n: 28, c: 2 }, { l: 'dom', n: 29, c: '—' }, { l: 'lun', n: 30, c: 3 }, { l: 'mar', n: 1, c: 4 }, { l: 'mié', n: 2, c: 1 }, { l: 'jue', n: 3, c: 3 }], 4)], 'padding:10px 8px 10px;display:flex;flex-direction:column;gap:8px'),
   P.sec('Hoy · 4 clases'),
-  P.rows([{ type: 'Reformer Pilates', top: '09:00', title: 'Reformer Pilates', sub: 'Achumani', right: '8 de 8', href: F.lista }, { type: 'Cadillac', top: '11:00', title: 'Cadillac', sub: 'Achumani', right: '3 de 8', href: F.lista }, { type: 'Mat Pilates', top: '18:00', title: 'Mat Pilates', sub: 'Achumani', right: '5 de 8', href: F.lista }])] });
+  P.rows([{ type: 'Mat Pilates', top: '08:00', title: 'Mat Pilates', sub: 'Achumani', right: '4 de 8', href: F.lista }, { type: 'Reformer Pilates', top: '09:00', title: 'Reformer Pilates', sub: 'Achumani', right: '8 de 8', href: F.lista }, { type: 'Mat Pilates', top: '18:00', title: 'Mat Pilates', sub: 'Achumani', right: '5 de 8', href: F.lista }])] });
 
 // --- Instructora · Tomar asistencia -------------------------------------
 const who = (initials, name, sub, on) => ({ initials, title: name, sub, chev: false, after: P.pair(['Vino', 'No vino'], on) });
 const lista = screen({ tabs: P.TABS.trainer, on: 0, gap: 10, body: [P.title('Asistencia', { back: 'Agenda', href: F.agenda }),
-  P.hero({ ey: 'En curso · termina 08:50', title: '08:00 · Mat Pilates', lines: [['check', 'Marcadas 2 de 4']], fig: 'side_w.png', figO: { w: 150, top: 8, right: -20 }, textW: 220 }).replace(/<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:\d+px;position:relative;min-height:44px"><span><\/span><\/div>/, '<div style="height:10px"></div>'),
+  P.hero({ ey: 'Terminó a las 08:50', title: '08:00 · Mat Pilates', lines: [['check', 'Marcadas 2 de 4']], fig: 'side_w.png', figO: { w: 150, top: 8, right: -20 }, textW: 220 }).replace(/<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:\d+px;position:relative;min-height:44px"><span><\/span><\/div>/, '<div style="height:10px"></div>'),
   P.rows([who('LF', 'Lucía Fernández', '12.ª clase', 0), who('VQ', 'Valeria Quiroga', 'Primera clase', 0), who('IA', 'Isabel Arce', '3.ª clase'), who('SG', 'Sofía Guzmán', '7.ª clase')]),
   tx('compacto', 'Falta marcar a 2 clientas.', 'text-align:center'),
   P.btn('Guardar asistencia', { kind: 'off' }),

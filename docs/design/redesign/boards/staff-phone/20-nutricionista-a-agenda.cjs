@@ -4,13 +4,13 @@
 // agenda-later-card.tsx and coordinator/contact-list-copy.ts (the phone's words).
 const N = require('./20-nutricionista-0-piezas.cjs');
 
-const { X, K, P, S, h, agenda, despues, ISA, LUC, SOF, hecho } = N;
+const { X, K, P, S, h, agenda, ISA, SOF, hecho } = N;
 const board = X.board('Nutricionista · Mi agenda');
-const ISA_LATER = despues('10:30', 'Isabel Arce', 'Hoy · Primera evaluación · Pagada');
 
 // --- The next appointment --------------------------------------------------------------------------------------------------------
-// Started (09:15, so «En curso» at 09:41): no «Cancelar evaluación»; the white WhatsApp button stays.
-const enCurso = agenda({ next: { ey: 'En curso', when: 'Hoy · 09:15', ini: 'MP', name: 'Mariana Peña', meta: 'Seguimiento · 45 min · Pagada', cancel: false }, later: [ISA_LATER, LUC] });
+// Started (the 09:00 turno, so «En curso» at 09:41): no «Cancelar evaluación»; the white WhatsApp button stays. Only the main card
+// changes against E-N01.
+const enCurso = agenda({ next: { ey: 'En curso', when: 'Hoy · 09:00', ini: 'MP', name: 'Mariana Peña', meta: 'Seguimiento · 45 min · Pagada', cancel: false } });
 // Her phone cannot open WhatsApp: the line says why («Sin teléfono» or «Celular incompleto»), the cancel link stays.
 const sinWhatsApp = agenda({ next: { ...ISA, noWa: 'Sin teléfono para WhatsApp' } });
 
@@ -19,13 +19,13 @@ const sinWhatsApp = agenda({ next: { ...ISA, noWa: 'Sin teléfono para WhatsApp'
 // ending answer in the Destructivo outline (rule 22) and «Volver».
 const hoja = (rows) => S.sheet({ title: '¿Cancelar esta evaluación?', body: [h('div', 'display:flex;flex-direction:column;gap:4px', rows), S.para('Esto no se puede deshacer.')],
   actions: [P.btn('Sí, cancelar evaluación', { kind: 'danger', href: 'E-N03.dc.html' }), P.link('Volver', { href: N.N.agenda })] });
-const pagada = agenda({ over: hoja([hecho('cal', 'Hoy, 10:30 · Isabel Arce'), hecho('bell', 'Le avisamos y el horario queda libre'), hecho('money', 'El pago de Isabel sigue vigente; ella elige otro turno.')]) });
+const pagada = agenda({ over: hoja([hecho('cal', 'Hoy, 10:30 · Isabel Arce'), hecho('bell', 'Le avisamos y el horario queda libre'), hecho('receipt', 'El pago de Isabel sigue vigente; ella elige otro turno.')]) });
 // The unpaid follow-up of Monday: the day by its title date, two rows only.
 const sinPagar = agenda({ over: hoja([hecho('cal', 'Lunes 30 de noviembre, 09:00 · Sofía Guzmán'), hecho('bell', 'Le avisamos y el horario queda libre')]) });
 // Cancelled: the agenda reads again without it and the brand toast names her and the hour until it is closed.
 const cancelada = agenda({ next: { when: 'Hoy · 11:15', ini: 'LF', name: 'Lucía Fernández', meta: 'Seguimiento · 45 min · Pagada' }, later: [SOF], over: K.toast('Evaluación cancelada', 'Isabel Arce · 10:30') });
 // The cancel failed: NoticeRow above the main card; the appointment is still there.
-const fallo = agenda({ notice: K.aviso('No pudimos cancelar la evaluación. Inténtalo de nuevo.'), later: [LUC] });
+const fallo = agenda({ notice: K.aviso('No pudimos cancelar la evaluación. Inténtalo de nuevo.') });
 
 // --- Without appointments ------------------------------------------------------------------------------------------------------------
 // StateScreen in the list's flow: the illustration, the title, the note and the way to her availability.

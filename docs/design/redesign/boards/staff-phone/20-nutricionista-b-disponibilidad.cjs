@@ -42,8 +42,8 @@ const tachadas = form({ day: 0, branch: 0, start: '9:00', end: null, off: true,
 // --- Hojas ---------------------------------------------------------------------------------------------------------------------------
 // BlockChangeSheet: the bookings that stay, the date it takes effect. Applying a change is the sheet's solid answer; removing the
 // block ends it, so it takes the Destructivo outline (rule 22).
-const hoja = (title, from, action) => S.sheet({ title, body: [S.para('Las 2 evaluaciones ya reservadas se mantienen.'), S.para(from)], actions: [action, P.link('Volver', { href: N.N.editar })] });
-const aplicar = form({ ...LUNES, end: '12:00', turnos: '4 turnos de 45 min · 2 ya tienen reserva', over: hoja('¿Aplicar el cambio?', 'Aplicar desde el vie 27 nov.', P.btn('Aplicar cambio', { href: N.N.disp })) });
+const hoja = (title, from, action) => S.sheet({ title, body: [S.para('La evaluación ya reservada se mantiene.'), S.para(from)], actions: [action, P.link('Volver', { href: N.N.editar })] });
+const aplicar = form({ ...LUNES, end: '12:00', turnos: '4 turnos de 45 min · 1 ya tiene reserva', over: hoja('¿Aplicar el cambio?', 'Aplicar desde el vie 27 nov.', P.btn('Aplicar cambio', { href: N.N.disp })) });
 const quitar = form({ ...LUNES, over: hoja('¿Quitar este horario?', 'Quitar desde el vie 27 nov.', P.btn('Quitar horario', { kind: 'danger', href: N.N.disp })) });
 
 module.exports = [

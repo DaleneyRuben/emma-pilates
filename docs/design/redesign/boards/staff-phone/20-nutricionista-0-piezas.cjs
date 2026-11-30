@@ -6,7 +6,7 @@
 // availability-block-sheets.tsx, time-wheel-sheet.tsx, time-wheel.ts, nutritionist-format.ts).
 // Sample: Friday 27 November 2026, 09:41. Gabriela Rojas sees clients at Achumani and Norte. Today Isabel Arce 10:30 (first
 // evaluation, paid) and Lucía Fernández 11:15 (follow-up, paid); Monday 30 Sofía Guzmán 09:00 (follow-up, not paid). Her weekly
-// blocks: Lun 9:00 – 13:00 Achumani, Mié 15:00 – 18:00 Norte from Monday 30, Vie 9:00 – 12:00 Achumani until Friday 18 December.
+// blocks: Lun 9:00 – 13:00 Achumani (Sofía's the one booking ahead), Mié 15:00 – 18:00 Norte from Monday 30, Vie 9:00 – 12:00 Achumani until Friday 18 December.
 const X = require('./05-referencia-0-piezas.cjs');
 const K = require('./15-instructora-0-piezas.cjs');
 
@@ -45,7 +45,7 @@ const dispNote = () => P.note('clock', 'Las clientas eligen turnos de 45 min den
 const franja = (tag, range, meta, dates) => h('a', { style: `display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 14px;box-sizing:border-box;text-decoration:none;color:${C.r600}`, href: N.editar, 'data-c': 'fila' },
   tx('titulo-fila', tag, 'width:40px;flex-shrink:0'), h('span', 'flex:1;min-width:0;display:flex;flex-direction:column;gap:2px', tx('titulo-fila', range), tx('secundario', meta), dates && tx('secundario', dates)), icon('chev', 16));
 const label = (text) => h('div', 'padding:14px 14px 10px', tx('etiqueta', text));
-const FRANJAS = [franja('Lun', '9:00 – 13:00', '5 turnos · 2 con reserva · Sucursal Achumani'), franja('Mié', '15:00 – 18:00', '4 turnos · sin reservas · Sucursal Norte', 'Desde el lun 30 nov'),
+const FRANJAS = [franja('Lun', '9:00 – 13:00', '5 turnos · 1 con reserva · Sucursal Achumani'), franja('Mié', '15:00 – 18:00', '4 turnos · sin reservas · Sucursal Norte', 'Desde el lun 30 nov'),
   franja('Vie', '9:00 – 12:00', '4 turnos · 2 con reserva · Sucursal Achumani', 'Hasta el vie 18 dic')];
 const semanales = () => P.card([label('Horarios semanales · 3 horarios'), FRANJAS.map((f) => [X.raya(0), f])], 'overflow:hidden', { 'data-c': 'lista' });
 const disponibilidad = (body) => screen({ tabs, on: 1, gap: 10, body: [dispHead(), ...body] });
@@ -74,8 +74,8 @@ const desde = (o) => box(o.edit ? 'Aplicar cambios desde' : 'A partir del', fech
 const form = (o) => screen({ deco: 'none', bg: X.K.BG, gap: 10, over: o.over, body: [P.title(o.edit ? 'Editar horario' : 'Nuevo horario', { back: 'Mi disponibilidad', href: N.disp }),
   dias(o.day), o.branch !== undefined && sucursal(o.branch), horario(o.start, o.end), desde(o), o.notice && K.aviso(o.notice),
   P.btn('Guardar', o.off ? { kind: 'off' } : { href: N.disp }), o.edit && P.link('Eliminar horario', { danger: true })] });
-// The block being edited (Lunes 9:00 – 13:00 at Achumani, two booked), as E-N08 opens it.
-const LUNES = { edit: true, day: 0, branch: 0, start: '9:00', end: '13:00', turnos: '5 turnos de 45 min · 2 ya tienen reserva', kept: '2 evaluaciones reservadas se mantienen.' };
+// The block being edited (Lunes 9:00 – 13:00 at Achumani, Sofía booked), as E-N08 opens it; countLabel keeps the singular.
+const LUNES = { edit: true, day: 0, branch: 0, start: '9:00', end: '13:00', turnos: '5 turnos de 45 min · 1 ya tiene reserva', kept: '1 evaluación reservada se mantiene.' };
 
 // --- Rueda de hora (TimeWheelSheet) --------------------------------------------------------------------------------------------------
 // The field's name over the time, the line under it, two five-row columns with the chosen row on the band in the middle; rows the
@@ -90,8 +90,9 @@ const rueda = (o) => S.sheet({ body: [h('div', 'display:flex;flex-direction:colu
 actions: [P.btn('Listo', { href: '#' }), P.link('Volver')] });
 
 // --- Hojas de confirmación ---------------------------------------------------------------------------------------------------------
-// A fact of a sheet (IconRow): the icon on its disc and the line.
-const hecho = (ic, text) => h('div', 'display:flex;align-items:center;gap:12px;min-height:44px', h('span', `width:40px;height:40px;border-radius:20px;background:${C.r100};display:inline-flex;align-items:center;justify-content:center;flex-shrink:0`, icon(ic, 20)), tx('compacto-600', text, 'flex:1;min-width:0'));
+// A fact of a sheet (IconRow): the icon on its disc and the line. The code's «receipt» glyph is not in the kit: drawn here in its stroke.
+const RECIBO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>';
+const hecho = (ic, text) => h('div', 'display:flex;align-items:center;gap:12px;min-height:44px', h('span', `width:40px;height:40px;border-radius:20px;background:${C.r100};display:inline-flex;align-items:center;justify-content:center;flex-shrink:0`, ic === 'receipt' ? RECIBO : icon(ic, 20)), tx('compacto-600', text, 'flex:1;min-width:0'));
 
 module.exports = [];
 Object.assign(module.exports, { X, K, N, tabs, head, cita, despues, ISA, LUC, SOF, agenda, dispHead, dispNote, franja, semanales, disponibilidad, form, LUNES, rueda, hecho, P, S, C, h, tx, icon, screen });

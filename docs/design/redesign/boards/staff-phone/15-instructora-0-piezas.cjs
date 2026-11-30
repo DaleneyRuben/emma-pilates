@@ -39,9 +39,10 @@ const pliegue = (summary, open) => P.card(h('a', { style: `display:flex;align-it
   tx('titulo-fila', summary, 'flex:1;min-width:0'), tx('enlace', open ? 'Ocultar' : 'Ver')), 'overflow:hidden', { 'data-c': 'pliegue' });
 // agenda({ day, counts, blank, hola, hero, body, over }) — the tab root. As E-I01 orders it, today's next class leads, then the
 // week card, then `body` (the day's classes or its state).
-const agenda = (o = {}) => screen({ tabs, on: 0, gap: o.gap || 10, over: o.over, body: [head(o.hola), o.note, o.hero, semana(o.day || 0, o), ...(o.body || [])] });
-// E-I01's day, recomposed from the same pieces, for the sheets and notices that open over it.
-const hoy = (o = {}) => agenda({ ...o, hero: proxima(HERO.mat08), body: [P.sec('Hoy · 4 clases'), P.rows([DIA.r09, DIA.c11, DIA.m18])] });
+const agenda = (o = {}) => screen({ tabs, on: 0, gap: o.gap || 10, top: o.top, over: o.over, body: [head(o.hola), o.note, o.hero, semana(o.day || 0, o), ...(o.body || [])] });
+// E-I01's day at 09:41, recomposed from the same pieces, for the sheets and notices that open over it: the 08:00 and 09:00
+// classes have started, so 11:00 Cadillac (79 min away: «Próxima») leads and the other three follow as rows.
+const hoy = (o = {}) => agenda({ ...o, hero: proxima(HERO.cad11), body: [P.sec('Hoy · 4 clases'), P.rows([DIA.m08, DIA.r09, DIA.m18])] });
 
 // --- Lista de la clase y asistencia ---------------------------------------------------------------------------------------------------
 // The class's block (RosterBlock) as E-I06 draws it: the moment on the eyebrow, the hour and class, then the marks while taking
