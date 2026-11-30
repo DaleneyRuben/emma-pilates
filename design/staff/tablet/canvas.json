@@ -37,13 +37,117 @@
    "w": 834,
    "h": 1194,
    "title": "I01T · Mi agenda con la lista de la clase"
+  },
+  "E-N01T-mi-agenda.dc.html": {
+   "x": 0,
+   "y": 2194,
+   "w": 834,
+   "h": 1194,
+   "title": "N01T · Mi agenda · próxima cita y después"
+  },
+  "E-S01T-hoy.dc.html": {
+   "x": 914,
+   "y": 2194,
+   "w": 834,
+   "h": 1194,
+   "title": "S01T · Hoy · próxima clase, pendientes y más tarde"
+  },
+  "E-C04T-buscar-clienta.dc.html": {
+   "x": 1828,
+   "y": 2194,
+   "w": 834,
+   "h": 1194,
+   "title": "C04T · Buscar clienta · coordinadora, nada elegido"
+  },
+  "E-C02T-buscar-clienta-con-ficha.dc.html": {
+   "x": 2742,
+   "y": 2194,
+   "w": 834,
+   "h": 1194,
+   "title": "C02T · Buscar clienta · resultados con la ficha de la elegida al lado (C02 + C08)"
+  },
+  "E-R01T-reservar-una-clase.dc.html": {
+   "x": 3656,
+   "y": 2194,
+   "w": 834,
+   "h": 1194,
+   "title": "R01T · Reservar una clase · hoy"
+  },
+  "E-P02T-registrar-pago.dc.html": {
+   "x": 4570,
+   "y": 2194,
+   "w": 834,
+   "h": 1194,
+   "title": "P02T · Registrar pago · efectivo"
+  },
+  "E-D09T-revisar-congelamiento.dc.html": {
+   "x": 5484,
+   "y": 2194,
+   "w": 834,
+   "h": 1194,
+   "title": "D09T · Revisar congelamiento · pedido"
+  },
+  "E-S05T-cerrar-caja.dc.html": {
+   "x": 6398,
+   "y": 2194,
+   "w": 834,
+   "h": 1194,
+   "title": "S05T · Caja · conteo con diferencia"
+  },
+  "E-K01T-para-contactar.dc.html": {
+   "x": 7312,
+   "y": 2194,
+   "w": 834,
+   "h": 1194,
+   "title": "K01T · Para contactar · lista"
+  },
+  "E-H01T-horario.dc.html": {
+   "x": 8226,
+   "y": 2194,
+   "w": 834,
+   "h": 1194,
+   "title": "H01T · Horario · asistente, con la clase elegida al lado"
+  },
+  "E-M01T-mis-pagos.dc.html": {
+   "x": 9140,
+   "y": 2194,
+   "w": 834,
+   "h": 1194,
+   "title": "M01T · Mis pagos · historial con el periodo en curso al lado (instructora)"
+  },
+  "E-F01T-perfil.dc.html": {
+   "x": 10054,
+   "y": 2194,
+   "w": 834,
+   "h": 1194,
+   "title": "F01T · Perfil · instructora (estirado)"
+  },
+  "E-F06T-notificaciones.dc.html": {
+   "x": 10968,
+   "y": 2194,
+   "w": 834,
+   "h": 1194,
+   "title": "F06T · Notificaciones · con avisos sin leer (estirado)"
   }
  },
  "order": [
   "E-A14T-iniciar-sesion.dc.html",
   "E-D01T-hoy.dc.html",
   "E-D02aT-pagos-con-revision.dc.html",
-  "E-I01T-mi-agenda-con-lista.dc.html"
+  "E-I01T-mi-agenda-con-lista.dc.html",
+  "E-N01T-mi-agenda.dc.html",
+  "E-S01T-hoy.dc.html",
+  "E-C04T-buscar-clienta.dc.html",
+  "E-C02T-buscar-clienta-con-ficha.dc.html",
+  "E-R01T-reservar-una-clase.dc.html",
+  "E-P02T-registrar-pago.dc.html",
+  "E-D09T-revisar-congelamiento.dc.html",
+  "E-S05T-cerrar-caja.dc.html",
+  "E-K01T-para-contactar.dc.html",
+  "E-H01T-horario.dc.html",
+  "E-M01T-mis-pagos.dc.html",
+  "E-F01T-perfil.dc.html",
+  "E-F06T-notificaciones.dc.html"
  ],
  "notes": {},
  "designSystems": []

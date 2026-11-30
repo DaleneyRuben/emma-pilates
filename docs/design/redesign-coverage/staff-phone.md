@@ -2,7 +2,7 @@
 
 Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpeta: `design/staff/phone/`.
 
-## Tableros (6 de 172 redibujados)
+## Tableros (20 de 172 redibujados)
 
 | Tablero | Título | Lote | Estado |
 |---|---|---|---|
@@ -22,14 +22,14 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `E-A14.dc.html` | A14 · Iniciar sesión del equipo | 1 | Redibujado |
 | `E-A15.dc.html` | A15 · Bienvenida con Face ID | 1 | Redibujado |
 | `E-C01.dc.html` | C01 · Buscar clienta · inicio | 8 | Pendiente |
-| `E-C02.dc.html` | C02 · Buscar clienta · resultados | 8 | Pendiente |
+| `E-C02.dc.html` | C02 · Buscar clienta · resultados | 1 | Redibujado |
 | `E-C03.dc.html` | C03 · Buscar clienta · sin resultados | 8 | Pendiente |
-| `E-C04.dc.html` | C04 · Buscar clienta · coordinadora | 8 | Pendiente |
+| `E-C04.dc.html` | C04 · Buscar clienta · coordinadora, antes de buscar | 1 | Redibujado |
 | `E-C05.dc.html` | C05 · Nueva clienta · completando | 8 | Pendiente |
 | `E-C05b.dc.html` | C05b · Nueva clienta · recomendación con código | 8 | Pendiente |
 | `E-C06.dc.html` | C06 · Nueva clienta · faltan datos | 8 | Pendiente |
 | `E-C07.dc.html` | C07 · Nueva clienta · se registró sola desde la app | 8 | Pendiente |
-| `E-C08.dc.html` | C08 · Ficha · plan activo (asistente) | 8 | Pendiente |
+| `E-C08.dc.html` | C08 · Ficha · plan activo (asistente) | 1 | Redibujado |
 | `E-C09.dc.html` | C09 · Ficha · congelada y con el próximo plan pagado | 8 | Pendiente |
 | `E-C10.dc.html` | C10 · Ficha · sin plan activo (asistente) | 8 | Pendiente |
 | `E-C11.dc.html` | C11 · Ficha · plan vencido | 8 | Pendiente |
@@ -45,7 +45,7 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `E-D06.dc.html` | D06 · Revisar pago · confirmado (solo lectura) | 9 | Pendiente |
 | `E-D07.dc.html` | D07 · Congelamientos · con un pedido | 9 | Pendiente |
 | `E-D08.dc.html` | D08 · Congelamientos · sin pedidos | 9 | Pendiente |
-| `E-D09.dc.html` | D09 · Revisar congelamiento · pedido | 9 | Pendiente |
+| `E-D09.dc.html` | D09 · Revisar congelamiento · pedido | 1 | Redibujado |
 | `E-D10.dc.html` | D10 · Revisar congelamiento · aprobado | 9 | Pendiente |
 | `E-D11.dc.html` | D11 · Rechazar congelamiento | 9 | Pendiente |
 | `E-D12.dc.html` | D12 · Cancelar una clase · otro día | 9 | Pendiente |
@@ -71,12 +71,12 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `E-D32.dc.html` | D32 · Pagar sueldo · falta el comprobante | 9 | Pendiente |
 | `E-D33.dc.html` | D33 · Pagar sueldo · comprobante adjunto | 9 | Pendiente |
 | `E-D34.dc.html` | D34 · Sueldos del personal · después de pagar | 9 | Pendiente |
-| `E-F01.dc.html` | F01 · Perfil · instructora | 9 | Pendiente |
+| `E-F01.dc.html` | F01 · Perfil · instructora | 1 | Redibujado |
 | `E-F02.dc.html` | F02 · Perfil · asistente | 9 | Pendiente |
 | `E-F03.dc.html` | F03 · Perfil · administradora | 9 | Pendiente |
 | `E-F04.dc.html` | F04 · Perfil · ¿cerrar sesión? | 9 | Pendiente |
 | `E-F05.dc.html` | F05 · Perfil · contraseña actualizada | 9 | Pendiente |
-| `E-F06.dc.html` | F06 · Notificaciones · con avisos sin leer | 9 | Pendiente |
+| `E-F06.dc.html` | F06 · Notificaciones · con avisos sin leer | 1 | Redibujado |
 | `E-F07.dc.html` | F07 · Notificaciones · grupo abierto y permiso desactivado | 9 | Pendiente |
 | `E-F08.dc.html` | F08 · Notificaciones · vacías | 9 | Pendiente |
 | `E-F09.dc.html` | F09 · Cambiar contraseña | 9 | Pendiente |
@@ -101,7 +101,7 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `E-F30.dc.html` | F30 · Perfil · nutricionista · desplazado hasta abajo | 9 | Pendiente |
 | `E-F31.dc.html` | F31 · Perfil · coordinadora | 9 | Pendiente |
 | `E-F32.dc.html` | F32 · Perfil · coordinadora · desplazado hasta abajo | 9 | Pendiente |
-| `E-H01.dc.html` | H01 · Horario · asistente | 8 | Pendiente |
+| `E-H01.dc.html` | H01 · Horario · asistente | 1 | Redibujado |
 | `E-H02.dc.html` | H02 · Horario · administradora (solo lectura) | 8 | Pendiente |
 | `E-H03.dc.html` | H03 · Horario · coordinadora (solo lectura), con fallas abiertas | 8 | Pendiente |
 | `E-H04.dc.html` | H04 · Horario · día todo cancelado | 8 | Pendiente |
@@ -125,12 +125,12 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `E-I11.dc.html` | I11 · Reportar una falla · por cantidad | 7 | Pendiente |
 | `E-I12.dc.html` | I12 · Reportar una falla · sucursal sin equipos | 7 | Pendiente |
 | `E-I13.dc.html` | I13 · Reportar una falla · enviado | 7 | Pendiente |
-| `E-K01.dc.html` | K01 · Para contactar · lista | 8 | Pendiente |
+| `E-K01.dc.html` | K01 · Para contactar · lista | 1 | Redibujado |
 | `E-K02.dc.html` | K02 · Para contactar · hoja de la clienta | 8 | Pendiente |
 | `E-K03.dc.html` | K03 · Para contactar · hoja sin teléfono | 8 | Pendiente |
 | `E-K04.dc.html` | K04 · Para contactar · contactada | 8 | Pendiente |
 | `E-K05.dc.html` | K05 · Para contactar · vacío | 8 | Pendiente |
-| `E-M01.dc.html` | M01 · Mis pagos · último pago (instructora) | 9 | Pendiente |
+| `E-M01.dc.html` | M01 · Mis pagos · periodo en curso (instructora) | 1 | Redibujado |
 | `E-M02.dc.html` | M02 · Mis pagos · periodo en curso (coordinadora) | 9 | Pendiente |
 | `E-M03.dc.html` | M03 · Mis pagos · por cobrar (nutricionista) | 9 | Pendiente |
 | `E-M04.dc.html` | M04 · Mis pagos · vacío (instructora) | 9 | Pendiente |
@@ -141,7 +141,7 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `E-M09.dc.html` | M09 · Mi QR de cobro · guardado | 9 | Pendiente |
 | `E-M10.dc.html` | M10 · Mi QR de cobro · sin subir | 9 | Pendiente |
 | `E-M11.dc.html` | M11 · Mi QR de cobro · subiendo | 9 | Pendiente |
-| `E-N01.dc.html` | N01 · Mi agenda · próxima cita y después | 7 | Pendiente |
+| `E-N01.dc.html` | N01 · Mi agenda · próxima cita y después | 1 | Redibujado |
 | `E-N02.dc.html` | N02 · Mi agenda · ¿cancelar esta evaluación? | 7 | Pendiente |
 | `E-N03.dc.html` | N03 · Mi agenda · evaluación cancelada | 7 | Pendiente |
 | `E-N04.dc.html` | N04 · Mi agenda · sin evaluaciones | 7 | Pendiente |
@@ -152,13 +152,13 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `E-N09.dc.html` | N09 · Rueda de hora · hora de fin | 7 | Pendiente |
 | `E-N10.dc.html` | N10 · Editar horario · ¿aplicar el cambio? | 7 | Pendiente |
 | `E-P01.dc.html` | P01 · Elige un plan | 8 | Pendiente |
-| `E-P02.dc.html` | P02 · Registrar pago · efectivo | 8 | Pendiente |
+| `E-P02.dc.html` | P02 · Registrar pago · efectivo | 1 | Redibujado |
 | `E-P03.dc.html` | P03 · Registrar pago · efectivo con factura | 8 | Pendiente |
 | `E-P04.dc.html` | P04 · Registrar pago · renovación | 8 | Pendiente |
 | `E-P05.dc.html` | P05 · Registrar pago · QR sin comprobante | 8 | Pendiente |
 | `E-P06.dc.html` | P06 · Pago registrado · efectivo | 8 | Pendiente |
 | `E-P07.dc.html` | P07 · Comprobante enviado · QR | 8 | Pendiente |
-| `E-R01.dc.html` | R01 · Reservar una clase · hoy | 8 | Pendiente |
+| `E-R01.dc.html` | R01 · Reservar una clase · hoy | 1 | Redibujado |
 | `E-R02.dc.html` | R02 · Reservar una clase · sin clases de ese tipo | 8 | Pendiente |
 | `E-R03.dc.html` | R03 · Detalle de clase · puede reservar | 8 | Pendiente |
 | `E-R04.dc.html` | R04 · Detalle de clase · llena, lista de espera | 8 | Pendiente |
@@ -170,11 +170,11 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `E-R10.dc.html` | R10 · Historial de clases | 8 | Pendiente |
 | `E-R11.dc.html` | R11 · Historial · vacío | 8 | Pendiente |
 | `E-R12.dc.html` | R12 · Reprogramar clase | 8 | Pendiente |
-| `E-S01.dc.html` | S01 · Hoy · próxima clase, pendientes y más tarde | 7 | Pendiente |
+| `E-S01.dc.html` | S01 · Hoy · próxima clase, pendientes y más tarde | 1 | Redibujado |
 | `E-S02.dc.html` | S02 · Hoy · ya no quedan clases | 7 | Pendiente |
 | `E-S03.dc.html` | S03 · Hoy · buscando una clienta | 7 | Pendiente |
 | `E-S04.dc.html` | S04 · Caja · sin pagos en efectivo | 7 | Pendiente |
-| `E-S05.dc.html` | S05 · Caja · conteo con diferencia | 7 | Pendiente |
+| `E-S05.dc.html` | S05 · Caja · conteo con diferencia | 1 | Redibujado |
 | `E-S06.dc.html` | S06 · Caja · ¿cerrar la caja de hoy? | 7 | Pendiente |
 | `E-S07.dc.html` | S07 · Caja · cerrada | 7 | Pendiente |
 | `E-S08.dc.html` | S08 · Cerrar caja · desde Pagos (administración), sin efectivo | 7 | Pendiente |

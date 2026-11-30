@@ -14,19 +14,19 @@ const bare = (html) => html.replace(/<div style="display:flex;align-items:center
 
 // --- Instructora · agenda con la lista de la clase elegida ---------------
 const who = (initials, name, sub, on) => ({ initials, title: name, sub, chev: false, after: P.pair(['Vino', 'No vino'], on) });
-const agenda = T({ tabs: strip(P.TABS.trainer), on: 0, gap: 14, body: [head('Instructora · Viernes 27 de noviembre', 'Hola, Daniela', '2'), cols(
+const agenda = T({ side: 16, tabs: strip(P.TABS.trainer), on: 0, gap: 14, body: [head('Instructora · Viernes 27 de noviembre', 'Hola, Daniela', '2'), cols(
   [P.card([h('div', 'display:flex;align-items:center;justify-content:space-between;gap:8px', tx('etiqueta', 'Esta semana · clases por día', 'padding-left:4px'), P.smallBtn('Hoy')),
     P.days([{ l: 'Hoy', n: 27, c: 4, on: 1 }, { l: 'sáb', n: 28, c: 2 }, { l: 'dom', n: 29, c: '—' }, { l: 'lun', n: 30, c: 3 }, { l: 'mar', n: 1, c: 4 }, { l: 'mié', n: 2, c: 1 }, { l: 'jue', n: 3, c: 3 }], 4)], 'padding:10px 8px;display:flex;flex-direction:column;gap:8px'),
     P.sec('Hoy · 4 clases'),
-    P.rows([{ type: 'Mat Pilates', top: '08:00', title: 'Mat Pilates', sub: 'Achumani', right: '6 de 8', sel: true, href: '#' }, { type: 'Reformer Pilates', top: '09:00', title: 'Reformer Pilates', sub: 'Achumani', right: '8 de 8', href: '#' }, { type: 'Cadillac', top: '11:00', title: 'Cadillac', sub: 'Achumani', right: '3 de 8', href: '#' }, { type: 'Mat Pilates', top: '18:00', title: 'Mat Pilates', sub: 'Achumani', right: '5 de 8', href: '#' }])],
-  [panel([bare(P.hero({ ey: 'En curso · termina 08:50', title: '08:00 · Mat Pilates', lines: [['check', 'Marcadas 4 de 6']], fig: 'side_w.png', figO: { w: 130, top: 10, right: -16 }, textW: 220 })),
+    P.rows([{ type: 'Mat Pilates', top: '08:00', title: 'Mat Pilates', sub: 'Achumani', right: '4 de 8', sel: true, href: '#' }, { type: 'Reformer Pilates', top: '09:00', title: 'Reformer Pilates', sub: 'Achumani', right: '8 de 8', href: '#' }, { type: 'Cadillac', top: '11:00', title: 'Cadillac', sub: 'Achumani', right: '3 de 8', href: '#' }, { type: 'Mat Pilates', top: '18:00', title: 'Mat Pilates', sub: 'Achumani', right: '5 de 8', href: '#' }])],
+  [panel([bare(P.hero({ ey: 'En curso · termina 08:50', title: '08:00 · Mat Pilates', lines: [['check', 'Marcadas 2 de 4']], fig: 'side_w.png', figO: { w: 130, top: 10, right: -16 }, textW: 220 })),
     P.sec('Asistencia'),
-    P.rows([who('LF', 'Lucía Fernández', '12.ª clase', 0), who('VQ', 'Valeria Quiroga', 'Primera clase', 0), who('IA', 'Isabel Arce', '3.ª clase', 1), who('SG', 'Sofía Guzmán', '7.ª clase', 0), who('MP', 'Mariana Peña', '21.ª clase'), who('PM', 'Paola Méndez', '5.ª clase')]),
+    P.rows([who('LF', 'Lucía Fernández', '12.ª clase', 0), who('VQ', 'Valeria Quiroga', 'Primera clase', 0), who('IA', 'Isabel Arce', '3.ª clase'), who('SG', 'Sofía Guzmán', '7.ª clase')]),
     tx('compacto', 'Falta marcar a 2 clientas.', 'text-align:center'), P.btn('Guardar asistencia', { kind: 'off' }), P.link('Reportar una falla de equipo')])], '1fr 1fr')] });
 
 // --- Administradora · pagos con la revisión al lado ----------------------
 const pay = (initials, name, sub, amount, sel) => ({ initials, title: name, sub, amount, sel, href: '#' });
-const pagos = T({ tabs: strip(P.TABS.admin), on: 0, gap: 14, body: [P.title('Pagos pendientes', { back: 'Hoy' }), cols(
+const pagos = T({ side: 16, tabs: strip(P.TABS.admin), on: 0, gap: 14, body: [P.title('Pagos pendientes', { back: 'Hoy' }), cols(
   [bare(P.hero({ ey: 'Por confirmar · 3', title: `Bs 1.428 <span style="font-family:'Work Sans',sans-serif;font-size:14px;font-weight:600;line-height:1.4">en total</span>`, raw: true, big: true, textW: 300 })),
     P.sec('Por revisar', '3 pagos'),
     P.rows([pay('MP', 'Mariana Peña', 'Paquete de 8 clases · hace 34 minutos', 'Bs 476', true), pay('SG', 'Sofía Guzmán', 'Trimestral 36 clases · hace 1 hora', 'Bs 560'), pay('IA', 'Isabel Arce', 'Paquete de 12 clases · hace 2 horas', 'Bs 392')])],
@@ -37,7 +37,7 @@ const pagos = T({ tabs: strip(P.TABS.admin), on: 0, gap: 14, body: [P.title('Pag
     P.btn('Confirmar pago'), P.btn('Rechazar', { kind: 'danger' })])], '1fr 1fr')] });
 
 // --- Administradora · Hoy ------------------------------------------------
-const hoy = T({ tabs: strip(P.TABS.admin), on: 0, gap: 14, body: [head('Administradora', 'Hoy', '2'), cols(
+const hoy = T({ side: 16, tabs: strip(P.TABS.admin), on: 0, gap: 14, body: [head('Administradora', 'Hoy', '2'), cols(
   [P.hero({ ey: 'Por confirmar · 3', title: `Bs 1.428 <span style="font-family:'Work Sans',sans-serif;font-size:14px;font-weight:600;line-height:1.4">en total</span>`, raw: true, big: true, link: 'Revisar', textW: 300, fig: 'reformer_w.png', figO: { w: 220, bottom: 60, right: -60 } }),
     P.rows([{ icon: 'doc', title: 'Facturas por subir', pill: ['4'], href: '#', chev: true }])],
   [h('div', 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px', [P.statTile({ icon: 'money', figure: 'Bs 4.200', label: 'Sueldos', pill: ['2 por pagar'] }), P.statTile({ icon: 'lock', figure: 'Bs 850', label: 'Caja de hoy', pill: ['Sin cerrar'] }), P.statTile({ icon: 'tool', figure: '2', label: 'Fallas de equipos', pill: ['Abiertas'] }), P.statTile({ icon: 'snow', figure: '1', label: 'Congelamientos', pill: ['Por revisar'] })])], '1fr 1fr')] });
