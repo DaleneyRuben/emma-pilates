@@ -13,7 +13,7 @@ One folder per surface, then one per device.
 | [`system/`](./system/) | The Rosa Emma system (`Sistema Rosa Emma.html`, `tokens.json`, `SYS-un-solo-margen.dc.html`), the redesign system for the apps (`SYS-rediseno-1` to `4`: foundations, components, states, the 36 rules), the illustrations (`ill/`, `ilustraciones-originales/`) and the checkers in `revisor/` | 6 pages | n/a |
 | [`client/phone/`](./client/phone/) | Client app on a phone, every screen and state | 478 | 390 × 844 (two web invitation pages at 1280 × 760) |
 | [`client/tablet/`](./client/tablet/) | Client app on a tablet, every screen and state | 54 | 834 × 1194; one landscape, one Android at 800 × 1280 |
-| [`staff/phone/`](./staff/phone/) | Staff app on a phone, every role | 237 | 390 × 844 |
+| [`staff/phone/`](./staff/phone/) | Staff app on a phone, every role | 298 | 390 × 844 |
 | [`staff/tablet/`](./staff/tablet/) | Staff app on a tablet: the sign-in and the reference boards of each role and big flow so far, see its [README](./staff/tablet/README.md) | 17 | 834 × 1194 |
 | [`web/`](./web/) | Admin web | 283 | 1440 wide, with 48 boards at 420 |
 
