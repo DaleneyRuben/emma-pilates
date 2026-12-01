@@ -36,7 +36,7 @@ const G = {
     pay: [item('money', 'Historial de pagos', { href: F.pagos }), item('qr', 'Tu QR de cobro')] },
   lorena: { ini: 'LC', name: 'Lorena Choque', role: 'Asistente · Achumani', mail: 'lorena@ejemplo.com', phone: '🇧🇴 +591 70000005', tabs: X.TABS.assistant, on: 4, unread: '3',
     pay: [item('money', 'Historial de pagos', { right: 'Último: Bs 2.800' }), item('qr', 'Tu QR de cobro')] },
-  gabriela: { ini: 'GR', name: 'Gabriela Rojas', role: 'Nutricionista · Achumani', mail: 'gabriela@ejemplo.com', phone: '🇧🇴 +591 70000003', tabs: X.TABS.nutritionist, on: 3, unread: '1',
+  gabriela: { ini: 'GR', name: 'Gabriela Rojas', role: 'Nutricionista · Achumani, Norte', mail: 'gabriela@ejemplo.com', phone: '🇧🇴 +591 70000003', tabs: X.TABS.nutritionist, on: 3, unread: '1',
     pay: [item('money', 'Historial de pagos'), item('qr', 'Tu QR de cobro')] },
   ana: { ini: 'AM', name: 'Ana Méndez', role: 'Coordinadora · Todas las sucursales', mail: 'ana@ejemplo.com', phone: '🇧🇴 +591 70000004', tabs: X.TABS.coordinator, on: 4, unread: '2', coord: true,
     pay: [item('money', 'Historial de pagos'), item('qr', 'Tu QR de cobro', { right: 'Tiene un problema' })] },

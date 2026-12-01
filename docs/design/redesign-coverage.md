@@ -9,9 +9,9 @@ Las cuatro tablas se generan con `node docs/design/redesign/kit/coverage.cjs` y 
 | Clientas en celular | [`client-phone.md`](./redesign-coverage/client-phone.md) | 477 de 478 | 261 de 265 |
 | Equipo en celular | [`staff-phone.md`](./redesign-coverage/staff-phone.md) | 470 de 470 | 297 de 297 |
 | Clientas en tablet | [`client-tablet.md`](./redesign-coverage/client-tablet.md) | 54 de 54 | 32 de 32 |
-| Equipo en tablet | [`staff-tablet.md`](./redesign-coverage/staff-tablet.md) | 17 de 17 | 10 de 69 |
+| Equipo en tablet | [`staff-tablet.md`](./redesign-coverage/staff-tablet.md) | 73 de 73 | 69 de 69 |
 
-Los tableros nuevos de cada lote ya cuentan en el total de su carpeta: por eso el total de clientas en celular pasó de 184 a 234 con el lote 2, a 307 con el lote 3, a 396 con el lote 4 y a 478 con el lote 5. Por eso el total de las cuatro superficies crece de lote en lote (437 después del lote 2, 510 después del lote 3, 599 después del lote 4, 681 después del lote 5 y 708 después del lote 6, en el que la tablet de clientas pasó de 27 a 54, 721 con las referencias del equipo, que suman 13 tableros de tablet, 786 con el lote 7, que suma 65 tableros nuevos del equipo en celular, 847 con el lote 8, que suma 61, y 1.019 con el lote 9, que suma 172): cada lote suma como tableros nuevos los estados del inventario que no tenían uno. Un tablero «Pendiente» sigue en el estilo anterior hasta que llegue su lote.
+Los tableros nuevos de cada lote ya cuentan en el total de su carpeta: por eso el total de clientas en celular pasó de 184 a 234 con el lote 2, a 307 con el lote 3, a 396 con el lote 4 y a 478 con el lote 5. Por eso el total de las cuatro superficies crece de lote en lote (437 después del lote 2, 510 después del lote 3, 599 después del lote 4, 681 después del lote 5 y 708 después del lote 6, en el que la tablet de clientas pasó de 27 a 54, 721 con las referencias del equipo, que suman 13 tableros de tablet, 786 con el lote 7, que suma 65 tableros nuevos del equipo en celular, 847 con el lote 8, que suma 61, 1.019 con el lote 9, que suma 172, y 1.075 con el lote 10, que suma 56 tableros de tablet del equipo): cada lote suma como tableros nuevos los estados del inventario que no tenían uno. Un tablero «Pendiente» sigue en el estilo anterior hasta que llegue su lote.
 
 ## Lotes
 
@@ -27,7 +27,7 @@ Los tableros nuevos de cada lote ya cuentan en el total de su carpeta: por eso e
 | 7 | Equipo en celular: acceso, instructora, nutricionista, Hoy y caja (104 tableros: 39 redibujados y 65 nuevos) | [305](./prompts/followups/305-app-redesign-staff-access-day.md) | Exportado; el lote 8 espera a que la dueña lo indique |
 | 8 | Equipo en celular: clientas, reservas, cobros, Para contactar y Horario (104 tableros: 43 redibujados y 61 nuevos) | [306](./prompts/followups/306-app-redesign-staff-clients-bookings.md) | Exportado; el lote 9 espera a que la dueña lo indique |
 | 9 | Equipo en celular: administradora, perfil, notificaciones y pagos (242 tableros: 69 redibujados y 173 nuevos) | [307](./prompts/followups/307-app-redesign-staff-admin-profile-pay.md) | Exportado; el equipo en celular queda completo |
-| 10 | Equipo en tablet | | Pendiente; espera la confirmación de la dueña |
+| 10 | Equipo en tablet (56 tableros nuevos; además 9 de celular corregidos) | [308](./prompts/followups/308-app-redesign-staff-tablet.md) | Exportado; la app del equipo queda completa en celular y en tablet |
 
 La dueña pidió el 2026-11-29 terminar toda la app de clientas, en celular y en tablet, antes de empezar con el equipo, y confirmar antes de arrancar el equipo.
 
@@ -265,6 +265,24 @@ Los tableros de referencia siguen a la opción 3 porque es lo que se aprobó. Si
 | Barra de proporciones de la liquidación | «Base» en rosa 200, porque el rosa 50 del código no se ve sobre el fondo. |
 | Volver con nombre | El nombre real de la pantalla anterior; el código no lo dibuja en `BackBar`. |
 
+### Decisiones del lote 10 (tablet del equipo)
+
+| Tema | Decisión |
+|---|---|
+| Lista con detalle donde el código solo estira | Disponibilidad (`E-N05T`, `E-N07T`), Horario de cada rol (`E-H01T2`, `E-H02T`, `E-H03T`), Facturas (`E-D16T`), Fallas (`E-H06T`), Pagos pendientes y Revisar pago (`E-D02T`, `E-D04T`), Congelamientos (`E-D07T`), Cancelar clase (`E-D14T`), Sueldos, Pagar sueldo, su detalle y el QR del personal (`E-D31T` a `E-D36T`), Comentarios (`E-F18T`) y Liquidación (`E-M06T`, `E-M07T`) van en dos columnas con lo elegido marcado (reglas 31 y 32). El código solo estira la vista del celular (o, en la liquidación, la deja en la columna de 560): queda abierto si la app debe cambiar. |
+| Filas que comparten tablero | ET-A-37 y 38 (`E-H06T`) y ET-A-52 y 53 (`E-F18T`): la lista con el detalle al lado es a la vez los dos estados, como `E-D16T`. |
+| Una columna | Cancelar una clase antes de elegir (`E-D12aT`) y Mis pagos con el último pago (`E-M01dT`, columna de 560): no hay nada que poner al lado. |
+| Tarjeta principal del panel | En `E-D02T`, `E-D04T`, `E-D31T` y `E-D32T` la tarjeta principal del panel derecho es blanca, para que cada pantalla tenga una sola. |
+| Encabezado sobre el borde | Volver y el título quedan sobre el borde de la página y solo el cuerpo va en la columna centrada (`E-A04T`, `E-C05T`, `E-R03T`, `E-P06T`, `E-I10T`), como en las referencias aprobadas `E-P02T` y `E-D09T`; en el código el encabezado está dentro de la columna. |
+| Mi agenda | La tarjeta de la próxima clase va arriba de «Esta semana», como en la referencia aprobada `E-I01`; el código dibuja la semana primero. `E-I01T` y `E-A11T` muestran la tarjeta de la referencia y `E-D25T` la del código (pastilla «3 de 8» e iniciales): queda por unificar. |
+| Cargando (`E-A12T`) | Esqueleto con la forma de la pantalla, no el logo de 300 que pide ET-A-5 y que dibuja el código. |
+| Android | `E-S01T2` y `E-C05T2` usan el marco de 834 × 1194; la barra de pestañas de Android es una cápsula de 56 pt a 4 pt del área de gestos de 24 pt. El selector de país no tiene encabezado visible: «Elige el país» es solo para lectores de pantalla. |
+| Franja «Viendo como…» | 96 pt en tablet (112 en celular), porque la barra de estado del iPad es más baja. |
+| Sucursales del equipo | Gabriela Rojas y Camila Rojas trabajan en Achumani y Norte, como muestran Disponibilidad e Historial; «Ver la app como…» y el Perfil ahora lo dicen en celular y en tablet. |
+| Pago registrado (`E-P06`, `E-P06T`) | Es de Valentina Arce, la clienta de ese mismo flujo, no de Lorena. |
+| Reservas de Lucía | La ficha (`E-C08T`, «Próxima: lun 30 nov · 09:00») y «Reservar para Lucía» (`E-R03T`) son el momento antes de reservar la clase de las 18:00 que muestra `E-R07T`. |
+| Mis pagos de Andrea (`E-M01dT`) | Su último pago del mié 18 nov no aparece en Sueldos de la administradora, que la muestra pagada el 2 nov: es la muestra heredada de los tableros de celular del lote 9 y queda por unificar. |
+
 ### Estados del inventario que parecen un error del código
 
 | Estado | Qué pasa |
@@ -314,6 +332,7 @@ Los tableros de referencia siguen a la opción 3 porque es lo que se aprobó. Si
 | «En curso · puede cambiar» en el total de la liquidación | `approvableOn` siempre llega, así que ese texto no se alcanza; la referencia de tablet `E-M01T` todavía lo muestra. |
 | Motivo del problema del QR | Cuando el motivo no termina en punto, el texto queda «…» Sube…» sin punto entre la cita y «Sube». |
 | Hoja de confirmación del código de referido del equipo | Dice «amigas», mientras la pantalla del equipo dice «clientas». |
+| ET-A-39, Hoy de la administradora en tablet | El inventario dice «mosaicos en una sola fila»; el código los pone en dos filas de dos (`administrator-home-screen.tsx`), y así se dibujó. |
 | Inicio de la administradora | La referencia `E-D01` muestra un enlace «Revisar» en la tarjeta del total; en el código toda la tarjeta es el botón. |
 
 ## Lo que no se pudo verificar

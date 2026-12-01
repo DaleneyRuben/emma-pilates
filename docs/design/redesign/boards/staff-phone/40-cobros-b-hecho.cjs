@@ -12,8 +12,8 @@ const estado = (title, note) => P.card([h('span', `width:56px;height:56px;border
 const hecho = (title, note, rows) => X.screen({ deco: 'none', bg: Z.BG, gap: 12, body: [h('div', { style: 'display:flex', 'data-c': 'encabezado' }, X.volver('Clientas', N.buscar)),
   estado(title, note), S.facts(rows), h('div', 'height:2px'), P.btn('Volver a Clientas', { href: N.buscar })] });
 
-// Lorena Gutiérrez's first Paquete de 8 clases, paid in cash this morning: active from today, so it ends on sáb 26 dic.
-const efectivo = hecho('¡Pago registrado!', 'El plan de Lorena ya está activo y el efectivo entró en la caja de hoy.', [['Plan', '8 clases'], ['Cobrado en efectivo', 'Bs 476'], ['Vence', 'sáb 26 dic']]);
+// Valentina Arce's Paquete de 8 clases, paid in cash this morning: active from today, so it ends on sáb 26 dic.
+const efectivo = hecho('¡Pago registrado!', 'El plan de Valentina ya está activo y el efectivo entró en la caja de hoy.', [['Plan', '8 clases'], ['Cobrado en efectivo', 'Bs 476'], ['Vence', 'sáb 26 dic']]);
 // Paula Rivas's next Paquete de 4 clases (E-P04): from mar 8 dic to mié 6 ene.
 const efectivoSig = hecho('¡Pago registrado!', 'El plan de Paula queda programado y el efectivo entró en la caja de hoy.', [['Plan', '4 clases'], ['Empieza', 'mar 8 dic'], ['Cobrado en efectivo', 'Bs 289'], ['Vence', 'mié 6 ene']]);
 // Fabiola Torrez's first plan by QR (E-D02a, two hours ago): in review, outside today's box.
