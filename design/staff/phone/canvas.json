@@ -526,7 +526,7 @@
    "y": 7884,
    "w": 390,
    "h": 844,
-   "title": "P03 · Registrar pago · efectivo con factura"
+   "title": "P03 · Registrar pago · efectivo con factura (dos sucursales, al final)"
   },
   "E-P04.dc.html": {
    "x": 1410,
@@ -540,7 +540,7 @@
    "y": 7884,
    "w": 390,
    "h": 844,
-   "title": "P05 · Registrar pago · QR sin comprobante"
+   "title": "P05 · Registrar pago · QR sin comprobante (al final)"
   },
   "E-P06.dc.html": {
    "x": 2350,
@@ -603,7 +603,7 @@
    "y": 9148,
    "w": 390,
    "h": 844,
-   "title": "H02 · Horario · administradora (solo lectura)"
+   "title": "H02 · Horario · administradora (solo lectura), al final"
   },
   "E-H03.dc.html": {
    "x": 3290,
@@ -617,7 +617,7 @@
    "y": 9148,
    "w": 390,
    "h": 844,
-   "title": "H04 · Horario · día todo cancelado"
+   "title": "H04 · Horario · día todo cancelado (otro día, plegado)"
   },
   "E-H05.dc.html": {
    "x": 4230,
@@ -1135,7 +1135,7 @@
    "y": 20160,
    "w": 390,
    "h": 844,
-   "title": "H07 · Falla · detalle (por unidad)"
+   "title": "H07 · Falla · detalle (por unidad, fuera de servicio)"
   },
   "E-H08.dc.html": {
    "x": 940,
@@ -1163,7 +1163,7 @@
    "y": 20160,
    "w": 390,
    "h": 844,
-   "title": "H11 · Fallas de equipos · sin fallas abiertas"
+   "title": "H11 · Fallas de equipos · sin fallas abiertas (Norte)"
   },
   "E-D31.dc.html": {
    "x": 0,
@@ -1668,6 +1668,433 @@
    "w": 390,
    "h": 844,
    "title": "S08b · Caja · cerrada, desde Pagos (administración)"
+  },
+  "E-C01a.dc.html": {
+   "x": 0,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "C01a · Buscar clienta · buscando…"
+  },
+  "E-C01b.dc.html": {
+   "x": 470,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "C01b · Buscar clienta · no se pudo buscar"
+  },
+  "E-C01c.dc.html": {
+   "x": 940,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "C01c · Buscar clienta · administradora, antes de buscar"
+  },
+  "E-C05c.dc.html": {
+   "x": 1410,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "C05c · Nueva clienta · código de una instructora"
+  },
+  "E-C06a.dc.html": {
+   "x": 1880,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "C06a · Nueva clienta · faltan datos, mitad inferior"
+  },
+  "E-C06b.dc.html": {
+   "x": 2350,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "C06b · Nueva clienta · el correo ya pertenece a otra cuenta"
+  },
+  "E-C06c.dc.html": {
+   "x": 2820,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "C06c · Nueva clienta · código de referido desconocido"
+  },
+  "E-C06d.dc.html": {
+   "x": 3290,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "C06d · Nueva clienta · límite de correos de tu cuenta"
+  },
+  "E-C06e.dc.html": {
+   "x": 3760,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "C06e · Nueva clienta · límite de correos de la destinataria"
+  },
+  "E-C06f.dc.html": {
+   "x": 4230,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "C06f · Nueva clienta · no se pudo crear la cuenta"
+  },
+  "E-C07a.dc.html": {
+   "x": 4700,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "C07a · Se registró sola · enlace de verificación enviado"
+  },
+  "E-C07b.dc.html": {
+   "x": 5170,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "C07b · Se registró sola · no se pudo enviar el enlace"
+  },
+  "E-C07c.dc.html": {
+   "x": 5640,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "C07c · Se registró sola · reenvío limitado"
+  },
+  "E-C09a.dc.html": {
+   "x": 6110,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "C09a · Ficha · congelamiento pedido, por revisar"
+  },
+  "E-C10a.dc.html": {
+   "x": 6580,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "C10a · Ficha · pago por QR en revisión"
+  },
+  "E-C12a.dc.html": {
+   "x": 7050,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "C12a · Ficha · se registró sola, espera verificación"
+  },
+  "E-C12b.dc.html": {
+   "x": 7520,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "C12b · Ficha · cuenta pendiente, el enlace venció"
+  },
+  "E-C12c.dc.html": {
+   "x": 7990,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "C12c · Ficha · cuenta pendiente reabierta desde Nueva clienta"
+  },
+  "E-C12d.dc.html": {
+   "x": 8460,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "C12d · Ficha · cuenta pendiente, cambiando el correo"
+  },
+  "E-C12e.dc.html": {
+   "x": 8930,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "C12e · Ficha · cuenta pendiente, correo cambiado"
+  },
+  "E-C12f.dc.html": {
+   "x": 9400,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "C12f · Ficha · cuenta pendiente, aviso de error en la tarjeta"
+  },
+  "E-C12g.dc.html": {
+   "x": 9870,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "C12g · Ficha · cuenta pendiente, reenvío limitado"
+  },
+  "E-C13a.dc.html": {
+   "x": 10340,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "C13a · Menú de la invitación · no se puede cancelar"
+  },
+  "E-C13b.dc.html": {
+   "x": 10810,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "C13b · Ficha · ¿cancelar la invitación?"
+  },
+  "E-C14a.dc.html": {
+   "x": 11280,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "C14a · Ficha · coordinadora, no se la puede contactar"
+  },
+  "E-C14b.dc.html": {
+   "x": 11750,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "C14b · Ficha · coordinadora, último contacto fuera de Para contactar"
+  },
+  "E-C14c.dc.html": {
+   "x": 12220,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "C14c · Ficha · coordinadora, no se pudo anotar el contacto"
+  },
+  "E-C10b.dc.html": {
+   "x": 12690,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "C10b · Ficha · coordinadora, sin plan activo"
+  },
+  "E-R01a.dc.html": {
+   "x": 13160,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "R01a · Reservar una clase · quedan pocos lugares en la tarjeta principal"
+  },
+  "E-R01b.dc.html": {
+   "x": 13630,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "R01b · Reservar una clase · plazo de más de 7 días, «Otra»"
+  },
+  "E-R01c.dc.html": {
+   "x": 14100,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "R01c · Reservar una clase · elige otra fecha"
+  },
+  "E-R01d.dc.html": {
+   "x": 14570,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "R01d · Reservar una clase · otro día elegido"
+  },
+  "E-R02a.dc.html": {
+   "x": 15040,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "R02a · Reservar una clase · día sin clases"
+  },
+  "E-R02b.dc.html": {
+   "x": 15510,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "R02b · Reservar una clase · todas las clases del día canceladas"
+  },
+  "E-R03a.dc.html": {
+   "x": 15980,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "R03a · Detalle de clase · ya tiene esta clase reservada"
+  },
+  "E-R04a.dc.html": {
+   "x": 16450,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "R04a · Detalle de clase · ya está en la lista de espera"
+  },
+  "E-R06a.dc.html": {
+   "x": 16920,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "R06a · Detalle de clase · otro rechazo (plan congelado)"
+  },
+  "E-R07a.dc.html": {
+   "x": 17390,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "R07a · Reservas · reserva en una sucursal que no es tuya"
+  },
+  "E-R07b.dc.html": {
+   "x": 17860,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "R07b · Reservas · no se pudo cancelar"
+  },
+  "E-R08a.dc.html": {
+   "x": 18330,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "R08a · Reservas · reserva cancelada"
+  },
+  "E-R12b.dc.html": {
+   "x": 18800,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "R12b · Reprogramar clase · cambio rechazado"
+  },
+  "E-P02a.dc.html": {
+   "x": 19270,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "P02a · Registrar pago · efectivo cerrado por un pago en revisión"
+  },
+  "E-P02b.dc.html": {
+   "x": 19740,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "P02b · Registrar pago · sin sucursal donde cobrar"
+  },
+  "E-P02c.dc.html": {
+   "x": 20210,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "P02c · Registrar pago · aviso de rechazo en el pie (mismo diseño, once textos)"
+  },
+  "E-P03a.dc.html": {
+   "x": 20680,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "P03a · Registrar pago · factura sin datos de una venta anterior"
+  },
+  "E-P03b.dc.html": {
+   "x": 21150,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "P03b · Registrar pago · NIT o CI con caracteres que no acepta"
+  },
+  "E-P05a.dc.html": {
+   "x": 21620,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "P05a · Registrar pago · QR completo, arriba"
+  },
+  "E-P05b.dc.html": {
+   "x": 22090,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "P05b · Registrar pago · QR completo, al final con la sucursal de la venta"
+  },
+  "E-P05c.dc.html": {
+   "x": 22560,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "P05c · Registrar pago · QR, preparando foto"
+  },
+  "E-P05d.dc.html": {
+   "x": 23030,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "P05d · Registrar pago · QR, subiendo la foto"
+  },
+  "E-P05e.dc.html": {
+   "x": 23500,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "P05e · Registrar pago · QR, comprobante listo para enviar"
+  },
+  "E-P06a.dc.html": {
+   "x": 23970,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "P06a · Pago registrado · efectivo, plan siguiente"
+  },
+  "E-P07a.dc.html": {
+   "x": 24440,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "P07a · Comprobante enviado · QR, plan siguiente"
+  },
+  "E-K01a.dc.html": {
+   "x": 24910,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "K01a · Para contactar · lista con el tercer motivo (5 clientas)"
+  },
+  "E-K02a.dc.html": {
+   "x": 25380,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "K02a · Para contactar · hoja, no se pudo marcar"
+  },
+  "E-K03a.dc.html": {
+   "x": 25850,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "K03a · Para contactar · hoja con celular incompleto y el tercer motivo"
+  },
+  "E-H01a.dc.html": {
+   "x": 26320,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "H01a · Horario · otro día elegido"
+  },
+  "E-H01b.dc.html": {
+   "x": 26790,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "H01b · Horario · clases del día y una cancelada por mínimo plegada (Norte)"
+  },
+  "E-H04a.dc.html": {
+   "x": 27260,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "H04a · Horario · canceladas a la vista, causas distintas («3 canceladas» · Ocultar)"
+  },
+  "E-H05a.dc.html": {
+   "x": 27730,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "H05a · Horario · día sin clases, solo lectura (coordinadora)"
+  },
+  "E-R12c.dc.html": {
+   "x": 28200,
+   "y": 27600,
+   "w": 390,
+   "h": 844,
+   "title": "R12c · Reprogramar clase · no hay otra clase ese día, con la clase de las 18:00 llena"
   }
  },
  "order": [
@@ -1907,7 +2334,68 @@
   "E-S07a.dc.html",
   "E-S07b.dc.html",
   "E-S08a.dc.html",
-  "E-S08b.dc.html"
+  "E-S08b.dc.html",
+  "E-C01a.dc.html",
+  "E-C01b.dc.html",
+  "E-C01c.dc.html",
+  "E-C05c.dc.html",
+  "E-C06a.dc.html",
+  "E-C06b.dc.html",
+  "E-C06c.dc.html",
+  "E-C06d.dc.html",
+  "E-C06e.dc.html",
+  "E-C06f.dc.html",
+  "E-C07a.dc.html",
+  "E-C07b.dc.html",
+  "E-C07c.dc.html",
+  "E-C09a.dc.html",
+  "E-C10a.dc.html",
+  "E-C12a.dc.html",
+  "E-C12b.dc.html",
+  "E-C12c.dc.html",
+  "E-C12d.dc.html",
+  "E-C12e.dc.html",
+  "E-C12f.dc.html",
+  "E-C12g.dc.html",
+  "E-C13a.dc.html",
+  "E-C13b.dc.html",
+  "E-C14a.dc.html",
+  "E-C14b.dc.html",
+  "E-C14c.dc.html",
+  "E-C10b.dc.html",
+  "E-R01a.dc.html",
+  "E-R01b.dc.html",
+  "E-R01c.dc.html",
+  "E-R01d.dc.html",
+  "E-R02a.dc.html",
+  "E-R02b.dc.html",
+  "E-R03a.dc.html",
+  "E-R04a.dc.html",
+  "E-R06a.dc.html",
+  "E-R07a.dc.html",
+  "E-R07b.dc.html",
+  "E-R08a.dc.html",
+  "E-R12b.dc.html",
+  "E-P02a.dc.html",
+  "E-P02b.dc.html",
+  "E-P02c.dc.html",
+  "E-P03a.dc.html",
+  "E-P03b.dc.html",
+  "E-P05a.dc.html",
+  "E-P05b.dc.html",
+  "E-P05c.dc.html",
+  "E-P05d.dc.html",
+  "E-P05e.dc.html",
+  "E-P06a.dc.html",
+  "E-P07a.dc.html",
+  "E-K01a.dc.html",
+  "E-K02a.dc.html",
+  "E-K03a.dc.html",
+  "E-H01a.dc.html",
+  "E-H01b.dc.html",
+  "E-H04a.dc.html",
+  "E-H05a.dc.html",
+  "E-R12c.dc.html"
  ],
  "notes": {
   "t0": {

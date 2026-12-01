@@ -2,7 +2,7 @@
 
 Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpeta: `design/staff/phone/`.
 
-## Tableros (124 de 237 redibujados)
+## Tableros (228 de 298 redibujados)
 
 | Tablero | Título | Lote | Estado |
 |---|---|---|---|
@@ -43,21 +43,49 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `E-A15a.dc.html` | A15a · Apertura con Face ID · solo el logo y el aviso del sistema | 1 | Redibujado |
 | `E-A15b.dc.html` | A15b · Bienvenida con huella (Android) | 1 | Redibujado |
 | `E-A15c.dc.html` | A15c · Bienvenida · no pudimos entrar | 1 | Redibujado |
-| `E-C01.dc.html` | C01 · Buscar clienta · inicio | 8 | Pendiente |
+| `E-C01.dc.html` | C01 · Buscar clienta · inicio | 1 | Redibujado |
+| `E-C01a.dc.html` | C01a · Buscar clienta · buscando… | 1 | Redibujado |
+| `E-C01b.dc.html` | C01b · Buscar clienta · no se pudo buscar | 1 | Redibujado |
+| `E-C01c.dc.html` | C01c · Buscar clienta · administradora, antes de buscar | 1 | Redibujado |
 | `E-C02.dc.html` | C02 · Buscar clienta · resultados | 1 | Redibujado |
-| `E-C03.dc.html` | C03 · Buscar clienta · sin resultados | 8 | Pendiente |
+| `E-C03.dc.html` | C03 · Buscar clienta · sin resultados | 1 | Redibujado |
 | `E-C04.dc.html` | C04 · Buscar clienta · coordinadora, antes de buscar | 1 | Redibujado |
-| `E-C05.dc.html` | C05 · Nueva clienta · completando | 8 | Pendiente |
-| `E-C05b.dc.html` | C05b · Nueva clienta · recomendación con código | 8 | Pendiente |
-| `E-C06.dc.html` | C06 · Nueva clienta · faltan datos | 8 | Pendiente |
-| `E-C07.dc.html` | C07 · Nueva clienta · se registró sola desde la app | 8 | Pendiente |
+| `E-C05.dc.html` | C05 · Nueva clienta · completando | 1 | Redibujado |
+| `E-C05b.dc.html` | C05b · Nueva clienta · recomendación con código | 1 | Redibujado |
+| `E-C05c.dc.html` | C05c · Nueva clienta · código de una instructora | 1 | Redibujado |
+| `E-C06.dc.html` | C06 · Nueva clienta · faltan datos | 1 | Redibujado |
+| `E-C06a.dc.html` | C06a · Nueva clienta · faltan datos, mitad inferior | 1 | Redibujado |
+| `E-C06b.dc.html` | C06b · Nueva clienta · el correo ya pertenece a otra cuenta | 1 | Redibujado |
+| `E-C06c.dc.html` | C06c · Nueva clienta · código de referido desconocido | 1 | Redibujado |
+| `E-C06d.dc.html` | C06d · Nueva clienta · límite de correos de tu cuenta | 1 | Redibujado |
+| `E-C06e.dc.html` | C06e · Nueva clienta · límite de correos de la destinataria | 1 | Redibujado |
+| `E-C06f.dc.html` | C06f · Nueva clienta · no se pudo crear la cuenta | 1 | Redibujado |
+| `E-C07.dc.html` | C07 · Nueva clienta · se registró sola desde la app | 1 | Redibujado |
+| `E-C07a.dc.html` | C07a · Se registró sola · enlace de verificación enviado | 1 | Redibujado |
+| `E-C07b.dc.html` | C07b · Se registró sola · no se pudo enviar el enlace | 1 | Redibujado |
+| `E-C07c.dc.html` | C07c · Se registró sola · reenvío limitado | 1 | Redibujado |
 | `E-C08.dc.html` | C08 · Ficha · plan activo (asistente) | 1 | Redibujado |
-| `E-C09.dc.html` | C09 · Ficha · congelada y con el próximo plan pagado | 8 | Pendiente |
-| `E-C10.dc.html` | C10 · Ficha · sin plan activo (asistente) | 8 | Pendiente |
-| `E-C11.dc.html` | C11 · Ficha · plan vencido | 8 | Pendiente |
-| `E-C12.dc.html` | C12 · Ficha · cuenta pendiente de activación | 8 | Pendiente |
-| `E-C13.dc.html` | C13 · Ficha · menú de la invitación | 8 | Pendiente |
-| `E-C14.dc.html` | C14 · Ficha · coordinadora (contacto en lugar de venta) | 8 | Pendiente |
+| `E-C09.dc.html` | C09 · Ficha · congelada y con el próximo plan pagado | 1 | Redibujado |
+| `E-C09a.dc.html` | C09a · Ficha · congelamiento pedido, por revisar | 1 | Redibujado |
+| `E-C10.dc.html` | C10 · Ficha · sin plan activo (asistente) | 1 | Redibujado |
+| `E-C10a.dc.html` | C10a · Ficha · pago por QR en revisión | 1 | Redibujado |
+| `E-C10b.dc.html` | C10b · Ficha · coordinadora, sin plan activo | 1 | Redibujado |
+| `E-C11.dc.html` | C11 · Ficha · plan vencido | 1 | Redibujado |
+| `E-C12.dc.html` | C12 · Ficha · cuenta pendiente de activación | 1 | Redibujado |
+| `E-C12a.dc.html` | C12a · Ficha · se registró sola, espera verificación | 1 | Redibujado |
+| `E-C12b.dc.html` | C12b · Ficha · cuenta pendiente, el enlace venció | 1 | Redibujado |
+| `E-C12c.dc.html` | C12c · Ficha · cuenta pendiente reabierta desde Nueva clienta | 1 | Redibujado |
+| `E-C12d.dc.html` | C12d · Ficha · cuenta pendiente, cambiando el correo | 1 | Redibujado |
+| `E-C12e.dc.html` | C12e · Ficha · cuenta pendiente, correo cambiado | 1 | Redibujado |
+| `E-C12f.dc.html` | C12f · Ficha · cuenta pendiente, aviso de error en la tarjeta | 1 | Redibujado |
+| `E-C12g.dc.html` | C12g · Ficha · cuenta pendiente, reenvío limitado | 1 | Redibujado |
+| `E-C13.dc.html` | C13 · Ficha · menú de la invitación | 1 | Redibujado |
+| `E-C13a.dc.html` | C13a · Menú de la invitación · no se puede cancelar | 1 | Redibujado |
+| `E-C13b.dc.html` | C13b · Ficha · ¿cancelar la invitación? | 1 | Redibujado |
+| `E-C14.dc.html` | C14 · Ficha · coordinadora (contacto en lugar de venta) | 1 | Redibujado |
+| `E-C14a.dc.html` | C14a · Ficha · coordinadora, no se la puede contactar | 1 | Redibujado |
+| `E-C14b.dc.html` | C14b · Ficha · coordinadora, último contacto fuera de Para contactar | 1 | Redibujado |
+| `E-C14c.dc.html` | C14c · Ficha · coordinadora, no se pudo anotar el contacto | 1 | Redibujado |
 | `E-D01.dc.html` | D01 · Inicio de la administradora · Hoy con pendientes | 1 | Redibujado |
 | `E-D02.dc.html` | D02 · Pagos pendientes · todo al día | 9 | Pendiente |
 | `E-D02a.dc.html` | D02a · Pagos pendientes · por confirmar | 1 | Redibujado |
@@ -124,16 +152,20 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `E-F31.dc.html` | F31 · Perfil · coordinadora | 9 | Pendiente |
 | `E-F32.dc.html` | F32 · Perfil · coordinadora · desplazado hasta abajo | 9 | Pendiente |
 | `E-H01.dc.html` | H01 · Horario · asistente | 1 | Redibujado |
-| `E-H02.dc.html` | H02 · Horario · administradora (solo lectura) | 8 | Pendiente |
-| `E-H03.dc.html` | H03 · Horario · coordinadora (solo lectura), con fallas abiertas | 8 | Pendiente |
-| `E-H04.dc.html` | H04 · Horario · día todo cancelado | 8 | Pendiente |
-| `E-H05.dc.html` | H05 · Horario · día sin clases | 8 | Pendiente |
-| `E-H06.dc.html` | H06 · Fallas de equipos · abiertas | 8 | Pendiente |
-| `E-H07.dc.html` | H07 · Falla · detalle (por unidad) | 8 | Pendiente |
-| `E-H08.dc.html` | H08 · Falla · ¿marcar resuelta? | 8 | Pendiente |
-| `E-H09.dc.html` | H09 · Fallas de equipos · tras marcar resuelta | 8 | Pendiente |
-| `E-H10.dc.html` | H10 · Fallas de equipos · resueltas | 8 | Pendiente |
-| `E-H11.dc.html` | H11 · Fallas de equipos · sin fallas abiertas | 8 | Pendiente |
+| `E-H01a.dc.html` | H01a · Horario · otro día elegido | 1 | Redibujado |
+| `E-H01b.dc.html` | H01b · Horario · clases del día y una cancelada por mínimo plegada (Norte) | 1 | Redibujado |
+| `E-H02.dc.html` | H02 · Horario · administradora (solo lectura), al final | 1 | Redibujado |
+| `E-H03.dc.html` | H03 · Horario · coordinadora (solo lectura), con fallas abiertas | 1 | Redibujado |
+| `E-H04.dc.html` | H04 · Horario · día todo cancelado (otro día, plegado) | 1 | Redibujado |
+| `E-H04a.dc.html` | H04a · Horario · canceladas a la vista, causas distintas («3 canceladas» · Ocultar) | 1 | Redibujado |
+| `E-H05.dc.html` | H05 · Horario · día sin clases | 1 | Redibujado |
+| `E-H05a.dc.html` | H05a · Horario · día sin clases, solo lectura (coordinadora) | 1 | Redibujado |
+| `E-H06.dc.html` | H06 · Fallas de equipos · abiertas | 1 | Redibujado |
+| `E-H07.dc.html` | H07 · Falla · detalle (por unidad, fuera de servicio) | 1 | Redibujado |
+| `E-H08.dc.html` | H08 · Falla · ¿marcar resuelta? | 1 | Redibujado |
+| `E-H09.dc.html` | H09 · Fallas de equipos · tras marcar resuelta | 1 | Redibujado |
+| `E-H10.dc.html` | H10 · Fallas de equipos · resueltas | 1 | Redibujado |
+| `E-H11.dc.html` | H11 · Fallas de equipos · sin fallas abiertas (Norte) | 1 | Redibujado |
 | `E-I01.dc.html` | I01 · Mi agenda · hoy con próxima clase | 1 | Redibujado |
 | `E-I02.dc.html` | I02 · Mi agenda · hoy todo cancelado (pliegue abierto, motivos distintos) | 1 | Redibujado |
 | `E-I02a.dc.html` | I02a · Mi agenda · una cancelada plegada («1 cancelada por el estudio»; igual «1 cancelada en pausa») | 1 | Redibujado |
@@ -162,10 +194,13 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `E-I13.dc.html` | I13 · Reportar una falla · enviado (por unidad) | 1 | Redibujado |
 | `E-I13a.dc.html` | I13a · Reportar una falla · enviado (por cantidad) | 1 | Redibujado |
 | `E-K01.dc.html` | K01 · Para contactar · lista | 1 | Redibujado |
-| `E-K02.dc.html` | K02 · Para contactar · hoja de la clienta | 8 | Pendiente |
-| `E-K03.dc.html` | K03 · Para contactar · hoja sin teléfono | 8 | Pendiente |
-| `E-K04.dc.html` | K04 · Para contactar · contactada | 8 | Pendiente |
-| `E-K05.dc.html` | K05 · Para contactar · vacío | 8 | Pendiente |
+| `E-K01a.dc.html` | K01a · Para contactar · lista con el tercer motivo (5 clientas) | 1 | Redibujado |
+| `E-K02.dc.html` | K02 · Para contactar · hoja de la clienta | 1 | Redibujado |
+| `E-K02a.dc.html` | K02a · Para contactar · hoja, no se pudo marcar | 1 | Redibujado |
+| `E-K03.dc.html` | K03 · Para contactar · hoja sin teléfono | 1 | Redibujado |
+| `E-K03a.dc.html` | K03a · Para contactar · hoja con celular incompleto y el tercer motivo | 1 | Redibujado |
+| `E-K04.dc.html` | K04 · Para contactar · contactada | 1 | Redibujado |
+| `E-K05.dc.html` | K05 · Para contactar · vacío | 1 | Redibujado |
 | `E-M01.dc.html` | M01 · Mis pagos · periodo en curso (instructora) | 1 | Redibujado |
 | `E-M02.dc.html` | M02 · Mis pagos · periodo en curso (coordinadora) | 9 | Pendiente |
 | `E-M03.dc.html` | M03 · Mis pagos · por cobrar (nutricionista) | 9 | Pendiente |
@@ -198,25 +233,51 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `E-N09b.dc.html` | N09b · Rueda de hora · hora de fin con filas tachadas | 1 | Redibujado |
 | `E-N10.dc.html` | N10 · Editar horario · ¿aplicar el cambio? | 1 | Redibujado |
 | `E-N10a.dc.html` | N10a · Editar horario · ¿quitar este horario? | 1 | Redibujado |
-| `E-P01.dc.html` | P01 · Elige un plan | 8 | Pendiente |
+| `E-P01.dc.html` | P01 · Elige un plan | 1 | Redibujado |
 | `E-P02.dc.html` | P02 · Registrar pago · efectivo | 1 | Redibujado |
-| `E-P03.dc.html` | P03 · Registrar pago · efectivo con factura | 8 | Pendiente |
-| `E-P04.dc.html` | P04 · Registrar pago · renovación | 8 | Pendiente |
-| `E-P05.dc.html` | P05 · Registrar pago · QR sin comprobante | 8 | Pendiente |
-| `E-P06.dc.html` | P06 · Pago registrado · efectivo | 8 | Pendiente |
-| `E-P07.dc.html` | P07 · Comprobante enviado · QR | 8 | Pendiente |
+| `E-P02a.dc.html` | P02a · Registrar pago · efectivo cerrado por un pago en revisión | 1 | Redibujado |
+| `E-P02b.dc.html` | P02b · Registrar pago · sin sucursal donde cobrar | 1 | Redibujado |
+| `E-P02c.dc.html` | P02c · Registrar pago · aviso de rechazo en el pie (mismo diseño, once textos) | 1 | Redibujado |
+| `E-P03.dc.html` | P03 · Registrar pago · efectivo con factura (dos sucursales, al final) | 1 | Redibujado |
+| `E-P03a.dc.html` | P03a · Registrar pago · factura sin datos de una venta anterior | 1 | Redibujado |
+| `E-P03b.dc.html` | P03b · Registrar pago · NIT o CI con caracteres que no acepta | 1 | Redibujado |
+| `E-P04.dc.html` | P04 · Registrar pago · renovación | 1 | Redibujado |
+| `E-P05.dc.html` | P05 · Registrar pago · QR sin comprobante (al final) | 1 | Redibujado |
+| `E-P05a.dc.html` | P05a · Registrar pago · QR completo, arriba | 1 | Redibujado |
+| `E-P05b.dc.html` | P05b · Registrar pago · QR completo, al final con la sucursal de la venta | 1 | Redibujado |
+| `E-P05c.dc.html` | P05c · Registrar pago · QR, preparando foto | 1 | Redibujado |
+| `E-P05d.dc.html` | P05d · Registrar pago · QR, subiendo la foto | 1 | Redibujado |
+| `E-P05e.dc.html` | P05e · Registrar pago · QR, comprobante listo para enviar | 1 | Redibujado |
+| `E-P06.dc.html` | P06 · Pago registrado · efectivo | 1 | Redibujado |
+| `E-P06a.dc.html` | P06a · Pago registrado · efectivo, plan siguiente | 1 | Redibujado |
+| `E-P07.dc.html` | P07 · Comprobante enviado · QR | 1 | Redibujado |
+| `E-P07a.dc.html` | P07a · Comprobante enviado · QR, plan siguiente | 1 | Redibujado |
 | `E-R01.dc.html` | R01 · Reservar una clase · hoy | 1 | Redibujado |
-| `E-R02.dc.html` | R02 · Reservar una clase · sin clases de ese tipo | 8 | Pendiente |
-| `E-R03.dc.html` | R03 · Detalle de clase · puede reservar | 8 | Pendiente |
-| `E-R04.dc.html` | R04 · Detalle de clase · llena, lista de espera | 8 | Pendiente |
-| `E-R05.dc.html` | R05 · Detalle de clase · sin clases disponibles | 8 | Pendiente |
-| `E-R06.dc.html` | R06 · Detalle de clase · la API no deja reservar | 8 | Pendiente |
-| `E-R07.dc.html` | R07 · Reservas · próximas (tras reservar) | 8 | Pendiente |
-| `E-R08.dc.html` | R08 · Reservas · ¿cancelar esta reserva? | 8 | Pendiente |
-| `E-R09.dc.html` | R09 · Reservas · sin reservas próximas | 8 | Pendiente |
-| `E-R10.dc.html` | R10 · Historial de clases | 8 | Pendiente |
-| `E-R11.dc.html` | R11 · Historial · vacío | 8 | Pendiente |
-| `E-R12.dc.html` | R12 · Reprogramar clase | 8 | Pendiente |
+| `E-R01a.dc.html` | R01a · Reservar una clase · quedan pocos lugares en la tarjeta principal | 1 | Redibujado |
+| `E-R01b.dc.html` | R01b · Reservar una clase · plazo de más de 7 días, «Otra» | 1 | Redibujado |
+| `E-R01c.dc.html` | R01c · Reservar una clase · elige otra fecha | 1 | Redibujado |
+| `E-R01d.dc.html` | R01d · Reservar una clase · otro día elegido | 1 | Redibujado |
+| `E-R02.dc.html` | R02 · Reservar una clase · sin clases de ese tipo | 1 | Redibujado |
+| `E-R02a.dc.html` | R02a · Reservar una clase · día sin clases | 1 | Redibujado |
+| `E-R02b.dc.html` | R02b · Reservar una clase · todas las clases del día canceladas | 1 | Redibujado |
+| `E-R03.dc.html` | R03 · Detalle de clase · puede reservar | 1 | Redibujado |
+| `E-R03a.dc.html` | R03a · Detalle de clase · ya tiene esta clase reservada | 1 | Redibujado |
+| `E-R04.dc.html` | R04 · Detalle de clase · llena, lista de espera | 1 | Redibujado |
+| `E-R04a.dc.html` | R04a · Detalle de clase · ya está en la lista de espera | 1 | Redibujado |
+| `E-R05.dc.html` | R05 · Detalle de clase · sin clases disponibles | 1 | Redibujado |
+| `E-R06.dc.html` | R06 · Detalle de clase · la API no deja reservar | 1 | Redibujado |
+| `E-R06a.dc.html` | R06a · Detalle de clase · otro rechazo (plan congelado) | 1 | Redibujado |
+| `E-R07.dc.html` | R07 · Reservas · próximas (tras reservar) | 1 | Redibujado |
+| `E-R07a.dc.html` | R07a · Reservas · reserva en una sucursal que no es tuya | 1 | Redibujado |
+| `E-R07b.dc.html` | R07b · Reservas · no se pudo cancelar | 1 | Redibujado |
+| `E-R08.dc.html` | R08 · Reservas · ¿cancelar esta reserva? | 1 | Redibujado |
+| `E-R08a.dc.html` | R08a · Reservas · reserva cancelada | 1 | Redibujado |
+| `E-R09.dc.html` | R09 · Reservas · sin reservas próximas | 1 | Redibujado |
+| `E-R10.dc.html` | R10 · Historial de clases | 1 | Redibujado |
+| `E-R11.dc.html` | R11 · Historial · vacío | 1 | Redibujado |
+| `E-R12.dc.html` | R12 · Reprogramar clase | 1 | Redibujado |
+| `E-R12b.dc.html` | R12b · Reprogramar clase · cambio rechazado | 1 | Redibujado |
+| `E-R12c.dc.html` | R12c · Reprogramar clase · no hay otra clase ese día, con la clase de las 18:00 llena | 1 | Redibujado |
 | `E-S01.dc.html` | S01 · Hoy · próxima clase, pendientes y más tarde | 1 | Redibujado |
 | `E-S01a.dc.html` | S01a · Hoy · dos sucursales, tarjeta de sucursal cerrada | 1 | Redibujado |
 | `E-S01b.dc.html` | S01b · Hoy · tarjeta de sucursal abierta | 1 | Redibujado |
@@ -244,7 +305,7 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `E-S08a.dc.html` | S08a · Cerrar caja · desde Pagos (administración), conteo | 1 | Redibujado |
 | `E-S08b.dc.html` | S08b · Caja · cerrada, desde Pagos (administración) | 1 | Redibujado |
 
-## Estados del inventario (66 de 297 dibujados)
+## Estados del inventario (126 de 297 dibujados)
 
 El texto y la ruta del código de cada estado están en `docs/design/missing-boards-2026-11.md`, misma sección y número.
 
@@ -316,66 +377,66 @@ El texto y la ruta del código de cada estado están en `docs/design/missing-boa
 | EP-A-64 | Caja | Error al cargar | 7 | `E-S07b.dc.html` |
 | EP-A-65 | Cerrar caja · desde Pagos (administración) · conteo | El conteo como tarea: flecha de volver, sin barra de pestañas | 7 | `E-S08a.dc.html` |
 | EP-A-66 | Caja · cerrada · desde Pagos (administración) | El resumen como tarea: flecha de volver, botón «Volver» | 7 | `E-S08b.dc.html` |
-| EP-B-1 | Buscar clienta | Buscando (tarjeta bajo el campo mientras la búsqueda está pendiente) | 8 | Pendiente |
-| EP-B-2 | Buscar clienta | Error en la búsqueda, con el botón de crear debajo de la tarjeta de error | 8 | Pendiente |
-| EP-B-3 | Buscar clienta | Variante de administradora (etiqueta superior y su barra de pestañas; solo se dibujan asistente E-C01 y coordinadora E-C04) | 8 | Pendiente |
-| EP-B-4 | Nueva clienta | Elegida la opción «Una instructora»: el campo del código de una instructora | 8 | Pendiente |
-| EP-B-5 | Nueva clienta | Faltan datos, mitad inferior del formulario (errores de celular y de canal; E-C06 solo llega hasta nombre y correo) | 8 | Pendiente |
-| EP-B-6 | Nueva clienta | El correo ya pertenece a otra cuenta (error bajo «Correo electrónico») | 8 | Pendiente |
-| EP-B-7 | Nueva clienta | Código de referido desconocido (error bajo el campo del código) | 8 | Pendiente |
-| EP-B-8 | Nueva clienta | Límite de correos de la cuenta del personal: aviso de espera arriba del formulario, «Crear cuenta» desactivado | 8 | Pendiente |
-| EP-B-9 | Nueva clienta | Límite de correos de la destinataria: línea y cuenta regresiva en la tarjeta final, «Crear cuenta» desactivado | 8 | Pendiente |
-| EP-B-10 | Nueva clienta | Aviso de error genérico sobre la sugerencia | 8 | Pendiente |
-| EP-B-11 | Nueva clienta · se registró sola | Enlace de verificación enviado | 8 | Pendiente |
-| EP-B-12 | Nueva clienta · se registró sola | Error al enviar el enlace | 8 | Pendiente |
-| EP-B-13 | Nueva clienta · se registró sola | Reenvío limitado: aviso de espera, botón desactivado (dos textos, mismo diseño) | 8 | Pendiente |
-| EP-B-14 | Ficha de la clienta | Pago por QR en revisión, sin plan todavía, sin «Registrar pago» | 8 | Pendiente |
-| EP-B-15 | Ficha de la clienta · coordinadora | Sin plan activo para la coordinadora (sin botón de venta) | 8 | Pendiente |
-| EP-B-16 | Ficha de la clienta | Congelamiento solicitado, aún sin revisar | 8 | Pendiente |
-| EP-B-17 | Ficha de la clienta | Cuenta pendiente de una clienta que se registró sola: la oferta de verificación dentro de la tarjeta de pendiente (sin «Ver clienta») | 8 | Pendiente |
-| EP-B-18 | Ficha de la clienta · cuenta pendiente | El enlace de activación ya venció | 8 | Pendiente |
-| EP-B-19 | Ficha de la clienta · cuenta pendiente | Se reabre desde Nueva clienta con el mismo correo | 8 | Pendiente |
-| EP-B-20 | Ficha de la clienta · cuenta pendiente | Cambio de correo en la misma tarjeta («Reenviar enlace» oculto) | 8 | Pendiente |
-| EP-B-21 | Ficha de la clienta · cuenta pendiente | Correo cambiado, nota en la tarjeta | 8 | Pendiente |
-| EP-B-22 | Ficha de la clienta · cuenta pendiente | Aviso de error en la tarjeta (un mismo diseño, seis textos) | 8 | Pendiente |
-| EP-B-23 | Ficha de la clienta · cuenta pendiente | Reenvío limitado: aviso de espera en la tarjeta, «Reenviar enlace» desactivado | 8 | Pendiente |
-| EP-B-24 | Ficha · menú de la invitación | «Cancelar invitación» desactivado porque la clienta tiene actividad | 8 | Pendiente |
-| EP-B-25 | Ficha · ¿cancelar la invitación? | Hoja de confirmación | 8 | Pendiente |
-| EP-B-26 | Ficha de la clienta · coordinadora | No se la puede contactar: tarjeta de nota en lugar de los botones de WhatsApp / Llamar | 8 | Pendiente |
-| EP-B-27 | Ficha de la clienta · coordinadora | «Último contacto» cuando no está en Para contactar (sin «Anotar contacto») | 8 | Pendiente |
-| EP-B-28 | Ficha de la clienta · coordinadora | Error al «Anotar contacto» | 8 | Pendiente |
-| EP-B-29 | Reservar una clase | Quedan pocos lugares: línea de advertencia bajo la fila y como etiqueta de la tarjeta principal | 8 | Pendiente |
-| EP-B-30 | Reservar una clase | Ventana de reserva de más de 7 días: seis botones de día y «Otra» | 8 | Pendiente |
-| EP-B-31 | Reservar una clase · otra fecha | Hoja con los días posteriores | 8 | Pendiente |
-| EP-B-32 | Reservar una clase | Otro día elegido: sin tarjeta principal «Próxima», encabezado con la fecha completa | 8 | Pendiente |
-| EP-B-33 | Reservar una clase | Día sin clases (sin filtro de tipo) | 8 | Pendiente |
-| EP-B-34 | Reservar una clase | Todas las clases del día canceladas | 8 | Pendiente |
-| EP-B-35 | Detalle de clase | Ella ya tiene esta clase reservada (pie, sin botón) | 8 | Pendiente |
-| EP-B-36 | Detalle de clase | Clase llena, ella ya está en la lista de espera (pie, sin botón) | 8 | Pendiente |
-| EP-B-37 | Detalle de clase | Otros rechazos en el aviso del pie (mismo diseño que E-R06, nueve textos más) | 8 | Pendiente |
-| EP-B-38 | Reservas de {nombre} | Aviso breve tras cancelar | 8 | Pendiente |
-| EP-B-39 | Reservas de {nombre} | Reserva en una sucursal que no es de ella: línea extra, acción desactivada | 8 | Pendiente |
-| EP-B-40 | Reservas de {nombre} | Aviso de error bajo las pestañas (dos textos) | 8 | Pendiente |
-| EP-B-41 | Reprogramar clase | No hay otra clase ese día (tarjeta, sin pie) | 8 | Pendiente |
-| EP-B-42 | Reprogramar clase | Cambio rechazado: error sobre «Confirmar cambio» en el pie (dos textos) | 8 | Pendiente |
-| EP-B-43 | Registrar pago · QR | Pantalla QR completa como está construida: tarjeta principal «A cobrar», «Empieza», «Pide factura» y la tarjeta de sucursal bajo el comprobante | 8 | Pendiente |
-| EP-B-44 | Registrar pago · QR | Foto en preparación (entre el selector y la subida) | 8 | Pendiente |
-| EP-B-45 | Registrar pago · QR | Foto subiendo, con su progreso | 8 | Pendiente |
-| EP-B-46 | Registrar pago · QR | Comprobante elegido, listo para enviar (botón activado) | 8 | Pendiente |
-| EP-B-47 | Registrar pago | «Pide factura» activado sin datos de una venta anterior, botón desactivado con su motivo | 8 | Pendiente |
-| EP-B-48 | Registrar pago | Una forma de pago cerrada por un pago pendiente (esa opción desactivada, con el motivo) | 8 | Pendiente |
-| EP-B-49 | Registrar pago | Sin sucursal donde cobrar: botón desactivado con su motivo | 8 | Pendiente |
-| EP-B-50 | Registrar pago | Aviso de rechazo en el pie (un mismo diseño, once textos) | 8 | Pendiente |
-| EP-B-51 | Pago registrado · efectivo · renovación | Estado final de un plan siguiente pagado en efectivo (fila extra «Empieza») | 8 | Pendiente |
-| EP-B-52 | Comprobante enviado · QR · renovación | Estado final de un plan siguiente pagado por QR (fila extra «Empieza») | 8 | Pendiente |
-| EP-B-53 | Para contactar | Fila y hoja con el tercer motivo | 8 | Pendiente |
-| EP-B-54 | Para contactar · hoja | Celular incompleto (E-K03 dibuja solo «No tiene teléfono registrado») | 8 | Pendiente |
-| EP-B-55 | Para contactar · hoja | Error al «Marcar contactada», aviso en la hoja | 8 | Pendiente |
-| EP-B-56 | Horario | Otro día elegido: sin tarjeta principal «Próxima», encabezado con la fecha completa | 8 | Pendiente |
-| EP-B-57 | Horario | Día con clases fijas y las canceladas agrupadas | 8 | Pendiente |
-| EP-B-58 | Horario | Filas canceladas y línea de agrupación para las otras causas | 8 | Pendiente |
-| EP-B-59 | Horario | Todas las clases canceladas en un día que no es hoy | 8 | Pendiente |
-| EP-B-60 | Horario · coordinadora / administradora | Día sin clases en la variante de solo lectura (filas arriba, nota en lugar del botón del pie; E-H05 es la asistente) | 8 | Pendiente |
+| EP-B-1 | Buscar clienta | Buscando (tarjeta bajo el campo mientras la búsqueda está pendiente) | 8 | `E-C01a.dc.html` |
+| EP-B-2 | Buscar clienta | Error en la búsqueda, con el botón de crear debajo de la tarjeta de error | 8 | `E-C01b.dc.html` |
+| EP-B-3 | Buscar clienta | Variante de administradora (etiqueta superior y su barra de pestañas; solo se dibujan asistente E-C01 y coordinadora E-C04) | 8 | `E-C01c.dc.html` |
+| EP-B-4 | Nueva clienta | Elegida la opción «Una instructora»: el campo del código de una instructora | 8 | `E-C05c.dc.html` |
+| EP-B-5 | Nueva clienta | Faltan datos, mitad inferior del formulario (errores de celular y de canal; E-C06 solo llega hasta nombre y correo) | 8 | `E-C06a.dc.html` |
+| EP-B-6 | Nueva clienta | El correo ya pertenece a otra cuenta (error bajo «Correo electrónico») | 8 | `E-C06b.dc.html` |
+| EP-B-7 | Nueva clienta | Código de referido desconocido (error bajo el campo del código) | 8 | `E-C06c.dc.html` |
+| EP-B-8 | Nueva clienta | Límite de correos de la cuenta del personal: aviso de espera arriba del formulario, «Crear cuenta» desactivado | 8 | `E-C06d.dc.html` |
+| EP-B-9 | Nueva clienta | Límite de correos de la destinataria: línea y cuenta regresiva en la tarjeta final, «Crear cuenta» desactivado | 8 | `E-C06e.dc.html` |
+| EP-B-10 | Nueva clienta | Aviso de error genérico sobre la sugerencia | 8 | `E-C06f.dc.html` |
+| EP-B-11 | Nueva clienta · se registró sola | Enlace de verificación enviado | 8 | `E-C07a.dc.html` |
+| EP-B-12 | Nueva clienta · se registró sola | Error al enviar el enlace | 8 | `E-C07b.dc.html` |
+| EP-B-13 | Nueva clienta · se registró sola | Reenvío limitado: aviso de espera, botón desactivado (dos textos, mismo diseño) | 8 | `E-C07c.dc.html` |
+| EP-B-14 | Ficha de la clienta | Pago por QR en revisión, sin plan todavía, sin «Registrar pago» | 8 | `E-C10a.dc.html` |
+| EP-B-15 | Ficha de la clienta · coordinadora | Sin plan activo para la coordinadora (sin botón de venta) | 8 | `E-C10b.dc.html` |
+| EP-B-16 | Ficha de la clienta | Congelamiento solicitado, aún sin revisar | 8 | `E-C09a.dc.html` |
+| EP-B-17 | Ficha de la clienta | Cuenta pendiente de una clienta que se registró sola: la oferta de verificación dentro de la tarjeta de pendiente (sin «Ver clienta») | 8 | `E-C12a.dc.html` |
+| EP-B-18 | Ficha de la clienta · cuenta pendiente | El enlace de activación ya venció | 8 | `E-C12b.dc.html` |
+| EP-B-19 | Ficha de la clienta · cuenta pendiente | Se reabre desde Nueva clienta con el mismo correo | 8 | `E-C12c.dc.html` |
+| EP-B-20 | Ficha de la clienta · cuenta pendiente | Cambio de correo en la misma tarjeta («Reenviar enlace» oculto) | 8 | `E-C12d.dc.html` |
+| EP-B-21 | Ficha de la clienta · cuenta pendiente | Correo cambiado, nota en la tarjeta | 8 | `E-C12e.dc.html` |
+| EP-B-22 | Ficha de la clienta · cuenta pendiente | Aviso de error en la tarjeta (un mismo diseño, seis textos) | 8 | `E-C12f.dc.html` |
+| EP-B-23 | Ficha de la clienta · cuenta pendiente | Reenvío limitado: aviso de espera en la tarjeta, «Reenviar enlace» desactivado | 8 | `E-C12g.dc.html` |
+| EP-B-24 | Ficha · menú de la invitación | «Cancelar invitación» desactivado porque la clienta tiene actividad | 8 | `E-C13a.dc.html` |
+| EP-B-25 | Ficha · ¿cancelar la invitación? | Hoja de confirmación | 8 | `E-C13b.dc.html` |
+| EP-B-26 | Ficha de la clienta · coordinadora | No se la puede contactar: tarjeta de nota en lugar de los botones de WhatsApp / Llamar | 8 | `E-C14a.dc.html` |
+| EP-B-27 | Ficha de la clienta · coordinadora | «Último contacto» cuando no está en Para contactar (sin «Anotar contacto») | 8 | `E-C14b.dc.html` |
+| EP-B-28 | Ficha de la clienta · coordinadora | Error al «Anotar contacto» | 8 | `E-C14c.dc.html` |
+| EP-B-29 | Reservar una clase | Quedan pocos lugares: línea de advertencia bajo la fila y como etiqueta de la tarjeta principal | 8 | `E-R01a.dc.html` |
+| EP-B-30 | Reservar una clase | Ventana de reserva de más de 7 días: seis botones de día y «Otra» | 8 | `E-R01b.dc.html` |
+| EP-B-31 | Reservar una clase · otra fecha | Hoja con los días posteriores | 8 | `E-R01c.dc.html` |
+| EP-B-32 | Reservar una clase | Otro día elegido: sin tarjeta principal «Próxima», encabezado con la fecha completa | 8 | `E-R01d.dc.html` |
+| EP-B-33 | Reservar una clase | Día sin clases (sin filtro de tipo) | 8 | `E-R02a.dc.html` |
+| EP-B-34 | Reservar una clase | Todas las clases del día canceladas | 8 | `E-R02b.dc.html` |
+| EP-B-35 | Detalle de clase | Ella ya tiene esta clase reservada (pie, sin botón) | 8 | `E-R03a.dc.html` |
+| EP-B-36 | Detalle de clase | Clase llena, ella ya está en la lista de espera (pie, sin botón) | 8 | `E-R04a.dc.html` |
+| EP-B-37 | Detalle de clase | Otros rechazos en el aviso del pie (mismo diseño que E-R06, nueve textos más) | 8 | `E-R06a.dc.html` |
+| EP-B-38 | Reservas de {nombre} | Aviso breve tras cancelar | 8 | `E-R08a.dc.html` |
+| EP-B-39 | Reservas de {nombre} | Reserva en una sucursal que no es de ella: línea extra, acción desactivada | 8 | `E-R07a.dc.html` |
+| EP-B-40 | Reservas de {nombre} | Aviso de error bajo las pestañas (dos textos) | 8 | `E-R07b.dc.html` |
+| EP-B-41 | Reprogramar clase | No hay otra clase ese día (tarjeta, sin pie) | 8 | `E-R12c.dc.html` |
+| EP-B-42 | Reprogramar clase | Cambio rechazado: error sobre «Confirmar cambio» en el pie (dos textos) | 8 | `E-R12b.dc.html` |
+| EP-B-43 | Registrar pago · QR | Pantalla QR completa como está construida: tarjeta principal «A cobrar», «Empieza», «Pide factura» y la tarjeta de sucursal bajo el comprobante | 8 | `E-P05b.dc.html` |
+| EP-B-44 | Registrar pago · QR | Foto en preparación (entre el selector y la subida) | 8 | `E-P05c.dc.html` |
+| EP-B-45 | Registrar pago · QR | Foto subiendo, con su progreso | 8 | `E-P05d.dc.html` |
+| EP-B-46 | Registrar pago · QR | Comprobante elegido, listo para enviar (botón activado) | 8 | `E-P05e.dc.html` |
+| EP-B-47 | Registrar pago | «Pide factura» activado sin datos de una venta anterior, botón desactivado con su motivo | 8 | `E-P03b.dc.html` |
+| EP-B-48 | Registrar pago | Una forma de pago cerrada por un pago pendiente (esa opción desactivada, con el motivo) | 8 | `E-P02a.dc.html` |
+| EP-B-49 | Registrar pago | Sin sucursal donde cobrar: botón desactivado con su motivo | 8 | `E-P02b.dc.html` |
+| EP-B-50 | Registrar pago | Aviso de rechazo en el pie (un mismo diseño, once textos) | 8 | `E-P02c.dc.html` |
+| EP-B-51 | Pago registrado · efectivo · renovación | Estado final de un plan siguiente pagado en efectivo (fila extra «Empieza») | 8 | `E-P06a.dc.html` |
+| EP-B-52 | Comprobante enviado · QR · renovación | Estado final de un plan siguiente pagado por QR (fila extra «Empieza») | 8 | `E-P07a.dc.html` |
+| EP-B-53 | Para contactar | Fila y hoja con el tercer motivo | 8 | `E-K03a.dc.html` |
+| EP-B-54 | Para contactar · hoja | Celular incompleto (E-K03 dibuja solo «No tiene teléfono registrado») | 8 | `E-K03a.dc.html` |
+| EP-B-55 | Para contactar · hoja | Error al «Marcar contactada», aviso en la hoja | 8 | `E-K02a.dc.html` |
+| EP-B-56 | Horario | Otro día elegido: sin tarjeta principal «Próxima», encabezado con la fecha completa | 8 | `E-H01a.dc.html` |
+| EP-B-57 | Horario | Día con clases fijas y las canceladas agrupadas | 8 | `E-H01b.dc.html` |
+| EP-B-58 | Horario | Filas canceladas y línea de agrupación para las otras causas | 8 | `E-H04a.dc.html` |
+| EP-B-59 | Horario | Todas las clases canceladas en un día que no es hoy | 8 | `E-H04.dc.html` |
+| EP-B-60 | Horario · coordinadora / administradora | Día sin clases en la variante de solo lectura (filas arriba, nota en lugar del botón del pie; E-H05 es la asistente) | 8 | `E-H05a.dc.html` |
 | EP-C-1 | Inicio de la administradora («Hoy») | Nada por confirmar y nada pendiente: tarjeta de todo al día sobre el mosaico, todos los mosaicos y la fila de facturas con la pastilla «Al día» | 9 | Pendiente |
 | EP-C-2 | Inicio de la administradora | Aviso breve tras confirmar un pago | 9 | Pendiente |
 | EP-C-3 | Inicio de la administradora | Aviso breve tras rechazar un pago | 9 | Pendiente |

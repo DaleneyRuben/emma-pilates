@@ -7,11 +7,11 @@ Las cuatro tablas se generan con `node docs/design/redesign/kit/coverage.cjs` y 
 | Superficie | Tabla | Tableros redibujados | Estados del inventario dibujados |
 |---|---|---|---|
 | Clientas en celular | [`client-phone.md`](./redesign-coverage/client-phone.md) | 477 de 478 | 261 de 265 |
-| Equipo en celular | [`staff-phone.md`](./redesign-coverage/staff-phone.md) | 124 de 237 | 66 de 297 |
+| Equipo en celular | [`staff-phone.md`](./redesign-coverage/staff-phone.md) | 228 de 298 | 126 de 297 |
 | Clientas en tablet | [`client-tablet.md`](./redesign-coverage/client-tablet.md) | 54 de 54 | 32 de 32 |
 | Equipo en tablet | [`staff-tablet.md`](./redesign-coverage/staff-tablet.md) | 17 de 17 | 10 de 69 |
 
-Los tableros nuevos de cada lote ya cuentan en el total de su carpeta: por eso el total de clientas en celular pasó de 184 a 234 con el lote 2, a 307 con el lote 3, a 396 con el lote 4 y a 478 con el lote 5. Por eso el total de las cuatro superficies crece de lote en lote (437 después del lote 2, 510 después del lote 3, 599 después del lote 4, 681 después del lote 5 y 708 después del lote 6, en el que la tablet de clientas pasó de 27 a 54, 721 con las referencias del equipo, que suman 13 tableros de tablet, y 786 con el lote 7, que suma 65 tableros nuevos del equipo en celular): cada lote suma como tableros nuevos los estados del inventario que no tenían uno. Un tablero «Pendiente» sigue en el estilo anterior hasta que llegue su lote.
+Los tableros nuevos de cada lote ya cuentan en el total de su carpeta: por eso el total de clientas en celular pasó de 184 a 234 con el lote 2, a 307 con el lote 3, a 396 con el lote 4 y a 478 con el lote 5. Por eso el total de las cuatro superficies crece de lote en lote (437 después del lote 2, 510 después del lote 3, 599 después del lote 4, 681 después del lote 5 y 708 después del lote 6, en el que la tablet de clientas pasó de 27 a 54, 721 con las referencias del equipo, que suman 13 tableros de tablet, 786 con el lote 7, que suma 65 tableros nuevos del equipo en celular, y 847 con el lote 8, que suma 61): cada lote suma como tableros nuevos los estados del inventario que no tenían uno. Un tablero «Pendiente» sigue en el estilo anterior hasta que llegue su lote.
 
 ## Lotes
 
@@ -25,7 +25,7 @@ Los tableros nuevos de cada lote ya cuentan en el total de su carpeta: por eso e
 | 6 | Clientas en tablet (50 tableros: 23 redibujados y 27 nuevos; además 16 de Mis reservas en celular) | [303](./prompts/followups/303-app-redesign-client-tablet.md) | Exportado |
 | 7a | Equipo: referencias de cada rol y cada flujo grande, en celular (14 tableros redibujados) y en tablet (13 nuevos y 3 reexportados) | [304](./prompts/followups/304-app-redesign-staff-reference.md) | Exportado; el resto del equipo espera la aprobación de la dueña |
 | 7 | Equipo en celular: acceso, instructora, nutricionista, Hoy y caja (104 tableros: 39 redibujados y 65 nuevos) | [305](./prompts/followups/305-app-redesign-staff-access-day.md) | Exportado; el lote 8 espera a que la dueña lo indique |
-| 8 | Equipo en celular: clientas, reservas, cobros, Para contactar y Horario | | Pendiente; espera la confirmación de la dueña |
+| 8 | Equipo en celular: clientas, reservas, cobros, Para contactar y Horario (104 tableros: 43 redibujados y 61 nuevos) | [306](./prompts/followups/306-app-redesign-staff-clients-bookings.md) | Exportado; el lote 9 espera a que la dueña lo indique |
 | 9 | Equipo en celular: administradora, perfil, notificaciones y pagos | | Pendiente; espera la confirmación de la dueña |
 | 10 | Equipo en tablet | | Pendiente; espera la confirmación de la dueña |
 
@@ -240,6 +240,18 @@ Los tableros de referencia siguen a la opción 3 porque es lo que se aprobó. Si
 | Botones que el código fija abajo | Al final del contenido (regla 27). |
 | Carga | Esqueletos con la forma de la pantalla; el código muestra el logo. |
 
+### Decisiones del lote 8
+
+| Tema | Decisión |
+|---|---|
+| Pagos por confirmar | Salen del catálogo de planes: Mariana Peña (Paquete de 8 clases, Bs 476), Sofía Guzmán (Trimestral 36 clases, Bs 1.862) y Fabiola Torrez (Paquete de 12 clases, Bs 697), Bs 3.035 en total. Se corrigieron así las referencias `E-D01`, `E-D02a`, `E-D01T` y `E-D02aT`, que tenían montos que no salían de ningún plan. |
+| Primer plan | Solo para clientas sin reserva hoy; a las que vienen hoy se les dibuja el plan siguiente («Empieza …»), como exige el código. |
+| `E-R12c`, reprogramar sin otra clase ese día | Para que el estado sea posible, solo en este tablero la clase de las 18:00 está llena. |
+| `E-K01a`, `E-K03a` | Una quinta clienta (Jimena Rocha) en la lista, con el tercer motivo y el celular incompleto. |
+| Horario | La sucursal y la semana van en la misma tarjeta, como en el código. |
+| Formularios largos | Se dibujan en dos tableros: el comienzo y el final. |
+| Botón activo de la ficha pendiente (`E-C12a`) | «Enviar enlace de verificación» de contorno para que «Registrar pago» sea el único sólido; el código los pinta sólidos a los dos. |
+
 ### Estados del inventario que parecen un error del código
 
 | Estado | Qué pasa |
@@ -278,6 +290,10 @@ Los tableros de referencia siguen a la opción 3 porque es lo que se aprobó. Si
 | «Hoy no tienes clases» y «Sin equipos registrados» | No ofrecen un paso siguiente (regla 24). |
 | Caja cerrada en cero | El resumen usa `formatMoney` («Bs 0») y la hoja de cierre en cero escribe «Bs 0,00». |
 | Caja con «Sí hay efectivo en la caja» | Nada vuelve a la vista sin efectivo salvo cambiar de sucursal. |
+| Ficha de una clienta sin teléfono | El encabezado dice «Celular incompleto» también cuando no hay teléfono (`client-overview-screen.tsx`). |
+| Detalle de clase de una clienta sin plan | El aviso dice «0 clases disponibles». |
+| Detalle de clase tras un rechazo | «Se descuenta 1 clase…» sigue bajo el aviso del rechazo. |
+| Nueva clienta con un correo ya usado | El error cuenta como dato faltante: «Falta 1 dato para guardar». |
 
 ## Lo que no se pudo verificar
 
