@@ -128,6 +128,398 @@
    "w": 834,
    "h": 1194,
    "title": "F06T · Notificaciones · con avisos sin leer (estirado)"
+  },
+  "E-A04T-recuperar-contrasena.dc.html": {
+   "x": 0,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "A04T · Recuperar contraseña"
+  },
+  "E-A06T-crear-contrasena.dc.html": {
+   "x": 914,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "A06T · Crear contraseña · activar cuenta"
+  },
+  "E-A10T-cambio-de-correo.dc.html": {
+   "x": 1828,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "A10T · Cambio de correo · confirmado"
+  },
+  "E-A11T-permiso-de-notificaciones.dc.html": {
+   "x": 2742,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "A11T · Permiso de notificaciones · primer inicio, sobre Mi agenda"
+  },
+  "E-A12T-cargando.dc.html": {
+   "x": 3656,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "A12T · Cargando · igual en toda la app (Mi agenda)"
+  },
+  "E-A13T-error-de-carga.dc.html": {
+   "x": 4570,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "A13T · Error de carga · igual en toda la app (Mi agenda)"
+  },
+  "E-A15T-hola-de-nuevo.dc.html": {
+   "x": 5484,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "A15T · Iniciar sesión · bienvenida con Face ID («Hola de nuevo»)"
+  },
+  "E-C01T-buscar-clienta.dc.html": {
+   "x": 6398,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "C01T · Buscar clienta · asistente, nada elegido («Selecciona una clienta…»)"
+  },
+  "E-C05T-nueva-clienta.dc.html": {
+   "x": 7312,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "C05T · Nueva clienta · completando"
+  },
+  "E-C05T2-selector-de-pais-android.dc.html": {
+   "x": 8226,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "C05T2 · Nueva clienta · selector de país abierto en tablet Android"
+  },
+  "E-C08T-ficha.dc.html": {
+   "x": 9140,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "C08T · Ficha a pantalla completa · abierta desde Nueva clienta, un aviso o Para contactar (estirada)"
+  },
+  "E-C14T-buscar-clienta-coordinadora.dc.html": {
+   "x": 10054,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "C14T · Buscar clienta · coordinadora, con la ficha de Carla al lado (contacto en lugar de venta)"
+  },
+  "E-D01T2-hoy-estirado.dc.html": {
+   "x": 10968,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "D01T2 · Hoy · administradora, estirado (mosaicos en dos filas, como el código)"
+  },
+  "E-D02T-pagos-pendientes.dc.html": {
+   "x": 11882,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "D02T · Pagos pendientes · con pagos, el de Mariana al lado"
+  },
+  "E-D04T-revisar-pago.dc.html": {
+   "x": 12796,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "D04T · Revisar pago · con descuento y factura (Sofía elegida en Pagos pendientes)"
+  },
+  "E-D07T-congelamientos.dc.html": {
+   "x": 13710,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "D07T · Congelamientos · con un pedido, el de Valeria al lado"
+  },
+  "E-D12aT-cancelar-una-clase.dc.html": {
+   "x": 14624,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "D12aT · Cancelar una clase · hoy, elegir clase (estirado)"
+  },
+  "E-D14T-cancelar-clase.dc.html": {
+   "x": 15538,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "D14T · Cancelar clase · motivo y confirmación, al lado de la clase elegida"
+  },
+  "E-D16T-facturas-con-factura.dc.html": {
+   "x": 16452,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "D16T · Facturas por subir con la factura del pago elegido al lado, por emitir (D16 + D19)"
+  },
+  "E-D23T-ver-la-app-como.dc.html": {
+   "x": 17366,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "D23T · Ver la app como… · el equipo (columna de 560)"
+  },
+  "E-D25T-viendo-como.dc.html": {
+   "x": 18280,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "D25T · Viendo como Daniela · franja a todo el ancho sobre su agenda"
+  },
+  "E-D31T-sueldos.dc.html": {
+   "x": 19194,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "D31T · Sueldos del personal · por pagar, más adelante y pagado, con el de Ana al lado"
+  },
+  "E-D32T-pagar-sueldo.dc.html": {
+   "x": 20108,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "D32T · Pagar sueldo · falta el comprobante (Gabriela elegida en Sueldos)"
+  },
+  "E-D35T-detalle-del-sueldo.dc.html": {
+   "x": 21022,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "D35T · Detalle del sueldo · evaluaciones de Gabriela, al lado de Pagar sueldo"
+  },
+  "E-D36T-qr-de-cobro-del-personal.dc.html": {
+   "x": 21936,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "D36T · QR de cobro del personal · QR guardado, al lado de Pagar sueldo"
+  },
+  "E-F02T-perfil-asistente.dc.html": {
+   "x": 22850,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "F02T · Perfil · asistente, con «Historial de pagos» (estirado)"
+  },
+  "E-F03T-perfil-administradora.dc.html": {
+   "x": 23764,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "F03T · Perfil · administradora, con «Ver la app como…» y «Comentarios» (estirado)"
+  },
+  "E-F09T-cambiar-contrasena.dc.html": {
+   "x": 24678,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "F09T · Cambiar contraseña · formulario (estirado)"
+  },
+  "E-F11T-envianos-tu-opinion.dc.html": {
+   "x": 25592,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "F11T · Envíanos tu opinión · formulario (columna de 560)"
+  },
+  "E-F13T-tu-codigo-de-referido.dc.html": {
+   "x": 26506,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "F13T · Tu código de referido · código (estirado)"
+  },
+  "E-F18T-comentarios-con-comentario.dc.html": {
+   "x": 27420,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "F18T · Comentarios · nuevos, con el de Isabel al lado (F18 + F19)"
+  },
+  "E-F29T-perfil-nutricionista.dc.html": {
+   "x": 28334,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "F29T · Perfil · nutricionista (estirado)"
+  },
+  "E-F31T-perfil-coordinadora.dc.html": {
+   "x": 29248,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "F31T · Perfil · coordinadora (estirado)"
+  },
+  "E-H01T2-horario-clase-completa.dc.html": {
+   "x": 30162,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "H01T2 · Horario · asistente, día con clases, la clase completa elegida al lado"
+  },
+  "E-H02T-horario-administradora.dc.html": {
+   "x": 31076,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "H02T · Horario · administradora, con «Cancelar una clase» y la clase elegida al lado"
+  },
+  "E-H03T-horario-coordinadora.dc.html": {
+   "x": 31990,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "H03T · Horario · coordinadora, con «Fallas de equipos» y la clase elegida al lado"
+  },
+  "E-H06T-fallas-con-falla.dc.html": {
+   "x": 32904,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "H06T · Fallas de equipos · abiertas, con la falla del Reformer 4 al lado (H06 + H07)"
+  },
+  "E-I01T-mi-agenda.dc.html": {
+   "x": 33818,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "I01T · Mi agenda · hoy con próxima clase (columna de 560)"
+  },
+  "E-I06T-tomar-asistencia.dc.html": {
+   "x": 34732,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "I06T · Tomar asistencia · falta marcar, con «Guardar asistencia»"
+  },
+  "E-I10T-reportar-una-falla.dc.html": {
+   "x": 35646,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "I10T · Reportar una falla · por unidad, falta contar qué pasó"
+  },
+  "E-M01dT-mis-pagos-ultimo-pago.dc.html": {
+   "x": 36560,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "M01dT · Mis pagos · último pago (columna de 560)"
+  },
+  "E-M06T-liquidacion.dc.html": {
+   "x": 37474,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "M06T · Liquidación · pagada, al lado del historial (octubre de Daniela)"
+  },
+  "E-M07T-liquidacion-por-dia.dc.html": {
+   "x": 38388,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "M07T · Liquidación · un concepto por día, al lado de la liquidación"
+  },
+  "E-M09T-mi-qr-de-cobro.dc.html": {
+   "x": 39302,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "M09T · Mi QR de cobro · guardado (estirado)"
+  },
+  "E-M09bT-imagen-en-grande.dc.html": {
+   "x": 40216,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "M09bT · Imagen en grande · QR de cobro (columna de 480)"
+  },
+  "E-N05T-mi-disponibilidad.dc.html": {
+   "x": 41130,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "N05T · Mi disponibilidad · con horarios, el de Lunes elegido y su edición al lado"
+  },
+  "E-N07T-nuevo-horario.dc.html": {
+   "x": 42044,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "N07T · Nuevo horario · formulario vacío al lado de la lista"
+  },
+  "E-P01T-elige-un-plan.dc.html": {
+   "x": 42958,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "P01T · Elige un plan · planes disponibles en dos columnas"
+  },
+  "E-P06T-pago-registrado.dc.html": {
+   "x": 43872,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "P06T · Pago registrado · efectivo"
+  },
+  "E-R03T-detalle-de-clase.dc.html": {
+   "x": 44786,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "R03T · Detalle de clase · puede reservar"
+  },
+  "E-R07T-reservas-en-el-panel.dc.html": {
+   "x": 45700,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "R07T · Buscar clienta con «Reservas de Lucía» en el panel · próximas"
+  },
+  "E-R07T-reservas.dc.html": {
+   "x": 46614,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "R07T · Reservas de Lucía a pantalla completa · próximas (estirada)"
+  },
+  "E-R10T-historial-en-el-panel.dc.html": {
+   "x": 47528,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "R10T · Buscar clienta con «Reservas de Lucía» en el panel · historial"
+  },
+  "E-R10T-historial.dc.html": {
+   "x": 48442,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "R10T · Historial de clases a pantalla completa (estirado)"
+  },
+  "E-R12T-reprogramar-clase.dc.html": {
+   "x": 49356,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "R12T · Reprogramar clase · lista de clases (estirado)"
+  },
+  "E-S01T2-hoy-android.dc.html": {
+   "x": 50270,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "S01T2 · Hoy · asistente en tablet Android (barra de pestañas de Android)"
   }
  },
  "order": [
@@ -147,8 +539,72 @@
   "E-H01T-horario.dc.html",
   "E-M01T-mis-pagos.dc.html",
   "E-F01T-perfil.dc.html",
-  "E-F06T-notificaciones.dc.html"
+  "E-F06T-notificaciones.dc.html",
+  "E-A04T-recuperar-contrasena.dc.html",
+  "E-A06T-crear-contrasena.dc.html",
+  "E-A10T-cambio-de-correo.dc.html",
+  "E-A11T-permiso-de-notificaciones.dc.html",
+  "E-A12T-cargando.dc.html",
+  "E-A13T-error-de-carga.dc.html",
+  "E-A15T-hola-de-nuevo.dc.html",
+  "E-C01T-buscar-clienta.dc.html",
+  "E-C05T-nueva-clienta.dc.html",
+  "E-C05T2-selector-de-pais-android.dc.html",
+  "E-C08T-ficha.dc.html",
+  "E-C14T-buscar-clienta-coordinadora.dc.html",
+  "E-D01T2-hoy-estirado.dc.html",
+  "E-D02T-pagos-pendientes.dc.html",
+  "E-D04T-revisar-pago.dc.html",
+  "E-D07T-congelamientos.dc.html",
+  "E-D12aT-cancelar-una-clase.dc.html",
+  "E-D14T-cancelar-clase.dc.html",
+  "E-D16T-facturas-con-factura.dc.html",
+  "E-D23T-ver-la-app-como.dc.html",
+  "E-D25T-viendo-como.dc.html",
+  "E-D31T-sueldos.dc.html",
+  "E-D32T-pagar-sueldo.dc.html",
+  "E-D35T-detalle-del-sueldo.dc.html",
+  "E-D36T-qr-de-cobro-del-personal.dc.html",
+  "E-F02T-perfil-asistente.dc.html",
+  "E-F03T-perfil-administradora.dc.html",
+  "E-F09T-cambiar-contrasena.dc.html",
+  "E-F11T-envianos-tu-opinion.dc.html",
+  "E-F13T-tu-codigo-de-referido.dc.html",
+  "E-F18T-comentarios-con-comentario.dc.html",
+  "E-F29T-perfil-nutricionista.dc.html",
+  "E-F31T-perfil-coordinadora.dc.html",
+  "E-H01T2-horario-clase-completa.dc.html",
+  "E-H02T-horario-administradora.dc.html",
+  "E-H03T-horario-coordinadora.dc.html",
+  "E-H06T-fallas-con-falla.dc.html",
+  "E-I01T-mi-agenda.dc.html",
+  "E-I06T-tomar-asistencia.dc.html",
+  "E-I10T-reportar-una-falla.dc.html",
+  "E-M01dT-mis-pagos-ultimo-pago.dc.html",
+  "E-M06T-liquidacion.dc.html",
+  "E-M07T-liquidacion-por-dia.dc.html",
+  "E-M09T-mi-qr-de-cobro.dc.html",
+  "E-M09bT-imagen-en-grande.dc.html",
+  "E-N05T-mi-disponibilidad.dc.html",
+  "E-N07T-nuevo-horario.dc.html",
+  "E-P01T-elige-un-plan.dc.html",
+  "E-P06T-pago-registrado.dc.html",
+  "E-R03T-detalle-de-clase.dc.html",
+  "E-R07T-reservas-en-el-panel.dc.html",
+  "E-R07T-reservas.dc.html",
+  "E-R10T-historial-en-el-panel.dc.html",
+  "E-R10T-historial.dc.html",
+  "E-R12T-reprogramar-clase.dc.html",
+  "E-S01T2-hoy-android.dc.html"
  ],
- "notes": {},
+ "notes": {
+  "n-rediseno-nuevos": {
+   "x": 0,
+   "y": 3808,
+   "text": "Rediseño · tableros nuevos",
+   "kind": "title1",
+   "maxW": 3000
+  }
+ },
  "designSystems": []
 }
