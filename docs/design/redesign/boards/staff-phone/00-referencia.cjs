@@ -47,7 +47,7 @@ const bio = auth([h('h1', 'font-family:Lora,serif;font-size:24px;font-weight:500
 
 module.exports = [
   board(F.agenda, 'I01 · Mi agenda · hoy con próxima clase', agenda), board(F.lista, 'I06 · Tomar asistencia · falta marcar', lista),
-  board(F.hoy, 'D01 · Inicio de la administradora · Hoy con pendientes', hoy), board(F.pagos, 'D02a · Pagos pendientes · por confirmar', pagos),
+  board(F.hoy, 'D01 · Inicio de la administradora · Hoy con pendientes', hoy), { ...board(F.pagos, 'D02a · Pagos pendientes · por confirmar', pagos), covers: ['EP-C-7'] },
   board(F.login, 'A14 · Iniciar sesión del equipo', login), { ...board(F.bio, 'A15 · Bienvenida con Face ID', bio), covers: ['EP-A-3'] },
 ];
 module.exports.F = F;

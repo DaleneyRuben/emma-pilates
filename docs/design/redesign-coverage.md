@@ -7,11 +7,11 @@ Las cuatro tablas se generan con `node docs/design/redesign/kit/coverage.cjs` y 
 | Superficie | Tabla | Tableros redibujados | Estados del inventario dibujados |
 |---|---|---|---|
 | Clientas en celular | [`client-phone.md`](./redesign-coverage/client-phone.md) | 477 de 478 | 261 de 265 |
-| Equipo en celular | [`staff-phone.md`](./redesign-coverage/staff-phone.md) | 228 de 298 | 126 de 297 |
+| Equipo en celular | [`staff-phone.md`](./redesign-coverage/staff-phone.md) | 470 de 470 | 297 de 297 |
 | Clientas en tablet | [`client-tablet.md`](./redesign-coverage/client-tablet.md) | 54 de 54 | 32 de 32 |
 | Equipo en tablet | [`staff-tablet.md`](./redesign-coverage/staff-tablet.md) | 17 de 17 | 10 de 69 |
 
-Los tableros nuevos de cada lote ya cuentan en el total de su carpeta: por eso el total de clientas en celular pasó de 184 a 234 con el lote 2, a 307 con el lote 3, a 396 con el lote 4 y a 478 con el lote 5. Por eso el total de las cuatro superficies crece de lote en lote (437 después del lote 2, 510 después del lote 3, 599 después del lote 4, 681 después del lote 5 y 708 después del lote 6, en el que la tablet de clientas pasó de 27 a 54, 721 con las referencias del equipo, que suman 13 tableros de tablet, 786 con el lote 7, que suma 65 tableros nuevos del equipo en celular, y 847 con el lote 8, que suma 61): cada lote suma como tableros nuevos los estados del inventario que no tenían uno. Un tablero «Pendiente» sigue en el estilo anterior hasta que llegue su lote.
+Los tableros nuevos de cada lote ya cuentan en el total de su carpeta: por eso el total de clientas en celular pasó de 184 a 234 con el lote 2, a 307 con el lote 3, a 396 con el lote 4 y a 478 con el lote 5. Por eso el total de las cuatro superficies crece de lote en lote (437 después del lote 2, 510 después del lote 3, 599 después del lote 4, 681 después del lote 5 y 708 después del lote 6, en el que la tablet de clientas pasó de 27 a 54, 721 con las referencias del equipo, que suman 13 tableros de tablet, 786 con el lote 7, que suma 65 tableros nuevos del equipo en celular, 847 con el lote 8, que suma 61, y 1.019 con el lote 9, que suma 172): cada lote suma como tableros nuevos los estados del inventario que no tenían uno. Un tablero «Pendiente» sigue en el estilo anterior hasta que llegue su lote.
 
 ## Lotes
 
@@ -26,7 +26,7 @@ Los tableros nuevos de cada lote ya cuentan en el total de su carpeta: por eso e
 | 7a | Equipo: referencias de cada rol y cada flujo grande, en celular (14 tableros redibujados) y en tablet (13 nuevos y 3 reexportados) | [304](./prompts/followups/304-app-redesign-staff-reference.md) | Exportado; el resto del equipo espera la aprobación de la dueña |
 | 7 | Equipo en celular: acceso, instructora, nutricionista, Hoy y caja (104 tableros: 39 redibujados y 65 nuevos) | [305](./prompts/followups/305-app-redesign-staff-access-day.md) | Exportado; el lote 8 espera a que la dueña lo indique |
 | 8 | Equipo en celular: clientas, reservas, cobros, Para contactar y Horario (104 tableros: 43 redibujados y 61 nuevos) | [306](./prompts/followups/306-app-redesign-staff-clients-bookings.md) | Exportado; el lote 9 espera a que la dueña lo indique |
-| 9 | Equipo en celular: administradora, perfil, notificaciones y pagos | | Pendiente; espera la confirmación de la dueña |
+| 9 | Equipo en celular: administradora, perfil, notificaciones y pagos (242 tableros: 69 redibujados y 173 nuevos) | [307](./prompts/followups/307-app-redesign-staff-admin-profile-pay.md) | Exportado; el equipo en celular queda completo |
 | 10 | Equipo en tablet | | Pendiente; espera la confirmación de la dueña |
 
 La dueña pidió el 2026-11-29 terminar toda la app de clientas, en celular y en tablet, antes de empezar con el equipo, y confirmar antes de arrancar el equipo.
@@ -252,6 +252,19 @@ Los tableros de referencia siguen a la opción 3 porque es lo que se aprobó. Si
 | Formularios largos | Se dibujan en dos tableros: el comienzo y el final. |
 | Botón activo de la ficha pendiente (`E-C12a`) | «Enviar enlace de verificación» de contorno para que «Registrar pago» sea el único sólido; el código los pinta sólidos a los dos. |
 
+### Decisiones del lote 9
+
+| Tema | Decisión |
+|---|---|
+| Nombres | La administradora es Patricia Quispe, la coordinadora Ana Méndez y la asistente Lorena Choque; Mónica Salazar y Lorena Gutiérrez son clientas. |
+| Filas con varios textos | Un tablero por texto (EP-C-24, EP-C-52, EP-C-74), en lugar de uno solo con un texto de ejemplo. |
+| Datos de un solo tablero | Donde el día de ejemplo no puede producir un estado (por ejemplo, nada pendiente en «Hoy», un mes ya pagado, una sucursal más), solo ese tablero cambia sus datos y lo dice en su título. |
+| Acciones que terminan algo | «Confirmar rechazo», «Rechazar y avisar a …» y «Sí, cancelar clase» van en Destructivo de contorno (regla 22); el código los pinta sólidos, así que esas pantallas no tienen botón sólido. |
+| Pantallas largas | «Revisar pago» se dibuja dos veces: desde arriba y desplazada hasta el final. |
+| Identidad en Perfil | Sobre el fondo, como `E-F01` y `C18`; el código usa una tarjeta oscura. |
+| Barra de proporciones de la liquidación | «Base» en rosa 200, porque el rosa 50 del código no se ve sobre el fondo. |
+| Volver con nombre | El nombre real de la pantalla anterior; el código no lo dibuja en `BackBar`. |
+
 ### Estados del inventario que parecen un error del código
 
 | Estado | Qué pasa |
@@ -294,6 +307,14 @@ Los tableros de referencia siguen a la opción 3 porque es lo que se aprobó. Si
 | Detalle de clase de una clienta sin plan | El aviso dice «0 clases disponibles». |
 | Detalle de clase tras un rechazo | «Se descuenta 1 clase…» sigue bajo el aviso del rechazo. |
 | Nueva clienta con un correo ya usado | El error cuenta como dato faltante: «Falta 1 dato para guardar». |
+| Factura del pago, el pago cambió mientras tanto | Tras recargar, un pago anulado o sin datos de factura pierde el pie y el error desaparece. |
+| QR de cobro del personal sin QR | La fila no lleva flecha, así que el estado «sin subir» casi no se alcanza. |
+| Pagar sueldo | «¿Cuánto le pagas?» es solo una etiqueta de accesibilidad, no texto visible. |
+| QR de cobro abierto desde «Mis pagos» | `payout-qr-screen.tsx` pasa «Perfil» como pantalla anterior aunque se abra desde la pestaña «Mis pagos». |
+| «En curso · puede cambiar» en el total de la liquidación | `approvableOn` siempre llega, así que ese texto no se alcanza; la referencia de tablet `E-M01T` todavía lo muestra. |
+| Motivo del problema del QR | Cuando el motivo no termina en punto, el texto queda «…» Sube…» sin punto entre la cita y «Sube». |
+| Hoja de confirmación del código de referido del equipo | Dice «amigas», mientras la pantalla del equipo dice «clientas». |
+| Inicio de la administradora | La referencia `E-D01` muestra un enlace «Revisar» en la tarjeta del total; en el código toda la tarjeta es el botón. |
 
 ## Lo que no se pudo verificar
 

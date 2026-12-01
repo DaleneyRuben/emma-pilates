@@ -645,7 +645,7 @@
    "y": 10412,
    "w": 390,
    "h": 844,
-   "title": "D03 · Pagos pendientes · tras confirmar"
+   "title": "D03 · Hoy · plan siguiente programado"
   },
   "E-D04.dc.html": {
    "x": 1410,
@@ -673,7 +673,7 @@
    "y": 10412,
    "w": 390,
    "h": 844,
-   "title": "D07 · Congelamientos · con un pedido"
+   "title": "D07 · Congelamientos · con un pedido (una decidida, retirada)"
   },
   "E-D08.dc.html": {
    "x": 3290,
@@ -701,7 +701,7 @@
    "y": 10412,
    "w": 390,
    "h": 844,
-   "title": "D11 · Rechazar congelamiento"
+   "title": "D11 · Rechazar congelamiento · otro motivo, con mensaje"
   },
   "E-D12.dc.html": {
    "x": 5170,
@@ -715,7 +715,7 @@
    "y": 10412,
    "w": 390,
    "h": 844,
-   "title": "D13 · Cancelar una clase · hoy ya no hay"
+   "title": "D13 · Cancelar una clase · hoy ya no hay (Norte)"
   },
   "E-D14.dc.html": {
    "x": 6110,
@@ -750,7 +750,7 @@
    "y": 11676,
    "w": 390,
    "h": 844,
-   "title": "D18 · Facturas · nada por subir"
+   "title": "D18 · Facturas · nada por subir (dato de este tablero: las cuatro ya se subieron)"
   },
   "E-D19.dc.html": {
    "x": 1410,
@@ -778,7 +778,7 @@
    "y": 11676,
    "w": 390,
    "h": 844,
-   "title": "D22 · Factura del pago · no se pudo subir"
+   "title": "D22 · Factura del pago · no se pudo subir (PDF elegido)"
   },
   "E-D23.dc.html": {
    "x": 3290,
@@ -820,7 +820,7 @@
    "y": 12940,
    "w": 390,
    "h": 844,
-   "title": "F02 · Perfil · asistente"
+   "title": "F02 · Perfil · asistente (Face ID apagado)"
   },
   "E-F03.dc.html": {
    "x": 940,
@@ -834,14 +834,14 @@
    "y": 12940,
    "w": 390,
    "h": 844,
-   "title": "F04 · Perfil · ¿cerrar sesión?"
+   "title": "F04 · Perfil · coordinadora · ¿cerrar sesión?"
   },
   "E-F05.dc.html": {
    "x": 1880,
    "y": 12940,
    "w": 390,
    "h": 844,
-   "title": "F05 · Perfil · contraseña actualizada"
+   "title": "F05 · Perfil · contraseña actualizada (nutricionista, desplazado hasta abajo)"
   },
   "E-F06.dc.html": {
    "x": 2350,
@@ -855,21 +855,21 @@
    "y": 12940,
    "w": 390,
    "h": 844,
-   "title": "F07 · Notificaciones · grupo abierto y permiso desactivado"
+   "title": "F07 · Notificaciones (administradora) · por revisar (tres comprobantes y un congelamiento)"
   },
   "E-F08.dc.html": {
    "x": 3290,
    "y": 12940,
    "w": 390,
    "h": 844,
-   "title": "F08 · Notificaciones · vacías"
+   "title": "F08 · Notificaciones · vacías (nutricionista; dato de este tablero: sin avisos)"
   },
   "E-F09.dc.html": {
    "x": 3760,
    "y": 12940,
    "w": 390,
    "h": 844,
-   "title": "F09 · Cambiar contraseña"
+   "title": "F09 · Cambiar contraseña · al llegar"
   },
   "E-F10.dc.html": {
    "x": 4230,
@@ -904,7 +904,7 @@
    "y": 12940,
    "w": 390,
    "h": 844,
-   "title": "F14 · Tu código de referido · editar"
+   "title": "F14 · Hoja «Editar tu código» · disponible"
   },
   "E-M01.dc.html": {
    "x": 0,
@@ -918,182 +918,182 @@
    "y": 14204,
    "w": 390,
    "h": 844,
-   "title": "M02 · Mis pagos · periodo en curso (coordinadora)"
+   "title": "M02 · Mis pagos · coordinadora: por cobrar, «Otros pagos» y su QR con problema al final (Ana Méndez)"
   },
   "E-M03.dc.html": {
    "x": 940,
    "y": 14204,
    "w": 390,
    "h": 844,
-   "title": "M03 · Mis pagos · por cobrar (nutricionista)"
+   "title": "M03 · Mis pagos · por cobrar (nutricionista, Gabriela Rojas)"
   },
   "E-M04.dc.html": {
    "x": 1410,
    "y": 14204,
    "w": 390,
    "h": 844,
-   "title": "M04 · Mis pagos · vacío (instructora)"
+   "title": "M04 · Mis pagos · vacío (instructora; dato de este tablero: una instructora nueva, sin pagos ni QR)"
   },
   "E-M05.dc.html": {
    "x": 1880,
    "y": 14204,
    "w": 390,
    "h": 844,
-   "title": "M05 · Mis pagos · asistente, desde Perfil"
+   "title": "M05 · Mis pagos · asistente, desde Perfil: periodo abierto de un sueldo (Lorena Choque)"
   },
   "E-M06.dc.html": {
    "x": 2350,
    "y": 14204,
    "w": 390,
    "h": 844,
-   "title": "M06 · Liquidación · pagada"
+   "title": "M06 · Liquidación · pagada con comprobante: franja con miniatura y flecha (octubre de Daniela)"
   },
   "E-M07.dc.html": {
    "x": 2820,
    "y": 14204,
    "w": 390,
    "h": 844,
-   "title": "M07 · Liquidación · un concepto por día"
+   "title": "M07 · Liquidación · un concepto por día (clases de octubre de Daniela)"
   },
   "E-M08.dc.html": {
    "x": 3290,
    "y": 14204,
    "w": 390,
    "h": 844,
-   "title": "M08 · Mi QR de cobro · administración avisó un problema"
+   "title": "M08 · Mi QR de cobro · administración avisó un problema (Ana Méndez)"
   },
   "E-M09.dc.html": {
    "x": 3760,
    "y": 14204,
    "w": 390,
    "h": 844,
-   "title": "M09 · Mi QR de cobro · guardado"
+   "title": "M09 · Mi QR de cobro · guardado (Daniela)"
   },
   "E-M10.dc.html": {
    "x": 4230,
    "y": 14204,
    "w": 390,
    "h": 844,
-   "title": "M10 · Mi QR de cobro · sin subir"
+   "title": "M10 · Mi QR de cobro · sin subir (dato de este tablero: la instructora nueva de M04)"
   },
   "E-M11.dc.html": {
    "x": 4700,
    "y": 14204,
    "w": 390,
    "h": 844,
-   "title": "M11 · Mi QR de cobro · subiendo"
+   "title": "M11 · Mi QR de cobro · subiendo (dato de este tablero: la instructora nueva de M04)"
   },
   "E-D27.dc.html": {
    "x": 0,
    "y": 15748,
    "w": 390,
    "h": 844,
-   "title": "Factura del pago · PDF elegido"
+   "title": "D27 · Factura del pago · PDF elegido"
   },
   "E-D28.dc.html": {
    "x": 470,
    "y": 15748,
    "w": 390,
    "h": 844,
-   "title": "Factura del pago · imagen elegida"
+   "title": "D28 · Factura del pago · imagen elegida"
   },
   "E-D29.dc.html": {
    "x": 940,
    "y": 15748,
    "w": 390,
    "h": 844,
-   "title": "Factura del pago · PDF en grande"
+   "title": "D29 · Factura del pago · PDF en grande"
   },
   "E-D30.dc.html": {
    "x": 1410,
    "y": 15748,
    "w": 390,
    "h": 844,
-   "title": "Factura del pago · imagen en grande"
+   "title": "D30 · Factura del pago · imagen en grande"
   },
   "E-F15.dc.html": {
    "x": 1880,
    "y": 15748,
    "w": 390,
    "h": 844,
-   "title": "Notificaciones · deslizar para borrar"
+   "title": "F15 · Notificaciones · deslizar para borrar"
   },
   "E-F18.dc.html": {
    "x": 2350,
    "y": 15748,
    "w": 390,
    "h": 844,
-   "title": "Comentarios · nuevos"
+   "title": "F18 · Comentarios · nuevos"
   },
   "E-F19.dc.html": {
    "x": 2820,
    "y": 15748,
    "w": 390,
    "h": 844,
-   "title": "Comentario · detalle"
+   "title": "F19 · Comentario · detalle"
   },
   "E-F20.dc.html": {
    "x": 3290,
    "y": 15748,
    "w": 390,
    "h": 844,
-   "title": "Notificaciones · comentarios con su texto"
+   "title": "F20 · Notificaciones (administradora) · comentarios con su texto"
   },
   "E-F21.dc.html": {
    "x": 3760,
    "y": 15748,
    "w": 390,
    "h": 844,
-   "title": "Tu código de referido · código largo"
+   "title": "F21 · Tu código de referido · código largo"
   },
   "E-F22.dc.html": {
    "x": 4230,
    "y": 15748,
    "w": 390,
    "h": 844,
-   "title": "Tu código de referido · hoja nativa para compartir"
+   "title": "F22 · Tu código de referido · hoja del sistema para compartir (ilustrativa)"
   },
   "E-F23.dc.html": {
    "x": 4700,
    "y": 15748,
    "w": 390,
    "h": 844,
-   "title": "Perfil · administradora · desplazado hasta abajo"
+   "title": "F23 · Perfil · administradora · desplazado hasta abajo"
   },
   "E-F24.dc.html": {
    "x": 5170,
    "y": 15748,
    "w": 390,
    "h": 844,
-   "title": "Perfil · instructora · desplazado hasta abajo"
+   "title": "F24 · Perfil · instructora · desplazado hasta abajo"
   },
   "E-F25.dc.html": {
    "x": 5640,
    "y": 15748,
    "w": 390,
    "h": 844,
-   "title": "Comentarios · hoja Filtrar"
+   "title": "F25 · Comentarios · hoja Filtrar"
   },
   "E-F26.dc.html": {
    "x": 6110,
    "y": 15748,
    "w": 390,
    "h": 844,
-   "title": "Comentarios · con filtro"
+   "title": "F26 · Comentarios · con filtro «Problema»"
   },
   "E-F27.dc.html": {
    "x": 6580,
    "y": 15748,
    "w": 390,
    "h": 844,
-   "title": "Perfil · asistente · desplazado hasta abajo"
+   "title": "F27 · Perfil · asistente · desplazado hasta abajo"
   },
   "E-F28.dc.html": {
    "x": 0,
    "y": 17200,
    "w": 390,
    "h": 844,
-   "title": "Perfil · instructora · ¿cerrar sesión? (desde abajo)"
+   "title": "F28 · Perfil · instructora · ¿cerrar sesión? (desde abajo)"
   },
   "E-F29.dc.html": {
    "x": 0,
@@ -1114,7 +1114,7 @@
    "y": 18600,
    "w": 390,
    "h": 844,
-   "title": "F31 · Perfil · coordinadora"
+   "title": "F31 · Perfil · coordinadora (su QR tiene un problema)"
   },
   "E-F32.dc.html": {
    "x": 1410,
@@ -1191,7 +1191,7 @@
    "y": 21424,
    "w": 390,
    "h": 844,
-   "title": "D34 · Sueldos del personal · después de pagar"
+   "title": "D34 · Sueldos del personal · después de pagar (al final de la lista)"
   },
   "E-A14.dc.html": {
    "x": 0,
@@ -2095,6 +2095,1210 @@
    "w": 390,
    "h": 844,
    "title": "R12c · Reprogramar clase · no hay otra clase ese día, con la clase de las 18:00 llena"
+  },
+  "E-D01a.dc.html": {
+   "x": 0,
+   "y": 29144,
+   "w": 390,
+   "h": 844,
+   "title": "D01a · Hoy · todo al día (datos de este tablero: un día sin pendientes y las dos sucursales ya cerraron su caja)"
+  },
+  "E-D01b.dc.html": {
+   "x": 470,
+   "y": 29144,
+   "w": 390,
+   "h": 844,
+   "title": "D01b · Hoy · pago confirmado"
+  },
+  "E-D01c.dc.html": {
+   "x": 940,
+   "y": 29144,
+   "w": 390,
+   "h": 844,
+   "title": "D01c · Hoy · pago rechazado"
+  },
+  "E-D01d.dc.html": {
+   "x": 1410,
+   "y": 29144,
+   "w": 390,
+   "h": 844,
+   "title": "D01d · Hoy · dejaste de ver la app como Daniela"
+  },
+  "E-D01e.dc.html": {
+   "x": 1880,
+   "y": 29144,
+   "w": 390,
+   "h": 844,
+   "title": "D01e · Hoy · terminó el tiempo de ver la app como Daniela"
+  },
+  "E-D17a.dc.html": {
+   "x": 2350,
+   "y": 29144,
+   "w": 390,
+   "h": 844,
+   "title": "D17a · Facturas · subidas, todavía ninguna (dato de este tablero: todavía no se subió ninguna)"
+  },
+  "E-D04a.dc.html": {
+   "x": 2820,
+   "y": 29144,
+   "w": 390,
+   "h": 844,
+   "title": "D04a · Revisar pago · al final, aviso de la factura sobre el botón"
+  },
+  "E-D04b.dc.html": {
+   "x": 3290,
+   "y": 29144,
+   "w": 390,
+   "h": 844,
+   "title": "D04b · Revisar pago · empieza más adelante, sin ser plan siguiente (dato de este tablero: Fabiola empieza el lun 30 nov)"
+  },
+  "E-D04c.dc.html": {
+   "x": 3760,
+   "y": 29144,
+   "w": 390,
+   "h": 844,
+   "title": "D04c · Revisar pago · todavía sin comprobante (dato de este tablero: Mariana no lo envió)"
+  },
+  "E-D04d.dc.html": {
+   "x": 4230,
+   "y": 29144,
+   "w": 390,
+   "h": 844,
+   "title": "D04d · Revisar pago · cargando el comprobante"
+  },
+  "E-D04e.dc.html": {
+   "x": 4700,
+   "y": 29144,
+   "w": 390,
+   "h": 844,
+   "title": "D04e · Revisar pago · no se pudo mostrar el comprobante"
+  },
+  "E-D04f.dc.html": {
+   "x": 5170,
+   "y": 29144,
+   "w": 390,
+   "h": 844,
+   "title": "D04f · Revisar pago · no se pudo registrar la decisión"
+  },
+  "E-D04g.dc.html": {
+   "x": 5640,
+   "y": 29144,
+   "w": 390,
+   "h": 844,
+   "title": "D04g · Revisar pago · comprobante ampliado"
+  },
+  "E-D05a.dc.html": {
+   "x": 6110,
+   "y": 29144,
+   "w": 390,
+   "h": 844,
+   "title": "D05a · Revisar pago · rechazar, sin motivo todavía"
+  },
+  "E-D06a.dc.html": {
+   "x": 6580,
+   "y": 29144,
+   "w": 390,
+   "h": 844,
+   "title": "D06a · Revisar pago · rechazado (solo lectura)"
+  },
+  "E-D06b.dc.html": {
+   "x": 7050,
+   "y": 29144,
+   "w": 390,
+   "h": 844,
+   "title": "D06b · Revisar pago · anulado (solo lectura)"
+  },
+  "E-D10a.dc.html": {
+   "x": 7520,
+   "y": 29144,
+   "w": 390,
+   "h": 844,
+   "title": "D10a · Revisar congelamiento · rechazado, con su motivo (el vencimiento no se mueve)"
+  },
+  "E-D10b.dc.html": {
+   "x": 7990,
+   "y": 29144,
+   "w": 390,
+   "h": 844,
+   "title": "D10b · Revisar congelamiento · retirado por la clienta (el vencimiento no se mueve)"
+  },
+  "E-D09a.dc.html": {
+   "x": 8460,
+   "y": 29144,
+   "w": 390,
+   "h": 844,
+   "title": "D09a · Revisar congelamiento · ya empezó (dato de este tablero: pide desde el jue 26 nov)"
+  },
+  "E-D09b.dc.html": {
+   "x": 8930,
+   "y": 29144,
+   "w": 390,
+   "h": 844,
+   "title": "D09b · Revisar congelamiento · ya fue decidido"
+  },
+  "E-D09b2.dc.html": {
+   "x": 9400,
+   "y": 29144,
+   "w": 390,
+   "h": 844,
+   "title": "D09b2 · Revisar congelamiento · no puedes decidir un congelamiento"
+  },
+  "E-D09b3.dc.html": {
+   "x": 0,
+   "y": 30108,
+   "w": 390,
+   "h": 844,
+   "title": "D09b3 · Revisar congelamiento · no se pudo guardar la decisión"
+  },
+  "E-D09c.dc.html": {
+   "x": 470,
+   "y": 30108,
+   "w": 390,
+   "h": 844,
+   "title": "D09c · Revisar congelamiento · no se pudo cargar"
+  },
+  "E-D11a.dc.html": {
+   "x": 940,
+   "y": 30108,
+   "w": 390,
+   "h": 844,
+   "title": "D11a · Rechazar congelamiento · sin motivo elegido"
+  },
+  "E-D11b.dc.html": {
+   "x": 1410,
+   "y": 30108,
+   "w": 390,
+   "h": 844,
+   "title": "D11b · Rechazar congelamiento · otro motivo, falta el mensaje"
+  },
+  "E-D12a.dc.html": {
+   "x": 1880,
+   "y": 30108,
+   "w": 390,
+   "h": 844,
+   "title": "D12a · Cancelar una clase · hoy, la próxima clase arriba"
+  },
+  "E-D12b.dc.html": {
+   "x": 2350,
+   "y": 30108,
+   "w": 390,
+   "h": 844,
+   "title": "D12b · Cancelar una clase · todas las sucursales"
+  },
+  "E-D12c.dc.html": {
+   "x": 2820,
+   "y": 30108,
+   "w": 390,
+   "h": 844,
+   "title": "D12c · Cancelar una clase · eligiendo la sucursal"
+  },
+  "E-D12d.dc.html": {
+   "x": 3290,
+   "y": 30108,
+   "w": 390,
+   "h": 844,
+   "title": "D12d · Cancelar una clase · elige otra fecha"
+  },
+  "E-D12e.dc.html": {
+   "x": 3760,
+   "y": 30108,
+   "w": 390,
+   "h": 844,
+   "title": "D12e · Cancelar una clase · fecha posterior elegida"
+  },
+  "E-D13a.dc.html": {
+   "x": 4230,
+   "y": 30108,
+   "w": 390,
+   "h": 844,
+   "title": "D13a · Cancelar una clase · otro día sin clases"
+  },
+  "E-D13b.dc.html": {
+   "x": 4700,
+   "y": 30108,
+   "w": 390,
+   "h": 844,
+   "title": "D13b · Cancelar una clase · todas las clases del día canceladas"
+  },
+  "E-D13c.dc.html": {
+   "x": 5170,
+   "y": 30108,
+   "w": 390,
+   "h": 844,
+   "title": "D13c · Cancelar una clase · sin clases de ese tipo"
+  },
+  "E-D14a.dc.html": {
+   "x": 5640,
+   "y": 30108,
+   "w": 390,
+   "h": 844,
+   "title": "D14a · Cancelar clase · clase sin reservas"
+  },
+  "E-D14b.dc.html": {
+   "x": 6110,
+   "y": 30108,
+   "w": 390,
+   "h": 844,
+   "title": "D14b · Cancelar clase · una reserva"
+  },
+  "E-D14c.dc.html": {
+   "x": 6580,
+   "y": 30108,
+   "w": 390,
+   "h": 844,
+   "title": "D14c · Cancelar clase · reglas del estudio sin cargar"
+  },
+  "E-D14d.dc.html": {
+   "x": 7050,
+   "y": 30108,
+   "w": 390,
+   "h": 844,
+   "title": "D14d · Cancelar clase · rechazada (uno de cinco textos)"
+  },
+  "E-D15a.dc.html": {
+   "x": 7520,
+   "y": 30108,
+   "w": 390,
+   "h": 844,
+   "title": "D15a · Cancelar clase · hecho, no tenía reservas"
+  },
+  "E-D15b.dc.html": {
+   "x": 7990,
+   "y": 30108,
+   "w": 390,
+   "h": 844,
+   "title": "D15b · Cancelar clase · hecho, tenía una reserva"
+  },
+  "E-C08a.dc.html": {
+   "x": 8460,
+   "y": 30108,
+   "w": 390,
+   "h": 844,
+   "title": "C08a · Ficha · no se pudo cargar a la clienta"
+  },
+  "E-R10a.dc.html": {
+   "x": 8930,
+   "y": 30108,
+   "w": 390,
+   "h": 844,
+   "title": "R10a · Historial de clases · no se pudo cargar"
+  },
+  "E-D19a.dc.html": {
+   "x": 9400,
+   "y": 30108,
+   "w": 390,
+   "h": 844,
+   "title": "D19a · Factura del pago · pago anulado"
+  },
+  "E-D19b.dc.html": {
+   "x": 0,
+   "y": 31072,
+   "w": 390,
+   "h": 844,
+   "title": "D19b · Factura del pago · la clienta no pidió factura"
+  },
+  "E-D19c.dc.html": {
+   "x": 470,
+   "y": 31072,
+   "w": 390,
+   "h": 844,
+   "title": "D19c · Factura del pago · archivo rechazado"
+  },
+  "E-D19d.dc.html": {
+   "x": 940,
+   "y": 31072,
+   "w": 390,
+   "h": 844,
+   "title": "D19d · Factura del pago · no se pudieron abrir los archivos"
+  },
+  "E-D19e.dc.html": {
+   "x": 1410,
+   "y": 31072,
+   "w": 390,
+   "h": 844,
+   "title": "D19e · Factura del pago · actualiza la app para subir un PDF"
+  },
+  "E-D22a.dc.html": {
+   "x": 1880,
+   "y": 31072,
+   "w": 390,
+   "h": 844,
+   "title": "D22a · Factura del pago · no se pudo subir, con la foto elegida"
+  },
+  "E-D22b.dc.html": {
+   "x": 2350,
+   "y": 31072,
+   "w": 390,
+   "h": 844,
+   "title": "D22b · Factura del pago · el pago fue anulado mientras tanto"
+  },
+  "E-D22b2.dc.html": {
+   "x": 2820,
+   "y": 31072,
+   "w": 390,
+   "h": 844,
+   "title": "D22b2 · Factura del pago · el pago todavía no está confirmado"
+  },
+  "E-D22b3.dc.html": {
+   "x": 3290,
+   "y": 31072,
+   "w": 390,
+   "h": 844,
+   "title": "D22b3 · Factura del pago · la clienta no pidió factura"
+  },
+  "E-D27a.dc.html": {
+   "x": 3760,
+   "y": 31072,
+   "w": 390,
+   "h": 844,
+   "title": "D27a · Factura del pago · PDF subiendo al elegirlo"
+  },
+  "E-D27b.dc.html": {
+   "x": 4230,
+   "y": 31072,
+   "w": 390,
+   "h": 844,
+   "title": "D27b · Factura del pago · el PDF no se pudo subir al elegirlo"
+  },
+  "E-D28a.dc.html": {
+   "x": 4700,
+   "y": 31072,
+   "w": 390,
+   "h": 844,
+   "title": "D28a · Factura del pago · subiendo la factura"
+  },
+  "E-D29a.dc.html": {
+   "x": 5170,
+   "y": 31072,
+   "w": 390,
+   "h": 844,
+   "title": "D29a · Factura del pago · PDF en grande sin páginas"
+  },
+  "E-D21a.dc.html": {
+   "x": 5640,
+   "y": 31072,
+   "w": 390,
+   "h": 844,
+   "title": "D21a · Factura del pago · emitida en PDF"
+  },
+  "E-D21b.dc.html": {
+   "x": 6110,
+   "y": 31072,
+   "w": 390,
+   "h": 844,
+   "title": "D21b · Factura del pago · factura ampliada"
+  },
+  "E-D21c.dc.html": {
+   "x": 6580,
+   "y": 31072,
+   "w": 390,
+   "h": 844,
+   "title": "D21c · Factura del pago · ¿quitar la factura?"
+  },
+  "E-D21d.dc.html": {
+   "x": 7050,
+   "y": 31072,
+   "w": 390,
+   "h": 844,
+   "title": "D21d · Factura del pago · factura quitada"
+  },
+  "E-D21e.dc.html": {
+   "x": 7520,
+   "y": 31072,
+   "w": 390,
+   "h": 844,
+   "title": "D21e · Factura del pago · no se pudo quitar"
+  },
+  "E-D23a.dc.html": {
+   "x": 7990,
+   "y": 31072,
+   "w": 390,
+   "h": 844,
+   "title": "D23a · Ver la app como… · nadie a quien ver (dato de este tablero: nadie del equipo está activo)"
+  },
+  "E-D23b.dc.html": {
+   "x": 8460,
+   "y": 31072,
+   "w": 390,
+   "h": 844,
+   "title": "D23b · Ver la app como… · no se pudo empezar"
+  },
+  "E-D26a.dc.html": {
+   "x": 8930,
+   "y": 31072,
+   "w": 390,
+   "h": 844,
+   "title": "D26a · Viendo como Lorena (asistente) · franja y perfil de otro rol"
+  },
+  "E-D31a.dc.html": {
+   "x": 9400,
+   "y": 31072,
+   "w": 390,
+   "h": 844,
+   "title": "D31a · Sueldos del personal · todo al día (dato de este tablero: Ana y Gabriela cobraron hoy)"
+  },
+  "E-D32a.dc.html": {
+   "x": 0,
+   "y": 32036,
+   "w": 390,
+   "h": 844,
+   "title": "D32a · Pagar sueldo · asistente (dato de este tablero: octubre de Lorena sin pagar)"
+  },
+  "E-D32b.dc.html": {
+   "x": 470,
+   "y": 32036,
+   "w": 390,
+   "h": 844,
+   "title": "D32b · Pagar sueldo · instructora (dato de este tablero: octubre de Camila sin pagar)"
+  },
+  "E-D32c.dc.html": {
+   "x": 940,
+   "y": 32036,
+   "w": 390,
+   "h": 844,
+   "title": "D32c · Pagar sueldo · coordinadora, con su QR con problema"
+  },
+  "E-D32d.dc.html": {
+   "x": 1410,
+   "y": 32036,
+   "w": 390,
+   "h": 844,
+   "title": "D32d · Pagar sueldo · sin QR (dato de este tablero: Gabriela no subió su QR)"
+  },
+  "E-D32e.dc.html": {
+   "x": 1880,
+   "y": 32036,
+   "w": 390,
+   "h": 844,
+   "title": "D32e · Pagar sueldo · hoja del monto"
+  },
+  "E-D32f.dc.html": {
+   "x": 2350,
+   "y": 32036,
+   "w": 390,
+   "h": 844,
+   "title": "D32f · Pagar sueldo · monto en cero"
+  },
+  "E-D32g.dc.html": {
+   "x": 2820,
+   "y": 32036,
+   "w": 390,
+   "h": 844,
+   "title": "D32g · Pagar sueldo · hoja de la fecha"
+  },
+  "E-D32h.dc.html": {
+   "x": 3290,
+   "y": 32036,
+   "w": 390,
+   "h": 844,
+   "title": "D32h · Pagar sueldo · fecha futura"
+  },
+  "E-D32i.dc.html": {
+   "x": 3760,
+   "y": 32036,
+   "w": 390,
+   "h": 844,
+   "title": "D32i · Pagar sueldo · preparando la foto"
+  },
+  "E-D32j.dc.html": {
+   "x": 4230,
+   "y": 32036,
+   "w": 390,
+   "h": 844,
+   "title": "D32j · Pagar sueldo · subiendo el comprobante"
+  },
+  "E-D32k.dc.html": {
+   "x": 4700,
+   "y": 32036,
+   "w": 390,
+   "h": 844,
+   "title": "D32k · Pagar sueldo · no se pudo subir el comprobante"
+  },
+  "E-D32l.dc.html": {
+   "x": 5170,
+   "y": 32036,
+   "w": 390,
+   "h": 844,
+   "title": "D32l · Pagar sueldo · no se pudo marcar como pagado"
+  },
+  "E-D32l2.dc.html": {
+   "x": 5640,
+   "y": 32036,
+   "w": 390,
+   "h": 844,
+   "title": "D32l2 · Pagar sueldo · fecha futura"
+  },
+  "E-D32l3.dc.html": {
+   "x": 6110,
+   "y": 32036,
+   "w": 390,
+   "h": 844,
+   "title": "D32l3 · Pagar sueldo · monto o fecha por revisar"
+  },
+  "E-D32l4.dc.html": {
+   "x": 6580,
+   "y": 32036,
+   "w": 390,
+   "h": 844,
+   "title": "D32l4 · Pagar sueldo · su mes sigue abierto"
+  },
+  "E-D32l5.dc.html": {
+   "x": 7050,
+   "y": 32036,
+   "w": 390,
+   "h": 844,
+   "title": "D32l5 · Pagar sueldo · ya estaba pagado"
+  },
+  "E-D32m.dc.html": {
+   "x": 7520,
+   "y": 32036,
+   "w": 390,
+   "h": 844,
+   "title": "D32m · Pagar sueldo · ya no está por pagar"
+  },
+  "E-D32n.dc.html": {
+   "x": 7990,
+   "y": 32036,
+   "w": 390,
+   "h": 844,
+   "title": "D32n · Pagar sueldo · no se pudo cargar"
+  },
+  "E-D35.dc.html": {
+   "x": 8460,
+   "y": 32036,
+   "w": 390,
+   "h": 844,
+   "title": "D35 · Detalle del sueldo · evaluaciones de Gabriela"
+  },
+  "E-D36.dc.html": {
+   "x": 8930,
+   "y": 32036,
+   "w": 390,
+   "h": 844,
+   "title": "D36 · QR de cobro del personal · QR visible"
+  },
+  "E-D36a.dc.html": {
+   "x": 9400,
+   "y": 32036,
+   "w": 390,
+   "h": 844,
+   "title": "D36a · QR de cobro del personal · avisar un problema"
+  },
+  "E-D36b.dc.html": {
+   "x": 0,
+   "y": 33000,
+   "w": 390,
+   "h": 844,
+   "title": "D36b · QR de cobro del personal · no se pudo avisar"
+  },
+  "E-D36c.dc.html": {
+   "x": 470,
+   "y": 33000,
+   "w": 390,
+   "h": 844,
+   "title": "D36c · QR de cobro del personal · problema avisado"
+  },
+  "E-D36d.dc.html": {
+   "x": 940,
+   "y": 33000,
+   "w": 390,
+   "h": 844,
+   "title": "D36d · QR de cobro del personal · sin QR (dato de este tablero: Gabriela no subió su QR)"
+  },
+  "E-D36e.dc.html": {
+   "x": 1410,
+   "y": 33000,
+   "w": 390,
+   "h": 844,
+   "title": "D36e · QR de cobro del personal · no se pudo cargar"
+  },
+  "E-D37.dc.html": {
+   "x": 1880,
+   "y": 33000,
+   "w": 390,
+   "h": 844,
+   "title": "D37 · Fallas de equipos · resueltas, ninguna todavía (Norte)"
+  },
+  "E-D37a.dc.html": {
+   "x": 2350,
+   "y": 33000,
+   "w": 390,
+   "h": 844,
+   "title": "D37a · Fallas de equipos · sucursal abierta con sus fallas"
+  },
+  "E-D37b.dc.html": {
+   "x": 2820,
+   "y": 33000,
+   "w": 390,
+   "h": 844,
+   "title": "D37b · Fallas de equipos · una sola sucursal (dato de este tablero: el estudio tiene una sucursal)"
+  },
+  "E-D38.dc.html": {
+   "x": 3290,
+   "y": 33000,
+   "w": 390,
+   "h": 844,
+   "title": "D38 · Falla · por cantidad, sin quedar fuera de servicio (dato de este tablero: una falla de Balones abierta en Achumani)"
+  },
+  "E-D38a.dc.html": {
+   "x": 3760,
+   "y": 33000,
+   "w": 390,
+   "h": 844,
+   "title": "D38a · Falla · ¿marcar resuelta? (por cantidad) (dato de este tablero: una falla de Balones abierta en Achumani)"
+  },
+  "E-D38b.dc.html": {
+   "x": 4230,
+   "y": 33000,
+   "w": 390,
+   "h": 844,
+   "title": "D38b · Falla · no se pudo marcar resuelta (dato de este tablero: una falla de Balones abierta en Achumani)"
+  },
+  "E-F29a.dc.html": {
+   "x": 4700,
+   "y": 33000,
+   "w": 390,
+   "h": 844,
+   "title": "F29a · Perfil · sin biometría en el celular: «Ajustes» con dos filas"
+  },
+  "E-F01j.dc.html": {
+   "x": 5170,
+   "y": 33000,
+   "w": 390,
+   "h": 844,
+   "title": "F01j · Perfil · instructora sin código de referido: «Tus pagos» con dos filas (Andrea Suárez)"
+  },
+  "E-F01a.dc.html": {
+   "x": 5640,
+   "y": 33000,
+   "w": 390,
+   "h": 844,
+   "title": "F01a · Perfil · con foto: «Cambiar foto» y «Quitar foto» (dato de este tablero: Daniela ya tiene foto)"
+  },
+  "E-F01b.dc.html": {
+   "x": 6110,
+   "y": 33000,
+   "w": 390,
+   "h": 844,
+   "title": "F01b · Perfil · subiendo la foto nueva"
+  },
+  "E-F01c.dc.html": {
+   "x": 6580,
+   "y": 33000,
+   "w": 390,
+   "h": 844,
+   "title": "F01c · Perfil · no se pudo subir la foto"
+  },
+  "E-F01d.dc.html": {
+   "x": 7050,
+   "y": 33000,
+   "w": 390,
+   "h": 844,
+   "title": "F01d · Perfil · quitando la foto (dato de este tablero: Daniela ya tiene foto)"
+  },
+  "E-F01e.dc.html": {
+   "x": 7520,
+   "y": 33000,
+   "w": 390,
+   "h": 844,
+   "title": "F01e · Perfil · no se pudo quitar la foto (dato de este tablero: Daniela ya tiene foto)"
+  },
+  "E-F01f.dc.html": {
+   "x": 7990,
+   "y": 33000,
+   "w": 390,
+   "h": 844,
+   "title": "F01f · Perfil · «Entrar con huella» apagado (Android)"
+  },
+  "E-F01g.dc.html": {
+   "x": 8460,
+   "y": 33000,
+   "w": 390,
+   "h": 844,
+   "title": "F01g · Perfil · «Entrar con huella» encendido (Android)"
+  },
+  "E-F01h.dc.html": {
+   "x": 8930,
+   "y": 33000,
+   "w": 390,
+   "h": 844,
+   "title": "F01h · Perfil · aviso «Face ID no está disponible»"
+  },
+  "E-F01i.dc.html": {
+   "x": 9400,
+   "y": 33000,
+   "w": 390,
+   "h": 844,
+   "title": "F01i · Perfil · aviso «Tu huella no está disponible» (Android)"
+  },
+  "E-F07a.dc.html": {
+   "x": 0,
+   "y": 33964,
+   "w": 390,
+   "h": 844,
+   "title": "F07a · Notificaciones (administradora) · desplazado: ya revisados, decididos hoy y retirado por la clienta"
+  },
+  "E-F07b.dc.html": {
+   "x": 470,
+   "y": 33964,
+   "w": 390,
+   "h": 844,
+   "title": "F07b · Notificaciones (administradora) · otras etiquetas de grupo (dato de este tablero: avisos sin detalle de revisión)"
+  },
+  "E-F06d.dc.html": {
+   "x": 940,
+   "y": 33964,
+   "w": 390,
+   "h": 844,
+   "title": "F06d · Notificaciones (nutricionista) · grupos de evaluaciones"
+  },
+  "E-F15a.dc.html": {
+   "x": 1410,
+   "y": 33964,
+   "w": 390,
+   "h": 844,
+   "title": "F15a · Notificaciones · borrada, con «Deshacer»"
+  },
+  "E-F06a.dc.html": {
+   "x": 1880,
+   "y": 33964,
+   "w": 390,
+   "h": 844,
+   "title": "F06a · Notificaciones · permiso desactivado: tarjeta sobre la lista"
+  },
+  "E-F06b.dc.html": {
+   "x": 2350,
+   "y": 33964,
+   "w": 390,
+   "h": 844,
+   "title": "F06b · Notificaciones · grupo «3 clases asignadas» abierto"
+  },
+  "E-F06c.dc.html": {
+   "x": 2820,
+   "y": 33964,
+   "w": 390,
+   "h": 844,
+   "title": "F06c · Notificaciones · todo leído, tras «Marcar todo leído»"
+  },
+  "E-F08a.dc.html": {
+   "x": 3290,
+   "y": 33964,
+   "w": 390,
+   "h": 844,
+   "title": "F08a · Notificaciones · vacías, rol sin agenda (coordinadora; dato de este tablero: sin avisos)"
+  },
+  "E-F09c.dc.html": {
+   "x": 3760,
+   "y": 33964,
+   "w": 390,
+   "h": 844,
+   "title": "F09c · Cambiar contraseña · la nueva tiene menos de 8 caracteres"
+  },
+  "E-F09a.dc.html": {
+   "x": 4230,
+   "y": 33964,
+   "w": 390,
+   "h": 844,
+   "title": "F09a · Cambiar contraseña · las contraseñas no coinciden"
+  },
+  "E-F09b.dc.html": {
+   "x": 4700,
+   "y": 33964,
+   "w": 390,
+   "h": 844,
+   "title": "F09b · Cambiar contraseña · no pudimos cambiar la contraseña"
+  },
+  "E-F11a.dc.html": {
+   "x": 5170,
+   "y": 33964,
+   "w": 390,
+   "h": 844,
+   "title": "F11a · Envíanos tu opinión · al llegar, sin tipo ni comentario"
+  },
+  "E-F11b.dc.html": {
+   "x": 5640,
+   "y": 33964,
+   "w": 390,
+   "h": 844,
+   "title": "F11b · Envíanos tu opinión · falta el tipo"
+  },
+  "E-F11c.dc.html": {
+   "x": 6110,
+   "y": 33964,
+   "w": 390,
+   "h": 844,
+   "title": "F11c · Envíanos tu opinión · comentario demasiado corto"
+  },
+  "E-F11d.dc.html": {
+   "x": 6580,
+   "y": 33964,
+   "w": 390,
+   "h": 844,
+   "title": "F11d · Envíanos tu opinión · no pudimos enviar tu comentario"
+  },
+  "E-F11e.dc.html": {
+   "x": 7050,
+   "y": 33964,
+   "w": 390,
+   "h": 844,
+   "title": "F11e · Envíanos tu opinión · límite del día"
+  },
+  "E-F13a.dc.html": {
+   "x": 7520,
+   "y": 33964,
+   "w": 390,
+   "h": 844,
+   "title": "F13a · Tu código de referido · no se pudo cargar"
+  },
+  "E-F13b.dc.html": {
+   "x": 7990,
+   "y": 33964,
+   "w": 390,
+   "h": 844,
+   "title": "F13b · Tu código de referido · aviso «Código copiado»"
+  },
+  "E-F13c.dc.html": {
+   "x": 8460,
+   "y": 33964,
+   "w": 390,
+   "h": 844,
+   "title": "F13c · Tu código de referido · cambiado hace menos de 30 días (dato de este tablero: lo cambió el sáb 21 nov)"
+  },
+  "E-F14b.dc.html": {
+   "x": 8930,
+   "y": 33964,
+   "w": 390,
+   "h": 844,
+   "title": "F14b · Hoja «¿Cambiar tu código?» · confirmar"
+  },
+  "E-F14a.dc.html": {
+   "x": 9400,
+   "y": 33964,
+   "w": 390,
+   "h": 844,
+   "title": "F14a · Hoja «Editar tu código» · ya está en uso"
+  },
+  "E-F14c.dc.html": {
+   "x": 0,
+   "y": 34928,
+   "w": 390,
+   "h": 844,
+   "title": "F14c · Hoja «Editar tu código» · no permitido"
+  },
+  "E-F14d.dc.html": {
+   "x": 470,
+   "y": 34928,
+   "w": 390,
+   "h": 844,
+   "title": "F14d · Hoja «Editar tu código» · es tu código actual (al abrirla)"
+  },
+  "E-F14e.dc.html": {
+   "x": 940,
+   "y": 34928,
+   "w": 390,
+   "h": 844,
+   "title": "F14e · Hoja «Editar tu código» · demasiado corto"
+  },
+  "E-F14f.dc.html": {
+   "x": 1410,
+   "y": 34928,
+   "w": 390,
+   "h": 844,
+   "title": "F14f · Hoja «Editar tu código» · el servidor lo rechazó: cambiado hace poco"
+  },
+  "E-F14h.dc.html": {
+   "x": 1880,
+   "y": 34928,
+   "w": 390,
+   "h": 844,
+   "title": "F14h · Hoja «Editar tu código» · error al guardar"
+  },
+  "E-F14g.dc.html": {
+   "x": 2350,
+   "y": 34928,
+   "w": 390,
+   "h": 844,
+   "title": "F14g · Tu código de referido · aviso «Código actualizado»"
+  },
+  "E-F18c.dc.html": {
+   "x": 2820,
+   "y": 34928,
+   "w": 390,
+   "h": 844,
+   "title": "F18c · Comentarios · «Revisados» abierta: el conteo pasa a ella"
+  },
+  "E-F18a.dc.html": {
+   "x": 3290,
+   "y": 34928,
+   "w": 390,
+   "h": 844,
+   "title": "F18a · Comentarios · pestaña vacía (Nuevos con el filtro «Otro»)"
+  },
+  "E-F18b.dc.html": {
+   "x": 3760,
+   "y": 34928,
+   "w": 390,
+   "h": 844,
+   "title": "F18b · Comentarios · más de 50: «Ver más comentarios» al final (dato de este tablero: 64 resueltos)"
+  },
+  "E-F25a.dc.html": {
+   "x": 4230,
+   "y": 34928,
+   "w": 390,
+   "h": 844,
+   "title": "F25a · Comentarios · hoja Filtrar con el conteo aún cargando"
+  },
+  "E-F19a.dc.html": {
+   "x": 4700,
+   "y": 34928,
+   "w": 390,
+   "h": 844,
+   "title": "F19a · Comentario · guardado"
+  },
+  "E-F19b.dc.html": {
+   "x": 5170,
+   "y": 34928,
+   "w": 390,
+   "h": 844,
+   "title": "F19b · Comentario · no se pudo guardar"
+  },
+  "E-F19c.dc.html": {
+   "x": 5640,
+   "y": 34928,
+   "w": 390,
+   "h": 844,
+   "title": "F19c · Comentario · desde la app del personal (Android)"
+  },
+  "E-F19d.dc.html": {
+   "x": 6110,
+   "y": 34928,
+   "w": 390,
+   "h": 844,
+   "title": "F19d · Comentario · no se pudo cargar"
+  },
+  "E-D26b.dc.html": {
+   "x": 6580,
+   "y": 34928,
+   "w": 390,
+   "h": 844,
+   "title": "D26b · Viendo como Gabriela (nutricionista) · franja y su perfil"
+  },
+  "E-D26c.dc.html": {
+   "x": 7050,
+   "y": 34928,
+   "w": 390,
+   "h": 844,
+   "title": "D26c · Viendo como Ana (coordinadora) · franja y su perfil"
+  },
+  "E-D37c.dc.html": {
+   "x": 7520,
+   "y": 34928,
+   "w": 390,
+   "h": 844,
+   "title": "D37c · Fallas de equipos · sucursal abierta con tres sucursales (dato de este tablero: Centro, y una falla en Norte)"
+  },
+  "E-M04a.dc.html": {
+   "x": 7990,
+   "y": 34928,
+   "w": 390,
+   "h": 844,
+   "title": "M04a · Mis pagos · vacío (coordinadora): sin botón de agenda, con la fila del QR (dato de este tablero: una coordinadora nueva, sin pagos ni QR)"
+  },
+  "E-M01a.dc.html": {
+   "x": 8460,
+   "y": 34928,
+   "w": 390,
+   "h": 844,
+   "title": "M01a · Mis pagos · periodo terminado, esperando aprobación (dato de este tablero: administración liquidó a Andrea Suárez del dom 1 nov al mar 17 nov)"
+  },
+  "E-M01b.dc.html": {
+   "x": 8930,
+   "y": 34928,
+   "w": 390,
+   "h": 844,
+   "title": "M01b · Mis pagos · periodo terminado, aún no llega el día de aprobación (dato de este tablero: la liquidación de Ana cerró el mar 24 nov y su octubre se pagó el jue 26 nov)"
+  },
+  "E-M01c.dc.html": {
+   "x": 9400,
+   "y": 34928,
+   "w": 390,
+   "h": 844,
+   "title": "M01c · Mis pagos · varias liquidaciones aprobadas sin pagar (dato de este tablero: el septiembre de Ana tampoco se pagó)"
+  },
+  "E-M01d.dc.html": {
+   "x": 0,
+   "y": 35892,
+   "w": 390,
+   "h": 844,
+   "title": "M01d · Mis pagos · último pago con comprobante: «Ver comprobante» en la tarjeta (dato de este tablero: Andrea, liquidada del dom 1 nov al mar 17 nov, cobró el mié 18 nov)"
+  },
+  "E-M01e.dc.html": {
+   "x": 470,
+   "y": 35892,
+   "w": 390,
+   "h": 844,
+   "title": "M01e · Mis pagos · último pago sin liquidación (dato de este tablero: como M01d, más un pago a mano de Bs 150,50 el jue 26 nov)"
+  },
+  "E-M01f.dc.html": {
+   "x": 940,
+   "y": 35892,
+   "w": 390,
+   "h": 844,
+   "title": "M01f · Mis pagos · periodo abierto de la nutricionista (dato de este tablero: el octubre de Gabriela se pagó el jue 26 nov)"
+  },
+  "E-M01g.dc.html": {
+   "x": 1410,
+   "y": 35892,
+   "w": 390,
+   "h": 844,
+   "title": "M01g · Mis pagos · pagos sin ninguna liquidación: lista «Pagos» (dato de este tablero: a Lorena le pagaron a mano, sin liquidaciones)"
+  },
+  "E-M01h.dc.html": {
+   "x": 1880,
+   "y": 35892,
+   "w": 390,
+   "h": 844,
+   "title": "M01h · Mis pagos · fila pagada cuyo pago ya no está en la lista: «Pagado» (dato de este tablero: el pago de septiembre de Daniela se anuló después)"
+  },
+  "E-M01i.dc.html": {
+   "x": 2350,
+   "y": 35892,
+   "w": 390,
+   "h": 844,
+   "title": "M01i · Mis pagos · comprobante abierto (dato de este tablero: como M01d)"
+  },
+  "E-M01j.dc.html": {
+   "x": 2820,
+   "y": 35892,
+   "w": 390,
+   "h": 844,
+   "title": "M01j · Mis pagos · no se pudo mostrar el comprobante (dato de este tablero: como M01d)"
+  },
+  "E-M06a.dc.html": {
+   "x": 3290,
+   "y": 35892,
+   "w": 390,
+   "h": 844,
+   "title": "M06a · Liquidación · periodo en curso, con su día de aprobación (noviembre de Ana Méndez)"
+  },
+  "E-M06b.dc.html": {
+   "x": 3760,
+   "y": 35892,
+   "w": 390,
+   "h": 844,
+   "title": "M06b · Liquidación · cerrada, sin aprobar (dato de este tablero: administración liquidó a Andrea Suárez del dom 1 nov al mar 17 nov)"
+  },
+  "E-M06c.dc.html": {
+   "x": 4230,
+   "y": 35892,
+   "w": 390,
+   "h": 844,
+   "title": "M06c · Liquidación · aprobada, sin pagar · nutricionista: «Evaluaciones» y su pista (octubre de Gabriela Rojas)"
+  },
+  "E-M06d.dc.html": {
+   "x": 4700,
+   "y": 35892,
+   "w": 390,
+   "h": 844,
+   "title": "M06d · Liquidación · pagada por un monto distinto del total (dato de este tablero: administración liquidó a Andrea Suárez del dom 1 nov al mar 17 nov; le pagaron Bs 1.250 el mié 18 nov)"
+  },
+  "E-M06e.dc.html": {
+   "x": 5170,
+   "y": 35892,
+   "w": 390,
+   "h": 844,
+   "title": "M06e · Liquidación · coordinadora: base, clientas nuevas y bono, sin pista (octubre de Ana Méndez)"
+  },
+  "E-M06f.dc.html": {
+   "x": 5640,
+   "y": 35892,
+   "w": 390,
+   "h": 844,
+   "title": "M06f · Liquidación · asistente: sueldo mensual, un solo concepto sin pista (octubre de Lorena Choque)"
+  },
+  "E-M06g.dc.html": {
+   "x": 6110,
+   "y": 35892,
+   "w": 390,
+   "h": 844,
+   "title": "M06g · Liquidación · concepto de un tipo que la app no conoce: «Otros» (dato de este tablero: Lorena tiene Bs 120 de horas extra en noviembre)"
+  },
+  "E-M06h.dc.html": {
+   "x": 6580,
+   "y": 35892,
+   "w": 390,
+   "h": 844,
+   "title": "M06h · Liquidación · ya no está (dato de este tablero: administración volvió a calcular la liquidación que Daniela abrió)"
+  },
+  "E-M06i.dc.html": {
+   "x": 7050,
+   "y": 35892,
+   "w": 390,
+   "h": 844,
+   "title": "M06i · Liquidación · no se pudo cargar (Daniela)"
+  },
+  "E-M07a.dc.html": {
+   "x": 7520,
+   "y": 35892,
+   "w": 390,
+   "h": 844,
+   "title": "M07a · Liquidación · un concepto: líneas sin fecha unidas en una fila (dato de este tablero: administración liquidó a Andrea Suárez del dom 1 nov al mar 17 nov, con líneas que no dicen su clase)"
+  },
+  "E-M07b.dc.html": {
+   "x": 7990,
+   "y": 35892,
+   "w": 390,
+   "h": 844,
+   "title": "M07b · Liquidación · un concepto: comisiones, una fila por clienta (dato de este tablero: administración liquidó a Andrea Suárez del dom 1 nov al mar 17 nov)"
+  },
+  "E-M07c.dc.html": {
+   "x": 8460,
+   "y": 35892,
+   "w": 390,
+   "h": 844,
+   "title": "M07c · Liquidación · un concepto: clase con clientas extra (dato de este tablero: la tarifa de Camila Rojas paga 4 clientas por clase y Bs 10 por cada extra)"
+  },
+  "E-M08a.dc.html": {
+   "x": 8930,
+   "y": 35892,
+   "w": 390,
+   "h": 844,
+   "title": "M08a · Mi QR de cobro · problema avisado sin motivo (dato de este tablero: administración no escribió el motivo del QR de Ana)"
+  },
+  "E-M09a.dc.html": {
+   "x": 9400,
+   "y": 35892,
+   "w": 390,
+   "h": 844,
+   "title": "M09a · Mi QR de cobro · aviso breve tras guardar (dato de este tablero: la instructora nueva de M04 acaba de subir su QR)"
+  },
+  "E-M09b.dc.html": {
+   "x": 0,
+   "y": 36856,
+   "w": 390,
+   "h": 844,
+   "title": "M09b · Mi QR de cobro · QR ampliado a pantalla completa (Daniela)"
+  },
+  "E-M09c.dc.html": {
+   "x": 470,
+   "y": 36856,
+   "w": 390,
+   "h": 844,
+   "title": "M09c · Mi QR de cobro · no se pudo cargar"
+  },
+  "E-M10a.dc.html": {
+   "x": 940,
+   "y": 36856,
+   "w": 390,
+   "h": 844,
+   "title": "M10a · Mi QR de cobro · no se pudo guardar (dato de este tablero: la instructora nueva de M04)"
+  },
+  "E-M11a.dc.html": {
+   "x": 1410,
+   "y": 36856,
+   "w": 390,
+   "h": 844,
+   "title": "M11a · Mi QR de cobro · preparando la foto elegida (dato de este tablero: la instructora nueva de M04)"
   }
  },
  "order": [
@@ -2395,7 +3599,179 @@
   "E-H01b.dc.html",
   "E-H04a.dc.html",
   "E-H05a.dc.html",
-  "E-R12c.dc.html"
+  "E-R12c.dc.html",
+  "E-D01a.dc.html",
+  "E-D01b.dc.html",
+  "E-D01c.dc.html",
+  "E-D01d.dc.html",
+  "E-D01e.dc.html",
+  "E-D17a.dc.html",
+  "E-D04a.dc.html",
+  "E-D04b.dc.html",
+  "E-D04c.dc.html",
+  "E-D04d.dc.html",
+  "E-D04e.dc.html",
+  "E-D04f.dc.html",
+  "E-D04g.dc.html",
+  "E-D05a.dc.html",
+  "E-D06a.dc.html",
+  "E-D06b.dc.html",
+  "E-D10a.dc.html",
+  "E-D10b.dc.html",
+  "E-D09a.dc.html",
+  "E-D09b.dc.html",
+  "E-D09b2.dc.html",
+  "E-D09b3.dc.html",
+  "E-D09c.dc.html",
+  "E-D11a.dc.html",
+  "E-D11b.dc.html",
+  "E-D12a.dc.html",
+  "E-D12b.dc.html",
+  "E-D12c.dc.html",
+  "E-D12d.dc.html",
+  "E-D12e.dc.html",
+  "E-D13a.dc.html",
+  "E-D13b.dc.html",
+  "E-D13c.dc.html",
+  "E-D14a.dc.html",
+  "E-D14b.dc.html",
+  "E-D14c.dc.html",
+  "E-D14d.dc.html",
+  "E-D15a.dc.html",
+  "E-D15b.dc.html",
+  "E-C08a.dc.html",
+  "E-R10a.dc.html",
+  "E-D19a.dc.html",
+  "E-D19b.dc.html",
+  "E-D19c.dc.html",
+  "E-D19d.dc.html",
+  "E-D19e.dc.html",
+  "E-D22a.dc.html",
+  "E-D22b.dc.html",
+  "E-D22b2.dc.html",
+  "E-D22b3.dc.html",
+  "E-D27a.dc.html",
+  "E-D27b.dc.html",
+  "E-D28a.dc.html",
+  "E-D29a.dc.html",
+  "E-D21a.dc.html",
+  "E-D21b.dc.html",
+  "E-D21c.dc.html",
+  "E-D21d.dc.html",
+  "E-D21e.dc.html",
+  "E-D23a.dc.html",
+  "E-D23b.dc.html",
+  "E-D26a.dc.html",
+  "E-D31a.dc.html",
+  "E-D32a.dc.html",
+  "E-D32b.dc.html",
+  "E-D32c.dc.html",
+  "E-D32d.dc.html",
+  "E-D32e.dc.html",
+  "E-D32f.dc.html",
+  "E-D32g.dc.html",
+  "E-D32h.dc.html",
+  "E-D32i.dc.html",
+  "E-D32j.dc.html",
+  "E-D32k.dc.html",
+  "E-D32l.dc.html",
+  "E-D32l2.dc.html",
+  "E-D32l3.dc.html",
+  "E-D32l4.dc.html",
+  "E-D32l5.dc.html",
+  "E-D32m.dc.html",
+  "E-D32n.dc.html",
+  "E-D35.dc.html",
+  "E-D36.dc.html",
+  "E-D36a.dc.html",
+  "E-D36b.dc.html",
+  "E-D36c.dc.html",
+  "E-D36d.dc.html",
+  "E-D36e.dc.html",
+  "E-D37.dc.html",
+  "E-D37a.dc.html",
+  "E-D37b.dc.html",
+  "E-D38.dc.html",
+  "E-D38a.dc.html",
+  "E-D38b.dc.html",
+  "E-F29a.dc.html",
+  "E-F01j.dc.html",
+  "E-F01a.dc.html",
+  "E-F01b.dc.html",
+  "E-F01c.dc.html",
+  "E-F01d.dc.html",
+  "E-F01e.dc.html",
+  "E-F01f.dc.html",
+  "E-F01g.dc.html",
+  "E-F01h.dc.html",
+  "E-F01i.dc.html",
+  "E-F07a.dc.html",
+  "E-F07b.dc.html",
+  "E-F06d.dc.html",
+  "E-F15a.dc.html",
+  "E-F06a.dc.html",
+  "E-F06b.dc.html",
+  "E-F06c.dc.html",
+  "E-F08a.dc.html",
+  "E-F09c.dc.html",
+  "E-F09a.dc.html",
+  "E-F09b.dc.html",
+  "E-F11a.dc.html",
+  "E-F11b.dc.html",
+  "E-F11c.dc.html",
+  "E-F11d.dc.html",
+  "E-F11e.dc.html",
+  "E-F13a.dc.html",
+  "E-F13b.dc.html",
+  "E-F13c.dc.html",
+  "E-F14b.dc.html",
+  "E-F14a.dc.html",
+  "E-F14c.dc.html",
+  "E-F14d.dc.html",
+  "E-F14e.dc.html",
+  "E-F14f.dc.html",
+  "E-F14h.dc.html",
+  "E-F14g.dc.html",
+  "E-F18c.dc.html",
+  "E-F18a.dc.html",
+  "E-F18b.dc.html",
+  "E-F25a.dc.html",
+  "E-F19a.dc.html",
+  "E-F19b.dc.html",
+  "E-F19c.dc.html",
+  "E-F19d.dc.html",
+  "E-D26b.dc.html",
+  "E-D26c.dc.html",
+  "E-D37c.dc.html",
+  "E-M04a.dc.html",
+  "E-M01a.dc.html",
+  "E-M01b.dc.html",
+  "E-M01c.dc.html",
+  "E-M01d.dc.html",
+  "E-M01e.dc.html",
+  "E-M01f.dc.html",
+  "E-M01g.dc.html",
+  "E-M01h.dc.html",
+  "E-M01i.dc.html",
+  "E-M01j.dc.html",
+  "E-M06a.dc.html",
+  "E-M06b.dc.html",
+  "E-M06c.dc.html",
+  "E-M06d.dc.html",
+  "E-M06e.dc.html",
+  "E-M06f.dc.html",
+  "E-M06g.dc.html",
+  "E-M06h.dc.html",
+  "E-M06i.dc.html",
+  "E-M07a.dc.html",
+  "E-M07b.dc.html",
+  "E-M07c.dc.html",
+  "E-M08a.dc.html",
+  "E-M09a.dc.html",
+  "E-M09b.dc.html",
+  "E-M09c.dc.html",
+  "E-M10a.dc.html",
+  "E-M11a.dc.html"
  ],
  "notes": {
   "t0": {
