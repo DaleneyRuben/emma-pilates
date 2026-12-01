@@ -47,7 +47,7 @@ const avance = (pct = 60) => h('span', 'display:flex;align-items:center;gap:8px'
 // PersonRow: her initials, her name, «NIT … · plan» (or «subida por …»), the amount, the arrow.
 const persona = (ini, name, sub, amount, href = N.factura) => ({ initials: ini, title: name, sub, amount, href });
 const POR_SUBIR = [persona('VQ', 'Valeria Quiroga', 'NIT 6034521 · Paquete de 12 clases', 'Bs 697'), persona('LG', 'Lorena Gutiérrez', 'NIT 7012453 · Paquete de 8 clases', 'Bs 476'),
-  persona('IA', 'Isabel Arce', 'NIT 5120988 · Paquete de 8 clases', 'Bs 476'), persona('LF', 'Lucía Fernández', 'NIT 4387219 · Paquete de 12 clases', 'Bs 697')];
+  persona('IA', 'Isabel Arce', 'NIT 5120988 · Paquete de 8 clases', 'Bs 476'), persona('SM', 'Silvia Mamani', 'NIT 4387219 · Paquete de 12 clases', 'Bs 697')];
 const SUBIDAS = [persona('MP', 'Mariana Peña', 'NIT 3891245 · subida por Ana', 'Bs 476', 'E-D21a.dc.html'), persona('SG', 'Sofía Guzmán', 'NIT 4512367 · subida por Patricia', 'Bs 1.862', 'E-D21a.dc.html')];
 // facturas(tab, body, count) — the list from Hoy's «Facturas por subir»: the tab bar stays on Pagos.
 const facturas = (tab, body, count = 4) => screen({ tabs: A.tabs, on: 0, gap: 12, body: [P.title('Facturas', { back: 'Hoy', href: N.hoy }), P.seg([`Por subir · ${count}`, 'Subidas'], tab, [N.facturas, N.subidas]), ...body] });

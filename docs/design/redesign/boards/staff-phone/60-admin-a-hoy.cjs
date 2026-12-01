@@ -8,7 +8,7 @@ const { X, N, P, hoy, total, toast, alDia, vacio, TODO_AL_DIA } = A;
 const board = X.board('Administradora · Hoy y pagos');
 
 // A day with nothing pending: «Todo al día» in the main card's place, every tile and the invoices row «Al día». The data are this
-// board's own: no payment, salary, fault, freeze or invoice is waiting; Achumani's box was closed at 09:32 (E-S07), so it reads «Al
+// board's own: no payment, salary, fault, freeze or invoice is waiting; Achumani's and Norte's boxes were both closed, so it reads «Al
 // día» with what the payments expected; no notification is unread.
 const todoAlDia = hoy({ bell: '', lead: alDia('No hay pagos por confirmar'), day: TODO_AL_DIA });
 
@@ -31,12 +31,12 @@ const subidasVacia = X.screen({ tabs: A.tabs, on: 0, gap: 12, body: [P.title('Fa
   vacio({ fig: 'side.png', size: 148, pad: '28px 8px', title: 'Sin facturas', text: 'Todavía no se subió ninguna.' })] });
 
 module.exports = [
-  board('E-D01a.dc.html', 'D01a · Hoy · todo al día (datos de este tablero: un día sin pendientes)', todoAlDia, ['EP-C-1']),
+  board('E-D01a.dc.html', 'D01a · Hoy · todo al día (datos de este tablero: un día sin pendientes y las dos sucursales ya cerraron su caja)', todoAlDia, ['EP-C-1']),
   board('E-D01b.dc.html', 'D01b · Hoy · pago confirmado', confirmado, ['EP-C-2']),
   board('E-D01c.dc.html', 'D01c · Hoy · pago rechazado', rechazado, ['EP-C-3']),
   board('E-D03.dc.html', 'D03 · Hoy · plan siguiente programado', siguiente, ['EP-C-4']),
   board('E-D01d.dc.html', 'D01d · Hoy · dejaste de ver la app como Daniela', salir, ['EP-C-5']),
   board('E-D01e.dc.html', 'D01e · Hoy · terminó el tiempo de ver la app como Daniela', tiempo, ['EP-C-6']),
   board('E-D02.dc.html', 'D02 · Pagos pendientes · todo al día', pagosAlDia, ['EP-C-8']),
-  board('E-D17a.dc.html', 'D17a · Facturas · subidas, todavía ninguna', subidasVacia, ['EP-C-42']),
+  board('E-D17a.dc.html', 'D17a · Facturas · subidas, todavía ninguna (dato de este tablero: todavía no se subió ninguna)', subidasVacia, ['EP-C-42']),
 ];

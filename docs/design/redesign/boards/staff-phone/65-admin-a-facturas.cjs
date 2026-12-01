@@ -55,5 +55,7 @@ module.exports = [
   board(N.fuente, 'D20 · Factura del pago · de dónde sale el archivo', porEmitir({ over: fuentes })),
   board('E-D22.dc.html', 'D22 · Factura del pago · no se pudo subir (PDF elegido)', falloEnvio('pdf')),
   board('E-D22a.dc.html', 'D22a · Factura del pago · no se pudo subir, con la foto elegida', falloEnvio('foto'), ['EP-C-47']),
-  board('E-D22b.dc.html', 'D22b · Factura del pago · el pago cambió mientras tanto (uno de tres textos)', cambio, ['EP-C-52']),
+  board('E-D22b.dc.html', 'D22b · Factura del pago · el pago fue anulado mientras tanto', cambio, ['EP-C-52']),
+  board('E-D22b2.dc.html', 'D22b2 · Factura del pago · el pago todavía no está confirmado', factura(V, { body: elegido('pdf'), failure: 'Este pago todavía no está confirmado.', picked: true }), ['EP-C-52']),
+  board('E-D22b3.dc.html', 'D22b3 · Factura del pago · la clienta no pidió factura', factura(V, { body: elegido('pdf'), failure: 'La clienta no pidió factura en este pago.', picked: true }), ['EP-C-52']),
 ];

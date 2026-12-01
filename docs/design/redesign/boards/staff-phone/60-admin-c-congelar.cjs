@@ -27,7 +27,7 @@ const rechazado = revision({ who: ['RV', 'Rocío Vargas', 'Pidió congelar del l
   decided: 'Rechazada por Patricia Quispe el sáb 21 nov a las 10:15' });
 // Lucía Fernández withdrew hers on Thursday: her end stays where it was.
 const retirado = revision({ who: ['LF', 'Lucía Fernández', 'Pidió congelar del mar 1 al jue 3 dic (3 días)'], facts: [['Plan', 'Trimestral 36 clases'], ['Vence', 'lun 1 feb'], ['Motivo', 'Viaje de trabajo']],
-  decided: 'Retirada por la clienta el jue 26 nov a las 18:05' });
+  decided: 'Retirada por la clienta el jue 26 nov a las 19:40' });
 
 // --- Revisar congelamiento · errors -------------------------------------------------------------------------------------------------
 // «Aprobar» refused because the freeze already started. Valeria asks for 14–20 Dec; this board alone has her ask from yesterday.
@@ -52,7 +52,9 @@ module.exports = [
   board('E-D10a.dc.html', 'D10a · Revisar congelamiento · rechazado, con su motivo (el vencimiento no se mueve)', rechazado, ['EP-C-20', 'EP-C-22']),
   board('E-D10b.dc.html', 'D10b · Revisar congelamiento · retirado por la clienta (el vencimiento no se mueve)', retirado, ['EP-C-21', 'EP-C-22']),
   board('E-D09a.dc.html', 'D09a · Revisar congelamiento · ya empezó (dato de este tablero: pide desde el jue 26 nov)', yaEmpezo, ['EP-C-23']),
-  board('E-D09b.dc.html', 'D09b · Revisar congelamiento · ya fue decidido (uno de tres textos)', yaDecidido, ['EP-C-24']),
+  board('E-D09b.dc.html', 'D09b · Revisar congelamiento · ya fue decidido', yaDecidido, ['EP-C-24']),
+  board('E-D09b2.dc.html', 'D09b2 · Revisar congelamiento · no puedes decidir un congelamiento', revision({ who: VALERIA, facts: VALERIA_DATOS, error: 'No puedes decidir un congelamiento.' }), ['EP-C-24']),
+  board('E-D09b3.dc.html', 'D09b3 · Revisar congelamiento · no se pudo guardar la decisión', revision({ who: VALERIA, facts: VALERIA_DATOS, error: 'No pudimos guardar la decisión.' }), ['EP-C-24']),
   board('E-D09c.dc.html', 'D09c · Revisar congelamiento · no se pudo cargar', errorCarga, ['EP-C-171']),
   board('E-D11.dc.html', 'D11 · Rechazar congelamiento · otro motivo, con mensaje', conMensaje),
   board('E-D11a.dc.html', 'D11a · Rechazar congelamiento · sin motivo elegido', sinMotivo, ['EP-C-25']),

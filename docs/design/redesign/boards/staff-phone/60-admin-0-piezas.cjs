@@ -63,7 +63,7 @@ const PAGO = {
   mariana: { ini: 'MP', name: 'Mariana Peña', plan: 'Paquete de 8 clases', amount: 'Bs 476', price: 'Bs 560', off: '−Bs 84', sent: 'vie 27 nov · 09:07', start: ['Plan siguiente', 'Empieza el lun 7 dic'] },
   sofia: { ini: 'SG', name: 'Sofía Guzmán', plan: 'Trimestral 36 clases', amount: 'Bs 1.862', price: 'Bs 2.190', off: '−Bs 328', sent: 'vie 27 nov · 08:31', start: ['Plan siguiente', 'Empieza el vie 4 dic'], nit: 'NIT 4512367 · Sofía Guzmán' },
   fabiola: { ini: 'FT', name: 'Fabiola Torrez', plan: 'Paquete de 12 clases', amount: 'Bs 697', price: 'Bs 820', off: '−Bs 123', sent: 'vie 27 nov · 07:36' },
-  valeria: { ini: 'VQ', name: 'Valeria Quiroga', plan: 'Paquete de 12 clases', amount: 'Bs 697', price: 'Bs 820', off: '−Bs 123', sent: 'vie 27 nov · 08:12', state: 'Confirmado' },
+  valeria: { ini: 'VQ', name: 'Valeria Quiroga', plan: 'Paquete de 12 clases', amount: 'Bs 697', price: 'Bs 820', off: '−Bs 123', sent: 'vie 27 nov · 08:12', state: 'Confirmado', nit: 'NIT 6034521 · Valeria Quiroga' },
   natalia: { ini: 'NC', name: 'Natalia Cruz', plan: 'Paquete de 8 clases', amount: 'Bs 476', price: 'Bs 560', off: '−Bs 84', sent: 'jue 26 nov · 19:05', state: 'Rechazado' },
   carla: { ini: 'CM', name: 'Carla Mendoza', plan: 'Paquete de 4 clases', amount: 'Bs 289', price: 'Bs 340', off: '−Bs 51', sent: 'mié 25 nov · 18:40', state: 'Anulado' },
 };
