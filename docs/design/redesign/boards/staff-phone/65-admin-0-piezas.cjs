@@ -104,8 +104,8 @@ const flechaPag = (dir, on) => h('a', { style: `width:44px;height:44px;display:i
 const paginas = (n, of) => [h('div', 'display:flex;align-items:center;justify-content:center;gap:12px', flechaPag('back', n > 1), tx('titulo-fila', `Página ${n} de ${of}`), flechaPag('chev', n < of)), tx('secundario', 'Desliza para pasar de página.', 'text-align:center')];
 
 // --- Ver la app como… --------------------------------------------------------------------------------------------------------------
-const EQUIPO = [['AS', 'Andrea Suárez', 'Instructora · Achumani'], ['CR', 'Camila Rojas', 'Instructora · Norte'], ['DO', 'Daniela Ortiz', 'Instructora · Achumani'], ['LC', 'Lorena Choque', 'Asistente · Achumani'],
-  ['GR', 'Gabriela Rojas', 'Nutricionista · Achumani'], ['AM', 'Ana Méndez', 'Coordinadora · Todas las sucursales']];
+const EQUIPO = [['AS', 'Andrea Suárez', 'Instructora · Achumani'], ['CR', 'Camila Rojas', 'Instructora · Achumani, Norte'], ['DO', 'Daniela Ortiz', 'Instructora · Achumani'], ['LC', 'Lorena Choque', 'Asistente · Achumani'],
+  ['GR', 'Gabriela Rojas', 'Nutricionista · Achumani, Norte'], ['AM', 'Ana Méndez', 'Coordinadora · Todas las sucursales']];
 const NOTA_VER = 'Verás sus clases y su agenda durante 30 minutos. Sales cuando quieras desde la franja de arriba.';
 // verComo({ body, over }) — from Perfil (a task: no tab bar): the soft note, then `body` (the team, its state).
 const verComo = (body, over) => K.tarea({ title: 'Ver la app como…', back: 'Perfil', href: N.perfil, gap: 10, over, body: [P.note('eye', S.esc(NOTA_VER)), ...body] });

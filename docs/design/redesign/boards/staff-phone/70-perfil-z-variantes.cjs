@@ -11,7 +11,7 @@ const board = X.board('Administradora · variantes de ver como y fallas');
 const H = Z.Z;
 
 const gabriela = Z.perfilVisto({ tabs: X.TABS.nutritionist, on: 3, name: 'Gabriela Rojas', role: 'Nutricionista', first: 'Gabriela', unread: '1',
-  who: ['GR', 'Gabriela Rojas', 'Nutricionista · Achumani', 'gabriela@ejemplo.com', '🇧🇴 +591 70000003'],
+  who: ['GR', 'Gabriela Rojas', 'Nutricionista · Achumani, Norte', 'gabriela@ejemplo.com', '🇧🇴 +591 70000003'],
   pay: [item('money', 'Historial de pagos'), item('qr', 'Tu QR de cobro')] });
 const ana = X.barraCoord(Z.perfilVisto({ tabs: X.TABS.coordinator, on: 4, name: 'Ana Méndez', role: 'Coordinadora', first: 'Ana', unread: '2', over: X.tabCount(4),
   who: ['AM', 'Ana Méndez', 'Coordinadora · Todas las sucursales', 'ana@ejemplo.com', '🇧🇴 +591 70000004'],
