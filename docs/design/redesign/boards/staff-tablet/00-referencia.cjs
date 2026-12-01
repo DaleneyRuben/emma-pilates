@@ -27,9 +27,9 @@ const agenda = T({ side: 16, tabs: strip(P.TABS.trainer), on: 0, gap: 14, body: 
 // --- Administradora · pagos con la revisión al lado ----------------------
 const pay = (initials, name, sub, amount, sel) => ({ initials, title: name, sub, amount, sel, href: '#' });
 const pagos = T({ side: 16, tabs: strip(P.TABS.admin), on: 0, gap: 14, body: [P.title('Pagos pendientes', { back: 'Hoy' }), cols(
-  [bare(P.hero({ ey: 'Por confirmar · 3', title: `Bs 1.428 <span style="font-family:'Work Sans',sans-serif;font-size:14px;font-weight:600;line-height:1.4">en total</span>`, raw: true, big: true, textW: 300 })),
+  [bare(P.hero({ ey: 'Por confirmar · 3', title: `Bs 3.035 <span style="font-family:'Work Sans',sans-serif;font-size:14px;font-weight:600;line-height:1.4">en total</span>`, raw: true, big: true, textW: 300 })),
     P.sec('Por revisar', '3 pagos'),
-    P.rows([pay('MP', 'Mariana Peña', 'Paquete de 8 clases · hace 34 minutos', 'Bs 476', true), pay('SG', 'Sofía Guzmán', 'Trimestral 36 clases · hace 1 hora', 'Bs 560'), pay('IA', 'Isabel Arce', 'Paquete de 12 clases · hace 2 horas', 'Bs 392')])],
+    P.rows([pay('MP', 'Mariana Peña', 'Paquete de 8 clases · hace 34 minutos', 'Bs 476', true), pay('SG', 'Sofía Guzmán', 'Trimestral 36 clases · hace 1 hora', 'Bs 1.862'), pay('FT', 'Fabiola Torrez', 'Paquete de 12 clases · hace 2 horas', 'Bs 697')])],
   [panel([h('div', 'display:flex;align-items:center;justify-content:space-between;gap:8px', tx('titulo-bloque', 'Revisar pago'), P.pill('Pendiente')),
     P.card([tx('etiqueta', 'Monto a verificar'), tx('cifra-grande', 'Bs 476'), tx('compacto', 'Mariana Peña · Paquete de 8 clases')], 'padding:16px;display:flex;flex-direction:column;gap:6px'),
     S.facts([['Precio del plan', 'Bs 560'], ['Descuento 15 %', '−Bs 84'], ['Total', 'Bs 476'], ['Transferencia', 'Enviado el vie 27 nov · 09:07']]),
@@ -38,7 +38,7 @@ const pagos = T({ side: 16, tabs: strip(P.TABS.admin), on: 0, gap: 14, body: [P.
 
 // --- Administradora · Hoy ------------------------------------------------
 const hoy = T({ side: 16, tabs: strip(P.TABS.admin), on: 0, gap: 14, body: [head('Administradora', 'Hoy', '2'), cols(
-  [P.hero({ ey: 'Por confirmar · 3', title: `Bs 1.428 <span style="font-family:'Work Sans',sans-serif;font-size:14px;font-weight:600;line-height:1.4">en total</span>`, raw: true, big: true, link: 'Revisar', textW: 300, fig: 'reformer_w.png', figO: { w: 220, bottom: 60, right: -60 } }),
+  [P.hero({ ey: 'Por confirmar · 3', title: `Bs 3.035 <span style="font-family:'Work Sans',sans-serif;font-size:14px;font-weight:600;line-height:1.4">en total</span>`, raw: true, big: true, link: 'Revisar', textW: 300, fig: 'reformer_w.png', figO: { w: 220, bottom: 60, right: -60 } }),
     P.rows([{ icon: 'doc', title: 'Facturas por subir', pill: ['4'], href: '#', chev: true }])],
   [h('div', 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px', [P.statTile({ icon: 'money', figure: 'Bs 4.200', label: 'Sueldos', pill: ['2 por pagar'] }), P.statTile({ icon: 'lock', figure: 'Bs 850', label: 'Caja de hoy', pill: ['Sin cerrar'] }), P.statTile({ icon: 'tool', figure: '2', label: 'Fallas de equipos', pill: ['Abiertas'] }), P.statTile({ icon: 'snow', figure: '1', label: 'Congelamientos', pill: ['Por revisar'] })])], '1fr 1fr')] });
 

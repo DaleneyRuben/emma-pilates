@@ -5,12 +5,15 @@
 // Copy follows apps/staff-mobile/src/assistant (select-plan-screen.tsx, confirm-cash-payment-screen.tsx, payment-charge-block.tsx,
 // payment-method-options.tsx, payment-start-days.tsx, invoice-switch.tsx, front-desk-receipt-card.tsx, payment-done.tsx),
 // ui/branch-chips.tsx and mobile-core's InvoiceDataFields, StartDateStrip, ReceiptUploadingRow, PrimaryButton and NoticeRow.
-// Sample, Friday 27 November 2026 at 09:41. Prices carry the 15 % founder discount of E-P02: Clase suelta Bs 85 (Bs 100), Paquete de
-// 4 clases Bs 289 (Bs 340), Paquete de 8 clases Bs 476 (Bs 560). Achumani's three cash sales of today make the Bs 850 of E-S05:
-// Valentina Arce's Paquete de 8 clases (Bs 476, E-P02 → E-P06), Paula Rivas's next Paquete de 4 clases (Bs 289, E-P04 → E-P06a) and a
-// Clase suelta (Bs 85). The three QR payments of E-D02a: Mariana Peña's Paquete de 8 clases (Bs 476) sent from the front desk at
-// 09:07 (E-P05 → E-P07), Sofía Guzmán's next Trimestral 36 clases (Bs 560, E-P07a) and Isabel Arce's Paquete de 12 clases (Bs 392),
-// whose pending payment closes cash on E-P02a. The assistant of E-P02 works at Achumani only (no branch card); the one with two
+// Sample, Friday 27 November 2026 at 09:41. Every plan but «Clase suelta» carries the 15 % founder price of E-P02 (booking ADR-0008):
+// Clase suelta Bs 85, Paquete de 4 clases Bs 289 (Bs 340), Paquete de 8 clases Bs 476 (Bs 560), Paquete de 12 clases Bs 697 (Bs 820),
+// Trimestral 36 clases Bs 1.862 (Bs 2.190). Achumani's three cash sales of today make the Bs 850 of E-S05: Lorena Gutiérrez's first
+// Paquete de 8 clases (Bs 476, E-P06), Paula Rivas's next Paquete de 4 clases (Bs 289, E-P04 → E-P06a) and a Clase suelta (Bs 85).
+// Valentina Arce (pending, E-C12*) has no plan yet: E-P02 is her sale still open at 09:41. Valeria Quiroga's Paquete de 12 clases of
+// this morning was a QR the administrator already confirmed. The three QR payments of E-D02a (Bs 3.035): Mariana Peña's next Paquete
+// de 8 clases (Bs 476), Sofía Guzmán's next Trimestral 36 clases (Bs 1.862, E-P07a) and Fabiola Torrez's first Paquete de 12 clases
+// (Bs 697), sent from the desk two hours ago (E-P05 → E-P07); Fabiola has no booking today, and her pending payment closes cash on
+// E-P02a. Mariana and Sofía have classes today, so theirs are next plans. The assistant of E-P02 works at Achumani only (no branch card); the one with two
 // branches holds Achumani and Norte (as in 25-hoy-y-caja-*.cjs).
 const X = require('./05-referencia-0-piezas.cjs');
 const I = require('./15-instructora-0-piezas.cjs');
@@ -26,10 +29,9 @@ const cobro = (o) => X.main([h('div', 'display:flex;align-items:center;gap:10px'
   h('div', 'display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:10px', h('div', 'display:flex;flex-direction:column;gap:4px', tx('etiqueta', 'A cobrar'), tx('cifra-grande', o.amount)),
     h('div', 'display:flex;flex-direction:column;gap:2px;text-align:right;padding-bottom:2px', tx('compacto', `${o.classes} · ${o.list || o.amount}`), o.discount && tx('compacto', `Descuento · −${o.discount}`)))], { pad: '16px 20px 18px' });
 const VA = { ini: 'VA', name: 'Valentina Arce', plan: 'Paquete de 8 clases', amount: 'Bs 476', classes: '8 clases', list: 'Bs 560', discount: 'Bs 84' };
-const MP = { ...VA, ini: 'MP', name: 'Mariana Peña' };
+const FT = { ini: 'FT', name: 'Fabiola Torrez', plan: 'Paquete de 12 clases', amount: 'Bs 697', classes: '12 clases', list: 'Bs 820', discount: 'Bs 123' };
 const PR = { ini: 'PR', name: 'Paula Rivas', plan: 'Paquete de 4 clases', amount: 'Bs 289', classes: '4 clases', list: 'Bs 340', discount: 'Bs 51' };
 const VM = { ...VA, ini: 'VM', name: 'Valeria Mendoza' };
-const IA = { ini: 'IA', name: 'Isabel Arce', plan: 'Paquete de 12 clases', amount: 'Bs 392', classes: '12 clases' };
 
 // --- Cómo paga (PaymentMethodOptions) -----------------------------------------------------------------------------------------------
 // The chosen way in rosa profundo with the tick; a way closed by a pending payment is never drawn as chosen and says why: the 50
@@ -94,4 +96,4 @@ const fijo = (head, hh = 160) => h('div', `position:absolute;left:0;right:0;top:
 const alFinal = (body, o = {}) => screen({ deco: 'none', bg: `background-color:${C.r50};`, gap: 0, tabs: o.tabs, on: o.on, body: [], over: [h('div', `position:absolute;left:0;right:0;top:0;bottom:${o.tabs ? 132 : 34}px;padding:0 16px ${o.shift || 0}px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;gap:${o.gap ?? 10}px`, body.map((b) => h('div', 'flex-shrink:0;display:flex;flex-direction:column', b))), fijo(o.head || cabeza(), o.headH), o.over] });
 
 module.exports = [];
-Object.assign(module.exports, { X, N, BG, cobro, VA, MP, PR, VM, IA, opcion, bloque, comoPaga, dia, tira, HOY, empieza, factura, sucursal, EFECTIVO, VENTA, qrCard, recibo, NOTA, pie, cabeza, registrar, fijo, alFinal, F, P, S, C, RADIO, h, tx, icon, screen });
+Object.assign(module.exports, { X, N, BG, cobro, VA, FT, PR, VM, opcion, bloque, comoPaga, dia, tira, HOY, empieza, factura, sucursal, EFECTIVO, VENTA, qrCard, recibo, NOTA, pie, cabeza, registrar, fijo, alFinal, F, P, S, C, RADIO, h, tx, icon, screen });

@@ -5,9 +5,8 @@
 // (contact-list-screen.tsx, contact-list-parts.tsx, contact-list-copy.ts) and mobile-core's ConfirmationSheet, NoticeRow and BrandToast.
 // Sample, Friday 27 November 2026 at 09:41: K01's four clients, more reasons first, then whoever started earliest: Carla Mendoza
 // (two reasons, since lun 9 nov, 🇧🇴 +591 70077007 as in E-C14), Rocío Vargas (two reasons, no phone, since mié 11 nov), Natalia Flores
-// (since lun 16 nov) and Andrea Salinas (since mar 17 nov). Until 09:32 a fifth one led the list: Paola Méndez, since lun 26 oct, with
-// all three reasons and an incomplete phone (7012345); at 09:32 she booked today's 11:00 Cadillac (her «Primera clase» on E-I05) and
-// left it, so her boards (E-K01a, E-K03a) show the list of 09:30 with 5.
+// (since lun 16 nov) and Andrea Salinas (since mar 17 nov). E-K01a and E-K03a show the same moment with a fifth client the list also
+// holds: Jimena Rocha, since lun 26 oct, with all three reasons, an incomplete phone (7012345) and no booking (bar count 5 there).
 const X = require('./05-referencia-0-piezas.cjs');
 const I = require('./15-instructora-0-piezas.cjs');
 const R = require('../client-phone/25-mis-reservas-0-piezas.cjs');
@@ -28,7 +27,7 @@ const C4 = {
   rocio: { ini: 'RV', name: 'Rocío Vargas', line: DOS, meta: 'Sin teléfono · empezó el mié 11 nov', href: N.sinTel, sheet: 'Sin teléfono · empezó el mié 11 nov', reasons: ['7 días sin reservar', 'Menos de 2 clases a los 15 días'], note: 'No tiene teléfono registrado' },
   natalia: { ini: 'NF', name: 'Natalia Flores', line: '7 días sin reservar', meta: 'Empezó el lun 16 nov', phone: true },
   andrea: { ini: 'AS', name: 'Andrea Salinas', line: '7 días sin reservar', meta: 'Empezó el mar 17 nov', phone: true },
-  paola: { ini: 'PM', name: 'Paola Méndez', line: '7 días sin reservar · menos de 2 clases a los 15 días · menos de 4 clases en su primer mes', meta: 'Celular incompleto · empezó el lun 26 oct', href: 'E-K03a.dc.html', sheet: 'Celular incompleto · empezó el lun 26 oct',
+  jimena: { ini: 'JR', name: 'Jimena Rocha', line: '7 días sin reservar · menos de 2 clases a los 15 días · menos de 4 clases en su primer mes', meta: 'Celular incompleto · empezó el lun 26 oct', href: 'E-K03a.dc.html', sheet: 'Celular incompleto · empezó el lun 26 oct',
     reasons: ['7 días sin reservar', 'Menos de 2 clases a los 15 días', 'Menos de 4 clases en su primer mes'], note: 'Su celular está incompleto (7012345)' },
 };
 const TODAS = ['carla', 'rocio', 'natalia', 'andrea'];

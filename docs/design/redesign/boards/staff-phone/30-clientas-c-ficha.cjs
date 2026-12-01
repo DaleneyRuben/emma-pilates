@@ -14,13 +14,13 @@ const congelada = ficha({ who: ['CV', 'Carolina Vega', '🇧🇴 +591 70055005 �
   congelado('Congelado del lun 30 nov al sáb 5 dic', 'Aprobado · no puede reservar esos días'), acciones(true, false), filas('vie 27 nov · 18:00')] });
 // Valeria Quiroga bought her plan today and asked to freeze 14–20 Dec (the request the administrator reviews, E-D09).
 const porRevisar = ficha({ who: ['VQ', 'Valeria Quiroga', '🇧🇴 +591 70123456 · valeria@ejemplo.com'], body: [
-  plan({ name: 'Paquete de 12 clases', n: 11, line: '11 de 12 del plan · vence el dom 27 dic' }),
+  plan({ name: 'Paquete de 12 clases', n: 11, line: '11 de 12 del plan · vence el sáb 26 dic' }),
   congelado('Pidió congelar del lun 14 dic al dom 20 dic', 'Está por revisar'), acciones(true, true), filas()] });
 // Natalia Cruz never had a plan: «Sin plan activo» stands in for it, with «Registrar pago» as its one action.
 const sinPlanAsistente = ficha({ who: ['NC', 'Natalia Cruz', '🇧🇴 +591 70044004 · natalia.cruz@ejemplo.com'], body: [sinPlan('asistente'), filas()] });
-// Isabel Arce's QR payment waits for the administrator (one of the three of E-D02a): no plan yet, no cash action.
-const enRevision = ficha({ who: ['IA', 'Isabel Arce', '🇧🇴 +591 70033003 · isabel@ejemplo.com'], body: [
-  estado('doc', 'Pago en revisión', 'Paquete de 12 clases · Administración lo revisa y activa el plan de Isabel.'), filas()] });
+// Fabiola Torrez's first plan, paid by QR at the desk (one of the three of E-D02a, E-P05 → E-P07): no plan yet, no cash action.
+const enRevision = ficha({ who: ['FT', 'Fabiola Torrez', '🇧🇴 +591 70066006 · fabiola@ejemplo.com'], body: [
+  estado('doc', 'Pago en revisión', 'Paquete de 12 clases · Administración lo revisa y activa el plan de Fabiola.'), filas()] });
 // Valeria Mendoza's plan ended with two classes unused: «Plan vencido», the classes «sin usar», «Registrar pago» alone.
 const vencido = ficha({ who: ['VM', 'Valeria Mendoza', 'Celular incompleto · vale.mendoza@ejemplo.com'], body: [
   plan({ name: 'Paquete de 8 clases', state: 'Plan vencido', n: 2, unit: 'clases sin usar', line: '2 de 8 del plan · venció el sáb 14 nov' }), acciones(false, true), filas()] });

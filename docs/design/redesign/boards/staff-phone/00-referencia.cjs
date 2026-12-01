@@ -30,14 +30,14 @@ const lista = screen({ tabs: P.TABS.trainer, on: 0, gap: 10, body: [P.title('Asi
   P.link('Reportar una falla de equipo')] });
 
 // --- Administradora · Hoy y Pagos pendientes ----------------------------
-const total = (link) => P.hero({ ey: 'Por confirmar · 3', title: `Bs 1.428 <span style="font-family:'Work Sans',sans-serif;font-size:14px;font-weight:600;line-height:1.4">en total</span>`, raw: true, big: true, link, linkHref: F.pagos, textW: 300 });
+const total = (link) => P.hero({ ey: 'Por confirmar · 3', title: `Bs 3.035 <span style="font-family:'Work Sans',sans-serif;font-size:14px;font-weight:600;line-height:1.4">en total</span>`, raw: true, big: true, link, linkHref: F.pagos, textW: 300 });
 const hoy = screen({ tabs: P.TABS.admin, on: 0, gap: 10, body: [head('Administradora', 'Hoy', '2'), total('Revisar'),
   h('div', 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px', [P.statTile({ icon: 'money', figure: 'Bs 4.200', label: 'Sueldos', pill: ['2 por pagar'] }), P.statTile({ icon: 'lock', figure: 'Bs 850', label: 'Caja de hoy', pill: ['Sin cerrar'] }), P.statTile({ icon: 'tool', figure: '2', label: 'Fallas de equipos', pill: ['Abiertas'] }), P.statTile({ icon: 'snow', figure: '1', label: 'Congelamientos', pill: ['Por revisar'] })]),
   P.rows([{ icon: 'doc', title: 'Facturas por subir', pill: ['4'], href: '#', chev: true }])] });
 const pay = (initials, name, sub, amount) => ({ initials, title: name, sub, amount, href: '#' });
 const pagos = screen({ tabs: P.TABS.admin, on: 0, gap: 10, body: [P.title('Pagos pendientes', { back: 'Hoy', href: F.hoy }), total().replace(/<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:\d+px;position:relative;min-height:44px"><span><\/span><\/div>/, '<div style="height:12px"></div>'),
   P.sec('Por revisar', '3 pagos'),
-  P.rows([pay('MP', 'Mariana Peña', 'Paquete de 8 clases · hace 34 minutos', 'Bs 476'), pay('SG', 'Sofía Guzmán', 'Trimestral 36 clases · hace 1 hora', 'Bs 560'), pay('IA', 'Isabel Arce', 'Paquete de 12 clases · hace 2 horas', 'Bs 392')])] });
+  P.rows([pay('MP', 'Mariana Peña', 'Paquete de 8 clases · hace 34 minutos', 'Bs 476'), pay('SG', 'Sofía Guzmán', 'Trimestral 36 clases · hace 1 hora', 'Bs 1.862'), pay('FT', 'Fabiola Torrez', 'Paquete de 12 clases · hace 2 horas', 'Bs 697')])] });
 
 // --- Iniciar sesión del equipo ------------------------------------------
 const logo = h('div', 'flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:0', h('img', { src: 'emma-logo.png', alt: 'Emma Pilates Studio', style: 'width:250px' }), role('Acceso del equipo'));

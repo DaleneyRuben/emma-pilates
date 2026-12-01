@@ -6,7 +6,7 @@
 // client-history-screen.tsx, assistant-reschedule-screen.tsx), ui/session-time.ts and mobile-core's booking pieces.
 // Sample, Friday 27 November 2026 at 09:41. Achumani today: 08:00 Mat 4 de 8 and 09:00 Reformer 8 de 8 have started; 11:00 Cadillac
 // 3 de 8 (79 min away: «Próxima») and 18:00 Mat Pilates 5 de 8 («Quedan 3 lugares»), both Daniela Ortiz. Achumani on sáb 28: 08:00
-// Reformer Pilates (Andrea Suárez, full, 2 waiting), 09:00 Mat Pilates and 10:00 Cadillac (Daniela), 11:00 Mat Pilates (Andrea).
+// Reformer Pilates (Andrea Suárez, full, 2 waiting), 09:00 Reformer Pilates 6 de 8 and 10:00 Mat Pilates 0 de 8 (Daniela, as E-I03), 11:00 Mat Pilates (Andrea).
 // Norte has no class left today (E-S02). The studio's cancellation
 // window is 2 h 30, so only a booking before 12:11 today offers «Reprogramar». Lucía Fernández (24 classes, E-C08) has lun 30 09:00
 // Mat, mié 2 dic 18:30 Reformer at Norte and vie 4 dic 09:00 Mat booked.

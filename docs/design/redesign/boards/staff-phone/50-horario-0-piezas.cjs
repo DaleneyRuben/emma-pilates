@@ -39,6 +39,10 @@ const soloLectura = (role, open = '2 abiertas') => P.rows([{ title: 'Cancelar un
 const rama = (name = 'Achumani') => Y.rama(false, name);
 const SEMANA = [['Hoy', 27], ['sáb', 28], ['dom', 29], ['lun', 30], ['mar', 1], ['mié', 2], ['jue', 3]];
 const semana = (on = 27) => P.days(SEMANA.map(([l, n]) => ({ l, n, on: n === on })));
+// With two branches or more the branch line and the week share one white card (schedule-screen.tsx: styles.week).
+const linea = (name) => h('a', { style: `display:flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;text-decoration:none;color:${C.r600}`, href: '#', 'aria-expanded': 'false' },
+  icon('pin', 16), tx('cuerpo', `Sucursal <span style="${X.T['titulo-fila']}">${name}</span>`, 'flex:1;min-width:0', { raw: true }), icon('chev', 14));
+const semanaCon = (name = 'Achumani', on = 27) => P.card([linea(name), P.days(SEMANA.map(([l, n]) => ({ l, n, on: n === on })), 4)], 'padding:4px 8px 10px;display:flex;flex-direction:column;gap:6px', { 'data-c': 'semana' });
 // ScheduleNextClass as E-H01 draws it.
 const proxima = () => X.main([X.entre(tx('etiqueta', 'Próxima'), P.pill('3 de 8', 'white')), tx('titulo-seccion', '11:00 · Cadillac'), P.heroLine('pin', 'Achumani · Daniela Ortiz · 50 min')],
   { fig: 'plank_w.png', figO: { top: 46, w: 68, right: 8 }, pad: '14px 20px 18px' });
@@ -69,4 +73,4 @@ const R4 = { title: 'Reformer 4', when: 'mié 25 nov', text: 'La correa del pie 
 const pantallaFallas = (o) => conBarra('coord', { gap: 12, deco: 'none', over: o.over, body: [P.title('Fallas de equipos', { back: 'Horario', href: N.horario }), rama(o.branch), P.seg([`Abiertas · ${o.open}`, 'Resueltas'], o.tab || 0, [N.fallas, 'E-H10.dc.html']), ...o.body] });
 
 module.exports = [];
-Object.assign(module.exports, { X, I, Y, R, Z, N, conBarra, ROL, cabeza, horario, alFinal, soloLectura, rama, SEMANA, semana, proxima, clase, DO, HOY, dia, cancelada, pliegue, lectura, reservar, sinClases, falla, fallas, R3, R4, pantallaFallas, F, TABS, P, S, C, RADIO, h, tx, icon, screen });
+Object.assign(module.exports, { X, I, Y, R, Z, N, conBarra, ROL, cabeza, horario, alFinal, soloLectura, rama, SEMANA, semana, semanaCon, proxima, clase, DO, HOY, dia, cancelada, pliegue, lectura, reservar, sinClases, falla, fallas, R3, R4, pantallaFallas, F, TABS, P, S, C, RADIO, h, tx, icon, screen });

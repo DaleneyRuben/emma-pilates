@@ -17,7 +17,7 @@ const board = Y.board('Referencia · el día en el estudio en tablet');
 const pedido = X.main([h('div', 'display:flex;align-items:center;gap:12px', X.ini('VQ'), tx('titulo-seccion', 'Valeria Quiroga', 'flex:1;min-width:0')),
   tx('compacto', 'Pide congelar del lun 14 al dom 20 dic (7 días)', 'margin-top:6px')], { pad: '20px 22px 22px' });
 const congelar = tarea({ title: 'Revisar congelamiento', back: 'Congelamientos', body: columna(560, [pedido,
-  S.facts([['Plan', 'Paquete de 12 clases'], ['Vencería', 'dom 3 ene (antes dom 27 dic)'], ['Motivo', 'Viaje familiar']]),
+  S.facts([['Plan', 'Paquete de 12 clases'], ['Vencería', 'sáb 2 ene (antes sáb 26 dic)'], ['Motivo', 'Viaje familiar']]),
   Y.hueco(), P.btn('Aprobar', { href: '#' }), P.btn('Rechazar con un motivo', { kind: 'danger', href: '#' })]) });
 
 // --- Caja · conteo con diferencia ---------------------------------------------------------------------------------------------------

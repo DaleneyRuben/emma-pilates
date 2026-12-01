@@ -2,7 +2,7 @@
 // disponibles ese día.» in the options' place and no footer). The screen and its pieces are batch 8a's E-R12 (35-reservas-c-reservas.cjs);
 // the inset of the current booking and the rule card are local there, so they are rebuilt here the same way.
 // Sample: Sofía Guzmán's 11:00 Cadillac at Achumani starts in 79 minutes, inside the 2 h 30 window, so «Reprogramar» is offered.
-// On this board only, the day's other class still ahead, 18:00 Mat Pilates, has filled since (8 de 8 elsewhere it shows 5 de 8),
+// On this board only, the day's other class still ahead, 18:00 Mat Pilates, has filled since (elsewhere it shows 5 de 8; the owner allowed this on this board only),
 // so no same-day class with places is left: 08:00 and 09:00 have started and Achumani holds no other class today.
 const Z = require('./35-reservas-0-piezas.cjs');
 
@@ -16,5 +16,5 @@ const sinOtras = tarea({ title: 'Reprogramar clase', back: 'Reservas de Sofía',
   tarjeta('Puedes cambiarla por otra clase disponible el mismo día.', 'titulo-fila'), tarjeta('No hay otras clases disponibles ese día.', 'cuerpo')] });
 
 module.exports = [
-  board('E-R12c-reprogramar-sin-otras-clases.dc.html', 'R12c · Reprogramar clase · no hay otra clase ese día', sinOtras, ['EP-B-41']),
+  board('E-R12c.dc.html', 'R12c · Reprogramar clase · no hay otra clase ese día, con la clase de las 18:00 llena', sinOtras, ['EP-B-41']),
 ];

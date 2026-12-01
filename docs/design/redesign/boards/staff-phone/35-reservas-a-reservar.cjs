@@ -26,8 +26,8 @@ const otraHoja = reservar({ otra: true, body: dia, over: hoja });
 // Saturday picked: no «Próxima» card (it is not today); the day's heading with its full date and count, then its classes.
 const sabado = reservar({ on: 28, body: [P.sec('Sábado 28 de noviembre · 4 clases'), P.rows([
   X.cls({ hour: '08:00', type: 'Reformer Pilates', sub: 'Andrea Suárez', pill: 'Completa', href: Z.N.detalle }),
-  X.cls({ hour: '09:00', type: 'Mat Pilates', sub: 'Daniela Ortiz', places: '3 de 8', href: Z.N.detalle }),
-  X.cls({ hour: '10:00', type: 'Cadillac', sub: 'Daniela Ortiz', places: '2 de 8', href: Z.N.detalle }),
+  X.cls({ hour: '09:00', type: 'Reformer Pilates', sub: 'Daniela Ortiz', note: 'Quedan 2 lugares', places: '6 de 8', href: Z.N.detalle }),
+  X.cls({ hour: '10:00', type: 'Mat Pilates', sub: 'Daniela Ortiz', places: '0 de 8', href: Z.N.detalle }),
   X.cls({ hour: '11:00', type: 'Mat Pilates', sub: 'Andrea Suárez', note: 'Quedan 2 lugares', places: '6 de 8', href: Z.N.detalle })])] });
 
 // Sunday at Achumani holds no class: «Este día no hay clases» and «Ver mañana».

@@ -3,7 +3,7 @@
 // screen is drawn scrolled to its end, the header fixed, so the reminder and the button close the content (rule 27).
 const Z = require('./40-cobros-0-piezas.cjs');
 
-const { X, N, P, C, h, tx, icon, cobro, VA, MP, PR, VM, IA, comoPaga, empieza, factura, sucursal, EFECTIVO, VENTA, qrCard, recibo, pie, registrar, alFinal } = Z;
+const { X, N, P, C, h, tx, icon, cobro, VA, FT, PR, VM, comoPaga, empieza, factura, sucursal, EFECTIVO, VENTA, qrCard, recibo, pie, registrar, alFinal } = Z;
 const board = X.board('Cobros · registrar pago');
 
 // --- Elige un plan ---------------------------------------------------------------------------------------------------------------------
@@ -28,19 +28,19 @@ const nitMalo = alFinal([cobro(VA), comoPaga(), empieza(), factura({ nit: '61234
 // A next plan: Paula Rivas's Paquete de 4 clases ends on lun 7 dic, so the new one may start from mar 8 dic to lun 4 ene.
 const RENUEVA = ['el actual vence el lun 7 dic', [['mar', 8, 'dic'], ['mié', 9, 'dic'], ['jue', 10, 'dic'], ['vie', 11, 'dic'], ['sáb', 12, 'dic'], ['dom', 13, 'dic']], 'El nuevo empieza el mar 8 dic; se puede elegir hasta el lun 4 ene.'];
 const renovacion = registrar([cobro(PR), comoPaga(), empieza({ renewal: RENUEVA }), factura(), pie({ way: 'renewal', amount: 'Bs 289' })]);
-// Isabel Arce's QR is in review (E-D02a): cash was refused, so cash is closed with its reason and neither way stays chosen.
-const cerrada = registrar([cobro(IA), comoPaga('cash', 'cash'), empieza(), factura(), pie({ amount: 'Bs 392', failure: 'La clienta tiene un pago en revisión.', off: true })]);
+// Fabiola Torrez's QR is in review (E-D02a): cash was refused, so cash is closed with its reason and neither way stays chosen.
+const cerrada = registrar([cobro(FT), comoPaga('cash', 'cash'), empieza(), factura(), pie({ amount: 'Bs 697', failure: 'La clienta tiene un pago en revisión.', off: true })]);
 // No branch to collect at (none came back for her): the button off with its reason; BranchCard shows only with a choice.
 const sinSucursal = registrar([cobro(VA), comoPaga(), empieza(), factura(), pie({ off: true, reason: 'Elige la sucursal de la venta' })]);
 // The sale failed: NoticeRow over the reminder, the button available to try again (one design for the eleven refusals).
 const rechazo = registrar([cobro(VA), comoPaga(), empieza(), factura(), pie({ failure: 'No pudimos registrar el pago. Inténtalo de nuevo.' })]);
 
 // --- QR -----------------------------------------------------------------------------------------------------------------------------------
-// Mariana Peña pays her Paquete de 8 clases by QR at the desk (E-D02a, 09:07). At the top: what is collected, QR chosen, the studio
+// Fabiola Torrez pays her first plan, Paquete de 12 clases, by QR at the desk (E-D02a, two hours ago). At the top: what is collected, QR chosen, the studio
 // QR and the receipt; the rest of the form follows below the edge.
-const qrArriba = registrar([cobro(MP), comoPaga('qr'), qrCard('Bs 476'), recibo()]);
+const qrArriba = registrar([cobro(FT), comoPaga('qr'), qrCard('Bs 697'), recibo()]);
 // qrFin(state, o) — the QR form scrolled to its end, receipt in `state`; `two` adds «Sucursal de la venta».
-const qrFin = (st, o = {}) => alFinal([cobro(MP), comoPaga('qr'), qrCard('Bs 476'), recibo(st), empieza(), factura(), o.two && sucursal(VENTA), pie({ way: 'qr', off: o.reason !== undefined, reason: o.reason })].filter(Boolean), { shift: o.shift });
+const qrFin = (st, o = {}) => alFinal([cobro(FT), comoPaga('qr'), qrCard('Bs 697'), recibo(st), empieza(), factura(), o.two && sucursal(VENTA), pie({ way: 'qr', amount: 'Bs 697', off: o.reason !== undefined, reason: o.reason })].filter(Boolean), { shift: o.shift });
 const FOTO = 'Primero fotografía el comprobante';
 const SUBE = 'Espera a que termine de subir';
 

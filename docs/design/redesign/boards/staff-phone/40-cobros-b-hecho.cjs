@@ -12,14 +12,14 @@ const estado = (title, note) => P.card([h('span', `width:56px;height:56px;border
 const hecho = (title, note, rows) => X.screen({ deco: 'none', bg: Z.BG, gap: 12, body: [h('div', { style: 'display:flex', 'data-c': 'encabezado' }, X.volver('Clientas', N.buscar)),
   estado(title, note), S.facts(rows), h('div', 'height:2px'), P.btn('Volver a Clientas', { href: N.buscar })] });
 
-// Valentina Arce's Paquete de 8 clases (E-P02): active from today, so it ends on sáb 26 dic.
-const efectivo = hecho('¡Pago registrado!', 'El plan de Valentina ya está activo y el efectivo entró en la caja de hoy.', [['Plan', '8 clases'], ['Cobrado en efectivo', 'Bs 476'], ['Vence', 'sáb 26 dic']]);
+// Lorena Gutiérrez's first Paquete de 8 clases, paid in cash this morning: active from today, so it ends on sáb 26 dic.
+const efectivo = hecho('¡Pago registrado!', 'El plan de Lorena ya está activo y el efectivo entró en la caja de hoy.', [['Plan', '8 clases'], ['Cobrado en efectivo', 'Bs 476'], ['Vence', 'sáb 26 dic']]);
 // Paula Rivas's next Paquete de 4 clases (E-P04): from mar 8 dic to mié 6 ene.
 const efectivoSig = hecho('¡Pago registrado!', 'El plan de Paula queda programado y el efectivo entró en la caja de hoy.', [['Plan', '4 clases'], ['Empieza', 'mar 8 dic'], ['Cobrado en efectivo', 'Bs 289'], ['Vence', 'mié 6 ene']]);
-// Mariana Peña's QR (E-D02a, sent at 09:07): in review, outside today's box.
-const qr = hecho('Comprobante enviado', 'Administración lo revisa y activa el plan de Mariana. No entra en la caja de hoy.', [['Plan', '8 clases'], ['Transferencia por QR', 'Bs 476'], ['Estado', 'En revisión']]);
+// Fabiola Torrez's first plan by QR (E-D02a, two hours ago): in review, outside today's box.
+const qr = hecho('Comprobante enviado', 'Administración lo revisa y activa el plan de Fabiola. No entra en la caja de hoy.', [['Plan', '12 clases'], ['Transferencia por QR', 'Bs 697'], ['Estado', 'En revisión']]);
 // Sofía Guzmán's next Trimestral 36 clases (E-D02a, an hour ago): her current plan ends on jue 3 dic.
-const qrSig = hecho('Comprobante enviado', 'Administración lo revisa y programa el plan siguiente de Sofía, que empieza el vie 4 dic. No entra en la caja de hoy.', [['Plan', '36 clases'], ['Empieza', 'vie 4 dic'], ['Transferencia por QR', 'Bs 560'], ['Estado', 'En revisión']]);
+const qrSig = hecho('Comprobante enviado', 'Administración lo revisa y programa el plan siguiente de Sofía, que empieza el vie 4 dic. No entra en la caja de hoy.', [['Plan', '36 clases'], ['Empieza', 'vie 4 dic'], ['Transferencia por QR', 'Bs 1.862'], ['Estado', 'En revisión']]);
 
 module.exports = [
   board(N.hecho, 'P06 · Pago registrado · efectivo', efectivo),
