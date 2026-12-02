@@ -34,6 +34,7 @@ import {
   OutlinedButton,
   SectionTitle,
   ClassList,
+  TabletColumns,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
@@ -195,18 +196,64 @@ export function BookingsScreen({
 
   const later = items.filter((item) => item !== next);
   const laterBookings = later.filter((item) => item.kind === "booking");
+  const upcomingView = upcoming.isPending ? (
+    <LoadingState label="Cargando reservas" />
+  ) : upcoming.isError || upcoming.data.status !== 200 ? (
+    <QueryFailure label="No pudimos cargar tus reservas." onRetry={() => void upcoming.refetch()} />
+  ) : items.length === 0 ? (
+    <ScrollView contentContainerStyle={styles.empty} refreshControl={refreshControl}>
+      <StateScreen
+        icon="calendar"
+        note="Cuando reserves una clase, aparecerá aquí."
+        primaryAction={{
+          label: "Reservar una clase",
+          onPress: () => navigation.navigate("Booking"),
+        }}
+        title="Aún no tienes reservas"
+      />
+    </ScrollView>
+  ) : (
+    <ScrollView
+      contentContainerStyle={[styles.list, wide && styles.wideList]}
+      refreshControl={refreshControl}
+      testID="bookings-scroll"
+    >
+      {next === undefined ? null : <NextBookingHero {...cardProps(next)} today={today} />}
+      {/* Redesign C05 (decision 6): «Después» over the following bookings,
+              each a row that opens its class detail; a waitlist place keeps
+              its card and its way out. */}
+      {later.length === 0 ? null : <SectionTitle>Después</SectionTitle>}
+      {laterBookings.length === 0 ? null : (
+        <ClassList testID="bookings-later">
+          {laterBookings.map((item) => (
+            <BookingRow
+              item={item}
+              key={item.bookingId}
+              onOpen={() => navigation.navigate("SessionDetail", { sessionId: item.sessionId })}
+            />
+          ))}
+        </ClassList>
+      )}
+      <TabletGrid testID="bookings-grid">
+        {later
+          .filter((item) => item.kind === "waitlist")
+          .map((item) => (
+            <BookingCard key={item.waitlistEntryId} {...cardProps(item)} />
+          ))}
+      </TabletGrid>
+      {/* Redesign C05 (decision 6): one more class from the end of the list. */}
+      <OutlinedButton
+        label="Reservar otra clase"
+        onPress={() => navigation.navigate("Booking")}
+        testID="bookings-book-another"
+      />
+    </ScrollView>
+  );
   return (
     <Screen style={styles.screen}>
       {/* C05: the Próximas and Historial tabs ride in the band; on a tablet
           they sit at the end of the title's row, 340 pt wide (05T, 07T). */}
       <ScreenHeader
-        action={
-          wide ? (
-            <View style={styles.wideTabs} testID="bookings-band-tabs">
-              {tabs}
-            </View>
-          ) : undefined
-        }
         testID="bookings-header"
         title="Mis reservas"
       >
@@ -219,63 +266,14 @@ export function BookingsScreen({
           <InlineError style={styles.failure}>{failure}</InlineError>
         </View>
       ) : null}
-      {tab === "history" ? (
+      {/* Redesign 05T (decision 6): on a tablet Próximas and Historial stand
+          side by side, without the selector. */}
+      {wide ? (
+        <TabletColumns left={upcomingView} right={<ClassHistoryTab />} />
+      ) : tab === "history" ? (
         <ClassHistoryTab />
-      ) : upcoming.isPending ? (
-        <LoadingState label="Cargando reservas" />
-      ) : upcoming.isError || upcoming.data.status !== 200 ? (
-        <QueryFailure
-          label="No pudimos cargar tus reservas."
-          onRetry={() => void upcoming.refetch()}
-        />
-      ) : items.length === 0 ? (
-        <ScrollView contentContainerStyle={styles.empty} refreshControl={refreshControl}>
-          <StateScreen
-            icon="calendar"
-            note="Cuando reserves una clase, aparecerá aquí."
-            primaryAction={{
-              label: "Reservar una clase",
-              onPress: () => navigation.navigate("Booking"),
-            }}
-            title="Aún no tienes reservas"
-          />
-        </ScrollView>
       ) : (
-        <ScrollView
-          contentContainerStyle={[styles.list, wide && styles.wideList]}
-          refreshControl={refreshControl}
-          testID="bookings-scroll"
-        >
-          {next === undefined ? null : <NextBookingHero {...cardProps(next)} today={today} />}
-          {/* Redesign C05 (decision 6): «Después» over the following bookings,
-              each a row that opens its class detail; a waitlist place keeps
-              its card and its way out. */}
-          {later.length === 0 ? null : <SectionTitle>Después</SectionTitle>}
-          {laterBookings.length === 0 ? null : (
-            <ClassList testID="bookings-later">
-              {laterBookings.map((item) => (
-                <BookingRow
-                  item={item}
-                  key={item.bookingId}
-                  onOpen={() => navigation.navigate("SessionDetail", { sessionId: item.sessionId })}
-                />
-              ))}
-            </ClassList>
-          )}
-          <TabletGrid testID="bookings-grid">
-            {later
-              .filter((item) => item.kind === "waitlist")
-              .map((item) => (
-                <BookingCard key={item.waitlistEntryId} {...cardProps(item)} />
-              ))}
-          </TabletGrid>
-          {/* Redesign C05 (decision 6): one more class from the end of the list. */}
-          <OutlinedButton
-            label="Reservar otra clase"
-            onPress={() => navigation.navigate("Booking")}
-            testID="bookings-book-another"
-          />
-        </ScrollView>
+        upcomingView
       )}
       <ConfirmationSheet
         // E12 (C05c2): busy while the cancellation is sent, «Volver» locked.
@@ -364,5 +362,4 @@ const styles = StyleSheet.create({
   list: { gap: spacing.md, paddingBottom: spacing.xxl },
   screen: { gap: spacing.md },
   wideList: { gap: spacing.lg },
-  wideTabs: { width: 340 },
 });

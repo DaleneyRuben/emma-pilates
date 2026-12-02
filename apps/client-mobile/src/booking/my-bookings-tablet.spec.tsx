@@ -102,14 +102,20 @@ describe("Mis reservas on a tablet", () => {
     jest.restoreAllMocks();
   });
 
-  it("puts the switch in the title's row and the bookings two to a row", async () => {
+  // Redesign 05T (decision 6): Próximas and Historial side by side, no selector.
+  it("puts the bookings beside the history, without the selector", async () => {
     windowWidth(834);
     const screen = await openMyBookings();
 
-    const band = within(screen.getByTestId("bookings-header"));
-    expect(band.getByTestId("bookings-band-tabs")).toHaveStyle({ width: 340 });
-    expect(band.getByRole("tab", { name: "Próximas" })).toBeSelected();
-    // The next class stays a full-width hero above the grid.
+    expect(screen.queryByRole("tab", { name: "Próximas" })).toBeNull();
+    expect(
+      within(screen.getByTestId("tablet-columns-left")).getByTestId("bookings-next-class"),
+    ).toBeOnTheScreen();
+    await waitFor(() =>
+      expect(
+        within(screen.getByTestId("tablet-columns-right")).getAllByTestId("class-history-row"),
+      ).not.toHaveLength(0),
+    );
     // Decision 6: the following bookings are rows of one card that open their detail.
     const later = within(screen.getByTestId("bookings-later"));
     expect(later.queryByTestId("bookings-next-class")).toBeNull();
@@ -123,7 +129,7 @@ describe("Mis reservas on a tablet", () => {
     windowWidth(834);
     const screen = await openMyBookings();
 
-    await fireEvent.press(screen.getByRole("tab", { name: "Historial" }));
+    // 05T: the history stands beside the bookings, with no tab to press.
     await waitFor(() => expect(screen.getByTestId("class-history-grid")).toBeOnTheScreen());
     expect(screen.getByTestId("class-history-grid")).toHaveStyle({ gap: 12 });
     const rows = screen.getAllByTestId("class-history-row");
