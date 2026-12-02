@@ -48,6 +48,7 @@ export function AuthenticationScreen({
   eyebrow,
   footer,
   revealEndWithKeyboard = false,
+  revealTopOn = null,
   staff = false,
   teamAccess = false,
   title,
@@ -67,6 +68,8 @@ export function AuthenticationScreen({
   footer?: ReactNode;
   /** Scroll to the end above the keyboard, while the last field has it (C01b3). */
   revealEndWithKeyboard?: boolean;
+  /** A notice above the fields: the form scrolls to its top when it appears (E2). */
+  revealTopOn?: string | null;
   /** The team boards (E-A05–A10) draw the outcome and its actions in the card. */
   staff?: boolean;
   teamAccess?: boolean;
@@ -84,6 +87,7 @@ export function AuthenticationScreen({
         eyebrow={eyebrow}
         footer={footer}
         revealEndWithKeyboard={revealEndWithKeyboard}
+        revealTopOn={revealTopOn}
         title={title}
         topBar={topBar}
       >
@@ -110,6 +114,7 @@ export function AuthenticationScreen({
         contentContainerStyle={styles.content}
         footer={footer === undefined ? undefined : <FooterPanel>{footer}</FooterPanel>}
         revealEndWithKeyboard={revealEndWithKeyboard}
+        revealTopOn={revealTopOn}
       >
         {topBar === undefined ? (
           <ScreenHeader>

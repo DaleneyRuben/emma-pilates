@@ -28,6 +28,7 @@ export function FormScrollView({
   footer,
   keyboardVerticalOffset,
   revealEndWithKeyboard = false,
+  revealTopOn = null,
   scrollRef,
   style,
   testID,
@@ -38,6 +39,11 @@ export function FormScrollView({
   footer?: ReactNode;
   keyboardVerticalOffset?: number;
   revealEndWithKeyboard?: boolean;
+  /**
+   * A notice the form shows above its fields (a server error, a wait): when it
+   * appears or changes, the form scrolls back to its top to show it (E2).
+   */
+  revealTopOn?: string | null;
   /** Lets the form scroll back to a field it marks (walkthrough n.º 15). */
   scrollRef?: RefObject<ScrollView | null>;
   style?: StyleProp<ViewStyle>;
@@ -52,6 +58,9 @@ export function FormScrollView({
     if (reveal.current && keyboardUp.current) scroller.current?.scrollToEnd({ animated: true });
   };
 
+  useEffect(() => {
+    if (revealTopOn !== null) scroller.current?.scrollTo({ animated: true, y: 0 });
+  }, [revealTopOn, scroller]);
   // The flag may turn on while the keyboard is already up, as when «Crea tu
   // cuenta» moves from a field to its last one, the referral code (C01b3).
   useEffect(() => {
