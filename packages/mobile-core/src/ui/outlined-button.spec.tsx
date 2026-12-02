@@ -13,7 +13,7 @@ describe("OutlinedButton", () => {
     expect(screen.getByRole("button", { name: "Ver historial" })).toHaveStyle({
       backgroundColor: "#FFFBFB",
       borderColor: "#93615D",
-      borderRadius: 16,
+      borderRadius: 18,
       borderWidth: 1.5,
       minHeight: 52,
     });

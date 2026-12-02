@@ -75,7 +75,7 @@ describe("StateScreen", () => {
     );
 
     const primary = screen.getByTestId("go-home");
-    expect(primary).toHaveStyle({ backgroundColor: "#93615D", borderRadius: 16 });
+    expect(primary).toHaveStyle({ backgroundColor: "#93615D", borderRadius: 18 });
     await fireEvent.press(primary);
     expect(home).toHaveBeenCalledTimes(1);
     expect(screen.getByText("Ver mis pagos")).toHaveStyle({ color: "#93615D" });

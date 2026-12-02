@@ -33,9 +33,10 @@ const ink = rosa[600];
 // Token names predate Rosa Emma; each keeps its role so every screen picks the
 // new look up.
 export const colors = {
-  // The screen and the header band.
-  background: rosa[100],
-  surface: rosa[100],
+  // The ground and the header band. Redesign (option 3): the ground is the
+  // near-white 50, with the soft blobs of `Ground` in its corners.
+  background: rosa[50],
+  surface: rosa[50],
   band: rosa[200],
   // Cards, sheets, inputs and the tab bar.
   white,
@@ -105,7 +106,7 @@ export const colors = {
   typeMat: rosa[300],
   typeCadillac: rosa[500],
   typeOther: rosa[400],
-  scrim: "rgba(147,97,93,0.42)",
+  scrim: "rgba(147,97,93,0.5)",
   // «Cerrar sesión» and its confirmation (follow-up 292): 5.93:1 on white.
   destructivo: brand.destructivo,
   onDestructivo: white,
@@ -131,7 +132,9 @@ export const spacing = {
 } as const;
 
 export const radii = {
-  button: 16,
+  button: 18,
+  /** Day cells, fields, options and informative lines. */
+  cell: 14,
   control: 8,
   inset: 14,
   card: 20,
@@ -142,23 +145,32 @@ export const radii = {
   pill: 999,
 } as const;
 
-const cardShadow = "0 1px 2px rgba(147,97,93,0.08), 0 4px 14px rgba(147,97,93,0.10)";
+const cardShadow = "0 4px 14px -8px rgba(147,97,93,0.35)";
 
+/** The four shadows of the redesign (design/system/tokens.json «rediseno»). */
 export const shadows = {
-  button: { boxShadow: "0 1px 2px rgba(147,97,93,0.06), 0 2px 8px rgba(147,97,93,0.06)" },
+  button: { boxShadow: "0 2px 6px rgba(147,97,93,0.14)" },
   card: { boxShadow: cardShadow },
-  hero: { boxShadow: "0 10px 28px rgba(147,97,93,0.30)" },
-  // A fixed footer or the tab bar: the card shadow, cast upward.
-  footer: { boxShadow: "0 -1px 2px rgba(147,97,93,0.08), 0 -4px 14px rgba(147,97,93,0.10)" },
-  sheet: { boxShadow: "0 -12px 32px rgba(147,97,93,0.25)" },
-  // The tab bar's 1 pt 200 rule on top.
-  tabBar: { boxShadow: "0 -1px 0 #E7CCBF" },
-  toast: { boxShadow: "0 10px 28px rgba(147,97,93,0.35)" },
+  hero: { boxShadow: "0 10px 18px -14px rgba(147,97,93,0.9)" },
+  /** The floating tab bar, sheets and brief notices. */
+  floating: { boxShadow: "0 8px 22px -8px rgba(147,97,93,0.55)" },
+  /** Icon discs, day cells and the header's round controls. */
+  disc: { boxShadow: "0 2px 6px rgba(147,97,93,0.14)" },
+  // A fixed footer: the card shadow, cast upward.
+  footer: { boxShadow: "0 -4px 14px -8px rgba(147,97,93,0.35)" },
+  sheet: { boxShadow: "0 8px 22px -8px rgba(147,97,93,0.55)" },
+  tabBar: { boxShadow: "0 8px 22px -8px rgba(147,97,93,0.55)" },
+  toast: { boxShadow: "0 6px 14px -10px rgba(147,97,93,0.6)" },
 } as const;
+
+/** The main card's soft gradient, from a tone between 500 and 600 down to 600. No text leans on its light end. */
+export const mainCardGradient = { from: "#9C6864", to: rosa[600] } as const;
 
 const cardBox = {
   backgroundColor: colors.card,
+  borderColor: rosa[100],
   borderRadius: radii.card,
+  borderWidth: 1,
   boxShadow: cardShadow,
 } as const;
 

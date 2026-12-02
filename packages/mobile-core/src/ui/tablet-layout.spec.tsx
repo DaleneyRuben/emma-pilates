@@ -112,7 +112,7 @@ describe("tablet layout", () => {
 });
 
 describe("WideScreens", () => {
-  it("gives a tablet page 40 pt margins and the back button beside a 36 pt title", async () => {
+  it("gives a tablet page 32 pt margins and the back button beside a 36 pt title", async () => {
     windowWidth(834);
     const screen = await render(
       <SafeAreaProvider initialMetrics={metrics}>
@@ -127,7 +127,7 @@ describe("WideScreens", () => {
     const title = screen.getByRole("header", { name: "Mi plan" });
     expect(title).toHaveStyle(textVariants["titulo-pagina-tablet"]);
     expect(screen.getByTestId("back-bar").parent).toBe(title.parent);
-    expect(screen.getByTestId("screen-header")).toHaveStyle({ paddingHorizontal: 40 });
+    expect(screen.getByTestId("screen-header")).toHaveStyle({ paddingHorizontal: 32 });
   });
 
   it("leaves the phone header and the Staff app's screens as they were", async () => {
@@ -147,7 +147,7 @@ describe("WideScreens", () => {
 });
 
 describe("FooterPanel on a tablet page", () => {
-  it("reaches past the page's 40 pt margins to the screen's sides", async () => {
+  it("reaches past the page's 32 pt margins to the screen's sides", async () => {
     windowWidth(834);
     const screen = await render(
       <FooterPanel testID="footer">
@@ -156,6 +156,6 @@ describe("FooterPanel on a tablet page", () => {
       { wrapper: WideScreens },
     );
 
-    expect(screen.getByTestId("footer")).toHaveStyle({ marginHorizontal: -40 });
+    expect(screen.getByTestId("footer")).toHaveStyle({ marginHorizontal: -32 });
   });
 });

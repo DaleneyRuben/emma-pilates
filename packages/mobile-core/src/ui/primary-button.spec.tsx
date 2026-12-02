@@ -10,7 +10,7 @@ describe("PrimaryButton while busy", () => {
 
     const button = screen.getByRole("button", { name: "Iniciar sesión" });
     // FIX-089: Rosa profundo, radius 12.
-    expect(button).toHaveStyle({ backgroundColor: "#93615D", borderRadius: 16, minHeight: 52 });
+    expect(button).toHaveStyle({ backgroundColor: "#93615D", borderRadius: 18, minHeight: 52 });
     expect(screen.getByTestId("primary-button-spinner")).toBeOnTheScreen();
     // The wrapper hides the label, never the text's own style (follow-up 285).
     expect(screen.getByTestId("button-label-hidden")).toHaveStyle({ opacity: 0 });

@@ -3,6 +3,7 @@ import { largeTextVariants, maxTextScale, textTones, textVariants } from "./type
 const serif = "Lora_500Medium";
 const regular = "WorkSans_400Regular";
 const semibold = "WorkSans_600SemiBold";
+const medium = "WorkSans_500Medium";
 const bold = "WorkSans_700Bold";
 
 // Follow-up 285 (owner, 2026-11-20): thirteen styles and the named variants,
@@ -13,8 +14,17 @@ describe("the Rosa Emma type scale", () => {
     expect(textVariants).toEqual({
       "titulo-pagina": { fontFamily: serif, fontSize: 30, lineHeight: 33 },
       "titulo-pagina-tablet": { fontFamily: serif, fontSize: 36, lineHeight: 40 },
+      // Redesign (option 3): the hour read first on a class or a booking.
+      "hora-grande": {
+        fontFamily: serif,
+        fontSize: 48,
+        fontVariant: ["tabular-nums"],
+        lineHeight: 48,
+      },
       "titulo-seccion": { fontFamily: serif, fontSize: 24, lineHeight: 28 },
       "titulo-bloque": { fontFamily: serif, fontSize: 22, lineHeight: 26 },
+      // Redesign: a section's title over a list.
+      "titulo-lista": { fontFamily: serif, fontSize: 18, lineHeight: 22 },
       "cifra-grande": {
         fontFamily: serif,
         fontSize: 34,
@@ -38,6 +48,8 @@ describe("the Rosa Emma type scale", () => {
         textTransform: "uppercase",
       },
       pastilla: { fontFamily: bold, fontSize: 12, lineHeight: 14 },
+      // Redesign: a closed tab's label in the floating tab bar.
+      pestana: { fontFamily: medium, fontSize: 12, lineHeight: 14 },
       enlace: { fontFamily: bold, fontSize: 14, lineHeight: 20, textDecorationLine: "underline" },
       "enlace-cuerpo": {
         fontFamily: bold,
@@ -72,8 +84,10 @@ describe("the Rosa Emma type scale", () => {
     expect(largeTextVariants).toEqual([
       "titulo-pagina",
       "titulo-pagina-tablet",
+      "hora-grande",
       "titulo-seccion",
       "titulo-bloque",
+      "titulo-lista",
       "cifra-grande",
       "cifra",
       "destacado",
@@ -101,6 +115,7 @@ describe("the loaded fonts", () => {
       "Lora_500Medium",
       "WorkSans_400Regular",
       "WorkSans_400Regular_Italic",
+      "WorkSans_500Medium",
       "WorkSans_600SemiBold",
       "WorkSans_700Bold",
     ]);

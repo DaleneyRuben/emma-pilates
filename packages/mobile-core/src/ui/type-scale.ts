@@ -15,6 +15,8 @@ export const typeFaces = {
   regular: "WorkSans_400Regular",
   /** The example text of an empty field: the same ink, in italic. */
   italic: "WorkSans_400Regular_Italic",
+  /** The closed tabs' labels (redesign, `pestana`). */
+  medium: "WorkSans_500Medium",
   semibold: "WorkSans_600SemiBold",
   bold: "WorkSans_700Bold",
 } as const;
@@ -43,8 +45,12 @@ export const textVariants = {
   "titulo-pagina": face(typeFaces.serif, 30, 1.1),
   /** The page title in a tablet's header band (follow-up 289). */
   "titulo-pagina-tablet": face(typeFaces.serif, 36, 1.1),
+  /** Redesign (option 3): the hour, the first thing read on a class or booking. */
+  "hora-grande": { ...face(typeFaces.serif, 48, 1), ...tabular },
   "titulo-seccion": face(typeFaces.serif, 24, 1.15),
   "titulo-bloque": face(typeFaces.serif, 22, 1.2),
+  /** Redesign: a section's title over a list. */
+  "titulo-lista": face(typeFaces.serif, 18, 1.2),
   "cifra-grande": { ...face(typeFaces.serif, 34, 1.1), ...tabular },
   cifra: { ...face(typeFaces.serif, 24, 1.2), ...tabular },
   destacado: face(typeFaces.bold, 19, 1.3),
@@ -62,6 +68,8 @@ export const textVariants = {
     textTransform: "uppercase" as const,
   },
   pastilla: face(typeFaces.bold, 12, 1.2),
+  /** Redesign: a closed tab's label in the floating tab bar. */
+  pestana: face(typeFaces.medium, 12, 1.2),
   /** A link standing on its own, such as «Volver» or «Ver horario». */
   enlace: { ...face(typeFaces.bold, 14, 1.45), ...underline },
   /** A link inside a `cuerpo` sentence: the sentence's size, bold, underlined. */
@@ -80,14 +88,16 @@ export const textVariants = {
 export type TextVariant = keyof typeof textVariants;
 
 /**
- * The only styles allowed straight on the 100 screen, the 200 band or a 500
- * block. Any other text goes inside a white card (rule 3).
+ * The only styles allowed straight on the 200 band or a 500 block (the
+ * redesign's ground is the near-white 50, where any style may sit).
  */
 export const largeTextVariants: readonly TextVariant[] = [
   "titulo-pagina",
   "titulo-pagina-tablet",
+  "hora-grande",
   "titulo-seccion",
   "titulo-bloque",
+  "titulo-lista",
   "cifra-grande",
   "cifra",
   "destacado",

@@ -12,12 +12,12 @@ describe("mobile UI primitives", () => {
     });
   });
 
-  // Rosa Emma: every Client and Staff screen is drawn on 100.
-  it("draws application screens on 100, as the boards do", async () => {
+  // Redesign (option 3): every Client and Staff screen is drawn on the 50 ground.
+  it("draws application screens on 50, as the boards do", async () => {
     const screen = await render(<Screen testID="app-screen" />);
 
     expect(screen.getByTestId("app-screen")).toHaveStyle({
-      backgroundColor: "#F9E7DF",
+      backgroundColor: "#FEF6F2",
     });
   });
 
