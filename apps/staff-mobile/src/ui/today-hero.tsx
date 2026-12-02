@@ -22,7 +22,7 @@ export function TodayHero({
   accessibilityLabel?: string;
   /** Who is coming, by initials (owner 2026-11-19; E1 B, E7 A). */
   attendees?: readonly string[];
-  /** The class's name, for its white drawing on the card (redesign E-S01). */
+  /** Redesign E-S01 (the front desk's Hoy): the class's name for its white drawing; with it the card also takes the white places label and the person icon. */
   classType?: string;
   detail?: string;
   now: Date;
@@ -41,12 +41,12 @@ export function TodayHero({
         }
         attendees={attendees}
         detail={detail}
-        detailIcon="person"
+        detailIcon={classType === undefined ? undefined : "person"}
         eyebrow={eyebrow}
         figure={classType === undefined ? undefined : classFigureWhite(classType)}
         onPress={onPress}
         places={places}
-        placesPill
+        placesPill={classType !== undefined}
         testID={testID}
         title={title}
       />

@@ -138,17 +138,19 @@ describe("Trainer roster before and during the class (E6 B + A)", () => {
     });
   });
 
-  it("keeps a phone's column on a tablet", async () => {
+  // Redesign I01T (decision 7): on a tablet the list opens beside Mi agenda,
+  // filling its half, with its actions at the end of the panel.
+  it("opens the list in the agenda's panel on a tablet", async () => {
     jest
       .spyOn(Dimensions, "get")
       .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
     const { screen } = await openRoster(20);
 
-    // Redesign I06T: the actions end the content inside the same 560 column.
+    const panel = within(screen.getByTestId("agenda-roster-panel"));
     expect(
-      StyleSheet.flatten(screen.getByTestId("roster-scroll").props.contentContainerStyle),
-    ).toMatchObject({ maxWidth: 560 });
-    expect(screen.getByTestId("roster-footer")).toBeOnTheScreen();
+      StyleSheet.flatten(panel.getByTestId("roster-scroll").props.contentContainerStyle),
+    ).not.toMatchObject({ maxWidth: 560 });
+    expect(panel.getByTestId("roster-footer")).toBeOnTheScreen();
     jest.restoreAllMocks();
   });
 

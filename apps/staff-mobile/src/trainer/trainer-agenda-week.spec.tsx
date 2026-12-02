@@ -134,6 +134,9 @@ describe("Trainer agenda week at a glance (E1 B)", () => {
     const panel = within(screen.getByTestId("agenda-roster-panel"));
     expect(await panel.findByText("No hay reservas para esta clase.")).toBeOnTheScreen();
     expect(panel.queryByRole("button", { name: /^Volver/ })).toBeNull();
+    // I01T: no title bar and no second screen in the panel; the block leads.
+    expect(panel.queryByTestId("back-bar-block")).toBeNull();
+    expect(panel.getByTestId("roster-panel")).toBeOnTheScreen();
     jest.restoreAllMocks();
   });
 });

@@ -126,6 +126,12 @@ export function TrainerRosterScreen({
       );
       // Owner, 2026-11-28: the roster has done its job; back to the Agenda,
       // which says «Asistencia guardada». Reopening the class shows the marks.
+      if (embedded) {
+        // Beside Mi agenda the list stays: read the saved marks back.
+        setEdits({});
+        setTaking(false);
+        void roster.refetch();
+      }
       navigation.popTo("Agenda", { attendanceSaved: true }, { merge: true });
     } catch {
       setSaveError(true);
@@ -145,22 +151,23 @@ export function TrainerRosterScreen({
     />
   );
 
+  const title = attendance
+    ? "Asistencia"
+    : empty
+      ? "Quién viene"
+      : `Quién viene · ${countLabel(session.bookings.length, "clienta", "clientas")}`;
+  // Redesign I01T: beside Mi agenda the list has no screen of its own and no
+  // title bar; the class block leads and the rows take the title.
+  const Frame = embedded ? View : Screen;
   return (
-    <Screen style={styles.screen}>
+    <Frame
+      style={embedded ? styles.panel : styles.screen}
+      testID={embedded ? "roster-panel" : undefined}
+    >
       {/* Redesign E-I05, E-I06: the page is titled by what it holds, back to «Agenda». */}
-      <BackBar
-        back={embedded ? undefined : "Agenda"}
-        onBack={embedded ? undefined : () => navigation.goBack()}
-        title={
-          attendance
-            ? "Asistencia"
-            : empty
-              ? "Quién viene"
-              : `Quién viene · ${countLabel(session.bookings.length, "clienta", "clientas")}`
-        }
-      />
+      {embedded ? null : <BackBar back="Agenda" onBack={() => navigation.goBack()} title={title} />}
       <ScrollView
-        contentContainerStyle={[bodyScroll.content, tablet && styles.tablet]}
+        contentContainerStyle={[bodyScroll.content, tablet && !embedded && styles.tablet]}
         style={bodyScroll.scroll}
         testID="roster-scroll"
       >
@@ -182,7 +189,7 @@ export function TrainerRosterScreen({
             title="Sin reservas"
           />
         ) : (
-          <RowCard testID="roster-list">
+          <RowCard label={embedded ? title : undefined} testID="roster-list">
             {session.bookings.map((booking) =>
               attendance ? (
                 <AttendanceRow
@@ -233,13 +240,14 @@ export function TrainerRosterScreen({
           {reportFault}
         </View>
       </ScrollView>
-    </Screen>
+    </Frame>
   );
 }
 
 const styles = StyleSheet.create({
   centered: { alignItems: "center", flex: 1, gap: spacing.lg, justifyContent: "center" },
   missing: { textAlign: "center" },
+  panel: { flex: 1, paddingTop: spacing.sm },
   end: { gap: spacing.sm, marginTop: spacing.xs },
   // Redesign E-I05: the link is centred under the button, underlined.
   reportFault: { alignSelf: "center", paddingHorizontal: 0 },

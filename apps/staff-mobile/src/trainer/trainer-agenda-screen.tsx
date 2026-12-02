@@ -158,7 +158,7 @@ export function TrainerAgendaScreen({
       style={bodyScroll.scroll}
       testID="agenda-scroll"
     >
-      <View style={[styles.column, tablet && !split && styles.tablet]} testID="agenda-column">
+      <View style={styles.column} testID="agenda-column">
         {/* Redesign E-I01 (decision 8): today's next class on top, the week under it. */}
         {next === undefined || split ? null : (
           <TrainerNextClass now={now} onOpen={open} session={next} />
@@ -230,8 +230,6 @@ const styles = StyleSheet.create({
   split: { flex: 1, flexDirection: "row", gap: spacing.lg },
   loading: { gap: spacing.smLg, paddingTop: spacing.md },
   screen: { paddingHorizontal: spacing.lg },
-  // E1 B on a tablet: a phone's column, centred, so the hero never stretches.
-  tablet: { alignSelf: "center", maxWidth: 560, width: "100%" },
   // Board I01: a secondary chip, white with a 400 outline, at the card's end.
   todayButton: {
     alignItems: "center",
