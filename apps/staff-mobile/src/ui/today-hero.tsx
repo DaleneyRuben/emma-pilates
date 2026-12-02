@@ -1,4 +1,4 @@
-import { NextClassHero } from "@pilates/mobile-core";
+import { classFigureWhite, NextClassHero } from "@pilates/mobile-core";
 import { View } from "react-native";
 
 import { nextClassEyebrow } from "../trainer/next-class";
@@ -10,6 +10,7 @@ import { nextClassEyebrow } from "../trainer/next-class";
 export function TodayHero({
   accessibilityLabel,
   attendees,
+  classType,
   detail,
   now,
   onPress,
@@ -21,6 +22,8 @@ export function TodayHero({
   accessibilityLabel?: string;
   /** Who is coming, by initials (owner 2026-11-19; E1 B, E7 A). */
   attendees?: readonly string[];
+  /** The class's name, for its white drawing on the card (redesign E-S01). */
+  classType?: string;
   detail?: string;
   now: Date;
   onPress?: () => void;
@@ -38,9 +41,12 @@ export function TodayHero({
         }
         attendees={attendees}
         detail={detail}
+        detailIcon="person"
         eyebrow={eyebrow}
+        figure={classType === undefined ? undefined : classFigureWhite(classType)}
         onPress={onPress}
         places={places}
+        placesPill
         testID={testID}
         title={title}
       />

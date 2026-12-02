@@ -48,7 +48,8 @@ describe("Assistant booked Session", () => {
       expect(card.getByText("Ya reservada")).toBeOnTheScreen();
     });
     expect(card.queryByText("6 de 12")).toBeNull();
-    expect(card.getByText("Ya reservada")).toHaveStyle({ color: "#FFFBFB" });
+    // Redesign E-S01: the places' word sits on the main card's white label.
+    expect(card.getByText("Ya reservada")).toHaveStyle({ color: "#93615D" });
   });
 
   it("keeps the seat count on a Session she only waits for", async () => {

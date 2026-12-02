@@ -79,6 +79,13 @@ describe("Hoy, the Assistant's first tab (E7 pick A)", () => {
     expect(within(hero).getByText(/^\d{2}:\d{2} · Mat Pilates$/)).toBeOnTheScreen();
     expect(within(hero).getByText("3 de 8")).toBeOnTheScreen();
     expect(within(hero).getAllByTestId("hero-attendee")).toHaveLength(3);
+    // Redesign E-S01: the class drawing on the card and the places on a white label.
+    expect(
+      within(hero).getByTestId("today-session-session-next-figure", {
+        includeHiddenElements: true,
+      }),
+    ).toBeOnTheScreen();
+    expect(within(hero).getByText("3 de 8")).toHaveStyle({ color: "#93615D" });
     expect(within(screen.getByTestId("today-later")).getByText("Reformer Pilates")).toBeTruthy();
     expect(screen.queryByTestId("schedule-session-session-early")).toBeNull();
   });

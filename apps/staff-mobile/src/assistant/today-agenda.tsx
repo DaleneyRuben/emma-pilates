@@ -33,6 +33,7 @@ function NextClass({ now, session }: { now: Date; session: SessionAvailabilityDt
     <TodayHero
       accessibilityLabel={`${time}, ${session.classTypeName} con ${session.trainerName}, ${places}, ${minutes}`}
       attendees={session.attendeeInitials ?? []}
+      classType={session.classTypeName}
       detail={`${session.trainerName} · ${minutes}`}
       now={now}
       places={places}

@@ -1,7 +1,8 @@
 import { Children, Fragment, isValidElement, useState, type ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Image, Pressable, StyleSheet, View } from "react-native";
 
 import { Chevron } from "../ui/chevron";
+import { Glyph, type GlyphName } from "../ui/glyph";
 import { Text } from "../ui/text";
 import { TypeBar } from "../ui/type-bar";
 import { attendeesLabel, HeroAttendees } from "./hero-attendees";
@@ -48,13 +49,22 @@ export function NextClassHero({
   action,
   attendees = [],
   detail,
+  detailIcon,
   eyebrow,
+  figure,
   onPress,
   places,
+  placesPill = false,
   testID = "next-class-hero",
   title,
 }: {
   accessibilityLabel?: string;
+  /** Redesign E-S01: a line glyph before the detail, such as the person. */
+  detailIcon?: GlyphName;
+  /** Redesign E-S01: the class's white drawing on the right of the card. */
+  figure?: number;
+  /** Redesign E-S01: the places on a white label, top right. */
+  placesPill?: boolean;
   /** A control under the hero's group, such as «Cancelar reserva» (C05). */
   action?: ReactNode;
   /** Who else is coming, by initials. */
@@ -68,23 +78,46 @@ export function NextClassHero({
 }) {
   const content = (
     <>
+      {figure === undefined ? null : (
+        <Image
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          resizeMode="contain"
+          source={figure}
+          style={styles.heroFigure}
+          testID={`${testID}-figure`}
+        />
+      )}
       <View style={styles.heroTop}>
         <Text style={styles.heroEyebrow} tone="onDark" variant="etiqueta">
           {eyebrow}
         </Text>
-        {places === undefined ? null : (
+        {places === undefined ? null : placesPill ? (
+          <View style={styles.heroPill}>
+            <Text variant="pastilla">{places}</Text>
+          </View>
+        ) : (
           <Text tone="onDark" variant="pastilla">
             {places}
           </Text>
         )}
       </View>
-      <Text tone="onDark" variant="titulo-bloque">
+      <Text tone="onDark" variant={figure === undefined ? "titulo-bloque" : "titulo-seccion"}>
         {title}
       </Text>
       {detail === undefined ? null : (
-        <Text tone="onDark" variant="cuerpo">
-          {detail}
-        </Text>
+        <View style={styles.heroDetail}>
+          {detailIcon === undefined ? null : (
+            <Glyph color={colors.onEmphasis} name={detailIcon} size={16} strokeWidth={1.7} />
+          )}
+          <Text
+            style={styles.heroDetailText}
+            tone="onDark"
+            variant={detailIcon === undefined ? "cuerpo" : "compacto"}
+          >
+            {detail}
+          </Text>
+        </View>
       )}
       <HeroAttendees initials={attendees} />
     </>
@@ -270,7 +303,24 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingHorizontal: spacing.xs,
   },
-  hero: { ...surfaces.emphasis, gap: spacing.smd, padding: spacing.xlSm },
+  hero: { ...surfaces.emphasis, gap: spacing.smd, overflow: "hidden", padding: spacing.xlSm },
+  heroDetail: { alignItems: "center", flexDirection: "row", gap: spacing.smd },
+  heroDetailText: { flexShrink: 1 },
+  heroFigure: {
+    height: 112 / 1.07,
+    opacity: 0.9,
+    position: "absolute",
+    right: 4,
+    top: 46,
+    width: 112,
+  },
+  heroPill: {
+    backgroundColor: colors.card,
+    borderRadius: 8,
+    height: 24,
+    justifyContent: "center",
+    paddingHorizontal: spacing.sm,
+  },
   heroAction: {
     alignItems: "flex-end",
     paddingBottom: spacing.lg,
