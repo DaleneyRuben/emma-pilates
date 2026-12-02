@@ -2,10 +2,11 @@
 // own-referral-code.tsx). The boards that existed (C16, C16b, C16f, C16g, C16h), redrawn, and inventory rows 25–28 (CP-D-25…28).
 // Audit 47 and 48: the limits line is «Puedes invitar a una amiga por mes.». Audit 49: inside the 30 days the card says when she may
 // change the code again, never «Editar código». Audit 50: «Compartir tu código» carries the share icon.
-// Not drawn: C16s and rows 29–30 (the «Tus invitadas» rows name other clients and draw their initials, rule 34). With the code
-// active «Tus invitadas» always shows; the boards draw it empty.
+// C16s and rows 29–30 (CP-D-29, CP-D-30): «Tus invitadas» with her invited friends, drawn since the owner's decision of 2026-12-01
+// (rule 34 does not apply to her own invitees). C16s is the screen scrolled to the end: the code card has gone up under the fixed
+// header and the whole list is in view, one friend a month from August to November.
 const I = require('./45-invita-0-piezas.cjs');
-const { P, S, C, RADIO, h, tx, icon, pantalla, codigo, inactivo, como, sinInvitadas, aviso, CODE, L } = I;
+const { P, S, C, RADIO, h, tx, icon, pantalla, codigo, inactivo, como, sinInvitadas, invitadas, aviso, CODE, L } = I;
 const board = I.board('Invita a una amiga');
 
 const activo = (o = {}) => pantalla([codigo(o.card), ...como(), ...sinInvitadas()], { over: o.over });
@@ -37,5 +38,7 @@ module.exports = [
   board('C16f-codigo-actualizado.dc.html', 'C16f · Invita a una amiga · código actualizado', pantalla([codigo({ code: 'GILI', wait: 'dom 27 dic' }), ...como(), ...sinInvitadas()], { over: aviso('Código actualizado') })),
   board('C16f2-codigo-cambiado-hace-poco.dc.html', 'C16f2 · Invita a una amiga · código cambiado hace menos de 30 días', activo({ card: { wait: 'dom 20 dic' } }), ['CP-D-28']),
   board('C16g-compartir-enlace.dc.html', 'C16g · Invita a una amiga · hoja del sistema para compartir (ilustrativa)', compartir),
+  board('C16s-invita-a-una-amiga-abajo.dc.html', 'C16s · Invita a una amiga · Tus invitadas, desplazada hasta abajo', pantalla([...como(), ...invitadas(['sofia', 'carla', 'paola', 'valeria'])], { gap: 10 }), ['CP-D-29']),
+  board('C16h2-invita-inactivo-con-invitadas.dc.html', 'C16h2 · Invita a una amiga · sin plan pagado, con amigas ya invitadas', pantalla([inactivo, ...como(), ...invitadas(['carla', 'paola'])]), ['CP-D-30']),
   board('C16h-invita-sin-plan-activo.dc.html', 'C16h · Invita a una amiga · sin plan pagado activo', pantalla([inactivo, ...como()])),
 ];

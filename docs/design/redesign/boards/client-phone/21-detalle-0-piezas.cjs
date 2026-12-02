@@ -24,7 +24,7 @@ const clase = (o = {}) => { const hour = o.hour || '11:00'; return o.quiet
 // SessionFacts: the trainer, the branch, the free places and the last row (free cancellation, or the waitlist promise when full).
 // The kit's `facts` with tighter rows, so the action stays above the tab bar the code keeps on this screen.
 const facts = (list) => P.card(list.map(([k, v], i) => [i > 0 && h('div', `height:1px;background:${C.r100};margin:0 14px`), h('div', 'display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 14px', tx('compacto', k), v && tx('compacto-600', v, 'text-align:right'))]), '', { 'data-c': 'datos' });
-const datos = (o = {}) => facts([[o.role || 'Instructora', o.trainer || 'Daniela Ortiz'], ['Sucursal', 'Achumani'], ['Lugares', o.full ? 'Clase llena' : o.places || '5 de 12 libres'],
+const datos = (o = {}) => facts([[o.role || 'Instructora', o.trainer || 'Daniela Ortiz'], ['Sucursal', 'Achumani'], ['Lugares', o.full ? 'Llena' : o.places || '5 lugares'],
   o.full ? ['Te avisamos si se libera un lugar', ''] : o.cancel !== null && ['Cancelas gratis hasta', o.cancel || 'mar 1 dic · 08:30']].filter(Boolean));
 const sobre = () => P.card([tx('titulo-fila', 'Sobre la clase'), tx('compacto', 'Fortalece el centro y mejora la postura.')], 'padding:10px 14px;display:flex;flex-direction:column;gap:4px', { 'data-c': 'sobre-la-clase' });
 

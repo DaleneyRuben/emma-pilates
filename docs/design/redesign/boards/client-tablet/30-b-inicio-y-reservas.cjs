@@ -9,13 +9,13 @@
 //   with the days, the Class Types wrapped and the empty day (as the phone board C03c); the right panel says «Elige una clase»
 //   (session-panel.tsx:41, EmptyState `panel`). Sunday 29 is this week: as on Inicio (C02, 02T, «Esta semana te quedan 4»),
 //   the notice says «Te quedan 4 clases esta semana»; the next week has one less (lun 30 is booked), as 03T/04T say.
-// 07Te (CT-A-20) · class-history-tab.tsx:32: the band with «Historial» chosen and the code's one-sentence empty state, no summary and
-//   no month grids (as the phone board C05e).
+// 07Te (CT-A-20) · class-history-tab.tsx:32: Mis reservas with Próximas and Historial side by side (option 3); the Historial half
+//   holds the code's one-sentence empty state, no summary and no month grids (as the phone board C05e).
 const Z = require('./30-0-piezas.cjs');
 const I = require('../client-phone/15-inicio-0-piezas.cjs');
 const R = require('../client-phone/20-reservar-0-piezas.cjs');
 const RA = require('../client-phone/20-reservar-a-estados.cjs');
-const { P, S, C, h, screen, W, H, tabs, elige, misReservas, M } = Z;
+const { P, S, C, h, screen, W, H, tabs, elige, M } = Z;
 const { columna, paneles, ancha } = M;
 
 const L = { reservar: '03T-reservar.dc.html', planes: '08T-elige-tu-plan.dc.html' };
@@ -33,7 +33,8 @@ const diaVacio = screen({ w: W, h: H, tabs, on: 1, deco: 'none', gap: 14, body: 
   paneles([R.strip({ on: 29 }), P.chips(R.TYPES, 0, true), vacio], elige('cal', 'Elige una clase', 'Toca una clase de la lista para ver el detalle y reservarla aquí.'))] });
 
 // --- Historial vacío ---------------------------------------------------------------------------------------------------------------
-const historialVacio = misReservas(S.empty({ fig: 'cobra.png', title: 'Todavía no tomaste clases' }), true);
+const B = require('./20-b-reservas.cjs');
+const historialVacio = B.lados(B.proximas(), B.historial(S.empty({ fig: 'cobra.png', title: 'Todavía no tomaste clases' })));
 
 const board = M.board('Clientas en tablet · estados de inicio y reservas');
 module.exports = [

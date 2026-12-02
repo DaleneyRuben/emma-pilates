@@ -22,7 +22,7 @@ const comprobando = detalle({ week: null, foot: apagado() });
 // A frozen day: the class on a white card, no cancellation row, no week notice (FrozenBookingFooter).
 const congelado = detalle({ quiet: true, cancel: null, week: null, foot: [estado(null, 'Tu plan está congelado del mar 1 al jue 3 dic.'), ...apagado('Podrás reservar desde el vie 4 dic.', 'Elegir otro día', { label: 'No disponible durante el congelamiento', href: K.L.reservar })] });
 const errorAlReservar = detalle({ foot: [aviso('Ya tienes una reserva a esa hora.'), ...reservar()] });
-const yaReservada = detalle({ places: '4 de 12 libres', week: 'Te quedan 2 clases esta semana', foot: reservada() });
+const yaReservada = detalle({ places: '4 lugares', week: 'Te quedan 2 clases esta semana', foot: reservada() });
 const otraReserva = detalle({ foot: apagado('Ya tienes Reformer Pilates a las 11:00 ese día. Cancélala antes si prefieres esta.', 'Ver esa reserva', { href: K.L.reservas }) });
 const semanaUsada = detalle({ week: null, foot: [aviso('Ya usaste tus clases de esta semana.'), ...apagado('Podrás reservar de nuevo desde el lun 7 dic.')] });
 // After joining the waitlist the app offers the notifications sheet over the detail (after a booking it shows over Mis reservas: audit row 25).

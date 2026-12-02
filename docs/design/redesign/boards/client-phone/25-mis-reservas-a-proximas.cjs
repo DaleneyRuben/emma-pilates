@@ -15,25 +15,25 @@ const vacio = page(S.empty({ fig: 'side.png', title: 'Aún no tienes reservas', 
 // The window is 2 h 30 and it is 09:41: both of today's bookings start before 12:11.
 const inWindow = (range) => `${range} · faltan menos de 2 h 30`;
 const hoy = () => next({ day: 'hoy', hour: '11:00', name: 'Reformer Pilates', lines: [['clock', inWindow('11:00 – 11:50')]], action: 'Reprogramar', href: L.reprogramar });
-const luego = linked(bk('Hoy · 12:00', 'Mat Pilates', '', { sub: inWindow('12:00 – 12:50') }), 'Reprogramar', L.reprogramar);
-const ventana = page([hoy(), after([luego, R.mie])], { failure: 'Ya no se puede cancelar: falta menos que la ventana de cancelación.' });
+const luego = bk('Hoy · 12:00', 'Mat Pilates', '', { sub: inWindow('12:00 – 12:50') });
+const ventana = page([hoy(), after([luego, R.mie]), bookMore()], { failure: 'Ya no se puede cancelar: falta menos que la ventana de cancelación.' });
 
 // --- Plazo de cancelación aún desconocido -------------------------------
 // Until the studio's rule arrives a booking offers neither action: the main card has no link.
-const sinPlazo = page([next({ day: 'mañana', hour: '10:00' }), after([R.mie, R.vie]), bookMore()]);
+const sinPlazo = page([next({ day: 'mañana', hour: '10:00', free: null }), after([R.mie, R.vie]), bookMore()]);
 
 // --- Solo un lugar en lista de espera -----------------------------------
 // A waitlist place is never the main card (`nextBookedClass`): the list holds the one row, with its state label and its action.
 const soloEspera = page([P.rows([waitRow()]), bookMore()]);
-const conEspera = page([nextRef(), after([R.mie, waitRow()])]);
+const conEspera = page([nextRef(), after([R.mie, waitRow()]), bookMore()]);
 
 // --- Lugares de la próxima clase ----------------------------------------
-// The code's own words for the places left in the next class (freePlacesLabel), as a line of the main card.
+// The places left in the next class, in option 3's words («1 lugar», «Llena»), as a label on the main card's top row.
 const lugares = (places) => page([nextRef({ day: 'mar 1', places }), after([R.mie, R.vie]), bookMore()]);
 
 // --- Rechazos -----------------------------------------------------------
-const falloCancelar = page(std({ more: false }), { failure: 'No pudimos cancelar la reserva. Inténtalo de nuevo.' });
-const falloSalir = page([nextRef(), after([waitRow()])], { failure: 'No pudimos sacarte de la lista de espera. Inténtalo de nuevo.' });
+const falloCancelar = page(std(), { failure: 'No pudimos cancelar la reserva. Inténtalo de nuevo.' });
+const falloSalir = page([nextRef(), after([waitRow()]), bookMore()], { failure: 'No pudimos sacarte de la lista de espera. Inténtalo de nuevo.' });
 
 module.exports = [
   board('C05a-mis-reservas-cargando-error.dc.html', 'C05a · Mis reservas · cargando', cargando),
@@ -43,8 +43,8 @@ module.exports = [
   board('C05k-mis-reservas-plazo-desconocido.dc.html', 'C05k · Mis reservas · plazo de cancelación aún desconocido, sin acción · «Próxima · mañana»', sinPlazo, ['CP-B-40']),
   board('C05l-mis-reservas-solo-lista-de-espera.dc.html', 'C05l · Mis reservas · solo un lugar en lista de espera', soloEspera, ['CP-B-41']),
   board('C05l2-mis-reservas-con-lista-de-espera.dc.html', 'C05l2 · Mis reservas · una reserva y un lugar en lista de espera', conEspera),
-  board('C05m-mis-reservas-ultimo-lugar.dc.html', 'C05m · Mis reservas · próxima clase con «Último lugar» · «Próxima · mar 1»', lugares('Último lugar'), ['CP-B-42', 'CP-B-43']),
-  board('C05m2-mis-reservas-clase-llena.dc.html', 'C05m2 · Mis reservas · próxima clase con «Clase llena»', lugares('Clase llena'), ['CP-B-42']),
+  board('C05m-mis-reservas-ultimo-lugar.dc.html', 'C05m · Mis reservas · próxima clase con «1 lugar» · «Próxima · mar 1»', lugares('1 lugar'), ['CP-B-42', 'CP-B-43']),
+  board('C05m2-mis-reservas-clase-llena.dc.html', 'C05m2 · Mis reservas · próxima clase llena («Llena»)', lugares('Llena'), ['CP-B-42']),
   board('C05o-mis-reservas-error-al-cancelar.dc.html', 'C05o · Mis reservas · no se pudo cancelar', falloCancelar, ['CP-B-45']),
   board('C05o2-mis-reservas-error-al-salir-de-la-lista.dc.html', 'C05o2 · Mis reservas · no se pudo salir de la lista de espera', falloSalir, ['CP-B-46']),
 ];

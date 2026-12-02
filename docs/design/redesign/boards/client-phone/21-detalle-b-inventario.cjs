@@ -7,7 +7,7 @@ const rechazo = (text, o = {}) => detalle({ ...o, foot: [aviso(text), ...(o.full
 
 module.exports = [
   // --- datos ---
-  board('C04l-detalle-ultimo-lugar.dc.html', 'C04l · Detalle · un lugar libre', detalle({ places: 'Último lugar', foot: reservar() }), ['CP-B-12']),
+  board('C04l-detalle-ultimo-lugar.dc.html', 'C04l · Detalle · un lugar libre', detalle({ places: '1 lugar', foot: reservar() }), ['CP-B-12']),
   board('C04m-detalle-instructor.dc.html', 'C04m · Detalle · instructor hombre', detalle({ role: 'Instructor', trainer: 'Diego Vargas', foot: reservar() }), ['CP-B-13']),
   board('C04o-detalle-sin-descripcion.dc.html', 'C04o · Detalle · tipo de clase sin descripción', detalle({ about: null, foot: reservar() }), ['CP-B-14']),
   board('C04s-detalle-cancelacion-gratis-vencida.dc.html', 'C04s · Detalle · cancelación gratis ya vencida', detalle({ day: 'Viernes 27 de noviembre', cancel: null, foot: reservar() }), ['CP-B-15']),
@@ -25,7 +25,7 @@ module.exports = [
   board('C04k3-detalle-plan-aun-no-empieza-sin-fecha.dc.html', 'C04k3 · Detalle · el plan aún no empieza (sin fecha)', rechazo('Tu plan todavía no empieza: podrás reservar desde su fecha de inicio.'), ['CP-B-24']),
   board('C04k4-detalle-rechazo-plan-congelado.dc.html', 'C04k4 · Detalle · rechazo por plan congelado (con fecha)', rechazo('Tu plan está congelado hasta el jue 3 dic.'), ['CP-B-25']),
   board('C04k4b-detalle-rechazo-plan-congelado-sin-fecha.dc.html', 'C04k4b · Detalle · rechazo por plan congelado (sin fecha)', rechazo('Tu plan está congelado en esa fecha.'), ['CP-B-25']),
-  board('C04k5-detalle-invitada-ultimo-lugar.dc.html', 'C04k5 · Detalle · una invitada no toma el último lugar', rechazo('Un pase de invitada no puede tomar el último lugar.', { places: 'Último lugar', week: null, line: 'Es tu clase gratis de invitada' }), ['CP-B-26']),
+  board('C04k5-detalle-invitada-ultimo-lugar.dc.html', 'C04k5 · Detalle · una invitada no toma el último lugar', rechazo('Un pase de invitada no puede tomar el último lugar.', { places: '1 lugar', week: null, line: 'Es tu clase gratis de invitada' }), ['CP-B-26']),
   board('C04k6-detalle-pase-de-invitada-usado.dc.html', 'C04k6 · Detalle · el pase de invitada ya se usó', rechazo('Tu pase de invitada ya se usó.', { week: null, line: 'Es tu clase gratis de invitada' }), ['CP-B-27']),
   board('C04k7-detalle-ya-tienes-reserva-en-esta-clase.dc.html', 'C04k7 · Detalle · ya tenía una reserva en esta clase', rechazo('Ya tienes una reserva en esta clase.'), ['CP-B-28']),
   board('C04k8-detalle-ya-no-quedan-clases.dc.html', 'C04k8 · Detalle · ya no quedan clases en el plan', rechazo('No te quedan clases en tu plan.', { line: 'Usarás tu última clase.', week: 'Te queda 1 clase esta semana' }), ['CP-B-29']),
