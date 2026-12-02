@@ -60,18 +60,25 @@ describe("PrimaryButton palette B", () => {
     });
   });
 
-  it("draws the error tone as the secondary button, never red", async () => {
-    const screen = await render(<PrimaryButton label="Sí, cancelar" tone="error" />);
+  // Owner decision 10 (2026-12-01): every action that ends something is an
+  // outline in Destructivo, never the solid button.
+  it.each(["error", "destructivo"] as const)(
+    "outlines the %s tone in Destructivo",
+    async (tone) => {
+      const screen = await render(<PrimaryButton label="Sí, cancelar" tone={tone} />);
 
-    expect(screen.getByRole("button", { name: "Sí, cancelar" })).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#93615D",
-      borderWidth: 1.5,
-    });
-    expect(screen.getByText("Sí, cancelar")).toHaveStyle({ color: "#93615D" });
-  });
+      expect(screen.getByRole("button", { name: "Sí, cancelar" })).toHaveStyle({
+        backgroundColor: "#FFFBFB",
+        borderColor: "#A04640",
+        borderWidth: 1.5,
+      });
+      expect(screen.getByText("Sí, cancelar")).toHaveStyle({ color: "#A04640" });
+    },
+  );
 
-  it("draws disabled on 50 with a 400 border, the same weight, and says why", async () => {
+  // Redesign (lote 1): a disabled button is white with a dashed 400 outline,
+  // with its reason written beside it.
+  it("draws disabled white with a dashed 400 border, the same weight, and says why", async () => {
     const screen = await render(
       <PrimaryButton
         disabled
@@ -81,8 +88,9 @@ describe("PrimaryButton palette B", () => {
     );
 
     expect(screen.getByRole("button", { name: "Reservar clase" })).toHaveStyle({
-      backgroundColor: "#FEF6F2",
+      backgroundColor: "#FFFBFB",
       borderColor: "#CDA697",
+      borderStyle: "dashed",
       borderWidth: 1.5,
     });
     expect(screen.getByText("Reservar clase")).toHaveStyle({

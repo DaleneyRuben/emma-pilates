@@ -23,7 +23,9 @@ describe("OutlinedButton", () => {
     });
   });
 
-  it("draws the destructive tone like the secondary one", async () => {
+  // Owner decision 10 (2026-12-01): an action that ends something is an
+  // outline in Destructivo, never filled.
+  it("outlines the destructive tone in Destructivo", async () => {
     const onPress = jest.fn();
     const screen = await render(
       <OutlinedButton
@@ -36,8 +38,8 @@ describe("OutlinedButton", () => {
 
     const button = screen.getByTestId("logout-confirm");
     expect(button).toBe(screen.getByRole("button", { name: "Cerrar sesión" }));
-    expect(button).toHaveStyle({ backgroundColor: "#FFFBFB", borderColor: "#93615D" });
-    expect(screen.getByText("Cerrar sesión")).toHaveStyle({ color: "#93615D" });
+    expect(button).toHaveStyle({ backgroundColor: "#FFFBFB", borderColor: "#A04640" });
+    expect(screen.getByText("Cerrar sesión")).toHaveStyle({ color: "#A04640" });
     await fireEvent.press(button);
     expect(onPress).toHaveBeenCalledTimes(1);
   });

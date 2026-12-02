@@ -15,16 +15,15 @@ type PrimaryButtonProps = {
   /** «compact» for the 48 pt action inside a card. */
   size?: "compact" | "regular";
   testID?: string;
-  /** «error» confirms a destructive action: the secondary look, never red (FIX-089).
-   * «destructivo» fills it in Destructivo for an action that ends something
-   * («Cerrar sesión», follow-up 292). */
+  /** «error» and «destructivo» are an action that ends something (cancel,
+   * close, reject): an outline in Destructivo, never filled (owner decision 10). */
   tone?: "destructivo" | "error" | "primary";
 };
 
 /**
- * The screen's one solid action: 600 with a white `boton` label (Rosa Emma,
- * follow-up 285). Disabled, it turns to the 50 ground with a 400 outline and
- * says why under it in `secundario`; the label keeps its weight.
+ * The screen's one solid action: 600 with a white `boton` label (redesign,
+ * option 3). Disabled, it turns white with a dashed 400 outline and says why
+ * under it in `secundario`; the label keeps its weight.
  */
 export function PrimaryButton({
   label,
@@ -38,7 +37,8 @@ export function PrimaryButton({
 }: PrimaryButtonProps) {
   // Busy keeps the fill: a disabled look would read as unavailable, not as working.
   const greyed = disabled && !busy;
-  const quiet = tone === "error" || greyed;
+  const ending = tone === "error" || tone === "destructivo";
+  const quiet = ending || greyed;
   const button = (
     <Pressable
       accessibilityHint={greyed ? disabledReason : undefined}
@@ -50,8 +50,7 @@ export function PrimaryButton({
       style={[
         styles.button,
         size === "compact" && styles.compact,
-        tone === "error" && styles.secondary,
-        tone === "destructivo" && styles.destructivo,
+        ending && styles.destructivo,
         greyed && styles.disabledButton,
       ]}
       testID={testID}
@@ -59,9 +58,9 @@ export function PrimaryButton({
       <ButtonLabel
         busy={busy}
         label={label}
-        spinnerColor={quiet ? colors.primary : colors.onPrimary}
+        spinnerColor={ending ? colors.destructivo : quiet ? colors.primary : colors.onPrimary}
         testID="primary-button-spinner"
-        tone={quiet ? "ink" : "onDark"}
+        tone={ending && !greyed ? "destructivo" : quiet ? "ink" : "onDark"}
       />
     </Pressable>
   );
@@ -91,16 +90,13 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   destructivo: {
-    backgroundColor: colors.destructivo,
+    backgroundColor: colors.card,
     borderColor: colors.destructivo,
   },
-  secondary: {
-    backgroundColor: colors.card,
-    borderColor: colors.primary,
-  },
   disabledButton: {
-    backgroundColor: colors.disabledBackground,
+    backgroundColor: colors.card,
     borderColor: colors.borderStrong,
+    borderStyle: "dashed",
   },
   reason: { textAlign: "center" },
   withReason: { gap: spacing.smd },
