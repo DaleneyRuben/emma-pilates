@@ -1,6 +1,6 @@
 import type { ClientSubscriptionDto } from "@pilates/api-contracts";
-import { Chevron, PlanRing, spacing, StatePill, surfaces, Text } from "@pilates/mobile-core";
-import { Pressable, StyleSheet, View } from "react-native";
+import { PlanRingCard } from "@pilates/mobile-core";
+import { StyleSheet, View } from "react-native";
 
 import { formatCivilDate } from "./home-format";
 import { planClasses } from "./plan-classes";
@@ -62,46 +62,23 @@ export function PlanRow({
 }) {
   const { detail, spoken } = planRowLines(subscription);
   const { left } = planClasses(subscription);
-  const of = subscription.originalClassAllowance + (subscription.extraClasses ?? 0);
   return (
-    <Pressable
-      accessibilityLabel={expiringSoon ? `${spoken}, por vencer` : spoken}
-      accessibilityRole="button"
-      onPress={onPress}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
-      testID="home-plan-card"
-    >
-      <View testID="home-plan-count">
-        <PlanRing left={left} of={of} />
-      </View>
-      <View style={styles.body} testID="home-plan-summary">
-        <Text variant="titulo-fila">{subscription.planName}</Text>
-        <Text variant="secundario">{detail}</Text>
-        {expiringSoon ? (
-          <StatePill style={styles.pill} tone="solid">
-            Por vencer
-          </StatePill>
-        ) : null}
-      </View>
-      <Chevron size={18} strokeWidth={1.7} />
-    </Pressable>
+    <View style={styles.capped} testID="home-plan-count">
+      <PlanRingCard
+        accessibilityLabel={expiringSoon ? `${spoken}, por vencer` : spoken}
+        left={left}
+        lines={[detail]}
+        name={subscription.planName}
+        of={subscription.originalClassAllowance + (subscription.extraClasses ?? 0)}
+        onPress={onPress}
+        state={expiringSoon ? "Por vencer" : undefined}
+        testID="home-plan-card"
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  body: { flex: 1, gap: spacing.xxs, minWidth: 0 },
-  card: {
-    ...surfaces.card,
-    alignItems: "center",
-    // Lined up with the button above it on a tablet.
-    alignSelf: "flex-start",
-    flexDirection: "row",
-    gap: spacing.mdLg,
-    maxWidth: promotionCardMaxWidth,
-    minHeight: 72,
-    padding: spacing.mdLg,
-    width: "100%",
-  },
-  pill: { marginTop: 5 },
-  pressed: { opacity: 0.7 },
+  // Lined up with the button above it on a tablet.
+  capped: { alignSelf: "flex-start", maxWidth: promotionCardMaxWidth, width: "100%" },
 });

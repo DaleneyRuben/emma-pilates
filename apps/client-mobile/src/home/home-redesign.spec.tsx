@@ -105,7 +105,7 @@ describe("Client Inicio, option A", () => {
       alignSelf: "flex-start",
       maxWidth: 720,
     });
-    expect(screen.getByTestId("home-plan-card")).toHaveStyle({
+    expect(screen.getByTestId("home-plan-count")).toHaveStyle({
       alignSelf: "flex-start",
       maxWidth: 720,
     });

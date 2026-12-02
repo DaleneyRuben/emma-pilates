@@ -1,6 +1,6 @@
 import { fireEvent, render } from "@testing-library/react-native";
 
-import { ClassThumb, ListRow, PlanRing } from "./redesign-pieces";
+import { ClassThumb, ListRow, PlanRing, PlanRingCard } from "./redesign-pieces";
 import { textVariants } from "./type-scale";
 
 // Redesign (kit `parts.cjs`): the plan's ring says what the total is (rule 20).
@@ -85,5 +85,32 @@ describe("ClassThumb proportions", () => {
     expect(screen.getByTestId("class-thumb-figure").props.style).toEqual(
       expect.arrayContaining([expect.objectContaining({ height: 38 * (298 / 320) })]),
     );
+  });
+});
+
+describe("PlanRingCard", () => {
+  it("draws the ring, the eyebrow, the name, the line and a solid state, and opens the plan", async () => {
+    const onPress = jest.fn();
+    const screen = await render(
+      <PlanRingCard
+        accessibilityLabel="Plan actual, Trimestral 36 clases"
+        eyebrow="Plan actual"
+        left={6}
+        lines={["Vence el dom 29 nov"]}
+        name="Trimestral 36 clases"
+        of={36}
+        onPress={onPress}
+        state="Por vencer"
+      />,
+    );
+
+    expect(screen.getByRole("image", { name: "6 de 36" })).toBeOnTheScreen();
+    expect(screen.getByText("Plan actual")).toHaveStyle(textVariants.etiqueta);
+    expect(screen.getByText("Por vencer")).toHaveStyle({ color: "#FFFBFB" });
+    expect(screen.getByTestId("plan-ring-card")).toHaveStyle({ backgroundColor: "#FFFBFB" });
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Plan actual, Trimestral 36 clases" }),
+    );
+    expect(onPress).toHaveBeenCalledTimes(1);
   });
 });

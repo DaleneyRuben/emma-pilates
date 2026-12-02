@@ -6,7 +6,7 @@ import { Chevron } from "./chevron";
 import { StatePill, type StatePillTone } from "./exception-pill";
 import { classThumbnail } from "./illustrations";
 import { Text } from "./text";
-import { colors, rosa, spacing } from "./tokens";
+import { colors, rosa, spacing, surfaces } from "./tokens";
 
 const ringSize = 72;
 const ringStroke = 7;
@@ -126,7 +126,74 @@ export function ListRow({
   );
 }
 
+/**
+ * A plan's card (redesign C02, C18; rule 20): the ring with what is left of
+ * how many, an optional eyebrow («Plan actual»), the plan's name, its lines,
+ * a state label under them and a chevron; the whole card opens the plan.
+ */
+export function PlanRingCard({
+  accessibilityLabel,
+  eyebrow,
+  left,
+  lines,
+  name,
+  of,
+  onPress,
+  state,
+  stateTone = "solid",
+  testID = "plan-ring-card",
+}: {
+  accessibilityLabel: string;
+  eyebrow?: string;
+  left: number;
+  lines: readonly string[];
+  name: string;
+  of: number;
+  onPress: () => void;
+  state?: string;
+  stateTone?: StatePillTone;
+  testID?: string;
+}) {
+  return (
+    <Pressable
+      accessibilityLabel={accessibilityLabel}
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [styles.planCard, pressed && styles.planPressed]}
+      testID={testID}
+    >
+      <PlanRing left={left} of={of} />
+      <View style={styles.planBody}>
+        {eyebrow === undefined ? null : <Text variant="etiqueta">{eyebrow}</Text>}
+        <Text variant="titulo-fila">{name}</Text>
+        {lines.map((line) => (
+          <Text key={line} variant="secundario">
+            {line}
+          </Text>
+        ))}
+        {state === undefined ? null : (
+          <StatePill style={styles.planState} tone={stateTone}>
+            {state}
+          </StatePill>
+        )}
+      </View>
+      <Chevron size={18} strokeWidth={1.7} />
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
+  planBody: { flex: 1, gap: spacing.xxs, minWidth: 0 },
+  planCard: {
+    ...surfaces.card,
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.mdLg,
+    minHeight: 72,
+    padding: spacing.mdLg,
+  },
+  planPressed: { opacity: 0.7 },
+  planState: { marginTop: 5 },
   pressed: { backgroundColor: colors.rowHover },
   ring: { height: ringSize, width: ringSize },
   ringArc: { transform: [{ rotate: "-90deg" }] },
