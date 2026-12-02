@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { within, cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { clearMobileQueryCache, textVariants } from "@pilates/mobile-core";
 
 import App from "../../App";
@@ -217,6 +217,12 @@ describe("Cerrar caja (S25)", () => {
       expect(screen.getByText("Hoy no hubo pagos en efectivo")).toBeOnTheScreen();
     });
     expect(screen.queryByLabelText("¿Cuánto efectivo hay en la caja?")).toBeNull();
+    // Redesign E-S04 (rule 27): the actions follow the card, inside the page.
+    expect(
+      within(screen.getByTestId("cash-close-actions")).getByRole("button", {
+        name: "Cerrar caja sin efectivo",
+      }),
+    ).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Cerrar caja sin efectivo" }));
     await fireEvent.press(await screen.findByTestId("cash-close-confirm"));
 
