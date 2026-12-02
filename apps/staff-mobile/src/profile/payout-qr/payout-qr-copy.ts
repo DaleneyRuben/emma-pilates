@@ -19,4 +19,10 @@ export const payoutQrRowValue = (
 export const payoutQrProblemLine = (reason: string | null): string =>
   reason === null
     ? "Administración avisó que tu QR tiene un problema. Sube uno nuevo para que puedan pagarte."
-    : `Administración avisó: «${reason}» Sube uno nuevo para que puedan pagarte.`;
+    : `Administración avisó: «${withPeriod(reason)}» Sube uno nuevo para que puedan pagarte.`;
+
+/** E44: the quoted reason ends its own sentence, so «Sube…» never runs on. */
+function withPeriod(text: string): string {
+  const trimmed = text.trim();
+  return /[.!?…]$/.test(trimmed) ? trimmed : `${trimmed}.`;
+}

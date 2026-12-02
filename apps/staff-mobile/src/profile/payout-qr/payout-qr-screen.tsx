@@ -22,6 +22,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../../staff-fetcher";
+import { usePreviousRouteName } from "../../ui/use-previous-route";
 import { BackBar } from "../../ui/back-bar";
 import { bodyScroll, FooterPanel, taskEdges } from "../../ui/card-pieces";
 import { PayoutQrCard } from "./payout-qr-card";
@@ -33,6 +34,10 @@ const noticeMilliseconds = 3000;
 /** «Mi QR de cobro» (FIX-072, follow-up 276 option A), for every role. */
 export function PayoutQrScreen() {
   const navigation = useNavigation<{ goBack: () => void }>();
+  // E42: «‹ Perfil» or «‹ Mis pagos», by the screen it opened from.
+  const previous = usePreviousRouteName();
+  const backLabel =
+    previous === "Profile" ? "Perfil" : previous === "MyPay" ? "Mis pagos" : undefined;
   const fetcher = useStaffFetcher();
   const own = useGetOwnPayoutQr({ fetcher, query: { refetchOnMount: "always" } });
   useRefetchOnFocus([getGetOwnPayoutQrQueryKey()]);
@@ -40,7 +45,7 @@ export function PayoutQrScreen() {
   const toast = useTransientNotice(notice, noticeMilliseconds, () => setNotice(undefined));
   const flow = useSavePayoutQr(() => setNotice("Guardamos tu QR."));
   const header = (
-    <BackBar back="Perfil" onBack={() => navigation.goBack()} title="Mi QR de cobro" />
+    <BackBar back={backLabel} onBack={() => navigation.goBack()} title="Mi QR de cobro" />
   );
 
   if (own.isPending) {

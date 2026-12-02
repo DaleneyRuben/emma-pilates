@@ -50,6 +50,8 @@ export function AmountSheet({
       tone="primary"
       visible={visible}
     >
+      {/* E41: the question is read on screen too, not only by VoiceOver. */}
+      <Text variant="compacto-600">{amountQuestion}</Text>
       <View style={styles.amount}>
         <Text variant="titulo-fila">Bs</Text>
         <TextInput
