@@ -74,6 +74,7 @@ export function StaffReferralCodeScreen() {
           code={code}
           emphasis
           fetcher={fetcher}
+          invitees="clientas"
           onChanged={() => setNotice("Código actualizado")}
           onCopied={() => setNotice("Código copiado")}
           onShare={() => void Share.share({ message: shareMessage(code) })}

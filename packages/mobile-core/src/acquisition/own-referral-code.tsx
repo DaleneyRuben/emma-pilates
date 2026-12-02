@@ -24,6 +24,8 @@ const refusals: Record<string, CodeStatus> = {
 
 type EditReferralCodeProps = {
   fetcher: typeof fetch;
+  /** Who registers with the code: «amigas» for a client, «clientas» for staff (E45). */
+  invitees?: "amigas" | "clientas";
   /** On the 600 hero card (E-F13): the link and the wait line in white. */
   onDark?: boolean;
   /** The new code is saved: the screen shows «Código actualizado» and reloads. */
@@ -36,7 +38,12 @@ type Step = "closed" | "confirming" | "editing";
  * C16 / S30's «Editar código», its sheet and its confirmation (follow-ups 228
  * and 229). Inside the 30 days it shows when she can change the code again.
  */
-export function EditReferralCode({ fetcher, onChanged, onDark = false }: EditReferralCodeProps) {
+export function EditReferralCode({
+  fetcher,
+  invitees = "amigas",
+  onChanged,
+  onDark = false,
+}: EditReferralCodeProps) {
   const queryClient = useQueryClient();
   const own = useGetOwnReferralCode({ fetcher });
   const change = useChangeOwnReferralCode({ fetcher });
@@ -92,6 +99,7 @@ export function EditReferralCode({ fetcher, onChanged, onDark = false }: EditRef
       />
       <ReferralCodeSheet
         code={code}
+        invitees={invitees}
         confirmation={
           step === "confirming"
             ? {
