@@ -204,5 +204,6 @@ const styles = StyleSheet.create({
   noteCard: { ...surfaces.card, paddingHorizontal: spacing.mdLg, paddingVertical: spacing.smLg },
   screen: { paddingHorizontal: spacing.lg },
   // Boards H01–H02: the week (and the Branch) in one white card.
-  week: { ...surfaces.card, gap: spacing.smLg, padding: spacing.md },
+  // Redesign E-H01: the day tiles stand on the ground, with no card around them.
+  week: { gap: spacing.smLg },
 });
