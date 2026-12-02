@@ -7,7 +7,7 @@ import { textVariants } from "./type-scale";
 // ground, with an optional count on the right, 12 above its group.
 describe("SectionTitle", () => {
   it("draws a titulo-lista heading 12 above its group", async () => {
-    const screen = await render(<SectionTitle>Qué incluye</SectionTitle>);
+    const screen = await render(<SectionTitle testID="section-title">Qué incluye</SectionTitle>);
 
     const title = screen.getByText("Qué incluye");
     expect(title).toHaveStyle({ ...textVariants["titulo-lista"], color: "#93615D" });

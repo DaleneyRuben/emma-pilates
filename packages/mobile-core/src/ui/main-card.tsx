@@ -142,8 +142,9 @@ const styles = StyleSheet.create({
   figure: { opacity: 0.9, position: "absolute" },
   figureFade: {
     bottom: 0,
+    // The card's own 600, where the gradient ends under the drawing.
     experimental_backgroundImage:
-      "linear-gradient(to right, rgba(152, 101, 97, 1) 0%, rgba(152, 101, 97, 0) 40%)",
+      "linear-gradient(to right, rgba(147, 97, 93, 1) 0%, rgba(147, 97, 93, 0) 40%)",
     left: 0,
     position: "absolute",
     right: 0,

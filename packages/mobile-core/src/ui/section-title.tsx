@@ -7,9 +7,17 @@ import { spacing } from "./tokens";
  * A list's title on the ground (redesign, kit `sec`): `titulo-lista` on the
  * left, an optional count in `compacto-600` on the right, 12 above the group.
  */
-export function SectionTitle({ children, right }: { children: string; right?: string }) {
+export function SectionTitle({
+  children,
+  right,
+  testID,
+}: {
+  children: string;
+  right?: string;
+  testID?: string;
+}) {
   return (
-    <View style={styles.row} testID="section-title">
+    <View style={styles.row} testID={testID}>
       <Text accessibilityRole="header" style={styles.title} variant="titulo-lista">
         {children}
       </Text>

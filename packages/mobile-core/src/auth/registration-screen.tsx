@@ -73,6 +73,7 @@ export function RegistrationScreen({
   const [submitted, setSubmitted] = useState(false);
   const [referralError, setReferralError] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [attempts, setAttempts] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [waitSeconds, startWait] = useCountdown();
   const clipboard = useClipboardInvite(
@@ -131,6 +132,7 @@ export function RegistrationScreen({
   async function submit() {
     setSubmitted(true);
     setReferralError(false);
+    setAttempts((count) => count + 1);
     setError(null);
 
     if (
@@ -196,7 +198,8 @@ export function RegistrationScreen({
       // C01b3: the code field ends the form, so the form scrolls to its end.
       revealEndWithKeyboard={referralOpen && codeFocused}
       // E2: the server's error and the wait notice sit above the fields.
-      revealTopOn={error ?? (waitSeconds > 0 ? "wait" : null)}
+      // A repeated refusal scrolls up again: the key counts the attempts.
+      revealTopOn={error !== null || waitSeconds > 0 ? String(attempts) : null}
       topBar={{ backLabel: "Iniciar sesión", onBack, title: "Crea tu cuenta" }}
     >
       {error === null ? null : <FormAlert>{error}</FormAlert>}

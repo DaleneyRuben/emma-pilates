@@ -134,7 +134,7 @@ export function ScreenHeader({
         </View>
       ) : null}
       {eyebrow === undefined ? null : (
-        <View style={styles.eyebrowRow}>
+        <View style={[styles.eyebrowRow, eyebrowPlain && styles.eyebrowRowPlain]}>
           {eyebrowPlain ? (
             <Text style={styles.eyebrowPlain} variant="compacto-600">
               {eyebrow}
@@ -241,7 +241,9 @@ const styles = StyleSheet.create({
   // The header's own gap, kept inside a tablet's centred content.
   content: { alignSelf: "center", gap: spacing.sm, width: "100%" },
   eyebrowPlain: { flexShrink: 1 },
-  eyebrowRow: { alignItems: "center", flexDirection: "row", gap: spacing.md, minHeight: 44 },
+  eyebrowRow: { alignItems: "center", flexDirection: "row", gap: spacing.md },
+  // Inicio's date shares its row with the 44 pt bell and avatar.
+  eyebrowRowPlain: { minHeight: 44 },
   pressed: { opacity: 0.6 },
   row: { alignItems: "center", flexDirection: "row", minHeight: 44 },
   title: { flex: 1 },

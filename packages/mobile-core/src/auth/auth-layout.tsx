@@ -141,10 +141,12 @@ export function AuthenticationScreen({
           </View>
         ) : null}
         <View
-          // Redesign C01b, C20: a form's fields stand on the ground; an outcome
-          // page keeps its white card (lote 2).
+          // Redesign C01b, C20: a client form's fields stand on the ground; an
+          // outcome page and the staff pages (redrawn in PR 5) keep their card.
           style={[
-            bare || badge === undefined ? styles.barePanel : styles.panel,
+            bare || (badge === undefined && !staff && !teamAccess)
+              ? styles.barePanel
+              : styles.panel,
             outcomeInCard && styles.panelOutcome,
           ]}
           testID={bare ? "authentication-bare" : "authentication-panel"}

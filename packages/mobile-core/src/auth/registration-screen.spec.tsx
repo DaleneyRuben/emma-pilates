@@ -248,6 +248,25 @@ describe("Client registration (01) under the device or network limit", () => {
     scrollTo.mockRestore();
   });
 
+  it("scrolls up again when the same server error comes back", async () => {
+    const scrollTo = jest
+      .spyOn(ScrollView.prototype as { scrollTo: (options: object) => void }, "scrollTo")
+      .mockImplementation(() => undefined);
+    const screen = await openRegistration(
+      createApiMock({ register: jest.fn().mockRejectedValue(new Error("network")) }),
+    );
+
+    await fillForm(screen);
+    scrollTo.mockClear();
+    await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
+
+    expect(
+      scrollTo.mock.calls.filter(([options]) => (options as { y?: number }).y === 0),
+    ).toHaveLength(2);
+    scrollTo.mockRestore();
+  });
+
   it("enables «Crear cuenta» again once the wait ends", async () => {
     jest.useFakeTimers();
     const api = limited(2);
