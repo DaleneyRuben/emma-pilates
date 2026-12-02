@@ -3,6 +3,7 @@ import {
   colors,
   Glyph,
   type GlyphName,
+  rosa,
   SectionTitle,
   spacing,
   surfaces,
@@ -123,16 +124,19 @@ export function ShortcutTile({
       style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
     >
       <TileIcon icon={icon} onWhite />
-      <Text variant="titulo-fila">{label}</Text>
-      {wide ? <Text variant="secundario">{note}</Text> : null}
+      <View style={styles.tileBody}>
+        <Text variant="compacto-600">{label}</Text>
+        {wide ? <Text variant="secundario">{note}</Text> : null}
+      </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
+  // Redesign (kit `icoDisc`): the icon on a 100 disc.
   disc: {
     alignItems: "center",
-    backgroundColor: colors.surfaceSubtle,
+    backgroundColor: rosa[100],
     borderRadius: 20,
     height: 40,
     justifyContent: "center",
@@ -156,7 +160,7 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.7 },
   row: {
-    ...surfaces.soft,
+    ...surfaces.card,
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
@@ -164,7 +168,16 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.mdLg,
   },
   rowBody: { flex: 1, gap: spacing.xxs },
-  stack: { gap: spacing.md },
-  tile: { ...surfaces.card, flex: 1, gap: spacing.sm, padding: spacing.mdLg },
-  tiles: { flexDirection: "row", gap: spacing.md },
+  stack: { gap: spacing.smLg },
+  tile: {
+    ...surfaces.card,
+    alignItems: "center",
+    flex: 1,
+    flexDirection: "row",
+    gap: spacing.smLg,
+    minHeight: 44,
+    padding: spacing.md,
+  },
+  tileBody: { flex: 1, gap: spacing.xxs, minWidth: 0 },
+  tiles: { flexDirection: "row", gap: spacing.smLg },
 });

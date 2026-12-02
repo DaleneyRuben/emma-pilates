@@ -180,7 +180,7 @@ describe("Client Inicio, option A", () => {
     expect(within(inRow.getByTestId("exception-pill")).getByText("Por vencer")).toBeOnTheScreen();
   });
 
-  it("draws the other shortcuts as white tiles with the icon on a 50 disc", async () => {
+  it("draws the other shortcuts as white tiles with the icon on a 100 disc", async () => {
     const screen = await openHome({ status: "active", subscription: trimestral });
 
     for (const label of ["Evaluación nutricional", "Invita a una amiga"]) {
@@ -188,7 +188,7 @@ describe("Client Inicio, option A", () => {
         backgroundColor: "#FFFBFB",
       });
     }
-    expect(screen.getByTestId("glyph-health", hidden)).toHaveProp("stroke", "#93615D");
+    expect(screen.getByTestId("glyph-leaf", hidden)).toHaveProp("stroke", "#93615D");
     expect(screen.queryByTestId("glyph-calendar", hidden)).toBeNull();
   });
 });

@@ -165,7 +165,8 @@ export function HomeScreen() {
   const freezeNotice = hasActivePlan ? freezeToAnnounce(approvedFreeze(view, today), today) : null;
   const evaluationTile = {
     hint: evaluationShortcut(nextEvaluation?.startsAt),
-    icon: "health",
+    // Redesign C02: the leaf, as the board draws it.
+    icon: "leaf",
     label: "Evaluación nutricional",
     onPress: () => navigation.navigate("EvaluationAvailability"),
   } as const;
