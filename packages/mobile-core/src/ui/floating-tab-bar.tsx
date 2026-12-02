@@ -81,6 +81,8 @@ export function FloatingTabBar({ descriptors, insets, navigation, state }: Float
       style={[styles.area, { paddingBottom: bottomRoom(insets.bottom) }]}
       testID="floating-tab-bar-area"
     >
+      {/* Rule 5: a fade of the ground under the capsule, so content ends softly instead of showing round it. */}
+      <View pointerEvents="none" style={styles.fade} testID="floating-tab-bar-fade" />
       <View
         accessibilityRole="tablist"
         style={[styles.bar, tablet && styles.tablet]}
@@ -158,6 +160,14 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     minHeight: capsuleHeight,
     paddingHorizontal: spacing.xs,
+  },
+  fade: {
+    bottom: 0,
+    experimental_backgroundImage: `linear-gradient(to top, ${colors.background} 55%, rgba(254, 246, 242, 0) 100%)`,
+    height: 126,
+    left: 0,
+    position: "absolute",
+    right: 0,
   },
   // The open tab's disc rises 6 pt so its label lines up with the others'.
   disc: {

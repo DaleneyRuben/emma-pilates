@@ -80,6 +80,12 @@ describe("FloatingTabBar", () => {
     expect(bar.navigation.dispatch).toHaveBeenCalledTimes(1);
   });
 
+  it("fades the ground in under the capsule, 126 pt high", async () => {
+    const screen = await render(<FloatingTabBar {...props()} />);
+
+    expect(screen.getByTestId("floating-tab-bar-fade")).toHaveStyle({ bottom: 0, height: 126 });
+  });
+
   it("hides while a task hides it", async () => {
     const screen = await render(<FloatingTabBar {...props(0, true)} />);
 
