@@ -118,7 +118,7 @@ describe("Client profile photo", () => {
     expect(screen.queryByText("Se recorta al centro en forma de círculo.")).toBeNull();
     expect(screen.getByRole("button", { name: "Quitar foto" })).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByLabelText("Volver"));
+    await fireEvent.press(screen.getByLabelText(/^Volver/));
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "Editar" })).toBeOnTheScreen();
     });

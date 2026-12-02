@@ -74,10 +74,9 @@ describe("Client Home", () => {
     await waitFor(() => {
       expect(screen.getByText("Hola, Lucía")).toBeOnTheScreen();
     });
-    // FIX-082 (Inicio option A): a light Plan row, no Rosa profundo hero, no
-    // «Activo» pill and no «Mi plan» pill; the whole row opens Mi plan.
-    expect(screen.getByTestId("home-plan-summary")).toHaveStyle({ backgroundColor: "#FFFBFB" });
-    expect(screen.getByTestId("home-plan-count")).toHaveStyle({ backgroundColor: "#B78380" });
+    // Redesign C02: a white Plan card with its ring, no «Activo» pill and no
+    // «Mi plan» pill; the whole card opens Mi plan.
+    expect(screen.getByTestId("home-plan-card")).toHaveStyle({ backgroundColor: "#FFFBFB" });
     expect(screen.getByText("Paquete de 8 clases")).toBeOnTheScreen();
     // Follow-up 177: the end is an expiry, «vence el».
     expect(screen.getByText("Vence el dom 11 oct")).toBeOnTheScreen();
@@ -150,7 +149,7 @@ describe("Client Home", () => {
     });
     const screen = await render(<App runtime={createRuntime(fetcher)} />);
 
-    // FIX-089 (ClaseE): the next class is the 600 hero.
+    // Redesign C02: the next class is the main card.
     await waitFor(() => {
       expect(screen.getByText(/^Tu próxima clase · /)).toBeOnTheScreen();
     });
@@ -159,7 +158,8 @@ describe("Client Home", () => {
     expect(screen.getByText("Achumani · Daniela Ortiz")).toBeOnTheScreen();
     expect(screen.queryByText(/Reformer/)).toBeNull();
 
-    await fireEvent.press(screen.getByRole("button", { name: /^Tu próxima clase/ }));
+    // C02: «Ver mi reserva» on the main card opens Mis reservas.
+    await fireEvent.press(screen.getByRole("link", { name: "Ver mi reserva" }));
     await waitFor(() => {
       expect(screen.getByRole("header", { name: "Mis reservas" })).toBeOnTheScreen();
     });
@@ -176,14 +176,14 @@ describe("Client Home", () => {
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "Comprar un plan" })).toBeOnTheScreen();
     });
-    // The walkthrough (n.º 5): the owner's title, the price as a pill, a white pill action.
+    // Redesign C02b: the owner's title, the price as the white label, and
+    // «Comprar un plan» as the one solid button under the card.
     expect(screen.getByText("Elige tu plan y empieza a moverte")).toBeOnTheScreen();
     expect(screen.getByText("Desde Bs 560")).toBeOnTheScreen();
     expect(screen.getByText("Mat y Reformer · paga por QR o en el estudio")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Comprar un plan" })).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#93615D",
     });
-    expect(screen.getByTestId("home-purchase-card")).toHaveStyle({ backgroundColor: "#93615D" });
     // Follow-up 294 §2 (C02b): no lock without a Plan.
     expect(screen.queryByText("Necesitas un plan activo")).toBeNull();
     expect(screen.getByRole("button", { name: "Reservar una clase" })).toBeEnabled();

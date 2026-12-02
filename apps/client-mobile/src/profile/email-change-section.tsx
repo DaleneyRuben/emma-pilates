@@ -4,7 +4,7 @@ import {
   resendCurrentAccountEmailChange,
   useGetCurrentAccountEmailChange,
 } from "@pilates/api-contracts";
-import { spacing, surfaces, Text, TextButton } from "@pilates/mobile-core";
+import { InlineError, spacing, surfaces, Text, TextButton } from "@pilates/mobile-core";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -18,7 +18,7 @@ export function EmailChangeSection() {
   const fetcher = useClientFetcher();
   const queryClient = useQueryClient();
   const state = useGetCurrentAccountEmailChange({ fetcher });
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ failed: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const pending = state.data?.status === 200 ? (state.data.data.pending ?? null) : null;
 
@@ -36,8 +36,8 @@ export function EmailChangeSection() {
     setBusy(false);
     setNotice(
       response.status === 202
-        ? "Te enviamos otro enlace."
-        : "No pudimos reenviar el correo. Inténtalo de nuevo.",
+        ? { failed: false, text: "Te enviamos otro enlace." }
+        : { failed: true, text: "No pudimos reenviar el correo. Inténtalo de nuevo." },
     );
   };
 
@@ -47,7 +47,7 @@ export function EmailChangeSection() {
     const response = await cancelCurrentAccountEmailChange(undefined, fetcher);
     setBusy(false);
     if (response.status !== 204) {
-      setNotice("No pudimos cancelar el cambio. Inténtalo de nuevo.");
+      setNotice({ failed: true, text: "No pudimos cancelar el cambio. Inténtalo de nuevo." });
       return;
     }
     await refresh();
@@ -74,7 +74,12 @@ export function EmailChangeSection() {
           style={styles.link}
         />
       </View>
-      {notice === null ? null : <Text variant="secundario">{notice}</Text>}
+      {/* E21: a failure is an error with its icon; a success stays a quiet line. */}
+      {notice === null ? null : notice.failed ? (
+        <InlineError field>{notice.text}</InlineError>
+      ) : (
+        <Text variant="secundario">{notice.text}</Text>
+      )}
     </View>
   );
 }

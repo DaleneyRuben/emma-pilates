@@ -124,27 +124,36 @@ describe("Client Inicio on a tablet (02T)", () => {
     expect(within(column).getByTestId("shortcut-tiles")).toHaveStyle({ flexDirection: "row" });
   });
 
-  it("puts the next class beside the Plan, then the button, then the promotion", async () => {
+  // Redesign 02T: the next class beside the Plan and the button, then the
+  // promotion, then «Tus próximas clases» beside the shortcuts.
+  it("puts the next class beside the Plan and the button, and the next classes beside the shortcuts", async () => {
     useWidth(834);
     const screen = await openHome([booking]);
 
     await waitFor(() => expect(screen.getByTestId("home-next-class")).toBeOnTheScreen());
-    const left = screen.getByTestId("tablet-columns-left");
-    const right = screen.getByTestId("tablet-columns-right");
-    expect(left).toHaveStyle({ flex: 1 });
-    expect(right).toHaveStyle({ flex: 1 });
-    expect(within(left).getByTestId("home-next-class")).toBeOnTheScreen();
-    expect(within(right).getByTestId("home-plan-card")).toBeOnTheScreen();
+    const [topLeft, bottomLeft] = screen.getAllByTestId("tablet-columns-left");
+    const [topRight, bottomRight] = screen.getAllByTestId("tablet-columns-right");
+    expect(topLeft).toHaveStyle({ flex: 1 });
+    expect(within(topLeft!).getByTestId("home-next-class")).toBeOnTheScreen();
+    expect(within(topRight!).getByTestId("home-plan-card")).toBeOnTheScreen();
+    expect(
+      within(topRight!).getByRole("button", { name: "Reservar otra clase" }),
+    ).toBeOnTheScreen();
+    expect(within(bottomLeft!).getByText("Tus próximas clases")).toBeOnTheScreen();
+    expect(within(bottomRight!).getByText("Accesos rápidos")).toBeOnTheScreen();
+    expect(within(bottomRight!).getByTestId("shortcut-tiles")).toHaveStyle({
+      flexDirection: "column",
+    });
     await waitFor(() => expect(screen.getByTestId("promotions-carousel")).toBeOnTheScreen());
-    expect(order(screen, ["tablet-columns", "home-book", "promotions-carousel"])).toEqual([
-      "tablet-columns",
-      "home-book",
+    expect(order(screen, ["home-next-class", "promotions-carousel", "home-upcoming"])).toEqual([
+      "home-next-class",
       "promotions-carousel",
+      "home-upcoming",
     ]);
-    expect(screen.getByRole("button", { name: "Reservar otra clase" })).toBeOnTheScreen();
   });
 
-  it("keeps the 720 pt promotion card inside the margins at 768 pt", async () => {
+  // Redesign C02p: the strip's cards keep their 306 pt on a tablet too.
+  it("keeps the promotion strip's 306 pt cards at 768 pt", async () => {
     useWidth(768);
     const screen = await openHome([]);
 
@@ -153,7 +162,7 @@ describe("Client Inicio on a tablet (02T)", () => {
       "Trae a una amiga en diciembre",
     );
     let node = card.parent;
-    while (node !== null && !hasStyle(node, { width: 704 })) node = node.parent;
+    while (node !== null && !hasStyle(node, { width: 306 })) node = node.parent;
     expect(node).not.toBeNull();
   });
 

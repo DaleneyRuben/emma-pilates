@@ -75,16 +75,15 @@ describe("Client Inicio, option A", () => {
     );
   });
 
-  it("draws the Plan as a medio count beside a white card, with no Mi plan pill", async () => {
+  it("draws the Plan as a white card with its ring, with no Mi plan pill", async () => {
     const screen = await openHome({ status: "active", subscription: trimestral });
 
     const row = screen.getByTestId("home-plan-card");
-    // Rosa Emma C02: the count in large white type on 500, the rest on white.
-    expect(screen.getByTestId("home-plan-count")).toHaveStyle({ backgroundColor: "#B78380" });
-    expect(screen.getByTestId("home-plan-summary")).toHaveStyle({ backgroundColor: "#FFFBFB" });
+    // Redesign C02 (rule 20): the ring says what is left of how many.
+    expect(row).toHaveStyle({ backgroundColor: "#FFFBFB" });
     const inRow = within(row);
-    expect(inRow.getByText("25")).toHaveStyle({ color: "#FFFBFB", fontSize: 34 });
-    expect(inRow.getByText("restantes")).toHaveStyle({ fontSize: 19 });
+    expect(inRow.getByText("25")).toHaveStyle({ color: "#93615D", fontSize: 24 });
+    expect(inRow.getByText(/^de \d+$/)).toHaveStyle({ fontSize: 12 });
     expect(inRow.getByText("Trimestral")).toBeOnTheScreen();
     expect(inRow.getByText("Esta semana te quedan 3 · vence el vie 5 feb")).toBeOnTheScreen();
     expect(inRow.getByTestId("chevron", hidden)).toBeOnTheScreen();
@@ -106,7 +105,7 @@ describe("Client Inicio, option A", () => {
       alignSelf: "flex-start",
       maxWidth: 720,
     });
-    expect(screen.getByTestId("home-plan-card")).toHaveStyle({
+    expect(screen.getByTestId("home-plan-count")).toHaveStyle({
       alignSelf: "flex-start",
       maxWidth: 720,
     });
@@ -128,7 +127,7 @@ describe("Client Inicio, option A", () => {
 
     const inRow = within(screen.getByTestId("home-plan-card"));
     expect(inRow.getByText("26")).toBeOnTheScreen();
-    expect(inRow.getByText("restantes")).toBeOnTheScreen();
+    expect(inRow.getByText(/^de \d+$/)).toBeOnTheScreen();
     expect(inRow.getByText("25 del plan + 1 de regalo · vence el vie 5 feb")).toBeOnTheScreen();
     expect(screen.queryByText(/esta semana/i)).toBeNull();
   });
@@ -175,13 +174,13 @@ describe("Client Inicio, option A", () => {
 
     const inRow = within(screen.getByTestId("home-plan-card"));
     expect(inRow.getByText("1")).toBeOnTheScreen();
-    expect(inRow.getByText("restante")).toBeOnTheScreen();
+    expect(inRow.getByText(/^de \d+$/)).toBeOnTheScreen();
     expect(inRow.getByText("Esta semana te queda 1 · vence el vie 5 feb")).toBeOnTheScreen();
     // FIX-089: the exception is the one pill.
     expect(within(inRow.getByTestId("exception-pill")).getByText("Por vencer")).toBeOnTheScreen();
   });
 
-  it("draws the other shortcuts as white tiles with the icon on a 50 disc", async () => {
+  it("draws the other shortcuts as white tiles with the icon on a 100 disc", async () => {
     const screen = await openHome({ status: "active", subscription: trimestral });
 
     for (const label of ["Evaluación nutricional", "Invita a una amiga"]) {
@@ -189,7 +188,7 @@ describe("Client Inicio, option A", () => {
         backgroundColor: "#FFFBFB",
       });
     }
-    expect(screen.getByTestId("glyph-health", hidden)).toHaveProp("stroke", "#93615D");
+    expect(screen.getByTestId("glyph-leaf", hidden)).toHaveProp("stroke", "#93615D");
     expect(screen.queryByTestId("glyph-calendar", hidden)).toBeNull();
   });
 });

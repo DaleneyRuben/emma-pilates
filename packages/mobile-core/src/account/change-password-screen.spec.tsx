@@ -37,6 +37,10 @@ describe("ChangePasswordScreen", () => {
     await fireEvent.press(save);
 
     expect(await screen.findAllByRole("alert")).not.toHaveLength(0);
+    // E20 (redesign-coverage): every empty field says what to do, in Spanish.
+    expect(screen.getByRole("alert", { name: "Escribe tu contraseña actual." })).toBeOnTheScreen();
+    expect(screen.getByRole("alert", { name: "Repite la contraseña nueva." })).toBeOnTheScreen();
+    expect(screen.queryByText(/Too small|expected string/i)).toBeNull();
     expect(fetcher).not.toHaveBeenCalled();
 
     await fillForm(screen, {

@@ -100,28 +100,27 @@ describe("Client Inicio with a booked class (C7 A)", () => {
     clearMobileQueryCache();
   });
 
-  it("puts the next class first, then the promotion, then «Reservar otra clase»", async () => {
+  it("puts the next class first, then «Reservar otra clase», then the promotion (C02p)", async () => {
     const screen = await openHome({ "/api/v1/bookings": () => jsonResponse([booking]) });
 
     await waitFor(() => expect(screen.getByTestId("home-next-class")).toBeOnTheScreen());
     expect(
-      order(screen, ["home-next-class", "promotions-carousel", "home-book", "home-plan-card"]),
-    ).toEqual(["home-next-class", "promotions-carousel", "home-book", "home-plan-card"]);
+      order(screen, ["home-next-class", "home-book", "promotions-carousel", "home-plan-card"]),
+    ).toEqual(["home-next-class", "home-book", "promotions-carousel", "home-plan-card"]);
     expect(screen.getByRole("button", { name: "Reservar otra clase" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: /^Notificaciones/ })).toBeOnTheScreen();
   });
 
-  it("says the free places and shows who is coming by initials", async () => {
+  // Owner decisions 1 and 6 (2026-12-01): the card says how far the class is
+  // and never shows other clients' initials (rule 34).
+  it("says how far the class is and shows no other client", async () => {
     const screen = await openHome({ "/api/v1/bookings": () => jsonResponse([booking]) });
 
     const hero = await screen.findByTestId("home-next-class");
-    expect(within(hero).getByText("5 de 8 libres")).toBeOnTheScreen();
-    const circles = within(hero).getAllByTestId("hero-attendee");
-    expect(circles.map((circle) => within(circle).getByText(/^[A-Z]+$/).props.children)).toEqual([
-      "LM",
-      "SP",
-    ]);
-    expect(circles[0]).toHaveStyle({ backgroundColor: "#FFFBFB" });
+    expect(within(hero).getByTestId("home-next-class-pill")).toBeOnTheScreen();
+    expect(within(hero).queryByTestId("hero-attendee")).toBeNull();
+    expect(within(hero).queryByText("5 de 8 libres")).toBeNull();
+    expect(within(hero).getByRole("link", { name: "Ver mi reserva" })).toBeOnTheScreen();
   });
 
   it("keeps «Reservar una clase» when nothing is booked", async () => {
@@ -156,14 +155,15 @@ describe("Client Inicio with a payment in review or rejected (C8 A + C)", () => 
     ).toBeOnTheScreen();
     expect(order(screen, ["home-payment-card", "promotions-carousel", "home-book"])).toEqual([
       "home-payment-card",
-      "promotions-carousel",
       "home-book",
+      "promotions-carousel",
     ]);
     expect(screen.getByRole("button", { name: "Reservar una clase" })).toBeEnabled();
     expect(screen.getByTestId("home-plan-card")).toBeOnTheScreen();
   });
 
-  it("puts a rejected receipt on top with its reason and a Crema resend button", async () => {
+  // Redesign (lote 2): the resend is the screen's one solid button, under the card.
+  it("puts a rejected receipt on top with its reason and the resend button under it", async () => {
     const screen = await openHome({
       "/api/v1/payments/current": () =>
         jsonResponse({
@@ -183,8 +183,8 @@ describe("Client Inicio with a payment in review or rejected (C8 A + C)", () => 
         "Sube uno nuevo para activar tu renovación. Mientras, sigues usando tu plan actual.",
       ),
     ).toBeOnTheScreen();
-    expect(within(notice).getByRole("button", { name: "Subir otro comprobante" })).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+    expect(screen.getByRole("button", { name: "Subir otro comprobante" })).toHaveStyle({
+      backgroundColor: "#93615D",
     });
     // The block holds the one solid action, so booking turns secondary.
     expect(screen.getByRole("button", { name: "Reservar una clase" })).toHaveStyle({

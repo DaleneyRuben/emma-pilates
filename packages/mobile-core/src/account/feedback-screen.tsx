@@ -26,6 +26,8 @@ type FeedbackScreenProps = {
   fetcher: typeof globalThis.fetch;
   metadata: FeedbackMetadata;
   newIdempotencyKey?: () => string;
+  /** The screen it returns to, beside the back disc (rule 1). */
+  backLabel?: string;
   onBack: () => void;
 };
 
@@ -99,6 +101,7 @@ export function FeedbackScreen({
   fetcher,
   metadata,
   newIdempotencyKey = randomUUID,
+  backLabel,
   onBack,
 }: FeedbackScreenProps) {
   const [type, setType] = useState<FeedbackType | null>(null);
@@ -123,7 +126,7 @@ export function FeedbackScreen({
 
   return (
     <Screen style={styles.screen}>
-      <ScreenTopBar fullBleed onBack={onBack} title="Envíanos tu opinión" />
+      <ScreenTopBar backLabel={backLabel} fullBleed onBack={onBack} title="Envíanos tu opinión" />
       {feedback.sent ? (
         <Thanks onBack={onBack} />
       ) : (

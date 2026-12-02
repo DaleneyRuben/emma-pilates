@@ -3,9 +3,10 @@ import {
   colors,
   Glyph,
   type GlyphName,
-  radii,
   rosa,
   spacing,
+  StatePill,
+  type StatePillTone,
   surfaces,
   Text,
 } from "@pilates/mobile-core";
@@ -23,14 +24,17 @@ export function ProfileRow({
   label,
   onPress,
   pill = false,
+  pillTone = "outline",
   value,
 }: {
   chevron?: boolean;
   icon: GlyphName;
   label: string;
   onPress: () => void;
-  /** The value is a state, such as «Activo», drawn on the soft pill. */
+  /** The value is a state, such as «Activo», drawn as a label. */
   pill?: boolean;
+  /** «3 sin leer» asks for attention: the solid label (redesign C18). */
+  pillTone?: StatePillTone;
   value?: string;
 }) {
   return (
@@ -41,16 +45,14 @@ export function ProfileRow({
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
       <View style={styles.disc} testID="profile-row-disc">
-        <Glyph color={colors.text} name={icon} size={18} strokeWidth={1.6} />
+        <Glyph color={colors.text} name={icon} size={20} strokeWidth={1.7} />
       </View>
       {/* Follow-up 293: a row is its label alone, with no line under it. */}
       <Text style={styles.label} variant="titulo-fila">
         {label}
       </Text>
       {value === undefined ? null : pill ? (
-        <View style={styles.pill}>
-          <Text variant="pastilla">{value}</Text>
-        </View>
+        <StatePill tone={pillTone}>{value}</StatePill>
       ) : (
         <Text variant="pastilla">{value}</Text>
       )}
@@ -76,25 +78,17 @@ export function ProfileRowCard({ children }: { children: ReactNode }) {
 
 const styles = StyleSheet.create({
   card: { ...surfaces.card, overflow: "hidden" },
+  // Redesign (kit `menu`): the icon on a 40 pt 100 disc.
   disc: {
     alignItems: "center",
-    backgroundColor: rosa[50],
-    borderRadius: 18,
-    height: 36,
+    backgroundColor: rosa[100],
+    borderRadius: 20,
+    height: 40,
     justifyContent: "center",
-    width: 36,
+    width: 40,
   },
   hairline: { backgroundColor: colors.hairline, height: 1 },
   label: { flex: 1 },
-  pill: {
-    backgroundColor: rosa[50],
-    borderColor: colors.borderSoft,
-    borderRadius: radii.pill,
-    borderWidth: 1,
-    justifyContent: "center",
-    minHeight: 28,
-    paddingHorizontal: spacing.md,
-  },
   pressed: { backgroundColor: colors.rowHover },
   row: {
     alignItems: "center",

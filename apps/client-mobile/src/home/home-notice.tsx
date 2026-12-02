@@ -1,4 +1,4 @@
-import { colors, radii, spacing, surfaces, Text } from "@pilates/mobile-core";
+import { MainCard, PrimaryButton, spacing, Text } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { promotionCardMaxWidth } from "./promotion-image";
@@ -6,9 +6,10 @@ import { promotionCardMaxWidth } from "./promotion-image";
 type Action = { busy?: boolean; label: string; onPress: () => void; testID: string };
 
 /**
- * Inicio's notice on top (Rosa Emma C02c, C02d, C02g): the screen's 600 hero
- * with an `etiqueta` eyebrow, a `titulo-bloque` title, white `cuerpo` lines,
- * and at most one white button or an underlined white link.
+ * Inicio's notice on top (redesign C02c, C02d, C02g; lote 2 decision): the
+ * screen's main card with its eyebrow, title and sentences, the amount as the
+ * white label and a link; a button the code puts inside the card is the
+ * screen's one solid button, under the card.
  */
 export function HomeNotice({
   action,
@@ -21,7 +22,7 @@ export function HomeNotice({
   title,
 }: {
   action?: Action;
-  /** A short fact at the top right, such as the amount. */
+  /** A short fact, such as the amount: the card's white label. */
   corner?: string;
   eyebrow: string;
   lines: readonly string[];
@@ -31,97 +32,51 @@ export function HomeNotice({
   testID: string;
   title: string;
 }) {
-  const content = (
-    <>
-      <View style={styles.top}>
-        <Text style={styles.eyebrow} tone="onDark" variant="etiqueta">
-          {eyebrow}
-        </Text>
-        {corner === undefined ? null : (
-          <Text tone="onDark" variant="titulo-fila">
-            {corner}
-          </Text>
-        )}
-      </View>
-      <Text tone="onDark" variant="titulo-bloque">
-        {title}
-      </Text>
+  const card = (
+    <MainCard
+      eyebrow={eyebrow}
+      link={link}
+      pill={corner}
+      testID={testID}
+      textWidth={318}
+      title={title}
+    >
       {lines.map((line) => (
-        <Text key={line} tone="onDark" variant="cuerpo">
+        <Text key={line} tone="onDark" variant="compacto">
           {line}
         </Text>
       ))}
-      {action === undefined ? null : (
-        <Pressable
-          accessibilityLabel={action.busy ? "Preparando…" : action.label}
-          accessibilityRole="button"
-          accessibilityState={{ busy: action.busy === true }}
-          onPress={() => {
-            if (action.busy !== true) action.onPress();
-          }}
-          style={({ pressed }) => [styles.button, pressed && styles.pressed]}
-          testID={action.testID}
-        >
-          <Text variant="boton">{action.busy ? "Preparando…" : action.label}</Text>
-        </Pressable>
-      )}
-      {link === undefined ? null : (
-        <Pressable
-          accessibilityLabel={link.label}
-          accessibilityRole="button"
-          hitSlop={spacing.sm}
-          onPress={link.onPress}
-          style={styles.link}
-          testID={link.testID}
-        >
-          <Text tone="onDark" variant="enlace">
-            {link.label}
-          </Text>
-        </Pressable>
-      )}
-    </>
+    </MainCard>
   );
-  if (onPress === undefined) {
-    return (
-      <View style={[styles.block, styles.capped]} testID={testID}>
-        {content}
-      </View>
-    );
-  }
   return (
-    // Screen readers reach the block's own button or link, so its text is
-    // not read twice.
-    <Pressable
-      accessible={false}
-      onPress={onPress}
-      style={[styles.block, styles.capped]}
-      testID={testID}
-    >
-      {content}
-    </Pressable>
+    <View style={styles.stack}>
+      {onPress === undefined ? (
+        card
+      ) : (
+        // Screen readers reach the card's own link, so its text is not read twice.
+        <Pressable accessible={false} onPress={onPress}>
+          {card}
+        </Pressable>
+      )}
+      {action === undefined ? null : (
+        <PrimaryButton
+          busy={action.busy}
+          // The busy state names what it is doing (C02d3).
+          label={action.busy ? "Preparando…" : action.label}
+          onPress={action.onPress}
+          testID={action.testID}
+        />
+      )}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  block: { ...surfaces.emphasis, gap: spacing.smd, padding: spacing.xlSm },
-  button: {
-    alignItems: "center",
-    backgroundColor: colors.card,
-    borderRadius: radii.button,
-    justifyContent: "center",
-    marginTop: spacing.smd,
-    minHeight: 48,
-    paddingHorizontal: spacing.lgXl,
-  },
   // On a tablet it lines up with Inicio's button and plan row, from the left.
-  capped: { alignSelf: "flex-start", maxWidth: promotionCardMaxWidth, width: "100%" },
-  eyebrow: { flexShrink: 1 },
-  link: { alignSelf: "flex-start", marginTop: spacing.smd, minHeight: 24 },
-  pressed: { opacity: 0.85 },
-  top: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.sm,
-    justifyContent: "space-between",
+  stack: {
+    alignSelf: "flex-start",
+    gap: spacing.md,
+    maxWidth: promotionCardMaxWidth,
+    width: "100%",
   },
 });

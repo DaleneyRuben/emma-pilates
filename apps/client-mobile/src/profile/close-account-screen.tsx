@@ -70,7 +70,12 @@ export function CloseAccountScreen() {
 
   const header = (
     <>
-      <ScreenTopBar fullBleed onBack={() => navigation.goBack()} title="Cerrar mi cuenta" />
+      <ScreenTopBar
+        backLabel="Perfil"
+        fullBleed
+        onBack={() => navigation.goBack()}
+        title="Cerrar mi cuenta"
+      />
     </>
   );
   const queries = [bookings, evaluations, subscription, payment];

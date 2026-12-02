@@ -2,24 +2,28 @@ import type { UpcomingBookingDto } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
   Chevron,
+  classFigureWhite,
+  ClassThumb,
   formatStartTime,
+  MainCard,
   spacing,
   surfaces,
   Text,
-  TypeBar,
   useMountedAt,
 } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
-import { classDayWord, ClientNextClassHero } from "../booking/next-class-hero";
+import { classDayWord } from "../booking/next-class-hero";
+import { daysUntilLabel } from "./home-format";
 
 export { nextBookedClass } from "../booking/next-class-hero";
 
 /**
- * 02's «Tu próxima clase» as the shared next class hero (ClaseE, FIX-089).
- * When a notice already leads Inicio as its one hero (Rosa Emma C02c2), the
- * class turns `quiet`: a white card with the type bar, the `etiqueta` eyebrow,
- * the time and class as its `titulo-bloque` and a chevron.
+ * C02's «Tu próxima clase» (redesign, owner decisions 1 and 6): the main card
+ * with the hour and the class, the branch and the trainer, the class's
+ * drawing, «En 3 días» and «Ver mi reserva». No other client's initials
+ * (rule 34). When a notice already leads Inicio (C02c2), the class turns
+ * `quiet`: a white row with the class drawing and a chevron.
  */
 export function NextClassCard({
   booking,
@@ -31,36 +35,35 @@ export function NextClassCard({
   quiet?: boolean;
 }) {
   const today = boliviaCivilDate(new Date(useMountedAt()));
-  const details = `${formatStartTime(booking.startsAt)} · ${booking.trainerName} · ${booking.branchName}`;
-  const accessibilityLabel = `Tu próxima clase: ${booking.classTypeName}, ${details}`;
+  const eyebrow = `Tu próxima clase · ${classDayWord(booking.startsAt, today)}`;
+  const title = `${formatStartTime(booking.startsAt)} · ${booking.classTypeName}`;
+  const place = `${booking.branchName} · ${booking.trainerName}`;
   if (!quiet) {
     return (
-      <ClientNextClassHero
-        accessibilityLabel={accessibilityLabel}
-        booking={booking}
-        lead="Tu próxima clase"
-        onPress={onPress}
+      <MainCard
+        eyebrow={eyebrow}
+        figure={{ source: classFigureWhite(booking.classTypeName), width: 200 }}
+        lines={[{ icon: "pin", text: place }]}
+        link={{ label: "Ver mi reserva", onPress, testID: "home-next-class-link" }}
+        pill={daysUntilLabel(boliviaCivilDate(new Date(booking.startsAt)), today)}
         testID="home-next-class"
-        today={today}
+        title={title}
       />
     );
   }
-  const eyebrow = `Tu próxima clase · ${classDayWord(booking.startsAt, today)}`;
   return (
     <Pressable
-      accessibilityLabel={accessibilityLabel}
+      accessibilityLabel={`${eyebrow}: ${title}, ${place}`}
       accessibilityRole="button"
       onPress={onPress}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
       testID="home-next-class"
     >
-      <TypeBar name={booking.classTypeName} />
+      <ClassThumb classType={booking.classTypeName} />
       <View style={styles.body}>
         <Text variant="etiqueta">{eyebrow}</Text>
-        <Text variant="titulo-bloque">
-          {`${formatStartTime(booking.startsAt)} · ${booking.classTypeName}`}
-        </Text>
-        <Text variant="secundario">{`${booking.branchName} · ${booking.trainerName}`}</Text>
+        <Text variant="titulo-lista">{title}</Text>
+        <Text variant="secundario">{place}</Text>
       </View>
       <Chevron size={18} strokeWidth={1.7} />
     </Pressable>
@@ -73,9 +76,10 @@ const styles = StyleSheet.create({
     ...surfaces.card,
     alignItems: "center",
     flexDirection: "row",
-    gap: spacing.mdLg,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.mdLg,
+    gap: spacing.md,
+    minHeight: 48,
+    paddingHorizontal: spacing.mdLg,
+    paddingVertical: spacing.md,
   },
   pressed: { opacity: 0.7 },
 });

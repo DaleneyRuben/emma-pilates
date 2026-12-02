@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.mdLg,
   },
   inputError: {
-    borderColor: colors.error,
+    borderColor: colors.destructivo,
     borderWidth: 2,
   },
   passwordInput: {

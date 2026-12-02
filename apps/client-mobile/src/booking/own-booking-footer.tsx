@@ -132,7 +132,11 @@ function BookedFooter({
           {freeLine}
         </Text>
       )}
-      {failure === null ? null : <InlineError style={styles.centered}>{failure}</InlineError>}
+      {failure === null ? null : (
+        <InlineError centered style={styles.centered}>
+          {failure}
+        </InlineError>
+      )}
       <ConfirmationSheet
         confirmLabel="Sí, cancelar reserva"
         confirmTestID="session-cancel-confirm"

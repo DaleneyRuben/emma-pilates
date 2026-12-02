@@ -51,8 +51,8 @@ describe("Dynamic Type on Client screens", () => {
     const title = within(screen.getByRole("button")).getByText("Reservar");
     const style = StyleSheet.flatten(title.props.style);
 
-    // Follow-up 285: the tile title is `titulo-fila`, whose line box is 1.35 times its font.
-    expect(style).toMatchObject(textVariants["titulo-fila"]);
+    // Redesign C02: the tile title is `compacto-600`, whose line box is taller than its font.
+    expect(style).toMatchObject(textVariants["compacto-600"]);
     expect(style.lineHeight).toBeGreaterThan(style.fontSize ?? 0);
   });
 });

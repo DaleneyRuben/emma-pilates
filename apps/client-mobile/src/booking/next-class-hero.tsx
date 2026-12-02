@@ -26,7 +26,7 @@ export function classDayWord(startsAt: string, today: string): string {
 /**
  * The Client's next class as the shared 600 hero (ClaseE, FIX-089):
  * «PRÓXIMA · HOY», «08:00 · Mat Pilates», then the branch and the trainer,
- * the free places and who else is coming by initials.
+ * and the free places; never who else is coming (owner decision 1).
  */
 export function ClientNextClassHero({
   accessibilityLabel,
@@ -49,7 +49,8 @@ export function ClientNextClassHero({
   return (
     <NextClassHero
       accessibilityLabel={accessibilityLabel}
-      attendees={booking.attendeeInitials ?? []}
+      // Owner decision 1 (2026-12-01, rule 34): a client never sees who else is coming.
+      attendees={[]}
       detail={detail ?? `${booking.branchName} · ${booking.trainerName}`}
       eyebrow={`${lead} · ${classDayWord(booking.startsAt, today)}`}
       onPress={onPress}

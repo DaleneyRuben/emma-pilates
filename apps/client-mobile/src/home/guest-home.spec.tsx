@@ -48,15 +48,15 @@ describe("the guest's Inicio", () => {
     const card = within(await screen.findByTestId("home-guest-pass-card", {}, { timeout: 10_000 }));
 
     expect(card.getByText("Te invitó Lucía")).toBeOnTheScreen();
-    expect(card.getByText("LF")).toBeOnTheScreen();
+    // Lote 2 (rule 34): the gift icon, never her friend's initials.
+    expect(card.queryByText("LF")).toBeNull();
     expect(card.getByText("Tu clase gratis de invitada")).toBeOnTheScreen();
     expect(card.queryByRole("button", { name: "Mi plan" })).toBeNull();
-    // C02f: a full-width white button, not a content-width pill.
+    // Redesign (lote 2): the screen's one solid button, under the card.
     expect(card.getByRole("button", { name: "Reservar mi clase gratis" })).toHaveStyle({
-      alignSelf: "stretch",
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#93615D",
       borderRadius: 18,
-      minHeight: 48,
+      minHeight: 52,
     });
 
     await fireEvent.press(card.getByRole("button", { name: "Reservar mi clase gratis" }));

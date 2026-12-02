@@ -1,6 +1,6 @@
 import type { ClientSubscriptionDto } from "@pilates/api-contracts";
-import { Chevron, ExceptionPill, spacing, surfaces, Text } from "@pilates/mobile-core";
-import { Pressable, StyleSheet, View } from "react-native";
+import { PlanRingCard } from "@pilates/mobile-core";
+import { StyleSheet, View } from "react-native";
 
 import { formatCivilDate } from "./home-format";
 import { planClasses } from "./plan-classes";
@@ -47,11 +47,9 @@ export function planRowLines(subscription: ActiveSubscription): {
 }
 
 /**
- * Inicio's Plan (Rosa Emma C02): a 500 «medio» block with the count left in
- * white `cifra-grande` over a `destacado` unit (it wraps, never shrinks below
- * 19: audit d9) beside a white card with the plan's name, its detail and
- * a chevron, tappable as a whole. «Por vencer» is the one pill, as the
- * exception it is.
+ * Inicio's Plan (redesign C02, rule 20): a white card with the ring that says
+ * what is left of how many («35 de 36»), the plan's name, its detail and a
+ * chevron, tappable as a whole. «Por vencer» is a label under the detail.
  */
 export function PlanRow({
   expiringSoon,
@@ -62,60 +60,25 @@ export function PlanRow({
   onPress: () => void;
   subscription: ActiveSubscription;
 }) {
-  const { count, unit, detail, spoken } = planRowLines(subscription);
+  const { detail, spoken } = planRowLines(subscription);
+  const { left } = planClasses(subscription);
   return (
-    <Pressable
-      accessibilityLabel={expiringSoon ? `${spoken}, por vencer` : spoken}
-      accessibilityRole="button"
-      onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-      testID="home-plan-card"
-    >
-      <View style={styles.medio} testID="home-plan-count">
-        <Text tone="onDark" variant="cifra-grande">
-          {count}
-        </Text>
-        <Text tone="onDark" variant="destacado">
-          {unit}
-        </Text>
-      </View>
-      <View style={styles.card} testID="home-plan-summary">
-        <View style={styles.body}>
-          <Text variant="titulo-fila">{subscription.planName}</Text>
-          <Text variant="secundario">{detail}</Text>
-          {expiringSoon ? <ExceptionPill>Por vencer</ExceptionPill> : null}
-        </View>
-        <Chevron size={18} strokeWidth={1.7} tone="muted" />
-      </View>
-    </Pressable>
+    <View style={styles.capped} testID="home-plan-count">
+      <PlanRingCard
+        accessibilityLabel={expiringSoon ? `${spoken}, por vencer` : spoken}
+        left={left}
+        lines={[detail]}
+        name={subscription.planName}
+        of={subscription.originalClassAllowance + (subscription.extraClasses ?? 0)}
+        onPress={onPress}
+        state={expiringSoon ? "Por vencer" : undefined}
+        testID="home-plan-card"
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  body: { flex: 1, gap: spacing.xs, minWidth: 0 },
-  card: {
-    ...surfaces.card,
-    alignItems: "center",
-    flex: 1,
-    flexDirection: "row",
-    gap: spacing.smLg,
-    padding: spacing.mdLg,
-  },
-  medio: {
-    ...surfaces.medio,
-    gap: spacing.xxs,
-    justifyContent: "flex-end",
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.lg,
-    width: 116,
-  },
-  pressed: { opacity: 0.7 },
-  row: {
-    // Lined up with the carousel and the button above it on a tablet.
-    alignSelf: "flex-start",
-    flexDirection: "row",
-    gap: spacing.md,
-    maxWidth: promotionCardMaxWidth,
-    width: "100%",
-  },
+  // Lined up with the button above it on a tablet.
+  capped: { alignSelf: "flex-start", maxWidth: promotionCardMaxWidth, width: "100%" },
 });

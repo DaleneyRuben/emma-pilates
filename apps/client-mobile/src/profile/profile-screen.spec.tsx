@@ -128,15 +128,15 @@ describe("Client Profile", () => {
 
   // Follow-up 227 (C18): the rows are v2 icon rows; follow-up 293 groups
   // them under Tu plan, Ajustes and Ayuda (profile-groups.spec.tsx).
-  it("draws every row as an icon row on a 36 pt disc", async () => {
+  it("draws every row as an icon row on a 40 pt disc", async () => {
     const screen = await openProfile();
 
     // Finding 70: one evaluation row; «Mis evaluaciones» lives inside it.
     expect(screen.queryByRole("button", { name: "Mis evaluaciones" })).toBeNull();
     // Rosa Emma (C18): every row's icon sits on a 36 pt 50 disc.
     const discs = screen.getAllByTestId("profile-row-disc");
-    expect(discs).toHaveLength(8);
-    expect(discs[0]).toHaveStyle({ backgroundColor: "#FEF6F2", height: 36, width: 36 });
+    expect(discs).toHaveLength(7);
+    expect(discs[0]).toHaveStyle({ backgroundColor: "#F9E7DF", height: 40, width: 40 });
     // The identity is the 600 hero under the «Perfil» band.
     expect(screen.getByRole("header", { name: "Perfil" })).toBeOnTheScreen();
     // Follow-up 292: «Cerrar sesión» in Destructivo, as in the Staff app.
@@ -172,14 +172,16 @@ describe("Client Profile", () => {
     expect(screen.getByText("sofia@example.com")).toBeOnTheScreen();
     expect(screen.getByText("🇧🇴 +591 70011004")).toBeOnTheScreen();
     expect(screen.getByText("Plan vencido")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Plan actual, Plan vencido" })).toBeOnTheScreen();
+    expect(
+      screen.getByRole("button", { name: /^Plan actual, .*, Plan vencido$/ }),
+    ).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Cerrar sesión" })).toBeOnTheScreen();
   });
 
   it("opens the expired Plan detail with a purchase action", async () => {
     const screen = await openProfile();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Plan actual, Plan vencido" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Plan actual, .*, Plan vencido$/ }));
 
     await waitFor(() => {
       expect(screen.getByText(/^Último plan · /)).toBeOnTheScreen();

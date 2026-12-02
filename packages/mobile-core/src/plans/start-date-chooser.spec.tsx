@@ -27,7 +27,7 @@ describe("StartDateChooser", () => {
     expect(screen.getAllByText("Fecha de inicio")).toHaveLength(1);
     expect(screen.getByRole("header", { name: "Fecha de inicio" })).toHaveStyle({
       fontFamily: "Lora_500Medium",
-      fontSize: 24,
+      fontSize: 18,
     });
   });
 

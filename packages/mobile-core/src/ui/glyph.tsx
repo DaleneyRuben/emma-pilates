@@ -123,6 +123,8 @@ export const glyphShapes = {
       <Path d="M4.5 20c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5" />
     </>
   ),
+  // Redesign: «Editar» on Perfil (kit `pen`).
+  pen: <Path d="M4 20l1-4L16 5l3 3L8 19z" />,
   pin: (
     <>
       <Circle cx={12} cy={10} r={3} />

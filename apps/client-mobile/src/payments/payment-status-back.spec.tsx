@@ -62,7 +62,7 @@ describe("the Android back button on the payment result", () => {
     expect(handled).toBe(true);
     // Inicio, now showing the pending payment's card (follow-up 246).
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Ver estado del pago" })).toBeOnTheScreen(),
+      expect(screen.getByRole("link", { name: "Ver estado del pago" })).toBeOnTheScreen(),
     );
     expect(screen.queryByText(/Nuestro equipo está revisando/)).toBeNull();
   });

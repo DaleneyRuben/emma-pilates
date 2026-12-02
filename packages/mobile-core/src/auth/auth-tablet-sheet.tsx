@@ -29,6 +29,7 @@ export function TabletAuthScreen({
   eyebrow,
   footer,
   revealEndWithKeyboard = false,
+  revealTopOn = null,
   title,
   topBar,
 }: PropsWithChildren<{
@@ -38,6 +39,8 @@ export function TabletAuthScreen({
   footer?: ReactNode;
   /** Scroll to the end above the keyboard while the last field has it (C01b3, #6). */
   revealEndWithKeyboard?: boolean;
+  /** A notice above the fields: the form scrolls to its top when it appears (E2). */
+  revealTopOn?: string | null;
   title?: string;
   topBar?: { onBack: () => void; title: string };
 }>) {
@@ -48,6 +51,7 @@ export function TabletAuthScreen({
       <FormScrollView
         contentContainerStyle={styles.content}
         revealEndWithKeyboard={revealEndWithKeyboard}
+        revealTopOn={revealTopOn}
       >
         <View style={styles.hero} testID="tablet-auth-hero">
           {topBar === undefined ? null : (
@@ -134,7 +138,8 @@ const styles = StyleSheet.create({
     paddingTop: 64,
   },
   pressed: { opacity: 0.6 },
-  screen: { backgroundColor: colors.band, padding: 0 },
+  // Redesign (lote 6): the logo and the sheet stand on the ground.
+  screen: { backgroundColor: colors.background, padding: 0 },
   sheet: {
     ...shadows.sheet,
     alignSelf: "center",

@@ -1,13 +1,17 @@
 import cobra from "../../assets/ill/cobra.png";
 import cobraThumb from "../../assets/ill/cobra_t.png";
+import cobraWhite from "../../assets/ill/cobra_w.png";
 import hojas from "../../assets/ill/hojas.png";
 import plank from "../../assets/ill/plank.png";
 import plankThumb from "../../assets/ill/plank_t.png";
+import plankWhite from "../../assets/ill/plank_w.png";
 import rama from "../../assets/ill/rama.png";
 import reformer from "../../assets/ill/reformer.png";
 import reformerThumb from "../../assets/ill/reformer_t.png";
+import reformerWhite from "../../assets/ill/reformer_w.png";
 import side from "../../assets/ill/side.png";
 import sideThumb from "../../assets/ill/side_t.png";
+import sideWhite from "../../assets/ill/side_w.png";
 
 /**
  * The designer's pilates drawings (redesign, option 3), copied from
@@ -17,14 +21,19 @@ import sideThumb from "../../assets/ill/side_t.png";
 export const illustrations = {
   cobra,
   cobraThumb,
+  /** The `_w` drawings are white lines, for the rosa profundo main card. */
+  cobraWhite,
   hojas,
   plank,
   plankThumb,
+  plankWhite,
   rama,
   reformer,
   reformerThumb,
+  reformerWhite,
   side,
   sideThumb,
+  sideWhite,
 } as const;
 
 /** Each file's width over its height, to size it from one side. */
@@ -51,4 +60,15 @@ const fallback: Thumbnail = { height: 46 / (320 / 219), source: sideThumb, width
 export function classThumbnail(classType: string): Thumbnail {
   const found = thumbnails.find(([prefix]) => classType.startsWith(prefix));
   return found ? { height: found[2] / found[3], source: found[1], width: found[2] } : fallback;
+}
+
+const whiteFigures: readonly [string, number][] = [
+  ["Mat", cobraWhite],
+  ["Reformer", reformerWhite],
+  ["Cadillac", plankWhite],
+];
+
+/** A class type's white drawing for the main card; the side stretch for any other type. */
+export function classFigureWhite(classType: string): number {
+  return whiteFigures.find(([prefix]) => classType.startsWith(prefix))?.[1] ?? sideWhite;
 }

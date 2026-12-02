@@ -16,6 +16,8 @@ const tones = {
   primary: colors.primary,
   // Icono tenue: the Perfil menu rows of 18 and S23.
   quiet: colors.iconQuiet,
+  // White, on the main card's link (redesign).
+  onDark: colors.onEmphasis,
 } as const;
 
 /** The frames' row chevron (MOB-041): 19 pt, stroke 1.3, hidden from screen readers. */

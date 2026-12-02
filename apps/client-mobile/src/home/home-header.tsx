@@ -5,6 +5,7 @@ import {
   Glyph,
   radii,
   ScreenHeader,
+  shadows,
   spacing,
   UnreadCountPill,
 } from "@pilates/mobile-core";
@@ -25,9 +26,8 @@ export function bellLabel(unread: number): string {
 }
 
 /**
- * 02's top (Rosa Emma C02): the band with today's date on a white capsule,
- * the bell on a white disc with the unread pill and the avatar, then the
- * greeting. The unread count lives here, not on the
+ * Inicio's top (redesign C02, rule 1): today's date, the bell on a white disc
+ * with the unread count and the avatar, then the greeting. The unread count lives here, not on the
  * Perfil tab (walkthrough n.º 11).
  */
 export function HomeHeader({
@@ -72,6 +72,7 @@ export function HomeHeader({
         </View>
       }
       eyebrow={todayLabel(new Date())}
+      eyebrowPlain
       tabletWidth={720}
       testID="home-header"
       title={`Hola, ${firstName(profile.name)}`}
@@ -84,6 +85,7 @@ const styles = StyleSheet.create({
   actions: { alignItems: "center", flexDirection: "row", gap: spacing.smLg },
   badge: { position: "absolute", right: -spacing.xs, top: -spacing.xs },
   bell: {
+    ...shadows.disc,
     alignItems: "center",
     backgroundColor: colors.card,
     borderRadius: radii.pill,

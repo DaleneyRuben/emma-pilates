@@ -17,9 +17,10 @@ import { spacing, surfaces } from "../ui/tokens";
 
 const passwordSchema = z
   .object({
-    currentPassword: z.string().min(1),
+    // E20: an empty field says what to do in Spanish, never zod's default.
+    currentPassword: z.string().min(1, "Escribe tu contraseña actual."),
     newPassword: z.string().min(8, "Mínimo 8 caracteres."),
-    confirmPassword: z.string().min(1),
+    confirmPassword: z.string().min(1, "Repite la contraseña nueva."),
   })
   .refine((values) => values.newPassword === values.confirmPassword, {
     message: "Las contraseñas no coinciden.",
@@ -30,11 +31,18 @@ type PasswordValues = z.infer<typeof passwordSchema>;
 
 type ChangePasswordScreenProps = {
   fetcher: typeof globalThis.fetch;
+  /** The screen it returns to, beside the back disc (rule 1). */
+  backLabel?: string;
   onBack: () => void;
   onSaved: () => void;
 };
 
-export function ChangePasswordScreen({ fetcher, onBack, onSaved }: ChangePasswordScreenProps) {
+export function ChangePasswordScreen({
+  backLabel,
+  fetcher,
+  onBack,
+  onSaved,
+}: ChangePasswordScreenProps) {
   const [currentPasswordError, setCurrentPasswordError] = useState<string | undefined>(undefined);
   const [failed, setFailed] = useState(false);
   const identity = useOptionalMobileIdentity();
@@ -80,7 +88,7 @@ export function ChangePasswordScreen({ fetcher, onBack, onSaved }: ChangePasswor
 
   return (
     <Screen style={styles.screen}>
-      <ScreenTopBar fullBleed onBack={onBack} title="Cambiar contraseña" />
+      <ScreenTopBar backLabel={backLabel} fullBleed onBack={onBack} title="Cambiar contraseña" />
       <FormScrollView contentContainerStyle={styles.form} keyboardVerticalOffset={spacing.xxl}>
         {/* 23T: a centred 480 pt column on a Client tablet page. */}
         <TabletColumn width={480}>
@@ -91,7 +99,7 @@ export function ChangePasswordScreen({ fetcher, onBack, onSaved }: ChangePasswor
               render={({ field }) => (
                 <FormField
                   autoCapitalize="none"
-                  error={currentPasswordError}
+                  error={currentPasswordError ?? errors.currentPassword?.message}
                   label="Contraseña actual"
                   onBlur={field.onBlur}
                   onChangeText={(value) => {

@@ -147,7 +147,9 @@ export function ProfilePhotoSection({ client }: { client: ClientProfileDto }) {
         </>
       ) : null}
       {state.status === "removal-failed" ? (
-        <InlineError style={styles.centered}>{removalFailed}</InlineError>
+        <InlineError centered style={styles.centered}>
+          {removalFailed}
+        </InlineError>
       ) : null}
     </View>
   );

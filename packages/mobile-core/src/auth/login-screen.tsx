@@ -150,14 +150,14 @@ export function LoginScreen({
 
   return (
     <Screen edges={sheetEdges} style={styles.screen}>
-      {/* White under the sheet, so dragging the form up never shows the band
-          beneath it; the opaque hero covers it at rest. */}
+      {/* White under the foot of the sheet, so dragging the form up past its
+          end never shows the ground beneath it (lower than the sheet's top). */}
       <View pointerEvents="none" style={styles.underlay}>
         <View style={styles.underlaySheet} />
       </View>
       <FormScrollView contentContainerStyle={styles.content}>
-        {/* Follow-up 288 A: the logo on the 200 band fills the top, and the form
-            sits in a white sheet anchored to the bottom edge. */}
+        {/* Follow-up 288 A, redesign C01h: the logo on the ground fills the top,
+            and the form sits in a white sheet anchored to the bottom edge. */}
         <View style={styles.hero} testID="login-hero">
           <Image
             accessibilityLabel="Emma Pilates Studio"
@@ -278,9 +278,11 @@ const sheetEdges = ["top", "left", "right"] as const;
 
 const styles = StyleSheet.create({
   content: { flexGrow: 1 },
+  underlay: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "flex-end" },
+  underlaySheet: { backgroundColor: colors.card, height: "25%", maxWidth: 560, width: "100%" },
+  // Redesign C01h: the logo stands on the screen's ground, with its blobs and branch.
   hero: {
     alignItems: "center",
-    backgroundColor: colors.band,
     flexGrow: 1,
     gap: spacing.md,
     justifyContent: "center",
@@ -303,7 +305,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     paddingTop: spacing.md,
   },
-  screen: { backgroundColor: colors.band, padding: 0 },
+  screen: { backgroundColor: colors.background, padding: 0 },
   // A phone-width sheet, centred on a tablet instead of stretched.
   sheet: {
     ...shadows.sheet,
@@ -318,6 +320,4 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   wideSheet: { paddingHorizontal: tabletPageMargin, paddingTop: spacing.xxl },
-  underlay: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "flex-end" },
-  underlaySheet: { backgroundColor: colors.card, height: "50%", maxWidth: 560, width: "100%" },
 });

@@ -15,6 +15,7 @@ export function ClientChangePasswordScreen() {
 
   return (
     <ChangePasswordScreen
+      backLabel="Perfil"
       fetcher={fetcher}
       onBack={() => navigation.goBack()}
       onSaved={() => navigation.navigate("Profile", { passwordChanged: true })}

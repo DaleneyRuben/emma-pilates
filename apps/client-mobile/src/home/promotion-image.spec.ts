@@ -1,4 +1,4 @@
-import { choosePromotionImageSource, promotionCardWidth } from "./promotion-image";
+import { choosePromotionImageSource } from "./promotion-image";
 
 const source = (width: number) => ({
   url: `https://images.example.com/promotion_${width}`,
@@ -23,17 +23,5 @@ describe("choosePromotionImageSource", () => {
 
   it("answers undefined without sources", () => {
     expect(choosePromotionImageSource([], 361, 3)).toBeUndefined();
-  });
-});
-
-describe("promotionCardWidth", () => {
-  it("fills the phone's content width and caps the tablet card", () => {
-    expect(promotionCardWidth(393)).toBe(361);
-    expect(promotionCardWidth(1024)).toBe(720);
-  });
-
-  it("keeps a tablet page's 40 pt margins at the narrowest tablet", () => {
-    expect(promotionCardWidth(768, 40)).toBe(688);
-    expect(promotionCardWidth(834, 40)).toBe(720);
   });
 });

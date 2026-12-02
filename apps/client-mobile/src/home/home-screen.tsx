@@ -52,6 +52,7 @@ import {
   ShortcutTiles,
 } from "./home-shortcuts";
 import { useRetryCachedHome } from "./retry-cached-home";
+import { HomeUpcomingList } from "./home-upcoming-list";
 import { NextClassCard, nextBookedClass } from "./next-class-card";
 import { PhonePrompt } from "./phone-prompt";
 import { promotionCardMaxWidth } from "./promotion-image";
@@ -127,11 +128,9 @@ export function HomeScreen() {
   // receipt is in review never sees «Comprar un plan» flash first.
   if (profile.isPending || subscription.isPending || paymentPending) {
     return (
+      // Owner decision 9 (C02i): the shape of Inicio, its main card and a list.
       <Screen>
-        <ScreenHeader title="Inicio" />
-        <View style={styles.centered}>
-          <LoadingState label="Cargando inicio" />
-        </View>
+        <LoadingState label="Cargando inicio" shape="main-card-list" />
       </Screen>
     );
   }
@@ -165,7 +164,8 @@ export function HomeScreen() {
   const freezeNotice = hasActivePlan ? freezeToAnnounce(approvedFreeze(view, today), today) : null;
   const evaluationTile = {
     hint: evaluationShortcut(nextEvaluation?.startsAt),
-    icon: "health",
+    // Redesign C02: the leaf, as the board draws it.
+    icon: "leaf",
     label: "Evaluación nutricional",
     onPress: () => navigation.navigate("EvaluationAvailability"),
   } as const;
@@ -246,10 +246,41 @@ export function HomeScreen() {
         />
       </>
     ) : null;
-  // 02T: on a tablet the next class and the Plan row sit side by side, then
-  // «Reservar otra clase» and the promotion.
+  // 02T: on a tablet the next class sits beside the Plan and the button, then
+  // the promotion, then «Tus próximas clases» beside the shortcuts.
   const pairedOnTablet =
     wide && nextClass !== undefined && hasActivePlan && view.subscription?.guestPass === undefined;
+
+  const shortcutsBlock = (
+    <ShortcutSection>
+      {hasActivePlan ? (
+        <ShortcutTiles stacked={pairedOnTablet}>
+          <ShortcutTile {...evaluationTile} />
+          <ShortcutTile {...referralTile} />
+        </ShortcutTiles>
+      ) : (
+        <>
+          {/* Follow-up 294 §2 (C02b): she may browse without a Plan; a
+                payment in review or rejected keeps its lock (C02c, C02d). */}
+          {standing.kind === "none" ? (
+            <ShortcutRow
+              icon="calendar"
+              label="Reservar una clase"
+              note="Mira los horarios"
+              onPress={() => navigation.navigate("Booking")}
+            />
+          ) : (
+            <LockedShortcutRow label="Reservar una clase" note={bookingLockNote[standing.kind]} />
+          )}
+          {/* Walkthrough n.º 22: only a paid plan can give a free class. */}
+          <ShortcutRow
+            {...evaluationTile}
+            note={nextEvaluation === undefined ? "Agenda tu cita" : evaluationTile.hint}
+          />
+        </>
+      )}
+    </ShortcutSection>
+  );
 
   return (
     <Screen style={styles.screen}>
@@ -287,9 +318,25 @@ export function HomeScreen() {
           )}
           {pairedOnTablet ? (
             <>
-              <TabletColumns left={nextClassBlock} right={planBlock} />
-              {bookBlock}
+              <TabletColumns
+                left={nextClassBlock}
+                right={
+                  <>
+                    {planBlock}
+                    {bookBlock}
+                  </>
+                }
+              />
               {promotionsBlock}
+              <TabletColumns
+                left={
+                  <HomeUpcomingList
+                    bookings={bookings.data?.status === 200 ? bookings.data.data : []}
+                    onOpen={() => navigation.navigate("Bookings")}
+                  />
+                }
+                right={shortcutsBlock}
+              />
             </>
           ) : guestPass ? (
             // C02f: the guest card comes before any promotion.
@@ -299,46 +346,16 @@ export function HomeScreen() {
               {promotionsBlock}
             </>
           ) : (
+            // Redesign C02, C02p: the next class, the one solid button, the
+            // promotions strip, then the plan.
             <>
               {nextClassBlock}
-              {promotionsBlock}
               {bookBlock}
+              {promotionsBlock}
               {planBlock}
             </>
           )}
-          {guestPass ? null : (
-            <ShortcutSection>
-              {hasActivePlan ? (
-                <ShortcutTiles>
-                  <ShortcutTile {...evaluationTile} />
-                  <ShortcutTile {...referralTile} />
-                </ShortcutTiles>
-              ) : (
-                <>
-                  {/* Follow-up 294 §2 (C02b): she may browse without a Plan; a
-                      payment in review or rejected keeps its lock (C02c, C02d). */}
-                  {standing.kind === "none" ? (
-                    <ShortcutRow
-                      icon="calendar"
-                      label="Reservar una clase"
-                      note="Mira los horarios"
-                      onPress={() => navigation.navigate("Booking")}
-                    />
-                  ) : (
-                    <LockedShortcutRow
-                      label="Reservar una clase"
-                      note={bookingLockNote[standing.kind]}
-                    />
-                  )}
-                  {/* Walkthrough n.º 22: only a paid plan can give a free class. */}
-                  <ShortcutRow
-                    {...evaluationTile}
-                    note={nextEvaluation === undefined ? "Agenda tu cita" : evaluationTile.hint}
-                  />
-                </>
-              )}
-            </ShortcutSection>
-          )}
+          {pairedOnTablet || guestPass ? null : shortcutsBlock}
         </TabletColumn>
       </BandScrollView>
       <PhonePrompt client={loadedProfile.data} />
@@ -349,7 +366,6 @@ export function HomeScreen() {
 const styles = StyleSheet.create({
   // On a tablet the blocks line up with the carousel, which starts at the left edge.
   underPromotion: { alignSelf: "flex-start", maxWidth: promotionCardMaxWidth, width: "100%" },
-  centered: { alignItems: "center", flex: 1, justifyContent: "center" },
   content: { gap: spacing.md, paddingBottom: spacing.xxl },
   screen: { paddingBottom: 0 },
 });

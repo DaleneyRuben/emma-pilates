@@ -5,19 +5,21 @@ import { Text, type TextLayoutStyle } from "./text";
 import { colors, spacing } from "./tokens";
 
 /**
- * A request's error inside a card or a sheet (follow-up 285): a sentence in
- * `cuerpo`, never in Lora, announced as an alert. A field's own error is
- * `secundario`, under the field: pass `field`. It always stands on white or
- * 50, never straight on the 100 screen (rule 3). An `icon` leads the
- * sentence where a board draws one, such as C01b6's alert circle.
+ * An error (redesign, rules 25 and 27, kit `inlineError`): the alert icon and
+ * the sentence in Destructivo, announced as an alert. A request's error is
+ * `cuerpo`; a field's own error is `secundario`, under the field: pass
+ * `field`. `icon` swaps the alert for another glyph where a board draws one.
  */
 export function InlineError({
   children,
   field = false,
-  icon,
+  centered = false,
+  icon = "alert",
   style,
   testID,
 }: {
+  /** The icon and the sentence centred, under a centred block (a footer, a photo). */
+  centered?: boolean;
   children: string;
   field?: boolean;
   icon?: GlyphName;
@@ -27,18 +29,18 @@ export function InlineError({
   const sentence = (
     <Text
       accessibilityRole="alert"
-      style={icon === undefined ? style : [styles.sentence, style]}
+      style={[styles.sentence, style]}
       testID={testID}
+      tone="destructivo"
       variant={field ? "secundario" : "cuerpo"}
     >
       {children}
     </Text>
   );
-  if (icon === undefined) return sentence;
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, centered && styles.centered]}>
       <Glyph
-        color={colors.text}
+        color={colors.destructivo}
         name={icon}
         size={16}
         strokeWidth={1.7}
@@ -50,6 +52,7 @@ export function InlineError({
 }
 
 const styles = StyleSheet.create({
-  row: { alignItems: "center", flexDirection: "row", gap: spacing.smd },
+  centered: { justifyContent: "center" },
+  row: { alignItems: "flex-start", flexDirection: "row", gap: spacing.smd },
   sentence: { flexShrink: 1 },
 });

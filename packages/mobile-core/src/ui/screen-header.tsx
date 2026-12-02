@@ -61,6 +61,7 @@ export function ScreenHeader({
   backLabel,
   children,
   eyebrow,
+  eyebrowPlain = false,
   onBack,
   subtitle,
   tabletWidth,
@@ -77,6 +78,8 @@ export function ScreenHeader({
   children?: ReactNode;
   /** An uppercase capsule above the title, such as «Instructora · Jueves 19». */
   eyebrow?: string;
+  /** The eyebrow as plain `compacto-600` text, as Inicio's date (C02). */
+  eyebrowPlain?: boolean;
   /** @deprecated The band always reaches the screen's edges. */
   fullBleed?: boolean;
   /** @deprecated The band always pads itself. */
@@ -131,10 +134,16 @@ export function ScreenHeader({
         </View>
       ) : null}
       {eyebrow === undefined ? null : (
-        <View style={styles.eyebrowRow}>
-          <View style={styles.capsule}>
-            <Text variant="etiqueta">{eyebrow}</Text>
-          </View>
+        <View style={[styles.eyebrowRow, eyebrowPlain && styles.eyebrowRowPlain]}>
+          {eyebrowPlain ? (
+            <Text style={styles.eyebrowPlain} variant="compacto-600">
+              {eyebrow}
+            </Text>
+          ) : (
+            <View style={styles.capsule}>
+              <Text variant="etiqueta">{eyebrow}</Text>
+            </View>
+          )}
           {action !== undefined && !showRow ? <View style={styles.action}>{action}</View> : null}
         </View>
       )}
@@ -231,7 +240,10 @@ const styles = StyleSheet.create({
   },
   // The header's own gap, kept inside a tablet's centred content.
   content: { alignSelf: "center", gap: spacing.sm, width: "100%" },
+  eyebrowPlain: { flexShrink: 1 },
   eyebrowRow: { alignItems: "center", flexDirection: "row", gap: spacing.md },
+  // Inicio's date shares its row with the 44 pt bell and avatar.
+  eyebrowRowPlain: { minHeight: 44 },
   pressed: { opacity: 0.6 },
   row: { alignItems: "center", flexDirection: "row", minHeight: 44 },
   title: { flex: 1 },

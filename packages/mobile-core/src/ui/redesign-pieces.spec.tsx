@@ -1,12 +1,12 @@
 import { fireEvent, render } from "@testing-library/react-native";
 
-import { ClassThumb, ListRow, PlanRing } from "./redesign-pieces";
+import { ClassThumb, ListRow, PlanRing, PlanRingCard } from "./redesign-pieces";
 import { textVariants } from "./type-scale";
 
 // Redesign (kit `parts.cjs`): the plan's ring says what the total is (rule 20).
 describe("PlanRing", () => {
   it("draws the figure, «de» the total, and names both for a screen reader", async () => {
-    const screen = await render(<PlanRing of={36} used={35} />);
+    const screen = await render(<PlanRing left={35} of={36} />);
 
     expect(screen.getByRole("image", { name: "35 de 36" })).toHaveStyle({ height: 72, width: 72 });
     expect(screen.getByText("35")).toHaveStyle(textVariants.cifra);
@@ -14,7 +14,7 @@ describe("PlanRing", () => {
   });
 
   it("fills the arc in proportion and never past the whole circle", async () => {
-    const half = await render(<PlanRing of={10} used={5} />);
+    const half = await render(<PlanRing left={5} of={10} />);
     const arc = half.getByTestId("plan-ring-arc", { includeHiddenElements: true });
     const circumference = 2 * Math.PI * 31;
     expect(arc).toHaveProp("strokeDasharray", [
@@ -22,7 +22,7 @@ describe("PlanRing", () => {
       circumference.toFixed(1),
     ]);
 
-    const over = await render(<PlanRing of={10} used={12} />);
+    const over = await render(<PlanRing left={12} of={10} />);
     const full = over.getByTestId("plan-ring-arc", { includeHiddenElements: true });
     expect(full).toHaveProp("strokeDasharray", [
       circumference.toFixed(1),
@@ -85,5 +85,32 @@ describe("ClassThumb proportions", () => {
     expect(screen.getByTestId("class-thumb-figure").props.style).toEqual(
       expect.arrayContaining([expect.objectContaining({ height: 38 * (298 / 320) })]),
     );
+  });
+});
+
+describe("PlanRingCard", () => {
+  it("draws the ring, the eyebrow, the name, the line and a solid state, and opens the plan", async () => {
+    const onPress = jest.fn();
+    const screen = await render(
+      <PlanRingCard
+        accessibilityLabel="Plan actual, Trimestral 36 clases"
+        eyebrow="Plan actual"
+        left={6}
+        lines={["Vence el dom 29 nov"]}
+        name="Trimestral 36 clases"
+        of={36}
+        onPress={onPress}
+        state="Por vencer"
+      />,
+    );
+
+    expect(screen.getByRole("image", { name: "6 de 36" })).toBeOnTheScreen();
+    expect(screen.getByText("Plan actual")).toHaveStyle(textVariants.etiqueta);
+    expect(screen.getByText("Por vencer")).toHaveStyle({ color: "#FFFBFB" });
+    expect(screen.getByTestId("plan-ring-card")).toHaveStyle({ backgroundColor: "#FFFBFB" });
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Plan actual, Trimestral 36 clases" }),
+    );
+    expect(onPress).toHaveBeenCalledTimes(1);
   });
 });

@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { Text } from "../ui/text";
 import { FormField } from "../ui/form-field";
+import { InlineError } from "../ui/inline-error";
 import { PrimaryButton } from "../ui/primary-button";
 import { TextButton } from "../ui/text-button";
 import { AuthenticationScreen, authStyles } from "./auth-layout";
@@ -55,7 +56,7 @@ export function RecoveryRequestScreen({
     }
   }
 
-  const topBar = { onBack, title: "Recuperar contraseña" };
+  const topBar = { backLabel: "Iniciar sesión", onBack, title: "Recuperar contraseña" };
 
   if (sentTo !== null) {
     const back = (
@@ -107,11 +108,8 @@ export function RecoveryRequestScreen({
         testID="recovery-email"
         value={email}
       />
-      {failure === null ? null : (
-        <Text variant="cuerpo" accessibilityRole="alert">
-          {failure}
-        </Text>
-      )}
+      {/* E31: the failure carries the alert icon, as every error of the form. */}
+      {failure === null ? null : <InlineError field>{failure}</InlineError>}
       <PrimaryButton
         busy={submitting}
         disabled={limited}

@@ -1,4 +1,5 @@
 import { act, fireEvent, render } from "@testing-library/react-native";
+import { ScrollView } from "react-native";
 import { Keyboard } from "react-native";
 
 import { AuthenticationApiError, type AuthenticationApi } from "./authentication-api";
@@ -68,7 +69,7 @@ describe("Client registration (01)", () => {
     await fillForm(screen, "pilates202");
     await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
 
-    expect(screen.getByRole("alert", { name: "! Las contraseñas no coinciden" })).toBeOnTheScreen();
+    expect(screen.getByRole("alert", { name: "Las contraseñas no coinciden" })).toBeOnTheScreen();
     expect(api.register).not.toHaveBeenCalled();
   });
 
@@ -83,7 +84,7 @@ describe("Client registration (01)", () => {
     await fireEvent.changeText(screen.getByLabelText("Confirmar contraseña"), "corta");
     await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
 
-    expect(screen.getByRole("alert", { name: "! Usa al menos 8 caracteres" })).toBeOnTheScreen();
+    expect(screen.getByRole("alert", { name: "Usa al menos 8 caracteres" })).toBeOnTheScreen();
     expect(api.register).not.toHaveBeenCalled();
   });
 
@@ -123,7 +124,7 @@ describe("Client registration (01)", () => {
     await fillForm(screen);
     await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
 
-    expect(screen.getByRole("alert", { name: "! Revisa el código de referido" })).toBeOnTheScreen();
+    expect(screen.getByRole("alert", { name: "Revisa el código de referido" })).toBeOnTheScreen();
   });
 });
 
@@ -167,7 +168,7 @@ describe("Client registration (01) acquisition channel", () => {
     await fireEvent.changeText(screen.getByLabelText("Confirmar contraseña"), "pilates2026");
     await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
 
-    expect(screen.getByRole("alert", { name: "! Elige una opción" })).toBeOnTheScreen();
+    expect(screen.getByRole("alert", { name: "Elige una opción" })).toBeOnTheScreen();
     expect(api.register).not.toHaveBeenCalled();
   });
 
@@ -229,6 +230,41 @@ describe("Client registration (01) under the device or network limit", () => {
     ).not.toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Crear cuenta" })).toBeDisabled();
     expect(screen.getByLabelText("Nombre")).toHaveDisplayValue("Lucía Mendoza");
+  });
+
+  // E2 (redesign-coverage): the notice appears above the form while «Crear
+  // cuenta» is at its end, so the form scrolls back to the top to show it.
+  it("scrolls the form to the top when the wait notice appears", async () => {
+    const scrollTo = jest
+      .spyOn(ScrollView.prototype as { scrollTo: (options: object) => void }, "scrollTo")
+      .mockImplementation(() => undefined);
+    const screen = await openRegistration(limited(896));
+
+    await fillForm(screen);
+    scrollTo.mockClear();
+    await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
+
+    expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ y: 0 }));
+    scrollTo.mockRestore();
+  });
+
+  it("scrolls up again when the same server error comes back", async () => {
+    const scrollTo = jest
+      .spyOn(ScrollView.prototype as { scrollTo: (options: object) => void }, "scrollTo")
+      .mockImplementation(() => undefined);
+    const screen = await openRegistration(
+      createApiMock({ register: jest.fn().mockRejectedValue(new Error("network")) }),
+    );
+
+    await fillForm(screen);
+    scrollTo.mockClear();
+    await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
+
+    expect(
+      scrollTo.mock.calls.filter(([options]) => (options as { y?: number }).y === 0),
+    ).toHaveLength(2);
+    scrollTo.mockRestore();
   });
 
   it("enables «Crear cuenta» again once the wait ends", async () => {

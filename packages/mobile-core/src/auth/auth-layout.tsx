@@ -48,6 +48,7 @@ export function AuthenticationScreen({
   eyebrow,
   footer,
   revealEndWithKeyboard = false,
+  revealTopOn = null,
   staff = false,
   teamAccess = false,
   title,
@@ -67,12 +68,14 @@ export function AuthenticationScreen({
   footer?: ReactNode;
   /** Scroll to the end above the keyboard, while the last field has it (C01b3). */
   revealEndWithKeyboard?: boolean;
+  /** A notice above the fields: the form scrolls to its top when it appears (E2). */
+  revealTopOn?: string | null;
   /** The team boards (E-A05–A10) draw the outcome and its actions in the card. */
   staff?: boolean;
   teamAccess?: boolean;
   title?: string;
   /** The band's way back and title (20, S18, «Cambiar correo»). */
-  topBar?: { onBack: () => void; title: string };
+  topBar?: { backLabel?: string; onBack: () => void; title: string };
 }>) {
   // Follow-up 289: a Client tablet draws the page as Login A's sheet.
   const wide = useWideScreen();
@@ -84,6 +87,7 @@ export function AuthenticationScreen({
         eyebrow={eyebrow}
         footer={footer}
         revealEndWithKeyboard={revealEndWithKeyboard}
+        revealTopOn={revealTopOn}
         title={title}
         topBar={topBar}
       >
@@ -110,6 +114,7 @@ export function AuthenticationScreen({
         contentContainerStyle={styles.content}
         footer={footer === undefined ? undefined : <FooterPanel>{footer}</FooterPanel>}
         revealEndWithKeyboard={revealEndWithKeyboard}
+        revealTopOn={revealTopOn}
       >
         {topBar === undefined ? (
           <ScreenHeader>
@@ -125,7 +130,7 @@ export function AuthenticationScreen({
             </View>
           </ScreenHeader>
         ) : (
-          <ScreenHeader onBack={topBar.onBack} title={topBar.title}>
+          <ScreenHeader backLabel={topBar.backLabel} onBack={topBar.onBack} title={topBar.title}>
             {teamAccess ? <TeamAccessBadge start /> : null}
           </ScreenHeader>
         )}
@@ -136,7 +141,14 @@ export function AuthenticationScreen({
           </View>
         ) : null}
         <View
-          style={[bare ? styles.barePanel : styles.panel, outcomeInCard && styles.panelOutcome]}
+          // Redesign C01b, C20: a client form's fields stand on the ground; an
+          // outcome page and the staff pages (redrawn in PR 5) keep their card.
+          style={[
+            bare || (badge === undefined && !staff && !teamAccess)
+              ? styles.barePanel
+              : styles.panel,
+            outcomeInCard && styles.panelOutcome,
+          ]}
           testID={bare ? "authentication-bare" : "authentication-panel"}
         >
           {outcomeInCard ? <OutcomeDisc {...badge} surface="card" /> : null}
