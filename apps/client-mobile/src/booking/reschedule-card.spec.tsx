@@ -111,22 +111,22 @@ describe("Client reschedule option card", () => {
       borderRadius: 20,
     });
     expect(button).toHaveStyle({ minHeight: 64 });
-    expect(card.getByTestId("type-bar", { includeHiddenElements: true })).toHaveStyle({
-      backgroundColor: "#93615D",
-    });
+    // Redesign C06: the class drawing, the hour first in Lora 18, the free places in words.
+    expect(card.getByTestId("class-thumb")).toBeOnTheScreen();
     expect(card.getByText(/^\d\d:\d\d$/)).toHaveStyle({
       fontFamily: "Lora_500Medium",
-      fontSize: 24,
+      fontSize: 18,
     });
-    expect(card.getByText("Reformer Pilates")).toHaveStyle({ fontSize: 16 });
-    expect(card.getByText("Emma Vargas · 4 de 12 lugares")).toHaveStyle({
+    expect(card.getByText("Reformer Pilates")).toHaveStyle({ fontSize: 14 });
+    expect(card.getByText("Emma Vargas · 8 lugares")).toHaveStyle({
       color: "#93615D",
       fontSize: 13,
     });
     expect(card.getByTestId("reschedule-radio")).toHaveStyle({ borderColor: "#CDA697" });
   });
 
-  it("marks the selected option with a filled Rosa profundo radio only", async () => {
+  // Redesign (lote 3): the chosen option is a filled rosa profundo row with a white mark.
+  it("fills the selected option in rosa profundo with a white mark", async () => {
     const { button, screen } = await openReschedule();
 
     await fireEvent.press(button);
@@ -136,10 +136,10 @@ describe("Client reschedule option card", () => {
         { selected: true },
       );
     });
-    expect(screen.getByRole("button", { name: /^Reformer Pilates \d/ })).not.toHaveStyle({
-      backgroundColor: "#E7CCBF",
+    expect(screen.getByRole("button", { name: /^Reformer Pilates \d/ })).toHaveStyle({
+      backgroundColor: "#93615D",
     });
-    expect(screen.getByTestId("reschedule-radio")).toHaveStyle({ backgroundColor: "#93615D" });
+    expect(screen.getByTestId("reschedule-radio")).toHaveStyle({ backgroundColor: "#FFFBFB" });
     expect(
       screen.getByText(/^Tu lugar de las \d\d:\d\d se libera al confirmar$/),
     ).toBeOnTheScreen();
