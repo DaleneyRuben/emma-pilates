@@ -1,6 +1,5 @@
 import { formatDateTime } from "@pilates/api-contracts";
 import {
-  attendeesLabel,
   classFigureWhite,
   colors,
   formatCancellationWindow,
@@ -29,8 +28,6 @@ export function NextBookingHero({
 }: Parameters<typeof useBookingAction>[0] & { today: string }) {
   const { action, insideWindow } = useBookingAction(props);
   const { cancellationWindowMinutes: window, item } = props;
-  // Owner decision 1 (2026-12-01, rule 34): a client never sees who else is coming.
-  const attendees: readonly string[] = [];
   const eyebrow = `Próxima · ${classDayWord(item.startsAt, today)}`;
   const title = `${formatStartTime(item.startsAt)} · ${item.classTypeName}`;
   const detail =
@@ -51,12 +48,7 @@ export function NextBookingHero({
         item.capacity - item.bookedCount <= 1
         ? placesWords(item.capacity - item.bookedCount)
         : undefined;
-  const label = [
-    [eyebrow, title, places, detail, freeUntil].filter(Boolean).join(", "),
-    attendees.length === 0 ? undefined : attendeesLabel(attendees.length),
-  ]
-    .filter(Boolean)
-    .join(", ");
+  const label = [eyebrow, title, places, detail, freeUntil].filter(Boolean).join(", ");
   return (
     <View style={styles.hero} testID="bookings-next-class">
       {/* Redesign C05 (kit heroBig): the class drawing top right, out of the text's way. */}

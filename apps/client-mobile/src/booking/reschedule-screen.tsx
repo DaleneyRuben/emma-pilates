@@ -207,7 +207,7 @@ export function RescheduleScreen({
                   </RescheduleOptions>
                 </View>
               )}
-              {options.length > 0 ? (
+              {!failed && options.length > 0 ? (
                 // Redesign C06 (lote 3, rule 27): the line and the button end the list.
                 <View style={styles.end} testID="reschedule-footer">
                   <Text style={styles.note} variant="secundario">

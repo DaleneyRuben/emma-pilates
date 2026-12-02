@@ -236,12 +236,13 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
         offerPushPermission();
         return;
       }
-      if ((response.data as { code?: string }).code === "active_waitlist_entry_exists") {
+      const refusal = (response.data as { code?: string }).code;
+      if (refusal === "active_waitlist_entry_exists") {
         setWaitlisted(true);
         return;
       }
       // E6: a place freed up; read the class again so it offers the booking.
-      if ((response.data as { code?: string }).code === "session_has_capacity") {
+      if (refusal === "session_has_capacity") {
         setForcedFull(false);
         void session.refetch();
       }
