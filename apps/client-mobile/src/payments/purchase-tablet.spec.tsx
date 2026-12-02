@@ -98,10 +98,10 @@ describe("Buying a Plan on a tablet", () => {
       </WideScreens>,
     );
 
-    const columns = screen.getAllByTestId("tablet-column");
-    expect(columns).toHaveLength(2);
-    for (const column of columns) expect(column).toHaveStyle({ maxWidth: 480 });
-    expect(within(columns[0]!).getByTestId("payment-status-facts")).toBeOnTheScreen();
-    expect(within(columns[1]!).getByText("Volver al inicio")).toBeOnTheScreen();
+    // Redesign 11T (rule 27): the facts and the next step in one 480 column.
+    const column = screen.getByTestId("tablet-column");
+    expect(column).toHaveStyle({ maxWidth: 480 });
+    expect(within(column).getByTestId("payment-status-facts")).toBeOnTheScreen();
+    expect(within(column).getByText("Volver al inicio")).toBeOnTheScreen();
   });
 });
