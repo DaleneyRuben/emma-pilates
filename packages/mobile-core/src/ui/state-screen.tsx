@@ -19,8 +19,8 @@ export type StateScreenProps = {
    */
   illustration?: number;
   /**
-   * Every layout draws the white state card (Rosa Emma). `centred` (the
-   * default) fills the space under the header and keeps the card at its top;
+   * Every layout stands on the ground (redesign). `centred` (the default)
+   * fills the space under the header and keeps the block at its top;
    * `inList` and `card` place it in the flow of a list.
    */
   layout?: "card" | "centred" | "inList";
@@ -31,8 +31,7 @@ export type StateScreenProps = {
   /** The prefix of the disc and glyph ids, `state-screen` unless told otherwise. */
   testIDPrefix?: string;
   textAction?: Action;
-  /** A short title in `titulo-fila`, five words at most and no full stop; a
-   * sentence goes in `note` (follow-up 285). */
+  /** A short serif title in `titulo-bloque`; a sentence goes in `note`. */
   title: string;
   /** Kept for callers: every glyph is plain since FIX-089. */
   plainIcon?: boolean;
@@ -41,9 +40,9 @@ export type StateScreenProps = {
 };
 
 /**
- * An empty, pending, success, or error state (follow-up 225 §6): the title in
- * `titulo-fila` and the note in `cuerpo`, centred on the white card
- * (follow-up 285).
+ * An empty, pending, success, or error state (redesign, rules 23–25): the
+ * glyph on a white disc (or an empty state's drawing), the title in
+ * `titulo-bloque` and the note in `cuerpo`, centred on the ground.
  */
 export function StateScreen({
   children,

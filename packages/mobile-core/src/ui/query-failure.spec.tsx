@@ -1,23 +1,30 @@
 import { fireEvent, render } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import { QueryFailure } from "./query-failure";
 import { textVariants } from "./type-scale";
 
-// Rosa Emma E-A13: a load failure is a white card with the alert on a disc,
-// the sentence in cuerpo, centred (follow-up 285: never Lora), and «Reintentar».
+// Redesign (kit `states.cjs` error): a load failure stands on the ground, the
+// glyph on a white 64 pt disc, the sentence in cuerpo, centred, and
+// «Reintentar» as an outline button.
 describe("QueryFailure", () => {
-  it("says the failure in a white card and retries", async () => {
+  it("says the failure on the ground and retries from an outline button", async () => {
     const onRetry = jest.fn();
     const screen = await render(
       <QueryFailure label="No pudimos cargar tu agenda." onRetry={onRetry} />,
     );
 
-    expect(screen.getByTestId("query-failure")).toHaveStyle({
+    const block = screen.getByTestId("query-failure");
+    expect(StyleSheet.flatten(block.props.style)).not.toHaveProperty("backgroundColor");
+    expect(screen.getByTestId("query-failure-disc")).toHaveStyle({
       backgroundColor: "#FFFBFB",
-      borderRadius: 20,
+      height: 64,
+      width: 64,
     });
     expect(screen.getByRole("alert")).toHaveStyle({ ...textVariants.cuerpo, textAlign: "center" });
-    await fireEvent.press(screen.getByRole("button", { name: "Reintentar" }));
+    const retry = screen.getByRole("button", { name: "Reintentar" });
+    expect(retry).toHaveStyle({ backgroundColor: "#FFFBFB", borderColor: "#93615D" });
+    await fireEvent.press(retry);
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
 });
