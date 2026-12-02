@@ -20,7 +20,6 @@ import {
   SectionTitle,
   spacing,
   StateScreen,
-  surfaces,
   upcomingCivilDates,
   useStudioRules,
 } from "@pilates/mobile-core";
@@ -89,7 +88,10 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
     },
   );
 
-  const back = <BackBar onBack={() => navigation.goBack()} title="Reservar una clase" />;
+  // Redesign E-R01 (rule 1): back to her file, named by her name.
+  const back = (
+    <BackBar back={clientName} onBack={() => navigation.goBack()} title="Reservar una clase" />
+  );
   const banner = (
     <ClientBanner action="Reservando para" clientName={clientName} clientPhoto={clientPhoto} />
   );
@@ -284,13 +286,8 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
 }
 
 const styles = StyleSheet.create({
-  // E-R01: the Branch, the days and the class types share one white card.
-  filters: {
-    ...surfaces.card,
-    gap: spacing.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.mdLg,
-  },
+  // Redesign E-R01: the Branch capsule, the day tiles and the class chips stand on the ground.
+  filters: { gap: spacing.md },
   gapped: { gap: spacing.md },
   screen: { paddingHorizontal: spacing.lg },
 });
