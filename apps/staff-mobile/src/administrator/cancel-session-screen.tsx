@@ -19,7 +19,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
-import { bodyScroll, FooterPanel, RowCard, taskEdges } from "../ui/card-pieces";
+import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { dayHeading } from "../ui/session-time";
@@ -87,7 +87,7 @@ export function CancelSessionScreen({
   // E-D15: the state card, what was cancelled, and the way back on the footer.
   if (affected !== null) {
     return (
-      <Screen edges={taskEdges} style={[styles.screen, bodyScroll.taskScreen]}>
+      <Screen style={styles.screen}>
         <BackBar onBack={() => navigation.goBack()} />
         <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
           <StateScreen
@@ -106,17 +106,18 @@ export function CancelSessionScreen({
             <ValueRow label="Clase" value={session.classTypeName} />
             <ValueRow label="Fecha" value={`${day} · ${time.split(" – ")[0]}`} />
           </RowCard>
+          {/* Redesign (rule 27): the actions end the content, no footer panel. */}
+          <View style={bodyScroll.end}>
+            <PrimaryButton label="Volver a las clases" onPress={() => navigation.goBack()} />
+          </View>
         </ScrollView>
-        <FooterPanel>
-          <PrimaryButton label="Volver a las clases" onPress={() => navigation.goBack()} />
-        </FooterPanel>
       </Screen>
     );
   }
 
   const empty = session.bookedCount === 0;
   return (
-    <Screen edges={taskEdges} style={[styles.screen, bodyScroll.taskScreen]}>
+    <Screen style={styles.screen}>
       {header}
       <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
         <View style={styles.card}>
@@ -153,22 +154,23 @@ export function CancelSessionScreen({
               : "Esto no se puede deshacer."
           }
         />
+        {/* Redesign (rule 27): the actions end the content, no footer panel. */}
+        <View style={bodyScroll.end}>
+          {failure === null ? null : (
+            <View accessibilityLabel={failure} accessibilityRole="alert">
+              <InlineError style={styles.failure}>{failure}</InlineError>
+            </View>
+          )}
+          <PrimaryButton
+            busy={submitting}
+            label="Sí, cancelar clase"
+            onPress={() => void cancel()}
+            testID="cancel-session-confirm"
+            tone="error"
+          />
+          <TextButton label="Volver" onPress={() => navigation.goBack()} />
+        </View>
       </ScrollView>
-      <FooterPanel>
-        {failure === null ? null : (
-          <View accessibilityLabel={failure} accessibilityRole="alert">
-            <InlineError style={styles.failure}>{failure}</InlineError>
-          </View>
-        )}
-        <PrimaryButton
-          busy={submitting}
-          label="Sí, cancelar clase"
-          onPress={() => void cancel()}
-          testID="cancel-session-confirm"
-          tone="error"
-        />
-        <TextButton label="Volver" onPress={() => navigation.goBack()} />
-      </FooterPanel>
     </Screen>
   );
 }

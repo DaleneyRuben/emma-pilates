@@ -25,7 +25,7 @@ import { ActivityIndicator, Image, ScrollView, StyleSheet, View } from "react-na
 
 import { usePayoutQrImage } from "../../profile/payout-qr/use-payout-qr-image";
 import { useStaffFetcher } from "../../staff-fetcher";
-import { bodyScroll, FooterPanel, SoftNote, taskEdges } from "../../ui/card-pieces";
+import { bodyScroll, SoftNote } from "../../ui/card-pieces";
 import { firstName } from "./salary-format";
 import { staffPayQueryKey } from "./use-staff-pay";
 
@@ -108,7 +108,7 @@ export function SalaryPayoutQrScreen({ route }: { route: { params: SalaryPayoutQ
 
   const problem = qr?.problem ?? null;
   return (
-    <Screen edges={taskEdges} style={[styles.screen, bodyScroll.taskScreen]}>
+    <Screen style={styles.screen}>
       {header}
       <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
         {qr === null ? (
@@ -140,16 +140,17 @@ export function SalaryPayoutQrScreen({ route }: { route: { params: SalaryPayoutQ
             <Text variant="cuerpo">Escanéalo desde la app de tu banco.</Text>
           </View>
         )}
+        {/* Redesign (rule 27): the actions end the content, no footer panel. */}
+        {qr === null || problem !== null ? null : (
+          <View style={bodyScroll.end}>
+            <OutlinedButton
+              label="Avisar un problema"
+              onPress={() => setAsking(true)}
+              testID="salary-qr-problem"
+            />
+          </View>
+        )}
       </ScrollView>
-      {qr === null || problem !== null ? null : (
-        <FooterPanel>
-          <OutlinedButton
-            label="Avisar un problema"
-            onPress={() => setAsking(true)}
-            testID="salary-qr-problem"
-          />
-        </FooterPanel>
-      )}
       <ConfirmationSheet
         busy={busy}
         confirmLabel={`Avisar a ${firstName(name)}`}

@@ -16,7 +16,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
-import { bodyScroll, FooterPanel, taskEdges } from "../ui/card-pieces";
+import { bodyScroll } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { useIsTablet } from "../ui/use-is-tablet";
@@ -113,7 +113,7 @@ export function ReviewFreezeScreen({ route }: { route: { params: { freezeId: str
 
   if (refusing && requested && notice?.tone !== "success") {
     return (
-      <Screen edges={taskEdges} style={[styles.screen, bodyScroll.taskScreen]}>
+      <Screen style={styles.screen}>
         <View style={[styles.column, tablet && styles.tablet]}>
           <RefuseFreezeStep
             busy={pending === "refused"}
@@ -136,10 +136,7 @@ export function ReviewFreezeScreen({ route }: { route: { params: { freezeId: str
 
   const deciding = requested && notice?.tone !== "success";
   return (
-    <Screen
-      edges={deciding ? taskEdges : undefined}
-      style={[styles.screen, deciding && bodyScroll.taskScreen]}
-    >
+    <Screen style={styles.screen}>
       <View style={[styles.column, tablet && styles.tablet]}>
         {header}
         <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
@@ -150,25 +147,26 @@ export function ReviewFreezeScreen({ route }: { route: { params: { freezeId: str
               <Text variant="cuerpo">{decision}</Text>
             </View>
           )}
+          {/* Redesign (rule 27): the actions end the content, no footer panel. */}
+          {deciding ? (
+            <View style={bodyScroll.end}>
+              <PrimaryButton
+                busy={pending === "approved"}
+                disabled={pending !== null}
+                label="Aprobar"
+                onPress={() => void decide("approved")}
+              />
+              <OutlinedButton
+                disabled={pending !== null}
+                label="Rechazar con un motivo"
+                onPress={() => {
+                  setNotice(null);
+                  setRefusing(true);
+                }}
+              />
+            </View>
+          ) : null}
         </ScrollView>
-        {deciding ? (
-          <FooterPanel>
-            <PrimaryButton
-              busy={pending === "approved"}
-              disabled={pending !== null}
-              label="Aprobar"
-              onPress={() => void decide("approved")}
-            />
-            <OutlinedButton
-              disabled={pending !== null}
-              label="Rechazar con un motivo"
-              onPress={() => {
-                setNotice(null);
-                setRefusing(true);
-              }}
-            />
-          </FooterPanel>
-        ) : null}
       </View>
       {toast}
     </Screen>
