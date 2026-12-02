@@ -13372,3 +13372,28 @@ G. **Cerrar caja (E-S04, E34).** On a day without cash payments, **Cerrar caja
    efectivo» under the count: she is back to closing at zero. On Android the
    link reads whole after coming back. The class list that fails to load
    keeps «‹ Agenda» (E30).
+
+## Test 219: the staff front desk in the redesign (PR 6 of 7)
+
+Boards E-C02, E-C08, E-R01, E-P01, E-P02, E-H01, E-H07 and E-K01. Run the staff
+app against the local API with the Test 5A fixtures on the iPhone 16 Pro, the
+iPad Pro 11 and the Android emulator. JavaScript only.
+
+A. **Tab bar.** The assistant's Caja tab is a padlock.
+B. **Notes.** Informative lines across the staff app (Para contactar's
+   explanation, Congelamientos…) are white strips with their glyph and no
+   outline.
+C. **Ficha de la clienta (E-C08).** As Camila, search «Luc» and open Lucía:
+   the plan's main card says «Activa» on a white label; «Reservas» (with
+   «Próxima: …» under it) and «Historial de clases» have their icon on a
+   rosa 100 disc.
+D. **Reservar una clase (E-R01).** «‹ Lucía Fernández» on top; the branch
+   capsule, the day tiles and the class chips stand on the ground, with no
+   card around them.
+E. **Elige un plan, Registrar pago (E-P01, E-P02).** «‹ Lucía Fernández» on
+   the plans, «‹ Elige un plan» on Registrar pago, whose note and
+   **Confirmar Bs … en efectivo** end the form, with no white panel.
+F. **Horario (E-H01).** The day tiles stand on the ground; **Reservar para
+   una clienta** ends the content.
+G. **Class detail, reschedule, payment done, equipment fault.** Their actions
+   end the content instead of a white panel at the foot.
