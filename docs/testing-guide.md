@@ -13278,3 +13278,54 @@ D. **Mis reservas on the iPad (05T).** «Próximas» and «Historial» side by
 E. **Reprogramar (C06, 06T).** The list is titled with the booking's own day
    (E7); the chosen class is a filled row; **Confirmar cambio** ends the list.
    On the iPad the booking sits in a 300 pt column beside the day's classes.
+
+## Test 217: plans, payment, Mi plan, invoices, evaluations and Invita in the redesign (PR 4 of 7)
+
+Boards C08, C08r, 08T, C09, 09T, C10, 10T, C11, C12, 12T, C12i, 12Ti, C14, C16,
+C16s, 16T and C17. Run the client app against the local API with the Test 5A
+fixtures on the iPhone 16 Pro, the iPad Pro 11 and the Android emulator.
+JavaScript only.
+
+A. **Back control.** Mi plan, Elige tu plan, Pago, Mis facturas, Evaluación
+   nutricional and Invita a una amiga name the screen she came from:
+   «‹ Inicio» from Inicio, «‹ Perfil» from Perfil, «‹ Mi plan» from Mi plan.
+   Detalle del plan says «‹ Elige tu plan»; Congelar plan «‹ Mi plan»;
+   Confirma tu cita «‹ Evaluación nutricional».
+B. **Elige tu plan (C08, C08r).** Each plan row has the name with the price
+   in Lora on its line (the list price struck beside it) and the validity
+   under it. The offer is a white line with a tag icon; with few places left
+   it becomes the main card with a flame on a white disc. With a plan to
+   renew, its main card shows the price, the struck list price under it and
+   a small white **Renovar este plan** beside them. With no plans, the side
+   drawing and «Por ahora no hay planes disponibles.».
+C. **Detalle del plan (C09, 09T).** The price is the main card with
+   «15 % de descuento» as a white label and the side drawing. «Qué incluye»
+   is a compact list. The start days are 50 pt tiles, the chosen one dark.
+   A booked-class rule is a white card; a refusal is a red line with its
+   icon. «Pagas por QR y subes tu comprobante» and **Pagar Bs …** end the
+   page (in a 480 pt column on the iPad), with no white panel at the foot.
+D. **Pago (C10, 10T).** The amount is the main card with the plank drawing.
+   The studio QR sits at the left of its card with the sentence and the
+   underlined **Ampliar** and **Guardar QR** at its right. The receipt row's
+   ready state has a pill **Cambiar** and a bare ×. The «Factura» switch is
+   an outline when off and dark when on. **Enviar comprobante** ends the
+   form; a refusal shows as one red line with one icon (no doubled icon).
+E. **Estado del pago (C11).** The icon on a 56 pt white disc, the sentence
+   card, the facts (key in regular, value in semibold), and the buttons at
+   the end of the page instead of a white panel.
+F. **Mi plan (C12, 12T).** The plan is the main card with the ring on a white
+   disc («4 de 8»), «clases restantes» and «Vence el …», «Activo» or
+   «Por vencer» as a white label. An ended plan is a white card with the ring
+   at 0 and «Plan vencido» as an outline label. A guest pass is the main card
+   with the cobra drawing. The freeze card, «Detalles» and «Tu plan» rows
+   have their icon on a 36 pt rosa 100 disc.
+G. **Congelar plan (C12i, 12Ti).** The rules as a white line; the summary's
+   two facts on rosa 50 inside the card; why a day is off in red on rosa 50
+   inside the calendar card; **Enviar solicitud** ends the form.
+H. **Mis facturas (C17).** «Lista» and «En preparación» as outline labels,
+   «Pago anulado» outlined in red; **Editar** is 44 pt high.
+I. **Confirma tu cita (C14).** The slot is the main card with the hour in
+   large type and the plank drawing; a refusal is a red line.
+J. **Tus invitadas (C16s).** With friends invited, each row shows the
+   friend's initial on a dark disc, her name, the invitation's status and
+   the next step (owner decision 2).
