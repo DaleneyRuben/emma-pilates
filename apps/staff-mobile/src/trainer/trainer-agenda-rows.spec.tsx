@@ -104,6 +104,15 @@ describe("Trainer agenda rows", () => {
     expect(within(screen.getByTestId("class-list")).getByText("14:00")).toBeOnTheScreen();
   });
 
+  // Redesign E-I01: a day whose one class is the main card draws no empty list.
+  it("leaves the day's list out when its one class is the next one", async () => {
+    const screen = await renderAgenda([session("session-1", "Mat Pilates", 2, 60)]);
+
+    await waitFor(() => expect(screen.getByTestId("next-class-hero")).toBeOnTheScreen());
+    expect(screen.queryByTestId("class-list")).toBeNull();
+    expect(screen.queryByText(/^Hoy · /)).toBeNull();
+  });
+
   it("draws no hero once the day's classes have all started", async () => {
     const screen = await renderAgenda([session("session-1", "Mat Pilates", 3, -90)]);
 

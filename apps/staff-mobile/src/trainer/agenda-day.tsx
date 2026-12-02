@@ -30,6 +30,8 @@ export function AgendaDay({
   const standing = sessions.filter((session) => (session.cancellation ?? null) === null);
   const cancelled = sessions.filter((session) => (session.cancellation ?? null) !== null);
   const { rest: others } = splitNextClass(standing, isToday, now);
+  // Today's one class is the main card above: no empty list under it.
+  if (others.length === 0 && cancelled.length === 0) return null;
   const label = (session: TrainerScheduleSessionDto) =>
     `${session.classTypeName}, ${formatTimeRange(session.startsAt, session.endsAt)}, ${session.branchName}, ${placesLabel(session.bookedCount, session.capacity)}`;
 
