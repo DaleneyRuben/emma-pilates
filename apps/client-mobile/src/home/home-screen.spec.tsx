@@ -176,14 +176,14 @@ describe("Client Home", () => {
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "Comprar un plan" })).toBeOnTheScreen();
     });
-    // The walkthrough (n.º 5): the owner's title, the price as a pill, a white pill action.
+    // Redesign C02b: the owner's title, the price as the white label, and
+    // «Comprar un plan» as the one solid button under the card.
     expect(screen.getByText("Elige tu plan y empieza a moverte")).toBeOnTheScreen();
     expect(screen.getByText("Desde Bs 560")).toBeOnTheScreen();
     expect(screen.getByText("Mat y Reformer · paga por QR o en el estudio")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Comprar un plan" })).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#93615D",
     });
-    expect(screen.getByTestId("home-purchase-card")).toHaveStyle({ backgroundColor: "#93615D" });
     // Follow-up 294 §2 (C02b): no lock without a Plan.
     expect(screen.queryByText("Necesitas un plan activo")).toBeNull();
     expect(screen.getByRole("button", { name: "Reservar una clase" })).toBeEnabled();
