@@ -118,10 +118,11 @@ describe("Staff Perfil photo", () => {
     const screen = await openProfile(routeFetcher(routes(daniela)), "trainer");
 
     expect(screen.getByText("DO")).toBeOnTheScreen();
-    // Walkthrough n.º 16 (E-F01): an underlined white link on the deep-rose card.
-    expect(screen.getByText("Cambiar foto")).toHaveStyle({
-      color: "#FFFBFB",
-      textDecorationLine: "underline",
+    // Redesign E-F01: an outline capsule with the camera, 44 pt high.
+    expect(screen.getByRole("button", { name: "Cambiar foto" })).toHaveStyle({
+      borderRadius: 999,
+      borderWidth: 1,
+      minHeight: 44,
     });
     expect(screen.queryByRole("button", { name: "Quitar foto" })).toBeNull();
     expect(

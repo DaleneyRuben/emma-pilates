@@ -54,11 +54,12 @@ describe("Staff Perfil layout", () => {
     clearMobileQueryCache();
   });
 
-  it("shows who she is on the deep-rose card, with only «Cambiar foto»", async () => {
+  // Redesign E-F01: her identity on the ground, not on a card.
+  it("shows who she is on the ground, with only «Cambiar foto»", async () => {
     const screen = await openProfile();
 
     const identity = screen.getByTestId("profile-identity");
-    expect(identity).toHaveStyle({ backgroundColor: colors.emphasis });
+    expect(identity).not.toHaveStyle({ backgroundColor: colors.emphasis });
     const card = within(identity);
     expect(card.getByText("daniela@example.com")).toBeOnTheScreen();
     expect(card.getByRole("button", { name: "Cambiar foto" })).toBeOnTheScreen();
