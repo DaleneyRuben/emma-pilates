@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { formatListDate } from "@pilates/api-contracts";
 import { clearMobileQueryCache, formatStartTime } from "@pilates/mobile-core";
-import { Dimensions } from "react-native";
+import { Dimensions, StyleSheet } from "react-native";
 
 import App from "../../App";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
@@ -144,7 +144,11 @@ describe("Trainer roster before and during the class (E6 B + A)", () => {
       .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
     const { screen } = await openRoster(20);
 
-    expect(screen.getByTestId("roster-footer")).toHaveStyle({ maxWidth: 560 });
+    // Redesign I06T: the actions end the content inside the same 560 column.
+    expect(
+      StyleSheet.flatten(screen.getByTestId("roster-scroll").props.contentContainerStyle),
+    ).toMatchObject({ maxWidth: 560 });
+    expect(screen.getByTestId("roster-footer")).toBeOnTheScreen();
     jest.restoreAllMocks();
   });
 

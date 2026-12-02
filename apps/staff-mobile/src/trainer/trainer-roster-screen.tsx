@@ -16,10 +16,9 @@ import {
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useMemo, useState } from "react";
-import { ScrollView, StyleSheet } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 
 import { bodyScroll, RowCard } from "../ui/card-pieces";
-import { TabFooter } from "../ui/tab-footer";
 import { useStaffFetcher } from "../staff-fetcher";
 import { createTrainerApi } from "../trainer-api";
 import { BackBar } from "../ui/back-bar";
@@ -135,10 +134,22 @@ export function TrainerRosterScreen({ route }: { route: { params: { sessionId: s
 
   return (
     <Screen style={styles.screen}>
-      <BackBar back="Mi agenda" onBack={() => navigation.goBack()} />
+      {/* Redesign E-I05, E-I06: the page is titled by what it holds, back to «Agenda». */}
+      <BackBar
+        back="Agenda"
+        onBack={() => navigation.goBack()}
+        title={
+          attendance
+            ? "Asistencia"
+            : empty
+              ? "Quién viene"
+              : `Quién viene · ${countLabel(session.bookings.length, "clienta", "clientas")}`
+        }
+      />
       <ScrollView
         contentContainerStyle={[bodyScroll.content, tablet && styles.tablet]}
         style={bodyScroll.scroll}
+        testID="roster-scroll"
       >
         <RosterBlock
           booked={session.bookings.length}
@@ -158,13 +169,7 @@ export function TrainerRosterScreen({ route }: { route: { params: { sessionId: s
             title="Sin reservas"
           />
         ) : (
-          <RowCard
-            label={
-              attendance
-                ? "Asistencia"
-                : `Quién viene · ${countLabel(session.bookings.length, "clienta", "clientas")}`
-            }
-          >
+          <RowCard testID="roster-list">
             {session.bookings.map((booking) =>
               attendance ? (
                 <AttendanceRow
@@ -183,37 +188,38 @@ export function TrainerRosterScreen({ route }: { route: { params: { sessionId: s
           </RowCard>
         )}
         {saveError ? <NoticeRow message="No pudimos guardar la asistencia." /> : null}
-      </ScrollView>
-      <TabFooter style={tablet && styles.tabletFooter} testID="roster-footer">
-        {attendance ? (
-          <>
-            {missing > 0 && !empty ? (
-              <Text style={styles.missing} variant="secundario">
-                {`Falta marcar a ${countLabel(missing, "clienta", "clientas")}.`}
-              </Text>
-            ) : null}
+        {/* Redesign E-I05, E-I06 (rule 27): the actions end the content. */}
+        <View style={styles.end} testID="roster-footer">
+          {attendance ? (
+            <>
+              {missing > 0 && !empty ? (
+                <Text style={styles.missing} variant="secundario">
+                  {`Falta marcar a ${countLabel(missing, "clienta", "clientas")}.`}
+                </Text>
+              ) : null}
+              <PrimaryButton
+                disabled={empty || !complete || !started}
+                disabledReason={
+                  started || empty
+                    ? undefined
+                    : "Podrás guardar la asistencia cuando empiece la clase."
+                }
+                label="Guardar asistencia"
+                onPress={() => void saveAttendance()}
+                testID="roster-save"
+              />
+            </>
+          ) : null}
+          {!attendance && !empty ? (
             <PrimaryButton
-              disabled={empty || !complete || !started}
-              disabledReason={
-                started || empty
-                  ? undefined
-                  : "Podrás guardar la asistencia cuando empiece la clase."
-              }
-              label="Guardar asistencia"
-              onPress={() => void saveAttendance()}
-              testID="roster-save"
+              label="Tomar asistencia"
+              onPress={() => setTaking(true)}
+              testID="roster-take-attendance"
             />
-          </>
-        ) : null}
-        {!attendance && !empty ? (
-          <PrimaryButton
-            label="Tomar asistencia"
-            onPress={() => setTaking(true)}
-            testID="roster-take-attendance"
-          />
-        ) : null}
-        {reportFault}
-      </TabFooter>
+          ) : null}
+          {reportFault}
+        </View>
+      </ScrollView>
     </Screen>
   );
 }
@@ -221,10 +227,10 @@ export function TrainerRosterScreen({ route }: { route: { params: { sessionId: s
 const styles = StyleSheet.create({
   centered: { alignItems: "center", flex: 1, gap: spacing.lg, justifyContent: "center" },
   missing: { textAlign: "center" },
-  // Board I05: the link sits at the footer's start, underlined.
-  reportFault: { alignSelf: "flex-start", paddingHorizontal: 0 },
+  end: { gap: spacing.sm, marginTop: spacing.xs },
+  // Redesign E-I05: the link is centred under the button, underlined.
+  reportFault: { alignSelf: "center", paddingHorizontal: 0 },
   screen: { paddingHorizontal: spacing.lg },
   // On a tablet the roster keeps a phone's column, so the block never stretches.
   tablet: { alignSelf: "center", maxWidth: 560, width: "100%" },
-  tabletFooter: { alignSelf: "center", maxWidth: 560, width: "100%" },
 });

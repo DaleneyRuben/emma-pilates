@@ -67,8 +67,9 @@ describe("Trainer agenda and attendance", () => {
         { selected: true },
       ),
     );
-    // Redesign (rule 1): the back control names the screen it returns to.
-    expect(screen.getByTestId("back-bar")).toHaveTextContent("Mi agenda");
+    // Redesign E-I06 (rule 1): the back control names «Agenda», the tab it returns to.
+    expect(screen.getByTestId("back-bar")).toHaveTextContent("Agenda");
+    expect(screen.getByRole("header", { name: "Asistencia" })).toBeOnTheScreen();
     // E6 A: the block counts the marked Clients under a plain «Asistencia».
     expect(screen.getByText("Marcadas 2 de 2")).toBeOnTheScreen();
     expect(screen.getByText("Asistencia")).toBeOnTheScreen();
