@@ -131,12 +131,21 @@ export function InvoiceDataFields({
   prefilledNote: string;
 }) {
   const taxIdInvalid = !taxIdCharacters.test(value.taxId);
+  // E11: a NIT of allowed characters without a digit is marked on the field too.
+  const taxId = value.taxId.trim();
+  const taxIdIncomplete = !taxIdInvalid && taxId !== "" && !isValidTaxId(taxId);
   return (
     <View style={styles.fields}>
       <FormField
         autoCapitalize="characters"
         autoCorrect={false}
-        error={taxIdInvalid ? "Usa solo números, letras y guiones." : undefined}
+        error={
+          taxIdInvalid
+            ? "Usa solo números, letras y guiones."
+            : taxIdIncomplete
+              ? "Revisa el NIT o CI."
+              : undefined
+        }
         label="NIT o CI"
         maxLength={taxIdMaxLength}
         onChangeText={(taxId) => onChange({ ...value, taxId })}

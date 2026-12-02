@@ -7,6 +7,7 @@ import {
   invoiceDataPayload,
   invoiceIncompleteNote,
   type InvoiceChoice,
+  InvoiceDataFields,
 } from "./invoice-data-card";
 
 const ana = { taxId: "4567891", name: "Ana Pérez" };
@@ -130,5 +131,21 @@ describe("the invoice choice pills", () => {
 
     expect(screen.getByRole("button", { name: "Con factura" })).toHaveStyle({ minHeight: 44 });
     expect(screen.getByRole("button", { name: "Sin factura" })).toHaveStyle({ minHeight: 44 });
+  });
+});
+
+// E11 (redesign-coverage): a NIT without any digit is marked on its own field,
+// not only explained under the button.
+describe("InvoiceDataFields with a NIT that has no digit", () => {
+  it("marks the NIT field", async () => {
+    const screen = await render(
+      <InvoiceDataFields
+        onChange={jest.fn()}
+        prefilledNote=""
+        value={{ name: "Ana", prefilled: false, taxId: "ABC", wantsInvoice: true }}
+      />,
+    );
+
+    expect(screen.getByRole("alert", { name: "Revisa el NIT o CI." })).toBeOnTheScreen();
   });
 });
