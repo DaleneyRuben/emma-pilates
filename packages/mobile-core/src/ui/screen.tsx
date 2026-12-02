@@ -22,6 +22,7 @@ import {
   type SafeAreaViewProps,
 } from "react-native-safe-area-context";
 
+import { Ground, type GroundDecoration } from "./ground";
 import { tabletPageMargin, useWideScreen } from "./tablet-layout";
 import { colors, spacing } from "./tokens";
 
@@ -79,7 +80,12 @@ function keepsTopEdge(edges: SafeAreaViewProps["edges"]): boolean {
   return top !== undefined && top !== "off";
 }
 
-export function Screen({ edges, style, ...props }: SafeAreaViewProps) {
+export type ScreenProps = SafeAreaViewProps & {
+  /** The drawing top right of the ground; the branch unless the board shows another. */
+  decoration?: GroundDecoration;
+};
+
+export function Screen({ children, decoration, edges, style, ...props }: ScreenProps) {
   const insideTabBar = useContext(InsideTabBarContext);
   // A screen inside another one (the iPad's client file beside the search)
   // starts at its parent's content: its band reaches up through the parent's
@@ -105,7 +111,10 @@ export function Screen({ edges, style, ...props }: SafeAreaViewProps) {
         edges={chosen}
         ref={ref}
         style={[styles.screen, insideTabBar && styles.insideTabBar, style, wideStyle]}
-      />
+      >
+        <Ground decoration={decoration} />
+        {children}
+      </SafeAreaView>
     </ScreenFrameContext.Provider>
   );
 }

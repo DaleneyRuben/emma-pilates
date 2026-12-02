@@ -41,3 +41,21 @@ describe("Screen inside the tab bar (FIX-023)", () => {
     expect(edgesOf(screen.getByTestId("app-screen"))).toEqual(["top"]);
   });
 });
+
+// Redesign (option 3): the ground is 50 with two soft Rubor blobs in the
+// corners, away from small text, and the branch top right (kit `shell.cjs`).
+describe("Screen ground", () => {
+  it("draws the blobs and the branch behind the content", async () => {
+    const screen = await render(<Screen testID="app-screen" />);
+
+    expect(screen.getByTestId("ground-blobs")).toBeTruthy();
+    expect(screen.getByTestId("ground-decoration-rama")).toBeTruthy();
+  });
+
+  it("lets a screen leave the branch out", async () => {
+    const screen = await render(<Screen decoration="none" testID="app-screen" />);
+
+    expect(screen.getByTestId("ground-blobs")).toBeTruthy();
+    expect(screen.queryByTestId("ground-decoration-rama")).toBeNull();
+  });
+});
