@@ -59,14 +59,14 @@ export function PlanRing({ of, used }: { of: number; used: number }) {
 
 /** A class type's drawing in a 48 pt disc (rule 16); a type outside the three uses the side stretch. */
 export function ClassThumb({ classType }: { classType: string }) {
-  const { source, width } = classThumbnail(classType);
+  const { height, source, width } = classThumbnail(classType);
   return (
     <View style={styles.thumb} testID="class-thumb">
       <Image
         source={source}
         style={[
           styles.thumbFigure,
-          { height: width / 2, marginLeft: -width / 2, marginTop: -width / 4, width },
+          { height, marginLeft: -width / 2, marginTop: -height / 2, width },
         ]}
         testID="class-thumb-figure"
       />

@@ -36,18 +36,19 @@ export const illustrationAspect = {
   side: 560 / 383,
 } as const;
 
-type Thumbnail = { source: number; width: number };
+type Thumbnail = { height: number; source: number; width: number };
 
-// [first word, file, width inside the 48 pt disc] (kit `parts.cjs` ILL).
-const thumbnails: readonly [string, number, number][] = [
-  ["Mat", cobraThumb, 58],
-  ["Reformer", reformerThumb, 62],
-  ["Cadillac", plankThumb, 38],
+// [first word, file, width inside the 48 pt disc, the file's width over its
+// height] (kit `parts.cjs` ILL; the `_t` files are 320 wide).
+const thumbnails: readonly [string, number, number, number][] = [
+  ["Mat", cobraThumb, 58, 320 / 162],
+  ["Reformer", reformerThumb, 62, 320 / 110],
+  ["Cadillac", plankThumb, 38, 320 / 298],
 ];
-const fallback: Thumbnail = { source: sideThumb, width: 46 };
+const fallback: Thumbnail = { height: 46 / (320 / 219), source: sideThumb, width: 46 };
 
 /** The figure of a class type; a type outside the three uses the side stretch. */
 export function classThumbnail(classType: string): Thumbnail {
   const found = thumbnails.find(([prefix]) => classType.startsWith(prefix));
-  return found ? { source: found[1], width: found[2] } : fallback;
+  return found ? { height: found[2] / found[3], source: found[1], width: found[2] } : fallback;
 }

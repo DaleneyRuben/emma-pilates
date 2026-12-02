@@ -21,4 +21,10 @@ describe("classThumbnail", () => {
     expect(classThumbnail("Cadillac").width).toBe(38);
     expect(classThumbnail("Barre").width).toBe(46);
   });
+
+  it("keeps each figure's own proportions", () => {
+    expect(classThumbnail("Cadillac").height).toBeCloseTo(38 * (298 / 320));
+    expect(classThumbnail("Mat").height).toBeCloseTo(58 * (162 / 320));
+    expect(classThumbnail("Barre").height).toBeCloseTo(46 * (219 / 320));
+  });
 });
