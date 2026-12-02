@@ -8,7 +8,6 @@ import {
 import {
   colors,
   footerEdges,
-  FooterPanel,
   formatStartTime,
   InlineError,
   LoadingState,
@@ -21,7 +20,6 @@ import {
   spacing,
   StateScreen,
   surfaces,
-  TabletColumn,
   TabletColumns,
   Text,
 } from "@pilates/mobile-core";
@@ -209,6 +207,23 @@ export function RescheduleScreen({
                   </RescheduleOptions>
                 </View>
               )}
+              {options.length > 0 ? (
+                // Redesign C06 (lote 3, rule 27): the line and the button end the list.
+                <View style={styles.end} testID="reschedule-footer">
+                  <Text style={styles.note} variant="secundario">
+                    {`Tu lugar de las ${formatStartTime(booking.startsAt)} se libera al confirmar`}
+                  </Text>
+                  <PrimaryButton
+                    busy={submitting}
+                    disabled={selectedId === null}
+                    // FIX-089: an off button says why on its own line.
+                    disabledReason="Elige una clase para continuar"
+                    label="Confirmar cambio"
+                    onPress={() => void confirm()}
+                    testID="reschedule-confirm"
+                  />
+                </View>
+              ) : null}
               {failure !== null ? (
                 <View style={styles.failureBox}>
                   <InlineError>{failure}</InlineError>
@@ -218,30 +233,12 @@ export function RescheduleScreen({
           }
         />
       </ScrollView>
-      {!loading && !failed && options.length > 0 ? (
-        // C06: the line and the button sit on the white footer.
-        <FooterPanel testID="reschedule-footer">
-          <TabletColumn gap={spacing.sm} width={480}>
-            <Text style={styles.note} variant="secundario">
-              {`Tu lugar de las ${formatStartTime(booking.startsAt)} se libera al confirmar`}
-            </Text>
-            <PrimaryButton
-              busy={submitting}
-              disabled={selectedId === null}
-              // FIX-089: an off button says why on its own line.
-              disabledReason="Elige una clase para continuar"
-              label="Confirmar cambio"
-              onPress={() => void confirm()}
-              testID="reschedule-confirm"
-            />
-          </TabletColumn>
-        </FooterPanel>
-      ) : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  end: { gap: spacing.sm, marginTop: spacing.sm },
   content: { gap: spacing.md, paddingBottom: spacing.lg },
   current: {
     ...surfaces.card,

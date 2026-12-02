@@ -144,9 +144,10 @@ describe("Mis reservas on a tablet", () => {
     expect(
       within(screen.getByTestId("tablet-columns-right")).getByText("Otras clases de hoy"),
     ).toBeOnTheScreen();
-    const footer = within(screen.getByTestId("reschedule-footer"));
-    expect(footer.getByTestId("tablet-column")).toHaveStyle({ maxWidth: 480 });
-    expect(footer.getByTestId("reschedule-confirm")).toBeOnTheScreen();
+    // Redesign (lote 3, rule 27): the button ends the list in the right column.
+    expect(
+      within(screen.getByTestId("tablet-columns-right")).getByTestId("reschedule-confirm"),
+    ).toBeOnTheScreen();
   });
 
   it("keeps the phone's band, list and Reprogramar under 768 pt", async () => {
