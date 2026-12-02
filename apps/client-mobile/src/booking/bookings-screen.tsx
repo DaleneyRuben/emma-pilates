@@ -253,10 +253,7 @@ export function BookingsScreen({
     <Screen style={styles.screen}>
       {/* C05: the Próximas and Historial tabs ride in the band; on a tablet
           they sit at the end of the title's row, 340 pt wide (05T, 07T). */}
-      <ScreenHeader
-        testID="bookings-header"
-        title="Mis reservas"
-      >
+      <ScreenHeader testID="bookings-header" title="Mis reservas">
         {wide ? null : tabs}
       </ScreenHeader>
       {failure !== null ? (
@@ -269,7 +266,20 @@ export function BookingsScreen({
       {/* Redesign 05T (decision 6): on a tablet Próximas and Historial stand
           side by side, without the selector. */}
       {wide ? (
-        <TabletColumns left={upcomingView} right={<ClassHistoryTab />} />
+        <TabletColumns
+          left={
+            <>
+              <SectionTitle>Próximas</SectionTitle>
+              {upcomingView}
+            </>
+          }
+          right={
+            <>
+              <SectionTitle>Historial</SectionTitle>
+              <ClassHistoryTab />
+            </>
+          }
+        />
       ) : tab === "history" ? (
         <ClassHistoryTab />
       ) : (
