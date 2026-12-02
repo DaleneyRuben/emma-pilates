@@ -58,9 +58,13 @@ describe("Client Session detail on a frozen day", () => {
 
     const button = screen.getByRole("button", { name: "No disponible durante el congelamiento" });
     expect(button).toBeDisabled();
-    // Rosa Emma's disabled look (50 with a 400 outline), with the day she can
-    // book as its reason line right under it (FIX-089, C04j).
-    expect(button).toHaveStyle({ backgroundColor: "#FEF6F2", borderColor: "#CDA697" });
+    // The redesign's disabled look (white with a dashed 400 outline), with the
+    // day she can book as its reason line right under it (C04j).
+    expect(button).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#CDA697",
+      borderStyle: "dashed",
+    });
     expect(button).toHaveProp("accessibilityHint", expect.stringMatching(/^Podrás reservar desde/));
     expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();
     // C04j: the frozen days are a row title (`titulo-fila`, 16 · 600).

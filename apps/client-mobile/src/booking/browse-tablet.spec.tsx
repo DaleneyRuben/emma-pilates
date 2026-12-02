@@ -75,7 +75,7 @@ describe("Reservar on a tablet", () => {
 
     expect(screen.getByTestId("split-panels")).toHaveStyle({
       flexDirection: "row",
-      marginHorizontal: -40,
+      marginHorizontal: -32,
     });
     expect(screen.getByTestId("split-panels-list")).toHaveStyle({ width: 392 });
     const list = within(screen.getByTestId("split-panels-list"));

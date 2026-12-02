@@ -153,7 +153,7 @@ describe("Client Inicio on a tablet (02T)", () => {
       "Trae a una amiga en diciembre",
     );
     let node = card.parent;
-    while (node !== null && !hasStyle(node, { width: 688 })) node = node.parent;
+    while (node !== null && !hasStyle(node, { width: 704 })) node = node.parent;
     expect(node).not.toBeNull();
   });
 
