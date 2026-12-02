@@ -19,7 +19,8 @@ import { imageSizeFromBytes } from "./image-size";
 import { QrSaveFailure, QrSavedNotice } from "./qr-save-outcome";
 import { useSaveQr } from "./save-qr";
 
-const qrBox = 190;
+// Redesign C10: the QR on the left of its card, what to do with it on the right.
+const qrBox = 108;
 
 // The studio QR is a backend-owned, authenticated image; it is loaded through
 // the API fetcher and rendered inline instead of exposing a bucket URL. Its
@@ -84,7 +85,7 @@ function QrAction({
       <LineIcon color={colors.primaryDeep} size={16} strokeWidth={1.3}>
         {children}
       </LineIcon>
-      <Text variant="boton-chico">{label}</Text>
+      <Text variant="enlace">{label}</Text>
     </Pressable>
   );
 }
@@ -107,6 +108,7 @@ export function TransferQrCard({
   const uri = qr?.uri ?? null;
   const ratio = qr?.ratio ?? 1;
   const [enlarged, setEnlarged] = useState(false);
+  const scan = `Escanéalo con tu app bancaria y transfiere ${amount ?? "el monto exacto"}.`;
   const { failedAt, save, savedAt, saving } = useSaveQr(uri);
   const size =
     ratio >= 1 ? { height: qrBox / ratio, width: qrBox } : { height: qrBox, width: qrBox * ratio };
@@ -114,43 +116,54 @@ export function TransferQrCard({
   return (
     <View style={styles.card}>
       {uri === null && failed ? (
-        <QueryFailure label="No pudimos cargar el QR del estudio." onRetry={retry} />
-      ) : uri === null ? (
-        <View style={styles.placeholder} />
+        <>
+          <QueryFailure label="No pudimos cargar el QR del estudio." onRetry={retry} />
+          <Text style={styles.centered} variant="cuerpo">
+            {scan}
+          </Text>
+        </>
       ) : (
         <>
-          <Pressable
-            accessibilityLabel="Código QR del estudio. Toca para ampliarlo."
-            accessibilityRole="button"
-            onPress={() => setEnlarged(true)}
-          >
-            <Image
-              accessibilityLabel="Código QR del estudio"
-              resizeMode="contain"
-              source={{ uri }}
-              style={size}
-            />
-          </Pressable>
-          <View style={styles.actions}>
-            <QrAction label="Ampliar" onPress={() => setEnlarged(true)}>
-              <Polyline points="4,9 4,4 9,4" />
-              <Polyline points="15,4 20,4 20,9" />
-              <Polyline points="20,15 20,20 15,20" />
-              <Polyline points="9,20 4,20 4,15" />
-            </QrAction>
-            <QrAction label="Guardar QR" onPress={() => void save("card")}>
-              <Path d="M12 4v11" />
-              <Polyline points="7.5,10.5 12,15 16.5,10.5" />
-              <Path d="M4.5 15v3.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V15" />
-            </QrAction>
+          <View style={styles.row}>
+            {uri === null ? (
+              <View style={styles.placeholder} />
+            ) : (
+              <Pressable
+                accessibilityLabel="Código QR del estudio. Toca para ampliarlo."
+                accessibilityRole="button"
+                onPress={() => setEnlarged(true)}
+              >
+                <Image
+                  accessibilityLabel="Código QR del estudio"
+                  resizeMode="contain"
+                  source={{ uri }}
+                  style={size}
+                />
+              </Pressable>
+            )}
+            <View style={styles.side}>
+              <Text variant="compacto">{scan}</Text>
+              {uri === null ? null : (
+                <View style={styles.actions}>
+                  <QrAction label="Ampliar" onPress={() => setEnlarged(true)}>
+                    <Polyline points="4,9 4,4 9,4" />
+                    <Polyline points="15,4 20,4 20,9" />
+                    <Polyline points="20,15 20,20 15,20" />
+                    <Polyline points="9,20 4,20 4,15" />
+                  </QrAction>
+                  <QrAction label="Guardar QR" onPress={() => void save("card")}>
+                    <Path d="M12 4v11" />
+                    <Polyline points="7.5,10.5 12,15 16.5,10.5" />
+                    <Path d="M4.5 15v3.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V15" />
+                  </QrAction>
+                </View>
+              )}
+            </View>
           </View>
           {savedAt === "card" ? <QrSavedNotice /> : null}
           {failedAt === "card" ? <QrSaveFailure /> : null}
         </>
       )}
-      <Text style={styles.centered} variant="cuerpo">
-        {`Escanéalo con tu app bancaria y transfiere ${amount ?? "el monto exacto"}.`}
-      </Text>
       <FullScreenImage
         aspectRatio={ratio}
         banner={savedAt === "view" ? <QrSavedNotice /> : undefined}
@@ -173,25 +186,16 @@ export function TransferQrCard({
 }
 
 const styles = StyleSheet.create({
-  action: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.smd,
-    minHeight: 44,
-    paddingHorizontal: spacing.xs,
-  },
-  actions: { flexDirection: "row", gap: spacing.xl, justifyContent: "center" },
-  card: {
-    ...surfaces.card,
-    alignItems: "center",
-    gap: spacing.md,
-    padding: spacing.lg,
-  },
+  action: { alignItems: "center", flexDirection: "row", gap: spacing.smd, minHeight: 44 },
+  actions: { columnGap: spacing.mdLg, flexDirection: "row", flexWrap: "wrap" },
+  card: { ...surfaces.card, gap: spacing.smLg, padding: spacing.mdLg },
   centered: { textAlign: "center" },
   footer: { gap: spacing.md },
+  row: { alignItems: "center", flexDirection: "row", gap: spacing.mdLg },
+  side: { flex: 1, gap: spacing.xs },
   placeholder: {
     backgroundColor: colors.surfaceSubtle,
-    borderRadius: radii.control,
+    borderRadius: radii.cell,
     height: qrBox,
     width: qrBox,
   },

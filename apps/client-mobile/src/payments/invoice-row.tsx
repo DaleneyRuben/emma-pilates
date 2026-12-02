@@ -63,10 +63,10 @@ export function InvoiceRow({
 const styles = StyleSheet.create({
   body: { flex: 1, gap: spacing.xxs },
   edit: { alignItems: "center", flex: 1, flexDirection: "row", gap: spacing.md },
-  // Rosa Emma C10: the glyph on a 36 pt 50 disc, as the receipt's.
+  // Redesign C10: the glyph on a 36 pt 100 disc, as the receipt's.
   icon: {
     alignItems: "center",
-    backgroundColor: colors.surfaceSubtle,
+    backgroundColor: colors.hairline,
     borderRadius: 18,
     height: 36,
     justifyContent: "center",
@@ -75,9 +75,10 @@ const styles = StyleSheet.create({
   row: {
     alignItems: "center",
     flexDirection: "row",
-    gap: spacing.md,
+    gap: spacing.smLg,
     minHeight: 64,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
+    paddingLeft: spacing.mdLg,
+    paddingRight: spacing.md,
+    paddingVertical: spacing.sm,
   },
 });
