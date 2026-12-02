@@ -2,7 +2,14 @@ import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-nati
 import { clearMobileQueryCache, createMemoryPushPlatform } from "@pilates/mobile-core";
 
 import { jsonResponse, studioRules } from "../test-support";
-import { classType, detail, insideWindowStartsAt, openDetail } from "./session-detail-test-support";
+import {
+  classType,
+  detail,
+  endsAt,
+  insideWindowStartsAt,
+  openDetail,
+  startsAt,
+} from "./session-detail-test-support";
 
 jest.setTimeout(20_000);
 
@@ -163,6 +170,33 @@ describe("Client Session detail", () => {
         "Te avisamos antes de cada clase y cuando haya novedades sobre tus reservas, tu plan o tus pagos.",
       ),
     ).toBeOnTheScreen();
+  });
+
+  // E6 (redesign-coverage, CP-B-30): when the waitlist refuses because a place
+  // freed up, the class is read again and offers «Reservar esta clase».
+  it("offers the booking when the waitlist answers that a place is free", async () => {
+    let seats = 0;
+    const { screen } = await openDetail(
+      {
+        "/api/v1/sessions/session-1": () =>
+          jsonResponse({
+            ...detail(seats),
+            startsAt: startsAt.toISOString(),
+            endsAt: endsAt.toISOString(),
+          }),
+        "POST /api/v1/sessions/session-1/waitlist-entries": () => {
+          seats = 1;
+          return jsonResponse({ code: "session_has_capacity", status: 409 }, 409);
+        },
+      },
+      5,
+      0,
+    );
+
+    await fireEvent.press(screen.getByRole("button", { name: "Unirme a la lista de espera" }));
+
+    expect(await screen.findByRole("button", { name: "Reservar esta clase" })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Unirme a la lista de espera" })).toBeNull();
   });
 
   it("offers notifications once the Client joins the Waitlist", async () => {

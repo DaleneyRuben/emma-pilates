@@ -240,6 +240,11 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
         setWaitlisted(true);
         return;
       }
+      // E6: a place freed up; read the class again so it offers the booking.
+      if ((response.data as { code?: string }).code === "session_has_capacity") {
+        setForcedFull(false);
+        void session.refetch();
+      }
       setMessage(
         problemMessage(response.data) ??
           "No pudimos anotarte en la lista de espera. Inténtalo de nuevo.",
