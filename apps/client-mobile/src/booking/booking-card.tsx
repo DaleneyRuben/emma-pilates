@@ -1,4 +1,4 @@
-import { formatDateTime, type UpcomingBookingDto } from "@pilates/api-contracts";
+import { formatDateTime, formatListDate, type UpcomingBookingDto } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
   CardActionRow,
@@ -143,10 +143,9 @@ export function BookingCard({
  * and a chevron that opens the class detail, where she cancels it; inside the window it keeps its card and «Reprogramar».
  */
 export function BookingRow({ item, onOpen }: { item: UpcomingBookingDto; onOpen: () => void }) {
-  const day = boliviaCivilDate(new Date(item.startsAt));
-  const label = dayChipLabel(day);
-  const when = `${label.weekday} ${label.day} ${monthShort(day)} · ${formatStartTime(item.startsAt)}`;
-  const place = `${item.branchName} · ${item.trainerName}`;
+  // Kit C05: «mié 2 dic · 18:30», then «Camila Rojas · Achumani».
+  const when = `${formatListDate(boliviaCivilDate(new Date(item.startsAt)))} · ${formatStartTime(item.startsAt)}`;
+  const place = `${item.trainerName} · ${item.branchName}`;
   return (
     <Pressable
       accessibilityLabel={`${when}, ${item.classTypeName}, ${place}`}
@@ -164,11 +163,6 @@ export function BookingRow({ item, onOpen }: { item: UpcomingBookingDto; onOpen:
       <Chevron size={16} strokeWidth={1.7} />
     </Pressable>
   );
-}
-
-const months = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
-function monthShort(civilDate: string): string {
-  return months[Number(civilDate.slice(5, 7)) - 1] ?? "";
 }
 
 /** C05c's facts inside the cancel sheet: the class, then that it returns to the Plan. */
