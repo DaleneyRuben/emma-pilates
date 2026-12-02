@@ -7,11 +7,11 @@ import { Text } from "./text";
 
 const hidden = { includeHiddenElements: true };
 
-// Rosa Emma (C05b, E-A13): every empty, pending, success, or error state is a
-// white card with its glyph on a 50 disc, a titulo-fila title and a cuerpo
-// note (follow-up 285: never Lora for a state).
+// Redesign (kit `states.cjs`): every empty, pending, success, or error state
+// stands on the ground, centred, with its glyph on a white disc (or an empty
+// state's drawing), a serif titulo-bloque title and a cuerpo note.
 describe("StateScreen", () => {
-  it("draws the glyph on a disc, a titulo-fila title, and a cuerpo note in a white card", async () => {
+  it("draws the glyph on a white disc, a titulo-bloque title, and a cuerpo note on the ground", async () => {
     const screen = await render(
       <StateScreen
         icon="calendar"
@@ -22,15 +22,11 @@ describe("StateScreen", () => {
     );
 
     expect(screen.getByTestId("state")).toHaveStyle({ flex: 1 });
-    expect(screen.getByText("Aún no tienes reservas").parent).toHaveStyle({
-      alignItems: "center",
-      backgroundColor: "#FFFBFB",
-      borderRadius: 20,
-      gap: 12,
-    });
+    const block = screen.getByText("Aún no tienes reservas").parent;
+    expect(block).toHaveStyle({ alignItems: "center", gap: 10 });
+    expect(StyleSheet.flatten(block?.props.style)).not.toHaveProperty("backgroundColor");
     expect(screen.getByTestId("state-screen-disc", hidden)).toHaveStyle({
-      backgroundColor: "#FEF6F2",
-      borderColor: "#E7CCBF",
+      backgroundColor: "#FFFBFB",
       height: 64,
       width: 64,
     });
@@ -38,7 +34,7 @@ describe("StateScreen", () => {
     expect(glyph).toHaveProp("stroke", "#93615D");
     expect(glyph).toHaveProp("width", 28);
     expect(screen.getByText("Aún no tienes reservas")).toHaveStyle({
-      ...textVariants["titulo-fila"],
+      ...textVariants["titulo-bloque"],
       color: "#93615D",
       textAlign: "center",
     });
@@ -85,7 +81,7 @@ describe("StateScreen", () => {
     expect(screen.getByTestId("state-screen-actions")).toHaveStyle({ alignSelf: "stretch" });
   });
 
-  it("stands in a list as the same card, without filling the screen", async () => {
+  it("stands in a list as the same block, without filling the screen", async () => {
     const screen = await render(
       <>
         <StateScreen icon="bell" layout="inList" testID="bare" title="Sin avisos" />
@@ -95,11 +91,20 @@ describe("StateScreen", () => {
 
     const bare = StyleSheet.flatten(screen.getByTestId("bare").props.style);
     expect(bare).not.toHaveProperty("flex");
-    expect(screen.getByTestId("card")).toHaveStyle({
+    expect(screen.getByTestId("card")).toHaveStyle({ paddingHorizontal: 8, paddingVertical: 24 });
+  });
+
+  it("draws an empty state's drawing in a 148 pt white disc in place of the glyph", async () => {
+    const screen = await render(
+      <StateScreen icon="calendar" illustration={1} title="Aún no tienes reservas" />,
+    );
+
+    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({
       backgroundColor: "#FFFBFB",
-      borderRadius: 20,
-      paddingHorizontal: 20,
-      paddingVertical: 28,
+      borderRadius: 74,
+      height: 148,
+      width: 148,
     });
+    expect(screen.queryByTestId("state-screen-disc", hidden)).toBeNull();
   });
 });

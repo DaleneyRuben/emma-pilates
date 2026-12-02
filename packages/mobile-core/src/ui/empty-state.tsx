@@ -10,6 +10,8 @@ type IconName = GlyphName;
 export type EmptyStateProps =
   | {
       icon: IconName;
+      /** The board's drawing in place of the glyph (rule 24). */
+      illustration?: number;
       message: string;
       /** The glyph alone, without its disc (FIX-082). */
       plainIcon?: boolean;
@@ -21,6 +23,8 @@ export type EmptyStateProps =
       /** The action under the note, such as S21's «Reservar una clase». */
       action?: ReactNode;
       icon?: IconName;
+      /** The board's drawing in place of the glyph (rule 24). */
+      illustration?: number;
       message?: string;
       title: string;
       /** `plain` is centred both ways on the screen. */
@@ -31,12 +35,13 @@ const layouts = { framed: "card", panel: "inList", plain: "centred" } as const;
 
 /** An empty state drawn as v2's state block (follow-up 225 §6, `StateScreen`). */
 export function EmptyState(props: EmptyStateProps) {
-  const { icon, message, title, variant = "framed" } = props;
+  const { icon, illustration, message, title, variant = "framed" } = props;
   const action = props.variant === "plain" ? props.action : undefined;
   const plainIcon = props.variant === "plain" ? false : props.plainIcon;
   return (
     <StateScreen
       icon={icon}
+      illustration={illustration}
       layout={layouts[variant]}
       plainIcon={plainIcon}
       note={message}

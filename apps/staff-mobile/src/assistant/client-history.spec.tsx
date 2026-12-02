@@ -60,7 +60,7 @@ describe("Assistant Client history (S22)", () => {
     expect(StyleSheet.flatten(rows[2].props.style)).not.toHaveProperty("borderBottomWidth");
   });
 
-  it("centres the empty state's titulo-fila title with the Rosa profundo clock", async () => {
+  it("centres the empty state's titulo-bloque title with the Rosa profundo clock", async () => {
     const screen = await openHistory({
       ...assistantRoutes(),
       "/api/v1/assistant/clients/client-lucia/class-history": () => jsonResponse([]),
@@ -68,7 +68,7 @@ describe("Assistant Client history (S22)", () => {
 
     await waitFor(() => {
       expect(screen.getByText("Todavía no tomó clases")).toHaveStyle({
-        ...textVariants["titulo-fila"],
+        ...textVariants["titulo-bloque"],
         textAlign: "center",
       });
     });

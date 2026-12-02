@@ -159,9 +159,9 @@ describe("Client Class History", () => {
     const screen = await openHistory([]);
 
     await waitFor(() => {
-      // Follow-up 285: a state title is `titulo-fila` (C05e).
+      // Redesign (kit `states.cjs`): a state stands on the ground with a serif `titulo-bloque` title.
       expect(screen.getByText("Todavía no tomaste clases")).toHaveStyle(
-        textVariants["titulo-fila"],
+        textVariants["titulo-bloque"],
       );
     });
     expect(

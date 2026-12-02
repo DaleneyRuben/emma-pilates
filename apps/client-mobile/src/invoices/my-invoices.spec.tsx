@@ -86,9 +86,9 @@ describe("Mis facturas", () => {
     const screen = await openInvoices([]);
 
     expect(await screen.findByText("Aún no tienes facturas")).toBeOnTheScreen();
-    // C17b (Rosa Emma): the state is a white card with its glyph on a 50 disc.
+    // Redesign: the state's glyph sits on a white disc on the ground.
     expect(screen.getByTestId("empty-state-disc", { includeHiddenElements: true })).toHaveStyle({
-      backgroundColor: "#FEF6F2",
+      backgroundColor: "#FFFBFB",
     });
     expect(
       screen.getByText("Cuando pidas factura al pagar, el estudio la sube aquí y te avisamos."),

@@ -27,7 +27,9 @@ describe("Assistant Client Bookings empty state", () => {
     await waitFor(() => {
       expect(screen.getByText("No tiene reservas próximas")).toBeOnTheScreen();
     });
-    expect(screen.getByText("No tiene reservas próximas")).toHaveStyle(textVariants["titulo-fila"]);
+    expect(screen.getByText("No tiene reservas próximas")).toHaveStyle(
+      textVariants["titulo-bloque"],
+    );
     const calendar = screen.getByTestId("empty-state-icon-calendar", hidden);
     expect(calendar).toHaveProp("stroke", "#93615D");
     expect(calendar).toHaveProp("width", 28);
