@@ -51,7 +51,8 @@ export function FreezeCard({
 }: {
   freeze: ClientFreezeDto;
   /** After a withdrawal (`true`), or when the request was decided first. */
-  onWithdrawn: (withdrawn: boolean) => void;
+  /** E14: a 409's sentence goes up with it, since the card may go away on reload. */
+  onWithdrawn: (withdrawn: boolean, notice?: string) => void;
   /** The plan's stored end: already moved once a Freeze is approved. */
   planEndsOn: string;
   state: CardState;
@@ -78,12 +79,12 @@ export function FreezeCard({
       const code = (response.data as { code?: unknown } | null)?.code;
       if (response.status === 409) {
         // Decided, or withdrawn on another phone: show how it stands now.
-        setError(
+        const notice =
           code === "freeze_already_decided"
             ? "La administración ya decidió tu solicitud. Mira cómo quedó."
-            : "Esta solicitud ya no está en revisión.",
-        );
-        onWithdrawn(false);
+            : "Esta solicitud ya no está en revisión.";
+        setError(notice);
+        onWithdrawn(false, notice);
       } else {
         setError("No pudimos retirar la solicitud. Inténtalo de nuevo.");
       }

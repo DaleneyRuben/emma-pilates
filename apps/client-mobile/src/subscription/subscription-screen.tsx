@@ -58,6 +58,8 @@ export function SubscriptionScreen() {
   const refreshControl = usePullToRefresh(queryKeys);
   const studioRules = useStudioRules(fetcher);
   const [withdrawnToast, setWithdrawnToast] = useState(false);
+  // E14: the reason a withdrawal did not go through, kept after the card goes away.
+  const [freezeNotice, setFreezeNotice] = useState<string | null>(null);
 
   const header = <ScreenTopBar fullBleed onBack={() => navigation.goBack()} title="Mi plan" />;
 
@@ -178,8 +180,9 @@ export function SubscriptionScreen() {
               {freeze == null || cardState === null ? null : (
                 <FreezeCard
                   freeze={freeze}
-                  onWithdrawn={(withdrawn) => {
+                  onWithdrawn={(withdrawn, notice) => {
                     if (withdrawn) setWithdrawnToast(true);
+                    if (notice !== undefined) setFreezeNotice(notice);
                     void view.refetch();
                   }}
                   planEndsOn={subscription.endsOn}
@@ -228,6 +231,9 @@ export function SubscriptionScreen() {
       {withdrawnToast ? (
         <BrandToast onClose={() => setWithdrawnToast(false)} title="Retiramos tu solicitud" />
       ) : null}
+      {freezeNotice === null || freeze != null ? null : (
+        <BrandToast onClose={() => setFreezeNotice(null)} title={freezeNotice} />
+      )}
     </Screen>
   );
 }
