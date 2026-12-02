@@ -110,6 +110,9 @@ describe("Client Mis reservas, palette B", () => {
     // The hero's class is not repeated as a card below it.
     expect(screen.getAllByText("Mat Pilates")).toHaveLength(1);
     expect(screen.getByText("Reformer Pilates")).toBeOnTheScreen();
+    // Decision 6 (C05): «Después» over the rest, «Reservar otra clase» at the end.
+    expect(screen.getByRole("header", { name: "Después" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Reservar otra clase" })).toBeOnTheScreen();
   });
 
   it("says a waitlist place in words, without a pill", async () => {

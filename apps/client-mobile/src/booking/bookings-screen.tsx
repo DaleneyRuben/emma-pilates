@@ -31,6 +31,8 @@ import {
   useStudioRules,
   useStickyNotice,
   useWideScreen,
+  OutlinedButton,
+  SectionTitle,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
@@ -241,6 +243,8 @@ export function BookingsScreen({
           testID="bookings-scroll"
         >
           {next === undefined ? null : <NextBookingHero {...cardProps(next)} today={today} />}
+          {/* Redesign C05 (decision 6): «Después» over the following bookings. */}
+          {items.some((item) => item !== next) ? <SectionTitle>Después</SectionTitle> : null}
           {/* 05T: the other bookings two to a row on a tablet. */}
           <TabletGrid testID="bookings-grid">
             {items
@@ -249,6 +253,12 @@ export function BookingsScreen({
                 <BookingCard key={item.bookingId ?? item.waitlistEntryId} {...cardProps(item)} />
               ))}
           </TabletGrid>
+          {/* Redesign C05 (decision 6): one more class from the end of the list. */}
+          <OutlinedButton
+            label="Reservar otra clase"
+            onPress={() => navigation.navigate("Booking")}
+            testID="bookings-book-another"
+          />
         </ScrollView>
       )}
       <ConfirmationSheet
