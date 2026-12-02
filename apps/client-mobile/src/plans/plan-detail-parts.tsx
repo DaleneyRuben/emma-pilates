@@ -3,32 +3,45 @@ import {
   colors,
   describeWeeklyCap,
   discountPercent,
-  EmphasisCard,
   formatCancellationWindow,
-  IconRow,
-  IconRowGroup,
+  Glyph,
+  type GlyphName,
+  radii,
+  illustrationAspect,
+  illustrations,
   SectionTitle,
   spacing,
   surfaces,
   Text,
 } from "@pilates/mobile-core";
-import { StyleSheet, View } from "react-native";
+import { classesIncluded } from "./plan-includes-copy";
+import { Image, StyleSheet, View } from "react-native";
 
 import { formatBolivianos } from "./plan-format";
 import { planValidity } from "./plans-screen";
 
 /**
- * C09's hero: its validity, the price in `cifra-grande`, and the struck list price.
- * The header above names the Plan, so the hero does not repeat it (FIX-089).
+ * Redesign C09: the price is the screen's main card, the discount as a white
+ * label, the list price struck beside the price and the validity under them,
+ * the white side drawing on the right. The header names the Plan.
  */
 export function PlanHero({ plan }: { plan: PlanDto }) {
   const percent = discountPercent(plan);
   return (
-    <EmphasisCard
-      note={planValidity(plan)}
-      pill={percent === null ? undefined : `${percent} % de descuento`}
-      testID="plan-hero"
-    >
+    <View style={styles.hero} testID="plan-hero">
+      <Image
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        resizeMode="contain"
+        source={illustrations.sideWhite}
+        style={styles.figure}
+        testID="plan-hero-figure"
+      />
+      {percent === null ? null : (
+        <View style={styles.pill}>
+          <Text variant="pastilla">{`${percent} % de descuento`}</Text>
+        </View>
+      )}
       <View style={styles.prices}>
         <Text tone="onDark" variant="cifra-grande">
           {formatBolivianos(plan.priceCentavos)}
@@ -39,7 +52,10 @@ export function PlanHero({ plan }: { plan: PlanDto }) {
           </Text>
         )}
       </View>
-    </EmphasisCard>
+      <Text tone="onDark" variant="compacto">
+        {planValidity(plan)}
+      </Text>
+    </View>
   );
 }
 
@@ -58,26 +74,35 @@ export function PlanIncludes({
   cancellationWindowMinutes: number | undefined;
   plan: PlanDto;
 }) {
-  const classes =
-    activeBranchCount !== undefined && activeBranchCount > 1
-      ? `${plan.classAllowance} clases presenciales en cualquier sucursal`
-      : `${plan.classAllowance} clases presenciales`;
+  const classes = classesIncluded(plan.classAllowance, activeBranchCount);
   return (
     <View>
       <SectionTitle>Qué incluye</SectionTitle>
-      <IconRowGroup>
-        <IconRow icon="calendar" label={classes} />
+      {/* Redesign C09: icon and words, nothing to tap, compact rows without dividers. */}
+      <View style={styles.includes} testID="plan-includes">
+        <Fact icon="calendar" text={classes} />
         {cancellationWindowMinutes === undefined ? null : (
-          <IconRow
+          <Fact
             icon="undo"
-            label={`Cancela sin costo hasta ${formatCancellationWindow(cancellationWindowMinutes)} antes`}
+            text={`Cancela sin costo hasta ${formatCancellationWindow(cancellationWindowMinutes)} antes`}
           />
         )}
-        <IconRow icon="sun" label={`${plan.durationDays} días desde la fecha de inicio`} />
+        <Fact icon="sun" text={`${plan.durationDays} días desde la fecha de inicio`} />
         {plan.weeklyClassCap === null ? null : (
-          <IconRow icon="clock" label={describeWeeklyCap(plan.weeklyClassCap) ?? ""} />
+          <Fact icon="clock" text={describeWeeklyCap(plan.weeklyClassCap) ?? ""} />
         )}
-      </IconRowGroup>
+      </View>
+    </View>
+  );
+}
+
+function Fact({ icon, text }: { icon: GlyphName; text: string }) {
+  return (
+    <View style={styles.fact}>
+      <Glyph color={colors.text} name={icon} size={18} strokeWidth={1.5} />
+      <Text style={styles.factText} variant="compacto">
+        {text}
+      </Text>
     </View>
   );
 }
@@ -124,17 +149,43 @@ export function PlanBreakdown({ plan }: { plan: PlanDto }) {
 }
 
 const styles = StyleSheet.create({
+  fact: { alignItems: "center", flexDirection: "row", gap: spacing.smLg, minHeight: 28 },
+  factText: { flex: 1 },
+  figure: {
+    height: 132 / illustrationAspect.side,
+    opacity: 0.9,
+    position: "absolute",
+    right: -10,
+    top: spacing.smd,
+    width: 132,
+  },
   group: { ...surfaces.card, overflow: "hidden" },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
+  includes: { ...surfaces.card, paddingHorizontal: spacing.mdLg, paddingVertical: spacing.smd },
+  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.mdLg },
+  hero: {
+    ...surfaces.emphasis,
+    gap: spacing.smd,
+    overflow: "hidden",
+    paddingHorizontal: spacing.xlSm,
+    paddingVertical: spacing.lg,
+  },
+  pill: {
+    alignSelf: "flex-start",
+    backgroundColor: colors.card,
+    borderRadius: radii.control,
+    height: 24,
+    justifyContent: "center",
+    paddingHorizontal: spacing.sm,
+  },
   prices: { alignItems: "baseline", flexDirection: "row", gap: spacing.smLg },
   row: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
     justifyContent: "space-between",
-    minHeight: 46,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
+    minHeight: 40,
+    paddingHorizontal: spacing.mdLg,
+    paddingVertical: 7,
   },
   rowLabel: { flex: 1 },
 });

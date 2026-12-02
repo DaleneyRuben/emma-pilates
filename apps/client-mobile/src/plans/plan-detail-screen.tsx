@@ -10,15 +10,11 @@ import {
 import {
   addCivilDays,
   boliviaCivilDate,
-  colors,
-  footerEdges,
-  FooterPanel,
-  Glyph,
   LoadingState,
   NextPlanStartChooser,
+  NoticeRow,
   PrimaryButton,
   QueryFailure,
-  radii,
   Screen,
   ScreenTopBar,
   spacing,
@@ -35,6 +31,7 @@ import { randomUUID } from "expo-crypto";
 import { useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
+import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { PlanBreakdown, PlanHero, PlanIncludes } from "./plan-detail-parts";
 import { formatBolivianos } from "./plan-format";
@@ -76,6 +73,7 @@ const problemCode = (data: unknown): string | null =>
 
 export function PlanDetailScreen({ route }: { route: { params: { planId: string } } }) {
   const navigation = useNavigation<PlanDetailNavigation>();
+  const backLabel = useBackLabel();
   const fetcher = useClientFetcher();
   const queryClient = useQueryClient();
   const studioRules = useStudioRules(fetcher);
@@ -101,7 +99,12 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
   if (plan.isPending) {
     return (
       <Screen style={styles.screen}>
-        <ScreenTopBar fullBleed onBack={() => navigation.goBack()} title="Detalle del plan" />
+        <ScreenTopBar
+          backLabel={backLabel}
+          fullBleed
+          onBack={() => navigation.goBack()}
+          title="Detalle del plan"
+        />
         <LoadingState label="Cargando plan" />
       </Screen>
     );
@@ -110,7 +113,12 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
   if (plan.isError || plan.data.status !== 200) {
     return (
       <Screen style={styles.screen}>
-        <ScreenTopBar fullBleed onBack={() => navigation.goBack()} title="Detalle del plan" />
+        <ScreenTopBar
+          backLabel={backLabel}
+          fullBleed
+          onBack={() => navigation.goBack()}
+          title="Detalle del plan"
+        />
         <QueryFailure label="No pudimos cargar el plan." onRetry={() => void plan.refetch()} />
       </Screen>
     );
@@ -165,8 +173,13 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
   };
 
   return (
-    <Screen edges={footerEdges} style={styles.screen}>
-      <ScreenTopBar fullBleed onBack={() => navigation.goBack()} title={detail.name} />
+    <Screen style={styles.screen}>
+      <ScreenTopBar
+        backLabel={backLabel}
+        fullBleed
+        onBack={() => navigation.goBack()}
+        title={detail.name}
+      />
       <ScrollView contentContainerStyle={styles.content}>
         {/* 09T: the price and what it includes beside the start and the breakdown. */}
         <TabletColumns
@@ -202,71 +215,46 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
                 />
               )}
               {firstStart === null || renewalStartsOn !== undefined ? null : beforeGuestClass ? (
-                <Aside alert text={bookedClassRule} />
+                <NoticeRow danger message={bookedClassRule} />
               ) : (
-                <Aside text={bookedClassRule} />
+                <Rule text={bookedClassRule} />
               )}
               <PlanBreakdown plan={detail} />
-              {error === null ? null : <Aside alert text={error} />}
+              {error === null ? null : <NoticeRow danger message={error} />}
             </>
           }
         />
+        {/* Redesign C09 and 09T (rule 27): the line and «Pagar» end the page, in a 480 column. */}
+        <View testID="plan-detail-footer">
+          <TabletColumn gap={spacing.smd} width={480}>
+            <Text style={styles.note} variant="secundario">
+              Pagas por QR y subes tu comprobante
+            </Text>
+            <PrimaryButton
+              busy={busy}
+              label={`Pagar ${price}`}
+              onPress={() => void continueToPayment()}
+              testID="plan-continue-to-payment"
+            />
+          </TabletColumn>
+        </View>
       </ScrollView>
-      {/* Rosa Emma C09: the button and its line on a white panel cast upward. */}
-      <FooterPanel testID="plan-detail-footer">
-        <TabletColumn gap={spacing.sm} width={480}>
-          <Text style={styles.note} variant="secundario">
-            Pagas por QR y subes tu comprobante
-          </Text>
-          <PrimaryButton
-            busy={busy}
-            label={`Pagar ${price}`}
-            onPress={() => void continueToPayment()}
-            testID="plan-continue-to-payment"
-          />
-        </TabletColumn>
-      </FooterPanel>
     </Screen>
   );
 }
 
-/**
- * A line under the start dates or the breakdown (Rosa Emma C09g): an alert
- * on 50 with its outline and glyph, a quiet rule in a white card.
- */
-function Aside({ alert = false, text }: { alert?: boolean; text: string }) {
+/** A quiet rule under the start dates (redesign C09g, kit `regla`): a white card. */
+function Rule({ text }: { text: string }) {
   return (
-    <View style={[styles.aside, alert && styles.asideAlert]}>
-      {alert ? <Glyph color={colors.errorText} name="alert" size={18} strokeWidth={1.7} /> : null}
-      <Text
-        accessibilityRole={alert ? "alert" : undefined}
-        style={styles.asideText}
-        variant="cuerpo"
-      >
-        {text}
-      </Text>
+    <View style={styles.rule}>
+      <Text variant="cuerpo">{text}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  aside: {
-    ...surfaces.card,
-    alignItems: "flex-start",
-    flexDirection: "row",
-    gap: spacing.smLg,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-  },
-  asideAlert: {
-    backgroundColor: colors.errorSurface,
-    borderColor: colors.borderStrong,
-    borderRadius: radii.inset,
-    borderWidth: 1,
-    boxShadow: "none",
-  },
-  asideText: { flex: 1 },
-  content: { gap: spacing.md, paddingBottom: spacing.lg },
+  content: { gap: spacing.sm, paddingBottom: spacing.lg },
   note: { textAlign: "center" },
-  screen: { gap: spacing.lg, paddingBottom: 0 },
+  rule: { ...surfaces.card, paddingHorizontal: spacing.mdLg, paddingVertical: spacing.md },
+  screen: { gap: spacing.lg },
 });

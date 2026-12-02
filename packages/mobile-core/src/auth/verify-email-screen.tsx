@@ -1,7 +1,6 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { StyleSheet } from "react-native";
 
-import { footerEdges } from "../ui/footer-panel";
 import { OutlinedButton } from "../ui/outlined-button";
 import { PrimaryButton } from "../ui/primary-button";
 import { Screen } from "../ui/screen";
@@ -92,7 +91,7 @@ export function VerifyEmailScreen({
   const shown = outcome[state];
 
   return (
-    <Screen edges={footerEdges} style={styles.screen}>
+    <Screen style={styles.screen}>
       <StatusLayout
         actions={
           state === "loading" ? null : state === "failed" ? (
@@ -119,5 +118,5 @@ export function VerifyEmailScreen({
 }
 
 const styles = StyleSheet.create({
-  screen: { backgroundColor: colors.surface, paddingBottom: 0 },
+  screen: { backgroundColor: colors.surface },
 });

@@ -1,7 +1,19 @@
 import type { ClientSubscriptionSummaryDto } from "@pilates/api-contracts";
-import { colors, SectionTitle, spacing, surfaces, Text } from "@pilates/mobile-core";
+import {
+  colors,
+  illustrationAspect,
+  illustrations,
+  PlanRing,
+  radii,
+  SectionTitle,
+  shadows,
+  spacing,
+  StatePill,
+  surfaces,
+  Text,
+} from "@pilates/mobile-core";
 import { Fragment } from "react";
-import { StyleSheet, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 
 import { formatCivilDate } from "../home/home-format";
 import { planClasses } from "../home/plan-classes";
@@ -45,32 +57,60 @@ export function SubscriptionHero({
     breakdown === null
       ? end.charAt(0).toUpperCase() + end.slice(1)
       : `${breakdown}${origin === null ? "" : ` (${origin})`} · ${end}`;
-  const tone = expired ? "ink" : "onDark";
+  const of = subscription.originalClassAllowance + (expired ? 0 : (subscription.extraClasses ?? 0));
+  const name = expired ? `Último plan · ${subscription.planName}` : subscription.planName;
+  const label = expired ? "clases disponibles" : "clases restantes";
+  if (expired) {
+    // Redesign C12b: an ended plan is a white card with its ring at 0.
+    return (
+      <View style={styles.ended} testID="subscription-hero">
+        <View style={styles.between}>
+          <Text style={styles.name} variant="titulo-fila">
+            {name}
+          </Text>
+          <StatePill tone="outline">{statusLabels[status]}</StatePill>
+        </View>
+        <View style={styles.count}>
+          <PlanRing left={0} of={of} />
+          <View style={styles.countText}>
+            <Text variant="titulo-fila">{label}</Text>
+            <Text variant="compacto">{detail}</Text>
+          </View>
+        </View>
+      </View>
+    );
+  }
+  // Redesign C12: the main card, the ring on a white disc, the white plank on the right.
   return (
-    <View style={expired ? styles.ended : styles.hero} testID="subscription-hero">
+    <View style={styles.hero} testID="subscription-hero">
+      <Image
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        resizeMode="contain"
+        source={illustrations.plankWhite}
+        style={styles.figure}
+      />
       <View style={styles.between}>
-        <Text style={styles.name} tone={tone} variant="titulo-fila">
-          {expired ? `Último plan · ${subscription.planName}` : subscription.planName}
+        <Text style={styles.name} tone="onDark" variant="titulo-seccion">
+          {name}
         </Text>
-        <Text tone={tone} variant="pastilla">
-          {statusLabels[status]}
-        </Text>
+        <View style={styles.pill}>
+          <Text variant="pastilla">{statusLabels[status]}</Text>
+        </View>
       </View>
-      <View style={styles.count}>
-        <Text tone={tone} variant="cifra-grande">
-          {String(left)}
-        </Text>
-        <Text style={styles.countLabel} tone={tone} variant="titulo-fila">
-          {expired
-            ? "clases disponibles"
-            : breakdown === null
-              ? `de ${subscription.originalClassAllowance} clases restantes`
-              : "clases restantes"}
-        </Text>
+      <View style={[styles.count, styles.countOnHero]}>
+        <View style={styles.ringDisc}>
+          <PlanRing left={left} of={of} />
+        </View>
+        <View style={styles.countText}>
+          <Text tone="onDark" variant="titulo-fila">
+            {label}
+          </Text>
+          <Text tone="onDark" variant="compacto">
+            {detail}
+          </Text>
+        </View>
       </View>
-      <Text tone={tone} variant="cuerpo">
-        {detail}
-      </Text>
     </View>
   );
 }
@@ -112,21 +152,57 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     justifyContent: "space-between",
   },
-  count: { alignItems: "baseline", flexDirection: "row", gap: spacing.smLg },
-  countLabel: { flexShrink: 1 },
-  ended: { ...surfaces.card, gap: spacing.sm, padding: spacing.xlSm },
+  count: { alignItems: "center", flexDirection: "row", gap: spacing.mdLg },
+  countOnHero: { maxWidth: 240 },
+  countText: { flex: 1, gap: 3 },
+  ended: {
+    ...surfaces.card,
+    gap: spacing.md,
+    paddingHorizontal: spacing.lgXl,
+    paddingVertical: spacing.lg,
+  },
+  figure: {
+    height: 118 / illustrationAspect.plank,
+    opacity: 0.9,
+    position: "absolute",
+    right: -22,
+    top: 62,
+    width: 118,
+  },
   group: { ...surfaces.card, overflow: "hidden" },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
-  hero: { ...surfaces.emphasis, gap: spacing.sm, padding: spacing.xlSm },
+  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.mdLg },
+  hero: {
+    ...surfaces.emphasis,
+    gap: spacing.md,
+    overflow: "hidden",
+    paddingHorizontal: spacing.xlSm,
+    paddingVertical: spacing.lgXl,
+  },
+  pill: {
+    backgroundColor: colors.card,
+    borderRadius: radii.control,
+    height: 24,
+    justifyContent: "center",
+    paddingHorizontal: spacing.sm,
+  },
+  ringDisc: {
+    ...shadows.disc,
+    alignItems: "center",
+    backgroundColor: colors.card,
+    borderRadius: 42,
+    height: 84,
+    justifyContent: "center",
+    width: 84,
+  },
   label: { flex: 1 },
   name: { flexShrink: 1 },
+  // Redesign kit `facts`: key in compacto, value in compacto-600, 12 by 14.
   row: {
-    alignItems: "center",
+    alignItems: "baseline",
     flexDirection: "row",
     gap: spacing.md,
     justifyContent: "space-between",
-    minHeight: 44,
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.md,
   },
   value: { flexShrink: 1, textAlign: "right" },

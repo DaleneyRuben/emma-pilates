@@ -8,11 +8,30 @@ import { colors, radii, spacing } from "./tokens";
  * An informative line (redesign, rule 18, kit `note`): the alert glyph and the
  * words in `compacto` on a white strip, never the shape or shadow of a button.
  */
-export function NoticeRow({ message, testID }: { message: string; testID?: string }) {
+export function NoticeRow({
+  danger = false,
+  message,
+  testID,
+}: {
+  /** A refusal: the glyph and the words in Destructivo, announced as an alert. */
+  danger?: boolean;
+  message: string;
+  testID?: string;
+}) {
   return (
     <View style={styles.row} testID={testID}>
-      <Glyph color={colors.error} name="alert" size={18} strokeWidth={1.7} />
-      <Text style={styles.message} variant="compacto">
+      <Glyph
+        color={danger ? colors.destructivo : colors.error}
+        name="alert"
+        size={18}
+        strokeWidth={1.7}
+      />
+      <Text
+        accessibilityRole={danger ? "alert" : undefined}
+        style={styles.message}
+        tone={danger ? "destructivo" : undefined}
+        variant="compacto"
+      >
         {message}
       </Text>
     </View>

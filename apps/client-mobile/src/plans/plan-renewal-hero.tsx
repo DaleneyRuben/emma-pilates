@@ -1,5 +1,5 @@
 import type { ClientSubscriptionDto, PlanDto } from "@pilates/api-contracts";
-import { colors, EmphasisCard, radii, spacing, Text } from "@pilates/mobile-core";
+import { colors, radii, spacing, surfaces, Text } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { formatBolivianos } from "./plan-format";
@@ -33,35 +33,45 @@ function eyebrow(plan: PlanDto) {
   return percent > 0 ? `Renueva tu plan · ${percent} % menos` : "Renueva tu plan";
 }
 
-/** The screen's one Palo de rosa block: her Plan, its price and «Renovar este plan». */
+/**
+ * Redesign C08r: the screen's main card. Her Plan, its terms, the price with
+ * the list price under it, and «Renovar este plan» as a small white button
+ * beside the price.
+ */
 export function PlanRenewalHero({ plan, onRenew }: { plan: PlanDto; onRenew: () => void }) {
   return (
-    <EmphasisCard
-      eyebrow={eyebrow(plan)}
-      note={planHeroTerms(plan)}
-      testID={`plan-renewal-${plan.id}`}
-      title={plan.name}
-    >
-      <View style={styles.prices}>
-        <Text tone="onDark" variant="cifra-grande">
-          {formatBolivianos(plan.priceCentavos)}
-        </Text>
-        {plan.listPriceCentavos === undefined ? null : (
-          <Text strike tone="onDark" variant="secundario">
-            {formatBolivianos(plan.listPriceCentavos)}
+    <View style={styles.card} testID={`plan-renewal-${plan.id}`}>
+      <Text tone="onDark" variant="etiqueta">
+        {eyebrow(plan)}
+      </Text>
+      <Text style={styles.title} tone="onDark" variant="titulo-seccion">
+        {plan.name}
+      </Text>
+      <Text tone="onDark" variant="compacto">
+        {planHeroTerms(plan)}
+      </Text>
+      <View style={styles.foot}>
+        <View style={styles.prices}>
+          <Text tone="onDark" variant="cifra-grande">
+            {formatBolivianos(plan.priceCentavos)}
           </Text>
-        )}
+          {plan.listPriceCentavos === undefined ? null : (
+            <Text strike tone="onDark" variant="secundario">
+              {formatBolivianos(plan.listPriceCentavos)}
+            </Text>
+          )}
+        </View>
+        <Pressable
+          accessibilityLabel="Renovar este plan"
+          accessibilityRole="button"
+          onPress={onRenew}
+          style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+          testID={`plan-renew-${plan.id}`}
+        >
+          <Text variant="boton-chico">Renovar este plan</Text>
+        </Pressable>
       </View>
-      <Pressable
-        accessibilityLabel="Renovar este plan"
-        accessibilityRole="button"
-        onPress={onRenew}
-        style={({ pressed }) => [styles.button, pressed && styles.pressed]}
-        testID={`plan-renew-${plan.id}`}
-      >
-        <Text variant="boton">Renovar este plan</Text>
-      </Pressable>
-    </EmphasisCard>
+    </View>
   );
 }
 
@@ -70,9 +80,27 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: colors.onEmphasis,
     borderRadius: radii.button,
+    flexShrink: 0,
     justifyContent: "center",
-    minHeight: 48,
+    minHeight: 44,
+    paddingHorizontal: spacing.lg,
+  },
+  card: {
+    ...surfaces.emphasis,
+    gap: spacing.xs,
+    paddingBottom: spacing.lg,
+    paddingLeft: spacing.xlSm,
+    paddingRight: spacing.lgXl,
+    paddingTop: spacing.xlSm,
+  },
+  foot: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.md,
+    justifyContent: "space-between",
+    marginTop: spacing.sm,
   },
   pressed: { opacity: 0.85 },
-  prices: { alignItems: "baseline", flexDirection: "row", gap: spacing.smLg },
+  prices: { gap: spacing.xxs },
+  title: { marginTop: spacing.xxs },
 });

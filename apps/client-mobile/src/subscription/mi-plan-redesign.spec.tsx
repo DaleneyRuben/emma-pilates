@@ -59,7 +59,8 @@ describe("Mi plan, option A", () => {
   });
 
   // FIX-089: «Activo» is a normal state, said in words without a dot.
-  it("draws the plan as the 600 hero with «Activo» in words and one detail line", async () => {
+  // Redesign C12: a white label, and the ring on a white disc says what is left of how many.
+  it("draws the plan as the main card with its ring, «Activo» and one detail line", async () => {
     const screen = await openMiPlan(view());
 
     const hero = screen.getByTestId("subscription-hero");
@@ -67,17 +68,20 @@ describe("Mi plan, option A", () => {
     const card = within(hero);
     expect(card.getByText("Trimestral 24 clases")).toBeOnTheScreen();
     expect(card.getByText("Activo")).toHaveStyle({
-      color: "#FFFBFB",
+      color: "#93615D",
       fontFamily: "WorkSans_700Bold",
     });
     expect(card.queryByTestId("subscription-status-dot")).toBeNull();
-    expect(card.getByText("25")).toHaveStyle({ color: "#FFFBFB", fontSize: 34 });
+    expect(card.getByText("25")).toHaveStyle({ color: "#93615D", fontSize: 24 });
+    expect(card.getByText("de 25")).toBeOnTheScreen();
     expect(card.getByText("clases restantes")).toBeOnTheScreen();
     expect(
       card.getByText(`24 del plan + 1 de regalo (campaña) · vence el ${formatCivilDate(endsOn)}`),
     ).toBeOnTheScreen();
     expect(screen.queryByText("Clases extra: 1 · Campaña")).toBeNull();
     expect(screen.queryByRole("progressbar", hidden)).toBeNull();
+    // Redesign, rule 1: the back control names Inicio, where she came from.
+    expect(screen.getByRole("button", { name: "Volver a Inicio" })).toBeOnTheScreen();
   });
 
   it("names every origin of the extra classes", async () => {
@@ -116,10 +120,10 @@ describe("Mi plan, option A", () => {
     const screen = await openMiPlan(view({ status: "expiring_soon" }));
 
     expect(screen.queryByText(/^Tu plan vence el/)).toBeNull();
-    // Rosa Emma C12n: on the hero the exception is bold white words.
+    // Redesign C12n: on the main card the exception is a white label.
     const hero = within(screen.getByTestId("subscription-hero"));
     expect(hero.getByText("Por vencer")).toHaveStyle({
-      color: "#FFFBFB",
+      color: "#93615D",
       fontFamily: "WorkSans_700Bold",
     });
   });

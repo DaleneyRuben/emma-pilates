@@ -7,7 +7,6 @@ import {
 } from "@pilates/api-contracts";
 import {
   colors,
-  footerEdges,
   formatStartTime,
   InlineError,
   LoadingState,
@@ -145,7 +144,7 @@ export function RescheduleScreen({
   const options = alternatives.data ?? [];
 
   return (
-    <Screen edges={footerEdges} style={styles.screen}>
+    <Screen style={styles.screen}>
       <ScreenTopBar fullBleed onBack={() => navigation.goBack()} title="Reprogramar clase" />
       <ScrollView contentContainerStyle={styles.content}>
         {/* 06T: the booking on a 300 pt column, today's other classes beside it. */}
@@ -266,5 +265,5 @@ const styles = StyleSheet.create({
     minHeight: 28,
     paddingHorizontal: spacing.md,
   },
-  screen: { gap: spacing.md, paddingBottom: 0 },
+  screen: { gap: spacing.md },
 });

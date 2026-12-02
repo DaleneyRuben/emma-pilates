@@ -7,11 +7,10 @@ import {
   boliviaCivilDate,
   Calendar,
   colors,
-  footerEdges,
-  FooterPanel,
   FormErrorSummary,
   FormField,
   Glyph,
+  NoticeRow,
   LoadingState,
   PrimaryButton,
   QueryFailure,
@@ -55,7 +54,12 @@ export function FreezePlanScreen() {
   // FormB (FIX-089): what is missing shows only once she tries to send.
   const [attempted, setAttempted] = useState(false);
   const header = (
-    <ScreenTopBar fullBleed onBack={() => navigation.goBack()} title="Congelar plan" />
+    <ScreenTopBar
+      backLabel="Mi plan"
+      fullBleed
+      onBack={() => navigation.goBack()}
+      title="Congelar plan"
+    />
   );
 
   if (view.isPending) {
@@ -184,17 +188,14 @@ export function FreezePlanScreen() {
   ];
 
   return (
-    <Screen edges={footerEdges} style={styles.screen}>
+    <Screen style={styles.screen}>
       {header}
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {/* A tablet keeps the form in a centred 560 pt column. */}
         <TabletColumn gap={spacing.md} width={560}>
           {attempted && open ? <FormErrorSummary fields={missing} /> : null}
-          <View style={styles.leadCard}>
-            <Text variant="cuerpo">
-              Elige el primer y el último día. Puedes congelar hasta 15 días, una vez por plan.
-            </Text>
-          </View>
+          {/* Redesign C12i: the rules as an informative line. */}
+          <NoticeRow message="Elige el primer y el último día. Puedes congelar hasta 15 días, una vez por plan." />
           {open ? (
             // Audit d4, d5: the calendar and its prompt on a white card, never
             // straight on the 100 screen (follow-up 285, rule 3).
@@ -212,7 +213,7 @@ export function FreezePlanScreen() {
               {prompt === null ? null : <Text variant="cuerpo">{prompt}</Text>}
             </View>
           ) : (
-            message === null && <Reason text={blocked ?? genericRefusal} />
+            message === null && <NoticeRow danger message={blocked ?? genericRefusal} />
           )}
           {summary === null ? null : (
             <View style={styles.summary} testID="freeze-summary">
@@ -237,27 +238,27 @@ export function FreezePlanScreen() {
               value={reason}
             />
             <View style={styles.info}>
-              <Glyph color={colors.primary} name="alert" size={18} strokeWidth={1.7} />
+              <Glyph color={colors.text} name="alert" size={18} strokeWidth={1.7} />
               <Text style={styles.infoText} variant="secundario">
                 Si tienes reservas esos días, se cancelan al aprobarse y las clases vuelven a tu
                 plan.
               </Text>
             </View>
           </View>
-          {message === null ? null : <Reason alert text={message} />}
+          {message === null ? null : <NoticeRow danger message={message} />}
         </TabletColumn>
+        {/* Redesign C12i and 12Ti (rule 27): «Enviar solicitud» ends the form, in a 480 column. */}
+        <View style={styles.end} testID="freeze-footer">
+          <TabletColumn width={480}>
+            <PrimaryButton
+              busy={submitting}
+              disabled={!open || submitting}
+              label="Enviar solicitud"
+              onPress={() => void submit()}
+            />
+          </TabletColumn>
+        </View>
       </ScrollView>
-      {/* Rosa Emma C12i: the button on a white panel cast upward. */}
-      <FooterPanel testID="freeze-footer">
-        <TabletColumn width={480}>
-          <PrimaryButton
-            busy={submitting}
-            disabled={!open || submitting}
-            label="Enviar solicitud"
-            onPress={() => void submit()}
-          />
-        </TabletColumn>
-      </FooterPanel>
     </Screen>
   );
 }
@@ -279,24 +280,12 @@ function SummaryRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-function Reason({
-  alert = false,
-  live = false,
-  text,
-}: {
-  alert?: boolean;
-  live?: boolean;
-  text: string;
-}) {
+/** Why a day cannot be picked (redesign C12i2): Destructivo on rosa 50, inside the calendar's card. */
+function Reason({ live = false, text }: { live?: boolean; text: string }) {
   return (
-    <View
-      accessibilityLiveRegion={live ? "polite" : undefined}
-      accessibilityRole={alert ? "alert" : undefined}
-      accessible={alert}
-      style={styles.reason}
-    >
-      <Glyph color={colors.errorText} name="alert" size={16} strokeWidth={1.5} />
-      <Text style={styles.reasonText} variant="cuerpo">
+    <View accessibilityLiveRegion={live ? "polite" : undefined} style={styles.reason}>
+      <Glyph color={colors.destructivo} name="alert" size={18} strokeWidth={1.7} />
+      <Text style={styles.reasonText} tone="destructivo" variant="compacto">
         {text}
       </Text>
     </View>
@@ -304,35 +293,55 @@ function Reason({
 }
 
 const styles = StyleSheet.create({
-  calendarCard: { ...surfaces.card, gap: spacing.md, padding: spacing.md },
-  content: { gap: spacing.md, paddingBottom: spacing.lg },
+  calendarCard: {
+    ...surfaces.card,
+    gap: spacing.sm,
+    paddingBottom: spacing.md,
+    paddingHorizontal: spacing.smLg,
+    paddingTop: spacing.xs,
+  },
+  content: { gap: spacing.sm, paddingBottom: spacing.lg },
+  end: { marginTop: spacing.xxs },
   hairline: { backgroundColor: colors.hairline, height: 1 },
-  info: { alignItems: "flex-start", flexDirection: "row", gap: spacing.smLg },
+  info: { alignItems: "flex-start", flexDirection: "row", gap: spacing.sm },
   infoText: { flex: 1 },
-  leadCard: { ...surfaces.card, paddingHorizontal: spacing.lg, paddingVertical: spacing.mdLg },
   reason: {
     alignItems: "flex-start",
-    backgroundColor: colors.errorSurface,
-    borderColor: colors.borderSoft,
-    borderRadius: radii.inset,
-    borderWidth: 1,
+    backgroundColor: colors.surfaceSubtle,
+    borderRadius: radii.cell,
     flexDirection: "row",
     gap: spacing.sm,
-    padding: spacing.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.smLg,
   },
-  reasonCard: { ...surfaces.card, gap: spacing.md, padding: spacing.lg },
+  reasonCard: {
+    ...surfaces.card,
+    gap: spacing.smLg,
+    paddingHorizontal: spacing.mdLg,
+    paddingVertical: spacing.md,
+  },
   reasonText: { flex: 1 },
-  screen: { gap: spacing.lg, paddingBottom: 0 },
-  summary: { ...surfaces.card, gap: spacing.sm, padding: spacing.lg },
+  screen: { gap: spacing.lg },
+  // Redesign C12j: the range, then its two facts on rosa 50 inside the white card.
+  summary: {
+    ...surfaces.card,
+    gap: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.mdLg,
+  },
   summaryLabel: { flex: 1 },
   summaryRow: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
     justifyContent: "space-between",
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.mdLg,
+    paddingVertical: spacing.smLg,
   },
-  summaryRows: { backgroundColor: colors.card, borderRadius: radii.card, overflow: "hidden" },
+  summaryRows: {
+    backgroundColor: colors.surfaceSubtle,
+    borderRadius: radii.cell,
+    overflow: "hidden",
+  },
   was: { textAlign: "right" },
 });

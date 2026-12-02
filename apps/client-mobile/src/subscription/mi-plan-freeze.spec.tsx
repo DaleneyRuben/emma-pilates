@@ -93,8 +93,8 @@ describe("Mi plan with a Freeze", () => {
         `Tu plan sigue igual y vence el ${dayMonth(termEndsOn)}. Puedes pedir otro congelamiento después.`,
       ),
     ).toBeOnTheScreen();
-    // The top bar's back arrow is «Volver» too: the sheet adds its own.
-    expect(screen.getAllByRole("button", { name: "Volver" })).toHaveLength(2);
+    // The sheet adds its own «Volver» beside the top bar's «Volver a Inicio».
+    expect(screen.getAllByRole("button", { name: /^Volver/ })).toHaveLength(2);
     const confirm = screen.getAllByRole("button", { name: "Retirar solicitud" });
     await fireEvent.press(confirm[confirm.length - 1]);
 
@@ -242,5 +242,32 @@ describe("Mi plan with a Freeze", () => {
     expect(
       screen.getByText("La administración ya decidió tu solicitud. Mira cómo quedó."),
     ).toBeOnTheScreen();
+  });
+
+  // E14 (redesign-coverage, CP-C-45): withdrawn on another phone, the card
+  // disappears on reload, so the screen keeps saying what happened.
+  it("keeps saying the request is no longer in review after the card goes away", async () => {
+    const start = addCivilDays(today, 8);
+    const end = addCivilDays(start, 6);
+    let current: Record<string, unknown> = view({
+      freeze: { id: "freeze-1", state: "requested", startsOn: start, endsOn: end },
+      canRequestFreeze: false,
+    });
+    const screen = await openMiPlan({
+      "/api/v1/clients/current/subscription": () => jsonResponse(current),
+      "POST /api/v1/freezes/freeze-1/withdrawal": () => {
+        current = view({ freeze: null, canRequestFreeze: true });
+        return jsonResponse({ code: "freeze_not_requested", status: 409 }, 409);
+      },
+    });
+
+    await fireEvent.press(screen.getByRole("button", { name: "Retirar solicitud" }));
+    const confirm = await screen.findAllByRole("button", { name: "Retirar solicitud" });
+    await fireEvent.press(confirm[confirm.length - 1]);
+
+    await waitFor(() => {
+      expect(screen.queryByRole("button", { name: "Retirar solicitud" })).toBeNull();
+    });
+    expect(screen.getByText("Esta solicitud ya no está en revisión.")).toBeOnTheScreen();
   });
 });

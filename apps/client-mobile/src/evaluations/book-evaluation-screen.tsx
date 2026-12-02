@@ -8,14 +8,14 @@ import {
   type EvaluationSlotDto,
 } from "@pilates/api-contracts";
 import {
-  colors,
-  EmphasisCard,
   footerEdges,
   FooterPanel,
   formatBolivianos,
   IconRow,
   IconRowGroup,
-  InlineError,
+  illustrationAspect,
+  illustrations,
+  NoticeRow,
   PrimaryButton,
   Screen,
   ScreenTopBar,
@@ -30,7 +30,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 import { useRef, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { Image, ScrollView, StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
 import { ReceiptRow, receiptStateOf } from "../payments/receipt-row";
@@ -149,19 +149,34 @@ export function BookEvaluationScreen({
 
   return (
     <Screen edges={footerEdges} style={styles.screen}>
-      <ScreenTopBar fullBleed onBack={() => navigation.goBack()} title="Confirma tu cita" />
+      <ScreenTopBar
+        backLabel="Evaluación nutricional"
+        fullBleed
+        onBack={() => navigation.goBack()}
+        title="Confirma tu cita"
+      />
       <ScrollView contentContainerStyle={styles.content}>
         {/* 14T: the appointment in a centred 520 pt column. */}
         <TabletColumn gap={spacing.md} width={520}>
-          <EmphasisCard
-            eyebrow={capitalized(evaluationDate(slot.startsAt))}
-            note={`${slot.durationMinutes} minutos · ${slot.nutritionistName} · ${slot.branchName}`}
-            testID="evaluation-hero"
-          >
-            <Text tone="onDark" variant="cifra-grande">
+          {/* Redesign C14: the slot as the main card, the hour first, the white plank on the right. */}
+          <View style={styles.hero} testID="evaluation-hero">
+            <Image
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              resizeMode="contain"
+              source={illustrations.plankWhite}
+              style={styles.figure}
+            />
+            <Text tone="onDark" variant="etiqueta">
+              {capitalized(evaluationDate(slot.startsAt))}
+            </Text>
+            <Text style={styles.hour} tone="onDark" variant="hora-grande">
               {clockTime(slot.startsAt)}
             </Text>
-          </EmphasisCard>
+            <Text style={styles.heroLine} tone="onDark" variant="compacto">
+              {`${slot.durationMinutes} minutos · ${slot.nutritionistName} · ${slot.branchName}`}
+            </Text>
+          </View>
           <IconRowGroup>
             <IconRow
               icon={slot.included ? "check" : "card"}
@@ -194,11 +209,7 @@ export function BookEvaluationScreen({
               </View>
             </>
           )}
-          {message !== null ? (
-            <View style={styles.failureBox}>
-              <InlineError>{message}</InlineError>
-            </View>
-          ) : null}
+          {message !== null ? <NoticeRow danger message={message} /> : null}
         </TabletColumn>
       </ScrollView>
       {/* C14: the button and its line sit on the white footer. */}
@@ -232,15 +243,25 @@ function capitalized(text: string): string {
 }
 
 const styles = StyleSheet.create({
-  content: { gap: spacing.md, paddingBottom: spacing.lg, paddingTop: spacing.xxs },
-  failureBox: {
-    ...surfaces.soft,
-    borderColor: colors.borderStrong,
-    borderWidth: 1.5,
-    paddingHorizontal: spacing.mdLg,
-    paddingVertical: spacing.md,
+  content: { gap: spacing.sm, paddingBottom: spacing.lg, paddingTop: spacing.xxs },
+  figure: {
+    height: 112 / illustrationAspect.plank,
+    opacity: 0.9,
+    position: "absolute",
+    right: -14,
+    top: spacing.smLg,
+    width: 112,
   },
-  group: { ...surfaces.card },
+  group: { ...surfaces.card, overflow: "hidden" },
+  hero: {
+    ...surfaces.emphasis,
+    gap: spacing.xxs,
+    overflow: "hidden",
+    paddingHorizontal: spacing.xlSm,
+    paddingVertical: spacing.mdLg,
+  },
+  heroLine: { maxWidth: 210 },
+  hour: { marginTop: spacing.xxs },
   note: { textAlign: "center" },
   screen: { gap: spacing.md, paddingBottom: 0 },
 });

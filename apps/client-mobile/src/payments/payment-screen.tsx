@@ -7,18 +7,15 @@ import {
 import {
   boliviaCivilDate,
   colors,
-  EmphasisCard,
-  footerEdges,
-  FooterPanel,
   FormScrollView,
   FullScreenImage,
-  Glyph,
-  InlineError,
+  illustrationAspect,
+  illustrations,
   LoadingState,
+  NoticeRow,
   OutlinedButton,
   PrimaryButton,
   QueryFailure,
-  radii,
   Screen,
   ScreenTopBar,
   SectionTitle,
@@ -34,8 +31,9 @@ import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 import { useRef, useState } from "react";
-import { Platform, StyleSheet, View } from "react-native";
+import { Image, Platform, StyleSheet, View } from "react-native";
 
+import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { formatCivilDate } from "../home/home-format";
 import { formatBolivianos } from "../plans/plan-format";
@@ -98,9 +96,15 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
   const shownError =
     error ?? (invoice.saveFailed ? "No pudimos guardar tus datos. Inténtalo de nuevo." : null);
 
+  const backLabel = useBackLabel();
   const header = (
     <>
-      <ScreenTopBar fullBleed onBack={() => navigation.goBack()} title="Pago por transferencia" />
+      <ScreenTopBar
+        backLabel={backLabel}
+        fullBleed
+        onBack={() => navigation.goBack()}
+        title="Pago por transferencia"
+      />
     </>
   );
 
@@ -191,18 +195,28 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
         : ` · empieza el ${formatCivilDate(current.startsOn)}`;
 
   return (
-    <Screen edges={footerEdges} style={styles.screen}>
+    <Screen style={styles.screen}>
       {header}
       <FormScrollView contentContainerStyle={styles.content}>
-        <EmphasisCard
-          eyebrow="Monto exacto a transferir"
-          note={`Plan ${current.planName}${startsLine}`}
-          testID="payment-hero"
-        >
+        {/* Redesign C10: the amount is the screen's main card, the white plank on the right. */}
+        <View style={styles.hero} testID="payment-hero">
+          <Image
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            resizeMode="contain"
+            source={illustrations.plankWhite}
+            style={styles.figure}
+          />
+          <Text tone="onDark" variant="etiqueta">
+            Monto exacto a transferir
+          </Text>
           <Text tone="onDark" variant="cifra-grande">
             {formatBolivianos(current.amountDueCentavos)}
           </Text>
-        </EmphasisCard>
+          <Text style={styles.heroLine} tone="onDark" variant="compacto">
+            {`Plan ${current.planName}${startsLine}`}
+          </Text>
+        </View>
         {/* 10T: the QR beside the receipt and the invoice. */}
         <TabletColumns
           left={
@@ -243,32 +257,27 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
             </View>
           }
         />
-        {shownError === null ? null : (
-          <View style={styles.errorBox}>
-            <Glyph color={colors.errorText} name="alert" size={18} strokeWidth={1.7} />
-            <InlineError style={styles.error}>{shownError}</InlineError>
-          </View>
-        )}
+        {shownError === null ? null : <NoticeRow danger message={shownError} />}
+        {/* Redesign C10 and 10T (rule 27): the line and the button end the form, in a 480 column. */}
+        <View testID="payment-footer">
+          <TabletColumn gap={spacing.smd} width={480}>
+            {offReason === undefined ? (
+              <Text style={styles.note} variant="secundario">
+                El estudio revisa tu pago y te avisa por la app
+              </Text>
+            ) : null}
+            <PrimaryButton
+              busy={submitting}
+              disabled={receipt === null || uploading || invoice.loading}
+              // FIX-089: the reason is the off button's own line, under it.
+              disabledReason={offReason}
+              label="Enviar comprobante"
+              onPress={() => void submit()}
+              testID="payment-submit"
+            />
+          </TabletColumn>
+        </View>
       </FormScrollView>
-      {/* Rosa Emma C10: the button and its line on a white panel cast upward. */}
-      <FooterPanel testID="payment-footer">
-        <TabletColumn gap={spacing.sm} width={480}>
-          {offReason === undefined ? (
-            <Text style={styles.note} variant="secundario">
-              El estudio revisa tu pago y te avisa por la app
-            </Text>
-          ) : null}
-          <PrimaryButton
-            busy={submitting}
-            disabled={receipt === null || uploading || invoice.loading}
-            // FIX-089: the reason is the off button's own line, under it.
-            disabledReason={offReason}
-            label="Enviar comprobante"
-            onPress={() => void submit()}
-            testID="payment-submit"
-          />
-        </TabletColumn>
-      </FooterPanel>
       {/* C10y, C10z: her data for this payment, and for the next ones. */}
       {invoiceSheet ? (
         <InvoiceDataSheet
@@ -311,22 +320,26 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
 }
 
 const styles = StyleSheet.create({
-  content: { gap: spacing.md, paddingBottom: spacing.lg },
-  error: { flex: 1 },
-  // Rosa Emma C10e: a failure on 50 with its outline and glyph.
-  errorBox: {
-    alignItems: "flex-start",
-    backgroundColor: colors.errorSurface,
-    borderColor: colors.borderStrong,
-    borderRadius: radii.inset,
-    borderWidth: 1,
-    flexDirection: "row",
-    gap: spacing.smLg,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
+  content: { gap: spacing.sm, paddingBottom: spacing.lg },
+  figure: {
+    bottom: spacing.smLg,
+    height: 128 / illustrationAspect.plank,
+    opacity: 0.9,
+    position: "absolute",
+    right: -8,
+    width: 128,
   },
   group: { ...surfaces.card, overflow: "hidden" },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
+  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.mdLg },
+  hero: {
+    ...surfaces.emphasis,
+    gap: spacing.smd,
+    overflow: "hidden",
+    paddingBottom: spacing.lg,
+    paddingHorizontal: spacing.xlSm,
+    paddingTop: spacing.lgXl,
+  },
+  heroLine: { maxWidth: 214 },
   note: { textAlign: "center" },
-  screen: { gap: spacing.lg, paddingBottom: 0 },
+  screen: { gap: spacing.lg },
 });

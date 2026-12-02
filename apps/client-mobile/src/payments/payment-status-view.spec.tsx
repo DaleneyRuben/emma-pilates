@@ -93,4 +93,21 @@ describe("PaymentStatusView", () => {
       screen.getByText("No vimos la transferencia recibida. Sube uno nuevo para activar tu plan."),
     ).toBeOnTheScreen();
   });
+
+  // E15 (redesign-coverage, C11c3): while the new payment is prepared, the
+  // button shows its spinner as well as «Preparando…».
+  it("shows the rejected state's button busy while the new payment is prepared", async () => {
+    const screen = await render(
+      <PaymentStatusView
+        busy
+        endsOn="2026-12-01"
+        onHome={jest.fn()}
+        onPrimary={jest.fn()}
+        payment={payment}
+        state="rejected"
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Preparando…" })).toBeBusy();
+  });
 });

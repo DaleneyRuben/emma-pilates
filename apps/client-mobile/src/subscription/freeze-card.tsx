@@ -51,7 +51,8 @@ export function FreezeCard({
 }: {
   freeze: ClientFreezeDto;
   /** After a withdrawal (`true`), or when the request was decided first. */
-  onWithdrawn: (withdrawn: boolean) => void;
+  /** E14: a 409's sentence goes up with it, since the card may go away on reload. */
+  onWithdrawn: (withdrawn: boolean, notice?: string) => void;
   /** The plan's stored end: already moved once a Freeze is approved. */
   planEndsOn: string;
   state: CardState;
@@ -78,12 +79,12 @@ export function FreezeCard({
       const code = (response.data as { code?: unknown } | null)?.code;
       if (response.status === 409) {
         // Decided, or withdrawn on another phone: show how it stands now.
-        setError(
+        const notice =
           code === "freeze_already_decided"
             ? "La administración ya decidió tu solicitud. Mira cómo quedó."
-            : "Esta solicitud ya no está en revisión.",
-        );
-        onWithdrawn(false);
+            : "Esta solicitud ya no está en revisión.";
+        setError(notice);
+        onWithdrawn(false, notice);
       } else {
         setError("No pudimos retirar la solicitud. Inténtalo de nuevo.");
       }
@@ -208,24 +209,29 @@ const styles = StyleSheet.create({
   block: { gap: spacing.md },
   card: { ...surfaces.card, overflow: "hidden" },
   detail: { borderTopColor: colors.hairline, borderTopWidth: 1 },
-  detailNote: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
+  detailNote: {
+    paddingBottom: spacing.md,
+    paddingHorizontal: spacing.mdLg,
+    paddingTop: spacing.smLg,
+  },
+  // Redesign C12c: the sun on a 36 pt 100 disc.
   disc: {
     alignItems: "center",
-    backgroundColor: colors.surfaceSubtle,
+    backgroundColor: colors.hairline,
     borderRadius: 18,
     height: 36,
     justifyContent: "center",
     width: 36,
   },
-  errorCard: { ...surfaces.card, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
+  errorCard: { ...surfaces.card, paddingHorizontal: spacing.mdLg, paddingVertical: spacing.md },
   pressed: { opacity: 0.7 },
   row: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
     justifyContent: "space-between",
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.mdLg,
+    paddingVertical: spacing.smLg,
   },
   rowLabel: { flex: 1 },
   rowRule: { borderBottomColor: colors.hairline, borderBottomWidth: 1 },
@@ -234,8 +240,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.mdLg,
+    minHeight: 64,
+    paddingHorizontal: spacing.mdLg,
+    paddingVertical: spacing.smLg,
   },
   summaryBody: { flex: 1, gap: spacing.xxs },
   withdraw: {
@@ -244,7 +251,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderRadius: radii.pill,
     justifyContent: "center",
-    minHeight: 36,
-    paddingHorizontal: spacing.lg,
+    minHeight: 44,
+    paddingHorizontal: spacing.lgXl,
   },
 });

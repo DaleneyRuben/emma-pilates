@@ -64,7 +64,7 @@ export function ReceiptRow({
           <Text variant="titulo-fila">Elegir comprobante</Text>
           <Text variant="secundario">JPG o PNG · hasta 5 MB</Text>
         </View>
-        <Chevron size={18} strokeWidth={1.7} tone="muted" />
+        <Chevron size={16} strokeWidth={1.7} tone="muted" />
       </Pressable>
     );
   }
@@ -106,7 +106,7 @@ export function ReceiptRow({
         minimumFontScale={0.8}
         numberOfLines={1}
         style={styles.body}
-        variant="titulo-fila"
+        variant="compacto-600"
       >
         Comprobante listo
       </Text>
@@ -135,47 +135,38 @@ export function ReceiptRow({
 
 const styles = StyleSheet.create({
   body: { flex: 1, gap: spacing.xxs },
-  // C10b: «Cambiar» outlined in 600, 36 pt high, radius 12, 14 pt bold.
+  // Redesign C10b: «Cambiar» a 44 pt pill outlined in 400.
   change: {
     alignItems: "center",
-    borderColor: colors.text,
-    borderRadius: spacing.md,
-    borderWidth: 1.5,
-    height: 36,
+    borderColor: colors.border,
+    borderRadius: radii.pill,
+    borderWidth: 1,
     justifyContent: "center",
-    paddingHorizontal: spacing.mdLg,
+    minHeight: 44,
+    paddingHorizontal: spacing.md,
   },
-  // Rosa Emma C10: the glyph on a 36 pt 50 disc.
+  // Redesign C10: the glyph on a 36 pt 100 disc.
   icon: {
     alignItems: "center",
-    backgroundColor: colors.surfaceSubtle,
+    backgroundColor: colors.hairline,
     borderRadius: 18,
     height: 36,
     justifyContent: "center",
     width: 36,
   },
   pressed: { opacity: 0.7 },
-  readyActions: { alignItems: "center", flexDirection: "row", gap: spacing.sm },
-  // C10b: 12 pt over and 14 pt beside, so the title fits whole at 390 pt.
-  readyRow: { paddingHorizontal: spacing.mdLg, paddingVertical: spacing.md },
-  // C10b: the × on a 36 pt 50 disc with its hairline.
-  remove: {
-    alignItems: "center",
-    backgroundColor: colors.surfaceSubtle,
-    borderColor: colors.hairline,
-    borderRadius: 18,
-    borderWidth: 1,
-    height: 36,
-    justifyContent: "center",
-    width: 36,
-  },
+  readyActions: { alignItems: "center", flexDirection: "row" },
+  // Redesign C10b: the × sits at the row's edge, so less room on the right.
+  readyRow: { gap: spacing.sm, paddingRight: spacing.xs },
+  // Redesign C10b: a bare × on a 44 pt target.
+  remove: { alignItems: "center", height: 44, justifyContent: "center", width: 44 },
   row: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 64,
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.sm,
   },
-  thumbnail: { borderRadius: radii.control, height: 50, width: 40 },
+  thumbnail: { borderRadius: radii.control, height: 48, width: 44 },
 });

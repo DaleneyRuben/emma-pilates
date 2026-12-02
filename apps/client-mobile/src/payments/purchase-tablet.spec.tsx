@@ -43,6 +43,10 @@ describe("Buying a Plan on a tablet", () => {
     const left = screen.getByTestId("tablet-columns-left");
     expect(left).toHaveStyle({ flex: 1 });
     expect(within(left).getByTestId("plan-hero")).toBeOnTheScreen();
+    // Redesign C09: the white side drawing on the price's main card.
+    expect(
+      within(left).getByTestId("plan-hero-figure", { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
     expect(within(left).getByText("Qué incluye")).toBeOnTheScreen();
     expect(
       within(screen.getByTestId("tablet-columns-right")).getByText("Desglose"),
@@ -51,7 +55,7 @@ describe("Buying a Plan on a tablet", () => {
     expect(within(footer).getByTestId("tablet-column")).toHaveStyle({ maxWidth: 480 });
 
     // 08T, back one step: two Plan cards to a row, 14 pt apart.
-    await fireEvent.press(screen.getByRole("button", { name: "Volver" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Volver a Elige tu plan" }));
     await waitFor(() => expect(screen.getByTestId("tablet-grid")).toBeOnTheScreen());
     expect(screen.getByTestId("tablet-grid")).toHaveStyle({ gap: 14 });
     expect(screen.getByTestId("plan-card-plan-8")).toHaveStyle({ flex: 1 });
@@ -77,7 +81,7 @@ describe("Buying a Plan on a tablet", () => {
 
     expect(screen.queryByTestId("tablet-columns")).toBeNull();
     expect(screen.queryByTestId("tablet-column")).toBeNull();
-    await fireEvent.press(screen.getByRole("button", { name: "Volver" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Volver a Elige tu plan" }));
     await waitFor(() => expect(screen.getByTestId("plan-card-plan-12")).toBeOnTheScreen());
     expect(screen.queryByTestId("tablet-grid")).toBeNull();
   });
@@ -94,10 +98,10 @@ describe("Buying a Plan on a tablet", () => {
       </WideScreens>,
     );
 
-    const columns = screen.getAllByTestId("tablet-column");
-    expect(columns).toHaveLength(2);
-    for (const column of columns) expect(column).toHaveStyle({ maxWidth: 480 });
-    expect(within(columns[0]!).getByTestId("payment-status-facts")).toBeOnTheScreen();
-    expect(within(columns[1]!).getByText("Volver al inicio")).toBeOnTheScreen();
+    // Redesign 11T (rule 27): the facts and the next step in one 480 column.
+    const column = screen.getByTestId("tablet-column");
+    expect(column).toHaveStyle({ maxWidth: 480 });
+    expect(within(column).getByTestId("payment-status-facts")).toBeOnTheScreen();
+    expect(within(column).getByText("Volver al inicio")).toBeOnTheScreen();
   });
 });

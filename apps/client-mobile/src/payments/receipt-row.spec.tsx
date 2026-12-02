@@ -60,18 +60,21 @@ describe("ReceiptRow", () => {
       <ReceiptRow {...handlers()} receipt={{ localUri: "file:///r.jpg", status: "ready" }} />,
     );
 
+    // Redesign C10b: 14 pt on the left, the bare × close to the right edge.
     expect(screen.getByTestId("payment-receipt")).toHaveStyle({
       paddingHorizontal: 14,
-      paddingVertical: 12,
+      paddingRight: 4,
+      paddingVertical: 8,
     });
     expect(screen.getByText("Cambiar")).toHaveStyle({ fontSize: 14 });
     expect(screen.getByRole("button", { name: "Cambiar" })).toHaveStyle({
-      borderRadius: 12,
-      paddingHorizontal: 14,
+      borderRadius: 999,
+      minHeight: 44,
+      paddingHorizontal: 12,
     });
-    expect(screen.getByTestId("receipt-ready-actions")).toHaveStyle({
-      flexDirection: "row",
-      gap: 8,
+    expect(screen.getByRole("button", { name: "Quitar comprobante" })).toHaveStyle({
+      height: 44,
+      width: 44,
     });
     const title = screen.getByText("Comprobante listo");
     expect(title).toHaveProp("adjustsFontSizeToFit", true);

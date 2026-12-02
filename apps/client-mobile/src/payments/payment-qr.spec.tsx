@@ -35,8 +35,8 @@ describe("Client payment QR", () => {
 
     await waitFor(() => {
       expect(screen.getByLabelText("Código QR del estudio")).toHaveStyle({
-        height: 95,
-        width: 190,
+        height: 54,
+        width: 108,
       });
     });
     expect(screen.getByLabelText("Código QR del estudio")).toHaveProp("resizeMode", "contain");

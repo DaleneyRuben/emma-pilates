@@ -1,5 +1,5 @@
 import type { ReferredClientDto } from "@pilates/api-contracts";
-import { colors, PersonAvatar, SectionTitle, spacing, surfaces, Text } from "@pilates/mobile-core";
+import { colors, SectionTitle, spacing, surfaces, Text } from "@pilates/mobile-core";
 import { Fragment } from "react";
 import { StyleSheet, View } from "react-native";
 
@@ -61,7 +61,17 @@ export function ReferredList({ referred }: { referred: readonly ReferredClientDt
         <Fragment key={entry.referredClientId}>
           {index === 0 ? null : <View style={styles.hairline} />}
           <View style={styles.row}>
-            <PersonAvatar name={entry.referredName} photoUri={null} size={36} />
+            {/* Redesign C16s (decision 2): her friend's initial on a 36 pt rosa profundo disc. */}
+            <View
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              style={styles.initial}
+              testID="referred-initial"
+            >
+              <Text tone="onDark" variant="compacto-600">
+                {entry.referredName.trim().charAt(0).toUpperCase()}
+              </Text>
+            </View>
             <View style={styles.label}>
               <View style={styles.nameLine}>
                 <Text style={styles.label} variant="titulo-fila">
@@ -83,9 +93,22 @@ export function ReferredList({ referred }: { referred: readonly ReferredClientDt
 const styles = StyleSheet.create({
   card: { ...surfaces.card, gap: spacing.smLg, padding: spacing.lg },
   group: { ...surfaces.card, overflow: "hidden" },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
+  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.lg },
+  initial: {
+    alignItems: "center",
+    backgroundColor: colors.text,
+    borderRadius: 18,
+    height: 36,
+    justifyContent: "center",
+    width: 36,
+  },
   label: { flex: 1, gap: 2 },
-  nameLine: { flexDirection: "row", gap: spacing.sm, justifyContent: "space-between" },
+  nameLine: {
+    alignItems: "baseline",
+    flexDirection: "row",
+    gap: spacing.sm,
+    justifyContent: "space-between",
+  },
   steps: { gap: spacing.sm },
   row: {
     alignItems: "center",

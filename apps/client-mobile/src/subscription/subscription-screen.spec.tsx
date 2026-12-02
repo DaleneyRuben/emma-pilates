@@ -61,7 +61,8 @@ describe("Client Subscription detail", () => {
     expect(screen.getByText("Paquete de 12 clases")).toBeOnTheScreen();
     expect(screen.getByText("Activo")).toBeOnTheScreen();
     expect(screen.getByText("5")).toBeOnTheScreen();
-    expect(screen.getByText("de 12 clases restantes")).toBeOnTheScreen();
+    expect(screen.getByText("de 12")).toBeOnTheScreen();
+    expect(screen.getByText("clases restantes")).toBeOnTheScreen();
     expect(screen.getByText("Empezó")).toBeOnTheScreen();
     expect(screen.getByText("mar 25 ago")).toBeOnTheScreen();
     // Follow-up 177: the end is an expiry, «Vence», not «Pagado hasta».
@@ -105,7 +106,8 @@ describe("Client Subscription detail", () => {
     const screen = await openSubscription(subscription("active", 0));
 
     expect(screen.getByText("0")).toBeOnTheScreen();
-    expect(screen.getByText("de 12 clases restantes")).toBeOnTheScreen();
+    expect(screen.getByText("de 12")).toBeOnTheScreen();
+    expect(screen.getByText("clases restantes")).toBeOnTheScreen();
   });
 });
 

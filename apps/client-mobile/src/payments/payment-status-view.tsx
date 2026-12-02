@@ -30,10 +30,10 @@ function Facts({ rows }: { rows: readonly [string, string][] }) {
         <Fragment key={label}>
           {index === 0 ? null : <View style={styles.hairline} />}
           <View style={styles.row}>
-            <Text style={styles.label} variant="cuerpo">
+            <Text style={styles.label} variant="compacto">
               {label}
             </Text>
-            <Text style={styles.value} variant="titulo-fila">
+            <Text style={styles.value} variant="compacto-600">
               {value}
             </Text>
           </View>
@@ -50,7 +50,7 @@ function sentence(text: string | null | undefined): string {
   return `${trimmed}.`;
 }
 
-type Action = { label: string; onPress: () => void; testID?: string };
+type Action = { busy?: boolean; label: string; onPress: () => void; testID?: string };
 
 /**
  * 11's three states (walkthrough n.º 15, Rosa Emma C11, C11b, C11c): the band
@@ -143,7 +143,8 @@ export function PaymentStatusView({
         primaryAction={
           onPrimary === undefined
             ? undefined
-            : { label: busy ? "Preparando…" : "Subir otro comprobante", onPress: onPrimary }
+            : // E15: the spinner shows with «Preparando…».
+              { busy, label: busy ? "Preparando…" : "Subir otro comprobante", onPress: onPrimary }
         }
         textAction={home}
         title="No pudimos confirmar tu pago"
@@ -178,15 +179,15 @@ export function PaymentStatusView({
 
 const styles = StyleSheet.create({
   facts: { ...surfaces.card, overflow: "hidden" },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
+  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.mdLg },
   label: { flex: 1 },
+  // Redesign kit `facts`: key in compacto, value in compacto-600, 12 by 14.
   row: {
-    alignItems: "center",
+    alignItems: "baseline",
     flexDirection: "row",
     gap: spacing.md,
     justifyContent: "space-between",
-    minHeight: 44,
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.md,
   },
   value: { flexShrink: 1, textAlign: "right" },

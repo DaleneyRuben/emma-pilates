@@ -1,20 +1,19 @@
 import type { ReactNode } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
-import { FooterPanel } from "./footer-panel";
 import { Glyph, type GlyphName } from "./glyph";
-import { InlineError } from "./inline-error";
+import { NoticeRow } from "./notice-row";
 import { ScreenHeader } from "./screen-header";
 import { TabletColumn } from "./tablet-layout";
 import { Text } from "./text";
-import { colors, spacing, surfaces } from "./tokens";
+import { colors, shadows, spacing, surfaces } from "./tokens";
 
 /**
  * An outcome page (Rosa Emma C11, C11b, C11c and, since walkthrough n.º 8,
  * C01k): the band holds the line icon on a white disc and the
  * `titulo-pagina` title on the screen's one 16 pt edge; the line is a white
- * card; the buttons sit on the white footer panel. The caller's `Screen`
- * keeps `footerEdges`. `testID` prefixes the disc, the icon and the footer.
+ * card; the buttons end the page (redesign, rule 27). The caller's `Screen`
+ * keeps the default edges. `testID` prefixes the disc, the icon and the footer.
  */
 export function StatusLayout({
   actions,
@@ -57,44 +56,30 @@ export function StatusLayout({
             <Text variant="cuerpo">{note}</Text>
           </View>
           {children}
-          {error === undefined || error === null ? null : (
-            <View style={styles.errorBox}>
-              {/* InlineError draws its own alert icon. */}
-              <InlineError style={styles.error}>{error}</InlineError>
-            </View>
-          )}
+          {error === undefined || error === null ? null : <NoticeRow danger message={error} />}
+          {/* Redesign C11 (rule 27): the next step ends the page. */}
+          <View style={styles.actions} testID={`${testID}-actions`}>
+            {actions}
+          </View>
         </TabletColumn>
       </ScrollView>
-      <FooterPanel testID={`${testID}-actions`}>
-        <TabletColumn gap={spacing.sm} width={480}>
-          {actions}
-        </TabletColumn>
-      </FooterPanel>
     </>
   );
 }
 
 const styles = StyleSheet.create({
   content: { gap: spacing.md, paddingBottom: spacing.lg },
+  actions: { gap: spacing.sm, marginTop: spacing.xs },
+  // Redesign C11: the icon on a 56 pt white disc with the card's shadow.
   disc: {
+    ...shadows.card,
     alignItems: "center",
     backgroundColor: colors.card,
-    borderRadius: 32,
-    height: 64,
+    borderRadius: 28,
+    height: 56,
     justifyContent: "center",
-    width: 64,
-  },
-  error: { flex: 1 },
-  errorBox: {
-    alignItems: "flex-start",
-    backgroundColor: colors.errorSurface,
-    borderColor: colors.borderStrong,
-    borderRadius: 14,
-    borderWidth: 1,
-    flexDirection: "row",
-    gap: spacing.smLg,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
+    marginTop: spacing.sm,
+    width: 56,
   },
   noteCard: { ...surfaces.card, paddingHorizontal: spacing.lg, paddingVertical: spacing.mdLg },
   scroll: { flex: 1 },

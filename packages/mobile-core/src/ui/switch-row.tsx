@@ -47,22 +47,24 @@ export function SwitchRow({
 const styles = StyleSheet.create({
   label: { flex: 1 },
   row: { alignItems: "center", flexDirection: "row", gap: spacing.md, minHeight: 44 },
+  // Redesign kit `interruptor`: off is an outline in 500 with the 600 knob on
+  // the left; on is filled in 600 with the white knob on the right.
   thumb: {
-    backgroundColor: colors.borderStrong,
+    backgroundColor: colors.text,
     borderRadius: radii.pill,
-    height: 23,
-    width: 23,
+    height: 20,
+    width: 20,
   },
   thumbOn: { alignSelf: "flex-end", backgroundColor: colors.onPrimary },
   track: {
-    backgroundColor: colors.surfaceSubtle,
-    borderColor: colors.borderStrong,
+    backgroundColor: colors.card,
+    borderColor: colors.medio,
     borderRadius: radii.pill,
     borderWidth: 1.5,
-    height: 32,
+    height: 28,
     justifyContent: "center",
     paddingHorizontal: 3,
-    width: 52,
+    width: 48,
   },
   trackOn: { backgroundColor: colors.primary, borderColor: colors.primary },
 });

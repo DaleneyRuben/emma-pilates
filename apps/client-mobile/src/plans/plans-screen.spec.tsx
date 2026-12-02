@@ -123,12 +123,14 @@ describe("Client Plans", () => {
     expect(screen.getByText("Bs 560")).toBeOnTheScreen();
     expect(screen.getByText("Bs 80")).toBeOnTheScreen();
     expect(screen.getAllByText("Bs 560")).toHaveLength(1);
+    // Redesign C08: the price is the row's Lora figure, on the name's line.
+    expect(screen.getByText("Bs 476")).toHaveStyle({ fontFamily: "Lora_500Medium", fontSize: 18 });
     // Walkthrough n.º 13: the launch banner, never «fundadora».
     expect(screen.getByText("Oferta por tiempo limitado · 15 % en tu plan")).toBeOnTheScreen();
-    // Rosa Emma C08: the offer is a white card with a plain icon, not a tinted block.
+    // Redesign C08: the offer is an informative line on a white strip, radius 14.
     expect(screen.getByTestId("plans-launch-banner")).toHaveStyle({
       backgroundColor: "#FFFBFB",
-      borderRadius: 20,
+      borderRadius: 14,
     });
     expect(screen.queryByText(/fundadora/i)).toBeNull();
     expect(screen.getByText("Válido por 90 días")).toBeOnTheScreen();

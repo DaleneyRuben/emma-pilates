@@ -65,4 +65,16 @@ describe("planOfferLine", () => {
       `Desde el ${freeFrom}, tu primera evaluación del trimestre es gratis. Antes cuesta Bs 70.`,
     );
   });
+
+  // E17 (redesign-coverage, CP-D-4): without a plan the price is not «con tu plan».
+  it("leaves «con tu plan» out for a client without a plan", () => {
+    expect(
+      planOfferLine(
+        availability([
+          slot("slot-1", firstDay, "09:00", { included: false, priceCentavos: 10_000 }),
+        ]),
+        false,
+      ),
+    ).toBe("Cuesta Bs 100.");
+  });
 });

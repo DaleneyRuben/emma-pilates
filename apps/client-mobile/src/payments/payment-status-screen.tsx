@@ -1,6 +1,5 @@
 import { useGetCurrentClientSubscription, useGetCurrentPayment } from "@pilates/api-contracts";
 import {
-  footerEdges,
   LoadingState,
   QueryFailure,
   Screen,
@@ -89,7 +88,7 @@ export function PaymentStatusScreen() {
     subscription.data?.status === 200 ? (subscription.data.data.subscription ?? null) : null;
 
   return (
-    <Screen edges={footerEdges} style={styles.screen}>
+    <Screen style={styles.screen}>
       <PaymentStatusView
         busy={retrying}
         endsOn={active?.endsOn}
@@ -112,5 +111,5 @@ export function PaymentStatusScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { gap: spacing.lg, paddingBottom: 0 },
+  screen: { gap: spacing.lg },
 });

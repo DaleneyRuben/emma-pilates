@@ -26,6 +26,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useCallback, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
+import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { ProfileRowCard } from "../profile/profile-rows";
 import { InvoicePanel } from "./invoice-panel";
@@ -56,7 +57,7 @@ function InvoiceRow({
       onPress={onPress}
       style={({ pressed }) => [styles.row, (pressed || selected) && styles.pressed]}
     >
-      {/* C17 (Rosa Emma): the glyph on a 36 pt 50 disc. */}
+      {/* Redesign C17: the glyph on a 36 pt 100 disc. */}
       <View style={styles.disc} testID="invoice-row-disc">
         <View testID="invoice-row-glyph">
           <Glyph color={colors.text} name="document" size={18} strokeWidth={1.6} />
@@ -82,7 +83,15 @@ export function MyInvoicesScreen() {
   const wide = useWideScreen();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const close = useCallback(() => setSelectedId(null), []);
-  const header = <ScreenTopBar fullBleed onBack={() => navigation.goBack()} title="Mis facturas" />;
+  const backLabel = useBackLabel();
+  const header = (
+    <ScreenTopBar
+      backLabel={backLabel}
+      fullBleed
+      onBack={() => navigation.goBack()}
+      title="Mis facturas"
+    />
+  );
 
   if (list.isPending) {
     return (
@@ -168,26 +177,26 @@ export function MyInvoicesScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { gap: spacing.md, paddingBottom: spacing.xl, paddingTop: spacing.xs },
+  content: { gap: spacing.smLg, paddingBottom: spacing.xl, paddingTop: spacing.xs },
   emptyContent: { flexGrow: 1, gap: spacing.md, paddingBottom: spacing.xl, paddingTop: spacing.xs },
   disc: {
     alignItems: "center",
-    backgroundColor: rosa[50],
+    backgroundColor: rosa[100],
     borderRadius: 18,
     height: 36,
     justifyContent: "center",
     width: 36,
   },
   panelList: { gap: spacing.mdLg, padding: spacing.xl },
-  noteCard: { ...surfaces.card, paddingHorizontal: spacing.lg, paddingVertical: spacing.mdLg },
+  noteCard: { ...surfaces.card, paddingHorizontal: spacing.mdLg, paddingVertical: spacing.md },
   pressed: { backgroundColor: colors.rowHover },
   row: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 64,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.mdLg,
+    paddingVertical: spacing.smLg,
   },
   screen: { gap: spacing.md },
   text: { flex: 1, gap: 2 },

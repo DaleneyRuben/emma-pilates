@@ -98,9 +98,10 @@ export function ActionRow({
 }
 
 const styles = StyleSheet.create({
+  // Redesign kit `fila`: the icon on a 36 pt 100 disc, 10 by 14 around the row.
   disc: {
     alignItems: "center",
-    backgroundColor: colors.surfaceSubtle,
+    backgroundColor: colors.hairline,
     borderRadius: 18,
     height: 36,
     justifyContent: "center",
@@ -112,8 +113,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.mdLg,
+    minHeight: 64,
+    paddingHorizontal: spacing.mdLg,
+    paddingVertical: spacing.smLg,
   },
   noticeBody: { flex: 1, gap: spacing.xxs },
   noticeRule: { borderTopColor: colors.hairline, borderTopWidth: 1 },
@@ -124,8 +126,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 64,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.mdLg,
+    paddingHorizontal: spacing.mdLg,
+    paddingVertical: spacing.smLg,
   },
   rowBody: { flex: 1, gap: spacing.xxs },
 });

@@ -54,7 +54,7 @@ describe("One Evaluación nutricional screen", () => {
     const screen = await openProfileRow(fetcherWith([]), "Evaluación nutricional");
 
     expect(await screen.findByText("Reserva tu evaluación")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Volver" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Volver/ }));
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "Evaluación nutricional" })).toBeOnTheScreen();
     });

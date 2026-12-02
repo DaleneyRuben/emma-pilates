@@ -6,9 +6,11 @@ import {
   addCivilDays,
   boliviaCivilDate,
   BrandToast,
-  EmphasisCard,
   formatBolivianos,
+  type GlyphName,
+  illustrations,
   LoadingState,
+  MainCard,
   nextPlanStartWindowDays,
   PrimaryButton,
   QueryFailure,
@@ -28,6 +30,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
+import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { guestPassCopy } from "../home/guest-pass-copy";
 import { formatCivilDate } from "../home/home-format";
@@ -58,8 +61,18 @@ export function SubscriptionScreen() {
   const refreshControl = usePullToRefresh(queryKeys);
   const studioRules = useStudioRules(fetcher);
   const [withdrawnToast, setWithdrawnToast] = useState(false);
+  // E14: the reason a withdrawal did not go through, kept after the card goes away.
+  const [freezeNotice, setFreezeNotice] = useState<string | null>(null);
 
-  const header = <ScreenTopBar fullBleed onBack={() => navigation.goBack()} title="Mi plan" />;
+  const backLabel = useBackLabel();
+  const header = (
+    <ScreenTopBar
+      backLabel={backLabel}
+      fullBleed
+      onBack={() => navigation.goBack()}
+      title="Mi plan"
+    />
+  );
 
   if (view.isPending) {
     return (
@@ -151,9 +164,13 @@ export function SubscriptionScreen() {
                 <SubscriptionHero status={status} subscription={subscription} />
               ) : (
                 <View testID="subscription-guest-pass">
-                  <EmphasisCard
+                  {/* Redesign C12g: the guest pass as the main card, the white cobra on the right. */}
+                  <MainCard
+                    compact
                     eyebrow={guestPass.eyebrow}
-                    note={guestPass.note}
+                    figure={{ bottom: 4, right: -50, source: illustrations.cobraWhite, width: 170 }}
+                    lines={[{ icon: guestPassIcon(guestPass), text: guestPass.note }]}
+                    textWidth={250}
                     title={guestPass.title}
                   />
                 </View>
@@ -178,8 +195,9 @@ export function SubscriptionScreen() {
               {freeze == null || cardState === null ? null : (
                 <FreezeCard
                   freeze={freeze}
-                  onWithdrawn={(withdrawn) => {
+                  onWithdrawn={(withdrawn, notice) => {
                     if (withdrawn) setWithdrawnToast(true);
+                    if (notice !== undefined) setFreezeNotice(notice);
                     void view.refetch();
                   }}
                   planEndsOn={subscription.endsOn}
@@ -228,8 +246,17 @@ export function SubscriptionScreen() {
       {withdrawnToast ? (
         <BrandToast onClose={() => setWithdrawnToast(false)} title="Retiramos tu solicitud" />
       ) : null}
+      {freezeNotice === null || freeze != null ? null : (
+        <BrandToast onClose={() => setFreezeNotice(null)} title={freezeNotice} />
+      )}
     </Screen>
   );
+}
+
+/** Redesign C12g: a calendar for the free class, a clock once used, a check beside a paid plan (no info glyph in the set). */
+function guestPassIcon(copy: { eyebrow?: string; title: string }): GlyphName {
+  if (copy.eyebrow !== undefined) return "check";
+  return copy.title === "Clase de invitada usada" ? "clock" : "calendar";
 }
 
 function purchaseNote(fromCentavos: number | null | undefined): string {
@@ -240,7 +267,7 @@ function purchaseNote(fromCentavos: number | null | undefined): string {
 }
 
 const styles = StyleSheet.create({
-  content: { gap: spacing.md, paddingBottom: spacing.xl },
+  content: { gap: spacing.smLg, paddingBottom: spacing.xl },
   purchase: { ...surfaces.card, gap: spacing.md, padding: spacing.lg },
   renew: { ...surfaces.card, gap: spacing.smLg, padding: spacing.mdLg },
   renewNote: { textAlign: "center" },

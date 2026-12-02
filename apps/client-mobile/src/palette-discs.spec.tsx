@@ -38,7 +38,7 @@ describe("Client icons and initials in palette B", () => {
     expect(ancestorBackgrounds(screen.getByTestId("glyph-upload", hidden))).not.toContain(rubor);
   });
 
-  it("draws an invited friend's initials on a Palo de rosa circle", async () => {
+  it("draws an invited friend's initial on a rosa profundo disc", async () => {
     const referred = {
       createdAt: "2026-11-01T12:00:00.000Z",
       invitationStatus: "registered",
@@ -48,10 +48,10 @@ describe("Client icons and initials in palette B", () => {
     } as ReferredClientDto;
     const screen = await render(<ReferredList referred={[referred]} />);
 
-    // Follow-up 285: initials under 44 pt are `pastilla`.
-    const initials = screen.getByText("CM");
-    expect(initials).toHaveStyle({ color: "#FFFBFB", ...textVariants.pastilla });
-    expect(ancestorBackgrounds(initials)[0]).toBe(initialsCircle.backgroundColor);
+    // Redesign C16s (decision 2): her friend's initial, white compacto-600 on 600.
+    const initial = screen.getByText("C", hidden);
+    expect(initial).toHaveStyle({ color: "#FFFBFB", ...textVariants["compacto-600"] });
+    expect(ancestorBackgrounds(initial)[0]).toBe("#93615D");
   });
 
   it("draws the Client's own initials on a Palo de rosa circle", async () => {
