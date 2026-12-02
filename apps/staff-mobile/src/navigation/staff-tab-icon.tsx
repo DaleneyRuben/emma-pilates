@@ -14,7 +14,13 @@ const shapes = {
       <Path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4" />
     </>
   ),
-  cash: <Path d="M4 10h16v9.5H4zM6.5 10V5.5h11V10M9 14.5h6" />,
+  // Redesign (kit `lock`): Caja is a padlock, as every assistant board draws it.
+  cash: (
+    <>
+      <Rect height="10" rx="2.5" width="14" x="5" y="10.5" />
+      <Path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" />
+    </>
+  ),
   clients: (
     <>
       <Circle cx="9" cy="8" r="3.5" />

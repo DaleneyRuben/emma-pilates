@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, waitFor } from "@testing-library/react-native";
+import { within, cleanup, fireEvent, waitFor } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import { assistantRoutes, openLucia } from "../assistant/assistant-fixtures";
@@ -31,7 +31,8 @@ describe("Staff tab bar", () => {
   it("puts the open tab in a disc and labels every tab in ink", async () => {
     const screen = await openLucia(assistantRoutes());
 
-    const open = screen.getByText("Clientas");
+    // The file's back control also says «Clientas» (redesign E-C08): read the tab's.
+    const open = within(screen.getByTestId("tab-clients")).getByText("Clientas");
     const closed = screen.getByText("Horario");
     expect(open).toHaveStyle({ color: "#93615D", fontFamily: "WorkSans_700Bold", fontSize: 12 });
     expect(screen.getByTestId("open-tab-disc")).toHaveStyle({ backgroundColor: "#93615D" });

@@ -24,7 +24,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { bodyScroll, FooterPanel, taskEdges } from "../ui/card-pieces";
+import { bodyScroll } from "../ui/card-pieces";
 import { BranchCard, useCashBranches } from "../ui/branch-chips";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
@@ -187,7 +187,7 @@ export function ConfirmCashPaymentScreen({
   if (sent !== null) {
     const result = sent.kind === "cash" ? sent.result : null;
     return (
-      <Screen edges={taskEdges} style={[styles.screen, bodyScroll.taskScreen]}>
+      <Screen style={styles.screen}>
         <CenteredCard maxWidth={520} style={styles.column}>
           <PaymentDone
             amount={result === null ? amount : formatMoney(result.payment.amountDueCentavos)}
@@ -211,8 +211,9 @@ export function ConfirmCashPaymentScreen({
   const cash = method === "cash";
   const branchMissing = branchId === null ? "Elige la sucursal de la venta" : undefined;
   // E-P02: the hint and the button share the white footer panel.
+  // Redesign E-P02 (rule 27): the note and the button end the form, no footer panel.
   const footer = (
-    <FooterPanel bleed={0}>
+    <View style={styles.end} testID="payment-actions">
       {failure !== null ? (
         <View accessibilityLabel={failure} accessibilityRole="alert">
           <NoticeRow message={failure} />
@@ -259,15 +260,15 @@ export function ConfirmCashPaymentScreen({
           testID="front-desk-send"
         />
       )}
-    </FooterPanel>
+    </View>
   );
 
   return (
-    <Screen edges={taskEdges} style={[styles.screen, bodyScroll.taskScreen]}>
+    <Screen style={styles.screen}>
       <CenteredCard maxWidth={520} style={styles.column}>
-        <BackBar onBack={() => navigation.goBack()} title="Registrar pago" />
+        <BackBar back="Elige un plan" onBack={() => navigation.goBack()} title="Registrar pago" />
         <View style={bodyScroll.clip}>
-          <FormScrollView contentContainerStyle={bodyScroll.content} footer={footer}>
+          <FormScrollView contentContainerStyle={bodyScroll.content}>
             <PaymentChargeBlock clientName={clientName} clientPhoto={clientPhoto} quote={quote} />
             <PaymentMethodOptions
               lockedTo={lockedTo}
@@ -305,6 +306,7 @@ export function ConfirmCashPaymentScreen({
               selectedId={branchId}
               testIDPrefix="cash-branch"
             />
+            {footer}
           </FormScrollView>
         </View>
       </CenteredCard>
@@ -314,6 +316,7 @@ export function ConfirmCashPaymentScreen({
 
 const styles = StyleSheet.create({
   column: { gap: 0 },
+  end: { gap: spacing.sm, marginTop: spacing.xs },
   note: { textAlign: "center" },
   screen: { paddingHorizontal: spacing.lg },
 });

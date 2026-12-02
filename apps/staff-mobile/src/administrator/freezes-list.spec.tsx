@@ -60,9 +60,9 @@ describe("freezes list", () => {
     expect(
       StyleSheet.flatten(screen.getByRole("header", { name: "Congelamientos" }).props.style),
     ).toMatchObject({ fontSize: 30 });
-    // Walkthrough finding 94: BackBar's quiet line, as on the headed screens.
+    // Redesign kit `note`: the informative line in `compacto`.
     expect(StyleSheet.flatten(screen.getByText(explanation).props.style)).toMatchObject({
-      fontSize: 15,
+      fontSize: 14,
     });
   });
 

@@ -1,6 +1,7 @@
 import {
   colors,
   Glyph,
+  radii,
   type GlyphName,
   SectionTitle,
   shadows,
@@ -68,20 +69,23 @@ export function RowCard({
   );
 }
 
-/** A quiet aside on 50 with its 1 pt 200 rule and a line glyph (the kit's `note`). */
+/** An informative line (redesign kit `note`): the line glyph and the words in `compacto` on a white strip, no outline. */
 export function SoftNote({
   icon = "alert",
   message,
+  onCard = false,
   testID,
 }: {
   icon?: GlyphName;
   message: string;
+  /** Inside a white card: on rosa 50, so the strip still shows. */
+  onCard?: boolean;
   testID?: string;
 }) {
   return (
-    <View style={styles.note} testID={testID}>
-      <Glyph color={colors.text} name={icon} size={20} strokeWidth={1.6} />
-      <Text style={styles.noteText} variant="cuerpo">
+    <View style={[styles.note, onCard && styles.noteOnCard]} testID={testID}>
+      <Glyph color={colors.text} name={icon} size={18} strokeWidth={1.7} />
+      <Text style={styles.noteText} variant="compacto">
         {message}
       </Text>
     </View>
@@ -132,6 +136,8 @@ export const bodyScroll = StyleSheet.create({
   clip: { flex: 1, marginHorizontal: -spacing.lg, overflow: "hidden" },
   // `taskEdges`' screen: the footer panel pads the bottom itself.
   taskScreen: { paddingBottom: 0 },
+  // Redesign (rule 27): a screen's actions at the end of its content.
+  end: { gap: spacing.sm, marginTop: spacing.xs },
 });
 
 const styles = StyleSheet.create({
@@ -149,12 +155,14 @@ const styles = StyleSheet.create({
   label: { flex: 1 },
   labelRow: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   note: {
-    ...surfaces.soft,
     alignItems: "flex-start",
+    backgroundColor: colors.card,
+    borderRadius: radii.cell,
     flexDirection: "row",
-    gap: spacing.smLg,
-    paddingHorizontal: spacing.mdLg,
-    paddingVertical: spacing.md,
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.smLg,
   },
+  noteOnCard: { backgroundColor: colors.surfaceSubtle },
   noteText: { flex: 1 },
 });

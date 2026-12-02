@@ -19,6 +19,7 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
+import { backToClientFile, usePreviousRouteName } from "../ui/use-previous-route";
 import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
@@ -48,7 +49,15 @@ export function SelectPlanScreen({ route }: { route: { params: ClientContext } }
     query: { refetchOnMount: "always" },
   });
 
-  const back = <BackBar onBack={() => navigation.goBack()} title="Elige un plan" />;
+  // Redesign E-P01 (rule 1): back to her file named by her name; from a class, a plain «Volver».
+  const previous = usePreviousRouteName();
+  const back = (
+    <BackBar
+      back={backToClientFile(previous, clientName)}
+      onBack={() => navigation.goBack()}
+      title="Elige un plan"
+    />
+  );
   const banner = (
     <ClientBanner
       action="Registrando pago para"

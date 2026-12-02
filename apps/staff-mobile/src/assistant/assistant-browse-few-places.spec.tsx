@@ -42,6 +42,8 @@ describe("the Assistant's class list for a Client", () => {
     });
     await fireEvent.press(screen.getByRole("button", { name: "Reservar clase" }));
     await waitFor(() => expect(screen.getByTestId("session-card-s-four")).toBeOnTheScreen());
+    // Redesign E-R01 (rule 1): the back control names the client's file it returns to.
+    expect(screen.getByRole("button", { name: /^Volver a \S/ })).toBeOnTheScreen();
 
     expect(
       within(screen.getByTestId("session-card-s-next")).getByText("Quedan 2 lugares"),

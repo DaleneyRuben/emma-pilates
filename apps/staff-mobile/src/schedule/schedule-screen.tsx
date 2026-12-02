@@ -35,7 +35,6 @@ import { cancelledReason } from "../trainer/agenda-cancellations";
 import { splitNextClass } from "../trainer/next-class";
 import { ClassDayCards } from "../ui/class-day-cards";
 import { scheduleCancelledRows, ScheduleClassRow, ScheduleNextClass } from "./schedule-class-card";
-import { TabFooter } from "../ui/tab-footer";
 import { EquipmentFaultsRow } from "../equipment-faults/equipment-faults-row";
 
 type ScheduleNavigation = {
@@ -182,26 +181,29 @@ export function ScheduleScreen() {
             </Text>
           </View>
         )}
+        {/* Redesign E-H01 (rule 27): the button ends the content, no footer panel. */}
+        {selling ? (
+          <View style={styles.end}>
+            <PrimaryButton
+              label="Reservar para una clienta"
+              onPress={() => navigation.navigate("ClientsTab", { screen: "ClientSearch" })}
+              testID="schedule-book-for-client"
+            />
+          </View>
+        ) : null}
       </ScrollView>
-      {selling ? (
-        <TabFooter>
-          <PrimaryButton
-            label="Reservar para una clienta"
-            onPress={() => navigation.navigate("ClientsTab", { screen: "ClientSearch" })}
-            testID="schedule-book-for-client"
-          />
-        </TabFooter>
-      ) : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  end: { marginTop: spacing.xs },
   branch: { paddingHorizontal: spacing.xs },
   note: { textAlign: "center" },
   // Board H02: the read-only line rides its own white card.
   noteCard: { ...surfaces.card, paddingHorizontal: spacing.mdLg, paddingVertical: spacing.smLg },
   screen: { paddingHorizontal: spacing.lg },
   // Boards H01–H02: the week (and the Branch) in one white card.
-  week: { ...surfaces.card, gap: spacing.smLg, padding: spacing.md },
+  // Redesign E-H01: the day tiles stand on the ground, with no card around them.
+  week: { gap: spacing.smLg },
 });

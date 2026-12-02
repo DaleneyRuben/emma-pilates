@@ -72,7 +72,8 @@ describe("The Staff screens' top bar", () => {
     async (_id, Component, params, title) => {
       const screen = await renderScreen(Component, params);
 
-      expect(screen.getByTestId("back-bar")).toHaveProp("accessibilityLabel", "Volver");
+      // Redesign (rule 1): «Volver», or «Volver a …» where the screen names its way back.
+      expect(screen.getByTestId("back-bar").props.accessibilityLabel).toMatch(/^Volver( a .+)?$/);
       expect(screen.getAllByLabelText(title)).toHaveLength(1);
       expect(screen.queryByTestId("screen-top-bar")).toBeNull();
     },

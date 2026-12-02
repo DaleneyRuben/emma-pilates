@@ -97,6 +97,11 @@ describe("Fallas de equipos for the Coordinator", () => {
     expect(screen.getByText("Lo que escribió")).toBeOnTheScreen();
     expect(screen.getByText("Daniela Ortiz")).toBeOnTheScreen();
 
+    // Redesign E-H07 (rules 1 and 27): back to the list by name; the actions end the content.
+    expect(screen.getByRole("button", { name: "Volver a Fallas de equipos" })).toBeOnTheScreen();
+    expect(
+      within(screen.getByTestId("fault-actions")).getByRole("button", { name: "Marcar resuelta" }),
+    ).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Marcar resuelta" }));
     expect(await screen.findByText("¿Marcar resuelta la falla del Reformer 2?")).toBeOnTheScreen();
     expect(

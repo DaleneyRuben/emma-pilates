@@ -23,7 +23,7 @@ import { ScrollView, StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
-import { bodyScroll, FooterPanel, taskEdges } from "../ui/card-pieces";
+import { bodyScroll } from "../ui/card-pieces";
 import { faultOf, faultTitle, resolveNote } from "./fault-copy";
 
 type FaultNavigation = {
@@ -86,8 +86,9 @@ export function EquipmentFaultScreen({
   };
 
   return (
-    <Screen edges={taskEdges} style={[styles.screen, bodyScroll.taskScreen]}>
+    <Screen style={styles.screen}>
       <BackBar
+        back="Fallas de equipos"
         onBack={() => navigation.goBack()}
         subtitle={`Falla abierta · ${branchName}`}
         title={title}
@@ -124,14 +125,15 @@ export function EquipmentFaultScreen({
             </InlineError>
           </View>
         ) : null}
+        {/* Redesign (rule 27): the actions end the content, no footer panel. */}
+        <View style={bodyScroll.end} testID="fault-actions">
+          <PrimaryButton
+            label="Marcar resuelta"
+            onPress={() => setAsking(true)}
+            testID="fault-resolve"
+          />
+        </View>
       </ScrollView>
-      <FooterPanel>
-        <PrimaryButton
-          label="Marcar resuelta"
-          onPress={() => setAsking(true)}
-          testID="fault-resolve"
-        />
-      </FooterPanel>
       <ConfirmationSheet
         busy={busy}
         confirmLabel="Sí, marcar resuelta"

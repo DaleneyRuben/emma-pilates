@@ -66,7 +66,8 @@ describe("Ficha de la clienta, pick E4 A", () => {
     expect(block).toHaveStyle({ backgroundColor: brand.rosaProfundo });
     const inside = within(block);
     expect(inside.getByText("Paquete de 8 clases")).toBeOnTheScreen();
-    expect(inside.getByText("Activa")).toBeOnTheScreen();
+    // Redesign E-C08: the state is a white label on the plan's main card.
+    expect(inside.getByText("Activa")).toHaveStyle({ color: "#93615D" });
     expect(inside.getByText("5")).toBeOnTheScreen();
     expect(inside.getByText("clases disponibles")).toBeOnTheScreen();
     expect(inside.getByText("5 de 8 del plan · vence el lun 12 oct")).toBeOnTheScreen();
@@ -80,6 +81,8 @@ describe("Ficha de la clienta, pick E4 A", () => {
     expect(actions.getByRole("button", { name: "Registrar pago" })).toBeEnabled();
     const rows = within(screen.getByTestId("client-overview-rows"));
     expect(rows.getByRole("button", { name: /^Reservas, / })).toBeOnTheScreen();
+    // Redesign E-C08: each record row has its icon on a rosa 100 disc.
+    expect(rows.getAllByTestId("plain-row-disc", { includeHiddenElements: true })).toHaveLength(2);
     expect(rows.getByRole("button", { name: "Historial de clases" })).toBeOnTheScreen();
     expect(rows.queryByRole("button", { name: "Registrar pago" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Escribir por WhatsApp" })).toBeNull();

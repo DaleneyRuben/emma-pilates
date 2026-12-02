@@ -26,7 +26,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
-import { bodyScroll, CardLabel, FooterPanel, taskEdges } from "../ui/card-pieces";
+import { bodyScroll, CardLabel } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
 import { AssistantApiError, createAssistantApi } from "./assistant-api";
 import { BackBar } from "../ui/back-bar";
@@ -114,13 +114,15 @@ export function AssistantRescheduleScreen({
   const options = alternatives.data ?? [];
   const offered = !alternatives.isPending && !alternatives.isError && options.length > 0;
 
-  // E-R12: the band and the white footer stay put; the choice scrolls between.
+  // E-R12: the band stays put; the choice and its button scroll under it.
   return (
-    <Screen
-      edges={offered ? taskEdges : undefined}
-      style={[styles.screen, offered && bodyScroll.taskScreen]}
-    >
-      <BackBar onBack={() => navigation.goBack()} title="Reprogramar clase" />
+    <Screen style={styles.screen}>
+      {/* Redesign E-R12 (rule 1): back to her bookings, «Reservas de …». */}
+      <BackBar
+        back={clientName.trim() === "" ? undefined : `Reservas de ${clientName.split(" ")[0]}`}
+        onBack={() => navigation.goBack()}
+        title="Reprogramar clase"
+      />
       <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
         <ClientBanner
           action="Viendo reservas de"
@@ -166,18 +168,19 @@ export function AssistantRescheduleScreen({
             <InlineError>{failure}</InlineError>
           </View>
         ) : null}
+        {/* Redesign (rule 27): the actions end the content, no footer panel. */}
+        {offered ? (
+          <View style={bodyScroll.end} testID="reschedule-actions">
+            {failure !== null ? <InlineError style={styles.failure}>{failure}</InlineError> : null}
+            <PrimaryButton
+              busy={submitting}
+              disabled={selectedId === null}
+              label="Confirmar cambio"
+              onPress={() => void confirm()}
+            />
+          </View>
+        ) : null}
       </ScrollView>
-      {offered ? (
-        <FooterPanel>
-          {failure !== null ? <InlineError style={styles.failure}>{failure}</InlineError> : null}
-          <PrimaryButton
-            busy={submitting}
-            disabled={selectedId === null}
-            label="Confirmar cambio"
-            onPress={() => void confirm()}
-          />
-        </FooterPanel>
-      ) : null}
     </Screen>
   );
 }

@@ -182,11 +182,12 @@ export function PendingInvitationCard({
       >
         {showReopened ? (
           <SoftNote
+            onCard
             icon="check"
             message={`${firstName(clientName)} ya estaba pendiente de activación. Le enviamos un enlace nuevo y conservamos sus datos.`}
           />
         ) : null}
-        {notice !== null ? <SoftNote icon="check" message={notice} /> : null}
+        {notice !== null ? <SoftNote icon="check" message={notice} onCard /> : null}
         {failure !== null ? (
           <View accessibilityLabel={failure} accessibilityRole="alert">
             <NoticeRow message={failure} />
