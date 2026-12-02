@@ -162,6 +162,13 @@ export function AdministratorHomeScreen({
                   en total
                 </Text>
               </View>
+              {/* E47 (redesign E-D01): the way in says itself, «Revisar ›» bottom right. */}
+              <View style={styles.review}>
+                <Text tone="onDark" variant="boton-chico">
+                  Revisar
+                </Text>
+                <Chevron size={16} strokeWidth={1.7} tone="onDark" />
+              </View>
             </EmphasisCard>
           </Pressable>
         )}
@@ -212,7 +219,9 @@ export function AdministratorHomeScreen({
           style={({ pressed }) => [styles.row, pressed && styles.pressed]}
           testID="pending-payments-invoices"
         >
-          <Glyph color={colors.text} name="document" size={22} strokeWidth={1.7} />
+          <View style={styles.disc}>
+            <Glyph color={colors.text} name="document" size={18} strokeWidth={1.7} />
+          </View>
           <Text style={styles.rowLabel} variant="titulo-fila">
             Facturas por subir
           </Text>
@@ -229,6 +238,14 @@ export function AdministratorHomeScreen({
 }
 
 const styles = StyleSheet.create({
+  disc: {
+    alignItems: "center",
+    backgroundColor: colors.hairline,
+    borderRadius: 18,
+    height: 36,
+    justifyContent: "center",
+    width: 36,
+  },
   grid: { flexDirection: "row", gap: spacing.smLg },
   pressed: { opacity: 0.85 },
   row: {
@@ -240,6 +257,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
   },
   rowLabel: { flex: 1 },
+  review: {
+    alignItems: "center",
+    alignSelf: "flex-end",
+    flexDirection: "row",
+    gap: spacing.xxs,
+    minHeight: 32,
+  },
   rowPill: { alignSelf: "center" },
   screen: { paddingHorizontal: spacing.lg },
   totalLine: { alignItems: "baseline", flexDirection: "row", flexWrap: "wrap", gap: spacing.smLg },
