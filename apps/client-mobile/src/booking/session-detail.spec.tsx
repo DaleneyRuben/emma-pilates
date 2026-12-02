@@ -51,7 +51,7 @@ describe("Client Session detail", () => {
     // Walkthrough n.º 27: the limit names its day.
     expect(facts.getByText("Cancelas gratis hasta")).toBeOnTheScreen();
     expect(screen.getByText(/^75 minutos · termina /)).toBeOnTheScreen();
-    expect(facts.getByText("3 de 12 libres")).toBeOnTheScreen();
+    expect(facts.getByText("3 lugares")).toBeOnTheScreen();
     expect(screen.getByText(classType.description)).toBeOnTheScreen();
     expect(screen.getByText("Usarás 1 de tus 5 clases.")).toBeOnTheScreen();
 

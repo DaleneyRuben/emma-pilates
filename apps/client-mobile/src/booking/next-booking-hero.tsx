@@ -15,7 +15,7 @@ import {
 import { Image, Pressable, StyleSheet, View } from "react-native";
 
 import { useBookingAction } from "./booking-card";
-import { freePlacesLabel } from "./free-places";
+import { placesWords } from "./session-row";
 import { classDayWord } from "./next-class-hero";
 
 /**
@@ -47,7 +47,10 @@ export function NextBookingHero({
   const places =
     item.capacity === undefined || item.bookedCount === undefined
       ? undefined
-      : freePlacesLabel(item.capacity - item.bookedCount, item.capacity);
+      : // Kit C05: only the last place or a full class is worth a label.
+        item.capacity - item.bookedCount <= 1
+        ? placesWords(item.capacity - item.bookedCount)
+        : undefined;
   const label = [
     [eyebrow, title, places, detail, freeUntil].filter(Boolean).join(", "),
     attendees.length === 0 ? undefined : attendeesLabel(attendees.length),

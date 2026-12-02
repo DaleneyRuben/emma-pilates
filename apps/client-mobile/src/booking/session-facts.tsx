@@ -4,7 +4,7 @@ import { Fragment, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
-import { freePlacesLabel } from "./free-places";
+import { placesWords } from "./session-row";
 
 type Detail = {
   availableSeats: number;
@@ -17,9 +17,9 @@ type Detail = {
   trainerGender?: StaffGenderCode;
 };
 
-/** The places a Client sees: «5 de 8 libres», «Último lugar» or «Clase llena». */
-function placesLabel(availableSeats: number, capacity: number, full: boolean) {
-  return freePlacesLabel(full ? 0 : availableSeats, capacity);
+/** The places a Client sees (owner decisions 3 and 6, C04): «5 lugares», «1 lugar» or «Llena». */
+function placesLabel(availableSeats: number, _capacity: number, full: boolean) {
+  return placesWords(full ? 0 : availableSeats);
 }
 
 type Fact = { key: string; label: string; value?: ReactNode };

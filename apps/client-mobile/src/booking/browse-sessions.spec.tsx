@@ -249,7 +249,7 @@ describe("Client Browse Sessions", () => {
     await fireEvent.press(screen.getByRole("button", { name: /^Reformer Pilates \d/ }));
 
     await waitFor(() => {
-      expect(screen.getByText("3 de 12 libres")).toBeOnTheScreen();
+      expect(screen.getByText("3 lugares")).toBeOnTheScreen();
     });
     expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeOnTheScreen();
   });

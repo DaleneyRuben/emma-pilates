@@ -47,15 +47,15 @@ describe("Client Session detail layout", () => {
     expect(factValue(screen, "trainer").getByText("Emma Vargas")).toBeOnTheScreen();
     expect(factValue(screen, "trainer").getByText("EV")).toBeOnTheScreen();
     expect(factValue(screen, "branch").getByText("Centro")).toBeOnTheScreen();
-    expect(factValue(screen, "places").getByText("3 de 12 libres")).toBeOnTheScreen();
+    expect(factValue(screen, "places").getByText("3 lugares")).toBeOnTheScreen();
     const deadline = new Date(startsAt.getTime() - studioRules.cancellationWindowMinutes * 60_000);
     expect(factValue(screen, "cancel").getByText("Cancelas gratis hasta")).toBeOnTheScreen();
     expect(factValue(screen, "cancel").getByText(formatDateTime(deadline))).toBeOnTheScreen();
   });
 
   it.each([
-    [1, "Último lugar"],
-    [0, "Clase llena"],
+    [1, "1 lugar"],
+    [0, "Llena"],
   ])("says %i free places as «%s»", async (availableSeats, label) => {
     const { screen } = await openDetail({}, 5, availableSeats);
 
