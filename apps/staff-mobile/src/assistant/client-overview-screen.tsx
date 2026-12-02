@@ -251,15 +251,23 @@ export function ClientOverviewScreen({
           </>
         )}
         <PlainRowGroup testID="client-overview-rows">
+          {/* Redesign E-C08: each row's icon on a disc, the next booking under its title. */}
           <PlainRow
+            accessibilityLabel={
+              data.nextBooking
+                ? `Reservas, Próxima: ${formatDateTime(data.nextBooking.startsAt)}`
+                : "Reservas"
+            }
+            detail={
+              data.nextBooking ? `Próxima: ${formatDateTime(data.nextBooking.startsAt)}` : undefined
+            }
+            icon="calendar"
             label="Reservas"
             onPress={() => navigation.navigate("ClientBookings", context)}
             testID="client-overview-bookings"
-            value={
-              data.nextBooking ? `Próxima: ${formatDateTime(data.nextBooking.startsAt)}` : undefined
-            }
           />
           <PlainRow
+            icon="clock"
             label="Historial de clases"
             onPress={() => navigation.navigate("ClientHistory", context)}
             testID="client-overview-history"
