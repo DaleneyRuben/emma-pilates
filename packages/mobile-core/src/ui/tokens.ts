@@ -179,7 +179,14 @@ const cardBox = {
 export const surfaces = {
   card: cardBox,
   flatCard: cardBox,
-  emphasis: { backgroundColor: colors.emphasis, borderRadius: radii.hero, ...shadows.hero },
+  // The main card (rule 12): 600 under a soft gradient from #9C6864; the
+  // colour stays as the fallback where the gradient is not drawn.
+  emphasis: {
+    backgroundColor: colors.emphasis,
+    borderRadius: radii.hero,
+    ...shadows.hero,
+    experimental_backgroundImage: `linear-gradient(150deg, ${mainCardGradient.from} 0%, ${mainCardGradient.to} 60%)`,
+  },
   medio: { backgroundColor: colors.medio, borderRadius: radii.card },
   // A soft inset on white: 50 with a 1px 200 rule.
   soft: {

@@ -126,6 +126,7 @@ describe("Redesign surfaces (design/system/tokens.json «rediseno»)", () => {
       backgroundColor: "#93615D",
       borderRadius: 24,
       boxShadow: "0 10px 18px -14px rgba(147,97,93,0.9)",
+      experimental_backgroundImage: "linear-gradient(150deg, #9C6864 0%, #93615D 60%)",
     });
   });
 });
