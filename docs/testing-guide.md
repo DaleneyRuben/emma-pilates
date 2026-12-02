@@ -13208,3 +13208,45 @@ F. **Cards and states.** The main card (Mi plan, the staff profile, the
    list («Aún no tienes reservas», «Todavía no tienes pagos») stands on the
    ground with its icon on a white disc and a serif title. A disabled button
    is white with a dashed outline and its reason under it.
+
+## Test 215: the client's access, Inicio and Perfil in the redesign (PR 2 of 7)
+
+Boards C01a, C01b, C01b2b, C20, 01Tb, C02, C02p, C02b, C02c, C02d, C02f, 02T,
+C18, 18T, C19 and C22. Run the client app against the local API with the Test
+5A fixtures on the iPhone 16 Pro, the iPad Pro 11 and the Android emulator.
+JavaScript only.
+
+A. **Sign-in (C01a).** The logo stands on the ground with its blobs and the
+   branch; the form is a white sheet at the foot. Tap **Iniciar sesión** with
+   nothing typed: each field turns brick red with an alert icon and its
+   sentence, without a leading «!». On the iPad the sheet is 560 pt wide on
+   the same ground.
+B. **Crea tu cuenta (C01b).** The fields stand on the ground, not in a card,
+   under «‹ Iniciar sesión». Make the server refuse with too many requests:
+   the form scrolls back to the top to show the wait notice (E2).
+C. **Recuperar contraseña (C20).** «‹ Iniciar sesión» above the title. A
+   failed send says so with the alert icon (E31).
+D. **Inicio (C02).** As Lucía with a booked class: the date, the bell and the
+   avatar; the next class as the main card with the hour and class, the
+   branch and trainer, the class drawing, «Hoy», «Mañana» or «En N días» and
+   **Ver mi reserva**, and nobody else's initials (owner decision 1). Then
+   **Reservar otra clase**, the promotions strip («Promoción · 1 de 2», the
+   next card peeking, nothing to tap), the plan card with its ring («4 de 8»)
+   and «Accesos rápidos». While it loads, Rubor blocks in that shape.
+E. **Notices (C02b–C02f).** Without a plan, with a payment in review, with a
+   rejected payment and as a guest: each notice is the main card with the
+   amount or price as a white label, and its action (Comprar un plan, Subir
+   otro comprobante, Reservar mi clase gratis) is the solid button under it.
+F. **Inicio on the iPad (02T).** The next class beside the plan and the
+   button; below, «Tus próximas clases» beside the shortcuts.
+G. **Perfil (C18, 18T).** The identity on the ground with **Editar**, the
+   plan card «Plan actual» with its ring, the groups, «N sin leer» as a dark
+   label on Notificaciones, the plank drawing top right. Editar perfil,
+   Cambiar contraseña, Cerrar mi cuenta and Envíanos tu opinión show
+   «‹ Perfil»; Notificaciones shows «‹ Inicio» or «‹ Perfil» by where she came
+   from.
+H. **Fixes.** A stored number that is not a mobile opens «Revisa tu celular»
+   without an error until she types or saves (E1). Save «Cambiar contraseña»
+   empty: «Escribe tu contraseña actual.» and «Repite la contraseña nueva.»
+   (E20). A failed resend or cancel of an email change shows as an error with
+   its icon (E21).
