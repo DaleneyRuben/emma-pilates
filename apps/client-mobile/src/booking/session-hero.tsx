@@ -1,13 +1,15 @@
 import {
-  EmphasisCard,
+  classFigureWhite,
+  colors,
   formatSessionDate,
   formatSessionMinutes,
   formatStartTime,
+  Glyph,
   spacing,
   surfaces,
   Text,
 } from "@pilates/mobile-core";
-import { StyleSheet, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 
 type HeroDetail = {
   classType: { name: string };
@@ -15,41 +17,91 @@ type HeroDetail = {
   startsAt: string;
 };
 
+function capitalized(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 /**
- * C4 A's block: the day as its eyebrow, «08:00 · Mat Pilates» as its title
- * (the screen's one heading, so the header above is only the arrow) and the
- * minutes with the end. `quiet` draws the same on a white card, for a day she
- * cannot book (FIX-082, frozen-plan option B; C04j).
+ * The class detail's top (redesign C04, kit heroBig): the day as its white
+ * label, the hour first and large (rule 21), the class (the screen's one
+ * heading, so the header above is only the way back), the minutes with the
+ * end and the class drawing. `quiet` draws it on a white card for a day she
+ * cannot book (FIX-082; C04j).
  */
 export function SessionHero({ detail, quiet = false }: { detail: HeroDetail; quiet?: boolean }) {
-  const title = `${formatStartTime(detail.startsAt)} · ${detail.classType.name}`;
+  const hour = formatStartTime(detail.startsAt);
+  const day = capitalized(formatSessionDate(detail.startsAt));
   const note = `${formatSessionMinutes(detail.startsAt, detail.endsAt)} · termina ${formatStartTime(detail.endsAt)}`;
   if (quiet) {
     return (
       <View style={styles.quietHero} testID="session-hero">
-        <Text variant="etiqueta">{formatSessionDate(detail.startsAt)}</Text>
-        <Text accessibilityRole="header" variant="titulo-bloque">
-          {title}
+        <Text variant="etiqueta">{day}</Text>
+        <Text accessibilityRole="header" variant="titulo-seccion">
+          {`${hour} · ${detail.classType.name}`}
         </Text>
-        <Text variant="cuerpo">{note}</Text>
+        <View style={styles.line}>
+          <Glyph color={colors.text} name="clock" size={16} strokeWidth={1.7} />
+          <Text variant="compacto">{note}</Text>
+        </View>
       </View>
     );
   }
   return (
-    <EmphasisCard eyebrow={formatSessionDate(detail.startsAt)} testID="session-hero">
-      <View style={styles.lines}>
-        <Text accessibilityRole="header" tone="onDark" variant="titulo-bloque">
-          {title}
-        </Text>
-        <Text tone="onDark" variant="cuerpo">
+    <View style={styles.hero} testID="session-hero">
+      <Image
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        resizeMode="contain"
+        source={classFigureWhite(detail.classType.name)}
+        style={styles.figure}
+      />
+      <View style={styles.pill}>
+        <Text variant="pastilla">{day}</Text>
+      </View>
+      <Text style={styles.hour} tone="onDark" variant="hora-grande">
+        {hour}
+      </Text>
+      <Text
+        accessibilityLabel={`${hour} · ${detail.classType.name}`}
+        accessibilityRole="header"
+        tone="onDark"
+        variant="titulo-seccion"
+      >
+        {detail.classType.name}
+      </Text>
+      <View style={styles.line}>
+        <Glyph color={colors.onEmphasis} name="clock" size={16} strokeWidth={1.7} />
+        <Text tone="onDark" variant="compacto">
           {note}
         </Text>
       </View>
-    </EmphasisCard>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  lines: { gap: spacing.smd },
-  quietHero: { ...surfaces.card, gap: spacing.smd, padding: spacing.xlSm },
+  figure: { height: 110, opacity: 0.9, position: "absolute", right: -12, top: 14, width: 150 },
+  hero: {
+    ...surfaces.emphasis,
+    gap: 5,
+    overflow: "hidden",
+    paddingHorizontal: spacing.xlSm,
+    paddingVertical: spacing.mdLg,
+  },
+  hour: { marginTop: spacing.smd },
+  line: { alignItems: "center", flexDirection: "row", gap: spacing.smd },
+  pill: {
+    alignSelf: "flex-start",
+    backgroundColor: colors.card,
+    borderRadius: 8,
+    height: 24,
+    justifyContent: "center",
+    paddingHorizontal: spacing.sm,
+  },
+  quietHero: {
+    ...surfaces.card,
+    gap: spacing.smd,
+    paddingHorizontal: 18,
+    paddingVertical: spacing.lg,
+  },
 });
