@@ -35,6 +35,7 @@ import {
   SectionTitle,
   ClassList,
   TabletColumns,
+  isInsideCancellationWindow,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
@@ -195,7 +196,12 @@ export function BookingsScreen({
   );
 
   const later = items.filter((item) => item !== next);
-  const laterBookings = later.filter((item) => item.kind === "booking");
+  // Review: inside the window a following booking keeps its card and its
+  // «Reprogramar», which the class detail does not offer.
+  const insideWindow = (item: (typeof items)[number]) =>
+    studioRules?.cancellationWindowMinutes !== undefined &&
+    isInsideCancellationWindow(item.startsAt, new Date(), studioRules.cancellationWindowMinutes);
+  const laterBookings = later.filter((item) => item.kind === "booking" && !insideWindow(item));
   const upcomingView = upcoming.isPending ? (
     <LoadingState label="Cargando reservas" />
   ) : upcoming.isError || upcoming.data.status !== 200 ? (
@@ -266,20 +272,23 @@ export function BookingsScreen({
       {/* Redesign 05T (decision 6): on a tablet Próximas and Historial stand
           side by side, without the selector. */}
       {wide ? (
-        <TabletColumns
-          left={
-            <>
-              <SectionTitle>Próximas</SectionTitle>
-              {upcomingView}
-            </>
-          }
-          right={
-            <>
-              <SectionTitle>Historial</SectionTitle>
-              <ClassHistoryTab />
-            </>
-          }
-        />
+        // Review: the two columns scroll together, so a long list stays reachable.
+        <ScrollView contentContainerStyle={styles.wideColumns} testID="bookings-columns">
+          <TabletColumns
+            left={
+              <>
+                <SectionTitle>Próximas</SectionTitle>
+                {upcomingView}
+              </>
+            }
+            right={
+              <>
+                <SectionTitle>Historial</SectionTitle>
+                <ClassHistoryTab />
+              </>
+            }
+          />
+        </ScrollView>
       ) : tab === "history" ? (
         <ClassHistoryTab />
       ) : (
@@ -357,6 +366,7 @@ export function BookingsScreen({
 }
 
 const styles = StyleSheet.create({
+  wideColumns: { paddingBottom: spacing.xxl },
   empty: { flexGrow: 1, paddingBottom: spacing.xxl },
   failure: { flex: 1 },
   failureBox: {

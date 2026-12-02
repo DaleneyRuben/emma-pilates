@@ -140,7 +140,7 @@ export function BookingCard({
 /**
  * A following booking on Mis reservas (redesign C05, owner decision 6): the
  * class drawing, the day and hour first, the class, the branch and trainer,
- * and a chevron that opens the class detail, where she cancels or reschedules.
+ * and a chevron that opens the class detail, where she cancels it; inside the window it keeps its card and «Reprogramar».
  */
 export function BookingRow({ item, onOpen }: { item: UpcomingBookingDto; onOpen: () => void }) {
   const day = boliviaCivilDate(new Date(item.startsAt));

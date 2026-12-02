@@ -1,4 +1,3 @@
-import { capacityLabel } from "@pilates/api-contracts";
 import {
   Chevron,
   ClassThumb,
@@ -13,12 +12,6 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { rowPlaces } from "./free-places";
 
 type Seats = { availableSeats: number; bookedCount: number; capacity: number };
-
-/** FIX-090: «9 de 12 lugares», the booked places of the class, or «Lleno». */
-export function seatsTag({ availableSeats, bookedCount, capacity }: Seats): string {
-  if (availableSeats === 0) return "Lleno";
-  return capacityLabel(bookedCount, capacity);
-}
 
 /** The row's places as words, for the row's spoken label (owner decision 3). */
 export function placesWords(availableSeats: number): string {
