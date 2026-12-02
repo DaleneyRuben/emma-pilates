@@ -90,26 +90,26 @@ const styles = StyleSheet.create({
   card: {
     ...surfaces.card,
     gap: spacing.sm,
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.md,
   },
   disc: {
     alignItems: "center",
-    backgroundColor: colors.surfaceSubtle,
+    backgroundColor: colors.hairline,
     borderRadius: 18,
     height: 36,
     justifyContent: "center",
     width: 36,
   },
-  // C17: «Editar» outlined in 600, 36 pt high, radius 12, 14 pt bold.
+  // Redesign C17: «Editar» outlined in 600, 44 pt high, radius 12, 14 pt bold.
   edit: {
     alignItems: "center",
     borderColor: colors.text,
     borderRadius: spacing.md,
     borderWidth: 1.5,
-    height: 36,
     justifyContent: "center",
-    paddingHorizontal: spacing.mdLg,
+    minHeight: 44,
+    paddingHorizontal: spacing.lg,
   },
   pressed: { opacity: 0.7 },
   row: { alignItems: "center", flexDirection: "row", gap: spacing.md },

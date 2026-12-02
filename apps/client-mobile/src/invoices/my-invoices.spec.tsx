@@ -101,7 +101,7 @@ describe("Mis facturas", () => {
     // C17 (Rosa Emma): each row's glyph sits on a 36 pt 50 disc.
     expect(
       screen.getAllByTestId("invoice-row-disc", { includeHiddenElements: true })[0],
-    ).toHaveStyle({ backgroundColor: "#FEF6F2", height: 36 });
+    ).toHaveStyle({ backgroundColor: "#F9E7DF", height: 36 });
 
     expect(
       await screen.findByRole("button", { name: /Paquete de 8 clases, jue 5 nov, Bs 502, Lista/ }),
