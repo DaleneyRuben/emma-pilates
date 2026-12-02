@@ -6,9 +6,11 @@ import {
   addCivilDays,
   boliviaCivilDate,
   BrandToast,
-  EmphasisCard,
   formatBolivianos,
+  type GlyphName,
+  illustrations,
   LoadingState,
+  MainCard,
   nextPlanStartWindowDays,
   PrimaryButton,
   QueryFailure,
@@ -153,9 +155,13 @@ export function SubscriptionScreen() {
                 <SubscriptionHero status={status} subscription={subscription} />
               ) : (
                 <View testID="subscription-guest-pass">
-                  <EmphasisCard
+                  {/* Redesign C12g: the guest pass as the main card, the white cobra on the right. */}
+                  <MainCard
+                    compact
                     eyebrow={guestPass.eyebrow}
-                    note={guestPass.note}
+                    figure={{ bottom: 4, right: -50, source: illustrations.cobraWhite, width: 170 }}
+                    lines={[{ icon: guestPassIcon(guestPass), text: guestPass.note }]}
+                    textWidth={250}
                     title={guestPass.title}
                   />
                 </View>
@@ -238,6 +244,12 @@ export function SubscriptionScreen() {
   );
 }
 
+/** Redesign C12g: a calendar for the free class, a clock once used, a check beside a paid plan (no info glyph in the set). */
+function guestPassIcon(copy: { eyebrow?: string; title: string }): GlyphName {
+  if (copy.eyebrow !== undefined) return "check";
+  return copy.title === "Clase de invitada usada" ? "clock" : "calendar";
+}
+
 function purchaseNote(fromCentavos: number | null | undefined): string {
   const pay = "Puedes pagar en el estudio o desde la app.";
   return fromCentavos === null || fromCentavos === undefined
@@ -246,7 +258,7 @@ function purchaseNote(fromCentavos: number | null | undefined): string {
 }
 
 const styles = StyleSheet.create({
-  content: { gap: spacing.md, paddingBottom: spacing.xl },
+  content: { gap: spacing.smLg, paddingBottom: spacing.xl },
   purchase: { ...surfaces.card, gap: spacing.md, padding: spacing.lg },
   renew: { ...surfaces.card, gap: spacing.smLg, padding: spacing.mdLg },
   renewNote: { textAlign: "center" },
