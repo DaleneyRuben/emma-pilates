@@ -22,8 +22,8 @@ import {
   Text,
   usePushNotifications,
   useStudioRules,
-  weeklyClassesLeftLine,
 } from "@pilates/mobile-core";
+import { weekNoticeLine } from "./browse-week-notice";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
@@ -161,7 +161,8 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
   const classesLeftLine =
     frozenOnClassDay || capReached || detail.classesLeftThisWeek === 0
       ? null
-      : weeklyClassesLeftLine(detail.classesLeftThisWeek);
+      : // E5: a class in another week says «Esa semana…», as Reservar does.
+        weekNoticeLine(detail.classesLeftThisWeek, classDay, boliviaCivilDate(new Date()));
 
   const book = async () => {
     setSubmitting(true);
