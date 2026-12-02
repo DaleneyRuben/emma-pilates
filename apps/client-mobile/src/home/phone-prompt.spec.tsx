@@ -69,13 +69,16 @@ describe("Asking for a missing or invalid phone", () => {
     expect(screen.queryByText("Agrega tu celular")).toBeNull();
   });
 
-  it("asks her to check a number that is not a valid mobile", async () => {
+  // E1 (redesign-coverage, CP-A-37 and 38): the sheet opens without an error;
+  // the field says what is wrong once she saves or types.
+  it("asks her to check a number that is not a valid mobile, without an error on opening", async () => {
     const { saved, screen } = await openHome("7000004");
 
     expect(await screen.findByText("Revisa tu celular")).toBeOnTheScreen();
     expect(screen.getByTestId("phone-prompt-field")).toHaveProp("value", "7000004");
-    expect(screen.getByText("Ese número no parece un celular de Bolivia.")).toBeOnTheScreen();
+    expect(screen.queryByText("Ese número no parece un celular de Bolivia.")).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Guardar" }));
+    expect(screen.getByText("Ese número no parece un celular de Bolivia.")).toBeOnTheScreen();
     expect(saved).not.toHaveBeenCalled();
   });
 
