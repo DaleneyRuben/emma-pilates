@@ -11,6 +11,11 @@ export function ClientFeedbackScreen() {
   const [metadata] = useState(deviceFeedbackMetadata);
 
   return (
-    <FeedbackScreen fetcher={fetcher} metadata={metadata} onBack={() => navigation.goBack()} />
+    <FeedbackScreen
+      backLabel="Perfil"
+      fetcher={fetcher}
+      metadata={metadata}
+      onBack={() => navigation.goBack()}
+    />
   );
 }

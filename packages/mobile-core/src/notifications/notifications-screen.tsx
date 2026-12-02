@@ -43,6 +43,8 @@ export type NotificationsScreenProps = {
   emptySupport: string;
   fetcher: typeof globalThis.fetch;
   now?: () => Date;
+  /** The screen it returns to, beside the back disc (rule 1). */
+  backLabel?: string;
   onBack: () => void;
   onOpen?: (notification: NotificationDto) => void;
 };
@@ -78,6 +80,7 @@ export function NotificationsScreen({
   emptySupport,
   fetcher,
   now = () => new Date(),
+  backLabel,
   onBack,
   onOpen,
 }: NotificationsScreenProps) {
@@ -110,7 +113,13 @@ export function NotificationsScreen({
   const removal = useNotificationRemoval({ fetcher, onChanged: () => void invalidate() });
 
   const header = (action?: ReactNode) => (
-    <ScreenTopBar action={action} fullBleed onBack={onBack} title="Notificaciones" />
+    <ScreenTopBar
+      action={action}
+      backLabel={backLabel}
+      fullBleed
+      onBack={onBack}
+      title="Notificaciones"
+    />
   );
 
   if (notifications.isPending) {

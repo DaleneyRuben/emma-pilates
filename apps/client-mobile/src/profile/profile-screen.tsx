@@ -134,7 +134,8 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
   );
 
   return (
-    <Screen style={styles.screen}>
+    // Redesign C18: Perfil carries the plank drawing top right.
+    <Screen decoration="plank" style={styles.screen}>
       {header}
       <ScrollView contentContainerStyle={styles.content}>
         {/* 18T: on a tablet the identity, «Cerrar sesión» and the footer sit

@@ -202,7 +202,12 @@ export function EditProfileScreen() {
 
   const header = (
     <>
-      <ScreenTopBar fullBleed onBack={() => navigation.goBack()} title="Editar perfil" />
+      <ScreenTopBar
+        backLabel="Perfil"
+        fullBleed
+        onBack={() => navigation.goBack()}
+        title="Editar perfil"
+      />
     </>
   );
 

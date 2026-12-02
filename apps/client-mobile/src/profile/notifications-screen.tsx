@@ -1,5 +1,5 @@
 import { NotificationsScreen } from "@pilates/mobile-core";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useNavigationState } from "@react-navigation/native";
 
 import { useClientFetcher } from "../client-fetcher";
 import {
@@ -21,6 +21,11 @@ type NotificationsNavigation = {
 
 export function ClientNotificationsScreen() {
   const navigation = useNavigation<NotificationsNavigation>();
+  // Rule 1: the back control names where she came from, the Inicio bell or Perfil.
+  const backLabel = useNavigationState((state) => {
+    const previous = state?.routes[state.index - 1]?.name;
+    return previous === "Profile" ? "Perfil" : previous === "Home" ? "Inicio" : undefined;
+  });
   const fetcher = useClientFetcher();
 
   return (
@@ -37,6 +42,7 @@ export function ClientNotificationsScreen() {
       }}
       emptySupport="Aquí te avisaremos sobre tus clases, pagos y evaluaciones."
       fetcher={fetcher}
+      backLabel={backLabel}
       onBack={() => navigation.goBack()}
       onOpen={(notification) => {
         const route = clientNotificationDestination(notification.destinationType ?? null);
