@@ -66,7 +66,8 @@ describe("Ficha de la clienta, pick E4 A", () => {
     expect(block).toHaveStyle({ backgroundColor: brand.rosaProfundo });
     const inside = within(block);
     expect(inside.getByText("Paquete de 8 clases")).toBeOnTheScreen();
-    expect(inside.getByText("Activa")).toBeOnTheScreen();
+    // Redesign E-C08: the state is a white label on the plan's main card.
+    expect(inside.getByText("Activa")).toHaveStyle({ color: "#93615D" });
     expect(inside.getByText("5")).toBeOnTheScreen();
     expect(inside.getByText("clases disponibles")).toBeOnTheScreen();
     expect(inside.getByText("5 de 8 del plan · vence el lun 12 oct")).toBeOnTheScreen();

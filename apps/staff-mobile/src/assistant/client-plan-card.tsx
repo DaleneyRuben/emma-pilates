@@ -1,5 +1,5 @@
 import { formatListDate, type ClientOverviewDto } from "@pilates/api-contracts";
-import { colors, spacing, surfaces, Text } from "@pilates/mobile-core";
+import { colors, spacing, StatePill, surfaces, Text } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
 import { bookableClasses } from "./bookable-classes";
@@ -47,9 +47,8 @@ export function ClientPlanCard({
         <Text style={styles.plan} tone="onDark" variant="etiqueta">
           {subscription.planName}
         </Text>
-        <Text tone="onDark" variant="pastilla">
-          {active ? "Activa" : "Plan vencido"}
-        </Text>
+        {/* Redesign E-C08: the state as a white label on the main card. */}
+        <StatePill tone="white">{active ? "Activa" : "Plan vencido"}</StatePill>
       </View>
       <View style={styles.count}>
         <Text tone="onDark" variant="cifra-grande">
