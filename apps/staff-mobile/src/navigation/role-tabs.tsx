@@ -2,12 +2,7 @@ import {
   createTabStackScreenLayout,
   FloatingTabBar,
   popTabToRootOnPress,
-  TabBarButton,
   tabBarHidden,
-  TabLabel,
-  tabBarStyleFor,
-  tabBarItemStyle,
-  tabBarTints,
 } from "@pilates/mobile-core";
 import { type BottomTabBarProps, createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import {
@@ -17,8 +12,6 @@ import {
   type RouteProp,
 } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import { PixelRatio } from "react-native";
-import { initialWindowMetrics } from "react-native-safe-area-context";
 
 import { CancelClassScreen } from "../administrator/cancel-class-screen";
 import { CancelSessionScreen } from "../administrator/cancel-session-screen";
@@ -165,14 +158,6 @@ const equipmentFaultScreens = {
   EquipmentFault: EquipmentFaultScreen,
 };
 
-// The bar's height is its padded pill plus the device's bottom inset (the home
-// indicator), at the device's text size. Both apps are portrait only, so the
-// launch metrics hold, as they do for React Navigation's own bar height.
-const tabBarStyle = tabBarStyleFor(
-  initialWindowMetrics?.insets ?? { bottom: 0 },
-  PixelRatio.getFontScale(),
-);
-
 const tabOptions =
   (title: string, icon: StaffTabIconName, root: string) =>
   ({ route }: { route: RouteProp<ParamListBase> }) => ({
@@ -185,13 +170,9 @@ const tabOptions =
       ),
     // A drawn label gives the tab no name of its own.
     tabBarAccessibilityLabel: title,
-    // Core's label: `pastilla`, white on the open tab's pill, never shrunk.
-    tabBarLabel: ({ focused }: { focused: boolean }) => (
-      <TabLabel focused={focused}>{title}</TabLabel>
-    ),
     tabBarStyle: tabBarHidden(taskRoutes, getFocusedRouteNameFromRoute(route), root)
       ? { display: "none" as const }
-      : tabBarStyle,
+      : undefined,
     title,
   });
 
@@ -224,14 +205,7 @@ const tabConfig = {
   screenListeners: popTabToRootOnPress,
   // Redesign (rule 5): the floating capsule, 460 pt and centred on a tablet.
   tabBar: (props: BottomTabBarProps) => <FloatingTabBar {...props} />,
-  screenOptions: {
-    headerShown: false,
-    // Rosa Emma: the open tab is a 600 pill with white icon and label.
-    ...tabBarTints,
-    tabBarButton: TabBarButton,
-    tabBarItemStyle,
-    tabBarLabelPosition: "below-icon",
-  },
+  screenOptions: { headerShown: false },
 } as const;
 
 export const roleNavigation: Record<StaffRole, ReturnType<typeof createStaticNavigation>> = {

@@ -24,7 +24,7 @@ describe("The Client tabs", () => {
     await waitFor(() => {
       expect(screen.getByText("Reserva confirmada")).toBeOnTheScreen();
     });
-    await fireEvent.press(screen.getByRole("tab", { name: /Reservar, tab/ }));
+    await fireEvent.press(screen.getByRole("tab", { name: /^Reservar$/ }));
 
     await waitFor(() => {
       expect(screen.getByRole("button", { name: /^Reformer Pilates \d/ })).toBeOnTheScreen();

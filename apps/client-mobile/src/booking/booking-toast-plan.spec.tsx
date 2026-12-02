@@ -100,11 +100,10 @@ async function bookOnThePlanBoughtOverAGuestPass() {
   });
   const screen = await render(<App runtime={createClientRuntime(fetcher)} />);
 
-  await waitFor(
-    () => expect(screen.getByRole("tab", { name: /Reservar, tab/ })).toBeOnTheScreen(),
-    { timeout: 10_000 },
-  );
-  await fireEvent.press(screen.getByRole("tab", { name: /Reservar, tab/ }));
+  await waitFor(() => expect(screen.getByRole("tab", { name: /^Reservar$/ })).toBeOnTheScreen(), {
+    timeout: 10_000,
+  });
+  await fireEvent.press(screen.getByRole("tab", { name: /^Reservar$/ }));
   await waitFor(() => expect(screen.getByTestId(`browse-day-${tomorrow}`)).toBeOnTheScreen());
   await fireEvent.press(screen.getByTestId(`browse-day-${tomorrow}`));
   await fireEvent.press(await screen.findByRole("button", { name: /^Mat Pilates \d/ }));

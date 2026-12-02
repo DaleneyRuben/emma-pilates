@@ -75,11 +75,11 @@ async function openMyBookings(routes: Parameters<typeof routeFetcher>[0]) {
 
   await waitFor(
     () => {
-      expect(screen.getByRole("tab", { name: /Mis reservas, tab/ })).toBeOnTheScreen();
+      expect(screen.getByRole("tab", { name: /^Mis reservas$/ })).toBeOnTheScreen();
     },
     { timeout: 10_000 },
   );
-  await fireEvent.press(screen.getByRole("tab", { name: /Mis reservas, tab/ }));
+  await fireEvent.press(screen.getByRole("tab", { name: /^Mis reservas$/ }));
   await waitFor(
     () => {
       expect(screen.getByRole("header", { name: "Mis reservas" })).toBeOnTheScreen();
@@ -112,7 +112,7 @@ describe("Client My Bookings", () => {
     expect(screen.queryByRole("button", { name: "Ver historial" })).toBeNull();
     expect(screen.getByRole("tab", { name: "Próximas" })).toBeSelected();
     expect(screen.getByRole("tab", { name: "Historial" })).toBeOnTheScreen();
-    expect(screen.getByLabelText("Mis reservas")).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Mis reservas" })).toBeOnTheScreen();
   });
 
   it("shows an empty state that leads to booking", async () => {
@@ -126,7 +126,7 @@ describe("Client My Bookings", () => {
 
     // FIX-090: the screen's title is its tab's label.
     await waitFor(() => {
-      expect(screen.getByLabelText("Reservar")).toHaveTextContent("Reservar");
+      expect(screen.getByRole("header", { name: "Reservar" })).toHaveTextContent("Reservar");
     });
   });
 

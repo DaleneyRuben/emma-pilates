@@ -88,7 +88,7 @@ describe("ScreenHeader", () => {
       width: 36,
     });
     expect(screen.getByText("Perfil")).toHaveStyle(textVariants["compacto-600"]);
-    expect(screen.getByRole("button", { name: "Volver" })).toHaveStyle({ minHeight: 44 });
+    expect(screen.getByRole("button", { name: "Volver a Perfil" })).toHaveStyle({ minHeight: 44 });
   });
 
   it("reaches past a padded Screen's padding and top safe area to its edges", async () => {

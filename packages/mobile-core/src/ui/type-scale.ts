@@ -43,8 +43,6 @@ const underline = { textDecorationLine: "underline" as const };
 
 export const textVariants = {
   "titulo-pagina": face(typeFaces.serif, 30, 1.1),
-  /** The page title in a tablet's header band (follow-up 289). */
-  "titulo-pagina-tablet": face(typeFaces.serif, 36, 1.1),
   /** Redesign (option 3): the hour, the first thing read on a class or booking. */
   "hora-grande": { ...face(typeFaces.serif, 48, 1), ...tabular },
   "titulo-seccion": face(typeFaces.serif, 24, 1.15),
@@ -93,7 +91,6 @@ export type TextVariant = keyof typeof textVariants;
  */
 export const largeTextVariants: readonly TextVariant[] = [
   "titulo-pagina",
-  "titulo-pagina-tablet",
   "hora-grande",
   "titulo-seccion",
   "titulo-bloque",

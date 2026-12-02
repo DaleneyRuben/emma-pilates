@@ -84,8 +84,8 @@ describe("«Volver al inicio» on a payment opened from a notification", () => {
       expect(screen.getByRole("button", { name: /^Notificaciones/ })).toBeOnTheScreen(),
     );
     expect(mentionsPopToTop(errors.mock.calls)).toBe(false);
-    await fireEvent.press(screen.getByLabelText(/^Perfil, tab/));
-    await waitFor(() => expect(screen.getByLabelText("Perfil")).toBeOnTheScreen());
+    await fireEvent.press(screen.getByRole("tab", { name: "Perfil" }));
+    await waitFor(() => expect(screen.getByRole("header", { name: "Perfil" })).toBeOnTheScreen());
     expect(screen.queryByRole("button", { name: "Volver al inicio" })).toBeNull();
   });
 });

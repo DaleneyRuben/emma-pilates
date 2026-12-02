@@ -82,7 +82,7 @@ export function ScreenHeader({
   /** @deprecated The band always pads itself. */
   inset?: boolean;
   onBack?: () => void;
-  /** One line under the title, on a white capsule. */
+  /** One line under the title, in `compacto`. */
   subtitle?: string;
   /** On a tablet page, the centred width the band's content keeps (02T: 720). */
   tabletWidth?: TabletColumnWidth;
@@ -105,7 +105,7 @@ export function ScreenHeader({
   const backButton =
     onBack === undefined ? null : (
       <Pressable
-        accessibilityLabel="Volver"
+        accessibilityLabel={backLabel === undefined ? "Volver" : `Volver a ${backLabel}`}
         accessibilityRole="button"
         hitSlop={spacing.xs}
         onPress={onBack}
@@ -125,7 +125,9 @@ export function ScreenHeader({
       {showRow ? (
         <View style={styles.row}>
           {backButton}
-          {action === undefined ? null : <View style={styles.action}>{action}</View>}
+          {action === undefined ? null : (
+            <View style={[styles.action, styles.actionCapsule]}>{action}</View>
+          )}
         </View>
       ) : null}
       {eyebrow === undefined ? null : (
@@ -184,6 +186,14 @@ export function ScreenHeader({
 
 const styles = StyleSheet.create({
   action: { flexShrink: 0, marginLeft: "auto" },
+  // The top-right corner holds the ground's darkest blob: an action there
+  // stands on a white capsule so its small text keeps AA contrast.
+  actionCapsule: {
+    ...shadows.disc,
+    backgroundColor: colors.card,
+    borderRadius: radii.pill,
+    paddingHorizontal: spacing.sm,
+  },
   back: {
     alignItems: "center",
     alignSelf: "flex-start",

@@ -13,7 +13,6 @@ describe("the Rosa Emma type scale", () => {
   it("holds exactly the approved styles and variants", () => {
     expect(textVariants).toEqual({
       "titulo-pagina": { fontFamily: serif, fontSize: 30, lineHeight: 33 },
-      "titulo-pagina-tablet": { fontFamily: serif, fontSize: 36, lineHeight: 40 },
       // Redesign (option 3): the hour read first on a class or a booking.
       "hora-grande": {
         fontFamily: serif,
@@ -83,7 +82,6 @@ describe("the Rosa Emma type scale", () => {
   it("allows only titles, figures and destacado on 100, 200 or 500", () => {
     expect(largeTextVariants).toEqual([
       "titulo-pagina",
-      "titulo-pagina-tablet",
       "hora-grande",
       "titulo-seccion",
       "titulo-bloque",

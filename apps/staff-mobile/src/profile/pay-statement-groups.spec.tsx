@@ -111,7 +111,7 @@ describe("Staff statement by concept", () => {
     expect(group.getByText("Achumani")).toBeOnTheScreen();
     expect(group.getAllByText("Bs 25")).toHaveLength(3);
 
-    await fireEvent.press(screen.getByRole("button", { name: "Volver" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Volver/ }));
     await waitFor(() => expect(screen.getByTestId("pay-statement")).toBeOnTheScreen());
   });
 
@@ -127,7 +127,7 @@ describe("Staff statement by concept", () => {
     expect(commissions.getByText("Plan 30 días · 10 % de Bs 450")).toBeOnTheScreen();
     expect(commissions.getByText("Bs 79,90")).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Volver" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Volver/ }));
     await fireEvent.press(
       await waitFor(() => screen.getByRole("button", { name: /^Clases dictadas,/ })),
     );

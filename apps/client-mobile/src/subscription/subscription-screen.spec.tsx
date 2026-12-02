@@ -193,9 +193,9 @@ describe("Refreshed Mi plan (Client 12)", () => {
     });
     const screen = await render(<App runtime={createClientRuntime(fetcher)} />);
     await waitFor(() => {
-      expect(screen.getByRole("tab", { name: /^Perfil, .*tab/ })).toBeOnTheScreen();
+      expect(screen.getByRole("tab", { name: "Perfil" })).toBeOnTheScreen();
     });
-    await fireEvent.press(screen.getByRole("tab", { name: /^Perfil, .*tab/ }));
+    await fireEvent.press(screen.getByRole("tab", { name: "Perfil" }));
     await waitFor(() => {
       expect(screen.getByRole("button", { name: /^Plan actual/ })).toBeOnTheScreen();
     });

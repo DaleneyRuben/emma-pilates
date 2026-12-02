@@ -124,11 +124,11 @@ describe("Client copy from the Studio Settings", () => {
 
     await waitFor(
       () => {
-        expect(screen.getByRole("tab", { name: /Mis reservas, tab/ })).toBeOnTheScreen();
+        expect(screen.getByRole("tab", { name: /^Mis reservas$/ })).toBeOnTheScreen();
       },
       { timeout: 10_000 },
     );
-    await fireEvent.press(screen.getByRole("tab", { name: /Mis reservas, tab/ }));
+    await fireEvent.press(screen.getByRole("tab", { name: /^Mis reservas$/ }));
 
     await waitFor(() => {
       expect(screen.getByText(/ · faltan menos de 30 h$/)).toBeOnTheScreen();

@@ -39,7 +39,7 @@ describe("Client unread badges", () => {
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "Notificaciones, 2 sin leer" })).toBeOnTheScreen();
     });
-    expect(screen.getByRole("tab", { name: /^Perfil, tab/ })).toBeOnTheScreen();
+    expect(screen.getByRole("tab", { name: /^Perfil$/ })).toBeOnTheScreen();
     expect(
       screen.queryByTestId("profile-tab-badge", { includeHiddenElements: true }),
     ).not.toBeOnTheScreen();
@@ -78,13 +78,13 @@ describe("Client unread badges", () => {
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "Volver" })).toBeOnTheScreen();
     });
-    expect(screen.getByRole("tab", { name: /^Reservar, tab/ })).toBeOnTheScreen();
+    expect(screen.getByRole("tab", { name: /^Reservar$/ })).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Volver" }));
-    await fireEvent.press(await screen.findByRole("tab", { name: /^Perfil, tab/ }));
+    await fireEvent.press(await screen.findByRole("tab", { name: /^Perfil$/ }));
     await fireEvent.press(await screen.findByRole("button", { name: "Editar" }));
     await waitFor(() => {
-      expect(screen.queryByRole("tab", { name: /^Reservar, tab/ })).toBeNull();
+      expect(screen.queryByRole("tab", { name: /^Reservar$/ })).toBeNull();
     });
   });
 

@@ -87,11 +87,10 @@ describe("Client Plans with a payment in review or rejected", () => {
       "/api/v1/payments/current": () => jsonResponse(payment),
     });
     const screen = await render(<App runtime={createClientRuntime(fetcher)} />);
-    await waitFor(
-      () => expect(screen.getByRole("tab", { name: /Perfil, tab/ })).toBeOnTheScreen(),
-      { timeout: 10_000 },
-    );
-    await fireEvent.press(screen.getByRole("tab", { name: /Perfil, tab/ }));
+    await waitFor(() => expect(screen.getByRole("tab", { name: /^Perfil$/ })).toBeOnTheScreen(), {
+      timeout: 10_000,
+    });
+    await fireEvent.press(screen.getByRole("tab", { name: /^Perfil$/ }));
     await waitFor(() => expect(screen.getByRole("header", { name: "Tu plan" })).toBeOnTheScreen());
     // Follow-up 293: Perfil's «Tu plan» row is «Plan actual».
     await fireEvent.press(screen.getByRole("button", { name: /^Plan actual/ }));
@@ -105,7 +104,7 @@ describe("Client Plans with a payment in review or rejected", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Volver al inicio" }));
     await waitFor(() => expect(screen.getByTestId("home-plan-card")).toBeOnTheScreen());
-    await fireEvent.press(screen.getByRole("tab", { name: /Perfil, tab/ }));
+    await fireEvent.press(screen.getByRole("tab", { name: /^Perfil$/ }));
 
     await waitFor(() => expect(screen.getByRole("header", { name: "Tu plan" })).toBeOnTheScreen());
     expect(screen.queryByRole("button", { name: "Volver al inicio" })).toBeNull();

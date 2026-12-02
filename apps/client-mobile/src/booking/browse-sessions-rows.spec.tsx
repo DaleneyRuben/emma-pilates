@@ -89,9 +89,9 @@ describe("Client class list rows", () => {
     });
     const screen = await render(<App runtime={createClientRuntime(fetcher)} />);
     await waitFor(() => {
-      expect(screen.getByRole("tab", { name: /Reservar, tab/ })).toBeOnTheScreen();
+      expect(screen.getByRole("tab", { name: /^Reservar$/ })).toBeOnTheScreen();
     });
-    await fireEvent.press(screen.getByRole("tab", { name: /Reservar, tab/ }));
+    await fireEvent.press(screen.getByRole("tab", { name: /^Reservar$/ }));
     await waitFor(() => {
       expect(screen.getByText("Sucursal: Centro")).toBeOnTheScreen();
     });

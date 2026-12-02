@@ -67,11 +67,11 @@ describe("One Evaluación nutricional screen", () => {
     const screen = await openProfileRow(fetcherWith([]), "Evaluación nutricional");
 
     expect(await screen.findByText("Reserva tu evaluación")).toBeOnTheScreen();
-    expect(screen.getByRole("tab", { name: /^Reservar, tab/ })).toBeOnTheScreen();
+    expect(screen.getByRole("tab", { name: /^Reservar$/ })).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Turno 09:00" }));
     expect(await screen.findByText("Confirma tu cita")).toBeOnTheScreen();
     await waitFor(() => {
-      expect(screen.queryByRole("tab", { name: /^Reservar, tab/ })).toBeNull();
+      expect(screen.queryByRole("tab", { name: /^Reservar$/ })).toBeNull();
     });
   });
 

@@ -112,7 +112,7 @@ describe("S28 Para contactar", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Escribir por WhatsApp" }));
     expect(Linking.openURL).toHaveBeenCalledWith("https://wa.me/59170011005");
 
-    await fireEvent.press(screen.getByRole("button", { name: "Volver" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Volver/ }));
     await waitFor(() => {
       expect(screen.queryByText("Por qué está aquí")).toBeNull();
     });
@@ -207,7 +207,7 @@ describe("S28 Para contactar", () => {
     await fireEvent.press(screen.getByTestId("contact-row-client-valeria"));
     await fireEvent.press(await screen.findByRole("button", { name: "Marcar contactada" }));
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Volver" })).toBeDisabled();
+      expect(screen.getByRole("button", { name: /^Volver/ })).toBeDisabled();
     });
     expect(screen.getByRole("button", { name: "Escribir por WhatsApp" })).toBeDisabled();
 

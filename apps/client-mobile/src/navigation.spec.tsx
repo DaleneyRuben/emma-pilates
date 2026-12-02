@@ -52,7 +52,7 @@ describe("ClientNavigation", () => {
   it("renders the authenticated Client tabs", async () => {
     const screen = await render(<ClientNavigation {...defaultProps} role="client" />);
 
-    expect(screen.getByLabelText("Inicio")).toBeOnTheScreen();
+    expect(screen.getByRole("tab", { name: "Inicio" })).toBeOnTheScreen();
     expect(screen.queryByLabelText("Iniciar sesión")).not.toBeOnTheScreen();
   });
 
@@ -70,7 +70,7 @@ describe("ClientNavigation", () => {
       expect(icon(name)).toHaveProp("stroke", colors.text);
     }
     const tabLabel = (name: string) =>
-      within(screen.getByRole("tab", { name: new RegExp(`^${name}, tab`) })).getByText(name);
+      within(screen.getByRole("tab", { name: new RegExp(`^${name}$`) })).getByText(name);
     expect(tabLabel("Inicio")).toHaveStyle({
       color: colors.text,
       fontFamily: "WorkSans_700Bold",
