@@ -95,19 +95,25 @@ describe("Client Mis reservas, palette B", () => {
 
     const hero = screen.getByTestId("bookings-next-class");
     expect(hero).toHaveStyle({ backgroundColor: "#93615D" });
-    expect(within(hero).getByText(/^\d\d:\d\d · Mat Pilates$/)).toHaveStyle({
-      color: "#FFFBFB",
-    });
+    // Redesign C05 (rule 21): the hour first, large, then the class.
+    expect(within(hero).getByText(/^\d\d:\d\d$/)).toHaveStyle({ color: "#FFFBFB", fontSize: 48 });
+    expect(within(hero).getByText("Mat Pilates")).toHaveStyle({ color: "#FFFBFB" });
     expect(within(hero).getByText("Urubó · Daniela Ortiz")).toBeOnTheScreen();
-    // `etiqueta` writes the eyebrow in capitals by its style, not by its text.
-    expect(within(hero).getByText(/^Próxima · /)).toHaveStyle({ textTransform: "uppercase" });
+    // E23 (owner decision 6, C05): the free-cancellation deadline on the card.
+    expect(within(hero).getByText(/^Cancelas gratis hasta /)).toBeOnTheScreen();
+    // The day is the card's white label (kit heroBig).
+    expect(within(hero).getByText(/^Próxima · /)).toHaveStyle({ color: "#93615D" });
     // A screen reader hears the eyebrow in sentence case, not spelled out.
     expect(within(hero).getByLabelText(/^Próxima · /)).toBeOnTheScreen();
-    expect(screen.getAllByRole("button", { name: "Cancelar reserva" })).toHaveLength(2);
+    // Decision 6: only the next booking carries its link; the rest open their detail.
+    expect(screen.getAllByRole("button", { name: "Cancelar reserva" })).toHaveLength(1);
     expect(within(hero).getByRole("button", { name: "Cancelar reserva" })).toBeOnTheScreen();
     // The hero's class is not repeated as a card below it.
-    expect(screen.getAllByText(/Mat Pilates/)).toHaveLength(1);
+    expect(screen.getAllByText("Mat Pilates")).toHaveLength(1);
     expect(screen.getByText("Reformer Pilates")).toBeOnTheScreen();
+    // Decision 6 (C05): «Después» over the rest, «Reservar otra clase» at the end.
+    expect(screen.getByRole("header", { name: "Después" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Reservar otra clase" })).toBeOnTheScreen();
   });
 
   it("says a waitlist place in words, without a pill", async () => {

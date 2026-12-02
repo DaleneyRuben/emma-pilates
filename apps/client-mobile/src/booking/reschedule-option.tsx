@@ -8,13 +8,13 @@ import {
   spacing,
   surfaces,
   Text,
-  TypeBar,
+  ClassThumb,
 } from "@pilates/mobile-core";
 import type { ReactNode } from "react";
 import { Children, Fragment } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
-import { seatsTag } from "./session-row";
+import { placesWords } from "./session-row";
 
 /** C06's «Otras clases de hoy»: one white card, its rows divided by 100 hairlines. */
 export function RescheduleOptions({ children }: { children: ReactNode }) {
@@ -31,9 +31,9 @@ export function RescheduleOptions({ children }: { children: ReactNode }) {
 }
 
 /**
- * One alternative as a class row (Rosa Emma C06): the class type's bar, the
- * start in `cifra`, the class over «Trainer · N de M lugares», and a radio
- * filled in 600 once chosen.
+ * One alternative (redesign C06, lote 3): the class's drawing, the hour first,
+ * the class, «Trainer · N lugares», and its mark; the chosen one is a filled
+ * rosa profundo row with white text and a white mark.
  */
 export function RescheduleOption({
   onPress,
@@ -44,27 +44,30 @@ export function RescheduleOption({
   selected: boolean;
   session: SessionAvailabilityDto;
 }) {
+  const tone = selected ? "onDark" : "ink";
   return (
     <Pressable
       accessibilityLabel={`${session.classTypeName} ${formatTimeRange(session.startsAt, session.endsAt)}`}
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={styles.row}
+      style={[styles.row, selected && styles.rowOn]}
       testID={`reschedule-option-${session.id}`}
     >
-      <TypeBar name={session.classTypeName} />
-      <Text numberOfLines={1} style={styles.time} testID="reschedule-time" variant="cifra">
-        {formatStartTime(session.startsAt)}
-      </Text>
+      <ClassThumb classType={session.classTypeName} />
       <View style={styles.body}>
-        <Text variant="titulo-fila">{session.classTypeName}</Text>
-        <Text variant="secundario">{`${session.trainerName} · ${seatsTag(session)}`}</Text>
+        <Text testID="reschedule-time" tone={tone} variant="titulo-lista">
+          {formatStartTime(session.startsAt)}
+        </Text>
+        <Text tone={tone} variant="compacto-600">
+          {session.classTypeName}
+        </Text>
+        <Text tone={tone} variant="secundario">
+          {`${session.trainerName} · ${placesWords(session.availableSeats)}`}
+        </Text>
       </View>
       <View style={[styles.radio, selected && styles.radioOn]} testID="reschedule-radio">
-        {selected ? (
-          <Glyph color={colors.onPrimary} name="check" size={14} strokeWidth={2} />
-        ) : null}
+        {selected ? <Glyph color={colors.primary} name="check" size={14} strokeWidth={2} /> : null}
       </View>
     </Pressable>
   );
@@ -83,15 +86,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 24,
   },
-  radioOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  radioOn: { backgroundColor: colors.card, borderColor: colors.card },
   row: {
     alignItems: "center",
     flexDirection: "row",
-    gap: spacing.md,
+    gap: spacing.smLg,
     minHeight: 64,
-    paddingHorizontal: spacing.mdLg,
-    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.smLg,
   },
-  // `cifra` beside the type bar, wider when Android's digits need it.
-  time: { flexShrink: 0, minWidth: 68 },
+  rowOn: { backgroundColor: colors.primary },
 });

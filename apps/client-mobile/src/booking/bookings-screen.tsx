@@ -24,13 +24,16 @@ import {
   StateScreen,
   spacing,
   surfaces,
-  TabletGrid,
   useMountedAt,
   usePullToRefresh,
   useRefetchOnFocus,
   useStudioRules,
   useStickyNotice,
   useWideScreen,
+  OutlinedButton,
+  SectionTitle,
+  ClassList,
+  TabletColumns,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
@@ -39,8 +42,9 @@ import { ScrollView, StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
 import { bookingRejectionMessage, problemCode } from "./booking-rejection-copy";
-import { BookingCard, CancelBookingFacts } from "./booking-card";
+import { BookingRow, CancelBookingFacts } from "./booking-card";
 import { ClassHistoryTab } from "./class-history-tab";
+import { laterInDateOrder } from "./later-bookings";
 import { NextBookingHero } from "./next-booking-hero";
 import { nextBookedClass } from "./next-class-hero";
 import type { ConfirmedBooking } from "./session-detail-screen";
@@ -52,8 +56,9 @@ type BookingsTab = "history" | "upcoming";
 
 type BookingsNavigation = {
   navigate: {
-    (screen: "Booking"): void;
+    (screen: "Booking" | "ClassHistory"): void;
     (screen: "Reschedule", params: { booking: UpcomingBookingDto }): void;
+    (screen: "SessionDetail", params: { sessionId: string }): void;
   };
   setParams: (params: { confirmed?: ConfirmedBooking; tab?: BookingsTab }) => void;
 };
@@ -189,21 +194,63 @@ export function BookingsScreen({
     />
   );
 
+  // C05l2: bookings and waitlist places are rows of one list, by date.
+  const later = laterInDateOrder(items, next);
+  const upcomingView = upcoming.isPending ? (
+    <LoadingState label="Cargando reservas" />
+  ) : upcoming.isError || upcoming.data.status !== 200 ? (
+    <QueryFailure label="No pudimos cargar tus reservas." onRetry={() => void upcoming.refetch()} />
+  ) : items.length === 0 ? (
+    <ScrollView contentContainerStyle={styles.empty} refreshControl={refreshControl}>
+      <StateScreen
+        icon="calendar"
+        note="Cuando reserves una clase, aparecerá aquí."
+        primaryAction={{
+          label: "Reservar una clase",
+          onPress: () => navigation.navigate("Booking"),
+        }}
+        title="Aún no tienes reservas"
+      />
+    </ScrollView>
+  ) : (
+    <ScrollView
+      contentContainerStyle={[styles.list, wide && styles.wideList]}
+      refreshControl={refreshControl}
+      testID="bookings-scroll"
+    >
+      {next === undefined ? null : <NextBookingHero {...cardProps(next)} today={today} />}
+      {/* Redesign C05 (decision 6, C05l2): «Después» over the following
+          bookings and waitlist places, one list in date order. */}
+      {/* C05l: with only waitlist places there is no next booking, and the
+          list stands without «Después». */}
+      {later.length === 0 || next === undefined ? null : <SectionTitle>Después</SectionTitle>}
+      {later.length === 0 ? null : (
+        <ClassList testID="bookings-later">
+          {later.map((item) => (
+            <BookingRow
+              cancellationWindowMinutes={studioRules?.cancellationWindowMinutes}
+              item={item}
+              key={item.bookingId ?? item.waitlistEntryId}
+              onLeave={() => setLeaving(item)}
+              onOpen={() => navigation.navigate("SessionDetail", { sessionId: item.sessionId })}
+              onReschedule={() => navigation.navigate("Reschedule", { booking: item })}
+            />
+          ))}
+        </ClassList>
+      )}
+      {/* Redesign C05 (decision 6): one more class from the end of the list. */}
+      <OutlinedButton
+        label="Reservar otra clase"
+        onPress={() => navigation.navigate("Booking")}
+        testID="bookings-book-another"
+      />
+    </ScrollView>
+  );
   return (
     <Screen style={styles.screen}>
       {/* C05: the Próximas and Historial tabs ride in the band; on a tablet
           they sit at the end of the title's row, 340 pt wide (05T, 07T). */}
-      <ScreenHeader
-        action={
-          wide ? (
-            <View style={styles.wideTabs} testID="bookings-band-tabs">
-              {tabs}
-            </View>
-          ) : undefined
-        }
-        testID="bookings-header"
-        title="Mis reservas"
-      >
+      <ScreenHeader testID="bookings-header" title="Mis reservas">
         {wide ? null : tabs}
       </ScreenHeader>
       {failure !== null ? (
@@ -213,45 +260,34 @@ export function BookingsScreen({
           <InlineError style={styles.failure}>{failure}</InlineError>
         </View>
       ) : null}
-      {tab === "history" ? (
-        <ClassHistoryTab />
-      ) : upcoming.isPending ? (
-        <LoadingState label="Cargando reservas" />
-      ) : upcoming.isError || upcoming.data.status !== 200 ? (
-        <QueryFailure
-          label="No pudimos cargar tus reservas."
-          onRetry={() => void upcoming.refetch()}
-        />
-      ) : items.length === 0 ? (
-        <ScrollView contentContainerStyle={styles.empty} refreshControl={refreshControl}>
-          <StateScreen
-            icon="calendar"
-            note="Cuando reserves una clase, aparecerá aquí."
-            primaryAction={{
-              label: "Reservar una clase",
-              onPress: () => navigation.navigate("Booking"),
-            }}
-            title="Aún no tienes reservas"
+      {/* Redesign 05T (decision 6): on a tablet Próximas and Historial stand
+          side by side, without the selector. */}
+      {wide ? (
+        // Review: the two columns scroll together, so a long list stays reachable.
+        <ScrollView contentContainerStyle={styles.wideColumns} testID="bookings-columns">
+          <TabletColumns
+            left={
+              <>
+                <SectionTitle>Próximas</SectionTitle>
+                {upcomingView}
+              </>
+            }
+            right={
+              <>
+                <SectionTitle>Historial</SectionTitle>
+                <ClassHistoryTab onSeeAll={() => navigation.navigate("ClassHistory")} />
+              </>
+            }
           />
         </ScrollView>
+      ) : tab === "history" ? (
+        <ClassHistoryTab />
       ) : (
-        <ScrollView
-          contentContainerStyle={[styles.list, wide && styles.wideList]}
-          refreshControl={refreshControl}
-          testID="bookings-scroll"
-        >
-          {next === undefined ? null : <NextBookingHero {...cardProps(next)} today={today} />}
-          {/* 05T: the other bookings two to a row on a tablet. */}
-          <TabletGrid testID="bookings-grid">
-            {items
-              .filter((item) => item !== next)
-              .map((item) => (
-                <BookingCard key={item.bookingId ?? item.waitlistEntryId} {...cardProps(item)} />
-              ))}
-          </TabletGrid>
-        </ScrollView>
+        upcomingView
       )}
       <ConfirmationSheet
+        // E12 (C05c2): busy while the cancellation is sent, «Volver» locked.
+        busy={cancelInFlight}
         confirmLabel="Sí, cancelar reserva"
         confirmTestID="booking-cancel-confirm"
         onConfirm={() => {
@@ -321,6 +357,7 @@ export function BookingsScreen({
 }
 
 const styles = StyleSheet.create({
+  wideColumns: { paddingBottom: spacing.xxl },
   empty: { flexGrow: 1, paddingBottom: spacing.xxl },
   failure: { flex: 1 },
   failureBox: {
@@ -336,5 +373,4 @@ const styles = StyleSheet.create({
   list: { gap: spacing.md, paddingBottom: spacing.xxl },
   screen: { gap: spacing.md },
   wideList: { gap: spacing.lg },
-  wideTabs: { width: 340 },
 });

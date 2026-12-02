@@ -2,7 +2,14 @@ import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-nati
 import { clearMobileQueryCache, createMemoryPushPlatform } from "@pilates/mobile-core";
 
 import { jsonResponse, studioRules } from "../test-support";
-import { classType, detail, insideWindowStartsAt, openDetail } from "./session-detail-test-support";
+import {
+  classType,
+  detail,
+  endsAt,
+  insideWindowStartsAt,
+  openDetail,
+  startsAt,
+} from "./session-detail-test-support";
 
 jest.setTimeout(20_000);
 
@@ -44,7 +51,7 @@ describe("Client Session detail", () => {
     // Walkthrough n.º 27: the limit names its day.
     expect(facts.getByText("Cancelas gratis hasta")).toBeOnTheScreen();
     expect(screen.getByText(/^75 minutos · termina /)).toBeOnTheScreen();
-    expect(facts.getByText("3 de 12 libres")).toBeOnTheScreen();
+    expect(facts.getByText("3 lugares")).toBeOnTheScreen();
     expect(screen.getByText(classType.description)).toBeOnTheScreen();
     expect(screen.getByText("Usarás 1 de tus 5 clases.")).toBeOnTheScreen();
 
@@ -163,6 +170,56 @@ describe("Client Session detail", () => {
         "Te avisamos antes de cada clase y cuando haya novedades sobre tus reservas, tu plan o tus pagos.",
       ),
     ).toBeOnTheScreen();
+  });
+
+  // E6 (redesign-coverage, CP-B-30): when the waitlist refuses because a place
+  // freed up, the class is read again and offers «Reservar esta clase».
+  it("offers the booking when the waitlist answers that a place is free", async () => {
+    let seats = 0;
+    const { screen } = await openDetail(
+      {
+        "/api/v1/sessions/session-1": () =>
+          jsonResponse({
+            ...detail(seats),
+            startsAt: startsAt.toISOString(),
+            endsAt: endsAt.toISOString(),
+          }),
+        "POST /api/v1/sessions/session-1/waitlist-entries": () => {
+          seats = 1;
+          return jsonResponse({ code: "session_has_capacity", status: 409 }, 409);
+        },
+      },
+      5,
+      0,
+    );
+
+    await fireEvent.press(screen.getByRole("button", { name: "Unirme a la lista de espera" }));
+
+    expect(await screen.findByRole("button", { name: "Reservar esta clase" })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Unirme a la lista de espera" })).toBeNull();
+  });
+
+  // E5 (redesign-coverage): a class in another week counts «esa semana».
+  it("says esa semana for a class in another week", async () => {
+    const nextWeek = new Date(Date.now() + 8 * 24 * 60 * 60 * 1_000);
+    const { screen } = await openDetail(
+      {
+        "/api/v1/sessions/session-1": () =>
+          jsonResponse({
+            ...detail(3, 2),
+            startsAt: nextWeek.toISOString(),
+            endsAt: new Date(nextWeek.getTime() + 75 * 60 * 1_000).toISOString(),
+          }),
+        "/api/v1/studio-rules": () => jsonResponse({ ...studioRules, bookingWindowDays: 14 }),
+      },
+      5,
+      3,
+      {},
+      nextWeek,
+    );
+
+    expect(await screen.findByText("Esa semana te quedan 2 clases")).toBeOnTheScreen();
+    expect(screen.queryByText("Te quedan 2 clases esta semana")).toBeNull();
   });
 
   it("offers notifications once the Client joins the Waitlist", async () => {

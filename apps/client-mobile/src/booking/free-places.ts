@@ -7,3 +7,12 @@ export function freePlacesLabel(availableSeats: number, capacity: number): strin
   if (availableSeats === 1) return "Último lugar";
   return `${availableSeats} de ${capacity} libres`;
 }
+
+/** A Reservar row's places (owner decision 3): words, or a label for the last place and a full class. */
+export type RowPlaces = { text: string } | { label: string; tone: "outline" | "solid" };
+
+export function rowPlaces(availableSeats: number): RowPlaces {
+  if (availableSeats <= 0) return { label: "Llena", tone: "outline" };
+  if (availableSeats === 1) return { label: "1 lugar", tone: "solid" };
+  return { text: `${availableSeats} lugares` };
+}

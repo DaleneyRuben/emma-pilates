@@ -22,8 +22,8 @@ import {
   Text,
   usePushNotifications,
   useStudioRules,
-  weeklyClassesLeftLine,
 } from "@pilates/mobile-core";
+import { weekNoticeLine } from "./browse-week-notice";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
@@ -161,7 +161,8 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
   const classesLeftLine =
     frozenOnClassDay || capReached || detail.classesLeftThisWeek === 0
       ? null
-      : weeklyClassesLeftLine(detail.classesLeftThisWeek);
+      : // E5: a class in another week says «Esa semana…», as Reservar does.
+        weekNoticeLine(detail.classesLeftThisWeek, classDay, boliviaCivilDate(new Date()));
 
   const book = async () => {
     setSubmitting(true);
@@ -235,9 +236,15 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
         offerPushPermission();
         return;
       }
-      if ((response.data as { code?: string }).code === "active_waitlist_entry_exists") {
+      const refusal = (response.data as { code?: string }).code;
+      if (refusal === "active_waitlist_entry_exists") {
         setWaitlisted(true);
         return;
+      }
+      // E6: a place freed up; read the class again so it offers the booking.
+      if (refusal === "session_has_capacity") {
+        setForcedFull(false);
+        void session.refetch();
       }
       setMessage(
         problemMessage(response.data) ??
@@ -262,6 +269,7 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
           }
           detail={detail}
           full={full}
+          waitlistOpen={waitlistOpen}
         />
         {classesLeftLine === null ? null : (
           <View style={styles.weekNotice} testID="session-week-notice">

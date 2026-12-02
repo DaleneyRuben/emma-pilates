@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
@@ -102,8 +102,10 @@ describe("Client My Bookings", () => {
     await waitFor(() => {
       expect(screen.getByText("Reformer Pilates")).toBeOnTheScreen();
     });
-    // Follow-up 226: card actions are text buttons under a hairline.
-    expect(screen.getByRole("button", { name: "Cancelar reserva" })).toBeOnTheScreen();
+    // Decision 6 (C05): a following booking is a row that opens its detail,
+    // without links of its own; the next one and a waitlist place keep theirs.
+    expect(screen.getByTestId("booking-row-booking-far")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Cancelar reserva" })).toBeNull();
     expect(screen.getByText(/ · faltan menos de 2 h 30$/)).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Reprogramar" })).toBeOnTheScreen();
     expect(screen.getByText("En lista de espera")).toBeOnTheScreen();
@@ -113,6 +115,63 @@ describe("Client My Bookings", () => {
     expect(screen.getByRole("tab", { name: "Próximas" })).toBeSelected();
     expect(screen.getByRole("tab", { name: "Historial" })).toBeOnTheScreen();
     expect(screen.getByRole("header", { name: "Mis reservas" })).toBeOnTheScreen();
+  });
+
+  // C05l2: a waitlist place is a row of «Después», in date order with the
+  // bookings; a following booking inside the window keeps «Reprogramar».
+  it("lists the waitlist place among the following bookings by date", async () => {
+    const late = {
+      ...cancellable,
+      bookingId: "booking-late",
+      sessionId: "session-late",
+      ...facts(at(50 * hour)),
+    };
+    const alsoSoon = {
+      ...insideWindow,
+      bookingId: "booking-soon-2",
+      sessionId: "session-soon-2",
+      ...facts(at(2 * hour)),
+    };
+    const screen = await openMyBookings(
+      baseRoutes(() => [insideWindow, alsoSoon, cancellable, late, waitlisted]),
+    );
+
+    const later = within(await screen.findByTestId("bookings-later"));
+    expect(later.getAllByTestId(/^booking-row-/).map((row) => row.props.testID as string)).toEqual([
+      "booking-row-booking-soon-2",
+      "booking-row-booking-far",
+      "booking-row-entry-1",
+      "booking-row-booking-late",
+    ]);
+    expect(later.getByText("En lista de espera")).toBeOnTheScreen();
+    expect(later.getByRole("button", { name: "Salir de la lista de espera" })).toBeOnTheScreen();
+    expect(later.getByTestId("booking-reschedule-booking-soon-2")).toBeOnTheScreen();
+    expect(later.getAllByText(/ · faltan menos de 2 h 30$/)).toHaveLength(1);
+    // The waitlist place opens nothing: no chevron and no button of its own.
+    expect(within(later.getByTestId("booking-row-entry-1")).queryByTestId("chevron")).toBeNull();
+    expect(later.getByTestId("booking-row-entry-1").props.accessibilityRole).toBeUndefined();
+  });
+
+  // C05l: only a waitlist place, so no main card and no «Después» over it.
+  it("shows a lone waitlist place as a row without «Después»", async () => {
+    const screen = await openMyBookings(baseRoutes(() => [waitlisted]));
+
+    const later = within(await screen.findByTestId("bookings-later"));
+    expect(later.getByTestId("booking-row-entry-1")).toBeOnTheScreen();
+    expect(screen.queryByText("Después")).toBeNull();
+    expect(screen.queryByTestId("bookings-next-class")).toBeNull();
+  });
+
+  // Decision 6 (C05): a following booking's row opens its class detail.
+  it("opens the class detail from a following booking's row", async () => {
+    const screen = await openMyBookings(baseRoutes(() => [insideWindow, cancellable]));
+
+    await fireEvent.press(await screen.findByTestId("booking-row-booking-far"));
+
+    // The detail screen opens in Mis reservas' stack and asks for the class.
+    expect(
+      await screen.findByText(/No pudimos cargar la clase|Cancelas gratis hasta/),
+    ).toBeOnTheScreen();
   });
 
   it("shows an empty state that leads to booking", async () => {
@@ -158,6 +217,29 @@ describe("Client My Bookings", () => {
       expect(cancelled).toHaveBeenCalled();
       expect(screen.queryByText("Reformer Pilates")).not.toBeOnTheScreen();
     });
+  });
+
+  // E12 (redesign-coverage, C05c2): while the cancellation is in flight the
+  // sheet says so and «Volver» cannot close it.
+  it("shows the cancellation busy and locks the way back while it is sent", async () => {
+    const upcoming = [cancellable];
+    const screen = await openMyBookings({
+      ...baseRoutes(() => upcoming),
+      // The answer never comes: the request stays in flight.
+      "DELETE /api/v1/bookings/booking-far": (() =>
+        new Promise<Response>(() => undefined)) as unknown as () => Response,
+    });
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Cancelar reserva" })).toBeOnTheScreen();
+    });
+    await fireEvent.press(screen.getByRole("button", { name: "Cancelar reserva" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Sí, cancelar reserva" }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Sí, cancelar reserva" })).toBeBusy();
+    });
+    expect(screen.getByRole("button", { name: "Volver" })).toBeDisabled();
   });
 
   // FIX-089: leaving is destructive, so it asks first like a cancellation.

@@ -13250,3 +13250,36 @@ H. **Fixes.** A stored number that is not a mobile opens «Revisa tu celular»
    empty: «Escribe tu contraseña actual.» and «Repite la contraseña nueva.»
    (E20). A failed resend or cancel of an email change shows as an error with
    its icon (E21).
+
+## Test 216: the client's booking screens in the redesign (PR 3 of 7)
+
+Boards C03, 03T, C04, C05, 05T, C06 and 06T. Run the client app against the
+local API with the Test 5A fixtures on the iPhone 16 Pro, the iPad Pro 11 and
+the Android emulator. JavaScript only.
+
+A. **Reservar (C03).** Each class is a row with its drawing in a disc, the
+   hour, the class and «trainer · branch», and on the right «N lugares»,
+   «1 lugar» or «Llena» (owner decision 3). A day with one of her bookings
+   has a dot under it in the day strip (decision 4). The day's heading says
+   how many classes it holds.
+B. **Detalle de la clase (C04).** The top is the main card with the hour in
+   large type. The places read «N lugares», «1 lugar» or «Llena». With the
+   class full and the waitlist open, the facts say so (E4). Inside the week
+   notice the line is the one Reservar shows (E5). When the server answers
+   that the class has room again, the screen loads it again (E6).
+C. **Mis reservas (C05).** The next booking is the main card with
+   «Cancelas gratis hasta lun 30 · 06:30» (E23) and no other client's
+   initials. Under «Después» the later bookings and her waitlist places are
+   rows of one list, in date order (C05l2). A booking opens its detail; one
+   inside the cancellation window says the time left and keeps
+   **Reprogramar** under it; a waitlist place says «En lista de espera»,
+   opens nothing and keeps **Salir de la lista de espera** under it.
+   **Reservar otra clase** ends the list. History rows show the time. While
+   a cancellation is sent, the sheet's button spins (E12).
+D. **Mis reservas on the iPad (05T).** «Próximas» and «Historial» side by
+   side, no selector. The Historial column shows her last three attended
+   classes as compact rows with «Asististe», then **Ver todo el historial**,
+   which opens the whole history (07T) with «Mis reservas» to go back.
+E. **Reprogramar (C06, 06T).** The list is titled with the booking's own day
+   (E7); the chosen class is a filled row; **Confirmar cambio** ends the list.
+   On the iPad the booking sits in a 300 pt column beside the day's classes.

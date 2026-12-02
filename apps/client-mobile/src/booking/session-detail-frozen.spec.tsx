@@ -87,7 +87,7 @@ describe("Client Session detail on a frozen day", () => {
       borderRadius: 20,
     });
     expect(
-      within(screen.getByTestId("session-fact-places")).getByText("3 de 12 libres"),
+      within(screen.getByTestId("session-fact-places")).getByText("3 lugares"),
     ).toBeOnTheScreen();
     expect(screen.queryByText("Cancelas gratis hasta")).toBeNull();
     // FIX-082: the facts' icons stand alone, no tinted disc.

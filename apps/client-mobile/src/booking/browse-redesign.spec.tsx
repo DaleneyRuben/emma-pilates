@@ -54,7 +54,12 @@ const session = (id: string, hoursAhead: number, availableSeats: number, left: n
   };
 };
 
-async function openBrowse(sessions: unknown[], windowDays = 7, subscription: unknown = active) {
+async function openBrowse(
+  sessions: unknown[],
+  windowDays = 7,
+  subscription: unknown = active,
+  bookings: unknown[] = [],
+) {
   const screen = await render(
     <App
       runtime={createClientRuntime(
@@ -74,6 +79,7 @@ async function openBrowse(sessions: unknown[], windowDays = 7, subscription: unk
           "/api/v1/studio-rules": () =>
             jsonResponse({ ...studioRules, bookingWindowDays: windowDays }),
           [sessionsPath]: () => jsonResponse(sessions),
+          "/api/v1/bookings": () => jsonResponse(bookings),
         }),
       )}
     />,
@@ -164,18 +170,17 @@ describe("Client Reservar, palette B", () => {
       .getAllByRole("button", { name: /^Reformer Pilates \d/ })
       .map((row) => within(row));
     expect(screen.queryByTestId("seat-pill")).toBeNull();
-    // Follow-up 285: the seats are `pastilla` in ink.
-    const seats = { color: "#93615D", ...textVariants.pastilla };
-    expect(rows[0].getByText("5 de 12")).toHaveStyle(seats);
-    expect(rows[1].getByText("10 de 12")).toHaveStyle(seats);
-    expect(rows[1].getByText("Quedan 2 lugares")).toBeOnTheScreen();
-    expect(rows[2].getByText("Lleno")).toHaveStyle(seats);
-    expect(rows[0].getByTestId("type-bar", hidden)).toHaveStyle({ backgroundColor: "#93615D" });
+    // Owner decision 3: the free places in words, a label for a full class.
+    const seats = { color: "#93615D", ...textVariants["compacto-600"] };
+    expect(rows[0].getByText("7 lugares")).toHaveStyle(seats);
+    expect(rows[1].getByText("2 lugares")).toHaveStyle(seats);
+    expect(within(rows[2].getByTestId("exception-pill")).getByText("Llena")).toBeOnTheScreen();
+    expect(rows[0].getByTestId("class-thumb")).toBeOnTheScreen();
     expect(rows[0].getByTestId("chevron", hidden)).toBeOnTheScreen();
   });
 
-  // Owner, 2026-11-28: «Quedan N» from 3 places left, not only from 2.
-  it("says how few places are left from 3, and the count from 4", async () => {
+  // Owner decision 3 (2026-12-01): «1 lugar» as a solid label replaces «Queda 1 lugar».
+  it("says the free places in words and labels the last one", async () => {
     const screen = await openBrowse([
       session("s-1", 1, 4, 3),
       session("s-2", 2, 3, 3),
@@ -185,13 +190,32 @@ describe("Client Reservar, palette B", () => {
     const rows = screen
       .getAllByRole("button", { name: /^Reformer Pilates \d/ })
       .map((row) => within(row));
-    expect(rows[0].getByText("8 de 12")).toBeOnTheScreen();
-    expect(rows[0].queryByTestId("class-row-note")).toBeNull();
-    // Test session (item 4): the warning has its own line, so the class name
-    // and the trainer keep theirs; the count stays at the end.
-    expect(rows[1].getByTestId("class-row-note")).toHaveTextContent("Quedan 3 lugares");
-    expect(rows[1].getByText("9 de 12")).toBeOnTheScreen();
-    expect(rows[2].getByTestId("class-row-note")).toHaveTextContent("Queda 1 lugar");
+    expect(rows[0].getByText("4 lugares")).toBeOnTheScreen();
+    expect(rows[1].getByText("3 lugares")).toBeOnTheScreen();
+    expect(rows[2].getByTestId("exception-pill")).toHaveStyle({ backgroundColor: "#93615D" });
+    expect(rows[2].getByText("1 lugar")).toBeOnTheScreen();
+    expect(rows[2].queryByText("Queda 1 lugar")).toBeNull();
+  });
+
+  // Owner decision 4 (2026-12-01): a dot under each day she has a booking on.
+  it("puts a dot under the days she has a booking on", async () => {
+    const tomorrow = addCivilDays(boliviaCivilDate(new Date()), 1);
+    const screen = await openBrowse([session("s-1", 1, 7, 3)], 7, active, [
+      {
+        kind: "booking",
+        bookingId: "b-1",
+        sessionId: "s-9",
+        branchId: "branch-centro",
+        classTypeName: "Mat Pilates",
+        trainerName: "Emma Vargas",
+        branchName: "Centro",
+        startsAt: `${tomorrow}T13:00:00.000Z`,
+        endsAt: `${tomorrow}T13:50:00.000Z`,
+      },
+    ]);
+
+    await waitFor(() => expect(screen.getByTestId(`browse-day-dot-${tomorrow}`)).toBeOnTheScreen());
+    expect(screen.getByLabelText(/, tienes una reserva$/)).toBeOnTheScreen();
   });
 
   it("marks the chosen Class Type as a Rosa profundo chip", async () => {

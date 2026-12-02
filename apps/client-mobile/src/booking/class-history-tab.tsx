@@ -9,9 +9,14 @@ import {
 } from "@pilates/mobile-core";
 
 import { useClientFetcher } from "../client-fetcher";
+import { RecentClassHistory } from "./recent-class-history";
 
-/** Mis reservas' «Historial» tab (walkthrough n.º 8): the old 07 screen, as a tab. */
-export function ClassHistoryTab() {
+/**
+ * Mis reservas' «Historial» tab (walkthrough n.º 8): the old 07 screen, as a
+ * tab. With `onSeeAll` it is 05T's column instead: her last classes and the
+ * way to the whole list.
+ */
+export function ClassHistoryTab({ onSeeAll }: { onSeeAll?: () => void } = {}) {
   const fetcher = useClientFetcher();
   const history = useListClassHistory({ fetcher, query: { refetchOnMount: "always" } });
   const queryKeys = [getListClassHistoryQueryKey()];
@@ -31,7 +36,13 @@ export function ClassHistoryTab() {
   if (entries.length === 0) {
     return <EmptyState icon="clock" title="Todavía no tomaste clases" variant="plain" />;
   }
+  if (onSeeAll !== undefined) return <RecentClassHistory entries={entries} onSeeAll={onSeeAll} />;
   return (
-    <ClassHistoryList entries={entries} lead="Has asistido a" refreshControl={refreshControl} />
+    <ClassHistoryList
+      entries={entries}
+      lead="Has asistido a"
+      refreshControl={refreshControl}
+      showTime
+    />
   );
 }

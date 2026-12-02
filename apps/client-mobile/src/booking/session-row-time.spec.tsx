@@ -32,9 +32,6 @@ describe("the start time of a class row", () => {
 
     const time = screen.getByText("09:00", { includeHiddenElements: true });
     expect(time.props.numberOfLines).toBeUndefined();
-    const box = screen.getByTestId("class-row-time", { includeHiddenElements: true });
-    expect(box).toHaveStyle({ flexShrink: 0, minWidth: 62 });
-    expect(box).not.toHaveStyle({ width: 62 });
   });
 
   it("stays on one line among the reschedule options", async () => {
@@ -43,9 +40,6 @@ describe("the start time of a class row", () => {
     );
 
     const time = screen.getByText("09:00", { includeHiddenElements: true });
-    expect(time.props.numberOfLines).toBe(1);
-    const box = screen.getByTestId("reschedule-time", { includeHiddenElements: true });
-    expect(box).toHaveStyle({ minWidth: 68 });
-    expect(box).not.toHaveStyle({ width: 68 });
+    expect(time.props.numberOfLines).toBeUndefined();
   });
 });

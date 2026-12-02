@@ -2,7 +2,7 @@ import type { ClassHistoryEntryDto } from "@pilates/api-contracts";
 import type { ReactElement } from "react";
 import { type RefreshControlProps, ScrollView, StyleSheet, View } from "react-native";
 
-import { formatSessionDate } from "../time/session-format";
+import { formatSessionDate, formatStartTime } from "../time/session-format";
 import { TabletGrid, useWideScreen } from "../ui/tablet-layout";
 import { Text } from "../ui/text";
 import { colors, spacing, surfaces } from "../ui/tokens";
@@ -20,20 +20,25 @@ type ClassHistoryListProps = {
   lead: string;
   /** The pull-to-refresh control of the screen that owns the list (UX-004). */
   refreshControl?: ReactElement<RefreshControlProps>;
+  /** Redesign C05e (lote 3): the client's rows say the class's time first. */
+  showTime?: boolean;
 };
 
 function HistoryRow({
   card = false,
   entry,
   last,
+  showTime = false,
 }: {
   /** 07T: a tablet draws each class as its own card. */
   card?: boolean;
+  /** Redesign C05e (lote 3): the client's rows say the class's time first. */
+  showTime?: boolean;
   entry: ClassHistoryEntryDto;
   last: boolean;
 }) {
   const { day, weekday } = historyDayLabel(entry.startsAt);
-  const detail = `${entry.trainerName} · ${entry.branchName}`;
+  const detail = `${showTime ? `${formatStartTime(entry.startsAt)} · ` : ""}${entry.trainerName} · ${entry.branchName}`;
   return (
     <View
       accessibilityLabel={`${formatSessionDate(entry.startsAt)}, ${entry.classTypeName}, ${detail}`}
@@ -58,7 +63,12 @@ function HistoryRow({
  * <mes>» summary as the 600 hero, then one white card per month with its
  * header strip and the classes divided by hairlines.
  */
-export function ClassHistoryList({ entries, lead, refreshControl }: ClassHistoryListProps) {
+export function ClassHistoryList({
+  entries,
+  lead,
+  refreshControl,
+  showTime = false,
+}: ClassHistoryListProps) {
   // 07T: on a tablet page each month is its header strip over its classes,
   // two cards to a row, 12 pt apart.
   const wide = useWideScreen();
@@ -85,7 +95,7 @@ export function ClassHistoryList({ entries, lead, refreshControl }: ClassHistory
               {header}
               <TabletGrid gap={spacing.md} testID="class-history-grid">
                 {group.entries.map((entry) => (
-                  <HistoryRow card entry={entry} key={entry.bookingId} last />
+                  <HistoryRow card entry={entry} key={entry.bookingId} last showTime={showTime} />
                 ))}
               </TabletGrid>
             </View>
@@ -96,6 +106,7 @@ export function ClassHistoryList({ entries, lead, refreshControl }: ClassHistory
             {header}
             {group.entries.map((entry, index) => (
               <HistoryRow
+                showTime={showTime}
                 entry={entry}
                 key={entry.bookingId}
                 last={index === group.entries.length - 1}

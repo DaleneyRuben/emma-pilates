@@ -8,8 +8,7 @@ import {
   OtherDateSheet,
   QueryFailure,
   spacing,
-  surfaces,
-  Text,
+  SectionTitle,
 } from "@pilates/mobile-core";
 import { Fragment, type ReactNode } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
@@ -17,7 +16,7 @@ import { ScrollView, StyleSheet, View } from "react-native";
 import { BrowseEmptyState } from "./browse-empty-state";
 import { BranchSheet, ClassTypeStrip, DayStrip, DayStripOther } from "./browse-filters";
 import { dayBackFromFreeze, FrozenDayCard, FrozenLegend, isFrozen } from "./frozen-day";
-import { SessionRow, seatsTag } from "./session-row";
+import { placesWords, SessionRow } from "./session-row";
 import { allClassTypes, type BrowseState } from "./use-browse-sessions";
 
 function capitalized(text: string): string {
@@ -30,6 +29,7 @@ export function BrowseDays({ state }: { state: BrowseState }) {
   return (
     <>
       <DayStrip
+        booked={(date) => state.booked.has(date)}
         dates={state.strip}
         frozen={(date) => isFrozen(date, freeze)}
         onSelect={state.setSelectedDate}
@@ -162,19 +162,18 @@ export function BrowseBody({
   return scrolled(
     styles.list,
     <>
-      <View style={styles.dayHeader} testID="browse-day-header">
-        <Text style={styles.dayTitle} variant="etiqueta">
-          {capitalized(formatSessionDate(civilDateRange(selectedDate).from))}
-        </Text>
-        <Text variant="pastilla">
-          {visibleSessions.length === 1 ? "1 clase" : `${visibleSessions.length} clases`}
-        </Text>
-      </View>
+      {/* Redesign C03: the day as the list's title, its count on the right. */}
+      <SectionTitle
+        right={visibleSessions.length === 1 ? "1 clase" : `${visibleSessions.length} clases`}
+        testID="browse-day-header"
+      >
+        {capitalized(formatSessionDate(civilDateRange(selectedDate).from))}
+      </SectionTitle>
       <ClassList testID="browse-session-group">
         {visibleSessions.map((session) => {
           const row = (
             <SessionRow
-              accessibilityLabel={`${session.classTypeName} ${formatTimeRange(session.startsAt, session.endsAt)}, ${session.trainerName}, ${seatsTag(session)}`}
+              accessibilityLabel={`${session.classTypeName} ${formatTimeRange(session.startsAt, session.endsAt)}, ${session.trainerName}, ${placesWords(session.availableSeats)}`}
               key={session.id}
               onPress={() => onOpen(session.id)}
               session={session}
@@ -202,15 +201,6 @@ export function BrowseBody({
 
 const styles = StyleSheet.create({
   // C03: the day's date is a white strip card above its classes.
-  dayHeader: {
-    ...surfaces.card,
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-  },
-  dayTitle: { flexShrink: 1 },
   empty: { flexGrow: 1, paddingBottom: spacing.xxl, paddingTop: spacing.xxs },
   list: { gap: spacing.md, paddingBottom: spacing.xxl, paddingTop: spacing.xxs },
   selected: { backgroundColor: colors.primaryTint },

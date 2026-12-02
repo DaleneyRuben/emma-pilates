@@ -8,7 +8,6 @@ import {
 import {
   colors,
   footerEdges,
-  FooterPanel,
   formatStartTime,
   InlineError,
   LoadingState,
@@ -21,10 +20,10 @@ import {
   spacing,
   StateScreen,
   surfaces,
-  TabletColumn,
   TabletColumns,
   Text,
 } from "@pilates/mobile-core";
+import { otherClassesCopy } from "./reschedule-copy";
 import { useNavigation } from "@react-navigation/native";
 import { useQuery } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
@@ -78,6 +77,11 @@ export function RescheduleScreen({
   route: { params: { booking: UpcomingBookingDto } };
 }) {
   const { booking } = route.params;
+  // E7: the list names the booking's own day.
+  const dayCopy = otherClassesCopy(
+    boliviaCivilDate(new Date(booking.startsAt)),
+    boliviaCivilDate(new Date()),
+  );
   const navigation = useNavigation<RescheduleNavigation>();
   const fetcher = useClientFetcher();
   const branches = useListBranches({ fetcher });
@@ -186,11 +190,11 @@ export function RescheduleScreen({
                     label: "Volver a mis reservas",
                     onPress: () => navigation.goBack(),
                   }}
-                  title="No hay otras clases hoy"
+                  title={dayCopy.empty}
                 />
               ) : (
                 <View>
-                  <SectionTitle>Otras clases de hoy</SectionTitle>
+                  <SectionTitle>{dayCopy.title}</SectionTitle>
                   <RescheduleOptions>
                     {options.map((session) => (
                       <RescheduleOption
@@ -203,6 +207,23 @@ export function RescheduleScreen({
                   </RescheduleOptions>
                 </View>
               )}
+              {!failed && options.length > 0 ? (
+                // Redesign C06 (lote 3, rule 27): the line and the button end the list.
+                <View style={styles.end} testID="reschedule-footer">
+                  <Text style={styles.note} variant="secundario">
+                    {`Tu lugar de las ${formatStartTime(booking.startsAt)} se libera al confirmar`}
+                  </Text>
+                  <PrimaryButton
+                    busy={submitting}
+                    disabled={selectedId === null}
+                    // FIX-089: an off button says why on its own line.
+                    disabledReason="Elige una clase para continuar"
+                    label="Confirmar cambio"
+                    onPress={() => void confirm()}
+                    testID="reschedule-confirm"
+                  />
+                </View>
+              ) : null}
               {failure !== null ? (
                 <View style={styles.failureBox}>
                   <InlineError>{failure}</InlineError>
@@ -212,30 +233,12 @@ export function RescheduleScreen({
           }
         />
       </ScrollView>
-      {!loading && !failed && options.length > 0 ? (
-        // C06: the line and the button sit on the white footer.
-        <FooterPanel testID="reschedule-footer">
-          <TabletColumn gap={spacing.sm} width={480}>
-            <Text style={styles.note} variant="secundario">
-              {`Tu lugar de las ${formatStartTime(booking.startsAt)} se libera al confirmar`}
-            </Text>
-            <PrimaryButton
-              busy={submitting}
-              disabled={selectedId === null}
-              // FIX-089: an off button says why on its own line.
-              disabledReason="Elige una clase para continuar"
-              label="Confirmar cambio"
-              onPress={() => void confirm()}
-              testID="reschedule-confirm"
-            />
-          </TabletColumn>
-        </FooterPanel>
-      ) : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  end: { gap: spacing.sm, marginTop: spacing.sm },
   content: { gap: spacing.md, paddingBottom: spacing.lg },
   current: {
     ...surfaces.card,

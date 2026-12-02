@@ -48,7 +48,7 @@ env:
     visible:
       id: "booking-leave-waitlist-.*"
     timeout: 30000
-- assertVisible: "En lista de espera"
+- assertVisible: ".*En lista de espera.*"
 - takeScreenshot: client-waitlist-3-bookings
 - tapOn:
     id: "booking-leave-waitlist-.*"
