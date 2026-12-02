@@ -150,7 +150,7 @@ describe("Client Home", () => {
     });
     const screen = await render(<App runtime={createRuntime(fetcher)} />);
 
-    // FIX-089 (ClaseE): the next class is the 600 hero.
+    // Redesign C02: the next class is the main card.
     await waitFor(() => {
       expect(screen.getByText(/^Tu próxima clase · /)).toBeOnTheScreen();
     });
@@ -159,7 +159,8 @@ describe("Client Home", () => {
     expect(screen.getByText("Achumani · Daniela Ortiz")).toBeOnTheScreen();
     expect(screen.queryByText(/Reformer/)).toBeNull();
 
-    await fireEvent.press(screen.getByRole("button", { name: /^Tu próxima clase/ }));
+    // C02: «Ver mi reserva» on the main card opens Mis reservas.
+    await fireEvent.press(screen.getByRole("link", { name: "Ver mi reserva" }));
     await waitFor(() => {
       expect(screen.getByRole("header", { name: "Mis reservas" })).toBeOnTheScreen();
     });

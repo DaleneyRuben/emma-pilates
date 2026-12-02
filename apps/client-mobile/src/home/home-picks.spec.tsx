@@ -111,17 +111,16 @@ describe("Client Inicio with a booked class (C7 A)", () => {
     expect(screen.getByRole("button", { name: /^Notificaciones/ })).toBeOnTheScreen();
   });
 
-  it("says the free places and shows who is coming by initials", async () => {
+  // Owner decisions 1 and 6 (2026-12-01): the card says how far the class is
+  // and never shows other clients' initials (rule 34).
+  it("says how far the class is and shows no other client", async () => {
     const screen = await openHome({ "/api/v1/bookings": () => jsonResponse([booking]) });
 
     const hero = await screen.findByTestId("home-next-class");
-    expect(within(hero).getByText("5 de 8 libres")).toBeOnTheScreen();
-    const circles = within(hero).getAllByTestId("hero-attendee");
-    expect(circles.map((circle) => within(circle).getByText(/^[A-Z]+$/).props.children)).toEqual([
-      "LM",
-      "SP",
-    ]);
-    expect(circles[0]).toHaveStyle({ backgroundColor: "#FFFBFB" });
+    expect(within(hero).getByTestId("home-next-class-pill")).toBeOnTheScreen();
+    expect(within(hero).queryByTestId("hero-attendee")).toBeNull();
+    expect(within(hero).queryByText("5 de 8 libres")).toBeNull();
+    expect(within(hero).getByRole("link", { name: "Ver mi reserva" })).toBeOnTheScreen();
   });
 
   it("keeps «Reservar una clase» when nothing is booked", async () => {
