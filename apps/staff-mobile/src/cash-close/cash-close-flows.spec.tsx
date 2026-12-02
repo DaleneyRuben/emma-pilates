@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { within, cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { clearMobileQueryCache, textVariants } from "@pilates/mobile-core";
 
 import App from "../../App";
@@ -217,6 +217,12 @@ describe("Cerrar caja (S25)", () => {
       expect(screen.getByText("Hoy no hubo pagos en efectivo")).toBeOnTheScreen();
     });
     expect(screen.queryByLabelText("¿Cuánto efectivo hay en la caja?")).toBeNull();
+    // Redesign E-S04 (rule 27): the actions follow the card, inside the page.
+    expect(
+      within(screen.getByTestId("cash-close-actions")).getByRole("button", {
+        name: "Cerrar caja sin efectivo",
+      }),
+    ).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Cerrar caja sin efectivo" }));
     await fireEvent.press(await screen.findByTestId("cash-close-confirm"));
 
@@ -239,6 +245,36 @@ describe("Cerrar caja (S25)", () => {
     );
     await fireEvent.changeText(screen.getByLabelText("¿Cuánto efectivo hay en la caja?"), "50");
     expect(screen.getByLabelText("Diferencia · +Bs 50 · Sobra efectivo")).toBeOnTheScreen();
+  });
+
+  // E34 (owner, 2026-12-02, pick A): «Sí hay efectivo» is no longer one way.
+  it("brings her back to closing at zero with «No hay efectivo»", async () => {
+    const screen = await openClientSearch({
+      ...assistantRoutes(),
+      [centroToday]: () => jsonResponse({ ...today, expectedCentavos: 0, cashPaymentCount: 0 }),
+    });
+    await fireEvent.press(screen.getByTestId("tab-cash"));
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Sí hay efectivo en la caja" }),
+    );
+    await fireEvent.press(await screen.findByRole("button", { name: "No hay efectivo" }));
+
+    expect(await screen.findByText("Hoy no hubo pagos en efectivo")).toBeOnTheScreen();
+    expect(screen.queryByLabelText("¿Cuánto efectivo hay en la caja?")).toBeNull();
+    expect(screen.getByRole("button", { name: "Cerrar caja sin efectivo" })).toBeOnTheScreen();
+  });
+
+  it("offers no way to zero on a day with cash payments", async () => {
+    const screen = await openClientSearch({
+      ...assistantRoutes(),
+      [centroToday]: () => jsonResponse(today),
+    });
+    await fireEvent.press(screen.getByTestId("tab-cash"));
+
+    await waitFor(() =>
+      expect(screen.getByLabelText("¿Cuánto efectivo hay en la caja?")).toBeOnTheScreen(),
+    );
+    expect(screen.queryByRole("button", { name: "No hay efectivo" })).toBeNull();
   });
 
   it("lets the Administrator close any Branch from Pagos pendientes", async () => {

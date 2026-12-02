@@ -1,6 +1,8 @@
 import {
   Chevron,
   colors,
+  Glyph,
+  type GlyphName,
   radii,
   spacing,
   surfaces,
@@ -39,6 +41,7 @@ export function PlainRow({
   chevron = "right",
   detail,
   dot,
+  icon,
   indent = false,
   label,
   onPress,
@@ -51,6 +54,8 @@ export function PlainRow({
   detail?: string;
   /** Leaves the dot's room empty when false, so labels line up. */
   dot?: boolean;
+  /** Redesign (kit `rows` with `icon`): the row's glyph on a 36 pt rosa 100 disc. */
+  icon?: GlyphName;
   indent?: boolean;
   label: string;
   onPress?: () => void;
@@ -63,6 +68,11 @@ export function PlainRow({
         <View style={styles.dot} testID="notification-unread-dot" />
       ) : (
         <View style={styles.dotSpace} />
+      )}
+      {icon === undefined ? null : (
+        <View style={styles.disc} testID="plain-row-disc">
+          <Glyph color={colors.text} name={icon} size={18} strokeWidth={1.7} />
+        </View>
       )}
       <View style={styles.body}>
         <Text variant="titulo-fila">{label}</Text>
@@ -113,6 +123,14 @@ const styles = StyleSheet.create({
     height: 8,
     marginTop: spacing.smd,
     width: 8,
+  },
+  disc: {
+    alignItems: "center",
+    backgroundColor: colors.hairline,
+    borderRadius: 18,
+    height: 36,
+    justifyContent: "center",
+    width: 36,
   },
   dotSpace: { width: 8 },
   group: { ...surfaces.card, overflow: "hidden" },

@@ -6,10 +6,9 @@ import {
   spacing,
   surfaces,
   Text,
-  TextButton,
 } from "@pilates/mobile-core";
 import { useState, type ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import { useRecordCashClose } from "./cash-close-form";
 import { CashCloseFrame } from "./cash-close-frame";
@@ -45,12 +44,20 @@ export function CashCloseNoCash({
         onPress={() => setConfirming(true)}
         testID="cash-close-zero"
       />
-      <TextButton
-        label="Sí hay efectivo en la caja"
+      {/* The label spans the row, centred: Android kept a stale, shorter
+          width for a centred link here after «No hay efectivo» (E34 walk). */}
+      <Pressable
+        accessibilityLabel="Sí hay efectivo en la caja"
+        accessibilityRole="button"
+        hitSlop={spacing.sm}
         onPress={onHasCash}
         style={styles.secondary}
         testID="cash-close-has-cash"
-      />
+      >
+        <Text style={styles.secondaryLabel} variant="enlace">
+          Sí hay efectivo en la caja
+        </Text>
+      </Pressable>
     </>
   );
   return (
@@ -97,5 +104,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xl,
   },
   centered: { textAlign: "center" },
-  secondary: { alignSelf: "center" },
+  secondary: { alignSelf: "stretch", justifyContent: "center", minHeight: 44 },
+  secondaryLabel: { alignSelf: "stretch", textAlign: "center" },
 });

@@ -12,7 +12,7 @@ function invoicesDetail(count: number): string {
 
 /**
  * What is still to do at the front desk today (E7 pick A), as rows on one
- * white card under its «Pendientes» label (E-S01): the invoices to upload
+ * white card under its «Pendientes» title, each with its icon on a disc (E-S01): the invoices to upload
  * (FIX-044) and the Branch's Cash Close. Transfer receipts are confirmed by an Administrator only, so they
  * are not the Assistant's to review here.
  */
@@ -36,6 +36,7 @@ export function TodayPending({
     <RowCard label="Pendientes" testID="today-pending">
       <PlainRow
         detail={invoicesDetail(invoiceCount)}
+        icon="document"
         label="Facturas por subir"
         onPress={onInvoices}
         testID="today-invoices"
@@ -43,6 +44,7 @@ export function TodayPending({
       />
       <PlainRow
         detail={closed ? "Ya está cerrada" : "Al final del día"}
+        icon="lock"
         label={closed ? "Caja de hoy" : "Cerrar caja"}
         onPress={onCashClose}
         testID="today-cash-close"

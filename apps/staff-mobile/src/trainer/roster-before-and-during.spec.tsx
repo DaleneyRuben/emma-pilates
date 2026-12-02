@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { formatListDate } from "@pilates/api-contracts";
 import { clearMobileQueryCache, formatStartTime } from "@pilates/mobile-core";
-import { Dimensions } from "react-native";
+import { Dimensions, StyleSheet } from "react-native";
 
 import App from "../../App";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
@@ -47,7 +47,7 @@ async function openRoster(offset: number, roster: unknown[] = bookings) {
   });
   const screen = await render(<App runtime={createStaffRuntime(fetcher)} />);
   await fireEvent.press(
-    await screen.findByRole("button", { name: /^(Próxima[^:]*: )?Mat Pilates,/ }),
+    await screen.findByRole(/^(button|link)$/, { name: /^(Próxima[^:]*: )?Mat Pilates,/ }),
   );
   await screen.findByTestId("roster-block");
   return { endsAt, fetcher, screen, startsAt };
@@ -138,13 +138,19 @@ describe("Trainer roster before and during the class (E6 B + A)", () => {
     });
   });
 
-  it("keeps a phone's column on a tablet", async () => {
+  // Redesign I01T (decision 7): on a tablet the list opens beside Mi agenda,
+  // filling its half, with its actions at the end of the panel.
+  it("opens the list in the agenda's panel on a tablet", async () => {
     jest
       .spyOn(Dimensions, "get")
       .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
     const { screen } = await openRoster(20);
 
-    expect(screen.getByTestId("roster-footer")).toHaveStyle({ maxWidth: 560 });
+    const panel = within(screen.getByTestId("agenda-roster-panel"));
+    expect(
+      StyleSheet.flatten(panel.getByTestId("roster-scroll").props.contentContainerStyle),
+    ).not.toMatchObject({ maxWidth: 560 });
+    expect(panel.getByTestId("roster-footer")).toBeOnTheScreen();
     jest.restoreAllMocks();
   });
 

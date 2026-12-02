@@ -91,7 +91,9 @@ describe("Trainer agenda week at a glance (E1 B)", () => {
     expect(screen.getByRole("button", { name: "Hoy" })).toBeOnTheScreen();
   });
 
-  it("names who is coming to the next class, five circles and «+N»", async () => {
+  // Redesign E-I01 (owner decisions 8 and 6): the next class leads, above the
+  // week, with its places and no initials; «Ver la lista» opens who is coming.
+  it("puts the next class above the week, with its places and no initials", async () => {
     const screen = await renderAgenda({
       "2026-10-21": [
         at("2026-10-21", "12:20", "session-next", {
@@ -103,26 +105,20 @@ describe("Trainer agenda week at a glance (E1 B)", () => {
     });
 
     const hero = await screen.findByTestId("next-class-hero");
-    const circles = within(hero).getAllByTestId("hero-attendee");
-    expect(circles.map((circle) => within(circle).getByText(/.+/).props.children)).toEqual([
-      "LF",
-      "EP",
-      "MP",
-      "AQ",
-      "VR",
-      "+2",
-    ]);
+    expect(within(hero).queryAllByTestId("hero-attendee")).toHaveLength(0);
     expect(within(hero).getByText("Achumani · 60 min")).toBeOnTheScreen();
     expect(within(hero).getByText("7 de 8")).toBeOnTheScreen();
-    // The later class stays a row, with no circles.
-    expect(screen.getAllByTestId("hero-attendee")).toHaveLength(6);
+    const column = screen.getByTestId("agenda-column");
+    const order = column.props.children.flat().filter(Boolean);
+    expect(order[0].props.session.sessionId).toBe("session-next");
 
-    await fireEvent.press(within(hero).getByRole("button"));
+    await fireEvent.press(within(hero).getByRole("link", { name: /Ver la lista$/ }));
     expect(await screen.findByText("No hay reservas para esta clase.")).toBeOnTheScreen();
   });
 
-  // On a tablet the week and the hero keep a phone's column, never stretched.
-  it("caps the agenda's column on a tablet", async () => {
+  // Redesign I01T (decision 7): on a tablet the day's classes are rows beside
+  // the chosen class's list, the next one chosen first, with no way back.
+  it("puts the chosen class's list beside the day on a tablet", async () => {
     jest
       .spyOn(Dimensions, "get")
       .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
@@ -130,7 +126,29 @@ describe("Trainer agenda week at a glance (E1 B)", () => {
       "2026-10-21": [at("2026-10-21", "12:20", "session-next")],
     });
 
-    await screen.findByTestId("next-class-hero");
+    await screen.findByTestId("agenda-split");
+    expect(screen.queryByTestId("next-class-hero")).toBeNull();
+    expect(screen.getByTestId("agenda-session-session-next")).toHaveProp("accessibilityState", {
+      selected: true,
+    });
+    const panel = within(screen.getByTestId("agenda-roster-panel"));
+    expect(await panel.findByText("No hay reservas para esta clase.")).toBeOnTheScreen();
+    expect(panel.queryByRole("button", { name: /^Volver/ })).toBeNull();
+    // I01T: no title bar and no second screen in the panel; the block leads.
+    expect(panel.queryByTestId("back-bar-block")).toBeNull();
+    expect(panel.getByTestId("roster-panel")).toBeOnTheScreen();
+    jest.restoreAllMocks();
+  });
+
+  // A tablet day with no standing class has no list to show beside it.
+  it("keeps one centred column on a tablet day without classes", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
+    const screen = await renderAgenda({});
+
+    expect(await screen.findByText("Hoy no tienes clases")).toBeOnTheScreen();
+    expect(screen.queryByTestId("agenda-split")).toBeNull();
     expect(screen.getByTestId("agenda-column")).toHaveStyle({ maxWidth: 560 });
     jest.restoreAllMocks();
   });

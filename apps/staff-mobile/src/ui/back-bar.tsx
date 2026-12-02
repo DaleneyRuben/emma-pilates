@@ -14,7 +14,8 @@ export function BackBar({
   trailing,
 }: {
   back?: string;
-  onBack: () => void;
+  /** Left out beside a list (decision 7), where the screen has no way back. */
+  onBack?: () => void;
   subtitle?: string;
   title?: string;
   trailing?: ReactNode;

@@ -32,6 +32,9 @@ import { DayStrip } from "../ui/day-strip";
 import { RootHeader } from "../ui/root-header";
 import { dayHeading } from "../ui/session-time";
 import { useIsTablet } from "../ui/use-is-tablet";
+import { TrainerRosterScreen } from "./trainer-roster-screen";
+import { TrainerNextClass } from "./next-class-card";
+import { splitNextClass } from "./next-class";
 import { agendaHeading } from "./agenda-cancellations";
 import { AgendaDay } from "./agenda-day";
 import { agendaDayQuery, useWeekClassCounts } from "./agenda-schedule-query";
@@ -61,6 +64,8 @@ export function TrainerAgendaScreen({
   const today = boliviaCivilDate(new Date());
   const dates = useMemo(() => upcomingCivilDates(today, 7), [today]);
   const [selectedDate, setSelectedDate] = useState(today);
+  // Redesign I01T (decision 7): on a tablet the chosen class's list stands beside the day.
+  const [chosenId, setChosenId] = useState<string | undefined>();
   // FIX-042: the day's cancelled classes come too, shown muted in place.
   const params = { on: selectedDate, includeCancelled: true };
   const schedule = useListTrainerSchedule(params, {
@@ -134,52 +139,85 @@ export function TrainerAgendaScreen({
     );
 
   const sessions = schedule.data?.data ?? [];
+  const now = new Date();
+  const standing = sessions.filter((session) => (session.cancellation ?? null) === null);
+  const { next } = splitNextClass(standing, isToday, now);
+  const chosen = standing.some((session) => session.sessionId === chosenId)
+    ? chosenId
+    : (next ?? standing[0])?.sessionId;
+  // With no standing class there is no list to show beside the day: one column.
+  const split = tablet && chosen !== undefined;
+  const selectedId = split ? chosen : undefined;
+  const open = (sessionId: string) =>
+    split ? setChosenId(sessionId) : navigation.navigate("Roster", { sessionId });
   const dayName = isToday ? "Hoy" : dayHeading(selectedDate).split(" ")[0];
+  const body = (
+    <ScrollView
+      contentContainerStyle={bodyScroll.content}
+      refreshControl={refreshControl}
+      style={bodyScroll.scroll}
+      testID="agenda-scroll"
+    >
+      <View style={[styles.column, tablet && !split && styles.tablet]} testID="agenda-column">
+        {/* Redesign E-I01 (decision 8): today's next class on top, the week under it. */}
+        {next === undefined || split ? null : (
+          <TrainerNextClass now={now} onOpen={open} session={next} />
+        )}
+        {week}
+        {sessions.length === 0 ? (
+          <StateScreen
+            icon="calendar"
+            layout="inList"
+            note={isToday ? undefined : "Elige otro día de la semana o vuelve a tus clases de hoy."}
+            title={
+              isToday
+                ? "Hoy no tienes clases"
+                : `El ${dayHeading(selectedDate).toLowerCase().split(" ").slice(0, 2).join(" ")} no tienes clases`
+            }
+          >
+            {isToday ? null : (
+              // Board I04: the way back to today is the secondary button.
+              <View style={styles.backToToday}>
+                <OutlinedButton
+                  label="Ver mis clases de hoy"
+                  onPress={() => setSelectedDate(today)}
+                />
+              </View>
+            )}
+          </StateScreen>
+        ) : (
+          <AgendaDay
+            heading={agendaHeading(dayName, sessions)}
+            isToday={isToday}
+            now={now}
+            onOpen={open}
+            selectedId={selectedId}
+            sessions={sessions}
+            split={split}
+          />
+        )}
+      </View>
+    </ScrollView>
+  );
   return (
     <Screen style={styles.screen}>
       {header}
-      <ScrollView
-        contentContainerStyle={bodyScroll.content}
-        refreshControl={refreshControl}
-        style={bodyScroll.scroll}
-        testID="agenda-scroll"
-      >
-        <View style={[styles.column, tablet && styles.tablet]} testID="agenda-column">
-          {week}
-          {sessions.length === 0 ? (
-            <StateScreen
-              icon="calendar"
-              layout="inList"
-              note={
-                isToday ? undefined : "Elige otro día de la semana o vuelve a tus clases de hoy."
-              }
-              title={
-                isToday
-                  ? "Hoy no tienes clases"
-                  : `El ${dayHeading(selectedDate).toLowerCase().split(" ").slice(0, 2).join(" ")} no tienes clases`
-              }
-            >
-              {isToday ? null : (
-                // Board I04: the way back to today is the secondary button.
-                <View style={styles.backToToday}>
-                  <OutlinedButton
-                    label="Ver mis clases de hoy"
-                    onPress={() => setSelectedDate(today)}
-                  />
-                </View>
-              )}
-            </StateScreen>
-          ) : (
-            <AgendaDay
-              heading={agendaHeading(dayName, sessions)}
-              isToday={isToday}
-              now={new Date()}
-              onOpen={(sessionId) => navigation.navigate("Roster", { sessionId })}
-              sessions={sessions}
-            />
-          )}
+      {split ? (
+        <View style={styles.split} testID="agenda-split">
+          <View style={styles.half}>{body}</View>
+          <View style={styles.half} testID="agenda-roster-panel">
+            {selectedId === undefined ? null : (
+              <TrainerRosterScreen
+                embedded
+                key={selectedId}
+                route={{ params: { sessionId: selectedId } }}
+              />
+            )}
+          </View>
         </View>
-      </ScrollView>
+      ) : (
+        body
+      )}
       {saved === null ? null : <BrandToast onClose={dismissSaved} title="Asistencia guardada" />}
     </Screen>
   );
@@ -188,10 +226,12 @@ export function TrainerAgendaScreen({
 const styles = StyleSheet.create({
   backToToday: { alignSelf: "stretch", marginTop: spacing.xs },
   column: { gap: spacing.smLg },
+  half: { flex: 1, minWidth: 0 },
+  // A tablet day with nothing to list beside it keeps a phone's centred column.
+  tablet: { alignSelf: "center", maxWidth: 560, width: "100%" },
+  split: { flex: 1, flexDirection: "row", gap: spacing.lg },
   loading: { gap: spacing.smLg, paddingTop: spacing.md },
   screen: { paddingHorizontal: spacing.lg },
-  // E1 B on a tablet: a phone's column, centred, so the hero never stretches.
-  tablet: { alignSelf: "center", maxWidth: 560, width: "100%" },
   // Board I01: a secondary chip, white with a 400 outline, at the card's end.
   todayButton: {
     alignItems: "center",

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { within, cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
@@ -81,8 +81,11 @@ describe("Trainer agenda with cancelled classes", () => {
     const cancelled = screen.getByLabelText("Mat Pilates, 12:00 – 12:50, Cancelada por el estudio");
     expect(cancelled).not.toHaveProp("accessibilityRole", "button");
     expect(screen.getByText("Cancelada por el estudio")).toBeOnTheScreen();
-    // The next class is the hero; the other standing class opens its roster.
-    expect(screen.getAllByTestId("chevron", hidden)).toHaveLength(1);
+    // The next class is the main card with «Ver la lista»; the other standing
+    // class is the list's one row that opens its roster.
+    expect(within(screen.getByTestId("class-list")).getAllByTestId("chevron", hidden)).toHaveLength(
+      1,
+    );
   });
 
   it("shows a day whose classes were all cancelled instead of «Hoy no tienes clases»", async () => {

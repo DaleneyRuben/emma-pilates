@@ -131,6 +131,9 @@ export function CashCloseScreen() {
         key={branchId}
         lead={lead}
         onClosed={refresh}
+        onNoCash={
+          day.cashPaymentCount === 0 && countAnyway ? () => setCountAnyway(false) : undefined
+        }
         root={root}
         voidedCashCentavos={day.voidedCashCentavos ?? 0}
       />

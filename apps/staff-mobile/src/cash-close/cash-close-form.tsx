@@ -10,6 +10,7 @@ import {
   spacing,
   surfaces,
   Text,
+  TextButton,
 } from "@pilates/mobile-core";
 import { randomUUID } from "expo-crypto";
 import { useState, type ReactNode } from "react";
@@ -84,6 +85,7 @@ export function CashCloseForm({
   fetcher,
   lead,
   onClosed,
+  onNoCash,
   root,
   voidedCashCentavos,
 }: {
@@ -94,6 +96,8 @@ export function CashCloseForm({
   /** What leads the body, such as the Branch chips. */
   lead?: ReactNode;
   onClosed: (close: CashCloseDto | null, failure: string | null) => Promise<void>;
+  /** E34 (owner, 2026-12-02, pick A): back to closing at zero, on a day without cash payments. */
+  onNoCash?: () => void;
   root: boolean;
   voidedCashCentavos: number;
 }) {
@@ -126,6 +130,14 @@ export function CashCloseForm({
       <Text style={styles.centered} variant="secundario">
         Te pediremos confirmar: un cierre no se puede deshacer.
       </Text>
+      {onNoCash === undefined ? null : (
+        <TextButton
+          label="No hay efectivo"
+          onPress={onNoCash}
+          style={styles.noCash}
+          testID="cash-close-no-cash-link"
+        />
+      )}
     </>
   );
 
@@ -228,6 +240,7 @@ export function CashCloseForm({
 }
 
 const styles = StyleSheet.create({
+  noCash: { alignSelf: "stretch" },
   amount: {
     alignItems: "center",
     backgroundColor: colors.card,

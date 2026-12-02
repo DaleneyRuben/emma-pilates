@@ -88,6 +88,8 @@ describe("Trainer screens on an HTTP error", () => {
         "No pudimos cargar la lista de asistencia.",
       );
     });
+    // E30 (redesign E-I05a): the failure keeps the header and «‹ Agenda».
+    expect(screen.getByRole("button", { name: "Volver a Agenda" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Reintentar" })).toBeOnTheScreen();
     expect(screen.queryByText("Algo salió mal")).toBeNull();
   });

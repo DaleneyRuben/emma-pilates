@@ -2,6 +2,7 @@ import {
   colors,
   Glyph,
   type GlyphName,
+  SectionTitle,
   shadows,
   spacing,
   surfaces,
@@ -30,8 +31,9 @@ export function CardLabel({ children, end }: { children: string; end?: string })
 }
 
 /**
- * One white card of rows split by full hairlines, with an optional label on
- * top (the kit's `lst`). Children are the rows themselves.
+ * One white card of rows split by full hairlines (the kit's `rows`). Its
+ * label is the group's Lora title above the card (redesign `sec`), with an
+ * optional count at its end. Children are the rows themselves.
  */
 export function RowCard({
   children,
@@ -47,19 +49,21 @@ export function RowCard({
   testID?: string;
 }) {
   const rows = Children.toArray(children).filter(isValidElement);
-  return (
+  const card = (
     <View style={[styles.card, style]} testID={testID}>
-      {label === undefined ? null : (
-        <View style={styles.labelBox}>
-          <CardLabel end={labelEnd}>{label}</CardLabel>
-        </View>
-      )}
       {rows.map((row, index) => (
         <Fragment key={row.key ?? index}>
-          {index === 0 && label === undefined ? null : <View style={styles.hairline} />}
+          {index === 0 ? null : <View style={styles.hairline} />}
           {row}
         </Fragment>
       ))}
+    </View>
+  );
+  if (label === undefined) return card;
+  return (
+    <View>
+      <SectionTitle right={labelEnd}>{label}</SectionTitle>
+      {card}
     </View>
   );
 }
@@ -141,13 +145,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.mdLg,
   },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
+  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.lg },
   label: { flex: 1 },
-  labelBox: {
-    paddingBottom: spacing.smLg,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.mdLg,
-  },
   labelRow: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   note: {
     ...surfaces.soft,

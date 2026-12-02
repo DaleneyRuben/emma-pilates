@@ -1,6 +1,16 @@
 import type { NutritionistAgendaEntryDto } from "@pilates/api-contracts";
-import { colors, initials, LineIcon, radii, spacing, surfaces, Text } from "@pilates/mobile-core";
-import { Linking, Pressable, StyleSheet, View } from "react-native";
+import {
+  colors,
+  illustrationAspect,
+  illustrations,
+  initials,
+  LineIcon,
+  radii,
+  spacing,
+  surfaces,
+  Text,
+} from "@pilates/mobile-core";
+import { Image, Linking, Pressable, StyleSheet, View } from "react-native";
 import { Path } from "react-native-svg";
 
 import {
@@ -29,7 +39,16 @@ export function NextAppointment({
   const href = appointmentWhatsAppHref(entry);
   const started = !isCancellable(entry);
   return (
-    <View style={styles.block} testID="next-appointment">
+    <View style={[styles.block, started && styles.blockEnd]} testID="next-appointment">
+      {/* Redesign E-N01: the white side drawing top right of the main card. */}
+      <Image
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        resizeMode="contain"
+        source={illustrations.sideWhite}
+        style={styles.figure}
+        testID="next-appointment-figure"
+      />
       <View
         accessibilityLabel={`${clockTime(entry.startsAt)} ${entry.clientName}`}
         accessible
@@ -38,7 +57,7 @@ export function NextAppointment({
         <Text tone="onDark" variant="etiqueta">
           {started ? "En curso" : "Próxima cita"}
         </Text>
-        <Text tone="onDark" variant="titulo-bloque">
+        <Text tone="onDark" variant="titulo-seccion">
           {nextAppointmentTitle(entry, today)}
         </Text>
         <View style={styles.client}>
@@ -94,7 +113,14 @@ export function NextAppointment({
 }
 
 const styles = StyleSheet.create({
-  block: { ...surfaces.emphasis, gap: spacing.md, padding: spacing.xlSm },
+  block: {
+    ...surfaces.emphasis,
+    gap: spacing.md,
+    overflow: "hidden",
+    paddingBottom: spacing.xs,
+    paddingHorizontal: spacing.xlSm,
+    paddingTop: spacing.xlSm,
+  },
   body: { gap: spacing.sm },
   cancel: { alignItems: "center", justifyContent: "center", minHeight: 44 },
   circle: {
@@ -105,7 +131,17 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 40,
   },
+  // Without «Cancelar evaluación» under it, the card keeps its full 20 pt foot.
+  blockEnd: { paddingBottom: spacing.xlSm },
   client: { alignItems: "center", flexDirection: "row", gap: spacing.md },
+  figure: {
+    height: 132 / illustrationAspect.side,
+    opacity: 0.9,
+    position: "absolute",
+    right: -14,
+    top: spacing.xs,
+    width: 132,
+  },
   pressed: { opacity: 0.85 },
   who: { flex: 1, gap: spacing.xxs },
   // Board N01: the white «light» button inside the hero, its glyph first.
