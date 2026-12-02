@@ -130,7 +130,7 @@ function StartDateChip({
       </Text>
       {day === "" ? null : (
         <>
-          <Text tone={tone} variant="cifra">
+          <Text tone={tone} variant="titulo-lista">
             {day}
           </Text>
           <Text tone={tone} variant="pastilla">
@@ -152,20 +152,22 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
   },
   asideText: { textAlign: "right" },
+  // Redesign C09: 50 wide, 60 high, radius 14, the disc shadow.
   chip: {
-    ...shadows.card,
+    ...shadows.disc,
     alignItems: "center",
     backgroundColor: colors.card,
-    borderRadius: radii.inset,
-    gap: spacing.xxs,
-    minHeight: 72,
+    borderRadius: radii.cell,
+    gap: 1,
+    minHeight: 60,
     justifyContent: "center",
     // «Día de apertura» is wider than a day.
-    minWidth: 52,
-    paddingHorizontal: spacing.sm,
+    minWidth: 50,
+    paddingHorizontal: spacing.xs,
+    paddingVertical: 5,
   },
   chipSelected: { backgroundColor: colors.primary },
-  row: { gap: spacing.sm },
+  row: { gap: spacing.smd, paddingBottom: spacing.xs, paddingTop: spacing.xxs },
   titleRow: {
     alignItems: "baseline",
     flexDirection: "row",

@@ -3,33 +3,45 @@ import {
   colors,
   describeWeeklyCap,
   discountPercent,
-  EmphasisCard,
   formatCancellationWindow,
   IconRow,
   IconRowGroup,
+  radii,
+  illustrationAspect,
+  illustrations,
   SectionTitle,
   spacing,
   surfaces,
   Text,
 } from "@pilates/mobile-core";
 import { classesIncluded } from "./plan-includes-copy";
-import { StyleSheet, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 
 import { formatBolivianos } from "./plan-format";
 import { planValidity } from "./plans-screen";
 
 /**
- * C09's hero: its validity, the price in `cifra-grande`, and the struck list price.
- * The header above names the Plan, so the hero does not repeat it (FIX-089).
+ * Redesign C09: the price is the screen's main card, the discount as a white
+ * label, the list price struck beside the price and the validity under them,
+ * the white side drawing on the right. The header names the Plan.
  */
 export function PlanHero({ plan }: { plan: PlanDto }) {
   const percent = discountPercent(plan);
   return (
-    <EmphasisCard
-      note={planValidity(plan)}
-      pill={percent === null ? undefined : `${percent} % de descuento`}
-      testID="plan-hero"
-    >
+    <View style={styles.hero} testID="plan-hero">
+      <Image
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        resizeMode="contain"
+        source={illustrations.sideWhite}
+        style={styles.figure}
+        testID="plan-hero-figure"
+      />
+      {percent === null ? null : (
+        <View style={styles.pill}>
+          <Text variant="pastilla">{`${percent} % de descuento`}</Text>
+        </View>
+      )}
       <View style={styles.prices}>
         <Text tone="onDark" variant="cifra-grande">
           {formatBolivianos(plan.priceCentavos)}
@@ -40,7 +52,10 @@ export function PlanHero({ plan }: { plan: PlanDto }) {
           </Text>
         )}
       </View>
-    </EmphasisCard>
+      <Text tone="onDark" variant="compacto">
+        {planValidity(plan)}
+      </Text>
+    </View>
   );
 }
 
@@ -122,17 +137,40 @@ export function PlanBreakdown({ plan }: { plan: PlanDto }) {
 }
 
 const styles = StyleSheet.create({
+  figure: {
+    height: 132 / illustrationAspect.side,
+    opacity: 0.9,
+    position: "absolute",
+    right: -10,
+    top: spacing.smd,
+    width: 132,
+  },
   group: { ...surfaces.card, overflow: "hidden" },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
+  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.mdLg },
+  hero: {
+    ...surfaces.emphasis,
+    gap: spacing.smd,
+    overflow: "hidden",
+    paddingHorizontal: spacing.xlSm,
+    paddingVertical: spacing.lg,
+  },
+  pill: {
+    alignSelf: "flex-start",
+    backgroundColor: colors.card,
+    borderRadius: radii.control,
+    height: 24,
+    justifyContent: "center",
+    paddingHorizontal: spacing.sm,
+  },
   prices: { alignItems: "baseline", flexDirection: "row", gap: spacing.smLg },
   row: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
     justifyContent: "space-between",
-    minHeight: 46,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
+    minHeight: 40,
+    paddingHorizontal: spacing.mdLg,
+    paddingVertical: 7,
   },
   rowLabel: { flex: 1 },
 });

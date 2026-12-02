@@ -31,19 +31,19 @@ describe("StartDateChooser", () => {
     });
   });
 
-  it("draws the days as white tiles with the card shadow (Rosa Emma)", async () => {
+  it("draws the days as white tiles with the card shadow (redesign C09)", async () => {
     const screen = await renderChooser();
 
     expect(screen.getByTestId("start-date-2026-11-03")).toHaveStyle({
       backgroundColor: colors.card,
       borderRadius: 14,
-      minHeight: 72,
-      minWidth: 52,
+      minHeight: 60,
+      minWidth: 50,
     });
     expect(screen.getByTestId("start-date-2026-11-02")).toHaveStyle({
       backgroundColor: colors.primary,
     });
-    expect(screen.getByText("3")).toHaveStyle({ fontFamily: "Lora_500Medium", fontSize: 24 });
+    expect(screen.getByText("3")).toHaveStyle({ fontFamily: "Lora_500Medium", fontSize: 18 });
   });
 
   // Staff pick E3 C: Registrar pago titles the days «Empieza» and notes the
