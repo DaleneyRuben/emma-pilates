@@ -20,7 +20,9 @@ describe("Screen inside the tab bar (FIX-023)", () => {
     expect(screen.getByTestId("app-screen")).toHaveStyle({ padding: 16 });
   });
 
-  it("drops the bottom edge and the bottom padding inside the tabs", async () => {
+  // Redesign: the floating tab bar lies over the screen's ground, so a tab
+  // screen drops the bottom edge and keeps room for the capsule instead.
+  it("drops the bottom edge and keeps room for the floating bar inside the tabs", async () => {
     const screen = await render(
       <InsideTabBar>
         <Screen testID="app-screen" />
@@ -28,7 +30,7 @@ describe("Screen inside the tab bar (FIX-023)", () => {
     );
 
     expect(edgesOf(screen.getByTestId("app-screen"))).toEqual(["top", "right", "left"]);
-    expect(screen.getByTestId("app-screen")).toHaveStyle({ paddingBottom: 0 });
+    expect(screen.getByTestId("app-screen")).toHaveStyle({ paddingBottom: 8 + 68 + 22 });
   });
 
   it("lets a screen choose its own edges", async () => {

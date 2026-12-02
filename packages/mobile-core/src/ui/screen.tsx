@@ -22,6 +22,7 @@ import {
   type SafeAreaViewProps,
 } from "react-native-safe-area-context";
 
+import { floatingTabBarClearance } from "./floating-tab-bar";
 import { Ground, type GroundDecoration } from "./ground";
 import { tabletPageMargin, useWideScreen } from "./tablet-layout";
 import { colors, spacing } from "./tokens";
@@ -31,8 +32,9 @@ const tabEdges: readonly Edge[] = ["top", "right", "left"];
 
 const InsideTabBarContext = createContext(false);
 
-// FIX-023: the tab bar already covers the bottom safe area, so the apps wrap
-// every tab screen in this to keep Screen from adding it a second time.
+// FIX-023: the tab bar covers the bottom safe area, so the apps wrap every
+// tab screen in this to keep Screen from adding it a second time. Since the
+// redesign the bar floats over the screen, which keeps room for it instead.
 export function InsideTabBar({ children }: { children: ReactNode }) {
   return <InsideTabBarContext.Provider value>{children}</InsideTabBarContext.Provider>;
 }
@@ -93,6 +95,7 @@ export function Screen({ children, decoration, edges, style, ...props }: ScreenP
   const parent = useContext(ScreenFrameContext);
   // The recovery screen can stand above the app's safe area provider.
   const insetTop = useContext(SafeAreaInsetsContext)?.top ?? 0;
+  const insetBottom = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   const ref = useRef<View>(null);
   const chosen = edges ?? (insideTabBar ? tabEdges : allEdges);
   // Follow-up 289: a tablet page keeps 40 pt side margins.
@@ -110,7 +113,12 @@ export function Screen({ children, decoration, edges, style, ...props }: ScreenP
         {...props}
         edges={chosen}
         ref={ref}
-        style={[styles.screen, insideTabBar && styles.insideTabBar, style, wideStyle]}
+        style={[
+          styles.screen,
+          insideTabBar && { paddingBottom: floatingTabBarClearance(insetBottom) },
+          style,
+          wideStyle,
+        ]}
       >
         <Ground decoration={decoration} />
         {children}
@@ -143,7 +151,6 @@ export function useBandScroll(): {
 }
 
 const styles = StyleSheet.create({
-  insideTabBar: { paddingBottom: 0 },
   screen: {
     backgroundColor: colors.surface,
     flex: 1,

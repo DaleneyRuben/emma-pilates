@@ -35,11 +35,23 @@ export type FloatingTabBarProps = {
 /** The capsule's width on a tablet (tokens.json «barra-de-pestanas»). */
 export const tabletTabBarWidth = 460;
 
-// The capsule sits 22 pt over the screen's foot on the boards, over part of
-// the iOS home indicator; Android keeps the whole gesture area and 4 pt more.
+const capsuleHeight = 68;
+
+// The capsule sits 22 pt over the screen's foot on the boards, clear of the
+// iOS home indicator on a phone and on an iPad; Android keeps the whole
+// gesture area and 4 pt more.
 function bottomRoom(bottomInset: number) {
   if (Platform.OS === "android") return bottomInset + spacing.xs;
-  return Math.max(bottomInset - spacing.md, spacing.md);
+  return Math.max(bottomInset - spacing.md, 22);
+}
+
+/**
+ * How much of a tab screen's foot the floating bar covers: a screen inside
+ * the tabs keeps this much room at its bottom, so its ground runs under the
+ * capsule and nothing it shows hides behind it.
+ */
+export function floatingTabBarClearance(bottomInset: number) {
+  return spacing.sm + capsuleHeight + bottomRoom(bottomInset);
 }
 
 /**
@@ -55,7 +67,9 @@ export function FloatingTabBar({ descriptors, insets, navigation, state }: Float
   if (hidden === "none") return null;
 
   return (
+    // The area floats over the screen's own ground; only the capsule takes touches.
     <View
+      pointerEvents="box-none"
       style={[styles.area, { paddingBottom: bottomRoom(insets.bottom) }]}
       testID="floating-tab-bar-area"
     >
@@ -119,9 +133,12 @@ export function FloatingTabBar({ descriptors, insets, navigation, state }: Float
 
 const styles = StyleSheet.create({
   area: {
-    backgroundColor: colors.background,
+    bottom: 0,
+    left: 0,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.sm,
+    position: "absolute",
+    right: 0,
   },
   bar: {
     ...shadows.floating,
@@ -131,7 +148,7 @@ const styles = StyleSheet.create({
     borderRadius: 34,
     borderWidth: 1,
     flexDirection: "row",
-    minHeight: 68,
+    minHeight: capsuleHeight,
     paddingHorizontal: spacing.xs,
   },
   // The open tab's disc rises 6 pt so its label lines up with the others'.
