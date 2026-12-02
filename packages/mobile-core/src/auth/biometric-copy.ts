@@ -19,9 +19,13 @@ export type BiometricCopy = {
   unlockLabel: string;
 };
 
-/** Face ID on iOS, the fingerprint («huella») everywhere else. */
-export function biometricCopy(os: string = Platform.OS): BiometricCopy {
+/** Face ID on iOS, the fingerprint («huella») everywhere else; an iPad is named as one (E28). */
+export function biometricCopy(
+  os: string = Platform.OS,
+  isPad: boolean = Platform.OS === "ios" && Platform.isPad,
+): BiometricCopy {
   if (os === "ios") {
+    const device = isPad ? "iPad" : "iPhone";
     return {
       blocked: {
         action: "Abrir Ajustes",
@@ -29,7 +33,7 @@ export function biometricCopy(os: string = Platform.OS): BiometricCopy {
         title: "Face ID está desactivado",
       },
       unavailable: {
-        message: "Revisa Face ID en los ajustes del iPhone e intenta de nuevo.",
+        message: `Revisa Face ID en los ajustes del ${device} e intenta de nuevo.`,
         title: "Face ID no está disponible",
       },
       enabledToast: "Listo: la próxima vez entras con Face ID.",
@@ -38,7 +42,7 @@ export function biometricCopy(os: string = Platform.OS): BiometricCopy {
       offerTitle: "¿Entrar con Face ID?",
       otherAccountNote: null,
       switchLabel: "Entrar con Face ID",
-      switchOnNote: "Sirve cualquier cara guardada en el Face ID de este iPhone",
+      switchOnNote: `Sirve cualquier cara guardada en el Face ID de este ${device}`,
       unlockLabel: "Entrar con Face ID",
     };
   }
