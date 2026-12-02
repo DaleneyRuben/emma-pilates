@@ -227,6 +227,48 @@ describe("Invoices in the Staff app (FIX-044)", () => {
       },
     });
 
+  // E39: the payment was voided meanwhile; after the reload the actions go,
+  // but the reason stays on screen.
+  it("keeps saying why when the payment was voided meanwhile", async () => {
+    let current: typeof waiting = waiting;
+    mockPickImage.mockResolvedValue(photo);
+    mockUploadImage.mockResolvedValue("asset-9");
+    const screen = await render(
+      <App
+        runtime={createStaffRuntime(
+          routeFetcher({
+            "/api/v1/staff-members/current": () => jsonResponse(staffMember("administrator")),
+            "/api/v1/notifications/unread-count": () => jsonResponse({ unread: 0 }),
+            "/api/v1/administrator/payments/pending": () => jsonResponse([]),
+            "/api/v1/staff/invoices": () => jsonResponse({ items: [waiting] }),
+            [`/api/v1/staff/payments/${paymentId}/invoice`]: () => jsonResponse(current),
+            [`PUT /api/v1/staff/payments/${paymentId}/invoice`]: () => {
+              current = { ...waiting, voided: true };
+              return jsonResponse({ code: "payment_voided" }, 409);
+            },
+          }),
+          "administrator",
+        )}
+      />,
+    );
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Facturas por subir, 1" }));
+    await fireEvent.press(
+      await screen.findByRole("button", { name: /Mariana Quiroga, NIT 123456/ }),
+    );
+    await fireEvent.press(await screen.findByRole("button", { name: "Elegir factura" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Elegir una imagen" }));
+    await sheetClosed();
+    await fireEvent.press(await screen.findByRole("button", { name: "Subir factura" }));
+
+    expect(
+      await screen.findByText("Este pago fue anulado y ya no recibe factura."),
+    ).toBeOnTheScreen();
+    await waitFor(() => expect(screen.getByText("Anulado")).toBeOnTheScreen());
+    expect(screen.getByText("Este pago fue anulado y ya no recibe factura.")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Subir factura" })).toBeNull();
+  });
+
   it("uploads a PDF of the invoice picked from the phone, with its name", async () => {
     const attached = jest.fn();
     mockPickPdf.mockResolvedValue(pdf);
