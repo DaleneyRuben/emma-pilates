@@ -138,7 +138,8 @@ const styles = StyleSheet.create({
     paddingTop: 64,
   },
   pressed: { opacity: 0.6 },
-  screen: { backgroundColor: colors.band, padding: 0 },
+  // Redesign (lote 6): the logo and the sheet stand on the ground.
+  screen: { backgroundColor: colors.background, padding: 0 },
   sheet: {
     ...shadows.sheet,
     alignSelf: "center",

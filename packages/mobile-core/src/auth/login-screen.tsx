@@ -150,11 +150,6 @@ export function LoginScreen({
 
   return (
     <Screen edges={sheetEdges} style={styles.screen}>
-      {/* White under the sheet, so dragging the form up never shows the band
-          beneath it; the opaque hero covers it at rest. */}
-      <View pointerEvents="none" style={styles.underlay}>
-        <View style={styles.underlaySheet} />
-      </View>
       <FormScrollView contentContainerStyle={styles.content}>
         {/* Follow-up 288 A, redesign C01h: the logo on the ground fills the top,
             and the form sits in a white sheet anchored to the bottom edge. */}
@@ -318,6 +313,4 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   wideSheet: { paddingHorizontal: tabletPageMargin, paddingTop: spacing.xxl },
-  underlay: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "flex-end" },
-  underlaySheet: { backgroundColor: colors.card, height: "50%", maxWidth: 560, width: "100%" },
 });
