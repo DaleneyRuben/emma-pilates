@@ -2,24 +2,72 @@
 
 Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpeta: `design/web/`.
 
-## Tableros (44 de 283 redibujados)
+## Tableros (153 de 392 redibujados)
 
 | Tablero | Título | Lote | Estado |
 |---|---|---|---|
-| `RW-acceso-confirmar-invalido.dc.html` | Acceso y marco · Confirmar correo · enlace no válido | 11 | Redibujado |
-| `RW-acceso-confirmar.dc.html` | Acceso y marco · Confirmar correo · confirmado | 11 | Redibujado |
-| `RW-acceso-crear-420.dc.html` | Acceso y marco · Crear contraseña · 420 px | 11 | Reemplazado por `RW-acceso-crear-cel.dc.html` |
-| `RW-acceso-crear-errores.dc.html` | Acceso y marco · Crear contraseña · errores | 11 | Redibujado |
-| `RW-acceso-crear-invalido.dc.html` | Acceso y marco · Crear contraseña · enlace no válido | 11 | Redibujado |
-| `RW-acceso-crear.dc.html` | Acceso y marco · Crear contraseña (invitación) | 11 | Redibujado |
-| `RW-acceso-login-420.dc.html` | Acceso y marco · Iniciar sesión · 420 px | 11 | Reemplazado por `RW-acceso-login-cel.dc.html` |
-| `RW-acceso-login-errores.dc.html` | Acceso y marco · Iniciar sesión · campos vacíos | 11 | Redibujado |
-| `RW-acceso-login-incorrecta.dc.html` | Acceso y marco · Iniciar sesión · correo o contraseña incorrectos | 11 | Redibujado |
-| `RW-acceso-login.dc.html` | Acceso y marco · Iniciar sesión | 11 | Redibujado |
-| `RW-acceso-recuperar-420.dc.html` | Acceso y marco · Recuperar contraseña · 420 px | 11 | Reemplazado por `RW-acceso-recuperar-cel.dc.html` |
-| `RW-acceso-recuperar-enviado.dc.html` | Acceso y marco · Recuperar contraseña · revisa tu correo | 11 | Redibujado |
-| `RW-acceso-recuperar.dc.html` | Acceso y marco · Recuperar contraseña | 11 | Redibujado |
-| `RW-acceso-sin-conexion.dc.html` | Acceso y marco · Sin conexión al abrir | 11 | Redibujado |
+| `RW-acceso-confirmar-cel.dc.html` | Acceso · confirmar correo · confirmado · celular | 11 | Redibujado |
+| `RW-acceso-confirmar-confirmando-cel.dc.html` | Acceso · confirmar correo · confirmando · celular | 11 | Redibujado |
+| `RW-acceso-confirmar-confirmando.dc.html` | Acceso · confirmar correo · confirmando · laptop | 11 | Redibujado |
+| `RW-acceso-confirmar-correo-usado-cel.dc.html` | Acceso · confirmar correo · correo ya usado · celular | 11 | Redibujado |
+| `RW-acceso-confirmar-correo-usado.dc.html` | Acceso · confirmar correo · correo ya usado · laptop | 11 | Redibujado |
+| `RW-acceso-confirmar-fallo-cel.dc.html` | Acceso · confirmar correo · no se pudo confirmar · celular | 11 | Redibujado |
+| `RW-acceso-confirmar-fallo.dc.html` | Acceso · confirmar correo · no se pudo confirmar · laptop | 11 | Redibujado |
+| `RW-acceso-confirmar-invalido-cel.dc.html` | Acceso · confirmar correo · enlace no válido · celular | 11 | Redibujado |
+| `RW-acceso-confirmar-invalido.dc.html` | Acceso · confirmar correo · enlace no válido · laptop | 11 | Redibujado |
+| `RW-acceso-confirmar-vencido-cel.dc.html` | Acceso · confirmar correo · enlace vencido · celular | 11 | Redibujado |
+| `RW-acceso-confirmar-vencido.dc.html` | Acceso · confirmar correo · enlace vencido · laptop | 11 | Redibujado |
+| `RW-acceso-confirmar.dc.html` | Acceso · confirmar correo · confirmado · laptop | 11 | Redibujado |
+| `RW-acceso-crear-cel.dc.html` | Acceso · crear contraseña (invitación) · celular | 11 | Redibujado |
+| `RW-acceso-crear-errores-cel.dc.html` | Acceso · crear contraseña · errores · celular | 11 | Redibujado |
+| `RW-acceso-crear-errores.dc.html` | Acceso · crear contraseña · errores · laptop | 11 | Redibujado |
+| `RW-acceso-crear-fallo-cel.dc.html` | Acceso · crear contraseña · no se pudo guardar · celular | 11 | Redibujado |
+| `RW-acceso-crear-fallo.dc.html` | Acceso · crear contraseña · no se pudo guardar · laptop | 11 | Redibujado |
+| `RW-acceso-crear-invalido-cel.dc.html` | Acceso · crear contraseña · enlace no válido · celular | 11 | Redibujado |
+| `RW-acceso-crear-invalido.dc.html` | Acceso · crear contraseña · enlace no válido · laptop | 11 | Redibujado |
+| `RW-acceso-crear-invitacion-eliminada-cel.dc.html` | Acceso · crear contraseña · invitación eliminada · celular | 11 | Redibujado |
+| `RW-acceso-crear-invitacion-eliminada.dc.html` | Acceso · crear contraseña · invitación eliminada · laptop | 11 | Redibujado |
+| `RW-acceso-crear-invitacion-vencida-cel.dc.html` | Acceso · crear contraseña · invitación vencida · celular | 11 | Redibujado |
+| `RW-acceso-crear-invitacion-vencida.dc.html` | Acceso · crear contraseña · invitación vencida · laptop | 11 | Redibujado |
+| `RW-acceso-crear-nueva-cel.dc.html` | Acceso · crear contraseña · recuperación · celular | 11 | Redibujado |
+| `RW-acceso-crear-nueva.dc.html` | Acceso · crear contraseña · recuperación · laptop | 11 | Redibujado |
+| `RW-acceso-crear-recuperacion-vencida-cel.dc.html` | Acceso · crear contraseña · enlace de recuperación vencido · celular | 11 | Redibujado |
+| `RW-acceso-crear-recuperacion-vencida.dc.html` | Acceso · crear contraseña · enlace de recuperación vencido · laptop | 11 | Redibujado |
+| `RW-acceso-crear-revisando-cel.dc.html` | Acceso · crear contraseña · revisando el enlace · celular | 11 | Redibujado |
+| `RW-acceso-crear-revisando.dc.html` | Acceso · crear contraseña · revisando el enlace · laptop | 11 | Redibujado |
+| `RW-acceso-crear-revision-fallo-cel.dc.html` | Acceso · crear contraseña · no se pudo revisar el enlace · celular | 11 | Redibujado |
+| `RW-acceso-crear-revision-fallo.dc.html` | Acceso · crear contraseña · no se pudo revisar el enlace · laptop | 11 | Redibujado |
+| `RW-acceso-crear.dc.html` | Acceso · crear contraseña (invitación) · laptop | 11 | Redibujado |
+| `RW-acceso-login-cel.dc.html` | Acceso · iniciar sesión · celular | 11 | Redibujado |
+| `RW-acceso-login-contrasena-actualizada-cel.dc.html` | Acceso · iniciar sesión · contraseña actualizada · celular | 11 | Redibujado |
+| `RW-acceso-login-contrasena-actualizada.dc.html` | Acceso · iniciar sesión · contraseña actualizada · laptop | 11 | Redibujado |
+| `RW-acceso-login-cuenta-activa-cel.dc.html` | Acceso · iniciar sesión · cuenta activada · celular | 11 | Redibujado |
+| `RW-acceso-login-cuenta-activa.dc.html` | Acceso · iniciar sesión · cuenta activada · laptop | 11 | Redibujado |
+| `RW-acceso-login-direccion-cel.dc.html` | Acceso · iniciar sesión · dirección no confiable · celular | 11 | Redibujado |
+| `RW-acceso-login-direccion.dc.html` | Acceso · iniciar sesión · dirección no confiable · laptop | 11 | Redibujado |
+| `RW-acceso-login-errores-cel.dc.html` | Acceso · iniciar sesión · campos vacíos · celular | 11 | Redibujado |
+| `RW-acceso-login-errores.dc.html` | Acceso · iniciar sesión · campos vacíos · laptop | 11 | Redibujado |
+| `RW-acceso-login-espera-cel.dc.html` | Acceso · iniciar sesión · demasiados intentos · celular | 11 | Redibujado |
+| `RW-acceso-login-espera.dc.html` | Acceso · iniciar sesión · demasiados intentos · laptop | 11 | Redibujado |
+| `RW-acceso-login-fallo-cel.dc.html` | Acceso · iniciar sesión · no se pudo · celular | 11 | Redibujado |
+| `RW-acceso-login-fallo.dc.html` | Acceso · iniciar sesión · no se pudo · laptop | 11 | Redibujado |
+| `RW-acceso-login-incorrecta-cel.dc.html` | Acceso · iniciar sesión · correo o contraseña incorrectos · celular | 11 | Redibujado |
+| `RW-acceso-login-incorrecta.dc.html` | Acceso · iniciar sesión · correo o contraseña incorrectos · laptop | 11 | Redibujado |
+| `RW-acceso-login-sesion-terminada-cel.dc.html` | Acceso · iniciar sesión · sesión terminada · celular | 11 | Redibujado |
+| `RW-acceso-login-sesion-terminada.dc.html` | Acceso · iniciar sesión · sesión terminada · laptop | 11 | Redibujado |
+| `RW-acceso-login.dc.html` | Acceso · iniciar sesión · laptop | 11 | Redibujado |
+| `RW-acceso-recuperar-cel.dc.html` | Acceso · recuperar contraseña · celular | 11 | Redibujado |
+| `RW-acceso-recuperar-correo-cel.dc.html` | Acceso · recuperar contraseña · correo no válido · celular | 11 | Redibujado |
+| `RW-acceso-recuperar-correo.dc.html` | Acceso · recuperar contraseña · correo no válido · laptop | 11 | Redibujado |
+| `RW-acceso-recuperar-enviado-cel.dc.html` | Acceso · recuperar contraseña · revisa tu correo · celular | 11 | Redibujado |
+| `RW-acceso-recuperar-enviado.dc.html` | Acceso · recuperar contraseña · revisa tu correo · laptop | 11 | Redibujado |
+| `RW-acceso-recuperar-espera-cel.dc.html` | Acceso · recuperar contraseña · demasiadas solicitudes · celular | 11 | Redibujado |
+| `RW-acceso-recuperar-espera.dc.html` | Acceso · recuperar contraseña · demasiadas solicitudes · laptop | 11 | Redibujado |
+| `RW-acceso-recuperar-fallo-cel.dc.html` | Acceso · recuperar contraseña · no se pudo enviar · celular | 11 | Redibujado |
+| `RW-acceso-recuperar-fallo.dc.html` | Acceso · recuperar contraseña · no se pudo enviar · laptop | 11 | Redibujado |
+| `RW-acceso-recuperar.dc.html` | Acceso · recuperar contraseña · laptop | 11 | Redibujado |
+| `RW-acceso-sin-conexion-cel.dc.html` | Acceso · sin conexión al abrir · celular | 11 | Redibujado |
+| `RW-acceso-sin-conexion.dc.html` | Acceso · sin conexión al abrir · laptop | 11 | Redibujado |
 | `RW-ajustes-plan-editar.dc.html` | Ajustes · Editar plan | 17 | Pendiente |
 | `RW-ajustes-plan-nuevo.dc.html` | Ajustes · Nuevo plan | 17 | Pendiente |
 | `RW-ajustes-plan-ocultar.dc.html` | Ajustes · ¿Ocultar Bimestral 16 clases en la app? | 17 | Pendiente |
@@ -180,11 +228,38 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `RW-informes-simulador.dc.html` | Informes · Simulador | 17 | Pendiente |
 | `RW-informes-vacio.dc.html` | Informes · El mes · mes sin clases ni recomendaciones | 17 | Pendiente |
 | `RW-informes.dc.html` | Informes · El mes | 17 | Pendiente |
-| `RW-inicio-420.dc.html` | Inicio · Inicio · 420 px | 11 | Reemplazado por `RW-inicio-cel.dc.html` |
-| `RW-inicio-con-clases.dc.html` | Inicio · Inicio · con clases hoy | 11 | Redibujado |
-| `RW-inicio-coordinadora-420.dc.html` | Inicio · Inicio · Coordinadora · 420 px | 11 | Reemplazado por `RW-inicio-coordinadora-cel.dc.html` |
-| `RW-inicio-coordinadora.dc.html` | Inicio · Inicio · Coordinadora (sin Dinero) | 11 | Redibujado |
-| `RW-inicio.dc.html` | Inicio · Inicio | 11 | Redibujado |
+| `RW-inicio-al-dia-cel.dc.html` | Inicio · por resolver vacío · celular | 11 | Redibujado |
+| `RW-inicio-al-dia.dc.html` | Inicio · por resolver vacío · laptop | 11 | Redibujado |
+| `RW-inicio-cargando-cel.dc.html` | Inicio · cargando · celular | 11 | Redibujado |
+| `RW-inicio-cargando.dc.html` | Inicio · cargando · laptop | 11 | Redibujado |
+| `RW-inicio-cel.dc.html` | Inicio · sin clases hoy · celular | 11 | Redibujado |
+| `RW-inicio-cobrado-cargando-cel.dc.html` | Inicio · cobrado hoy cargando · celular | 11 | Redibujado |
+| `RW-inicio-cobrado-cargando.dc.html` | Inicio · cobrado hoy cargando · laptop | 11 | Redibujado |
+| `RW-inicio-cobrado-error-cel.dc.html` | Inicio · cobrado hoy · error · celular | 11 | Redibujado |
+| `RW-inicio-cobrado-error.dc.html` | Inicio · cobrado hoy · error · laptop | 11 | Redibujado |
+| `RW-inicio-con-clases-cel.dc.html` | Inicio · con clases hoy · celular | 11 | Redibujado |
+| `RW-inicio-con-clases.dc.html` | Inicio · con clases hoy · laptop | 11 | Redibujado |
+| `RW-inicio-coordinadora-cel.dc.html` | Inicio · coordinadora (sin Dinero) · celular | 11 | Redibujado |
+| `RW-inicio-coordinadora-clientas-cargando-cel.dc.html` | Inicio · coordinadora · clientas cargando · celular | 11 | Redibujado |
+| `RW-inicio-coordinadora-clientas-cargando.dc.html` | Inicio · coordinadora · clientas cargando · laptop | 11 | Redibujado |
+| `RW-inicio-coordinadora-clientas-error-cel.dc.html` | Inicio · coordinadora · clientas · error · celular | 11 | Redibujado |
+| `RW-inicio-coordinadora-clientas-error.dc.html` | Inicio · coordinadora · clientas · error · laptop | 11 | Redibujado |
+| `RW-inicio-coordinadora.dc.html` | Inicio · coordinadora (sin Dinero) · laptop | 11 | Redibujado |
+| `RW-inicio-descartar-error-cel.dc.html` | Inicio · descartar · error · celular | 11 | Redibujado |
+| `RW-inicio-descartar-error.dc.html` | Inicio · descartar · error · laptop | 11 | Redibujado |
+| `RW-inicio-por-resolver-todo-cel.dc.html` | Inicio · por resolver con todas las filas · celular | 11 | Redibujado |
+| `RW-inicio-por-resolver-todo.dc.html` | Inicio · por resolver con todas las filas · laptop | 11 | Redibujado |
+| `RW-inicio-qr-por-revisar-cel.dc.html` | Inicio · cobrado hoy con QR por revisar · celular | 11 | Redibujado |
+| `RW-inicio-qr-por-revisar.dc.html` | Inicio · cobrado hoy con QR por revisar · laptop | 11 | Redibujado |
+| `RW-inicio-recomendaciones-cargando-cel.dc.html` | Inicio · recomendaciones cargando · celular | 11 | Redibujado |
+| `RW-inicio-recomendaciones-cargando.dc.html` | Inicio · recomendaciones cargando · laptop | 11 | Redibujado |
+| `RW-inicio-recomendaciones-error-cel.dc.html` | Inicio · recomendaciones · error de carga · celular | 11 | Redibujado |
+| `RW-inicio-recomendaciones-error.dc.html` | Inicio · recomendaciones · error de carga · laptop | 11 | Redibujado |
+| `RW-inicio-recomendaciones-vacias-cel.dc.html` | Inicio · recomendaciones vacías · celular | 11 | Redibujado |
+| `RW-inicio-recomendaciones-vacias.dc.html` | Inicio · recomendaciones vacías · laptop | 11 | Redibujado |
+| `RW-inicio-sin-sucursal-cel.dc.html` | Inicio · sin sucursal elegida · celular | 11 | Redibujado |
+| `RW-inicio-sin-sucursal.dc.html` | Inicio · sin sucursal elegida · laptop | 11 | Redibujado |
+| `RW-inicio.dc.html` | Inicio · sin clases hoy · laptop | 11 | Redibujado |
 | `RW-insumos-420.dc.html` | Estudio · Insumos · Stock · 420 px | 16 | Pendiente |
 | `RW-insumos-archivar.dc.html` | Estudio · Archivar insumo | 16 | Pendiente |
 | `RW-insumos-editar.dc.html` | Estudio · Editar insumo | 16 | Pendiente |
@@ -200,21 +275,55 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `RW-insumos-stock-bajo.dc.html` | Estudio · Insumos · stock bajo | 16 | Pendiente |
 | `RW-insumos-vacio.dc.html` | Estudio · Insumos · sin insumos | 16 | Pendiente |
 | `RW-insumos.dc.html` | Estudio · Insumos · Stock | 16 | Pendiente |
-| `RW-marco-404-420.dc.html` | Acceso y marco · Página no encontrada · 420 px | 11 | Reemplazado por `RW-marco-404-cel.dc.html` |
-| `RW-marco-404.dc.html` | Acceso y marco · Página no encontrada | 11 | Redibujado |
-| `RW-marco-algo-salio-mal.dc.html` | Acceso y marco · Algo salió mal (página que falló) | 11 | Redibujado |
-| `RW-marco-buscar-420.dc.html` | Acceso y marco · Buscar una clienta · 420 px | 11 | Reemplazado por `RW-marco-buscar-cel.dc.html` |
-| `RW-marco-buscar-vacio.dc.html` | Acceso y marco · Buscar una clienta · sin resultados | 11 | Redibujado |
-| `RW-marco-buscar.dc.html` | Acceso y marco · Buscar una clienta · resultados | 11 | Redibujado |
-| `RW-marco-cambiar-contrasena-errores.dc.html` | Acceso y marco · Cambiar contraseña · errores | 11 | Redibujado |
-| `RW-marco-cambiar-contrasena.dc.html` | Acceso y marco · Cambiar contraseña | 11 | Redibujado |
-| `RW-marco-cargando.dc.html` | Acceso y marco · Cargando la página | 11 | Redibujado |
-| `RW-marco-cerrar-sesion.dc.html` | Acceso y marco · Menú de cuenta · ¿Cerrar sesión? | 11 | Redibujado |
-| `RW-marco-cuenta-420.dc.html` | Acceso y marco · Cambiar contraseña · 420 px | 11 | Reemplazado por `RW-marco-cuenta-cel.dc.html` |
-| `RW-marco-cuenta.dc.html` | Acceso y marco · Menú de cuenta | 11 | Redibujado |
-| `RW-marco-menu-420.dc.html` | Acceso y marco · Menú · 420 px | 11 | Reemplazado por `RW-marco-menu-cel.dc.html` |
-| `RW-marco-sucursal-420.dc.html` | Acceso y marco · Selector de sucursal · 420 px | 11 | Reemplazado por `RW-marco-sucursal-cel.dc.html` |
-| `RW-marco-sucursal.dc.html` | Acceso y marco · Selector de sucursal | 11 | Redibujado |
+| `RW-marco-404-cel.dc.html` | Marco · página no encontrada · celular | 11 | Redibujado |
+| `RW-marco-404.dc.html` | Marco · página no encontrada · laptop | 11 | Redibujado |
+| `RW-marco-algo-salio-mal-cel.dc.html` | Marco · algo salió mal · celular | 11 | Redibujado |
+| `RW-marco-algo-salio-mal.dc.html` | Marco · algo salió mal · laptop | 11 | Redibujado |
+| `RW-marco-arranque-cel.dc.html` | Marco · arranque · celular | 11 | Redibujado |
+| `RW-marco-arranque.dc.html` | Marco · arranque · laptop | 11 | Redibujado |
+| `RW-marco-buscar-buscando-cel.dc.html` | Marco · buscar una clienta · buscando · celular | 11 | Redibujado |
+| `RW-marco-buscar-buscando.dc.html` | Marco · buscar una clienta · buscando · laptop | 11 | Redibujado |
+| `RW-marco-buscar-cel.dc.html` | Marco · buscar una clienta · resultados · celular | 11 | Redibujado |
+| `RW-marco-buscar-error-cel.dc.html` | Marco · buscar una clienta · error · celular | 11 | Redibujado |
+| `RW-marco-buscar-error.dc.html` | Marco · buscar una clienta · error · laptop | 11 | Redibujado |
+| `RW-marco-buscar-vacio-cel.dc.html` | Marco · buscar una clienta · sin resultados · celular | 11 | Redibujado |
+| `RW-marco-buscar-vacio.dc.html` | Marco · buscar una clienta · sin resultados · laptop | 11 | Redibujado |
+| `RW-marco-buscar.dc.html` | Marco · buscar una clienta · resultados · laptop | 11 | Redibujado |
+| `RW-marco-cambiar-contrasena-cel.dc.html` | Marco · cambiar contraseña · celular | 11 | Redibujado |
+| `RW-marco-cambiar-contrasena-errores-cel.dc.html` | Marco · cambiar contraseña · errores · celular | 11 | Redibujado |
+| `RW-marco-cambiar-contrasena-errores.dc.html` | Marco · cambiar contraseña · errores · laptop | 11 | Redibujado |
+| `RW-marco-cambiar-contrasena-fallo-cel.dc.html` | Marco · cambiar contraseña · no se pudo guardar · celular | 11 | Redibujado |
+| `RW-marco-cambiar-contrasena-fallo.dc.html` | Marco · cambiar contraseña · no se pudo guardar · laptop | 11 | Redibujado |
+| `RW-marco-cambiar-contrasena-guardada-cel.dc.html` | Marco · cambiar contraseña · guardada · celular | 11 | Redibujado |
+| `RW-marco-cambiar-contrasena-guardada.dc.html` | Marco · cambiar contraseña · guardada · laptop | 11 | Redibujado |
+| `RW-marco-cambiar-contrasena-incorrecta-cel.dc.html` | Marco · cambiar contraseña · contraseña actual incorrecta · celular | 11 | Redibujado |
+| `RW-marco-cambiar-contrasena-incorrecta.dc.html` | Marco · cambiar contraseña · contraseña actual incorrecta · laptop | 11 | Redibujado |
+| `RW-marco-cambiar-contrasena.dc.html` | Marco · cambiar contraseña · laptop | 11 | Redibujado |
+| `RW-marco-cargando-cel.dc.html` | Marco · cargando la página · celular | 11 | Redibujado |
+| `RW-marco-cargando.dc.html` | Marco · cargando la página · laptop | 11 | Redibujado |
+| `RW-marco-cerrar-sesion-cel.dc.html` | Marco · ¿cerrar sesión? · celular | 11 | Redibujado |
+| `RW-marco-cerrar-sesion-error-cel.dc.html` | Marco · ¿cerrar sesión? · error · celular | 11 | Redibujado |
+| `RW-marco-cerrar-sesion-error.dc.html` | Marco · ¿cerrar sesión? · error · laptop | 11 | Redibujado |
+| `RW-marco-cerrar-sesion.dc.html` | Marco · ¿cerrar sesión? · laptop | 11 | Redibujado |
+| `RW-marco-coordinadora-sin-acceso-cel.dc.html` | Marco · coordinadora en una página de dinero · celular | 11 | Redibujado |
+| `RW-marco-coordinadora-sin-acceso.dc.html` | Marco · coordinadora en una página de dinero · laptop | 11 | Redibujado |
+| `RW-marco-cuenta-cel.dc.html` | Marco · menú de cuenta · celular | 11 | Redibujado |
+| `RW-marco-cuenta.dc.html` | Marco · menú de cuenta · laptop | 11 | Redibujado |
+| `RW-marco-menu-cel.dc.html` | Marco · Más (menú del celular) · celular | 11 | Redibujado |
+| `RW-marco-menu-coordinadora-cel.dc.html` | Marco · Más (menú del celular) · coordinadora · celular | 11 | Redibujado |
+| `RW-marco-panel-cargando-cel.dc.html` | Marco · panel lateral cargando · celular | 11 | Redibujado |
+| `RW-marco-panel-cargando.dc.html` | Marco · panel lateral cargando · laptop | 11 | Redibujado |
+| `RW-marco-saltar.dc.html` | Marco · saltar al contenido (teclado) · laptop | 11 | Redibujado |
+| `RW-marco-sin-permiso-cel.dc.html` | Marco · sección sin permiso · celular | 11 | Redibujado |
+| `RW-marco-sin-permiso.dc.html` | Marco · sección sin permiso · laptop | 11 | Redibujado |
+| `RW-marco-sucursal-cargando-cel.dc.html` | Marco · selector de sucursal · cargando · celular | 11 | Redibujado |
+| `RW-marco-sucursal-cargando.dc.html` | Marco · selector de sucursal · cargando · laptop | 11 | Redibujado |
+| `RW-marco-sucursal-cel.dc.html` | Marco · selector de sucursal · abierto · celular | 11 | Redibujado |
+| `RW-marco-sucursal-error-cel.dc.html` | Marco · selector de sucursal · error de carga · celular | 11 | Redibujado |
+| `RW-marco-sucursal-error.dc.html` | Marco · selector de sucursal · error de carga · laptop | 11 | Redibujado |
+| `RW-marco-sucursal-ninguna-cel.dc.html` | Marco · selector de sucursal · sin sucursales · celular | 11 | Redibujado |
+| `RW-marco-sucursal-ninguna.dc.html` | Marco · selector de sucursal · sin sucursales · laptop | 11 | Redibujado |
+| `RW-marco-sucursal.dc.html` | Marco · selector de sucursal · abierto · laptop | 11 | Redibujado |
 | `RW-pagos-420.dc.html` | Dinero · Pagos · Todos · 420 px | 15 | Pendiente |
 | `RW-pagos-anular.dc.html` | Dinero · Anular venta | 15 | Pendiente |
 | `RW-pagos-comprobante.dc.html` | Dinero · Comprobante ampliado | 15 | Pendiente |
