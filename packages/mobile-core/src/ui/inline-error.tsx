@@ -13,10 +13,13 @@ import { colors, spacing } from "./tokens";
 export function InlineError({
   children,
   field = false,
+  centered = false,
   icon = "alert",
   style,
   testID,
 }: {
+  /** The icon and the sentence centred, under a centred block (a footer, a photo). */
+  centered?: boolean;
   children: string;
   field?: boolean;
   icon?: GlyphName;
@@ -35,7 +38,7 @@ export function InlineError({
     </Text>
   );
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, centered && styles.centered]}>
       <Glyph
         color={colors.destructivo}
         name={icon}
@@ -49,6 +52,7 @@ export function InlineError({
 }
 
 const styles = StyleSheet.create({
+  centered: { justifyContent: "center" },
   row: { alignItems: "flex-start", flexDirection: "row", gap: spacing.smd },
   sentence: { flexShrink: 1 },
 });

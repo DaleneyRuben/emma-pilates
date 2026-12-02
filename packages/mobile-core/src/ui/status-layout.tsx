@@ -59,7 +59,7 @@ export function StatusLayout({
           {children}
           {error === undefined || error === null ? null : (
             <View style={styles.errorBox}>
-              <Glyph color={colors.errorText} name="alert" size={18} strokeWidth={1.7} />
+              {/* InlineError draws its own alert icon. */}
               <InlineError style={styles.error}>{error}</InlineError>
             </View>
           )}
