@@ -24,9 +24,13 @@ export function ShortcutSection({ children }: PropsWithChildren) {
   );
 }
 
-export function ShortcutTiles({ children }: PropsWithChildren) {
+export function ShortcutTiles({
+  children,
+  stacked = false,
+}: PropsWithChildren<{ stacked?: boolean }>) {
   return (
-    <View style={styles.tiles} testID="shortcut-tiles">
+    // 02T: in the tablet's right column the tiles stand one under the other.
+    <View style={[styles.tiles, stacked && styles.stacked]} testID="shortcut-tiles">
       {children}
     </View>
   );
@@ -169,6 +173,7 @@ const styles = StyleSheet.create({
   },
   rowBody: { flex: 1, gap: spacing.xxs },
   stack: { gap: spacing.smLg },
+  stacked: { flexDirection: "column" },
   tile: {
     ...surfaces.card,
     alignItems: "center",
