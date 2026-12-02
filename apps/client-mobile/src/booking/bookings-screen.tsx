@@ -24,7 +24,6 @@ import {
   StateScreen,
   spacing,
   surfaces,
-  TabletGrid,
   useMountedAt,
   usePullToRefresh,
   useRefetchOnFocus,
@@ -35,7 +34,6 @@ import {
   SectionTitle,
   ClassList,
   TabletColumns,
-  isInsideCancellationWindow,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
@@ -44,8 +42,9 @@ import { ScrollView, StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
 import { bookingRejectionMessage, problemCode } from "./booking-rejection-copy";
-import { BookingCard, BookingRow, CancelBookingFacts } from "./booking-card";
+import { BookingRow, CancelBookingFacts } from "./booking-card";
 import { ClassHistoryTab } from "./class-history-tab";
+import { laterInDateOrder } from "./later-bookings";
 import { NextBookingHero } from "./next-booking-hero";
 import { nextBookedClass } from "./next-class-hero";
 import type { ConfirmedBooking } from "./session-detail-screen";
@@ -195,13 +194,8 @@ export function BookingsScreen({
     />
   );
 
-  const later = items.filter((item) => item !== next);
-  // Review: inside the window a following booking keeps its card and its
-  // «Reprogramar», which the class detail does not offer.
-  const insideWindow = (item: (typeof items)[number]) =>
-    studioRules?.cancellationWindowMinutes !== undefined &&
-    isInsideCancellationWindow(item.startsAt, new Date(), studioRules.cancellationWindowMinutes);
-  const laterBookings = later.filter((item) => item.kind === "booking" && !insideWindow(item));
+  // C05l2: bookings and waitlist places are rows of one list, by date.
+  const later = laterInDateOrder(items, next);
   const upcomingView = upcoming.isPending ? (
     <LoadingState label="Cargando reservas" />
   ) : upcoming.isError || upcoming.data.status !== 200 ? (
@@ -225,28 +219,25 @@ export function BookingsScreen({
       testID="bookings-scroll"
     >
       {next === undefined ? null : <NextBookingHero {...cardProps(next)} today={today} />}
-      {/* Redesign C05 (decision 6): «Después» over the following bookings,
-              each a row that opens its class detail; a waitlist place keeps
-              its card and its way out. */}
-      {later.length === 0 ? null : <SectionTitle>Después</SectionTitle>}
-      {laterBookings.length === 0 ? null : (
+      {/* Redesign C05 (decision 6, C05l2): «Después» over the following
+          bookings and waitlist places, one list in date order. */}
+      {/* C05l: with only waitlist places there is no next booking, and the
+          list stands without «Después». */}
+      {later.length === 0 || next === undefined ? null : <SectionTitle>Después</SectionTitle>}
+      {later.length === 0 ? null : (
         <ClassList testID="bookings-later">
-          {laterBookings.map((item) => (
+          {later.map((item) => (
             <BookingRow
+              cancellationWindowMinutes={studioRules?.cancellationWindowMinutes}
               item={item}
-              key={item.bookingId}
+              key={item.bookingId ?? item.waitlistEntryId}
+              onLeave={() => setLeaving(item)}
               onOpen={() => navigation.navigate("SessionDetail", { sessionId: item.sessionId })}
+              onReschedule={() => navigation.navigate("Reschedule", { booking: item })}
             />
           ))}
         </ClassList>
       )}
-      <TabletGrid testID="bookings-grid">
-        {later
-          .filter((item) => item.kind === "waitlist")
-          .map((item) => (
-            <BookingCard key={item.waitlistEntryId} {...cardProps(item)} />
-          ))}
-      </TabletGrid>
       {/* Redesign C05 (decision 6): one more class from the end of the list. */}
       <OutlinedButton
         label="Reservar otra clase"
