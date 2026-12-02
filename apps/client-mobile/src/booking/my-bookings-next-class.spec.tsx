@@ -105,7 +105,8 @@ describe("Client Mis reservas, palette B", () => {
     expect(within(hero).getByText(/^Próxima · /)).toHaveStyle({ color: "#93615D" });
     // A screen reader hears the eyebrow in sentence case, not spelled out.
     expect(within(hero).getByLabelText(/^Próxima · /)).toBeOnTheScreen();
-    expect(screen.getAllByRole("button", { name: "Cancelar reserva" })).toHaveLength(2);
+    // Decision 6: only the next booking carries its link; the rest open their detail.
+    expect(screen.getAllByRole("button", { name: "Cancelar reserva" })).toHaveLength(1);
     expect(within(hero).getByRole("button", { name: "Cancelar reserva" })).toBeOnTheScreen();
     // The hero's class is not repeated as a card below it.
     expect(screen.getAllByText("Mat Pilates")).toHaveLength(1);

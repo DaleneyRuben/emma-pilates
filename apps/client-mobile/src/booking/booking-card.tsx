@@ -3,9 +3,12 @@ import {
   boliviaCivilDate,
   CardActionRow,
   cardWithActionRow,
+  Chevron,
+  ClassThumb,
   colors,
   dayChipLabel,
   formatCancellationWindow,
+  formatStartTime,
   formatTimeRange,
   IconRow,
   IconRowGroup,
@@ -16,7 +19,7 @@ import {
   Text,
   useMountedAt,
 } from "@pilates/mobile-core";
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 export function DayTile({ startsAt, today }: { startsAt: string; today: string }) {
   const civil = boliviaCivilDate(new Date(startsAt));
@@ -134,6 +137,40 @@ export function BookingCard({
   );
 }
 
+/**
+ * A following booking on Mis reservas (redesign C05, owner decision 6): the
+ * class drawing, the day and hour first, the class, the branch and trainer,
+ * and a chevron that opens the class detail, where she cancels or reschedules.
+ */
+export function BookingRow({ item, onOpen }: { item: UpcomingBookingDto; onOpen: () => void }) {
+  const day = boliviaCivilDate(new Date(item.startsAt));
+  const label = dayChipLabel(day);
+  const when = `${label.weekday} ${label.day} ${monthShort(day)} · ${formatStartTime(item.startsAt)}`;
+  const place = `${item.branchName} · ${item.trainerName}`;
+  return (
+    <Pressable
+      accessibilityLabel={`${when}, ${item.classTypeName}, ${place}`}
+      accessibilityRole="button"
+      onPress={onOpen}
+      style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+      testID={`booking-row-${item.bookingId}`}
+    >
+      <ClassThumb classType={item.classTypeName} />
+      <View style={styles.rowTexts}>
+        <Text variant="titulo-lista">{when}</Text>
+        <Text variant="compacto-600">{item.classTypeName}</Text>
+        <Text variant="secundario">{place}</Text>
+      </View>
+      <Chevron size={16} strokeWidth={1.7} />
+    </Pressable>
+  );
+}
+
+const months = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+function monthShort(civilDate: string): string {
+  return months[Number(civilDate.slice(5, 7)) - 1] ?? "";
+}
+
 /** C05c's facts inside the cancel sheet: the class, then that it returns to the Plan. */
 export function CancelBookingFacts({ booking }: { booking: UpcomingBookingDto }) {
   return (
@@ -179,4 +216,14 @@ const styles = StyleSheet.create({
   },
   factRow: {},
   header: { alignItems: "flex-start", flexDirection: "row", gap: spacing.md },
+  row: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.smLg,
+    minHeight: 48,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.smLg,
+  },
+  rowPressed: { backgroundColor: colors.rowHover },
+  rowTexts: { flex: 1, gap: 1, minWidth: 0 },
 });

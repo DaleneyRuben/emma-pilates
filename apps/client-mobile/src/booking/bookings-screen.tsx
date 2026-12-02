@@ -33,6 +33,7 @@ import {
   useWideScreen,
   OutlinedButton,
   SectionTitle,
+  ClassList,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
@@ -41,7 +42,7 @@ import { ScrollView, StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
 import { bookingRejectionMessage, problemCode } from "./booking-rejection-copy";
-import { BookingCard, CancelBookingFacts } from "./booking-card";
+import { BookingCard, BookingRow, CancelBookingFacts } from "./booking-card";
 import { ClassHistoryTab } from "./class-history-tab";
 import { NextBookingHero } from "./next-booking-hero";
 import { nextBookedClass } from "./next-class-hero";
@@ -56,6 +57,7 @@ type BookingsNavigation = {
   navigate: {
     (screen: "Booking"): void;
     (screen: "Reschedule", params: { booking: UpcomingBookingDto }): void;
+    (screen: "SessionDetail", params: { sessionId: string }): void;
   };
   setParams: (params: { confirmed?: ConfirmedBooking; tab?: BookingsTab }) => void;
 };
@@ -191,6 +193,8 @@ export function BookingsScreen({
     />
   );
 
+  const later = items.filter((item) => item !== next);
+  const laterBookings = later.filter((item) => item.kind === "booking");
   return (
     <Screen style={styles.screen}>
       {/* C05: the Próximas and Historial tabs ride in the band; on a tablet
@@ -243,14 +247,26 @@ export function BookingsScreen({
           testID="bookings-scroll"
         >
           {next === undefined ? null : <NextBookingHero {...cardProps(next)} today={today} />}
-          {/* Redesign C05 (decision 6): «Después» over the following bookings. */}
-          {items.some((item) => item !== next) ? <SectionTitle>Después</SectionTitle> : null}
-          {/* 05T: the other bookings two to a row on a tablet. */}
+          {/* Redesign C05 (decision 6): «Después» over the following bookings,
+              each a row that opens its class detail; a waitlist place keeps
+              its card and its way out. */}
+          {later.length === 0 ? null : <SectionTitle>Después</SectionTitle>}
+          {laterBookings.length === 0 ? null : (
+            <ClassList testID="bookings-later">
+              {laterBookings.map((item) => (
+                <BookingRow
+                  item={item}
+                  key={item.bookingId}
+                  onOpen={() => navigation.navigate("SessionDetail", { sessionId: item.sessionId })}
+                />
+              ))}
+            </ClassList>
+          )}
           <TabletGrid testID="bookings-grid">
-            {items
-              .filter((item) => item !== next)
+            {later
+              .filter((item) => item.kind === "waitlist")
               .map((item) => (
-                <BookingCard key={item.bookingId ?? item.waitlistEntryId} {...cardProps(item)} />
+                <BookingCard key={item.waitlistEntryId} {...cardProps(item)} />
               ))}
           </TabletGrid>
           {/* Redesign C05 (decision 6): one more class from the end of the list. */}

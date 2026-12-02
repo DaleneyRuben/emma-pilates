@@ -110,9 +110,10 @@ describe("Mis reservas on a tablet", () => {
     expect(band.getByTestId("bookings-band-tabs")).toHaveStyle({ width: 340 });
     expect(band.getByRole("tab", { name: "Próximas" })).toBeSelected();
     // The next class stays a full-width hero above the grid.
-    const grid = within(screen.getByTestId("bookings-grid"));
-    expect(grid.queryByTestId("bookings-next-class")).toBeNull();
-    expect(grid.getAllByRole("button", { name: "Cancelar reserva" })).toHaveLength(2);
+    // Decision 6: the following bookings are rows of one card that open their detail.
+    const later = within(screen.getByTestId("bookings-later"));
+    expect(later.queryByTestId("bookings-next-class")).toBeNull();
+    expect(later.queryAllByRole("button", { name: "Cancelar reserva" })).toHaveLength(0);
     expect(
       StyleSheet.flatten(screen.getByTestId("bookings-scroll").props.contentContainerStyle),
     ).toMatchObject({ gap: 16 });

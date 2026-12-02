@@ -102,8 +102,10 @@ describe("Client My Bookings", () => {
     await waitFor(() => {
       expect(screen.getByText("Reformer Pilates")).toBeOnTheScreen();
     });
-    // Follow-up 226: card actions are text buttons under a hairline.
-    expect(screen.getByRole("button", { name: "Cancelar reserva" })).toBeOnTheScreen();
+    // Decision 6 (C05): a following booking is a row that opens its detail,
+    // without links of its own; the next one and a waitlist place keep theirs.
+    expect(screen.getByTestId("booking-row-booking-far")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Cancelar reserva" })).toBeNull();
     expect(screen.getByText(/ · faltan menos de 2 h 30$/)).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Reprogramar" })).toBeOnTheScreen();
     expect(screen.getByText("En lista de espera")).toBeOnTheScreen();

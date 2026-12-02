@@ -113,6 +113,8 @@ const BookingsStack = createNativeStackNavigator({
   screenOptions: { headerShown: false },
   screens: {
     MyBookings: BookingsScreen,
+    // Redesign C05 (decision 6): a following booking opens its class detail.
+    SessionDetail: SessionDetailScreen,
     Reschedule: RescheduleScreen,
   },
 });
