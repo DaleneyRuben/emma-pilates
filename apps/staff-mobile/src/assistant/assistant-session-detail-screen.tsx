@@ -207,7 +207,7 @@ export function AssistantSessionDetailScreen({
 
   // E-R03: the band stays put; the class and its actions scroll under it.
   return (
-    <Screen style={[styles.screen]}>
+    <Screen style={styles.screen}>
       <CenteredCard maxWidth={640} style={styles.column}>
         {back}
         <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>

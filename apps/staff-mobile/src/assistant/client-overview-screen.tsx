@@ -139,6 +139,7 @@ export function ClientOverviewScreen({
     <Screen style={styles.screen}>
       {/* E-C08: her face, name and contact sit in the band, which stays put. */}
       <ScreenHeader
+        backLabel={inPanel ? undefined : "Clientas"}
         onBack={inPanel ? undefined : () => navigation.goBack()}
         testID="back-bar-block"
       >

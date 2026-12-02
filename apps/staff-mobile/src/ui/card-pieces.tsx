@@ -73,14 +73,17 @@ export function RowCard({
 export function SoftNote({
   icon = "alert",
   message,
+  onCard = false,
   testID,
 }: {
   icon?: GlyphName;
   message: string;
+  /** Inside a white card: on rosa 50, so the strip still shows. */
+  onCard?: boolean;
   testID?: string;
 }) {
   return (
-    <View style={styles.note} testID={testID}>
+    <View style={[styles.note, onCard && styles.noteOnCard]} testID={testID}>
       <Glyph color={colors.text} name={icon} size={18} strokeWidth={1.7} />
       <Text style={styles.noteText} variant="compacto">
         {message}
@@ -160,5 +163,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.smLg,
   },
+  noteOnCard: { backgroundColor: colors.surfaceSubtle },
   noteText: { flex: 1 },
 });

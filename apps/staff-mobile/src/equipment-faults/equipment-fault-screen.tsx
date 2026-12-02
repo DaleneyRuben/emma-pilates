@@ -86,8 +86,9 @@ export function EquipmentFaultScreen({
   };
 
   return (
-    <Screen style={[styles.screen]}>
+    <Screen style={styles.screen}>
       <BackBar
+        back="Fallas de equipos"
         onBack={() => navigation.goBack()}
         subtitle={`Falla abierta · ${branchName}`}
         title={title}

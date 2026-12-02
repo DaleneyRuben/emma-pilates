@@ -117,7 +117,12 @@ export function AssistantRescheduleScreen({
   // E-R12: the band stays put; the choice and its button scroll under it.
   return (
     <Screen style={styles.screen}>
-      <BackBar onBack={() => navigation.goBack()} title="Reprogramar clase" />
+      {/* Redesign E-R12 (rule 1): back to her bookings, «Reservas de …». */}
+      <BackBar
+        back={clientName.trim() === "" ? undefined : `Reservas de ${clientName.split(" ")[0]}`}
+        onBack={() => navigation.goBack()}
+        title="Reprogramar clase"
+      />
       <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
         <ClientBanner
           action="Viendo reservas de"
