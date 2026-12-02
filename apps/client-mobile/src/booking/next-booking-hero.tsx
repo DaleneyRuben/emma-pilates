@@ -25,7 +25,8 @@ export function NextBookingHero({
 }: Parameters<typeof useBookingAction>[0] & { today: string }) {
   const { action, insideWindow } = useBookingAction(props);
   const { cancellationWindowMinutes: window, item } = props;
-  const attendees = item.attendeeInitials ?? [];
+  // Owner decision 1 (2026-12-01, rule 34): a client never sees who else is coming.
+  const attendees: readonly string[] = [];
   const eyebrow = `Próxima · ${classDayWord(item.startsAt, today)}`;
   const title = `${formatStartTime(item.startsAt)} · ${item.classTypeName}`;
   const detail =
