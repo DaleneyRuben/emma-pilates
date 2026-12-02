@@ -114,12 +114,44 @@ describe("Client email change", () => {
       expect(calls).toContain("resend");
     });
     expect(screen.getByText("Te enviamos otro enlace.")).toBeOnTheScreen();
+    expect(screen.queryByRole("alert", { name: "Te enviamos otro enlace." })).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Cancelar cambio" }));
     await waitFor(() => {
       expect(calls).toContain("cancel");
       expect(screen.queryByText("Revisa tu correo nuevo")).not.toBeOnTheScreen();
     });
+  });
+
+  // E21 (redesign-coverage): a failed resend or cancel is an error, with the
+  // alert icon, never the quiet line a success uses.
+  it("says a failed resend and a failed cancel as errors", async () => {
+    const screen = await openEditProfile(
+      createClientRuntime(
+        routeFetcher({
+          ...readRoutes,
+          "/api/v1/accounts/current/email-change": () => jsonResponse({ pending }),
+          "POST /api/v1/accounts/current/email-change/resends": () =>
+            jsonResponse({ code: "unexpected_error", status: 500 }, 500),
+          "DELETE /api/v1/accounts/current/email-change": () =>
+            jsonResponse({ code: "unexpected_error", status: 500 }, 500),
+        }),
+      ),
+    );
+
+    await waitFor(() => expect(screen.getByText("Revisa tu correo nuevo")).toBeOnTheScreen());
+    await fireEvent.press(screen.getByRole("button", { name: "Reenviar correo" }));
+    expect(
+      await screen.findByRole("alert", {
+        name: "No pudimos reenviar el correo. Inténtalo de nuevo.",
+      }),
+    ).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Cancelar cambio" }));
+    expect(
+      await screen.findByRole("alert", {
+        name: "No pudimos cancelar el cambio. Inténtalo de nuevo.",
+      }),
+    ).toBeOnTheScreen();
   });
 
   it("saves name and phone only when the email did not change", async () => {
