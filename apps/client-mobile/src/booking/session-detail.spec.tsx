@@ -199,6 +199,29 @@ describe("Client Session detail", () => {
     expect(screen.queryByRole("button", { name: "Unirme a la lista de espera" })).toBeNull();
   });
 
+  // E5 (redesign-coverage): a class in another week counts «esa semana».
+  it("says esa semana for a class in another week", async () => {
+    const nextWeek = new Date(Date.now() + 8 * 24 * 60 * 60 * 1_000);
+    const { screen } = await openDetail(
+      {
+        "/api/v1/sessions/session-1": () =>
+          jsonResponse({
+            ...detail(3, 2),
+            startsAt: nextWeek.toISOString(),
+            endsAt: new Date(nextWeek.getTime() + 75 * 60 * 1_000).toISOString(),
+          }),
+        "/api/v1/studio-rules": () => jsonResponse({ ...studioRules, bookingWindowDays: 14 }),
+      },
+      5,
+      3,
+      {},
+      nextWeek,
+    );
+
+    expect(await screen.findByText("Esa semana te quedan 2 clases")).toBeOnTheScreen();
+    expect(screen.queryByText("Te quedan 2 clases esta semana")).toBeNull();
+  });
+
   it("offers notifications once the Client joins the Waitlist", async () => {
     const { platform } = createMemoryPushPlatform("undetermined");
     const { screen } = await openDetail(

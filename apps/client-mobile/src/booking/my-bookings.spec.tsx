@@ -117,6 +117,18 @@ describe("Client My Bookings", () => {
     expect(screen.getByRole("header", { name: "Mis reservas" })).toBeOnTheScreen();
   });
 
+  // Decision 6 (C05): a following booking's row opens its class detail.
+  it("opens the class detail from a following booking's row", async () => {
+    const screen = await openMyBookings(baseRoutes(() => [insideWindow, cancellable]));
+
+    await fireEvent.press(await screen.findByTestId("booking-row-booking-far"));
+
+    // The detail screen opens in Mis reservas' stack and asks for the class.
+    expect(
+      await screen.findByText(/No pudimos cargar la clase|Cancelas gratis hasta/),
+    ).toBeOnTheScreen();
+  });
+
   it("shows an empty state that leads to booking", async () => {
     const screen = await openMyBookings(baseRoutes(() => []));
 
