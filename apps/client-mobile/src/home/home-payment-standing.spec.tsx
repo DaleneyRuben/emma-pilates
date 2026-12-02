@@ -51,7 +51,7 @@ describe("Client Home with a payment in review or rejected", () => {
     expect(screen.getByRole("button", { name: "Reservar una clase" })).toBeDisabled();
     expect(screen.queryByText("Necesitas un plan activo")).toBeNull();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Ver estado del pago" }));
+    await fireEvent.press(screen.getByRole("link", { name: "Ver estado del pago" }));
     await waitFor(() => {
       expect(screen.getByText(/Nuestro equipo está revisando tu comprobante/)).toBeOnTheScreen();
     });

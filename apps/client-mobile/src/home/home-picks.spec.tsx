@@ -162,7 +162,8 @@ describe("Client Inicio with a payment in review or rejected (C8 A + C)", () => 
     expect(screen.getByTestId("home-plan-card")).toBeOnTheScreen();
   });
 
-  it("puts a rejected receipt on top with its reason and a Crema resend button", async () => {
+  // Redesign (lote 2): the resend is the screen's one solid button, under the card.
+  it("puts a rejected receipt on top with its reason and the resend button under it", async () => {
     const screen = await openHome({
       "/api/v1/payments/current": () =>
         jsonResponse({
@@ -182,8 +183,8 @@ describe("Client Inicio with a payment in review or rejected (C8 A + C)", () => 
         "Sube uno nuevo para activar tu renovación. Mientras, sigues usando tu plan actual.",
       ),
     ).toBeOnTheScreen();
-    expect(within(notice).getByRole("button", { name: "Subir otro comprobante" })).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+    expect(screen.getByRole("button", { name: "Subir otro comprobante" })).toHaveStyle({
+      backgroundColor: "#93615D",
     });
     // The block holds the one solid action, so booking turns secondary.
     expect(screen.getByRole("button", { name: "Reservar una clase" })).toHaveStyle({
