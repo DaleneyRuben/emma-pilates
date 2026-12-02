@@ -2,7 +2,7 @@
 
 Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpeta: `design/web/`.
 
-## Tableros (153 de 392 redibujados)
+## Tableros (283 de 501 redibujados)
 
 | Tablero | Título | Lote | Estado |
 |---|---|---|---|
@@ -193,28 +193,137 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `RW-gastos-nuevo-errores.dc.html` | Dinero · Nuevo gasto · faltan datos | 15 | Pendiente |
 | `RW-gastos-nuevo.dc.html` | Dinero · Nuevo gasto | 15 | Pendiente |
 | `RW-gastos.dc.html` | Dinero · Gastos · mes sin gastos | 15 | Pendiente |
-| `RW-horario-420.dc.html` | Horario · Clases · 420 px | 12 | Pendiente |
-| `RW-horario-cancelada.dc.html` | Horario · Clase cancelada (solo lectura) | 12 | Pendiente |
-| `RW-horario-cancelar.dc.html` | Horario · Cancelar esta clase | 12 | Pendiente |
-| `RW-horario-clase-420.dc.html` | Horario · Panel de clase · 420 px | 12 | Pendiente |
-| `RW-horario-clase-editar.dc.html` | Horario · Panel de clase · Editar (solo esta clase) | 12 | Pendiente |
-| `RW-horario-clase-llena.dc.html` | Horario · Panel de clase · llena con lista de espera | 12 | Pendiente |
-| `RW-horario-clase-serie.dc.html` | Horario · Panel de clase · Serie semanal | 12 | Pendiente |
-| `RW-horario-clase.dc.html` | Horario · Panel de clase · Reservas | 12 | Redibujado |
-| `RW-horario-nueva-errores.dc.html` | Horario · Nueva clase · faltan datos | 12 | Pendiente |
-| `RW-horario-nueva-semanal.dc.html` | Horario · Nueva clase · cada semana | 12 | Pendiente |
-| `RW-horario-nueva.dc.html` | Horario · Nueva clase · una sola vez | 12 | Pendiente |
-| `RW-horario-nutricion-420.dc.html` | Horario · Nutrición · 420 px | 12 | Pendiente |
-| `RW-horario-nutricion-vacia-420.dc.html` | Horario · Nutrición · sin evaluaciones · 420 px | 12 | Pendiente |
-| `RW-horario-nutricion-vacia.dc.html` | Horario · Nutrición · semana sin evaluaciones | 12 | Pendiente |
-| `RW-horario-nutricion.dc.html` | Horario · Nutrición · evaluaciones de la semana | 12 | Pendiente |
-| `RW-horario-pausar.dc.html` | Horario · Pausar la serie | 12 | Pendiente |
-| `RW-horario-reservar-confirmar.dc.html` | Horario · Reservar · confirmar y error | 12 | Pendiente |
-| `RW-horario-reservar.dc.html` | Horario · Reservar a una clienta · búsqueda | 12 | Pendiente |
-| `RW-horario-serie-pausada.dc.html` | Horario · Panel de clase · serie en pausa | 12 | Pendiente |
-| `RW-horario-terminar.dc.html` | Horario · Terminar la serie | 12 | Pendiente |
-| `RW-horario-vacia.dc.html` | Horario · Clases · semana sin clases | 12 | Pendiente |
-| `RW-horario.dc.html` | Horario · Clases · semana | 12 | Pendiente |
+| `RW-horario-aviso-cancelada-cel.dc.html` | Horario · aviso · clase cancelada · celular | 12 | Redibujado |
+| `RW-horario-aviso-cancelada.dc.html` | Horario · aviso · clase cancelada · laptop | 12 | Redibujado |
+| `RW-horario-aviso-creada-cel.dc.html` | Horario · aviso · clase creada · celular | 12 | Redibujado |
+| `RW-horario-aviso-creada.dc.html` | Horario · aviso · clase creada · laptop | 12 | Redibujado |
+| `RW-horario-aviso-editada-cel.dc.html` | Horario · aviso · clase actualizada · celular | 12 | Redibujado |
+| `RW-horario-aviso-editada.dc.html` | Horario · aviso · clase actualizada · laptop | 12 | Redibujado |
+| `RW-horario-aviso-pausada-cel.dc.html` | Horario · aviso · serie en pausa · celular | 12 | Redibujado |
+| `RW-horario-aviso-pausada.dc.html` | Horario · aviso · serie en pausa · laptop | 12 | Redibujado |
+| `RW-horario-aviso-reanudada-cel.dc.html` | Horario · aviso · serie reanudada · celular | 12 | Redibujado |
+| `RW-horario-aviso-reanudada.dc.html` | Horario · aviso · serie reanudada · laptop | 12 | Redibujado |
+| `RW-horario-aviso-serie-cambiada-cel.dc.html` | Horario · aviso · serie actualizada · celular | 12 | Redibujado |
+| `RW-horario-aviso-serie-cambiada.dc.html` | Horario · aviso · serie actualizada · laptop | 12 | Redibujado |
+| `RW-horario-aviso-serie-creada-cel.dc.html` | Horario · aviso · serie creada · celular | 12 | Redibujado |
+| `RW-horario-aviso-serie-creada.dc.html` | Horario · aviso · serie creada · laptop | 12 | Redibujado |
+| `RW-horario-aviso-serie-terminada-cel.dc.html` | Horario · aviso · serie terminada · celular | 12 | Redibujado |
+| `RW-horario-aviso-serie-terminada.dc.html` | Horario · aviso · serie terminada · laptop | 12 | Redibujado |
+| `RW-horario-cancelada-cel.dc.html` | Horario · clase cancelada · mínimo no alcanzado · celular | 12 | Redibujado |
+| `RW-horario-cancelada-estudio-cel.dc.html` | Horario · clase cancelada · por el estudio · celular | 12 | Redibujado |
+| `RW-horario-cancelada-estudio.dc.html` | Horario · clase cancelada · por el estudio · laptop | 12 | Redibujado |
+| `RW-horario-cancelada-pausa-cel.dc.html` | Horario · clase cancelada · serie en pausa · celular | 12 | Redibujado |
+| `RW-horario-cancelada-pausa.dc.html` | Horario · clase cancelada · serie en pausa · laptop | 12 | Redibujado |
+| `RW-horario-cancelada.dc.html` | Horario · clase cancelada · mínimo no alcanzado · laptop | 12 | Redibujado |
+| `RW-horario-canceladas-cel.dc.html` | Horario · semana con llenas en espera y canceladas · celular | 12 | Redibujado |
+| `RW-horario-canceladas.dc.html` | Horario · semana con llenas en espera y canceladas · laptop | 12 | Redibujado |
+| `RW-horario-cancelar-cel.dc.html` | Horario · cancelar esta clase sin reservas · celular | 12 | Redibujado |
+| `RW-horario-cancelar-con-reservas-cel.dc.html` | Horario · cancelar con reservas y lista de espera · celular | 12 | Redibujado |
+| `RW-horario-cancelar-con-reservas.dc.html` | Horario · cancelar con reservas y lista de espera · laptop | 12 | Redibujado |
+| `RW-horario-cancelar-rechazado-cel.dc.html` | Horario · cancelar rechazado · celular | 12 | Redibujado |
+| `RW-horario-cancelar-rechazado.dc.html` | Horario · cancelar rechazado · laptop | 12 | Redibujado |
+| `RW-horario-cancelar.dc.html` | Horario · cancelar esta clase sin reservas · laptop | 12 | Redibujado |
+| `RW-horario-cel.dc.html` | Horario · semana · celular | 12 | Redibujado |
+| `RW-horario-clase-cel.dc.html` | Horario · clase sin reservas · celular | 12 | Redibujado |
+| `RW-horario-clase-editar-cel.dc.html` | Horario · editar solo esta clase · celular | 12 | Redibujado |
+| `RW-horario-clase-editar.dc.html` | Horario · editar solo esta clase · laptop | 12 | Redibujado |
+| `RW-horario-clase-llena-cel.dc.html` | Horario · clase llena con lista de espera · celular | 12 | Redibujado |
+| `RW-horario-clase-llena.dc.html` | Horario · clase llena con lista de espera · laptop | 12 | Redibujado |
+| `RW-horario-clase-pasada-cel.dc.html` | Horario · clase pasada (solo lectura) · celular | 12 | Redibujado |
+| `RW-horario-clase-pasada.dc.html` | Horario · clase pasada (solo lectura) · laptop | 12 | Redibujado |
+| `RW-horario-clase-serie-cel.dc.html` | Horario · serie semanal · celular | 12 | Redibujado |
+| `RW-horario-clase-serie.dc.html` | Horario · serie semanal · laptop | 12 | Redibujado |
+| `RW-horario-clase.dc.html` | Horario · clase sin reservas · laptop | 12 | Redibujado |
+| `RW-horario-desplegado-cel.dc.html` | Horario · semana con las horas sin clases abiertas · celular | 12 | Redibujado |
+| `RW-horario-desplegado.dc.html` | Horario · semana con las horas sin clases abiertas · laptop | 12 | Redibujado |
+| `RW-horario-dia-sin-clases-cel.dc.html` | Horario · día sin clases (celular) · celular | 12 | Redibujado |
+| `RW-horario-editar-choque-cel.dc.html` | Horario · editar · choque y capacidad · celular | 12 | Redibujado |
+| `RW-horario-editar-choque.dc.html` | Horario · editar · choque y capacidad · laptop | 12 | Redibujado |
+| `RW-horario-editar-errores-cel.dc.html` | Horario · editar · errores · celular | 12 | Redibujado |
+| `RW-horario-editar-errores.dc.html` | Horario · editar · errores · laptop | 12 | Redibujado |
+| `RW-horario-editar-fallo-cel.dc.html` | Horario · editar · no se pudo guardar · celular | 12 | Redibujado |
+| `RW-horario-editar-fallo.dc.html` | Horario · editar · no se pudo guardar · laptop | 12 | Redibujado |
+| `RW-horario-editar-inactiva-cel.dc.html` | Horario · editar · instructora que ya no está en la sucursal · celular | 12 | Redibujado |
+| `RW-horario-editar-inactiva.dc.html` | Horario · editar · instructora que ya no está en la sucursal · laptop | 12 | Redibujado |
+| `RW-horario-editar-rechazado-cel.dc.html` | Horario · editar · la clase ya no se puede cambiar · celular | 12 | Redibujado |
+| `RW-horario-editar-rechazado.dc.html` | Horario · editar · la clase ya no se puede cambiar · laptop | 12 | Redibujado |
+| `RW-horario-error-cel.dc.html` | Horario · error de carga · celular | 12 | Redibujado |
+| `RW-horario-error.dc.html` | Horario · error de carga · laptop | 12 | Redibujado |
+| `RW-horario-lista-espera-cel.dc.html` | Horario · reservar a una clienta · agregar a la lista de espera · celular | 12 | Redibujado |
+| `RW-horario-lista-espera.dc.html` | Horario · reservar a una clienta · agregar a la lista de espera · laptop | 12 | Redibujado |
+| `RW-horario-nueva-cel.dc.html` | Horario · nueva clase · una sola vez · celular | 12 | Redibujado |
+| `RW-horario-nueva-errores-cel.dc.html` | Horario · nueva clase · faltan datos · celular | 12 | Redibujado |
+| `RW-horario-nueva-errores.dc.html` | Horario · nueva clase · faltan datos · laptop | 12 | Redibujado |
+| `RW-horario-nueva-inactivo-cel.dc.html` | Horario · nueva clase · tipo de clase inactivo · celular | 12 | Redibujado |
+| `RW-horario-nueva-inactivo.dc.html` | Horario · nueva clase · tipo de clase inactivo · laptop | 12 | Redibujado |
+| `RW-horario-nueva-repetidos-cel.dc.html` | Horario · nueva clase · días repetidos o cruzados · celular | 12 | Redibujado |
+| `RW-horario-nueva-repetidos.dc.html` | Horario · nueva clase · días repetidos o cruzados · laptop | 12 | Redibujado |
+| `RW-horario-nueva-semanal-cel.dc.html` | Horario · nueva clase · cada semana · celular | 12 | Redibujado |
+| `RW-horario-nueva-semanal-valores-cel.dc.html` | Horario · nueva clase · cada semana · fecha de fin no válida · celular | 12 | Redibujado |
+| `RW-horario-nueva-semanal-valores.dc.html` | Horario · nueva clase · cada semana · fecha de fin no válida · laptop | 12 | Redibujado |
+| `RW-horario-nueva-semanal.dc.html` | Horario · nueva clase · cada semana · laptop | 12 | Redibujado |
+| `RW-horario-nueva-valores-cel.dc.html` | Horario · nueva clase · valores no válidos · celular | 12 | Redibujado |
+| `RW-horario-nueva-valores.dc.html` | Horario · nueva clase · valores no válidos · laptop | 12 | Redibujado |
+| `RW-horario-nueva.dc.html` | Horario · nueva clase · una sola vez · laptop | 12 | Redibujado |
+| `RW-horario-nutricion-cel.dc.html` | Horario · Nutrición · evaluaciones de la semana · celular | 12 | Redibujado |
+| `RW-horario-nutricion-error-cel.dc.html` | Horario · Nutrición · error de carga · celular | 12 | Redibujado |
+| `RW-horario-nutricion-error.dc.html` | Horario · Nutrición · error de carga · laptop | 12 | Redibujado |
+| `RW-horario-nutricion-filtro-cel.dc.html` | Horario · Nutrición · filtro sin evaluaciones · celular | 12 | Redibujado |
+| `RW-horario-nutricion-filtro.dc.html` | Horario · Nutrición · filtro sin evaluaciones · laptop | 12 | Redibujado |
+| `RW-horario-nutricion-sin-agenda-cel.dc.html` | Horario · Nutrición · ninguna evaluación agendada · celular | 12 | Redibujado |
+| `RW-horario-nutricion-sin-agenda.dc.html` | Horario · Nutrición · ninguna evaluación agendada · laptop | 12 | Redibujado |
+| `RW-horario-nutricion-sin-sucursales-cel.dc.html` | Horario · Nutrición · sin sucursales activas · celular | 12 | Redibujado |
+| `RW-horario-nutricion-sin-sucursales.dc.html` | Horario · Nutrición · sin sucursales activas · laptop | 12 | Redibujado |
+| `RW-horario-nutricion-vacia-cel.dc.html` | Horario · Nutrición · semana sin evaluaciones · celular | 12 | Redibujado |
+| `RW-horario-nutricion-vacia.dc.html` | Horario · Nutrición · semana sin evaluaciones · laptop | 12 | Redibujado |
+| `RW-horario-nutricion.dc.html` | Horario · Nutrición · evaluaciones de la semana · laptop | 12 | Redibujado |
+| `RW-horario-pausar-cel.dc.html` | Horario · pausar la serie · celular | 12 | Redibujado |
+| `RW-horario-pausar.dc.html` | Horario · pausar la serie · laptop | 12 | Redibujado |
+| `RW-horario-quitada-cel.dc.html` | Horario · aviso tras quitar · celular | 12 | Redibujado |
+| `RW-horario-quitada.dc.html` | Horario · aviso tras quitar · laptop | 12 | Redibujado |
+| `RW-horario-quitar-cel.dc.html` | Horario · quitar una reserva · celular | 12 | Redibujado |
+| `RW-horario-quitar-fallo-cel.dc.html` | Horario · quitar · no se pudo · celular | 12 | Redibujado |
+| `RW-horario-quitar-fallo.dc.html` | Horario · quitar · no se pudo · laptop | 12 | Redibujado |
+| `RW-horario-quitar-rechazado-cel.dc.html` | Horario · quitar rechazado · celular | 12 | Redibujado |
+| `RW-horario-quitar-rechazado.dc.html` | Horario · quitar rechazado · laptop | 12 | Redibujado |
+| `RW-horario-quitar.dc.html` | Horario · quitar una reserva · laptop | 12 | Redibujado |
+| `RW-horario-recortada-cel.dc.html` | Horario · semana recortada al límite · celular | 12 | Redibujado |
+| `RW-horario-recortada.dc.html` | Horario · semana recortada al límite · laptop | 12 | Redibujado |
+| `RW-horario-reservada-cel.dc.html` | Horario · aviso tras reservar · celular | 12 | Redibujado |
+| `RW-horario-reservada.dc.html` | Horario · aviso tras reservar · laptop | 12 | Redibujado |
+| `RW-horario-reservar-buscando-cel.dc.html` | Horario · reservar a una clienta · buscando · celular | 12 | Redibujado |
+| `RW-horario-reservar-buscando.dc.html` | Horario · reservar a una clienta · buscando · laptop | 12 | Redibujado |
+| `RW-horario-reservar-cel.dc.html` | Horario · reservar a una clienta · búsqueda · celular | 12 | Redibujado |
+| `RW-horario-reservar-confirmar-cel.dc.html` | Horario · reservar a una clienta · confirmar y error · celular | 12 | Redibujado |
+| `RW-horario-reservar-confirmar.dc.html` | Horario · reservar a una clienta · confirmar y error · laptop | 12 | Redibujado |
+| `RW-horario-reservar-error-cel.dc.html` | Horario · reservar a una clienta · error de búsqueda · celular | 12 | Redibujado |
+| `RW-horario-reservar-error.dc.html` | Horario · reservar a una clienta · error de búsqueda · laptop | 12 | Redibujado |
+| `RW-horario-reservar-rechazada-cel.dc.html` | Horario · reservar a una clienta · reserva rechazada · celular | 12 | Redibujado |
+| `RW-horario-reservar-rechazada-otra-cel.dc.html` | Horario · reservar a una clienta · reserva rechazada · otra clase a esa hora · celular | 12 | Redibujado |
+| `RW-horario-reservar-rechazada-otra.dc.html` | Horario · reservar a una clienta · reserva rechazada · otra clase a esa hora · laptop | 12 | Redibujado |
+| `RW-horario-reservar-rechazada.dc.html` | Horario · reservar a una clienta · reserva rechazada · laptop | 12 | Redibujado |
+| `RW-horario-reservar-sin-resultados-cel.dc.html` | Horario · reservar a una clienta · sin resultados · celular | 12 | Redibujado |
+| `RW-horario-reservar-sin-resultados.dc.html` | Horario · reservar a una clienta · sin resultados · laptop | 12 | Redibujado |
+| `RW-horario-reservar.dc.html` | Horario · reservar a una clienta · búsqueda · laptop | 12 | Redibujado |
+| `RW-horario-reservas-error-cel.dc.html` | Horario · reservas · error de carga · celular | 12 | Redibujado |
+| `RW-horario-reservas-error.dc.html` | Horario · reservas · error de carga · laptop | 12 | Redibujado |
+| `RW-horario-serie-errores-cel.dc.html` | Horario · serie · errores de fecha y día · celular | 12 | Redibujado |
+| `RW-horario-serie-errores-datos-cel.dc.html` | Horario · serie · errores de datos · celular | 12 | Redibujado |
+| `RW-horario-serie-errores-datos.dc.html` | Horario · serie · errores de datos · laptop | 12 | Redibujado |
+| `RW-horario-serie-errores.dc.html` | Horario · serie · errores de fecha y día · laptop | 12 | Redibujado |
+| `RW-horario-serie-no-vigente-cel.dc.html` | Horario · serie ya no vigente · celular | 12 | Redibujado |
+| `RW-horario-serie-no-vigente.dc.html` | Horario · serie ya no vigente · laptop | 12 | Redibujado |
+| `RW-horario-serie-pausada-cel.dc.html` | Horario · serie en pausa · celular | 12 | Redibujado |
+| `RW-horario-serie-pausada.dc.html` | Horario · serie en pausa · laptop | 12 | Redibujado |
+| `RW-horario-serie-rechazada-cel.dc.html` | Horario · serie · cambio rechazado · celular | 12 | Redibujado |
+| `RW-horario-serie-rechazada.dc.html` | Horario · serie · cambio rechazado · laptop | 12 | Redibujado |
+| `RW-horario-sin-sucursales-cel.dc.html` | Horario · sin sucursales activas · celular | 12 | Redibujado |
+| `RW-horario-sin-sucursales.dc.html` | Horario · sin sucursales activas · laptop | 12 | Redibujado |
+| `RW-horario-terminar-cel.dc.html` | Horario · terminar la serie · celular | 12 | Redibujado |
+| `RW-horario-terminar.dc.html` | Horario · terminar la serie · laptop | 12 | Redibujado |
+| `RW-horario-vacia-cel.dc.html` | Horario · semana sin clases · celular | 12 | Redibujado |
+| `RW-horario-vacia.dc.html` | Horario · semana sin clases · laptop | 12 | Redibujado |
+| `RW-horario.dc.html` | Horario · semana · laptop | 12 | Redibujado |
 | `RW-informes-420.dc.html` | Informes · El mes · 420 px | 17 | Pendiente |
 | `RW-informes-dinero-420.dc.html` | Informes · Dinero · 420 px | 17 | Pendiente |
 | `RW-informes-dinero-fechas.dc.html` | Informes · Dinero · Elegir fechas con fechas al revés | 17 | Pendiente |
@@ -399,7 +508,7 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `RW-sueldos-registrar.dc.html` | Dinero · Registrar pago · le avisaste del problema | 15 | Pendiente |
 | `RW-sueldos.dc.html` | Dinero · Sueldos · Por aprobar | 15 | Ya no existe en el código: se borra |
 
-## Estados del inventario (48 de 349 dibujados)
+## Estados del inventario (101 de 349 dibujados)
 
 El texto y la ruta del código de cada estado están en `docs/design/missing-boards-2026-11.md`, misma sección y número.
 
@@ -448,41 +557,41 @@ El texto y la ruta del código de cada estado están en `docs/design/missing-boa
 | W-A-41 | Inicio | Recomendaciones · error de carga | 11 | `RW-inicio-recomendaciones-error-cel.dc.html` |
 | W-A-42 | Inicio | Descartar · error | 11 | `RW-inicio-descartar-error-cel.dc.html` |
 | W-A-43 | Inicio | Sin sucursal elegida (sin tarjeta Hoy, subtítulo solo con el día) | 11 | `RW-inicio-sin-sucursal-cel.dc.html` |
-| W-A-44 | Horario · Clases | Error de carga | 12 | Pendiente |
-| W-A-45 | Horario · Clases | Sin sucursales activas | 12 | Pendiente |
-| W-A-46 | Horario · Clases | Semana recortada al límite | 12 | Pendiente |
-| W-A-47 | Horario · Clases | Semana con bloque lleno y canceladas por el estudio / serie en pausa | 12 | Pendiente |
-| W-A-48 | Horario · Clases | Aviso tras crear una clase | 12 | Pendiente |
-| W-A-49 | Horario · Clases | Aviso tras crear una serie | 12 | Pendiente |
-| W-A-50 | Horario · Clases | Aviso tras editar una clase | 12 | Pendiente |
-| W-A-51 | Horario · Clases | Aviso tras cambiar la serie | 12 | Pendiente |
-| W-A-52 | Horario · Clases | Aviso tras terminar la serie | 12 | Pendiente |
-| W-A-53 | Horario · Clases | Aviso tras cancelar una clase | 12 | Pendiente |
-| W-A-54 | Horario · Clases | Aviso tras pausar la serie | 12 | Pendiente |
-| W-A-55 | Horario · Clases | Aviso tras reanudar la serie | 12 | Pendiente |
-| W-A-56 | Horario · Clases | Día sin clases en la lista de 420 px | 12 | Pendiente |
-| W-A-57 | Horario · Panel de clase | Reservas con «Quitar» y número de clase en cada fila | 12 | Pendiente |
-| W-A-58 | Horario · Panel de clase | Confirmar quitar una reserva | 12 | Pendiente |
-| W-A-59 | Horario · Panel de clase | Quitar reserva rechazado | 12 | Pendiente |
-| W-A-60 | Horario · Panel de clase | Aviso tras quitar | 12 | Pendiente |
-| W-A-61 | Horario · Panel de clase | Aviso tras reservar | 12 | Pendiente |
-| W-A-62 | Horario · Panel de clase | Clase pasada, solo lectura (con asistencia) | 12 | Pendiente |
-| W-A-63 | Horario · Panel de clase | Reservas · error de carga | 12 | Pendiente |
-| W-A-64 | Horario · Reservar a una clienta | Buscando | 12 | Pendiente |
-| W-A-65 | Horario · Reservar a una clienta | Búsqueda sin resultados | 12 | Pendiente |
-| W-A-66 | Horario · Reservar a una clienta | Error de búsqueda | 12 | Pendiente |
-| W-A-67 | Horario · Agregar a la lista de espera | Clase llena: aviso y confirmación | 12 | Pendiente |
-| W-A-68 | Horario · Clase cancelada | Cancelada por el estudio | 12 | Pendiente |
-| W-A-69 | Horario · Clase cancelada | No publicada por serie en pausa | 12 | Pendiente |
-| W-A-70 | Horario · Cancelar esta clase | Con reservas y lista de espera | 12 | Pendiente |
-| W-A-71 | Horario · Panel de clase · Editar | Choque de horario y capacidad bajo las reservas | 12 | Pendiente |
-| W-A-72 | Horario · Panel de clase | Cambio rechazado: la clase ya no se puede cambiar | 12 | Pendiente |
-| W-A-73 | Horario · Panel de clase · Serie semanal | Serie ya no vigente | 12 | Pendiente |
-| W-A-74 | Horario · Panel de clase · Serie semanal | Errores de validación | 12 | Pendiente |
-| W-A-75 | Horario · Nueva clase · cada semana | Días repetidos o cruzados | 12 | Pendiente |
-| W-A-76 | Horario · Nutrición | Error de carga | 12 | Pendiente |
-| W-A-77 | Horario · Nutrición | Filtro de nutricionista sin evaluaciones | 12 | Pendiente |
-| W-A-78 | Horario · Nutrición | Sin sucursales activas | 12 | Pendiente |
+| W-A-44 | Horario · Clases | Error de carga | 12 | `RW-horario-error-cel.dc.html` |
+| W-A-45 | Horario · Clases | Sin sucursales activas | 12 | `RW-horario-sin-sucursales-cel.dc.html` |
+| W-A-46 | Horario · Clases | Semana recortada al límite | 12 | `RW-horario-recortada-cel.dc.html` |
+| W-A-47 | Horario · Clases | Semana con bloque lleno y canceladas por el estudio / serie en pausa | 12 | `RW-horario-canceladas.dc.html` |
+| W-A-48 | Horario · Clases | Aviso tras crear una clase | 12 | `RW-horario-aviso-creada-cel.dc.html` |
+| W-A-49 | Horario · Clases | Aviso tras crear una serie | 12 | `RW-horario-aviso-serie-creada-cel.dc.html` |
+| W-A-50 | Horario · Clases | Aviso tras editar una clase | 12 | `RW-horario-aviso-editada-cel.dc.html` |
+| W-A-51 | Horario · Clases | Aviso tras cambiar la serie | 12 | `RW-horario-aviso-serie-cambiada-cel.dc.html` |
+| W-A-52 | Horario · Clases | Aviso tras terminar la serie | 12 | `RW-horario-aviso-serie-terminada-cel.dc.html` |
+| W-A-53 | Horario · Clases | Aviso tras cancelar una clase | 12 | `RW-horario-aviso-cancelada-cel.dc.html` |
+| W-A-54 | Horario · Clases | Aviso tras pausar la serie | 12 | `RW-horario-aviso-pausada-cel.dc.html` |
+| W-A-55 | Horario · Clases | Aviso tras reanudar la serie | 12 | `RW-horario-aviso-reanudada-cel.dc.html` |
+| W-A-56 | Horario · Clases | Día sin clases en la lista de 420 px | 12 | `RW-horario-dia-sin-clases-cel.dc.html` |
+| W-A-57 | Horario · Panel de clase | Reservas con «Quitar» y número de clase en cada fila | 12 | `RW-horario-clase-llena-cel.dc.html` |
+| W-A-58 | Horario · Panel de clase | Confirmar quitar una reserva | 12 | `RW-horario-quitar-cel.dc.html` |
+| W-A-59 | Horario · Panel de clase | Quitar reserva rechazado | 12 | `RW-horario-quitar-rechazado-cel.dc.html` |
+| W-A-60 | Horario · Panel de clase | Aviso tras quitar | 12 | `RW-horario-quitada-cel.dc.html` |
+| W-A-61 | Horario · Panel de clase | Aviso tras reservar | 12 | `RW-horario-reservada-cel.dc.html` |
+| W-A-62 | Horario · Panel de clase | Clase pasada, solo lectura (con asistencia) | 12 | `RW-horario-clase-pasada-cel.dc.html` |
+| W-A-63 | Horario · Panel de clase | Reservas · error de carga | 12 | `RW-horario-reservas-error-cel.dc.html` |
+| W-A-64 | Horario · Reservar a una clienta | Buscando | 12 | `RW-horario-reservar-buscando-cel.dc.html` |
+| W-A-65 | Horario · Reservar a una clienta | Búsqueda sin resultados | 12 | `RW-horario-reservar-sin-resultados-cel.dc.html` |
+| W-A-66 | Horario · Reservar a una clienta | Error de búsqueda | 12 | `RW-horario-reservar-error-cel.dc.html` |
+| W-A-67 | Horario · Agregar a la lista de espera | Clase llena: aviso y confirmación | 12 | `RW-horario-lista-espera-cel.dc.html` |
+| W-A-68 | Horario · Clase cancelada | Cancelada por el estudio | 12 | `RW-horario-cancelada-estudio-cel.dc.html` |
+| W-A-69 | Horario · Clase cancelada | No publicada por serie en pausa | 12 | `RW-horario-cancelada-pausa-cel.dc.html` |
+| W-A-70 | Horario · Cancelar esta clase | Con reservas y lista de espera | 12 | `RW-horario-cancelar-con-reservas-cel.dc.html` |
+| W-A-71 | Horario · Panel de clase · Editar | Choque de horario y capacidad bajo las reservas | 12 | `RW-horario-editar-choque-cel.dc.html` |
+| W-A-72 | Horario · Panel de clase | Cambio rechazado: la clase ya no se puede cambiar | 12 | `RW-horario-editar-rechazado-cel.dc.html` |
+| W-A-73 | Horario · Panel de clase · Serie semanal | Serie ya no vigente | 12 | `RW-horario-serie-no-vigente-cel.dc.html` |
+| W-A-74 | Horario · Panel de clase · Serie semanal | Errores de validación | 12 | `RW-horario-serie-errores-cel.dc.html` |
+| W-A-75 | Horario · Nueva clase · cada semana | Días repetidos o cruzados | 12 | `RW-horario-nueva-repetidos-cel.dc.html` |
+| W-A-76 | Horario · Nutrición | Error de carga | 12 | `RW-horario-nutricion-error-cel.dc.html` |
+| W-A-77 | Horario · Nutrición | Filtro de nutricionista sin evaluaciones | 12 | `RW-horario-nutricion-filtro-cel.dc.html` |
+| W-A-78 | Horario · Nutrición | Sin sucursales activas | 12 | `RW-horario-nutricion-sin-sucursales-cel.dc.html` |
 | W-A-79 | Clientas · Todas | Error de carga | 13 | Pendiente |
 | W-A-80 | Clientas · Todas | Estudio sin clientas | 13 | Pendiente |
 | W-A-81 | Clientas · Cuenta cerrada | Búsqueda sin resultados | 13 | Pendiente |
@@ -528,11 +637,11 @@ El texto y la ruta del código de cada estado están en `docs/design/missing-boa
 | W-A-121 | Promociones · Referidos | Premio todavía no sumado | 14 | Pendiente |
 | W-A-122 | Comentarios | Error de carga | 14 | Pendiente |
 | W-A-123 | Comentarios · Comentario | El comentario ya no existe / sin permiso | 14 | Pendiente |
-| W-A-124 | Horario · Reservar a una clienta | Reserva rechazada (un mismo lugar, cinco textos) | 12 | Pendiente |
-| W-A-125 | Horario · Panel de clase | Quitar reserva: los otros dos rechazos | 12 | Pendiente |
+| W-A-124 | Horario · Reservar a una clienta | Reserva rechazada (un mismo lugar, cinco textos) | 12 | `RW-horario-reservar-rechazada-cel.dc.html` |
+| W-A-125 | Horario · Panel de clase | Quitar reserva: los otros dos rechazos | 12 | `RW-horario-quitar-fallo-cel.dc.html` |
 | W-A-126 | Promociones · Editar promoción | Publicación rechazada: los otros cuatro textos | 14 | Pendiente |
 | W-A-127 | Clientas · Ficha · ¿Cómo nos conociste? | Corrección rechazada | 13 | Pendiente |
-| W-A-128 | Horario · Nueva clase / Editar | Rechazos por datos que ya no están activos | 12 | Pendiente |
+| W-A-128 | Horario · Nueva clase / Editar | Rechazos por datos que ya no están activos | 12 | `RW-horario-editar-inactiva-cel.dc.html` |
 | W-B-1 | Dinero · Pagos | Cargando la lista | 15 | Pendiente |
 | W-B-2 | Dinero · Pagos | Error al cargar la lista | 15 | Pendiente |
 | W-B-3 | Dinero · Pagos | Búsqueda sin resultados | 15 | Pendiente |
@@ -692,21 +801,21 @@ El texto y la ruta del código de cada estado están en `docs/design/missing-boa
 | W-G-3 | Acceso y marco · Toda página con sesión | Enlace para saltar al contenido, visible solo al llegar con el teclado (arriba a la izquierda) | 11 | `RW-marco-saltar.dc.html` |
 | W-G-4 | Inicio · Inicio · tarjetas | Tarjeta cargando su cifra mientras el resto de Inicio ya está dibujado: «Cobrado hoy» para la administradora, «Clientas» para la coordinadora | 11 | `RW-inicio-cobrado-cargando.dc.html` |
 | W-G-5 | Inicio · Inicio · Recomendaciones | Sección cargando: el logo dentro de la sección, con «Por resolver» y las tarjetas ya dibujadas (la fila 115 es la de Informes, no la de Inicio) | 11 | `RW-inicio-recomendaciones-cargando.dc.html` |
-| W-G-6 | Horario · Clases (semana y lista de 420 px) | Clase cancelada sola por no llegar al mínimo (línea fina) | 12 | Pendiente |
-| W-G-7 | Horario · Clase cancelada (solo lectura) | Causa «mínimo no alcanzado» (píldora, nota y lugares al cancelarse) | 12 | Pendiente |
-| W-G-8 | Horario · Clases · 420 px | Lista del día con una clase cancelada (línea con hora y tipo) | 12 | Pendiente |
-| W-G-9 | Horario · Clases | Semana con clases con más lugares que equipos (píldora junto al selector de semana y punto en el bloque) | 12 | Pendiente |
-| W-G-10 | Horario · Panel de clase | Aviso de equipos que faltan sobre las pestañas | 12 | Pendiente |
-| W-G-11 | Horario · Panel de clase · Reservas | Clase sin reservas todavía | 12 | Pendiente |
-| W-G-12 | Horario · Reservar a una clienta | Resultado de una clienta sin plan activo (píldora en lugar de «Elegir»; revisa si el tablero de búsqueda ya la tiene) | 12 | Pendiente |
-| W-G-13 | Horario · Reservar a una clienta | Reserva rechazada: los otros ocho textos (un mismo lugar, bajo la pregunta de confirmar) | 12 | Pendiente |
-| W-G-14 | Horario · Panel de clase · Serie semanal | Rechazos de la serie al guardar, pausar, reanudar o terminar (aviso bajo el formulario) | 12 | Pendiente |
-| W-G-15 | Horario · Panel de clase · Editar | Cancelar rechazado (aviso bajo «Guardar») | 12 | Pendiente |
-| W-G-16 | Horario · Nueva clase / Editar / Serie semanal | Rechazos genéricos al guardar (aviso bajo el formulario) | 12 | Pendiente |
-| W-G-17 | Horario · Nueva clase | Errores que no son de datos faltantes: fecha pasada, duración, capacidad y fecha de fin no válida | 12 | Pendiente |
-| W-G-18 | Horario · Panel de clase · Editar | Errores de validación de «Solo esta clase» (el inventario solo tiene «Debe ser al menos N.») | 12 | Pendiente |
-| W-G-19 | Horario · Panel de clase · Serie semanal | Los demás errores de validación (la fila 74 tiene cuatro) | 12 | Pendiente |
-| W-G-20 | Horario · Nutrición | Subtítulo de una semana vacía según lo que viene después | 12 | Pendiente |
+| W-G-6 | Horario · Clases (semana y lista de 420 px) | Clase cancelada sola por no llegar al mínimo (línea fina) | 12 | `RW-horario-canceladas.dc.html` |
+| W-G-7 | Horario · Clase cancelada (solo lectura) | Causa «mínimo no alcanzado» (píldora, nota y lugares al cancelarse) | 12 | `RW-horario-cancelada-cel.dc.html` |
+| W-G-8 | Horario · Clases · 420 px | Lista del día con una clase cancelada (línea con hora y tipo) | 12 | `RW-horario-canceladas-cel.dc.html` |
+| W-G-9 | Horario · Clases | Semana con clases con más lugares que equipos (píldora junto al selector de semana y punto en el bloque) | 12 | `RW-horario-cel.dc.html` |
+| W-G-10 | Horario · Panel de clase | Aviso de equipos que faltan sobre las pestañas | 12 | `RW-horario-clase-cel.dc.html` |
+| W-G-11 | Horario · Panel de clase · Reservas | Clase sin reservas todavía | 12 | `RW-horario-clase-cel.dc.html` |
+| W-G-12 | Horario · Reservar a una clienta | Resultado de una clienta sin plan activo (píldora en lugar de «Elegir»; revisa si el tablero de búsqueda ya la tiene) | 12 | `RW-horario-reservar-cel.dc.html` |
+| W-G-13 | Horario · Reservar a una clienta | Reserva rechazada: los otros ocho textos (un mismo lugar, bajo la pregunta de confirmar) | 12 | `RW-horario-reservar-rechazada-otra-cel.dc.html` |
+| W-G-14 | Horario · Panel de clase · Serie semanal | Rechazos de la serie al guardar, pausar, reanudar o terminar (aviso bajo el formulario) | 12 | `RW-horario-serie-rechazada-cel.dc.html` |
+| W-G-15 | Horario · Panel de clase · Editar | Cancelar rechazado (aviso bajo «Guardar») | 12 | `RW-horario-cancelar-rechazado-cel.dc.html` |
+| W-G-16 | Horario · Nueva clase / Editar / Serie semanal | Rechazos genéricos al guardar (aviso bajo el formulario) | 12 | `RW-horario-editar-fallo-cel.dc.html` |
+| W-G-17 | Horario · Nueva clase | Errores que no son de datos faltantes: fecha pasada, duración, capacidad y fecha de fin no válida | 12 | `RW-horario-nueva-valores-cel.dc.html` |
+| W-G-18 | Horario · Panel de clase · Editar | Errores de validación de «Solo esta clase» (el inventario solo tiene «Debe ser al menos N.») | 12 | `RW-horario-editar-errores-cel.dc.html` |
+| W-G-19 | Horario · Panel de clase · Serie semanal | Los demás errores de validación (la fila 74 tiene cuatro) | 12 | `RW-horario-serie-errores-datos-cel.dc.html` |
+| W-G-20 | Horario · Nutrición | Subtítulo de una semana vacía según lo que viene después | 12 | `RW-horario-nutricion-sin-agenda-cel.dc.html` |
 | W-G-21 | Clientas · Todas · chips | Chip sin clientas: los otros cuatro textos (el tablero `clientas-plan-vencido` solo dibuja «Ninguna clienta con el plan vencido.») | 13 | Pendiente |
 | W-G-22 | Clientas · Todas · chip Sin reservar | Vacío con un mensaje distinto: no faltan clientas, todas reservaron | 13 | Pendiente |
 | W-G-23 | Clientas · Todas · chip Fundadoras (Coordinadora) | Vista de la Coordinadora, sin la línea de lugares de fundadora | 13 | Pendiente |
