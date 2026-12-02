@@ -41,7 +41,7 @@ async function openRoster(
   // A class still to come is the agenda's hero (ClaseE, FIX-089); one already
   // started is a row of the class list.
   const opens = await waitFor(() =>
-    screen.getByRole("button", { name: /^(Próxima[^:]*: )?Reformer Pilates,/ }),
+    screen.getByRole(/^(button|link)$/, { name: /^(Próxima[^:]*: )?Reformer Pilates,/ }),
   );
   await fireEvent.press(opens);
   return { fetcher, screen };

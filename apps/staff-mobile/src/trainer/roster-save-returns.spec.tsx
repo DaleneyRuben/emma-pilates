@@ -43,7 +43,7 @@ async function openRoster(saveStatus: number) {
   });
   const screen = await render(<App runtime={createStaffRuntime(fetcher)} />);
   await fireEvent.press(
-    await screen.findByRole("button", { name: /^(Próxima[^:]*: )?Mat Pilates,/ }),
+    await screen.findByRole(/^(button|link)$/, { name: /^(Próxima[^:]*: )?Mat Pilates,/ }),
   );
   await screen.findByTestId("roster-block");
   await fireEvent.press(screen.getByRole("button", { name: "Lucía Fernández: Vino" }));

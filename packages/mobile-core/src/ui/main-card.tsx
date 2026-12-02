@@ -23,7 +23,8 @@ export type MainCardProps = {
   eyebrow?: string;
   figure?: MainCardFigure;
   lines?: readonly { icon: GlyphName; text: string }[];
-  link?: { label: string; onPress: () => void; testID?: string };
+  /** The link bottom right; `accessibilityLabel` names more than its words when it opens a whole item. */
+  link?: { accessibilityLabel?: string; label: string; onPress: () => void; testID?: string };
   pill?: string;
   testID?: string;
   /** The text column's width, so a long title wraps before the drawing (kit `textW`). */
@@ -111,7 +112,7 @@ export function MainCard({
           )}
           {link === undefined ? null : (
             <Pressable
-              accessibilityLabel={link.label}
+              accessibilityLabel={link.accessibilityLabel ?? link.label}
               accessibilityRole="link"
               hitSlop={spacing.xs}
               onPress={link.onPress}

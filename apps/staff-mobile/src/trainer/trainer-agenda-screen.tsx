@@ -32,6 +32,8 @@ import { DayStrip } from "../ui/day-strip";
 import { RootHeader } from "../ui/root-header";
 import { dayHeading } from "../ui/session-time";
 import { useIsTablet } from "../ui/use-is-tablet";
+import { TrainerNextClass } from "./next-class-card";
+import { splitNextClass } from "./next-class";
 import { agendaHeading } from "./agenda-cancellations";
 import { AgendaDay } from "./agenda-day";
 import { agendaDayQuery, useWeekClassCounts } from "./agenda-schedule-query";
@@ -134,6 +136,9 @@ export function TrainerAgendaScreen({
     );
 
   const sessions = schedule.data?.data ?? [];
+  const now = new Date();
+  const standing = sessions.filter((session) => (session.cancellation ?? null) === null);
+  const { next } = splitNextClass(standing, isToday, now);
   const dayName = isToday ? "Hoy" : dayHeading(selectedDate).split(" ")[0];
   return (
     <Screen style={styles.screen}>
@@ -145,6 +150,14 @@ export function TrainerAgendaScreen({
         testID="agenda-scroll"
       >
         <View style={[styles.column, tablet && styles.tablet]} testID="agenda-column">
+          {/* Redesign E-I01 (decision 8): today's next class on top, the week under it. */}
+          {next === undefined ? null : (
+            <TrainerNextClass
+              now={now}
+              onOpen={(sessionId) => navigation.navigate("Roster", { sessionId })}
+              session={next}
+            />
+          )}
           {week}
           {sessions.length === 0 ? (
             <StateScreen
@@ -173,7 +186,7 @@ export function TrainerAgendaScreen({
             <AgendaDay
               heading={agendaHeading(dayName, sessions)}
               isToday={isToday}
-              now={new Date()}
+              now={now}
               onOpen={(sessionId) => navigation.navigate("Roster", { sessionId })}
               sessions={sessions}
             />

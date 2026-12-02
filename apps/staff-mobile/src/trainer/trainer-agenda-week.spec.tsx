@@ -91,7 +91,9 @@ describe("Trainer agenda week at a glance (E1 B)", () => {
     expect(screen.getByRole("button", { name: "Hoy" })).toBeOnTheScreen();
   });
 
-  it("names who is coming to the next class, five circles and «+N»", async () => {
+  // Redesign E-I01 (owner decisions 8 and 6): the next class leads, above the
+  // week, with its places and no initials; «Ver la lista» opens who is coming.
+  it("puts the next class above the week, with its places and no initials", async () => {
     const screen = await renderAgenda({
       "2026-10-21": [
         at("2026-10-21", "12:20", "session-next", {
@@ -103,21 +105,14 @@ describe("Trainer agenda week at a glance (E1 B)", () => {
     });
 
     const hero = await screen.findByTestId("next-class-hero");
-    const circles = within(hero).getAllByTestId("hero-attendee");
-    expect(circles.map((circle) => within(circle).getByText(/.+/).props.children)).toEqual([
-      "LF",
-      "EP",
-      "MP",
-      "AQ",
-      "VR",
-      "+2",
-    ]);
+    expect(within(hero).queryAllByTestId("hero-attendee")).toHaveLength(0);
     expect(within(hero).getByText("Achumani · 60 min")).toBeOnTheScreen();
     expect(within(hero).getByText("7 de 8")).toBeOnTheScreen();
-    // The later class stays a row, with no circles.
-    expect(screen.getAllByTestId("hero-attendee")).toHaveLength(6);
+    const column = screen.getByTestId("agenda-column");
+    const order = column.props.children.flat().filter(Boolean);
+    expect(order[0].props.session.sessionId).toBe("session-next");
 
-    await fireEvent.press(within(hero).getByRole("button"));
+    await fireEvent.press(within(hero).getByRole("link", { name: /Ver la lista$/ }));
     expect(await screen.findByText("No hay reservas para esta clase.")).toBeOnTheScreen();
   });
 

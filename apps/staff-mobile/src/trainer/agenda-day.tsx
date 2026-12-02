@@ -3,16 +3,14 @@ import { ClassRow, formatTimeRange, placesLabel } from "@pilates/mobile-core";
 
 import { ClassDayCards } from "../ui/class-day-cards";
 import { SessionRow } from "../ui/session-row";
-import { minutesLabel, startTime } from "../ui/session-time";
+import { startTime } from "../ui/session-time";
 import { causeLabel, cancelledReason } from "./agenda-cancellations";
-import { TodayHero } from "../ui/today-hero";
 import { splitNextClass } from "./next-class";
 
 /**
- * One day of Mi agenda (boards I01–I03): today's next class as the 600 hero
- * with who is coming by initials (E1 B), the day's other classes as rows of
- * one white card under the day's label, and the cancelled ones folded at the
- * end. A cancelled class opens nothing: no attendance to take.
+ * One day of Mi agenda (boards I01–I03): the day's classes other than today's
+ * next one (the screen draws that above the week, decision 8) as rows of one
+ * white card under the day's title, and the cancelled ones folded at the end. A cancelled class opens nothing: no attendance to take.
  */
 export function AgendaDay({
   heading,
@@ -31,25 +29,12 @@ export function AgendaDay({
 }) {
   const standing = sessions.filter((session) => (session.cancellation ?? null) === null);
   const cancelled = sessions.filter((session) => (session.cancellation ?? null) !== null);
-  const { next, rest: others } = splitNextClass(standing, isToday, now);
+  const { rest: others } = splitNextClass(standing, isToday, now);
   const label = (session: TrainerScheduleSessionDto) =>
     `${session.classTypeName}, ${formatTimeRange(session.startsAt, session.endsAt)}, ${session.branchName}, ${placesLabel(session.bookedCount, session.capacity)}`;
 
   return (
     <>
-      {next === undefined ? null : (
-        <TodayHero
-          accessibilityLabel={label(next)}
-          attendees={next.attendeeInitials}
-          detail={`${next.branchName} · ${minutesLabel(next.startsAt, next.endsAt)}`}
-          now={now}
-          onPress={() => onOpen(next.sessionId)}
-          places={placesLabel(next.bookedCount, next.capacity)}
-          startsAt={next.startsAt}
-          testID={`agenda-session-${next.sessionId}`}
-          title={`${startTime(next.startsAt, next.endsAt)} · ${next.classTypeName}`}
-        />
-      )}
       <ClassDayCards
         cancelledListTestID="agenda-cancelled-list"
         cancelledRows={cancelled.map((session) => {
