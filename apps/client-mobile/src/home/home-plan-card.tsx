@@ -17,8 +17,8 @@ import { promotionCardMaxWidth } from "./promotion-image";
 
 /**
  * The main card for a Guest Pass (walkthrough n.º 56, 60; redesign C02f): who
- * invited her with the gift icon (lote 2: never her friend's initials), its
- * free class, then the next step as the screen's one solid button under it.
+ * invited her as the eyebrow (lote 2: never her friend's initials), its free
+ * class and its date, then the next step as the one solid button under it.
  */
 export function GuestPassCard({
   onBook,
@@ -41,22 +41,17 @@ export function GuestPassCard({
         : { label: "Mi plan", onPress: onDetail, testID: "home-plan-detail" };
   return (
     <View style={styles.capped} testID="home-guest-pass-card">
+      {/* C02f–C02f3: who invited her is the eyebrow (never her friend's
+          initials); the date or the reason is a line with its icon. */}
       <MainCard
-        eyebrow={copy.eyebrow}
-        lines={
-          copy.invitedBy === undefined
-            ? []
-            : [{ icon: "gift", text: `Te invitó ${copy.invitedBy.firstName}` }]
+        eyebrow={
+          copy.invitedBy === undefined ? copy.eyebrow : `Te invitó ${copy.invitedBy.firstName}`
         }
-        textWidth={318}
+        figure={{ bottom: 10, right: -46, source: illustrations.cobraWhite, width: 180 }}
+        lines={[{ icon: copy.next === "detail" ? "alert" : "calendar", text: copy.note }]}
+        textWidth={copy.next === "detail" ? 300 : 224}
         title={copy.title}
-      >
-        {copy.note === undefined ? null : (
-          <Text tone="onDark" variant="compacto">
-            {copy.note}
-          </Text>
-        )}
-      </MainCard>
+      />
       <PrimaryButton {...action} />
     </View>
   );
