@@ -16,6 +16,7 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createStaticNavigation, getFocusedRouteNameFromRoute } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
+import { ClassHistoryScreen } from "./booking/class-history-screen";
 import { BookingsScreen } from "./booking/bookings-screen";
 import { useInviteCodeSources } from "./invite/use-invite-code-sources";
 import { BrowseSessionsScreen } from "./booking/browse-sessions-screen";
@@ -116,6 +117,8 @@ const BookingsStack = createNativeStackNavigator({
     // Redesign C05 (decision 6): a following booking opens its class detail.
     SessionDetail: SessionDetailScreen,
     Reschedule: RescheduleScreen,
+    // Redesign 07T: «Ver todo el historial» from 05T's Historial column.
+    ClassHistory: ClassHistoryScreen,
   },
 });
 

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
@@ -115,6 +115,51 @@ describe("Client My Bookings", () => {
     expect(screen.getByRole("tab", { name: "Próximas" })).toBeSelected();
     expect(screen.getByRole("tab", { name: "Historial" })).toBeOnTheScreen();
     expect(screen.getByRole("header", { name: "Mis reservas" })).toBeOnTheScreen();
+  });
+
+  // C05l2: a waitlist place is a row of «Después», in date order with the
+  // bookings; a following booking inside the window keeps «Reprogramar».
+  it("lists the waitlist place among the following bookings by date", async () => {
+    const late = {
+      ...cancellable,
+      bookingId: "booking-late",
+      sessionId: "session-late",
+      ...facts(at(50 * hour)),
+    };
+    const alsoSoon = {
+      ...insideWindow,
+      bookingId: "booking-soon-2",
+      sessionId: "session-soon-2",
+      ...facts(at(2 * hour)),
+    };
+    const screen = await openMyBookings(
+      baseRoutes(() => [insideWindow, alsoSoon, cancellable, late, waitlisted]),
+    );
+
+    const later = within(await screen.findByTestId("bookings-later"));
+    expect(later.getAllByTestId(/^booking-row-/).map((row) => row.props.testID as string)).toEqual([
+      "booking-row-booking-soon-2",
+      "booking-row-booking-far",
+      "booking-row-entry-1",
+      "booking-row-booking-late",
+    ]);
+    expect(later.getByText("En lista de espera")).toBeOnTheScreen();
+    expect(later.getByRole("button", { name: "Salir de la lista de espera" })).toBeOnTheScreen();
+    expect(later.getByTestId("booking-reschedule-booking-soon-2")).toBeOnTheScreen();
+    expect(later.getAllByText(/ · faltan menos de 2 h 30$/)).toHaveLength(1);
+    // The waitlist place opens nothing: no chevron and no button of its own.
+    expect(within(later.getByTestId("booking-row-entry-1")).queryByTestId("chevron")).toBeNull();
+    expect(later.getByTestId("booking-row-entry-1").props.accessibilityRole).toBeUndefined();
+  });
+
+  // C05l: only a waitlist place, so no main card and no «Después» over it.
+  it("shows a lone waitlist place as a row without «Después»", async () => {
+    const screen = await openMyBookings(baseRoutes(() => [waitlisted]));
+
+    const later = within(await screen.findByTestId("bookings-later"));
+    expect(later.getByTestId("booking-row-entry-1")).toBeOnTheScreen();
+    expect(screen.queryByText("Después")).toBeNull();
+    expect(screen.queryByTestId("bookings-next-class")).toBeNull();
   });
 
   // Decision 6 (C05): a following booking's row opens its class detail.

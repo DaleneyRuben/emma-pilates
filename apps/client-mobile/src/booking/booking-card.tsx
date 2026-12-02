@@ -1,8 +1,6 @@
 import { formatDateTime, formatListDate, type UpcomingBookingDto } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
-  CardActionRow,
-  cardWithActionRow,
   Chevron,
   ClassThumb,
   colors,
@@ -15,7 +13,7 @@ import {
   isInsideCancellationWindow,
   radii,
   spacing,
-  surfaces,
+  StatePill,
   Text,
   useMountedAt,
 } from "@pilates/mobile-core";
@@ -86,82 +84,85 @@ export function useBookingAction({
 }
 
 /**
- * A booking card (follow-ups 225 §9 and 226, Rosa Emma C05): a white card
- * with the soft day tile, the class as a row title over one line of details, then the action as a text
- * button. Cancelling is the secondary look and asks first (FIX-089); a
- * waitlist place is said in words, not a pill.
+ * A row of Mis reservas' «Después» list (redesign C05, owner decision 6; kit
+ * 25-mis-reservas): the class drawing, the day and hour first, the class and
+ * «trainer · branch». A booking opens its class detail, where she cancels it;
+ * inside the window it says the time left and keeps «Reprogramar» under it. A
+ * waitlist place (C05l2) is a state label that opens nothing, with «Salir de
+ * la lista de espera» under it.
  */
-export function BookingCard({
+export function BookingRow({
   cancellationWindowMinutes,
   item,
-  onCancel,
   onLeave,
+  onOpen,
   onReschedule,
 }: {
   cancellationWindowMinutes: number | undefined;
   item: UpcomingBookingDto;
-  onCancel: () => void;
   onLeave: () => void;
+  onOpen: () => void;
   onReschedule: () => void;
 }) {
-  const mountedAt = useMountedAt();
-  const today = boliviaCivilDate(new Date(mountedAt));
   const { action, insideWindow } = useBookingAction({
     cancellationWindowMinutes,
     item,
-    onCancel,
+    // A booking outside the window is cancelled from its detail.
+    onCancel: onOpen,
     onLeave,
     onReschedule,
   });
-  const time = formatTimeRange(item.startsAt, item.endsAt);
-
-  return (
-    <View style={[styles.card, action !== null && cardWithActionRow]}>
-      <View style={styles.header}>
-        <DayTile startsAt={item.startsAt} today={today} />
-        <View style={styles.body}>
-          <Text variant="titulo-fila">{item.classTypeName}</Text>
-          {item.kind === "waitlist" ? <Text variant="pastilla">En lista de espera</Text> : null}
-          {insideWindow && cancellationWindowMinutes !== undefined ? (
-            <Text variant="secundario">
-              {`${time} · faltan menos de ${formatCancellationWindow(cancellationWindowMinutes)}`}
-            </Text>
-          ) : (
-            // «08:00 – 09:00 · Daniela Ortiz · Achumani»: her name only (pick C).
-            <Text variant="secundario">{`${time} · ${item.trainerName} · ${item.branchName}`}</Text>
-          )}
-        </View>
-      </View>
-      {action === null ? null : <CardActionRow {...action} />}
-    </View>
-  );
-}
-
-/**
- * A following booking on Mis reservas (redesign C05, owner decision 6): the
- * class drawing, the day and hour first, the class, the branch and trainer,
- * and a chevron that opens the class detail, where she cancels it; inside the window it keeps its card and «Reprogramar».
- */
-export function BookingRow({ item, onOpen }: { item: UpcomingBookingDto; onOpen: () => void }) {
+  const waitlist = item.kind === "waitlist";
   // Kit C05: «mié 2 dic · 18:30», then «Camila Rojas · Achumani».
   const when = `${formatListDate(boliviaCivilDate(new Date(item.startsAt)))} · ${formatStartTime(item.startsAt)}`;
-  const place = `${item.trainerName} · ${item.branchName}`;
-  return (
-    <Pressable
-      accessibilityLabel={`${when}, ${item.classTypeName}, ${place}`}
-      accessibilityRole="button"
-      onPress={onOpen}
-      style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
-      testID={`booking-row-${item.bookingId}`}
-    >
+  const detail =
+    insideWindow && cancellationWindowMinutes !== undefined
+      ? `${formatTimeRange(item.startsAt, item.endsAt)} · faltan menos de ${formatCancellationWindow(cancellationWindowMinutes)}`
+      : `${item.trainerName} · ${item.branchName}`;
+  const label = `${when}, ${item.classTypeName}, ${detail}${waitlist ? ", En lista de espera" : ""}`;
+  const content = (
+    <>
       <ClassThumb classType={item.classTypeName} />
       <View style={styles.rowTexts}>
         <Text variant="titulo-lista">{when}</Text>
         <Text variant="compacto-600">{item.classTypeName}</Text>
-        <Text variant="secundario">{place}</Text>
+        <Text variant="secundario">{detail}</Text>
+        {waitlist ? <StatePill style={styles.rowPill}>En lista de espera</StatePill> : null}
       </View>
-      <Chevron size={16} strokeWidth={1.7} />
-    </Pressable>
+      {waitlist ? null : <Chevron size={16} strokeWidth={1.7} />}
+    </>
+  );
+  const testID = `booking-row-${item.bookingId ?? item.waitlistEntryId}`;
+  const link = waitlist || insideWindow ? action : null;
+  return (
+    <View>
+      {waitlist ? (
+        <View accessibilityLabel={label} accessible style={styles.row} testID={testID}>
+          {content}
+        </View>
+      ) : (
+        <Pressable
+          accessibilityLabel={label}
+          accessibilityRole="button"
+          onPress={onOpen}
+          style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+          testID={testID}
+        >
+          {content}
+        </Pressable>
+      )}
+      {link === null ? null : (
+        <Pressable
+          accessibilityRole="button"
+          hitSlop={spacing.xs}
+          onPress={link.onPress}
+          style={styles.rowLink}
+          testID={link.testID}
+        >
+          <Text variant="enlace-secundario">{link.label}</Text>
+        </Pressable>
+      )}
+    </View>
   );
 }
 
@@ -185,13 +186,6 @@ export function CancelBookingFacts({ booking }: { booking: UpcomingBookingDto })
 }
 
 const styles = StyleSheet.create({
-  body: { flex: 1, gap: spacing.xxs },
-  card: {
-    ...surfaces.card,
-    gap: spacing.smLg,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.mdLg,
-  },
   day: {
     alignItems: "center",
     backgroundColor: colors.primaryTint,
@@ -209,7 +203,6 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.sm,
   },
   factRow: {},
-  header: { alignItems: "flex-start", flexDirection: "row", gap: spacing.md },
   row: {
     alignItems: "center",
     flexDirection: "row",
@@ -218,6 +211,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.smLg,
   },
+  // Kit `linked`: the link under the texts, 70 pt in (12 + the 48 pt drawing + 10).
+  rowLink: {
+    alignSelf: "flex-start",
+    justifyContent: "center",
+    marginLeft: spacing.md + 48 + spacing.smLg,
+    marginTop: -spacing.sm,
+    minHeight: 44,
+  },
+  rowPill: { alignSelf: "flex-start", marginTop: spacing.xs },
   rowPressed: { backgroundColor: colors.rowHover },
   rowTexts: { flex: 1, gap: 1, minWidth: 0 },
 });
