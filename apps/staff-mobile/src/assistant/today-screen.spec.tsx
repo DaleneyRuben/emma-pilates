@@ -90,6 +90,13 @@ describe("Hoy, the Assistant's first tab (E7 pick A)", () => {
       expect(screen.getByRole("button", { name: "Facturas por subir, 2" })).toBeOnTheScreen(),
     );
     expect(screen.getByText("Al final del día")).toBeOnTheScreen();
+    // Redesign E-S01: «Pendientes» is the group's title, each row's icon on a disc.
+    expect(screen.getByRole("header", { name: "Pendientes" })).toHaveStyle({ fontSize: 18 });
+    expect(
+      within(screen.getByTestId("today-pending")).getAllByTestId("plain-row-disc", {
+        includeHiddenElements: true,
+      }),
+    ).toHaveLength(2);
     await fireEvent.press(screen.getByTestId("today-cash-close"));
     await waitFor(() =>
       expect(screen.getByText("Hoy no hubo pagos en efectivo")).toBeOnTheScreen(),
