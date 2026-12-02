@@ -70,7 +70,9 @@ describe("Client Inicio, option A", () => {
 
     await fireEvent.press(book);
     // The Reservar tab's Lora 30 heading, not the tab button of the same name.
-    await waitFor(() => expect(screen.getByLabelText("Reservar")).toHaveStyle({ fontSize: 30 }));
+    await waitFor(() =>
+      expect(screen.getByRole("header", { name: "Reservar" })).toHaveStyle({ fontSize: 30 }),
+    );
   });
 
   it("draws the Plan as a medio count beside a white card, with no Mi plan pill", async () => {

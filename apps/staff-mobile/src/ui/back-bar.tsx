@@ -2,11 +2,12 @@ import { ScreenHeader } from "@pilates/mobile-core";
 import type { ReactNode } from "react";
 
 /**
- * A pushed screen's top: the shared EncabezadoA (FIX-089), the back arrow on
- * its own row and the screen's own large title under it. `back` (the screen it
- * returns to) is no longer drawn: a header never names the parent screen.
+ * A pushed screen's top: the shared header, the back control with `back` (the
+ * screen it returns to) on its own row and the screen's own large title under
+ * it (redesign, rule 1: «volver con nombre»).
  */
 export function BackBar({
+  back,
   onBack,
   subtitle,
   title,
@@ -21,6 +22,7 @@ export function BackBar({
   return (
     <ScreenHeader
       action={trailing}
+      backLabel={back}
       onBack={onBack}
       subtitle={subtitle}
       testID="back-bar-block"

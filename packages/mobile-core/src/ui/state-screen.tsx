@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 
 import { Glyph, type GlyphName } from "./glyph";
 import { PrimaryButton } from "./primary-button";
 import { TextButton } from "./text-button";
 import { Text } from "./text";
-import { colors, spacing, surfaces } from "./tokens";
+import { colors, shadows, spacing } from "./tokens";
 
 type Action = { label: string; onPress: () => void; testID?: string };
 
@@ -14,8 +14,13 @@ export type StateScreenProps = {
   children?: ReactNode;
   icon?: GlyphName;
   /**
-   * Every layout draws the white state card (Rosa Emma). `centred` (the
-   * default) fills the space under the header and keeps the card at its top;
+   * An empty state's pilates drawing (rule 24), in a 148 pt white disc in
+   * place of the glyph. The board of each screen names the figure.
+   */
+  illustration?: number;
+  /**
+   * Every layout stands on the ground (redesign). `centred` (the default)
+   * fills the space under the header and keeps the block at its top;
    * `inList` and `card` place it in the flow of a list.
    */
   layout?: "card" | "centred" | "inList";
@@ -26,8 +31,7 @@ export type StateScreenProps = {
   /** The prefix of the disc and glyph ids, `state-screen` unless told otherwise. */
   testIDPrefix?: string;
   textAction?: Action;
-  /** A short title in `titulo-fila`, five words at most and no full stop; a
-   * sentence goes in `note` (follow-up 285). */
+  /** A short serif title in `titulo-bloque`; a sentence goes in `note`. */
   title: string;
   /** Kept for callers: every glyph is plain since FIX-089. */
   plainIcon?: boolean;
@@ -36,13 +40,14 @@ export type StateScreenProps = {
 };
 
 /**
- * An empty, pending, success, or error state (follow-up 225 §6): the title in
- * `titulo-fila` and the note in `cuerpo`, centred on the white card
- * (follow-up 285).
+ * An empty, pending, success, or error state (redesign, rules 23–25): the
+ * glyph on a white disc (or an empty state's drawing), the title in
+ * `titulo-bloque` and the note in `cuerpo`, centred on the ground.
  */
 export function StateScreen({
   children,
   icon,
+  illustration,
   layout = "centred",
   note,
   primaryAction,
@@ -54,10 +59,15 @@ export function StateScreen({
   const hasActions = primaryAction !== undefined || textAction !== undefined;
   const block = (
     <View
-      style={[styles.block, styles.card, layout === "inList" && styles.inList]}
+      style={[styles.block, layout === "inList" && styles.inList]}
       testID={layout === "centred" ? undefined : testID}
     >
-      {icon === undefined ? null : (
+      {illustration === undefined ? null : (
+        <View style={styles.figure} testID={`${testIDPrefix}-illustration`}>
+          <Image source={illustration} style={styles.figureImage} />
+        </View>
+      )}
+      {icon === undefined || illustration !== undefined ? null : (
         <View style={styles.disc} testID={`${testIDPrefix}-disc`}>
           <Glyph
             color={colors.text}
@@ -68,7 +78,7 @@ export function StateScreen({
           />
         </View>
       )}
-      <Text accessibilityRole="header" style={styles.centredText} variant="titulo-fila">
+      <Text accessibilityRole="header" style={styles.centredText} variant="titulo-bloque">
         {title}
       </Text>
       {note === undefined ? null : (
@@ -94,26 +104,38 @@ export function StateScreen({
   );
 }
 
+// Redesign (kit `states.cjs`): the state stands on the ground, centred, with
+// its glyph on a white disc (or a drawing for an empty state), a serif title,
+// one sentence in `cuerpo` and the next step under it.
 const styles = StyleSheet.create({
-  actions: { alignSelf: "stretch", gap: spacing.xs, marginTop: spacing.xs },
-  block: { alignItems: "center", gap: spacing.md },
-  // Rosa Emma: every state is a white card, its glyph on a 50 disc.
-  card: {
-    ...surfaces.card,
-    paddingHorizontal: spacing.xlSm,
-    paddingVertical: spacing.xl + spacing.xs,
+  actions: { alignSelf: "stretch", gap: spacing.xs, marginTop: spacing.sm },
+  block: {
+    alignItems: "center",
+    gap: spacing.smLg,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xl,
   },
   centred: { flex: 1 },
   centredText: { textAlign: "center" },
   disc: {
+    ...shadows.card,
     alignItems: "center",
-    backgroundColor: colors.surfaceSubtle,
-    borderColor: colors.borderSoft,
+    backgroundColor: colors.card,
     borderRadius: 32,
-    borderWidth: 1,
     height: 64,
     justifyContent: "center",
     width: 64,
   },
+  figure: {
+    ...shadows.card,
+    alignItems: "center",
+    backgroundColor: colors.card,
+    borderRadius: 74,
+    height: 148,
+    justifyContent: "center",
+    overflow: "hidden",
+    width: 148,
+  },
+  figureImage: { height: 103, resizeMode: "contain", width: 150 },
   inList: { alignSelf: "stretch" },
 });

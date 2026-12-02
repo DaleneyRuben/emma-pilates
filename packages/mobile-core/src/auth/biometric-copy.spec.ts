@@ -41,4 +41,14 @@ describe("biometricCopy", () => {
       unlockLabel: "Entrar con tu huella",
     });
   });
+
+  // E28 (redesign-coverage «parece un error del código»): an iPad is not an iPhone.
+  it("names the iPad on an iPad", () => {
+    const copy = biometricCopy("ios", true);
+
+    expect(copy.switchOnNote).toBe("Sirve cualquier cara guardada en el Face ID de este iPad");
+    expect(copy.unavailable?.message).toBe(
+      "Revisa Face ID en los ajustes del iPad e intenta de nuevo.",
+    );
+  });
 });

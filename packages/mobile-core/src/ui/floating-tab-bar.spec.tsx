@@ -1,0 +1,104 @@
+import { fireEvent, render } from "@testing-library/react-native";
+import { Dimensions, View } from "react-native";
+
+import { FloatingTabBar, type FloatingTabBarProps } from "./floating-tab-bar";
+
+const titles = ["Inicio", "Reservar", "Mis reservas", "Perfil"];
+
+function props(
+  index = 0,
+  hidden = false,
+): FloatingTabBarProps & { navigation: { emit: jest.Mock; dispatch: jest.Mock } } {
+  const routes = titles.map((title, position) => ({
+    key: `r${position}`,
+    name: title,
+    params: undefined,
+  }));
+  const descriptors = Object.fromEntries(
+    routes.map((route, position) => [
+      route.key,
+      {
+        options: {
+          tabBarAccessibilityLabel: `${titles[position]}, tab`,
+          tabBarButtonTestID: `tab-${position}`,
+          tabBarIcon: ({ color, focused }: { color: string; focused: boolean; size: number }) => (
+            <View accessibilityHint={color} testID={`icon-${position}-${focused ? "on" : "off"}`} />
+          ),
+          tabBarStyle: hidden && position === index ? { display: "none" as const } : undefined,
+          title: titles[position],
+        },
+      },
+    ]),
+  );
+  return {
+    descriptors,
+    insets: { bottom: 34 },
+    navigation: { dispatch: jest.fn(), emit: jest.fn(() => ({ defaultPrevented: false })) },
+    state: { index, key: "tabs", routes },
+  };
+}
+
+// Redesign (option 3, rule 5): a floating capsule with a label on every tab
+// and the open one in a filled 600 disc; 16 pt from the sides on a phone and
+// 460 pt wide, centred, on a tablet.
+describe("FloatingTabBar", () => {
+  it("floats a white capsule 16 pt from the sides with every tab labelled", async () => {
+    const screen = await render(<FloatingTabBar {...props()} />);
+
+    expect(screen.getByTestId("floating-tab-bar")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderRadius: 34,
+      minHeight: 68,
+    });
+    expect(screen.getByTestId("floating-tab-bar-area")).toHaveStyle({ paddingHorizontal: 16 });
+    for (const title of titles) expect(screen.getByText(title)).toBeOnTheScreen();
+  });
+
+  it("puts the open tab's icon in a filled disc with a white tint", async () => {
+    const screen = await render(<FloatingTabBar {...props(1)} />);
+
+    expect(screen.getByTestId("open-tab-disc")).toHaveStyle({
+      backgroundColor: "#93615D",
+      borderRadius: 18,
+      height: 36,
+      width: 36,
+    });
+    expect(screen.getByTestId("icon-1-on")).toHaveProp("accessibilityHint", "#FFFBFB");
+    expect(screen.getByTestId("icon-0-off")).toHaveProp("accessibilityHint", "#93615D");
+    expect(screen.getByRole("tab", { name: "Reservar, tab" })).toBeSelected();
+  });
+
+  it("navigates to a closed tab when it is pressed", async () => {
+    const bar = props(0);
+    const screen = await render(<FloatingTabBar {...bar} />);
+
+    await fireEvent.press(screen.getByTestId("tab-2"));
+
+    expect(bar.navigation.emit).toHaveBeenCalledWith(
+      expect.objectContaining({ target: "r2", type: "tabPress" }),
+    );
+    expect(bar.navigation.dispatch).toHaveBeenCalledTimes(1);
+  });
+
+  it("fades the ground in under the capsule, 126 pt high", async () => {
+    const screen = await render(<FloatingTabBar {...props()} />);
+
+    expect(screen.getByTestId("floating-tab-bar-fade")).toHaveStyle({ bottom: 0, height: 126 });
+  });
+
+  it("hides while a task hides it", async () => {
+    const screen = await render(<FloatingTabBar {...props(0, true)} />);
+
+    expect(screen.queryByTestId("floating-tab-bar")).toBeNull();
+  });
+
+  it("is 460 pt wide and centred on a tablet", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ fontScale: 1, height: 1194, scale: 2, width: 834 });
+    const screen = await render(<FloatingTabBar {...props()} />);
+
+    expect(screen.getByTestId("floating-tab-bar")).toHaveStyle({ alignSelf: "center", width: 460 });
+    jest.restoreAllMocks();
+  });
+});

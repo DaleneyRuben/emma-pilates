@@ -1,4 +1,4 @@
-import { brand, colors, radii, rosa, shadows, surfaces } from "./tokens";
+import { brand, colors, mainCardGradient, radii, rosa, shadows, surfaces } from "./tokens";
 
 // Rosa Emma (follow-up 284, owner 2026-11-20): one scale of seven tones plus
 // crema and white. Rosa profundo (600) is the darkest tone: no greys, no inks.
@@ -47,9 +47,11 @@ describe("Rosa Emma tokens", () => {
     expect(colors.onDestructivo).toBe("#FFFBFB");
   });
 
-  it("paints the screen 100 and the header band 200", () => {
-    expect(colors.background).toBe("#F9E7DF");
-    expect(colors.surface).toBe("#F9E7DF");
+  // Redesign (option 3, 2026-11-29): the ground is the near-white 50, so
+  // small text may sit on it (rule 7); colour lives in the soft blobs.
+  it("paints the ground 50 and the header band 200", () => {
+    expect(colors.background).toBe("#FEF6F2");
+    expect(colors.surface).toBe("#FEF6F2");
     expect(colors.band).toBe("#E7CCBF");
   });
 
@@ -88,32 +90,43 @@ describe("Rosa Emma tokens", () => {
   });
 
   it("puts the scrim on rosa profundo", () => {
-    expect(colors.scrim).toBe("rgba(147,97,93,0.42)");
+    expect(colors.scrim).toBe("rgba(147,97,93,0.5)");
   });
 });
 
-describe("Rosa Emma surfaces", () => {
-  it("rounds cards at 20, the hero at 24, buttons at 16 and the band at 28", () => {
+describe("Redesign surfaces (design/system/tokens.json «rediseno»)", () => {
+  it("rounds cards 20, the main card 24, buttons 18, cells 14 and sheets 28", () => {
     expect(radii.card).toBe(20);
     expect(radii.hero).toBe(24);
-    expect(radii.button).toBe(16);
+    expect(radii.button).toBe(18);
+    expect(radii.cell).toBe(14);
     expect(radii.band).toBe(28);
   });
 
-  it("lifts white cards with a soft rosa shadow and no border", () => {
+  it("lifts white cards with the soft shadow and a 100 hairline", () => {
     expect(surfaces.card).toEqual({
       backgroundColor: "#FFFBFB",
+      borderColor: "#F9E7DF",
       borderRadius: 20,
-      boxShadow: "0 1px 2px rgba(147,97,93,0.08), 0 4px 14px rgba(147,97,93,0.10)",
+      borderWidth: 1,
+      boxShadow: "0 4px 14px -8px rgba(147,97,93,0.35)",
     });
-    expect(shadows.card.boxShadow).toContain("rgba(147,97,93");
   });
 
-  it("draws the hero on 600 with a deeper shadow", () => {
+  it("names the four shadows of the system", () => {
+    expect(shadows.card.boxShadow).toBe("0 4px 14px -8px rgba(147,97,93,0.35)");
+    expect(shadows.hero.boxShadow).toBe("0 10px 18px -14px rgba(147,97,93,0.9)");
+    expect(shadows.floating.boxShadow).toBe("0 8px 22px -8px rgba(147,97,93,0.55)");
+    expect(shadows.disc.boxShadow).toBe("0 2px 6px rgba(147,97,93,0.14)");
+  });
+
+  it("starts the main card's gradient at #9C6864 and ends it on 600", () => {
+    expect(mainCardGradient).toEqual({ from: "#9C6864", to: "#93615D" });
     expect(surfaces.emphasis).toEqual({
       backgroundColor: "#93615D",
       borderRadius: 24,
-      boxShadow: "0 10px 28px rgba(147,97,93,0.30)",
+      boxShadow: "0 10px 18px -14px rgba(147,97,93,0.9)",
+      experimental_backgroundImage: "linear-gradient(150deg, #9C6864 0%, #93615D 60%)",
     });
   });
 });

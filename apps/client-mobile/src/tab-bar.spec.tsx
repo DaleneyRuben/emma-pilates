@@ -16,7 +16,8 @@ describe("The Client tab bar", () => {
     clearMobileQueryCache();
   });
 
-  it("writes its labels in Work Sans 12 · 700, the open tab in white", async () => {
+  // Redesign: the open tab in `pastilla` (700), the others in `pestana` (500), all in rosa profundo.
+  it("writes its labels in Work Sans 12, the open tab in 700", async () => {
     const fetcher = routeFetcher({
       "/api/v1/clients/current": () =>
         jsonResponse({
@@ -36,8 +37,8 @@ describe("The Client tab bar", () => {
     });
     const open = within(screen.getByTestId("tab-home", hidden)).getByText("Inicio", hidden);
     const closed = within(screen.getByTestId("tab-booking", hidden)).getByText("Reservar", hidden);
-    expect(open).toHaveStyle({ color: "#FFFBFB", fontFamily: "WorkSans_700Bold" });
-    expect(closed).toHaveStyle({ color: "#93615D", fontFamily: "WorkSans_700Bold" });
+    expect(open).toHaveStyle({ color: "#93615D", fontFamily: "WorkSans_700Bold" });
+    expect(closed).toHaveStyle({ color: "#93615D", fontFamily: "WorkSans_500Medium" });
     expect(closed).toHaveStyle({ fontSize: 12 });
   });
 });

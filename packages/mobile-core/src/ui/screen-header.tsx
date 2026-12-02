@@ -6,7 +6,7 @@ import { LineIcon } from "./line-icon";
 import { ScreenFrameContext } from "./screen";
 import { type TabletColumnWidth, tabletPageMargin, useWideScreen } from "./tablet-layout";
 import { Text } from "./text";
-import { colors, radii, spacing } from "./tokens";
+import { colors, radii, shadows, spacing } from "./tokens";
 
 type Bleed = { left: number; top: number };
 
@@ -49,16 +49,16 @@ function useBandBleed() {
 }
 
 /**
- * Every screen's header in both apps (Rosa Emma): a 200 band that reaches the
- * screen's top and side edges with rounded lower corners, the back button as a
- * white circle on its own row, then the screen's own large Lora title — never
- * the name of the screen it was opened from. A tab's root screen omits
- * `onBack`. Small text never sits on 200: the eyebrow and the subtitle ride on
- * white capsules. Title `titulo-pagina`, eyebrow `etiqueta`, subtitle
- * `compacto` (follow-up 285).
+ * Every screen's header in both apps (redesign, option 3, rule 1): the serif
+ * title top left on the ground, in the same place on every screen. A detail
+ * screen adds the back control on its own row above the title: a white disc
+ * and the previous screen's name (`backLabel`). A tab's root screen omits
+ * `onBack`. Phone and tablet draw it alike (lote 6). Title `titulo-pagina`,
+ * eyebrow `etiqueta` on a white capsule, subtitle `compacto`.
  */
 export function ScreenHeader({
   action,
+  backLabel,
   children,
   eyebrow,
   onBack,
@@ -71,6 +71,8 @@ export function ScreenHeader({
 }: {
   /** A control at the end of the back button's row, such as «Marcar leídas». */
   action?: ReactNode;
+  /** The previous screen's name, written beside the back disc («Perfil»). */
+  backLabel?: string;
   /** More of the band under the title: a branch picker, tabs, a day strip. */
   children?: ReactNode;
   /** An uppercase capsule above the title, such as «Instructora · Jueves 19». */
@@ -80,7 +82,7 @@ export function ScreenHeader({
   /** @deprecated The band always pads itself. */
   inset?: boolean;
   onBack?: () => void;
-  /** One line under the title, on a white capsule. */
+  /** One line under the title, in `compacto`. */
   subtitle?: string;
   /** On a tablet page, the centred width the band's content keeps (02T: 720). */
   tabletWidth?: TabletColumnWidth;
@@ -93,33 +95,39 @@ export function ScreenHeader({
   titleLabel?: string;
 }) {
   const { band, bleed, onLayout } = useBandBleed();
-  // Follow-up 289: on a tablet the back button and the action share the
-  // title's row, and the title is 36 pt.
   const wide = useWideScreen();
+  // Follow-up 289: a tablet's root screen keeps its action (the filters of
+  // Reservar) at the end of the title's row; the back row is the same everywhere.
+  const actionInTitle =
+    wide && onBack === undefined && action !== undefined && eyebrow === undefined;
   const showRow =
-    !wide && (onBack !== undefined || (action !== undefined && eyebrow === undefined));
+    onBack !== undefined || (action !== undefined && eyebrow === undefined && !actionInTitle);
   const backButton =
     onBack === undefined ? null : (
       <Pressable
-        accessibilityLabel="Volver"
+        accessibilityLabel={backLabel === undefined ? "Volver" : `Volver a ${backLabel}`}
         accessibilityRole="button"
         hitSlop={spacing.xs}
         onPress={onBack}
         style={({ pressed }) => [styles.back, pressed && styles.pressed]}
         testID="back-bar"
       >
-        <LineIcon color={colors.text} size={22} strokeWidth={1.7}>
-          <Polyline points="15,5 8,12 15,19" />
-        </LineIcon>
+        <View style={styles.backDisc} testID="back-disc">
+          <LineIcon color={colors.text} size={18} strokeWidth={1.7}>
+            <Polyline points="15,5 8,12 15,19" />
+          </LineIcon>
+        </View>
+        {backLabel === undefined ? null : <Text variant="compacto-600">{backLabel}</Text>}
       </Pressable>
     );
-  const actionInTitle = wide && action !== undefined && eyebrow === undefined;
   const content = (
     <>
       {showRow ? (
         <View style={styles.row}>
           {backButton}
-          {action === undefined ? null : <View style={styles.action}>{action}</View>}
+          {action === undefined ? null : (
+            <View style={[styles.action, styles.actionCapsule]}>{action}</View>
+          )}
         </View>
       ) : null}
       {eyebrow === undefined ? null : (
@@ -130,15 +138,14 @@ export function ScreenHeader({
           {action !== undefined && !showRow ? <View style={styles.action}>{action}</View> : null}
         </View>
       )}
-      {title === undefined && titleAccessory === undefined && !(wide && onBack) ? null : (
-        <View style={[styles.titleRow, wide && styles.wideTitleRow]}>
-          {wide ? backButton : null}
+      {title === undefined && titleAccessory === undefined ? null : (
+        <View style={styles.titleRow}>
           {title === undefined ? null : (
             <Text
               accessibilityLabel={titleLabel ?? title}
               accessibilityRole="header"
               style={styles.title}
-              variant={wide ? "titulo-pagina-tablet" : "titulo-pagina"}
+              variant="titulo-pagina"
             >
               {title}
             </Text>
@@ -147,11 +154,7 @@ export function ScreenHeader({
           {actionInTitle ? <View style={styles.action}>{action}</View> : null}
         </View>
       )}
-      {subtitle === undefined ? null : (
-        <View style={styles.subtitleBox}>
-          <Text variant="compacto">{subtitle}</Text>
-        </View>
-      )}
+      {subtitle === undefined ? null : <Text variant="compacto">{subtitle}</Text>}
       {children}
     </>
   );
@@ -183,25 +186,41 @@ export function ScreenHeader({
 
 const styles = StyleSheet.create({
   action: { flexShrink: 0, marginLeft: "auto" },
+  // The top-right corner holds the ground's darkest blob: an action there
+  // stands on a white capsule so its small text keeps AA contrast.
+  actionCapsule: {
+    ...shadows.disc,
+    backgroundColor: colors.card,
+    borderRadius: radii.pill,
+    paddingHorizontal: spacing.sm,
+  },
   back: {
     alignItems: "center",
+    alignSelf: "flex-start",
+    flexDirection: "row",
+    gap: spacing.sm,
+    minHeight: 44,
+    minWidth: 44,
+  },
+  backDisc: {
+    ...shadows.disc,
+    alignItems: "center",
     backgroundColor: colors.card,
-    borderRadius: 22,
-    height: 44,
+    borderRadius: 18,
+    height: 36,
     justifyContent: "center",
-    width: 44,
+    width: 36,
   },
   band: {
-    backgroundColor: colors.band,
-    borderBottomLeftRadius: radii.band,
-    borderBottomRightRadius: radii.band,
-    gap: spacing.md,
+    backgroundColor: "transparent",
+    gap: spacing.sm,
     marginBottom: spacing.xs,
-    paddingBottom: spacing.xlLg - spacing.xs,
-    // Walkthrough n.º 8: one 16 pt left edge for the band, titles and cards.
+    paddingBottom: spacing.xs,
+    // Walkthrough n.º 8: one 16 pt left edge for the header, titles and cards.
     paddingHorizontal: spacing.lg,
   },
   capsule: {
+    ...shadows.disc,
     alignSelf: "flex-start",
     backgroundColor: colors.card,
     borderRadius: radii.pill,
@@ -210,20 +229,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: 3,
   },
-  // The band's own gap, kept inside a tablet's centred content.
-  content: { alignSelf: "center", gap: spacing.md, width: "100%" },
+  // The header's own gap, kept inside a tablet's centred content.
+  content: { alignSelf: "center", gap: spacing.sm, width: "100%" },
   eyebrowRow: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   pressed: { opacity: 0.6 },
   row: { alignItems: "center", flexDirection: "row", minHeight: 44 },
-  subtitleBox: {
-    alignSelf: "flex-start",
-    backgroundColor: colors.card,
-    borderRadius: spacing.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 5,
-  },
   title: { flex: 1 },
   titleRow: { alignItems: "center", flexDirection: "row", gap: spacing.md },
-  wideBand: { paddingBottom: spacing.xl, paddingHorizontal: tabletPageMargin },
-  wideTitleRow: { gap: spacing.lg },
+  wideBand: { paddingHorizontal: tabletPageMargin },
 });

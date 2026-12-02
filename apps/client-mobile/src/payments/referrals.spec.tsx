@@ -32,11 +32,11 @@ async function openInvita(fetcher: ReturnType<typeof routeFetcher>) {
   const screen = await render(<App runtime={createClientRuntime(fetcher)} />);
   await waitFor(
     () => {
-      expect(screen.getByRole("button", { name: /Perfil/ })).toBeOnTheScreen();
+      expect(screen.getByRole("tab", { name: /Perfil/ })).toBeOnTheScreen();
     },
     { timeout: 10_000 },
   );
-  await fireEvent.press(screen.getByRole("button", { name: /Perfil/ }));
+  await fireEvent.press(screen.getByRole("tab", { name: /Perfil/ }));
   await waitFor(() => {
     expect(screen.getByRole("button", { name: "Invita a una amiga" })).toBeOnTheScreen();
   });
@@ -198,7 +198,7 @@ describe("Invita a una amiga (BKM-014)", () => {
     expect(copy).toHaveStyle({ borderColor: "#FFFBFB", borderWidth: 1.5, height: 44, width: 44 });
     expect(screen.getAllByRole("button", { name: "Compartir tu código" })).toHaveLength(1);
     const shareButton = screen.getByRole("button", { name: "Compartir tu código" });
-    expect(shareButton).toHaveStyle({ backgroundColor: "#FFFBFB", borderRadius: 16 });
+    expect(shareButton).toHaveStyle({ backgroundColor: "#FFFBFB", borderRadius: 18 });
     expect(
       within(shareButton).getByTestId("glyph-share", { includeHiddenElements: true }),
     ).toBeOnTheScreen();

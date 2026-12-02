@@ -1,40 +1,57 @@
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 
 import { Text } from "./text";
-import { colors, radii, spacing } from "./tokens";
+import { colors, spacing } from "./tokens";
+
+/** solid: needs attention («1 lugar», «3 sin leer») · outline: a neutral state · white: on the main card · danger: something ended. */
+export type StatePillTone = "danger" | "outline" | "solid" | "white";
+
+const grounds: Record<StatePillTone, ViewStyle> = {
+  danger: { backgroundColor: colors.card, borderColor: colors.destructivo },
+  outline: { backgroundColor: colors.card, borderColor: colors.borderStrong },
+  solid: { backgroundColor: colors.primary, borderColor: colors.primary },
+  white: { backgroundColor: colors.card, borderColor: colors.card },
+};
 
 /**
- * The one pill palette B allows (FIX-089): an exception such as «Por vencer»
- * or «Primera clase», `pastilla` in ink on 50 (follow-up 285). Normal states
- * are words.
+ * A state said as a label on the right of a row (redesign, rules 17 and 18):
+ * a small rounded rectangle in `pastilla`, never the pill shape of a filter or
+ * a button, so it does not look tappable.
  */
-export function ExceptionPill({
+export function StatePill({
   children,
   style,
   testID = "exception-pill",
+  tone = "outline",
 }: {
   children: string;
   /** A row that centres its children passes `alignSelf: "center"`. */
   style?: StyleProp<ViewStyle>;
   testID?: string;
+  tone?: StatePillTone;
 }) {
+  const ink = tone === "solid" ? "onDark" : tone === "danger" ? "destructivo" : "ink";
   return (
-    <View style={[styles.pill, style]} testID={testID}>
-      <Text variant="pastilla">{children}</Text>
+    <View style={[styles.pill, grounds[tone], style]} testID={testID}>
+      <Text numberOfLines={1} tone={ink} variant="pastilla">
+        {children}
+      </Text>
     </View>
   );
 }
+
+/** The earlier name of `StatePill`, kept for its callers. */
+export const ExceptionPill = StatePill;
 
 const styles = StyleSheet.create({
   pill: {
     alignItems: "center",
     alignSelf: "flex-start",
-    backgroundColor: colors.primaryTint,
-    borderColor: colors.borderSoft,
-    borderRadius: radii.pill,
+    borderRadius: 8,
     borderWidth: 1,
+    flexDirection: "row",
     justifyContent: "center",
-    minHeight: 28,
-    paddingHorizontal: spacing.md,
+    minHeight: 24,
+    paddingHorizontal: spacing.sm,
   },
 });

@@ -36,7 +36,7 @@ describe("Dynamic Type on Client screens", () => {
         role="client"
       />,
     );
-    const label = within(screen.getByRole("button", { name: /^Inicio, tab/ })).getByText("Inicio");
+    const label = within(screen.getByRole("tab", { name: /^Inicio$/ })).getByText("Inicio");
     const style = StyleSheet.flatten(label.props.style);
 
     // Follow-up 285: `pastilla` carries its own line box, taller than the font.

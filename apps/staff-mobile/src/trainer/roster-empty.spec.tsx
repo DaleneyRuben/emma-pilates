@@ -60,8 +60,8 @@ describe("Trainer roster empty state (UX-009)", () => {
 
     await waitFor(() => {
       expect(screen.getByText("Sin reservas")).toHaveStyle({
-        fontFamily: "WorkSans_600SemiBold",
-        fontSize: 16,
+        fontFamily: "Lora_500Medium",
+        fontSize: 22,
         textAlign: "center",
       });
     });

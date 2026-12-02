@@ -1,9 +1,9 @@
 import { StyleSheet, View } from "react-native";
 
 import { Glyph } from "./glyph";
-import { PrimaryButton } from "./primary-button";
+import { OutlinedButton } from "./outlined-button";
 import { Text } from "./text";
-import { colors, spacing, surfaces } from "./tokens";
+import { colors, shadows, spacing } from "./tokens";
 
 type QueryFailureProps = {
   label: string;
@@ -11,22 +11,22 @@ type QueryFailureProps = {
 };
 
 /**
- * A screen's load failure (Rosa Emma E-A13, C02i): a white card at the top of
- * the space under the header, the alert on a 50 disc, the sentence in
- * `cuerpo`, centred (never Lora: follow-up 285), and «Reintentar».
+ * A screen's load failure (redesign, kit `states.cjs` error, rule 25): on the
+ * ground at the top of the space under the header, the alert on a white disc,
+ * what happened in `cuerpo`, centred, and «Reintentar» as an outline button.
  */
 export function QueryFailure({ label, onRetry }: QueryFailureProps) {
   return (
     <View style={styles.area}>
-      <View style={styles.card} testID="query-failure">
-        <View style={styles.disc}>
-          <Glyph color={colors.text} name="alert" size={28} strokeWidth={1.6} />
+      <View style={styles.block} testID="query-failure">
+        <View style={styles.disc} testID="query-failure-disc">
+          <Glyph color={colors.text} name="alert" size={30} strokeWidth={1.7} />
         </View>
         <Text accessibilityRole="alert" style={styles.label} variant="cuerpo">
           {label}
         </Text>
         <View style={styles.action}>
-          <PrimaryButton label="Reintentar" onPress={onRetry} />
+          <OutlinedButton label="Reintentar" onPress={onRetry} />
         </View>
       </View>
     </View>
@@ -34,21 +34,19 @@ export function QueryFailure({ label, onRetry }: QueryFailureProps) {
 }
 
 const styles = StyleSheet.create({
-  action: { alignSelf: "stretch" },
+  action: { alignSelf: "stretch", marginTop: spacing.sm },
   area: { flex: 1 },
-  card: {
-    ...surfaces.card,
+  block: {
     alignItems: "center",
-    gap: spacing.lg,
-    paddingHorizontal: spacing.xlSm,
-    paddingVertical: spacing.xl + spacing.xs,
+    gap: spacing.smLg,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xl,
   },
   disc: {
+    ...shadows.card,
     alignItems: "center",
-    backgroundColor: colors.surfaceSubtle,
-    borderColor: colors.borderSoft,
+    backgroundColor: colors.card,
     borderRadius: 32,
-    borderWidth: 1,
     height: 64,
     justifyContent: "center",
     width: 64,

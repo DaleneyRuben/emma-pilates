@@ -164,7 +164,7 @@ describe("Client App", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByLabelText("Inicio")).toBeOnTheScreen();
+      expect(screen.getByRole("tab", { name: "Inicio" })).toBeOnTheScreen();
     });
   });
 });

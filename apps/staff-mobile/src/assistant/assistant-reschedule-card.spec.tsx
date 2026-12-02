@@ -60,7 +60,7 @@ describe("Assistant reschedule option card", () => {
     // The owner's pick C: her name only, without her face or initials.
     expect(card.queryByText("EV")).toBeNull();
     expect(card.getByText("Emma Vargas")).toHaveStyle({ color: "#93615D" });
-    expect(card.getByTestId("exception-pill")).toHaveStyle({ backgroundColor: "#FEF6F2" });
+    expect(card.getByTestId("exception-pill")).toHaveStyle({ backgroundColor: "#FFFBFB" });
     expect(card.getByText("6 lugares libres")).toBeOnTheScreen();
     expect(card.queryByTestId("chevron", hidden)).toBeNull();
   });

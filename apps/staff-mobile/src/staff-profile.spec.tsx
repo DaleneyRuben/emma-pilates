@@ -81,7 +81,7 @@ describe("Staff Perfil", () => {
     expect(screen.getByText(/^Emma Pilates Studio · versión/)).toBeOnTheScreen();
 
     // Perfil is a tab root: no back, the tab bar leads back to Agenda.
-    expect(screen.queryByRole("button", { name: "Volver" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Volver/ })).toBeNull();
     await fireEvent.press(screen.getByTestId("tab-agenda"));
     await waitFor(() => {
       expect(screen.getByLabelText("Mi agenda")).toBeOnTheScreen();

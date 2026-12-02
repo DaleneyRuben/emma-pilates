@@ -264,11 +264,11 @@ describe("Client purchase flow", () => {
     const screen = await render(<App runtime={createClientRuntime(fetcher)} />);
     await waitFor(
       () => {
-        expect(screen.getByRole("button", { name: /Perfil/ })).toBeOnTheScreen();
+        expect(screen.getByRole("tab", { name: /Perfil/ })).toBeOnTheScreen();
       },
       { timeout: 10_000 },
     );
-    await fireEvent.press(screen.getByRole("button", { name: /Perfil/ }));
+    await fireEvent.press(screen.getByRole("tab", { name: /Perfil/ }));
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "Notificaciones" })).toBeOnTheScreen();
     });

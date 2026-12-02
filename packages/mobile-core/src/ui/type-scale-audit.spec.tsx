@@ -161,11 +161,11 @@ describe("offScaleTexts", () => {
 
   // Follow-up 293: Perfil's footer is the one small text on Fondo, in its own
   // tone and styles, which appear nowhere else.
-  it("lets the footer styles stand on Fondo in texto-pie and nowhere else", async () => {
+  it("lets the footer styles stand on the ground in texto-pie and nowhere else", async () => {
     expect(
       await audit(
         <>
-          <View style={{ backgroundColor: "#F9E7DF" }}>
+          <View style={{ backgroundColor: "#FEF6F2" }}>
             <Text tone="texto-pie" variant="pie">
               Emma Pilates Studio · versión 1.3.0
             </Text>
@@ -187,7 +187,6 @@ describe("offScaleTexts", () => {
     ).toEqual([
       "«Tinta» is pie outside texto-pie",
       "«Otro estilo» is texto-pie outside the footer styles",
-      "«Otro estilo» is small text (secundario) on #F9E7DF",
       "«En blanco» is pie on #FFFBFB",
     ]);
   });

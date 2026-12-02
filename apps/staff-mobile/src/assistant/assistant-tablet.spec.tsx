@@ -92,7 +92,7 @@ describe("Assistant flows on a tablet", () => {
 
     expect(screen.getByPlaceholderText(searchField)).toBeOnTheScreen();
     expect(screen.queryByText(emptyPanel)).toBeNull();
-    expect(screen.queryByRole("button", { name: "Volver" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Volver/ })).toBeNull();
     expect(screen.getByRole("button", { name: "Ver clienta Lucía Fernández" })).toBeSelected();
 
     await fireEvent.press(screen.getByTestId("client-overview-bookings"));
@@ -101,7 +101,7 @@ describe("Assistant flows on a tablet", () => {
     });
     expect(screen.getByPlaceholderText(searchField)).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Volver" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Volver/ }));
     await waitFor(() => {
       expect(screen.getByTestId("client-overview-history")).toBeOnTheScreen();
     });

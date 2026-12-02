@@ -257,10 +257,10 @@ describe("NotificationsScreen", () => {
     await waitFor(() => {
       expect(screen.getByText("No tienes notificaciones.")).toBeOnTheScreen();
     });
-    // Follow-up 285: the state block's title in titulo-fila under the bell.
+    // Redesign (kit `states.cjs`): a state stands on the ground with a serif `titulo-bloque` title.
     expect(screen.getByText("No tienes notificaciones.")).toHaveStyle({
-      fontFamily: "WorkSans_600SemiBold",
-      fontSize: 16,
+      fontFamily: "Lora_500Medium",
+      fontSize: 22,
     });
     const bell = screen.getByTestId("empty-state-icon-bell", {
       includeHiddenElements: true,

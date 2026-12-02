@@ -38,8 +38,8 @@ describe("ConfirmationSheet", () => {
     ).toBeOnTheScreen();
     const confirm = sheet.getByTestId("logout-confirm");
     expect(confirm).toBe(sheet.getByRole("button", { name: "Cerrar sesión" }));
-    expect(confirm).toHaveStyle({ backgroundColor: "#FFFBFB", borderColor: "#93615D" });
-    expect(sheet.getByText("Cerrar sesión")).toHaveStyle({ color: "#93615D" });
+    expect(confirm).toHaveStyle({ backgroundColor: "#FFFBFB", borderColor: "#A04640" });
+    expect(sheet.getByText("Cerrar sesión")).toHaveStyle({ color: "#A04640" });
     expect(sheet.getByRole("button", { name: "Cancelar" })).toBeOnTheScreen();
   });
 

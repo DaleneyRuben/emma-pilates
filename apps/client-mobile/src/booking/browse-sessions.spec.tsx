@@ -85,14 +85,14 @@ async function openBrowse(routes: Parameters<typeof routeFetcher>[0]) {
 
   await waitFor(
     () => {
-      expect(screen.getByRole("button", { name: /Reservar, tab/ })).toBeOnTheScreen();
+      expect(screen.getByRole("tab", { name: /^Reservar$/ })).toBeOnTheScreen();
     },
     { timeout: 10_000 },
   );
-  await fireEvent.press(screen.getByRole("button", { name: /Reservar, tab/ }));
+  await fireEvent.press(screen.getByRole("tab", { name: /^Reservar$/ }));
   await waitFor(
     () => {
-      expect(screen.getByLabelText("Reservar")).toBeOnTheScreen();
+      expect(screen.getByRole("header", { name: "Reservar" })).toBeOnTheScreen();
     },
     { timeout: 5_000 },
   );

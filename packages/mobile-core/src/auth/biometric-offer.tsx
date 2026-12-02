@@ -1,10 +1,9 @@
 import { useContext, useState } from "react";
-import { useWindowDimensions } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import { BiometricOfferSheet } from "../ui/biometric-offer-sheet";
 import { BrandToast } from "../ui/brand-toast";
-import { tabBarStyleFor } from "../ui/tab-bar";
+import { floatingTabBarTop } from "../ui/floating-tab-bar";
 import { spacing } from "../ui/tokens";
 import { useTransientNotice } from "../ui/transient-notice";
 import { biometricCopy } from "./biometric-copy";
@@ -21,7 +20,6 @@ export function BiometricOffer() {
   const { biometrics } = useMobileIdentity();
   const [busy, setBusy] = useState(false);
   const bottomInset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
-  const { fontScale } = useWindowDimensions();
   const notice = useTransientNotice(
     biometrics.enabledNotice ? biometricCopy().enabledToast : undefined,
     noticeMs,
@@ -48,7 +46,7 @@ export function BiometricOffer() {
         <BrandToast
           onClose={biometrics.dismissEnabledNotice}
           style={{
-            bottom: tabBarStyleFor({ bottom: bottomInset }, fontScale).height + spacing.lg,
+            bottom: floatingTabBarTop(bottomInset) + spacing.smd,
           }}
           testID="biometric-enabled-toast"
           title={notice}

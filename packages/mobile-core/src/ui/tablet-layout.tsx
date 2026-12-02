@@ -11,8 +11,8 @@ export function useIsTablet(): boolean {
   return width >= tabletMinimumWidth;
 }
 
-/** The tablet's side margin and the header band's side padding (follow-up 289). */
-export const tabletPageMargin = spacing.xxxl;
+/** The tablet's side margin: 32 pt in the redesign (tokens.json «margen-tablet»). */
+export const tabletPageMargin = spacing.xxl;
 
 const WideScreensContext = createContext(false);
 

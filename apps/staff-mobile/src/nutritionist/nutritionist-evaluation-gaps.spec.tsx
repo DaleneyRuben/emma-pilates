@@ -132,7 +132,7 @@ describe("Nutritionist Evaluation gaps (S15, S17)", () => {
     expect(sheet.getByText("21:45")).toBeOnTheScreen();
     expect(sheet.getByText("45 min · 1 turno de 45 min")).toBeOnTheScreen();
     expect(sheet.getByRole("button", { name: "Minuto 30" })).toBeDisabled();
-    await fireEvent.press(sheet.getByRole("button", { name: "Volver" }));
+    await fireEvent.press(sheet.getByRole("button", { name: /^Volver/ }));
 
     expect(screen.getByRole("button", { name: "Hora de fin: Elegir" })).toBeOnTheScreen();
   });

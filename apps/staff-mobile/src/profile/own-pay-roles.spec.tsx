@@ -165,7 +165,7 @@ describe("Mis pagos for every paid Role", () => {
 
     await waitFor(() => expect(screen.getByTestId("pay-summary")).toBeOnTheScreen());
     expect(within(screen.getByLabelText("Pagos")).getByText("Bs 410")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Volver" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Volver/ }));
     await waitFor(() => expect(screen.getByText("Asistente · Centro")).toBeOnTheScreen());
   });
 });

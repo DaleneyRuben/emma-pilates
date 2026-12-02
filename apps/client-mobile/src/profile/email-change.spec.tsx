@@ -202,9 +202,9 @@ describe("Client email change", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Continuar" }));
 
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: /Perfil/ })).toBeOnTheScreen();
+      expect(screen.getByRole("tab", { name: /Perfil/ })).toBeOnTheScreen();
     });
-    await fireEvent.press(screen.getByRole("button", { name: /Perfil/ }));
+    await fireEvent.press(screen.getByRole("tab", { name: /Perfil/ }));
     await waitFor(() => {
       expect(screen.getByText("sofia.nueva@example.com")).toBeOnTheScreen();
     });

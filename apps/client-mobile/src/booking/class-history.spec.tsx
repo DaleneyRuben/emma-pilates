@@ -74,11 +74,11 @@ async function openHistory(entries: unknown[]) {
 
   await waitFor(
     () => {
-      expect(screen.getByRole("button", { name: /Mis reservas, tab/ })).toBeOnTheScreen();
+      expect(screen.getByRole("tab", { name: /^Mis reservas$/ })).toBeOnTheScreen();
     },
     { timeout: 10_000 },
   );
-  await fireEvent.press(screen.getByRole("button", { name: /Mis reservas, tab/ }));
+  await fireEvent.press(screen.getByRole("tab", { name: /^Mis reservas$/ }));
   await waitFor(
     () => {
       expect(screen.getByRole("tab", { name: "Historial" })).toBeOnTheScreen();
@@ -159,9 +159,9 @@ describe("Client Class History", () => {
     const screen = await openHistory([]);
 
     await waitFor(() => {
-      // Follow-up 285: a state title is `titulo-fila` (C05e).
+      // Redesign (kit `states.cjs`): a state stands on the ground with a serif `titulo-bloque` title.
       expect(screen.getByText("Todavía no tomaste clases")).toHaveStyle(
-        textVariants["titulo-fila"],
+        textVariants["titulo-bloque"],
       );
     });
     expect(

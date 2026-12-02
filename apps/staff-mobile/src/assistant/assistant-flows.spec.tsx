@@ -166,7 +166,7 @@ describe("Assistant Client flows", () => {
     expect(booked).toHaveBeenCalledWith({ clientId: "client-lucia" });
     expect(screen.getByLabelText("Reservas de Lucía")).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Volver" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Volver/ }));
     await waitFor(() => {
       expect(screen.getByLabelText("Lucía Fernández")).toBeOnTheScreen();
     });
@@ -213,7 +213,7 @@ describe("Assistant Client flows", () => {
       expect(screen.getByLabelText("Reservas de Lucía")).toBeOnTheScreen();
     });
 
-    await fireEvent.press(screen.getByRole("button", { name: "Volver" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Volver/ }));
     await waitFor(() => {
       expect(screen.getByLabelText("Lucía Fernández")).toBeOnTheScreen();
     });
@@ -348,7 +348,7 @@ describe("Assistant Client flows", () => {
       expect(screen.getByLabelText("Ana Nueva")).toBeOnTheScreen();
     });
 
-    await fireEvent.press(screen.getByRole("button", { name: "Volver" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Volver/ }));
     await waitFor(() => {
       expect(screen.getByLabelText("Buscar clienta")).toBeOnTheScreen();
     });

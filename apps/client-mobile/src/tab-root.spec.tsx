@@ -63,7 +63,7 @@ async function renderSignedIn() {
 type Screen = Awaited<ReturnType<typeof renderSignedIn>>["screen"];
 
 const tab = (screen: Screen, name: string) =>
-  fireEvent.press(screen.getByRole("button", { name: new RegExp(`^${name}, tab`) }));
+  fireEvent.press(screen.getByRole("tab", { name: new RegExp(`^${name}$`) }));
 
 const expectProfileRoot = async (screen: Screen) => {
   await waitFor(() =>

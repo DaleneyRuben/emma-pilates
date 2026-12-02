@@ -63,11 +63,11 @@ async function openPerfilTab(runtime: ReturnType<typeof createClientRuntime>) {
   const screen = await render(<App runtime={runtime} />);
   await waitFor(
     () => {
-      expect(screen.getByRole("button", { name: /Perfil/ })).toBeOnTheScreen();
+      expect(screen.getByRole("tab", { name: /Perfil/ })).toBeOnTheScreen();
     },
     { timeout: 10_000 },
   );
-  await fireEvent.press(screen.getByRole("button", { name: /Perfil/ }));
+  await fireEvent.press(screen.getByRole("tab", { name: /Perfil/ }));
   return screen;
 }
 

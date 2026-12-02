@@ -4,10 +4,10 @@ import { ButtonLabel } from "./button-label";
 import { colors, radii } from "./tokens";
 
 /**
- * The secondary action of the cards and confirmation sheets (Rosa Emma):
- * white with a 1.5 pt 600 outline and an ink `boton` label. The destructive
- * tone looks the same; a confirmation guards it instead of red. Disabled, it
- * turns to the 50 ground; the label keeps its weight (follow-up 285).
+ * The secondary action of the cards and confirmation sheets: white with a
+ * 1.5 pt 600 outline and an ink `boton` label. The destructive tone is the
+ * same outline in Destructivo (owner decision 10). Disabled, the outline turns
+ * dashed 400; the label keeps its weight.
  */
 export function OutlinedButton({
   busy = false,
@@ -15,6 +15,7 @@ export function OutlinedButton({
   label,
   onPress,
   testID,
+  tone = "primary",
 }: {
   busy?: boolean;
   disabled?: boolean;
@@ -30,10 +31,19 @@ export function OutlinedButton({
       accessibilityState={{ busy, disabled: disabled || busy }}
       disabled={disabled || busy}
       onPress={onPress}
-      style={[styles.outlined, disabled && !busy && styles.outlinedDisabled]}
+      style={[
+        styles.outlined,
+        tone === "error" && styles.destructivo,
+        disabled && !busy && styles.outlinedDisabled,
+      ]}
       testID={testID}
     >
-      <ButtonLabel busy={busy} label={label} spinnerColor={colors.primary} />
+      <ButtonLabel
+        busy={busy}
+        label={label}
+        spinnerColor={tone === "error" ? colors.destructivo : colors.primary}
+        tone={tone === "error" && !disabled ? "destructivo" : "ink"}
+      />
     </Pressable>
   );
 }
@@ -49,8 +59,9 @@ const styles = StyleSheet.create({
     minHeight: 52,
     paddingHorizontal: 18,
   },
+  destructivo: { borderColor: colors.destructivo },
   outlinedDisabled: {
-    backgroundColor: colors.disabledBackground,
     borderColor: colors.borderStrong,
+    borderStyle: "dashed",
   },
 });

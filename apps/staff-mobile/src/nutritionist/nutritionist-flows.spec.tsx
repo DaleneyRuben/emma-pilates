@@ -145,7 +145,7 @@ describe("Nutritionist agenda and availability", () => {
       screen.getByText("Las clientas eligen turnos de 45 min dentro de estos rangos."),
     ).toBeOnTheScreen();
     expect(screen.getByText("Lun")).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Volver" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Volver/ })).toBeNull();
     expect(screen.getAllByRole("button", { name: "Nuevo horario" })).toHaveLength(1);
   });
 

@@ -99,11 +99,10 @@ async function bookFromDetail() {
   });
   const screen = await render(<App runtime={createClientRuntime(fetcher)} />);
 
-  await waitFor(
-    () => expect(screen.getByRole("button", { name: /Reservar, tab/ })).toBeOnTheScreen(),
-    { timeout: 10_000 },
-  );
-  await fireEvent.press(screen.getByRole("button", { name: /Reservar, tab/ }));
+  await waitFor(() => expect(screen.getByRole("tab", { name: /^Reservar$/ })).toBeOnTheScreen(), {
+    timeout: 10_000,
+  });
+  await fireEvent.press(screen.getByRole("tab", { name: /^Reservar$/ }));
   await waitFor(() => expect(screen.getByTestId(`browse-day-${tomorrow}`)).toBeOnTheScreen());
   await fireEvent.press(screen.getByTestId(`browse-day-${tomorrow}`));
   await waitFor(
@@ -152,7 +151,7 @@ describe("the booking toast after a cancellation", () => {
     const notNow = screen.queryByRole("button", { name: "Ahora no" });
     if (notNow !== null) await fireEvent.press(notNow);
 
-    await fireEvent.press(screen.getByRole("button", { name: /Reservar, tab/ }));
+    await fireEvent.press(screen.getByRole("tab", { name: /^Reservar$/ }));
     await fireEvent.press(await screen.findByRole("button", { name: /^Mat Pilates \d/ }));
     await waitFor(() => expect(screen.getByText("Ya reservaste esta clase")).toBeOnTheScreen());
     await fireEvent.press(screen.getByRole("button", { name: "Cancelar reserva" }));
@@ -161,7 +160,7 @@ describe("the booking toast after a cancellation", () => {
       expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeEnabled(),
     );
 
-    await fireEvent.press(screen.getByRole("button", { name: /Mis reservas, tab/ }));
+    await fireEvent.press(screen.getByRole("tab", { name: /^Mis reservas$/ }));
     await waitFor(() => expect(screen.getByText("Aún no tienes reservas")).toBeOnTheScreen());
     expect(screen.queryByText("Reserva confirmada")).toBeNull();
   });

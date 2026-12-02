@@ -78,10 +78,8 @@ async function openBrowse(sessions: unknown[], windowDays = 7, subscription: unk
       )}
     />,
   );
-  await waitFor(() =>
-    expect(screen.getByRole("button", { name: /Reservar, tab/ })).toBeOnTheScreen(),
-  );
-  await fireEvent.press(screen.getByRole("button", { name: /Reservar, tab/ }));
+  await waitFor(() => expect(screen.getByRole("tab", { name: /^Reservar$/ })).toBeOnTheScreen());
+  await fireEvent.press(screen.getByRole("tab", { name: /^Reservar$/ }));
   await waitFor(() =>
     expect(screen.getAllByRole("button", { name: /^Reformer Pilates \d/ }).length).toBeGreaterThan(
       0,
@@ -216,7 +214,7 @@ describe("Client Reservar, palette B", () => {
   it("draws the days as white tiles in the band, the chosen one Rosa profundo", async () => {
     const screen = await openBrowse([session("s-1", 1, 7, 3)], 14);
 
-    expect(screen.getByTestId("browse-header")).toHaveStyle({ backgroundColor: "#E7CCBF" });
+    expect(screen.getByTestId("browse-header")).toHaveStyle({ backgroundColor: "transparent" });
     expect(
       within(screen.getByTestId("browse-header")).getByTestId("browse-day-strip"),
     ).toBeTruthy();

@@ -33,14 +33,14 @@ describe("Assistant surfaces on Superficie", () => {
   });
 
   // Rosa Emma: every empty state is a white card.
-  it("draws the tablet's empty panel on a white card", async () => {
+  it("draws the tablet's empty panel on the ground, without a card", async () => {
     jest
       .spyOn(Dimensions, "get")
       .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
     const screen = await openClientSearch(assistantRoutes());
 
     const panel = screen.getByText("Selecciona una clienta para ver sus detalles").parent;
-    expect(StyleSheet.flatten(panel?.props.style)).toHaveProperty("backgroundColor", "#FFFBFB");
+    expect(StyleSheet.flatten(panel?.props.style)).not.toHaveProperty("backgroundColor");
   });
 
   it("puts the unread count on the bell beside Buscar clienta", async () => {
@@ -103,7 +103,7 @@ describe("Assistant cards and empty states (MOB-039)", () => {
     expect(screen.getByTestId("empty-state-disc")).toBeOnTheScreen();
     expect(screen.getByTestId("empty-state-icon-person", hidden)).toBeOnTheScreen();
     expect(screen.getByText("Selecciona una clienta para ver sus detalles")).toHaveStyle(
-      textVariants["titulo-fila"],
+      textVariants["titulo-bloque"],
     );
     expect(
       screen.getByText(

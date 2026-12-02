@@ -77,7 +77,7 @@ describe("Horario (v2 HOR boards)", () => {
     await waitFor(() =>
       expect(screen.getAllByText("Cancelar una clase").length).toBeGreaterThan(0),
     );
-    expect(screen.getByRole("button", { name: "Volver" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: /^Volver/ })).toBeOnTheScreen();
   });
 
   it("offers another day when today has no classes", async () => {

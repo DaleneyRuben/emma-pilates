@@ -72,7 +72,7 @@ describe("Cerrar caja (S25)", () => {
     expect(screen.queryByLabelText(/^Diferencia/)).toBeNull();
     expect(screen.getByText("3 ventas en efectivo hoy en Centro")).toBeOnTheScreen();
     expect(screen.getByText("Viernes 23 de octubre · Centro")).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Volver" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Volver/ })).toBeNull();
     expect(
       screen.getByText("Te pediremos confirmar: un cierre no se puede deshacer."),
     ).toBeOnTheScreen();

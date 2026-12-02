@@ -1,15 +1,11 @@
 import {
   AuthenticationFlow,
   createTabStackScreenLayout,
+  FloatingTabBar,
   EmailChangeLinkScreen,
   MobileQueryProvider,
   returnTabsToRoot,
-  TabBarButton,
   tabBarHidden,
-  tabBarStyleFor,
-  tabBarItemStyle,
-  tabBarTints,
-  TabLabel,
   WideScreens,
   type MobileNavigationProps,
 } from "@pilates/mobile-core";
@@ -19,8 +15,6 @@ import { useState } from "react";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createStaticNavigation, getFocusedRouteNameFromRoute } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import { PixelRatio } from "react-native";
-import { initialWindowMetrics } from "react-native-safe-area-context";
 
 import { BookingsScreen } from "./booking/bookings-screen";
 import { useInviteCodeSources } from "./invite/use-invite-code-sources";
@@ -28,7 +22,6 @@ import { BrowseSessionsScreen } from "./booking/browse-sessions-screen";
 import { RescheduleScreen } from "./booking/reschedule-screen";
 import { SessionDetailScreen } from "./booking/session-detail-screen";
 import { ClientApiBaseUrlContext, ClientFetcherContext } from "./client-fetcher";
-import { ClientTabBar } from "./client-tab-bar";
 import { ClientTabIcon, type ClientTabIconName } from "./client-tab-icon";
 import { BookEvaluationScreen } from "./evaluations/book-evaluation-screen";
 import { EvaluationAvailabilityScreen } from "./evaluations/evaluation-availability-screen";
@@ -149,30 +142,16 @@ const ProfileStack = createNativeStackNavigator({
   },
 });
 
-const tabCount = 4;
-
-// The bar's height is its padded pill plus the device's bottom inset (the home
-// indicator), at the device's text size. Both apps are portrait only, so the
-// launch metrics hold, as they do for React Navigation's own bar height.
-const tabBarStyle = tabBarStyleFor(
-  initialWindowMetrics?.insets ?? { bottom: 0 },
-  PixelRatio.getFontScale(),
-);
-
 const tabOptions =
-  (title: string, icon: ClientTabIconName, root: string, position: number) =>
+  (title: string, icon: ClientTabIconName, root: string) =>
   ({ route }: { route: Parameters<typeof getFocusedRouteNameFromRoute>[0] }) => {
     const hidden = tabBarHidden(taskRoutes, getFocusedRouteNameFromRoute(route), root);
     return {
-      // A drawn label leaves the button unnamed: say it as iOS does for a text one.
-      tabBarAccessibilityLabel: `${title}, tab, ${position} of ${tabCount}`,
+      // The floating bar gives each tab the tab role; its name is its label.
+      tabBarAccessibilityLabel: title,
       tabBarButtonTestID: `tab-${icon}`,
       tabBarIcon: ({ color }: { color: string }) => <ClientTabIcon color={color} name={icon} />,
-      // The open tab's label is white on its 600 pill, in the same weight.
-      tabBarLabel: ({ focused }: { focused: boolean }) => (
-        <TabLabel focused={focused}>{title}</TabLabel>
-      ),
-      tabBarStyle: hidden ? { display: "none" as const } : tabBarStyle,
+      tabBarStyle: hidden ? { display: "none" as const } : undefined,
       title,
     };
   };
@@ -189,31 +168,24 @@ const ClientTabs = createBottomTabNavigator({
   // Walkthrough n.º 28 and 55: tapping a tab opens it on its root screen,
   // even when a notification opened it on another screen.
   screenListeners: returnTabsToRoot(tabRoots),
-  // Follow-up 289: a tablet draws its own bar, each icon beside its label.
-  tabBar: (props) => <ClientTabBar {...props} />,
+  // Redesign (rule 5): the floating capsule, 460 pt and centred on a tablet.
+  tabBar: (props) => <FloatingTabBar {...props} />,
   // A phone keeps its labels under the icons.
-  screenOptions: {
-    headerShown: false,
-    // Rosa Emma: the open tab is a 600 pill with white icon and label.
-    ...tabBarTints,
-    tabBarButton: TabBarButton,
-    tabBarItemStyle,
-    tabBarLabelPosition: "below-icon",
-  },
+  screenOptions: { headerShown: false },
   screens: {
-    HomeTab: { screen: HomeStack, options: tabOptions("Inicio", "home", tabRoots.HomeTab, 1) },
+    HomeTab: { screen: HomeStack, options: tabOptions("Inicio", "home", tabRoots.HomeTab) },
     Booking: {
       screen: BookingStack,
-      options: tabOptions("Reservar", "booking", tabRoots.Booking, 2),
+      options: tabOptions("Reservar", "booking", tabRoots.Booking),
     },
     Bookings: {
       screen: BookingsStack,
-      options: tabOptions("Mis reservas", "bookings", tabRoots.Bookings, 3),
+      options: tabOptions("Mis reservas", "bookings", tabRoots.Bookings),
     },
     // The owner removed the Perfil tab's unread pill (2026-11-02): it is on the Inicio bell.
     ProfileTab: {
       screen: ProfileStack,
-      options: tabOptions("Perfil", "profile", tabRoots.ProfileTab, 4),
+      options: tabOptions("Perfil", "profile", tabRoots.ProfileTab),
     },
   },
 });

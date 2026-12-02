@@ -77,10 +77,8 @@ async function openBrowse() {
     routes[sessionsPath(day)] = () => jsonResponse([sessionOn(`s-${offset}`, day)]);
   }
   const screen = await render(<App runtime={createClientRuntime(routeFetcher(routes))} />);
-  await waitFor(() =>
-    expect(screen.getByRole("button", { name: /Reservar, tab/ })).toBeOnTheScreen(),
-  );
-  await fireEvent.press(screen.getByRole("button", { name: /Reservar, tab/ }));
+  await waitFor(() => expect(screen.getByRole("tab", { name: /^Reservar$/ })).toBeOnTheScreen());
+  await fireEvent.press(screen.getByRole("tab", { name: /^Reservar$/ }));
   await waitFor(() => expect(screen.getByTestId(`browse-day-${frozenFrom}`)).toBeOnTheScreen());
   return screen;
 }

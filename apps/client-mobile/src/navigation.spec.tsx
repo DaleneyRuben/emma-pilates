@@ -1,6 +1,5 @@
 import { colors } from "@pilates/mobile-core";
 import { fireEvent, render, within } from "@testing-library/react-native";
-import { StyleSheet } from "react-native";
 
 import { ClientNavigation } from "./navigation";
 
@@ -53,34 +52,33 @@ describe("ClientNavigation", () => {
   it("renders the authenticated Client tabs", async () => {
     const screen = await render(<ClientNavigation {...defaultProps} role="client" />);
 
-    expect(screen.getByLabelText("Inicio")).toBeOnTheScreen();
+    expect(screen.getByRole("tab", { name: "Inicio" })).toBeOnTheScreen();
     expect(screen.queryByLabelText("Iniciar sesión")).not.toBeOnTheScreen();
   });
 
   // Rosa Emma: the open tab is a 600 pill with a white icon and label; the
   // label keeps its weight and never drops under 12 pt (follow-up 285).
-  it("draws the open tab white on its pill and the others in rosa profundo", async () => {
+  // Redesign (rule 5): the open tab's icon is white in its 600 disc; every
+  // label stays rosa profundo, the open one in `pastilla`, the others in `pestana`.
+  it("draws the open tab's icon white in its disc and every label in rosa profundo", async () => {
     const screen = await render(<ClientNavigation {...defaultProps} role="client" />);
-    // React Navigation cross-fades an active and an idle copy of each icon.
     const icon = (name: string) =>
-      screen
-        .getAllByTestId(`client-tab-icon-${name}`, { includeHiddenElements: true })
-        .find((copy) => StyleSheet.flatten(copy.parent?.props.style)?.opacity === 1);
+      screen.getByTestId(`client-tab-icon-${name}`, { includeHiddenElements: true });
 
     expect(icon("home")).toHaveProp("stroke", colors.onPrimary);
     for (const name of ["booking", "bookings", "profile"]) {
       expect(icon(name)).toHaveProp("stroke", colors.text);
     }
     const tabLabel = (name: string) =>
-      within(screen.getByRole("button", { name: new RegExp(`^${name}, tab`) })).getByText(name);
+      within(screen.getByRole("tab", { name: new RegExp(`^${name}$`) })).getByText(name);
     expect(tabLabel("Inicio")).toHaveStyle({
-      color: colors.onPrimary,
+      color: colors.text,
       fontFamily: "WorkSans_700Bold",
       fontSize: 12,
     });
     expect(tabLabel("Reservar")).toHaveStyle({
       color: colors.text,
-      fontFamily: "WorkSans_700Bold",
+      fontFamily: "WorkSans_500Medium",
       fontSize: 12,
     });
   });

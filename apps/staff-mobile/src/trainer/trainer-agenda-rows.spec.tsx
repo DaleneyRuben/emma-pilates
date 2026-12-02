@@ -90,7 +90,7 @@ describe("Trainer agenda rows", () => {
     // Maestro's trainer-attendance flow opens the seeded class by its id,
     // even while it is the hero.
     await fireEvent.press(screen.getByTestId("agenda-session-session-2"));
-    await waitFor(() => expect(screen.getByRole("button", { name: "Volver" })).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByRole("button", { name: /^Volver/ })).toBeOnTheScreen());
   });
 
   it("says only «Próxima» when the next class is more than an hour away", async () => {

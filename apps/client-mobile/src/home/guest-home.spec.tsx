@@ -55,7 +55,7 @@ describe("the guest's Inicio", () => {
     expect(card.getByRole("button", { name: "Reservar mi clase gratis" })).toHaveStyle({
       alignSelf: "stretch",
       backgroundColor: "#FFFBFB",
-      borderRadius: 16,
+      borderRadius: 18,
       minHeight: 48,
     });
 

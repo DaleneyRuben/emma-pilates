@@ -13171,3 +13171,40 @@ L. **Staff payments (owner, 2026-11-28; boards E-D01, E-D31–E-D34,
    9. **Mis pagos.** Gabriela's statement groups her lines as
       «Evaluaciones · 9 × Bs 50». A 1.3.0 build lists them under «Otros»
       and the total still adds up.
+
+## Test 214: the redesign's base in both apps (option 3, PR 1 of 7)
+
+The shared look of the «opción 3» redesign, before each area takes its own
+boards: `design/system/SYS-rediseno-1` to `3`, with `C02`, `C03`, `C05`,
+`C18`, `C18l`, `02T`, `E-A14`, `E-D01`, `E-I01` and `E-F04` as the screens to
+hold beside the app. Run both apps against the local API with the Test 5A
+fixtures on the iPhone 16 Pro, the iPad Pro 11 and the Android emulator.
+JavaScript only: Metro reloads it, no new build. Test 208 B and D now expect
+the outline described in D below.
+
+A. **Ground.** Every screen stands on near-white rosa 50 with a soft Rubor
+   blob top right and bottom left and the branch drawing top right. No
+   screen has the Rubor header band any more.
+B. **Header.** The title is serif, top left, on the ground. A pushed screen
+   has a white 36 pt disc with the back chevron on its own row above the
+   title; in the staff app the previous screen's name follows the disc
+   («Mi agenda»). On the iPad the back row also sits above the title.
+C. **Tab bar.** A white capsule floats 22 pt over the screen's foot, clear of
+   the home indicator, with a label on every tab; the open tab's icon is in a
+   filled rosa profundo disc. On the iPad the capsule is 460 pt wide and
+   centred. The ground runs on under the capsule, without a band. Every role
+   of the staff app has its bar (the Assistant and the Coordinator five tabs,
+   «Para contactar» whole).
+D. **Destructive actions (owner decision 10).** «Cerrar sesión» in the
+   confirmation, «Cancelar reserva», «Cerrar mi cuenta», «Sí, cancelar clase»,
+   «Rechazar» and «Sí, cancelar registro» are white with a brick-red
+   (`#A04640`) outline and label, never filled.
+E. **Loading (owner decision 9).** While a screen loads it shows Rubor
+   blocks in the shape of a list (or of its card and list) instead of the
+   breathing logo. The logo appears only while the app opens.
+F. **Cards and states.** The main card (Mi plan, the staff profile, the
+   trainer's next class) has a soft gradient. State labels («Activo», «Al
+   día») are small rounded rectangles, white with an Arcilla rule. An empty
+   list («Aún no tienes reservas», «Todavía no tienes pagos») stands on the
+   ground with its icon on a white disc and a serif title. A disabled button
+   is white with a dashed outline and its reason under it.

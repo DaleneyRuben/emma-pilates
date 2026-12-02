@@ -160,16 +160,16 @@ describe("Staff Mis pagos", () => {
     expect(classes.getByText("2 clases · Bs 146 en total.")).toBeOnTheScreen();
     expect(classes.getByText("6 clientas, 2 extra")).toBeOnTheScreen();
     expect(classes.getByText("Bs 81")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Volver" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Volver/ }));
     await fireEvent.press(
       await waitFor(() => screen.getByRole("button", { name: /^Canceladas por mínimo,/ })),
     );
     const cancelled = within(await waitFor(() => screen.getByTestId("pay-group")));
     expect(cancelled.getByText("Mínimo no alcanzado")).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Volver" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Volver/ }));
     await waitFor(() => expect(screen.getByTestId("pay-statement")).toBeOnTheScreen());
-    await fireEvent.press(screen.getByRole("button", { name: "Volver" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Volver/ }));
     await waitFor(() => expect(screen.getByTestId("pay-summary")).toBeOnTheScreen());
   });
 
@@ -209,7 +209,7 @@ describe("Staff Mis pagos", () => {
     });
     expect(october.getByText("Aprobada · falta el pago")).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Volver" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Volver/ }));
     await fireEvent.press(
       await waitFor(() => screen.getByRole("button", { name: /^Liquidación de noviembre 2026,/ })),
     );

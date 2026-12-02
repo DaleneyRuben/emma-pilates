@@ -8,8 +8,9 @@ import { spacing } from "./tokens";
 import { textVariants } from "./type-scale";
 import { Text } from "./text";
 
-// Rosa Emma (follow-up 284): one header for both apps — a 200 band with the
-// back button on its own row, then the screen's large Lora title under it.
+// Redesign (option 3, rule 1): one header for both apps — the serif title top
+// left on the ground, and on a detail screen the back control with the
+// previous screen's name on its own row above it.
 const metrics = {
   frame: { height: 844, width: 390, x: 0, y: 0 },
   insets: { bottom: 34, left: 0, right: 0, top: 47 },
@@ -24,7 +25,7 @@ describe("ScreenHeader", () => {
       color: "#93615D",
     });
     const back = screen.getByRole("button", { name: "Volver" });
-    expect(back).toHaveStyle({ height: 44, width: 44 });
+    expect(back).toHaveStyle({ minHeight: 44, minWidth: 44 });
     await fireEvent.press(back);
     expect(onBack).toHaveBeenCalled();
   });
@@ -63,22 +64,31 @@ describe("ScreenHeader", () => {
       ...textVariants.compacto,
       color: "#93615D",
     });
-    expect(screen.getByText("3 sin leer").parent).toHaveStyle({ backgroundColor: "#FFFBFB" });
   });
 
-  it("draws a 200 band with rounded lower corners and a white back disc", async () => {
+  it("draws no band: the title stands on the ground, 16 pt from the edge", async () => {
     const screen = await render(<ScreenHeader onBack={jest.fn()} title="Mi crédito" />);
 
     expect(screen.getByTestId("screen-header")).toHaveStyle({
-      backgroundColor: "#E7CCBF",
-      borderBottomLeftRadius: 28,
-      borderBottomRightRadius: 28,
+      backgroundColor: "transparent",
       paddingHorizontal: 16,
     });
-    expect(screen.getByRole("button", { name: "Volver" })).toHaveStyle({
+    expect(screen.getByTestId("screen-header")).not.toHaveStyle({ borderBottomLeftRadius: 28 });
+  });
+
+  it("draws the back control as a 36 pt white disc with the previous screen's name", async () => {
+    const screen = await render(
+      <ScreenHeader backLabel="Perfil" onBack={jest.fn()} title="Mi crédito" />,
+    );
+
+    expect(screen.getByTestId("back-disc")).toHaveStyle({
       backgroundColor: "#FFFBFB",
-      borderRadius: 22,
+      borderRadius: 18,
+      height: 36,
+      width: 36,
     });
+    expect(screen.getByText("Perfil")).toHaveStyle(textVariants["compacto-600"]);
+    expect(screen.getByRole("button", { name: "Volver a Perfil" })).toHaveStyle({ minHeight: 44 });
   });
 
   it("reaches past a padded Screen's padding and top safe area to its edges", async () => {
@@ -144,7 +154,7 @@ describe("ScreenHeader's tablet width", () => {
 
     expect(screen.getByTestId("screen-header-content")).toHaveStyle({
       alignSelf: "center",
-      gap: spacing.md,
+      gap: spacing.sm,
       maxWidth: 720,
     });
   });

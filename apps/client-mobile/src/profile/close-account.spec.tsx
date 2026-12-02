@@ -124,7 +124,7 @@ describe("Cerrar mi cuenta", () => {
     expect(screen.getByRole("button", { name: "Cerrar mi cuenta" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Cerrar mi cuenta" })).toHaveStyle({
       backgroundColor: "#FFFBFB",
-      borderColor: "#93615D",
+      borderColor: "#A04640",
     });
   });
 
