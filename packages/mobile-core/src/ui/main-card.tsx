@@ -1,0 +1,171 @@
+import type { ReactNode } from "react";
+import { Image, Pressable, StyleSheet, View } from "react-native";
+
+import { Chevron } from "./chevron";
+import { Glyph, type GlyphName } from "./glyph";
+import { Text } from "./text";
+import { colors, spacing, surfaces } from "./tokens";
+
+export type MainCardFigure = {
+  /** Distance from the card's foot (kit 54; 50 on a compact card). */
+  bottom?: number;
+  /** Distance past the card's right edge (kit -46). */
+  right?: number;
+  source: number;
+  width: number;
+};
+
+export type MainCardProps = {
+  /** Content under the lines, such as a sentence or a button. */
+  children?: ReactNode;
+  /** A shorter card where the drawing would leave a tall gap (C02p). */
+  compact?: boolean;
+  eyebrow?: string;
+  figure?: MainCardFigure;
+  lines?: readonly { icon: GlyphName; text: string }[];
+  link?: { label: string; onPress: () => void; testID?: string };
+  pill?: string;
+  testID?: string;
+  /** The text column's width, so a long title wraps before the drawing (kit `textW`). */
+  textWidth?: number;
+  title: string;
+};
+
+// The drawing's aspect: the `_w` files are about 2 : 1 or square; height follows width.
+const figureHeight = (width: number) => width * 0.6;
+
+/**
+ * The screen's one main card (redesign, rule 12, kit `hero`): rosa profundo
+ * under its soft gradient, white text, the class drawing on the right that
+ * fades out before the text (rule 13), a white label bottom left and a link
+ * with a chevron bottom right.
+ */
+export function MainCard({
+  children,
+  compact = false,
+  eyebrow,
+  figure,
+  lines = [],
+  link,
+  pill,
+  testID,
+  textWidth = 230,
+  title,
+}: MainCardProps) {
+  const footer = pill !== undefined || link !== undefined;
+  return (
+    <View style={styles.card} testID={testID}>
+      {figure === undefined ? null : (
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          pointerEvents="none"
+          style={[
+            styles.figure,
+            {
+              bottom: figure.bottom ?? (compact ? 50 : 54),
+              height: figureHeight(figure.width),
+              right: figure.right ?? -46,
+              width: figure.width,
+            },
+          ]}
+          testID={testID === undefined ? undefined : `${testID}-figure`}
+        >
+          <Image resizeMode="contain" source={figure.source} style={styles.figureImage} />
+          {/* The drawing fades out towards the text, so it never crosses it. */}
+          <View style={styles.figureFade} />
+        </View>
+      )}
+      <View style={[styles.texts, { maxWidth: textWidth }]}>
+        {eyebrow === undefined ? null : (
+          <Text tone="onDark" variant="etiqueta">
+            {eyebrow}
+          </Text>
+        )}
+        <Text tone="onDark" variant="titulo-seccion">
+          {title}
+        </Text>
+        {lines.map((line) => (
+          <View key={line.text} style={styles.line}>
+            <Glyph color={colors.onEmphasis} name={line.icon} size={16} strokeWidth={1.7} />
+            <Text tone="onDark" variant="compacto">
+              {line.text}
+            </Text>
+          </View>
+        ))}
+      </View>
+      {children}
+      {footer ? (
+        <View
+          style={[
+            styles.footer,
+            { marginTop: compact ? spacing.xs : figure === undefined ? spacing.smd : 30 },
+          ]}
+        >
+          {pill === undefined ? (
+            <View />
+          ) : (
+            <View style={styles.pill} testID={testID === undefined ? undefined : `${testID}-pill`}>
+              <Text variant="pastilla">{pill}</Text>
+            </View>
+          )}
+          {link === undefined ? null : (
+            <Pressable
+              accessibilityLabel={link.label}
+              accessibilityRole="link"
+              hitSlop={spacing.xs}
+              onPress={link.onPress}
+              style={({ pressed }) => [styles.link, pressed && styles.pressed]}
+              testID={link.testID}
+            >
+              <Text tone="onDark" variant="boton-chico">
+                {link.label}
+              </Text>
+              <Chevron size={16} strokeWidth={1.7} tone="onDark" />
+            </Pressable>
+          )}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    ...surfaces.emphasis,
+    gap: spacing.smd,
+    overflow: "hidden",
+    paddingBottom: spacing.sm,
+    paddingHorizontal: spacing.xlSm,
+    paddingTop: spacing.xlSm,
+  },
+  figure: { opacity: 0.9, position: "absolute" },
+  figureFade: {
+    bottom: 0,
+    experimental_backgroundImage:
+      "linear-gradient(to right, rgba(152, 101, 97, 1) 0%, rgba(152, 101, 97, 0) 40%)",
+    left: 0,
+    position: "absolute",
+    right: 0,
+    top: 0,
+  },
+  figureImage: { height: "100%", width: "100%" },
+  footer: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.sm,
+    justifyContent: "space-between",
+    minHeight: 44,
+  },
+  line: { alignItems: "center", flexDirection: "row", gap: spacing.smd },
+  link: { alignItems: "center", flexDirection: "row", gap: spacing.xxs, minHeight: 44 },
+  pill: {
+    backgroundColor: colors.card,
+    borderRadius: 8,
+    height: 24,
+    justifyContent: "center",
+    paddingHorizontal: spacing.sm,
+  },
+  pressed: { opacity: 0.7 },
+  texts: { gap: spacing.smd },
+});

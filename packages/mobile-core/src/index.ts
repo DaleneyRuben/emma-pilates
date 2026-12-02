@@ -110,6 +110,7 @@ export * from "./ui/skeleton";
 export * from "./ui/ground";
 export * from "./ui/illustrations";
 export * from "./ui/redesign-pieces";
+export * from "./ui/main-card";
 export * from "./ui/notice-row";
 export * from "./ui/offline-banner";
 export * from "./ui/outlined-button";
