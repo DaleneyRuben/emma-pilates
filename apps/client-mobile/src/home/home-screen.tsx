@@ -299,10 +299,12 @@ export function HomeScreen() {
               {promotionsBlock}
             </>
           ) : (
+            // Redesign C02, C02p: the next class, the one solid button, the
+            // promotions strip, then the plan.
             <>
               {nextClassBlock}
-              {promotionsBlock}
               {bookBlock}
+              {promotionsBlock}
               {planBlock}
             </>
           )}

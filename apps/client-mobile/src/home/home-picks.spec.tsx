@@ -100,13 +100,13 @@ describe("Client Inicio with a booked class (C7 A)", () => {
     clearMobileQueryCache();
   });
 
-  it("puts the next class first, then the promotion, then «Reservar otra clase»", async () => {
+  it("puts the next class first, then «Reservar otra clase», then the promotion (C02p)", async () => {
     const screen = await openHome({ "/api/v1/bookings": () => jsonResponse([booking]) });
 
     await waitFor(() => expect(screen.getByTestId("home-next-class")).toBeOnTheScreen());
     expect(
-      order(screen, ["home-next-class", "promotions-carousel", "home-book", "home-plan-card"]),
-    ).toEqual(["home-next-class", "promotions-carousel", "home-book", "home-plan-card"]);
+      order(screen, ["home-next-class", "home-book", "promotions-carousel", "home-plan-card"]),
+    ).toEqual(["home-next-class", "home-book", "promotions-carousel", "home-plan-card"]);
     expect(screen.getByRole("button", { name: "Reservar otra clase" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: /^Notificaciones/ })).toBeOnTheScreen();
   });
@@ -155,8 +155,8 @@ describe("Client Inicio with a payment in review or rejected (C8 A + C)", () => 
     ).toBeOnTheScreen();
     expect(order(screen, ["home-payment-card", "promotions-carousel", "home-book"])).toEqual([
       "home-payment-card",
-      "promotions-carousel",
       "home-book",
+      "promotions-carousel",
     ]);
     expect(screen.getByRole("button", { name: "Reservar una clase" })).toBeEnabled();
     expect(screen.getByTestId("home-plan-card")).toBeOnTheScreen();

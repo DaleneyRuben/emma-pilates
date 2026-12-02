@@ -79,34 +79,27 @@ describe("Client Home Promotions carousel", () => {
     clearMobileQueryCache();
   });
 
-  it("shows one card per published Promotion in carousel order with its 16:9 image and dots", async () => {
+  // Redesign C02p (owner decision 5): a compact strip, «Promoción · 1 de 2»
+  // on each card, the next one peeking, no dots and nothing to tap.
+  it("shows one compact card per published Promotion with its count and no dots", async () => {
     const screen = await openHome(routeFetcher(routes()));
 
     await waitFor(() => {
       expect(screen.getByText("Nueva sala de Reformer en Urubó")).toBeOnTheScreen();
     });
-    // FIX-082 (Inicio option A): the promotion leads Inicio without a section
-    // label, its headline in the 20 pt card title.
     expect(screen.queryByText("Novedades del estudio")).toBeNull();
-    expect(screen.getByText("Nueva sala de Reformer en Urubó")).toHaveStyle({ fontSize: 22 });
-    expect(
-      screen.getByText("Desde el lunes 5 abrimos la segunda sala con seis camas nuevas."),
-    ).toBeOnTheScreen();
+    expect(screen.getByText("Nueva sala de Reformer en Urubó")).toHaveStyle({ fontSize: 18 });
+    expect(screen.getByText("Promoción · 1 de 2")).toBeOnTheScreen();
+    expect(screen.getByText("Promoción · 2 de 2")).toBeOnTheScreen();
     expect(screen.getByText("Clases de Barre los sábados")).toBeOnTheScreen();
+    expect(screen.getAllByTestId("promotion-card")[0]).toHaveStyle({ width: 306 });
 
-    // Jest's window is 750 pt at 2×: the 718 pt card needs the 1440 px source,
-    // resolved against the runtime's API origin (the API stands in for R2).
-    const image = screen.getByLabelText("Nueva sala de Reformer en Urubó");
-    expect(image).toHaveProp("source", {
-      uri: "https://api.test/api/v1/promotion-images/asset-1/promotion_1440/version-1",
-    });
-    expect(image).toHaveStyle({ aspectRatio: 16 / 9 });
-
-    expect(screen.getByLabelText("Promoción 1 de 2")).toBeOnTheScreen();
-    await fireEvent(screen.getByTestId("promotions-carousel"), "momentumScrollEnd", {
-      nativeEvent: { contentOffset: { x: 732 } },
-    });
-    expect(screen.getByLabelText("Promoción 2 de 2")).toBeOnTheScreen();
+    const [image] = screen.getAllByTestId("promotion-image");
+    expect(image).toHaveStyle({ height: 72, width: 72 });
+    expect(image?.props.source.uri).toMatch(
+      /^https:\/\/api\.test\/api\/v1\/promotion-images\/asset-1\//,
+    );
+    expect(screen.queryByText(/Ver más/)).toBeNull();
     expect(screen.queryByRole("button", { name: /Reformer/ })).not.toBeOnTheScreen();
   });
 
@@ -164,13 +157,14 @@ describe("Client Home Promotions carousel", () => {
       expect(screen.getByText("Nueva sala de Reformer en Urubó")).toBeOnTheScreen();
     });
 
-    await fireEvent(screen.getByLabelText("Nueva sala de Reformer en Urubó"), "error");
+    const [reformerImage] = screen.getAllByTestId("promotion-image");
+    await fireEvent(reformerImage!, "error");
 
     await waitFor(() => {
       expect(screen.queryByText("Nueva sala de Reformer en Urubó")).not.toBeOnTheScreen();
     });
     expect(screen.getByText("Clases de Barre los sábados")).toBeOnTheScreen();
-    expect(screen.queryByLabelText(/Promoción \d de \d/)).not.toBeOnTheScreen();
+    expect(screen.getByText("Promoción · 1 de 1")).toBeOnTheScreen();
     await waitFor(() => {
       expect(reads).toBe(2);
     });
