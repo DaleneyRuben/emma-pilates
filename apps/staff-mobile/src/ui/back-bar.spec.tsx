@@ -14,10 +14,11 @@ describe("BackBar", () => {
     expect(Math.min(...xs)).toBeLessThanOrEqual(1.5);
   });
 
-  it("titles the screen in large Lora and never names the screen it returns to", async () => {
+  // Redesign (rule 1): the back control names the screen it returns to.
+  it("titles the screen in large Lora and names the screen it returns to", async () => {
     const screen = await render(<BackBar back="Mi agenda" onBack={jest.fn()} title="Reformer" />);
 
     expect(screen.getByRole("header", { name: "Reformer" })).toHaveStyle({ fontSize: 30 });
-    expect(screen.queryByText("Mi agenda")).toBeNull();
+    expect(screen.getByText("Mi agenda")).toBeOnTheScreen();
   });
 });

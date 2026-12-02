@@ -112,7 +112,7 @@ describe("tablet layout", () => {
 });
 
 describe("WideScreens", () => {
-  it("gives a tablet page 32 pt margins and the back button beside a 36 pt title", async () => {
+  it("gives a tablet page 32 pt margins and the back control above the title (lote 6)", async () => {
     windowWidth(834);
     const screen = await render(
       <SafeAreaProvider initialMetrics={metrics}>
@@ -125,8 +125,8 @@ describe("WideScreens", () => {
     );
 
     const title = screen.getByRole("header", { name: "Mi plan" });
-    expect(title).toHaveStyle(textVariants["titulo-pagina-tablet"]);
-    expect(screen.getByTestId("back-bar").parent).toBe(title.parent);
+    expect(title).toHaveStyle(textVariants["titulo-pagina"]);
+    expect(screen.getByTestId("back-bar").parent).not.toBe(title.parent);
     expect(screen.getByTestId("screen-header")).toHaveStyle({ paddingHorizontal: 32 });
   });
 

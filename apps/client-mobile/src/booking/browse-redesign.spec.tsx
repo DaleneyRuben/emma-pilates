@@ -214,7 +214,7 @@ describe("Client Reservar, palette B", () => {
   it("draws the days as white tiles in the band, the chosen one Rosa profundo", async () => {
     const screen = await openBrowse([session("s-1", 1, 7, 3)], 14);
 
-    expect(screen.getByTestId("browse-header")).toHaveStyle({ backgroundColor: "#E7CCBF" });
+    expect(screen.getByTestId("browse-header")).toHaveStyle({ backgroundColor: "transparent" });
     expect(
       within(screen.getByTestId("browse-header")).getByTestId("browse-day-strip"),
     ).toBeTruthy();
