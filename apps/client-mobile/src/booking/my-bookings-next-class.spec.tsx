@@ -95,20 +95,20 @@ describe("Client Mis reservas, palette B", () => {
 
     const hero = screen.getByTestId("bookings-next-class");
     expect(hero).toHaveStyle({ backgroundColor: "#93615D" });
-    expect(within(hero).getByText(/^\d\d:\d\d · Mat Pilates$/)).toHaveStyle({
-      color: "#FFFBFB",
-    });
+    // Redesign C05 (rule 21): the hour first, large, then the class.
+    expect(within(hero).getByText(/^\d\d:\d\d$/)).toHaveStyle({ color: "#FFFBFB", fontSize: 48 });
+    expect(within(hero).getByText("Mat Pilates")).toHaveStyle({ color: "#FFFBFB" });
     expect(within(hero).getByText("Urubó · Daniela Ortiz")).toBeOnTheScreen();
     // E23 (owner decision 6, C05): the free-cancellation deadline on the card.
     expect(within(hero).getByText(/^Cancelas gratis hasta /)).toBeOnTheScreen();
-    // `etiqueta` writes the eyebrow in capitals by its style, not by its text.
-    expect(within(hero).getByText(/^Próxima · /)).toHaveStyle({ textTransform: "uppercase" });
+    // The day is the card's white label (kit heroBig).
+    expect(within(hero).getByText(/^Próxima · /)).toHaveStyle({ color: "#93615D" });
     // A screen reader hears the eyebrow in sentence case, not spelled out.
     expect(within(hero).getByLabelText(/^Próxima · /)).toBeOnTheScreen();
     expect(screen.getAllByRole("button", { name: "Cancelar reserva" })).toHaveLength(2);
     expect(within(hero).getByRole("button", { name: "Cancelar reserva" })).toBeOnTheScreen();
     // The hero's class is not repeated as a card below it.
-    expect(screen.getAllByText(/Mat Pilates/)).toHaveLength(1);
+    expect(screen.getAllByText("Mat Pilates")).toHaveLength(1);
     expect(screen.getByText("Reformer Pilates")).toBeOnTheScreen();
   });
 

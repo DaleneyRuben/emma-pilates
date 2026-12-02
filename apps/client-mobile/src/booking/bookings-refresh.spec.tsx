@@ -46,7 +46,7 @@ const frontDesk = booking("booking-2", "Mat Pilates", 50);
 
 // The first booked class tops Mis reservas as the hero (FIX-089).
 const nextClass = (screen: Awaited<ReturnType<typeof render>>) =>
-  within(screen.getByTestId("bookings-next-class")).getByText(/· Reformer Pilates$/);
+  within(screen.getByTestId("bookings-next-class")).getByText(/^Reformer Pilates$/);
 
 async function openMyBookings(upcoming: () => unknown[]) {
   const fetcher = routeFetcher({

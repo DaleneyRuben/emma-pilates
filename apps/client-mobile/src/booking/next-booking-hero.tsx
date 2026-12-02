@@ -1,18 +1,18 @@
 import { formatDateTime } from "@pilates/api-contracts";
 import {
   attendeesLabel,
+  classFigureWhite,
   colors,
   formatCancellationWindow,
   formatStartTime,
   formatTimeRange,
   Glyph,
-  HeroAttendees,
   rosa,
   spacing,
   surfaces,
   Text,
 } from "@pilates/mobile-core";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Image, Pressable, StyleSheet, View } from "react-native";
 
 import { useBookingAction } from "./booking-card";
 import { freePlacesLabel } from "./free-places";
@@ -56,23 +56,42 @@ export function NextBookingHero({
     .join(", ");
   return (
     <View style={styles.hero} testID="bookings-next-class">
+      {/* Redesign C05 (kit heroBig): the class drawing top right, out of the text's way. */}
+      <Image
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        resizeMode="contain"
+        source={classFigureWhite(item.classTypeName)}
+        style={styles.figure}
+      />
       <View accessibilityLabel={label} accessible style={styles.content}>
         <View style={styles.top}>
-          <Text style={styles.eyebrow} tone="onDark" variant="etiqueta">
-            {eyebrow}
-          </Text>
+          <View style={styles.pill}>
+            <Text variant="pastilla">{eyebrow}</Text>
+          </View>
           {places === undefined ? null : (
             <Text tone="onDark" variant="pastilla">
               {places}
             </Text>
           )}
         </View>
-        <Text tone="onDark" variant="titulo-bloque">
-          {title}
+        <Text style={styles.hour} tone="onDark" variant="hora-grande">
+          {formatStartTime(item.startsAt)}
         </Text>
-        <Text tone="onDark" variant="cuerpo">
-          {detail}
+        <Text tone="onDark" variant="titulo-seccion">
+          {item.classTypeName}
         </Text>
+        <View style={styles.line}>
+          <Glyph
+            color={colors.onEmphasis}
+            name={insideWindow ? "clock" : "pin"}
+            size={16}
+            strokeWidth={1.7}
+          />
+          <Text style={styles.lineText} tone="onDark" variant="compacto">
+            {detail}
+          </Text>
+        </View>
         {freeUntil === undefined ? null : (
           <View style={styles.freeUntil}>
             <Glyph color={colors.onEmphasis} name="clock" size={16} strokeWidth={1.7} />
@@ -81,32 +100,29 @@ export function NextBookingHero({
             </Text>
           </View>
         )}
-        <HeroAttendees initials={attendees} />
       </View>
       {action === null ? null : (
-        <View style={styles.actionRow}>
-          <Pressable
-            accessibilityLabel={action.label}
-            accessibilityRole="button"
-            hitSlop={spacing.sm}
-            onPress={action.onPress}
-            style={styles.action}
-            testID={action.testID}
-          >
-            <Text tone="onDark" variant="enlace">
-              {action.label}
-            </Text>
-          </Pressable>
-        </View>
+        <Pressable
+          accessibilityLabel={action.label}
+          accessibilityRole="button"
+          hitSlop={spacing.sm}
+          onPress={action.onPress}
+          style={styles.action}
+          testID={action.testID}
+        >
+          <Text tone="onDark" variant="enlace">
+            {action.label}
+          </Text>
+        </Pressable>
       )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  action: { justifyContent: "center", minHeight: 32 },
-  actionRow: { alignItems: "flex-end" },
-  content: { gap: spacing.smd },
+  action: { alignSelf: "flex-start", justifyContent: "center", minHeight: 44 },
+  content: { gap: 5 },
+  figure: { height: 110, opacity: 0.9, position: "absolute", right: -12, top: 14, width: 150 },
   // The kit's note line: a rule of Arcilla over it, the clock and the deadline.
   freeUntil: {
     alignItems: "center",
@@ -117,8 +133,24 @@ const styles = StyleSheet.create({
     marginTop: spacing.smd,
     paddingTop: spacing.smLg,
   },
-  eyebrow: { flexShrink: 1 },
-  hero: { ...surfaces.emphasis, gap: spacing.xs, padding: spacing.xlSm },
+  hero: {
+    ...surfaces.emphasis,
+    overflow: "hidden",
+    paddingBottom: spacing.xs,
+    paddingHorizontal: spacing.xlSm,
+    paddingTop: spacing.lg,
+  },
+  hour: { marginTop: spacing.smd },
+  line: { alignItems: "center", flexDirection: "row", gap: spacing.smd },
+  lineText: { flexShrink: 1 },
+  pill: {
+    alignSelf: "flex-start",
+    backgroundColor: colors.card,
+    borderRadius: 8,
+    height: 24,
+    justifyContent: "center",
+    paddingHorizontal: spacing.sm,
+  },
   top: {
     alignItems: "center",
     flexDirection: "row",
