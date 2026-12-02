@@ -13361,3 +13361,9 @@ E. **Hoy (E-S01).** As Camila, the next class's card has the places on a
 F. **Nutritionist (E-N01).** With an appointment booked, its main card shows
    «Próxima cita», the day and hour in Lora, the side drawing, **Escribirle
    por WhatsApp** and «Cancelar evaluación».
+G. **Cerrar caja (E-S04, E34).** On a day without cash payments, **Cerrar caja
+   sin efectivo** and «Sí hay efectivo en la caja» follow the card, with no
+   white panel at the foot. Tap «Sí hay efectivo en la caja», then «No hay
+   efectivo» under the count: she is back to closing at zero. On Android the
+   link reads whole after coming back. The class list that fails to load
+   keeps «‹ Agenda» (E30).
