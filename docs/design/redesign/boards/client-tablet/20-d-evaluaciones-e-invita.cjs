@@ -7,7 +7,8 @@
 // 14T · book-evaluation-screen.tsx:150-226: the appointment in a centred `TabletColumn` of 520; the footer's button in a 520 column
 //   on the white FooterPanel, pinned to the foot as on the phone board C14 (the earlier batch pinned it to match the code).
 // 16T (CT-A-5) · referrals-screen.tsx:84-122: `TabletColumns`, equal halves — her code card and «Cómo funciona» | «Tus invitadas».
-//   The invited friends' rows name other clients and draw their initials, so «Tus invitadas» is drawn empty (rule 34), as on C16.
+//   16T draws «Tus invitadas» empty, as C16b; 16Ts draws it with her invited friends (C16s, CP-D-29), allowed since the owner's
+//   decision of 2026-12-01 (rule 34 does not apply to her own invitees).
 // Evaluations keep their own 3-hour limit; sample as on the phone boards (Gabriela Rojas, Achumani; Gilian's code GILIAN).
 const M = require('./10-muestra-0-piezas.cjs');
 const E = require('../client-phone/40-evaluaciones-0-piezas.cjs');
@@ -43,10 +44,12 @@ const confirma = tarea({ title: 'Confirma tu cita', back: 'Evaluación nutricion
 // --- 16T · Invita a una amiga ----------------------------------------------------------------------------------------------------
 const invita = pantalla('Invita a una amiga', mitades([ancha(I.codigo()), ...I.como()], I.sinInvitadas()));
 
+const invitadas = pantalla('Invita a una amiga', mitades([ancha(I.codigo()), ...I.como()], I.invitadas()));
 const board = M.board('Clientas en tablet · evaluación e invitaciones');
 module.exports = [
   board('13T-evaluacion-nutricional.dc.html', '13T · Evaluación nutricional · reserva tu evaluación', reservar, { repoName: '13T Evaluación Nutricional (Tablet).dc.html' }),
   board('14T-confirmar-evaluacion.dc.html', '14T · Confirma tu cita · gratis', confirma, { repoName: '14T Confirmar Evaluación (Tablet).dc.html' }),
   board('15T-mis-evaluaciones.dc.html', '15T · Evaluación nutricional · varias citas y «Anteriores»', varias, { repoName: '15T Mis Evaluaciones (Tablet).dc.html' }),
   board('16T-invita-a-una-amiga.dc.html', '16T · Invita a una amiga', invita, { repoName: '16T Mis Referidos (Tablet).dc.html', covers: ['CT-A-5'] }),
+  board('16Ts-invita-con-invitadas.dc.html', '16Ts · Invita a una amiga · con amigas invitadas', invitadas),
 ];

@@ -2,7 +2,7 @@
 
 Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpeta: `design/client/phone/`.
 
-## Tableros (477 de 478 redibujados)
+## Tableros (479 de 479 redibujados)
 
 | Tablero | Título | Lote | Estado |
 |---|---|---|---|
@@ -91,7 +91,7 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `C03c-reservar-dia-vacio.dc.html` | C03c · Reservar · día sin clases | 1 | Redibujado |
 | `C03d-reservar-otra-fecha.dc.html` | C03d · Reservar · hoja «Elige otra fecha» | 1 | Redibujado |
 | `C03e-reservar-sucursal.dc.html` | C03e · Reservar · elegir sucursal | 1 | Redibujado |
-| `C03f-reservar-aviso-semanal.dc.html` | C03f · Reservar · variantes del aviso semanal | 1 | Redibujado |
+| `C03f-reservar-aviso-semanal.dc.html` | C03f · Reservar · aviso semanal: queda una clase esta semana | 1 | Redibujado |
 | `C03f2-reservar-aviso-semana-usada.dc.html` | C03f2 · Reservar · aviso semanal: ya usó las clases de esta semana | 1 | Redibujado |
 | `C03f3-reservar-aviso-esa-semana-una-clase.dc.html` | C03f3 · Reservar · aviso semanal: queda una clase esa semana | 1 | Redibujado |
 | `C03f4-reservar-aviso-esa-semana-usada.dc.html` | C03f4 · Reservar · aviso semanal: ya usó las clases de esa semana | 1 | Redibujado |
@@ -126,7 +126,7 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `C04k-detalle-error-al-reservar.dc.html` | C04k · Detalle · error al reservar | 1 | Redibujado |
 | `C04k2-detalle-plan-aun-no-empieza.dc.html` | C04k2 · Detalle · el plan aún no empieza (con fecha) | 1 | Redibujado |
 | `C04k3-detalle-plan-aun-no-empieza-sin-fecha.dc.html` | C04k3 · Detalle · el plan aún no empieza (sin fecha) | 1 | Redibujado |
-| `C04k4-detalle-rechazo-plan-congelado.dc.html` | C04k4 · Detalle · rechazo por plan congelado (sin fecha dice «Tu plan está congelado en esa fecha.») | 1 | Redibujado |
+| `C04k4-detalle-rechazo-plan-congelado.dc.html` | C04k4 · Detalle · rechazo por plan congelado (con fecha) | 1 | Redibujado |
 | `C04k4b-detalle-rechazo-plan-congelado-sin-fecha.dc.html` | C04k4b · Detalle · rechazo por plan congelado (sin fecha) | 1 | Redibujado |
 | `C04k5-detalle-invitada-ultimo-lugar.dc.html` | C04k5 · Detalle · una invitada no toma el último lugar | 1 | Redibujado |
 | `C04k6-detalle-pase-de-invitada-usado.dc.html` | C04k6 · Detalle · el pase de invitada ya se usó | 1 | Redibujado |
@@ -137,7 +137,7 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `C04n-detalle-permiso-notificaciones.dc.html` | C04n · Detalle · hoja de notificaciones tras unirse a la lista de espera | 1 | Redibujado |
 | `C04o-detalle-sin-descripcion.dc.html` | C04o · Detalle · tipo de clase sin descripción | 1 | Redibujado |
 | `C04p-detalle-ya-reservada.dc.html` | C04p · Detalle · ya reservaste esta clase | 1 | Redibujado |
-| `C04p2-detalle-reservada-plazo-manana.dc.html` | C04p2 · Detalle · ya reservada, el plazo vence mañana (si vence hoy dice «hasta hoy a las 05:30») | 1 | Redibujado |
+| `C04p2-detalle-reservada-plazo-manana.dc.html` | C04p2 · Detalle · ya reservada, el plazo vence mañana | 1 | Redibujado |
 | `C04p2b-detalle-reservada-plazo-hoy.dc.html` | C04p2b · Detalle · ya reservada, el plazo vence hoy | 1 | Redibujado |
 | `C04p3-detalle-reservada-sin-cancelacion-gratis.dc.html` | C04p3 · Detalle · ya reservada, dentro del plazo de cancelación | 1 | Redibujado |
 | `C04p4-detalle-reservada-hoja-de-cancelacion.dc.html` | C04p4 · Detalle · ya reservada, hoja «¿Cancelar esta reserva?» | 1 | Redibujado |
@@ -179,8 +179,8 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `C05k-mis-reservas-plazo-desconocido.dc.html` | C05k · Mis reservas · plazo de cancelación aún desconocido, sin acción · «Próxima · mañana» | 1 | Redibujado |
 | `C05l-mis-reservas-solo-lista-de-espera.dc.html` | C05l · Mis reservas · solo un lugar en lista de espera | 1 | Redibujado |
 | `C05l2-mis-reservas-con-lista-de-espera.dc.html` | C05l2 · Mis reservas · una reserva y un lugar en lista de espera | 1 | Redibujado |
-| `C05m-mis-reservas-ultimo-lugar.dc.html` | C05m · Mis reservas · próxima clase con «Último lugar» · «Próxima · mar 1» | 1 | Redibujado |
-| `C05m2-mis-reservas-clase-llena.dc.html` | C05m2 · Mis reservas · próxima clase con «Clase llena» | 1 | Redibujado |
+| `C05m-mis-reservas-ultimo-lugar.dc.html` | C05m · Mis reservas · próxima clase con «1 lugar» · «Próxima · mar 1» | 1 | Redibujado |
+| `C05m2-mis-reservas-clase-llena.dc.html` | C05m2 · Mis reservas · próxima clase llena («Llena») | 1 | Redibujado |
 | `C05o-mis-reservas-error-al-cancelar.dc.html` | C05o · Mis reservas · no se pudo cancelar | 1 | Redibujado |
 | `C05o2-mis-reservas-error-al-salir-de-la-lista.dc.html` | C05o2 · Mis reservas · no se pudo salir de la lista de espera | 1 | Redibujado |
 | `C06-reprogramar.dc.html` | C06 · Reprogramar · clase elegida | 1 | Redibujado |
@@ -368,10 +368,11 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `C16f2-codigo-cambiado-hace-poco.dc.html` | C16f2 · Invita a una amiga · código cambiado hace menos de 30 días | 1 | Redibujado |
 | `C16g-compartir-enlace.dc.html` | C16g · Invita a una amiga · hoja del sistema para compartir (ilustrativa) | 1 | Redibujado |
 | `C16h-invita-sin-plan-activo.dc.html` | C16h · Invita a una amiga · sin plan pagado activo | 1 | Redibujado |
+| `C16h2-invita-inactivo-con-invitadas.dc.html` | C16h2 · Invita a una amiga · sin plan pagado, con amigas ya invitadas | 1 | Redibujado |
 | `C16k-codigo-copiado.dc.html` | C16k · Invita a una amiga · aviso «Código copiado» | 1 | Redibujado |
 | `C16l-invita-cargando.dc.html` | C16l · Invita a una amiga · cargando | 1 | Redibujado |
 | `C16l2-invita-error-al-cargar.dc.html` | C16l2 · Invita a una amiga · no se pudieron cargar tus invitaciones | 1 | Redibujado |
-| `C16s-invita-a-una-amiga-abajo.dc.html` | C16s Invita a una amiga · Tus invitadas | 5 | Pendiente |
+| `C16s-invita-a-una-amiga-abajo.dc.html` | C16s · Invita a una amiga · Tus invitadas, desplazada hasta abajo | 1 | Redibujado |
 | `C17-mis-facturas.dc.html` | C17 · Mis facturas · datos de facturación y lista | 1 | Redibujado |
 | `C17a-mis-facturas-cargando.dc.html` | C17a · Mis facturas · cargando | 1 | Redibujado |
 | `C17a2-mis-facturas-error.dc.html` | C17a2 · Mis facturas · error al cargar | 1 | Redibujado |
@@ -485,7 +486,7 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `CW01e-invitacion-web-codigo-desconocido.dc.html` | CW01e · Enlace · iPhone: código desconocido | 1 | Redibujado |
 | `CW01f-invitacion-computadora-codigo-desconocido.dc.html` | CW01f · Enlace · computadora: código desconocido | 1 | Redibujado |
 
-## Estados del inventario (261 de 265 dibujados)
+## Estados del inventario (263 de 265 dibujados)
 
 El texto y la ruta del código de cada estado están en `docs/design/missing-boards-2026-11.md`, misma sección y número.
 
@@ -716,8 +717,8 @@ El texto y la ruta del código de cada estado están en `docs/design/missing-boa
 | CP-D-26 | Invita a una amiga (C16) | Error al cargar | 5 | `C16l2-invita-error-al-cargar.dc.html` |
 | CP-D-27 | Invita a una amiga (C16) | Aviso breve tras tocar el icono de copiar | 5 | `C16k-codigo-copiado.dc.html` |
 | CP-D-28 | Invita a una amiga (C16f) | Código cambiado hace menos de 30 días: línea de espera en lugar de «Editar código» (también es el estado justo después de «Código actualizado») | 5 | `C16f2-codigo-cambiado-hace-poco.dc.html` |
-| CP-D-29 | Invita a una amiga (C16s) | Fila de amiga a la que no se le dio la clase gratis | 5 | Pendiente |
-| CP-D-30 | Invita a una amiga (C16h) | Código inactivo con amigas ya invitadas: «Tus invitadas» bajo la tarjeta inactiva | 5 | Pendiente |
+| CP-D-29 | Invita a una amiga (C16s) | Fila de amiga a la que no se le dio la clase gratis | 5 | `C16s-invita-a-una-amiga-abajo.dc.html` |
+| CP-D-30 | Invita a una amiga (C16h) | Código inactivo con amigas ya invitadas: «Tus invitadas» bajo la tarjeta inactiva | 5 | `C16h2-invita-inactivo-con-invitadas.dc.html` |
 | CP-D-31 | Hoja «Editar tu código» (C16c) | Estado: código no permitido | 5 | `C16c2-codigo-no-permitido.dc.html` |
 | CP-D-32 | Hoja «Editar tu código» (C16c) | Estado: igual al código actual (el estado al abrir la hoja) | 5 | `C16c3-codigo-actual.dc.html` |
 | CP-D-33 | Hoja «Editar tu código» (C16c) | Estado: formato incorrecto (demasiado corto) | 5 | `C16c4-codigo-formato.dc.html` |

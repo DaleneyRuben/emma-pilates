@@ -20,13 +20,12 @@ const SEMANA = [{ l: 'Hoy', n: 27, c: 4 }, { l: 'sáb', n: 28, c: 2 }, { l: 'dom
 // semana(on, { counts: {index: value}, blank }) — `blank` leaves every count empty, as while the days load.
 const semana = (on = 0, o = {}) => P.card([h('div', 'display:flex;align-items:center;justify-content:space-between;gap:8px', tx('etiqueta', 'Esta semana · clases por día', 'padding-left:4px'), P.smallBtn('Hoy', null, I.agenda)),
   P.days(SEMANA.map((d, i) => ({ ...d, c: o.blank ? undefined : (o.counts && i in o.counts ? o.counts[i] : d.c), on: i === on })), 4)], 'padding:10px 8px 10px;display:flex;flex-direction:column;gap:8px');
-// TodayHero / NextClassHero (as on the assistant's Hoy, E-S01): the eyebrow with the places, the hour and class, the branch and
-// length, and who is coming by initials. The whole card opens the class's list.
-const proxima = (o) => X.main([X.entre(tx('etiqueta', o.ey), P.pill(o.places, 'white')), tx('titulo-seccion', o.title), P.heroLine('pin', o.detail),
-  h('div', { style: 'display:flex;gap:6px;margin-top:8px', role: 'img', 'aria-label': `Vienen ${o.names}` }, o.ini.map((t) => X.ini(t, 32)))],
-{ fig: o.fig, figO: o.figO, pad: o.pad || '14px 20px 18px', href: o.href || I.quien });
+// The next class as E-I01 draws it (owner's decisions 8 and 6, 2026-12-01: one card, the reference's): the eyebrow, the hour and
+// class, the branch and length, the places as «3 de 8» with the people icon, and «Ver la lista». No pill and no initials on the card;
+// who is coming is the list it opens. The code's TodayHero (pill with the places, initials) changes to this.
+const proxima = (o) => P.hero({ ey: o.ey, title: o.title, lines: [['pin', o.detail], ['users', o.places]], fig: o.fig, figO: o.cardFig || { w: 118, bottom: 50, right: 0 }, compact: true, link: 'Ver la lista', linkHref: o.href || I.quien });
 const HERO = {
-  mat08: { ey: 'Próxima · en 40 min', title: '08:00 · Mat Pilates', detail: 'Achumani · 50 min', places: '4 de 8', ini: ['LF', 'VQ', 'IA', 'SG'], names: 'Lucía Fernández, Valeria Quiroga, Isabel Arce y Sofía Guzmán', fig: 'cobra_w.png', figO: { top: 40, w: 150, right: -30 } },
+  mat08: { ey: 'Próxima · en 40 min', title: '08:00 · Mat Pilates', detail: 'Achumani · 50 min', places: '4 de 8', ini: ['LF', 'VQ', 'IA', 'SG'], names: 'Lucía Fernández, Valeria Quiroga, Isabel Arce y Sofía Guzmán', fig: 'cobra_w.png', figO: { top: 40, w: 150, right: -30 }, cardFig: { w: 160, bottom: 46, right: -36 } },
   cad11: { ey: 'Próxima', title: '11:00 · Cadillac', detail: 'Achumani · 50 min', places: '3 de 8', ini: ['MP', 'PM', 'SG'], names: 'Mariana Peña, Paola Méndez y Sofía Guzmán', fig: 'plank_w.png', figO: { top: 46, w: 112, right: 4 } },
 };
 // A class of the day (SessionRow): hour first, the class, the branch, «N de M» at the end; it opens the list.

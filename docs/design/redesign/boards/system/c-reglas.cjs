@@ -57,7 +57,7 @@ const reglas = page('Reglas del rediseño', 'Las 36 reglas que cada tablero debe
   block('Comprobación por tablero', 'Nueve preguntas antes de dar un tablero por terminado. Los que no la pasan se anotan en docs/design/redesign-coverage.md con el motivo.', h('div', 'display:flex;flex-direction:column', QUESTIONS.map((q, i) => h('div', `display:grid;grid-template-columns:40px 1fr;gap:14px;padding:11px 0;border-top:1px solid ${C.r100}`, tx('titulo-lista', String(i + 1)), tx('cuerpo', q))))),
   block('Lo que quedó abierto', null, h('div', 'display:flex;flex-direction:column;gap:10px', [
     tx('cuerpo', 'Gris carbón para el texto. El designer lo usa y se lee mejor (9,5:1 contra 5:1), pero rompe la regla de que el rosa profundo sea el tono más oscuro. El sistema respeta la regla; cambiarla es decisión de la dueña.'),
-    tx('cuerpo', 'Tres ideas que la app no tiene hoy: el aviso «1 lugar», el punto bajo los días con reserva y «Ver más» en la promoción. Se dibujan solo en los tableros principales donde la opción 3 las muestra.'),
+    tx('cuerpo', 'Dos ideas que la app no tiene hoy y que la dueña aprobó el 2026-12-01: la etiqueta «1 lugar» y el punto bajo los días con reserva, en todo Reservar. «Ver más» en la promoción se descartó.'),
     tx('cuerpo', 'Nada de esto se probó con clientas. Es revisión experta contra reglas publicadas.')])),
 ]);
 

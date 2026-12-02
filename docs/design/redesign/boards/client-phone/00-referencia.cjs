@@ -17,13 +17,13 @@ const plan = (o = {}) => P.planCard({ n: 35, of: 36, name: 'Trimestral 36 clases
 const shortcuts = [P.sec('Accesos rápidos'), P.tiles([{ icon: 'leaf', label: 'Evaluación nutricional' }, { icon: 'heart', label: 'Invita a una amiga' }])];
 const inicio = screen({ tabs, on: 0, body: [...homeTop, nextClass(), P.btn('Reservar otra clase', { href: F.reservar }), plan(), ...shortcuts] });
 const inicioPromo = screen({ tabs, on: 0, gap: 10, body: [...homeTop, nextClass({ compact: true }), P.btn('Reservar otra clase', { href: F.reservar }),
-  S.pstrip([{ fig: 'reformer.png', figW: 150, figL: -40, figB: 20, ey: 'Promoción · 1 de 3', title: 'Trae a una amiga en diciembre', text: 'Su primera clase es gratis', more: 'Ver más' }, { fig: 'plank.png', figW: 62, figL: 5, figB: 6, ey: 'Promoción · 2 de 3', title: 'Plan anual', text: 'Dos meses de regalo' }]),
+  S.pstrip([{ fig: 'reformer.png', figW: 150, figL: -40, figB: 20, ey: 'Promoción · 1 de 3', title: 'Trae a una amiga en diciembre', text: 'Su primera clase es gratis' }, { fig: 'plank.png', figW: 62, figL: 5, figB: 6, ey: 'Promoción · 2 de 3', title: 'Plan anual', text: 'Dos meses de regalo' }]),
   plan({ leaf: false }), ...shortcuts] });
 
 // --- Reservar -----------------------------------------------------------
 const cls = (top, type, trainer, state) => ({ type, top, title: type, sub: `${trainer} · 50 min`, ...(state === 'llena' ? { pill: ['Llena'] } : state === '1' ? { pill: ['1 lugar', 'solid'], href: '#' } : { right: state, href: '#' }) });
 const reservar = screen({ tabs, on: 1, gap: 10, body: [P.title('Reservar'), P.select('Sucursal: Achumani'),
-  P.days([{ l: 'Hoy', n: 27 }, { l: 'sáb', n: 28 }, { l: 'dom', n: 29 }, { l: 'lun', n: 30, dot: 1 }, { l: 'mar', n: 1, on: 1 }, { l: 'mié', n: 2 }, { l: 'jue', n: 3 }]),
+  P.days([{ l: 'Hoy', n: 27 }, { l: 'sáb', n: 28 }, { l: 'dom', n: 29 }, { l: 'lun', n: 30, dot: 1 }, { l: 'mar', n: 1, on: 1 }, { l: 'mié', n: 2, dot: 1 }, { l: 'jue', n: 3 }]),
   P.note('cal', `Esa semana te quedan ${P.b('3 clases')}`),
   P.chips(['Todas', 'Cadillac', 'Mat Pilates', 'Reformer Pilates']),
   P.sec('Martes 1 de diciembre', '10 clases'),

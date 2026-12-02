@@ -162,7 +162,7 @@
    "y": 1844,
    "w": 390,
    "h": 844,
-   "title": "C03f · Reservar · variantes del aviso semanal"
+   "title": "C03f · Reservar · aviso semanal: queda una clase esta semana"
   },
   "C03g-reservar-dia-congelado.dc.html": {
    "x": 3290,
@@ -1156,7 +1156,7 @@
    "y": 11108,
    "w": 390,
    "h": 844,
-   "title": "C16s Invita a una amiga · Tus invitadas"
+   "title": "C16s · Invita a una amiga · Tus invitadas, desplazada hasta abajo"
   },
   "C19c-notificaciones-deslizar.dc.html": {
    "x": 10340,
@@ -1828,7 +1828,7 @@
    "y": 18828,
    "w": 390,
    "h": 844,
-   "title": "C04k4 · Detalle · rechazo por plan congelado (sin fecha dice «Tu plan está congelado en esa fecha.»)"
+   "title": "C04k4 · Detalle · rechazo por plan congelado (con fecha)"
   },
   "C04k5-detalle-invitada-ultimo-lugar.dc.html": {
    "x": 12220,
@@ -1877,7 +1877,7 @@
    "y": 18828,
    "w": 390,
    "h": 844,
-   "title": "C04p2 · Detalle · ya reservada, el plazo vence mañana (si vence hoy dice «hasta hoy a las 05:30»)"
+   "title": "C04p2 · Detalle · ya reservada, el plazo vence mañana"
   },
   "C04p3-detalle-reservada-sin-cancelacion-gratis.dc.html": {
    "x": 15510,
@@ -1961,14 +1961,14 @@
    "y": 18828,
    "w": 390,
    "h": 844,
-   "title": "C05m · Mis reservas · próxima clase con «Último lugar» · «Próxima · mar 1»"
+   "title": "C05m · Mis reservas · próxima clase con «1 lugar» · «Próxima · mar 1»"
   },
   "C05m2-mis-reservas-clase-llena.dc.html": {
    "x": 21150,
    "y": 18828,
    "w": 390,
    "h": 844,
-   "title": "C05m2 · Mis reservas · próxima clase con «Clase llena»"
+   "title": "C05m2 · Mis reservas · próxima clase llena («Llena»)"
   },
   "C05o-mis-reservas-error-al-cancelar.dc.html": {
    "x": 21620,
@@ -3355,6 +3355,13 @@
    "w": 390,
    "h": 844,
    "title": "C25h · Envíanos tu opinión · viendo la app como otra persona"
+  },
+  "C16h2-invita-inactivo-con-invitadas.dc.html": {
+   "x": 0,
+   "y": 26548,
+   "w": 390,
+   "h": 844,
+   "title": "C16h2 · Invita a una amiga · sin plan pagado, con amigas ya invitadas"
   }
  },
  "order": [
@@ -3835,7 +3842,8 @@
   "C25a-enviar-comentarios-vacio.dc.html",
   "C25f-enviar-comentarios-muy-corto.dc.html",
   "C25g-enviar-comentarios-no-pudimos-enviar.dc.html",
-  "C25h-enviar-comentarios-viendo-como-otra-persona.dc.html"
+  "C25h-enviar-comentarios-viendo-como-otra-persona.dc.html",
+  "C16h2-invita-inactivo-con-invitadas.dc.html"
  ],
  "notes": {
   "n-inicio": {
@@ -3938,7 +3946,7 @@
   },
   "n-rediseno-nuevos": {
    "x": 0,
-   "y": 24724,
+   "y": 26268,
    "text": "Rediseño · tableros nuevos",
    "kind": "title1",
    "maxW": 3000

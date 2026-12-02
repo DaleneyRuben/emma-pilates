@@ -29,6 +29,8 @@ const avisos = screen({ w: W, h: H, tabs, on: 0, deco: 'none', gap: 14, body: [P
   S.empty({ fig: 'side.png', title: 'No tienes notificaciones.', text: 'Aquí te avisaremos sobre tus clases, pagos y evaluaciones.', action: P.btn('Volver al inicio', { href: L.inicio }) })] });
 
 const invita = pantalla('Invita a una amiga', mitades([ancha(I.inactivo), ...I.como()], []));
+// 16Th2 · the same with friends she invited before: «Tus invitadas» fills the right half (C16h2, CP-D-30).
+const invitaCon = pantalla('Invita a una amiga', mitades([ancha(I.inactivo), ...I.como()], I.invitadas(['carla', 'paola'])));
 
 const cerrar = tarea({ title: 'Cerrar mi cuenta', back: 'Perfil', href: L.perfil, body: A.estado({ icon: 'hourglass', title: 'Tienes un pago en revisión', note: 'Podrás cerrar tu cuenta cuando el estudio confirme o rechace tu transferencia.', action: 'Volver al perfil', href: L.perfil }) });
 const gracias = tarea({ title: 'Envíanos tu opinión', back: 'Perfil', href: L.perfil, body: A.estado({ icon: 'check', title: '¡Gracias por tu comentario!', note: 'Lo recibió el equipo de Emma Pilates Studio y lo vamos a revisar.', action: 'Volver al perfil', href: L.perfil }) });
@@ -38,6 +40,7 @@ module.exports = [
   board('13Ta-evaluacion-error-en-horarios.dc.html', '13Ta · Evaluación nutricional · sin citas y sin la tarjeta de oferta (no se pudieron cargar los horarios)', evaluacion, { covers: ['CT-A-24'] }),
   board('19Tb-notificaciones-vacio.dc.html', '19Tb · Notificaciones vacío (permiso apagado)', avisos, { covers: ['CT-A-27'] }),
   board('16Th-invita-sin-plan-activo.dc.html', '16Th · Invita a una amiga · sin plan pagado activo', invita, { covers: ['CT-A-28'] }),
+  board('16Th2-invita-inactivo-con-invitadas.dc.html', '16Th2 · Invita a una amiga · sin plan pagado, con amigas ya invitadas', invitaCon),
   board('24Tb-cerrar-cuenta-pago-en-revision.dc.html', '24Tb · Cerrar mi cuenta · pago en revisión', cerrar, { covers: ['CT-A-29'] }),
   board('25Tb-comentario-enviado.dc.html', '25Tb · Envíanos tu opinión · comentario enviado', gracias, { covers: ['CT-A-30'] }),
 ];

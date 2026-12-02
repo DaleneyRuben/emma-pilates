@@ -6,12 +6,12 @@ Las cuatro tablas se generan con `node docs/design/redesign/kit/coverage.cjs` y 
 
 | Superficie | Tabla | Tableros redibujados | Estados del inventario dibujados |
 |---|---|---|---|
-| Clientas en celular | [`client-phone.md`](./redesign-coverage/client-phone.md) | 477 de 478 | 261 de 265 |
+| Clientas en celular | [`client-phone.md`](./redesign-coverage/client-phone.md) | 479 de 479 | 263 de 265 |
 | Equipo en celular | [`staff-phone.md`](./redesign-coverage/staff-phone.md) | 470 de 470 | 297 de 297 |
-| Clientas en tablet | [`client-tablet.md`](./redesign-coverage/client-tablet.md) | 54 de 54 | 32 de 32 |
+| Clientas en tablet | [`client-tablet.md`](./redesign-coverage/client-tablet.md) | 56 de 56 | 32 de 32 |
 | Equipo en tablet | [`staff-tablet.md`](./redesign-coverage/staff-tablet.md) | 73 de 73 | 69 de 69 |
 
-Los tableros nuevos de cada lote ya cuentan en el total de su carpeta: por eso el total de clientas en celular pasó de 184 a 234 con el lote 2, a 307 con el lote 3, a 396 con el lote 4 y a 478 con el lote 5. Por eso el total de las cuatro superficies crece de lote en lote (437 después del lote 2, 510 después del lote 3, 599 después del lote 4, 681 después del lote 5 y 708 después del lote 6, en el que la tablet de clientas pasó de 27 a 54, 721 con las referencias del equipo, que suman 13 tableros de tablet, 786 con el lote 7, que suma 65 tableros nuevos del equipo en celular, 847 con el lote 8, que suma 61, 1.019 con el lote 9, que suma 172, y 1.075 con el lote 10, que suma 56 tableros de tablet del equipo): cada lote suma como tableros nuevos los estados del inventario que no tenían uno. Un tablero «Pendiente» sigue en el estilo anterior hasta que llegue su lote.
+Los tableros nuevos de cada lote ya cuentan en el total de su carpeta: por eso el total de clientas en celular pasó de 184 a 234 con el lote 2, a 307 con el lote 3, a 396 con el lote 4 y a 478 con el lote 5. Por eso el total de las cuatro superficies crece de lote en lote (437 después del lote 2, 510 después del lote 3, 599 después del lote 4, 681 después del lote 5 y 708 después del lote 6, en el que la tablet de clientas pasó de 27 a 54, 721 con las referencias del equipo, que suman 13 tableros de tablet, 786 con el lote 7, que suma 65 tableros nuevos del equipo en celular, 847 con el lote 8, que suma 61, 1.019 con el lote 9, que suma 172, 1.075 con el lote 10, que suma 56 tableros de tablet del equipo, y 1.078 con las decisiones de la dueña, que suman «Tus invitadas» en celular y en tablet): cada lote suma como tableros nuevos los estados del inventario que no tenían uno. Un tablero «Pendiente» sigue en el estilo anterior hasta que llegue su lote.
 
 ## Lotes
 
@@ -28,6 +28,7 @@ Los tableros nuevos de cada lote ya cuentan en el total de su carpeta: por eso e
 | 8 | Equipo en celular: clientas, reservas, cobros, Para contactar y Horario (104 tableros: 43 redibujados y 61 nuevos) | [306](./prompts/followups/306-app-redesign-staff-clients-bookings.md) | Exportado; el lote 9 espera a que la dueña lo indique |
 | 9 | Equipo en celular: administradora, perfil, notificaciones y pagos (242 tableros: 69 redibujados y 173 nuevos) | [307](./prompts/followups/307-app-redesign-staff-admin-profile-pay.md) | Exportado; el equipo en celular queda completo |
 | 10 | Equipo en tablet (56 tableros nuevos; además 9 de celular corregidos) | [308](./prompts/followups/308-app-redesign-staff-tablet.md) | Exportado; la app del equipo queda completa en celular y en tablet |
+| 11 | Decisiones de la dueña: «Tus invitadas», Reservar, Mis reservas y Mi agenda con los textos de la opción 3 (117 tableros: 114 redibujados y 3 nuevos) | [309](./prompts/followups/309-app-redesign-owner-decisions.md) | Exportado; solo quedan sin tablero CP-B-44 (decisión 1) y CP-D-7 (no se alcanza) |
 
 La dueña pidió el 2026-11-29 terminar toda la app de clientas, en celular y en tablet, antes de empezar con el equipo, y confirmar antes de arrancar el equipo.
 
@@ -49,13 +50,28 @@ Cada tablero pasa por las nueve preguntas de `design/system/SYS-rediseno-4-regla
 | 4 | `C12d`, `C12d2`, `C12e`, `C12f` Mi plan con la tarjeta de congelamiento abierta | 4 · nada encimado | «Detalles» sigue bajo la barra de pestañas: la tarjeta abierta alarga la página. Es contenido que se desplaza, no un corte. |
 | 1 | Todos | 9 · texto ampliado | No se dibujó ningún tablero con texto ampliado al 200 %; las filas crecen en alto por construcción, pero no está comprobado. |
 
-## Decisiones abiertas
+## Decisiones de la dueña (2026-12-01)
 
-No frenan el trabajo. Las decide la dueña.
+La dueña tomó las decisiones que quedaban abiertas. Los tableros ya las siguen ([follow-up 309](./prompts/followups/309-app-redesign-owner-decisions.md)); la app cambia al programar el rediseño.
+
+| # | Tema | Decisión |
+|---|---|---|
+| 1 | Iniciales de otras clientas | La app de clientas no las muestra; el equipo sí ve quién va. |
+| 2 | «Tus invitadas» | Se dibuja con el nombre y la inicial de sus propias invitadas: la regla 34 no se aplica a ellas (`C16s`, `C16h2`, `16Ts`, `16Th2`). |
+| 3 | Etiquetas «1 lugar» y «Llena» | Sí, en todo Reservar. |
+| 4 | Punto bajo los días con reserva | Sí, en todo Reservar. |
+| 5 | Promoción | Franja compacta «Promoción · 1 de 3», sin «Ver más», sin enlace ni detalle. |
+| 6 | Textos de la opción 3 | Ganan en todos los casos donde difieren del código (tabla «Donde la opción 3 dice algo distinto del código»). |
+| 7 | Tablet del equipo en dos columnas | Sí, como está dibujada. |
+| 8 | Mi agenda | La próxima clase arriba y la semana debajo, con la tarjeta de `E-I01` en todos los tableros. |
+| 9 | Cargando | Esqueleto con la forma de la pantalla; el logo solo en la apertura. |
+| 10 | Botones que borran o terminan algo | Destructivo de contorno. |
+
+Los estados de la tabla «Estados del inventario que parecen un error del código» se corrigen al programar el rediseño, sin otra decisión de la dueña, salvo los que cambien una regla del estudio. Las demás tablas de esta sección quedan como registro de lo que se decidió en cada lote.
 
 ### Las tres propuestas que la app no tiene hoy
 
-Se dibujan solo en los tableros de referencia y no se extienden a otras pantallas.
+Decididas: «1 lugar», «Llena» y el punto van en todo Reservar, en celular y tablet (decisiones 3 y 4); «Ver más» se quitó (decisión 5).
 
 1. **La etiqueta «1 lugar»** (C03 y 03T). Hoy la fila dice «11 de 12» y debajo «Queda 1 lugar».
 2. **El punto bajo los días con reserva** en la tira de días de Reservar (C03 y 03T).
@@ -63,7 +79,7 @@ Se dibujan solo en los tableros de referencia y no se extienden a otras pantalla
 
 ### Donde la opción 3 dice algo distinto del código
 
-Los tableros de referencia siguen a la opción 3 porque es lo que se aprobó. Si se prefiere el texto del código, el cambio es de palabras, no de composición.
+Gana la opción 3 (decisión 6): los tableros la siguen en todas las pantallas y la app cambia. Desde el follow-up 309 eso incluye Reservar, el detalle de la clase y Reprogramar («7 lugares», «Llena»), la tarjeta de la próxima reserva («Cancelas gratis hasta…») y Mis reservas en tablet (Próximas e Historial lado a lado).
 
 | Tablero | Opción 3 (dibujado) | Código de hoy |
 |---|---|---|
@@ -71,7 +87,7 @@ Los tableros de referencia siguen a la opción 3 porque es lo que se aprobó. Si
 | C02, 02T Inicio | Anillo «35 de 36» | Cifra «35» con «restantes», sin el total |
 | C02, 02T Inicio | Etiqueta «En 3 días» y enlace «Ver mi reserva» en la tarjeta | La tarjeta entera lleva a Mis reservas; muestra «5 de 8 libres» |
 | C02, C05 y tablet | Sin iniciales de otras clientas (regla 34) | La tarjeta de la próxima clase muestra hasta cinco iniciales de quienes van |
-| C02p Inicio con promociones | Tira compacta con «Promoción · 1 de 3» | Carrusel de tarjetas grandes con puntos, sin contador escrito |
+| C02p Inicio con promociones | Tira compacta con «Promoción · 1 de 3», sin «Ver más» (decisión 5) | Carrusel de tarjetas grandes con puntos, sin contador escrito |
 | C05, 05T Mis reservas | «Cancelas gratis hasta…» en la tarjeta de la próxima reserva | Esa frase solo sale en el detalle de la clase |
 | C05, 05T Mis reservas | «Reservar otra clase» al final de la lista | Ese botón solo existe en el estado vacío, como «Reservar una clase» |
 | C05, 05T Mis reservas | Las reservas siguientes abren su detalle con una flecha | Cada reserva trae su propio enlace «Cancelar reserva» o «Reprogramar» en la lista |
@@ -81,7 +97,7 @@ Los tableros de referencia siguen a la opción 3 porque es lo que se aprobó. Si
 | 05T Mis reservas en tablet | Próximas e Historial lado a lado, sin selector | Selector «Próximas / Historial» en la fila del título y las reservas en dos columnas |
 | C05, 05T Mis reservas | Rótulo «Después» sobre las reservas siguientes | No hay rótulo; las reservas van una tras otra |
 | 05T Mis reservas en tablet | Etiquetas «Asististe» y «Cancelada» y enlace «Ver todo el historial» en la columna Historial | El historial es la otra opción del selector; sus textos se dibujan con el código en el lote 3 |
-| 03T Reservar en tablet | «1 lugar» en la lista y «1 de 8 libres» en el detalle | El detalle usa las palabras del código; la lista, las de la opción 3 |
+| 03T Reservar en tablet | «1 lugar» en la lista y en el detalle | Detalle con «1 de 8 libres» |
 | E-D02a, E-D02aT Pagos pendientes | Rótulo «Por revisar» con «3 pagos» sobre la lista | La lista no tiene rótulo |
 | E-I01, E-I01T Mi agenda | Cupo como «8 de 8», «3 de 8» (texto del código) | Es una fracción, que la regla 17 pide evitar; la opción 3 la mantiene para el equipo |
 | E-I01 Mi agenda | Enlace «Ver la lista» en la tarjeta | La tarjeta entera abre la lista |
@@ -133,7 +149,7 @@ Los tableros de referencia siguen a la opción 3 porque es lo que se aprobó. Si
 | Tema | Decisión |
 |---|---|
 | CP-B-44, iniciales de otras asistentes en la próxima reserva | No se dibuja: la regla 34 lo prohíbe. Es el único estado del inventario de este lote sin tablero; queda como decisión de la dueña si el código debe dejar de mostrarlas. |
-| Cupo fuera de los tableros de referencia | Con las palabras del código («5 de 12», «Quedan 3 lugares» en negrita, «Lleno»), a la derecha de la fila. Sin punto bajo los días. |
+| Cupo fuera de los tableros de referencia | Reemplazada por las decisiones 3, 4 y 6: «7 lugares», «1 lugar», «Llena» y el punto bajo los días con reserva (lun 30 y mié 2). |
 | Detalle de clase | Sin título una vez cargado: solo el control de volver, como en el código; la tarjeta principal nombra la clase. Mantiene la barra de pestañas, como en el código. La instructora va solo con su nombre; el código dibuja además su foto. |
 | Aviso semanal en el detalle | Se omite en los estados sin plan, sin clases y con pago pendiente, donde la cuenta no se conoce. |
 | Mis reservas | La ventana de cancelación de ejemplo es de 2 h 30, la del estudio (invariante 30): con hoy vie 27 nov a las 09:41, «Cancelas gratis hasta…» es la hora de la clase menos 2 h 30, y solo las clases de hoy que empiezan antes de las 12:11 están dentro de la ventana. Hasta el follow-up 300 los tableros usaban 24 h por error. «Último lugar» y «Clase llena» van como línea con icono en la tarjeta principal, solo en los tableros de ese estado. La fila en lista de espera lleva su etiqueta bajo el texto y su enlace debajo. |
@@ -172,7 +188,7 @@ Los tableros de referencia siguen a la opción 3 porque es lo que se aprobó. Si
 | «Confirma tu cita» | «Confirmar evaluación» va en el panel blanco fijo abajo, como en el código. Los tableros de error del pago se dibujan desplazados para que el error quede sobre el panel. |
 | Mover la cita | Los tableros se dibujan desplazados, desde la línea del plazo, para que el error, los días y los horarios queden sobre la barra. |
 | Tarjeta del código | Sin ilustración, porque el botón de copiar va a la derecha; color plano Rosa profundo. |
-| «Tus invitadas» | Siempre vacía en los tableros: con invitadas el código muestra nombres e iniciales de otras clientas (regla 34). |
+| «Tus invitadas» | Reemplazada por la decisión 2: `C16s` y `C16h2` la dibujan con sus invitadas (Sofía G., Carla M., Paola V. y Valeria T.). |
 | Hoja de compartir (`C16g`) | Solo apps, sin fila de contactos; el enlace se corta después de «/». |
 | Límite de las evaluaciones | «3 horas» es la regla propia de las evaluaciones en el backend, no la ventana de 2 h 30 de las clases. |
 | Encabezado en tableros desplazados | El título y el volver quedan fijos arriba y solo baja el contenido, como en el código. |
@@ -189,8 +205,7 @@ Los tableros de referencia siguen a la opción 3 porque es lo que se aprobó. Si
 | Fila | Por qué |
 |---|---|
 | CP-D-7 | No se puede alcanzar: con una evaluación reservada, su mes siempre cuenta como usado, así que la pantalla muestra el bloque del mes usado y nunca solo «sin horarios». |
-| CP-D-29 y CP-D-30 | «Tus invitadas» con invitadas muestra nombres e iniciales de otras clientas; un tablero de clienta no los dibuja (regla 34). |
-| Tablero viejo `C16s` | Dibujaba «Tus invitadas» con nombres de otras clientas; queda «Pendiente» en la tabla de clientas en celular por la misma razón (regla 34). |
+| CP-B-44 | Las iniciales de otras asistentes en la próxima reserva no se dibujan: la app deja de mostrarlas (decisión 1). |
 | CP-D-12 (en parte) | Los tres próximos horarios del ejemplo cuestan lo mismo, así que no se ve un precio distinto bajo cada caja. |
 | CP-D-20 (en parte) | «Preparando foto…» y el porcentaje de subida no existen en «Confirma tu cita» ni en la hoja del comprobante; solo se dibuja «Subiendo comprobante». |
 
@@ -201,7 +216,7 @@ Los tableros de referencia siguen a la opción 3 porque es lo que se aprobó. Si
 | Distribuciones | Siguen al código: `SplitPanels` de 392 en Mis facturas, columna centrada de 560 en Envíanos tu opinión, dos columnas iguales y botón en columna de 480 en Pago, columna de 300 + resto en Reprogramar, cuadrícula de dos tarjetas en Elige tu plan y Mis reservas, hoja a todo el ancho. |
 | Botón al final | En Pago y Factura el botón va al final del contenido dentro de la columna del código, no en el panel fijo (regla 27), como en el celular. |
 | Encabezado | El volver va sobre el título del sistema; el código pone la flecha al lado de un título de 36. |
-| Mis reservas | Sigue al código (pestañas en la fila del título, sin «Reservar otra clase»); el tablero de referencia `05T` del lote 1 no lo hace y queda para revisar con el resto de la tablet. |
+| Mis reservas | Reemplazada por la decisión 6: Próximas e Historial lado a lado, sin selector, con «Reservar otra clase»; «Ver todo el historial» abre `07T`. |
 | Estado vacío | La tarjeta y el botón ocupan todo el ancho, como los estira el código; es un hueco de diseño, no un error. |
 | Perfil en tablet (`18T`) | Queda como la referencia aprobada en el lote 1 (identidad clara, tarjeta del plan con anillo); el código usa la identidad oscura y «Plan actual» como fila. |
 | Estados vacíos | Ilustración, como en el celular (regla 24); el código dibuja una tarjeta con un icono chico. |
@@ -274,7 +289,7 @@ Los tableros de referencia siguen a la opción 3 porque es lo que se aprobó. Si
 | Una columna | Cancelar una clase antes de elegir (`E-D12aT`) y Mis pagos con el último pago (`E-M01dT`, columna de 560): no hay nada que poner al lado. |
 | Tarjeta principal del panel | En `E-D02T`, `E-D04T`, `E-D31T` y `E-D32T` la tarjeta principal del panel derecho es blanca, para que cada pantalla tenga una sola. |
 | Encabezado sobre el borde | Volver y el título quedan sobre el borde de la página y solo el cuerpo va en la columna centrada (`E-A04T`, `E-C05T`, `E-R03T`, `E-P06T`, `E-I10T`), como en las referencias aprobadas `E-P02T` y `E-D09T`; en el código el encabezado está dentro de la columna. |
-| Mi agenda | La tarjeta de la próxima clase va arriba de «Esta semana», como en la referencia aprobada `E-I01`; el código dibuja la semana primero. `E-I01T` y `E-A11T` muestran la tarjeta de la referencia y `E-D25T` la del código (pastilla «3 de 8» e iniciales): queda por unificar. |
+| Mi agenda | La tarjeta de la próxima clase va arriba de «Esta semana», como en la referencia aprobada `E-I01`; el código dibuja la semana primero. Unificada (decisión 8): todos los tableros de Mi agenda, también `E-D25` y `E-D25T`, llevan la tarjeta de `E-I01`, sin pastilla ni iniciales. |
 | Cargando (`E-A12T`) | Esqueleto con la forma de la pantalla, no el logo de 300 que pide ET-A-5 y que dibuja el código. |
 | Android | `E-S01T2` y `E-C05T2` usan el marco de 834 × 1194; la barra de pestañas de Android es una cápsula de 56 pt a 4 pt del área de gestos de 24 pt. El selector de país no tiene encabezado visible: «Elige el país» es solo para lectores de pantalla. |
 | Franja «Viendo como…» | 96 pt en tablet (112 en celular), porque la barra de estado del iPad es más baja. |
@@ -289,7 +304,7 @@ Los tableros de referencia siguen a la opción 3 porque es lo que se aprobó. Si
 |---|---|
 | CP-A-37 y 38, hoja «Revisa tu celular» | Muestra el error del campo apenas se abre, antes de que la clienta escriba nada. |
 | «Crea tu cuenta», error del servidor y aviso de espera | Salen arriba del formulario mientras el botón está al final; no se comprobó si el formulario vuelve arriba para mostrarlos. |
-| Tarjeta de la próxima clase | El código muestra a la clienta las iniciales de otras asistentes, contra la regla 34. |
+| Tarjeta de la próxima clase | El código muestra a la clienta las iniciales de otras asistentes; la app deja de hacerlo (decisión 1). |
 | `C04h` lista de espera cerrada | Sigue diciendo «Te avisamos si se libera un lugar» aunque la lista ya cerró. |
 | Detalle de clase, aviso semanal | Dice siempre «Te quedan N clases esta semana», también para una clase de otra semana; Reservar dice «Esa semana…». |
 | CP-B-30 | El aviso «La clase tiene lugares libres: puedes reservar directamente.» sale sobre un botón que sigue diciendo «Unirme a la lista de espera». |
@@ -309,13 +324,13 @@ Los tableros de referencia siguen a la opción 3 porque es lo que se aprobó. Si
 | «Cambiar contraseña» enviada vacía | Los campos actual y de confirmación usan `min(1)` sin mensaje: bajo «Confirmar contraseña» sale el texto en inglés por defecto de zod y bajo «Contraseña actual» nada. No se dibujó. |
 | «Editar perfil», fallo al reenviar o cancelar el cambio de correo | Sale como una línea chica con el mismo estilo que la de éxito. |
 | CT-A-4, Envíanos tu opinión en tablet | El inventario dice que no tiene columna en tablet; el código la centra con un ancho máximo de 560. |
-| Tableros de Mis reservas en celular | Muestran «Cancelas gratis hasta…» en la tarjeta de la próxima reserva; `NextBookingHero` no lo dibuja (sí sale en el detalle de la clase). Queda para revisar. |
+| Tableros de Mis reservas | Muestran «Cancelas gratis hasta…» en la tarjeta de la próxima reserva; `NextBookingHero` no lo dibuja. La app lo agrega (decisión 6). |
 | Clases que quedan esta semana en el celular | Reservar y Detalle dicen «Te quedan 3 clases esta semana» e Inicio dice 4 para la misma semana; la tablet usa 4. Queda para unificar en el celular. |
 | Notificaciones en el celular (`C19`) | Un recordatorio de «Hace 3 horas» dice «Mañana tienes Mat Pilates a las 09:00», una clase del sábado que ningún tablero tiene; en la tablet se cambió por otro texto del código. |
 | CT-A-17, Inicio sin próxima clase | El inventario habla de un bloque de próxima clase, pero el código no dibuja nada ahí. |
 | CT-A-24, Evaluación sin tarjeta de oferta | Solo pasa cuando fallan los horarios (o con un servidor viejo); se dibujó ese error. |
 | Perfil del equipo en tablet | La nota de Face ID dice «de este iPhone» también en un iPad (`biometric-copy.ts`). |
-| Referencia `E-I01` | Mostraba un enlace «Ver la lista» que el código no tiene; la tarjeta de la próxima clase ya no lo lleva. |
+| Referencia `E-I01` | «Ver la lista» no existe en el código; la app lo agrega (decisiones 6 y 8). |
 | Lista de la clase que no carga (`E-I05a`) | El código no muestra encabezado ni volver: solo la barra de pestañas permite salir. |
 | Recuperar contraseña, error al enviar (`E-A04c`) | Texto suelto sin icono, distinto de los demás errores del formulario. |
 | «Hoy no tienes clases» y «Sin equipos registrados» | No ofrecen un paso siguiente (regla 24). |

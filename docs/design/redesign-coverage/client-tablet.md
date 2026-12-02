@@ -2,7 +2,7 @@
 
 Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpeta: `design/client/tablet/`.
 
-## Tableros (54 de 54 redibujados)
+## Tableros (56 de 56 redibujados)
 
 | Tablero | Título | Lote | Estado |
 |---|---|---|---|
@@ -27,7 +27,7 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `06T Reprogramar (Tablet).dc.html` | 06T · Reprogramar clase · clase elegida | 1 | Redibujado |
 | `06Tb-reprogramar-sin-otras-clases.dc.html` | 06Tb · Reprogramar · sin otras clases hoy | 1 | Redibujado |
 | `06Td-reprogramar-error.dc.html` | 06Td · Reprogramar · no se pudieron cargar las clases del día | 1 | Redibujado |
-| `07T Historial de Clases (Tablet).dc.html` | 07T · Mis reservas · Historial | 1 | Redibujado |
+| `07T Historial de Clases (Tablet).dc.html` | 07T · Historial · «Ver todo el historial» | 1 | Redibujado |
 | `07Te-historial-vacio.dc.html` | 07Te · Mis reservas · Historial vacío | 1 | Redibujado |
 | `08T Elegir Plan (Tablet).dc.html` | 08T · Elige tu plan | 1 | Redibujado |
 | `08Tr-elige-tu-plan-renovar.dc.html` | 08Tr · Elige tu plan · renovar | 1 | Redibujado |
@@ -43,6 +43,8 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `15T Mis Evaluaciones (Tablet).dc.html` | 15T · Evaluación nutricional · varias citas y «Anteriores» | 1 | Redibujado |
 | `16T Mis Referidos (Tablet).dc.html` | 16T · Invita a una amiga | 1 | Redibujado |
 | `16Th-invita-sin-plan-activo.dc.html` | 16Th · Invita a una amiga · sin plan pagado activo | 1 | Redibujado |
+| `16Th2-invita-inactivo-con-invitadas.dc.html` | 16Th2 · Invita a una amiga · sin plan pagado, con amigas ya invitadas | 1 | Redibujado |
+| `16Ts-invita-con-invitadas.dc.html` | 16Ts · Invita a una amiga · con amigas invitadas | 1 | Redibujado |
 | `17T Mis Facturas (Tablet).dc.html` | 17T · Mis facturas · factura elegida al lado de la lista | 1 | Redibujado |
 | `17Tb-mis-facturas-vacio.dc.html` | 17Tb · Mis facturas · vacío, con la tarjeta de datos encima | 1 | Redibujado |
 | `17Tc-factura.dc.html` | 17Tc · Factura a pantalla completa, abierta desde una notificación | 1 | Redibujado |

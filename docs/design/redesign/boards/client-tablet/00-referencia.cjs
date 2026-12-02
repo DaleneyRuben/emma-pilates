@@ -18,12 +18,12 @@ const inicio = T({ on: 0, gap: 16, body: [P.topHome({ date: 'Viernes 27 de novie
 const cls = (top, type, trainer, state, sel) => ({ type, top, title: type, sub: `${trainer} · 50 min`, sel, ...(state === 'llena' ? { pill: ['Llena'] } : state === '1' ? { pill: ['1 lugar', 'solid'], href: '#' } : { right: state, href: '#' }) });
 const reservar = T({ on: 1, gap: 14, body: [cols(
   [P.title('Reservar'), P.select('Sucursal: Achumani'),
-    P.days([{ l: 'Hoy', n: 27 }, { l: 'sáb', n: 28 }, { l: 'dom', n: 29 }, { l: 'lun', n: 30, dot: 1 }, { l: 'mar', n: 1, on: 1 }, { l: 'mié', n: 2 }, { l: 'jue', n: 3 }]),
+    P.days([{ l: 'Hoy', n: 27 }, { l: 'sáb', n: 28 }, { l: 'dom', n: 29 }, { l: 'lun', n: 30, dot: 1 }, { l: 'mar', n: 1, on: 1 }, { l: 'mié', n: 2, dot: 1 }, { l: 'jue', n: 3 }]),
     P.note('cal', `Esa semana te quedan ${P.b('3 clases')}`), P.chips(['Todas', 'Cadillac', 'Mat Pilates', 'Barre', 'Reformer Pilates'], 0, true),
     P.sec('Martes 1 de diciembre', '10 clases'),
     P.rows([cls('09:00', 'Cadillac', 'Daniela Ortiz', '7 lugares'), cls('10:00', 'Reformer Pilates', 'Andrea Suárez', 'llena'), cls('11:00', 'Mat Pilates', 'Daniela Ortiz', '1', true), cls('12:00', 'Mat Pilates', 'Camila Rojas', '5 lugares'), cls('13:00', 'Reformer Pilates', 'Camila Rojas', '7 lugares'), cls('16:00', 'Cadillac', 'Andrea Suárez', '6 lugares'), cls('17:00', 'Mat Pilates', 'Andrea Suárez', '4 lugares')])],
   [h('div', 'height:66px'), panel([P.heroBig({ pill: 'Martes 1 de diciembre', hour: '11:00', name: 'Mat Pilates', lines: [['clock', '50 minutos · termina 11:50']], fig: 'side_w.png', figW: 130 }),
-    S.facts([['Instructora', 'Daniela Ortiz'], ['Sucursal', 'Achumani'], ['Lugares', '1 de 8 libres'], ['Cancelas gratis hasta', 'mar 1 dic · 08:30']]),
+    S.facts([['Instructora', 'Daniela Ortiz'], ['Sucursal', 'Achumani'], ['Lugares', '1 lugar'], ['Cancelas gratis hasta', 'mar 1 dic · 08:30']]),
     P.card([tx('titulo-fila', 'Sobre la clase'), tx('compacto', 'Pilates en colchoneta para fortalecer el centro, mejorar la postura y ganar movilidad, en grupos pequeños.')], 'padding:14px;display:flex;flex-direction:column;gap:6px'),
     P.btn('Reservar esta clase'), tx('compacto', 'Usarás 1 de tus 35 clases.', 'text-align:center')])])] });
 
