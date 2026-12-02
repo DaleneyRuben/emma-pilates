@@ -35,7 +35,7 @@ describe("Staff SessionRow", () => {
       />,
     );
 
-    expect(screen.getByTestId("exception-pill")).toHaveStyle({ backgroundColor: "#FEF6F2" });
+    expect(screen.getByTestId("exception-pill")).toHaveStyle({ backgroundColor: "#FFFBFB" });
     expect(screen.getByText("Completa")).toBeOnTheScreen();
     expect(screen.queryByText("8 de 8")).toBeNull();
   });

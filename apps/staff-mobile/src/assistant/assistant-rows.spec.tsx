@@ -85,7 +85,7 @@ describe("Assistant rows", () => {
       .map((card) => within(card));
     expect(cards[0].getByText("6 de 12")).toBeOnTheScreen();
     expect(cards[0].queryByTestId("exception-pill")).toBeNull();
-    expect(cards[1].getByTestId("exception-pill")).toHaveStyle({ backgroundColor: "#FEF6F2" });
+    expect(cards[1].getByTestId("exception-pill")).toHaveStyle({ backgroundColor: "#FFFBFB" });
     expect(cards[1].getByText("Completa")).toBeOnTheScreen();
   });
 });

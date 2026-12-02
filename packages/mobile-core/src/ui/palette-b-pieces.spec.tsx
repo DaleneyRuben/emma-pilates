@@ -11,6 +11,7 @@ import {
   PersonAvatar,
   PhoneField,
   SeatPill,
+  StatePill,
 } from "../index";
 import { bolivia } from "../account/phone-number";
 import { textVariants } from "./type-scale";
@@ -49,14 +50,34 @@ describe("Chip", () => {
 });
 
 describe("ExceptionPill", () => {
-  it("says the exception in ink pastilla on 50", async () => {
+  // Redesign (lote 1): a state label is a small rounded rectangle, never a
+  // pill shape, so it does not look tappable (rule 18).
+  it("says the state in ink pastilla on a white label with an Arcilla rule", async () => {
     const screen = await render(<ExceptionPill>Por vencer</ExceptionPill>);
 
-    expect(screen.getByTestId("exception-pill")).toHaveStyle({ backgroundColor: "#FEF6F2" });
+    expect(screen.getByTestId("exception-pill")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#CDA697",
+      borderRadius: 8,
+      minHeight: 24,
+    });
     expect(screen.getByText("Por vencer")).toHaveStyle({
       ...textVariants.pastilla,
       color: "#93615D",
     });
+  });
+});
+
+describe("StatePill tones", () => {
+  it.each([
+    ["solid", "#93615D", "#FFFBFB"],
+    ["white", "#FFFBFB", "#93615D"],
+    ["danger", "#FFFBFB", "#A04640"],
+  ] as const)("draws the %s label", async (tone, ground, ink) => {
+    const screen = await render(<StatePill tone={tone}>1 lugar</StatePill>);
+
+    expect(screen.getByTestId("exception-pill")).toHaveStyle({ backgroundColor: ground });
+    expect(screen.getByText("1 lugar")).toHaveStyle({ color: ink });
   });
 });
 
