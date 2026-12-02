@@ -17,9 +17,10 @@ import { spacing, surfaces } from "../ui/tokens";
 
 const passwordSchema = z
   .object({
-    currentPassword: z.string().min(1),
+    // E20: an empty field says what to do in Spanish, never zod's default.
+    currentPassword: z.string().min(1, "Escribe tu contraseña actual."),
     newPassword: z.string().min(8, "Mínimo 8 caracteres."),
-    confirmPassword: z.string().min(1),
+    confirmPassword: z.string().min(1, "Repite la contraseña nueva."),
   })
   .refine((values) => values.newPassword === values.confirmPassword, {
     message: "Las contraseñas no coinciden.",
@@ -91,7 +92,7 @@ export function ChangePasswordScreen({ fetcher, onBack, onSaved }: ChangePasswor
               render={({ field }) => (
                 <FormField
                   autoCapitalize="none"
-                  error={currentPasswordError}
+                  error={currentPasswordError ?? errors.currentPassword?.message}
                   label="Contraseña actual"
                   onBlur={field.onBlur}
                   onChangeText={(value) => {
