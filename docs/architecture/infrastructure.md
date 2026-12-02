@@ -453,7 +453,10 @@ Values never go in the repository or a chat. «Mac» means the user's own
   resolves 1.6.7 (`GHSA-97r2-qh9m-474h`, `GHSA-wp97-x4hv-qvhp`,
   `GHSA-7rv5-mrxv-xcr9`). `node-forge` is held at `^1.4.2` because Expo's
   `^1.3.3` range left the lockfile on the vulnerable 1.4.0
-  (`GHSA-86w9-cpqp-85rv` and the advisories of 2026-10-31). `secrets` runs gitleaks
+  (`GHSA-86w9-cpqp-85rv` and the advisories of 2026-10-31). `cross-spawn` is
+  held at `^7.1.2` (`GHSA-ghv9-86vm-4v8m`, critical) and `ws` at `^7.5.14` /
+  `^8.23.1` per major (`GHSA-37g9-w4hg-h9qr`), both published 2026-12-01 against
+  transitive ranges (eslint, execa, React Native, jsdom). `secrets` runs gitleaks
   over the pull request's commits (or the pushed ones) with the allowlists in
   `.gitleaks.toml` (the Firebase client keys in `google-services.json`, the
   CI and test database URLs, S3Mock's fixed credentials, generated design
