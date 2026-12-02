@@ -12,6 +12,7 @@ import {
   surfaces,
   Text,
 } from "@pilates/mobile-core";
+import { classesIncluded } from "./plan-includes-copy";
 import { StyleSheet, View } from "react-native";
 
 import { formatBolivianos } from "./plan-format";
@@ -58,10 +59,7 @@ export function PlanIncludes({
   cancellationWindowMinutes: number | undefined;
   plan: PlanDto;
 }) {
-  const classes =
-    activeBranchCount !== undefined && activeBranchCount > 1
-      ? `${plan.classAllowance} clases presenciales en cualquier sucursal`
-      : `${plan.classAllowance} clases presenciales`;
+  const classes = classesIncluded(plan.classAllowance, activeBranchCount);
   return (
     <View>
       <SectionTitle>Qué incluye</SectionTitle>
