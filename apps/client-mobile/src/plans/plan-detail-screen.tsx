@@ -10,7 +10,6 @@ import {
 import {
   addCivilDays,
   boliviaCivilDate,
-  footerEdges,
   LoadingState,
   NextPlanStartChooser,
   NoticeRow,
@@ -32,6 +31,7 @@ import { randomUUID } from "expo-crypto";
 import { useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
+import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { PlanBreakdown, PlanHero, PlanIncludes } from "./plan-detail-parts";
 import { formatBolivianos } from "./plan-format";
@@ -73,6 +73,7 @@ const problemCode = (data: unknown): string | null =>
 
 export function PlanDetailScreen({ route }: { route: { params: { planId: string } } }) {
   const navigation = useNavigation<PlanDetailNavigation>();
+  const backLabel = useBackLabel();
   const fetcher = useClientFetcher();
   const queryClient = useQueryClient();
   const studioRules = useStudioRules(fetcher);
@@ -99,7 +100,7 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
     return (
       <Screen style={styles.screen}>
         <ScreenTopBar
-          backLabel="Elige tu plan"
+          backLabel={backLabel}
           fullBleed
           onBack={() => navigation.goBack()}
           title="Detalle del plan"
@@ -113,7 +114,7 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
     return (
       <Screen style={styles.screen}>
         <ScreenTopBar
-          backLabel="Elige tu plan"
+          backLabel={backLabel}
           fullBleed
           onBack={() => navigation.goBack()}
           title="Detalle del plan"
@@ -172,9 +173,9 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
   };
 
   return (
-    <Screen edges={footerEdges} style={styles.screen}>
+    <Screen style={styles.screen}>
       <ScreenTopBar
-        backLabel="Elige tu plan"
+        backLabel={backLabel}
         fullBleed
         onBack={() => navigation.goBack()}
         title={detail.name}
@@ -255,5 +256,5 @@ const styles = StyleSheet.create({
   content: { gap: spacing.sm, paddingBottom: spacing.lg },
   note: { textAlign: "center" },
   rule: { ...surfaces.card, paddingHorizontal: spacing.mdLg, paddingVertical: spacing.md },
-  screen: { gap: spacing.lg, paddingBottom: 0 },
+  screen: { gap: spacing.lg },
 });

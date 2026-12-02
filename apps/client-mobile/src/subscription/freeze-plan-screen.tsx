@@ -7,7 +7,6 @@ import {
   boliviaCivilDate,
   Calendar,
   colors,
-  footerEdges,
   FormErrorSummary,
   FormField,
   Glyph,
@@ -189,7 +188,7 @@ export function FreezePlanScreen() {
   ];
 
   return (
-    <Screen edges={footerEdges} style={styles.screen}>
+    <Screen style={styles.screen}>
       {header}
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {/* A tablet keeps the form in a centred 560 pt column. */}
@@ -322,7 +321,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   reasonText: { flex: 1 },
-  screen: { gap: spacing.lg, paddingBottom: 0 },
+  screen: { gap: spacing.lg },
   // Redesign C12j: the range, then its two facts on rosa 50 inside the white card.
   summary: {
     ...surfaces.card,

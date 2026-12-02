@@ -13,7 +13,7 @@ import { colors, shadows, spacing, surfaces } from "./tokens";
  * C01k): the band holds the line icon on a white disc and the
  * `titulo-pagina` title on the screen's one 16 pt edge; the line is a white
  * card; the buttons end the page (redesign, rule 27). The caller's `Screen`
- * keeps `footerEdges`. `testID` prefixes the disc, the icon and the footer.
+ * keeps the default edges. `testID` prefixes the disc, the icon and the footer.
  */
 export function StatusLayout({
   actions,

@@ -7,7 +7,6 @@ import {
 import {
   boliviaCivilDate,
   colors,
-  footerEdges,
   FormScrollView,
   FullScreenImage,
   illustrationAspect,
@@ -196,7 +195,7 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
         : ` · empieza el ${formatCivilDate(current.startsOn)}`;
 
   return (
-    <Screen edges={footerEdges} style={styles.screen}>
+    <Screen style={styles.screen}>
       {header}
       <FormScrollView contentContainerStyle={styles.content}>
         {/* Redesign C10: the amount is the screen's main card, the white plank on the right. */}
@@ -342,5 +341,5 @@ const styles = StyleSheet.create({
   },
   heroLine: { maxWidth: 214 },
   note: { textAlign: "center" },
-  screen: { gap: spacing.lg, paddingBottom: 0 },
+  screen: { gap: spacing.lg },
 });

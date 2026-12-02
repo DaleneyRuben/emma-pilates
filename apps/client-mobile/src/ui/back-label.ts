@@ -7,6 +7,7 @@ const screenNames: Record<string, string> = {
   Home: "Inicio",
   MyBookings: "Mis reservas",
   MyInvoices: "Mis facturas",
+  Notifications: "Notificaciones",
   PlanDetail: "Detalle del plan",
   Plans: "Elige tu plan",
   Profile: "Perfil",
