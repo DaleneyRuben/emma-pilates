@@ -54,7 +54,7 @@ describe("Recuperar contraseña (20, S18)", () => {
   it("goes back to Login from the header arrow", async () => {
     const screen = await requestLink(createApiMock());
 
-    await fireEvent.press(screen.getByRole("button", { name: "Volver" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Volver/ }));
 
     expect(screen.getByRole("button", { name: "Iniciar sesión" })).toBeOnTheScreen();
   });

@@ -75,7 +75,7 @@ export function AuthenticationScreen({
   teamAccess?: boolean;
   title?: string;
   /** The band's way back and title (20, S18, «Cambiar correo»). */
-  topBar?: { onBack: () => void; title: string };
+  topBar?: { backLabel?: string; onBack: () => void; title: string };
 }>) {
   // Follow-up 289: a Client tablet draws the page as Login A's sheet.
   const wide = useWideScreen();
@@ -130,7 +130,7 @@ export function AuthenticationScreen({
             </View>
           </ScreenHeader>
         ) : (
-          <ScreenHeader onBack={topBar.onBack} title={topBar.title}>
+          <ScreenHeader backLabel={topBar.backLabel} onBack={topBar.onBack} title={topBar.title}>
             {teamAccess ? <TeamAccessBadge start /> : null}
           </ScreenHeader>
         )}
@@ -141,7 +141,12 @@ export function AuthenticationScreen({
           </View>
         ) : null}
         <View
-          style={[bare ? styles.barePanel : styles.panel, outcomeInCard && styles.panelOutcome]}
+          // Redesign C01b, C20: a form's fields stand on the ground; an outcome
+          // page keeps its white card (lote 2).
+          style={[
+            bare || badge === undefined ? styles.barePanel : styles.panel,
+            outcomeInCard && styles.panelOutcome,
+          ]}
           testID={bare ? "authentication-bare" : "authentication-panel"}
         >
           {outcomeInCard ? <OutcomeDisc {...badge} surface="card" /> : null}

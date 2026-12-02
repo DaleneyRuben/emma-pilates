@@ -125,7 +125,7 @@ describe("Revisa tu correo (01)", () => {
         "El enlace deja de funcionar y el correo queda libre para registrarte de nuevo.",
       ),
     ).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Volver" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Volver/ }));
     expect(api.cancelRegistration).not.toHaveBeenCalled();
 
     await openOptions();

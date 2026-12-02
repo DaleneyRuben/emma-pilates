@@ -197,7 +197,7 @@ export function RegistrationScreen({
       revealEndWithKeyboard={referralOpen && codeFocused}
       // E2: the server's error and the wait notice sit above the fields.
       revealTopOn={error ?? (waitSeconds > 0 ? "wait" : null)}
-      topBar={{ onBack, title: "Crea tu cuenta" }}
+      topBar={{ backLabel: "Iniciar sesión", onBack, title: "Crea tu cuenta" }}
     >
       {error === null ? null : <FormAlert>{error}</FormAlert>}
       <FormErrorSummary fields={missing} title={reviewTitle} />

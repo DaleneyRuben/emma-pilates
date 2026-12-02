@@ -48,7 +48,7 @@ describe.each([
     const screen = await openRecovery(createApiMock(), staff);
 
     expectTopBar(screen, "Recuperar contraseña");
-    await fireEvent.press(screen.getByRole("button", { name: "Volver" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Volver/ }));
 
     expect(screen.getByRole("button", { name: "Iniciar sesión" })).toBeOnTheScreen();
   });
@@ -83,7 +83,7 @@ describe.each([
 
     expect(screen.getByText("Podrás pedirlo en 0:52.")).toBeOnTheScreen();
     expectTopBar(screen, "Recuperar contraseña");
-    await fireEvent.press(screen.getByRole("button", { name: "Volver" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Volver a Iniciar sesión" }));
     expect(screen.getByRole("button", { name: "Iniciar sesión" })).toBeOnTheScreen();
   });
 });
@@ -106,7 +106,7 @@ describe("Cambiar correo top bar (01)", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Cambiar correo" }));
 
     expectTopBar(screen, "Cambiar correo");
-    await fireEvent.press(screen.getAllByRole("button", { name: "Volver" })[0]);
+    await fireEvent.press(screen.getAllByRole("button", { name: /^Volver/ })[0]);
 
     expect(screen.getByText("Revisa tu correo")).toBeOnTheScreen();
   });

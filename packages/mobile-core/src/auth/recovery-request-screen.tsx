@@ -56,7 +56,7 @@ export function RecoveryRequestScreen({
     }
   }
 
-  const topBar = { onBack, title: "Recuperar contraseña" };
+  const topBar = { backLabel: "Iniciar sesión", onBack, title: "Recuperar contraseña" };
 
   if (sentTo !== null) {
     const back = (

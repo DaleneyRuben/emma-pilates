@@ -20,7 +20,7 @@ describe("Registration form summary", () => {
     expect(screen.getByRole("header", { name: "Crea tu cuenta" })).toBeOnTheScreen();
     expect(screen.queryByText("Emma Pilates Studio")).toBeNull();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Volver" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Volver/ }));
     expect(screen.getByRole("button", { name: "Regístrate" })).toBeOnTheScreen();
   });
 
