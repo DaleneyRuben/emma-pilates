@@ -179,7 +179,7 @@ const page = (o) => {
           : layout === 'center' ? h('div', 'display:flex;flex-direction:column;gap:14px;max-width:760px;width:100%', main)
             : h('div', 'display:flex;flex-direction:column;gap:14px', main, side)];
     const file = `${o.id}.dc.html`;
-    const hh = o.fixed ? 900 : HEIGHTS[file] || 1000;
+    const hh = o.laptopH || (o.fixed ? 900 : HEIGHTS[file] || 1000);
     out.push({ file, title: `${o.title} · laptop`, w: 1440, h: hh, section: o.section, lot: o.lot, covers: o.covers, replaces: o.replaces,
       html: laptopFrame({ group: o.group, page: o.page, role: o.role, branch: o.branch, bare: o.bare, body: o.bare ? R(o.main, ctx) : body, over: o.over && R(o.over, ctx) }, hh) });
   }
@@ -190,7 +190,7 @@ const page = (o) => {
     const body = o.bare ? R(o.phoneMain || o.main, ctx)
       : [tab !== false && !(ph && ph.back) && o.phoneBar !== false && phoneBar({ branch: o.branch === 'Todo el estudio' || (o.branch || '').startsWith('nota:') ? false : undefined }), ph && R(head(ph), ctx), (o.phoneTop || o.top) && R(o.phoneTop || o.top, ctx), R(o.phoneMain || [...(o.main || []), ...(o.side || [])], ctx)];
     const file = `${o.id}-cel.dc.html`;
-    const hh = o.fixed ? 844 : HEIGHTS[file] || 1400;
+    const hh = (o.phoneFixed ?? o.fixed) ? 844 : HEIGHTS[file] || 1400;
     out.push({ file, title: `${o.title} · celular`, w: 390, h: hh, section: o.section, lot: o.lot, covers: o.phoneCovers, replaces: o.phoneReplaces,
       html: phoneFrame({ tab: o.bare ? false : tab, role: o.role, body, over: o.over && R(o.over, ctx) }, hh) });
   }

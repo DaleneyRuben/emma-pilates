@@ -10,160 +10,6 @@
  },
  "pages": [],
  "boards": {
-  "RW-horario.dc.html": {
-   "x": 0,
-   "y": 9360,
-   "w": 1440,
-   "h": 1910,
-   "title": "Horario · Clases · semana"
-  },
-  "RW-horario-nutricion.dc.html": {
-   "x": 1520,
-   "y": 9360,
-   "w": 1440,
-   "h": 900,
-   "title": "Horario · Nutrición · evaluaciones de la semana"
-  },
-  "RW-horario-clase.dc.html": {
-   "x": 0,
-   "y": 11430,
-   "w": 1440,
-   "h": 900,
-   "title": "Horario · Panel de clase · Reservas"
-  },
-  "RW-horario-clase-editar.dc.html": {
-   "x": 1520,
-   "y": 11430,
-   "w": 1440,
-   "h": 1100,
-   "title": "Horario · Panel de clase · Editar (solo esta clase)"
-  },
-  "RW-horario-clase-serie.dc.html": {
-   "x": 3040,
-   "y": 11430,
-   "w": 1440,
-   "h": 1240,
-   "title": "Horario · Panel de clase · Serie semanal"
-  },
-  "RW-horario-reservar.dc.html": {
-   "x": 4560,
-   "y": 11430,
-   "w": 1440,
-   "h": 900,
-   "title": "Horario · Reservar a una clienta · búsqueda"
-  },
-  "RW-horario-nueva.dc.html": {
-   "x": 6080,
-   "y": 11430,
-   "w": 1440,
-   "h": 1100,
-   "title": "Horario · Nueva clase · una sola vez"
-  },
-  "RW-horario-nueva-semanal.dc.html": {
-   "x": 7600,
-   "y": 11430,
-   "w": 1440,
-   "h": 1200,
-   "title": "Horario · Nueva clase · cada semana"
-  },
-  "RW-horario-cancelar.dc.html": {
-   "x": 9120,
-   "y": 11430,
-   "w": 1440,
-   "h": 1100,
-   "title": "Horario · Cancelar esta clase"
-  },
-  "RW-horario-pausar.dc.html": {
-   "x": 10640,
-   "y": 11430,
-   "w": 1440,
-   "h": 1240,
-   "title": "Horario · Pausar la serie"
-  },
-  "RW-horario-terminar.dc.html": {
-   "x": 12160,
-   "y": 11430,
-   "w": 1440,
-   "h": 1240,
-   "title": "Horario · Terminar la serie"
-  },
-  "RW-horario-cancelada.dc.html": {
-   "x": 13680,
-   "y": 11430,
-   "w": 1440,
-   "h": 900,
-   "title": "Horario · Clase cancelada (solo lectura)"
-  },
-  "RW-horario-nueva-errores.dc.html": {
-   "x": 0,
-   "y": 12830,
-   "w": 1440,
-   "h": 1200,
-   "title": "Horario · Nueva clase · faltan datos"
-  },
-  "RW-horario-clase-llena.dc.html": {
-   "x": 1520,
-   "y": 12830,
-   "w": 1440,
-   "h": 1240,
-   "title": "Horario · Panel de clase · llena con lista de espera"
-  },
-  "RW-horario-reservar-confirmar.dc.html": {
-   "x": 3040,
-   "y": 12830,
-   "w": 1440,
-   "h": 900,
-   "title": "Horario · Reservar · confirmar y error"
-  },
-  "RW-horario-serie-pausada.dc.html": {
-   "x": 4560,
-   "y": 12830,
-   "w": 1440,
-   "h": 1440,
-   "title": "Horario · Panel de clase · serie en pausa"
-  },
-  "RW-horario-vacia.dc.html": {
-   "x": 6080,
-   "y": 12830,
-   "w": 1440,
-   "h": 1180,
-   "title": "Horario · Clases · semana sin clases"
-  },
-  "RW-horario-nutricion-vacia.dc.html": {
-   "x": 7600,
-   "y": 12830,
-   "w": 1440,
-   "h": 900,
-   "title": "Horario · Nutrición · semana sin evaluaciones"
-  },
-  "RW-horario-clase-420.dc.html": {
-   "x": 0,
-   "y": 14430,
-   "w": 420,
-   "h": 1180,
-   "title": "Horario · Panel de clase · 420 px"
-  },
-  "RW-horario-420.dc.html": {
-   "x": 500,
-   "y": 14430,
-   "w": 420,
-   "h": 1180,
-   "title": "Horario · Clases · 420 px"
-  },
-  "RW-horario-nutricion-420.dc.html": {
-   "x": 1000,
-   "y": 14430,
-   "w": 420,
-   "h": 1000,
-   "title": "Horario · Nutrición · 420 px"
-  },
-  "RW-horario-nutricion-vacia-420.dc.html": {
-   "x": 1500,
-   "y": 14430,
-   "w": 420,
-   "h": 1000,
-   "title": "Horario · Nutrición · sin evaluaciones · 420 px"
-  },
   "RW-clientas.dc.html": {
    "x": 0,
    "y": 16070,
@@ -2753,31 +2599,926 @@
    "w": 390,
    "h": 1363,
    "title": "Inicio · sin sucursal elegida · celular"
+  },
+  "RW-horario.dc.html": {
+   "x": 0,
+   "y": 90288,
+   "w": 1440,
+   "h": 1022,
+   "title": "Horario · semana · laptop"
+  },
+  "RW-horario-cel.dc.html": {
+   "x": 1520,
+   "y": 90288,
+   "w": 390,
+   "h": 1062,
+   "title": "Horario · semana · celular"
+  },
+  "RW-horario-desplegado.dc.html": {
+   "x": 2070,
+   "y": 90288,
+   "w": 1440,
+   "h": 1482,
+   "title": "Horario · semana con las horas sin clases abiertas · laptop"
+  },
+  "RW-horario-desplegado-cel.dc.html": {
+   "x": 3590,
+   "y": 90288,
+   "w": 390,
+   "h": 1062,
+   "title": "Horario · semana con las horas sin clases abiertas · celular"
+  },
+  "RW-horario-canceladas.dc.html": {
+   "x": 4140,
+   "y": 90288,
+   "w": 1440,
+   "h": 1022,
+   "title": "Horario · semana con llenas en espera y canceladas · laptop"
+  },
+  "RW-horario-canceladas-cel.dc.html": {
+   "x": 5660,
+   "y": 90288,
+   "w": 390,
+   "h": 1026,
+   "title": "Horario · semana con llenas en espera y canceladas · celular"
+  },
+  "RW-horario-vacia.dc.html": {
+   "x": 6210,
+   "y": 90288,
+   "w": 1440,
+   "h": 917,
+   "title": "Horario · semana sin clases · laptop"
+  },
+  "RW-horario-vacia-cel.dc.html": {
+   "x": 7730,
+   "y": 90288,
+   "w": 390,
+   "h": 910,
+   "title": "Horario · semana sin clases · celular"
+  },
+  "RW-horario-dia-sin-clases-cel.dc.html": {
+   "x": 8280,
+   "y": 90288,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · día sin clases (celular) · celular"
+  },
+  "RW-horario-error.dc.html": {
+   "x": 0,
+   "y": 91970,
+   "w": 1440,
+   "h": 900,
+   "title": "Horario · error de carga · laptop"
+  },
+  "RW-horario-error-cel.dc.html": {
+   "x": 1520,
+   "y": 91970,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · error de carga · celular"
+  },
+  "RW-horario-sin-sucursales.dc.html": {
+   "x": 2070,
+   "y": 91970,
+   "w": 1440,
+   "h": 900,
+   "title": "Horario · sin sucursales activas · laptop"
+  },
+  "RW-horario-sin-sucursales-cel.dc.html": {
+   "x": 3590,
+   "y": 91970,
+   "w": 390,
+   "h": 867,
+   "title": "Horario · sin sucursales activas · celular"
+  },
+  "RW-horario-recortada.dc.html": {
+   "x": 4140,
+   "y": 91970,
+   "w": 1440,
+   "h": 1082,
+   "title": "Horario · semana recortada al límite · laptop"
+  },
+  "RW-horario-recortada-cel.dc.html": {
+   "x": 5660,
+   "y": 91970,
+   "w": 390,
+   "h": 1134,
+   "title": "Horario · semana recortada al límite · celular"
+  },
+  "RW-horario-aviso-creada.dc.html": {
+   "x": 6210,
+   "y": 91970,
+   "w": 1440,
+   "h": 900,
+   "title": "Horario · aviso · clase creada · laptop"
+  },
+  "RW-horario-aviso-creada-cel.dc.html": {
+   "x": 7730,
+   "y": 91970,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · aviso · clase creada · celular"
+  },
+  "RW-horario-aviso-serie-creada.dc.html": {
+   "x": 0,
+   "y": 93304,
+   "w": 1440,
+   "h": 900,
+   "title": "Horario · aviso · serie creada · laptop"
+  },
+  "RW-horario-aviso-serie-creada-cel.dc.html": {
+   "x": 1520,
+   "y": 93304,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · aviso · serie creada · celular"
+  },
+  "RW-horario-aviso-editada.dc.html": {
+   "x": 2070,
+   "y": 93304,
+   "w": 1440,
+   "h": 900,
+   "title": "Horario · aviso · clase actualizada · laptop"
+  },
+  "RW-horario-aviso-editada-cel.dc.html": {
+   "x": 3590,
+   "y": 93304,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · aviso · clase actualizada · celular"
+  },
+  "RW-horario-aviso-serie-cambiada.dc.html": {
+   "x": 4140,
+   "y": 93304,
+   "w": 1440,
+   "h": 900,
+   "title": "Horario · aviso · serie actualizada · laptop"
+  },
+  "RW-horario-aviso-serie-cambiada-cel.dc.html": {
+   "x": 5660,
+   "y": 93304,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · aviso · serie actualizada · celular"
+  },
+  "RW-horario-aviso-serie-terminada.dc.html": {
+   "x": 6210,
+   "y": 93304,
+   "w": 1440,
+   "h": 900,
+   "title": "Horario · aviso · serie terminada · laptop"
+  },
+  "RW-horario-aviso-serie-terminada-cel.dc.html": {
+   "x": 7730,
+   "y": 93304,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · aviso · serie terminada · celular"
+  },
+  "RW-horario-aviso-cancelada.dc.html": {
+   "x": 0,
+   "y": 94404,
+   "w": 1440,
+   "h": 900,
+   "title": "Horario · aviso · clase cancelada · laptop"
+  },
+  "RW-horario-aviso-cancelada-cel.dc.html": {
+   "x": 1520,
+   "y": 94404,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · aviso · clase cancelada · celular"
+  },
+  "RW-horario-aviso-pausada.dc.html": {
+   "x": 2070,
+   "y": 94404,
+   "w": 1440,
+   "h": 900,
+   "title": "Horario · aviso · serie en pausa · laptop"
+  },
+  "RW-horario-aviso-pausada-cel.dc.html": {
+   "x": 3590,
+   "y": 94404,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · aviso · serie en pausa · celular"
+  },
+  "RW-horario-aviso-reanudada.dc.html": {
+   "x": 4140,
+   "y": 94404,
+   "w": 1440,
+   "h": 900,
+   "title": "Horario · aviso · serie reanudada · laptop"
+  },
+  "RW-horario-aviso-reanudada-cel.dc.html": {
+   "x": 5660,
+   "y": 94404,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · aviso · serie reanudada · celular"
+  },
+  "RW-horario-clase.dc.html": {
+   "x": 6210,
+   "y": 94404,
+   "w": 1440,
+   "h": 1022,
+   "title": "Horario · clase sin reservas · laptop"
+  },
+  "RW-horario-clase-cel.dc.html": {
+   "x": 7730,
+   "y": 94404,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · clase sin reservas · celular"
+  },
+  "RW-horario-clase-llena.dc.html": {
+   "x": 0,
+   "y": 95626,
+   "w": 1440,
+   "h": 1438,
+   "title": "Horario · clase llena con lista de espera · laptop"
+  },
+  "RW-horario-clase-llena-cel.dc.html": {
+   "x": 1520,
+   "y": 95626,
+   "w": 390,
+   "h": 1144,
+   "title": "Horario · clase llena con lista de espera · celular"
+  },
+  "RW-horario-quitar.dc.html": {
+   "x": 2070,
+   "y": 95626,
+   "w": 1440,
+   "h": 900,
+   "title": "Horario · quitar una reserva · laptop"
+  },
+  "RW-horario-quitar-cel.dc.html": {
+   "x": 3590,
+   "y": 95626,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · quitar una reserva · celular"
+  },
+  "RW-horario-quitar-rechazado.dc.html": {
+   "x": 4140,
+   "y": 95626,
+   "w": 1440,
+   "h": 1511,
+   "title": "Horario · quitar rechazado · laptop"
+  },
+  "RW-horario-quitar-rechazado-cel.dc.html": {
+   "x": 5660,
+   "y": 95626,
+   "w": 390,
+   "h": 1235,
+   "title": "Horario · quitar rechazado · celular"
+  },
+  "RW-horario-quitar-fallo.dc.html": {
+   "x": 6210,
+   "y": 95626,
+   "w": 1440,
+   "h": 1511,
+   "title": "Horario · quitar · no se pudo · laptop"
+  },
+  "RW-horario-quitar-fallo-cel.dc.html": {
+   "x": 7730,
+   "y": 95626,
+   "w": 390,
+   "h": 1215,
+   "title": "Horario · quitar · no se pudo · celular"
+  },
+  "RW-horario-quitada.dc.html": {
+   "x": 0,
+   "y": 97337,
+   "w": 1440,
+   "h": 900,
+   "title": "Horario · aviso tras quitar · laptop"
+  },
+  "RW-horario-quitada-cel.dc.html": {
+   "x": 1520,
+   "y": 97337,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · aviso tras quitar · celular"
+  },
+  "RW-horario-reservada.dc.html": {
+   "x": 2070,
+   "y": 97337,
+   "w": 1440,
+   "h": 900,
+   "title": "Horario · aviso tras reservar · laptop"
+  },
+  "RW-horario-reservada-cel.dc.html": {
+   "x": 3590,
+   "y": 97337,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · aviso tras reservar · celular"
+  },
+  "RW-horario-clase-pasada.dc.html": {
+   "x": 4140,
+   "y": 97337,
+   "w": 1440,
+   "h": 1104,
+   "title": "Horario · clase pasada (solo lectura) · laptop"
+  },
+  "RW-horario-clase-pasada-cel.dc.html": {
+   "x": 5660,
+   "y": 97337,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · clase pasada (solo lectura) · celular"
+  },
+  "RW-horario-reservas-error.dc.html": {
+   "x": 6210,
+   "y": 97337,
+   "w": 1440,
+   "h": 1022,
+   "title": "Horario · reservas · error de carga · laptop"
+  },
+  "RW-horario-reservas-error-cel.dc.html": {
+   "x": 7730,
+   "y": 97337,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · reservas · error de carga · celular"
+  },
+  "RW-horario-clase-editar.dc.html": {
+   "x": 0,
+   "y": 98641,
+   "w": 1440,
+   "h": 1380,
+   "title": "Horario · editar solo esta clase · laptop"
+  },
+  "RW-horario-clase-editar-cel.dc.html": {
+   "x": 1520,
+   "y": 98641,
+   "w": 390,
+   "h": 1084,
+   "title": "Horario · editar solo esta clase · celular"
+  },
+  "RW-horario-editar-errores.dc.html": {
+   "x": 2070,
+   "y": 98641,
+   "w": 1440,
+   "h": 1427,
+   "title": "Horario · editar · errores · laptop"
+  },
+  "RW-horario-editar-errores-cel.dc.html": {
+   "x": 3590,
+   "y": 98641,
+   "w": 390,
+   "h": 1131,
+   "title": "Horario · editar · errores · celular"
+  },
+  "RW-horario-editar-choque.dc.html": {
+   "x": 4140,
+   "y": 98641,
+   "w": 1440,
+   "h": 1474,
+   "title": "Horario · editar · choque y capacidad · laptop"
+  },
+  "RW-horario-editar-choque-cel.dc.html": {
+   "x": 5660,
+   "y": 98641,
+   "w": 390,
+   "h": 1178,
+   "title": "Horario · editar · choque y capacidad · celular"
+  },
+  "RW-horario-editar-rechazado.dc.html": {
+   "x": 6210,
+   "y": 98641,
+   "w": 1440,
+   "h": 1453,
+   "title": "Horario · editar · la clase ya no se puede cambiar · laptop"
+  },
+  "RW-horario-editar-rechazado-cel.dc.html": {
+   "x": 7730,
+   "y": 98641,
+   "w": 390,
+   "h": 1155,
+   "title": "Horario · editar · la clase ya no se puede cambiar · celular"
+  },
+  "RW-horario-editar-fallo.dc.html": {
+   "x": 0,
+   "y": 100315,
+   "w": 1440,
+   "h": 1434,
+   "title": "Horario · editar · no se pudo guardar · laptop"
+  },
+  "RW-horario-editar-fallo-cel.dc.html": {
+   "x": 1520,
+   "y": 100315,
+   "w": 390,
+   "h": 1136,
+   "title": "Horario · editar · no se pudo guardar · celular"
+  },
+  "RW-horario-editar-inactiva.dc.html": {
+   "x": 2070,
+   "y": 100315,
+   "w": 1440,
+   "h": 1421,
+   "title": "Horario · editar · instructora que ya no está en la sucursal · laptop"
+  },
+  "RW-horario-editar-inactiva-cel.dc.html": {
+   "x": 3590,
+   "y": 100315,
+   "w": 390,
+   "h": 1125,
+   "title": "Horario · editar · instructora que ya no está en la sucursal · celular"
+  },
+  "RW-horario-cancelar-rechazado.dc.html": {
+   "x": 4140,
+   "y": 100315,
+   "w": 1440,
+   "h": 1453,
+   "title": "Horario · cancelar rechazado · laptop"
+  },
+  "RW-horario-cancelar-rechazado-cel.dc.html": {
+   "x": 5660,
+   "y": 100315,
+   "w": 390,
+   "h": 1155,
+   "title": "Horario · cancelar rechazado · celular"
+  },
+  "RW-horario-cancelar.dc.html": {
+   "x": 6210,
+   "y": 100315,
+   "w": 1440,
+   "h": 900,
+   "title": "Horario · cancelar esta clase sin reservas · laptop"
+  },
+  "RW-horario-cancelar-cel.dc.html": {
+   "x": 7730,
+   "y": 100315,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · cancelar esta clase sin reservas · celular"
+  },
+  "RW-horario-cancelar-con-reservas.dc.html": {
+   "x": 0,
+   "y": 101968,
+   "w": 1440,
+   "h": 900,
+   "title": "Horario · cancelar con reservas y lista de espera · laptop"
+  },
+  "RW-horario-cancelar-con-reservas-cel.dc.html": {
+   "x": 1520,
+   "y": 101968,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · cancelar con reservas y lista de espera · celular"
+  },
+  "RW-horario-clase-serie.dc.html": {
+   "x": 2070,
+   "y": 101968,
+   "w": 1440,
+   "h": 1531,
+   "title": "Horario · serie semanal · laptop"
+  },
+  "RW-horario-clase-serie-cel.dc.html": {
+   "x": 3590,
+   "y": 101968,
+   "w": 390,
+   "h": 1311,
+   "title": "Horario · serie semanal · celular"
+  },
+  "RW-horario-serie-errores.dc.html": {
+   "x": 4140,
+   "y": 101968,
+   "w": 1440,
+   "h": 1520,
+   "title": "Horario · serie · errores de fecha y día · laptop"
+  },
+  "RW-horario-serie-errores-cel.dc.html": {
+   "x": 5660,
+   "y": 101968,
+   "w": 390,
+   "h": 1299,
+   "title": "Horario · serie · errores de fecha y día · celular"
+  },
+  "RW-horario-serie-errores-datos.dc.html": {
+   "x": 6210,
+   "y": 101968,
+   "w": 1440,
+   "h": 1602,
+   "title": "Horario · serie · errores de datos · laptop"
+  },
+  "RW-horario-serie-errores-datos-cel.dc.html": {
+   "x": 7730,
+   "y": 101968,
+   "w": 390,
+   "h": 1362,
+   "title": "Horario · serie · errores de datos · celular"
+  },
+  "RW-horario-serie-rechazada.dc.html": {
+   "x": 0,
+   "y": 103770,
+   "w": 1440,
+   "h": 1604,
+   "title": "Horario · serie · cambio rechazado · laptop"
+  },
+  "RW-horario-serie-rechazada-cel.dc.html": {
+   "x": 1520,
+   "y": 103770,
+   "w": 390,
+   "h": 1382,
+   "title": "Horario · serie · cambio rechazado · celular"
+  },
+  "RW-horario-serie-no-vigente.dc.html": {
+   "x": 2070,
+   "y": 103770,
+   "w": 1440,
+   "h": 1022,
+   "title": "Horario · serie ya no vigente · laptop"
+  },
+  "RW-horario-serie-no-vigente-cel.dc.html": {
+   "x": 3590,
+   "y": 103770,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · serie ya no vigente · celular"
+  },
+  "RW-horario-serie-pausada.dc.html": {
+   "x": 4140,
+   "y": 103770,
+   "w": 1440,
+   "h": 1585,
+   "title": "Horario · serie en pausa · laptop"
+  },
+  "RW-horario-serie-pausada-cel.dc.html": {
+   "x": 5660,
+   "y": 103770,
+   "w": 390,
+   "h": 1403,
+   "title": "Horario · serie en pausa · celular"
+  },
+  "RW-horario-pausar.dc.html": {
+   "x": 6210,
+   "y": 103770,
+   "w": 1440,
+   "h": 900,
+   "title": "Horario · pausar la serie · laptop"
+  },
+  "RW-horario-pausar-cel.dc.html": {
+   "x": 7730,
+   "y": 103770,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · pausar la serie · celular"
+  },
+  "RW-horario-terminar.dc.html": {
+   "x": 0,
+   "y": 105574,
+   "w": 1440,
+   "h": 900,
+   "title": "Horario · terminar la serie · laptop"
+  },
+  "RW-horario-terminar-cel.dc.html": {
+   "x": 1520,
+   "y": 105574,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · terminar la serie · celular"
+  },
+  "RW-horario-reservar.dc.html": {
+   "x": 2070,
+   "y": 105574,
+   "w": 1440,
+   "h": 1022,
+   "title": "Horario · reservar a una clienta · búsqueda · laptop"
+  },
+  "RW-horario-reservar-cel.dc.html": {
+   "x": 3590,
+   "y": 105574,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · reservar a una clienta · búsqueda · celular"
+  },
+  "RW-horario-reservar-buscando.dc.html": {
+   "x": 4140,
+   "y": 105574,
+   "w": 1440,
+   "h": 1022,
+   "title": "Horario · reservar a una clienta · buscando · laptop"
+  },
+  "RW-horario-reservar-buscando-cel.dc.html": {
+   "x": 5660,
+   "y": 105574,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · reservar a una clienta · buscando · celular"
+  },
+  "RW-horario-reservar-sin-resultados.dc.html": {
+   "x": 6210,
+   "y": 105574,
+   "w": 1440,
+   "h": 1022,
+   "title": "Horario · reservar a una clienta · sin resultados · laptop"
+  },
+  "RW-horario-reservar-sin-resultados-cel.dc.html": {
+   "x": 7730,
+   "y": 105574,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · reservar a una clienta · sin resultados · celular"
+  },
+  "RW-horario-reservar-error.dc.html": {
+   "x": 0,
+   "y": 106796,
+   "w": 1440,
+   "h": 1022,
+   "title": "Horario · reservar a una clienta · error de búsqueda · laptop"
+  },
+  "RW-horario-reservar-error-cel.dc.html": {
+   "x": 1520,
+   "y": 106796,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · reservar a una clienta · error de búsqueda · celular"
+  },
+  "RW-horario-reservar-confirmar.dc.html": {
+   "x": 2070,
+   "y": 106796,
+   "w": 1440,
+   "h": 1022,
+   "title": "Horario · reservar a una clienta · confirmar y error · laptop"
+  },
+  "RW-horario-reservar-confirmar-cel.dc.html": {
+   "x": 3590,
+   "y": 106796,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · reservar a una clienta · confirmar y error · celular"
+  },
+  "RW-horario-reservar-rechazada.dc.html": {
+   "x": 4140,
+   "y": 106796,
+   "w": 1440,
+   "h": 1022,
+   "title": "Horario · reservar a una clienta · reserva rechazada · laptop"
+  },
+  "RW-horario-reservar-rechazada-cel.dc.html": {
+   "x": 5660,
+   "y": 106796,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · reservar a una clienta · reserva rechazada · celular"
+  },
+  "RW-horario-reservar-rechazada-otra.dc.html": {
+   "x": 6210,
+   "y": 106796,
+   "w": 1440,
+   "h": 1022,
+   "title": "Horario · reservar a una clienta · reserva rechazada · otra clase a esa hora · laptop"
+  },
+  "RW-horario-reservar-rechazada-otra-cel.dc.html": {
+   "x": 7730,
+   "y": 106796,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · reservar a una clienta · reserva rechazada · otra clase a esa hora · celular"
+  },
+  "RW-horario-lista-espera.dc.html": {
+   "x": 0,
+   "y": 108018,
+   "w": 1440,
+   "h": 1022,
+   "title": "Horario · reservar a una clienta · agregar a la lista de espera · laptop"
+  },
+  "RW-horario-lista-espera-cel.dc.html": {
+   "x": 1520,
+   "y": 108018,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · reservar a una clienta · agregar a la lista de espera · celular"
+  },
+  "RW-horario-cancelada.dc.html": {
+   "x": 2070,
+   "y": 108018,
+   "w": 1440,
+   "h": 1022,
+   "title": "Horario · clase cancelada · mínimo no alcanzado · laptop"
+  },
+  "RW-horario-cancelada-cel.dc.html": {
+   "x": 3590,
+   "y": 108018,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · clase cancelada · mínimo no alcanzado · celular"
+  },
+  "RW-horario-cancelada-estudio.dc.html": {
+   "x": 4140,
+   "y": 108018,
+   "w": 1440,
+   "h": 1022,
+   "title": "Horario · clase cancelada · por el estudio · laptop"
+  },
+  "RW-horario-cancelada-estudio-cel.dc.html": {
+   "x": 5660,
+   "y": 108018,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · clase cancelada · por el estudio · celular"
+  },
+  "RW-horario-cancelada-pausa.dc.html": {
+   "x": 6210,
+   "y": 108018,
+   "w": 1440,
+   "h": 1022,
+   "title": "Horario · clase cancelada · serie en pausa · laptop"
+  },
+  "RW-horario-cancelada-pausa-cel.dc.html": {
+   "x": 7730,
+   "y": 108018,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · clase cancelada · serie en pausa · celular"
+  },
+  "RW-horario-nueva.dc.html": {
+   "x": 0,
+   "y": 109240,
+   "w": 1440,
+   "h": 1240,
+   "title": "Horario · nueva clase · una sola vez · laptop"
+  },
+  "RW-horario-nueva-cel.dc.html": {
+   "x": 1520,
+   "y": 109240,
+   "w": 390,
+   "h": 847,
+   "title": "Horario · nueva clase · una sola vez · celular"
+  },
+  "RW-horario-nueva-semanal.dc.html": {
+   "x": 2070,
+   "y": 109240,
+   "w": 1440,
+   "h": 1240,
+   "title": "Horario · nueva clase · cada semana · laptop"
+  },
+  "RW-horario-nueva-semanal-cel.dc.html": {
+   "x": 3590,
+   "y": 109240,
+   "w": 390,
+   "h": 1196,
+   "title": "Horario · nueva clase · cada semana · celular"
+  },
+  "RW-horario-nueva-errores.dc.html": {
+   "x": 4140,
+   "y": 109240,
+   "w": 1440,
+   "h": 1240,
+   "title": "Horario · nueva clase · faltan datos · laptop"
+  },
+  "RW-horario-nueva-errores-cel.dc.html": {
+   "x": 5660,
+   "y": 109240,
+   "w": 390,
+   "h": 993,
+   "title": "Horario · nueva clase · faltan datos · celular"
+  },
+  "RW-horario-nueva-valores.dc.html": {
+   "x": 6210,
+   "y": 109240,
+   "w": 1440,
+   "h": 1240,
+   "title": "Horario · nueva clase · valores no válidos · laptop"
+  },
+  "RW-horario-nueva-valores-cel.dc.html": {
+   "x": 7730,
+   "y": 109240,
+   "w": 390,
+   "h": 894,
+   "title": "Horario · nueva clase · valores no válidos · celular"
+  },
+  "RW-horario-nueva-semanal-valores.dc.html": {
+   "x": 0,
+   "y": 110680,
+   "w": 1440,
+   "h": 1240,
+   "title": "Horario · nueva clase · cada semana · fecha de fin no válida · laptop"
+  },
+  "RW-horario-nueva-semanal-valores-cel.dc.html": {
+   "x": 1520,
+   "y": 110680,
+   "w": 390,
+   "h": 1202,
+   "title": "Horario · nueva clase · cada semana · fecha de fin no válida · celular"
+  },
+  "RW-horario-nueva-repetidos.dc.html": {
+   "x": 2070,
+   "y": 110680,
+   "w": 1440,
+   "h": 1240,
+   "title": "Horario · nueva clase · días repetidos o cruzados · laptop"
+  },
+  "RW-horario-nueva-repetidos-cel.dc.html": {
+   "x": 3590,
+   "y": 110680,
+   "w": 390,
+   "h": 1382,
+   "title": "Horario · nueva clase · días repetidos o cruzados · celular"
+  },
+  "RW-horario-nueva-inactivo.dc.html": {
+   "x": 4140,
+   "y": 110680,
+   "w": 1440,
+   "h": 1240,
+   "title": "Horario · nueva clase · tipo de clase inactivo · laptop"
+  },
+  "RW-horario-nueva-inactivo-cel.dc.html": {
+   "x": 5660,
+   "y": 110680,
+   "w": 390,
+   "h": 942,
+   "title": "Horario · nueva clase · tipo de clase inactivo · celular"
+  },
+  "RW-horario-nutricion.dc.html": {
+   "x": 6210,
+   "y": 110680,
+   "w": 1440,
+   "h": 900,
+   "title": "Horario · Nutrición · evaluaciones de la semana · laptop"
+  },
+  "RW-horario-nutricion-cel.dc.html": {
+   "x": 7730,
+   "y": 110680,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · Nutrición · evaluaciones de la semana · celular"
+  },
+  "RW-horario-nutricion-vacia.dc.html": {
+   "x": 0,
+   "y": 112262,
+   "w": 1440,
+   "h": 900,
+   "title": "Horario · Nutrición · semana sin evaluaciones · laptop"
+  },
+  "RW-horario-nutricion-vacia-cel.dc.html": {
+   "x": 1520,
+   "y": 112262,
+   "w": 390,
+   "h": 882,
+   "title": "Horario · Nutrición · semana sin evaluaciones · celular"
+  },
+  "RW-horario-nutricion-sin-agenda.dc.html": {
+   "x": 2070,
+   "y": 112262,
+   "w": 1440,
+   "h": 900,
+   "title": "Horario · Nutrición · ninguna evaluación agendada · laptop"
+  },
+  "RW-horario-nutricion-sin-agenda-cel.dc.html": {
+   "x": 3590,
+   "y": 112262,
+   "w": 390,
+   "h": 862,
+   "title": "Horario · Nutrición · ninguna evaluación agendada · celular"
+  },
+  "RW-horario-nutricion-filtro.dc.html": {
+   "x": 4140,
+   "y": 112262,
+   "w": 1440,
+   "h": 900,
+   "title": "Horario · Nutrición · filtro sin evaluaciones · laptop"
+  },
+  "RW-horario-nutricion-filtro-cel.dc.html": {
+   "x": 5660,
+   "y": 112262,
+   "w": 390,
+   "h": 884,
+   "title": "Horario · Nutrición · filtro sin evaluaciones · celular"
+  },
+  "RW-horario-nutricion-error.dc.html": {
+   "x": 6210,
+   "y": 112262,
+   "w": 1440,
+   "h": 900,
+   "title": "Horario · Nutrición · error de carga · laptop"
+  },
+  "RW-horario-nutricion-error-cel.dc.html": {
+   "x": 7730,
+   "y": 112262,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · Nutrición · error de carga · celular"
+  },
+  "RW-horario-nutricion-sin-sucursales.dc.html": {
+   "x": 0,
+   "y": 113362,
+   "w": 1440,
+   "h": 900,
+   "title": "Horario · Nutrición · sin sucursales activas · laptop"
+  },
+  "RW-horario-nutricion-sin-sucursales-cel.dc.html": {
+   "x": 1520,
+   "y": 113362,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · Nutrición · sin sucursales activas · celular"
   }
  },
  "order": [
-  "RW-horario.dc.html",
-  "RW-horario-nutricion.dc.html",
-  "RW-horario-clase.dc.html",
-  "RW-horario-clase-editar.dc.html",
-  "RW-horario-clase-serie.dc.html",
-  "RW-horario-reservar.dc.html",
-  "RW-horario-nueva.dc.html",
-  "RW-horario-nueva-semanal.dc.html",
-  "RW-horario-cancelar.dc.html",
-  "RW-horario-pausar.dc.html",
-  "RW-horario-terminar.dc.html",
-  "RW-horario-cancelada.dc.html",
-  "RW-horario-nueva-errores.dc.html",
-  "RW-horario-clase-llena.dc.html",
-  "RW-horario-reservar-confirmar.dc.html",
-  "RW-horario-serie-pausada.dc.html",
-  "RW-horario-vacia.dc.html",
-  "RW-horario-nutricion-vacia.dc.html",
-  "RW-horario-clase-420.dc.html",
-  "RW-horario-420.dc.html",
-  "RW-horario-nutricion-420.dc.html",
-  "RW-horario-nutricion-vacia-420.dc.html",
   "RW-clientas.dc.html",
   "RW-clientas-contactar.dc.html",
   "RW-clientas-congelamientos.dc.html",
@@ -3147,7 +3888,138 @@
   "RW-inicio-recomendaciones-cargando.dc.html",
   "RW-inicio-recomendaciones-cargando-cel.dc.html",
   "RW-inicio-sin-sucursal.dc.html",
-  "RW-inicio-sin-sucursal-cel.dc.html"
+  "RW-inicio-sin-sucursal-cel.dc.html",
+  "RW-horario.dc.html",
+  "RW-horario-cel.dc.html",
+  "RW-horario-desplegado.dc.html",
+  "RW-horario-desplegado-cel.dc.html",
+  "RW-horario-canceladas.dc.html",
+  "RW-horario-canceladas-cel.dc.html",
+  "RW-horario-vacia.dc.html",
+  "RW-horario-vacia-cel.dc.html",
+  "RW-horario-dia-sin-clases-cel.dc.html",
+  "RW-horario-error.dc.html",
+  "RW-horario-error-cel.dc.html",
+  "RW-horario-sin-sucursales.dc.html",
+  "RW-horario-sin-sucursales-cel.dc.html",
+  "RW-horario-recortada.dc.html",
+  "RW-horario-recortada-cel.dc.html",
+  "RW-horario-aviso-creada.dc.html",
+  "RW-horario-aviso-creada-cel.dc.html",
+  "RW-horario-aviso-serie-creada.dc.html",
+  "RW-horario-aviso-serie-creada-cel.dc.html",
+  "RW-horario-aviso-editada.dc.html",
+  "RW-horario-aviso-editada-cel.dc.html",
+  "RW-horario-aviso-serie-cambiada.dc.html",
+  "RW-horario-aviso-serie-cambiada-cel.dc.html",
+  "RW-horario-aviso-serie-terminada.dc.html",
+  "RW-horario-aviso-serie-terminada-cel.dc.html",
+  "RW-horario-aviso-cancelada.dc.html",
+  "RW-horario-aviso-cancelada-cel.dc.html",
+  "RW-horario-aviso-pausada.dc.html",
+  "RW-horario-aviso-pausada-cel.dc.html",
+  "RW-horario-aviso-reanudada.dc.html",
+  "RW-horario-aviso-reanudada-cel.dc.html",
+  "RW-horario-clase.dc.html",
+  "RW-horario-clase-cel.dc.html",
+  "RW-horario-clase-llena.dc.html",
+  "RW-horario-clase-llena-cel.dc.html",
+  "RW-horario-quitar.dc.html",
+  "RW-horario-quitar-cel.dc.html",
+  "RW-horario-quitar-rechazado.dc.html",
+  "RW-horario-quitar-rechazado-cel.dc.html",
+  "RW-horario-quitar-fallo.dc.html",
+  "RW-horario-quitar-fallo-cel.dc.html",
+  "RW-horario-quitada.dc.html",
+  "RW-horario-quitada-cel.dc.html",
+  "RW-horario-reservada.dc.html",
+  "RW-horario-reservada-cel.dc.html",
+  "RW-horario-clase-pasada.dc.html",
+  "RW-horario-clase-pasada-cel.dc.html",
+  "RW-horario-reservas-error.dc.html",
+  "RW-horario-reservas-error-cel.dc.html",
+  "RW-horario-clase-editar.dc.html",
+  "RW-horario-clase-editar-cel.dc.html",
+  "RW-horario-editar-errores.dc.html",
+  "RW-horario-editar-errores-cel.dc.html",
+  "RW-horario-editar-choque.dc.html",
+  "RW-horario-editar-choque-cel.dc.html",
+  "RW-horario-editar-rechazado.dc.html",
+  "RW-horario-editar-rechazado-cel.dc.html",
+  "RW-horario-editar-fallo.dc.html",
+  "RW-horario-editar-fallo-cel.dc.html",
+  "RW-horario-editar-inactiva.dc.html",
+  "RW-horario-editar-inactiva-cel.dc.html",
+  "RW-horario-cancelar-rechazado.dc.html",
+  "RW-horario-cancelar-rechazado-cel.dc.html",
+  "RW-horario-cancelar.dc.html",
+  "RW-horario-cancelar-cel.dc.html",
+  "RW-horario-cancelar-con-reservas.dc.html",
+  "RW-horario-cancelar-con-reservas-cel.dc.html",
+  "RW-horario-clase-serie.dc.html",
+  "RW-horario-clase-serie-cel.dc.html",
+  "RW-horario-serie-errores.dc.html",
+  "RW-horario-serie-errores-cel.dc.html",
+  "RW-horario-serie-errores-datos.dc.html",
+  "RW-horario-serie-errores-datos-cel.dc.html",
+  "RW-horario-serie-rechazada.dc.html",
+  "RW-horario-serie-rechazada-cel.dc.html",
+  "RW-horario-serie-no-vigente.dc.html",
+  "RW-horario-serie-no-vigente-cel.dc.html",
+  "RW-horario-serie-pausada.dc.html",
+  "RW-horario-serie-pausada-cel.dc.html",
+  "RW-horario-pausar.dc.html",
+  "RW-horario-pausar-cel.dc.html",
+  "RW-horario-terminar.dc.html",
+  "RW-horario-terminar-cel.dc.html",
+  "RW-horario-reservar.dc.html",
+  "RW-horario-reservar-cel.dc.html",
+  "RW-horario-reservar-buscando.dc.html",
+  "RW-horario-reservar-buscando-cel.dc.html",
+  "RW-horario-reservar-sin-resultados.dc.html",
+  "RW-horario-reservar-sin-resultados-cel.dc.html",
+  "RW-horario-reservar-error.dc.html",
+  "RW-horario-reservar-error-cel.dc.html",
+  "RW-horario-reservar-confirmar.dc.html",
+  "RW-horario-reservar-confirmar-cel.dc.html",
+  "RW-horario-reservar-rechazada.dc.html",
+  "RW-horario-reservar-rechazada-cel.dc.html",
+  "RW-horario-reservar-rechazada-otra.dc.html",
+  "RW-horario-reservar-rechazada-otra-cel.dc.html",
+  "RW-horario-lista-espera.dc.html",
+  "RW-horario-lista-espera-cel.dc.html",
+  "RW-horario-cancelada.dc.html",
+  "RW-horario-cancelada-cel.dc.html",
+  "RW-horario-cancelada-estudio.dc.html",
+  "RW-horario-cancelada-estudio-cel.dc.html",
+  "RW-horario-cancelada-pausa.dc.html",
+  "RW-horario-cancelada-pausa-cel.dc.html",
+  "RW-horario-nueva.dc.html",
+  "RW-horario-nueva-cel.dc.html",
+  "RW-horario-nueva-semanal.dc.html",
+  "RW-horario-nueva-semanal-cel.dc.html",
+  "RW-horario-nueva-errores.dc.html",
+  "RW-horario-nueva-errores-cel.dc.html",
+  "RW-horario-nueva-valores.dc.html",
+  "RW-horario-nueva-valores-cel.dc.html",
+  "RW-horario-nueva-semanal-valores.dc.html",
+  "RW-horario-nueva-semanal-valores-cel.dc.html",
+  "RW-horario-nueva-repetidos.dc.html",
+  "RW-horario-nueva-repetidos-cel.dc.html",
+  "RW-horario-nueva-inactivo.dc.html",
+  "RW-horario-nueva-inactivo-cel.dc.html",
+  "RW-horario-nutricion.dc.html",
+  "RW-horario-nutricion-cel.dc.html",
+  "RW-horario-nutricion-vacia.dc.html",
+  "RW-horario-nutricion-vacia-cel.dc.html",
+  "RW-horario-nutricion-sin-agenda.dc.html",
+  "RW-horario-nutricion-sin-agenda-cel.dc.html",
+  "RW-horario-nutricion-filtro.dc.html",
+  "RW-horario-nutricion-filtro-cel.dc.html",
+  "RW-horario-nutricion-error.dc.html",
+  "RW-horario-nutricion-error-cel.dc.html",
+  "RW-horario-nutricion-sin-sucursales.dc.html",
+  "RW-horario-nutricion-sin-sucursales-cel.dc.html"
  ],
  "notes": {
   "s_acceso": {
@@ -3245,6 +4117,13 @@
    "x": 0,
    "y": 80657,
    "text": "Rediseño · Inicio",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "rediseno-12-horario": {
+   "x": 0,
+   "y": 90008,
+   "text": "Rediseño · Horario",
    "kind": "title1",
    "maxW": 9000
   }
