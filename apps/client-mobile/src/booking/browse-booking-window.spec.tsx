@@ -33,12 +33,12 @@ async function openBrowse(bookingWindowDays: number | Promise<number>) {
       : base(input, init)) as typeof globalThis.fetch;
   const screen = await render(<App runtime={createClientRuntime(fetcher)} />);
   await waitFor(
-    () => expect(screen.getByRole("button", { name: /Reservar, tab/ })).toBeOnTheScreen(),
+    () => expect(screen.getByRole("tab", { name: /Reservar, tab/ })).toBeOnTheScreen(),
     {
       timeout: 10_000,
     },
   );
-  await fireEvent.press(screen.getByRole("button", { name: /Reservar, tab/ }));
+  await fireEvent.press(screen.getByRole("tab", { name: /Reservar, tab/ }));
   await waitFor(() => expect(screen.getByTestId("browse-day-strip")).toBeOnTheScreen());
   return screen;
 }

@@ -1,0 +1,158 @@
+import { CommonActions } from "@react-navigation/native";
+import type { ReactNode } from "react";
+import { Platform, Pressable, StyleSheet, View } from "react-native";
+
+import { useIsTablet } from "./tablet-layout";
+import { Text } from "./text";
+import { colors, rosa, shadows, spacing } from "./tokens";
+
+type TabOptions = {
+  tabBarAccessibilityLabel?: string;
+  tabBarButtonTestID?: string;
+  tabBarIcon?: (props: { color: string; focused: boolean; size: number }) => ReactNode;
+  tabBarStyle?: unknown;
+  title?: string;
+};
+
+type TabRoute = { key: string; name: string; params?: object };
+
+/** The part of React Navigation's `BottomTabBarProps` the bar reads. */
+export type FloatingTabBarProps = {
+  descriptors: Record<string, { options: TabOptions }>;
+  insets: { bottom: number };
+  // Method shorthand: React Navigation's own emit is generic over its events.
+  navigation: {
+    dispatch(action: ReturnType<typeof CommonActions.navigate> & { target?: string }): void;
+    emit(event: {
+      canPreventDefault?: true;
+      target: string;
+      type: "tabLongPress" | "tabPress";
+    }): object;
+  };
+  state: { index: number; key: string; routes: readonly TabRoute[] };
+};
+
+/** The capsule's width on a tablet (tokens.json «barra-de-pestanas»). */
+export const tabletTabBarWidth = 460;
+
+// The capsule sits 22 pt over the screen's foot on the boards, over part of
+// the iOS home indicator; Android keeps the whole gesture area and 4 pt more.
+function bottomRoom(bottomInset: number) {
+  if (Platform.OS === "android") return bottomInset + spacing.xs;
+  return Math.max(bottomInset - spacing.md, spacing.md);
+}
+
+/**
+ * The tab bar of both apps in the redesign (rule 5, kit `tabBar`): a white
+ * floating capsule, a label on every tab, the open tab's icon in a filled 600
+ * disc. Tabs share the width by content so five staff tabs keep «Para
+ * contactar» whole. It hides while a task's `tabBarStyle` says `display: none`.
+ */
+export function FloatingTabBar({ descriptors, insets, navigation, state }: FloatingTabBarProps) {
+  const tablet = useIsTablet();
+  const focusedOptions = descriptors[state.routes[state.index]!.key]!.options;
+  const hidden = (focusedOptions.tabBarStyle as { display?: string } | undefined)?.display;
+  if (hidden === "none") return null;
+
+  return (
+    <View
+      style={[styles.area, { paddingBottom: bottomRoom(insets.bottom) }]}
+      testID="floating-tab-bar-area"
+    >
+      <View
+        accessibilityRole="tablist"
+        style={[styles.bar, tablet && styles.tablet]}
+        testID="floating-tab-bar"
+      >
+        {state.routes.map((route, index) => {
+          const { options } = descriptors[route.key]!;
+          const focused = state.index === index;
+          const onPress = () => {
+            const event = navigation.emit({
+              canPreventDefault: true,
+              target: route.key,
+              type: "tabPress",
+            });
+            const prevented = "defaultPrevented" in event && event.defaultPrevented === true;
+            if (!focused && !prevented) {
+              navigation.dispatch({
+                ...CommonActions.navigate(route.name, route.params),
+                target: state.key,
+              });
+            }
+          };
+          const icon = options.tabBarIcon?.({
+            // React Navigation's icon contract names the tint `color`.
+            // eslint-disable-next-line no-restricted-syntax
+            color: focused ? colors.onPrimary : colors.text,
+            focused,
+            size: focused ? 20 : 22,
+          });
+          return (
+            <Pressable
+              accessibilityLabel={options.tabBarAccessibilityLabel}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: focused }}
+              key={route.key}
+              onLongPress={() => navigation.emit({ target: route.key, type: "tabLongPress" })}
+              onPress={onPress}
+              style={styles.tab}
+              testID={options.tabBarButtonTestID}
+            >
+              {focused ? (
+                <View style={styles.disc} testID="open-tab-disc">
+                  {icon}
+                </View>
+              ) : (
+                icon
+              )}
+              <Text numberOfLines={1} variant={focused ? "pastilla" : "pestana"}>
+                {options.title ?? route.name}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  area: {
+    backgroundColor: colors.background,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.sm,
+  },
+  bar: {
+    ...shadows.floating,
+    alignItems: "center",
+    backgroundColor: colors.card,
+    borderColor: rosa[100],
+    borderRadius: 34,
+    borderWidth: 1,
+    flexDirection: "row",
+    minHeight: 68,
+    paddingHorizontal: spacing.xs,
+  },
+  // The open tab's disc rises 6 pt so its label lines up with the others'.
+  disc: {
+    alignItems: "center",
+    backgroundColor: colors.primary,
+    borderRadius: 18,
+    height: 36,
+    justifyContent: "center",
+    marginTop: -6,
+    width: 36,
+  },
+  tab: {
+    alignItems: "center",
+    flexBasis: "auto",
+    flexGrow: 1,
+    flexShrink: 1,
+    gap: 3,
+    justifyContent: "center",
+    minHeight: 56,
+    paddingHorizontal: spacing.xxs,
+  },
+  tablet: { alignSelf: "center", width: tabletTabBarWidth },
+});

@@ -1,5 +1,6 @@
 import {
   createTabStackScreenLayout,
+  FloatingTabBar,
   popTabToRootOnPress,
   TabBarButton,
   tabBarHidden,
@@ -8,7 +9,7 @@ import {
   tabBarItemStyle,
   tabBarTints,
 } from "@pilates/mobile-core";
-import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { type BottomTabBarProps, createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import {
   createStaticNavigation,
   getFocusedRouteNameFromRoute,
@@ -221,6 +222,8 @@ const assistantProfileTab = {
 const tabConfig = {
   // Walkthrough n.º 28: tapping a tab opens it on its root screen.
   screenListeners: popTabToRootOnPress,
+  // Redesign (rule 5): the floating capsule, 460 pt and centred on a tablet.
+  tabBar: (props: BottomTabBarProps) => <FloatingTabBar {...props} />,
   screenOptions: {
     headerShown: false,
     // Rosa Emma: the open tab is a 600 pill with white icon and label.

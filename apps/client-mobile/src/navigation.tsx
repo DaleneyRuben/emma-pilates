@@ -1,6 +1,7 @@
 import {
   AuthenticationFlow,
   createTabStackScreenLayout,
+  FloatingTabBar,
   EmailChangeLinkScreen,
   MobileQueryProvider,
   returnTabsToRoot,
@@ -28,7 +29,6 @@ import { BrowseSessionsScreen } from "./booking/browse-sessions-screen";
 import { RescheduleScreen } from "./booking/reschedule-screen";
 import { SessionDetailScreen } from "./booking/session-detail-screen";
 import { ClientApiBaseUrlContext, ClientFetcherContext } from "./client-fetcher";
-import { ClientTabBar } from "./client-tab-bar";
 import { ClientTabIcon, type ClientTabIconName } from "./client-tab-icon";
 import { BookEvaluationScreen } from "./evaluations/book-evaluation-screen";
 import { EvaluationAvailabilityScreen } from "./evaluations/evaluation-availability-screen";
@@ -189,8 +189,8 @@ const ClientTabs = createBottomTabNavigator({
   // Walkthrough n.º 28 and 55: tapping a tab opens it on its root screen,
   // even when a notification opened it on another screen.
   screenListeners: returnTabsToRoot(tabRoots),
-  // Follow-up 289: a tablet draws its own bar, each icon beside its label.
-  tabBar: (props) => <ClientTabBar {...props} />,
+  // Redesign (rule 5): the floating capsule, 460 pt and centred on a tablet.
+  tabBar: (props) => <FloatingTabBar {...props} />,
   // A phone keeps its labels under the icons.
   screenOptions: {
     headerShown: false,

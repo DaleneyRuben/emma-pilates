@@ -37,7 +37,7 @@ describe("Client Session detail keeping her own Booking current", () => {
     await waitFor(() => expect(screen.getByText("Aún no tienes reservas")).toBeOnTheScreen());
     // She cancelled that other class meanwhile.
     yourBooking = null;
-    await fireEvent.press(screen.getByRole("button", { name: /Reservar, tab/ }));
+    await fireEvent.press(screen.getByRole("tab", { name: /Reservar, tab/ }));
 
     // Leaving Reservar closed the detail; opening the class reads it again.
     await fireEvent.press(await screen.findByRole("button", { name: /^Reformer Pilates \d/ }));

@@ -78,10 +78,8 @@ async function openBrowse(sessions: unknown[], windowDays = 7, subscription: unk
       )}
     />,
   );
-  await waitFor(() =>
-    expect(screen.getByRole("button", { name: /Reservar, tab/ })).toBeOnTheScreen(),
-  );
-  await fireEvent.press(screen.getByRole("button", { name: /Reservar, tab/ }));
+  await waitFor(() => expect(screen.getByRole("tab", { name: /Reservar, tab/ })).toBeOnTheScreen());
+  await fireEvent.press(screen.getByRole("tab", { name: /Reservar, tab/ }));
   await waitFor(() =>
     expect(screen.getAllByRole("button", { name: /^Reformer Pilates \d/ }).length).toBeGreaterThan(
       0,

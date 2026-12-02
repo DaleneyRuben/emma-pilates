@@ -75,11 +75,11 @@ async function openMyBookings(routes: Parameters<typeof routeFetcher>[0]) {
 
   await waitFor(
     () => {
-      expect(screen.getByRole("button", { name: /Mis reservas, tab/ })).toBeOnTheScreen();
+      expect(screen.getByRole("tab", { name: /Mis reservas, tab/ })).toBeOnTheScreen();
     },
     { timeout: 10_000 },
   );
-  await fireEvent.press(screen.getByRole("button", { name: /Mis reservas, tab/ }));
+  await fireEvent.press(screen.getByRole("tab", { name: /Mis reservas, tab/ }));
   await waitFor(
     () => {
       expect(screen.getByRole("header", { name: "Mis reservas" })).toBeOnTheScreen();

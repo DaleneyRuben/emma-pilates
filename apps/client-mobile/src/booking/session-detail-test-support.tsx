@@ -105,11 +105,11 @@ export async function openDetail(
 
   await waitFor(
     () => {
-      expect(screen.getByRole("button", { name: /Reservar, tab/ })).toBeOnTheScreen();
+      expect(screen.getByRole("tab", { name: /Reservar, tab/ })).toBeOnTheScreen();
     },
     { timeout: 10_000 },
   );
-  await fireEvent.press(screen.getByRole("button", { name: /Reservar, tab/ }));
+  await fireEvent.press(screen.getByRole("tab", { name: /Reservar, tab/ }));
   await waitFor(
     () => {
       expect(screen.getByRole("button", { name: /^Reformer Pilates \d/ })).toBeOnTheScreen();

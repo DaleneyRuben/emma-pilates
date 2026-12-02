@@ -109,7 +109,7 @@ describe("Client push notifications (NOT-002)", () => {
     const { device, screen } = await renderSignedIn();
 
     await act(async () => device.tap({ ...subscriptionPush, destinationType: "trainer_schedule" }));
-    await fireEvent.press(screen.getByRole("button", { name: /Reservar, tab/ }));
+    await fireEvent.press(screen.getByRole("tab", { name: /Reservar, tab/ }));
 
     expect(screen.queryByText("Mi plan")).toBeNull();
   });
