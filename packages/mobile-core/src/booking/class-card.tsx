@@ -188,6 +188,7 @@ export function ClassRow({
   note,
   onPress,
   places,
+  selected = false,
   standalone = false,
   testID,
   time,
@@ -204,6 +205,8 @@ export function ClassRow({
   note?: string;
   onPress?: () => void;
   places?: string;
+  /** The row whose detail shows beside the list on a tablet (redesign, decision 7). */
+  selected?: boolean;
   standalone?: boolean;
   testID?: string;
   time: string;
@@ -237,7 +240,7 @@ export function ClassRow({
   );
   const label =
     accessibilityLabel ?? [time, title, detail, places, note].filter(Boolean).join(", ");
-  const rowStyle = [styles.row, standalone && styles.standalone];
+  const rowStyle = [styles.row, standalone && styles.standalone, selected && styles.selected];
   if (onPress === undefined) {
     return (
       <View accessibilityLabel={label} accessible style={rowStyle} testID={testID}>
@@ -249,6 +252,7 @@ export function ClassRow({
     <Pressable
       accessibilityLabel={label}
       accessibilityRole="button"
+      accessibilityState={selected ? { selected } : undefined}
       onPress={onPress}
       style={({ pressed }) => [...rowStyle, pressed && styles.pressed]}
       testID={testID}
@@ -304,6 +308,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xs,
   },
   hero: { ...surfaces.emphasis, gap: spacing.smd, overflow: "hidden", padding: spacing.xlSm },
+  selected: { backgroundColor: colors.surfaceSubtle },
   heroDetail: { alignItems: "center", flexDirection: "row", gap: spacing.smd },
   heroDetailText: { flexShrink: 1 },
   heroFigure: {

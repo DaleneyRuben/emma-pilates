@@ -116,8 +116,9 @@ describe("Trainer agenda week at a glance (E1 B)", () => {
     expect(await screen.findByText("No hay reservas para esta clase.")).toBeOnTheScreen();
   });
 
-  // On a tablet the week and the hero keep a phone's column, never stretched.
-  it("caps the agenda's column on a tablet", async () => {
+  // Redesign I01T (decision 7): on a tablet the day's classes are rows beside
+  // the chosen class's list, the next one chosen first, with no way back.
+  it("puts the chosen class's list beside the day on a tablet", async () => {
     jest
       .spyOn(Dimensions, "get")
       .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
@@ -125,8 +126,14 @@ describe("Trainer agenda week at a glance (E1 B)", () => {
       "2026-10-21": [at("2026-10-21", "12:20", "session-next")],
     });
 
-    await screen.findByTestId("next-class-hero");
-    expect(screen.getByTestId("agenda-column")).toHaveStyle({ maxWidth: 560 });
+    await screen.findByTestId("agenda-split");
+    expect(screen.queryByTestId("next-class-hero")).toBeNull();
+    expect(screen.getByTestId("agenda-session-session-next")).toHaveProp("accessibilityState", {
+      selected: true,
+    });
+    const panel = within(screen.getByTestId("agenda-roster-panel"));
+    expect(await panel.findByText("No hay reservas para esta clase.")).toBeOnTheScreen();
+    expect(panel.queryByRole("button", { name: /^Volver/ })).toBeNull();
     jest.restoreAllMocks();
   });
 });

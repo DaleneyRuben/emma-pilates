@@ -54,7 +54,14 @@ function savedOutcomes(bookings: TrainerRosterBookingDto[]): Record<string, Atte
  * fixed, the list is one white card under its label, and the actions sit in
  * the white footer above the tab bar.
  */
-export function TrainerRosterScreen({ route }: { route: { params: { sessionId: string } } }) {
+export function TrainerRosterScreen({
+  embedded = false,
+  route,
+}: {
+  /** Redesign I01T (decision 7): beside Mi agenda on a tablet, titled without a way back. */
+  embedded?: boolean;
+  route: { params: { sessionId: string } };
+}) {
   const navigation = useNavigation<TrainerRosterNavigation>();
   const fetcher = useStaffFetcher();
   const tablet = useIsTablet();
@@ -136,8 +143,8 @@ export function TrainerRosterScreen({ route }: { route: { params: { sessionId: s
     <Screen style={styles.screen}>
       {/* Redesign E-I05, E-I06: the page is titled by what it holds, back to «Agenda». */}
       <BackBar
-        back="Agenda"
-        onBack={() => navigation.goBack()}
+        back={embedded ? undefined : "Agenda"}
+        onBack={embedded ? undefined : () => navigation.goBack()}
         title={
           attendance
             ? "Asistencia"

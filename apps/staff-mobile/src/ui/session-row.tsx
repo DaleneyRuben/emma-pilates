@@ -12,6 +12,7 @@ export function SessionRow({
   note,
   onPress,
   places,
+  selected,
   standalone = false,
   subtitle,
   testID,
@@ -24,6 +25,7 @@ export function SessionRow({
   note?: string;
   onPress?: () => void;
   places?: string;
+  selected?: boolean;
   standalone?: boolean;
   subtitle: string;
   testID?: string;
@@ -38,6 +40,7 @@ export function SessionRow({
       note={note}
       onPress={onPress}
       places={places}
+      selected={selected}
       standalone={standalone}
       testID={testID}
       time={time}

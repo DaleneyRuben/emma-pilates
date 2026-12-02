@@ -17,7 +17,9 @@ export function AgendaDay({
   isToday = true,
   now,
   onOpen,
+  selectedId,
   sessions,
+  split = false,
 }: {
   /** The day's label at the top of its card, «Hoy · 3 clases». */
   heading: string;
@@ -25,11 +27,15 @@ export function AgendaDay({
   isToday?: boolean;
   now: Date;
   onOpen: (sessionId: string) => void;
+  /** The class whose list shows beside the day on a tablet. */
+  selectedId?: string;
   sessions: readonly TrainerScheduleSessionDto[];
+  /** Redesign I01T (decision 7): beside the list, every class is a row, the chosen one marked. */
+  split?: boolean;
 }) {
   const standing = sessions.filter((session) => (session.cancellation ?? null) === null);
   const cancelled = sessions.filter((session) => (session.cancellation ?? null) !== null);
-  const { rest: others } = splitNextClass(standing, isToday, now);
+  const others = split ? standing : splitNextClass(standing, isToday, now).rest;
   // Today's one class is the main card above: no empty list under it.
   if (others.length === 0 && cancelled.length === 0) return null;
   const label = (session: TrainerScheduleSessionDto) =>
@@ -60,6 +66,7 @@ export function AgendaDay({
             key={session.sessionId}
             onPress={() => onOpen(session.sessionId)}
             places={placesLabel(session.bookedCount, session.capacity)}
+            selected={split && session.sessionId === selectedId}
             subtitle={session.branchName}
             testID={`agenda-session-${session.sessionId}`}
             time={startTime(session.startsAt, session.endsAt)}
