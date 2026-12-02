@@ -48,7 +48,10 @@ export function SelectPlanScreen({ route }: { route: { params: ClientContext } }
     query: { refetchOnMount: "always" },
   });
 
-  const back = <BackBar onBack={() => navigation.goBack()} title="Elige un plan" />;
+  // Redesign E-P01 (rule 1): back to her file, named by her name.
+  const back = (
+    <BackBar back={clientName} onBack={() => navigation.goBack()} title="Elige un plan" />
+  );
   const banner = (
     <ClientBanner
       action="Registrando pago para"

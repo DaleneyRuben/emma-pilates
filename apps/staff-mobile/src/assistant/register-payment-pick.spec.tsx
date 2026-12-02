@@ -88,6 +88,13 @@ describe("Registrar pago, pick E3 C", () => {
     expect(screen.getByText("Entra a la caja de hoy")).toBeOnTheScreen();
     expect(screen.getByText("Subes el comprobante")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Confirmar Bs 697 en efectivo" })).toBeEnabled();
+    // Redesign E-P02 (rules 1 and 27): back to «Elige un plan», the button ends the form.
+    expect(screen.getByRole("button", { name: "Volver a Elige un plan" })).toBeOnTheScreen();
+    expect(
+      within(screen.getByTestId("payment-actions")).getByRole("button", {
+        name: "Confirmar Bs 697 en efectivo",
+      }),
+    ).toBeOnTheScreen();
 
     await fireEvent.press(qr);
     expect(screen.getByRole("radio", { name: /^QR/ })).toHaveStyle({
