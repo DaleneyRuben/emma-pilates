@@ -13397,3 +13397,31 @@ F. **Horario (E-H01).** The day tiles stand on the ground; **Reservar para
    una clienta** ends the content.
 G. **Class detail, reschedule, payment done, equipment fault.** Their actions
    end the content instead of a white panel at the foot.
+
+## Test 220: the staff administrator and account screens in the redesign (PR 7 of 7)
+
+Boards E-D01, E-D04, E-D05, E-F01, E-M01, E-M08 and E-D32. Run the staff app
+against the local API with the Test 5A fixtures on the iPhone 16 Pro, the
+iPad Pro 11 and the Android emulator. JavaScript only.
+
+A. **Hoy (E-D01).** As Paola, each tile's icon sits on a rosa 100 disc; with
+   payments to confirm, the main card shows «Por confirmar · N», the total and
+   «Revisar ›» (E47). «Facturas por subir» has its icon on a disc.
+B. **Revisar pago (E-D04, E-D05).** **Confirmar pago** and **Rechazar** end the
+   content; «Rechazar» is an outline in Destructivo (decision 10). The
+   administrator's other task screens (Congelamiento, Cancelar clase, Pagar
+   sueldo, QR de cobro, Comentario, Factura) also end with their actions,
+   with no white panel at the foot.
+C. **Perfil (E-F01).** Her photo or initials, name, role and branches, email
+   and phone stand on the ground; «Cambiar foto» is an outline capsule with
+   the camera, the role's note beside it; every row's icon on a rosa 100 disc.
+D. **Mi QR de cobro (E42, E44).** From Perfil it says «‹ Perfil», from Mis
+   pagos «‹ Mis pagos». When administration reported a problem, the quoted
+   reason ends with a period before «Sube uno nuevo…».
+E. **Pagar sueldo (E41).** The amount sheet shows «¿Cuánto le pagas?» above the
+   field.
+F. **Código de referido (E45).** On the staff app the change confirmation says
+   «Las clientas que ya se registraron…».
+G. **Factura (E39).** If the payment was voided while she uploaded, after the
+   reload the actions go but «Este pago fue anulado y ya no recibe factura.»
+   stays on screen.
