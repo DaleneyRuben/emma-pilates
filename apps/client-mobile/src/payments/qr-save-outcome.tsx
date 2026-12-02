@@ -26,7 +26,7 @@ export function QrSaveFailure() {
   return (
     <View style={styles.failure}>
       <Text accessibilityLiveRegion="polite" style={styles.centered} variant="secundario">
-        No pudimos guardar el QR. Permite que Emma Pilates agregue fotos en Ajustes.
+        No pudimos guardar el QR. Permite que Emma Pilates Studio agregue fotos en Ajustes.
       </Text>
     </View>
   );

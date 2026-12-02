@@ -10,7 +10,9 @@ jest.setTimeout(30_000);
 
 const qrBytes = pngHeader(400, 200);
 const saved = "QR guardado en tus fotos.";
-const refused = "No pudimos guardar el QR. Permite que Emma Pilates agregue fotos en Ajustes.";
+// E10 (redesign-coverage): the studio is always «Emma Pilates Studio».
+const refused =
+  "No pudimos guardar el QR. Permite que Emma Pilates Studio agregue fotos en Ajustes.";
 
 async function openPayment() {
   const screen = await openPlanDetail(
