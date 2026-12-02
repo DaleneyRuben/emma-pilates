@@ -124,7 +124,8 @@ export function Screen({ children, decoration, edges, style, ...props }: ScreenP
           insideTabBar && { paddingBottom: floatingTabBarClearance(insetBottom) + ownBottom },
         ]}
       >
-        <Ground decoration={decoration} />
+        {/* A screen nested in another (the iPad's client file) stands on its parent's ground. */}
+        {parent === null ? <Ground decoration={decoration} /> : null}
         {children}
       </SafeAreaView>
     </ScreenFrameContext.Provider>

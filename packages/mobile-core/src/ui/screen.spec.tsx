@@ -80,7 +80,8 @@ describe("Screen ground", () => {
 describe("useNoticeBottom", () => {
   // The toast is the rendered root; its own style says where it stands.
   const bottomOf = (tree: unknown) =>
-    StyleSheet.flatten((tree as { props: { style: object } }).props.style).bottom;
+    (StyleSheet.flatten((tree as { props: { style: object } }).props.style) as { bottom?: number })
+      .bottom;
 
   it("lifts a notice over the floating bar inside the tabs and keeps 16 elsewhere", async () => {
     const { UndoToast } = jest.requireActual<typeof import("./undo-toast")>("./undo-toast");
@@ -91,5 +92,17 @@ describe("useNoticeBottom", () => {
 
     const outside = await render(toast);
     expect(bottomOf(outside.toJSON())).toBe(16);
+  });
+});
+
+describe("A nested Screen", () => {
+  it("stands on its parent's ground instead of drawing a second one", async () => {
+    const screen = await render(
+      <Screen>
+        <Screen testID="inner" />
+      </Screen>,
+    );
+
+    expect(screen.getAllByTestId("ground-blobs")).toHaveLength(1);
   });
 });
