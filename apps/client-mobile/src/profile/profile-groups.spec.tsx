@@ -54,11 +54,11 @@ describe("Client Perfil groups", () => {
     expect(titles).toEqual(["Perfil", "Tu plan", "Ajustes", "Ayuda"]);
   });
 
-  it("lists Plan actual, Evaluación nutricional, Invita a una amiga and Facturas under Tu plan", async () => {
+  // Redesign C18: «Plan actual» is the ring card above the groups.
+  it("lists Evaluación nutricional, Invita a una amiga and Facturas under Tu plan", async () => {
     const screen = await openProfile();
 
     expect(rowsOf(screen, "profile-group-plan")).toEqual([
-      "Plan actual, Plan vencido",
       "Evaluación nutricional",
       "Invita a una amiga",
       "Facturas",

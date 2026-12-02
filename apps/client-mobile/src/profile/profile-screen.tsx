@@ -10,18 +10,21 @@ import {
   appVersionLabel,
   BiometricSwitchRow,
   BrandToast,
+  colors,
+  Glyph,
   LoadingState,
   LogoutCard,
   LogoutConfirmationSheet,
   openPublicPage,
   OutlinedButton,
+  PlanRingCard,
   ProfileFooter,
   QueryFailure,
   Screen,
+  radii,
   ScreenHeader,
   SectionTitle,
   spacing,
-  surfaces,
   TabletColumns,
   Text,
   useMobileIdentity,
@@ -35,6 +38,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
+import { formatCivilDate } from "../home/home-format";
 import { ClientAvatar } from "./client-avatar";
 import { ProfileRow, ProfileRowCard } from "./profile-rows";
 import { useClientPhoto } from "./use-client-photo";
@@ -103,6 +107,10 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
   const client = profile.data.data;
   const status = subscription.data?.status === 200 ? subscription.data.data.status : null;
   const unreadCount = unread.data?.status === 200 ? unread.data.data.unread : undefined;
+  const plan =
+    subscription.data?.status === 200 && status !== "none"
+      ? (subscription.data.data.subscription ?? undefined)
+      : undefined;
 
   // Follow-up 293 (C18s): two quiet lines straight on the page, the version
   // and the links; «Cerrar mi cuenta» still opens C24.
@@ -134,34 +142,64 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
         <TabletColumns
           left={
             <>
-              {/* C18: the identity is the screen's one 600 hero. */}
-              <View style={[styles.hero, wide && styles.heroStacked]} testID="profile-identity">
-                <ClientAvatar name={client.name} onEmphasis photoUri={photoUri} size={56} />
-                <View style={[styles.heroBody, wide && styles.heroBodyStacked]}>
-                  <Text tone="onDark" variant="titulo-bloque">
-                    {client.name}
-                  </Text>
-                  <Text tone="onDark" variant="cuerpo">
-                    {client.email}
-                  </Text>
+              {/* Redesign C18: the identity stands on the ground, then «Editar». */}
+              <View
+                style={[styles.identity, wide && styles.identityStacked]}
+                testID="profile-identity"
+              >
+                <View style={styles.avatarRing}>
+                  <ClientAvatar name={client.name} photoUri={photoUri} size={68} />
+                </View>
+                <View style={[styles.identityBody, wide && styles.identityBodyStacked]}>
+                  <Text variant="titulo-bloque">{client.name}</Text>
+                  <Text variant="secundario">{client.email}</Text>
                   {client.phone ? (
-                    <Text tone="onDark" variant="cuerpo">
-                      {phoneWithFlag(client.phone)}
-                    </Text>
+                    <Text variant="secundario">{phoneWithFlag(client.phone)}</Text>
                   ) : null}
                 </View>
-                <Pressable
-                  accessibilityLabel="Editar"
-                  accessibilityRole="button"
-                  hitSlop={spacing.sm}
-                  onPress={() => navigation.navigate("EditProfile")}
-                  style={styles.edit}
-                >
-                  <Text tone="onDark" variant="enlace">
-                    Editar
-                  </Text>
-                </Pressable>
               </View>
+              <Pressable
+                accessibilityLabel="Editar"
+                accessibilityRole="button"
+                onPress={() => navigation.navigate("EditProfile")}
+                style={({ pressed }) => [
+                  styles.edit,
+                  wide && styles.editStacked,
+                  pressed && styles.pressed,
+                ]}
+                testID="profile-edit"
+              >
+                <Glyph color={colors.text} name="pen" size={16} strokeWidth={1.7} />
+                <Text variant="boton-chico">Editar</Text>
+              </Pressable>
+              {plan === undefined ? (
+                <ProfileRowCard>
+                  <ProfileRow
+                    icon="card"
+                    label="Plan actual"
+                    onPress={() => navigation.navigate("Subscription")}
+                  />
+                </ProfileRowCard>
+              ) : (
+                <PlanRingCard
+                  accessibilityLabel={`Plan actual, ${plan.planName}${status === null || status === "active" || status === "none" ? "" : `, ${planPill[status]}`}`}
+                  eyebrow="Plan actual"
+                  left={plan.remainingClassAllowance + (plan.extraClasses ?? 0)}
+                  lines={[
+                    `${status === "expired" ? "Venció el" : "Vence el"} ${formatCivilDate(plan.endsOn)}`,
+                  ]}
+                  name={plan.planName}
+                  of={plan.originalClassAllowance + (plan.extraClasses ?? 0)}
+                  onPress={() => navigation.navigate("Subscription")}
+                  state={
+                    status === "expiring_soon" || status === "expired"
+                      ? planPill[status]
+                      : undefined
+                  }
+                  stateTone="outline"
+                  testID="profile-plan"
+                />
+              )}
               {wide ? (
                 <>
                   <OutlinedButton
@@ -182,13 +220,6 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
               <View testID="profile-group-plan">
                 <SectionTitle>Tu plan</SectionTitle>
                 <ProfileRowCard>
-                  <ProfileRow
-                    icon="card"
-                    label="Plan actual"
-                    onPress={() => navigation.navigate("Subscription")}
-                    pill
-                    value={status === null || status === "none" ? undefined : planPill[status]}
-                  />
                   <ProfileRow
                     icon="leaf"
                     label="Evaluación nutricional"
@@ -213,6 +244,8 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
                     icon="bell"
                     label="Notificaciones"
                     onPress={() => navigation.navigate("Notifications")}
+                    pill
+                    pillTone="solid"
                     value={
                       unreadCount === undefined || unreadCount === 0
                         ? undefined
@@ -271,17 +304,30 @@ const planPill = {
 
 const styles = StyleSheet.create({
   content: { gap: spacing.md, paddingBottom: spacing.xxl },
-  edit: { alignSelf: "center", minHeight: 44, justifyContent: "center" },
-  hero: {
-    ...surfaces.emphasis,
+  // 18T: the identity's white ring keeps the dark disc apart from the ground.
+  avatarRing: { borderColor: colors.card, borderRadius: 38, borderWidth: 4 },
+  edit: {
+    alignItems: "center",
+    alignSelf: "flex-start",
+    backgroundColor: colors.card,
+    borderColor: colors.borderStrong,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    flexDirection: "row",
+    gap: spacing.smd,
+    minHeight: 44,
+    paddingHorizontal: spacing.mdLg,
+  },
+  editStacked: { alignSelf: "center" },
+  identity: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.mdLg,
-    padding: spacing.xlSm,
+    marginTop: spacing.xs,
   },
-  heroBody: { flex: 1, gap: spacing.xxs },
-  // 18T: the identity stands centred in the tablet's 300 pt column.
-  heroBodyStacked: { alignItems: "center", flex: 0 },
-  heroStacked: { flexDirection: "column" },
+  identityBody: { flex: 1, gap: spacing.xxs, minWidth: 0 },
+  identityBodyStacked: { alignItems: "center", flex: 0 },
+  identityStacked: { flexDirection: "column" },
+  pressed: { opacity: 0.7 },
   screen: { gap: spacing.md },
 });
