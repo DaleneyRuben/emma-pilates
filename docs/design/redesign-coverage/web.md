@@ -1,0 +1,756 @@
+# Cobertura del rediseño: Web de administración
+
+Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpeta: `design/web/`.
+
+## Tableros (153 de 392 redibujados)
+
+| Tablero | Título | Lote | Estado |
+|---|---|---|---|
+| `RW-acceso-confirmar-cel.dc.html` | Acceso · confirmar correo · confirmado · celular | 11 | Redibujado |
+| `RW-acceso-confirmar-confirmando-cel.dc.html` | Acceso · confirmar correo · confirmando · celular | 11 | Redibujado |
+| `RW-acceso-confirmar-confirmando.dc.html` | Acceso · confirmar correo · confirmando · laptop | 11 | Redibujado |
+| `RW-acceso-confirmar-correo-usado-cel.dc.html` | Acceso · confirmar correo · correo ya usado · celular | 11 | Redibujado |
+| `RW-acceso-confirmar-correo-usado.dc.html` | Acceso · confirmar correo · correo ya usado · laptop | 11 | Redibujado |
+| `RW-acceso-confirmar-fallo-cel.dc.html` | Acceso · confirmar correo · no se pudo confirmar · celular | 11 | Redibujado |
+| `RW-acceso-confirmar-fallo.dc.html` | Acceso · confirmar correo · no se pudo confirmar · laptop | 11 | Redibujado |
+| `RW-acceso-confirmar-invalido-cel.dc.html` | Acceso · confirmar correo · enlace no válido · celular | 11 | Redibujado |
+| `RW-acceso-confirmar-invalido.dc.html` | Acceso · confirmar correo · enlace no válido · laptop | 11 | Redibujado |
+| `RW-acceso-confirmar-vencido-cel.dc.html` | Acceso · confirmar correo · enlace vencido · celular | 11 | Redibujado |
+| `RW-acceso-confirmar-vencido.dc.html` | Acceso · confirmar correo · enlace vencido · laptop | 11 | Redibujado |
+| `RW-acceso-confirmar.dc.html` | Acceso · confirmar correo · confirmado · laptop | 11 | Redibujado |
+| `RW-acceso-crear-cel.dc.html` | Acceso · crear contraseña (invitación) · celular | 11 | Redibujado |
+| `RW-acceso-crear-errores-cel.dc.html` | Acceso · crear contraseña · errores · celular | 11 | Redibujado |
+| `RW-acceso-crear-errores.dc.html` | Acceso · crear contraseña · errores · laptop | 11 | Redibujado |
+| `RW-acceso-crear-fallo-cel.dc.html` | Acceso · crear contraseña · no se pudo guardar · celular | 11 | Redibujado |
+| `RW-acceso-crear-fallo.dc.html` | Acceso · crear contraseña · no se pudo guardar · laptop | 11 | Redibujado |
+| `RW-acceso-crear-invalido-cel.dc.html` | Acceso · crear contraseña · enlace no válido · celular | 11 | Redibujado |
+| `RW-acceso-crear-invalido.dc.html` | Acceso · crear contraseña · enlace no válido · laptop | 11 | Redibujado |
+| `RW-acceso-crear-invitacion-eliminada-cel.dc.html` | Acceso · crear contraseña · invitación eliminada · celular | 11 | Redibujado |
+| `RW-acceso-crear-invitacion-eliminada.dc.html` | Acceso · crear contraseña · invitación eliminada · laptop | 11 | Redibujado |
+| `RW-acceso-crear-invitacion-vencida-cel.dc.html` | Acceso · crear contraseña · invitación vencida · celular | 11 | Redibujado |
+| `RW-acceso-crear-invitacion-vencida.dc.html` | Acceso · crear contraseña · invitación vencida · laptop | 11 | Redibujado |
+| `RW-acceso-crear-nueva-cel.dc.html` | Acceso · crear contraseña · recuperación · celular | 11 | Redibujado |
+| `RW-acceso-crear-nueva.dc.html` | Acceso · crear contraseña · recuperación · laptop | 11 | Redibujado |
+| `RW-acceso-crear-recuperacion-vencida-cel.dc.html` | Acceso · crear contraseña · enlace de recuperación vencido · celular | 11 | Redibujado |
+| `RW-acceso-crear-recuperacion-vencida.dc.html` | Acceso · crear contraseña · enlace de recuperación vencido · laptop | 11 | Redibujado |
+| `RW-acceso-crear-revisando-cel.dc.html` | Acceso · crear contraseña · revisando el enlace · celular | 11 | Redibujado |
+| `RW-acceso-crear-revisando.dc.html` | Acceso · crear contraseña · revisando el enlace · laptop | 11 | Redibujado |
+| `RW-acceso-crear-revision-fallo-cel.dc.html` | Acceso · crear contraseña · no se pudo revisar el enlace · celular | 11 | Redibujado |
+| `RW-acceso-crear-revision-fallo.dc.html` | Acceso · crear contraseña · no se pudo revisar el enlace · laptop | 11 | Redibujado |
+| `RW-acceso-crear.dc.html` | Acceso · crear contraseña (invitación) · laptop | 11 | Redibujado |
+| `RW-acceso-login-cel.dc.html` | Acceso · iniciar sesión · celular | 11 | Redibujado |
+| `RW-acceso-login-contrasena-actualizada-cel.dc.html` | Acceso · iniciar sesión · contraseña actualizada · celular | 11 | Redibujado |
+| `RW-acceso-login-contrasena-actualizada.dc.html` | Acceso · iniciar sesión · contraseña actualizada · laptop | 11 | Redibujado |
+| `RW-acceso-login-cuenta-activa-cel.dc.html` | Acceso · iniciar sesión · cuenta activada · celular | 11 | Redibujado |
+| `RW-acceso-login-cuenta-activa.dc.html` | Acceso · iniciar sesión · cuenta activada · laptop | 11 | Redibujado |
+| `RW-acceso-login-direccion-cel.dc.html` | Acceso · iniciar sesión · dirección no confiable · celular | 11 | Redibujado |
+| `RW-acceso-login-direccion.dc.html` | Acceso · iniciar sesión · dirección no confiable · laptop | 11 | Redibujado |
+| `RW-acceso-login-errores-cel.dc.html` | Acceso · iniciar sesión · campos vacíos · celular | 11 | Redibujado |
+| `RW-acceso-login-errores.dc.html` | Acceso · iniciar sesión · campos vacíos · laptop | 11 | Redibujado |
+| `RW-acceso-login-espera-cel.dc.html` | Acceso · iniciar sesión · demasiados intentos · celular | 11 | Redibujado |
+| `RW-acceso-login-espera.dc.html` | Acceso · iniciar sesión · demasiados intentos · laptop | 11 | Redibujado |
+| `RW-acceso-login-fallo-cel.dc.html` | Acceso · iniciar sesión · no se pudo · celular | 11 | Redibujado |
+| `RW-acceso-login-fallo.dc.html` | Acceso · iniciar sesión · no se pudo · laptop | 11 | Redibujado |
+| `RW-acceso-login-incorrecta-cel.dc.html` | Acceso · iniciar sesión · correo o contraseña incorrectos · celular | 11 | Redibujado |
+| `RW-acceso-login-incorrecta.dc.html` | Acceso · iniciar sesión · correo o contraseña incorrectos · laptop | 11 | Redibujado |
+| `RW-acceso-login-sesion-terminada-cel.dc.html` | Acceso · iniciar sesión · sesión terminada · celular | 11 | Redibujado |
+| `RW-acceso-login-sesion-terminada.dc.html` | Acceso · iniciar sesión · sesión terminada · laptop | 11 | Redibujado |
+| `RW-acceso-login.dc.html` | Acceso · iniciar sesión · laptop | 11 | Redibujado |
+| `RW-acceso-recuperar-cel.dc.html` | Acceso · recuperar contraseña · celular | 11 | Redibujado |
+| `RW-acceso-recuperar-correo-cel.dc.html` | Acceso · recuperar contraseña · correo no válido · celular | 11 | Redibujado |
+| `RW-acceso-recuperar-correo.dc.html` | Acceso · recuperar contraseña · correo no válido · laptop | 11 | Redibujado |
+| `RW-acceso-recuperar-enviado-cel.dc.html` | Acceso · recuperar contraseña · revisa tu correo · celular | 11 | Redibujado |
+| `RW-acceso-recuperar-enviado.dc.html` | Acceso · recuperar contraseña · revisa tu correo · laptop | 11 | Redibujado |
+| `RW-acceso-recuperar-espera-cel.dc.html` | Acceso · recuperar contraseña · demasiadas solicitudes · celular | 11 | Redibujado |
+| `RW-acceso-recuperar-espera.dc.html` | Acceso · recuperar contraseña · demasiadas solicitudes · laptop | 11 | Redibujado |
+| `RW-acceso-recuperar-fallo-cel.dc.html` | Acceso · recuperar contraseña · no se pudo enviar · celular | 11 | Redibujado |
+| `RW-acceso-recuperar-fallo.dc.html` | Acceso · recuperar contraseña · no se pudo enviar · laptop | 11 | Redibujado |
+| `RW-acceso-recuperar.dc.html` | Acceso · recuperar contraseña · laptop | 11 | Redibujado |
+| `RW-acceso-sin-conexion-cel.dc.html` | Acceso · sin conexión al abrir · celular | 11 | Redibujado |
+| `RW-acceso-sin-conexion.dc.html` | Acceso · sin conexión al abrir · laptop | 11 | Redibujado |
+| `RW-ajustes-plan-editar.dc.html` | Ajustes · Editar plan | 17 | Pendiente |
+| `RW-ajustes-plan-nuevo.dc.html` | Ajustes · Nuevo plan | 17 | Pendiente |
+| `RW-ajustes-plan-ocultar.dc.html` | Ajustes · ¿Ocultar Bimestral 16 clases en la app? | 17 | Pendiente |
+| `RW-ajustes-plan-oculto.dc.html` | Ajustes · Editar plan · plan oculto | 17 | Pendiente |
+| `RW-ajustes-planes-420.dc.html` | Ajustes · Planes · 420 px | 17 | Pendiente |
+| `RW-ajustes-planes.dc.html` | Ajustes · Planes | 17 | Pendiente |
+| `RW-ajustes-qr-420.dc.html` | Ajustes · QR del estudio · 420 px | 17 | Pendiente |
+| `RW-ajustes-qr-error.dc.html` | Ajustes · QR del estudio · archivo no válido | 17 | Pendiente |
+| `RW-ajustes-qr-subido.dc.html` | Ajustes · QR del estudio · QR nuevo subido | 17 | Pendiente |
+| `RW-ajustes-qr-subiendo.dc.html` | Ajustes · QR del estudio · subiendo | 17 | Pendiente |
+| `RW-ajustes-qr.dc.html` | Ajustes · QR del estudio | 17 | Pendiente |
+| `RW-ajustes-reglas-420.dc.html` | Ajustes · Reglas del estudio · 420 px | 17 | Pendiente |
+| `RW-ajustes-reglas-conflicto.dc.html` | Ajustes · Reglas del estudio · otra persona guardó | 17 | Pendiente |
+| `RW-ajustes-reglas-errores.dc.html` | Ajustes · Reglas del estudio · faltan datos | 17 | Redibujado |
+| `RW-ajustes-reglas-guardado.dc.html` | Ajustes · Reglas del estudio · guardadas | 17 | Pendiente |
+| `RW-ajustes-reglas.dc.html` | Ajustes · Reglas del estudio | 17 | Pendiente |
+| `RW-ajustes-sucursal-archivar.dc.html` | Ajustes · ¿Archivar Achumani? | 17 | Pendiente |
+| `RW-ajustes-sucursal-editar.dc.html` | Ajustes · Editar sucursal | 17 | Pendiente |
+| `RW-ajustes-sucursal-nueva.dc.html` | Ajustes · Nueva sucursal | 17 | Pendiente |
+| `RW-ajustes-sucursales-420.dc.html` | Ajustes · Sucursales · 420 px | 17 | Pendiente |
+| `RW-ajustes-sucursales.dc.html` | Ajustes · Sucursales | 17 | Pendiente |
+| `RW-ajustes-tipo-archivar.dc.html` | Ajustes · ¿Archivar Mat Pilates? | 17 | Pendiente |
+| `RW-ajustes-tipo-editar-420.dc.html` | Ajustes · Editar tipo de clase · 420 px | 17 | Pendiente |
+| `RW-ajustes-tipo-editar.dc.html` | Ajustes · Editar tipo de clase | 17 | Pendiente |
+| `RW-ajustes-tipo-en-uso.dc.html` | Ajustes · Editar tipo de clase · no se puede archivar | 17 | Pendiente |
+| `RW-ajustes-tipo-errores.dc.html` | Ajustes · Nuevo tipo de clase · faltan datos | 17 | Pendiente |
+| `RW-ajustes-tipo-nuevo.dc.html` | Ajustes · Nuevo tipo de clase | 17 | Pendiente |
+| `RW-ajustes-tipos-420.dc.html` | Ajustes · Tipos de clase · 420 px | 17 | Pendiente |
+| `RW-ajustes-tipos-vacio.dc.html` | Ajustes · Tipos de clase · sin resultados | 17 | Pendiente |
+| `RW-ajustes-tipos.dc.html` | Ajustes · Tipos de clase | 17 | Pendiente |
+| `RW-caja-420.dc.html` | Dinero · Caja · 420 px | 15 | Pendiente |
+| `RW-caja-vacia.dc.html` | Dinero · Caja · mes sin ventas | 15 | Pendiente |
+| `RW-caja.dc.html` | Dinero · Caja | 15 | Pendiente |
+| `RW-campana-420.dc.html` | Promociones y Comentarios · Clases de campaña · 420 px | 14 | Pendiente |
+| `RW-campana-clases-fuera.dc.html` | Promociones y Comentarios · Nueva campaña · 5 clases | 14 | Pendiente |
+| `RW-campana-confirmar.dc.html` | Promociones y Comentarios · Confirmar campaña | 14 | Pendiente |
+| `RW-campana-dada.dc.html` | Promociones y Comentarios · Campaña dada | 14 | Pendiente |
+| `RW-campana-errores.dc.html` | Promociones y Comentarios · Nueva campaña · sin nombre | 14 | Pendiente |
+| `RW-campana-panel-420.dc.html` | Promociones y Comentarios · Nueva campaña · 420 px | 14 | Pendiente |
+| `RW-campana-panel.dc.html` | Promociones y Comentarios · Nueva campaña | 14 | Pendiente |
+| `RW-campana-repetida.dc.html` | Promociones y Comentarios · Nueva campaña · nombre ya dado | 14 | Pendiente |
+| `RW-campana-vacia.dc.html` | Promociones y Comentarios · Sin campañas | 14 | Pendiente |
+| `RW-campana.dc.html` | Promociones y Comentarios · Clases de campaña | 14 | Pendiente |
+| `RW-clientas-420.dc.html` | Clientas · Todas · 420 px | 13 | Pendiente |
+| `RW-clientas-acceso-prueba-dado.dc.html` | Clientas · Acceso de prueba · dado | 13 | Ya no existe en el código: se borra |
+| `RW-clientas-acceso-prueba-error.dc.html` | Clientas · Acceso de prueba · rechazado | 13 | Ya no existe en el código: se borra |
+| `RW-clientas-acceso-prueba.dc.html` | Clientas · Acceso de prueba | 13 | Ya no existe en el código: se borra |
+| `RW-clientas-cerrar-cuenta-bloqueada.dc.html` | Clientas · Cerrar cuenta · pago en revisión | 13 | Pendiente |
+| `RW-clientas-cerrar-cuenta.dc.html` | Clientas · Cerrar cuenta | 13 | Pendiente |
+| `RW-clientas-congelamientos-420.dc.html` | Clientas · Congelamientos · 420 px | 13 | Pendiente |
+| `RW-clientas-congelamientos-decididos.dc.html` | Clientas · Congelamientos · Decididos | 13 | Pendiente |
+| `RW-clientas-congelamientos-pendiente-420.dc.html` | Clientas · Congelamientos · solicitud · 420 px | 13 | Pendiente |
+| `RW-clientas-congelamientos-pendiente.dc.html` | Clientas · Congelamientos · una solicitud | 13 | Pendiente |
+| `RW-clientas-congelamientos.dc.html` | Clientas · Congelamientos · por decidir vacío | 13 | Pendiente |
+| `RW-clientas-contactar-420.dc.html` | Clientas · Para contactar · 420 px | 13 | Pendiente |
+| `RW-clientas-contactar-marcada.dc.html` | Clientas · Para contactar · marcada | 13 | Pendiente |
+| `RW-clientas-contactar-vacio.dc.html` | Clientas · Para contactar · vacía | 13 | Pendiente |
+| `RW-clientas-contactar.dc.html` | Clientas · Para contactar | 13 | Pendiente |
+| `RW-clientas-cortesia.dc.html` | Clientas · Dar clase de cortesía | 13 | Ya no existe en el código: se borra |
+| `RW-clientas-cuenta-cerrada-vacia.dc.html` | Clientas · Cuenta cerrada · vacía | 13 | Pendiente |
+| `RW-clientas-cuenta-cerrada.dc.html` | Clientas · Chip Cuenta cerrada | 13 | Pendiente |
+| `RW-clientas-dejar-de-enviar.dc.html` | Clientas · Dejar de enviar | 13 | Pendiente |
+| `RW-clientas-devolver.dc.html` | Clientas · Devolver una clase | 13 | Pendiente |
+| `RW-clientas-exportado.dc.html` | Clientas · Tras Exportar CSV | 13 | Pendiente |
+| `RW-clientas-ficha-420.dc.html` | Clientas · Ficha · 420 px | 13 | Pendiente |
+| `RW-clientas-ficha-corregir-errores.dc.html` | Clientas · Corregir · errores | 13 | Pendiente |
+| `RW-clientas-ficha-corregir.dc.html` | Clientas · Ficha · Corregir cómo nos conoció | 13 | Pendiente |
+| `RW-clientas-ficha-correo-rebotado.dc.html` | Web · Clientas · Ficha · el correo rebotó | 13 | Pendiente |
+| `RW-clientas-ficha-desactivada.dc.html` | Clientas · Ficha · cuenta desactivada | 13 | Pendiente |
+| `RW-clientas-ficha-editar-errores.dc.html` | Clientas · Editar perfil · sin nombre | 13 | Pendiente |
+| `RW-clientas-ficha-editar.dc.html` | Clientas · Ficha · Editar perfil | 13 | Pendiente |
+| `RW-clientas-ficha-evaluaciones.dc.html` | Clientas · Ficha · Evaluaciones vacía | 13 | Pendiente |
+| `RW-clientas-ficha-guardada.dc.html` | Clientas · Editar perfil · guardado | 13 | Pendiente |
+| `RW-clientas-ficha-pagos.dc.html` | Clientas · Ficha · Pagos | 13 | Pendiente |
+| `RW-clientas-ficha-pendiente.dc.html` | Clientas · Ficha · pendiente de activación | 13 | Pendiente |
+| `RW-clientas-ficha-reservas-vacia.dc.html` | Clientas · Ficha · Reservas vacía | 13 | Pendiente |
+| `RW-clientas-ficha-reservas.dc.html` | Clientas · Ficha · Reservas | 13 | Pendiente |
+| `RW-clientas-ficha-vencida.dc.html` | Clientas · Ficha · plan vencido | 13 | Pendiente |
+| `RW-clientas-ficha.dc.html` | Clientas · Ficha · Resumen | 13 | Redibujado |
+| `RW-clientas-fundadoras.dc.html` | Clientas · Chip Fundadoras | 13 | Pendiente |
+| `RW-clientas-plan-vencido.dc.html` | Clientas · Chip sin clientas | 13 | Pendiente |
+| `RW-clientas-rechazar-congelamiento.dc.html` | Clientas · Rechazar congelamiento | 13 | Pendiente |
+| `RW-clientas-revisar-congelamiento-error.dc.html` | Clientas · Revisar congelamiento · error | 13 | Pendiente |
+| `RW-clientas-revisar-congelamiento.dc.html` | Clientas · Revisar congelamiento | 13 | Pendiente |
+| `RW-clientas-sin-resultados.dc.html` | Clientas · Búsqueda sin resultados | 13 | Pendiente |
+| `RW-clientas.dc.html` | Clientas · Todas | 13 | Pendiente |
+| `RW-comentarios-420.dc.html` | Promociones y Comentarios · Comentarios · 420 px | 14 | Pendiente |
+| `RW-comentarios-exportar-error.dc.html` | Promociones y Comentarios · Exportar CSV · error | 14 | Pendiente |
+| `RW-comentarios-filtro-vacio.dc.html` | Promociones y Comentarios · Filtro sin comentarios | 14 | Pendiente |
+| `RW-comentarios-guardado.dc.html` | Promociones y Comentarios · Tras guardar | 14 | Pendiente |
+| `RW-comentarios-panel-error.dc.html` | Promociones y Comentarios · Comentario · no se guardó | 14 | Pendiente |
+| `RW-comentarios-panel-resuelto.dc.html` | Promociones y Comentarios · Comentario · resuelto con nota | 14 | Pendiente |
+| `RW-comentarios-panel.dc.html` | Promociones y Comentarios · Comentario | 14 | Pendiente |
+| `RW-comentarios-vacio.dc.html` | Promociones y Comentarios · Sin comentarios | 14 | Pendiente |
+| `RW-comentarios.dc.html` | Promociones y Comentarios · Comentarios | 14 | Pendiente |
+| `RW-equipos-420.dc.html` | Estudio · Equipos · 420 px | 16 | Pendiente |
+| `RW-equipos-agregar-ocupado.dc.html` | Estudio · Agregar · número ocupado | 16 | Pendiente |
+| `RW-equipos-agregar.dc.html` | Estudio · Agregar unidad | 16 | Pendiente |
+| `RW-equipos-baja-dano.dc.html` | Estudio · Dar de baja lo dañado | 16 | Pendiente |
+| `RW-equipos-baja.dc.html` | Estudio · Dar de baja una unidad | 16 | Pendiente |
+| `RW-equipos-cantidad-errores.dc.html` | Estudio · Cambiar cantidad · menos que los dañados | 16 | Pendiente |
+| `RW-equipos-cantidad.dc.html` | Estudio · Cambiar cantidad | 16 | Pendiente |
+| `RW-equipos-dano.dc.html` | Estudio · Registrar daño | 16 | Pendiente |
+| `RW-equipos-detalle.dc.html` | Estudio · Equipos · Reformer y Balones abiertos | 16 | Pendiente |
+| `RW-equipos-editar-tipo.dc.html` | Estudio · Editar tipo · con unidades | 16 | Pendiente |
+| `RW-equipos-falla-errores.dc.html` | Estudio · Registrar falla · sin descripción | 16 | Pendiente |
+| `RW-equipos-falla.dc.html` | Estudio · Registrar falla | 16 | Pendiente |
+| `RW-equipos-nuevo-tipo-errores.dc.html` | Estudio · Nuevo tipo · por cantidad, sin nombre | 16 | Pendiente |
+| `RW-equipos-nuevo-tipo.dc.html` | Estudio · Nuevo tipo de equipo | 16 | Pendiente |
+| `RW-equipos-quitar-tipo.dc.html` | Estudio · Quitar tipo | 16 | Pendiente |
+| `RW-equipos-resolver.dc.html` | Estudio · Marcar resuelta | 16 | Pendiente |
+| `RW-equipos-resueltas.dc.html` | Estudio · Fallas resueltas · ninguna | 16 | Pendiente |
+| `RW-equipos-vacio.dc.html` | Estudio · Equipos · sin tipos | 16 | Pendiente |
+| `RW-equipos.dc.html` | Estudio · Equipos | 16 | Pendiente |
+| `RW-gastos-420.dc.html` | Dinero · Gastos · 420 px | 15 | Pendiente |
+| `RW-gastos-borrados.dc.html` | Dinero · Gastos borrados del mes | 15 | Pendiente |
+| `RW-gastos-categoria-eliminar.dc.html` | Dinero · Eliminar categoría | 15 | Pendiente |
+| `RW-gastos-categorias.dc.html` | Dinero · Editar categorías | 15 | Pendiente |
+| `RW-gastos-editar.dc.html` | Dinero · Editar gasto | 15 | Pendiente |
+| `RW-gastos-eliminar.dc.html` | Dinero · Eliminar gasto | 15 | Pendiente |
+| `RW-gastos-lista.dc.html` | Dinero · Gastos · con gastos del mes | 15 | Pendiente |
+| `RW-gastos-nueva-categoria.dc.html` | Dinero · Nuevo gasto · nueva categoría | 15 | Pendiente |
+| `RW-gastos-nuevo-errores.dc.html` | Dinero · Nuevo gasto · faltan datos | 15 | Pendiente |
+| `RW-gastos-nuevo.dc.html` | Dinero · Nuevo gasto | 15 | Pendiente |
+| `RW-gastos.dc.html` | Dinero · Gastos · mes sin gastos | 15 | Pendiente |
+| `RW-horario-420.dc.html` | Horario · Clases · 420 px | 12 | Pendiente |
+| `RW-horario-cancelada.dc.html` | Horario · Clase cancelada (solo lectura) | 12 | Pendiente |
+| `RW-horario-cancelar.dc.html` | Horario · Cancelar esta clase | 12 | Pendiente |
+| `RW-horario-clase-420.dc.html` | Horario · Panel de clase · 420 px | 12 | Pendiente |
+| `RW-horario-clase-editar.dc.html` | Horario · Panel de clase · Editar (solo esta clase) | 12 | Pendiente |
+| `RW-horario-clase-llena.dc.html` | Horario · Panel de clase · llena con lista de espera | 12 | Pendiente |
+| `RW-horario-clase-serie.dc.html` | Horario · Panel de clase · Serie semanal | 12 | Pendiente |
+| `RW-horario-clase.dc.html` | Horario · Panel de clase · Reservas | 12 | Redibujado |
+| `RW-horario-nueva-errores.dc.html` | Horario · Nueva clase · faltan datos | 12 | Pendiente |
+| `RW-horario-nueva-semanal.dc.html` | Horario · Nueva clase · cada semana | 12 | Pendiente |
+| `RW-horario-nueva.dc.html` | Horario · Nueva clase · una sola vez | 12 | Pendiente |
+| `RW-horario-nutricion-420.dc.html` | Horario · Nutrición · 420 px | 12 | Pendiente |
+| `RW-horario-nutricion-vacia-420.dc.html` | Horario · Nutrición · sin evaluaciones · 420 px | 12 | Pendiente |
+| `RW-horario-nutricion-vacia.dc.html` | Horario · Nutrición · semana sin evaluaciones | 12 | Pendiente |
+| `RW-horario-nutricion.dc.html` | Horario · Nutrición · evaluaciones de la semana | 12 | Pendiente |
+| `RW-horario-pausar.dc.html` | Horario · Pausar la serie | 12 | Pendiente |
+| `RW-horario-reservar-confirmar.dc.html` | Horario · Reservar · confirmar y error | 12 | Pendiente |
+| `RW-horario-reservar.dc.html` | Horario · Reservar a una clienta · búsqueda | 12 | Pendiente |
+| `RW-horario-serie-pausada.dc.html` | Horario · Panel de clase · serie en pausa | 12 | Pendiente |
+| `RW-horario-terminar.dc.html` | Horario · Terminar la serie | 12 | Pendiente |
+| `RW-horario-vacia.dc.html` | Horario · Clases · semana sin clases | 12 | Pendiente |
+| `RW-horario.dc.html` | Horario · Clases · semana | 12 | Pendiente |
+| `RW-informes-420.dc.html` | Informes · El mes · 420 px | 17 | Pendiente |
+| `RW-informes-dinero-420.dc.html` | Informes · Dinero · 420 px | 17 | Pendiente |
+| `RW-informes-dinero-fechas.dc.html` | Informes · Dinero · Elegir fechas con fechas al revés | 17 | Pendiente |
+| `RW-informes-dinero-sucursal.dc.html` | Informes · Dinero · una sucursal | 17 | Pendiente |
+| `RW-informes-dinero.dc.html` | Informes · Dinero · Reporte | 17 | Pendiente |
+| `RW-informes-finanzas.dc.html` | Informes · Dinero · Finanzas (sin presupuesto) | 17 | Pendiente |
+| `RW-informes-rec-clientas.dc.html` | Informes · El mes · recomendaciones Clientas | 17 | Pendiente |
+| `RW-informes-rec-resueltas.dc.html` | Informes · El mes · recomendaciones Resueltas | 17 | Pendiente |
+| `RW-informes-simulador-420.dc.html` | Informes · Simulador · 420 px | 17 | Pendiente |
+| `RW-informes-simulador-error.dc.html` | Informes · Simulador · número no válido | 17 | Pendiente |
+| `RW-informes-simulador.dc.html` | Informes · Simulador | 17 | Pendiente |
+| `RW-informes-vacio.dc.html` | Informes · El mes · mes sin clases ni recomendaciones | 17 | Pendiente |
+| `RW-informes.dc.html` | Informes · El mes | 17 | Pendiente |
+| `RW-inicio-al-dia-cel.dc.html` | Inicio · por resolver vacío · celular | 11 | Redibujado |
+| `RW-inicio-al-dia.dc.html` | Inicio · por resolver vacío · laptop | 11 | Redibujado |
+| `RW-inicio-cargando-cel.dc.html` | Inicio · cargando · celular | 11 | Redibujado |
+| `RW-inicio-cargando.dc.html` | Inicio · cargando · laptop | 11 | Redibujado |
+| `RW-inicio-cel.dc.html` | Inicio · sin clases hoy · celular | 11 | Redibujado |
+| `RW-inicio-cobrado-cargando-cel.dc.html` | Inicio · cobrado hoy cargando · celular | 11 | Redibujado |
+| `RW-inicio-cobrado-cargando.dc.html` | Inicio · cobrado hoy cargando · laptop | 11 | Redibujado |
+| `RW-inicio-cobrado-error-cel.dc.html` | Inicio · cobrado hoy · error · celular | 11 | Redibujado |
+| `RW-inicio-cobrado-error.dc.html` | Inicio · cobrado hoy · error · laptop | 11 | Redibujado |
+| `RW-inicio-con-clases-cel.dc.html` | Inicio · con clases hoy · celular | 11 | Redibujado |
+| `RW-inicio-con-clases.dc.html` | Inicio · con clases hoy · laptop | 11 | Redibujado |
+| `RW-inicio-coordinadora-cel.dc.html` | Inicio · coordinadora (sin Dinero) · celular | 11 | Redibujado |
+| `RW-inicio-coordinadora-clientas-cargando-cel.dc.html` | Inicio · coordinadora · clientas cargando · celular | 11 | Redibujado |
+| `RW-inicio-coordinadora-clientas-cargando.dc.html` | Inicio · coordinadora · clientas cargando · laptop | 11 | Redibujado |
+| `RW-inicio-coordinadora-clientas-error-cel.dc.html` | Inicio · coordinadora · clientas · error · celular | 11 | Redibujado |
+| `RW-inicio-coordinadora-clientas-error.dc.html` | Inicio · coordinadora · clientas · error · laptop | 11 | Redibujado |
+| `RW-inicio-coordinadora.dc.html` | Inicio · coordinadora (sin Dinero) · laptop | 11 | Redibujado |
+| `RW-inicio-descartar-error-cel.dc.html` | Inicio · descartar · error · celular | 11 | Redibujado |
+| `RW-inicio-descartar-error.dc.html` | Inicio · descartar · error · laptop | 11 | Redibujado |
+| `RW-inicio-por-resolver-todo-cel.dc.html` | Inicio · por resolver con todas las filas · celular | 11 | Redibujado |
+| `RW-inicio-por-resolver-todo.dc.html` | Inicio · por resolver con todas las filas · laptop | 11 | Redibujado |
+| `RW-inicio-qr-por-revisar-cel.dc.html` | Inicio · cobrado hoy con QR por revisar · celular | 11 | Redibujado |
+| `RW-inicio-qr-por-revisar.dc.html` | Inicio · cobrado hoy con QR por revisar · laptop | 11 | Redibujado |
+| `RW-inicio-recomendaciones-cargando-cel.dc.html` | Inicio · recomendaciones cargando · celular | 11 | Redibujado |
+| `RW-inicio-recomendaciones-cargando.dc.html` | Inicio · recomendaciones cargando · laptop | 11 | Redibujado |
+| `RW-inicio-recomendaciones-error-cel.dc.html` | Inicio · recomendaciones · error de carga · celular | 11 | Redibujado |
+| `RW-inicio-recomendaciones-error.dc.html` | Inicio · recomendaciones · error de carga · laptop | 11 | Redibujado |
+| `RW-inicio-recomendaciones-vacias-cel.dc.html` | Inicio · recomendaciones vacías · celular | 11 | Redibujado |
+| `RW-inicio-recomendaciones-vacias.dc.html` | Inicio · recomendaciones vacías · laptop | 11 | Redibujado |
+| `RW-inicio-sin-sucursal-cel.dc.html` | Inicio · sin sucursal elegida · celular | 11 | Redibujado |
+| `RW-inicio-sin-sucursal.dc.html` | Inicio · sin sucursal elegida · laptop | 11 | Redibujado |
+| `RW-inicio.dc.html` | Inicio · sin clases hoy · laptop | 11 | Redibujado |
+| `RW-insumos-420.dc.html` | Estudio · Insumos · Stock · 420 px | 16 | Pendiente |
+| `RW-insumos-archivar.dc.html` | Estudio · Archivar insumo | 16 | Pendiente |
+| `RW-insumos-editar.dc.html` | Estudio · Editar insumo | 16 | Pendiente |
+| `RW-insumos-movimientos-420.dc.html` | Estudio · Insumos · Movimientos · 420 px | 16 | Pendiente |
+| `RW-insumos-movimientos-vacio.dc.html` | Estudio · Movimientos · mes sin movimientos | 16 | Pendiente |
+| `RW-insumos-movimientos.dc.html` | Estudio · Insumos · Movimientos | 16 | Pendiente |
+| `RW-insumos-nuevo-errores.dc.html` | Estudio · Nuevo insumo · faltan datos | 16 | Pendiente |
+| `RW-insumos-nuevo.dc.html` | Estudio · Nuevo insumo | 16 | Pendiente |
+| `RW-insumos-reposicion.dc.html` | Estudio · Registrar reposición | 16 | Pendiente |
+| `RW-insumos-retiro-420.dc.html` | Estudio · Registrar retiro · 420 px | 16 | Pendiente |
+| `RW-insumos-retiro-exceso.dc.html` | Estudio · Registrar retiro · más que el stock | 16 | Pendiente |
+| `RW-insumos-retiro.dc.html` | Estudio · Registrar retiro | 16 | Pendiente |
+| `RW-insumos-stock-bajo.dc.html` | Estudio · Insumos · stock bajo | 16 | Pendiente |
+| `RW-insumos-vacio.dc.html` | Estudio · Insumos · sin insumos | 16 | Pendiente |
+| `RW-insumos.dc.html` | Estudio · Insumos · Stock | 16 | Pendiente |
+| `RW-marco-404-cel.dc.html` | Marco · página no encontrada · celular | 11 | Redibujado |
+| `RW-marco-404.dc.html` | Marco · página no encontrada · laptop | 11 | Redibujado |
+| `RW-marco-algo-salio-mal-cel.dc.html` | Marco · algo salió mal · celular | 11 | Redibujado |
+| `RW-marco-algo-salio-mal.dc.html` | Marco · algo salió mal · laptop | 11 | Redibujado |
+| `RW-marco-arranque-cel.dc.html` | Marco · arranque · celular | 11 | Redibujado |
+| `RW-marco-arranque.dc.html` | Marco · arranque · laptop | 11 | Redibujado |
+| `RW-marco-buscar-buscando-cel.dc.html` | Marco · buscar una clienta · buscando · celular | 11 | Redibujado |
+| `RW-marco-buscar-buscando.dc.html` | Marco · buscar una clienta · buscando · laptop | 11 | Redibujado |
+| `RW-marco-buscar-cel.dc.html` | Marco · buscar una clienta · resultados · celular | 11 | Redibujado |
+| `RW-marco-buscar-error-cel.dc.html` | Marco · buscar una clienta · error · celular | 11 | Redibujado |
+| `RW-marco-buscar-error.dc.html` | Marco · buscar una clienta · error · laptop | 11 | Redibujado |
+| `RW-marco-buscar-vacio-cel.dc.html` | Marco · buscar una clienta · sin resultados · celular | 11 | Redibujado |
+| `RW-marco-buscar-vacio.dc.html` | Marco · buscar una clienta · sin resultados · laptop | 11 | Redibujado |
+| `RW-marco-buscar.dc.html` | Marco · buscar una clienta · resultados · laptop | 11 | Redibujado |
+| `RW-marco-cambiar-contrasena-cel.dc.html` | Marco · cambiar contraseña · celular | 11 | Redibujado |
+| `RW-marco-cambiar-contrasena-errores-cel.dc.html` | Marco · cambiar contraseña · errores · celular | 11 | Redibujado |
+| `RW-marco-cambiar-contrasena-errores.dc.html` | Marco · cambiar contraseña · errores · laptop | 11 | Redibujado |
+| `RW-marco-cambiar-contrasena-fallo-cel.dc.html` | Marco · cambiar contraseña · no se pudo guardar · celular | 11 | Redibujado |
+| `RW-marco-cambiar-contrasena-fallo.dc.html` | Marco · cambiar contraseña · no se pudo guardar · laptop | 11 | Redibujado |
+| `RW-marco-cambiar-contrasena-guardada-cel.dc.html` | Marco · cambiar contraseña · guardada · celular | 11 | Redibujado |
+| `RW-marco-cambiar-contrasena-guardada.dc.html` | Marco · cambiar contraseña · guardada · laptop | 11 | Redibujado |
+| `RW-marco-cambiar-contrasena-incorrecta-cel.dc.html` | Marco · cambiar contraseña · contraseña actual incorrecta · celular | 11 | Redibujado |
+| `RW-marco-cambiar-contrasena-incorrecta.dc.html` | Marco · cambiar contraseña · contraseña actual incorrecta · laptop | 11 | Redibujado |
+| `RW-marco-cambiar-contrasena.dc.html` | Marco · cambiar contraseña · laptop | 11 | Redibujado |
+| `RW-marco-cargando-cel.dc.html` | Marco · cargando la página · celular | 11 | Redibujado |
+| `RW-marco-cargando.dc.html` | Marco · cargando la página · laptop | 11 | Redibujado |
+| `RW-marco-cerrar-sesion-cel.dc.html` | Marco · ¿cerrar sesión? · celular | 11 | Redibujado |
+| `RW-marco-cerrar-sesion-error-cel.dc.html` | Marco · ¿cerrar sesión? · error · celular | 11 | Redibujado |
+| `RW-marco-cerrar-sesion-error.dc.html` | Marco · ¿cerrar sesión? · error · laptop | 11 | Redibujado |
+| `RW-marco-cerrar-sesion.dc.html` | Marco · ¿cerrar sesión? · laptop | 11 | Redibujado |
+| `RW-marco-coordinadora-sin-acceso-cel.dc.html` | Marco · coordinadora en una página de dinero · celular | 11 | Redibujado |
+| `RW-marco-coordinadora-sin-acceso.dc.html` | Marco · coordinadora en una página de dinero · laptop | 11 | Redibujado |
+| `RW-marco-cuenta-cel.dc.html` | Marco · menú de cuenta · celular | 11 | Redibujado |
+| `RW-marco-cuenta.dc.html` | Marco · menú de cuenta · laptop | 11 | Redibujado |
+| `RW-marco-menu-cel.dc.html` | Marco · Más (menú del celular) · celular | 11 | Redibujado |
+| `RW-marco-menu-coordinadora-cel.dc.html` | Marco · Más (menú del celular) · coordinadora · celular | 11 | Redibujado |
+| `RW-marco-panel-cargando-cel.dc.html` | Marco · panel lateral cargando · celular | 11 | Redibujado |
+| `RW-marco-panel-cargando.dc.html` | Marco · panel lateral cargando · laptop | 11 | Redibujado |
+| `RW-marco-saltar.dc.html` | Marco · saltar al contenido (teclado) · laptop | 11 | Redibujado |
+| `RW-marco-sin-permiso-cel.dc.html` | Marco · sección sin permiso · celular | 11 | Redibujado |
+| `RW-marco-sin-permiso.dc.html` | Marco · sección sin permiso · laptop | 11 | Redibujado |
+| `RW-marco-sucursal-cargando-cel.dc.html` | Marco · selector de sucursal · cargando · celular | 11 | Redibujado |
+| `RW-marco-sucursal-cargando.dc.html` | Marco · selector de sucursal · cargando · laptop | 11 | Redibujado |
+| `RW-marco-sucursal-cel.dc.html` | Marco · selector de sucursal · abierto · celular | 11 | Redibujado |
+| `RW-marco-sucursal-error-cel.dc.html` | Marco · selector de sucursal · error de carga · celular | 11 | Redibujado |
+| `RW-marco-sucursal-error.dc.html` | Marco · selector de sucursal · error de carga · laptop | 11 | Redibujado |
+| `RW-marco-sucursal-ninguna-cel.dc.html` | Marco · selector de sucursal · sin sucursales · celular | 11 | Redibujado |
+| `RW-marco-sucursal-ninguna.dc.html` | Marco · selector de sucursal · sin sucursales · laptop | 11 | Redibujado |
+| `RW-marco-sucursal.dc.html` | Marco · selector de sucursal · abierto · laptop | 11 | Redibujado |
+| `RW-pagos-420.dc.html` | Dinero · Pagos · Todos · 420 px | 15 | Pendiente |
+| `RW-pagos-anular.dc.html` | Dinero · Anular venta | 15 | Pendiente |
+| `RW-pagos-comprobante.dc.html` | Dinero · Comprobante ampliado | 15 | Pendiente |
+| `RW-pagos-confirmar.dc.html` | Dinero · Confirmar pago | 15 | Pendiente |
+| `RW-pagos-factura-quitar.dc.html` | Dinero · Quitar factura | 15 | Pendiente |
+| `RW-pagos-factura-subir.dc.html` | Dinero · Factura por emitir · subir | 15 | Pendiente |
+| `RW-pagos-factura.dc.html` | Dinero · Factura emitida | 15 | Pendiente |
+| `RW-pagos-menu.dc.html` | Dinero · Menú de una venta | 15 | Pendiente |
+| `RW-pagos-rechazar-error.dc.html` | Dinero · Rechazar · sin motivo | 15 | Pendiente |
+| `RW-pagos-rechazar.dc.html` | Dinero · Rechazar · motivo | 15 | Pendiente |
+| `RW-pagos-revisar-420.dc.html` | Dinero · Revisar pago · 420 px | 15 | Pendiente |
+| `RW-pagos-revisar.dc.html` | Dinero · Revisar pago | 15 | Redibujado |
+| `RW-pagos-todos.dc.html` | Dinero · Pagos · Todos | 15 | Pendiente |
+| `RW-pagos-vacio-420.dc.html` | Dinero · Pagos · por revisar · 420 px | 15 | Pendiente |
+| `RW-pagos.dc.html` | Dinero · Pagos · por revisar (vacío) | 15 | Pendiente |
+| `RW-personal-420.dc.html` | Estudio · Personal · 420 px | 16 | Pendiente |
+| `RW-personal-correo-pendiente.dc.html` | Estudio · Cambio de correo esperando | 16 | Pendiente |
+| `RW-personal-correo.dc.html` | Estudio · Editar miembro · correo nuevo | 16 | Pendiente |
+| `RW-personal-desactivada.dc.html` | Estudio · Cuenta desactivada | 16 | Pendiente |
+| `RW-personal-desactivar.dc.html` | Estudio · Desactivar cuenta | 16 | Pendiente |
+| `RW-personal-editar-420.dc.html` | Estudio · Editar miembro · 420 px | 16 | Pendiente |
+| `RW-personal-editar.dc.html` | Estudio · Editar miembro | 16 | Pendiente |
+| `RW-personal-instructora.dc.html` | Estudio · Editar miembro · instructora con código | 16 | Pendiente |
+| `RW-personal-invitacion-cancelar.dc.html` | Estudio · Cancelar invitación | 16 | Pendiente |
+| `RW-personal-invitacion.dc.html` | Estudio · Invitación pendiente | 16 | Pendiente |
+| `RW-personal-nuevo-errores.dc.html` | Estudio · Nuevo miembro · faltan datos | 16 | Pendiente |
+| `RW-personal-nuevo.dc.html` | Estudio · Nuevo miembro | 16 | Pendiente |
+| `RW-personal-propia.dc.html` | Estudio · Tu propia cuenta | 16 | Pendiente |
+| `RW-personal-reenvio-limitado.dc.html` | Estudio · Invitación · reenvío limitado | 16 | Pendiente |
+| `RW-personal-sucursales.dc.html` | Estudio · Coordinadora · sucursales de una instructora | 16 | Pendiente |
+| `RW-personal-sueldo-coordinadora.dc.html` | Estudio · Editar miembro · sueldo base de la coordinadora | 15 | Pendiente |
+| `RW-personal-sueldo-nutricionista.dc.html` | Estudio · Editar miembro · pago por evaluación | 15 | Pendiente |
+| `RW-personal-sueldo.dc.html` | Estudio · Editar miembro · sueldo mensual de la asistente | 15 | Pendiente |
+| `RW-personal.dc.html` | Estudio · Personal | 16 | Pendiente |
+| `RW-promos-420.dc.html` | Promociones y Comentarios · Carrusel · 420 px | 14 | Pendiente |
+| `RW-promos-arrastre.dc.html` | Promociones y Comentarios · Carrusel · arrastrando | 14 | Pendiente |
+| `RW-promos-editar-activa.dc.html` | Promociones y Comentarios · Editar · publicada | 14 | Pendiente |
+| `RW-promos-editar-borrador.dc.html` | Promociones y Comentarios · Editar · borrador | 14 | Pendiente |
+| `RW-promos-editar-sin-imagen.dc.html` | Promociones y Comentarios · Editar · borrador sin imagen | 14 | Pendiente |
+| `RW-promos-eliminar.dc.html` | Promociones y Comentarios · Eliminar promoción | 14 | Pendiente |
+| `RW-promos-guardada.dc.html` | Promociones y Comentarios · Carrusel · tras publicar | 14 | Pendiente |
+| `RW-promos-imagen-quitada.dc.html` | Promociones y Comentarios · Publicada sin imagen · aviso | 14 | Pendiente |
+| `RW-promos-nueva-errores.dc.html` | Promociones y Comentarios · Nueva · sin título ni descripción | 14 | Pendiente |
+| `RW-promos-nueva.dc.html` | Promociones y Comentarios · Nueva promoción | 14 | Pendiente |
+| `RW-promos-orden-error.dc.html` | Promociones y Comentarios · Carrusel · orden no guardado | 14 | Pendiente |
+| `RW-promos-panel-420.dc.html` | Promociones y Comentarios · Editar promoción · 420 px | 14 | Pendiente |
+| `RW-promos-publicar-sin-fechas.dc.html` | Promociones y Comentarios · Publicar · faltan fechas | 14 | Pendiente |
+| `RW-promos-vacio.dc.html` | Promociones y Comentarios · Carrusel vacío | 14 | Pendiente |
+| `RW-promos.dc.html` | Promociones y Comentarios · Carrusel | 14 | Pendiente |
+| `RW-referidos-420.dc.html` | Promociones y Comentarios · Referidos · 420 px | 14 | Pendiente |
+| `RW-referidos-sin-resultados.dc.html` | Promociones y Comentarios · Referidos · búsqueda sin resultados | 14 | Pendiente |
+| `RW-referidos-vacio.dc.html` | Promociones y Comentarios · Referidos · ninguno | 14 | Pendiente |
+| `RW-referidos.dc.html` | Promociones y Comentarios · Referidos | 14 | Pendiente |
+| `RW-sueldos-420.dc.html` | Dinero · Sueldos · Por aprobar · 420 px | 15 | Ya no existe en el código: se borra |
+| `RW-sueldos-aprobado.dc.html` | Dinero · Sueldos · después de aprobar | 15 | Pendiente |
+| `RW-sueldos-aprobar-sin-comprobante.dc.html` | Dinero · Aprobar sueldo · falta el comprobante | 15 | Pendiente |
+| `RW-sueldos-aprobar.dc.html` | Dinero · Aprobar sueldo · con comprobante | 15 | Pendiente |
+| `RW-sueldos-comprobante.dc.html` | Dinero · Comprobante del sueldo | 15 | Pendiente |
+| `RW-sueldos-editar.dc.html` | Dinero · Editar pago · sin QR de cobro | 15 | Pendiente |
+| `RW-sueldos-lineas.dc.html` | Dinero · Sueldos · líneas abiertas | 15 | Pendiente |
+| `RW-sueldos-listos.dc.html` | Dinero · Sueldos · uno para aprobar | 15 | Pendiente |
+| `RW-sueldos-otro-periodo.dc.html` | Dinero · Sueldos · otro período, todo aprobado | 15 | Pendiente |
+| `RW-sueldos-pagados-420.dc.html` | Dinero · Sueldos · Pagados · 420 px | 15 | Pendiente |
+| `RW-sueldos-pagados.dc.html` | Dinero · Sueldos · Pagados | 15 | Pendiente |
+| `RW-sueldos-personal-nutricionista.dc.html` | Dinero · Sueldos · Personal · pagar a la nutricionista | 15 | Pendiente |
+| `RW-sueldos-personal-pagado.dc.html` | Dinero · Sueldos · Personal · después de pagar | 15 | Pendiente |
+| `RW-sueldos-personal.dc.html` | Dinero · Sueldos · Personal | 15 | Pendiente |
+| `RW-sueldos-qr-ampliado.dc.html` | Dinero · QR de cobro ampliado | 15 | Pendiente |
+| `RW-sueldos-qr-avisar.dc.html` | Dinero · Registrar pago · avisar que el QR tiene un problema | 15 | Pendiente |
+| `RW-sueldos-registrar-420.dc.html` | Dinero · Registrar pago · 420 px | 15 | Pendiente |
+| `RW-sueldos-registrar-errores.dc.html` | Dinero · Registrar pago · faltan datos | 15 | Pendiente |
+| `RW-sueldos-registrar-qr.dc.html` | Dinero · Registrar pago · con QR | 15 | Pendiente |
+| `RW-sueldos-registrar.dc.html` | Dinero · Registrar pago · le avisaste del problema | 15 | Pendiente |
+| `RW-sueldos.dc.html` | Dinero · Sueldos · Por aprobar | 15 | Ya no existe en el código: se borra |
+
+## Estados del inventario (48 de 349 dibujados)
+
+El texto y la ruta del código de cada estado están en `docs/design/missing-boards-2026-11.md`, misma sección y número.
+
+| Id | Pantalla | Estado | Lote | Tablero |
+|---|---|---|---|---|
+| W-A-1 | Acceso · Iniciar sesión | Aviso «sesión terminada» | 11 | `RW-acceso-login-sesion-terminada.dc.html` |
+| W-A-2 | Acceso · Iniciar sesión | Aviso cuenta activada | 11 | `RW-acceso-login-cuenta-activa.dc.html` |
+| W-A-3 | Acceso · Iniciar sesión | Aviso contraseña actualizada | 11 | `RW-acceso-login-contrasena-actualizada.dc.html` |
+| W-A-4 | Acceso · Iniciar sesión | Demasiados intentos (espera con cuenta atrás, botón apagado) | 11 | `RW-acceso-login-espera.dc.html` |
+| W-A-5 | Acceso · Iniciar sesión | Dirección no confiable | 11 | `RW-acceso-login-direccion.dc.html` |
+| W-A-6 | Acceso · Iniciar sesión | No se pudo iniciar sesión | 11 | `RW-acceso-login-fallo.dc.html` |
+| W-A-7 | Acceso · Recuperar contraseña | Correo no válido | 11 | `RW-acceso-recuperar-correo.dc.html` |
+| W-A-8 | Acceso · Recuperar contraseña | Demasiadas solicitudes (espera) | 11 | `RW-acceso-recuperar-espera.dc.html` |
+| W-A-9 | Acceso · Recuperar contraseña | No se pudo enviar | 11 | `RW-acceso-recuperar-fallo.dc.html` |
+| W-A-10 | Acceso · Crear contraseña | Variante de recuperación | 11 | `RW-acceso-crear-nueva.dc.html` |
+| W-A-11 | Acceso · Crear contraseña | Revisando el enlace | 11 | `RW-acceso-crear-revisando.dc.html` |
+| W-A-12 | Acceso · Crear contraseña | No se pudo revisar el enlace | 11 | `RW-acceso-crear-revision-fallo.dc.html` |
+| W-A-13 | Acceso · Crear contraseña | Invitación vencida | 11 | `RW-acceso-crear-invitacion-vencida.dc.html` |
+| W-A-14 | Acceso · Crear contraseña | Enlace de recuperación vencido, con botón | 11 | `RW-acceso-crear-recuperacion-vencida.dc.html` |
+| W-A-15 | Acceso · Crear contraseña | Invitación eliminada | 11 | `RW-acceso-crear-invitacion-eliminada.dc.html` |
+| W-A-16 | Acceso · Crear contraseña | No se pudo guardar | 11 | `RW-acceso-crear-fallo.dc.html` |
+| W-A-17 | Acceso · Confirmar correo | Confirmando | 11 | `RW-acceso-confirmar-confirmando.dc.html` |
+| W-A-18 | Acceso · Confirmar correo | No se pudo confirmar | 11 | `RW-acceso-confirmar-fallo.dc.html` |
+| W-A-19 | Acceso · Confirmar correo | Enlace vencido | 11 | `RW-acceso-confirmar-vencido.dc.html` |
+| W-A-20 | Acceso · Confirmar correo | Correo ya usado | 11 | `RW-acceso-confirmar-correo-usado.dc.html` |
+| W-A-21 | Acceso · Confirmar correo | Vista principal a 420 px (no hay ninguna) | 11 | `RW-acceso-confirmar-cel.dc.html` |
+| W-A-22 | Marco · Arranque | Logo sobre Crema antes de que cargue la app | 11 | `RW-marco-arranque-cel.dc.html` |
+| W-A-23 | Marco · Panel lateral | Panel cargando (logo dentro del panel) | 11 | `RW-marco-panel-cargando-cel.dc.html` |
+| W-A-24 | Marco · Página | Sección sin permiso | 11 | `RW-marco-sin-permiso-cel.dc.html` |
+| W-A-25 | Marco · Selector de sucursal | Sin sucursales | 11 | `RW-marco-sucursal-ninguna-cel.dc.html` |
+| W-A-26 | Marco · Selector de sucursal | Error de carga | 11 | `RW-marco-sucursal-error-cel.dc.html` |
+| W-A-27 | Marco · Selector de sucursal | Cargando | 11 | `RW-marco-sucursal-cargando-cel.dc.html` |
+| W-A-28 | Marco · Buscar una clienta | Buscando | 11 | `RW-marco-buscar-buscando-cel.dc.html` |
+| W-A-29 | Marco · Buscar una clienta | Error de búsqueda | 11 | `RW-marco-buscar-error-cel.dc.html` |
+| W-A-30 | Marco · Menú de cuenta | ¿Cerrar sesión? · error | 11 | `RW-marco-cerrar-sesion-error-cel.dc.html` |
+| W-A-31 | Marco · Cambiar contraseña | Contraseña actual incorrecta | 11 | `RW-marco-cambiar-contrasena-incorrecta-cel.dc.html` |
+| W-A-32 | Marco · Cambiar contraseña | Guardada | 11 | `RW-marco-cambiar-contrasena-guardada-cel.dc.html` |
+| W-A-33 | Marco · Cambiar contraseña | No se pudo guardar | 11 | `RW-marco-cambiar-contrasena-fallo-cel.dc.html` |
+| W-A-34 | Marco · Coordinadora | Aviso «sin acceso» al abrir una página de dinero (cae en Horario) | 11 | `RW-marco-coordinadora-sin-acceso-cel.dc.html` |
+| W-A-35 | Inicio | Por resolver vacío | 11 | `RW-inicio-al-dia-cel.dc.html` |
+| W-A-36 | Inicio | Por resolver con las filas no dibujadas (pagos, congelamientos, stock bajo) | 11 | `RW-inicio-por-resolver-todo-cel.dc.html` |
+| W-A-37 | Inicio | Cobrado hoy con QR por revisar | 11 | `RW-inicio-qr-por-revisar-cel.dc.html` |
+| W-A-38 | Inicio | Cobrado hoy · error | 11 | `RW-inicio-cobrado-error-cel.dc.html` |
+| W-A-39 | Inicio (Coordinadora) | Tarjeta Clientas · error | 11 | `RW-inicio-coordinadora-clientas-error-cel.dc.html` |
+| W-A-40 | Inicio | Recomendaciones vacías | 11 | `RW-inicio-recomendaciones-vacias-cel.dc.html` |
+| W-A-41 | Inicio | Recomendaciones · error de carga | 11 | `RW-inicio-recomendaciones-error-cel.dc.html` |
+| W-A-42 | Inicio | Descartar · error | 11 | `RW-inicio-descartar-error-cel.dc.html` |
+| W-A-43 | Inicio | Sin sucursal elegida (sin tarjeta Hoy, subtítulo solo con el día) | 11 | `RW-inicio-sin-sucursal-cel.dc.html` |
+| W-A-44 | Horario · Clases | Error de carga | 12 | Pendiente |
+| W-A-45 | Horario · Clases | Sin sucursales activas | 12 | Pendiente |
+| W-A-46 | Horario · Clases | Semana recortada al límite | 12 | Pendiente |
+| W-A-47 | Horario · Clases | Semana con bloque lleno y canceladas por el estudio / serie en pausa | 12 | Pendiente |
+| W-A-48 | Horario · Clases | Aviso tras crear una clase | 12 | Pendiente |
+| W-A-49 | Horario · Clases | Aviso tras crear una serie | 12 | Pendiente |
+| W-A-50 | Horario · Clases | Aviso tras editar una clase | 12 | Pendiente |
+| W-A-51 | Horario · Clases | Aviso tras cambiar la serie | 12 | Pendiente |
+| W-A-52 | Horario · Clases | Aviso tras terminar la serie | 12 | Pendiente |
+| W-A-53 | Horario · Clases | Aviso tras cancelar una clase | 12 | Pendiente |
+| W-A-54 | Horario · Clases | Aviso tras pausar la serie | 12 | Pendiente |
+| W-A-55 | Horario · Clases | Aviso tras reanudar la serie | 12 | Pendiente |
+| W-A-56 | Horario · Clases | Día sin clases en la lista de 420 px | 12 | Pendiente |
+| W-A-57 | Horario · Panel de clase | Reservas con «Quitar» y número de clase en cada fila | 12 | Pendiente |
+| W-A-58 | Horario · Panel de clase | Confirmar quitar una reserva | 12 | Pendiente |
+| W-A-59 | Horario · Panel de clase | Quitar reserva rechazado | 12 | Pendiente |
+| W-A-60 | Horario · Panel de clase | Aviso tras quitar | 12 | Pendiente |
+| W-A-61 | Horario · Panel de clase | Aviso tras reservar | 12 | Pendiente |
+| W-A-62 | Horario · Panel de clase | Clase pasada, solo lectura (con asistencia) | 12 | Pendiente |
+| W-A-63 | Horario · Panel de clase | Reservas · error de carga | 12 | Pendiente |
+| W-A-64 | Horario · Reservar a una clienta | Buscando | 12 | Pendiente |
+| W-A-65 | Horario · Reservar a una clienta | Búsqueda sin resultados | 12 | Pendiente |
+| W-A-66 | Horario · Reservar a una clienta | Error de búsqueda | 12 | Pendiente |
+| W-A-67 | Horario · Agregar a la lista de espera | Clase llena: aviso y confirmación | 12 | Pendiente |
+| W-A-68 | Horario · Clase cancelada | Cancelada por el estudio | 12 | Pendiente |
+| W-A-69 | Horario · Clase cancelada | No publicada por serie en pausa | 12 | Pendiente |
+| W-A-70 | Horario · Cancelar esta clase | Con reservas y lista de espera | 12 | Pendiente |
+| W-A-71 | Horario · Panel de clase · Editar | Choque de horario y capacidad bajo las reservas | 12 | Pendiente |
+| W-A-72 | Horario · Panel de clase | Cambio rechazado: la clase ya no se puede cambiar | 12 | Pendiente |
+| W-A-73 | Horario · Panel de clase · Serie semanal | Serie ya no vigente | 12 | Pendiente |
+| W-A-74 | Horario · Panel de clase · Serie semanal | Errores de validación | 12 | Pendiente |
+| W-A-75 | Horario · Nueva clase · cada semana | Días repetidos o cruzados | 12 | Pendiente |
+| W-A-76 | Horario · Nutrición | Error de carga | 12 | Pendiente |
+| W-A-77 | Horario · Nutrición | Filtro de nutricionista sin evaluaciones | 12 | Pendiente |
+| W-A-78 | Horario · Nutrición | Sin sucursales activas | 12 | Pendiente |
+| W-A-79 | Clientas · Todas | Error de carga | 13 | Pendiente |
+| W-A-80 | Clientas · Todas | Estudio sin clientas | 13 | Pendiente |
+| W-A-81 | Clientas · Cuenta cerrada | Búsqueda sin resultados | 13 | Pendiente |
+| W-A-82 | Clientas · Todas | Exportar CSV · error | 13 | Pendiente |
+| W-A-83 | Clientas · Cuenta cerrada | Aviso tras «Dejar de enviar» | 13 | Pendiente |
+| W-A-84 | Clientas · Dejar de enviar | Error | 13 | Pendiente |
+| W-A-85 | Clientas · Todas | Aviso tras cerrar una cuenta | 13 | Pendiente |
+| W-A-86 | Clientas · Ficha (Coordinadora) | Ficha sin pestaña Pagos, sin «¿Cómo nos conociste?» ni Acciones | 13 | Pendiente |
+| W-A-87 | Clientas · Ficha | Error de carga | 13 | Pendiente |
+| W-A-88 | Clientas · Ficha | La clienta ya no existe | 13 | Pendiente |
+| W-A-89 | Clientas · Ficha · Resumen | Plan congelado y plan siguiente | 13 | Pendiente |
+| W-A-90 | Clientas · Ficha · Pagos | Vacía | 13 | Pendiente |
+| W-A-91 | Clientas · Ficha · Reservas / Pagos / Evaluaciones | Pestaña con error de carga | 13 | Pendiente |
+| W-A-92 | Clientas · Ficha · Evaluaciones | Con evaluaciones (solo existe la vacía) | 13 | Pendiente |
+| W-A-93 | Clientas · Ficha · pendiente de activación | Enlace reenviado | 13 | Pendiente |
+| W-A-94 | Clientas · Ficha · pendiente de activación | Reenvío rechazado | 13 | Pendiente |
+| W-A-95 | Clientas · Ficha · pendiente de activación | No se pudo comprobar el enlace | 13 | Pendiente |
+| W-A-96 | Clientas · Ficha · Editar perfil | No se pudo guardar | 13 | Pendiente |
+| W-A-97 | Clientas · Ficha · ¿Cómo nos conociste? | No se pudo leer el dato | 13 | Pendiente |
+| W-A-98 | Clientas · Devolver una clase | Error | 13 | Pendiente |
+| W-A-99 | Clientas · Cerrar cuenta | Con reservas, lista de espera y próximo plan pagado | 13 | Pendiente |
+| W-A-100 | Clientas · Cerrar cuenta | Error | 13 | Pendiente |
+| W-A-101 | Clientas · Para contactar | Error de carga | 13 | Pendiente |
+| W-A-102 | Clientas · Para contactar | No se pudo marcar como contactada | 13 | Pendiente |
+| W-A-103 | Clientas · Congelamientos | Error de carga | 13 | Pendiente |
+| W-A-104 | Clientas · Congelamientos · Decididos | Vacío | 13 | Pendiente |
+| W-A-105 | Clientas · Congelamientos | Aviso tras decidir | 13 | Pendiente |
+| W-A-106 | Promociones · Carrusel | Error de carga | 14 | Pendiente |
+| W-A-107 | Promociones · Carrusel | Aviso tras guardar (borrador / cambios) | 14 | Pendiente |
+| W-A-108 | Promociones · Carrusel | Aviso tras dejar de publicar | 14 | Pendiente |
+| W-A-109 | Promociones · Carrusel | Aviso tras eliminar | 14 | Pendiente |
+| W-A-110 | Promociones · Carrusel | Tarjetas «Programada» y «Finalizada», con una sola fecha | 14 | Pendiente |
+| W-A-111 | Promociones · Editar promoción | Subiendo la imagen | 14 | Pendiente |
+| W-A-112 | Promociones · Editar promoción | Imagen rechazada | 14 | Pendiente |
+| W-A-113 | Promociones · Editar promoción | Publicada fuera de rango y aviso al cambiar la imagen | 14 | Pendiente |
+| W-A-114 | Promociones · Nueva / Editar promoción | Textos demasiado largos y fechas al revés | 14 | Pendiente |
+| W-A-115 | Promociones · Editar promoción | Rechazo del servidor | 14 | Pendiente |
+| W-A-116 | Promociones · Carrusel (Coordinadora) | Pestañas sin «Clases de campaña» | 14 | Pendiente |
+| W-A-117 | Promociones · Clases de campaña | Error de carga | 14 | Pendiente |
+| W-A-118 | Promociones · Nueva campaña | No se pudieron dar las clases | 14 | Pendiente |
+| W-A-119 | Promociones · Clases de campaña | Aviso con clientas sin plan | 14 | Pendiente |
+| W-A-120 | Promociones · Referidos | Error de carga | 14 | Pendiente |
+| W-A-121 | Promociones · Referidos | Premio todavía no sumado | 14 | Pendiente |
+| W-A-122 | Comentarios | Error de carga | 14 | Pendiente |
+| W-A-123 | Comentarios · Comentario | El comentario ya no existe / sin permiso | 14 | Pendiente |
+| W-A-124 | Horario · Reservar a una clienta | Reserva rechazada (un mismo lugar, cinco textos) | 12 | Pendiente |
+| W-A-125 | Horario · Panel de clase | Quitar reserva: los otros dos rechazos | 12 | Pendiente |
+| W-A-126 | Promociones · Editar promoción | Publicación rechazada: los otros cuatro textos | 14 | Pendiente |
+| W-A-127 | Clientas · Ficha · ¿Cómo nos conociste? | Corrección rechazada | 13 | Pendiente |
+| W-A-128 | Horario · Nueva clase / Editar | Rechazos por datos que ya no están activos | 12 | Pendiente |
+| W-B-1 | Dinero · Pagos | Cargando la lista | 15 | Pendiente |
+| W-B-2 | Dinero · Pagos | Error al cargar la lista | 15 | Pendiente |
+| W-B-3 | Dinero · Pagos | Búsqueda sin resultados | 15 | Pendiente |
+| W-B-4 | Dinero · Pagos | Filtro «Factura por subir» vacío | 15 | Pendiente |
+| W-B-5 | Dinero · Pagos | Filtros Confirmados / Rechazados / Anulados / Todos vacíos | 15 | Pendiente |
+| W-B-6 | Dinero · Pagos | Error al exportar CSV | 15 | Pendiente |
+| W-B-7 | Dinero · Pagos | Aviso tras confirmar un pago | 15 | Pendiente |
+| W-B-8 | Dinero · Pagos | Aviso tras rechazar un pago | 15 | Pendiente |
+| W-B-9 | Dinero · Pagos | Menú de una venta por revisar / con factura por subir | 15 | Pendiente |
+| W-B-10 | Dinero · Revisar pago | Panel cargando | 15 | Pendiente |
+| W-B-11 | Dinero · Revisar pago | Panel: el pago ya no existe / no cargó | 15 | Pendiente |
+| W-B-12 | Dinero · Revisar pago | Otra persona ya lo decidió (sin botones, con Estado y Motivo) | 15 | Pendiente |
+| W-B-13 | Dinero · Revisar pago | Rechazo al confirmar (aviso sobre los botones) | 15 | Pendiente |
+| W-B-14 | Dinero · Revisar pago | Plan siguiente (empieza más adelante) | 15 | Pendiente |
+| W-B-15 | Dinero · Revisar pago | Sin datos de factura | 15 | Pendiente |
+| W-B-16 | Dinero · Revisar pago | Comprobante ausente / no se pudo mostrar | 15 | Pendiente |
+| W-B-17 | Dinero · Rechazar | Motivo fuera de límite | 15 | Pendiente |
+| W-B-18 | Dinero · Anular venta | Rechazo dentro del diálogo | 15 | Pendiente |
+| W-B-19 | Dinero · Factura | Panel cargando / el pago ya no existe | 15 | Pendiente |
+| W-B-20 | Dinero · Factura | La clienta no pidió factura | 15 | Pendiente |
+| W-B-21 | Dinero · Factura | Pago anulado | 15 | Pendiente |
+| W-B-22 | Dinero · Factura | Emitida sin archivo (panel y celda de la lista) | 15 | Pendiente |
+| W-B-23 | Dinero · Factura | Subiendo el archivo (nombre + barra) | 15 | Pendiente |
+| W-B-24 | Dinero · Factura | Archivo no válido / fallo al subir | 15 | Pendiente |
+| W-B-25 | Dinero · Factura | Conflicto al subir | 15 | Pendiente |
+| W-B-26 | Dinero · Factura | Reemplazar (zona de subida con vuelta atrás) | 15 | Pendiente |
+| W-B-27 | Dinero · Factura | Error al quitar la factura | 15 | Pendiente |
+| W-B-28 | Dinero · Caja | Cargando | 15 | Pendiente |
+| W-B-29 | Dinero · Caja | Error al cargar | 15 | Pendiente |
+| W-B-30 | Dinero · Caja | Sin sucursales activas | 15 | Pendiente |
+| W-B-31 | Dinero · Caja | Día con ventas anuladas / ajustado después del cierre | 15 | Pendiente |
+| W-B-32 | Dinero · Sueldos · Personal | Cargando | 15 | Pendiente |
+| W-B-33 | Dinero · Sueldos · Personal | Error al cargar | 15 | Pendiente |
+| W-B-34 | Dinero · Sueldos · Personal | Mes sin nadie | 15 | Pendiente |
+| W-B-35 | Dinero · Sueldos · Pagar a {nombre} | Errores de validación | 15 | Pendiente |
+| W-B-36 | Dinero · Sueldos · Pagar a {nombre} | Rechazo del servidor | 15 | Pendiente |
+| W-B-37 | Dinero · Sueldos (Pagar / Registrar / Aprobar) | Comprobante subiéndose | 15 | Pendiente |
+| W-B-38 | Dinero · Sueldos (Pagar / Registrar) | QR de cobro no cargó | 15 | Pendiente |
+| W-B-39 | Dinero · Avisar que el QR tiene un problema | Error al avisar | 15 | Pendiente |
+| W-B-40 | Dinero · Sueldos · Personal | Vista principal a 420 px (solo existe la de «Por aprobar») | 15 | Pendiente |
+| W-B-41 | Dinero · Sueldos · Otro período | Cargando | 15 | Pendiente |
+| W-B-42 | Dinero · Sueldos · Otro período | Error al cargar | 15 | Pendiente |
+| W-B-43 | Dinero · Sueldos · Otro período | Período sin pagos calculados | 15 | Pendiente |
+| W-B-44 | Dinero · Sueldos · Otro período | Fechas al revés | 15 | Pendiente |
+| W-B-45 | Dinero · Sueldos · Otro período | Aviso tras «Volver a calcular» | 15 | Pendiente |
+| W-B-46 | Dinero · Sueldos · Otro período | Error al volver a calcular | 15 | Pendiente |
+| W-B-47 | Dinero · Aprobar sueldo | Rechazo dentro del diálogo | 15 | Pendiente |
+| W-B-48 | Dinero · Sueldos · Pagados | Cargando | 15 | Pendiente |
+| W-B-49 | Dinero · Sueldos · Pagados | Error al cargar | 15 | Pendiente |
+| W-B-50 | Dinero · Sueldos · Pagados | Vacío / filtro de persona vacío | 15 | Pendiente |
+| W-B-51 | Dinero · Sueldos · Pagados | Aviso tras registrar / corregir | 15 | Pendiente |
+| W-B-52 | Dinero · Registrar pago | Lista de personas cargando / con error | 15 | Pendiente |
+| W-B-53 | Dinero · Registrar / Editar pago | Rechazo del servidor y límites | 15 | Pendiente |
+| W-B-54 | Dinero · Gastos | Cargando | 15 | Pendiente |
+| W-B-55 | Dinero · Gastos | Error al cargar | 15 | Pendiente |
+| W-B-56 | Dinero · Gastos | Sin sucursales activas | 15 | Pendiente |
+| W-B-57 | Dinero · Gastos | Filtro de categoría vacío | 15 | Pendiente |
+| W-B-58 | Dinero · Gastos borrados del mes | Ninguno borrado | 15 | Pendiente |
+| W-B-59 | Dinero · Gastos | Total del mes cargando / con error | 15 | Pendiente |
+| W-B-60 | Dinero · Gastos | Aviso tras registrar / corregir / eliminar | 15 | Pendiente |
+| W-B-61 | Dinero · Nuevo gasto | Categorías cargando / ninguna / con error | 15 | Pendiente |
+| W-B-62 | Dinero · Nuevo / Editar gasto | Rechazo del servidor y límites | 15 | Pendiente |
+| W-B-63 | Dinero · Eliminar gasto | Error dentro del diálogo | 15 | Pendiente |
+| W-B-64 | Dinero · Editar categorías | Cargando / error / sin categorías | 15 | Pendiente |
+| W-B-65 | Dinero · Editar categorías | Aviso de categoría eliminada | 15 | Pendiente |
+| W-B-66 | Dinero · Editar categorías | Rechazos y validación | 15 | Pendiente |
+| W-B-67 | Estudio · Personal | Cargando | 16 | Pendiente |
+| W-B-68 | Estudio · Personal | Error al cargar | 16 | Pendiente |
+| W-B-69 | Estudio · Personal | Filtro de rol vacío | 16 | Pendiente |
+| W-B-70 | Estudio · Personal | Fila con cambio de correo esperando | 16 | Pendiente |
+| W-B-71 | Estudio · Personal (Coordinadora) | Lista sin «Nuevo miembro» y panel de solo lectura con el nombre como título | 16 | Pendiente |
+| W-B-72 | Estudio · Personal | Aviso de invitación enviada | 16 | Pendiente |
+| W-B-73 | Estudio · Personal | Aviso: ya tenía invitación pendiente | 16 | Pendiente |
+| W-B-74 | Estudio · Nuevo miembro | Límite de correos al invitar | 16 | Pendiente |
+| W-B-75 | Estudio · Nuevo / Editar miembro | Rechazo del servidor | 16 | Pendiente |
+| W-B-76 | Estudio · Nuevo / Editar miembro | Sin sucursal elegida | 16 | Pendiente |
+| W-B-77 | Estudio · Nuevo / Editar miembro | Rol Administradora (sucursales implícitas) | 16 | Pendiente |
+| W-B-78 | Estudio · Nuevo / Editar miembro | Sucursales cargando / con error | 16 | Pendiente |
+| W-B-79 | Estudio · Personal | Aviso de cambios guardados | 16 | Pendiente |
+| W-B-80 | Estudio · Editar miembro | Guardado a medias | 16 | Pendiente |
+| W-B-81 | Estudio · Personal | Aviso tras desactivar | 16 | Pendiente |
+| W-B-82 | Estudio · Editar miembro · cambio de correo esperando | Enlace reenviado / cambio cancelado / límite de envío | 16 | Pendiente |
+| W-B-83 | Estudio · Invitación pendiente | Cambiar correo (campo abierto) | 16 | Pendiente |
+| W-B-84 | Estudio · Invitación pendiente | Enlace vencido | 16 | Pendiente |
+| W-B-85 | Estudio · Invitación pendiente | Enlace reenviado / invitación cancelada / rechazos | 16 | Pendiente |
+| W-B-86 | Estudio · Editar miembro | Foto subiendo / quitando / con error | 16 | Pendiente |
+| W-B-87 | Estudio · Editar miembro · instructora | Código personal con error | 16 | Pendiente |
+| W-B-88 | Estudio · Editar miembro · sueldo | Todavía sin sueldo | 16 | Pendiente |
+| W-B-89 | Estudio · Editar miembro · sueldo | Errores del sueldo | 16 | Pendiente |
+| W-B-90 | Estudio · Insumos · Stock | Cargando | 16 | Pendiente |
+| W-B-91 | Estudio · Insumos · Stock | Error al cargar | 16 | Pendiente |
+| W-B-92 | Estudio · Insumos · Stock | Sin sucursales activas | 16 | Pendiente |
+| W-B-93 | Estudio · Insumos · Stock (Coordinadora) | Sin «Nuevo insumo», filas que no se abren, vacío sin la segunda línea | 16 | Pendiente |
+| W-B-94 | Estudio · Insumos · Stock | Avisos tras crear / guardar / archivar / retiro / reposición | 16 | Pendiente |
+| W-B-95 | Estudio · Nuevo / Editar insumo | Rechazo del servidor | 16 | Pendiente |
+| W-B-96 | Estudio · Registrar retiro / reposición | Faltan datos | 16 | Pendiente |
+| W-B-97 | Estudio · Registrar retiro / reposición | Lista de insumos cargando / vacía / con error | 16 | Pendiente |
+| W-B-98 | Estudio · Insumos · Movimientos | Cargando | 16 | Pendiente |
+| W-B-99 | Estudio · Insumos · Movimientos | Error al cargar | 16 | Pendiente |
+| W-B-100 | Estudio · Insumos · Movimientos | Sin sucursales activas | 16 | Pendiente |
+| W-B-101 | Estudio · Equipos | Cargando | 16 | Pendiente |
+| W-B-102 | Estudio · Equipos | Error al cargar | 16 | Pendiente |
+| W-B-103 | Estudio · Equipos | Sin sucursales activas | 16 | Pendiente |
+| W-B-104 | Estudio · Equipos (Coordinadora) | Sin «Nuevo tipo de equipo» ni «Editar tipo» | 16 | Pendiente |
+| W-B-105 | Estudio · Equipos | Avisos tras cada acción | 16 | Pendiente |
+| W-B-106 | Estudio · Equipos · tipo abierto | Tipo sin unidades | 16 | Pendiente |
+| W-B-107 | Estudio · Equipos · tipo abierto | Unidad con falla que sigue en uso | 16 | Pendiente |
+| W-B-108 | Estudio · Equipos · Fallas | Cargando / error / ninguna abierta | 16 | Pendiente |
+| W-B-109 | Estudio · Equipos · Fallas resueltas | Lista con fallas resueltas y dadas de baja | 16 | Pendiente |
+| W-B-110 | Estudio · Equipos · paneles | Rechazo del servidor | 16 | Pendiente |
+| W-B-111 | Estudio · Editar tipo | «Quitar tipo» bloqueado | 16 | Pendiente |
+| W-B-112 | Estudio · Registrar daño / Cambiar cantidad / Nuevo tipo | Cantidad no válida | 16 | Pendiente |
+| W-B-113 | Informes · El mes | Indicadores cargando | 17 | Pendiente |
+| W-B-114 | Informes · El mes | Indicadores con error | 17 | Pendiente |
+| W-B-115 | Informes · El mes · recomendaciones | Cargando / error / error al recalcular | 17 | Pendiente |
+| W-B-116 | Informes · El mes · recomendaciones | Grupo sin pendientes | 17 | Pendiente |
+| W-B-117 | Informes · El mes · recomendaciones Resueltas | Recomendación descartada (sin «Descartar») | 17 | Pendiente |
+| W-B-118 | Informes · El mes · Informe del mes | Cargando / error | 17 | Pendiente |
+| W-B-119 | Informes · El mes · Informe del mes | Pregunta que falló | 17 | Pendiente |
+| W-B-120 | Informes · El mes (Coordinadora) | Solo lectura: sin «Recalcular», sin «Descartar», sin Informe del mes si el servidor lo niega | 17 | Pendiente |
+| W-B-121 | Informes · Dinero · Reporte | Cargando | 17 | Pendiente |
+| W-B-122 | Informes · Dinero · Reporte | Error al cargar | 17 | Pendiente |
+| W-B-123 | Informes · Dinero · Reporte | Rango sin ingresos ni gastos | 17 | Pendiente |
+| W-B-124 | Informes · Dinero · Reporte | Bloque de ventas anuladas | 17 | Pendiente |
+| W-B-125 | Informes · Dinero · Reporte | «Mes contra mes» con error | 17 | Pendiente |
+| W-B-126 | Informes · Dinero · Reporte | Ingreso devengado cargando / con error | 17 | Pendiente |
+| W-B-127 | Informes · Dinero · Finanzas | Cargando / error | 17 | Pendiente |
+| W-B-128 | Informes · Dinero · Finanzas | Con presupuesto cargado (tabla y punto de equilibrio calculado) | 17 | Pendiente |
+| W-B-129 | Informes · Dinero · Finanzas | Error al cargar el presupuesto de apertura | 17 | Pendiente |
+| W-B-130 | Informes · Simulador | Sin permiso | 17 | Pendiente |
+| W-B-131 | Ajustes · Tipos de clase | Cargando | 17 | Pendiente |
+| W-B-132 | Ajustes · Tipos de clase | Error al cargar | 17 | Pendiente |
+| W-B-133 | Ajustes · Nuevo / Editar tipo de clase | Rechazo del servidor y límite | 17 | Pendiente |
+| W-B-134 | Ajustes · Planes | Cargando | 17 | Pendiente |
+| W-B-135 | Ajustes · Planes | Error al cargar | 17 | Pendiente |
+| W-B-136 | Ajustes · Planes | Filtro vacío | 17 | Pendiente |
+| W-B-137 | Ajustes · Nuevo / Editar plan | Faltan datos | 17 | Pendiente |
+| W-B-138 | Ajustes · Nuevo / Editar plan | Rechazo del servidor | 17 | Pendiente |
+| W-B-139 | Ajustes · Sucursales | Cargando | 17 | Pendiente |
+| W-B-140 | Ajustes · Sucursales | Error al cargar | 17 | Pendiente |
+| W-B-141 | Ajustes · Sucursales | Filtro vacío | 17 | Pendiente |
+| W-B-142 | Ajustes · Sucursales | Filtro de estado y sucursal archivada en la lista | 17 | Pendiente |
+| W-B-143 | Ajustes · Nueva / Editar sucursal | Faltan datos | 17 | Pendiente |
+| W-B-144 | Ajustes · Editar sucursal | No se puede archivar / otros rechazos | 17 | Pendiente |
+| W-B-145 | Ajustes · Reglas del estudio | Cargando | 17 | Pendiente |
+| W-B-146 | Ajustes · Reglas del estudio | Error al cargar | 17 | Pendiente |
+| W-B-147 | Ajustes · Reglas del estudio (Coordinadora) | Solo lectura | 17 | Pendiente |
+| W-B-148 | Ajustes · Reglas del estudio | Error al guardar | 17 | Pendiente |
+| W-B-149 | Ajustes · QR del estudio | Error al cargar | 17 | Pendiente |
+| W-B-150 | Ajustes · QR del estudio | La imagen no se pudo mostrar | 17 | Pendiente |
+| W-B-151 | Ajustes · QR del estudio | Todavía con el QR de prueba | 17 | Pendiente |
+| W-B-152 | Ajustes · QR del estudio | Imagen muy grande / fallo al subir | 17 | Pendiente |
+| W-B-153 | Estudio · Registrar retiro | Retiro mayor que el stock | 16 | Pendiente |
+| W-B-154 | Estudio · Editar miembro | Rechazos sobre la invitación y el cambio de correo | 16 | Pendiente |
+| W-G-1 | Acceso y marco · Menú de cuenta · 420 px | Menú de cuenta como hoja inferior (por debajo de 1024 px), y «¿Cerrar sesión?» dentro de esa hoja. El tablero `marco-cuenta-420` dibuja Cambiar contraseña, no el menú | 11 | `RW-marco-cuenta-cel.dc.html` |
+| W-G-2 | Acceso y marco · Menú · 420 px (Coordinadora) | Cajón del menú con los destinos de la Coordinadora (sin Dinero). `marco-menu-420` solo dibuja a la administradora | 11 | `RW-marco-menu-coordinadora-cel.dc.html` |
+| W-G-3 | Acceso y marco · Toda página con sesión | Enlace para saltar al contenido, visible solo al llegar con el teclado (arriba a la izquierda) | 11 | `RW-marco-saltar.dc.html` |
+| W-G-4 | Inicio · Inicio · tarjetas | Tarjeta cargando su cifra mientras el resto de Inicio ya está dibujado: «Cobrado hoy» para la administradora, «Clientas» para la coordinadora | 11 | `RW-inicio-cobrado-cargando.dc.html` |
+| W-G-5 | Inicio · Inicio · Recomendaciones | Sección cargando: el logo dentro de la sección, con «Por resolver» y las tarjetas ya dibujadas (la fila 115 es la de Informes, no la de Inicio) | 11 | `RW-inicio-recomendaciones-cargando.dc.html` |
+| W-G-6 | Horario · Clases (semana y lista de 420 px) | Clase cancelada sola por no llegar al mínimo (línea fina) | 12 | Pendiente |
+| W-G-7 | Horario · Clase cancelada (solo lectura) | Causa «mínimo no alcanzado» (píldora, nota y lugares al cancelarse) | 12 | Pendiente |
+| W-G-8 | Horario · Clases · 420 px | Lista del día con una clase cancelada (línea con hora y tipo) | 12 | Pendiente |
+| W-G-9 | Horario · Clases | Semana con clases con más lugares que equipos (píldora junto al selector de semana y punto en el bloque) | 12 | Pendiente |
+| W-G-10 | Horario · Panel de clase | Aviso de equipos que faltan sobre las pestañas | 12 | Pendiente |
+| W-G-11 | Horario · Panel de clase · Reservas | Clase sin reservas todavía | 12 | Pendiente |
+| W-G-12 | Horario · Reservar a una clienta | Resultado de una clienta sin plan activo (píldora en lugar de «Elegir»; revisa si el tablero de búsqueda ya la tiene) | 12 | Pendiente |
+| W-G-13 | Horario · Reservar a una clienta | Reserva rechazada: los otros ocho textos (un mismo lugar, bajo la pregunta de confirmar) | 12 | Pendiente |
+| W-G-14 | Horario · Panel de clase · Serie semanal | Rechazos de la serie al guardar, pausar, reanudar o terminar (aviso bajo el formulario) | 12 | Pendiente |
+| W-G-15 | Horario · Panel de clase · Editar | Cancelar rechazado (aviso bajo «Guardar») | 12 | Pendiente |
+| W-G-16 | Horario · Nueva clase / Editar / Serie semanal | Rechazos genéricos al guardar (aviso bajo el formulario) | 12 | Pendiente |
+| W-G-17 | Horario · Nueva clase | Errores que no son de datos faltantes: fecha pasada, duración, capacidad y fecha de fin no válida | 12 | Pendiente |
+| W-G-18 | Horario · Panel de clase · Editar | Errores de validación de «Solo esta clase» (el inventario solo tiene «Debe ser al menos N.») | 12 | Pendiente |
+| W-G-19 | Horario · Panel de clase · Serie semanal | Los demás errores de validación (la fila 74 tiene cuatro) | 12 | Pendiente |
+| W-G-20 | Horario · Nutrición | Subtítulo de una semana vacía según lo que viene después | 12 | Pendiente |
+| W-G-21 | Clientas · Todas · chips | Chip sin clientas: los otros cuatro textos (el tablero `clientas-plan-vencido` solo dibuja «Ninguna clienta con el plan vencido.») | 13 | Pendiente |
+| W-G-22 | Clientas · Todas · chip Sin reservar | Vacío con un mensaje distinto: no faltan clientas, todas reservaron | 13 | Pendiente |
+| W-G-23 | Clientas · Todas · chip Fundadoras (Coordinadora) | Vista de la Coordinadora, sin la línea de lugares de fundadora | 13 | Pendiente |
+| W-G-24 | Clientas · Ficha · Editar perfil | Otros errores de validación (el tablero `clientas-ficha-editar-errores` solo dibuja «Escribe el nombre de la clienta.») | 13 | Pendiente |
+| W-G-25 | Clientas · Ficha · ¿Cómo nos conociste? (Administradora) | Bloque cargando | 13 | Pendiente |
+| W-G-26 | Clientas · Ficha · pendiente de activación | Enlace de activación vencido (la fila 93 solo tiene «vence») | 13 | Pendiente |
+| W-G-27 | Clientas · Ficha · pendiente de activación | Reenvío limitado, con cuenta atrás y «Reenviar enlace» apagado | 13 | Pendiente |
+| W-G-28 | Clientas · Para contactar | Tercer motivo, que ningún tablero dibuja | 13 | Pendiente |
+| W-G-29 | Clientas · Congelamientos · Decididos | Filas rechazada y retirada (el tablero `clientas-congelamientos-decididos` solo tiene «Aprobada») | 13 | Pendiente |
+| W-G-30 | Clientas · Revisar congelamiento | Los otros rechazos al decidir (el tablero `clientas-revisar-congelamiento-error` solo dibuja «El congelamiento ya empezó…») | 13 | Pendiente |
+| W-G-31 | Promociones · Nueva / Editar promoción | Rechazos del servidor que no están en las filas 115 ni 126: la clave de idempotencia ya se usó con otros datos, un valor no válido y el texto genérico (también sale si falla «Dejar de publicar» o «Eliminar», porque el diálogo se cierra y el error queda en el panel) | 14 | Pendiente |
+| W-G-32 | Promociones · Carrusel | Orden no guardado porque la lista cambió mientras se arrastraba (409, `promotion_order_incomplete`). El tablero `promos-orden-error` dibuja un solo texto y el código tiene dos; ninguno de los dos aparece en el inventario | 14 | Pendiente |
+| W-G-33 | Promociones · Carrusel | Tarjeta tomada con el teclado: el asa queda hundida y las demás tarjetas pasan al fondo hundido, sin la línea de inserción ni la inclinación del arrastre con el puntero. Los avisos son solo para el lector de pantalla | 14 | Pendiente |
+| W-G-34 | Promociones · Carrusel | Tarjeta de un borrador sin imagen ni fechas: un recuadro con «Sin imagen» en lugar de la miniatura y la línea de fechas vacía | 14 | Pendiente |
+| W-G-35 | Promociones · Nueva / Editar promoción | Imagen que no es 16:9: la vista previa conserva la forma del archivo, oscurece las franjas que se pierden y avisa del recorte (horizontal ancha o vertical) | 14 | Pendiente |
+| W-G-36 | Promociones · Nueva campaña | Nombre de más de 80 caracteres: el esquema pone `.max(80)` sin mensaje y no hay mapa de errores en español, así que se ve el texto de Zod en inglés (el campo no tiene `maxLength`) | 14 | Pendiente |
+| W-G-37 | Promociones · Nueva campaña | Ninguna clienta activa: el chip cuenta 0, el resumen dice que nadie la recibe y «Regalar…» queda apagado | 14 | Pendiente |
+| W-G-38 | Dinero · Pagos · Revisar pago | Al confirmar o rechazar, el servidor responde que el pago ya no existe. Sale un aviso sobre los botones; la fila 11 solo lo tiene en el cuerpo del panel al abrir, y la fila 13 no lo incluye | 15 | Pendiente |
+| W-G-39 | Dinero · Pagos · Factura | Venta anulada que ya tenía su factura subida. Muestra «Emitida», la tarjeta del archivo con solo «Descargar» (sin «Reemplazar» ni «Quitar factura») y «Estado» «Anulado» en Pago | 15 | Pendiente |
+| W-G-40 | Dinero · Pagos / Sueldos · Comprobante ampliado · 420 px | Por debajo de 768 px, el visor ocupa toda la pantalla, con una barra fija arriba que tiene el pie y la «X». Lo usan Pagos, Pagados, Personal y el comprobante del formulario de sueldo. El tablero `pagos-comprobante` es el visor centrado de escritorio | 15 | Pendiente |
+| W-G-41 | Dinero · Sueldos · Personal | Fila pagada sin comprobante: un pago antiguo, registrado antes de que el comprobante fuera obligatorio. Sale texto en lugar de «Ver comprobante» | 15 | Pendiente |
+| W-G-42 | Dinero · Sueldos · Pagar a {nombre} · 420 px | Por debajo de 480 px, Monto y Fecha van uno debajo del otro (commit a448e7b31). El panel a 420 px no tiene tablero; `sueldos-registrar-420` es Registrar pago | 15 | Pendiente |
+| W-G-43 | Dinero · Sueldos · Pagar a {nombre} | Avisar que el QR tiene un problema, dentro de la tarjeta compacta del QR (104 px, enlaces a la derecha). `sueldos-qr-avisar` lo dibuja en la tarjeta grande de Registrar pago | 15 | Pendiente |
+| W-G-44 | Dinero · Sueldos · Pagar / Registrar / Aprobar | QR de cobro cargando: un bloque gris que late, sin texto (132 px compacto, 290 px grande). La fila 38 solo tiene el error | 15 | Pendiente |
+| W-G-45 | Dinero · Sueldos · Pagar / Registrar / Editar / Aprobar | El comprobante del sueldo no se pudo subir. Sale el aviso bajo la zona «Subir foto del comprobante», en lugar de la ayuda. La fila 37 solo tiene «Subiendo…» | 15 | Pendiente |
+| W-G-46 | Dinero · Sueldos · Pagar a {nombre} / Registrar / Editar pago | Rechazos genéricos del servidor (aviso bajo el formulario). La fila 36 no tiene ninguno de los tres; la fila 53 tiene solo el último | 15 | Pendiente |
+| W-G-47 | Dinero · Sueldos · Editar pago (abierto con «Adjuntar» en Pagados) | Pago antiguo sin comprobante: la zona está vacía, «Guardar» está apagado y hay una ayuda. `sueldos-editar` es un pago con comprobante | 15 | Pendiente |
+| W-G-48 | Dinero · Sueldos · Otro período | Tarjeta que todavía no se puede aprobar: Rango con días de hoy o posteriores. El botón está gris con la fecha en que se abre | 15 | Pendiente |
+| W-G-49 | Dinero · Sueldos · Día / Semana (abierto por dirección) | Selector de Día o Semana, con flechas propias y «Volver al mes» en lugar de «Otro período» | 15 | Pendiente |
+| W-G-50 | Dinero · Gastos · Nuevo / Editar gasto · Eliminar gasto | Rechazos genéricos del servidor y sucursal borrada (aviso bajo el formulario o en el diálogo). La fila 62 no los incluye | 15 | Pendiente |
+| W-G-51 | Dinero · Gastos · Editar categorías | Aviso de categoría agregada. La fila 65 solo tiene el de categoría eliminada | 15 | Pendiente |
+| W-G-52 | Dinero · Gastos · Editar categorías / Nueva categoría | Nombre de más de 60 caracteres. El esquema no tiene un texto propio y el campo no limita lo que se escribe, así que sale el mensaje en inglés que zod trae por defecto (es un fallo de código, además de un estado sin dibujar). Los rechazos del servidor al agregar («Revisa los datos…», «No tienes permiso…», «No pudimos guardar…») salen en el mismo lugar | 15 | Pendiente |
+| W-G-53 | Estudio · Editar miembro | Diálogo para confirmar el correo nuevo de una cuenta activa (al pulsar «Guardar cambios» con otro correo) | 16 | Pendiente |
+| W-G-54 | Estudio · Nuevo miembro | Rechazo: a esa dirección ya se le envió un correo hace poco (el límite por destinataria, distinto del límite de la cuenta de la fila 74), error en línea al pie del formulario. También puede salir «Revisa los datos…», que el inventario solo tiene en Ajustes | 16 | Pendiente |
+| W-G-55 | Estudio · Editar miembro · instructora | Código personal rechazado porque ya no es instructora (otra persona le cambió el rol mientras el panel estaba abierto) | 16 | Pendiente |
+| W-G-56 | Estudio · Editar miembro · sueldo | A menos de 480 px el monto y «Desde» van uno debajo del otro (commit a448e7b31). Los tableros de sueldo son de 1440 y «Editar miembro · 420 px» no tiene la sección Sueldo | 16 | Pendiente |
+| W-G-57 | Estudio · Insumos · paneles (Nuevo / Editar / Archivar insumo, Registrar retiro / reposición) y Equipos · paneles y diálogos | Rechazos genéricos del servidor que no tienen fila ni en Estudio ni en ningún otro lugar | 16 | Pendiente |
+| W-G-58 | Estudio · Insumos · paneles y Equipos · paneles y diálogos | Otros rechazos genéricos: el inventario los tiene en Dinero o en Ajustes, pero no en Estudio (las filas 95 y 110 no los listan) | 16 | Pendiente |
+| W-G-59 | Estudio · Insumos · Stock | Fila de un insumo con 0 en stock: el enlace «Retiro» está desactivado y solo queda «Reposición» | 16 | Pendiente |
+| W-G-60 | Estudio · Equipos · tipo por cantidad abierto | Todas las piezas dañadas (0 se pueden usar): «Registrar daño» está desactivado | 16 | Pendiente |
+| W-G-61 | Informes · El mes (Coordinadora) | Faltan los recuadros de dinero: el servidor no manda montos a la coordinadora y la fila de Cobrado, Devengado y Diferido no aparece. La fila 120 solo habla de los controles que faltan. | 17 | Pendiente |
+| W-G-62 | Informes · El mes · Informe del mes | Respuesta a una pregunta: debajo del formulario aparece el párrafo de la respuesta. Solo el fallo tiene fila (119). | 17 | Pendiente |
+| W-G-63 | Informes · Dinero · Reporte | Recuadro «Quedó» cuando el mes no tiene presupuesto cargado | 17 | Pendiente |
+| W-G-64 | Ajustes · Tipos de clase | Filtro de estado y tipo archivado en la lista. Sucursales tiene esta fila (142); tipos de clase no. | 17 | Pendiente |
+| W-G-65 | Ajustes · Editar tipo de clase / Editar sucursal (ya archivados) | Panel de un registro archivado: solo tiene «Guardar», sin el enlace para archivar | 17 | Pendiente |
+| W-G-66 | Ajustes · Nuevo / Editar tipo de clase, plan o sucursal | El servidor rechaza un valor (`invalid_request` / `invalid_catalog_value`). Las filas 133, 138 y 144 no lo incluyen; la 148 solo lo cubre en Reglas del estudio. | 17 | Pendiente |
+| W-G-67 | Ajustes · QR del estudio | Cargando: en lugar de una página de carga, la tarjeta sale con un ícono de QR de relleno y sin la línea de fecha mientras se leen el estado y la imagen. No hay fila «Cargando» para esta página. | 17 | Pendiente |
