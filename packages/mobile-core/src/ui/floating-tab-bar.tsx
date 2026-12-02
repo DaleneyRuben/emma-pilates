@@ -36,6 +36,9 @@ export type FloatingTabBarProps = {
 export const tabletTabBarWidth = 460;
 
 const capsuleHeight = 68;
+// The fade starts this far above the capsule (kit: a 126 fade under a bar
+// whose top stands 90 over the foot).
+const fadeOverCapsule = 42;
 
 // The capsule sits 22 pt over the screen's foot on the boards, clear of the
 // iOS home indicator on a phone and on an iPad; Android keeps the whole
@@ -45,13 +48,18 @@ function bottomRoom(bottomInset: number) {
   return Math.max(bottomInset - spacing.md, 22);
 }
 
+/** How far the capsule's top stands above the screen's foot. */
+export function floatingTabBarTop(bottomInset: number) {
+  return bottomRoom(bottomInset) + capsuleHeight;
+}
+
 /**
- * How much of a tab screen's foot the floating bar covers: a screen inside
- * the tabs keeps this much room at its bottom, so its ground runs under the
- * capsule and nothing it shows hides behind it.
+ * The room a tab screen keeps at its foot (kit `shell.cjs`: 132 on a phone):
+ * the capsule, and the fade over it, so the ground runs under the bar and
+ * nothing the screen shows hides behind it.
  */
 export function floatingTabBarClearance(bottomInset: number) {
-  return spacing.sm + capsuleHeight + bottomRoom(bottomInset);
+  return floatingTabBarTop(bottomInset) + fadeOverCapsule;
 }
 
 /**

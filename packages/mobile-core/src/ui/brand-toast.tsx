@@ -3,6 +3,7 @@ import { useContext, useEffect, useEffectEvent } from "react";
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 
 import { Glyph } from "./glyph";
+import { useNoticeBottom } from "./screen";
 import { Text } from "./text";
 import { colors, shadows, spacing } from "./tokens";
 
@@ -23,11 +24,12 @@ export type BrandToastProps = {
  * is the tab bar. It never closes on its own; pair it with `useStickyNotice`.
  */
 export function BrandToast({ note, onClose, style, testID, title }: BrandToastProps) {
+  const bottom = useNoticeBottom();
   return (
     <View
       accessibilityLiveRegion="polite"
       accessibilityRole="alert"
-      style={[styles.toast, style]}
+      style={[styles.toast, { bottom }, style]}
       testID={testID}
     >
       <Glyph color={colors.white} name="check" size={20} strokeWidth={1.8} />
@@ -81,7 +83,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: colors.primary,
     borderRadius: 18,
-    bottom: spacing.lg,
     flexDirection: "row",
     gap: spacing.md,
     left: spacing.lg,

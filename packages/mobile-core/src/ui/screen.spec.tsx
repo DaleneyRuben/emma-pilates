@@ -1,4 +1,5 @@
 import { render } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import { InsideTabBar, Screen } from "./screen";
 
@@ -30,7 +31,19 @@ describe("Screen inside the tab bar (FIX-023)", () => {
     );
 
     expect(edgesOf(screen.getByTestId("app-screen"))).toEqual(["top", "right", "left"]);
-    expect(screen.getByTestId("app-screen")).toHaveStyle({ paddingBottom: 8 + 68 + 22 });
+    expect(screen.getByTestId("app-screen")).toHaveStyle({ paddingBottom: 22 + 68 + 42 });
+  });
+
+  it("adds the bar's room to a tab screen's own bottom padding, even zero", async () => {
+    const screen = await render(
+      <InsideTabBar>
+        <Screen style={{ paddingBottom: 0 }} testID="zero" />
+        <Screen style={{ paddingBottom: 24 }} testID="own" />
+      </InsideTabBar>,
+    );
+
+    expect(screen.getByTestId("zero")).toHaveStyle({ paddingBottom: 132 });
+    expect(screen.getByTestId("own")).toHaveStyle({ paddingBottom: 156 });
   });
 
   it("lets a screen choose its own edges", async () => {
@@ -59,5 +72,24 @@ describe("Screen ground", () => {
 
     expect(screen.getByTestId("ground-blobs")).toBeTruthy();
     expect(screen.queryByTestId("ground-decoration-rama")).toBeNull();
+  });
+});
+
+// Redesign (kit `toast`): a brief notice stands just above the floating bar
+// on a tab screen, so the capsule never covers it.
+describe("useNoticeBottom", () => {
+  // The toast is the rendered root; its own style says where it stands.
+  const bottomOf = (tree: unknown) =>
+    StyleSheet.flatten((tree as { props: { style: object } }).props.style).bottom;
+
+  it("lifts a notice over the floating bar inside the tabs and keeps 16 elsewhere", async () => {
+    const { UndoToast } = jest.requireActual<typeof import("./undo-toast")>("./undo-toast");
+    const toast = <UndoToast onAction={jest.fn()} onExpire={jest.fn()} title="Reserva cancelada" />;
+
+    const inTabs = await render(<InsideTabBar>{toast}</InsideTabBar>);
+    expect(bottomOf(inTabs.toJSON())).toBe(22 + 68 + 6);
+
+    const outside = await render(toast);
+    expect(bottomOf(outside.toJSON())).toBe(16);
   });
 });

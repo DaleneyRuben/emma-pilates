@@ -22,7 +22,7 @@ import {
   type SafeAreaViewProps,
 } from "react-native-safe-area-context";
 
-import { floatingTabBarClearance } from "./floating-tab-bar";
+import { floatingTabBarClearance, floatingTabBarTop } from "./floating-tab-bar";
 import { Ground, type GroundDecoration } from "./ground";
 import { tabletPageMargin, useWideScreen } from "./tablet-layout";
 import { colors, spacing } from "./tokens";
@@ -96,6 +96,8 @@ export function Screen({ children, decoration, edges, style, ...props }: ScreenP
   // The recovery screen can stand above the app's safe area provider.
   const insetTop = useContext(SafeAreaInsetsContext)?.top ?? 0;
   const insetBottom = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
+  const setBottom = StyleSheet.flatten(style)?.paddingBottom;
+  const ownBottom = typeof setBottom === "number" ? setBottom : 0;
   const ref = useRef<View>(null);
   const chosen = edges ?? (insideTabBar ? tabEdges : allEdges);
   // Follow-up 289: a tablet page keeps 40 pt side margins.
@@ -115,9 +117,11 @@ export function Screen({ children, decoration, edges, style, ...props }: ScreenP
         ref={ref}
         style={[
           styles.screen,
-          insideTabBar && { paddingBottom: floatingTabBarClearance(insetBottom) },
           style,
           wideStyle,
+          // The floating bar's room comes on top of the screen's own bottom
+          // padding, whatever the screen sets.
+          insideTabBar && { paddingBottom: floatingTabBarClearance(insetBottom) + ownBottom },
         ]}
       >
         <Ground decoration={decoration} />
@@ -179,4 +183,14 @@ export function BandScrollView({
       style={[bleed.style, style]}
     />
   );
+}
+
+/**
+ * Where a brief notice stands over the screen's foot: just above the floating
+ * tab bar on a tab screen (kit `toast`, 96 on a phone), 16 pt elsewhere.
+ */
+export function useNoticeBottom(): number {
+  const insideTabBar = useContext(InsideTabBarContext);
+  const insetBottom = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
+  return insideTabBar ? floatingTabBarTop(insetBottom) + spacing.smd : spacing.lg;
 }
