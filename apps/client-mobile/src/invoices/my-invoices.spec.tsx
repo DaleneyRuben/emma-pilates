@@ -98,7 +98,7 @@ describe("Mis facturas", () => {
   it("lists ready, in-preparation and voided invoices", async () => {
     const screen = await openInvoices([ready, preparing, voided]);
     await screen.findAllByTestId("invoice-row-glyph", { includeHiddenElements: true });
-    // C17 (Rosa Emma): each row's glyph sits on a 36 pt 50 disc.
+    // Redesign C17: each row's glyph sits on a 36 pt 100 disc.
     expect(
       screen.getAllByTestId("invoice-row-disc", { includeHiddenElements: true })[0],
     ).toHaveStyle({ backgroundColor: "#F9E7DF", height: 36 });
@@ -121,9 +121,8 @@ describe("Mis facturas", () => {
     // Follow-up 285: both states in `pastilla`, the same weight either way.
     expect(screen.getByText("En preparación")).toHaveStyle({ fontFamily: "WorkSans_700Bold" });
     expect(screen.getByText("Lista")).toHaveStyle({ fontFamily: "WorkSans_700Bold" });
-    expect(
-      within(screen.getByTestId("exception-pill")).getByText("Pago anulado"),
-    ).toBeOnTheScreen();
+    // Redesign C17: every state is a label; the voided one is outlined in Destructivo.
+    expect(screen.getByText("Pago anulado")).toHaveStyle({ color: "#A04640" });
     expect(
       screen.getByText(
         "Las facturas salen a nombre del NIT o CI que diste al pagar. Si un dato está mal, avísale al estudio.",
