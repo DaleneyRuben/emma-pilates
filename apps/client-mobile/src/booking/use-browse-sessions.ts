@@ -4,6 +4,7 @@ import {
   useListBranches,
   useListClassTypes,
   useListSessionAvailability,
+  useListUpcomingBookings,
 } from "@pilates/api-contracts";
 import {
   bookingStrip,
@@ -19,6 +20,7 @@ import {
 import { useMemo, useState } from "react";
 
 import { useClientFetcher } from "../client-fetcher";
+import { bookedDays } from "./booked-days";
 import { weekOf } from "./browse-week-notice";
 import { isFrozen, useApprovedFreeze } from "./frozen-day";
 
@@ -30,6 +32,11 @@ export const allClassTypes = "all";
  */
 export function useBrowseSessions() {
   const fetcher = useClientFetcher();
+  const upcoming = useListUpcomingBookings({ fetcher });
+  const booked = useMemo(
+    () => bookedDays(upcoming.data?.status === 200 ? upcoming.data.data : []),
+    [upcoming.data],
+  );
   const today = boliviaCivilDate(new Date());
   const windowDays = bookingWindowDays(useStudioRules(fetcher));
   const dates = useMemo(() => upcomingCivilDates(today, windowDays), [today, windowDays]);
@@ -102,6 +109,7 @@ export function useBrowseSessions() {
   const classesLeft = weekCount === 0 && extraClasses > 0 ? null : weekCount;
 
   return {
+    booked,
     branchId,
     branchList,
     choosingBranch,

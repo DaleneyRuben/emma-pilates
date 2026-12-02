@@ -49,6 +49,7 @@ export function BranchLine({
  * (MOB-074).
  */
 export function DayStrip({
+  booked = () => false,
   dates,
   frozen = () => false,
   onSelect,
@@ -56,6 +57,8 @@ export function DayStrip({
   today,
   trailing,
 }: {
+  /** Owner decision 4: a dot under each day she has a booking on. */
+  booked?: (date: string) => boolean;
   dates: readonly string[];
   /** C1 B: a day inside an approved Freeze carries a lock and says so. */
   frozen?: (date: string) => boolean;
@@ -70,9 +73,10 @@ export function DayStrip({
         const label = dayChipLabel(date);
         const isSelected = date === selected;
         const isFrozen = frozen(date);
+        const isBooked = !isFrozen && booked(date);
         return (
           <Pressable
-            accessibilityLabel={`${label.weekday} ${label.day}${isFrozen ? ", congelado" : ""}`}
+            accessibilityLabel={`${label.weekday} ${label.day}${isFrozen ? ", congelado" : ""}${isBooked ? ", tienes una reserva" : ""}`}
             accessibilityRole="button"
             accessibilityState={{ selected: isSelected }}
             key={date}
@@ -92,6 +96,12 @@ export function DayStrip({
                 name="lock"
                 size={12}
                 strokeWidth={1.75}
+              />
+            ) : null}
+            {isBooked ? (
+              <View
+                style={[styles.bookedDot, isSelected && styles.bookedDotSelected]}
+                testID={`browse-day-dot-${date}`}
               />
             ) : null}
           </Pressable>
@@ -220,6 +230,17 @@ export function ClassTypeStrip({
 }
 
 const styles = StyleSheet.create({
+  bookedDot: {
+    backgroundColor: colors.primary,
+    borderRadius: 2.5,
+    bottom: 5,
+    height: 5,
+    left: "50%",
+    marginLeft: -2.5,
+    position: "absolute",
+    width: 5,
+  },
+  bookedDotSelected: { backgroundColor: colors.onPrimary },
   // The fixed Branch rides on the band's white capsule, like the picker pill.
   branch: {
     alignItems: "center",

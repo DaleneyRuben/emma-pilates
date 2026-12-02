@@ -54,7 +54,12 @@ const session = (id: string, hoursAhead: number, availableSeats: number, left: n
   };
 };
 
-async function openBrowse(sessions: unknown[], windowDays = 7, subscription: unknown = active) {
+async function openBrowse(
+  sessions: unknown[],
+  windowDays = 7,
+  subscription: unknown = active,
+  bookings: unknown[] = [],
+) {
   const screen = await render(
     <App
       runtime={createClientRuntime(
@@ -74,6 +79,7 @@ async function openBrowse(sessions: unknown[], windowDays = 7, subscription: unk
           "/api/v1/studio-rules": () =>
             jsonResponse({ ...studioRules, bookingWindowDays: windowDays }),
           [sessionsPath]: () => jsonResponse(sessions),
+          "/api/v1/bookings": () => jsonResponse(bookings),
         }),
       )}
     />,
@@ -189,6 +195,27 @@ describe("Client Reservar, palette B", () => {
     expect(rows[2].getByTestId("exception-pill")).toHaveStyle({ backgroundColor: "#93615D" });
     expect(rows[2].getByText("1 lugar")).toBeOnTheScreen();
     expect(rows[2].queryByText("Queda 1 lugar")).toBeNull();
+  });
+
+  // Owner decision 4 (2026-12-01): a dot under each day she has a booking on.
+  it("puts a dot under the days she has a booking on", async () => {
+    const tomorrow = addCivilDays(boliviaCivilDate(new Date()), 1);
+    const screen = await openBrowse([session("s-1", 1, 7, 3)], 7, active, [
+      {
+        kind: "booking",
+        bookingId: "b-1",
+        sessionId: "s-9",
+        branchId: "branch-centro",
+        classTypeName: "Mat Pilates",
+        trainerName: "Emma Vargas",
+        branchName: "Centro",
+        startsAt: `${tomorrow}T13:00:00.000Z`,
+        endsAt: `${tomorrow}T13:50:00.000Z`,
+      },
+    ]);
+
+    await waitFor(() => expect(screen.getByTestId(`browse-day-dot-${tomorrow}`)).toBeOnTheScreen());
+    expect(screen.getByLabelText(/, tienes una reserva$/)).toBeOnTheScreen();
   });
 
   it("marks the chosen Class Type as a Rosa profundo chip", async () => {

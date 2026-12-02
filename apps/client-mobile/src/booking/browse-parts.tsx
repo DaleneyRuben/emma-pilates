@@ -30,6 +30,7 @@ export function BrowseDays({ state }: { state: BrowseState }) {
   return (
     <>
       <DayStrip
+        booked={(date) => state.booked.has(date)}
         dates={state.strip}
         frozen={(date) => isFrozen(date, freeze)}
         onSelect={state.setSelectedDate}
