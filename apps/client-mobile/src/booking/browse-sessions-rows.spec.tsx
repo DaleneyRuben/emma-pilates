@@ -117,14 +117,15 @@ describe("Client class list rows", () => {
       backgroundColor: "#FFFBFB",
       borderRadius: 20,
     });
-    expect(cards[0].getByText("Reformer Pilates")).toHaveStyle(textVariants["titulo-fila"]);
+    expect(cards[0].getByText("Reformer Pilates")).toHaveStyle(textVariants["compacto-600"]);
     expect(cards[0].getByText("Emma Vargas · 50 min")).toHaveStyle({
       color: "#93615D",
       ...textVariants.secundario,
     });
     // FIX-041 (follow-up 242): the trainer line stays on one line.
     expect(cards[0].getByText("Emma Vargas · 50 min")).toHaveProp("numberOfLines", 1);
-    expect(cards[0].getByText(/^\d\d:\d\d$/)).toHaveStyle(textVariants.cifra);
+    // Rule 21: the hour is the first thing read, in Lora 18.
+    expect(cards[0].getByText(/^\d\d:\d\d$/)).toHaveStyle(textVariants["titulo-lista"]);
     for (const card of cards) {
       expect(card.getByTestId("chevron", hidden)).toBeOnTheScreen();
     }
@@ -148,10 +149,7 @@ describe("Client class list rows", () => {
   // cut to «08:…», so it grows with the text size instead.
   it("keeps the start time on one line", async () => {
     const { cards } = await openClassList();
-    const box = cards[0].getByTestId("class-row-time");
-    expect(box).not.toHaveProp("numberOfLines");
-    expect(box).not.toHaveStyle({ width: 62 });
-    expect(box).toHaveStyle({ flexShrink: 0, minWidth: 62 });
+    expect(cards[0].getByText(/^\d\d:\d\d$/)).not.toHaveProp("numberOfLines");
   });
 
   // ClaseE draws the places as short bold text; with three places left the
@@ -161,10 +159,11 @@ describe("Client class list rows", () => {
     const { cards } = await openClassList();
 
     expect(cards[0].queryByTestId("seat-pill")).toBeNull();
-    // Follow-up 285: the seats are `pastilla` in ink.
-    const seats = { color: "#93615D", ...textVariants.pastilla };
-    expect(cards[0].getByText("9 de 12")).toHaveStyle(seats);
-    expect(cards[0].getByTestId("class-row-note")).toHaveTextContent("Quedan 3 lugares");
-    expect(cards[1].getByText("Lleno")).toHaveStyle(seats);
+    // Owner decision 3: the free places in words, a label for a full class.
+    expect(cards[0].getByText("3 lugares")).toHaveStyle({
+      color: "#93615D",
+      ...textVariants["compacto-600"],
+    });
+    expect(cards[1].getByText("Llena")).toBeOnTheScreen();
   });
 });

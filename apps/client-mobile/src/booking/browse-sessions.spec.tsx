@@ -120,14 +120,14 @@ describe("Client Browse Sessions", () => {
     await waitFor(() => {
       expect(
         screen.getByRole("button", {
-          name: /^Reformer Pilates \d.*Emma Vargas, 9 de 12 lugares$/,
+          name: /^Reformer Pilates \d.*Emma Vargas, 3 lugares$/,
         }),
       ).toBeOnTheScreen();
     });
     expect(screen.getAllByText("Emma Vargas · 50 min")).toHaveLength(2);
-    // Three places left: the row warns (owner, 2026-11-28); the label keeps the count.
-    expect(screen.getByText("Quedan 3 lugares")).toBeOnTheScreen();
-    expect(screen.getByText("Lleno")).toBeOnTheScreen();
+    // Owner decision 3: free places in words, «Llena» for a full class.
+    expect(screen.getByText("3 lugares")).toBeOnTheScreen();
+    expect(screen.getByText("Llena")).toBeOnTheScreen();
     expect(screen.queryByText(/clases esta semana/)).not.toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Sucursal: Centro" })).toBeOnTheScreen();
   });

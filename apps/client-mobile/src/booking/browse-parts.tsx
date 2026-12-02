@@ -17,7 +17,7 @@ import { ScrollView, StyleSheet, View } from "react-native";
 import { BrowseEmptyState } from "./browse-empty-state";
 import { BranchSheet, ClassTypeStrip, DayStrip, DayStripOther } from "./browse-filters";
 import { dayBackFromFreeze, FrozenDayCard, FrozenLegend, isFrozen } from "./frozen-day";
-import { SessionRow, seatsTag } from "./session-row";
+import { placesWords, SessionRow } from "./session-row";
 import { allClassTypes, type BrowseState } from "./use-browse-sessions";
 
 function capitalized(text: string): string {
@@ -174,7 +174,7 @@ export function BrowseBody({
         {visibleSessions.map((session) => {
           const row = (
             <SessionRow
-              accessibilityLabel={`${session.classTypeName} ${formatTimeRange(session.startsAt, session.endsAt)}, ${session.trainerName}, ${seatsTag(session)}`}
+              accessibilityLabel={`${session.classTypeName} ${formatTimeRange(session.startsAt, session.endsAt)}, ${session.trainerName}, ${placesWords(session.availableSeats)}`}
               key={session.id}
               onPress={() => onOpen(session.id)}
               session={session}

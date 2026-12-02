@@ -1,5 +1,16 @@
 import { capacityLabel } from "@pilates/api-contracts";
-import { ClassRow, fewPlacesNote, formatStartTime } from "@pilates/mobile-core";
+import {
+  Chevron,
+  ClassThumb,
+  formatStartTime,
+  rosa,
+  spacing,
+  StatePill,
+  Text,
+} from "@pilates/mobile-core";
+import { Pressable, StyleSheet, View } from "react-native";
+
+import { rowPlaces } from "./free-places";
 
 type Seats = { availableSeats: number; bookedCount: number; capacity: number };
 
@@ -9,11 +20,10 @@ export function seatsTag({ availableSeats, bookedCount, capacity }: Seats): stri
   return capacityLabel(bookedCount, capacity);
 }
 
-/**
- * The seats as the row's places (ClaseE, FIX-089): «9 de 12», or «Lleno».
- */
-function rowPlaces(seats: Seats): string {
-  return seats.availableSeats === 0 ? seatsTag(seats) : `${seats.bookedCount} de ${seats.capacity}`;
+/** The row's places as words, for the row's spoken label (owner decision 3). */
+export function placesWords(availableSeats: number): string {
+  const places = rowPlaces(availableSeats);
+  return "text" in places ? places.text : places.label;
 }
 
 function durationMinutes(startsAt: string, endsAt: string): number {
@@ -21,10 +31,10 @@ function durationMinutes(startsAt: string, endsAt: string): number {
 }
 
 /**
- * A Session on Reservar as the shared class row (ClaseE, FIX-089): the start
- * in its Rubor box, the class over «Trainer · 50 min» (her name only, the
- * owner's pick C), the seats at the end and a chevron to the detail. Put the
- * rows in a `ClassList`.
+ * A Session on Reservar (redesign C03, rule 16): the class's drawing, the
+ * hour first, the class, «Trainer · 50 min», and at the end the free places
+ * in words, or a label for the last place and a full class (owner decision 3),
+ * with a chevron to the detail. Put the rows in a `ClassList`.
  */
 export function SessionRow({
   accessibilityLabel,
@@ -42,18 +52,42 @@ export function SessionRow({
   };
   testID?: string;
 }) {
+  const places = rowPlaces(session.availableSeats);
   return (
-    <ClassRow
+    <Pressable
       accessibilityLabel={accessibilityLabel}
-      detail={`${session.trainerName} · ${durationMinutes(session.startsAt, session.endsAt)} min`}
-      detailLines={1}
+      accessibilityRole="button"
       onPress={onPress}
-      // Test session (item 4): «Quedan N» on its own line keeps the class whole.
-      note={fewPlacesNote(session)}
-      places={rowPlaces(session)}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       testID={testID}
-      time={formatStartTime(session.startsAt)}
-      title={session.classTypeName}
-    />
+    >
+      <ClassThumb classType={session.classTypeName} />
+      <View style={styles.texts}>
+        <Text variant="titulo-lista">{formatStartTime(session.startsAt)}</Text>
+        <Text variant="compacto-600">{session.classTypeName}</Text>
+        <Text numberOfLines={1} variant="secundario">
+          {`${session.trainerName} · ${durationMinutes(session.startsAt, session.endsAt)} min`}
+        </Text>
+      </View>
+      {"text" in places ? (
+        <Text variant="compacto-600">{places.text}</Text>
+      ) : (
+        <StatePill tone={places.tone}>{places.label}</StatePill>
+      )}
+      <Chevron size={16} strokeWidth={1.7} />
+    </Pressable>
   );
 }
+
+const styles = StyleSheet.create({
+  pressed: { backgroundColor: rosa[50] },
+  row: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.smLg,
+    minHeight: 48,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.smLg,
+  },
+  texts: { flex: 1, gap: 1, minWidth: 0 },
+});
