@@ -67,10 +67,13 @@ export function SessionFacts({
   cancellationWindowMinutes,
   detail,
   full,
+  waitlistOpen = true,
 }: {
   cancellationWindowMinutes: number | undefined;
   detail: Detail;
   full: boolean;
+  /** E4: once the waitlist closes, a full class promises no notice. */
+  waitlistOpen?: boolean;
 }) {
   const mountedAt = useMountedAt();
   const deadline =
@@ -78,7 +81,9 @@ export function SessionFacts({
       ? undefined
       : new Date(new Date(detail.startsAt).getTime() - cancellationWindowMinutes * 60_000);
   const lastRow: Fact | null = full
-    ? { key: "waitlist", label: "Te avisamos si se libera un lugar" }
+    ? waitlistOpen
+      ? { key: "waitlist", label: "Te avisamos si se libera un lugar" }
+      : null
     : deadline === undefined || deadline.getTime() <= mountedAt
       ? null
       : { key: "cancel", label: "Cancelas gratis hasta", value: formatDateTime(deadline) };

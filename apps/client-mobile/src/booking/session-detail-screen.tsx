@@ -262,6 +262,7 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
           }
           detail={detail}
           full={full}
+          waitlistOpen={waitlistOpen}
         />
         {classesLeftLine === null ? null : (
           <View style={styles.weekNotice} testID="session-week-notice">
