@@ -97,28 +97,26 @@ export function RegistrationScreen({
       ? `No encontramos el código ${codeCheck.code}. Revisa cómo lo escribiste.`
       : undefined;
 
-  // C6 B: a short error under each marked field, after a «!».
-  const nameError = submitted && name.trim() === "" ? "! Escribe tu nombre" : undefined;
-  const emailError = submitted && !email.includes("@") ? "! Escribe un correo válido" : undefined;
+  // C6 B: a short error under each marked field; the alert icon leads it (lote 2: no «!»).
+  const nameError = submitted && name.trim() === "" ? "Escribe tu nombre" : undefined;
+  const emailError = submitted && !email.includes("@") ? "Escribe un correo válido" : undefined;
   const phoneMistake = phoneProblem(phone.country, phone.digits);
   const phoneError =
     !submitted || phoneMistake === null
       ? undefined
       : phone.digits.trim() === ""
-        ? "! Escribe tu número"
-        : `! ${phoneMistake}`;
+        ? "Escribe tu número"
+        : phoneMistake;
   const passwordError =
-    submitted && password.length < minimumPasswordLength
-      ? "! Usa al menos 8 caracteres"
-      : undefined;
+    submitted && password.length < minimumPasswordLength ? "Usa al menos 8 caracteres" : undefined;
   const confirmationError = !submitted
     ? undefined
     : confirmation === ""
-      ? "! Repite la contraseña"
+      ? "Repite la contraseña"
       : passwordError === undefined && password !== confirmation
-        ? "! Las contraseñas no coinciden"
+        ? "Las contraseñas no coinciden"
         : undefined;
-  const channelError = submitted && channel === null ? "! Elige una opción" : undefined;
+  const channelError = submitted && channel === null ? "Elige una opción" : undefined;
   const missing = [
     [nameError, "Nombre"],
     [emailError, "Correo electrónico"],
@@ -197,6 +195,8 @@ export function RegistrationScreen({
       brand={false}
       // C01b3: the code field ends the form, so the form scrolls to its end.
       revealEndWithKeyboard={referralOpen && codeFocused}
+      // E2: the server's error and the wait notice sit above the fields.
+      revealTopOn={error ?? (waitSeconds > 0 ? "wait" : null)}
       topBar={{ onBack, title: "Crea tu cuenta" }}
     >
       {error === null ? null : <FormAlert>{error}</FormAlert>}
@@ -283,7 +283,7 @@ export function RegistrationScreen({
           <FormField
             autoCapitalize="characters"
             autoCorrect={false}
-            error={unknownCode ?? (referralError ? "! Revisa el código de referido" : undefined)}
+            error={unknownCode ?? (referralError ? "Revisa el código de referido" : undefined)}
             errorIcon={unknownCode === undefined ? undefined : "alert"}
             hint="Ej.: LUCIA"
             label="Código de referido"

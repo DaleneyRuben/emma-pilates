@@ -54,7 +54,7 @@ describe("Client registration phone (C01b)", () => {
 
     expect(
       screen.getByRole("alert", {
-        name: "! Escribe tu número",
+        name: "Escribe tu número",
       }),
     ).toBeOnTheScreen();
     expect(api.register).not.toHaveBeenCalled();
@@ -69,7 +69,7 @@ describe("Client registration phone (C01b)", () => {
 
     expect(
       screen.getByRole("alert", {
-        name: "! Ese número no parece un celular de Bolivia.",
+        name: "Ese número no parece un celular de Bolivia.",
       }),
     ).toBeOnTheScreen();
     expect(api.register).not.toHaveBeenCalled();

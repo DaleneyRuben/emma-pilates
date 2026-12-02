@@ -39,17 +39,18 @@ describe("Registration form summary", () => {
     expect(api.register).not.toHaveBeenCalled();
   });
 
+  // Lote 2: no leading «!»; the alert icon leads each error.
   it("puts a short error under each marked field", async () => {
     const screen = await openRegistration();
     await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
 
     for (const error of [
-      "! Escribe tu nombre",
-      "! Escribe un correo válido",
-      "! Escribe tu número",
-      "! Usa al menos 8 caracteres",
-      "! Repite la contraseña",
-      "! Elige una opción",
+      "Escribe tu nombre",
+      "Escribe un correo válido",
+      "Escribe tu número",
+      "Usa al menos 8 caracteres",
+      "Repite la contraseña",
+      "Elige una opción",
     ]) {
       expect(screen.getByRole("alert", { name: error })).toBeOnTheScreen();
     }
@@ -66,7 +67,7 @@ describe("Registration form summary", () => {
 
     expect(screen.getByText("Revisa 1 dato antes de seguir")).toBeOnTheScreen();
     expect(within(screen.getByTestId("form-error-summary")).getByText("Celular")).toBeOnTheScreen();
-    expect(screen.getAllByRole("alert", { name: /^! / })).toHaveLength(1);
+    expect(screen.getAllByRole("alert", { name: /^[A-ZÉ]/ })).toHaveLength(1);
   });
 
   it("drops a field from the summary once it is right", async () => {

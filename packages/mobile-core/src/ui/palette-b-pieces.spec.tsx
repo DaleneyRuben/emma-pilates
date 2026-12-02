@@ -137,10 +137,10 @@ describe("FormField (FormB)", () => {
     });
   });
 
-  it("marks an invalid field with a 2 pt Rosa profundo border and a secundario alert", async () => {
+  it("marks an invalid field with a 2 pt Destructivo border and a secundario alert", async () => {
     const screen = await render(<FormField error="Falta este dato" label="Clases" />);
 
-    expect(screen.getByLabelText("Clases")).toHaveStyle({ borderColor: "#93615D", borderWidth: 2 });
+    expect(screen.getByLabelText("Clases")).toHaveStyle({ borderColor: "#A04640", borderWidth: 2 });
     expect(screen.getByRole("alert")).toHaveTextContent("Falta este dato");
     expect(screen.getByText("Falta este dato")).toHaveStyle(textVariants.secundario);
   });
