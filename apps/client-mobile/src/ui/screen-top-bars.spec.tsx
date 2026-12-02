@@ -22,6 +22,7 @@ jest.mock("@react-navigation/native", () => ({
   useIsFocused: () => true,
   useFocusEffect: jest.fn(),
   useNavigation: () => ({ goBack: jest.fn(), navigate: jest.fn(), popTo: jest.fn() }),
+  useNavigationState: () => undefined,
 }));
 
 // 24 reads the signed-in identity only to end the session after closing.

@@ -31,6 +31,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
+import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { PastEvaluations } from "./evaluation-card";
 import {
@@ -111,8 +112,14 @@ export function EvaluationAvailabilityScreen({
   const notice: Notice | null =
     movedNotice ?? (confirmed === null ? null : { evaluation: confirmed });
 
+  const backLabel = useBackLabel();
   const header = (
-    <ScreenTopBar fullBleed onBack={() => navigation.goBack()} title="Evaluación nutricional" />
+    <ScreenTopBar
+      backLabel={backLabel}
+      fullBleed
+      onBack={() => navigation.goBack()}
+      title="Evaluación nutricional"
+    />
   );
 
   if (subscription.isPending || slots.isPending || upcoming.isPending) {

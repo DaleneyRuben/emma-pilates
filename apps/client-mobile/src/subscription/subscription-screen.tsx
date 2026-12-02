@@ -30,6 +30,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
+import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { guestPassCopy } from "../home/guest-pass-copy";
 import { formatCivilDate } from "../home/home-format";
@@ -63,7 +64,15 @@ export function SubscriptionScreen() {
   // E14: the reason a withdrawal did not go through, kept after the card goes away.
   const [freezeNotice, setFreezeNotice] = useState<string | null>(null);
 
-  const header = <ScreenTopBar fullBleed onBack={() => navigation.goBack()} title="Mi plan" />;
+  const backLabel = useBackLabel();
+  const header = (
+    <ScreenTopBar
+      backLabel={backLabel}
+      fullBleed
+      onBack={() => navigation.goBack()}
+      title="Mi plan"
+    />
+  );
 
   if (view.isPending) {
     return (

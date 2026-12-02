@@ -26,6 +26,7 @@ import { useIsFocused, useNavigation } from "@react-navigation/native";
 import { Fragment, useEffect } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
+import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { usePaymentStanding } from "../payments/payment-standing";
 import { formatBolivianos } from "./plan-format";
@@ -184,9 +185,15 @@ export function PlansScreen({ route }: { route?: { params?: PlansParams } }) {
     if (blocked && focused) navigation.replace("PaymentStatus");
   }, [blocked, focused, navigation]);
 
+  const backLabel = useBackLabel();
   return (
     <Screen style={styles.screen}>
-      <ScreenTopBar fullBleed onBack={() => navigation.goBack()} title="Elige tu plan" />
+      <ScreenTopBar
+        backLabel={backLabel}
+        fullBleed
+        onBack={() => navigation.goBack()}
+        title="Elige tu plan"
+      />
       {plans.isPending || paymentPending || blocked ? (
         <LoadingState label="Cargando planes" />
       ) : plans.isError || plans.data.status !== 200 ? (

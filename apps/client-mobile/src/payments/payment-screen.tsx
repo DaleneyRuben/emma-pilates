@@ -34,6 +34,7 @@ import { randomUUID } from "expo-crypto";
 import { useRef, useState } from "react";
 import { Image, Platform, StyleSheet, View } from "react-native";
 
+import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { formatCivilDate } from "../home/home-format";
 import { formatBolivianos } from "../plans/plan-format";
@@ -96,9 +97,15 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
   const shownError =
     error ?? (invoice.saveFailed ? "No pudimos guardar tus datos. Inténtalo de nuevo." : null);
 
+  const backLabel = useBackLabel();
   const header = (
     <>
-      <ScreenTopBar fullBleed onBack={() => navigation.goBack()} title="Pago por transferencia" />
+      <ScreenTopBar
+        backLabel={backLabel}
+        fullBleed
+        onBack={() => navigation.goBack()}
+        title="Pago por transferencia"
+      />
     </>
   );
 

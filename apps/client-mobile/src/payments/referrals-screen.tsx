@@ -22,6 +22,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
 import { ScrollView, Share, StyleSheet, View } from "react-native";
 
+import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { InactiveReferralCodeCard, ReferralCodeCard } from "./referral-code-card";
 import { HowItWorks, ReferredList } from "./referral-parts";
@@ -46,9 +47,15 @@ export function ReferralsScreen() {
   const [notice, setNotice] = useState<string | undefined>();
   const toast = useTransientNotice(notice, noticeMilliseconds, () => setNotice(undefined));
 
+  const backLabel = useBackLabel();
   const header = (
     <>
-      <ScreenTopBar fullBleed onBack={() => navigation.goBack()} title="Invita a una amiga" />
+      <ScreenTopBar
+        backLabel={backLabel}
+        fullBleed
+        onBack={() => navigation.goBack()}
+        title="Invita a una amiga"
+      />
     </>
   );
 

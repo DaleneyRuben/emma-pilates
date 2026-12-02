@@ -26,6 +26,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useCallback, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
+import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { ProfileRowCard } from "../profile/profile-rows";
 import { InvoicePanel } from "./invoice-panel";
@@ -82,7 +83,15 @@ export function MyInvoicesScreen() {
   const wide = useWideScreen();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const close = useCallback(() => setSelectedId(null), []);
-  const header = <ScreenTopBar fullBleed onBack={() => navigation.goBack()} title="Mis facturas" />;
+  const backLabel = useBackLabel();
+  const header = (
+    <ScreenTopBar
+      backLabel={backLabel}
+      fullBleed
+      onBack={() => navigation.goBack()}
+      title="Mis facturas"
+    />
+  );
 
   if (list.isPending) {
     return (

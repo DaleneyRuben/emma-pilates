@@ -80,6 +80,8 @@ describe("Mi plan, option A", () => {
     ).toBeOnTheScreen();
     expect(screen.queryByText("Clases extra: 1 · Campaña")).toBeNull();
     expect(screen.queryByRole("progressbar", hidden)).toBeNull();
+    // Redesign, rule 1: the back control names Inicio, where she came from.
+    expect(screen.getByRole("button", { name: "Volver a Inicio" })).toBeOnTheScreen();
   });
 
   it("names every origin of the extra classes", async () => {
