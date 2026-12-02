@@ -5,7 +5,7 @@ import type { ReactElement } from "react";
 
 import { ClientFetcherContext } from "../client-fetcher";
 import { routeFetcher, staffPhotoRoute } from "../test-support";
-import { BookingCard } from "./booking-card";
+import { BookingRow } from "./booking-card";
 import { SessionFacts } from "./session-facts";
 
 const hour = 60 * 60 * 1_000;
@@ -53,12 +53,12 @@ const booking = (
   attendeeInitials: [],
 });
 
-const bookingCard = (item: UpcomingBookingDto) => (
-  <BookingCard
+const bookingRow = (item: UpcomingBookingDto) => (
+  <BookingRow
     cancellationWindowMinutes={150}
     item={item}
-    onCancel={jest.fn()}
     onLeave={jest.fn()}
+    onOpen={jest.fn()}
     onReschedule={jest.fn()}
   />
 );
@@ -90,24 +90,24 @@ describe("the Trainer's face", () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
-  // The owner's pick C: a booking card names her without a face.
-  it("names her on a booking card without her photo", async () => {
-    const { fetcher, screen } = await renderWithFetcher(bookingCard(booking(daniela)));
+  // The owner's pick C: a following booking's row names her without a face.
+  it("names her on a following booking's row without her photo", async () => {
+    const { fetcher, screen } = await renderWithFetcher(bookingRow(booking(daniela)));
 
-    expect(screen.getByText(/· Daniela Ortiz · Achumani$/)).toBeOnTheScreen();
+    expect(screen.getByText(/^Daniela Ortiz · Achumani$/)).toBeOnTheScreen();
     expect(screen.queryByLabelText("Foto de Daniela Ortiz")).toBeNull();
     expect(fetcher).not.toHaveBeenCalled();
   });
 
-  it("shows no initials on a booking card when she has no photo", async () => {
-    const { screen } = await renderWithFetcher(bookingCard(booking(null)));
+  it("shows no initials on a following booking's row when she has no photo", async () => {
+    const { screen } = await renderWithFetcher(bookingRow(booking(null)));
 
     expect(screen.queryByText("DO")).toBeNull();
-    expect(screen.getByText(/· Daniela Ortiz · Achumani$/)).toBeOnTheScreen();
+    expect(screen.getByText(/^Daniela Ortiz · Achumani$/)).toBeOnTheScreen();
   });
 
   it("shows no face on a booking line that names no trainer", async () => {
-    const { fetcher, screen } = await renderWithFetcher(bookingCard(booking(daniela, hour)));
+    const { fetcher, screen } = await renderWithFetcher(bookingRow(booking(daniela, hour)));
 
     expect(screen.getByText(/ · faltan menos de 2 h 30$/)).toBeOnTheScreen();
     expect(screen.queryByLabelText("Foto de Daniela Ortiz")).toBeNull();

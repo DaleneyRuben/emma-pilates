@@ -13269,12 +13269,17 @@ B. **Detalle de la clase (C04).** The top is the main card with the hour in
    that the class has room again, the screen loads it again (E6).
 C. **Mis reservas (C05).** The next booking is the main card with
    «Cancelas gratis hasta lun 30 · 06:30» (E23) and no other client's
-   initials. Under «Después» the later bookings are rows that open their
-   detail; a booking inside the cancellation window keeps its card with
-   **Reprogramar**. **Reservar otra clase** ends the list. History rows show
-   the time. While a cancellation is sent, the sheet's button spins (E12).
+   initials. Under «Después» the later bookings and her waitlist places are
+   rows of one list, in date order (C05l2). A booking opens its detail; one
+   inside the cancellation window says the time left and keeps
+   **Reprogramar** under it; a waitlist place says «En lista de espera»,
+   opens nothing and keeps **Salir de la lista de espera** under it.
+   **Reservar otra clase** ends the list. History rows show the time. While
+   a cancellation is sent, the sheet's button spins (E12).
 D. **Mis reservas on the iPad (05T).** «Próximas» and «Historial» side by
-   side, no selector.
+   side, no selector. The Historial column shows her last three attended
+   classes as compact rows with «Asististe», then **Ver todo el historial**,
+   which opens the whole history (07T) with «Mis reservas» to go back.
 E. **Reprogramar (C06, 06T).** The list is titled with the booking's own day
    (E7); the chosen class is a filled row; **Confirmar cambio** ends the list.
    On the iPad the booking sits in a 300 pt column beside the day's classes.

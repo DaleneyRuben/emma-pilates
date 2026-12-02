@@ -55,7 +55,7 @@ const alternative = {
   availableSeats: 8,
   waitlistCount: 0,
 };
-const history = ["2026-09-05", "2026-09-03", "2026-09-01"].map((day, index) => ({
+const history = ["2026-09-07", "2026-09-05", "2026-09-03", "2026-09-01"].map((day, index) => ({
   bookingId: `past-${index}`,
   sessionId: `past-session-${index}`,
   classTypeName: "Reformer Pilates",
@@ -113,7 +113,7 @@ describe("Mis reservas on a tablet", () => {
     ).toBeOnTheScreen();
     await waitFor(() =>
       expect(
-        within(screen.getByTestId("tablet-columns-right")).getAllByTestId("class-history-row"),
+        within(screen.getByTestId("tablet-columns-right")).getAllByTestId("recent-class-row"),
       ).not.toHaveLength(0),
     );
     // Decision 6: the following bookings are rows of one card that open their detail.
@@ -125,16 +125,38 @@ describe("Mis reservas on a tablet", () => {
     ).toMatchObject({ gap: 16 });
   });
 
-  it("draws the history's classes as cards two to a row, 12 pt apart", async () => {
+  // 05T: her last classes as compact rows with «Asististe», then the link.
+  it("shows her last three classes with «Asististe» beside the bookings", async () => {
     windowWidth(834);
     const screen = await openMyBookings();
 
-    // 05T: the history stands beside the bookings, with no tab to press.
-    await waitFor(() => expect(screen.getByTestId("class-history-grid")).toBeOnTheScreen());
+    const column = within(screen.getByTestId("tablet-columns-right"));
+    await waitFor(() => expect(column.getAllByTestId("recent-class-row")).toHaveLength(3));
+    expect(column.getAllByText("Asististe")).toHaveLength(3);
+    expect(column.getByText("sáb 5 sept · 09:00")).toBeOnTheScreen();
+    expect(column.queryByText("mar 1 sept · 09:00")).toBeNull();
+    expect(column.getAllByText("Emma Vargas · Centro")).toHaveLength(3);
+    expect(column.queryByTestId("class-history-summary")).toBeNull();
+    expect(column.queryByTestId("class-history-row")).toBeNull();
+  });
+
+  // 07T: «Ver todo el historial» opens the whole list, cards two to a row.
+  it("opens the whole history from «Ver todo el historial»", async () => {
+    windowWidth(834);
+    const screen = await openMyBookings();
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Ver todo el historial" }));
+
+    await waitFor(() =>
+      expect(screen.getByRole("header", { name: "Historial" })).toBeOnTheScreen(),
+    );
+    expect(screen.getByTestId("class-history-summary")).toBeOnTheScreen();
     expect(screen.getByTestId("class-history-grid")).toHaveStyle({ gap: 12 });
     const rows = screen.getAllByTestId("class-history-row");
-    expect(rows).toHaveLength(3);
+    expect(rows).toHaveLength(4);
     expect(rows[0]).toHaveStyle({ backgroundColor: "#FFFBFB", borderRadius: 20 });
+    await fireEvent.press(screen.getByRole("button", { name: /Mis reservas/ }));
+    await waitFor(() => expect(screen.getByTestId("bookings-next-class")).toBeOnTheScreen());
   });
 
   it("puts the booking beside today's other classes in Reprogramar", async () => {
@@ -161,7 +183,7 @@ describe("Mis reservas on a tablet", () => {
     const screen = await openMyBookings();
 
     expect(screen.queryByTestId("bookings-band-tabs")).toBeNull();
-    expect(screen.queryByTestId("bookings-grid")).toBeNull();
+    expect(screen.queryByTestId("recent-class-history")).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Reprogramar" }));
     await waitFor(() => expect(screen.getByText("Otras clases de hoy")).toBeOnTheScreen());
     expect(screen.queryByTestId("tablet-columns")).toBeNull();
