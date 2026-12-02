@@ -15,6 +15,7 @@ import {
   boliviaCivilDate,
   LoadingState,
   NoticeRow,
+  OutlinedButton,
   PrimaryButton,
   QueryFailure,
   radii,
@@ -29,7 +30,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Image, Pressable, StyleSheet, View } from "react-native";
 
-import { bodyScroll, CardLabel, FooterPanel, RowCard, taskEdges } from "../ui/card-pieces";
+import { bodyScroll, CardLabel, RowCard } from "../ui/card-pieces";
 import { BackBar } from "../ui/back-bar";
 import { PersonRow } from "../ui/person-row";
 
@@ -170,31 +171,10 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
   // S12 «Rechazar» (E-D05): who, the reason she will read, and what happens.
   if (payment.state === "pending" && rejecting) {
     return (
-      <Screen edges={taskEdges} style={[styles.screen, bodyScroll.taskScreen]}>
+      <Screen style={styles.screen}>
         {header}
         <View style={bodyScroll.clip}>
-          <FormScrollView
-            contentContainerStyle={bodyScroll.content}
-            footer={
-              <FooterPanel bleed={0}>
-                {failureRow}
-                <PrimaryButton
-                  busy={submitting}
-                  disabled={trimmedReason === ""}
-                  label="Confirmar rechazo"
-                  onPress={() =>
-                    void decide(
-                      () => api.rejectPayment(payment.id, trimmedReason),
-                      "Pago rechazado",
-                    )
-                  }
-                  testID="review-reject-confirm"
-                  tone="error"
-                />
-                <TextButton label="Volver" onPress={() => setRejecting(false)} />
-              </FooterPanel>
-            }
-          >
+          <FormScrollView contentContainerStyle={bodyScroll.content}>
             <RowCard>
               <PersonRow
                 amount={formatMoney(payment.amountDueCentavos)}
@@ -225,6 +205,21 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
               </Text>
             </View>
             <NoticeRow message="El plan no se activa hasta que envíe un comprobante válido." />
+            {/* Redesign (rule 27): the actions end the content. */}
+            <View style={bodyScroll.end}>
+              {failureRow}
+              <PrimaryButton
+                busy={submitting}
+                disabled={trimmedReason === ""}
+                label="Confirmar rechazo"
+                onPress={() =>
+                  void decide(() => api.rejectPayment(payment.id, trimmedReason), "Pago rechazado")
+                }
+                testID="review-reject-confirm"
+                tone="error"
+              />
+              <TextButton label="Volver" onPress={() => setRejecting(false)} />
+            </View>
           </FormScrollView>
         </View>
       </Screen>
@@ -233,39 +228,10 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
 
   const pending = payment.state === "pending";
   return (
-    <Screen
-      edges={pending ? taskEdges : undefined}
-      style={[styles.screen, pending && bodyScroll.taskScreen]}
-    >
+    <Screen style={styles.screen}>
       {header}
       <View style={bodyScroll.clip}>
-        <FormScrollView
-          contentContainerStyle={bodyScroll.content}
-          footer={
-            !pending ? undefined : (
-              <FooterPanel bleed={0}>
-                {failureRow}
-                {invoiceData === null ? null : (
-                  <Text style={styles.invoiceNote} variant="secundario">
-                    Podrás subir la factura cuando confirmes el pago.
-                  </Text>
-                )}
-                <PrimaryButton
-                  busy={submitting}
-                  disabled={receiptUri === null}
-                  label="Confirmar pago"
-                  onPress={() => void decide(() => api.confirmPayment(payment.id), confirmedNotice)}
-                  testID="review-confirm"
-                />
-                <TextButton
-                  label="Rechazar"
-                  onPress={() => setRejecting(true)}
-                  testID="review-reject"
-                />
-              </FooterPanel>
-            )
-          }
-        >
+        <FormScrollView contentContainerStyle={bodyScroll.content}>
           {/* E-D04: the amount is the screen's one 600 hero, its state at the eyebrow's end. */}
           <EmphasisCard>
             <View style={styles.heroTop}>
@@ -321,6 +287,30 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
             </View>
             {receiptView}
           </View>
+          {pending ? (
+            <View style={bodyScroll.end}>
+              {failureRow}
+              {invoiceData === null ? null : (
+                <Text style={styles.invoiceNote} variant="secundario">
+                  Podrás subir la factura cuando confirmes el pago.
+                </Text>
+              )}
+              <PrimaryButton
+                busy={submitting}
+                disabled={receiptUri === null}
+                label="Confirmar pago"
+                onPress={() => void decide(() => api.confirmPayment(payment.id), confirmedNotice)}
+                testID="review-confirm"
+              />
+              {/* Decision 10: a destructive action is an outline in Destructivo. */}
+              <OutlinedButton
+                label="Rechazar"
+                onPress={() => setRejecting(true)}
+                testID="review-reject"
+                tone="error"
+              />
+            </View>
+          ) : null}
         </FormScrollView>
       </View>
       <FullScreenImage

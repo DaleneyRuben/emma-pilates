@@ -119,6 +119,8 @@ describe("Client faces on the staff screens", () => {
     await waitFor(() => expect(screen.getByText("Monto a verificar")).toBeOnTheScreen());
     // Revisar pago draws her row (and so her face) once rejecting.
     const before = screen.queryAllByLabelText("Foto de Ana Pérez").length;
+    // Decision 10: «Rechazar» is an outline in Destructivo, at the end of the content.
+    expect(screen.getByTestId("review-reject")).toHaveStyle({ borderColor: "#A04640" });
     await fireEvent.press(screen.getByTestId("review-reject"));
     await waitFor(() => expect(screen.getByTestId("review-reject-reason")).toBeOnTheScreen());
     await waitFor(() =>
