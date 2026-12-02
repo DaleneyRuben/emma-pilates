@@ -139,4 +139,17 @@ describe("Trainer agenda week at a glance (E1 B)", () => {
     expect(panel.getByTestId("roster-panel")).toBeOnTheScreen();
     jest.restoreAllMocks();
   });
+
+  // A tablet day with no standing class has no list to show beside it.
+  it("keeps one centred column on a tablet day without classes", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
+    const screen = await renderAgenda({});
+
+    expect(await screen.findByText("Hoy no tienes clases")).toBeOnTheScreen();
+    expect(screen.queryByTestId("agenda-split")).toBeNull();
+    expect(screen.getByTestId("agenda-column")).toHaveStyle({ maxWidth: 560 });
+    jest.restoreAllMocks();
+  });
 });

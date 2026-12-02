@@ -142,12 +142,12 @@ export function TrainerAgendaScreen({
   const now = new Date();
   const standing = sessions.filter((session) => (session.cancellation ?? null) === null);
   const { next } = splitNextClass(standing, isToday, now);
-  const split = tablet;
-  const selectedId = !split
-    ? undefined
-    : standing.some((session) => session.sessionId === chosenId)
-      ? chosenId
-      : (next ?? standing[0])?.sessionId;
+  const chosen = standing.some((session) => session.sessionId === chosenId)
+    ? chosenId
+    : (next ?? standing[0])?.sessionId;
+  // With no standing class there is no list to show beside the day: one column.
+  const split = tablet && chosen !== undefined;
+  const selectedId = split ? chosen : undefined;
   const open = (sessionId: string) =>
     split ? setChosenId(sessionId) : navigation.navigate("Roster", { sessionId });
   const dayName = isToday ? "Hoy" : dayHeading(selectedDate).split(" ")[0];
@@ -158,7 +158,7 @@ export function TrainerAgendaScreen({
       style={bodyScroll.scroll}
       testID="agenda-scroll"
     >
-      <View style={styles.column} testID="agenda-column">
+      <View style={[styles.column, tablet && !split && styles.tablet]} testID="agenda-column">
         {/* Redesign E-I01 (decision 8): today's next class on top, the week under it. */}
         {next === undefined || split ? null : (
           <TrainerNextClass now={now} onOpen={open} session={next} />
@@ -227,6 +227,8 @@ const styles = StyleSheet.create({
   backToToday: { alignSelf: "stretch", marginTop: spacing.xs },
   column: { gap: spacing.smLg },
   half: { flex: 1, minWidth: 0 },
+  // A tablet day with nothing to list beside it keeps a phone's centred column.
+  tablet: { alignSelf: "center", maxWidth: 560, width: "100%" },
   split: { flex: 1, flexDirection: "row", gap: spacing.lg },
   loading: { gap: spacing.smLg, paddingTop: spacing.md },
   screen: { paddingHorizontal: spacing.lg },

@@ -240,7 +240,7 @@ export function CashCloseForm({
 }
 
 const styles = StyleSheet.create({
-  noCash: { alignSelf: "center" },
+  noCash: { alignSelf: "stretch" },
   amount: {
     alignItems: "center",
     backgroundColor: colors.card,

@@ -97,5 +97,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xl,
   },
   centered: { textAlign: "center" },
-  secondary: { alignSelf: "center" },
+  // Full width with the label centred: Android otherwise keeps the width the
+  // «No hay efectivo» link had in this place and cuts the label (E34 walk).
+  secondary: { alignSelf: "stretch" },
 });
