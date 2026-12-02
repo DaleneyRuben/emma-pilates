@@ -13329,3 +13329,35 @@ I. **Confirma tu cita (C14).** The slot is the main card with the hour in
 J. **Tus invitadas (C16s).** With friends invited, each row shows the
    friend's initial on a dark disc, her name, the invitation's status and
    the next step (owner decision 2).
+
+## Test 218: the staff shell, the trainer's day, the front desk's day and the nutritionist in the redesign (PR 5 of 7)
+
+Boards E-I01, E-I05, E-I06, I01T, E-S01 and E-N01. Run the staff app against
+the local API with the Test 5A fixtures on the iPhone 16 Pro, the iPad Pro 11
+and the Android emulator. JavaScript only.
+
+A. **Group titles.** Across the staff app, a group's name («Pendientes»,
+   «Más tarde», «Hoy · 4 clases», «Quién viene…») stands above its white card
+   in Lora, not inside it as an uppercase label.
+B. **Mi agenda (E-I01, decision 8).** As Daniela, today's next class is the
+   main card on top: «Próxima» (or «Próxima · en N min»), the hour and class,
+   the branch and length, the places with the person icon, the class drawing
+   and **Ver la lista**, and no clients' initials. The week card comes under
+   it, then «Hoy · N clases» with the other classes. A day whose only class is
+   the main card shows no empty list.
+C. **Lista de la clase (E-I05, E-I06).** **Ver la lista** opens «‹ Agenda»
+   with the title «Quién viene · N clientas» before the class and
+   «Asistencia» while taking it. **Tomar asistencia** or **Guardar
+   asistencia** and «Reportar una falla de equipo» end the content, with no
+   white panel at the foot.
+D. **Mi agenda on the iPad (I01T, decision 7).** The week and every class of
+   the day as rows on the left, the next class's row marked; its list on the
+   right, titled without a way back. Tapping another row shows its list
+   there instead of opening a new screen.
+E. **Hoy (E-S01).** As Camila, the next class's card has the places on a
+   white label, «trainer · length» with the person icon, the class drawing
+   and who is coming by initials. «Pendientes» rows have their icon on a
+   rosa 100 disc.
+F. **Nutritionist (E-N01).** With an appointment booked, its main card shows
+   «Próxima cita», the day and hour in Lora, the side drawing, **Escribirle
+   por WhatsApp** and «Cancelar evaluación».
