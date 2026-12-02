@@ -12,7 +12,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 
 /**
  * A Perfil row (S23, walkthrough n.º 16 after the Client's C18): the line
- * glyph on a 36 pt 50 disc, the label in `titulo-fila`, the unread count in
+ * glyph on a 36 pt rosa 100 disc (redesign), the label in `titulo-fila`, the unread count in
  * Rosa profundo or a short value, and the chevron.
  */
 export function ProfileRow({
@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
   // Walkthrough n.º 16 (E-F01): the Client's 36 pt disc on 50.
   disc: {
     alignItems: "center",
-    backgroundColor: rosa[50],
+    backgroundColor: rosa[100],
     borderRadius: 18,
     height: 36,
     justifyContent: "center",

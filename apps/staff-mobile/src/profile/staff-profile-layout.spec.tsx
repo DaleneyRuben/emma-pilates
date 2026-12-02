@@ -97,7 +97,7 @@ describe("Staff Perfil layout", () => {
 
     const discs = screen.getAllByTestId("profile-row-disc");
     expect(discs.length).toBeGreaterThan(5);
-    expect(discs[0]).toHaveStyle({ backgroundColor: "#FEF6F2", borderRadius: 18, height: 36 });
+    expect(discs[0]).toHaveStyle({ backgroundColor: "#F9E7DF", borderRadius: 18, height: 36 });
   });
 
   // Follow-up 292 (E-F01, E-F23, E-F28): «Cerrar sesión» is a Destructivo
