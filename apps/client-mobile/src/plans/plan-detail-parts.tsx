@@ -4,8 +4,8 @@ import {
   describeWeeklyCap,
   discountPercent,
   formatCancellationWindow,
-  IconRow,
-  IconRowGroup,
+  Glyph,
+  type GlyphName,
   radii,
   illustrationAspect,
   illustrations,
@@ -78,19 +78,31 @@ export function PlanIncludes({
   return (
     <View>
       <SectionTitle>Qué incluye</SectionTitle>
-      <IconRowGroup>
-        <IconRow icon="calendar" label={classes} />
+      {/* Redesign C09: icon and words, nothing to tap, compact rows without dividers. */}
+      <View style={styles.includes} testID="plan-includes">
+        <Fact icon="calendar" text={classes} />
         {cancellationWindowMinutes === undefined ? null : (
-          <IconRow
+          <Fact
             icon="undo"
-            label={`Cancela sin costo hasta ${formatCancellationWindow(cancellationWindowMinutes)} antes`}
+            text={`Cancela sin costo hasta ${formatCancellationWindow(cancellationWindowMinutes)} antes`}
           />
         )}
-        <IconRow icon="sun" label={`${plan.durationDays} días desde la fecha de inicio`} />
+        <Fact icon="sun" text={`${plan.durationDays} días desde la fecha de inicio`} />
         {plan.weeklyClassCap === null ? null : (
-          <IconRow icon="clock" label={describeWeeklyCap(plan.weeklyClassCap) ?? ""} />
+          <Fact icon="clock" text={describeWeeklyCap(plan.weeklyClassCap) ?? ""} />
         )}
-      </IconRowGroup>
+      </View>
+    </View>
+  );
+}
+
+function Fact({ icon, text }: { icon: GlyphName; text: string }) {
+  return (
+    <View style={styles.fact}>
+      <Glyph color={colors.text} name={icon} size={18} strokeWidth={1.5} />
+      <Text style={styles.factText} variant="compacto">
+        {text}
+      </Text>
     </View>
   );
 }
@@ -137,6 +149,8 @@ export function PlanBreakdown({ plan }: { plan: PlanDto }) {
 }
 
 const styles = StyleSheet.create({
+  fact: { alignItems: "center", flexDirection: "row", gap: spacing.smLg, minHeight: 28 },
+  factText: { flex: 1 },
   figure: {
     height: 132 / illustrationAspect.side,
     opacity: 0.9,
@@ -146,6 +160,7 @@ const styles = StyleSheet.create({
     width: 132,
   },
   group: { ...surfaces.card, overflow: "hidden" },
+  includes: { ...surfaces.card, paddingHorizontal: spacing.mdLg, paddingVertical: spacing.smd },
   hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.mdLg },
   hero: {
     ...surfaces.emphasis,

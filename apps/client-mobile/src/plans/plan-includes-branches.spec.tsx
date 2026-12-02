@@ -56,6 +56,11 @@ describe("Plan detail «Qué incluye» and the Branches", () => {
       expect(screen.getByText("24 clases presenciales")).toBeOnTheScreen();
     });
     expect(screen.queryByText(/cualquier sucursal/)).toBeNull();
+    // Redesign C09: the facts are compact words, not row titles.
+    expect(screen.getByText("24 clases presenciales")).toHaveStyle({
+      fontFamily: "WorkSans_400Regular",
+      fontSize: 14,
+    });
   });
 
   it("says any Branch when the studio has two or more", async () => {
