@@ -74,10 +74,9 @@ describe("Client Home", () => {
     await waitFor(() => {
       expect(screen.getByText("Hola, Lucía")).toBeOnTheScreen();
     });
-    // FIX-082 (Inicio option A): a light Plan row, no Rosa profundo hero, no
-    // «Activo» pill and no «Mi plan» pill; the whole row opens Mi plan.
-    expect(screen.getByTestId("home-plan-summary")).toHaveStyle({ backgroundColor: "#FFFBFB" });
-    expect(screen.getByTestId("home-plan-count")).toHaveStyle({ backgroundColor: "#B78380" });
+    // Redesign C02: a white Plan card with its ring, no «Activo» pill and no
+    // «Mi plan» pill; the whole card opens Mi plan.
+    expect(screen.getByTestId("home-plan-card")).toHaveStyle({ backgroundColor: "#FFFBFB" });
     expect(screen.getByText("Paquete de 8 clases")).toBeOnTheScreen();
     // Follow-up 177: the end is an expiry, «vence el».
     expect(screen.getByText("Vence el dom 11 oct")).toBeOnTheScreen();

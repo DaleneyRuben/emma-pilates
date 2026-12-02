@@ -16,13 +16,13 @@ const ringRadius = ringSize / 2 - 5;
  * The plan's progress (redesign, rule 20): a ring that always says what the
  * total is, the figure in `cifra` and «de N» under it.
  */
-export function PlanRing({ of, used }: { of: number; used: number }) {
+export function PlanRing({ left, of }: { left: number; of: number }) {
   const circumference = 2 * Math.PI * ringRadius;
-  const share = of > 0 ? Math.max(0, Math.min(1, used / of)) : 0;
+  const share = of > 0 ? Math.max(0, Math.min(1, left / of)) : 0;
   const centre = ringSize / 2;
   return (
     <View
-      accessibilityLabel={`${used} de ${of}`}
+      accessibilityLabel={`${left} de ${of}`}
       accessibilityRole="image"
       accessible
       style={styles.ring}
@@ -50,7 +50,7 @@ export function PlanRing({ of, used }: { of: number; used: number }) {
         />
       </Svg>
       <View style={styles.ringText}>
-        <Text variant="cifra">{String(used)}</Text>
+        <Text variant="cifra">{String(left)}</Text>
         <Text variant="pastilla">{`de ${of}`}</Text>
       </View>
     </View>

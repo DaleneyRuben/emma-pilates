@@ -6,7 +6,7 @@ import { textVariants } from "./type-scale";
 // Redesign (kit `parts.cjs`): the plan's ring says what the total is (rule 20).
 describe("PlanRing", () => {
   it("draws the figure, «de» the total, and names both for a screen reader", async () => {
-    const screen = await render(<PlanRing of={36} used={35} />);
+    const screen = await render(<PlanRing left={35} of={36} />);
 
     expect(screen.getByRole("image", { name: "35 de 36" })).toHaveStyle({ height: 72, width: 72 });
     expect(screen.getByText("35")).toHaveStyle(textVariants.cifra);
@@ -14,7 +14,7 @@ describe("PlanRing", () => {
   });
 
   it("fills the arc in proportion and never past the whole circle", async () => {
-    const half = await render(<PlanRing of={10} used={5} />);
+    const half = await render(<PlanRing left={5} of={10} />);
     const arc = half.getByTestId("plan-ring-arc", { includeHiddenElements: true });
     const circumference = 2 * Math.PI * 31;
     expect(arc).toHaveProp("strokeDasharray", [
@@ -22,7 +22,7 @@ describe("PlanRing", () => {
       circumference.toFixed(1),
     ]);
 
-    const over = await render(<PlanRing of={10} used={12} />);
+    const over = await render(<PlanRing left={12} of={10} />);
     const full = over.getByTestId("plan-ring-arc", { includeHiddenElements: true });
     expect(full).toHaveProp("strokeDasharray", [
       circumference.toFixed(1),

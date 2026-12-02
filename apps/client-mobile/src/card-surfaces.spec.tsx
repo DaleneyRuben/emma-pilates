@@ -43,13 +43,11 @@ describe("Client card surfaces (MOB-039)", () => {
     await waitFor(() => {
       expect(screen.getByTestId("home-plan-card")).toBeOnTheScreen();
     });
-    expect(screen.getByTestId("home-plan-summary")).toHaveStyle({
+    // Redesign C02: one white card with the plan's ring.
+    expect(screen.getByTestId("home-plan-card")).toHaveStyle({
       backgroundColor: "#FFFBFB",
       borderRadius: 20,
     });
-    expect(screen.getByTestId("home-plan-count")).toHaveStyle({
-      backgroundColor: "#B78380",
-      borderRadius: 20,
-    });
+    expect(screen.getByRole("image", { name: /^\d+ de \d+$/ })).toBeOnTheScreen();
   });
 });
