@@ -247,6 +247,36 @@ describe("Cerrar caja (S25)", () => {
     expect(screen.getByLabelText("Diferencia · +Bs 50 · Sobra efectivo")).toBeOnTheScreen();
   });
 
+  // E34 (owner, 2026-12-02, pick A): «Sí hay efectivo» is no longer one way.
+  it("brings her back to closing at zero with «No hay efectivo»", async () => {
+    const screen = await openClientSearch({
+      ...assistantRoutes(),
+      [centroToday]: () => jsonResponse({ ...today, expectedCentavos: 0, cashPaymentCount: 0 }),
+    });
+    await fireEvent.press(screen.getByTestId("tab-cash"));
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Sí hay efectivo en la caja" }),
+    );
+    await fireEvent.press(await screen.findByRole("button", { name: "No hay efectivo" }));
+
+    expect(await screen.findByText("Hoy no hubo pagos en efectivo")).toBeOnTheScreen();
+    expect(screen.queryByLabelText("¿Cuánto efectivo hay en la caja?")).toBeNull();
+    expect(screen.getByRole("button", { name: "Cerrar caja sin efectivo" })).toBeOnTheScreen();
+  });
+
+  it("offers no way to zero on a day with cash payments", async () => {
+    const screen = await openClientSearch({
+      ...assistantRoutes(),
+      [centroToday]: () => jsonResponse(today),
+    });
+    await fireEvent.press(screen.getByTestId("tab-cash"));
+
+    await waitFor(() =>
+      expect(screen.getByLabelText("¿Cuánto efectivo hay en la caja?")).toBeOnTheScreen(),
+    );
+    expect(screen.queryByRole("button", { name: "No hay efectivo" })).toBeNull();
+  });
+
   it("lets the Administrator close any Branch from Pagos pendientes", async () => {
     const requested: string[] = [];
     const routes = {
