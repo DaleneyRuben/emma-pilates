@@ -56,7 +56,7 @@ type BookingsTab = "history" | "upcoming";
 
 type BookingsNavigation = {
   navigate: {
-    (screen: "Booking"): void;
+    (screen: "Booking" | "ClassHistory"): void;
     (screen: "Reschedule", params: { booking: UpcomingBookingDto }): void;
     (screen: "SessionDetail", params: { sessionId: string }): void;
   };
@@ -275,7 +275,7 @@ export function BookingsScreen({
             right={
               <>
                 <SectionTitle>Historial</SectionTitle>
-                <ClassHistoryTab />
+                <ClassHistoryTab onSeeAll={() => navigation.navigate("ClassHistory")} />
               </>
             }
           />
