@@ -39,6 +39,7 @@ import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
 import { formatCivilDate } from "../home/home-format";
+import { planClasses } from "../home/plan-classes";
 import { ClientAvatar } from "./client-avatar";
 import { ProfileRow, ProfileRowCard } from "./profile-rows";
 import { useClientPhoto } from "./use-client-photo";
@@ -111,6 +112,9 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
     subscription.data?.status === 200 && status !== "none"
       ? (subscription.data.data.subscription ?? undefined)
       : undefined;
+  // Walkthrough n.º 56: a Guest Pass is never drawn as a plan with its classes
+  // left, so Perfil keeps the plain «Plan actual» row for it.
+  const ringPlan = plan?.guestPass === undefined ? plan : undefined;
 
   // Follow-up 293 (C18s): two quiet lines straight on the page, the version
   // and the links; «Cerrar mi cuenta» still opens C24.
@@ -173,7 +177,7 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
                 <Glyph color={colors.text} name="pen" size={16} strokeWidth={1.7} />
                 <Text variant="boton-chico">Editar</Text>
               </Pressable>
-              {plan === undefined ? (
+              {ringPlan === undefined ? (
                 <ProfileRowCard>
                   <ProfileRow
                     icon="card"
@@ -183,14 +187,14 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
                 </ProfileRowCard>
               ) : (
                 <PlanRingCard
-                  accessibilityLabel={`Plan actual, ${plan.planName}${status === null || status === "active" || status === "none" ? "" : `, ${planPill[status]}`}`}
+                  accessibilityLabel={`Plan actual, ${ringPlan.planName}${status === null || status === "active" || status === "none" ? "" : `, ${planPill[status]}`}`}
                   eyebrow="Plan actual"
-                  left={plan.remainingClassAllowance + (plan.extraClasses ?? 0)}
+                  left={planClasses(ringPlan).left}
                   lines={[
-                    `${status === "expired" ? "Venció el" : "Vence el"} ${formatCivilDate(plan.endsOn)}`,
+                    `${status === "expired" ? "Venció el" : "Vence el"} ${formatCivilDate(ringPlan.endsOn)}`,
                   ]}
-                  name={plan.planName}
-                  of={plan.originalClassAllowance + (plan.extraClasses ?? 0)}
+                  name={ringPlan.planName}
+                  of={ringPlan.originalClassAllowance + (ringPlan.extraClasses ?? 0)}
                   onPress={() => navigation.navigate("Subscription")}
                   state={
                     status === "expiring_soon" || status === "expired"
