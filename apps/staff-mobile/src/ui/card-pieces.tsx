@@ -133,6 +133,8 @@ export const bodyScroll = StyleSheet.create({
   clip: { flex: 1, marginHorizontal: -spacing.lg, overflow: "hidden" },
   // `taskEdges`' screen: the footer panel pads the bottom itself.
   taskScreen: { paddingBottom: 0 },
+  // Redesign (rule 27): a screen's actions at the end of its content.
+  end: { gap: spacing.sm, marginTop: spacing.xs },
 });
 
 const styles = StyleSheet.create({

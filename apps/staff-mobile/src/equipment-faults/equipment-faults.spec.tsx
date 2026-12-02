@@ -97,6 +97,10 @@ describe("Fallas de equipos for the Coordinator", () => {
     expect(screen.getByText("Lo que escribió")).toBeOnTheScreen();
     expect(screen.getByText("Daniela Ortiz")).toBeOnTheScreen();
 
+    // Redesign E-H07 (rule 27): the actions end the fault's content.
+    expect(
+      within(screen.getByTestId("fault-actions")).getByRole("button", { name: "Marcar resuelta" }),
+    ).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Marcar resuelta" }));
     expect(await screen.findByText("¿Marcar resuelta la falla del Reformer 2?")).toBeOnTheScreen();
     expect(

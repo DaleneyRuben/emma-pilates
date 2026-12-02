@@ -27,7 +27,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
-import { bodyScroll, FooterPanel, taskEdges } from "../ui/card-pieces";
+import { bodyScroll } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { FaceRow } from "../ui/face-row";
@@ -205,9 +205,9 @@ export function AssistantSessionDetailScreen({
     }
   };
 
-  // E-R03: the band and the white footer stay put; the class scrolls between.
+  // E-R03: the band stays put; the class and its actions scroll under it.
   return (
-    <Screen edges={taskEdges} style={[styles.screen, bodyScroll.taskScreen]}>
+    <Screen style={[styles.screen]}>
       <CenteredCard maxWidth={640} style={styles.column}>
         {back}
         <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
@@ -241,62 +241,63 @@ export function AssistantSessionDetailScreen({
               value={formatSessionMinutes(detail.startsAt, detail.endsAt)}
             />
           </IconRowGroup>
-        </ScrollView>
-        <FooterPanel>
-          {message !== null ? (
-            <View accessibilityLabel={message} accessibilityRole="alert">
-              <NoticeRow message={message} />
-            </View>
-          ) : null}
-          {booked ? (
-            <Text style={styles.note} variant="secundario">
-              La clienta ya tiene esta clase reservada.
-            </Text>
-          ) : full ? (
-            waitlisted ? (
+          {/* Redesign (rule 27): the actions end the content, no footer panel. */}
+          <View style={bodyScroll.end} testID="session-detail-actions">
+            {message !== null ? (
+              <View accessibilityLabel={message} accessibilityRole="alert">
+                <NoticeRow message={message} />
+              </View>
+            ) : null}
+            {booked ? (
               <Text style={styles.note} variant="secundario">
-                La clienta ya está en la lista de espera.
+                La clienta ya tiene esta clase reservada.
               </Text>
-            ) : (
+            ) : full ? (
+              waitlisted ? (
+                <Text style={styles.note} variant="secundario">
+                  La clienta ya está en la lista de espera.
+                </Text>
+              ) : (
+                <>
+                  <Text style={styles.note} variant="secundario">
+                    {`Si se libera un lugar, le avisamos a ${firstName}.`}
+                  </Text>
+                  <PrimaryButton
+                    busy={submitting}
+                    label="Anotarla en la lista de espera"
+                    onPress={() => void joinWaitlist()}
+                    testID="session-join-waitlist"
+                  />
+                </>
+              )
+            ) : hasAllowance ? (
               <>
                 <Text style={styles.note} variant="secundario">
-                  {`Si se libera un lugar, le avisamos a ${firstName}.`}
+                  Se descuenta 1 clase de su plan. Le avisamos por notificación.
                 </Text>
                 <PrimaryButton
                   busy={submitting}
-                  label="Anotarla en la lista de espera"
-                  onPress={() => void joinWaitlist()}
-                  testID="session-join-waitlist"
+                  label={`Reservar para ${firstName}`}
+                  onPress={() => void book()}
+                  testID="session-book"
                 />
               </>
-            )
-          ) : hasAllowance ? (
-            <>
-              <Text style={styles.note} variant="secundario">
-                Se descuenta 1 clase de su plan. Le avisamos por notificación.
-              </Text>
-              <PrimaryButton
-                busy={submitting}
-                label={`Reservar para ${firstName}`}
-                onPress={() => void book()}
-                testID="session-book"
-              />
-            </>
-          ) : (
-            <>
-              <PrimaryButton disabled label={`Reservar para ${firstName}`} />
-              <Text style={styles.note} variant="secundario">
-                La clienta no tiene clases disponibles en su plan.
-              </Text>
-              <TextButton
-                label="Registrar pago"
-                onPress={() =>
-                  navigation.navigate("SelectPlan", { clientId, clientName, clientPhoto })
-                }
-              />
-            </>
-          )}
-        </FooterPanel>
+            ) : (
+              <>
+                <PrimaryButton disabled label={`Reservar para ${firstName}`} />
+                <Text style={styles.note} variant="secundario">
+                  La clienta no tiene clases disponibles en su plan.
+                </Text>
+                <TextButton
+                  label="Registrar pago"
+                  onPress={() =>
+                    navigation.navigate("SelectPlan", { clientId, clientName, clientPhoto })
+                  }
+                />
+              </>
+            )}
+          </View>
+        </ScrollView>
       </CenteredCard>
     </Screen>
   );

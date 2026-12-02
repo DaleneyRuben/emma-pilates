@@ -1,8 +1,8 @@
 import { PrimaryButton, StateScreen } from "@pilates/mobile-core";
 import { useEffect, useEffectEvent } from "react";
-import { BackHandler, ScrollView } from "react-native";
+import { BackHandler, ScrollView, View } from "react-native";
 
-import { bodyScroll, FooterPanel, RowCard } from "../ui/card-pieces";
+import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { BackBar } from "../ui/back-bar";
 import { ValueRow } from "../ui/value-row";
 
@@ -74,10 +74,11 @@ export function PaymentDone({
             <ValueRow label="Estado" value="En revisión" />
           )}
         </RowCard>
+        {/* Redesign (rule 27): the actions end the content, no footer panel. */}
+        <View style={bodyScroll.end} testID="payment-done-actions">
+          <PrimaryButton label="Volver a Clientas" onPress={onBack} testID="cash-back-to-client" />
+        </View>
       </ScrollView>
-      <FooterPanel>
-        <PrimaryButton label="Volver a Clientas" onPress={onBack} testID="cash-back-to-client" />
-      </FooterPanel>
     </>
   );
 }
