@@ -9,7 +9,7 @@ import {
   QueryFailure,
   spacing,
   surfaces,
-  Text,
+  SectionTitle,
 } from "@pilates/mobile-core";
 import { Fragment, type ReactNode } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
@@ -163,14 +163,13 @@ export function BrowseBody({
   return scrolled(
     styles.list,
     <>
-      <View style={styles.dayHeader} testID="browse-day-header">
-        <Text style={styles.dayTitle} variant="etiqueta">
-          {capitalized(formatSessionDate(civilDateRange(selectedDate).from))}
-        </Text>
-        <Text variant="pastilla">
-          {visibleSessions.length === 1 ? "1 clase" : `${visibleSessions.length} clases`}
-        </Text>
-      </View>
+      {/* Redesign C03: the day as the list's title, its count on the right. */}
+      <SectionTitle
+        right={visibleSessions.length === 1 ? "1 clase" : `${visibleSessions.length} clases`}
+        testID="browse-day-header"
+      >
+        {capitalized(formatSessionDate(civilDateRange(selectedDate).from))}
+      </SectionTitle>
       <ClassList testID="browse-session-group">
         {visibleSessions.map((session) => {
           const row = (
@@ -203,15 +202,6 @@ export function BrowseBody({
 
 const styles = StyleSheet.create({
   // C03: the day's date is a white strip card above its classes.
-  dayHeader: {
-    ...surfaces.card,
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-  },
-  dayTitle: { flexShrink: 1 },
   empty: { flexGrow: 1, paddingBottom: spacing.xxl, paddingTop: spacing.xxs },
   list: { gap: spacing.md, paddingBottom: spacing.xxl, paddingTop: spacing.xxs },
   selected: { backgroundColor: colors.primaryTint },
