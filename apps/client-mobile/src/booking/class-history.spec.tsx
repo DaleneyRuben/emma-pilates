@@ -109,9 +109,11 @@ describe("Client Class History", () => {
     expect(screen.getByText("Agosto 2026")).toBeOnTheScreen();
     expect(screen.getByText("Mat Pilates")).toBeOnTheScreen();
     expect(screen.getAllByText("Reformer Pilates")).toHaveLength(2);
-    expect(screen.getByText("Daniela Ortiz · Urubó")).toBeOnTheScreen();
+    expect(screen.getByText(/^\d\d:\d\d · Daniela Ortiz · Urubó$/)).toBeOnTheScreen();
     expect(
-      screen.getByLabelText("Sábado 5 de septiembre, Mat Pilates, Daniela Ortiz · Urubó"),
+      screen.getByLabelText(
+        /^Sábado 5 de septiembre, Mat Pilates, \d\d:\d\d · Daniela Ortiz · Urubó$/,
+      ),
     ).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Cancelar reserva" })).not.toBeOnTheScreen();
   });
@@ -121,7 +123,7 @@ describe("Client Class History", () => {
     const screen = await openHistory(history);
 
     await waitFor(() => {
-      expect(screen.getByText("Daniela Ortiz · Urubó")).toBeOnTheScreen();
+      expect(screen.getByText(/^\d\d:\d\d · Daniela Ortiz · Urubó$/)).toBeOnTheScreen();
     });
     expect(screen.queryByLabelText("Foto de Daniela Ortiz")).toBeNull();
     expect(screen.queryByText("EV")).toBeNull();
