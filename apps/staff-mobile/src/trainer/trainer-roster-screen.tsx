@@ -95,7 +95,13 @@ export function TrainerRosterScreen({
     );
   if (roster.isError || roster.data === undefined || roster.data.status !== 200)
     return (
-      <Screen>
+      <Screen style={styles.screen}>
+        {/* E30 (redesign E-I05a): the failure keeps the header and the way back. */}
+        <BackBar
+          back={embedded ? undefined : "Agenda"}
+          onBack={embedded ? undefined : () => navigation.goBack()}
+          title="Quién viene"
+        />
         <QueryFailure
           label="No pudimos cargar la lista de asistencia."
           onRetry={() => void roster.refetch()}
