@@ -25,6 +25,7 @@ import {
   TabletColumns,
   Text,
 } from "@pilates/mobile-core";
+import { otherClassesCopy } from "./reschedule-copy";
 import { useNavigation } from "@react-navigation/native";
 import { useQuery } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
@@ -78,6 +79,11 @@ export function RescheduleScreen({
   route: { params: { booking: UpcomingBookingDto } };
 }) {
   const { booking } = route.params;
+  // E7: the list names the booking's own day.
+  const dayCopy = otherClassesCopy(
+    boliviaCivilDate(new Date(booking.startsAt)),
+    boliviaCivilDate(new Date()),
+  );
   const navigation = useNavigation<RescheduleNavigation>();
   const fetcher = useClientFetcher();
   const branches = useListBranches({ fetcher });
@@ -186,11 +192,11 @@ export function RescheduleScreen({
                     label: "Volver a mis reservas",
                     onPress: () => navigation.goBack(),
                   }}
-                  title="No hay otras clases hoy"
+                  title={dayCopy.empty}
                 />
               ) : (
                 <View>
-                  <SectionTitle>Otras clases de hoy</SectionTitle>
+                  <SectionTitle>{dayCopy.title}</SectionTitle>
                   <RescheduleOptions>
                     {options.map((session) => (
                       <RescheduleOption
