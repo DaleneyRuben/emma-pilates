@@ -1,6 +1,7 @@
 import {
   colors,
   Glyph,
+  radii,
   type GlyphName,
   SectionTitle,
   shadows,
@@ -68,7 +69,7 @@ export function RowCard({
   );
 }
 
-/** A quiet aside on 50 with its 1 pt 200 rule and a line glyph (the kit's `note`). */
+/** An informative line (redesign kit `note`): the line glyph and the words in `compacto` on a white strip, no outline. */
 export function SoftNote({
   icon = "alert",
   message,
@@ -80,8 +81,8 @@ export function SoftNote({
 }) {
   return (
     <View style={styles.note} testID={testID}>
-      <Glyph color={colors.text} name={icon} size={20} strokeWidth={1.6} />
-      <Text style={styles.noteText} variant="cuerpo">
+      <Glyph color={colors.text} name={icon} size={18} strokeWidth={1.7} />
+      <Text style={styles.noteText} variant="compacto">
         {message}
       </Text>
     </View>
@@ -149,12 +150,13 @@ const styles = StyleSheet.create({
   label: { flex: 1 },
   labelRow: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   note: {
-    ...surfaces.soft,
     alignItems: "flex-start",
+    backgroundColor: colors.card,
+    borderRadius: radii.cell,
     flexDirection: "row",
-    gap: spacing.smLg,
-    paddingHorizontal: spacing.mdLg,
-    paddingVertical: spacing.md,
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.smLg,
   },
   noteText: { flex: 1 },
 });

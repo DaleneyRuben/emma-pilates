@@ -17,9 +17,10 @@ function sources(directory: string): string[] {
   });
 }
 
-// A QR code's frame, the time wheel's band and the round white discs on the
-// header band (the bell) are not cards.
-const notCards = new Set(["band", "bell", "qrBox"]);
+// A QR code's frame, the time wheel's band, the round white discs on the
+// header band (the bell) and the redesign's informative white strip (`note`,
+// kit `note`: no shadow, no outline) are not cards.
+const notCards = new Set(["band", "bell", "note", "qrBox"]);
 
 // Rosa Emma: a card is white with the soft rosa shadow (surfaces.card), so a
 // rounded white block never stands without its shadow or an outline.
