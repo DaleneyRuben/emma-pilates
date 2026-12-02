@@ -132,7 +132,7 @@ describe("Staff Perfil photo", () => {
     expect(screen.queryByText("Se recorta al centro en forma de círculo.")).toBeNull();
   });
 
-  it("shows her 56 px photo and «Quitar foto» once one is attached", async () => {
+  it("shows her 68 px photo and «Quitar foto» once one is attached", async () => {
     const screen = await openProfile(routeFetcher(routes(withPhoto)), "trainer");
 
     await waitFor(() =>
@@ -140,7 +140,7 @@ describe("Staff Perfil photo", () => {
         uri: photoDataUri,
       }),
     );
-    expect(screen.getByLabelText("Foto de Daniela Ortiz")).toHaveStyle({ width: 56, height: 56 });
+    expect(screen.getByLabelText("Foto de Daniela Ortiz")).toHaveStyle({ width: 68, height: 68 });
     expect(screen.queryByText("DO")).toBeNull();
     expect(screen.getByRole("button", { name: "Quitar foto" })).toBeOnTheScreen();
     expect(screen.queryByText("Se recorta al centro en forma de círculo.")).toBeNull();

@@ -220,7 +220,7 @@ export function AdministratorHomeScreen({
           testID="pending-payments-invoices"
         >
           <View style={styles.disc}>
-            <Glyph color={colors.text} name="document" size={18} strokeWidth={1.7} />
+            <Glyph color={colors.text} name="document" size={20} strokeWidth={1.7} />
           </View>
           <Text style={styles.rowLabel} variant="titulo-fila">
             Facturas por subir
@@ -241,10 +241,10 @@ const styles = StyleSheet.create({
   disc: {
     alignItems: "center",
     backgroundColor: colors.hairline,
-    borderRadius: 18,
-    height: 36,
+    borderRadius: 20,
+    height: 40,
     justifyContent: "center",
-    width: 36,
+    width: 40,
   },
   grid: { flexDirection: "row", gap: spacing.smLg },
   pressed: { opacity: 0.85 },
@@ -262,7 +262,7 @@ const styles = StyleSheet.create({
     alignSelf: "flex-end",
     flexDirection: "row",
     gap: spacing.xxs,
-    minHeight: 32,
+    minHeight: 44,
   },
   rowPill: { alignSelf: "center" },
   screen: { paddingHorizontal: spacing.lg },

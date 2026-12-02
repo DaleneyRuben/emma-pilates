@@ -40,7 +40,7 @@ type ProfileQueryData = { data: StaffProfileDto; status: number; headers: Header
 // notice says only what failed.
 const uploadFailed = "No pudimos subir tu foto.";
 const removalFailed = "No pudimos quitar la foto. Inténtalo de nuevo.";
-const avatarSize = 56;
+const avatarSize = 68;
 
 /**
  * S23's summary (follow-ups 240–242, 247), on the ground since the redesign
@@ -143,8 +143,8 @@ export function StaffPhotoSummary({
         <View style={styles.body}>
           <Text variant="titulo-bloque">{member.name}</Text>
           <Text variant="compacto-600">{roleLine}</Text>
-          <Text variant="compacto">{member.email}</Text>
-          {member.phone ? <Text variant="compacto">{phoneWithFlag(member.phone)}</Text> : null}
+          <Text variant="secundario">{member.email}</Text>
+          {member.phone ? <Text variant="secundario">{phoneWithFlag(member.phone)}</Text> : null}
         </View>
       </View>
       <View style={styles.actions}>

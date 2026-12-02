@@ -92,12 +92,12 @@ describe("Staff Perfil layout", () => {
     ).toBeOnTheScreen();
   });
 
-  it("draws each row's icon on a 36 pt round disc", async () => {
+  it("draws each row's icon on a 40 pt round disc (redesign kit icoDisc)", async () => {
     const screen = await openProfile();
 
     const discs = screen.getAllByTestId("profile-row-disc");
     expect(discs.length).toBeGreaterThan(5);
-    expect(discs[0]).toHaveStyle({ backgroundColor: "#F9E7DF", borderRadius: 18, height: 36 });
+    expect(discs[0]).toHaveStyle({ backgroundColor: "#F9E7DF", borderRadius: 20, height: 40 });
   });
 
   // Follow-up 292 (E-F01, E-F23, E-F28): «Cerrar sesión» is a Destructivo
