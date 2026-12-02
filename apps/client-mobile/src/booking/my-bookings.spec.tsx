@@ -160,6 +160,29 @@ describe("Client My Bookings", () => {
     });
   });
 
+  // E12 (redesign-coverage, C05c2): while the cancellation is in flight the
+  // sheet says so and «Volver» cannot close it.
+  it("shows the cancellation busy and locks the way back while it is sent", async () => {
+    const upcoming = [cancellable];
+    const screen = await openMyBookings({
+      ...baseRoutes(() => upcoming),
+      // The answer never comes: the request stays in flight.
+      "DELETE /api/v1/bookings/booking-far": (() =>
+        new Promise<Response>(() => undefined)) as unknown as () => Response,
+    });
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Cancelar reserva" })).toBeOnTheScreen();
+    });
+    await fireEvent.press(screen.getByRole("button", { name: "Cancelar reserva" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Sí, cancelar reserva" }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Sí, cancelar reserva" })).toBeBusy();
+    });
+    expect(screen.getByRole("button", { name: "Volver" })).toBeDisabled();
+  });
+
   // FIX-089: leaving is destructive, so it asks first like a cancellation.
   it("leaves the Waitlist after confirming", async () => {
     let upcoming = [waitlisted];

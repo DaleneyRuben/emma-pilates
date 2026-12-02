@@ -252,6 +252,8 @@ export function BookingsScreen({
         </ScrollView>
       )}
       <ConfirmationSheet
+        // E12 (C05c2): busy while the cancellation is sent, «Volver» locked.
+        busy={cancelInFlight}
         confirmLabel="Sí, cancelar reserva"
         confirmTestID="booking-cancel-confirm"
         onConfirm={() => {
