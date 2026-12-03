@@ -53,6 +53,11 @@ describe("Staff Mis pagos", () => {
     expect(october.getByText("Octubre 2026")).toBeOnTheScreen();
     expect(october.getByText("Pagado el dom 1 nov")).toBeOnTheScreen();
     expect(october.getByText("Bs 322")).toBeOnTheScreen();
+    // Board E-M01 (audit E26): each row starts with its state's disc, the
+    // clock while open and the check once paid.
+    expect(november.getByTestId("glyph-clock", { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(october.getByTestId("glyph-check", { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(october.getByTestId("pay-history-disc")).toHaveStyle({ backgroundColor: "#F9E7DF" });
     // The payment lives on its statement's row, not in a list of its own.
     expect(screen.queryByText("Pagos recibidos")).toBeNull();
     expect(screen.queryByText("Otros pagos")).toBeNull();

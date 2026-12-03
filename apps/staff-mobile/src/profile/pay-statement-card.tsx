@@ -1,6 +1,6 @@
 import { formatListDate } from "@pilates/api-contracts";
 import type { OwnSalaryPaymentDto } from "@pilates/api-contracts";
-import { Chevron, colors, Glyph, spacing, surfaces, Text } from "@pilates/mobile-core";
+import { Chevron, colors, Glyph, rosa, spacing, surfaces, Text } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { statusTone } from "./pay-history";
@@ -16,13 +16,6 @@ function StripText({ title, note, link }: { title: string; note: string; link?: 
   );
 }
 
-const iconTint = {
-  paid: colors.successTint,
-  unpaid: colors.warningTint,
-  open: colors.primaryTint,
-  closed: colors.warningTint,
-} as const;
-
 /** Where the statement's money stands: its payment and receipt, or why not yet. */
 export function PaymentStrip({
   onReceipt,
@@ -33,7 +26,8 @@ export function PaymentStrip({
 }) {
   const tone = statusTone[status.kind];
   const icon = (
-    <View style={[styles.stripIcon, { backgroundColor: iconTint[status.kind] }]}>
+    // Board E-M06a (`franja`, audit E26): the state's icon on a rosa 100 disc.
+    <View style={styles.stripIcon} testID="pay-strip-disc">
       <Glyph color={colors.text} name={tone.glyph} size={20} strokeWidth={1.6} />
     </View>
   );
@@ -111,9 +105,8 @@ const styles = StyleSheet.create({
   stripBody: { flex: 1, gap: 2 },
   stripIcon: {
     alignItems: "center",
-    borderColor: colors.borderSoft,
-    borderRadius: spacing.md,
-    borderWidth: 1,
+    backgroundColor: rosa[100],
+    borderRadius: 20,
     height: 40,
     justifyContent: "center",
     width: 40,

@@ -1,6 +1,6 @@
 import { formatMoney } from "@pilates/api-contracts";
 import type { OwnSalaryPaymentDto, PayStatementDto } from "@pilates/api-contracts";
-import { Chevron, colors, Glyph, spacing, Text } from "@pilates/mobile-core";
+import { Chevron, colors, Glyph, rosa, spacing, Text } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { RowCard } from "../ui/card-pieces";
@@ -12,7 +12,8 @@ import { payPeriodHeading } from "./pay-period-heading";
 export const statusTone = {
   paid: { glyph: "check", tone: "ink" },
   unpaid: { glyph: "clock", tone: "ink" },
-  open: { glyph: "hourglass", tone: "ink" },
+  // Board E-M01 (audit E26): what is not paid yet is the clock.
+  open: { glyph: "clock", tone: "ink" },
   closed: { glyph: "clock", tone: "ink" },
 } as const satisfies Record<StatementStatus["kind"], { glyph: string; tone: "ink" | "onDark" }>;
 
@@ -53,21 +54,17 @@ export function PayHistory({
             ]}
             testID="pay-history-row"
           >
+            {/* Board E-M01 (audit E26): each row starts with its state's disc. */}
+            <View style={[styles.disc, selected && styles.discSelected]} testID="pay-history-disc">
+              <Glyph color={colors.text} name={tone.glyph} size={20} strokeWidth={1.7} />
+            </View>
             <View style={styles.body}>
               <Text tone={ink} variant="titulo-fila">
                 {heading}
               </Text>
-              <View style={styles.status}>
-                <Glyph
-                  color={selected ? colors.onPrimary : colors.text}
-                  name={tone.glyph}
-                  size={15}
-                  strokeWidth={1.6}
-                />
-                <Text tone={selected ? "onDark" : tone.tone} variant="secundario">
-                  {statusLine(status)}
-                </Text>
-              </View>
+              <Text tone={selected ? "onDark" : tone.tone} variant="secundario">
+                {statusLine(status)}
+              </Text>
             </View>
             <Text tone={ink} variant="cifra">
               {amount}
@@ -93,5 +90,14 @@ const styles = StyleSheet.create({
     paddingRight: spacing.md,
     paddingVertical: spacing.md,
   },
-  status: { alignItems: "center", flexDirection: "row", gap: spacing.xs },
+  disc: {
+    alignItems: "center",
+    backgroundColor: rosa[100],
+    borderRadius: 20,
+    height: 40,
+    justifyContent: "center",
+    width: 40,
+  },
+  // On the chosen row's rosa profundo the disc turns white (board `elegida`).
+  discSelected: { backgroundColor: colors.card },
 });
