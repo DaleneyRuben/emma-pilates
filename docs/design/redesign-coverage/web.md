@@ -2,7 +2,7 @@
 
 Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpeta: `design/web/`.
 
-## Tableros (981 de 1023 redibujados)
+## Tableros (1156 de 1156 redibujados)
 
 | Tablero | Título | Lote | Estado |
 |---|---|---|---|
@@ -68,36 +68,110 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `RW-acceso-recuperar.dc.html` | Acceso · recuperar contraseña · laptop | 11 | Redibujado |
 | `RW-acceso-sin-conexion-cel.dc.html` | Acceso · sin conexión al abrir · celular | 11 | Redibujado |
 | `RW-acceso-sin-conexion.dc.html` | Acceso · sin conexión al abrir · laptop | 11 | Redibujado |
-| `RW-ajustes-plan-editar.dc.html` | Ajustes · Editar plan | 17 | Pendiente |
-| `RW-ajustes-plan-nuevo.dc.html` | Ajustes · Nuevo plan | 17 | Pendiente |
-| `RW-ajustes-plan-ocultar.dc.html` | Ajustes · ¿Ocultar Bimestral 16 clases en la app? | 17 | Pendiente |
-| `RW-ajustes-plan-oculto.dc.html` | Ajustes · Editar plan · plan oculto | 17 | Pendiente |
-| `RW-ajustes-planes-420.dc.html` | Ajustes · Planes · 420 px | 17 | Pendiente |
-| `RW-ajustes-planes.dc.html` | Ajustes · Planes | 17 | Pendiente |
-| `RW-ajustes-qr-420.dc.html` | Ajustes · QR del estudio · 420 px | 17 | Pendiente |
-| `RW-ajustes-qr-error.dc.html` | Ajustes · QR del estudio · archivo no válido | 17 | Pendiente |
-| `RW-ajustes-qr-subido.dc.html` | Ajustes · QR del estudio · QR nuevo subido | 17 | Pendiente |
-| `RW-ajustes-qr-subiendo.dc.html` | Ajustes · QR del estudio · subiendo | 17 | Pendiente |
-| `RW-ajustes-qr.dc.html` | Ajustes · QR del estudio | 17 | Pendiente |
-| `RW-ajustes-reglas-420.dc.html` | Ajustes · Reglas del estudio · 420 px | 17 | Pendiente |
-| `RW-ajustes-reglas-conflicto.dc.html` | Ajustes · Reglas del estudio · otra persona guardó | 17 | Pendiente |
-| `RW-ajustes-reglas-errores.dc.html` | Ajustes · Reglas del estudio · faltan datos | 17 | Redibujado |
-| `RW-ajustes-reglas-guardado.dc.html` | Ajustes · Reglas del estudio · guardadas | 17 | Pendiente |
-| `RW-ajustes-reglas.dc.html` | Ajustes · Reglas del estudio | 17 | Pendiente |
-| `RW-ajustes-sucursal-archivar.dc.html` | Ajustes · ¿Archivar Achumani? | 17 | Pendiente |
-| `RW-ajustes-sucursal-editar.dc.html` | Ajustes · Editar sucursal | 17 | Pendiente |
-| `RW-ajustes-sucursal-nueva.dc.html` | Ajustes · Nueva sucursal | 17 | Pendiente |
-| `RW-ajustes-sucursales-420.dc.html` | Ajustes · Sucursales · 420 px | 17 | Pendiente |
-| `RW-ajustes-sucursales.dc.html` | Ajustes · Sucursales | 17 | Pendiente |
-| `RW-ajustes-tipo-archivar.dc.html` | Ajustes · ¿Archivar Mat Pilates? | 17 | Pendiente |
-| `RW-ajustes-tipo-editar-420.dc.html` | Ajustes · Editar tipo de clase · 420 px | 17 | Pendiente |
-| `RW-ajustes-tipo-editar.dc.html` | Ajustes · Editar tipo de clase | 17 | Pendiente |
-| `RW-ajustes-tipo-en-uso.dc.html` | Ajustes · Editar tipo de clase · no se puede archivar | 17 | Pendiente |
-| `RW-ajustes-tipo-errores.dc.html` | Ajustes · Nuevo tipo de clase · faltan datos | 17 | Pendiente |
-| `RW-ajustes-tipo-nuevo.dc.html` | Ajustes · Nuevo tipo de clase | 17 | Pendiente |
-| `RW-ajustes-tipos-420.dc.html` | Ajustes · Tipos de clase · 420 px | 17 | Pendiente |
-| `RW-ajustes-tipos-vacio.dc.html` | Ajustes · Tipos de clase · sin resultados | 17 | Pendiente |
-| `RW-ajustes-tipos.dc.html` | Ajustes · Tipos de clase | 17 | Pendiente |
+| `RW-ajustes-plan-editar-cel.dc.html` | Ajustes · Planes · editar plan · celular | 17 | Redibujado |
+| `RW-ajustes-plan-editar.dc.html` | Ajustes · Planes · editar plan · laptop | 17 | Redibujado |
+| `RW-ajustes-plan-errores-cel.dc.html` | Ajustes · Planes · nuevo · faltan datos · celular | 17 | Redibujado |
+| `RW-ajustes-plan-errores.dc.html` | Ajustes · Planes · nuevo · faltan datos · laptop | 17 | Redibujado |
+| `RW-ajustes-plan-nuevo-cel.dc.html` | Ajustes · Planes · nuevo plan · celular | 17 | Redibujado |
+| `RW-ajustes-plan-nuevo.dc.html` | Ajustes · Planes · nuevo plan · laptop | 17 | Redibujado |
+| `RW-ajustes-plan-ocultar-cel.dc.html` | Ajustes · Planes · confirmar ocultar · celular | 17 | Redibujado |
+| `RW-ajustes-plan-ocultar.dc.html` | Ajustes · Planes · confirmar ocultar · laptop | 17 | Redibujado |
+| `RW-ajustes-plan-oculto-cel.dc.html` | Ajustes · Planes · editar un plan oculto · celular | 17 | Redibujado |
+| `RW-ajustes-plan-oculto.dc.html` | Ajustes · Planes · editar un plan oculto · laptop | 17 | Redibujado |
+| `RW-ajustes-plan-rechazo-cel.dc.html` | Ajustes · Planes · editar · rechazo del servidor · celular | 17 | Redibujado |
+| `RW-ajustes-plan-rechazo.dc.html` | Ajustes · Planes · editar · rechazo del servidor · laptop | 17 | Redibujado |
+| `RW-ajustes-planes-cargando-cel.dc.html` | Ajustes · Planes · cargando · celular | 17 | Redibujado |
+| `RW-ajustes-planes-cargando.dc.html` | Ajustes · Planes · cargando · laptop | 17 | Redibujado |
+| `RW-ajustes-planes-cel.dc.html` | Ajustes · Planes · todos · celular | 17 | Redibujado |
+| `RW-ajustes-planes-error-cel.dc.html` | Ajustes · Planes · error al cargar · celular | 17 | Redibujado |
+| `RW-ajustes-planes-error.dc.html` | Ajustes · Planes · error al cargar · laptop | 17 | Redibujado |
+| `RW-ajustes-planes-vacio-cel.dc.html` | Ajustes · Planes · filtro sin resultados · celular | 17 | Redibujado |
+| `RW-ajustes-planes-vacio.dc.html` | Ajustes · Planes · filtro sin resultados · laptop | 17 | Redibujado |
+| `RW-ajustes-planes.dc.html` | Ajustes · Planes · todos · laptop | 17 | Redibujado |
+| `RW-ajustes-qr-carga-error-cel.dc.html` | Ajustes · QR del estudio · error al cargar · celular | 17 | Redibujado |
+| `RW-ajustes-qr-carga-error.dc.html` | Ajustes · QR del estudio · error al cargar · laptop | 17 | Redibujado |
+| `RW-ajustes-qr-cargando-cel.dc.html` | Ajustes · QR del estudio · cargando · celular | 17 | Redibujado |
+| `RW-ajustes-qr-cargando.dc.html` | Ajustes · QR del estudio · cargando · laptop | 17 | Redibujado |
+| `RW-ajustes-qr-cel.dc.html` | Ajustes · QR del estudio · QR vigente · celular | 17 | Redibujado |
+| `RW-ajustes-qr-error-cel.dc.html` | Ajustes · QR del estudio · archivo no válido · celular | 17 | Redibujado |
+| `RW-ajustes-qr-error.dc.html` | Ajustes · QR del estudio · archivo no válido · laptop | 17 | Redibujado |
+| `RW-ajustes-qr-grande-cel.dc.html` | Ajustes · QR del estudio · imagen muy grande o fallo al subir · celular | 17 | Redibujado |
+| `RW-ajustes-qr-grande.dc.html` | Ajustes · QR del estudio · imagen muy grande o fallo al subir · laptop | 17 | Redibujado |
+| `RW-ajustes-qr-imagen-error-cel.dc.html` | Ajustes · QR del estudio · la imagen no se pudo mostrar · celular | 17 | Redibujado |
+| `RW-ajustes-qr-imagen-error.dc.html` | Ajustes · QR del estudio · la imagen no se pudo mostrar · laptop | 17 | Redibujado |
+| `RW-ajustes-qr-prueba-cel.dc.html` | Ajustes · QR del estudio · todavía con el QR de prueba · celular | 17 | Redibujado |
+| `RW-ajustes-qr-prueba.dc.html` | Ajustes · QR del estudio · todavía con el QR de prueba · laptop | 17 | Redibujado |
+| `RW-ajustes-qr-subido-cel.dc.html` | Ajustes · QR del estudio · QR nuevo subido · celular | 17 | Redibujado |
+| `RW-ajustes-qr-subido.dc.html` | Ajustes · QR del estudio · QR nuevo subido · laptop | 17 | Redibujado |
+| `RW-ajustes-qr-subiendo-cel.dc.html` | Ajustes · QR del estudio · subiendo · celular | 17 | Redibujado |
+| `RW-ajustes-qr-subiendo.dc.html` | Ajustes · QR del estudio · subiendo · laptop | 17 | Redibujado |
+| `RW-ajustes-qr.dc.html` | Ajustes · QR del estudio · QR vigente · laptop | 17 | Redibujado |
+| `RW-ajustes-reglas-cargando-cel.dc.html` | Ajustes · Reglas del estudio · cargando · celular | 17 | Redibujado |
+| `RW-ajustes-reglas-cargando.dc.html` | Ajustes · Reglas del estudio · cargando · laptop | 17 | Redibujado |
+| `RW-ajustes-reglas-cel.dc.html` | Ajustes · Reglas del estudio · administradora · celular | 17 | Redibujado |
+| `RW-ajustes-reglas-conflicto-cel.dc.html` | Ajustes · Reglas del estudio · otra persona guardó · celular | 17 | Redibujado |
+| `RW-ajustes-reglas-conflicto.dc.html` | Ajustes · Reglas del estudio · otra persona guardó · laptop | 17 | Redibujado |
+| `RW-ajustes-reglas-coordinadora-cel.dc.html` | Ajustes · Reglas del estudio · coordinadora · solo lectura · celular | 17 | Redibujado |
+| `RW-ajustes-reglas-coordinadora.dc.html` | Ajustes · Reglas del estudio · coordinadora · solo lectura · laptop | 17 | Redibujado |
+| `RW-ajustes-reglas-error-cel.dc.html` | Ajustes · Reglas del estudio · error al cargar · celular | 17 | Redibujado |
+| `RW-ajustes-reglas-error.dc.html` | Ajustes · Reglas del estudio · error al cargar · laptop | 17 | Redibujado |
+| `RW-ajustes-reglas-errores-cel.dc.html` | Ajustes · Reglas del estudio · un dato fuera de rango · celular | 17 | Redibujado |
+| `RW-ajustes-reglas-errores.dc.html` | Ajustes · Reglas del estudio · un dato fuera de rango · laptop | 17 | Redibujado |
+| `RW-ajustes-reglas-guardado-cel.dc.html` | Ajustes · Reglas del estudio · guardadas · celular | 17 | Redibujado |
+| `RW-ajustes-reglas-guardado.dc.html` | Ajustes · Reglas del estudio · guardadas · laptop | 17 | Redibujado |
+| `RW-ajustes-reglas-guardar-error-cel.dc.html` | Ajustes · Reglas del estudio · error al guardar · celular | 17 | Redibujado |
+| `RW-ajustes-reglas-guardar-error.dc.html` | Ajustes · Reglas del estudio · error al guardar · laptop | 17 | Redibujado |
+| `RW-ajustes-reglas.dc.html` | Ajustes · Reglas del estudio · administradora · laptop | 17 | Redibujado |
+| `RW-ajustes-sucursal-archivada-cel.dc.html` | Ajustes · Sucursales · editar una sucursal archivada · celular | 17 | Redibujado |
+| `RW-ajustes-sucursal-archivada.dc.html` | Ajustes · Sucursales · editar una sucursal archivada · laptop | 17 | Redibujado |
+| `RW-ajustes-sucursal-archivar-cel.dc.html` | Ajustes · Sucursales · confirmar archivar · celular | 17 | Redibujado |
+| `RW-ajustes-sucursal-archivar.dc.html` | Ajustes · Sucursales · confirmar archivar · laptop | 17 | Redibujado |
+| `RW-ajustes-sucursal-editar-cel.dc.html` | Ajustes · Sucursales · editar sucursal · celular | 17 | Redibujado |
+| `RW-ajustes-sucursal-editar.dc.html` | Ajustes · Sucursales · editar sucursal · laptop | 17 | Redibujado |
+| `RW-ajustes-sucursal-en-uso-cel.dc.html` | Ajustes · Sucursales · no se puede archivar · celular | 17 | Redibujado |
+| `RW-ajustes-sucursal-en-uso.dc.html` | Ajustes · Sucursales · no se puede archivar · laptop | 17 | Redibujado |
+| `RW-ajustes-sucursal-errores-cel.dc.html` | Ajustes · Sucursales · nueva · faltan datos · celular | 17 | Redibujado |
+| `RW-ajustes-sucursal-errores.dc.html` | Ajustes · Sucursales · nueva · faltan datos · laptop | 17 | Redibujado |
+| `RW-ajustes-sucursal-nueva-cel.dc.html` | Ajustes · Sucursales · nueva sucursal · celular | 17 | Redibujado |
+| `RW-ajustes-sucursal-nueva.dc.html` | Ajustes · Sucursales · nueva sucursal · laptop | 17 | Redibujado |
+| `RW-ajustes-sucursal-rechazo-cel.dc.html` | Ajustes · Sucursales · editar · valor no válido · celular | 17 | Redibujado |
+| `RW-ajustes-sucursal-rechazo.dc.html` | Ajustes · Sucursales · editar · valor no válido · laptop | 17 | Redibujado |
+| `RW-ajustes-sucursales-cargando-cel.dc.html` | Ajustes · Sucursales · cargando · celular | 17 | Redibujado |
+| `RW-ajustes-sucursales-cargando.dc.html` | Ajustes · Sucursales · cargando · laptop | 17 | Redibujado |
+| `RW-ajustes-sucursales-cel.dc.html` | Ajustes · Sucursales · activas · celular | 17 | Redibujado |
+| `RW-ajustes-sucursales-error-cel.dc.html` | Ajustes · Sucursales · error al cargar · celular | 17 | Redibujado |
+| `RW-ajustes-sucursales-error.dc.html` | Ajustes · Sucursales · error al cargar · laptop | 17 | Redibujado |
+| `RW-ajustes-sucursales-todas-cel.dc.html` | Ajustes · Sucursales · filtro Todas con una sucursal archivada · celular | 17 | Redibujado |
+| `RW-ajustes-sucursales-todas.dc.html` | Ajustes · Sucursales · filtro Todas con una sucursal archivada · laptop | 17 | Redibujado |
+| `RW-ajustes-sucursales-vacio-cel.dc.html` | Ajustes · Sucursales · filtro sin resultados · celular | 17 | Redibujado |
+| `RW-ajustes-sucursales-vacio.dc.html` | Ajustes · Sucursales · filtro sin resultados · laptop | 17 | Redibujado |
+| `RW-ajustes-sucursales.dc.html` | Ajustes · Sucursales · activas · laptop | 17 | Redibujado |
+| `RW-ajustes-tipo-archivado-cel.dc.html` | Ajustes · Tipos de clase · editar un tipo archivado · celular | 17 | Redibujado |
+| `RW-ajustes-tipo-archivado.dc.html` | Ajustes · Tipos de clase · editar un tipo archivado · laptop | 17 | Redibujado |
+| `RW-ajustes-tipo-archivar-cel.dc.html` | Ajustes · Tipos de clase · confirmar archivar · celular | 17 | Redibujado |
+| `RW-ajustes-tipo-archivar.dc.html` | Ajustes · Tipos de clase · confirmar archivar · laptop | 17 | Redibujado |
+| `RW-ajustes-tipo-editar-cel.dc.html` | Ajustes · Tipos de clase · editar tipo de clase · celular | 17 | Redibujado |
+| `RW-ajustes-tipo-editar.dc.html` | Ajustes · Tipos de clase · editar tipo de clase · laptop | 17 | Redibujado |
+| `RW-ajustes-tipo-en-uso-cel.dc.html` | Ajustes · Tipos de clase · no se puede archivar · celular | 17 | Redibujado |
+| `RW-ajustes-tipo-en-uso.dc.html` | Ajustes · Tipos de clase · no se puede archivar · laptop | 17 | Redibujado |
+| `RW-ajustes-tipo-errores-cel.dc.html` | Ajustes · Tipos de clase · nuevo · faltan datos · celular | 17 | Redibujado |
+| `RW-ajustes-tipo-errores.dc.html` | Ajustes · Tipos de clase · nuevo · faltan datos · laptop | 17 | Redibujado |
+| `RW-ajustes-tipo-invalido-cel.dc.html` | Ajustes · Tipos de clase · editar · valor no válido · celular | 17 | Redibujado |
+| `RW-ajustes-tipo-invalido.dc.html` | Ajustes · Tipos de clase · editar · valor no válido · laptop | 17 | Redibujado |
+| `RW-ajustes-tipo-nuevo-cel.dc.html` | Ajustes · Tipos de clase · nuevo tipo de clase · celular | 17 | Redibujado |
+| `RW-ajustes-tipo-nuevo.dc.html` | Ajustes · Tipos de clase · nuevo tipo de clase · laptop | 17 | Redibujado |
+| `RW-ajustes-tipo-rechazo-cel.dc.html` | Ajustes · Tipos de clase · nuevo · nombre repetido y límite · celular | 17 | Redibujado |
+| `RW-ajustes-tipo-rechazo.dc.html` | Ajustes · Tipos de clase · nuevo · nombre repetido y límite · laptop | 17 | Redibujado |
+| `RW-ajustes-tipos-cargando-cel.dc.html` | Ajustes · Tipos de clase · cargando · celular | 17 | Redibujado |
+| `RW-ajustes-tipos-cargando.dc.html` | Ajustes · Tipos de clase · cargando · laptop | 17 | Redibujado |
+| `RW-ajustes-tipos-cel.dc.html` | Ajustes · Tipos de clase · activos · celular | 17 | Redibujado |
+| `RW-ajustes-tipos-error-cel.dc.html` | Ajustes · Tipos de clase · error al cargar · celular | 17 | Redibujado |
+| `RW-ajustes-tipos-error.dc.html` | Ajustes · Tipos de clase · error al cargar · laptop | 17 | Redibujado |
+| `RW-ajustes-tipos-todos-cel.dc.html` | Ajustes · Tipos de clase · filtro Todos con un tipo archivado · celular | 17 | Redibujado |
+| `RW-ajustes-tipos-todos.dc.html` | Ajustes · Tipos de clase · filtro Todos con un tipo archivado · laptop | 17 | Redibujado |
+| `RW-ajustes-tipos-vacio-cel.dc.html` | Ajustes · Tipos de clase · filtro sin resultados · celular | 17 | Redibujado |
+| `RW-ajustes-tipos-vacio.dc.html` | Ajustes · Tipos de clase · filtro sin resultados · laptop | 17 | Redibujado |
+| `RW-ajustes-tipos.dc.html` | Ajustes · Tipos de clase · activos · laptop | 17 | Redibujado |
 | `RW-caja-ajustada-cel.dc.html` | Caja · día con ventas anuladas y ajustado después del cierre · celular | 15 | Redibujado |
 | `RW-caja-ajustada.dc.html` | Caja · día con ventas anuladas y ajustado después del cierre · laptop | 15 | Redibujado |
 | `RW-caja-cargando-cel.dc.html` | Caja · cargando · celular | 15 | Redibujado |
@@ -549,19 +623,78 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `RW-horario-vacia-cel.dc.html` | Horario · semana sin clases · celular | 12 | Redibujado |
 | `RW-horario-vacia.dc.html` | Horario · semana sin clases · laptop | 12 | Redibujado |
 | `RW-horario.dc.html` | Horario · semana · laptop | 12 | Redibujado |
-| `RW-informes-420.dc.html` | Informes · El mes · 420 px | 17 | Pendiente |
-| `RW-informes-dinero-420.dc.html` | Informes · Dinero · 420 px | 17 | Pendiente |
-| `RW-informes-dinero-fechas.dc.html` | Informes · Dinero · Elegir fechas con fechas al revés | 17 | Pendiente |
-| `RW-informes-dinero-sucursal.dc.html` | Informes · Dinero · una sucursal | 17 | Pendiente |
-| `RW-informes-dinero.dc.html` | Informes · Dinero · Reporte | 17 | Pendiente |
-| `RW-informes-finanzas.dc.html` | Informes · Dinero · Finanzas (sin presupuesto) | 17 | Pendiente |
-| `RW-informes-rec-clientas.dc.html` | Informes · El mes · recomendaciones Clientas | 17 | Pendiente |
-| `RW-informes-rec-resueltas.dc.html` | Informes · El mes · recomendaciones Resueltas | 17 | Pendiente |
-| `RW-informes-simulador-420.dc.html` | Informes · Simulador · 420 px | 17 | Pendiente |
-| `RW-informes-simulador-error.dc.html` | Informes · Simulador · número no válido | 17 | Pendiente |
-| `RW-informes-simulador.dc.html` | Informes · Simulador | 17 | Pendiente |
-| `RW-informes-vacio.dc.html` | Informes · El mes · mes sin clases ni recomendaciones | 17 | Pendiente |
-| `RW-informes.dc.html` | Informes · El mes | 17 | Pendiente |
+| `RW-informes-cargando-cel.dc.html` | Informes · El mes · indicadores cargando · celular | 17 | Redibujado |
+| `RW-informes-cargando.dc.html` | Informes · El mes · indicadores cargando · laptop | 17 | Redibujado |
+| `RW-informes-cel.dc.html` | Informes · El mes · horario · celular | 17 | Redibujado |
+| `RW-informes-coordinadora-cel.dc.html` | Informes · El mes · coordinadora · solo lectura · celular | 17 | Redibujado |
+| `RW-informes-coordinadora-sin-informe-cel.dc.html` | Informes · El mes · coordinadora · sin informe del mes · celular | 17 | Redibujado |
+| `RW-informes-coordinadora-sin-informe.dc.html` | Informes · El mes · coordinadora · sin informe del mes · laptop | 17 | Redibujado |
+| `RW-informes-coordinadora.dc.html` | Informes · El mes · coordinadora · solo lectura · laptop | 17 | Redibujado |
+| `RW-informes-dinero-anuladas-cel.dc.html` | Informes · Dinero · Reporte · ventas anuladas · celular | 17 | Redibujado |
+| `RW-informes-dinero-anuladas.dc.html` | Informes · Dinero · Reporte · ventas anuladas · laptop | 17 | Redibujado |
+| `RW-informes-dinero-cargando-cel.dc.html` | Informes · Dinero · Reporte · cargando · celular | 17 | Redibujado |
+| `RW-informes-dinero-cargando.dc.html` | Informes · Dinero · Reporte · cargando · laptop | 17 | Redibujado |
+| `RW-informes-dinero-cel.dc.html` | Informes · Dinero · Reporte · celular | 17 | Redibujado |
+| `RW-informes-dinero-comparacion-error-cel.dc.html` | Informes · Dinero · Reporte · mes contra mes con error · celular | 17 | Redibujado |
+| `RW-informes-dinero-comparacion-error.dc.html` | Informes · Dinero · Reporte · mes contra mes con error · laptop | 17 | Redibujado |
+| `RW-informes-dinero-devengado-error-cel.dc.html` | Informes · Dinero · Reporte · ingreso devengado con error · celular | 17 | Redibujado |
+| `RW-informes-dinero-devengado-error.dc.html` | Informes · Dinero · Reporte · ingreso devengado con error · laptop | 17 | Redibujado |
+| `RW-informes-dinero-error-cel.dc.html` | Informes · Dinero · Reporte · error al cargar · celular | 17 | Redibujado |
+| `RW-informes-dinero-error.dc.html` | Informes · Dinero · Reporte · error al cargar · laptop | 17 | Redibujado |
+| `RW-informes-dinero-fechas-cel.dc.html` | Informes · Dinero · Reporte · elegir fechas con fechas al revés · celular | 17 | Redibujado |
+| `RW-informes-dinero-fechas.dc.html` | Informes · Dinero · Reporte · elegir fechas con fechas al revés · laptop | 17 | Redibujado |
+| `RW-informes-dinero-sin-presupuesto-cel.dc.html` | Informes · Dinero · Reporte · mes sin presupuesto · celular | 17 | Redibujado |
+| `RW-informes-dinero-sin-presupuesto.dc.html` | Informes · Dinero · Reporte · mes sin presupuesto · laptop | 17 | Redibujado |
+| `RW-informes-dinero-sucursal-cel.dc.html` | Informes · Dinero · Reporte · una sucursal · celular | 17 | Redibujado |
+| `RW-informes-dinero-sucursal.dc.html` | Informes · Dinero · Reporte · una sucursal · laptop | 17 | Redibujado |
+| `RW-informes-dinero-tres-meses-cel.dc.html` | Informes · Dinero · Reporte · últimos 3 meses · celular | 17 | Redibujado |
+| `RW-informes-dinero-tres-meses.dc.html` | Informes · Dinero · Reporte · últimos 3 meses · laptop | 17 | Redibujado |
+| `RW-informes-dinero-vacio-cel.dc.html` | Informes · Dinero · Reporte · rango sin ingresos ni gastos · celular | 17 | Redibujado |
+| `RW-informes-dinero-vacio.dc.html` | Informes · Dinero · Reporte · rango sin ingresos ni gastos · laptop | 17 | Redibujado |
+| `RW-informes-dinero.dc.html` | Informes · Dinero · Reporte · laptop | 17 | Redibujado |
+| `RW-informes-finanzas-cargando-cel.dc.html` | Informes · Dinero · Finanzas · cargando · celular | 17 | Redibujado |
+| `RW-informes-finanzas-cargando.dc.html` | Informes · Dinero · Finanzas · cargando · laptop | 17 | Redibujado |
+| `RW-informes-finanzas-cel.dc.html` | Informes · Dinero · Finanzas · sin presupuesto · celular | 17 | Redibujado |
+| `RW-informes-finanzas-error-cel.dc.html` | Informes · Dinero · Finanzas · error al cargar · celular | 17 | Redibujado |
+| `RW-informes-finanzas-error.dc.html` | Informes · Dinero · Finanzas · error al cargar · laptop | 17 | Redibujado |
+| `RW-informes-finanzas-presupuesto-cel.dc.html` | Informes · Dinero · Finanzas · con presupuesto · celular | 17 | Redibujado |
+| `RW-informes-finanzas-presupuesto-error-cel.dc.html` | Informes · Dinero · Finanzas · error al cargar el presupuesto · celular | 17 | Redibujado |
+| `RW-informes-finanzas-presupuesto-error.dc.html` | Informes · Dinero · Finanzas · error al cargar el presupuesto · laptop | 17 | Redibujado |
+| `RW-informes-finanzas-presupuesto.dc.html` | Informes · Dinero · Finanzas · con presupuesto · laptop | 17 | Redibujado |
+| `RW-informes-finanzas.dc.html` | Informes · Dinero · Finanzas · sin presupuesto · laptop | 17 | Redibujado |
+| `RW-informes-indicadores-error-cel.dc.html` | Informes · El mes · indicadores con error · celular | 17 | Redibujado |
+| `RW-informes-indicadores-error.dc.html` | Informes · El mes · indicadores con error · laptop | 17 | Redibujado |
+| `RW-informes-informe-cargando-cel.dc.html` | Informes · El mes · informe del mes cargando · celular | 17 | Redibujado |
+| `RW-informes-informe-cargando.dc.html` | Informes · El mes · informe del mes cargando · laptop | 17 | Redibujado |
+| `RW-informes-informe-error-cel.dc.html` | Informes · El mes · informe del mes con error · celular | 17 | Redibujado |
+| `RW-informes-informe-error.dc.html` | Informes · El mes · informe del mes con error · laptop | 17 | Redibujado |
+| `RW-informes-pregunta-cel.dc.html` | Informes · El mes · respuesta a una pregunta · celular | 17 | Redibujado |
+| `RW-informes-pregunta-error-cel.dc.html` | Informes · El mes · pregunta que falló · celular | 17 | Redibujado |
+| `RW-informes-pregunta-error.dc.html` | Informes · El mes · pregunta que falló · laptop | 17 | Redibujado |
+| `RW-informes-pregunta.dc.html` | Informes · El mes · respuesta a una pregunta · laptop | 17 | Redibujado |
+| `RW-informes-rec-cargando-cel.dc.html` | Informes · El mes · recomendaciones cargando · celular | 17 | Redibujado |
+| `RW-informes-rec-cargando.dc.html` | Informes · El mes · recomendaciones cargando · laptop | 17 | Redibujado |
+| `RW-informes-rec-clientas-cel.dc.html` | Informes · El mes · recomendaciones · Clientas · celular | 17 | Redibujado |
+| `RW-informes-rec-clientas.dc.html` | Informes · El mes · recomendaciones · Clientas · laptop | 17 | Redibujado |
+| `RW-informes-rec-error-cel.dc.html` | Informes · El mes · recomendaciones con error · celular | 17 | Redibujado |
+| `RW-informes-rec-error.dc.html` | Informes · El mes · recomendaciones con error · laptop | 17 | Redibujado |
+| `RW-informes-rec-grupo-vacio-cel.dc.html` | Informes · El mes · recomendaciones · grupo sin pendientes · celular | 17 | Redibujado |
+| `RW-informes-rec-grupo-vacio.dc.html` | Informes · El mes · recomendaciones · grupo sin pendientes · laptop | 17 | Redibujado |
+| `RW-informes-rec-resueltas-cel.dc.html` | Informes · El mes · recomendaciones · Resueltas · celular | 17 | Redibujado |
+| `RW-informes-rec-resueltas.dc.html` | Informes · El mes · recomendaciones · Resueltas · laptop | 17 | Redibujado |
+| `RW-informes-recalcular-cel.dc.html` | Informes · El mes · recalculando · celular | 17 | Redibujado |
+| `RW-informes-recalcular-error-cel.dc.html` | Informes · El mes · error al recalcular · celular | 17 | Redibujado |
+| `RW-informes-recalcular-error.dc.html` | Informes · El mes · error al recalcular · laptop | 17 | Redibujado |
+| `RW-informes-recalcular.dc.html` | Informes · El mes · recalculando · laptop | 17 | Redibujado |
+| `RW-informes-simulador-cel.dc.html` | Informes · Simulador · supuestos y resultado · celular | 17 | Redibujado |
+| `RW-informes-simulador-error-cel.dc.html` | Informes · Simulador · número no válido · celular | 17 | Redibujado |
+| `RW-informes-simulador-error.dc.html` | Informes · Simulador · número no válido · laptop | 17 | Redibujado |
+| `RW-informes-simulador-sin-permiso-cel.dc.html` | Informes · Simulador · sin permiso · celular | 17 | Redibujado |
+| `RW-informes-simulador-sin-permiso.dc.html` | Informes · Simulador · sin permiso · laptop | 17 | Redibujado |
+| `RW-informes-simulador.dc.html` | Informes · Simulador · supuestos y resultado · laptop | 17 | Redibujado |
+| `RW-informes-vacio-cel.dc.html` | Informes · El mes · mes sin clases ni recomendaciones · celular | 17 | Redibujado |
+| `RW-informes-vacio.dc.html` | Informes · El mes · mes sin clases ni recomendaciones · laptop | 17 | Redibujado |
+| `RW-informes.dc.html` | Informes · El mes · horario · laptop | 17 | Redibujado |
 | `RW-inicio-al-dia-cel.dc.html` | Inicio · por resolver vacío · celular | 11 | Redibujado |
 | `RW-inicio-al-dia.dc.html` | Inicio · por resolver vacío · laptop | 11 | Redibujado |
 | `RW-inicio-cargando-cel.dc.html` | Inicio · cargando · celular | 11 | Redibujado |
@@ -1030,7 +1163,7 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `RW-sueldos-semana-cel.dc.html` | Sueldos · otro período · una semana abierta por dirección · celular | 15 | Redibujado |
 | `RW-sueldos-semana.dc.html` | Sueldos · otro período · una semana abierta por dirección · laptop | 15 | Redibujado |
 
-## Estados del inventario (302 de 349 dibujados)
+## Estados del inventario (349 de 349 dibujados)
 
 El texto y la ruta del código de cada estado están en `docs/design/missing-boards-2026-11.md`, misma sección y número.
 
@@ -1276,46 +1409,46 @@ El texto y la ruta del código de cada estado están en `docs/design/missing-boa
 | W-B-110 | Estudio · Equipos · paneles | Rechazo del servidor | 16 | `RW-equipos-agregar-rechazo-cel.dc.html` |
 | W-B-111 | Estudio · Editar tipo | «Quitar tipo» bloqueado | 16 | `RW-equipos-editar-tipo-cel.dc.html` |
 | W-B-112 | Estudio · Registrar daño / Cambiar cantidad / Nuevo tipo | Cantidad no válida | 16 | `RW-equipos-nuevo-tipo-cantidad-cel.dc.html` |
-| W-B-113 | Informes · El mes | Indicadores cargando | 17 | Pendiente |
-| W-B-114 | Informes · El mes | Indicadores con error | 17 | Pendiente |
-| W-B-115 | Informes · El mes · recomendaciones | Cargando / error / error al recalcular | 17 | Pendiente |
-| W-B-116 | Informes · El mes · recomendaciones | Grupo sin pendientes | 17 | Pendiente |
-| W-B-117 | Informes · El mes · recomendaciones Resueltas | Recomendación descartada (sin «Descartar») | 17 | Pendiente |
-| W-B-118 | Informes · El mes · Informe del mes | Cargando / error | 17 | Pendiente |
-| W-B-119 | Informes · El mes · Informe del mes | Pregunta que falló | 17 | Pendiente |
-| W-B-120 | Informes · El mes (Coordinadora) | Solo lectura: sin «Recalcular», sin «Descartar», sin Informe del mes si el servidor lo niega | 17 | Pendiente |
-| W-B-121 | Informes · Dinero · Reporte | Cargando | 17 | Pendiente |
-| W-B-122 | Informes · Dinero · Reporte | Error al cargar | 17 | Pendiente |
-| W-B-123 | Informes · Dinero · Reporte | Rango sin ingresos ni gastos | 17 | Pendiente |
-| W-B-124 | Informes · Dinero · Reporte | Bloque de ventas anuladas | 17 | Pendiente |
-| W-B-125 | Informes · Dinero · Reporte | «Mes contra mes» con error | 17 | Pendiente |
-| W-B-126 | Informes · Dinero · Reporte | Ingreso devengado cargando / con error | 17 | Pendiente |
-| W-B-127 | Informes · Dinero · Finanzas | Cargando / error | 17 | Pendiente |
-| W-B-128 | Informes · Dinero · Finanzas | Con presupuesto cargado (tabla y punto de equilibrio calculado) | 17 | Pendiente |
-| W-B-129 | Informes · Dinero · Finanzas | Error al cargar el presupuesto de apertura | 17 | Pendiente |
-| W-B-130 | Informes · Simulador | Sin permiso | 17 | Pendiente |
-| W-B-131 | Ajustes · Tipos de clase | Cargando | 17 | Pendiente |
-| W-B-132 | Ajustes · Tipos de clase | Error al cargar | 17 | Pendiente |
-| W-B-133 | Ajustes · Nuevo / Editar tipo de clase | Rechazo del servidor y límite | 17 | Pendiente |
-| W-B-134 | Ajustes · Planes | Cargando | 17 | Pendiente |
-| W-B-135 | Ajustes · Planes | Error al cargar | 17 | Pendiente |
-| W-B-136 | Ajustes · Planes | Filtro vacío | 17 | Pendiente |
-| W-B-137 | Ajustes · Nuevo / Editar plan | Faltan datos | 17 | Pendiente |
-| W-B-138 | Ajustes · Nuevo / Editar plan | Rechazo del servidor | 17 | Pendiente |
-| W-B-139 | Ajustes · Sucursales | Cargando | 17 | Pendiente |
-| W-B-140 | Ajustes · Sucursales | Error al cargar | 17 | Pendiente |
-| W-B-141 | Ajustes · Sucursales | Filtro vacío | 17 | Pendiente |
-| W-B-142 | Ajustes · Sucursales | Filtro de estado y sucursal archivada en la lista | 17 | Pendiente |
-| W-B-143 | Ajustes · Nueva / Editar sucursal | Faltan datos | 17 | Pendiente |
-| W-B-144 | Ajustes · Editar sucursal | No se puede archivar / otros rechazos | 17 | Pendiente |
-| W-B-145 | Ajustes · Reglas del estudio | Cargando | 17 | Pendiente |
-| W-B-146 | Ajustes · Reglas del estudio | Error al cargar | 17 | Pendiente |
-| W-B-147 | Ajustes · Reglas del estudio (Coordinadora) | Solo lectura | 17 | Pendiente |
-| W-B-148 | Ajustes · Reglas del estudio | Error al guardar | 17 | Pendiente |
-| W-B-149 | Ajustes · QR del estudio | Error al cargar | 17 | Pendiente |
-| W-B-150 | Ajustes · QR del estudio | La imagen no se pudo mostrar | 17 | Pendiente |
-| W-B-151 | Ajustes · QR del estudio | Todavía con el QR de prueba | 17 | Pendiente |
-| W-B-152 | Ajustes · QR del estudio | Imagen muy grande / fallo al subir | 17 | Pendiente |
+| W-B-113 | Informes · El mes | Indicadores cargando | 17 | `RW-informes-cargando-cel.dc.html` |
+| W-B-114 | Informes · El mes | Indicadores con error | 17 | `RW-informes-indicadores-error-cel.dc.html` |
+| W-B-115 | Informes · El mes · recomendaciones | Cargando / error / error al recalcular | 17 | `RW-informes-recalcular-error-cel.dc.html` |
+| W-B-116 | Informes · El mes · recomendaciones | Grupo sin pendientes | 17 | `RW-informes-rec-grupo-vacio-cel.dc.html` |
+| W-B-117 | Informes · El mes · recomendaciones Resueltas | Recomendación descartada (sin «Descartar») | 17 | `RW-informes-rec-resueltas-cel.dc.html` |
+| W-B-118 | Informes · El mes · Informe del mes | Cargando / error | 17 | `RW-informes-informe-error-cel.dc.html` |
+| W-B-119 | Informes · El mes · Informe del mes | Pregunta que falló | 17 | `RW-informes-pregunta-error-cel.dc.html` |
+| W-B-120 | Informes · El mes (Coordinadora) | Solo lectura: sin «Recalcular», sin «Descartar», sin Informe del mes si el servidor lo niega | 17 | `RW-informes-coordinadora-sin-informe-cel.dc.html` |
+| W-B-121 | Informes · Dinero · Reporte | Cargando | 17 | `RW-informes-dinero-cargando-cel.dc.html` |
+| W-B-122 | Informes · Dinero · Reporte | Error al cargar | 17 | `RW-informes-dinero-error-cel.dc.html` |
+| W-B-123 | Informes · Dinero · Reporte | Rango sin ingresos ni gastos | 17 | `RW-informes-dinero-vacio-cel.dc.html` |
+| W-B-124 | Informes · Dinero · Reporte | Bloque de ventas anuladas | 17 | `RW-informes-dinero-anuladas-cel.dc.html` |
+| W-B-125 | Informes · Dinero · Reporte | «Mes contra mes» con error | 17 | `RW-informes-dinero-comparacion-error-cel.dc.html` |
+| W-B-126 | Informes · Dinero · Reporte | Ingreso devengado cargando / con error | 17 | `RW-informes-dinero-devengado-error-cel.dc.html` |
+| W-B-127 | Informes · Dinero · Finanzas | Cargando / error | 17 | `RW-informes-finanzas-error-cel.dc.html` |
+| W-B-128 | Informes · Dinero · Finanzas | Con presupuesto cargado (tabla y punto de equilibrio calculado) | 17 | `RW-informes-finanzas-presupuesto-cel.dc.html` |
+| W-B-129 | Informes · Dinero · Finanzas | Error al cargar el presupuesto de apertura | 17 | `RW-informes-finanzas-presupuesto-error-cel.dc.html` |
+| W-B-130 | Informes · Simulador | Sin permiso | 17 | `RW-informes-simulador-sin-permiso-cel.dc.html` |
+| W-B-131 | Ajustes · Tipos de clase | Cargando | 17 | `RW-ajustes-tipos-cargando-cel.dc.html` |
+| W-B-132 | Ajustes · Tipos de clase | Error al cargar | 17 | `RW-ajustes-tipos-error-cel.dc.html` |
+| W-B-133 | Ajustes · Nuevo / Editar tipo de clase | Rechazo del servidor y límite | 17 | `RW-ajustes-tipo-rechazo-cel.dc.html` |
+| W-B-134 | Ajustes · Planes | Cargando | 17 | `RW-ajustes-planes-cargando-cel.dc.html` |
+| W-B-135 | Ajustes · Planes | Error al cargar | 17 | `RW-ajustes-planes-error-cel.dc.html` |
+| W-B-136 | Ajustes · Planes | Filtro vacío | 17 | `RW-ajustes-planes-vacio-cel.dc.html` |
+| W-B-137 | Ajustes · Nuevo / Editar plan | Faltan datos | 17 | `RW-ajustes-plan-errores-cel.dc.html` |
+| W-B-138 | Ajustes · Nuevo / Editar plan | Rechazo del servidor | 17 | `RW-ajustes-plan-rechazo-cel.dc.html` |
+| W-B-139 | Ajustes · Sucursales | Cargando | 17 | `RW-ajustes-sucursales-cargando-cel.dc.html` |
+| W-B-140 | Ajustes · Sucursales | Error al cargar | 17 | `RW-ajustes-sucursales-error-cel.dc.html` |
+| W-B-141 | Ajustes · Sucursales | Filtro vacío | 17 | `RW-ajustes-sucursales-vacio-cel.dc.html` |
+| W-B-142 | Ajustes · Sucursales | Filtro de estado y sucursal archivada en la lista | 17 | `RW-ajustes-sucursales-todas-cel.dc.html` |
+| W-B-143 | Ajustes · Nueva / Editar sucursal | Faltan datos | 17 | `RW-ajustes-sucursal-errores-cel.dc.html` |
+| W-B-144 | Ajustes · Editar sucursal | No se puede archivar / otros rechazos | 17 | `RW-ajustes-sucursal-rechazo-cel.dc.html` |
+| W-B-145 | Ajustes · Reglas del estudio | Cargando | 17 | `RW-ajustes-reglas-cargando-cel.dc.html` |
+| W-B-146 | Ajustes · Reglas del estudio | Error al cargar | 17 | `RW-ajustes-reglas-error-cel.dc.html` |
+| W-B-147 | Ajustes · Reglas del estudio (Coordinadora) | Solo lectura | 17 | `RW-ajustes-reglas-coordinadora-cel.dc.html` |
+| W-B-148 | Ajustes · Reglas del estudio | Error al guardar | 17 | `RW-ajustes-reglas-guardar-error-cel.dc.html` |
+| W-B-149 | Ajustes · QR del estudio | Error al cargar | 17 | `RW-ajustes-qr-carga-error-cel.dc.html` |
+| W-B-150 | Ajustes · QR del estudio | La imagen no se pudo mostrar | 17 | `RW-ajustes-qr-imagen-error-cel.dc.html` |
+| W-B-151 | Ajustes · QR del estudio | Todavía con el QR de prueba | 17 | `RW-ajustes-qr-prueba-cel.dc.html` |
+| W-B-152 | Ajustes · QR del estudio | Imagen muy grande / fallo al subir | 17 | `RW-ajustes-qr-grande-cel.dc.html` |
 | W-B-153 | Estudio · Registrar retiro | Retiro mayor que el stock | 16 | `RW-insumos-retiro-sin-stock-cel.dc.html` |
 | W-B-154 | Estudio · Editar miembro | Rechazos sobre la invitación y el cambio de correo | 16 | `RW-personal-correo-rechazo-cel.dc.html` |
 | W-G-1 | Acceso y marco · Menú de cuenta · 420 px | Menú de cuenta como hoja inferior (por debajo de 1024 px), y «¿Cerrar sesión?» dentro de esa hoja. El tablero `marco-cuenta-420` dibuja Cambiar contraseña, no el menú | 11 | `RW-marco-cuenta-cel.dc.html` |
@@ -1378,10 +1511,10 @@ El texto y la ruta del código de cada estado están en `docs/design/missing-boa
 | W-G-58 | Estudio · Insumos · paneles y Equipos · paneles y diálogos | Otros rechazos genéricos: el inventario los tiene en Dinero o en Ajustes, pero no en Estudio (las filas 95 y 110 no los listan) | 16 | `RW-equipos-editar-tipo-rechazo-cel.dc.html` |
 | W-G-59 | Estudio · Insumos · Stock | Fila de un insumo con 0 en stock: el enlace «Retiro» está desactivado y solo queda «Reposición» | 16 | `RW-insumos-stock-bajo-cel.dc.html` |
 | W-G-60 | Estudio · Equipos · tipo por cantidad abierto | Todas las piezas dañadas (0 se pueden usar): «Registrar daño» está desactivado | 16 | `RW-equipos-todo-danado-cel.dc.html` |
-| W-G-61 | Informes · El mes (Coordinadora) | Faltan los recuadros de dinero: el servidor no manda montos a la coordinadora y la fila de Cobrado, Devengado y Diferido no aparece. La fila 120 solo habla de los controles que faltan. | 17 | Pendiente |
-| W-G-62 | Informes · El mes · Informe del mes | Respuesta a una pregunta: debajo del formulario aparece el párrafo de la respuesta. Solo el fallo tiene fila (119). | 17 | Pendiente |
-| W-G-63 | Informes · Dinero · Reporte | Recuadro «Quedó» cuando el mes no tiene presupuesto cargado | 17 | Pendiente |
-| W-G-64 | Ajustes · Tipos de clase | Filtro de estado y tipo archivado en la lista. Sucursales tiene esta fila (142); tipos de clase no. | 17 | Pendiente |
-| W-G-65 | Ajustes · Editar tipo de clase / Editar sucursal (ya archivados) | Panel de un registro archivado: solo tiene «Guardar», sin el enlace para archivar | 17 | Pendiente |
-| W-G-66 | Ajustes · Nuevo / Editar tipo de clase, plan o sucursal | El servidor rechaza un valor (`invalid_request` / `invalid_catalog_value`). Las filas 133, 138 y 144 no lo incluyen; la 148 solo lo cubre en Reglas del estudio. | 17 | Pendiente |
-| W-G-67 | Ajustes · QR del estudio | Cargando: en lugar de una página de carga, la tarjeta sale con un ícono de QR de relleno y sin la línea de fecha mientras se leen el estado y la imagen. No hay fila «Cargando» para esta página. | 17 | Pendiente |
+| W-G-61 | Informes · El mes (Coordinadora) | Faltan los recuadros de dinero: el servidor no manda montos a la coordinadora y la fila de Cobrado, Devengado y Diferido no aparece. La fila 120 solo habla de los controles que faltan. | 17 | `RW-informes-coordinadora-sin-informe-cel.dc.html` |
+| W-G-62 | Informes · El mes · Informe del mes | Respuesta a una pregunta: debajo del formulario aparece el párrafo de la respuesta. Solo el fallo tiene fila (119). | 17 | `RW-informes-pregunta-cel.dc.html` |
+| W-G-63 | Informes · Dinero · Reporte | Recuadro «Quedó» cuando el mes no tiene presupuesto cargado | 17 | `RW-informes-dinero-sin-presupuesto-cel.dc.html` |
+| W-G-64 | Ajustes · Tipos de clase | Filtro de estado y tipo archivado en la lista. Sucursales tiene esta fila (142); tipos de clase no. | 17 | `RW-ajustes-tipos-todos-cel.dc.html` |
+| W-G-65 | Ajustes · Editar tipo de clase / Editar sucursal (ya archivados) | Panel de un registro archivado: solo tiene «Guardar», sin el enlace para archivar | 17 | `RW-ajustes-sucursal-archivada-cel.dc.html` |
+| W-G-66 | Ajustes · Nuevo / Editar tipo de clase, plan o sucursal | El servidor rechaza un valor (`invalid_request` / `invalid_catalog_value`). Las filas 133, 138 y 144 no lo incluyen; la 148 solo lo cubre en Reglas del estudio. | 17 | `RW-ajustes-reglas-guardar-error-cel.dc.html` |
+| W-G-67 | Ajustes · QR del estudio | Cargando: en lugar de una página de carga, la tarjeta sale con un ícono de QR de relleno y sin la línea de fecha mientras se leen el estado y la imagen. No hay fila «Cargando» para esta página. | 17 | `RW-ajustes-qr-cargando-cel.dc.html` |
