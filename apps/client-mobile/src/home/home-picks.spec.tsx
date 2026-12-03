@@ -8,6 +8,8 @@ import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support
 
 jest.setTimeout(20_000);
 
+const hidden = { includeHiddenElements: true };
+
 const today = boliviaCivilDate(new Date());
 const profile = {
   id: "client-1",
@@ -109,6 +111,31 @@ describe("Client Inicio with a booked class (C7 A)", () => {
     ).toEqual(["home-next-class", "home-book", "promotions-carousel", "home-plan-card"]);
     expect(screen.getByRole("button", { name: "Reservar otra clase" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: /^Notificaciones/ })).toBeOnTheScreen();
+  });
+
+  // Audit CB-17 (C02p vs C02): with promotions on screen the next class is
+  // the compact card, its drawing 170 pt and its foot row 4 pt under the line.
+  it("draws the compact next-class card beside promotions", async () => {
+    const withPromotions = await openHome({ "/api/v1/bookings": () => jsonResponse([booking]) });
+    await waitFor(() =>
+      expect(withPromotions.getByTestId("promotions-carousel")).toBeOnTheScreen(),
+    );
+    expect(withPromotions.getByTestId("home-next-class-footer")).toHaveStyle({ marginTop: 4 });
+    expect(withPromotions.getByTestId("home-next-class-figure", hidden)).toHaveStyle({
+      bottom: 50,
+      right: -30,
+      width: 170,
+    });
+    await cleanup();
+    clearMobileQueryCache();
+
+    const without = await openHome({
+      "/api/v1/bookings": () => jsonResponse([booking]),
+      "/api/v1/promotions": () => jsonResponse([]),
+    });
+    await waitFor(() => expect(without.getByTestId("home-next-class")).toBeOnTheScreen());
+    expect(without.getByTestId("home-next-class-footer")).toHaveStyle({ marginTop: 30 });
+    expect(without.getByTestId("home-next-class-figure", hidden)).toHaveStyle({ width: 200 });
   });
 
   // Owner decisions 1 and 6 (2026-12-01): the card says how far the class is

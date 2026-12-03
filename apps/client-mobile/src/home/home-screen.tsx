@@ -184,12 +184,15 @@ export function HomeScreen() {
     onPress: () => navigation.navigate("Referrals"),
   } as const;
 
+  const promotionCount = promotions.data?.status === 200 ? promotions.data.data.length : 0;
   const nextClassBlock =
     nextClass === undefined ? null : (
       // C7 A (owner 2026-11-19): the next class leads Inicio.
       <View style={styles.underPromotion}>
         <NextClassCard
           booking={nextClass}
+          // C02p: beside the promotions strip the phone's card is the compact one.
+          compact={!wide && promotionCount > 0}
           onPress={() => navigation.navigate("Bookings")}
           // Rosa Emma C02c2, C02f: a notice or the Guest Pass card is the
           // screen's one hero.
