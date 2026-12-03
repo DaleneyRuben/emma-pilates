@@ -2,6 +2,7 @@ import { StyleSheet, View } from "react-native";
 
 import { Glyph, type GlyphName } from "./glyph";
 import { Text } from "./text";
+import { TextButton } from "./text-button";
 import { colors, radii, spacing } from "./tokens";
 
 /**
@@ -9,12 +10,15 @@ import { colors, radii, spacing } from "./tokens";
  * words in `compacto` on a white strip, never the shape or shadow of a button.
  */
 export function NoticeRow({
+  action,
   bordered = false,
   danger = false,
   icon = "alert",
   message,
   testID,
 }: {
+  /** A link under the words, inside the strip (E-F01c «Reintentar», C19b «Abrir Ajustes»). */
+  action?: { label: string; onPress: () => void; testID?: string };
   /**
    * Kit `aviso` with a rule (E-D05, E-D14, E-D19c): a rosa 200 rule round the
    * strip, padding 12/14, the words in `cuerpo` ink centred on the glyph; the
@@ -29,6 +33,16 @@ export function NoticeRow({
   testID?: string;
 }) {
   const redGlyph = danger || (bordered && icon === "alert");
+  const words = (
+    <Text
+      accessibilityRole={danger ? "alert" : undefined}
+      style={styles.message}
+      tone={danger ? "destructivo" : undefined}
+      variant={bordered ? "cuerpo" : "compacto"}
+    >
+      {message}
+    </Text>
+  );
   return (
     <View style={[styles.row, bordered && styles.bordered]} testID={testID}>
       <Glyph
@@ -37,19 +51,26 @@ export function NoticeRow({
         size={bordered && icon === "alert" ? 20 : 18}
         strokeWidth={1.7}
       />
-      <Text
-        accessibilityRole={danger ? "alert" : undefined}
-        style={styles.message}
-        tone={danger ? "destructivo" : undefined}
-        variant={bordered ? "cuerpo" : "compacto"}
-      >
-        {message}
-      </Text>
+      {action === undefined ? (
+        words
+      ) : (
+        <View style={styles.words}>
+          {words}
+          <TextButton
+            label={action.label}
+            onPress={action.onPress}
+            style={styles.action}
+            testID={action.testID}
+            tone={danger ? "destructivo" : "ink"}
+          />
+        </View>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  action: { alignSelf: "flex-start", paddingHorizontal: 0 },
   bordered: {
     alignItems: "center",
     borderColor: colors.borderSoft,
@@ -59,6 +80,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   message: { flex: 1 },
+  words: { flex: 1, gap: spacing.xxs },
   row: {
     alignItems: "flex-start",
     backgroundColor: colors.card,

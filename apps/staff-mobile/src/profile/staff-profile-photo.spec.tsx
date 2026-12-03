@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache, encodeBase64 } from "@pilates/mobile-core";
 import * as FileSystem from "expo-file-system/legacy";
 import * as ImageManipulator from "expo-image-manipulator";
@@ -271,7 +271,11 @@ describe("Staff Perfil photo", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Cambiar foto" }));
 
-    expect(await screen.findByText("No pudimos subir tu foto.")).toBeOnTheScreen();
+    expect(await screen.findByText("No pudimos subir tu foto.")).toHaveStyle({ color: "#A04640" });
+    // E-F01c: «Reintentar» sits inside the Destructivo aviso, under the sentence.
+    expect(
+      within(screen.getByTestId("staff-photo-failed")).getByRole("button", { name: "Reintentar" }),
+    ).toBeOnTheScreen();
     // FIX-089: the notice draws no disc.
     expect(screen.queryByTestId("notice-row-disc")).toBeNull();
     expect(screen.getByLabelText("Foto de Daniela Ortiz")).toHaveProp("source", {
@@ -328,6 +332,10 @@ describe("Staff Perfil photo", () => {
     await waitFor(() =>
       expect(screen.getByText("No pudimos quitar la foto. Inténtalo de nuevo.")).toBeOnTheScreen(),
     );
+    // E-F01e: the removal failure reads in Destructivo.
+    expect(screen.getByText("No pudimos quitar la foto. Inténtalo de nuevo.")).toHaveStyle({
+      color: "#A04640",
+    });
     expect(screen.getByLabelText("Foto de Daniela Ortiz")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Quitar foto" })).toBeOnTheScreen();
   });

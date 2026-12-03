@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react-native";
+import { fireEvent, render, within } from "@testing-library/react-native";
 
 import { NoticeRow } from "./notice-row";
 
@@ -63,5 +63,22 @@ describe("NoticeRow", () => {
       color: "#93615D",
       fontSize: 15,
     });
+  });
+
+  it("holds a link under the words inside the strip, in Destructivo on a refusal (E-F01c)", async () => {
+    const onPress = jest.fn();
+    const screen = await render(
+      <NoticeRow
+        action={{ label: "Reintentar", onPress }}
+        danger
+        message="No pudimos subir tu foto."
+        testID="notice"
+      />,
+    );
+
+    const link = within(screen.getByTestId("notice")).getByRole("button", { name: "Reintentar" });
+    expect(within(link).getByText("Reintentar")).toHaveStyle({ color: "#A04640", fontSize: 14 });
+    await fireEvent.press(link);
+    expect(onPress).toHaveBeenCalled();
   });
 });
