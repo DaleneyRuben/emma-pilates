@@ -88,11 +88,13 @@ export function ReportFaultScreen({ route }: { route: { params: { sessionId: str
   if (sent !== null)
     return (
       <Screen style={column}>
-        <BackBar onBack={() => navigation.goBack()} />
+        <BackBar back={back} onBack={() => navigation.goBack()} />
         <View style={styles.balance} />
         <StateScreen
+          discSize={56}
           icon="check"
-          layout="card"
+          layout="result"
+          testID="report-fault-sent"
           note={`Administración ya puede ver ${sent} y lo marcará cuando esté resuelto.`}
           primaryAction={{ label: "Volver a la lista", onPress: () => navigation.goBack() }}
           title="Gracias por avisar"

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, waitFor } from "@testing-library/react-native";
+import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import { routeFetcher } from "../test-support";
@@ -66,6 +66,18 @@ describe("Trainer fault report", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Enviar reporte" }));
 
     await waitFor(() => expect(screen.getByText("Gracias por avisar")).toBeOnTheScreen());
+    // Board E-I13: the back control names the class, and the check sits on a
+    // 56 pt rosa 100 disc inside the white result card.
+    expect(screen.getByText("Reformer Intermedio · 08:00")).toBeOnTheScreen();
+    expect(screen.getByTestId("report-fault-sent")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderRadius: 20,
+    });
+    expect(
+      within(screen.getByTestId("report-fault-sent")).getByTestId("state-screen-disc", {
+        includeHiddenElements: true,
+      }),
+    ).toHaveStyle({ backgroundColor: "#F9E7DF", height: 56 });
     expect(
       screen.getByText(
         "Administración ya puede ver la falla del Reformer 3 y lo marcará cuando esté resuelto.",
