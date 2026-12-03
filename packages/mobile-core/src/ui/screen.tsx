@@ -12,7 +12,7 @@ import {
   ScrollView,
   type ScrollViewProps,
   StyleSheet,
-  type View,
+  View,
   type ViewStyle,
 } from "react-native";
 import {
@@ -155,7 +155,30 @@ export function useBandScroll(): {
   };
 }
 
+/**
+ * Rule 4: nothing scrolls under the status bar. Over a scroll whose band
+ * reaches the top edge, the ground's colour covers the status bar once the
+ * content has moved (audit row 16, «Crea tu cuenta»); at rest the ground and
+ * its drawing show there as the boards draw them.
+ */
+export function StatusVeil({ visible }: { visible: boolean }) {
+  const frame = useContext(ScreenFrameContext);
+  const insetTop = useContext(SafeAreaInsetsContext)?.top ?? 0;
+  if (!visible || frame === null || insetTop === 0) return null;
+  return (
+    <View
+      pointerEvents="none"
+      style={[
+        styles.veil,
+        { height: insetTop, left: -frame.left, right: -frame.left, top: -frame.top },
+      ]}
+      testID="status-veil"
+    />
+  );
+}
+
 const styles = StyleSheet.create({
+  veil: { backgroundColor: colors.surface, position: "absolute", zIndex: 1 },
   screen: {
     backgroundColor: colors.surface,
     flex: 1,
