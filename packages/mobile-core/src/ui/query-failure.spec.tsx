@@ -28,3 +28,53 @@ describe("QueryFailure", () => {
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
 });
+
+// C13a3 / C13k3: a section's failure sits in a white card (padding 20/18) or,
+// inside one, bare; both draw the alert 26 pt on a soft 56 pt disc, rosa 50
+// with a 1 pt rosa 200 rule and no shadow.
+describe("QueryFailure in a card", () => {
+  it("stands in its own white card with the soft disc", async () => {
+    const screen = await render(
+      <QueryFailure
+        label="No pudimos cargar los horarios."
+        onRetry={() => undefined}
+        variant="card"
+      />,
+    );
+
+    expect(screen.getByTestId("query-failure")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderRadius: 20,
+      gap: 12,
+      paddingHorizontal: 18,
+      paddingVertical: 20,
+    });
+    const disc = StyleSheet.flatten(screen.getByTestId("query-failure-disc").props.style);
+    expect(disc).toMatchObject({
+      backgroundColor: "#FEF6F2",
+      borderColor: "#E7CCBF",
+      borderWidth: 1,
+      height: 56,
+      width: 56,
+    });
+    expect(disc).not.toHaveProperty("boxShadow");
+    expect(screen.getByRole("button", { name: "Reintentar" })).toHaveStyle({
+      backgroundColor: "#93615D",
+    });
+  });
+
+  it("stands bare inside another card", async () => {
+    const screen = await render(
+      <QueryFailure
+        label="No pudimos cargar los horarios."
+        onRetry={() => undefined}
+        variant="inCard"
+      />,
+    );
+
+    const block = StyleSheet.flatten(screen.getByTestId("query-failure").props.style);
+    expect(block).not.toHaveProperty("backgroundColor");
+    expect(block).toMatchObject({ gap: 12, paddingBottom: 2, paddingTop: 6 });
+    expect(screen.getByTestId("query-failure-disc")).toHaveStyle({ height: 56, width: 56 });
+  });
+});
