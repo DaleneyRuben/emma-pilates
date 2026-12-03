@@ -2,7 +2,7 @@
 
 Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpeta: `design/web/`.
 
-## Tableros (640 de 773 redibujados)
+## Tableros (846 de 926 redibujados)
 
 | Tablero | Título | Lote | Estado |
 |---|---|---|---|
@@ -203,25 +203,70 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `RW-comentarios-vacio-cel.dc.html` | Comentarios · sin comentarios · celular | 14 | Redibujado |
 | `RW-comentarios-vacio.dc.html` | Comentarios · sin comentarios · laptop | 14 | Redibujado |
 | `RW-comentarios.dc.html` | Comentarios · lista · laptop | 14 | Redibujado |
-| `RW-equipos-420.dc.html` | Estudio · Equipos · 420 px | 16 | Pendiente |
-| `RW-equipos-agregar-ocupado.dc.html` | Estudio · Agregar · número ocupado | 16 | Pendiente |
-| `RW-equipos-agregar.dc.html` | Estudio · Agregar unidad | 16 | Pendiente |
-| `RW-equipos-baja-dano.dc.html` | Estudio · Dar de baja lo dañado | 16 | Pendiente |
-| `RW-equipos-baja.dc.html` | Estudio · Dar de baja una unidad | 16 | Pendiente |
-| `RW-equipos-cantidad-errores.dc.html` | Estudio · Cambiar cantidad · menos que los dañados | 16 | Pendiente |
-| `RW-equipos-cantidad.dc.html` | Estudio · Cambiar cantidad | 16 | Pendiente |
-| `RW-equipos-dano.dc.html` | Estudio · Registrar daño | 16 | Pendiente |
-| `RW-equipos-detalle.dc.html` | Estudio · Equipos · Reformer y Balones abiertos | 16 | Pendiente |
-| `RW-equipos-editar-tipo.dc.html` | Estudio · Editar tipo · con unidades | 16 | Pendiente |
-| `RW-equipos-falla-errores.dc.html` | Estudio · Registrar falla · sin descripción | 16 | Pendiente |
-| `RW-equipos-falla.dc.html` | Estudio · Registrar falla | 16 | Pendiente |
-| `RW-equipos-nuevo-tipo-errores.dc.html` | Estudio · Nuevo tipo · por cantidad, sin nombre | 16 | Pendiente |
-| `RW-equipos-nuevo-tipo.dc.html` | Estudio · Nuevo tipo de equipo | 16 | Pendiente |
-| `RW-equipos-quitar-tipo.dc.html` | Estudio · Quitar tipo | 16 | Pendiente |
-| `RW-equipos-resolver.dc.html` | Estudio · Marcar resuelta | 16 | Pendiente |
-| `RW-equipos-resueltas.dc.html` | Estudio · Fallas resueltas · ninguna | 16 | Pendiente |
-| `RW-equipos-vacio.dc.html` | Estudio · Equipos · sin tipos | 16 | Pendiente |
-| `RW-equipos.dc.html` | Estudio · Equipos | 16 | Pendiente |
+| `RW-equipos-agregar-cel.dc.html` | Equipos · agregar unidad · celular | 16 | Redibujado |
+| `RW-equipos-agregar-ocupado-cel.dc.html` | Equipos · agregar · número ocupado · celular | 16 | Redibujado |
+| `RW-equipos-agregar-ocupado.dc.html` | Equipos · agregar · número ocupado · laptop | 16 | Redibujado |
+| `RW-equipos-agregar-rechazo-cel.dc.html` | Equipos · agregar · rechazo del servidor · celular | 16 | Redibujado |
+| `RW-equipos-agregar-rechazo.dc.html` | Equipos · agregar · rechazo del servidor · laptop | 16 | Redibujado |
+| `RW-equipos-agregar.dc.html` | Equipos · agregar unidad · laptop | 16 | Redibujado |
+| `RW-equipos-aviso-cel.dc.html` | Equipos · aviso tras registrar una falla · celular | 16 | Redibujado |
+| `RW-equipos-aviso.dc.html` | Equipos · aviso tras registrar una falla · laptop | 16 | Redibujado |
+| `RW-equipos-baja-cel.dc.html` | Equipos · dar de baja una unidad · celular | 16 | Redibujado |
+| `RW-equipos-baja-dano-cel.dc.html` | Equipos · dar de baja lo dañado · celular | 16 | Redibujado |
+| `RW-equipos-baja-dano.dc.html` | Equipos · dar de baja lo dañado · laptop | 16 | Redibujado |
+| `RW-equipos-baja.dc.html` | Equipos · dar de baja una unidad · laptop | 16 | Redibujado |
+| `RW-equipos-cantidad-cel.dc.html` | Equipos · cambiar cantidad · celular | 16 | Redibujado |
+| `RW-equipos-cantidad-errores-cel.dc.html` | Equipos · cambiar cantidad · menos que los dañados · celular | 16 | Redibujado |
+| `RW-equipos-cantidad-errores.dc.html` | Equipos · cambiar cantidad · menos que los dañados · laptop | 16 | Redibujado |
+| `RW-equipos-cantidad.dc.html` | Equipos · cambiar cantidad · laptop | 16 | Redibujado |
+| `RW-equipos-cargando-cel.dc.html` | Equipos · cargando · celular | 16 | Redibujado |
+| `RW-equipos-cargando.dc.html` | Equipos · cargando · laptop | 16 | Redibujado |
+| `RW-equipos-cel.dc.html` | Equipos · fallas y equipos · celular | 16 | Redibujado |
+| `RW-equipos-coordinadora-cel.dc.html` | Equipos · coordinadora · celular | 16 | Redibujado |
+| `RW-equipos-coordinadora.dc.html` | Equipos · coordinadora · laptop | 16 | Redibujado |
+| `RW-equipos-dano-cel.dc.html` | Equipos · registrar daño · celular | 16 | Redibujado |
+| `RW-equipos-dano-errores-cel.dc.html` | Equipos · registrar daño · cantidad no válida · celular | 16 | Redibujado |
+| `RW-equipos-dano-errores.dc.html` | Equipos · registrar daño · cantidad no válida · laptop | 16 | Redibujado |
+| `RW-equipos-dano.dc.html` | Equipos · registrar daño · laptop | 16 | Redibujado |
+| `RW-equipos-detalle-cel.dc.html` | Equipos · Reformer y Balones abiertos · celular | 16 | Redibujado |
+| `RW-equipos-detalle.dc.html` | Equipos · Reformer y Balones abiertos · laptop | 16 | Redibujado |
+| `RW-equipos-editar-tipo-cel.dc.html` | Equipos · editar tipo con unidades · celular | 16 | Redibujado |
+| `RW-equipos-editar-tipo-rechazo-cel.dc.html` | Equipos · editar tipo · sucursal archivada · celular | 16 | Redibujado |
+| `RW-equipos-editar-tipo-rechazo.dc.html` | Equipos · editar tipo · sucursal archivada · laptop | 16 | Redibujado |
+| `RW-equipos-editar-tipo.dc.html` | Equipos · editar tipo con unidades · laptop | 16 | Redibujado |
+| `RW-equipos-error-cel.dc.html` | Equipos · error al cargar · celular | 16 | Redibujado |
+| `RW-equipos-error.dc.html` | Equipos · error al cargar · laptop | 16 | Redibujado |
+| `RW-equipos-falla-cel.dc.html` | Equipos · registrar falla · celular | 16 | Redibujado |
+| `RW-equipos-falla-errores-cel.dc.html` | Equipos · registrar falla · sin descripción · celular | 16 | Redibujado |
+| `RW-equipos-falla-errores.dc.html` | Equipos · registrar falla · sin descripción · laptop | 16 | Redibujado |
+| `RW-equipos-falla.dc.html` | Equipos · registrar falla · laptop | 16 | Redibujado |
+| `RW-equipos-fallas-estado-cel.dc.html` | Equipos · fallas cargando · celular | 16 | Redibujado |
+| `RW-equipos-fallas-estado.dc.html` | Equipos · fallas cargando · laptop | 16 | Redibujado |
+| `RW-equipos-nuevo-tipo-cantidad-cel.dc.html` | Equipos · nuevo tipo · cantidad no válida · celular | 16 | Redibujado |
+| `RW-equipos-nuevo-tipo-cantidad.dc.html` | Equipos · nuevo tipo · cantidad no válida · laptop | 16 | Redibujado |
+| `RW-equipos-nuevo-tipo-cel.dc.html` | Equipos · nuevo tipo de equipo · celular | 16 | Redibujado |
+| `RW-equipos-nuevo-tipo-errores-cel.dc.html` | Equipos · nuevo tipo · por cantidad, sin nombre · celular | 16 | Redibujado |
+| `RW-equipos-nuevo-tipo-errores.dc.html` | Equipos · nuevo tipo · por cantidad, sin nombre · laptop | 16 | Redibujado |
+| `RW-equipos-nuevo-tipo-rechazo-cel.dc.html` | Equipos · nuevo tipo · rechazos genéricos · celular | 16 | Redibujado |
+| `RW-equipos-nuevo-tipo-rechazo.dc.html` | Equipos · nuevo tipo · rechazos genéricos · laptop | 16 | Redibujado |
+| `RW-equipos-nuevo-tipo.dc.html` | Equipos · nuevo tipo de equipo · laptop | 16 | Redibujado |
+| `RW-equipos-quitar-tipo-cel.dc.html` | Equipos · quitar tipo · celular | 16 | Redibujado |
+| `RW-equipos-quitar-tipo.dc.html` | Equipos · quitar tipo · laptop | 16 | Redibujado |
+| `RW-equipos-resolver-cel.dc.html` | Equipos · marcar resuelta · celular | 16 | Redibujado |
+| `RW-equipos-resolver.dc.html` | Equipos · marcar resuelta · laptop | 16 | Redibujado |
+| `RW-equipos-resueltas-cel.dc.html` | Equipos · fallas resueltas · ninguna · celular | 16 | Redibujado |
+| `RW-equipos-resueltas-lista-cel.dc.html` | Equipos · fallas resueltas y dadas de baja · celular | 16 | Redibujado |
+| `RW-equipos-resueltas-lista.dc.html` | Equipos · fallas resueltas y dadas de baja · laptop | 16 | Redibujado |
+| `RW-equipos-resueltas.dc.html` | Equipos · fallas resueltas · ninguna · laptop | 16 | Redibujado |
+| `RW-equipos-sin-sucursales-cel.dc.html` | Equipos · sin sucursales activas · celular | 16 | Redibujado |
+| `RW-equipos-sin-sucursales.dc.html` | Equipos · sin sucursales activas · laptop | 16 | Redibujado |
+| `RW-equipos-sin-unidades-cel.dc.html` | Equipos · tipo sin unidades · celular | 16 | Redibujado |
+| `RW-equipos-sin-unidades.dc.html` | Equipos · tipo sin unidades · laptop | 16 | Redibujado |
+| `RW-equipos-todo-danado-cel.dc.html` | Equipos · todas las piezas dañadas · celular | 16 | Redibujado |
+| `RW-equipos-todo-danado.dc.html` | Equipos · todas las piezas dañadas · laptop | 16 | Redibujado |
+| `RW-equipos-vacio-cel.dc.html` | Equipos · sin tipos · celular | 16 | Redibujado |
+| `RW-equipos-vacio.dc.html` | Equipos · sin tipos · laptop | 16 | Redibujado |
+| `RW-equipos.dc.html` | Equipos · fallas y equipos · laptop | 16 | Redibujado |
 | `RW-gastos-borrados-cel.dc.html` | Gastos · gastos borrados del mes · celular | 15 | Redibujado |
 | `RW-gastos-borrados-vacio-cel.dc.html` | Gastos · ningún gasto borrado · celular | 15 | Redibujado |
 | `RW-gastos-borrados-vacio.dc.html` | Gastos · ningún gasto borrado · laptop | 15 | Redibujado |
@@ -452,21 +497,58 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `RW-inicio-sin-sucursal-cel.dc.html` | Inicio · sin sucursal elegida · celular | 11 | Redibujado |
 | `RW-inicio-sin-sucursal.dc.html` | Inicio · sin sucursal elegida · laptop | 11 | Redibujado |
 | `RW-inicio.dc.html` | Inicio · sin clases hoy · laptop | 11 | Redibujado |
-| `RW-insumos-420.dc.html` | Estudio · Insumos · Stock · 420 px | 16 | Pendiente |
-| `RW-insumos-archivar.dc.html` | Estudio · Archivar insumo | 16 | Pendiente |
-| `RW-insumos-editar.dc.html` | Estudio · Editar insumo | 16 | Pendiente |
-| `RW-insumos-movimientos-420.dc.html` | Estudio · Insumos · Movimientos · 420 px | 16 | Pendiente |
-| `RW-insumos-movimientos-vacio.dc.html` | Estudio · Movimientos · mes sin movimientos | 16 | Pendiente |
-| `RW-insumos-movimientos.dc.html` | Estudio · Insumos · Movimientos | 16 | Pendiente |
-| `RW-insumos-nuevo-errores.dc.html` | Estudio · Nuevo insumo · faltan datos | 16 | Pendiente |
-| `RW-insumos-nuevo.dc.html` | Estudio · Nuevo insumo | 16 | Pendiente |
-| `RW-insumos-reposicion.dc.html` | Estudio · Registrar reposición | 16 | Pendiente |
-| `RW-insumos-retiro-420.dc.html` | Estudio · Registrar retiro · 420 px | 16 | Pendiente |
-| `RW-insumos-retiro-exceso.dc.html` | Estudio · Registrar retiro · más que el stock | 16 | Pendiente |
-| `RW-insumos-retiro.dc.html` | Estudio · Registrar retiro | 16 | Pendiente |
-| `RW-insumos-stock-bajo.dc.html` | Estudio · Insumos · stock bajo | 16 | Pendiente |
-| `RW-insumos-vacio.dc.html` | Estudio · Insumos · sin insumos | 16 | Pendiente |
-| `RW-insumos.dc.html` | Estudio · Insumos · Stock | 16 | Pendiente |
+| `RW-insumos-archivar-cel.dc.html` | Insumos · archivar insumo · celular | 16 | Redibujado |
+| `RW-insumos-archivar.dc.html` | Insumos · archivar insumo · laptop | 16 | Redibujado |
+| `RW-insumos-aviso-cel.dc.html` | Insumos · aviso tras registrar un retiro · celular | 16 | Redibujado |
+| `RW-insumos-aviso.dc.html` | Insumos · aviso tras registrar un retiro · laptop | 16 | Redibujado |
+| `RW-insumos-cargando-cel.dc.html` | Insumos · cargando · celular | 16 | Redibujado |
+| `RW-insumos-cargando.dc.html` | Insumos · cargando · laptop | 16 | Redibujado |
+| `RW-insumos-cel.dc.html` | Insumos · stock · celular | 16 | Redibujado |
+| `RW-insumos-coordinadora-cel.dc.html` | Insumos · coordinadora · celular | 16 | Redibujado |
+| `RW-insumos-coordinadora.dc.html` | Insumos · coordinadora · laptop | 16 | Redibujado |
+| `RW-insumos-editar-cel.dc.html` | Insumos · editar insumo · celular | 16 | Redibujado |
+| `RW-insumos-editar.dc.html` | Insumos · editar insumo · laptop | 16 | Redibujado |
+| `RW-insumos-error-cel.dc.html` | Insumos · error al cargar · celular | 16 | Redibujado |
+| `RW-insumos-error.dc.html` | Insumos · error al cargar · laptop | 16 | Redibujado |
+| `RW-insumos-movimientos-cargando-cel.dc.html` | Insumos · movimientos · cargando · celular | 16 | Redibujado |
+| `RW-insumos-movimientos-cargando.dc.html` | Insumos · movimientos · cargando · laptop | 16 | Redibujado |
+| `RW-insumos-movimientos-cel.dc.html` | Insumos · movimientos · mes con movimientos · celular | 16 | Redibujado |
+| `RW-insumos-movimientos-error-cel.dc.html` | Insumos · movimientos · error al cargar · celular | 16 | Redibujado |
+| `RW-insumos-movimientos-error.dc.html` | Insumos · movimientos · error al cargar · laptop | 16 | Redibujado |
+| `RW-insumos-movimientos-sin-sucursales-cel.dc.html` | Insumos · movimientos · sin sucursales activas · celular | 16 | Redibujado |
+| `RW-insumos-movimientos-sin-sucursales.dc.html` | Insumos · movimientos · sin sucursales activas · laptop | 16 | Redibujado |
+| `RW-insumos-movimientos-vacio-cel.dc.html` | Insumos · movimientos · mes sin movimientos · celular | 16 | Redibujado |
+| `RW-insumos-movimientos-vacio.dc.html` | Insumos · movimientos · mes sin movimientos · laptop | 16 | Redibujado |
+| `RW-insumos-movimientos.dc.html` | Insumos · movimientos · mes con movimientos · laptop | 16 | Redibujado |
+| `RW-insumos-nuevo-archivada-cel.dc.html` | Insumos · nuevo · sucursal archivada · celular | 16 | Redibujado |
+| `RW-insumos-nuevo-archivada.dc.html` | Insumos · nuevo · sucursal archivada · laptop | 16 | Redibujado |
+| `RW-insumos-nuevo-cel.dc.html` | Insumos · nuevo insumo · celular | 16 | Redibujado |
+| `RW-insumos-nuevo-errores-cel.dc.html` | Insumos · nuevo · faltan datos · celular | 16 | Redibujado |
+| `RW-insumos-nuevo-errores.dc.html` | Insumos · nuevo · faltan datos · laptop | 16 | Redibujado |
+| `RW-insumos-nuevo-generico-cel.dc.html` | Insumos · nuevo · rechazos genéricos · celular | 16 | Redibujado |
+| `RW-insumos-nuevo-generico.dc.html` | Insumos · nuevo · rechazos genéricos · laptop | 16 | Redibujado |
+| `RW-insumos-nuevo-rechazo-cel.dc.html` | Insumos · nuevo · rechazo del servidor · celular | 16 | Redibujado |
+| `RW-insumos-nuevo-rechazo.dc.html` | Insumos · nuevo · rechazo del servidor · laptop | 16 | Redibujado |
+| `RW-insumos-nuevo.dc.html` | Insumos · nuevo insumo · laptop | 16 | Redibujado |
+| `RW-insumos-reposicion-cel.dc.html` | Insumos · registrar reposición · celular | 16 | Redibujado |
+| `RW-insumos-reposicion.dc.html` | Insumos · registrar reposición · laptop | 16 | Redibujado |
+| `RW-insumos-retiro-cel.dc.html` | Insumos · registrar retiro · celular | 16 | Redibujado |
+| `RW-insumos-retiro-exceso-cel.dc.html` | Insumos · retiro mayor que el stock · celular | 16 | Redibujado |
+| `RW-insumos-retiro-exceso.dc.html` | Insumos · retiro mayor que el stock · laptop | 16 | Redibujado |
+| `RW-insumos-retiro-faltan-cel.dc.html` | Insumos · retiro · faltan datos · celular | 16 | Redibujado |
+| `RW-insumos-retiro-faltan.dc.html` | Insumos · retiro · faltan datos · laptop | 16 | Redibujado |
+| `RW-insumos-retiro-lista-cel.dc.html` | Insumos · retiro · insumos cargando · celular | 16 | Redibujado |
+| `RW-insumos-retiro-lista.dc.html` | Insumos · retiro · insumos cargando · laptop | 16 | Redibujado |
+| `RW-insumos-retiro-sin-stock-cel.dc.html` | Insumos · retiro rechazado: sin stock suficiente · celular | 16 | Redibujado |
+| `RW-insumos-retiro-sin-stock.dc.html` | Insumos · retiro rechazado: sin stock suficiente · laptop | 16 | Redibujado |
+| `RW-insumos-retiro.dc.html` | Insumos · registrar retiro · laptop | 16 | Redibujado |
+| `RW-insumos-sin-sucursales-cel.dc.html` | Insumos · sin sucursales activas · celular | 16 | Redibujado |
+| `RW-insumos-sin-sucursales.dc.html` | Insumos · sin sucursales activas · laptop | 16 | Redibujado |
+| `RW-insumos-stock-bajo-cel.dc.html` | Insumos · stock bajo · celular | 16 | Redibujado |
+| `RW-insumos-stock-bajo.dc.html` | Insumos · stock bajo · laptop | 16 | Redibujado |
+| `RW-insumos-vacio-cel.dc.html` | Insumos · sin insumos · celular | 16 | Redibujado |
+| `RW-insumos-vacio.dc.html` | Insumos · sin insumos · laptop | 16 | Redibujado |
+| `RW-insumos.dc.html` | Insumos · stock · laptop | 16 | Redibujado |
 | `RW-marco-404-cel.dc.html` | Marco · página no encontrada · celular | 11 | Redibujado |
 | `RW-marco-404.dc.html` | Marco · página no encontrada · laptop | 11 | Redibujado |
 | `RW-marco-algo-salio-mal-cel.dc.html` | Marco · algo salió mal · celular | 11 | Redibujado |
@@ -599,25 +681,96 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `RW-pagos-todos-cel.dc.html` | Pagos · todos · celular | 15 | Redibujado |
 | `RW-pagos-todos.dc.html` | Pagos · todos · laptop | 15 | Redibujado |
 | `RW-pagos.dc.html` | Pagos · por revisar · laptop | 15 | Redibujado |
-| `RW-personal-420.dc.html` | Estudio · Personal · 420 px | 16 | Pendiente |
-| `RW-personal-correo-pendiente.dc.html` | Estudio · Cambio de correo esperando | 16 | Pendiente |
-| `RW-personal-correo.dc.html` | Estudio · Editar miembro · correo nuevo | 16 | Pendiente |
-| `RW-personal-desactivada.dc.html` | Estudio · Cuenta desactivada | 16 | Pendiente |
-| `RW-personal-desactivar.dc.html` | Estudio · Desactivar cuenta | 16 | Pendiente |
-| `RW-personal-editar-420.dc.html` | Estudio · Editar miembro · 420 px | 16 | Pendiente |
-| `RW-personal-editar.dc.html` | Estudio · Editar miembro | 16 | Pendiente |
-| `RW-personal-instructora.dc.html` | Estudio · Editar miembro · instructora con código | 16 | Pendiente |
-| `RW-personal-invitacion-cancelar.dc.html` | Estudio · Cancelar invitación | 16 | Pendiente |
-| `RW-personal-invitacion.dc.html` | Estudio · Invitación pendiente | 16 | Pendiente |
-| `RW-personal-nuevo-errores.dc.html` | Estudio · Nuevo miembro · faltan datos | 16 | Pendiente |
-| `RW-personal-nuevo.dc.html` | Estudio · Nuevo miembro | 16 | Pendiente |
-| `RW-personal-propia.dc.html` | Estudio · Tu propia cuenta | 16 | Pendiente |
-| `RW-personal-reenvio-limitado.dc.html` | Estudio · Invitación · reenvío limitado | 16 | Pendiente |
-| `RW-personal-sucursales.dc.html` | Estudio · Coordinadora · sucursales de una instructora | 16 | Pendiente |
-| `RW-personal-sueldo-coordinadora.dc.html` | Estudio · Editar miembro · sueldo base de la coordinadora | 16 | Pendiente |
-| `RW-personal-sueldo-nutricionista.dc.html` | Estudio · Editar miembro · pago por evaluación | 16 | Pendiente |
-| `RW-personal-sueldo.dc.html` | Estudio · Editar miembro · sueldo mensual de la asistente | 16 | Pendiente |
-| `RW-personal.dc.html` | Estudio · Personal | 16 | Pendiente |
+| `RW-personal-a-medias-cel.dc.html` | Personal · guardado a medias · celular | 16 | Redibujado |
+| `RW-personal-a-medias.dc.html` | Personal · guardado a medias · laptop | 16 | Redibujado |
+| `RW-personal-cargando-cel.dc.html` | Personal · cargando · celular | 16 | Redibujado |
+| `RW-personal-cargando.dc.html` | Personal · cargando · laptop | 16 | Redibujado |
+| `RW-personal-cel.dc.html` | Personal · lista · celular | 16 | Redibujado |
+| `RW-personal-codigo-error-cel.dc.html` | Personal · código personal con error · celular | 16 | Redibujado |
+| `RW-personal-codigo-error.dc.html` | Personal · código personal con error · laptop | 16 | Redibujado |
+| `RW-personal-codigo-rol-cel.dc.html` | Personal · código rechazado: ya no es instructora · celular | 16 | Redibujado |
+| `RW-personal-codigo-rol.dc.html` | Personal · código rechazado: ya no es instructora · laptop | 16 | Redibujado |
+| `RW-personal-coordinadora-cel.dc.html` | Personal · coordinadora · solo lectura · celular | 16 | Redibujado |
+| `RW-personal-coordinadora.dc.html` | Personal · coordinadora · solo lectura · laptop | 16 | Redibujado |
+| `RW-personal-correo-cel.dc.html` | Personal · correo nuevo · celular | 16 | Redibujado |
+| `RW-personal-correo-fila-cel.dc.html` | Personal · fila con cambio de correo esperando · celular | 16 | Redibujado |
+| `RW-personal-correo-fila.dc.html` | Personal · fila con cambio de correo esperando · laptop | 16 | Redibujado |
+| `RW-personal-correo-pendiente-cel.dc.html` | Personal · cambio de correo esperando · celular | 16 | Redibujado |
+| `RW-personal-correo-pendiente.dc.html` | Personal · cambio de correo esperando · laptop | 16 | Redibujado |
+| `RW-personal-correo-rechazo-cel.dc.html` | Personal · cambio de correo · rechazo · celular | 16 | Redibujado |
+| `RW-personal-correo-rechazo.dc.html` | Personal · cambio de correo · rechazo · laptop | 16 | Redibujado |
+| `RW-personal-correo-reenviado-cel.dc.html` | Personal · cambio de correo · enlace reenviado · celular | 16 | Redibujado |
+| `RW-personal-correo-reenviado.dc.html` | Personal · cambio de correo · enlace reenviado · laptop | 16 | Redibujado |
+| `RW-personal-correo.dc.html` | Personal · correo nuevo · laptop | 16 | Redibujado |
+| `RW-personal-desactivada-aviso-cel.dc.html` | Personal · aviso tras desactivar · celular | 16 | Redibujado |
+| `RW-personal-desactivada-aviso.dc.html` | Personal · aviso tras desactivar · laptop | 16 | Redibujado |
+| `RW-personal-desactivada-cel.dc.html` | Personal · cuenta desactivada · celular | 16 | Redibujado |
+| `RW-personal-desactivada.dc.html` | Personal · cuenta desactivada · laptop | 16 | Redibujado |
+| `RW-personal-desactivar-cel.dc.html` | Personal · desactivar cuenta · celular | 16 | Redibujado |
+| `RW-personal-desactivar.dc.html` | Personal · desactivar cuenta · laptop | 16 | Redibujado |
+| `RW-personal-editar-cel.dc.html` | Personal · editar miembro · celular | 16 | Redibujado |
+| `RW-personal-editar.dc.html` | Personal · editar miembro · laptop | 16 | Redibujado |
+| `RW-personal-error-cel.dc.html` | Personal · error al cargar · celular | 16 | Redibujado |
+| `RW-personal-error.dc.html` | Personal · error al cargar · laptop | 16 | Redibujado |
+| `RW-personal-filtro-vacio-cel.dc.html` | Personal · filtro de rol vacío · celular | 16 | Redibujado |
+| `RW-personal-filtro-vacio.dc.html` | Personal · filtro de rol vacío · laptop | 16 | Redibujado |
+| `RW-personal-foto-cel.dc.html` | Personal · foto subiendo · celular | 16 | Redibujado |
+| `RW-personal-foto-error-cel.dc.html` | Personal · foto con error · celular | 16 | Redibujado |
+| `RW-personal-foto-error.dc.html` | Personal · foto con error · laptop | 16 | Redibujado |
+| `RW-personal-foto.dc.html` | Personal · foto subiendo · laptop | 16 | Redibujado |
+| `RW-personal-guardado-cel.dc.html` | Personal · aviso de cambios guardados · celular | 16 | Redibujado |
+| `RW-personal-guardado.dc.html` | Personal · aviso de cambios guardados · laptop | 16 | Redibujado |
+| `RW-personal-instructora-cel.dc.html` | Personal · instructora con código · celular | 16 | Redibujado |
+| `RW-personal-instructora.dc.html` | Personal · instructora con código · laptop | 16 | Redibujado |
+| `RW-personal-invitacion-cancelar-cel.dc.html` | Personal · cancelar invitación · celular | 16 | Redibujado |
+| `RW-personal-invitacion-cancelar.dc.html` | Personal · cancelar invitación · laptop | 16 | Redibujado |
+| `RW-personal-invitacion-cel.dc.html` | Personal · invitación pendiente · celular | 16 | Redibujado |
+| `RW-personal-invitacion-correo-cel.dc.html` | Personal · invitación · cambiar correo · celular | 16 | Redibujado |
+| `RW-personal-invitacion-correo.dc.html` | Personal · invitación · cambiar correo · laptop | 16 | Redibujado |
+| `RW-personal-invitacion-rechazo-cel.dc.html` | Personal · invitación · ya activó su cuenta · celular | 16 | Redibujado |
+| `RW-personal-invitacion-rechazo.dc.html` | Personal · invitación · ya activó su cuenta · laptop | 16 | Redibujado |
+| `RW-personal-invitacion-vencida-cel.dc.html` | Personal · invitación · enlace vencido · celular | 16 | Redibujado |
+| `RW-personal-invitacion-vencida.dc.html` | Personal · invitación · enlace vencido · laptop | 16 | Redibujado |
+| `RW-personal-invitacion.dc.html` | Personal · invitación pendiente · laptop | 16 | Redibujado |
+| `RW-personal-invitada-cel.dc.html` | Personal · aviso de invitación enviada · celular | 16 | Redibujado |
+| `RW-personal-invitada.dc.html` | Personal · aviso de invitación enviada · laptop | 16 | Redibujado |
+| `RW-personal-nuevo-administradora-cel.dc.html` | Personal · nuevo · rol administradora · celular | 16 | Redibujado |
+| `RW-personal-nuevo-administradora.dc.html` | Personal · nuevo · rol administradora · laptop | 16 | Redibujado |
+| `RW-personal-nuevo-cel.dc.html` | Personal · nuevo miembro · celular | 16 | Redibujado |
+| `RW-personal-nuevo-errores-cel.dc.html` | Personal · nuevo · faltan datos · celular | 16 | Redibujado |
+| `RW-personal-nuevo-errores.dc.html` | Personal · nuevo · faltan datos · laptop | 16 | Redibujado |
+| `RW-personal-nuevo-limite-cel.dc.html` | Personal · nuevo · límite de correos · celular | 16 | Redibujado |
+| `RW-personal-nuevo-limite.dc.html` | Personal · nuevo · límite de correos · laptop | 16 | Redibujado |
+| `RW-personal-nuevo-rechazo-cel.dc.html` | Personal · nuevo · rechazo del servidor · celular | 16 | Redibujado |
+| `RW-personal-nuevo-rechazo.dc.html` | Personal · nuevo · rechazo del servidor · laptop | 16 | Redibujado |
+| `RW-personal-nuevo-reciente-cel.dc.html` | Personal · nuevo · correo enviado hace poco · celular | 16 | Redibujado |
+| `RW-personal-nuevo-reciente.dc.html` | Personal · nuevo · correo enviado hace poco · laptop | 16 | Redibujado |
+| `RW-personal-nuevo-sin-sucursal-cel.dc.html` | Personal · nuevo · sin sucursal · celular | 16 | Redibujado |
+| `RW-personal-nuevo-sin-sucursal.dc.html` | Personal · nuevo · sin sucursal · laptop | 16 | Redibujado |
+| `RW-personal-nuevo-sucursales-cel.dc.html` | Personal · nuevo · sucursales cargando · celular | 16 | Redibujado |
+| `RW-personal-nuevo-sucursales.dc.html` | Personal · nuevo · sucursales cargando · laptop | 16 | Redibujado |
+| `RW-personal-nuevo.dc.html` | Personal · nuevo miembro · laptop | 16 | Redibujado |
+| `RW-personal-propia-cel.dc.html` | Personal · tu propia cuenta · celular | 16 | Redibujado |
+| `RW-personal-propia.dc.html` | Personal · tu propia cuenta · laptop | 16 | Redibujado |
+| `RW-personal-reenvio-limitado-cel.dc.html` | Personal · invitación · reenvío limitado · celular | 16 | Redibujado |
+| `RW-personal-reenvio-limitado.dc.html` | Personal · invitación · reenvío limitado · laptop | 16 | Redibujado |
+| `RW-personal-sucursales-cel.dc.html` | Personal · coordinadora · sucursales de una instructora · celular | 16 | Redibujado |
+| `RW-personal-sucursales-error-cel.dc.html` | Personal · sucursales con error · celular | 16 | Redibujado |
+| `RW-personal-sucursales-error.dc.html` | Personal · sucursales con error · laptop | 16 | Redibujado |
+| `RW-personal-sucursales.dc.html` | Personal · coordinadora · sucursales de una instructora · laptop | 16 | Redibujado |
+| `RW-personal-sueldo-cel.dc.html` | Personal · sueldo mensual de la asistente · celular | 16 | Redibujado |
+| `RW-personal-sueldo-coordinadora-cel.dc.html` | Personal · sueldo base de la coordinadora · celular | 16 | Redibujado |
+| `RW-personal-sueldo-coordinadora.dc.html` | Personal · sueldo base de la coordinadora · laptop | 16 | Redibujado |
+| `RW-personal-sueldo-error-cel.dc.html` | Personal · errores del sueldo · celular | 16 | Redibujado |
+| `RW-personal-sueldo-error.dc.html` | Personal · errores del sueldo · laptop | 16 | Redibujado |
+| `RW-personal-sueldo-nutricionista-cel.dc.html` | Personal · pago por evaluación · celular | 16 | Redibujado |
+| `RW-personal-sueldo-nutricionista.dc.html` | Personal · pago por evaluación · laptop | 16 | Redibujado |
+| `RW-personal-sueldo-sin-cel.dc.html` | Personal · todavía sin sueldo · celular | 16 | Redibujado |
+| `RW-personal-sueldo-sin.dc.html` | Personal · todavía sin sueldo · laptop | 16 | Redibujado |
+| `RW-personal-sueldo.dc.html` | Personal · sueldo mensual de la asistente · laptop | 16 | Redibujado |
+| `RW-personal-ya-invitada-cel.dc.html` | Personal · aviso: ya tenía invitación pendiente · celular | 16 | Redibujado |
+| `RW-personal-ya-invitada.dc.html` | Personal · aviso: ya tenía invitación pendiente · laptop | 16 | Redibujado |
+| `RW-personal.dc.html` | Personal · lista · laptop | 16 | Redibujado |
 | `RW-promos-arrastre-cel.dc.html` | Promociones · arrastrando · celular | 14 | Redibujado |
 | `RW-promos-arrastre.dc.html` | Promociones · arrastrando · laptop | 14 | Redibujado |
 | `RW-promos-cel.dc.html` | Promociones · carrusel · celular | 14 | Redibujado |
@@ -780,7 +933,7 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `RW-sueldos-semana-cel.dc.html` | Sueldos · otro período · una semana abierta por dirección · celular | 15 | Redibujado |
 | `RW-sueldos-semana.dc.html` | Sueldos · otro período · una semana abierta por dirección · laptop | 15 | Redibujado |
 
-## Estados del inventario (208 de 349 dibujados)
+## Estados del inventario (264 de 349 dibujados)
 
 El texto y la ruta del código de cada estado están en `docs/design/missing-boards-2026-11.md`, misma sección y número.
 
@@ -980,52 +1133,52 @@ El texto y la ruta del código de cada estado están en `docs/design/missing-boa
 | W-B-64 | Dinero · Editar categorías | Cargando / error / sin categorías | 15 | `RW-gastos-categorias-cargando-cel.dc.html` |
 | W-B-65 | Dinero · Editar categorías | Aviso de categoría eliminada | 15 | `RW-gastos-categoria-eliminada-cel.dc.html` |
 | W-B-66 | Dinero · Editar categorías | Rechazos y validación | 15 | `RW-gastos-categorias-rechazo-cel.dc.html` |
-| W-B-67 | Estudio · Personal | Cargando | 16 | Pendiente |
-| W-B-68 | Estudio · Personal | Error al cargar | 16 | Pendiente |
-| W-B-69 | Estudio · Personal | Filtro de rol vacío | 16 | Pendiente |
-| W-B-70 | Estudio · Personal | Fila con cambio de correo esperando | 16 | Pendiente |
-| W-B-71 | Estudio · Personal (Coordinadora) | Lista sin «Nuevo miembro» y panel de solo lectura con el nombre como título | 16 | Pendiente |
-| W-B-72 | Estudio · Personal | Aviso de invitación enviada | 16 | Pendiente |
-| W-B-73 | Estudio · Personal | Aviso: ya tenía invitación pendiente | 16 | Pendiente |
-| W-B-74 | Estudio · Nuevo miembro | Límite de correos al invitar | 16 | Pendiente |
-| W-B-75 | Estudio · Nuevo / Editar miembro | Rechazo del servidor | 16 | Pendiente |
-| W-B-76 | Estudio · Nuevo / Editar miembro | Sin sucursal elegida | 16 | Pendiente |
-| W-B-77 | Estudio · Nuevo / Editar miembro | Rol Administradora (sucursales implícitas) | 16 | Pendiente |
-| W-B-78 | Estudio · Nuevo / Editar miembro | Sucursales cargando / con error | 16 | Pendiente |
-| W-B-79 | Estudio · Personal | Aviso de cambios guardados | 16 | Pendiente |
-| W-B-80 | Estudio · Editar miembro | Guardado a medias | 16 | Pendiente |
-| W-B-81 | Estudio · Personal | Aviso tras desactivar | 16 | Pendiente |
-| W-B-82 | Estudio · Editar miembro · cambio de correo esperando | Enlace reenviado / cambio cancelado / límite de envío | 16 | Pendiente |
-| W-B-83 | Estudio · Invitación pendiente | Cambiar correo (campo abierto) | 16 | Pendiente |
-| W-B-84 | Estudio · Invitación pendiente | Enlace vencido | 16 | Pendiente |
-| W-B-85 | Estudio · Invitación pendiente | Enlace reenviado / invitación cancelada / rechazos | 16 | Pendiente |
-| W-B-86 | Estudio · Editar miembro | Foto subiendo / quitando / con error | 16 | Pendiente |
-| W-B-87 | Estudio · Editar miembro · instructora | Código personal con error | 16 | Pendiente |
-| W-B-88 | Estudio · Editar miembro · sueldo | Todavía sin sueldo | 16 | Pendiente |
-| W-B-89 | Estudio · Editar miembro · sueldo | Errores del sueldo | 16 | Pendiente |
-| W-B-90 | Estudio · Insumos · Stock | Cargando | 16 | Pendiente |
-| W-B-91 | Estudio · Insumos · Stock | Error al cargar | 16 | Pendiente |
-| W-B-92 | Estudio · Insumos · Stock | Sin sucursales activas | 16 | Pendiente |
-| W-B-93 | Estudio · Insumos · Stock (Coordinadora) | Sin «Nuevo insumo», filas que no se abren, vacío sin la segunda línea | 16 | Pendiente |
-| W-B-94 | Estudio · Insumos · Stock | Avisos tras crear / guardar / archivar / retiro / reposición | 16 | Pendiente |
-| W-B-95 | Estudio · Nuevo / Editar insumo | Rechazo del servidor | 16 | Pendiente |
-| W-B-96 | Estudio · Registrar retiro / reposición | Faltan datos | 16 | Pendiente |
-| W-B-97 | Estudio · Registrar retiro / reposición | Lista de insumos cargando / vacía / con error | 16 | Pendiente |
-| W-B-98 | Estudio · Insumos · Movimientos | Cargando | 16 | Pendiente |
-| W-B-99 | Estudio · Insumos · Movimientos | Error al cargar | 16 | Pendiente |
-| W-B-100 | Estudio · Insumos · Movimientos | Sin sucursales activas | 16 | Pendiente |
-| W-B-101 | Estudio · Equipos | Cargando | 16 | Pendiente |
-| W-B-102 | Estudio · Equipos | Error al cargar | 16 | Pendiente |
-| W-B-103 | Estudio · Equipos | Sin sucursales activas | 16 | Pendiente |
-| W-B-104 | Estudio · Equipos (Coordinadora) | Sin «Nuevo tipo de equipo» ni «Editar tipo» | 16 | Pendiente |
-| W-B-105 | Estudio · Equipos | Avisos tras cada acción | 16 | Pendiente |
-| W-B-106 | Estudio · Equipos · tipo abierto | Tipo sin unidades | 16 | Pendiente |
-| W-B-107 | Estudio · Equipos · tipo abierto | Unidad con falla que sigue en uso | 16 | Pendiente |
-| W-B-108 | Estudio · Equipos · Fallas | Cargando / error / ninguna abierta | 16 | Pendiente |
-| W-B-109 | Estudio · Equipos · Fallas resueltas | Lista con fallas resueltas y dadas de baja | 16 | Pendiente |
-| W-B-110 | Estudio · Equipos · paneles | Rechazo del servidor | 16 | Pendiente |
-| W-B-111 | Estudio · Editar tipo | «Quitar tipo» bloqueado | 16 | Pendiente |
-| W-B-112 | Estudio · Registrar daño / Cambiar cantidad / Nuevo tipo | Cantidad no válida | 16 | Pendiente |
+| W-B-67 | Estudio · Personal | Cargando | 16 | `RW-personal-cargando-cel.dc.html` |
+| W-B-68 | Estudio · Personal | Error al cargar | 16 | `RW-personal-error-cel.dc.html` |
+| W-B-69 | Estudio · Personal | Filtro de rol vacío | 16 | `RW-personal-filtro-vacio-cel.dc.html` |
+| W-B-70 | Estudio · Personal | Fila con cambio de correo esperando | 16 | `RW-personal-correo-fila-cel.dc.html` |
+| W-B-71 | Estudio · Personal (Coordinadora) | Lista sin «Nuevo miembro» y panel de solo lectura con el nombre como título | 16 | `RW-personal-coordinadora-cel.dc.html` |
+| W-B-72 | Estudio · Personal | Aviso de invitación enviada | 16 | `RW-personal-invitada-cel.dc.html` |
+| W-B-73 | Estudio · Personal | Aviso: ya tenía invitación pendiente | 16 | `RW-personal-ya-invitada-cel.dc.html` |
+| W-B-74 | Estudio · Nuevo miembro | Límite de correos al invitar | 16 | `RW-personal-nuevo-limite-cel.dc.html` |
+| W-B-75 | Estudio · Nuevo / Editar miembro | Rechazo del servidor | 16 | `RW-personal-nuevo-rechazo-cel.dc.html` |
+| W-B-76 | Estudio · Nuevo / Editar miembro | Sin sucursal elegida | 16 | `RW-personal-nuevo-sin-sucursal-cel.dc.html` |
+| W-B-77 | Estudio · Nuevo / Editar miembro | Rol Administradora (sucursales implícitas) | 16 | `RW-personal-nuevo-administradora-cel.dc.html` |
+| W-B-78 | Estudio · Nuevo / Editar miembro | Sucursales cargando / con error | 16 | `RW-personal-nuevo-sucursales-cel.dc.html` |
+| W-B-79 | Estudio · Personal | Aviso de cambios guardados | 16 | `RW-personal-guardado-cel.dc.html` |
+| W-B-80 | Estudio · Editar miembro | Guardado a medias | 16 | `RW-personal-a-medias-cel.dc.html` |
+| W-B-81 | Estudio · Personal | Aviso tras desactivar | 16 | `RW-personal-desactivada-aviso-cel.dc.html` |
+| W-B-82 | Estudio · Editar miembro · cambio de correo esperando | Enlace reenviado / cambio cancelado / límite de envío | 16 | `RW-personal-correo-reenviado-cel.dc.html` |
+| W-B-83 | Estudio · Invitación pendiente | Cambiar correo (campo abierto) | 16 | `RW-personal-invitacion-correo-cel.dc.html` |
+| W-B-84 | Estudio · Invitación pendiente | Enlace vencido | 16 | `RW-personal-invitacion-vencida-cel.dc.html` |
+| W-B-85 | Estudio · Invitación pendiente | Enlace reenviado / invitación cancelada / rechazos | 16 | `RW-personal-invitacion-rechazo-cel.dc.html` |
+| W-B-86 | Estudio · Editar miembro | Foto subiendo / quitando / con error | 16 | `RW-personal-foto-cel.dc.html` |
+| W-B-87 | Estudio · Editar miembro · instructora | Código personal con error | 16 | `RW-personal-codigo-error-cel.dc.html` |
+| W-B-88 | Estudio · Editar miembro · sueldo | Todavía sin sueldo | 16 | `RW-personal-sueldo-sin-cel.dc.html` |
+| W-B-89 | Estudio · Editar miembro · sueldo | Errores del sueldo | 16 | `RW-personal-sueldo-error-cel.dc.html` |
+| W-B-90 | Estudio · Insumos · Stock | Cargando | 16 | `RW-insumos-cargando-cel.dc.html` |
+| W-B-91 | Estudio · Insumos · Stock | Error al cargar | 16 | `RW-insumos-error-cel.dc.html` |
+| W-B-92 | Estudio · Insumos · Stock | Sin sucursales activas | 16 | `RW-insumos-sin-sucursales-cel.dc.html` |
+| W-B-93 | Estudio · Insumos · Stock (Coordinadora) | Sin «Nuevo insumo», filas que no se abren, vacío sin la segunda línea | 16 | `RW-insumos-coordinadora-cel.dc.html` |
+| W-B-94 | Estudio · Insumos · Stock | Avisos tras crear / guardar / archivar / retiro / reposición | 16 | `RW-insumos-aviso-cel.dc.html` |
+| W-B-95 | Estudio · Nuevo / Editar insumo | Rechazo del servidor | 16 | `RW-insumos-nuevo-rechazo-cel.dc.html` |
+| W-B-96 | Estudio · Registrar retiro / reposición | Faltan datos | 16 | `RW-insumos-retiro-faltan-cel.dc.html` |
+| W-B-97 | Estudio · Registrar retiro / reposición | Lista de insumos cargando / vacía / con error | 16 | `RW-insumos-retiro-lista-cel.dc.html` |
+| W-B-98 | Estudio · Insumos · Movimientos | Cargando | 16 | `RW-insumos-movimientos-cargando-cel.dc.html` |
+| W-B-99 | Estudio · Insumos · Movimientos | Error al cargar | 16 | `RW-insumos-movimientos-error-cel.dc.html` |
+| W-B-100 | Estudio · Insumos · Movimientos | Sin sucursales activas | 16 | `RW-insumos-movimientos-sin-sucursales-cel.dc.html` |
+| W-B-101 | Estudio · Equipos | Cargando | 16 | `RW-equipos-cargando-cel.dc.html` |
+| W-B-102 | Estudio · Equipos | Error al cargar | 16 | `RW-equipos-error-cel.dc.html` |
+| W-B-103 | Estudio · Equipos | Sin sucursales activas | 16 | `RW-equipos-sin-sucursales-cel.dc.html` |
+| W-B-104 | Estudio · Equipos (Coordinadora) | Sin «Nuevo tipo de equipo» ni «Editar tipo» | 16 | `RW-equipos-coordinadora-cel.dc.html` |
+| W-B-105 | Estudio · Equipos | Avisos tras cada acción | 16 | `RW-equipos-aviso-cel.dc.html` |
+| W-B-106 | Estudio · Equipos · tipo abierto | Tipo sin unidades | 16 | `RW-equipos-sin-unidades-cel.dc.html` |
+| W-B-107 | Estudio · Equipos · tipo abierto | Unidad con falla que sigue en uso | 16 | `RW-equipos-detalle-cel.dc.html` |
+| W-B-108 | Estudio · Equipos · Fallas | Cargando / error / ninguna abierta | 16 | `RW-equipos-fallas-estado-cel.dc.html` |
+| W-B-109 | Estudio · Equipos · Fallas resueltas | Lista con fallas resueltas y dadas de baja | 16 | `RW-equipos-resueltas-lista-cel.dc.html` |
+| W-B-110 | Estudio · Equipos · paneles | Rechazo del servidor | 16 | `RW-equipos-agregar-rechazo-cel.dc.html` |
+| W-B-111 | Estudio · Editar tipo | «Quitar tipo» bloqueado | 16 | `RW-equipos-editar-tipo-cel.dc.html` |
+| W-B-112 | Estudio · Registrar daño / Cambiar cantidad / Nuevo tipo | Cantidad no válida | 16 | `RW-equipos-nuevo-tipo-cantidad-cel.dc.html` |
 | W-B-113 | Informes · El mes | Indicadores cargando | 17 | Pendiente |
 | W-B-114 | Informes · El mes | Indicadores con error | 17 | Pendiente |
 | W-B-115 | Informes · El mes · recomendaciones | Cargando / error / error al recalcular | 17 | Pendiente |
@@ -1066,8 +1219,8 @@ El texto y la ruta del código de cada estado están en `docs/design/missing-boa
 | W-B-150 | Ajustes · QR del estudio | La imagen no se pudo mostrar | 17 | Pendiente |
 | W-B-151 | Ajustes · QR del estudio | Todavía con el QR de prueba | 17 | Pendiente |
 | W-B-152 | Ajustes · QR del estudio | Imagen muy grande / fallo al subir | 17 | Pendiente |
-| W-B-153 | Estudio · Registrar retiro | Retiro mayor que el stock | 16 | Pendiente |
-| W-B-154 | Estudio · Editar miembro | Rechazos sobre la invitación y el cambio de correo | 16 | Pendiente |
+| W-B-153 | Estudio · Registrar retiro | Retiro mayor que el stock | 16 | `RW-insumos-retiro-sin-stock-cel.dc.html` |
+| W-B-154 | Estudio · Editar miembro | Rechazos sobre la invitación y el cambio de correo | 16 | `RW-personal-correo-rechazo-cel.dc.html` |
 | W-G-1 | Acceso y marco · Menú de cuenta · 420 px | Menú de cuenta como hoja inferior (por debajo de 1024 px), y «¿Cerrar sesión?» dentro de esa hoja. El tablero `marco-cuenta-420` dibuja Cambiar contraseña, no el menú | 11 | `RW-marco-cuenta-cel.dc.html` |
 | W-G-2 | Acceso y marco · Menú · 420 px (Coordinadora) | Cajón del menú con los destinos de la Coordinadora (sin Dinero). `marco-menu-420` solo dibuja a la administradora | 11 | `RW-marco-menu-coordinadora-cel.dc.html` |
 | W-G-3 | Acceso y marco · Toda página con sesión | Enlace para saltar al contenido, visible solo al llegar con el teclado (arriba a la izquierda) | 11 | `RW-marco-saltar.dc.html` |
@@ -1120,14 +1273,14 @@ El texto y la ruta del código de cada estado están en `docs/design/missing-boa
 | W-G-50 | Dinero · Gastos · Nuevo / Editar gasto · Eliminar gasto | Rechazos genéricos del servidor y sucursal borrada (aviso bajo el formulario o en el diálogo). La fila 62 no los incluye | 15 | `RW-gastos-nuevo-generico-cel.dc.html` |
 | W-G-51 | Dinero · Gastos · Editar categorías | Aviso de categoría agregada. La fila 65 solo tiene el de categoría eliminada | 15 | `RW-gastos-categoria-agregada-cel.dc.html` |
 | W-G-52 | Dinero · Gastos · Editar categorías / Nueva categoría | Nombre de más de 60 caracteres. El esquema no tiene un texto propio y el campo no limita lo que se escribe, así que sale el mensaje en inglés que zod trae por defecto (es un fallo de código, además de un estado sin dibujar). Los rechazos del servidor al agregar («Revisa los datos…», «No tienes permiso…», «No pudimos guardar…») salen en el mismo lugar | 15 | `RW-gastos-categoria-larga-cel.dc.html` |
-| W-G-53 | Estudio · Editar miembro | Diálogo para confirmar el correo nuevo de una cuenta activa (al pulsar «Guardar cambios» con otro correo) | 16 | Pendiente |
-| W-G-54 | Estudio · Nuevo miembro | Rechazo: a esa dirección ya se le envió un correo hace poco (el límite por destinataria, distinto del límite de la cuenta de la fila 74), error en línea al pie del formulario. También puede salir «Revisa los datos…», que el inventario solo tiene en Ajustes | 16 | Pendiente |
-| W-G-55 | Estudio · Editar miembro · instructora | Código personal rechazado porque ya no es instructora (otra persona le cambió el rol mientras el panel estaba abierto) | 16 | Pendiente |
-| W-G-56 | Estudio · Editar miembro · sueldo | A menos de 480 px el monto y «Desde» van uno debajo del otro (commit a448e7b31). Los tableros de sueldo son de 1440 y «Editar miembro · 420 px» no tiene la sección Sueldo | 16 | Pendiente |
-| W-G-57 | Estudio · Insumos · paneles (Nuevo / Editar / Archivar insumo, Registrar retiro / reposición) y Equipos · paneles y diálogos | Rechazos genéricos del servidor que no tienen fila ni en Estudio ni en ningún otro lugar | 16 | Pendiente |
-| W-G-58 | Estudio · Insumos · paneles y Equipos · paneles y diálogos | Otros rechazos genéricos: el inventario los tiene en Dinero o en Ajustes, pero no en Estudio (las filas 95 y 110 no los listan) | 16 | Pendiente |
-| W-G-59 | Estudio · Insumos · Stock | Fila de un insumo con 0 en stock: el enlace «Retiro» está desactivado y solo queda «Reposición» | 16 | Pendiente |
-| W-G-60 | Estudio · Equipos · tipo por cantidad abierto | Todas las piezas dañadas (0 se pueden usar): «Registrar daño» está desactivado | 16 | Pendiente |
+| W-G-53 | Estudio · Editar miembro | Diálogo para confirmar el correo nuevo de una cuenta activa (al pulsar «Guardar cambios» con otro correo) | 16 | `RW-personal-correo-cel.dc.html` |
+| W-G-54 | Estudio · Nuevo miembro | Rechazo: a esa dirección ya se le envió un correo hace poco (el límite por destinataria, distinto del límite de la cuenta de la fila 74), error en línea al pie del formulario. También puede salir «Revisa los datos…», que el inventario solo tiene en Ajustes | 16 | `RW-personal-nuevo-reciente-cel.dc.html` |
+| W-G-55 | Estudio · Editar miembro · instructora | Código personal rechazado porque ya no es instructora (otra persona le cambió el rol mientras el panel estaba abierto) | 16 | `RW-personal-codigo-rol-cel.dc.html` |
+| W-G-56 | Estudio · Editar miembro · sueldo | A menos de 480 px el monto y «Desde» van uno debajo del otro (commit a448e7b31). Los tableros de sueldo son de 1440 y «Editar miembro · 420 px» no tiene la sección Sueldo | 16 | `RW-personal-sueldo-cel.dc.html` |
+| W-G-57 | Estudio · Insumos · paneles (Nuevo / Editar / Archivar insumo, Registrar retiro / reposición) y Equipos · paneles y diálogos | Rechazos genéricos del servidor que no tienen fila ni en Estudio ni en ningún otro lugar | 16 | `RW-equipos-nuevo-tipo-rechazo-cel.dc.html` |
+| W-G-58 | Estudio · Insumos · paneles y Equipos · paneles y diálogos | Otros rechazos genéricos: el inventario los tiene en Dinero o en Ajustes, pero no en Estudio (las filas 95 y 110 no los listan) | 16 | `RW-equipos-editar-tipo-rechazo-cel.dc.html` |
+| W-G-59 | Estudio · Insumos · Stock | Fila de un insumo con 0 en stock: el enlace «Retiro» está desactivado y solo queda «Reposición» | 16 | `RW-insumos-stock-bajo-cel.dc.html` |
+| W-G-60 | Estudio · Equipos · tipo por cantidad abierto | Todas las piezas dañadas (0 se pueden usar): «Registrar daño» está desactivado | 16 | `RW-equipos-todo-danado-cel.dc.html` |
 | W-G-61 | Informes · El mes (Coordinadora) | Faltan los recuadros de dinero: el servidor no manda montos a la coordinadora y la fila de Cobrado, Devengado y Diferido no aparece. La fila 120 solo habla de los controles que faltan. | 17 | Pendiente |
 | W-G-62 | Informes · El mes · Informe del mes | Respuesta a una pregunta: debajo del formulario aparece el párrafo de la respuesta. Solo el fallo tiene fila (119). | 17 | Pendiente |
 | W-G-63 | Informes · Dinero · Reporte | Recuadro «Quedó» cuando el mes no tiene presupuesto cargado | 17 | Pendiente |
