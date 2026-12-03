@@ -22,12 +22,13 @@ import {
   Screen,
   spacing,
   surfaces,
+  useInDetailPanel,
   Text,
   TextButton,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import { Image, Pressable, StyleSheet, View } from "react-native";
 
 import { bodyScroll, CardLabel, RowCard } from "../ui/card-pieces";
@@ -54,6 +55,7 @@ const stateLabels = {
 
 export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: string } } }) {
   const navigation = useNavigation<ReviewNavigation>();
+  const inPanel = useInDetailPanel();
   const fetcher = useStaffFetcher();
   const queryClient = useQueryClient();
   const api = useMemo(() => createAdministratorApi(fetcher), [fetcher]);
@@ -227,29 +229,31 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
   }
 
   const pending = payment.state === "pending";
+  const heroTone = inPanel ? "ink" : "onDark";
   return (
     <Screen style={styles.screen}>
       {header}
       <View style={bodyScroll.clip}>
         <FormScrollView contentContainerStyle={bodyScroll.content}>
-          {/* E-D04: the amount is the screen's one 600 hero, its state at the eyebrow's end. */}
-          <EmphasisCard>
+          {/* E-D04: the amount is the screen's one 600 hero, its state at the eyebrow's end;
+              beside Pagos pendientes, whose total is the hero, it is a white card (D02T, rule 19). */}
+          <AmountHero inPanel={inPanel}>
             <View style={styles.heroTop}>
-              <Text style={styles.heroLabel} tone="onDark" variant="etiqueta">
+              <Text style={styles.heroLabel} tone={heroTone} variant="etiqueta">
                 Monto a verificar
               </Text>
-              <Text tone="onDark" variant="pastilla">
+              <Text tone={heroTone} variant="pastilla">
                 {stateLabels[payment.state]}
               </Text>
             </View>
-            <Text tone="onDark" variant="cifra-grande">
+            <Text tone={heroTone} variant="cifra-grande">
               {formatMoney(payment.amountDueCentavos)}
             </Text>
             <Text
-              tone="onDark"
+              tone={heroTone}
               variant="cuerpo"
             >{`${payment.clientName} · ${describeSale(payment)}`}</Text>
-          </EmphasisCard>
+          </AmountHero>
           <PaymentBreakdown payment={payment} />
           <IconRowGroup>
             <IconRow icon="credit" label="Transferencia" />
@@ -324,7 +328,17 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
   );
 }
 
+function AmountHero({ children, inPanel }: { children: ReactNode; inPanel: boolean }) {
+  if (!inPanel) return <EmphasisCard>{children}</EmphasisCard>;
+  return (
+    <View style={styles.amountCard} testID="review-amount-card">
+      {children}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  amountCard: { ...surfaces.card, gap: spacing.smd, padding: spacing.xlSm },
   formCard: { ...surfaces.card, gap: spacing.smLg, padding: spacing.lg },
   heroLabel: { flex: 1 },
   heroTop: { alignItems: "center", flexDirection: "row", gap: spacing.md },
