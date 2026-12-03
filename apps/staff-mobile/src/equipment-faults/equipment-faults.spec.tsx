@@ -94,6 +94,12 @@ describe("Fallas de equipos for the Coordinator", () => {
         "La instructora avisó que no se puede usar. No cuenta como disponible hasta que marques resuelta la falla.",
       ),
     ).toBeOnTheScreen();
+    // Audit SF-10 (E-H07 aviso): «Fuera de servicio» on a white card ringed in rosa 400.
+    expect(screen.getByTestId("fault-out-of-service")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#CDA697",
+      borderWidth: 1,
+    });
     expect(screen.getByText("Lo que escribió")).toBeOnTheScreen();
     expect(screen.getByText("Daniela Ortiz")).toBeOnTheScreen();
     // Audit SD-06 (E-D38 datos): each fact on its own 12/14 row, the label in

@@ -98,7 +98,7 @@ export function EquipmentFaultScreen({
       />
       <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
         {issue.outOfService ? (
-          <View style={[styles.card, styles.warning]}>
+          <View style={[styles.card, styles.warning, styles.aviso]} testID="fault-out-of-service">
             <Glyph color={colors.text} name="alert" size={20} strokeWidth={1.6} />
             <View style={styles.cardText}>
               <Text variant="titulo-fila">Fuera de servicio</Text>
@@ -161,6 +161,8 @@ export function EquipmentFaultScreen({
 }
 
 const styles = StyleSheet.create({
+  // Audit SF-10 (E-H07 aviso): a white card ringed in rosa 400, not the 50 surface.
+  aviso: { backgroundColor: colors.card, borderColor: colors.borderStrong, borderWidth: 1 },
   card: { ...surfaces.card, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
   cardText: { flex: 1, gap: spacing.xxs },
   column: { gap: spacing.sm },
