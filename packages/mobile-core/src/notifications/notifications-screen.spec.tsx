@@ -305,6 +305,14 @@ describe("NotificationsScreen", () => {
     await waitFor(() => {
       expect(screen.getByText(/Las notificaciones están desactivadas/)).toBeOnTheScreen();
     });
+    // C19b: the kit aviso (white strip, bell, compacto) with its 44 pt link inside.
+    const notice = screen.getByTestId("notifications-denied-notice");
+    expect(notice).toHaveStyle({ backgroundColor: "#FFFBFB", borderRadius: 14, paddingVertical: 10 });
+    expect(within(notice).getByTestId("glyph-bell", { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByText(/Las notificaciones están desactivadas/)).toHaveStyle({ fontSize: 14 });
+    expect(within(notice).getByRole("button", { name: "Abrir Ajustes" })).toHaveStyle({
+      minHeight: 44,
+    });
     await fireEvent.press(screen.getByRole("button", { name: "Abrir Ajustes" }));
     expect(openSettings).toHaveBeenCalled();
   });
