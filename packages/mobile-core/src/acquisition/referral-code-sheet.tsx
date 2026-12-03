@@ -124,7 +124,6 @@ export function ReferralCodeSheet({
                 busy={confirmation.busy}
                 label="Cambiar código"
                 onPress={confirmation.onConfirm}
-                size="compact"
               />
               <TextButton
                 disabled={confirmation.busy}
@@ -159,7 +158,6 @@ export function ReferralCodeSheet({
               disabled={status !== "available" && status !== "failed"}
               label="Guardar código"
               onPress={onSave}
-              size="compact"
             />
             <TextButton label="Cancelar" onPress={onDismiss} />
           </View>
@@ -192,8 +190,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderTopLeftRadius: radii.band,
     borderTopRightRadius: radii.band,
-    gap: spacing.mdLg,
-    paddingBottom: spacing.xxl,
+    gap: spacing.md,
+    paddingBottom: spacing.xxl + spacing.xxs,
     paddingHorizontal: spacing.xlSm,
     paddingTop: spacing.smLg,
   },
