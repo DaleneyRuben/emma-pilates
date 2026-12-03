@@ -13511,3 +13511,53 @@ G. **Staff details (E2–E33).** A client with no phone says «Sin teléfono»;
    on a filled disc; Mis pagos rows start with a state disc; the client file's
    contact is plain text; Horario with several branches sets the branch and
    days in one card; «Hoy» on the week card is bold.
+
+## Test 223: the apps match every redesign board (final audit)
+
+The final audit compared the HTML of every board in `design/client`,
+`design/staff` and `design/system` with the code and fixed the 274 confirmed
+differences, one commit each (`git log --grep "Audit: <ID>"`). Run both apps
+against the local API with the Test 5A fixtures on the iPhone 16 Pro, the iPad
+Pro 11, the Android phone emulator and the `Pilates_Tablet` AVD. JavaScript
+only. The owner's decisions of 2026-12-03 are unchanged: Mis reservas
+«instructora · sucursal», Mi plan from Perfil «‹ Perfil», «Rechazar» as a
+Destructivo outline button and group titles above the card.
+
+A. **Sheets.** Every bottom sheet (cancel a booking, leave the waitlist, Elige
+   otra fecha, Editar tu código, Datos de facturación, ¿Cerrar sesión?, Face ID
+   offer, notifications permission, Elige el país, Ver la app como…) has a
+   40 × 4 rosa 300 grabber, a Lora 22 title and, when it leads with an icon, a
+   56 pt rosa 100 disc with a 28 pt glyph and no border.
+B. **Notices and toasts.** Notices are white strips with radius 14 and 10/12
+   padding and an 18 pt icon; error notices are ruled rosa 200 with the
+   Destructivo alert; the sign-in notices for a closed account or a confirmed
+   email are the soft rosa 50 notice with an ink check, not a solid block; the
+   weekly classes notice sits under the day strip in Reservar; toasts set their
+   title in 14/600 and «Deshacer» as a link.
+C. **Empty and result states.** Empty lists (Mi plan without a plan, Reprogramar
+   with no options, Notificaciones, Comentarios, Para contactar, Congelamientos,
+   Horario, Fallas, Mis pagos, Buscar clienta without results) show the side
+   drawing; «Revisa tu correo», «Correo verificado», «Tu cuenta está activa» and
+   the email-change link pages put the title at the top left and a white card
+   that starts with a 56 pt rosa 100 disc; staff results («Clase cancelada»,
+   «Pago registrado», «Caja cerrada», «Gracias por avisar») use the same card.
+D. **Loading and failure.** Slow the API: each screen shows the skeleton of its
+   board (Inicio, Reservar, class detail, Mis reservas, Historial, plans, Pago,
+   Mi plan, evaluation, Perfil, Mi agenda, Hoy), never a spinner alone. Stop the
+   API: «Reintentar» is a solid button; «Algo salió mal» shows the alert disc,
+   centred, with a full-width action.
+E. **Rows and type.** Fact rows (class detail, Mi plan, Factura, Revisar pago,
+   Falla) set labels in 14/400 and values in 14/600; person rows show the amount
+   in Lora 18 with a 40 pt face and two quiet lines (phone, then email); day
+   strips show the day number in Lora 18 on 58–60 pt tiles; chips are 44 pt
+   high; state capsules («Pendiente», «Completa», «Confirmado», «Nueva») are the
+   board's pills.
+F. **Tablets.** Mi disponibilidad, Liquidación (one concept per day) and Pagar
+   sueldo's lines and QR open beside their list; Mis pagos opens its panel only
+   for an open period; Cancelar una clase opens with no panel until a class is
+   chosen and «Volver» closes it; Mis facturas fills the chosen invoice rosa
+   profundo; headers of Hoy, Cerrar caja, Registrar pago, Nueva clienta and
+   Detalle de clase run full width above the centred column.
+G. **Viewers.** The enlarged QR and receipt stand on rosa 50 in a white card
+   with an outline «Cerrar»; the full-screen PDF has a white button on the dark
+   ground.
