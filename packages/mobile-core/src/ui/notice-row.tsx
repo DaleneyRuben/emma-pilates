@@ -18,6 +18,7 @@ export function NoticeRow({
   strong = false,
   style,
   testID,
+  title,
 }: {
   /** A link under the words, inside the strip (E-F01c «Reintentar», C19b «Abrir Ajustes»). */
   action?: { label: string; onPress: () => void; testID?: string };
@@ -37,6 +38,8 @@ export function NoticeRow({
   /** Layout overrides from a board's own piece, such as C13's 44 pt `oferta`. */
   style?: StyleProp<ViewStyle>;
   testID?: string;
+  /** A bold first line over the words, in the same strip (C02j). */
+  title?: string;
 }) {
   const redGlyph = danger || (bordered && icon === "alert");
   const words = (
@@ -57,18 +60,25 @@ export function NoticeRow({
         size={bordered && icon === "alert" ? 20 : 18}
         strokeWidth={1.7}
       />
-      {action === undefined ? (
+      {action === undefined && title === undefined ? (
         words
       ) : (
         <View style={styles.words}>
+          {title === undefined ? null : (
+            <Text tone={danger ? "destructivo" : undefined} variant="compacto-600">
+              {title}
+            </Text>
+          )}
           {words}
-          <TextButton
-            label={action.label}
-            onPress={action.onPress}
-            style={styles.action}
-            testID={action.testID}
-            tone={danger ? "destructivo" : "ink"}
-          />
+          {action === undefined ? null : (
+            <TextButton
+              label={action.label}
+              onPress={action.onPress}
+              style={styles.action}
+              testID={action.testID}
+              tone={danger ? "destructivo" : "ink"}
+            />
+          )}
         </View>
       )}
     </View>
