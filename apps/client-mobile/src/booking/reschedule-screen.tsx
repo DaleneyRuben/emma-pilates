@@ -10,7 +10,6 @@ import {
   formatStartTime,
   illustrations,
   NoticeRow,
-  LoadingState,
   PrimaryButton,
   QueryFailure,
   radii,
@@ -33,6 +32,7 @@ import { ScrollView, StyleSheet, View } from "react-native";
 import { useClientFetcher } from "../client-fetcher";
 import { bookingRejectionMessage, problemCode } from "./booking-rejection-copy";
 import { DayTile } from "./booking-card";
+import { RescheduleLoading } from "./booking-loading";
 import { RescheduleOption, RescheduleOptions } from "./reschedule-option";
 import type { ConfirmedBooking } from "./session-detail-screen";
 import {
@@ -175,7 +175,7 @@ export function RescheduleScreen({
           right={
             <>
               {loading ? (
-                <LoadingState label="Cargando alternativas" />
+                <RescheduleLoading />
               ) : failed ? (
                 <QueryFailure
                   label="No pudimos cargar las clases del día."

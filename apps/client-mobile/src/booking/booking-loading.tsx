@@ -55,6 +55,16 @@ export function HistoryLoading() {
   );
 }
 
+/** C06c: the other classes' title over three rows. */
+export function RescheduleLoading() {
+  return (
+    <LoadingState label="Cargando alternativas">
+      <BoneTitle width={170} />
+      <BoneList rows={3} />
+    </LoadingState>
+  );
+}
+
 const styles = StyleSheet.create({
   titleRow: {
     alignItems: "center",

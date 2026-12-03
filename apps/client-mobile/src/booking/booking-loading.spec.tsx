@@ -5,6 +5,7 @@ import {
   BookingsLoading,
   BrowseLoading,
   HistoryLoading,
+  RescheduleLoading,
   SessionDetailLoading,
 } from "./booking-loading";
 
@@ -47,5 +48,12 @@ describe("booking loading shapes", () => {
     expect(area.getAllByTestId("skeleton-title")).toHaveLength(2);
     expect(area.getAllByTestId("skeleton-list")).toHaveLength(2);
     expect(area.getAllByTestId("skeleton-row")).toHaveLength(4);
+  });
+
+  it("C06c: draws the other classes' title over three rows", async () => {
+    const area = await loading(<RescheduleLoading />, "Cargando alternativas");
+
+    expect(area.getByTestId("skeleton-title")).toBeOnTheScreen();
+    expect(area.getAllByTestId("skeleton-row")).toHaveLength(3);
   });
 });
