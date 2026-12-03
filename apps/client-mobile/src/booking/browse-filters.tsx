@@ -6,6 +6,7 @@ import {
   Glyph,
   PickerCheck,
   radii,
+  shadows,
   spacing,
   surfaces,
   Text,
@@ -262,7 +263,10 @@ const styles = StyleSheet.create({
   branchRule: { borderTopColor: colors.hairline, borderTopWidth: 1 },
   branchSheet: { ...surfaces.card, gap: spacing.xxs, padding: spacing.lg },
   branchText: { flex: 1, gap: spacing.xxs },
+  // Kit `tira-de-dias` (audit row 25): each day a white tile with the disc
+  // shadow, so it still reads on the tablet's white list panel.
   dayChip: {
+    ...shadows.disc,
     alignItems: "center",
     backgroundColor: colors.card,
     borderRadius: radii.inset,
