@@ -141,7 +141,7 @@ export function ContactSheet({
       {href === null ? <Text variant="cuerpo">{contactMissingPhoneNote(item.phone)}</Text> : null}
       {failed ? (
         <View accessibilityRole="alert">
-          <NoticeRow message={`No pudimos marcar a ${item.name}. Inténtalo de nuevo.`} />
+          <NoticeRow bordered message={`No pudimos marcar a ${item.name}. Inténtalo de nuevo.`} />
         </View>
       ) : null}
     </ConfirmationSheet>
