@@ -140,7 +140,12 @@ describe("Administrator impersonation in the Staff app (FUT-001)", () => {
     // UX-002: the design's sheet (S24), not a native alert.
     const sheet = within(screen.getByTestId("view-as-sheet"));
     expect(sheet.getByText("¿Ver la app como Diego Rojas?")).toBeOnTheScreen();
-    expect(sheet.getByText("Durante 30 minutos verás sus clases")).toBeOnTheScreen();
+    // Audit SD-07 (E-D24): the facts on 36 pt rosa 100 discs, in cuerpo, no card.
+    expect(sheet.getByText("Durante 30 minutos verás sus clases")).toHaveStyle({ fontSize: 15 });
+    expect(sheet.getAllByTestId("sheet-fact-disc")[0]).toHaveStyle({
+      backgroundColor: "#F9E7DF",
+      height: 36,
+    });
     expect(sheet.getByText("Lo que hagas queda registrado a tu nombre")).toBeOnTheScreen();
     await fireEvent.press(sheet.getByRole("button", { name: "Cancelar" }));
     expect(screen.queryByTestId("view-as-sheet")).toBeNull();
