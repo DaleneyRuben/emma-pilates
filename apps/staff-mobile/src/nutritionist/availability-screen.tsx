@@ -12,7 +12,6 @@ import {
   OutlinedButton,
   PrimaryButton,
   QueryFailure,
-  radii,
   Screen,
   spacing,
   StateScreen,
@@ -206,23 +205,27 @@ export function AvailabilityScreen() {
                 pressed && styles.pressed,
               ]}
             >
-              {/* N05T: the chosen row's weekday on a filled rosa profundo tag, no chevron. */}
-              <View style={[styles.tag, selected && styles.tagChosen]}>
+              {/* N05T (rule 32, audit E10): the chosen row is filled rosa profundo, no chevron. */}
+              <View style={styles.tag}>
                 <Text tone={selected ? "onDark" : undefined} variant="titulo-fila">
                   {weekdayTag(block.weekday)}
                 </Text>
               </View>
               <View style={styles.body}>
-                <Text variant="titulo-fila">
+                <Text tone={selected ? "onDark" : undefined} variant="titulo-fila">
                   {`${displayTime(block.startsAtLocal)} – ${displayTime(block.endsAtLocal)}`}
                 </Text>
-                <Text variant="secundario">
+                <Text tone={selected ? "onDark" : undefined} variant="secundario">
                   {[
                     `${block.slotsPerWeek} turnos · ${bookedLabel(block.upcomingBookedCount)}`,
                     ...(severalBranches ? [`Sucursal ${block.branchName}`] : []),
                   ].join(" · ")}
                 </Text>
-                {dates === null ? null : <Text variant="secundario">{dates}</Text>}
+                {dates === null ? null : (
+                  <Text tone={selected ? "onDark" : undefined} variant="secundario">
+                    {dates}
+                  </Text>
+                )}
               </View>
               {selected ? null : <Chevron size={16} strokeWidth={1.5} tone="muted" />}
             </Pressable>
@@ -278,15 +281,9 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   screen: { paddingHorizontal: spacing.lg },
-  selected: { backgroundColor: colors.surfaceSubtle },
+  selected: { backgroundColor: colors.primary },
   split: { flex: 1, flexDirection: "row", gap: spacing.lg },
   state: { paddingTop: spacing.md },
   // FIX-089: the weekday is a word in weight, with no tinted disc behind it.
   tag: { justifyContent: "center", width: 40 },
-  tagChosen: {
-    alignItems: "center",
-    backgroundColor: colors.text,
-    borderRadius: radii.cell,
-    height: 40,
-  },
 });
