@@ -79,9 +79,11 @@ describe("Revisar pago as the board draws it", () => {
     );
 
     await waitFor(() => expect(screen.getByTestId("review-state")).toBeOnTheScreen());
+    // E-D04 (audit SC-07): the etiqueta is a rounded rectangle, 8 pt radius.
     expect(screen.getByTestId("review-state")).toHaveStyle({
       backgroundColor: "#FFFBFB",
-      borderRadius: 999,
+      borderRadius: 8,
+      minHeight: 24,
     });
     expect(
       within(screen.getByTestId("review-facts")).getAllByTestId("plain-row-disc").length,

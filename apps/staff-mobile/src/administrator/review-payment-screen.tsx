@@ -22,6 +22,7 @@ import {
   radii,
   Screen,
   spacing,
+  StatePill,
   surfaces,
   useInDetailPanel,
   Text,
@@ -264,13 +265,14 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
               <Text style={styles.heroLabel} tone={heroTone} variant="etiqueta">
                 Monto a verificar
               </Text>
-              {/* Board E-D04 (audit E20): the state on a white capsule, ruled on a white card. */}
-              <View
-                style={[styles.statePill, inPanel && styles.statePillOnCard]}
+              {/* Board E-D04 (audits E20, SC-07): the state on the white label, ruled on a white card. */}
+              <StatePill
+                style={inPanel && styles.statePillOnCard}
                 testID="review-state"
+                tone="white"
               >
-                <Text variant="pastilla">{stateLabels[payment.state]}</Text>
-              </View>
+                {stateLabels[payment.state]}
+              </StatePill>
             </View>
             <Text tone={heroTone} variant="cifra-grande">
               {formatMoney(payment.amountDueCentavos)}
@@ -371,14 +373,7 @@ function AmountHero({ children, inPanel }: { children: ReactNode; inPanel: boole
 
 const styles = StyleSheet.create({
   amountCard: { ...surfaces.card, gap: spacing.smd, padding: spacing.xlSm },
-  statePill: {
-    backgroundColor: colors.card,
-    borderRadius: radii.pill,
-    justifyContent: "center",
-    minHeight: 24,
-    paddingHorizontal: spacing.sm,
-  },
-  // On the white card a rosa 200 rule draws the capsule (small text never sits on 100).
+  // On the white card a rosa 200 rule draws the label (small text never sits on 100).
   statePillOnCard: { borderColor: colors.borderSoft, borderWidth: 1 },
   formCard: { ...surfaces.card, gap: spacing.smLg, padding: spacing.lg },
   heroLabel: { flex: 1 },
