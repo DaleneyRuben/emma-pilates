@@ -90,9 +90,11 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
   const wide = useWideScreen();
   // Audit (rule 1): «‹ Reservar» or «‹ Mis reservas», by where the class opened from.
   const backLabel = useBackLabel();
+  // C04: on the phone the hero stands 8 pt under the back control (6 + the
+  // scroll's 2 pt top room), as the column's other blocks do.
   const screenProps = inPanel
     ? { edges: [] as const, style: [styles.screen, styles.panelScreen] }
-    : { style: styles.screen };
+    : { style: [styles.screen, !wide && styles.screenPhone], testID: "session-detail-screen" };
 
   // Until the class is known the header says «Clase»; then C4 A's block names
   // it, so the header is only the arrow (FIX-089: never the screen before).
@@ -408,6 +410,7 @@ const styles = StyleSheet.create({
   contentWide: { gap: spacing.md },
   panelScreen: { gap: spacing.md, padding: spacing.xl, paddingBottom: 0 },
   screen: { gap: spacing.md, paddingBottom: 0 },
+  screenPhone: { gap: spacing.smd },
   status: { paddingVertical: spacing.sm, textAlign: "center" },
   statusTall: { paddingVertical: spacing.md },
 });

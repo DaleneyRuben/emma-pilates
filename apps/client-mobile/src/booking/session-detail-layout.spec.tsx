@@ -46,6 +46,12 @@ describe("Client Session detail layout", () => {
     expect(
       StyleSheet.flatten(screen.getByTestId("session-detail-scroll").props.contentContainerStyle),
     ).toMatchObject({ gap: 8 });
+    // C04's 7 pt gap also stands between the back control and the hero: the
+    // screen's 6 and the scroll's 2 pt top room make 8, not 12 + 2.
+    expect(screen.getByTestId("session-detail-screen")).toHaveStyle({ gap: 6 });
+    expect(
+      StyleSheet.flatten(screen.getByTestId("session-detail-scroll").props.contentContainerStyle),
+    ).toMatchObject({ paddingTop: 2 });
   });
 
   it("lists the Trainer, the Branch, the free places and the free-cancellation limit", async () => {
