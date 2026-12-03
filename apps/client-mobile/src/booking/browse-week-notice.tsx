@@ -49,7 +49,7 @@ export function WeekNotice({
   today,
 }: {
   classesLeft: number | null | undefined;
-  /** 03T: a white 40 pt pill beside the Branch's, as the tablet band draws it. */
+  /** 03T: a white pill padded 10/16 beside the Branch's, as the tablet band draws it. */
   pill?: boolean;
   selectedDate: string;
   today: string;
@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
     flexDirection: "row",
     gap: spacing.sm,
-    minHeight: 40,
-    paddingHorizontal: spacing.mdLg,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.smLg,
   },
 });
