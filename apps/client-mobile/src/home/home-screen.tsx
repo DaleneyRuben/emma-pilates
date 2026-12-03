@@ -33,7 +33,7 @@ import {
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useEffect, useRef } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { approvedFreeze } from "../booking/frozen-day";
 import { useClientFetcher } from "../client-fetcher";
 import { usePaymentStanding } from "../payments/payment-standing";
@@ -89,6 +89,7 @@ export function HomeScreen() {
   const { pending: paymentPending, standing } = usePaymentStanding(fetcher);
   const resendReceipt = useResendReceipt();
   const wide = useWideScreen();
+  const { width: windowWidth } = useWindowDimensions();
   const queryKeys = [
     getGetCurrentClientProfileQueryKey(),
     getGetCurrentClientSubscriptionQueryKey(),
@@ -251,11 +252,14 @@ export function HomeScreen() {
   // the promotion, then «Tus próximas clases» beside the shortcuts.
   const pairedOnTablet =
     wide && nextClass !== undefined && hasActivePlan && view.subscription?.guestPass === undefined;
+  // Board 02T Android (800 pt, audit row 31): one 720 column where only the
+  // next class and the plan pair up; the iPad (834 pt and up) keeps two columns.
+  const narrowPair = pairedOnTablet && windowWidth < narrowTabletWidth;
 
   const shortcutsBlock = (
     <ShortcutSection>
       {hasActivePlan ? (
-        <ShortcutTiles stacked={pairedOnTablet}>
+        <ShortcutTiles stacked={pairedOnTablet && !narrowPair}>
           <ShortcutTile {...evaluationTile} />
           <ShortcutTile {...referralTile} />
         </ShortcutTiles>
@@ -317,7 +321,18 @@ export function HomeScreen() {
               onOpen={() => navigation.navigate("Subscription")}
             />
           )}
-          {pairedOnTablet ? (
+          {narrowPair ? (
+            <>
+              <TabletColumns left={nextClassBlock} right={planBlock} testID="home-pair" />
+              {bookBlock}
+              {promotionsBlock}
+              <HomeUpcomingList
+                bookings={bookings.data?.status === 200 ? bookings.data.data : []}
+                onOpen={() => navigation.navigate("Bookings")}
+              />
+              {shortcutsBlock}
+            </>
+          ) : pairedOnTablet ? (
             <>
               <TabletColumns
                 left={nextClassBlock}
@@ -363,6 +378,9 @@ export function HomeScreen() {
     </Screen>
   );
 }
+
+/** Under this width a tablet's Inicio is the 02T Android board's single column. */
+const narrowTabletWidth = 820;
 
 const styles = StyleSheet.create({
   // On a tablet the blocks line up with the carousel, which starts at the left edge.

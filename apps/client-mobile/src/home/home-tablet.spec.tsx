@@ -152,6 +152,22 @@ describe("Client Inicio on a tablet (02T)", () => {
     ]);
   });
 
+  // Board 02T Android (800 pt, audit row 31): one column where only the next
+  // class and the Plan pair up; the button, the next classes and the shortcuts
+  // follow one under another, the tiles side by side.
+  it("pairs only the next class and the Plan on an 800 pt Android tablet", async () => {
+    useWidth(800);
+    const screen = await openHome([booking]);
+
+    await waitFor(() => expect(screen.getByTestId("home-next-class")).toBeOnTheScreen());
+    const pair = within(screen.getByTestId("home-pair"));
+    expect(pair.getByTestId("home-next-class")).toBeOnTheScreen();
+    expect(pair.getByTestId("home-plan-card")).toBeOnTheScreen();
+    expect(pair.queryByRole("button", { name: "Reservar otra clase" })).toBeNull();
+    expect(screen.getAllByTestId(/^home-pair$/)).toHaveLength(1);
+    expect(screen.getByTestId("shortcut-tiles")).toHaveStyle({ flexDirection: "row" });
+  });
+
   // Redesign C02p: the strip's cards keep their 306 pt on a tablet too.
   it("keeps the promotion strip's 306 pt cards at 768 pt", async () => {
     useWidth(768);
