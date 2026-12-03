@@ -85,13 +85,86 @@ describe("StateScreen", () => {
     const screen = await render(
       <>
         <StateScreen icon="bell" layout="inList" testID="bare" title="Sin avisos" />
-        <StateScreen icon="card" layout="card" testID="card" title="Sin plan activo" />
+        <StateScreen icon="card" layout="ground" testID="ground" title="Sin plan activo" />
       </>,
     );
 
     const bare = StyleSheet.flatten(screen.getByTestId("bare").props.style);
     expect(bare).not.toHaveProperty("flex");
-    expect(screen.getByTestId("card")).toHaveStyle({ paddingHorizontal: 8, paddingVertical: 24 });
+    const ground = StyleSheet.flatten(screen.getByTestId("ground").props.style);
+    expect(ground).toMatchObject({ paddingHorizontal: 8, paddingVertical: 24 });
+    expect(ground).not.toHaveProperty("backgroundColor");
+  });
+
+  it("draws the kit's white tarjeta around the block in the card layout (S21)", async () => {
+    const screen = await render(
+      <StateScreen icon="card" layout="card" testID="card" title="Sin plan activo" />,
+    );
+
+    expect(screen.getByTestId("card")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#F9E7DF",
+      borderRadius: 20,
+      borderWidth: 1,
+      paddingBottom: 8,
+      paddingHorizontal: 16,
+    });
+    expect(screen.getByText("Sin plan activo").parent).toHaveStyle({ paddingVertical: 24 });
+  });
+
+  it("draws a result in the kit's resultado card on a rosa 100 disc", async () => {
+    const screen = await render(
+      <StateScreen discSize={56} icon="check" layout="result" testID="result" title="Listo" />,
+    );
+
+    expect(screen.getByTestId("result")).toHaveStyle({
+      alignItems: "center",
+      backgroundColor: "#FFFBFB",
+      borderRadius: 20,
+      borderWidth: 1,
+      gap: 10,
+      paddingBottom: 20,
+      paddingHorizontal: 18,
+      paddingTop: 24,
+    });
+    const disc = StyleSheet.flatten(screen.getByTestId("state-screen-disc", hidden).props.style);
+    expect(disc).toMatchObject({ backgroundColor: "#F9E7DF", borderRadius: 28, height: 56 });
+    expect(disc).not.toHaveProperty("boxShadow");
+    expect(screen.getByText("Listo")).toHaveStyle(textVariants["titulo-bloque"]);
+  });
+
+  it("keeps the result disc at 64 pt unless told otherwise", async () => {
+    const screen = await render(<StateScreen icon="check" layout="result" title="Listo" />);
+
+    expect(screen.getByTestId("state-screen-disc", hidden)).toHaveStyle({ height: 64, width: 64 });
+  });
+
+  it("draws a tablet panel's prompt with a rosa 50 disc and a titulo-fila title", async () => {
+    const screen = await render(
+      <StateScreen icon="calendar" layout="prompt" testID="prompt" title="Elige una clase" />,
+    );
+
+    expect(screen.getByTestId("prompt")).toHaveStyle({
+      gap: 12,
+      paddingHorizontal: 0,
+      paddingVertical: 0,
+    });
+    const disc = StyleSheet.flatten(screen.getByTestId("state-screen-disc", hidden).props.style);
+    expect(disc).toMatchObject({ backgroundColor: "#FEF6F2", borderColor: "#E7CCBF", height: 64 });
+    expect(disc).not.toHaveProperty("boxShadow");
+    expect(screen.getByText("Elige una clase")).toHaveStyle(textVariants["titulo-fila"]);
+  });
+
+  it("draws the drawing in a smaller disc when a board asks for it", async () => {
+    const screen = await render(
+      <StateScreen figureSize={104} illustration={1} title="Sin pedidos" />,
+    );
+
+    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({
+      borderRadius: 52,
+      height: 104,
+      width: 104,
+    });
   });
 
   it("draws an empty state's drawing in a 148 pt white disc in place of the glyph", async () => {

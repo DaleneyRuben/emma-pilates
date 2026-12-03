@@ -5,25 +5,32 @@ import { Glyph, type GlyphName } from "./glyph";
 import { PrimaryButton } from "./primary-button";
 import { TextButton } from "./text-button";
 import { Text } from "./text";
-import { colors, shadows, spacing } from "./tokens";
+import { colors, rosa, shadows, spacing, surfaces } from "./tokens";
 
 type Action = { label: string; onPress: () => void; testID?: string };
 
 export type StateScreenProps = {
   /** Extra content under the note, such as a details group or a custom action. */
   children?: ReactNode;
+  /** A result's disc: 56 pt (kit `resultado` on most boards) or 64 pt. */
+  discSize?: 56 | 64;
   icon?: GlyphName;
   /**
    * An empty state's pilates drawing (rule 24), in a 148 pt white disc in
    * place of the glyph. The board of each screen names the figure.
    */
   illustration?: number;
+  /** The drawing's disc: 148 pt, or the boards' smaller 104 and 112 pt figures. */
+  figureSize?: 104 | 112 | 148;
   /**
-   * Every layout stands on the ground (redesign). `centred` (the default)
-   * fills the space under the header and keeps the block at its top;
-   * `inList` and `card` place it in the flow of a list.
+   * `centred` (the default) fills the space under the header and keeps the
+   * block at its top; `ground` and `inList` place it in the flow of a list.
+   * `card` draws the kit's white `tarjeta` around the block; `result` is the
+   * kit's `resultado` card with a rosa 100 disc; `prompt` is a tablet panel's
+   * «nothing chosen» block (in the panel's card) with a rosa 50 disc and a
+   * `titulo-fila` title.
    */
-  layout?: "card" | "centred" | "inList";
+  layout?: "card" | "centred" | "ground" | "inList" | "prompt" | "result";
   /** One note; keep it to two lines of copy. */
   note?: string;
   primaryAction?: Action;
@@ -46,6 +53,8 @@ export type StateScreenProps = {
  */
 export function StateScreen({
   children,
+  discSize = 64,
+  figureSize = 148,
   icon,
   illustration,
   layout = "centred",
@@ -57,18 +66,24 @@ export function StateScreen({
   title,
 }: StateScreenProps) {
   const hasActions = primaryAction !== undefined || textAction !== undefined;
+  const wrapped = layout === "card" || layout === "centred";
   const block = (
     <View
-      style={[styles.block, layout === "inList" && styles.inList]}
-      testID={layout === "centred" ? undefined : testID}
+      style={[
+        styles.block,
+        layout === "inList" && styles.inList,
+        layout === "result" && styles.result,
+        layout === "prompt" && styles.prompt,
+      ]}
+      testID={wrapped ? undefined : testID}
     >
       {illustration === undefined ? null : (
-        <View style={styles.figure} testID={`${testIDPrefix}-illustration`}>
-          <Image source={illustration} style={styles.figureImage} />
+        <View style={figureStyle(figureSize)} testID={`${testIDPrefix}-illustration`}>
+          <Image source={illustration} style={figureImageStyle(figureSize)} />
         </View>
       )}
       {icon === undefined || illustration !== undefined ? null : (
-        <View style={styles.disc} testID={`${testIDPrefix}-disc`}>
+        <View style={discStyle(layout, discSize)} testID={`${testIDPrefix}-disc`}>
           <Glyph
             color={colors.text}
             name={icon}
@@ -78,7 +93,11 @@ export function StateScreen({
           />
         </View>
       )}
-      <Text accessibilityRole="header" style={styles.centredText} variant="titulo-bloque">
+      <Text
+        accessibilityRole="header"
+        style={styles.centredText}
+        variant={layout === "prompt" ? "titulo-fila" : "titulo-bloque"}
+      >
         {title}
       </Text>
       {note === undefined ? null : (
@@ -95,6 +114,13 @@ export function StateScreen({
       ) : null}
     </View>
   );
+  if (layout === "card") {
+    return (
+      <View style={styles.card} testID={testID}>
+        {block}
+      </View>
+    );
+  }
   if (layout !== "centred") return block;
   // The full-screen state keeps its card at the top of the space it fills.
   return (
@@ -102,6 +128,22 @@ export function StateScreen({
       {block}
     </View>
   );
+}
+
+function discStyle(layout: StateScreenProps["layout"], size: 56 | 64) {
+  const look =
+    layout === "result" ? styles.resultDisc : layout === "prompt" ? styles.promptDisc : styles.disc;
+  return [styles.discBox, look, { borderRadius: size / 2, height: size, width: size }];
+}
+
+function figureStyle(size: 104 | 112 | 148) {
+  return [styles.figure, { borderRadius: size / 2, height: size, width: size }];
+}
+
+// The drawing is a little wider than its disc (150 in 148, 108 in 104, 116 in 112).
+function figureImageStyle(size: 104 | 112 | 148) {
+  const width = size === 148 ? 150 : size + 4;
+  return [styles.figureImage, { height: Math.round((width * 383) / 560), width }];
 }
 
 // Redesign (kit `states.cjs`): the state stands on the ground, centred, with
@@ -115,27 +157,32 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xl,
   },
+  // Kit `tarjeta` around the empty block (S21, boards E-I04, C12a: 0 16 8).
+  card: { ...surfaces.card, paddingBottom: spacing.sm, paddingHorizontal: spacing.lg },
   centred: { flex: 1 },
   centredText: { textAlign: "center" },
-  disc: {
-    ...shadows.card,
-    alignItems: "center",
-    backgroundColor: colors.card,
-    borderRadius: 32,
-    height: 64,
-    justifyContent: "center",
-    width: 64,
-  },
+  disc: { ...shadows.card, backgroundColor: colors.card },
+  discBox: { alignItems: "center", justifyContent: "center" },
   figure: {
     ...shadows.card,
     alignItems: "center",
     backgroundColor: colors.card,
-    borderRadius: 74,
-    height: 148,
     justifyContent: "center",
     overflow: "hidden",
-    width: 148,
   },
-  figureImage: { height: 103, resizeMode: "contain", width: 150 },
+  figureImage: { resizeMode: "contain" },
   inList: { alignSelf: "stretch" },
+  // A tablet panel's «nothing chosen» prompt (03Tc, 17Tn, E-C01T): gap 12, set
+  // in the panel's own white card, which keeps the 28/24 padding.
+  prompt: { alignSelf: "stretch", gap: spacing.md, paddingHorizontal: 0, paddingVertical: 0 },
+  promptDisc: { backgroundColor: rosa[50], borderColor: rosa[200], borderWidth: 1 },
+  // Kit `resultado` (C24b, C25b, E-D15, E-P06): a white card, 24/18/20, gap 10.
+  result: {
+    ...surfaces.card,
+    alignSelf: "stretch",
+    paddingBottom: spacing.xlSm,
+    paddingHorizontal: spacing.lgXl,
+    paddingTop: spacing.xl,
+  },
+  resultDisc: { backgroundColor: rosa[100] },
 });

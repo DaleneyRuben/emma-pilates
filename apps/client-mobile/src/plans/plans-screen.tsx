@@ -201,7 +201,7 @@ export function PlansScreen({ route }: { route?: { params?: PlansParams } }) {
       ) : plans.data.data.length === 0 ? (
         <StateScreen
           illustration={illustrations.side}
-          layout="card"
+          layout="ground"
           title="Por ahora no hay planes disponibles."
         />
       ) : (

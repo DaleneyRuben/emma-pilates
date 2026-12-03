@@ -187,6 +187,7 @@ export function TrainerRosterScreen({
             icon="calendar"
             message="No hay reservas para esta clase."
             title="Sin reservas"
+            variant="card"
           />
         ) : (
           <RowCard label={embedded ? title : undefined} testID="roster-list">

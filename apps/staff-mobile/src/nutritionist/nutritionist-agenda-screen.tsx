@@ -130,7 +130,7 @@ export function NutritionistAgendaScreen() {
         {next === undefined ? (
           <StateScreen
             icon="calendar"
-            layout="inList"
+            layout="card"
             note="Revisa tu disponibilidad para que las clientas puedan reservar."
             primaryAction={{
               label: "Ver mi disponibilidad",

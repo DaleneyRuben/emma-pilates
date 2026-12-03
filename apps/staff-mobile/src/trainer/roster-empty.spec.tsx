@@ -70,6 +70,8 @@ describe("Trainer roster empty state (UX-009)", () => {
       fontSize: 15,
     });
     expect(screen.getByTestId("empty-state-icon-calendar", hidden)).toHaveProp("stroke", "#93615D");
+    // Board E-I09: the empty block sits in the kit's white tarjeta.
+    expect(screen.getByText("Sin reservas").parent?.parent).toHaveStyle({ backgroundColor: "#FFFBFB", borderColor: "#F9E7DF", borderRadius: 20 });
     expect(screen.getByRole("button", { name: "Guardar asistencia" })).toHaveProp(
       "accessibilityState",
       { busy: false, disabled: true },

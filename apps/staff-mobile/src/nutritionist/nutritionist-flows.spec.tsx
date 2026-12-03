@@ -99,6 +99,8 @@ describe("Nutritionist agenda and availability", () => {
     await waitFor(() => {
       expect(screen.getByText("No tienes evaluaciones")).toBeOnTheScreen();
     });
+    // Board E-N04: the empty block sits in the kit's white tarjeta.
+    expect(screen.getByText("No tienes evaluaciones").parent?.parent).toHaveStyle({ backgroundColor: "#FFFBFB", borderColor: "#F9E7DF", borderRadius: 20 });
     expect(
       screen.getByText("Revisa tu disponibilidad para que las clientas puedan reservar."),
     ).toBeOnTheScreen();
@@ -168,6 +170,8 @@ describe("Nutritionist agenda and availability", () => {
 
     await waitFor(() => {
       expect(screen.getByText("Aún no publicaste horarios")).toBeOnTheScreen();
+      // Board E-N06: the empty block sits in the kit's white tarjeta.
+      expect(screen.getByText("Aún no publicaste horarios").parent?.parent).toHaveStyle({ backgroundColor: "#FFFBFB", borderColor: "#F9E7DF", borderRadius: 20 });
     });
     expect(
       screen.getByText("Publica un rango y las clientas podrán reservar su evaluación."),

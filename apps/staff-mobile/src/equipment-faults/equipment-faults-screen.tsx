@@ -155,6 +155,7 @@ export function EquipmentFaultsScreen({
             icon="check"
             message={`Todo el equipo de ${branch.name} se puede usar. Si una instructora reporta una falla, te avisamos y aparece aquí.`}
             title="No hay fallas abiertas"
+            variant="card"
           />
         ) : null
       ) : (

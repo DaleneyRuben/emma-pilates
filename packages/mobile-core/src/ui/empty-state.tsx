@@ -16,8 +16,11 @@ export type EmptyStateProps =
       /** The glyph alone, without its disc (FIX-082). */
       plainIcon?: boolean;
       title: string;
-      /** `framed` stands in a list on Lino; `panel` is the bare tablet panel. */
-      variant?: "framed" | "panel";
+      /**
+       * `framed` stands in a list on the ground; `card` draws the kit's white
+       * `tarjeta` around it; `panel` is a tablet panel's «nothing chosen» card.
+       */
+      variant?: "card" | "framed" | "panel";
     }
   | {
       /** The action under the note, such as S21's «Reservar una clase». */
@@ -31,7 +34,7 @@ export type EmptyStateProps =
       variant: "plain";
     };
 
-const layouts = { framed: "card", panel: "inList", plain: "centred" } as const;
+const layouts = { card: "card", framed: "ground", panel: "prompt", plain: "centred" } as const;
 
 /** An empty state drawn as v2's state block (follow-up 225 §6, `StateScreen`). */
 export function EmptyState(props: EmptyStateProps) {

@@ -178,6 +178,8 @@ describe("Fallas de equipos for the Coordinator", () => {
 
     expect(screen.getByRole("tab", { name: "Abiertas · 0" })).toBeOnTheScreen();
     expect(await screen.findByText("No hay fallas abiertas")).toBeOnTheScreen();
+    // Board E-H11: the empty block sits in the kit's white tarjeta.
+    expect(screen.getByText("No hay fallas abiertas").parent?.parent).toHaveStyle({ backgroundColor: "#FFFBFB", borderColor: "#F9E7DF", borderRadius: 20 });
     expect(
       screen.getByText(
         "Todo el equipo de Centro se puede usar. Si una instructora reporta una falla, te avisamos y aparece aquí.",
