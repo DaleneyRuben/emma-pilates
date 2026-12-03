@@ -1,7 +1,7 @@
 import type { FreezeReviewDto } from "@pilates/api-contracts";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
-import { StyleSheet } from "react-native";
+import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { Dimensions, StyleSheet } from "react-native";
 
 import App from "../../App";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
@@ -136,5 +136,36 @@ describe("freezes list", () => {
 
     await waitFor(() => expect(screen.getByText("Por revisar · 1")).toBeOnTheScreen());
     expect(screen.queryByText("Decididas")).toBeNull();
+  });
+
+  // Audit E1 (decision 7, D07T): on a tablet the chosen request stands
+  // beside the list, filled; a tap on a decided one shows it instead.
+  it("shows the first request beside the list on a tablet", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
+    const screen = await openFreezes(
+      [requestedFreeze],
+      [approvedFreeze],
+      "Congelamientos, 1, Por revisar",
+    );
+
+    const detail = () => within(screen.getByTestId("list-detail-detail"));
+    await waitFor(() =>
+      expect(detail().getByRole("header", { name: "Revisar congelamiento" })).toBeOnTheScreen(),
+    );
+    expect(detail().getByRole("button", { name: "Aprobar" })).toBeOnTheScreen();
+    expect(detail().queryByRole("button", { name: /^Volver/ })).toBeNull();
+    expect(
+      screen.getByRole("button", {
+        name: `Revisar congelamiento de ${requestedFreeze.clientName}`,
+      }),
+    ).toHaveStyle({ backgroundColor: "#93615D" });
+
+    await fireEvent.press(
+      screen.getByRole("button", { name: `Ver congelamiento de ${approvedFreeze.clientName}` }),
+    );
+    await waitFor(() => expect(detail().queryByRole("button", { name: "Aprobar" })).toBeNull());
+    jest.restoreAllMocks();
   });
 });

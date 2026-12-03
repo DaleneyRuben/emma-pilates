@@ -1,5 +1,5 @@
 import type { FreezeReviewDto } from "@pilates/api-contracts";
-import { Chevron, ClientFace, spacing, Text } from "@pilates/mobile-core";
+import { Chevron, ClientFace, colors, spacing, Text } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
@@ -16,12 +16,16 @@ export function FreezeRow({
   freeze,
   note,
   onPress,
+  selected = false,
 }: {
   accessibilityLabel: string;
   freeze: FreezeReviewDto;
   note: string;
   onPress: () => void;
+  /** Rule 32: the request open beside the list is filled rosa profundo. */
+  selected?: boolean;
 }) {
+  const tone = selected ? "onDark" : "ink";
   const fetcher = useStaffFetcher();
   const period = `${freezeRange(freeze.startsOn, freeze.endsOn)} · ${freezeDays(freeze.startsOn, freeze.endsOn)}`;
   return (
@@ -29,18 +33,23 @@ export function FreezeRow({
       accessibilityHint={`${period} · ${note}`}
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
+      accessibilityState={selected ? { selected } : undefined}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.row, selected && styles.selected, pressed && styles.pressed]}
     >
       <ClientFace fetcher={fetcher} name={freeze.clientName} photo={freeze.clientPhoto} size={36} />
       <View style={styles.body}>
-        <Text variant="titulo-fila">{freeze.clientName}</Text>
-        <Text variant="secundario">{period}</Text>
-        <Text ellipsizeMode="tail" numberOfLines={2} variant="secundario">
+        <Text tone={tone} variant="titulo-fila">
+          {freeze.clientName}
+        </Text>
+        <Text tone={tone} variant="secundario">
+          {period}
+        </Text>
+        <Text ellipsizeMode="tail" numberOfLines={2} tone={tone} variant="secundario">
           {note}
         </Text>
       </View>
-      <Chevron size={16} strokeWidth={1.5} tone="muted" />
+      {selected ? null : <Chevron size={16} strokeWidth={1.5} tone="muted" />}
     </Pressable>
   );
 }
@@ -48,6 +57,7 @@ export function FreezeRow({
 const styles = StyleSheet.create({
   body: { flex: 1, gap: spacing.xxs },
   pressed: { opacity: 0.7 },
+  selected: { backgroundColor: colors.primary },
   row: {
     alignItems: "center",
     flexDirection: "row",
