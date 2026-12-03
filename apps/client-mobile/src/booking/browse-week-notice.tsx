@@ -2,9 +2,9 @@ import {
   addCivilDays,
   colors,
   Glyph,
+  NoticeRow,
   radii,
   spacing,
-  surfaces,
   Text,
   weeklyClassesLeftLine,
 } from "@pilates/mobile-core";
@@ -39,8 +39,8 @@ export function weekNoticeLine(
 
 /**
  * Reservar option A (FIX-082, design audit 2026-11-18): the weekly cap said
- * once above the days instead of under every class, on a white card inside
- * the band (C03, C03f).
+ * once instead of under every class; on a phone the kit's white aviso strip
+ * under the days (C03, C03f), on a tablet a pill in the band (03T).
  */
 export function WeekNotice({
   classesLeft,
@@ -56,18 +56,18 @@ export function WeekNotice({
 }) {
   const line = weekNoticeLine(classesLeft, selectedDate, today);
   if (line === null) return null;
+  if (!pill) {
+    return <NoticeRow icon="calendar" message={line} strong testID="browse-week-notice" />;
+  }
   return (
-    <View style={pill ? styles.pill : styles.notice} testID="browse-week-notice">
-      <Glyph color={colors.textMuted} name="calendar" size={pill ? 16 : 18} strokeWidth={1.5} />
-      <Text style={pill ? undefined : styles.line} variant={pill ? "compacto-600" : "titulo-fila"}>
-        {line}
-      </Text>
+    <View style={styles.pill} testID="browse-week-notice">
+      <Glyph color={colors.textMuted} name="calendar" size={18} strokeWidth={1.5} />
+      <Text variant="compacto-600">{line}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  line: { flex: 1 },
   pill: {
     alignItems: "center",
     alignSelf: "flex-start",
@@ -77,13 +77,5 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     minHeight: 40,
     paddingHorizontal: spacing.mdLg,
-  },
-  notice: {
-    ...surfaces.card,
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.smLg,
-    paddingHorizontal: spacing.mdLg,
-    paddingVertical: spacing.md,
   },
 });

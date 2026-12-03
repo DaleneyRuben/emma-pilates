@@ -38,7 +38,7 @@ export function BrowseSessionsScreen() {
 
   return (
     <Screen style={styles.screen}>
-      {/* C03: the band holds the Branch, the week's notice and the days. */}
+      {/* C03: the band holds the Branch, the days and the week's notice. */}
       <ScreenHeader testID="browse-header" title="Reservar">
         {state.selectedBranch ? (
           <BranchLine
@@ -48,12 +48,13 @@ export function BrowseSessionsScreen() {
             open={state.choosingBranch}
           />
         ) : null}
+        <BrowseDays state={state} />
+        {/* C03, C03f: the week's notice under the days (and the freeze legend). */}
         <WeekNotice
           classesLeft={state.classesLeft}
           selectedDate={state.selectedDate}
           today={state.today}
         />
-        <BrowseDays state={state} />
       </ScreenHeader>
       <BrowseBranchSheet state={state} />
       <BrowseTypes state={state} />
