@@ -2,7 +2,7 @@
 
 Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpeta: `design/web/`.
 
-## Tableros (400 de 580 redibujados)
+## Tableros (640 de 773 redibujados)
 
 | Tablero | Título | Lote | Estado |
 |---|---|---|---|
@@ -98,9 +98,18 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `RW-ajustes-tipos-420.dc.html` | Ajustes · Tipos de clase · 420 px | 17 | Pendiente |
 | `RW-ajustes-tipos-vacio.dc.html` | Ajustes · Tipos de clase · sin resultados | 17 | Pendiente |
 | `RW-ajustes-tipos.dc.html` | Ajustes · Tipos de clase | 17 | Pendiente |
-| `RW-caja-420.dc.html` | Dinero · Caja · 420 px | 15 | Pendiente |
-| `RW-caja-vacia.dc.html` | Dinero · Caja · mes sin ventas | 15 | Pendiente |
-| `RW-caja.dc.html` | Dinero · Caja | 15 | Pendiente |
+| `RW-caja-ajustada-cel.dc.html` | Caja · día con ventas anuladas y ajustado después del cierre · celular | 15 | Redibujado |
+| `RW-caja-ajustada.dc.html` | Caja · día con ventas anuladas y ajustado después del cierre · laptop | 15 | Redibujado |
+| `RW-caja-cargando-cel.dc.html` | Caja · cargando · celular | 15 | Redibujado |
+| `RW-caja-cargando.dc.html` | Caja · cargando · laptop | 15 | Redibujado |
+| `RW-caja-cel.dc.html` | Caja · mes con un día sin cierre · celular | 15 | Redibujado |
+| `RW-caja-error-cel.dc.html` | Caja · error al cargar · celular | 15 | Redibujado |
+| `RW-caja-error.dc.html` | Caja · error al cargar · laptop | 15 | Redibujado |
+| `RW-caja-sin-sucursales-cel.dc.html` | Caja · sin sucursales activas · celular | 15 | Redibujado |
+| `RW-caja-sin-sucursales.dc.html` | Caja · sin sucursales activas · laptop | 15 | Redibujado |
+| `RW-caja-vacia-cel.dc.html` | Caja · mes sin ventas · celular | 15 | Redibujado |
+| `RW-caja-vacia.dc.html` | Caja · mes sin ventas · laptop | 15 | Redibujado |
+| `RW-caja.dc.html` | Caja · mes con un día sin cierre · laptop | 15 | Redibujado |
 | `RW-campana-cel.dc.html` | Promociones · clases de campaña · lista · celular | 14 | Redibujado |
 | `RW-campana-clases-fuera-cel.dc.html` | Promociones · clases de campaña · nueva · 5 clases · celular | 14 | Redibujado |
 | `RW-campana-clases-fuera.dc.html` | Promociones · clases de campaña · nueva · 5 clases · laptop | 14 | Redibujado |
@@ -213,17 +222,60 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `RW-equipos-resueltas.dc.html` | Estudio · Fallas resueltas · ninguna | 16 | Pendiente |
 | `RW-equipos-vacio.dc.html` | Estudio · Equipos · sin tipos | 16 | Pendiente |
 | `RW-equipos.dc.html` | Estudio · Equipos | 16 | Pendiente |
-| `RW-gastos-420.dc.html` | Dinero · Gastos · 420 px | 15 | Pendiente |
-| `RW-gastos-borrados.dc.html` | Dinero · Gastos borrados del mes | 15 | Pendiente |
-| `RW-gastos-categoria-eliminar.dc.html` | Dinero · Eliminar categoría | 15 | Pendiente |
-| `RW-gastos-categorias.dc.html` | Dinero · Editar categorías | 15 | Pendiente |
-| `RW-gastos-editar.dc.html` | Dinero · Editar gasto | 15 | Pendiente |
-| `RW-gastos-eliminar.dc.html` | Dinero · Eliminar gasto | 15 | Pendiente |
-| `RW-gastos-lista.dc.html` | Dinero · Gastos · con gastos del mes | 15 | Pendiente |
-| `RW-gastos-nueva-categoria.dc.html` | Dinero · Nuevo gasto · nueva categoría | 15 | Pendiente |
-| `RW-gastos-nuevo-errores.dc.html` | Dinero · Nuevo gasto · faltan datos | 15 | Pendiente |
-| `RW-gastos-nuevo.dc.html` | Dinero · Nuevo gasto | 15 | Pendiente |
-| `RW-gastos.dc.html` | Dinero · Gastos · mes sin gastos | 15 | Pendiente |
+| `RW-gastos-borrados-cel.dc.html` | Gastos · gastos borrados del mes · celular | 15 | Redibujado |
+| `RW-gastos-borrados-vacio-cel.dc.html` | Gastos · ningún gasto borrado · celular | 15 | Redibujado |
+| `RW-gastos-borrados-vacio.dc.html` | Gastos · ningún gasto borrado · laptop | 15 | Redibujado |
+| `RW-gastos-borrados.dc.html` | Gastos · gastos borrados del mes · laptop | 15 | Redibujado |
+| `RW-gastos-cargando-cel.dc.html` | Gastos · cargando · celular | 15 | Redibujado |
+| `RW-gastos-cargando.dc.html` | Gastos · cargando · laptop | 15 | Redibujado |
+| `RW-gastos-categoria-agregada-cel.dc.html` | Gastos · categorías · aviso de categoría agregada · celular | 15 | Redibujado |
+| `RW-gastos-categoria-agregada.dc.html` | Gastos · categorías · aviso de categoría agregada · laptop | 15 | Redibujado |
+| `RW-gastos-categoria-eliminada-cel.dc.html` | Gastos · categorías · aviso de categoría eliminada · celular | 15 | Redibujado |
+| `RW-gastos-categoria-eliminada.dc.html` | Gastos · categorías · aviso de categoría eliminada · laptop | 15 | Redibujado |
+| `RW-gastos-categoria-eliminar-cel.dc.html` | Gastos · eliminar categoría · celular | 15 | Redibujado |
+| `RW-gastos-categoria-eliminar.dc.html` | Gastos · eliminar categoría · laptop | 15 | Redibujado |
+| `RW-gastos-categoria-larga-cel.dc.html` | Gastos · categorías · nombre de más de 60 caracteres (fallo: texto en inglés) · celular | 15 | Redibujado |
+| `RW-gastos-categoria-larga.dc.html` | Gastos · categorías · nombre de más de 60 caracteres (fallo: texto en inglés) · laptop | 15 | Redibujado |
+| `RW-gastos-categorias-cargando-cel.dc.html` | Gastos · categorías cargando · celular | 15 | Redibujado |
+| `RW-gastos-categorias-cargando.dc.html` | Gastos · categorías cargando · laptop | 15 | Redibujado |
+| `RW-gastos-categorias-cel.dc.html` | Gastos · editar categorías · celular | 15 | Redibujado |
+| `RW-gastos-categorias-rechazo-cel.dc.html` | Gastos · categorías · rechazos y validación · celular | 15 | Redibujado |
+| `RW-gastos-categorias-rechazo.dc.html` | Gastos · categorías · rechazos y validación · laptop | 15 | Redibujado |
+| `RW-gastos-categorias.dc.html` | Gastos · editar categorías · laptop | 15 | Redibujado |
+| `RW-gastos-cel.dc.html` | Gastos · mes sin gastos · celular | 15 | Redibujado |
+| `RW-gastos-corregido-cel.dc.html` | Gastos · aviso tras corregir · celular | 15 | Redibujado |
+| `RW-gastos-corregido.dc.html` | Gastos · aviso tras corregir · laptop | 15 | Redibujado |
+| `RW-gastos-editar-cel.dc.html` | Gastos · editar gasto · celular | 15 | Redibujado |
+| `RW-gastos-editar.dc.html` | Gastos · editar gasto · laptop | 15 | Redibujado |
+| `RW-gastos-eliminar-cel.dc.html` | Gastos · eliminar gasto · celular | 15 | Redibujado |
+| `RW-gastos-eliminar-error-cel.dc.html` | Gastos · eliminar · error en el diálogo · celular | 15 | Redibujado |
+| `RW-gastos-eliminar-error.dc.html` | Gastos · eliminar · error en el diálogo · laptop | 15 | Redibujado |
+| `RW-gastos-eliminar.dc.html` | Gastos · eliminar gasto · laptop | 15 | Redibujado |
+| `RW-gastos-error-cel.dc.html` | Gastos · error al cargar · celular | 15 | Redibujado |
+| `RW-gastos-error.dc.html` | Gastos · error al cargar · laptop | 15 | Redibujado |
+| `RW-gastos-filtro-vacio-cel.dc.html` | Gastos · filtro de categoría vacío · celular | 15 | Redibujado |
+| `RW-gastos-filtro-vacio.dc.html` | Gastos · filtro de categoría vacío · laptop | 15 | Redibujado |
+| `RW-gastos-lista-cel.dc.html` | Gastos · con gastos del mes · celular | 15 | Redibujado |
+| `RW-gastos-lista.dc.html` | Gastos · con gastos del mes · laptop | 15 | Redibujado |
+| `RW-gastos-nueva-categoria-cel.dc.html` | Gastos · nuevo · nueva categoría · celular | 15 | Redibujado |
+| `RW-gastos-nueva-categoria.dc.html` | Gastos · nuevo · nueva categoría · laptop | 15 | Redibujado |
+| `RW-gastos-nuevo-categorias-cel.dc.html` | Gastos · nuevo · categorías cargando · celular | 15 | Redibujado |
+| `RW-gastos-nuevo-categorias.dc.html` | Gastos · nuevo · categorías cargando · laptop | 15 | Redibujado |
+| `RW-gastos-nuevo-cel.dc.html` | Gastos · nuevo gasto · celular | 15 | Redibujado |
+| `RW-gastos-nuevo-errores-cel.dc.html` | Gastos · nuevo · faltan datos · celular | 15 | Redibujado |
+| `RW-gastos-nuevo-errores.dc.html` | Gastos · nuevo · faltan datos · laptop | 15 | Redibujado |
+| `RW-gastos-nuevo-generico-cel.dc.html` | Gastos · nuevo · rechazos genéricos · celular | 15 | Redibujado |
+| `RW-gastos-nuevo-generico.dc.html` | Gastos · nuevo · rechazos genéricos · laptop | 15 | Redibujado |
+| `RW-gastos-nuevo-rechazo-cel.dc.html` | Gastos · nuevo · rechazo y límites · celular | 15 | Redibujado |
+| `RW-gastos-nuevo-rechazo.dc.html` | Gastos · nuevo · rechazo y límites · laptop | 15 | Redibujado |
+| `RW-gastos-nuevo.dc.html` | Gastos · nuevo gasto · laptop | 15 | Redibujado |
+| `RW-gastos-registrado-cel.dc.html` | Gastos · aviso tras registrar · celular | 15 | Redibujado |
+| `RW-gastos-registrado.dc.html` | Gastos · aviso tras registrar · laptop | 15 | Redibujado |
+| `RW-gastos-sin-sucursales-cel.dc.html` | Gastos · sin sucursales activas · celular | 15 | Redibujado |
+| `RW-gastos-sin-sucursales.dc.html` | Gastos · sin sucursales activas · laptop | 15 | Redibujado |
+| `RW-gastos-total-error-cel.dc.html` | Gastos · total del mes con error · celular | 15 | Redibujado |
+| `RW-gastos-total-error.dc.html` | Gastos · total del mes con error · laptop | 15 | Redibujado |
+| `RW-gastos.dc.html` | Gastos · mes sin gastos · laptop | 15 | Redibujado |
 | `RW-horario-aviso-cancelada-cel.dc.html` | Horario · aviso · clase cancelada · celular | 12 | Redibujado |
 | `RW-horario-aviso-cancelada.dc.html` | Horario · aviso · clase cancelada · laptop | 12 | Redibujado |
 | `RW-horario-aviso-creada-cel.dc.html` | Horario · aviso · clase creada · celular | 12 | Redibujado |
@@ -464,21 +516,89 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `RW-marco-sucursal-ninguna-cel.dc.html` | Marco · selector de sucursal · sin sucursales · celular | 11 | Redibujado |
 | `RW-marco-sucursal-ninguna.dc.html` | Marco · selector de sucursal · sin sucursales · laptop | 11 | Redibujado |
 | `RW-marco-sucursal.dc.html` | Marco · selector de sucursal · abierto · laptop | 11 | Redibujado |
-| `RW-pagos-420.dc.html` | Dinero · Pagos · Todos · 420 px | 15 | Pendiente |
-| `RW-pagos-anular.dc.html` | Dinero · Anular venta | 15 | Pendiente |
-| `RW-pagos-comprobante.dc.html` | Dinero · Comprobante ampliado | 15 | Pendiente |
-| `RW-pagos-confirmar.dc.html` | Dinero · Confirmar pago | 15 | Pendiente |
-| `RW-pagos-factura-quitar.dc.html` | Dinero · Quitar factura | 15 | Pendiente |
-| `RW-pagos-factura-subir.dc.html` | Dinero · Factura por emitir · subir | 15 | Pendiente |
-| `RW-pagos-factura.dc.html` | Dinero · Factura emitida | 15 | Pendiente |
-| `RW-pagos-menu.dc.html` | Dinero · Menú de una venta | 15 | Pendiente |
-| `RW-pagos-rechazar-error.dc.html` | Dinero · Rechazar · sin motivo | 15 | Pendiente |
-| `RW-pagos-rechazar.dc.html` | Dinero · Rechazar · motivo | 15 | Pendiente |
-| `RW-pagos-revisar-420.dc.html` | Dinero · Revisar pago · 420 px | 15 | Pendiente |
-| `RW-pagos-revisar.dc.html` | Dinero · Revisar pago | 15 | Redibujado |
-| `RW-pagos-todos.dc.html` | Dinero · Pagos · Todos | 15 | Pendiente |
-| `RW-pagos-vacio-420.dc.html` | Dinero · Pagos · por revisar · 420 px | 15 | Pendiente |
-| `RW-pagos.dc.html` | Dinero · Pagos · por revisar (vacío) | 15 | Pendiente |
+| `RW-pagos-al-dia-cel.dc.html` | Pagos · por revisar vacío · celular | 15 | Redibujado |
+| `RW-pagos-al-dia.dc.html` | Pagos · por revisar vacío · laptop | 15 | Redibujado |
+| `RW-pagos-anular-cel.dc.html` | Pagos · anular venta · celular | 15 | Redibujado |
+| `RW-pagos-anular-rechazo-cel.dc.html` | Pagos · anular · rechazo en el diálogo · celular | 15 | Redibujado |
+| `RW-pagos-anular-rechazo.dc.html` | Pagos · anular · rechazo en el diálogo · laptop | 15 | Redibujado |
+| `RW-pagos-anular.dc.html` | Pagos · anular venta · laptop | 15 | Redibujado |
+| `RW-pagos-cargando-cel.dc.html` | Pagos · cargando · celular | 15 | Redibujado |
+| `RW-pagos-cargando.dc.html` | Pagos · cargando · laptop | 15 | Redibujado |
+| `RW-pagos-cel.dc.html` | Pagos · por revisar · celular | 15 | Redibujado |
+| `RW-pagos-comprobante-cel.dc.html` | Pagos · comprobante ampliado · celular | 15 | Redibujado |
+| `RW-pagos-comprobante.dc.html` | Pagos · comprobante ampliado · laptop | 15 | Redibujado |
+| `RW-pagos-confirmado-cel.dc.html` | Pagos · aviso tras confirmar · celular | 15 | Redibujado |
+| `RW-pagos-confirmado.dc.html` | Pagos · aviso tras confirmar · laptop | 15 | Redibujado |
+| `RW-pagos-confirmar-cel.dc.html` | Pagos · confirmar pago · celular | 15 | Redibujado |
+| `RW-pagos-confirmar.dc.html` | Pagos · confirmar pago · laptop | 15 | Redibujado |
+| `RW-pagos-error-cel.dc.html` | Pagos · error al cargar · celular | 15 | Redibujado |
+| `RW-pagos-error.dc.html` | Pagos · error al cargar · laptop | 15 | Redibujado |
+| `RW-pagos-exportar-error-cel.dc.html` | Pagos · error al exportar · celular | 15 | Redibujado |
+| `RW-pagos-exportar-error.dc.html` | Pagos · error al exportar · laptop | 15 | Redibujado |
+| `RW-pagos-factura-anulada-emitida-cel.dc.html` | Pagos · factura · venta anulada con factura · celular | 15 | Redibujado |
+| `RW-pagos-factura-anulada-emitida.dc.html` | Pagos · factura · venta anulada con factura · laptop | 15 | Redibujado |
+| `RW-pagos-factura-anulado-cel.dc.html` | Pagos · factura · pago anulado · celular | 15 | Redibujado |
+| `RW-pagos-factura-anulado.dc.html` | Pagos · factura · pago anulado · laptop | 15 | Redibujado |
+| `RW-pagos-factura-cargando-cel.dc.html` | Pagos · factura · panel cargando · celular | 15 | Redibujado |
+| `RW-pagos-factura-cargando.dc.html` | Pagos · factura · panel cargando · laptop | 15 | Redibujado |
+| `RW-pagos-factura-cel.dc.html` | Pagos · factura emitida · celular | 15 | Redibujado |
+| `RW-pagos-factura-conflicto-cel.dc.html` | Pagos · factura · conflicto al subir · celular | 15 | Redibujado |
+| `RW-pagos-factura-conflicto.dc.html` | Pagos · factura · conflicto al subir · laptop | 15 | Redibujado |
+| `RW-pagos-factura-invalida-cel.dc.html` | Pagos · factura · archivo no válido · celular | 15 | Redibujado |
+| `RW-pagos-factura-invalida.dc.html` | Pagos · factura · archivo no válido · laptop | 15 | Redibujado |
+| `RW-pagos-factura-no-pidio-cel.dc.html` | Pagos · factura · la clienta no la pidió · celular | 15 | Redibujado |
+| `RW-pagos-factura-no-pidio.dc.html` | Pagos · factura · la clienta no la pidió · laptop | 15 | Redibujado |
+| `RW-pagos-factura-quitar-cel.dc.html` | Pagos · quitar factura · celular | 15 | Redibujado |
+| `RW-pagos-factura-quitar-error-cel.dc.html` | Pagos · factura · error al quitar · celular | 15 | Redibujado |
+| `RW-pagos-factura-quitar-error.dc.html` | Pagos · factura · error al quitar · laptop | 15 | Redibujado |
+| `RW-pagos-factura-quitar.dc.html` | Pagos · quitar factura · laptop | 15 | Redibujado |
+| `RW-pagos-factura-reemplazar-cel.dc.html` | Pagos · factura · reemplazar · celular | 15 | Redibujado |
+| `RW-pagos-factura-reemplazar.dc.html` | Pagos · factura · reemplazar · laptop | 15 | Redibujado |
+| `RW-pagos-factura-sin-archivo-cel.dc.html` | Pagos · factura · emitida sin archivo · celular | 15 | Redibujado |
+| `RW-pagos-factura-sin-archivo.dc.html` | Pagos · factura · emitida sin archivo · laptop | 15 | Redibujado |
+| `RW-pagos-factura-subiendo-cel.dc.html` | Pagos · factura · subiendo · celular | 15 | Redibujado |
+| `RW-pagos-factura-subiendo.dc.html` | Pagos · factura · subiendo · laptop | 15 | Redibujado |
+| `RW-pagos-factura-subir-cel.dc.html` | Pagos · factura por emitir · subir · celular | 15 | Redibujado |
+| `RW-pagos-factura-subir.dc.html` | Pagos · factura por emitir · subir · laptop | 15 | Redibujado |
+| `RW-pagos-factura-vacio-cel.dc.html` | Pagos · factura por subir vacío · celular | 15 | Redibujado |
+| `RW-pagos-factura-vacio.dc.html` | Pagos · factura por subir vacío · laptop | 15 | Redibujado |
+| `RW-pagos-factura.dc.html` | Pagos · factura emitida · laptop | 15 | Redibujado |
+| `RW-pagos-filtro-vacio-cel.dc.html` | Pagos · filtro sin pagos · celular | 15 | Redibujado |
+| `RW-pagos-filtro-vacio.dc.html` | Pagos · filtro sin pagos · laptop | 15 | Redibujado |
+| `RW-pagos-menu-cel.dc.html` | Pagos · menú de una venta · celular | 15 | Redibujado |
+| `RW-pagos-menu-revisar.dc.html` | Pagos · menú de una venta por revisar · laptop | 15 | Redibujado |
+| `RW-pagos-menu.dc.html` | Pagos · menú de una venta · laptop | 15 | Redibujado |
+| `RW-pagos-rechazado-cel.dc.html` | Pagos · aviso tras rechazar · celular | 15 | Redibujado |
+| `RW-pagos-rechazado.dc.html` | Pagos · aviso tras rechazar · laptop | 15 | Redibujado |
+| `RW-pagos-rechazar-cel.dc.html` | Pagos · rechazar · motivo · celular | 15 | Redibujado |
+| `RW-pagos-rechazar-error-cel.dc.html` | Pagos · rechazar · sin motivo · celular | 15 | Redibujado |
+| `RW-pagos-rechazar-error.dc.html` | Pagos · rechazar · sin motivo · laptop | 15 | Redibujado |
+| `RW-pagos-rechazar-largo-cel.dc.html` | Pagos · rechazar · motivo demasiado largo · celular | 15 | Redibujado |
+| `RW-pagos-rechazar-largo.dc.html` | Pagos · rechazar · motivo demasiado largo · laptop | 15 | Redibujado |
+| `RW-pagos-rechazar.dc.html` | Pagos · rechazar · motivo · laptop | 15 | Redibujado |
+| `RW-pagos-revisar-cargando-cel.dc.html` | Pagos · revisar · panel cargando · celular | 15 | Redibujado |
+| `RW-pagos-revisar-cargando.dc.html` | Pagos · revisar · panel cargando · laptop | 15 | Redibujado |
+| `RW-pagos-revisar-cel.dc.html` | Pagos · revisar pago · celular | 15 | Redibujado |
+| `RW-pagos-revisar-decidido-cel.dc.html` | Pagos · revisar · otra persona ya lo decidió · celular | 15 | Redibujado |
+| `RW-pagos-revisar-decidido.dc.html` | Pagos · revisar · otra persona ya lo decidió · laptop | 15 | Redibujado |
+| `RW-pagos-revisar-no-existe-cel.dc.html` | Pagos · revisar · el pago ya no existe · celular | 15 | Redibujado |
+| `RW-pagos-revisar-no-existe.dc.html` | Pagos · revisar · el pago ya no existe · laptop | 15 | Redibujado |
+| `RW-pagos-revisar-rechazo-cel.dc.html` | Pagos · revisar · rechazo al confirmar · celular | 15 | Redibujado |
+| `RW-pagos-revisar-rechazo.dc.html` | Pagos · revisar · rechazo al confirmar · laptop | 15 | Redibujado |
+| `RW-pagos-revisar-siguiente-cel.dc.html` | Pagos · revisar · plan siguiente · celular | 15 | Redibujado |
+| `RW-pagos-revisar-siguiente.dc.html` | Pagos · revisar · plan siguiente · laptop | 15 | Redibujado |
+| `RW-pagos-revisar-sin-comprobante-cel.dc.html` | Pagos · revisar · comprobante que no se pudo mostrar · celular | 15 | Redibujado |
+| `RW-pagos-revisar-sin-comprobante.dc.html` | Pagos · revisar · comprobante que no se pudo mostrar · laptop | 15 | Redibujado |
+| `RW-pagos-revisar-sin-factura-cel.dc.html` | Pagos · revisar · sin datos de factura · celular | 15 | Redibujado |
+| `RW-pagos-revisar-sin-factura.dc.html` | Pagos · revisar · sin datos de factura · laptop | 15 | Redibujado |
+| `RW-pagos-revisar-ya-no-existe-cel.dc.html` | Pagos · revisar · ya no existe al confirmar · celular | 15 | Redibujado |
+| `RW-pagos-revisar-ya-no-existe.dc.html` | Pagos · revisar · ya no existe al confirmar · laptop | 15 | Redibujado |
+| `RW-pagos-revisar.dc.html` | Pagos · revisar pago · laptop | 15 | Redibujado |
+| `RW-pagos-sin-resultados-cel.dc.html` | Pagos · búsqueda sin resultados · celular | 15 | Redibujado |
+| `RW-pagos-sin-resultados.dc.html` | Pagos · búsqueda sin resultados · laptop | 15 | Redibujado |
+| `RW-pagos-todos-cel.dc.html` | Pagos · todos · celular | 15 | Redibujado |
+| `RW-pagos-todos.dc.html` | Pagos · todos · laptop | 15 | Redibujado |
+| `RW-pagos.dc.html` | Pagos · por revisar · laptop | 15 | Redibujado |
 | `RW-personal-420.dc.html` | Estudio · Personal · 420 px | 16 | Pendiente |
 | `RW-personal-correo-pendiente.dc.html` | Estudio · Cambio de correo esperando | 16 | Pendiente |
 | `RW-personal-correo.dc.html` | Estudio · Editar miembro · correo nuevo | 16 | Pendiente |
@@ -494,9 +614,9 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `RW-personal-propia.dc.html` | Estudio · Tu propia cuenta | 16 | Pendiente |
 | `RW-personal-reenvio-limitado.dc.html` | Estudio · Invitación · reenvío limitado | 16 | Pendiente |
 | `RW-personal-sucursales.dc.html` | Estudio · Coordinadora · sucursales de una instructora | 16 | Pendiente |
-| `RW-personal-sueldo-coordinadora.dc.html` | Estudio · Editar miembro · sueldo base de la coordinadora | 15 | Pendiente |
-| `RW-personal-sueldo-nutricionista.dc.html` | Estudio · Editar miembro · pago por evaluación | 15 | Pendiente |
-| `RW-personal-sueldo.dc.html` | Estudio · Editar miembro · sueldo mensual de la asistente | 15 | Pendiente |
+| `RW-personal-sueldo-coordinadora.dc.html` | Estudio · Editar miembro · sueldo base de la coordinadora | 16 | Pendiente |
+| `RW-personal-sueldo-nutricionista.dc.html` | Estudio · Editar miembro · pago por evaluación | 16 | Pendiente |
+| `RW-personal-sueldo.dc.html` | Estudio · Editar miembro · sueldo mensual de la asistente | 16 | Pendiente |
 | `RW-personal.dc.html` | Estudio · Personal | 16 | Pendiente |
 | `RW-promos-arrastre-cel.dc.html` | Promociones · arrastrando · celular | 14 | Redibujado |
 | `RW-promos-arrastre.dc.html` | Promociones · arrastrando · laptop | 14 | Redibujado |
@@ -565,29 +685,102 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `RW-referidos-vacio-cel.dc.html` | Promociones · referidos · ninguno · celular | 14 | Redibujado |
 | `RW-referidos-vacio.dc.html` | Promociones · referidos · ninguno · laptop | 14 | Redibujado |
 | `RW-referidos.dc.html` | Promociones · referidos · lista · laptop | 14 | Redibujado |
-| `RW-sueldos-420.dc.html` | Dinero · Sueldos · Por aprobar · 420 px | 15 | Ya no existe en el código: se borra |
-| `RW-sueldos-aprobado.dc.html` | Dinero · Sueldos · después de aprobar | 15 | Pendiente |
-| `RW-sueldos-aprobar-sin-comprobante.dc.html` | Dinero · Aprobar sueldo · falta el comprobante | 15 | Pendiente |
-| `RW-sueldos-aprobar.dc.html` | Dinero · Aprobar sueldo · con comprobante | 15 | Pendiente |
-| `RW-sueldos-comprobante.dc.html` | Dinero · Comprobante del sueldo | 15 | Pendiente |
-| `RW-sueldos-editar.dc.html` | Dinero · Editar pago · sin QR de cobro | 15 | Pendiente |
-| `RW-sueldos-lineas.dc.html` | Dinero · Sueldos · líneas abiertas | 15 | Pendiente |
-| `RW-sueldos-listos.dc.html` | Dinero · Sueldos · uno para aprobar | 15 | Pendiente |
-| `RW-sueldos-otro-periodo.dc.html` | Dinero · Sueldos · otro período, todo aprobado | 15 | Pendiente |
-| `RW-sueldos-pagados-420.dc.html` | Dinero · Sueldos · Pagados · 420 px | 15 | Pendiente |
-| `RW-sueldos-pagados.dc.html` | Dinero · Sueldos · Pagados | 15 | Pendiente |
-| `RW-sueldos-personal-nutricionista.dc.html` | Dinero · Sueldos · Personal · pagar a la nutricionista | 15 | Pendiente |
-| `RW-sueldos-personal-pagado.dc.html` | Dinero · Sueldos · Personal · después de pagar | 15 | Pendiente |
-| `RW-sueldos-personal.dc.html` | Dinero · Sueldos · Personal | 15 | Pendiente |
-| `RW-sueldos-qr-ampliado.dc.html` | Dinero · QR de cobro ampliado | 15 | Pendiente |
-| `RW-sueldos-qr-avisar.dc.html` | Dinero · Registrar pago · avisar que el QR tiene un problema | 15 | Pendiente |
-| `RW-sueldos-registrar-420.dc.html` | Dinero · Registrar pago · 420 px | 15 | Pendiente |
-| `RW-sueldos-registrar-errores.dc.html` | Dinero · Registrar pago · faltan datos | 15 | Pendiente |
-| `RW-sueldos-registrar-qr.dc.html` | Dinero · Registrar pago · con QR | 15 | Pendiente |
-| `RW-sueldos-registrar.dc.html` | Dinero · Registrar pago · le avisaste del problema | 15 | Pendiente |
-| `RW-sueldos.dc.html` | Dinero · Sueldos · Por aprobar | 15 | Ya no existe en el código: se borra |
+| `RW-sueldos-aprobado-cel.dc.html` | Sueldos · otro período · después de aprobar · celular | 15 | Redibujado |
+| `RW-sueldos-aprobado.dc.html` | Sueldos · otro período · después de aprobar · laptop | 15 | Redibujado |
+| `RW-sueldos-aprobar-cel.dc.html` | Sueldos · otro período · aprobar con comprobante · celular | 15 | Redibujado |
+| `RW-sueldos-aprobar-rechazo-cel.dc.html` | Sueldos · otro período · aprobar · rechazo en el diálogo · celular | 15 | Redibujado |
+| `RW-sueldos-aprobar-rechazo.dc.html` | Sueldos · otro período · aprobar · rechazo en el diálogo · laptop | 15 | Redibujado |
+| `RW-sueldos-aprobar-sin-comprobante-cel.dc.html` | Sueldos · otro período · aprobar sin comprobante · celular | 15 | Redibujado |
+| `RW-sueldos-aprobar-sin-comprobante.dc.html` | Sueldos · otro período · aprobar sin comprobante · laptop | 15 | Redibujado |
+| `RW-sueldos-aprobar.dc.html` | Sueldos · otro período · aprobar con comprobante · laptop | 15 | Redibujado |
+| `RW-sueldos-cargando-cel.dc.html` | Sueldos · cargando · celular | 15 | Redibujado |
+| `RW-sueldos-cargando.dc.html` | Sueldos · cargando · laptop | 15 | Redibujado |
+| `RW-sueldos-comprobante-cel.dc.html` | Sueldos · comprobante del sueldo · celular | 15 | Redibujado |
+| `RW-sueldos-comprobante.dc.html` | Sueldos · comprobante del sueldo · laptop | 15 | Redibujado |
+| `RW-sueldos-dia-cel.dc.html` | Sueldos · otro período · un día abierto por dirección · celular | 15 | Redibujado |
+| `RW-sueldos-dia.dc.html` | Sueldos · otro período · un día abierto por dirección · laptop | 15 | Redibujado |
+| `RW-sueldos-editar-cel.dc.html` | Sueldos · pagados · editar pago sin QR de cobro · celular | 15 | Redibujado |
+| `RW-sueldos-editar-sin-comprobante-cel.dc.html` | Sueldos · pagados · editar · pago antiguo sin comprobante · celular | 15 | Redibujado |
+| `RW-sueldos-editar-sin-comprobante.dc.html` | Sueldos · pagados · editar · pago antiguo sin comprobante · laptop | 15 | Redibujado |
+| `RW-sueldos-editar.dc.html` | Sueldos · pagados · editar pago sin QR de cobro · laptop | 15 | Redibujado |
+| `RW-sueldos-error-cel.dc.html` | Sueldos · error al cargar · celular | 15 | Redibujado |
+| `RW-sueldos-error.dc.html` | Sueldos · error al cargar · laptop | 15 | Redibujado |
+| `RW-sueldos-hasta-hoy-cel.dc.html` | Sueldos · otro período · tarjeta que todavía no se puede aprobar · celular | 15 | Redibujado |
+| `RW-sueldos-hasta-hoy.dc.html` | Sueldos · otro período · tarjeta que todavía no se puede aprobar · laptop | 15 | Redibujado |
+| `RW-sueldos-lineas-cel.dc.html` | Sueldos · otro período · líneas abiertas · celular | 15 | Redibujado |
+| `RW-sueldos-lineas.dc.html` | Sueldos · otro período · líneas abiertas · laptop | 15 | Redibujado |
+| `RW-sueldos-listos-cel.dc.html` | Sueldos · otro período · uno para aprobar · celular | 15 | Redibujado |
+| `RW-sueldos-listos.dc.html` | Sueldos · otro período · uno para aprobar · laptop | 15 | Redibujado |
+| `RW-sueldos-mes-vacio-cel.dc.html` | Sueldos · mes sin nadie · celular | 15 | Redibujado |
+| `RW-sueldos-mes-vacio.dc.html` | Sueldos · mes sin nadie · laptop | 15 | Redibujado |
+| `RW-sueldos-otro-periodo-cel.dc.html` | Sueldos · otro período · todo aprobado · celular | 15 | Redibujado |
+| `RW-sueldos-otro-periodo.dc.html` | Sueldos · otro período · todo aprobado · laptop | 15 | Redibujado |
+| `RW-sueldos-pagados-cargando-cel.dc.html` | Sueldos · pagados · cargando · celular | 15 | Redibujado |
+| `RW-sueldos-pagados-cargando.dc.html` | Sueldos · pagados · cargando · laptop | 15 | Redibujado |
+| `RW-sueldos-pagados-cel.dc.html` | Sueldos · pagados · lista · celular | 15 | Redibujado |
+| `RW-sueldos-pagados-error-cel.dc.html` | Sueldos · pagados · error al cargar · celular | 15 | Redibujado |
+| `RW-sueldos-pagados-error.dc.html` | Sueldos · pagados · error al cargar · laptop | 15 | Redibujado |
+| `RW-sueldos-pagados-registrado-cel.dc.html` | Sueldos · pagados · aviso tras registrar · celular | 15 | Redibujado |
+| `RW-sueldos-pagados-registrado.dc.html` | Sueldos · pagados · aviso tras registrar · laptop | 15 | Redibujado |
+| `RW-sueldos-pagados-vacio-cel.dc.html` | Sueldos · pagados · persona sin pagos · celular | 15 | Redibujado |
+| `RW-sueldos-pagados-vacio.dc.html` | Sueldos · pagados · persona sin pagos · laptop | 15 | Redibujado |
+| `RW-sueldos-pagados.dc.html` | Sueldos · pagados · lista · laptop | 15 | Redibujado |
+| `RW-sueldos-pagar-avisar-cel.dc.html` | Sueldos · pagar · avisar que el QR tiene un problema · celular | 15 | Redibujado |
+| `RW-sueldos-pagar-avisar-error-cel.dc.html` | Sueldos · pagar · error al avisar · celular | 15 | Redibujado |
+| `RW-sueldos-pagar-avisar-error.dc.html` | Sueldos · pagar · error al avisar · laptop | 15 | Redibujado |
+| `RW-sueldos-pagar-avisar.dc.html` | Sueldos · pagar · avisar que el QR tiene un problema · laptop | 15 | Redibujado |
+| `RW-sueldos-pagar-comprobante-error-cel.dc.html` | Sueldos · pagar · comprobante que no se subió · celular | 15 | Redibujado |
+| `RW-sueldos-pagar-comprobante-error.dc.html` | Sueldos · pagar · comprobante que no se subió · laptop | 15 | Redibujado |
+| `RW-sueldos-pagar-errores-cel.dc.html` | Sueldos · pagar · errores de validación · celular | 15 | Redibujado |
+| `RW-sueldos-pagar-errores.dc.html` | Sueldos · pagar · errores de validación · laptop | 15 | Redibujado |
+| `RW-sueldos-pagar-generico-cel.dc.html` | Sueldos · pagar · rechazos genéricos · celular | 15 | Redibujado |
+| `RW-sueldos-pagar-generico.dc.html` | Sueldos · pagar · rechazos genéricos · laptop | 15 | Redibujado |
+| `RW-sueldos-pagar-qr-cargando-cel.dc.html` | Sueldos · pagar · QR cargando · celular | 15 | Redibujado |
+| `RW-sueldos-pagar-qr-cargando.dc.html` | Sueldos · pagar · QR cargando · laptop | 15 | Redibujado |
+| `RW-sueldos-pagar-qr-error-cel.dc.html` | Sueldos · pagar · QR que no cargó · celular | 15 | Redibujado |
+| `RW-sueldos-pagar-qr-error.dc.html` | Sueldos · pagar · QR que no cargó · laptop | 15 | Redibujado |
+| `RW-sueldos-pagar-rechazo-cel.dc.html` | Sueldos · pagar · rechazo del servidor · celular | 15 | Redibujado |
+| `RW-sueldos-pagar-rechazo.dc.html` | Sueldos · pagar · rechazo del servidor · laptop | 15 | Redibujado |
+| `RW-sueldos-pagar-subiendo-cel.dc.html` | Sueldos · pagar · comprobante subiéndose · celular | 15 | Redibujado |
+| `RW-sueldos-pagar-subiendo.dc.html` | Sueldos · pagar · comprobante subiéndose · laptop | 15 | Redibujado |
+| `RW-sueldos-periodo-cargando-cel.dc.html` | Sueldos · otro período · cargando · celular | 15 | Redibujado |
+| `RW-sueldos-periodo-cargando.dc.html` | Sueldos · otro período · cargando · laptop | 15 | Redibujado |
+| `RW-sueldos-periodo-error-cel.dc.html` | Sueldos · otro período · error al cargar · celular | 15 | Redibujado |
+| `RW-sueldos-periodo-error.dc.html` | Sueldos · otro período · error al cargar · laptop | 15 | Redibujado |
+| `RW-sueldos-periodo-fechas-cel.dc.html` | Sueldos · otro período · fechas al revés · celular | 15 | Redibujado |
+| `RW-sueldos-periodo-fechas.dc.html` | Sueldos · otro período · fechas al revés · laptop | 15 | Redibujado |
+| `RW-sueldos-periodo-vacio-cel.dc.html` | Sueldos · otro período · sin pagos calculados · celular | 15 | Redibujado |
+| `RW-sueldos-periodo-vacio.dc.html` | Sueldos · otro período · sin pagos calculados · laptop | 15 | Redibujado |
+| `RW-sueldos-personal-cel.dc.html` | Sueldos · personal del mes · celular | 15 | Redibujado |
+| `RW-sueldos-personal-nutricionista-cel.dc.html` | Sueldos · pagar a la nutricionista · celular | 15 | Redibujado |
+| `RW-sueldos-personal-nutricionista.dc.html` | Sueldos · pagar a la nutricionista · laptop | 15 | Redibujado |
+| `RW-sueldos-personal-pagado-cel.dc.html` | Sueldos · después de pagar · celular | 15 | Redibujado |
+| `RW-sueldos-personal-pagado.dc.html` | Sueldos · después de pagar · laptop | 15 | Redibujado |
+| `RW-sueldos-personal-sin-comprobante-cel.dc.html` | Sueldos · fila pagada sin comprobante · celular | 15 | Redibujado |
+| `RW-sueldos-personal-sin-comprobante.dc.html` | Sueldos · fila pagada sin comprobante · laptop | 15 | Redibujado |
+| `RW-sueldos-personal.dc.html` | Sueldos · personal del mes · laptop | 15 | Redibujado |
+| `RW-sueldos-qr-ampliado-cel.dc.html` | Sueldos · otro período · QR de cobro ampliado · celular | 15 | Redibujado |
+| `RW-sueldos-qr-ampliado.dc.html` | Sueldos · otro período · QR de cobro ampliado · laptop | 15 | Redibujado |
+| `RW-sueldos-qr-avisar-cel.dc.html` | Sueldos · pagados · registrar · avisar que el QR tiene un problema · celular | 15 | Redibujado |
+| `RW-sueldos-qr-avisar.dc.html` | Sueldos · pagados · registrar · avisar que el QR tiene un problema · laptop | 15 | Redibujado |
+| `RW-sueldos-recalculado-cel.dc.html` | Sueldos · otro período · aviso tras volver a calcular · celular | 15 | Redibujado |
+| `RW-sueldos-recalculado.dc.html` | Sueldos · otro período · aviso tras volver a calcular · laptop | 15 | Redibujado |
+| `RW-sueldos-recalcular-error-cel.dc.html` | Sueldos · otro período · error al volver a calcular · celular | 15 | Redibujado |
+| `RW-sueldos-recalcular-error.dc.html` | Sueldos · otro período · error al volver a calcular · laptop | 15 | Redibujado |
+| `RW-sueldos-registrar-cel.dc.html` | Sueldos · pagados · registrar · le avisaste del problema · celular | 15 | Redibujado |
+| `RW-sueldos-registrar-errores-cel.dc.html` | Sueldos · pagados · registrar · faltan datos · celular | 15 | Redibujado |
+| `RW-sueldos-registrar-errores.dc.html` | Sueldos · pagados · registrar · faltan datos · laptop | 15 | Redibujado |
+| `RW-sueldos-registrar-personas-cel.dc.html` | Sueldos · pagados · registrar · personal cargando · celular | 15 | Redibujado |
+| `RW-sueldos-registrar-personas.dc.html` | Sueldos · pagados · registrar · personal cargando · laptop | 15 | Redibujado |
+| `RW-sueldos-registrar-qr-cel.dc.html` | Sueldos · pagados · registrar pago con QR · celular | 15 | Redibujado |
+| `RW-sueldos-registrar-qr.dc.html` | Sueldos · pagados · registrar pago con QR · laptop | 15 | Redibujado |
+| `RW-sueldos-registrar-rechazo-cel.dc.html` | Sueldos · pagados · registrar · rechazo del servidor · celular | 15 | Redibujado |
+| `RW-sueldos-registrar-rechazo.dc.html` | Sueldos · pagados · registrar · rechazo del servidor · laptop | 15 | Redibujado |
+| `RW-sueldos-registrar.dc.html` | Sueldos · pagados · registrar · le avisaste del problema · laptop | 15 | Redibujado |
+| `RW-sueldos-semana-cel.dc.html` | Sueldos · otro período · una semana abierta por dirección · celular | 15 | Redibujado |
+| `RW-sueldos-semana.dc.html` | Sueldos · otro período · una semana abierta por dirección · laptop | 15 | Redibujado |
 
-## Estados del inventario (127 de 349 dibujados)
+## Estados del inventario (208 de 349 dibujados)
 
 El texto y la ruta del código de cada estado están en `docs/design/missing-boards-2026-11.md`, misma sección y número.
 
@@ -721,72 +914,72 @@ El texto y la ruta del código de cada estado están en `docs/design/missing-boa
 | W-A-126 | Promociones · Editar promoción | Publicación rechazada: los otros cuatro textos | 14 | `RW-comentarios-pestana-cel.dc.html` |
 | W-A-127 | Clientas · Ficha · ¿Cómo nos conociste? | Corrección rechazada | 13 | Pendiente |
 | W-A-128 | Horario · Nueva clase / Editar | Rechazos por datos que ya no están activos | 12 | `RW-horario-editar-inactiva-cel.dc.html` |
-| W-B-1 | Dinero · Pagos | Cargando la lista | 15 | Pendiente |
-| W-B-2 | Dinero · Pagos | Error al cargar la lista | 15 | Pendiente |
-| W-B-3 | Dinero · Pagos | Búsqueda sin resultados | 15 | Pendiente |
-| W-B-4 | Dinero · Pagos | Filtro «Factura por subir» vacío | 15 | Pendiente |
-| W-B-5 | Dinero · Pagos | Filtros Confirmados / Rechazados / Anulados / Todos vacíos | 15 | Pendiente |
-| W-B-6 | Dinero · Pagos | Error al exportar CSV | 15 | Pendiente |
-| W-B-7 | Dinero · Pagos | Aviso tras confirmar un pago | 15 | Pendiente |
-| W-B-8 | Dinero · Pagos | Aviso tras rechazar un pago | 15 | Pendiente |
-| W-B-9 | Dinero · Pagos | Menú de una venta por revisar / con factura por subir | 15 | Pendiente |
-| W-B-10 | Dinero · Revisar pago | Panel cargando | 15 | Pendiente |
-| W-B-11 | Dinero · Revisar pago | Panel: el pago ya no existe / no cargó | 15 | Pendiente |
-| W-B-12 | Dinero · Revisar pago | Otra persona ya lo decidió (sin botones, con Estado y Motivo) | 15 | Pendiente |
-| W-B-13 | Dinero · Revisar pago | Rechazo al confirmar (aviso sobre los botones) | 15 | Pendiente |
-| W-B-14 | Dinero · Revisar pago | Plan siguiente (empieza más adelante) | 15 | Pendiente |
-| W-B-15 | Dinero · Revisar pago | Sin datos de factura | 15 | Pendiente |
-| W-B-16 | Dinero · Revisar pago | Comprobante ausente / no se pudo mostrar | 15 | Pendiente |
-| W-B-17 | Dinero · Rechazar | Motivo fuera de límite | 15 | Pendiente |
-| W-B-18 | Dinero · Anular venta | Rechazo dentro del diálogo | 15 | Pendiente |
-| W-B-19 | Dinero · Factura | Panel cargando / el pago ya no existe | 15 | Pendiente |
-| W-B-20 | Dinero · Factura | La clienta no pidió factura | 15 | Pendiente |
-| W-B-21 | Dinero · Factura | Pago anulado | 15 | Pendiente |
-| W-B-22 | Dinero · Factura | Emitida sin archivo (panel y celda de la lista) | 15 | Pendiente |
-| W-B-23 | Dinero · Factura | Subiendo el archivo (nombre + barra) | 15 | Pendiente |
-| W-B-24 | Dinero · Factura | Archivo no válido / fallo al subir | 15 | Pendiente |
-| W-B-25 | Dinero · Factura | Conflicto al subir | 15 | Pendiente |
-| W-B-26 | Dinero · Factura | Reemplazar (zona de subida con vuelta atrás) | 15 | Pendiente |
-| W-B-27 | Dinero · Factura | Error al quitar la factura | 15 | Pendiente |
-| W-B-28 | Dinero · Caja | Cargando | 15 | Pendiente |
-| W-B-29 | Dinero · Caja | Error al cargar | 15 | Pendiente |
-| W-B-30 | Dinero · Caja | Sin sucursales activas | 15 | Pendiente |
-| W-B-31 | Dinero · Caja | Día con ventas anuladas / ajustado después del cierre | 15 | Pendiente |
-| W-B-32 | Dinero · Sueldos · Personal | Cargando | 15 | Pendiente |
-| W-B-33 | Dinero · Sueldos · Personal | Error al cargar | 15 | Pendiente |
-| W-B-34 | Dinero · Sueldos · Personal | Mes sin nadie | 15 | Pendiente |
-| W-B-35 | Dinero · Sueldos · Pagar a {nombre} | Errores de validación | 15 | Pendiente |
-| W-B-36 | Dinero · Sueldos · Pagar a {nombre} | Rechazo del servidor | 15 | Pendiente |
-| W-B-37 | Dinero · Sueldos (Pagar / Registrar / Aprobar) | Comprobante subiéndose | 15 | Pendiente |
-| W-B-38 | Dinero · Sueldos (Pagar / Registrar) | QR de cobro no cargó | 15 | Pendiente |
-| W-B-39 | Dinero · Avisar que el QR tiene un problema | Error al avisar | 15 | Pendiente |
-| W-B-40 | Dinero · Sueldos · Personal | Vista principal a 420 px (solo existe la de «Por aprobar») | 15 | Pendiente |
-| W-B-41 | Dinero · Sueldos · Otro período | Cargando | 15 | Pendiente |
-| W-B-42 | Dinero · Sueldos · Otro período | Error al cargar | 15 | Pendiente |
-| W-B-43 | Dinero · Sueldos · Otro período | Período sin pagos calculados | 15 | Pendiente |
-| W-B-44 | Dinero · Sueldos · Otro período | Fechas al revés | 15 | Pendiente |
-| W-B-45 | Dinero · Sueldos · Otro período | Aviso tras «Volver a calcular» | 15 | Pendiente |
-| W-B-46 | Dinero · Sueldos · Otro período | Error al volver a calcular | 15 | Pendiente |
-| W-B-47 | Dinero · Aprobar sueldo | Rechazo dentro del diálogo | 15 | Pendiente |
-| W-B-48 | Dinero · Sueldos · Pagados | Cargando | 15 | Pendiente |
-| W-B-49 | Dinero · Sueldos · Pagados | Error al cargar | 15 | Pendiente |
-| W-B-50 | Dinero · Sueldos · Pagados | Vacío / filtro de persona vacío | 15 | Pendiente |
-| W-B-51 | Dinero · Sueldos · Pagados | Aviso tras registrar / corregir | 15 | Pendiente |
-| W-B-52 | Dinero · Registrar pago | Lista de personas cargando / con error | 15 | Pendiente |
-| W-B-53 | Dinero · Registrar / Editar pago | Rechazo del servidor y límites | 15 | Pendiente |
-| W-B-54 | Dinero · Gastos | Cargando | 15 | Pendiente |
-| W-B-55 | Dinero · Gastos | Error al cargar | 15 | Pendiente |
-| W-B-56 | Dinero · Gastos | Sin sucursales activas | 15 | Pendiente |
-| W-B-57 | Dinero · Gastos | Filtro de categoría vacío | 15 | Pendiente |
-| W-B-58 | Dinero · Gastos borrados del mes | Ninguno borrado | 15 | Pendiente |
-| W-B-59 | Dinero · Gastos | Total del mes cargando / con error | 15 | Pendiente |
-| W-B-60 | Dinero · Gastos | Aviso tras registrar / corregir / eliminar | 15 | Pendiente |
-| W-B-61 | Dinero · Nuevo gasto | Categorías cargando / ninguna / con error | 15 | Pendiente |
-| W-B-62 | Dinero · Nuevo / Editar gasto | Rechazo del servidor y límites | 15 | Pendiente |
-| W-B-63 | Dinero · Eliminar gasto | Error dentro del diálogo | 15 | Pendiente |
-| W-B-64 | Dinero · Editar categorías | Cargando / error / sin categorías | 15 | Pendiente |
-| W-B-65 | Dinero · Editar categorías | Aviso de categoría eliminada | 15 | Pendiente |
-| W-B-66 | Dinero · Editar categorías | Rechazos y validación | 15 | Pendiente |
+| W-B-1 | Dinero · Pagos | Cargando la lista | 15 | `RW-pagos-cargando-cel.dc.html` |
+| W-B-2 | Dinero · Pagos | Error al cargar la lista | 15 | `RW-pagos-error-cel.dc.html` |
+| W-B-3 | Dinero · Pagos | Búsqueda sin resultados | 15 | `RW-pagos-sin-resultados-cel.dc.html` |
+| W-B-4 | Dinero · Pagos | Filtro «Factura por subir» vacío | 15 | `RW-pagos-factura-vacio-cel.dc.html` |
+| W-B-5 | Dinero · Pagos | Filtros Confirmados / Rechazados / Anulados / Todos vacíos | 15 | `RW-pagos-filtro-vacio-cel.dc.html` |
+| W-B-6 | Dinero · Pagos | Error al exportar CSV | 15 | `RW-pagos-exportar-error-cel.dc.html` |
+| W-B-7 | Dinero · Pagos | Aviso tras confirmar un pago | 15 | `RW-pagos-confirmado-cel.dc.html` |
+| W-B-8 | Dinero · Pagos | Aviso tras rechazar un pago | 15 | `RW-pagos-rechazado-cel.dc.html` |
+| W-B-9 | Dinero · Pagos | Menú de una venta por revisar / con factura por subir | 15 | `RW-pagos-menu-revisar.dc.html` |
+| W-B-10 | Dinero · Revisar pago | Panel cargando | 15 | `RW-pagos-revisar-cargando-cel.dc.html` |
+| W-B-11 | Dinero · Revisar pago | Panel: el pago ya no existe / no cargó | 15 | `RW-pagos-revisar-no-existe-cel.dc.html` |
+| W-B-12 | Dinero · Revisar pago | Otra persona ya lo decidió (sin botones, con Estado y Motivo) | 15 | `RW-pagos-revisar-decidido-cel.dc.html` |
+| W-B-13 | Dinero · Revisar pago | Rechazo al confirmar (aviso sobre los botones) | 15 | `RW-pagos-revisar-rechazo-cel.dc.html` |
+| W-B-14 | Dinero · Revisar pago | Plan siguiente (empieza más adelante) | 15 | `RW-pagos-revisar-siguiente-cel.dc.html` |
+| W-B-15 | Dinero · Revisar pago | Sin datos de factura | 15 | `RW-pagos-revisar-sin-factura-cel.dc.html` |
+| W-B-16 | Dinero · Revisar pago | Comprobante ausente / no se pudo mostrar | 15 | `RW-pagos-revisar-sin-comprobante-cel.dc.html` |
+| W-B-17 | Dinero · Rechazar | Motivo fuera de límite | 15 | `RW-pagos-rechazar-largo-cel.dc.html` |
+| W-B-18 | Dinero · Anular venta | Rechazo dentro del diálogo | 15 | `RW-pagos-anular-rechazo-cel.dc.html` |
+| W-B-19 | Dinero · Factura | Panel cargando / el pago ya no existe | 15 | `RW-pagos-factura-cargando-cel.dc.html` |
+| W-B-20 | Dinero · Factura | La clienta no pidió factura | 15 | `RW-pagos-factura-no-pidio-cel.dc.html` |
+| W-B-21 | Dinero · Factura | Pago anulado | 15 | `RW-pagos-factura-anulado-cel.dc.html` |
+| W-B-22 | Dinero · Factura | Emitida sin archivo (panel y celda de la lista) | 15 | `RW-pagos-factura-sin-archivo-cel.dc.html` |
+| W-B-23 | Dinero · Factura | Subiendo el archivo (nombre + barra) | 15 | `RW-pagos-factura-subiendo-cel.dc.html` |
+| W-B-24 | Dinero · Factura | Archivo no válido / fallo al subir | 15 | `RW-pagos-factura-invalida-cel.dc.html` |
+| W-B-25 | Dinero · Factura | Conflicto al subir | 15 | `RW-pagos-factura-conflicto-cel.dc.html` |
+| W-B-26 | Dinero · Factura | Reemplazar (zona de subida con vuelta atrás) | 15 | `RW-pagos-factura-reemplazar-cel.dc.html` |
+| W-B-27 | Dinero · Factura | Error al quitar la factura | 15 | `RW-pagos-factura-quitar-error-cel.dc.html` |
+| W-B-28 | Dinero · Caja | Cargando | 15 | `RW-caja-cargando-cel.dc.html` |
+| W-B-29 | Dinero · Caja | Error al cargar | 15 | `RW-caja-error-cel.dc.html` |
+| W-B-30 | Dinero · Caja | Sin sucursales activas | 15 | `RW-caja-sin-sucursales-cel.dc.html` |
+| W-B-31 | Dinero · Caja | Día con ventas anuladas / ajustado después del cierre | 15 | `RW-caja-ajustada-cel.dc.html` |
+| W-B-32 | Dinero · Sueldos · Personal | Cargando | 15 | `RW-sueldos-cargando-cel.dc.html` |
+| W-B-33 | Dinero · Sueldos · Personal | Error al cargar | 15 | `RW-sueldos-error-cel.dc.html` |
+| W-B-34 | Dinero · Sueldos · Personal | Mes sin nadie | 15 | `RW-sueldos-mes-vacio-cel.dc.html` |
+| W-B-35 | Dinero · Sueldos · Pagar a {nombre} | Errores de validación | 15 | `RW-sueldos-pagar-errores-cel.dc.html` |
+| W-B-36 | Dinero · Sueldos · Pagar a {nombre} | Rechazo del servidor | 15 | `RW-sueldos-pagar-rechazo-cel.dc.html` |
+| W-B-37 | Dinero · Sueldos (Pagar / Registrar / Aprobar) | Comprobante subiéndose | 15 | `RW-sueldos-pagar-subiendo-cel.dc.html` |
+| W-B-38 | Dinero · Sueldos (Pagar / Registrar) | QR de cobro no cargó | 15 | `RW-sueldos-pagar-qr-error-cel.dc.html` |
+| W-B-39 | Dinero · Avisar que el QR tiene un problema | Error al avisar | 15 | `RW-sueldos-pagar-avisar-error-cel.dc.html` |
+| W-B-40 | Dinero · Sueldos · Personal | Vista principal a 420 px (solo existe la de «Por aprobar») | 15 | `RW-sueldos-personal-cel.dc.html` |
+| W-B-41 | Dinero · Sueldos · Otro período | Cargando | 15 | `RW-sueldos-periodo-cargando-cel.dc.html` |
+| W-B-42 | Dinero · Sueldos · Otro período | Error al cargar | 15 | `RW-sueldos-periodo-error-cel.dc.html` |
+| W-B-43 | Dinero · Sueldos · Otro período | Período sin pagos calculados | 15 | `RW-sueldos-periodo-vacio-cel.dc.html` |
+| W-B-44 | Dinero · Sueldos · Otro período | Fechas al revés | 15 | `RW-sueldos-periodo-fechas-cel.dc.html` |
+| W-B-45 | Dinero · Sueldos · Otro período | Aviso tras «Volver a calcular» | 15 | `RW-sueldos-recalculado-cel.dc.html` |
+| W-B-46 | Dinero · Sueldos · Otro período | Error al volver a calcular | 15 | `RW-sueldos-recalcular-error-cel.dc.html` |
+| W-B-47 | Dinero · Aprobar sueldo | Rechazo dentro del diálogo | 15 | `RW-sueldos-aprobar-rechazo-cel.dc.html` |
+| W-B-48 | Dinero · Sueldos · Pagados | Cargando | 15 | `RW-sueldos-pagados-cargando-cel.dc.html` |
+| W-B-49 | Dinero · Sueldos · Pagados | Error al cargar | 15 | `RW-sueldos-pagados-error-cel.dc.html` |
+| W-B-50 | Dinero · Sueldos · Pagados | Vacío / filtro de persona vacío | 15 | `RW-sueldos-pagados-vacio-cel.dc.html` |
+| W-B-51 | Dinero · Sueldos · Pagados | Aviso tras registrar / corregir | 15 | `RW-sueldos-pagados-registrado-cel.dc.html` |
+| W-B-52 | Dinero · Registrar pago | Lista de personas cargando / con error | 15 | `RW-sueldos-registrar-personas-cel.dc.html` |
+| W-B-53 | Dinero · Registrar / Editar pago | Rechazo del servidor y límites | 15 | `RW-sueldos-registrar-rechazo-cel.dc.html` |
+| W-B-54 | Dinero · Gastos | Cargando | 15 | `RW-gastos-cargando-cel.dc.html` |
+| W-B-55 | Dinero · Gastos | Error al cargar | 15 | `RW-gastos-error-cel.dc.html` |
+| W-B-56 | Dinero · Gastos | Sin sucursales activas | 15 | `RW-gastos-sin-sucursales-cel.dc.html` |
+| W-B-57 | Dinero · Gastos | Filtro de categoría vacío | 15 | `RW-gastos-filtro-vacio-cel.dc.html` |
+| W-B-58 | Dinero · Gastos borrados del mes | Ninguno borrado | 15 | `RW-gastos-borrados-vacio-cel.dc.html` |
+| W-B-59 | Dinero · Gastos | Total del mes cargando / con error | 15 | `RW-gastos-total-error-cel.dc.html` |
+| W-B-60 | Dinero · Gastos | Aviso tras registrar / corregir / eliminar | 15 | `RW-gastos-registrado-cel.dc.html` |
+| W-B-61 | Dinero · Nuevo gasto | Categorías cargando / ninguna / con error | 15 | `RW-gastos-nuevo-categorias-cel.dc.html` |
+| W-B-62 | Dinero · Nuevo / Editar gasto | Rechazo del servidor y límites | 15 | `RW-gastos-nuevo-rechazo-cel.dc.html` |
+| W-B-63 | Dinero · Eliminar gasto | Error dentro del diálogo | 15 | `RW-gastos-eliminar-error-cel.dc.html` |
+| W-B-64 | Dinero · Editar categorías | Cargando / error / sin categorías | 15 | `RW-gastos-categorias-cargando-cel.dc.html` |
+| W-B-65 | Dinero · Editar categorías | Aviso de categoría eliminada | 15 | `RW-gastos-categoria-eliminada-cel.dc.html` |
+| W-B-66 | Dinero · Editar categorías | Rechazos y validación | 15 | `RW-gastos-categorias-rechazo-cel.dc.html` |
 | W-B-67 | Estudio · Personal | Cargando | 16 | Pendiente |
 | W-B-68 | Estudio · Personal | Error al cargar | 16 | Pendiente |
 | W-B-69 | Estudio · Personal | Filtro de rol vacío | 16 | Pendiente |
@@ -912,21 +1105,21 @@ El texto y la ruta del código de cada estado están en `docs/design/missing-boa
 | W-G-35 | Promociones · Nueva / Editar promoción | Imagen que no es 16:9: la vista previa conserva la forma del archivo, oscurece las franjas que se pierden y avisa del recorte (horizontal ancha o vertical) | 14 | `RW-promos-recorte-cel.dc.html` |
 | W-G-36 | Promociones · Nueva campaña | Nombre de más de 80 caracteres: el esquema pone `.max(80)` sin mensaje y no hay mapa de errores en español, así que se ve el texto de Zod en inglés (el campo no tiene `maxLength`) | 14 | `RW-campana-nombre-largo-cel.dc.html` |
 | W-G-37 | Promociones · Nueva campaña | Ninguna clienta activa: el chip cuenta 0, el resumen dice que nadie la recibe y «Regalar…» queda apagado | 14 | `RW-campana-sin-clientas-cel.dc.html` |
-| W-G-38 | Dinero · Pagos · Revisar pago | Al confirmar o rechazar, el servidor responde que el pago ya no existe. Sale un aviso sobre los botones; la fila 11 solo lo tiene en el cuerpo del panel al abrir, y la fila 13 no lo incluye | 15 | Pendiente |
-| W-G-39 | Dinero · Pagos · Factura | Venta anulada que ya tenía su factura subida. Muestra «Emitida», la tarjeta del archivo con solo «Descargar» (sin «Reemplazar» ni «Quitar factura») y «Estado» «Anulado» en Pago | 15 | Pendiente |
-| W-G-40 | Dinero · Pagos / Sueldos · Comprobante ampliado · 420 px | Por debajo de 768 px, el visor ocupa toda la pantalla, con una barra fija arriba que tiene el pie y la «X». Lo usan Pagos, Pagados, Personal y el comprobante del formulario de sueldo. El tablero `pagos-comprobante` es el visor centrado de escritorio | 15 | Pendiente |
-| W-G-41 | Dinero · Sueldos · Personal | Fila pagada sin comprobante: un pago antiguo, registrado antes de que el comprobante fuera obligatorio. Sale texto en lugar de «Ver comprobante» | 15 | Pendiente |
-| W-G-42 | Dinero · Sueldos · Pagar a {nombre} · 420 px | Por debajo de 480 px, Monto y Fecha van uno debajo del otro (commit a448e7b31). El panel a 420 px no tiene tablero; `sueldos-registrar-420` es Registrar pago | 15 | Pendiente |
-| W-G-43 | Dinero · Sueldos · Pagar a {nombre} | Avisar que el QR tiene un problema, dentro de la tarjeta compacta del QR (104 px, enlaces a la derecha). `sueldos-qr-avisar` lo dibuja en la tarjeta grande de Registrar pago | 15 | Pendiente |
-| W-G-44 | Dinero · Sueldos · Pagar / Registrar / Aprobar | QR de cobro cargando: un bloque gris que late, sin texto (132 px compacto, 290 px grande). La fila 38 solo tiene el error | 15 | Pendiente |
-| W-G-45 | Dinero · Sueldos · Pagar / Registrar / Editar / Aprobar | El comprobante del sueldo no se pudo subir. Sale el aviso bajo la zona «Subir foto del comprobante», en lugar de la ayuda. La fila 37 solo tiene «Subiendo…» | 15 | Pendiente |
-| W-G-46 | Dinero · Sueldos · Pagar a {nombre} / Registrar / Editar pago | Rechazos genéricos del servidor (aviso bajo el formulario). La fila 36 no tiene ninguno de los tres; la fila 53 tiene solo el último | 15 | Pendiente |
-| W-G-47 | Dinero · Sueldos · Editar pago (abierto con «Adjuntar» en Pagados) | Pago antiguo sin comprobante: la zona está vacía, «Guardar» está apagado y hay una ayuda. `sueldos-editar` es un pago con comprobante | 15 | Pendiente |
-| W-G-48 | Dinero · Sueldos · Otro período | Tarjeta que todavía no se puede aprobar: Rango con días de hoy o posteriores. El botón está gris con la fecha en que se abre | 15 | Pendiente |
-| W-G-49 | Dinero · Sueldos · Día / Semana (abierto por dirección) | Selector de Día o Semana, con flechas propias y «Volver al mes» en lugar de «Otro período» | 15 | Pendiente |
-| W-G-50 | Dinero · Gastos · Nuevo / Editar gasto · Eliminar gasto | Rechazos genéricos del servidor y sucursal borrada (aviso bajo el formulario o en el diálogo). La fila 62 no los incluye | 15 | Pendiente |
-| W-G-51 | Dinero · Gastos · Editar categorías | Aviso de categoría agregada. La fila 65 solo tiene el de categoría eliminada | 15 | Pendiente |
-| W-G-52 | Dinero · Gastos · Editar categorías / Nueva categoría | Nombre de más de 60 caracteres. El esquema no tiene un texto propio y el campo no limita lo que se escribe, así que sale el mensaje en inglés que zod trae por defecto (es un fallo de código, además de un estado sin dibujar). Los rechazos del servidor al agregar («Revisa los datos…», «No tienes permiso…», «No pudimos guardar…») salen en el mismo lugar | 15 | Pendiente |
+| W-G-38 | Dinero · Pagos · Revisar pago | Al confirmar o rechazar, el servidor responde que el pago ya no existe. Sale un aviso sobre los botones; la fila 11 solo lo tiene en el cuerpo del panel al abrir, y la fila 13 no lo incluye | 15 | `RW-pagos-revisar-ya-no-existe-cel.dc.html` |
+| W-G-39 | Dinero · Pagos · Factura | Venta anulada que ya tenía su factura subida. Muestra «Emitida», la tarjeta del archivo con solo «Descargar» (sin «Reemplazar» ni «Quitar factura») y «Estado» «Anulado» en Pago | 15 | `RW-pagos-factura-anulada-emitida-cel.dc.html` |
+| W-G-40 | Dinero · Pagos / Sueldos · Comprobante ampliado · 420 px | Por debajo de 768 px, el visor ocupa toda la pantalla, con una barra fija arriba que tiene el pie y la «X». Lo usan Pagos, Pagados, Personal y el comprobante del formulario de sueldo. El tablero `pagos-comprobante` es el visor centrado de escritorio | 15 | `RW-pagos-comprobante-cel.dc.html` |
+| W-G-41 | Dinero · Sueldos · Personal | Fila pagada sin comprobante: un pago antiguo, registrado antes de que el comprobante fuera obligatorio. Sale texto en lugar de «Ver comprobante» | 15 | `RW-sueldos-personal-sin-comprobante-cel.dc.html` |
+| W-G-42 | Dinero · Sueldos · Pagar a {nombre} · 420 px | Por debajo de 480 px, Monto y Fecha van uno debajo del otro (commit a448e7b31). El panel a 420 px no tiene tablero; `sueldos-registrar-420` es Registrar pago | 15 | `RW-sueldos-personal-nutricionista-cel.dc.html` |
+| W-G-43 | Dinero · Sueldos · Pagar a {nombre} | Avisar que el QR tiene un problema, dentro de la tarjeta compacta del QR (104 px, enlaces a la derecha). `sueldos-qr-avisar` lo dibuja en la tarjeta grande de Registrar pago | 15 | `RW-sueldos-pagar-avisar-cel.dc.html` |
+| W-G-44 | Dinero · Sueldos · Pagar / Registrar / Aprobar | QR de cobro cargando: un bloque gris que late, sin texto (132 px compacto, 290 px grande). La fila 38 solo tiene el error | 15 | `RW-sueldos-pagar-qr-cargando-cel.dc.html` |
+| W-G-45 | Dinero · Sueldos · Pagar / Registrar / Editar / Aprobar | El comprobante del sueldo no se pudo subir. Sale el aviso bajo la zona «Subir foto del comprobante», en lugar de la ayuda. La fila 37 solo tiene «Subiendo…» | 15 | `RW-sueldos-pagar-comprobante-error-cel.dc.html` |
+| W-G-46 | Dinero · Sueldos · Pagar a {nombre} / Registrar / Editar pago | Rechazos genéricos del servidor (aviso bajo el formulario). La fila 36 no tiene ninguno de los tres; la fila 53 tiene solo el último | 15 | `RW-sueldos-pagar-generico-cel.dc.html` |
+| W-G-47 | Dinero · Sueldos · Editar pago (abierto con «Adjuntar» en Pagados) | Pago antiguo sin comprobante: la zona está vacía, «Guardar» está apagado y hay una ayuda. `sueldos-editar` es un pago con comprobante | 15 | `RW-sueldos-editar-sin-comprobante-cel.dc.html` |
+| W-G-48 | Dinero · Sueldos · Otro período | Tarjeta que todavía no se puede aprobar: Rango con días de hoy o posteriores. El botón está gris con la fecha en que se abre | 15 | `RW-sueldos-hasta-hoy-cel.dc.html` |
+| W-G-49 | Dinero · Sueldos · Día / Semana (abierto por dirección) | Selector de Día o Semana, con flechas propias y «Volver al mes» en lugar de «Otro período» | 15 | `RW-sueldos-dia-cel.dc.html` |
+| W-G-50 | Dinero · Gastos · Nuevo / Editar gasto · Eliminar gasto | Rechazos genéricos del servidor y sucursal borrada (aviso bajo el formulario o en el diálogo). La fila 62 no los incluye | 15 | `RW-gastos-nuevo-generico-cel.dc.html` |
+| W-G-51 | Dinero · Gastos · Editar categorías | Aviso de categoría agregada. La fila 65 solo tiene el de categoría eliminada | 15 | `RW-gastos-categoria-agregada-cel.dc.html` |
+| W-G-52 | Dinero · Gastos · Editar categorías / Nueva categoría | Nombre de más de 60 caracteres. El esquema no tiene un texto propio y el campo no limita lo que se escribe, así que sale el mensaje en inglés que zod trae por defecto (es un fallo de código, además de un estado sin dibujar). Los rechazos del servidor al agregar («Revisa los datos…», «No tienes permiso…», «No pudimos guardar…») salen en el mismo lugar | 15 | `RW-gastos-categoria-larga-cel.dc.html` |
 | W-G-53 | Estudio · Editar miembro | Diálogo para confirmar el correo nuevo de una cuenta activa (al pulsar «Guardar cambios» con otro correo) | 16 | Pendiente |
 | W-G-54 | Estudio · Nuevo miembro | Rechazo: a esa dirección ya se le envió un correo hace poco (el límite por destinataria, distinto del límite de la cuenta de la fila 74), error en línea al pie del formulario. También puede salir «Revisa los datos…», que el inventario solo tiene en Ajustes | 16 | Pendiente |
 | W-G-55 | Estudio · Editar miembro · instructora | Código personal rechazado porque ya no es instructora (otra persona le cambió el rol mientras el panel estaba abierto) | 16 | Pendiente |
