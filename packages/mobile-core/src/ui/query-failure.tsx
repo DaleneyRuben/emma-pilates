@@ -1,7 +1,7 @@
 import { StyleSheet, View } from "react-native";
 
 import { Glyph } from "./glyph";
-import { OutlinedButton } from "./outlined-button";
+import { PrimaryButton } from "./primary-button";
 import { Text } from "./text";
 import { colors, shadows, spacing } from "./tokens";
 
@@ -13,7 +13,8 @@ type QueryFailureProps = {
 /**
  * A screen's load failure (redesign, kit `states.cjs` error, rule 25): on the
  * ground at the top of the space under the header, the alert on a white disc,
- * what happened in `cuerpo`, centred, and «Reintentar» as an outline button.
+ * what happened in `cuerpo`, centred, and «Reintentar» as the solid button
+ * every screen board draws (the kit sample's outline loses to them).
  */
 export function QueryFailure({ label, onRetry }: QueryFailureProps) {
   return (
@@ -26,7 +27,7 @@ export function QueryFailure({ label, onRetry }: QueryFailureProps) {
           {label}
         </Text>
         <View style={styles.action}>
-          <OutlinedButton label="Reintentar" onPress={onRetry} />
+          <PrimaryButton label="Reintentar" onPress={onRetry} />
         </View>
       </View>
     </View>
