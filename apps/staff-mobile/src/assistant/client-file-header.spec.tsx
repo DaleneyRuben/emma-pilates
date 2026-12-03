@@ -45,6 +45,8 @@ describe("Client file header", () => {
     const screen = await openLucia(pendingLucia("+591 70011001", "2026-10-14T15:00:00.000Z"));
 
     expect(screen.getByText(/🇧🇴 \+591 70011001/)).toBeOnTheScreen();
+    // Board E-C08 (audit E27): plain text under her name, no white capsule.
+    expect(screen.getByTestId("client-contact")).not.toHaveStyle({ backgroundColor: "#FFFBFB" });
     expect(screen.queryByText("Celular incompleto")).toBeNull();
   });
 
