@@ -50,6 +50,9 @@ describe("Client Session detail layout", () => {
     expect(factValue(screen, "places").getByText("3 lugares")).toBeOnTheScreen();
     const deadline = new Date(startsAt.getTime() - studioRules.cancellationWindowMinutes * 60_000);
     expect(factValue(screen, "cancel").getByText("Cancelas gratis hasta")).toBeOnTheScreen();
+    // Audit 9: the day's label grows with its text instead of a fixed 24 pt.
+    expect(screen.getByTestId("session-hero-day")).toHaveStyle({ minHeight: 24 });
+    expect(screen.getByTestId("session-hero-day")).not.toHaveStyle({ height: 24 });
     // Audit 8: the deadline's value takes the row's room and wraps; it is never cut.
     const deadlineValue = factValue(screen, "cancel").getByText(/\d\d:\d\d$/);
     expect(deadlineValue).toHaveStyle({ flex: 1 });
