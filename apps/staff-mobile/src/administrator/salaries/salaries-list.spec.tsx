@@ -101,6 +101,8 @@ describe("Sueldos del personal", () => {
     );
     expect(detail().queryByRole("button", { name: /^Volver/ })).toBeNull();
     expect(first).toHaveStyle({ backgroundColor: "#93615D" });
+    // Board D32T (rule 19): beside Sueldos' hero the payment's amount is a white card.
+    expect(detail().getByTestId("pay-salary-block")).toHaveStyle({ backgroundColor: "#FFFBFB" });
 
     await fireEvent.press(screen.getByRole("button", { name: "Pagar a Sofía Mercado, Bs 450" }));
     await waitFor(() =>

@@ -2,6 +2,7 @@ import { approvePayStatement, formatMoney, type StaffPayRowDto } from "@pilates/
 import {
   boliviaCivilDate,
   EmphasisCard,
+  useHeroTone,
   EmptyState,
   LoadingState,
   PrimaryButton,
@@ -75,6 +76,7 @@ const qrValue: Record<StaffPayRowDto["payoutQr"], string> = {
 function PayRow({ row }: { row: StaffPayRowDto }) {
   const navigation = useNavigation<PaySalaryNavigation>();
   const backLabel = usePreviousScreenLabel();
+  const heroTone = useHeroTone();
   const fetcher = useStaffFetcher();
   const queryClient = useQueryClient();
   const today = boliviaCivilDate(new Date());
@@ -137,8 +139,14 @@ function PayRow({ row }: { row: StaffPayRowDto }) {
         title={name}
       />
       <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
-        <EmphasisCard eyebrow="Vas a pagar" note={salaryReason(row)} testID="pay-salary-block">
-          <Text tone="onDark" variant="cifra-grande">
+        {/* Board D32T (rule 19): beside Sueldos, whose total is the hero, a white card. */}
+        <EmphasisCard
+          eyebrow="Vas a pagar"
+          note={salaryReason(row)}
+          testID="pay-salary-block"
+          whiteInPanel
+        >
+          <Text tone={heroTone} variant="cifra-grande">
             {formatMoney(amount)}
           </Text>
         </EmphasisCard>
