@@ -13,7 +13,7 @@ import { Children, Fragment, isValidElement, type ReactNode } from "react";
 import { Pressable, StyleSheet, View, type AccessibilityState } from "react-native";
 
 /**
- * FIX-083: one Lino card of rows split by full hairlines, with no icon discs
+ * FIX-083: one Lino card of rows split by inset hairlines, with no icon discs
  * (the 2026-11-18 design audit). Notificaciones and the Client's file use it.
  */
 export function PlainRowGroup({ children, testID }: { children: ReactNode; testID?: string }) {
@@ -22,7 +22,7 @@ export function PlainRowGroup({ children, testID }: { children: ReactNode; testI
     <View style={styles.group} testID={testID}>
       {rows.map((row, index) => (
         <Fragment key={row.key ?? index}>
-          {index === 0 ? null : <View style={styles.hairline} />}
+          {index === 0 ? null : <View style={styles.hairline} testID="row-hairline" />}
           {row}
         </Fragment>
       ))}
@@ -154,7 +154,8 @@ const styles = StyleSheet.create({
   discNotice: { borderRadius: 20, height: 40, width: 40 },
   discUnread: { backgroundColor: colors.primary },
   group: { ...surfaces.card, overflow: "hidden" },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
+  // Audit SE-07 (E-F06, E-C08): the rule between rows is inset from the card's sides.
+  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.mdLg },
   indent: { paddingLeft: spacing.xl + spacing.lg },
   pressed: { opacity: 0.7 },
   // Audit E14 (kit `row`): the value and chevron sit in the row's middle,

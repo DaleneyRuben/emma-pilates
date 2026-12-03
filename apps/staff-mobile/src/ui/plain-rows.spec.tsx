@@ -1,6 +1,6 @@
 import { render } from "@testing-library/react-native";
 
-import { PlainRow } from "./plain-rows";
+import { PlainRow, PlainRowGroup } from "./plain-rows";
 
 // Audit E14 (kit `row`): a two-line row's number and chevron sit in its
 // middle, not at the height of its first line.
@@ -31,5 +31,17 @@ describe("PlainRow", () => {
       .getAllByTestId(/^(notification-unread-dot|plain-row-disc)$/)
       .map((node) => node.props.testID);
     expect(order).toEqual(["plain-row-disc", "notification-unread-dot"]);
+  });
+
+  // Audit SE-07 (E-F06, E-C08): the rules between rows are inset, not full width.
+  it("insets the hairline between a group's rows", async () => {
+    const screen = await render(
+      <PlainRowGroup>
+        <PlainRow key="a" label="Uno" />
+        <PlainRow key="b" label="Dos" />
+      </PlainRowGroup>,
+    );
+
+    expect(screen.getByTestId("row-hairline")).toHaveStyle({ marginHorizontal: 14 });
   });
 });
