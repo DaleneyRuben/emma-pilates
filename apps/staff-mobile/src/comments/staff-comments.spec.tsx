@@ -68,6 +68,7 @@ async function openComments(triageStatus = 200) {
     const path = typeof input === "string" ? input : input.toString();
     if (path.startsWith("/api/v1/administrator/feedback?")) {
       lists.push(path);
+      if (path.includes("status=resolved")) return Promise.resolve(jsonResponse(pageOf([], 0)));
       return Promise.resolve(
         jsonResponse(pageOf([comment], path.includes("type=problem") ? 4 : 19)),
       );
@@ -103,6 +104,15 @@ describe("Comentarios in the Staff app", () => {
 
     await fireEvent.press(screen.getByRole("tab", { name: "Revisados" }));
     await waitFor(() => expect(lists.at(-1)).toContain("status=reviewed"));
+  });
+
+  it("draws an empty tab with the side figure", async () => {
+    const { screen } = await openComments();
+
+    await fireEvent.press(screen.getByRole("tab", { name: /^Resueltos/ }));
+    expect(await screen.findByText("No hay comentarios aquí.")).toBeOnTheScreen();
+    // Board E-F18a: the side drawing in the 148 pt white disc, not a glyph.
+    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
   });
 
   it("filters by type and app with one removable chip", async () => {
