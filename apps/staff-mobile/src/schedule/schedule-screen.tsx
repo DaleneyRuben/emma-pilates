@@ -5,6 +5,7 @@ import {
 import {
   boliviaCivilDate,
   civilDateRange,
+  illustrations,
   ListDetail,
   LoadingState,
   PrimaryButton,
@@ -172,6 +173,7 @@ export function ScheduleScreen() {
       ) : list.length === 0 ? (
         <StateScreen
           icon="calendar"
+          illustration={illustrations.side}
           layout="inList"
           note="Elige otro día de la semana."
           title="Este día no hay clases"

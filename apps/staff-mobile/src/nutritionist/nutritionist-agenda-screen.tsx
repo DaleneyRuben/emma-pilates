@@ -8,6 +8,7 @@ import {
 import {
   BrandToast,
   ConfirmationSheet,
+  illustrations,
   LoadingState,
   NoticeRow,
   QueryFailure,
@@ -130,6 +131,7 @@ export function NutritionistAgendaScreen() {
         {next === undefined ? (
           <StateScreen
             icon="calendar"
+            illustration={illustrations.side}
             layout="card"
             note="Revisa tu disponibilidad para que las clientas puedan reservar."
             primaryAction={{

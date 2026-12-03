@@ -5,6 +5,7 @@ import {
 } from "@pilates/api-contracts";
 import {
   EmptyState,
+  illustrations,
   LoadingState,
   NoticeRow,
   PrimaryButton,
@@ -185,6 +186,7 @@ export function TrainerRosterScreen({
         {empty ? (
           <EmptyState
             icon="calendar"
+            illustration={illustrations.side}
             message="No hay reservas para esta clase."
             title="Sin reservas"
             variant="card"

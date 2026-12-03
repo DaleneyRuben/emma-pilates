@@ -100,6 +100,7 @@ describe("Nutritionist agenda and availability", () => {
       expect(screen.getByText("No tienes evaluaciones")).toBeOnTheScreen();
     });
     // Board E-N04: the empty block sits in the kit's white tarjeta.
+    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({ height: 148 });
     expect(screen.getByText("No tienes evaluaciones").parent?.parent).toHaveStyle({ backgroundColor: "#FFFBFB", borderColor: "#F9E7DF", borderRadius: 20 });
     expect(
       screen.getByText("Revisa tu disponibilidad para que las clientas puedan reservar."),
