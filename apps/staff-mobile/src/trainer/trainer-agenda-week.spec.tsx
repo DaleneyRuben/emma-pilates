@@ -148,6 +148,10 @@ describe("Trainer agenda week at a glance (E1 B)", () => {
     const screen = await renderAgenda({});
 
     expect(await screen.findByText("Hoy no tienes clases")).toBeOnTheScreen();
+    // Redesign E-I02 (E32): the empty day is a white card with the side drawing.
+    expect(
+      screen.getByTestId("state-screen-illustration", { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
     expect(screen.queryByTestId("agenda-split")).toBeNull();
     expect(screen.getByTestId("agenda-column")).toHaveStyle({ maxWidth: 560 });
     jest.restoreAllMocks();

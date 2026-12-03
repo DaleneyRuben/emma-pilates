@@ -14,6 +14,7 @@ import {
   radii,
   Screen,
   spacing,
+  illustrations,
   StateScreen,
   surfaces,
   Text,
@@ -165,9 +166,10 @@ export function TrainerAgendaScreen({
         )}
         {week}
         {sessions.length === 0 ? (
+          // Redesign E-I02, E-I03 (E32 follows the board): a white card with the side drawing.
           <StateScreen
-            icon="calendar"
-            layout="inList"
+            illustration={illustrations.side}
+            layout="card"
             note={isToday ? undefined : "Elige otro día de la semana o vuelve a tus clases de hoy."}
             title={
               isToday
