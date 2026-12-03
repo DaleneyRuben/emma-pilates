@@ -78,6 +78,13 @@ describe("Trainer roster before and during the class (E6 B + A)", () => {
     expect(screen.getByText("12.ª clase")).toBeOnTheScreen();
     expect(screen.getByText("Primera clase: explícale el método")).toBeOnTheScreen();
     expect(screen.getByText("Nueva")).toBeOnTheScreen();
+    // E-I05 (audit SF-17): «Nueva» is the solid 24 pt state label, radius 8.
+    expect(screen.getByTestId("roster-new")).toHaveStyle({
+      backgroundColor: "#93615D",
+      borderRadius: 8,
+      minHeight: 24,
+      paddingHorizontal: 8,
+    });
     expect(screen.queryByRole("button", { name: /: Vino$/ })).toBeNull();
     expect(screen.queryByRole("button", { name: "Guardar asistencia" })).toBeNull();
     expect(screen.getByRole("button", { name: "Reportar una falla de equipo" })).toBeOnTheScreen();

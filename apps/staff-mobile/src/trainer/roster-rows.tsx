@@ -2,10 +2,10 @@ import type { TrainerRosterBookingDto } from "@pilates/api-contracts";
 import {
   chipStyles,
   ClientFace,
-  colors,
   ExceptionPill,
   radii,
   spacing,
+  StatePill,
   Text,
 } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -54,14 +54,12 @@ export function ComingRow({
   );
 }
 
-/** Board I05: «Nueva» is the list's one solid 600 pill. */
+/** Board I05: «Nueva» is the list's one solid 600 state label. */
 function NewPill() {
   return (
-    <View style={styles.newPill}>
-      <Text tone="onDark" variant="pastilla">
-        Nueva
-      </Text>
-    </View>
+    <StatePill style={styles.newPill} testID="roster-new" tone="solid">
+      Nueva
+    </StatePill>
   );
 }
 
@@ -134,14 +132,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.mdLg,
   },
   choices: { flexDirection: "row", gap: spacing.smd },
-  newPill: {
-    alignItems: "center",
-    backgroundColor: colors.primary,
-    borderRadius: radii.pill,
-    height: 28,
-    justifyContent: "center",
-    paddingHorizontal: spacing.md,
-  },
+  newPill: { alignSelf: "center" },
   row: {
     alignItems: "center",
     flexDirection: "row",
