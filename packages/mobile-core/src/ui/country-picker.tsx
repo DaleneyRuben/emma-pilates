@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { FlatList, Modal, Platform, Pressable, StyleSheet, TextInput, View } from "react-native";
-import { Polyline } from "react-native-svg";
+import { FlatList, Modal, Pressable, StyleSheet, TextInput, View } from "react-native";
 
 import {
   frequentPhoneCountries,
@@ -9,7 +8,7 @@ import {
   type PhoneCountry,
 } from "../account/phone-number";
 import { fieldTextProps } from "./field-text";
-import { LineIcon } from "./line-icon";
+import { Glyph } from "./glyph";
 import { PickerCheck } from "./picker-check";
 import { SheetTitle } from "./sheet-title";
 import { Text } from "./text";
@@ -23,10 +22,10 @@ type CountryPickerProps = {
 };
 
 /**
- * FIX-037 (design A1–A3): the country list behind the phone prefix. An iPhone
- * draws it as a sheet with a grabber and «Cancelar»; Android as a full-screen
- * list with a back arrow and the search in the top bar. Both are white, so
- * the rows' small text never stands on 100 (follow-up 285).
+ * FIX-037, board C01b9 (audit row 27): the country list behind the phone
+ * prefix, the same white sheet on iPhone and Android: «Elige el país» and
+ * «Cancelar», a white search field with its icon, the chosen country filled
+ * rosa profundo with its check, then «Frecuentes» and «Todos los países».
  */
 export function CountryPicker({ onClose, onPick, selected, visible }: CountryPickerProps) {
   const [query, setQuery] = useState("");
@@ -35,7 +34,6 @@ export function CountryPicker({ onClose, onPick, selected, visible }: CountryPic
   // every phone field never builds it.
   const [listMounted, setListMounted] = useState(visible);
   if (visible && !listMounted) setListMounted(true);
-  const android = Platform.OS === "android";
   const close = () => {
     setQuery("");
     onClose();
@@ -47,59 +45,38 @@ export function CountryPicker({ onClose, onPick, selected, visible }: CountryPic
 
   const fieldText = fieldTextProps(query);
   const search = (
-    <TextInput
-      {...fieldText}
-      accessibilityLabel="Buscar país o código"
-      autoCorrect={false}
-      onChangeText={setQuery}
-      placeholder="Buscar país o código"
-      style={[fieldText.style, android ? styles.barSearch : styles.sheetSearch]}
-      value={query}
-    />
+    <View style={styles.searchField} testID="country-search">
+      <Glyph color={colors.text} name="search" size={18} strokeWidth={1.7} />
+      <TextInput
+        {...fieldText}
+        accessibilityLabel="Buscar país o código"
+        autoCorrect={false}
+        onChangeText={setQuery}
+        placeholder="Buscar país o código"
+        style={[fieldText.style, styles.searchInput]}
+        value={query}
+      />
+    </View>
   );
 
   return (
     <Modal
       animationType="slide"
       onRequestClose={close}
-      presentationStyle={android ? "fullScreen" : "overFullScreen"}
-      transparent={!android}
+      presentationStyle="overFullScreen"
+      transparent
       visible={visible}
     >
-      <View style={android ? styles.fullScreen : styles.scrim}>
-        <View style={android ? styles.fullScreen : styles.sheet}>
-          {android ? (
-            <View style={styles.bar}>
-              <Pressable
-                accessibilityLabel="Volver"
-                accessibilityRole="button"
-                onPress={close}
-                style={styles.back}
-              >
-                <LineIcon color={colors.text} size={22} strokeWidth={1.6}>
-                  <Polyline points="19,12 5,12" />
-                  <Polyline points="11,6 5,12 11,18" />
-                </LineIcon>
-              </Pressable>
-              {search}
-            </View>
-          ) : (
-            <>
-              <View style={styles.grabber} />
-              <View style={styles.header}>
-                <SheetTitle style={styles.title}>Elige el país</SheetTitle>
-                <Pressable accessibilityRole="button" onPress={close} style={styles.cancel}>
-                  <Text variant="enlace">Cancelar</Text>
-                </Pressable>
-              </View>
-              {search}
-            </>
-          )}
-          {android ? (
-            <View style={styles.hiddenTitle}>
-              <SheetTitle>Elige el país</SheetTitle>
-            </View>
-          ) : null}
+      <View style={styles.scrim}>
+        <View style={styles.sheet} testID="country-sheet">
+          <View style={styles.grabber} />
+          <View style={styles.header}>
+            <SheetTitle style={styles.title}>Elige el país</SheetTitle>
+            <Pressable accessibilityRole="button" onPress={close} style={styles.cancel}>
+              <Text variant="enlace">Cancelar</Text>
+            </Pressable>
+          </View>
+          {search}
           {listMounted ? <CountryList onPick={pick} query={query} selected={selected} /> : null}
         </View>
       </View>
@@ -184,29 +161,26 @@ function CountryRow({
       onPress={() => onPick(country)}
       style={[styles.row, selected ? styles.rowSelected : null]}
     >
-      <Text variant="destacado">{country.flag}</Text>
-      <Text style={styles.name} variant="cuerpo">
+      <Text tone={selected ? "onDark" : "ink"} variant="destacado">
+        {country.flag}
+      </Text>
+      <Text style={styles.name} tone={selected ? "onDark" : "ink"} variant="cuerpo">
         {country.name}
       </Text>
-      <Text variant="cuerpo">+{country.dial}</Text>
-      <PickerCheck selected={selected} />
+      <Text tone={selected ? "onDark" : "ink"} variant="cuerpo">
+        +{country.dial}
+      </Text>
+      {selected ? (
+        <Glyph color={colors.onPrimary} name="check" size={18} strokeWidth={1.7} />
+      ) : (
+        <PickerCheck selected={false} />
+      )}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  back: { alignItems: "center", height: 48, justifyContent: "center", width: 48 },
-  bar: {
-    alignItems: "center",
-    backgroundColor: colors.card,
-    flexDirection: "row",
-    gap: spacing.xs,
-    paddingHorizontal: spacing.xs,
-    paddingTop: 48,
-  },
-  barSearch: { flex: 1, minHeight: 56 },
   cancel: { justifyContent: "center", minHeight: 44, paddingHorizontal: spacing.md },
-  fullScreen: { backgroundColor: colors.card, flex: 1 },
   grabber: {
     alignSelf: "center",
     backgroundColor: colors.borderStrong,
@@ -222,16 +196,19 @@ const styles = StyleSheet.create({
     paddingLeft: spacing.xl,
     paddingRight: spacing.sm,
   },
-  hiddenTitle: { height: 0, opacity: 0, overflow: "hidden", position: "absolute" },
   name: { flex: 1 },
+  // Board C01b9: rows of 48 pt with a cell's corners, inset 8 pt from the sheet.
   row: {
     alignItems: "center",
+    borderRadius: radii.cell,
     flexDirection: "row",
-    gap: spacing.mdLg,
-    minHeight: 52,
-    paddingHorizontal: spacing.xl,
+    gap: spacing.md,
+    marginHorizontal: spacing.sm,
+    minHeight: 48,
+    paddingHorizontal: spacing.md,
   },
-  rowSelected: { backgroundColor: colors.primaryTint },
+  // Rule 32: the chosen country is filled rosa profundo, its words white.
+  rowSelected: { backgroundColor: colors.primary },
   scrim: { backgroundColor: colors.scrim, flex: 1, paddingTop: 84 },
   section: {
     paddingBottom: spacing.smd,
@@ -245,16 +222,20 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingBottom: spacing.xl,
   },
-  // The search on the white sheet: a 50 box with a 400 outline.
-  sheetSearch: {
-    backgroundColor: colors.surfaceSubtle,
-    borderColor: colors.borderStrong,
-    borderRadius: radii.control,
+  searchInput: { flex: 1, minHeight: 50 },
+  // Kit `field` with its icon: white, a 1 pt 400 rule, 52 pt tall.
+  searchField: {
+    alignItems: "center",
+    backgroundColor: colors.card,
+    borderColor: colors.border,
+    borderRadius: radii.cell,
     borderWidth: 1,
+    flexDirection: "row",
+    gap: spacing.smLg,
     marginBottom: spacing.xs,
-    marginHorizontal: spacing.xl,
+    marginHorizontal: spacing.xlSm,
     marginTop: spacing.sm,
-    minHeight: 44,
+    minHeight: 52,
     paddingHorizontal: spacing.mdLg,
   },
   title: { flex: 1 },

@@ -230,6 +230,13 @@ export const glyphShapes = {
   share: (
     <Path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13" />
   ),
+  // Kit `search` (board C01b9's country search, audit row 27).
+  search: (
+    <>
+      <Circle cx={11} cy={11} r={6.5} />
+      <Path d="M16 16l4.5 4.5" />
+    </>
+  ),
   // C2 C: a freeze's notice.
   snowflake: <Path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9" />,
   // Perfil's «Política de privacidad» (walkthrough n.º 16, C18): a shield
