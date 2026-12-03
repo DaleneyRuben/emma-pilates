@@ -288,6 +288,10 @@ describe("Horario (v2 HOR boards)", () => {
 
     const detail = within(screen.getByTestId("list-detail-detail"));
     expect(detail.getByTestId("capacity-summary")).toBeOnTheScreen();
+    // Audit SF-08 (E-H01T): the card carries the class's white drawing, 96 pt.
+    expect(
+      detail.getByTestId("capacity-summary-figure", { includeHiddenElements: true }),
+    ).toHaveStyle({ position: "absolute", width: 96 });
     expect(detail.getByText(session.trainerName)).toBeOnTheScreen();
     expect(detail.getByText("Sucursal Centro")).toBeOnTheScreen();
     expect(screen.queryByTestId("next-class-hero")).toBeNull();

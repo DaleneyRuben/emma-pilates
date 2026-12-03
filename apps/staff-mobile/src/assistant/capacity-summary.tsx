@@ -1,15 +1,17 @@
 import { colors, EmphasisCard, spacing, StatePill, Text } from "@pilates/mobile-core";
-import { StyleSheet, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 
 /**
  * S08's hero (E-R03): when, the class in Lora, the free seats in `cifra-grande`
  * with «de» in `destacado`, and
  * a white bar of the booked share on a 500 track; a full class wears
- * «Completa» on the white state label (E-R04).
+ * «Completa» on the white state label (E-R04). Beside Horario on a tablet it
+ * also carries the class's white drawing (audit SF-08, E-H01T).
  */
 export function CapacitySummary({
   availableSeats,
   capacity,
+  figure,
   full,
   title,
   waitlistCount,
@@ -17,6 +19,8 @@ export function CapacitySummary({
 }: {
   availableSeats: number;
   capacity: number;
+  /** The class's white drawing, 96 pt on the right (`classFigureWhite`). */
+  figure?: number;
   full: boolean;
   title: string;
   waitlistCount: number;
@@ -25,7 +29,23 @@ export function CapacitySummary({
   const free = full ? 0 : availableSeats;
   const booked = Math.min(1, Math.max(0, (capacity - free) / Math.max(capacity, 1)));
   return (
-    <EmphasisCard eyebrow={when} testID="capacity-summary" title={title}>
+    <EmphasisCard
+      eyebrow={when}
+      lead={
+        figure === undefined ? undefined : (
+          <Image
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            resizeMode="contain"
+            source={figure}
+            style={styles.figure}
+            testID="capacity-summary-figure"
+          />
+        )
+      }
+      testID="capacity-summary"
+      title={title}
+    >
       {full ? (
         <StatePill testID="capacity-full" tone="white">
           Completa
@@ -51,6 +71,14 @@ export function CapacitySummary({
 const styles = StyleSheet.create({
   bar: { backgroundColor: colors.onEmphasis, height: "100%" },
   count: { alignItems: "baseline", flexDirection: "row", flexWrap: "wrap", gap: spacing.smLg },
+  figure: {
+    height: 96 / 1.07,
+    opacity: 0.9,
+    position: "absolute",
+    right: 10,
+    top: 30,
+    width: 96,
+  },
   of: { flexShrink: 1 },
   track: {
     backgroundColor: colors.medio,
