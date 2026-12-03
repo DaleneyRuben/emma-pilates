@@ -263,6 +263,7 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
                 classType={next.classTypeName}
                 accessibilityLabel={`${next.classTypeName} ${formatTimeRange(next.startsAt, next.endsAt)}, ${exceptionOf(next) ?? rowPlacesLabel(next)}`}
                 detail={`${next.branchName} · ${next.trainerName}`}
+                detailIcon="pin"
                 now={now}
                 onPress={() => openSession(next)}
                 places={exceptionOf(next) ?? rowPlacesLabel(next)}
