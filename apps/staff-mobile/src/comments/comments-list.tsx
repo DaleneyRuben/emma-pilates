@@ -1,9 +1,9 @@
 import type { AdminFeedbackDto } from "@pilates/api-contracts";
 import {
-  AvatarCircle,
   Chevron,
   colors,
   Glyph,
+  PersonAvatar,
   radii,
   spacing,
   surfaces,
@@ -37,7 +37,8 @@ function CommentRow({
       onPress={onOpen}
       style={({ pressed }) => [styles.row, selected && styles.selected, pressed && styles.pressed]}
     >
-      <AvatarCircle name={comment.senderName} size={36} />
+      {/* Board E-F18 (audit E25): her initials on a filled rosa 600 disc. */}
+      <PersonAvatar name={comment.senderName} onEmphasis={selected} photoUri={null} size={36} />
       <View style={styles.rowBody}>
         <View style={styles.rowHead}>
           <Text style={styles.name} tone={tone} variant="titulo-fila">
@@ -124,7 +125,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.mdLg,
   },
   filterOn: { backgroundColor: colors.primary },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
+  // Board E-F18 (audit E25): the dividers keep the row's 16 pt inset.
+  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.lg },
   name: { flex: 1 },
   pressed: { opacity: 0.7 },
   row: {

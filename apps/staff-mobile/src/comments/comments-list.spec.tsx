@@ -39,7 +39,8 @@ describe("E-F18 comments list", () => {
     );
 
     const row = within(screen.getByRole("button", { name: /^Lucía Fernández/ }));
-    expect(row.getByText("LF")).toBeOnTheScreen();
+    // Board E-F18 (audit E25): the initials white on a filled rosa 600 disc.
+    expect(row.getByText("LF")).toHaveStyle({ color: "#FFFBFB" });
     expect(row.getByText(/lista de espera/)).toHaveProp("numberOfLines", 2);
     expect(row.getByTestId("chevron", { includeHiddenElements: true })).toBeOnTheScreen();
   });
