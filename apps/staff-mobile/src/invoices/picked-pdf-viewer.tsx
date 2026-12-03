@@ -7,6 +7,7 @@ import {
   loadPdfPage,
   OutlinedButton,
   radii,
+  SmallButton,
   spacing,
   Text,
 } from "@pilates/mobile-core";
@@ -35,7 +36,7 @@ const arrow = (path: string) => (
 
 /**
  * E-D29 (walkthrough n.º 24): the chosen PDF big, before it is sent. A white
- * page like E-D30: its name as the title and «× Cerrar»; the pages one at a
+ * page like E-D30: its name as the title and the «× Cerrar» outline pill; the pages one at a
  * time on a bordered sheet, swiped or stepped with the arrows around «Página
  * 1 de 2»; «Cambiar» under it. The API draws the uploaded file's pages
  * (ADR-0110); only her own unattached upload is served.
@@ -69,16 +70,7 @@ export function PickedPdfViewer({
               <Text accessibilityRole="header" style={styles.title} variant="titulo-pagina">
                 {fileName}
               </Text>
-              <Pressable
-                accessibilityLabel="Cerrar"
-                accessibilityRole="button"
-                hitSlop={spacing.md}
-                onPress={onClose}
-                style={styles.close}
-              >
-                <Glyph color={colors.text} name="cross" size={18} strokeWidth={1.7} />
-                <Text variant="boton">Cerrar</Text>
-              </Pressable>
+              <SmallButton icon="cross" label="Cerrar" onPress={onClose} style={styles.close} />
             </View>
             <Pages assetId={assetId} fetcher={fetcher} />
             <OutlinedButton label="Cambiar" onPress={onChange} />
@@ -199,13 +191,7 @@ function Pages({ assetId, fetcher }: { assetId: string; fetcher: typeof globalTh
 const styles = StyleSheet.create({
   centered: { textAlign: "center" },
   // E-D29: the × then «Cerrar», a text button 44 pt tall to tap.
-  close: {
-    alignItems: "center",
-    flexDirection: "row",
-    flexShrink: 0,
-    gap: spacing.smd,
-    minHeight: 44,
-  },
+  close: { alignSelf: "center", flexShrink: 0 },
   dimmed: { opacity: 0.3 },
   image: { flex: 1, width: "100%" },
   indicator: {

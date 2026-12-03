@@ -137,7 +137,11 @@ describe("A chosen PDF invoice before sending it", () => {
     await fireEvent.press(viewer.getByRole("button", { name: "Página siguiente" }));
     expect(await viewer.findByText("Página 2 de 2")).toBeOnTheScreen();
 
-    await fireEvent.press(viewer.getByRole("button", { name: "Cerrar" }));
+    // E-D29: «Cerrar» is the kit's outline pill, its words in boton-chico.
+    const close = viewer.getByRole("button", { name: "Cerrar" });
+    expect(close).toHaveStyle({ borderColor: "#CDA697", borderRadius: 999, borderWidth: 1 });
+    expect(within(close).getByText("Cerrar")).toHaveStyle({ fontSize: 14 });
+    await fireEvent.press(close);
     await fireEvent.press(await screen.findByRole("button", { name: "Subir factura" }));
 
     await waitFor(() =>
