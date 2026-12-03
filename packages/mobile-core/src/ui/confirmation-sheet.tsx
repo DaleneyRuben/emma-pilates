@@ -4,6 +4,7 @@ import { Modal, StyleSheet, View } from "react-native";
 import { Glyph, type GlyphName } from "./glyph";
 import { OutlinedButton } from "./outlined-button";
 import { PrimaryButton } from "./primary-button";
+import { SheetGrabber } from "./sheet-pieces";
 import { SheetTitle } from "./sheet-title";
 import { Text } from "./text";
 import { TextButton } from "./text-button";
@@ -72,7 +73,7 @@ export function ConfirmationSheet({
     >
       <View style={styles.backdrop}>
         <View style={styles.sheet} testID={testID}>
-          <View style={styles.grabber} />
+          <SheetGrabber />
           {icon === undefined ? (
             <>
               <SheetTitle>{title}</SheetTitle>
@@ -131,13 +132,6 @@ const styles = StyleSheet.create({
     height: 52,
     justifyContent: "center",
     width: 52,
-  },
-  grabber: {
-    alignSelf: "center",
-    backgroundColor: colors.band,
-    borderRadius: 3,
-    height: 5,
-    width: 40,
   },
   hero: { alignItems: "center", gap: spacing.smLg },
   sheet: {

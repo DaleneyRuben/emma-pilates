@@ -3,6 +3,7 @@ import { fireEvent, render, within } from "@testing-library/react-native";
 import { ConfirmationSheet } from "./confirmation-sheet";
 import { textVariants } from "./type-scale";
 import { Text } from "./text";
+import { rosa } from "./tokens";
 
 // UX-002: the bottom confirmation sheet 05, 15, S14, S15, S17, S23 and S24 draw,
 // in place of the native Alert.alert dialogs.
@@ -41,6 +42,18 @@ describe("ConfirmationSheet", () => {
     expect(confirm).toHaveStyle({ backgroundColor: "#FFFBFB", borderColor: "#A04640" });
     expect(sheet.getByText("Cerrar sesión")).toHaveStyle({ color: "#A04640" });
     expect(sheet.getByRole("button", { name: "Cancelar" })).toBeOnTheScreen();
+  });
+
+  // Audit CD-17: every board's grabber is 40×4, rosa 300, radius 2.
+  it("opens with the boards' 40×4 rosa 300 grabber", async () => {
+    const screen = await renderSheet();
+
+    expect(within(screen.getByTestId("logout-sheet")).getByTestId("sheet-grabber")).toHaveStyle({
+      backgroundColor: rosa[300],
+      borderRadius: 2,
+      height: 4,
+      width: 40,
+    });
   });
 
   it("draws the solid primary action for a non-destructive confirmation", async () => {

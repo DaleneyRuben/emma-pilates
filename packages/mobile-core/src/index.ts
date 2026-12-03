@@ -132,6 +132,7 @@ export * from "./ui/tokens";
 export * from "./ui/text";
 export * from "./ui/type-scale";
 export * from "./ui/field-text";
+export * from "./ui/sheet-pieces";
 export * from "./ui/sheet-title";
 export * from "./ui/inline-error";
 export * from "./ui/transient-notice";
