@@ -165,6 +165,12 @@ describe("Staff Notificaciones for the Administrator", () => {
       screen.queryByRole("button", { name: /Pago de Sofía Paredes aprobado/ }),
     ).not.toBeOnTheScreen();
     expect(screen.queryByText(/comprobantes recibidos/)).not.toBeOnTheScreen();
+    // Board E-F07 (audit E24): a pending review leads with its kind's icon on a disc.
+    const pending = within(screen.getByTestId("review-pending"));
+    expect(pending.getAllByTestId("review-disc").length).toBeGreaterThan(0);
+    expect(
+      pending.getAllByTestId("glyph-money", { includeHiddenElements: true }).length,
+    ).toBeGreaterThan(0);
   });
 
   it("opens the payment review from a pending one", async () => {
