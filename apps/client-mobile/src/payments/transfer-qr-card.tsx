@@ -82,7 +82,7 @@ function QrAction({
       onPress={onPress}
       style={styles.action}
     >
-      <LineIcon color={colors.primaryDeep} size={16} strokeWidth={1.3}>
+      <LineIcon color={colors.primaryDeep} size={16} strokeWidth={1.7} testID="qr-action-icon">
         {children}
       </LineIcon>
       <Text variant="enlace">{label}</Text>
