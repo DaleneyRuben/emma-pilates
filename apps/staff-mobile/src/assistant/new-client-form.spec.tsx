@@ -68,6 +68,11 @@ describe("Nueva clienta form", () => {
         borderWidth: 2,
       });
     }
+    // Audit SB-12 (E-C06): the channel tiles take the same Destructivo ring.
+    expect(screen.getByTestId("acquisition-channel-instagram")).toHaveStyle({
+      borderColor: "#A04640",
+      borderWidth: 2,
+    });
     // Follow-up 285: a field's error is a secundario line under it.
     expect(screen.getByText("Escribe el nombre.")).toHaveStyle(textVariants.secundario);
     expect(invited).not.toHaveBeenCalled();

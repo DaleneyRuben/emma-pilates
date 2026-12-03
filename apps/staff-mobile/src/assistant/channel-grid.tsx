@@ -63,7 +63,7 @@ export function ChannelGrid({
 }
 
 const styles = StyleSheet.create({
-  alert: { borderColor: colors.error, borderWidth: 2 },
+  alert: { borderColor: colors.destructivo, borderWidth: 2 },
   field: { gap: spacing.sm },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   tile: {
