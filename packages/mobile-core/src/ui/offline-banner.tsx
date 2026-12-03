@@ -1,5 +1,5 @@
 import { onlineManager, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -50,12 +50,35 @@ function useApiUnreachable(): boolean {
   return unreachable;
 }
 
+// C02i3: a screen that says «Sin conexión» itself (Inicio's aviso strip)
+// owns the notice while it is focused, and the top banner steps aside.
+let owners = 0;
+const ownerListeners = new Set<() => void>();
+const subscribeOwners = (listener: () => void) => {
+  ownerListeners.add(listener);
+  return () => ownerListeners.delete(listener);
+};
+const changeOwners = (by: number) => {
+  owners += by;
+  ownerListeners.forEach((listener) => listener());
+};
+
+/** While `active`, the calling screen shows its own offline notice and the banner hides. */
+export function useOwnOfflineNotice(active: boolean) {
+  useEffect(() => {
+    if (!active) return undefined;
+    changeOwners(1);
+    return () => changeOwners(-1);
+  }, [active]);
+}
+
 /** The one «Sin conexión» banner, above every screen of both apps: white `cuerpo` on 600. */
 export function OfflineBanner() {
   const online = useIsOnline();
   const unreachable = useApiUnreachable();
+  const owned = useSyncExternalStore(subscribeOwners, () => owners > 0);
 
-  if (online && !unreachable) return null;
+  if ((online && !unreachable) || owned) return null;
 
   // Walkthrough n.º 71: the banner sits above the screens, so it keeps the
   // clock and the island clear itself; the screens below then measure no

@@ -17,6 +17,7 @@ import {
   BandScrollView,
   boliviaCivilDate,
   LoadingState,
+  NoticeRow,
   OutlinedButton,
   PrimaryButton,
   QueryFailure,
@@ -26,12 +27,13 @@ import {
   TabletColumn,
   TabletColumns,
   useIsOnline,
+  useOwnOfflineNotice,
   usePullToRefresh,
   useRefetchOnFocus,
   useStudioRules,
   useWideScreen,
 } from "@pilates/mobile-core";
-import { useNavigation } from "@react-navigation/native";
+import { useIsFocused, useNavigation } from "@react-navigation/native";
 import { useEffect, useRef } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { approvedFreeze } from "../booking/frozen-day";
@@ -125,6 +127,9 @@ export function HomeScreen() {
     loadedProfile !== undefined &&
     loadedSubscription !== undefined;
   useRetryCachedHome(showingCachedHome, queryKeys);
+  // C02i3: Inicio says it under the greeting, so the top banner steps aside.
+  const focused = useIsFocused();
+  useOwnOfflineNotice(focused && showingCachedHome);
 
   // Follow-up 246: the hero waits for the Payment too, so a Client whose
   // receipt is in review never sees «Comprar un plan» flash first.
@@ -300,6 +305,13 @@ export function HomeScreen() {
           profile={loadedProfile.data}
         />
         <TabletColumn gap={spacing.md} width={720}>
+          {showingCachedHome ? (
+            <NoticeRow
+              icon="wifi"
+              message="Sin conexión. Mostrando la última información guardada."
+              testID="home-offline-notice"
+            />
+          ) : null}
           {standing.kind === "in_review" ? (
             <PaymentInReviewCard
               hasActivePlan={hasActivePlan}
