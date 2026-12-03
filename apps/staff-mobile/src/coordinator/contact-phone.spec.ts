@@ -1,4 +1,4 @@
-import { describeContact } from "../assistant/assistant-format";
+import { contactLines, describeContact } from "../assistant/assistant-format";
 import { contactPhoneLabel, contactWhatsAppHref, whatsAppHref } from "./contact-list-copy";
 
 // FIX-037: numbers read with their flag, and WhatsApp opens the number's own
@@ -25,6 +25,19 @@ describe("phones with a country code in the Staff app", () => {
       "Celular incompleto · sofia@example.com",
     );
     expect(describeContact("  ", "sofia@example.com")).toBe("sofia@example.com");
+  });
+
+  // Audit SG-16 (E-S03): the search results put the phone and the email on two lines.
+  it("splits the contact into the phone line and the email line", () => {
+    expect(contactLines("+591 70123456", "vale@example.com")).toEqual([
+      "🇧🇴 +591 70123456",
+      "vale@example.com",
+    ]);
+    expect(contactLines("7000004", "vale@example.com")).toEqual([
+      "Celular incompleto",
+      "vale@example.com",
+    ]);
+    expect(contactLines(null, "ana@example.com")).toEqual(["ana@example.com"]);
   });
 
   // Walkthrough finding 109, the coordinator's Para contactar card: an
