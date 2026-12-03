@@ -97,6 +97,9 @@ describe("Trainer roster before and during the class (E6 B + A)", () => {
 
     const block = within(screen.getByTestId("roster-block"));
     expect(block.getByText("Marcadas 0 de 3")).toBeOnTheScreen();
+    // Audit SF-16 (E-I06): the count leads with a check, in compacto.
+    expect(block.getByTestId("glyph-check", { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(block.getByText("Marcadas 0 de 3")).toHaveStyle({ fontSize: 14 });
     await fireEvent.press(screen.getByRole("button", { name: "Elena Prueba: Vino" }));
     expect(block.getByText("Marcadas 1 de 3")).toBeOnTheScreen();
     expect(screen.getByText("Primera clase")).toBeOnTheScreen();
