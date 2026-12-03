@@ -52,7 +52,8 @@ describe("The Client's face on the Assistant's screens", () => {
 
     const row = await screen.findByTestId("client-result-client-lucia");
     await waitFor(() =>
-      expect(within(row).getByLabelText("Foto de Lucía Fernández")).toHaveStyle({ width: 36 }),
+      // Audit SB-06 (E-C02): a 40 pt face.
+      expect(within(row).getByLabelText("Foto de Lucía Fernández")).toHaveStyle({ width: 40 }),
     );
     expect(fetched).toContain("thumbnail");
     expect(

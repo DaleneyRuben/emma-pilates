@@ -246,7 +246,7 @@ export function ClientSearchResults({
             accessibilityLabel={`Ver clienta ${client.name}`}
             detail={describeContact(client.phone, client.email)}
             face={
-              <ClientFace fetcher={fetcher} name={client.name} photo={client.photo} size={36} />
+              <ClientFace fetcher={fetcher} name={client.name} photo={client.photo} size={40} />
             }
             key={client.id}
             name={client.name}
