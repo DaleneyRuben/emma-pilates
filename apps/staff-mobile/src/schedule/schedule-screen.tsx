@@ -138,7 +138,7 @@ export function ScheduleScreen() {
           {role === "coordinator" ? <EquipmentFaultsRow /> : null}
         </PlainRowGroup>
       )}
-      <View style={styles.week}>
+      <View style={[styles.week, several && styles.weekCard]} testID="schedule-week">
         {several ? (
           <View style={styles.branch}>
             <BranchField
@@ -241,7 +241,15 @@ const styles = StyleSheet.create({
   // Board H02: the read-only line rides its own white card.
   noteCard: { ...surfaces.card, paddingHorizontal: spacing.mdLg, paddingVertical: spacing.smLg },
   screen: { paddingHorizontal: spacing.lg },
-  // Boards H01–H02: the week (and the Branch) in one white card.
-  // Redesign E-H01: the day tiles stand on the ground, with no card around them.
+  // Redesign E-H01: with one Branch the day tiles stand on the ground.
   week: { gap: spacing.smLg },
+  // Board E-H03 (`semanaCon`, audit E23): with a Branch to pick, the Branch
+  // and the days share one white card.
+  weekCard: {
+    ...surfaces.card,
+    gap: spacing.smd,
+    paddingBottom: spacing.smLg,
+    paddingHorizontal: spacing.sm,
+    paddingTop: spacing.xs,
+  },
 });

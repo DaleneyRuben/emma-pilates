@@ -257,6 +257,25 @@ describe("Horario (v2 HOR boards)", () => {
     );
   });
 
+  // Board E-H03 (`semanaCon`, audit E23): with Branches to pick, the Branch
+  // and the days share one white card; with one, the days stand on the ground.
+  it("sets the Branch and the days in one white card when there are several", async () => {
+    const several = {
+      ...coordinator,
+      branches: [
+        { id: "branch-centro", name: "Centro" },
+        { id: "branch-urubo", name: "Urubó" },
+      ],
+    };
+    const screen = await openSchedule("coordinator", several);
+
+    expect(screen.getByTestId("schedule-week")).toHaveStyle({ backgroundColor: "#FFFBFB" });
+    await cleanup();
+    clearMobileQueryCache();
+    const single = await openSchedule("coordinator", coordinator);
+    expect(single.getByTestId("schedule-week")).not.toHaveStyle({ backgroundColor: "#FFFBFB" });
+  });
+
   // Audit E1 (decision 7, H01T): on a tablet the chosen class stands beside the
   // day: how full it is, who gives it, where and when; every class is a row.
   it("shows the first class beside the day on a tablet", async () => {
