@@ -46,16 +46,23 @@ describe("PushPermissionSheet", () => {
       backgroundColor: "#FFFBFB",
       borderTopLeftRadius: 28,
     });
-    // Audit CA-15 (CP, E-A11): a 56 pt rosa 100 disc without a rule, a 28 pt bell.
+    // Audit CA-15, CE-6 (CP, C11n, E-A11): a 56 pt rosa 100 disc without a
+    // rule, a 28 pt bell.
     const disc = screen.getByTestId("push-permission-disc");
-    expect(disc).toHaveStyle({ backgroundColor: "#F9E7DF", height: 56, width: 56 });
+    expect(disc).toHaveStyle({
+      backgroundColor: "#F9E7DF",
+      borderRadius: 28,
+      height: 56,
+      width: 56,
+    });
     expect(StyleSheet.flatten(disc.props.style).borderWidth).toBeUndefined();
     const bell = screen.getByTestId("glyph-bell", hidden);
     expect(bell).toHaveProp("stroke", "#93615D");
     expect(bell).toHaveProp("width", 28);
-    // Audit CC-05: the boards' 40×4 rosa 300 grabber.
+    // Audit CC-05, CE-6: the boards' 40×4 rosa 300 grabber, radius 2.
     expect(screen.getByTestId("sheet-grabber")).toHaveStyle({
       backgroundColor: "#DAB9AB",
+      borderRadius: 2,
       height: 4,
       width: 40,
     });
