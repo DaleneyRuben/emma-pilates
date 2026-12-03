@@ -1,6 +1,8 @@
 import { useListStaffInvoices, type StaffInvoiceDto, formatMoney } from "@pilates/api-contracts";
 import {
+  DetailPanel,
   EmptyState,
+  ListDetail,
   LoadingState,
   QueryFailure,
   Screen,
@@ -8,6 +10,7 @@ import {
   spacing,
   surfaces,
   Text,
+  useListDetail,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
@@ -17,6 +20,8 @@ import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { PersonRow } from "../ui/person-row";
+import { useIsTablet } from "../ui/use-is-tablet";
+import { InvoiceScreen } from "./invoice-screen";
 
 type InvoicesNavigation = {
   goBack: () => void;
@@ -49,6 +54,10 @@ export function InvoicesScreen() {
   const list = useListStaffInvoices({ filter }, { fetcher, query: { refetchOnMount: "always" } });
   const items = list.data?.status === 200 ? list.data.data.items : [];
   const pendingCount = usePendingInvoiceCount();
+  // Audit E1 (decision 7, D16T): on a tablet the chosen invoice stands beside the list.
+  const tablet = useIsTablet();
+  const panel = useListDetail(items.map((invoice) => invoice.paymentId));
+  const split = tablet && panel.chosenId !== null;
 
   const tabs = (
     <SegmentedTabs
@@ -91,7 +100,12 @@ export function InvoicesScreen() {
               detail={detailOf(invoice, filter)}
               key={invoice.paymentId}
               name={invoice.clientName}
-              onPress={() => navigation.navigate("Invoice", { paymentId: invoice.paymentId })}
+              onPress={() =>
+                split
+                  ? panel.choose(invoice.paymentId)
+                  : navigation.navigate("Invoice", { paymentId: invoice.paymentId })
+              }
+              selected={split && invoice.paymentId === panel.chosenId}
             />
           ))}
         </RowCard>
@@ -104,13 +118,39 @@ export function InvoicesScreen() {
     );
   }
 
+  const header = <BackBar onBack={() => navigation.goBack()} title="Facturas" />;
+  const scroll = (
+    <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+      {tabs}
+      {body}
+    </ScrollView>
+  );
+  if (split && panel.chosenId !== null) {
+    return (
+      <Screen style={styles.screen}>
+        <ListDetail
+          detail={
+            <DetailPanel onClose={panel.close}>
+              <InvoiceScreen
+                key={panel.chosenId}
+                route={{ params: { paymentId: panel.chosenId } }}
+              />
+            </DetailPanel>
+          }
+          list={
+            <>
+              {header}
+              {scroll}
+            </>
+          }
+        />
+      </Screen>
+    );
+  }
   return (
     <Screen style={styles.screen}>
-      <BackBar onBack={() => navigation.goBack()} title="Facturas" />
-      <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
-        {tabs}
-        {body}
-      </ScrollView>
+      {header}
+      {scroll}
     </Screen>
   );
 }
