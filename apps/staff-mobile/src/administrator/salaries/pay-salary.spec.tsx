@@ -173,6 +173,33 @@ describe("Pagar un sueldo", () => {
   });
 
   // Review: another Administrator paid her first; never a «Pagaste» toast.
+  it("draws the side figure once the salary is no longer to pay (E-D32m)", async () => {
+    let paidMeanwhile = false;
+    const paidRows = allRows.map((row) =>
+      row === sofia
+        ? { ...sofia, standing: "paid", paidOn: today, paidAmountCentavos: 45_000 }
+        : row,
+    );
+    const routes = homeRoutes({
+      [staffPayPath]: () => jsonResponse(staffPay(paidMeanwhile ? paidRows : allRows)),
+    });
+    const screen = await render(
+      <App runtime={createStaffRuntime(routeFetcher(routes), "administrator")} />,
+    );
+    await fireEvent.press(
+      await screen.findByTestId("administrator-home-salaries", {}, { timeout: 10_000 }),
+    );
+    const pay = await screen.findByRole("button", { name: "Pagar a Sofía Mercado, Bs 450" });
+    paidMeanwhile = true;
+    await fireEvent.press(pay);
+
+    expect(await screen.findByText("Este sueldo no está por pagar")).toBeOnTheScreen();
+    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
+    expect(
+      screen.queryByTestId("empty-state-icon-check", { includeHiddenElements: true }),
+    ).toBeNull();
+  });
+
   it("says she was already paid when someone else paid her first", async () => {
     const screen = await openSofia(
       payRoutes(() => jsonResponse({ code: "pay_statement_already_paid", status: 409 }, 409))

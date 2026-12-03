@@ -4,6 +4,7 @@ import {
   EmphasisCard,
   useHeroTone,
   EmptyState,
+  illustrations,
   LoadingState,
   PrimaryButton,
   QueryFailure,
@@ -274,6 +275,7 @@ export function PaySalaryScreen({ route }: { route: { params: PaySalaryParams } 
     return frame(
       <EmptyState
         icon="check"
+        illustration={illustrations.side}
         message="Ya está pagado o todavía no se puede pagar. Míralo en Sueldos."
         title="Este sueldo no está por pagar"
       />,
