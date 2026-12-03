@@ -1,5 +1,7 @@
 import { cleanup, fireEvent, render } from "@testing-library/react-native";
 
+import { StyleSheet } from "react-native";
+
 import { PushPermissionSheet } from "./push-permission-sheet";
 
 const hidden = { includeHiddenElements: true };
@@ -20,7 +22,7 @@ describe("PushPermissionSheet", () => {
     expect(screen.getByText("Texto")).toBeOnTheScreen();
   });
 
-  it("takes the app's own title and draws the bell alone, with no disc", async () => {
+  it("takes the app's own title and draws the bell on its lead disc", async () => {
     const screen = await render(
       <PushPermissionSheet
         onAccept={jest.fn()}
@@ -44,10 +46,13 @@ describe("PushPermissionSheet", () => {
       backgroundColor: "#FFFBFB",
       borderTopLeftRadius: 28,
     });
-    expect(screen.getByTestId("push-permission-disc")).not.toHaveStyle({
-      backgroundColor: "#E7CCBF",
-    });
-    expect(screen.getByTestId("glyph-bell", hidden)).toHaveProp("stroke", "#93615D");
+    // Audit CA-15 (CP, E-A11): a 56 pt rosa 100 disc without a rule, a 28 pt bell.
+    const disc = screen.getByTestId("push-permission-disc");
+    expect(disc).toHaveStyle({ backgroundColor: "#F9E7DF", height: 56, width: 56 });
+    expect(StyleSheet.flatten(disc.props.style).borderWidth).toBeUndefined();
+    const bell = screen.getByTestId("glyph-bell", hidden);
+    expect(bell).toHaveProp("stroke", "#93615D");
+    expect(bell).toHaveProp("width", 28);
   });
 
   it("answers through stable test ids for the Maestro subflows", async () => {
