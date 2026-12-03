@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
     // C25c: the three chips share the row.
     flex: 1,
     justifyContent: "center",
-    minHeight: 36,
+    minHeight: 44,
     paddingHorizontal: spacing.mdLg,
   },
   chipMissing: { borderColor: colors.primary, borderWidth: 2 },

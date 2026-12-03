@@ -88,6 +88,15 @@ describe("FeedbackScreen (REL-012)", () => {
     scrollTo.mockRestore();
   });
 
+  // C25 / E-F11 (audits CI-11, SE-16): the Tipo chips are 44 pt targets.
+  it("draws the type chips 44 pt high", async () => {
+    const screen = await renderScreen(jest.fn());
+
+    for (const name of ["Problema", "Sugerencia", "Otro"]) {
+      expect(screen.getByRole("button", { name })).toHaveStyle({ minHeight: 44 });
+    }
+  });
+
   // Walkthrough n.º 6 and 15 (C25d): the button ends the form and scrolls
   // with it; no bar floats over the keyboard.
   it("keeps the button at the end of the form", async () => {
