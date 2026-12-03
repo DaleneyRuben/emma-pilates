@@ -110,9 +110,14 @@ describe("Around a paid Evaluation move", () => {
     });
     const screen = await openPicker(fetcher);
     await pick(screen, secondDay, "15:00");
+    // C13v5: the white Destructivo aviso strip, no outline.
     expect(
       await screen.findByText("No pudimos reprogramar la evaluación. Inténtalo de nuevo."),
-    ).toBeOnTheScreen();
+    ).toHaveStyle({ color: "#A04640", fontSize: 14 });
+    expect(screen.getByTestId("evaluation-failure")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderRadius: 14,
+    });
 
     await pick(screen, secondDay, "15:00");
     expect(await screen.findByText("Evaluación reprogramada")).toBeOnTheScreen();

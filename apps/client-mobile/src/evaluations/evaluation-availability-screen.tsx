@@ -10,16 +10,14 @@ import {
 } from "@pilates/api-contracts";
 import {
   BrandToast,
-  colors,
   ConfirmationSheet,
-  InlineError,
+  NoticeRow,
   LoadingState,
   QueryFailure,
   Screen,
   ScreenTopBar,
   SectionTitle,
   spacing,
-  surfaces,
   TabletColumns,
   Text,
   usePullToRefresh,
@@ -176,10 +174,9 @@ export function EvaluationAvailabilityScreen({
         ? navigation.navigate("BookEvaluation", { slot })
         : setNoPlanSheet(true);
   const failure =
+    // C13e2, C13v2–C13v5: the kit's white Destructivo aviso strip.
     commands.failure === null ? null : (
-      <View style={styles.failureBox}>
-        <InlineError>{commands.failure}</InlineError>
-      </View>
+      <NoticeRow danger message={commands.failure} testID="evaluation-failure" />
     );
   // 13T: with nothing booked, a tablet sets her offer and the Nutritionist
   // in a 300 pt column beside the turnos.
@@ -369,12 +366,5 @@ export function EvaluationAvailabilityScreen({
 const styles = StyleSheet.create({
   cards: { gap: spacing.md },
   content: { gap: spacing.md, paddingBottom: spacing.xxl, paddingTop: spacing.xxs },
-  failureBox: {
-    ...surfaces.soft,
-    borderColor: colors.borderStrong,
-    borderWidth: 1.5,
-    paddingHorizontal: spacing.mdLg,
-    paddingVertical: spacing.md,
-  },
   screen: { gap: spacing.md },
 });
