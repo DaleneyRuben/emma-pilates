@@ -1,12 +1,12 @@
 import type { ClientEvaluationDto } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
+  ButtonLabel,
   colors,
   illustrationAspect,
   illustrations,
   initials,
   NoticeRow,
-  OutlinedButton,
   PrimaryButton,
   radii,
   spacing,
@@ -25,31 +25,55 @@ import {
 import { clockTime, evaluationDate } from "./evaluation-format";
 import { nextEvaluationState } from "./next-evaluation-state";
 
-/** A white action inside the 600 block (C13c, C13d). */
+/**
+ * A white 44 pt action inside the 600 block (C13c, C13d); `stretch` shares
+ * its row with «Cancelar», otherwise it spans the card.
+ */
 function BlockButton({
-  accessibilityLabel,
+  busy = false,
   label,
   onPress,
   outlined,
+  stretch = false,
 }: {
-  accessibilityLabel: string;
+  busy?: boolean;
   label: string;
   onPress: () => void;
-  /** On a white card the action keeps a 400 outline. */
+  /** On a white card the action keeps a 600 outline. */
   outlined: boolean;
+  stretch?: boolean;
 }) {
   return (
     <Pressable
-      accessibilityLabel={accessibilityLabel}
+      accessibilityLabel={label}
       accessibilityRole="button"
+      accessibilityState={{ busy, disabled: busy }}
+      disabled={busy}
       onPress={onPress}
       style={({ pressed }) => [
         styles.blockButton,
+        stretch && styles.blockButtonStretch,
         outlined && styles.blockButtonOutlined,
         pressed && styles.pressed,
       ]}
     >
-      <Text variant="boton-chico">{label}</Text>
+      <ButtonLabel busy={busy} label={label} spinnerColor={colors.primary} variant="boton-chico" />
+    </Pressable>
+  );
+}
+
+/** «Cancelar» as an underlined link beside «Cambiar fecha» (C13e). */
+function CancelLink({ onPress, tone }: { onPress: () => void; tone: "ink" | "onDark" }) {
+  return (
+    <Pressable
+      accessibilityLabel="Cancelar evaluación"
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [styles.cancelLink, pressed && styles.pressed]}
+    >
+      <Text tone={tone} variant="enlace">
+        Cancelar
+      </Text>
     </Pressable>
   );
 }
@@ -159,30 +183,24 @@ export function NextEvaluationCard({
         {showActions ? (
           <View style={styles.actions}>
             {state.needsReceipt ? (
-              <OutlinedButton
+              <BlockButton
                 busy={uploading}
                 label="Sube tu comprobante de transferencia"
                 onPress={onAttachReceipt}
+                outlined={secondary}
               />
             ) : null}
             {state.canMove || state.canCancel ? (
-              <View style={styles.actionRow}>
+              <View style={styles.actionRow} testID="evaluation-action-row">
                 {state.canMove ? (
                   <BlockButton
-                    accessibilityLabel="Cambiar fecha"
                     label="Cambiar fecha"
                     onPress={onMove}
                     outlined={secondary}
+                    stretch
                   />
                 ) : null}
-                {state.canCancel ? (
-                  <BlockButton
-                    accessibilityLabel="Cancelar evaluación"
-                    label="Cancelar"
-                    onPress={onCancel}
-                    outlined={secondary}
-                  />
-                ) : null}
+                {state.canCancel ? <CancelLink onPress={onCancel} tone={tone} /> : null}
               </View>
             ) : null}
           </View>
@@ -195,8 +213,8 @@ export function NextEvaluationCard({
 }
 
 const styles = StyleSheet.create({
-  actionRow: { flexDirection: "row", gap: spacing.sm },
-  actions: { gap: spacing.sm, marginTop: spacing.sm },
+  actionRow: { alignItems: "center", flexDirection: "row", gap: spacing.md },
+  actions: { gap: spacing.sm, marginTop: spacing.smd },
   // C13c: 16/20 with 10 under the actions; 18 without them (C13f2).
   block: {
     ...surfaces.emphasis,
@@ -210,13 +228,16 @@ const styles = StyleSheet.create({
   blockButton: {
     alignItems: "center",
     backgroundColor: colors.card,
+    borderColor: colors.card,
     borderRadius: radii.button,
-    flex: 1,
+    borderWidth: 1.5,
     justifyContent: "center",
     minHeight: 44,
-    paddingHorizontal: spacing.sm,
+    paddingHorizontal: spacing.mdLg,
   },
-  blockButtonOutlined: { borderColor: colors.borderStrong, borderWidth: 1.5 },
+  blockButtonOutlined: { borderColor: colors.borderStrong },
+  blockButtonStretch: { flex: 1 },
+  cancelLink: { justifyContent: "center", minHeight: 44, paddingHorizontal: spacing.smd },
   cardBlock: { ...surfaces.card, gap: spacing.xs, padding: spacing.lg },
   figure: {
     height: 116 / illustrationAspect.side,
