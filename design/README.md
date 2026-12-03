@@ -1,6 +1,6 @@
 # Designs: Emma Pilates Studio
 
-The approved designs of the client app, the staff app and the admin web, in the **Rosa Emma** system (approved by the owner on 2026-11-20). The two apps are being redrawn in the **redesign** the owner approved on 2026-11-29 (option 3), batch by batch; the admin web is being redrawn in option 3 too (approved on 2026-12-02), batch by batch from [follow-up 310](../docs/design/prompts/followups/310-web-redesign-shell-access-home.md): every web screen at laptop size (1440) with a phone twin (`…-cel`, 390) that replaces the old 420 px board. Every board is an HTML reference exported from Claude Design. It shows the intended look, copy and behaviour; it is not production code.
+The approved designs of the client app, the staff app and the admin web, in the **Rosa Emma** system (approved by the owner on 2026-11-20). The two apps are being redrawn in the **redesign** the owner approved on 2026-11-29 (option 3), batch by batch; the admin web was redrawn in option 3 too (approved on 2026-12-02), in batches 11 to 17 from [follow-up 310](../docs/design/prompts/followups/310-web-redesign-shell-access-home.md): every web screen at laptop size (1440) with a phone twin (`…-cel`, 390) that replaces the old 420 px board. Every board is an HTML reference exported from Claude Design. It shows the intended look, copy and behaviour; it is not production code.
 
 **Never edit a board by hand.** A change goes through a prompt or a follow-up in [`docs/design/prompts/`](../docs/design/prompts/README.md), following the [`design-workflow`](../.agents/skills/design-workflow/SKILL.md) skill.
 
@@ -15,7 +15,7 @@ One folder per surface, then one per device.
 | [`client/tablet/`](./client/tablet/) | Client app on a tablet, every screen and state | 56 | 834 × 1194; one landscape, one Android at 800 × 1280 |
 | [`staff/phone/`](./staff/phone/) | Staff app on a phone, every role | 470 | 390 × 844 |
 | [`staff/tablet/`](./staff/tablet/) | Staff app on a tablet, every screen and state, see its [README](./staff/tablet/README.md) | 73 | 834 × 1194; two Android boards in the same frame |
-| [`web/`](./web/) | Admin web; redrawn boards in option 3 come in pairs, laptop and phone (`…-cel`) | 392 | 1440 wide; phone twins 390 wide; old boards not yet redrawn keep 420 |
+| [`web/`](./web/) | Admin web in option 3, every screen and state in pairs, laptop and phone (`…-cel`) | 1156 | 1440 wide; phone twins 390 wide |
 
 ## The redesign of the apps
 
@@ -42,7 +42,7 @@ The owner approved «option 3» as the visual direction for both apps on 2026-11
 | `client/tablet/` | Screen number + `T`, then the screen name | `03T Reservar (Tablet).dc.html` |
 | `staff/phone/` | `E-` + area letter + number; the title is in `canvas.json` | `E-D01.dc.html` |
 | `staff/tablet/` | The phone board's name + `T` | `E-A14T-iniciar-sesion.dc.html` |
-| `web/` | `RW-` + section + page or state; `-420` marks the narrow width | `RW-sueldos-registrar-420.dc.html` |
+| `web/` | `RW-` + section + page or state; `-cel` marks the phone twin | `RW-sueldos-registrar-cel.dc.html` |
 
 Staff area letters: `A` access and common states, `I` trainer, `N` nutritionist, `S` assistant's day and cash, `C` clients, `R` bookings, `P` payments, `K` coordinator's contacts, `H` schedule and equipment faults, `D` administrator, `F` profile and notifications, `M` pay.
 
