@@ -163,6 +163,8 @@ describe("Mis facturas", () => {
       height: 1,
       marginHorizontal: 14,
     });
+    // Audit CH-06 (C17c): the back control names Mis facturas.
+    expect(screen.getByRole("button", { name: "Volver a Mis facturas" })).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Descargar" }));
 

@@ -28,6 +28,7 @@ import { Fragment, useState, type ReactNode } from "react";
 import { Image, StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
+import { useBackLabel } from "../ui/back-label";
 import { downloadInvoice } from "./invoice-download";
 import { invoiceDate } from "./invoice-parts";
 import { InvoiceLoading } from "./invoices-loading";
@@ -104,6 +105,8 @@ export function InvoiceDetailScreen({ route }: { route: { params: { paymentId: s
   // 17T: beside Mis facturas on a tablet the invoice keeps the panel's 24 pt
   // padding, a section title and its footer, with no band of its own.
   const inPanel = useInInvoicePanel();
+  // Audit CH-06 (C17c, 17Tc): the back control names Mis facturas or Notificaciones.
+  const backLabel = useBackLabel();
   const screenProps = inPanel
     ? { edges: [] as const, style: [styles.screen, styles.panelScreen] }
     : { style: styles.screen };
@@ -112,7 +115,12 @@ export function InvoiceDetailScreen({ route }: { route: { params: { paymentId: s
       Factura
     </Text>
   ) : (
-    <ScreenTopBar fullBleed onBack={() => navigation.goBack()} title="Factura" />
+    <ScreenTopBar
+      backLabel={backLabel}
+      fullBleed
+      onBack={() => navigation.goBack()}
+      title="Factura"
+    />
   );
 
   if (list.isPending) {
