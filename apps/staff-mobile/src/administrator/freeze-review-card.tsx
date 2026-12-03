@@ -1,14 +1,16 @@
 import type { FreezeReviewDto } from "@pilates/api-contracts";
-import { ClientFace, colors, radii, spacing, surfaces, Text } from "@pilates/mobile-core";
+import { ClientFace, colors, spacing, surfaces, Text } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
 import { freezePlanEndRow, freezeRequestLine } from "./freeze-format";
 
 /**
  * E9 A (owner 2026-11-19): the Client with her photo or initials, what she
- * asks for with the days counted, then Plan / Vencería / Motivo as a table,
- * and the refusal reason once refused. Board E-D09: the name is the card's
- * title (`titulo-bloque`), the table keys `compacto`, its values `titulo-fila`.
+ * asks for with the days counted, then Plan / Vencería / Motivo, and the
+ * refusal reason once refused. Board E-D09 (audit SC-02): a 600 hero with the
+ * white disc, the name in Lora 24 (`cifra`) and the request in white
+ * `compacto`, then a separate white card of rows (keys `compacto`, values
+ * `compacto-600`) split by 100 hairlines.
  */
 export function FreezeReviewCard({
   fetcher,
@@ -28,20 +30,25 @@ export function FreezeReviewCard({
       : []),
   ];
   return (
-    <View style={styles.card} testID="freeze-review-card">
-      <View style={styles.identity}>
-        <ClientFace
-          fetcher={fetcher}
-          name={freeze.clientName}
-          photo={freeze.clientPhoto}
-          size={40}
-        />
-        <Text style={styles.name} variant="titulo-bloque">
-          {freeze.clientName}
+    <View style={styles.stack} testID="freeze-review-card">
+      <View style={styles.hero} testID="freeze-review-hero">
+        <View style={styles.identity}>
+          <ClientFace
+            fetcher={fetcher}
+            name={freeze.clientName}
+            onEmphasis
+            photo={freeze.clientPhoto}
+            size={40}
+          />
+          <Text style={styles.name} tone="onDark" variant="cifra">
+            {freeze.clientName}
+          </Text>
+        </View>
+        <Text tone="onDark" variant="compacto">
+          {freezeRequestLine(freeze)}
         </Text>
       </View>
-      <Text variant="cuerpo">{freezeRequestLine(freeze)}</Text>
-      <View style={styles.table}>
+      <View style={styles.data} testID="freeze-review-data">
         {rows.map((row, index) => (
           <View
             accessibilityLabel={`${row.label}: ${row.value}`}
@@ -50,7 +57,7 @@ export function FreezeReviewCard({
             style={[styles.row, index > 0 && styles.divided]}
           >
             <Text variant="compacto">{row.label}</Text>
-            <Text style={styles.value} variant="titulo-fila">
+            <Text style={styles.value} variant="compacto-600">
               {row.value}
             </Text>
           </View>
@@ -61,8 +68,15 @@ export function FreezeReviewCard({
 }
 
 const styles = StyleSheet.create({
-  card: { ...surfaces.card, gap: spacing.md, padding: spacing.lg },
+  data: { ...surfaces.card, paddingHorizontal: spacing.mdLg },
   divided: { borderTopColor: colors.hairline, borderTopWidth: 1 },
+  hero: {
+    ...surfaces.emphasis,
+    gap: spacing.smd,
+    paddingBottom: spacing.xlSm,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.lgXl,
+  },
   identity: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   name: { flex: 1 },
   row: {
@@ -71,14 +85,8 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     justifyContent: "space-between",
     minHeight: 44,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.smLg,
+    paddingVertical: spacing.md,
   },
-  // E-D09: the table's 1 pt 200 rule, its rows split by 100 hairlines.
-  table: {
-    borderColor: colors.borderSoft,
-    borderRadius: radii.inset,
-    borderWidth: 1,
-  },
+  stack: { gap: spacing.md },
   value: { flexShrink: 1, textAlign: "right" },
 });
