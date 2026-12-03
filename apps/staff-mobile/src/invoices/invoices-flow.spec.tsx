@@ -191,6 +191,9 @@ describe("Invoices in the Staff app (FIX-044)", () => {
     expect(mockUploadImage).toHaveBeenCalledWith(photo, "invoice", expect.any(Function));
     expect(attached).toHaveBeenCalledWith({ imageAssetId: "asset-9", fileName: "factura.jpg" });
 
+    // Audit SD-12 (E-D21): «Quitar factura» is a Destructivo link beside the ink «Reemplazar».
+    expect(screen.getByText("Quitar factura")).toHaveStyle({ color: "#A04640" });
+    expect(screen.getByText("Reemplazar")).toHaveStyle({ color: "#93615D" });
     await fireEvent.press(screen.getByRole("button", { name: "Quitar factura" }));
     expect(await screen.findByText("¿Quitar la factura?")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Sí, quitar factura" }));

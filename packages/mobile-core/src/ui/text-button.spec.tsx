@@ -29,6 +29,18 @@ describe("TextButton", () => {
     expect(screen.getByRole("button", { name: "Ahora no" })).toHaveStyle({ minHeight: 44 });
   });
 
+  // Audit SD-12 (E-D21): a link that removes something is Destructivo.
+  it("draws the destructivo tone in #A04640, still underlined", async () => {
+    const screen = await render(
+      <TextButton label="Quitar factura" onPress={jest.fn()} tone="destructivo" />,
+    );
+
+    expect(screen.getByText("Quitar factura")).toHaveStyle({
+      ...textVariants.enlace,
+      color: "#A04640",
+    });
+  });
+
   it("draws every link, disabled or not, in the same ink", async () => {
     const screen = await render(
       <>

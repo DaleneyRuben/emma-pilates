@@ -262,7 +262,11 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
       ) : (
         <View style={styles.row}>
           <TextButton label="Reemplazar" onPress={() => setChoosing(true)} />
-          <TextButton label="Quitar factura" onPress={() => setAsking(true)} />
+          <TextButton
+            label="Quitar factura"
+            onPress={() => setAsking(true)}
+            tone="destructivo"
+          />
         </View>
       )}
     </View>
