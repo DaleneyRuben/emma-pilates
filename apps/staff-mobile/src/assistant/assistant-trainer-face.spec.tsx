@@ -58,7 +58,7 @@ describe("The Trainer's face on the Assistant's screens", () => {
     expect(within(row).queryByText("EV")).toBeNull();
   });
 
-  it("swaps the «Instructora» row's icon for her 36 px photo on S08", async () => {
+  it("swaps the «Instructora» row's icon for her 40 px photo on S08", async () => {
     const screen = await openLucia({
       ...assistantRoutes(),
       "/api/v1/sessions/session-1": () =>
@@ -74,11 +74,14 @@ describe("The Trainer's face on the Assistant's screens", () => {
     const row = await screen.findByTestId("session-trainer-row");
     await waitFor(() =>
       expect(within(row).getByLabelText("Foto de Emma Vargas")).toHaveStyle({
-        width: 36,
-        height: 36,
+        width: 40,
+        height: 40,
       }),
     );
-    expect(within(row).getByText("Instructora")).toBeOnTheScreen();
+    // Audit SB-09 (E-R03): «Instructora» is the quiet line under her name, not at the right.
+    expect(within(row).getByText("Instructora")).toHaveStyle({ fontSize: 13 });
+    expect(within(row).getByText("Instructora")).not.toHaveStyle({ textAlign: "right" });
+    expect(within(row).getByTestId("face-row-text")).toHaveStyle({ flexDirection: "column" });
     expect(within(row).queryByTestId("icon-row-disc")).toBeNull();
   });
 

@@ -223,7 +223,7 @@ export function AssistantSessionDetailScreen({
                   fetcher={fetcher}
                   name={detail.trainerName}
                   photo={detail.trainerPhoto}
-                  size={36}
+                  size={40}
                 />
               }
               label={detail.trainerName}

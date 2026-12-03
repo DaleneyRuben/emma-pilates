@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
 /**
- * An `IconRow` whose icon disc is a person's 36 px face (FIX-041, follow-up
- * 242: S08's «Instructora» row). Same measures, so it sits in an
- * `IconRowGroup` with its hairline inset at 64.
+ * An `IconRow` whose icon disc is a person's 40 px face (FIX-041, follow-up
+ * 242: S08's «Instructora» row). Audit SB-09 (E-R03): the role is the quiet
+ * `secundario` line under the name, nothing at the right.
  */
 export function FaceRow({
   face,
@@ -21,18 +21,15 @@ export function FaceRow({
   return (
     <View style={styles.row} testID={testID}>
       {face}
-      <Text style={styles.label} variant="titulo-fila">
-        {label}
-      </Text>
-      <Text style={styles.value} variant="compacto">
-        {value}
-      </Text>
+      <View style={styles.text} testID="face-row-text">
+        <Text variant="titulo-fila">{label}</Text>
+        <Text variant="secundario">{value}</Text>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  label: { flexGrow: 1, flexShrink: 0 },
   row: {
     alignItems: "center",
     flexDirection: "row",
@@ -41,5 +38,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
   },
-  value: { flexShrink: 1, textAlign: "right" },
+  text: { flex: 1, flexDirection: "column", gap: 1, minWidth: 0 },
 });
