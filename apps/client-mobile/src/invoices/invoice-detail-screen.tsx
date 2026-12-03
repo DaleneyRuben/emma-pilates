@@ -24,7 +24,7 @@ import {
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQuery } from "@tanstack/react-query";
-import { useState, type ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { Image, StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
@@ -44,12 +44,15 @@ function Details({ invoice }: { invoice: ClientInvoiceDto }) {
   return (
     <View style={styles.card}>
       {rows.map(([label, value], index) => (
-        <View key={label} style={[styles.kv, index > 0 && styles.divided]}>
-          <Text variant="cuerpo">{label}</Text>
-          <Text style={styles.kvValue} variant="titulo-fila">
-            {value}
-          </Text>
-        </View>
+        <Fragment key={label}>
+          {index === 0 ? null : <View style={styles.hairline} testID="invoice-fact-divider" />}
+          <View style={styles.kv} testID="invoice-fact">
+            <Text variant="compacto">{label}</Text>
+            <Text style={styles.kvValue} variant="compacto-600">
+              {value}
+            </Text>
+          </View>
+        </Fragment>
       ))}
     </View>
   );
@@ -208,7 +211,6 @@ export function InvoiceDetailScreen({ route }: { route: { params: { paymentId: s
 const styles = StyleSheet.create({
   card: { ...surfaces.card, overflow: "hidden" },
   content: { gap: spacing.md, paddingBottom: spacing.xl },
-  divided: { borderTopColor: colors.hairline, borderTopWidth: 1 },
   // C17c: «Descargar» on a white panel over the tab bar, the shadow cast up.
   footer: {
     ...shadows.footer,
@@ -218,11 +220,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xlSm,
     paddingVertical: spacing.mdLg,
   },
+  // Audit CH-07 (C17c datos): 14 pt rows, padding 12/14, a hairline inset by 14.
+  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.mdLg },
   kv: {
     flexDirection: "row",
     gap: spacing.md,
     justifyContent: "space-between",
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.md,
   },
   kvValue: { flexShrink: 1, textAlign: "right" },

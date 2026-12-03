@@ -140,6 +140,24 @@ describe("Mis facturas", () => {
     );
     expect(await screen.findByText("Mariana Quiroga")).toBeOnTheScreen();
     expect(screen.getByText("123456")).toBeOnTheScreen();
+    // Audit CH-07 (C17c datos): 14 pt rows, padding 12/14, hairlines inset by 14.
+    expect(screen.getByText("NIT o CI")).toHaveStyle({
+      fontFamily: "WorkSans_400Regular",
+      fontSize: 14,
+    });
+    expect(screen.getByText("123456")).toHaveStyle({
+      fontFamily: "WorkSans_600SemiBold",
+      fontSize: 14,
+    });
+    expect(screen.getAllByTestId("invoice-fact")[0]).toHaveStyle({
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+    });
+    expect(screen.getAllByTestId("invoice-fact")[1]).not.toHaveStyle({ borderTopWidth: 1 });
+    expect(screen.getAllByTestId("invoice-fact-divider")[0]).toHaveStyle({
+      height: 1,
+      marginHorizontal: 14,
+    });
 
     await fireEvent.press(screen.getByRole("button", { name: "Descargar" }));
 
