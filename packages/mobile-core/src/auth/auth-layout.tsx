@@ -124,12 +124,8 @@ export function AuthenticationScreen({
             <View style={styles.bandBody}>
               {brand ? <BrandHeader teamAccess={teamAccess} /> : null}
               {!brand && teamAccess ? <TeamAccessBadge /> : null}
-              {outcomeOnBand ? (
-                <View style={styles.outcome}>
-                  <OutcomeDisc {...badge} surface="band" />
-                  {outcomeTitle}
-                </View>
-              ) : null}
+              {/* Audit (C01c, C21b, C26e): the outcome's title alone on the band, left. */}
+              {outcomeOnBand ? <Text variant="titulo-pagina">{title}</Text> : null}
             </View>
           </ScreenHeader>
         ) : (
@@ -145,13 +141,15 @@ export function AuthenticationScreen({
               ? styles.barePanel
               : styles.panel,
             outcomeInCard && styles.panelOutcome,
+            (outcomeOnBand || outcomeOnScreen) && styles.panelResult,
           ]}
           testID={bare ? "authentication-bare" : "authentication-panel"}
         >
           {outcomeInCard ? <OutcomeDisc {...badge} surface="card" /> : null}
-          {/* Audit (C20b, kit `resultado`): under its titled bar the outcome is a
-              left-aligned card, the disc first and its title in titulo-bloque. */}
-          {outcomeOnScreen ? <OutcomeDisc {...badge} surface="result" /> : null}
+          {/* Audit (C01c, C20b, kit `resultado`): the client outcome is a
+              left-aligned card, the disc first; under a titled bar its title
+              follows in titulo-bloque. */}
+          {outcomeOnBand || outcomeOnScreen ? <OutcomeDisc {...badge} surface="result" /> : null}
           {outcomeOnScreen ? <Text variant="titulo-bloque">{title}</Text> : null}
           {outcomeInCard ? outcomeTitle : null}
           {eyebrow === undefined ? null : <Text variant="etiqueta">{eyebrow}</Text>}
@@ -211,7 +209,6 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xxl,
     width: "100%",
   },
-  outcome: { alignItems: "center", gap: spacing.mdLg },
   panel: {
     ...surfaces.card,
     gap: spacing.mdLg,
@@ -223,6 +220,14 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     paddingHorizontal: spacing.xlSm,
     paddingVertical: spacing.xxl - spacing.xs,
+  },
+  // Kit `resultado` (C01c, C20b): left-aligned, 18/18/20, gap 10.
+  panelResult: {
+    alignItems: "flex-start",
+    gap: spacing.smLg,
+    paddingBottom: spacing.xlSm,
+    paddingHorizontal: spacing.lgXl,
+    paddingTop: spacing.lgXl,
   },
   screen: {
     backgroundColor: colors.surface,

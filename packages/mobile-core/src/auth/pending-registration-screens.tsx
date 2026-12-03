@@ -209,16 +209,10 @@ export function CheckEmailScreen({
       title="Revisa tu correo"
     >
       <View style={styles.lines}>
-        <Text style={authStyles.centered} variant="cuerpo">
-          Te enviamos un enlace a
-        </Text>
-        <Text style={authStyles.centered} variant="titulo-fila">
-          {pending.email}
-        </Text>
+        <Text variant="cuerpo">Te enviamos un enlace a</Text>
+        <Text variant="titulo-fila">{pending.email}</Text>
       </View>
-      <Text variant="cuerpo" style={authStyles.centered}>
-        Ábrelo para activar tu cuenta y después inicia sesión.
-      </Text>
+      <Text variant="cuerpo">Ábrelo para activar tu cuenta y después inicia sesión.</Text>
       {waiting ? (
         <WaitNotice
           message="Ya te enviamos uno hace poco. El enlace que tienes sigue sirviendo."
@@ -317,5 +311,5 @@ export function CorrectEmailScreen({
 
 const styles = StyleSheet.create({
   centered: { alignSelf: "center" },
-  lines: { gap: spacing.xs },
+  lines: { gap: spacing.xxs },
 });

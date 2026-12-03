@@ -23,8 +23,18 @@ describe("AuthenticationScreen", () => {
     expect(screen.getByTestId("screen-header")).toContainElement(
       screen.getByText("Revisa tu correo"),
     );
+    // Audit (C01c, kit `resultado`): the title alone on the band, left; the
+    // card opens with the 56 pt rosa 100 disc.
+    expect(screen.getByText("Revisa tu correo")).not.toHaveStyle({ textAlign: "center" });
     const panel = screen.getByTestId("authentication-panel");
-    expect(panel).toHaveStyle({ backgroundColor: "#FFFBFB", borderRadius: 20 });
+    expect(panel).toHaveStyle({
+      alignItems: "flex-start",
+      backgroundColor: "#FFFBFB",
+      borderRadius: 20,
+    });
+    expect(panel).toContainElement(
+      screen.getByTestId("outcome-badge", { includeHiddenElements: true }),
+    );
     expect(panel).toContainElement(screen.getByText("Te enviamos un enlace"));
     expect(panel).not.toContainElement(screen.getByText("Iniciar sesión"));
   });
