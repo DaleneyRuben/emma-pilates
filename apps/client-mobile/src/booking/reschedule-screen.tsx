@@ -20,6 +20,7 @@ import {
   spacing,
   StatePill,
   StateScreen,
+  TabletColumn,
   TabletColumns,
   Text,
 } from "@pilates/mobile-core";
@@ -221,30 +222,34 @@ export function RescheduleScreen({
                   </RescheduleOptions>
                 </View>
               )}
-              {/* C06f–C06j: the refusal's aviso strip between the options and the footer. */}
-              {failure !== null ? (
-                <NoticeRow danger message={failure} testID="reschedule-failure" />
-              ) : null}
-              {!failed && options.length > 0 ? (
-                // Redesign C06 (lote 3, rule 27): the line and the button end the list.
-                <View style={styles.end} testID="reschedule-footer">
-                  <Text style={styles.note} variant="secundario">
-                    {`Tu lugar de las ${formatStartTime(booking.startsAt)} se libera al confirmar`}
-                  </Text>
-                  <PrimaryButton
-                    busy={submitting}
-                    disabled={selectedId === null}
-                    // FIX-089: an off button says why on its own line.
-                    disabledReason="Elige una clase para continuar"
-                    label="Confirmar cambio"
-                    onPress={() => void confirm()}
-                    testID="reschedule-confirm"
-                  />
-                </View>
-              ) : null}
             </>
           }
         />
+        {/* Audit CD-10 (06T): on a tablet the note and the button sit under both
+            columns, in their own centred column; on a phone they end the list. */}
+        <TabletColumn gap={spacing.md} testID="reschedule-footer-column" width={480}>
+          {/* C06f–C06j: the refusal's aviso strip between the options and the footer. */}
+          {failure !== null ? (
+            <NoticeRow danger message={failure} testID="reschedule-failure" />
+          ) : null}
+          {!failed && options.length > 0 ? (
+            // Redesign C06 (lote 3, rule 27): the line and the button end the list.
+            <View style={styles.end} testID="reschedule-footer">
+              <Text style={styles.note} variant="secundario">
+                {`Tu lugar de las ${formatStartTime(booking.startsAt)} se libera al confirmar`}
+              </Text>
+              <PrimaryButton
+                busy={submitting}
+                disabled={selectedId === null}
+                // FIX-089: an off button says why on its own line.
+                disabledReason="Elige una clase para continuar"
+                label="Confirmar cambio"
+                onPress={() => void confirm()}
+                testID="reschedule-confirm"
+              />
+            </View>
+          ) : null}
+        </TabletColumn>
       </ScrollView>
     </Screen>
   );
