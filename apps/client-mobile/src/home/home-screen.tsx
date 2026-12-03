@@ -185,6 +185,7 @@ export function HomeScreen() {
   } as const;
 
   const promotionCount = promotions.data?.status === 200 ? promotions.data.data.length : 0;
+  const promotionsShown = promotions.isPending || promotionCount > 0;
   const nextClassBlock =
     nextClass === undefined ? null : (
       // C7 A (owner 2026-11-19): the next class leads Inicio.
@@ -300,7 +301,8 @@ export function HomeScreen() {
   return (
     <Screen style={styles.screen}>
       <BandScrollView
-        contentContainerStyle={styles.content}
+        // C02p, C02p2: beside the promotions strip the phone column is 10 apart.
+        contentContainerStyle={[styles.content, !wide && promotionsShown && styles.contentTight]}
         refreshControl={refreshControl}
         testID="home-scroll"
       >
@@ -412,5 +414,6 @@ const styles = StyleSheet.create({
   // On a tablet the blocks line up with the carousel, which starts at the left edge.
   underPromotion: { alignSelf: "flex-start", maxWidth: promotionCardMaxWidth, width: "100%" },
   content: { gap: spacing.md, paddingBottom: spacing.xxl },
+  contentTight: { gap: spacing.smLg },
   screen: { paddingBottom: 0 },
 });
