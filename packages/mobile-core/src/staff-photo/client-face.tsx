@@ -40,12 +40,6 @@ export function ClientFace({
   });
   const photoUri = imageAssetId === null ? null : (query.data ?? null);
   return (
-    <PersonAvatar
-      name={name}
-      onEmphasis={onEmphasis}
-      photoUri={photoUri}
-      size={size}
-      tone={tone}
-    />
+    <PersonAvatar name={name} onEmphasis={onEmphasis} photoUri={photoUri} size={size} tone={tone} />
   );
 }

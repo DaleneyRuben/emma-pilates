@@ -180,7 +180,9 @@ describe("Invoices in the Staff app (FIX-044)", () => {
     expect(screen.getByText("Mariana Quiroga")).toBeOnTheScreen();
     // Audit SC-15 (E-D19): the NIT row and the drop box draw the document page,
     // as the «Elegir factura» button does.
-    expect(screen.getAllByTestId("glyph-document", { includeHiddenElements: true })).toHaveLength(3);
+    expect(screen.getAllByTestId("glyph-document", { includeHiddenElements: true })).toHaveLength(
+      3,
+    );
     expect(screen.queryByTestId("glyph-receipt", { includeHiddenElements: true })).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Elegir factura" }));
