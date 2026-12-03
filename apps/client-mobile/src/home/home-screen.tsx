@@ -16,7 +16,6 @@ import {
 import {
   BandScrollView,
   boliviaCivilDate,
-  LoadingState,
   NoticeRow,
   OutlinedButton,
   PrimaryButton,
@@ -42,6 +41,7 @@ import { usePaymentStanding } from "../payments/payment-standing";
 import { useResendReceipt } from "../payments/use-resend-receipt";
 import { freezeToAnnounce, HomeFreezeNotice } from "./home-freeze-notice";
 import { HomeHeader } from "./home-header";
+import { HomeLoading } from "./home-loading";
 import { evaluationShortcut, referralShortcut } from "./home-format";
 import { bookingLockNote, PaymentInReviewCard, PaymentRejectedCard } from "./home-payment-card";
 import { GuestPassCard, InactiveInviteNotice, PurchasePlanCard } from "./home-plan-card";
@@ -135,9 +135,10 @@ export function HomeScreen() {
   // receipt is in review never sees «Comprar un plan» flash first.
   if (profile.isPending || subscription.isPending || paymentPending) {
     return (
-      // Owner decision 9 (C02i): the shape of Inicio, its main card and a list.
+      // Owner decision 9 (C02i): the title and the shape of Inicio.
       <Screen>
-        <LoadingState label="Cargando inicio" shape="main-card-list" />
+        <ScreenHeader title="Inicio" />
+        <HomeLoading />
       </Screen>
     );
   }

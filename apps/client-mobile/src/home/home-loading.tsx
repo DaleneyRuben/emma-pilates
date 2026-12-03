@@ -1,0 +1,50 @@
+import {
+  Bone,
+  BoneButton,
+  BoneCard,
+  BoneDiscRow,
+  BoneMainCard,
+  LoadingState,
+  radii,
+  spacing,
+} from "@pilates/mobile-core";
+import { StyleSheet, View } from "react-native";
+
+/**
+ * C02i: Inicio's first load in its own shape: the main card, the button
+ * under it, the plan card with its ring, the quick links' title and two tiles.
+ */
+export function HomeLoading() {
+  return (
+    <LoadingState label="Cargando inicio">
+      <BoneMainCard height={168} />
+      <BoneButton />
+      <BoneCard style={styles.plan}>
+        <BoneDiscRow
+          disc={72}
+          gap={spacing.mdLg}
+          lines={[
+            ["64%", 16],
+            ["52%", 12],
+            ["44%", 12],
+          ]}
+          linesGap={spacing.sm}
+        />
+      </BoneCard>
+      <Bone height={18} width={150} />
+      <View style={styles.tiles}>
+        {[0, 1].map((index) => (
+          <View key={index} style={styles.tile} testID="home-loading-tile">
+            <Bone height={66} radius={radii.card} width="100%" />
+          </View>
+        ))}
+      </View>
+    </LoadingState>
+  );
+}
+
+const styles = StyleSheet.create({
+  plan: { padding: spacing.mdLg },
+  tile: { flex: 1 },
+  tiles: { flexDirection: "row", gap: spacing.smLg },
+});
