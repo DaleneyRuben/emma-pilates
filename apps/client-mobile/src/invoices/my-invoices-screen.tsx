@@ -50,26 +50,35 @@ function InvoiceRow({
 }) {
   const date = invoiceDate(invoice.paidAt);
   const amount = formatBolivianos(invoice.amountDueCentavos);
+  // Audit CH-11 (17T): the chosen row beside the panel is filled 600, its
+  // words, chevron and label white and its disc white.
+  const tone = selected ? "onDark" : undefined;
   return (
     <Pressable
       accessibilityLabel={`${invoice.purchaseLabel}, ${date}, ${amount}, ${invoiceStateLabel(invoice)}`}
       accessibilityRole="button"
       accessibilityState={selected ? { selected } : undefined}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, (pressed || selected) && styles.pressed]}
+      style={({ pressed }) => [
+        styles.row,
+        pressed && !selected && styles.pressed,
+        selected && styles.selected,
+      ]}
     >
       {/* Audit CH-23 (C17): the glyph on a 40 pt 100 disc. */}
-      <View style={styles.disc} testID="invoice-row-disc">
+      <View style={[styles.disc, selected && styles.discSelected]} testID="invoice-row-disc">
         <View testID="invoice-row-glyph">
           <Glyph color={colors.text} name="document" size={18} strokeWidth={1.6} />
         </View>
       </View>
       <View style={styles.text}>
-        <Text variant="titulo-fila">{invoice.purchaseLabel}</Text>
-        <Text variant="secundario">{`${date} · ${amount}`}</Text>
+        <Text tone={tone} variant="titulo-fila">
+          {invoice.purchaseLabel}
+        </Text>
+        <Text tone={tone} variant="secundario">{`${date} · ${amount}`}</Text>
       </View>
-      <InvoiceState invoice={invoice} />
-      <Chevron size={16} strokeWidth={1.5} />
+      <InvoiceState invoice={invoice} onDark={selected} />
+      <Chevron size={16} strokeWidth={1.5} tone={tone} />
     </Pressable>
   );
 }
@@ -190,6 +199,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 40,
   },
+  discSelected: { backgroundColor: colors.card },
   panelList: { gap: spacing.mdLg, padding: spacing.xl },
   noteCard: { ...surfaces.card, paddingHorizontal: spacing.mdLg, paddingVertical: spacing.md },
   pressed: { backgroundColor: colors.rowHover },
@@ -202,5 +212,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.smLg,
   },
   screen: { gap: spacing.md },
+  selected: { backgroundColor: colors.emphasis },
   text: { flex: 1, gap: 2 },
 });

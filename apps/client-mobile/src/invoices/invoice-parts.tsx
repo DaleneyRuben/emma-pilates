@@ -11,8 +11,17 @@ export const invoiceStateLabel = (invoice: ClientInvoiceDto): string =>
  * Redesign C17: «Lista» and «En preparación» as neutral outline labels; a
  * voided sale is the exception, outlined in Destructivo.
  */
-export function InvoiceState({ invoice }: { invoice: ClientInvoiceDto }) {
+export function InvoiceState({
+  invoice,
+  onDark = false,
+}: {
+  invoice: ClientInvoiceDto;
+  /** On a row filled 600 (17T's chosen invoice) the label is white. */
+  onDark?: boolean;
+}) {
   return (
-    <StatePill tone={invoice.voided ? "danger" : "outline"}>{invoiceStateLabel(invoice)}</StatePill>
+    <StatePill tone={onDark ? "white" : invoice.voided ? "danger" : "outline"}>
+      {invoiceStateLabel(invoice)}
+    </StatePill>
   );
 }

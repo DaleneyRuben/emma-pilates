@@ -305,6 +305,15 @@ describe("Mis facturas", () => {
     expect(within(detail).getByRole("header", { name: "Factura" })).toBeOnTheScreen();
     expect(within(detail).queryByTestId("back-bar")).toBeNull();
     expect(row).toBeSelected();
+    // Audit CH-11 (17T): the chosen row is filled 600 with white words, disc and label.
+    expect(row).toHaveStyle({ backgroundColor: "#93615D" });
+    expect(within(row).getByText("Paquete de 8 clases")).toHaveStyle({ color: "#FFFBFB" });
+    expect(within(row).getByText(/^jue 5 nov · /)).toHaveStyle({ color: "#FFFBFB" });
+    expect(within(row).getByTestId("invoice-row-disc")).toHaveStyle({ backgroundColor: "#FFFBFB" });
+    expect(within(row).getByTestId("exception-pill")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#FFFBFB",
+    });
     expect(screen.getByRole("header", { name: "Mis facturas" })).toBeOnTheScreen();
     // Audit CH-08 (17T): «Descargar» follows the data card, no footer panel.
     expect(within(detail).queryByTestId("invoice-footer")).toBeNull();
