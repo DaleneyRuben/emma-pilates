@@ -176,6 +176,8 @@ describe("Assistant invitations (S05, S06)", () => {
         name: "Este correo ya pertenece a otra cuenta. No se creó ni se cambió nada.",
       }),
     ).toBeOnTheScreen();
+    // Audit E5 (E38): the field says it; the summary does not count it as missing.
+    expect(screen.queryByTestId("form-error-summary")).toBeNull();
   });
 
   it("tells the Assistant when the same email reopened a pending invitation", async () => {
