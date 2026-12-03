@@ -15,7 +15,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 /**
  * A person in a Lino list group: initials on Palo de rosa (or the `face` given, such as a
  * Client's `ClientFace`, finding n.º 30), the name over one quiet line, an
- * optional trailing value (an amount in `cifra`, a pill) and a chevron when it
+ * optional trailing value (an amount in `titulo-lista`, audit SC-11; a pill) and a chevron when it
  * opens something. Put rows in `IconRowGroup` for the hairline inset 64.
  */
 export function PersonRow({
@@ -53,7 +53,7 @@ export function PersonRow({
   const content = (
     <>
       {/* The chosen row's initials turn to a white disc (board `elegida`, rule 32). */}
-      {face ?? <PersonAvatar name={name} onEmphasis={selected} photoUri={null} size={36} />}
+      {face ?? <PersonAvatar name={name} onEmphasis={selected} photoUri={null} size={40} />}
       <View style={styles.body}>
         <Text tone={tone} variant="titulo-fila">
           {name}
@@ -82,7 +82,7 @@ export function PersonRow({
       </View>
       {trailing}
       {amount === undefined ? null : (
-        <Text tone={tone} variant="cifra">
+        <Text tone={tone} variant="titulo-lista">
           {amount}
         </Text>
       )}

@@ -203,7 +203,7 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
                     fetcher={fetcher}
                     name={payment.clientName}
                     photo={payment.clientPhoto}
-                    size={36}
+                    size={40}
                   />
                 }
                 name={payment.clientName}

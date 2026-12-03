@@ -106,9 +106,10 @@ describe("Administrator rows", () => {
     });
     // Rosa Emma (E-D01): the total leads as the hero, so the row's own amount is read in its row.
     const row = within(screen.getByRole("button", { name: "Revisar pago de Carla Mendoza" }));
+    // Audit SC-11 (E-D02a): the row's amount in Lora 18.
     expect(row.getByText("Bs 560")).toHaveStyle({
       fontFamily: "Lora_500Medium",
-      fontSize: 24,
+      fontSize: 18,
     });
   });
 

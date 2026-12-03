@@ -108,7 +108,8 @@ describe("Client faces on the staff screens", () => {
     await openToConfirm(screen);
     const row = await screen.findByTestId("pending-payment-payment-1");
     await waitFor(() =>
-      expect(within(row).getByLabelText("Foto de Ana Pérez")).toHaveStyle({ width: 36 }),
+      // Audit SC-11 (E-D02a): a 40 pt face.
+      expect(within(row).getByLabelText("Foto de Ana Pérez")).toHaveStyle({ width: 40 }),
     );
     expect(fetcher).toHaveBeenCalledWith("/api/v1/client-photos/asset-ana?variant=thumbnail");
     expect(

@@ -145,7 +145,7 @@ export function PendingPaymentsScreen() {
                     fetcher={fetcher}
                     name={payment.clientName}
                     photo={payment.clientPhoto}
-                    size={36}
+                    size={40}
                   />
                 }
                 key={payment.id}
