@@ -58,7 +58,7 @@ export function PdfInvoice({
         accessibilityLabel="Factura en PDF"
         style={[styles.placeholder, compact && styles.compactPage]}
       >
-        <Glyph name="document" size={compact ? 22 : 40} strokeWidth={1.2} />
+        <Glyph name="document" size={compact ? 22 : 40} strokeWidth={compact ? 1.2 : 1.7} />
         {compact ? null : (
           <Text numberOfLines={2} style={styles.fileName} variant="secundario">
             {fileName}
@@ -94,7 +94,7 @@ export function PdfInvoice({
           style={[styles.page, { aspectRatio: first.data.aspectRatio }]}
         />
         {compact ? null : (
-          <View style={styles.pill}>
+          <View style={styles.pill} testID="pdf-invoice-pill">
             <Text tone="onDark" variant="pastilla">
               {`Ver · ${pagesLabel(count)}`}
             </Text>
@@ -222,7 +222,7 @@ function PdfInvoiceViewer({
 
 const styles = StyleSheet.create({
   close: { alignItems: "center", height: 44, justifyContent: "center", width: 44 },
-  compactPage: { alignSelf: "auto", width: 56 },
+  compactPage: { alignSelf: "auto", borderColor: colors.hairline, width: 56 },
   fileName: { textAlign: "center" },
   footer: { paddingBottom: spacing.lg, paddingHorizontal: spacing.xlSm, paddingTop: spacing.md },
   page: { backgroundColor: colors.white, width: "100%" },
@@ -235,13 +235,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: "100%",
   },
-  // Solid 600 under the white label: never a see-through ground.
+  // C17c's etiqueta: solid 600 under the white label, never see-through.
   pill: {
     backgroundColor: colors.emphasis,
-    borderRadius: radii.pill,
+    borderRadius: radii.control,
     bottom: spacing.sm,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
+    height: 24,
+    justifyContent: "center",
+    paddingHorizontal: spacing.sm,
     position: "absolute",
     right: spacing.sm,
   },
@@ -250,20 +251,23 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     aspectRatio: 210 / 297,
     backgroundColor: colors.white,
-    borderColor: colors.hairline,
+    borderColor: colors.borderSoft,
     borderRadius: 8,
     borderWidth: 1,
+    gap: spacing.sm,
     justifyContent: "center",
-    width: 220,
+    width: 140,
   },
   pressed: { opacity: 0.8 },
+  // C17c: a small page, 140 pt wide, on rosa 100 with a rosa 200 rule.
   thumbnail: {
     alignSelf: "center",
-    borderColor: colors.hairline,
+    backgroundColor: colors.hairline,
+    borderColor: colors.borderSoft,
     borderRadius: 8,
     borderWidth: 1,
     overflow: "hidden",
-    width: 220,
+    width: 140,
   },
   title: { flex: 1, textAlign: "center" },
   topRow: { alignItems: "center", flexDirection: "row", paddingHorizontal: spacing.sm },

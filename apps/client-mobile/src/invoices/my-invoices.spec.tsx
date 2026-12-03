@@ -65,6 +65,7 @@ const openInvoices = async (items: unknown[], tablet = false) => {
         "/api/v1/clients/current/invoices": () => jsonResponse({ items }),
         "/api/v1/clients/current/invoices/payment-1/file/pages/1": pngPage,
         "/api/v1/clients/current/invoices/payment-1/file/pages/2": pngPage,
+        "/api/v1/clients/current/invoices/payment-1/file": pngPage,
       }),
     ),
   );
@@ -190,6 +191,25 @@ describe("Mis facturas", () => {
     await fireEvent.press(downloads[downloads.length - 1]);
 
     await waitFor(() => expect(mockDownloadInvoice).toHaveBeenCalledTimes(1));
+  });
+
+  // C17c4: a photo invoice is a 150 × 200 preview with a 10 pt radius.
+  it("draws a photo invoice's preview at 150 × 200", async () => {
+    const photo = {
+      ...ready,
+      file: { ...ready.file, fileName: "factura.png", mediaType: "image/png" },
+    };
+    const screen = await openInvoices([photo]);
+
+    await fireEvent.press(
+      await screen.findByRole("button", { name: /Paquete de 8 clases, jue 5 nov/ }),
+    );
+
+    expect(await screen.findByLabelText("Vista previa de la factura")).toHaveStyle({
+      borderRadius: 10,
+      height: 200,
+      width: 150,
+    });
   });
 
   // FIX-049: on Android the PDF goes straight to Descargas (K3 «Guardada en

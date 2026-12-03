@@ -4,6 +4,7 @@ import { Text } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { loadPdfPage } from "./load-pdf-page";
+import { colors, rosa } from "../ui/tokens";
 import { PdfInvoice } from "./pdf-invoice";
 
 // FIX-051 (verification n.º 45, design follow-up 256 § 3, ADR-0110): a PDF
@@ -40,12 +41,13 @@ const failing = jest.fn(() =>
   Promise.resolve(new Response(null, { status: 500 })),
 ) as unknown as typeof globalThis.fetch;
 
-const renderInvoice = (fetcher: typeof globalThis.fetch) =>
+const renderInvoice = (fetcher: typeof globalThis.fetch, compact = false) =>
   render(
     <SafeAreaProvider initialMetrics={metrics}>
       <QueryClientProvider client={new QueryClient()}>
         <PdfInvoice
           cacheKey={["invoice", "payment-1"]}
+          compact={compact}
           fetcher={fetcher}
           fileName="Factura 204.pdf"
           footer={<Text>Descargar</Text>}
@@ -120,5 +122,38 @@ describe("PdfInvoice", () => {
 
     expect(await screen.findByText("Factura 204.pdf", {}, { timeout: 5000 })).toBeOnTheScreen();
     expect(screen.getByLabelText("Factura en PDF")).toBeOnTheScreen();
+  });
+
+  // C17c, C17c5, C17c6: a small page, 140 pt wide with a rosa 200 rule, and
+  // «Ver · N páginas» on an 8 pt-radius etiqueta.
+  it("draws the preview as a 140 pt page with an etiqueta-shaped pill", async () => {
+    const screen = await renderInvoice(pageFetcher(2));
+
+    const page = await screen.findByRole("button", { name: "Ver la factura, 2 páginas" });
+    expect(page).toHaveStyle({ borderColor: rosa[200], borderRadius: 8, width: 140 });
+    expect(screen.getByTestId("pdf-invoice-pill")).toHaveStyle({
+      borderRadius: 8,
+      height: 24,
+      paddingHorizontal: 8,
+    });
+  });
+
+  it("draws the no-preview tile at the same 140 pt in white", async () => {
+    const screen = await renderInvoice(failing);
+
+    const tile = await screen.findByLabelText("Factura en PDF", {}, { timeout: 5000 });
+    expect(tile).toHaveStyle({
+      backgroundColor: colors.card,
+      borderColor: rosa[200],
+      width: 140,
+    });
+  });
+
+  // The Staff app's small thumbnail keeps its size and hairline.
+  it("keeps the compact thumbnail at 56 pt with its hairline", async () => {
+    const screen = await renderInvoice(pageFetcher(1), true);
+
+    const page = await screen.findByRole("button", { name: "Ver la factura, 1 página" });
+    expect(page).toHaveStyle({ borderColor: rosa[100], width: 56 });
   });
 });

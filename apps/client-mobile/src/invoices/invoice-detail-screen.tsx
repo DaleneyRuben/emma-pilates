@@ -86,7 +86,7 @@ function Preview({ invoice, footer }: { invoice: ClientInvoiceDto; footer: React
       accessibilityLabel="Vista previa de la factura"
       resizeMode="contain"
       source={{ uri: image.data.uri }}
-      style={[styles.photo, { aspectRatio: image.data.aspectRatio }]}
+      style={styles.photo}
     />
   );
 }
@@ -237,7 +237,16 @@ const styles = StyleSheet.create({
     paddingTop: spacing.lg,
   },
   panelScreen: { padding: spacing.xl, paddingBottom: 0 },
-  photo: { alignSelf: "center", borderRadius: 10, maxHeight: 320, width: "100%" },
+  // C17c4: the photo small and whole, 150 × 200 on rosa 100 with a 200 rule.
+  photo: {
+    alignSelf: "center",
+    backgroundColor: colors.hairline,
+    borderColor: colors.borderSoft,
+    borderRadius: 10,
+    borderWidth: 1,
+    height: 200,
+    width: 150,
+  },
   previewCard: { ...surfaces.card, padding: spacing.md },
   screen: { gap: spacing.md },
   toast: { bottom: spacing.xl * 4, left: 0, position: "absolute", right: 0 },
