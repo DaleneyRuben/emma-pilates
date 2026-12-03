@@ -131,6 +131,16 @@ describe("Client Mis reservas, palette B", () => {
     expect(screen.getByTestId("bookings-next-class")).toHaveStyle({ paddingBottom: 4 });
   });
 
+  // Audit CD-15 (C05k): without an action link the card closes with 16 pt.
+  it("pads the card's foot by 16 when it has no action", async () => {
+    const screen = await openMyBookings([soon], {
+      "/api/v1/studio-rules": () => jsonResponse({ code: "not_found", status: 404 }, 404),
+    });
+
+    expect(screen.queryByRole("button", { name: "Cancelar reserva" })).toBeNull();
+    expect(screen.getByTestId("bookings-next-class")).toHaveStyle({ paddingBottom: 16 });
+  });
+
   it("says a waitlist place in words, without a pill", async () => {
     const screen = await openMyBookings([waitlisted, soon]);
 

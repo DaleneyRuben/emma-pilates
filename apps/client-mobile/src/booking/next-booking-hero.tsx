@@ -51,7 +51,8 @@ export function NextBookingHero({
         : undefined;
   const label = [eyebrow, title, places, detail, freeUntil].filter(Boolean).join(", ");
   return (
-    <View style={styles.hero} testID="bookings-next-class">
+    // Audit CD-15 (C05k): without a link at its foot the card closes with 16.
+    <View style={[styles.hero, action === null && styles.heroBare]} testID="bookings-next-class">
       {/* Redesign C05 (kit heroBig): the side stretch top right, out of the text's
           way, whatever the class (audit CD-16). */}
       <Image
@@ -138,6 +139,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xlSm,
     paddingTop: spacing.lg,
   },
+  heroBare: { paddingBottom: spacing.lg },
   hour: { marginTop: spacing.smd },
   line: { alignItems: "center", flexDirection: "row", gap: spacing.smd },
   lineText: { flexShrink: 1 },
