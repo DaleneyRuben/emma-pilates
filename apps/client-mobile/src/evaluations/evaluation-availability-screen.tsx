@@ -12,7 +12,6 @@ import {
   BrandToast,
   ConfirmationSheet,
   NoticeRow,
-  LoadingState,
   QueryFailure,
   Screen,
   ScreenTopBar,
@@ -42,6 +41,7 @@ import {
 import { planOfferLine } from "./evaluation-offer-copy";
 import { EvaluationReceiptSheet } from "./evaluation-receipt-sheet";
 import { EvaluationBookingSection } from "./evaluation-booking-section";
+import { EvaluationLoading } from "./evaluation-loading";
 import { OfferCard } from "./evaluation-screen-parts";
 import { hasSoleNutritionist, openDays, SoleNutritionist } from "./evaluation-slot-picker";
 import { NoPlanNotice, NoPlanSheet } from "./evaluation-no-plan";
@@ -124,7 +124,7 @@ export function EvaluationAvailabilityScreen({
     return (
       <Screen style={styles.screen}>
         {header}
-        <LoadingState label="Cargando evaluaciones" />
+        <EvaluationLoading />
       </Screen>
     );
   }
