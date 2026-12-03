@@ -28,7 +28,7 @@ export function BranchPickerPill({
       style={styles.pill}
     >
       <Glyph name="pin" size={17} />
-      <Text variant="compacto">{`Sucursal: ${name}`}</Text>
+      <Text variant="compacto-600">{`Sucursal: ${name}`}</Text>
       <Chevron
         direction={open ? "up" : "down"}
         size={16}

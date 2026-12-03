@@ -20,7 +20,7 @@ const hidden = { includeHiddenElements: true };
 
 // FIX-089 (BotonAPiezas, owner 2026-11-19): the shared pieces of palette B.
 describe("Chip", () => {
-  it("fills the selected chip in 600 with a white compacto label", async () => {
+  it("fills the selected chip in 600 with a white pastilla label", async () => {
     const screen = await render(<Chip label="Hoy" onPress={jest.fn()} selected />);
 
     expect(screen.getByRole("button", { name: "Hoy" })).toHaveStyle({
@@ -28,7 +28,7 @@ describe("Chip", () => {
       minHeight: 38,
     });
     expect(screen.getByRole("button", { name: "Hoy" })).toBeSelected();
-    expect(screen.getByText("Hoy")).toHaveStyle({ ...textVariants.compacto, color: "#FFFBFB" });
+    expect(screen.getByText("Hoy")).toHaveStyle({ ...textVariants.pastilla, color: "#FFFBFB" });
   });
 
   it("outlines the unselected chip in Arcilla on Crema and reaches 44 pt", async () => {
@@ -43,7 +43,7 @@ describe("Chip", () => {
     });
     expect(chip).toHaveProp("hitSlop", { bottom: 3, left: 0, right: 0, top: 3 });
     // Follow-up 285, rule 4: the same weight selected or not.
-    expect(screen.getByText("Mañana")).toHaveStyle({ ...textVariants.compacto, color: "#93615D" });
+    expect(screen.getByText("Mañana")).toHaveStyle({ ...textVariants.pastilla, color: "#93615D" });
     await fireEvent.press(chip);
     expect(onPress).toHaveBeenCalled();
   });

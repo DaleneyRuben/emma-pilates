@@ -24,7 +24,7 @@ export const chipStyles = StyleSheet.create({
 
 /**
  * A 38 pt chip whose touch target reaches 44 pt; «radio» for one answer of a
- * group. Its label is `compacto`, the same selected or not.
+ * group. Its label is `pastilla` (kit `chips`, audit row 21), selected or not.
  */
 export function Chip({
   accessibilityLabel,
@@ -65,7 +65,7 @@ export function Chip({
       ]}
       testID={testID}
     >
-      <Text tone={selected ? "onDark" : "ink"} variant="compacto">
+      <Text tone={selected ? "onDark" : "ink"} variant="pastilla">
         {label}
       </Text>
     </Pressable>
