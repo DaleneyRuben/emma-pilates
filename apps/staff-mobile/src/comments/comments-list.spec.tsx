@@ -1,5 +1,5 @@
 import type { AdminFeedbackDto } from "@pilates/api-contracts";
-import { render, within, type ReactTestInstance } from "@testing-library/react-native";
+import { render, within } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 
 import { CommentsList, FilterButton } from "./comments-list";
@@ -43,7 +43,7 @@ describe("E-F18 comments list", () => {
     // Board E-F18 (audit E25): the initials white on a filled rosa 600 disc.
     expect(row.getByText("LF")).toHaveStyle({ color: "#FFFBFB" });
     // Audit SE-23 (E-F18): a 40 pt disc, the initials still in pastilla.
-    let disc: ReactTestInstance | null = row.getByText("LF");
+    let disc: ReturnType<typeof row.getByText> | null = row.getByText("LF");
     while (disc !== null && StyleSheet.flatten(disc.props.style)?.width === undefined) {
       disc = disc.parent;
     }

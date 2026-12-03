@@ -1,11 +1,13 @@
-import { render, type ReactTestInstance } from "@testing-library/react-native";
+import { render } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 
 import { PersonRow } from "./person-row";
 
+type Element = ReturnType<Awaited<ReturnType<typeof render>>["getByText"]>;
+
 /** The nearest ancestor with a width: the initials' disc. */
-function discOf(node: ReactTestInstance) {
-  let current: ReactTestInstance | null = node;
+function discOf(node: Element) {
+  let current: Element | null = node;
   while (current !== null && StyleSheet.flatten(current.props.style)?.width === undefined) {
     current = current.parent;
   }
