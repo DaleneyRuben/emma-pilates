@@ -7,16 +7,14 @@ import {
   type NotificationDto,
 } from "@pilates/api-contracts";
 import {
-  colors,
   EmptyState,
   LoadingState,
   OutlinedButton,
   QueryFailure,
-  radii,
   Screen,
   ScreenTopBar,
+  SmallButton,
   spacing,
-  Text,
   useMobileIdentity,
   usePullToRefresh,
   useNotificationRemoval,
@@ -25,7 +23,7 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { Pressable, ScrollView, StyleSheet } from "react-native";
+import { ScrollView, StyleSheet } from "react-native";
 
 import {
   staffNotificationDestination,
@@ -151,17 +149,14 @@ export function StaffNotificationsScreen() {
     <Screen style={styles.screen}>
       {header(
         anyUnread ? (
-          // E-F06: a white capsule on the band, never small text on 200.
-          <Pressable
-            accessibilityLabel="Marcar todo leído"
-            accessibilityRole="button"
-            accessibilityState={{ disabled: markAllRead.isPending }}
+          // Board E-F06 (audit E24): the small outline button with its check.
+          <SmallButton
             disabled={markAllRead.isPending}
+            icon="check"
+            label="Marcar todo leído"
             onPress={() => markAllRead.mutate()}
-            style={({ pressed }) => [styles.markAll, pressed && styles.pressed]}
-          >
-            <Text variant="boton-chico">Marcar todo leído</Text>
-          </Pressable>
+            testID="notifications-mark-all"
+          />
         ) : undefined,
       )}
       <ScrollView
@@ -198,13 +193,5 @@ export function StaffNotificationsScreen() {
 }
 
 const styles = StyleSheet.create({
-  markAll: {
-    backgroundColor: colors.card,
-    borderRadius: radii.pill,
-    justifyContent: "center",
-    minHeight: 36,
-    paddingHorizontal: spacing.mdLg,
-  },
-  pressed: { opacity: 0.7 },
   screen: { paddingHorizontal: spacing.lg },
 });

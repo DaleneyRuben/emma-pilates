@@ -12,7 +12,7 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { PlainRow, PlainRowGroup } from "../ui/plain-rows";
-import type { NotificationEntry } from "./notification-groups";
+import { type NotificationEntry, notificationIcon } from "./notification-groups";
 import { feedbackLine } from "./review-notices";
 
 // ADR-0067: once permission is denied the app never asks again; the inbox
@@ -58,6 +58,7 @@ function NoticeRow({
       accessibilityLabel={unread ? `${line.title}, sin leer` : line.title}
       detail={line.detail}
       dot={unread}
+      icon={indent ? undefined : notificationIcon(notification.type)}
       indent={indent}
       label={line.title}
       onPress={() => onOpen(notification)}
@@ -130,6 +131,7 @@ export function NotificationEntries({
               .filter(Boolean)
               .join(" · ")}
             dot={entry.unreadCount > 0}
+            icon={notificationIcon(entry.key)}
             key={entry.key}
             label={entry.label}
             onPress={() => toggle(entry.key)}

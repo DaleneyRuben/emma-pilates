@@ -19,11 +19,17 @@ describe("PlainRow", () => {
     expect(screen.getByTestId("row")).toHaveStyle({ alignItems: "center" });
   });
 
-  it("keeps the unread dot beside the label", async () => {
-    const screen = await render(<PlainRow dot label="Pago confirmado" onPress={jest.fn()} />);
+  // Board E-F06 (audit E24): an unread notice fills its icon's disc rosa
+  // profundo and keeps its dot by the chevron, after the words.
+  it("fills an unread notice's disc and puts its dot by the chevron", async () => {
+    const screen = await render(
+      <PlainRow dot icon="money" label="Pago confirmado" onPress={jest.fn()} testID="row" />,
+    );
 
-    expect(screen.getByTestId("notification-unread-dot")).toHaveStyle({
-      alignSelf: "flex-start",
-    });
+    expect(screen.getByTestId("plain-row-disc")).toHaveStyle({ backgroundColor: "#93615D" });
+    const order = screen
+      .getAllByTestId(/^(notification-unread-dot|plain-row-disc)$/)
+      .map((node) => node.props.testID);
+    expect(order).toEqual(["plain-row-disc", "notification-unread-dot"]);
   });
 });
