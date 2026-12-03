@@ -99,15 +99,18 @@ export function SubscriptionScreen() {
     return (
       <Screen style={styles.screen}>
         {header}
-        {/* Rosa Emma C12a: the white state card with its disc and the action. */}
-        <StateScreen
-          icon="card"
-          layout="card"
-          note="Elige el paquete que mejor te acomode."
-          title="Aún no tienes un plan."
-        >
-          <PrimaryButton label="Comprar un plan" onPress={() => navigation.navigate("Plans")} />
-        </StateScreen>
+        {/* Rosa Emma C12a/12Ta: the white tarjeta (4/14/14) around the side drawing. */}
+        <View style={styles.noneCard} testID="subscription-none">
+          <StateScreen
+            icon="card"
+            illustration={illustrations.side}
+            layout="ground"
+            note="Elige el paquete que mejor te acomode."
+            title="Aún no tienes un plan."
+          >
+            <PrimaryButton label="Comprar un plan" onPress={() => navigation.navigate("Plans")} />
+          </StateScreen>
+        </View>
       </Screen>
     );
   }
@@ -268,6 +271,12 @@ function purchaseNote(fromCentavos: number | null | undefined): string {
 
 const styles = StyleSheet.create({
   content: { gap: spacing.smLg, paddingBottom: spacing.xl },
+  noneCard: {
+    ...surfaces.card,
+    paddingBottom: spacing.mdLg,
+    paddingHorizontal: spacing.mdLg,
+    paddingTop: spacing.xs,
+  },
   purchase: { ...surfaces.card, gap: spacing.md, padding: spacing.lg },
   renew: { ...surfaces.card, gap: spacing.smLg, padding: spacing.mdLg },
   renewNote: { textAlign: "center" },
