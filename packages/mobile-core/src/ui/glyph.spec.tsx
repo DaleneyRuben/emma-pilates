@@ -89,4 +89,9 @@ describe("Glyph", () => {
       "M14 4.5h3.5a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H14M10 8l-4 4 4 4M6 12h9",
     );
   });
+
+  // CE-9: the kit's upload, an arrow over a flat line (C10, C10u2).
+  it("draws upload as the kit's arrow over a flat line", () => {
+    expect(glyphShapes.upload.props.d).toBe("M12 16V5M8 9l4-4 4 4M5 19h14");
+  });
 });

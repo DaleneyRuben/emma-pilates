@@ -292,9 +292,8 @@ export const glyphShapes = {
   trash: <Path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" />,
   // Kit `UNDO` (25-mis-reservas, audit row 29): the arrow back over its bend.
   undo: <Path d="M8.5 5L4.5 9l4 4M4.5 9h9.5a5 5 0 0 1 0 10H11" />,
-  upload: (
-    <Path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M4.5 15v3.5a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5V15" />
-  ),
+  // Kit `upload`: an arrow over a flat line (C10, C10u2).
+  upload: <Path d="M12 16V5M8 9l4-4 4 4M5 19h14" />,
 } as const;
 
 export type GlyphName = keyof typeof glyphShapes;

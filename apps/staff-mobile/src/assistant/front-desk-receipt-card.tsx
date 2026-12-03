@@ -78,7 +78,11 @@ export function FrontDeskReceiptCard({
     return (
       <View style={styles.uploading}>
         {"preparing" in uploading ? (
-          <ReceiptUploadingRow testID="front-desk-receipt-uploading" title="Preparando foto…" />
+          <ReceiptUploadingRow
+            softDisc
+            testID="front-desk-receipt-uploading"
+            title="Preparando foto…"
+          />
         ) : (
           <ReceiptUploadingRow
             localUri={uploading.localUri}

@@ -13,6 +13,7 @@ import { colors, radii, spacing } from "./tokens";
 export function ReceiptUploadingRow({
   localUri,
   progress,
+  softDisc = false,
   testID,
   title = "Subiendo comprobante",
 }: {
@@ -21,13 +22,18 @@ export function ReceiptUploadingRow({
   title?: string;
   /** 0 to 1; absent while the size is not known yet. */
   progress?: number;
+  /** E-P05c draws the upload on a rosa 50 disc instead of rosa 100. */
+  softDisc?: boolean;
   testID?: string;
 }) {
   const percent = progress === undefined ? undefined : Math.round(progress * 100);
   return (
     <View accessibilityState={{ busy: true, disabled: true }} style={styles.row} testID={testID}>
       {localUri === undefined ? (
-        <View style={styles.icon}>
+        <View
+          style={[styles.icon, softDisc && styles.softIcon]}
+          testID={testID === undefined ? undefined : `${testID}-disc`}
+        >
           <Glyph color={colors.text} name="upload" size={18} strokeWidth={1.7} />
         </View>
       ) : (
@@ -63,10 +69,10 @@ export function ReceiptUploadingRow({
 const styles = StyleSheet.create({
   body: { flex: 1, gap: spacing.sm },
   fill: { backgroundColor: colors.text, height: "100%" },
-  // Rosa Emma C10: the glyph on a 36 pt 50 disc.
+  // C10u2: the glyph on a 36 pt rosa 100 disc, as ReceiptRow draws it.
   icon: {
     alignItems: "center",
-    backgroundColor: colors.surfaceSubtle,
+    backgroundColor: colors.hairline,
     borderRadius: 18,
     height: 36,
     justifyContent: "center",
@@ -80,6 +86,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
   },
+  softIcon: { backgroundColor: colors.surfaceSubtle },
   thumbnail: { borderRadius: radii.control, height: 56, width: 44 },
   track: {
     backgroundColor: colors.surfaceSubtle,
