@@ -14,7 +14,8 @@ const ringRadius = ringSize / 2 - 5;
 
 /**
  * The plan's progress (redesign, rule 20): a ring that always says what the
- * total is, the figure in `cifra` and «de N» under it.
+ * total is, the figure in `cifra` and «de N» under it, fixed in size like
+ * the ring (follow-up 285's rule for words on a fixed disc).
  */
 export function PlanRing({ left, of }: { left: number; of: number }) {
   const circumference = 2 * Math.PI * ringRadius;
@@ -49,9 +50,13 @@ export function PlanRing({ left, of }: { left: number; of: number }) {
           testID="plan-ring-arc"
         />
       </Svg>
+      {/* Audit row 38: the ring keeps its size, so its words do too; at the
+          largest text size «21 de 24» would touch the stroke. */}
       <View style={styles.ringText}>
-        <Text variant="cifra">{String(left)}</Text>
-        <Text variant="pastilla">{`de ${of}`}</Text>
+        <Text allowFontScaling={false} variant="cifra">
+          {String(left)}
+        </Text>
+        <Text allowFontScaling={false} variant="pastilla">{`de ${of}`}</Text>
       </View>
     </View>
   );

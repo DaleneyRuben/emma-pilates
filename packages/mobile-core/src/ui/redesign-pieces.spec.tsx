@@ -13,6 +13,15 @@ describe("PlanRing", () => {
     expect(screen.getByText("de 36")).toHaveStyle(textVariants.pastilla);
   });
 
+  // Audit row 38: the ring does not grow with the text size, so «21 de 24»
+  // stays inside its stroke at the largest size.
+  it("keeps its words the ring's size at any text size", async () => {
+    const screen = await render(<PlanRing left={21} of={24} />);
+
+    expect(screen.getByText("21")).toHaveProp("allowFontScaling", false);
+    expect(screen.getByText("de 24")).toHaveProp("allowFontScaling", false);
+  });
+
   it("fills the arc in proportion and never past the whole circle", async () => {
     const half = await render(<PlanRing left={5} of={10} />);
     const arc = half.getByTestId("plan-ring-arc", { includeHiddenElements: true });
