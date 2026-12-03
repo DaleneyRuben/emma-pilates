@@ -5,22 +5,22 @@ import { SessionRow } from "./session-row";
 
 // Rosa Emma: every staff list of classes draws the shared class row.
 describe("Staff SessionRow", () => {
-  it("puts the type bar and the start in Lora on one line, and the places in bold", async () => {
+  it("puts the class's thumbnail, the start in Lora, and the places at the end", async () => {
     const screen = await render(
       <SessionRow places="3 de 8" subtitle="Centro" time="07:00" title="Reformer" />,
     );
 
-    // MOB-074: «07:00» never breaks into «07:0» and «0»: the time column never
-    // shrinks below its width, and grows with the text size instead of
-    // truncating (follow-up 285: no numberOfLines, the time is a cifra).
+    // Audit E30 (kit `row` with its type): the hour heads the texts in
+    // titulo-lista and grows with the text size, never «07:…» (MOB-074).
     expect(screen.getByTestId("class-row-time")).toHaveTextContent("07:00");
-    expect(screen.getByTestId("class-row-time")).toHaveStyle({
-      ...textVariants.cifra,
-      flexShrink: 0,
-      minWidth: 62,
+    expect(screen.getByTestId("class-row-time")).toHaveStyle(textVariants["titulo-lista"]);
+    expect(screen.getByTestId("class-row-time")).not.toHaveProp("numberOfLines");
+    expect(screen.getByTestId("class-thumb")).toBeOnTheScreen();
+    expect(screen.queryByTestId("type-bar")).toBeNull();
+    expect(screen.getByText("3 de 8")).toHaveStyle({
+      ...textVariants["compacto-600"],
+      color: "#93615D",
     });
-    expect(screen.getByTestId("type-bar")).toHaveStyle({ backgroundColor: "#93615D" });
-    expect(screen.getByText("3 de 8")).toHaveStyle({ ...textVariants.pastilla, color: "#93615D" });
     expect(screen.queryByTestId("exception-pill")).toBeNull();
   });
 
