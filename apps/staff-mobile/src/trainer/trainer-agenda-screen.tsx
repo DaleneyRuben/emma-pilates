@@ -7,20 +7,18 @@ import {
 import {
   BrandToast,
   boliviaCivilDate,
-  colors,
   BoneList,
   BoneMainCard,
   BoneTitle,
   LoadingState,
   OutlinedButton,
   QueryFailure,
-  radii,
   Screen,
+  SmallButton,
   spacing,
   illustrations,
   StateScreen,
   surfaces,
-  Text,
   upcomingCivilDates,
   usePullToRefresh,
   useStickyNotice,
@@ -28,7 +26,7 @@ import {
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useMemo, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 
 import { bodyScroll, CardLabel } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
@@ -99,17 +97,8 @@ export function TrainerAgendaScreen({
         <View style={styles.weekLabel}>
           <CardLabel>Esta semana · clases por día</CardLabel>
         </View>
-        <Pressable
-          accessibilityLabel="Hoy"
-          accessibilityRole="button"
-          onPress={() => setSelectedDate(today)}
-          hitSlop={{ bottom: 4, left: 0, right: 0, top: 4 }}
-          style={styles.todayButton}
-          testID="agenda-today"
-        >
-          {/* Board E-I01 (audit E29): «Hoy» in bold, as a small button's word. */}
-          <Text variant="boton-chico">Hoy</Text>
-        </Pressable>
+        {/* Audit SF-14 (E-I04): «Hoy» is the kit's small outline button. */}
+        <SmallButton label="Hoy" onPress={() => setSelectedDate(today)} testID="agenda-today" />
       </View>
       <DayStrip
         counts={counts}
@@ -243,17 +232,6 @@ const styles = StyleSheet.create({
   split: { flex: 1, flexDirection: "row", gap: spacing.lg },
   loading: { gap: spacing.smLg, paddingTop: spacing.md },
   screen: { paddingHorizontal: spacing.lg },
-  // Board I01: a secondary chip, white with a 400 outline, at the card's end.
-  todayButton: {
-    alignItems: "center",
-    backgroundColor: colors.card,
-    borderColor: colors.borderStrong,
-    borderWidth: 1.5,
-    borderRadius: radii.pill,
-    height: 36,
-    justifyContent: "center",
-    paddingHorizontal: spacing.lg,
-  },
   // The week sits in its own white card, its label inside (board I01).
   week: {
     ...surfaces.card,

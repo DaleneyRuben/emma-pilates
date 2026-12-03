@@ -91,6 +91,12 @@ describe("Trainer agenda week at a glance (E1 B)", () => {
     expect(within(screen.getByRole("button", { name: "Hoy" })).getByText("Hoy")).toHaveStyle({
       fontFamily: "WorkSans_700Bold",
     });
+    // Audit SF-14 (E-I04): the kit's small button, 44 pt with a 1 pt outline.
+    expect(screen.getByRole("button", { name: "Hoy" })).toHaveStyle({
+      borderWidth: 1,
+      minHeight: 44,
+      paddingHorizontal: 14,
+    });
   });
 
   // Redesign E-I01 (owner decisions 8 and 6): the next class leads, above the
