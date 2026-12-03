@@ -59,8 +59,14 @@ describe("«Crea tu cuenta» and a code on the clipboard", () => {
 
     const title = await screen.findByText("¿Te invitó Lucía?");
     const disc = screen.getByTestId("confirmation-sheet-disc", hidden);
-    expect(disc).toHaveStyle({ backgroundColor: "#FEF6F2", height: 52, width: 52 });
-    expect(screen.getByTestId("glyph-gift", hidden)).toBeOnTheScreen();
+    // Audit CA-14 (C01b8): a 56 pt rosa 100 disc around a 28 pt gift.
+    expect(disc).toHaveStyle({
+      backgroundColor: "#F9E7DF",
+      borderRadius: 28,
+      height: 56,
+      width: 56,
+    });
+    expect(screen.getByTestId("glyph-gift", hidden)).toHaveProp("width", 28);
     expect(title).toHaveStyle({ textAlign: "center" });
     expect(screen.getByText("Usa su código y tu primera clase es gratis.")).toHaveStyle({
       textAlign: "center",

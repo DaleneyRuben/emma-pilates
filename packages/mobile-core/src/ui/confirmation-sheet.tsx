@@ -1,10 +1,10 @@
 import type { PropsWithChildren } from "react";
 import { Modal, StyleSheet, View } from "react-native";
 
-import { Glyph, type GlyphName } from "./glyph";
+import type { GlyphName } from "./glyph";
 import { OutlinedButton } from "./outlined-button";
 import { PrimaryButton } from "./primary-button";
-import { SheetGrabber } from "./sheet-pieces";
+import { SheetGrabber, SheetLeadDisc } from "./sheet-pieces";
 import { SheetTitle } from "./sheet-title";
 import { Text } from "./text";
 import { TextButton } from "./text-button";
@@ -32,7 +32,7 @@ type ConfirmationSheetProps = PropsWithChildren<{
   /** An outlined second action under the main one (S28's «Marcar contactada»). */
   secondaryAction?: { label: string; onPress: () => void; busy?: boolean };
   testID?: string;
-  /** A 52 pt disc above a centred title and note (C01b8's gift). */
+  /** A 56 pt lead disc above a centred title and note (C01b8's gift). */
   icon?: GlyphName;
 }>;
 
@@ -82,9 +82,7 @@ export function ConfirmationSheet({
             </>
           ) : (
             <View style={styles.hero}>
-              <View style={styles.disc} testID="confirmation-sheet-disc">
-                <Glyph color={colors.text} name={icon} size={26} strokeWidth={1.7} />
-              </View>
+              <SheetLeadDisc icon={icon} testID="confirmation-sheet-disc" />
               <SheetTitle style={styles.centred}>{title}</SheetTitle>
               {children}
               {note === undefined ? null : (
@@ -125,14 +123,6 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   centred: { textAlign: "center" },
-  disc: {
-    alignItems: "center",
-    backgroundColor: colors.surfaceSubtle,
-    borderRadius: 26,
-    height: 52,
-    justifyContent: "center",
-    width: 52,
-  },
   hero: { alignItems: "center", gap: spacing.smLg },
   sheet: {
     ...shadows.sheet,
