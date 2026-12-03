@@ -323,7 +323,8 @@ const styles = StyleSheet.create({
   dateStrip: { flexGrow: 0, marginHorizontal: -spacing.lg },
   dates: { flexDirection: "row", gap: 6, paddingHorizontal: spacing.lg },
   pills: pillRow,
-  panel: { flex: 1 },
+  // Beside the list: its own side room, so the date strip's bleed stays in the panel.
+  panel: { flex: 1, paddingHorizontal: spacing.lg },
   screen: { paddingHorizontal: spacing.lg },
   // Board N07: the time boxes, white with a 1.5 pt 400 outline and the time in `cifra`.
   timeField: {

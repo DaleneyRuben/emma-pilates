@@ -7,10 +7,12 @@ import {
 import {
   Chevron,
   colors,
+  illustrations,
   LoadingState,
   OutlinedButton,
   PrimaryButton,
   QueryFailure,
+  radii,
   Screen,
   spacing,
   StateScreen,
@@ -74,6 +76,12 @@ export function AvailabilityScreen() {
   const tablet = useIsTablet();
   // Redesign N05T, N07T (decision 7): on a tablet the chosen block's form, or a new one, stands beside the list.
   const [chosen, setChosen] = useState<string | null>(null);
+  // Bumped after a save or a fresh «Nuevo horario», so the form starts over.
+  const [round, setRound] = useState(0);
+  const startNew = () => {
+    setChosen("new");
+    setRound((current) => current + 1);
+  };
 
   // Boards N05–N06: the band holds the title alone; the note rides a soft
   // aside on the body, and «Nuevo horario» ends the list (rule 27).
@@ -113,13 +121,44 @@ export function AvailabilityScreen() {
   );
   const severalBranches = new Set(sorted.map((block) => block.branchId)).size > 1;
 
+  const formPanel = (block: AvailabilityBlockDto | undefined, id: string) => (
+    <View style={styles.half} testID="availability-form-panel">
+      <AvailabilityBlockFormScreen
+        embedded
+        key={`${id}-${round}`}
+        onDone={() => setRound((current) => current + 1)}
+        route={{ params: block === undefined ? {} : { block } }}
+      />
+    </View>
+  );
+
+  if (sorted.length === 0 && tablet) {
+    // N07T with nothing published yet: the empty card beside the new form.
+    return (
+      <Screen style={styles.screen}>
+        {header}
+        <View style={styles.split} testID="availability-split">
+          <View style={styles.half}>
+            <StateScreen
+              illustration={illustrations.side}
+              layout="card"
+              note="Publica un rango y las clientas podrán reservar su evaluación."
+              title="Aún no publicaste horarios"
+            />
+          </View>
+          {formPanel(undefined, "new")}
+        </View>
+      </Screen>
+    );
+  }
+
   if (sorted.length === 0) {
     return (
       <Screen style={styles.screen}>
         {header}
         <View style={styles.balance} />
         <StateScreen
-          icon="calendar"
+          illustration={illustrations.side}
           layout="card"
           note="Publica un rango y las clientas podrán reservar su evaluación."
           primaryAction={{
@@ -167,8 +206,11 @@ export function AvailabilityScreen() {
                 pressed && styles.pressed,
               ]}
             >
-              <View style={styles.tag}>
-                <Text variant="titulo-fila">{weekdayTag(block.weekday)}</Text>
+              {/* N05T: the chosen row's weekday on a filled rosa profundo tag, no chevron. */}
+              <View style={[styles.tag, selected && styles.tagChosen]}>
+                <Text tone={selected ? "onDark" : undefined} variant="titulo-fila">
+                  {weekdayTag(block.weekday)}
+                </Text>
               </View>
               <View style={styles.body}>
                 <Text variant="titulo-fila">
@@ -182,18 +224,14 @@ export function AvailabilityScreen() {
                 </Text>
                 {dates === null ? null : <Text variant="secundario">{dates}</Text>}
               </View>
-              <Chevron size={16} strokeWidth={1.5} tone="muted" />
+              {selected ? null : <Chevron size={16} strokeWidth={1.5} tone="muted" />}
             </Pressable>
           );
         })}
       </RowCard>
       {tablet ? (
         // N05T: beside the form, «Nuevo horario» turns to the outline; «Guardar» is the solid one.
-        <OutlinedButton
-          label="Nuevo horario"
-          onPress={() => setChosen("new")}
-          testID="availability-new-block"
-        />
+        <OutlinedButton label="Nuevo horario" onPress={startNew} testID="availability-new-block" />
       ) : (
         // Redesign E-N05 (rule 27): «Nuevo horario» ends the list.
         <PrimaryButton
@@ -211,14 +249,7 @@ export function AvailabilityScreen() {
         {header}
         <View style={styles.split} testID="availability-split">
           {list}
-          <View style={styles.half} testID="availability-form-panel">
-            <AvailabilityBlockFormScreen
-              embedded
-              key={chosenId ?? "new"}
-              onDone={() => setChosen(null)}
-              route={{ params: chosenBlock === undefined ? {} : { block: chosenBlock } }}
-            />
-          </View>
+          {formPanel(chosenBlock, chosenId ?? "new")}
         </View>
       </Screen>
     );
@@ -252,4 +283,10 @@ const styles = StyleSheet.create({
   state: { paddingTop: spacing.md },
   // FIX-089: the weekday is a word in weight, with no tinted disc behind it.
   tag: { justifyContent: "center", width: 40 },
+  tagChosen: {
+    alignItems: "center",
+    backgroundColor: colors.text,
+    borderRadius: radii.cell,
+    height: 40,
+  },
 });
