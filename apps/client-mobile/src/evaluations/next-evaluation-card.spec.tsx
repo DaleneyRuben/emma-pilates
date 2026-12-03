@@ -5,6 +5,7 @@ import { textVariants } from "@pilates/mobile-core";
 import { NextEvaluationCard } from "./next-evaluation-card";
 import { boliviaInstant, civilDateIn, upcomingEvaluation } from "./evaluation-test-support";
 
+const hidden = { includeHiddenElements: true };
 const included = upcomingEvaluation("evaluation-1", boliviaInstant(civilDateIn(4), "09:45"));
 
 function draw(evaluation: unknown, secondary = false) {
@@ -54,5 +55,26 @@ describe("NextEvaluationCard appointment", () => {
     expect(within(screen.getByTestId("next-evaluation")).getByText("09:45")).toHaveStyle({
       fontSize: 34,
     });
+  });
+});
+
+// Audit CF-11 (C15, 15T): the hero carries the white side figure top right;
+// the later appointment's white card has none.
+describe("NextEvaluationCard figure", () => {
+  it("draws the side figure on the hero only", async () => {
+    const hero = await draw(included);
+
+    expect(hero.getByTestId("next-evaluation-figure", hidden)).toHaveStyle({
+      opacity: 0.9,
+      position: "absolute",
+      right: -22,
+      top: 8,
+      width: 116,
+    });
+    expect(hero.getByTestId("next-evaluation")).toHaveStyle({ overflow: "hidden" });
+    await hero.unmount();
+
+    const later = await draw(included, true);
+    expect(later.queryByTestId("next-evaluation-figure", hidden)).toBeNull();
   });
 });

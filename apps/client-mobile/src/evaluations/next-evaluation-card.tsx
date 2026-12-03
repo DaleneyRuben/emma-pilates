@@ -2,6 +2,8 @@ import type { ClientEvaluationDto } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
   colors,
+  illustrationAspect,
+  illustrations,
   initials,
   NoticeRow,
   OutlinedButton,
@@ -13,7 +15,7 @@ import {
   Text,
   useMountedAt,
 } from "@pilates/mobile-core";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Image, Pressable, StyleSheet, View } from "react-native";
 
 import {
   appointmentDay,
@@ -112,6 +114,17 @@ export function NextEvaluationCard({
   return (
     <View style={styles.wrapper}>
       <View style={secondary ? styles.cardBlock : styles.block} testID="next-evaluation">
+        {secondary ? null : (
+          // C15: the white side figure top right of the hero.
+          <Image
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            resizeMode="contain"
+            source={illustrations.sideWhite}
+            style={styles.figure}
+            testID="next-evaluation-figure"
+          />
+        )}
         {/* Lote 5 «Tarjeta de la cita»: the lead on a label, then the hour
             large with the short day beside it. */}
         <StatePill testID="evaluation-lead" tone={secondary ? "outline" : "white"}>
@@ -179,7 +192,7 @@ export function NextEvaluationCard({
 const styles = StyleSheet.create({
   actionRow: { flexDirection: "row", gap: spacing.sm },
   actions: { gap: spacing.sm, marginTop: spacing.sm },
-  block: { ...surfaces.emphasis, gap: spacing.sm, padding: spacing.xlSm },
+  block: { ...surfaces.emphasis, gap: spacing.sm, overflow: "hidden", padding: spacing.xlSm },
   blockButton: {
     alignItems: "center",
     backgroundColor: colors.card,
@@ -191,6 +204,14 @@ const styles = StyleSheet.create({
   },
   blockButtonOutlined: { borderColor: colors.borderStrong, borderWidth: 1.5 },
   cardBlock: { ...surfaces.card, gap: spacing.xs, padding: spacing.lg },
+  figure: {
+    height: 116 / illustrationAspect.side,
+    opacity: 0.9,
+    position: "absolute",
+    right: -22,
+    top: 8,
+    width: 116,
+  },
   initials: {
     alignItems: "center",
     backgroundColor: colors.onEmphasis,
