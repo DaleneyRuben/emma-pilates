@@ -54,6 +54,7 @@ export function NextClassHero({
   figure,
   onPress,
   places,
+  placesChevron = false,
   placesPill = false,
   testID = "next-class-hero",
   title,
@@ -63,6 +64,8 @@ export function NextClassHero({
   detailIcon?: GlyphName;
   /** Redesign E-S01: the class's white drawing on the right of the card. */
   figure?: number;
+  /** Redesign E-D12a: an 18 pt white chevron after the places label. */
+  placesChevron?: boolean;
   /** Redesign E-S01: the places on a white label, top right. */
   placesPill?: boolean;
   /** A control under the hero's group, such as «Cancelar reserva» (C05). */
@@ -93,8 +96,13 @@ export function NextClassHero({
           {eyebrow}
         </Text>
         {places === undefined ? null : placesPill ? (
-          <View style={styles.heroPill}>
-            <Text variant="pastilla">{places}</Text>
+          <View style={styles.heroPlaces}>
+            <View style={styles.heroPill}>
+              <Text variant="pastilla">{places}</Text>
+            </View>
+            {placesChevron ? (
+              <Chevron size={18} strokeWidth={1.7} testID="hero-places-chevron" tone="onDark" />
+            ) : null}
           </View>
         ) : (
           <Text tone="onDark" variant="pastilla">
@@ -347,6 +355,7 @@ const styles = StyleSheet.create({
   },
   heroWithAction: { ...surfaces.emphasis },
   heroEyebrow: { flexShrink: 1 },
+  heroPlaces: { alignItems: "center", flexDirection: "row", gap: spacing.smd },
   heroTop: { flexDirection: "row", gap: spacing.sm, justifyContent: "space-between" },
   list: { ...surfaces.card, overflow: "hidden" },
   pressed: { opacity: 0.7 },

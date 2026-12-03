@@ -245,9 +245,11 @@ export function CancelClassScreen() {
               classType={next.classTypeName}
               accessibilityLabel={`${next.classTypeName} ${formatTimeRange(next.startsAt, next.endsAt)}${allBranches ? ` · ${branchNameOf(next)}` : ""}`}
               detail={`${branchNameOf(next)} · ${next.trainerName}`}
+              detailIcon="pin"
               now={now}
               onPress={() => openSession(next)}
               places={placesLabel(next.bookedCount, next.capacity)}
+              placesChevron
               startsAt={next.startsAt}
               testID={`cancel-class-card-${next.id}`}
               title={`${startTime(next.startsAt, next.endsAt)} · ${next.classTypeName}`}

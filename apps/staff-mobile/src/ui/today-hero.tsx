@@ -16,6 +16,7 @@ export function TodayHero({
   now,
   onPress,
   places,
+  placesChevron = false,
   startsAt,
   testID,
   title,
@@ -31,6 +32,8 @@ export function TodayHero({
   now: Date;
   onPress?: () => void;
   places?: string;
+  /** E-D12a: a white chevron after the places label of a hero that opens. */
+  placesChevron?: boolean;
   startsAt: string;
   testID: string;
   title: string;
@@ -49,6 +52,7 @@ export function TodayHero({
         figure={classType === undefined ? undefined : classFigureWhite(classType)}
         onPress={onPress}
         places={places}
+        placesChevron={placesChevron}
         placesPill={classType !== undefined}
         testID={testID}
         title={title}
