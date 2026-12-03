@@ -105,8 +105,12 @@ describe("Reservar on a tablet", () => {
     const detail = within(screen.getByTestId("split-panels-detail"));
     await waitFor(() => expect(detail.getByText("Sobre la clase")).toBeOnTheScreen());
     // The row stays in the list, marked; the class has no back button.
-    expect(screen.getByTestId("session-row-session-1")).toHaveStyle({
-      backgroundColor: "#FEF6F2",
+    // Audit (03T, rule 32): the chosen class is filled rosa profundo, marked selected.
+    expect(screen.getByTestId("session-card-session-1")).toHaveStyle({
+      backgroundColor: "#93615D",
+    });
+    expect(screen.getByTestId("session-card-session-1")).toHaveProp("accessibilityState", {
+      selected: true,
     });
     expect(screen.getByRole("button", { name: /^Reformer Pilates \d/ })).toBeOnTheScreen();
     expect(detail.queryByTestId("back-bar")).toBeNull();

@@ -32,11 +32,14 @@ function durationMinutes(startsAt: string, endsAt: string): number {
 export function SessionRow({
   accessibilityLabel,
   onPress,
+  selected = false,
   session,
   testID,
 }: {
   accessibilityLabel: string;
   onPress: () => void;
+  /** Audit, 03T (rule 32): the class open beside the list, filled rosa profundo with white text. */
+  selected?: boolean;
   session: Seats & {
     classTypeName: string;
     endsAt: string;
@@ -46,28 +49,40 @@ export function SessionRow({
   testID?: string;
 }) {
   const places = rowPlaces(session.availableSeats);
+  const tone = selected ? "onDark" : undefined;
   return (
     <Pressable
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
+      accessibilityState={selected ? { selected } : undefined}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.row,
+        pressed && !selected && styles.pressed,
+        selected && styles.selected,
+      ]}
       testID={testID}
     >
       <ClassThumb classType={session.classTypeName} />
       <View style={styles.texts}>
-        <Text variant="titulo-lista">{formatStartTime(session.startsAt)}</Text>
-        <Text variant="compacto-600">{session.classTypeName}</Text>
-        <Text numberOfLines={1} variant="secundario">
+        <Text tone={tone} variant="titulo-lista">
+          {formatStartTime(session.startsAt)}
+        </Text>
+        <Text tone={tone} variant="compacto-600">
+          {session.classTypeName}
+        </Text>
+        <Text numberOfLines={1} tone={tone} variant="secundario">
           {`${session.trainerName} · ${durationMinutes(session.startsAt, session.endsAt)} min`}
         </Text>
       </View>
       {"text" in places ? (
-        <Text variant="compacto-600">{places.text}</Text>
+        <Text tone={tone} variant="compacto-600">
+          {places.text}
+        </Text>
       ) : (
-        <StatePill tone={places.tone}>{places.label}</StatePill>
+        <StatePill tone={selected ? "white" : places.tone}>{places.label}</StatePill>
       )}
-      <Chevron size={16} strokeWidth={1.7} />
+      <Chevron size={16} strokeWidth={1.7} tone={selected ? "onDark" : undefined} />
     </Pressable>
   );
 }
@@ -82,5 +97,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.smLg,
   },
+  selected: { backgroundColor: rosa[600] },
   texts: { flex: 1, gap: 1, minWidth: 0 },
 });

@@ -1,6 +1,5 @@
 import {
   ClassList,
-  colors,
   formatSessionDate,
   formatTimeRange,
   civilDateRange,
@@ -176,19 +175,16 @@ export function BrowseBody({
               accessibilityLabel={`${session.classTypeName} ${formatTimeRange(session.startsAt, session.endsAt)}, ${session.trainerName}, ${placesWords(session.availableSeats)}`}
               key={session.id}
               onPress={() => onOpen(session.id)}
+              selected={!scroll && session.id === selectedId}
               session={session}
               testID={`session-card-${session.id}`}
             />
           );
-          // 03T: the class open in the detail panel sits on the tint.
+          // 03T: the class open in the detail panel is filled (SessionRow `selected`).
           return scroll ? (
             row
           ) : (
-            <View
-              key={session.id}
-              style={session.id === selectedId && styles.selected}
-              testID={`session-row-${session.id}`}
-            >
+            <View key={session.id} testID={`session-row-${session.id}`}>
               {row}
             </View>
           );
@@ -203,5 +199,4 @@ const styles = StyleSheet.create({
   // C03: the day's date is a white strip card above its classes.
   empty: { flexGrow: 1, paddingBottom: spacing.xxl, paddingTop: spacing.xxs },
   list: { gap: spacing.md, paddingBottom: spacing.xxl, paddingTop: spacing.xxs },
-  selected: { backgroundColor: colors.primaryTint },
 });
