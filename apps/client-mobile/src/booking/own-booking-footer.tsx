@@ -133,7 +133,8 @@ function BookedFooter({
         </Text>
       )}
       {failure === null ? null : (
-        <InlineError centered style={styles.centered}>
+        // C04p6, C04p7: a 13 pt sentence under the footer's action.
+        <InlineError centered field style={styles.centered}>
           {failure}
         </InlineError>
       )}
