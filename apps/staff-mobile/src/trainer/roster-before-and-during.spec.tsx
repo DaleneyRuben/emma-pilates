@@ -71,6 +71,10 @@ describe("Trainer roster before and during the class (E6 B + A)", () => {
       block.getByText(`${formatListDate(startsAt)} · Achumani · 3 de 8 lugares · 1 clienta nueva`),
     ).toBeOnTheScreen();
     expect(screen.getByText("Quién viene · 3 clientas")).toBeOnTheScreen();
+    // Audit E32 (E-I05, rule 13): the class's white drawing on the main card.
+    expect(
+      screen.getByTestId("roster-block-hero-figure", { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
     expect(screen.getByText("12.ª clase")).toBeOnTheScreen();
     expect(screen.getByText("Primera clase: explícale el método")).toBeOnTheScreen();
     expect(screen.getByText("Nueva")).toBeOnTheScreen();

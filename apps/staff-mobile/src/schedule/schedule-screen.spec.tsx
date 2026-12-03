@@ -47,6 +47,10 @@ describe("Horario (v2 HOR boards)", () => {
     expect(hero.getByText(/ · Reformer Pilates$/)).toHaveStyle({ color: "#FFFBFB" });
     expect(hero.getByText("6 de 12")).toBeOnTheScreen();
     expect(hero.getByTestId("schedule-session-session-1")).toBeOnTheScreen();
+    // Audit E31 (E-H01, rule 13): «Próxima» draws the class on its right.
+    expect(
+      hero.getByTestId("schedule-session-session-1-figure", { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
     expect(screen.queryByText("6 lugares libres")).toBeNull();
     expect(screen.queryByRole("button", { name: /Reformer Pilates/ })).not.toBeOnTheScreen();
 

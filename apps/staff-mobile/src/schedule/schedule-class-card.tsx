@@ -20,6 +20,8 @@ export function ScheduleNextClass({
   const waitlist = session.waitlistCount > 0 ? ` · ${session.waitlistCount} en espera` : "";
   return (
     <TodayHero
+      // Audit E31 (rule 13): the class's white drawing on the right of the card.
+      classType={session.classTypeName}
       accessibilityLabel={`${startTime(session.startsAt, session.endsAt)}, ${session.classTypeName} con ${session.trainerName}, ${full ? "Completa" : places}, ${minutes}${waitlist.replace(" ·", ",")}`}
       detail={`${session.branchName} · ${session.trainerName} · ${minutes}${waitlist}`}
       now={now}

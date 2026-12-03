@@ -256,6 +256,8 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
             {rest.length === 0 || tablet ? <SectionTitle>{dayLabel}</SectionTitle> : null}
             {next === undefined ? null : (
               <TodayHero
+                // Rule 13: the class's white drawing on the right of the card.
+                classType={next.classTypeName}
                 accessibilityLabel={`${next.classTypeName} ${formatTimeRange(next.startsAt, next.endsAt)}, ${exceptionOf(next) ?? rowPlacesLabel(next)}`}
                 detail={`${next.branchName} · ${next.trainerName}`}
                 now={now}

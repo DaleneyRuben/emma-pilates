@@ -206,6 +206,8 @@ export function CancelClassScreen() {
         <ScrollView contentContainerStyle={styles.list} style={bodyScroll.scroll}>
           {next === undefined ? null : (
             <TodayHero
+              // Rule 13: the class's white drawing on the right of the card.
+              classType={next.classTypeName}
               accessibilityLabel={`${next.classTypeName} ${formatTimeRange(next.startsAt, next.endsAt)}${allBranches ? ` · ${branchNameOf(next)}` : ""}`}
               detail={`${branchNameOf(next)} · ${next.trainerName}`}
               now={now}
