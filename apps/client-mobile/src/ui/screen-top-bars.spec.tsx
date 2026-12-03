@@ -22,8 +22,11 @@ jest.mock("@react-navigation/native", () => ({
   useIsFocused: () => true,
   useFocusEffect: jest.fn(),
   useNavigation: () => ({ goBack: jest.fn(), navigate: jest.fn(), popTo: jest.fn() }),
-  useNavigationState: () => undefined,
+  useNavigationState: (select: (state: unknown) => unknown) =>
+    mockNavigationState === undefined ? undefined : select(mockNavigationState),
 }));
+
+let mockNavigationState: unknown;
 
 // 24 reads the signed-in identity only to end the session after closing.
 jest.mock("@pilates/mobile-core", () => ({
@@ -74,6 +77,7 @@ describe("The Client screens' top bar", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
+    mockNavigationState = undefined;
   });
 
   it.each(screens)("%s draws the bar with its title", async (_id, Component, params, title) => {
@@ -96,6 +100,8 @@ describe("The Client screens' top bar", () => {
   });
 
   it("11 draws the shared bar, not a lone back link, when the payment is missing", async () => {
+    // Audit CE-8 (C11a2): the back control names Inicio, the screen below.
+    mockNavigationState = { index: 1, routes: [{ name: "Home" }, { name: "PaymentStatus" }] };
     const missing = (() =>
       Promise.resolve(
         jsonResponse({ code: "payment_not_found" }, 404),
@@ -112,6 +118,7 @@ describe("The Client screens' top bar", () => {
     expect(within(bar).getByLabelText("Tu pago")).toHaveStyle({
       fontSize: textVariants["titulo-pagina"].fontSize,
     });
-    expect(within(bar).getByLabelText("Volver")).toBeOnTheScreen();
+    expect(within(bar).getByLabelText("Volver a Inicio")).toBeOnTheScreen();
+    expect(within(bar).getByText("Inicio")).toBeOnTheScreen();
   });
 });

@@ -5,6 +5,7 @@ import { useCallback } from "react";
 import { BackHandler, StyleSheet } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
+import { useBackLabel } from "../ui/back-label";
 import { PaymentStatusLoading } from "./payment-loading";
 import { PaymentStatusView } from "./payment-status-view";
 import { useResendReceipt } from "./use-resend-receipt";
@@ -30,6 +31,7 @@ function returnToRoot(navigation: StatusNavigation): void {
 
 export function PaymentStatusScreen() {
   const navigation = useNavigation<StatusNavigation>();
+  const backLabel = useBackLabel();
   const fetcher = useClientFetcher();
   const payment = useGetCurrentPayment({ fetcher, query: { refetchOnMount: "always" } });
   const subscription = useGetCurrentClientSubscription({
@@ -69,7 +71,12 @@ export function PaymentStatusScreen() {
   if (payment.isError || payment.data.status !== 200) {
     return (
       <Screen style={styles.screen}>
-        <ScreenTopBar fullBleed onBack={() => navigation.goBack()} title="Tu pago" />
+        <ScreenTopBar
+          backLabel={backLabel}
+          fullBleed
+          onBack={() => navigation.goBack()}
+          title="Tu pago"
+        />
         <TabletColumn width={480}>
           <QueryFailure label="No encontramos tu pago." onRetry={() => void payment.refetch()} />
         </TabletColumn>
