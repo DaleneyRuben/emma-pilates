@@ -116,7 +116,8 @@ export function StaffPayScreen() {
       refreshControl={pay.refreshControl}
       style={bodyScroll.scroll}
     >
-      {summary === null ? null : <PaySummaryCard summary={summary} />}
+      {/* E-M01T: beside the statement the panel shows the total; the list holds no summary. */}
+      {summary === null || split ? null : <PaySummaryCard summary={summary} />}
       {statements.length === 0 ? null : (
         <PayHistory
           onOpen={(statementId) =>
