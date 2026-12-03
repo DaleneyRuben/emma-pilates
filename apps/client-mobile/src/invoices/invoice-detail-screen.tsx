@@ -17,7 +17,6 @@ import {
   QueryFailure,
   Screen,
   ScreenTopBar,
-  shadows,
   spacing,
   surfaces,
   Text,
@@ -43,7 +42,7 @@ function Details({ invoice }: { invoice: ClientInvoiceDto }) {
   if (invoice.file !== null) rows.push(["Emitida", invoiceDate(invoice.file.uploadedAt)]);
   if (invoice.voided) rows.push(["Estado", "Pago anulado"]);
   return (
-    <View style={styles.card}>
+    <View style={styles.card} testID="invoice-details">
       {rows.map(([label, value], index) => (
         <Fragment key={label}>
           {index === 0 ? null : <View style={styles.hairline} testID="invoice-fact-divider" />}
@@ -190,19 +189,7 @@ export function InvoiceDetailScreen({ route }: { route: { params: { paymentId: s
 
   return (
     <Screen {...screenProps}>
-      <FormScrollView
-        contentContainerStyle={styles.content}
-        footer={
-          <View style={[styles.footer, inPanel && styles.panelFooter]} testID="invoice-footer">
-            {failed ? (
-              <View accessibilityRole="alert">
-                <NoticeRow message="No pudimos descargar la factura. Inténtalo de nuevo." />
-              </View>
-            ) : null}
-            {downloadButton}
-          </View>
-        }
-      >
+      <FormScrollView contentContainerStyle={styles.content}>
         {header}
         <View style={styles.previewCard}>
           {/* C17v: the viewer's «Descargar» is white on its dark 600 ground. */}
@@ -219,6 +206,16 @@ export function InvoiceDetailScreen({ route }: { route: { params: { paymentId: s
           />
         </View>
         <Details invoice={invoice} />
+        {/* Audit CH-08 (C17c, C17j, 17T): the failure notice and «Descargar»
+            follow the data card in the content, with no panel of their own. */}
+        <View style={styles.actions} testID="invoice-actions">
+          {failed ? (
+            <View accessibilityRole="alert">
+              <NoticeRow message="No pudimos descargar la factura. Inténtalo de nuevo." />
+            </View>
+          ) : null}
+          {downloadButton}
+        </View>
       </FormScrollView>
       {saved === null ? null : (
         <BrandToast onClose={() => setSaved(null)} style={styles.toast} title={saved} />
@@ -228,17 +225,9 @@ export function InvoiceDetailScreen({ route }: { route: { params: { paymentId: s
 }
 
 const styles = StyleSheet.create({
+  actions: { gap: spacing.sm, marginTop: 2 },
   card: { ...surfaces.card, overflow: "hidden" },
   content: { gap: spacing.md, paddingBottom: spacing.xl },
-  // C17c: «Descargar» on a white panel over the tab bar, the shadow cast up.
-  footer: {
-    ...shadows.footer,
-    backgroundColor: colors.card,
-    gap: spacing.sm,
-    marginHorizontal: -spacing.lg,
-    paddingHorizontal: spacing.xlSm,
-    paddingVertical: spacing.mdLg,
-  },
   // Audit CH-07 (C17c datos): 14 pt rows, padding 12/14, a hairline inset by 14.
   hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.mdLg },
   kv: {
@@ -249,12 +238,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   kvValue: { flexShrink: 1, textAlign: "right" },
-  panelFooter: {
-    marginHorizontal: -spacing.xl,
-    paddingBottom: spacing.xlSm,
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.lg,
-  },
   panelScreen: { padding: spacing.xl, paddingBottom: 0 },
   // C17c4: the photo small and whole, 150 × 200 on rosa 100 with a 200 rule.
   photo: {

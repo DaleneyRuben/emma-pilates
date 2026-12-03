@@ -249,6 +249,13 @@ describe("Mis facturas", () => {
     expect(
       await screen.findByText("No pudimos descargar la factura. Inténtalo de nuevo."),
     ).toBeOnTheScreen();
+    // Audit CH-08 (C17c, C17j): the notice and «Descargar» follow the data
+    // card in the content, with no white panel of their own.
+    const actions = screen.getByTestId("invoice-actions");
+    expect(actions).toHaveStyle({ gap: 8, marginTop: 2 });
+    expect(actions).not.toHaveStyle({ backgroundColor: "#FFFBFB" });
+    expect(screen.queryByTestId("invoice-footer")).toBeNull();
+    expect(actions.parent).toBe(screen.getByTestId("invoice-details").parent);
   });
 
   it("tells her when an invoice is still being prepared", async () => {
@@ -270,7 +277,7 @@ describe("Mis facturas", () => {
   });
 
   // Follow-up 289 (17T, S04): the list in the 392 pt panel, the chosen invoice
-  // beside it with «Descargar» on the panel's white footer.
+  // beside it with «Descargar» under its data.
   it("opens an invoice beside the list on a tablet", async () => {
     mockDownloadInvoice.mockResolvedValue("shared");
     const screen = await openInvoices([ready, preparing], true);
@@ -299,7 +306,9 @@ describe("Mis facturas", () => {
     expect(within(detail).queryByTestId("back-bar")).toBeNull();
     expect(row).toBeSelected();
     expect(screen.getByRole("header", { name: "Mis facturas" })).toBeOnTheScreen();
-    expect(within(detail).getByTestId("invoice-footer")).toHaveStyle({
+    // Audit CH-08 (17T): «Descargar» follows the data card, no footer panel.
+    expect(within(detail).queryByTestId("invoice-footer")).toBeNull();
+    expect(within(detail).getByTestId("invoice-actions")).not.toHaveStyle({
       backgroundColor: "#FFFBFB",
     });
     await fireEvent.press(within(detail).getByRole("button", { name: "Descargar" }));
