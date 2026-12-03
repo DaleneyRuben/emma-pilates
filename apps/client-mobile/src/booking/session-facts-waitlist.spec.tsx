@@ -35,3 +35,34 @@ describe("SessionFacts on a full class", () => {
     expect(screen.queryByText("Te avisamos si se libera un lugar")).toBeNull();
   });
 });
+
+// Audit CC-04 (C04, C04b): compact rows (padding 9/14), labels in compacto,
+// values in compacto-600, hairlines inset by 14.
+describe("SessionFacts rows", () => {
+  it("draws compact rows with inset hairlines", async () => {
+    const screen = await render(
+      <SessionFacts cancellationWindowMinutes={150} detail={detail} full waitlistOpen />,
+    );
+
+    const branch = screen.getByTestId("session-fact-branch");
+    expect(branch).toHaveStyle({ paddingHorizontal: 14, paddingVertical: 9 });
+    expect(branch).not.toHaveStyle({ minHeight: 48 });
+    expect(screen.getByText("Sucursal")).toHaveStyle({
+      fontFamily: "WorkSans_400Regular",
+      fontSize: 14,
+    });
+    expect(screen.getByText("Centro")).toHaveStyle({
+      fontFamily: "WorkSans_600SemiBold",
+      fontSize: 14,
+    });
+    expect(screen.getByTestId("session-trainer-name")).toHaveStyle({ fontSize: 14 });
+    expect(screen.getByText("Te avisamos si se libera un lugar")).toHaveStyle({
+      fontFamily: "WorkSans_400Regular",
+      fontSize: 14,
+    });
+    expect(screen.getAllByTestId("session-fact-divider")[0]).toHaveStyle({
+      height: 1,
+      marginHorizontal: 14,
+    });
+  });
+});

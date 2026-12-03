@@ -25,12 +25,11 @@ type Fact = { key: string; label: string; value?: ReactNode };
 function FactRow({ fact }: { fact: Fact }) {
   return (
     <View style={styles.row} testID={`session-fact-${fact.key}`}>
-      {/* «Te avisamos si se libera un lugar» says itself across the row. */}
-      <Text style={styles.label} variant={fact.value === undefined ? "titulo-fila" : "cuerpo"}>
+      <Text style={styles.label} variant="compacto">
         {fact.label}
       </Text>
       {typeof fact.value === "string" ? (
-        <Text style={styles.value} variant="titulo-fila">
+        <Text style={styles.value} variant="compacto-600">
           {fact.value}
         </Text>
       ) : (
@@ -43,7 +42,7 @@ function FactRow({ fact }: { fact: Fact }) {
 /** Her name alone (redesign batch 3, audit row 11): no face beside it. */
 function Trainer({ name }: { name: string }) {
   return (
-    <Text style={styles.value} testID="session-trainer-name" variant="titulo-fila">
+    <Text style={styles.value} testID="session-trainer-name" variant="compacto-600">
       {name}
     </Text>
   );
@@ -96,7 +95,7 @@ export function SessionFacts({
     <View style={styles.table} testID="session-facts">
       {facts.map((fact, index) => (
         <Fragment key={fact.key}>
-          {index === 0 ? null : <View style={styles.hairline} />}
+          {index === 0 ? null : <View style={styles.hairline} testID="session-fact-divider" />}
           <FactRow fact={fact} />
         </Fragment>
       ))}
@@ -105,7 +104,8 @@ export function SessionFacts({
 }
 
 const styles = StyleSheet.create({
-  hairline: { backgroundColor: colors.hairline, height: 1 },
+  // Audit CC-04 (C04): the hairline inset by the row's 14 pt sides.
+  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.mdLg },
   // Audit 8: the label yields room so a long value («jue 3 dic · 06:30») wraps, never cut.
   label: { flexShrink: 1, minWidth: 96 },
   row: {
@@ -113,9 +113,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     justifyContent: "space-between",
-    minHeight: 48,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
+    // Audit CC-04 (C04): the board's compact 9/14 row, labels compacto, values compacto-600.
+    paddingHorizontal: spacing.mdLg,
+    paddingVertical: 9,
   },
   table: { ...surfaces.card, overflow: "hidden" },
   value: { flex: 1, textAlign: "right" },
