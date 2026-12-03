@@ -76,7 +76,15 @@ describe("Mi plan with a Freeze", () => {
 
     expect(screen.getByText("En revisión · te avisamos cuando respondan")).toBeOnTheScreen();
     expect(screen.getByText(freezeRange(start, end))).toBeOnTheScreen();
+    const card = screen.getByTestId("freeze-card");
+    expect(
+      within(card).getByTestId("chevron-right", { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
     await openFreezeRow(screen);
+    // Audit CF-07 (C12c): the open card's chevron points down.
+    expect(
+      within(card).getByTestId("chevron-down", { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
     expect(screen.getByText("Tu plan vencería el")).toBeOnTheScreen();
     expect(screen.getByText(dayMonth(addCivilDays(termEndsOn, 7)))).toBeOnTheScreen();
     expect(screen.queryByText("Tu solicitud de congelamiento está en revisión.")).toBeNull();

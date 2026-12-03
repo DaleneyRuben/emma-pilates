@@ -153,7 +153,7 @@ export function FreezeCard({
             <Text variant="titulo-fila">{content.title}</Text>
             <Text variant="secundario">{`${pill.label} · ${content.line}`}</Text>
           </View>
-          <Chevron direction={open ? "up" : "right"} size={18} strokeWidth={1.7} tone="muted" />
+          <Chevron direction={open ? "down" : "right"} size={18} strokeWidth={1.7} tone="muted" />
         </Pressable>
         {open ? (
           <View style={styles.detail}>
