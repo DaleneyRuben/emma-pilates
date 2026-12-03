@@ -52,7 +52,10 @@ export function ProfileRow({
         {label}
       </Text>
       {value === undefined ? null : pill ? (
-        <StatePill tone={pillTone}>{value}</StatePill>
+        // Audit row 23: the label centred in the row, not at its first line.
+        <StatePill style={styles.endPill} testID="profile-row-pill" tone={pillTone}>
+          {value}
+        </StatePill>
       ) : (
         <Text variant="pastilla">{value}</Text>
       )}
@@ -87,6 +90,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 40,
   },
+  endPill: { alignSelf: "center" },
   hairline: { backgroundColor: colors.hairline, height: 1 },
   label: { flex: 1 },
   pressed: { backgroundColor: colors.rowHover },

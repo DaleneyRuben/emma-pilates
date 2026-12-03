@@ -80,7 +80,14 @@ export function SessionRow({
           {places.text}
         </Text>
       ) : (
-        <StatePill tone={selected ? "white" : places.tone}>{places.label}</StatePill>
+        // Audit row 23: the label centred in the row, not at its first line.
+        <StatePill
+          style={styles.endPill}
+
+          tone={selected ? "white" : places.tone}
+        >
+          {places.label}
+        </StatePill>
       )}
       <Chevron size={16} strokeWidth={1.7} tone={selected ? "onDark" : undefined} />
     </Pressable>
@@ -88,6 +95,7 @@ export function SessionRow({
 }
 
 const styles = StyleSheet.create({
+  endPill: { alignSelf: "center" },
   pressed: { backgroundColor: rosa[50] },
   row: {
     alignItems: "center",
