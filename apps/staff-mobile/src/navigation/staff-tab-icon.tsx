@@ -8,10 +8,11 @@ const shapes = {
       <Path d="M3.5 10h17M8 3v4M16 3v4" />
     </>
   ),
+  // Board N05 (audit E17): Disponibilidad is the clock.
   availability: (
     <>
-      <Rect height="15" rx="2.5" width="17" x="3.5" y="5" />
-      <Path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4" />
+      <Circle cx="12" cy="12" r="8.5" />
+      <Path d="M12 7.5V12l3 2" />
     </>
   ),
   // Redesign (kit `lock`): Caja is a padlock, as every assistant board draws it.
@@ -33,16 +34,19 @@ const shapes = {
       <Path d="M8.5 10.5h7" />
     </>
   ),
+  // Boards E-D01, E-M01 (audit E17): Pagos and Mis pagos are the bill (kit `money`).
   pay: (
     <>
-      <Rect height="13" rx="2.5" width="18" x="3" y="6" />
-      <Path d="M3 10h18M16 14.5h1.5" />
+      <Rect height="11" rx="2.5" width="18" x="3" y="6.5" />
+      <Circle cx="12" cy="12" r="2.5" />
+      <Path d="M6.5 9.5v5M17.5 9.5v5" />
     </>
   ),
   payments: (
     <>
-      <Path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z" />
-      <Path d="M9 8.5h6M9 12.5h6" />
+      <Rect height="11" rx="2.5" width="18" x="3" y="6.5" />
+      <Circle cx="12" cy="12" r="2.5" />
+      <Path d="M6.5 9.5v5M17.5 9.5v5" />
     </>
   ),
   profile: (

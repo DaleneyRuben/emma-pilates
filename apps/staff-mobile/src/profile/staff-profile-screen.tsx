@@ -157,7 +157,8 @@ export function StaffProfileScreen({ route }: { route: { params?: StaffProfilePa
                   here: her tab, or for the Assistant the screen itself. */}
               {pay === "none" ? null : (
                 <ProfileRow
-                  icon="credit"
+                  // Boards E-F29, E-F01, E-F03 (audit E17, E18): the bill, the QR and the gift.
+                  icon="money"
                   label="Historial de pagos"
                   onPress={() => navigation.navigate(pay === "tab" ? "PayTab" : "MyPay")}
                   testID="profile-my-pay"
@@ -167,7 +168,7 @@ export function StaffProfileScreen({ route }: { route: { params?: StaffProfilePa
               <PayoutQrRow onPress={() => navigation.navigate("PayoutQr")} />
               {trainer && referralCode !== null ? (
                 <ProfileRow
-                  icon="tag"
+                  icon="gift"
                   label="Tu código de referido"
                   onPress={() => navigation.navigate("ReferralCode")}
                   value={referralCode}

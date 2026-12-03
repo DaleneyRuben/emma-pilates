@@ -128,6 +128,11 @@ describe("Staff Perfil groups by Role", () => {
       "Tu código de referido",
     ]);
     expect(screen.getByRole("button", { name: "Tu código de referido, DANIELA" })).toBeTruthy();
+    // Boards E-F29, E-F01, E-F03 (audit E17, E18): the bill, the QR and the gift.
+    const group = within(screen.getByTestId("profile-group-pay"));
+    for (const glyph of ["glyph-money", "glyph-qr", "glyph-gift"]) {
+      expect(group.getByTestId(glyph, { includeHiddenElements: true })).toBeOnTheScreen();
+    }
     expect(rowsOf(screen, "profile-group-settings")).toEqual(settings);
     expect(rowsOf(screen, "profile-group-help")).toEqual(help);
   });
