@@ -182,6 +182,7 @@ export function TransferQrCard({
             {failedAt === "view" ? <QrSaveFailure /> : null}
           </View>
         }
+        framed
         label="Código QR ampliado"
         note="Guárdalo para elegirlo desde la galería en tu app bancaria."
         onClose={() => setEnlarged(false)}

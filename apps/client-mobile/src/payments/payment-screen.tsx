@@ -307,6 +307,7 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
             }}
           />
         }
+        framed
         label="Comprobante adjunto"
         note="Revisa que se lean el monto, la fecha y el destinatario."
         onClose={() => setViewing(false)}

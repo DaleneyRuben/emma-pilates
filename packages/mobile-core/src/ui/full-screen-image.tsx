@@ -4,21 +4,24 @@ import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { Line } from "react-native-svg";
 
 import { LineIcon } from "./line-icon";
+import { SmallButton } from "./small-button";
 import { Text } from "./text";
-import { colors, spacing } from "./tokens";
+import { colors, rosa, spacing, surfaces } from "./tokens";
 
 /**
  * An image over the whole screen, drawn whole and pinch-zoomable, closed by
  * «Cerrar» or the back gesture. «dark» is the photo viewer of a receipt
- * (S12). «light» is a white page (E-D30, C10v, the studio QR of follow-up
- * 95): the `titulo-pagina` title and a «Cerrar» text button with its × on one
- * row, the image filling the page and the `cuerpo` note under it, on no inner
+ * (S12). «light» is a white page (E-D30): the `titulo-pagina` title and the
+ * kit's «Cerrar» outline pill (`boton-chico`, 16 pt ×) on one row, the image
+ * filling the page and the `cuerpo` note under it. `framed` (C10a, C10v,
+ * E-M09b) lays the light view on the rosa 50 ground with the image in a white
  * card. `banner` sits under the top row for an action's outcome (MOB-063).
  */
 export function FullScreenImage({
   aspectRatio = 1,
   banner,
   footer,
+  framed = false,
   label,
   note,
   onClose,
@@ -30,6 +33,7 @@ export function FullScreenImage({
   aspectRatio?: number;
   banner?: ReactNode;
   footer?: ReactNode;
+  framed?: boolean;
   label: string;
   note?: string;
   onClose: () => void;
@@ -45,15 +49,21 @@ export function FullScreenImage({
         accessibilityLabel={label}
         resizeMode="contain"
         source={{ uri }}
-        style={light ? [styles.lightImage, { aspectRatio }] : styles.darkImage}
+        style={
+          light
+            ? [framed ? styles.framedImage : styles.lightImage, { aspectRatio }]
+            : styles.darkImage
+        }
       />
     );
-  const cross = (size: number, color: string) => (
-    <LineIcon color={color} size={size} strokeWidth={light ? 1.7 : 1.3}>
-      <Line x1="6" x2="18" y1="6" y2="18" />
-      <Line x1="18" x2="6" y1="6" y2="18" />
-    </LineIcon>
-  );
+  const framedImage =
+    image === null || !framed || !light ? (
+      image
+    ) : (
+      <View style={styles.imageCard} testID="full-screen-image-card">
+        {image}
+      </View>
+    );
 
   return (
     <Modal
@@ -64,7 +74,10 @@ export function FullScreenImage({
     >
       <SafeAreaProvider>
         <SafeAreaView
-          style={[styles.viewer, light ? styles.lightViewer : styles.darkViewer]}
+          style={[
+            styles.viewer,
+            light ? (framed ? styles.framedViewer : styles.lightViewer) : styles.darkViewer,
+          ]}
           testID="full-screen-image-page"
         >
           <View style={light ? styles.lightTopRow : styles.topRow} testID="full-screen-image-top">
@@ -80,22 +93,27 @@ export function FullScreenImage({
                 {title}
               </Text>
             )}
-            <Pressable
-              accessibilityLabel="Cerrar"
-              accessibilityRole="button"
-              hitSlop={spacing.md}
-              onPress={onClose}
-              style={light ? styles.lightClose : styles.close}
-            >
-              {light ? (
-                <>
-                  {cross(18, colors.text)}
-                  <Text variant="boton">Cerrar</Text>
-                </>
-              ) : (
-                cross(22, colors.white)
-              )}
-            </Pressable>
+            {light ? (
+              <SmallButton
+                icon="cross"
+                label="Cerrar"
+                onPress={onClose}
+                style={styles.lightClose}
+              />
+            ) : (
+              <Pressable
+                accessibilityLabel="Cerrar"
+                accessibilityRole="button"
+                hitSlop={spacing.md}
+                onPress={onClose}
+                style={styles.close}
+              >
+                <LineIcon color={colors.white} size={22} strokeWidth={1.3}>
+                  <Line x1="6" x2="18" y1="6" y2="18" />
+                  <Line x1="18" x2="6" y1="6" y2="18" />
+                </LineIcon>
+              </Pressable>
+            )}
           </View>
           {banner === undefined ? null : <View style={styles.banner}>{banner}</View>}
           <ScrollView
@@ -103,7 +121,7 @@ export function FullScreenImage({
             maximumZoomScale={4}
             minimumZoomScale={1}
           >
-            {image}
+            {framedImage}
             {note === undefined ? null : (
               <Text style={styles.note} tone={light ? "ink" : "onDark"} variant="cuerpo">
                 {note}
@@ -129,14 +147,17 @@ const styles = StyleSheet.create({
   darkImage: { height: "100%", width: "100%" },
   darkViewer: { backgroundColor: colors.text },
   footer: { paddingBottom: spacing.xl, paddingHorizontal: spacing.lg },
-  // A text button, 44 pt tall to tap: the × then «Cerrar».
-  lightClose: {
+  // The image in its white card, the card at the 480 pt phone column.
+  framedImage: { borderRadius: spacing.mdLg, width: "100%" },
+  framedViewer: { backgroundColor: rosa[50] },
+  imageCard: {
+    ...surfaces.card,
     alignItems: "center",
-    flexDirection: "row",
-    flexShrink: 0,
-    gap: spacing.smd,
-    minHeight: 44,
+    maxWidth: 480,
+    padding: spacing.lg,
+    width: "100%",
   },
+  lightClose: { alignSelf: "center", flexShrink: 0 },
   lightContent: {
     alignItems: "center",
     flexGrow: 1,
