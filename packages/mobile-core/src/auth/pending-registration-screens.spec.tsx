@@ -3,6 +3,7 @@ import { fireEvent, render } from "@testing-library/react-native";
 import { AuthenticationApiError, type AuthenticationApi } from "./authentication-api";
 import { AuthenticationFlow } from "./authentication-flow";
 import { CheckEmailScreen } from "./pending-registration-screens";
+import { shadows } from "../ui/tokens";
 
 function createApiMock(overrides: Partial<AuthenticationApi> = {}): AuthenticationApi {
   return {
@@ -71,6 +72,25 @@ describe("Revisa tu correo (01)", () => {
     expect(screen.getByText("Opciones")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Cambiar correo" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Cancelar registro" })).toBeOnTheScreen();
+    // Audit CA-13 (C01o): 48 pt rows with 40 pt rosa 100 discs and 20 pt glyphs in a
+    // rosa 100 list, the hairline inset 12 pt; the shared grabber on top.
+    expect(screen.getByTestId("sheet-grabber")).toHaveStyle({ backgroundColor: "#DAB9AB" });
+    expect(screen.getByTestId("check-email-options")).toHaveStyle({
+      borderColor: "#F9E7DF",
+      boxShadow: shadows.card.boxShadow,
+    });
+    expect(screen.getByRole("button", { name: "Cambiar correo" })).toHaveStyle({
+      minHeight: 48,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+    });
+    const discs = screen.getAllByTestId("check-email-option-disc");
+    expect(discs[0]).toHaveStyle({ backgroundColor: "#F9E7DF", height: 40, width: 40 });
+    expect(screen.getByTestId("glyph-mail", { includeHiddenElements: true })).toHaveProp(
+      "width",
+      20,
+    );
+    expect(screen.getByTestId("check-email-options-divider")).toHaveStyle({ marginHorizontal: 12 });
     expect(
       screen.getByText(
         "El enlace vence en 24 horas. Si no lo abres en 7 días, borramos el registro.",
