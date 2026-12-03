@@ -10,7 +10,6 @@ import {
   EmptyState,
   formatBolivianos,
   FormScrollView,
-  LoadingState,
   loadPrivateImageWithRatio,
   NoticeRow,
   PdfInvoice,
@@ -31,6 +30,7 @@ import { Image, StyleSheet, View } from "react-native";
 import { useClientFetcher } from "../client-fetcher";
 import { downloadInvoice } from "./invoice-download";
 import { invoiceDate } from "./invoice-parts";
+import { InvoiceLoading } from "./invoices-loading";
 import { useInInvoicePanel } from "./invoice-panel-context";
 
 function Details({ invoice }: { invoice: ClientInvoiceDto }) {
@@ -116,7 +116,7 @@ export function InvoiceDetailScreen({ route }: { route: { params: { paymentId: s
     return (
       <Screen {...screenProps}>
         {header}
-        <LoadingState label="Cargando la factura" />
+        <InvoiceLoading />
       </Screen>
     );
   }

@@ -8,6 +8,7 @@ import {
   BoneTitle,
   LoadingState,
   radii,
+  rosa,
   spacing,
 } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
@@ -72,7 +73,41 @@ export function PaymentStatusLoading() {
   );
 }
 
+/** C16l: the code's card, how it works, and the list of who she invited. */
+export function InviteLoading() {
+  return (
+    <LoadingState label="Cargando invitaciones">
+      <View style={styles.hero} testID="invite-loading-hero">
+        <Bone height={12} radius={6} tone="100" width={80} />
+        <Bone height={34} tone="100" width={170} />
+        <Bone height={52} radius={radii.button} tone="100" width="100%" />
+        <View style={styles.centered}>
+          <Bone height={14} radius={7} tone="100" width={110} />
+        </View>
+      </View>
+      <BoneTitle width={150} />
+      <BoneCard style={styles.how}>
+        <Bone height={14} width="70%" />
+        <Bone height={14} width="80%" />
+        <Bone height={14} width="88%" />
+        <Bone height={12} width="62%" />
+      </BoneCard>
+      <BoneTitle width={130} />
+      <BoneList rows={1} />
+    </LoadingState>
+  );
+}
+
 const styles = StyleSheet.create({
+  centered: { alignItems: "center" },
+  hero: {
+    backgroundColor: rosa[200],
+    borderRadius: radii.hero,
+    gap: spacing.mdLg,
+    height: 218,
+    padding: spacing.xlSm,
+  },
+  how: { gap: spacing.smLg, padding: spacing.lg },
   disc: { marginTop: spacing.sm },
   discRow: { paddingHorizontal: spacing.mdLg, paddingVertical: spacing.sm },
   qrCard: {

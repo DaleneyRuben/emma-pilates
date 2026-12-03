@@ -10,7 +10,6 @@ import {
   appVersionLabel,
   BiometricSwitchRow,
   BrandToast,
-  LoadingState,
   LogoutCard,
   LogoutConfirmationSheet,
   openPublicPage,
@@ -36,6 +35,7 @@ import { useClientFetcher } from "../client-fetcher";
 import { formatCivilDate } from "../home/home-format";
 import { planClasses } from "../home/plan-classes";
 import { ProfileIdentity } from "./profile-identity";
+import { ProfileLoading } from "./profile-loading";
 import { ProfileRow, ProfileRowCard } from "./profile-rows";
 import { useClientPhoto } from "./use-client-photo";
 
@@ -86,7 +86,7 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
     return (
       <Screen style={styles.screen}>
         {header}
-        <LoadingState label="Cargando perfil" />
+        <ProfileLoading />
       </Screen>
     );
   }

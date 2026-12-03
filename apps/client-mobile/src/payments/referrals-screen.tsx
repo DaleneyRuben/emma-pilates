@@ -4,7 +4,6 @@ import {
 } from "@pilates/api-contracts";
 import {
   BrandToast,
-  LoadingState,
   QueryFailure,
   referralInviteLink,
   Screen,
@@ -24,6 +23,7 @@ import { ScrollView, Share, StyleSheet, View } from "react-native";
 
 import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
+import { InviteLoading } from "./payment-loading";
 import { InactiveReferralCodeCard, ReferralCodeCard } from "./referral-code-card";
 import { HowItWorks, ReferredList } from "./referral-parts";
 
@@ -63,7 +63,7 @@ export function ReferralsScreen() {
     return (
       <Screen style={styles.screen}>
         {header}
-        <LoadingState label="Cargando invitaciones" />
+        <InviteLoading />
       </Screen>
     );
   }

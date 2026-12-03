@@ -10,7 +10,6 @@ import {
   illustrations,
   formatBolivianos,
   Glyph,
-  LoadingState,
   QueryFailure,
   rosa,
   Screen,
@@ -31,6 +30,7 @@ import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { ProfileRowCard } from "../profile/profile-rows";
 import { InvoicePanel } from "./invoice-panel";
+import { MyInvoicesLoading } from "./invoices-loading";
 import { InvoiceProfileCard } from "./invoice-profile-card";
 import { invoiceDate, InvoiceState, invoiceStateLabel } from "./invoice-parts";
 
@@ -98,7 +98,7 @@ export function MyInvoicesScreen() {
     return (
       <Screen style={styles.screen}>
         {header}
-        <LoadingState label="Cargando facturas" />
+        <MyInvoicesLoading />
       </Screen>
     );
   }

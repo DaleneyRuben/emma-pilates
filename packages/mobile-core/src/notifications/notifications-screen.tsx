@@ -22,9 +22,9 @@ import { SmallButton } from "../ui/small-button";
 import { TabletColumn } from "../ui/tablet-layout";
 import { spacing } from "../ui/tokens";
 import { NotificationGroup, type NotificationActionFor } from "./notification-row";
+import { NotificationsLoading } from "./notifications-loading";
 import { usePushNotifications } from "./push-notifications";
 import { useNotificationRemoval } from "./use-notification-removal";
-import { LoadingState } from "../ui/loading-state";
 import { usePullToRefresh } from "../query/pull-to-refresh";
 import { useRefetchOnFocus } from "../query/refetch-on-focus";
 
@@ -127,7 +127,7 @@ export function NotificationsScreen({
     return (
       <Screen style={styles.screen}>
         {header()}
-        <LoadingState label="Cargando notificaciones" />
+        <NotificationsLoading />
       </Screen>
     );
   }
