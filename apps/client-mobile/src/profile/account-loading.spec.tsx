@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 
 import { InvoiceLoading, MyInvoicesLoading } from "../invoices/invoices-loading";
 import { InviteLoading } from "../payments/payment-loading";
-import { ProfileLoading } from "./profile-loading";
+import { EditProfileLoading, ProfileLoading } from "./profile-loading";
 
 const hidden = { includeHiddenElements: true };
 
@@ -51,5 +51,17 @@ describe("account loading shapes", () => {
     });
     expect(area.getByTestId("skeleton-title")).toBeOnTheScreen();
     expect(area.getAllByTestId("skeleton-row")).toHaveLength(3);
+  });
+
+  it("C22a: the photo card, three fields in a card and the button", async () => {
+    const area = await loading(<EditProfileLoading />, "Cargando perfil");
+
+    expect(area.getByTestId("edit-profile-loading-photo", hidden)).toHaveStyle({
+      borderRadius: 48,
+      height: 96,
+      width: 96,
+    });
+    expect(area.getAllByTestId("skeleton-field")).toHaveLength(3);
+    expect(area.getByTestId("skeleton-button")).toBeOnTheScreen();
   });
 });

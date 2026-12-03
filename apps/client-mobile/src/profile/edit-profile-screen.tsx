@@ -12,7 +12,6 @@ import {
   FormField,
   FormScrollView,
   InlineError,
-  LoadingState,
   parseStoredPhone,
   PhoneField,
   phoneProblem,
@@ -35,6 +34,7 @@ import { z } from "zod";
 
 import { useClientFetcher } from "../client-fetcher";
 import { EmailChangeSection, normalizeEmail } from "./email-change-section";
+import { EditProfileLoading } from "./profile-loading";
 import { ProfilePhotoSection } from "./profile-photo-section";
 
 // FIX-037: the mobile is required, with its country (follow-up 236). A stored
@@ -215,7 +215,7 @@ export function EditProfileScreen() {
     return (
       <Screen style={styles.screen}>
         {header}
-        <LoadingState label="Cargando perfil" />
+        <EditProfileLoading />
       </Screen>
     );
   }
