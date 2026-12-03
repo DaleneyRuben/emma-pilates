@@ -5,6 +5,7 @@ import {
 import {
   boliviaCivilDate,
   civilDateRange,
+  ListDetail,
   LoadingState,
   PrimaryButton,
   QueryFailure,
@@ -14,6 +15,7 @@ import {
   surfaces,
   Text,
   upcomingCivilDates,
+  useListDetail,
   usePullToRefresh,
   useRefetchOnFocus,
 } from "@pilates/mobile-core";
@@ -22,6 +24,8 @@ import { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
 import { bodyScroll } from "../ui/card-pieces";
+import { useIsTablet } from "../ui/use-is-tablet";
+import { ScheduleClassPanel } from "./schedule-class-panel";
 import { useOwnRoleLabel } from "../profile/staff-labels";
 import { useStaffFetcher } from "../staff-fetcher";
 import { useStaffRole } from "../staff-role";
@@ -81,6 +85,13 @@ export function ScheduleScreen() {
   const several = branches.options.length > 1;
   const roleLabel = useOwnRoleLabel();
   const eyebrow = branch === null || several ? roleLabel : `${roleLabel} · ${branch.name}`;
+  // Audit E1 (decision 7, H01T): on a tablet the chosen class stands beside the day.
+  const tablet = useIsTablet();
+  const dayClasses = (sessions.data?.status === 200 ? sessions.data.data : []).filter(
+    (session) => (session.cancellation ?? null) === null,
+  );
+  const panel = useListDetail(dayClasses.map((session) => session.id));
+  const split = tablet && panel.chosenId !== null;
 
   const header = <RootHeader eyebrow={eyebrow} title="Horario" />;
   if (branches.isPending) {
@@ -103,95 +114,122 @@ export function ScheduleScreen() {
   const standing = list.filter((session) => (session.cancellation ?? null) === null);
   const cancelled = list.filter((session) => (session.cancellation ?? null) !== null);
   const now = new Date();
-  const { next, rest } = splitNextClass(standing, selectedDate === today, now);
+  const day = splitNextClass(standing, selectedDate === today, now);
+  // Beside the panel every class is a row, the chosen one filled (as Mi agenda, I01T).
+  const next = split ? undefined : day.next;
+  const rest = split ? standing : day.rest;
+  const chosen = standing.find((session) => session.id === panel.chosenId);
 
-  return (
-    <Screen style={styles.screen}>
-      {header}
-      <ScrollView
-        contentContainerStyle={bodyScroll.content}
-        refreshControl={refreshControl}
-        style={bodyScroll.scroll}
-      >
-        {selling ? null : (
-          <PlainRowGroup>
-            <PlainRow
-              label="Cancelar una clase"
-              onPress={() => navigation.navigate("CancelClass")}
-              testID="schedule-cancel-class"
-            />
-            {/* Owner, 2026-11-28 (E-H03): the Coordinator's equipment faults;
+  const scroll = (
+    <ScrollView
+      contentContainerStyle={bodyScroll.content}
+      refreshControl={refreshControl}
+      style={bodyScroll.scroll}
+    >
+      {selling ? null : (
+        <PlainRowGroup>
+          <PlainRow
+            label="Cancelar una clase"
+            onPress={() => navigation.navigate("CancelClass")}
+            testID="schedule-cancel-class"
+          />
+          {/* Owner, 2026-11-28 (E-H03): the Coordinator's equipment faults;
                 the Administrator finds them in Pagos (E-D01). */}
-            {role === "coordinator" ? <EquipmentFaultsRow /> : null}
-          </PlainRowGroup>
-        )}
-        <View style={styles.week}>
-          {several ? (
-            <View style={styles.branch}>
-              <BranchField
-                onSelect={branches.select}
-                options={branches.options}
-                selectedId={branch.id}
-                selectedName={branch.name}
-              />
-            </View>
-          ) : null}
-          <DayStrip
-            dates={dates}
-            onSelect={setSelectedDate}
-            selected={selectedDate}
-            testIDPrefix="schedule-day"
-            today={today}
-          />
-        </View>
-        {sessions.isPending ? (
-          <LoadingState label="Cargando clases" />
-        ) : sessions.isError || sessions.data.status !== 200 ? (
-          <QueryFailure
-            label="No pudimos cargar las clases."
-            onRetry={() => void sessions.refetch()}
-          />
-        ) : list.length === 0 ? (
-          <StateScreen
-            icon="calendar"
-            layout="inList"
-            note="Elige otro día de la semana."
-            title="Este día no hay clases"
-          />
-        ) : (
-          <>
-            {next === undefined ? null : <ScheduleNextClass now={now} session={next} />}
-            <ClassDayCards
-              cancelledListTestID="schedule-cancelled-list"
-              cancelledRows={scheduleCancelledRows(cancelled)}
-              foldTestID="schedule-cancelled-fold"
-              key={selectedDate}
-              label={dayCount(selectedDate, today, standing.length, cancelled.length)}
-              reason={cancelledReason(cancelled)}
-              rows={rest.map((session) => (
-                <ScheduleClassRow key={session.id} session={session} />
-              ))}
-            />
-          </>
-        )}
-        {selling ? null : (
-          <View style={styles.noteCard}>
-            <Text style={styles.note} variant="secundario">
-              Solo lectura. Para reservar, abre la ficha de una clienta.
-            </Text>
-          </View>
-        )}
-        {/* Redesign E-H01 (rule 27): the button ends the content, no footer panel. */}
-        {selling ? (
-          <View style={styles.end}>
-            <PrimaryButton
-              label="Reservar para una clienta"
-              onPress={() => navigation.navigate("ClientsTab", { screen: "ClientSearch" })}
-              testID="schedule-book-for-client"
+          {role === "coordinator" ? <EquipmentFaultsRow /> : null}
+        </PlainRowGroup>
+      )}
+      <View style={styles.week}>
+        {several ? (
+          <View style={styles.branch}>
+            <BranchField
+              onSelect={branches.select}
+              options={branches.options}
+              selectedId={branch.id}
+              selectedName={branch.name}
             />
           </View>
         ) : null}
-      </ScrollView>
+        <DayStrip
+          dates={dates}
+          onSelect={setSelectedDate}
+          selected={selectedDate}
+          testIDPrefix="schedule-day"
+          today={today}
+        />
+      </View>
+      {sessions.isPending ? (
+        <LoadingState label="Cargando clases" />
+      ) : sessions.isError || sessions.data.status !== 200 ? (
+        <QueryFailure
+          label="No pudimos cargar las clases."
+          onRetry={() => void sessions.refetch()}
+        />
+      ) : list.length === 0 ? (
+        <StateScreen
+          icon="calendar"
+          layout="inList"
+          note="Elige otro día de la semana."
+          title="Este día no hay clases"
+        />
+      ) : (
+        <>
+          {next === undefined ? null : <ScheduleNextClass now={now} session={next} />}
+          <ClassDayCards
+            cancelledListTestID="schedule-cancelled-list"
+            cancelledRows={scheduleCancelledRows(cancelled)}
+            foldTestID="schedule-cancelled-fold"
+            key={selectedDate}
+            label={dayCount(selectedDate, today, standing.length, cancelled.length)}
+            reason={cancelledReason(cancelled)}
+            rows={rest.map((session) => (
+              <ScheduleClassRow
+                key={session.id}
+                onPress={split ? () => panel.choose(session.id) : undefined}
+                selected={split && session.id === panel.chosenId}
+                session={session}
+              />
+            ))}
+          />
+        </>
+      )}
+      {selling ? null : (
+        <View style={styles.noteCard}>
+          <Text style={styles.note} variant="secundario">
+            Solo lectura. Para reservar, abre la ficha de una clienta.
+          </Text>
+        </View>
+      )}
+      {/* Redesign E-H01 (rule 27): the button ends the content, no footer panel. */}
+      {selling ? (
+        <View style={styles.end}>
+          <PrimaryButton
+            label="Reservar para una clienta"
+            onPress={() => navigation.navigate("ClientsTab", { screen: "ClientSearch" })}
+            testID="schedule-book-for-client"
+          />
+        </View>
+      ) : null}
+    </ScrollView>
+  );
+  if (split && chosen !== undefined) {
+    return (
+      <Screen style={styles.screen}>
+        <ListDetail
+          detail={<ScheduleClassPanel key={chosen.id} session={chosen} />}
+          list={
+            <>
+              {header}
+              {scroll}
+            </>
+          }
+        />
+      </Screen>
+    );
+  }
+  return (
+    <Screen style={styles.screen}>
+      {header}
+      {scroll}
     </Screen>
   );
 }

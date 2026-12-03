@@ -1,6 +1,8 @@
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
+import { Dimensions } from "react-native";
+
 import App from "../../App";
 import { assistant, assistantRoutes, from, session, until } from "../assistant/assistant-fixtures";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
@@ -253,5 +255,24 @@ describe("Horario (v2 HOR boards)", () => {
       "accessibilityLabel",
       expect.stringMatching(/, 50 min, 2 en espera, Próxima/),
     );
+  });
+
+  // Audit E1 (decision 7, H01T): on a tablet the chosen class stands beside the
+  // day: how full it is, who gives it, where and when; every class is a row.
+  it("shows the first class beside the day on a tablet", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
+    const screen = await openSchedule("assistant", assistant);
+
+    const detail = within(screen.getByTestId("list-detail-detail"));
+    expect(detail.getByTestId("capacity-summary")).toBeOnTheScreen();
+    expect(detail.getByText(session.trainerName)).toBeOnTheScreen();
+    expect(detail.getByText(`Sucursal ${session.branchName}`)).toBeOnTheScreen();
+    expect(screen.queryByTestId("next-class-hero")).toBeNull();
+    expect(screen.getByTestId("schedule-session-session-1")).toHaveStyle({
+      backgroundColor: "#93615D",
+    });
+    jest.restoreAllMocks();
   });
 });

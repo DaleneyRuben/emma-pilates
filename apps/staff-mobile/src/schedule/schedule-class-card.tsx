@@ -38,7 +38,16 @@ export function ScheduleNextClass({
  * start, the class over its Trainer and length, the places «N de M»; a full
  * class is the one exception and takes the pill.
  */
-export function ScheduleClassRow({ session }: { session: SessionAvailabilityDto }) {
+export function ScheduleClassRow({
+  onPress,
+  selected = false,
+  session,
+}: {
+  /** H01T: on a tablet a row opens the class beside the list. */
+  onPress?: () => void;
+  selected?: boolean;
+  session: SessionAvailabilityDto;
+}) {
   const time = startTime(session.startsAt, session.endsAt);
   const full = session.availableSeats === 0;
   const places = placesLabel(full ? session.capacity : session.bookedCount, session.capacity);
@@ -48,7 +57,9 @@ export function ScheduleClassRow({ session }: { session: SessionAvailabilityDto 
     <SessionRow
       accessibilityLabel={`${time}, ${session.classTypeName} con ${session.trainerName}, ${full ? "Completa" : places}, ${minutes}${waitlist.replace(" ·", ",")}`}
       exception={full ? "Completa" : undefined}
+      onPress={onPress}
       places={places}
+      selected={selected}
       subtitle={`${session.trainerName} · ${minutes}${waitlist}`}
       testID={`schedule-session-${session.id}`}
       time={time}
