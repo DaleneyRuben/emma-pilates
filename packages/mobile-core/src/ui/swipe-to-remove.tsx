@@ -10,7 +10,7 @@ import {
 
 import { Glyph } from "./glyph";
 import { Text } from "./text";
-import { colors } from "./tokens";
+import { colors, rosa } from "./tokens";
 
 const removeActions = [{ name: "remove", label: "Borrar" }];
 const RemoveContext = createContext<(() => void) | null>(null);
@@ -69,7 +69,7 @@ function createSwipe() {
 
 /**
  * Walkthrough n.º 10 (C19c, E-F15): swiping the row to the left uncovers a
- * 96 pt «Borrar» on the 600 ground; tapping it removes the row. Screen
+ * 96 pt «Borrar» in Destructivo on rosa 50; tapping it removes the row. Screen
  * readers reach the same «Borrar» as the action of the row inside, which
  * takes it from `useRemoveAction`; Maestro taps the button by `${testID}-remove`.
  * Built on React Native's own responder, so it needs no native module (an OTA
@@ -105,8 +105,8 @@ export function SwipeToRemove({
         style={styles.action}
         testID={testID === undefined ? undefined : `${testID}-remove`}
       >
-        <Glyph color={colors.onEmphasis} name="trash" size={22} strokeWidth={1.7} />
-        <Text tone="onDark" variant="boton-chico">
+        <Glyph color={colors.destructivo} name="trash" size={20} strokeWidth={1.7} />
+        <Text tone="destructivo" variant="boton-chico">
           Borrar
         </Text>
       </Pressable>
@@ -123,7 +123,9 @@ export function SwipeToRemove({
 const styles = StyleSheet.create({
   action: {
     alignItems: "center",
-    backgroundColor: colors.emphasis,
+    backgroundColor: rosa[50],
+    borderLeftColor: rosa[200],
+    borderLeftWidth: 1,
     bottom: 0,
     gap: 4,
     justifyContent: "center",
