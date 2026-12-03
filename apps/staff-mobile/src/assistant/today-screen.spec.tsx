@@ -170,3 +170,24 @@ describe("Hoy on the Assistant's tablet", () => {
     expect(screen.getByLabelText("Buscar clienta")).toBeOnTheScreen();
   });
 });
+
+// E-S01c: while today's classes load, the next class's main card holds its
+// place (150 tall) and «Pendientes» follows it.
+describe("Hoy while the classes load", () => {
+  afterEach(async () => {
+    await cleanup();
+    clearMobileQueryCache();
+  });
+
+  it("draws the main card's bone alone", async () => {
+    const screen = await openToday(
+      todayRoutes({
+        [todayUrl("branch-centro")]: () => new Promise<never>(() => {}) as unknown as Response,
+      }),
+    );
+
+    const loading = screen.getByRole("progressbar", { name: "Cargando las clases de hoy" });
+    expect(within(loading).getByTestId("skeleton-main-card")).toHaveStyle({ height: 150 });
+    expect(within(loading).queryByTestId("skeleton-list")).toBeNull();
+  });
+});
