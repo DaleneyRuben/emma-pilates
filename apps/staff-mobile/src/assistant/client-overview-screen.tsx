@@ -158,9 +158,12 @@ export function ClientOverviewScreen({
                 {isCompletePhone(client.phone) ? (
                   describeContact(client.phone, client.email)
                 ) : (
-                  // Walkthrough finding 95: as the admin web's file (finding 74).
+                  // Walkthrough finding 95: as the admin web's file (finding 74);
+                  // audit E2 (E35): with no phone stored it says so.
                   <>
-                    <Text variant="compacto">Celular incompleto</Text>
+                    <Text variant="compacto">
+                      {(client.phone ?? "").trim() === "" ? "Sin teléfono" : "Celular incompleto"}
+                    </Text>
                     {` · ${client.email}`}
                   </>
                 )}
