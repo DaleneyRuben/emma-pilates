@@ -42,4 +42,26 @@ describe("NoticeRow", () => {
     expect(screen.getByTestId("glyph-info", hidden)).toHaveProp("width", 18);
     expect(screen.queryByTestId("glyph-alert", hidden)).toBeNull();
   });
+
+  it("draws the ruled kit aviso with a Destructivo alert and cuerpo ink words (E-D05, E-D14)", async () => {
+    const screen = await render(
+      <NoticeRow bordered message="Esto no se puede deshacer." testID="notice" />,
+    );
+
+    expect(screen.getByTestId("notice")).toHaveStyle({
+      alignItems: "center",
+      borderColor: "#E7CCBF",
+      borderWidth: 1,
+      gap: 10,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+    });
+    const glyph = screen.getByTestId("glyph-alert", hidden);
+    expect(glyph).toHaveProp("stroke", "#A04640");
+    expect(glyph).toHaveProp("width", 20);
+    expect(screen.getByText("Esto no se puede deshacer.")).toHaveStyle({
+      color: "#93615D",
+      fontSize: 15,
+    });
+  });
 });

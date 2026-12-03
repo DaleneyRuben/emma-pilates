@@ -75,6 +75,11 @@ describe("Cancelar clase (S14) without bookings and its refusals", () => {
     expect(
       screen.getByText("Esto no se puede deshacer. La clase no tiene reservas."),
     ).toBeOnTheScreen();
+    // E-D14a: the notice is the kit aviso with its rosa 200 rule.
+    expect(screen.getByTestId("cancel-session-notice")).toHaveStyle({
+      borderColor: "#E7CCBF",
+      borderWidth: 1,
+    });
     expect(screen.queryByText("Qué va a pasar")).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Sí, cancelar clase" }));
     await waitFor(() => expect(screen.getByText("Clase cancelada")).toBeOnTheScreen());

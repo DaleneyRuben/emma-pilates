@@ -173,7 +173,8 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
   const failureRow =
     failure === null ? null : (
       <View accessibilityLabel={failure} accessibilityRole="alert">
-        <NoticeRow message={failure} />
+        {/* E-D04f: the ruled kit aviso. */}
+        <NoticeRow bordered message={failure} testID="review-failure-notice" />
       </View>
     );
 

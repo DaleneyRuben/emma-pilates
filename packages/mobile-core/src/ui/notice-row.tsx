@@ -15,7 +15,11 @@ export function NoticeRow({
   message,
   testID,
 }: {
-  /** Kit `aviso` (E-D05): a rosa 200 rule round the strip, the words centred on the glyph. */
+  /**
+   * Kit `aviso` with a rule (E-D05, E-D14, E-D19c): a rosa 200 rule round the
+   * strip, padding 12/14, the words in `cuerpo` ink centred on the glyph; the
+   * alert glyph draws at 20 in Destructivo, any other glyph at 18 in ink.
+   */
   bordered?: boolean;
   /** A refusal: the glyph and the words in Destructivo, announced as an alert. */
   danger?: boolean;
@@ -24,19 +28,20 @@ export function NoticeRow({
   message: string;
   testID?: string;
 }) {
+  const redGlyph = danger || (bordered && icon === "alert");
   return (
     <View style={[styles.row, bordered && styles.bordered]} testID={testID}>
       <Glyph
-        color={danger ? colors.destructivo : colors.error}
+        color={redGlyph ? colors.destructivo : colors.error}
         name={icon}
-        size={18}
+        size={bordered && icon === "alert" ? 20 : 18}
         strokeWidth={1.7}
       />
       <Text
         accessibilityRole={danger ? "alert" : undefined}
         style={styles.message}
         tone={danger ? "destructivo" : undefined}
-        variant="compacto"
+        variant={bordered ? "cuerpo" : "compacto"}
       >
         {message}
       </Text>
@@ -49,6 +54,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderColor: colors.borderSoft,
     borderWidth: 1,
+    gap: spacing.smLg,
     paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.md,
   },

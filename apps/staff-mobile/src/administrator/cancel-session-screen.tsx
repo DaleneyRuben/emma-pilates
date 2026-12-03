@@ -149,7 +149,10 @@ export function CancelSessionScreen({
             <IconRow icon="bell" label="Avisamos a cada clienta por notificación" />
           </RowCard>
         )}
+        {/* E-D14, E-D14a: the kit aviso with its rosa 200 rule. */}
         <NoticeRow
+          bordered
+          testID="cancel-session-notice"
           message={
             empty
               ? "Esto no se puede deshacer. La clase no tiene reservas."
