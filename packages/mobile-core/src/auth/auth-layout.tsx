@@ -134,12 +134,6 @@ export function AuthenticationScreen({
             {teamAccess ? <TeamAccessBadge start /> : null}
           </ScreenHeader>
         )}
-        {outcomeOnScreen ? (
-          <View style={styles.outcome}>
-            <OutcomeDisc {...badge} surface="band" />
-            {outcomeTitle}
-          </View>
-        ) : null}
         <View
           // Redesign C01b, C20: a client form's fields stand on the ground; an
           // outcome page and the staff pages (redrawn in PR 5) keep their card.
@@ -152,6 +146,10 @@ export function AuthenticationScreen({
           testID={bare ? "authentication-bare" : "authentication-panel"}
         >
           {outcomeInCard ? <OutcomeDisc {...badge} surface="card" /> : null}
+          {/* Audit (C20b, kit `resultado`): under its titled bar the outcome is a
+              left-aligned card, the disc first and its title in titulo-bloque. */}
+          {outcomeOnScreen ? <OutcomeDisc {...badge} surface="result" /> : null}
+          {outcomeOnScreen ? <Text variant="titulo-bloque">{title}</Text> : null}
           {outcomeInCard ? outcomeTitle : null}
           {eyebrow === undefined ? null : <Text variant="etiqueta">{eyebrow}</Text>}
           {badge === undefined && title !== undefined ? (
