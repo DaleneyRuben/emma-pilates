@@ -120,8 +120,10 @@ export function CloseAccountScreen() {
         {header}
         <StateScreen
           icon="hourglass"
+          layout="result"
           note="Podrás cerrar tu cuenta cuando el estudio confirme o rechace tu transferencia."
           primaryAction={{ label: "Volver al perfil", onPress: () => navigation.goBack() }}
+          testID="close-account-pending"
           title="Tienes un pago en revisión"
         />
       </Screen>

@@ -286,8 +286,18 @@ describe("Cerrar mi cuenta", () => {
         ),
       ).toBeOnTheScreen();
     });
-    // C24b: the centred v2 state block.
+    // C24b: the state in the kit's white resultado card, the hourglass on a
+    // 64 pt rosa 100 disc with no shadow.
     expect(screen.getByRole("header", { name: "Tienes un pago en revisión" })).toBeOnTheScreen();
+    expect(screen.getByTestId("close-account-pending")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderRadius: 20,
+      paddingTop: 24,
+    });
+    expect(screen.getByTestId("state-screen-disc", { includeHiddenElements: true })).toHaveStyle({
+      backgroundColor: "#F9E7DF",
+      height: 64,
+    });
     expect(screen.queryByLabelText("Tu contraseña, para confirmar")).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Volver al perfil" }));
     await waitFor(() => {
