@@ -242,16 +242,13 @@ const styles = StyleSheet.create({
     width: 5,
   },
   bookedDotSelected: { backgroundColor: colors.onPrimary },
-  // The fixed Branch rides on the band's white capsule, like the picker pill.
+  // C03i `sucursal-fija`: a plain 44 pt line on the ground, no capsule.
   branch: {
     alignItems: "center",
     alignSelf: "flex-start",
-    backgroundColor: colors.card,
-    borderRadius: radii.pill,
     flexDirection: "row",
     gap: spacing.sm,
-    minHeight: 40,
-    paddingHorizontal: spacing.mdLg,
+    minHeight: 44,
   },
   branchRow: {
     alignItems: "center",

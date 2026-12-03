@@ -5,6 +5,7 @@ import {
   clearMobileQueryCache,
   textVariants,
 } from "@pilates/mobile-core";
+import { StyleSheet } from "react-native";
 
 import App from "../../App";
 import { createClientRuntime, jsonResponse, routeFetcher, staffPhotoRoute } from "../test-support";
@@ -111,6 +112,11 @@ describe("Client class list rows", () => {
 
     expect(screen.queryByRole("button", { name: "Sucursal: Centro" })).toBeNull();
     expect(screen.getByTestId("branch-fixed")).toBeOnTheScreen();
+    // Audit CB-06 (C03i): a plain 44 pt line on the ground, no white capsule.
+    const fixed = StyleSheet.flatten(screen.getByTestId("branch-fixed").props.style);
+    expect(fixed).toMatchObject({ minHeight: 44 });
+    expect(fixed.backgroundColor).toBeUndefined();
+    expect(fixed.paddingHorizontal).toBeUndefined();
     expect(screen.queryByTestId("branch-picker-chevron", hidden)).toBeNull();
 
     expect(screen.getByTestId("browse-session-group")).toHaveStyle({
