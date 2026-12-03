@@ -68,7 +68,8 @@ describe("Client Session detail layout", () => {
     expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeEnabled();
     expect(screen.getByText("Usarás 1 de tus 25 clases.")).toBeOnTheScreen();
     const footer = within(screen.getByTestId("session-footer"));
-    expect(screen.getByTestId("session-footer")).toHaveStyle({ backgroundColor: "#FFFBFB" });
+    // Redesign C04 (rule 27): the action ends the content, inside the scroll, not a white panel.
+    expect(screen.getByTestId("session-footer")).not.toHaveStyle({ backgroundColor: "#FFFBFB" });
     expect(footer.getByText("Usarás 1 de tus 25 clases.")).toBeOnTheScreen();
   });
 

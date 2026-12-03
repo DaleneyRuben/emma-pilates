@@ -110,10 +110,8 @@ describe("Reservar on a tablet", () => {
     });
     expect(screen.getByRole("button", { name: /^Reformer Pilates \d/ })).toBeOnTheScreen();
     expect(detail.queryByTestId("back-bar")).toBeNull();
-    expect(detail.getByTestId("session-footer")).toHaveStyle({
-      marginHorizontal: -24,
-      paddingHorizontal: 24,
-    });
+    // Redesign C04 (rule 27): the action ends the panel's content.
+    expect(detail.getByTestId("session-footer")).toHaveStyle({ marginTop: 4 });
 
     await fireEvent.press(detail.getByRole("button", { name: "Reservar esta clase" }));
     await waitFor(() => expect(screen.getByText("Reserva confirmada")).toBeOnTheScreen());
