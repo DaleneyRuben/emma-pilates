@@ -265,6 +265,13 @@ describe("Invoices in the Staff app (FIX-044)", () => {
       await screen.findByText("Este pago fue anulado y ya no recibe factura."),
     ).toBeOnTheScreen();
     await waitFor(() => expect(screen.getByText("Anulado")).toBeOnTheScreen());
+    // E-D19 / E-D20 (audits SC-06, SD-11): the state is the hero's white label.
+    expect(screen.getByText("Anulado")).toHaveStyle({ color: "#93615D" });
+    expect(screen.getByTestId("invoice-state")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderRadius: 8,
+      minHeight: 24,
+    });
     expect(screen.getByText("Este pago fue anulado y ya no recibe factura.")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Subir factura" })).toBeNull();
   });

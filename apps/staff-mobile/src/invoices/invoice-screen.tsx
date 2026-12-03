@@ -18,6 +18,7 @@ import {
   PrimaryButton,
   QueryFailure,
   Screen,
+  StatePill,
   Text,
   TextButton,
 } from "@pilates/mobile-core";
@@ -277,13 +278,13 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
               <Text style={styles.heroLabel} tone="onDark" variant="etiqueta">
                 Monto
               </Text>
-              <Text tone="onDark" variant="pastilla">
+              <StatePill testID="invoice-state" tone="white">
                 {current.voided
                   ? "Anulado"
                   : current.file === null
                     ? "Confirmado"
                     : "Factura emitida"}
-              </Text>
+              </StatePill>
             </View>
             <Text tone="onDark" variant="cifra-grande">
               {formatMoney(current.amountDueCentavos)}
