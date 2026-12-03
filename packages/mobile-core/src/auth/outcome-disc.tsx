@@ -7,6 +7,13 @@ import type { OutcomeBadgeProps } from "../ui/outcome-badge";
 import { colors, rosa } from "../ui/tokens";
 
 const icons: Record<OutcomeBadgeProps["icon"], ReactElement> = {
+  // Audit (C26d): the alert circle.
+  alert: (
+    <>
+      <Circle cx={12} cy={12} r={8.5} />
+      <Path d="M12 7.5v5.5M12 16.2v.3" />
+    </>
+  ),
   at: (
     <>
       <Circle cx={12} cy={12} r={3.5} />

@@ -21,12 +21,12 @@ const copy: Record<Outcome, { badge: OutcomeBadgeProps; title: string; body: str
     body: "Este enlace venció o ya fue utilizado. Pide el cambio de nuevo desde Editar perfil.",
   },
   invalid: {
-    badge: { icon: "blocked", tone: "primary" },
+    badge: { icon: "alert", tone: "primary" },
     title: "Enlace no válido",
     body: "Este enlace no es válido.",
   },
   email_unavailable: {
-    badge: { icon: "at", tone: "primary" },
+    badge: { icon: "mail", tone: "primary" },
     title: "Correo no disponible",
     body: "Ese correo ya está en uso. Pide el cambio con otro correo desde Editar perfil.",
   },
@@ -44,7 +44,8 @@ const staffCopy: Record<Outcome, { badge: OutcomeBadgeProps; title: string; body
     title: "El enlace ya no sirve",
     body: "Este enlace venció o ya no sirve. Pide en el estudio que te envíen otro; mientras tanto sigues entrando con tu correo anterior.",
   },
-  invalid: copy.invalid,
+  // E-A10c keeps the slashed circle.
+  invalid: { ...copy.invalid, badge: { icon: "blocked", tone: "primary" } },
   email_unavailable: {
     badge: { icon: "at", tone: "primary" },
     title: "No pudimos cambiar el correo",

@@ -128,8 +128,9 @@ describe("The outcome badge (MOB-035)", () => {
     [null, "mail", "Confirmando tu correo"],
     ["changed", "check", "Tu correo cambió"],
     ["expired", "clock", "Enlace vencido"],
-    ["invalid", "blocked", "Enlace no válido"],
-    ["email_unavailable", "at", "Correo no disponible"],
+    // Audit (C26d, C26e): the alert circle and the envelope.
+    ["invalid", "alert", "Enlace no válido"],
+    ["email_unavailable", "mail", "Correo no disponible"],
   ] as const)("draws 22's %s outcome with its icon", async (status, icon, title) => {
     const completeEmailChange =
       status === null
