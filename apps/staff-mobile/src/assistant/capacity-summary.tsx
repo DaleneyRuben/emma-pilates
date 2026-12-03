@@ -1,11 +1,11 @@
-import { colors, EmphasisCard, radii, spacing, Text } from "@pilates/mobile-core";
+import { colors, EmphasisCard, spacing, StatePill, Text } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
 /**
  * S08's hero (E-R03): when, the class in Lora, the free seats in `cifra-grande`
  * with «de» in `destacado`, and
  * a white bar of the booked share on a 500 track; a full class wears
- * «Completa» on a white capsule (E-R04).
+ * «Completa» on the white state label (E-R04).
  */
 export function CapacitySummary({
   availableSeats,
@@ -27,9 +27,9 @@ export function CapacitySummary({
   return (
     <EmphasisCard eyebrow={when} testID="capacity-summary" title={title}>
       {full ? (
-        <View style={styles.pill}>
-          <Text variant="pastilla">Completa</Text>
-        </View>
+        <StatePill testID="capacity-full" tone="white">
+          Completa
+        </StatePill>
       ) : null}
       <View style={styles.count}>
         <Text tone="onDark" variant="cifra-grande">
@@ -52,14 +52,6 @@ const styles = StyleSheet.create({
   bar: { backgroundColor: colors.onEmphasis, height: "100%" },
   count: { alignItems: "baseline", flexDirection: "row", flexWrap: "wrap", gap: spacing.smLg },
   of: { flexShrink: 1 },
-  pill: {
-    alignSelf: "flex-start",
-    backgroundColor: colors.card,
-    borderRadius: radii.pill,
-    justifyContent: "center",
-    minHeight: 28,
-    paddingHorizontal: spacing.md,
-  },
   track: {
     backgroundColor: colors.medio,
     borderRadius: spacing.xs,
