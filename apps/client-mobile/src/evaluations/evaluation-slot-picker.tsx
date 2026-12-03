@@ -195,10 +195,10 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.mdLg,
   },
   nutritionistText: { flex: 1, gap: spacing.xxs },
-  // C13's slots: 56 high, soft 50 with a 1.5 400 outline, the time in `cifra`.
+  // C13's slots: 56 high, white with a 1.5 400 outline, the time in `cifra`.
   slot: {
     alignItems: "center",
-    backgroundColor: colors.primaryTint,
+    backgroundColor: colors.card,
     borderColor: colors.borderStrong,
     borderRadius: radii.inset,
     borderWidth: 1.5,

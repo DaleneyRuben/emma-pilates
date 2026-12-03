@@ -35,8 +35,9 @@ describe("The Evaluation day and turno chips", () => {
     expect(chosen).toHaveStyle({ backgroundColor: "#93615D" });
     expect(within(chosen!).getByText("1")).toHaveStyle({ color: "#FFFBFB" });
     expect(other).toHaveStyle({ backgroundColor: "#FFFBFB", borderColor: "#CDA697" });
+    // C13 (audit CG-07): every slot box is white with the 400 outline.
     expect(screen.getByRole("button", { name: /^Turno 09:00/ })).toHaveStyle({
-      backgroundColor: "#FEF6F2",
+      backgroundColor: "#FFFBFB",
       borderColor: "#CDA697",
       borderWidth: 1.5,
     });
