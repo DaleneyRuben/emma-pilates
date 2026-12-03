@@ -215,7 +215,7 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
   const failureLine =
     shownFailure === null ? null : (
       <View accessibilityLabel={shownFailure} accessibilityRole="alert">
-        <NoticeRow message={shownFailure} />
+        <NoticeRow bordered message={shownFailure} />
       </View>
     );
   // E39: when the payment changed meanwhile (voided, or no invoice data) the

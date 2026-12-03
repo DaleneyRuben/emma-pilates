@@ -347,6 +347,10 @@ describe("Invoices in the Staff app (FIX-044)", () => {
         "No pudimos subir la factura. Revisa tu conexión e inténtalo de nuevo.",
       ),
     ).toBeOnTheScreen();
+    // E-D22: the ruled kit aviso, its words in cuerpo ink.
+    expect(
+      screen.getByText("No pudimos subir la factura. Revisa tu conexión e inténtalo de nuevo."),
+    ).toHaveStyle({ color: "#93615D", fontSize: 15 });
     expect(screen.getByRole("button", { name: "Reintentar" })).toBeOnTheScreen();
   });
 
