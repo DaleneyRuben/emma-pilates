@@ -14,7 +14,6 @@ import {
   BrandToast,
   ConfirmationSheet,
   illustrations,
-  LoadingState,
   NoticeRow,
   QueryFailure,
   Screen,
@@ -41,6 +40,7 @@ import { ScrollView, StyleSheet } from "react-native";
 import { useClientFetcher } from "../client-fetcher";
 import { bookingRejectionMessage, problemCode } from "./booking-rejection-copy";
 import { BookingRow, CancelBookingFacts } from "./booking-card";
+import { BookingsLoading } from "./booking-loading";
 import { ClassHistoryTab } from "./class-history-tab";
 import { laterInDateOrder } from "./later-bookings";
 import { NextBookingHero } from "./next-booking-hero";
@@ -195,7 +195,7 @@ export function BookingsScreen({
   // C05l2: bookings and waitlist places are rows of one list, by date.
   const later = laterInDateOrder(items, next);
   const upcomingView = upcoming.isPending ? (
-    <LoadingState label="Cargando reservas" />
+    <BookingsLoading />
   ) : upcoming.isError || upcoming.data.status !== 200 ? (
     <QueryFailure label="No pudimos cargar tus reservas." onRetry={() => void upcoming.refetch()} />
   ) : items.length === 0 ? (

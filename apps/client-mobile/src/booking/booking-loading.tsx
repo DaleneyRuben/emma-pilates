@@ -1,4 +1,11 @@
-import { Bone, BoneList, BoneMainCard, LoadingState, spacing } from "@pilates/mobile-core";
+import {
+  Bone,
+  BoneList,
+  BoneMainCard,
+  BoneTitle,
+  LoadingState,
+  spacing,
+} from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
 /** C03a: the day's title and its count over the list of classes. */
@@ -20,6 +27,17 @@ export function SessionDetailLoading() {
     <LoadingState label="Cargando clase">
       <BoneMainCard height={176} />
       <BoneList rows={3} />
+    </LoadingState>
+  );
+}
+
+/** C05a: «Próximas» — the next class's card, the list's title and two rows. */
+export function BookingsLoading() {
+  return (
+    <LoadingState label="Cargando reservas">
+      <BoneMainCard height={212} />
+      <BoneTitle width={96} />
+      <BoneList rows={2} />
     </LoadingState>
   );
 }
