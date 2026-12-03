@@ -6,12 +6,11 @@ import {
 } from "@pilates/api-contracts";
 import {
   ClientFace,
+  colors,
   EmphasisCard,
   FormField,
   FormScrollView,
   FullScreenImage,
-  IconRow,
-  IconRowGroup,
   boliviaCivilDate,
   LoadingState,
   NoticeRow,
@@ -34,6 +33,7 @@ import { Image, Pressable, StyleSheet, View } from "react-native";
 import { bodyScroll, CardLabel, RowCard } from "../ui/card-pieces";
 import { BackBar } from "../ui/back-bar";
 import { PersonRow } from "../ui/person-row";
+import { PlainRow, PlainRowGroup } from "../ui/plain-rows";
 
 import { useStaffFetcher } from "../staff-fetcher";
 import { createAdministratorApi } from "./administrator-api";
@@ -206,7 +206,12 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
                 La clienta verá este mensaje para corregir y volver a enviar.
               </Text>
             </View>
-            <NoticeRow message="El plan no se activa hasta que envíe un comprobante válido." />
+            {/* Board E-D05 (audit E21): the notice keeps its rosa 200 rule. */}
+            <NoticeRow
+              bordered
+              message="El plan no se activa hasta que envíe un comprobante válido."
+              testID="review-reject-notice"
+            />
             {/* Redesign (rule 27): the actions end the content. */}
             <View style={bodyScroll.end}>
               {failureRow}
@@ -242,9 +247,13 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
               <Text style={styles.heroLabel} tone={heroTone} variant="etiqueta">
                 Monto a verificar
               </Text>
-              <Text tone={heroTone} variant="pastilla">
-                {stateLabels[payment.state]}
-              </Text>
+              {/* Board E-D04 (audit E20): the state on a white capsule, ruled on a white card. */}
+              <View
+                style={[styles.statePill, inPanel && styles.statePillOnCard]}
+                testID="review-state"
+              >
+                <Text variant="pastilla">{stateLabels[payment.state]}</Text>
+              </View>
             </View>
             <Text tone={heroTone} variant="cifra-grande">
               {formatMoney(payment.amountDueCentavos)}
@@ -255,24 +264,29 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
             >{`${payment.clientName} · ${describeSale(payment)}`}</Text>
           </AmountHero>
           <PaymentBreakdown payment={payment} />
-          <IconRowGroup>
-            <IconRow icon="credit" label="Transferencia" />
-            <IconRow icon="clock" label={`Enviado el ${formatDateTime(payment.submittedAt)}`} />
+          {/* Board E-D04 (audit E20): the facts as rows with their icon on a rosa 100 disc. */}
+          <PlainRowGroup testID="review-facts">
+            <PlainRow icon="money" label="Transferencia" />
+            <PlainRow icon="clock" label={`Enviado el ${formatDateTime(payment.submittedAt)}`} />
             {startsLater === null ? null : nextPlan ? (
-              <IconRow icon="calendar" label="Plan siguiente" value={`Empieza el ${startsLater}`} />
+              <PlainRow
+                icon="calendar"
+                label="Plan siguiente"
+                value={`Empieza el ${startsLater}`}
+              />
             ) : (
-              <IconRow icon="calendar" label="Empieza" value={startsLater} />
+              <PlainRow icon="calendar" label="Empieza" value={startsLater} />
             )}
             {invoiceData === null ? (
-              <IconRow icon="receipt" label="Sin factura" value="No la pidió" />
+              <PlainRow icon="document" label="Sin factura" value="No la pidió" />
             ) : (
-              <IconRow
-                icon="receipt"
+              <PlainRow
+                detail={`NIT ${invoiceData.taxId} · ${invoiceData.name}`}
+                icon="document"
                 label="Factura"
-                value={`NIT ${invoiceData.taxId} · ${invoiceData.name}`}
               />
             )}
-          </IconRowGroup>
+          </PlainRowGroup>
           <View style={styles.receiptCard}>
             <View style={styles.receiptTop}>
               <View style={styles.receiptLabel}>
@@ -339,6 +353,15 @@ function AmountHero({ children, inPanel }: { children: ReactNode; inPanel: boole
 
 const styles = StyleSheet.create({
   amountCard: { ...surfaces.card, gap: spacing.smd, padding: spacing.xlSm },
+  statePill: {
+    backgroundColor: colors.card,
+    borderRadius: radii.pill,
+    justifyContent: "center",
+    minHeight: 24,
+    paddingHorizontal: spacing.sm,
+  },
+  // On the white card a rosa 200 rule draws the capsule (small text never sits on 100).
+  statePillOnCard: { borderColor: colors.borderSoft, borderWidth: 1 },
   formCard: { ...surfaces.card, gap: spacing.smLg, padding: spacing.lg },
   heroLabel: { flex: 1 },
   heroTop: { alignItems: "center", flexDirection: "row", gap: spacing.md },

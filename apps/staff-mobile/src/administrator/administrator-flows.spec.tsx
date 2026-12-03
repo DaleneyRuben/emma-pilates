@@ -186,9 +186,7 @@ describe("Administrator payments and Session cancellation", () => {
     // Audit E7 (rule 1): the back control names the list it opened from.
     expect(screen.getByRole("button", { name: "Volver a Pagos pendientes" })).toBeOnTheScreen();
     expect(screen.getByText("Bs 560")).toBeOnTheScreen();
-    // FIX-089: the state is a word in weight on the hero, not a pill.
     expect(screen.getByText("Pendiente")).toHaveStyle({ fontFamily: "WorkSans_700Bold" });
-    expect(screen.getByText("Pendiente").parent).not.toHaveStyle({ borderRadius: 999 });
     // v2 S12: the amount on the hero, the transfer and its time as rows.
     expect(screen.getByText("Bs 560")).toHaveStyle({ fontSize: 34 });
     expect(screen.getByText("Transferencia")).toBeOnTheScreen();
