@@ -11,7 +11,6 @@ import {
   FormField,
   Glyph,
   NoticeRow,
-  LoadingState,
   PrimaryButton,
   QueryFailure,
   radii,
@@ -29,6 +28,7 @@ import { AccessibilityInfo, ScrollView, StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
 import { freezeRequestFailure } from "./freeze-refusal-copy";
+import { FreezePlanLoading } from "./subscription-loading";
 import { dayMonth, freezeRefusal, freezeSummary, freezeWindow } from "./freeze-window";
 
 const genericRefusal =
@@ -66,7 +66,7 @@ export function FreezePlanScreen() {
     return (
       <Screen>
         {header}
-        <LoadingState label="Cargando plan" />
+        <FreezePlanLoading />
       </Screen>
     );
   }

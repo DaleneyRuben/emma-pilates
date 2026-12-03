@@ -1,7 +1,7 @@
 import { render, within } from "@testing-library/react-native";
 import type { ReactElement } from "react";
 
-import { SubscriptionLoading } from "./subscription-loading";
+import { FreezePlanLoading, SubscriptionLoading } from "./subscription-loading";
 
 const hidden = { includeHiddenElements: true };
 
@@ -20,5 +20,15 @@ describe("Mi plan loading shapes", () => {
     expect(area.getByTestId("skeleton-title")).toBeOnTheScreen();
     expect(area.getAllByTestId("subscription-loading-fact", hidden)).toHaveLength(2);
     expect(area.queryByTestId("skeleton-row")).toBeNull();
+  });
+
+  it("C12o: the notice, a calendar of days, the field card and the button", async () => {
+    const area = await loading(<FreezePlanLoading />, "Cargando plan");
+
+    expect(area.getByTestId("freeze-loading-notice", hidden)).toHaveStyle({ height: 58 });
+    expect(area.getByTestId("freeze-loading-month", hidden)).toHaveStyle({ width: 170 });
+    expect(area.getAllByTestId("freeze-loading-day", hidden)).toHaveLength(35);
+    expect(area.getByTestId("skeleton-field")).toBeOnTheScreen();
+    expect(area.getByTestId("skeleton-button")).toBeOnTheScreen();
   });
 });
