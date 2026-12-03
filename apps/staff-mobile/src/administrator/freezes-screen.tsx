@@ -1,6 +1,7 @@
 import { useListDecidedFreezes, useListRequestedFreezes } from "@pilates/api-contracts";
 import {
   DetailPanel,
+  illustrations,
   ListDetail,
   LoadingState,
   QueryFailure,
@@ -77,7 +78,9 @@ export function FreezesScreen() {
       />
       {freezes.length === 0 ? (
         <StateScreen
+          figureSize={104}
           icon="hourglass"
+          illustration={illustrations.side}
           layout="inList"
           note="Te avisamos cuando una clienta pida pausar su plan."
           title="No hay solicitudes por revisar"

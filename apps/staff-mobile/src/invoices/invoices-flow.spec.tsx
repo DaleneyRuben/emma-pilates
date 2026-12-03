@@ -403,6 +403,10 @@ describe("Invoices in the Staff app (FIX-044)", () => {
     );
 
     expect(await screen.findByRole("button", { name: "Facturas por subir" })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Facturas por subir" }));
+    expect(await screen.findByText("No hay facturas por subir")).toBeOnTheScreen();
+    // Boards E-D17a/E-D18: the side drawing in its 148 pt disc, not a receipt.
+    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
   });
 
   it("retries only the attach when the upload already worked", async () => {

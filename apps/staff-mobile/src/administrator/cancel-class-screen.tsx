@@ -11,6 +11,7 @@ import {
   DetailPanel,
   formatTimeRange,
   hasStarted,
+  illustrations,
   ListDetail,
   LoadingState,
   OtherDateSheet,
@@ -208,7 +209,9 @@ export function CancelClassScreen() {
       ) : visible.length === 0 ? (
         typeName === undefined ? (
           <StateScreen
+            figureSize={104}
             icon="calendar"
+            illustration={illustrations.side}
             layout="inList"
             note="Elige otro día o una fecha más adelante."
             textAction={{ label: "Elegir otra fecha", onPress: () => setChoosingDate(true) }}
@@ -222,7 +225,9 @@ export function CancelClassScreen() {
           />
         ) : (
           <StateScreen
+            figureSize={104}
             icon="calendar"
+            illustration={illustrations.side}
             layout="inList"
             note="Prueba otro día o mira todas las clases de este día."
             primaryAction={{

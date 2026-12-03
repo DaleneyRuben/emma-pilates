@@ -66,6 +66,8 @@ describe("Cancelar una clase (S13)", () => {
       { selected: true },
     );
     expect(screen.getByText("Este día no hay clases")).toBeOnTheScreen();
+    // Boards E-D13*: the side drawing in a 104 pt disc.
+    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({ height: 104 });
   });
 
   // FIX-090 (audit S8): a day whose classes were all cancelled says so.

@@ -2,6 +2,7 @@ import { useListStaffInvoices, type StaffInvoiceDto, formatMoney } from "@pilate
 import {
   DetailPanel,
   EmptyState,
+  illustrations,
   ListDetail,
   LoadingState,
   QueryFailure,
@@ -86,11 +87,17 @@ export function InvoicesScreen() {
       filter === "pending" ? (
         <EmptyState
           icon="receipt"
+          illustration={illustrations.side}
           message="Cuando una clienta pida factura y confirmes su pago, aparece aquí."
           title="No hay facturas por subir"
         />
       ) : (
-        <EmptyState icon="receipt" message="Todavía no se subió ninguna." title="Sin facturas" />
+        <EmptyState
+          icon="receipt"
+          illustration={illustrations.side}
+          message="Todavía no se subió ninguna."
+          title="Sin facturas"
+        />
       );
   } else {
     body = (
