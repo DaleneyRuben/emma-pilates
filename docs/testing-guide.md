@@ -13425,3 +13425,22 @@ F. **Código de referido (E45).** On the staff app the change confirmation says
 G. **Factura (E39).** If the payment was voided while she uploaded, after the
    reload the actions go but «Este pago fue anulado y ya no recibe factura.»
    stays on screen.
+
+## Test 221: staff follow-ups of the redesign (E32, nutritionist availability on a tablet)
+
+Boards E-I02, E-I10b, E-N05, E-N06, N05T and N07T. Run the staff app against the
+local API with the Test 5A fixtures on the iPhone 16 Pro, the iPad Pro 11 and
+the Android emulator. JavaScript only.
+
+A. **Empty states (E32).** A trainer day without classes and a branch without
+   equipment show a white card with the side drawing; a nutritionist with no
+   availability too.
+B. **Mi disponibilidad on the phone (E-N05).** «Nuevo horario» ends the list;
+   the form says «‹ Mi disponibilidad» and ends with **Guardar** and, when
+   editing, «Eliminar horario» as a Destructivo outline.
+C. **On the iPad (N05T, N07T).** The list on the left with the first block
+   chosen (its weekday on a filled tag, no chevron) and its «Editar horario»
+   form on the right, titled without a way back. Tapping another block shows
+   its form there; «Nuevo horario» (an outline here) opens an empty form and
+   clears a half-filled one. Saving keeps the chosen block and starts the form
+   over. With nothing published, the empty card stands beside the new form.
