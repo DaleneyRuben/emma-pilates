@@ -6,7 +6,6 @@ import {
   Glyph,
   LineIcon,
   PrimaryButton,
-  radii,
   spacing,
   surfaces,
   Text,
@@ -16,6 +15,7 @@ import { Image, Pressable, StyleSheet, View } from "react-native";
 import { Path, Polyline } from "react-native-svg";
 
 import { imageSizeFromBytes } from "./image-size";
+import { QrBone } from "./payment-loading";
 import { QrSaveFailure, QrSavedNotice } from "./qr-save-outcome";
 import { useSaveQr } from "./save-qr";
 
@@ -135,7 +135,7 @@ export function TransferQrCard({
         <>
           <View style={styles.row}>
             {uri === null ? (
-              <View style={styles.placeholder} />
+              <QrBone testID="qr-placeholder" />
             ) : (
               <Pressable
                 accessibilityLabel="Código QR del estudio. Toca para ampliarlo."
@@ -213,10 +213,4 @@ const styles = StyleSheet.create({
   footer: { gap: spacing.md },
   row: { alignItems: "center", flexDirection: "row", gap: spacing.mdLg },
   side: { flex: 1, gap: spacing.xs },
-  placeholder: {
-    backgroundColor: colors.surfaceSubtle,
-    borderRadius: radii.cell,
-    height: qrBox,
-    width: qrBox,
-  },
 });
