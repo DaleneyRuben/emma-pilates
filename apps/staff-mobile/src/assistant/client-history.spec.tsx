@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, waitFor } from "@testing-library/react-native";
 import { clearMobileQueryCache, illustrations, textVariants } from "@pilates/mobile-core";
-import { StyleSheet } from "react-native";
+import { Dimensions, StyleSheet } from "react-native";
 
 import { jsonResponse } from "../test-support";
 import { assistantRoutes, openLucia } from "./assistant-fixtures";
@@ -26,6 +26,24 @@ describe("Assistant Client history (S22)", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
+    jest.restoreAllMocks();
+  });
+
+  // Audit SB-03 (E-R10T): on a tablet each month stays one card of rows under
+  // its serif title, not a grid of class cards.
+  it("keeps each month one card of rows on a tablet", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
+    const screen = await openHistory(assistantRoutes());
+
+    await waitFor(() => {
+      expect(screen.getByText("3 clases desde agosto")).toBeOnTheScreen();
+    });
+    expect(screen.queryByTestId("class-history-grid")).toBeNull();
+    expect(screen.getByRole("header", { name: "Septiembre 2026" })).toBeOnTheScreen();
+    expect(screen.getAllByTestId("class-history-card")).toHaveLength(2);
+    expect(screen.getAllByTestId("class-history-row")).toHaveLength(3);
   });
 
   it("draws each class as a ruled row under the summary and the month counts", async () => {
