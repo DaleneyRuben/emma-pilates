@@ -35,9 +35,9 @@ describe("Assistant Client history (S22)", () => {
       expect(screen.getByText("Asistió a")).toBeOnTheScreen();
     });
     // Rosa Emma C05d: the summary is the 600 hero, each month a white card
-    // under its serif title. Follow-up 285 (board E-R10): the count is a
-    // titulo-bloque, Lora 22.
-    expect(screen.getByText("3 clases desde agosto")).toHaveStyle(textVariants["titulo-bloque"]);
+    // under its serif title. Audit CD-04 (board E-R10): the count is a
+    // titulo-seccion, Lora 24.
+    expect(screen.getByText("3 clases desde agosto")).toHaveStyle(textVariants["titulo-seccion"]);
     expect(screen.getByTestId("class-history-summary")).toHaveStyle({
       backgroundColor: "#93615D",
     });

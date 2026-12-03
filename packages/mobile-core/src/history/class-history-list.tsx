@@ -1,9 +1,10 @@
 import { type ClassHistoryEntryDto, formatListDate } from "@pilates/api-contracts";
 import type { ReactElement } from "react";
-import { type RefreshControlProps, ScrollView, StyleSheet, View } from "react-native";
+import { Image, type RefreshControlProps, ScrollView, StyleSheet, View } from "react-native";
 
 import { boliviaCivilDate, formatSessionDate, formatStartTime } from "../time/session-format";
 import { ClassThumb } from "../ui/redesign-pieces";
+import { illustrationAspect, illustrations } from "../ui/illustrations";
 import { SectionTitle } from "../ui/section-title";
 import { TabletGrid, useWideScreen } from "../ui/tablet-layout";
 import { Text } from "../ui/text";
@@ -64,11 +65,20 @@ export function ClassHistoryList({ entries, lead, refreshControl }: ClassHistory
   const wide = useWideScreen();
   return (
     <ScrollView contentContainerStyle={styles.content} refreshControl={refreshControl}>
-      <View style={styles.summary} testID="class-history-summary">
-        <Text tone="onDark" variant="cuerpo">
+      {/* Audit CD-04 (C05d, 07T, E-R10): the white cobra on the hero's right. */}
+      <View style={[styles.summary, wide && styles.wideSummary]} testID="class-history-summary">
+        <Image
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          resizeMode="contain"
+          source={illustrations.cobraWhite}
+          style={[styles.figure, wide && styles.wideFigure]}
+          testID="class-history-figure"
+        />
+        <Text tone="onDark" variant="compacto">
           {lead}
         </Text>
-        <Text tone="onDark" variant="titulo-bloque">
+        <Text tone="onDark" variant="titulo-seccion">
           {summarizeClassHistory(entries)}
         </Text>
       </View>
@@ -125,7 +135,25 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.smLg,
   },
   ruled: { borderBottomColor: colors.hairline, borderBottomWidth: 1 },
-  summary: { ...surfaces.emphasis, gap: spacing.xs, padding: spacing.xl },
+  figure: {
+    height: 150 / illustrationAspect.cobra,
+    opacity: 0.9,
+    position: "absolute",
+    right: -34,
+    top: 2,
+    width: 150,
+  },
+  summary: {
+    ...surfaces.emphasis,
+    gap: spacing.xs,
+    justifyContent: "center",
+    minHeight: 92,
+    overflow: "hidden",
+    paddingBottom: spacing.xlSm,
+    paddingHorizontal: spacing.xlSm,
+    paddingTop: spacing.lgXl,
+  },
+  wideFigure: { height: 170 / illustrationAspect.cobra, right: -10, top: -4, width: 170 },
   wideGroup: { gap: spacing.smLg },
   // 07T: the month's strip stands as its own card above the class cards.
   wideHeader: {
@@ -138,4 +166,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xlSm,
     paddingVertical: spacing.mdLg,
   },
+  wideSummary: { paddingHorizontal: spacing.xl },
 });

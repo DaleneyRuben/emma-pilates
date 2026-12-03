@@ -1,5 +1,8 @@
 import { render, within } from "@testing-library/react-native";
-import { StyleSheet } from "react-native";
+import { Dimensions, StyleSheet } from "react-native";
+
+import { illustrations } from "../ui/illustrations";
+import { WideScreens } from "../ui/tablet-layout";
 
 import { ClassHistoryList } from "./class-history-list";
 
@@ -32,19 +35,52 @@ const flat = (element: { props: { style?: unknown } } | null | undefined) =>
 // Rosa Emma (C05d): the summary is the 600 hero and each month a white card
 // under its title, with the classes divided by hairlines.
 describe("ClassHistoryList", () => {
+  // Audit CD-04 (C05d, E-R10): the hero carries the white cobra on the right,
+  // the lead in `compacto` and the count in `titulo-seccion`.
   it("opens with the lead and the count since the oldest month on the hero", async () => {
     const screen = await render(<ClassHistoryList entries={history} lead="Has asistido a" />);
 
-    expect(screen.getByText("Has asistido a")).toHaveStyle({ color: "#FFFBFB", fontSize: 15 });
+    expect(screen.getByText("Has asistido a")).toHaveStyle({ color: "#FFFBFB", fontSize: 14 });
     expect(screen.getByText("3 clases desde agosto")).toHaveStyle({
       color: "#FFFBFB",
       fontFamily: "Lora_500Medium",
-      fontSize: 22,
+      fontSize: 24,
     });
     expect(screen.getByTestId("class-history-summary")).toHaveStyle({
       backgroundColor: "#93615D",
       borderRadius: 24,
+      gap: 4,
+      minHeight: 92,
+      paddingBottom: 20,
+      paddingHorizontal: 20,
+      paddingTop: 18,
     });
+    const figure = screen.getByTestId("class-history-figure", { includeHiddenElements: true });
+    expect(figure).toHaveProp("source", illustrations.cobraWhite);
+    expect(figure).toHaveStyle({
+      opacity: 0.9,
+      position: "absolute",
+      right: -34,
+      top: 2,
+      width: 150,
+    });
+  });
+
+  it("draws the tablet hero wider, with a larger cobra (07T)", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ fontScale: 1, height: 1194, scale: 2, width: 834 });
+    const screen = await render(
+      <WideScreens>
+        <ClassHistoryList entries={history} lead="Has asistido a" />
+      </WideScreens>,
+    );
+
+    expect(screen.getByTestId("class-history-summary")).toHaveStyle({ paddingHorizontal: 24 });
+    expect(screen.getByTestId("class-history-figure", { includeHiddenElements: true })).toHaveStyle(
+      { right: -10, top: -4, width: 170 },
+    );
+    jest.restoreAllMocks();
   });
 
   // Audit CD-03 (C05d, E-R10): on the phone each month is a serif title on

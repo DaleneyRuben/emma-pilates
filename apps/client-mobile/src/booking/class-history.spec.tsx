@@ -137,8 +137,8 @@ describe("Client Class History", () => {
     await waitFor(() => {
       expect(screen.getByText("Has asistido a")).toBeOnTheScreen();
     });
-    // Follow-up 285: the hero count is `titulo-bloque`.
-    expect(screen.getByText("3 clases desde agosto")).toHaveStyle(textVariants["titulo-bloque"]);
+    // Audit CD-04 (C05d): the hero count is `titulo-seccion`, Lora 24.
+    expect(screen.getByText("3 clases desde agosto")).toHaveStyle(textVariants["titulo-seccion"]);
     expect(screen.getByText("2 clases")).toBeOnTheScreen();
     // Audit CD-02 (C05d): the row's date line in `titulo-lista`, with the hour.
     expect(screen.getByText(/^sáb 5 sept · \d\d:\d\d$/)).toHaveStyle(textVariants["titulo-lista"]);
