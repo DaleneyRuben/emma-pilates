@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache, encodeBase64 } from "@pilates/mobile-core";
 import * as FileSystem from "expo-file-system/legacy";
 import * as ImageManipulator from "expo-image-manipulator";
@@ -253,6 +253,12 @@ describe("Mi QR de cobro", () => {
         "Toca aquí para elegir la imagen del QR de tu banco desde tu galería.",
       ),
     ).toBeOnTheScreen();
+    // E-M10: the dashed box draws the kit's QR grid at 40, stroke 1.7.
+    const box = within(screen.getByTestId("payout-qr-empty"));
+    const qrGlyph = box.getByTestId("glyph-qr", { includeHiddenElements: true });
+    expect(qrGlyph).toHaveProp("width", 40);
+    expect(qrGlyph).toHaveProp("strokeWidth", 1.7);
+    expect(box.queryByTestId("glyph-image", { includeHiddenElements: true })).toBeNull();
     await fireEvent.press(
       screen.getByRole("button", { name: "Todavía no subiste tu QR de cobro" }),
     );

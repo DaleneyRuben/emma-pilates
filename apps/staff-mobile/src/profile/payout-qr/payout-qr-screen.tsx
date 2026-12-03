@@ -115,7 +115,7 @@ export function PayoutQrScreen() {
             style={({ pressed }) => [styles.empty, pressed && styles.pressed]}
             testID="payout-qr-empty"
           >
-            <Glyph color={colors.primary} name="image" size={40} strokeWidth={1.4} />
+            <Glyph color={colors.primary} name="qr" size={40} strokeWidth={1.7} />
             <Text style={styles.center} variant="titulo-fila">
               Todavía no subiste tu QR de cobro
             </Text>
