@@ -1,0 +1,51 @@
+import { render, within } from "@testing-library/react-native";
+
+import { bolivia } from "./phone-number";
+import { PhonePromptSheet } from "./phone-prompt-sheet";
+
+const hidden = { includeHiddenElements: true };
+
+const renderSheet = (failed = false) =>
+  render(
+    <PhonePromptSheet
+      busy={false}
+      error={null}
+      failed={failed}
+      missing
+      onChange={jest.fn()}
+      onLater={jest.fn()}
+      onSave={jest.fn()}
+      value={{ country: bolivia, digits: "" }}
+      visible
+    />,
+  );
+
+// Audit CB-09 (C02h, C02h2, C02h3): the boards' sheet look.
+describe("PhonePromptSheet", () => {
+  it("draws the grabber, the centred phone disc and the 28 pt corners", async () => {
+    const screen = await renderSheet();
+
+    const sheet = screen.getByTestId("phone-prompt-sheet");
+    expect(sheet).toHaveStyle({ borderTopLeftRadius: 28, gap: 12, paddingTop: 10 });
+    const inSheet = within(sheet);
+    expect(inSheet.getByTestId("sheet-grabber")).toHaveStyle({
+      backgroundColor: "#DAB9AB",
+      height: 4,
+      width: 40,
+    });
+    expect(inSheet.getByTestId("phone-prompt-disc")).toHaveStyle({
+      alignSelf: "center",
+      backgroundColor: "#F9E7DF",
+      height: 56,
+    });
+    expect(inSheet.getByTestId("glyph-phone", hidden)).toHaveProp("width", 28);
+  });
+
+  it("says a failed save in the field's 13 pt error", async () => {
+    const screen = await renderSheet(true);
+
+    expect(
+      screen.getByRole("alert", { name: "No pudimos guardar tu celular. Inténtalo de nuevo." }),
+    ).toHaveStyle({ fontSize: 13 });
+  });
+});
