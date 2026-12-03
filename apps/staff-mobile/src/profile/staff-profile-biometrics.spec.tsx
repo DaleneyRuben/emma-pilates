@@ -64,11 +64,7 @@ describe("Staff Perfil biometrics", () => {
       ).toBeOnTheScreen();
     });
     await act(async () => {
-      await fireEvent(
-        screen.getByRole("switch", { name: "Entrar con Face ID" }),
-        "valueChange",
-        false,
-      );
+      await fireEvent.press(screen.getByRole("switch", { name: "Entrar con Face ID" }));
     });
 
     expect(runtime.sessionManager.disableBiometrics).toHaveBeenCalledTimes(1);

@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Alert, Linking, Platform, StyleSheet, Switch, View } from "react-native";
+import { Alert, Linking, Platform, Pressable, StyleSheet, View } from "react-native";
 
 import { biometricCopy } from "../auth/biometric-copy";
 import { useMobileIdentity } from "../auth/identity-provider";
 import { reportRecoveredError } from "../monitoring/error-reporting";
 import { Glyph } from "../ui/glyph";
+import { SwitchTrack } from "../ui/switch-row";
 import { Text } from "../ui/text";
 import { colors, rosa, spacing } from "../ui/tokens";
 
@@ -76,18 +77,18 @@ export function BiometricSwitchRow({ appearance = "disc" }: BiometricSwitchRowPr
           {biometrics.enabled ? copy.switchOnNote : "Sin escribir tu contraseña"}
         </Text>
       </View>
-      <Switch
+      {/* Audit CH-14 (C18h1): the board's own outlined switch, not the platform's. */}
+      <Pressable
         accessibilityLabel={label}
         accessibilityRole="switch"
-        accessible
+        accessibilityState={{ checked: biometrics.enabled, disabled: busy }}
         disabled={busy}
-        ios_backgroundColor={colors.border}
-        onValueChange={(on) => void toggle(on)}
+        hitSlop={spacing.sm}
+        onPress={() => void toggle(!biometrics.enabled)}
         testID="biometric-switch"
-        thumbColor={colors.white}
-        trackColor={{ false: colors.border, true: colors.primary }}
-        value={biometrics.enabled}
-      />
+      >
+        <SwitchTrack on={biometrics.enabled} />
+      </Pressable>
     </View>
   );
 }

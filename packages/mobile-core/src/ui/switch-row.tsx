@@ -9,8 +9,8 @@ import { colors, radii, spacing } from "./tokens";
  */
 export function SwitchTrack({ on }: { on: boolean }) {
   return (
-    <View style={[styles.track, on && styles.trackOn]}>
-      <View style={[styles.thumb, on && styles.thumbOn]} />
+    <View style={[styles.track, on && styles.trackOn]} testID="switch-track">
+      <View style={[styles.thumb, on && styles.thumbOn]} testID="switch-thumb" />
     </View>
   );
 }
