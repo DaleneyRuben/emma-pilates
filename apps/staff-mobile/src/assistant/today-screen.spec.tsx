@@ -4,7 +4,12 @@ import { clearMobileQueryCache, boliviaCivilDate, civilDateRange } from "@pilate
 import { Dimensions } from "react-native";
 
 import App from "../../App";
-import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
+import {
+  createStaffRuntime,
+  insideCenteredColumn,
+  jsonResponse,
+  routeFetcher,
+} from "../test-support";
 import { assistant, assistantRoutes, minute, session } from "./assistant-fixtures";
 
 jest.setTimeout(20_000);
@@ -162,6 +167,8 @@ describe("Hoy on the Assistant's tablet", () => {
     const screen = await openToday();
 
     expect(screen.getByTestId("assistant-centered-card")).toHaveStyle({ maxWidth: 640 });
+    // E-S01T: the header spans the screen at the gutter; only the day is centred.
+    expect(insideCenteredColumn(screen.getByTestId("root-header"))).toBe(false);
     await fireEvent.changeText(screen.getByPlaceholderText("Nombre, teléfono o correo"), "luc");
     await fireEvent.press(
       await screen.findByRole("button", { name: "Ver clienta Lucía Fernández" }),

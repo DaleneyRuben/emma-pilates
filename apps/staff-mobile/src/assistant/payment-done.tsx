@@ -1,11 +1,12 @@
 import { PrimaryButton, StateScreen } from "@pilates/mobile-core";
 import { useEffect, useEffectEvent } from "react";
-import { BackHandler, ScrollView, View } from "react-native";
+import { BackHandler, ScrollView, StyleSheet, View } from "react-native";
 
 import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { BackBar } from "../ui/back-bar";
 import { useRootScreenLabel } from "../ui/previous-screen-label";
 import { ValueRow } from "../ui/value-row";
+import { CenteredCard } from "./assistant-layout";
 
 /**
  * S10 «¡Pago registrado!» and «Comprobante enviado» (E-P06, E-P07): the state
@@ -56,35 +57,47 @@ export function PaymentDone({
       : `Administración lo revisa y activa el plan de ${firstName}. No entra en la caja de hoy.`;
   return (
     <>
+      {/* E-P06T: the back link spans the screen at the gutter; the result is centred. */}
       <BackBar back={root} onBack={onBack} />
-      <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
-        <StateScreen
-          discSize={56}
-          icon="check"
-          layout="result"
-          note={note}
-          testID="payment-done-result"
-          title={cash ? "¡Pago registrado!" : "Comprobante enviado"}
-        />
-        <RowCard>
-          <ValueRow label="Plan" value={classes} />
-          {scheduled && startsOn !== undefined ? (
-            <ValueRow label="Empieza" value={startsOn} />
-          ) : null}
-          <ValueRow label={cash ? "Cobrado en efectivo" : "Transferencia por QR"} value={amount} />
-          {cash ? (
-            endsOn === undefined ? null : (
-              <ValueRow label="Vence" value={endsOn} />
-            )
-          ) : (
-            <ValueRow label="Estado" value="En revisión" />
-          )}
-        </RowCard>
-        {/* Redesign (rule 27): the actions end the content, no footer panel. */}
-        <View style={bodyScroll.end} testID="payment-done-actions">
-          <PrimaryButton label="Volver a Clientas" onPress={onBack} testID="cash-back-to-client" />
-        </View>
-      </ScrollView>
+      <CenteredCard maxWidth={520} style={styles.column}>
+        <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+          <StateScreen
+            discSize={56}
+            icon="check"
+            layout="result"
+            note={note}
+            testID="payment-done-result"
+            title={cash ? "¡Pago registrado!" : "Comprobante enviado"}
+          />
+          <RowCard>
+            <ValueRow label="Plan" value={classes} />
+            {scheduled && startsOn !== undefined ? (
+              <ValueRow label="Empieza" value={startsOn} />
+            ) : null}
+            <ValueRow
+              label={cash ? "Cobrado en efectivo" : "Transferencia por QR"}
+              value={amount}
+            />
+            {cash ? (
+              endsOn === undefined ? null : (
+                <ValueRow label="Vence" value={endsOn} />
+              )
+            ) : (
+              <ValueRow label="Estado" value="En revisión" />
+            )}
+          </RowCard>
+          {/* Redesign (rule 27): the actions end the content, no footer panel. */}
+          <View style={bodyScroll.end} testID="payment-done-actions">
+            <PrimaryButton
+              label="Volver a Clientas"
+              onPress={onBack}
+              testID="cash-back-to-client"
+            />
+          </View>
+        </ScrollView>
+      </CenteredCard>
     </>
   );
 }
+
+const styles = StyleSheet.create({ column: { gap: 0 } });

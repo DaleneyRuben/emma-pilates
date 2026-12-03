@@ -2,7 +2,7 @@ import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-nati
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 import { Dimensions, Keyboard } from "react-native";
 
-import { jsonResponse } from "../test-support";
+import { insideCenteredColumn, jsonResponse } from "../test-support";
 import {
   assistantRoutes,
   expiredOverview,
@@ -199,10 +199,14 @@ describe("Assistant flows on a tablet", () => {
     expect(screen.getByTestId("assistant-centered-card")).toHaveStyle({
       maxWidth: 520,
     });
+    // E-P02T, E-P06T: the back link spans the screen; only the body is centred.
+    expect(insideCenteredColumn(screen.getByTestId("back-bar-block"))).toBe(false);
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar Bs 560 en efectivo" }));
     await waitFor(() => {
       expect(screen.getByText("¡Pago registrado!")).toBeOnTheScreen();
     });
+    expect(insideCenteredColumn(screen.getByTestId("back-bar-block"))).toBe(false);
+    expect(screen.getByTestId("assistant-centered-card")).toHaveStyle({ maxWidth: 520 });
 
     await fireEvent.press(screen.getByTestId("cash-back-to-client"));
     await waitFor(() => {

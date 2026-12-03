@@ -95,3 +95,16 @@ export async function openToConfirm(screen: {
   const block = await screen.findByTestId("administrator-home-to-confirm", {}, { timeout: 10_000 });
   await fireEvent.press(block as never);
 }
+
+type TreeNode = { parent: TreeNode | null; props: { testID?: string } };
+
+/**
+ * Whether a node sits in the tablet's centred column (CenteredCard). The
+ * boards keep the header full width at the gutter, outside it (SG-13).
+ */
+export function insideCenteredColumn(node: TreeNode): boolean {
+  for (let current = node.parent; current !== null; current = current.parent) {
+    if (current.props.testID === "assistant-centered-card") return true;
+  }
+  return false;
+}
