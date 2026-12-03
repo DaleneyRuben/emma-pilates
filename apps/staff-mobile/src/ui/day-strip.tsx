@@ -110,7 +110,8 @@ export function DayStripAction({
       ]}
       testID={testID}
     >
-      <Text tone={selected ? "onDark" : "ink"} variant="pastilla">
+      {/* E-D12e: chosen, it shows the picked later day's number like a day tile. */}
+      <Text tone={selected ? "onDark" : "ink"} variant={selected ? "titulo-lista" : "pastilla"}>
         {label}
       </Text>
     </Pressable>

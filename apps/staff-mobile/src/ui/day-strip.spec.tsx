@@ -2,7 +2,7 @@ import { render } from "@testing-library/react-native";
 import { textVariants } from "@pilates/mobile-core";
 import { StyleSheet } from "react-native";
 
-import { DayStrip } from "./day-strip";
+import { DayStrip, DayStripAction } from "./day-strip";
 
 const dates = [
   "2026-11-23",
@@ -70,5 +70,19 @@ describe("Staff day strip", () => {
       minHeight: 60,
       paddingVertical: 5,
     });
+  });
+
+  // E-D12e (audit SC-19): a later day picked through «Otra» shows its number
+  // in titulo-lista, like the other days; «Otra» itself stays pastilla.
+  it("draws a picked later day's number in titulo-lista", async () => {
+    const picked = await render(
+      <DayStripAction accessibilityLabel="Otra fecha" label="4" onPress={noop} selected />,
+    );
+    expect(picked.getByText("4")).toHaveStyle(textVariants["titulo-lista"]);
+
+    const other = await render(
+      <DayStripAction accessibilityLabel="Otra fecha" label="Otra" onPress={noop} />,
+    );
+    expect(other.getByText("Otra")).toHaveStyle(textVariants.pastilla);
   });
 });
