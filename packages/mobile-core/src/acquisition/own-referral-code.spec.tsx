@@ -64,6 +64,28 @@ describe("own referral code (BKM-017)", () => {
     expect(Clipboard.setStringAsync).toHaveBeenCalledWith("LUCIA");
   });
 
+  // Audit CH-01 (C16, E-F13): the hero is padded 20 20 12, tighter under «Editar código».
+  it("pads the hero card 20 on top and sides and 12 at its foot", async () => {
+    const screen = await render(
+      <ShareableReferralCodeCard
+        code="LUCIA"
+        emphasis
+        fetcher={jest.fn().mockResolvedValue(new Response("{}", { status: 404 }))}
+        onChanged={jest.fn()}
+        onCopied={jest.fn()}
+        onShare={jest.fn()}
+      />,
+      { wrapper },
+    );
+
+    expect(screen.getByTestId("referral-code-card")).toHaveStyle({
+      backgroundColor: "#93615D",
+      paddingBottom: 12,
+      paddingHorizontal: 20,
+      paddingTop: 20,
+    });
+  });
+
   it("checks the new code live, confirms that the old one stops working, and saves it", async () => {
     jest.useFakeTimers();
     const onChanged = jest.fn();
