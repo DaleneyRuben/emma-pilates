@@ -18,34 +18,43 @@ function CommentRow({
   comment,
   now,
   onOpen,
+  selected,
 }: {
   comment: AdminFeedbackDto;
   now: Date;
   onOpen: () => void;
+  selected: boolean;
 }) {
+  // Rule 32: the comment open beside the list (F18T) is filled rosa profundo.
+  const tone = selected ? "onDark" : "ink";
   const time = commentTime(comment.createdAt, now);
   const kind = `${typeWords[comment.type]} · ${appWords[comment.app]}`;
   return (
     <Pressable
       accessibilityLabel={`${comment.senderName}, ${time}. ${kind}. ${comment.text}`}
       accessibilityRole="button"
+      accessibilityState={selected ? { selected } : undefined}
       onPress={onOpen}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.row, selected && styles.selected, pressed && styles.pressed]}
     >
       <AvatarCircle name={comment.senderName} size={36} />
       <View style={styles.rowBody}>
         <View style={styles.rowHead}>
-          <Text style={styles.name} variant="titulo-fila">
+          <Text style={styles.name} tone={tone} variant="titulo-fila">
             {comment.senderName}
           </Text>
-          <Text variant="secundario">{time}</Text>
+          <Text tone={tone} variant="secundario">
+            {time}
+          </Text>
         </View>
-        <Text variant="secundario">{kind}</Text>
-        <Text numberOfLines={2} variant="cuerpo">
+        <Text tone={tone} variant="secundario">
+          {kind}
+        </Text>
+        <Text numberOfLines={2} tone={tone} variant="cuerpo">
           {comment.text}
         </Text>
       </View>
-      <Chevron size={18} strokeWidth={1.7} />
+      {selected ? null : <Chevron size={18} strokeWidth={1.7} />}
     </Pressable>
   );
 }
@@ -58,17 +67,24 @@ export function CommentsList({
   comments,
   now,
   onOpen,
+  selectedId = null,
 }: {
   comments: AdminFeedbackDto[];
   now: Date;
   onOpen: (comment: AdminFeedbackDto) => void;
+  selectedId?: string | null;
 }) {
   return (
     <View style={styles.card} testID="comments-card">
       {comments.map((comment, index) => (
         <Fragment key={comment.id}>
           {index === 0 ? null : <View style={styles.hairline} testID="comments-hairline" />}
-          <CommentRow comment={comment} now={now} onOpen={() => onOpen(comment)} />
+          <CommentRow
+            comment={comment}
+            now={now}
+            onOpen={() => onOpen(comment)}
+            selected={comment.id === selectedId}
+          />
         </Fragment>
       ))}
     </View>
@@ -119,5 +135,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   rowBody: { flex: 1, gap: 3, minWidth: 0 },
+  selected: { backgroundColor: colors.primary },
   rowHead: { flexDirection: "row", gap: spacing.sm, justifyContent: "space-between" },
 });

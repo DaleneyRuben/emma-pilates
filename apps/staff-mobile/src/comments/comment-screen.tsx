@@ -118,10 +118,14 @@ function Triage({ children, comment }: { children: ReactNode; comment: AdminFeed
  * app and when; the Administrator marks it Nuevo, Revisado or Resuelto with
  * «Qué cambiamos» as the internal note, as on the admin web.
  */
-export function CommentScreen() {
+export function CommentScreen({
+  route: given,
+}: { route?: { params: { feedbackId: string } } } = {}) {
   const navigation = useNavigation<{ goBack: () => void }>();
   const backLabel = usePreviousScreenLabel();
-  const { feedbackId } = useRoute().params as { feedbackId: string };
+  // Beside Comentarios on a tablet (F18T) the panel names the comment itself.
+  const route = useRoute();
+  const { feedbackId } = given?.params ?? (route.params as { feedbackId: string });
   const fetcher = useStaffFetcher();
   const comment = useGetAdminFeedback(feedbackId, { fetcher });
   const header = (
