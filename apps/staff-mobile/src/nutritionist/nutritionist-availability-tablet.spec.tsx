@@ -40,6 +40,22 @@ describe("Nutritionist availability on a tablet", () => {
     expect(within(chosen).getByText("9:00 – 13:00")).toHaveStyle({ color: "#FFFBFB" });
     const panel = within(screen.getByTestId("availability-form-panel"));
     expect(panel.getByRole("header", { name: "Editar horario" })).toBeOnTheScreen();
+    // Audit SF-09 (N05T): the shared 377 pt list with its hairline, the header
+    // in the list column, and the panel's title in `titulo-pagina` (Lora 30).
+    expect(screen.getByTestId("availability-split-list")).toHaveStyle({
+      borderRightWidth: 1,
+      width: 377,
+    });
+    expect(
+      within(screen.getByTestId("availability-split-list")).getByText("Mi disponibilidad"),
+    ).toBeOnTheScreen();
+    expect(screen.getByTestId("availability-split-detail")).toContainElement(
+      screen.getByTestId("availability-form-panel"),
+    );
+    expect(panel.getByRole("header", { name: "Editar horario" })).toHaveStyle({
+      fontFamily: "Lora_500Medium",
+      fontSize: 30,
+    });
     expect(panel.queryByRole("button", { name: /^Volver/ })).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Nuevo horario" }));

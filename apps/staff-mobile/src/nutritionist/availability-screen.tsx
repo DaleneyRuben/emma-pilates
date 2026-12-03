@@ -8,6 +8,7 @@ import {
   Chevron,
   colors,
   illustrations,
+  ListDetail,
   LoadingState,
   OutlinedButton,
   PrimaryButton,
@@ -121,7 +122,7 @@ export function AvailabilityScreen() {
   const severalBranches = new Set(sorted.map((block) => block.branchId)).size > 1;
 
   const formPanel = (block: AvailabilityBlockDto | undefined, id: string) => (
-    <View style={styles.half} testID="availability-form-panel">
+    <View style={styles.fill} testID="availability-form-panel">
       <AvailabilityBlockFormScreen
         embedded
         key={`${id}-${round}`}
@@ -135,18 +136,21 @@ export function AvailabilityScreen() {
     // N07T with nothing published yet: the empty card beside the new form.
     return (
       <Screen style={styles.screen}>
-        {header}
-        <View style={styles.split} testID="availability-split">
-          <View style={styles.half}>
-            <StateScreen
-              illustration={illustrations.side}
-              layout="card"
-              note="Publica un rango y las clientas podrán reservar su evaluación."
-              title="Aún no publicaste horarios"
-            />
-          </View>
-          {formPanel(undefined, "new")}
-        </View>
+        <ListDetail
+          detail={formPanel(undefined, "new")}
+          list={
+            <>
+              {header}
+              <StateScreen
+                illustration={illustrations.side}
+                layout="card"
+                note="Publica un rango y las clientas podrán reservar su evaluación."
+                title="Aún no publicaste horarios"
+              />
+            </>
+          }
+          testID="availability-split"
+        />
       </Screen>
     );
   }
@@ -184,7 +188,7 @@ export function AvailabilityScreen() {
     <ScrollView
       contentContainerStyle={bodyScroll.content}
       refreshControl={refreshControl}
-      style={tablet ? styles.half : bodyScroll.scroll}
+      style={bodyScroll.scroll}
       testID="availability-list"
     >
       {note}
@@ -248,12 +252,19 @@ export function AvailabilityScreen() {
 
   if (tablet) {
     return (
+      // Audit SF-09 (N05T, N07T): the shared 377 pt list with its hairline,
+      // the page's header heading the list column.
       <Screen style={styles.screen}>
-        {header}
-        <View style={styles.split} testID="availability-split">
-          {list}
-          {formPanel(chosenBlock, chosenId ?? "new")}
-        </View>
+        <ListDetail
+          detail={formPanel(chosenBlock, chosenId ?? "new")}
+          list={
+            <>
+              {header}
+              {list}
+            </>
+          }
+          testID="availability-split"
+        />
       </Screen>
     );
   }
@@ -270,7 +281,7 @@ const styles = StyleSheet.create({
   // Board N06: the empty card sits in the middle of the space under the band.
   balance: { flex: 1 },
   body: { flex: 1, gap: spacing.xxs },
-  half: { flex: 1, minWidth: 0 },
+  fill: { flex: 1 },
   pressed: { opacity: 0.7 },
   row: {
     alignItems: "center",
@@ -282,7 +293,6 @@ const styles = StyleSheet.create({
   },
   screen: { paddingHorizontal: spacing.lg },
   selected: { backgroundColor: colors.primary },
-  split: { flex: 1, flexDirection: "row", gap: spacing.lg },
   state: { paddingTop: spacing.md },
   // FIX-089: the weekday is a word in weight, with no tinted disc behind it.
   tag: { justifyContent: "center", width: 40 },

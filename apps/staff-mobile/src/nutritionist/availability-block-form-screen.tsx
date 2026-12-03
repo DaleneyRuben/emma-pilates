@@ -178,8 +178,8 @@ export function AvailabilityBlockFormScreen({
   return (
     <Frame style={embedded ? styles.panel : styles.screen}>
       {embedded ? (
-        // N05T, N07T: beside the list the form's title stands alone, level with the page's.
-        <Text accessibilityRole="header" style={styles.panelTitle} variant="titulo-seccion">
+        // N05T, N07T (audit SF-09): beside the list the form's title stands alone in `titulo-pagina`.
+        <Text accessibilityRole="header" style={styles.panelTitle} variant="titulo-pagina">
           {editing ? "Editar horario" : "Nuevo horario"}
         </Text>
       ) : (
