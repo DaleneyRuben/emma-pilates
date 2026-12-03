@@ -50,7 +50,7 @@ export function SoleNutritionist({ days }: { days: OpenDay[] }) {
 function NutritionistCard({ branchName, name }: { branchName: string; name: string }) {
   return (
     <View style={styles.nutritionist}>
-      <PersonAvatar name={name} photoUri={null} size={44} />
+      <PersonAvatar name={name} photoUri={null} size={40} />
       <View style={styles.nutritionistText}>
         <Text variant="titulo-fila">{name}</Text>
         <Text variant="secundario">{`Nutricionista · 45 min · ${branchName}`}</Text>
