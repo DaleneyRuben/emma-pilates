@@ -2,7 +2,7 @@
 
 Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpeta: `design/web/`.
 
-## Tableros (283 de 501 redibujados)
+## Tableros (400 de 580 redibujados)
 
 | Tablero | Título | Lote | Estado |
 |---|---|---|---|
@@ -101,16 +101,32 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `RW-caja-420.dc.html` | Dinero · Caja · 420 px | 15 | Pendiente |
 | `RW-caja-vacia.dc.html` | Dinero · Caja · mes sin ventas | 15 | Pendiente |
 | `RW-caja.dc.html` | Dinero · Caja | 15 | Pendiente |
-| `RW-campana-420.dc.html` | Promociones y Comentarios · Clases de campaña · 420 px | 14 | Pendiente |
-| `RW-campana-clases-fuera.dc.html` | Promociones y Comentarios · Nueva campaña · 5 clases | 14 | Pendiente |
-| `RW-campana-confirmar.dc.html` | Promociones y Comentarios · Confirmar campaña | 14 | Pendiente |
-| `RW-campana-dada.dc.html` | Promociones y Comentarios · Campaña dada | 14 | Pendiente |
-| `RW-campana-errores.dc.html` | Promociones y Comentarios · Nueva campaña · sin nombre | 14 | Pendiente |
-| `RW-campana-panel-420.dc.html` | Promociones y Comentarios · Nueva campaña · 420 px | 14 | Pendiente |
-| `RW-campana-panel.dc.html` | Promociones y Comentarios · Nueva campaña | 14 | Pendiente |
-| `RW-campana-repetida.dc.html` | Promociones y Comentarios · Nueva campaña · nombre ya dado | 14 | Pendiente |
-| `RW-campana-vacia.dc.html` | Promociones y Comentarios · Sin campañas | 14 | Pendiente |
-| `RW-campana.dc.html` | Promociones y Comentarios · Clases de campaña | 14 | Pendiente |
+| `RW-campana-cel.dc.html` | Promociones · clases de campaña · lista · celular | 14 | Redibujado |
+| `RW-campana-clases-fuera-cel.dc.html` | Promociones · clases de campaña · nueva · 5 clases · celular | 14 | Redibujado |
+| `RW-campana-clases-fuera.dc.html` | Promociones · clases de campaña · nueva · 5 clases · laptop | 14 | Redibujado |
+| `RW-campana-confirmar-cel.dc.html` | Promociones · clases de campaña · confirmar campaña · celular | 14 | Redibujado |
+| `RW-campana-confirmar.dc.html` | Promociones · clases de campaña · confirmar campaña · laptop | 14 | Redibujado |
+| `RW-campana-dada-cel.dc.html` | Promociones · clases de campaña · campaña dada · celular | 14 | Redibujado |
+| `RW-campana-dada-sin-plan-cel.dc.html` | Promociones · clases de campaña · campaña dada con clientas sin plan · celular | 14 | Redibujado |
+| `RW-campana-dada-sin-plan.dc.html` | Promociones · clases de campaña · campaña dada con clientas sin plan · laptop | 14 | Redibujado |
+| `RW-campana-dada.dc.html` | Promociones · clases de campaña · campaña dada · laptop | 14 | Redibujado |
+| `RW-campana-error-cel.dc.html` | Promociones · clases de campaña · error de carga · celular | 14 | Redibujado |
+| `RW-campana-error.dc.html` | Promociones · clases de campaña · error de carga · laptop | 14 | Redibujado |
+| `RW-campana-errores-cel.dc.html` | Promociones · clases de campaña · nueva · sin nombre · celular | 14 | Redibujado |
+| `RW-campana-errores.dc.html` | Promociones · clases de campaña · nueva · sin nombre · laptop | 14 | Redibujado |
+| `RW-campana-fallo-cel.dc.html` | Promociones · clases de campaña · nueva · no se pudieron dar las clases · celular | 14 | Redibujado |
+| `RW-campana-fallo.dc.html` | Promociones · clases de campaña · nueva · no se pudieron dar las clases · laptop | 14 | Redibujado |
+| `RW-campana-nombre-largo-cel.dc.html` | Promociones · clases de campaña · nueva · nombre de más de 80 caracteres (fallo: texto en inglés) · celular | 14 | Redibujado |
+| `RW-campana-nombre-largo.dc.html` | Promociones · clases de campaña · nueva · nombre de más de 80 caracteres (fallo: texto en inglés) · laptop | 14 | Redibujado |
+| `RW-campana-panel-cel.dc.html` | Promociones · clases de campaña · nueva campaña · celular | 14 | Redibujado |
+| `RW-campana-panel.dc.html` | Promociones · clases de campaña · nueva campaña · laptop | 14 | Redibujado |
+| `RW-campana-repetida-cel.dc.html` | Promociones · clases de campaña · nueva · nombre ya dado · celular | 14 | Redibujado |
+| `RW-campana-repetida.dc.html` | Promociones · clases de campaña · nueva · nombre ya dado · laptop | 14 | Redibujado |
+| `RW-campana-sin-clientas-cel.dc.html` | Promociones · clases de campaña · nueva · ninguna clienta activa · celular | 14 | Redibujado |
+| `RW-campana-sin-clientas.dc.html` | Promociones · clases de campaña · nueva · ninguna clienta activa · laptop | 14 | Redibujado |
+| `RW-campana-vacia-cel.dc.html` | Promociones · clases de campaña · sin campañas · celular | 14 | Redibujado |
+| `RW-campana-vacia.dc.html` | Promociones · clases de campaña · sin campañas · laptop | 14 | Redibujado |
+| `RW-campana.dc.html` | Promociones · clases de campaña · lista · laptop | 14 | Redibujado |
 | `RW-clientas-420.dc.html` | Clientas · Todas · 420 px | 13 | Pendiente |
 | `RW-clientas-acceso-prueba-dado.dc.html` | Clientas · Acceso de prueba · dado | 13 | Ya no existe en el código: se borra |
 | `RW-clientas-acceso-prueba-error.dc.html` | Clientas · Acceso de prueba · rechazado | 13 | Ya no existe en el código: se borra |
@@ -154,15 +170,30 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `RW-clientas-revisar-congelamiento.dc.html` | Clientas · Revisar congelamiento | 13 | Pendiente |
 | `RW-clientas-sin-resultados.dc.html` | Clientas · Búsqueda sin resultados | 13 | Pendiente |
 | `RW-clientas.dc.html` | Clientas · Todas | 13 | Pendiente |
-| `RW-comentarios-420.dc.html` | Promociones y Comentarios · Comentarios · 420 px | 14 | Pendiente |
-| `RW-comentarios-exportar-error.dc.html` | Promociones y Comentarios · Exportar CSV · error | 14 | Pendiente |
-| `RW-comentarios-filtro-vacio.dc.html` | Promociones y Comentarios · Filtro sin comentarios | 14 | Pendiente |
-| `RW-comentarios-guardado.dc.html` | Promociones y Comentarios · Tras guardar | 14 | Pendiente |
-| `RW-comentarios-panel-error.dc.html` | Promociones y Comentarios · Comentario · no se guardó | 14 | Pendiente |
-| `RW-comentarios-panel-resuelto.dc.html` | Promociones y Comentarios · Comentario · resuelto con nota | 14 | Pendiente |
-| `RW-comentarios-panel.dc.html` | Promociones y Comentarios · Comentario | 14 | Pendiente |
-| `RW-comentarios-vacio.dc.html` | Promociones y Comentarios · Sin comentarios | 14 | Pendiente |
-| `RW-comentarios.dc.html` | Promociones y Comentarios · Comentarios | 14 | Pendiente |
+| `RW-comentarios-cel.dc.html` | Comentarios · lista · celular | 14 | Redibujado |
+| `RW-comentarios-coordinadora-cel.dc.html` | Comentarios · coordinadora · celular | 14 | Redibujado |
+| `RW-comentarios-coordinadora.dc.html` | Comentarios · coordinadora · laptop | 14 | Redibujado |
+| `RW-comentarios-error-cel.dc.html` | Comentarios · error de carga · celular | 14 | Redibujado |
+| `RW-comentarios-error.dc.html` | Comentarios · error de carga · laptop | 14 | Redibujado |
+| `RW-comentarios-exportar-error-cel.dc.html` | Comentarios · exportar CSV · error · celular | 14 | Redibujado |
+| `RW-comentarios-exportar-error.dc.html` | Comentarios · exportar CSV · error · laptop | 14 | Redibujado |
+| `RW-comentarios-filtro-vacio-cel.dc.html` | Comentarios · filtro sin comentarios · celular | 14 | Redibujado |
+| `RW-comentarios-filtro-vacio.dc.html` | Comentarios · filtro sin comentarios · laptop | 14 | Redibujado |
+| `RW-comentarios-guardado-cel.dc.html` | Comentarios · tras guardar · celular | 14 | Redibujado |
+| `RW-comentarios-guardado.dc.html` | Comentarios · tras guardar · laptop | 14 | Redibujado |
+| `RW-comentarios-panel-cel.dc.html` | Comentarios · comentario · celular | 14 | Redibujado |
+| `RW-comentarios-panel-error-cel.dc.html` | Comentarios · comentario · no se guardó · celular | 14 | Redibujado |
+| `RW-comentarios-panel-error.dc.html` | Comentarios · comentario · no se guardó · laptop | 14 | Redibujado |
+| `RW-comentarios-panel-resuelto-cel.dc.html` | Comentarios · comentario resuelto con nota · celular | 14 | Redibujado |
+| `RW-comentarios-panel-resuelto.dc.html` | Comentarios · comentario resuelto con nota · laptop | 14 | Redibujado |
+| `RW-comentarios-panel-ya-no-existe-cel.dc.html` | Comentarios · comentario que ya no existe · celular | 14 | Redibujado |
+| `RW-comentarios-panel-ya-no-existe.dc.html` | Comentarios · comentario que ya no existe · laptop | 14 | Redibujado |
+| `RW-comentarios-panel.dc.html` | Comentarios · comentario · laptop | 14 | Redibujado |
+| `RW-comentarios-pestana-cel.dc.html` | Comentarios · otra pestaña elegida · celular | 14 | Redibujado |
+| `RW-comentarios-pestana.dc.html` | Comentarios · otra pestaña elegida · laptop | 14 | Redibujado |
+| `RW-comentarios-vacio-cel.dc.html` | Comentarios · sin comentarios · celular | 14 | Redibujado |
+| `RW-comentarios-vacio.dc.html` | Comentarios · sin comentarios · laptop | 14 | Redibujado |
+| `RW-comentarios.dc.html` | Comentarios · lista · laptop | 14 | Redibujado |
 | `RW-equipos-420.dc.html` | Estudio · Equipos · 420 px | 16 | Pendiente |
 | `RW-equipos-agregar-ocupado.dc.html` | Estudio · Agregar · número ocupado | 16 | Pendiente |
 | `RW-equipos-agregar.dc.html` | Estudio · Agregar unidad | 16 | Pendiente |
@@ -467,25 +498,73 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `RW-personal-sueldo-nutricionista.dc.html` | Estudio · Editar miembro · pago por evaluación | 15 | Pendiente |
 | `RW-personal-sueldo.dc.html` | Estudio · Editar miembro · sueldo mensual de la asistente | 15 | Pendiente |
 | `RW-personal.dc.html` | Estudio · Personal | 16 | Pendiente |
-| `RW-promos-420.dc.html` | Promociones y Comentarios · Carrusel · 420 px | 14 | Pendiente |
-| `RW-promos-arrastre.dc.html` | Promociones y Comentarios · Carrusel · arrastrando | 14 | Pendiente |
-| `RW-promos-editar-activa.dc.html` | Promociones y Comentarios · Editar · publicada | 14 | Pendiente |
-| `RW-promos-editar-borrador.dc.html` | Promociones y Comentarios · Editar · borrador | 14 | Pendiente |
-| `RW-promos-editar-sin-imagen.dc.html` | Promociones y Comentarios · Editar · borrador sin imagen | 14 | Pendiente |
-| `RW-promos-eliminar.dc.html` | Promociones y Comentarios · Eliminar promoción | 14 | Pendiente |
-| `RW-promos-guardada.dc.html` | Promociones y Comentarios · Carrusel · tras publicar | 14 | Pendiente |
-| `RW-promos-imagen-quitada.dc.html` | Promociones y Comentarios · Publicada sin imagen · aviso | 14 | Pendiente |
-| `RW-promos-nueva-errores.dc.html` | Promociones y Comentarios · Nueva · sin título ni descripción | 14 | Pendiente |
-| `RW-promos-nueva.dc.html` | Promociones y Comentarios · Nueva promoción | 14 | Pendiente |
-| `RW-promos-orden-error.dc.html` | Promociones y Comentarios · Carrusel · orden no guardado | 14 | Pendiente |
-| `RW-promos-panel-420.dc.html` | Promociones y Comentarios · Editar promoción · 420 px | 14 | Pendiente |
-| `RW-promos-publicar-sin-fechas.dc.html` | Promociones y Comentarios · Publicar · faltan fechas | 14 | Pendiente |
-| `RW-promos-vacio.dc.html` | Promociones y Comentarios · Carrusel vacío | 14 | Pendiente |
-| `RW-promos.dc.html` | Promociones y Comentarios · Carrusel | 14 | Pendiente |
-| `RW-referidos-420.dc.html` | Promociones y Comentarios · Referidos · 420 px | 14 | Pendiente |
-| `RW-referidos-sin-resultados.dc.html` | Promociones y Comentarios · Referidos · búsqueda sin resultados | 14 | Pendiente |
-| `RW-referidos-vacio.dc.html` | Promociones y Comentarios · Referidos · ninguno | 14 | Pendiente |
-| `RW-referidos.dc.html` | Promociones y Comentarios · Referidos | 14 | Pendiente |
+| `RW-promos-arrastre-cel.dc.html` | Promociones · arrastrando · celular | 14 | Redibujado |
+| `RW-promos-arrastre.dc.html` | Promociones · arrastrando · laptop | 14 | Redibujado |
+| `RW-promos-cel.dc.html` | Promociones · carrusel · celular | 14 | Redibujado |
+| `RW-promos-coordinadora-cel.dc.html` | Promociones · coordinadora (sin Clases de campaña) · celular | 14 | Redibujado |
+| `RW-promos-coordinadora.dc.html` | Promociones · coordinadora (sin Clases de campaña) · laptop | 14 | Redibujado |
+| `RW-promos-despublicada-cel.dc.html` | Promociones · tras dejar de publicar · celular | 14 | Redibujado |
+| `RW-promos-despublicada.dc.html` | Promociones · tras dejar de publicar · laptop | 14 | Redibujado |
+| `RW-promos-editar-activa-cel.dc.html` | Promociones · editar · publicada · celular | 14 | Redibujado |
+| `RW-promos-editar-activa.dc.html` | Promociones · editar · publicada · laptop | 14 | Redibujado |
+| `RW-promos-editar-borrador-cel.dc.html` | Promociones · editar · borrador · celular | 14 | Redibujado |
+| `RW-promos-editar-borrador.dc.html` | Promociones · editar · borrador · laptop | 14 | Redibujado |
+| `RW-promos-editar-sin-imagen-cel.dc.html` | Promociones · editar · borrador sin imagen · celular | 14 | Redibujado |
+| `RW-promos-editar-sin-imagen.dc.html` | Promociones · editar · borrador sin imagen · laptop | 14 | Redibujado |
+| `RW-promos-eliminada-cel.dc.html` | Promociones · tras eliminar · celular | 14 | Redibujado |
+| `RW-promos-eliminada.dc.html` | Promociones · tras eliminar · laptop | 14 | Redibujado |
+| `RW-promos-eliminar-cel.dc.html` | Promociones · eliminar promoción · celular | 14 | Redibujado |
+| `RW-promos-eliminar.dc.html` | Promociones · eliminar promoción · laptop | 14 | Redibujado |
+| `RW-promos-error-cel.dc.html` | Promociones · error de carga · celular | 14 | Redibujado |
+| `RW-promos-error.dc.html` | Promociones · error de carga · laptop | 14 | Redibujado |
+| `RW-promos-estados-cel.dc.html` | Promociones · programada y finalizada · celular | 14 | Redibujado |
+| `RW-promos-estados.dc.html` | Promociones · programada y finalizada · laptop | 14 | Redibujado |
+| `RW-promos-fuera-de-rango-cel.dc.html` | Promociones · publicada fuera de rango, aviso al cambiar la imagen · celular | 14 | Redibujado |
+| `RW-promos-fuera-de-rango.dc.html` | Promociones · publicada fuera de rango, aviso al cambiar la imagen · laptop | 14 | Redibujado |
+| `RW-promos-guardada-borrador-cel.dc.html` | Promociones · tras guardar el borrador · celular | 14 | Redibujado |
+| `RW-promos-guardada-borrador.dc.html` | Promociones · tras guardar el borrador · laptop | 14 | Redibujado |
+| `RW-promos-guardada-cel.dc.html` | Promociones · tras publicar · celular | 14 | Redibujado |
+| `RW-promos-guardada.dc.html` | Promociones · tras publicar · laptop | 14 | Redibujado |
+| `RW-promos-imagen-quitada-cel.dc.html` | Promociones · publicada sin imagen · aviso · celular | 14 | Redibujado |
+| `RW-promos-imagen-quitada.dc.html` | Promociones · publicada sin imagen · aviso · laptop | 14 | Redibujado |
+| `RW-promos-imagen-rechazada-cel.dc.html` | Promociones · imagen rechazada · celular | 14 | Redibujado |
+| `RW-promos-imagen-rechazada.dc.html` | Promociones · imagen rechazada · laptop | 14 | Redibujado |
+| `RW-promos-largos-cel.dc.html` | Promociones · textos demasiado largos y fechas al revés · celular | 14 | Redibujado |
+| `RW-promos-largos.dc.html` | Promociones · textos demasiado largos y fechas al revés · laptop | 14 | Redibujado |
+| `RW-promos-nueva-cel.dc.html` | Promociones · nueva promoción · celular | 14 | Redibujado |
+| `RW-promos-nueva-errores-cel.dc.html` | Promociones · nueva · sin título ni descripción · celular | 14 | Redibujado |
+| `RW-promos-nueva-errores.dc.html` | Promociones · nueva · sin título ni descripción · laptop | 14 | Redibujado |
+| `RW-promos-nueva.dc.html` | Promociones · nueva promoción · laptop | 14 | Redibujado |
+| `RW-promos-orden-error-cel.dc.html` | Promociones · orden no guardado: la lista cambió · celular | 14 | Redibujado |
+| `RW-promos-orden-error.dc.html` | Promociones · orden no guardado: la lista cambió · laptop | 14 | Redibujado |
+| `RW-promos-orden-fallo-cel.dc.html` | Promociones · orden no guardado · celular | 14 | Redibujado |
+| `RW-promos-orden-fallo.dc.html` | Promociones · orden no guardado · laptop | 14 | Redibujado |
+| `RW-promos-publicar-rechazado-cel.dc.html` | Promociones · publicación rechazada · celular | 14 | Redibujado |
+| `RW-promos-publicar-rechazado.dc.html` | Promociones · publicación rechazada · laptop | 14 | Redibujado |
+| `RW-promos-publicar-sin-fechas-cel.dc.html` | Promociones · publicar · faltan fechas · celular | 14 | Redibujado |
+| `RW-promos-publicar-sin-fechas.dc.html` | Promociones · publicar · faltan fechas · laptop | 14 | Redibujado |
+| `RW-promos-rechazo-otro-cel.dc.html` | Promociones · otros rechazos al guardar · celular | 14 | Redibujado |
+| `RW-promos-rechazo-otro.dc.html` | Promociones · otros rechazos al guardar · laptop | 14 | Redibujado |
+| `RW-promos-rechazo-servidor-cel.dc.html` | Promociones · rechazo del servidor · celular | 14 | Redibujado |
+| `RW-promos-rechazo-servidor.dc.html` | Promociones · rechazo del servidor · laptop | 14 | Redibujado |
+| `RW-promos-recorte-cel.dc.html` | Promociones · imagen que no es 16:9 · celular | 14 | Redibujado |
+| `RW-promos-recorte.dc.html` | Promociones · imagen que no es 16:9 · laptop | 14 | Redibujado |
+| `RW-promos-subiendo-cel.dc.html` | Promociones · subiendo la imagen · celular | 14 | Redibujado |
+| `RW-promos-subiendo.dc.html` | Promociones · subiendo la imagen · laptop | 14 | Redibujado |
+| `RW-promos-teclado.dc.html` | Promociones · tarjeta tomada con el teclado · laptop | 14 | Redibujado |
+| `RW-promos-vacio-cel.dc.html` | Promociones · carrusel vacío · celular | 14 | Redibujado |
+| `RW-promos-vacio.dc.html` | Promociones · carrusel vacío · laptop | 14 | Redibujado |
+| `RW-promos.dc.html` | Promociones · carrusel · laptop | 14 | Redibujado |
+| `RW-referidos-cel.dc.html` | Promociones · referidos · lista · celular | 14 | Redibujado |
+| `RW-referidos-coordinadora-cel.dc.html` | Promociones · referidos · coordinadora · celular | 14 | Redibujado |
+| `RW-referidos-coordinadora.dc.html` | Promociones · referidos · coordinadora · laptop | 14 | Redibujado |
+| `RW-referidos-error-cel.dc.html` | Promociones · referidos · error de carga · celular | 14 | Redibujado |
+| `RW-referidos-error.dc.html` | Promociones · referidos · error de carga · laptop | 14 | Redibujado |
+| `RW-referidos-sin-resultados-cel.dc.html` | Promociones · referidos · búsqueda sin resultados · celular | 14 | Redibujado |
+| `RW-referidos-sin-resultados.dc.html` | Promociones · referidos · búsqueda sin resultados · laptop | 14 | Redibujado |
+| `RW-referidos-vacio-cel.dc.html` | Promociones · referidos · ninguno · celular | 14 | Redibujado |
+| `RW-referidos-vacio.dc.html` | Promociones · referidos · ninguno · laptop | 14 | Redibujado |
+| `RW-referidos.dc.html` | Promociones · referidos · lista · laptop | 14 | Redibujado |
 | `RW-sueldos-420.dc.html` | Dinero · Sueldos · Por aprobar · 420 px | 15 | Ya no existe en el código: se borra |
 | `RW-sueldos-aprobado.dc.html` | Dinero · Sueldos · después de aprobar | 15 | Pendiente |
 | `RW-sueldos-aprobar-sin-comprobante.dc.html` | Dinero · Aprobar sueldo · falta el comprobante | 15 | Pendiente |
@@ -508,7 +587,7 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `RW-sueldos-registrar.dc.html` | Dinero · Registrar pago · le avisaste del problema | 15 | Pendiente |
 | `RW-sueldos.dc.html` | Dinero · Sueldos · Por aprobar | 15 | Ya no existe en el código: se borra |
 
-## Estados del inventario (101 de 349 dibujados)
+## Estados del inventario (127 de 349 dibujados)
 
 El texto y la ruta del código de cada estado están en `docs/design/missing-boards-2026-11.md`, misma sección y número.
 
@@ -619,27 +698,27 @@ El texto y la ruta del código de cada estado están en `docs/design/missing-boa
 | W-A-103 | Clientas · Congelamientos | Error de carga | 13 | Pendiente |
 | W-A-104 | Clientas · Congelamientos · Decididos | Vacío | 13 | Pendiente |
 | W-A-105 | Clientas · Congelamientos | Aviso tras decidir | 13 | Pendiente |
-| W-A-106 | Promociones · Carrusel | Error de carga | 14 | Pendiente |
-| W-A-107 | Promociones · Carrusel | Aviso tras guardar (borrador / cambios) | 14 | Pendiente |
-| W-A-108 | Promociones · Carrusel | Aviso tras dejar de publicar | 14 | Pendiente |
-| W-A-109 | Promociones · Carrusel | Aviso tras eliminar | 14 | Pendiente |
-| W-A-110 | Promociones · Carrusel | Tarjetas «Programada» y «Finalizada», con una sola fecha | 14 | Pendiente |
-| W-A-111 | Promociones · Editar promoción | Subiendo la imagen | 14 | Pendiente |
-| W-A-112 | Promociones · Editar promoción | Imagen rechazada | 14 | Pendiente |
-| W-A-113 | Promociones · Editar promoción | Publicada fuera de rango y aviso al cambiar la imagen | 14 | Pendiente |
-| W-A-114 | Promociones · Nueva / Editar promoción | Textos demasiado largos y fechas al revés | 14 | Pendiente |
-| W-A-115 | Promociones · Editar promoción | Rechazo del servidor | 14 | Pendiente |
-| W-A-116 | Promociones · Carrusel (Coordinadora) | Pestañas sin «Clases de campaña» | 14 | Pendiente |
-| W-A-117 | Promociones · Clases de campaña | Error de carga | 14 | Pendiente |
-| W-A-118 | Promociones · Nueva campaña | No se pudieron dar las clases | 14 | Pendiente |
-| W-A-119 | Promociones · Clases de campaña | Aviso con clientas sin plan | 14 | Pendiente |
-| W-A-120 | Promociones · Referidos | Error de carga | 14 | Pendiente |
-| W-A-121 | Promociones · Referidos | Premio todavía no sumado | 14 | Pendiente |
-| W-A-122 | Comentarios | Error de carga | 14 | Pendiente |
-| W-A-123 | Comentarios · Comentario | El comentario ya no existe / sin permiso | 14 | Pendiente |
+| W-A-106 | Promociones · Carrusel | Error de carga | 14 | `RW-promos-error-cel.dc.html` |
+| W-A-107 | Promociones · Carrusel | Aviso tras guardar (borrador / cambios) | 14 | `RW-promos-guardada-borrador-cel.dc.html` |
+| W-A-108 | Promociones · Carrusel | Aviso tras dejar de publicar | 14 | `RW-promos-despublicada-cel.dc.html` |
+| W-A-109 | Promociones · Carrusel | Aviso tras eliminar | 14 | `RW-promos-eliminada-cel.dc.html` |
+| W-A-110 | Promociones · Carrusel | Tarjetas «Programada» y «Finalizada», con una sola fecha | 14 | `RW-promos-estados-cel.dc.html` |
+| W-A-111 | Promociones · Editar promoción | Subiendo la imagen | 14 | `RW-promos-subiendo-cel.dc.html` |
+| W-A-112 | Promociones · Editar promoción | Imagen rechazada | 14 | `RW-promos-imagen-rechazada-cel.dc.html` |
+| W-A-113 | Promociones · Editar promoción | Publicada fuera de rango y aviso al cambiar la imagen | 14 | `RW-promos-fuera-de-rango-cel.dc.html` |
+| W-A-114 | Promociones · Nueva / Editar promoción | Textos demasiado largos y fechas al revés | 14 | `RW-promos-largos-cel.dc.html` |
+| W-A-115 | Promociones · Editar promoción | Rechazo del servidor | 14 | `RW-promos-rechazo-servidor-cel.dc.html` |
+| W-A-116 | Promociones · Carrusel (Coordinadora) | Pestañas sin «Clases de campaña» | 14 | `RW-promos-coordinadora-cel.dc.html` |
+| W-A-117 | Promociones · Clases de campaña | Error de carga | 14 | `RW-campana-error-cel.dc.html` |
+| W-A-118 | Promociones · Nueva campaña | No se pudieron dar las clases | 14 | `RW-campana-fallo-cel.dc.html` |
+| W-A-119 | Promociones · Clases de campaña | Aviso con clientas sin plan | 14 | `RW-campana-dada-sin-plan-cel.dc.html` |
+| W-A-120 | Promociones · Referidos | Error de carga | 14 | `RW-referidos-error-cel.dc.html` |
+| W-A-121 | Promociones · Referidos | Premio todavía no sumado | 14 | `RW-referidos-cel.dc.html` |
+| W-A-122 | Comentarios | Error de carga | 14 | `RW-comentarios-error-cel.dc.html` |
+| W-A-123 | Comentarios · Comentario | El comentario ya no existe / sin permiso | 14 | `RW-comentarios-panel-ya-no-existe-cel.dc.html` |
 | W-A-124 | Horario · Reservar a una clienta | Reserva rechazada (un mismo lugar, cinco textos) | 12 | `RW-horario-reservar-rechazada-cel.dc.html` |
 | W-A-125 | Horario · Panel de clase | Quitar reserva: los otros dos rechazos | 12 | `RW-horario-quitar-fallo-cel.dc.html` |
-| W-A-126 | Promociones · Editar promoción | Publicación rechazada: los otros cuatro textos | 14 | Pendiente |
+| W-A-126 | Promociones · Editar promoción | Publicación rechazada: los otros cuatro textos | 14 | `RW-comentarios-pestana-cel.dc.html` |
 | W-A-127 | Clientas · Ficha · ¿Cómo nos conociste? | Corrección rechazada | 13 | Pendiente |
 | W-A-128 | Horario · Nueva clase / Editar | Rechazos por datos que ya no están activos | 12 | `RW-horario-editar-inactiva-cel.dc.html` |
 | W-B-1 | Dinero · Pagos | Cargando la lista | 15 | Pendiente |
@@ -826,13 +905,13 @@ El texto y la ruta del código de cada estado están en `docs/design/missing-boa
 | W-G-28 | Clientas · Para contactar | Tercer motivo, que ningún tablero dibuja | 13 | Pendiente |
 | W-G-29 | Clientas · Congelamientos · Decididos | Filas rechazada y retirada (el tablero `clientas-congelamientos-decididos` solo tiene «Aprobada») | 13 | Pendiente |
 | W-G-30 | Clientas · Revisar congelamiento | Los otros rechazos al decidir (el tablero `clientas-revisar-congelamiento-error` solo dibuja «El congelamiento ya empezó…») | 13 | Pendiente |
-| W-G-31 | Promociones · Nueva / Editar promoción | Rechazos del servidor que no están en las filas 115 ni 126: la clave de idempotencia ya se usó con otros datos, un valor no válido y el texto genérico (también sale si falla «Dejar de publicar» o «Eliminar», porque el diálogo se cierra y el error queda en el panel) | 14 | Pendiente |
-| W-G-32 | Promociones · Carrusel | Orden no guardado porque la lista cambió mientras se arrastraba (409, `promotion_order_incomplete`). El tablero `promos-orden-error` dibuja un solo texto y el código tiene dos; ninguno de los dos aparece en el inventario | 14 | Pendiente |
-| W-G-33 | Promociones · Carrusel | Tarjeta tomada con el teclado: el asa queda hundida y las demás tarjetas pasan al fondo hundido, sin la línea de inserción ni la inclinación del arrastre con el puntero. Los avisos son solo para el lector de pantalla | 14 | Pendiente |
-| W-G-34 | Promociones · Carrusel | Tarjeta de un borrador sin imagen ni fechas: un recuadro con «Sin imagen» en lugar de la miniatura y la línea de fechas vacía | 14 | Pendiente |
-| W-G-35 | Promociones · Nueva / Editar promoción | Imagen que no es 16:9: la vista previa conserva la forma del archivo, oscurece las franjas que se pierden y avisa del recorte (horizontal ancha o vertical) | 14 | Pendiente |
-| W-G-36 | Promociones · Nueva campaña | Nombre de más de 80 caracteres: el esquema pone `.max(80)` sin mensaje y no hay mapa de errores en español, así que se ve el texto de Zod en inglés (el campo no tiene `maxLength`) | 14 | Pendiente |
-| W-G-37 | Promociones · Nueva campaña | Ninguna clienta activa: el chip cuenta 0, el resumen dice que nadie la recibe y «Regalar…» queda apagado | 14 | Pendiente |
+| W-G-31 | Promociones · Nueva / Editar promoción | Rechazos del servidor que no están en las filas 115 ni 126: la clave de idempotencia ya se usó con otros datos, un valor no válido y el texto genérico (también sale si falla «Dejar de publicar» o «Eliminar», porque el diálogo se cierra y el error queda en el panel) | 14 | `RW-promos-rechazo-otro-cel.dc.html` |
+| W-G-32 | Promociones · Carrusel | Orden no guardado porque la lista cambió mientras se arrastraba (409, `promotion_order_incomplete`). El tablero `promos-orden-error` dibuja un solo texto y el código tiene dos; ninguno de los dos aparece en el inventario | 14 | `RW-promos-orden-error-cel.dc.html` |
+| W-G-33 | Promociones · Carrusel | Tarjeta tomada con el teclado: el asa queda hundida y las demás tarjetas pasan al fondo hundido, sin la línea de inserción ni la inclinación del arrastre con el puntero. Los avisos son solo para el lector de pantalla | 14 | `RW-promos-teclado.dc.html` |
+| W-G-34 | Promociones · Carrusel | Tarjeta de un borrador sin imagen ni fechas: un recuadro con «Sin imagen» en lugar de la miniatura y la línea de fechas vacía | 14 | `RW-promos-cel.dc.html` |
+| W-G-35 | Promociones · Nueva / Editar promoción | Imagen que no es 16:9: la vista previa conserva la forma del archivo, oscurece las franjas que se pierden y avisa del recorte (horizontal ancha o vertical) | 14 | `RW-promos-recorte-cel.dc.html` |
+| W-G-36 | Promociones · Nueva campaña | Nombre de más de 80 caracteres: el esquema pone `.max(80)` sin mensaje y no hay mapa de errores en español, así que se ve el texto de Zod en inglés (el campo no tiene `maxLength`) | 14 | `RW-campana-nombre-largo-cel.dc.html` |
+| W-G-37 | Promociones · Nueva campaña | Ninguna clienta activa: el chip cuenta 0, el resumen dice que nadie la recibe y «Regalar…» queda apagado | 14 | `RW-campana-sin-clientas-cel.dc.html` |
 | W-G-38 | Dinero · Pagos · Revisar pago | Al confirmar o rechazar, el servidor responde que el pago ya no existe. Sale un aviso sobre los botones; la fila 11 solo lo tiene en el cuerpo del panel al abrir, y la fila 13 no lo incluye | 15 | Pendiente |
 | W-G-39 | Dinero · Pagos · Factura | Venta anulada que ya tenía su factura subida. Muestra «Emitida», la tarjeta del archivo con solo «Descargar» (sin «Reemplazar» ni «Quitar factura») y «Estado» «Anulado» en Pago | 15 | Pendiente |
 | W-G-40 | Dinero · Pagos / Sueldos · Comprobante ampliado · 420 px | Por debajo de 768 px, el visor ocupa toda la pantalla, con una barra fija arriba que tiene el pie y la «X». Lo usan Pagos, Pagados, Personal y el comprobante del formulario de sueldo. El tablero `pagos-comprobante` es el visor centrado de escritorio | 15 | Pendiente |

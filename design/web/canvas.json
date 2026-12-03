@@ -304,272 +304,6 @@
    "h": 1440,
    "title": "Clientas · Ficha · 420 px"
   },
-  "RW-promos.dc.html": {
-   "x": 0,
-   "y": 22350,
-   "w": 1440,
-   "h": 900,
-   "title": "Promociones y Comentarios · Carrusel"
-  },
-  "RW-campana.dc.html": {
-   "x": 1520,
-   "y": 22350,
-   "w": 1440,
-   "h": 900,
-   "title": "Promociones y Comentarios · Clases de campaña"
-  },
-  "RW-referidos.dc.html": {
-   "x": 3040,
-   "y": 22350,
-   "w": 1440,
-   "h": 900,
-   "title": "Promociones y Comentarios · Referidos"
-  },
-  "RW-comentarios.dc.html": {
-   "x": 4560,
-   "y": 22350,
-   "w": 1440,
-   "h": 1820,
-   "title": "Promociones y Comentarios · Comentarios"
-  },
-  "RW-promos-nueva.dc.html": {
-   "x": 0,
-   "y": 24330,
-   "w": 1440,
-   "h": 1060,
-   "title": "Promociones y Comentarios · Nueva promoción"
-  },
-  "RW-promos-editar-activa.dc.html": {
-   "x": 1520,
-   "y": 24330,
-   "w": 1440,
-   "h": 1060,
-   "title": "Promociones y Comentarios · Editar · publicada"
-  },
-  "RW-promos-editar-borrador.dc.html": {
-   "x": 3040,
-   "y": 24330,
-   "w": 1440,
-   "h": 1060,
-   "title": "Promociones y Comentarios · Editar · borrador"
-  },
-  "RW-promos-editar-sin-imagen.dc.html": {
-   "x": 4560,
-   "y": 24330,
-   "w": 1440,
-   "h": 1060,
-   "title": "Promociones y Comentarios · Editar · borrador sin imagen"
-  },
-  "RW-promos-eliminar.dc.html": {
-   "x": 6080,
-   "y": 24330,
-   "w": 1440,
-   "h": 1060,
-   "title": "Promociones y Comentarios · Eliminar promoción"
-  },
-  "RW-campana-panel.dc.html": {
-   "x": 7600,
-   "y": 24330,
-   "w": 1440,
-   "h": 1000,
-   "title": "Promociones y Comentarios · Nueva campaña"
-  },
-  "RW-campana-confirmar.dc.html": {
-   "x": 9120,
-   "y": 24330,
-   "w": 1440,
-   "h": 1000,
-   "title": "Promociones y Comentarios · Confirmar campaña"
-  },
-  "RW-comentarios-panel.dc.html": {
-   "x": 10640,
-   "y": 24330,
-   "w": 1440,
-   "h": 1820,
-   "title": "Promociones y Comentarios · Comentario"
-  },
-  "RW-promos-arrastre.dc.html": {
-   "x": 0,
-   "y": 26310,
-   "w": 1440,
-   "h": 900,
-   "title": "Promociones y Comentarios · Carrusel · arrastrando"
-  },
-  "RW-promos-orden-error.dc.html": {
-   "x": 1520,
-   "y": 26310,
-   "w": 1440,
-   "h": 900,
-   "title": "Promociones y Comentarios · Carrusel · orden no guardado"
-  },
-  "RW-promos-guardada.dc.html": {
-   "x": 3040,
-   "y": 26310,
-   "w": 1440,
-   "h": 900,
-   "title": "Promociones y Comentarios · Carrusel · tras publicar"
-  },
-  "RW-promos-vacio.dc.html": {
-   "x": 4560,
-   "y": 26310,
-   "w": 1440,
-   "h": 900,
-   "title": "Promociones y Comentarios · Carrusel vacío"
-  },
-  "RW-promos-nueva-errores.dc.html": {
-   "x": 6080,
-   "y": 26310,
-   "w": 1440,
-   "h": 1060,
-   "title": "Promociones y Comentarios · Nueva · sin título ni descripción"
-  },
-  "RW-promos-publicar-sin-fechas.dc.html": {
-   "x": 7600,
-   "y": 26310,
-   "w": 1440,
-   "h": 1060,
-   "title": "Promociones y Comentarios · Publicar · faltan fechas"
-  },
-  "RW-promos-imagen-quitada.dc.html": {
-   "x": 9120,
-   "y": 26310,
-   "w": 1440,
-   "h": 1060,
-   "title": "Promociones y Comentarios · Publicada sin imagen · aviso"
-  },
-  "RW-campana-errores.dc.html": {
-   "x": 10640,
-   "y": 26310,
-   "w": 1440,
-   "h": 1000,
-   "title": "Promociones y Comentarios · Nueva campaña · sin nombre"
-  },
-  "RW-campana-clases-fuera.dc.html": {
-   "x": 12160,
-   "y": 26310,
-   "w": 1440,
-   "h": 1000,
-   "title": "Promociones y Comentarios · Nueva campaña · 5 clases"
-  },
-  "RW-campana-repetida.dc.html": {
-   "x": 13680,
-   "y": 26310,
-   "w": 1440,
-   "h": 1000,
-   "title": "Promociones y Comentarios · Nueva campaña · nombre ya dado"
-  },
-  "RW-campana-dada.dc.html": {
-   "x": 15200,
-   "y": 26310,
-   "w": 1440,
-   "h": 900,
-   "title": "Promociones y Comentarios · Campaña dada"
-  },
-  "RW-campana-vacia.dc.html": {
-   "x": 16720,
-   "y": 26310,
-   "w": 1440,
-   "h": 900,
-   "title": "Promociones y Comentarios · Sin campañas"
-  },
-  "RW-referidos-sin-resultados.dc.html": {
-   "x": 18240,
-   "y": 26310,
-   "w": 1440,
-   "h": 900,
-   "title": "Promociones y Comentarios · Referidos · búsqueda sin resultados"
-  },
-  "RW-referidos-vacio.dc.html": {
-   "x": 19760,
-   "y": 26310,
-   "w": 1440,
-   "h": 900,
-   "title": "Promociones y Comentarios · Referidos · ninguno"
-  },
-  "RW-comentarios-panel-resuelto.dc.html": {
-   "x": 21280,
-   "y": 26310,
-   "w": 1440,
-   "h": 1820,
-   "title": "Promociones y Comentarios · Comentario · resuelto con nota"
-  },
-  "RW-comentarios-panel-error.dc.html": {
-   "x": 22800,
-   "y": 26310,
-   "w": 1440,
-   "h": 1820,
-   "title": "Promociones y Comentarios · Comentario · no se guardó"
-  },
-  "RW-comentarios-guardado.dc.html": {
-   "x": 24320,
-   "y": 26310,
-   "w": 1440,
-   "h": 1820,
-   "title": "Promociones y Comentarios · Tras guardar"
-  },
-  "RW-comentarios-exportar-error.dc.html": {
-   "x": 25840,
-   "y": 26310,
-   "w": 1440,
-   "h": 1820,
-   "title": "Promociones y Comentarios · Exportar CSV · error"
-  },
-  "RW-comentarios-filtro-vacio.dc.html": {
-   "x": 27360,
-   "y": 26310,
-   "w": 1440,
-   "h": 900,
-   "title": "Promociones y Comentarios · Filtro sin comentarios"
-  },
-  "RW-comentarios-vacio.dc.html": {
-   "x": 28880,
-   "y": 26310,
-   "w": 1440,
-   "h": 900,
-   "title": "Promociones y Comentarios · Sin comentarios"
-  },
-  "RW-promos-420.dc.html": {
-   "x": 0,
-   "y": 28290,
-   "w": 420,
-   "h": 1000,
-   "title": "Promociones y Comentarios · Carrusel · 420 px"
-  },
-  "RW-promos-panel-420.dc.html": {
-   "x": 500,
-   "y": 28290,
-   "w": 420,
-   "h": 1120,
-   "title": "Promociones y Comentarios · Editar promoción · 420 px"
-  },
-  "RW-campana-420.dc.html": {
-   "x": 1000,
-   "y": 28290,
-   "w": 420,
-   "h": 900,
-   "title": "Promociones y Comentarios · Clases de campaña · 420 px"
-  },
-  "RW-campana-panel-420.dc.html": {
-   "x": 1500,
-   "y": 28290,
-   "w": 420,
-   "h": 900,
-   "title": "Promociones y Comentarios · Nueva campaña · 420 px"
-  },
-  "RW-referidos-420.dc.html": {
-   "x": 2000,
-   "y": 28290,
-   "w": 420,
-   "h": 900,
-   "title": "Promociones y Comentarios · Referidos · 420 px"
-  },
-  "RW-comentarios-420.dc.html": {
-   "x": 2500,
-   "y": 28290,
-   "w": 420,
-   "h": 2700,
-   "title": "Promociones y Comentarios · Comentarios · 420 px"
-  },
   "RW-pagos.dc.html": {
    "x": 0,
    "y": 31450,
@@ -3516,6 +3250,825 @@
    "w": 390,
    "h": 844,
    "title": "Horario · Nutrición · sin sucursales activas · celular"
+  },
+  "RW-promos.dc.html": {
+   "x": 0,
+   "y": 114962,
+   "w": 1440,
+   "h": 900,
+   "title": "Promociones · carrusel · laptop"
+  },
+  "RW-promos-cel.dc.html": {
+   "x": 1520,
+   "y": 114962,
+   "w": 390,
+   "h": 844,
+   "title": "Promociones · carrusel · celular"
+  },
+  "RW-promos-estados.dc.html": {
+   "x": 2070,
+   "y": 114962,
+   "w": 1440,
+   "h": 900,
+   "title": "Promociones · programada y finalizada · laptop"
+  },
+  "RW-promos-estados-cel.dc.html": {
+   "x": 3590,
+   "y": 114962,
+   "w": 390,
+   "h": 1021,
+   "title": "Promociones · programada y finalizada · celular"
+  },
+  "RW-promos-coordinadora.dc.html": {
+   "x": 4140,
+   "y": 114962,
+   "w": 1440,
+   "h": 900,
+   "title": "Promociones · coordinadora (sin Clases de campaña) · laptop"
+  },
+  "RW-promos-coordinadora-cel.dc.html": {
+   "x": 5660,
+   "y": 114962,
+   "w": 390,
+   "h": 844,
+   "title": "Promociones · coordinadora (sin Clases de campaña) · celular"
+  },
+  "RW-promos-vacio.dc.html": {
+   "x": 6210,
+   "y": 114962,
+   "w": 1440,
+   "h": 900,
+   "title": "Promociones · carrusel vacío · laptop"
+  },
+  "RW-promos-vacio-cel.dc.html": {
+   "x": 7730,
+   "y": 114962,
+   "w": 390,
+   "h": 844,
+   "title": "Promociones · carrusel vacío · celular"
+  },
+  "RW-promos-error.dc.html": {
+   "x": 0,
+   "y": 116183,
+   "w": 1440,
+   "h": 900,
+   "title": "Promociones · error de carga · laptop"
+  },
+  "RW-promos-error-cel.dc.html": {
+   "x": 1520,
+   "y": 116183,
+   "w": 390,
+   "h": 844,
+   "title": "Promociones · error de carga · celular"
+  },
+  "RW-promos-arrastre.dc.html": {
+   "x": 2070,
+   "y": 116183,
+   "w": 1440,
+   "h": 900,
+   "title": "Promociones · arrastrando · laptop"
+  },
+  "RW-promos-arrastre-cel.dc.html": {
+   "x": 3590,
+   "y": 116183,
+   "w": 390,
+   "h": 844,
+   "title": "Promociones · arrastrando · celular"
+  },
+  "RW-promos-teclado.dc.html": {
+   "x": 4140,
+   "y": 116183,
+   "w": 1440,
+   "h": 900,
+   "title": "Promociones · tarjeta tomada con el teclado · laptop"
+  },
+  "RW-promos-orden-error.dc.html": {
+   "x": 5660,
+   "y": 116183,
+   "w": 1440,
+   "h": 900,
+   "title": "Promociones · orden no guardado: la lista cambió · laptop"
+  },
+  "RW-promos-orden-error-cel.dc.html": {
+   "x": 7180,
+   "y": 116183,
+   "w": 390,
+   "h": 844,
+   "title": "Promociones · orden no guardado: la lista cambió · celular"
+  },
+  "RW-promos-orden-fallo.dc.html": {
+   "x": 0,
+   "y": 117283,
+   "w": 1440,
+   "h": 900,
+   "title": "Promociones · orden no guardado · laptop"
+  },
+  "RW-promos-orden-fallo-cel.dc.html": {
+   "x": 1520,
+   "y": 117283,
+   "w": 390,
+   "h": 844,
+   "title": "Promociones · orden no guardado · celular"
+  },
+  "RW-promos-guardada.dc.html": {
+   "x": 2070,
+   "y": 117283,
+   "w": 1440,
+   "h": 900,
+   "title": "Promociones · tras publicar · laptop"
+  },
+  "RW-promos-guardada-cel.dc.html": {
+   "x": 3590,
+   "y": 117283,
+   "w": 390,
+   "h": 844,
+   "title": "Promociones · tras publicar · celular"
+  },
+  "RW-promos-guardada-borrador.dc.html": {
+   "x": 4140,
+   "y": 117283,
+   "w": 1440,
+   "h": 900,
+   "title": "Promociones · tras guardar el borrador · laptop"
+  },
+  "RW-promos-guardada-borrador-cel.dc.html": {
+   "x": 5660,
+   "y": 117283,
+   "w": 390,
+   "h": 844,
+   "title": "Promociones · tras guardar el borrador · celular"
+  },
+  "RW-promos-despublicada.dc.html": {
+   "x": 6210,
+   "y": 117283,
+   "w": 1440,
+   "h": 900,
+   "title": "Promociones · tras dejar de publicar · laptop"
+  },
+  "RW-promos-despublicada-cel.dc.html": {
+   "x": 7730,
+   "y": 117283,
+   "w": 390,
+   "h": 844,
+   "title": "Promociones · tras dejar de publicar · celular"
+  },
+  "RW-promos-eliminada.dc.html": {
+   "x": 0,
+   "y": 118383,
+   "w": 1440,
+   "h": 900,
+   "title": "Promociones · tras eliminar · laptop"
+  },
+  "RW-promos-eliminada-cel.dc.html": {
+   "x": 1520,
+   "y": 118383,
+   "w": 390,
+   "h": 844,
+   "title": "Promociones · tras eliminar · celular"
+  },
+  "RW-promos-nueva.dc.html": {
+   "x": 2070,
+   "y": 118383,
+   "w": 1440,
+   "h": 1038,
+   "title": "Promociones · nueva promoción · laptop"
+  },
+  "RW-promos-nueva-cel.dc.html": {
+   "x": 3590,
+   "y": 118383,
+   "w": 390,
+   "h": 918,
+   "title": "Promociones · nueva promoción · celular"
+  },
+  "RW-promos-nueva-errores.dc.html": {
+   "x": 4140,
+   "y": 118383,
+   "w": 1440,
+   "h": 1139,
+   "title": "Promociones · nueva · sin título ni descripción · laptop"
+  },
+  "RW-promos-nueva-errores-cel.dc.html": {
+   "x": 5660,
+   "y": 118383,
+   "w": 390,
+   "h": 1017,
+   "title": "Promociones · nueva · sin título ni descripción · celular"
+  },
+  "RW-promos-largos.dc.html": {
+   "x": 6210,
+   "y": 118383,
+   "w": 1440,
+   "h": 1370,
+   "title": "Promociones · textos demasiado largos y fechas al revés · laptop"
+  },
+  "RW-promos-largos-cel.dc.html": {
+   "x": 7730,
+   "y": 118383,
+   "w": 390,
+   "h": 1251,
+   "title": "Promociones · textos demasiado largos y fechas al revés · celular"
+  },
+  "RW-promos-editar-borrador.dc.html": {
+   "x": 0,
+   "y": 119953,
+   "w": 1440,
+   "h": 1282,
+   "title": "Promociones · editar · borrador · laptop"
+  },
+  "RW-promos-editar-borrador-cel.dc.html": {
+   "x": 1520,
+   "y": 119953,
+   "w": 390,
+   "h": 1128,
+   "title": "Promociones · editar · borrador · celular"
+  },
+  "RW-promos-editar-activa.dc.html": {
+   "x": 2070,
+   "y": 119953,
+   "w": 1440,
+   "h": 1336,
+   "title": "Promociones · editar · publicada · laptop"
+  },
+  "RW-promos-editar-activa-cel.dc.html": {
+   "x": 3590,
+   "y": 119953,
+   "w": 390,
+   "h": 1199,
+   "title": "Promociones · editar · publicada · celular"
+  },
+  "RW-promos-fuera-de-rango.dc.html": {
+   "x": 4140,
+   "y": 119953,
+   "w": 1440,
+   "h": 1448,
+   "title": "Promociones · publicada fuera de rango, aviso al cambiar la imagen · laptop"
+  },
+  "RW-promos-fuera-de-rango-cel.dc.html": {
+   "x": 5660,
+   "y": 119953,
+   "w": 390,
+   "h": 1290,
+   "title": "Promociones · publicada fuera de rango, aviso al cambiar la imagen · celular"
+  },
+  "RW-promos-recorte.dc.html": {
+   "x": 6210,
+   "y": 119953,
+   "w": 1440,
+   "h": 1262,
+   "title": "Promociones · imagen que no es 16:9 · laptop"
+  },
+  "RW-promos-recorte-cel.dc.html": {
+   "x": 7730,
+   "y": 119953,
+   "w": 390,
+   "h": 1151,
+   "title": "Promociones · imagen que no es 16:9 · celular"
+  },
+  "RW-promos-editar-sin-imagen.dc.html": {
+   "x": 0,
+   "y": 121601,
+   "w": 1440,
+   "h": 1092,
+   "title": "Promociones · editar · borrador sin imagen · laptop"
+  },
+  "RW-promos-editar-sin-imagen-cel.dc.html": {
+   "x": 1520,
+   "y": 121601,
+   "w": 390,
+   "h": 978,
+   "title": "Promociones · editar · borrador sin imagen · celular"
+  },
+  "RW-promos-subiendo.dc.html": {
+   "x": 2070,
+   "y": 121601,
+   "w": 1440,
+   "h": 1092,
+   "title": "Promociones · subiendo la imagen · laptop"
+  },
+  "RW-promos-subiendo-cel.dc.html": {
+   "x": 3590,
+   "y": 121601,
+   "w": 390,
+   "h": 978,
+   "title": "Promociones · subiendo la imagen · celular"
+  },
+  "RW-promos-imagen-rechazada.dc.html": {
+   "x": 4140,
+   "y": 121601,
+   "w": 1440,
+   "h": 1146,
+   "title": "Promociones · imagen rechazada · laptop"
+  },
+  "RW-promos-imagen-rechazada-cel.dc.html": {
+   "x": 5660,
+   "y": 121601,
+   "w": 390,
+   "h": 1049,
+   "title": "Promociones · imagen rechazada · celular"
+  },
+  "RW-promos-imagen-quitada.dc.html": {
+   "x": 6210,
+   "y": 121601,
+   "w": 1440,
+   "h": 1219,
+   "title": "Promociones · publicada sin imagen · aviso · laptop"
+  },
+  "RW-promos-imagen-quitada-cel.dc.html": {
+   "x": 7730,
+   "y": 121601,
+   "w": 390,
+   "h": 1140,
+   "title": "Promociones · publicada sin imagen · aviso · celular"
+  },
+  "RW-promos-publicar-sin-fechas.dc.html": {
+   "x": 0,
+   "y": 123020,
+   "w": 1440,
+   "h": 1359,
+   "title": "Promociones · publicar · faltan fechas · laptop"
+  },
+  "RW-promos-publicar-sin-fechas-cel.dc.html": {
+   "x": 1520,
+   "y": 123020,
+   "w": 390,
+   "h": 1203,
+   "title": "Promociones · publicar · faltan fechas · celular"
+  },
+  "RW-promos-publicar-rechazado.dc.html": {
+   "x": 2070,
+   "y": 123020,
+   "w": 1440,
+   "h": 1146,
+   "title": "Promociones · publicación rechazada · laptop"
+  },
+  "RW-promos-publicar-rechazado-cel.dc.html": {
+   "x": 3590,
+   "y": 123020,
+   "w": 390,
+   "h": 1030,
+   "title": "Promociones · publicación rechazada · celular"
+  },
+  "RW-promos-rechazo-servidor.dc.html": {
+   "x": 4140,
+   "y": 123020,
+   "w": 1440,
+   "h": 1409,
+   "title": "Promociones · rechazo del servidor · laptop"
+  },
+  "RW-promos-rechazo-servidor-cel.dc.html": {
+   "x": 5660,
+   "y": 123020,
+   "w": 390,
+   "h": 1270,
+   "title": "Promociones · rechazo del servidor · celular"
+  },
+  "RW-promos-rechazo-otro.dc.html": {
+   "x": 6210,
+   "y": 123020,
+   "w": 1440,
+   "h": 1355,
+   "title": "Promociones · otros rechazos al guardar · laptop"
+  },
+  "RW-promos-rechazo-otro-cel.dc.html": {
+   "x": 7730,
+   "y": 123020,
+   "w": 390,
+   "h": 1199,
+   "title": "Promociones · otros rechazos al guardar · celular"
+  },
+  "RW-promos-eliminar.dc.html": {
+   "x": 0,
+   "y": 124629,
+   "w": 1440,
+   "h": 900,
+   "title": "Promociones · eliminar promoción · laptop"
+  },
+  "RW-promos-eliminar-cel.dc.html": {
+   "x": 1520,
+   "y": 124629,
+   "w": 390,
+   "h": 844,
+   "title": "Promociones · eliminar promoción · celular"
+  },
+  "RW-campana.dc.html": {
+   "x": 0,
+   "y": 126229,
+   "w": 1440,
+   "h": 900,
+   "title": "Promociones · clases de campaña · lista · laptop"
+  },
+  "RW-campana-cel.dc.html": {
+   "x": 1520,
+   "y": 126229,
+   "w": 390,
+   "h": 844,
+   "title": "Promociones · clases de campaña · lista · celular"
+  },
+  "RW-campana-vacia.dc.html": {
+   "x": 2070,
+   "y": 126229,
+   "w": 1440,
+   "h": 900,
+   "title": "Promociones · clases de campaña · sin campañas · laptop"
+  },
+  "RW-campana-vacia-cel.dc.html": {
+   "x": 3590,
+   "y": 126229,
+   "w": 390,
+   "h": 844,
+   "title": "Promociones · clases de campaña · sin campañas · celular"
+  },
+  "RW-campana-error.dc.html": {
+   "x": 4140,
+   "y": 126229,
+   "w": 1440,
+   "h": 900,
+   "title": "Promociones · clases de campaña · error de carga · laptop"
+  },
+  "RW-campana-error-cel.dc.html": {
+   "x": 5660,
+   "y": 126229,
+   "w": 390,
+   "h": 844,
+   "title": "Promociones · clases de campaña · error de carga · celular"
+  },
+  "RW-campana-panel.dc.html": {
+   "x": 6210,
+   "y": 126229,
+   "w": 1440,
+   "h": 1100,
+   "title": "Promociones · clases de campaña · nueva campaña · laptop"
+  },
+  "RW-campana-panel-cel.dc.html": {
+   "x": 7730,
+   "y": 126229,
+   "w": 390,
+   "h": 844,
+   "title": "Promociones · clases de campaña · nueva campaña · celular"
+  },
+  "RW-campana-errores.dc.html": {
+   "x": 0,
+   "y": 127529,
+   "w": 1440,
+   "h": 1100,
+   "title": "Promociones · clases de campaña · nueva · sin nombre · laptop"
+  },
+  "RW-campana-errores-cel.dc.html": {
+   "x": 1520,
+   "y": 127529,
+   "w": 390,
+   "h": 844,
+   "title": "Promociones · clases de campaña · nueva · sin nombre · celular"
+  },
+  "RW-campana-clases-fuera.dc.html": {
+   "x": 2070,
+   "y": 127529,
+   "w": 1440,
+   "h": 1100,
+   "title": "Promociones · clases de campaña · nueva · 5 clases · laptop"
+  },
+  "RW-campana-clases-fuera-cel.dc.html": {
+   "x": 3590,
+   "y": 127529,
+   "w": 390,
+   "h": 844,
+   "title": "Promociones · clases de campaña · nueva · 5 clases · celular"
+  },
+  "RW-campana-nombre-largo.dc.html": {
+   "x": 4140,
+   "y": 127529,
+   "w": 1440,
+   "h": 1100,
+   "title": "Promociones · clases de campaña · nueva · nombre de más de 80 caracteres (fallo: texto en inglés) · laptop"
+  },
+  "RW-campana-nombre-largo-cel.dc.html": {
+   "x": 5660,
+   "y": 127529,
+   "w": 390,
+   "h": 844,
+   "title": "Promociones · clases de campaña · nueva · nombre de más de 80 caracteres (fallo: texto en inglés) · celular"
+  },
+  "RW-campana-sin-clientas.dc.html": {
+   "x": 6210,
+   "y": 127529,
+   "w": 1440,
+   "h": 1100,
+   "title": "Promociones · clases de campaña · nueva · ninguna clienta activa · laptop"
+  },
+  "RW-campana-sin-clientas-cel.dc.html": {
+   "x": 7730,
+   "y": 127529,
+   "w": 390,
+   "h": 844,
+   "title": "Promociones · clases de campaña · nueva · ninguna clienta activa · celular"
+  },
+  "RW-campana-repetida.dc.html": {
+   "x": 0,
+   "y": 128829,
+   "w": 1440,
+   "h": 1100,
+   "title": "Promociones · clases de campaña · nueva · nombre ya dado · laptop"
+  },
+  "RW-campana-repetida-cel.dc.html": {
+   "x": 1520,
+   "y": 128829,
+   "w": 390,
+   "h": 844,
+   "title": "Promociones · clases de campaña · nueva · nombre ya dado · celular"
+  },
+  "RW-campana-fallo.dc.html": {
+   "x": 2070,
+   "y": 128829,
+   "w": 1440,
+   "h": 1100,
+   "title": "Promociones · clases de campaña · nueva · no se pudieron dar las clases · laptop"
+  },
+  "RW-campana-fallo-cel.dc.html": {
+   "x": 3590,
+   "y": 128829,
+   "w": 390,
+   "h": 844,
+   "title": "Promociones · clases de campaña · nueva · no se pudieron dar las clases · celular"
+  },
+  "RW-campana-confirmar.dc.html": {
+   "x": 4140,
+   "y": 128829,
+   "w": 1440,
+   "h": 1100,
+   "title": "Promociones · clases de campaña · confirmar campaña · laptop"
+  },
+  "RW-campana-confirmar-cel.dc.html": {
+   "x": 5660,
+   "y": 128829,
+   "w": 390,
+   "h": 844,
+   "title": "Promociones · clases de campaña · confirmar campaña · celular"
+  },
+  "RW-campana-dada.dc.html": {
+   "x": 6210,
+   "y": 128829,
+   "w": 1440,
+   "h": 900,
+   "title": "Promociones · clases de campaña · campaña dada · laptop"
+  },
+  "RW-campana-dada-cel.dc.html": {
+   "x": 7730,
+   "y": 128829,
+   "w": 390,
+   "h": 844,
+   "title": "Promociones · clases de campaña · campaña dada · celular"
+  },
+  "RW-campana-dada-sin-plan.dc.html": {
+   "x": 0,
+   "y": 130129,
+   "w": 1440,
+   "h": 900,
+   "title": "Promociones · clases de campaña · campaña dada con clientas sin plan · laptop"
+  },
+  "RW-campana-dada-sin-plan-cel.dc.html": {
+   "x": 1520,
+   "y": 130129,
+   "w": 390,
+   "h": 844,
+   "title": "Promociones · clases de campaña · campaña dada con clientas sin plan · celular"
+  },
+  "RW-referidos.dc.html": {
+   "x": 0,
+   "y": 131729,
+   "w": 1440,
+   "h": 900,
+   "title": "Promociones · referidos · lista · laptop"
+  },
+  "RW-referidos-cel.dc.html": {
+   "x": 1520,
+   "y": 131729,
+   "w": 390,
+   "h": 844,
+   "title": "Promociones · referidos · lista · celular"
+  },
+  "RW-referidos-coordinadora.dc.html": {
+   "x": 2070,
+   "y": 131729,
+   "w": 1440,
+   "h": 900,
+   "title": "Promociones · referidos · coordinadora · laptop"
+  },
+  "RW-referidos-coordinadora-cel.dc.html": {
+   "x": 3590,
+   "y": 131729,
+   "w": 390,
+   "h": 844,
+   "title": "Promociones · referidos · coordinadora · celular"
+  },
+  "RW-referidos-vacio.dc.html": {
+   "x": 4140,
+   "y": 131729,
+   "w": 1440,
+   "h": 900,
+   "title": "Promociones · referidos · ninguno · laptop"
+  },
+  "RW-referidos-vacio-cel.dc.html": {
+   "x": 5660,
+   "y": 131729,
+   "w": 390,
+   "h": 844,
+   "title": "Promociones · referidos · ninguno · celular"
+  },
+  "RW-referidos-sin-resultados.dc.html": {
+   "x": 6210,
+   "y": 131729,
+   "w": 1440,
+   "h": 900,
+   "title": "Promociones · referidos · búsqueda sin resultados · laptop"
+  },
+  "RW-referidos-sin-resultados-cel.dc.html": {
+   "x": 7730,
+   "y": 131729,
+   "w": 390,
+   "h": 844,
+   "title": "Promociones · referidos · búsqueda sin resultados · celular"
+  },
+  "RW-referidos-error.dc.html": {
+   "x": 0,
+   "y": 132829,
+   "w": 1440,
+   "h": 900,
+   "title": "Promociones · referidos · error de carga · laptop"
+  },
+  "RW-referidos-error-cel.dc.html": {
+   "x": 1520,
+   "y": 132829,
+   "w": 390,
+   "h": 844,
+   "title": "Promociones · referidos · error de carga · celular"
+  },
+  "RW-comentarios.dc.html": {
+   "x": 0,
+   "y": 134429,
+   "w": 1440,
+   "h": 901,
+   "title": "Comentarios · lista · laptop"
+  },
+  "RW-comentarios-cel.dc.html": {
+   "x": 1520,
+   "y": 134429,
+   "w": 390,
+   "h": 1371,
+   "title": "Comentarios · lista · celular"
+  },
+  "RW-comentarios-coordinadora.dc.html": {
+   "x": 2070,
+   "y": 134429,
+   "w": 1440,
+   "h": 901,
+   "title": "Comentarios · coordinadora · laptop"
+  },
+  "RW-comentarios-coordinadora-cel.dc.html": {
+   "x": 3590,
+   "y": 134429,
+   "w": 390,
+   "h": 1371,
+   "title": "Comentarios · coordinadora · celular"
+  },
+  "RW-comentarios-pestana.dc.html": {
+   "x": 4140,
+   "y": 134429,
+   "w": 1440,
+   "h": 901,
+   "title": "Comentarios · otra pestaña elegida · laptop"
+  },
+  "RW-comentarios-pestana-cel.dc.html": {
+   "x": 5660,
+   "y": 134429,
+   "w": 390,
+   "h": 1371,
+   "title": "Comentarios · otra pestaña elegida · celular"
+  },
+  "RW-comentarios-panel.dc.html": {
+   "x": 6210,
+   "y": 134429,
+   "w": 1440,
+   "h": 1346,
+   "title": "Comentarios · comentario · laptop"
+  },
+  "RW-comentarios-panel-cel.dc.html": {
+   "x": 7730,
+   "y": 134429,
+   "w": 390,
+   "h": 960,
+   "title": "Comentarios · comentario · celular"
+  },
+  "RW-comentarios-panel-resuelto.dc.html": {
+   "x": 0,
+   "y": 136000,
+   "w": 1440,
+   "h": 1346,
+   "title": "Comentarios · comentario resuelto con nota · laptop"
+  },
+  "RW-comentarios-panel-resuelto-cel.dc.html": {
+   "x": 1520,
+   "y": 136000,
+   "w": 390,
+   "h": 960,
+   "title": "Comentarios · comentario resuelto con nota · celular"
+  },
+  "RW-comentarios-panel-error.dc.html": {
+   "x": 2070,
+   "y": 136000,
+   "w": 1440,
+   "h": 1400,
+   "title": "Comentarios · comentario · no se guardó · laptop"
+  },
+  "RW-comentarios-panel-error-cel.dc.html": {
+   "x": 3590,
+   "y": 136000,
+   "w": 390,
+   "h": 1012,
+   "title": "Comentarios · comentario · no se guardó · celular"
+  },
+  "RW-comentarios-panel-ya-no-existe.dc.html": {
+   "x": 4140,
+   "y": 136000,
+   "w": 1440,
+   "h": 1420,
+   "title": "Comentarios · comentario que ya no existe · laptop"
+  },
+  "RW-comentarios-panel-ya-no-existe-cel.dc.html": {
+   "x": 5660,
+   "y": 136000,
+   "w": 390,
+   "h": 1032,
+   "title": "Comentarios · comentario que ya no existe · celular"
+  },
+  "RW-comentarios-guardado.dc.html": {
+   "x": 6210,
+   "y": 136000,
+   "w": 1440,
+   "h": 900,
+   "title": "Comentarios · tras guardar · laptop"
+  },
+  "RW-comentarios-guardado-cel.dc.html": {
+   "x": 7730,
+   "y": 136000,
+   "w": 390,
+   "h": 844,
+   "title": "Comentarios · tras guardar · celular"
+  },
+  "RW-comentarios-exportar-error.dc.html": {
+   "x": 0,
+   "y": 137620,
+   "w": 1440,
+   "h": 900,
+   "title": "Comentarios · exportar CSV · error · laptop"
+  },
+  "RW-comentarios-exportar-error-cel.dc.html": {
+   "x": 1520,
+   "y": 137620,
+   "w": 390,
+   "h": 1386,
+   "title": "Comentarios · exportar CSV · error · celular"
+  },
+  "RW-comentarios-vacio.dc.html": {
+   "x": 2070,
+   "y": 137620,
+   "w": 1440,
+   "h": 900,
+   "title": "Comentarios · sin comentarios · laptop"
+  },
+  "RW-comentarios-vacio-cel.dc.html": {
+   "x": 3590,
+   "y": 137620,
+   "w": 390,
+   "h": 844,
+   "title": "Comentarios · sin comentarios · celular"
+  },
+  "RW-comentarios-filtro-vacio.dc.html": {
+   "x": 4140,
+   "y": 137620,
+   "w": 1440,
+   "h": 900,
+   "title": "Comentarios · filtro sin comentarios · laptop"
+  },
+  "RW-comentarios-filtro-vacio-cel.dc.html": {
+   "x": 5660,
+   "y": 137620,
+   "w": 390,
+   "h": 867,
+   "title": "Comentarios · filtro sin comentarios · celular"
+  },
+  "RW-comentarios-error.dc.html": {
+   "x": 6210,
+   "y": 137620,
+   "w": 1440,
+   "h": 900,
+   "title": "Comentarios · error de carga · laptop"
+  },
+  "RW-comentarios-error-cel.dc.html": {
+   "x": 7730,
+   "y": 137620,
+   "w": 390,
+   "h": 844,
+   "title": "Comentarios · error de carga · celular"
   }
  },
  "order": [
@@ -3561,44 +4114,6 @@
   "RW-clientas-congelamientos-420.dc.html",
   "RW-clientas-congelamientos-pendiente-420.dc.html",
   "RW-clientas-ficha-420.dc.html",
-  "RW-promos.dc.html",
-  "RW-campana.dc.html",
-  "RW-referidos.dc.html",
-  "RW-comentarios.dc.html",
-  "RW-promos-nueva.dc.html",
-  "RW-promos-editar-activa.dc.html",
-  "RW-promos-editar-borrador.dc.html",
-  "RW-promos-editar-sin-imagen.dc.html",
-  "RW-promos-eliminar.dc.html",
-  "RW-campana-panel.dc.html",
-  "RW-campana-confirmar.dc.html",
-  "RW-comentarios-panel.dc.html",
-  "RW-promos-arrastre.dc.html",
-  "RW-promos-orden-error.dc.html",
-  "RW-promos-guardada.dc.html",
-  "RW-promos-vacio.dc.html",
-  "RW-promos-nueva-errores.dc.html",
-  "RW-promos-publicar-sin-fechas.dc.html",
-  "RW-promos-imagen-quitada.dc.html",
-  "RW-campana-errores.dc.html",
-  "RW-campana-clases-fuera.dc.html",
-  "RW-campana-repetida.dc.html",
-  "RW-campana-dada.dc.html",
-  "RW-campana-vacia.dc.html",
-  "RW-referidos-sin-resultados.dc.html",
-  "RW-referidos-vacio.dc.html",
-  "RW-comentarios-panel-resuelto.dc.html",
-  "RW-comentarios-panel-error.dc.html",
-  "RW-comentarios-guardado.dc.html",
-  "RW-comentarios-exportar-error.dc.html",
-  "RW-comentarios-filtro-vacio.dc.html",
-  "RW-comentarios-vacio.dc.html",
-  "RW-promos-420.dc.html",
-  "RW-promos-panel-420.dc.html",
-  "RW-campana-420.dc.html",
-  "RW-campana-panel-420.dc.html",
-  "RW-referidos-420.dc.html",
-  "RW-comentarios-420.dc.html",
   "RW-pagos.dc.html",
   "RW-pagos-todos.dc.html",
   "RW-caja.dc.html",
@@ -4019,7 +4534,124 @@
   "RW-horario-nutricion-error.dc.html",
   "RW-horario-nutricion-error-cel.dc.html",
   "RW-horario-nutricion-sin-sucursales.dc.html",
-  "RW-horario-nutricion-sin-sucursales-cel.dc.html"
+  "RW-horario-nutricion-sin-sucursales-cel.dc.html",
+  "RW-promos.dc.html",
+  "RW-promos-cel.dc.html",
+  "RW-promos-estados.dc.html",
+  "RW-promos-estados-cel.dc.html",
+  "RW-promos-coordinadora.dc.html",
+  "RW-promos-coordinadora-cel.dc.html",
+  "RW-promos-vacio.dc.html",
+  "RW-promos-vacio-cel.dc.html",
+  "RW-promos-error.dc.html",
+  "RW-promos-error-cel.dc.html",
+  "RW-promos-arrastre.dc.html",
+  "RW-promos-arrastre-cel.dc.html",
+  "RW-promos-teclado.dc.html",
+  "RW-promos-orden-error.dc.html",
+  "RW-promos-orden-error-cel.dc.html",
+  "RW-promos-orden-fallo.dc.html",
+  "RW-promos-orden-fallo-cel.dc.html",
+  "RW-promos-guardada.dc.html",
+  "RW-promos-guardada-cel.dc.html",
+  "RW-promos-guardada-borrador.dc.html",
+  "RW-promos-guardada-borrador-cel.dc.html",
+  "RW-promos-despublicada.dc.html",
+  "RW-promos-despublicada-cel.dc.html",
+  "RW-promos-eliminada.dc.html",
+  "RW-promos-eliminada-cel.dc.html",
+  "RW-promos-nueva.dc.html",
+  "RW-promos-nueva-cel.dc.html",
+  "RW-promos-nueva-errores.dc.html",
+  "RW-promos-nueva-errores-cel.dc.html",
+  "RW-promos-largos.dc.html",
+  "RW-promos-largos-cel.dc.html",
+  "RW-promos-editar-borrador.dc.html",
+  "RW-promos-editar-borrador-cel.dc.html",
+  "RW-promos-editar-activa.dc.html",
+  "RW-promos-editar-activa-cel.dc.html",
+  "RW-promos-fuera-de-rango.dc.html",
+  "RW-promos-fuera-de-rango-cel.dc.html",
+  "RW-promos-recorte.dc.html",
+  "RW-promos-recorte-cel.dc.html",
+  "RW-promos-editar-sin-imagen.dc.html",
+  "RW-promos-editar-sin-imagen-cel.dc.html",
+  "RW-promos-subiendo.dc.html",
+  "RW-promos-subiendo-cel.dc.html",
+  "RW-promos-imagen-rechazada.dc.html",
+  "RW-promos-imagen-rechazada-cel.dc.html",
+  "RW-promos-imagen-quitada.dc.html",
+  "RW-promos-imagen-quitada-cel.dc.html",
+  "RW-promos-publicar-sin-fechas.dc.html",
+  "RW-promos-publicar-sin-fechas-cel.dc.html",
+  "RW-promos-publicar-rechazado.dc.html",
+  "RW-promos-publicar-rechazado-cel.dc.html",
+  "RW-promos-rechazo-servidor.dc.html",
+  "RW-promos-rechazo-servidor-cel.dc.html",
+  "RW-promos-rechazo-otro.dc.html",
+  "RW-promos-rechazo-otro-cel.dc.html",
+  "RW-promos-eliminar.dc.html",
+  "RW-promos-eliminar-cel.dc.html",
+  "RW-campana.dc.html",
+  "RW-campana-cel.dc.html",
+  "RW-campana-vacia.dc.html",
+  "RW-campana-vacia-cel.dc.html",
+  "RW-campana-error.dc.html",
+  "RW-campana-error-cel.dc.html",
+  "RW-campana-panel.dc.html",
+  "RW-campana-panel-cel.dc.html",
+  "RW-campana-errores.dc.html",
+  "RW-campana-errores-cel.dc.html",
+  "RW-campana-clases-fuera.dc.html",
+  "RW-campana-clases-fuera-cel.dc.html",
+  "RW-campana-nombre-largo.dc.html",
+  "RW-campana-nombre-largo-cel.dc.html",
+  "RW-campana-sin-clientas.dc.html",
+  "RW-campana-sin-clientas-cel.dc.html",
+  "RW-campana-repetida.dc.html",
+  "RW-campana-repetida-cel.dc.html",
+  "RW-campana-fallo.dc.html",
+  "RW-campana-fallo-cel.dc.html",
+  "RW-campana-confirmar.dc.html",
+  "RW-campana-confirmar-cel.dc.html",
+  "RW-campana-dada.dc.html",
+  "RW-campana-dada-cel.dc.html",
+  "RW-campana-dada-sin-plan.dc.html",
+  "RW-campana-dada-sin-plan-cel.dc.html",
+  "RW-referidos.dc.html",
+  "RW-referidos-cel.dc.html",
+  "RW-referidos-coordinadora.dc.html",
+  "RW-referidos-coordinadora-cel.dc.html",
+  "RW-referidos-vacio.dc.html",
+  "RW-referidos-vacio-cel.dc.html",
+  "RW-referidos-sin-resultados.dc.html",
+  "RW-referidos-sin-resultados-cel.dc.html",
+  "RW-referidos-error.dc.html",
+  "RW-referidos-error-cel.dc.html",
+  "RW-comentarios.dc.html",
+  "RW-comentarios-cel.dc.html",
+  "RW-comentarios-coordinadora.dc.html",
+  "RW-comentarios-coordinadora-cel.dc.html",
+  "RW-comentarios-pestana.dc.html",
+  "RW-comentarios-pestana-cel.dc.html",
+  "RW-comentarios-panel.dc.html",
+  "RW-comentarios-panel-cel.dc.html",
+  "RW-comentarios-panel-resuelto.dc.html",
+  "RW-comentarios-panel-resuelto-cel.dc.html",
+  "RW-comentarios-panel-error.dc.html",
+  "RW-comentarios-panel-error-cel.dc.html",
+  "RW-comentarios-panel-ya-no-existe.dc.html",
+  "RW-comentarios-panel-ya-no-existe-cel.dc.html",
+  "RW-comentarios-guardado.dc.html",
+  "RW-comentarios-guardado-cel.dc.html",
+  "RW-comentarios-exportar-error.dc.html",
+  "RW-comentarios-exportar-error-cel.dc.html",
+  "RW-comentarios-vacio.dc.html",
+  "RW-comentarios-vacio-cel.dc.html",
+  "RW-comentarios-filtro-vacio.dc.html",
+  "RW-comentarios-filtro-vacio-cel.dc.html",
+  "RW-comentarios-error.dc.html",
+  "RW-comentarios-error-cel.dc.html"
  ],
  "notes": {
   "s_acceso": {
@@ -4124,6 +4756,34 @@
    "x": 0,
    "y": 90008,
    "text": "Rediseño · Horario",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "rediseno-14-promociones-carrusel": {
+   "x": 0,
+   "y": 114682,
+   "text": "Rediseño · Promociones · carrusel",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "rediseno-14-promociones-clases-de-campan-a": {
+   "x": 0,
+   "y": 125949,
+   "text": "Rediseño · Promociones · clases de campaña",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "rediseno-14-promociones-referidos": {
+   "x": 0,
+   "y": 131449,
+   "text": "Rediseño · Promociones · referidos",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "rediseno-14-comentarios": {
+   "x": 0,
+   "y": 134149,
+   "text": "Rediseño · Comentarios",
    "kind": "title1",
    "maxW": 9000
   }
