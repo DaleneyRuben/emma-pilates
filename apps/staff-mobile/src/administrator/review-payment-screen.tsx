@@ -5,6 +5,7 @@ import {
   formatDateTime,
 } from "@pilates/api-contracts";
 import {
+  BrandToast,
   ClientFace,
   colors,
   EmphasisCard,
@@ -81,6 +82,7 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [decided, setDecided] = useState<PaymentsNotice | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
 
   const header = <BackBar onBack={() => navigation.goBack()} title="Revisar pago" />;
@@ -130,7 +132,12 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
     try {
       await decision();
       await queryClient.invalidateQueries();
-      navigation.navigate("Payments", { notice });
+      // Review of #437: beside Pagos pendientes the decision stays on the list,
+      // its notice on the panel until closed; on a phone it returns to Hoy.
+      if (inPanel) {
+        setDecided(notice);
+        setSubmitting(false);
+      } else navigation.navigate("Payments", { notice });
     } catch {
       setFailure("No pudimos registrar la decisión. Inténtalo de nuevo.");
       setSubmitting(false);
@@ -338,6 +345,7 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
         uri={receiptUri}
         visible={enlarged}
       />
+      {decided === null ? null : <BrandToast onClose={() => navigation.goBack()} title={decided} />}
     </Screen>
   );
 }

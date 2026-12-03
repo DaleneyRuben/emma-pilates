@@ -98,4 +98,48 @@ describe("Pagos pendientes on a tablet", () => {
     );
     expect(screen.getByRole("header", { name: "Pagos pendientes" })).toBeOnTheScreen();
   });
+
+  // Review of #437: a payment decided beside the list stays in the panel with
+  // its notice; the next payment does not slide under the admin's finger.
+  it("keeps a rejected payment and its notice in the panel, on the list", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
+    let pending = [payment("payment-1", "Carla Mendoza"), payment("payment-2", "Andrea Roca")];
+    let carla: Record<string, unknown> = review("payment-1", "Carla Mendoza");
+    const screen = await render(
+      <App
+        runtime={createStaffRuntime(
+          routeFetcher({
+            "/api/v1/staff-members/current": () => jsonResponse(administrator),
+            "/api/v1/notifications/unread-count": () => jsonResponse({ unread: 0 }),
+            "/api/v1/administrator/payments/pending": () => jsonResponse(pending),
+            "/api/v1/administrator/payments/payment-1": () => jsonResponse(carla),
+            "/api/v1/administrator/payments/payment-2": () =>
+              jsonResponse(review("payment-2", "Andrea Roca")),
+            "POST /api/v1/administrator/payments/payment-1/reject": () => {
+              pending = pending.slice(1);
+              carla = { ...carla, state: "rejected", rejectionReason: "No coincide." };
+              return jsonResponse(carla, 201);
+            },
+          }),
+          "administrator",
+        )}
+      />,
+    );
+    await openToConfirm(screen);
+    const detail = () => within(screen.getByTestId("list-detail-detail"));
+    await waitFor(() =>
+      expect(detail().getByText("Carla Mendoza · Paquete de 8 clases")).toBeOnTheScreen(),
+    );
+
+    await fireEvent.press(detail().getByRole("button", { name: "Rechazar" }));
+    await fireEvent.changeText(detail().getByLabelText("Motivo del rechazo"), "No coincide.");
+    await fireEvent.press(detail().getByRole("button", { name: "Confirmar rechazo" }));
+
+    await waitFor(() => expect(detail().getByText("Pago rechazado")).toBeOnTheScreen());
+    expect(detail().getByText("Carla Mendoza · Paquete de 8 clases")).toBeOnTheScreen();
+    expect(detail().queryByText("Andrea Roca · Paquete de 8 clases")).toBeNull();
+    expect(screen.getByRole("header", { name: "Pagos pendientes" })).toBeOnTheScreen();
+  });
 });
