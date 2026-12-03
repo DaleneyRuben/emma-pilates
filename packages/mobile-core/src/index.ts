@@ -99,6 +99,8 @@ export * from "./ui/state-screen";
 export * from "./ui/switch-row";
 export * from "./ui/text-button";
 export * from "./ui/small-button";
+export * from "./ui/list-detail";
+export * from "./ui/detail-panel-context";
 export * from "./ui/primary-button";
 export * from "./ui/query-failure";
 export * from "./ui/recovery-screen";
