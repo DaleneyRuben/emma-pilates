@@ -9,7 +9,6 @@ import {
 import {
   boliviaCivilDate,
   isInsideCancellationWindow,
-  LoadingState,
   NoticeRow,
   PrimaryButton,
   QueryFailure,
@@ -33,6 +32,7 @@ import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { usePaymentStanding } from "../payments/payment-standing";
 import { useResendReceipt } from "../payments/use-resend-receipt";
+import { SessionDetailLoading } from "./booking-loading";
 import { BookingOffFooter, bookingOffReason } from "./booking-off-footer";
 import { FooterNotice } from "./footer-notice";
 import { FrozenBookingFooter } from "./frozen-booking-footer";
@@ -114,7 +114,7 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
     return (
       <Screen {...screenProps}>
         {header}
-        <LoadingState label="Cargando clase" />
+        <SessionDetailLoading />
       </Screen>
     );
   }

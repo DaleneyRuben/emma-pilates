@@ -1,7 +1,7 @@
 import { render, within } from "@testing-library/react-native";
 import type { ReactElement } from "react";
 
-import { BrowseLoading } from "./booking-loading";
+import { BrowseLoading, SessionDetailLoading } from "./booking-loading";
 
 async function loading(element: ReactElement, label: string) {
   const screen = await render(element);
@@ -18,5 +18,12 @@ describe("booking loading shapes", () => {
       marginTop: 6,
     });
     expect(area.getAllByTestId("skeleton-row")).toHaveLength(4);
+  });
+
+  it("C04a: draws the class's main card over three rows", async () => {
+    const area = await loading(<SessionDetailLoading />, "Cargando clase");
+
+    expect(area.getByTestId("skeleton-main-card")).toHaveStyle({ height: 176 });
+    expect(area.getAllByTestId("skeleton-row")).toHaveLength(3);
   });
 });
