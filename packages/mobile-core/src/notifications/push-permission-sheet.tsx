@@ -1,7 +1,7 @@
 import { Modal, StyleSheet, View } from "react-native";
 
 import { PrimaryButton } from "../ui/primary-button";
-import { SheetLeadDisc } from "../ui/sheet-pieces";
+import { SheetGrabber, SheetLeadDisc } from "../ui/sheet-pieces";
 import { SheetTitle } from "../ui/sheet-title";
 import { Text } from "../ui/text";
 import { TextButton } from "../ui/text-button";
@@ -28,7 +28,7 @@ export function PushPermissionSheet({
     <Modal animationType="slide" onRequestClose={onDecline} transparent visible={visible}>
       <View style={styles.backdrop}>
         <View style={styles.sheet} testID="push-permission-sheet">
-          <View style={styles.handle} />
+          <SheetGrabber />
           <SheetLeadDisc icon="bell" testID="push-permission-disc" />
           <SheetTitle style={styles.centered}>{title}</SheetTitle>
           <Text style={styles.reason} variant="cuerpo">
@@ -56,7 +56,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "flex-end",
   },
-  handle: { backgroundColor: colors.band, borderRadius: radii.pill, height: 5, width: 40 },
   reason: {
     paddingHorizontal: spacing.md,
     textAlign: "center",

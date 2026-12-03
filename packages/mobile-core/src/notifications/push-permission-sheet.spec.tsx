@@ -53,6 +53,12 @@ describe("PushPermissionSheet", () => {
     const bell = screen.getByTestId("glyph-bell", hidden);
     expect(bell).toHaveProp("stroke", "#93615D");
     expect(bell).toHaveProp("width", 28);
+    // Audit CC-05: the boards' 40×4 rosa 300 grabber.
+    expect(screen.getByTestId("sheet-grabber")).toHaveStyle({
+      backgroundColor: "#DAB9AB",
+      height: 4,
+      width: 40,
+    });
   });
 
   it("answers through stable test ids for the Maestro subflows", async () => {
