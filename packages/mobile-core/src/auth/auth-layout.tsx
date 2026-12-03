@@ -138,7 +138,8 @@ export function AuthenticationScreen({
     >
       <FormScrollView
         band
-        contentContainerStyle={styles.content}
+        // E-A04T: the team's header runs full width; only the form is the 480 column.
+        contentContainerStyle={[styles.content, teamAccess && styles.contentFull]}
         footer={footer === undefined ? undefined : <FooterPanel>{footer}</FooterPanel>}
         revealEndWithKeyboard={revealEndWithKeyboard}
         revealTopOn={revealTopOn}
@@ -153,22 +154,21 @@ export function AuthenticationScreen({
             </View>
           </ScreenHeader>
         ) : (
-          <ScreenHeader backLabel={topBar.backLabel} onBack={topBar.onBack} title={topBar.title}>
-            {teamAccess ? <TeamAccessBadge start /> : null}
-          </ScreenHeader>
+          <ScreenHeader backLabel={topBar.backLabel} onBack={topBar.onBack} title={topBar.title} />
         )}
         <View
           // Redesign C01b, C20: a client form's fields stand on the ground; an
           // outcome page and the staff pages (redrawn in PR 5) keep their card.
+          // E-A04: the team's recovery form stands on the ground too.
           style={[
-            bare || (badge === undefined && !staff && !teamAccess)
-              ? styles.barePanel
-              : styles.panel,
+            bare || (badge === undefined && !staff) ? styles.barePanel : styles.panel,
             outcomeInCard && styles.panelOutcome,
             (outcomeOnBand || outcomeOnScreen) && styles.panelResult,
+            teamAccess && styles.teamColumn,
           ]}
           testID={bare ? "authentication-bare" : "authentication-panel"}
         >
+          {teamAccess && topBar !== undefined ? <TeamAccessBadge start /> : null}
           {outcomeInCard ? <OutcomeDisc {...badge} surface="result" /> : null}
           {/* Audit (C01c, C20b, kit `resultado`): the client outcome is a
               left-aligned card, the disc first; under a titled bar its title
@@ -235,6 +235,7 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xxl,
     width: "100%",
   },
+  contentFull: { maxWidth: undefined },
   panel: {
     ...surfaces.card,
     gap: spacing.mdLg,
@@ -268,4 +269,5 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
   },
   teamBadgeStart: { alignSelf: "flex-start" },
+  teamColumn: { alignSelf: "center", maxWidth: 480, width: "100%" },
 });

@@ -5,7 +5,7 @@ import { ClockIcon } from "../ui/clock-icon";
 import { Glyph } from "../ui/glyph";
 import { OutlinedButton } from "../ui/outlined-button";
 import { Text } from "../ui/text";
-import { colors, radii, spacing } from "../ui/tokens";
+import { colors, radii, rosa, spacing } from "../ui/tokens";
 import { formatCountdown } from "./countdown";
 
 /** S01/S18 suggest the studio's own domain to the team (MOB-036). */
@@ -55,9 +55,10 @@ export function WaitNotice({
   /**
    * «screen» (default) a white box on the 50 ground (C20l, C01b2g, C01m4);
    * «sheet» the 50 fill on the white sign-in sheet (C01t); «card» a white box
-   * ruled in 400 on a pending card's tint, as S06 draws it.
+   * ruled in 400 on a pending card's tint, as S06 draws it; «ground» a white
+   * box ruled in rosa 200 on the team's recovery screen (E-A04b).
    */
-  surface?: "card" | "screen" | "sheet";
+  surface?: "card" | "ground" | "screen" | "sheet";
   /** The start of the countdown line, such as «Podrás intentarlo en». */
   waitLabel: string;
 }) {
@@ -67,6 +68,7 @@ export function WaitNotice({
         styles.notice,
         surface === "sheet" && styles.noticeOnSheet,
         surface === "card" && styles.noticeOnCard,
+        surface === "ground" && styles.noticeOnGround,
       ]}
       testID="wait-notice"
     >
@@ -217,6 +219,15 @@ const styles = StyleSheet.create({
     borderColor: colors.borderStrong,
     borderRadius: 10,
     gap: 10,
+    paddingHorizontal: spacing.mdLg,
+    paddingVertical: spacing.md,
+  },
+  noticeOnGround: {
+    backgroundColor: colors.card,
+    borderColor: rosa[200],
+    borderRadius: radii.cell,
+    borderWidth: 1,
+    gap: spacing.smLg,
     paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.md,
   },
