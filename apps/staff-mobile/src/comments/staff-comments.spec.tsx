@@ -131,6 +131,9 @@ describe("Comentarios in the Staff app", () => {
 
     expect(await screen.findByText("Clienta · ana@example.com")).toBeOnTheScreen();
     expect(screen.getByText("App de clientas · 1.1.0 · iOS 26.2")).toBeOnTheScreen();
+    // Walk of #437 (Android tablet): the sent time takes the row's room, never cut.
+    expect(screen.getByTestId("comment-sent-at")).toHaveStyle({ flex: 1, textAlign: "right" });
+    expect(screen.getByTestId("comment-sent-at")).not.toHaveProp("numberOfLines");
     await fireEvent.press(screen.getByRole("tab", { name: "Revisado" }));
     await fireEvent.changeText(
       screen.getByLabelText("Qué cambiamos"),

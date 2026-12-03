@@ -182,13 +182,17 @@ export function CommentScreen({
             <Text style={styles.factLabel} variant="cuerpo">
               App
             </Text>
-            <Text variant="titulo-fila">{appLine(row)}</Text>
+            <Text style={styles.factValue} variant="titulo-fila">
+              {appLine(row)}
+            </Text>
           </View>
           <View style={[styles.fact, styles.divided]}>
             <Text style={styles.factLabel} variant="cuerpo">
               Enviado
             </Text>
-            <Text variant="titulo-fila">{commentSentAt(row.createdAt)}</Text>
+            <Text style={styles.factValue} testID="comment-sent-at" variant="titulo-fila">
+              {commentSentAt(row.createdAt)}
+            </Text>
           </View>
         </View>
       </Triage>
@@ -206,7 +210,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
   },
-  factLabel: { flex: 1 },
+  // Android measures a lone value short and cut «jue 3 dic · 10:22» at its
+  // hour (walk of #437): the value takes the row's room and wraps instead.
+  factLabel: { flexShrink: 0 },
+  factValue: { flex: 1, textAlign: "right" },
   facts: { ...surfaces.card, overflow: "hidden" },
   screen: { paddingHorizontal: spacing.lg },
   sender: { alignItems: "center", flexDirection: "row", gap: spacing.md },
