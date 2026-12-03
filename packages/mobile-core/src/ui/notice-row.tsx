@@ -12,6 +12,7 @@ import { colors, radii, spacing } from "./tokens";
 export function NoticeRow({
   action,
   bordered = false,
+  compact = false,
   danger = false,
   icon = "alert",
   message,
@@ -29,6 +30,8 @@ export function NoticeRow({
    * alert glyph draws at 20 in Destructivo, any other glyph at 18 in ink.
    */
   bordered?: boolean;
+  /** With `bordered`, the words in `compacto` 14 instead of `cuerpo` (C22d). */
+  compact?: boolean;
   /** A refusal: the glyph and the words in Destructivo, announced as an alert. */
   danger?: boolean;
   /** The kit's leading glyph: `alert` unless the board draws another (info, calendar, clock…). */
@@ -50,7 +53,7 @@ export function NoticeRow({
       accessibilityRole={danger ? "alert" : undefined}
       style={styles.message}
       tone={danger ? "destructivo" : undefined}
-      variant={bordered ? "cuerpo" : strong ? "compacto-600" : "compacto"}
+      variant={bordered && !compact ? "cuerpo" : strong ? "compacto-600" : "compacto"}
     >
       {message}
     </Text>
