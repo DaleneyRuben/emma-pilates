@@ -1,31 +1,45 @@
 import { render, waitFor, within } from "@testing-library/react-native";
+import { Dimensions, StyleSheet } from "react-native";
 
+import { WideScreens } from "../ui/tablet-layout";
 import { VerifyEmailScreen } from "./verify-email-screen";
 
 const open = (verifyClientEmail: jest.Mock) =>
   render(
-    <VerifyEmailScreen
-      api={{ verifyClientEmail } as never}
-      onBack={jest.fn()}
-      onSettled={jest.fn()}
-      onVerified={jest.fn()}
-      token="verification-token"
-    />,
+    <WideScreens>
+      <VerifyEmailScreen
+        api={{ verifyClientEmail } as never}
+        onBack={jest.fn()}
+        onSettled={jest.fn()}
+        onVerified={jest.fn()}
+        token="verification-token"
+      />
+    </WideScreens>,
   );
 
-// Walkthrough n.º 3 and 8 (C01k, C01k2, C01k3): the C11 layout. The disc and
-// the title sit on the band, the line in a white card, and the buttons on the
-// white footer panel at the bottom.
+const hidden = { includeHiddenElements: true };
+
+// Walkthrough n.º 3 and 8 (C01k, C01k2, C01k3): the title on the band, the
+// line in a white card, and the buttons at the end. Audit CA-03: on a phone
+// the 56 pt rosa 100 disc opens the result card; the tablet (01Tk) keeps a
+// 64 pt white disc on the band.
 describe("VerifyEmailScreen layout", () => {
-  it("puts the outcome on the band and the buttons on the footer when it fails", async () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it("puts the title on the band, the disc in the result card and the buttons last when it fails", async () => {
     const screen = await open(jest.fn().mockRejectedValue(new Error("offline")));
 
     await waitFor(() =>
       expect(screen.getByText("No pudimos verificar tu enlace")).toBeOnTheScreen(),
     );
     const band = within(screen.getByTestId("screen-header"));
-    expect(band.getByTestId("status-disc")).toBeOnTheScreen();
+    expect(band.queryByTestId("status-disc", hidden)).toBeNull();
     expect(band.getByRole("header", { name: "No pudimos verificar tu enlace" })).toBeOnTheScreen();
+    const card = screen.getByTestId("status-card");
+    expect(card).toHaveStyle({ alignItems: "flex-start", backgroundColor: "#FFFBFB", gap: 10 });
+    const disc = within(card).getByTestId("status-disc", hidden);
+    expect(disc).toHaveStyle({ backgroundColor: "#F9E7DF", height: 56 });
+    expect(StyleSheet.flatten(disc.props.style)).not.toHaveProperty("boxShadow");
     const footer = within(screen.getByTestId("status-actions"));
     expect(footer.getByRole("button", { name: "Reintentar" })).toBeOnTheScreen();
     expect(footer.getByRole("button", { name: "Ir a iniciar sesión" })).toBeOnTheScreen();
@@ -38,5 +52,17 @@ describe("VerifyEmailScreen layout", () => {
     const footer = within(screen.getByTestId("status-actions"));
     expect(footer.getByRole("button", { name: "Ir a iniciar sesión" })).toBeOnTheScreen();
     expect(footer.queryByRole("button", { name: "Reintentar" })).toBeNull();
+  });
+
+  it("keeps a 64 pt white disc on the band on a tablet (01Tk)", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ fontScale: 1, height: 1194, scale: 2, width: 834 });
+    const screen = await open(jest.fn().mockResolvedValue({ status: "verified" }));
+
+    await waitFor(() => expect(screen.getByText("Correo verificado")).toBeOnTheScreen());
+    expect(
+      within(screen.getByTestId("screen-header")).getByTestId("status-disc", hidden),
+    ).toHaveStyle({ backgroundColor: "#FFFBFB", height: 64, width: 64 });
   });
 });

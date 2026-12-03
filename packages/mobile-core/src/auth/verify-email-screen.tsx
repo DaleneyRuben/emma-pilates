@@ -111,6 +111,7 @@ export function VerifyEmailScreen({
         }
         icon={shown.icon}
         note={shown.line}
+        result
         title={shown.title}
       />
     </Screen>
