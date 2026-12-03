@@ -43,18 +43,20 @@ describe("BrandToast", () => {
       borderRadius: 18,
       bottom: 16,
       flexDirection: "row",
-      gap: 12,
+      gap: 10,
       left: 16,
+      paddingLeft: 14,
+      paddingRight: 4,
       position: "absolute",
       right: 16,
     });
-    // Follow-up 285: a toast is a white titulo-fila over a white cuerpo.
+    // C05g (`aviso-breve`): a white titulo-fila over a white compacto note.
     expect(screen.getByText("Reserva confirmada")).toHaveStyle({
       ...textVariants["titulo-fila"],
       color: "#FFFBFB",
     });
     expect(screen.getByText("Te quedan 9 clases en tu plan")).toHaveStyle({
-      ...textVariants.cuerpo,
+      ...textVariants.compacto,
       color: "#FFFBFB",
     });
     const check = screen.getByTestId("glyph-check", hidden);

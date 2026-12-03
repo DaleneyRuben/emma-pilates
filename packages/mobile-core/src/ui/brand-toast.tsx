@@ -38,7 +38,7 @@ export function BrandToast({ note, onClose, style, testID, title }: BrandToastPr
           {title}
         </Text>
         {note === undefined ? null : (
-          <Text tone="onDark" variant="cuerpo">
+          <Text tone="onDark" variant="compacto">
             {note}
           </Text>
         )}
@@ -84,11 +84,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     borderRadius: 18,
     flexDirection: "row",
-    gap: spacing.md,
+    gap: spacing.smLg,
     left: spacing.lg,
     paddingBottom: spacing.md,
-    paddingLeft: spacing.lg,
-    paddingRight: spacing.sm,
+    paddingLeft: spacing.mdLg,
+    paddingRight: spacing.xs,
     paddingTop: spacing.md,
     position: "absolute",
     right: spacing.lg,
