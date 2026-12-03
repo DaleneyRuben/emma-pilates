@@ -253,9 +253,9 @@ export function SubscriptionScreen() {
   );
 }
 
-/** Redesign C12g: a calendar for the free class, a clock once used, a check beside a paid plan (no info glyph in the set). */
+/** Redesign C12g: a calendar for the free class, a clock once used, the info glyph beside a paid plan (C12k3). */
 function guestPassIcon(copy: { eyebrow?: string; title: string }): GlyphName {
-  if (copy.eyebrow !== undefined) return "check";
+  if (copy.eyebrow !== undefined) return "info";
   return copy.title === "Clase de invitada usada" ? "clock" : "calendar";
 }
 
