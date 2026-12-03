@@ -146,9 +146,9 @@ export function CancelClassScreen() {
   const pickedLater = later.includes(selectedDate);
   const isToday = selectedDate === today;
   const day = splitNextClass(visible, isToday, now);
-  // Beside the panel every class is a row, the chosen one filled (as Mi agenda, I01T).
-  const next = split ? undefined : day.next;
-  const rest = split ? visible : day.rest;
+  // E-D14T (audit SC-14): beside the panel the «Próxima» hero stays (tapping it
+  // chooses it); the other classes are rows, the chosen one filled.
+  const { next, rest } = day;
   const branchNameOf = (session: (typeof visible)[number]) =>
     allBranches ? session.branchName : branch.name;
   const openSession = (session: (typeof visible)[number]) =>
