@@ -27,4 +27,13 @@ describe("PersonRow", () => {
       2,
     );
   });
+
+  // Board `elegida` (rule 32): on the chosen row the initials sit on a white disc.
+  it("turns the chosen row's initials to a white disc", async () => {
+    const screen = await render(
+      <PersonRow name="Camila Rojas" onPress={jest.fn()} selected testID="row" />,
+    );
+
+    expect(screen.getByText("CR")).toHaveStyle({ color: "#93615D" });
+  });
 });

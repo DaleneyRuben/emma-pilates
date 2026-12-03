@@ -52,7 +52,8 @@ export function PersonRow({
   const tone = selected ? "onDark" : "ink";
   const content = (
     <>
-      {face ?? <PersonAvatar name={name} photoUri={null} size={36} />}
+      {/* The chosen row's initials turn to a white disc (board `elegida`, rule 32). */}
+      {face ?? <PersonAvatar name={name} onEmphasis={selected} photoUri={null} size={36} />}
       <View style={styles.body}>
         <Text tone={tone} variant="titulo-fila">
           {name}
