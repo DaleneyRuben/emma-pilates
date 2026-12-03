@@ -58,7 +58,7 @@ function InvoiceRow({
       onPress={onPress}
       style={({ pressed }) => [styles.row, (pressed || selected) && styles.pressed]}
     >
-      {/* Redesign C17: the glyph on a 36 pt 100 disc. */}
+      {/* Audit CH-23 (C17): the glyph on a 40 pt 100 disc. */}
       <View style={styles.disc} testID="invoice-row-disc">
         <View testID="invoice-row-glyph">
           <Glyph color={colors.text} name="document" size={18} strokeWidth={1.6} />
@@ -185,10 +185,10 @@ const styles = StyleSheet.create({
   disc: {
     alignItems: "center",
     backgroundColor: rosa[100],
-    borderRadius: 18,
-    height: 36,
+    borderRadius: 20,
+    height: 40,
     justifyContent: "center",
-    width: 36,
+    width: 40,
   },
   panelList: { gap: spacing.mdLg, padding: spacing.xl },
   noteCard: { ...surfaces.card, paddingHorizontal: spacing.mdLg, paddingVertical: spacing.md },
@@ -196,9 +196,9 @@ const styles = StyleSheet.create({
   row: {
     alignItems: "center",
     flexDirection: "row",
-    gap: spacing.md,
-    minHeight: 64,
-    paddingHorizontal: spacing.mdLg,
+    gap: spacing.smLg,
+    minHeight: 48,
+    paddingHorizontal: spacing.md,
     paddingVertical: spacing.smLg,
   },
   screen: { gap: spacing.md },

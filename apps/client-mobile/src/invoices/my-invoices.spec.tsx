@@ -99,10 +99,14 @@ describe("Mis facturas", () => {
   it("lists ready, in-preparation and voided invoices", async () => {
     const screen = await openInvoices([ready, preparing, voided]);
     await screen.findAllByTestId("invoice-row-glyph", { includeHiddenElements: true });
-    // Redesign C17: each row's glyph sits on a 36 pt 100 disc.
+    // Audit CH-23 (C17 fila): each row's glyph sits on a 40 pt 100 disc, the
+    // row gap 10, padding 10/12, at least 48 pt.
     expect(
       screen.getAllByTestId("invoice-row-disc", { includeHiddenElements: true })[0],
-    ).toHaveStyle({ backgroundColor: "#F9E7DF", height: 36 });
+    ).toHaveStyle({ backgroundColor: "#F9E7DF", borderRadius: 20, height: 40, width: 40 });
+    expect(
+      await screen.findByRole("button", { name: /Paquete de 8 clases, jue 5 nov/ }),
+    ).toHaveStyle({ gap: 10, minHeight: 48, paddingHorizontal: 12, paddingVertical: 10 });
 
     expect(
       await screen.findByRole("button", { name: /Paquete de 8 clases, jue 5 nov, Bs 502, Lista/ }),
