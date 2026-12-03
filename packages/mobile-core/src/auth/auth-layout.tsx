@@ -9,7 +9,7 @@ import type { OutcomeBadgeProps } from "../ui/outcome-badge";
 import { Screen } from "../ui/screen";
 import { ScreenHeader } from "../ui/screen-header";
 import { Text } from "../ui/text";
-import { colors, radii, spacing, surfaces } from "../ui/tokens";
+import { colors, radii, shadows, spacing, surfaces } from "../ui/tokens";
 import { useWideScreen } from "../ui/tablet-layout";
 import { TabletAuthScreen } from "./auth-tablet-sheet";
 import { OutcomeDisc } from "./outcome-disc";
@@ -18,7 +18,7 @@ import { StaffAccessSheet } from "./staff-access-sheet";
 /** The white capsule under the Staff wordmark (E-A01, E-A04): the team's entrance. */
 export function TeamAccessBadge({ start = false }: { start?: boolean }) {
   return (
-    <View style={[styles.teamBadge, start && styles.teamBadgeStart]}>
+    <View style={[styles.teamBadge, start && styles.teamBadgeStart]} testID="team-access-badge">
       <Text variant="etiqueta">Acceso del equipo</Text>
     </View>
   );
@@ -259,14 +259,15 @@ const styles = StyleSheet.create({
   screen: {
     backgroundColor: colors.surface,
   },
+  // E-A01: `height:26px;padding:0 11px`, lifted by the button shadow.
   teamBadge: {
+    ...shadows.button,
     alignSelf: "center",
     backgroundColor: colors.card,
     borderRadius: radii.pill,
+    height: 26,
     justifyContent: "center",
-    minHeight: 26,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 3,
+    paddingHorizontal: 11,
   },
   teamBadgeStart: { alignSelf: "flex-start" },
   teamColumn: { alignSelf: "center", maxWidth: 480, width: "100%" },
