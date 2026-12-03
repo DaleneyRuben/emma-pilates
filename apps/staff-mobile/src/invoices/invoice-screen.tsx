@@ -331,7 +331,7 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
         <BrandToast
           note={notice === "Factura subida" ? `${firstName} ya puede verla en su app` : undefined}
           onClose={() => setNotice(null)}
-          style={styles.toast}
+          testID="invoice-toast"
           title={notice}
         />
       )}
