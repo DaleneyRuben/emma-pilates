@@ -1,18 +1,21 @@
-import { colors, LineIcon, radii, spacing, Text } from "@pilates/mobile-core";
+import { colors, NoticeRow, radii, spacing, Text } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
-import { Circle, Polyline } from "react-native-svg";
 
-/** The transient Éxito strip of `05`/`15` after «Guardar QR» (follow-up 95). */
-export function QrSavedNotice() {
+/**
+ * The transient strip of C10q3 / C10a2 after «Guardar QR»: the kit's aviso
+ * with a plain check and 14/600 words, rosa 50 on the card and white on the
+ * enlarged view.
+ */
+export function QrSavedNotice({ onView = false }: { onView?: boolean }) {
   return (
-    <View accessibilityLiveRegion="polite" style={styles.notice}>
-      <LineIcon color={colors.success} size={20} strokeWidth={1.6} style={styles.check}>
-        <Circle cx={12} cy={12} r={9} />
-        <Polyline points="8,12.4 11,15.2 16.2,9.4" />
-      </LineIcon>
-      <Text style={styles.noticeText} variant="cuerpo">
-        QR guardado en tus fotos.
-      </Text>
+    <View accessibilityLiveRegion="polite" style={styles.stretch}>
+      <NoticeRow
+        icon="check"
+        message="QR guardado en tus fotos."
+        soft={!onView}
+        strong
+        testID="qr-saved-notice"
+      />
     </View>
   );
 }
@@ -34,7 +37,6 @@ export function QrSaveFailure() {
 
 const styles = StyleSheet.create({
   centered: { textAlign: "center" },
-  check: { marginTop: spacing.xxs },
   failure: {
     alignSelf: "stretch",
     backgroundColor: colors.card,
@@ -42,15 +44,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
   },
-  notice: {
-    alignItems: "flex-start",
-    alignSelf: "stretch",
-    backgroundColor: colors.successTint,
-    borderRadius: radii.inset,
-    flexDirection: "row",
-    gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.mdLg,
-  },
-  noticeText: { flexShrink: 1 },
+  stretch: { alignSelf: "stretch" },
 });

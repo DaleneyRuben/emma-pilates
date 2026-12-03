@@ -48,6 +48,19 @@ describe("Client payment QR saving", () => {
     await waitFor(() => {
       expect(screen.getByText(saved)).toBeOnTheScreen();
     });
+    // C10q3: the soft aviso strip on the card, an 18 pt plain check, 14/600 words.
+    expect(screen.getByTestId("qr-saved-notice")).toHaveStyle({
+      backgroundColor: "#FEF6F2",
+      borderRadius: 14,
+      gap: 8,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+    });
+    expect(screen.getByTestId("glyph-check", { includeHiddenElements: true })).toHaveProp(
+      "width",
+      18,
+    );
+    expect(screen.getByText(saved)).toHaveStyle({ fontFamily: "WorkSans_600SemiBold", fontSize: 14 });
     expect(MediaLibrary.requestPermissionsAsync).toHaveBeenCalledWith(true, ["photo"]);
     expect(FileSystem.writeAsStringAsync).toHaveBeenCalledWith(
       "file:///cache/emma-pilates-qr.png",
@@ -107,5 +120,7 @@ describe("Client payment QR saving", () => {
       expect(view.getByText(saved)).toBeOnTheScreen();
     });
     expect(view.getByRole("button", { name: "Guardar QR" })).not.toBeBusy();
+    // C10a2: on the enlarged view the strip is white.
+    expect(view.getByTestId("qr-saved-notice")).toHaveStyle({ backgroundColor: "#FFFBFB" });
   });
 });

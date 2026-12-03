@@ -15,6 +15,7 @@ export function NoticeRow({
   danger = false,
   icon = "alert",
   message,
+  soft = false,
   strong = false,
   style,
   testID,
@@ -33,6 +34,8 @@ export function NoticeRow({
   /** The kit's leading glyph: `alert` unless the board draws another (info, calendar, clock…). */
   icon?: GlyphName;
   message: string;
+  /** On a white card or sheet: the rosa 50 fill instead of white (C01n, C10q3, C22d). */
+  soft?: boolean;
   /** The words in `compacto-600`, as the boards' bold one-line avisos (C03f, C04, C13). */
   strong?: boolean;
   /** Layout overrides from a board's own piece, such as C13's 44 pt `oferta`. */
@@ -53,7 +56,10 @@ export function NoticeRow({
     </Text>
   );
   return (
-    <View style={[styles.row, bordered && styles.bordered, style]} testID={testID}>
+    <View
+      style={[styles.row, bordered && styles.bordered, soft && styles.soft, style]}
+      testID={testID}
+    >
       <Glyph
         color={redGlyph ? colors.destructivo : colors.error}
         name={icon}
@@ -96,6 +102,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   message: { flex: 1 },
+  soft: { backgroundColor: colors.background },
   words: { flex: 1, gap: spacing.xxs },
   row: {
     alignItems: "flex-start",

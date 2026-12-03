@@ -91,4 +91,10 @@ describe("NoticeRow", () => {
     });
     expect(screen.getByTestId("glyph-tag", hidden)).toBeTruthy();
   });
+
+  it("fills rosa 50 on a white card when soft (C10q3)", async () => {
+    const screen = await render(<NoticeRow icon="check" message="Listo." soft testID="notice" />);
+
+    expect(screen.getByTestId("notice")).toHaveStyle({ backgroundColor: "#FEF6F2" });
+  });
 });

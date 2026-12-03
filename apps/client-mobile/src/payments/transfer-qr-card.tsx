@@ -175,7 +175,7 @@ export function TransferQrCard({
       )}
       <FullScreenImage
         aspectRatio={ratio}
-        banner={savedAt === "view" ? <QrSavedNotice /> : undefined}
+        banner={savedAt === "view" ? <QrSavedNotice onView /> : undefined}
         footer={
           <View style={styles.footer}>
             <PrimaryButton busy={saving} label="Guardar QR" onPress={() => void save("view")} />
