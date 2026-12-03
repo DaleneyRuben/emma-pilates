@@ -252,8 +252,9 @@ describe("Staff Perfil footer", () => {
     const screen = await openProfile("coordinator");
 
     const footer = within(screen.getByTestId("profile-footer"));
+    // Audit row 30: the version in secundario, as the client app's.
     expect(footer.getByText(/^Emma Pilates Studio · versión \S+$/)).toHaveStyle({
-      color: "#8A5B57",
+      color: "#93615D",
     });
     expect(footer.queryByRole("link", { name: "Cerrar mi cuenta" })).toBeNull();
     // The screen's 10 pt gap plus 6 makes the 16 pt above the footer.

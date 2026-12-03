@@ -148,9 +148,10 @@ describe("Client Perfil footer", () => {
     expect(logout).toBeGreaterThan(order.indexOf("profile-group-help"));
     expect(order.indexOf("profile-footer")).toBeGreaterThan(logout);
     const footer = within(screen.getByTestId("profile-footer"));
+    // Audit row 30 (C18): the version in secundario.
     expect(footer.getByText("Emma Pilates Studio · versión 1.0.1")).toHaveStyle({
-      color: "#8A5B57",
-      fontSize: 12,
+      color: "#93615D",
+      fontSize: 13,
     });
     expect(footer.getByRole("link", { name: "Política de privacidad" })).toBeOnTheScreen();
     expect(footer.getByRole("link", { name: "Cerrar mi cuenta" })).toBeOnTheScreen();

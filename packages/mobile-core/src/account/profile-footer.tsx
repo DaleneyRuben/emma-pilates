@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
+import { useIsTablet } from "../ui/tablet-layout";
 import { Text } from "../ui/text";
 import { spacing } from "../ui/tokens";
 import { textVariants } from "../ui/type-scale";
@@ -8,17 +9,18 @@ import { textVariants } from "../ui/type-scale";
 export type ProfileFooterLink = { label: string; onPress: () => void; testID: string };
 
 /**
- * Each 12 pt link's own box is 44 pt tall (hit slop past the row's bounds
+ * Each 13 pt link's own box is 44 pt tall (hit slop past the row's bounds
  * would be clipped). The row pulls back the extra above it so the lines sit
  * 2 pt apart; the extra below stays inside the footer, at the end of Perfil.
  */
-const linkReach = (44 - textVariants["enlace-pie"].lineHeight) / 2;
+const linkReach = (44 - textVariants["enlace-secundario"].lineHeight) / 2;
 
 /**
  * The end of Perfil in both apps (C18s, E-F24; follow-up 293): two fixed
  * lines straight on Fondo with no card, the studio and its version, then the
- * links split by a dot, in `texto-pie` at 12 regular, 16 pt under the
- * «Cerrar sesión» card.
+ * links, 16 pt under the «Cerrar sesión» card. Audit row 30 (C18, 18T): the
+ * version in `secundario`, the links in `enlace-secundario` (700); a phone
+ * splits them by a dot, a tablet sets them 14 pt apart with none.
  */
 export function ProfileFooter({
   links,
@@ -30,16 +32,17 @@ export function ProfileFooter({
   screenGap?: number;
   version: string;
 }) {
+  const tablet = useIsTablet();
   return (
     <View style={[styles.footer, { marginTop: spacing.lg - screenGap }]} testID="profile-footer">
-      <Text style={styles.centered} tone="texto-pie" variant="pie">
+      <Text style={styles.centered} variant="secundario">
         {`Emma Pilates Studio · versión ${version}`}
       </Text>
-      <View style={styles.links} testID="profile-footer-links">
+      <View style={[styles.links, tablet && styles.linksTablet]} testID="profile-footer-links">
         {links.map((link, index) => (
           <Fragment key={link.testID}>
-            {index === 0 ? null : (
-              <Text tone="texto-pie" variant="pie">
+            {index === 0 || tablet ? null : (
+              <Text testID="profile-footer-dot" variant="secundario">
                 {" · "}
               </Text>
             )}
@@ -49,9 +52,7 @@ export function ProfileFooter({
               style={styles.link}
               testID={link.testID}
             >
-              <Text tone="texto-pie" variant="enlace-pie">
-                {link.label}
-              </Text>
+              <Text variant="enlace-secundario">{link.label}</Text>
             </Pressable>
           </Fragment>
         ))}
@@ -73,4 +74,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginTop: -linkReach,
   },
+  linksTablet: { columnGap: 14 },
 });

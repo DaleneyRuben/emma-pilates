@@ -1,22 +1,23 @@
 import { fireEvent, render } from "@testing-library/react-native";
+import { Dimensions } from "react-native";
 
 import { textVariants } from "../ui/type-scale";
 import { ProfileFooter } from "./profile-footer";
 
 // Follow-up 293 (C18s, E-F24): Perfil ends in two quiet lines straight on
-// Fondo, the version and the links, in texto-pie at 12 regular.
+// Fondo, the version and the links. Audit row 30 (C18, 18T): the version in
+// secundario, the links in enlace-secundario (700).
 describe("ProfileFooter", () => {
   const links = [
     { label: "Política de privacidad", onPress: jest.fn(), testID: "profile-privacy" },
     { label: "Cerrar mi cuenta", onPress: jest.fn(), testID: "profile-close-account" },
   ];
 
-  it("names the studio and the version on the first line, in pie", async () => {
+  it("names the studio and the version on the first line, in secundario", async () => {
     const screen = await render(<ProfileFooter links={links} version="1.3.0" />);
 
     expect(screen.getByText("Emma Pilates Studio · versión 1.3.0")).toHaveStyle({
-      ...textVariants.pie,
-      color: "#8A5B57",
+      ...textVariants.secundario,
       textAlign: "center",
     });
   });
@@ -29,22 +30,30 @@ describe("ProfileFooter", () => {
     expect(footer).not.toHaveStyle({ backgroundColor: "#FFFBFB" });
   });
 
-  it("draws the links on one line, underlined at regular weight, split by a dot", async () => {
+  it("draws the links on one line, underlined in bold, split by a dot", async () => {
     const screen = await render(<ProfileFooter links={links} version="1.3.0" />);
 
     // The taller links overlap the 2 pt gap, so the lines still sit 2 pt apart.
     expect(screen.getByTestId("profile-footer-links")).toHaveStyle({
       flexDirection: "row",
       flexWrap: "wrap",
-      marginTop: -13,
+      marginTop: -(44 - textVariants["enlace-secundario"].lineHeight) / 2,
     });
     for (const label of ["Política de privacidad", "Cerrar mi cuenta"]) {
-      expect(screen.getByText(label)).toHaveStyle({
-        ...textVariants["enlace-pie"],
-        color: "#8A5B57",
-      });
+      expect(screen.getByText(label)).toHaveStyle(textVariants["enlace-secundario"]);
     }
-    expect(screen.getByText(" · ")).toHaveStyle({ ...textVariants.pie, color: "#8A5B57" });
+    expect(screen.getByText(" · ")).toHaveStyle(textVariants.secundario);
+  });
+
+  it("sets the links apart with no dot on a tablet (18T)", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
+    const screen = await render(<ProfileFooter links={links} version="1.3.0" />);
+
+    expect(screen.queryByText(" · ")).toBeNull();
+    expect(screen.getByTestId("profile-footer-links")).toHaveStyle({ columnGap: 14 });
+    jest.restoreAllMocks();
   });
 
   it("draws a single link with no dot", async () => {
