@@ -102,6 +102,7 @@ export function EvaluationSlotPicker({
         horizontal
         showsHorizontalScrollIndicator={false}
         style={styles.dayStrip}
+        testID="evaluation-day-strip"
       >
         {days.map((day) => {
           const chip = dayChipLabel(day.date);
@@ -178,9 +179,12 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginTop: spacing.xs,
   },
-  dayStrip: { flexGrow: 0, flexShrink: 0 },
+  // Kit `tira-de-dias` (`asoma`, audit row 33): the strip runs past the
+  // card's right padding to its edge, so the next day peeks out there
+  // instead of being cut inside the padding.
+  dayStrip: { flexGrow: 0, flexShrink: 0, marginRight: -spacing.lg },
   dayTitle: { flexShrink: 1 },
-  days: { gap: spacing.sm },
+  days: { gap: spacing.sm, paddingRight: spacing.lg },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   nutritionist: {
     ...surfaces.card,
