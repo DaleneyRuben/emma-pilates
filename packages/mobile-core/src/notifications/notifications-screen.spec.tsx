@@ -274,11 +274,11 @@ describe("NotificationsScreen", () => {
       fontFamily: "Lora_500Medium",
       fontSize: 22,
     });
-    const bell = screen.getByTestId("empty-state-icon-bell", {
-      includeHiddenElements: true,
-    });
-    expect(bell).toHaveProp("stroke", "#93615D");
-    expect(bell).toHaveProp("width", 28);
+    // Boards C19b/19Tb: the side drawing in the 148 pt white disc, not a bell.
+    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148, width: 148 });
+    expect(
+      screen.queryByTestId("empty-state-icon-bell", { includeHiddenElements: true }),
+    ).toBeNull();
     expect(
       screen.getByText("Aquí te avisaremos sobre tus clases, pagos y evaluaciones."),
     ).toHaveStyle({ color: "#93615D", fontSize: 15 });

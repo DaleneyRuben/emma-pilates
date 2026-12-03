@@ -12,6 +12,7 @@ import { ScrollView, StyleSheet, View } from "react-native";
 
 import { EmptyState } from "../ui/empty-state";
 import { NoticeRow } from "../ui/notice-row";
+import { illustrations } from "../ui/illustrations";
 import { PrimaryButton } from "../ui/primary-button";
 import { QueryFailure } from "../ui/query-failure";
 import { Screen } from "../ui/screen";
@@ -183,6 +184,7 @@ export function NotificationsScreen({
             )
           }
           icon="bell"
+          illustration={illustrations.side}
           message={emptySupport}
           title="No tienes notificaciones."
           variant="plain"
