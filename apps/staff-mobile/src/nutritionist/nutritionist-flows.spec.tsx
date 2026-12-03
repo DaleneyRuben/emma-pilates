@@ -73,7 +73,14 @@ describe("Nutritionist agenda and availability", () => {
     await fireEvent.press(screen.getByTestId("cancel-evaluation-evaluation-1"));
     const sheet = within(screen.getByTestId("cancel-evaluation-sheet"));
     expect(sheet.getByText(/ · Valeria Áñez$/)).toBeOnTheScreen();
-    expect(sheet.getByText("Le avisamos y el horario queda libre")).toBeOnTheScreen();
+    expect(sheet.getByText("Le avisamos y el horario queda libre")).toHaveStyle({
+      fontSize: 14,
+    });
+    // Audit SF-11 (E-N02): the facts sit on 40 pt rosa 100 discs, no card.
+    expect(sheet.getAllByTestId("sheet-fact-disc")[0]).toHaveStyle({
+      backgroundColor: "#F9E7DF",
+      height: 40,
+    });
     await fireEvent.press(sheet.getByRole("button", { name: "Sí, cancelar evaluación" }));
 
     await waitFor(() => {

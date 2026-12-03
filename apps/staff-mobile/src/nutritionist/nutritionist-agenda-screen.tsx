@@ -8,7 +8,6 @@ import {
 import {
   BrandToast,
   ConfirmationSheet,
-  IconRow,
   LoadingState,
   NoticeRow,
   QueryFailure,
@@ -19,6 +18,7 @@ import {
   useRefetchOnFocus,
   useStickyNotice,
   SectionTitle,
+  SheetFact,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
@@ -170,15 +170,15 @@ export function NutritionistAgendaScreen() {
       >
         {cancelling !== null ? (
           <View style={styles.sheetRows}>
-            <IconRow
+            <SheetFact
               icon="calendar"
-              label={`${agendaDayLabel(civilDateOf(cancelling.startsAt), today).split(" · ")[0]}, ${clockTime(cancelling.startsAt)} · ${cancelling.clientName}`}
+              text={`${agendaDayLabel(civilDateOf(cancelling.startsAt), today).split(" · ")[0]}, ${clockTime(cancelling.startsAt)} · ${cancelling.clientName}`}
             />
-            <IconRow icon="bell" label="Le avisamos y el horario queda libre" />
+            <SheetFact icon="bell" text="Le avisamos y el horario queda libre" />
             {cancelling.paymentConfirmed === true ? (
-              <IconRow
+              <SheetFact
                 icon="receipt"
-                label={`El pago de ${cancelling.clientName.split(" ")[0]} sigue vigente; ella elige otro turno.`}
+                text={`El pago de ${cancelling.clientName.split(" ")[0]} sigue vigente; ella elige otro turno.`}
               />
             ) : null}
           </View>
@@ -197,6 +197,7 @@ const styles = StyleSheet.create({
   column: { gap: spacing.md },
   screen: { paddingHorizontal: spacing.lg },
   // Board N02: the facts are plain lines on the white sheet, not a card.
-  sheetRows: { marginHorizontal: -spacing.lg },
+  // E-N02: the facts 4 pt apart on the sheet, no card.
+  sheetRows: { gap: spacing.xs },
   tablet: { alignSelf: "center", maxWidth: 560, width: "100%" },
 });

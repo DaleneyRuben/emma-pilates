@@ -143,7 +143,7 @@ describe("Client My Bookings", () => {
     // C05c (audit row 24): the sheet's facts are rows with icon discs, no card.
     expect(screen.getByText("La clase vuelve a tu plan")).toBeOnTheScreen();
     expect(screen.getByTestId("cancel-facts")).not.toHaveStyle({ backgroundColor: "#FFFBFB" });
-    const discs = screen.getAllByTestId("cancel-fact-disc");
+    const discs = screen.getAllByTestId("sheet-fact-disc");
     expect(discs).toHaveLength(2);
     expect(discs[0]).toHaveStyle({ backgroundColor: rosa[100], height: 40, width: 40 });
     await fireEvent.press(screen.getByRole("button", { name: "Sí, cancelar reserva" }));

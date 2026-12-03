@@ -1,7 +1,8 @@
 import { StyleSheet, View } from "react-native";
 
 import { Glyph, type GlyphName } from "./glyph";
-import { colors, rosa } from "./tokens";
+import { Text } from "./text";
+import { colors, rosa, spacing } from "./tokens";
 
 /** Every board's sheet grabber (audit CD-17): 40×4, rosa 300, radius 2, centred. */
 export function SheetGrabber() {
@@ -20,6 +21,37 @@ export function SheetLeadDisc({ icon, testID }: { icon: GlyphName; testID?: stri
   );
 }
 
+/**
+ * One fact of a confirmation sheet (kit `fact`), on the sheet and never in a
+ * card: the icon on a rosa 100 disc beside the line and its note. `regular`
+ * is a 40 pt disc and a 14/600 line (C05c, E-N02); `small` a 36 pt disc and
+ * a cuerpo line (E-D24).
+ */
+export function SheetFact({
+  icon,
+  note,
+  size = "regular",
+  text,
+}: {
+  icon: GlyphName;
+  note?: string;
+  size?: "regular" | "small";
+  text: string;
+}) {
+  const small = size === "small";
+  return (
+    <View style={styles.fact} testID="sheet-fact">
+      <View style={[styles.factDisc, small && styles.factDiscSmall]} testID="sheet-fact-disc">
+        <Glyph color={colors.text} name={icon} size={small ? 18 : 20} strokeWidth={1.7} />
+      </View>
+      <View style={styles.factTexts}>
+        <Text variant={small ? "cuerpo" : "compacto-600"}>{text}</Text>
+        {note === undefined ? null : <Text variant="secundario">{note}</Text>}
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   disc: {
     alignItems: "center",
@@ -30,6 +62,17 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 56,
   },
+  fact: { alignItems: "center", flexDirection: "row", gap: spacing.md, minHeight: 44 },
+  factDisc: {
+    alignItems: "center",
+    backgroundColor: rosa[100],
+    borderRadius: 20,
+    height: 40,
+    justifyContent: "center",
+    width: 40,
+  },
+  factDiscSmall: { borderRadius: 18, height: 36, width: 36 },
+  factTexts: { flex: 1, gap: 1, minWidth: 0 },
   grabber: {
     alignSelf: "center",
     backgroundColor: rosa[300],

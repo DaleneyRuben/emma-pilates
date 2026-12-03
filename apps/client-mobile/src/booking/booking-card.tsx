@@ -8,11 +8,9 @@ import {
   formatCancellationWindow,
   formatStartTime,
   formatTimeRange,
-  Glyph,
-  type GlyphName,
   isInsideCancellationWindow,
   radii,
-  rosa,
+  SheetFact,
   spacing,
   StatePill,
   Text,
@@ -167,21 +165,6 @@ export function BookingRow({
   );
 }
 
-/** One fact of C05c's sheet (kit `fact`): the icon on a 40 pt 100 disc, the line, its note. */
-function SheetFact({ icon, note, text }: { icon: GlyphName; note?: string; text: string }) {
-  return (
-    <View style={styles.fact} testID="cancel-fact">
-      <View style={styles.factDisc} testID="cancel-fact-disc">
-        <Glyph color={colors.text} name={icon} size={20} strokeWidth={1.7} />
-      </View>
-      <View style={styles.rowTexts}>
-        <Text variant="compacto-600">{text}</Text>
-        {note === undefined ? null : <Text variant="secundario">{note}</Text>}
-      </View>
-    </View>
-  );
-}
-
 /**
  * C05c's facts inside the cancel sheet: the class, then that it returns to
  * the Plan, as rows with icon discs and no card (audit row 24).
@@ -210,15 +193,6 @@ const styles = StyleSheet.create({
     height: 56,
     justifyContent: "center",
     width: 52,
-  },
-  fact: { alignItems: "center", flexDirection: "row", gap: spacing.md, minHeight: 44 },
-  factDisc: {
-    alignItems: "center",
-    backgroundColor: rosa[100],
-    borderRadius: 20,
-    height: 40,
-    justifyContent: "center",
-    width: 40,
   },
   facts: { gap: spacing.smLg },
   row: {
