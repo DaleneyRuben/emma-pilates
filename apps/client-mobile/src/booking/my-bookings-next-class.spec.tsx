@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
-import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { clearMobileQueryCache, illustrations } from "@pilates/mobile-core";
 
 import App from "../../App";
 import {
@@ -65,8 +65,12 @@ const later = {
   ...facts(50 * hour),
 };
 
-async function openMyBookings(upcoming: unknown[]) {
+async function openMyBookings(
+  upcoming: unknown[],
+  extraRoutes: Parameters<typeof routeFetcher>[0] = {},
+) {
   const fetcher = routeFetcher({
+    ...extraRoutes,
     "/api/v1/clients/current": () => jsonResponse(profile),
     "/api/v1/clients/current/subscription": () => jsonResponse(active),
     "/api/v1/bookings": () => jsonResponse(upcoming),
@@ -114,6 +118,17 @@ describe("Client Mis reservas, palette B", () => {
     // Decision 6 (C05): «Después» over the rest, «Reservar otra clase» at the end.
     expect(screen.getByRole("header", { name: "Después" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Reservar otra clase" })).toBeOnTheScreen();
+  });
+
+  // Audit CD-16 (C05, C05i, 05T): every Mis reservas main card shows side_w,
+  // whatever the class.
+  it("draws the side stretch on the main card whatever the class", async () => {
+    const screen = await openMyBookings([soon]);
+
+    expect(
+      screen.getByTestId("bookings-next-class-figure", { includeHiddenElements: true }),
+    ).toHaveProp("source", illustrations.sideWhite);
+    expect(screen.getByTestId("bookings-next-class")).toHaveStyle({ paddingBottom: 4 });
   });
 
   it("says a waitlist place in words, without a pill", async () => {

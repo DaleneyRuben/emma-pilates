@@ -1,10 +1,10 @@
 import {
-  classFigureWhite,
   colors,
   formatCancellationWindow,
   formatStartTime,
   formatTimeRange,
   Glyph,
+  illustrations,
   rosa,
   spacing,
   StatePill,
@@ -52,13 +52,15 @@ export function NextBookingHero({
   const label = [eyebrow, title, places, detail, freeUntil].filter(Boolean).join(", ");
   return (
     <View style={styles.hero} testID="bookings-next-class">
-      {/* Redesign C05 (kit heroBig): the class drawing top right, out of the text's way. */}
+      {/* Redesign C05 (kit heroBig): the side stretch top right, out of the text's
+          way, whatever the class (audit CD-16). */}
       <Image
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
         resizeMode="contain"
-        source={classFigureWhite(item.classTypeName)}
+        source={illustrations.sideWhite}
         style={styles.figure}
+        testID="bookings-next-class-figure"
       />
       <View accessibilityLabel={label} accessible style={styles.content}>
         <View style={styles.top}>
