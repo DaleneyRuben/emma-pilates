@@ -91,7 +91,7 @@ export function VerifyEmailScreen({
   const shown = outcome[state];
 
   return (
-    <Screen style={styles.screen}>
+    <Screen decoration="rama" style={styles.screen}>
       <StatusLayout
         actions={
           state === "loading" ? null : state === "failed" ? (

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { recoveryScreenLayout } from "./render-error-boundary";
-import { InsideTabBar } from "./screen";
+import { InsideTabBar, TabRoot } from "./screen";
 
 type StackLayoutProps = {
   children: ReactNode;
@@ -18,7 +18,13 @@ type StackLayoutProps = {
 export function tabStackScreenLayout({ children, navigation, route }: StackLayoutProps) {
   const content = recoveryScreenLayout({ children });
   const root = navigation.getState().routes[0]?.key === route.key;
-  return root ? <InsideTabBar>{content}</InsideTabBar> : content;
+  return root ? (
+    <InsideTabBar>
+      <TabRoot>{content}</TabRoot>
+    </InsideTabBar>
+  ) : (
+    content
+  );
 }
 
 /**
@@ -37,7 +43,9 @@ export function createTabStackScreenLayout(
     // A tab's own root keeps the bar even where another tab treats it as a
     // task (the Assistant's Caja); a task a link opened first does not.
     const task = tasks.has(name) && !(first && roots.has(name));
-    return task ? content : <InsideTabBar>{content}</InsideTabBar>;
+    // Only the stack's root draws the branch on its ground (audit row 19).
+    const shown = first && !task ? <TabRoot>{content}</TabRoot> : content;
+    return task ? shown : <InsideTabBar>{shown}</InsideTabBar>;
   };
 }
 

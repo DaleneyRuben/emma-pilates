@@ -1,7 +1,7 @@
 import { render } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 
-import { InsideTabBar, Screen } from "./screen";
+import { InsideTabBar, Screen, TabRoot } from "./screen";
 
 // The safe-area view hands its host an edge → mode map; the edges in force are
 // the ones not switched off.
@@ -60,11 +60,23 @@ describe("Screen inside the tab bar (FIX-023)", () => {
 // Redesign (option 3): the ground is 50 with two soft Rubor blobs in the
 // corners, away from small text, and the branch top right (kit `shell.cjs`).
 describe("Screen ground", () => {
-  it("draws the blobs and the branch behind the content", async () => {
-    const screen = await render(<Screen testID="app-screen" />);
+  it("draws the blobs and the branch behind a tab's root screen", async () => {
+    const screen = await render(
+      <TabRoot>
+        <Screen testID="app-screen" />
+      </TabRoot>,
+    );
 
     expect(screen.getByTestId("ground-blobs")).toBeTruthy();
     expect(screen.getByTestId("ground-decoration-rama")).toBeTruthy();
+  });
+
+  // Audit row 19 (kit `deco: 'none'`): a pushed screen or a form has no branch.
+  it("leaves the branch out of a screen that is not a tab's root", async () => {
+    const screen = await render(<Screen testID="app-screen" />);
+
+    expect(screen.getByTestId("ground-blobs")).toBeTruthy();
+    expect(screen.queryByTestId("ground-decoration-rama")).toBeNull();
   });
 
   it("lets a screen leave the branch out", async () => {

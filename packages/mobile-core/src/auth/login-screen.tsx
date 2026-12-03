@@ -149,7 +149,7 @@ export function LoginScreen({
   });
 
   return (
-    <Screen edges={sheetEdges} style={styles.screen}>
+    <Screen decoration="rama" edges={sheetEdges} style={styles.screen}>
       {/* White under the foot of the sheet, so dragging the form up past its
           end never shows the ground beneath it (lower than the sheet's top). */}
       <View pointerEvents="none" style={styles.underlay}>

@@ -39,6 +39,38 @@ describe("tabStackScreenLayout", () => {
   });
 });
 
+// Audit row 19 (kit `deco`): only a tab's root draws the branch on its ground.
+describe("the ground's branch in a tab's stack", () => {
+  const layout = createTabStackScreenLayout(new Set(["EditProfile"]), new Set(["Home"]));
+
+  it("draws it on the tab's root", async () => {
+    const screen = await render(
+      layout({
+        children: <Screen testID="app-screen" />,
+        navigation: navigationWithRoot("home"),
+        route: { key: "home", name: "Home" },
+      }),
+    );
+
+    expect(screen.getByTestId("ground-decoration-rama")).toBeTruthy();
+  });
+
+  it.each([
+    ["a pushed browsing screen", "Notifications"],
+    ["a form", "EditProfile"],
+  ])("leaves it out of %s", async (_kind, name) => {
+    const screen = await render(
+      layout({
+        children: <Screen testID="app-screen" />,
+        navigation: navigationWithRoot("home"),
+        route: { key: name, name },
+      }),
+    );
+
+    expect(screen.queryByTestId("ground-decoration-rama")).toBeNull();
+  });
+});
+
 // Design follow-up 254 § 3: the bar stays on browsing screens and hides only
 // inside a task, so only a task keeps the bottom safe area itself.
 describe("createTabStackScreenLayout", () => {

@@ -39,6 +39,17 @@ export function InsideTabBar({ children }: { children: ReactNode }) {
   return <InsideTabBarContext.Provider value>{children}</InsideTabBarContext.Provider>;
 }
 
+const TabRootContext = createContext(false);
+
+/**
+ * The root screen of a tab's stack. Only there, and on a sign-in page with no
+ * back control, does the ground draw the branch top right; a pushed screen or
+ * a form leaves it out (redesign batch 2, audit row 19, kit `deco: 'none'`).
+ */
+export function TabRoot({ children }: { children: ReactNode }) {
+  return <TabRootContext.Provider value>{children}</TabRootContext.Provider>;
+}
+
 /**
  * What a header band needs to reach the screen's edges (Rosa Emma): the
  * screen's own view, and how far its content starts from its top-left corner.
@@ -83,12 +94,13 @@ function keepsTopEdge(edges: SafeAreaViewProps["edges"]): boolean {
 }
 
 export type ScreenProps = SafeAreaViewProps & {
-  /** The drawing top right of the ground; the branch unless the board shows another. */
+  /** The drawing top right of the ground; the branch on a tab's root, none elsewhere. */
   decoration?: GroundDecoration;
 };
 
 export function Screen({ children, decoration, edges, style, ...props }: ScreenProps) {
   const insideTabBar = useContext(InsideTabBarContext);
+  const tabRoot = useContext(TabRootContext);
   // A screen inside another one (the iPad's client file beside the search)
   // starts at its parent's content: its band reaches up through the parent's
   // top padding instead of a safe area it does not overlap.
@@ -125,7 +137,7 @@ export function Screen({ children, decoration, edges, style, ...props }: ScreenP
         ]}
       >
         {/* A screen nested in another (the iPad's client file) stands on its parent's ground. */}
-        {parent === null ? <Ground decoration={decoration} /> : null}
+        {parent === null ? <Ground decoration={decoration ?? (tabRoot ? "rama" : "none")} /> : null}
         {children}
       </SafeAreaView>
     </ScreenFrameContext.Provider>

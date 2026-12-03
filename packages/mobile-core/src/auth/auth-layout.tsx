@@ -106,6 +106,9 @@ export function AuthenticationScreen({
 
   return (
     <Screen
+      // Kit `deco` (audit row 19): the branch only on a page with no way back,
+      // no brand and a short title; a form or a pushed page leaves it out.
+      decoration={topBar === undefined && !brand && (title?.length ?? 0) <= 18 ? "rama" : "none"}
       edges={footer === undefined ? undefined : footerEdges}
       style={[styles.screen, footer !== undefined && footerScreen]}
     >

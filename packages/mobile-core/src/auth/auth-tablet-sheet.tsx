@@ -47,7 +47,12 @@ export function TabletAuthScreen({
   const bottom = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   const heading = topBar?.title ?? title;
   return (
-    <Screen edges={sheetEdges} style={styles.screen}>
+    <Screen
+      // Kit `deco` (audit row 19, 01Tb): a form with its way back has no branch.
+      decoration={topBar === undefined && (title?.length ?? 0) <= 18 ? "rama" : "none"}
+      edges={sheetEdges}
+      style={styles.screen}
+    >
       <FormScrollView
         contentContainerStyle={styles.content}
         revealEndWithKeyboard={revealEndWithKeyboard}
