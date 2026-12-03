@@ -24,6 +24,19 @@ describe("LoginScreen", () => {
     expect(screen.queryByText("Movimiento · Equilibrio · Bienestar")).toBeNull();
   });
 
+  // Audit row 34 (board C01): the button stands 30 pt under the fields, and a
+  // rosa 100 hairline sits 4 pt above «¿No tienes una cuenta?».
+  it("spaces the button and the sign-up prompt as the board does", async () => {
+    const screen = await render(<LoginScreen onRegister={jest.fn()} onSubmit={jest.fn()} />);
+
+    expect(screen.getByTestId("login-before-submit")).toHaveStyle({ height: 2 });
+    expect(screen.getByTestId("login-register")).toHaveStyle({
+      borderTopColor: "#F9E7DF",
+      borderTopWidth: 1,
+      paddingTop: 4,
+    });
+  });
+
   // Follow-up 288 A: the logo on the 200 band fills the top (the team's with
   // its capsule) and the form sits in a white sheet anchored to the bottom,
   // «Regístrate» inside it, so the lower half is never empty.
