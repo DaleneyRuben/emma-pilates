@@ -179,10 +179,12 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
               )}
               {wide ? (
                 <>
+                  {/* Audit CH-15 (18T, decision 10): the Destructivo outline. */}
                   <OutlinedButton
                     label="Cerrar sesión"
                     onPress={() => setConfirmingLogout(true)}
                     testID="profile-logout"
+                    tone="error"
                   />
                   {/* 18T: the column's own gap is 16 pt. */}
                   {footer(spacing.lg)}

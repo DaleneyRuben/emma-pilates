@@ -52,6 +52,9 @@ describe("Perfil on a tablet", () => {
     expect(identity).toHaveStyle({ alignItems: "center", backgroundColor: "#FFFBFB" });
     expect(within(identity).getByRole("button", { name: "Editar" })).toBeOnTheScreen();
     expect(within(left).getByRole("button", { name: "Cerrar sesión" })).toBeOnTheScreen();
+    // Audit CH-15 (18T, decision 10): «Cerrar sesión» is the Destructivo outline.
+    expect(within(left).getByTestId("profile-logout")).toHaveStyle({ borderColor: "#A04640" });
+    expect(within(left).getByText("Cerrar sesión")).toHaveStyle({ color: "#A04640" });
     // The column's 16 pt gap is already the footer's 16 pt.
     expect(within(left).getByTestId("profile-footer")).toHaveStyle({ marginTop: 0 });
     expect(within(left).getByTestId("profile-close-account")).toBeOnTheScreen();
