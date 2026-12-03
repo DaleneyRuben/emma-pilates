@@ -10,7 +10,12 @@ const hidden = { includeHiddenElements: true };
 describe("UndoToast", () => {
   it("draws the brief notice with the caller's glyph, a compacto-600 title and an enlace action", async () => {
     const screen = await render(
-      <UndoToast icon="trash" onAction={jest.fn()} onExpire={jest.fn()} title="Notificación borrada" />,
+      <UndoToast
+        icon="trash"
+        onAction={jest.fn()}
+        onExpire={jest.fn()}
+        title="Notificación borrada"
+      />,
     );
 
     expect(screen.getByTestId("undo-toast")).toHaveStyle({

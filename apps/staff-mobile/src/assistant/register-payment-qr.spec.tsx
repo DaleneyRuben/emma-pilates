@@ -64,7 +64,10 @@ describe("Registrar pago by QR (S10)", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar Bs 560 por QR" }));
     await waitFor(() => expect(screen.getByText("Comprobante enviado")).toBeOnTheScreen());
     // Board E-P07: the check on a 56 pt rosa 100 disc inside the white resultado card.
-    expect(screen.getByTestId("payment-done-result")).toHaveStyle({ backgroundColor: "#FFFBFB", borderRadius: 20 });
+    expect(screen.getByTestId("payment-done-result")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderRadius: 20,
+    });
     expect(
       within(screen.getByTestId("payment-done-result")).getByTestId("state-screen-disc", {
         includeHiddenElements: true,

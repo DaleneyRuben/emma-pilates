@@ -197,9 +197,9 @@ describe("S28 Para contactar", () => {
       ).toBeOnTheScreen();
     });
     // E-K02a: the ruled kit aviso, its words in cuerpo.
-    expect(screen.getByText("No pudimos marcar a Valeria Quiroga. Inténtalo de nuevo.")).toHaveStyle(
-      { fontSize: 15 },
-    );
+    expect(
+      screen.getByText("No pudimos marcar a Valeria Quiroga. Inténtalo de nuevo."),
+    ).toHaveStyle({ fontSize: 15 });
     expect(screen.getByText("Por qué está aquí")).toBeOnTheScreen();
   });
 

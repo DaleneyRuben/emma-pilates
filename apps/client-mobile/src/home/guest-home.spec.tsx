@@ -84,7 +84,10 @@ describe("the guest's Inicio", () => {
       paddingHorizontal: 12,
       paddingVertical: 10,
     });
-    expect(notice.getByTestId("glyph-gift", { includeHiddenElements: true })).toHaveProp("width", 18);
+    expect(notice.getByTestId("glyph-gift", { includeHiddenElements: true })).toHaveProp(
+      "width",
+      18,
+    );
     expect(notice.getByText("El código de Lucía todavía no está activo")).toHaveStyle({
       fontFamily: "WorkSans_600SemiBold",
       fontSize: 14,

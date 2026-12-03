@@ -165,7 +165,11 @@ describe("Fallas de equipos for the Coordinator", () => {
     await fireEvent.press(await screen.findByRole("button", { name: "Sí, marcar resuelta" }));
 
     const notice = await screen.findByTestId("fault-resolve-failure");
-    expect(notice).toHaveStyle({ backgroundColor: "#FFFBFB", borderColor: "#E7CCBF", borderWidth: 1 });
+    expect(notice).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#E7CCBF",
+      borderWidth: 1,
+    });
     expect(
       within(notice).getByText("No pudimos marcar resuelta la falla. Inténtalo de nuevo."),
     ).toHaveStyle({ color: "#93615D", fontSize: 15 });
@@ -202,7 +206,11 @@ describe("Fallas de equipos for the Coordinator", () => {
     expect(await screen.findByText("No hay fallas abiertas")).toBeOnTheScreen();
     // Board E-H11: the empty block sits in the kit's white tarjeta.
     expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
-    expect(screen.getByText("No hay fallas abiertas").parent?.parent).toHaveStyle({ backgroundColor: "#FFFBFB", borderColor: "#F9E7DF", borderRadius: 20 });
+    expect(screen.getByText("No hay fallas abiertas").parent?.parent).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#F9E7DF",
+      borderRadius: 20,
+    });
     expect(
       screen.getByText(
         "Todo el equipo de Centro se puede usar. Si una instructora reporta una falla, te avisamos y aparece aquí.",

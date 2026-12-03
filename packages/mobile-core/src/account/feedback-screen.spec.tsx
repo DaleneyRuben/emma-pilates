@@ -220,8 +220,14 @@ describe("FeedbackScreen (REL-012)", () => {
     });
     // C25g, E-F11d: one ink alert and the sentence in cuerpo ink inside the box.
     const box = screen.getByTestId("feedback-failure");
-    expect(box).toHaveStyle({ backgroundColor: "#FEF6F2", borderColor: "#CDA697", borderWidth: 1.5 });
-    expect(within(box).getAllByTestId(/^glyph-|^inline-error-icon/, { includeHiddenElements: true })).toHaveLength(1);
+    expect(box).toHaveStyle({
+      backgroundColor: "#FEF6F2",
+      borderColor: "#CDA697",
+      borderWidth: 1.5,
+    });
+    expect(
+      within(box).getAllByTestId(/^glyph-|^inline-error-icon/, { includeHiddenElements: true }),
+    ).toHaveLength(1);
     expect(screen.getByText("No pudimos enviar tu comentario. Inténtalo de nuevo.")).toHaveStyle({
       color: "#93615D",
       fontSize: 15,

@@ -1,12 +1,5 @@
 import type { TrainerRosterBookingDto } from "@pilates/api-contracts";
-import {
-  chipStyles,
-  ClientFace,
-  radii,
-  spacing,
-  StatePill,
-  Text,
-} from "@pilates/mobile-core";
+import { chipStyles, ClientFace, radii, spacing, StatePill, Text } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { PersonRow } from "../ui/person-row";

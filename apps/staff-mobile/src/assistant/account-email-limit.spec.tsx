@@ -60,9 +60,10 @@ describe("The staff Account's email limit (BE-013, follow-up 78)", () => {
 
     await submitNewClient(screen);
 
-    expect(
-      await screen.findByText("No pudimos crear la cuenta. Inténtalo de nuevo."),
-    ).toHaveStyle({ color: "#93615D", fontSize: 15 });
+    expect(await screen.findByText("No pudimos crear la cuenta. Inténtalo de nuevo.")).toHaveStyle({
+      color: "#93615D",
+      fontSize: 15,
+    });
   });
 
   it("keeps S05's form and says the limit is the Assistant's", async () => {

@@ -71,7 +71,10 @@ describe("Evaluación nutricional on a tablet", () => {
       padding: 10,
     });
     expect(offer).not.toHaveStyle({ borderWidth: 1 });
-    expect(within(offer).getByText(/./)).toHaveStyle({ fontFamily: "WorkSans_600SemiBold", fontSize: 14 });
+    expect(within(offer).getByText(/./)).toHaveStyle({
+      fontFamily: "WorkSans_600SemiBold",
+      fontSize: 14,
+    });
     expect(within(left).getByText("Gabriela Rojas")).toBeOnTheScreen();
     const right = screen.getByTestId("tablet-columns-right");
     expect(within(right).getByText("Reserva tu evaluación")).toBeOnTheScreen();

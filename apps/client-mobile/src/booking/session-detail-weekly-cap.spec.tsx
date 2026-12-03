@@ -73,10 +73,9 @@ describe("the class detail when the week's classes are used", () => {
       paddingVertical: 10,
     });
     expect(notice).not.toHaveStyle({ borderWidth: 1 });
-    expect(within(notice).getByTestId("glyph-calendar", { includeHiddenElements: true })).toHaveProp(
-      "width",
-      18,
-    );
+    expect(
+      within(notice).getByTestId("glyph-calendar", { includeHiddenElements: true }),
+    ).toHaveProp("width", 18);
     expect(within(notice).getByText(/clases esta semana/)).toHaveStyle({
       fontFamily: "WorkSans_600SemiBold",
       fontSize: 14,

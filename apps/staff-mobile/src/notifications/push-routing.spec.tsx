@@ -100,12 +100,16 @@ describe("Staff push notifications (NOT-002)", () => {
 
     await fireEvent.press(await screen.findByRole("button", { name: /Notificaciones/ }));
     const notice = await screen.findByTestId("notifications-denied-notice");
-    expect(notice).toHaveStyle({ backgroundColor: "#FFFBFB", borderRadius: 14, paddingVertical: 10 });
+    expect(notice).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderRadius: 14,
+      paddingVertical: 10,
+    });
     expect(within(notice).getByTestId("glyph-bell", { includeHiddenElements: true })).toBeTruthy();
     expect(within(notice).getByRole("button", { name: "Abrir Ajustes" })).toBeOnTheScreen();
-    expect(
-      within(notice).getByText(/Las notificaciones están desactivadas/),
-    ).toHaveStyle({ fontSize: 14 });
+    expect(within(notice).getByText(/Las notificaciones están desactivadas/)).toHaveStyle({
+      fontSize: 14,
+    });
   });
 
   // P01 (v2): the staff sheet speaks to the team, not to a Client.

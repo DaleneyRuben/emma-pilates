@@ -100,7 +100,10 @@ describe("Cerrar caja (S25)", () => {
       expect(screen.getByLabelText("Caja cerrada")).toBeOnTheScreen();
     });
     // Board E-S07: the check on a 56 pt rosa 100 disc inside the white resultado card.
-    expect(screen.getByTestId("cash-close-result")).toHaveStyle({ backgroundColor: "#FFFBFB", borderRadius: 20 });
+    expect(screen.getByTestId("cash-close-result")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderRadius: 20,
+    });
     expect(
       within(screen.getByTestId("cash-close-result")).getByTestId("state-screen-disc", {
         includeHiddenElements: true,

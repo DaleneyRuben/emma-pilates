@@ -238,9 +238,7 @@ describe("Client Home", () => {
     ).toHaveLength(1);
     const notice = screen.getByTestId("home-offline-notice");
     expect(notice).toHaveStyle({ backgroundColor: "#FFFBFB", borderRadius: 14 });
-    expect(
-      within(notice).getByTestId("glyph-wifi", { includeHiddenElements: true }),
-    ).toBeTruthy();
+    expect(within(notice).getByTestId("glyph-wifi", { includeHiddenElements: true })).toBeTruthy();
     expect(
       within(notice).getByText("Sin conexión. Mostrando la última información guardada."),
     ).toHaveStyle({ fontSize: 14 });

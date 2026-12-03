@@ -307,7 +307,11 @@ describe("NotificationsScreen", () => {
     });
     // C19b: the kit aviso (white strip, bell, compacto) with its 44 pt link inside.
     const notice = screen.getByTestId("notifications-denied-notice");
-    expect(notice).toHaveStyle({ backgroundColor: "#FFFBFB", borderRadius: 14, paddingVertical: 10 });
+    expect(notice).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderRadius: 14,
+      paddingVertical: 10,
+    });
     expect(within(notice).getByTestId("glyph-bell", { includeHiddenElements: true })).toBeTruthy();
     expect(screen.getByText(/Las notificaciones están desactivadas/)).toHaveStyle({ fontSize: 14 });
     expect(within(notice).getByRole("button", { name: "Abrir Ajustes" })).toHaveStyle({

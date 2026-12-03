@@ -60,7 +60,10 @@ describe("Client payment QR saving", () => {
       "width",
       18,
     );
-    expect(screen.getByText(saved)).toHaveStyle({ fontFamily: "WorkSans_600SemiBold", fontSize: 14 });
+    expect(screen.getByText(saved)).toHaveStyle({
+      fontFamily: "WorkSans_600SemiBold",
+      fontSize: 14,
+    });
     expect(MediaLibrary.requestPermissionsAsync).toHaveBeenCalledWith(true, ["photo"]);
     expect(FileSystem.writeAsStringAsync).toHaveBeenCalledWith(
       "file:///cache/emma-pilates-qr.png",

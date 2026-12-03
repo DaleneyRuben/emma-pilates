@@ -157,7 +157,11 @@ describe("Trainer agenda week at a glance (E1 B)", () => {
 
     expect(await screen.findByText("Hoy no tienes clases")).toBeOnTheScreen();
     // Board E-I04: the empty block sits in the kit's white tarjeta.
-    expect(screen.getByText("Hoy no tienes clases").parent?.parent).toHaveStyle({ backgroundColor: "#FFFBFB", borderColor: "#F9E7DF", borderRadius: 20 });
+    expect(screen.getByText("Hoy no tienes clases").parent?.parent).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#F9E7DF",
+      borderRadius: 20,
+    });
     // Redesign E-I02 (E32): the empty day is a white card with the side drawing.
     expect(
       screen.getByTestId("state-screen-illustration", { includeHiddenElements: true }),

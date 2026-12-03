@@ -158,7 +158,9 @@ describe("Client Home with a payment in review or rejected", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Subir otro comprobante" }));
 
-    const sentence = await screen.findByText("No pudimos iniciar un nuevo pago. Inténtalo de nuevo.");
+    const sentence = await screen.findByText(
+      "No pudimos iniciar un nuevo pago. Inténtalo de nuevo.",
+    );
     expect(sentence).toHaveStyle({ color: "#A04640", fontSize: 14 });
     expect(screen.getByTestId("home-payment-error")).toHaveStyle({
       backgroundColor: "#FFFBFB",

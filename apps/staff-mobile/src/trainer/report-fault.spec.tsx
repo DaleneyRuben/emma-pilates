@@ -115,7 +115,11 @@ describe("Trainer fault report", () => {
     );
     await waitFor(() => expect(screen.getByText("Sin equipos registrados")).toBeOnTheScreen());
     // Board E-I12: the empty block sits in the kit's white tarjeta.
-    expect(screen.getByText("Sin equipos registrados").parent?.parent).toHaveStyle({ backgroundColor: "#FFFBFB", borderColor: "#F9E7DF", borderRadius: 20 });
+    expect(screen.getByText("Sin equipos registrados").parent?.parent).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#F9E7DF",
+      borderRadius: 20,
+    });
     expect(screen.queryByRole("button", { name: "Reformer" })).toBeNull();
     // Redesign E-I10b (E32): a white card with the side drawing.
     expect(

@@ -120,9 +120,7 @@ describe("Client Reservar, palette B", () => {
       fontSize: 14,
     });
     expect(
-      screen
-        .getAllByTestId(/^browse-(day-strip|week-notice)$/)
-        .map((node) => node.props.testID),
+      screen.getAllByTestId(/^browse-(day-strip|week-notice)$/).map((node) => node.props.testID),
     ).toEqual(["browse-day-strip", "browse-week-notice"]);
   });
 
