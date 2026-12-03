@@ -20,7 +20,7 @@ const SURFACES = [
 ];
 // Which web batch draws a screen, by the section its name starts with.
 const WEB_LOT = [[/^(Acceso|Marco|Inicio|RW-(acceso|marco|inicio))/, 11], [/^(Horario|RW-horario)/, 12], [/^(Clientas|RW-clientas)/, 13], [/^(Promociones|Comentarios|RW-(promos|campana|referidos|comentarios))/, 14],
-  [/^(Dinero|Pagos|Caja|Sueldos|Gastos|RW-(pagos|caja|sueldos|gastos|personal-sueldo))/, 15], [/^(Estudio|Personal|Insumos|Equipos|RW-(personal|insumos|equipos))/, 16], [/^(Informes|Ajustes|RW-(informes|ajustes))/, 17]];
+  [/^(Dinero|Pagos|Caja|Sueldos|Gastos|RW-(pagos|caja|sueldos|gastos))/, 15], [/^(Estudio|Personal|Insumos|Equipos|RW-(personal|insumos|equipos))/, 16], [/^(Informes|Ajustes|RW-(informes|ajustes))/, 17]];
 const webLot = (text) => (WEB_LOT.find(([re]) => re.test(text)) || [0, 17])[1];
 // Which batch redraws an existing board, by the start of its file name.
 const LOT_OF = [
