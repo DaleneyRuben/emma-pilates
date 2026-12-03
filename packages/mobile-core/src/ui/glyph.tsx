@@ -99,13 +99,8 @@ export const glyphShapes = {
       <Line x1={4} x2={20} y1={4} y2={20} />
     </>
   ),
-  // 11's pending payment (follow-up 111): two triangles and a lower fill.
-  hourglass: (
-    <>
-      <Path d="M7 4.5h10M7 19.5h10M8 4.5l4 6.2 4-6.2M8 19.5l4-6.2 4 6.2" />
-      <Line x1={10.2} x2={13.8} y1={16.8} y2={16.8} />
-    </>
-  ),
+  // Kit `hourglass` (C11's pending payment): two curved bulbs between caps.
+  hourglass: <Path d="M7 4h10M7 20h10M8 4c0 4 4 5 4 8s-4 4-4 8M16 4c0 4-4 5-4 8s4 4 4 8" />,
   leaf: (
     <>
       <Path d="M5.5 18.5c0-7.5 5-12.5 13-13.5-.6 8.3-5.6 13.5-13 13.5z" />

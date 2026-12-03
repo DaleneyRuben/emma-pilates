@@ -94,4 +94,11 @@ describe("Glyph", () => {
   it("draws upload as the kit's arrow over a flat line", () => {
     expect(glyphShapes.upload.props.d).toBe("M12 16V5M8 9l4-4 4 4M5 19h14");
   });
+
+  // CE-10: the kit's hourglass is curved, with no sand line (C11, C24b).
+  it("draws the hourglass as the kit's curved one", () => {
+    expect(glyphShapes.hourglass.props.d).toBe(
+      "M7 4h10M7 20h10M8 4c0 4 4 5 4 8s-4 4-4 8M16 4c0 4-4 5-4 8s4 4 4 8",
+    );
+  });
 });
