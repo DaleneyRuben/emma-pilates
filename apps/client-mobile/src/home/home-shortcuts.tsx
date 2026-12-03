@@ -77,7 +77,7 @@ export function LockedShortcutRow({ label, note }: { label: string; note: string
         <Text variant="titulo-fila">{label}</Text>
         <Text variant="secundario">{note}</Text>
       </View>
-      <Glyph color={colors.text} name="lock" size={20} strokeWidth={1.7} testID="shortcut-lock" />
+      <Glyph color={colors.text} name="lock" size={18} strokeWidth={1.7} testID="shortcut-lock" />
     </Pressable>
   );
 }
@@ -112,7 +112,7 @@ export function ShortcutRow({
         <Text variant="titulo-fila">{label}</Text>
         <Text variant="secundario">{note}</Text>
       </View>
-      <Chevron size={18} strokeWidth={1.7} testID="shortcut-row-chevron" />
+      <Chevron size={16} strokeWidth={1.7} testID="shortcut-row-chevron" />
     </Pressable>
   );
 }
@@ -164,12 +164,14 @@ const styles = StyleSheet.create({
   },
   hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.md },
   pressed: { opacity: 0.7 },
+  // Audit CB-16 (C02b fila): gap 10, padding 10/12, at least 48 pt.
   row: {
     alignItems: "center",
     flexDirection: "row",
-    gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.mdLg,
+    gap: spacing.smLg,
+    minHeight: 48,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.smLg,
   },
   rowBody: { flex: 1, gap: spacing.xxs },
   rowsCard: { ...surfaces.card, overflow: "hidden" },
