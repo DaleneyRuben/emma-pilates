@@ -35,15 +35,17 @@ describe("Assistant Client history (S22)", () => {
       expect(screen.getByText("Asistió a")).toBeOnTheScreen();
     });
     // Rosa Emma C05d: the summary is the 600 hero, each month a white card
-    // under its 50 header strip. Follow-up 285 (board E-R10): the count is a
+    // under its serif title. Follow-up 285 (board E-R10): the count is a
     // titulo-bloque, Lora 22.
     expect(screen.getByText("3 clases desde agosto")).toHaveStyle(textVariants["titulo-bloque"]);
     expect(screen.getByTestId("class-history-summary")).toHaveStyle({
       backgroundColor: "#93615D",
     });
-    expect(screen.getByText("Septiembre 2026").parent).toHaveStyle({
-      backgroundColor: "#FEF6F2",
-    });
+    // Audit CD-03 (E-R10): the month's serif title stands above its card.
+    expect(screen.getByRole("header", { name: "Septiembre 2026" })).toHaveStyle(
+      textVariants["titulo-lista"],
+    );
+    expect(screen.getAllByTestId("class-history-card")).toHaveLength(2);
     expect(screen.getByText("2 clases")).toBeOnTheScreen();
     expect(screen.getByText("1 clase")).toBeOnTheScreen();
     // Audit CD-02 (E-R10): the row's date line in `titulo-lista`, with the hour.

@@ -4,6 +4,7 @@ import { type RefreshControlProps, ScrollView, StyleSheet, View } from "react-na
 
 import { boliviaCivilDate, formatSessionDate, formatStartTime } from "../time/session-format";
 import { ClassThumb } from "../ui/redesign-pieces";
+import { SectionTitle } from "../ui/section-title";
 import { TabletGrid, useWideScreen } from "../ui/tablet-layout";
 import { Text } from "../ui/text";
 import { colors, spacing, surfaces } from "../ui/tokens";
@@ -54,8 +55,8 @@ function HistoryRow({
 
 /**
  * The attended classes of 07 and S22 (Rosa Emma C05d): the «N clases desde
- * <mes>» summary as the 600 hero, then one white card per month with its
- * header strip and the classes divided by hairlines.
+ * <mes>» summary as the 600 hero, then each month's serif title above its
+ * white card, the classes divided by hairlines.
  */
 export function ClassHistoryList({ entries, lead, refreshControl }: ClassHistoryListProps) {
   // 07T: on a tablet page each month is its header strip over its classes,
@@ -72,16 +73,14 @@ export function ClassHistoryList({ entries, lead, refreshControl }: ClassHistory
         </Text>
       </View>
       {groupClassHistoryByMonth(entries).map((group) => {
-        const header = (
-          <View style={[styles.groupHeader, wide && styles.wideHeader]}>
-            <Text variant="etiqueta">{group.heading}</Text>
-            <Text variant="pastilla">{classCountLabel(group.entries.length)}</Text>
-          </View>
-        );
+        const count = classCountLabel(group.entries.length);
         if (wide) {
           return (
             <View key={group.heading} style={styles.wideGroup} testID="class-history-month">
-              {header}
+              <View style={styles.wideHeader}>
+                <Text variant="etiqueta">{group.heading}</Text>
+                <Text variant="pastilla">{count}</Text>
+              </View>
               <TabletGrid gap={spacing.md} testID="class-history-grid">
                 {group.entries.map((entry) => (
                   <HistoryRow card entry={entry} key={entry.bookingId} last />
@@ -90,16 +89,19 @@ export function ClassHistoryList({ entries, lead, refreshControl }: ClassHistory
             </View>
           );
         }
+        // Audit CD-03 (C05d, E-R10): the month's serif title on the ground, above its card.
         return (
-          <View key={group.heading} style={styles.group}>
-            {header}
-            {group.entries.map((entry, index) => (
-              <HistoryRow
-                entry={entry}
-                key={entry.bookingId}
-                last={index === group.entries.length - 1}
-              />
-            ))}
+          <View key={group.heading}>
+            <SectionTitle right={count}>{group.heading}</SectionTitle>
+            <View style={styles.group} testID="class-history-card">
+              {group.entries.map((entry, index) => (
+                <HistoryRow
+                  entry={entry}
+                  key={entry.bookingId}
+                  last={index === group.entries.length - 1}
+                />
+              ))}
+            </View>
           </View>
         );
       })}
@@ -114,15 +116,6 @@ const styles = StyleSheet.create({
   card: { ...surfaces.card, flex: 1, paddingVertical: spacing.md },
   content: { gap: spacing.md, paddingBottom: spacing.xxl },
   group: { ...surfaces.card, overflow: "hidden" },
-  groupHeader: {
-    alignItems: "center",
-    backgroundColor: colors.surfaceSubtle,
-    flexDirection: "row",
-    gap: spacing.md,
-    justifyContent: "space-between",
-    paddingHorizontal: spacing.xlSm,
-    paddingVertical: spacing.mdLg,
-  },
   row: {
     alignItems: "center",
     flexDirection: "row",
@@ -134,6 +127,15 @@ const styles = StyleSheet.create({
   ruled: { borderBottomColor: colors.hairline, borderBottomWidth: 1 },
   summary: { ...surfaces.emphasis, gap: spacing.xs, padding: spacing.xl },
   wideGroup: { gap: spacing.smLg },
-  // The month's strip stands as its own card above the class cards.
-  wideHeader: { ...surfaces.card, backgroundColor: colors.surfaceSubtle },
+  // 07T: the month's strip stands as its own card above the class cards.
+  wideHeader: {
+    ...surfaces.card,
+    alignItems: "center",
+    backgroundColor: colors.surfaceSubtle,
+    flexDirection: "row",
+    gap: spacing.md,
+    justifyContent: "space-between",
+    paddingHorizontal: spacing.xlSm,
+    paddingVertical: spacing.mdLg,
+  },
 });

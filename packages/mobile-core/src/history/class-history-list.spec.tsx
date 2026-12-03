@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react-native";
+import { render, within } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 
 import { ClassHistoryList } from "./class-history-list";
@@ -30,7 +30,7 @@ const flat = (element: { props: { style?: unknown } } | null | undefined) =>
   StyleSheet.flatten(element?.props.style) as Record<string, unknown>;
 
 // Rosa Emma (C05d): the summary is the 600 hero and each month a white card
-// with its header strip and the classes divided by hairlines.
+// under its title, with the classes divided by hairlines.
 describe("ClassHistoryList", () => {
   it("opens with the lead and the count since the oldest month on the hero", async () => {
     const screen = await render(<ClassHistoryList entries={history} lead="Has asistido a" />);
@@ -47,22 +47,24 @@ describe("ClassHistoryList", () => {
     });
   });
 
-  it("heads each month's white card with a 50 strip and its class count", async () => {
+  // Audit CD-03 (C05d, E-R10): on the phone each month is a serif title on
+  // the ground, its count on the right, above the white card of its classes.
+  it("titles each month above its white card with its class count", async () => {
     const screen = await render(<ClassHistoryList entries={history} lead="Has asistido a" />);
 
-    const heading = screen.getByText("Agosto 2026");
-    expect(heading).toHaveStyle({
-      fontFamily: "WorkSans_700Bold",
-      fontSize: 12,
-      textTransform: "uppercase",
-    });
-    expect(heading.parent).toHaveStyle({ backgroundColor: "#FEF6F2" });
-    expect(heading.parent?.parent).toHaveStyle({ backgroundColor: "#FFFBFB", borderRadius: 20 });
+    const heading = screen.getByRole("header", { name: "Agosto 2026" });
+    expect(heading).toHaveStyle({ fontFamily: "Lora_500Medium", fontSize: 18 });
+    expect(heading.parent).not.toHaveStyle({ backgroundColor: "#FEF6F2" });
     expect(screen.getByText("2 clases")).toHaveStyle({
-      color: "#93615D",
-      fontFamily: "WorkSans_700Bold",
+      fontFamily: "WorkSans_600SemiBold",
+      fontSize: 14,
     });
     expect(screen.getByText("1 clase")).toBeOnTheScreen();
+    const cards = screen.getAllByTestId("class-history-card");
+    expect(cards).toHaveLength(2);
+    expect(cards[1]).toHaveStyle({ backgroundColor: "#FFFBFB", borderRadius: 20 });
+    expect(within(cards[1]).queryByText("Agosto 2026")).toBeNull();
+    expect(within(cards[1]).getAllByTestId("class-history-row")).toHaveLength(2);
   });
 
   // Audit CD-02 (C05d, 07T, E-R10): the standard class row, the class's

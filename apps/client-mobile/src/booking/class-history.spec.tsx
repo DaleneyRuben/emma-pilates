@@ -150,9 +150,11 @@ describe("Client Class History", () => {
       borderBottomColor: "#F9E7DF",
       borderBottomWidth: 1,
     });
-    expect(screen.getByText("Septiembre 2026").parent).toHaveStyle({
-      backgroundColor: "#FEF6F2",
-    });
+    // Audit CD-03 (C05d): the month's serif title stands above its card.
+    expect(screen.getByRole("header", { name: "Septiembre 2026" })).toHaveStyle(
+      textVariants["titulo-lista"],
+    );
+    expect(screen.getAllByTestId("class-history-card")).toHaveLength(2);
   });
 
   it("shows the empty history without a button", async () => {
