@@ -125,6 +125,11 @@ describe("Revisa tu correo (01)", () => {
         "El enlace deja de funcionar y el correo queda libre para registrarte de nuevo.",
       ),
     ).toBeOnTheScreen();
+    // Audit CA-08 (C01x): the confirming action is the Destructivo outline.
+    expect(screen.getByRole("button", { name: "Sí, cancelar registro" })).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#A04640",
+    });
     await fireEvent.press(screen.getByRole("button", { name: /^Volver/ }));
     expect(api.cancelRegistration).not.toHaveBeenCalled();
 

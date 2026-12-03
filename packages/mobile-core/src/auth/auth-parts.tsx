@@ -68,15 +68,24 @@ export function SecondaryButton({
   disabled = false,
   label,
   onPress,
+  tone = "neutral",
 }: {
   busy?: boolean;
   disabled?: boolean;
   label: string;
   onPress: () => void;
-  /** Kept for callers: a confirmation guards the destructive one, never red. */
+  /** «error» draws the Destructivo outline (C01x «Sí, cancelar registro», decision 10). */
   tone?: "error" | "neutral";
 }) {
-  return <OutlinedButton busy={busy} disabled={disabled} label={label} onPress={onPress} />;
+  return (
+    <OutlinedButton
+      busy={busy}
+      disabled={disabled}
+      label={label}
+      onPress={onPress}
+      tone={tone === "error" ? "error" : "primary"}
+    />
+  );
 }
 
 /** A discreet action in the muted tone, such as «Cancelar registro». */
