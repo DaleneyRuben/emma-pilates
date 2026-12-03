@@ -58,6 +58,7 @@ export function PayoutQrCard({ qr }: { qr: PayoutQrDto }) {
       </View>
       <FullScreenImage
         aspectRatio={ratio}
+        framed
         label="Tu QR de cobro"
         note={line}
         onClose={() => setEnlarged(false)}

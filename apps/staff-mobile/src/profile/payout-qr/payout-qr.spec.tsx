@@ -151,6 +151,19 @@ describe("Mi QR de cobro", () => {
     expect(screen.queryByText(/Vale hasta|Vence|Venció/)).toBeNull();
   });
 
+  // E-M09b: the QR big in a white card on the rosa 50 ground.
+  it("opens her QR big in a white card on the rosa 50 ground (E-M09b)", async () => {
+    const screen = await openProfile(routeFetcher(routes(saved)));
+    await fireEvent.press(await screen.findByRole("button", { name: "Tu QR de cobro" }));
+
+    await fireEvent.press(await screen.findByRole("imagebutton", { name: "Tu QR de cobro" }));
+
+    expect(await screen.findByTestId("full-screen-image-card")).toBeOnTheScreen();
+    expect(screen.getByTestId("full-screen-image-page")).toHaveStyle({
+      backgroundColor: "#FEF6F2",
+    });
+  });
+
   it("says what Administration reported and asks for a new QR (E-M08)", async () => {
     const screen = await openProfile(routeFetcher(routes(flagged("No se puede leer"))));
 
