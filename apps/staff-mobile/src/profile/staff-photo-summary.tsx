@@ -138,7 +138,7 @@ export function StaffPhotoSummary({
     <View style={styles.block} testID="profile-identity">
       <View style={styles.summary}>
         <PhotoUploadRing size={avatarSize} uploading={state.status === "uploading"}>
-          <PersonAvatar name={member.name} photoUri={shownUri} size={avatarSize} />
+          <PersonAvatar name={member.name} photoUri={shownUri} serif size={avatarSize} />
         </PhotoUploadRing>
         <View style={styles.body}>
           <Text variant="titulo-bloque">{member.name}</Text>

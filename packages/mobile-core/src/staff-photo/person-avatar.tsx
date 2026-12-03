@@ -16,12 +16,15 @@ export function PersonAvatar({
   name,
   onEmphasis = false,
   photoUri,
+  serif = false,
   size,
 }: {
   name: string;
   /** Sits on the 600 identity card (walkthrough n.º 16), so the disc turns white. */
   onEmphasis?: boolean;
   photoUri: string | null;
+  /** Perfil's identity disc draws the initials in Lora 18 (audit SE-04, E-F01). */
+  serif?: boolean;
   size: number;
   /** Kept for callers; palette B draws every circle the same (FIX-089). */
   tone?: "brand" | "neutral";
@@ -43,7 +46,7 @@ export function PersonAvatar({
       <Text
         allowFontScaling={false}
         tone={onEmphasis ? "ink" : "onDark"}
-        variant={size >= largeDisc ? "destacado" : "pastilla"}
+        variant={serif ? "titulo-lista" : size >= largeDisc ? "destacado" : "pastilla"}
       >
         {initials(name)}
       </Text>

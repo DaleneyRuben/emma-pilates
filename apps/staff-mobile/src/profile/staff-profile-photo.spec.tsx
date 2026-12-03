@@ -118,6 +118,8 @@ describe("Staff Perfil photo", () => {
     const screen = await openProfile(routeFetcher(routes(daniela)), "trainer");
 
     expect(screen.getByText("DO")).toBeOnTheScreen();
+    // Audit SE-04 (E-F01): the 68 pt disc's initials are Lora 18.
+    expect(screen.getByText("DO")).toHaveStyle({ fontFamily: "Lora_500Medium", fontSize: 18 });
     // Redesign E-F01: an outline capsule with the camera, 44 pt high.
     expect(screen.getByRole("button", { name: "Cambiar foto" })).toHaveStyle({
       borderRadius: 999,
