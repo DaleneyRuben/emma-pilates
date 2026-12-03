@@ -124,7 +124,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xlSm,
   },
   card: { ...surfaces.emphasis, gap: spacing.sm, padding: spacing.xlSm },
-  cardInPanel: { ...surfaces.card },
+  // The hero's gradient is an image over its colour: clear it, or it paints over the white.
+  cardInPanel: { ...surfaces.card, experimental_backgroundImage: [] },
   wide: { alignSelf: "stretch", borderRadius: radii.button, minHeight: 48 },
   pressed: { opacity: 0.85 },
 });
