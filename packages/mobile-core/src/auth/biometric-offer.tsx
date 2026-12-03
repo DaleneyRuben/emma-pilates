@@ -44,7 +44,7 @@ export function BiometricOffer() {
       />
       {notice === null ? null : (
         <BrandToast
-          onClose={biometrics.dismissEnabledNotice}
+          brief
           style={{
             bottom: floatingTabBarTop(bottomInset) + spacing.smd,
           }}

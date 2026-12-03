@@ -64,6 +64,15 @@ describe("BrandToast", () => {
     expect(check).toHaveProp("width", 20);
   });
 
+  it("draws the brief notice: a compacto-600 title, an 18 pt check and no ×", async () => {
+    const screen = await render(<BrandToast brief testID="toast" title="Celular guardado" />);
+
+    expect(screen.getByTestId("toast")).toHaveStyle({ paddingLeft: 14, paddingRight: 14 });
+    expect(screen.getByText("Celular guardado")).toHaveStyle(textVariants["compacto-600"]);
+    expect(screen.getByTestId("glyph-check", hidden)).toHaveProp("width", 18);
+    expect(screen.queryByRole("button", { name: "Cerrar aviso" })).toBeNull();
+  });
+
   it("closes from a 44 pt ×", async () => {
     const onClose = jest.fn();
     const screen = await render(<BrandToast onClose={onClose} title="Pago aprobado" />);

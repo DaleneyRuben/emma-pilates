@@ -9,6 +9,7 @@ import {
   phoneProblem,
   PhonePromptSheet,
   storedPhone,
+  useTransientNotice,
   type PhoneValue,
 } from "@pilates/mobile-core";
 import { useQueryClient } from "@tanstack/react-query";
@@ -44,6 +45,10 @@ export function PhonePrompt({ client }: { client: ClientProfileDto }) {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [saved, setSaved] = useState(false);
+  // C02h4: the brief notice leaves on its own after a few seconds.
+  const savedNotice = useTransientNotice(saved ? "Celular guardado" : undefined, 5_000, () =>
+    setSaved(false),
+  );
 
   const problem = touched ? phoneProblem(phone.country, phone.digits) : null;
 
@@ -94,7 +99,7 @@ export function PhonePrompt({ client }: { client: ClientProfileDto }) {
         // A refetch that brings a valid number (saved elsewhere) closes it.
         visible={open && needed}
       />
-      {saved ? <BrandToast onClose={() => setSaved(false)} title="Celular guardado" /> : null}
+      {savedNotice === null ? null : <BrandToast brief title={savedNotice} />}
     </>
   );
 }

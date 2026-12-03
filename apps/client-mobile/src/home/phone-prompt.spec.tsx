@@ -65,7 +65,9 @@ describe("Asking for a missing or invalid phone", () => {
     await waitFor(() => {
       expect(saved).toHaveBeenCalledWith({ name: "Lucía Fernández", phone: "+591 71234567" });
     });
-    expect(await screen.findByText("Celular guardado")).toBeOnTheScreen();
+    // C02h4 (`aviso-breve`): a compacto-600 line and no ×; it leaves on its own.
+    expect(await screen.findByText("Celular guardado")).toHaveStyle({ fontSize: 14 });
+    expect(screen.queryByRole("button", { name: "Cerrar aviso" })).toBeNull();
     expect(screen.queryByText("Agrega tu celular")).toBeNull();
   });
 

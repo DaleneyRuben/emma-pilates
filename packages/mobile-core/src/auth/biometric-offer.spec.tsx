@@ -66,9 +66,11 @@ describe("BiometricOffer", () => {
 
     expect(manager.enableBiometrics).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("header", { name: "¿Entrar con Face ID?" })).toBeNull();
-    expect(screen.getByText("Listo: la próxima vez entras con Face ID.")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Cerrar aviso" }));
-    expect(screen.queryByText("Listo: la próxima vez entras con Face ID.")).toBeNull();
+    // C02l (`aviso-breve`): a compacto-600 line and no ×; it leaves on its own.
+    expect(screen.getByText("Listo: la próxima vez entras con Face ID.")).toHaveStyle({
+      fontSize: 14,
+    });
+    expect(screen.queryByRole("button", { name: "Cerrar aviso" })).toBeNull();
   });
 
   it("closes without a toast when the prompt is cancelled", async () => {
