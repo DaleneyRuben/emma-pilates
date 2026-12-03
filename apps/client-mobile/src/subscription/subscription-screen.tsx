@@ -9,7 +9,6 @@ import {
   formatBolivianos,
   type GlyphName,
   illustrations,
-  LoadingState,
   MainCard,
   nextPlanStartWindowDays,
   PrimaryButton,
@@ -37,6 +36,7 @@ import { formatCivilDate } from "../home/home-format";
 import { FreezeCard, freezeCardState } from "./freeze-card";
 import { freezeWindow } from "./freeze-window";
 import { ActionRow, ActionRows, NoticeList, type PlanNotice } from "./subscription-actions";
+import { SubscriptionLoading } from "./subscription-loading";
 import { DetailRows, SubscriptionHero } from "./subscription-parts";
 
 type SubscriptionNavigation = {
@@ -78,7 +78,7 @@ export function SubscriptionScreen() {
     return (
       <Screen style={styles.screen}>
         {header}
-        <LoadingState label="Cargando plan" />
+        <SubscriptionLoading />
       </Screen>
     );
   }
