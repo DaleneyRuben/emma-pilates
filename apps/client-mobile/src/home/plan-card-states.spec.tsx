@@ -67,6 +67,9 @@ describe("Inicio and Mi plan plan cards", () => {
     const card = within(screen.getByTestId("home-guest-pass-card"));
     expect(card.getByText("Tu plan · 12 clases")).toBeOnTheScreen();
     expect(card.getByText("Empieza el mar 17 nov")).toBeOnTheScreen();
+    // C02f3: «Tu clase de invitada ya se usó.» carries the info glyph.
+    expect(card.getByTestId("glyph-info", { includeHiddenElements: true })).toBeTruthy();
+    expect(card.queryByTestId("glyph-alert", { includeHiddenElements: true })).toBeNull();
     expect(screen.queryByText("Clase de invitada usada")).toBeNull();
     expect(screen.queryByRole("button", { name: "Comprar un plan" })).toBeNull();
 

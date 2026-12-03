@@ -48,7 +48,7 @@ export function GuestPassCard({
           copy.invitedBy === undefined ? copy.eyebrow : `Te invitó ${copy.invitedBy.firstName}`
         }
         figure={{ bottom: 10, right: -46, source: illustrations.cobraWhite, width: 180 }}
-        lines={[{ icon: copy.next === "detail" ? "alert" : "calendar", text: copy.note }]}
+        lines={[{ icon: copy.next === "detail" ? "info" : "calendar", text: copy.note }]}
         textWidth={copy.next === "detail" ? 300 : 224}
         title={copy.title}
       />
