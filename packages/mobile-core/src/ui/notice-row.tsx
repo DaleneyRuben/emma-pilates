@@ -1,4 +1,4 @@
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 
 import { Glyph, type GlyphName } from "./glyph";
 import { Text } from "./text";
@@ -15,6 +15,8 @@ export function NoticeRow({
   danger = false,
   icon = "alert",
   message,
+  strong = false,
+  style,
   testID,
 }: {
   /** A link under the words, inside the strip (E-F01c «Reintentar», C19b «Abrir Ajustes»). */
@@ -30,6 +32,10 @@ export function NoticeRow({
   /** The kit's leading glyph: `alert` unless the board draws another (info, calendar, clock…). */
   icon?: GlyphName;
   message: string;
+  /** The words in `compacto-600`, as the boards' bold one-line avisos (C03f, C04, C13). */
+  strong?: boolean;
+  /** Layout overrides from a board's own piece, such as C13's 44 pt `oferta`. */
+  style?: StyleProp<ViewStyle>;
   testID?: string;
 }) {
   const redGlyph = danger || (bordered && icon === "alert");
@@ -38,13 +44,13 @@ export function NoticeRow({
       accessibilityRole={danger ? "alert" : undefined}
       style={styles.message}
       tone={danger ? "destructivo" : undefined}
-      variant={bordered ? "cuerpo" : "compacto"}
+      variant={bordered ? "cuerpo" : strong ? "compacto-600" : "compacto"}
     >
       {message}
     </Text>
   );
   return (
-    <View style={[styles.row, bordered && styles.bordered]} testID={testID}>
+    <View style={[styles.row, bordered && styles.bordered, style]} testID={testID}>
       <Glyph
         color={redGlyph ? colors.destructivo : colors.error}
         name={icon}

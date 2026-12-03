@@ -61,7 +61,17 @@ describe("Evaluación nutricional on a tablet", () => {
     expect(await screen.findByText("Reserva tu evaluación")).toBeOnTheScreen();
     const left = screen.getByTestId("tablet-columns-left");
     expect(left).toHaveStyle({ width: 300 });
-    expect(within(left).getByTestId("evaluation-offer")).toBeOnTheScreen();
+    // C13, 13T: the offer is the white aviso strip, no border or shadow, 14/600 words.
+    const offer = within(left).getByTestId("evaluation-offer");
+    expect(offer).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderRadius: 14,
+      gap: 8,
+      minHeight: 44,
+      padding: 10,
+    });
+    expect(offer).not.toHaveStyle({ borderWidth: 1 });
+    expect(within(offer).getByText(/./)).toHaveStyle({ fontFamily: "WorkSans_600SemiBold", fontSize: 14 });
     expect(within(left).getByText("Gabriela Rojas")).toBeOnTheScreen();
     const right = screen.getByTestId("tablet-columns-right");
     expect(within(right).getByText("Reserva tu evaluación")).toBeOnTheScreen();

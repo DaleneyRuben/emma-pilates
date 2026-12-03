@@ -81,4 +81,14 @@ describe("NoticeRow", () => {
     await fireEvent.press(link);
     expect(onPress).toHaveBeenCalled();
   });
+
+  it("sets a bold one-line aviso in compacto-600 when strong (C13 `oferta`)", async () => {
+    const screen = await render(<NoticeRow icon="tag" message="Tu primera es gratis." strong />);
+
+    expect(screen.getByText("Tu primera es gratis.")).toHaveStyle({
+      fontFamily: "WorkSans_600SemiBold",
+      fontSize: 14,
+    });
+    expect(screen.getByTestId("glyph-tag", hidden)).toBeTruthy();
+  });
 });
