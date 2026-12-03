@@ -35,7 +35,7 @@ export function InvoicePanel({
         {/* Board 03Tc/17T (`elige`, audit row 32): the prompt on a white card. */}
         <View style={styles.emptyCard} testID="invoice-panel-empty-card">
           <EmptyState
-            icon="receipt"
+            icon="document"
             message="Toca una factura de la lista para ver sus datos y descargarla aquí."
             title="Elige una factura"
             variant="panel"

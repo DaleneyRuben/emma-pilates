@@ -229,6 +229,17 @@ describe("Mis facturas", () => {
     expect(list).toHaveStyle({ width: 392 });
     const detail = screen.getByTestId("split-panels-detail");
     expect(within(detail).getByText("Elige una factura")).toBeOnTheScreen();
+    // Board 17Tn: the document glyph on a rosa 50 disc, a Work Sans 16/600 title.
+    expect(
+      within(detail).getByTestId("empty-state-icon-document", { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
+    expect(
+      within(detail).getByTestId("empty-state-disc", { includeHiddenElements: true }),
+    ).toHaveStyle({ backgroundColor: "#FEF6F2", borderColor: "#E7CCBF" });
+    expect(within(detail).getByText("Elige una factura")).toHaveStyle({
+      fontFamily: "WorkSans_600SemiBold",
+      fontSize: 16,
+    });
 
     const row = within(list).getByRole("button", { name: /Paquete de 8 clases, jue 5 nov/ });
     await fireEvent.press(row);
