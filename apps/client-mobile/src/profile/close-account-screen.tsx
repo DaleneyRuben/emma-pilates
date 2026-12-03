@@ -205,7 +205,7 @@ export function CloseAccountScreen() {
               <View style={styles.lines} testID="close-account-lines">
                 {closure.lines.map((line, index) => (
                   <View key={line} style={[styles.line, index > 0 && styles.divided]}>
-                    <View style={styles.disc}>
+                    <View style={styles.disc} testID="close-account-disc">
                       <Glyph
                         color={colors.text}
                         name={consequenceIcon(line)}
@@ -252,9 +252,10 @@ export function CloseAccountScreen() {
 const styles = StyleSheet.create({
   card: { ...surfaces.card, gap: spacing.mdLg, padding: spacing.lg },
   content: { gap: spacing.smLg, paddingBottom: spacing.lg },
+  // Kit `icoDisc` (audit row 28): rosa 100, so the disc shows on the white card.
   disc: {
     alignItems: "center",
-    backgroundColor: rosa[50],
+    backgroundColor: rosa[100],
     borderRadius: 16,
     height: 32,
     justifyContent: "center",
