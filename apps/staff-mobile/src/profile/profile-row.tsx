@@ -25,8 +25,8 @@ export function ProfileRow({
   value?: string;
   /**
    * FIX-072: marks the value as a payout QR's standing. Kept for callers: the
-   * standing is said in words, in the one ink and the same `compacto` as any
-   * other value (follow-up 285).
+   * standing is said in words, in the one ink and the same `compacto-600` as any
+   * other value (follow-up 285, audit SE-03).
    */
   valueTone?: "muted" | "warning" | "error";
 }) {
@@ -48,8 +48,8 @@ export function ProfileRow({
         </View>
       ) : null}
       {value === undefined ? null : (
-        // E-F01: the value, a code or a standing, in `compacto` with no hand-made spacing.
-        <Text style={styles.value} variant="compacto">
+        // E-F01 (audit SE-03): the value, a code or a standing, in `compacto-600`.
+        <Text style={styles.value} variant="compacto-600">
           {value}
         </Text>
       )}
