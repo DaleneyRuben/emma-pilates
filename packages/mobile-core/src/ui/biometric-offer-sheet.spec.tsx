@@ -22,12 +22,14 @@ describe("BiometricOfferSheet", () => {
     expect(screen.getByRole("header", { name: "¿Entrar con Face ID?" })).toBeOnTheScreen();
     expect(screen.queryByText(/sin escribir tu contraseña/)).toBeNull();
     expect(screen.queryByText(/Perfil/)).toBeNull();
+    // Audit CA-16 (C01q, E-A11a): a 56 pt rosa 100 disc around a 28 pt glyph.
     expect(screen.getByTestId("biometric-offer-disc")).toHaveStyle({
       backgroundColor: "#F9E7DF",
-      height: 72,
-      width: 72,
+      borderRadius: 28,
+      height: 56,
+      width: 56,
     });
-    expect(screen.getByTestId("glyph-faceId", hidden)).toBeOnTheScreen();
+    expect(screen.getByTestId("glyph-faceId", hidden)).toHaveProp("width", 28);
 
     await fireEvent.press(screen.getByRole("button", { name: "Usar Face ID" }));
     expect(onEnable).toHaveBeenCalledTimes(1);
