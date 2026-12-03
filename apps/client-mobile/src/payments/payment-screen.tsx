@@ -11,7 +11,6 @@ import {
   FullScreenImage,
   illustrationAspect,
   illustrations,
-  LoadingState,
   NoticeRow,
   OutlinedButton,
   PrimaryButton,
@@ -40,6 +39,7 @@ import { formatBolivianos } from "../plans/plan-format";
 import { pickReceipt, uploadReceipt, type AttachedReceipt } from "./receipt-upload";
 import { InvoiceDataSheet } from "./invoice-data-sheet";
 import { InvoiceRow } from "./invoice-row";
+import { PaymentLoading } from "./payment-loading";
 import { usePaymentInvoice } from "./use-payment-invoice";
 import { ReceiptRow, receiptStateOf } from "./receipt-row";
 import { TransferQrCard } from "./transfer-qr-card";
@@ -112,7 +112,7 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
     return (
       <Screen style={styles.screen}>
         {header}
-        <LoadingState label="Cargando pago" />
+        <PaymentLoading />
       </Screen>
     );
   }

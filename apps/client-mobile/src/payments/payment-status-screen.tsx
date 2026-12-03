@@ -1,17 +1,11 @@
 import { useGetCurrentClientSubscription, useGetCurrentPayment } from "@pilates/api-contracts";
-import {
-  LoadingState,
-  QueryFailure,
-  Screen,
-  ScreenTopBar,
-  spacing,
-  TabletColumn,
-} from "@pilates/mobile-core";
+import { QueryFailure, Screen, ScreenTopBar, spacing, TabletColumn } from "@pilates/mobile-core";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useCallback } from "react";
 import { BackHandler, StyleSheet } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
+import { PaymentStatusLoading } from "./payment-loading";
 import { PaymentStatusView } from "./payment-status-view";
 import { useResendReceipt } from "./use-resend-receipt";
 
@@ -68,7 +62,7 @@ export function PaymentStatusScreen() {
   if (payment.isPending) {
     return (
       <Screen style={styles.screen}>
-        <LoadingState label="Cargando pago" />
+        <PaymentStatusLoading />
       </Screen>
     );
   }

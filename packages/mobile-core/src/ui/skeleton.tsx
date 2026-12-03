@@ -11,11 +11,13 @@ import { radii, rosa, spacing, surfaces } from "./tokens";
 export function Bone({
   height,
   radius = 8,
+  testID,
   tone = "200",
   width,
 }: {
   height: number;
   radius?: number;
+  testID?: string;
   /** 100 on the Rubor main card, 200 elsewhere. */
   tone?: "100" | "200";
   width: DimensionValue;
@@ -24,6 +26,7 @@ export function Bone({
     <View
       importantForAccessibility="no-hide-descendants"
       style={{ backgroundColor: rosa[tone], borderRadius: radius, height, width }}
+      testID={testID}
     />
   );
 }

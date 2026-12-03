@@ -10,7 +10,6 @@ import {
 import {
   addCivilDays,
   boliviaCivilDate,
-  LoadingState,
   NextPlanStartChooser,
   NoticeRow,
   PrimaryButton,
@@ -35,6 +34,7 @@ import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { PlanBreakdown, PlanHero, PlanIncludes } from "./plan-detail-parts";
 import { formatBolivianos } from "./plan-format";
+import { PlanDetailLoading } from "./plans-loading";
 
 type PlanDetailNavigation = {
   goBack: () => void;
@@ -105,7 +105,7 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
           onBack={() => navigation.goBack()}
           title="Detalle del plan"
         />
-        <LoadingState label="Cargando plan" />
+        <PlanDetailLoading />
       </Screen>
     );
   }
