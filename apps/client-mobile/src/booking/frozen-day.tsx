@@ -1,5 +1,13 @@
 import { formatTitleDate, useGetCurrentClientSubscription } from "@pilates/api-contracts";
-import { addCivilDays, colors, Glyph, radii, spacing, surfaces, Text } from "@pilates/mobile-core";
+import {
+  addCivilDays,
+  colors,
+  NoticeRow,
+  radii,
+  spacing,
+  surfaces,
+  Text,
+} from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { dayMonth, freezeRange } from "../subscription/freeze-window";
@@ -54,16 +62,14 @@ function rangeInSentence(freeze: ApprovedFreeze): string {
   return `${range.charAt(0).toLowerCase()}${range.slice(1)}`;
 }
 
-/**
- * One quiet line under the day strip that names the frozen days, on a white
- * capsule because small text never sits on the band.
- */
+/** C03j: the line under the day strip that names the frozen days, on the kit's aviso strip. */
 export function FrozenLegend({ freeze }: { freeze: ApprovedFreeze }) {
   return (
-    <View style={styles.legend} testID="browse-frozen-legend">
-      <Glyph color={colors.text} name="lock" size={14} strokeWidth={1.5} />
-      <Text variant="secundario">{`Plan congelado ${rangeInSentence(freeze)}`}</Text>
-    </View>
+    <NoticeRow
+      icon="lock"
+      message={`Plan congelado ${rangeInSentence(freeze)}`}
+      testID="browse-frozen-legend"
+    />
   );
 }
 
@@ -142,16 +148,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lgXl,
   },
   card: { ...surfaces.emphasis, gap: spacing.sm, padding: spacing.xlSm },
-  legend: {
-    alignItems: "center",
-    alignSelf: "flex-start",
-    backgroundColor: colors.card,
-    borderRadius: radii.pill,
-    flexDirection: "row",
-    gap: spacing.xs,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.smd,
-  },
   link: { alignSelf: "flex-start", justifyContent: "center", minHeight: 32 },
   pressed: { opacity: 0.85 },
 });

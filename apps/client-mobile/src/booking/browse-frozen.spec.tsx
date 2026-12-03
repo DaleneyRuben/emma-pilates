@@ -105,7 +105,13 @@ describe("Client Reservar on a frozen day", () => {
     }
     const after = screen.getByTestId(`browse-day-${backOn}`);
     expect(within(after).queryByTestId("glyph-lock", hidden)).toBeNull();
-    expect(screen.getByTestId("browse-frozen-legend")).toHaveTextContent(/^Plan congelado del /);
+    const legend = screen.getByTestId("browse-frozen-legend");
+    expect(legend).toHaveTextContent(/^Plan congelado del /);
+    // C03j: a full-width aviso strip with an 18 pt lock and compacto words.
+    expect(legend).toHaveStyle({ borderRadius: 14, paddingHorizontal: 12, paddingVertical: 10 });
+    expect(legend).not.toHaveStyle({ alignSelf: "flex-start" });
+    expect(within(legend).getByTestId("glyph-lock", hidden)).toHaveProp("width", 18);
+    expect(within(legend).getByText(/^Plan congelado del /)).toHaveStyle({ fontSize: 14 });
   });
 
   it("explains the frozen day instead of its classes and offers the day she is back", async () => {
