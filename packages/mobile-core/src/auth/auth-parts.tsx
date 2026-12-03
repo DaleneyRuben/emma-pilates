@@ -217,7 +217,6 @@ const styles = StyleSheet.create({
   noticeOnCard: {
     backgroundColor: colors.card,
     borderColor: colors.borderStrong,
-    borderRadius: 10,
     gap: 10,
     paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.md,

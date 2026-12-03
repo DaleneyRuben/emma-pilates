@@ -134,6 +134,7 @@ describe("S06's pending cards under an email limit (MOB-037)", () => {
     expect(screen.getByTestId("wait-notice")).toHaveStyle({
       backgroundColor: colors.card,
       borderColor: colors.borderStrong,
+      borderRadius: 14,
     });
     expect(screen.getByText("Podrás reenviarlo en 0:40.")).toBeOnTheScreen();
   });

@@ -44,6 +44,8 @@ describe("WaitNotice inside a pending card (S06 «Reenvío limitado», «Verific
     expect(screen.getByTestId("wait-notice")).toHaveStyle({
       backgroundColor: colors.card,
       borderColor: colors.borderStrong,
+      // Audit SB-18 (E-C07c, E-C12g): radius 14, as every aviso.
+      borderRadius: 14,
       gap: 10,
       paddingHorizontal: 14,
       paddingVertical: 12,
