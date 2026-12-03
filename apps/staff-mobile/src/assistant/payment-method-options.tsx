@@ -1,4 +1,4 @@
-import { colors, radii, spacing, surfaces, Text } from "@pilates/mobile-core";
+import { colors, Glyph, radii, spacing, surfaces, Text } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { CardLabel } from "../ui/card-pieces";
@@ -45,9 +45,15 @@ export function PaymentMethodOptions({
               style={[styles.option, filled && styles.chosen]}
               testID={`payment-method-${option.key}`}
             >
-              <Text tone={filled ? "onDark" : "ink"} variant="titulo-fila">
-                {option.label}
-              </Text>
+              {/* E-P02, E-P05: the chosen way's label carries a check at its end. */}
+              <View style={styles.label}>
+                <Text tone={filled ? "onDark" : "ink"} variant="titulo-fila">
+                  {option.label}
+                </Text>
+                {filled ? (
+                  <Glyph color={colors.onEmphasis} name="check" size={16} strokeWidth={2} />
+                ) : null}
+              </View>
               <Text tone={filled ? "onDark" : "ink"} variant="secundario">
                 {next}
               </Text>
@@ -62,6 +68,12 @@ export function PaymentMethodOptions({
 const styles = StyleSheet.create({
   card: { ...surfaces.card, gap: spacing.smLg, padding: spacing.lg },
   chosen: { backgroundColor: colors.primary, borderColor: colors.primary },
+  label: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.sm,
+    justifyContent: "space-between",
+  },
   option: {
     backgroundColor: colors.card,
     borderColor: colors.borderStrong,
