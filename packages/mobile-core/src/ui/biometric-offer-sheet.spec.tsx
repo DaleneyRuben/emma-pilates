@@ -1,4 +1,4 @@
-import { fireEvent, render } from "@testing-library/react-native";
+import { fireEvent, render, within } from "@testing-library/react-native";
 import { Platform } from "react-native";
 
 import { BiometricOfferSheet } from "./biometric-offer-sheet";
@@ -45,7 +45,9 @@ describe("BiometricOfferSheet", () => {
 
     expect(screen.getByRole("header", { name: "¿Entrar con tu huella?" })).toBeOnTheScreen();
     expect(screen.getByTestId("glyph-fingerprint", hidden)).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Usar mi huella" })).toBeOnTheScreen();
+    // Audit CB-10 (C02k): the solid action carries an 18 pt fingerprint.
+    const action = screen.getByRole("button", { name: "Usar mi huella" });
+    expect(within(action).getByTestId("button-icon-fingerprint", hidden)).toHaveProp("width", 18);
   });
 
   it("locks both actions while the prompt is open", async () => {

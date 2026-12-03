@@ -40,6 +40,7 @@ export function BiometricOfferSheet({
           <SheetTitle style={styles.centered}>{copy.offerTitle}</SheetTitle>
           <PrimaryButton
             busy={busy}
+            icon={copy.glyph}
             label={copy.offerAction}
             onPress={onEnable}
             testID="biometric-offer-enable"
