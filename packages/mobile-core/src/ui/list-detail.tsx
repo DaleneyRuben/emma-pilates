@@ -4,7 +4,7 @@ import {
   type NavigationProp,
   type ParamListBase,
 } from "@react-navigation/native";
-import { type ReactNode, useContext, useMemo, useState } from "react";
+import { type ReactNode, useCallback, useContext, useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { DetailPanelContext } from "./detail-panel-context";
@@ -45,14 +45,23 @@ export function ListDetail({
 
 /**
  * A phone screen drawn as the detail beside its list: the screen keeps its
- * own content and actions, its «back» (and any `goBack` it calls after a
- * decision) closes the panel instead of leaving the list, and its header
- * shows no back control. Every other move navigates from the list's stack.
+ * own content and actions, its «back» (and any `goBack` or `popTo` it calls
+ * after a decision) closes the panel instead of leaving the list, and its
+ * header shows no back control. Every other move navigates from the list's stack.
  */
 export function DetailPanel({ children, onClose }: { children: ReactNode; onClose: () => void }) {
   const parent = useNavigation<NavigationProp<ParamListBase>>();
   const navigation = useMemo(
-    () => ({ ...parent, goBack: onClose }) as unknown as NavigationProp<ParamListBase>,
+    () =>
+      ({
+        ...parent,
+        goBack: onClose,
+        // `popTo` the list with a notice: the list stays, the panel closes.
+        popTo: (...args: Parameters<NavigationProp<ParamListBase>["navigate"]>) => {
+          onClose();
+          (parent as unknown as { popTo: (...a: typeof args) => void }).popTo(...args);
+        },
+      }) as unknown as NavigationProp<ParamListBase>,
     [onClose, parent],
   );
   return (
@@ -65,16 +74,33 @@ export function DetailPanel({ children, onClose }: { children: ReactNode; onClos
 /**
  * Which item a list + detail shows: the one tapped, else the first, so the
  * panel is never empty while the list has something; `null` with an empty
- * list. `close` (a decided item leaving the list) falls back to the first.
+ * list. The item shown stays while it leaves the list (a decision refetches
+ * the list before its confirmation shows), until `close` or a new `scope`
+ * (another tab, day or filter); then the panel falls back to the first.
  */
-export function useListDetail(ids: readonly string[]): {
+export function useListDetail(
+  ids: readonly string[],
+  scope = "",
+): {
   chosenId: string | null;
   choose: (id: string) => void;
   close: () => void;
 } {
   const [picked, setPicked] = useState<string | null>(null);
-  const chosenId = picked !== null && ids.includes(picked) ? picked : (ids[0] ?? null);
-  return { chosenId, choose: setPicked, close: () => setPicked(null) };
+  // The item the panel last showed, in the scope it was shown in.
+  const [shown, setShown] = useState<{ id: string | null; scope: string }>({ id: null, scope });
+  const held = shown.scope === scope ? shown.id : null;
+  const chosenId = picked !== null && ids.includes(picked) ? picked : (held ?? ids[0] ?? null);
+  if (shown.id !== chosenId || shown.scope !== scope) setShown({ id: chosenId, scope });
+  const choose = useCallback((id: string) => {
+    setPicked(id);
+    setShown((current) => ({ ...current, id }));
+  }, []);
+  const close = useCallback(() => {
+    setPicked(null);
+    setShown((current) => ({ ...current, id: null }));
+  }, []);
+  return useMemo(() => ({ chosenId, choose, close }), [chosenId, choose, close]);
 }
 
 const styles = StyleSheet.create({

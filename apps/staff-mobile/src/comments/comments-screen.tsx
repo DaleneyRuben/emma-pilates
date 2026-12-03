@@ -74,7 +74,10 @@ export function CommentsScreen() {
   // Audit E1 (decision 7, F18T): on a tablet the chosen comment stands beside the list.
   const tablet = useIsTablet();
   const listed = comments.data?.status === 200 ? comments.data.data.items : [];
-  const panel = useListDetail(listed.map((comment) => comment.id));
+  const panel = useListDetail(
+    listed.map((comment) => comment.id),
+    JSON.stringify([status, filters]),
+  );
   const split = tablet && panel.chosenId !== null;
   const header = (
     <ScreenTopBar

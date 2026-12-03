@@ -25,6 +25,29 @@ const session = {
 };
 const { from, until } = civilDateRange(boliviaCivilDate(new Date()));
 
+const routes = (sessions: () => unknown[], extra: Parameters<typeof routeFetcher>[0] = {}) => ({
+  "/api/v1/staff-members/current": () =>
+    jsonResponse({
+      branches: [],
+      email: "paola.mendoza@example.com",
+      id: "staff-2",
+      name: "Paola Mendoza",
+      phone: null,
+      role: "administrator",
+    }),
+  "/api/v1/notifications/unread-count": () => jsonResponse({ unread: 0 }),
+  "/api/v1/administrator/payments/pending": () => jsonResponse([]),
+  "/api/v1/branches": () =>
+    jsonResponse([{ address: "Calle Ayacucho 245", id: "branch-centro", name: "Centro" }]),
+  "/api/v1/class-types": () =>
+    jsonResponse([
+      { description: "", durationMinutes: 50, id: "class-reformer", name: "Reformer Pilates" },
+    ]),
+  [`/api/v1/sessions?branchId=branch-centro&from=${encodeURIComponent(from)}&until=${encodeURIComponent(until)}&limit=100&includeCancelled=true`]:
+    () => jsonResponse(sessions()),
+  ...extra,
+});
+
 // Audit E1 (decision 7, H02T): on a tablet the chosen class's cancellation
 // stands beside the list; every class is a row there, the chosen one filled.
 describe("Cancelar una clase on a tablet", () => {
@@ -38,27 +61,7 @@ describe("Cancelar una clase on a tablet", () => {
     jest
       .spyOn(Dimensions, "get")
       .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
-    const fetcher = routeFetcher({
-      "/api/v1/staff-members/current": () =>
-        jsonResponse({
-          branches: [],
-          email: "paola.mendoza@example.com",
-          id: "staff-2",
-          name: "Paola Mendoza",
-          phone: null,
-          role: "administrator",
-        }),
-      "/api/v1/notifications/unread-count": () => jsonResponse({ unread: 0 }),
-      "/api/v1/administrator/payments/pending": () => jsonResponse([]),
-      "/api/v1/branches": () =>
-        jsonResponse([{ address: "Calle Ayacucho 245", id: "branch-centro", name: "Centro" }]),
-      "/api/v1/class-types": () =>
-        jsonResponse([
-          { description: "", durationMinutes: 50, id: "class-reformer", name: "Reformer Pilates" },
-        ]),
-      [`/api/v1/sessions?branchId=branch-centro&from=${encodeURIComponent(from)}&until=${encodeURIComponent(until)}&limit=100&includeCancelled=true`]:
-        () => jsonResponse([session]),
-    });
+    const fetcher = routeFetcher(routes(() => [session]));
     const screen = await render(<App runtime={createStaffRuntime(fetcher, "administrator")} />);
     await fireEvent.press(await screen.findByTestId("tab-schedule", {}, { timeout: 10_000 }));
     await fireEvent.press(await screen.findByRole("button", { name: "Cancelar una clase" }));
@@ -70,5 +73,37 @@ describe("Cancelar una clase on a tablet", () => {
     expect(screen.getByTestId("cancel-class-card-session-1")).toHaveStyle({
       backgroundColor: "#93615D",
     });
+  });
+
+  // Review of #437: the cancelled class stays in the panel with «Clase
+  // cancelada»; the next class's red button never takes its place.
+  it("keeps a cancelled class and its confirmation in the panel", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
+    const later = {
+      ...session,
+      id: "session-2",
+      startsAt: new Date(startsAt.getTime() + 60 * minute).toISOString(),
+    };
+    let sessions = [session, later];
+    const fetcher = routeFetcher(
+      routes(() => sessions, {
+        "POST /api/v1/administrator/sessions/session-1/cancel": () => {
+          sessions = [{ ...session, cancellation: { reason: "minimum" } } as typeof session, later];
+          return jsonResponse({ affectedBookings: 6 }, 201);
+        },
+      }),
+    );
+    const screen = await render(<App runtime={createStaffRuntime(fetcher, "administrator")} />);
+    await fireEvent.press(await screen.findByTestId("tab-schedule", {}, { timeout: 10_000 }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Cancelar una clase" }));
+    const detail = () => within(screen.getByTestId("list-detail-detail"));
+    await waitFor(() => expect(detail().getByText("Se cancelan las 6 reservas")).toBeOnTheScreen());
+
+    await fireEvent.press(detail().getByRole("button", { name: "Sí, cancelar clase" }));
+
+    await waitFor(() => expect(detail().getByText("Clase cancelada")).toBeOnTheScreen());
+    expect(detail().queryByRole("button", { name: "Sí, cancelar clase" })).toBeNull();
   });
 });

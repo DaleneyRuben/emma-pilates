@@ -56,7 +56,10 @@ export function InvoicesScreen() {
   const pendingCount = usePendingInvoiceCount();
   // Audit E1 (decision 7, D16T): on a tablet the chosen invoice stands beside the list.
   const tablet = useIsTablet();
-  const panel = useListDetail(items.map((invoice) => invoice.paymentId));
+  const panel = useListDetail(
+    items.map((invoice) => invoice.paymentId),
+    filter,
+  );
   const split = tablet && panel.chosenId !== null;
 
   const tabs = (

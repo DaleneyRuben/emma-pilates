@@ -99,7 +99,12 @@ export function CancelClassScreen() {
       (session.cancellation ?? null) === null &&
       !hasStarted(session.startsAt, loadedNow),
   );
-  const panel = useListDetail(cancellable.map((session) => session.id));
+  const panel = useListDetail(
+    cancellable.map((session) => session.id),
+    `${selectedBranchId}|${selectedDate}|${classTypeId}`,
+  );
+  // A cancelled class leaves the list before «Clase cancelada» shows: keep it.
+  const [lastChosen, setLastChosen] = useState<(typeof cancellable)[number] | null>(null);
   const split = tablet && panel.chosenId !== null;
 
   const header = <BackBar onBack={() => navigation.goBack()} title="Cancelar una clase" />;
@@ -151,7 +156,10 @@ export function CancelClassScreen() {
       : navigation.navigate("CancelSession", {
           session: { ...session, branchName: branchNameOf(session) },
         });
-  const chosen = visible.find((session) => session.id === panel.chosenId);
+  const listedChosen = visible.find((session) => session.id === panel.chosenId);
+  if (listedChosen !== undefined && listedChosen !== lastChosen) setLastChosen(listedChosen);
+  const chosen =
+    listedChosen ?? (lastChosen?.id === panel.chosenId ? (lastChosen ?? undefined) : undefined);
 
   const listColumn = (
     <>
