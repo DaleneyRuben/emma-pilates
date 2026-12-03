@@ -60,6 +60,20 @@ describe("Client Session detail layout", () => {
     expect(factValue(screen, "cancel").getByText(formatDateTime(deadline))).toBeOnTheScreen();
   });
 
+  // Audit CC-06 (C04 sobre-la-clase): padding 10/14, gap 4, the body in compacto.
+  it("draws «Sobre la clase» as the board's compact card", async () => {
+    const { screen } = await openDetail({});
+
+    expect(screen.getByTestId("session-about")).toHaveStyle({
+      gap: 4,
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+    });
+    expect(
+      screen.getByText("Clase de Pilates con Reformer, ideal para tonificar todo el cuerpo."),
+    ).toHaveStyle({ fontFamily: "WorkSans_400Regular", fontSize: 14 });
+  });
+
   it.each([
     [1, "1 lugar"],
     [0, "Llena"],

@@ -294,11 +294,11 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
           />
         )}
         {detail.classType.description.length === 0 ? null : (
-          <View style={styles.aboutCard}>
+          <View style={styles.aboutCard} testID="session-about">
             <Text accessibilityRole="header" variant="titulo-fila">
               Sobre la clase
             </Text>
-            <Text variant="cuerpo">{detail.classType.description}</Text>
+            <Text variant="compacto">{detail.classType.description}</Text>
           </View>
         )}
         {/* Redesign C04 (rule 27): the action and its line end the content. */}
@@ -389,7 +389,13 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
 }
 
 const styles = StyleSheet.create({
-  aboutCard: { ...surfaces.card, gap: spacing.smd, padding: spacing.lg },
+  // Audit CC-06 (C04 sobre-la-clase): padding 10/14, gap 4.
+  aboutCard: {
+    ...surfaces.card,
+    gap: spacing.xs,
+    paddingHorizontal: spacing.mdLg,
+    paddingVertical: spacing.smLg,
+  },
   actions: { gap: spacing.sm, marginTop: spacing.xs },
   centered: { textAlign: "center" },
   content: { gap: spacing.md, paddingBottom: spacing.lg, paddingTop: spacing.xxs },
