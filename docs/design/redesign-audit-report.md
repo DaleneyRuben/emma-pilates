@@ -16,13 +16,15 @@ Final audit of the «opción 3» redesign after its seven PRs (#421, #422, #423,
 | Severity | Client | Staff | Both apps | Total |
 |---|---|---|---|---|
 | Bug | 2 | 5 | 2 | 9 |
-| Design difference | 12 | 11 | — | 23 |
+| Design difference | 14 | 15 | — | 29 |
 | Wording | — | 1 | — | 1 |
 | Accessibility | — | — | 1 | 1 |
-| Minor | 6 | 3 | 1 | 10 |
+| Minor | 11 | 6 | 1 | 18 |
+| Fixed after the audit head (#435) | — | 2 | — | 2 |
+| Board to redraw, app right (owner decided) | 2 | 2 | — | 4 |
 | Already fixed in #437 (client batch 1a) | 8 | — | — | 8 |
 
-Rows marked «to confirm» were reported by an independent reviewer and not yet confirmed on a second look; they are counted separately at the end of each section.
+The rows found by an independent reviewer were double-checked by a second one; the confirmed ones are listed after each table.
 
 ## How it was verified
 
@@ -45,7 +47,7 @@ Rows marked «to confirm» were reported by an independent reviewer and not yet 
 | 7 | Staff tablet in two columns | **Only Mi agenda and Buscar clienta** (S1) |
 | 8 | Mi agenda: next class on top | Done (E-I01, E-I01T) |
 | 9 | Skeleton while loading | See «Forced states» |
-| 10 | Destructive outline | Done in every sheet walked («Cerrar sesión», «Sí, cancelar reserva», «Rechazar»); see S15 for E-D04a |
+| 10 | Destructive outline | Done in every sheet walked («Cerrar sesión», «Sí, cancelar reserva», «Rechazar»); E-D04a is redrawn to the outline (owner, 2026-12-03) |
 
 ## Error rows E1–E47
 
@@ -53,7 +55,8 @@ Checked in the code by an independent reviewer and confirmed by me for the rows 
 
 - **Fixed:** E1, E2, E3, E4, E5, E6, E7, E9, E11, E12, E14, E15, E17, E20, E21, E23, E24, E28, E30, E31, E34, E39, E40, E41, E42, E44, E45, E47.
 - **Kept by design or board only:** E8, E13, E16, E18, E19, E22, E25, E26 (02Tn draws nothing either), E27, E29, E33 (PR 5 kept «Bs 0,00» on the zero-close sheet to match E-S06a; the summary still says «Bs 0»), E43, E46.
-- **Not fixed:** E35, E36, E37, E38 (S2–S5); E32, board-dependent («Hoy no tienes clases» and «Sin equipos registrados» still offer no next step; PR 5 handed it to PR 6, which does not mention it).
+- **Not fixed:** E35, E36, E37, E38 (S2–S5).
+- **E32, fixed after the audit head by #435 (`dd626342f`), re-checked on `main`:** «Hoy no tienes clases» and «Sin equipos registrados» now carry the board's drawing, title and sentence; E-I04a and E-I12 draw no next step either, so nothing is missing. One minor difference remains (S21).
 - **Notes:** E10 now says «Emma Pilates Studio», but the installed app is named «Emma Pilates» (`apps/client-mobile/app.json:3`), so the Settings entry the message points to has another name. E6: if the reload after `session_has_capacity` fails, the whole detail turns into the failure screen.
 
 ## Client app
@@ -96,9 +99,24 @@ Checked in the code by an independent reviewer and confirmed by me for the rows 
 | C26 | minor | Perfil · footer | all | C18s, 18T | Links 13/700, separate on tablet → regular weight, joined with «·» on tablet | `account/profile-footer.tsx:52` | s5 |
 | C27 | minor | Sign-in | all | 01T, C01h | No hairline above «¿No tienes una cuenta?» → hairline; half the board's gap above the button | Match the board | s12 |
 
-To confirm (reviewer only): C09 «Pagar Bs …» cut when scrolled to the end on Android (the shot may not have reached the end); country picker (C01b9) pale selected row without a search glyph on iOS and a full-screen list without title or «Cancelar» on Android; Cerrar mi cuenta discs in rosa 50 instead of rosa 100 (C24); «undo» and «sun» glyphs differ from the kit (C09, C05c); the logout glyph is mirrored (C18s); the Android tablet board 02T uses one 720 column where the app uses the iPad layout; «Elige una clase» panel without its card (03Tc); the last day tile cut at the card edge (13T).
+Confirmed on a second check (minor or design, board vs app; a second independent reviewer, with crops):
 
-Questions for the owner (not defects): the second line of a booking row says «instructora · sucursal», as C05d and C05c draw it, while C05 draws «sucursal · instructora»; Mi plan opened from Perfil says «‹ Perfil» where C12 draws the entry from Inicio.
+- **C28** design · Elige el país (C01b9): iOS selected row is a pale tint and the search has no magnifier (board: solid row, magnifier); Android opens a full-screen list with a back arrow, no title and no «Cancelar» (`mobile-core/src/ui/country-picker.tsx:38,65-71,234`).
+- **C29** minor · Cerrar mi cuenta (C24, 24T): consequence discs in rosa 50, almost invisible on the card; board rosa 100 (`profile/close-account-screen.tsx:257`).
+- **C30** minor · glyphs: «undo» is a circular arrow (kit: hooked return arrow) and «sun» reads as a crosshair (C09 «Qué incluye», C05c sheet; `mobile-core/src/ui/glyph.tsx:240-254`); the logout glyph is mirrored (`glyph.tsx:197-199`).
+- **C31** design · Android tablet Inicio: board 02T (Android) uses one column (hero and plan side by side, then the button, the list and the shortcuts); the app uses the iPad's two columns.
+- **C32** minor · iPad Reservar with nothing chosen (03Tc): «Elige una clase» sits on the ground; board in a white card (`booking/session-panel.tsx:41-50`).
+- **C33** minor · iPad evaluation (13T): the day strip scrolls and cuts the last tile at the card edge (the board shows six days).
+- **C34** minor · sign-in (01T, C01h): a hairline above «¿No tienes una cuenta?» and half the board's gap above «Iniciar sesión» (`mobile-core/src/auth/login-screen.tsx:303-306`).
+
+Not confirmed: «Pagar Bs …» cut on Android C09 (the shot was never scrolled; the button sits inside the ScrollView with bottom padding, and the iPhone shows it whole).
+
+Owner decisions taken during the audit (2026-12-03), no app change:
+
+- **Second line of a booking row:** «instructora · sucursal» stays, as the app, C05d and C05c have it; board C05 is corrected by a Claude Design follow-up.
+- **«Rechazar» in Revisar pago:** stays a Destructivo outline button (decision 10); board E-D04a is redrawn (S15).
+- **Group labels in the staff app:** the name goes above the card in serif across the app; boards E-D04, E-D23, E-N05 and E-P01 are redrawn (S9).
+- **Mi plan opened from Perfil:** the back says «‹ Perfil» and the Perfil tab stays active, as the app does; board C12 is read as the entry from Inicio only.
 
 ## Staff app
 
@@ -106,7 +124,7 @@ Questions for the owner (not defects): the second line of a booking row says «i
 
 | # | Sev. | Screen and state | Device | Board | Expected → actual | Suggested fix | Sheet |
 |---|---|---|---|---|---|---|---|
-| S1 | design (decision 7 not built) | Tablet: Mi disponibilidad + Nuevo horario, Horario of every role, Fallas, Pagos pendientes + Revisar pago, Congelamientos, Cancelar clase, Facturas, Sueldos / Pagar sueldo / staff QR, Comentarios, Mis pagos + Liquidación | iPad, Android tablet | E-N05T, E-N07T, E-H01T, E-H01T2, E-H02T, E-H03T, E-H06T, E-D02T, E-D04T, E-D07T, E-D14T, E-D16T, E-D31T–E-D36T, E-F18T, E-M01T, E-M06T, E-M07T | List left, the chosen item's detail right, chosen row marked → the phone column stretched (Mis pagos in a 560 column), rows push a new screen. Only Mi agenda (`trainer/trainer-agenda-screen.tsx`, `SplitPanels`) and Buscar clienta are two-column; the plan's shared `ListDetail` was never built. | Build `ListDetail` once and move each screen to it | s27, s28, s31 |
+| S1 | design (decision 7 not built) | Tablet: Horario of every role, Fallas, Pagos pendientes + Revisar pago, Congelamientos, Cancelar clase, Facturas, Sueldos / Pagar sueldo / staff QR, Comentarios, Mis pagos + Liquidación | iPad, Android tablet | E-H01T, E-H01T2, E-H02T, E-H03T, E-H06T, E-D02T, E-D04T, E-D07T, E-D14T, E-D16T, E-D31T–E-D36T, E-F18T, E-M01T, E-M06T, E-M07T | List left, the chosen item's detail right, chosen row marked → the phone column stretched (Mis pagos in a 560 column), rows push a new screen. Only Mi agenda (`trainer/trainer-agenda-screen.tsx`, `SplitPanels`), Buscar clienta and, since #435, Mi disponibilidad with Nuevo horario (re-checked on `main`) are two-column; the plan's shared `ListDetail` was never built. | Build `ListDetail` once and move each screen to it | s27, s28, s31 |
 | S2 | bug (E35) | Client file without a phone | code | — | «Sin teléfono» → «Celular incompleto · email» (`assistant/client-overview-screen.tsx:157-164`; `client-file-header.spec.tsx:35-39` asserts the wrong text) | Say «Sin teléfono» | — |
 | S3 | bug (E36) | Class detail for a client without a plan | code | — | No count → «0 clases disponibles» (`assistant/assistant-session-detail-screen.tsx:91-105`) | Hide the count without a plan | — |
 | S4 | bug (E37) | Class detail after a refusal | code | — | Only the refusal → the refusal and «Se descuenta 1 clase de su plan…» together (`:246-277`) | Hide the note while a refusal shows | — |
@@ -114,20 +132,33 @@ Questions for the owner (not defects): the second line of a booking row says «i
 | S6 | bug | Pagos pendientes · row | iPhone | E-D02a | «Paquete de 8 clases · hace 34 minutos» on two lines → one line cut with «…», the time is lost | Allow two lines (`ui/person-row.tsx`) | s24 |
 | S7 | design | Back without the previous screen's name: Pagos pendientes, Revisar pago, Rechazar, Nueva clienta, Cancelar clase, Congelamientos, Facturas, Fallas, Nuevo horario, Liquidación, Notificaciones, Envíanos tu opinión, Comentarios, Cambiar contraseña | iPhone, iPad | E-D02a, E-D04, E-D05, E-C05, E-D12, E-D07, E-D16, E-H06, E-N07, E-M06a, E-F06, E-F11a, E-F18, E-F09 | «‹ Hoy», «‹ Pagos pendientes», «‹ Perfil»… → bare chevron (the client file does say «‹ Clientas») | Pass `back` from `ui/use-previous-route.ts` on every pushed screen | s24, xc3 |
 | S8 | wording (decision 6) | Pagos pendientes | iPhone, iPad | E-D02a, E-D02aT | «Por revisar» with «3 pagos» over the list → no title | Add the section title | s24 |
-| S9 | design | Labels the boards put inside the card: Desglose, El equipo, Horarios semanales, Planes disponibles | iPhone | E-D04, E-D23, E-N05, E-P01 | Small-caps label inside the white card → Lora title above it (PR 5's staff-wide change). The boards disagree: E-S01 puts group titles above. | Decide one rule: an inside-label variant of `RowCard` (`ui/card-pieces.tsx`) or a Claude Design follow-up | s20 |
-| S10 | design | Mi disponibilidad, Nuevo horario | iPhone, iPad, Android | E-N05, E-N07 | «Nuevo horario» and «Guardar» end the content (rule 27) → fixed at the foot | Move them into the content | s20 |
+| S9 | board only (owner decided) | Labels the boards put inside the card: Desglose, El equipo, Horarios semanales, Planes disponibles | iPhone | E-D04, E-D23, E-N05, E-P01 | Board: small-caps label inside the white card; app: Lora title above it. The owner chose the title above the card for the whole app on 2026-12-03, so the app is right and the four boards are redrawn. | Claude Design follow-up for E-D04, E-D23, E-N05, E-P01 | s20 |
+| S10 | fixed by #435 | Mi disponibilidad, Nuevo horario | iPhone, iPad | E-N05, E-N07, E-N05T, E-N07T | Re-checked on `main`: «Nuevo horario» ends the list, «Guardar» ends the form, the form says «‹ Mi disponibilidad», and on the iPad the list and the form sit side by side. Left over: the chosen block is marked only by its filled day label, where E-N05T fills the whole row (minor). | Fill the whole chosen row | s36, s37 |
 | S11 | design | Reportar una falla (trainer) | iPhone | E-I10 | «Enviar reporte» ends the content → fixed white footer that cuts «No se puede usar» | As PR 6 did for the front desk's fault | s30 |
 | S12 | design | Mi agenda on tablet with the list beside | iPad | E-I01T | Rows with the class drawing; chosen row filled rosa profundo → no drawing, a thin Arcilla bar on the chosen row | Client row anatomy and the selected fill | s27 |
 | S13 | design | Horario rows and Mi agenda's day list (every role) | iPhone, iPad, Android | E-H01, E-I01 | Class drawing at the left of each row → a vertical rule and the hour in large Lora | Row with `ClassThumb` | s29 |
 | S14 | design | Main cards without the class drawing: Horario «Próxima», Quién viene | iPhone | E-H01, E-I05 | Class drawing at the right (rule 13) → none | Pass the class figure | s29, s30 |
-| S15 | design | Revisar pago · «Rechazar» | iPhone | E-D04a | Underlined Destructivo link → Destructivo outline button (as decision 10 asks). Board and decision disagree. | Owner to choose | s24 |
+| S15 | board only (owner decided) | Revisar pago · «Rechazar» | iPhone | E-D04a | Board: underlined Destructivo link; app: Destructivo outline button. The owner kept the outline (decision 10) on 2026-12-03, so the app is right and E-D04a is redrawn. | Claude Design follow-up for E-D04a | s24 |
 | S16 | minor | Search field (Hoy, Buscar clienta) | iPhone | E-S01, E-C01, E-C04 | Upright placeholder and a soft border at rest → italic placeholder, no border (`assistant/client-search-parts.tsx:283`) | Remove the italic, add the border | s20 |
 | S17 | minor | Mis pagos · history row | iPhone, Android | E-M01 | «dom 1 nov – mar 17 nov» on one line → breaks inside a date («mar 17» / «nov») | Non-breaking space inside each date | s25 |
 | S18 | design | Two-line rows with a count or chevron (Pendientes, Reservas, Elige un plan, Mis pagos) | iPhone | E-S01, E-C08, E-P01, E-M01 | Count and chevron centred → top-aligned (`ui/plain-rows.tsx:141`) | Centre them | xc3 |
-| S19 | minor | Perfil · scrolled | iPhone | E-F03 | No line under the title → short hairline under «Perfil» | Remove it | — |
+| S21 | minor | Empty day and empty equipment list (trainer) | iPhone | E-I04, E-I04a, E-I12 | Drawing, title and sentence inside a white card → on the ground, without the card (after #435) | Wrap the empty state in the card | s41 |
 | S20 | design | Profile and tab icons | iPhone | E-F01, E-F03, E-M01, E-D01, E-N01 | QR grid and gift on the profile rows, banknote for Pagos and Mis pagos, clock for Disponibilidad → picture, tag, receipt/card, calendar-with-check | Use the kit's glyphs (`navigation/staff-tab-icon.tsx`, profile rows) | xc3 |
 
-To confirm (reviewer only): «Facturas por subir» count as a filled circle and outlined row icons on the search page (E-C01, E-C04); admin Hoy tile glyphs (E-D01); Revisar pago capsule, discs and Total style (E-D04); Rechazar notice without its outline (E-D05); chips and branch capsule on Reservar una clase and Cancelar clase (E-R01, E-D12); Horario's branch and day strip outside their card (E-H03); notification group rows and the empty state (E-F06, E-F08a); comment rows (E-F18); Mis pagos and Liquidación discs, notice and progress bar (E-M01, E-M06a); contact line on a white pill in the client file (E-C08); «Hoy» button weight (E-I01); «Para contactar» badge fill (E-K01); notification count shape (E-F01); the trainer profile shows «Quitar foto» with initials and no image (probably the database copy has no image files; recheck on fixtures).
+Confirmed on a second check (design unless marked minor):
+
+- **S22** Buscar clienta (E-C01, E-C04): «Facturas por subir» count is a filled dark circle (board: outlined rounded square); row discs are tinted with an outline (board: filled rosa) (`assistant/client-search-parts.tsx:134,140,306-312`).
+- **S23** icons: Mis pagos uses a card, Pagos a receipt, Historial de pagos a card (board: banknote); Disponibilidad a calendar with a check (board: clock); «Tu QR de cobro» a picture (board: QR grid); «Tu código de referido» a tag (board: gift); administrator Hoy tiles card / card / alert (board: banknote / lock / wrench) (`navigation/staff-tab-icon.tsx:11-47`, `payout-qr/payout-qr-row.tsx:31`, `staff-profile-screen.tsx:160,170`, `administrator-home-screen.tsx:178-196`).
+- **S24** Revisar pago (E-D04): «Pendiente» as plain text (board: white capsule), info rows without discs, Total in serif (board: bold sans); the «El plan no se activa…» notice has no outline (board: outlined) (`administrator/review-payment-screen.tsx:207,241-266`).
+- **S25** minor · chips on Reservar una clase and Cancelar clase in regular weight (boards: small bold); the outlined branch capsule with ▾ is drawn only on E-R01 (`mobile-core/src/ui/chip.tsx:68`, `ui/branch-field.tsx:33-59`).
+- **S26** Horario of the coordinator (E-H03): branch and day strip loose on the ground; board in one white card.
+- **S27** Notificaciones (E-F06): rows without the icon disc, unread dot on the left, «Marcar todo leído» without outline or check. The empty state (E-F08a) was not captured.
+- **S28** Comentarios (E-F18): initials in an outlined circle (board: filled disc), full-width dividers (board: inset).
+- **S29** Mis pagos and Liquidación (E-M01, E-M06a): rows without the leading status disc; the notice has an hourglass in an outlined square (board: clock in a disc); the progress bar is a thick plain bar (board: thin with an end marker).
+- **S30** minor · client file (E-C08): the phone and email line sits on a white pill (board: plain).
+- **S31** minor · «Hoy» in the agenda week card in regular weight (board: bold); the Perfil notifications count is a pill «9+» (board: rounded square); the «Para contactar» badge lacks the board's rosa ring.
+
+To recheck: the trainer profile shows «Quitar foto» next to the initials, so a photo is set but does not load (`profile/staff-photo-summary.tsx:164`); the copy of `emma_vacia` probably has no image files. Not a finding: the line under «Perfil» when scrolled is the cut edge of a row divider.
 
 Works as asked: Mi agenda (decision 8) with «Ver la lista»; Quién viene with «‹ Agenda» and its actions at the end; Hoy of the administrator with «Revisar» (E47); Cerrar caja without cash and E34 on the iPhone and Android (the link reads whole after coming back); on the iPad, Hoy of the assistant, Cerrar caja in its column and Buscar clienta with the file beside and the chosen row filled; destructive sheets in the #A04640 outline; «Cambiar contraseña» errors in Spanish.
 
