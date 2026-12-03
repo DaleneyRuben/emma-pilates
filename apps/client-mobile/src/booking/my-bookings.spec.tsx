@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
-import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { clearMobileQueryCache, rosa } from "@pilates/mobile-core";
 
 import App from "../../App";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
@@ -213,8 +213,12 @@ describe("Client My Bookings", () => {
     await waitFor(() => {
       expect(screen.getByText("¿Cancelar esta reserva?")).toBeOnTheScreen();
     });
-    // C05c: the sheet's facts are icon rows.
+    // C05c (audit row 24): the sheet's facts are rows with icon discs, no card.
     expect(screen.getByText("La clase vuelve a tu plan")).toBeOnTheScreen();
+    expect(screen.getByTestId("cancel-facts")).not.toHaveStyle({ backgroundColor: "#FFFBFB" });
+    const discs = screen.getAllByTestId("cancel-fact-disc");
+    expect(discs).toHaveLength(2);
+    expect(discs[0]).toHaveStyle({ backgroundColor: rosa[100], height: 40, width: 40 });
     await fireEvent.press(screen.getByRole("button", { name: "Sí, cancelar reserva" }));
 
     await waitFor(() => {
