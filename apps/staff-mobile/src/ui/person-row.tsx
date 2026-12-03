@@ -14,7 +14,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 
 /**
  * A person in a Lino list group: initials on Palo de rosa (or the `face` given, such as a
- * Client's `ClientFace`, finding n.º 30), the name over one quiet line, an
+ * Client's `ClientFace`, finding n.º 30), the name over a quiet line of up to two, an
  * optional trailing value (an amount in `cifra`, a pill) and a chevron when it
  * opens something. Put rows in `IconRowGroup` for the hairline inset 64.
  */
@@ -64,9 +64,11 @@ export function PersonRow({
                 strokeWidth={1.7}
               />
             )}
+            {/* Audit E6 (E-D02a): «Paquete de 8 clases · hace 34 minutos» may
+                take a second line rather than lose the time to «…». */}
             <Text
               ellipsizeMode="tail"
-              numberOfLines={1}
+              numberOfLines={2}
               style={styles.detailText}
               tone={tone}
               variant={detailStrong ? "pastilla" : "secundario"}
