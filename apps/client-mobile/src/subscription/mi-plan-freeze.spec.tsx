@@ -96,6 +96,11 @@ describe("Mi plan with a Freeze", () => {
     // The sheet adds its own «Volver» beside the top bar's «Volver a Inicio».
     expect(screen.getAllByRole("button", { name: /^Volver/ })).toHaveLength(2);
     const confirm = screen.getAllByRole("button", { name: "Retirar solicitud" });
+    // Audit CF-06 (C12c2, decision 10): the confirming action is the Destructivo outline.
+    expect(confirm[confirm.length - 1]).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#A04640",
+    });
     await fireEvent.press(confirm[confirm.length - 1]);
 
     await waitFor(() => {

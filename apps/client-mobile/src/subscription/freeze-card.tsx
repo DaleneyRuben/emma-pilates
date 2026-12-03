@@ -198,7 +198,6 @@ export function FreezeCard({
         onConfirm={() => void withdraw()}
         onDismiss={() => setConfirming(false)}
         title="¿Retirar tu solicitud?"
-        tone="primary"
         visible={confirming}
       />
     </View>
