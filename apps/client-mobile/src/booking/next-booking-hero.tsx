@@ -7,6 +7,7 @@ import {
   Glyph,
   rosa,
   spacing,
+  StatePill,
   surfaces,
   Text,
 } from "@pilates/mobile-core";
@@ -63,9 +64,9 @@ export function NextBookingHero({
             <Text variant="pastilla">{eyebrow}</Text>
           </View>
           {places === undefined ? null : (
-            <Text tone="onDark" variant="pastilla">
+            <StatePill testID="bookings-next-places" tone="white">
               {places}
-            </Text>
+            </StatePill>
           )}
         </View>
         <Text style={styles.hour} tone="onDark" variant="hora-grande">

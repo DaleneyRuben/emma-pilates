@@ -123,4 +123,14 @@ describe("Client Mis reservas, palette B", () => {
     expect(words).toHaveStyle({ color: "#93615D", fontFamily: "WorkSans_700Bold" });
     expect(ancestorBackgrounds(words)).not.toContain("#E7CCBF");
   });
+
+  // C05m / C05m2 (audit CD-12): the last place or a full class is a second
+  // white label at the right of the top row, like the day's.
+  it("draws «1 lugar» on a white label at the hero's top right", async () => {
+    const screen = await openMyBookings([{ ...soon, capacity: 8, bookedCount: 7 }]);
+
+    const places = within(screen.getByTestId("bookings-next-class")).getByText("1 lugar");
+    expect(places).toHaveStyle({ color: "#93615D" });
+    expect(ancestorBackgrounds(places)[0]).toBe("#FFFBFB");
+  });
 });
