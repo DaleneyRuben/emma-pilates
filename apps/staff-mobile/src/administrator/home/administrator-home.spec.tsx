@@ -116,6 +116,13 @@ describe("the Administrator's home", () => {
       await screen.findByRole("button", { name: "Congelamientos, 2, Por revisar" }),
     ).toBeOnTheScreen();
     expect(await screen.findByRole("button", { name: "Facturas por subir, 1" })).toBeOnTheScreen();
+    // Audit SC-09 (E-D01): every tile's figure in Lora 24, counts like amounts.
+    for (const tile of ["pending-payments-equipment-faults", "administrator-home-salaries"]) {
+      expect(within(screen.getByTestId(tile)).getByTestId("home-tile-figure")).toHaveStyle({
+        fontFamily: "Lora_500Medium",
+        fontSize: 24,
+      });
+    }
     // Test session: the count sat above the chevron; E-D01 centres it in the row.
     expect(
       StyleSheet.flatten(screen.getByTestId("pending-payments-invoices-pill").props.style),

@@ -196,7 +196,6 @@ export function AdministratorHomeScreen({
             figure={String(faultCount)}
             icon="tool"
             label="Fallas de equipos"
-            large
             onPress={() =>
               navigation.navigate("EquipmentFaults", faultsParams(faults?.busiestBranchId))
             }
@@ -207,7 +206,6 @@ export function AdministratorHomeScreen({
             figure={String(freezeCount)}
             icon="snowflake"
             label="Congelamientos"
-            large
             onPress={() => navigation.navigate("Freezes")}
             pill={counted(freezeCount, "Por revisar")}
             testID="pending-payments-freezes"

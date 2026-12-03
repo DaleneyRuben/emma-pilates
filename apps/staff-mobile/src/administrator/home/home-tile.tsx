@@ -11,14 +11,13 @@ import { Pressable, StyleSheet, View } from "react-native";
 
 /**
  * E-D01 (owner, 2026-11-28, «Mosaico»): one white tile of the Administrator's
- * home, its line icon and pill on top, the figure, then what it counts. A
- * count is `cifra-grande`, an amount `cifra`. The whole tile opens its list.
+ * home, its line icon and pill on top, the figure, then what it counts. Every
+ * figure is `cifra`, counts and amounts alike (audit SC-09). The whole tile opens its list.
  */
 export function HomeTile({
   figure,
   icon,
   label,
-  large = false,
   onPress,
   pill,
   testID,
@@ -26,8 +25,6 @@ export function HomeTile({
   figure: string;
   icon: GlyphName;
   label: string;
-  /** A bare count reads big; an amount reads in `cifra`. */
-  large?: boolean;
   onPress: () => void;
   pill: string;
   testID?: string;
@@ -49,7 +46,7 @@ export function HomeTile({
           {pill}
         </ExceptionPill>
       </View>
-      <Text numberOfLines={1} style={styles.figure} variant={large ? "cifra-grande" : "cifra"}>
+      <Text numberOfLines={1} style={styles.figure} testID="home-tile-figure" variant="cifra">
         {figure}
       </Text>
       <Text numberOfLines={1} variant="titulo-fila">
