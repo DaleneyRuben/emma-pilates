@@ -166,9 +166,13 @@ describe("Client Class History", () => {
         textVariants["titulo-bloque"],
       );
     });
+    // Audit (C05h): the board's cobra drawing, not a small icon.
     expect(
-      screen.getByTestId("empty-state-icon-clock", { includeHiddenElements: true }),
-    ).toHaveProp("stroke", "#93615D");
+      screen.getAllByTestId(/-illustration$/, { includeHiddenElements: true }),
+    ).not.toHaveLength(0);
+    expect(
+      screen.queryByTestId("empty-state-icon-clock", { includeHiddenElements: true }),
+    ).toBeNull();
     expect(screen.queryByRole("button", { name: "Reservar una clase" })).toBeNull();
   });
 });

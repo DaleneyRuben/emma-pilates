@@ -181,6 +181,10 @@ describe("Client My Bookings", () => {
       expect(screen.getByText("Aún no tienes reservas")).toBeOnTheScreen();
     });
     expect(screen.getByText("Cuando reserves una clase, aparecerá aquí.")).toBeOnTheScreen();
+    // Audit (C05e): the board's side drawing, not a small icon.
+    expect(
+      screen.getAllByTestId(/-illustration$/, { includeHiddenElements: true }),
+    ).not.toHaveLength(0);
     await fireEvent.press(screen.getByRole("button", { name: "Reservar una clase" }));
 
     // FIX-090: the screen's title is its tab's label.
