@@ -66,6 +66,13 @@ describe("A paid Evaluation whose slot the studio released", () => {
     const screen = await openProfileRow(releasedRoutes(), "Evaluación nutricional");
 
     expect(await screen.findByText("El estudio liberó tu turno")).toBeOnTheScreen();
+    // C13g (audit CG-13): the exception is the solid 24 pt state label, radius 8.
+    expect(screen.getByTestId("exception-pill")).toHaveStyle({
+      backgroundColor: "#93615D",
+      borderRadius: 8,
+      minHeight: 24,
+      paddingHorizontal: 8,
+    });
     expect(
       screen.getByText("Tu pago de Bs 70 sigue vigente: elige otro turno y no pagas de nuevo."),
     ).toBeOnTheScreen();

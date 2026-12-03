@@ -8,6 +8,7 @@ import {
   PrimaryButton,
   radii,
   spacing,
+  StatePill,
   surfaces,
   Text,
   useMountedAt,
@@ -94,11 +95,7 @@ export function NextEvaluationCard({
           <Text variant="cuerpo">
             {`${evaluation.durationMinutes} minutos · ${evaluation.nutritionistName} · ${evaluation.branchName}`}
           </Text>
-          <View style={styles.releasedPill} testID="exception-pill">
-            <Text tone="onDark" variant="pastilla">
-              {state.chip}
-            </Text>
-          </View>
+          <StatePill tone="solid">{state.chip}</StatePill>
         </View>
         <View style={[styles.lineCard, styles.releasedNext]}>
           <Text variant="cuerpo">{state.line}</Text>
@@ -208,13 +205,5 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.85 },
   releasedCard: { ...surfaces.card, gap: spacing.sm, padding: spacing.lgXl },
   releasedNext: { padding: spacing.lg },
-  releasedPill: {
-    alignSelf: "flex-start",
-    backgroundColor: colors.emphasis,
-    borderRadius: radii.pill,
-    justifyContent: "center",
-    minHeight: 28,
-    paddingHorizontal: spacing.md,
-  },
   wrapper: { gap: spacing.md },
 });
