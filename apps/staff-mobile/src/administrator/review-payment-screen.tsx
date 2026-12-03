@@ -5,6 +5,7 @@ import {
   formatDateTime,
 } from "@pilates/api-contracts";
 import {
+  Bone,
   BrandToast,
   ClientFace,
   colors,
@@ -151,10 +152,18 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
           label="No pudimos mostrar el comprobante."
           onRetry={() => void receipt.refetch()}
         />
+      ) : payment.receipt ? (
+        // E-D04d: the receipt's place in rosa 200 over the loading line.
+        <View
+          accessibilityLabel="Cargando el comprobante"
+          accessibilityRole="progressbar"
+          style={styles.receiptLoading}
+        >
+          <Bone height={120} radius={radii.cell} testID="receipt-bone" width="100%" />
+          <Text variant="secundario">Cargando el comprobante…</Text>
+        </View>
       ) : (
-        <Text variant="secundario">
-          {payment.receipt ? "Cargando el comprobante…" : "Todavía no hay comprobante."}
-        </Text>
+        <Text variant="secundario">Todavía no hay comprobante.</Text>
       )
     ) : (
       <Pressable
@@ -376,6 +385,7 @@ const styles = StyleSheet.create({
   heroTop: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   invoiceNote: { textAlign: "center" },
   reasonInput: { minHeight: 96, textAlignVertical: "top" },
+  receiptLoading: { gap: spacing.sm },
   receipt: { borderRadius: radii.inset, width: "100%" },
   receiptCard: { ...surfaces.card, gap: spacing.smLg, padding: spacing.lg },
   receiptLabel: { flex: 1 },
