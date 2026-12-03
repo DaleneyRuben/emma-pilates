@@ -37,6 +37,7 @@ import { splitStaffNotices } from "../notifications/review-notices";
 import { ReviewSections } from "../notifications/review-sections";
 import { useStaffFetcher } from "../staff-fetcher";
 import { bodyScroll } from "../ui/card-pieces";
+import { usePreviousScreenLabel } from "../ui/previous-screen-label";
 
 const params = { limit: 50 };
 const queryKeys = [getListNotificationsQueryKey(params), getGetUnreadNotificationCountQueryKey()];
@@ -53,6 +54,7 @@ export function StaffNotificationsScreen() {
       (tab: "AgendaTab"): void;
     };
   }>();
+  const backLabel = usePreviousScreenLabel();
   const fetcher = useStaffFetcher();
   const role = useMobileIdentity().session?.role;
   const queryClient = useQueryClient();
@@ -77,6 +79,7 @@ export function StaffNotificationsScreen() {
   const header = (action?: ReactNode) => (
     <ScreenTopBar
       action={action}
+      backLabel={backLabel}
       fullBleed
       onBack={() => navigation.goBack()}
       title="Notificaciones"

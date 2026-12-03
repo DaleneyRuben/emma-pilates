@@ -1,0 +1,52 @@
+import { NavigationContext } from "@react-navigation/native";
+import { useContext } from "react";
+
+/**
+ * What a back control calls the screen it returns to (redesign, rule 1:
+ * «volver con nombre»), by that screen's route. A route whose title depends
+ * on its data (a Client's file, her bookings) is left out: its screen passes
+ * the name itself.
+ */
+export const screenTitles: Readonly<Record<string, string>> = {
+  Agenda: "Agenda",
+  Availability: "Mi disponibilidad",
+  BrowseSessions: "Reservar una clase",
+  CancelClass: "Cancelar una clase",
+  CashClose: "Caja",
+  ClientSearch: "Clientas",
+  Comments: "Comentarios",
+  ContactList: "Para contactar",
+  EquipmentFaults: "Fallas de equipos",
+  Freezes: "Congelamientos",
+  Invoices: "Facturas",
+  MyPay: "Mis pagos",
+  Notifications: "Notificaciones",
+  // The Administrator's Pagos tab opens on her «Hoy».
+  Payments: "Hoy",
+  PayStatement: "Liquidación",
+  PendingPayments: "Pagos pendientes",
+  Profile: "Perfil",
+  Salaries: "Sueldos",
+  Schedule: "Horario",
+  SelectPlan: "Elige un plan",
+  Today: "Hoy",
+};
+
+export function previousScreenLabel(
+  state: { index: number; routes: readonly { name: string }[] } | undefined,
+): string | undefined {
+  if (state === undefined) return undefined;
+  const previous = state.routes[state.index - 1]?.name;
+  return previous === undefined ? undefined : screenTitles[previous];
+}
+
+/**
+ * The label of the screen under this one in its stack. It reads the
+ * navigator through context, so a header drawn outside one (a tablet panel,
+ * a test) simply gets none.
+ */
+export function usePreviousScreenLabel(): string | undefined {
+  const navigation = useContext(NavigationContext);
+  if (navigation === undefined) return undefined;
+  return previousScreenLabel(navigation.getState());
+}

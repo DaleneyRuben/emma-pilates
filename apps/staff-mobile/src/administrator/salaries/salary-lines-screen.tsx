@@ -6,6 +6,7 @@ import { ScrollView, StyleSheet, View } from "react-native";
 import { bodyScroll, RowCard } from "../../ui/card-pieces";
 import { salaryLinesRow } from "./salary-format";
 import { useStaffPay } from "./use-staff-pay";
+import { usePreviousScreenLabel } from "../../ui/previous-screen-label";
 
 /**
  * Not drawn on E-D32: «Evaluaciones · 8 hechas · 1 no vino» (or the
@@ -14,6 +15,7 @@ import { useStaffPay } from "./use-staff-pay";
  */
 export function SalaryLinesScreen({ route }: { route: { params: { statementId: string } } }) {
   const navigation = useNavigation();
+  const backLabel = usePreviousScreenLabel();
   const pay = useStaffPay();
   const row =
     pay.data?.status === 200
@@ -22,6 +24,7 @@ export function SalaryLinesScreen({ route }: { route: { params: { statementId: s
   return (
     <Screen style={styles.screen}>
       <ScreenHeader
+        backLabel={backLabel}
         eyebrow={row?.statement.staffMemberName}
         onBack={() => navigation.goBack()}
         title={(row === undefined ? null : salaryLinesRow(row))?.label ?? "Detalle"}

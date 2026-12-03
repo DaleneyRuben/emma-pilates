@@ -36,6 +36,7 @@ import {
 } from "./comment-words";
 import { CommentsFilterSheet } from "./comments-filter-sheet";
 import { CommentsList, FilterButton } from "./comments-list";
+import { usePreviousScreenLabel } from "../ui/previous-screen-label";
 
 // One more page each time «Ver más comentarios» is tapped.
 const pageStep = 50;
@@ -50,6 +51,7 @@ export function CommentsScreen() {
     goBack: () => void;
     navigate: (screen: "Comment", params: { feedbackId: string }) => void;
   }>();
+  const backLabel = usePreviousScreenLabel();
   const fetcher = useStaffFetcher();
   const [status, setStatus] = useState<ListAdminFeedbackStatus>("new");
   const [filters, setFilters] = useState<CommentFilters>({});
@@ -64,7 +66,14 @@ export function CommentsScreen() {
   const queryKeys = [getListAdminFeedbackQueryKey(params)];
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
-  const header = <ScreenTopBar fullBleed onBack={() => navigation.goBack()} title="Comentarios" />;
+  const header = (
+    <ScreenTopBar
+      backLabel={backLabel}
+      fullBleed
+      onBack={() => navigation.goBack()}
+      title="Comentarios"
+    />
+  );
 
   if (comments.isPending) {
     return (

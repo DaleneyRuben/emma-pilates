@@ -31,6 +31,7 @@ import { StyleSheet, View } from "react-native";
 import { useStaffFetcher } from "../staff-fetcher";
 import { bodyScroll } from "../ui/card-pieces";
 import { appLine, commentSentAt, senderLine, typeWords } from "./comment-words";
+import { usePreviousScreenLabel } from "../ui/previous-screen-label";
 
 const statuses: readonly { key: TriageFeedbackDtoStatus; label: string }[] = [
   { key: "new", label: "Nuevo" },
@@ -119,10 +120,18 @@ function Triage({ children, comment }: { children: ReactNode; comment: AdminFeed
  */
 export function CommentScreen() {
   const navigation = useNavigation<{ goBack: () => void }>();
+  const backLabel = usePreviousScreenLabel();
   const { feedbackId } = useRoute().params as { feedbackId: string };
   const fetcher = useStaffFetcher();
   const comment = useGetAdminFeedback(feedbackId, { fetcher });
-  const header = <ScreenTopBar fullBleed onBack={() => navigation.goBack()} title="Comentario" />;
+  const header = (
+    <ScreenTopBar
+      backLabel={backLabel}
+      fullBleed
+      onBack={() => navigation.goBack()}
+      title="Comentario"
+    />
+  );
 
   if (comment.isPending) {
     return (
