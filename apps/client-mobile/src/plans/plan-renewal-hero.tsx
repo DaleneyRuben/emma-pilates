@@ -1,5 +1,5 @@
 import type { ClientSubscriptionDto, PlanDto } from "@pilates/api-contracts";
-import { colors, radii, spacing, surfaces, Text } from "@pilates/mobile-core";
+import { colors, radii, spacing, surfaces, Text, useWideScreen } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { formatBolivianos } from "./plan-format";
@@ -36,11 +36,13 @@ function eyebrow(plan: PlanDto) {
 /**
  * Redesign C08r: the screen's main card. Her Plan, its terms, the price with
  * the list price under it, and «Renovar este plan» as a small white button
- * beside the price.
+ * beside the price. 08Tr gives the card, the price row and the button more
+ * room on a tablet.
  */
 export function PlanRenewalHero({ plan, onRenew }: { plan: PlanDto; onRenew: () => void }) {
+  const wide = useWideScreen();
   return (
-    <View style={styles.card} testID={`plan-renewal-${plan.id}`}>
+    <View style={[styles.card, wide && styles.cardWide]} testID={`plan-renewal-${plan.id}`}>
       <Text tone="onDark" variant="etiqueta">
         {eyebrow(plan)}
       </Text>
@@ -50,7 +52,7 @@ export function PlanRenewalHero({ plan, onRenew }: { plan: PlanDto; onRenew: () 
       <Text tone="onDark" variant="compacto">
         {planHeroTerms(plan)}
       </Text>
-      <View style={styles.foot}>
+      <View style={[styles.foot, wide && styles.footWide]} testID="plan-renewal-foot">
         <View style={styles.prices}>
           <Text tone="onDark" variant="cifra-grande">
             {formatBolivianos(plan.priceCentavos)}
@@ -65,7 +67,11 @@ export function PlanRenewalHero({ plan, onRenew }: { plan: PlanDto; onRenew: () 
           accessibilityLabel="Renovar este plan"
           accessibilityRole="button"
           onPress={onRenew}
-          style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+          style={({ pressed }) => [
+            styles.button,
+            wide && styles.buttonWide,
+            pressed && styles.pressed,
+          ]}
           testID={`plan-renew-${plan.id}`}
         >
           <Text variant="boton-chico">Renovar este plan</Text>
@@ -85,6 +91,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingHorizontal: spacing.lg,
   },
+  buttonWide: { paddingHorizontal: 22 },
   card: {
     ...surfaces.emphasis,
     gap: spacing.xs,
@@ -93,6 +100,12 @@ const styles = StyleSheet.create({
     paddingRight: spacing.lgXl,
     paddingTop: spacing.xlSm,
   },
+  cardWide: {
+    paddingBottom: spacing.xlSm,
+    paddingLeft: spacing.xl,
+    paddingRight: spacing.xl,
+    paddingTop: 22,
+  },
   foot: {
     alignItems: "center",
     flexDirection: "row",
@@ -100,6 +113,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginTop: spacing.sm,
   },
+  footWide: { gap: spacing.lg, marginTop: spacing.smLg },
   pressed: { opacity: 0.85 },
   prices: { gap: spacing.xxs },
   title: { marginTop: spacing.xxs },
