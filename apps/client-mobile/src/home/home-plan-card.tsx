@@ -42,11 +42,17 @@ export function GuestPassCard({
       {/* C02f–C02f3: who invited her is the eyebrow (never her friend's
           initials); the date or the reason is a line with its icon. */}
       <MainCard
+        emptyFooter
         eyebrow={
           copy.invitedBy === undefined ? copy.eyebrow : `Te invitó ${copy.invitedBy.firstName}`
         }
-        figure={{ bottom: 10, right: -46, source: illustrations.cobraWhite, width: 180 }}
+        figure={
+          copy.next === "detail"
+            ? { bottom: 6, right: -70, source: illustrations.cobraWhite, width: 160 }
+            : { bottom: 10, right: -46, source: illustrations.cobraWhite, width: 180 }
+        }
         lines={[{ icon: copy.next === "detail" ? "info" : "calendar", text: copy.note }]}
+        testID="home-guest-main"
         textWidth={copy.next === "detail" ? 300 : 224}
         title={copy.title}
       />
