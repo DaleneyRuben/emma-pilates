@@ -257,6 +257,13 @@ describe("Cerrar mi cuenta", () => {
         screen.getByText("No pudimos cerrar tu cuenta. Inténtalo de nuevo."),
       ).toBeOnTheScreen();
     });
+    // C24e: the box leads with an 18 pt ink alert before the sentence.
+    const box = screen.getByTestId("close-account-failure");
+    expect(box).toHaveStyle({ flexDirection: "row", gap: 10 });
+    expect(within(box).getByTestId("glyph-alert", { includeHiddenElements: true })).toHaveProp(
+      "width",
+      18,
+    );
     expect(screen.getByLabelText("Tu contraseña, para confirmar").props.value).toBe("secret");
   });
 

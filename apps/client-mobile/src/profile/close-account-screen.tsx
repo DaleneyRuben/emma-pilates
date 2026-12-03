@@ -7,6 +7,7 @@ import {
 } from "@pilates/api-contracts";
 import {
   colors,
+  FailureBox,
   footerEdges,
   FooterPanel,
   footerScreen,
@@ -16,7 +17,6 @@ import {
   LoadingState,
   PrimaryButton,
   QueryFailure,
-  radii,
   rosa,
   Screen,
   ScreenTopBar,
@@ -162,9 +162,11 @@ export function CloseAccountScreen() {
   const actions = (
     <>
       {failed ? (
-        <View accessibilityRole="alert" style={styles.failure}>
-          <Text variant="cuerpo">No pudimos cerrar tu cuenta. Inténtalo de nuevo.</Text>
-        </View>
+        // C24e: the shared failure box, its alert before the sentence.
+        <FailureBox
+          message="No pudimos cerrar tu cuenta. Inténtalo de nuevo."
+          testID="close-account-failure"
+        />
       ) : null}
       {/* FIX-089: destructive is the secondary look, confirmed by the
           password, and the off button says why. */}
@@ -262,15 +264,6 @@ const styles = StyleSheet.create({
     width: 32,
   },
   divided: { borderTopColor: colors.hairline, borderTopWidth: 1 },
-  // C25e's way: the failure on 50 with a 1.5 pt 400 rule, above the button.
-  failure: {
-    backgroundColor: colors.errorTint,
-    borderColor: colors.borderStrong,
-    borderRadius: radii.inset,
-    borderWidth: 1.5,
-    paddingHorizontal: spacing.mdLg,
-    paddingVertical: spacing.md,
-  },
   line: {
     alignItems: "flex-start",
     flexDirection: "row",
