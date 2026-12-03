@@ -8,6 +8,9 @@ import {
   BrandToast,
   boliviaCivilDate,
   colors,
+  BoneList,
+  BoneMainCard,
+  BoneTitle,
   LoadingState,
   OutlinedButton,
   QueryFailure,
@@ -123,9 +126,14 @@ export function TrainerAgendaScreen({
     return (
       <Screen style={styles.screen}>
         {header}
-        <View style={styles.loading}>
+        {/* E-A12 / E-A12T: the next class's card first, as when it has loaded. */}
+        <View style={[styles.loading, tablet && styles.tablet]} testID="agenda-loading">
+          <BoneMainCard height={150} />
           {week}
-          <LoadingState label="Cargando agenda" />
+          <LoadingState label="Cargando agenda">
+            <BoneTitle width={130} />
+            <BoneList rows={3} />
+          </LoadingState>
         </View>
       </Screen>
     );
