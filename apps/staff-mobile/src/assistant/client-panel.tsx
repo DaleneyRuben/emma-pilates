@@ -1,4 +1,4 @@
-import { EmptyState, spacing } from "@pilates/mobile-core";
+import { EmptyState, spacing, surfaces } from "@pilates/mobile-core";
 import {
   NavigationContext,
   useNavigation,
@@ -53,12 +53,15 @@ export function ClientDetailPanel() {
   if (panel === null) {
     return (
       <View style={styles.empty}>
-        <EmptyState
-          icon="person"
-          message="Busca por nombre, teléfono o correo en el panel izquierdo. Su ficha se abrirá aquí, sin perder la lista."
-          title="Selecciona una clienta para ver sus detalles"
-          variant="panel"
-        />
+        {/* Boards E-C01T/E-C04T (`vacio`): the prompt on a white card. */}
+        <View style={styles.emptyCard} testID="client-panel-empty-card">
+          <EmptyState
+            icon="person"
+            message="Busca por nombre, teléfono o correo en el panel izquierdo. Su ficha se abrirá aquí, sin perder la lista."
+            title="Selecciona una clienta para ver sus detalles"
+            variant="panel"
+          />
+        </View>
       </View>
     );
   }
@@ -88,5 +91,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     margin: spacing.lg,
     padding: spacing.xl,
+  },
+  emptyCard: {
+    ...surfaces.card,
+    alignSelf: "stretch",
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.xlLg + 2,
   },
 });

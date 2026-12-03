@@ -82,6 +82,27 @@ describe("Assistant flows on a tablet", () => {
     jest.restoreAllMocks();
   });
 
+  it("draws the empty panel as the board's white card with a rosa 50 disc", async () => {
+    const screen = await openClientSearch(assistantRoutes());
+
+    // Boards E-C01T/E-C04T: a white card (28/24), a rosa 50 disc ringed in
+    // rosa 200 and a Work Sans 16/600 title.
+    expect(screen.getByTestId("client-panel-empty-card")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderRadius: 20,
+      paddingHorizontal: 24,
+      paddingVertical: 28,
+    });
+    expect(screen.getByTestId("empty-state-disc", { includeHiddenElements: true })).toHaveStyle({
+      backgroundColor: "#FEF6F2",
+      borderColor: "#E7CCBF",
+    });
+    expect(screen.getByText(emptyPanel)).toHaveStyle({
+      fontFamily: "WorkSans_600SemiBold",
+      fontSize: 16,
+    });
+  });
+
   it("shows the Client overview, Bookings, and history beside the search instead of navigating away", async () => {
     const dismissKeyboard = jest.spyOn(Keyboard, "dismiss");
     const screen = await selectLucia(assistantRoutes());

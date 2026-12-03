@@ -103,7 +103,7 @@ describe("Assistant cards and empty states (MOB-039)", () => {
     expect(screen.getByTestId("empty-state-disc")).toBeOnTheScreen();
     expect(screen.getByTestId("empty-state-icon-person", hidden)).toBeOnTheScreen();
     expect(screen.getByText("Selecciona una clienta para ver sus detalles")).toHaveStyle(
-      textVariants["titulo-bloque"],
+      textVariants["titulo-fila"],
     );
     expect(
       screen.getByText(
