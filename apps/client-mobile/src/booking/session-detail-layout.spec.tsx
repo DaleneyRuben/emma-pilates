@@ -1,6 +1,7 @@
 import { cleanup, within } from "@testing-library/react-native";
 import { formatDateTime, formatTitleDate } from "@pilates/api-contracts";
 import { clearMobileQueryCache, formatStartTime } from "@pilates/mobile-core";
+import { StyleSheet } from "react-native";
 
 import { jsonResponse, studioRules } from "../test-support";
 import { endsAt, openDetail, startsAt, subscription } from "./session-detail-test-support";
@@ -36,6 +37,15 @@ describe("Client Session detail layout", () => {
     ).toBeOnTheScreen();
     // The block names the class, so the header above it is only the arrow.
     expect(within(screen.getByTestId("screen-top-bar")).queryByRole("header")).toBeNull();
+  });
+
+  // Audit CC-07 (C04): the phone column keeps its blocks 8 pt apart, not 12.
+  it("keeps the blocks 8 pt apart on the phone", async () => {
+    const { screen } = await openDetail({});
+
+    expect(
+      StyleSheet.flatten(screen.getByTestId("session-detail-scroll").props.contentContainerStyle),
+    ).toMatchObject({ gap: 8 });
   });
 
   it("lists the Trainer, the Branch, the free places and the free-cancellation limit", async () => {

@@ -20,6 +20,7 @@ import {
   Text,
   usePushNotifications,
   useStudioRules,
+  useWideScreen,
 } from "@pilates/mobile-core";
 import { weekNoticeLine } from "./browse-week-notice";
 import { useNavigation } from "@react-navigation/native";
@@ -85,6 +86,8 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
   // 03T: beside Reservar's list the class has no header of its own, and the
   // panel keeps its own 24 pt padding and footer.
   const inPanel = useInSessionPanel();
+  // C04 spaces the phone column's blocks 8 pt apart; 04T's panel keeps 12.
+  const wide = useWideScreen();
   // Audit (rule 1): «‹ Reservar» or «‹ Mis reservas», by where the class opened from.
   const backLabel = useBackLabel();
   const screenProps = inPanel
@@ -273,7 +276,10 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
   return (
     <Screen {...screenProps}>
       {header}
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        contentContainerStyle={[styles.content, (inPanel || wide) && styles.contentWide]}
+        testID="session-detail-scroll"
+      >
         <SessionHero detail={detail} quiet={frozenOnClassDay} />
         <SessionFacts
           // A frozen day books nothing, so there is nothing to cancel (FIX-082).
@@ -398,7 +404,8 @@ const styles = StyleSheet.create({
   },
   actions: { gap: spacing.sm, marginTop: spacing.xs },
   centered: { textAlign: "center" },
-  content: { gap: spacing.md, paddingBottom: spacing.lg, paddingTop: spacing.xxs },
+  content: { gap: spacing.sm, paddingBottom: spacing.lg, paddingTop: spacing.xxs },
+  contentWide: { gap: spacing.md },
   panelScreen: { gap: spacing.md, padding: spacing.xl, paddingBottom: 0 },
   screen: { gap: spacing.md, paddingBottom: 0 },
   status: { paddingVertical: spacing.sm, textAlign: "center" },
