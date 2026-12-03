@@ -76,8 +76,8 @@ const styles = StyleSheet.create({
     borderRadius: spacing.md,
     borderWidth: 1.5,
     justifyContent: "center",
-    minHeight: 36,
-    paddingHorizontal: spacing.lg,
+    minHeight: 44,
+    paddingHorizontal: spacing.lgXl,
   },
   exitPressed: { opacity: 0.7 },
   row: {
