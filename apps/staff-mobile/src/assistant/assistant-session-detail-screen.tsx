@@ -268,9 +268,12 @@ export function AssistantSessionDetailScreen({
               )
             ) : hasAllowance ? (
               <>
-                <Text style={styles.note} variant="secundario">
-                  Se descuenta 1 clase de su plan. Le avisamos por notificación.
-                </Text>
+                {/* Audit E4 (E37): after a rejection only its notice speaks. */}
+                {message === null ? (
+                  <Text style={styles.note} variant="secundario">
+                    Se descuenta 1 clase de su plan. Le avisamos por notificación.
+                  </Text>
+                ) : null}
                 <PrimaryButton
                   busy={submitting}
                   label={`Reservar para ${firstName}`}
