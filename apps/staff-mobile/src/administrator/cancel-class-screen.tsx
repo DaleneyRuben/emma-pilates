@@ -8,8 +8,10 @@ import {
 import {
   boliviaCivilDate,
   civilDateRange,
+  DetailPanel,
   formatTimeRange,
   hasStarted,
+  ListDetail,
   LoadingState,
   OtherDateSheet,
   placesLabel,
@@ -19,6 +21,7 @@ import {
   StateScreen,
   surfaces,
   upcomingCivilDates,
+  useListDetail,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useMemo, useState } from "react";
@@ -31,6 +34,8 @@ import { BranchField } from "../ui/branch-field";
 import { DayStrip, DayStripAction } from "../ui/day-strip";
 import { FilterChips } from "../ui/filter-chips";
 import { SessionRow } from "../ui/session-row";
+import { useIsTablet } from "../ui/use-is-tablet";
+import { CancelSessionScreen } from "./cancel-session-screen";
 import { TodayHero } from "../ui/today-hero";
 import { splitNextClass } from "../trainer/next-class";
 import {
@@ -85,6 +90,17 @@ export function CancelClassScreen() {
     { fetcher, query: { enabled: allBranches, refetchOnMount: "always" } },
   );
   const sessions = allBranches ? everySession : branchSessions;
+  // Audit E1 (decision 7, H02T): on a tablet the chosen class's cancellation stands beside the list.
+  const tablet = useIsTablet();
+  const loadedNow = new Date();
+  const cancellable = (sessions.data?.status === 200 ? sessions.data.data : []).filter(
+    (session) =>
+      (classTypeId === allClassTypes || session.classTypeId === classTypeId) &&
+      (session.cancellation ?? null) === null &&
+      !hasStarted(session.startsAt, loadedNow),
+  );
+  const panel = useListDetail(cancellable.map((session) => session.id));
+  const split = tablet && panel.chosenId !== null;
 
   const header = <BackBar onBack={() => navigation.goBack()} title="Cancelar una clase" />;
   if (branches.isPending || classTypes.isPending) {
@@ -123,16 +139,22 @@ export function CancelClassScreen() {
   const later = days.slice(stripDays);
   const pickedLater = later.includes(selectedDate);
   const isToday = selectedDate === today;
-  const { next, rest } = splitNextClass(visible, isToday, now);
+  const day = splitNextClass(visible, isToday, now);
+  // Beside the panel every class is a row, the chosen one filled (as Mi agenda, I01T).
+  const next = split ? undefined : day.next;
+  const rest = split ? visible : day.rest;
   const branchNameOf = (session: (typeof visible)[number]) =>
     allBranches ? session.branchName : branch.name;
   const openSession = (session: (typeof visible)[number]) =>
-    navigation.navigate("CancelSession", {
-      session: { ...session, branchName: branchNameOf(session) },
-    });
+    split
+      ? panel.choose(session.id)
+      : navigation.navigate("CancelSession", {
+          session: { ...session, branchName: branchNameOf(session) },
+        });
+  const chosen = visible.find((session) => session.id === panel.chosenId);
 
-  return (
-    <Screen style={styles.screen}>
+  const listColumn = (
+    <>
       {header}
       {/* E-D12: the Branch, the days and the class types share one white card. */}
       <View style={styles.filters}>
@@ -230,6 +252,7 @@ export function CancelClassScreen() {
                   key={session.id}
                   onPress={() => openSession(session)}
                   places={placesLabel(session.bookedCount, session.capacity)}
+                  selected={split && session.id === panel.chosenId}
                   subtitle={
                     allBranches ? `${session.trainerName} · ${branchName}` : session.trainerName
                   }
@@ -242,17 +265,44 @@ export function CancelClassScreen() {
           </RowCard>
         </ScrollView>
       )}
-      <OtherDateSheet
-        dates={later}
-        onClose={() => setChoosingDate(false)}
-        onSelect={(date) => {
-          setSelectedDate(date);
-          setChoosingDate(false);
-        }}
-        selected={selectedDate}
-        testIDPrefix="cancel-class-other"
-        visible={choosingDate}
-      />
+    </>
+  );
+  const dateSheet = (
+    <OtherDateSheet
+      dates={later}
+      onClose={() => setChoosingDate(false)}
+      onSelect={(date) => {
+        setSelectedDate(date);
+        setChoosingDate(false);
+      }}
+      selected={selectedDate}
+      testIDPrefix="cancel-class-other"
+      visible={choosingDate}
+    />
+  );
+
+  if (split && chosen !== undefined) {
+    return (
+      <Screen style={styles.screen}>
+        <ListDetail
+          detail={
+            <DetailPanel onClose={panel.close}>
+              <CancelSessionScreen
+                key={chosen.id}
+                route={{ params: { session: { ...chosen, branchName: branchNameOf(chosen) } } }}
+              />
+            </DetailPanel>
+          }
+          list={listColumn}
+        />
+        {dateSheet}
+      </Screen>
+    );
+  }
+  return (
+    <Screen style={styles.screen}>
+      {listColumn}
+      {dateSheet}
     </Screen>
   );
 }

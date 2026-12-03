@@ -1,0 +1,74 @@
+import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { boliviaCivilDate, civilDateRange, clearMobileQueryCache } from "@pilates/mobile-core";
+import { Dimensions } from "react-native";
+
+import App from "../../App";
+import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
+
+jest.setTimeout(20_000);
+
+const minute = 60_000;
+const startsAt = new Date(Date.now() + 3 * 60 * minute);
+const session = {
+  availableSeats: 6,
+  bookedCount: 6,
+  branchId: "branch-centro",
+  capacity: 12,
+  classTypeId: "class-reformer",
+  classTypeName: "Reformer Pilates",
+  endsAt: new Date(startsAt.getTime() + 50 * minute).toISOString(),
+  id: "session-1",
+  startsAt: startsAt.toISOString(),
+  trainerName: "Emma Vargas",
+  trainerStaffMemberId: "trainer-1",
+  waitlistCount: 0,
+};
+const { from, until } = civilDateRange(boliviaCivilDate(new Date()));
+
+// Audit E1 (decision 7, H02T): on a tablet the chosen class's cancellation
+// stands beside the list; every class is a row there, the chosen one filled.
+describe("Cancelar una clase on a tablet", () => {
+  afterEach(async () => {
+    await cleanup();
+    clearMobileQueryCache();
+    jest.restoreAllMocks();
+  });
+
+  it("shows the first class's cancellation beside the list", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
+    const fetcher = routeFetcher({
+      "/api/v1/staff-members/current": () =>
+        jsonResponse({
+          branches: [],
+          email: "paola.mendoza@example.com",
+          id: "staff-2",
+          name: "Paola Mendoza",
+          phone: null,
+          role: "administrator",
+        }),
+      "/api/v1/notifications/unread-count": () => jsonResponse({ unread: 0 }),
+      "/api/v1/administrator/payments/pending": () => jsonResponse([]),
+      "/api/v1/branches": () =>
+        jsonResponse([{ address: "Calle Ayacucho 245", id: "branch-centro", name: "Centro" }]),
+      "/api/v1/class-types": () =>
+        jsonResponse([
+          { description: "", durationMinutes: 50, id: "class-reformer", name: "Reformer Pilates" },
+        ]),
+      [`/api/v1/sessions?branchId=branch-centro&from=${encodeURIComponent(from)}&until=${encodeURIComponent(until)}&limit=100&includeCancelled=true`]:
+        () => jsonResponse([session]),
+    });
+    const screen = await render(<App runtime={createStaffRuntime(fetcher, "administrator")} />);
+    await fireEvent.press(await screen.findByTestId("tab-schedule", {}, { timeout: 10_000 }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Cancelar una clase" }));
+
+    const detail = () => within(screen.getByTestId("list-detail-detail"));
+    await waitFor(() => expect(detail().getByText("Se cancelan las 6 reservas")).toBeOnTheScreen());
+    expect(detail().queryByRole("button", { name: /^Volver/ })).toBeNull();
+    expect(screen.queryByTestId("next-class-hero")).toBeNull();
+    expect(screen.getByTestId("cancel-class-card-session-1")).toHaveStyle({
+      backgroundColor: "#93615D",
+    });
+  });
+});

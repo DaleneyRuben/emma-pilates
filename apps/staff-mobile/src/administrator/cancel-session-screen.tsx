@@ -12,6 +12,7 @@ import {
   surfaces,
   Text,
   TextButton,
+  useInDetailPanel,
   useStudioRules,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
@@ -57,6 +58,7 @@ export function CancelSessionScreen({
   route: { params: { session: CancellableSession } };
 }) {
   const navigation = useNavigation<CancelSessionNavigation>();
+  const inPanel = useInDetailPanel();
   const fetcher = useStaffFetcher();
   const queryClient = useQueryClient();
   const api = useMemo(() => createAdministratorApi(fetcher), [fetcher]);
@@ -168,7 +170,8 @@ export function CancelSessionScreen({
             testID="cancel-session-confirm"
             tone="error"
           />
-          <TextButton label="Volver" onPress={() => navigation.goBack()} />
+          {/* Beside the list (H02T) another class is one tap away: no «Volver». */}
+          {inPanel ? null : <TextButton label="Volver" onPress={() => navigation.goBack()} />}
         </View>
       </ScrollView>
     </Screen>
