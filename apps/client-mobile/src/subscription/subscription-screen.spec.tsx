@@ -90,6 +90,15 @@ describe("Client Subscription detail", () => {
     expect(screen.getByText("clases restantes")).toBeOnTheScreen();
     expect(screen.getByText("Empezó")).toBeOnTheScreen();
     expect(screen.getByText("mar 25 ago")).toBeOnTheScreen();
+    // Audit CF-02 (C12 datos): the key in compacto, the value in compacto-600.
+    expect(screen.getByText("Empezó")).toHaveStyle({
+      fontFamily: "WorkSans_400Regular",
+      fontSize: 14,
+    });
+    expect(screen.getByText("mar 25 ago")).toHaveStyle({
+      fontFamily: "WorkSans_600SemiBold",
+      fontSize: 14,
+    });
     // Follow-up 177: the end is an expiry, «Vence», not «Pagado hasta».
     expect(screen.getByText("Vence")).toBeOnTheScreen();
     expect(screen.getByText("jue 24 sept")).toBeOnTheScreen();
