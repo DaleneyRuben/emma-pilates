@@ -44,6 +44,7 @@ export function PlainRow({
   icon,
   indent = false,
   label,
+  notice,
   onPress,
   testID,
   value,
@@ -58,6 +59,11 @@ export function PlainRow({
   icon?: GlyphName;
   indent?: boolean;
   label: string;
+  /**
+   * Notificaciones (audit SE-06, E-F06): a 40 pt disc with a 20 pt glyph, and
+   * `compacto-600` for a notice's message (a group label keeps `titulo-fila`).
+   */
+  notice?: "group" | "message";
   onPress?: () => void;
   testID?: string;
   value?: string;
@@ -66,17 +72,24 @@ export function PlainRow({
     <>
       {icon === undefined ? null : (
         // Board E-F06 (audit E24): an unread notice's disc is filled rosa profundo.
-        <View style={[styles.disc, dot === true && styles.discUnread]} testID="plain-row-disc">
+        <View
+          style={[
+            styles.disc,
+            notice !== undefined && styles.discNotice,
+            dot === true && styles.discUnread,
+          ]}
+          testID="plain-row-disc"
+        >
           <Glyph
             color={dot === true ? colors.onPrimary : colors.text}
             name={icon}
-            size={18}
+            size={notice === undefined ? 18 : 20}
             strokeWidth={1.7}
           />
         </View>
       )}
       <View style={styles.body}>
-        <Text variant="titulo-fila">{label}</Text>
+        <Text variant={notice === "message" ? "compacto-600" : "titulo-fila"}>{label}</Text>
         {detail === undefined ? null : <Text variant="secundario">{detail}</Text>}
       </View>
       {value === undefined ? null : (
@@ -138,6 +151,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 36,
   },
+  discNotice: { borderRadius: 20, height: 40, width: 40 },
   discUnread: { backgroundColor: colors.primary },
   group: { ...surfaces.card, overflow: "hidden" },
   hairline: { backgroundColor: colors.hairline, height: 1 },

@@ -60,6 +60,7 @@ function NoticeRow({
       icon={indent ? undefined : notificationIcon(notification.type)}
       indent={indent}
       label={line.title}
+      notice="message"
       onPress={() => onOpen(notification)}
       testID={`notification-row-${notification.id}`}
     />
@@ -133,6 +134,7 @@ export function NotificationEntries({
             icon={notificationIcon(entry.key)}
             key={entry.key}
             label={entry.label}
+            notice="group"
             onPress={() => toggle(entry.key)}
             testID={`notification-group-${entry.key}`}
           />,
