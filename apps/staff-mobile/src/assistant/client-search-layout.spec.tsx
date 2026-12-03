@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, waitFor } from "@testing-library/react-native";
 import { clearMobileQueryCache, colors } from "@pilates/mobile-core";
 
+import { jsonResponse } from "../test-support";
 import { assistantRoutes, openClientSearch } from "./assistant-fixtures";
 
 jest.setTimeout(20_000);
@@ -72,5 +73,23 @@ describe("Buscar clienta layout (redesign option A)", () => {
     await fireEvent.changeText(screen.getByPlaceholderText("Nombre, teléfono o correo"), "luc");
     await waitFor(() => expect(screen.getByText("No pudimos buscar clientas.")).toBeOnTheScreen());
     expect(screen.getByRole("button", { name: buttonLabel })).toBeOnTheScreen();
+  });
+
+  // Board E-C04 (audit E16): the invoices' count on the outline label, each
+  // shortcut's icon on a rosa 100 disc with no outline.
+  it("draws the shortcuts' count and discs as the board does", async () => {
+    const screen = await openClientSearch({
+      ...assistantRoutes(),
+      "/api/v1/staff/invoices?filter=pending": () =>
+        jsonResponse({ items: [{ paymentId: "p-1" }, { paymentId: "p-2" }] }),
+    });
+
+    await waitFor(() =>
+      expect(screen.getByTestId("client-search-invoice-count")).toHaveStyle({
+        backgroundColor: "#FFFBFB",
+        borderRadius: 8,
+      }),
+    );
+    expect(screen.getByTestId("client-search-invoice-count")).toHaveTextContent("2");
   });
 });

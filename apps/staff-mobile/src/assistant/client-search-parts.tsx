@@ -18,7 +18,8 @@ import {
   StateScreen,
   surfaces,
   Text,
-  UnreadCountPill,
+  rosa,
+  StatePill,
   usePullToRefresh,
   useRefetchOnFocus,
 } from "@pilates/mobile-core";
@@ -136,7 +137,12 @@ export function ClientSearchShortcuts({
         <Text style={styles.shortcutBody} variant="titulo-fila">
           Facturas por subir
         </Text>
-        <UnreadCountPill count={invoiceCount} />
+        {/* Board E-C04 (audit E16): the count on the outline label, not a dark disc. */}
+        {invoiceCount > 0 ? (
+          <StatePill style={styles.count} testID="client-search-invoice-count">
+            {String(invoiceCount)}
+          </StatePill>
+        ) : null}
         <Chevron size={16} strokeWidth={1.5} tone="muted" />
       </Pressable>
     </View>
@@ -304,12 +310,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.xs,
   },
+  count: { alignSelf: "center" },
+  // Kit `icoDisc` (audit E16): rosa 100, no outline.
   disc: {
     alignItems: "center",
-    backgroundColor: colors.primaryTint,
-    borderColor: colors.borderSoft,
+    backgroundColor: rosa[100],
     borderRadius: 20,
-    borderWidth: 1,
     height: 40,
     justifyContent: "center",
     width: 40,
