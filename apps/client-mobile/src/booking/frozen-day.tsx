@@ -2,8 +2,9 @@ import { formatTitleDate, useGetCurrentClientSubscription } from "@pilates/api-c
 import {
   addCivilDays,
   colors,
+  Glyph,
   NoticeRow,
-  radii,
+  PrimaryButton,
   spacing,
   surfaces,
   Text,
@@ -76,7 +77,8 @@ export function FrozenLegend({ freeze }: { freeze: ApprovedFreeze }) {
 /**
  * C1 B (owner 2026-11-19): a frozen day on Reservar explains the Freeze and
  * offers the first day she can book, instead of greyed-out classes. C03g
- * draws it as the screen's 600 hero with a white button and a white link.
+ * draws it as the screen's 600 hero (snowflake disc, white link) with the
+ * day she is back as the solid button under it; C03p has no button.
  */
 export function FrozenDayCard({
   backOn,
@@ -95,30 +97,26 @@ export function FrozenDayCard({
   const moved =
     freeze.planEndsOn === null ? "" : ` Tu plan ahora vence el ${dayMonth(freeze.planEndsOn)}.`;
   return (
-    <View style={styles.card} testID="browse-frozen-day">
-      <Text accessibilityRole="header" tone="onDark" variant="titulo-bloque">
-        {`${weekdayAndDay(day)}: plan congelado`}
-      </Text>
-      <Text
-        tone="onDark"
-        variant="cuerpo"
-      >{`Pediste congelar tu plan ${rangeInSentence(freeze)}.${moved}`}</Text>
-      <View style={styles.actions}>
-        {backOn === null ? null : (
-          <Pressable
-            accessibilityLabel={`Ver clases del ${weekdayAndDay(backOn).toLowerCase()}`}
-            accessibilityRole="button"
-            onPress={() => onShowDay(backOn)}
-            style={({ pressed }) => [styles.button, pressed && styles.pressed]}
-            testID="browse-frozen-back-on"
-          >
-            <Text variant="boton">{`Ver clases del ${weekdayAndDay(backOn).toLowerCase()}`}</Text>
-          </Pressable>
-        )}
+    <>
+      <View style={styles.card} testID="browse-frozen-day">
+        <View style={styles.disc} testID="browse-frozen-disc">
+          <Glyph color={colors.primary} name="snowflake" size={22} strokeWidth={1.7} />
+        </View>
+        <Text
+          accessibilityRole="header"
+          style={styles.title}
+          tone="onDark"
+          variant="titulo-seccion"
+        >
+          {`${weekdayAndDay(day)}: plan congelado`}
+        </Text>
+        <Text
+          tone="onDark"
+          variant="cuerpo"
+        >{`Pediste congelar tu plan ${rangeInSentence(freeze)}.${moved}`}</Text>
         <Pressable
           accessibilityLabel="Ver mi congelamiento"
           accessibilityRole="button"
-          hitSlop={spacing.sm}
           onPress={onOpenFreeze}
           style={styles.link}
         >
@@ -127,7 +125,14 @@ export function FrozenDayCard({
           </Text>
         </Pressable>
       </View>
-    </View>
+      {backOn === null ? null : (
+        <PrimaryButton
+          label={`Ver clases del ${weekdayAndDay(backOn).toLowerCase()}`}
+          onPress={() => onShowDay(backOn)}
+          testID="browse-frozen-back-on"
+        />
+      )}
+    </>
   );
 }
 
@@ -138,16 +143,21 @@ export function dayBackFromFreeze(freeze: ApprovedFreeze, dates: readonly string
 }
 
 const styles = StyleSheet.create({
-  actions: { gap: spacing.smLg, marginTop: spacing.sm },
-  button: {
+  card: {
+    ...surfaces.emphasis,
+    gap: spacing.sm,
+    paddingBottom: spacing.smLg,
+    paddingHorizontal: spacing.xlSm,
+    paddingTop: spacing.xlSm,
+  },
+  disc: {
     alignItems: "center",
     backgroundColor: colors.card,
-    borderRadius: radii.button,
+    borderRadius: 22,
+    height: 44,
     justifyContent: "center",
-    minHeight: 48,
-    paddingHorizontal: spacing.lgXl,
+    width: 44,
   },
-  card: { ...surfaces.emphasis, gap: spacing.sm, padding: spacing.xlSm },
-  link: { alignSelf: "flex-start", justifyContent: "center", minHeight: 32 },
-  pressed: { opacity: 0.85 },
+  link: { alignSelf: "flex-start", justifyContent: "center", minHeight: 44 },
+  title: { marginTop: spacing.xs },
 });

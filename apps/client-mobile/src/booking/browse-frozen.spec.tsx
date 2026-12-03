@@ -4,6 +4,7 @@ import {
   boliviaCivilDate,
   civilDateRange,
   clearMobileQueryCache,
+  textVariants,
 } from "@pilates/mobile-core";
 import { formatTitleDate } from "@pilates/api-contracts";
 
@@ -124,12 +125,26 @@ describe("Client Reservar on a frozen day", () => {
     expect(within(card).getByText(/^Pediste congelar tu plan del /)).toBeOnTheScreen();
     expect(within(card).getByText(/Tu plan ahora vence el /)).toBeOnTheScreen();
     expect(screen.queryByTestId("session-card-s-1")).toBeNull();
+    // Audit CB-01 (C03g): a white disc with the snowflake opens the card, the
+    // title is the 24 pt serif, and only «Ver mi congelamiento» stays inside;
+    // the day she is back is the solid 600 button under the card.
+    expect(within(card).getByTestId("browse-frozen-disc")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      height: 44,
+      width: 44,
+    });
+    expect(within(card).getByTestId("glyph-snowflake", hidden)).toBeOnTheScreen();
+    expect(within(card).getByRole("header")).toHaveStyle({
+      fontFamily: textVariants["titulo-seccion"].fontFamily,
+      fontSize: textVariants["titulo-seccion"].fontSize,
+    });
+    const backOnName = `Ver clases del ${dayName(backOn).toLowerCase()}`;
+    expect(within(card).queryByRole("button", { name: backOnName })).toBeNull();
+    expect(screen.getByRole("button", { name: backOnName })).toHaveStyle({
+      backgroundColor: "#93615D",
+    });
 
-    await fireEvent.press(
-      within(card).getByRole("button", {
-        name: `Ver clases del ${dayName(backOn).toLowerCase()}`,
-      }),
-    );
+    await fireEvent.press(screen.getByRole("button", { name: backOnName }));
 
     await waitFor(() => expect(screen.getByTestId(`browse-day-${backOn}`)).toBeSelected());
     expect(screen.queryByTestId("browse-frozen-day")).toBeNull();
