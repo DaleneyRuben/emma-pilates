@@ -14,7 +14,6 @@ import {
   FormField,
   FormScrollView,
   Glyph,
-  LoadingState,
   PrimaryButton,
   QueryFailure,
   rosa,
@@ -36,6 +35,7 @@ import { StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
 import { describeAccountClosure } from "./close-account-consequences";
+import { CloseAccountLoading } from "./profile-loading";
 import { PromotionsConsent } from "./promotions-consent";
 
 export const closedAccountNotice = "Cerramos tu cuenta. Gracias por entrenar con nosotras.";
@@ -84,7 +84,7 @@ export function CloseAccountScreen() {
     return (
       <Screen style={styles.screen}>
         {header}
-        <LoadingState label="Cargando" />
+        <CloseAccountLoading />
       </Screen>
     );
   }

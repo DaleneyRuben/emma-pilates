@@ -65,7 +65,43 @@ export function EditProfileLoading() {
   );
 }
 
+/** C24a: the lead, the four consequences and the confirmation, 12 apart. */
+export function CloseAccountLoading() {
+  return (
+    <LoadingState label="Cargando">
+      <View style={styles.form}>
+        <BoneCard style={styles.lead}>
+          <Bone height={16} width="86%" />
+          <Bone height={16} width="54%" />
+        </BoneCard>
+        <BoneCard style={styles.consequences}>
+          {[0, 1, 2, 3].map((index) => (
+            <BoneDiscRow
+              disc={32}
+              key={index}
+              lines={[
+                ["92%", 13],
+                ["60%", 13],
+              ]}
+            />
+          ))}
+        </BoneCard>
+        <BoneCard style={styles.lead}>
+          <Bone height={12} width="100%" />
+          <Bone height={12} width="80%" />
+          <View style={styles.confirmation}>
+            <BoneField labelWidth={130} />
+          </View>
+        </BoneCard>
+      </View>
+    </LoadingState>
+  );
+}
+
 const styles = StyleSheet.create({
+  confirmation: { marginTop: spacing.smLg },
+  consequences: { gap: spacing.lgXl, padding: spacing.mdLg },
+  lead: { gap: spacing.sm, padding: spacing.lg },
   fields: { gap: spacing.lg, padding: spacing.lg },
   form: { gap: spacing.md },
   photo: {

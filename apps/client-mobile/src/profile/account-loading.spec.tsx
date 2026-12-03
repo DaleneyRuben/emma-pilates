@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 
 import { InvoiceLoading, MyInvoicesLoading } from "../invoices/invoices-loading";
 import { InviteLoading } from "../payments/payment-loading";
-import { EditProfileLoading, ProfileLoading } from "./profile-loading";
+import { CloseAccountLoading, EditProfileLoading, ProfileLoading } from "./profile-loading";
 
 const hidden = { includeHiddenElements: true };
 
@@ -63,5 +63,14 @@ describe("account loading shapes", () => {
     });
     expect(area.getAllByTestId("skeleton-field")).toHaveLength(3);
     expect(area.getByTestId("skeleton-button")).toBeOnTheScreen();
+  });
+
+  it("C24a: the lead, four consequences and the confirmation card", async () => {
+    const area = await loading(<CloseAccountLoading />, "Cargando");
+
+    expect(area.getAllByTestId("skeleton-card")).toHaveLength(3);
+    expect(area.getAllByTestId("skeleton-disc-row")).toHaveLength(4);
+    expect(area.getByTestId("skeleton-field")).toBeOnTheScreen();
+    expect(area.queryByTestId("skeleton-row")).toBeNull();
   });
 });
