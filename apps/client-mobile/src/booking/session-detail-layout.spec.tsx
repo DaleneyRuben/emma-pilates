@@ -45,7 +45,7 @@ describe("Client Session detail layout", () => {
     expect(table).toHaveStyle({ backgroundColor: "#FFFBFB", borderRadius: 20 });
     expect(factValue(screen, "trainer").getByText("Instructora")).toBeOnTheScreen();
     expect(factValue(screen, "trainer").getByText("Emma Vargas")).toBeOnTheScreen();
-    expect(factValue(screen, "trainer").getByText("EV")).toBeOnTheScreen();
+    expect(factValue(screen, "trainer").queryByText("EV")).toBeNull();
     expect(factValue(screen, "branch").getByText("Centro")).toBeOnTheScreen();
     expect(factValue(screen, "places").getByText("3 lugares")).toBeOnTheScreen();
     const deadline = new Date(startsAt.getTime() - studioRules.cancellationWindowMinutes * 60_000);

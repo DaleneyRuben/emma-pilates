@@ -1,6 +1,6 @@
 import type { UpcomingBookingDto } from "@pilates/api-contracts";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, waitFor } from "@testing-library/react-native";
+import { cleanup, render } from "@testing-library/react-native";
 import type { ReactElement } from "react";
 
 import { ClientFetcherContext } from "../client-fetcher";
@@ -63,31 +63,30 @@ const bookingRow = (item: UpcomingBookingDto) => (
   />
 );
 
-// FIX-041 (follow-up 242): the Trainer's face on C04 and C05.
+// FIX-041 (follow-up 242), redesign batch 3: where the Trainer shows a face.
 describe("the Trainer's face", () => {
   afterEach(async () => {
     await cleanup();
   });
 
-  it("replaces the class detail's initials circle with her 36 px photo", async () => {
+  // Redesign batch 3 (audit row 11): the class detail names her, with no face.
+  it("names her on the class detail without her photo", async () => {
     const { fetcher, screen } = await renderWithFetcher(
       <SessionFacts cancellationWindowMinutes={150} detail={detail(daniela)} full={false} />,
     );
 
-    await waitFor(() => {
-      expect(screen.getByLabelText("Foto de Daniela Ortiz")).toHaveStyle({ height: 36, width: 36 });
-    });
-    expect(fetcher).toHaveBeenCalledWith("/api/v1/staff-photos/asset-daniela?variant=thumbnail");
-    expect(screen.queryByText("DO")).toBeNull();
+    expect(screen.getByTestId("session-trainer-name")).toHaveTextContent("Daniela Ortiz");
+    expect(screen.queryByLabelText("Foto de Daniela Ortiz")).toBeNull();
+    expect(fetcher).not.toHaveBeenCalled();
   });
 
-  it("keeps the class detail's initials when she has no photo", async () => {
-    const { fetcher, screen } = await renderWithFetcher(
+  it("shows no initials on the class detail when she has no photo", async () => {
+    const { screen } = await renderWithFetcher(
       <SessionFacts cancellationWindowMinutes={150} detail={detail(null)} full={false} />,
     );
 
-    expect(screen.getByText("DO")).toBeOnTheScreen();
-    expect(fetcher).not.toHaveBeenCalled();
+    expect(screen.queryByText("DO")).toBeNull();
+    expect(screen.getByText("Daniela Ortiz")).toBeOnTheScreen();
   });
 
   // The owner's pick C: a following booking's row names her without a face.

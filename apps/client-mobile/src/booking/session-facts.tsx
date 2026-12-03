@@ -1,9 +1,8 @@
-import { colors, spacing, StaffFace, surfaces, Text, useMountedAt } from "@pilates/mobile-core";
+import { colors, spacing, surfaces, Text, useMountedAt } from "@pilates/mobile-core";
 import { formatDateTime, staffRoleLabel, type StaffGenderCode } from "@pilates/api-contracts";
 import { Fragment, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { useClientFetcher } from "../client-fetcher";
 import { placesWords } from "./session-row";
 
 type Detail = {
@@ -12,7 +11,6 @@ type Detail = {
   capacity: number;
   startsAt: string;
   trainerName: string;
-  trainerPhoto: { imageAssetId: string } | null;
   /** FIX-081: «Instructora» or «Instructor»; feminine from an older API. */
   trainerGender?: StaffGenderCode;
 };
@@ -26,10 +24,7 @@ type Fact = { key: string; label: string; value?: ReactNode };
 
 function FactRow({ fact }: { fact: Fact }) {
   return (
-    <View
-      style={[styles.row, fact.key === "trainer" && styles.trainerRow]}
-      testID={`session-fact-${fact.key}`}
-    >
+    <View style={styles.row} testID={`session-fact-${fact.key}`}>
       {/* «Te avisamos si se libera un lugar» says itself across the row. */}
       <Text style={styles.label} variant={fact.value === undefined ? "titulo-fila" : "cuerpo"}>
         {fact.label}
@@ -45,16 +40,12 @@ function FactRow({ fact }: { fact: Fact }) {
   );
 }
 
-/** Her 36 px face (FIX-041, follow-up 242), or her initials while she has none. */
-function Trainer({ name, photo }: { name: string; photo: Detail["trainerPhoto"] }) {
-  const fetcher = useClientFetcher();
+/** Her name alone (redesign batch 3, audit row 11): no face beside it. */
+function Trainer({ name }: { name: string }) {
   return (
-    <View style={styles.trainer}>
-      <StaffFace fetcher={fetcher} name={name} photo={photo} size={36} />
-      <Text style={styles.value} variant="titulo-fila">
-        {name}
-      </Text>
-    </View>
+    <Text style={styles.value} testID="session-trainer-name" variant="titulo-fila">
+      {name}
+    </Text>
   );
 }
 
@@ -91,7 +82,7 @@ export function SessionFacts({
     {
       key: "trainer",
       label: staffRoleLabel("trainer", detail.trainerGender),
-      value: <Trainer name={detail.trainerName} photo={detail.trainerPhoto} />,
+      value: <Trainer name={detail.trainerName} />,
     },
     { key: "branch", label: "Sucursal", value: detail.branch.name },
     {
@@ -127,7 +118,5 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   table: { ...surfaces.card, overflow: "hidden" },
-  trainer: { alignItems: "center", flexDirection: "row", flexShrink: 1, gap: spacing.sm },
-  trainerRow: { paddingVertical: spacing.smLg },
   value: { flex: 1, textAlign: "right" },
 });
