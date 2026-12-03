@@ -103,6 +103,11 @@ describe("the Administrator's home", () => {
       name: "Por confirmar · 2 · Bs 1.199 en total",
     });
     expect(within(block).getByText("Bs 1.199")).toBeOnTheScreen();
+    // Audit SC-10 (E-D01): «en total» in compacto-600 after the Lora 34 total.
+    expect(within(block).getByText("en total")).toHaveStyle({
+      fontFamily: "WorkSans_600SemiBold",
+      fontSize: 14,
+    });
     expect(
       await screen.findByRole("button", { name: "Sueldos, Bs 5.720, 4 por pagar" }),
     ).toBeOnTheScreen();

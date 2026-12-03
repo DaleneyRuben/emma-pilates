@@ -158,7 +158,7 @@ export function AdministratorHomeScreen({
                 <Text tone="onDark" variant="cifra-grande">
                   {formatMoney(total)}
                 </Text>
-                <Text tone="onDark" variant="destacado">
+                <Text tone="onDark" variant="compacto-600">
                   en total
                 </Text>
               </View>

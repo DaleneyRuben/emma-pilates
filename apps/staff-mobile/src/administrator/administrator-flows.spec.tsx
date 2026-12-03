@@ -172,6 +172,11 @@ describe("Administrator payments and Session cancellation", () => {
       fontFamily: "Lora_500Medium",
       fontSize: 34,
     });
+    // Audit SC-10 (E-D02a): «en total» in compacto-600.
+    expect(screen.getByText("en total")).toHaveStyle({
+      fontFamily: "WorkSans_600SemiBold",
+      fontSize: 14,
+    });
     expect(screen.getByText("Paquete de 8 clases · ayer, 19:40")).toBeOnTheScreen();
     expect(screen.getByText("Bs 560")).toBeOnTheScreen();
     expect(screen.getByText("Andrea Roca")).toBeOnTheScreen();
