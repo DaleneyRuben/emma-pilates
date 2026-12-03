@@ -32,4 +32,11 @@ describe("E-D19 invoice drop box", () => {
     });
     expect(dashed.props.pointerEvents).toBe("none");
   });
+
+  // Audit SC-15 (E-D19): the box carries the document page, not the receipt.
+  it("draws the document icon on its disc", async () => {
+    const screen = await render(<InvoiceDropCard busy={false} onPress={noop} />);
+
+    expect(screen.getByTestId("glyph-document", { includeHiddenElements: true })).toBeOnTheScreen();
+  });
 });

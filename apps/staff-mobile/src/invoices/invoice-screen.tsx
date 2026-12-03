@@ -300,10 +300,10 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
           </EmphasisCard>
           <RowCard label="Datos de la factura">
             {data === null ? (
-              <IconRow icon="receipt" label="Sin factura" value="No la pidió" />
+              <IconRow icon="document" label="Sin factura" value="No la pidió" />
             ) : (
               [
-                <IconRow icon="receipt" key="tax" label="NIT o CI" value={data.taxId} />,
+                <IconRow icon="document" key="tax" label="NIT o CI" value={data.taxId} />,
                 <IconRow icon="person" key="name" label="A nombre de" value={data.name} />,
               ]
             )}
