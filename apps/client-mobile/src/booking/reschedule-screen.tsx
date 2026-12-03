@@ -31,6 +31,7 @@ import { useRef, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
+import { useBackLabel } from "../ui/back-label";
 import { bookingRejectionMessage, problemCode } from "./booking-rejection-copy";
 import { RescheduleLoading } from "./booking-loading";
 import { RescheduleOption, RescheduleOptions } from "./reschedule-option";
@@ -83,6 +84,8 @@ export function RescheduleScreen({
     boliviaCivilDate(new Date()),
   );
   const navigation = useNavigation<RescheduleNavigation>();
+  // Audit CD-08 (C06): the back control names the screen she came from.
+  const backLabel = useBackLabel();
   const fetcher = useClientFetcher();
   const branches = useListBranches({ fetcher });
   const branchIds = branches.data?.status === 200 ? branches.data.data.map((b) => b.id) : [];
@@ -149,7 +152,12 @@ export function RescheduleScreen({
 
   return (
     <Screen style={styles.screen}>
-      <ScreenTopBar fullBleed onBack={() => navigation.goBack()} title="Reprogramar clase" />
+      <ScreenTopBar
+        backLabel={backLabel}
+        fullBleed
+        onBack={() => navigation.goBack()}
+        title="Reprogramar clase"
+      />
       <ScrollView contentContainerStyle={styles.content}>
         {/* 06T: the booking on a 300 pt column, today's other classes beside it. */}
         <TabletColumns

@@ -257,6 +257,10 @@ describe("Client My Bookings", () => {
     await waitFor(() => {
       expect(screen.getByText("Reprogramar clase")).toBeOnTheScreen();
     });
+    // Audit CD-08 (C06): the back control names Mis reservas.
+    expect(
+      within(screen.getByTestId("screen-top-bar")).getByText("Mis reservas"),
+    ).toBeOnTheScreen();
     // C06: the current booking is marked as replaced, the others are «de hoy».
     expect(screen.getByText("Se reemplaza")).toBeOnTheScreen();
     // Audit CD-07 (C06): the current booking is a class row with its drawing,
