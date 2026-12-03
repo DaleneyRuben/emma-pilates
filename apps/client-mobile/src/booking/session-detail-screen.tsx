@@ -10,6 +10,7 @@ import {
   boliviaCivilDate,
   isInsideCancellationWindow,
   LoadingState,
+  NoticeRow,
   PrimaryButton,
   QueryFailure,
   Screen,
@@ -284,11 +285,13 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
           waitlistOpen={waitlistOpen}
         />
         {classesLeftLine === null ? null : (
-          <View style={styles.weekNotice} testID="session-week-notice">
-            <Text style={styles.centered} variant="titulo-fila">
-              {classesLeftLine}
-            </Text>
-          </View>
+          // C04: the kit's white aviso strip with the calendar, as on Reservar.
+          <NoticeRow
+            icon="calendar"
+            message={classesLeftLine}
+            strong
+            testID="session-week-notice"
+          />
         )}
         {detail.classType.description.length === 0 ? null : (
           <View style={styles.aboutCard}>
@@ -394,5 +397,4 @@ const styles = StyleSheet.create({
   screen: { gap: spacing.md, paddingBottom: 0 },
   status: { paddingVertical: spacing.sm, textAlign: "center" },
   statusTall: { paddingVertical: spacing.md },
-  weekNotice: { ...surfaces.soft, paddingHorizontal: spacing.lg, paddingVertical: spacing.mdLg },
 });
