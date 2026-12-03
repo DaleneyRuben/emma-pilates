@@ -12,6 +12,7 @@ import {
   useMobileIdentity,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
+import { useState } from "react";
 import { ScrollView, StyleSheet } from "react-native";
 
 import { bodyScroll } from "../ui/card-pieces";
@@ -22,7 +23,7 @@ import { useIsTablet } from "../ui/use-is-tablet";
 import { OtherPayments } from "./other-payments";
 import { PayHistory } from "./pay-history";
 import { PayStatementScreen } from "./pay-statement-screen";
-import { otherPayments, paySummary } from "./pay-ledger";
+import { otherPayments, paySummary, statementStatus } from "./pay-ledger";
 import { PaySummaryCard } from "./pay-summary-card";
 import { PayoutQrRow } from "./payout-qr/payout-qr-row";
 import { useOwnPay } from "./use-own-pay";
@@ -44,7 +45,13 @@ export function StaffPayScreen() {
   const pay = useOwnPay();
   // Audit E1 (decision 7, M01T/M06T): on a tablet the chosen statement stands beside Mis pagos.
   const panel = useListDetail((pay.loaded?.statements ?? []).map((statement) => statement.id));
-  const split = tablet && panel.chosenId !== null;
+  // E-M01dT: only an open period opens beside the list by itself; otherwise
+  // one 560 column with the last payment until she taps a statement.
+  const [tapped, setTapped] = useState(false);
+  const [latest] = pay.loaded?.statements ?? [];
+  const running =
+    latest !== undefined && statementStatus(latest, pay.loaded?.payments ?? []).kind === "open";
+  const split = tablet && panel.chosenId !== null && (running || tapped);
   const tab = useIsStackRoot();
   const role = useMobileIdentity().session?.role;
   // Only the Trainer and the Nutritionist have an agenda to go back to.
@@ -120,9 +127,12 @@ export function StaffPayScreen() {
       {summary === null || split ? null : <PaySummaryCard summary={summary} />}
       {statements.length === 0 ? null : (
         <PayHistory
-          onOpen={(statementId) =>
-            split ? panel.choose(statementId) : navigation.navigate("PayStatement", { statementId })
-          }
+          onOpen={(statementId) => {
+            if (tablet) {
+              setTapped(true);
+              panel.choose(statementId);
+            } else navigation.navigate("PayStatement", { statementId });
+          }}
           payments={payments}
           selectedId={split ? panel.chosenId : null}
           statements={statements}
@@ -142,7 +152,12 @@ export function StaffPayScreen() {
       <Screen style={styles.screen}>
         <ListDetail
           detail={
-            <DetailPanel onClose={panel.close}>
+            <DetailPanel
+              onClose={() => {
+                setTapped(false);
+                panel.close();
+              }}
+            >
               <PayStatementScreen
                 key={panel.chosenId}
                 route={{ params: { statementId: panel.chosenId } }}
