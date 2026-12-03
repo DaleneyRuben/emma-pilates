@@ -212,6 +212,19 @@ describe("Cerrar caja (S25)", () => {
     expect(screen.queryByLabelText(/^Diferencia ·/)).toBeNull();
   });
 
+  // E-S05a/b/c, E-S05T, E-S08a: the count field is 64 pt high with a 20 pt inset.
+  it("draws the count field at the boards' height", async () => {
+    const screen = await openCashClose({
+      ...assistantRoutes(),
+      [centroToday]: () => jsonResponse(today),
+    });
+
+    expect(screen.getByTestId("cash-close-amount")).toHaveStyle({
+      height: 64,
+      paddingHorizontal: 20,
+    });
+  });
+
   // FIX-083 (Cerrar caja pick C): a day without cash closes in zero, calmly.
   it("offers to close in zero on a day without cash payments", async () => {
     const posted: unknown[] = [];
