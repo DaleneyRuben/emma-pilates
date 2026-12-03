@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, waitFor } from "@testing-library/react-native";
-import { clearMobileQueryCache, textVariants } from "@pilates/mobile-core";
+import { clearMobileQueryCache, illustrations, textVariants } from "@pilates/mobile-core";
 import { StyleSheet } from "react-native";
 
 import { jsonResponse } from "../test-support";
@@ -72,6 +72,12 @@ describe("Assistant Client history (S22)", () => {
         textAlign: "center",
       });
     });
-    expect(screen.getByTestId("empty-state-icon-clock", hidden)).toHaveProp("stroke", "#93615D");
+    // Board E-R11: the cobra drawing in its 148 pt disc, in place of the glyph.
+    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
+    expect(screen.getByTestId("empty-state-illustration").children[0]).toHaveProp(
+      "source",
+      illustrations.cobra,
+    );
+    expect(screen.queryByTestId("empty-state-icon-clock", hidden)).toBeNull();
   });
 });

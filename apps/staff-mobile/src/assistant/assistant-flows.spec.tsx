@@ -30,6 +30,8 @@ describe("Assistant Client flows", () => {
     await waitFor(() => {
       expect(screen.getByText("No encontramos a nadie")).toBeOnTheScreen();
     });
+    // Board E-C03: the side drawing in its 148 pt disc.
+    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({ height: 148 });
     // v2 S04: the empty search offers the new file directly.
     expect(screen.getByText("Revisa cómo lo escribiste o crea una ficha nueva.")).toBeOnTheScreen();
     expect(screen.getByTestId("client-search-empty-new-client")).toBeOnTheScreen();

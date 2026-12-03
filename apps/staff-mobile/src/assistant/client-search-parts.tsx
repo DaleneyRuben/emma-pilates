@@ -10,16 +10,17 @@ import {
   fieldTextProps,
   Glyph,
   IconRowGroup,
+  illustrations,
   LineIcon,
   QueryFailure,
   radii,
+  rosa,
   shadows,
   spacing,
+  StatePill,
   StateScreen,
   surfaces,
   Text,
-  rosa,
-  StatePill,
   usePullToRefresh,
   useRefetchOnFocus,
 } from "@pilates/mobile-core";
@@ -220,6 +221,7 @@ export function ClientSearchResults({
     return (
       <StateScreen
         icon="person"
+        illustration={illustrations.side}
         layout="inList"
         note="Revisa cómo lo escribiste o crea una ficha nueva."
         primaryAction={{
