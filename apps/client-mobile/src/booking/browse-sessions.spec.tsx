@@ -216,6 +216,12 @@ describe("Client Browse Sessions", () => {
       expect(screen.getByText("Este día no hay clases")).toBeOnTheScreen();
     });
     expect(screen.getByText("Elige otro día de la semana para reservar.")).toBeOnTheScreen();
+    // Boards C03c, 03Tc (audit row 20): the side drawing, not a calendar disc.
+    expect(
+      within(screen.getByTestId("browse-empty")).getByTestId("state-screen-illustration", {
+        includeHiddenElements: true,
+      }),
+    ).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Ver mañana" }));
     await waitFor(() => {

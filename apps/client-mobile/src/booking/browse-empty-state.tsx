@@ -1,5 +1,11 @@
 import { useListSessionAvailability } from "@pilates/api-contracts";
-import { boliviaCivilDate, civilDateRange, hasStarted, StateScreen } from "@pilates/mobile-core";
+import {
+  boliviaCivilDate,
+  civilDateRange,
+  hasStarted,
+  illustrations,
+  StateScreen,
+} from "@pilates/mobile-core";
 
 import { useClientFetcher } from "../client-fetcher";
 
@@ -85,7 +91,8 @@ export function BrowseEmptyState({
     const day = selectedDate === today ? "Hoy" : `El ${dayName(selectedDate).split(" ")[0]}`;
     return (
       <StateScreen
-        icon="calendar"
+        // Boards C03b, C03c, 03Tc (audit row 20): the side drawing, not a disc.
+        illustration={illustrations.side}
         note="Prueba otro día o mira todas las clases de este día."
         primaryAction={{ label: "Ver todas las clases", onPress: onShowAll }}
         testID="browse-empty"
@@ -105,7 +112,7 @@ export function BrowseEmptyState({
   const next = dates[dates.indexOf(selectedDate) + 1];
   return (
     <StateScreen
-      icon="calendar"
+      illustration={illustrations.side}
       note="Elige otro día de la semana para reservar."
       primaryAction={
         next === undefined
