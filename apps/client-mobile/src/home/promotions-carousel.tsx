@@ -43,9 +43,10 @@ export function PromotionsCarousel({
     return (
       <View accessibilityLabel="Cargando promociones" style={[styles.card, styles.loading]}>
         <Bone height={thumbSize} radius={radii.cell} width={thumbSize} />
-        <View style={styles.copy}>
-          <Bone height={12} width="50%" />
-          <Bone height={16} width="80%" />
+        <View style={[styles.copy, styles.loadingCopy]} testID="promotions-loading-copy">
+          <Bone height={12} width="46%" />
+          <Bone height={18} width="82%" />
+          <Bone height={12} width="60%" />
         </View>
       </View>
     );
@@ -120,7 +121,9 @@ const styles = StyleSheet.create({
     height: thumbSize,
     width: thumbSize,
   },
-  loading: { alignSelf: "flex-start" },
+  // C02p2: the loading card spans the column, its three bones 9 apart.
+  loading: { alignSelf: "stretch", width: undefined },
+  loadingCopy: { gap: 9 },
   scroller: { flexGrow: 0 },
   track: { gap: stripGap },
 });

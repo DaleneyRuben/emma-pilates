@@ -115,6 +115,14 @@ describe("Client Home Promotions carousel", () => {
     const screen = await openHome(promotionsFetcher);
 
     expect(screen.getByLabelText("Cargando promociones")).toBeOnTheScreen();
+    // C02p2: the loading card spans the column; three bones 9 apart.
+    expect(screen.getByLabelText("Cargando promociones")).toHaveStyle({
+      alignSelf: "stretch",
+      width: undefined,
+    });
+    const copy = screen.getByTestId("promotions-loading-copy");
+    expect(copy).toHaveStyle({ gap: 9 });
+    expect(copy.children).toHaveLength(3);
     answer?.();
 
     await waitFor(() => {
