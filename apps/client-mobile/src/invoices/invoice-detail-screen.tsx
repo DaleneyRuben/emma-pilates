@@ -197,7 +197,18 @@ export function InvoiceDetailScreen({ route }: { route: { params: { paymentId: s
       >
         {header}
         <View style={styles.previewCard}>
-          <Preview footer={downloadButton} invoice={invoice} />
+          {/* C17v: the viewer's «Descargar» is white on its dark 600 ground. */}
+          <Preview
+            footer={
+              <PrimaryButton
+                busy={busy}
+                label="Descargar"
+                onPress={() => void download()}
+                tone="onDark"
+              />
+            }
+            invoice={invoice}
+          />
         </View>
         <Details invoice={invoice} />
       </FormScrollView>
