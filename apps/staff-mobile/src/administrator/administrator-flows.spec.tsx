@@ -165,6 +165,9 @@ describe("Administrator payments and Session cancellation", () => {
     // Rosa Emma (E-D01): the count and the total are the screen's one hero.
     expect(screen.getByLabelText("Por confirmar · 2 · Bs 1.340 en total")).toBeOnTheScreen();
     expect(screen.getByText("Por confirmar · 2")).toBeOnTheScreen();
+    // Audit E8 (decision 6): «Por revisar» over the list, «2 pagos» at its end.
+    expect(screen.getByText("Por revisar")).toBeOnTheScreen();
+    expect(screen.getByText("2 pagos")).toBeOnTheScreen();
     expect(screen.getByText("Bs 1.340")).toHaveStyle({
       fontFamily: "Lora_500Medium",
       fontSize: 34,

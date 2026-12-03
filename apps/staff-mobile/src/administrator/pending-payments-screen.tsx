@@ -119,7 +119,11 @@ export function PendingPaymentsScreen() {
                 </View>
               </EmphasisCard>
             </View>
-            <RowCard>
+            {/* Audit E8 (decision 6, E-D02a): the list's title, its count at the end. */}
+            <RowCard
+              label="Por revisar"
+              labelEnd={payments.length === 1 ? "1 pago" : `${payments.length} pagos`}
+            >
               {payments.map((payment) => (
                 <PersonRow
                   accessibilityLabel={`Revisar pago de ${payment.clientName}`}
