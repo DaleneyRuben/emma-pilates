@@ -163,7 +163,9 @@ export function CancelSessionScreen({
         <View style={bodyScroll.end}>
           {failure === null ? null : (
             <View accessibilityLabel={failure} accessibilityRole="alert">
-              <InlineError style={styles.failure}>{failure}</InlineError>
+              <InlineError field style={styles.failure}>
+                {failure}
+              </InlineError>
             </View>
           )}
           <PrimaryButton

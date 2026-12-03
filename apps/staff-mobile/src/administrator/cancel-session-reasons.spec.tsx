@@ -94,7 +94,8 @@ describe("Cancelar clase (S14) without bookings and its refusals", () => {
     const screen = await openEmptySession(() => jsonResponse({ code }, 409));
 
     await fireEvent.press(screen.getByRole("button", { name: "Sí, cancelar clase" }));
-    expect(await screen.findByText(message)).toBeOnTheScreen();
+    // E-D14d: the refusal is a 13 pt secundario line in Destructivo.
+    expect(await screen.findByText(message)).toHaveStyle({ color: "#A04640", fontSize: 13 });
     expect(screen.queryByText(/Inténtalo de nuevo/)).toBeNull();
   });
 });
