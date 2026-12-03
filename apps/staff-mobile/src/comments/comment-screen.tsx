@@ -29,7 +29,7 @@ import { type ReactNode, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
-import { bodyScroll, FooterPanel, taskEdges } from "../ui/card-pieces";
+import { bodyScroll } from "../ui/card-pieces";
 import { appLine, commentSentAt, senderLine, typeWords } from "./comment-words";
 
 const statuses: readonly { key: TriageFeedbackDtoStatus; label: string }[] = [
@@ -63,7 +63,7 @@ function Triage({ children, comment }: { children: ReactNode; comment: AdminFeed
   const failed = triage.isError || (triage.data !== undefined && triage.data.status !== 200);
 
   const footer = (
-    <FooterPanel bleed={0} testID="comment-footer">
+    <View style={bodyScroll.end} testID="comment-footer">
       <PrimaryButton
         busy={triage.isPending}
         label="Guardar"
@@ -74,12 +74,12 @@ function Triage({ children, comment }: { children: ReactNode; comment: AdminFeed
           })
         }
       />
-    </FooterPanel>
+    </View>
   );
 
   return (
     <View style={bodyScroll.clip}>
-      <FormScrollView contentContainerStyle={bodyScroll.content} footer={footer}>
+      <FormScrollView contentContainerStyle={bodyScroll.content}>
         {children}
         <View style={styles.card}>
           <Text variant="etiqueta">Estado</Text>
@@ -106,6 +106,7 @@ function Triage({ children, comment }: { children: ReactNode; comment: AdminFeed
           {failed ? <InlineError>No pudimos guardar. Inténtalo de nuevo.</InlineError> : null}
           {saved ? <Text variant="secundario">Guardado.</Text> : null}
         </View>
+        {footer}
       </FormScrollView>
     </View>
   );
@@ -145,7 +146,7 @@ export function CommentScreen() {
 
   const row = comment.data.data;
   return (
-    <Screen edges={taskEdges} style={[styles.screen, bodyScroll.taskScreen]}>
+    <Screen style={styles.screen}>
       {header}
       <Triage comment={row} key={`${row.id}-${row.status}`}>
         <View style={[styles.card, styles.sender]}>

@@ -26,7 +26,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Platform, View } from "react-native";
 
-import { bodyScroll, FooterPanel, RowCard, taskEdges } from "../ui/card-pieces";
+import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { invoiceStyles as styles } from "./invoice-styles";
@@ -212,13 +212,23 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
   // The PDF did not go up when she chose it: «Reintentar» uploads it again.
   const pickFailed = failure === null && pdfUpload.state.status === "failed";
   const shownFailure = failure ?? (pickFailed ? uploadFailure : null);
-  const footer = !canUpload ? undefined : (
-    <FooterPanel bleed={0}>
-      {shownFailure === null ? null : (
-        <View accessibilityLabel={shownFailure} accessibilityRole="alert">
-          <NoticeRow message={shownFailure} />
-        </View>
-      )}
+  const failureLine =
+    shownFailure === null ? null : (
+      <View accessibilityLabel={shownFailure} accessibilityRole="alert">
+        <NoticeRow message={shownFailure} />
+      </View>
+    );
+  // E39: when the payment changed meanwhile (voided, or no invoice data) the
+  // actions go but the reason stays. Redesign (rule 27): they end the content.
+  const footer = !canUpload ? (
+    failureLine === null ? null : (
+      <View style={bodyScroll.end} testID="invoice-actions">
+        {failureLine}
+      </View>
+    )
+  ) : (
+    <View style={bodyScroll.end} testID="invoice-actions">
+      {failureLine}
       {((failure !== null && retryable) || pickFailed) && picked !== null ? (
         <>
           <PrimaryButton
@@ -254,17 +264,14 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
           <TextButton label="Quitar factura" onPress={() => setAsking(true)} />
         </View>
       )}
-    </FooterPanel>
+    </View>
   );
 
   return (
-    <Screen
-      edges={canUpload ? taskEdges : undefined}
-      style={[styles.screen, canUpload && bodyScroll.taskScreen]}
-    >
+    <Screen style={styles.screen}>
       {header}
       <View style={bodyScroll.clip}>
-        <FormScrollView contentContainerStyle={bodyScroll.content} footer={footer}>
+        <FormScrollView contentContainerStyle={bodyScroll.content}>
           <EmphasisCard>
             <View style={styles.heroTop}>
               <Text style={styles.heroLabel} tone="onDark" variant="etiqueta">
@@ -312,6 +319,7 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
           ) : (
             <InvoiceFileCard file={current.file} paymentId={paymentId} />
           )}
+          {footer}
         </FormScrollView>
       </View>
       {notice === null ? null : (

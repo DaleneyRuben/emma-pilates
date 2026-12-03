@@ -113,6 +113,34 @@ describe("own referral code (BKM-017)", () => {
     jest.useRealTimers();
   });
 
+  // E45: on the staff app the people who register with the code are «clientas».
+  it("names the people who registered as «clientas» on the staff app", async () => {
+    jest.useFakeTimers();
+    const fetcher = fetcherFor({
+      "GET /api/v1/referral-codes/current": () =>
+        json({ referralCode: "DANIELA", editableFrom: null }),
+      "GET /api/v1/referral-codes/availability": availability,
+    });
+    const screen = await render(
+      <EditReferralCode fetcher={fetcher} invitees="clientas" onChanged={jest.fn()} />,
+      { wrapper },
+    );
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Editar código" }));
+    await fireEvent.changeText(screen.getByLabelText("Tu nuevo código"), "dani-pilates");
+    await act(async () => {
+      jest.advanceTimersByTime(400);
+    });
+    expect(await screen.findByText("Disponible")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Guardar código" }));
+    expect(
+      await screen.findByText(
+        "Tu código anterior DANIELA dejará de funcionar. Las clientas que ya se registraron con él siguen contando para ti.",
+      ),
+    ).toBeOnTheScreen();
+    jest.useRealTimers();
+  });
+
   it("says when she can change it again inside the 30 days", async () => {
     jest.useFakeTimers({ now: new Date("2026-11-03T12:00:00.000Z") });
     const fetcher = fetcherFor({

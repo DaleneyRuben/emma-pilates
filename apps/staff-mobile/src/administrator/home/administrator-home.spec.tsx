@@ -91,6 +91,13 @@ describe("the Administrator's home", () => {
 
   it("shows the payments to confirm and a tile per pending kind (E-D01)", async () => {
     const screen = await openHome(busyRoutes, busyFaults);
+    // E47 (redesign E-D01): «Revisar» on the main card, and each tile's icon on a disc.
+    expect(
+      await within(await screen.findByTestId("administrator-home-to-confirm")).findByText(
+        "Revisar",
+      ),
+    ).toBeOnTheScreen();
+    expect(screen.getAllByTestId("home-tile-disc", { includeHiddenElements: true }).length).toBe(4);
 
     const block = await screen.findByRole("button", {
       name: "Por confirmar · 2 · Bs 1.199 en total",

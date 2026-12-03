@@ -54,11 +54,12 @@ describe("Staff Perfil layout", () => {
     clearMobileQueryCache();
   });
 
-  it("shows who she is on the deep-rose card, with only «Cambiar foto»", async () => {
+  // Redesign E-F01: her identity on the ground, not on a card.
+  it("shows who she is on the ground, with only «Cambiar foto»", async () => {
     const screen = await openProfile();
 
     const identity = screen.getByTestId("profile-identity");
-    expect(identity).toHaveStyle({ backgroundColor: colors.emphasis });
+    expect(identity).not.toHaveStyle({ backgroundColor: colors.emphasis });
     const card = within(identity);
     expect(card.getByText("daniela@example.com")).toBeOnTheScreen();
     expect(card.getByRole("button", { name: "Cambiar foto" })).toBeOnTheScreen();
@@ -91,12 +92,12 @@ describe("Staff Perfil layout", () => {
     ).toBeOnTheScreen();
   });
 
-  it("draws each row's icon on a 36 pt round disc", async () => {
+  it("draws each row's icon on a 40 pt round disc (redesign kit icoDisc)", async () => {
     const screen = await openProfile();
 
     const discs = screen.getAllByTestId("profile-row-disc");
     expect(discs.length).toBeGreaterThan(5);
-    expect(discs[0]).toHaveStyle({ backgroundColor: "#FEF6F2", borderRadius: 18, height: 36 });
+    expect(discs[0]).toHaveStyle({ backgroundColor: "#F9E7DF", borderRadius: 20, height: 40 });
   });
 
   // Follow-up 292 (E-F01, E-F23, E-F28): «Cerrar sesión» is a Destructivo

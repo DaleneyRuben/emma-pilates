@@ -18,7 +18,7 @@ import { type ReactNode, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../../staff-fetcher";
-import { bodyScroll, FooterPanel, RowCard, SoftNote, taskEdges } from "../../ui/card-pieces";
+import { bodyScroll, RowCard, SoftNote } from "../../ui/card-pieces";
 import { ChangeRow, ValueLinkRow } from "./pay-salary-rows";
 import type { SalariesParams } from "./salaries-screen";
 import {
@@ -127,7 +127,7 @@ function PayRow({ row }: { row: StaffPayRowDto }) {
   const ready = receipt.assetId !== null && receipt.uploading === null;
 
   return (
-    <Screen edges={taskEdges} style={[styles.screen, bodyScroll.taskScreen]}>
+    <Screen style={styles.screen}>
       <ScreenHeader
         eyebrow={`${salaryRoleLabel(row)} · ${payMonthName(row)}`}
         onBack={() => navigation.goBack()}
@@ -197,22 +197,23 @@ function PayRow({ row }: { row: StaffPayRowDto }) {
             </View>
           ),
         )}
+        {/* Redesign (rule 27): the actions end the content, no footer panel. */}
+        <View style={bodyScroll.end}>
+          <PrimaryButton
+            busy={submitting}
+            disabled={!ready}
+            disabledReason="Adjunta el comprobante para marcarlo como pagado."
+            label="Marcar como pagado"
+            onPress={() => void pay()}
+            testID="pay-salary-submit"
+          />
+          {ready ? (
+            <Text style={styles.centered} variant="secundario">
+              {`Le avisamos a ${firstName(name)} y lo ve en Mis pagos.`}
+            </Text>
+          ) : null}
+        </View>
       </ScrollView>
-      <FooterPanel>
-        <PrimaryButton
-          busy={submitting}
-          disabled={!ready}
-          disabledReason="Adjunta el comprobante para marcarlo como pagado."
-          label="Marcar como pagado"
-          onPress={() => void pay()}
-          testID="pay-salary-submit"
-        />
-        {ready ? (
-          <Text style={styles.centered} variant="secundario">
-            {`Le avisamos a ${firstName(name)} y lo ve en Mis pagos.`}
-          </Text>
-        ) : null}
-      </FooterPanel>
       {sheet === "amount" ? (
         <AmountSheet
           centavos={amount}

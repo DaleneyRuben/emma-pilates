@@ -96,8 +96,9 @@ describe("Staff Perfil groups by Role", () => {
     const screen = await openProfile(role);
 
     const identity = within(screen.getByTestId("profile-identity"));
+    // Redesign E-F01: the identity stands on the ground, in ink.
     expect(identity.getByText(line)).toHaveStyle({
-      color: "#FFFBFB",
+      color: "#93615D",
       fontFamily: "WorkSans_600SemiBold",
       fontSize: 14,
     });

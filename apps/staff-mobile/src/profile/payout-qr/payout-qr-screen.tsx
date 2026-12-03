@@ -22,8 +22,9 @@ import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../../staff-fetcher";
+import { usePreviousRouteName } from "../../ui/use-previous-route";
 import { BackBar } from "../../ui/back-bar";
-import { bodyScroll, FooterPanel, taskEdges } from "../../ui/card-pieces";
+import { bodyScroll } from "../../ui/card-pieces";
 import { PayoutQrCard } from "./payout-qr-card";
 import { payoutQrProblemLine } from "./payout-qr-copy";
 import { useSavePayoutQr } from "./use-save-payout-qr";
@@ -33,6 +34,10 @@ const noticeMilliseconds = 3000;
 /** «Mi QR de cobro» (FIX-072, follow-up 276 option A), for every role. */
 export function PayoutQrScreen() {
   const navigation = useNavigation<{ goBack: () => void }>();
+  // E42: «‹ Perfil» or «‹ Mis pagos», by the screen it opened from.
+  const previous = usePreviousRouteName();
+  const backLabel =
+    previous === "Profile" ? "Perfil" : previous === "MyPay" ? "Mis pagos" : undefined;
   const fetcher = useStaffFetcher();
   const own = useGetOwnPayoutQr({ fetcher, query: { refetchOnMount: "always" } });
   useRefetchOnFocus([getGetOwnPayoutQrQueryKey()]);
@@ -40,7 +45,7 @@ export function PayoutQrScreen() {
   const toast = useTransientNotice(notice, noticeMilliseconds, () => setNotice(undefined));
   const flow = useSavePayoutQr(() => setNotice("Guardamos tu QR."));
   const header = (
-    <BackBar back="Perfil" onBack={() => navigation.goBack()} title="Mi QR de cobro" />
+    <BackBar back={backLabel} onBack={() => navigation.goBack()} title="Mi QR de cobro" />
   );
 
   if (own.isPending) {
@@ -66,7 +71,7 @@ export function PayoutQrScreen() {
   const waiting = uploading === null ? undefined : "Espera a que termine de subir";
 
   return (
-    <Screen edges={taskEdges} style={[styles.screen, bodyScroll.taskScreen]}>
+    <Screen style={styles.screen}>
       {header}
       <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
         {flagged ? (
@@ -128,22 +133,23 @@ export function PayoutQrScreen() {
             </InlineError>
           </View>
         )}
+        {/* Redesign (rule 27): the actions end the content, no footer panel. */}
+        <View style={bodyScroll.end}>
+          {qr === null || uploading !== null ? (
+            <PrimaryButton
+              disabled={uploading !== null}
+              disabledReason={waiting}
+              label="Subir mi QR"
+              onPress={flow.start}
+              testID="payout-qr-upload"
+            />
+          ) : flagged ? (
+            <PrimaryButton label="Subir un QR nuevo" onPress={flow.start} testID="payout-qr-new" />
+          ) : (
+            <OutlinedButton label="Cambiar QR" onPress={flow.start} testID="payout-qr-change" />
+          )}
+        </View>
       </ScrollView>
-      <FooterPanel>
-        {qr === null || uploading !== null ? (
-          <PrimaryButton
-            disabled={uploading !== null}
-            disabledReason={waiting}
-            label="Subir mi QR"
-            onPress={flow.start}
-            testID="payout-qr-upload"
-          />
-        ) : flagged ? (
-          <PrimaryButton label="Subir un QR nuevo" onPress={flow.start} testID="payout-qr-new" />
-        ) : (
-          <OutlinedButton label="Cambiar QR" onPress={flow.start} testID="payout-qr-change" />
-        )}
-      </FooterPanel>
       {toast === null ? null : <BrandToast onClose={() => setNotice(undefined)} title={toast} />}
     </Screen>
   );

@@ -118,6 +118,8 @@ describe("Pagar un sueldo", () => {
     const yesterday = previousDay(today);
 
     await fireEvent.press(screen.getByRole("button", { name: "Monto, Bs 450,00, Cambiar" }));
+    // E41: the sheet asks its question on screen.
+    expect(screen.getByText("¿Cuánto le pagas?")).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByTestId("salary-amount-input"), "400");
     await fireEvent.press(screen.getByTestId("salary-amount-confirm"));
     expect(

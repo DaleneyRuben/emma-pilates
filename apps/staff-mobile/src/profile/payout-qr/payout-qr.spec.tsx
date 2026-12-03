@@ -159,9 +159,12 @@ describe("Mi QR de cobro", () => {
     );
 
     expect(await screen.findByText("Tu QR tiene un problema")).toBeOnTheScreen();
+    // E42: opened from Perfil, the back control says so.
+    expect(screen.getByRole("button", { name: "Volver a Perfil" })).toBeOnTheScreen();
+    // E44: the quoted reason gets its period before «Sube…».
     expect(
       screen.getByText(
-        "Administración avisó: «No se puede leer» Sube uno nuevo para que puedan pagarte.",
+        "Administración avisó: «No se puede leer.» Sube uno nuevo para que puedan pagarte.",
       ),
     ).toBeOnTheScreen();
     expect(screen.getByText("Administración no lo está usando")).toBeOnTheScreen();

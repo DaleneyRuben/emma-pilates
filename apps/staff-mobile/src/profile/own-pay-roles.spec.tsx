@@ -97,6 +97,8 @@ describe("Mis pagos for every paid Role", () => {
     await waitFor(() =>
       expect(screen.getByRole("header", { name: "Mi QR de cobro" })).toBeOnTheScreen(),
     );
+    // E42: opened from the Mis pagos tab, the back control names it.
+    expect(screen.getByRole("button", { name: "Volver a Mis pagos" })).toBeOnTheScreen();
   });
 
   it("keeps everything the Coordinator's Perfil had and adds «Mis pagos»", async () => {

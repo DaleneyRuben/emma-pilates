@@ -41,7 +41,10 @@ export function HomeTile({
       testID={testID}
     >
       <View style={styles.top}>
-        <Glyph color={colors.text} name={icon} size={22} strokeWidth={1.7} />
+        {/* Redesign E-D01: the line icon on a 40 pt rosa 100 disc. */}
+        <View style={styles.disc} testID="home-tile-disc">
+          <Glyph color={colors.text} name={icon} size={20} strokeWidth={1.7} />
+        </View>
         <ExceptionPill testID={testID === undefined ? undefined : `${testID}-pill`}>
           {pill}
         </ExceptionPill>
@@ -60,6 +63,14 @@ export function HomeTile({
 export const allClearPill = "Al día";
 
 const styles = StyleSheet.create({
+  disc: {
+    alignItems: "center",
+    backgroundColor: colors.hairline,
+    borderRadius: 20,
+    height: 40,
+    justifyContent: "center",
+    width: 40,
+  },
   figure: { marginTop: spacing.xs },
   pressed: { opacity: 0.85 },
   tile: {

@@ -12,7 +12,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 
 /**
  * A Perfil row (S23, walkthrough n.º 16 after the Client's C18): the line
- * glyph on a 36 pt 50 disc, the label in `titulo-fila`, the unread count in
+ * glyph on a 40 pt rosa 100 disc (redesign kit `icoDisc`), the label in `titulo-fila`, the unread count in
  * Rosa profundo or a short value, and the chevron.
  */
 export function ProfileRow({
@@ -43,7 +43,7 @@ export function ProfileRow({
   const content = (
     <>
       <View style={styles.disc} testID="profile-row-disc">
-        <Glyph color={colors.text} name={icon} size={18} strokeWidth={1.6} />
+        <Glyph color={colors.text} name={icon} size={20} strokeWidth={1.6} />
       </View>
       {/* Follow-up 293: a row is its label alone, with no line under it. */}
       <Text style={styles.label} variant="titulo-fila">
@@ -98,11 +98,11 @@ const styles = StyleSheet.create({
   // Walkthrough n.º 16 (E-F01): the Client's 36 pt disc on 50.
   disc: {
     alignItems: "center",
-    backgroundColor: rosa[50],
-    borderRadius: 18,
-    height: 36,
+    backgroundColor: rosa[100],
+    borderRadius: 20,
+    height: 40,
     justifyContent: "center",
-    width: 36,
+    width: 40,
   },
   // E-F01: the row's label takes the room; its value keeps to 60 percent.
   label: { flex: 1 },

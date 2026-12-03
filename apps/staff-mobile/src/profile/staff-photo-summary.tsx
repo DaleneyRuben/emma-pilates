@@ -5,14 +5,17 @@ import {
   type StaffProfileDto,
 } from "@pilates/api-contracts";
 import {
+  colors,
+  Glyph,
   NoticeRow,
   PersonAvatar,
   PhotoUploadRing,
   profilePhotoMaxEdge,
   phoneWithFlag,
+  radii,
   spacing,
-  surfaces,
   Text,
+  TextButton,
   useStaffPhoto,
 } from "@pilates/mobile-core";
 import { useQueryClient } from "@tanstack/react-query";
@@ -37,11 +40,11 @@ type ProfileQueryData = { data: StaffProfileDto; status: number; headers: Header
 // notice says only what failed.
 const uploadFailed = "No pudimos subir tu foto.";
 const removalFailed = "No pudimos quitar la foto. Inténtalo de nuevo.";
-const avatarSize = 56;
+const avatarSize = 68;
 
 /**
- * S23's summary (follow-ups 240–242, 247) on the Client's deep-rose identity
- * card (walkthrough n.º 16, E-F01, E-F03): her 56 px photo or initials, her
+ * S23's summary (follow-ups 240–242, 247), on the ground since the redesign
+ * (E-F01, E-F03): her 56 px photo or initials, her
  * name, her Role and Branches (follow-up 293), email and phone, «Cambiar foto» («Quitar foto» once she has one) and
  * the role's note. The photo is saved the moment the upload finishes.
  */
@@ -129,86 +132,74 @@ export function StaffPhotoSummary({
     }
   };
 
+  // Redesign E-F01: her identity stands on the ground; «Cambiar foto» is an
+  // outline capsule with the camera, the role's note beside it.
   return (
     <View style={styles.block} testID="profile-identity">
       <View style={styles.summary}>
         <PhotoUploadRing size={avatarSize} uploading={state.status === "uploading"}>
-          <PersonAvatar name={member.name} onEmphasis photoUri={shownUri} size={avatarSize} />
+          <PersonAvatar name={member.name} photoUri={shownUri} size={avatarSize} />
         </PhotoUploadRing>
         <View style={styles.body}>
-          <Text tone="onDark" variant="titulo-bloque">
-            {member.name}
-          </Text>
-          <Text tone="onDark" variant="compacto-600">
-            {roleLine}
-          </Text>
-          <Text tone="onDark" variant="cuerpo">
-            {member.email}
-          </Text>
-          {member.phone ? (
-            <Text tone="onDark" variant="cuerpo">
-              {phoneWithFlag(member.phone)}
-            </Text>
-          ) : null}
-          <View style={styles.actions}>
-            {!editable ? null : state.status === "removing" ? (
-              <Text tone="onDark" variant="secundario">
-                Quitando foto…
-              </Text>
-            ) : (
-              <>
-                <CardLink label="Cambiar foto" onPress={() => void change()} />
-                {member.photo === null ? null : (
-                  <CardLink label="Quitar foto" onPress={() => void remove()} />
-                )}
-              </>
+          <Text variant="titulo-bloque">{member.name}</Text>
+          <Text variant="compacto-600">{roleLine}</Text>
+          <Text variant="secundario">{member.email}</Text>
+          {member.phone ? <Text variant="secundario">{phoneWithFlag(member.phone)}</Text> : null}
+        </View>
+      </View>
+      <View style={styles.actions}>
+        {!editable ? null : state.status === "removing" ? (
+          <Text variant="secundario">Quitando foto…</Text>
+        ) : (
+          <View style={styles.buttons}>
+            <Pressable
+              accessibilityLabel="Cambiar foto"
+              accessibilityRole="button"
+              onPress={() => void change()}
+              style={({ pressed }) => [styles.capsule, pressed && styles.pressed]}
+            >
+              <Glyph color={colors.text} name="camera" size={16} strokeWidth={1.7} />
+              <Text variant="boton-chico">Cambiar foto</Text>
+            </Pressable>
+            {member.photo === null ? null : (
+              <TextButton label="Quitar foto" onPress={() => void remove()} />
             )}
           </View>
-        </View>
+        )}
+        <Text style={styles.note} variant="secundario">
+          {note}
+        </Text>
       </View>
       {state.status === "failed" ? <NoticeRow message={state.message} /> : null}
       {state.status === "upload-failed" ? (
         <>
           <NoticeRow message={uploadFailed} />
           <View style={styles.retry}>
-            <CardLink label="Reintentar" onPress={() => void upload(state.picked)} />
+            <TextButton label="Reintentar" onPress={() => void upload(state.picked)} />
           </View>
         </>
       ) : null}
-      <Text tone="onDark" variant="secundario">
-        {note}
-      </Text>
     </View>
   );
 }
 
-/** An underlined white link on the identity card (E-F03 «Cambiar foto»). */
-function CardLink({ label, onPress }: { label: string; onPress: () => void }) {
-  return (
-    <Pressable
-      accessibilityLabel={label}
-      accessibilityRole="button"
-      hitSlop={spacing.sm}
-      onPress={onPress}
-      style={({ pressed }) => [styles.link, pressed && styles.pressed]}
-    >
-      <Text tone="onDark" variant="enlace">
-        {label}
-      </Text>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
-  actions: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.lg,
-    marginTop: spacing.xs,
-  },
-  block: { ...surfaces.emphasis, gap: spacing.smLg, padding: spacing.xlSm },
+  actions: { alignItems: "center", flexDirection: "row", gap: spacing.md },
+  block: { gap: spacing.md },
   body: { flex: 1, gap: spacing.xxs },
-  link: { justifyContent: "center", minHeight: 32 },
+  buttons: { alignItems: "center", flexDirection: "row", gap: spacing.xs },
+  capsule: {
+    alignItems: "center",
+    backgroundColor: colors.card,
+    borderColor: colors.border,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    flexDirection: "row",
+    gap: spacing.smd,
+    minHeight: 44,
+    paddingHorizontal: spacing.md,
+  },
+  note: { flex: 1 },
   pressed: { opacity: 0.7 },
   summary: { alignItems: "center", flexDirection: "row", gap: spacing.mdLg },
   retry: { flexDirection: "row", justifyContent: "center" },

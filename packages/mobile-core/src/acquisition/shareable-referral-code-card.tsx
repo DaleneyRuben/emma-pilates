@@ -16,6 +16,7 @@ import { EditReferralCode } from "./own-referral-code";
  * and never breaks mid-word (walkthrough n.º 27, E-F21).
  */
 export function ShareableReferralCodeCard({
+  invitees = "amigas",
   code,
   emphasis = false,
   fetcher,
@@ -29,6 +30,8 @@ export function ShareableReferralCodeCard({
   onChanged: () => void;
   onCopied: () => void;
   onShare: () => void;
+  /** Who registers with the code, as the confirmation names them: «amigas» (clients) or «clientas» (staff, E45). */
+  invitees?: "amigas" | "clientas";
 }) {
   const tone = emphasis ? "onDark" : "ink";
   const copy = async () => {
@@ -77,7 +80,12 @@ export function ShareableReferralCodeCard({
       )}
       {/* A row centres the link: the shared «Editar código» aligns itself left. */}
       <View style={styles.editRow}>
-        <EditReferralCode fetcher={fetcher} onChanged={onChanged} onDark={emphasis} />
+        <EditReferralCode
+          fetcher={fetcher}
+          invitees={invitees}
+          onChanged={onChanged}
+          onDark={emphasis}
+        />
       </View>
     </View>
   );

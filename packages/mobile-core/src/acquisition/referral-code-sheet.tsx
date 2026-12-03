@@ -37,6 +37,8 @@ export const normalizeCode = (text: string): string =>
 
 type ReferralCodeSheetProps = {
   code: string;
+  /** Who registers with the code (E45): «amigas» by default, «clientas» on the staff app. */
+  invitees?: "amigas" | "clientas";
   fetcher: typeof fetch;
   onChangeCode: (code: string) => void;
   onDismiss: () => void;
@@ -59,6 +61,7 @@ type Confirmation = {
 /** C16c / S23b: the bottom sheet that checks the new code while she types. */
 export function ReferralCodeSheet({
   code,
+  invitees = "amigas",
   confirmation,
   fetcher,
   onChangeCode,
@@ -113,7 +116,7 @@ export function ReferralCodeSheet({
             <View style={styles.sheet}>
               <SheetTitle>{`¿Cambiar tu código a ${code}?`}</SheetTitle>
               <Text variant="cuerpo">
-                {`Tu código anterior ${confirmation.current} dejará de funcionar. Las amigas que ya se registraron con él siguen contando para ti.`}
+                {`Tu código anterior ${confirmation.current} dejará de funcionar. Las ${invitees} que ya se registraron con él siguen contando para ti.`}
               </Text>
               <PrimaryButton
                 busy={confirmation.busy}

@@ -10,7 +10,7 @@ import {
 import { useState, type ReactNode } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
-import { bodyScroll, CardLabel, FooterPanel } from "../ui/card-pieces";
+import { bodyScroll, CardLabel } from "../ui/card-pieces";
 import {
   refusalDisabledReason,
   refusalMessageLimit,
@@ -83,24 +83,25 @@ export function RefuseFreezeStep({
           <Text variant="cuerpo">{`${firstName} podrá pedir otro congelamiento.`}</Text>
         </View>
         {error}
+        {/* Redesign (rule 27): the actions end the content, no footer panel. */}
+        <View style={bodyScroll.end}>
+          <PrimaryButton
+            busy={busy}
+            disabled={text === undefined}
+            disabledReason={refusalDisabledReason(reason, message, firstName)}
+            label={`Rechazar y avisar a ${firstName}`}
+            onPress={() => {
+              if (text !== undefined) onRefuse(text);
+            }}
+          />
+          <OutlinedButton
+            disabled={busy}
+            label="Volver"
+            onPress={onBack}
+            testID="refuse-freeze-back"
+          />
+        </View>
       </ScrollView>
-      <FooterPanel>
-        <PrimaryButton
-          busy={busy}
-          disabled={text === undefined}
-          disabledReason={refusalDisabledReason(reason, message, firstName)}
-          label={`Rechazar y avisar a ${firstName}`}
-          onPress={() => {
-            if (text !== undefined) onRefuse(text);
-          }}
-        />
-        <OutlinedButton
-          disabled={busy}
-          label="Volver"
-          onPress={onBack}
-          testID="refuse-freeze-back"
-        />
-      </FooterPanel>
     </>
   );
 }
