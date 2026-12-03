@@ -278,7 +278,10 @@ export function CorrectEmailScreen({
   }
 
   return (
-    <AuthenticationScreen brand={false} topBar={{ onBack, title: "Cambiar correo" }}>
+    <AuthenticationScreen
+      brand={false}
+      topBar={{ backLabel: "Revisa tu correo", onBack, title: "Cambiar correo" }}
+    >
       <Text variant="cuerpo">Escribe el correo correcto y te enviamos un enlace nuevo.</Text>
       <FormField
         autoCapitalize="none"

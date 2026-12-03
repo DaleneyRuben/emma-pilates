@@ -216,6 +216,8 @@ describe("Revisa tu correo (01)", () => {
     expect(
       screen.getByText("Escribe el correo correcto y te enviamos un enlace nuevo."),
     ).toBeOnTheScreen();
+    // C01m, 01Tm: the way back names «Revisa tu correo».
+    expect(screen.getByRole("button", { name: "Volver a Revisa tu correo" })).toBeOnTheScreen();
     await fireEvent.changeText(
       screen.getByLabelText("Correo electrónico"),
       "lucia.mendoza@example.com",
