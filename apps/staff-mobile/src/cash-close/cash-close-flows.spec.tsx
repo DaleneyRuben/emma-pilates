@@ -186,6 +186,11 @@ describe("Cerrar caja (S25)", () => {
       ).toBeOnTheScreen(),
     );
     expect(screen.queryByTestId("cash-close-confirm")).toBeNull();
+    // E-S05f: the ruled kit aviso, its words in cuerpo ink.
+    expect(screen.getByText("No pudimos cerrar la caja. Inténtalo de nuevo.")).toHaveStyle({
+      color: "#93615D",
+      fontSize: 15,
+    });
     expect(screen.queryByLabelText("Caja cerrada")).toBeNull();
   });
 

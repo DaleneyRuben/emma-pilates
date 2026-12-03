@@ -217,7 +217,7 @@ export function CashCloseForm({
       </View>
       {failure === null ? null : (
         <View accessibilityLabel={failure} accessibilityRole="alert">
-          <NoticeRow message={failure} />
+          <NoticeRow bordered message={failure} />
         </View>
       )}
       <ConfirmationSheet

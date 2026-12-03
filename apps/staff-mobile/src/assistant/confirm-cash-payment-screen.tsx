@@ -216,7 +216,7 @@ export function ConfirmCashPaymentScreen({
     <View style={styles.end} testID="payment-actions">
       {failure !== null ? (
         <View accessibilityLabel={failure} accessibilityRole="alert">
-          <NoticeRow message={failure} />
+          <NoticeRow bordered message={failure} />
         </View>
       ) : null}
       <Text style={styles.note} variant="secundario">

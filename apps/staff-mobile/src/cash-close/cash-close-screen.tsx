@@ -100,7 +100,7 @@ export function CashCloseScreen() {
             {lead}
             {notice === null ? null : (
               <View accessibilityLabel={notice} accessibilityRole="alert">
-                <NoticeRow message={notice} />
+                <NoticeRow bordered message={notice} />
               </View>
             )}
           </>
