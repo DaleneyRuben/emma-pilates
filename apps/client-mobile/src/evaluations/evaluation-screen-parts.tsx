@@ -75,5 +75,10 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xs,
   },
   bandButton: { justifyContent: "center", minHeight: 44 },
-  offer: { alignItems: "center", minHeight: 44, padding: spacing.smLg },
+  offer: {
+    alignItems: "center",
+    minHeight: 44,
+    paddingHorizontal: spacing.smLg,
+    paddingVertical: spacing.smLg,
+  },
 });

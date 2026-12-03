@@ -68,7 +68,8 @@ describe("Evaluación nutricional on a tablet", () => {
       borderRadius: 14,
       gap: 8,
       minHeight: 44,
-      padding: 10,
+      paddingHorizontal: 10,
+      paddingVertical: 10,
     });
     expect(offer).not.toHaveStyle({ borderWidth: 1 });
     expect(within(offer).getByText(/./)).toHaveStyle({
