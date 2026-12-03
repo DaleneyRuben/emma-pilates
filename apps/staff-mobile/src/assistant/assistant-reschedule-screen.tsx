@@ -7,7 +7,6 @@ import {
   boliviaCivilDate,
   civilDateRange,
   ClassRow,
-  colors,
   ExceptionPill,
   formatTimeRange,
   hasStarted,
@@ -15,7 +14,6 @@ import {
   LoadingState,
   PrimaryButton,
   QueryFailure,
-  radii,
   Screen,
   spacing,
   surfaces,
@@ -187,7 +185,8 @@ export function AssistantRescheduleScreen({
 
 /**
  * One same-day class to move to (E-R12): the class row with its type bar and
- * Lora time, the free seats as a pill, ringed in 600 once chosen.
+ * Lora time, the free seats as a pill; once chosen it is filled 600 with
+ * white words and a white pill (audit SB-04).
  */
 function RescheduleOption({
   onPress,
@@ -204,18 +203,19 @@ function RescheduleOption({
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={[styles.option, selected && styles.optionSelected]}
     >
       <ClassRow
         detail={session.trainerName}
         end={
-          <ExceptionPill>
+          <ExceptionPill tone={selected ? "white" : "outline"}>
             {session.availableSeats === 1
               ? "1 lugar libre"
               : `${session.availableSeats} lugares libres`}
           </ExceptionPill>
         }
+        selected={selected}
         standalone
+        testID="class-option-row"
         time={startTime(session.startsAt, session.endsAt)}
         title={session.classTypeName}
       />
@@ -233,7 +233,5 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.mdLg,
   },
   failure: { textAlign: "center" },
-  option: { borderColor: "transparent", borderRadius: radii.card + 2, borderWidth: 2 },
-  optionSelected: { borderColor: colors.primary },
   screen: { paddingHorizontal: spacing.lg },
 });
