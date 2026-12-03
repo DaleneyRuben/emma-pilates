@@ -60,6 +60,27 @@ describe("E-F18 comments list", () => {
     expect(button.getByTestId("glyph-tag", { includeHiddenElements: true })).toBeOnTheScreen();
   });
 
+  // Audit SE-20 (E-F18): off, «Filtrar» is the kit's small outline button.
+  it("draws «Filtrar» off as a 44 pt button with a 1 pt rosa 400 outline", async () => {
+    const screen = await render(<FilterButton count={0} onPress={noop} />);
+
+    expect(screen.getByRole("button", { name: "Filtrar" })).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#CDA697",
+      borderWidth: 1,
+      minHeight: 44,
+    });
+  });
+
+  it("fills «Filtrar» rosa profundo once a filter is on", async () => {
+    const screen = await render(<FilterButton count={2} onPress={noop} />);
+
+    expect(screen.getByRole("button", { name: "Filtrar · 2" })).toHaveStyle({
+      backgroundColor: "#93615D",
+      minHeight: 44,
+    });
+  });
+
   // Rule 32 (F18T): the comment open beside the list is filled, with no chevron.
   it("fills the chosen comment's row", async () => {
     const screen = await render(
