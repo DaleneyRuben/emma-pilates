@@ -1,7 +1,12 @@
 import { render, within } from "@testing-library/react-native";
 import type { ReactElement } from "react";
 
-import { BookingsLoading, BrowseLoading, SessionDetailLoading } from "./booking-loading";
+import {
+  BookingsLoading,
+  BrowseLoading,
+  HistoryLoading,
+  SessionDetailLoading,
+} from "./booking-loading";
 
 async function loading(element: ReactElement, label: string) {
   const screen = await render(element);
@@ -33,5 +38,14 @@ describe("booking loading shapes", () => {
     expect(area.getByTestId("skeleton-main-card")).toHaveStyle({ height: 212 });
     expect(area.getByTestId("skeleton-title")).toBeOnTheScreen();
     expect(area.getAllByTestId("skeleton-row")).toHaveLength(2);
+  });
+
+  it("C05d2: draws the summary card and two months of two rows", async () => {
+    const area = await loading(<HistoryLoading />, "Cargando historial");
+
+    expect(area.getByTestId("skeleton-main-card")).toHaveStyle({ height: 92 });
+    expect(area.getAllByTestId("skeleton-title")).toHaveLength(2);
+    expect(area.getAllByTestId("skeleton-list")).toHaveLength(2);
+    expect(area.getAllByTestId("skeleton-row")).toHaveLength(4);
   });
 });

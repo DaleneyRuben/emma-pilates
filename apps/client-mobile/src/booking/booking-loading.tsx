@@ -42,6 +42,19 @@ export function BookingsLoading() {
   );
 }
 
+/** C05d2: «Historial» — the summary card, then two months of two rows. */
+export function HistoryLoading() {
+  return (
+    <LoadingState label="Cargando historial">
+      <BoneMainCard height={92} />
+      <BoneTitle width={150} />
+      <BoneList rows={2} />
+      <BoneTitle width={130} />
+      <BoneList rows={2} />
+    </LoadingState>
+  );
+}
+
 const styles = StyleSheet.create({
   titleRow: {
     alignItems: "center",
