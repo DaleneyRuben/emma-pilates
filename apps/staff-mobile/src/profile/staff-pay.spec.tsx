@@ -139,6 +139,8 @@ describe("Staff Mis pagos", () => {
 
     const detail = within(screen.getByTestId("pay-statement"));
     expect(detail.getByText("Liquidación")).toBeOnTheScreen();
+    // Audit E7 (walk of #437): the back control names «Mis pagos».
+    expect(screen.getByRole("button", { name: "Volver a Mis pagos" })).toBeOnTheScreen();
     expect(detail.getByText("Octubre 2026")).toBeOnTheScreen();
     // E2 B: the state is a line in the Palo de rosa block, never a pill.
     const total = within(detail.getByTestId("pay-statement-total"));
