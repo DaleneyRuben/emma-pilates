@@ -8,7 +8,7 @@ import { illustrationAspect, illustrations } from "../ui/illustrations";
 import { SectionTitle } from "../ui/section-title";
 import { TabletGrid, useWideScreen } from "../ui/tablet-layout";
 import { Text } from "../ui/text";
-import { colors, spacing, surfaces } from "../ui/tokens";
+import { brand, colors, spacing, surfaces } from "../ui/tokens";
 import {
   classCountLabel,
   groupClassHistoryByMonth,
@@ -155,15 +155,15 @@ const styles = StyleSheet.create({
   },
   wideFigure: { height: 170 / illustrationAspect.cobra, right: -10, top: -4, width: 170 },
   wideGroup: { gap: spacing.smLg },
-  // 07T: the month's strip stands as its own card above the class cards.
+  // 07T: the month's strip stands as a crema card above the class cards (audit CD-21).
   wideHeader: {
     ...surfaces.card,
     alignItems: "center",
-    backgroundColor: colors.surfaceSubtle,
+    backgroundColor: brand.crema,
     flexDirection: "row",
     gap: spacing.md,
     justifyContent: "space-between",
-    paddingHorizontal: spacing.xlSm,
+    paddingHorizontal: spacing.lgXl,
     paddingVertical: spacing.mdLg,
   },
   wideSummary: { paddingHorizontal: spacing.xl },

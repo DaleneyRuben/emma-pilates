@@ -83,6 +83,32 @@ describe("ClassHistoryList", () => {
     jest.restoreAllMocks();
   });
 
+  // Audit CD-21 (07T): the tablet's month strip is a crema card.
+  it("draws the tablet's month strip as a crema card", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ fontScale: 1, height: 1194, scale: 2, width: 834 });
+    const screen = await render(
+      <WideScreens>
+        <ClassHistoryList entries={history} lead="Has asistido a" />
+      </WideScreens>,
+    );
+
+    const heading = screen.getByText("Agosto 2026");
+    expect(heading).toHaveStyle({ fontFamily: "WorkSans_700Bold", fontSize: 12 });
+    expect(heading.parent).toHaveStyle({
+      backgroundColor: "#F9F4F2",
+      borderColor: "#F9E7DF",
+      paddingHorizontal: 18,
+      paddingVertical: 14,
+    });
+    expect(screen.getByText("2 clases")).toHaveStyle({
+      fontFamily: "WorkSans_700Bold",
+      fontSize: 12,
+    });
+    jest.restoreAllMocks();
+  });
+
   // Audit CD-03 (C05d, E-R10): on the phone each month is a serif title on
   // the ground, its count on the right, above the white card of its classes.
   it("titles each month above its white card with its class count", async () => {
