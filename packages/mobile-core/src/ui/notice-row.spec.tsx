@@ -35,4 +35,11 @@ describe("NoticeRow", () => {
       fontSize: 14,
     });
   });
+
+  it("draws the board's info glyph when asked (C12i rules line)", async () => {
+    const screen = await render(<NoticeRow icon="info" message="Elige el primer día." />);
+
+    expect(screen.getByTestId("glyph-info", hidden)).toHaveProp("width", 18);
+    expect(screen.queryByTestId("glyph-alert", hidden)).toBeNull();
+  });
 });

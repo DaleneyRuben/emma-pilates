@@ -1,6 +1,6 @@
 import { StyleSheet, View } from "react-native";
 
-import { Glyph } from "./glyph";
+import { Glyph, type GlyphName } from "./glyph";
 import { Text } from "./text";
 import { colors, radii, spacing } from "./tokens";
 
@@ -11,6 +11,7 @@ import { colors, radii, spacing } from "./tokens";
 export function NoticeRow({
   bordered = false,
   danger = false,
+  icon = "alert",
   message,
   testID,
 }: {
@@ -18,6 +19,8 @@ export function NoticeRow({
   bordered?: boolean;
   /** A refusal: the glyph and the words in Destructivo, announced as an alert. */
   danger?: boolean;
+  /** The kit's leading glyph: `alert` unless the board draws another (info, calendar, clock…). */
+  icon?: GlyphName;
   message: string;
   testID?: string;
 }) {
@@ -25,7 +28,7 @@ export function NoticeRow({
     <View style={[styles.row, bordered && styles.bordered]} testID={testID}>
       <Glyph
         color={danger ? colors.destructivo : colors.error}
-        name="alert"
+        name={icon}
         size={18}
         strokeWidth={1.7}
       />

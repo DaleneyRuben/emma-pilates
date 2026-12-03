@@ -14,6 +14,13 @@ export const glyphShapes = {
       <Path d="M12 8v5M12 16.5v.5" />
     </>
   ),
+  // Kit `info` (C12i rules line, C02f3, C12k3): the dot on top, never the alert.
+  info: (
+    <>
+      <Circle cx={12} cy={12} r={8.5} />
+      <Path d="M12 11v5.5M12 7.5v.3" />
+    </>
+  ),
   bell: (
     <>
       <Path d="M6 10a6 6 0 0 1 12 0c0 4 1.5 5.5 1.5 5.5h-15S6 14 6 10z" />

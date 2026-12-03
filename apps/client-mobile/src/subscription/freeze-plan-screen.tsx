@@ -194,8 +194,12 @@ export function FreezePlanScreen() {
         {/* A tablet keeps the form in a centred 560 pt column. */}
         <TabletColumn gap={spacing.md} width={560}>
           {attempted && open ? <FormErrorSummary fields={missing} /> : null}
-          {/* Redesign C12i: the rules as an informative line. */}
-          <NoticeRow message="Elige el primer y el último día. Puedes congelar hasta 15 días, una vez por plan." />
+          {/* Redesign C12i: the rules as an informative line, led by the info glyph. */}
+          <NoticeRow
+            icon="info"
+            message="Elige el primer y el último día. Puedes congelar hasta 15 días, una vez por plan."
+            testID="freeze-rules"
+          />
           {open ? (
             // Audit d4, d5: the calendar and its prompt on a white card, never
             // straight on the 100 screen (follow-up 285, rule 3).
