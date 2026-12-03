@@ -71,7 +71,7 @@ describe("Evaluation appointment block", () => {
     const block = await screen.findByTestId("next-evaluation");
     expect(block).toHaveStyle({ backgroundColor: "#93615D" });
     expect(within(block).getByText("Tu cita · en 4 días")).toBeOnTheScreen();
-    expect(within(block).getByText(/^[A-ZÁÉ][a-zé]{2} \d+ [a-z]{3} · 09:45$/)).toBeOnTheScreen();
+    expect(within(block).getByText("09:45")).toBeOnTheScreen();
     expect(within(block).getByText("GR")).toBeOnTheScreen();
     expect(within(block).getByText("Gabriela Rojas · Centro · 45 min")).toBeOnTheScreen();
     expect(

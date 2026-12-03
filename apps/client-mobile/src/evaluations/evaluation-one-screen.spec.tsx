@@ -108,7 +108,7 @@ describe("One Evaluación nutricional screen", () => {
     const state = within(card).getByText("Gratis · primera del trimestre · llega 10 min antes");
     expect(state).toHaveStyle({ color: "#FFFBFB" });
     expect(ancestorBackgrounds(state)[0]).toBe("#93615D");
-    expect(within(card).getByText(/ · 09:00$/)).toBeOnTheScreen();
+    expect(within(card).getByText("09:00")).toBeOnTheScreen();
     expect(screen.getByText("Puedes cancelarla hasta 3 horas antes.")).toBeOnTheScreen();
     expect(screen.getByText("¿Otra evaluación?")).toBeOnTheScreen();
 
@@ -160,7 +160,7 @@ describe("One Evaluación nutricional screen", () => {
     await fireEvent.press(await screen.findByRole("button", { name: "Sí, mover evaluación" }));
 
     expect(await screen.findByText("Evaluación reprogramada")).toBeOnTheScreen();
-    await waitFor(() => expect(within(card).getByText(/ · 15:00$/)).toBeOnTheScreen());
+    await waitFor(() => expect(within(card).getByText("15:00")).toBeOnTheScreen());
     expect(screen.queryByText("Elige el nuevo horario")).toBeNull();
   });
 

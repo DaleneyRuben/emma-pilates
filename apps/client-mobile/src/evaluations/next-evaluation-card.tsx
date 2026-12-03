@@ -16,9 +16,9 @@ import {
 import { Pressable, StyleSheet, View } from "react-native";
 
 import {
+  appointmentDay,
   appointmentLead,
   appointmentPayment,
-  appointmentWhen,
 } from "./evaluation-appointment-format";
 import { clockTime, evaluationDate } from "./evaluation-format";
 import { nextEvaluationState } from "./next-evaluation-state";
@@ -54,7 +54,7 @@ function BlockButton({
 
 /**
  * C5 pick C «Todo en la cita»: the appointment in the 600 hero,
- * «Tu cita · en N días», the date and time as the block's title, the Nutritionist's
+ * «Tu cita · en N días» on a label, the hour large with the day beside it, the Nutritionist's
  * initials with the Branch and the duration, what she pays and «llega 10 min
  * antes», with «Cambiar fecha» and «Cancelar» inside. The state's line sits
  * on a white card under it. A slot the studio released draws a white card with
@@ -112,19 +112,26 @@ export function NextEvaluationCard({
   return (
     <View style={styles.wrapper}>
       <View style={secondary ? styles.cardBlock : styles.block} testID="next-evaluation">
-        <Text tone={tone} variant="etiqueta">
+        {/* Lote 5 «Tarjeta de la cita»: the lead on a label, then the hour
+            large with the short day beside it. */}
+        <StatePill testID="evaluation-lead" tone={secondary ? "outline" : "white"}>
           {appointmentLead(evaluation.startsAt, today)}
-        </Text>
-        <Text tone={tone} variant="titulo-bloque">
-          {appointmentWhen(evaluation.startsAt)}
-        </Text>
+        </StatePill>
+        <View style={styles.when}>
+          <Text tone={tone} variant={secondary ? "cifra-grande" : "hora-grande"}>
+            {clockTime(evaluation.startsAt)}
+          </Text>
+          <Text tone={tone} variant="titulo-lista">
+            {appointmentDay(evaluation.startsAt)}
+          </Text>
+        </View>
         <View style={styles.person}>
           <View style={[styles.initials, secondary && styles.initialsOnCard]}>
             <Text allowFontScaling={false} variant="pastilla">
               {initials(evaluation.nutritionistName)}
             </Text>
           </View>
-          <Text style={styles.personText} tone={tone} variant="cuerpo">
+          <Text style={styles.personText} tone={tone} variant="compacto">
             {`${evaluation.nutritionistName} · ${evaluation.branchName} · ${evaluation.durationMinutes} min`}
           </Text>
         </View>
@@ -205,5 +212,12 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.85 },
   releasedCard: { ...surfaces.card, gap: spacing.sm, padding: spacing.lgXl },
   releasedNext: { padding: spacing.lg },
+  when: {
+    alignItems: "baseline",
+    flexDirection: "row",
+    gap: spacing.md,
+    marginBottom: spacing.xs,
+    marginTop: spacing.smLg,
+  },
   wrapper: { gap: spacing.md },
 });
