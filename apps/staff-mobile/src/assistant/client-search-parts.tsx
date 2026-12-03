@@ -146,7 +146,8 @@ export function ClientSearchShortcuts({
 export function ClientSearchField({ search }: { search: ClientSearch }) {
   const { setText, text } = search;
   const [focused, setFocused] = useState(false);
-  // The white field with the card shadow; typing or focus rings it in 600 (E-S03).
+  // The white field with the card shadow and a soft 400 rule at rest; typing or
+  // focus rings it in 600 (E-S03). Its example stands upright (audit E12, kit `field`).
   return (
     <View style={[styles.field, (focused || text !== "") && styles.fieldActive]}>
       <LineIcon color={colors.text} size={20} strokeWidth={1.7}>
@@ -154,7 +155,7 @@ export function ClientSearchField({ search }: { search: ClientSearch }) {
         <Path d="M16 16l4 4" />
       </LineIcon>
       <TextInput
-        {...fieldTextProps(text)}
+        {...fieldTextProps(text, "search")}
         accessibilityLabel={placeholder}
         autoCapitalize="none"
         autoCorrect={false}
@@ -162,7 +163,7 @@ export function ClientSearchField({ search }: { search: ClientSearch }) {
         onChangeText={setText}
         onFocus={() => setFocused(true)}
         placeholder="Nombre, teléfono o correo"
-        style={[fieldTextProps(text).style, styles.input]}
+        style={[fieldTextProps(text, "search").style, styles.input]}
         testID="client-search-input"
         value={text}
       />
@@ -280,15 +281,15 @@ const styles = StyleSheet.create({
     ...shadows.card,
     alignItems: "center",
     backgroundColor: colors.card,
-    borderColor: colors.card,
-    borderRadius: radii.button,
-    borderWidth: 2,
+    borderColor: colors.border,
+    borderRadius: radii.cell,
+    borderWidth: 1,
     flexDirection: "row",
     gap: spacing.smLg,
     minHeight: 52,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.md + 1,
   },
-  fieldActive: { borderColor: colors.primary },
+  fieldActive: { borderColor: colors.primary, borderWidth: 2, paddingHorizontal: spacing.md },
   hint: { textAlign: "center" },
   hintCard: {
     ...surfaces.card,
@@ -296,7 +297,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xlSm,
     paddingVertical: spacing.xlSm,
   },
-  input: { flex: 1, minHeight: 52 },
+  input: { flex: 1, minHeight: 50 },
   list: {
     gap: spacing.md,
     paddingBottom: spacing.xxl,

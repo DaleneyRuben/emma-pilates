@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, waitFor } from "@testing-library/react-native";
-import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { clearMobileQueryCache, colors } from "@pilates/mobile-core";
 
 import { assistantRoutes, openClientSearch } from "./assistant-fixtures";
 
@@ -20,6 +20,16 @@ describe("Buscar clienta layout (redesign option A)", () => {
     const band = screen.getByTestId("root-header");
     expect(band).toContainElement(screen.getByTestId("client-search-input"));
     expect(screen.queryByText(/al menos dos letras/)).toBeNull();
+  });
+
+  // Audit E12 (kit `field`): the example stands upright; at rest the field
+  // carries a soft 1 pt 400 rule.
+  it("draws the search's example upright on a softly ruled field", async () => {
+    const screen = await openClientSearch(assistantRoutes());
+
+    const input = screen.getByTestId("client-search-input");
+    expect(input).toHaveStyle({ fontFamily: "WorkSans_400Regular" });
+    expect(input.parent).toHaveStyle({ borderColor: colors.border, borderWidth: 1 });
   });
 
   it("opens Nueva clienta from the shortcuts card before a search", async () => {
