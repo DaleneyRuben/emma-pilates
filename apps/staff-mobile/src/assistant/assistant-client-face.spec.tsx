@@ -77,7 +77,7 @@ describe("The Client's face on the Assistant's screens", () => {
     const banner = await screen.findByTestId("client-banner");
     await waitFor(() =>
       expect(within(banner).getByLabelText("Foto de Lucía Fernández")).toHaveStyle({
-        width: 32,
+        width: 40,
       }),
     );
   });

@@ -23,5 +23,18 @@ describe("ClientBanner", () => {
     });
     expect(screen.getByText("Lucía Fernández")).toHaveStyle({ color: "#93615D" });
     expect(screen.getByTestId("client-banner")).toHaveStyle({ backgroundColor: "#FFFBFB" });
+    // Audit SB-16 (E-R12 para-quien): padding 8/12, a 14 pt sentence with the name in 600.
+    expect(screen.getByTestId("client-banner")).toHaveStyle({
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+    });
+    expect(screen.getByText("Reservando para Lucía Fernández · 8 clases en su plan")).toHaveStyle({
+      fontFamily: "WorkSans_400Regular",
+      fontSize: 14,
+    });
+    expect(screen.getByText("Lucía Fernández")).toHaveStyle({
+      fontFamily: "WorkSans_600SemiBold",
+      fontSize: 14,
+    });
   });
 });
