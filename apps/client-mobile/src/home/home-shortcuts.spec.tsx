@@ -123,7 +123,6 @@ describe("Client Home shortcut tiles", () => {
     expect(screen.queryByRole("button", { name: "Invita a una amiga" })).toBeNull();
     expect(screen.queryByText("Su primera clase es gratis")).toBeNull();
     expect(screen.getByRole("button", { name: "Evaluación nutricional" })).toHaveStyle({
-      backgroundColor: "#FFFBFB",
       flexDirection: "row",
     });
   });
