@@ -1,6 +1,8 @@
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
+import { Dimensions } from "react-native";
+
 import App from "../../App";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
 import {
@@ -318,5 +320,26 @@ describe("Staff Mis pagos", () => {
       expect(screen.getByText(/^Administradora · /)).toBeOnTheScreen();
     });
     expect(screen.queryByRole("button", { name: "Historial de pagos" })).toBeNull();
+  });
+
+  // Audit E1 (decision 7, M01T/M06T): on a tablet the chosen statement stands
+  // beside Mis pagos instead of a 560 pt column with every row pushing.
+  it("shows the first statement beside the list on a tablet and switches on a tap", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
+    const screen = await openMyPay();
+
+    const detail = () => within(screen.getByTestId("list-detail-detail"));
+    await waitFor(() => expect(detail().getByTestId("pay-statement")).toBeOnTheScreen());
+    expect(detail().getByText("Noviembre 2026")).toBeOnTheScreen();
+    expect(detail().queryByRole("button", { name: /^Volver/ })).toBeNull();
+
+    await fireEvent.press(screen.getByRole("button", { name: /^Liquidación de octubre 2026,/ }));
+    await waitFor(() => expect(detail().getByText("Octubre 2026")).toBeOnTheScreen());
+    expect(screen.getByRole("button", { name: /^Liquidación de octubre 2026,/ })).toHaveStyle({
+      backgroundColor: "#93615D",
+    });
+    jest.restoreAllMocks();
   });
 });

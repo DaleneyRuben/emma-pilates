@@ -1,5 +1,12 @@
 import { formatMoney } from "@pilates/api-contracts";
-import { EmphasisCard, Screen, ScreenHeader, spacing, Text } from "@pilates/mobile-core";
+import {
+  EmphasisCard,
+  Screen,
+  ScreenHeader,
+  spacing,
+  Text,
+  useInDetailPanel,
+} from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { ScrollView, StyleSheet, View } from "react-native";
 
@@ -25,7 +32,9 @@ type StatementNavigation = {
 // its state lead in Palo de rosa; each concept is a row that opens by day.
 export function PayStatementScreen({ route }: { route: { params: { statementId: string } } }) {
   const navigation = useNavigation<StatementNavigation>();
-  const tablet = useIsTablet();
+  // Its own 560 pt column, except beside Mis pagos (M06T), where it fills the panel.
+  const inPanel = useInDetailPanel();
+  const tablet = useIsTablet() && !inPanel;
   const pay = useOwnPay();
   const receipts = useReceiptViewer();
 

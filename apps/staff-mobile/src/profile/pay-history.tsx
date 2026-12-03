@@ -21,8 +21,11 @@ export const statusTone = {
 export function PayHistory({
   onOpen,
   payments,
+  selectedId = null,
   statements,
 }: {
+  /** Rule 32: the statement open beside the list (M06T) is filled rosa profundo. */
+  selectedId?: string | null;
   onOpen: (statementId: string) => void;
   payments: OwnSalaryPaymentDto[];
   statements: PayStatementDto[];
@@ -34,26 +37,42 @@ export function PayHistory({
         const status = statementStatus(statement, payments);
         const tone = statusTone[status.kind];
         const amount = formatMoney(paidCentavos(statement, status));
+        const selected = statement.id === selectedId;
+        const ink = selected ? "onDark" : "ink";
         return (
           <Pressable
             accessibilityLabel={`${label}, ${statusLine(status)}, ${amount}`}
             accessibilityRole="button"
+            accessibilityState={selected ? { selected } : undefined}
             key={statement.id}
             onPress={() => onOpen(statement.id)}
-            style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+            style={({ pressed }) => [
+              styles.row,
+              selected && styles.selected,
+              pressed && styles.pressed,
+            ]}
             testID="pay-history-row"
           >
             <View style={styles.body}>
-              <Text variant="titulo-fila">{heading}</Text>
+              <Text tone={ink} variant="titulo-fila">
+                {heading}
+              </Text>
               <View style={styles.status}>
-                <Glyph color={colors.text} name={tone.glyph} size={15} strokeWidth={1.6} />
-                <Text tone={tone.tone} variant="secundario">
+                <Glyph
+                  color={selected ? colors.onPrimary : colors.text}
+                  name={tone.glyph}
+                  size={15}
+                  strokeWidth={1.6}
+                />
+                <Text tone={selected ? "onDark" : tone.tone} variant="secundario">
                   {statusLine(status)}
                 </Text>
               </View>
             </View>
-            <Text variant="cifra">{amount}</Text>
-            <Chevron size={16} strokeWidth={1.5} tone="muted" />
+            <Text tone={ink} variant="cifra">
+              {amount}
+            </Text>
+            {selected ? null : <Chevron size={16} strokeWidth={1.5} tone="muted" />}
           </Pressable>
         );
       })}
@@ -64,6 +83,7 @@ export function PayHistory({
 const styles = StyleSheet.create({
   body: { flex: 1, gap: spacing.xs },
   pressed: { backgroundColor: colors.surfaceSubtle },
+  selected: { backgroundColor: colors.primary },
   row: {
     alignItems: "center",
     flexDirection: "row",
