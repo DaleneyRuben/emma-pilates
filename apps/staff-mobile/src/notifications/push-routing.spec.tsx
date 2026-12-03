@@ -1,4 +1,4 @@
-import { act, cleanup, render, waitFor, within } from "@testing-library/react-native";
+import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache, createMemoryPushPlatform } from "@pilates/mobile-core";
 
 import App from "../../App";
@@ -25,6 +25,7 @@ function administratorFetcher() {
     [`POST /api/v1/notifications/${notificationId}/read`]: () =>
       new Response(null, { status: 204 }),
     "PUT /api/v1/notifications/devices/current": () => new Response(null, { status: 204 }),
+    "/api/v1/notifications": () => jsonResponse({ items: [], hasMore: false, nextCursor: null }),
   });
 }
 
@@ -91,6 +92,20 @@ describe("Staff push notifications (NOT-002)", () => {
 
     await act(async () => undefined);
     expect(screen.queryByRole("button", { name: "Activar notificaciones" })).toBeNull();
+  });
+
+  // E-F06a: the denied notice is the kit aviso with the bell and its link inside.
+  it("draws the denied notice as the kit aviso with the bell and Abrir Ajustes", async () => {
+    const { screen } = await renderAdministrator(createMemoryPushPlatform("denied"));
+
+    await fireEvent.press(await screen.findByRole("button", { name: /Notificaciones/ }));
+    const notice = await screen.findByTestId("notifications-denied-notice");
+    expect(notice).toHaveStyle({ backgroundColor: "#FFFBFB", borderRadius: 14, paddingVertical: 10 });
+    expect(within(notice).getByTestId("glyph-bell", { includeHiddenElements: true })).toBeTruthy();
+    expect(within(notice).getByRole("button", { name: "Abrir Ajustes" })).toBeOnTheScreen();
+    expect(
+      within(notice).getByText(/Las notificaciones están desactivadas/),
+    ).toHaveStyle({ fontSize: 14 });
   });
 
   // P01 (v2): the staff sheet speaks to the team, not to a Client.

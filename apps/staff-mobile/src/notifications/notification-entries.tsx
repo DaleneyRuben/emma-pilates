@@ -1,10 +1,9 @@
 import type { NotificationDto } from "@pilates/api-contracts";
 import {
   formatNotificationTime,
+  NoticeRow as Aviso,
   spacing,
-  surfaces,
   SwipeToRemove,
-  Text,
   TextButton,
   usePushNotifications,
 } from "@pilates/mobile-core";
@@ -21,13 +20,13 @@ export function DeniedNotice() {
   const { permissionStatus, openSettings } = usePushNotifications();
   if (permissionStatus !== "denied") return null;
   return (
-    <View style={styles.notice}>
-      <Text variant="cuerpo">
-        Las notificaciones están desactivadas en este dispositivo. Actívalas para enterarte a tiempo
-        de cambios y recordatorios.
-      </Text>
-      <TextButton label="Abrir Ajustes" onPress={openSettings} />
-    </View>
+    // E-F06a: the kit aviso with the bell, «Abrir Ajustes» inside it.
+    <Aviso
+      action={{ label: "Abrir Ajustes", onPress: openSettings }}
+      icon="bell"
+      message="Las notificaciones están desactivadas en este dispositivo. Actívalas para enterarte a tiempo de cambios y recordatorios."
+      testID="notifications-denied-notice"
+    />
   );
 }
 
@@ -164,12 +163,4 @@ export function NotificationEntries({
 
 const styles = StyleSheet.create({
   seeAll: { alignItems: "flex-start", paddingHorizontal: spacing.lg, paddingVertical: spacing.xs },
-  // E-F07: a white card above the list.
-  notice: {
-    ...surfaces.card,
-    alignItems: "flex-start",
-    gap: spacing.xs,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.mdLg,
-  },
 });
