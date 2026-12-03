@@ -198,9 +198,8 @@ export const glyphShapes = {
       <Path d="M20 15l-4.5-4.5L6 20" />
     </>
   ),
-  logout: (
-    <Path d="M14 4.5H6.5a1.5 1.5 0 0 0-1.5 1.5v12a1.5 1.5 0 0 0 1.5 1.5H14M10 12h10M16.5 8.5L20 12l-3.5 3.5" />
-  ),
+  // Kit `out` (audit row 29): the door on the right, the arrow leaving left.
+  logout: <Path d="M14 4.5h3.5a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H14M10 8l-4 4 4 4M6 12h9" />,
   mail: (
     <>
       <Rect height={13} rx={2.5} width={18} x={3} y={5.5} />
@@ -241,10 +240,11 @@ export const glyphShapes = {
       <Polyline points="9,12 11.2,14.2 15.5,9.8" />
     </>
   ),
+  // Kit `sun` (30-planes, audit row 29): eight short rays round the disc.
   sun: (
     <>
-      <Path d="M12 3v4M12 17v4M3 12h4M17 12h4" />
-      <Circle cx={12} cy={12} r={4} />
+      <Circle cx={12} cy={12} r={3.8} />
+      <Path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6L18 18M18 6l-1.4 1.4M7.4 16.6L6 18" />
     </>
   ),
   tag: (
@@ -255,7 +255,8 @@ export const glyphShapes = {
   ),
   // Walkthrough n.º 10 (C19c): the swipe's «Borrar».
   trash: <Path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" />,
-  undo: <Path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4" />,
+  // Kit `UNDO` (25-mis-reservas, audit row 29): the arrow back over its bend.
+  undo: <Path d="M8.5 5L4.5 9l4 4M4.5 9h9.5a5 5 0 0 1 0 10H11" />,
   upload: (
     <Path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M4.5 15v3.5a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5V15" />
   ),
