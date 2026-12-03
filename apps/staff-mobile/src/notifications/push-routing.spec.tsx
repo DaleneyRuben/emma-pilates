@@ -1,4 +1,4 @@
-import { act, cleanup, render, waitFor } from "@testing-library/react-native";
+import { act, cleanup, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache, createMemoryPushPlatform } from "@pilates/mobile-core";
 
 import App from "../../App";
@@ -104,6 +104,16 @@ describe("Staff push notifications (NOT-002)", () => {
         "Te avisamos apenas cambie una clase, llegue una reserva o haya un pago por revisar.",
       ),
     ).toBeOnTheScreen();
+    // Audit SA-09 (E-A11): the 40×4 rosa 300 grabber, the bell on a 56 pt rosa 100 disc.
+    const sheet = within(screen.getByTestId("push-permission-sheet"));
+    expect(sheet.getByTestId("sheet-grabber")).toHaveStyle({
+      backgroundColor: "#DAB9AB",
+      height: 4,
+    });
+    expect(sheet.getByTestId("push-permission-disc")).toHaveStyle({
+      backgroundColor: "#F9E7DF",
+      height: 56,
+    });
   });
 
   // Owner, TestFlight 1.3.0: a push sent before sign-out badged the icon.
