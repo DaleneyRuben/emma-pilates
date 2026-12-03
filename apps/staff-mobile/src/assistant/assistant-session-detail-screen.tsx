@@ -241,7 +241,7 @@ export function AssistantSessionDetailScreen({
           <View style={bodyScroll.end} testID="session-detail-actions">
             {message !== null ? (
               <View accessibilityLabel={message} accessibilityRole="alert">
-                <NoticeRow message={message} />
+                <NoticeRow bordered message={message} />
               </View>
             ) : null}
             {booked ? (

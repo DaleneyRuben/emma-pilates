@@ -169,7 +169,7 @@ export function NewClientScreen() {
             </Text>
           ) : (
             <View accessibilityRole="alert">
-              <NoticeRow message={failure} />
+              <NoticeRow bordered message={failure} />
             </View>
           )
         ) : null}

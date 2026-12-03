@@ -196,7 +196,7 @@ export function ClientBookingsScreen({
       <ClientRecordsHeader context={context} selected="upcoming" />
       {failure !== null ? (
         <View accessibilityLabel={failure} accessibilityRole="alert">
-          <NoticeRow message={failure} />
+          <NoticeRow bordered message={failure} />
         </View>
       ) : null}
       {upcoming.isPending ? (
