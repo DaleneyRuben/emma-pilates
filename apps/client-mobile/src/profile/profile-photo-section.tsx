@@ -162,9 +162,10 @@ export function ProfilePhotoSection({ client }: { client: ClientProfileDto }) {
         </>
       ) : null}
       {state.status === "removal-failed" ? (
-        <InlineError centered style={styles.centered}>
-          {removalFailed}
-        </InlineError>
+        // C22f: left-aligned across the card, never centred under the links.
+        <View style={styles.stretch} testID="photo-removal-failed">
+          <InlineError>{removalFailed}</InlineError>
+        </View>
       ) : null}
     </View>
   );
@@ -172,7 +173,6 @@ export function ProfilePhotoSection({ client }: { client: ClientProfileDto }) {
 
 const styles = StyleSheet.create({
   actions: { flexDirection: "row", gap: spacing.xlSm },
-  centered: { textAlign: "center" },
   link: { paddingHorizontal: 0 },
   stretch: { alignSelf: "stretch" },
   // C22: the photo and its links on their own white card.

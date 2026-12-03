@@ -160,6 +160,25 @@ describe("Client profile photo", () => {
     expect(screen.queryByRole("button", { name: "Quitar foto" })).not.toBeOnTheScreen();
   });
 
+  // C22f: a failed removal is a left-aligned line across the card.
+  it("says a failed removal on a full-width line", async () => {
+    const screen = await openProfile(
+      createClientRuntime(
+        routeFetcher({
+          ...readRoutes,
+          ...photoRoutes,
+          "DELETE /api/v1/clients/current/photo": () => jsonResponse({ status: 500 }, 500),
+        }),
+      ),
+    );
+    await fireEvent.press(screen.getByRole("button", { name: "Editar" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Quitar foto" }));
+
+    const words = await screen.findByText("No pudimos quitar la foto. Inténtalo de nuevo.");
+    expect(words).not.toHaveStyle({ textAlign: "center" });
+    expect(screen.getByTestId("photo-removal-failed")).toHaveStyle({ alignSelf: "stretch" });
+  });
+
   // Walkthrough n.º 14: a profile photo shows in a small circle, so it travels
   // at 1024 px, a quarter of a receipt's pixels, instead of 2048.
   it("sends a large profile photo at 1024 px", async () => {
