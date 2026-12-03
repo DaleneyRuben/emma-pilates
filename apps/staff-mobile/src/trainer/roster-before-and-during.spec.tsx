@@ -162,6 +162,18 @@ describe("Trainer roster before and during the class (E6 B + A)", () => {
       StyleSheet.flatten(panel.getByTestId("roster-scroll").props.contentContainerStyle),
     ).not.toMatchObject({ maxWidth: 560 });
     expect(panel.getByTestId("roster-footer")).toBeOnTheScreen();
+    // Audit SF-07 (E-I01T): the hero, rows and actions sit on one white panel.
+    const sheet = panel.getByTestId("roster-sheet");
+    expect(sheet).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#F9E7DF",
+      borderRadius: 26,
+      borderWidth: 1,
+      gap: 12,
+      padding: 14,
+    });
+    expect(within(sheet).getByTestId("roster-block")).toBeOnTheScreen();
+    expect(within(sheet).getByTestId("roster-footer")).toBeOnTheScreen();
     jest.restoreAllMocks();
   });
 
