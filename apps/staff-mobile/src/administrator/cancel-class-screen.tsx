@@ -100,9 +100,11 @@ export function CancelClassScreen() {
       (session.cancellation ?? null) === null &&
       !hasStarted(session.startsAt, loadedNow),
   );
+  // E-D12aT: the list stretches with its hero until a class is chosen.
   const panel = useListDetail(
     cancellable.map((session) => session.id),
     `${selectedBranchId}|${selectedDate}|${classTypeId}`,
+    { autoPick: false },
   );
   // A cancelled class leaves the list before «Clase cancelada» shows: keep it.
   const [lastChosen, setLastChosen] = useState<(typeof cancellable)[number] | null>(null);
@@ -152,7 +154,7 @@ export function CancelClassScreen() {
   const branchNameOf = (session: (typeof visible)[number]) =>
     allBranches ? session.branchName : branch.name;
   const openSession = (session: (typeof visible)[number]) =>
-    split
+    tablet
       ? panel.choose(session.id)
       : navigation.navigate("CancelSession", {
           session: { ...session, branchName: branchNameOf(session) },
