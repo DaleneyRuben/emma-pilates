@@ -14,7 +14,7 @@ import { Children, Fragment, isValidElement, type ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 /**
- * One Perfil row (C18, Rosa Emma): the line glyph on a 36 pt 50 disc, the
+ * One Perfil row (C18, Rosa Emma): the line glyph on a 40 pt 100 disc, the
  * label in `titulo-fila`, an optional value in `pastilla` (a state on a 50
  * pill, or a count in words) and the chevron.
  */
@@ -71,7 +71,7 @@ export function ProfileRowCard({ children }: { children: ReactNode }) {
     <View style={styles.card}>
       {rows.map((row, index) => (
         <Fragment key={row.key ?? index}>
-          {index === 0 ? null : <View style={styles.hairline} />}
+          {index === 0 ? null : <View style={styles.hairline} testID="profile-row-divider" />}
           {row}
         </Fragment>
       ))}
@@ -91,15 +91,17 @@ const styles = StyleSheet.create({
     width: 40,
   },
   endPill: { alignSelf: "center" },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
+  // Audit CH-13 (C18): the hairline inset by the row's 12 pt sides.
+  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.md },
   label: { flex: 1 },
   pressed: { backgroundColor: colors.rowHover },
+  // Audit CH-13 (C18 fila): gap 10, padding 6/12, at least 48 pt.
   row: {
     alignItems: "center",
     flexDirection: "row",
-    gap: spacing.md,
-    minHeight: 64,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.mdLg,
+    gap: spacing.smLg,
+    minHeight: 48,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.smd,
   },
 });
