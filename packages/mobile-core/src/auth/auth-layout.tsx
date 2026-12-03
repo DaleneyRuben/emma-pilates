@@ -1,5 +1,7 @@
 import type { PropsWithChildren, ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
+
+import logo from "../../assets/emma-logo.png";
 
 import { FooterPanel, footerEdges, footerScreen } from "../ui/footer-panel";
 import { FormScrollView } from "../ui/form-scroll-view";
@@ -33,6 +35,24 @@ export function BrandHeader({ teamAccess = false }: { teamAccess?: boolean }) {
   );
 }
 
+// The logo is 1312 × 565 (the owner's file), as on the sign-in.
+const logoAspect = 565 / 1312;
+const brandLogoWidth = 132;
+
+/** Redesign C21, C26: the client's link pages open with the logo, small and at the start. */
+function BrandLogo() {
+  return (
+    <Image
+      accessibilityLabel="Emma Pilates Studio"
+      accessibilityRole="image"
+      accessible
+      resizeMode="contain"
+      source={logo}
+      style={styles.brandLogo}
+    />
+  );
+}
+
 /**
  * A pre-session page (Rosa Emma): the 200 band with the wordmark, the way back
  * or the outcome, then the page's white card. `actions` sit under the card on
@@ -45,6 +65,7 @@ export function AuthenticationScreen({
   bare = false,
   brand = true,
   children,
+  decoration,
   eyebrow,
   footer,
   revealEndWithKeyboard = false,
@@ -62,6 +83,8 @@ export function AuthenticationScreen({
   bare?: boolean;
   /** «Revisa tu correo» and its siblings draw no wordmark. */
   brand?: boolean;
+  /** Overrides the kit's `deco` rule, for a board that draws no branch (C26b–e). */
+  decoration?: "none" | "rama";
   /** A small uppercase line over the title, such as «Activar cuenta». */
   eyebrow?: string;
   /** A fixed white panel at the bottom, such as «Crear cuenta». */
@@ -109,7 +132,10 @@ export function AuthenticationScreen({
     <Screen
       // Kit `deco` (audit row 19): the branch only on a page with no way back,
       // no brand and a short title; a form or a pushed page leaves it out.
-      decoration={topBar === undefined && !brand && (title?.length ?? 0) <= 18 ? "rama" : "none"}
+      decoration={
+        decoration ??
+        (topBar === undefined && !brand && (title?.length ?? 0) <= 18 ? "rama" : "none")
+      }
       edges={footer === undefined ? undefined : footerEdges}
       style={[styles.screen, footer !== undefined && footerScreen]}
     >
@@ -123,7 +149,8 @@ export function AuthenticationScreen({
         {topBar === undefined ? (
           <ScreenHeader>
             <View style={styles.bandBody}>
-              {brand ? <BrandHeader teamAccess={teamAccess} /> : null}
+              {brand && staff ? <BrandHeader teamAccess={teamAccess} /> : null}
+              {brand && !staff ? <BrandLogo /> : null}
               {!brand && teamAccess ? <TeamAccessBadge /> : null}
               {/* Audit (C01c, C21b, C26e): the outcome's title alone on the band, left. */}
               {outcomeOnBand ? <Text variant="titulo-pagina">{title}</Text> : null}
@@ -199,6 +226,15 @@ const styles = StyleSheet.create({
   brand: {
     alignItems: "center",
     gap: spacing.md,
+  },
+  // C21: `width:132px;align-self:flex-start;margin:-6px 0 2px -6px`.
+  brandLogo: {
+    alignSelf: "flex-start",
+    height: Math.round(brandLogoWidth * logoAspect),
+    marginBottom: 2,
+    marginLeft: -6,
+    marginTop: -6,
+    width: brandLogoWidth,
   },
   cardActions: { alignSelf: "stretch", gap: spacing.md },
   // A phone-width column, centred on a tablet instead of stretched.

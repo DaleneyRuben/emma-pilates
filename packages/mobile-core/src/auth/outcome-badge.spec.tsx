@@ -133,6 +133,9 @@ describe("The outcome badge (MOB-035)", () => {
 
     await screen.findByText(title);
     expectResult(screen, icon, title);
-    expect(screen.getByText("Emma Pilates Studio")).toBeOnTheScreen();
+    // C26: only the change draws the logo; C26b–e draw no brand.
+    expect(screen.queryAllByRole("image", { name: "Emma Pilates Studio" })).toHaveLength(
+      status === "changed" ? 1 : 0,
+    );
   });
 });
