@@ -72,6 +72,7 @@ export function useNotificationRemoval({
     toast:
       last === null ? null : (
         <UndoToast
+          icon="trash"
           key={last}
           onAction={undo}
           onExpire={() => setLast(null)}

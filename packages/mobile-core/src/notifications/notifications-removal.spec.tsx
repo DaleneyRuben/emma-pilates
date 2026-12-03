@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 
 import { clearMobileQueryCache, MobileQueryProvider } from "../query/provider";
 import { NotificationsScreen } from "./notifications-screen";
@@ -79,6 +79,12 @@ describe("NotificationsScreen removal", () => {
     expect(screen.getByText("Nuevas · 1")).toBeOnTheScreen();
     expect(screen.getByText("Notificación borrada")).toBeOnTheScreen();
     expect(calls).toEqual(["DELETE /api/v1/notifications/n1"]);
+    // C19d: the brief notice leads with the trash, not a check.
+    expect(
+      within(screen.getByTestId("undo-toast")).getByTestId("glyph-trash", {
+        includeHiddenElements: true,
+      }),
+    ).toBeTruthy();
 
     await fireEvent.press(screen.getByRole("button", { name: "Deshacer" }));
 
