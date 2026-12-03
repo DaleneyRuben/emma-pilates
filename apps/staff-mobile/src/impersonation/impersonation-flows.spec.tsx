@@ -171,6 +171,31 @@ describe("Administrator impersonation in the Staff app (FUT-001)", () => {
     expect(screen.queryByText("Viendo como Diego Rojas")).not.toBeOnTheScreen();
   });
 
+  it("draws a failed start as the ruled kit aviso with ink words (E-D23b)", async () => {
+    const calls: { method: string; path: string; body?: unknown }[] = [];
+    const runtime = createStaffRuntime(
+      routeFetcher({
+        ...routes(() => administrator, calls),
+        "POST /api/v1/impersonations": () => jsonResponse({ code: "boom", status: 500 }, 500),
+      }),
+      "administrator",
+    );
+    const screen = await render(<App runtime={runtime} />);
+    await waitFor(() => expect(screen.getByTestId("tab-profile")).toBeOnTheScreen(), {
+      timeout: 10_000,
+    });
+    await fireEvent.press(screen.getByTestId("tab-profile"));
+    await fireEvent.press(await screen.findByRole("button", { name: "Ver la app como…" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Diego Rojas" }));
+    await fireEvent.press(screen.getByTestId("view-as-confirm"));
+
+    expect(
+      await screen.findByText(
+        "No pudimos empezar a ver la app como esa persona. Inténtalo de nuevo.",
+      ),
+    ).toHaveStyle({ color: "#93615D", fontSize: 15 });
+  });
+
   it("returns to her home on its own when the 30 minutes run out", async () => {
     const calls: { method: string; path: string }[] = [];
     const runtime = createStaffRuntime(
