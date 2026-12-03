@@ -75,6 +75,14 @@ describe("Client My Bookings", () => {
     expect(later.getByRole("button", { name: "Salir de la lista de espera" })).toBeOnTheScreen();
     expect(later.getByTestId("booking-reschedule-booking-soon-2")).toBeOnTheScreen();
     expect(later.getAllByText(/ · faltan menos de 2 h 30$/)).toHaveLength(1);
+    // Audit CD-13 (C05i): a following booking today says «Hoy», not its date.
+    const civil = boliviaCivilDate(new Date(alsoSoon.startsAt));
+    const day = civil === boliviaCivilDate(new Date()) ? "Hoy" : formatListDate(civil);
+    expect(
+      within(later.getByTestId("booking-row-booking-soon-2")).getByText(
+        `${day} · ${formatStartTime(alsoSoon.startsAt)}`,
+      ),
+    ).toBeOnTheScreen();
     // The waitlist place opens nothing: no chevron and no button of its own.
     expect(within(later.getByTestId("booking-row-entry-1")).queryByTestId("chevron")).toBeNull();
     expect(later.getByTestId("booking-row-entry-1").props.accessibilityRole).toBeUndefined();

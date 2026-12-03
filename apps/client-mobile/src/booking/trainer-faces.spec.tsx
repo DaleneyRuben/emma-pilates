@@ -1,5 +1,6 @@
 import type { UpcomingBookingDto } from "@pilates/api-contracts";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { boliviaCivilDate } from "@pilates/mobile-core";
 import { cleanup, render } from "@testing-library/react-native";
 import type { ReactElement } from "react";
 
@@ -60,6 +61,7 @@ const bookingRow = (item: UpcomingBookingDto) => (
     onLeave={jest.fn()}
     onOpen={jest.fn()}
     onReschedule={jest.fn()}
+    today={boliviaCivilDate(new Date())}
   />
 );
 

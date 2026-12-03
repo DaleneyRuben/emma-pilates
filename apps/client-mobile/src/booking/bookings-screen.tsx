@@ -233,6 +233,7 @@ export function BookingsScreen({
               onLeave={() => setLeaving(item)}
               onOpen={() => navigation.navigate("SessionDetail", { sessionId: item.sessionId })}
               onReschedule={() => navigation.navigate("Reschedule", { booking: item })}
+              today={today}
             />
           ))}
         </ClassList>
