@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
     minWidth: 24,
     paddingHorizontal: spacing.sm,
   },
-  // Walkthrough n.º 16 (E-F01): the Client's 36 pt disc on 50.
+  // Walkthrough n.º 16 (E-F01): the 40 pt disc on rosa 100.
   disc: {
     alignItems: "center",
     backgroundColor: rosa[100],
@@ -99,13 +99,14 @@ const styles = StyleSheet.create({
   // E-F01: the row's label takes the room; its value keeps to 60 percent.
   label: { flex: 1 },
   pressed: { opacity: 0.7 },
+  // Audit SE-01 (E-F01 fila): gap 10, padding 5/12, at least 48 pt.
   row: {
     alignItems: "center",
     flexDirection: "row",
-    gap: spacing.md,
-    minHeight: 64,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.mdLg,
+    gap: spacing.smLg,
+    minHeight: 48,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 5,
   },
   value: { flexShrink: 1, maxWidth: "60%" },
 });

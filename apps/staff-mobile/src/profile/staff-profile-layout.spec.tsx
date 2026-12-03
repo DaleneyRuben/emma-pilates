@@ -98,6 +98,13 @@ describe("Staff Perfil layout", () => {
     const discs = screen.getAllByTestId("profile-row-disc");
     expect(discs.length).toBeGreaterThan(5);
     expect(discs[0]).toHaveStyle({ backgroundColor: "#F9E7DF", borderRadius: 20, height: 40 });
+    // Audit SE-01 (E-F01 fila): gap 10, padding 5/12, at least 48 pt.
+    expect(screen.getByRole("button", { name: "Preguntas frecuentes" })).toHaveStyle({
+      gap: 10,
+      minHeight: 48,
+      paddingHorizontal: 12,
+      paddingVertical: 5,
+    });
   });
 
   // Follow-up 292 (E-F01, E-F23, E-F28): «Cerrar sesión» is a Destructivo
