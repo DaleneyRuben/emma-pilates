@@ -55,9 +55,11 @@ export function PaymentDone({
       <BackBar onBack={onBack} />
       <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
         <StateScreen
+          discSize={56}
           icon="check"
-          layout="card"
+          layout="result"
           note={note}
+          testID="payment-done-result"
           title={cash ? "¡Pago registrado!" : "Comprobante enviado"}
         />
         <RowCard>

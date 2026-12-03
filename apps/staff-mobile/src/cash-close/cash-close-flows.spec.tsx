@@ -99,6 +99,13 @@ describe("Cerrar caja (S25)", () => {
     await waitFor(() => {
       expect(screen.getByLabelText("Caja cerrada")).toBeOnTheScreen();
     });
+    // Board E-S07: the check on a 56 pt rosa 100 disc inside the white resultado card.
+    expect(screen.getByTestId("cash-close-result")).toHaveStyle({ backgroundColor: "#FFFBFB", borderRadius: 20 });
+    expect(
+      within(screen.getByTestId("cash-close-result")).getByTestId("state-screen-disc", {
+        includeHiddenElements: true,
+      }),
+    ).toHaveStyle({ backgroundColor: "#F9E7DF", height: 56, width: 56 });
     expect(posted).toEqual([
       {
         body: { branchId: "branch-centro", countedCentavos: 51_000, note: "Faltó cambio" },

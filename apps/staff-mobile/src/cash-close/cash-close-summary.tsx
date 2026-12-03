@@ -38,8 +38,10 @@ export function CashCloseSummary({
       {lead}
       <View accessibilityLabel="Caja cerrada">
         <StateScreen
+          discSize={56}
           icon="check"
-          layout="card"
+          layout="result"
+          testID="cash-close-result"
           note={`La cerró ${close.closedByName} a las ${clockTime(close.closedAt)}.`}
           title="Caja cerrada"
         />

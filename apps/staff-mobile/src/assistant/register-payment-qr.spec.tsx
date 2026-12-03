@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, waitFor } from "@testing-library/react-native";
+import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import { jsonResponse } from "../test-support";
@@ -63,6 +63,13 @@ describe("Registrar pago by QR (S10)", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar Bs 560 por QR" }));
     await waitFor(() => expect(screen.getByText("Comprobante enviado")).toBeOnTheScreen());
+    // Board E-P07: the check on a 56 pt rosa 100 disc inside the white resultado card.
+    expect(screen.getByTestId("payment-done-result")).toHaveStyle({ backgroundColor: "#FFFBFB", borderRadius: 20 });
+    expect(
+      within(screen.getByTestId("payment-done-result")).getByTestId("state-screen-disc", {
+        includeHiddenElements: true,
+      }),
+    ).toHaveStyle({ backgroundColor: "#F9E7DF", height: 56, width: 56 });
     expect(sent).toHaveBeenCalledWith(
       expect.objectContaining({
         planId: "plan-8",
