@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { boliviaCivilDate, civilDateRange, clearMobileQueryCache } from "@pilates/mobile-core";
 
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -343,6 +343,20 @@ describe("Administrator payments and Session cancellation", () => {
     await waitFor(() => {
       expect(cancelled).toHaveBeenCalled();
       expect(screen.getByText("Clase cancelada")).toBeOnTheScreen();
+    });
+    // Board E-D15: the white resultado card with the check on a 56 pt rosa 100 disc.
+    expect(screen.getByTestId("cancel-session-done")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderRadius: 20,
+    });
+    expect(
+      within(screen.getByTestId("cancel-session-done")).getByTestId("state-screen-disc", {
+        includeHiddenElements: true,
+      }),
+    ).toHaveStyle({
+      backgroundColor: "#F9E7DF",
+      height: 56,
+      width: 56,
     });
     expect(
       screen.getByText("Avisamos a las 6 clientas y cada una recuperó su clase."),

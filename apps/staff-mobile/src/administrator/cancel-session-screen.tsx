@@ -93,8 +93,9 @@ export function CancelSessionScreen({
         <BackBar onBack={() => navigation.goBack()} />
         <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
           <StateScreen
+            discSize={56}
             icon="check"
-            layout="card"
+            layout="result"
             note={
               affected === 0
                 ? "La clase no tenía reservas."
@@ -102,6 +103,7 @@ export function CancelSessionScreen({
                   ? "Avisamos a la clienta y recuperó su clase."
                   : `Avisamos a las ${affected} clientas y cada una recuperó su clase.`
             }
+            testID="cancel-session-done"
             title="Clase cancelada"
           />
           <RowCard>
