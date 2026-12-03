@@ -59,6 +59,7 @@ function useBandBleed() {
  */
 export function ScreenHeader({
   action,
+  actionBesideTitle = false,
   backLabel,
   children,
   eyebrow,
@@ -73,6 +74,8 @@ export function ScreenHeader({
 }: {
   /** A control at the end of the back button's row, such as «Marcar leídas». */
   action?: ReactNode;
+  /** On a tablet, the action at the end of the title's line even under a back control (19T). */
+  actionBesideTitle?: boolean;
   /** The previous screen's name, written beside the back disc («Perfil»). */
   backLabel?: string;
   /** More of the band under the title: a branch picker, tabs, a day strip. */
@@ -105,7 +108,10 @@ export function ScreenHeader({
   // Follow-up 289: a tablet's root screen keeps its action (the filters of
   // Reservar) at the end of the title's row; the back row is the same everywhere.
   const actionInTitle =
-    wide && onBack === undefined && action !== undefined && eyebrow === undefined;
+    wide &&
+    (onBack === undefined || actionBesideTitle) &&
+    action !== undefined &&
+    eyebrow === undefined;
   const showRow =
     onBack !== undefined || (action !== undefined && eyebrow === undefined && !actionInTitle);
   const backButton =
@@ -131,7 +137,7 @@ export function ScreenHeader({
       {showRow ? (
         <View style={styles.row}>
           {backButton}
-          {action === undefined ? null : (
+          {action === undefined || actionInTitle ? null : (
             <View style={styles.action} testID={`${testID}-action`}>
               {action}
             </View>
@@ -153,7 +159,10 @@ export function ScreenHeader({
         </View>
       )}
       {title === undefined && titleAccessory === undefined ? null : (
-        <View style={styles.titleRow}>
+        <View
+          style={[styles.titleRow, actionInTitle && actionBesideTitle && styles.titleRowEnd]}
+          testID={`${testID}-title-row`}
+        >
           {title === undefined ? null : (
             <Text
               accessibilityLabel={titleLabel ?? title}
@@ -245,5 +254,6 @@ const styles = StyleSheet.create({
   row: { alignItems: "center", flexDirection: "row", minHeight: 44 },
   title: { flex: 1 },
   titleRow: { alignItems: "center", flexDirection: "row", gap: spacing.md },
+  titleRowEnd: { alignItems: "flex-end" },
   wideBand: { paddingHorizontal: tabletPageMargin },
 });

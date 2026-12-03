@@ -116,6 +116,8 @@ export function NotificationsScreen({
   const header = (action?: ReactNode) => (
     <ScreenTopBar
       action={action}
+      // 19T: on a tablet «Marcar leídas» sits at the end of the title's line.
+      actionBesideTitle
       backLabel={backLabel}
       fullBleed
       onBack={onBack}
