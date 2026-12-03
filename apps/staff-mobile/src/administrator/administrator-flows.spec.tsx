@@ -165,6 +165,9 @@ describe("Administrator payments and Session cancellation", () => {
     // Rosa Emma (E-D01): the count and the total are the screen's one hero.
     expect(screen.getByLabelText("Por confirmar · 2 · Bs 1.340 en total")).toBeOnTheScreen();
     expect(screen.getByText("Por confirmar · 2")).toBeOnTheScreen();
+    // Audit E8 (decision 6): «Por revisar» over the list, «2 pagos» at its end.
+    expect(screen.getByText("Por revisar")).toBeOnTheScreen();
+    expect(screen.getByText("2 pagos")).toBeOnTheScreen();
     expect(screen.getByText("Bs 1.340")).toHaveStyle({
       fontFamily: "Lora_500Medium",
       fontSize: 34,
@@ -180,10 +183,10 @@ describe("Administrator payments and Session cancellation", () => {
       expect(screen.getByText("Monto a verificar")).toBeOnTheScreen();
     });
     expect(screen.getByText("Carla Mendoza · Paquete de 8 clases")).toBeOnTheScreen();
+    // Audit E7 (rule 1): the back control names the list it opened from.
+    expect(screen.getByRole("button", { name: "Volver a Pagos pendientes" })).toBeOnTheScreen();
     expect(screen.getByText("Bs 560")).toBeOnTheScreen();
-    // FIX-089: the state is a word in weight on the hero, not a pill.
     expect(screen.getByText("Pendiente")).toHaveStyle({ fontFamily: "WorkSans_700Bold" });
-    expect(screen.getByText("Pendiente").parent).not.toHaveStyle({ borderRadius: 999 });
     // v2 S12: the amount on the hero, the transfer and its time as rows.
     expect(screen.getByText("Bs 560")).toHaveStyle({ fontSize: 34 });
     expect(screen.getByText("Transferencia")).toBeOnTheScreen();

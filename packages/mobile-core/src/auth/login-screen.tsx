@@ -149,7 +149,7 @@ export function LoginScreen({
   });
 
   return (
-    <Screen edges={sheetEdges} style={styles.screen}>
+    <Screen decoration="rama" edges={sheetEdges} style={styles.screen}>
       {/* White under the foot of the sheet, so dragging the form up past its
           end never shows the ground beneath it (lower than the sheet's top). */}
       <View pointerEvents="none" style={styles.underlay}>
@@ -235,6 +235,9 @@ export function LoginScreen({
                     />
                   )}
                 />
+                {/* Board C01 (audit row 34): a 2 pt spacer, so the button stands
+                    a full 30 pt under the fields, twice the sheet's gap. */}
+                <View style={styles.beforeSubmit} testID="login-before-submit" />
                 <PrimaryButton
                   busy={isSubmitting}
                   disabled={retryAfterSeconds > 0}
@@ -250,7 +253,7 @@ export function LoginScreen({
                   />
                 )}
                 {onRegister === undefined ? null : (
-                  <View style={styles.register}>
+                  <View style={styles.register} testID="login-register">
                     <FooterPrompt
                       action="Regístrate"
                       onPress={onRegister}
@@ -300,10 +303,12 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.mdLg,
   },
   noticeText: { flex: 1 },
+  beforeSubmit: { height: 2 },
+  // Board C01: a rosa 100 hairline 4 pt above «¿No tienes una cuenta?».
   register: {
     borderTopColor: colors.divider,
     borderTopWidth: 1,
-    paddingTop: spacing.md,
+    paddingTop: spacing.xs,
   },
   screen: { backgroundColor: colors.background, padding: 0 },
   // A phone-width sheet, centred on a tablet instead of stretched.

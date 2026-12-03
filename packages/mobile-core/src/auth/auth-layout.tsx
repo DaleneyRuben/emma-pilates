@@ -106,6 +106,9 @@ export function AuthenticationScreen({
 
   return (
     <Screen
+      // Kit `deco` (audit row 19): the branch only on a page with no way back,
+      // no brand and a short title; a form or a pushed page leaves it out.
+      decoration={topBar === undefined && !brand && (title?.length ?? 0) <= 18 ? "rama" : "none"}
       edges={footer === undefined ? undefined : footerEdges}
       style={[styles.screen, footer !== undefined && footerScreen]}
     >
@@ -134,12 +137,6 @@ export function AuthenticationScreen({
             {teamAccess ? <TeamAccessBadge start /> : null}
           </ScreenHeader>
         )}
-        {outcomeOnScreen ? (
-          <View style={styles.outcome}>
-            <OutcomeDisc {...badge} surface="band" />
-            {outcomeTitle}
-          </View>
-        ) : null}
         <View
           // Redesign C01b, C20: a client form's fields stand on the ground; an
           // outcome page and the staff pages (redrawn in PR 5) keep their card.
@@ -152,6 +149,10 @@ export function AuthenticationScreen({
           testID={bare ? "authentication-bare" : "authentication-panel"}
         >
           {outcomeInCard ? <OutcomeDisc {...badge} surface="card" /> : null}
+          {/* Audit (C20b, kit `resultado`): under its titled bar the outcome is a
+              left-aligned card, the disc first and its title in titulo-bloque. */}
+          {outcomeOnScreen ? <OutcomeDisc {...badge} surface="result" /> : null}
+          {outcomeOnScreen ? <Text variant="titulo-bloque">{title}</Text> : null}
           {outcomeInCard ? outcomeTitle : null}
           {eyebrow === undefined ? null : <Text variant="etiqueta">{eyebrow}</Text>}
           {badge === undefined && title !== undefined ? (

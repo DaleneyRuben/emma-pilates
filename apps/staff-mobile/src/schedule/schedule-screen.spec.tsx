@@ -1,6 +1,8 @@
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
+import { Dimensions } from "react-native";
+
 import App from "../../App";
 import { assistant, assistantRoutes, from, session, until } from "../assistant/assistant-fixtures";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
@@ -47,6 +49,10 @@ describe("Horario (v2 HOR boards)", () => {
     expect(hero.getByText(/ · Reformer Pilates$/)).toHaveStyle({ color: "#FFFBFB" });
     expect(hero.getByText("6 de 12")).toBeOnTheScreen();
     expect(hero.getByTestId("schedule-session-session-1")).toBeOnTheScreen();
+    // Audit E31 (E-H01, rule 13): «Próxima» draws the class on its right.
+    expect(
+      hero.getByTestId("schedule-session-session-1-figure", { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
     expect(screen.queryByText("6 lugares libres")).toBeNull();
     expect(screen.queryByRole("button", { name: /Reformer Pilates/ })).not.toBeOnTheScreen();
 
@@ -249,5 +255,43 @@ describe("Horario (v2 HOR boards)", () => {
       "accessibilityLabel",
       expect.stringMatching(/, 50 min, 2 en espera, Próxima/),
     );
+  });
+
+  // Board E-H03 (`semanaCon`, audit E23): with Branches to pick, the Branch
+  // and the days share one white card; with one, the days stand on the ground.
+  it("sets the Branch and the days in one white card when there are several", async () => {
+    const several = {
+      ...coordinator,
+      branches: [
+        { id: "branch-centro", name: "Centro" },
+        { id: "branch-urubo", name: "Urubó" },
+      ],
+    };
+    const screen = await openSchedule("coordinator", several);
+
+    expect(screen.getByTestId("schedule-week")).toHaveStyle({ backgroundColor: "#FFFBFB" });
+    await cleanup();
+    clearMobileQueryCache();
+    const single = await openSchedule("coordinator", coordinator);
+    expect(single.getByTestId("schedule-week")).not.toHaveStyle({ backgroundColor: "#FFFBFB" });
+  });
+
+  // Audit E1 (decision 7, H01T): on a tablet the chosen class stands beside the
+  // day: how full it is, who gives it, where and when; every class is a row.
+  it("shows the first class beside the day on a tablet", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
+    const screen = await openSchedule("assistant", assistant);
+
+    const detail = within(screen.getByTestId("list-detail-detail"));
+    expect(detail.getByTestId("capacity-summary")).toBeOnTheScreen();
+    expect(detail.getByText(session.trainerName)).toBeOnTheScreen();
+    expect(detail.getByText("Sucursal Centro")).toBeOnTheScreen();
+    expect(screen.queryByTestId("next-class-hero")).toBeNull();
+    expect(screen.getByTestId("schedule-session-session-1")).toHaveStyle({
+      backgroundColor: "#93615D",
+    });
+    jest.restoreAllMocks();
   });
 });

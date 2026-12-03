@@ -80,7 +80,9 @@ describe("NextClassHero attendees", () => {
 });
 
 describe("ClassRow in a ClassList", () => {
-  it("puts the type bar, the time in Lora, the class and branch, and the places at the end", async () => {
+  // Audit E30 (kit `row` with its type): the thumbnail, the hour in
+  // titulo-lista, the class, the quiet line and the places at the end.
+  it("puts the class's thumbnail, the hour, the class and branch, and the places at the end", async () => {
     const screen = await render(
       <ClassList>
         <ClassRow detail="Achumani" places="1 de 8" time="16:00" title="Reformer" />
@@ -92,12 +94,32 @@ describe("ClassRow in a ClassList", () => {
       backgroundColor: "#FFFBFB",
       borderRadius: 20,
     });
-    const bars = screen.getAllByTestId("type-bar");
-    expect(bars[0]).toHaveStyle({ backgroundColor: "#93615D", width: 5 });
-    expect(bars[1]).toHaveStyle({ backgroundColor: "#DAB9AB" });
-    expect(screen.getByText("16:00")).toHaveStyle({ fontFamily: "Lora_500Medium", fontSize: 24 });
-    expect(screen.getByText("1 de 8")).toHaveStyle({ fontFamily: "WorkSans_700Bold" });
+    expect(screen.getAllByTestId("class-thumb")).toHaveLength(2);
+    expect(screen.queryByTestId("type-bar")).toBeNull();
+    expect(screen.getByText("16:00")).toHaveStyle({ fontFamily: "Lora_500Medium", fontSize: 18 });
+    expect(screen.getByText("Reformer")).toHaveStyle({ fontFamily: "WorkSans_600SemiBold" });
+    expect(screen.getByText("1 de 8")).toHaveStyle({ fontFamily: "WorkSans_600SemiBold" });
     expect(screen.getAllByTestId("class-list-divider")).toHaveLength(1);
+  });
+
+  // Audit E11 (rule 32): the chosen row is filled rosa profundo, its words white.
+  it("fills the chosen row in 600 with white words", async () => {
+    const screen = await render(
+      <ClassRow
+        onPress={jest.fn()}
+        places="1 de 8"
+        selected
+        testID="row"
+        time="16:00"
+        title="Reformer"
+      />,
+    );
+
+    expect(screen.getByTestId("row")).toHaveStyle({ backgroundColor: "#93615D" });
+    expect(screen.getByText("Reformer")).toHaveStyle({ color: "#FFFBFB" });
+    expect(screen.getByText("1 de 8")).toHaveStyle({ color: "#FFFBFB" });
+    // Its panel already shows it: no chevron (H01T).
+    expect(screen.queryByTestId("chevron", { includeHiddenElements: true })).toBeNull();
   });
 
   it("is one button for a screen reader when it opens something", async () => {

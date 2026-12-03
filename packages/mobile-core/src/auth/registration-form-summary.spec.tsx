@@ -98,10 +98,10 @@ describe("Registration form summary", () => {
       backgroundColor: "#93615D",
       minHeight: 38,
     });
-    // Follow-up 285: a chip is compacto, chosen or not; only ground and tone change.
+    // Audit row 21 (kit `chips`): a chip is pastilla, chosen or not; only ground and tone change.
     expect(screen.getByText("Instagram")).toHaveStyle({
       color: "#FFFBFB",
-      fontFamily: "WorkSans_400Regular",
+      fontFamily: "WorkSans_700Bold",
     });
     expect(screen.getByRole("radio", { name: "TikTok" })).toHaveStyle({
       backgroundColor: "#FFFBFB",

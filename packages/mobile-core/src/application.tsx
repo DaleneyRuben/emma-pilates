@@ -3,7 +3,7 @@ import { randomUUID } from "expo-crypto";
 import { useFonts } from "expo-font";
 import { StatusBar } from "expo-status-bar";
 import { initialWindowMetrics, SafeAreaProvider } from "react-native-safe-area-context";
-import { type ComponentType, useCallback, useMemo } from "react";
+import { type ComponentType, useCallback, useMemo, useState } from "react";
 
 import { createAuthenticationApi, type AuthenticationApi } from "./auth/authentication-api";
 import { createBiometricKeyApi } from "./auth/biometric-key-api";
@@ -36,7 +36,10 @@ import { clearPersistedAccountCache } from "./query/persistence";
 import { clearMobileQueryCache, MobileQueryProvider } from "./query/provider";
 import { fontAssets } from "./ui/fonts";
 import { useReleaseLaunchSplash } from "./ui/launch-splash";
+import { LoadingState } from "./ui/loading-state";
+import { QueryFailure } from "./ui/query-failure";
 import { RenderErrorBoundary } from "./ui/render-error-boundary";
+import { Screen } from "./ui/screen";
 
 export type MobileRuntime = {
   allowedLinkHosts: readonly string[];
@@ -180,12 +183,14 @@ function IdentityNavigation({
     platform: pushPlatform,
     signedIn:
       identity.status === "restoring" ||
+      identity.status === "unreachable" ||
       identity.session !== null ||
       identity.sessionBehindLock === true,
   });
   // The fonts are loaded by now; once the session check has answered, the
   // first screen (Login or the saved session's) is drawn under the splash.
   useReleaseLaunchSplash(identity.status !== "restoring");
+  const [retried, setRetried] = useState(false);
   const handleLogin = useCallback(
     async (values: LoginValues) => {
       const result = await login(values);
@@ -201,7 +206,26 @@ function IdentityNavigation({
   );
 
   if (identity.status === "restoring") {
-    return null;
+    // The splash is gone after «Reintentar»: say we are connecting meanwhile.
+    return retried ? (
+      <Screen>
+        <LoadingState label="Conectando con el estudio" />
+      </Screen>
+    ) : null;
+  }
+  if (identity.status === "unreachable") {
+    // Audit rows 35–36: the saved session is kept; say so and ask again.
+    return (
+      <Screen>
+        <QueryFailure
+          label="No pudimos conectarnos. Revisa tu conexión e inténtalo de nuevo."
+          onRetry={() => {
+            setRetried(true);
+            identity.retryRestore();
+          }}
+        />
+      </Screen>
+    );
   }
 
   return (

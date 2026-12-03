@@ -1,94 +1,21 @@
-import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
-import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
+import { clearMobileQueryCache, rosa } from "@pilates/mobile-core";
 
-import App from "../../App";
-import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
+import { jsonResponse } from "../test-support";
 import { boliviaCivilDate, civilDateRange } from "@pilates/mobile-core";
 
+import {
+  at,
+  baseRoutes,
+  cancellable,
+  facts,
+  hour,
+  insideWindow,
+  openMyBookings,
+  waitlisted,
+} from "./my-bookings-fixtures";
+
 jest.setTimeout(20_000);
-
-const profile = {
-  id: "client-1",
-  name: "Lucía Fernández",
-  email: "lucia@example.com",
-  phone: null,
-  referralCode: "REF-LUCIA",
-};
-
-const active = {
-  status: "active",
-  subscription: {
-    id: "subscription-1",
-    planName: "Paquete de 8 clases",
-    originalClassAllowance: 8,
-    remainingClassAllowance: 5,
-    startsOn: "2026-09-11",
-    endsOn: "2026-10-11",
-  },
-};
-
-const hour = 60 * 60 * 1_000;
-const at = (offsetMs: number) => new Date(Date.now() + offsetMs);
-const facts = (startsAt: Date) => ({
-  startsAt: startsAt.toISOString(),
-  endsAt: new Date(startsAt.getTime() + 50 * 60 * 1_000).toISOString(),
-});
-
-const cancellable = {
-  kind: "booking",
-  bookingId: "booking-far",
-  sessionId: "session-far",
-  classTypeName: "Reformer Pilates",
-  trainerName: "Emma Vargas",
-  branchName: "Centro",
-  ...facts(at(26 * hour)),
-};
-const insideWindow = {
-  kind: "booking",
-  bookingId: "booking-soon",
-  sessionId: "session-soon",
-  classTypeName: "Mat Pilates",
-  trainerName: "Daniela Ortiz",
-  branchName: "Urubó",
-  ...facts(at(1 * hour)),
-};
-const waitlisted = {
-  kind: "waitlist",
-  waitlistEntryId: "entry-1",
-  sessionId: "session-wait",
-  classTypeName: "Pilates Prenatal",
-  trainerName: "Andrea Suárez",
-  branchName: "Equipetrol",
-  ...facts(at(30 * hour)),
-};
-
-function baseRoutes(upcoming: () => unknown[]) {
-  return {
-    "/api/v1/clients/current": () => jsonResponse(profile),
-    "/api/v1/clients/current/subscription": () => jsonResponse(active),
-    "/api/v1/bookings": () => jsonResponse(upcoming()),
-  };
-}
-
-async function openMyBookings(routes: Parameters<typeof routeFetcher>[0]) {
-  const screen = await render(<App runtime={createClientRuntime(routeFetcher(routes))} />);
-
-  await waitFor(
-    () => {
-      expect(screen.getByRole("tab", { name: /^Mis reservas$/ })).toBeOnTheScreen();
-    },
-    { timeout: 10_000 },
-  );
-  await fireEvent.press(screen.getByRole("tab", { name: /^Mis reservas$/ }));
-  await waitFor(
-    () => {
-      expect(screen.getByRole("header", { name: "Mis reservas" })).toBeOnTheScreen();
-    },
-    { timeout: 5_000 },
-  );
-
-  return screen;
-}
 
 describe("Client My Bookings", () => {
   afterEach(async () => {
@@ -181,6 +108,10 @@ describe("Client My Bookings", () => {
       expect(screen.getByText("Aún no tienes reservas")).toBeOnTheScreen();
     });
     expect(screen.getByText("Cuando reserves una clase, aparecerá aquí.")).toBeOnTheScreen();
+    // Audit (C05e): the board's side drawing, not a small icon.
+    expect(
+      screen.getAllByTestId(/-illustration$/, { includeHiddenElements: true }),
+    ).not.toHaveLength(0);
     await fireEvent.press(screen.getByRole("button", { name: "Reservar una clase" }));
 
     // FIX-090: the screen's title is its tab's label.
@@ -209,8 +140,12 @@ describe("Client My Bookings", () => {
     await waitFor(() => {
       expect(screen.getByText("¿Cancelar esta reserva?")).toBeOnTheScreen();
     });
-    // C05c: the sheet's facts are icon rows.
+    // C05c (audit row 24): the sheet's facts are rows with icon discs, no card.
     expect(screen.getByText("La clase vuelve a tu plan")).toBeOnTheScreen();
+    expect(screen.getByTestId("cancel-facts")).not.toHaveStyle({ backgroundColor: "#FFFBFB" });
+    const discs = screen.getAllByTestId("cancel-fact-disc");
+    expect(discs).toHaveLength(2);
+    expect(discs[0]).toHaveStyle({ backgroundColor: rosa[100], height: 40, width: 40 });
     await fireEvent.press(screen.getByRole("button", { name: "Sí, cancelar reserva" }));
 
     await waitFor(() => {

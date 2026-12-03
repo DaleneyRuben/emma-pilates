@@ -19,6 +19,7 @@ import { linesByDay, type UndatedPayLine } from "./pay-line-days";
 import { payPeriodHeading } from "./pay-period-heading";
 import { StatementGate } from "./statement-gate";
 import { useOwnPay } from "./use-own-pay";
+import { usePreviousScreenLabel } from "../ui/previous-screen-label";
 
 export type PayGroupParams = { statementId: string; group: PayGroupKey };
 
@@ -53,6 +54,8 @@ function UndatedRows({ lines }: { lines: UndatedPayLine[] }) {
 // count and sum over its class rows (hour, type, Branch and amount).
 export function PayGroupScreen({ route }: { route: { params: PayGroupParams } }) {
   const navigation = useNavigation();
+  // Audit E7 (rule 1): «‹ Mis pagos» or «‹ Liquidación», the screen under it.
+  const backLabel = usePreviousScreenLabel();
   const tablet = useIsTablet();
   const pay = useOwnPay();
   const back = <BackBar back="Liquidación" onBack={() => navigation.goBack()} />;
@@ -69,6 +72,7 @@ export function PayGroupScreen({ route }: { route: { params: PayGroupParams } })
             <View style={styles.body} testID="pay-group">
               <ScreenHeader
                 eyebrow={payPeriodHeading(statement).heading}
+                backLabel={backLabel}
                 onBack={() => navigation.goBack()}
                 subtitle={group === undefined ? undefined : groupSummary(group)}
                 title={group?.label ?? "Sin líneas"}

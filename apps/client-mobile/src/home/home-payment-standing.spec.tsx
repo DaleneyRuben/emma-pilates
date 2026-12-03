@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
@@ -87,6 +87,13 @@ describe("Client Home with a payment in review or rejected", () => {
       },
     });
 
+    // Board C02d (audit row 15): the solid action leads with the upload icon.
+    expect(
+      within(screen.getByRole("button", { name: "Subir otro comprobante" })).getByTestId(
+        "button-icon-upload",
+        { includeHiddenElements: true },
+      ),
+    ).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Subir otro comprobante" }));
 
     await waitFor(() => {

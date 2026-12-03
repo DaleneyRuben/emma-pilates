@@ -9,17 +9,20 @@ import { colors, radii, spacing } from "./tokens";
  * words in `compacto` on a white strip, never the shape or shadow of a button.
  */
 export function NoticeRow({
+  bordered = false,
   danger = false,
   message,
   testID,
 }: {
+  /** Kit `aviso` (E-D05): a rosa 200 rule round the strip, the words centred on the glyph. */
+  bordered?: boolean;
   /** A refusal: the glyph and the words in Destructivo, announced as an alert. */
   danger?: boolean;
   message: string;
   testID?: string;
 }) {
   return (
-    <View style={styles.row} testID={testID}>
+    <View style={[styles.row, bordered && styles.bordered]} testID={testID}>
       <Glyph
         color={danger ? colors.destructivo : colors.error}
         name="alert"
@@ -39,6 +42,13 @@ export function NoticeRow({
 }
 
 const styles = StyleSheet.create({
+  bordered: {
+    alignItems: "center",
+    borderColor: colors.borderSoft,
+    borderWidth: 1,
+    paddingHorizontal: spacing.mdLg,
+    paddingVertical: spacing.md,
+  },
   message: { flex: 1 },
   row: {
     alignItems: "flex-start",

@@ -35,7 +35,7 @@ import { dayHeading } from "../ui/session-time";
 import { CenteredCard } from "./assistant-layout";
 import { CapacitySummary } from "./capacity-summary";
 import { AssistantApiError, createAssistantApi } from "./assistant-api";
-import { bookableClasses, canBookFor } from "./bookable-classes";
+import { canBookFor, classesLeftLabel } from "./bookable-classes";
 import { ClientBanner } from "./client-banner";
 import { useClientBookedSessionIds } from "./client-booked-sessions";
 import { useShowClientBookings } from "./show-client-bookings";
@@ -90,7 +90,7 @@ export function AssistantSessionDetailScreen({
   const firstName = clientName.trim().split(/\s+/)[0] ?? clientName;
   const left =
     overview.data?.status === 200
-      ? bookableClasses(overview.data.data.subscription.subscription)
+      ? classesLeftLabel(overview.data.data.subscription.subscription)
       : undefined;
   const back = <BackBar back="Reservar una clase" onBack={() => navigation.goBack()} />;
   const banner = (
@@ -98,11 +98,7 @@ export function AssistantSessionDetailScreen({
       action="Reservando para"
       clientName={clientName}
       clientPhoto={clientPhoto}
-      detail={
-        left === undefined
-          ? undefined
-          : `${left} ${left === 1 ? "clase disponible" : "clases disponibles"}`
-      }
+      detail={left}
     />
   );
 
@@ -272,9 +268,12 @@ export function AssistantSessionDetailScreen({
               )
             ) : hasAllowance ? (
               <>
-                <Text style={styles.note} variant="secundario">
-                  Se descuenta 1 clase de su plan. Le avisamos por notificación.
-                </Text>
+                {/* Audit E4 (E37): after a rejection only its notice speaks. */}
+                {message === null ? (
+                  <Text style={styles.note} variant="secundario">
+                    Se descuenta 1 clase de su plan. Le avisamos por notificación.
+                  </Text>
+                ) : null}
                 <PrimaryButton
                   busy={submitting}
                   label={`Reservar para ${firstName}`}

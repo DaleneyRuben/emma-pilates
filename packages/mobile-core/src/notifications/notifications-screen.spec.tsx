@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import type { ReactNode } from "react";
 import { Dimensions } from "react-native";
 
@@ -6,6 +6,7 @@ import { clearMobileQueryCache, MobileQueryProvider } from "../query/provider";
 import { NotificationsScreen, type NotificationsScreenProps } from "./notifications-screen";
 import { PushNotificationsContext } from "./push-notifications";
 import { WideScreens } from "../ui/tablet-layout";
+import { colors } from "../ui/tokens";
 
 const now = () => new Date("2026-09-22T15:00:00.000Z");
 
@@ -116,7 +117,18 @@ describe("NotificationsScreen", () => {
     expect(screen.getByText("Hace 2 horas")).toBeOnTheScreen();
     expect(screen.getByText("Ayer, 18:05")).toBeOnTheScreen();
     expect(screen.getByText("Hace 2 días")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Marcar leídas" })).toBeOnTheScreen();
+    // Audit row 12 (C19): a small outline pill with its check, not an underlined word.
+    expect(screen.getByRole("button", { name: "Marcar leídas" })).toHaveStyle({
+      backgroundColor: colors.card,
+      borderColor: colors.borderStrong,
+      borderWidth: 1,
+      minHeight: 44,
+    });
+    expect(
+      within(screen.getByTestId("notifications-mark-read")).getByTestId("glyph-check", {
+        includeHiddenElements: true,
+      }),
+    ).toBeOnTheScreen();
   });
 
   // FIX-082: notices written before the backend formatted its dates still

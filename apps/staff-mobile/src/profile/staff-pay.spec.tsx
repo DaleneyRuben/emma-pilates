@@ -1,6 +1,8 @@
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
+import { Dimensions } from "react-native";
+
 import App from "../../App";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
 import {
@@ -51,6 +53,11 @@ describe("Staff Mis pagos", () => {
     expect(october.getByText("Octubre 2026")).toBeOnTheScreen();
     expect(october.getByText("Pagado el dom 1 nov")).toBeOnTheScreen();
     expect(october.getByText("Bs 322")).toBeOnTheScreen();
+    // Board E-M01 (audit E26): each row starts with its state's disc, the
+    // clock while open and the check once paid.
+    expect(november.getByTestId("glyph-clock", { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(october.getByTestId("glyph-check", { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(october.getByTestId("pay-history-disc")).toHaveStyle({ backgroundColor: "#F9E7DF" });
     // The payment lives on its statement's row, not in a list of its own.
     expect(screen.queryByText("Pagos recibidos")).toBeNull();
     expect(screen.queryByText("Otros pagos")).toBeNull();
@@ -132,6 +139,8 @@ describe("Staff Mis pagos", () => {
 
     const detail = within(screen.getByTestId("pay-statement"));
     expect(detail.getByText("Liquidación")).toBeOnTheScreen();
+    // Audit E7 (walk of #437): the back control names «Mis pagos».
+    expect(screen.getByRole("button", { name: "Volver a Mis pagos" })).toBeOnTheScreen();
     expect(detail.getByText("Octubre 2026")).toBeOnTheScreen();
     // E2 B: the state is a line in the Palo de rosa block, never a pill.
     const total = within(detail.getByTestId("pay-statement-total"));
@@ -318,5 +327,26 @@ describe("Staff Mis pagos", () => {
       expect(screen.getByText(/^Administradora · /)).toBeOnTheScreen();
     });
     expect(screen.queryByRole("button", { name: "Historial de pagos" })).toBeNull();
+  });
+
+  // Audit E1 (decision 7, M01T/M06T): on a tablet the chosen statement stands
+  // beside Mis pagos instead of a 560 pt column with every row pushing.
+  it("shows the first statement beside the list on a tablet and switches on a tap", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
+    const screen = await openMyPay();
+
+    const detail = () => within(screen.getByTestId("list-detail-detail"));
+    await waitFor(() => expect(detail().getByTestId("pay-statement")).toBeOnTheScreen());
+    expect(detail().getByText("Noviembre 2026")).toBeOnTheScreen();
+    expect(detail().queryByRole("button", { name: /^Volver/ })).toBeNull();
+
+    await fireEvent.press(screen.getByRole("button", { name: /^Liquidación de octubre 2026,/ }));
+    await waitFor(() => expect(detail().getByText("Octubre 2026")).toBeOnTheScreen());
+    expect(screen.getByRole("button", { name: /^Liquidación de octubre 2026,/ })).toHaveStyle({
+      backgroundColor: "#93615D",
+    });
+    jest.restoreAllMocks();
   });
 });

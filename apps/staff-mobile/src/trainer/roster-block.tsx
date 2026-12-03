@@ -1,5 +1,5 @@
 import { capacityLabel, formatListDate } from "@pilates/api-contracts";
-import { formatStartTime, NextClassHero } from "@pilates/mobile-core";
+import { classFigureWhite, formatStartTime, NextClassHero } from "@pilates/mobile-core";
 import { View } from "react-native";
 
 import { startTime } from "../ui/session-time";
@@ -69,6 +69,8 @@ export function RosterBlock({
       <NextClassHero
         detail={detail}
         eyebrow={rosterEyebrow(startsAt, endsAt, now)}
+        // Audit E32 (E-I05, rule 13): the class's white drawing on the right.
+        figure={classFigureWhite(classTypeName)}
         testID="roster-block-hero"
         title={`${startTime(startsAt, endsAt)} · ${classTypeName}`}
       />

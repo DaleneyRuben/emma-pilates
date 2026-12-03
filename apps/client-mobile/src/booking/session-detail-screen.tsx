@@ -8,7 +8,6 @@ import {
 } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
-  colors,
   isInsideCancellationWindow,
   LoadingState,
   PrimaryButton,
@@ -16,7 +15,6 @@ import {
   Screen,
   ScreenHeader,
   ScreenTopBar,
-  shadows,
   spacing,
   surfaces,
   Text,
@@ -30,6 +28,7 @@ import { randomUUID } from "expo-crypto";
 import { useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
+import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { usePaymentStanding } from "../payments/payment-standing";
 import { useResendReceipt } from "../payments/use-resend-receipt";
@@ -85,6 +84,8 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
   // 03T: beside Reservar's list the class has no header of its own, and the
   // panel keeps its own 24 pt padding and footer.
   const inPanel = useInSessionPanel();
+  // Audit (rule 1): «‹ Reservar» or «‹ Mis reservas», by where the class opened from.
+  const backLabel = useBackLabel();
   const screenProps = inPanel
     ? { edges: [] as const, style: [styles.screen, styles.panelScreen] }
     : { style: styles.screen };
@@ -92,9 +93,20 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
   // Until the class is known the header says «Clase»; then C4 A's block names
   // it, so the header is only the arrow (FIX-089: never the screen before).
   const header = inPanel ? null : session.data?.status === 200 ? (
-    <ScreenHeader fullBleed inset onBack={() => navigation.goBack()} testID="screen-top-bar" />
+    <ScreenHeader
+      backLabel={backLabel}
+      fullBleed
+      inset
+      onBack={() => navigation.goBack()}
+      testID="screen-top-bar"
+    />
   ) : (
-    <ScreenTopBar fullBleed onBack={() => navigation.goBack()} title="Clase" />
+    <ScreenTopBar
+      backLabel={backLabel}
+      fullBleed
+      onBack={() => navigation.goBack()}
+      title="Clase"
+    />
   );
 
   if (session.isPending) {
@@ -286,112 +298,98 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
             <Text variant="cuerpo">{detail.classType.description}</Text>
           </View>
         )}
-      </ScrollView>
-      {/* C04: the action and its line sit on the white footer. */}
-      <View style={[styles.actions, inPanel && styles.panelActions]} testID="session-footer">
-        {message !== null ? <FooterNotice>{message}</FooterNotice> : null}
-        {detail.yourBooking != null ? (
-          <OwnBookingFooter
-            booking={detail.yourBooking}
-            cancellationWindowMinutes={studioRules?.cancellationWindowMinutes}
-            onCancelled={() =>
-              Promise.all([
-                session.refetch(),
-                queryClient.invalidateQueries({
-                  queryKey: getGetCurrentClientSubscriptionQueryKey(),
-                }),
-                queryClient.invalidateQueries({ queryKey: getListUpcomingBookingsQueryKey() }),
-              ])
-            }
-            onOpenBooking={() => navigation.navigate("Bookings", { screen: "MyBookings" })}
-          />
-        ) : frozenOnClassDay && view?.freeze != null ? (
-          <FrozenBookingFooter
-            endsOn={view.freeze.endsOn}
-            onOtherDay={() => navigation.goBack()}
-            startsOn={view.freeze.startsOn}
-          />
-        ) : capReached ? (
-          <WeeklyCapFooter classDay={classDay} />
-        ) : full ? (
-          waitlisted ? (
-            <Text style={[styles.status, styles.statusTall]} variant="titulo-fila">
-              Ya estás en la lista de espera.
-            </Text>
-          ) : !waitlistOpen ? (
-            <Text style={styles.status} variant="titulo-fila">
-              Falta poco para la clase, así que la lista de espera ya cerró.
-            </Text>
-          ) : (
-            <>
-              <Text style={styles.centered} variant="secundario">
-                La lista de espera no usa clases de tu plan
+        {/* Redesign C04 (rule 27): the action and its line end the content. */}
+        <View style={styles.actions} testID="session-footer">
+          {message !== null ? <FooterNotice>{message}</FooterNotice> : null}
+          {detail.yourBooking != null ? (
+            <OwnBookingFooter
+              booking={detail.yourBooking}
+              cancellationWindowMinutes={studioRules?.cancellationWindowMinutes}
+              onCancelled={() =>
+                Promise.all([
+                  session.refetch(),
+                  queryClient.invalidateQueries({
+                    queryKey: getGetCurrentClientSubscriptionQueryKey(),
+                  }),
+                  queryClient.invalidateQueries({ queryKey: getListUpcomingBookingsQueryKey() }),
+                ])
+              }
+              onOpenBooking={() => navigation.navigate("Bookings", { screen: "MyBookings" })}
+            />
+          ) : frozenOnClassDay && view?.freeze != null ? (
+            <FrozenBookingFooter
+              endsOn={view.freeze.endsOn}
+              onOtherDay={() => navigation.goBack()}
+              startsOn={view.freeze.startsOn}
+            />
+          ) : capReached ? (
+            <WeeklyCapFooter classDay={classDay} />
+          ) : full ? (
+            waitlisted ? (
+              <Text style={[styles.status, styles.statusTall]} variant="titulo-fila">
+                Ya estás en la lista de espera.
               </Text>
+            ) : !waitlistOpen ? (
+              <Text style={styles.status} variant="titulo-fila">
+                Falta poco para la clase, así que la lista de espera ya cerró.
+              </Text>
+            ) : (
+              <>
+                <Text style={styles.centered} variant="secundario">
+                  La lista de espera no usa clases de tu plan
+                </Text>
+                <PrimaryButton
+                  busy={submitting}
+                  label="Unirme a la lista de espera"
+                  onPress={() => void joinWaitlist()}
+                  testID="session-join-waitlist"
+                />
+              </>
+            )
+          ) : hasAllowance ? (
+            <>
               <PrimaryButton
                 busy={submitting}
-                label="Unirme a la lista de espera"
-                onPress={() => void joinWaitlist()}
-                testID="session-join-waitlist"
+                label="Reservar esta clase"
+                onPress={() => void book()}
+                testID="session-book"
               />
+              <Text style={styles.centered} variant="secundario">
+                {/* A paid Plan covering the day books first (owner, 2026-11-28). */}
+                {nextCovers
+                  ? usesLine(next)
+                  : view?.subscription?.guestPass?.usedClassStartsAt === null
+                    ? "Es tu clase gratis de invitada"
+                    : usesLine(view?.subscription ?? null)}
+              </Text>
             </>
-          )
-        ) : hasAllowance ? (
-          <>
-            <PrimaryButton
-              busy={submitting}
-              label="Reservar esta clase"
-              onPress={() => void book()}
-              testID="session-book"
+          ) : paymentPending ? (
+            // The reason waits for the Payment, so «Necesitas un plan» never
+            // flashes for a Client whose receipt is in review.
+            <PrimaryButton disabled label="Reservar esta clase" />
+          ) : (
+            <BookingOffFooter
+              busy={resendReceipt.busy}
+              error={resendReceipt.error}
+              onAction={() => {
+                if (standing.kind === "in_review") navigation.navigate("PaymentStatus");
+                else if (standing.kind === "rejected") void resendReceipt.resend(standing.payment);
+                else navigation.navigate("Plans");
+              }}
+              reason={bookingOffReason(standing, hasPlan)}
             />
-            <Text style={styles.centered} variant="secundario">
-              {/* A paid Plan covering the day books first (owner, 2026-11-28). */}
-              {nextCovers
-                ? usesLine(next)
-                : view?.subscription?.guestPass?.usedClassStartsAt === null
-                  ? "Es tu clase gratis de invitada"
-                  : usesLine(view?.subscription ?? null)}
-            </Text>
-          </>
-        ) : paymentPending ? (
-          // The reason waits for the Payment, so «Necesitas un plan» never
-          // flashes for a Client whose receipt is in review.
-          <PrimaryButton disabled label="Reservar esta clase" />
-        ) : (
-          <BookingOffFooter
-            busy={resendReceipt.busy}
-            error={resendReceipt.error}
-            onAction={() => {
-              if (standing.kind === "in_review") navigation.navigate("PaymentStatus");
-              else if (standing.kind === "rejected") void resendReceipt.resend(standing.payment);
-              else navigation.navigate("Plans");
-            }}
-            reason={bookingOffReason(standing, hasPlan)}
-          />
-        )}
-      </View>
+          )}
+        </View>
+      </ScrollView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   aboutCard: { ...surfaces.card, gap: spacing.smd, padding: spacing.lg },
-  // A white panel from edge to edge with the card shadow cast upward.
-  actions: {
-    ...shadows.footer,
-    backgroundColor: colors.card,
-    gap: spacing.sm,
-    marginHorizontal: -spacing.lg,
-    paddingHorizontal: spacing.xlSm,
-    paddingVertical: spacing.mdLg,
-  },
+  actions: { gap: spacing.sm, marginTop: spacing.xs },
   centered: { textAlign: "center" },
   content: { gap: spacing.md, paddingBottom: spacing.lg, paddingTop: spacing.xxs },
-  panelActions: {
-    marginHorizontal: -spacing.xl,
-    paddingBottom: spacing.xlSm,
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.lg,
-  },
   panelScreen: { gap: spacing.md, padding: spacing.xl, paddingBottom: 0 },
   screen: { gap: spacing.md, paddingBottom: 0 },
   status: { paddingVertical: spacing.sm, textAlign: "center" },

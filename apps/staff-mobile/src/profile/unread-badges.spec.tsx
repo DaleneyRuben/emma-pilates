@@ -54,8 +54,10 @@ describe("Staff unread language", () => {
     await waitFor(() => {
       expect(screen.getByTestId("notifications-row-badge")).toBeOnTheScreen();
     });
+    // Board E-F01 (audit E29): the count on an 8 pt rounded square, not a pill.
     expect(screen.getByTestId("notifications-row-badge")).toHaveStyle({
       backgroundColor: "#93615D",
+      borderRadius: 8,
     });
     expect(screen.getAllByText("9+").at(-1)).toHaveStyle({ color: "#FFFBFB" });
     expect(screen.getAllByText("9+").length).toBeGreaterThan(0);

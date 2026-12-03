@@ -23,9 +23,9 @@ describe("BranchPickerPill", () => {
       minHeight: 44,
       paddingHorizontal: 16,
     });
-    // Board C03: «Sucursal: Achumani» in `compacto` 14/400, one line.
+    // Board C03 (audit row 21): «Sucursal: Achumani» in `compacto-600` 14/600, one line.
     expect(screen.getByText("Sucursal: Centro")).toHaveStyle({
-      ...textVariants.compacto,
+      ...textVariants["compacto-600"],
       color: "#93615D",
     });
     const pin = screen.getByTestId("glyph-pin", hidden);

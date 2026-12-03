@@ -9,10 +9,13 @@ import { maxTextScale, textTones, textVariants, typeFaces } from "./type-scale";
  *
  * A counted amount (board E-S05) is typed as the figure it is, in
  * `cifra-grande`; Lora has no italic loaded, so its «0» stays upright.
+ *
+ * A search (`"search"`, kit `field` with its icon) keeps its example
+ * upright: the magnifier already says nothing is typed (audit E12).
  */
 export function fieldTextProps(
   value: string | undefined,
-  variant: "cuerpo" | "cifra-grande" = "cuerpo",
+  variant: "cuerpo" | "cifra-grande" | "search" = "cuerpo",
 ) {
   const empty = value === undefined || value.length === 0;
   const common = {
@@ -20,14 +23,14 @@ export function fieldTextProps(
     placeholderTextColor: textTones.ink,
   } as const;
   if (variant === "cifra-grande") {
-    const { fontFamily, fontSize, fontVariant } = textVariants["cifra-grande"];
-    return { ...common, style: { color: textTones.ink, fontFamily, fontSize, fontVariant } };
+    const { fontFamily, fontSize } = textVariants["cifra-grande"];
+    return { ...common, style: { color: textTones.ink, fontFamily, fontSize } };
   }
   return {
     ...common,
     style: {
       color: textTones.ink,
-      fontFamily: empty ? typeFaces.italic : typeFaces.regular,
+      fontFamily: empty && variant !== "search" ? typeFaces.italic : typeFaces.regular,
       fontSize: textVariants.cuerpo.fontSize,
     },
   };

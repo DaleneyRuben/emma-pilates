@@ -1,4 +1,4 @@
-import { EmptyState, spacing } from "@pilates/mobile-core";
+import { EmptyState, spacing, surfaces } from "@pilates/mobile-core";
 import {
   NavigationContext,
   useNavigation,
@@ -41,12 +41,15 @@ export function SessionPanel({
   if (sessionId === null) {
     return (
       <View style={styles.empty} testID="session-panel-empty">
-        <EmptyState
-          icon="calendar"
-          message="Toca una clase de la lista para ver el detalle y reservarla aquí."
-          title="Elige una clase"
-          variant="panel"
-        />
+        {/* Board 03Tc/17T (`elige`, audit row 32): the prompt on a white card. */}
+        <View style={styles.emptyCard} testID="session-panel-empty-card">
+          <EmptyState
+            icon="calendar"
+            message="Toca una clase de la lista para ver el detalle y reservarla aquí."
+            title="Elige una clase"
+            variant="panel"
+          />
+        </View>
       </View>
     );
   }
@@ -61,4 +64,5 @@ export function SessionPanel({
 
 const styles = StyleSheet.create({
   empty: { flex: 1, justifyContent: "center", padding: spacing.xxl },
+  emptyCard: { ...surfaces.card, paddingHorizontal: spacing.xl, paddingVertical: spacing.xlLg + 2 },
 });

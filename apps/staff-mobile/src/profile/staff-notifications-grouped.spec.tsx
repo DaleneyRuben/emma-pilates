@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
@@ -105,6 +105,16 @@ describe("Staff Notificaciones grouped (FIX-083, pick A)", () => {
     expect(screen.getByTestId("notification-row-p1")).not.toHaveStyle({
       backgroundColor: "#F6EDEB",
     });
+    // Board E-F06 (audit E24): each kind's icon on a disc, filled while unread,
+    // and «Marcar todo leído» as the small outline button with its check.
+    const receipt = within(screen.getByTestId("notification-row-p1"));
+    expect(receipt.getByTestId("glyph-money", { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(receipt.getByTestId("plain-row-disc")).toHaveStyle({ backgroundColor: "#93615D" });
+    expect(
+      within(screen.getByTestId("notifications-mark-all")).getByTestId("glyph-check", {
+        includeHiddenElements: true,
+      }),
+    ).toBeOnTheScreen();
   });
 
   it("tells a screen reader which single notices are unread", async () => {

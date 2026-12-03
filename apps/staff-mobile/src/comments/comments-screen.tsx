@@ -5,8 +5,10 @@ import {
 } from "@pilates/api-contracts";
 import {
   colors,
+  DetailPanel,
   EmptyState,
   Glyph,
+  ListDetail,
   LoadingState,
   OutlinedButton,
   QueryFailure,
@@ -17,6 +19,7 @@ import {
   spacing,
   surfaces,
   Text,
+  useListDetail,
   usePullToRefresh,
   useRefetchOnFocus,
 } from "@pilates/mobile-core";
@@ -36,6 +39,9 @@ import {
 } from "./comment-words";
 import { CommentsFilterSheet } from "./comments-filter-sheet";
 import { CommentsList, FilterButton } from "./comments-list";
+import { CommentScreen } from "./comment-screen";
+import { useIsTablet } from "../ui/use-is-tablet";
+import { usePreviousScreenLabel } from "../ui/previous-screen-label";
 
 // One more page each time «Ver más comentarios» is tapped.
 const pageStep = 50;
@@ -50,6 +56,7 @@ export function CommentsScreen() {
     goBack: () => void;
     navigate: (screen: "Comment", params: { feedbackId: string }) => void;
   }>();
+  const backLabel = usePreviousScreenLabel();
   const fetcher = useStaffFetcher();
   const [status, setStatus] = useState<ListAdminFeedbackStatus>("new");
   const [filters, setFilters] = useState<CommentFilters>({});
@@ -64,7 +71,22 @@ export function CommentsScreen() {
   const queryKeys = [getListAdminFeedbackQueryKey(params)];
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
-  const header = <ScreenTopBar fullBleed onBack={() => navigation.goBack()} title="Comentarios" />;
+  // Audit E1 (decision 7, F18T): on a tablet the chosen comment stands beside the list.
+  const tablet = useIsTablet();
+  const listed = comments.data?.status === 200 ? comments.data.data.items : [];
+  const panel = useListDetail(
+    listed.map((comment) => comment.id),
+    JSON.stringify([status, filters]),
+  );
+  const split = tablet && panel.chosenId !== null;
+  const header = (
+    <ScreenTopBar
+      backLabel={backLabel}
+      fullBleed
+      onBack={() => navigation.goBack()}
+      title="Comentarios"
+    />
+  );
 
   if (comments.isPending) {
     return (
@@ -92,77 +114,112 @@ export function CommentsScreen() {
   const filtered = filterCount(filters);
   const now = new Date();
 
+  const list = (
+    <ScrollView
+      contentContainerStyle={bodyScroll.content}
+      refreshControl={refreshControl}
+      style={bodyScroll.scroll}
+    >
+      <SegmentedTabs
+        onSelect={(next) => {
+          setStatus(next);
+          setPageSize(pageStep);
+        }}
+        options={statusTabs.map((tab) => ({
+          key: tab.key,
+          label: tab.key === status ? `${tab.label} · ${counts[tab.key]}` : tab.label,
+        }))}
+        selected={status}
+      />
+      <View style={styles.summary}>
+        <View style={styles.summaryHead}>
+          <Text variant="titulo-fila">{commentCount(page.totalItems)}</Text>
+          <FilterButton count={filtered} onPress={() => setFiltering(true)} />
+        </View>
+        {summary === null ? null : (
+          <View style={styles.chip}>
+            <Text variant="compacto">{summary}</Text>
+            <Pressable
+              accessibilityLabel="Quitar filtro"
+              accessibilityRole="button"
+              hitSlop={spacing.sm}
+              onPress={() => setFilters({})}
+              style={styles.chipClose}
+            >
+              <Glyph color={colors.text} name="cross" size={12} strokeWidth={1.8} />
+            </Pressable>
+          </View>
+        )}
+      </View>
+      {page.items.length === 0 ? (
+        <EmptyState
+          icon="message"
+          message="Cuando llegue un comentario, lo verás aquí."
+          title="No hay comentarios aquí."
+          variant="plain"
+        />
+      ) : (
+        <CommentsList
+          comments={page.items}
+          now={now}
+          onOpen={(comment) =>
+            split
+              ? panel.choose(comment.id)
+              : navigation.navigate("Comment", { feedbackId: comment.id })
+          }
+          selectedId={split ? panel.chosenId : null}
+        />
+      )}
+      {page.items.length < page.totalItems ? (
+        <OutlinedButton
+          label="Ver más comentarios"
+          onPress={() => setPageSize((current) => current + pageStep)}
+        />
+      ) : null}
+    </ScrollView>
+  );
+  const sheet = (
+    <CommentsFilterSheet
+      filters={filters}
+      onApply={(next) => {
+        setFilters(next);
+        setPageSize(pageStep);
+        setFiltering(false);
+      }}
+      onClose={() => setFiltering(false)}
+      status={status}
+      visible={filtering}
+    />
+  );
+
+  if (split && panel.chosenId !== null) {
+    return (
+      <Screen style={styles.screen}>
+        <ListDetail
+          detail={
+            <DetailPanel onClose={panel.close}>
+              <CommentScreen
+                key={panel.chosenId}
+                route={{ params: { feedbackId: panel.chosenId } }}
+              />
+            </DetailPanel>
+          }
+          list={
+            <>
+              {header}
+              {list}
+            </>
+          }
+        />
+        {sheet}
+      </Screen>
+    );
+  }
   return (
     <Screen style={styles.screen}>
       {header}
-      <ScrollView
-        contentContainerStyle={bodyScroll.content}
-        refreshControl={refreshControl}
-        style={bodyScroll.scroll}
-      >
-        <SegmentedTabs
-          onSelect={(next) => {
-            setStatus(next);
-            setPageSize(pageStep);
-          }}
-          options={statusTabs.map((tab) => ({
-            key: tab.key,
-            label: tab.key === status ? `${tab.label} · ${counts[tab.key]}` : tab.label,
-          }))}
-          selected={status}
-        />
-        <View style={styles.summary}>
-          <View style={styles.summaryHead}>
-            <Text variant="titulo-fila">{commentCount(page.totalItems)}</Text>
-            <FilterButton count={filtered} onPress={() => setFiltering(true)} />
-          </View>
-          {summary === null ? null : (
-            <View style={styles.chip}>
-              <Text variant="compacto">{summary}</Text>
-              <Pressable
-                accessibilityLabel="Quitar filtro"
-                accessibilityRole="button"
-                hitSlop={spacing.sm}
-                onPress={() => setFilters({})}
-                style={styles.chipClose}
-              >
-                <Glyph color={colors.text} name="cross" size={12} strokeWidth={1.8} />
-              </Pressable>
-            </View>
-          )}
-        </View>
-        {page.items.length === 0 ? (
-          <EmptyState
-            icon="message"
-            message="Cuando llegue un comentario, lo verás aquí."
-            title="No hay comentarios aquí."
-            variant="plain"
-          />
-        ) : (
-          <CommentsList
-            comments={page.items}
-            now={now}
-            onOpen={(comment) => navigation.navigate("Comment", { feedbackId: comment.id })}
-          />
-        )}
-        {page.items.length < page.totalItems ? (
-          <OutlinedButton
-            label="Ver más comentarios"
-            onPress={() => setPageSize((current) => current + pageStep)}
-          />
-        ) : null}
-      </ScrollView>
-      <CommentsFilterSheet
-        filters={filters}
-        onApply={(next) => {
-          setFilters(next);
-          setPageSize(pageStep);
-          setFiltering(false);
-        }}
-        onClose={() => setFiltering(false)}
-        status={status}
-        visible={filtering}
-      />
+      {list}
+      {sheet}
     </Screen>
   );
 }

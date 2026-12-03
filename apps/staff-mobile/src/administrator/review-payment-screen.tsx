@@ -5,13 +5,13 @@ import {
   formatDateTime,
 } from "@pilates/api-contracts";
 import {
+  BrandToast,
   ClientFace,
+  colors,
   EmphasisCard,
   FormField,
   FormScrollView,
   FullScreenImage,
-  IconRow,
-  IconRowGroup,
   boliviaCivilDate,
   LoadingState,
   NoticeRow,
@@ -22,17 +22,19 @@ import {
   Screen,
   spacing,
   surfaces,
+  useInDetailPanel,
   Text,
   TextButton,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import { Image, Pressable, StyleSheet, View } from "react-native";
 
 import { bodyScroll, CardLabel, RowCard } from "../ui/card-pieces";
 import { BackBar } from "../ui/back-bar";
 import { PersonRow } from "../ui/person-row";
+import { PlainRow, PlainRowGroup } from "../ui/plain-rows";
 
 import { useStaffFetcher } from "../staff-fetcher";
 import { createAdministratorApi } from "./administrator-api";
@@ -54,6 +56,7 @@ const stateLabels = {
 
 export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: string } } }) {
   const navigation = useNavigation<ReviewNavigation>();
+  const inPanel = useInDetailPanel();
   const fetcher = useStaffFetcher();
   const queryClient = useQueryClient();
   const api = useMemo(() => createAdministratorApi(fetcher), [fetcher]);
@@ -79,6 +82,7 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [decided, setDecided] = useState<PaymentsNotice | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
 
   const header = <BackBar onBack={() => navigation.goBack()} title="Revisar pago" />;
@@ -128,7 +132,12 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
     try {
       await decision();
       await queryClient.invalidateQueries();
-      navigation.navigate("Payments", { notice });
+      // Review of #437: beside Pagos pendientes the decision stays on the list,
+      // its notice on the panel until closed; on a phone it returns to Hoy.
+      if (inPanel) {
+        setDecided(notice);
+        setSubmitting(false);
+      } else navigation.navigate("Payments", { notice });
     } catch {
       setFailure("No pudimos registrar la decisión. Inténtalo de nuevo.");
       setSubmitting(false);
@@ -204,7 +213,12 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
                 La clienta verá este mensaje para corregir y volver a enviar.
               </Text>
             </View>
-            <NoticeRow message="El plan no se activa hasta que envíe un comprobante válido." />
+            {/* Board E-D05 (audit E21): the notice keeps its rosa 200 rule. */}
+            <NoticeRow
+              bordered
+              message="El plan no se activa hasta que envíe un comprobante válido."
+              testID="review-reject-notice"
+            />
             {/* Redesign (rule 27): the actions end the content. */}
             <View style={bodyScroll.end}>
               {failureRow}
@@ -227,48 +241,59 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
   }
 
   const pending = payment.state === "pending";
+  const heroTone = inPanel ? "ink" : "onDark";
   return (
     <Screen style={styles.screen}>
       {header}
       <View style={bodyScroll.clip}>
         <FormScrollView contentContainerStyle={bodyScroll.content}>
-          {/* E-D04: the amount is the screen's one 600 hero, its state at the eyebrow's end. */}
-          <EmphasisCard>
+          {/* E-D04: the amount is the screen's one 600 hero, its state at the eyebrow's end;
+              beside Pagos pendientes, whose total is the hero, it is a white card (D02T, rule 19). */}
+          <AmountHero inPanel={inPanel}>
             <View style={styles.heroTop}>
-              <Text style={styles.heroLabel} tone="onDark" variant="etiqueta">
+              <Text style={styles.heroLabel} tone={heroTone} variant="etiqueta">
                 Monto a verificar
               </Text>
-              <Text tone="onDark" variant="pastilla">
-                {stateLabels[payment.state]}
-              </Text>
+              {/* Board E-D04 (audit E20): the state on a white capsule, ruled on a white card. */}
+              <View
+                style={[styles.statePill, inPanel && styles.statePillOnCard]}
+                testID="review-state"
+              >
+                <Text variant="pastilla">{stateLabels[payment.state]}</Text>
+              </View>
             </View>
-            <Text tone="onDark" variant="cifra-grande">
+            <Text tone={heroTone} variant="cifra-grande">
               {formatMoney(payment.amountDueCentavos)}
             </Text>
             <Text
-              tone="onDark"
+              tone={heroTone}
               variant="cuerpo"
             >{`${payment.clientName} · ${describeSale(payment)}`}</Text>
-          </EmphasisCard>
+          </AmountHero>
           <PaymentBreakdown payment={payment} />
-          <IconRowGroup>
-            <IconRow icon="credit" label="Transferencia" />
-            <IconRow icon="clock" label={`Enviado el ${formatDateTime(payment.submittedAt)}`} />
+          {/* Board E-D04 (audit E20): the facts as rows with their icon on a rosa 100 disc. */}
+          <PlainRowGroup testID="review-facts">
+            <PlainRow icon="money" label="Transferencia" />
+            <PlainRow icon="clock" label={`Enviado el ${formatDateTime(payment.submittedAt)}`} />
             {startsLater === null ? null : nextPlan ? (
-              <IconRow icon="calendar" label="Plan siguiente" value={`Empieza el ${startsLater}`} />
+              <PlainRow
+                icon="calendar"
+                label="Plan siguiente"
+                value={`Empieza el ${startsLater}`}
+              />
             ) : (
-              <IconRow icon="calendar" label="Empieza" value={startsLater} />
+              <PlainRow icon="calendar" label="Empieza" value={startsLater} />
             )}
             {invoiceData === null ? (
-              <IconRow icon="receipt" label="Sin factura" value="No la pidió" />
+              <PlainRow icon="document" label="Sin factura" value="No la pidió" />
             ) : (
-              <IconRow
-                icon="receipt"
+              <PlainRow
+                detail={`NIT ${invoiceData.taxId} · ${invoiceData.name}`}
+                icon="document"
                 label="Factura"
-                value={`NIT ${invoiceData.taxId} · ${invoiceData.name}`}
               />
             )}
-          </IconRowGroup>
+          </PlainRowGroup>
           <View style={styles.receiptCard}>
             <View style={styles.receiptTop}>
               <View style={styles.receiptLabel}>
@@ -320,11 +345,31 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
         uri={receiptUri}
         visible={enlarged}
       />
+      {decided === null ? null : <BrandToast onClose={() => navigation.goBack()} title={decided} />}
     </Screen>
   );
 }
 
+function AmountHero({ children, inPanel }: { children: ReactNode; inPanel: boolean }) {
+  if (!inPanel) return <EmphasisCard>{children}</EmphasisCard>;
+  return (
+    <View style={styles.amountCard} testID="review-amount-card">
+      {children}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  amountCard: { ...surfaces.card, gap: spacing.smd, padding: spacing.xlSm },
+  statePill: {
+    backgroundColor: colors.card,
+    borderRadius: radii.pill,
+    justifyContent: "center",
+    minHeight: 24,
+    paddingHorizontal: spacing.sm,
+  },
+  // On the white card a rosa 200 rule draws the capsule (small text never sits on 100).
+  statePillOnCard: { borderColor: colors.borderSoft, borderWidth: 1 },
   formCard: { ...surfaces.card, gap: spacing.smLg, padding: spacing.lg },
   heroLabel: { flex: 1 },
   heroTop: { alignItems: "center", flexDirection: "row", gap: spacing.md },

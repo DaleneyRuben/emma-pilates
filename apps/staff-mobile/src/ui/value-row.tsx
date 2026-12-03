@@ -22,7 +22,8 @@ export function ValueRow({
         {label}
       </Text>
       {typeof value === "string" ? (
-        <Text style={styles.value} variant={strong ? "cifra" : "titulo-fila"}>
+        // Board E-D04 `tabla` (audit E20): a strong row's figure is bold sans, not Lora.
+        <Text style={styles.value} variant="titulo-fila">
           {value}
         </Text>
       ) : (

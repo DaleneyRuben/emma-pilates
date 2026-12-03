@@ -1,0 +1,35 @@
+import { render } from "@testing-library/react-native";
+
+import { PlainRow } from "./plain-rows";
+
+// Audit E14 (kit `row`): a two-line row's number and chevron sit in its
+// middle, not at the height of its first line.
+describe("PlainRow", () => {
+  it("centres its value and chevron in the row", async () => {
+    const screen = await render(
+      <PlainRow
+        detail="Mat Pilates · Achumani"
+        label="Reservas"
+        onPress={jest.fn()}
+        testID="row"
+        value="3"
+      />,
+    );
+
+    expect(screen.getByTestId("row")).toHaveStyle({ alignItems: "center" });
+  });
+
+  // Board E-F06 (audit E24): an unread notice fills its icon's disc rosa
+  // profundo and keeps its dot by the chevron, after the words.
+  it("fills an unread notice's disc and puts its dot by the chevron", async () => {
+    const screen = await render(
+      <PlainRow dot icon="money" label="Pago confirmado" onPress={jest.fn()} testID="row" />,
+    );
+
+    expect(screen.getByTestId("plain-row-disc")).toHaveStyle({ backgroundColor: "#93615D" });
+    const order = screen
+      .getAllByTestId(/^(notification-unread-dot|plain-row-disc)$/)
+      .map((node) => node.props.testID);
+    expect(order).toEqual(["plain-row-disc", "notification-unread-dot"]);
+  });
+});

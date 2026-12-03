@@ -31,6 +31,7 @@ import { StyleSheet, View } from "react-native";
 import { useStaffFetcher } from "../staff-fetcher";
 import { bodyScroll } from "../ui/card-pieces";
 import { appLine, commentSentAt, senderLine, typeWords } from "./comment-words";
+import { usePreviousScreenLabel } from "../ui/previous-screen-label";
 
 const statuses: readonly { key: TriageFeedbackDtoStatus; label: string }[] = [
   { key: "new", label: "Nuevo" },
@@ -117,12 +118,24 @@ function Triage({ children, comment }: { children: ReactNode; comment: AdminFeed
  * app and when; the Administrator marks it Nuevo, Revisado or Resuelto with
  * «Qué cambiamos» as the internal note, as on the admin web.
  */
-export function CommentScreen() {
+export function CommentScreen({
+  route: given,
+}: { route?: { params: { feedbackId: string } } } = {}) {
   const navigation = useNavigation<{ goBack: () => void }>();
-  const { feedbackId } = useRoute().params as { feedbackId: string };
+  const backLabel = usePreviousScreenLabel();
+  // Beside Comentarios on a tablet (F18T) the panel names the comment itself.
+  const route = useRoute();
+  const { feedbackId } = given?.params ?? (route.params as { feedbackId: string });
   const fetcher = useStaffFetcher();
   const comment = useGetAdminFeedback(feedbackId, { fetcher });
-  const header = <ScreenTopBar fullBleed onBack={() => navigation.goBack()} title="Comentario" />;
+  const header = (
+    <ScreenTopBar
+      backLabel={backLabel}
+      fullBleed
+      onBack={() => navigation.goBack()}
+      title="Comentario"
+    />
+  );
 
   if (comment.isPending) {
     return (
@@ -169,13 +182,17 @@ export function CommentScreen() {
             <Text style={styles.factLabel} variant="cuerpo">
               App
             </Text>
-            <Text variant="titulo-fila">{appLine(row)}</Text>
+            <Text style={styles.factValue} variant="titulo-fila">
+              {appLine(row)}
+            </Text>
           </View>
           <View style={[styles.fact, styles.divided]}>
             <Text style={styles.factLabel} variant="cuerpo">
               Enviado
             </Text>
-            <Text variant="titulo-fila">{commentSentAt(row.createdAt)}</Text>
+            <Text style={styles.factValue} testID="comment-sent-at" variant="titulo-fila">
+              {commentSentAt(row.createdAt)}
+            </Text>
           </View>
         </View>
       </Triage>
@@ -193,7 +210,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
   },
-  factLabel: { flex: 1 },
+  // Android measures a lone value short and cut «jue 3 dic · 10:22» at its
+  // hour (walk of #437): the value takes the row's room and wraps instead.
+  factLabel: { flexShrink: 0 },
+  factValue: { flex: 1, textAlign: "right" },
   facts: { ...surfaces.card, overflow: "hidden" },
   screen: { paddingHorizontal: spacing.lg },
   sender: { alignItems: "center", flexDirection: "row", gap: spacing.md },

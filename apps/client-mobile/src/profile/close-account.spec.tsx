@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
-import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { clearMobileQueryCache, rosa } from "@pilates/mobile-core";
 
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
 import { openProfile, openProfileOnTablet, readRoutes } from "./profile-test-support";
@@ -97,10 +97,14 @@ describe("Cerrar mi cuenta", () => {
   it("lists what closing does and waits for the password", async () => {
     const { screen } = await openClosure();
 
-    // C24: each consequence is a row on one white card, its icon on a 50 disc.
+    // C24: each consequence is a row on one white card, its icon on a 100
+    // disc (kit `icoDisc`, audit row 28: a 50 disc hardly showed on the card).
     expect(screen.getByTestId("close-account-lines")).toHaveStyle({
       backgroundColor: "#FFFBFB",
       borderRadius: 20,
+    });
+    expect(screen.getAllByTestId("close-account-disc")[0]).toHaveStyle({
+      backgroundColor: rosa[100],
     });
     for (const line of [
       "Cancelamos tus 2 reservas futuras y tu evaluación nutricional pendiente. No se descuenta nada.",

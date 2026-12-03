@@ -2,6 +2,7 @@ import { getListClassHistoryQueryKey, useListClassHistory } from "@pilates/api-c
 import {
   ClassHistoryList,
   EmptyState,
+  illustrations,
   LoadingState,
   QueryFailure,
   usePullToRefresh,
@@ -34,7 +35,14 @@ export function ClassHistoryTab({ onSeeAll }: { onSeeAll?: () => void } = {}) {
   }
   const entries = history.data.data;
   if (entries.length === 0) {
-    return <EmptyState icon="clock" title="Todavía no tomaste clases" variant="plain" />;
+    // Audit (C05h): the board's cobra drawing, not a small icon.
+    return (
+      <EmptyState
+        illustration={illustrations.cobra}
+        title="Todavía no tomaste clases"
+        variant="plain"
+      />
+    );
   }
   if (onSeeAll !== undefined) return <RecentClassHistory entries={entries} onSeeAll={onSeeAll} />;
   return (

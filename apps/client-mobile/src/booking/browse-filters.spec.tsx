@@ -1,4 +1,5 @@
 import { render } from "@testing-library/react-native";
+import { colors, shadows } from "@pilates/mobile-core";
 
 import { DayStrip } from "./browse-filters";
 
@@ -25,6 +26,21 @@ describe("Client day strip", () => {
     expect(strip).toHaveStyle({ flexDirection: "row", flexGrow: 0, flexShrink: 0 });
     for (const date of dates) {
       expect(screen.getByTestId(`browse-day-${date}`)).toHaveStyle({ flex: 1, minWidth: 0 });
+    }
+  });
+
+  // Kit `tira-de-dias` (audit row 25, 03T): every day is a white tile with the
+  // disc shadow, chosen or not, so it reads on the tablet's white list panel.
+  it("draws every day on a white tile with the disc shadow", async () => {
+    const screen = await render(
+      <DayStrip dates={dates} onSelect={jest.fn()} selected="2026-11-02" today="2026-11-02" />,
+    );
+
+    for (const date of dates.filter((date) => date !== "2026-11-02")) {
+      expect(screen.getByTestId(`browse-day-${date}`)).toHaveStyle({
+        backgroundColor: colors.card,
+        ...shadows.disc,
+      });
     }
   });
 });

@@ -1,6 +1,6 @@
 import { formatMoney } from "@pilates/api-contracts";
 import type { OwnSalaryPaymentDto, PayStatementDto } from "@pilates/api-contracts";
-import { Chevron, colors, Glyph, spacing, Text } from "@pilates/mobile-core";
+import { Chevron, colors, Glyph, rosa, spacing, Text } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { RowCard } from "../ui/card-pieces";
@@ -12,7 +12,8 @@ import { payPeriodHeading } from "./pay-period-heading";
 export const statusTone = {
   paid: { glyph: "check", tone: "ink" },
   unpaid: { glyph: "clock", tone: "ink" },
-  open: { glyph: "hourglass", tone: "ink" },
+  // Board E-M01 (audit E26): what is not paid yet is the clock.
+  open: { glyph: "clock", tone: "ink" },
   closed: { glyph: "clock", tone: "ink" },
 } as const satisfies Record<StatementStatus["kind"], { glyph: string; tone: "ink" | "onDark" }>;
 
@@ -21,8 +22,11 @@ export const statusTone = {
 export function PayHistory({
   onOpen,
   payments,
+  selectedId = null,
   statements,
 }: {
+  /** Rule 32: the statement open beside the list (M06T) is filled rosa profundo. */
+  selectedId?: string | null;
   onOpen: (statementId: string) => void;
   payments: OwnSalaryPaymentDto[];
   statements: PayStatementDto[];
@@ -34,26 +38,38 @@ export function PayHistory({
         const status = statementStatus(statement, payments);
         const tone = statusTone[status.kind];
         const amount = formatMoney(paidCentavos(statement, status));
+        const selected = statement.id === selectedId;
+        const ink = selected ? "onDark" : "ink";
         return (
           <Pressable
             accessibilityLabel={`${label}, ${statusLine(status)}, ${amount}`}
             accessibilityRole="button"
+            accessibilityState={selected ? { selected } : undefined}
             key={statement.id}
             onPress={() => onOpen(statement.id)}
-            style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+            style={({ pressed }) => [
+              styles.row,
+              selected && styles.selected,
+              pressed && styles.pressed,
+            ]}
             testID="pay-history-row"
           >
-            <View style={styles.body}>
-              <Text variant="titulo-fila">{heading}</Text>
-              <View style={styles.status}>
-                <Glyph color={colors.text} name={tone.glyph} size={15} strokeWidth={1.6} />
-                <Text tone={tone.tone} variant="secundario">
-                  {statusLine(status)}
-                </Text>
-              </View>
+            {/* Board E-M01 (audit E26): each row starts with its state's disc. */}
+            <View style={[styles.disc, selected && styles.discSelected]} testID="pay-history-disc">
+              <Glyph color={colors.text} name={tone.glyph} size={20} strokeWidth={1.7} />
             </View>
-            <Text variant="cifra">{amount}</Text>
-            <Chevron size={16} strokeWidth={1.5} tone="muted" />
+            <View style={styles.body}>
+              <Text tone={ink} variant="titulo-fila">
+                {heading}
+              </Text>
+              <Text tone={selected ? "onDark" : tone.tone} variant="secundario">
+                {statusLine(status)}
+              </Text>
+            </View>
+            <Text tone={ink} variant="cifra">
+              {amount}
+            </Text>
+            {selected ? null : <Chevron size={16} strokeWidth={1.5} tone="muted" />}
           </Pressable>
         );
       })}
@@ -64,6 +80,7 @@ export function PayHistory({
 const styles = StyleSheet.create({
   body: { flex: 1, gap: spacing.xs },
   pressed: { backgroundColor: colors.surfaceSubtle },
+  selected: { backgroundColor: colors.primary },
   row: {
     alignItems: "center",
     flexDirection: "row",
@@ -73,5 +90,14 @@ const styles = StyleSheet.create({
     paddingRight: spacing.md,
     paddingVertical: spacing.md,
   },
-  status: { alignItems: "center", flexDirection: "row", gap: spacing.xs },
+  disc: {
+    alignItems: "center",
+    backgroundColor: rosa[100],
+    borderRadius: 20,
+    height: 40,
+    justifyContent: "center",
+    width: 40,
+  },
+  // On the chosen row's rosa profundo the disc turns white (board `elegida`).
+  discSelected: { backgroundColor: colors.card },
 });

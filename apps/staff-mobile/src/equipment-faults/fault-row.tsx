@@ -9,28 +9,41 @@ import { faultOutcome, faultTitle, faultWhen } from "./fault-copy";
  * person wrote in two lines, who reported it, and «Fuera de servicio» or who
  * resolved it.
  */
-export function FaultRow({ issue, onPress }: { issue: EquipmentIssueDto; onPress?: () => void }) {
+export function FaultRow({
+  issue,
+  onPress,
+  selected = false,
+}: {
+  issue: EquipmentIssueDto;
+  onPress?: () => void;
+  /** Rule 32: the fault open beside the list (H06T) is filled rosa profundo. */
+  selected?: boolean;
+}) {
+  const tone = selected ? "onDark" : "ink";
   const outcome = faultOutcome(issue);
   const title = faultTitle(issue);
   return (
     <Pressable
       accessibilityLabel={`${title}, ${issue.description}`}
       accessibilityRole={onPress === undefined ? undefined : "button"}
+      accessibilityState={selected ? { selected } : undefined}
       disabled={onPress === undefined}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.row, selected && styles.selected, pressed && styles.pressed]}
       testID={`fault-${issue.id}`}
     >
       <View style={styles.head}>
-        <Text style={styles.title} variant="titulo-fila">
+        <Text style={styles.title} tone={tone} variant="titulo-fila">
           {title}
         </Text>
-        <Text variant="secundario">{faultWhen(issue.reportedAt)}</Text>
+        <Text tone={tone} variant="secundario">
+          {faultWhen(issue.reportedAt)}
+        </Text>
       </View>
-      <Text numberOfLines={2} variant="cuerpo">
+      <Text numberOfLines={2} tone={tone} variant="cuerpo">
         {issue.description}
       </Text>
-      <Text variant="secundario">{`Reportó ${issue.reportedByName}`}</Text>
+      <Text tone={tone} variant="secundario">{`Reportó ${issue.reportedByName}`}</Text>
       {outcome !== null ? (
         <View style={styles.outcome}>
           {issue.writtenOff ? null : (
@@ -53,5 +66,6 @@ const styles = StyleSheet.create({
   pill: { alignItems: "flex-start" },
   pressed: { backgroundColor: colors.rowHover },
   row: { gap: spacing.xs, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
+  selected: { backgroundColor: colors.primary },
   title: { flex: 1 },
 });

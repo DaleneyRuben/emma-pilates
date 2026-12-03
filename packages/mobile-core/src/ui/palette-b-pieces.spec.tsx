@@ -20,7 +20,7 @@ const hidden = { includeHiddenElements: true };
 
 // FIX-089 (BotonAPiezas, owner 2026-11-19): the shared pieces of palette B.
 describe("Chip", () => {
-  it("fills the selected chip in 600 with a white compacto label", async () => {
+  it("fills the selected chip in 600 with a white pastilla label", async () => {
     const screen = await render(<Chip label="Hoy" onPress={jest.fn()} selected />);
 
     expect(screen.getByRole("button", { name: "Hoy" })).toHaveStyle({
@@ -28,7 +28,7 @@ describe("Chip", () => {
       minHeight: 38,
     });
     expect(screen.getByRole("button", { name: "Hoy" })).toBeSelected();
-    expect(screen.getByText("Hoy")).toHaveStyle({ ...textVariants.compacto, color: "#FFFBFB" });
+    expect(screen.getByText("Hoy")).toHaveStyle({ ...textVariants.pastilla, color: "#FFFBFB" });
   });
 
   it("outlines the unselected chip in Arcilla on Crema and reaches 44 pt", async () => {
@@ -43,7 +43,7 @@ describe("Chip", () => {
     });
     expect(chip).toHaveProp("hitSlop", { bottom: 3, left: 0, right: 0, top: 3 });
     // Follow-up 285, rule 4: the same weight selected or not.
-    expect(screen.getByText("Mañana")).toHaveStyle({ ...textVariants.compacto, color: "#93615D" });
+    expect(screen.getByText("Mañana")).toHaveStyle({ ...textVariants.pastilla, color: "#93615D" });
     await fireEvent.press(chip);
     expect(onPress).toHaveBeenCalled();
   });
@@ -91,14 +91,25 @@ describe("SeatPill", () => {
 });
 
 describe("FormErrorSummary (FormB)", () => {
-  it("counts what is missing on Rubor and lists the fields", async () => {
+  // Audit (kit `aviso` danger): white, outlined in Destructivo, the alert icon, red words.
+  it("counts what is missing in Destructivo with the alert icon and lists the fields", async () => {
     const screen = await render(<FormErrorSummary fields={["Clases", "Precio"]} />);
 
-    expect(screen.getByTestId("form-error-summary")).toHaveStyle({ backgroundColor: "#FEF6F2" });
-    expect(screen.getByText("Faltan 2 datos para guardar")).toHaveStyle(
-      textVariants["titulo-fila"],
-    );
-    expect(screen.getByText("Clases · Precio")).toHaveStyle(textVariants.cuerpo);
+    expect(screen.getByTestId("form-error-summary")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#A04640",
+    });
+    expect(
+      screen.getByTestId("form-error-summary-icon", { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
+    expect(screen.getByText("Faltan 2 datos para guardar")).toHaveStyle({
+      ...textVariants["titulo-fila"],
+      color: "#A04640",
+    });
+    expect(screen.getByText("Clases · Precio")).toHaveStyle({
+      ...textVariants.cuerpo,
+      color: "#A04640",
+    });
   });
 
   it("names another action than saving", async () => {

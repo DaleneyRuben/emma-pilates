@@ -23,6 +23,7 @@ export function PersonRow({
   amount,
   detail,
   detailIcon,
+  detailLines = 1,
   detailStrong = false,
   face,
   name,
@@ -36,6 +37,8 @@ export function PersonRow({
   detail?: string;
   /** A line icon before the quiet line, such as Sueldos' «Pagado el 25 nov» check. */
   detailIcon?: GlyphName;
+  /** Two where the line's end matters, as Pagos pendientes' time (audit E6). */
+  detailLines?: 1 | 2;
   /** The quiet line in bold `pastilla`, for a standing that needs her (E-D31's «QR con problema»). */
   detailStrong?: boolean;
   face?: ReactNode;
@@ -49,7 +52,8 @@ export function PersonRow({
   const tone = selected ? "onDark" : "ink";
   const content = (
     <>
-      {face ?? <PersonAvatar name={name} photoUri={null} size={36} />}
+      {/* The chosen row's initials turn to a white disc (board `elegida`, rule 32). */}
+      {face ?? <PersonAvatar name={name} onEmphasis={selected} photoUri={null} size={36} />}
       <View style={styles.body}>
         <Text tone={tone} variant="titulo-fila">
           {name}
@@ -66,7 +70,7 @@ export function PersonRow({
             )}
             <Text
               ellipsizeMode="tail"
-              numberOfLines={1}
+              numberOfLines={detailLines}
               style={styles.detailText}
               tone={tone}
               variant={detailStrong ? "pastilla" : "secundario"}

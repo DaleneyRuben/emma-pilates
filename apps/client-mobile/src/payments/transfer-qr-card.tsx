@@ -3,9 +3,9 @@ import {
   colors,
   encodeBase64,
   FullScreenImage,
+  Glyph,
   LineIcon,
   PrimaryButton,
-  QueryFailure,
   radii,
   spacing,
   surfaces,
@@ -117,7 +117,16 @@ export function TransferQrCard({
     <View style={styles.card}>
       {uri === null && failed ? (
         <>
-          <QueryFailure label="No pudimos cargar el QR del estudio." onRetry={retry} />
+          {/* Board C10q2 (audit row 17): a compact row, then a solid «Reintentar». */}
+          <View accessibilityRole="alert" style={styles.failure} testID="qr-failure">
+            <View style={styles.failureDisc}>
+              <Glyph color={colors.text} name="alert" size={24} strokeWidth={1.7} />
+            </View>
+            <Text style={styles.side} variant="cuerpo">
+              No pudimos cargar el QR del estudio.
+            </Text>
+          </View>
+          <PrimaryButton label="Reintentar" onPress={retry} size="compact" />
           <Text style={styles.centered} variant="cuerpo">
             {scan}
           </Text>
@@ -190,6 +199,17 @@ const styles = StyleSheet.create({
   actions: { columnGap: spacing.mdLg, flexDirection: "row", flexWrap: "wrap" },
   card: { ...surfaces.card, gap: spacing.smLg, padding: spacing.mdLg },
   centered: { textAlign: "center" },
+  failure: { alignItems: "center", flexDirection: "row", gap: spacing.md },
+  failureDisc: {
+    alignItems: "center",
+    backgroundColor: colors.surfaceSubtle,
+    borderColor: colors.borderSoft,
+    borderRadius: 24,
+    borderWidth: 1,
+    height: 48,
+    justifyContent: "center",
+    width: 48,
+  },
   footer: { gap: spacing.md },
   row: { alignItems: "center", flexDirection: "row", gap: spacing.mdLg },
   side: { flex: 1, gap: spacing.xs },

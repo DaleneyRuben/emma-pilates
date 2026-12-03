@@ -86,10 +86,11 @@ describe("Mis facturas", () => {
     const screen = await openInvoices([]);
 
     expect(await screen.findByText("Aún no tienes facturas")).toBeOnTheScreen();
-    // Redesign: the state's glyph sits on a white disc on the ground.
-    expect(screen.getByTestId("empty-state-disc", { includeHiddenElements: true })).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-    });
+    // Boards C17b, 17Tb (audit row 20): the side drawing in place of a disc.
+    expect(
+      screen.getByTestId("empty-state-illustration", { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
+    expect(screen.queryByTestId("empty-state-disc", { includeHiddenElements: true })).toBeNull();
     expect(
       screen.getByText("Cuando pidas factura al pagar, el estudio la sube aquí y te avisamos."),
     ).toBeOnTheScreen();

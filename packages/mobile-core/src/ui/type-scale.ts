@@ -38,19 +38,19 @@ function face(fontFamily: FaceName, fontSize: number, ratio: number) {
   return { fontFamily, fontSize, lineHeight: Math.round(fontSize * ratio) };
 }
 
-const tabular = { fontVariant: ["tabular-nums"] as "tabular-nums"[] };
 const underline = { textDecorationLine: "underline" as const };
 
 export const textVariants = {
   "titulo-pagina": face(typeFaces.serif, 30, 1.1),
   /** Redesign (option 3): the hour, the first thing read on a class or booking. */
-  "hora-grande": { ...face(typeFaces.serif, 48, 1), ...tabular },
+  // Audit: proportional figures, as the kit draws them; tabular ones spread Lora's digits.
+  "hora-grande": face(typeFaces.serif, 48, 1),
   "titulo-seccion": face(typeFaces.serif, 24, 1.15),
   "titulo-bloque": face(typeFaces.serif, 22, 1.2),
   /** Redesign: a section's title over a list. */
   "titulo-lista": face(typeFaces.serif, 18, 1.2),
-  "cifra-grande": { ...face(typeFaces.serif, 34, 1.1), ...tabular },
-  cifra: { ...face(typeFaces.serif, 24, 1.2), ...tabular },
+  "cifra-grande": face(typeFaces.serif, 34, 1.1),
+  cifra: face(typeFaces.serif, 24, 1.2),
   destacado: face(typeFaces.bold, 19, 1.3),
   "titulo-fila": face(typeFaces.semibold, 16, 1.35),
   boton: face(typeFaces.bold, 16, 1),

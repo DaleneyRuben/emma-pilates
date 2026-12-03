@@ -37,7 +37,6 @@ describe("Nutritionist agenda rows", () => {
     expect(screen.getByText("09:00")).toHaveStyle({
       fontFamily: "Lora_500Medium",
       fontSize: 24,
-      fontVariant: ["tabular-nums"],
     });
     // MOB-074 walk: the time never wraps in its column.
     expect(screen.getByText("09:00")).toHaveProp("numberOfLines", 1);

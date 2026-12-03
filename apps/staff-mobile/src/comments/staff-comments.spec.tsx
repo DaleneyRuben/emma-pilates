@@ -1,6 +1,8 @@
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
+import { Dimensions } from "react-native";
+
 import App from "../../App";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
 
@@ -78,7 +80,7 @@ async function openComments(triageStatus = 200) {
   });
   await fireEvent.press(screen.getByTestId("tab-profile"));
   await fireEvent.press(await screen.findByRole("button", { name: "Comentarios de clientas" }));
-  await waitFor(() => expect(screen.getByText("Ana Pérez")).toBeOnTheScreen());
+  await waitFor(() => expect(screen.getAllByText("Ana Pérez").length).toBeGreaterThan(0));
   return { lists, screen, triaged };
 }
 
@@ -129,6 +131,9 @@ describe("Comentarios in the Staff app", () => {
 
     expect(await screen.findByText("Clienta · ana@example.com")).toBeOnTheScreen();
     expect(screen.getByText("App de clientas · 1.1.0 · iOS 26.2")).toBeOnTheScreen();
+    // Walk of #437 (Android tablet): the sent time takes the row's room, never cut.
+    expect(screen.getByTestId("comment-sent-at")).toHaveStyle({ flex: 1, textAlign: "right" });
+    expect(screen.getByTestId("comment-sent-at")).not.toHaveProp("numberOfLines");
     await fireEvent.press(screen.getByRole("tab", { name: "Revisado" }));
     await fireEvent.changeText(
       screen.getByLabelText("Qué cambiamos"),
@@ -189,5 +194,21 @@ describe("Comentarios in the Staff app", () => {
     await screen.findByRole("button", { name: "Envíanos tu opinión" });
 
     expect(screen.queryByRole("button", { name: "Comentarios de clientas" })).not.toBeOnTheScreen();
+  });
+
+  // Audit E1 (decision 7, F18T): on a tablet the chosen comment stands beside the list.
+  it("shows the first comment beside the list on a tablet", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
+    const { screen } = await openComments();
+
+    const detail = () => within(screen.getByTestId("list-detail-detail"));
+    await waitFor(() => expect(detail().getByText(comment.text)).toBeOnTheScreen());
+    expect(detail().queryByRole("button", { name: /^Volver/ })).toBeNull();
+    expect(screen.getByRole("button", { name: /^Ana Pérez,/ })).toHaveStyle({
+      backgroundColor: "#93615D",
+    });
+    jest.restoreAllMocks();
   });
 });

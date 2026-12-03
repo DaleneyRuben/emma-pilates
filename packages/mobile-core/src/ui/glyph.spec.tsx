@@ -80,4 +80,13 @@ describe("Glyph", () => {
       expect(screen.getByTestId(`glyph-${name}`, hidden)).toBeOnTheScreen();
     }
   });
+
+  // Audit row 29: «deshacer», «sol» and «salir» draw the kit's own paths;
+  // «salir» leaves to the left of its door.
+  it("draws undo and logout as the kit does", () => {
+    expect(glyphShapes.undo.props.d).toBe("M8.5 5L4.5 9l4 4M4.5 9h9.5a5 5 0 0 1 0 10H11");
+    expect(glyphShapes.logout.props.d).toBe(
+      "M14 4.5h3.5a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H14M10 8l-4 4 4 4M6 12h9",
+    );
+  });
 });

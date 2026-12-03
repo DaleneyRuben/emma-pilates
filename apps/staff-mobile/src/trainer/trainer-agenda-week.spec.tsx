@@ -87,8 +87,10 @@ describe("Trainer agenda week at a glance (E1 B)", () => {
     expect(screen.getByLabelText("Jue 22, 1 clase")).toBeOnTheScreen();
     expect(screen.getByTestId("agenda-day-2026-10-23-count")).toHaveTextContent("—");
     expect(screen.getByLabelText("Vie 23, sin clases")).toBeOnTheScreen();
-    // «Hoy» stays next to the strip's title.
-    expect(screen.getByRole("button", { name: "Hoy" })).toBeOnTheScreen();
+    // «Hoy» stays next to the strip's title, in bold (board E-I01, audit E29).
+    expect(within(screen.getByRole("button", { name: "Hoy" })).getByText("Hoy")).toHaveStyle({
+      fontFamily: "WorkSans_700Bold",
+    });
   });
 
   // Redesign E-I01 (owner decisions 8 and 6): the next class leads, above the

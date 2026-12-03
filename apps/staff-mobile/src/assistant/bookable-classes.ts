@@ -19,3 +19,15 @@ export function canBookFor(view: SubscriptionView | null | undefined): boolean {
   const active = view.status === "active" || view.status === "expiring_soon";
   return active && bookableClasses(view.subscription) > 0;
 }
+
+/**
+ * The count a class detail gives beside her name: none without a Plan
+ * (audit E3, E36), where «0 clases disponibles» would read as a used-up Plan.
+ */
+export function classesLeftLabel(
+  subscription: SubscriptionView["subscription"] | null | undefined,
+): string | undefined {
+  if (subscription === null || subscription === undefined) return undefined;
+  const left = bookableClasses(subscription);
+  return `${left} ${left === 1 ? "clase disponible" : "clases disponibles"}`;
+}

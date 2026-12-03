@@ -24,7 +24,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { bodyScroll, CardLabel, FooterPanel, taskEdges } from "../ui/card-pieces";
+import { bodyScroll, CardLabel } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { FilterChips } from "../ui/filter-chips";
@@ -50,7 +50,7 @@ const isConflict = (response: { status: number; data: unknown }) =>
 // S26 (BKO-004): a Trainer tells the studio a machine of her Session's Branch
 // is broken; the Administrator resolves it on the admin web (AW37). Boards
 // I10–I13: the band stays fixed, each step is a white card with its label
-// inside, and «Enviar reporte» sits in the white footer with what it still needs.
+// inside, and «Enviar reporte» ends the form with what it still needs (rule 27).
 export function ReportFaultScreen({ route }: { route: { params: { sessionId: string } } }) {
   const { sessionId } = route.params;
   const navigation = useNavigation<{ goBack: () => void }>();
@@ -190,30 +190,10 @@ export function ReportFaultScreen({ route }: { route: { params: { sessionId: str
   };
 
   return (
-    <Screen edges={taskEdges} style={[column, bodyScroll.taskScreen]}>
+    <Screen style={column}>
       {header}
       <View style={bodyScroll.clip}>
-        <FormScrollView
-          contentContainerStyle={bodyScroll.content}
-          footer={
-            <FooterPanel bleed={0}>
-              {problem === "failed" ? (
-                <NoticeRow message="No pudimos enviar el reporte. Inténtalo de nuevo." />
-              ) : null}
-              {problem === "conflict" ? (
-                <NoticeRow message={`Solo hay ${shown.usable} que se pueden usar.`} />
-              ) : null}
-              {busy ? null : <MissingStep message={missing} />}
-              <PrimaryButton
-                busy={busy}
-                disabled={!ready}
-                label="Enviar reporte"
-                onPress={() => void send()}
-                testID="report-fault-send"
-              />
-            </FooterPanel>
-          }
-        >
+        <FormScrollView contentContainerStyle={bodyScroll.content}>
           <View style={styles.card}>
             <CardLabel>¿Qué equipo?</CardLabel>
             <FilterChips
@@ -248,6 +228,24 @@ export function ReportFaultScreen({ route }: { route: { params: { sessionId: str
           {byQuantity ? null : (
             <OutOfServiceSwitch onChange={setOutOfService} value={outOfService} />
           )}
+          {/* Audit E33 (E-I10, rule 27): «Enviar reporte» and its line end the
+              content, as the reception's fault does; no white band over the form. */}
+          <View style={bodyScroll.end} testID="report-fault-actions">
+            {problem === "failed" ? (
+              <NoticeRow message="No pudimos enviar el reporte. Inténtalo de nuevo." />
+            ) : null}
+            {problem === "conflict" ? (
+              <NoticeRow message={`Solo hay ${shown.usable} que se pueden usar.`} />
+            ) : null}
+            {busy ? null : <MissingStep message={missing} />}
+            <PrimaryButton
+              busy={busy}
+              disabled={!ready}
+              label="Enviar reporte"
+              onPress={() => void send()}
+              testID="report-fault-send"
+            />
+          </View>
         </FormScrollView>
       </View>
     </Screen>

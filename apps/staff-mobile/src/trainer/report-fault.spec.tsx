@@ -55,6 +55,10 @@ describe("Trainer fault report", () => {
     expect(screen.queryByPlaceholderText("Ej.: el resorte rojo se soltó")).toBeNull();
     expect(screen.queryByRole("button", { name: "Uno más" })).toBeNull();
     expect(screen.getByRole("button", { name: "Enviar reporte" })).toBeDisabled();
+    // Audit E33 (E-I10, rule 27): the action ends the form inside its scroll.
+    expect(screen.getByTestId("report-fault-actions")).toContainElement(
+      screen.getByRole("button", { name: "Enviar reporte" }),
+    );
 
     await fireEvent.press(screen.getByRole("button", { name: "Reformer 3" }));
     await fireEvent.changeText(screen.getByLabelText("¿Qué pasó?"), "El resorte rojo se soltó.");

@@ -1,5 +1,14 @@
 import { useListDecidedFreezes, useListRequestedFreezes } from "@pilates/api-contracts";
-import { LoadingState, QueryFailure, Screen, spacing, StateScreen } from "@pilates/mobile-core";
+import {
+  DetailPanel,
+  ListDetail,
+  LoadingState,
+  QueryFailure,
+  Screen,
+  spacing,
+  StateScreen,
+  useListDetail,
+} from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { ScrollView, StyleSheet } from "react-native";
 
@@ -8,6 +17,8 @@ import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { freezeDecidedDetail } from "./freeze-format";
 import { FreezeRow } from "./freeze-row";
+import { ReviewFreezeScreen } from "./review-freeze-screen";
+import { useIsTablet } from "../ui/use-is-tablet";
 
 type FreezesNavigation = {
   goBack: () => void;
@@ -25,7 +36,14 @@ export function FreezesScreen() {
   const requested = useListRequestedFreezes({ fetcher, query: { refetchOnMount: "always" } });
   const decided = useListDecidedFreezes({ fetcher, query: { refetchOnMount: "always" } });
   const header = <BackBar onBack={() => navigation.goBack()} title="Congelamientos" />;
-  const open = (freezeId: string) => navigation.navigate("ReviewFreeze", { freezeId });
+  // Audit E1 (decision 7, D07T): on a tablet the chosen request stands beside the list.
+  const tablet = useIsTablet();
+  const toDecide = requested.data?.status === 200 ? requested.data.data : [];
+  const done = decided.data?.status === 200 ? decided.data.data : [];
+  const panel = useListDetail([...toDecide, ...done].map((freeze) => freeze.id));
+  const split = tablet && panel.chosenId !== null;
+  const open = (freezeId: string) =>
+    split ? panel.choose(freezeId) : navigation.navigate("ReviewFreeze", { freezeId });
 
   if (requested.isPending) {
     return (
@@ -47,52 +65,80 @@ export function FreezesScreen() {
     );
   }
 
-  const freezes = requested.data.data;
+  const freezes = toDecide;
   // An older API has no decided list: the section is simply left out.
-  const decidedFreezes = decided.data?.status === 200 ? decided.data.data : [];
+  const decidedFreezes = done;
+  const list = (
+    <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+      {/* E-D07: the note opens the list as a soft aside, not on the band. */}
+      <SoftNote
+        icon="snowflake"
+        message="Pausan el plan de la clienta. Los días congelados se suman a su vencimiento."
+      />
+      {freezes.length === 0 ? (
+        <StateScreen
+          icon="hourglass"
+          layout="inList"
+          note="Te avisamos cuando una clienta pida pausar su plan."
+          title="No hay solicitudes por revisar"
+        />
+      ) : (
+        <RowCard label={`Por revisar · ${freezes.length}`}>
+          {freezes.map((freeze) => (
+            <FreezeRow
+              accessibilityLabel={`Revisar congelamiento de ${freeze.clientName}`}
+              freeze={freeze}
+              key={freeze.id}
+              note={freeze.reason}
+              onPress={() => open(freeze.id)}
+              selected={split && freeze.id === panel.chosenId}
+            />
+          ))}
+        </RowCard>
+      )}
+      {decidedFreezes.length === 0 ? null : (
+        <RowCard label="Decididas">
+          {decidedFreezes.map((freeze) => (
+            <FreezeRow
+              accessibilityLabel={`Ver congelamiento de ${freeze.clientName}`}
+              freeze={freeze}
+              key={freeze.id}
+              note={freezeDecidedDetail(freeze)}
+              onPress={() => open(freeze.id)}
+              selected={split && freeze.id === panel.chosenId}
+            />
+          ))}
+        </RowCard>
+      )}
+    </ScrollView>
+  );
+
+  if (split && panel.chosenId !== null) {
+    return (
+      <Screen style={styles.screen}>
+        <ListDetail
+          detail={
+            <DetailPanel onClose={panel.close}>
+              <ReviewFreezeScreen
+                key={panel.chosenId}
+                route={{ params: { freezeId: panel.chosenId } }}
+              />
+            </DetailPanel>
+          }
+          list={
+            <>
+              {header}
+              {list}
+            </>
+          }
+        />
+      </Screen>
+    );
+  }
   return (
     <Screen style={styles.screen}>
       {header}
-      <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
-        {/* E-D07: the note opens the list as a soft aside, not on the band. */}
-        <SoftNote
-          icon="snowflake"
-          message="Pausan el plan de la clienta. Los días congelados se suman a su vencimiento."
-        />
-        {freezes.length === 0 ? (
-          <StateScreen
-            icon="hourglass"
-            layout="inList"
-            note="Te avisamos cuando una clienta pida pausar su plan."
-            title="No hay solicitudes por revisar"
-          />
-        ) : (
-          <RowCard label={`Por revisar · ${freezes.length}`}>
-            {freezes.map((freeze) => (
-              <FreezeRow
-                accessibilityLabel={`Revisar congelamiento de ${freeze.clientName}`}
-                freeze={freeze}
-                key={freeze.id}
-                note={freeze.reason}
-                onPress={() => open(freeze.id)}
-              />
-            ))}
-          </RowCard>
-        )}
-        {decidedFreezes.length === 0 ? null : (
-          <RowCard label="Decididas">
-            {decidedFreezes.map((freeze) => (
-              <FreezeRow
-                accessibilityLabel={`Ver congelamiento de ${freeze.clientName}`}
-                freeze={freeze}
-                key={freeze.id}
-                note={freezeDecidedDetail(freeze)}
-                onPress={() => open(freeze.id)}
-              />
-            ))}
-          </RowCard>
-        )}
-      </ScrollView>
+      {list}
     </Screen>
   );
 }

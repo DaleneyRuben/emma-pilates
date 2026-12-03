@@ -128,6 +128,11 @@ describe("Staff Perfil groups by Role", () => {
       "Tu código de referido",
     ]);
     expect(screen.getByRole("button", { name: "Tu código de referido, DANIELA" })).toBeTruthy();
+    // Boards E-F29, E-F01, E-F03 (audit E17, E18): the bill, the QR and the gift.
+    const group = within(screen.getByTestId("profile-group-pay"));
+    for (const glyph of ["glyph-money", "glyph-qr", "glyph-gift"]) {
+      expect(group.getByTestId(glyph, { includeHiddenElements: true })).toBeOnTheScreen();
+    }
     expect(rowsOf(screen, "profile-group-settings")).toEqual(settings);
     expect(rowsOf(screen, "profile-group-help")).toEqual(help);
   });
@@ -252,8 +257,9 @@ describe("Staff Perfil footer", () => {
     const screen = await openProfile("coordinator");
 
     const footer = within(screen.getByTestId("profile-footer"));
+    // Audit row 30: the version in secundario, as the client app's.
     expect(footer.getByText(/^Emma Pilates Studio · versión \S+$/)).toHaveStyle({
-      color: "#8A5B57",
+      color: "#93615D",
     });
     expect(footer.queryByRole("link", { name: "Cerrar mi cuenta" })).toBeNull();
     // The screen's 10 pt gap plus 6 makes the 16 pt above the footer.

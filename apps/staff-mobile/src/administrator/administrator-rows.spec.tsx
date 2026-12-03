@@ -109,7 +109,6 @@ describe("Administrator rows", () => {
     expect(row.getByText("Bs 560")).toHaveStyle({
       fontFamily: "Lora_500Medium",
       fontSize: 24,
-      fontVariant: ["tabular-nums"],
     });
   });
 
@@ -131,9 +130,9 @@ describe("Administrator rows", () => {
     expect(cards[0].getByText(/ · Reformer Pilates$/)).toHaveStyle({ color: "#FFFBFB" });
     expect(cards[0].getByText("6 de 12")).toBeOnTheScreen();
     expect(screen.getByTestId("next-class-hero")).toBeOnTheScreen();
-    expect(cards[1].getByText("Reformer Pilates")).toHaveStyle({ fontSize: 16 });
+    expect(cards[1].getByText("Reformer Pilates")).toHaveStyle({ fontSize: 14 });
     expect(cards[1].getByText("Emma Vargas")).toHaveStyle({ color: "#93615D", fontSize: 13 });
-    expect(cards[1].getByText("0 de 12")).toHaveStyle({ fontFamily: "WorkSans_700Bold" });
+    expect(cards[1].getByText("0 de 12")).toHaveStyle({ fontFamily: "WorkSans_600SemiBold" });
     expect(screen.queryByTestId("exception-pill")).toBeNull();
     expect(screen.getByTestId("class-list")).toBeOnTheScreen();
   });

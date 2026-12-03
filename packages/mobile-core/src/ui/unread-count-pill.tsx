@@ -16,7 +16,7 @@ export function UnreadCountPill({
   testID,
 }: {
   count: number;
-  /** White with a 600 count, on a 600 surface such as the open tab's pill. */
+  /** White with a 600 count and a 1.5 pt 600 ring, on the open tab's 600 pill (E-K01). */
   inverted?: boolean;
   /** The 2 px white ring the Perfil tab badge draws over the icon. */
   ring?: boolean;
@@ -39,7 +39,14 @@ export function UnreadCountPill({
 }
 
 const styles = StyleSheet.create({
-  inverted: { backgroundColor: colors.card },
+  // Board E-K01 (audit E29): on the open tab the white count keeps a rosa 600 ring.
+  inverted: {
+    backgroundColor: colors.card,
+    borderColor: colors.primary,
+    borderWidth: 1.5,
+    minHeight: 20,
+    minWidth: 20,
+  },
   pill: {
     alignItems: "center",
     backgroundColor: colors.primary,

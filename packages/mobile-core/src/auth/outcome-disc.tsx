@@ -43,8 +43,26 @@ const filled = new Set<OutcomeBadgeProps["icon"]>(["check", "mail"]);
  * dead link a white disc with a 600 glyph. Inside the staff card (E-A05–A10)
  * every outcome sits on a 50 disc with its 1 pt 200 rule.
  */
-export function OutcomeDisc({ icon, surface }: OutcomeBadgeProps & { surface: "band" | "card" }) {
+export function OutcomeDisc({
+  icon,
+  surface,
+}: OutcomeBadgeProps & { surface: "band" | "card" | "result" }) {
   const solid = surface === "band" && filled.has(icon);
+  if (surface === "result") {
+    // Audit (kit `resultado`): a 56 pt rosa 100 disc at the start of the result card.
+    return (
+      <View
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={styles.result}
+        testID="outcome-badge"
+      >
+        <LineIcon color={colors.text} size={28} strokeWidth={1.6} testID={`outcome-icon-${icon}`}>
+          {icons[icon]}
+        </LineIcon>
+      </View>
+    );
+  }
   return (
     <View
       accessibilityElementsHidden
@@ -72,6 +90,14 @@ const styles = StyleSheet.create({
     height: 72,
     justifyContent: "center",
     width: 72,
+  },
+  result: {
+    alignItems: "center",
+    backgroundColor: rosa[100],
+    borderRadius: 28,
+    height: 56,
+    justifyContent: "center",
+    width: 56,
   },
   soft: { backgroundColor: rosa[50], borderColor: rosa[200], borderWidth: 1 },
   solid: { backgroundColor: colors.emphasis },

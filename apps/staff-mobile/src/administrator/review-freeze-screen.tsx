@@ -9,6 +9,7 @@ import {
   Screen,
   spacing,
   surfaces,
+  useInDetailPanel,
   Text,
 } from "@pilates/mobile-core";
 import { useQueryClient } from "@tanstack/react-query";
@@ -44,7 +45,9 @@ const decisionNotice = (body: unknown): string => {
 export function ReviewFreezeScreen({ route }: { route: { params: { freezeId: string } } }) {
   const navigation = useNavigation<ReviewNavigation>();
   const fetcher = useStaffFetcher();
-  const tablet = useIsTablet();
+  // D09T keeps a 560 pt column; beside Congelamientos (D07T) it fills the panel.
+  const inPanel = useInDetailPanel();
+  const tablet = useIsTablet() && !inPanel;
   const review = useGetFreezeReview(route.params.freezeId, { fetcher });
   const [pending, setPending] = useState<"approved" | "refused" | null>(null);
   const [refusing, setRefusing] = useState(false);

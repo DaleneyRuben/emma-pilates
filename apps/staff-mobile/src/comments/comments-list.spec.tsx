@@ -39,7 +39,8 @@ describe("E-F18 comments list", () => {
     );
 
     const row = within(screen.getByRole("button", { name: /^Lucía Fernández/ }));
-    expect(row.getByText("LF")).toBeOnTheScreen();
+    // Board E-F18 (audit E25): the initials white on a filled rosa 600 disc.
+    expect(row.getByText("LF")).toHaveStyle({ color: "#FFFBFB" });
     expect(row.getByText(/lista de espera/)).toHaveProp("numberOfLines", 2);
     expect(row.getByTestId("chevron", { includeHiddenElements: true })).toBeOnTheScreen();
   });
@@ -49,5 +50,21 @@ describe("E-F18 comments list", () => {
 
     const button = within(screen.getByRole("button", { name: "Filtrar" }));
     expect(button.getByTestId("glyph-tag", { includeHiddenElements: true })).toBeOnTheScreen();
+  });
+
+  // Rule 32 (F18T): the comment open beside the list is filled, with no chevron.
+  it("fills the chosen comment's row", async () => {
+    const screen = await render(
+      <CommentsList
+        comments={[comment("1", "Lucía Fernández")]}
+        now={now}
+        onOpen={noop}
+        selectedId="1"
+      />,
+    );
+
+    const row = screen.getByRole("button", { name: /^Lucía Fernández/ });
+    expect(row).toHaveStyle({ backgroundColor: "#93615D" });
+    expect(within(row).queryByTestId("chevron", { includeHiddenElements: true })).toBeNull();
   });
 });

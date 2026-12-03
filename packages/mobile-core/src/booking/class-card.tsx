@@ -4,7 +4,7 @@ import { Image, Pressable, StyleSheet, View } from "react-native";
 import { Chevron } from "../ui/chevron";
 import { Glyph, type GlyphName } from "../ui/glyph";
 import { Text } from "../ui/text";
-import { TypeBar } from "../ui/type-bar";
+import { ClassThumb } from "../ui/redesign-pieces";
 import { attendeesLabel, HeroAttendees } from "./hero-attendees";
 import { colors, spacing, surfaces } from "../ui/tokens";
 
@@ -176,9 +176,10 @@ export function ClassList({
 }
 
 /**
- * Any other class (Rosa Emma): the type bar, the time in Lora, the class and
- * one quiet line, the places «N de M» at the end. `standalone` gives a lone row its own
- * card; otherwise put rows in a `ClassList`.
+ * Any other class (kit `row` with its type; audit E30, E11): the class's
+ * thumbnail, the hour in `titulo-lista`, the class and one quiet line, the
+ * places «N de M» at the end. `standalone` gives a lone row its own card;
+ * otherwise put rows in a `ClassList`.
  */
 export function ClassRow({
   accessibilityLabel,
@@ -214,28 +215,40 @@ export function ClassRow({
   /** The class type that colours the bar, when the title is not its name. */
   typeName?: string;
 }) {
+  // The chosen row beside a tablet's detail is filled 600: its words turn white.
+  const tone = selected ? "onDark" : "ink";
   const content = (
     <>
-      <TypeBar name={typeName ?? title} />
-      {/* No numberOfLines: at a large text size «08:00» grows, never «08:…». */}
-      <Text style={styles.time} testID="class-row-time" variant="cifra">
-        {time}
-      </Text>
+      <ClassThumb classType={typeName ?? title} />
       <View style={styles.body}>
-        <Text variant="titulo-fila">{title}</Text>
+        {/* No numberOfLines: at a large text size «08:00» grows, never «08:…». */}
+        <Text testID="class-row-time" tone={tone} variant="titulo-lista">
+          {time}
+        </Text>
+        <Text tone={tone} variant="compacto-600">
+          {title}
+        </Text>
         {detail === undefined ? null : (
-          <Text numberOfLines={detailLines} variant="secundario">
+          <Text numberOfLines={detailLines} tone={tone} variant="secundario">
             {detail}
           </Text>
         )}
         {note === undefined ? null : (
-          <Text testID="class-row-note" variant="pastilla">
+          <Text testID="class-row-note" tone={tone} variant="pastilla">
             {note}
           </Text>
         )}
       </View>
-      {end ?? (places === undefined ? null : <Text variant="pastilla">{places}</Text>)}
-      {onPress === undefined ? null : <Chevron size={16} strokeWidth={1.5} tone="muted" />}
+      {end ??
+        (places === undefined ? null : (
+          <Text tone={tone} variant="compacto-600">
+            {places}
+          </Text>
+        ))}
+      {/* The chosen row needs no way in: its panel already shows it (H01T). */}
+      {onPress === undefined || selected ? null : (
+        <Chevron size={16} strokeWidth={1.5} tone="muted" />
+      )}
     </>
   );
   const label =
@@ -308,7 +321,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xs,
   },
   hero: { ...surfaces.emphasis, gap: spacing.smd, overflow: "hidden", padding: spacing.xlSm },
-  selected: { backgroundColor: colors.surfaceSubtle },
+  // Rule 32: the chosen row is filled rosa profundo.
+  selected: { backgroundColor: colors.primary },
   heroDetail: { alignItems: "center", flexDirection: "row", gap: spacing.smd },
   heroDetailText: { flexShrink: 1 },
   heroFigure: {
@@ -339,12 +353,10 @@ const styles = StyleSheet.create({
   row: {
     alignItems: "center",
     flexDirection: "row",
-    gap: spacing.md,
+    gap: spacing.smLg,
     minHeight: 58,
-    paddingHorizontal: spacing.mdLg,
-    paddingVertical: 11,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.smLg,
   },
   standalone: { ...surfaces.card },
-  // The time in cifra beside the type bar (follow-up 285).
-  time: { flexShrink: 0, minWidth: 62 },
 });

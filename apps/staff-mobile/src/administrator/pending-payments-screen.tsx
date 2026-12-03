@@ -6,15 +6,18 @@ import {
 import {
   ClientFace,
   colors,
+  DetailPanel,
   EmphasisCard,
   formatNotificationTime,
   Glyph,
+  ListDetail,
   LoadingState,
   QueryFailure,
   Screen,
   spacing,
   surfaces,
   Text,
+  useListDetail,
   usePullToRefresh,
   useRefetchOnFocus,
 } from "@pilates/mobile-core";
@@ -26,6 +29,8 @@ import { BackBar } from "../ui/back-bar";
 import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
 import { PersonRow } from "../ui/person-row";
+import { useIsTablet } from "../ui/use-is-tablet";
+import { ReviewPaymentScreen } from "./review-payment-screen";
 
 export type PaymentsNotice =
   | "Pago confirmado"
@@ -53,6 +58,11 @@ export function PendingPaymentsScreen() {
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
   const header = <BackBar onBack={() => navigation.goBack()} title="Pagos pendientes" />;
+  // Audit E1 (decision 7, D02T/D04T): on a tablet the chosen payment's review stands beside the list.
+  const tablet = useIsTablet();
+  const listed = pending.data?.status === 200 ? pending.data.data : [];
+  const panel = useListDetail(listed.map((payment) => payment.id));
+  const split = tablet && panel.chosenId !== null;
 
   if (pending.isPending) {
     return (
@@ -78,71 +88,109 @@ export function PendingPaymentsScreen() {
   const total = payments.reduce((sum, payment) => sum + payment.amountDueCentavos, 0);
   const now = new Date();
 
+  const list = (
+    <ScrollView
+      contentContainerStyle={bodyScroll.content}
+      refreshControl={refreshControl}
+      style={bodyScroll.scroll}
+      testID="pending-payments-list"
+    >
+      {payments.length === 0 ? (
+        // FIX-083 (Ronda 2 pick A): one small line, not half a screen.
+        <View
+          accessibilityLabel="Todo al día. No hay pagos por confirmar"
+          accessible
+          style={styles.allClear}
+          testID="pending-payments-all-clear"
+        >
+          <Glyph color={colors.successText} name="check" size={22} strokeWidth={1.7} />
+          <View style={styles.allClearText}>
+            <Text variant="titulo-fila">Todo al día</Text>
+            <Text variant="secundario">No hay pagos por confirmar</Text>
+          </View>
+        </View>
+      ) : (
+        <>
+          {/* E-D01: the pending total is the screen's one 600 hero. */}
+          <View
+            accessibilityLabel={`Por confirmar · ${payments.length} · ${formatMoney(total)} en total`}
+            accessible
+            testID="pending-payments-total"
+          >
+            <EmphasisCard eyebrow={`Por confirmar · ${payments.length}`}>
+              <View style={styles.totalLine}>
+                <Text tone="onDark" variant="cifra-grande">
+                  {formatMoney(total)}
+                </Text>
+                <Text tone="onDark" variant="destacado">
+                  en total
+                </Text>
+              </View>
+            </EmphasisCard>
+          </View>
+          {/* Audit E8 (decision 6, E-D02a): the list's title, its count at the end. */}
+          <RowCard
+            label="Por revisar"
+            labelEnd={payments.length === 1 ? "1 pago" : `${payments.length} pagos`}
+          >
+            {payments.map((payment) => (
+              <PersonRow
+                accessibilityLabel={`Revisar pago de ${payment.clientName}`}
+                amount={formatMoney(payment.amountDueCentavos)}
+                // Audit E6 (E-D02a): the time takes a second line, never «…».
+                detailLines={2}
+                detail={`${describeSale(payment)} · ${formatNotificationTime(payment.submittedAt, now).toLowerCase()}`}
+                face={
+                  <ClientFace
+                    fetcher={fetcher}
+                    name={payment.clientName}
+                    photo={payment.clientPhoto}
+                    size={36}
+                  />
+                }
+                key={payment.id}
+                name={payment.clientName}
+                onPress={() =>
+                  split
+                    ? panel.choose(payment.id)
+                    : navigation.navigate("ReviewPayment", { paymentId: payment.id })
+                }
+                selected={split && payment.id === panel.chosenId}
+                testID={`pending-payment-${payment.id}`}
+              />
+            ))}
+          </RowCard>
+        </>
+      )}
+    </ScrollView>
+  );
+
+  if (split && panel.chosenId !== null) {
+    return (
+      <Screen style={styles.screen}>
+        <ListDetail
+          detail={
+            <DetailPanel onClose={panel.close}>
+              <ReviewPaymentScreen
+                key={panel.chosenId}
+                route={{ params: { paymentId: panel.chosenId } }}
+              />
+            </DetailPanel>
+          }
+          list={
+            <>
+              {header}
+              {list}
+            </>
+          }
+        />
+      </Screen>
+    );
+  }
   return (
     <Screen style={styles.screen}>
       {header}
-      <ScrollView
-        contentContainerStyle={bodyScroll.content}
-        refreshControl={refreshControl}
-        style={bodyScroll.scroll}
-      >
-        {payments.length === 0 ? (
-          // FIX-083 (Ronda 2 pick A): one small line, not half a screen.
-          <View
-            accessibilityLabel="Todo al día. No hay pagos por confirmar"
-            accessible
-            style={styles.allClear}
-            testID="pending-payments-all-clear"
-          >
-            <Glyph color={colors.successText} name="check" size={22} strokeWidth={1.7} />
-            <View style={styles.allClearText}>
-              <Text variant="titulo-fila">Todo al día</Text>
-              <Text variant="secundario">No hay pagos por confirmar</Text>
-            </View>
-          </View>
-        ) : (
-          <>
-            {/* E-D01: the pending total is the screen's one 600 hero. */}
-            <View
-              accessibilityLabel={`Por confirmar · ${payments.length} · ${formatMoney(total)} en total`}
-              accessible
-              testID="pending-payments-total"
-            >
-              <EmphasisCard eyebrow={`Por confirmar · ${payments.length}`}>
-                <View style={styles.totalLine}>
-                  <Text tone="onDark" variant="cifra-grande">
-                    {formatMoney(total)}
-                  </Text>
-                  <Text tone="onDark" variant="destacado">
-                    en total
-                  </Text>
-                </View>
-              </EmphasisCard>
-            </View>
-            <RowCard>
-              {payments.map((payment) => (
-                <PersonRow
-                  accessibilityLabel={`Revisar pago de ${payment.clientName}`}
-                  amount={formatMoney(payment.amountDueCentavos)}
-                  detail={`${describeSale(payment)} · ${formatNotificationTime(payment.submittedAt, now).toLowerCase()}`}
-                  face={
-                    <ClientFace
-                      fetcher={fetcher}
-                      name={payment.clientName}
-                      photo={payment.clientPhoto}
-                      size={36}
-                    />
-                  }
-                  key={payment.id}
-                  name={payment.clientName}
-                  onPress={() => navigation.navigate("ReviewPayment", { paymentId: payment.id })}
-                  testID={`pending-payment-${payment.id}`}
-                />
-              ))}
-            </RowCard>
-          </>
-        )}
-      </ScrollView>
+      {list}
     </Screen>
   );
 }

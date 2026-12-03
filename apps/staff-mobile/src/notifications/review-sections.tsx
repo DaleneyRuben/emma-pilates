@@ -4,7 +4,9 @@ import {
   colors,
   formatNotificationTime,
   Glyph,
+  type GlyphName,
   radii,
+  rosa,
   spacing,
   surfaces,
   SwipeToRemove,
@@ -13,17 +15,20 @@ import {
 } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
+import { notificationIcon } from "./notification-groups";
 import { reviewLine } from "./review-notices";
 
 // The rows read their swipe's «Borrar» to offer it to screen readers (E-F15).
 function PendingRow({
   detail,
+  icon,
   onPress,
   read,
   time,
   title,
 }: {
   detail: string;
+  icon: GlyphName;
   onPress: () => void;
   read: boolean;
   time: string;
@@ -37,12 +42,22 @@ function PendingRow({
       onPress={onPress}
       style={({ pressed }) => [styles.row, styles.divided, pressed && styles.pressed]}
     >
-      {read ? <View style={styles.dotSpace} /> : <View style={styles.dot} />}
+      {/* Board E-F07 (audit E24): the kind's icon on a disc, filled while unread. */}
+      <View style={[styles.disc, !read && styles.discUnread]} testID="review-disc">
+        <Glyph
+          color={read ? colors.text : colors.onPrimary}
+          name={icon}
+          size={18}
+          strokeWidth={1.7}
+        />
+      </View>
       <View style={styles.body}>
         <Text variant="titulo-fila">{title}</Text>
         <Text variant="secundario">{detail}</Text>
         <Text variant="secundario">{time}</Text>
       </View>
+      {/* The unread dot sits by the chevron (E-F06, E-F07). */}
+      {read ? null : <View style={styles.dot} testID="review-unread-dot" />}
       <Chevron direction="right" size={16} strokeWidth={1.5} tone="quiet" />
     </Pressable>
   );
@@ -103,6 +118,7 @@ export function ReviewSections({
               >
                 <PendingRow
                   detail={line.detail}
+                  icon={notificationIcon(item.type)}
                   onPress={() => onOpen(item)}
                   read={Boolean(item.readAt)}
                   time={time}
@@ -149,15 +165,17 @@ const styles = StyleSheet.create({
   },
   decided: { backgroundColor: colors.surfaceSubtle, borderTopColor: colors.borderSoft },
   divided: { borderTopColor: colors.hairline },
-  dot: {
+  disc: {
+    alignItems: "center",
     alignSelf: "flex-start",
-    backgroundColor: colors.primary,
-    borderRadius: radii.pill,
-    height: 8,
-    marginTop: 7,
-    width: 8,
+    backgroundColor: rosa[100],
+    borderRadius: 20,
+    height: 40,
+    justifyContent: "center",
+    width: 40,
   },
-  dotSpace: { width: 8 },
+  discUnread: { backgroundColor: colors.primary },
+  dot: { backgroundColor: colors.primary, borderRadius: radii.pill, height: 8, width: 8 },
   heading: { paddingBottom: spacing.xs, paddingHorizontal: spacing.lg, paddingTop: 14 },
   pressed: { opacity: 0.7 },
   row: {

@@ -45,11 +45,18 @@ describe("Client Session detail layout", () => {
     expect(table).toHaveStyle({ backgroundColor: "#FFFBFB", borderRadius: 20 });
     expect(factValue(screen, "trainer").getByText("Instructora")).toBeOnTheScreen();
     expect(factValue(screen, "trainer").getByText("Emma Vargas")).toBeOnTheScreen();
-    expect(factValue(screen, "trainer").getByText("EV")).toBeOnTheScreen();
+    expect(factValue(screen, "trainer").queryByText("EV")).toBeNull();
     expect(factValue(screen, "branch").getByText("Centro")).toBeOnTheScreen();
     expect(factValue(screen, "places").getByText("3 lugares")).toBeOnTheScreen();
     const deadline = new Date(startsAt.getTime() - studioRules.cancellationWindowMinutes * 60_000);
     expect(factValue(screen, "cancel").getByText("Cancelas gratis hasta")).toBeOnTheScreen();
+    // Audit 9: the day's label grows with its text instead of a fixed 24 pt.
+    expect(screen.getByTestId("session-hero-day")).toHaveStyle({ minHeight: 24 });
+    expect(screen.getByTestId("session-hero-day")).not.toHaveStyle({ height: 24 });
+    // Audit 8: the deadline's value takes the row's room and wraps; it is never cut.
+    const deadlineValue = factValue(screen, "cancel").getByText(/\d\d:\d\d$/);
+    expect(deadlineValue).toHaveStyle({ flex: 1 });
+    expect(deadlineValue).not.toHaveProp("numberOfLines");
     expect(factValue(screen, "cancel").getByText(formatDateTime(deadline))).toBeOnTheScreen();
   });
 
@@ -66,9 +73,12 @@ describe("Client Session detail layout", () => {
     const { screen } = await openDetail({}, 25);
 
     expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeEnabled();
+    // Audit (rule 1): opened from Reservar, the back control names it.
+    expect(screen.getByRole("button", { name: "Volver a Reservar" })).toBeOnTheScreen();
     expect(screen.getByText("Usarás 1 de tus 25 clases.")).toBeOnTheScreen();
     const footer = within(screen.getByTestId("session-footer"));
-    expect(screen.getByTestId("session-footer")).toHaveStyle({ backgroundColor: "#FFFBFB" });
+    // Redesign C04 (rule 27): the action ends the content, inside the scroll, not a white panel.
+    expect(screen.getByTestId("session-footer")).not.toHaveStyle({ backgroundColor: "#FFFBFB" });
     expect(footer.getByText("Usarás 1 de tus 25 clases.")).toBeOnTheScreen();
   });
 

@@ -2,6 +2,7 @@ import { approvePayStatement, formatMoney, type StaffPayRowDto } from "@pilates/
 import {
   boliviaCivilDate,
   EmphasisCard,
+  useHeroTone,
   EmptyState,
   LoadingState,
   PrimaryButton,
@@ -33,6 +34,7 @@ import {
 import { AmountSheet, PaidOnSheet } from "./salary-sheets";
 import { staffPayQueryKey, useStaffPay } from "./use-staff-pay";
 import { useSalaryReceipt } from "./use-salary-receipt";
+import { usePreviousScreenLabel } from "../../ui/previous-screen-label";
 
 export type PaySalaryParams = { statementId: string };
 
@@ -73,6 +75,8 @@ const qrValue: Record<StaffPayRowDto["payoutQr"], string> = {
  */
 function PayRow({ row }: { row: StaffPayRowDto }) {
   const navigation = useNavigation<PaySalaryNavigation>();
+  const backLabel = usePreviousScreenLabel();
+  const heroTone = useHeroTone();
   const fetcher = useStaffFetcher();
   const queryClient = useQueryClient();
   const today = boliviaCivilDate(new Date());
@@ -129,13 +133,20 @@ function PayRow({ row }: { row: StaffPayRowDto }) {
   return (
     <Screen style={styles.screen}>
       <ScreenHeader
+        backLabel={backLabel}
         eyebrow={`${salaryRoleLabel(row)} · ${payMonthName(row)}`}
         onBack={() => navigation.goBack()}
         title={name}
       />
       <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
-        <EmphasisCard eyebrow="Vas a pagar" note={salaryReason(row)} testID="pay-salary-block">
-          <Text tone="onDark" variant="cifra-grande">
+        {/* Board D32T (rule 19): beside Sueldos, whose total is the hero, a white card. */}
+        <EmphasisCard
+          eyebrow="Vas a pagar"
+          note={salaryReason(row)}
+          testID="pay-salary-block"
+          whiteInPanel
+        >
+          <Text tone={heroTone} variant="cifra-grande">
             {formatMoney(amount)}
           </Text>
         </EmphasisCard>
@@ -244,10 +255,11 @@ function PayRow({ row }: { row: StaffPayRowDto }) {
 /** Loads the statement from Sueldos' own list, as a push names only its id. */
 export function PaySalaryScreen({ route }: { route: { params: PaySalaryParams } }) {
   const navigation = useNavigation<PaySalaryNavigation>();
+  const backLabel = usePreviousScreenLabel();
   const pay = useStaffPay();
   const frame = (content: ReactNode) => (
     <Screen style={styles.screen}>
-      <ScreenHeader onBack={() => navigation.goBack()} title="Pagar sueldo" />
+      <ScreenHeader backLabel={backLabel} onBack={() => navigation.goBack()} title="Pagar sueldo" />
       {content}
     </Screen>
   );

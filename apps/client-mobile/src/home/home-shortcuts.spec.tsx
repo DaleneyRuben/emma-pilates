@@ -99,7 +99,7 @@ describe("Client Home shortcut tiles", () => {
     });
     expect(screen.getByTestId("glyph-leaf", hidden)).toHaveProp("stroke", "#93615D");
     expect(screen.getByTestId("glyph-leaf", hidden)).toHaveProp("width", 20);
-    expect(screen.getByTestId("glyph-personAdd", hidden)).toHaveProp("width", 20);
+    expect(screen.getByTestId("glyph-heart", hidden)).toHaveProp("width", 20);
     expect(screen.getByTestId("shortcut-tiles")).toHaveStyle({ flexDirection: "row", gap: 10 });
   });
 
@@ -110,7 +110,10 @@ describe("Client Home shortcut tiles", () => {
 
     const row = screen.getByRole("button", { name: "Reservar una clase" });
     expect(row).toBeEnabled();
-    expect(row).toHaveStyle({ backgroundColor: "#FFFBFB", flexDirection: "row" });
+    expect(row).toHaveStyle({ flexDirection: "row" });
+    // Audit row 18: the rows share one white card, a hairline between them.
+    expect(screen.getByTestId("shortcut-rows")).toHaveStyle({ backgroundColor: "#FFFBFB" });
+    expect(screen.getAllByTestId("shortcut-divider")).toHaveLength(1);
     expect(screen.getByText("Mira los horarios")).toBeOnTheScreen();
     expect(screen.queryByText("Necesitas un plan activo")).toBeNull();
     expect(screen.queryByTestId("shortcut-lock", hidden)).toBeNull();
@@ -120,7 +123,6 @@ describe("Client Home shortcut tiles", () => {
     expect(screen.queryByRole("button", { name: "Invita a una amiga" })).toBeNull();
     expect(screen.queryByText("Su primera clase es gratis")).toBeNull();
     expect(screen.getByRole("button", { name: "Evaluación nutricional" })).toHaveStyle({
-      backgroundColor: "#FFFBFB",
       flexDirection: "row",
     });
   });

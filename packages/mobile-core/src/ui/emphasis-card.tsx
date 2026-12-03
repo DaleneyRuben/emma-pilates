@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
+import { useInDetailPanel } from "./detail-panel-context";
 import { Glyph, type GlyphName } from "./glyph";
 import { Text } from "./text";
 import { colors, radii, spacing, surfaces } from "./tokens";
@@ -31,9 +32,24 @@ export type EmphasisCardProps = {
   testID?: string;
   /** A white `titulo-bloque` title. */
   title?: string;
+  /** Beside its list (a `DetailPanel`), a white card with ink words (D32T). */
+  whiteInPanel?: boolean;
 };
 
-/** The screen's one solid 600 hero (Rosa Emma): radius 24, padding 20, white text. */
+/**
+ * The tone for words a screen puts inside a `whiteInPanel` hero: white on the
+ * 600 hero, ink once it is a white card beside its list (rule 19, D32T).
+ */
+export function useHeroTone(whiteInPanel = true): "ink" | "onDark" {
+  const inPanel = useInDetailPanel();
+  return whiteInPanel && inPanel ? "ink" : "onDark";
+}
+
+/**
+ * The screen's one solid 600 hero (Rosa Emma): radius 24, padding 20, white text.
+ * With `whiteInPanel`, beside a list that already has the hero it is a white
+ * card with ink words (rule 19; board D32T draws it so, D16T and M06T do not).
+ */
 export function EmphasisCard({
   action,
   children,
@@ -43,29 +59,31 @@ export function EmphasisCard({
   pill,
   testID,
   title,
+  whiteInPanel = false,
 }: EmphasisCardProps) {
+  const tone = useHeroTone(whiteInPanel);
   return (
-    <View style={styles.card} testID={testID}>
+    <View style={[styles.card, tone === "ink" && styles.cardInPanel]} testID={testID}>
       {lead}
       {eyebrow === undefined ? null : (
-        <Text tone="onDark" variant="etiqueta">
+        <Text tone={tone} variant="etiqueta">
           {eyebrow}
         </Text>
       )}
       {pill === undefined ? null : (
         <View>
-          <Text tone="onDark" variant="pastilla">
+          <Text tone={tone} variant="pastilla">
             {pill}
           </Text>
         </View>
       )}
       {title === undefined ? null : (
-        <Text tone="onDark" variant="titulo-bloque">
+        <Text tone={tone} variant="titulo-bloque">
           {title}
         </Text>
       )}
       {note === undefined ? null : (
-        <Text tone="onDark" variant="cuerpo">
+        <Text tone={tone} variant="cuerpo">
           {note}
         </Text>
       )}
@@ -106,6 +124,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xlSm,
   },
   card: { ...surfaces.emphasis, gap: spacing.sm, padding: spacing.xlSm },
+  // The hero's gradient is an image over its colour: clear it, or it paints over the white.
+  cardInPanel: { ...surfaces.card, experimental_backgroundImage: [] },
   wide: { alignSelf: "stretch", borderRadius: radii.button, minHeight: 48 },
   pressed: { opacity: 0.85 },
 });

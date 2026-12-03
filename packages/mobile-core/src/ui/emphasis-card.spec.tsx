@@ -1,5 +1,6 @@
 import { fireEvent, render } from "@testing-library/react-native";
 
+import { DetailPanelContext } from "./detail-panel-context";
 import { EmphasisCard, OnEmphasisButton } from "./emphasis-card";
 import { Text } from "./text";
 import { textVariants } from "./type-scale";
@@ -77,5 +78,21 @@ describe("OnEmphasisButton", () => {
       ...textVariants.boton,
       color: "#93615D",
     });
+  });
+
+  // Board D32T (rule 19): beside a list that holds the hero, a `whiteInPanel`
+  // hero is a white card with ink words, its gradient cleared.
+  it("turns white with ink words inside a detail panel when asked", async () => {
+    const screen = await render(
+      <DetailPanelContext.Provider value>
+        <EmphasisCard eyebrow="Vas a pagar" testID="hero" whiteInPanel />
+      </DetailPanelContext.Provider>,
+    );
+
+    expect(screen.getByTestId("hero")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      experimental_backgroundImage: [],
+    });
+    expect(screen.getByText("Vas a pagar")).toHaveStyle({ color: "#93615D" });
   });
 });

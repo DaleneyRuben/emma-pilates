@@ -37,8 +37,25 @@ type SessionManagerOptions = {
   /** Ends this phone's push association with the Account, before sign-out. */
   releaseDevice?: () => Promise<void>;
   resolveCurrent: (credential: string) => Promise<CurrentAuthenticationPrincipalDto | null>;
+  /** How long a launch waits for the saved session's answer (audit row 35). */
+  restoreTimeoutMs?: number;
   revokeCurrent: (credential: string) => Promise<void>;
 };
+
+/**
+ * Audit rows 35–36: the saved session could not be checked at launch, because
+ * the server did not answer in time or could not be reached. The session is
+ * not lost: the app says so with «Reintentar» instead of showing Login.
+ */
+export class SessionUnreachableError extends Error {
+  constructor(cause?: unknown) {
+    super("session_unreachable");
+    this.name = "SessionUnreachableError";
+    this.cause = cause;
+  }
+}
+
+const defaultRestoreTimeoutMs = 15_000;
 
 /**
  * «cancelled» stays on «Hola de nuevo»; «failed» says to try again; «invalid»
@@ -99,6 +116,7 @@ export function createSessionManager(options: SessionManagerOptions): SessionMan
     installationIdentifier,
     releaseDevice,
     resolveCurrent,
+    restoreTimeoutMs = defaultRestoreTimeoutMs,
     revokeCurrent,
   } = options;
   const keychain = createBiometricKeychain({
@@ -215,7 +233,21 @@ export function createSessionManager(options: SessionManagerOptions): SessionMan
         return null;
       }
 
-      return resolveCredential(credential);
+      // A hung or missing server must not hold the launch (row 35) nor look
+      // like a sign-out (row 36): it fails as unreachable, the credential kept.
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const timeout = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new SessionUnreachableError()), restoreTimeoutMs);
+      });
+      try {
+        return await Promise.race([resolveCredential(credential), timeout]);
+      } catch (error) {
+        // Only no answer is unreachable: fetch fails with a TypeError when there
+        // is no network or server; any other failure (a 500) is a real error.
+        throw error instanceof TypeError ? new SessionUnreachableError(error) : error;
+      } finally {
+        clearTimeout(timer);
+      }
     },
     // A password or recovery sign-in follows «Usar otra cuenta», a key the
     // server refused, or a recovery that revoked it: nothing to keep here.

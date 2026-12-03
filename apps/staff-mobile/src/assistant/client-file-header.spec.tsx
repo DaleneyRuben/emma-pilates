@@ -33,16 +33,20 @@ describe("Client file header", () => {
     expect(screen.queryByText(/7000004/)).toBeNull();
   });
 
-  it("marks a Client without a phone the same way", async () => {
+  // Audit E2 (E35): no phone at all is «Sin teléfono», not an incomplete one.
+  it("says a Client without a phone has none", async () => {
     const screen = await openLucia(pendingLucia(null, "2026-10-14T15:00:00.000Z"));
 
-    expect(screen.getByText("Celular incompleto")).toBeOnTheScreen();
+    expect(screen.getByText("Sin teléfono")).toBeOnTheScreen();
+    expect(screen.queryByText("Celular incompleto")).toBeNull();
   });
 
   it("keeps a complete phone with its flag", async () => {
     const screen = await openLucia(pendingLucia("+591 70011001", "2026-10-14T15:00:00.000Z"));
 
     expect(screen.getByText(/🇧🇴 \+591 70011001/)).toBeOnTheScreen();
+    // Board E-C08 (audit E27): plain text under her name, no white capsule.
+    expect(screen.getByTestId("client-contact")).not.toHaveStyle({ backgroundColor: "#FFFBFB" });
     expect(screen.queryByText("Celular incompleto")).toBeNull();
   });
 

@@ -16,10 +16,11 @@ import { QueryFailure } from "../ui/query-failure";
 import { Screen } from "../ui/screen";
 import { ScreenTopBar } from "../ui/screen-top-bar";
 import { SectionTitle } from "../ui/section-title";
+import { SmallButton } from "../ui/small-button";
 import { TabletColumn } from "../ui/tablet-layout";
 import { TextButton } from "../ui/text-button";
 import { Text } from "../ui/text";
-import { colors, radii, spacing, surfaces } from "../ui/tokens";
+import { spacing, surfaces } from "../ui/tokens";
 import { NotificationGroup, type NotificationActionFor } from "./notification-row";
 import { usePushNotifications } from "./push-notifications";
 import { useNotificationRemoval } from "./use-notification-removal";
@@ -196,11 +197,12 @@ export function NotificationsScreen({
     <Screen style={styles.screen}>
       {header(
         unread.length > 0 ? (
-          <TextButton
+          <SmallButton
             disabled={markAllRead.isPending}
+            icon="check"
             label="Marcar leídas"
             onPress={() => markAllRead.mutate()}
-            style={styles.markRead}
+            testID="notifications-mark-read"
           />
         ) : undefined,
       )}
@@ -223,13 +225,6 @@ export function NotificationsScreen({
 
 const styles = StyleSheet.create({
   content: { gap: spacing.md, paddingBottom: spacing.xxl },
-  // C19: «Marcar leídas» on a white pill at the end of the band's back row.
-  markRead: {
-    backgroundColor: colors.card,
-    borderRadius: radii.pill,
-    minHeight: 36,
-    paddingHorizontal: spacing.mdLg,
-  },
   // C19b: the soft 50 inset with its 1 pt 200 rule.
   notice: {
     ...surfaces.soft,

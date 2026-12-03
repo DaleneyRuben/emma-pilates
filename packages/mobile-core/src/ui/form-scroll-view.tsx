@@ -1,13 +1,22 @@
-import { useEffect, useRef, type PropsWithChildren, type ReactNode, type RefObject } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type PropsWithChildren,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import {
   Keyboard,
   KeyboardAvoidingView,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
   ScrollView,
   type StyleProp,
   type ViewStyle,
 } from "react-native";
 
-import { useBandScroll } from "./screen";
+import { StatusVeil, useBandScroll } from "./screen";
 
 /**
  * A form's scrolling column that moves up above the keyboard. Android draws
@@ -53,6 +62,12 @@ export function FormScrollView({
   const scroller = scrollRef ?? ownScroller;
   const bleed = useBandScroll();
   const keyboardUp = useRef(false);
+  // Rule 4 (audit row 16): once the band has scrolled, veil the status bar.
+  const [scrolled, setScrolled] = useState(false);
+  const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const moved = event.nativeEvent.contentOffset.y > 0;
+    if (moved !== scrolled) setScrolled(moved);
+  };
   const reveal = useRef(revealEndWithKeyboard);
   const revealEnd = () => {
     if (reveal.current && keyboardUp.current) scroller.current?.scrollToEnd({ animated: true });
@@ -100,11 +115,15 @@ export function FormScrollView({
         // Lucía», grows the content after the keyboard is up.
         onContentSizeChange={revealEndWithKeyboard ? revealEnd : undefined}
         onLayout={revealEndWithKeyboard ? revealEnd : undefined}
+        onScroll={band ? onScroll : undefined}
         ref={scroller}
+        scrollEventThrottle={band ? 16 : undefined}
+        testID={testID === undefined ? undefined : `${testID}-scroll`}
         style={band ? bleed.style : undefined}
       >
         {children}
       </ScrollView>
+      {band ? <StatusVeil visible={scrolled} /> : null}
       {footer}
     </KeyboardAvoidingView>
   );

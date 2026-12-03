@@ -7,13 +7,16 @@ import {
 import {
   BrandToast,
   colors,
+  DetailPanel,
   EmptyState,
+  ListDetail,
   LoadingState,
   QueryFailure,
   Screen,
   SegmentedTabs,
   spacing,
   surfaces,
+  useListDetail,
   usePullToRefresh,
   useRefetchOnFocus,
   useStickyNotice,
@@ -28,7 +31,9 @@ import { BackBar } from "../ui/back-bar";
 import { useCashBranches } from "../ui/branch-chips";
 import { BranchField } from "../ui/branch-field";
 import { bodyScroll } from "../ui/card-pieces";
+import { EquipmentFaultScreen } from "./equipment-fault-screen";
 import { FaultRow } from "./fault-row";
+import { useIsTablet } from "../ui/use-is-tablet";
 import { openFaultsParams, useOpenFaults } from "./use-open-fault-count";
 
 export type EquipmentFaultsParams = { branchId?: string; resolved?: string };
@@ -83,6 +88,12 @@ export function EquipmentFaultsScreen({
   const notice = useStickyNotice(route?.params?.resolved, dismiss);
   const header = <BackBar onBack={() => navigation.goBack()} title="Fallas de equipos" />;
   const page = status === "open" ? open : resolved;
+  // Audit E1 (decision 7, H06T): on a tablet the chosen open fault stands beside the list.
+  const tablet = useIsTablet();
+  const openItems = status === "open" ? (open.data?.items ?? []) : [];
+  const panel = useListDetail(openItems.map((issue) => issue.id));
+  const split = tablet && panel.chosenId !== null;
+  const chosenIssue = openItems.find((issue) => issue.id === panel.chosenId);
   // Item 11: each Branch's open count on its choice.
   const perBranch = useOpenFaults()?.perBranch;
   const branchChoices = branches.options.map((option) => {
@@ -114,64 +125,97 @@ export function EquipmentFaultsScreen({
   }
 
   const items = page.data?.items ?? [];
-  return (
-    <Screen style={styles.screen} testID="equipment-faults">
-      {header}
-      <ScrollView
-        contentContainerStyle={bodyScroll.content}
-        refreshControl={refreshControl}
-        style={bodyScroll.scroll}
-      >
-        {branches.options.length > 1 ? (
-          <View style={styles.card}>
-            <BranchField
-              onSelect={setPicked}
-              options={branchChoices}
-              selectedId={branch.id}
-              selectedName={branch.name}
-            />
-          </View>
-        ) : null}
-        <SegmentedTabs
-          onSelect={setStatus}
-          options={[
-            { key: "open", label: `Abiertas · ${open.data?.totalItems ?? 0}` },
-            { key: "resolved", label: "Resueltas" },
-          ]}
-          selected={status}
-        />
-        {items.length === 0 ? (
-          status === "open" ? (
-            <EmptyState
-              icon="check"
-              message={`Todo el equipo de ${branch.name} se puede usar. Si una instructora reporta una falla, te avisamos y aparece aquí.`}
-              title="No hay fallas abiertas"
-            />
-          ) : null
-        ) : (
-          <View style={styles.list}>
-            {items.map((issue, index) => (
-              <View key={issue.id}>
-                {index === 0 ? null : <View style={styles.divider} />}
-                <FaultRow
-                  issue={issue}
-                  onPress={
-                    status === "open"
-                      ? () =>
+  const list = (
+    <ScrollView
+      contentContainerStyle={bodyScroll.content}
+      refreshControl={refreshControl}
+      style={bodyScroll.scroll}
+    >
+      {branches.options.length > 1 ? (
+        <View style={styles.card}>
+          <BranchField
+            onSelect={setPicked}
+            options={branchChoices}
+            selectedId={branch.id}
+            selectedName={branch.name}
+          />
+        </View>
+      ) : null}
+      <SegmentedTabs
+        onSelect={setStatus}
+        options={[
+          { key: "open", label: `Abiertas · ${open.data?.totalItems ?? 0}` },
+          { key: "resolved", label: "Resueltas" },
+        ]}
+        selected={status}
+      />
+      {items.length === 0 ? (
+        status === "open" ? (
+          <EmptyState
+            icon="check"
+            message={`Todo el equipo de ${branch.name} se puede usar. Si una instructora reporta una falla, te avisamos y aparece aquí.`}
+            title="No hay fallas abiertas"
+          />
+        ) : null
+      ) : (
+        <View style={styles.list}>
+          {items.map((issue, index) => (
+            <View key={issue.id}>
+              {index === 0 ? null : <View style={styles.divider} />}
+              <FaultRow
+                issue={issue}
+                onPress={
+                  status !== "open"
+                    ? undefined
+                    : split
+                      ? () => panel.choose(issue.id)
+                      : () =>
                           navigation.navigate("EquipmentFault", {
                             issue,
                             branchId: branch.id,
                             branchName: branch.name,
                           })
-                      : undefined
-                  }
-                />
-              </View>
-            ))}
-          </View>
-        )}
-      </ScrollView>
-      {notice === null ? null : <BrandToast onClose={dismiss} title={notice} />}
+                }
+                selected={split && issue.id === panel.chosenId}
+              />
+            </View>
+          ))}
+        </View>
+      )}
+    </ScrollView>
+  );
+  const toast = notice === null ? null : <BrandToast onClose={dismiss} title={notice} />;
+
+  if (split && chosenIssue !== undefined) {
+    return (
+      <Screen style={styles.screen} testID="equipment-faults">
+        <ListDetail
+          detail={
+            <DetailPanel onClose={panel.close}>
+              <EquipmentFaultScreen
+                key={chosenIssue.id}
+                route={{
+                  params: { issue: chosenIssue, branchId: branch.id, branchName: branch.name },
+                }}
+              />
+            </DetailPanel>
+          }
+          list={
+            <>
+              {header}
+              {list}
+            </>
+          }
+        />
+        {toast}
+      </Screen>
+    );
+  }
+  return (
+    <Screen style={styles.screen} testID="equipment-faults">
+      {header}
+      {list}
+      {toast}
     </Screen>
   );
 }

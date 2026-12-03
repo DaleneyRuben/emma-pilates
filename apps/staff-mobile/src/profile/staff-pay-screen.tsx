@@ -1,10 +1,13 @@
 import {
+  DetailPanel,
   IconRowGroup,
+  ListDetail,
   LoadingState,
   QueryFailure,
   Screen,
   spacing,
   StateScreen,
+  useListDetail,
   useMobileIdentity,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
@@ -17,6 +20,7 @@ import { useIsStackRoot } from "../ui/use-is-stack-root";
 import { useIsTablet } from "../ui/use-is-tablet";
 import { OtherPayments } from "./other-payments";
 import { PayHistory } from "./pay-history";
+import { PayStatementScreen } from "./pay-statement-screen";
 import { otherPayments, paySummary } from "./pay-ledger";
 import { PaySummaryCard } from "./pay-summary-card";
 import { PayoutQrRow } from "./payout-qr/payout-qr-row";
@@ -37,6 +41,9 @@ export function StaffPayScreen() {
   const navigation = useNavigation<PayNavigation>();
   const tablet = useIsTablet();
   const pay = useOwnPay();
+  // Audit E1 (decision 7, M01T/M06T): on a tablet the chosen statement stands beside Mis pagos.
+  const panel = useListDetail((pay.loaded?.statements ?? []).map((statement) => statement.id));
+  const split = tablet && panel.chosenId !== null;
   const tab = useIsStackRoot();
   const role = useMobileIdentity().session?.role;
   // Only the Trainer and the Nutritionist have an agenda to go back to.
@@ -100,30 +107,58 @@ export function StaffPayScreen() {
   }
   const summary = paySummary(statements, payments);
   const others = otherPayments(statements, payments);
+  const list = (
+    <ScrollView
+      contentContainerStyle={[bodyScroll.content, tablet && !split && styles.tablet]}
+      refreshControl={pay.refreshControl}
+      style={bodyScroll.scroll}
+    >
+      {summary === null ? null : <PaySummaryCard summary={summary} />}
+      {statements.length === 0 ? null : (
+        <PayHistory
+          onOpen={(statementId) =>
+            split ? panel.choose(statementId) : navigation.navigate("PayStatement", { statementId })
+          }
+          payments={payments}
+          selectedId={split ? panel.chosenId : null}
+          statements={statements}
+        />
+      )}
+      {others.length === 0 ? null : (
+        <OtherPayments
+          payments={others}
+          title={statements.length === 0 ? "Pagos" : "Otros pagos"}
+        />
+      )}
+      {qrRow}
+    </ScrollView>
+  );
+  if (split && panel.chosenId !== null) {
+    return (
+      <Screen style={styles.screen}>
+        <ListDetail
+          detail={
+            <DetailPanel onClose={panel.close}>
+              <PayStatementScreen
+                key={panel.chosenId}
+                route={{ params: { statementId: panel.chosenId } }}
+              />
+            </DetailPanel>
+          }
+          list={
+            <>
+              {header}
+              {list}
+            </>
+          }
+        />
+      </Screen>
+    );
+  }
   return (
     <Screen style={styles.screen}>
       {header}
-      <ScrollView
-        contentContainerStyle={[bodyScroll.content, tablet && styles.tablet]}
-        refreshControl={pay.refreshControl}
-        style={bodyScroll.scroll}
-      >
-        {summary === null ? null : <PaySummaryCard summary={summary} />}
-        {statements.length === 0 ? null : (
-          <PayHistory
-            onOpen={(statementId) => navigation.navigate("PayStatement", { statementId })}
-            payments={payments}
-            statements={statements}
-          />
-        )}
-        {others.length === 0 ? null : (
-          <OtherPayments
-            payments={others}
-            title={statements.length === 0 ? "Pagos" : "Otros pagos"}
-          />
-        )}
-        {qrRow}
-      </ScrollView>
+      {list}
     </Screen>
   );
 }

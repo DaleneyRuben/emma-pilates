@@ -52,7 +52,7 @@ export function PlainRow({
   accessibilityState?: AccessibilityState;
   chevron?: "right" | "down" | "up" | "none";
   detail?: string;
-  /** Leaves the dot's room empty when false, so labels line up. */
+  /** The unread mark, by the chevron (E-F06); it also fills the icon's disc. */
   dot?: boolean;
   /** Redesign (kit `rows` with `icon`): the row's glyph on a 36 pt rosa 100 disc. */
   icon?: GlyphName;
@@ -64,21 +64,28 @@ export function PlainRow({
 }) {
   const content = (
     <>
-      {dot === undefined ? null : dot ? (
-        <View style={styles.dot} testID="notification-unread-dot" />
-      ) : (
-        <View style={styles.dotSpace} />
-      )}
       {icon === undefined ? null : (
-        <View style={styles.disc} testID="plain-row-disc">
-          <Glyph color={colors.text} name={icon} size={18} strokeWidth={1.7} />
+        // Board E-F06 (audit E24): an unread notice's disc is filled rosa profundo.
+        <View style={[styles.disc, dot === true && styles.discUnread]} testID="plain-row-disc">
+          <Glyph
+            color={dot === true ? colors.onPrimary : colors.text}
+            name={icon}
+            size={18}
+            strokeWidth={1.7}
+          />
         </View>
       )}
       <View style={styles.body}>
         <Text variant="titulo-fila">{label}</Text>
         {detail === undefined ? null : <Text variant="secundario">{detail}</Text>}
       </View>
-      {value === undefined ? null : <Text variant="compacto">{value}</Text>}
+      {value === undefined ? null : (
+        <Text testID="plain-row-value" variant="compacto">
+          {value}
+        </Text>
+      )}
+      {/* Board E-F06 (audit E24): the unread dot sits by the chevron. */}
+      {dot === true ? <View style={styles.dot} testID="notification-unread-dot" /> : null}
       {chevron === "none" || onPress === undefined ? null : (
         <Chevron direction={chevron} size={16} strokeWidth={1.5} tone="quiet" />
       )}
@@ -121,7 +128,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     borderRadius: radii.pill,
     height: 8,
-    marginTop: spacing.smd,
     width: 8,
   },
   disc: {
@@ -132,13 +138,15 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 36,
   },
-  dotSpace: { width: 8 },
+  discUnread: { backgroundColor: colors.primary },
   group: { ...surfaces.card, overflow: "hidden" },
   hairline: { backgroundColor: colors.hairline, height: 1 },
   indent: { paddingLeft: spacing.xl + spacing.lg },
   pressed: { opacity: 0.7 },
+  // Audit E14 (kit `row`): the value and chevron sit in the row's middle,
+  // not at its first line; only the unread dot stays by the label.
   row: {
-    alignItems: "flex-start",
+    alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 52,

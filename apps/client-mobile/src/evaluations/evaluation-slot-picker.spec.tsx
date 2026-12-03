@@ -1,4 +1,5 @@
 import { render, fireEvent } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import { EvaluationSlotPicker } from "./evaluation-slot-picker";
 import { dayName, firstDay, secondDay, slot } from "./evaluation-test-support";
@@ -34,5 +35,19 @@ describe("EvaluationSlotPicker prices", () => {
 
     expect(screen.getByRole("button", { name: "Turno 09:00" })).toBeOnTheScreen();
     expect(screen.queryByText("Bs 70")).toBeNull();
+  });
+
+  // Audit row 33 (kit `tira-de-dias`): the strip reaches the card's edge, so
+  // a day past the width peeks out there instead of being cut in the padding.
+  it("lets the day strip run to the card's edge", async () => {
+    const screen = await render(
+      <EvaluationSlotPicker days={[{ date: firstDay, slots: [paid] }]} onPick={jest.fn()} />,
+    );
+
+    const strip = screen.getByTestId("evaluation-day-strip");
+    expect(strip).toHaveStyle({ marginRight: -16 });
+    expect(StyleSheet.flatten(strip.props.contentContainerStyle)).toMatchObject({
+      paddingRight: 16,
+    });
   });
 });

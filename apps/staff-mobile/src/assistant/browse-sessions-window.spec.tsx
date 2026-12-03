@@ -120,5 +120,9 @@ describe("Assistant Reservar booking window (FIX-026)", () => {
     await waitFor(() =>
       expect(screen.getByText("Esa clase todavía no abre para reservar.")).toBeOnTheScreen(),
     );
+    // Audit E4 (E37): after a rejection only its notice speaks.
+    expect(
+      screen.queryByText("Se descuenta 1 clase de su plan. Le avisamos por notificación."),
+    ).toBeNull();
   });
 });

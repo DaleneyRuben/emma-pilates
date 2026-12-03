@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, waitFor } from "@testing-library/react-native";
-import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { clearMobileQueryCache, colors } from "@pilates/mobile-core";
 
+import { jsonResponse } from "../test-support";
 import { assistantRoutes, openClientSearch } from "./assistant-fixtures";
 
 jest.setTimeout(20_000);
@@ -20,6 +21,16 @@ describe("Buscar clienta layout (redesign option A)", () => {
     const band = screen.getByTestId("root-header");
     expect(band).toContainElement(screen.getByTestId("client-search-input"));
     expect(screen.queryByText(/al menos dos letras/)).toBeNull();
+  });
+
+  // Audit E12 (kit `field`): the example stands upright; at rest the field
+  // carries a soft 1 pt 400 rule.
+  it("draws the search's example upright on a softly ruled field", async () => {
+    const screen = await openClientSearch(assistantRoutes());
+
+    const input = screen.getByTestId("client-search-input");
+    expect(input).toHaveStyle({ fontFamily: "WorkSans_400Regular" });
+    expect(input.parent).toHaveStyle({ borderColor: colors.border, borderWidth: 1 });
   });
 
   it("opens Nueva clienta from the shortcuts card before a search", async () => {
@@ -62,5 +73,23 @@ describe("Buscar clienta layout (redesign option A)", () => {
     await fireEvent.changeText(screen.getByPlaceholderText("Nombre, teléfono o correo"), "luc");
     await waitFor(() => expect(screen.getByText("No pudimos buscar clientas.")).toBeOnTheScreen());
     expect(screen.getByRole("button", { name: buttonLabel })).toBeOnTheScreen();
+  });
+
+  // Board E-C04 (audit E16): the invoices' count on the outline label, each
+  // shortcut's icon on a rosa 100 disc with no outline.
+  it("draws the shortcuts' count and discs as the board does", async () => {
+    const screen = await openClientSearch({
+      ...assistantRoutes(),
+      "/api/v1/staff/invoices?filter=pending": () =>
+        jsonResponse({ items: [{ paymentId: "p-1" }, { paymentId: "p-2" }] }),
+    });
+
+    await waitFor(() =>
+      expect(screen.getByTestId("client-search-invoice-count")).toHaveStyle({
+        backgroundColor: "#FFFBFB",
+        borderRadius: 8,
+      }),
+    );
+    expect(screen.getByTestId("client-search-invoice-count")).toHaveTextContent("2");
   });
 });

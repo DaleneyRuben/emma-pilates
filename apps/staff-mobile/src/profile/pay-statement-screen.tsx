@@ -1,5 +1,12 @@
 import { formatMoney } from "@pilates/api-contracts";
-import { EmphasisCard, Screen, ScreenHeader, spacing, Text } from "@pilates/mobile-core";
+import {
+  EmphasisCard,
+  Screen,
+  ScreenHeader,
+  spacing,
+  Text,
+  useInDetailPanel,
+} from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { ScrollView, StyleSheet, View } from "react-native";
 
@@ -15,6 +22,7 @@ import { PaymentStrip } from "./pay-statement-card";
 import { StatementGate } from "./statement-gate";
 import { useReceiptViewer } from "./receipt-viewer";
 import { useOwnPay } from "./use-own-pay";
+import { usePreviousScreenLabel } from "../ui/previous-screen-label";
 
 type StatementNavigation = {
   goBack: () => void;
@@ -25,7 +33,11 @@ type StatementNavigation = {
 // its state lead in Palo de rosa; each concept is a row that opens by day.
 export function PayStatementScreen({ route }: { route: { params: { statementId: string } } }) {
   const navigation = useNavigation<StatementNavigation>();
-  const tablet = useIsTablet();
+  // Audit E7 (rule 1): «‹ Mis pagos» or «‹ Liquidación», the screen under it.
+  const backLabel = usePreviousScreenLabel();
+  // Its own 560 pt column, except beside Mis pagos (M06T), where it fills the panel.
+  const inPanel = useInDetailPanel();
+  const tablet = useIsTablet() && !inPanel;
   const pay = useOwnPay();
   const receipts = useReceiptViewer();
 
@@ -41,6 +53,7 @@ export function PayStatementScreen({ route }: { route: { params: { statementId: 
             <View style={styles.body} testID="pay-statement">
               <ScreenHeader
                 eyebrow={status.kind === "open" ? "Periodo en curso" : "Liquidación"}
+                backLabel={backLabel}
                 onBack={() => navigation.goBack()}
                 title={heading}
               />

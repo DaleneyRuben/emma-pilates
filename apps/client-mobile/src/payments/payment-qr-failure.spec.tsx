@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, waitFor } from "@testing-library/react-native";
-import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { clearMobileQueryCache, colors } from "@pilates/mobile-core";
 
 import { jsonResponse, routeFetcher } from "../test-support";
 import { baseRoutes, intent, openPlanDetail, pngHeader } from "./purchase-test-support";
@@ -29,6 +29,11 @@ describe("Client payment QR that cannot load", () => {
     await fireEvent.press(screen.getByTestId("plan-continue-to-payment"));
 
     expect(await screen.findByText("No pudimos cargar el QR del estudio.")).toBeOnTheScreen();
+    // Board C10q2 (audit row 17): a compact row, then a solid «Reintentar».
+    expect(screen.getByTestId("qr-failure")).toHaveStyle({ flexDirection: "row" });
+    expect(screen.getByRole("button", { name: "Reintentar" })).toHaveStyle({
+      backgroundColor: colors.primary,
+    });
     reachable = true;
     await fireEvent.press(screen.getByRole("button", { name: "Reintentar" }));
 

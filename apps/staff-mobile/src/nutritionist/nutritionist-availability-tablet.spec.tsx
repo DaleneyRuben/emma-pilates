@@ -34,6 +34,10 @@ describe("Nutritionist availability on a tablet", () => {
       "accessibilityState",
       { selected: true },
     );
+    // Audit E10 (N05T, rule 32): the whole chosen row is filled rosa profundo.
+    const chosen = screen.getByRole("button", { name: "Editar horario Lunes, 9:00 – 13:00" });
+    expect(chosen).toHaveStyle({ backgroundColor: "#93615D" });
+    expect(within(chosen).getByText("9:00 – 13:00")).toHaveStyle({ color: "#FFFBFB" });
     const panel = within(screen.getByTestId("availability-form-panel"));
     expect(panel.getByRole("header", { name: "Editar horario" })).toBeOnTheScreen();
     expect(panel.queryByRole("button", { name: /^Volver/ })).toBeNull();

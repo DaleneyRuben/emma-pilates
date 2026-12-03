@@ -25,7 +25,11 @@ export function payPeriodHeading(statement: { periodStart: string; periodEnd: st
   // FIX-090: the days in the shared list format, «lun 26 oct – dom 1 nov».
   const first = statement.periodStart;
   const last = new Date(end.getTime() - 24 * 60 * 60 * 1_000).toISOString().slice(0, 10);
-  const heading =
+  const spoken =
     first === last ? formatListDate(first) : `${formatListDate(first)} – ${formatListDate(last)}`;
-  return { heading, label: `Liquidación del ${heading}` };
+  // Audit E13: a date never breaks inside itself («mar 17» / «nov»); the line
+  // may still break at the dash.
+  const whole = (date: string) => formatListDate(date).replace(/ /g, "\u00a0");
+  const heading = first === last ? whole(first) : `${whole(first)} – ${whole(last)}`;
+  return { heading, label: `Liquidación del ${spoken}` };
 }

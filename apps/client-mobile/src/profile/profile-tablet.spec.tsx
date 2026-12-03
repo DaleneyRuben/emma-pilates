@@ -47,7 +47,10 @@ describe("Perfil on a tablet", () => {
     expect(left).toHaveStyle({ width: 300 });
     expect(right).toHaveStyle({ flex: 1 });
     expect(within(left).getByText("Sofía Guzmán")).toBeOnTheScreen();
-    expect(within(left).getByTestId("profile-identity")).toHaveStyle({ flexDirection: "column" });
+    // Audit row 14: the identity is a centred white card with «Editar» inside it.
+    const identity = within(left).getByTestId("profile-identity");
+    expect(identity).toHaveStyle({ alignItems: "center", backgroundColor: "#FFFBFB" });
+    expect(within(identity).getByRole("button", { name: "Editar" })).toBeOnTheScreen();
     expect(within(left).getByRole("button", { name: "Cerrar sesión" })).toBeOnTheScreen();
     // The column's 16 pt gap is already the footer's 16 pt.
     expect(within(left).getByTestId("profile-footer")).toHaveStyle({ marginTop: 0 });

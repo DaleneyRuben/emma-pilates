@@ -28,6 +28,7 @@ import { useStaffFetcher } from "../../staff-fetcher";
 import { bodyScroll, SoftNote } from "../../ui/card-pieces";
 import { firstName } from "./salary-format";
 import { staffPayQueryKey } from "./use-staff-pay";
+import { usePreviousScreenLabel } from "../../ui/previous-screen-label";
 
 export type SalaryPayoutQrParams = { staffMemberId: string; name: string };
 
@@ -42,6 +43,7 @@ const failed = "No pudimos avisar el problema. Inténtalo de nuevo.";
 export function SalaryPayoutQrScreen({ route }: { route: { params: SalaryPayoutQrParams } }) {
   const { name, staffMemberId } = route.params;
   const navigation = useNavigation();
+  const backLabel = usePreviousScreenLabel();
   const fetcher = useStaffFetcher();
   const queryClient = useQueryClient();
   const result = useGetStaffMemberPayoutQr(staffMemberId, {
@@ -87,7 +89,12 @@ export function SalaryPayoutQrScreen({ route }: { route: { params: SalaryPayoutQ
   };
 
   const header = (
-    <ScreenHeader eyebrow="QR de cobro" onBack={() => navigation.goBack()} title={name} />
+    <ScreenHeader
+      backLabel={backLabel}
+      eyebrow="QR de cobro"
+      onBack={() => navigation.goBack()}
+      title={name}
+    />
   );
   if (result.isPending) {
     return (

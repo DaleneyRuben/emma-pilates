@@ -8,10 +8,11 @@ import {
   formatCancellationWindow,
   formatStartTime,
   formatTimeRange,
-  IconRow,
-  IconRowGroup,
+  Glyph,
+  type GlyphName,
   isInsideCancellationWindow,
   radii,
+  rosa,
   spacing,
   StatePill,
   Text,
@@ -166,22 +167,35 @@ export function BookingRow({
   );
 }
 
-/** C05c's facts inside the cancel sheet: the class, then that it returns to the Plan. */
+/** One fact of C05c's sheet (kit `fact`): the icon on a 40 pt 100 disc, the line, its note. */
+function SheetFact({ icon, note, text }: { icon: GlyphName; note?: string; text: string }) {
+  return (
+    <View style={styles.fact} testID="cancel-fact">
+      <View style={styles.factDisc} testID="cancel-fact-disc">
+        <Glyph color={colors.text} name={icon} size={20} strokeWidth={1.7} />
+      </View>
+      <View style={styles.rowTexts}>
+        <Text variant="compacto-600">{text}</Text>
+        {note === undefined ? null : <Text variant="secundario">{note}</Text>}
+      </View>
+    </View>
+  );
+}
+
+/**
+ * C05c's facts inside the cancel sheet: the class, then that it returns to
+ * the Plan, as rows with icon discs and no card (audit row 24).
+ */
 export function CancelBookingFacts({ booking }: { booking: UpcomingBookingDto }) {
   return (
-    <IconRowGroup>
-      <View style={styles.factRow}>
-        <IconRow
-          icon="calendar"
-          label={`${booking.classTypeName} · ${formatDateTime(booking.startsAt)}`}
-        />
-        <Text
-          style={styles.factNote}
-          variant="secundario"
-        >{`${booking.trainerName} · ${booking.branchName}`}</Text>
-      </View>
-      <IconRow icon="undo" label="La clase vuelve a tu plan" />
-    </IconRowGroup>
+    <View style={styles.facts} testID="cancel-facts">
+      <SheetFact
+        icon="calendar"
+        note={`${booking.trainerName} · ${booking.branchName}`}
+        text={`${booking.classTypeName} · ${formatDateTime(booking.startsAt)}`}
+      />
+      <SheetFact icon="undo" text="La clase vuelve a tu plan" />
+    </View>
   );
 }
 
@@ -197,12 +211,16 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 52,
   },
-  factNote: {
-    marginLeft: 64,
-    marginTop: -spacing.sm,
-    paddingBottom: spacing.sm,
+  fact: { alignItems: "center", flexDirection: "row", gap: spacing.md, minHeight: 44 },
+  factDisc: {
+    alignItems: "center",
+    backgroundColor: rosa[100],
+    borderRadius: 20,
+    height: 40,
+    justifyContent: "center",
+    width: 40,
   },
-  factRow: {},
+  facts: { gap: spacing.smLg },
   row: {
     alignItems: "center",
     flexDirection: "row",

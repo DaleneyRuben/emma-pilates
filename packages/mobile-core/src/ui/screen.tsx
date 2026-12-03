@@ -12,7 +12,7 @@ import {
   ScrollView,
   type ScrollViewProps,
   StyleSheet,
-  type View,
+  View,
   type ViewStyle,
 } from "react-native";
 import {
@@ -37,6 +37,17 @@ const InsideTabBarContext = createContext(false);
 // redesign the bar floats over the screen, which keeps room for it instead.
 export function InsideTabBar({ children }: { children: ReactNode }) {
   return <InsideTabBarContext.Provider value>{children}</InsideTabBarContext.Provider>;
+}
+
+const TabRootContext = createContext(false);
+
+/**
+ * The root screen of a tab's stack. Only there, and on a sign-in page with no
+ * back control, does the ground draw the branch top right; a pushed screen or
+ * a form leaves it out (redesign batch 2, audit row 19, kit `deco: 'none'`).
+ */
+export function TabRoot({ children }: { children: ReactNode }) {
+  return <TabRootContext.Provider value>{children}</TabRootContext.Provider>;
 }
 
 /**
@@ -83,12 +94,13 @@ function keepsTopEdge(edges: SafeAreaViewProps["edges"]): boolean {
 }
 
 export type ScreenProps = SafeAreaViewProps & {
-  /** The drawing top right of the ground; the branch unless the board shows another. */
+  /** The drawing top right of the ground; the branch on a tab's root, none elsewhere. */
   decoration?: GroundDecoration;
 };
 
 export function Screen({ children, decoration, edges, style, ...props }: ScreenProps) {
   const insideTabBar = useContext(InsideTabBarContext);
+  const tabRoot = useContext(TabRootContext);
   // A screen inside another one (the iPad's client file beside the search)
   // starts at its parent's content: its band reaches up through the parent's
   // top padding instead of a safe area it does not overlap.
@@ -125,7 +137,7 @@ export function Screen({ children, decoration, edges, style, ...props }: ScreenP
         ]}
       >
         {/* A screen nested in another (the iPad's client file) stands on its parent's ground. */}
-        {parent === null ? <Ground decoration={decoration} /> : null}
+        {parent === null ? <Ground decoration={decoration ?? (tabRoot ? "rama" : "none")} /> : null}
         {children}
       </SafeAreaView>
     </ScreenFrameContext.Provider>
@@ -155,7 +167,30 @@ export function useBandScroll(): {
   };
 }
 
+/**
+ * Rule 4: nothing scrolls under the status bar. Over a scroll whose band
+ * reaches the top edge, the ground's colour covers the status bar once the
+ * content has moved (audit row 16, «Crea tu cuenta»); at rest the ground and
+ * its drawing show there as the boards draw them.
+ */
+export function StatusVeil({ visible }: { visible: boolean }) {
+  const frame = useContext(ScreenFrameContext);
+  const insetTop = useContext(SafeAreaInsetsContext)?.top ?? 0;
+  if (!visible || frame === null || insetTop === 0) return null;
+  return (
+    <View
+      pointerEvents="none"
+      style={[
+        styles.veil,
+        { height: insetTop, left: -frame.left, right: -frame.left, top: -frame.top },
+      ]}
+      testID="status-veil"
+    />
+  );
+}
+
 const styles = StyleSheet.create({
+  veil: { backgroundColor: colors.surface, position: "absolute", zIndex: 1 },
   screen: {
     backgroundColor: colors.surface,
     flex: 1,

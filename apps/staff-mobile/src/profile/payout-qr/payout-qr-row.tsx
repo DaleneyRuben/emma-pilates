@@ -28,7 +28,7 @@ export function PayoutQrRow({
     payoutQr.data?.status === 200 ? payoutQrRowValue(payoutQr.data.data.payoutQr) : undefined;
   return (
     <ProfileRow
-      icon="image"
+      icon="qr"
       label={label}
       onPress={onPress}
       testID="profile-payout-qr"

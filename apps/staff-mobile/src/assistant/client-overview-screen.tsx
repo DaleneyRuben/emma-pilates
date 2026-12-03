@@ -6,12 +6,10 @@ import {
 } from "@pilates/api-contracts";
 import {
   ClientFace,
-  colors,
   isCompletePhone,
   LoadingState,
   PrimaryButton,
   QueryFailure,
-  radii,
   Screen,
   ScreenHeader,
   spacing,
@@ -153,14 +151,17 @@ export function ClientOverviewScreen({
             >
               {client.name}
             </Text>
-            <View style={styles.contactBox}>
+            <View style={styles.contactBox} testID="client-contact">
               <Text variant="compacto">
                 {isCompletePhone(client.phone) ? (
                   describeContact(client.phone, client.email)
                 ) : (
-                  // Walkthrough finding 95: as the admin web's file (finding 74).
+                  // Walkthrough finding 95: as the admin web's file (finding 74);
+                  // audit E2 (E35): with no phone stored it says so.
                   <>
-                    <Text variant="compacto">Celular incompleto</Text>
+                    <Text variant="compacto">
+                      {(client.phone ?? "").trim() === "" ? "Sin teléfono" : "Celular incompleto"}
+                    </Text>
                     {` · ${client.email}`}
                   </>
                 )}
@@ -280,18 +281,8 @@ export function ClientOverviewScreen({
 }
 
 const styles = StyleSheet.create({
-  // Small text never sits on the 200 band: the contact rides on a white
-  // capsule, as the band's subtitle does. It is no card, so it casts no
-  // shadow; its outline is the capsule's own white.
-  contactBox: {
-    alignSelf: "flex-start",
-    backgroundColor: colors.card,
-    borderColor: colors.card,
-    borderWidth: 1,
-    borderRadius: radii.control + spacing.xs,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 5,
-  },
+  // Board E-C08 (audit E27): the phone and the email in plain text under her name.
+  contactBox: { alignSelf: "flex-start" },
   gapped: { gap: spacing.md },
   identity: { alignItems: "center", flexDirection: "row", gap: spacing.mdLg },
   identityBody: { flex: 1, gap: spacing.smd },

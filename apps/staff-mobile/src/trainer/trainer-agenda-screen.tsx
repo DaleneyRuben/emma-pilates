@@ -104,7 +104,8 @@ export function TrainerAgendaScreen({
           style={styles.todayButton}
           testID="agenda-today"
         >
-          <Text variant="compacto">Hoy</Text>
+          {/* Board E-I01 (audit E29): «Hoy» in bold, as a small button's word. */}
+          <Text variant="boton-chico">Hoy</Text>
         </Pressable>
       </View>
       <DayStrip

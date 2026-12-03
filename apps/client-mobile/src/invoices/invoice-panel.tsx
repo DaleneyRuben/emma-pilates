@@ -1,4 +1,4 @@
-import { EmptyState, spacing } from "@pilates/mobile-core";
+import { EmptyState, spacing, surfaces } from "@pilates/mobile-core";
 import {
   NavigationContext,
   useNavigation,
@@ -32,12 +32,15 @@ export function InvoicePanel({
   if (paymentId === null) {
     return (
       <View style={styles.empty} testID="invoice-panel-empty">
-        <EmptyState
-          icon="receipt"
-          message="Toca una factura de la lista para ver sus datos y descargarla aquí."
-          title="Elige una factura"
-          variant="panel"
-        />
+        {/* Board 03Tc/17T (`elige`, audit row 32): the prompt on a white card. */}
+        <View style={styles.emptyCard} testID="invoice-panel-empty-card">
+          <EmptyState
+            icon="receipt"
+            message="Toca una factura de la lista para ver sus datos y descargarla aquí."
+            title="Elige una factura"
+            variant="panel"
+          />
+        </View>
       </View>
     );
   }
@@ -52,4 +55,5 @@ export function InvoicePanel({
 
 const styles = StyleSheet.create({
   empty: { flex: 1, justifyContent: "center", padding: spacing.xxl },
+  emptyCard: { ...surfaces.card, paddingHorizontal: spacing.xl, paddingVertical: spacing.xlLg + 2 },
 });

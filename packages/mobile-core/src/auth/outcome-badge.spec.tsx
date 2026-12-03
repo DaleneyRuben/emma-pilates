@@ -1,4 +1,4 @@
-import { fireEvent, render, waitFor } from "@testing-library/react-native";
+import { within, fireEvent, render, waitFor } from "@testing-library/react-native";
 
 import { EmailChangeLinkScreen } from "../account/email-change-link-screen";
 import { colors } from "../ui/tokens";
@@ -49,7 +49,22 @@ describe("The outcome badge (MOB-035)", () => {
       await fireEvent.press(screen.getByRole("button", { name: "Enviar enlace" }));
 
       await screen.findByText("Revisa tu correo");
-      expectBadge(screen, staff ? "soft" : "solid", "check", "Revisa tu correo");
+      if (staff) {
+        expectBadge(screen, "soft", "check", "Revisa tu correo");
+        return;
+      }
+      // Audit (C20b, kit `resultado`): a client's outcome under its titled bar
+      // is a left-aligned card, a 56 pt rosa 100 disc and a titulo-bloque title.
+      expect(screen.getByTestId("outcome-badge", hidden)).toHaveStyle({
+        backgroundColor: "#F9E7DF",
+        height: 56,
+        width: 56,
+      });
+      expect(
+        within(screen.getByTestId("authentication-panel")).getByText("Revisa tu correo"),
+      ).not.toHaveStyle({
+        textAlign: "center",
+      });
     },
   );
 

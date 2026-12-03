@@ -90,7 +90,8 @@ export function NewClientScreen() {
   // FormB (FIX-089): what a save is missing, named at the top of the form.
   const missing = [
     nameError === undefined ? null : "Nombre",
-    emailError === undefined ? null : "Correo electrónico",
+    // Audit E5 (E38): a correo already in use is said on its field, not missing.
+    emailError === undefined || emailInUse ? null : "Correo electrónico",
     phoneError === undefined ? null : "Celular",
     channelError === undefined ? null : "¿Cómo nos conoció?",
   ].filter((label): label is string => label !== null);

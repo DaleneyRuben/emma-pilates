@@ -17,8 +17,14 @@ export const emailHint = (teamAccess: boolean) =>
 export function FormAlert({ children }: PropsWithChildren) {
   return (
     <View accessibilityRole="alert" accessible style={styles.alert} testID="form-alert">
-      <Glyph color={colors.text} name="alert" size={18} strokeWidth={1.6} />
-      <Text style={styles.alertText} variant="cuerpo">
+      <Glyph
+        color={colors.destructivo}
+        name="alert"
+        size={18}
+        strokeWidth={1.7}
+        testID="form-alert-icon"
+      />
+      <Text style={styles.alertText} tone="destructivo" variant="cuerpo">
         {children}
       </Text>
     </View>
@@ -153,13 +159,13 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     minHeight: 24,
   },
-  // C01e: the failure on 50 with a 1.5 pt 400 rule, said in words.
+  // Redesign audit (row 10): white, ruled and said in destructivo like the form summary.
   alert: {
     alignItems: "flex-start",
-    backgroundColor: colors.errorTint,
-    borderColor: colors.borderStrong,
-    borderRadius: radii.inset,
-    borderWidth: 1.5,
+    backgroundColor: colors.card,
+    borderColor: colors.destructivo,
+    borderRadius: radii.cell,
+    borderWidth: 1,
     flexDirection: "row",
     gap: spacing.smLg,
     paddingHorizontal: spacing.mdLg,

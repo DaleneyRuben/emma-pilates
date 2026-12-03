@@ -55,7 +55,7 @@ export function SessionHero({ detail, quiet = false }: { detail: HeroDetail; qui
         source={classFigureWhite(detail.classType.name)}
         style={styles.figure}
       />
-      <View style={styles.pill}>
+      <View style={styles.pill} testID="session-hero-day">
         <Text variant="pastilla">{day}</Text>
       </View>
       <Text style={styles.hour} tone="onDark" variant="hora-grande">
@@ -90,13 +90,16 @@ const styles = StyleSheet.create({
   },
   hour: { marginTop: spacing.smd },
   line: { alignItems: "center", flexDirection: "row", gap: spacing.smd },
+  // Audit 9: at least 24 high but free to grow, so a large font or Android's
+  // wider metrics never cut «Jueves 3 de diciembre».
   pill: {
     alignSelf: "flex-start",
     backgroundColor: colors.card,
     borderRadius: 8,
-    height: 24,
     justifyContent: "center",
+    minHeight: 24,
     paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xxs,
   },
   quietHero: {
     ...surfaces.card,

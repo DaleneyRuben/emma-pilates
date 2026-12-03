@@ -1,0 +1,99 @@
+import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { clearMobileQueryCache } from "@pilates/mobile-core";
+
+import App from "../../App";
+import { createStaffRuntime, jsonResponse, openToConfirm, routeFetcher } from "../test-support";
+
+jest.setTimeout(20_000);
+
+const administrator = {
+  id: "staff-2",
+  name: "Paola Mendoza",
+  email: "paola.mendoza@example.com",
+  phone: null,
+  role: "administrator",
+  branches: [],
+};
+const submittedAt = new Date(Date.now() - 20 * 60_000).toISOString();
+const payment = (id: string, clientName: string) => ({
+  amountDueCentavos: 56_000,
+  clientName,
+  id,
+  planName: "Paquete de 8 clases",
+  receiptAvailable: false,
+  submittedAt,
+});
+const review = (id: string, clientName: string) => ({
+  amountDueCentavos: 56_000,
+  classAllowance: 8,
+  clientName,
+  creditAppliedCentavos: 0,
+  decidedAt: null,
+  durationDays: 30,
+  durationMonths: 1,
+  id,
+  method: "transfer",
+  planId: "plan-1",
+  planName: "Paquete de 8 clases",
+  planPriceCentavos: 56_000,
+  receipt: null,
+  receiptUrl: null,
+  rejectionReason: null,
+  state: "pending",
+  submittedAt,
+  subscriptionId: null,
+});
+
+// Board E-D04, E-D05 (audit E20, E21): the state on a white capsule on the
+// hero, the facts as rows with their icon on a disc, «Total» in bold sans,
+// and the refusal's notice with its rosa 200 rule.
+describe("Revisar pago as the board draws it", () => {
+  afterEach(async () => {
+    await cleanup();
+    clearMobileQueryCache();
+  });
+
+  it("draws the state, the facts, the total and the refusal notice", async () => {
+    const screen = await render(
+      <App
+        runtime={createStaffRuntime(
+          routeFetcher({
+            "/api/v1/staff-members/current": () => jsonResponse(administrator),
+            "/api/v1/notifications/unread-count": () => jsonResponse({ unread: 0 }),
+            "/api/v1/administrator/payments/pending": () =>
+              jsonResponse([payment("payment-1", "Carla Mendoza")]),
+            "/api/v1/administrator/payments/payment-1": () =>
+              jsonResponse({
+                ...review("payment-1", "Carla Mendoza"),
+                discountCentavos: 9_900,
+                planPriceCentavos: 65_900,
+              }),
+          }),
+          "administrator",
+        )}
+      />,
+    );
+    await openToConfirm(screen);
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Revisar pago de Carla Mendoza" }),
+    );
+
+    await waitFor(() => expect(screen.getByTestId("review-state")).toBeOnTheScreen());
+    expect(screen.getByTestId("review-state")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderRadius: 999,
+    });
+    expect(
+      within(screen.getByTestId("review-facts")).getAllByTestId("plain-row-disc").length,
+    ).toBeGreaterThan(1);
+    expect(within(screen.getByText("Total").parent!).getByText("Bs 560")).toHaveStyle({
+      fontFamily: "WorkSans_600SemiBold",
+    });
+
+    await fireEvent.press(screen.getByRole("button", { name: "Rechazar" }));
+    expect(await screen.findByTestId("review-reject-notice")).toHaveStyle({
+      borderColor: "#E7CCBF",
+      borderWidth: 1,
+    });
+  });
+});

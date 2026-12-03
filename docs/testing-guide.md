@@ -13444,3 +13444,70 @@ C. **On the iPad (N05T, N07T).** The list on the left with the first block
    its form there; «Nuevo horario» (an outline here) opens an empty form and
    clears a half-filled one. Saving keeps the chosen block and starts the form
    over. With nothing published, the empty card stands beside the new form.
+
+## Test 222: fixes from the redesign audit (PR #437)
+
+The audit's findings in both apps (`redesign-audit-client-findings.md` rows
+1–38, `redesign-audit-staff-findings.md` E1–E33). Run both apps against the
+local API with the Test 5A fixtures on the iPhone 16 Pro, the iPad Pro 11, the
+Android phone emulator and an Android tablet (800 × 1280). JavaScript only.
+
+A. **Launch without a server (rows 35–36).** Signed in, stop the API (or make it
+   accept and never answer) and reopen the app: after at most 15 s it says «No
+   pudimos conectarnos. Revisa tu conexión e inténtalo de nuevo.» with
+   «Reintentar», never the logo forever, a blank screen or Login. Start the API
+   and tap «Reintentar»: the app shows «Conectando con el estudio» while it
+   waits, then opens signed in. A server that answers with an error (a 500) is
+   not «can't connect»: the app lands on Login.
+B. **Client class detail (rows 1, 2, 8, 9, 11).** «Reservar» ends the content;
+   the back control says «‹ Reservar» or «‹ Mis reservas»; «Cancelas gratis
+   hasta» keeps its hour and the day label grows on Android; the trainer is her
+   name alone.
+C. **Client forms and access (rows 4, 5, 10, 16, 19, 21, 27, 34).** The form
+   summary and the sign-in failure are white with a Destructivo rule and icon;
+   «Crea tu cuenta» scrolled under the clock shows a ground-coloured veil;
+   pushed screens and forms have no branch drawing (tab roots and sign-in do);
+   chips read Work Sans 12/700 and the Branch capsule 14/600; «Elige el país» is
+   the same sheet on iOS and Android with a search icon and the chosen country
+   filled rosa profundo; on Iniciar sesión the button stands 30 pt under the
+   fields and a rosa 100 hairline sits 4 pt above «¿No tienes una cuenta?».
+D. **Client Inicio, Perfil and lists (rows 3, 12–15, 18, 20, 22–25, 28–33, 37, 38).**
+   Empty states carry their drawing; «Marcar leídas» is a small outline button
+   with a check; the avatar initials are Lora; on a tablet the identity is a
+   white card and the footer links are bold and apart (a «·» between them on a
+   phone); «Subir otro comprobante» leads with the upload icon; «Accesos rápidos»
+   are rows in one card; «Invita a una amiga» has the heart; end labels sit in
+   the row's middle; «¿Cancelar esta reserva?» shows rows with icon discs; the
+   Pago QR failure is a compact row with a solid «Reintentar»; Cerrar mi cuenta's
+   discs are rosa 100; undo, sun and logout match the kit. At the largest text
+   size, a class row's trainer line wraps and the plan ring's figure stays
+   inside its stroke.
+E. **Client tablets (rows 6, 25, 31–33).** The class chosen in Reservar is filled
+   rosa profundo; the day tiles carry the disc shadow; «Elige una clase» and
+   «Elige una factura» stand on a white card; the evaluation's day strip runs to
+   the card's edge; on the 800 pt Android tablet Inicio is one column where only
+   the next class and the plan sit side by side.
+F. **Staff tablets, list and detail (E1).** On the iPad and the Android tablet,
+   Pagos pendientes, Congelamientos, Fallas de equipos, Facturas, Comentarios,
+   Sueldos, Mis pagos, Cancelar una clase and Horario show the list in a 377 pt
+   column with a rosa 200 hairline and the first item's detail beside it, with
+   no back control; tapping another item changes the detail in place and fills
+   its row rosa profundo. Confirming, rejecting, resolving or paying from the
+   panel keeps that item and its confirmation in the panel (the next item never
+   slides under the finger): «Clase cancelada» stays until its back control, a
+   decided payment shows its notice on «Pagos pendientes» instead of going to
+   «Hoy», and a fault or salary closes the panel with its notice on the list.
+   Horario keeps both columns while another day loads.
+G. **Staff details (E2–E33).** A client with no phone says «Sin teléfono»;
+   without a plan the class gives no class count; a rejection hides the discount
+   note; an email in use is not counted in the form summary; every back control
+   names the screen it returns to; Pagos pendientes has «Por revisar · N pagos»
+   and keeps the time on a second line; Revisar pago shows «Pendiente» on a
+   white capsule, the facts with icon discs, a bold «Total» and a ruled refusal
+   notice; class rows carry the class thumbnail; «Próxima» and «Quién viene»
+   draw the class; «Enviar reporte» ends the fault form; tab and row icons
+   (bill, clock, QR, gift, padlock, wrench) match the boards; Notificaciones
+   rows have their icon discs with the dot by the chevron; comment initials are
+   on a filled disc; Mis pagos rows start with a state disc; the client file's
+   contact is plain text; Horario with several branches sets the branch and
+   days in one card; «Hoy» on the week card is bold.

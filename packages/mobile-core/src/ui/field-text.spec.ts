@@ -17,8 +17,13 @@ describe("fieldTextProps", () => {
       color: "#93615D",
       fontFamily: "Lora_500Medium",
       fontSize: 34,
-      fontVariant: ["tabular-nums"],
     });
     expect(fieldTextProps("", "cifra-grande").style.fontFamily).toBe("Lora_500Medium");
+  });
+
+  // Audit E12 (kit `field` with its icon): a search's example stands upright.
+  it("keeps a search's example upright", () => {
+    expect(fieldTextProps("", "search").style.fontFamily).toBe("WorkSans_400Regular");
+    expect(fieldTextProps("Lu", "search").style.fontFamily).toBe("WorkSans_400Regular");
   });
 });

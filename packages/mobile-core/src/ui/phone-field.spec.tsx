@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { fireEvent, render } from "@testing-library/react-native";
+import { fireEvent, render, within } from "@testing-library/react-native";
+import { Platform } from "react-native";
 
 import { bolivia, phoneCountryByIso } from "../account/phone-number";
 import { PhoneField, type PhoneValue } from "./phone-field";
@@ -65,6 +66,31 @@ describe("PhoneField", () => {
     expect(screen.getAllByRole("button", { name: "Bolivia, +591" })).toHaveLength(1);
     expect(screen.getByRole("button", { name: "Bolivia, +591", selected: true })).toBeOnTheScreen();
   });
+
+  // Audit row 27 (board C01b9): the same sheet on iPhone and Android, the
+  // chosen country filled rosa profundo, the search with its icon.
+  it.each(["ios", "android"] as const)(
+    "draws the country sheet as the board does on %s",
+    async (os) => {
+      Platform.OS = os;
+      const screen = await render(<Harness initial={{ country: { ...bolivia }, digits: "" }} />);
+
+      await fireEvent.press(screen.getAllByRole("button", { name: "País: Bolivia, +591" })[0]);
+
+      expect(screen.getByTestId("country-sheet")).toBeOnTheScreen();
+      expect(screen.getByText("Elige el país")).toBeOnTheScreen();
+      expect(screen.getByRole("button", { name: "Cancelar" })).toBeOnTheScreen();
+      expect(
+        within(screen.getByTestId("country-search")).getByTestId("glyph-search", {
+          includeHiddenElements: true,
+        }),
+      ).toBeOnTheScreen();
+      expect(screen.getByRole("button", { name: "Bolivia, +591", selected: true })).toHaveStyle({
+        backgroundColor: "#93615D",
+      });
+      Platform.OS = "ios";
+    },
+  );
 
   it("filters the list by name or code and closes on «Cancelar»", async () => {
     const screen = await render(<Harness />);

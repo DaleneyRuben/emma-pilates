@@ -53,6 +53,10 @@ export const glyphShapes = {
   ),
   // 11's confirmed payment (follow-up 111), the check the icon row draws.
   check: <Polyline points="4.5,12.5 9.5,17.5 19.5,7" />,
+  // Kit `heart` (audit row 22): «Invita a una amiga».
+  heart: (
+    <Path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.5 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" />
+  ),
   clock: (
     <>
       <Circle cx={12} cy={12} r={8.5} />
@@ -194,9 +198,8 @@ export const glyphShapes = {
       <Path d="M20 15l-4.5-4.5L6 20" />
     </>
   ),
-  logout: (
-    <Path d="M14 4.5H6.5a1.5 1.5 0 0 0-1.5 1.5v12a1.5 1.5 0 0 0 1.5 1.5H14M10 12h10M16.5 8.5L20 12l-3.5 3.5" />
-  ),
+  // Kit `out` (audit row 29): the door on the right, the arrow leaving left.
+  logout: <Path d="M14 4.5h3.5a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H14M10 8l-4 4 4 4M6 12h9" />,
   mail: (
     <>
       <Rect height={13} rx={2.5} width={18} x={3} y={5.5} />
@@ -227,6 +230,32 @@ export const glyphShapes = {
   share: (
     <Path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13" />
   ),
+  // Kit `money` (audit E17, E19): the bill of Historial de pagos and Sueldos.
+  money: (
+    <>
+      <Rect height={11} rx={2.5} width={18} x={3} y={6.5} />
+      <Circle cx={12} cy={12} r={2.5} />
+      <Path d="M6.5 9.5v5M17.5 9.5v5" />
+    </>
+  ),
+  // Kit `qr` (audit E18): «Tu QR de cobro».
+  qr: (
+    <>
+      <Rect height={6} rx={1} width={6} x={4} y={4} />
+      <Rect height={6} rx={1} width={6} x={14} y={4} />
+      <Rect height={6} rx={1} width={6} x={4} y={14} />
+      <Path d="M14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5zM20 14v.5M14 20v-.5" />
+    </>
+  ),
+  // Kit `tool` (audit E19): Fallas de equipos.
+  tool: <Path d="M14.5 6a4 4 0 0 0-5 5L4 16.5 7.5 20l5.5-5.5a4 4 0 0 0 5-5L15.5 12 12 8.5z" />,
+  // Kit `search` (board C01b9's country search, audit row 27).
+  search: (
+    <>
+      <Circle cx={11} cy={11} r={6.5} />
+      <Path d="M16 16l4.5 4.5" />
+    </>
+  ),
   // C2 C: a freeze's notice.
   snowflake: <Path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9" />,
   // Perfil's «Política de privacidad» (walkthrough n.º 16, C18): a shield
@@ -237,10 +266,11 @@ export const glyphShapes = {
       <Polyline points="9,12 11.2,14.2 15.5,9.8" />
     </>
   ),
+  // Kit `sun` (30-planes, audit row 29): eight short rays round the disc.
   sun: (
     <>
-      <Path d="M12 3v4M12 17v4M3 12h4M17 12h4" />
-      <Circle cx={12} cy={12} r={4} />
+      <Circle cx={12} cy={12} r={3.8} />
+      <Path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6L18 18M18 6l-1.4 1.4M7.4 16.6L6 18" />
     </>
   ),
   tag: (
@@ -251,7 +281,8 @@ export const glyphShapes = {
   ),
   // Walkthrough n.º 10 (C19c): the swipe's «Borrar».
   trash: <Path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" />,
-  undo: <Path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4" />,
+  // Kit `UNDO` (25-mis-reservas, audit row 29): the arrow back over its bend.
+  undo: <Path d="M8.5 5L4.5 9l4 4M4.5 9h9.5a5 5 0 0 1 0 10H11" />,
   upload: (
     <Path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M4.5 15v3.5a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5V15" />
   ),

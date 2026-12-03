@@ -16,6 +16,7 @@ import {
   ConfirmationSheet,
   Glyph,
   InlineError,
+  illustrations,
   LoadingState,
   QueryFailure,
   Screen,
@@ -202,8 +203,9 @@ export function BookingsScreen({
     <QueryFailure label="No pudimos cargar tus reservas." onRetry={() => void upcoming.refetch()} />
   ) : items.length === 0 ? (
     <ScrollView contentContainerStyle={styles.empty} refreshControl={refreshControl}>
+      {/* Audit (C05e): the board's side drawing, not a small icon. */}
       <StateScreen
-        icon="calendar"
+        illustration={illustrations.side}
         note="Cuando reserves una clase, aparecerá aquí."
         primaryAction={{
           label: "Reservar una clase",

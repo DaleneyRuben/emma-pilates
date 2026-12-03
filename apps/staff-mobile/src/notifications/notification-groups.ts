@@ -1,4 +1,5 @@
 import type { NotificationDto } from "@pilates/api-contracts";
+import type { GlyphName } from "@pilates/mobile-core";
 
 export type NotificationEntry =
   | { kind: "single"; key: string; notification: NotificationDto }
@@ -25,6 +26,23 @@ const plurals: Record<string, string> = {
   session_assigned: "clases asignadas",
   session_cancelled: "clases canceladas",
 };
+
+/** Board E-F06 (audit E24): the icon on each kind's disc. */
+const icons: Record<string, GlyphName> = {
+  equipment_issue_reported: "tool",
+  evaluation_booked: "leaf",
+  evaluation_cancelled: "leaf",
+  evaluation_rescheduled: "leaf",
+  feedback_received: "message",
+  freeze_requested: "snowflake",
+  payment_confirmed: "check",
+  payment_submitted: "money",
+  salary_paid: "money",
+  session_assigned: "calendar",
+  session_cancelled: "calendar",
+};
+
+export const notificationIcon = (type: string): GlyphName => icons[type] ?? "bell";
 
 function groupLabel(type: string, items: NotificationDto[]): string {
   const plural = plurals[type];

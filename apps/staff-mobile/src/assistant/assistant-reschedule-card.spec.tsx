@@ -55,7 +55,7 @@ describe("Assistant reschedule option card", () => {
 
     expect(button).toHaveStyle({ borderColor: "transparent", borderWidth: 2 });
     expect(card.getByTestId("class-row-time")).toHaveTextContent(/^\d\d:\d\d$/);
-    expect(card.getByTestId("class-row-time")).toHaveStyle(textVariants.cifra);
+    expect(card.getByTestId("class-row-time")).toHaveStyle(textVariants["titulo-lista"]);
     expect(card.getByText("Reformer Pilates")).toHaveStyle({ color: "#93615D" });
     // The owner's pick C: her name only, without her face or initials.
     expect(card.queryByText("EV")).toBeNull();

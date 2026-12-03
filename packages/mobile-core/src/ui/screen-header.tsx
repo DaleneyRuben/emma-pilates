@@ -2,6 +2,7 @@ import { type ReactNode, useContext, useRef, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { Polyline } from "react-native-svg";
 
+import { useInDetailPanel } from "./detail-panel-context";
 import { LineIcon } from "./line-icon";
 import { ScreenFrameContext } from "./screen";
 import { type TabletColumnWidth, tabletPageMargin, useWideScreen } from "./tablet-layout";
@@ -62,7 +63,7 @@ export function ScreenHeader({
   children,
   eyebrow,
   eyebrowPlain = false,
-  onBack,
+  onBack: givenBack,
   subtitle,
   tabletWidth,
   testID = "screen-header",
@@ -98,6 +99,8 @@ export function ScreenHeader({
   titleLabel?: string;
 }) {
   const { band, bleed, onLayout } = useBandBleed();
+  // Beside its list (decision 7) a detail has no way back: the list is right there.
+  const onBack = useInDetailPanel() ? undefined : givenBack;
   const wide = useWideScreen();
   // Follow-up 289: a tablet's root screen keeps its action (the filters of
   // Reservar) at the end of the title's row; the back row is the same everywhere.

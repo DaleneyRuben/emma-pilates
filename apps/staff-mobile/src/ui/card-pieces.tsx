@@ -50,16 +50,19 @@ export function RowCard({
   testID?: string;
 }) {
   const rows = Children.toArray(children).filter(isValidElement);
-  const card = (
-    <View style={[styles.card, style]} testID={testID}>
-      {rows.map((row, index) => (
-        <Fragment key={row.key ?? index}>
-          {index === 0 ? null : <View style={styles.hairline} />}
-          {row}
-        </Fragment>
-      ))}
-    </View>
-  );
+  // With no rows (a day whose one class is the «Próxima» hero) there is no
+  // empty white card under the title (walk of #437).
+  const card =
+    rows.length === 0 ? null : (
+      <View style={[styles.card, style]} testID={testID}>
+        {rows.map((row, index) => (
+          <Fragment key={row.key ?? index}>
+            {index === 0 ? null : <View style={styles.hairline} />}
+            {row}
+          </Fragment>
+        ))}
+      </View>
+    );
   if (label === undefined) return card;
   return (
     <View>
