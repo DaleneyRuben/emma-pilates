@@ -111,5 +111,14 @@ describe("The payment state of a paid Evaluation", () => {
 
     expect(await screen.findByText("Anteriores")).toBeOnTheScreen();
     expect(screen.getByText("Pago en revisión")).toBeOnTheScreen();
+    // C15s / C13g (audits CF-14, CG-08): the state sits in an outline label.
+    const pill = screen.getByTestId("evaluation-past-state");
+    expect(within(pill).getByText("Pago en revisión")).toBeOnTheScreen();
+    expect(pill).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#CDA697",
+      borderRadius: 8,
+      borderWidth: 1,
+    });
   });
 });
