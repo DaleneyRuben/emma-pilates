@@ -42,7 +42,7 @@ export function PaymentMethodOptions({
               disabled={disabled}
               key={option.key}
               onPress={() => onSelect(option.key)}
-              style={[styles.option, filled && styles.chosen]}
+              style={[styles.option, filled && styles.chosen, disabled && styles.closed]}
               testID={`payment-method-${option.key}`}
             >
               {/* E-P02, E-P05: the chosen way's label carries a check at its end. */}
@@ -68,6 +68,8 @@ export function PaymentMethodOptions({
 const styles = StyleSheet.create({
   card: { ...surfaces.card, gap: spacing.smLg, padding: spacing.lg },
   chosen: { backgroundColor: colors.primary, borderColor: colors.primary },
+  // E-P02a: a way closed by a pending payment, rosa 50 behind a dashed 400 line.
+  closed: { backgroundColor: colors.background, borderStyle: "dashed" },
   label: {
     alignItems: "center",
     flexDirection: "row",
