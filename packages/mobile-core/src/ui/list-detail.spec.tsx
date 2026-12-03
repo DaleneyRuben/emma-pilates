@@ -73,9 +73,12 @@ describe("DetailPanel", () => {
 
 describe("useListDetail", () => {
   it("shows the first item until one is chosen, and falls back when it leaves", async () => {
-    const { rerender, result } = await renderHook(({ ids }: { ids: string[] }) => useListDetail(ids), {
-      initialProps: { ids: ["a", "b", "c"] },
-    });
+    const { rerender, result } = await renderHook(
+      ({ ids }: { ids: string[] }) => useListDetail(ids),
+      {
+        initialProps: { ids: ["a", "b", "c"] },
+      },
+    );
 
     expect(result.current.chosenId).toBe("a");
     await act(() => result.current.choose("b"));
