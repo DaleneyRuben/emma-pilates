@@ -67,7 +67,8 @@ describe("Nutritionist agenda and availability", () => {
     expect(screen.getByText("Hoy · 23:00")).toBeOnTheScreen();
     expect(screen.getByText("Primera evaluación · 45 min")).toBeOnTheScreen();
     expect(screen.getByText("Después")).toBeOnTheScreen();
-    expect(screen.getByText("Mañana · Seguimiento")).toBeOnTheScreen();
+    expect(screen.getByText("Mañana · 09:45")).toBeOnTheScreen();
+    expect(screen.getByText("Seguimiento")).toBeOnTheScreen();
     expect(screen.getByText("Nutricionista · " + todayHeading())).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByTestId("cancel-evaluation-evaluation-1"));

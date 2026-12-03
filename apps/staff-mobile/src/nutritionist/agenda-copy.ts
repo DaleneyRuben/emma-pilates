@@ -29,9 +29,24 @@ export function nextAppointmentDetail(entry: NutritionistAgendaEntryDto): string
   return `${kindLabel[entry.kind]} · ${entry.durationMinutes} min${paidSuffix(entry)}`;
 }
 
-/** A «Después» row's quiet line: «lun 23 nov · Seguimiento · Pagada». */
+const isToday = (entry: NutritionistAgendaEntryDto, today: string): boolean =>
+  civilDateOf(entry.startsAt) === today;
+
+/**
+ * A «Después» row's time column (audit SF-12, board N01): today's hour alone,
+ * another day's date before it, «lun 30 nov · 09:00».
+ */
+export function laterAppointmentTime(entry: NutritionistAgendaEntryDto, today: string): string {
+  const time = clockTime(entry.startsAt);
+  return isToday(entry, today)
+    ? time
+    : `${civilDateChip(civilDateOf(entry.startsAt), today)} · ${time}`;
+}
+
+/** A «Después» row's quiet line: «Hoy · Seguimiento · Pagada», or the kind alone on another day. */
 export function laterAppointmentMeta(entry: NutritionistAgendaEntryDto, today: string): string {
-  return `${civilDateChip(civilDateOf(entry.startsAt), today)} · ${kindLabel[entry.kind]}${paidSuffix(entry)}`;
+  const kind = `${kindLabel[entry.kind]}${paidSuffix(entry)}`;
+  return isToday(entry, today) ? `Hoy · ${kind}` : kind;
 }
 
 /** The wa.me link to her phone, or null when it cannot open WhatsApp (as Para contactar does). */

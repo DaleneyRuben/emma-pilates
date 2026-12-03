@@ -63,11 +63,14 @@ describe("Nutritionist agenda: next appointment", () => {
 
     await screen.findByTestId("next-appointment");
     expect(screen.getByText("Después")).toBeOnTheScreen();
+    // Audit SF-12 (E-N01): another day's date leads the time column.
+    expect(screen.getByText(`${formatListDate(inDays(3))} · 11:15`)).toBeOnTheScreen();
+    expect(screen.getByText("Seguimiento · Pagada")).toBeOnTheScreen();
+    expect(screen.getByText(`${formatListDate(inDays(4))} · 10:30`)).toBeOnTheScreen();
+    expect(screen.getByText("Primera evaluación")).toBeOnTheScreen();
     expect(
-      screen.getByText(`${formatListDate(inDays(3))} · Seguimiento · Pagada`),
+      screen.getByLabelText(`${formatListDate(inDays(3))} · 11:15 Lucía Justiniano`),
     ).toBeOnTheScreen();
-    expect(screen.getByText(`${formatListDate(inDays(4))} · Primera evaluación`)).toBeOnTheScreen();
-    expect(screen.getByLabelText("11:15 Lucía Justiniano")).toBeOnTheScreen();
     expect(screen.getByTestId("cancel-evaluation-evaluation-2")).toBeOnTheScreen();
     expect(screen.getByTestId("cancel-evaluation-evaluation-3")).toBeOnTheScreen();
   });

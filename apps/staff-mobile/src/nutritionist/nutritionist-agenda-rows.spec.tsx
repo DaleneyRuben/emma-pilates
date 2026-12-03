@@ -21,7 +21,11 @@ describe("Nutritionist agenda rows", () => {
           "/api/v1/nutritionist/evaluations": () =>
             jsonResponse(
               page([
-                entry("eval-0", inDays(1), "08:00", "Carla Prueba", "follow_up"),
+                entry("eval-0", inDays(0), "23:00", "Carla Prueba", "follow_up"),
+                {
+                  ...entry("eval-2", inDays(0), "23:30", "Lucía Justiniano", "follow_up"),
+                  paymentConfirmed: true,
+                },
                 entry("eval-1", inDays(1), "09:00", "Valeria Áñez", "first"),
               ]),
             ),
@@ -32,21 +36,24 @@ describe("Nutritionist agenda rows", () => {
     await waitFor(() => {
       expect(screen.getByText("Valeria Áñez")).toBeOnTheScreen();
     });
-    // Board N01: the start in `cifra` and its length, the Client over the kind,
-    // and «Cancelar evaluación» as the card's text action.
-    expect(screen.getByText("09:00")).toHaveStyle({
+    // Audit SF-12 (E-N01): the start in Lora 18 (`titulo-lista`) and its length;
+    // another day's date leads the time column, so the quiet line keeps the kind.
+    expect(screen.getByText("Mañana · 09:00")).toHaveStyle({
       fontFamily: "Lora_500Medium",
-      fontSize: 24,
+      fontSize: 18,
     });
     // MOB-074 walk: the time never wraps in its column.
-    expect(screen.getByText("09:00")).toHaveProp("numberOfLines", 1);
-    expect(screen.getByText("45 min")).toHaveStyle({ color: "#93615D", fontSize: 13 });
+    expect(screen.getByText("Mañana · 09:00")).toHaveProp("numberOfLines", 1);
+    expect(screen.getAllByText("45 min")[0]).toHaveStyle({ color: "#93615D", fontSize: 13 });
     expect(screen.getByText("Valeria Áñez")).toHaveStyle({ color: "#93615D", fontSize: 16 });
-    expect(screen.getByText("Mañana · Primera evaluación")).toHaveStyle({
+    expect(screen.getByText("Primera evaluación")).toHaveStyle({
       color: "#93615D",
       fontSize: 13,
     });
-    expect(screen.getByLabelText("09:00 Valeria Áñez")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Mañana · 09:00 Valeria Áñez")).toBeOnTheScreen();
+    // Today's card keeps the hour alone and says «Hoy» on the quiet line.
+    expect(screen.getByText("23:30")).toHaveStyle({ fontSize: 18 });
+    expect(screen.getByText("Hoy · Seguimiento · Pagada")).toBeOnTheScreen();
     expect(
       within(screen.getByTestId("cancel-evaluation-eval-1")).getByText("Cancelar evaluación"),
     ).toHaveStyle({ color: "#93615D" });
