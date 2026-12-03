@@ -158,6 +158,24 @@ describe("Comentarios in the Staff app", () => {
     );
   });
 
+  // Audit SE-21 (E-F19): the sender's initials white on a 40 pt rosa 600 disc,
+  // and the type a 24 pt tag with 8 pt corners.
+  it("draws the sender's disc filled and the type as a square-cornered tag", async () => {
+    const { screen } = await openComments();
+
+    await fireEvent.press(screen.getByRole("button", { name: /^Ana Pérez/ }));
+
+    const sender = within(await screen.findByTestId("comment-sender"));
+    expect(sender.queryByTestId("avatar-circle")).toBeNull();
+    expect(sender.getByText("AP")).toHaveStyle({ color: "#FFFBFB", fontSize: 12 });
+    expect(sender.getByTestId("comment-type")).toHaveStyle({
+      backgroundColor: "#93615D",
+      borderRadius: 8,
+      height: 24,
+      paddingHorizontal: 8,
+    });
+  });
+
   // E-F19: «Guardar» stays on a fixed white footer panel, out of the scroll.
   it("keeps «Guardar» on the comment's fixed footer panel", async () => {
     const { screen } = await openComments();

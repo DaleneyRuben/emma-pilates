@@ -7,12 +7,12 @@ import {
   type TriageFeedbackDtoStatus,
 } from "@pilates/api-contracts";
 import {
-  AvatarCircle,
   colors,
   FormField,
   FormScrollView,
   InlineError,
   LoadingState,
+  PersonAvatar,
   PrimaryButton,
   QueryFailure,
   radii,
@@ -162,13 +162,14 @@ export function CommentScreen({
     <Screen style={styles.screen}>
       {header}
       <Triage comment={row} key={`${row.id}-${row.status}`}>
-        <View style={[styles.card, styles.sender]}>
-          <AvatarCircle name={row.senderName} size={44} />
+        {/* Audit SE-21 (E-F19): her initials on the filled 40 pt disc, as in the list. */}
+        <View style={[styles.card, styles.sender]} testID="comment-sender">
+          <PersonAvatar name={row.senderName} photoUri={null} size={40} />
           <View style={styles.senderText}>
             <Text variant="titulo-fila">{row.senderName}</Text>
             <Text variant="secundario">{senderLine(row)}</Text>
           </View>
-          <View style={styles.type}>
+          <View style={styles.type} testID="comment-type">
             <Text tone="onDark" variant="pastilla">
               {typeWords[row.type]}
             </Text>
@@ -220,9 +221,9 @@ const styles = StyleSheet.create({
   senderText: { flex: 1, gap: 2 },
   type: {
     backgroundColor: colors.primary,
-    borderRadius: radii.pill,
+    borderRadius: radii.control,
+    height: 24,
     justifyContent: "center",
-    minHeight: 28,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.sm,
   },
 });
