@@ -101,7 +101,8 @@ const filters = (list, on = 0) => (ctx) => P.chips(list, on, ctx.wide);
 const pager = (text, o = {}) => (ctx) => h('div', 'display:flex;align-items:center;gap:10px;flex-wrap:wrap', tx('secundario', text, 'flex:1'), (ctx.wide || o.prev) && P.smallBtn('Anterior'), P.smallBtn('Siguiente'));
 // table({ cols:[{ label, w, align, sorted:'asc'|'desc' }], rows:[[cell markup…]], phone:(i)=>row spec, sel }) — laptop only; rows on the phone.
 const table = (o) => (ctx) => {
-  if (!ctx.wide) return P.rows(o.rows.map((r, i) => (o.phone ? o.phone(i) : r)));
+  // On the phone, and on the laptop when a detail is open beside it (o.asRows), a table becomes rows (rules 31–32).
+  if (!ctx.wide || o.asRows) return P.rows(o.rows.map((r, i) => (o.phone ? { ...o.phone(i), sel: ctx.wide && o.sel === i } : r)));
   const tpl = o.cols.map((c) => c.w || 'minmax(0,1fr)').join(' ');
   return P.card([
     h('div', { style: `display:grid;grid-template-columns:${tpl};gap:12px;padding:0 16px;min-height:44px;align-items:center;border-bottom:1px solid ${C.r200}`, role: 'row' }, o.cols.map((c) => h(c.sorted || c.sortable !== false ? 'a' : 'span', { style: `display:inline-flex;align-items:center;gap:4px;min-height:44px;color:${C.r600};text-decoration:none;justify-content:${c.align === 'right' ? 'flex-end' : 'flex-start'}`, href: '#', role: 'columnheader', 'aria-sort': c.sorted === 'asc' ? 'ascending' : c.sorted === 'desc' ? 'descending' : undefined },
