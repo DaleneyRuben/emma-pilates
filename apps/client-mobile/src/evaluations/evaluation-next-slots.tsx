@@ -29,8 +29,8 @@ export function nextSlotsLine(slots: EvaluationSlotDto[]): string {
 }
 
 /**
- * C5 pick C «horarios a un toque»: the next three open slots as soft 50 boxes
- * with a 400 outline (C13d), each opening Confirma tu cita. A
+ * C5 pick C «horarios a un toque»: the next three open slots as white boxes
+ * with a 400 outline (C13d, C15), each opening Confirma tu cita. A
  * Branch, Nutritionist or price the three do not share goes under the time.
  */
 export function NextSlots({
@@ -83,15 +83,16 @@ export function NextSlots({
 const styles = StyleSheet.create({
   box: {
     alignItems: "center",
-    backgroundColor: colors.primaryTint,
+    backgroundColor: colors.card,
     borderColor: colors.borderStrong,
     borderRadius: radii.inset,
     borderWidth: 1.5,
     flex: 1,
     gap: spacing.xxs,
     justifyContent: "center",
-    minHeight: 62,
-    paddingVertical: spacing.sm,
+    minHeight: 56,
+    paddingHorizontal: spacing.xs,
+    paddingVertical: spacing.smd,
   },
   pressed: { opacity: 0.85 },
   row: { flexDirection: "row", gap: spacing.sm },
