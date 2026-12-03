@@ -82,6 +82,9 @@ describe("own referral code (BKM-017)", () => {
     });
 
     await fireEvent.press(await screen.findByRole("button", { name: "Editar código" }));
+    // Audit SE-18 (E-F14a, C16c): the sheet opens with the shared grabber, 10 pt below its top.
+    expect(screen.getByTestId("referral-code-sheet")).toHaveStyle({ paddingTop: 10 });
+    expect(screen.getByTestId("sheet-grabber")).toHaveStyle({ backgroundColor: "#DAB9AB" });
     const field = screen.getByLabelText("Tu nuevo código");
     await fireEvent.changeText(field, "sofia");
     await act(async () => {
@@ -104,6 +107,8 @@ describe("own referral code (BKM-017)", () => {
         "Tu código anterior LUCIA dejará de funcionar. Las amigas que ya se registraron con él siguen contando para ti.",
       ),
     ).toBeOnTheScreen();
+    expect(screen.getByTestId("referral-code-confirm-sheet")).toHaveStyle({ paddingTop: 10 });
+    expect(screen.getByTestId("sheet-grabber")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Cambiar código" }));
 
     await waitFor(() => {
