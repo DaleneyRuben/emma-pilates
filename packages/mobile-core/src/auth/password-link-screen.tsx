@@ -236,7 +236,7 @@ export function PasswordLinkScreen({
               <TextButton
                 label="Volver a iniciar sesión"
                 onPress={onLogin}
-                style={staff ? undefined : authStyles.pill}
+                style={staff ? undefined : authStyles.link}
               />
             </>
           )

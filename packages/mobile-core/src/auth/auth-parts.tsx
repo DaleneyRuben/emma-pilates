@@ -140,18 +140,18 @@ export function QuietButton({
 export function FooterPrompt({
   action,
   onPress,
-  pill = false,
   prompt,
+  tall = false,
 }: {
   action: string;
   onPress: () => void;
-  /** On the 100 screen, under the form, the line rides on a white pill (C01b4). */
-  pill?: boolean;
   prompt: string;
+  /** Under a form's button the line is a plain 44 pt row on the ground (C01b). */
+  tall?: boolean;
 }) {
   return (
     <View style={styles.footer}>
-      <View style={[styles.footerLine, pill && styles.footerPill]}>
+      <View style={[styles.footerLine, tall && styles.footerTall]} testID="footer-prompt-line">
         <Text variant="cuerpo">{prompt}</Text>
         <Pressable
           accessibilityLabel={action}
@@ -167,13 +167,7 @@ export function FooterPrompt({
 }
 
 const styles = StyleSheet.create({
-  footerPill: {
-    alignSelf: "center",
-    backgroundColor: colors.card,
-    borderRadius: radii.pill,
-    minHeight: 40,
-    paddingHorizontal: spacing.lg,
-  },
+  footerTall: { minHeight: 44 },
   quiet: {
     alignItems: "center",
     justifyContent: "center",

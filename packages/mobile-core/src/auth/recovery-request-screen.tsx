@@ -63,7 +63,7 @@ export function RecoveryRequestScreen({
       <TextButton
         label="Volver a iniciar sesión"
         onPress={onBack}
-        style={teamAccess ? undefined : authStyles.pill}
+        style={teamAccess ? undefined : authStyles.link}
         testID="recovery-back"
       />
     );
@@ -123,7 +123,7 @@ export function RecoveryRequestScreen({
         testID="recovery-submit"
       />
       {limited ? (
-        <TextButton label="Volver a iniciar sesión" onPress={onBack} style={authStyles.pill} />
+        <TextButton label="Volver a iniciar sesión" onPress={onBack} style={authStyles.link} />
       ) : null}
     </AuthenticationScreen>
   );

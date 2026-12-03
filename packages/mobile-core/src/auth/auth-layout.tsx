@@ -208,12 +208,9 @@ export const authStyles = StyleSheet.create({
    * the screens that still pass it to `BodyText`; use `<Text variant>` instead.
    */
   emphasized: {},
-  /** A text button on the 100 screen rides on a white pill (C01c, C20b, C21e). */
-  pill: {
+  /** A link under the actions stands plain on the ground, centred (kit `enlace`, C01c, C20b). */
+  link: {
     alignSelf: "center",
-    backgroundColor: colors.card,
-    borderRadius: radii.pill,
-    paddingHorizontal: spacing.xlSm,
   },
   /** Deprecated (follow-up 285): a short note is `<Text variant="secundario">`. */
   small: {},

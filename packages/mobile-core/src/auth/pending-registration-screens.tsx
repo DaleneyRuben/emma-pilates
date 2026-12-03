@@ -49,7 +49,7 @@ function RegistrationLapsed({
       actions={
         <>
           <PrimaryButton label="Registrarme de nuevo" onPress={onRegisterAgain} />
-          <TextButton label="Volver a iniciar sesión" onPress={onBack} style={authStyles.pill} />
+          <TextButton label="Volver a iniciar sesión" onPress={onBack} style={authStyles.link} />
         </>
       }
       badge={{ icon: "clock", tone: "primary" }}
@@ -159,7 +159,7 @@ export function CheckEmailScreen({
         actions={
           <>
             <PrimaryButton label="Cambiar correo" onPress={onCorrect} />
-            <TextButton label="Volver a iniciar sesión" onPress={onBack} style={authStyles.pill} />
+            <TextButton label="Volver a iniciar sesión" onPress={onBack} style={authStyles.link} />
           </>
         }
         badge={{ icon: "mail", tone: "primary" }}
@@ -199,7 +199,7 @@ export function CheckEmailScreen({
             disabled={submitting}
             label="¿Correo equivocado? Ver opciones"
             onPress={() => setSheet("options")}
-            style={authStyles.pill}
+            style={authStyles.link}
           />
         </>
       }
