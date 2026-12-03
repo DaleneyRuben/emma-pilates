@@ -1,5 +1,6 @@
 import type { AdminFeedbackDto } from "@pilates/api-contracts";
-import { render, within } from "@testing-library/react-native";
+import { render, within, type ReactTestInstance } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import { CommentsList, FilterButton } from "./comments-list";
 
@@ -41,6 +42,13 @@ describe("E-F18 comments list", () => {
     const row = within(screen.getByRole("button", { name: /^Lucía Fernández/ }));
     // Board E-F18 (audit E25): the initials white on a filled rosa 600 disc.
     expect(row.getByText("LF")).toHaveStyle({ color: "#FFFBFB" });
+    // Audit SE-23 (E-F18): a 40 pt disc, the initials still in pastilla.
+    let disc: ReactTestInstance | null = row.getByText("LF");
+    while (disc !== null && StyleSheet.flatten(disc.props.style)?.width === undefined) {
+      disc = disc.parent;
+    }
+    expect(disc).toHaveStyle({ height: 40, width: 40 });
+    expect(row.getByText("LF")).toHaveStyle({ fontSize: 12 });
     expect(row.getByText(/lista de espera/)).toHaveProp("numberOfLines", 2);
     expect(row.getByTestId("chevron", { includeHiddenElements: true })).toBeOnTheScreen();
   });

@@ -38,7 +38,7 @@ function CommentRow({
       style={({ pressed }) => [styles.row, selected && styles.selected, pressed && styles.pressed]}
     >
       {/* Board E-F18 (audit E25): her initials on a filled rosa 600 disc. */}
-      <PersonAvatar name={comment.senderName} onEmphasis={selected} photoUri={null} size={36} />
+      <PersonAvatar name={comment.senderName} onEmphasis={selected} photoUri={null} size={40} />
       <View style={styles.rowBody}>
         <View style={styles.rowHead}>
           <Text style={styles.name} tone={tone} variant="titulo-fila">
