@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, waitFor } from "@testing-library/react-native";
 import { clearMobileQueryCache, colors } from "@pilates/mobile-core";
+import { Dimensions } from "react-native";
 
 import { jsonResponse } from "../test-support";
 import { assistantRoutes, openClientSearch } from "./assistant-fixtures";
@@ -13,6 +14,21 @@ describe("Buscar clienta layout (redesign option A)", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
+  });
+
+  // Audit SB-17 (E-C01T): the tablet's list column is 377 pt, ruled rosa 200.
+  it("draws the tablet's search column 377 pt wide with a rosa 200 rule", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
+    const screen = await openClientSearch(assistantRoutes());
+
+    expect(screen.getByTestId("client-search-panel")).toHaveStyle({
+      borderRightColor: "#E7CCBF",
+      borderRightWidth: 1,
+      width: 377,
+    });
+    jest.restoreAllMocks();
   });
 
   it("puts the field in the band and drops the two-letters hint", async () => {
