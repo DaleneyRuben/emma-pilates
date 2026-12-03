@@ -1,0 +1,74 @@
+import { render } from "@testing-library/react-native";
+import { textVariants } from "@pilates/mobile-core";
+import { StyleSheet } from "react-native";
+
+import { DayStrip } from "./day-strip";
+
+const dates = [
+  "2026-11-23",
+  "2026-11-24",
+  "2026-11-25",
+  "2026-11-26",
+  "2026-11-27",
+  "2026-11-28",
+  "2026-11-29",
+];
+const noop = () => undefined;
+
+// Kit `tira-de-dias` (E-H01, E-I04, audit SF-03): the day number is
+// titulo-lista (Lora 18) on a 58 pt tile padded 6 pt; the counts of the
+// agenda's week card do not stretch the tile past what they need.
+describe("Staff day strip", () => {
+  it("draws the day number in titulo-lista on 58 pt tiles", async () => {
+    const screen = await render(
+      <DayStrip
+        dates={dates}
+        onSelect={noop}
+        selected="2026-11-23"
+        testIDPrefix="day"
+        today="2026-11-23"
+      />,
+    );
+
+    expect(screen.getByText("24")).toHaveStyle(textVariants["titulo-lista"]);
+    expect(screen.getByTestId("day-2026-11-24")).toHaveStyle({
+      gap: 1,
+      minHeight: 58,
+      paddingVertical: 6,
+    });
+  });
+
+  it("keeps the 58 pt tile under the day counts", async () => {
+    const screen = await render(
+      <DayStrip
+        counts={{ "2026-11-24": 2 }}
+        dates={dates}
+        onSelect={noop}
+        selected="2026-11-23"
+        testIDPrefix="day"
+        today="2026-11-23"
+      />,
+    );
+
+    expect(StyleSheet.flatten(screen.getByTestId("day-2026-11-24").props.style).minHeight).toBe(58);
+  });
+
+  // E-D12 draws Cancelar una clase's tiles 60 pt high, padded 5 pt.
+  it("draws the taller tiles of Cancelar una clase", async () => {
+    const screen = await render(
+      <DayStrip
+        dates={dates}
+        onSelect={noop}
+        selected="2026-11-23"
+        tall
+        testIDPrefix="day"
+        today="2026-11-23"
+      />,
+    );
+
+    expect(screen.getByTestId("day-2026-11-24")).toHaveStyle({
+      minHeight: 60,
+      paddingVertical: 5,
+    });
+  });
+});

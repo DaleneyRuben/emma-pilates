@@ -178,6 +178,7 @@ export function CancelClassScreen() {
           dates={strip}
           onSelect={setSelectedDate}
           selected={selectedDate}
+          tall
           testIDPrefix="cancel-class-day"
           today={today}
           trailing={
@@ -186,6 +187,7 @@ export function CancelClassScreen() {
               label={pickedLater ? (dayHeading(selectedDate).split(" ")[1] ?? "Otra") : "Otra"}
               onPress={() => setChoosingDate(true)}
               selected={pickedLater}
+              tall
               testID="cancel-class-other"
             />
           }

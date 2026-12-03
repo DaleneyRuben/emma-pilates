@@ -8,13 +8,15 @@ import { Pressable, StyleSheet, View } from "react-native";
  * profundo with Crema words, the others Crema with an Arcilla outline (FIX-089).
  * `trailing` is an extra chip such as S13's «Otra». `counts` (E1 B) adds how
  * many classes each day holds under its number, «—» for none, blank while loading.
- * The weekday and the count are `pastilla`, the day number `cifra` (follow-up 285).
+ * The weekday and the count are `pastilla`, the day number `titulo-lista` on a
+ * 58 pt tile (kit `tira-de-dias`); `tall` gives Cancelar una clase's 60 pt (E-D12).
  */
 export function DayStrip({
   counts,
   dates,
   onSelect,
   selected,
+  tall = false,
   testIDPrefix,
   today,
   trailing,
@@ -23,6 +25,7 @@ export function DayStrip({
   dates: readonly string[];
   onSelect: (date: string) => void;
   selected: string;
+  tall?: boolean;
   testIDPrefix: string;
   today: string;
   trailing?: ReactNode;
@@ -44,7 +47,7 @@ export function DayStrip({
             onPress={() => onSelect(date)}
             style={[
               styles.chip,
-              counts !== undefined && styles.countedChip,
+              tall && styles.tallChip,
               chipStyles.box,
               styles.tile,
               isSelected && chipStyles.boxSelected,
@@ -54,7 +57,7 @@ export function DayStrip({
             <Text tone={tone} variant="pastilla">
               {label}
             </Text>
-            <Text tone={tone} variant="cifra">
+            <Text tone={tone} variant="titulo-lista">
               {day}
             </Text>
             {counts === undefined ? null : (
@@ -82,12 +85,15 @@ export function DayStripAction({
   label,
   onPress,
   selected = false,
+  tall = false,
   testID,
 }: {
   accessibilityLabel: string;
   label: string;
   onPress: () => void;
   selected?: boolean;
+  /** The day tiles' `tall` (E-D12). */
+  tall?: boolean;
   testID?: string;
 }) {
   return (
@@ -96,7 +102,12 @@ export function DayStripAction({
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={[styles.chip, chipStyles.box, selected && chipStyles.boxSelected]}
+      style={[
+        styles.chip,
+        tall && styles.tallChip,
+        chipStyles.box,
+        selected && chipStyles.boxSelected,
+      ]}
       testID={testID}
     >
       <Text tone={selected ? "onDark" : "ink"} variant="pastilla">
@@ -111,13 +122,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderRadius: 14,
     flex: 1,
-    gap: spacing.xxs,
+    gap: 1,
     justifyContent: "center",
-    minHeight: 60,
+    minHeight: 58,
     minWidth: 0,
+    paddingVertical: spacing.smd,
   },
-  countedChip: { gap: 0, minHeight: 70 },
   strip: { flexDirection: "row", flexGrow: 0, flexShrink: 0, gap: spacing.smd },
+  tallChip: { minHeight: 60, paddingVertical: 5 },
   // Rosa Emma: the days are white tiles lifted by the card shadow, no outline.
   tile: { ...shadows.card, borderWidth: 0 },
 });
