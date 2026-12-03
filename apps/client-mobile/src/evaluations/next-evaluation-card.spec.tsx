@@ -78,3 +78,22 @@ describe("NextEvaluationCard figure", () => {
     expect(later.queryByTestId("next-evaluation-figure", hidden)).toBeNull();
   });
 });
+
+// Audit CG-01 (C13c–C13t): the hero's padding is 16/20 with 10 under its
+// actions, 18 without them (C13f2), and its blocks are 6 pt apart.
+describe("NextEvaluationCard hero frame", () => {
+  it("tightens the hero to the board's padding and gap", async () => {
+    const withActions = await draw(included);
+    expect(withActions.getByTestId("next-evaluation")).toHaveStyle({
+      gap: 6,
+      paddingBottom: 10,
+      paddingHorizontal: 20,
+      paddingTop: 16,
+    });
+    await withActions.unmount();
+
+    const without = await draw({ ...included, cancellable: false });
+    expect(without.queryByRole("button")).toBeNull();
+    expect(without.getByTestId("next-evaluation")).toHaveStyle({ paddingBottom: 18 });
+  });
+});

@@ -113,7 +113,12 @@ export function NextEvaluationCard({
   const tone = secondary ? "ink" : "onDark";
   return (
     <View style={styles.wrapper}>
-      <View style={secondary ? styles.cardBlock : styles.block} testID="next-evaluation">
+      <View
+        style={
+          secondary ? styles.cardBlock : [styles.block, !showActions && styles.blockWithoutActions]
+        }
+        testID="next-evaluation"
+      >
         {secondary ? null : (
           // C15: the white side figure top right of the hero.
           <Image
@@ -192,7 +197,16 @@ export function NextEvaluationCard({
 const styles = StyleSheet.create({
   actionRow: { flexDirection: "row", gap: spacing.sm },
   actions: { gap: spacing.sm, marginTop: spacing.sm },
-  block: { ...surfaces.emphasis, gap: spacing.sm, overflow: "hidden", padding: spacing.xlSm },
+  // C13c: 16/20 with 10 under the actions; 18 without them (C13f2).
+  block: {
+    ...surfaces.emphasis,
+    gap: spacing.smd,
+    overflow: "hidden",
+    paddingBottom: spacing.smLg,
+    paddingHorizontal: spacing.xlSm,
+    paddingTop: spacing.lg,
+  },
+  blockWithoutActions: { paddingBottom: spacing.lgXl },
   blockButton: {
     alignItems: "center",
     backgroundColor: colors.card,
