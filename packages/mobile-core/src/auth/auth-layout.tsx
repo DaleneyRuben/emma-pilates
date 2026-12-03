@@ -13,24 +13,13 @@ import { colors, radii, spacing, surfaces } from "../ui/tokens";
 import { useWideScreen } from "../ui/tablet-layout";
 import { TabletAuthScreen } from "./auth-tablet-sheet";
 import { OutcomeDisc } from "./outcome-disc";
+import { StaffAccessSheet } from "./staff-access-sheet";
 
 /** The white capsule under the Staff wordmark (E-A01, E-A04): the team's entrance. */
 export function TeamAccessBadge({ start = false }: { start?: boolean }) {
   return (
     <View style={[styles.teamBadge, start && styles.teamBadgeStart]}>
       <Text variant="etiqueta">Acceso del equipo</Text>
-    </View>
-  );
-}
-
-/** «Emma Pilates Studio» in Lora on the band (follow-up 227: the tagline is gone). */
-export function BrandHeader({ teamAccess = false }: { teamAccess?: boolean }) {
-  return (
-    <View style={styles.brand}>
-      <Text style={authStyles.centered} variant="titulo-pagina">
-        Emma Pilates Studio
-      </Text>
-      {teamAccess ? <TeamAccessBadge /> : null}
     </View>
   );
 }
@@ -102,6 +91,14 @@ export function AuthenticationScreen({
 }>) {
   // Follow-up 289: a Client tablet draws the page as Login A's sheet.
   const wide = useWideScreen();
+  // E-A06–E-A10: a staff link page (the branded staff pages) is the sign-in's frame.
+  if (staff && brand) {
+    return (
+      <StaffAccessSheet actions={actions} badge={badge} eyebrow={eyebrow} title={title}>
+        {children}
+      </StaffAccessSheet>
+    );
+  }
   if (wide && !staff && !teamAccess) {
     return (
       <TabletAuthScreen
@@ -149,8 +146,7 @@ export function AuthenticationScreen({
         {topBar === undefined ? (
           <ScreenHeader>
             <View style={styles.bandBody}>
-              {brand && staff ? <BrandHeader teamAccess={teamAccess} /> : null}
-              {brand && !staff ? <BrandLogo /> : null}
+              {brand ? <BrandLogo /> : null}
               {!brand && teamAccess ? <TeamAccessBadge /> : null}
               {/* Audit (C01c, C21b, C26e): the outcome's title alone on the band, left. */}
               {outcomeOnBand ? <Text variant="titulo-pagina">{title}</Text> : null}
@@ -220,10 +216,6 @@ const styles = StyleSheet.create({
   actions: { gap: spacing.md },
   barePanel: { gap: spacing.mdLg, marginTop: spacing.xs },
   bandBody: { gap: spacing.md, paddingBottom: spacing.xs, paddingTop: spacing.xl },
-  brand: {
-    alignItems: "center",
-    gap: spacing.md,
-  },
   // C21: `width:132px;align-self:flex-start;margin:-6px 0 2px -6px`.
   brandLogo: {
     alignSelf: "flex-start",
