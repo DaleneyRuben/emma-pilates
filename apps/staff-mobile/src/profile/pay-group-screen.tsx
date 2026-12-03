@@ -7,6 +7,7 @@ import {
   spacing,
   surfaces,
   Text,
+  useInDetailPanel,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { ScrollView, StyleSheet, View } from "react-native";
@@ -56,7 +57,9 @@ export function PayGroupScreen({ route }: { route: { params: PayGroupParams } })
   const navigation = useNavigation();
   // Audit E7 (rule 1): «‹ Mis pagos» or «‹ Liquidación», the screen under it.
   const backLabel = usePreviousScreenLabel();
-  const tablet = useIsTablet();
+  // Its own 560 pt column, except beside its statement (M07T), where it fills the panel.
+  const inPanel = useInDetailPanel();
+  const tablet = useIsTablet() && !inPanel;
   const pay = useOwnPay();
   const back = <BackBar back="Liquidación" onBack={() => navigation.goBack()} />;
 

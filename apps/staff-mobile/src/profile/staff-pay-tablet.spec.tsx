@@ -52,4 +52,34 @@ describe("Staff Mis pagos on a tablet", () => {
       backgroundColor: "#93615D",
     });
   });
+
+  // E-M07T: a concept opens by day beside its statement, its row filled.
+  it("opens a concept by day beside its statement", async () => {
+    const screen = await openMyPay();
+    await fireEvent.press(
+      await waitFor(() => screen.getByRole("button", { name: /^Liquidación de octubre 2026,/ })),
+    );
+    const panel = within(screen.getByTestId("list-detail-detail"));
+    await waitFor(() => expect(panel.getByText("Octubre 2026")).toBeOnTheScreen());
+
+    await fireEvent.press(panel.getByRole("button", { name: /^Canceladas por mínimo,/ }));
+    const split = await waitFor(() => screen.getByTestId("pay-statement-split"));
+    const statement = within(within(split).getByTestId("pay-statement-split-list"));
+    const day = () => within(within(split).getByTestId("pay-statement-split-detail"));
+    expect(statement.getByText("Octubre 2026")).toBeOnTheScreen();
+    expect(statement.getByRole("button", { name: /^Canceladas por mínimo,/ })).toHaveStyle({
+      backgroundColor: "#93615D",
+    });
+    await waitFor(() => expect(day().getByText("Canceladas por mínimo")).toBeOnTheScreen());
+    expect(day().getByTestId("pay-group")).toBeOnTheScreen();
+
+    await fireEvent.press(statement.getByRole("button", { name: /^Clases dictadas,/ }));
+    await waitFor(() => expect(day().getByText("Clases dictadas")).toBeOnTheScreen());
+    expect(statement.getByRole("button", { name: /^Clases dictadas,/ })).toHaveStyle({
+      backgroundColor: "#93615D",
+    });
+    expect(statement.getByRole("button", { name: /^Canceladas por mínimo,/ })).not.toHaveStyle({
+      backgroundColor: "#93615D",
+    });
+  });
 });
