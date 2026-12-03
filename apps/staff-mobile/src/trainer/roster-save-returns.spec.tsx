@@ -72,7 +72,11 @@ describe("saving the Trainer's attendance", () => {
   it("stays on the roster with the error and keeps the marks when saving fails", async () => {
     const screen = await openRoster(503);
 
-    expect(await screen.findByText("No pudimos guardar la asistencia.")).toBeOnTheScreen();
+    // E-I06b: the ruled kit aviso, its words in cuerpo ink.
+    expect(await screen.findByText("No pudimos guardar la asistencia.")).toHaveStyle({
+      color: "#93615D",
+      fontSize: 15,
+    });
     expect(screen.getByTestId("roster-block")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Lucía Fernández: Vino" })).toHaveProp(
       "accessibilityState",

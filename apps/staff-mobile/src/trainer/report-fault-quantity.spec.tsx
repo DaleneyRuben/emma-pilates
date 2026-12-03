@@ -97,6 +97,8 @@ describe("Trainer damage report for a quantity type", () => {
     await waitFor(() =>
       expect(screen.getByText("Solo hay 1 que se pueden usar.")).toBeOnTheScreen(),
     );
+    // E-I11b: the ruled kit aviso, its words in cuerpo ink.
+    expect(screen.getByText("Solo hay 1 que se pueden usar.")).toHaveStyle({ fontSize: 15 });
     expect(screen.getByText("Hay 1 que se pueden usar")).toBeOnTheScreen();
     expect(screen.getByTestId("report-fault-count")).toHaveTextContent("1");
     expect(screen.queryByText("Gracias por avisar")).toBeNull();

@@ -124,7 +124,7 @@ export function NutritionistAgendaScreen() {
       >
         {failure !== null ? (
           <View accessibilityLabel={failure} accessibilityRole="alert">
-            <NoticeRow message={failure} />
+            <NoticeRow bordered message={failure} />
           </View>
         ) : null}
         {next === undefined ? (

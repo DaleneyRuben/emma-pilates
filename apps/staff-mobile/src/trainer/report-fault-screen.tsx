@@ -232,10 +232,10 @@ export function ReportFaultScreen({ route }: { route: { params: { sessionId: str
               content, as the reception's fault does; no white band over the form. */}
           <View style={bodyScroll.end} testID="report-fault-actions">
             {problem === "failed" ? (
-              <NoticeRow message="No pudimos enviar el reporte. Inténtalo de nuevo." />
+              <NoticeRow bordered message="No pudimos enviar el reporte. Inténtalo de nuevo." />
             ) : null}
             {problem === "conflict" ? (
-              <NoticeRow message={`Solo hay ${shown.usable} que se pueden usar.`} />
+              <NoticeRow bordered message={`Solo hay ${shown.usable} que se pueden usar.`} />
             ) : null}
             {busy ? null : <MissingStep message={missing} />}
             <PrimaryButton

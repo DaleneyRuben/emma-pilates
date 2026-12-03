@@ -280,7 +280,7 @@ export function AvailabilityBlockFormScreen({
         </View>
         {message !== null ? (
           <View accessibilityLabel={message} accessibilityRole="alert">
-            <NoticeRow message={message} />
+            <NoticeRow bordered message={message} />
           </View>
         ) : null}
         {/* Redesign (rule 27): the actions end the form; decision 10 for «Eliminar horario». */}

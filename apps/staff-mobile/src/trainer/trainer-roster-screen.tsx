@@ -207,7 +207,7 @@ export function TrainerRosterScreen({
             )}
           </RowCard>
         )}
-        {saveError ? <NoticeRow message="No pudimos guardar la asistencia." /> : null}
+        {saveError ? <NoticeRow bordered message="No pudimos guardar la asistencia." /> : null}
         {/* Redesign E-I05, E-I06 (rule 27): the actions end the content. */}
         <View style={styles.end} testID="roster-footer">
           {attendance ? (
