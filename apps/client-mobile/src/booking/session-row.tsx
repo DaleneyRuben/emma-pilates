@@ -71,7 +71,7 @@ export function SessionRow({
         <Text tone={tone} variant="compacto-600">
           {session.classTypeName}
         </Text>
-        <Text numberOfLines={1} tone={tone} variant="secundario">
+        <Text numberOfLines={2} tone={tone} variant="secundario">
           {`${session.trainerName} · ${durationMinutes(session.startsAt, session.endsAt)} min`}
         </Text>
       </View>
