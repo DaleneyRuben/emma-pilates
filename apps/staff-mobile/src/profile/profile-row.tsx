@@ -1,13 +1,4 @@
-import {
-  Chevron,
-  colors,
-  Glyph,
-  type GlyphName,
-  radii,
-  rosa,
-  spacing,
-  Text,
-} from "@pilates/mobile-core";
+import { Chevron, colors, Glyph, type GlyphName, rosa, spacing, Text } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
 /**
@@ -85,11 +76,12 @@ export function ProfileRow({
 }
 
 const styles = StyleSheet.create({
-  // FIX-089: an unread count is the one badge kept, Rosa profundo with Crema.
+  // FIX-089: an unread count is the one badge kept, Rosa profundo with Crema;
+  // board E-F01 (audit E29): on the kit's 8 pt rounded square, not a pill.
   badge: {
     alignItems: "center",
     backgroundColor: colors.primary,
-    borderRadius: radii.pill,
+    borderRadius: 8,
     height: 24,
     justifyContent: "center",
     minWidth: 24,

@@ -14,7 +14,13 @@ export function ContactsTabIcon({ color, focused }: { color: string; focused: bo
     <View>
       <StaffTabIcon color={color} focused={focused} name="contacts" />
       <View pointerEvents="none" style={styles.badge}>
-        <UnreadCountPill count={count} inverted={focused} testID="contact-list-count" />
+        {/* Board E-K01 (audit E29): a white ring on the bar, a 600 one on the open tab. */}
+        <UnreadCountPill
+          count={count}
+          inverted={focused}
+          ring={!focused}
+          testID="contact-list-count"
+        />
       </View>
     </View>
   );
