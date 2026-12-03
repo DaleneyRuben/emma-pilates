@@ -8,7 +8,11 @@ import {
 } from "react";
 
 import { reportRecoveredError } from "../monitoring/error-reporting";
-import type { MobileSession, SessionManager } from "./session-manager";
+import {
+  type MobileSession,
+  type SessionManager,
+  SessionUnreachableError,
+} from "./session-manager";
 import { useBiometricAvailability } from "./use-biometric-availability";
 
 type MobileIdentityState = {
@@ -18,7 +22,11 @@ type MobileIdentityState = {
    */
   sessionBehindLock?: boolean;
   session: MobileSession | null;
-  status: "biometric-locked" | "restoring" | "signed-in" | "signed-out";
+  /**
+   * «unreachable» (audit rows 35–36): the saved session could not be checked
+   * at launch; it is kept, and `retryRestore` asks again.
+   */
+  status: "biometric-locked" | "restoring" | "signed-in" | "signed-out" | "unreachable";
 };
 
 export const biometricUnlockFailure = "No pudimos entrar. Revisa tu conexión e intenta de nuevo.";
@@ -65,6 +73,8 @@ type MobileIdentity = MobileIdentityState & {
   logout: () => Promise<void>;
   /** Resolves the current session again (FUT-001: an Impersonation started or ended). */
   refresh: () => Promise<void>;
+  /** After «unreachable»: checks the saved session again (audit rows 35–36). */
+  retryRestore: () => void;
   /** Shown once on the login screen after a closure; cleared by the next sign-in. */
   signOutNotice: string | null;
   start: (credential: string, options?: StartOptions) => Promise<void>;
@@ -89,6 +99,12 @@ export function MobileIdentityProvider({ children, manager }: MobileIdentityProv
   const [autoPrompt, setAutoPrompt] = useState(false);
   const [unlockError, setUnlockError] = useState<string | null>(null);
   const availability = useBiometricAvailability(manager);
+  // Bumped by «Reintentar» after an unreachable launch, so the check runs again.
+  const [attempt, setAttempt] = useState(0);
+  const retryRestore = useCallback(() => {
+    setIdentity({ session: null, status: "restoring" });
+    setAttempt((current) => current + 1);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -113,6 +129,10 @@ export function MobileIdentityProvider({ children, manager }: MobileIdentityProv
       // MOB-069: a keychain the build cannot read (an unsigned Simulator build
       // answered -34018) lands on Login instead of holding the launch screen.
       (error: unknown) => {
+        if (active && error instanceof SessionUnreachableError) {
+          setIdentity({ session: null, status: "unreachable" });
+          return;
+        }
         reportRecoveredError(error);
         if (active) {
           setIdentity({ session: null, status: "signed-out" });
@@ -123,7 +143,7 @@ export function MobileIdentityProvider({ children, manager }: MobileIdentityProv
     return () => {
       active = false;
     };
-  }, [manager]);
+  }, [manager, attempt]);
 
   const shouldOfferBiometrics = useCallback(async () => {
     if (!manager.canUseBiometrics()) return false;
@@ -291,6 +311,7 @@ export function MobileIdentityProvider({ children, manager }: MobileIdentityProv
         endClosedSession,
         logout,
         refresh,
+        retryRestore,
         signOutNotice,
         start,
         unlockWithBiometrics,

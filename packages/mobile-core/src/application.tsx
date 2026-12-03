@@ -36,7 +36,9 @@ import { clearPersistedAccountCache } from "./query/persistence";
 import { clearMobileQueryCache, MobileQueryProvider } from "./query/provider";
 import { fontAssets } from "./ui/fonts";
 import { useReleaseLaunchSplash } from "./ui/launch-splash";
+import { QueryFailure } from "./ui/query-failure";
 import { RenderErrorBoundary } from "./ui/render-error-boundary";
+import { Screen } from "./ui/screen";
 
 export type MobileRuntime = {
   allowedLinkHosts: readonly string[];
@@ -180,6 +182,7 @@ function IdentityNavigation({
     platform: pushPlatform,
     signedIn:
       identity.status === "restoring" ||
+      identity.status === "unreachable" ||
       identity.session !== null ||
       identity.sessionBehindLock === true,
   });
@@ -202,6 +205,17 @@ function IdentityNavigation({
 
   if (identity.status === "restoring") {
     return null;
+  }
+  if (identity.status === "unreachable") {
+    // Audit rows 35–36: the saved session is kept; say so and ask again.
+    return (
+      <Screen>
+        <QueryFailure
+          label="No pudimos conectarnos. Revisa tu conexión e inténtalo de nuevo."
+          onRetry={identity.retryRestore}
+        />
+      </Screen>
+    );
   }
 
   return (
