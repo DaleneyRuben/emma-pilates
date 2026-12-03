@@ -91,6 +91,10 @@ describe("Reservar on a tablet", () => {
 
     const empty = within(screen.getByTestId("session-panel-empty"));
     expect(empty.getByText("Elige una clase")).toBeOnTheScreen();
+    // Board 03Tc (`elige`, audit row 32): the prompt stands on a white card.
+    expect(empty.getByTestId("session-panel-empty-card")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+    });
     expect(
       empty.getByText("Toca una clase de la lista para ver el detalle y reservarla aquí."),
     ).toBeOnTheScreen();
