@@ -1,6 +1,7 @@
 import {
   DetailPanel,
   IconRowGroup,
+  illustrations,
   ListDetail,
   LoadingState,
   QueryFailure,
@@ -86,7 +87,9 @@ export function StaffPayScreen() {
           style={bodyScroll.scroll}
         >
           <StateScreen
+            figureSize={112}
             icon="card"
+            illustration={illustrations.side}
             layout="card"
             note={
               role === "trainer"
