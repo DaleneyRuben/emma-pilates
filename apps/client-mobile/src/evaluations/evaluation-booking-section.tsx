@@ -84,6 +84,7 @@ export function EvaluationBookingSection({
     ) : days.length === 0 ? (
       <NoSlots
         availability={availability}
+        plain={otherOne}
         showUsed={moving === null && availability.months.some((m) => m.status === "used")}
       />
     ) : quick ? (

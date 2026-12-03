@@ -48,14 +48,17 @@ export function OfferCard({ offer }: { offer: string }) {
 
 export function NoSlots({
   availability,
+  plain = false,
   showUsed,
 }: {
   availability: EvaluationAvailabilityDto;
+  /** Inside «¿Otra evaluación?», which is a card already (C13k4). */
+  plain?: boolean;
   showUsed: boolean;
 }) {
-  if (showUsed) return <UsedMonth availability={availability} />;
+  if (showUsed) return <UsedMonth availability={availability} plain={plain} />;
   return (
-    <View style={usedMonthStyles.used}>
+    <View style={plain ? usedMonthStyles.plainNoSlots : usedMonthStyles.used}>
       <Text variant="titulo-fila">No hay horarios disponibles por ahora.</Text>
       <Text variant="cuerpo">Vuelve a revisar en unos días.</Text>
     </View>
