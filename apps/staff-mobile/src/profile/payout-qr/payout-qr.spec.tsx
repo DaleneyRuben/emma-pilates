@@ -159,6 +159,12 @@ describe("Mi QR de cobro", () => {
     );
 
     expect(await screen.findByText("Tu QR tiene un problema")).toBeOnTheScreen();
+    // E-M08: the problem is a white card, radius 20, with the 100 rule.
+    expect(screen.getByTestId("payout-qr-problem")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#F9E7DF",
+      borderRadius: 20,
+    });
     // E42: opened from Perfil, the back control says so.
     expect(screen.getByRole("button", { name: "Volver a Perfil" })).toBeOnTheScreen();
     // E44: the quoted reason gets its period before «Sube…».
@@ -270,9 +276,18 @@ describe("Mi QR de cobro", () => {
     await fireEvent.press(await screen.findByRole("button", { name: "Tu QR de cobro, Sin subir" }));
     await fireEvent.press(await screen.findByRole("button", { name: "Subir mi QR" }));
 
-    expect(
-      await screen.findByText("No pudimos guardar tu QR. Inténtalo de nuevo."),
-    ).toBeOnTheScreen();
+    // E-M10a: a white aviso, radius 14, the 200 rule, words in Destructivo 14/600.
+    expect(await screen.findByText("No pudimos guardar tu QR. Inténtalo de nuevo.")).toHaveStyle({
+      color: "#A04640",
+      fontSize: 14,
+    });
+    expect(screen.getByTestId("payout-qr-failure")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#E7CCBF",
+      borderRadius: 14,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+    });
     expect(ImagePicker.launchImageLibraryAsync).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("button", { name: "Subir mi QR" })).toBeEnabled();
   });

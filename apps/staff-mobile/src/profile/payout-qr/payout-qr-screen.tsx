@@ -3,8 +3,8 @@ import {
   BrandToast,
   colors,
   Glyph,
-  InlineError,
   LoadingState,
+  NoticeRow,
   OutlinedButton,
   PrimaryButton,
   QueryFailure,
@@ -75,8 +75,8 @@ export function PayoutQrScreen() {
       {header}
       <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
         {flagged ? (
-          // E-M08: what Administration reported, on the soft error aside.
-          <View style={[styles.banner, styles.bad]}>
+          // E-M08: what Administration reported, on a white card aviso.
+          <View accessibilityRole="alert" style={styles.problem} testID="payout-qr-problem">
             <Glyph color={colors.text} name="alert" size={20} strokeWidth={1.6} />
             <View style={styles.bannerText}>
               <Text variant="titulo-fila">Tu QR tiene un problema</Text>
@@ -127,11 +127,14 @@ export function PayoutQrScreen() {
           <PayoutQrCard qr={qr} />
         )}
         {flow.failure === null ? null : (
-          <View style={[styles.banner, styles.bad]}>
-            <InlineError icon="alert" style={styles.bannerText}>
-              {flow.failure}
-            </InlineError>
-          </View>
+          // E-M10a: the white aviso ruled in 200, its words in Destructivo 14/600.
+          <NoticeRow
+            danger
+            message={flow.failure}
+            strong
+            style={styles.failure}
+            testID="payout-qr-failure"
+          />
         )}
         {/* Redesign (rule 27): the actions end the content, no footer panel. */}
         <View style={bodyScroll.end}>
@@ -156,17 +159,6 @@ export function PayoutQrScreen() {
 }
 
 const styles = StyleSheet.create({
-  bad: { backgroundColor: colors.errorSurface },
-  banner: {
-    alignItems: "flex-start",
-    borderColor: colors.borderSoft,
-    borderRadius: 16,
-    borderWidth: 1,
-    flexDirection: "row",
-    gap: spacing.smLg,
-    paddingHorizontal: spacing.mdLg,
-    paddingVertical: spacing.md,
-  },
   bannerText: { flex: 1, gap: spacing.xxs },
   center: { textAlign: "center" },
   // E-M10: a white box with the 400 dashed outline.
@@ -181,8 +173,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xlSm,
     paddingVertical: 28,
   },
+  failure: {
+    borderColor: colors.borderSoft,
+    borderWidth: 1,
+    paddingHorizontal: spacing.mdLg,
+    paddingVertical: spacing.md,
+  },
   intro: { ...surfaces.card, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
   pressed: { opacity: 0.85 },
+  problem: {
+    ...surfaces.card,
+    alignItems: "flex-start",
+    flexDirection: "row",
+    gap: spacing.smLg,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+  },
   screen: { paddingHorizontal: spacing.lg },
   uploading: { ...surfaces.card, overflow: "hidden" },
 });
