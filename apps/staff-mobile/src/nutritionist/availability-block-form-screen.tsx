@@ -177,11 +177,18 @@ export function AvailabilityBlockFormScreen({
   // label inside, and the white footer holds «Guardar» (and «Eliminar horario»).
   return (
     <Frame style={embedded ? styles.panel : styles.screen}>
-      <BackBar
-        back={embedded ? undefined : "Mi disponibilidad"}
-        onBack={embedded ? undefined : () => navigation.goBack()}
-        title={editing ? "Editar horario" : "Nuevo horario"}
-      />
+      {embedded ? (
+        // N05T, N07T: beside the list the form's title stands alone, level with the page's.
+        <Text accessibilityRole="header" style={styles.panelTitle} variant="titulo-seccion">
+          {editing ? "Editar horario" : "Nuevo horario"}
+        </Text>
+      ) : (
+        <BackBar
+          back="Mi disponibilidad"
+          onBack={() => navigation.goBack()}
+          title={editing ? "Editar horario" : "Nuevo horario"}
+        />
+      )}
       <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
         <View style={styles.card}>
           <CardLabel>Día</CardLabel>
@@ -325,6 +332,7 @@ const styles = StyleSheet.create({
   pills: pillRow,
   // Beside the list: its own side room, so the date strip's bleed stays in the panel.
   panel: { flex: 1, paddingHorizontal: spacing.lg },
+  panelTitle: { paddingBottom: spacing.sm, paddingTop: spacing.md },
   screen: { paddingHorizontal: spacing.lg },
   // Board N07: the time boxes, white with a 1.5 pt 400 outline and the time in `cifra`.
   timeField: {
