@@ -4,6 +4,7 @@ import { BackHandler, ScrollView, View } from "react-native";
 
 import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { BackBar } from "../ui/back-bar";
+import { useRootScreenLabel } from "../ui/previous-screen-label";
 import { ValueRow } from "../ui/value-row";
 
 /**
@@ -33,6 +34,9 @@ export function PaymentDone({
   startsOn?: string;
 }) {
   const cash = kind === "cash";
+  // E-P06, E-P07: the back link names where it returns, the tab's root
+  // (Clientas, or Hoy when the sale began there), not «Elige un plan» under it.
+  const root = useRootScreenLabel() ?? "Clientas";
   // The only way on is «Volver a Clientas»: the Android back button takes it
   // too instead of reopening the spent plan list (MOB-074).
   const back = useEffectEvent(onBack);
@@ -52,7 +56,7 @@ export function PaymentDone({
       : `Administración lo revisa y activa el plan de ${firstName}. No entra en la caja de hoy.`;
   return (
     <>
-      <BackBar onBack={onBack} />
+      <BackBar back={root} onBack={onBack} />
       <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
         <StateScreen
           discSize={56}

@@ -314,7 +314,7 @@ describe("Assistant Client flows", () => {
     expect(screen.getByText("Cobrado en efectivo")).toBeOnTheScreen();
     expect(screen.getByText("jue 22 oct")).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Volver a Clientas" }));
+    await fireEvent.press(screen.getByTestId("cash-back-to-client"));
     await waitFor(() => {
       expect(screen.getByLabelText("Buscar clienta")).toBeOnTheScreen();
     });

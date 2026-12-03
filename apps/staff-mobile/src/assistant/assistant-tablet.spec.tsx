@@ -204,7 +204,7 @@ describe("Assistant flows on a tablet", () => {
       expect(screen.getByText("¡Pago registrado!")).toBeOnTheScreen();
     });
 
-    await fireEvent.press(screen.getByRole("button", { name: "Volver a Clientas" }));
+    await fireEvent.press(screen.getByTestId("cash-back-to-client"));
     await waitFor(() => {
       expect(screen.getByLabelText("Lucía Fernández")).toBeOnTheScreen();
     });

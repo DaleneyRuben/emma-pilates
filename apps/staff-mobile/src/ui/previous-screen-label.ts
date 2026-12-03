@@ -40,6 +40,20 @@ export function previousScreenLabel(
   return previous === undefined ? undefined : screenTitles[previous];
 }
 
+/** The label of the stack's first screen, where a popToTop lands. */
+export function rootScreenLabel(
+  state: { routes: readonly { name: string }[] } | undefined,
+): string | undefined {
+  const root = state?.routes[0]?.name;
+  return root === undefined ? undefined : screenTitles[root];
+}
+
+/** The label of this stack's root, or nothing outside a navigator. */
+export function useRootScreenLabel(): string | undefined {
+  const navigation = useContext(NavigationContext);
+  return navigation === undefined ? undefined : rootScreenLabel(navigation.getState());
+}
+
 /**
  * The label of the screen under this one in its stack. It reads the
  * navigator through context, so a header drawn outside one (a tablet panel,
