@@ -195,8 +195,9 @@ export function NewClientScreen() {
 
   return (
     <Screen style={styles.screen}>
+      {/* E-C05T: the header keeps the page margin; only the form is centred. */}
+      <BackBar onBack={() => navigation.goBack()} title="Nueva clienta" />
       <CenteredCard maxWidth={560} style={styles.column}>
-        <BackBar onBack={() => navigation.goBack()} title="Nueva clienta" />
         <View style={bodyScroll.clip}>
           <FormScrollView contentContainerStyle={bodyScroll.content}>
             {selfRegistered !== null ? (

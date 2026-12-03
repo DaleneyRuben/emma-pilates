@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, waitFor } from "@testing-library/react-native";
+import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 import { Dimensions, Keyboard } from "react-native";
 
@@ -164,6 +164,10 @@ describe("Assistant flows on a tablet", () => {
     expect(screen.getByTestId("assistant-centered-card")).toHaveStyle({
       maxWidth: 640,
     });
+    // Audit SB-13 (E-R03T): the header keeps the page margin, outside the column.
+    expect(
+      within(screen.getByTestId("assistant-centered-card")).queryByTestId("back-bar-block"),
+    ).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Reservar para Lucía" }));
     await waitFor(() => {
@@ -233,6 +237,10 @@ describe("Assistant flows on a tablet", () => {
     expect(screen.getByTestId("assistant-centered-card")).toHaveStyle({
       maxWidth: 560,
     });
+    // Audit SB-13 (E-C05T): the header keeps the page margin, outside the column.
+    expect(
+      within(screen.getByTestId("assistant-centered-card")).queryByTestId("back-bar-block"),
+    ).toBeNull();
     await fireEvent.changeText(screen.getByLabelText("Nombre"), "Ana Nueva");
     await fireEvent.changeText(screen.getByLabelText("Correo electrónico"), "ana@example.com");
     await fireEvent.changeText(screen.getByLabelText("Celular"), "70000001");

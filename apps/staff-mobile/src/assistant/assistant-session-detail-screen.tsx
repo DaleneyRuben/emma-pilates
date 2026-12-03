@@ -204,8 +204,9 @@ export function AssistantSessionDetailScreen({
   // E-R03: the band stays put; the class and its actions scroll under it.
   return (
     <Screen style={styles.screen}>
+      {/* E-R03T: the header keeps the page margin; only the class is centred. */}
+      {back}
       <CenteredCard maxWidth={640} style={styles.column}>
-        {back}
         <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
           {banner}
           <CapacitySummary
