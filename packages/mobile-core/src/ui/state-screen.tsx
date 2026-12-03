@@ -15,6 +15,8 @@ export type StateScreenProps = {
   /** A result's disc: 56 pt (kit `resultado` on most boards) or 64 pt. */
   discSize?: 56 | 64;
   icon?: GlyphName;
+  /** The error kit's alert is 30 pt with a 1.7 stroke; other glyphs are 28 pt. */
+  iconSize?: 28 | 30;
   /**
    * An empty state's pilates drawing (rule 24), in a 148 pt white disc in
    * place of the glyph. The board of each screen names the figure.
@@ -24,13 +26,14 @@ export type StateScreenProps = {
   figureSize?: 104 | 112 | 148;
   /**
    * `centred` (the default) fills the space under the header and keeps the
-   * block at its top; `ground` and `inList` place it in the flow of a list.
-   * `card` draws the kit's white `tarjeta` around the block; `result` is the
-   * kit's `resultado` card with a rosa 100 disc; `prompt` is a tablet panel's
-   * «nothing chosen» block (in the panel's card) with a rosa 50 disc and a
-   * `titulo-fila` title.
+   * block at its top; `middle` fills it too and holds the block in its
+   * middle (C02z «Algo salió mal»); `ground` and `inList` place it in the
+   * flow of a list. `card` draws the kit's white `tarjeta` around the block;
+   * `result` is the kit's `resultado` card with a rosa 100 disc; `prompt` is
+   * a tablet panel's «nothing chosen» block (in the panel's card) with a
+   * rosa 50 disc and a `titulo-fila` title.
    */
-  layout?: "card" | "centred" | "ground" | "inList" | "prompt" | "result";
+  layout?: "card" | "centred" | "ground" | "inList" | "middle" | "prompt" | "result";
   /** One note; keep it to two lines of copy. */
   note?: string;
   primaryAction?: Action;
@@ -56,6 +59,7 @@ export function StateScreen({
   discSize = 64,
   figureSize = 148,
   icon,
+  iconSize = 28,
   illustration,
   layout = "centred",
   note,
@@ -65,8 +69,9 @@ export function StateScreen({
   textAction,
   title,
 }: StateScreenProps) {
+  const fills = layout === "centred" || layout === "middle";
   const hasActions = primaryAction !== undefined || textAction !== undefined;
-  const wrapped = layout === "card" || layout === "centred";
+  const wrapped = layout === "card" || fills;
   const block = (
     <View
       style={[
@@ -87,8 +92,8 @@ export function StateScreen({
           <Glyph
             color={colors.text}
             name={icon}
-            size={28}
-            strokeWidth={1.6}
+            size={iconSize}
+            strokeWidth={iconSize === 30 ? 1.7 : 1.6}
             testID={`${testIDPrefix}-icon-${icon}`}
           />
         </View>
@@ -121,10 +126,11 @@ export function StateScreen({
       </View>
     );
   }
-  if (layout !== "centred") return block;
-  // The full-screen state keeps its card at the top of the space it fills.
+  if (!fills) return block;
+  // The full-screen state keeps its card at the top of the space it fills,
+  // or in its middle.
   return (
-    <View style={styles.centred} testID={testID}>
+    <View style={[styles.centred, layout === "middle" && styles.middle]} testID={testID}>
       {block}
     </View>
   );
@@ -185,4 +191,5 @@ const styles = StyleSheet.create({
     paddingTop: spacing.xl,
   },
   resultDisc: { backgroundColor: rosa[100] },
+  middle: { justifyContent: "center" },
 });

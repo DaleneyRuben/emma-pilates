@@ -1,6 +1,5 @@
-import { EmptyState } from "./empty-state";
-import { PrimaryButton } from "./primary-button";
 import { Screen } from "./screen";
+import { StateScreen } from "./state-screen";
 
 /** Follow-up 89: the plain empty state with an action, drawn where a screen failed. */
 export const recoveryCopy = {
@@ -9,14 +8,22 @@ export const recoveryCopy = {
   title: "Algo salió mal",
 } as const;
 
+/**
+ * C02z / E-A13a: the block in the middle of the screen, the alert on a white
+ * disc, the title, the sentence, and the solid «Reintentar» across the block.
+ */
 export function RecoveryScreen({ onRetry }: { onRetry: () => void }) {
   return (
     <Screen>
-      <EmptyState
-        action={<PrimaryButton label={recoveryCopy.action} onPress={onRetry} />}
-        message={recoveryCopy.note}
+      <StateScreen
+        icon="alert"
+        iconSize={30}
+        layout="middle"
+        note={recoveryCopy.note}
+        primaryAction={{ label: recoveryCopy.action, onPress: onRetry }}
+        testID="recovery-screen"
+        testIDPrefix="recovery-screen"
         title={recoveryCopy.title}
-        variant="plain"
       />
     </Screen>
   );
