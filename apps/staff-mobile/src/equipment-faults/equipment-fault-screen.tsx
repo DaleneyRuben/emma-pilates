@@ -162,4 +162,10 @@ const styles = StyleSheet.create({
   fact: { alignItems: "baseline", flexDirection: "row", gap: spacing.md },
   factValue: { flex: 1, textAlign: "right" },
   screen: { paddingHorizontal: spacing.lg },
+  warning: {
+    alignItems: "flex-start",
+    backgroundColor: colors.errorSurface,
+    flexDirection: "row",
+    gap: spacing.smLg,
+  },
 });
