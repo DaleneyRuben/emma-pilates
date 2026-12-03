@@ -71,8 +71,8 @@ export function TabletAuthScreen({
               style={({ pressed }) => [styles.back, pressed && styles.pressed]}
               testID="back-bar"
             >
-              <View style={styles.backDisc}>
-                <LineIcon color={colors.text} size={22} strokeWidth={1.7}>
+              <View style={styles.backDisc} testID="back-disc">
+                <LineIcon color={colors.text} size={18} strokeWidth={1.7} testID="back-chevron">
                   <Polyline points="15,5 8,12 15,19" />
                 </LineIcon>
               </View>
@@ -131,13 +131,15 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: spacing.lg,
   },
+  // 01Tb, 20T: a 36 pt white disc lifted by the button shadow.
   backDisc: {
+    ...shadows.button,
     alignItems: "center",
     backgroundColor: colors.card,
-    borderRadius: 22,
-    height: 44,
+    borderRadius: 18,
+    height: 36,
     justifyContent: "center",
-    width: 44,
+    width: 36,
   },
   content: { flexGrow: 1 },
   eyebrow: {

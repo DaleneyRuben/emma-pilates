@@ -1,4 +1,4 @@
-import { fireEvent, render } from "@testing-library/react-native";
+import { fireEvent, render, within } from "@testing-library/react-native";
 import { Dimensions } from "react-native";
 
 import { WideScreens } from "../ui/tablet-layout";
@@ -36,6 +36,17 @@ describe("pre-session pages on a tablet", () => {
     // Audit (rule 1): on a tablet too the back control says «Iniciar sesión».
     expect(screen.getByRole("button", { name: "Volver a Iniciar sesión" })).toBeOnTheScreen();
     expect(screen.getByText("Iniciar sesión")).toBeOnTheScreen();
+    // 01Tb, 20T: a 36 pt white disc lifted by the button shadow, its chevron 18 pt.
+    const disc = screen.getByTestId("back-disc");
+    expect(disc).toHaveStyle({
+      borderRadius: 18,
+      boxShadow: "0 2px 6px rgba(147,97,93,0.14)",
+      height: 36,
+      width: 36,
+    });
+    expect(within(disc).getByTestId("back-chevron", { includeHiddenElements: true })).toHaveStyle({
+      width: 18,
+    });
   });
 
   it("keeps the phone layout on a phone", async () => {
