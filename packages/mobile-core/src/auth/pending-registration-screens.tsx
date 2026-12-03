@@ -8,7 +8,7 @@ import { TextButton } from "../ui/text-button";
 import { NoticeRow } from "../ui/notice-row";
 import { spacing } from "../ui/tokens";
 import { AuthenticationScreen, authStyles } from "./auth-layout";
-import { SecondaryButton, WaitNotice } from "./auth-parts";
+import { FormAlert, SecondaryButton, WaitNotice } from "./auth-parts";
 import { CheckEmailSheet, type CheckEmailSheetKind } from "./check-email-sheet";
 import { serverWaitSeconds, type AuthenticationApi } from "./authentication-api";
 import { useMountedAt } from "../time/mounted-at";
@@ -187,6 +187,8 @@ export function CheckEmailScreen({
               />
             </View>
           ) : null}
+          {/* C01c6, C01c7: a failed resend or cancel, the danger aviso. */}
+          {failure === null ? null : <FormAlert>{failure}</FormAlert>}
           <PrimaryButton disabled={submitting} label="Iniciar sesión" onPress={onBack} />
           <SecondaryButton
             busy={submitting && sheet === null}
@@ -217,11 +219,6 @@ export function CheckEmailScreen({
       <Text variant="cuerpo" style={authStyles.centered}>
         Ábrelo para activar tu cuenta y después inicia sesión.
       </Text>
-      {failure === null ? null : (
-        <Text variant="cuerpo" accessibilityRole="alert">
-          {failure}
-        </Text>
-      )}
       {waiting ? (
         <WaitNotice
           message="Ya te enviamos uno hace poco. El enlace que tienes sigue sirviendo."
@@ -298,11 +295,8 @@ export function CorrectEmailScreen({
         onChangeText={setEmail}
         value={email}
       />
-      {failure === null ? null : (
-        <Text variant="cuerpo" accessibilityRole="alert">
-          {failure}
-        </Text>
-      )}
+      {/* C01m3: between the field and «Enviar enlace», the danger aviso. */}
+      {failure === null ? null : <FormAlert>{failure}</FormAlert>}
       {waitSeconds > 0 ? (
         <WaitNotice
           message={limitKeepsCurrentLink}

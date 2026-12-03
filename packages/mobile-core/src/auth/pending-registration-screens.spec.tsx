@@ -119,9 +119,42 @@ describe("Revisa tu correo (01)", () => {
       paddingHorizontal: 14,
       paddingVertical: 12,
     });
+    expect(within(notice).getByTestId("glyph-check", { includeHiddenElements: true })).toHaveProp(
+      "width",
+      18,
+    );
+  });
+
+  // C01c6: a failed resend is the danger aviso after the card, before the buttons.
+  it("says a failed resend on the form alert outside the card", async () => {
+    const api = createApiMock({
+      resendRegistrationVerification: jest.fn().mockRejectedValue(new Error("offline")),
+    });
+    const screen = await registerAndCheckEmail(api);
+
+    await fireEvent.press(screen.getByRole("button", { name: "Reenviar correo" }));
+
+    const alert = within(screen.getByTestId("auth-actions")).getByTestId("form-alert");
+    expect(alert).toHaveAccessibleName("No pudimos reenviar el correo. Inténtalo de nuevo.");
     expect(
-      within(notice).getByTestId("glyph-check", { includeHiddenElements: true }),
-    ).toHaveProp("width", 18);
+      within(alert).getByTestId("form-alert-icon", { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
+  });
+
+  // C01m3: a failed correction is the danger aviso between the field and the button.
+  it("says a failed address correction on the form alert", async () => {
+    const api = createApiMock({
+      correctRegistrationEmail: jest.fn().mockRejectedValue(new Error("offline")),
+    });
+    const screen = await registerAndCheckEmail(api);
+
+    await fireEvent.press(screen.getByRole("button", { name: "¿Correo equivocado? Ver opciones" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Cambiar correo" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Enviar enlace" }));
+
+    expect(await screen.findByTestId("form-alert")).toHaveAccessibleName(
+      "No pudimos cambiar el correo. Inténtalo de nuevo.",
+    );
   });
 
   it("shows a device or network limit with the server wait", async () => {
