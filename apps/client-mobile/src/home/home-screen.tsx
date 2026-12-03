@@ -264,6 +264,7 @@ export function HomeScreen() {
   // Board 02T Android (800 pt, audit row 31): one 720 column where only the
   // next class and the plan pair up; the iPad (834 pt and up) keeps two columns.
   const narrowPair = pairedOnTablet && windowWidth < narrowTabletWidth;
+  const iPadPairs = pairedOnTablet && !narrowPair;
 
   const shortcutsBlock = (
     <ShortcutSection>
@@ -308,7 +309,8 @@ export function HomeScreen() {
           onProfile={() => navigation.navigate("ProfileTab")}
           profile={loadedProfile.data}
         />
-        <TabletColumn gap={spacing.md} width={720}>
+        {/* 02T: the iPad's pairs span the full content width, 16 pt apart. */}
+        <TabletColumn gap={iPadPairs ? spacing.lg : spacing.md} width={iPadPairs ? "full" : 720}>
           {showingCachedHome ? (
             <NoticeRow
               icon="wifi"
@@ -351,23 +353,29 @@ export function HomeScreen() {
           ) : pairedOnTablet ? (
             <>
               <TabletColumns
+                gap={spacing.xl}
                 left={nextClassBlock}
+                ratio={iPadRatio}
                 right={
                   <>
                     {planBlock}
                     {bookBlock}
                   </>
                 }
+                stackGap={spacing.md}
               />
               {promotionsBlock}
               <TabletColumns
+                gap={spacing.xl}
                 left={
                   <HomeUpcomingList
                     bookings={bookings.data?.status === 200 ? bookings.data.data : []}
                     onOpen={() => navigation.navigate("Bookings")}
                   />
                 }
+                ratio={iPadRatio}
                 right={shortcutsBlock}
+                stackGap={spacing.md}
               />
             </>
           ) : guestPass ? (
@@ -397,6 +405,8 @@ export function HomeScreen() {
 
 /** Under this width a tablet's Inicio is the 02T Android board's single column. */
 const narrowTabletWidth = 820;
+// 02T: the iPad's two columns share the width 1.15 : 1.
+const iPadRatio = [1.15, 1] as const;
 
 const styles = StyleSheet.create({
   // On a tablet the blocks line up with the carousel, which starts at the left edge.
