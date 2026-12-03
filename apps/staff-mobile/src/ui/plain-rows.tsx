@@ -135,6 +135,12 @@ export function PlainRow({
   );
 }
 
+/**
+ * Audit SE-08 (E-F06b): an opened group's notices start under the group label,
+ * past the side padding, the 40 pt notice disc and the gap.
+ */
+export const rowIndent = spacing.lg + 40 + spacing.md;
+
 const styles = StyleSheet.create({
   body: { flex: 1, gap: spacing.xxs },
   dot: {
@@ -156,7 +162,7 @@ const styles = StyleSheet.create({
   group: { ...surfaces.card, overflow: "hidden" },
   // Audit SE-07 (E-F06, E-C08): the rule between rows is inset from the card's sides.
   hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.mdLg },
-  indent: { paddingLeft: spacing.xl + spacing.lg },
+  indent: { paddingLeft: rowIndent },
   pressed: { opacity: 0.7 },
   // Audit E14 (kit `row`): the value and chevron sit in the row's middle,
   // not at its first line; only the unread dot stays by the label.

@@ -10,7 +10,7 @@ import {
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { PlainRow, PlainRowGroup } from "../ui/plain-rows";
+import { PlainRow, PlainRowGroup, rowIndent } from "../ui/plain-rows";
 import { type NotificationEntry, notificationIcon } from "./notification-groups";
 import { feedbackLine } from "./review-notices";
 
@@ -152,7 +152,7 @@ export function NotificationEntries({
             : []),
           ...(open && entry.key === "feedback_received" && onSeeAllComments !== undefined
             ? [
-                <View key="see-all-comments" style={styles.seeAll}>
+                <View key="see-all-comments" style={styles.seeAll} testID="see-all-comments">
                   <TextButton label="Ver todos los comentarios" onPress={onSeeAllComments} />
                 </View>,
               ]
@@ -164,5 +164,12 @@ export function NotificationEntries({
 }
 
 const styles = StyleSheet.create({
-  seeAll: { alignItems: "flex-start", paddingHorizontal: spacing.lg, paddingVertical: spacing.xs },
+  // Audit SE-08 (E-F20): the link sits at the opened notices' indent.
+  seeAll: {
+    alignItems: "flex-start",
+    paddingBottom: spacing.xs,
+    paddingLeft: rowIndent,
+    paddingRight: spacing.lg,
+    paddingTop: spacing.xs,
+  },
 });
