@@ -145,13 +145,13 @@ describe("Client email change", () => {
       await screen.findByRole("alert", {
         name: "No pudimos reenviar el correo. Inténtalo de nuevo.",
       }),
-    ).toBeOnTheScreen();
+    ).toHaveStyle({ fontSize: 15 });
     await fireEvent.press(screen.getByRole("button", { name: "Cancelar cambio" }));
     expect(
       await screen.findByRole("alert", {
         name: "No pudimos cancelar el cambio. Inténtalo de nuevo.",
       }),
-    ).toBeOnTheScreen();
+    ).toHaveStyle({ fontSize: 15 }); // C22p3, C22p4: a request's error in cuerpo.
   });
 
   it("saves name and phone only when the email did not change", async () => {

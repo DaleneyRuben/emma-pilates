@@ -74,9 +74,10 @@ export function EmailChangeSection() {
           style={styles.link}
         />
       </View>
-      {/* E21: a failure is an error with its icon; a success stays a quiet line. */}
+      {/* E21, C22p3: a failure is a request error in cuerpo with its icon; a success
+          stays a quiet line. */}
       {notice === null ? null : notice.failed ? (
-        <InlineError field>{notice.text}</InlineError>
+        <InlineError>{notice.text}</InlineError>
       ) : (
         <Text variant="secundario">{notice.text}</Text>
       )}
