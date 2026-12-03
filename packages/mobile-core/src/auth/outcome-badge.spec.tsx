@@ -38,24 +38,6 @@ const expectResult = (screen: Screen, icon: string, title: string) => {
   expect(screen.getByText(title)).not.toHaveStyle({ textAlign: "center" });
 };
 
-// MOB-035, Rosa Emma: the staff card draws a 72 pt disc over a centred title.
-const expectBadge = (
-  screen: Screen,
-  surface: "solid" | "white" | "soft",
-  icon: string,
-  title: string,
-) => {
-  const disc = screen.getByTestId("outcome-badge", hidden);
-  expect(disc).toHaveStyle({ borderRadius: 36, height: 72, width: 72 });
-  expect(disc).toHaveStyle({
-    backgroundColor: { solid: colors.emphasis, white: colors.card, soft: "#FEF6F2" }[surface],
-  });
-  const drawn = screen.getByTestId(`outcome-icon-${icon}`, hidden);
-  expect(drawn).toHaveProp("stroke", surface === "solid" ? colors.onEmphasis : colors.text);
-  expect(drawn).toHaveProp("width", 32);
-  expect(screen.getByText(title)).toHaveStyle({ textAlign: "center" });
-};
-
 describe("The outcome badge (MOB-035)", () => {
   it.each([false, true])(
     "draws the success check on «Revisa tu correo» (staff: %s)",
@@ -69,7 +51,16 @@ describe("The outcome badge (MOB-035)", () => {
 
       await screen.findByText("Revisa tu correo");
       if (staff) {
-        expectBadge(screen, "soft", "check", "Revisa tu correo");
+        // Audit SA-02 (E-A05): the 56 pt rosa 100 disc, centred, over a 24 pt title.
+        expect(screen.getByTestId("outcome-badge", hidden)).toHaveStyle({
+          backgroundColor: "#F9E7DF",
+          height: 56,
+        });
+        expect(screen.getByTestId("outcome-icon-check", hidden)).toHaveProp("width", 28);
+        expect(screen.getByText("Revisa tu correo")).toHaveStyle({
+          fontSize: 24,
+          textAlign: "center",
+        });
         return;
       }
       // Audit (C20b, kit `resultado`): a client's outcome under its titled bar
