@@ -7,7 +7,8 @@ import { colors, radii } from "./tokens";
  * The secondary action of the cards and confirmation sheets: white with a
  * 1.5 pt 600 outline and an ink `boton` label. The destructive tone is the
  * same outline in Destructivo (owner decision 10). Disabled, the outline turns
- * dashed 400; the label keeps its weight.
+ * dashed 400; the label keeps its weight. «compact» is the 44 pt one inside a
+ * card, its words in `boton-chico` (E-C12a).
  */
 export function OutlinedButton({
   busy = false,
@@ -22,7 +23,7 @@ export function OutlinedButton({
   disabled?: boolean;
   label: string;
   onPress: () => void;
-  /** «compact»: 44 pt with the `boton-chico` label, inside an aviso (C01e2). */
+  /** «compact»: 44 pt with the `boton-chico` label, inside an aviso (C01e2) or a card (E-C12a). */
   size?: "compact" | "regular";
   testID?: string;
   tone?: "primary" | "error";
