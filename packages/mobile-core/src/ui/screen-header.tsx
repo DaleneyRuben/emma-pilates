@@ -132,7 +132,9 @@ export function ScreenHeader({
         <View style={styles.row}>
           {backButton}
           {action === undefined ? null : (
-            <View style={[styles.action, styles.actionCapsule]}>{action}</View>
+            <View style={styles.action} testID={`${testID}-action`}>
+              {action}
+            </View>
           )}
         </View>
       ) : null}
@@ -198,14 +200,6 @@ export function ScreenHeader({
 
 const styles = StyleSheet.create({
   action: { flexShrink: 0, marginLeft: "auto" },
-  // The top-right corner holds the ground's darkest blob: an action there
-  // stands on a white capsule so its small text keeps AA contrast.
-  actionCapsule: {
-    ...shadows.disc,
-    backgroundColor: colors.card,
-    borderRadius: radii.pill,
-    paddingHorizontal: spacing.sm,
-  },
   back: {
     alignItems: "center",
     alignSelf: "flex-start",

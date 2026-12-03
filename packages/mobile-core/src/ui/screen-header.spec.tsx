@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@testing-library/react-native";
-import { Dimensions } from "react-native";
+import { Dimensions, StyleSheet } from "react-native";
 
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -60,6 +60,11 @@ describe("ScreenHeader", () => {
     );
 
     expect(screen.getByText("Marcar leídas")).toBeOnTheScreen();
+    // E-F06 (audit SE-14): the action stands alone, with no capsule behind it.
+    const holder = StyleSheet.flatten(screen.getByTestId("screen-header-action").props.style);
+    expect(holder.backgroundColor).toBeUndefined();
+    expect(holder.shadowOpacity).toBeUndefined();
+    expect(holder.paddingHorizontal).toBeUndefined();
     expect(screen.getByText("3 sin leer")).toHaveStyle({
       ...textVariants.compacto,
       color: "#93615D",
