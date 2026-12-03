@@ -242,7 +242,9 @@ export function createSessionManager(options: SessionManagerOptions): SessionMan
       try {
         return await Promise.race([resolveCredential(credential), timeout]);
       } catch (error) {
-        throw error instanceof SessionUnreachableError ? error : new SessionUnreachableError(error);
+        // Only no answer is unreachable: fetch fails with a TypeError when there
+        // is no network or server; any other failure (a 500) is a real error.
+        throw error instanceof TypeError ? new SessionUnreachableError(error) : error;
       } finally {
         clearTimeout(timer);
       }

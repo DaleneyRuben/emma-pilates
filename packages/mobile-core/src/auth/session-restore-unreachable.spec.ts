@@ -45,4 +45,12 @@ describe("restoring a session the server cannot answer", () => {
     await expect(manager.restore()).resolves.toBeNull();
     expect(clear).toHaveBeenCalledTimes(1);
   });
+
+  // Review of #437: a server that answers with an error is not «can't connect».
+  it("lets a server error through as it is", async () => {
+    const failure = new Error("Current Authentication Session failed with 500");
+    const manager = managerWith(jest.fn().mockRejectedValue(failure));
+
+    await expect(manager.restore()).rejects.toBe(failure);
+  });
 });
