@@ -1,4 +1,5 @@
-import { cleanup, fireEvent, render, within } from "@testing-library/react-native";
+import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { Dimensions } from "react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../../App";
@@ -60,6 +61,43 @@ describe("a salary's details", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
+    jest.restoreAllMocks();
+  });
+
+  // Audit SD-01 (E-D35T, E-D36T): on a tablet Pagar sueldo stays as the list
+  // column with «‹ Sueldos», and the lines or the QR open beside it, the chosen
+  // row filled rosa profundo.
+  it("opens her lines and her QR beside Pagar sueldo on a tablet", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
+    const screen = await openSofia(detailRoutes());
+
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Evaluaciones, 8 hechas · 1 no vino" }),
+    );
+
+    const list = () => within(screen.getByTestId("pay-salary-split-list"));
+    const detail = () => within(screen.getByTestId("pay-salary-split-detail"));
+    await waitFor(() =>
+      expect(detail().getByRole("header", { name: "Evaluaciones" })).toBeOnTheScreen(),
+    );
+    expect(detail().getByTestId("salary-lines")).toBeOnTheScreen();
+    expect(list().getByRole("header", { name: "Sofía Mercado" })).toBeOnTheScreen();
+    expect(list().getByRole("button", { name: /Sueldos/ })).toBeOnTheScreen();
+    expect(list().getByRole("button", { name: "Evaluaciones, 8 hechas · 1 no vino" })).toHaveStyle({
+      backgroundColor: "#93615D",
+    });
+    expect(list().getByText("Evaluaciones")).toHaveStyle({ color: "#FFFBFB" });
+
+    await fireEvent.press(list().getByRole("button", { name: "QR de cobro, Ver" }));
+    expect(await detail().findByLabelText("QR de cobro de Sofía Mercado")).toBeOnTheScreen();
+    expect(list().getByRole("button", { name: "QR de cobro, Ver" })).toHaveStyle({
+      backgroundColor: "#93615D",
+    });
+    expect(
+      list().getByRole("button", { name: "Evaluaciones, 8 hechas · 1 no vino" }),
+    ).not.toHaveStyle({ backgroundColor: "#93615D" });
   });
 
   it("lists her Evaluations, the missed ones included", async () => {
