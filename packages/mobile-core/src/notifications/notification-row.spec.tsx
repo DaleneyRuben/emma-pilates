@@ -69,12 +69,13 @@ describe("NotificationGroup", () => {
     expect(screen.getByTestId("notification-new-dot")).toHaveStyle({ backgroundColor: "#93615D" });
   });
 
-  it("puts a read notice's icon in Rosa profundo on a Rubor circle, without the dot", async () => {
+  // Audit CH-17 (C19, E-F06T): the read disc is rosa 100, visible on the white card.
+  it("puts a read notice's icon in Rosa profundo on a rosa 100 circle, without the dot", async () => {
     const screen = await render(
       <NotificationGroup items={[invoice]} now={now} onOpen={jest.fn()} />,
     );
 
-    expect(screen.getByTestId("notification-icon-n2")).toHaveStyle({ backgroundColor: "#FEF6F2" });
+    expect(screen.getByTestId("notification-icon-n2")).toHaveStyle({ backgroundColor: "#F9E7DF" });
     expect(screen.getByTestId("notification-glyph-document", hidden)).toHaveProp(
       "stroke",
       "#93615D",
