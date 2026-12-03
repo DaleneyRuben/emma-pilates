@@ -10,8 +10,6 @@ import {
   appVersionLabel,
   BiometricSwitchRow,
   BrandToast,
-  colors,
-  Glyph,
   LoadingState,
   LogoutCard,
   LogoutConfirmationSheet,
@@ -21,26 +19,23 @@ import {
   ProfileFooter,
   QueryFailure,
   Screen,
-  radii,
   ScreenHeader,
   SectionTitle,
   spacing,
   TabletColumns,
-  Text,
   useMobileIdentity,
   useRefetchOnFocus,
   useStickyNotice,
   useWideScreen,
-  phoneWithFlag,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
 import { formatCivilDate } from "../home/home-format";
 import { planClasses } from "../home/plan-classes";
-import { ClientAvatar } from "./client-avatar";
+import { ProfileIdentity } from "./profile-identity";
 import { ProfileRow, ProfileRowCard } from "./profile-rows";
 import { useClientPhoto } from "./use-client-photo";
 
@@ -147,36 +142,13 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
         <TabletColumns
           left={
             <>
-              {/* Redesign C18: the identity stands on the ground, then «Editar». */}
-              <View
-                style={[styles.identity, wide && styles.identityStacked]}
-                testID="profile-identity"
-              >
-                <View style={styles.avatarRing}>
-                  <ClientAvatar name={client.name} photoUri={photoUri} size={68} />
-                </View>
-                <View style={[styles.identityBody, wide && styles.identityBodyStacked]}>
-                  <Text variant="titulo-bloque">{client.name}</Text>
-                  <Text variant="secundario">{client.email}</Text>
-                  {client.phone ? (
-                    <Text variant="secundario">{phoneWithFlag(client.phone)}</Text>
-                  ) : null}
-                </View>
-              </View>
-              <Pressable
-                accessibilityLabel="Editar"
-                accessibilityRole="button"
-                onPress={() => navigation.navigate("EditProfile")}
-                style={({ pressed }) => [
-                  styles.edit,
-                  wide && styles.editStacked,
-                  pressed && styles.pressed,
-                ]}
-                testID="profile-edit"
-              >
-                <Glyph color={colors.text} name="pen" size={16} strokeWidth={1.7} />
-                <Text variant="boton-chico">Editar</Text>
-              </Pressable>
+              {/* Redesign C18, 18T: the identity, then «Editar». */}
+              <ProfileIdentity
+                client={client}
+                onEdit={() => navigation.navigate("EditProfile")}
+                photoUri={photoUri}
+                wide={wide}
+              />
               {ringPlan === undefined ? (
                 <ProfileRowCard>
                   <ProfileRow
@@ -309,30 +281,6 @@ const planPill = {
 
 const styles = StyleSheet.create({
   content: { gap: spacing.md, paddingBottom: spacing.xxl },
-  // 18T: the identity's white ring keeps the dark disc apart from the ground.
-  avatarRing: { borderColor: colors.card, borderRadius: 38, borderWidth: 4 },
-  edit: {
-    alignItems: "center",
-    alignSelf: "flex-start",
-    backgroundColor: colors.card,
-    borderColor: colors.borderStrong,
-    borderRadius: radii.pill,
-    borderWidth: 1,
-    flexDirection: "row",
-    gap: spacing.smd,
-    minHeight: 44,
-    paddingHorizontal: spacing.mdLg,
-  },
-  editStacked: { alignSelf: "center" },
-  identity: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.mdLg,
-    marginTop: spacing.xs,
-  },
-  identityBody: { flex: 1, gap: spacing.xxs, minWidth: 0 },
-  identityBodyStacked: { alignItems: "center", flex: 0 },
-  identityStacked: { flexDirection: "column" },
   pressed: { opacity: 0.7 },
   screen: { gap: spacing.md },
 });
