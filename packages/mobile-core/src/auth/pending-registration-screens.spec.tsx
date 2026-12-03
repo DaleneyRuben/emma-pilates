@@ -174,6 +174,8 @@ describe("Revisa tu correo (01)", () => {
     ).toBeOnTheScreen();
     expect(screen.getByText("Podrás reenviarlo en 0:45.")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Reenviar en 0:45" })).toBeDisabled();
+    // Audit CA-02 (C01c5): the wait aviso stands after the result card, before the buttons.
+    expect(within(screen.getByTestId("auth-actions")).getByTestId("wait-notice")).toBeOnTheScreen();
   });
 
   it("asks before cancelling the registration", async () => {

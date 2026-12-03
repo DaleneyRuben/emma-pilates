@@ -188,6 +188,14 @@ export function CheckEmailScreen({
           ) : null}
           {/* C01c6, C01c7: a failed resend or cancel, the danger aviso. */}
           {failure === null ? null : <FormAlert>{failure}</FormAlert>}
+          {/* C01c5: the server wait is the white aviso after the card as well. */}
+          {waiting ? (
+            <WaitNotice
+              message="Ya te enviamos uno hace poco. El enlace que tienes sigue sirviendo."
+              remainingSeconds={waitSeconds}
+              waitLabel="Podrás reenviarlo en"
+            />
+          ) : null}
           <PrimaryButton disabled={submitting} label="Iniciar sesión" onPress={onBack} />
           <SecondaryButton
             busy={submitting && sheet === null}
@@ -212,13 +220,6 @@ export function CheckEmailScreen({
         <Text variant="titulo-fila">{pending.email}</Text>
       </View>
       <Text variant="cuerpo">Ábrelo para activar tu cuenta y después inicia sesión.</Text>
-      {waiting ? (
-        <WaitNotice
-          message="Ya te enviamos uno hace poco. El enlace que tienes sigue sirviendo."
-          remainingSeconds={waitSeconds}
-          waitLabel="Podrás reenviarlo en"
-        />
-      ) : null}
       <CheckEmailSheet
         kind={sheet}
         onAskCancel={() => setSheet("cancel")}
