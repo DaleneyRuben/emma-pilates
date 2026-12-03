@@ -107,8 +107,8 @@ export function CancelSessionScreen({
             title="Clase cancelada"
           />
           <RowCard>
-            <ValueRow label="Clase" value={session.classTypeName} />
-            <ValueRow label="Fecha" value={`${day} · ${time.split(" – ")[0]}`} />
+            <ValueRow compact label="Clase" value={session.classTypeName} />
+            <ValueRow compact label="Fecha" value={`${day} · ${time.split(" – ")[0]}`} />
           </RowCard>
           {/* Redesign (rule 27): the actions end the content, no footer panel. */}
           <View style={bodyScroll.end}>
