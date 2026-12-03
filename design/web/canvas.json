@@ -10,300 +10,6 @@
  },
  "pages": [],
  "boards": {
-  "RW-clientas.dc.html": {
-   "x": 0,
-   "y": 16070,
-   "w": 1440,
-   "h": 1180,
-   "title": "Clientas · Todas"
-  },
-  "RW-clientas-contactar.dc.html": {
-   "x": 1520,
-   "y": 16070,
-   "w": 1440,
-   "h": 900,
-   "title": "Clientas · Para contactar"
-  },
-  "RW-clientas-congelamientos.dc.html": {
-   "x": 3040,
-   "y": 16070,
-   "w": 1440,
-   "h": 900,
-   "title": "Clientas · Congelamientos · por decidir vacío"
-  },
-  "RW-clientas-congelamientos-pendiente.dc.html": {
-   "x": 4560,
-   "y": 16070,
-   "w": 1440,
-   "h": 900,
-   "title": "Clientas · Congelamientos · una solicitud"
-  },
-  "RW-clientas-ficha.dc.html": {
-   "x": 0,
-   "y": 17410,
-   "w": 1440,
-   "h": 1260,
-   "title": "Clientas · Ficha · Resumen"
-  },
-  "RW-clientas-ficha-reservas.dc.html": {
-   "x": 1520,
-   "y": 17410,
-   "w": 1440,
-   "h": 1260,
-   "title": "Clientas · Ficha · Reservas"
-  },
-  "RW-clientas-ficha-pagos.dc.html": {
-   "x": 3040,
-   "y": 17410,
-   "w": 1440,
-   "h": 1260,
-   "title": "Clientas · Ficha · Pagos"
-  },
-  "RW-clientas-ficha-evaluaciones.dc.html": {
-   "x": 4560,
-   "y": 17410,
-   "w": 1440,
-   "h": 1260,
-   "title": "Clientas · Ficha · Evaluaciones vacía"
-  },
-  "RW-clientas-ficha-editar.dc.html": {
-   "x": 6080,
-   "y": 17410,
-   "w": 1440,
-   "h": 1260,
-   "title": "Clientas · Ficha · Editar perfil"
-  },
-  "RW-clientas-ficha-corregir.dc.html": {
-   "x": 7600,
-   "y": 17410,
-   "w": 1440,
-   "h": 1260,
-   "title": "Clientas · Ficha · Corregir cómo nos conoció"
-  },
-  "RW-clientas-cortesia.dc.html": {
-   "x": 9120,
-   "y": 17410,
-   "w": 1440,
-   "h": 1260,
-   "title": "Clientas · Dar clase de cortesía"
-  },
-  "RW-clientas-devolver.dc.html": {
-   "x": 10640,
-   "y": 17410,
-   "w": 1440,
-   "h": 1260,
-   "title": "Clientas · Devolver una clase"
-  },
-  "RW-clientas-acceso-prueba.dc.html": {
-   "x": 12160,
-   "y": 17410,
-   "w": 1440,
-   "h": 1260,
-   "title": "Clientas · Acceso de prueba"
-  },
-  "RW-clientas-cerrar-cuenta.dc.html": {
-   "x": 13680,
-   "y": 17410,
-   "w": 1440,
-   "h": 1260,
-   "title": "Clientas · Cerrar cuenta"
-  },
-  "RW-clientas-dejar-de-enviar.dc.html": {
-   "x": 15200,
-   "y": 17410,
-   "w": 1440,
-   "h": 1000,
-   "title": "Clientas · Dejar de enviar"
-  },
-  "RW-clientas-revisar-congelamiento.dc.html": {
-   "x": 16720,
-   "y": 17410,
-   "w": 1440,
-   "h": 900,
-   "title": "Clientas · Revisar congelamiento"
-  },
-  "RW-clientas-rechazar-congelamiento.dc.html": {
-   "x": 18240,
-   "y": 17410,
-   "w": 1440,
-   "h": 900,
-   "title": "Clientas · Rechazar congelamiento"
-  },
-  "RW-clientas-congelamientos-decididos.dc.html": {
-   "x": 0,
-   "y": 18830,
-   "w": 1440,
-   "h": 900,
-   "title": "Clientas · Congelamientos · Decididos"
-  },
-  "RW-clientas-fundadoras.dc.html": {
-   "x": 1520,
-   "y": 18830,
-   "w": 1440,
-   "h": 1120,
-   "title": "Clientas · Chip Fundadoras"
-  },
-  "RW-clientas-cuenta-cerrada.dc.html": {
-   "x": 3040,
-   "y": 18830,
-   "w": 1440,
-   "h": 1000,
-   "title": "Clientas · Chip Cuenta cerrada"
-  },
-  "RW-clientas-cuenta-cerrada-vacia.dc.html": {
-   "x": 4560,
-   "y": 18830,
-   "w": 1440,
-   "h": 980,
-   "title": "Clientas · Cuenta cerrada · vacía"
-  },
-  "RW-clientas-plan-vencido.dc.html": {
-   "x": 6080,
-   "y": 18830,
-   "w": 1440,
-   "h": 980,
-   "title": "Clientas · Chip sin clientas"
-  },
-  "RW-clientas-sin-resultados.dc.html": {
-   "x": 7600,
-   "y": 18830,
-   "w": 1440,
-   "h": 980,
-   "title": "Clientas · Búsqueda sin resultados"
-  },
-  "RW-clientas-exportado.dc.html": {
-   "x": 9120,
-   "y": 18830,
-   "w": 1440,
-   "h": 1180,
-   "title": "Clientas · Tras Exportar CSV"
-  },
-  "RW-clientas-contactar-marcada.dc.html": {
-   "x": 10640,
-   "y": 18830,
-   "w": 1440,
-   "h": 900,
-   "title": "Clientas · Para contactar · marcada"
-  },
-  "RW-clientas-contactar-vacio.dc.html": {
-   "x": 12160,
-   "y": 18830,
-   "w": 1440,
-   "h": 900,
-   "title": "Clientas · Para contactar · vacía"
-  },
-  "RW-clientas-ficha-reservas-vacia.dc.html": {
-   "x": 13680,
-   "y": 18830,
-   "w": 1440,
-   "h": 1260,
-   "title": "Clientas · Ficha · Reservas vacía"
-  },
-  "RW-clientas-ficha-editar-errores.dc.html": {
-   "x": 15200,
-   "y": 18830,
-   "w": 1440,
-   "h": 1260,
-   "title": "Clientas · Editar perfil · sin nombre"
-  },
-  "RW-clientas-ficha-guardada.dc.html": {
-   "x": 16720,
-   "y": 18830,
-   "w": 1440,
-   "h": 1260,
-   "title": "Clientas · Editar perfil · guardado"
-  },
-  "RW-clientas-ficha-corregir-errores.dc.html": {
-   "x": 18240,
-   "y": 18830,
-   "w": 1440,
-   "h": 1260,
-   "title": "Clientas · Corregir · errores"
-  },
-  "RW-clientas-ficha-vencida.dc.html": {
-   "x": 19760,
-   "y": 18830,
-   "w": 1440,
-   "h": 1260,
-   "title": "Clientas · Ficha · plan vencido"
-  },
-  "RW-clientas-acceso-prueba-dado.dc.html": {
-   "x": 21280,
-   "y": 18830,
-   "w": 1440,
-   "h": 1260,
-   "title": "Clientas · Acceso de prueba · dado"
-  },
-  "RW-clientas-acceso-prueba-error.dc.html": {
-   "x": 22800,
-   "y": 18830,
-   "w": 1440,
-   "h": 1260,
-   "title": "Clientas · Acceso de prueba · rechazado"
-  },
-  "RW-clientas-ficha-pendiente.dc.html": {
-   "x": 24320,
-   "y": 18830,
-   "w": 1440,
-   "h": 1260,
-   "title": "Clientas · Ficha · pendiente de activación"
-  },
-  "RW-clientas-ficha-desactivada.dc.html": {
-   "x": 25840,
-   "y": 18830,
-   "w": 1440,
-   "h": 1260,
-   "title": "Clientas · Ficha · cuenta desactivada"
-  },
-  "RW-clientas-cerrar-cuenta-bloqueada.dc.html": {
-   "x": 27360,
-   "y": 18830,
-   "w": 1440,
-   "h": 1260,
-   "title": "Clientas · Cerrar cuenta · pago en revisión"
-  },
-  "RW-clientas-revisar-congelamiento-error.dc.html": {
-   "x": 28880,
-   "y": 18830,
-   "w": 1440,
-   "h": 900,
-   "title": "Clientas · Revisar congelamiento · error"
-  },
-  "RW-clientas-420.dc.html": {
-   "x": 0,
-   "y": 20250,
-   "w": 420,
-   "h": 1440,
-   "title": "Clientas · Todas · 420 px"
-  },
-  "RW-clientas-contactar-420.dc.html": {
-   "x": 500,
-   "y": 20250,
-   "w": 420,
-   "h": 1640,
-   "title": "Clientas · Para contactar · 420 px"
-  },
-  "RW-clientas-congelamientos-420.dc.html": {
-   "x": 1000,
-   "y": 20250,
-   "w": 420,
-   "h": 1000,
-   "title": "Clientas · Congelamientos · 420 px"
-  },
-  "RW-clientas-congelamientos-pendiente-420.dc.html": {
-   "x": 1500,
-   "y": 20250,
-   "w": 420,
-   "h": 1100,
-   "title": "Clientas · Congelamientos · solicitud · 420 px"
-  },
-  "RW-clientas-ficha-420.dc.html": {
-   "x": 2000,
-   "y": 20250,
-   "w": 420,
-   "h": 1440,
-   "title": "Clientas · Ficha · 420 px"
-  },
   "RW-informes.dc.html": {
    "x": 0,
    "y": 44650,
@@ -604,13 +310,6 @@
    "w": 420,
    "h": 1000,
    "title": "Ajustes · Editar tipo de clase · 420 px"
-  },
-  "RW-clientas-ficha-correo-rebotado.dc.html": {
-   "x": 0,
-   "y": 59350,
-   "w": 1440,
-   "h": 1260,
-   "title": "Web · Clientas · Ficha · el correo rebotó"
   },
   "RW-acceso-login.dc.html": {
    "x": 0,
@@ -6491,51 +6190,989 @@
    "w": 390,
    "h": 844,
    "title": "Equipos · cambiar cantidad · menos que los dañados · celular"
+  },
+  "RW-clientas.dc.html": {
+   "x": 0,
+   "y": 227108,
+   "w": 1440,
+   "h": 1136,
+   "title": "Clientas · todas · laptop"
+  },
+  "RW-clientas-cel.dc.html": {
+   "x": 1520,
+   "y": 227108,
+   "w": 390,
+   "h": 1477,
+   "title": "Clientas · todas · celular"
+  },
+  "RW-clientas-exportado.dc.html": {
+   "x": 2070,
+   "y": 227108,
+   "w": 1440,
+   "h": 1136,
+   "title": "Clientas · tras exportar CSV · laptop"
+  },
+  "RW-clientas-exportado-cel.dc.html": {
+   "x": 3590,
+   "y": 227108,
+   "w": 390,
+   "h": 1477,
+   "title": "Clientas · tras exportar CSV · celular"
+  },
+  "RW-clientas-exportar-error.dc.html": {
+   "x": 4140,
+   "y": 227108,
+   "w": 1440,
+   "h": 1195,
+   "title": "Clientas · exportar CSV · error · laptop"
+  },
+  "RW-clientas-exportar-error-cel.dc.html": {
+   "x": 5660,
+   "y": 227108,
+   "w": 390,
+   "h": 1548,
+   "title": "Clientas · exportar CSV · error · celular"
+  },
+  "RW-clientas-error.dc.html": {
+   "x": 6210,
+   "y": 227108,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · error de carga · laptop"
+  },
+  "RW-clientas-error-cel.dc.html": {
+   "x": 7730,
+   "y": 227108,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · error de carga · celular"
+  },
+  "RW-clientas-sin-clientas.dc.html": {
+   "x": 0,
+   "y": 228856,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · estudio sin clientas · laptop"
+  },
+  "RW-clientas-sin-clientas-cel.dc.html": {
+   "x": 1520,
+   "y": 228856,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · estudio sin clientas · celular"
+  },
+  "RW-clientas-sin-resultados.dc.html": {
+   "x": 2070,
+   "y": 228856,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · búsqueda sin resultados · laptop"
+  },
+  "RW-clientas-sin-resultados-cel.dc.html": {
+   "x": 3590,
+   "y": 228856,
+   "w": 390,
+   "h": 955,
+   "title": "Clientas · búsqueda sin resultados · celular"
+  },
+  "RW-clientas-plan-vencido.dc.html": {
+   "x": 4140,
+   "y": 228856,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · chip sin clientas · laptop"
+  },
+  "RW-clientas-plan-vencido-cel.dc.html": {
+   "x": 5660,
+   "y": 228856,
+   "w": 390,
+   "h": 858,
+   "title": "Clientas · chip sin clientas · celular"
+  },
+  "RW-clientas-chip-vacio.dc.html": {
+   "x": 6210,
+   "y": 228856,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · chip Con plan sin clientas · laptop"
+  },
+  "RW-clientas-chip-vacio-cel.dc.html": {
+   "x": 7730,
+   "y": 228856,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · chip Con plan sin clientas · celular"
+  },
+  "RW-clientas-sin-reservar-vacio.dc.html": {
+   "x": 0,
+   "y": 230011,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · todas reservaron · laptop"
+  },
+  "RW-clientas-sin-reservar-vacio-cel.dc.html": {
+   "x": 1520,
+   "y": 230011,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · todas reservaron · celular"
+  },
+  "RW-clientas-fundadoras.dc.html": {
+   "x": 2070,
+   "y": 230011,
+   "w": 1440,
+   "h": 1195,
+   "title": "Clientas · chip Fundadoras · laptop"
+  },
+  "RW-clientas-fundadoras-cel.dc.html": {
+   "x": 3590,
+   "y": 230011,
+   "w": 390,
+   "h": 1528,
+   "title": "Clientas · chip Fundadoras · celular"
+  },
+  "RW-clientas-fundadoras-coordinadora.dc.html": {
+   "x": 4140,
+   "y": 230011,
+   "w": 1440,
+   "h": 1136,
+   "title": "Clientas · chip Fundadoras · coordinadora · laptop"
+  },
+  "RW-clientas-fundadoras-coordinadora-cel.dc.html": {
+   "x": 5660,
+   "y": 230011,
+   "w": 390,
+   "h": 1477,
+   "title": "Clientas · chip Fundadoras · coordinadora · celular"
+  },
+  "RW-clientas-cuenta-cerrada.dc.html": {
+   "x": 6210,
+   "y": 230011,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · chip Cuenta cerrada · laptop"
+  },
+  "RW-clientas-cuenta-cerrada-cel.dc.html": {
+   "x": 7730,
+   "y": 230011,
+   "w": 390,
+   "h": 934,
+   "title": "Clientas · chip Cuenta cerrada · celular"
+  },
+  "RW-clientas-cuenta-cerrada-vacia.dc.html": {
+   "x": 0,
+   "y": 231739,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · cuenta cerrada vacía · laptop"
+  },
+  "RW-clientas-cuenta-cerrada-vacia-cel.dc.html": {
+   "x": 1520,
+   "y": 231739,
+   "w": 390,
+   "h": 975,
+   "title": "Clientas · cuenta cerrada vacía · celular"
+  },
+  "RW-clientas-cuenta-cerrada-sin-resultados.dc.html": {
+   "x": 2070,
+   "y": 231739,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · cuenta cerrada · búsqueda sin resultados · laptop"
+  },
+  "RW-clientas-cuenta-cerrada-sin-resultados-cel.dc.html": {
+   "x": 3590,
+   "y": 231739,
+   "w": 390,
+   "h": 1002,
+   "title": "Clientas · cuenta cerrada · búsqueda sin resultados · celular"
+  },
+  "RW-clientas-dejar-de-enviar.dc.html": {
+   "x": 4140,
+   "y": 231739,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · dejar de enviar promociones · laptop"
+  },
+  "RW-clientas-dejar-de-enviar-cel.dc.html": {
+   "x": 5660,
+   "y": 231739,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · dejar de enviar promociones · celular"
+  },
+  "RW-clientas-dejar-de-enviar-error.dc.html": {
+   "x": 6210,
+   "y": 231739,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · dejar de enviar · error · laptop"
+  },
+  "RW-clientas-dejar-de-enviar-error-cel.dc.html": {
+   "x": 7730,
+   "y": 231739,
+   "w": 390,
+   "h": 1005,
+   "title": "Clientas · dejar de enviar · error · celular"
+  },
+  "RW-clientas-contacto-borrado.dc.html": {
+   "x": 0,
+   "y": 232944,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · aviso tras dejar de enviar · laptop"
+  },
+  "RW-clientas-contacto-borrado-cel.dc.html": {
+   "x": 1520,
+   "y": 232944,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · aviso tras dejar de enviar · celular"
+  },
+  "RW-clientas-cuenta-cerrada-aviso.dc.html": {
+   "x": 2070,
+   "y": 232944,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · aviso tras cerrar una cuenta · laptop"
+  },
+  "RW-clientas-cuenta-cerrada-aviso-cel.dc.html": {
+   "x": 3590,
+   "y": 232944,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · aviso tras cerrar una cuenta · celular"
+  },
+  "RW-clientas-ficha.dc.html": {
+   "x": 0,
+   "y": 234544,
+   "w": 1440,
+   "h": 1591,
+   "title": "Clientas · ficha · resumen · laptop"
+  },
+  "RW-clientas-ficha-cel.dc.html": {
+   "x": 1520,
+   "y": 234544,
+   "w": 390,
+   "h": 1237,
+   "title": "Clientas · ficha · resumen · celular"
+  },
+  "RW-clientas-ficha-coordinadora.dc.html": {
+   "x": 2070,
+   "y": 234544,
+   "w": 1440,
+   "h": 1215,
+   "title": "Clientas · ficha · coordinadora · laptop"
+  },
+  "RW-clientas-ficha-coordinadora-cel.dc.html": {
+   "x": 3590,
+   "y": 234544,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · ficha · coordinadora · celular"
+  },
+  "RW-clientas-ficha-congelado.dc.html": {
+   "x": 4140,
+   "y": 234544,
+   "w": 1440,
+   "h": 1724,
+   "title": "Clientas · ficha · plan congelado y plan siguiente · laptop"
+  },
+  "RW-clientas-ficha-congelado-cel.dc.html": {
+   "x": 5660,
+   "y": 234544,
+   "w": 390,
+   "h": 1365,
+   "title": "Clientas · ficha · plan congelado y plan siguiente · celular"
+  },
+  "RW-clientas-ficha-error.dc.html": {
+   "x": 6210,
+   "y": 234544,
+   "w": 1440,
+   "h": 1134,
+   "title": "Clientas · ficha · error de carga · laptop"
+  },
+  "RW-clientas-ficha-error-cel.dc.html": {
+   "x": 7730,
+   "y": 234544,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · ficha · error de carga · celular"
+  },
+  "RW-clientas-ficha-no-existe.dc.html": {
+   "x": 0,
+   "y": 236468,
+   "w": 1440,
+   "h": 1134,
+   "title": "Clientas · ficha · la clienta ya no existe · laptop"
+  },
+  "RW-clientas-ficha-no-existe-cel.dc.html": {
+   "x": 1520,
+   "y": 236468,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · ficha · la clienta ya no existe · celular"
+  },
+  "RW-clientas-ficha-reservas.dc.html": {
+   "x": 2070,
+   "y": 236468,
+   "w": 1440,
+   "h": 1134,
+   "title": "Clientas · ficha · reservas · laptop"
+  },
+  "RW-clientas-ficha-reservas-cel.dc.html": {
+   "x": 3590,
+   "y": 236468,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · ficha · reservas · celular"
+  },
+  "RW-clientas-ficha-reservas-vacia.dc.html": {
+   "x": 4140,
+   "y": 236468,
+   "w": 1440,
+   "h": 1134,
+   "title": "Clientas · ficha · reservas vacía · laptop"
+  },
+  "RW-clientas-ficha-reservas-vacia-cel.dc.html": {
+   "x": 5660,
+   "y": 236468,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · ficha · reservas vacía · celular"
+  },
+  "RW-clientas-ficha-reservas-error.dc.html": {
+   "x": 6210,
+   "y": 236468,
+   "w": 1440,
+   "h": 1134,
+   "title": "Clientas · ficha · pestaña con error · laptop"
+  },
+  "RW-clientas-ficha-reservas-error-cel.dc.html": {
+   "x": 7730,
+   "y": 236468,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · ficha · pestaña con error · celular"
+  },
+  "RW-clientas-ficha-pagos.dc.html": {
+   "x": 0,
+   "y": 237802,
+   "w": 1440,
+   "h": 1134,
+   "title": "Clientas · ficha · pagos · laptop"
+  },
+  "RW-clientas-ficha-pagos-cel.dc.html": {
+   "x": 1520,
+   "y": 237802,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · ficha · pagos · celular"
+  },
+  "RW-clientas-ficha-pagos-vacia.dc.html": {
+   "x": 2070,
+   "y": 237802,
+   "w": 1440,
+   "h": 1134,
+   "title": "Clientas · ficha · pagos vacía · laptop"
+  },
+  "RW-clientas-ficha-pagos-vacia-cel.dc.html": {
+   "x": 3590,
+   "y": 237802,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · ficha · pagos vacía · celular"
+  },
+  "RW-clientas-ficha-evaluaciones.dc.html": {
+   "x": 4140,
+   "y": 237802,
+   "w": 1440,
+   "h": 1134,
+   "title": "Clientas · ficha · evaluaciones vacía · laptop"
+  },
+  "RW-clientas-ficha-evaluaciones-cel.dc.html": {
+   "x": 5660,
+   "y": 237802,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · ficha · evaluaciones vacía · celular"
+  },
+  "RW-clientas-ficha-evaluaciones-con.dc.html": {
+   "x": 6210,
+   "y": 237802,
+   "w": 1440,
+   "h": 1134,
+   "title": "Clientas · ficha · con evaluaciones · laptop"
+  },
+  "RW-clientas-ficha-evaluaciones-con-cel.dc.html": {
+   "x": 7730,
+   "y": 237802,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · ficha · con evaluaciones · celular"
+  },
+  "RW-clientas-ficha-editar.dc.html": {
+   "x": 0,
+   "y": 239136,
+   "w": 1440,
+   "h": 1819,
+   "title": "Clientas · ficha · editar perfil · laptop"
+  },
+  "RW-clientas-ficha-editar-cel.dc.html": {
+   "x": 1520,
+   "y": 239136,
+   "w": 390,
+   "h": 1517,
+   "title": "Clientas · ficha · editar perfil · celular"
+  },
+  "RW-clientas-ficha-editar-errores.dc.html": {
+   "x": 2070,
+   "y": 239136,
+   "w": 1440,
+   "h": 1897,
+   "title": "Clientas · ficha · editar · falta el nombre · laptop"
+  },
+  "RW-clientas-ficha-editar-errores-cel.dc.html": {
+   "x": 3590,
+   "y": 239136,
+   "w": 390,
+   "h": 1592,
+   "title": "Clientas · ficha · editar · falta el nombre · celular"
+  },
+  "RW-clientas-ficha-editar-celular.dc.html": {
+   "x": 4140,
+   "y": 239136,
+   "w": 1440,
+   "h": 1843,
+   "title": "Clientas · ficha · editar · celular no válido · laptop"
+  },
+  "RW-clientas-ficha-editar-celular-cel.dc.html": {
+   "x": 5660,
+   "y": 239136,
+   "w": 390,
+   "h": 1540,
+   "title": "Clientas · ficha · editar · celular no válido · celular"
+  },
+  "RW-clientas-ficha-editar-fallo.dc.html": {
+   "x": 6210,
+   "y": 239136,
+   "w": 1440,
+   "h": 1873,
+   "title": "Clientas · ficha · editar · no se pudo guardar · laptop"
+  },
+  "RW-clientas-ficha-editar-fallo-cel.dc.html": {
+   "x": 7730,
+   "y": 239136,
+   "w": 390,
+   "h": 1588,
+   "title": "Clientas · ficha · editar · no se pudo guardar · celular"
+  },
+  "RW-clientas-ficha-guardada.dc.html": {
+   "x": 0,
+   "y": 241233,
+   "w": 1440,
+   "h": 1645,
+   "title": "Clientas · ficha · perfil guardado · laptop"
+  },
+  "RW-clientas-ficha-guardada-cel.dc.html": {
+   "x": 1520,
+   "y": 241233,
+   "w": 390,
+   "h": 1288,
+   "title": "Clientas · ficha · perfil guardado · celular"
+  },
+  "RW-clientas-ficha-corregir.dc.html": {
+   "x": 2070,
+   "y": 241233,
+   "w": 1440,
+   "h": 1692,
+   "title": "Clientas · ficha · corregir cómo nos conoció · laptop"
+  },
+  "RW-clientas-ficha-corregir-cel.dc.html": {
+   "x": 3590,
+   "y": 241233,
+   "w": 390,
+   "h": 1395,
+   "title": "Clientas · ficha · corregir cómo nos conoció · celular"
+  },
+  "RW-clientas-ficha-corregir-errores.dc.html": {
+   "x": 4140,
+   "y": 241233,
+   "w": 1440,
+   "h": 1698,
+   "title": "Clientas · ficha · corregir · errores · laptop"
+  },
+  "RW-clientas-ficha-corregir-errores-cel.dc.html": {
+   "x": 5660,
+   "y": 241233,
+   "w": 390,
+   "h": 1401,
+   "title": "Clientas · ficha · corregir · errores · celular"
+  },
+  "RW-clientas-ficha-corregir-rechazo.dc.html": {
+   "x": 6210,
+   "y": 241233,
+   "w": 1440,
+   "h": 1675,
+   "title": "Clientas · ficha · corregir · rechazo · laptop"
+  },
+  "RW-clientas-ficha-corregir-rechazo-cel.dc.html": {
+   "x": 7730,
+   "y": 241233,
+   "w": 390,
+   "h": 1378,
+   "title": "Clientas · ficha · corregir · rechazo · celular"
+  },
+  "RW-clientas-ficha-conocio-error.dc.html": {
+   "x": 0,
+   "y": 243131,
+   "w": 1440,
+   "h": 1464,
+   "title": "Clientas · ficha · cómo nos conoció · no se pudo leer · laptop"
+  },
+  "RW-clientas-ficha-conocio-error-cel.dc.html": {
+   "x": 1520,
+   "y": 243131,
+   "w": 390,
+   "h": 1111,
+   "title": "Clientas · ficha · cómo nos conoció · no se pudo leer · celular"
+  },
+  "RW-clientas-ficha-conocio-cargando.dc.html": {
+   "x": 2070,
+   "y": 243131,
+   "w": 1440,
+   "h": 1459,
+   "title": "Clientas · ficha · cómo nos conoció · cargando · laptop"
+  },
+  "RW-clientas-ficha-conocio-cargando-cel.dc.html": {
+   "x": 3590,
+   "y": 243131,
+   "w": 390,
+   "h": 1106,
+   "title": "Clientas · ficha · cómo nos conoció · cargando · celular"
+  },
+  "RW-clientas-ficha-pendiente.dc.html": {
+   "x": 4140,
+   "y": 243131,
+   "w": 1440,
+   "h": 1532,
+   "title": "Clientas · ficha · pendiente de activación · laptop"
+  },
+  "RW-clientas-ficha-pendiente-cel.dc.html": {
+   "x": 5660,
+   "y": 243131,
+   "w": 390,
+   "h": 1155,
+   "title": "Clientas · ficha · pendiente de activación · celular"
+  },
+  "RW-clientas-ficha-reenviado.dc.html": {
+   "x": 6210,
+   "y": 243131,
+   "w": 1440,
+   "h": 1579,
+   "title": "Clientas · ficha · enlace reenviado · laptop"
+  },
+  "RW-clientas-ficha-reenviado-cel.dc.html": {
+   "x": 7730,
+   "y": 243131,
+   "w": 390,
+   "h": 1223,
+   "title": "Clientas · ficha · enlace reenviado · celular"
+  },
+  "RW-clientas-ficha-reenvio-rechazado.dc.html": {
+   "x": 0,
+   "y": 244910,
+   "w": 1440,
+   "h": 1599,
+   "title": "Clientas · ficha · reenvío rechazado · laptop"
+  },
+  "RW-clientas-ficha-reenvio-rechazado-cel.dc.html": {
+   "x": 1520,
+   "y": 244910,
+   "w": 390,
+   "h": 1223,
+   "title": "Clientas · ficha · reenvío rechazado · celular"
+  },
+  "RW-clientas-ficha-enlace-sin-comprobar.dc.html": {
+   "x": 2070,
+   "y": 244910,
+   "w": 1440,
+   "h": 1554,
+   "title": "Clientas · ficha · no se pudo comprobar el enlace · laptop"
+  },
+  "RW-clientas-ficha-enlace-sin-comprobar-cel.dc.html": {
+   "x": 3590,
+   "y": 244910,
+   "w": 390,
+   "h": 1197,
+   "title": "Clientas · ficha · no se pudo comprobar el enlace · celular"
+  },
+  "RW-clientas-ficha-enlace-vencido.dc.html": {
+   "x": 4140,
+   "y": 244910,
+   "w": 1440,
+   "h": 1532,
+   "title": "Clientas · ficha · enlace de activación vencido · laptop"
+  },
+  "RW-clientas-ficha-enlace-vencido-cel.dc.html": {
+   "x": 5660,
+   "y": 244910,
+   "w": 390,
+   "h": 1155,
+   "title": "Clientas · ficha · enlace de activación vencido · celular"
+  },
+  "RW-clientas-ficha-reenvio-limitado.dc.html": {
+   "x": 6210,
+   "y": 244910,
+   "w": 1440,
+   "h": 1648,
+   "title": "Clientas · ficha · reenvío limitado · laptop"
+  },
+  "RW-clientas-ficha-reenvio-limitado-cel.dc.html": {
+   "x": 7730,
+   "y": 244910,
+   "w": 390,
+   "h": 1291,
+   "title": "Clientas · ficha · reenvío limitado · celular"
+  },
+  "RW-clientas-ficha-correo-rebotado.dc.html": {
+   "x": 0,
+   "y": 246758,
+   "w": 1440,
+   "h": 1493,
+   "title": "Clientas · ficha · correo rebotado · laptop"
+  },
+  "RW-clientas-ficha-correo-rebotado-cel.dc.html": {
+   "x": 1520,
+   "y": 246758,
+   "w": 390,
+   "h": 1137,
+   "title": "Clientas · ficha · correo rebotado · celular"
+  },
+  "RW-clientas-ficha-desactivada.dc.html": {
+   "x": 2070,
+   "y": 246758,
+   "w": 1440,
+   "h": 1491,
+   "title": "Clientas · ficha · cuenta desactivada · laptop"
+  },
+  "RW-clientas-ficha-desactivada-cel.dc.html": {
+   "x": 3590,
+   "y": 246758,
+   "w": 390,
+   "h": 1121,
+   "title": "Clientas · ficha · cuenta desactivada · celular"
+  },
+  "RW-clientas-ficha-vencida.dc.html": {
+   "x": 4140,
+   "y": 246758,
+   "w": 1440,
+   "h": 1438,
+   "title": "Clientas · ficha · plan vencido · laptop"
+  },
+  "RW-clientas-ficha-vencida-cel.dc.html": {
+   "x": 5660,
+   "y": 246758,
+   "w": 390,
+   "h": 1069,
+   "title": "Clientas · ficha · plan vencido · celular"
+  },
+  "RW-clientas-devolver.dc.html": {
+   "x": 6210,
+   "y": 246758,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · devolver una clase · laptop"
+  },
+  "RW-clientas-devolver-cel.dc.html": {
+   "x": 7730,
+   "y": 246758,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · devolver una clase · celular"
+  },
+  "RW-clientas-devolver-error.dc.html": {
+   "x": 0,
+   "y": 248451,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · devolver una clase · error · laptop"
+  },
+  "RW-clientas-devolver-error-cel.dc.html": {
+   "x": 1520,
+   "y": 248451,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · devolver una clase · error · celular"
+  },
+  "RW-clientas-cerrar-cuenta.dc.html": {
+   "x": 2070,
+   "y": 248451,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · cerrar cuenta · laptop"
+  },
+  "RW-clientas-cerrar-cuenta-cel.dc.html": {
+   "x": 3590,
+   "y": 248451,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · cerrar cuenta · celular"
+  },
+  "RW-clientas-cerrar-cuenta-reservas.dc.html": {
+   "x": 4140,
+   "y": 248451,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · cerrar cuenta con reservas y próximo plan · laptop"
+  },
+  "RW-clientas-cerrar-cuenta-reservas-cel.dc.html": {
+   "x": 5660,
+   "y": 248451,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · cerrar cuenta con reservas y próximo plan · celular"
+  },
+  "RW-clientas-cerrar-cuenta-bloqueada.dc.html": {
+   "x": 6210,
+   "y": 248451,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · cerrar cuenta bloqueada · laptop"
+  },
+  "RW-clientas-cerrar-cuenta-bloqueada-cel.dc.html": {
+   "x": 7730,
+   "y": 248451,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · cerrar cuenta bloqueada · celular"
+  },
+  "RW-clientas-cerrar-cuenta-error.dc.html": {
+   "x": 0,
+   "y": 249551,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · cerrar cuenta · error · laptop"
+  },
+  "RW-clientas-cerrar-cuenta-error-cel.dc.html": {
+   "x": 1520,
+   "y": 249551,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · cerrar cuenta · error · celular"
+  },
+  "RW-clientas-contactar.dc.html": {
+   "x": 0,
+   "y": 251151,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · para contactar · lista · laptop"
+  },
+  "RW-clientas-contactar-cel.dc.html": {
+   "x": 1520,
+   "y": 251151,
+   "w": 390,
+   "h": 1132,
+   "title": "Clientas · para contactar · lista · celular"
+  },
+  "RW-clientas-contactar-marcada.dc.html": {
+   "x": 2070,
+   "y": 251151,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · para contactar · marcada · laptop"
+  },
+  "RW-clientas-contactar-marcada-cel.dc.html": {
+   "x": 3590,
+   "y": 251151,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · para contactar · marcada · celular"
+  },
+  "RW-clientas-contactar-marcar-error.dc.html": {
+   "x": 4140,
+   "y": 251151,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · para contactar · no se pudo marcar · laptop"
+  },
+  "RW-clientas-contactar-marcar-error-cel.dc.html": {
+   "x": 5660,
+   "y": 251151,
+   "w": 390,
+   "h": 1204,
+   "title": "Clientas · para contactar · no se pudo marcar · celular"
+  },
+  "RW-clientas-contactar-vacio.dc.html": {
+   "x": 6210,
+   "y": 251151,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · para contactar · vacía · laptop"
+  },
+  "RW-clientas-contactar-vacio-cel.dc.html": {
+   "x": 7730,
+   "y": 251151,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · para contactar · vacía · celular"
+  },
+  "RW-clientas-contactar-error.dc.html": {
+   "x": 0,
+   "y": 252555,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · para contactar · error de carga · laptop"
+  },
+  "RW-clientas-contactar-error-cel.dc.html": {
+   "x": 1520,
+   "y": 252555,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · para contactar · error de carga · celular"
+  },
+  "RW-clientas-congelamientos.dc.html": {
+   "x": 0,
+   "y": 254155,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · congelamientos · por decidir vacío · laptop"
+  },
+  "RW-clientas-congelamientos-cel.dc.html": {
+   "x": 1520,
+   "y": 254155,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · congelamientos · por decidir vacío · celular"
+  },
+  "RW-clientas-congelamientos-pendiente.dc.html": {
+   "x": 2070,
+   "y": 254155,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · congelamientos · dos solicitudes · laptop"
+  },
+  "RW-clientas-congelamientos-pendiente-cel.dc.html": {
+   "x": 3590,
+   "y": 254155,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · congelamientos · dos solicitudes · celular"
+  },
+  "RW-clientas-congelamientos-decididos.dc.html": {
+   "x": 4140,
+   "y": 254155,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · congelamientos · decididos · laptop"
+  },
+  "RW-clientas-congelamientos-decididos-cel.dc.html": {
+   "x": 5660,
+   "y": 254155,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · congelamientos · decididos · celular"
+  },
+  "RW-clientas-congelamientos-decididos-vacio.dc.html": {
+   "x": 6210,
+   "y": 254155,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · congelamientos · decididos vacío · laptop"
+  },
+  "RW-clientas-congelamientos-decididos-vacio-cel.dc.html": {
+   "x": 7730,
+   "y": 254155,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · congelamientos · decididos vacío · celular"
+  },
+  "RW-clientas-congelamientos-error.dc.html": {
+   "x": 0,
+   "y": 255255,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · congelamientos · error de carga · laptop"
+  },
+  "RW-clientas-congelamientos-error-cel.dc.html": {
+   "x": 1520,
+   "y": 255255,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · congelamientos · error de carga · celular"
+  },
+  "RW-clientas-congelamientos-decidido.dc.html": {
+   "x": 2070,
+   "y": 255255,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · congelamientos · aviso tras decidir · laptop"
+  },
+  "RW-clientas-congelamientos-decidido-cel.dc.html": {
+   "x": 3590,
+   "y": 255255,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · congelamientos · aviso tras decidir · celular"
+  },
+  "RW-clientas-revisar-congelamiento.dc.html": {
+   "x": 4140,
+   "y": 255255,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · congelamientos · revisar · laptop"
+  },
+  "RW-clientas-revisar-congelamiento-cel.dc.html": {
+   "x": 5660,
+   "y": 255255,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · congelamientos · revisar · celular"
+  },
+  "RW-clientas-revisar-congelamiento-error.dc.html": {
+   "x": 6210,
+   "y": 255255,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · congelamientos · revisar · ya empezó · laptop"
+  },
+  "RW-clientas-revisar-congelamiento-error-cel.dc.html": {
+   "x": 7730,
+   "y": 255255,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · congelamientos · revisar · ya empezó · celular"
+  },
+  "RW-clientas-revisar-congelamiento-rechazo.dc.html": {
+   "x": 0,
+   "y": 256355,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · congelamientos · revisar · otros rechazos · laptop"
+  },
+  "RW-clientas-revisar-congelamiento-rechazo-cel.dc.html": {
+   "x": 1520,
+   "y": 256355,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · congelamientos · revisar · otros rechazos · celular"
+  },
+  "RW-clientas-rechazar-congelamiento.dc.html": {
+   "x": 2070,
+   "y": 256355,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · congelamientos · rechazar · laptop"
+  },
+  "RW-clientas-rechazar-congelamiento-cel.dc.html": {
+   "x": 3590,
+   "y": 256355,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · congelamientos · rechazar · celular"
   }
  },
  "order": [
-  "RW-clientas.dc.html",
-  "RW-clientas-contactar.dc.html",
-  "RW-clientas-congelamientos.dc.html",
-  "RW-clientas-congelamientos-pendiente.dc.html",
-  "RW-clientas-ficha.dc.html",
-  "RW-clientas-ficha-reservas.dc.html",
-  "RW-clientas-ficha-pagos.dc.html",
-  "RW-clientas-ficha-evaluaciones.dc.html",
-  "RW-clientas-ficha-editar.dc.html",
-  "RW-clientas-ficha-corregir.dc.html",
-  "RW-clientas-cortesia.dc.html",
-  "RW-clientas-devolver.dc.html",
-  "RW-clientas-acceso-prueba.dc.html",
-  "RW-clientas-cerrar-cuenta.dc.html",
-  "RW-clientas-dejar-de-enviar.dc.html",
-  "RW-clientas-revisar-congelamiento.dc.html",
-  "RW-clientas-rechazar-congelamiento.dc.html",
-  "RW-clientas-congelamientos-decididos.dc.html",
-  "RW-clientas-fundadoras.dc.html",
-  "RW-clientas-cuenta-cerrada.dc.html",
-  "RW-clientas-cuenta-cerrada-vacia.dc.html",
-  "RW-clientas-plan-vencido.dc.html",
-  "RW-clientas-sin-resultados.dc.html",
-  "RW-clientas-exportado.dc.html",
-  "RW-clientas-contactar-marcada.dc.html",
-  "RW-clientas-contactar-vacio.dc.html",
-  "RW-clientas-ficha-reservas-vacia.dc.html",
-  "RW-clientas-ficha-editar-errores.dc.html",
-  "RW-clientas-ficha-guardada.dc.html",
-  "RW-clientas-ficha-corregir-errores.dc.html",
-  "RW-clientas-ficha-vencida.dc.html",
-  "RW-clientas-acceso-prueba-dado.dc.html",
-  "RW-clientas-acceso-prueba-error.dc.html",
-  "RW-clientas-ficha-pendiente.dc.html",
-  "RW-clientas-ficha-desactivada.dc.html",
-  "RW-clientas-cerrar-cuenta-bloqueada.dc.html",
-  "RW-clientas-revisar-congelamiento-error.dc.html",
-  "RW-clientas-420.dc.html",
-  "RW-clientas-contactar-420.dc.html",
-  "RW-clientas-congelamientos-420.dc.html",
-  "RW-clientas-congelamientos-pendiente-420.dc.html",
-  "RW-clientas-ficha-420.dc.html",
   "RW-informes.dc.html",
   "RW-informes-dinero.dc.html",
   "RW-informes-finanzas.dc.html",
@@ -6579,7 +7216,6 @@
   "RW-ajustes-reglas-420.dc.html",
   "RW-ajustes-qr-420.dc.html",
   "RW-ajustes-tipo-editar-420.dc.html",
-  "RW-clientas-ficha-correo-rebotado.dc.html",
   "RW-acceso-login.dc.html",
   "RW-acceso-login-cel.dc.html",
   "RW-acceso-login-errores.dc.html",
@@ -7419,7 +8055,147 @@
   "RW-equipos-cantidad.dc.html",
   "RW-equipos-cantidad-cel.dc.html",
   "RW-equipos-cantidad-errores.dc.html",
-  "RW-equipos-cantidad-errores-cel.dc.html"
+  "RW-equipos-cantidad-errores-cel.dc.html",
+  "RW-clientas.dc.html",
+  "RW-clientas-cel.dc.html",
+  "RW-clientas-exportado.dc.html",
+  "RW-clientas-exportado-cel.dc.html",
+  "RW-clientas-exportar-error.dc.html",
+  "RW-clientas-exportar-error-cel.dc.html",
+  "RW-clientas-error.dc.html",
+  "RW-clientas-error-cel.dc.html",
+  "RW-clientas-sin-clientas.dc.html",
+  "RW-clientas-sin-clientas-cel.dc.html",
+  "RW-clientas-sin-resultados.dc.html",
+  "RW-clientas-sin-resultados-cel.dc.html",
+  "RW-clientas-plan-vencido.dc.html",
+  "RW-clientas-plan-vencido-cel.dc.html",
+  "RW-clientas-chip-vacio.dc.html",
+  "RW-clientas-chip-vacio-cel.dc.html",
+  "RW-clientas-sin-reservar-vacio.dc.html",
+  "RW-clientas-sin-reservar-vacio-cel.dc.html",
+  "RW-clientas-fundadoras.dc.html",
+  "RW-clientas-fundadoras-cel.dc.html",
+  "RW-clientas-fundadoras-coordinadora.dc.html",
+  "RW-clientas-fundadoras-coordinadora-cel.dc.html",
+  "RW-clientas-cuenta-cerrada.dc.html",
+  "RW-clientas-cuenta-cerrada-cel.dc.html",
+  "RW-clientas-cuenta-cerrada-vacia.dc.html",
+  "RW-clientas-cuenta-cerrada-vacia-cel.dc.html",
+  "RW-clientas-cuenta-cerrada-sin-resultados.dc.html",
+  "RW-clientas-cuenta-cerrada-sin-resultados-cel.dc.html",
+  "RW-clientas-dejar-de-enviar.dc.html",
+  "RW-clientas-dejar-de-enviar-cel.dc.html",
+  "RW-clientas-dejar-de-enviar-error.dc.html",
+  "RW-clientas-dejar-de-enviar-error-cel.dc.html",
+  "RW-clientas-contacto-borrado.dc.html",
+  "RW-clientas-contacto-borrado-cel.dc.html",
+  "RW-clientas-cuenta-cerrada-aviso.dc.html",
+  "RW-clientas-cuenta-cerrada-aviso-cel.dc.html",
+  "RW-clientas-ficha.dc.html",
+  "RW-clientas-ficha-cel.dc.html",
+  "RW-clientas-ficha-coordinadora.dc.html",
+  "RW-clientas-ficha-coordinadora-cel.dc.html",
+  "RW-clientas-ficha-congelado.dc.html",
+  "RW-clientas-ficha-congelado-cel.dc.html",
+  "RW-clientas-ficha-error.dc.html",
+  "RW-clientas-ficha-error-cel.dc.html",
+  "RW-clientas-ficha-no-existe.dc.html",
+  "RW-clientas-ficha-no-existe-cel.dc.html",
+  "RW-clientas-ficha-reservas.dc.html",
+  "RW-clientas-ficha-reservas-cel.dc.html",
+  "RW-clientas-ficha-reservas-vacia.dc.html",
+  "RW-clientas-ficha-reservas-vacia-cel.dc.html",
+  "RW-clientas-ficha-reservas-error.dc.html",
+  "RW-clientas-ficha-reservas-error-cel.dc.html",
+  "RW-clientas-ficha-pagos.dc.html",
+  "RW-clientas-ficha-pagos-cel.dc.html",
+  "RW-clientas-ficha-pagos-vacia.dc.html",
+  "RW-clientas-ficha-pagos-vacia-cel.dc.html",
+  "RW-clientas-ficha-evaluaciones.dc.html",
+  "RW-clientas-ficha-evaluaciones-cel.dc.html",
+  "RW-clientas-ficha-evaluaciones-con.dc.html",
+  "RW-clientas-ficha-evaluaciones-con-cel.dc.html",
+  "RW-clientas-ficha-editar.dc.html",
+  "RW-clientas-ficha-editar-cel.dc.html",
+  "RW-clientas-ficha-editar-errores.dc.html",
+  "RW-clientas-ficha-editar-errores-cel.dc.html",
+  "RW-clientas-ficha-editar-celular.dc.html",
+  "RW-clientas-ficha-editar-celular-cel.dc.html",
+  "RW-clientas-ficha-editar-fallo.dc.html",
+  "RW-clientas-ficha-editar-fallo-cel.dc.html",
+  "RW-clientas-ficha-guardada.dc.html",
+  "RW-clientas-ficha-guardada-cel.dc.html",
+  "RW-clientas-ficha-corregir.dc.html",
+  "RW-clientas-ficha-corregir-cel.dc.html",
+  "RW-clientas-ficha-corregir-errores.dc.html",
+  "RW-clientas-ficha-corregir-errores-cel.dc.html",
+  "RW-clientas-ficha-corregir-rechazo.dc.html",
+  "RW-clientas-ficha-corregir-rechazo-cel.dc.html",
+  "RW-clientas-ficha-conocio-error.dc.html",
+  "RW-clientas-ficha-conocio-error-cel.dc.html",
+  "RW-clientas-ficha-conocio-cargando.dc.html",
+  "RW-clientas-ficha-conocio-cargando-cel.dc.html",
+  "RW-clientas-ficha-pendiente.dc.html",
+  "RW-clientas-ficha-pendiente-cel.dc.html",
+  "RW-clientas-ficha-reenviado.dc.html",
+  "RW-clientas-ficha-reenviado-cel.dc.html",
+  "RW-clientas-ficha-reenvio-rechazado.dc.html",
+  "RW-clientas-ficha-reenvio-rechazado-cel.dc.html",
+  "RW-clientas-ficha-enlace-sin-comprobar.dc.html",
+  "RW-clientas-ficha-enlace-sin-comprobar-cel.dc.html",
+  "RW-clientas-ficha-enlace-vencido.dc.html",
+  "RW-clientas-ficha-enlace-vencido-cel.dc.html",
+  "RW-clientas-ficha-reenvio-limitado.dc.html",
+  "RW-clientas-ficha-reenvio-limitado-cel.dc.html",
+  "RW-clientas-ficha-correo-rebotado.dc.html",
+  "RW-clientas-ficha-correo-rebotado-cel.dc.html",
+  "RW-clientas-ficha-desactivada.dc.html",
+  "RW-clientas-ficha-desactivada-cel.dc.html",
+  "RW-clientas-ficha-vencida.dc.html",
+  "RW-clientas-ficha-vencida-cel.dc.html",
+  "RW-clientas-devolver.dc.html",
+  "RW-clientas-devolver-cel.dc.html",
+  "RW-clientas-devolver-error.dc.html",
+  "RW-clientas-devolver-error-cel.dc.html",
+  "RW-clientas-cerrar-cuenta.dc.html",
+  "RW-clientas-cerrar-cuenta-cel.dc.html",
+  "RW-clientas-cerrar-cuenta-reservas.dc.html",
+  "RW-clientas-cerrar-cuenta-reservas-cel.dc.html",
+  "RW-clientas-cerrar-cuenta-bloqueada.dc.html",
+  "RW-clientas-cerrar-cuenta-bloqueada-cel.dc.html",
+  "RW-clientas-cerrar-cuenta-error.dc.html",
+  "RW-clientas-cerrar-cuenta-error-cel.dc.html",
+  "RW-clientas-contactar.dc.html",
+  "RW-clientas-contactar-cel.dc.html",
+  "RW-clientas-contactar-marcada.dc.html",
+  "RW-clientas-contactar-marcada-cel.dc.html",
+  "RW-clientas-contactar-marcar-error.dc.html",
+  "RW-clientas-contactar-marcar-error-cel.dc.html",
+  "RW-clientas-contactar-vacio.dc.html",
+  "RW-clientas-contactar-vacio-cel.dc.html",
+  "RW-clientas-contactar-error.dc.html",
+  "RW-clientas-contactar-error-cel.dc.html",
+  "RW-clientas-congelamientos.dc.html",
+  "RW-clientas-congelamientos-cel.dc.html",
+  "RW-clientas-congelamientos-pendiente.dc.html",
+  "RW-clientas-congelamientos-pendiente-cel.dc.html",
+  "RW-clientas-congelamientos-decididos.dc.html",
+  "RW-clientas-congelamientos-decididos-cel.dc.html",
+  "RW-clientas-congelamientos-decididos-vacio.dc.html",
+  "RW-clientas-congelamientos-decididos-vacio-cel.dc.html",
+  "RW-clientas-congelamientos-error.dc.html",
+  "RW-clientas-congelamientos-error-cel.dc.html",
+  "RW-clientas-congelamientos-decidido.dc.html",
+  "RW-clientas-congelamientos-decidido-cel.dc.html",
+  "RW-clientas-revisar-congelamiento.dc.html",
+  "RW-clientas-revisar-congelamiento-cel.dc.html",
+  "RW-clientas-revisar-congelamiento-error.dc.html",
+  "RW-clientas-revisar-congelamiento-error-cel.dc.html",
+  "RW-clientas-revisar-congelamiento-rechazo.dc.html",
+  "RW-clientas-revisar-congelamiento-rechazo-cel.dc.html",
+  "RW-clientas-rechazar-congelamiento.dc.html",
+  "RW-clientas-rechazar-congelamiento-cel.dc.html"
  ],
  "notes": {
   "s_acceso": {
@@ -7601,6 +8377,34 @@
    "x": 0,
    "y": 214922,
    "text": "Rediseño · Estudio · equipos",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "rediseno-13-clientas": {
+   "x": 0,
+   "y": 226828,
+   "text": "Rediseño · Clientas",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "rediseno-13-clientas-ficha": {
+   "x": 0,
+   "y": 234264,
+   "text": "Rediseño · Clientas · ficha",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "rediseno-13-clientas-para-contactar": {
+   "x": 0,
+   "y": 250871,
+   "text": "Rediseño · Clientas · para contactar",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "rediseno-13-clientas-congelamientos": {
+   "x": 0,
+   "y": 253875,
+   "text": "Rediseño · Clientas · congelamientos",
    "kind": "title1",
    "maxW": 9000
   }

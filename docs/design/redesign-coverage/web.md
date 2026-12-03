@@ -2,7 +2,7 @@
 
 Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpeta: `design/web/`.
 
-## Tableros (846 de 926 redibujados)
+## Tableros (981 de 1023 redibujados)
 
 | Tablero | Título | Lote | Estado |
 |---|---|---|---|
@@ -136,49 +136,146 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `RW-campana-vacia-cel.dc.html` | Promociones · clases de campaña · sin campañas · celular | 14 | Redibujado |
 | `RW-campana-vacia.dc.html` | Promociones · clases de campaña · sin campañas · laptop | 14 | Redibujado |
 | `RW-campana.dc.html` | Promociones · clases de campaña · lista · laptop | 14 | Redibujado |
-| `RW-clientas-420.dc.html` | Clientas · Todas · 420 px | 13 | Pendiente |
-| `RW-clientas-acceso-prueba-dado.dc.html` | Clientas · Acceso de prueba · dado | 13 | Ya no existe en el código: se borra |
-| `RW-clientas-acceso-prueba-error.dc.html` | Clientas · Acceso de prueba · rechazado | 13 | Ya no existe en el código: se borra |
-| `RW-clientas-acceso-prueba.dc.html` | Clientas · Acceso de prueba | 13 | Ya no existe en el código: se borra |
-| `RW-clientas-cerrar-cuenta-bloqueada.dc.html` | Clientas · Cerrar cuenta · pago en revisión | 13 | Pendiente |
-| `RW-clientas-cerrar-cuenta.dc.html` | Clientas · Cerrar cuenta | 13 | Pendiente |
-| `RW-clientas-congelamientos-420.dc.html` | Clientas · Congelamientos · 420 px | 13 | Pendiente |
-| `RW-clientas-congelamientos-decididos.dc.html` | Clientas · Congelamientos · Decididos | 13 | Pendiente |
-| `RW-clientas-congelamientos-pendiente-420.dc.html` | Clientas · Congelamientos · solicitud · 420 px | 13 | Pendiente |
-| `RW-clientas-congelamientos-pendiente.dc.html` | Clientas · Congelamientos · una solicitud | 13 | Pendiente |
-| `RW-clientas-congelamientos.dc.html` | Clientas · Congelamientos · por decidir vacío | 13 | Pendiente |
-| `RW-clientas-contactar-420.dc.html` | Clientas · Para contactar · 420 px | 13 | Pendiente |
-| `RW-clientas-contactar-marcada.dc.html` | Clientas · Para contactar · marcada | 13 | Pendiente |
-| `RW-clientas-contactar-vacio.dc.html` | Clientas · Para contactar · vacía | 13 | Pendiente |
-| `RW-clientas-contactar.dc.html` | Clientas · Para contactar | 13 | Pendiente |
-| `RW-clientas-cortesia.dc.html` | Clientas · Dar clase de cortesía | 13 | Ya no existe en el código: se borra |
-| `RW-clientas-cuenta-cerrada-vacia.dc.html` | Clientas · Cuenta cerrada · vacía | 13 | Pendiente |
-| `RW-clientas-cuenta-cerrada.dc.html` | Clientas · Chip Cuenta cerrada | 13 | Pendiente |
-| `RW-clientas-dejar-de-enviar.dc.html` | Clientas · Dejar de enviar | 13 | Pendiente |
-| `RW-clientas-devolver.dc.html` | Clientas · Devolver una clase | 13 | Pendiente |
-| `RW-clientas-exportado.dc.html` | Clientas · Tras Exportar CSV | 13 | Pendiente |
-| `RW-clientas-ficha-420.dc.html` | Clientas · Ficha · 420 px | 13 | Pendiente |
-| `RW-clientas-ficha-corregir-errores.dc.html` | Clientas · Corregir · errores | 13 | Pendiente |
-| `RW-clientas-ficha-corregir.dc.html` | Clientas · Ficha · Corregir cómo nos conoció | 13 | Pendiente |
-| `RW-clientas-ficha-correo-rebotado.dc.html` | Web · Clientas · Ficha · el correo rebotó | 13 | Pendiente |
-| `RW-clientas-ficha-desactivada.dc.html` | Clientas · Ficha · cuenta desactivada | 13 | Pendiente |
-| `RW-clientas-ficha-editar-errores.dc.html` | Clientas · Editar perfil · sin nombre | 13 | Pendiente |
-| `RW-clientas-ficha-editar.dc.html` | Clientas · Ficha · Editar perfil | 13 | Pendiente |
-| `RW-clientas-ficha-evaluaciones.dc.html` | Clientas · Ficha · Evaluaciones vacía | 13 | Pendiente |
-| `RW-clientas-ficha-guardada.dc.html` | Clientas · Editar perfil · guardado | 13 | Pendiente |
-| `RW-clientas-ficha-pagos.dc.html` | Clientas · Ficha · Pagos | 13 | Pendiente |
-| `RW-clientas-ficha-pendiente.dc.html` | Clientas · Ficha · pendiente de activación | 13 | Pendiente |
-| `RW-clientas-ficha-reservas-vacia.dc.html` | Clientas · Ficha · Reservas vacía | 13 | Pendiente |
-| `RW-clientas-ficha-reservas.dc.html` | Clientas · Ficha · Reservas | 13 | Pendiente |
-| `RW-clientas-ficha-vencida.dc.html` | Clientas · Ficha · plan vencido | 13 | Pendiente |
-| `RW-clientas-ficha.dc.html` | Clientas · Ficha · Resumen | 13 | Redibujado |
-| `RW-clientas-fundadoras.dc.html` | Clientas · Chip Fundadoras | 13 | Pendiente |
-| `RW-clientas-plan-vencido.dc.html` | Clientas · Chip sin clientas | 13 | Pendiente |
-| `RW-clientas-rechazar-congelamiento.dc.html` | Clientas · Rechazar congelamiento | 13 | Pendiente |
-| `RW-clientas-revisar-congelamiento-error.dc.html` | Clientas · Revisar congelamiento · error | 13 | Pendiente |
-| `RW-clientas-revisar-congelamiento.dc.html` | Clientas · Revisar congelamiento | 13 | Pendiente |
-| `RW-clientas-sin-resultados.dc.html` | Clientas · Búsqueda sin resultados | 13 | Pendiente |
-| `RW-clientas.dc.html` | Clientas · Todas | 13 | Pendiente |
+| `RW-clientas-cel.dc.html` | Clientas · todas · celular | 13 | Redibujado |
+| `RW-clientas-cerrar-cuenta-bloqueada-cel.dc.html` | Clientas · cerrar cuenta bloqueada · celular | 13 | Redibujado |
+| `RW-clientas-cerrar-cuenta-bloqueada.dc.html` | Clientas · cerrar cuenta bloqueada · laptop | 13 | Redibujado |
+| `RW-clientas-cerrar-cuenta-cel.dc.html` | Clientas · cerrar cuenta · celular | 13 | Redibujado |
+| `RW-clientas-cerrar-cuenta-error-cel.dc.html` | Clientas · cerrar cuenta · error · celular | 13 | Redibujado |
+| `RW-clientas-cerrar-cuenta-error.dc.html` | Clientas · cerrar cuenta · error · laptop | 13 | Redibujado |
+| `RW-clientas-cerrar-cuenta-reservas-cel.dc.html` | Clientas · cerrar cuenta con reservas y próximo plan · celular | 13 | Redibujado |
+| `RW-clientas-cerrar-cuenta-reservas.dc.html` | Clientas · cerrar cuenta con reservas y próximo plan · laptop | 13 | Redibujado |
+| `RW-clientas-cerrar-cuenta.dc.html` | Clientas · cerrar cuenta · laptop | 13 | Redibujado |
+| `RW-clientas-chip-vacio-cel.dc.html` | Clientas · chip Con plan sin clientas · celular | 13 | Redibujado |
+| `RW-clientas-chip-vacio.dc.html` | Clientas · chip Con plan sin clientas · laptop | 13 | Redibujado |
+| `RW-clientas-congelamientos-cel.dc.html` | Clientas · congelamientos · por decidir vacío · celular | 13 | Redibujado |
+| `RW-clientas-congelamientos-decidido-cel.dc.html` | Clientas · congelamientos · aviso tras decidir · celular | 13 | Redibujado |
+| `RW-clientas-congelamientos-decidido.dc.html` | Clientas · congelamientos · aviso tras decidir · laptop | 13 | Redibujado |
+| `RW-clientas-congelamientos-decididos-cel.dc.html` | Clientas · congelamientos · decididos · celular | 13 | Redibujado |
+| `RW-clientas-congelamientos-decididos-vacio-cel.dc.html` | Clientas · congelamientos · decididos vacío · celular | 13 | Redibujado |
+| `RW-clientas-congelamientos-decididos-vacio.dc.html` | Clientas · congelamientos · decididos vacío · laptop | 13 | Redibujado |
+| `RW-clientas-congelamientos-decididos.dc.html` | Clientas · congelamientos · decididos · laptop | 13 | Redibujado |
+| `RW-clientas-congelamientos-error-cel.dc.html` | Clientas · congelamientos · error de carga · celular | 13 | Redibujado |
+| `RW-clientas-congelamientos-error.dc.html` | Clientas · congelamientos · error de carga · laptop | 13 | Redibujado |
+| `RW-clientas-congelamientos-pendiente-cel.dc.html` | Clientas · congelamientos · dos solicitudes · celular | 13 | Redibujado |
+| `RW-clientas-congelamientos-pendiente.dc.html` | Clientas · congelamientos · dos solicitudes · laptop | 13 | Redibujado |
+| `RW-clientas-congelamientos.dc.html` | Clientas · congelamientos · por decidir vacío · laptop | 13 | Redibujado |
+| `RW-clientas-contactar-cel.dc.html` | Clientas · para contactar · lista · celular | 13 | Redibujado |
+| `RW-clientas-contactar-error-cel.dc.html` | Clientas · para contactar · error de carga · celular | 13 | Redibujado |
+| `RW-clientas-contactar-error.dc.html` | Clientas · para contactar · error de carga · laptop | 13 | Redibujado |
+| `RW-clientas-contactar-marcada-cel.dc.html` | Clientas · para contactar · marcada · celular | 13 | Redibujado |
+| `RW-clientas-contactar-marcada.dc.html` | Clientas · para contactar · marcada · laptop | 13 | Redibujado |
+| `RW-clientas-contactar-marcar-error-cel.dc.html` | Clientas · para contactar · no se pudo marcar · celular | 13 | Redibujado |
+| `RW-clientas-contactar-marcar-error.dc.html` | Clientas · para contactar · no se pudo marcar · laptop | 13 | Redibujado |
+| `RW-clientas-contactar-vacio-cel.dc.html` | Clientas · para contactar · vacía · celular | 13 | Redibujado |
+| `RW-clientas-contactar-vacio.dc.html` | Clientas · para contactar · vacía · laptop | 13 | Redibujado |
+| `RW-clientas-contactar.dc.html` | Clientas · para contactar · lista · laptop | 13 | Redibujado |
+| `RW-clientas-contacto-borrado-cel.dc.html` | Clientas · aviso tras dejar de enviar · celular | 13 | Redibujado |
+| `RW-clientas-contacto-borrado.dc.html` | Clientas · aviso tras dejar de enviar · laptop | 13 | Redibujado |
+| `RW-clientas-cuenta-cerrada-aviso-cel.dc.html` | Clientas · aviso tras cerrar una cuenta · celular | 13 | Redibujado |
+| `RW-clientas-cuenta-cerrada-aviso.dc.html` | Clientas · aviso tras cerrar una cuenta · laptop | 13 | Redibujado |
+| `RW-clientas-cuenta-cerrada-cel.dc.html` | Clientas · chip Cuenta cerrada · celular | 13 | Redibujado |
+| `RW-clientas-cuenta-cerrada-sin-resultados-cel.dc.html` | Clientas · cuenta cerrada · búsqueda sin resultados · celular | 13 | Redibujado |
+| `RW-clientas-cuenta-cerrada-sin-resultados.dc.html` | Clientas · cuenta cerrada · búsqueda sin resultados · laptop | 13 | Redibujado |
+| `RW-clientas-cuenta-cerrada-vacia-cel.dc.html` | Clientas · cuenta cerrada vacía · celular | 13 | Redibujado |
+| `RW-clientas-cuenta-cerrada-vacia.dc.html` | Clientas · cuenta cerrada vacía · laptop | 13 | Redibujado |
+| `RW-clientas-cuenta-cerrada.dc.html` | Clientas · chip Cuenta cerrada · laptop | 13 | Redibujado |
+| `RW-clientas-dejar-de-enviar-cel.dc.html` | Clientas · dejar de enviar promociones · celular | 13 | Redibujado |
+| `RW-clientas-dejar-de-enviar-error-cel.dc.html` | Clientas · dejar de enviar · error · celular | 13 | Redibujado |
+| `RW-clientas-dejar-de-enviar-error.dc.html` | Clientas · dejar de enviar · error · laptop | 13 | Redibujado |
+| `RW-clientas-dejar-de-enviar.dc.html` | Clientas · dejar de enviar promociones · laptop | 13 | Redibujado |
+| `RW-clientas-devolver-cel.dc.html` | Clientas · devolver una clase · celular | 13 | Redibujado |
+| `RW-clientas-devolver-error-cel.dc.html` | Clientas · devolver una clase · error · celular | 13 | Redibujado |
+| `RW-clientas-devolver-error.dc.html` | Clientas · devolver una clase · error · laptop | 13 | Redibujado |
+| `RW-clientas-devolver.dc.html` | Clientas · devolver una clase · laptop | 13 | Redibujado |
+| `RW-clientas-error-cel.dc.html` | Clientas · error de carga · celular | 13 | Redibujado |
+| `RW-clientas-error.dc.html` | Clientas · error de carga · laptop | 13 | Redibujado |
+| `RW-clientas-exportado-cel.dc.html` | Clientas · tras exportar CSV · celular | 13 | Redibujado |
+| `RW-clientas-exportado.dc.html` | Clientas · tras exportar CSV · laptop | 13 | Redibujado |
+| `RW-clientas-exportar-error-cel.dc.html` | Clientas · exportar CSV · error · celular | 13 | Redibujado |
+| `RW-clientas-exportar-error.dc.html` | Clientas · exportar CSV · error · laptop | 13 | Redibujado |
+| `RW-clientas-ficha-cel.dc.html` | Clientas · ficha · resumen · celular | 13 | Redibujado |
+| `RW-clientas-ficha-congelado-cel.dc.html` | Clientas · ficha · plan congelado y plan siguiente · celular | 13 | Redibujado |
+| `RW-clientas-ficha-congelado.dc.html` | Clientas · ficha · plan congelado y plan siguiente · laptop | 13 | Redibujado |
+| `RW-clientas-ficha-conocio-cargando-cel.dc.html` | Clientas · ficha · cómo nos conoció · cargando · celular | 13 | Redibujado |
+| `RW-clientas-ficha-conocio-cargando.dc.html` | Clientas · ficha · cómo nos conoció · cargando · laptop | 13 | Redibujado |
+| `RW-clientas-ficha-conocio-error-cel.dc.html` | Clientas · ficha · cómo nos conoció · no se pudo leer · celular | 13 | Redibujado |
+| `RW-clientas-ficha-conocio-error.dc.html` | Clientas · ficha · cómo nos conoció · no se pudo leer · laptop | 13 | Redibujado |
+| `RW-clientas-ficha-coordinadora-cel.dc.html` | Clientas · ficha · coordinadora · celular | 13 | Redibujado |
+| `RW-clientas-ficha-coordinadora.dc.html` | Clientas · ficha · coordinadora · laptop | 13 | Redibujado |
+| `RW-clientas-ficha-corregir-cel.dc.html` | Clientas · ficha · corregir cómo nos conoció · celular | 13 | Redibujado |
+| `RW-clientas-ficha-corregir-errores-cel.dc.html` | Clientas · ficha · corregir · errores · celular | 13 | Redibujado |
+| `RW-clientas-ficha-corregir-errores.dc.html` | Clientas · ficha · corregir · errores · laptop | 13 | Redibujado |
+| `RW-clientas-ficha-corregir-rechazo-cel.dc.html` | Clientas · ficha · corregir · rechazo · celular | 13 | Redibujado |
+| `RW-clientas-ficha-corregir-rechazo.dc.html` | Clientas · ficha · corregir · rechazo · laptop | 13 | Redibujado |
+| `RW-clientas-ficha-corregir.dc.html` | Clientas · ficha · corregir cómo nos conoció · laptop | 13 | Redibujado |
+| `RW-clientas-ficha-correo-rebotado-cel.dc.html` | Clientas · ficha · correo rebotado · celular | 13 | Redibujado |
+| `RW-clientas-ficha-correo-rebotado.dc.html` | Clientas · ficha · correo rebotado · laptop | 13 | Redibujado |
+| `RW-clientas-ficha-desactivada-cel.dc.html` | Clientas · ficha · cuenta desactivada · celular | 13 | Redibujado |
+| `RW-clientas-ficha-desactivada.dc.html` | Clientas · ficha · cuenta desactivada · laptop | 13 | Redibujado |
+| `RW-clientas-ficha-editar-cel.dc.html` | Clientas · ficha · editar perfil · celular | 13 | Redibujado |
+| `RW-clientas-ficha-editar-celular-cel.dc.html` | Clientas · ficha · editar · celular no válido · celular | 13 | Redibujado |
+| `RW-clientas-ficha-editar-celular.dc.html` | Clientas · ficha · editar · celular no válido · laptop | 13 | Redibujado |
+| `RW-clientas-ficha-editar-errores-cel.dc.html` | Clientas · ficha · editar · falta el nombre · celular | 13 | Redibujado |
+| `RW-clientas-ficha-editar-errores.dc.html` | Clientas · ficha · editar · falta el nombre · laptop | 13 | Redibujado |
+| `RW-clientas-ficha-editar-fallo-cel.dc.html` | Clientas · ficha · editar · no se pudo guardar · celular | 13 | Redibujado |
+| `RW-clientas-ficha-editar-fallo.dc.html` | Clientas · ficha · editar · no se pudo guardar · laptop | 13 | Redibujado |
+| `RW-clientas-ficha-editar.dc.html` | Clientas · ficha · editar perfil · laptop | 13 | Redibujado |
+| `RW-clientas-ficha-enlace-sin-comprobar-cel.dc.html` | Clientas · ficha · no se pudo comprobar el enlace · celular | 13 | Redibujado |
+| `RW-clientas-ficha-enlace-sin-comprobar.dc.html` | Clientas · ficha · no se pudo comprobar el enlace · laptop | 13 | Redibujado |
+| `RW-clientas-ficha-enlace-vencido-cel.dc.html` | Clientas · ficha · enlace de activación vencido · celular | 13 | Redibujado |
+| `RW-clientas-ficha-enlace-vencido.dc.html` | Clientas · ficha · enlace de activación vencido · laptop | 13 | Redibujado |
+| `RW-clientas-ficha-error-cel.dc.html` | Clientas · ficha · error de carga · celular | 13 | Redibujado |
+| `RW-clientas-ficha-error.dc.html` | Clientas · ficha · error de carga · laptop | 13 | Redibujado |
+| `RW-clientas-ficha-evaluaciones-cel.dc.html` | Clientas · ficha · evaluaciones vacía · celular | 13 | Redibujado |
+| `RW-clientas-ficha-evaluaciones-con-cel.dc.html` | Clientas · ficha · con evaluaciones · celular | 13 | Redibujado |
+| `RW-clientas-ficha-evaluaciones-con.dc.html` | Clientas · ficha · con evaluaciones · laptop | 13 | Redibujado |
+| `RW-clientas-ficha-evaluaciones.dc.html` | Clientas · ficha · evaluaciones vacía · laptop | 13 | Redibujado |
+| `RW-clientas-ficha-guardada-cel.dc.html` | Clientas · ficha · perfil guardado · celular | 13 | Redibujado |
+| `RW-clientas-ficha-guardada.dc.html` | Clientas · ficha · perfil guardado · laptop | 13 | Redibujado |
+| `RW-clientas-ficha-no-existe-cel.dc.html` | Clientas · ficha · la clienta ya no existe · celular | 13 | Redibujado |
+| `RW-clientas-ficha-no-existe.dc.html` | Clientas · ficha · la clienta ya no existe · laptop | 13 | Redibujado |
+| `RW-clientas-ficha-pagos-cel.dc.html` | Clientas · ficha · pagos · celular | 13 | Redibujado |
+| `RW-clientas-ficha-pagos-vacia-cel.dc.html` | Clientas · ficha · pagos vacía · celular | 13 | Redibujado |
+| `RW-clientas-ficha-pagos-vacia.dc.html` | Clientas · ficha · pagos vacía · laptop | 13 | Redibujado |
+| `RW-clientas-ficha-pagos.dc.html` | Clientas · ficha · pagos · laptop | 13 | Redibujado |
+| `RW-clientas-ficha-pendiente-cel.dc.html` | Clientas · ficha · pendiente de activación · celular | 13 | Redibujado |
+| `RW-clientas-ficha-pendiente.dc.html` | Clientas · ficha · pendiente de activación · laptop | 13 | Redibujado |
+| `RW-clientas-ficha-reenviado-cel.dc.html` | Clientas · ficha · enlace reenviado · celular | 13 | Redibujado |
+| `RW-clientas-ficha-reenviado.dc.html` | Clientas · ficha · enlace reenviado · laptop | 13 | Redibujado |
+| `RW-clientas-ficha-reenvio-limitado-cel.dc.html` | Clientas · ficha · reenvío limitado · celular | 13 | Redibujado |
+| `RW-clientas-ficha-reenvio-limitado.dc.html` | Clientas · ficha · reenvío limitado · laptop | 13 | Redibujado |
+| `RW-clientas-ficha-reenvio-rechazado-cel.dc.html` | Clientas · ficha · reenvío rechazado · celular | 13 | Redibujado |
+| `RW-clientas-ficha-reenvio-rechazado.dc.html` | Clientas · ficha · reenvío rechazado · laptop | 13 | Redibujado |
+| `RW-clientas-ficha-reservas-cel.dc.html` | Clientas · ficha · reservas · celular | 13 | Redibujado |
+| `RW-clientas-ficha-reservas-error-cel.dc.html` | Clientas · ficha · pestaña con error · celular | 13 | Redibujado |
+| `RW-clientas-ficha-reservas-error.dc.html` | Clientas · ficha · pestaña con error · laptop | 13 | Redibujado |
+| `RW-clientas-ficha-reservas-vacia-cel.dc.html` | Clientas · ficha · reservas vacía · celular | 13 | Redibujado |
+| `RW-clientas-ficha-reservas-vacia.dc.html` | Clientas · ficha · reservas vacía · laptop | 13 | Redibujado |
+| `RW-clientas-ficha-reservas.dc.html` | Clientas · ficha · reservas · laptop | 13 | Redibujado |
+| `RW-clientas-ficha-vencida-cel.dc.html` | Clientas · ficha · plan vencido · celular | 13 | Redibujado |
+| `RW-clientas-ficha-vencida.dc.html` | Clientas · ficha · plan vencido · laptop | 13 | Redibujado |
+| `RW-clientas-ficha.dc.html` | Clientas · ficha · resumen · laptop | 13 | Redibujado |
+| `RW-clientas-fundadoras-cel.dc.html` | Clientas · chip Fundadoras · celular | 13 | Redibujado |
+| `RW-clientas-fundadoras-coordinadora-cel.dc.html` | Clientas · chip Fundadoras · coordinadora · celular | 13 | Redibujado |
+| `RW-clientas-fundadoras-coordinadora.dc.html` | Clientas · chip Fundadoras · coordinadora · laptop | 13 | Redibujado |
+| `RW-clientas-fundadoras.dc.html` | Clientas · chip Fundadoras · laptop | 13 | Redibujado |
+| `RW-clientas-plan-vencido-cel.dc.html` | Clientas · chip sin clientas · celular | 13 | Redibujado |
+| `RW-clientas-plan-vencido.dc.html` | Clientas · chip sin clientas · laptop | 13 | Redibujado |
+| `RW-clientas-rechazar-congelamiento-cel.dc.html` | Clientas · congelamientos · rechazar · celular | 13 | Redibujado |
+| `RW-clientas-rechazar-congelamiento.dc.html` | Clientas · congelamientos · rechazar · laptop | 13 | Redibujado |
+| `RW-clientas-revisar-congelamiento-cel.dc.html` | Clientas · congelamientos · revisar · celular | 13 | Redibujado |
+| `RW-clientas-revisar-congelamiento-error-cel.dc.html` | Clientas · congelamientos · revisar · ya empezó · celular | 13 | Redibujado |
+| `RW-clientas-revisar-congelamiento-error.dc.html` | Clientas · congelamientos · revisar · ya empezó · laptop | 13 | Redibujado |
+| `RW-clientas-revisar-congelamiento-rechazo-cel.dc.html` | Clientas · congelamientos · revisar · otros rechazos · celular | 13 | Redibujado |
+| `RW-clientas-revisar-congelamiento-rechazo.dc.html` | Clientas · congelamientos · revisar · otros rechazos · laptop | 13 | Redibujado |
+| `RW-clientas-revisar-congelamiento.dc.html` | Clientas · congelamientos · revisar · laptop | 13 | Redibujado |
+| `RW-clientas-sin-clientas-cel.dc.html` | Clientas · estudio sin clientas · celular | 13 | Redibujado |
+| `RW-clientas-sin-clientas.dc.html` | Clientas · estudio sin clientas · laptop | 13 | Redibujado |
+| `RW-clientas-sin-reservar-vacio-cel.dc.html` | Clientas · todas reservaron · celular | 13 | Redibujado |
+| `RW-clientas-sin-reservar-vacio.dc.html` | Clientas · todas reservaron · laptop | 13 | Redibujado |
+| `RW-clientas-sin-resultados-cel.dc.html` | Clientas · búsqueda sin resultados · celular | 13 | Redibujado |
+| `RW-clientas-sin-resultados.dc.html` | Clientas · búsqueda sin resultados · laptop | 13 | Redibujado |
+| `RW-clientas.dc.html` | Clientas · todas · laptop | 13 | Redibujado |
 | `RW-comentarios-cel.dc.html` | Comentarios · lista · celular | 14 | Redibujado |
 | `RW-comentarios-coordinadora-cel.dc.html` | Comentarios · coordinadora · celular | 14 | Redibujado |
 | `RW-comentarios-coordinadora.dc.html` | Comentarios · coordinadora · laptop | 14 | Redibujado |
@@ -933,7 +1030,7 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `RW-sueldos-semana-cel.dc.html` | Sueldos · otro período · una semana abierta por dirección · celular | 15 | Redibujado |
 | `RW-sueldos-semana.dc.html` | Sueldos · otro período · una semana abierta por dirección · laptop | 15 | Redibujado |
 
-## Estados del inventario (264 de 349 dibujados)
+## Estados del inventario (302 de 349 dibujados)
 
 El texto y la ruta del código de cada estado están en `docs/design/missing-boards-2026-11.md`, misma sección y número.
 
@@ -1017,33 +1114,33 @@ El texto y la ruta del código de cada estado están en `docs/design/missing-boa
 | W-A-76 | Horario · Nutrición | Error de carga | 12 | `RW-horario-nutricion-error-cel.dc.html` |
 | W-A-77 | Horario · Nutrición | Filtro de nutricionista sin evaluaciones | 12 | `RW-horario-nutricion-filtro-cel.dc.html` |
 | W-A-78 | Horario · Nutrición | Sin sucursales activas | 12 | `RW-horario-nutricion-sin-sucursales-cel.dc.html` |
-| W-A-79 | Clientas · Todas | Error de carga | 13 | Pendiente |
-| W-A-80 | Clientas · Todas | Estudio sin clientas | 13 | Pendiente |
-| W-A-81 | Clientas · Cuenta cerrada | Búsqueda sin resultados | 13 | Pendiente |
-| W-A-82 | Clientas · Todas | Exportar CSV · error | 13 | Pendiente |
-| W-A-83 | Clientas · Cuenta cerrada | Aviso tras «Dejar de enviar» | 13 | Pendiente |
-| W-A-84 | Clientas · Dejar de enviar | Error | 13 | Pendiente |
-| W-A-85 | Clientas · Todas | Aviso tras cerrar una cuenta | 13 | Pendiente |
-| W-A-86 | Clientas · Ficha (Coordinadora) | Ficha sin pestaña Pagos, sin «¿Cómo nos conociste?» ni Acciones | 13 | Pendiente |
-| W-A-87 | Clientas · Ficha | Error de carga | 13 | Pendiente |
-| W-A-88 | Clientas · Ficha | La clienta ya no existe | 13 | Pendiente |
-| W-A-89 | Clientas · Ficha · Resumen | Plan congelado y plan siguiente | 13 | Pendiente |
-| W-A-90 | Clientas · Ficha · Pagos | Vacía | 13 | Pendiente |
-| W-A-91 | Clientas · Ficha · Reservas / Pagos / Evaluaciones | Pestaña con error de carga | 13 | Pendiente |
-| W-A-92 | Clientas · Ficha · Evaluaciones | Con evaluaciones (solo existe la vacía) | 13 | Pendiente |
-| W-A-93 | Clientas · Ficha · pendiente de activación | Enlace reenviado | 13 | Pendiente |
-| W-A-94 | Clientas · Ficha · pendiente de activación | Reenvío rechazado | 13 | Pendiente |
-| W-A-95 | Clientas · Ficha · pendiente de activación | No se pudo comprobar el enlace | 13 | Pendiente |
-| W-A-96 | Clientas · Ficha · Editar perfil | No se pudo guardar | 13 | Pendiente |
-| W-A-97 | Clientas · Ficha · ¿Cómo nos conociste? | No se pudo leer el dato | 13 | Pendiente |
-| W-A-98 | Clientas · Devolver una clase | Error | 13 | Pendiente |
-| W-A-99 | Clientas · Cerrar cuenta | Con reservas, lista de espera y próximo plan pagado | 13 | Pendiente |
-| W-A-100 | Clientas · Cerrar cuenta | Error | 13 | Pendiente |
-| W-A-101 | Clientas · Para contactar | Error de carga | 13 | Pendiente |
-| W-A-102 | Clientas · Para contactar | No se pudo marcar como contactada | 13 | Pendiente |
-| W-A-103 | Clientas · Congelamientos | Error de carga | 13 | Pendiente |
-| W-A-104 | Clientas · Congelamientos · Decididos | Vacío | 13 | Pendiente |
-| W-A-105 | Clientas · Congelamientos | Aviso tras decidir | 13 | Pendiente |
+| W-A-79 | Clientas · Todas | Error de carga | 13 | `RW-clientas-error-cel.dc.html` |
+| W-A-80 | Clientas · Todas | Estudio sin clientas | 13 | `RW-clientas-sin-clientas-cel.dc.html` |
+| W-A-81 | Clientas · Cuenta cerrada | Búsqueda sin resultados | 13 | `RW-clientas-cuenta-cerrada-sin-resultados-cel.dc.html` |
+| W-A-82 | Clientas · Todas | Exportar CSV · error | 13 | `RW-clientas-exportar-error-cel.dc.html` |
+| W-A-83 | Clientas · Cuenta cerrada | Aviso tras «Dejar de enviar» | 13 | `RW-clientas-contacto-borrado-cel.dc.html` |
+| W-A-84 | Clientas · Dejar de enviar | Error | 13 | `RW-clientas-dejar-de-enviar-error-cel.dc.html` |
+| W-A-85 | Clientas · Todas | Aviso tras cerrar una cuenta | 13 | `RW-clientas-cuenta-cerrada-aviso-cel.dc.html` |
+| W-A-86 | Clientas · Ficha (Coordinadora) | Ficha sin pestaña Pagos, sin «¿Cómo nos conociste?» ni Acciones | 13 | `RW-clientas-ficha-coordinadora-cel.dc.html` |
+| W-A-87 | Clientas · Ficha | Error de carga | 13 | `RW-clientas-ficha-error-cel.dc.html` |
+| W-A-88 | Clientas · Ficha | La clienta ya no existe | 13 | `RW-clientas-ficha-no-existe-cel.dc.html` |
+| W-A-89 | Clientas · Ficha · Resumen | Plan congelado y plan siguiente | 13 | `RW-clientas-ficha-congelado-cel.dc.html` |
+| W-A-90 | Clientas · Ficha · Pagos | Vacía | 13 | `RW-clientas-ficha-pagos-vacia-cel.dc.html` |
+| W-A-91 | Clientas · Ficha · Reservas / Pagos / Evaluaciones | Pestaña con error de carga | 13 | `RW-clientas-ficha-reservas-error-cel.dc.html` |
+| W-A-92 | Clientas · Ficha · Evaluaciones | Con evaluaciones (solo existe la vacía) | 13 | `RW-clientas-ficha-evaluaciones-con-cel.dc.html` |
+| W-A-93 | Clientas · Ficha · pendiente de activación | Enlace reenviado | 13 | `RW-clientas-ficha-reenviado-cel.dc.html` |
+| W-A-94 | Clientas · Ficha · pendiente de activación | Reenvío rechazado | 13 | `RW-clientas-ficha-reenvio-rechazado-cel.dc.html` |
+| W-A-95 | Clientas · Ficha · pendiente de activación | No se pudo comprobar el enlace | 13 | `RW-clientas-ficha-enlace-sin-comprobar-cel.dc.html` |
+| W-A-96 | Clientas · Ficha · Editar perfil | No se pudo guardar | 13 | `RW-clientas-ficha-editar-fallo-cel.dc.html` |
+| W-A-97 | Clientas · Ficha · ¿Cómo nos conociste? | No se pudo leer el dato | 13 | `RW-clientas-ficha-conocio-error-cel.dc.html` |
+| W-A-98 | Clientas · Devolver una clase | Error | 13 | `RW-clientas-devolver-error-cel.dc.html` |
+| W-A-99 | Clientas · Cerrar cuenta | Con reservas, lista de espera y próximo plan pagado | 13 | `RW-clientas-cerrar-cuenta-reservas-cel.dc.html` |
+| W-A-100 | Clientas · Cerrar cuenta | Error | 13 | `RW-clientas-cerrar-cuenta-error-cel.dc.html` |
+| W-A-101 | Clientas · Para contactar | Error de carga | 13 | `RW-clientas-contactar-error-cel.dc.html` |
+| W-A-102 | Clientas · Para contactar | No se pudo marcar como contactada | 13 | `RW-clientas-contactar-marcar-error-cel.dc.html` |
+| W-A-103 | Clientas · Congelamientos | Error de carga | 13 | `RW-clientas-congelamientos-error-cel.dc.html` |
+| W-A-104 | Clientas · Congelamientos · Decididos | Vacío | 13 | `RW-clientas-congelamientos-decididos-vacio-cel.dc.html` |
+| W-A-105 | Clientas · Congelamientos | Aviso tras decidir | 13 | `RW-clientas-congelamientos-decidido-cel.dc.html` |
 | W-A-106 | Promociones · Carrusel | Error de carga | 14 | `RW-promos-error-cel.dc.html` |
 | W-A-107 | Promociones · Carrusel | Aviso tras guardar (borrador / cambios) | 14 | `RW-promos-guardada-borrador-cel.dc.html` |
 | W-A-108 | Promociones · Carrusel | Aviso tras dejar de publicar | 14 | `RW-promos-despublicada-cel.dc.html` |
@@ -1065,7 +1162,7 @@ El texto y la ruta del código de cada estado están en `docs/design/missing-boa
 | W-A-124 | Horario · Reservar a una clienta | Reserva rechazada (un mismo lugar, cinco textos) | 12 | `RW-horario-reservar-rechazada-cel.dc.html` |
 | W-A-125 | Horario · Panel de clase | Quitar reserva: los otros dos rechazos | 12 | `RW-horario-quitar-fallo-cel.dc.html` |
 | W-A-126 | Promociones · Editar promoción | Publicación rechazada: los otros cuatro textos | 14 | `RW-comentarios-pestana-cel.dc.html` |
-| W-A-127 | Clientas · Ficha · ¿Cómo nos conociste? | Corrección rechazada | 13 | Pendiente |
+| W-A-127 | Clientas · Ficha · ¿Cómo nos conociste? | Corrección rechazada | 13 | `RW-clientas-ficha-corregir-rechazo-cel.dc.html` |
 | W-A-128 | Horario · Nueva clase / Editar | Rechazos por datos que ya no están activos | 12 | `RW-horario-editar-inactiva-cel.dc.html` |
 | W-B-1 | Dinero · Pagos | Cargando la lista | 15 | `RW-pagos-cargando-cel.dc.html` |
 | W-B-2 | Dinero · Pagos | Error al cargar la lista | 15 | `RW-pagos-error-cel.dc.html` |
@@ -1241,16 +1338,16 @@ El texto y la ruta del código de cada estado están en `docs/design/missing-boa
 | W-G-18 | Horario · Panel de clase · Editar | Errores de validación de «Solo esta clase» (el inventario solo tiene «Debe ser al menos N.») | 12 | `RW-horario-editar-errores-cel.dc.html` |
 | W-G-19 | Horario · Panel de clase · Serie semanal | Los demás errores de validación (la fila 74 tiene cuatro) | 12 | `RW-horario-serie-errores-datos-cel.dc.html` |
 | W-G-20 | Horario · Nutrición | Subtítulo de una semana vacía según lo que viene después | 12 | `RW-horario-nutricion-sin-agenda-cel.dc.html` |
-| W-G-21 | Clientas · Todas · chips | Chip sin clientas: los otros cuatro textos (el tablero `clientas-plan-vencido` solo dibuja «Ninguna clienta con el plan vencido.») | 13 | Pendiente |
-| W-G-22 | Clientas · Todas · chip Sin reservar | Vacío con un mensaje distinto: no faltan clientas, todas reservaron | 13 | Pendiente |
-| W-G-23 | Clientas · Todas · chip Fundadoras (Coordinadora) | Vista de la Coordinadora, sin la línea de lugares de fundadora | 13 | Pendiente |
-| W-G-24 | Clientas · Ficha · Editar perfil | Otros errores de validación (el tablero `clientas-ficha-editar-errores` solo dibuja «Escribe el nombre de la clienta.») | 13 | Pendiente |
-| W-G-25 | Clientas · Ficha · ¿Cómo nos conociste? (Administradora) | Bloque cargando | 13 | Pendiente |
-| W-G-26 | Clientas · Ficha · pendiente de activación | Enlace de activación vencido (la fila 93 solo tiene «vence») | 13 | Pendiente |
-| W-G-27 | Clientas · Ficha · pendiente de activación | Reenvío limitado, con cuenta atrás y «Reenviar enlace» apagado | 13 | Pendiente |
-| W-G-28 | Clientas · Para contactar | Tercer motivo, que ningún tablero dibuja | 13 | Pendiente |
-| W-G-29 | Clientas · Congelamientos · Decididos | Filas rechazada y retirada (el tablero `clientas-congelamientos-decididos` solo tiene «Aprobada») | 13 | Pendiente |
-| W-G-30 | Clientas · Revisar congelamiento | Los otros rechazos al decidir (el tablero `clientas-revisar-congelamiento-error` solo dibuja «El congelamiento ya empezó…») | 13 | Pendiente |
+| W-G-21 | Clientas · Todas · chips | Chip sin clientas: los otros cuatro textos (el tablero `clientas-plan-vencido` solo dibuja «Ninguna clienta con el plan vencido.») | 13 | `RW-clientas-chip-vacio-cel.dc.html` |
+| W-G-22 | Clientas · Todas · chip Sin reservar | Vacío con un mensaje distinto: no faltan clientas, todas reservaron | 13 | `RW-clientas-sin-reservar-vacio-cel.dc.html` |
+| W-G-23 | Clientas · Todas · chip Fundadoras (Coordinadora) | Vista de la Coordinadora, sin la línea de lugares de fundadora | 13 | `RW-clientas-fundadoras-coordinadora-cel.dc.html` |
+| W-G-24 | Clientas · Ficha · Editar perfil | Otros errores de validación (el tablero `clientas-ficha-editar-errores` solo dibuja «Escribe el nombre de la clienta.») | 13 | `RW-clientas-ficha-editar-celular-cel.dc.html` |
+| W-G-25 | Clientas · Ficha · ¿Cómo nos conociste? (Administradora) | Bloque cargando | 13 | `RW-clientas-ficha-conocio-cargando-cel.dc.html` |
+| W-G-26 | Clientas · Ficha · pendiente de activación | Enlace de activación vencido (la fila 93 solo tiene «vence») | 13 | `RW-clientas-ficha-enlace-vencido-cel.dc.html` |
+| W-G-27 | Clientas · Ficha · pendiente de activación | Reenvío limitado, con cuenta atrás y «Reenviar enlace» apagado | 13 | `RW-clientas-ficha-reenvio-limitado-cel.dc.html` |
+| W-G-28 | Clientas · Para contactar | Tercer motivo, que ningún tablero dibuja | 13 | `RW-clientas-contactar-cel.dc.html` |
+| W-G-29 | Clientas · Congelamientos · Decididos | Filas rechazada y retirada (el tablero `clientas-congelamientos-decididos` solo tiene «Aprobada») | 13 | `RW-clientas-congelamientos-decididos-cel.dc.html` |
+| W-G-30 | Clientas · Revisar congelamiento | Los otros rechazos al decidir (el tablero `clientas-revisar-congelamiento-error` solo dibuja «El congelamiento ya empezó…») | 13 | `RW-clientas-revisar-congelamiento-rechazo-cel.dc.html` |
 | W-G-31 | Promociones · Nueva / Editar promoción | Rechazos del servidor que no están en las filas 115 ni 126: la clave de idempotencia ya se usó con otros datos, un valor no válido y el texto genérico (también sale si falla «Dejar de publicar» o «Eliminar», porque el diálogo se cierra y el error queda en el panel) | 14 | `RW-promos-rechazo-otro-cel.dc.html` |
 | W-G-32 | Promociones · Carrusel | Orden no guardado porque la lista cambió mientras se arrastraba (409, `promotion_order_incomplete`). El tablero `promos-orden-error` dibuja un solo texto y el código tiene dos; ninguno de los dos aparece en el inventario | 14 | `RW-promos-orden-error-cel.dc.html` |
 | W-G-33 | Promociones · Carrusel | Tarjeta tomada con el teclado: el asa queda hundida y las demás tarjetas pasan al fondo hundido, sin la línea de inserción ni la inclinación del arrastre con el puntero. Los avisos son solo para el lector de pantalla | 14 | `RW-promos-teclado.dc.html` |
