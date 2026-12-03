@@ -73,7 +73,7 @@ export function InvoiceFileCard({
       <View style={styles.fileRow}>
         {photo ? (
           <View style={styles.thumb}>
-            <Glyph name="image" size={22} strokeWidth={1.4} />
+            <Glyph name="camera" size={22} strokeWidth={1.4} />
           </View>
         ) : (
           <PdfInvoice

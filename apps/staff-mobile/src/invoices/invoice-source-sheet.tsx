@@ -7,10 +7,11 @@ export type InvoiceSource = "library" | "document";
 const choices: readonly {
   source: InvoiceSource;
   label: string;
-  icon: "image" | "document";
+  icon: "camera" | "document";
 }[] = [
   // Owner, 26 Nov (walkthrough n.º 25): no «Tomar foto»; the invoice is a file.
-  { source: "library", label: "Elegir una imagen", icon: "image" },
+  // E-D20 still draws the image choice with the kit's camera.
+  { source: "library", label: "Elegir una imagen", icon: "camera" },
   // FIX-049: the issued PDF from the phone's files.
   { source: "document", label: "Elegir un PDF", icon: "document" },
 ];

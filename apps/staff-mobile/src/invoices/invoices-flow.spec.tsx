@@ -193,6 +193,8 @@ describe("Invoices in the Staff app (FIX-044)", () => {
     // Audit SD-15 (E-D21): the toast sits 16 from the edges, no tab bar to clear.
     expect(screen.getByTestId("invoice-toast")).toHaveStyle({ bottom: 16, left: 16, right: 16 });
     expect(screen.getByText("factura-000123.jpg")).toBeOnTheScreen();
+    // Audit SD-14 (E-D21): the uploaded photo's thumbnail is the camera.
+    expect(screen.getByTestId("glyph-camera", { includeHiddenElements: true })).toBeOnTheScreen();
     expect(mockPickImage).toHaveBeenCalledWith();
     expect(mockUploadImage).toHaveBeenCalledWith(photo, "invoice", expect.any(Function));
     expect(attached).toHaveBeenCalledWith({ imageAssetId: "asset-9", fileName: "factura.jpg" });

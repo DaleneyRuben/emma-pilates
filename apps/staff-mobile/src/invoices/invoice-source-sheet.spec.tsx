@@ -29,6 +29,9 @@ describe("InvoiceSourceSheet", () => {
     expect(screen.getByRole("button", { name: "Elegir una imagen" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Elegir un PDF" })).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Tomar foto" })).not.toBeOnTheScreen();
+    // Audit SD-14 (E-D20): the image choice draws the kit's camera.
+    expect(screen.getByTestId("glyph-camera", { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(screen.queryByTestId("glyph-image", { includeHiddenElements: true })).toBeNull();
   });
 
   it("on iOS opens the picker only once the sheet has finished closing", async () => {
