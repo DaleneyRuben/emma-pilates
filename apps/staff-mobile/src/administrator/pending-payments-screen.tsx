@@ -124,6 +124,8 @@ export function PendingPaymentsScreen() {
                 <PersonRow
                   accessibilityLabel={`Revisar pago de ${payment.clientName}`}
                   amount={formatMoney(payment.amountDueCentavos)}
+                  // Audit E6 (E-D02a): the time takes a second line, never «…».
+                  detailLines={2}
                   detail={`${describeSale(payment)} · ${formatNotificationTime(payment.submittedAt, now).toLowerCase()}`}
                   face={
                     <ClientFace
