@@ -28,6 +28,15 @@ const paid = (paymentState: string | undefined, overrides: Record<string, unknow
     ...overrides,
   });
 
+const hidden = { includeHiddenElements: true };
+
+// C13c–C13h, C15: the state line is the kit's aviso strip with its glyph.
+const expectLine = (screen: Awaited<ReturnType<typeof openWith>>, glyph: string) => {
+  const line = screen.getByTestId("next-evaluation-line");
+  expect(line).toHaveStyle({ backgroundColor: "#FFFBFB", borderRadius: 14, paddingVertical: 10 });
+  expect(within(line).getByTestId(`glyph-${glyph}`, hidden)).toBeTruthy();
+};
+
 const openWith = (upcoming: unknown[], past: unknown[] = []) =>
   openProfileRow(
     routeFetcher({
@@ -51,7 +60,8 @@ describe("The payment state of a paid Evaluation", () => {
     expect(within(card).getByText(/Pago en revisión · llega 10 min antes$/)).toBeOnTheScreen();
     expect(
       screen.getByText("El estudio revisa tu comprobante de Bs 70 y te avisa por la app."),
-    ).toBeOnTheScreen();
+    ).toHaveStyle({ fontSize: 14 });
+    expectLine(screen, "info");
     expect(screen.queryByText(/^Pagada/)).toBeNull();
   });
 
@@ -67,6 +77,7 @@ describe("The payment state of a paid Evaluation", () => {
 
     const card = await screen.findByTestId("next-evaluation");
     expect(within(card).getByText(/Pago rechazado · llega 10 min antes$/)).toBeOnTheScreen();
+    expectLine(screen, "alert");
     expect(screen.getByRole("button", { name: "Cancelar evaluación" })).toBeOnTheScreen();
   });
 
@@ -78,6 +89,7 @@ describe("The payment state of a paid Evaluation", () => {
     expect(
       screen.getByText("Puedes reprogramarla hasta 3 horas antes. El pago sigue con ella."),
     ).toBeOnTheScreen();
+    expectLine(screen, "clock");
     expect(screen.queryByRole("button", { name: "Cancelar evaluación" })).toBeNull();
   });
 

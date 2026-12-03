@@ -3,6 +3,7 @@ import {
   boliviaCivilDate,
   colors,
   initials,
+  NoticeRow,
   OutlinedButton,
   PrimaryButton,
   radii,
@@ -165,9 +166,8 @@ export function NextEvaluationCard({
           </View>
         ) : null}
       </View>
-      <View style={styles.lineCard}>
-        <Text variant="cuerpo">{state.line}</Text>
-      </View>
+      {/* C13c–C13h, C15: the state line is the kit's aviso strip with its glyph. */}
+      <NoticeRow icon={state.lineIcon} message={state.line} testID="next-evaluation-line" />
     </View>
   );
 }
