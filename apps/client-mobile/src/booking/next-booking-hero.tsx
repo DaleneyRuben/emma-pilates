@@ -38,7 +38,9 @@ export function NextBookingHero({
   // E23 (owner decision 6, C05): outside the window the card says until when
   // she cancels for free; inside it the detail line already says it is too late.
   const freeUntil =
-    insideWindow || window === undefined ? undefined : freeCancellationLine(item.startsAt, window);
+    insideWindow || window === undefined
+      ? undefined
+      : freeCancellationLine(item.startsAt, window, today);
   // A server older than the attendee read leaves the places out.
   const places =
     item.capacity === undefined || item.bookedCount === undefined
