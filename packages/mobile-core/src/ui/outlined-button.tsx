@@ -14,6 +14,7 @@ export function OutlinedButton({
   disabled = false,
   label,
   onPress,
+  size = "regular",
   testID,
   tone = "primary",
 }: {
@@ -21,6 +22,8 @@ export function OutlinedButton({
   disabled?: boolean;
   label: string;
   onPress: () => void;
+  /** «compact»: 44 pt with the `boton-chico` label, inside an aviso (C01e2). */
+  size?: "compact" | "regular";
   testID?: string;
   tone?: "primary" | "error";
 }) {
@@ -33,6 +36,7 @@ export function OutlinedButton({
       onPress={onPress}
       style={[
         styles.outlined,
+        size === "compact" && styles.compact,
         tone === "error" && styles.destructivo,
         disabled && !busy && styles.outlinedDisabled,
       ]}
@@ -43,6 +47,7 @@ export function OutlinedButton({
         label={label}
         spinnerColor={tone === "error" ? colors.destructivo : colors.primary}
         tone={tone === "error" && !disabled ? "destructivo" : "ink"}
+        variant={size === "compact" ? "boton-chico" : "boton"}
       />
     </Pressable>
   );
@@ -59,6 +64,7 @@ const styles = StyleSheet.create({
     minHeight: 52,
     paddingHorizontal: 18,
   },
+  compact: { minHeight: 44, paddingHorizontal: 16 },
   destructivo: { borderColor: colors.destructivo },
   outlinedDisabled: {
     borderColor: colors.borderStrong,

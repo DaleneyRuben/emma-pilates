@@ -17,7 +17,7 @@ export function UnconfirmedEmailCard({ email, onResend }: { email: string; onRes
       <Text variant="cuerpo">
         {`Te enviamos un enlace a ${email}. Ábrelo para activar tu cuenta y después inicia sesión.`}
       </Text>
-      <OutlinedButton label="Reenviar correo" onPress={onResend} />
+      <OutlinedButton label="Reenviar correo" onPress={onResend} size="compact" />
     </View>
   );
 }
@@ -41,14 +41,14 @@ export function BouncedEmailCard({ email }: { email: string }) {
 }
 
 const styles = StyleSheet.create({
+  // C01e2: the aviso on 50, a 200 rule, radius 14, padding 14, gap 8.
   card: {
     backgroundColor: colors.surfaceSubtle,
     borderColor: colors.band,
-    borderRadius: radii.button,
+    borderRadius: radii.cell,
     borderWidth: 1,
     gap: spacing.sm,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.mdLg,
+    padding: spacing.mdLg,
   },
   // C01c3: the alert circle at the left, a 1.5 pt 400 outline on 50.
   notice: {
