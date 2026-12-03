@@ -90,8 +90,13 @@ export function ScheduleScreen() {
   const dayClasses = (sessions.data?.status === 200 ? sessions.data.data : []).filter(
     (session) => (session.cancellation ?? null) === null,
   );
-  const panel = useListDetail(dayClasses.map((session) => session.id));
-  const split = tablet && panel.chosenId !== null;
+  const panel = useListDetail(
+    dayClasses.map((session) => session.id),
+    `${branch?.id}|${selectedDate}`,
+  );
+  // Review of #437: while another day loads the tablet keeps its two columns.
+  const loadingDay = sessions.isFetching && dayClasses.length === 0;
+  const split = tablet && (panel.chosenId !== null || loadingDay);
 
   const header = <RootHeader eyebrow={eyebrow} title="Horario" />;
   if (branches.isPending) {
@@ -211,11 +216,17 @@ export function ScheduleScreen() {
       ) : null}
     </ScrollView>
   );
-  if (split && chosen !== undefined) {
+  if (split) {
     return (
       <Screen style={styles.screen}>
         <ListDetail
-          detail={<ScheduleClassPanel key={chosen.id} session={chosen} />}
+          detail={
+            chosen === undefined ? (
+              <LoadingState label="Cargando la clase" />
+            ) : (
+              <ScheduleClassPanel key={chosen.id} session={chosen} />
+            )
+          }
           list={
             <>
               {header}
