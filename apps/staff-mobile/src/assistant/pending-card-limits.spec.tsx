@@ -108,7 +108,7 @@ describe("S06's pending cards under an email limit (MOB-037)", () => {
     expect(screen.getByRole("button", { name: "Enviar enlace de verificación" })).toBeDisabled();
   });
 
-  it("keeps S05's verification offer on the screen's tinted notice and full button", async () => {
+  it("keeps S05's verification offer with the card's white ruled notice and full button", async () => {
     const screen = await openClientSearch({
       ...assistantRoutes(),
       "POST /api/v1/assistant/client-invitations": createdAs("verification_pending"),
@@ -124,8 +124,10 @@ describe("S06's pending cards under an email limit (MOB-037)", () => {
     await fireEvent.press(send);
 
     expect(await screen.findByRole("alert", { name: recipientLimit })).toBeOnTheScreen();
+    // E-C07c: inside S05's white card the aviso is white, ruled in 400.
     expect(screen.getByTestId("wait-notice")).toHaveStyle({
-      backgroundColor: colors.secondaryTint,
+      backgroundColor: colors.card,
+      borderColor: colors.borderStrong,
     });
     expect(screen.getByText("Podrás reenviarlo en 0:40.")).toBeOnTheScreen();
   });

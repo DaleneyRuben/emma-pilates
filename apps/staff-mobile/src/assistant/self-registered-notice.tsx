@@ -91,7 +91,8 @@ export function SelfRegisteredNotice({
         <WaitNotice
           {...resendLimitNotice(accountLimited)}
           remainingSeconds={waitSeconds}
-          surface={surface}
+          // E-C07c: the aviso always sits inside a white card, S05's or S06's.
+          surface="card"
         />
       ) : null}
       <PrimaryButton
