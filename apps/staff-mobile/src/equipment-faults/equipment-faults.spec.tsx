@@ -120,6 +120,35 @@ describe("Fallas de equipos for the Coordinator", () => {
     expect(screen.queryByTestId("fault-issue-reformer")).toBeNull();
   });
 
+  it("draws a failed resolve as the ruled kit aviso with ink words (E-D38b)", async () => {
+    const api = faultsApi({ "branch-centro": { open: [reformerFault], resolved: [] } });
+    const routes = withFaults(
+      routeFetcher({
+        ...assistantRoutes(),
+        "/api/v1/staff-members/current": () => jsonResponse(coordinator),
+        "/api/v1/administrator/contact-alerts": () => jsonResponse({ items: [], totalItems: 0 }),
+        [daySessions]: () => jsonResponse([session]),
+      }),
+      api,
+    );
+    const fetcher = (async (input: RequestInfo | URL, init?: RequestInit) =>
+      String(input).endsWith("/resolve")
+        ? jsonResponse({ code: "boom", status: 500 }, 500)
+        : routes(input, init)) as typeof globalThis.fetch;
+    const screen = await render(<App runtime={createStaffRuntime(fetcher, "coordinator")} />);
+    await fireEvent.press(await screen.findByTestId("tab-schedule"));
+    await fireEvent.press(await screen.findByRole("button", { name: /^Fallas de equipos/ }));
+    await fireEvent.press(await screen.findByTestId("fault-issue-reformer"));
+    await fireEvent.press(await screen.findByRole("button", { name: "Marcar resuelta" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Sí, marcar resuelta" }));
+
+    const notice = await screen.findByTestId("fault-resolve-failure");
+    expect(notice).toHaveStyle({ backgroundColor: "#FFFBFB", borderColor: "#E7CCBF", borderWidth: 1 });
+    expect(
+      within(notice).getByText("No pudimos marcar resuelta la falla. Inténtalo de nuevo."),
+    ).toHaveStyle({ color: "#93615D", fontSize: 15 });
+  });
+
   it("asks about a counted type in its own words", async () => {
     const { screen } = await openFaults({
       "branch-centro": { open: [balonesFault], resolved: [] },

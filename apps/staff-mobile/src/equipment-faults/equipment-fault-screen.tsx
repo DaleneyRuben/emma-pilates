@@ -9,7 +9,7 @@ import {
   ConfirmationSheet,
   formatStartTime,
   Glyph,
-  InlineError,
+  NoticeRow,
   PrimaryButton,
   Screen,
   spacing,
@@ -119,10 +119,13 @@ export function EquipmentFaultScreen({
           <Fact label="Sucursal" value={branchName} />
         </View>
         {failed ? (
-          <View style={[styles.card, styles.warning]}>
-            <InlineError icon="alert">
-              No pudimos marcar resuelta la falla. Inténtalo de nuevo.
-            </InlineError>
+          // E-D38b: the ruled kit aviso, a Destructivo glyph and ink words.
+          <View accessibilityRole="alert">
+            <NoticeRow
+              bordered
+              message="No pudimos marcar resuelta la falla. Inténtalo de nuevo."
+              testID="fault-resolve-failure"
+            />
           </View>
         ) : null}
         {/* Redesign (rule 27): the actions end the content, no footer panel. */}
@@ -159,10 +162,4 @@ const styles = StyleSheet.create({
   fact: { alignItems: "baseline", flexDirection: "row", gap: spacing.md },
   factValue: { flex: 1, textAlign: "right" },
   screen: { paddingHorizontal: spacing.lg },
-  warning: {
-    alignItems: "flex-start",
-    backgroundColor: colors.errorSurface,
-    flexDirection: "row",
-    gap: spacing.smLg,
-  },
 });
