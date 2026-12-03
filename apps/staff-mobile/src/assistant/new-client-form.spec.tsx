@@ -61,7 +61,7 @@ describe("Nueva clienta form", () => {
     expect(
       screen.getByText("Nombre · Correo electrónico · Celular · ¿Cómo nos conoció?"),
     ).toBeOnTheScreen();
-    expect(screen.getByTestId("form-error-summary")).toHaveStyle({ backgroundColor: "#FEF6F2" });
+    expect(screen.getByTestId("form-error-summary")).toHaveStyle({ borderColor: "#A04640" });
     for (const label of ["Nombre", "Correo electrónico"]) {
       expect(screen.getByLabelText(label)).toHaveStyle({
         borderColor: "#A04640",

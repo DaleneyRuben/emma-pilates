@@ -91,14 +91,25 @@ describe("SeatPill", () => {
 });
 
 describe("FormErrorSummary (FormB)", () => {
-  it("counts what is missing on Rubor and lists the fields", async () => {
+  // Audit (kit `aviso` danger): white, outlined in Destructivo, the alert icon, red words.
+  it("counts what is missing in Destructivo with the alert icon and lists the fields", async () => {
     const screen = await render(<FormErrorSummary fields={["Clases", "Precio"]} />);
 
-    expect(screen.getByTestId("form-error-summary")).toHaveStyle({ backgroundColor: "#FEF6F2" });
-    expect(screen.getByText("Faltan 2 datos para guardar")).toHaveStyle(
-      textVariants["titulo-fila"],
-    );
-    expect(screen.getByText("Clases · Precio")).toHaveStyle(textVariants.cuerpo);
+    expect(screen.getByTestId("form-error-summary")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#A04640",
+    });
+    expect(
+      screen.getByTestId("form-error-summary-icon", { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
+    expect(screen.getByText("Faltan 2 datos para guardar")).toHaveStyle({
+      ...textVariants["titulo-fila"],
+      color: "#A04640",
+    });
+    expect(screen.getByText("Clases · Precio")).toHaveStyle({
+      ...textVariants.cuerpo,
+      color: "#A04640",
+    });
   });
 
   it("names another action than saving", async () => {
