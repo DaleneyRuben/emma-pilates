@@ -38,4 +38,20 @@ describe("a launch the server cannot answer", () => {
     );
     expect(runtime.sessionManager.restore).toHaveBeenCalledTimes(2);
   });
+
+  // Review of #437: the splash is gone by then, so the retry says it is
+  // connecting instead of drawing a blank screen.
+  it("says it is connecting while «Reintentar» waits for the server", async () => {
+    const runtime = createClientRuntime(
+      routeFetcher({ "/api/v1/notifications/unread-count": () => jsonResponse({ unread: 0 }) }),
+    );
+    runtime.sessionManager.restore = jest
+      .fn()
+      .mockRejectedValueOnce(new SessionUnreachableError())
+      .mockReturnValueOnce(new Promise(() => undefined));
+    const screen = await render(<App runtime={runtime} />);
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Reintentar" }));
+    expect(await screen.findByLabelText("Conectando con el estudio")).toBeOnTheScreen();
+  });
 });
