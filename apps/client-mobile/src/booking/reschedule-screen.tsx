@@ -8,7 +8,7 @@ import {
 import {
   colors,
   formatStartTime,
-  InlineError,
+  NoticeRow,
   LoadingState,
   PrimaryButton,
   QueryFailure,
@@ -206,6 +206,10 @@ export function RescheduleScreen({
                   </RescheduleOptions>
                 </View>
               )}
+              {/* C06f–C06j: the refusal's aviso strip between the options and the footer. */}
+              {failure !== null ? (
+                <NoticeRow danger message={failure} testID="reschedule-failure" />
+              ) : null}
               {!failed && options.length > 0 ? (
                 // Redesign C06 (lote 3, rule 27): the line and the button end the list.
                 <View style={styles.end} testID="reschedule-footer">
@@ -221,11 +225,6 @@ export function RescheduleScreen({
                     onPress={() => void confirm()}
                     testID="reschedule-confirm"
                   />
-                </View>
-              ) : null}
-              {failure !== null ? (
-                <View style={styles.failureBox}>
-                  <InlineError>{failure}</InlineError>
                 </View>
               ) : null}
             </>
@@ -247,13 +246,6 @@ const styles = StyleSheet.create({
   },
   currentBody: { flex: 1, gap: spacing.xxs },
   currentRow: { alignItems: "center", flexDirection: "row", gap: spacing.md },
-  failureBox: {
-    ...surfaces.soft,
-    borderColor: colors.borderStrong,
-    borderWidth: 1.5,
-    paddingHorizontal: spacing.mdLg,
-    paddingVertical: spacing.md,
-  },
   note: { textAlign: "center" },
   replaced: {
     alignSelf: "flex-start",

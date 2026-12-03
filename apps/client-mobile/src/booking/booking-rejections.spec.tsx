@@ -185,6 +185,15 @@ describe("Client booking rejection messages", () => {
     await waitFor(() => {
       expect(screen.getByText(message)).toBeOnTheScreen();
     });
+    // C06f–C06j: the Destructivo aviso strip sits between the options and the footer.
+    expect(screen.getByTestId("reschedule-failure")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderRadius: 14,
+    });
+    expect(screen.getByText(message)).toHaveStyle({ color: "#A04640", fontSize: 14 });
+    expect(
+      screen.getAllByTestId(/^reschedule-(failure|footer)$/).map((node) => node.props.testID),
+    ).toEqual(["reschedule-failure", "reschedule-footer"]);
     expect(
       screen.queryByText("No pudimos reprogramar la reserva. Inténtalo de nuevo."),
     ).not.toBeOnTheScreen();
