@@ -88,8 +88,10 @@ function Thanks({ onBack }: { onBack: () => void }) {
   return (
     <StateScreen
       icon="check"
+      layout="result"
       note="Lo recibió el equipo de Emma Pilates Studio y lo vamos a revisar."
       primaryAction={{ label: "Volver al perfil", onPress: onBack }}
+      testID="feedback-thanks"
       title="¡Gracias por tu comentario!"
     />
   );

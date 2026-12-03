@@ -143,7 +143,17 @@ describe("FeedbackScreen (REL-012)", () => {
     expect(
       screen.getByText("Lo recibió el equipo de Emma Pilates Studio y lo vamos a revisar."),
     ).toBeOnTheScreen();
-    expect(screen.getByTestId("state-screen-disc")).toBeOnTheScreen();
+    // C25b/E-F12: the thanks in the kit's white resultado card, the check on a
+    // 64 pt rosa 100 disc.
+    expect(screen.getByTestId("feedback-thanks")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderRadius: 20,
+      paddingTop: 24,
+    });
+    expect(screen.getByTestId("state-screen-disc")).toHaveStyle({
+      backgroundColor: "#F9E7DF",
+      height: 64,
+    });
     expect(fetcher).toHaveBeenCalledTimes(1);
     expect(fetcher).toHaveBeenCalledWith(
       "/api/v1/feedback",
