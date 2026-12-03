@@ -2,12 +2,15 @@ import { formatMoney, type StaffPayRowDto } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
   BrandToast,
+  DetailPanel,
   EmphasisCard,
+  ListDetail,
   LoadingState,
   QueryFailure,
   Screen,
   spacing,
   Text,
+  useListDetail,
   usePullToRefresh,
   useRefetchOnFocus,
   useStickyNotice,
@@ -19,6 +22,8 @@ import { AllClearCard } from "../../ui/all-clear-card";
 import { BackBar } from "../../ui/back-bar";
 import { bodyScroll, RowCard } from "../../ui/card-pieces";
 import { PersonRow } from "../../ui/person-row";
+import { useIsTablet } from "../../ui/use-is-tablet";
+import { PaySalaryScreen } from "./pay-salary-screen";
 import { salaryAmount, salarySubtitle } from "./salary-format";
 import { staffPayQueryKey, useStaffPay } from "./use-staff-pay";
 
@@ -36,10 +41,12 @@ type SalariesNavigation = {
 function SalaryRow({
   onPay,
   row,
+  selected = false,
   today,
 }: {
   onPay?: () => void;
   row: StaffPayRowDto;
+  selected?: boolean;
   today: string;
 }) {
   const name = row.statement.staffMemberName;
@@ -56,6 +63,7 @@ function SalaryRow({
       detailStrong={subtitle.strong}
       name={name}
       onPress={onPay}
+      selected={selected}
       testID={`salary-row-${row.statement.id}`}
     />
   );
@@ -75,6 +83,12 @@ export function SalariesScreen({ route }: { route: { params?: SalariesParams } }
   const dismiss = () => navigation.setParams({ paid: undefined });
   const notice = useStickyNotice(route.params?.paid, dismiss);
   const header = <BackBar onBack={() => navigation.goBack()} title="Sueldos" />;
+  // Audit E1 (decision 7, D32T): on a tablet the chosen payment stands beside Sueldos.
+  const tablet = useIsTablet();
+  const toPayRows =
+    pay.data?.status === 200 ? pay.data.data.rows.filter((row) => row.standing === "to_pay") : [];
+  const panel = useListDetail(toPayRows.map((row) => row.statement.id));
+  const split = tablet && panel.chosenId !== null;
 
   if (pay.isPending) {
     return (
@@ -100,60 +114,97 @@ export function SalariesScreen({ route }: { route: { params?: SalariesParams } }
   const later = of("later");
   const paid = of("paid");
   const open = (row: StaffPayRowDto) => () =>
-    navigation.navigate("PaySalary", { statementId: row.statement.id });
+    split
+      ? panel.choose(row.statement.id)
+      : navigation.navigate("PaySalary", { statementId: row.statement.id });
 
+  const list = (
+    <ScrollView
+      contentContainerStyle={bodyScroll.content}
+      refreshControl={refreshControl}
+      style={bodyScroll.scroll}
+    >
+      {toPay.count === 0 ? (
+        <AllClearCard message="No hay sueldos por pagar" testID="salaries-all-clear" />
+      ) : (
+        <>
+          <View
+            accessibilityLabel={`Por pagar · ${toPay.count} · ${formatMoney(toPay.totalCentavos)} en total`}
+            accessible
+          >
+            <EmphasisCard eyebrow={`Por pagar · ${toPay.count}`}>
+              <View style={styles.totalLine}>
+                <Text tone="onDark" variant="cifra-grande">
+                  {formatMoney(toPay.totalCentavos)}
+                </Text>
+                <Text tone="onDark" variant="destacado">
+                  en total
+                </Text>
+              </View>
+            </EmphasisCard>
+          </View>
+          <RowCard>
+            {of("to_pay").map((row) => (
+              <SalaryRow
+                key={row.statement.id}
+                onPay={open(row)}
+                row={row}
+                selected={split && row.statement.id === panel.chosenId}
+                today={today}
+              />
+            ))}
+          </RowCard>
+        </>
+      )}
+      {later.length === 0 ? null : (
+        <RowCard label="Más adelante">
+          {later.map((row) => (
+            <SalaryRow key={row.statement.id} row={row} today={today} />
+          ))}
+        </RowCard>
+      )}
+      {paid.length === 0 ? null : (
+        <RowCard label="Pagado">
+          {paid.map((row) => (
+            <SalaryRow key={row.statement.id} row={row} today={today} />
+          ))}
+        </RowCard>
+      )}
+    </ScrollView>
+  );
+  const toast =
+    notice === null ? null : (
+      <BrandToast note={notice.note} onClose={dismiss} title={notice.title} />
+    );
+
+  if (split && panel.chosenId !== null) {
+    return (
+      <Screen style={styles.screen}>
+        <ListDetail
+          detail={
+            <DetailPanel onClose={panel.close}>
+              <PaySalaryScreen
+                key={panel.chosenId}
+                route={{ params: { statementId: panel.chosenId } }}
+              />
+            </DetailPanel>
+          }
+          list={
+            <>
+              {header}
+              {list}
+            </>
+          }
+        />
+        {toast}
+      </Screen>
+    );
+  }
   return (
     <Screen style={styles.screen}>
       {header}
-      <ScrollView
-        contentContainerStyle={bodyScroll.content}
-        refreshControl={refreshControl}
-        style={bodyScroll.scroll}
-      >
-        {toPay.count === 0 ? (
-          <AllClearCard message="No hay sueldos por pagar" testID="salaries-all-clear" />
-        ) : (
-          <>
-            <View
-              accessibilityLabel={`Por pagar · ${toPay.count} · ${formatMoney(toPay.totalCentavos)} en total`}
-              accessible
-            >
-              <EmphasisCard eyebrow={`Por pagar · ${toPay.count}`}>
-                <View style={styles.totalLine}>
-                  <Text tone="onDark" variant="cifra-grande">
-                    {formatMoney(toPay.totalCentavos)}
-                  </Text>
-                  <Text tone="onDark" variant="destacado">
-                    en total
-                  </Text>
-                </View>
-              </EmphasisCard>
-            </View>
-            <RowCard>
-              {of("to_pay").map((row) => (
-                <SalaryRow key={row.statement.id} onPay={open(row)} row={row} today={today} />
-              ))}
-            </RowCard>
-          </>
-        )}
-        {later.length === 0 ? null : (
-          <RowCard label="Más adelante">
-            {later.map((row) => (
-              <SalaryRow key={row.statement.id} row={row} today={today} />
-            ))}
-          </RowCard>
-        )}
-        {paid.length === 0 ? null : (
-          <RowCard label="Pagado">
-            {paid.map((row) => (
-              <SalaryRow key={row.statement.id} row={row} today={today} />
-            ))}
-          </RowCard>
-        )}
-      </ScrollView>
-      {notice === null ? null : (
-        <BrandToast note={notice.note} onClose={dismiss} title={notice.title} />
-      )}
+      {list}
+      {toast}
     </Screen>
   );
 }

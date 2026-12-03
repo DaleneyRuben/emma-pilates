@@ -1,4 +1,5 @@
-import { cleanup, fireEvent, render, within } from "@testing-library/react-native";
+import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { Dimensions } from "react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../../App";
@@ -82,5 +83,32 @@ describe("Sueldos del personal", () => {
         name: "Pagar a Camila Torres, Bs 1.040, QR con problema",
       }),
     ).toBeOnTheScreen();
+  });
+
+  // Audit E1 (decision 7, D32T): on a tablet the chosen person's payment
+  // stands beside Sueldos; a tap on another changes it in place.
+  it("shows the first payment beside the list on a tablet", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
+    const screen = await openSalaries(allRows);
+
+    const detail = () => within(screen.getByTestId("list-detail-detail"));
+    const first = screen.getAllByRole("button", { name: /^Pagar a / })[0];
+    const firstName = /^Pagar a ([^,]+),/.exec(String(first.props.accessibilityLabel))?.[1] ?? "";
+    await waitFor(() =>
+      expect(detail().getByRole("header", { name: firstName })).toBeOnTheScreen(),
+    );
+    expect(detail().queryByRole("button", { name: /^Volver/ })).toBeNull();
+    expect(first).toHaveStyle({ backgroundColor: "#93615D" });
+
+    await fireEvent.press(screen.getByRole("button", { name: "Pagar a Sofía Mercado, Bs 450" }));
+    await waitFor(() =>
+      expect(detail().getByRole("header", { name: "Sofía Mercado" })).toBeOnTheScreen(),
+    );
+    expect(screen.getByRole("button", { name: "Pagar a Sofía Mercado, Bs 450" })).toHaveStyle({
+      backgroundColor: "#93615D",
+    });
+    jest.restoreAllMocks();
   });
 });
