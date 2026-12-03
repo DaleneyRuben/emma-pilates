@@ -147,9 +147,8 @@ describe("Assistant flows on a tablet", () => {
       expect(screen.getByLabelText("Reservar una clase")).toBeOnTheScreen();
     });
     await waitFor(() => {
-      expect(screen.getByTestId("assistant-session-grid")).toHaveStyle({
+      expect(screen.getAllByTestId("assistant-session-grid-row")[0]).toHaveStyle({
         flexDirection: "row",
-        flexWrap: "wrap",
       });
     });
     // Spare tablet height must not stretch the strips, nor a long list squash
@@ -187,9 +186,8 @@ describe("Assistant flows on a tablet", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Registrar pago" }));
     await waitFor(() => {
-      expect(screen.getByTestId("assistant-plan-grid")).toHaveStyle({
+      expect(screen.getAllByTestId("assistant-plan-grid-row")[0]).toHaveStyle({
         flexDirection: "row",
-        flexWrap: "wrap",
       });
     });
     await fireEvent.press(screen.getByRole("button", { name: /^Paquete de 8 clases,/ }));
