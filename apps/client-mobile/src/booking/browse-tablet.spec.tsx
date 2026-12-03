@@ -95,6 +95,17 @@ describe("Reservar on a tablet", () => {
     expect(empty.getByTestId("session-panel-empty-card")).toHaveStyle({
       backgroundColor: "#FFFBFB",
     });
+    // Board 03Tc: a rosa 50 disc ringed in rosa 200 and a Work Sans 16/600 title.
+    expect(empty.getByTestId("empty-state-disc", hidden)).toHaveStyle({
+      backgroundColor: "#FEF6F2",
+      borderColor: "#E7CCBF",
+      borderWidth: 1,
+      height: 64,
+    });
+    expect(empty.getByText("Elige una clase")).toHaveStyle({
+      fontFamily: "WorkSans_600SemiBold",
+      fontSize: 16,
+    });
     expect(
       empty.getByText("Toca una clase de la lista para ver el detalle y reservarla aquí."),
     ).toBeOnTheScreen();
