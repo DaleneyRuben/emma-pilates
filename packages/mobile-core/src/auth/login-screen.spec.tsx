@@ -179,8 +179,20 @@ describe("LoginScreen", () => {
       <LoginScreen notice="Cerramos tu cuenta. Gracias por entrenar con nosotras." />,
     );
 
-    expect(
-      screen.getByText("Cerramos tu cuenta. Gracias por entrenar con nosotras."),
-    ).toBeOnTheScreen();
+    const words = screen.getByText("Cerramos tu cuenta. Gracias por entrenar con nosotras.");
+    expect(words).toHaveStyle({ color: "#93615D", fontSize: 15 });
+    // C01n, C01c2: the soft aviso, a 200 rule and an 18 pt ink check.
+    expect(screen.getByTestId("login-notice")).toHaveStyle({
+      backgroundColor: "#FEF6F2",
+      borderColor: "#E7CCBF",
+      borderRadius: 14,
+      borderWidth: 1,
+      gap: 10,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+    });
+    const check = screen.getByTestId("glyph-check", { includeHiddenElements: true });
+    expect(check).toHaveProp("width", 18);
+    expect(check).toHaveProp("stroke", "#93615D");
   });
 });

@@ -179,9 +179,9 @@ export function LoginScreen({
             testID="login-sheet"
           >
             {notice === null ? null : (
-              <View accessibilityRole="summary" style={styles.notice}>
-                <Glyph color={colors.onEmphasis} name="check" size={20} strokeWidth={1.8} />
-                <Text style={styles.noticeText} tone="onDark" variant="cuerpo">
+              <View accessibilityRole="summary" style={styles.notice} testID="login-notice">
+                <Glyph color={colors.text} name="check" size={18} strokeWidth={1.7} />
+                <Text style={styles.noticeText} variant="cuerpo">
                   {notice}
                 </Text>
               </View>
@@ -293,15 +293,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.xl,
   },
-  // C01n: the closing message is the screen's one 600 block, said in white.
+  // C01n, C01c2: the soft aviso on the white sheet, an ink check and ink words.
   notice: {
     alignItems: "center",
-    backgroundColor: colors.emphasis,
-    borderRadius: radii.button,
+    backgroundColor: colors.surface,
+    borderColor: colors.borderSoft,
+    borderRadius: radii.cell,
+    borderWidth: 1,
     flexDirection: "row",
     gap: spacing.smLg,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.mdLg,
+    paddingHorizontal: spacing.mdLg,
+    paddingVertical: spacing.md,
   },
   noticeText: { flex: 1 },
   beforeSubmit: { height: 2 },
