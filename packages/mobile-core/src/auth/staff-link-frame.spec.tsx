@@ -51,6 +51,11 @@ describe("the staff link pages' frame", () => {
       paddingTop: 26,
     });
     expect(sheet).toContainElement(screen.getByText("Crea tu contraseña"));
+    // SA-05 (E-A06): the form's title is Lora 24 under its eyebrow.
+    expect(screen.getByText("Crea tu contraseña")).toHaveStyle({
+      fontFamily: "Lora_500Medium",
+      fontSize: 24,
+    });
     expect(sheet).toContainElement(screen.getAllByText("Activar cuenta")[0]);
   });
 

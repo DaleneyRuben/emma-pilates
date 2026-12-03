@@ -59,7 +59,8 @@ export function StaffAccessSheet({
             <View style={styles.heading}>
               {eyebrow === undefined ? null : <Text variant="etiqueta">{eyebrow}</Text>}
               {title === undefined ? null : (
-                <Text accessibilityRole="header" variant="titulo-pagina">
+                // E-A06: the form's title is Lora 24 in the sheet.
+                <Text accessibilityRole="header" variant="titulo-seccion">
                   {title}
                 </Text>
               )}
