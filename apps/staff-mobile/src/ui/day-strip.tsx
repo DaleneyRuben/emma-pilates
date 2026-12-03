@@ -9,7 +9,7 @@ import { Pressable, StyleSheet, View } from "react-native";
  * `trailing` is an extra chip such as S13's «Otra». `counts` (E1 B) adds how
  * many classes each day holds under its number, «—» for none, blank while loading.
  * The weekday and the count are `pastilla`, the day number `titulo-lista` on a
- * 58 pt tile (kit `tira-de-dias`); `tall` gives Cancelar una clase's 60 pt (E-D12).
+ * 58 pt tile (kit `tira-de-dias`); `tall` gives Cancelar una clase's 60 pt, 4 pt apart (E-D12).
  */
 export function DayStrip({
   counts,
@@ -31,7 +31,7 @@ export function DayStrip({
   trailing?: ReactNode;
 }) {
   return (
-    <View style={styles.strip} testID={`${testIDPrefix}-strip`}>
+    <View style={[styles.strip, tall && styles.tallStrip]} testID={`${testIDPrefix}-strip`}>
       {dates.map((date) => {
         const { weekday, day } = agendaDayChipLabel(date);
         const isSelected = date === selected;
@@ -130,6 +130,8 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.smd,
   },
   strip: { flexDirection: "row", flexGrow: 0, flexShrink: 0, gap: spacing.smd },
+  // E-D12: Cancelar una clase's taller tiles stand 4 pt apart.
+  tallStrip: { gap: spacing.xs },
   tallChip: { minHeight: 60, paddingVertical: 5 },
   // Rosa Emma: the days are white tiles lifted by the card shadow, no outline.
   tile: { ...shadows.card, borderWidth: 0 },

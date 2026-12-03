@@ -70,6 +70,8 @@ describe("Staff day strip", () => {
       minHeight: 60,
       paddingVertical: 5,
     });
+    // Audit SC-19 (E-D12, E-D12e): its tira-de-dias is 4 pt between tiles.
+    expect(screen.getByTestId("day-strip")).toHaveStyle({ gap: 4 });
   });
 
   // E-D12e (audit SC-19): a later day picked through «Otra» shows its number
