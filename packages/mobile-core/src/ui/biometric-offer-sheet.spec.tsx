@@ -30,6 +30,11 @@ describe("BiometricOfferSheet", () => {
       width: 56,
     });
     expect(screen.getByTestId("glyph-faceId", hidden)).toHaveProp("width", 28);
+    // Audit SA-10 (E-A11a): the boards' 40×4 rosa 300 grabber.
+    expect(screen.getByTestId("sheet-grabber")).toHaveStyle({
+      backgroundColor: "#DAB9AB",
+      height: 4,
+    });
 
     await fireEvent.press(screen.getByRole("button", { name: "Usar Face ID" }));
     expect(onEnable).toHaveBeenCalledTimes(1);

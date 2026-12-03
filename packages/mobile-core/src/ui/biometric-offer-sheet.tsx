@@ -2,7 +2,7 @@ import { Modal, StyleSheet, View } from "react-native";
 
 import { biometricCopy } from "../auth/biometric-copy";
 import { PrimaryButton } from "./primary-button";
-import { SheetLeadDisc } from "./sheet-pieces";
+import { SheetGrabber, SheetLeadDisc } from "./sheet-pieces";
 import { SheetTitle } from "./sheet-title";
 import { TextButton } from "./text-button";
 import { colors, radii, shadows, spacing } from "./tokens";
@@ -35,7 +35,7 @@ export function BiometricOfferSheet({
     <Modal animationType="slide" onRequestClose={dismiss} transparent visible={visible}>
       <View style={styles.backdrop}>
         <View style={styles.sheet} testID="biometric-offer-sheet">
-          <View style={styles.grabber} />
+          <SheetGrabber />
           <SheetLeadDisc icon={copy.glyph} testID="biometric-offer-disc" />
           <SheetTitle style={styles.centered}>{copy.offerTitle}</SheetTitle>
           <PrimaryButton
@@ -55,13 +55,6 @@ export function BiometricOfferSheet({
 const styles = StyleSheet.create({
   backdrop: { backgroundColor: colors.scrim, flex: 1, justifyContent: "flex-end" },
   centered: { textAlign: "center" },
-  grabber: {
-    alignSelf: "center",
-    backgroundColor: colors.band,
-    borderRadius: 3,
-    height: 5,
-    width: 40,
-  },
   sheet: {
     ...shadows.sheet,
     backgroundColor: colors.card,
