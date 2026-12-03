@@ -61,7 +61,7 @@ describe("Client reschedule option card", () => {
     clearMobileQueryCache();
   });
 
-  async function openReschedule() {
+  async function openRescheduleScreen(alternatives: unknown[]) {
     // The Booking's own civil day, not today's: within an hour of midnight in
     // Bolivia the Booking already falls on tomorrow.
     const { from, until } = civilDateRange(boliviaCivilDate(new Date(insideWindow.startsAt)));
@@ -75,7 +75,7 @@ describe("Client reschedule option card", () => {
             "/api/v1/branches": () =>
               jsonResponse([{ id: "branch-centro", name: "Centro", address: "Calle 1" }]),
             [`/api/v1/sessions?branchId=branch-centro&from=${encodeURIComponent(from)}&until=${encodeURIComponent(until)}&limit=100`]:
-              () => jsonResponse([alternative]),
+              () => jsonResponse(alternatives),
           }),
         )}
       />,
@@ -91,6 +91,11 @@ describe("Client reschedule option card", () => {
       expect(screen.getByRole("button", { name: "Reprogramar" })).toBeOnTheScreen();
     });
     await fireEvent.press(screen.getByRole("button", { name: "Reprogramar" }));
+    return screen;
+  }
+
+  async function openReschedule() {
+    const screen = await openRescheduleScreen([alternative]);
     await waitFor(() => {
       expect(screen.getByRole("button", { name: /^Reformer Pilates \d/ })).toBeOnTheScreen();
     });
@@ -99,6 +104,17 @@ describe("Client reschedule option card", () => {
     const button = screen.getByRole("button", { name: /^Reformer Pilates \d/ });
     return { button, card: within(button), screen };
   }
+
+  // C06b/06Tb: with no other class that day, the side drawing in its 148 pt disc.
+  it("draws the empty day with the side figure", async () => {
+    const screen = await openRescheduleScreen([]);
+
+    expect(await screen.findByText(/^No hay otras clases/)).toBeOnTheScreen();
+    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({ height: 148 });
+    expect(
+      screen.queryByTestId("state-screen-icon-calendar", { includeHiddenElements: true }),
+    ).toBeNull();
+  });
 
   // C06 in Rosa Emma: the options are rows of one white card, the class
   // type's bar, the start in `cifra` (Lora 24) and «Trainer · N de M lugares» under the

@@ -8,6 +8,7 @@ import {
 import {
   colors,
   formatStartTime,
+  illustrations,
   NoticeRow,
   LoadingState,
   PrimaryButton,
@@ -183,6 +184,7 @@ export function RescheduleScreen({
               ) : options.length === 0 ? (
                 <StateScreen
                   icon="calendar"
+                  illustration={illustrations.side}
                   layout="inList"
                   note="Tu reserva sigue en pie. Si no puedes asistir, escríbenos al estudio."
                   primaryAction={{
