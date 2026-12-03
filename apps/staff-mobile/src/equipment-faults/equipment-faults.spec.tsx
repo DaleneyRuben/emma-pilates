@@ -96,6 +96,22 @@ describe("Fallas de equipos for the Coordinator", () => {
     ).toBeOnTheScreen();
     expect(screen.getByText("Lo que escribió")).toBeOnTheScreen();
     expect(screen.getByText("Daniela Ortiz")).toBeOnTheScreen();
+    // Audit SD-06 (E-D38 datos): each fact on its own 12/14 row, the label in
+    // compacto, the value in compacto-600, hairlines inset by 14 between them.
+    expect(screen.getByText("Reportó")).toHaveStyle({
+      fontFamily: "WorkSans_400Regular",
+      fontSize: 14,
+    });
+    expect(screen.getByText("Daniela Ortiz")).toHaveStyle({
+      fontFamily: "WorkSans_600SemiBold",
+      fontSize: 14,
+    });
+    expect(screen.getAllByTestId("fault-fact")[0]).toHaveStyle({
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+    });
+    expect(screen.getAllByTestId("fault-fact-divider")).toHaveLength(2);
+    expect(screen.getAllByTestId("fault-fact-divider")[0]).toHaveStyle({ marginHorizontal: 14 });
 
     // Redesign E-H07 (rules 1 and 27): back to the list by name; the actions end the content.
     expect(screen.getByRole("button", { name: "Volver a Fallas de equipos" })).toBeOnTheScreen();
