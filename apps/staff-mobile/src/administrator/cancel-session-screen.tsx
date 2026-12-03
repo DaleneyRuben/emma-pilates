@@ -102,6 +102,7 @@ export function CancelSessionScreen({
                   : `Avisamos a las ${affected} clientas y cada una recuperó su clase.`
             }
             testID="cancel-session-done"
+            tightResult
             title="Clase cancelada"
           />
           <RowCard>

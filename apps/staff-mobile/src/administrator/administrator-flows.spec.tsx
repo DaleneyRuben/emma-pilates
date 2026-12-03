@@ -353,6 +353,11 @@ describe("Administrator payments and Session cancellation", () => {
     expect(screen.getByTestId("cancel-session-done")).toHaveStyle({
       backgroundColor: "#FFFBFB",
       borderRadius: 20,
+      // Audit SC-04 (E-D15, E-D15a, E-D15b): the card is 22/18, its blocks 8 apart.
+      gap: 8,
+      paddingBottom: 22,
+      paddingHorizontal: 18,
+      paddingTop: 22,
     });
     expect(
       within(screen.getByTestId("cancel-session-done")).getByTestId("state-screen-disc", {

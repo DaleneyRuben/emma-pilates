@@ -41,6 +41,8 @@ export type StateScreenProps = {
   /** The prefix of the disc and glyph ids, `state-screen` unless told otherwise. */
   testIDPrefix?: string;
   textAction?: Action;
+  /** With `result`, the tighter card E-D15 draws: 22/18 padding, gap 8. */
+  tightResult?: boolean;
   /** A short serif title in `titulo-bloque`; a sentence goes in `note`. */
   title: string;
   /** Kept for callers: every glyph is plain since FIX-089. */
@@ -67,6 +69,7 @@ export function StateScreen({
   testID,
   testIDPrefix = "state-screen",
   textAction,
+  tightResult = false,
   title,
 }: StateScreenProps) {
   const fills = layout === "centred" || layout === "middle";
@@ -78,6 +81,7 @@ export function StateScreen({
         styles.block,
         layout === "inList" && styles.inList,
         layout === "result" && styles.result,
+        layout === "result" && tightResult && styles.resultTight,
         layout === "prompt" && styles.prompt,
       ]}
       testID={wrapped ? undefined : testID}
@@ -182,7 +186,7 @@ const styles = StyleSheet.create({
   // in the panel's own white card, which keeps the 28/24 padding.
   prompt: { alignSelf: "stretch", gap: spacing.md, paddingHorizontal: 0, paddingVertical: 0 },
   promptDisc: { backgroundColor: rosa[50], borderColor: rosa[200], borderWidth: 1 },
-  // Kit `resultado` (C24b, C25b, E-D15, E-P06): a white card, 24/18/20, gap 10.
+  // Kit `resultado` (C24b, C25b, E-P06): a white card, 24/18/20, gap 10.
   result: {
     ...surfaces.card,
     alignSelf: "stretch",
@@ -191,5 +195,6 @@ const styles = StyleSheet.create({
     paddingTop: spacing.xl,
   },
   resultDisc: { backgroundColor: rosa[100] },
+  resultTight: { gap: spacing.sm, paddingBottom: 22, paddingTop: 22 },
   middle: { justifyContent: "center" },
 });
