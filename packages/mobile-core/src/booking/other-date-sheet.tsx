@@ -1,6 +1,7 @@
 import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
 
 import { dayChipLabel, formatSessionDate } from "../time/session-format";
+import { SheetGrabber } from "../ui/sheet-pieces";
 import { SheetTitle } from "../ui/sheet-title";
 import { Text } from "../ui/text";
 import { TextButton } from "../ui/text-button";
@@ -17,10 +18,13 @@ export function OtherDateSheet({
   onClose,
   onSelect,
   selected,
+  dayVariant = "cifra",
   testIDPrefix,
   visible,
 }: {
   dates: readonly string[];
+  /** The day number: `cifra` (24, E-R01c, E-D12d) or `titulo-lista` (18, the client's C03d). */
+  dayVariant?: "cifra" | "titulo-lista";
   onClose: () => void;
   onSelect: (date: string) => void;
   selected: string;
@@ -30,7 +34,8 @@ export function OtherDateSheet({
   return (
     <Modal animationType="slide" onRequestClose={onClose} transparent visible={visible}>
       <View style={styles.backdrop}>
-        <View style={styles.sheet}>
+        <View style={styles.sheet} testID="other-date-sheet">
+          <SheetGrabber />
           <SheetTitle>Elige otra fecha</SheetTitle>
           <ScrollView contentContainerStyle={styles.grid}>
             {dates.map((date) => {
@@ -49,7 +54,7 @@ export function OtherDateSheet({
                   <Text tone={isSelected ? "onDark" : "ink"} variant="pastilla">
                     {weekday}
                   </Text>
-                  <Text tone={isSelected ? "onDark" : "ink"} variant="cifra">
+                  <Text tone={isSelected ? "onDark" : "ink"} variant={dayVariant}>
                     {day}
                   </Text>
                 </Pressable>
@@ -81,11 +86,12 @@ const styles = StyleSheet.create({
   sheet: {
     // White, never 100: «Cerrar» is small text (follow-up 285, audit d2).
     backgroundColor: colors.card,
-    borderTopLeftRadius: radii.frame + 4,
-    borderTopRightRadius: radii.frame + 4,
-    gap: spacing.lg,
+    borderTopLeftRadius: radii.band,
+    borderTopRightRadius: radii.band,
+    gap: spacing.md,
     maxHeight: "70%",
-    padding: spacing.xlSm,
-    paddingBottom: spacing.xxl,
+    paddingBottom: spacing.xxl + spacing.xxs,
+    paddingHorizontal: spacing.xlSm,
+    paddingTop: spacing.smLg,
   },
 });

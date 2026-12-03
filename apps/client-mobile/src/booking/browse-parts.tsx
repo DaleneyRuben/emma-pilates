@@ -87,6 +87,7 @@ export function BrowseOtherDate({ state }: { state: BrowseState }) {
   return (
     <OtherDateSheet
       dates={state.later}
+      dayVariant="titulo-lista"
       onClose={() => state.setChoosingDate(false)}
       onSelect={(date) => {
         state.setSelectedDate(date);
