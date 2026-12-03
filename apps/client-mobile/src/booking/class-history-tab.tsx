@@ -46,11 +46,6 @@ export function ClassHistoryTab({ onSeeAll }: { onSeeAll?: () => void } = {}) {
   }
   if (onSeeAll !== undefined) return <RecentClassHistory entries={entries} onSeeAll={onSeeAll} />;
   return (
-    <ClassHistoryList
-      entries={entries}
-      lead="Has asistido a"
-      refreshControl={refreshControl}
-      showTime
-    />
+    <ClassHistoryList entries={entries} lead="Has asistido a" refreshControl={refreshControl} />
   );
 }

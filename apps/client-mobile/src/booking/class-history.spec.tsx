@@ -109,11 +109,9 @@ describe("Client Class History", () => {
     expect(screen.getByText("Agosto 2026")).toBeOnTheScreen();
     expect(screen.getByText("Mat Pilates")).toBeOnTheScreen();
     expect(screen.getAllByText("Reformer Pilates")).toHaveLength(2);
-    expect(screen.getByText(/^\d\d:\d\d · Daniela Ortiz · Urubó$/)).toBeOnTheScreen();
+    expect(screen.getByText("Daniela Ortiz · Urubó")).toBeOnTheScreen();
     expect(
-      screen.getByLabelText(
-        /^Sábado 5 de septiembre, Mat Pilates, \d\d:\d\d · Daniela Ortiz · Urubó$/,
-      ),
+      screen.getByLabelText("Sábado 5 de septiembre, Mat Pilates, Daniela Ortiz · Urubó"),
     ).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Cancelar reserva" })).not.toBeOnTheScreen();
   });
@@ -123,7 +121,7 @@ describe("Client Class History", () => {
     const screen = await openHistory(history);
 
     await waitFor(() => {
-      expect(screen.getByText(/^\d\d:\d\d · Daniela Ortiz · Urubó$/)).toBeOnTheScreen();
+      expect(screen.getByText("Daniela Ortiz · Urubó")).toBeOnTheScreen();
     });
     expect(screen.queryByLabelText("Foto de Daniela Ortiz")).toBeNull();
     expect(screen.queryByText("EV")).toBeNull();
@@ -133,17 +131,17 @@ describe("Client Class History", () => {
   });
 
   // Rosa Emma (C05d): the summary is the 600 hero and each month a white card.
-  it("draws each class as a row with its day, under the summary hero and month cards", async () => {
+  it("draws each class as a row with its date line, under the summary hero and month cards", async () => {
     const screen = await openHistory(history);
 
     await waitFor(() => {
       expect(screen.getByText("Has asistido a")).toBeOnTheScreen();
     });
-    // Follow-up 285: the hero count is `titulo-bloque`, the row's day `cifra`.
+    // Follow-up 285: the hero count is `titulo-bloque`.
     expect(screen.getByText("3 clases desde agosto")).toHaveStyle(textVariants["titulo-bloque"]);
     expect(screen.getByText("2 clases")).toBeOnTheScreen();
-    expect(screen.getByText("05")).toHaveStyle(textVariants.cifra);
-    expect(screen.getByText("sáb")).toBeOnTheScreen();
+    // Audit CD-02 (C05d): the row's date line in `titulo-lista`, with the hour.
+    expect(screen.getByText(/^sáb 5 sept · \d\d:\d\d$/)).toHaveStyle(textVariants["titulo-lista"]);
 
     const rows = screen.getAllByTestId("class-history-row");
     expect(rows).toHaveLength(3);

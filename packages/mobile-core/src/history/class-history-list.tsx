@@ -1,15 +1,15 @@
-import type { ClassHistoryEntryDto } from "@pilates/api-contracts";
+import { type ClassHistoryEntryDto, formatListDate } from "@pilates/api-contracts";
 import type { ReactElement } from "react";
 import { type RefreshControlProps, ScrollView, StyleSheet, View } from "react-native";
 
-import { formatSessionDate, formatStartTime } from "../time/session-format";
+import { boliviaCivilDate, formatSessionDate, formatStartTime } from "../time/session-format";
+import { ClassThumb } from "../ui/redesign-pieces";
 import { TabletGrid, useWideScreen } from "../ui/tablet-layout";
 import { Text } from "../ui/text";
 import { colors, spacing, surfaces } from "../ui/tokens";
 import {
   classCountLabel,
   groupClassHistoryByMonth,
-  historyDayLabel,
   summarizeClassHistory,
 } from "./class-history-groups";
 
@@ -20,25 +20,21 @@ type ClassHistoryListProps = {
   lead: string;
   /** The pull-to-refresh control of the screen that owns the list (UX-004). */
   refreshControl?: ReactElement<RefreshControlProps>;
-  /** Redesign C05e (lote 3): the client's rows say the class's time first. */
-  showTime?: boolean;
 };
 
 function HistoryRow({
   card = false,
   entry,
   last,
-  showTime = false,
 }: {
   /** 07T: a tablet draws each class as its own card. */
   card?: boolean;
-  /** Redesign C05e (lote 3): the client's rows say the class's time first. */
-  showTime?: boolean;
   entry: ClassHistoryEntryDto;
   last: boolean;
 }) {
-  const { day, weekday } = historyDayLabel(entry.startsAt);
-  const detail = `${showTime ? `${formatStartTime(entry.startsAt)} · ` : ""}${entry.trainerName} · ${entry.branchName}`;
+  // Audit CD-02 (C05d, 07T, E-R10): «mié 25 nov · 09:00», the class, «trainer · branch».
+  const when = `${formatListDate(boliviaCivilDate(new Date(entry.startsAt)))} · ${formatStartTime(entry.startsAt)}`;
+  const detail = `${entry.trainerName} · ${entry.branchName}`;
   return (
     <View
       accessibilityLabel={`${formatSessionDate(entry.startsAt)}, ${entry.classTypeName}, ${detail}`}
@@ -46,12 +42,10 @@ function HistoryRow({
       style={[styles.row, card ? styles.card : !last && styles.ruled]}
       testID="class-history-row"
     >
-      <View style={styles.date}>
-        <Text variant="cifra">{day}</Text>
-        <Text variant="etiqueta">{weekday}</Text>
-      </View>
+      <ClassThumb classType={entry.classTypeName} />
       <View style={styles.body}>
-        <Text variant="titulo-fila">{entry.classTypeName}</Text>
+        <Text variant="titulo-lista">{when}</Text>
+        <Text variant="compacto-600">{entry.classTypeName}</Text>
         <Text variant="secundario">{detail}</Text>
       </View>
     </View>
@@ -63,12 +57,7 @@ function HistoryRow({
  * <mes>» summary as the 600 hero, then one white card per month with its
  * header strip and the classes divided by hairlines.
  */
-export function ClassHistoryList({
-  entries,
-  lead,
-  refreshControl,
-  showTime = false,
-}: ClassHistoryListProps) {
+export function ClassHistoryList({ entries, lead, refreshControl }: ClassHistoryListProps) {
   // 07T: on a tablet page each month is its header strip over its classes,
   // two cards to a row, 12 pt apart.
   const wide = useWideScreen();
@@ -95,7 +84,7 @@ export function ClassHistoryList({
               {header}
               <TabletGrid gap={spacing.md} testID="class-history-grid">
                 {group.entries.map((entry) => (
-                  <HistoryRow card entry={entry} key={entry.bookingId} last showTime={showTime} />
+                  <HistoryRow card entry={entry} key={entry.bookingId} last />
                 ))}
               </TabletGrid>
             </View>
@@ -106,7 +95,6 @@ export function ClassHistoryList({
             {header}
             {group.entries.map((entry, index) => (
               <HistoryRow
-                showTime={showTime}
                 entry={entry}
                 key={entry.bookingId}
                 last={index === group.entries.length - 1}
@@ -119,13 +107,12 @@ export function ClassHistoryList({
   );
 }
 
-// The frames' own steps where the spacing scale has none: 1 and 3 inside a
-// row, 30 between the summary and the month groups.
+// The frames' own step where the spacing scale has none: 1 inside a row.
 const styles = StyleSheet.create({
-  body: { flex: 1, gap: 3 },
-  card: { ...surfaces.card, flex: 1, paddingHorizontal: spacing.lg },
+  body: { flex: 1, gap: 1, minWidth: 0 },
+  // 07T: a class card is padded 12 all round.
+  card: { ...surfaces.card, flex: 1, paddingVertical: spacing.md },
   content: { gap: spacing.md, paddingBottom: spacing.xxl },
-  date: { alignItems: "center", gap: 1, width: 38 },
   group: { ...surfaces.card, overflow: "hidden" },
   groupHeader: {
     alignItems: "center",
@@ -139,9 +126,10 @@ const styles = StyleSheet.create({
   row: {
     alignItems: "center",
     flexDirection: "row",
-    gap: spacing.lg,
-    paddingHorizontal: spacing.xlSm,
-    paddingVertical: spacing.mdLg,
+    gap: spacing.smLg,
+    minHeight: 48,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.smLg,
   },
   ruled: { borderBottomColor: colors.hairline, borderBottomWidth: 1 },
   summary: { ...surfaces.emphasis, gap: spacing.xs, padding: spacing.xl },

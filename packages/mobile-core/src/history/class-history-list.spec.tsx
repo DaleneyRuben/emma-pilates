@@ -65,30 +65,30 @@ describe("ClassHistoryList", () => {
     expect(screen.getByText("1 clase")).toBeOnTheScreen();
   });
 
-  it("draws each class as a row with the day column, divided by hairlines", async () => {
+  // Audit CD-02 (C05d, 07T, E-R10): the standard class row, the class's
+  // drawing in its disc, «día mes · hora» in serif, the class and the place.
+  it("draws each class as a row with its drawing and date line, divided by hairlines", async () => {
     const screen = await render(<ClassHistoryList entries={history} lead="Has asistido a" />);
 
     const rows = screen.getAllByTestId("class-history-row");
     expect(rows).toHaveLength(3);
     for (const row of rows) {
       expect(flat(row)).not.toHaveProperty("backgroundColor");
-      expect(flat(row)).toMatchObject({ paddingVertical: 14, gap: 16 });
+      expect(flat(row)).toMatchObject({ gap: 10, paddingHorizontal: 12, paddingVertical: 10 });
     }
     // The last row of a group has no rule under it.
     expect(flat(rows[1])).toMatchObject({ borderBottomColor: "#F9E7DF", borderBottomWidth: 1 });
     expect(flat(rows[2])).not.toHaveProperty("borderBottomWidth");
 
-    expect(screen.getByText("05")).toHaveStyle({ fontFamily: "Lora_500Medium", fontSize: 24 });
-    // Board C05d: the weekday under the day is a spaced capital label («SÁB»).
-    expect(screen.getByText("sáb")).toHaveStyle({
-      color: "#93615D",
-      fontFamily: "WorkSans_700Bold",
-      fontSize: 12,
-      textTransform: "uppercase",
+    expect(screen.getAllByTestId("class-thumb")).toHaveLength(3);
+    expect(screen.getByText("sáb 5 sept · 09:00")).toHaveStyle({
+      fontFamily: "Lora_500Medium",
+      fontSize: 18,
     });
+    expect(screen.queryByText("05")).toBeNull();
     expect(screen.getByText("Mat Pilates")).toHaveStyle({
       fontFamily: "WorkSans_600SemiBold",
-      fontSize: 16,
+      fontSize: 14,
     });
     expect(screen.getByText("Daniela Ortiz · Urubó")).toHaveStyle({
       color: "#93615D",

@@ -46,9 +46,9 @@ describe("Assistant Client history (S22)", () => {
     });
     expect(screen.getByText("2 clases")).toBeOnTheScreen();
     expect(screen.getByText("1 clase")).toBeOnTheScreen();
-    expect(screen.getByText("15")).toHaveStyle(textVariants.cifra);
-    // 15 and 8 September are both Tuesdays.
-    expect(screen.getAllByText("mar")).toHaveLength(2);
+    // Audit CD-02 (E-R10): the row's date line in `titulo-lista`, with the hour.
+    expect(screen.getByText(/^mar 15 sept · \d\d:\d\d$/)).toHaveStyle(textVariants["titulo-lista"]);
+    expect(screen.getAllByTestId("class-thumb")).toHaveLength(3);
 
     const rows = screen.getAllByTestId("class-history-row");
     expect(rows).toHaveLength(3);
