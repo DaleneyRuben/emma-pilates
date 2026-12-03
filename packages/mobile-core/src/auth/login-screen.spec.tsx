@@ -100,6 +100,8 @@ describe("LoginScreen", () => {
         name: "El correo o la contraseña no son correctos.",
       }),
     ).toBeOnTheScreen();
+    // C01e: on the white sheet the alert fills rosa 50.
+    expect(screen.getByTestId("form-alert")).toHaveStyle({ backgroundColor: "#FEF6F2" });
   });
 
   it("uses the server retry time and disables Login when throttled", async () => {

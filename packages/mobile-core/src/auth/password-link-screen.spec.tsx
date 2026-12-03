@@ -109,6 +109,28 @@ describe("Crear contraseña (21, S19)", () => {
     await waitFor(() => expect(onRecoveryCredential).toHaveBeenCalledWith("credential"));
   });
 
+  // E-A06e: on the staff's white sheet the failure fills rosa 50; the client's
+  // form on the ground keeps the white box.
+  it.each([
+    [false, "#FFFBFB"],
+    [true, "#FEF6F2"],
+  ])("says a failed save on the form alert (staff %s)", async (staff, fill) => {
+    const api = createApiMock(
+      { purpose: "password_recovery", status: "current" },
+      { completePasswordRecovery: jest.fn().mockRejectedValue(new Error("offline")) },
+    );
+    const screen = await openLink(api, "recover-password", { staff });
+
+    expect(await screen.findByText("Crea una contraseña nueva")).toBeOnTheScreen();
+    await typePasswords(screen, "pilates2026", "pilates2026");
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Guardar contraseña" })).not.toBeDisabled(),
+    );
+    await fireEvent.press(screen.getByRole("button", { name: "Guardar contraseña" }));
+
+    expect(await screen.findByTestId("form-alert")).toHaveStyle({ backgroundColor: fill });
+  });
+
   it.each([
     [
       false,

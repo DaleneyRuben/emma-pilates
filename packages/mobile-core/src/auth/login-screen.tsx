@@ -193,7 +193,7 @@ export function LoginScreen({
                   rejected === unconfirmedEmail.trim().toLowerCase() ? (
                   <UnconfirmedEmailCard email={unconfirmedEmail} onResend={onResendConfirmation} />
                 ) : (
-                  <FormAlert>El correo o la contraseña no son correctos.</FormAlert>
+                  <FormAlert surface="sheet">El correo o la contraseña no son correctos.</FormAlert>
                 )}
                 {retryAfterSeconds > 0 ? (
                   <WaitNotice

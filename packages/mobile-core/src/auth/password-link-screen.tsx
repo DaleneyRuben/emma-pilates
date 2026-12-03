@@ -248,7 +248,11 @@ export function PasswordLinkScreen({
           ? "Elegir tu contraseña activa tu cuenta y confirma tu correo. Luego inicias sesión con ella."
           : "Elige una contraseña nueva para tu cuenta."}
       </Text>
-      {failed ? <FormAlert>No pudimos guardar la contraseña. Inténtalo de nuevo.</FormAlert> : null}
+      {failed ? (
+        <FormAlert surface={staff ? "sheet" : "ground"}>
+          No pudimos guardar la contraseña. Inténtalo de nuevo.
+        </FormAlert>
+      ) : null}
       <Controller
         control={control}
         name="password"

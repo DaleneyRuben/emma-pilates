@@ -13,10 +13,22 @@ import { formatCountdown } from "./countdown";
 export const emailHint = (teamAccess: boolean) =>
   `Ej.: ${teamAccess ? "tu@emmapilates.bo" : "tu@correo.com"}`;
 
-/** A form-level failure above the fields: never says which field failed. */
-export function FormAlert({ children }: PropsWithChildren) {
+/**
+ * A form-level failure above the fields: never says which field failed. White
+ * on the 50 ground; «sheet» fills it rosa 50 on the white access sheet
+ * (C01e, C01w3, E-A02, E-A06e, E-A15c).
+ */
+export function FormAlert({
+  children,
+  surface = "ground",
+}: PropsWithChildren<{ surface?: "ground" | "sheet" }>) {
   return (
-    <View accessibilityRole="alert" accessible style={styles.alert} testID="form-alert">
+    <View
+      accessibilityRole="alert"
+      accessible
+      style={[styles.alert, surface === "sheet" && styles.alertOnSheet]}
+      testID="form-alert"
+    >
       <Glyph
         color={colors.destructivo}
         name="alert"
@@ -191,6 +203,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.md,
   },
+  alertOnSheet: { backgroundColor: colors.errorSurface },
   alertText: { flex: 1 },
   // C20l, C01b2g: the wait on a white aviso over the 50 ground, its time in weight.
   notice: {
