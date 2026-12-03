@@ -5,6 +5,7 @@ import {
   radii,
   shadows,
   SectionTitle,
+  SheetGrabber,
   SheetTitle,
   spacing,
   surfaces,
@@ -44,7 +45,7 @@ export function EvaluationReceiptSheet({
         <Pressable accessibilityLabel="Cerrar" onPress={onClose} style={styles.dismiss} />
         <View style={styles.sheet} testID="evaluation-receipt-sheet">
           <ScrollView contentContainerStyle={styles.content}>
-            <View style={styles.grab} />
+            <SheetGrabber />
             <SheetTitle>Sube tu comprobante</SheetTitle>
             <View>
               <SectionTitle>1 · Paga con el QR del estudio</SectionTitle>
@@ -73,13 +74,6 @@ const styles = StyleSheet.create({
   backdrop: { backgroundColor: colors.scrim, flex: 1, justifyContent: "flex-end" },
   content: { gap: spacing.lg, paddingBottom: spacing.xxl },
   dismiss: { flex: 1, minHeight: spacing.xxxl },
-  grab: {
-    alignSelf: "center",
-    backgroundColor: colors.borderSoft,
-    borderRadius: 999,
-    height: 5,
-    width: 36,
-  },
   group: { ...surfaces.card },
   // C15c: the white sheet with 28 upper corners, like ConfirmationSheet.
   sheet: {
