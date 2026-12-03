@@ -119,12 +119,9 @@ describe('the invite link', () => {
     expect(html).toContain('box-shadow:0 10px 28px rgba(147,97,93,.30)');
   });
 
-  // CW01: on an iPhone the brand pill and the title sit on the rosa 200
-  // band at the top, the code and the button below it; the computer page
-  // (CW01c) has no band and is centred.
-  it('puts the iPhone title on the band, as CW01', () => {
-    const band =
-      'background:#E7CCBF;padding:40px 16px 22px;border-radius:0 0 28px 28px';
+  // CW01, CW01c: the page stands on the rosa 50 ground with no band, the
+  // brand pill and the title straight on it.
+  it('puts the title on the rosa 50 ground, with no band', () => {
     const phone = page(
       inviteLinkDestination({ userAgent: iphone, invite: lucia }),
     );
@@ -132,9 +129,31 @@ describe('the invite link', () => {
       inviteLinkDestination({ userAgent: desktop, invite: lucia }),
     );
 
-    expect(phone).toContain(band);
-    expect(phone.indexOf(band)).toBeLessThan(phone.indexOf('<h1'));
+    for (const html of [phone, computer]) {
+      expect(html).toMatch(/<body[^>]*background:#FEF6F2/);
+      expect(html).not.toContain('#E7CCBF');
+      expect(html).not.toContain('<header');
+    }
+    expect(phone).toContain('padding:62px 16px 34px');
     expect(phone).not.toMatch(/<body[^>]*align-items:center/);
-    expect(computer).not.toContain(band);
+  });
+
+  // CW01c: on a computer the two stores are outline buttons; the iPhone's
+  // one button (CW01) stays solid. Both are 52 pt with an 18 pt radius.
+  it('draws the computer stores as outline buttons', () => {
+    const outline =
+      'min-height:52px;padding:0 16px;border-radius:18px;background:#FFFBFB;color:#93615D;border:1.5px solid #93615D;';
+    const solid =
+      'min-height:52px;padding:0 16px;border-radius:18px;background:#93615D;color:#FFFBFB;border:1.5px solid #93615D;';
+    const phone = page(
+      inviteLinkDestination({ userAgent: iphone, invite: lucia }),
+    );
+    const computer = page(
+      inviteLinkDestination({ userAgent: desktop, invite: lucia }),
+    );
+
+    expect(computer.split(outline)).toHaveLength(3);
+    expect(computer).not.toContain(solid);
+    expect(phone).toContain(solid);
   });
 });

@@ -38,38 +38,52 @@ const escapeHtml = (value: string): string =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 
-const apple =
-  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFBFB" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c1-2 3-3 4-3 0 2-1 3-2.5 3.5M8 8c2 0 3 1 4 1s2-1 4-1c1.5 0 3 1 3.5 2.5-2 1-2.5 4 0 5.5-.8 2-2.3 4-3.8 4-1.2 0-1.7-.7-3.2-.7s-2 .7-3.2.7C6.3 20 4 16.5 4 13c0-3 2-5 4-5z"/></svg>';
-const play =
-  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFBFB" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4l14 8-14 8z"/></svg>';
+const appleIcon = (color: string): string =>
+  `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c1-2 3-3 4-3 0 2-1 3-2.5 3.5M8 8c2 0 3 1 4 1s2-1 4-1c1.5 0 3 1 3.5 2.5-2 1-2.5 4 0 5.5-.8 2-2.3 4-3.8 4-1.2 0-1.7-.7-3.2-.7s-2 .7-3.2.7C6.3 20 4 16.5 4 13c0-3 2-5 4-5z"/></svg>`;
+const playIcon = (color: string): string =>
+  `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4l14 8-14 8z"/></svg>`;
 
-const button = (href: string, icon: string, label: string, id = ''): string =>
-  `<a ${id === '' ? '' : `id="${id}" `}href="${escapeHtml(href)}" style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 18px;border-radius:16px;background:#93615D;color:#FFFBFB;font-size:16px;font-weight:700;text-decoration:none;">${icon}${escapeHtml(label)}</a>`;
+// CW01's one button is solid; CW01c's two stores are outline (kit `boton`).
+const buttonColors = {
+  outline: { background: '#FFFBFB', ink: '#93615D' },
+  solid: { background: '#93615D', ink: '#FFFBFB' },
+} as const;
+
+const button = (
+  variant: keyof typeof buttonColors,
+  href: string,
+  icon: (color: string) => string,
+  label: string,
+  id = '',
+): string => {
+  const { background, ink } = buttonColors[variant];
+  return `<a ${id === '' ? '' : `id="${id}" `}href="${escapeHtml(href)}" style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 16px;border-radius:18px;background:${background};color:${ink};border:1.5px solid #93615D;box-sizing:border-box;font-size:16px;font-weight:700;text-decoration:none;">${icon(ink)}${escapeHtml(label)}</a>`;
+};
 
 // Copy first, then open the store; a failed copy still opens it.
 const copyThenOpen = (code: string): string =>
   `<script>document.getElementById('copy-and-open').addEventListener('click',function(e){e.preventDefault();var go=function(){location.href=${JSON.stringify(appStoreUrl)};};try{navigator.clipboard.writeText(${JSON.stringify(code)}).then(go,go);}catch(_){go();}});</script>`;
 
 const bodyStyle =
-  "margin:0;background:#F9E7DF;color:#93615D;font-family:'Work Sans',Helvetica,Arial,sans-serif;";
-const brand = (padding: string): string =>
-  `<span style="align-self:flex-start;padding:${padding};border-radius:999px;background:#FFFBFB;font-size:12px;font-weight:700;letter-spacing:.12em;">EMMA PILATES STUDIO</span>`;
+  "margin:0;background:#FEF6F2;color:#93615D;font-family:'Work Sans',Helvetica,Arial,sans-serif;";
+const brand =
+  '<span style="align-self:flex-start;display:inline-flex;align-items:center;height:26px;padding:0 11px;border-radius:999px;background:#FFFBFB;box-shadow:0 2px 6px rgba(147,97,93,.14);font-size:12px;font-weight:700;letter-spacing:.12em;">EMMA PILATES STUDIO</span>';
 const heading = (title: string): string =>
   `<h1 style="margin:0;font-family:Lora,Georgia,serif;font-weight:500;font-size:30px;line-height:1.1;">${escapeHtml(title)}</h1>`;
 const buttonRow = (buttons: string): string =>
   `<div style="display:flex;gap:12px;flex-wrap:wrap;">${buttons}</div>`;
 
-// CW01: on a phone the brand pill and the title sit on the rosa 200 band.
+// CW01: on a phone the brand pill and the title sit on the ground, no band.
 const phoneBody = (title: string, code: string, buttons: string): string =>
   `</head><body style="${bodyStyle}">` +
-  `<header style="background:#E7CCBF;padding:40px 16px 22px;border-radius:0 0 28px 28px"><div style="display:flex;flex-direction:column;gap:12px">${brand('5px 10px')}${heading(title)}</div></header>` +
-  `<main style="padding:16px 16px 40px;display:flex;flex-direction:column;gap:12px;">${code}${buttonRow(buttons)}</main>`;
+  `<main style="box-sizing:border-box;padding:62px 16px 34px;display:flex;flex-direction:column;gap:14px;">` +
+  `${brand}${heading(title)}${code}${buttonRow(buttons)}</main>`;
 
 // CW01c: on a computer the block sits in the middle of the window.
 const computerBody = (title: string, code: string, buttons: string): string =>
   `</head><body style="${bodyStyle}min-height:100vh;display:flex;align-items:center;justify-content:center;">` +
   `<main style="box-sizing:border-box;width:100%;max-width:520px;padding:40px 16px;display:flex;flex-direction:column;gap:20px;">` +
-  `${brand('4px 10px')}${heading(title)}${code}${buttonRow(buttons)}</main>`;
+  `${brand}${heading(title)}${code}${buttonRow(buttons)}</main>`;
 
 const render = (input: InviteLinkInput, iphone: boolean): string => {
   const noFreeClass = input.invite?.freeClass === false;
@@ -91,14 +105,15 @@ const render = (input: InviteLinkInput, iphone: boolean): string => {
       : `<div style="background:#93615D;color:#FFFBFB;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 28px rgba(147,97,93,.30);"><span style="font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;">SU CÓDIGO</span><span style="font-family:Lora,Georgia,serif;font-weight:500;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums;">${escapeHtml(input.invite.code)}</span></div>`;
   const buttons = iphone
     ? button(
+        'solid',
         appStoreUrl,
-        apple,
+        appleIcon,
         input.invite === null
           ? 'Abrir App Store'
           : 'Copiar código y abrir App Store',
         input.invite === null ? '' : 'copy-and-open',
       )
-    : `${button(appStoreUrl, apple, 'App Store')}${button(playUrl, play, 'Google Play')}`;
+    : `${button('outline', appStoreUrl, appleIcon, 'App Store')}${button('outline', playUrl, playIcon, 'Google Play')}`;
   return (
     `<!doctype html><html lang="es"><head><meta charset="utf-8">` +
     `<meta name="viewport" content="width=device-width,initial-scale=1">` +
