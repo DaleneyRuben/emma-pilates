@@ -33,7 +33,7 @@ describe("PushPermissionSheet", () => {
 
     expect(screen.getByRole("header", { name: "No te pierdas ninguna clase" })).toHaveStyle({
       fontFamily: "Lora_500Medium",
-      fontSize: 24,
+      fontSize: 22,
       textAlign: "center",
     });
     expect(screen.getByText("Te avisamos antes de cada clase.")).toHaveStyle({
