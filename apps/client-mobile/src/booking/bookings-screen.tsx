@@ -12,19 +12,16 @@ import {
 import {
   boliviaCivilDate,
   BrandToast,
-  colors,
   ConfirmationSheet,
-  Glyph,
-  InlineError,
   illustrations,
   LoadingState,
+  NoticeRow,
   QueryFailure,
   Screen,
   ScreenHeader,
   SegmentedTabs,
   StateScreen,
   spacing,
-  surfaces,
   useMountedAt,
   usePullToRefresh,
   useRefetchOnFocus,
@@ -256,11 +253,8 @@ export function BookingsScreen({
         {wide ? null : tabs}
       </ScreenHeader>
       {failure !== null ? (
-        // C05i: the refusal on a soft notice with the alert glyph.
-        <View style={styles.failureBox} testID="bookings-failure">
-          <Glyph color={colors.text} name="alert" size={18} strokeWidth={1.5} />
-          <InlineError style={styles.failure}>{failure}</InlineError>
-        </View>
+        // C05i, C05o: the refusal on the white aviso strip, one Destructivo alert.
+        <NoticeRow danger message={failure} testID="bookings-failure" />
       ) : null}
       {/* Redesign 05T (decision 6): on a tablet Próximas and Historial stand
           side by side, without the selector. */}
@@ -361,17 +355,6 @@ export function BookingsScreen({
 const styles = StyleSheet.create({
   wideColumns: { paddingBottom: spacing.xxl },
   empty: { flexGrow: 1, paddingBottom: spacing.xxl },
-  failure: { flex: 1 },
-  failureBox: {
-    ...surfaces.soft,
-    alignItems: "flex-start",
-    borderColor: colors.borderStrong,
-    borderWidth: 1.5,
-    flexDirection: "row",
-    gap: spacing.smLg,
-    paddingHorizontal: spacing.mdLg,
-    paddingVertical: spacing.md,
-  },
   list: { gap: spacing.md, paddingBottom: spacing.xxl },
   screen: { gap: spacing.md },
   wideList: { gap: spacing.lg },

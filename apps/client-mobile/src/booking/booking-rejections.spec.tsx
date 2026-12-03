@@ -1,9 +1,11 @@
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
 import { boliviaCivilDate, civilDateRange } from "@pilates/mobile-core";
+
+const hidden = { includeHiddenElements: true };
 
 jest.setTimeout(20_000);
 
@@ -100,6 +102,12 @@ describe("Client booking rejection messages", () => {
     await waitFor(() => {
       expect(screen.getByText(message)).toBeOnTheScreen();
     });
+    // C05i: one white aviso strip, one Destructivo alert, compacto words.
+    const notice = screen.getByTestId("bookings-failure");
+    expect(notice).toHaveStyle({ backgroundColor: "#FFFBFB", borderRadius: 14 });
+    expect(notice).not.toHaveStyle({ borderWidth: 1.5 });
+    expect(within(notice).getAllByTestId(/^glyph-|^inline-error-icon/, hidden)).toHaveLength(1);
+    expect(screen.getByText(message)).toHaveStyle({ color: "#A04640", fontSize: 14 });
     expect(
       screen.queryByText("No pudimos cancelar la reserva. Inténtalo de nuevo."),
     ).not.toBeOnTheScreen();
