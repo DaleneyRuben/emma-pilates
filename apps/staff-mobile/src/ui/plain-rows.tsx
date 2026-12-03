@@ -78,7 +78,11 @@ export function PlainRow({
         <Text variant="titulo-fila">{label}</Text>
         {detail === undefined ? null : <Text variant="secundario">{detail}</Text>}
       </View>
-      {value === undefined ? null : <Text variant="compacto">{value}</Text>}
+      {value === undefined ? null : (
+        <Text testID="plain-row-value" variant="compacto">
+          {value}
+        </Text>
+      )}
       {chevron === "none" || onPress === undefined ? null : (
         <Chevron direction={chevron} size={16} strokeWidth={1.5} tone="quiet" />
       )}
@@ -118,6 +122,7 @@ export function PlainRow({
 const styles = StyleSheet.create({
   body: { flex: 1, gap: spacing.xxs },
   dot: {
+    alignSelf: "flex-start",
     backgroundColor: colors.primary,
     borderRadius: radii.pill,
     height: 8,
@@ -137,8 +142,10 @@ const styles = StyleSheet.create({
   hairline: { backgroundColor: colors.hairline, height: 1 },
   indent: { paddingLeft: spacing.xl + spacing.lg },
   pressed: { opacity: 0.7 },
+  // Audit E14 (kit `row`): the value and chevron sit in the row's middle,
+  // not at its first line; only the unread dot stays by the label.
   row: {
-    alignItems: "flex-start",
+    alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 52,
