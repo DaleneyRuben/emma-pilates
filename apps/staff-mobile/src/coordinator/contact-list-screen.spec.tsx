@@ -259,6 +259,12 @@ describe("S28 Para contactar", () => {
     );
 
     expect(screen.getByText("Nadie para contactar")).toBeOnTheScreen();
+    // Board E-K05: the side drawing in its 148 pt disc, inside the white tarjeta.
+    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({ height: 148 });
+    expect(screen.getByText("Nadie para contactar").parent?.parent).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderRadius: 20,
+    });
     expect(screen.getByRole("button", { name: "Buscar una clienta" })).toBeOnTheScreen();
     expect(
       screen.getByText(

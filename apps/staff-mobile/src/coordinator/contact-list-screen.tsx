@@ -6,6 +6,7 @@ import {
 } from "@pilates/api-contracts";
 import {
   BrandToast,
+  illustrations,
   LoadingState,
   QueryFailure,
   Screen,
@@ -113,6 +114,7 @@ export function ContactListScreen() {
           <View style={styles.balance} />
           <StateScreen
             icon="person"
+            illustration={illustrations.side}
             layout="card"
             note="Aquí aparecen las clientas nuevas que dejan de reservar o toman pocas clases."
             textAction={{
