@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { StyleSheet } from "react-native";
 
 import App from "../../App";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
@@ -313,5 +314,10 @@ describe("Administrator impersonation in the Staff app (FUT-001)", () => {
         "Cuando actives a una instructora, asistente o nutricionista, aparecerá aquí.",
       ),
     ).toBeOnTheScreen();
+    // Board E-D23a: the side drawing in its 148 pt disc, the block at the top
+    // of the space under the aviso.
+    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
+    const block = screen.getByText("Nadie a quien ver todavía").parent;
+    expect(StyleSheet.flatten(block?.parent?.props.style)).not.toHaveProperty("justifyContent");
   });
 });

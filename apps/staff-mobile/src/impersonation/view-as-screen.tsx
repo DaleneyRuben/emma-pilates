@@ -2,6 +2,7 @@ import { useListBranches, useListStaffMembers, type StaffMemberDto } from "@pila
 import {
   ConfirmationSheet,
   EmptyState,
+  illustrations,
   LoadingState,
   NoticeRow,
   QueryFailure,
@@ -119,6 +120,7 @@ export function ViewAsScreen() {
         )}
         {people.length === 0 ? (
           <EmptyState
+            illustration={illustrations.side}
             message="Cuando actives a una instructora, asistente o nutricionista, aparecerá aquí."
             title="Nadie a quien ver todavía"
             variant="plain"
