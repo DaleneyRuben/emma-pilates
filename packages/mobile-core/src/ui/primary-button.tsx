@@ -1,10 +1,13 @@
 import { Pressable, StyleSheet, View, type GestureResponderEvent } from "react-native";
 
 import { ButtonLabel } from "./button-label";
+import type { GlyphName } from "./glyph";
 import { Text } from "./text";
 import { colors, radii, spacing } from "./tokens";
 
 type PrimaryButtonProps = {
+  /** A line icon before the words, such as «upload» (kit `btn`). */
+  icon?: GlyphName;
   label: string;
   onPress?: (event: GestureResponderEvent) => void;
   disabled?: boolean;
@@ -26,6 +29,7 @@ type PrimaryButtonProps = {
  * under it in `secundario`; the label keeps its weight.
  */
 export function PrimaryButton({
+  icon,
   label,
   onPress,
   disabled = false,
@@ -57,6 +61,7 @@ export function PrimaryButton({
     >
       <ButtonLabel
         busy={busy}
+        icon={icon}
         label={label}
         spinnerColor={ending ? colors.destructivo : quiet ? colors.primary : colors.onPrimary}
         testID="primary-button-spinner"

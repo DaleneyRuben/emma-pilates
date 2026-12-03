@@ -1,9 +1,15 @@
-import { MainCard, PrimaryButton, spacing, Text } from "@pilates/mobile-core";
+import { type GlyphName, MainCard, PrimaryButton, spacing, Text } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { promotionCardMaxWidth } from "./promotion-image";
 
-type Action = { busy?: boolean; label: string; onPress: () => void; testID: string };
+type Action = {
+  busy?: boolean;
+  icon?: GlyphName;
+  label: string;
+  onPress: () => void;
+  testID: string;
+};
 
 /**
  * Inicio's notice on top (redesign C02c, C02d, C02g; lote 2 decision): the
@@ -61,6 +67,7 @@ export function HomeNotice({
       {action === undefined ? null : (
         <PrimaryButton
           busy={action.busy}
+          icon={action.icon}
           // The busy state names what it is doing (C02d3).
           label={action.busy ? "Preparando…" : action.label}
           onPress={action.onPress}

@@ -55,6 +55,8 @@ export function PaymentRejectedCard({
       <HomeNotice
         action={{
           busy,
+          // Board C02d (audit row 15): the upload icon before the words.
+          icon: "upload",
           label: "Subir otro comprobante",
           onPress: onResend,
           testID: "home-payment-resend",
