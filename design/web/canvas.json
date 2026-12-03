@@ -10,307 +10,6 @@
  },
  "pages": [],
  "boards": {
-  "RW-informes.dc.html": {
-   "x": 0,
-   "y": 44650,
-   "w": 1440,
-   "h": 1960,
-   "title": "Informes · El mes"
-  },
-  "RW-informes-dinero.dc.html": {
-   "x": 1520,
-   "y": 44650,
-   "w": 1440,
-   "h": 1800,
-   "title": "Informes · Dinero · Reporte"
-  },
-  "RW-informes-finanzas.dc.html": {
-   "x": 3040,
-   "y": 44650,
-   "w": 1440,
-   "h": 980,
-   "title": "Informes · Dinero · Finanzas (sin presupuesto)"
-  },
-  "RW-informes-simulador.dc.html": {
-   "x": 4560,
-   "y": 44650,
-   "w": 1440,
-   "h": 1400,
-   "title": "Informes · Simulador"
-  },
-  "RW-informes-rec-clientas.dc.html": {
-   "x": 0,
-   "y": 46770,
-   "w": 1440,
-   "h": 1960,
-   "title": "Informes · El mes · recomendaciones Clientas"
-  },
-  "RW-informes-rec-resueltas.dc.html": {
-   "x": 1520,
-   "y": 46770,
-   "w": 1440,
-   "h": 1760,
-   "title": "Informes · El mes · recomendaciones Resueltas"
-  },
-  "RW-informes-vacio.dc.html": {
-   "x": 3040,
-   "y": 46770,
-   "w": 1440,
-   "h": 1200,
-   "title": "Informes · El mes · mes sin clases ni recomendaciones"
-  },
-  "RW-informes-dinero-fechas.dc.html": {
-   "x": 4560,
-   "y": 46770,
-   "w": 1440,
-   "h": 1860,
-   "title": "Informes · Dinero · Elegir fechas con fechas al revés"
-  },
-  "RW-informes-dinero-sucursal.dc.html": {
-   "x": 6080,
-   "y": 46770,
-   "w": 1440,
-   "h": 1910,
-   "title": "Informes · Dinero · una sucursal"
-  },
-  "RW-informes-simulador-error.dc.html": {
-   "x": 7600,
-   "y": 46770,
-   "w": 1440,
-   "h": 900,
-   "title": "Informes · Simulador · número no válido"
-  },
-  "RW-informes-420.dc.html": {
-   "x": 0,
-   "y": 48890,
-   "w": 420,
-   "h": 3000,
-   "title": "Informes · El mes · 420 px"
-  },
-  "RW-informes-dinero-420.dc.html": {
-   "x": 500,
-   "y": 48890,
-   "w": 420,
-   "h": 2960,
-   "title": "Informes · Dinero · 420 px"
-  },
-  "RW-informes-simulador-420.dc.html": {
-   "x": 1000,
-   "y": 48890,
-   "w": 420,
-   "h": 2560,
-   "title": "Informes · Simulador · 420 px"
-  },
-  "RW-ajustes-tipos.dc.html": {
-   "x": 0,
-   "y": 52350,
-   "w": 1440,
-   "h": 900,
-   "title": "Ajustes · Tipos de clase"
-  },
-  "RW-ajustes-planes.dc.html": {
-   "x": 1520,
-   "y": 52350,
-   "w": 1440,
-   "h": 1000,
-   "title": "Ajustes · Planes"
-  },
-  "RW-ajustes-sucursales.dc.html": {
-   "x": 3040,
-   "y": 52350,
-   "w": 1440,
-   "h": 900,
-   "title": "Ajustes · Sucursales"
-  },
-  "RW-ajustes-reglas.dc.html": {
-   "x": 4560,
-   "y": 52350,
-   "w": 1440,
-   "h": 1340,
-   "title": "Ajustes · Reglas del estudio"
-  },
-  "RW-ajustes-qr.dc.html": {
-   "x": 6080,
-   "y": 52350,
-   "w": 1440,
-   "h": 900,
-   "title": "Ajustes · QR del estudio"
-  },
-  "RW-ajustes-tipo-nuevo.dc.html": {
-   "x": 0,
-   "y": 53850,
-   "w": 1440,
-   "h": 900,
-   "title": "Ajustes · Nuevo tipo de clase"
-  },
-  "RW-ajustes-tipo-editar.dc.html": {
-   "x": 1520,
-   "y": 53850,
-   "w": 1440,
-   "h": 900,
-   "title": "Ajustes · Editar tipo de clase"
-  },
-  "RW-ajustes-tipo-archivar.dc.html": {
-   "x": 3040,
-   "y": 53850,
-   "w": 1440,
-   "h": 900,
-   "title": "Ajustes · ¿Archivar Mat Pilates?"
-  },
-  "RW-ajustes-plan-nuevo.dc.html": {
-   "x": 4560,
-   "y": 53850,
-   "w": 1440,
-   "h": 1000,
-   "title": "Ajustes · Nuevo plan"
-  },
-  "RW-ajustes-plan-editar.dc.html": {
-   "x": 6080,
-   "y": 53850,
-   "w": 1440,
-   "h": 1000,
-   "title": "Ajustes · Editar plan"
-  },
-  "RW-ajustes-plan-ocultar.dc.html": {
-   "x": 7600,
-   "y": 53850,
-   "w": 1440,
-   "h": 1000,
-   "title": "Ajustes · ¿Ocultar Bimestral 16 clases en la app?"
-  },
-  "RW-ajustes-sucursal-nueva.dc.html": {
-   "x": 9120,
-   "y": 53850,
-   "w": 1440,
-   "h": 900,
-   "title": "Ajustes · Nueva sucursal"
-  },
-  "RW-ajustes-sucursal-editar.dc.html": {
-   "x": 10640,
-   "y": 53850,
-   "w": 1440,
-   "h": 900,
-   "title": "Ajustes · Editar sucursal"
-  },
-  "RW-ajustes-sucursal-archivar.dc.html": {
-   "x": 12160,
-   "y": 53850,
-   "w": 1440,
-   "h": 900,
-   "title": "Ajustes · ¿Archivar Achumani?"
-  },
-  "RW-ajustes-tipo-errores.dc.html": {
-   "x": 0,
-   "y": 55010,
-   "w": 1440,
-   "h": 1000,
-   "title": "Ajustes · Nuevo tipo de clase · faltan datos"
-  },
-  "RW-ajustes-tipo-en-uso.dc.html": {
-   "x": 1520,
-   "y": 55010,
-   "w": 1440,
-   "h": 900,
-   "title": "Ajustes · Editar tipo de clase · no se puede archivar"
-  },
-  "RW-ajustes-plan-oculto.dc.html": {
-   "x": 3040,
-   "y": 55010,
-   "w": 1440,
-   "h": 1000,
-   "title": "Ajustes · Editar plan · plan oculto"
-  },
-  "RW-ajustes-tipos-vacio.dc.html": {
-   "x": 4560,
-   "y": 55010,
-   "w": 1440,
-   "h": 900,
-   "title": "Ajustes · Tipos de clase · sin resultados"
-  },
-  "RW-ajustes-reglas-errores.dc.html": {
-   "x": 6080,
-   "y": 55010,
-   "w": 1440,
-   "h": 1480,
-   "title": "Ajustes · Reglas del estudio · faltan datos"
-  },
-  "RW-ajustes-reglas-guardado.dc.html": {
-   "x": 7600,
-   "y": 55010,
-   "w": 1440,
-   "h": 1420,
-   "title": "Ajustes · Reglas del estudio · guardadas"
-  },
-  "RW-ajustes-reglas-conflicto.dc.html": {
-   "x": 9120,
-   "y": 55010,
-   "w": 1440,
-   "h": 1420,
-   "title": "Ajustes · Reglas del estudio · otra persona guardó"
-  },
-  "RW-ajustes-qr-subiendo.dc.html": {
-   "x": 10640,
-   "y": 55010,
-   "w": 1440,
-   "h": 900,
-   "title": "Ajustes · QR del estudio · subiendo"
-  },
-  "RW-ajustes-qr-subido.dc.html": {
-   "x": 12160,
-   "y": 55010,
-   "w": 1440,
-   "h": 900,
-   "title": "Ajustes · QR del estudio · QR nuevo subido"
-  },
-  "RW-ajustes-qr-error.dc.html": {
-   "x": 13680,
-   "y": 55010,
-   "w": 1440,
-   "h": 900,
-   "title": "Ajustes · QR del estudio · archivo no válido"
-  },
-  "RW-ajustes-tipos-420.dc.html": {
-   "x": 0,
-   "y": 56650,
-   "w": 420,
-   "h": 1000,
-   "title": "Ajustes · Tipos de clase · 420 px"
-  },
-  "RW-ajustes-planes-420.dc.html": {
-   "x": 500,
-   "y": 56650,
-   "w": 420,
-   "h": 1260,
-   "title": "Ajustes · Planes · 420 px"
-  },
-  "RW-ajustes-sucursales-420.dc.html": {
-   "x": 1000,
-   "y": 56650,
-   "w": 420,
-   "h": 1000,
-   "title": "Ajustes · Sucursales · 420 px"
-  },
-  "RW-ajustes-reglas-420.dc.html": {
-   "x": 1500,
-   "y": 56650,
-   "w": 420,
-   "h": 2000,
-   "title": "Ajustes · Reglas del estudio · 420 px"
-  },
-  "RW-ajustes-qr-420.dc.html": {
-   "x": 2000,
-   "y": 56650,
-   "w": 420,
-   "h": 1100,
-   "title": "Ajustes · QR del estudio · 420 px"
-  },
-  "RW-ajustes-tipo-editar-420.dc.html": {
-   "x": 2500,
-   "y": 56650,
-   "w": 420,
-   "h": 1000,
-   "title": "Ajustes · Editar tipo de clase · 420 px"
-  },
   "RW-acceso-login.dc.html": {
    "x": 0,
    "y": 63370,
@@ -7170,52 +6869,1241 @@
    "w": 390,
    "h": 844,
    "title": "Clientas · congelamientos · rechazar · celular"
+  },
+  "RW-ajustes-tipos.dc.html": {
+   "x": 0,
+   "y": 257955,
+   "w": 1440,
+   "h": 900,
+   "title": "Ajustes · Tipos de clase · activos · laptop"
+  },
+  "RW-ajustes-tipos-cel.dc.html": {
+   "x": 1520,
+   "y": 257955,
+   "w": 390,
+   "h": 844,
+   "title": "Ajustes · Tipos de clase · activos · celular"
+  },
+  "RW-ajustes-tipos-todos.dc.html": {
+   "x": 2070,
+   "y": 257955,
+   "w": 1440,
+   "h": 900,
+   "title": "Ajustes · Tipos de clase · filtro Todos con un tipo archivado · laptop"
+  },
+  "RW-ajustes-tipos-todos-cel.dc.html": {
+   "x": 3590,
+   "y": 257955,
+   "w": 390,
+   "h": 844,
+   "title": "Ajustes · Tipos de clase · filtro Todos con un tipo archivado · celular"
+  },
+  "RW-ajustes-tipos-vacio.dc.html": {
+   "x": 4140,
+   "y": 257955,
+   "w": 1440,
+   "h": 900,
+   "title": "Ajustes · Tipos de clase · filtro sin resultados · laptop"
+  },
+  "RW-ajustes-tipos-vacio-cel.dc.html": {
+   "x": 5660,
+   "y": 257955,
+   "w": 390,
+   "h": 844,
+   "title": "Ajustes · Tipos de clase · filtro sin resultados · celular"
+  },
+  "RW-ajustes-tipos-cargando.dc.html": {
+   "x": 6210,
+   "y": 257955,
+   "w": 1440,
+   "h": 900,
+   "title": "Ajustes · Tipos de clase · cargando · laptop"
+  },
+  "RW-ajustes-tipos-cargando-cel.dc.html": {
+   "x": 7730,
+   "y": 257955,
+   "w": 390,
+   "h": 844,
+   "title": "Ajustes · Tipos de clase · cargando · celular"
+  },
+  "RW-ajustes-tipos-error.dc.html": {
+   "x": 0,
+   "y": 259055,
+   "w": 1440,
+   "h": 900,
+   "title": "Ajustes · Tipos de clase · error al cargar · laptop"
+  },
+  "RW-ajustes-tipos-error-cel.dc.html": {
+   "x": 1520,
+   "y": 259055,
+   "w": 390,
+   "h": 844,
+   "title": "Ajustes · Tipos de clase · error al cargar · celular"
+  },
+  "RW-ajustes-tipo-nuevo.dc.html": {
+   "x": 2070,
+   "y": 259055,
+   "w": 1440,
+   "h": 1000,
+   "title": "Ajustes · Tipos de clase · nuevo tipo de clase · laptop"
+  },
+  "RW-ajustes-tipo-nuevo-cel.dc.html": {
+   "x": 3590,
+   "y": 259055,
+   "w": 390,
+   "h": 844,
+   "title": "Ajustes · Tipos de clase · nuevo tipo de clase · celular"
+  },
+  "RW-ajustes-tipo-errores.dc.html": {
+   "x": 4140,
+   "y": 259055,
+   "w": 1440,
+   "h": 1000,
+   "title": "Ajustes · Tipos de clase · nuevo · faltan datos · laptop"
+  },
+  "RW-ajustes-tipo-errores-cel.dc.html": {
+   "x": 5660,
+   "y": 259055,
+   "w": 390,
+   "h": 844,
+   "title": "Ajustes · Tipos de clase · nuevo · faltan datos · celular"
+  },
+  "RW-ajustes-tipo-rechazo.dc.html": {
+   "x": 6210,
+   "y": 259055,
+   "w": 1440,
+   "h": 1000,
+   "title": "Ajustes · Tipos de clase · nuevo · nombre repetido y límite · laptop"
+  },
+  "RW-ajustes-tipo-rechazo-cel.dc.html": {
+   "x": 7730,
+   "y": 259055,
+   "w": 390,
+   "h": 844,
+   "title": "Ajustes · Tipos de clase · nuevo · nombre repetido y límite · celular"
+  },
+  "RW-ajustes-tipo-invalido.dc.html": {
+   "x": 0,
+   "y": 260255,
+   "w": 1440,
+   "h": 1000,
+   "title": "Ajustes · Tipos de clase · editar · valor no válido · laptop"
+  },
+  "RW-ajustes-tipo-invalido-cel.dc.html": {
+   "x": 1520,
+   "y": 260255,
+   "w": 390,
+   "h": 922,
+   "title": "Ajustes · Tipos de clase · editar · valor no válido · celular"
+  },
+  "RW-ajustes-tipo-editar.dc.html": {
+   "x": 2070,
+   "y": 260255,
+   "w": 1440,
+   "h": 1000,
+   "title": "Ajustes · Tipos de clase · editar tipo de clase · laptop"
+  },
+  "RW-ajustes-tipo-editar-cel.dc.html": {
+   "x": 3590,
+   "y": 260255,
+   "w": 390,
+   "h": 851,
+   "title": "Ajustes · Tipos de clase · editar tipo de clase · celular"
+  },
+  "RW-ajustes-tipo-archivar.dc.html": {
+   "x": 4140,
+   "y": 260255,
+   "w": 1440,
+   "h": 1000,
+   "title": "Ajustes · Tipos de clase · confirmar archivar · laptop"
+  },
+  "RW-ajustes-tipo-archivar-cel.dc.html": {
+   "x": 5660,
+   "y": 260255,
+   "w": 390,
+   "h": 1400,
+   "title": "Ajustes · Tipos de clase · confirmar archivar · celular"
+  },
+  "RW-ajustes-tipo-en-uso.dc.html": {
+   "x": 6210,
+   "y": 260255,
+   "w": 1440,
+   "h": 1000,
+   "title": "Ajustes · Tipos de clase · no se puede archivar · laptop"
+  },
+  "RW-ajustes-tipo-en-uso-cel.dc.html": {
+   "x": 7730,
+   "y": 260255,
+   "w": 390,
+   "h": 922,
+   "title": "Ajustes · Tipos de clase · no se puede archivar · celular"
+  },
+  "RW-ajustes-tipo-archivado.dc.html": {
+   "x": 0,
+   "y": 261855,
+   "w": 1440,
+   "h": 1000,
+   "title": "Ajustes · Tipos de clase · editar un tipo archivado · laptop"
+  },
+  "RW-ajustes-tipo-archivado-cel.dc.html": {
+   "x": 1520,
+   "y": 261855,
+   "w": 390,
+   "h": 844,
+   "title": "Ajustes · Tipos de clase · editar un tipo archivado · celular"
+  },
+  "RW-ajustes-planes.dc.html": {
+   "x": 0,
+   "y": 263555,
+   "w": 1440,
+   "h": 1094,
+   "title": "Ajustes · Planes · todos · laptop"
+  },
+  "RW-ajustes-planes-cel.dc.html": {
+   "x": 1520,
+   "y": 263555,
+   "w": 390,
+   "h": 1327,
+   "title": "Ajustes · Planes · todos · celular"
+  },
+  "RW-ajustes-planes-vacio.dc.html": {
+   "x": 2070,
+   "y": 263555,
+   "w": 1440,
+   "h": 900,
+   "title": "Ajustes · Planes · filtro sin resultados · laptop"
+  },
+  "RW-ajustes-planes-vacio-cel.dc.html": {
+   "x": 3590,
+   "y": 263555,
+   "w": 390,
+   "h": 844,
+   "title": "Ajustes · Planes · filtro sin resultados · celular"
+  },
+  "RW-ajustes-planes-cargando.dc.html": {
+   "x": 4140,
+   "y": 263555,
+   "w": 1440,
+   "h": 900,
+   "title": "Ajustes · Planes · cargando · laptop"
+  },
+  "RW-ajustes-planes-cargando-cel.dc.html": {
+   "x": 5660,
+   "y": 263555,
+   "w": 390,
+   "h": 844,
+   "title": "Ajustes · Planes · cargando · celular"
+  },
+  "RW-ajustes-planes-error.dc.html": {
+   "x": 6210,
+   "y": 263555,
+   "w": 1440,
+   "h": 900,
+   "title": "Ajustes · Planes · error al cargar · laptop"
+  },
+  "RW-ajustes-planes-error-cel.dc.html": {
+   "x": 7730,
+   "y": 263555,
+   "w": 390,
+   "h": 844,
+   "title": "Ajustes · Planes · error al cargar · celular"
+  },
+  "RW-ajustes-plan-nuevo.dc.html": {
+   "x": 0,
+   "y": 265082,
+   "w": 1440,
+   "h": 1000,
+   "title": "Ajustes · Planes · nuevo plan · laptop"
+  },
+  "RW-ajustes-plan-nuevo-cel.dc.html": {
+   "x": 1520,
+   "y": 265082,
+   "w": 390,
+   "h": 890,
+   "title": "Ajustes · Planes · nuevo plan · celular"
+  },
+  "RW-ajustes-plan-errores.dc.html": {
+   "x": 2070,
+   "y": 265082,
+   "w": 1440,
+   "h": 1000,
+   "title": "Ajustes · Planes · nuevo · faltan datos · laptop"
+  },
+  "RW-ajustes-plan-errores-cel.dc.html": {
+   "x": 3590,
+   "y": 265082,
+   "w": 390,
+   "h": 1036,
+   "title": "Ajustes · Planes · nuevo · faltan datos · celular"
+  },
+  "RW-ajustes-plan-rechazo.dc.html": {
+   "x": 4140,
+   "y": 265082,
+   "w": 1440,
+   "h": 1000,
+   "title": "Ajustes · Planes · editar · rechazo del servidor · laptop"
+  },
+  "RW-ajustes-plan-rechazo-cel.dc.html": {
+   "x": 5660,
+   "y": 265082,
+   "w": 390,
+   "h": 1084,
+   "title": "Ajustes · Planes · editar · rechazo del servidor · celular"
+  },
+  "RW-ajustes-plan-editar.dc.html": {
+   "x": 6210,
+   "y": 265082,
+   "w": 1440,
+   "h": 1000,
+   "title": "Ajustes · Planes · editar plan · laptop"
+  },
+  "RW-ajustes-plan-editar-cel.dc.html": {
+   "x": 7730,
+   "y": 265082,
+   "w": 390,
+   "h": 1013,
+   "title": "Ajustes · Planes · editar plan · celular"
+  },
+  "RW-ajustes-plan-ocultar.dc.html": {
+   "x": 0,
+   "y": 266366,
+   "w": 1440,
+   "h": 1000,
+   "title": "Ajustes · Planes · confirmar ocultar · laptop"
+  },
+  "RW-ajustes-plan-ocultar-cel.dc.html": {
+   "x": 1520,
+   "y": 266366,
+   "w": 390,
+   "h": 1400,
+   "title": "Ajustes · Planes · confirmar ocultar · celular"
+  },
+  "RW-ajustes-plan-oculto.dc.html": {
+   "x": 2070,
+   "y": 266366,
+   "w": 1440,
+   "h": 1000,
+   "title": "Ajustes · Planes · editar un plan oculto · laptop"
+  },
+  "RW-ajustes-plan-oculto-cel.dc.html": {
+   "x": 3590,
+   "y": 266366,
+   "w": 390,
+   "h": 1013,
+   "title": "Ajustes · Planes · editar un plan oculto · celular"
+  },
+  "RW-ajustes-sucursales.dc.html": {
+   "x": 0,
+   "y": 268466,
+   "w": 1440,
+   "h": 900,
+   "title": "Ajustes · Sucursales · activas · laptop"
+  },
+  "RW-ajustes-sucursales-cel.dc.html": {
+   "x": 1520,
+   "y": 268466,
+   "w": 390,
+   "h": 844,
+   "title": "Ajustes · Sucursales · activas · celular"
+  },
+  "RW-ajustes-sucursales-todas.dc.html": {
+   "x": 2070,
+   "y": 268466,
+   "w": 1440,
+   "h": 900,
+   "title": "Ajustes · Sucursales · filtro Todas con una sucursal archivada · laptop"
+  },
+  "RW-ajustes-sucursales-todas-cel.dc.html": {
+   "x": 3590,
+   "y": 268466,
+   "w": 390,
+   "h": 844,
+   "title": "Ajustes · Sucursales · filtro Todas con una sucursal archivada · celular"
+  },
+  "RW-ajustes-sucursales-vacio.dc.html": {
+   "x": 4140,
+   "y": 268466,
+   "w": 1440,
+   "h": 900,
+   "title": "Ajustes · Sucursales · filtro sin resultados · laptop"
+  },
+  "RW-ajustes-sucursales-vacio-cel.dc.html": {
+   "x": 5660,
+   "y": 268466,
+   "w": 390,
+   "h": 844,
+   "title": "Ajustes · Sucursales · filtro sin resultados · celular"
+  },
+  "RW-ajustes-sucursales-cargando.dc.html": {
+   "x": 6210,
+   "y": 268466,
+   "w": 1440,
+   "h": 900,
+   "title": "Ajustes · Sucursales · cargando · laptop"
+  },
+  "RW-ajustes-sucursales-cargando-cel.dc.html": {
+   "x": 7730,
+   "y": 268466,
+   "w": 390,
+   "h": 844,
+   "title": "Ajustes · Sucursales · cargando · celular"
+  },
+  "RW-ajustes-sucursales-error.dc.html": {
+   "x": 0,
+   "y": 269566,
+   "w": 1440,
+   "h": 900,
+   "title": "Ajustes · Sucursales · error al cargar · laptop"
+  },
+  "RW-ajustes-sucursales-error-cel.dc.html": {
+   "x": 1520,
+   "y": 269566,
+   "w": 390,
+   "h": 844,
+   "title": "Ajustes · Sucursales · error al cargar · celular"
+  },
+  "RW-ajustes-sucursal-nueva.dc.html": {
+   "x": 2070,
+   "y": 269566,
+   "w": 1440,
+   "h": 1000,
+   "title": "Ajustes · Sucursales · nueva sucursal · laptop"
+  },
+  "RW-ajustes-sucursal-nueva-cel.dc.html": {
+   "x": 3590,
+   "y": 269566,
+   "w": 390,
+   "h": 844,
+   "title": "Ajustes · Sucursales · nueva sucursal · celular"
+  },
+  "RW-ajustes-sucursal-errores.dc.html": {
+   "x": 4140,
+   "y": 269566,
+   "w": 1440,
+   "h": 1000,
+   "title": "Ajustes · Sucursales · nueva · faltan datos · laptop"
+  },
+  "RW-ajustes-sucursal-errores-cel.dc.html": {
+   "x": 5660,
+   "y": 269566,
+   "w": 390,
+   "h": 844,
+   "title": "Ajustes · Sucursales · nueva · faltan datos · celular"
+  },
+  "RW-ajustes-sucursal-editar.dc.html": {
+   "x": 6210,
+   "y": 269566,
+   "w": 1440,
+   "h": 1000,
+   "title": "Ajustes · Sucursales · editar sucursal · laptop"
+  },
+  "RW-ajustes-sucursal-editar-cel.dc.html": {
+   "x": 7730,
+   "y": 269566,
+   "w": 390,
+   "h": 844,
+   "title": "Ajustes · Sucursales · editar sucursal · celular"
+  },
+  "RW-ajustes-sucursal-archivar.dc.html": {
+   "x": 0,
+   "y": 270766,
+   "w": 1440,
+   "h": 1000,
+   "title": "Ajustes · Sucursales · confirmar archivar · laptop"
+  },
+  "RW-ajustes-sucursal-archivar-cel.dc.html": {
+   "x": 1520,
+   "y": 270766,
+   "w": 390,
+   "h": 1400,
+   "title": "Ajustes · Sucursales · confirmar archivar · celular"
+  },
+  "RW-ajustes-sucursal-en-uso.dc.html": {
+   "x": 2070,
+   "y": 270766,
+   "w": 1440,
+   "h": 1000,
+   "title": "Ajustes · Sucursales · no se puede archivar · laptop"
+  },
+  "RW-ajustes-sucursal-en-uso-cel.dc.html": {
+   "x": 3590,
+   "y": 270766,
+   "w": 390,
+   "h": 844,
+   "title": "Ajustes · Sucursales · no se puede archivar · celular"
+  },
+  "RW-ajustes-sucursal-rechazo.dc.html": {
+   "x": 4140,
+   "y": 270766,
+   "w": 1440,
+   "h": 1000,
+   "title": "Ajustes · Sucursales · editar · valor no válido · laptop"
+  },
+  "RW-ajustes-sucursal-rechazo-cel.dc.html": {
+   "x": 5660,
+   "y": 270766,
+   "w": 390,
+   "h": 844,
+   "title": "Ajustes · Sucursales · editar · valor no válido · celular"
+  },
+  "RW-ajustes-sucursal-archivada.dc.html": {
+   "x": 6210,
+   "y": 270766,
+   "w": 1440,
+   "h": 1000,
+   "title": "Ajustes · Sucursales · editar una sucursal archivada · laptop"
+  },
+  "RW-ajustes-sucursal-archivada-cel.dc.html": {
+   "x": 7730,
+   "y": 270766,
+   "w": 390,
+   "h": 844,
+   "title": "Ajustes · Sucursales · editar una sucursal archivada · celular"
+  },
+  "RW-ajustes-reglas.dc.html": {
+   "x": 0,
+   "y": 272866,
+   "w": 1440,
+   "h": 1063,
+   "title": "Ajustes · Reglas del estudio · administradora · laptop"
+  },
+  "RW-ajustes-reglas-cel.dc.html": {
+   "x": 1520,
+   "y": 272866,
+   "w": 390,
+   "h": 2074,
+   "title": "Ajustes · Reglas del estudio · administradora · celular"
+  },
+  "RW-ajustes-reglas-errores.dc.html": {
+   "x": 2070,
+   "y": 272866,
+   "w": 1440,
+   "h": 1087,
+   "title": "Ajustes · Reglas del estudio · un dato fuera de rango · laptop"
+  },
+  "RW-ajustes-reglas-errores-cel.dc.html": {
+   "x": 3590,
+   "y": 272866,
+   "w": 390,
+   "h": 2098,
+   "title": "Ajustes · Reglas del estudio · un dato fuera de rango · celular"
+  },
+  "RW-ajustes-reglas-guardado.dc.html": {
+   "x": 4140,
+   "y": 272866,
+   "w": 1440,
+   "h": 1123,
+   "title": "Ajustes · Reglas del estudio · guardadas · laptop"
+  },
+  "RW-ajustes-reglas-guardado-cel.dc.html": {
+   "x": 5660,
+   "y": 272866,
+   "w": 390,
+   "h": 2143,
+   "title": "Ajustes · Reglas del estudio · guardadas · celular"
+  },
+  "RW-ajustes-reglas-conflicto.dc.html": {
+   "x": 6210,
+   "y": 272866,
+   "w": 1440,
+   "h": 1123,
+   "title": "Ajustes · Reglas del estudio · otra persona guardó · laptop"
+  },
+  "RW-ajustes-reglas-conflicto-cel.dc.html": {
+   "x": 7730,
+   "y": 272866,
+   "w": 390,
+   "h": 2182,
+   "title": "Ajustes · Reglas del estudio · otra persona guardó · celular"
+  },
+  "RW-ajustes-reglas-guardar-error.dc.html": {
+   "x": 0,
+   "y": 275248,
+   "w": 1440,
+   "h": 1117,
+   "title": "Ajustes · Reglas del estudio · error al guardar · laptop"
+  },
+  "RW-ajustes-reglas-guardar-error-cel.dc.html": {
+   "x": 1520,
+   "y": 275248,
+   "w": 390,
+   "h": 2147,
+   "title": "Ajustes · Reglas del estudio · error al guardar · celular"
+  },
+  "RW-ajustes-reglas-cargando.dc.html": {
+   "x": 2070,
+   "y": 275248,
+   "w": 1440,
+   "h": 1101,
+   "title": "Ajustes · Reglas del estudio · cargando · laptop"
+  },
+  "RW-ajustes-reglas-cargando-cel.dc.html": {
+   "x": 3590,
+   "y": 275248,
+   "w": 390,
+   "h": 1192,
+   "title": "Ajustes · Reglas del estudio · cargando · celular"
+  },
+  "RW-ajustes-reglas-error.dc.html": {
+   "x": 4140,
+   "y": 275248,
+   "w": 1440,
+   "h": 900,
+   "title": "Ajustes · Reglas del estudio · error al cargar · laptop"
+  },
+  "RW-ajustes-reglas-error-cel.dc.html": {
+   "x": 5660,
+   "y": 275248,
+   "w": 390,
+   "h": 844,
+   "title": "Ajustes · Reglas del estudio · error al cargar · celular"
+  },
+  "RW-ajustes-reglas-coordinadora.dc.html": {
+   "x": 6210,
+   "y": 275248,
+   "w": 1440,
+   "h": 900,
+   "title": "Ajustes · Reglas del estudio · coordinadora · solo lectura · laptop"
+  },
+  "RW-ajustes-reglas-coordinadora-cel.dc.html": {
+   "x": 7730,
+   "y": 275248,
+   "w": 390,
+   "h": 1360,
+   "title": "Ajustes · Reglas del estudio · coordinadora · solo lectura · celular"
+  },
+  "RW-ajustes-qr.dc.html": {
+   "x": 0,
+   "y": 278095,
+   "w": 1440,
+   "h": 900,
+   "title": "Ajustes · QR del estudio · QR vigente · laptop"
+  },
+  "RW-ajustes-qr-cel.dc.html": {
+   "x": 1520,
+   "y": 278095,
+   "w": 390,
+   "h": 844,
+   "title": "Ajustes · QR del estudio · QR vigente · celular"
+  },
+  "RW-ajustes-qr-cargando.dc.html": {
+   "x": 2070,
+   "y": 278095,
+   "w": 1440,
+   "h": 900,
+   "title": "Ajustes · QR del estudio · cargando · laptop"
+  },
+  "RW-ajustes-qr-cargando-cel.dc.html": {
+   "x": 3590,
+   "y": 278095,
+   "w": 390,
+   "h": 844,
+   "title": "Ajustes · QR del estudio · cargando · celular"
+  },
+  "RW-ajustes-qr-prueba.dc.html": {
+   "x": 4140,
+   "y": 278095,
+   "w": 1440,
+   "h": 900,
+   "title": "Ajustes · QR del estudio · todavía con el QR de prueba · laptop"
+  },
+  "RW-ajustes-qr-prueba-cel.dc.html": {
+   "x": 5660,
+   "y": 278095,
+   "w": 390,
+   "h": 844,
+   "title": "Ajustes · QR del estudio · todavía con el QR de prueba · celular"
+  },
+  "RW-ajustes-qr-subiendo.dc.html": {
+   "x": 6210,
+   "y": 278095,
+   "w": 1440,
+   "h": 900,
+   "title": "Ajustes · QR del estudio · subiendo · laptop"
+  },
+  "RW-ajustes-qr-subiendo-cel.dc.html": {
+   "x": 7730,
+   "y": 278095,
+   "w": 390,
+   "h": 844,
+   "title": "Ajustes · QR del estudio · subiendo · celular"
+  },
+  "RW-ajustes-qr-subido.dc.html": {
+   "x": 0,
+   "y": 279195,
+   "w": 1440,
+   "h": 900,
+   "title": "Ajustes · QR del estudio · QR nuevo subido · laptop"
+  },
+  "RW-ajustes-qr-subido-cel.dc.html": {
+   "x": 1520,
+   "y": 279195,
+   "w": 390,
+   "h": 855,
+   "title": "Ajustes · QR del estudio · QR nuevo subido · celular"
+  },
+  "RW-ajustes-qr-error.dc.html": {
+   "x": 2070,
+   "y": 279195,
+   "w": 1440,
+   "h": 900,
+   "title": "Ajustes · QR del estudio · archivo no válido · laptop"
+  },
+  "RW-ajustes-qr-error-cel.dc.html": {
+   "x": 3590,
+   "y": 279195,
+   "w": 390,
+   "h": 892,
+   "title": "Ajustes · QR del estudio · archivo no válido · celular"
+  },
+  "RW-ajustes-qr-grande.dc.html": {
+   "x": 4140,
+   "y": 279195,
+   "w": 1440,
+   "h": 900,
+   "title": "Ajustes · QR del estudio · imagen muy grande o fallo al subir · laptop"
+  },
+  "RW-ajustes-qr-grande-cel.dc.html": {
+   "x": 5660,
+   "y": 279195,
+   "w": 390,
+   "h": 873,
+   "title": "Ajustes · QR del estudio · imagen muy grande o fallo al subir · celular"
+  },
+  "RW-ajustes-qr-imagen-error.dc.html": {
+   "x": 6210,
+   "y": 279195,
+   "w": 1440,
+   "h": 900,
+   "title": "Ajustes · QR del estudio · la imagen no se pudo mostrar · laptop"
+  },
+  "RW-ajustes-qr-imagen-error-cel.dc.html": {
+   "x": 7730,
+   "y": 279195,
+   "w": 390,
+   "h": 844,
+   "title": "Ajustes · QR del estudio · la imagen no se pudo mostrar · celular"
+  },
+  "RW-ajustes-qr-carga-error.dc.html": {
+   "x": 0,
+   "y": 280295,
+   "w": 1440,
+   "h": 900,
+   "title": "Ajustes · QR del estudio · error al cargar · laptop"
+  },
+  "RW-ajustes-qr-carga-error-cel.dc.html": {
+   "x": 1520,
+   "y": 280295,
+   "w": 390,
+   "h": 844,
+   "title": "Ajustes · QR del estudio · error al cargar · celular"
+  },
+  "RW-informes.dc.html": {
+   "x": 0,
+   "y": 281895,
+   "w": 1440,
+   "h": 1840,
+   "title": "Informes · El mes · horario · laptop"
+  },
+  "RW-informes-cel.dc.html": {
+   "x": 1520,
+   "y": 281895,
+   "w": 390,
+   "h": 3000,
+   "title": "Informes · El mes · horario · celular"
+  },
+  "RW-informes-rec-clientas.dc.html": {
+   "x": 2070,
+   "y": 281895,
+   "w": 1440,
+   "h": 1640,
+   "title": "Informes · El mes · recomendaciones · Clientas · laptop"
+  },
+  "RW-informes-rec-clientas-cel.dc.html": {
+   "x": 3590,
+   "y": 281895,
+   "w": 390,
+   "h": 2502,
+   "title": "Informes · El mes · recomendaciones · Clientas · celular"
+  },
+  "RW-informes-rec-resueltas.dc.html": {
+   "x": 4140,
+   "y": 281895,
+   "w": 1440,
+   "h": 1620,
+   "title": "Informes · El mes · recomendaciones · Resueltas · laptop"
+  },
+  "RW-informes-rec-resueltas-cel.dc.html": {
+   "x": 5660,
+   "y": 281895,
+   "w": 390,
+   "h": 2482,
+   "title": "Informes · El mes · recomendaciones · Resueltas · celular"
+  },
+  "RW-informes-rec-grupo-vacio.dc.html": {
+   "x": 6210,
+   "y": 281895,
+   "w": 1440,
+   "h": 1420,
+   "title": "Informes · El mes · recomendaciones · grupo sin pendientes · laptop"
+  },
+  "RW-informes-rec-grupo-vacio-cel.dc.html": {
+   "x": 7730,
+   "y": 281895,
+   "w": 390,
+   "h": 2083,
+   "title": "Informes · El mes · recomendaciones · grupo sin pendientes · celular"
+  },
+  "RW-informes-rec-cargando.dc.html": {
+   "x": 0,
+   "y": 285095,
+   "w": 1440,
+   "h": 1565,
+   "title": "Informes · El mes · recomendaciones cargando · laptop"
+  },
+  "RW-informes-rec-cargando-cel.dc.html": {
+   "x": 1520,
+   "y": 285095,
+   "w": 390,
+   "h": 2497,
+   "title": "Informes · El mes · recomendaciones cargando · celular"
+  },
+  "RW-informes-rec-error.dc.html": {
+   "x": 2070,
+   "y": 285095,
+   "w": 1440,
+   "h": 1524,
+   "title": "Informes · El mes · recomendaciones con error · laptop"
+  },
+  "RW-informes-rec-error-cel.dc.html": {
+   "x": 3590,
+   "y": 285095,
+   "w": 390,
+   "h": 2187,
+   "title": "Informes · El mes · recomendaciones con error · celular"
+  },
+  "RW-informes-recalcular.dc.html": {
+   "x": 4140,
+   "y": 285095,
+   "w": 1440,
+   "h": 1840,
+   "title": "Informes · El mes · recalculando · laptop"
+  },
+  "RW-informes-recalcular-cel.dc.html": {
+   "x": 5660,
+   "y": 285095,
+   "w": 390,
+   "h": 3000,
+   "title": "Informes · El mes · recalculando · celular"
+  },
+  "RW-informes-recalcular-error.dc.html": {
+   "x": 6210,
+   "y": 285095,
+   "w": 1440,
+   "h": 1892,
+   "title": "Informes · El mes · error al recalcular · laptop"
+  },
+  "RW-informes-recalcular-error-cel.dc.html": {
+   "x": 7730,
+   "y": 285095,
+   "w": 390,
+   "h": 3071,
+   "title": "Informes · El mes · error al recalcular · celular"
+  },
+  "RW-informes-vacio.dc.html": {
+   "x": 0,
+   "y": 288366,
+   "w": 1440,
+   "h": 905,
+   "title": "Informes · El mes · mes sin clases ni recomendaciones · laptop"
+  },
+  "RW-informes-vacio-cel.dc.html": {
+   "x": 1520,
+   "y": 288366,
+   "w": 390,
+   "h": 1385,
+   "title": "Informes · El mes · mes sin clases ni recomendaciones · celular"
+  },
+  "RW-informes-cargando.dc.html": {
+   "x": 2070,
+   "y": 288366,
+   "w": 1440,
+   "h": 1055,
+   "title": "Informes · El mes · indicadores cargando · laptop"
+  },
+  "RW-informes-cargando-cel.dc.html": {
+   "x": 3590,
+   "y": 288366,
+   "w": 390,
+   "h": 1830,
+   "title": "Informes · El mes · indicadores cargando · celular"
+  },
+  "RW-informes-indicadores-error.dc.html": {
+   "x": 4140,
+   "y": 288366,
+   "w": 1440,
+   "h": 1144,
+   "title": "Informes · El mes · indicadores con error · laptop"
+  },
+  "RW-informes-indicadores-error-cel.dc.html": {
+   "x": 5660,
+   "y": 288366,
+   "w": 390,
+   "h": 1768,
+   "title": "Informes · El mes · indicadores con error · celular"
+  },
+  "RW-informes-informe-cargando.dc.html": {
+   "x": 6210,
+   "y": 288366,
+   "w": 1440,
+   "h": 1555,
+   "title": "Informes · El mes · informe del mes cargando · laptop"
+  },
+  "RW-informes-informe-cargando-cel.dc.html": {
+   "x": 7730,
+   "y": 288366,
+   "w": 390,
+   "h": 2471,
+   "title": "Informes · El mes · informe del mes cargando · celular"
+  },
+  "RW-informes-informe-error.dc.html": {
+   "x": 0,
+   "y": 291037,
+   "w": 1440,
+   "h": 1632,
+   "title": "Informes · El mes · informe del mes con error · laptop"
+  },
+  "RW-informes-informe-error-cel.dc.html": {
+   "x": 1520,
+   "y": 291037,
+   "w": 390,
+   "h": 2548,
+   "title": "Informes · El mes · informe del mes con error · celular"
+  },
+  "RW-informes-pregunta.dc.html": {
+   "x": 2070,
+   "y": 291037,
+   "w": 1440,
+   "h": 1896,
+   "title": "Informes · El mes · respuesta a una pregunta · laptop"
+  },
+  "RW-informes-pregunta-cel.dc.html": {
+   "x": 3590,
+   "y": 291037,
+   "w": 390,
+   "h": 3099,
+   "title": "Informes · El mes · respuesta a una pregunta · celular"
+  },
+  "RW-informes-pregunta-error.dc.html": {
+   "x": 4140,
+   "y": 291037,
+   "w": 1440,
+   "h": 1892,
+   "title": "Informes · El mes · pregunta que falló · laptop"
+  },
+  "RW-informes-pregunta-error-cel.dc.html": {
+   "x": 5660,
+   "y": 291037,
+   "w": 390,
+   "h": 3051,
+   "title": "Informes · El mes · pregunta que falló · celular"
+  },
+  "RW-informes-coordinadora.dc.html": {
+   "x": 6210,
+   "y": 291037,
+   "w": 1440,
+   "h": 1609,
+   "title": "Informes · El mes · coordinadora · solo lectura · laptop"
+  },
+  "RW-informes-coordinadora-cel.dc.html": {
+   "x": 7730,
+   "y": 291037,
+   "w": 390,
+   "h": 2528,
+   "title": "Informes · El mes · coordinadora · solo lectura · celular"
+  },
+  "RW-informes-coordinadora-sin-informe.dc.html": {
+   "x": 0,
+   "y": 294336,
+   "w": 1440,
+   "h": 1155,
+   "title": "Informes · El mes · coordinadora · sin informe del mes · laptop"
+  },
+  "RW-informes-coordinadora-sin-informe-cel.dc.html": {
+   "x": 1520,
+   "y": 294336,
+   "w": 390,
+   "h": 1833,
+   "title": "Informes · El mes · coordinadora · sin informe del mes · celular"
+  },
+  "RW-informes-dinero.dc.html": {
+   "x": 0,
+   "y": 296869,
+   "w": 1440,
+   "h": 2114,
+   "title": "Informes · Dinero · Reporte · laptop"
+  },
+  "RW-informes-dinero-cel.dc.html": {
+   "x": 1520,
+   "y": 296869,
+   "w": 390,
+   "h": 2744,
+   "title": "Informes · Dinero · Reporte · celular"
+  },
+  "RW-informes-dinero-sin-presupuesto.dc.html": {
+   "x": 2070,
+   "y": 296869,
+   "w": 1440,
+   "h": 2114,
+   "title": "Informes · Dinero · Reporte · mes sin presupuesto · laptop"
+  },
+  "RW-informes-dinero-sin-presupuesto-cel.dc.html": {
+   "x": 3590,
+   "y": 296869,
+   "w": 390,
+   "h": 2762,
+   "title": "Informes · Dinero · Reporte · mes sin presupuesto · celular"
+  },
+  "RW-informes-dinero-tres-meses.dc.html": {
+   "x": 4140,
+   "y": 296869,
+   "w": 1440,
+   "h": 1478,
+   "title": "Informes · Dinero · Reporte · últimos 3 meses · laptop"
+  },
+  "RW-informes-dinero-tres-meses-cel.dc.html": {
+   "x": 5660,
+   "y": 296869,
+   "w": 390,
+   "h": 2331,
+   "title": "Informes · Dinero · Reporte · últimos 3 meses · celular"
+  },
+  "RW-informes-dinero-fechas.dc.html": {
+   "x": 6210,
+   "y": 296869,
+   "w": 1440,
+   "h": 2251,
+   "title": "Informes · Dinero · Reporte · elegir fechas con fechas al revés · laptop"
+  },
+  "RW-informes-dinero-fechas-cel.dc.html": {
+   "x": 7730,
+   "y": 296869,
+   "w": 390,
+   "h": 2901,
+   "title": "Informes · Dinero · Reporte · elegir fechas con fechas al revés · celular"
+  },
+  "RW-informes-dinero-sucursal.dc.html": {
+   "x": 0,
+   "y": 299970,
+   "w": 1440,
+   "h": 2012,
+   "title": "Informes · Dinero · Reporte · una sucursal · laptop"
+  },
+  "RW-informes-dinero-sucursal-cel.dc.html": {
+   "x": 1520,
+   "y": 299970,
+   "w": 390,
+   "h": 2644,
+   "title": "Informes · Dinero · Reporte · una sucursal · celular"
+  },
+  "RW-informes-dinero-anuladas.dc.html": {
+   "x": 2070,
+   "y": 299970,
+   "w": 1440,
+   "h": 2221,
+   "title": "Informes · Dinero · Reporte · ventas anuladas · laptop"
+  },
+  "RW-informes-dinero-anuladas-cel.dc.html": {
+   "x": 3590,
+   "y": 299970,
+   "w": 390,
+   "h": 2867,
+   "title": "Informes · Dinero · Reporte · ventas anuladas · celular"
+  },
+  "RW-informes-dinero-vacio.dc.html": {
+   "x": 4140,
+   "y": 299970,
+   "w": 1440,
+   "h": 1783,
+   "title": "Informes · Dinero · Reporte · rango sin ingresos ni gastos · laptop"
+  },
+  "RW-informes-dinero-vacio-cel.dc.html": {
+   "x": 5660,
+   "y": 299970,
+   "w": 390,
+   "h": 2273,
+   "title": "Informes · Dinero · Reporte · rango sin ingresos ni gastos · celular"
+  },
+  "RW-informes-dinero-cargando.dc.html": {
+   "x": 6210,
+   "y": 299970,
+   "w": 1440,
+   "h": 1060,
+   "title": "Informes · Dinero · Reporte · cargando · laptop"
+  },
+  "RW-informes-dinero-cargando-cel.dc.html": {
+   "x": 7730,
+   "y": 299970,
+   "w": 390,
+   "h": 1466,
+   "title": "Informes · Dinero · Reporte · cargando · celular"
+  },
+  "RW-informes-dinero-error.dc.html": {
+   "x": 0,
+   "y": 303037,
+   "w": 1440,
+   "h": 900,
+   "title": "Informes · Dinero · Reporte · error al cargar · laptop"
+  },
+  "RW-informes-dinero-error-cel.dc.html": {
+   "x": 1520,
+   "y": 303037,
+   "w": 390,
+   "h": 1106,
+   "title": "Informes · Dinero · Reporte · error al cargar · celular"
+  },
+  "RW-informes-dinero-comparacion-error.dc.html": {
+   "x": 2070,
+   "y": 303037,
+   "w": 1440,
+   "h": 1747,
+   "title": "Informes · Dinero · Reporte · mes contra mes con error · laptop"
+  },
+  "RW-informes-dinero-comparacion-error-cel.dc.html": {
+   "x": 3590,
+   "y": 303037,
+   "w": 390,
+   "h": 2466,
+   "title": "Informes · Dinero · Reporte · mes contra mes con error · celular"
+  },
+  "RW-informes-dinero-devengado-error.dc.html": {
+   "x": 4140,
+   "y": 303037,
+   "w": 1440,
+   "h": 2211,
+   "title": "Informes · Dinero · Reporte · ingreso devengado con error · laptop"
+  },
+  "RW-informes-dinero-devengado-error-cel.dc.html": {
+   "x": 5660,
+   "y": 303037,
+   "w": 390,
+   "h": 2672,
+   "title": "Informes · Dinero · Reporte · ingreso devengado con error · celular"
+  },
+  "RW-informes-finanzas.dc.html": {
+   "x": 6210,
+   "y": 303037,
+   "w": 1440,
+   "h": 937,
+   "title": "Informes · Dinero · Finanzas · sin presupuesto · laptop"
+  },
+  "RW-informes-finanzas-cel.dc.html": {
+   "x": 7730,
+   "y": 303037,
+   "w": 390,
+   "h": 1357,
+   "title": "Informes · Dinero · Finanzas · sin presupuesto · celular"
+  },
+  "RW-informes-finanzas-presupuesto.dc.html": {
+   "x": 0,
+   "y": 305909,
+   "w": 1440,
+   "h": 1290,
+   "title": "Informes · Dinero · Finanzas · con presupuesto · laptop"
+  },
+  "RW-informes-finanzas-presupuesto-cel.dc.html": {
+   "x": 1520,
+   "y": 305909,
+   "w": 390,
+   "h": 1641,
+   "title": "Informes · Dinero · Finanzas · con presupuesto · celular"
+  },
+  "RW-informes-finanzas-presupuesto-error.dc.html": {
+   "x": 2070,
+   "y": 305909,
+   "w": 1440,
+   "h": 985,
+   "title": "Informes · Dinero · Finanzas · error al cargar el presupuesto · laptop"
+  },
+  "RW-informes-finanzas-presupuesto-error-cel.dc.html": {
+   "x": 3590,
+   "y": 305909,
+   "w": 390,
+   "h": 1405,
+   "title": "Informes · Dinero · Finanzas · error al cargar el presupuesto · celular"
+  },
+  "RW-informes-finanzas-cargando.dc.html": {
+   "x": 4140,
+   "y": 305909,
+   "w": 1440,
+   "h": 900,
+   "title": "Informes · Dinero · Finanzas · cargando · laptop"
+  },
+  "RW-informes-finanzas-cargando-cel.dc.html": {
+   "x": 5660,
+   "y": 305909,
+   "w": 390,
+   "h": 844,
+   "title": "Informes · Dinero · Finanzas · cargando · celular"
+  },
+  "RW-informes-finanzas-error.dc.html": {
+   "x": 6210,
+   "y": 305909,
+   "w": 1440,
+   "h": 900,
+   "title": "Informes · Dinero · Finanzas · error al cargar · laptop"
+  },
+  "RW-informes-finanzas-error-cel.dc.html": {
+   "x": 7730,
+   "y": 305909,
+   "w": 390,
+   "h": 844,
+   "title": "Informes · Dinero · Finanzas · error al cargar · celular"
+  },
+  "RW-informes-simulador.dc.html": {
+   "x": 0,
+   "y": 308250,
+   "w": 1440,
+   "h": 1510,
+   "title": "Informes · Simulador · supuestos y resultado · laptop"
+  },
+  "RW-informes-simulador-cel.dc.html": {
+   "x": 1520,
+   "y": 308250,
+   "w": 390,
+   "h": 2571,
+   "title": "Informes · Simulador · supuestos y resultado · celular"
+  },
+  "RW-informes-simulador-error.dc.html": {
+   "x": 2070,
+   "y": 308250,
+   "w": 1440,
+   "h": 900,
+   "title": "Informes · Simulador · número no válido · laptop"
+  },
+  "RW-informes-simulador-error-cel.dc.html": {
+   "x": 3590,
+   "y": 308250,
+   "w": 390,
+   "h": 1241,
+   "title": "Informes · Simulador · número no válido · celular"
+  },
+  "RW-informes-simulador-sin-permiso.dc.html": {
+   "x": 4140,
+   "y": 308250,
+   "w": 1440,
+   "h": 900,
+   "title": "Informes · Simulador · sin permiso · laptop"
+  },
+  "RW-informes-simulador-sin-permiso-cel.dc.html": {
+   "x": 5660,
+   "y": 308250,
+   "w": 390,
+   "h": 844,
+   "title": "Informes · Simulador · sin permiso · celular"
   }
  },
  "order": [
-  "RW-informes.dc.html",
-  "RW-informes-dinero.dc.html",
-  "RW-informes-finanzas.dc.html",
-  "RW-informes-simulador.dc.html",
-  "RW-informes-rec-clientas.dc.html",
-  "RW-informes-rec-resueltas.dc.html",
-  "RW-informes-vacio.dc.html",
-  "RW-informes-dinero-fechas.dc.html",
-  "RW-informes-dinero-sucursal.dc.html",
-  "RW-informes-simulador-error.dc.html",
-  "RW-informes-420.dc.html",
-  "RW-informes-dinero-420.dc.html",
-  "RW-informes-simulador-420.dc.html",
-  "RW-ajustes-tipos.dc.html",
-  "RW-ajustes-planes.dc.html",
-  "RW-ajustes-sucursales.dc.html",
-  "RW-ajustes-reglas.dc.html",
-  "RW-ajustes-qr.dc.html",
-  "RW-ajustes-tipo-nuevo.dc.html",
-  "RW-ajustes-tipo-editar.dc.html",
-  "RW-ajustes-tipo-archivar.dc.html",
-  "RW-ajustes-plan-nuevo.dc.html",
-  "RW-ajustes-plan-editar.dc.html",
-  "RW-ajustes-plan-ocultar.dc.html",
-  "RW-ajustes-sucursal-nueva.dc.html",
-  "RW-ajustes-sucursal-editar.dc.html",
-  "RW-ajustes-sucursal-archivar.dc.html",
-  "RW-ajustes-tipo-errores.dc.html",
-  "RW-ajustes-tipo-en-uso.dc.html",
-  "RW-ajustes-plan-oculto.dc.html",
-  "RW-ajustes-tipos-vacio.dc.html",
-  "RW-ajustes-reglas-errores.dc.html",
-  "RW-ajustes-reglas-guardado.dc.html",
-  "RW-ajustes-reglas-conflicto.dc.html",
-  "RW-ajustes-qr-subiendo.dc.html",
-  "RW-ajustes-qr-subido.dc.html",
-  "RW-ajustes-qr-error.dc.html",
-  "RW-ajustes-tipos-420.dc.html",
-  "RW-ajustes-planes-420.dc.html",
-  "RW-ajustes-sucursales-420.dc.html",
-  "RW-ajustes-reglas-420.dc.html",
-  "RW-ajustes-qr-420.dc.html",
-  "RW-ajustes-tipo-editar-420.dc.html",
   "RW-acceso-login.dc.html",
   "RW-acceso-login-cel.dc.html",
   "RW-acceso-login-errores.dc.html",
@@ -8195,7 +9083,183 @@
   "RW-clientas-revisar-congelamiento-rechazo.dc.html",
   "RW-clientas-revisar-congelamiento-rechazo-cel.dc.html",
   "RW-clientas-rechazar-congelamiento.dc.html",
-  "RW-clientas-rechazar-congelamiento-cel.dc.html"
+  "RW-clientas-rechazar-congelamiento-cel.dc.html",
+  "RW-ajustes-tipos.dc.html",
+  "RW-ajustes-tipos-cel.dc.html",
+  "RW-ajustes-tipos-todos.dc.html",
+  "RW-ajustes-tipos-todos-cel.dc.html",
+  "RW-ajustes-tipos-vacio.dc.html",
+  "RW-ajustes-tipos-vacio-cel.dc.html",
+  "RW-ajustes-tipos-cargando.dc.html",
+  "RW-ajustes-tipos-cargando-cel.dc.html",
+  "RW-ajustes-tipos-error.dc.html",
+  "RW-ajustes-tipos-error-cel.dc.html",
+  "RW-ajustes-tipo-nuevo.dc.html",
+  "RW-ajustes-tipo-nuevo-cel.dc.html",
+  "RW-ajustes-tipo-errores.dc.html",
+  "RW-ajustes-tipo-errores-cel.dc.html",
+  "RW-ajustes-tipo-rechazo.dc.html",
+  "RW-ajustes-tipo-rechazo-cel.dc.html",
+  "RW-ajustes-tipo-invalido.dc.html",
+  "RW-ajustes-tipo-invalido-cel.dc.html",
+  "RW-ajustes-tipo-editar.dc.html",
+  "RW-ajustes-tipo-editar-cel.dc.html",
+  "RW-ajustes-tipo-archivar.dc.html",
+  "RW-ajustes-tipo-archivar-cel.dc.html",
+  "RW-ajustes-tipo-en-uso.dc.html",
+  "RW-ajustes-tipo-en-uso-cel.dc.html",
+  "RW-ajustes-tipo-archivado.dc.html",
+  "RW-ajustes-tipo-archivado-cel.dc.html",
+  "RW-ajustes-planes.dc.html",
+  "RW-ajustes-planes-cel.dc.html",
+  "RW-ajustes-planes-vacio.dc.html",
+  "RW-ajustes-planes-vacio-cel.dc.html",
+  "RW-ajustes-planes-cargando.dc.html",
+  "RW-ajustes-planes-cargando-cel.dc.html",
+  "RW-ajustes-planes-error.dc.html",
+  "RW-ajustes-planes-error-cel.dc.html",
+  "RW-ajustes-plan-nuevo.dc.html",
+  "RW-ajustes-plan-nuevo-cel.dc.html",
+  "RW-ajustes-plan-errores.dc.html",
+  "RW-ajustes-plan-errores-cel.dc.html",
+  "RW-ajustes-plan-rechazo.dc.html",
+  "RW-ajustes-plan-rechazo-cel.dc.html",
+  "RW-ajustes-plan-editar.dc.html",
+  "RW-ajustes-plan-editar-cel.dc.html",
+  "RW-ajustes-plan-ocultar.dc.html",
+  "RW-ajustes-plan-ocultar-cel.dc.html",
+  "RW-ajustes-plan-oculto.dc.html",
+  "RW-ajustes-plan-oculto-cel.dc.html",
+  "RW-ajustes-sucursales.dc.html",
+  "RW-ajustes-sucursales-cel.dc.html",
+  "RW-ajustes-sucursales-todas.dc.html",
+  "RW-ajustes-sucursales-todas-cel.dc.html",
+  "RW-ajustes-sucursales-vacio.dc.html",
+  "RW-ajustes-sucursales-vacio-cel.dc.html",
+  "RW-ajustes-sucursales-cargando.dc.html",
+  "RW-ajustes-sucursales-cargando-cel.dc.html",
+  "RW-ajustes-sucursales-error.dc.html",
+  "RW-ajustes-sucursales-error-cel.dc.html",
+  "RW-ajustes-sucursal-nueva.dc.html",
+  "RW-ajustes-sucursal-nueva-cel.dc.html",
+  "RW-ajustes-sucursal-errores.dc.html",
+  "RW-ajustes-sucursal-errores-cel.dc.html",
+  "RW-ajustes-sucursal-editar.dc.html",
+  "RW-ajustes-sucursal-editar-cel.dc.html",
+  "RW-ajustes-sucursal-archivar.dc.html",
+  "RW-ajustes-sucursal-archivar-cel.dc.html",
+  "RW-ajustes-sucursal-en-uso.dc.html",
+  "RW-ajustes-sucursal-en-uso-cel.dc.html",
+  "RW-ajustes-sucursal-rechazo.dc.html",
+  "RW-ajustes-sucursal-rechazo-cel.dc.html",
+  "RW-ajustes-sucursal-archivada.dc.html",
+  "RW-ajustes-sucursal-archivada-cel.dc.html",
+  "RW-ajustes-reglas.dc.html",
+  "RW-ajustes-reglas-cel.dc.html",
+  "RW-ajustes-reglas-errores.dc.html",
+  "RW-ajustes-reglas-errores-cel.dc.html",
+  "RW-ajustes-reglas-guardado.dc.html",
+  "RW-ajustes-reglas-guardado-cel.dc.html",
+  "RW-ajustes-reglas-conflicto.dc.html",
+  "RW-ajustes-reglas-conflicto-cel.dc.html",
+  "RW-ajustes-reglas-guardar-error.dc.html",
+  "RW-ajustes-reglas-guardar-error-cel.dc.html",
+  "RW-ajustes-reglas-cargando.dc.html",
+  "RW-ajustes-reglas-cargando-cel.dc.html",
+  "RW-ajustes-reglas-error.dc.html",
+  "RW-ajustes-reglas-error-cel.dc.html",
+  "RW-ajustes-reglas-coordinadora.dc.html",
+  "RW-ajustes-reglas-coordinadora-cel.dc.html",
+  "RW-ajustes-qr.dc.html",
+  "RW-ajustes-qr-cel.dc.html",
+  "RW-ajustes-qr-cargando.dc.html",
+  "RW-ajustes-qr-cargando-cel.dc.html",
+  "RW-ajustes-qr-prueba.dc.html",
+  "RW-ajustes-qr-prueba-cel.dc.html",
+  "RW-ajustes-qr-subiendo.dc.html",
+  "RW-ajustes-qr-subiendo-cel.dc.html",
+  "RW-ajustes-qr-subido.dc.html",
+  "RW-ajustes-qr-subido-cel.dc.html",
+  "RW-ajustes-qr-error.dc.html",
+  "RW-ajustes-qr-error-cel.dc.html",
+  "RW-ajustes-qr-grande.dc.html",
+  "RW-ajustes-qr-grande-cel.dc.html",
+  "RW-ajustes-qr-imagen-error.dc.html",
+  "RW-ajustes-qr-imagen-error-cel.dc.html",
+  "RW-ajustes-qr-carga-error.dc.html",
+  "RW-ajustes-qr-carga-error-cel.dc.html",
+  "RW-informes.dc.html",
+  "RW-informes-cel.dc.html",
+  "RW-informes-rec-clientas.dc.html",
+  "RW-informes-rec-clientas-cel.dc.html",
+  "RW-informes-rec-resueltas.dc.html",
+  "RW-informes-rec-resueltas-cel.dc.html",
+  "RW-informes-rec-grupo-vacio.dc.html",
+  "RW-informes-rec-grupo-vacio-cel.dc.html",
+  "RW-informes-rec-cargando.dc.html",
+  "RW-informes-rec-cargando-cel.dc.html",
+  "RW-informes-rec-error.dc.html",
+  "RW-informes-rec-error-cel.dc.html",
+  "RW-informes-recalcular.dc.html",
+  "RW-informes-recalcular-cel.dc.html",
+  "RW-informes-recalcular-error.dc.html",
+  "RW-informes-recalcular-error-cel.dc.html",
+  "RW-informes-vacio.dc.html",
+  "RW-informes-vacio-cel.dc.html",
+  "RW-informes-cargando.dc.html",
+  "RW-informes-cargando-cel.dc.html",
+  "RW-informes-indicadores-error.dc.html",
+  "RW-informes-indicadores-error-cel.dc.html",
+  "RW-informes-informe-cargando.dc.html",
+  "RW-informes-informe-cargando-cel.dc.html",
+  "RW-informes-informe-error.dc.html",
+  "RW-informes-informe-error-cel.dc.html",
+  "RW-informes-pregunta.dc.html",
+  "RW-informes-pregunta-cel.dc.html",
+  "RW-informes-pregunta-error.dc.html",
+  "RW-informes-pregunta-error-cel.dc.html",
+  "RW-informes-coordinadora.dc.html",
+  "RW-informes-coordinadora-cel.dc.html",
+  "RW-informes-coordinadora-sin-informe.dc.html",
+  "RW-informes-coordinadora-sin-informe-cel.dc.html",
+  "RW-informes-dinero.dc.html",
+  "RW-informes-dinero-cel.dc.html",
+  "RW-informes-dinero-sin-presupuesto.dc.html",
+  "RW-informes-dinero-sin-presupuesto-cel.dc.html",
+  "RW-informes-dinero-tres-meses.dc.html",
+  "RW-informes-dinero-tres-meses-cel.dc.html",
+  "RW-informes-dinero-fechas.dc.html",
+  "RW-informes-dinero-fechas-cel.dc.html",
+  "RW-informes-dinero-sucursal.dc.html",
+  "RW-informes-dinero-sucursal-cel.dc.html",
+  "RW-informes-dinero-anuladas.dc.html",
+  "RW-informes-dinero-anuladas-cel.dc.html",
+  "RW-informes-dinero-vacio.dc.html",
+  "RW-informes-dinero-vacio-cel.dc.html",
+  "RW-informes-dinero-cargando.dc.html",
+  "RW-informes-dinero-cargando-cel.dc.html",
+  "RW-informes-dinero-error.dc.html",
+  "RW-informes-dinero-error-cel.dc.html",
+  "RW-informes-dinero-comparacion-error.dc.html",
+  "RW-informes-dinero-comparacion-error-cel.dc.html",
+  "RW-informes-dinero-devengado-error.dc.html",
+  "RW-informes-dinero-devengado-error-cel.dc.html",
+  "RW-informes-finanzas.dc.html",
+  "RW-informes-finanzas-cel.dc.html",
+  "RW-informes-finanzas-presupuesto.dc.html",
+  "RW-informes-finanzas-presupuesto-cel.dc.html",
+  "RW-informes-finanzas-presupuesto-error.dc.html",
+  "RW-informes-finanzas-presupuesto-error-cel.dc.html",
+  "RW-informes-finanzas-cargando.dc.html",
+  "RW-informes-finanzas-cargando-cel.dc.html",
+  "RW-informes-finanzas-error.dc.html",
+  "RW-informes-finanzas-error-cel.dc.html",
+  "RW-informes-simulador.dc.html",
+  "RW-informes-simulador-cel.dc.html",
+  "RW-informes-simulador-error.dc.html",
+  "RW-informes-simulador-error-cel.dc.html",
+  "RW-informes-simulador-sin-permiso.dc.html",
+  "RW-informes-simulador-sin-permiso-cel.dc.html"
  ],
  "notes": {
   "s_acceso": {
@@ -8405,6 +9469,62 @@
    "x": 0,
    "y": 253875,
    "text": "Rediseño · Clientas · congelamientos",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "rediseno-17-ajustes-tipos-de-clase": {
+   "x": 0,
+   "y": 257675,
+   "text": "Rediseño · Ajustes · Tipos de clase",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "rediseno-17-ajustes-planes": {
+   "x": 0,
+   "y": 263275,
+   "text": "Rediseño · Ajustes · Planes",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "rediseno-17-ajustes-sucursales": {
+   "x": 0,
+   "y": 268186,
+   "text": "Rediseño · Ajustes · Sucursales",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "rediseno-17-ajustes-reglas-del-estudio": {
+   "x": 0,
+   "y": 272586,
+   "text": "Rediseño · Ajustes · Reglas del estudio",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "rediseno-17-ajustes-qr-del-estudio": {
+   "x": 0,
+   "y": 277815,
+   "text": "Rediseño · Ajustes · QR del estudio",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "rediseno-17-informes-el-mes": {
+   "x": 0,
+   "y": 281615,
+   "text": "Rediseño · Informes · El mes",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "rediseno-17-informes-dinero": {
+   "x": 0,
+   "y": 296589,
+   "text": "Rediseño · Informes · Dinero",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "rediseno-17-informes-simulador": {
+   "x": 0,
+   "y": 307970,
+   "text": "Rediseño · Informes · Simulador",
    "kind": "title1",
    "maxW": 9000
   }

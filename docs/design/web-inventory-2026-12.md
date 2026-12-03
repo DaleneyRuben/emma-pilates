@@ -133,3 +133,16 @@ Observación sin fila propia: el selector de sucursal también le muestra «Gest
 ## 4. Resumen
 
 El código de la web tiene 34 páginas con dirección: 4 de acceso, 2 páginas de marco y 28 páginas del menú en 9 secciones. Doce son solo de la Administradora: las 5 de Dinero y 7 de Promociones, Informes y Ajustes. La Coordinadora abre las otras 16. Comparando el código con los 283 tableros y las 282 filas del inventario aparecen **67 estados sin diseño**: Horario 15, Dinero 15, Clientas 10, Estudio 8, Promociones 7, Ajustes 4, Acceso y marco 3, Informes 3, Inicio 2, Comentarios 0. Son sobre todo rechazos del servidor que no estaban listados, errores de validación que faltaban, vistas de 420 px que cambian (menú de cuenta, cajón de la Coordinadora, visor de comprobantes, formularios de sueldo apilados bajo 480 px) y lo nuevo de Sueldos · Personal del 28 de noviembre. Además, **6 tableros** ya no se pueden ver (4 de cortesía y acceso de prueba, 2 de Sueldos · Por aprobar) y **2 textos** de Sueldos se quitaron. Otros 8 tableros de Clientas y 5 de Sueldos siguen siendo posibles, pero hay que redibujarlos. Ninguna fila numerada del inventario quedó obsoleta. Igual que en noviembre, todo sale de leer el código, sin abrir la web; los textos se compararon con los títulos de los tableros y con las filas, no con el contenido de los HTML.
+
+## 5. Errores del código que encontró el rediseño
+
+Al dibujar los lotes 11 a 17 aparecieron estos errores en `apps/admin-web`. Los tableros muestran lo que debería pasar; el código hay que corregirlo cuando se programe la web nueva. La dueña pidió dejarlos anotados.
+
+- **Mensajes de límite en inglés.** Estos campos ponen un largo máximo con `.max(n)` de zod sin mensaje propio, y no hay un mapa de errores en español. Si se pasa el límite, el campo muestra el texto en inglés de zod («String must contain at most 80 character(s)»):
+  - «Nueva campaña», nombre de más de 80 (`campaigns/campaign-form.ts:6`);
+  - «Editar categorías» de Gastos, nombre de más de 60 (`back-office/expenses/category-adder.tsx:21`);
+  - tipo de clase: nombre de más de 80, descripción de más de 280 y equipo necesario de más de 160 (`catalog/class-types/class-type-panel.tsx:31-37`);
+  - plan: nombre de más de 80 (`catalog/plans/plan-panel.tsx:38`);
+  - sucursal: nombre de más de 80 y dirección de más de 160 (`catalog/branches/branch-panel.tsx:29-30`).
+  Los tableros dibujan el mensaje esperado, por ejemplo «Escribe hasta 160 caracteres.».
+- **La Coordinadora ve «Gestionar sucursales».** El selector de sucursal de la barra superior siempre muestra ese enlace (`shell/branch/branch-selector.tsx:123-129`). Ajustes › Sucursales es solo de la Administradora, así que la Coordinadora llega a la página «sin acceso». El enlace debe salir solo para la Administradora.
