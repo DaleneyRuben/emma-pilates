@@ -175,7 +175,8 @@ export function AdministratorHomeScreen({
         <View style={styles.grid}>
           <HomeTile
             figure={formatMoney(toPay?.totalCentavos ?? 0)}
-            icon="card"
+            // Board E-D01 (audit E19): the bill, the padlock and the wrench.
+            icon="money"
             label="Sueldos"
             onPress={() => navigation.navigate("Salaries")}
             pill={counted(toPay?.count ?? 0, `${toPay?.count ?? 0} por pagar`)}
@@ -183,7 +184,7 @@ export function AdministratorHomeScreen({
           />
           <HomeTile
             figure={formatMoney(cash?.expectedCentavos ?? 0)}
-            icon="credit"
+            icon="lock"
             label="Caja de hoy"
             onPress={() => navigation.navigate("CashClose")}
             pill={cash?.open === true ? "Sin cerrar" : allClearPill}
@@ -193,7 +194,7 @@ export function AdministratorHomeScreen({
         <View style={styles.grid}>
           <HomeTile
             figure={String(faultCount)}
-            icon="alert"
+            icon="tool"
             label="Fallas de equipos"
             large
             onPress={() =>

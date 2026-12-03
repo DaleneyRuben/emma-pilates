@@ -230,6 +230,25 @@ export const glyphShapes = {
   share: (
     <Path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13" />
   ),
+  // Kit `money` (audit E17, E19): the bill of Historial de pagos and Sueldos.
+  money: (
+    <>
+      <Rect height={11} rx={2.5} width={18} x={3} y={6.5} />
+      <Circle cx={12} cy={12} r={2.5} />
+      <Path d="M6.5 9.5v5M17.5 9.5v5" />
+    </>
+  ),
+  // Kit `qr` (audit E18): «Tu QR de cobro».
+  qr: (
+    <>
+      <Rect height={6} rx={1} width={6} x={4} y={4} />
+      <Rect height={6} rx={1} width={6} x={14} y={4} />
+      <Rect height={6} rx={1} width={6} x={4} y={14} />
+      <Path d="M14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5zM20 14v.5M14 20v-.5" />
+    </>
+  ),
+  // Kit `tool` (audit E19): Fallas de equipos.
+  tool: <Path d="M14.5 6a4 4 0 0 0-5 5L4 16.5 7.5 20l5.5-5.5a4 4 0 0 0 5-5L15.5 12 12 8.5z" />,
   // Kit `search` (board C01b9's country search, audit row 27).
   search: (
     <>

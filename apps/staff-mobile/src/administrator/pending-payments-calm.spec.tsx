@@ -57,5 +57,15 @@ describe("Pagos pendientes, one line a day (FIX-083, Ronda 2 pick A)", () => {
 
     expect(screen.queryByTestId("icon-row-disc")).toBeNull();
     expect(screen.getByRole("button", { name: "Facturas por subir, Al día" })).toBeOnTheScreen();
+    // Board E-D01 (audit E19): Sueldos the bill, Caja de hoy the padlock, Fallas the wrench.
+    for (const [tile, glyph] of [
+      ["administrator-home-salaries", "glyph-money"],
+      ["cash-close-entry", "glyph-lock"],
+    ]) {
+      expect(
+        within(screen.getByTestId(tile!)).getByTestId(glyph!, { includeHiddenElements: true }),
+      ).toBeOnTheScreen();
+    }
+    expect(screen.getByTestId("glyph-tool", { includeHiddenElements: true })).toBeOnTheScreen();
   });
 });
