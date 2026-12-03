@@ -28,6 +28,7 @@ import { randomUUID } from "expo-crypto";
 import { useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
+import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { usePaymentStanding } from "../payments/payment-standing";
 import { useResendReceipt } from "../payments/use-resend-receipt";
@@ -83,6 +84,8 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
   // 03T: beside Reservar's list the class has no header of its own, and the
   // panel keeps its own 24 pt padding and footer.
   const inPanel = useInSessionPanel();
+  // Audit (rule 1): «‹ Reservar» or «‹ Mis reservas», by where the class opened from.
+  const backLabel = useBackLabel();
   const screenProps = inPanel
     ? { edges: [] as const, style: [styles.screen, styles.panelScreen] }
     : { style: styles.screen };
@@ -90,9 +93,20 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
   // Until the class is known the header says «Clase»; then C4 A's block names
   // it, so the header is only the arrow (FIX-089: never the screen before).
   const header = inPanel ? null : session.data?.status === 200 ? (
-    <ScreenHeader fullBleed inset onBack={() => navigation.goBack()} testID="screen-top-bar" />
+    <ScreenHeader
+      backLabel={backLabel}
+      fullBleed
+      inset
+      onBack={() => navigation.goBack()}
+      testID="screen-top-bar"
+    />
   ) : (
-    <ScreenTopBar fullBleed onBack={() => navigation.goBack()} title="Clase" />
+    <ScreenTopBar
+      backLabel={backLabel}
+      fullBleed
+      onBack={() => navigation.goBack()}
+      title="Clase"
+    />
   );
 
   if (session.isPending) {

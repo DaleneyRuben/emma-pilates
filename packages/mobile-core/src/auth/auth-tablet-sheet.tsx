@@ -42,7 +42,7 @@ export function TabletAuthScreen({
   /** A notice above the fields: the form scrolls to its top when it appears (E2). */
   revealTopOn?: string | null;
   title?: string;
-  topBar?: { onBack: () => void; title: string };
+  topBar?: { backLabel?: string; onBack: () => void; title: string };
 }>) {
   const bottom = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   const heading = topBar?.title ?? title;
@@ -55,17 +55,25 @@ export function TabletAuthScreen({
       >
         <View style={styles.hero} testID="tablet-auth-hero">
           {topBar === undefined ? null : (
+            // Audit (rule 1): on a tablet too the back control names where it goes, «‹ Iniciar sesión».
             <Pressable
-              accessibilityLabel="Volver"
+              accessibilityLabel={
+                topBar.backLabel === undefined ? "Volver" : `Volver a ${topBar.backLabel}`
+              }
               accessibilityRole="button"
               hitSlop={spacing.xs}
               onPress={topBar.onBack}
               style={({ pressed }) => [styles.back, pressed && styles.pressed]}
               testID="back-bar"
             >
-              <LineIcon color={colors.text} size={22} strokeWidth={1.7}>
-                <Polyline points="15,5 8,12 15,19" />
-              </LineIcon>
+              <View style={styles.backDisc}>
+                <LineIcon color={colors.text} size={22} strokeWidth={1.7}>
+                  <Polyline points="15,5 8,12 15,19" />
+                </LineIcon>
+              </View>
+              {topBar.backLabel === undefined ? null : (
+                <Text variant="compacto-600">{topBar.backLabel}</Text>
+              )}
             </Pressable>
           )}
           <Image
@@ -111,13 +119,19 @@ const styles = StyleSheet.create({
   actions: { gap: spacing.md },
   back: {
     alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.sm,
+    left: tabletPageMargin,
+    minHeight: 44,
+    position: "absolute",
+    top: spacing.lg,
+  },
+  backDisc: {
+    alignItems: "center",
     backgroundColor: colors.card,
     borderRadius: 22,
     height: 44,
     justifyContent: "center",
-    left: tabletPageMargin,
-    position: "absolute",
-    top: spacing.lg,
     width: 44,
   },
   content: { flexGrow: 1 },

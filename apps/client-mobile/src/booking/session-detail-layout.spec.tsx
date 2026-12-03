@@ -66,6 +66,8 @@ describe("Client Session detail layout", () => {
     const { screen } = await openDetail({}, 25);
 
     expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeEnabled();
+    // Audit (rule 1): opened from Reservar, the back control names it.
+    expect(screen.getByRole("button", { name: "Volver a Reservar" })).toBeOnTheScreen();
     expect(screen.getByText("Usarás 1 de tus 25 clases.")).toBeOnTheScreen();
     const footer = within(screen.getByTestId("session-footer"));
     // Redesign C04 (rule 27): the action ends the content, inside the scroll, not a white panel.

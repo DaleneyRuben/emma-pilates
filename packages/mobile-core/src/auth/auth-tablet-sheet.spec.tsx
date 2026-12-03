@@ -33,7 +33,9 @@ describe("pre-session pages on a tablet", () => {
     expect(screen.getByLabelText("Emma Pilates Studio")).toHaveStyle({ width: 300 });
     expect(screen.getByTestId("authentication-panel")).toHaveStyle({ maxWidth: 560 });
     expect(screen.getByRole("header", { name: "Recuperar contraseña" })).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: /^Volver/ })).toBeOnTheScreen();
+    // Audit (rule 1): on a tablet too the back control says «Iniciar sesión».
+    expect(screen.getByRole("button", { name: "Volver a Iniciar sesión" })).toBeOnTheScreen();
+    expect(screen.getByText("Iniciar sesión")).toBeOnTheScreen();
   });
 
   it("keeps the phone layout on a phone", async () => {
