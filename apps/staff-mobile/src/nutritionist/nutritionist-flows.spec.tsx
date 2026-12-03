@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { Dimensions } from "react-native";
 
 import { jsonResponse, routeFetcher } from "../test-support";
 import {
@@ -147,6 +148,38 @@ describe("Nutritionist agenda and availability", () => {
     expect(screen.getByText("Lun")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: /^Volver/ })).toBeNull();
     expect(screen.getAllByRole("button", { name: "Nuevo horario" })).toHaveLength(1);
+  });
+
+  // Redesign N05T, N07T (decision 7): on a tablet the chosen block's form
+  // stands beside the list, and «Nuevo horario» opens an empty one there.
+  it("puts the chosen block's form beside the list on a tablet", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
+    const fetcher = routeFetcher(
+      routes({
+        "/api/v1/nutritionist/availability-blocks": () =>
+          jsonResponse([block(), block({ id: "block-thursday", weekday: 4 })]),
+      }),
+    );
+    const screen = await openAvailability(fetcher);
+
+    await waitFor(() => expect(screen.getByTestId("availability-split")).toBeOnTheScreen());
+    expect(screen.getByRole("button", { name: "Editar horario Lunes, 9:00 – 13:00" })).toHaveProp(
+      "accessibilityState",
+      { selected: true },
+    );
+    const panel = within(screen.getByTestId("availability-form-panel"));
+    expect(panel.getByRole("header", { name: "Editar horario" })).toBeOnTheScreen();
+    expect(panel.queryByRole("button", { name: /^Volver/ })).toBeNull();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Nuevo horario" }));
+    expect(
+      within(screen.getByTestId("availability-form-panel")).getByRole("header", {
+        name: "Nuevo horario",
+      }),
+    ).toBeOnTheScreen();
+    jest.restoreAllMocks();
   });
 
   it("shows the empty availability state", async () => {
