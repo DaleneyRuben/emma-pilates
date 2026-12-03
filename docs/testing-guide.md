@@ -13456,7 +13456,9 @@ A. **Launch without a server (rows 35–36).** Signed in, stop the API (or make 
    accept and never answer) and reopen the app: after at most 15 s it says «No
    pudimos conectarnos. Revisa tu conexión e inténtalo de nuevo.» with
    «Reintentar», never the logo forever, a blank screen or Login. Start the API
-   and tap «Reintentar»: the app opens signed in.
+   and tap «Reintentar»: the app shows «Conectando con el estudio» while it
+   waits, then opens signed in. A server that answers with an error (a 500) is
+   not «can't connect»: the app lands on Login.
 B. **Client class detail (rows 1, 2, 8, 9, 11).** «Reservar» ends the content;
    the back control says «‹ Reservar» or «‹ Mis reservas»; «Cancelas gratis
    hasta» keeps its hour and the day label grows on Android; the trainer is her
@@ -13491,7 +13493,11 @@ F. **Staff tablets, list and detail (E1).** On the iPad and the Android tablet,
    column with a rosa 200 hairline and the first item's detail beside it, with
    no back control; tapping another item changes the detail in place and fills
    its row rosa profundo. Confirming, rejecting, resolving or paying from the
-   panel behaves as on a phone.
+   panel keeps that item and its confirmation in the panel (the next item never
+   slides under the finger): «Clase cancelada» stays until its back control, a
+   decided payment shows its notice on «Pagos pendientes» instead of going to
+   «Hoy», and a fault or salary closes the panel with its notice on the list.
+   Horario keeps both columns while another day loads.
 G. **Staff details (E2–E33).** A client with no phone says «Sin teléfono»;
    without a plan the class gives no class count; a rejection hides the discount
    note; an email in use is not counted in the form summary; every back control
