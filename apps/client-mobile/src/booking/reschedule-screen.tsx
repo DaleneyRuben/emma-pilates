@@ -1,4 +1,5 @@
 import {
+  formatListDate,
   listSessionAvailability,
   rescheduleBooking,
   useListBranches,
@@ -6,19 +7,19 @@ import {
   type UpcomingBookingDto,
 } from "@pilates/api-contracts";
 import {
-  colors,
+  ClassList,
+  ClassThumb,
   formatStartTime,
   illustrations,
   NoticeRow,
   PrimaryButton,
   QueryFailure,
-  radii,
   Screen,
   ScreenTopBar,
   SectionTitle,
   spacing,
+  StatePill,
   StateScreen,
-  surfaces,
   TabletColumns,
   Text,
 } from "@pilates/mobile-core";
@@ -31,7 +32,6 @@ import { ScrollView, StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
 import { bookingRejectionMessage, problemCode } from "./booking-rejection-copy";
-import { DayTile } from "./booking-card";
 import { RescheduleLoading } from "./booking-loading";
 import { RescheduleOption, RescheduleOptions } from "./reschedule-option";
 import type { ConfirmedBooking } from "./session-detail-screen";
@@ -143,6 +143,9 @@ export function RescheduleScreen({
   const loading = branches.isPending || alternatives.isPending;
   const failed = branches.isError || alternatives.isError;
   const options = alternatives.data ?? [];
+  const bookingDay = boliviaCivilDate(new Date(booking.startsAt));
+  const currentWhen = `${bookingDay === boliviaCivilDate(new Date()) ? "Hoy" : formatListDate(bookingDay)} · ${formatStartTime(booking.startsAt)}`;
+  const currentDetail = `${formatTimeRange(booking.startsAt, booking.endsAt)} · ${booking.trainerName}`;
 
   return (
     <Screen style={styles.screen}>
@@ -153,22 +156,24 @@ export function RescheduleScreen({
           left={
             <View>
               <SectionTitle>Tu reserva actual</SectionTitle>
-              <View style={styles.current}>
-                <View style={styles.currentRow}>
-                  <DayTile startsAt={booking.startsAt} today={boliviaCivilDate(new Date())} />
+              {/* Audit CD-07 (C06): the booking as a class row of a card. */}
+              <ClassList testID="reschedule-current">
+                <View
+                  accessibilityLabel={`${currentWhen}, ${booking.classTypeName}, ${currentDetail}`}
+                  accessible
+                  style={styles.currentRow}
+                >
+                  <ClassThumb classType={booking.classTypeName} />
                   <View style={styles.currentBody}>
-                    <Text variant="titulo-fila">{booking.classTypeName}</Text>
-                    <Text variant="secundario">
-                      {`${formatTimeRange(booking.startsAt, booking.endsAt)} · ${booking.trainerName}`}
-                    </Text>
+                    <Text variant="titulo-lista">{currentWhen}</Text>
+                    <Text variant="compacto-600">{booking.classTypeName}</Text>
+                    <Text variant="secundario">{currentDetail}</Text>
+                    {options.length === 0 ? null : (
+                      <StatePill style={styles.replaced}>Se reemplaza</StatePill>
+                    )}
                   </View>
                 </View>
-                {options.length === 0 ? null : (
-                  <View style={styles.replaced}>
-                    <Text variant="pastilla">Se reemplaza</Text>
-                  </View>
-                )}
-              </View>
+              </ClassList>
             </View>
           }
           leftWidth={300}
@@ -240,24 +245,16 @@ export function RescheduleScreen({
 const styles = StyleSheet.create({
   end: { gap: spacing.sm, marginTop: spacing.sm },
   content: { gap: spacing.md, paddingBottom: spacing.lg },
-  current: {
-    ...surfaces.card,
+  currentBody: { flex: 1, gap: 1, minWidth: 0 },
+  currentRow: {
+    alignItems: "center",
+    flexDirection: "row",
     gap: spacing.smLg,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.mdLg,
-  },
-  currentBody: { flex: 1, gap: spacing.xxs },
-  currentRow: { alignItems: "center", flexDirection: "row", gap: spacing.md },
-  note: { textAlign: "center" },
-  replaced: {
-    alignSelf: "flex-start",
-    backgroundColor: colors.primaryTint,
-    borderColor: colors.borderSoft,
-    borderRadius: radii.pill,
-    borderWidth: 1,
-    justifyContent: "center",
-    minHeight: 28,
+    minHeight: 48,
     paddingHorizontal: spacing.md,
+    paddingVertical: spacing.smLg,
   },
+  note: { textAlign: "center" },
+  replaced: { marginTop: spacing.xs },
   screen: { gap: spacing.md },
 });

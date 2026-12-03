@@ -2,7 +2,8 @@ import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-nati
 import { clearMobileQueryCache, rosa } from "@pilates/mobile-core";
 
 import { jsonResponse } from "../test-support";
-import { boliviaCivilDate, civilDateRange } from "@pilates/mobile-core";
+import { formatListDate } from "@pilates/api-contracts";
+import { boliviaCivilDate, civilDateRange, formatStartTime } from "@pilates/mobile-core";
 
 import {
   at,
@@ -258,6 +259,23 @@ describe("Client My Bookings", () => {
     });
     // C06: the current booking is marked as replaced, the others are «de hoy».
     expect(screen.getByText("Se reemplaza")).toBeOnTheScreen();
+    // Audit CD-07 (C06): the current booking is a class row with its drawing,
+    // «Hoy · 11:00» in serif and the «Se reemplaza» label in its text column.
+    const current = within(screen.getByTestId("reschedule-current"));
+    expect(current.getByTestId("class-thumb")).toBeOnTheScreen();
+    const civil = boliviaCivilDate(new Date(insideWindow.startsAt));
+    const day = civil === boliviaCivilDate(new Date()) ? "Hoy" : formatListDate(civil);
+    expect(current.getByText(`${day} · ${formatStartTime(insideWindow.startsAt)}`)).toHaveStyle({
+      fontFamily: "Lora_500Medium",
+      fontSize: 18,
+    });
+    expect(current.getByText("Mat Pilates")).toHaveStyle({ fontSize: 14 });
+    expect(current.getByText("Se reemplaza").parent).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#CDA697",
+      borderRadius: 8,
+      minHeight: 24,
+    });
     expect(screen.getByText("Otras clases de hoy")).toBeOnTheScreen();
 
     await waitFor(() => {

@@ -39,12 +39,13 @@ const pending = (() => new Promise<Response>(() => undefined)) as typeof globalT
 
 const booking = {
   bookingId: "booking-1",
-  branch: { id: "branch-1", name: "Centro" },
-  classType: { id: "type-1", name: "Reformer" },
+  branchName: "Centro",
+  classTypeName: "Reformer",
   endsAt: "2026-10-05T13:00:00.000Z",
+  kind: "booking",
   sessionId: "session-1",
   startsAt: "2026-10-05T12:00:00.000Z",
-  trainer: { id: "trainer-1", name: "Emma Vargas" },
+  trainerName: "Emma Vargas",
 };
 const slot = {
   branchId: "branch-1",
