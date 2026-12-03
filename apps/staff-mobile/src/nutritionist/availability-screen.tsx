@@ -25,7 +25,6 @@ import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { AvailabilityBlockFormScreen } from "./availability-block-form-screen";
 import { useIsTablet } from "../ui/use-is-tablet";
 import { bodyScroll, RowCard, SoftNote } from "../ui/card-pieces";
-import { TabFooter } from "../ui/tab-footer";
 import { useStaffFetcher } from "../staff-fetcher";
 import { RootHeader } from "../ui/root-header";
 import {
@@ -77,19 +76,10 @@ export function AvailabilityScreen() {
   const [chosen, setChosen] = useState<string | null>(null);
 
   // Boards N05–N06: the band holds the title alone; the note rides a soft
-  // aside on the body, and «Nuevo horario» the white footer above the tabs.
+  // aside on the body, and «Nuevo horario» ends the list (rule 27).
   const header = <RootHeader title="Mi disponibilidad" />;
   const note = (
     <SoftNote icon="clock" message="Las clientas eligen turnos de 45 min dentro de estos rangos." />
-  );
-  const newBlock = (
-    <TabFooter>
-      <PrimaryButton
-        label="Nuevo horario"
-        onPress={() => navigation.navigate("AvailabilityBlockForm")}
-        testID="availability-new-block"
-      />
-    </TabFooter>
   );
 
   if (blocks.isPending) {
@@ -204,7 +194,14 @@ export function AvailabilityScreen() {
           onPress={() => setChosen("new")}
           testID="availability-new-block"
         />
-      ) : null}
+      ) : (
+        // Redesign E-N05 (rule 27): «Nuevo horario» ends the list.
+        <PrimaryButton
+          label="Nuevo horario"
+          onPress={() => navigation.navigate("AvailabilityBlockForm")}
+          testID="availability-new-block"
+        />
+      )}
     </ScrollView>
   );
 
@@ -231,7 +228,6 @@ export function AvailabilityScreen() {
     <Screen style={styles.screen}>
       {header}
       {list}
-      {newBlock}
     </Screen>
   );
 }

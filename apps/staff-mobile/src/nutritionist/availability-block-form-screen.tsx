@@ -178,6 +178,7 @@ export function AvailabilityBlockFormScreen({
   return (
     <Frame style={embedded ? styles.panel : styles.screen}>
       <BackBar
+        back={embedded ? undefined : "Mi disponibilidad"}
         onBack={embedded ? undefined : () => navigation.goBack()}
         title={editing ? "Editar horario" : "Nuevo horario"}
       />

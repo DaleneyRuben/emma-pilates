@@ -148,6 +148,12 @@ describe("Nutritionist agenda and availability", () => {
     expect(screen.getByText("Lun")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: /^Volver/ })).toBeNull();
     expect(screen.getAllByRole("button", { name: "Nuevo horario" })).toHaveLength(1);
+    // Redesign E-N05 (rule 27): «Nuevo horario» ends the list, inside the scroll.
+    expect(
+      within(screen.getByTestId("availability-list")).getByRole("button", {
+        name: "Nuevo horario",
+      }),
+    ).toBeOnTheScreen();
   });
 
   // Redesign N05T, N07T (decision 7): on a tablet the chosen block's form
