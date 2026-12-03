@@ -149,6 +149,7 @@ export const sessionStart = new Date(Date.now() + 3 * hour);
 export const session = {
   id: "session-1",
   branchId: "branch-centro",
+  branchName: "Centro",
   classTypeId: "class-reformer",
   trainerStaffMemberId: "trainer-1",
   classTypeName: "Reformer Pilates",

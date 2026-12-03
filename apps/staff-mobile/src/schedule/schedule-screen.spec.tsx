@@ -268,7 +268,7 @@ describe("Horario (v2 HOR boards)", () => {
     const detail = within(screen.getByTestId("list-detail-detail"));
     expect(detail.getByTestId("capacity-summary")).toBeOnTheScreen();
     expect(detail.getByText(session.trainerName)).toBeOnTheScreen();
-    expect(detail.getByText(`Sucursal ${session.branchName}`)).toBeOnTheScreen();
+    expect(detail.getByText("Sucursal Centro")).toBeOnTheScreen();
     expect(screen.queryByTestId("next-class-hero")).toBeNull();
     expect(screen.getByTestId("schedule-session-session-1")).toHaveStyle({
       backgroundColor: "#93615D",
