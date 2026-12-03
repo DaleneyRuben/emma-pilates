@@ -18,7 +18,7 @@ import {
   spacing,
   surfaces,
   Text,
-  TextButton,
+  OutlinedButton,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
@@ -26,7 +26,7 @@ import { randomUUID } from "expo-crypto";
 import { useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
-import { bodyScroll, CardLabel, FooterPanel, taskEdges } from "../ui/card-pieces";
+import { bodyScroll, CardLabel } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import {
@@ -57,8 +57,14 @@ type FormNavigation = { goBack: () => void };
 const effectiveDateChoices = 15;
 
 export function AvailabilityBlockFormScreen({
+  embedded = false,
+  onDone,
   route,
 }: {
+  /** Redesign N05T, N07T (decision 7): beside the list on a tablet, with no way back. */
+  embedded?: boolean;
+  /** Beside the list, what saving or removing does instead of going back. */
+  onDone?: () => void;
   route: { params?: { block?: AvailabilityBlockDto } };
 }) {
   const block = route.params?.block;
@@ -108,7 +114,8 @@ export function AvailabilityBlockFormScreen({
       queryClient.invalidateQueries({ queryKey: getListAvailabilityBlocksQueryKey() }),
       queryClient.invalidateQueries({ queryKey: getListNutritionistAgendaQueryKey() }),
     ]);
-    navigation.goBack();
+    if (embedded) onDone?.();
+    else navigation.goBack();
   };
 
   const run = async (request: () => Promise<{ status: number; data: unknown }>) => {
@@ -165,14 +172,23 @@ export function AvailabilityBlockFormScreen({
     );
   };
 
+  const Frame = embedded ? View : Screen;
   // Boards N07–N08: the band stays fixed, each step is a white card with its
   // label inside, and the white footer holds «Guardar» (and «Eliminar horario»).
   return (
-    <Screen edges={taskEdges} style={[styles.screen, bodyScroll.taskScreen]}>
-      <BackBar
-        onBack={() => navigation.goBack()}
-        title={editing ? "Editar horario" : "Nuevo horario"}
-      />
+    <Frame style={embedded ? styles.panel : styles.screen}>
+      {embedded ? (
+        // N05T, N07T: beside the list the form's title stands alone, level with the page's.
+        <Text accessibilityRole="header" style={styles.panelTitle} variant="titulo-seccion">
+          {editing ? "Editar horario" : "Nuevo horario"}
+        </Text>
+      ) : (
+        <BackBar
+          back="Mi disponibilidad"
+          onBack={() => navigation.goBack()}
+          title={editing ? "Editar horario" : "Nuevo horario"}
+        />
+      )}
       <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
         <View style={styles.card}>
           <CardLabel>Día</CardLabel>
@@ -267,13 +283,18 @@ export function AvailabilityBlockFormScreen({
             <NoticeRow message={message} />
           </View>
         ) : null}
+        {/* Redesign (rule 27): the actions end the form; decision 10 for «Eliminar horario». */}
+        <View style={bodyScroll.end}>
+          <PrimaryButton busy={submitting} disabled={!valid} label="Guardar" onPress={save} />
+          {editing ? (
+            <OutlinedButton
+              label="Eliminar horario"
+              onPress={() => setConfirming("end")}
+              tone="error"
+            />
+          ) : null}
+        </View>
       </ScrollView>
-      <FooterPanel>
-        <PrimaryButton busy={submitting} disabled={!valid} label="Guardar" onPress={save} />
-        {editing ? (
-          <TextButton label="Eliminar horario" onPress={() => setConfirming("end")} />
-        ) : null}
-      </FooterPanel>
       <TimeWheelSheet
         key={openings}
         onClose={() => setPicking(null)}
@@ -300,7 +321,7 @@ export function AvailabilityBlockFormScreen({
         onClose={() => setConfirming(null)}
         onRemove={remove}
       />
-    </Screen>
+    </Frame>
   );
 }
 
@@ -309,6 +330,9 @@ const styles = StyleSheet.create({
   dateStrip: { flexGrow: 0, marginHorizontal: -spacing.lg },
   dates: { flexDirection: "row", gap: 6, paddingHorizontal: spacing.lg },
   pills: pillRow,
+  // Beside the list: its own side room, so the date strip's bleed stays in the panel.
+  panel: { flex: 1, paddingHorizontal: spacing.lg },
+  panelTitle: { paddingBottom: spacing.sm, paddingTop: spacing.md },
   screen: { paddingHorizontal: spacing.lg },
   // Board N07: the time boxes, white with a 1.5 pt 400 outline and the time in `cifra`.
   timeField: {

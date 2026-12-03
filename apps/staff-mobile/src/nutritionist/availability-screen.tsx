@@ -6,9 +6,13 @@ import {
 } from "@pilates/api-contracts";
 import {
   Chevron,
+  colors,
+  illustrations,
   LoadingState,
+  OutlinedButton,
   PrimaryButton,
   QueryFailure,
+  radii,
   Screen,
   spacing,
   StateScreen,
@@ -17,10 +21,12 @@ import {
   useRefetchOnFocus,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
+import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
+import { AvailabilityBlockFormScreen } from "./availability-block-form-screen";
+import { useIsTablet } from "../ui/use-is-tablet";
 import { bodyScroll, RowCard, SoftNote } from "../ui/card-pieces";
-import { TabFooter } from "../ui/tab-footer";
 import { useStaffFetcher } from "../staff-fetcher";
 import { RootHeader } from "../ui/root-header";
 import {
@@ -67,21 +73,21 @@ export function AvailabilityScreen() {
   const queryKeys = [getListAvailabilityBlocksQueryKey()];
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
+  const tablet = useIsTablet();
+  // Redesign N05T, N07T (decision 7): on a tablet the chosen block's form, or a new one, stands beside the list.
+  const [chosen, setChosen] = useState<string | null>(null);
+  // Bumped after a save or a fresh «Nuevo horario», so the form starts over.
+  const [round, setRound] = useState(0);
+  const startNew = () => {
+    setChosen("new");
+    setRound((current) => current + 1);
+  };
 
   // Boards N05–N06: the band holds the title alone; the note rides a soft
-  // aside on the body, and «Nuevo horario» the white footer above the tabs.
+  // aside on the body, and «Nuevo horario» ends the list (rule 27).
   const header = <RootHeader title="Mi disponibilidad" />;
   const note = (
     <SoftNote icon="clock" message="Las clientas eligen turnos de 45 min dentro de estos rangos." />
-  );
-  const newBlock = (
-    <TabFooter>
-      <PrimaryButton
-        label="Nuevo horario"
-        onPress={() => navigation.navigate("AvailabilityBlockForm")}
-        testID="availability-new-block"
-      />
-    </TabFooter>
   );
 
   if (blocks.isPending) {
@@ -115,13 +121,44 @@ export function AvailabilityScreen() {
   );
   const severalBranches = new Set(sorted.map((block) => block.branchId)).size > 1;
 
+  const formPanel = (block: AvailabilityBlockDto | undefined, id: string) => (
+    <View style={styles.half} testID="availability-form-panel">
+      <AvailabilityBlockFormScreen
+        embedded
+        key={`${id}-${round}`}
+        onDone={() => setRound((current) => current + 1)}
+        route={{ params: block === undefined ? {} : { block } }}
+      />
+    </View>
+  );
+
+  if (sorted.length === 0 && tablet) {
+    // N07T with nothing published yet: the empty card beside the new form.
+    return (
+      <Screen style={styles.screen}>
+        {header}
+        <View style={styles.split} testID="availability-split">
+          <View style={styles.half}>
+            <StateScreen
+              illustration={illustrations.side}
+              layout="card"
+              note="Publica un rango y las clientas podrán reservar su evaluación."
+              title="Aún no publicaste horarios"
+            />
+          </View>
+          {formPanel(undefined, "new")}
+        </View>
+      </Screen>
+    );
+  }
+
   if (sorted.length === 0) {
     return (
       <Screen style={styles.screen}>
         {header}
         <View style={styles.balance} />
         <StateScreen
-          icon="calendar"
+          illustration={illustrations.side}
           layout="card"
           note="Publica un rango y las clientas podrán reservar su evaluación."
           primaryAction={{
@@ -136,48 +173,92 @@ export function AvailabilityScreen() {
     );
   }
 
+  const chosenId = !tablet
+    ? null
+    : chosen === "new"
+      ? "new"
+      : ((sorted.find((block) => block.id === chosen) ?? sorted[0])?.id ?? "new");
+  const chosenBlock = sorted.find((block) => block.id === chosenId);
+  const openBlock = (block: AvailabilityBlockDto) =>
+    tablet ? setChosen(block.id) : navigation.navigate("AvailabilityBlockForm", { block });
+  const list = (
+    <ScrollView
+      contentContainerStyle={bodyScroll.content}
+      refreshControl={refreshControl}
+      style={tablet ? styles.half : bodyScroll.scroll}
+      testID="availability-list"
+    >
+      {note}
+      <RowCard label={`Horarios semanales · ${countLabel(sorted.length, "horario", "horarios")}`}>
+        {sorted.map((block) => {
+          const dates = dateLine(block, today);
+          const selected = block.id === chosenId;
+          return (
+            <Pressable
+              accessibilityLabel={`Editar horario ${blockRange(block)}`}
+              accessibilityRole="button"
+              accessibilityState={tablet ? { selected } : undefined}
+              key={block.id}
+              onPress={() => openBlock(block)}
+              style={({ pressed }) => [
+                styles.row,
+                selected && styles.selected,
+                pressed && styles.pressed,
+              ]}
+            >
+              {/* N05T: the chosen row's weekday on a filled rosa profundo tag, no chevron. */}
+              <View style={[styles.tag, selected && styles.tagChosen]}>
+                <Text tone={selected ? "onDark" : undefined} variant="titulo-fila">
+                  {weekdayTag(block.weekday)}
+                </Text>
+              </View>
+              <View style={styles.body}>
+                <Text variant="titulo-fila">
+                  {`${displayTime(block.startsAtLocal)} – ${displayTime(block.endsAtLocal)}`}
+                </Text>
+                <Text variant="secundario">
+                  {[
+                    `${block.slotsPerWeek} turnos · ${bookedLabel(block.upcomingBookedCount)}`,
+                    ...(severalBranches ? [`Sucursal ${block.branchName}`] : []),
+                  ].join(" · ")}
+                </Text>
+                {dates === null ? null : <Text variant="secundario">{dates}</Text>}
+              </View>
+              {selected ? null : <Chevron size={16} strokeWidth={1.5} tone="muted" />}
+            </Pressable>
+          );
+        })}
+      </RowCard>
+      {tablet ? (
+        // N05T: beside the form, «Nuevo horario» turns to the outline; «Guardar» is the solid one.
+        <OutlinedButton label="Nuevo horario" onPress={startNew} testID="availability-new-block" />
+      ) : (
+        // Redesign E-N05 (rule 27): «Nuevo horario» ends the list.
+        <PrimaryButton
+          label="Nuevo horario"
+          onPress={() => navigation.navigate("AvailabilityBlockForm")}
+          testID="availability-new-block"
+        />
+      )}
+    </ScrollView>
+  );
+
+  if (tablet) {
+    return (
+      <Screen style={styles.screen}>
+        {header}
+        <View style={styles.split} testID="availability-split">
+          {list}
+          {formPanel(chosenBlock, chosenId ?? "new")}
+        </View>
+      </Screen>
+    );
+  }
+
   return (
     <Screen style={styles.screen}>
       {header}
-      <ScrollView
-        contentContainerStyle={bodyScroll.content}
-        refreshControl={refreshControl}
-        style={bodyScroll.scroll}
-      >
-        {note}
-        <RowCard label={`Horarios semanales · ${countLabel(sorted.length, "horario", "horarios")}`}>
-          {sorted.map((block) => {
-            const dates = dateLine(block, today);
-            return (
-              <Pressable
-                accessibilityLabel={`Editar horario ${blockRange(block)}`}
-                accessibilityRole="button"
-                key={block.id}
-                onPress={() => navigation.navigate("AvailabilityBlockForm", { block })}
-                style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-              >
-                <View style={styles.tag}>
-                  <Text variant="titulo-fila">{weekdayTag(block.weekday)}</Text>
-                </View>
-                <View style={styles.body}>
-                  <Text variant="titulo-fila">
-                    {`${displayTime(block.startsAtLocal)} – ${displayTime(block.endsAtLocal)}`}
-                  </Text>
-                  <Text variant="secundario">
-                    {[
-                      `${block.slotsPerWeek} turnos · ${bookedLabel(block.upcomingBookedCount)}`,
-                      ...(severalBranches ? [`Sucursal ${block.branchName}`] : []),
-                    ].join(" · ")}
-                  </Text>
-                  {dates === null ? null : <Text variant="secundario">{dates}</Text>}
-                </View>
-                <Chevron size={16} strokeWidth={1.5} tone="muted" />
-              </Pressable>
-            );
-          })}
-        </RowCard>
-      </ScrollView>
-      {newBlock}
+      {list}
     </Screen>
   );
 }
@@ -186,6 +267,7 @@ const styles = StyleSheet.create({
   // Board N06: the empty card sits in the middle of the space under the band.
   balance: { flex: 1 },
   body: { flex: 1, gap: spacing.xxs },
+  half: { flex: 1, minWidth: 0 },
   pressed: { opacity: 0.7 },
   row: {
     alignItems: "center",
@@ -196,7 +278,15 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   screen: { paddingHorizontal: spacing.lg },
+  selected: { backgroundColor: colors.surfaceSubtle },
+  split: { flex: 1, flexDirection: "row", gap: spacing.lg },
   state: { paddingTop: spacing.md },
   // FIX-089: the weekday is a word in weight, with no tinted disc behind it.
   tag: { justifyContent: "center", width: 40 },
+  tagChosen: {
+    alignItems: "center",
+    backgroundColor: colors.text,
+    borderRadius: radii.cell,
+    height: 40,
+  },
 });

@@ -82,8 +82,9 @@ export async function openApp(fetcher: typeof globalThis.fetch) {
 export async function openAvailability(fetcher: typeof globalThis.fetch) {
   const screen = await openApp(fetcher);
   await fireEvent.press(screen.getByTestId("tab-availability"));
+  // «Nuevo horario» is a button on the list, or the form's title beside an empty list on a tablet.
   await waitFor(() => {
-    expect(screen.getAllByRole("button", { name: "Nuevo horario" })[0]).toBeOnTheScreen();
+    expect(screen.getAllByText("Nuevo horario")[0]).toBeOnTheScreen();
   });
   return screen;
 }

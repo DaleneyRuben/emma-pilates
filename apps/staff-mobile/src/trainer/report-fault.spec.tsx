@@ -98,5 +98,9 @@ describe("Trainer fault report", () => {
     );
     await waitFor(() => expect(screen.getByText("Sin equipos registrados")).toBeOnTheScreen());
     expect(screen.queryByRole("button", { name: "Reformer" })).toBeNull();
+    // Redesign E-I10b (E32): a white card with the side drawing.
+    expect(
+      screen.getByTestId("state-screen-illustration", { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
   });
 });

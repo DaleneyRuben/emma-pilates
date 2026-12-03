@@ -7,7 +7,6 @@ import {
   type SessionEquipmentTypeDto,
 } from "@pilates/api-contracts";
 import {
-  EmptyState,
   FormField,
   FormScrollView,
   formatTimeRange,
@@ -17,6 +16,7 @@ import {
   QueryFailure,
   Screen,
   spacing,
+  illustrations,
   StateScreen,
   surfaces,
 } from "@pilates/mobile-core";
@@ -128,9 +128,11 @@ export function ReportFaultScreen({ route }: { route: { params: { sessionId: str
       <Screen style={column}>
         {header}
         <View style={styles.emptyGap}>
-          <EmptyState
-            icon="alert"
-            message="Administración todavía no cargó los equipos de esta sucursal."
+          {/* Redesign E-I10b (E32 follows the board): a white card with the side drawing. */}
+          <StateScreen
+            illustration={illustrations.side}
+            layout="card"
+            note="Administración todavía no cargó los equipos de esta sucursal."
             title="Sin equipos registrados"
           />
         </View>
