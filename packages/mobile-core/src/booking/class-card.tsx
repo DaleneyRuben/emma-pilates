@@ -245,8 +245,9 @@ export function ClassRow({
             {places}
           </Text>
         ))}
-      {onPress === undefined ? null : (
-        <Chevron size={16} strokeWidth={1.5} tone={selected ? "onDark" : "muted"} />
+      {/* The chosen row needs no way in: its panel already shows it (H01T). */}
+      {onPress === undefined || selected ? null : (
+        <Chevron size={16} strokeWidth={1.5} tone="muted" />
       )}
     </>
   );

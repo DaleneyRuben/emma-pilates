@@ -118,6 +118,8 @@ describe("ClassRow in a ClassList", () => {
     expect(screen.getByTestId("row")).toHaveStyle({ backgroundColor: "#93615D" });
     expect(screen.getByText("Reformer")).toHaveStyle({ color: "#FFFBFB" });
     expect(screen.getByText("1 de 8")).toHaveStyle({ color: "#FFFBFB" });
+    // Its panel already shows it: no chevron (H01T).
+    expect(screen.queryByTestId("chevron", { includeHiddenElements: true })).toBeNull();
   });
 
   it("is one button for a screen reader when it opens something", async () => {
