@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingHorizontal: spacing.mdLg,
   },
-  blockButtonOutlined: { borderColor: colors.borderStrong },
+  blockButtonOutlined: { borderColor: colors.primary },
   blockButtonStretch: { flex: 1 },
   cancelLink: { justifyContent: "center", minHeight: 44, paddingHorizontal: spacing.smd },
   cardBlock: { ...surfaces.card, gap: spacing.xs, padding: spacing.lg },
@@ -255,7 +255,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 30,
   },
-  initialsOnCard: { backgroundColor: colors.primaryTint },
+  initialsOnCard: {
+    backgroundColor: colors.primaryTint,
+    borderColor: colors.borderSoft,
+    borderWidth: 1,
+  },
   // The state's line on its own white card under the block.
   lineCard: {
     ...surfaces.card,

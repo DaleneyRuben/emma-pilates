@@ -146,3 +146,33 @@ describe("NextEvaluationCard hero actions", () => {
     ).toHaveStyle({ ...textVariants.enlace, color: "#93615D" });
   });
 });
+
+// Audit CF-15 (C15): the later appointment's buttons keep a 600 outline and
+// its initials disc a 200 rule.
+describe("NextEvaluationCard later appointment", () => {
+  it("outlines Cambiar fecha in 600 and rules the initials disc", async () => {
+    const screen = await draw(
+      upcomingEvaluation("evaluation-3", boliviaInstant(civilDateIn(12), "09:00"), {
+        included: false,
+        priceCentavos: 10_000,
+        paymentId: "payment-1",
+        paymentState: "confirmed",
+        reschedulable: true,
+        cancellable: false,
+      }),
+      true,
+    );
+
+    expect(screen.getByRole("button", { name: "Cambiar fecha" })).toHaveStyle({
+      borderColor: "#93615D",
+      borderWidth: 1.5,
+    });
+    let disc = screen.getByText("GR").parent;
+    while (disc && typeof disc.type !== "string") disc = disc.parent;
+    expect(disc).toHaveStyle({
+      backgroundColor: "#FEF6F2",
+      borderColor: "#E7CCBF",
+      borderWidth: 1,
+    });
+  });
+});
