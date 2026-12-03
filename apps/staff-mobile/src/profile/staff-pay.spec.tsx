@@ -52,7 +52,8 @@ describe("Staff Mis pagos", () => {
     const october = within(screen.getByRole("button", { name: /^Liquidación de octubre 2026,/ }));
     expect(october.getByText("Octubre 2026")).toBeOnTheScreen();
     expect(october.getByText("Pagado el dom 1 nov")).toBeOnTheScreen();
-    expect(october.getByText("Bs 322")).toBeOnTheScreen();
+    // Audit SG-02 (E-M01): the history row's amount in Lora 18.
+    expect(october.getByText("Bs 322")).toHaveStyle({ fontFamily: "Lora_500Medium", fontSize: 18 });
     // Board E-M01 (audit E26): each row starts with its state's disc, the
     // clock while open and the check once paid.
     expect(november.getByTestId("glyph-clock", { includeHiddenElements: true })).toBeOnTheScreen();
