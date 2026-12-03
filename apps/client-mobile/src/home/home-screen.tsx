@@ -172,7 +172,7 @@ export function HomeScreen() {
   } as const;
   const referralTile = {
     hint: referralShortcut(referralCount),
-    icon: "personAdd",
+    icon: "heart",
     label: "Invita a una amiga",
     onPress: () => navigation.navigate("Referrals"),
   } as const;

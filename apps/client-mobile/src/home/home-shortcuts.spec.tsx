@@ -99,7 +99,7 @@ describe("Client Home shortcut tiles", () => {
     });
     expect(screen.getByTestId("glyph-leaf", hidden)).toHaveProp("stroke", "#93615D");
     expect(screen.getByTestId("glyph-leaf", hidden)).toHaveProp("width", 20);
-    expect(screen.getByTestId("glyph-personAdd", hidden)).toHaveProp("width", 20);
+    expect(screen.getByTestId("glyph-heart", hidden)).toHaveProp("width", 20);
     expect(screen.getByTestId("shortcut-tiles")).toHaveStyle({ flexDirection: "row", gap: 10 });
   });
 

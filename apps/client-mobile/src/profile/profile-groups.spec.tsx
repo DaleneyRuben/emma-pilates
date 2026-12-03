@@ -63,6 +63,13 @@ describe("Client Perfil groups", () => {
       "Invita a una amiga",
       "Facturas",
     ]);
+    // Kit `heart` (audit row 22): the invitation leads with a heart.
+    expect(
+      within(screen.getByRole("button", { name: "Invita a una amiga" })).getByTestId(
+        "glyph-heart",
+        hidden,
+      ),
+    ).toBeOnTheScreen();
   });
 
   it("lists Notificaciones, Cambiar contraseña and Entrar con Face ID under Ajustes", async () => {

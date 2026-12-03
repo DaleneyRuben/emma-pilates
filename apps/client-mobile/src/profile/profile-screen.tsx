@@ -203,7 +203,7 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
                     onPress={() => navigation.navigate("EvaluationAvailability")}
                   />
                   <ProfileRow
-                    icon="personAdd"
+                    icon="heart"
                     label="Invita a una amiga"
                     onPress={() => navigation.navigate("Referrals")}
                   />

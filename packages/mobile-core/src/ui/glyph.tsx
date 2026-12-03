@@ -53,6 +53,10 @@ export const glyphShapes = {
   ),
   // 11's confirmed payment (follow-up 111), the check the icon row draws.
   check: <Polyline points="4.5,12.5 9.5,17.5 19.5,7" />,
+  // Kit `heart` (audit row 22): «Invita a una amiga».
+  heart: (
+    <Path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.5 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" />
+  ),
   clock: (
     <>
       <Circle cx={12} cy={12} r={8.5} />
