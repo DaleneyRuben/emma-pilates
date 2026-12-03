@@ -23,7 +23,8 @@ type Rendered = RenderedNode | RenderedNode[] | null;
 /** Rule 3: only titles, figures and destacado stand on 100, 200 or 500. */
 const colouredGrounds = new Set<string>([rosa[100], rosa[200], rosa[300], rosa[400], rosa[500]]);
 const tones = new Set<string>(Object.values(textTones));
-const initialsVariants = new Set<TextVariant>(["pastilla", "destacado"]);
+// Initials on a fixed disc; the Perfil discs draw them in Lora (audit row 13).
+const initialsVariants = new Set<TextVariant>(["pastilla", "destacado", "cifra", "cifra-grande"]);
 /** White text belongs on 600 and 500; ink never sits on them (contrast). */
 const darkGrounds = new Set<string>([rosa[500], rosa[600]]);
 const lightGrounds = new Set<string>([

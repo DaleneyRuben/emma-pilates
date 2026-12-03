@@ -4,8 +4,12 @@ import { Image, StyleSheet, View } from "react-native";
 // The Perfil avatar (18, 22): the photo centre-cropped by the circle, or the
 // initials when the Client has none (prompt 22, follow-up 60 §1): white on
 // 600, or 600 on a white disc over the Perfil hero (C18, Rosa Emma). The
-// initials are `destacado` from 44 pt and `pastilla` below, and never grow
-// with the phone's text size, which would overflow the disc (follow-up 285).
+// initials are Lora on the Perfil discs (audit row 13: `cifra` from 60 pt,
+// `cifra-grande` from 88 pt), `destacado` from 44 pt and `pastilla` below,
+// and never grow with the phone's text size (follow-up 285).
+const initialsVariant = (size: number) =>
+  size >= 88 ? "cifra-grande" : size >= 60 ? "cifra" : size >= 44 ? "destacado" : "pastilla";
+
 export function ClientAvatar({
   name,
   onEmphasis = false,
@@ -34,7 +38,7 @@ export function ClientAvatar({
       <Text
         allowFontScaling={false}
         tone={onEmphasis ? "ink" : "onDark"}
-        variant={size >= 44 ? "destacado" : "pastilla"}
+        variant={initialsVariant(size)}
       >
         {initials(name)}
       </Text>
