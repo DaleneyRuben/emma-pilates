@@ -141,9 +141,14 @@ describe("Comentarios in the Staff app", () => {
 
     expect(await screen.findByText("Clienta · ana@example.com")).toBeOnTheScreen();
     expect(screen.getByText("App de clientas · 1.1.0 · iOS 26.2")).toBeOnTheScreen();
-    // Walk of #437 (Android tablet): the sent time takes the row's room, never cut.
-    expect(screen.getByTestId("comment-sent-at")).toHaveStyle({ flex: 1, textAlign: "right" });
+    // Audit SE-22 (E-F19): each fact stacks its label over its value, left-aligned.
+    expect(screen.getByTestId("comment-fact-sent")).toHaveStyle({
+      flexDirection: "column",
+      gap: 2,
+    });
+    expect(screen.getByTestId("comment-sent-at")).not.toHaveStyle({ textAlign: "right" });
     expect(screen.getByTestId("comment-sent-at")).not.toHaveProp("numberOfLines");
+    expect(screen.getByTestId("comment-fact-hairline")).toHaveStyle({ marginHorizontal: 16 });
     await fireEvent.press(screen.getByRole("tab", { name: "Revisado" }));
     await fireEvent.changeText(
       screen.getByLabelText("Qué cambiamos"),

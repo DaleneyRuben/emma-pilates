@@ -178,20 +178,16 @@ export function CommentScreen({
         <View style={styles.card}>
           <Text variant="cuerpo">{row.text}</Text>
         </View>
+        {/* Audit SE-22 (E-F19): each fact's label stands over its value. */}
         <View style={styles.facts}>
           <View style={styles.fact}>
-            <Text style={styles.factLabel} variant="cuerpo">
-              App
-            </Text>
-            <Text style={styles.factValue} variant="titulo-fila">
-              {appLine(row)}
-            </Text>
+            <Text variant="cuerpo">App</Text>
+            <Text variant="titulo-fila">{appLine(row)}</Text>
           </View>
-          <View style={[styles.fact, styles.divided]}>
-            <Text style={styles.factLabel} variant="cuerpo">
-              Enviado
-            </Text>
-            <Text style={styles.factValue} testID="comment-sent-at" variant="titulo-fila">
+          <View style={styles.hairline} testID="comment-fact-hairline" />
+          <View style={styles.fact} testID="comment-fact-sent">
+            <Text variant="cuerpo">Enviado</Text>
+            <Text testID="comment-sent-at" variant="titulo-fila">
               {commentSentAt(row.createdAt)}
             </Text>
           </View>
@@ -203,19 +199,14 @@ export function CommentScreen({
 
 const styles = StyleSheet.create({
   card: { ...surfaces.card, gap: spacing.smd, padding: spacing.lg },
-  divided: { borderTopColor: colors.hairline, borderTopWidth: 1 },
   fact: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.md,
+    flexDirection: "column",
+    gap: spacing.xxs,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
   },
-  // Android measures a lone value short and cut «jue 3 dic · 10:22» at its
-  // hour (walk of #437): the value takes the row's room and wraps instead.
-  factLabel: { flexShrink: 0 },
-  factValue: { flex: 1, textAlign: "right" },
   facts: { ...surfaces.card, overflow: "hidden" },
+  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.lg },
   screen: { paddingHorizontal: spacing.lg },
   sender: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   senderText: { flex: 1, gap: 2 },
