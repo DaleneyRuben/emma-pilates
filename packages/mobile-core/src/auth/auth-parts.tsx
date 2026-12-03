@@ -5,7 +5,7 @@ import { ClockIcon } from "../ui/clock-icon";
 import { Glyph } from "../ui/glyph";
 import { OutlinedButton } from "../ui/outlined-button";
 import { Text } from "../ui/text";
-import { colors, radii, spacing, surfaces } from "../ui/tokens";
+import { colors, radii, spacing } from "../ui/tokens";
 import { formatCountdown } from "./countdown";
 
 /** S01/S18 suggest the studio's own domain to the team (MOB-036). */
@@ -40,13 +40,24 @@ export function WaitNotice({
 }: {
   message: string;
   remainingSeconds: number;
-  /** «card» for a white box on a pending card's tint, as S06 draws it. */
-  surface?: "card" | "screen";
+  /**
+   * «screen» (default) a white box on the 50 ground (C20l, C01b2g, C01m4);
+   * «sheet» the 50 fill on the white sign-in sheet (C01t); «card» a white box
+   * ruled in 400 on a pending card's tint, as S06 draws it.
+   */
+  surface?: "card" | "screen" | "sheet";
   /** The start of the countdown line, such as «Podrás intentarlo en». */
   waitLabel: string;
 }) {
   return (
-    <View style={[styles.notice, surface === "card" && styles.noticeOnCard]} testID="wait-notice">
+    <View
+      style={[
+        styles.notice,
+        surface === "sheet" && styles.noticeOnSheet,
+        surface === "card" && styles.noticeOnCard,
+      ]}
+      testID="wait-notice"
+    >
       <ClockIcon testID="wait-notice-clock" />
       <View style={styles.noticeBody}>
         <Text accessibilityRole="alert" variant="cuerpo">
@@ -181,15 +192,19 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   alertText: { flex: 1 },
-  // C01t, C20l: the wait on the soft inset, its time in weight.
+  // C20l, C01b2g: the wait on a white aviso over the 50 ground, its time in weight.
   notice: {
-    ...surfaces.soft,
     alignItems: "flex-start",
+    backgroundColor: colors.card,
+    borderColor: colors.borderSoft,
+    borderRadius: radii.cell,
+    borderWidth: 1,
     flexDirection: "row",
     gap: spacing.smLg,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.mdLg,
+    paddingHorizontal: spacing.mdLg,
+    paddingVertical: spacing.md,
   },
+  noticeOnSheet: { backgroundColor: colors.surface },
   noticeOnCard: {
     backgroundColor: colors.card,
     borderColor: colors.borderStrong,

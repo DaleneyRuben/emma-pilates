@@ -116,6 +116,8 @@ describe("LoginScreen", () => {
       }),
     ).toBeOnTheScreen();
     expect(screen.getByText("Podrás intentarlo en 0:30.")).toBeOnTheScreen();
+    // C01t: on the white sheet the wait keeps the 50 fill.
+    expect(screen.getByTestId("wait-notice")).toHaveStyle({ backgroundColor: "#FEF6F2" });
     expect(screen.getByRole("button", { name: "Iniciar sesión" })).toBeDisabled();
   });
 

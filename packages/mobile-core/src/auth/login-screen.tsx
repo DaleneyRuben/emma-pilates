@@ -199,6 +199,7 @@ export function LoginScreen({
                   <WaitNotice
                     message="Demasiados intentos. Intenta de nuevo en un momento."
                     remainingSeconds={retryAfterSeconds}
+                    surface="sheet"
                     waitLabel="Podrás intentarlo en"
                   />
                 ) : null}
