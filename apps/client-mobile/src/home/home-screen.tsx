@@ -47,6 +47,7 @@ import { PlanRow } from "./home-plan-row";
 import {
   LockedShortcutRow,
   ShortcutRow,
+  ShortcutRows,
   ShortcutSection,
   ShortcutTile,
   ShortcutTiles,
@@ -259,7 +260,7 @@ export function HomeScreen() {
           <ShortcutTile {...referralTile} />
         </ShortcutTiles>
       ) : (
-        <>
+        <ShortcutRows>
           {/* Follow-up 294 §2 (C02b): she may browse without a Plan; a
                 payment in review or rejected keeps its lock (C02c, C02d). */}
           {standing.kind === "none" ? (
@@ -277,7 +278,7 @@ export function HomeScreen() {
             {...evaluationTile}
             note={nextEvaluation === undefined ? "Agenda tu cita" : evaluationTile.hint}
           />
-        </>
+        </ShortcutRows>
       )}
     </ShortcutSection>
   );

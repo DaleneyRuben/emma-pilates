@@ -9,17 +9,33 @@ import {
   surfaces,
   Text,
 } from "@pilates/mobile-core";
-import type { PropsWithChildren } from "react";
+import { Children, Fragment, isValidElement, type PropsWithChildren } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 // 02's «Accesos rápidos» (Rosa Emma C02s, C02b): a `titulo-seccion` title,
-// white tiles with the icon on a 40 pt 50 disc and a `titulo-fila` label; without a
-// Plan, the booking row is a locked soft inset with the icon on a white disc.
+// white tiles with the icon on a 40 pt 100 disc and a `titulo-fila` label; without a
+// Plan, rows in one white card split by a hairline (audit row 18), the booking
+// row locked while a payment is pending.
 export function ShortcutSection({ children }: PropsWithChildren) {
   return (
     <View>
       <SectionTitle>Accesos rápidos</SectionTitle>
       <View style={styles.stack}>{children}</View>
+    </View>
+  );
+}
+
+/** Without a Plan (C02b–C02d): the rows in one white card, a hairline between them. */
+export function ShortcutRows({ children }: PropsWithChildren) {
+  const rows = Children.toArray(children).filter(isValidElement);
+  return (
+    <View style={styles.rowsCard} testID="shortcut-rows">
+      {rows.map((row, index) => (
+        <Fragment key={row.key ?? index}>
+          {index === 0 ? null : <View style={styles.hairline} testID="shortcut-divider" />}
+          {row}
+        </Fragment>
+      ))}
     </View>
   );
 }
@@ -36,10 +52,10 @@ export function ShortcutTiles({
   );
 }
 
-function TileIcon({ icon, onWhite }: { icon: GlyphName; onWhite?: boolean }) {
+function TileIcon({ icon }: { icon: GlyphName }) {
   return (
-    <View style={onWhite ? styles.disc : styles.discOnSoft} testID="shortcut-disc">
-      <Glyph color={colors.text} name={icon} size={onWhite ? 20 : 18} strokeWidth={1.7} />
+    <View style={styles.disc} testID="shortcut-disc">
+      <Glyph color={colors.text} name={icon} size={20} strokeWidth={1.7} />
     </View>
   );
 }
@@ -89,9 +105,9 @@ export function ShortcutRow({
       accessibilityLabel={label}
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.cardRow, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      <TileIcon icon={icon} onWhite />
+      <TileIcon icon={icon} />
       <View style={styles.rowBody}>
         <Text variant="titulo-fila">{label}</Text>
         <Text variant="secundario">{note}</Text>
@@ -127,7 +143,7 @@ export function ShortcutTile({
       onPress={onPress}
       style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
     >
-      <TileIcon icon={icon} onWhite />
+      <TileIcon icon={icon} />
       <View style={styles.tileBody}>
         <Text variant="compacto-600">{label}</Text>
         {wide ? <Text variant="secundario">{note}</Text> : null}
@@ -146,25 +162,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 40,
   },
-  discOnSoft: {
-    alignItems: "center",
-    backgroundColor: colors.card,
-    borderRadius: 18,
-    height: 36,
-    justifyContent: "center",
-    width: 36,
-  },
-  cardRow: {
-    ...surfaces.card,
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.mdLg,
-  },
+  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.md },
   pressed: { opacity: 0.7 },
   row: {
-    ...surfaces.card,
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
@@ -172,6 +172,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.mdLg,
   },
   rowBody: { flex: 1, gap: spacing.xxs },
+  rowsCard: { ...surfaces.card, overflow: "hidden" },
   stack: { gap: spacing.smLg },
   stacked: { flexDirection: "column" },
   tile: {
