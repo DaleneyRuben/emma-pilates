@@ -1,4 +1,4 @@
-import { cleanup, render, waitFor } from "@testing-library/react-native";
+import { cleanup, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache, textVariants } from "@pilates/mobile-core";
 import { Dimensions, StyleSheet } from "react-native";
 
@@ -30,6 +30,15 @@ describe("Assistant surfaces on Superficie", () => {
       backgroundColor: "#FFFBFB",
       borderRadius: 20,
     });
+  });
+
+  // Audit SB-07 (E-C10): «Sin plan activo» carries the kit's banknote.
+  it("draws «Sin plan activo» with the banknote icon", async () => {
+    const screen = await openLucia(withoutPlan());
+
+    const card = within(screen.getByTestId("client-no-plan"));
+    expect(card.getByTestId("glyph-money", { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(card.queryByTestId("glyph-card", { includeHiddenElements: true })).toBeNull();
   });
 
   // Rosa Emma: every empty state is a white card.

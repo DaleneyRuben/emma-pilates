@@ -190,7 +190,7 @@ export function ClientOverviewScreen({
           // it; no cash action, the API would refuse a second payment.
           <StateCard
             display
-            icon="receipt"
+            icon="document"
             note={`${data.pendingPayment.planName} · Administración lo revisa y activa el plan de ${client.name.split(" ")[0]}.`}
             testID="client-payment-in-review"
             title="Pago en revisión"
@@ -199,7 +199,7 @@ export function ClientOverviewScreen({
           <StateCard
             action={canBuy ? cash : undefined}
             display
-            icon="card"
+            icon="money"
             testID="client-no-plan"
             note={
               !sells
