@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { type DimensionValue, StyleSheet, View } from "react-native";
 
 import { radii, rosa, spacing, surfaces } from "./tokens";
@@ -41,14 +42,17 @@ export function BoneRow() {
   );
 }
 
-/** A white card of rows with the system's hairlines between them. */
-export function BoneList({ rows = 4 }: { rows?: number }) {
+/**
+ * A white card of rows with the system's hairlines between them; `row` draws
+ * a board's own row instead of the thumbnail row.
+ */
+export function BoneList({ row, rows = 4 }: { row?: () => ReactNode; rows?: number }) {
   return (
     <View style={styles.card} testID="skeleton-list">
       {Array.from({ length: rows }, (_, index) => (
         <View key={index}>
           {index > 0 ? <View style={styles.hairline} /> : null}
-          <BoneRow />
+          {row === undefined ? <BoneRow /> : row()}
         </View>
       ))}
     </View>

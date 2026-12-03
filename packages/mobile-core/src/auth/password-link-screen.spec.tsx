@@ -184,3 +184,21 @@ describe("Crear contraseña (21, S19)", () => {
     ).toBeOnTheScreen();
   });
 });
+
+// C21a / E-A06a: while the link is checked, the form's shape in rosa 200
+// under the sentence, announced as «Cargando».
+describe("Comprobando enlace", () => {
+  it.each([false, true])(
+    "draws the form skeleton while the link is checked (staff %s)",
+    async (staff) => {
+      const api = createApiMock({ purpose: "activation", status: "current" });
+      (api.inspectLink as jest.Mock).mockReturnValue(new Promise(() => {}));
+      const screen = await openLink(api, "activate-account", { staff });
+
+      expect(screen.getByText("Estamos comprobando tu enlace seguro.")).toBeOnTheScreen();
+      const loading = screen.getByRole("progressbar", { name: "Cargando" });
+      expect(within(loading).getAllByTestId("skeleton-field")).toHaveLength(2);
+      expect(within(loading).getByTestId("skeleton-button")).toBeOnTheScreen();
+    },
+  );
+});

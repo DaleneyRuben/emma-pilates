@@ -1,14 +1,18 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
-import { AppState } from "react-native";
+import { AppState, StyleSheet, View } from "react-native";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
 import type { AuthenticationLinkIntent } from "../ingress/verified-link";
+import { LoadingState } from "../ui/loading-state";
+import { Bone } from "../ui/skeleton";
+import { BoneButton } from "../ui/skeleton-pieces";
 import { Text } from "../ui/text";
 import { FormField } from "../ui/form-field";
 import { PrimaryButton } from "../ui/primary-button";
 import { TextButton } from "../ui/text-button";
+import { radii, spacing } from "../ui/tokens";
 import { AuthenticationScreen, authStyles } from "./auth-layout";
 import { FormAlert } from "./auth-parts";
 import type { AuthenticationApi } from "./authentication-api";
@@ -26,6 +30,30 @@ const passwordSchema = z
   });
 
 type PasswordValues = z.infer<typeof passwordSchema>;
+
+const skeletonStyles = StyleSheet.create({
+  area: { marginTop: spacing.smd },
+  stack: { gap: spacing.mdLg },
+});
+
+/** C21a / E-A06a: the password form's shape while the link is checked. */
+function LinkCheckSkeleton() {
+  return (
+    <View style={skeletonStyles.area}>
+      <LoadingState label="Cargando">
+        <View style={skeletonStyles.stack}>
+          {[130, 150].map((labelWidth) => (
+            <View key={labelWidth} style={skeletonStyles.stack} testID="skeleton-field">
+              <Bone height={14} width={labelWidth} />
+              <Bone height={52} radius={radii.cell} width="100%" />
+            </View>
+          ))}
+          <BoneButton />
+        </View>
+      </LoadingState>
+    </View>
+  );
+}
 
 // The Client app sends people to the studio; the Staff app to administración.
 // 21/S19: an expired, used, or removed link draws the Palo de rosa clock.
@@ -155,6 +183,7 @@ export function PasswordLinkScreen({
     return (
       <AuthenticationScreen staff={audience === "staff"} title="Comprobando enlace">
         <Text variant="cuerpo">Estamos comprobando tu enlace seguro.</Text>
+        <LinkCheckSkeleton />
       </AuthenticationScreen>
     );
   }
