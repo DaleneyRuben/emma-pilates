@@ -1,11 +1,5 @@
-import {
-  cleanup,
-  fireEvent,
-  waitFor,
-  within,
-  type ReactTestInstance,
-} from "@testing-library/react-native";
-import { Dimensions, StyleSheet } from "react-native";
+import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
+import { Dimensions, type StyleProp, StyleSheet, type ViewStyle } from "react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import { routeFetcher } from "../test-support";
@@ -138,10 +132,11 @@ describe("Trainer fault report", () => {
     const screen = await openReport(routeFetcher(routes(studio())));
     await waitFor(() => expect(screen.getByRole("button", { name: "Reformer" })).toBeOnTheScreen());
 
-    const centred = (node: ReactTestInstance | null): boolean =>
+    type Node = { parent: Node | null; props: { style?: StyleProp<ViewStyle> } };
+    const centred = (node: Node | null): boolean =>
       node !== null &&
       (StyleSheet.flatten(node.props.style)?.maxWidth === 560 || centred(node.parent));
-    expect(centred(screen.getByText("Reportar una falla"))).toBe(false);
+    expect(centred(screen.getByText("Reportar una falla") as unknown as Node)).toBe(false);
     expect(
       StyleSheet.flatten(screen.getByTestId("report-fault-scroll").props.contentContainerStyle),
     ).toMatchObject({ alignSelf: "center", maxWidth: 560 });
