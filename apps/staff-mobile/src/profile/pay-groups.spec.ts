@@ -1,5 +1,7 @@
 import type { PayStatementLineDto } from "@pilates/api-contracts";
 
+import { colors, rosa } from "@pilates/mobile-core";
+
 import { groupSummary, payGroups } from "./pay-groups";
 import { linesByDay } from "./pay-line-days";
 
@@ -68,6 +70,31 @@ describe("payGroups for a Nutritionist", () => {
     const [group] = payGroups([line("evaluation", "mar 3 nov · Carla Rivas", 5_000)]);
 
     expect(group?.note).toBe("1 × Bs 50");
+  });
+});
+
+// E-M06b: each concept's share of the bar and its dot in the board's rosa tone.
+describe("payGroups fills", () => {
+  it("draws each concept in its board tone", () => {
+    const groups = payGroups([
+      line("class", "a", 100),
+      line("minimum_not_met", "b", 100),
+      line("commission", "c", 100),
+      line("base", "Base", 100),
+      line("new_client", "d", 100),
+      line("bonus", "e", 100),
+      line("holiday_bonus", "f", 100),
+    ]);
+
+    expect(Object.fromEntries(groups.map(({ key, fill }) => [key, fill]))).toEqual({
+      class: colors.medio,
+      minimum_not_met: rosa[300],
+      commission: colors.primary,
+      base: rosa[200],
+      new_client: colors.primary,
+      bonus: rosa[400],
+      other: rosa[300],
+    });
   });
 });
 
