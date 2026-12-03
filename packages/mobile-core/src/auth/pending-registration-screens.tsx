@@ -5,7 +5,8 @@ import { Text } from "../ui/text";
 import { FormField } from "../ui/form-field";
 import { PrimaryButton } from "../ui/primary-button";
 import { TextButton } from "../ui/text-button";
-import { spacing, surfaces } from "../ui/tokens";
+import { NoticeRow } from "../ui/notice-row";
+import { spacing } from "../ui/tokens";
 import { AuthenticationScreen, authStyles } from "./auth-layout";
 import { SecondaryButton, WaitNotice } from "./auth-parts";
 import { CheckEmailSheet, type CheckEmailSheetKind } from "./check-email-sheet";
@@ -175,6 +176,17 @@ export function CheckEmailScreen({
     <AuthenticationScreen
       actions={
         <>
+          {/* C01c4: after the card, before the buttons, the white aviso and its check. */}
+          {resent && !waiting ? (
+            <View accessibilityLiveRegion="polite">
+              <NoticeRow
+                bordered
+                icon="check"
+                message="Te enviamos otro correo. Usa el enlace más reciente."
+                testID="resent-notice"
+              />
+            </View>
+          ) : null}
           <PrimaryButton disabled={submitting} label="Iniciar sesión" onPress={onBack} />
           <SecondaryButton
             busy={submitting && sheet === null}
@@ -205,11 +217,6 @@ export function CheckEmailScreen({
       <Text variant="cuerpo" style={authStyles.centered}>
         Ábrelo para activar tu cuenta y después inicia sesión.
       </Text>
-      {resent && !waiting ? (
-        <View accessibilityLiveRegion="polite" style={styles.resent} testID="resent-notice">
-          <Text variant="cuerpo">Te enviamos otro correo. Usa el enlace más reciente.</Text>
-        </View>
-      ) : null}
       {failure === null ? null : (
         <Text variant="cuerpo" accessibilityRole="alert">
           {failure}
@@ -317,6 +324,4 @@ export function CorrectEmailScreen({
 const styles = StyleSheet.create({
   centered: { alignSelf: "center" },
   lines: { gap: spacing.xs },
-  // C01c: the resend's confirmation on the soft inset inside the card.
-  resent: { ...surfaces.soft, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
 });

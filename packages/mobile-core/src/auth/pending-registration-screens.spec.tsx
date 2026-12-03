@@ -1,4 +1,4 @@
-import { fireEvent, render } from "@testing-library/react-native";
+import { fireEvent, render, within } from "@testing-library/react-native";
 
 import { AuthenticationApiError, type AuthenticationApi } from "./authentication-api";
 import { AuthenticationFlow } from "./authentication-flow";
@@ -110,6 +110,18 @@ describe("Revisa tu correo (01)", () => {
     expect(
       screen.getByText("Te enviamos otro correo. Usa el enlace más reciente."),
     ).toBeOnTheScreen();
+    // C01c4: after the card, before the buttons, the white aviso with its check.
+    const notice = within(screen.getByTestId("auth-actions")).getByTestId("resent-notice");
+    expect(notice).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#E7CCBF",
+      borderRadius: 14,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+    });
+    expect(
+      within(notice).getByTestId("glyph-check", { includeHiddenElements: true }),
+    ).toHaveProp("width", 18);
   });
 
   it("shows a device or network limit with the server wait", async () => {
