@@ -99,6 +99,7 @@ export function PayoutQrScreen() {
             ) : (
               <ReceiptUploadingRow
                 localUri={uploading.localUri}
+                percentBesideBar
                 progress={uploading.progress}
                 testID="payout-qr-uploading"
                 title="Subiendo tu QR"

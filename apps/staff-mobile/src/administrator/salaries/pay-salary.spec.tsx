@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
-import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { clearMobileQueryCache, textVariants } from "@pilates/mobile-core";
 
 import App from "../../../App";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../../test-support";
@@ -60,6 +60,10 @@ async function openSofia(routes: ReturnType<typeof homeRoutes>) {
 async function attachReceipt(screen: Awaited<ReturnType<typeof openSofia>>) {
   await fireEvent.press(screen.getByRole("button", { name: "Comprobante, Adjuntar" }));
   expect(await screen.findByTestId("salary-receipt-uploading")).toBeOnTheScreen();
+  // Audit SD-16 (E-D32j): the percent sits beside the bar, in secundario.
+  expect(within(screen.getByTestId("receipt-uploading-bar")).getByText("40 %")).toHaveStyle(
+    textVariants.secundario,
+  );
   await act(async () => mockUpload.finish());
   expect(await screen.findByRole("button", { name: "Comprobante, Adjunto" })).toBeOnTheScreen();
 }

@@ -197,6 +197,7 @@ function PayRow({ row }: { row: StaffPayRowDto }) {
           ) : (
             <ReceiptUploadingRow
               localUri={receipt.uploading.localUri}
+              percentBesideBar
               progress={receipt.uploading.progress}
               testID="salary-receipt-uploading"
             />
