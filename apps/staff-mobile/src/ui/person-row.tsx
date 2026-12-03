@@ -39,7 +39,7 @@ export function PersonRow({
   detailIcon?: GlyphName;
   /** Two where the line's end matters, as Pagos pendientes' time (audit E6). */
   detailLines?: 1 | 2;
-  /** The quiet line in bold `pastilla`, for a standing that needs her (E-D31's «QR con problema»). */
+  /** The quiet line in `compacto-600` (audit SD-02), for a standing that needs her (E-D31's «QR con problema»). */
   detailStrong?: boolean;
   face?: ReactNode;
   name: string;
@@ -73,7 +73,7 @@ export function PersonRow({
               numberOfLines={detailLines}
               style={styles.detailText}
               tone={tone}
-              variant={detailStrong ? "pastilla" : "secundario"}
+              variant={detailStrong ? "compacto-600" : "secundario"}
             >
               {detail}
             </Text>
