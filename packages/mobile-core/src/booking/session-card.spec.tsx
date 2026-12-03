@@ -34,7 +34,6 @@ describe("SessionCard", () => {
       color: "#93615D",
       fontFamily: "Lora_500Medium",
       fontSize: 24,
-      fontVariant: ["tabular-nums"],
     });
     expect(screen.getByText("Reformer Pilates")).toHaveStyle({
       color: "#93615D",

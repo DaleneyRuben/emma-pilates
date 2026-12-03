@@ -20,8 +20,8 @@ export function fieldTextProps(
     placeholderTextColor: textTones.ink,
   } as const;
   if (variant === "cifra-grande") {
-    const { fontFamily, fontSize, fontVariant } = textVariants["cifra-grande"];
-    return { ...common, style: { color: textTones.ink, fontFamily, fontSize, fontVariant } };
+    const { fontFamily, fontSize } = textVariants["cifra-grande"];
+    return { ...common, style: { color: textTones.ink, fontFamily, fontSize } };
   }
   return {
     ...common,

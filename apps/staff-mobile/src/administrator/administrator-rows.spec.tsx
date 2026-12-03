@@ -109,7 +109,6 @@ describe("Administrator rows", () => {
     expect(row.getByText("Bs 560")).toHaveStyle({
       fontFamily: "Lora_500Medium",
       fontSize: 24,
-      fontVariant: ["tabular-nums"],
     });
   });
 

@@ -17,7 +17,6 @@ describe("the Rosa Emma type scale", () => {
       "hora-grande": {
         fontFamily: serif,
         fontSize: 48,
-        fontVariant: ["tabular-nums"],
         lineHeight: 48,
       },
       "titulo-seccion": { fontFamily: serif, fontSize: 24, lineHeight: 28 },
@@ -27,10 +26,9 @@ describe("the Rosa Emma type scale", () => {
       "cifra-grande": {
         fontFamily: serif,
         fontSize: 34,
-        fontVariant: ["tabular-nums"],
         lineHeight: 37,
       },
-      cifra: { fontFamily: serif, fontSize: 24, fontVariant: ["tabular-nums"], lineHeight: 29 },
+      cifra: { fontFamily: serif, fontSize: 24, lineHeight: 29 },
       destacado: { fontFamily: bold, fontSize: 19, lineHeight: 25 },
       "titulo-fila": { fontFamily: semibold, fontSize: 16, lineHeight: 22 },
       boton: { fontFamily: bold, fontSize: 16, lineHeight: 16 },
@@ -117,5 +115,12 @@ describe("the loaded fonts", () => {
       "WorkSans_600SemiBold",
       "WorkSans_700Bold",
     ]);
+  });
+
+  // Audit: the large figures use proportional digits, as the kit draws them.
+  it("leaves tabular figures out of the hour and the amounts", () => {
+    for (const variant of ["hora-grande", "cifra-grande", "cifra"] as const) {
+      expect(textVariants[variant]).not.toHaveProperty("fontVariant");
+    }
   });
 });

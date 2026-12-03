@@ -17,7 +17,6 @@ describe("fieldTextProps", () => {
       color: "#93615D",
       fontFamily: "Lora_500Medium",
       fontSize: 34,
-      fontVariant: ["tabular-nums"],
     });
     expect(fieldTextProps("", "cifra-grande").style.fontFamily).toBe("Lora_500Medium");
   });
