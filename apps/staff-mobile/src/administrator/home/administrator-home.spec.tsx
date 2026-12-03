@@ -83,6 +83,8 @@ const busyFaults = {
 
 // Owner, 2026-11-28 (E-D01, «Mosaico»): the Administrator's home leads with
 // what waits for her, money first; «Cancelar una clase» stays in Horario.
+const hidden = { includeHiddenElements: true };
+
 describe("the Administrator's home", () => {
   afterEach(async () => {
     await cleanup();
@@ -98,6 +100,18 @@ describe("the Administrator's home", () => {
       ),
     ).toBeOnTheScreen();
     expect(screen.getAllByTestId("home-tile-disc", { includeHiddenElements: true }).length).toBe(4);
+    // Audit SC-12 (E-D01 cifra-del-dia): padding 12/14, gap 4, a 36 pt disc with an 18 pt icon.
+    expect(screen.getAllByTestId("home-tile-disc", hidden)[0]).toHaveStyle({
+      backgroundColor: "#F9E7DF",
+      height: 36,
+      width: 36,
+    });
+    expect(screen.getByTestId("glyph-tool", hidden)).toHaveProp("width", 18);
+    expect(screen.getByTestId("pending-payments-equipment-faults")).toHaveStyle({
+      gap: 4,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+    });
 
     const block = await screen.findByRole("button", {
       name: "Por confirmar · 2 · Bs 1.199 en total",

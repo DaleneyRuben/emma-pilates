@@ -38,9 +38,9 @@ export function HomeTile({
       testID={testID}
     >
       <View style={styles.top}>
-        {/* Redesign E-D01: the line icon on a 40 pt rosa 100 disc. */}
+        {/* Audit SC-12 (E-D01): the line icon on a 36 pt rosa 100 disc. */}
         <View style={styles.disc} testID="home-tile-disc">
-          <Glyph color={colors.text} name={icon} size={20} strokeWidth={1.7} />
+          <Glyph color={colors.text} name={icon} size={18} strokeWidth={1.7} />
         </View>
         <ExceptionPill testID={testID === undefined ? undefined : `${testID}-pill`}>
           {pill}
@@ -63,20 +63,20 @@ const styles = StyleSheet.create({
   disc: {
     alignItems: "center",
     backgroundColor: colors.hairline,
-    borderRadius: 20,
-    height: 40,
+    borderRadius: 18,
+    height: 36,
     justifyContent: "center",
-    width: 40,
+    width: 36,
   },
   figure: { marginTop: spacing.xs },
   pressed: { opacity: 0.85 },
   tile: {
     ...surfaces.card,
     flex: 1,
-    gap: spacing.smd,
+    gap: spacing.xs,
     minWidth: 0,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.mdLg,
+    paddingHorizontal: spacing.mdLg,
+    paddingVertical: spacing.md,
   },
   top: {
     alignItems: "center",
