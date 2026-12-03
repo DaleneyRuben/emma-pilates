@@ -115,7 +115,8 @@ export function SessionFacts({
 
 const styles = StyleSheet.create({
   hairline: { backgroundColor: colors.hairline, height: 1 },
-  label: { flex: 1 },
+  // Audit 8: the label yields room so a long value («jue 3 dic · 06:30») wraps, never cut.
+  label: { flexShrink: 1, minWidth: 96 },
   row: {
     alignItems: "center",
     flexDirection: "row",
@@ -128,5 +129,5 @@ const styles = StyleSheet.create({
   table: { ...surfaces.card, overflow: "hidden" },
   trainer: { alignItems: "center", flexDirection: "row", flexShrink: 1, gap: spacing.sm },
   trainerRow: { paddingVertical: spacing.smLg },
-  value: { flexShrink: 1, textAlign: "right" },
+  value: { flex: 1, textAlign: "right" },
 });
