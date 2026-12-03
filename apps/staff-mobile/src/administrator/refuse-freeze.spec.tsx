@@ -79,6 +79,11 @@ describe("reviewing and refusing a freeze", () => {
       screen.getByLabelText("Mensaje para Lucía (opcional)"),
       "Necesitamos 48 h de aviso para congelar.",
     );
+    // Audit SC-01 (E-D11, decision 10): enabled, it is the Destructivo outline.
+    expect(screen.getByRole("button", { name: "Rechazar y avisar a Lucía" })).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#A04640",
+    });
     await fireEvent.press(screen.getByRole("button", { name: "Rechazar y avisar a Lucía" }));
 
     await waitFor(() =>
