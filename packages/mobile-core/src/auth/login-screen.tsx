@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
-import { Image, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { useContext, useEffect, useEffectEvent, useRef, useState } from "react";
 import { z } from "zod";
@@ -17,7 +17,7 @@ import { FormField } from "../ui/form-field";
 import { Glyph } from "../ui/glyph";
 import { PrimaryButton } from "../ui/primary-button";
 import { Screen } from "../ui/screen";
-import { tabletPageMargin, useWideScreen } from "../ui/tablet-layout";
+import { tabletPageMargin, useIsTablet, useWideScreen } from "../ui/tablet-layout";
 import { TextButton } from "../ui/text-button";
 import { Text } from "../ui/text";
 import { colors, radii, shadows, spacing } from "../ui/tokens";
@@ -29,7 +29,8 @@ const loginSchema = z.object({
 
 // The logo is 1312 × 565 (the owner's file, background removed), as in LoadingState.
 const logoAspect = 565 / 1312;
-const logoMaxWidth = 380;
+/** C01, E-A01: 250 pt on a phone; E-A14T 340 pt for the team's tablet, 01T 380 pt for the client's. */
+const logoWidths = { phone: 250, teamTablet: 340, clientTablet: 380 } as const;
 
 export type LoginValues = z.infer<typeof loginSchema>;
 
@@ -108,12 +109,16 @@ export function LoginScreen({
   useEffect(() => {
     promptOnce();
   }, []);
-  const { width } = useWindowDimensions();
   // Follow-up 289 (`01T`): the tablet sheet pads 32 pt over and 40 pt beside its form.
   const wide = useWideScreen();
   // The sheet reaches the bottom edge and keeps the home indicator clear itself.
   const bottomInset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
-  const logoWidth = Math.min(Math.round(width * 0.7), logoMaxWidth);
+  const tablet = useIsTablet();
+  const logoWidth = !tablet
+    ? logoWidths.phone
+    : teamAccess
+      ? logoWidths.teamTablet
+      : logoWidths.clientTablet;
   const [retryAfterSeconds, startRetryWait] = useCountdown();
   const {
     control,
