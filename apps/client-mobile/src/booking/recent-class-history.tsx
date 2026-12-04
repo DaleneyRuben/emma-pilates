@@ -1,10 +1,12 @@
 import { formatListDate, type ClassHistoryEntryDto } from "@pilates/api-contracts";
 import {
+  AbsentPill,
   boliviaCivilDate,
   Chevron,
   ClassList,
   ClassThumb,
   formatStartTime,
+  isAbsence,
   spacing,
   StatePill,
   Text,
@@ -17,8 +19,8 @@ export const RECENT_CLASSES = 3;
 /**
  * 05T's Historial column (redesign, owner decision 6; kit client-tablet
  * 20-b-reservas): her last classes as compact rows, each with its state
- * label, then «Ver todo el historial» to the whole list (07T). The history
- * lists only the classes she attended, so each row says «Asististe».
+ * label, then «Ver todo el historial» to the whole list (07T). Each row says
+ * «Asististe», or «No asististe» with its disc muted for a no-show (item 11).
  */
 export function RecentClassHistory({
   entries,
@@ -53,19 +55,26 @@ function RecentClassRow({ entry }: { entry: ClassHistoryEntryDto }) {
   // Kit 05T: «mié 25 nov · 09:00», the class, «trainer · branch».
   const when = `${formatListDate(boliviaCivilDate(new Date(entry.startsAt)))} · ${formatStartTime(entry.startsAt)}`;
   const place = `${entry.trainerName} · ${entry.branchName}`;
+  const absent = isAbsence(entry);
   return (
     <View
-      accessibilityLabel={`${when}, ${entry.classTypeName}, ${place}, Asististe`}
+      accessibilityLabel={`${when}, ${entry.classTypeName}, ${place}, ${absent ? "No asististe" : "Asististe"}`}
       accessible
       style={styles.row}
       testID="recent-class-row"
     >
-      <ClassThumb classType={entry.classTypeName} />
+      <ClassThumb classType={entry.classTypeName} muted={absent} />
       <View style={styles.texts}>
         <Text variant="titulo-lista">{when}</Text>
         <Text variant="compacto-600">{entry.classTypeName}</Text>
         <Text variant="secundario">{place}</Text>
-        <StatePill style={styles.pill}>Asististe</StatePill>
+        {absent ? (
+          <View style={styles.pill}>
+            <AbsentPill />
+          </View>
+        ) : (
+          <StatePill style={styles.pill}>Asististe</StatePill>
+        )}
       </View>
     </View>
   );

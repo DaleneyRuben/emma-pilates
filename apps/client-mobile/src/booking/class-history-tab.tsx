@@ -12,6 +12,8 @@ import { useClientFetcher } from "../client-fetcher";
 import { HistoryLoading } from "./booking-loading";
 import { RecentClassHistory } from "./recent-class-history";
 
+const historyParams = { includeAbsences: true };
+
 /**
  * Mis reservas' «Historial» tab (walkthrough n.º 8): the old 07 screen, as a
  * tab. With `onSeeAll` it is 05T's column instead: her last classes and the
@@ -19,11 +21,12 @@ import { RecentClassHistory } from "./recent-class-history";
  */
 export function ClassHistoryTab({ onSeeAll }: { onSeeAll?: () => void } = {}) {
   const fetcher = useClientFetcher();
-  const history = useListClassHistory(undefined, {
+  // Item 11: her no-shows too, each marked, so she sees where every class went.
+  const history = useListClassHistory(historyParams, {
     fetcher,
     query: { refetchOnMount: "always" },
   });
-  const queryKeys = [getListClassHistoryQueryKey()];
+  const queryKeys = [getListClassHistoryQueryKey(historyParams)];
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
 

@@ -44,6 +44,7 @@ export * from "./booking/other-date-sheet";
 export * from "./booking/studio-rules";
 export * from "./encoding/base64";
 export * from "./images/image-size";
+export * from "./history/absent-pill";
 export * from "./history/class-history-groups";
 export * from "./history/class-history-list";
 export * from "./ingress/verified-link";

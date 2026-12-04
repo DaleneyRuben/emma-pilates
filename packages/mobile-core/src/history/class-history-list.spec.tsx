@@ -176,4 +176,66 @@ describe("ClassHistoryList", () => {
     expect(screen.getByText("Daniela Ortiz · Urubó")).toBeOnTheScreen();
     expect(screen.queryByLabelText("Foto de Daniela Ortiz")).toBeNull();
   });
+
+  // Item 11 (owner, option A, board A-etiqueta): a no-show in its place, its disc muted,
+  // «No asististe» on the right, and the note under the hero.
+  describe("with a no-show", () => {
+    const withAbsence = [
+      entry("3", "2026-11-25T13:00:00.000Z", "Mat Pilates"),
+      { ...entry("2", "2026-11-20T22:30:00.000Z"), outcome: "absent" as const },
+      entry("1", "2026-10-30T13:00:00.000Z"),
+    ];
+
+    it("marks the row, counts it apart and explains it once", async () => {
+      const screen = await render(
+        <ClassHistoryList entries={withAbsence} lead="Has asistido a" />,
+      );
+
+      expect(screen.getByText("2 clases desde octubre")).toBeOnTheScreen();
+      expect(screen.getByText("Las faltas también descuentan una clase de tu plan.")).toHaveStyle({
+        fontSize: 13,
+        textAlign: "center",
+      });
+      expect(screen.getByText("1 clase · 1 falta")).toBeOnTheScreen();
+      const rows = screen.getAllByTestId("class-history-row");
+      expect(rows).toHaveLength(3);
+      const missed = within(rows[1]);
+      expect(missed.getByText("No asististe")).toHaveStyle({
+        color: "#93615D",
+        fontFamily: "WorkSans_700Bold",
+        fontSize: 12,
+      });
+      expect(missed.getByTestId("class-history-absent")).toHaveStyle({
+        borderColor: "#CDA697",
+        borderRadius: 999,
+        borderWidth: 1.5,
+      });
+      expect(missed.getByTestId("class-thumb")).toHaveStyle({ opacity: 0.45 });
+      expect(rows[1].props.accessibilityLabel).toMatch(/, no asististe$/);
+      expect(within(rows[0]).queryByText("No asististe")).toBeNull();
+      expect(within(rows[0]).getByTestId("class-thumb")).not.toHaveStyle({ opacity: 0.45 });
+    });
+
+    it("says nothing about no-shows when there are none", async () => {
+      const screen = await render(<ClassHistoryList entries={history} lead="Has asistido a" />);
+
+      expect(screen.queryByText("Las faltas también descuentan una clase de tu plan.")).toBeNull();
+      expect(screen.queryByText("No asististe")).toBeNull();
+    });
+
+    it("marks the no-show on a tablet's class card too (07T)", async () => {
+      jest
+        .spyOn(Dimensions, "get")
+        .mockReturnValue({ fontScale: 1, height: 1194, scale: 2, width: 834 });
+      const screen = await render(
+        <WideScreens>
+          <ClassHistoryList entries={withAbsence} lead="Has asistido a" />
+        </WideScreens>,
+      );
+
+      expect(screen.getByText("No asististe")).toBeOnTheScreen();
+      expect(screen.getByText("Las faltas también descuentan una clase de tu plan.")).toBeOnTheScreen();
+      jest.restoreAllMocks();
+    });
+  });
 });
