@@ -1759,7 +1759,7 @@ and **Preguntas frecuentes**; then **Cerrar sesión** alone on a white card in
 brick red (Test 208) and the footer «Emma Pilates Studio · versión …» /
 «Política de privacidad».
 Log in as `paola.mendoza@example.com` to see «Administradora · Todas las
-sucursales», «Tus datos se editan en la web de administración.» and
+sucursales», no note beside **Cambiar foto** (item 8), and
 **Ver la app como…** first under «Administración». The staff inbox draws the same
 bare empty state as the Client's (quiet bell, Lora title) with the line "Te
 avisaremos aquí cuando haya algo que necesite tu atención." and **Volver a
@@ -7554,8 +7554,7 @@ referrer when a Referral named one.
    While an Administrator sees the app as someone (Test 67) the send answers
    «Mientras ves la app como otra persona no puedes enviar comentarios.»
 5. Each Administrator except the sender gets the inbox entry «Comentario
-   nuevo» («Llegó un problema desde la app de clientas. Revísalo en la web de
-   administración.») and, on a development build, its push.
+   nuevo» («Llegó un problema desde la app de clientas.», item 8) and, on a development build, its push.
 
 The Maestro journeys `send-feedback.yaml` in both apps' `.maestro` run steps
 1–4 (Test 19).
@@ -8780,7 +8779,7 @@ A. **One tab bar per role.** The bar is Lino; the current tab is Rosa
    Perfil) still opens the strip and the person's own tabs.
 B. **Perfil (S23).** The photo or initials with **Cambiar foto** (Test 135
    A), name, email and «Tu nombre y tu correo los actualiza administración.»
-   («Tus datos se editan en la web de administración.» for Paola);
+   (no note for Paola, item 8);
    the Role and Branches under the name; the groups of Test 209 («Tus
    pagos» or Paola's «Administración», «Ajustes», «Ayuda»), then the brick-red
    **Cerrar sesión** card, which opens «¿Cerrar sesión?» (Test 208), and the
@@ -12691,9 +12690,8 @@ F. **Staff Perfil (E-F01, E-F02, E-F03).** Sign in as each role. The
    identity is a deep-rose card: the white avatar with the initials or the
    photo, the name in serif, the email and the phone, **Cambiar foto** as an
    underlined white link (**Quitar foto** beside it once she has a photo)
-   and the note («Tus datos se editan en la web de administración.» for an
-   Administrator, «Tu nombre y tu correo los actualiza administración.» for
-   the others). Below, serif titles outside white cards: «Tu cuenta» (Rol,
+   and, for everyone but an Administrator, the note «Tu nombre y tu correo
+   los actualiza administración.» (item 8: no note for an Administrator). Below, serif titles outside white cards: «Tu cuenta» (Rol,
    Sucursal or Sucursales), «Ajustes» and «Ayuda y legal». Every row has its
    icon on a round pale disc.
 G. **Staff rows per role (E-F03, E-F23 scrolled).** Administrator's Ajustes:
