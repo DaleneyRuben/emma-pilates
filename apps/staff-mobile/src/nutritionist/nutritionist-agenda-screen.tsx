@@ -129,17 +129,20 @@ export function NutritionistAgendaScreen() {
           </View>
         ) : null}
         {next === undefined ? (
-          <StateScreen
-            icon="calendar"
-            illustration={illustrations.side}
-            layout="card"
-            note="Revisa tu disponibilidad para que las clientas puedan reservar."
-            primaryAction={{
-              label: "Ver mi disponibilidad",
-              onPress: () => navigation.navigate("AvailabilityTab"),
-            }}
-            title="No tienes evaluaciones"
-          />
+          // N01T: the empty agenda keeps the tablet's centred column too.
+          <View style={tablet && styles.tablet} testID="agenda-empty-column">
+            <StateScreen
+              icon="calendar"
+              illustration={illustrations.side}
+              layout="card"
+              note="Revisa tu disponibilidad para que las clientas puedan reservar."
+              primaryAction={{
+                label: "Ver mi disponibilidad",
+                onPress: () => navigation.navigate("AvailabilityTab"),
+              }}
+              title="No tienes evaluaciones"
+            />
+          </View>
         ) : (
           <View style={[styles.column, tablet && styles.tablet]}>
             <NextAppointment entry={next} onCancel={() => setCancelling(next)} today={today} />

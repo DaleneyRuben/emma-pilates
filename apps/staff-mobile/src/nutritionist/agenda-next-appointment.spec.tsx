@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { formatListDate } from "@pilates/api-contracts";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
-import { Linking } from "react-native";
+import { Dimensions, Linking } from "react-native";
 
 import { jsonResponse, routeFetcher } from "../test-support";
 import { entry, inDays, openApp, page, routes } from "./nutritionist-test-support";
@@ -110,5 +110,20 @@ describe("Nutritionist agenda: next appointment", () => {
 
     expect(await screen.findByText("Evaluación cancelada")).toBeOnTheScreen();
     await waitFor(() => expect(screen.getByText("No tienes evaluaciones")).toBeOnTheScreen());
+  });
+
+  // N01T: on a tablet the empty agenda keeps the 560 pt centred column.
+  it("centres the empty agenda in its 560 pt column on a tablet", async () => {
+    const dimensions = jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 834, height: 1194, scale: 2, fontScale: 1 });
+    const screen = await openApp(agendaOf([]));
+
+    await waitFor(() => expect(screen.getByText("No tienes evaluaciones")).toBeOnTheScreen());
+    expect(screen.getByTestId("agenda-empty-column")).toHaveStyle({
+      alignSelf: "center",
+      maxWidth: 560,
+    });
+    dimensions.mockRestore();
   });
 });
