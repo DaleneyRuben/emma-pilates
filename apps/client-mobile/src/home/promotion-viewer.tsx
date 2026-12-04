@@ -151,10 +151,13 @@ export function PromotionViewer({
   startIndex,
 }: PromotionViewerProps) {
   const resolve = useResolvePublicUrl();
-  const { width } = useWindowDimensions();
-  // Follow-up 320 (02Tv): in landscape the image fits the body's height.
-  const [bodyHeight, setBodyHeight] = useState(0);
-  const image = viewerImageSize(width, bodyHeight);
+  const window = useWindowDimensions();
+  // Follow-up 320 (02Tv): the pages follow the body's measured size, which
+  // tracks a rotation even where the window's size inside the Modal lags, and
+  // in landscape the image fits the body's height.
+  const [body, setBody] = useState({ height: 0, width: 0 });
+  const width = body.width > 0 ? body.width : window.width;
+  const image = viewerImageSize(width, body.height);
   const fitted = image.width < width;
   const count = promotions.length;
   const [index, setIndex] = useState(startIndex ?? 0);
@@ -171,8 +174,10 @@ export function PromotionViewer({
     update({ count, index: shown, onClose, onPage: setIndex, width, zoomed });
   }, [count, onClose, shown, update, width, zoomed]);
   // Opening, a rotation or a list that shrank puts the row on the shown page.
+  // A zero-length native animation, not setValue: after a rotation the native
+  // side only took a plain setValue at the next update, one size behind.
   useEffect(() => {
-    slide.setValue(-shown * width);
+    Animated.timing(slide, { duration: 0, toValue: -shown * width, useNativeDriver: true }).start();
   }, [openedAt, shown, slide, width]);
 
   return (
@@ -206,7 +211,10 @@ export function PromotionViewer({
           </View>
           <Animated.View
             {...handlers}
-            onLayout={(event) => setBodyHeight(event.nativeEvent.layout.height)}
+            onLayout={(event) => {
+              const { height: bodyHeight, width: bodyWidth } = event.nativeEvent.layout;
+              setBody({ height: bodyHeight, width: bodyWidth });
+            }}
             style={[
               styles.body,
               {
