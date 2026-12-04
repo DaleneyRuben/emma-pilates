@@ -1,8 +1,8 @@
-import { type ClassHistoryEntryDto, formatListDate } from "@pilates/api-contracts";
+import { type ClassHistoryEntryDto, formatDateTime } from "@pilates/api-contracts";
 import type { ReactElement } from "react";
 import { Image, type RefreshControlProps, ScrollView, StyleSheet, View } from "react-native";
 
-import { boliviaCivilDate, formatSessionDate, formatStartTime } from "../time/session-format";
+import { formatSessionDate, formatStartTime } from "../time/session-format";
 import { ClassThumb } from "../ui/redesign-pieces";
 import { illustrationAspect, illustrations } from "../ui/illustrations";
 import { SectionTitle } from "../ui/section-title";
@@ -35,11 +35,11 @@ function HistoryRow({
   last: boolean;
 }) {
   // Audit CD-02 (C05d, 07T, E-R10): «mié 25 nov · 09:00», the class, «trainer · branch».
-  const when = `${formatListDate(boliviaCivilDate(new Date(entry.startsAt)))} · ${formatStartTime(entry.startsAt)}`;
+  const when = formatDateTime(entry.startsAt);
   const detail = `${entry.trainerName} · ${entry.branchName}`;
   return (
     <View
-      accessibilityLabel={`${formatSessionDate(entry.startsAt)}, ${entry.classTypeName}, ${detail}`}
+      accessibilityLabel={`${formatSessionDate(entry.startsAt)}, ${formatStartTime(entry.startsAt)}, ${entry.classTypeName}, ${detail}`}
       accessible
       style={[styles.row, card ? styles.card : !last && styles.ruled]}
       testID="class-history-row"

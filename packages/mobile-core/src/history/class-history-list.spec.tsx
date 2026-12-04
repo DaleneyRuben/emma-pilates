@@ -160,11 +160,11 @@ describe("ClassHistoryList", () => {
     });
   });
 
-  it("reads each row to a screen reader with its full date", async () => {
+  it("reads each row to a screen reader with its full date and hour", async () => {
     const screen = await render(<ClassHistoryList entries={history} lead="Has asistido a" />);
 
     expect(
-      screen.getByLabelText("Sábado 5 de septiembre, Mat Pilates, Daniela Ortiz · Urubó"),
+      screen.getByLabelText("Sábado 5 de septiembre, 09:00, Mat Pilates, Daniela Ortiz · Urubó"),
     ).toBeOnTheScreen();
   });
 
