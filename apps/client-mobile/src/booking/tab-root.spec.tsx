@@ -59,6 +59,23 @@ describe("The Client tabs", () => {
     expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();
   });
 
+  // R3-1: the second press in the same run reopened the class.
+  it("lands every «Reservar una clase» on the class list, not only the first", async () => {
+    const { screen } = await openDetail({ "/api/v1/bookings": () => jsonResponse([]) });
+    await screen.findByText("Sobre la clase");
+
+    for (const round of [1, 2]) {
+      await fireEvent.press(screen.getByRole("tab", { name: /^Mis reservas$/ }));
+      await fireEvent.press(await screen.findByRole("button", { name: "Reservar una clase" }));
+      await waitFor(() => expect(screen.queryByText("Sobre la clase")).toBeNull());
+      expect(screen.getByRole("button", { name: /^Reformer Pilates \d/ })).toBeOnTheScreen();
+      if (round === 1) {
+        await fireEvent.press(screen.getByRole("button", { name: /^Reformer Pilates \d/ }));
+        await screen.findByText("Sobre la clase");
+      }
+    }
+  });
+
   it("reads the booked class again as soon as the booking succeeds", async () => {
     let reads = 0;
     const { screen } = await openDetail({
