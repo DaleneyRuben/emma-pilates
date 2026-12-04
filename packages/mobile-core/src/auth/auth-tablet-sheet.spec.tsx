@@ -67,13 +67,13 @@ describe("pre-session pages on a tablet", () => {
   });
 });
 
-// Follow-up 317 (rule A): a tablet page draws the branch exactly where its
-// phone twin does (21T «Crea tu contraseña», 26T draw none; 01Tc draws it).
+// Follow-ups 317 and 318 (rule A): a tablet page draws the branch exactly where
+// its phone twin does (21T «Crea tu contraseña» draws none; 01Tc, 21Tb, 26T draw it).
 describe("the branch on a tablet pre-session page", () => {
   const wide = (element: ReactElement) => render(<WideScreens>{element}</WideScreens>);
 
   it.each([
-    ["a branded page", {}],
+    ["a form", { form: true }],
     ["a page that turns the branch off", { brand: false, decoration: "none" as const }],
   ])("leaves it out of %s, as the phone does", async (_kind, props) => {
     windowWidth(834);
@@ -83,7 +83,7 @@ describe("the branch on a tablet pre-session page", () => {
     expect(screen.queryByTestId("ground-decoration-rama")).toBeNull();
   });
 
-  it("draws it on an unbranded page with no way back and a short title", async () => {
+  it("draws it on a page with no way back and no form", async () => {
     windowWidth(834);
     const screen = await wide(<AuthenticationScreen brand={false} title="Revisa tu correo" />);
 

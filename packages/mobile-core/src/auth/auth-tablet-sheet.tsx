@@ -51,9 +51,7 @@ export function TabletAuthScreen({
   return (
     <Screen
       // Kit `deco` (audit row 19, 01Tb): a form with its way back has no branch.
-      decoration={
-        decoration ?? (topBar === undefined && (title?.length ?? 0) <= 18 ? "rama" : "none")
-      }
+      decoration={decoration ?? (topBar === undefined ? "rama" : "none")}
       edges={sheetEdges}
       style={styles.screen}
     >

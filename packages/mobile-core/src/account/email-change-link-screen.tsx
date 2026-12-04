@@ -102,9 +102,9 @@ export function EmailChangeLinkScreen({
         )
       }
       badge={shown.badge}
-      // C26b–e draw no brand and no branch; only C26's change shows the logo.
+      // C26b–e draw no brand; only C26's change shows the logo. Every state
+      // draws the branch (rule A, follow-up 318).
       brand={staff || outcome === "changed"}
-      decoration={staff ? undefined : "none"}
       staff={staff}
       title={shown.title}
     >

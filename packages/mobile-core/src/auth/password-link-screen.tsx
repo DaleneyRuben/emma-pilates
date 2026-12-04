@@ -269,6 +269,7 @@ export function PasswordLinkScreen({
     <AuthenticationScreen
       actions={save}
       eyebrow={activation ? "Activar cuenta" : "Restablecer contraseña"}
+      form
       staff={staff}
       title={activation ? "Crea tu contraseña" : "Crea una contraseña nueva"}
     >

@@ -43,6 +43,7 @@ export function AuthenticationScreen({
   decoration,
   eyebrow,
   footer,
+  form = false,
   revealEndWithKeyboard = false,
   revealTopOn = null,
   staff = false,
@@ -58,12 +59,14 @@ export function AuthenticationScreen({
   bare?: boolean;
   /** «Revisa tu correo» and its siblings draw no wordmark. */
   brand?: boolean;
-  /** Overrides the kit's `deco` rule, for a board that draws no branch (C26b–e). */
+  /** Overrides the kit's `deco` rule (follow-up 317's rule A). */
   decoration?: "none" | "rama";
   /** A small uppercase line over the title, such as «Activar cuenta». */
   eyebrow?: string;
   /** A fixed white panel at the bottom, such as «Crear cuenta». */
   footer?: ReactNode;
+  /** The page is a form (C21, 21T): no branch on its ground. */
+  form?: boolean;
   /** Scroll to the end above the keyboard, while the last field has it (C01b3). */
   revealEndWithKeyboard?: boolean;
   /** A notice above the fields: the form scrolls to its top when it appears (E2). */
@@ -85,11 +88,10 @@ export function AuthenticationScreen({
       </StaffAccessSheet>
     );
   }
-  // Kit `deco` (audit row 19, follow-up 317): the branch only on a page with
-  // no way back, no brand and a short title; a form or a pushed page leaves it
-  // out, on the phone and on the tablet alike.
-  const ground =
-    decoration ?? (topBar === undefined && !brand && (title?.length ?? 0) <= 18 ? "rama" : "none");
+  // Rule A (follow-ups 317, 318): an access page with no way back and no form
+  // draws the branch, whatever its title or logo; a form or a page with «‹»
+  // leaves it out, on the phone and on the tablet alike.
+  const ground = decoration ?? (topBar === undefined && !form ? "rama" : "none");
   if (wide && !staff && !teamAccess) {
     return (
       <TabletAuthScreen
