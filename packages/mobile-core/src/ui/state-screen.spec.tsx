@@ -139,15 +139,18 @@ describe("StateScreen", () => {
     expect(screen.getByTestId("state-screen-disc", hidden)).toHaveStyle({ height: 64, width: 64 });
   });
 
-  it("draws a tablet panel's prompt with a rosa 50 disc and a titulo-fila title", async () => {
+  it("draws a tablet panel's prompt on its white card with a rosa 50 disc and a titulo-fila title", async () => {
     const screen = await render(
       <StateScreen icon="calendar" layout="prompt" testID="prompt" title="Elige una clase" />,
     );
 
+    // 03Tc, 17T, E-C01T (audit row 32): the prompt draws its own 28/24 card.
     expect(screen.getByTestId("prompt")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderRadius: 20,
       gap: 12,
-      paddingHorizontal: 0,
-      paddingVertical: 0,
+      paddingHorizontal: 24,
+      paddingVertical: 28,
     });
     const disc = StyleSheet.flatten(screen.getByTestId("state-screen-disc", hidden).props.style);
     expect(disc).toMatchObject({ backgroundColor: "#FEF6F2", borderColor: "#E7CCBF", height: 64 });

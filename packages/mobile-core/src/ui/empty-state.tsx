@@ -16,6 +16,7 @@ export type EmptyStateProps =
       /** The glyph alone, without its disc (FIX-082). */
       plainIcon?: boolean;
       title: string;
+      testID?: string;
       /**
        * `framed` stands in a list on the ground; `card` draws the kit's white
        * `tarjeta` around it; `panel` is a tablet panel's «nothing chosen» card.
@@ -41,6 +42,7 @@ export function EmptyState(props: EmptyStateProps) {
   const { icon, illustration, message, title, variant = "framed" } = props;
   const action = props.variant === "plain" ? props.action : undefined;
   const plainIcon = props.variant === "plain" ? false : props.plainIcon;
+  const testID = props.variant === "plain" ? undefined : props.testID;
   return (
     <StateScreen
       icon={icon}
@@ -48,6 +50,7 @@ export function EmptyState(props: EmptyStateProps) {
       layout={layouts[variant]}
       plainIcon={plainIcon}
       note={message}
+      testID={testID}
       testIDPrefix="empty-state"
       title={title}
     >

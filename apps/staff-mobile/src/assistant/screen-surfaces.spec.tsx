@@ -41,15 +41,17 @@ describe("Assistant surfaces on Superficie", () => {
     expect(card.queryByTestId("glyph-card", { includeHiddenElements: true })).toBeNull();
   });
 
-  // Rosa Emma: every empty state is a white card.
-  it("draws the tablet's empty panel on the ground, without a card", async () => {
+  // Rosa Emma: every empty state is a white card. E-C01T: the panel's prompt
+  // is that one card itself, with no second card around it.
+  it("draws the tablet's empty panel as one white card", async () => {
     jest
       .spyOn(Dimensions, "get")
       .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
     const screen = await openClientSearch(assistantRoutes());
 
     const panel = screen.getByText("Selecciona una clienta para ver sus detalles").parent;
-    expect(StyleSheet.flatten(panel?.props.style)).not.toHaveProperty("backgroundColor");
+    expect(StyleSheet.flatten(panel?.props.style)).toHaveProperty("backgroundColor", "#FFFBFB");
+    expect(StyleSheet.flatten(panel?.parent?.props.style)).not.toHaveProperty("backgroundColor");
   });
 
   it("puts the unread count on the bell beside Buscar clienta", async () => {

@@ -182,9 +182,15 @@ const styles = StyleSheet.create({
   },
   figureImage: { resizeMode: "contain" },
   inList: { alignSelf: "stretch" },
-  // A tablet panel's «nothing chosen» prompt (03Tc, 17Tn, E-C01T): gap 12, set
-  // in the panel's own white card, which keeps the 28/24 padding.
-  prompt: { alignSelf: "stretch", gap: spacing.md, paddingHorizontal: 0, paddingVertical: 0 },
+  // A tablet panel's «nothing chosen» prompt (03Tc, 17Tn, E-C01T, audit row
+  // 32): gap 12 on its own white card, 28/24.
+  prompt: {
+    ...surfaces.card,
+    alignSelf: "stretch",
+    gap: spacing.md,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.xlLg + 2,
+  },
   promptDisc: { backgroundColor: rosa[50], borderColor: rosa[200], borderWidth: 1 },
   // Kit `resultado` (C24b, C25b, E-P06): a white card, 24/18/20, gap 10.
   result: {
