@@ -175,8 +175,8 @@ describe("Client Inicio on a tablet (02T)", () => {
     expect(screen.getByTestId("shortcut-tiles")).toHaveStyle({ flexDirection: "row" });
   });
 
-  // Redesign C02p: the strip's cards keep their 306 pt on a tablet too.
-  it("keeps the promotion strip's 306 pt cards at 768 pt", async () => {
+  // Follow-up 319: a card spans the 704 pt column (768 less two 32 pt margins).
+  it("spans the column with the promotion card at 768 pt", async () => {
     useWidth(768);
     const screen = await openHome([]);
 
@@ -185,7 +185,7 @@ describe("Client Inicio on a tablet (02T)", () => {
       "Trae a una amiga en diciembre",
     );
     let node = card.parent;
-    while (node !== null && !hasStyle(node, { width: 306 })) node = node.parent;
+    while (node !== null && !hasStyle(node, { width: 704 })) node = node.parent;
     expect(node).not.toBeNull();
   });
 
