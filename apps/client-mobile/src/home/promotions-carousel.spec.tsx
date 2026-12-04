@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { Dimensions } from "react-native";
 
 import App from "../../App";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
@@ -150,6 +151,30 @@ describe("Client Home Promotions carousel", () => {
       expect(screen.queryByTestId("promotion-viewer-pages")).toBeNull();
     });
     expect(screen.getByText("Promoción · 2 de 2")).toBeOnTheScreen();
+  });
+
+  // Follow-up 320 (02Tv): on an iPad in landscape the image fits the height
+  // under the top row, centred, the copy under it at the image's width.
+  it("fits the viewer's image in a landscape iPad's height", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ fontScale: 1, height: 834, scale: 2, width: 1194 });
+    const screen = await openHome(routeFetcher(routes()));
+    await waitFor(() => {
+      expect(screen.getByText("Clases de Barre los sábados")).toBeOnTheScreen();
+    });
+    await fireEvent.press(screen.getByRole("button", { name: /^Promoción · 1 de 2: Nueva sala/ }));
+
+    await fireEvent(screen.getByTestId("promotion-viewer-body"), "layout", {
+      nativeEvent: { layout: { height: 650, width: 1194, x: 0, y: 0 } },
+    });
+    const [frame] = screen.getAllByTestId("promotion-viewer-image-frame");
+    expect(frame).toHaveStyle({ height: 540, width: 960 });
+    expect(screen.getAllByTestId("promotion-viewer-copy")[0]).toHaveStyle({
+      paddingHorizontal: 0,
+      width: 960,
+    });
+    jest.restoreAllMocks();
   });
 
   it("holds a placeholder while the list loads and hides the section when it is empty", async () => {
