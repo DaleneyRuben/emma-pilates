@@ -30,7 +30,7 @@ export function BranchField({
   const line = (
     <>
       <Glyph color={colors.primary} name="pin" size={16} strokeWidth={1.5} />
-      <Text style={styles.label} variant="cuerpo">
+      <Text style={[styles.label, options.length > 1 && styles.labelFill]} variant="cuerpo">
         Sucursal <Text variant="titulo-fila">{selectedName}</Text>
       </Text>
     </>
@@ -52,7 +52,7 @@ export function BranchField({
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
         onPress={() => setOpen((current) => !current)}
-        style={styles.line}
+        style={[styles.line, styles.choosable]}
         testID="branch-field"
       >
         {line}
@@ -74,7 +74,10 @@ export function BranchField({
 }
 
 const styles = StyleSheet.create({
+  // E-D12, E-H11: a Branch to choose spans its card, the chevron at the end.
+  choosable: { alignSelf: "stretch" },
   field: { gap: spacing.sm },
   label: { flexShrink: 1 },
+  labelFill: { flex: 1 },
   line: { alignItems: "center", alignSelf: "flex-start", flexDirection: "row", gap: spacing.sm },
 });
