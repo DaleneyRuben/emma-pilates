@@ -229,12 +229,7 @@ export function RegistrationScreen({
         onChangeText={setEmail}
         value={email}
       />
-      <PhoneField
-        error={phoneError}
-        helper="Te escribimos por WhatsApp si hace falta."
-        onChange={setPhone}
-        value={phone}
-      />
+      <PhoneField error={phoneError} onChange={setPhone} value={phone} />
       <FormField
         autoComplete="new-password"
         error={passwordError}
