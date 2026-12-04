@@ -118,4 +118,19 @@ describe("A nested Screen", () => {
 
     expect(screen.getAllByTestId("ground-blobs")).toHaveLength(1);
   });
+
+  // Walk of #439 (Android tablet, landscape): Pagar sueldo in Sueldos' panel
+  // ended 132 pt short, the tab bar's room kept twice. The outer Screen keeps it.
+  it("keeps no second room for the floating tab bar", async () => {
+    const screen = await render(
+      <InsideTabBar>
+        <Screen testID="outer">
+          <Screen testID="inner" />
+        </Screen>
+      </InsideTabBar>,
+    );
+
+    expect(screen.getByTestId("outer")).toHaveStyle({ paddingBottom: 22 + 68 + 42 });
+    expect(screen.getByTestId("inner")).not.toHaveStyle({ paddingBottom: 22 + 68 + 42 });
+  });
 });

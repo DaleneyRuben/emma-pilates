@@ -137,8 +137,10 @@ export function Screen({ children, decoration, edges, style, ...props }: ScreenP
           style,
           wideStyle,
           // The floating bar's room comes on top of the screen's own bottom
-          // padding, whatever the screen sets.
-          insideTabBar && { paddingBottom: floatingTabBarClearance(insetBottom) + ownBottom },
+          // padding, whatever the screen sets; a nested screen sits inside
+          // its parent's, which keeps that room already.
+          insideTabBar &&
+            parent === null && { paddingBottom: floatingTabBarClearance(insetBottom) + ownBottom },
         ]}
       >
         {/* A screen nested in another (the iPad's client file) stands on its parent's ground. */}
