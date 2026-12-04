@@ -13680,7 +13680,8 @@ Check on the iPhone 16 Pro, the iPad Pro 11 and the Android emulator.
    the whole side stretch inside its 48 pt disc, as heavy as the cobra
    thumbnail, with nothing cut off.
 3. **The main class card.** For such a class the white side stretch is the
-   whole drawing, crisp.
+   whole drawing, crisp. As board C04 places it, it runs 12 pt past the
+   card's right edge, so the end of the reformer is cut there.
 4. **Decorations.** The rama branch (Inicio's ground, phone and tablet) and the
    hojas leaves are clean single lines, in their place, size and colour.
 5. Cobra, reformer and plank are unchanged from Test 225.
