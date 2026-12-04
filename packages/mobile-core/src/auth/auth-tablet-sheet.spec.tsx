@@ -1,7 +1,9 @@
 import { fireEvent, render, within } from "@testing-library/react-native";
+import type { ReactElement } from "react";
 import { Dimensions } from "react-native";
 
 import { WideScreens } from "../ui/tablet-layout";
+import { AuthenticationScreen } from "./auth-layout";
 import type { AuthenticationApi } from "./authentication-api";
 import { AuthenticationFlow } from "./authentication-flow";
 
@@ -62,5 +64,29 @@ describe("pre-session pages on a tablet", () => {
     const screen = await openRecovery(false);
 
     expect(screen.queryByTestId("tablet-auth-hero")).toBeNull();
+  });
+});
+
+// Follow-up 317 (rule A): a tablet page draws the branch exactly where its
+// phone twin does (21T «Crea tu contraseña», 26T draw none; 01Tc draws it).
+describe("the branch on a tablet pre-session page", () => {
+  const wide = (element: ReactElement) => render(<WideScreens>{element}</WideScreens>);
+
+  it.each([
+    ["a branded page", {}],
+    ["a page that turns the branch off", { brand: false, decoration: "none" as const }],
+  ])("leaves it out of %s, as the phone does", async (_kind, props) => {
+    windowWidth(834);
+    const screen = await wide(<AuthenticationScreen title="Crea tu contraseña" {...props} />);
+
+    expect(screen.getByTestId("tablet-auth-hero")).toBeOnTheScreen();
+    expect(screen.queryByTestId("ground-decoration-rama")).toBeNull();
+  });
+
+  it("draws it on an unbranded page with no way back and a short title", async () => {
+    windowWidth(834);
+    const screen = await wide(<AuthenticationScreen brand={false} title="Revisa tu correo" />);
+
+    expect(screen.getByTestId("ground-decoration-rama")).toBeOnTheScreen();
   });
 });
