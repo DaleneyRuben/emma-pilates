@@ -1,4 +1,4 @@
-import { dragKind, settlePage, shouldClose } from "./viewer-drag";
+import { dragKind, releaseSpeed, settlePage, shouldClose } from "./viewer-drag";
 
 describe("dragKind", () => {
   it("waits until the finger has moved past the slop", () => {
@@ -53,5 +53,15 @@ describe("shouldClose", () => {
 
   it("springs back after a short slow drag", () => {
     expect(shouldClose(80, 0.3)).toBe(false);
+  });
+});
+
+describe("releaseSpeed", () => {
+  it("keeps the speed of a finger lifted while moving", () => {
+    expect(releaseSpeed(-0.8, 16)).toBe(-0.8);
+  });
+
+  it("drops the speed of a finger that rested before lifting", () => {
+    expect(releaseSpeed(-0.8, 200)).toBe(0);
   });
 });
