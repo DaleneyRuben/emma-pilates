@@ -165,6 +165,7 @@ function PayRow({ initialSide, row }: { initialSide?: PaySalarySide; row: StaffP
     <ScreenHeader
       backLabel={backLabel}
       eyebrow={`${salaryRoleLabel(row)} · ${payMonthName(row)}`}
+      eyebrowBare
       onBack={() => navigation.goBack()}
       title={name}
     />
@@ -172,14 +173,13 @@ function PayRow({ initialSide, row }: { initialSide?: PaySalarySide; row: StaffP
   const body = (
     <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
       {/* Board D32T (rule 19): beside Sueldos, whose total is the hero, a white card. */}
-      <EmphasisCard
-        eyebrow="Vas a pagar"
-        note={salaryReason(row)}
-        testID="pay-salary-block"
-        whiteInPanel
-      >
+      {/* E-D32a: the amount right under «Vas a pagar», what it pays below. */}
+      <EmphasisCard eyebrow="Vas a pagar" testID="pay-salary-block" whiteInPanel>
         <Text tone={heroTone} variant="cifra-grande">
           {formatMoney(amount)}
+        </Text>
+        <Text tone={heroTone} variant="cuerpo">
+          {salaryReason(row)}
         </Text>
       </EmphasisCard>
       <RowCard>

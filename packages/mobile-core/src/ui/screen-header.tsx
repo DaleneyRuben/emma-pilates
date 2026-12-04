@@ -63,6 +63,7 @@ export function ScreenHeader({
   backLabel,
   children,
   eyebrow,
+  eyebrowBare = false,
   eyebrowPlain = false,
   onBack: givenBack,
   subtitle,
@@ -82,6 +83,8 @@ export function ScreenHeader({
   children?: ReactNode;
   /** An uppercase capsule above the title, such as «Instructora · Jueves 19». */
   eyebrow?: string;
+  /** The eyebrow's `etiqueta` small caps without the capsule, as Pagar sueldo's (E-D32a). */
+  eyebrowBare?: boolean;
   /** The eyebrow as plain `compacto-600` text, as Inicio's date (C02). */
   eyebrowPlain?: boolean;
   /** @deprecated The band always reaches the screen's edges. */
@@ -150,8 +153,10 @@ export function ScreenHeader({
             <Text style={styles.eyebrowPlain} variant="compacto-600">
               {eyebrow}
             </Text>
+          ) : eyebrowBare ? (
+            <Text variant="etiqueta">{eyebrow}</Text>
           ) : (
-            <View style={styles.capsule}>
+            <View style={styles.capsule} testID={`${testID}-eyebrow-capsule`}>
               <Text variant="etiqueta">{eyebrow}</Text>
             </View>
           )}

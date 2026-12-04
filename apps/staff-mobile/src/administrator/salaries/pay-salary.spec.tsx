@@ -81,11 +81,16 @@ describe("Pagar un sueldo", () => {
   it("shows what she will pay and waits for the receipt (E-D32)", async () => {
     const screen = await openSofia(payRoutes(paid).routes);
 
+    // E-D32a: the eyebrow is plain small caps over her name, no capsule.
     expect(screen.getByText("Nutricionista · noviembre")).toBeOnTheScreen();
+    expect(screen.queryByTestId("screen-header-eyebrow-capsule")).toBeNull();
+    // E-D32a: «Vas a pagar», the amount, then what it pays.
     const block = within(screen.getByTestId("pay-salary-block"));
-    expect(block.getByText("Vas a pagar")).toBeOnTheScreen();
-    expect(block.getByText("Bs 450")).toBeOnTheScreen();
-    expect(block.getByText("9 evaluaciones × Bs 50")).toBeOnTheScreen();
+    expect(block.getAllByText(/./).map((text) => text.props.children)).toEqual([
+      "Vas a pagar",
+      "Bs 450",
+      "9 evaluaciones × Bs 50",
+    ]);
     expect(screen.getByRole("button", { name: "Monto, Bs 450,00, Cambiar" })).toBeOnTheScreen();
     expect(screen.getByText(/^Hoy, \S+ \d+ \S+$/)).toBeOnTheScreen();
     expect(
