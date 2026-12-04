@@ -5,7 +5,6 @@ import {
   formatDateTime,
 } from "@pilates/api-contracts";
 import {
-  Bone,
   BrandToast,
   ClientFace,
   colors,
@@ -19,6 +18,7 @@ import {
   OutlinedButton,
   PrimaryButton,
   QueryFailure,
+  RemoteImageFrame,
   radii,
   Screen,
   spacing,
@@ -31,7 +31,7 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useMemo, useState } from "react";
-import { Image, Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import { bodyScroll, CardLabel, RowCard } from "../ui/card-pieces";
 import { BackBar } from "../ui/back-bar";
@@ -146,40 +146,33 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
     }
   };
 
-  const receiptView =
-    receiptUri === null ? (
-      receipt.isError ? (
-        <QueryFailure
-          label="No pudimos mostrar el comprobante."
-          onRetry={() => void receipt.refetch()}
-        />
-      ) : payment.receipt ? (
-        // E-D04d: the receipt's place in rosa 200 over the loading line.
-        <View
-          accessibilityLabel="Cargando el comprobante"
-          accessibilityRole="progressbar"
-          style={styles.receiptLoading}
-        >
-          <Bone height={120} radius={radii.cell} testID="receipt-bone" width="100%" />
-          <Text variant="secundario">Cargando el comprobante…</Text>
-        </View>
-      ) : (
-        <Text variant="secundario">Todavía no hay comprobante.</Text>
-      )
-    ) : (
-      <Pressable
-        accessibilityLabel="Ampliar comprobante"
-        accessibilityRole="imagebutton"
-        onPress={() => setEnlarged(true)}
-      >
-        <Image
-          accessibilityLabel="Comprobante de transferencia"
-          resizeMode="contain"
-          source={{ uri: receiptUri }}
-          style={[styles.receipt, { aspectRatio: receiptRatio }]}
-        />
-      </Pressable>
-    );
+  const receiptView = receipt.isError ? (
+    <QueryFailure
+      label="No pudimos mostrar el comprobante."
+      onRetry={() => void receipt.refetch()}
+    />
+  ) : payment.receipt ? (
+    // Follow-up 325: the receipt's 320 pt box from the first frame, the
+    // skeleton in it until the photo fades in.
+    <Pressable
+      accessibilityLabel="Ampliar comprobante"
+      accessibilityRole="imagebutton"
+      disabled={receiptUri === null}
+      onPress={() => setEnlarged(true)}
+    >
+      <RemoteImageFrame
+        accessibilityLabel="Comprobante de transferencia"
+        failureLabel="No pudimos mostrar el comprobante."
+        height={320}
+        onRetry={() => void receipt.refetch()}
+        style={styles.receipt}
+        testID="receipt-frame"
+        uri={receiptUri}
+      />
+    </Pressable>
+  ) : (
+    <Text variant="secundario">Todavía no hay comprobante.</Text>
+  );
   const failureRow =
     failure === null ? null : (
       <View accessibilityLabel={failure} accessibilityRole="alert">
@@ -380,8 +373,13 @@ const styles = StyleSheet.create({
   heroTop: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   invoiceNote: { textAlign: "center" },
   reasonInput: { minHeight: 96, textAlignVertical: "top" },
-  receiptLoading: { gap: spacing.sm },
-  receipt: { borderRadius: radii.inset, width: "100%" },
+  // Follow-up 325 (E-D04): the receipt's 320 pt box, crema with a rosa 200 rule.
+  receipt: {
+    backgroundColor: colors.surface,
+    borderColor: colors.borderSoft,
+    borderRadius: radii.cell,
+    borderWidth: 1,
+  },
   receiptCard: { ...surfaces.card, gap: spacing.smLg, padding: spacing.lg },
   receiptLabel: { flex: 1 },
   receiptTop: { alignItems: "center", flexDirection: "row", gap: spacing.md },

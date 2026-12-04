@@ -200,11 +200,13 @@ describe("Administrator payments and Session cancellation", () => {
     await waitFor(() => {
       expect(screen.getByLabelText("Comprobante de transferencia")).toBeOnTheScreen();
     });
-    // UX-012 / S9: a portrait receipt keeps its own ratio instead of a fixed square.
-    expect(screen.getByLabelText("Comprobante de transferencia")).toHaveStyle({
-      aspectRatio: 420 / 600,
-      width: "100%",
-    });
+    // Follow-up 325: the receipt sits whole («contain») in its fixed 320 pt box,
+    // so the screen does not move when it arrives.
+    expect(screen.getByTestId("receipt-frame")).toHaveStyle({ height: 320, width: "100%" });
+    expect(screen.getByLabelText("Comprobante de transferencia")).toHaveProp(
+      "resizeMode",
+      "contain",
+    );
 
     await fireEvent.press(screen.getByRole("button", { name: "Ampliar" }));
     await waitFor(() => {
