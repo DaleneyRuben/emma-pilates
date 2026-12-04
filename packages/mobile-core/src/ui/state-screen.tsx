@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Image, StyleSheet, View } from "react-native";
 
 import { Glyph, type GlyphName } from "./glyph";
+import { illustrationAspect } from "./illustrations";
 import { PrimaryButton } from "./primary-button";
 import { TextButton } from "./text-button";
 import { Text } from "./text";
@@ -88,7 +89,11 @@ export function StateScreen({
     >
       {illustration === undefined ? null : (
         <View style={figureStyle(figureSize)} testID={`${testIDPrefix}-illustration`}>
-          <Image source={illustration} style={figureImageStyle(figureSize)} />
+          <Image
+            source={illustration}
+            style={figureImageStyle(figureSize)}
+            testID={`${testIDPrefix}-figure`}
+          />
         </View>
       )}
       {icon === undefined || illustration !== undefined ? null : (
@@ -150,10 +155,12 @@ function figureStyle(size: 104 | 112 | 148) {
   return [styles.figure, { borderRadius: size / 2, height: size, width: size }];
 }
 
-// The drawing is a little wider than its disc (150 in 148, 108 in 104, 116 in 112).
+// The drawing is a little wider than its disc (150 in 148, 108 in 104, 116 in
+// 112). The side stretch's file carries its own margin, so it shows whole
+// (item 5b); any other drawing is contained in the same box.
 function figureImageStyle(size: 104 | 112 | 148) {
   const width = size === 148 ? 150 : size + 4;
-  return [styles.figureImage, { height: Math.round((width * 383) / 560), width }];
+  return [styles.figureImage, { height: Math.round(width / illustrationAspect.sideInDisc), width }];
 }
 
 // Redesign (kit `states.cjs`): the state stands on the ground, centred, with
