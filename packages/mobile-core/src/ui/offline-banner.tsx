@@ -1,4 +1,4 @@
-import { onlineManager, useQueryClient } from "@tanstack/react-query";
+import { notifyManager, onlineManager, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -44,7 +44,9 @@ function useApiUnreachable(): boolean {
           ),
       );
     check();
-    return cache.subscribe(check);
+    // The cache also speaks while a screen renders a new query; its news
+    // reach the state after that render, as with TanStack's own observers.
+    return cache.subscribe(notifyManager.batchCalls(check));
   }, [queryClient]);
 
   return unreachable;
