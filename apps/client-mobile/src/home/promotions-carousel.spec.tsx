@@ -93,7 +93,7 @@ describe("Client Home Promotions carousel", () => {
     expect(screen.getByText("Promoción · 1 de 2")).toBeOnTheScreen();
     expect(screen.getByText("Promoción · 2 de 2")).toBeOnTheScreen();
     expect(screen.getByText("Clases de Barre los sábados")).toBeOnTheScreen();
-    // Jest's window is 750 pt wide: the column less two 16 pt margins, capped at 720.
+    // Jest's window is 750 pt wide: the card spans the column, less two 16 pt margins.
     expect(screen.getAllByTestId("promotion-card")[0]).toHaveStyle({ width: 718 });
     expect(screen.getAllByTestId("promotion-expand")).toHaveLength(2);
     // The dots are hidden from screen readers: «1 de 2» already says it.

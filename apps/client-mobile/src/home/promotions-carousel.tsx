@@ -25,7 +25,7 @@ import {
 } from "react-native";
 
 import { useResolvePublicUrl } from "../client-fetcher";
-import { promotionCardMaxWidth, choosePromotionImageSource } from "./promotion-image";
+import { choosePromotionImageSource } from "./promotion-image";
 import { PromotionExpandBadge } from "./promotion-expand-badge";
 import { PromotionViewer } from "./promotion-viewer";
 
@@ -55,12 +55,13 @@ export function PromotionsCarousel({
   const side = wide ? tabletPageMargin : spacing.lg;
   const window = useWindowDimensions();
   const [column, setColumn] = useState(window.width - side * 2);
-  const cardWidth = Math.min(column, promotionCardMaxWidth);
+  // Follow-up 320: the card spans the row it sits in, on a tablet too.
+  const cardWidth = column;
   // The strip bleeds to the screen's edges: past the 16 or 32 pt margin, and on
-  // a tablet past the centred column too. One page is the column plus that
+  // a tablet past the centred column too. The gap between cards equals that
   // bleed, so the next card starts past the screen's edge and never peeks.
   const bleed = Math.max(side, (window.width - column) / 2);
-  const page = column + bleed;
+  const page = cardWidth + bleed;
   if (loading) {
     return (
       <View accessibilityLabel="Cargando promociones" style={[styles.card, styles.loading]}>
@@ -94,7 +95,7 @@ export function PromotionsCarousel({
   return (
     <View onLayout={measure} style={styles.block} testID="promotions">
       <ScrollView
-        contentContainerStyle={{ gap: page - cardWidth, paddingHorizontal: bleed }}
+        contentContainerStyle={{ gap: bleed, paddingHorizontal: bleed }}
         decelerationRate="fast"
         disableIntervalMomentum
         horizontal
