@@ -85,11 +85,12 @@ export function StaffProfileScreen({ route }: { route: { params?: StaffProfilePa
   });
   const referralCode = ownCode.data?.status === 200 ? ownCode.data.data.referralCode : null;
   const unreadCount = unread.data?.status === 200 ? unread.data.data.unread : 0;
+  // Follow-up 317: Perfil is a tab root with the plank in every state, as C18.
   const header = <RootHeader title="Perfil" />;
 
   if (profile.isPending) {
     return (
-      <Screen style={styles.screen}>
+      <Screen decoration="plank" style={styles.screen}>
         {header}
         <LoadingState label="Cargando perfil" />
       </Screen>
@@ -97,7 +98,7 @@ export function StaffProfileScreen({ route }: { route: { params?: StaffProfilePa
   }
   if (profile.isError || profile.data.status !== 200) {
     return (
-      <Screen style={styles.screen}>
+      <Screen decoration="plank" style={styles.screen}>
         {header}
         <QueryFailure label="No pudimos cargar tu perfil." onRetry={() => void profile.refetch()} />
       </Screen>
@@ -113,7 +114,7 @@ export function StaffProfileScreen({ route }: { route: { params?: StaffProfilePa
   const roleLine = branches === "" ? role : `${role} · ${branches}`;
 
   return (
-    <Screen style={styles.screen}>
+    <Screen decoration="plank" style={styles.screen}>
       {header}
       <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
         <StaffPhotoSummary
