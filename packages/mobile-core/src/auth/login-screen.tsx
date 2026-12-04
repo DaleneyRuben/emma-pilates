@@ -1,11 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
-import { Image, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { useContext, useEffect, useEffectEvent, useRef, useState } from "react";
 import { z } from "zod";
 
-import logo from "../../assets/emma-logo.png";
+import { BrandLogoImage } from "./brand-logo-image";
 import { TeamAccessBadge } from "./auth-layout";
 import { UnconfirmedEmailCard } from "./unconfirmed-email-card";
 import { useOptionalMobileIdentity } from "./identity-provider";
@@ -27,8 +27,6 @@ const loginSchema = z.object({
   password: z.string().min(1, "Escribe tu contraseña."),
 });
 
-// The logo is 1312 × 565 (the owner's file, background removed), as in LoadingState.
-const logoAspect = 565 / 1312;
 /** C01, E-A01: 250 pt on a phone; E-A14T 340 pt for the team's tablet, 01T 380 pt for the client's. */
 const logoWidths = { phone: 250, teamTablet: 340, clientTablet: 380 } as const;
 
@@ -164,14 +162,7 @@ export function LoginScreen({
         {/* Follow-up 288 A, redesign C01h: the logo on the ground fills the top,
             and the form sits in a white sheet anchored to the bottom edge. */}
         <View style={styles.hero} testID="login-hero">
-          <Image
-            accessibilityLabel="Emma Pilates Studio"
-            accessibilityRole="image"
-            accessible
-            resizeMode="contain"
-            source={logo}
-            style={{ height: Math.round(logoWidth * logoAspect), width: logoWidth }}
-          />
+          <BrandLogoImage width={logoWidth} />
           {teamAccess ? <TeamAccessBadge /> : null}
         </View>
         {autoPrompting ? null : (

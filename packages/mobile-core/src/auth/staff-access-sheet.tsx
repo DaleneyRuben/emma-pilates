@@ -1,18 +1,15 @@
 import { useContext, type PropsWithChildren, type ReactNode } from "react";
-import { Image, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
-import logo from "../../assets/emma-logo.png";
 import { FormScrollView } from "../ui/form-scroll-view";
 import type { OutcomeBadgeProps } from "../ui/outcome-badge";
 import { Screen } from "../ui/screen";
 import { useIsTablet } from "../ui/tablet-layout";
 import { Text } from "../ui/text";
 import { colors, radii, shadows, spacing } from "../ui/tokens";
+import { BrandLogoImage } from "./brand-logo-image";
 import { OutcomeDisc } from "./outcome-disc";
-
-// The logo is 1312 × 565 (the owner's file), as on the sign-in.
-const logoAspect = 565 / 1312;
 
 /**
  * A staff link page (E-A06–E-A10): the sign-in's frame, the logo and the
@@ -38,14 +35,7 @@ export function StaffAccessSheet({
     <Screen decoration="rama" edges={sheetEdges} style={styles.screen}>
       <FormScrollView contentContainerStyle={styles.content}>
         <View style={styles.hero}>
-          <Image
-            accessibilityLabel="Emma Pilates Studio"
-            accessibilityRole="image"
-            accessible
-            resizeMode="contain"
-            source={logo}
-            style={{ height: Math.round(logoWidth * logoAspect), width: logoWidth }}
-          />
+          <BrandLogoImage width={logoWidth} />
         </View>
         <View
           style={[

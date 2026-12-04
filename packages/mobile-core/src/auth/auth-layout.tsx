@@ -1,7 +1,5 @@
 import type { PropsWithChildren, ReactNode } from "react";
-import { Image, StyleSheet, View } from "react-native";
-
-import logo from "../../assets/emma-logo.png";
+import { StyleSheet, View } from "react-native";
 
 import { FooterPanel, footerEdges, footerScreen } from "../ui/footer-panel";
 import { FormScrollView } from "../ui/form-scroll-view";
@@ -11,6 +9,7 @@ import { ScreenHeader } from "../ui/screen-header";
 import { Text } from "../ui/text";
 import { colors, radii, shadows, spacing, surfaces } from "../ui/tokens";
 import { useWideScreen } from "../ui/tablet-layout";
+import { BrandLogoImage } from "./brand-logo-image";
 import { TabletAuthScreen } from "./auth-tablet-sheet";
 import { OutcomeDisc } from "./outcome-disc";
 import { StaffAccessSheet } from "./staff-access-sheet";
@@ -24,22 +23,9 @@ export function TeamAccessBadge({ start = false }: { start?: boolean }) {
   );
 }
 
-// The logo is 1312 × 565 (the owner's file), as on the sign-in.
-const logoAspect = 565 / 1312;
-const brandLogoWidth = 132;
-
 /** Redesign C21, C26: the client's link pages open with the logo, small and at the start. */
 function BrandLogo() {
-  return (
-    <Image
-      accessibilityLabel="Emma Pilates Studio"
-      accessibilityRole="image"
-      accessible
-      resizeMode="contain"
-      source={logo}
-      style={styles.brandLogo}
-    />
-  );
+  return <BrandLogoImage style={styles.brandLogo} width={132} />;
 }
 
 /**
@@ -217,14 +203,7 @@ const styles = StyleSheet.create({
   barePanel: { gap: spacing.mdLg, marginTop: spacing.xs },
   bandBody: { gap: spacing.md, paddingBottom: spacing.xs, paddingTop: spacing.xl },
   // C21: `width:132px;align-self:flex-start;margin:-6px 0 2px -6px`.
-  brandLogo: {
-    alignSelf: "flex-start",
-    height: Math.round(brandLogoWidth * logoAspect),
-    marginBottom: 2,
-    marginLeft: -6,
-    marginTop: -6,
-    width: brandLogoWidth,
-  },
+  brandLogo: { alignSelf: "flex-start", marginBottom: 2, marginLeft: -6, marginTop: -6 },
   cardActions: { alignSelf: "stretch", gap: spacing.md },
   // A phone-width column, centred on a tablet instead of stretched.
   content: {

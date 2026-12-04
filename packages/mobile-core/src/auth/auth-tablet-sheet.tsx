@@ -1,9 +1,8 @@
 import { useContext, type PropsWithChildren, type ReactNode } from "react";
-import { Image, Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { Polyline } from "react-native-svg";
 
-import logo from "../../assets/emma-logo.png";
 import { FormScrollView } from "../ui/form-scroll-view";
 import { LineIcon } from "../ui/line-icon";
 import type { OutcomeBadgeProps } from "../ui/outcome-badge";
@@ -11,9 +10,9 @@ import { Screen } from "../ui/screen";
 import { tabletPageMargin } from "../ui/tablet-layout";
 import { Text } from "../ui/text";
 import { colors, radii, shadows, spacing } from "../ui/tokens";
+import { BrandLogoImage } from "./brand-logo-image";
 import { OutcomeDisc } from "./outcome-disc";
 
-const logoAspect = 565 / 1312;
 /** `20T`/`21T`: the logo is 300 pt over the sheet (01T's sign-in keeps 380). */
 const logoWidth = 300;
 
@@ -81,14 +80,7 @@ export function TabletAuthScreen({
               )}
             </Pressable>
           )}
-          <Image
-            accessibilityLabel="Emma Pilates Studio"
-            accessibilityRole="image"
-            accessible
-            resizeMode="contain"
-            source={logo}
-            style={{ height: Math.round(logoWidth * logoAspect), width: logoWidth }}
-          />
+          <BrandLogoImage width={logoWidth} />
         </View>
         <View
           style={[styles.sheet, { paddingBottom: spacing.xxxl + bottom }]}
