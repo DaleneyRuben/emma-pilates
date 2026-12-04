@@ -25,6 +25,7 @@ import {
   spacing,
   TabletColumn,
   TabletColumns,
+  useConnectionLost,
   useIsOnline,
   useOwnOfflineNotice,
   usePullToRefresh,
@@ -127,9 +128,12 @@ export function HomeScreen() {
     loadedProfile !== undefined &&
     loadedSubscription !== undefined;
   useRetryCachedHome(showingCachedHome, queryKeys);
-  // C02i3: Inicio says it under the greeting, so the top banner steps aside.
+  // C02i3: Inicio says it under the greeting, so the top banner steps aside;
+  // only when the connection is really lost (a 502 page is not «Sin conexión»).
+  const connectionLost = useConnectionLost();
+  const offlineNotice = showingCachedHome && connectionLost;
   const focused = useIsFocused();
-  useOwnOfflineNotice(focused && showingCachedHome);
+  useOwnOfflineNotice(focused && offlineNotice);
 
   // Follow-up 246: the hero waits for the Payment too, so a Client whose
   // receipt is in review never sees «Comprar un plan» flash first.
@@ -313,7 +317,7 @@ export function HomeScreen() {
         />
         {/* 02T: the iPad's pairs span the full content width, 16 pt apart. */}
         <TabletColumn gap={iPadPairs ? spacing.lg : spacing.md} width={iPadPairs ? "full" : 720}>
-          {showingCachedHome ? (
+          {offlineNotice ? (
             <NoticeRow
               icon="wifi"
               message="Sin conexión. Mostrando la última información guardada."

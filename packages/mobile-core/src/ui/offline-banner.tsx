@@ -50,6 +50,13 @@ function useApiUnreachable(): boolean {
   return unreachable;
 }
 
+/** True while the device is offline or the API is out of reach: when «Sin conexión» is true. */
+export function useConnectionLost(): boolean {
+  const online = useIsOnline();
+  const unreachable = useApiUnreachable();
+  return !online || unreachable;
+}
+
 // C02i3: a screen that says «Sin conexión» itself (Inicio's aviso strip)
 // owns the notice while it is focused, and the top banner steps aside.
 let owners = 0;
@@ -74,11 +81,10 @@ export function useOwnOfflineNotice(active: boolean) {
 
 /** The one «Sin conexión» banner, above every screen of both apps: white `cuerpo` on 600. */
 export function OfflineBanner() {
-  const online = useIsOnline();
-  const unreachable = useApiUnreachable();
+  const connectionLost = useConnectionLost();
   const owned = useSyncExternalStore(subscribeOwners, () => owners > 0);
 
-  if ((online && !unreachable) || owned) return null;
+  if (!connectionLost || owned) return null;
 
   // Walkthrough n.º 71: the banner sits above the screens, so it keeps the
   // clock and the island clear itself; the screens below then measure no

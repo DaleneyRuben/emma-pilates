@@ -265,6 +265,24 @@ describe("Client Home", () => {
     ).toBeOnTheScreen();
   });
 
+  it("says nothing about the connection when a refresh fails while the API answers", async () => {
+    await persistSeenQueries();
+    // An HTML 502 from a proxy: the API answered, the JSON parse throws.
+    const fetcher = createFetcher({
+      "/api/v1/clients/current": () => jsonResponse(profile),
+      "/api/v1/clients/current/subscription": () => {
+        throw new SyntaxError("JSON Parse error: Unexpected character: <");
+      },
+    });
+    const screen = await render(<App runtime={createRuntime(fetcher)} />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Hola, Lucía")).toBeOnTheScreen();
+    });
+    expect(screen.getByText("Paquete de 8 clases")).toBeOnTheScreen();
+    expect(screen.queryByText(/Sin conexión/)).not.toBeOnTheScreen();
+  });
+
   it("shows the load error when nothing was persisted and the network fails", async () => {
     const fetcher = createFetcher({
       "/api/v1/clients/current": () => {
