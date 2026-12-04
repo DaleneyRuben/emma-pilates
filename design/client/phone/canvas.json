@@ -3362,6 +3362,20 @@
    "w": 390,
    "h": 844,
    "title": "C16h2 · Invita a una amiga · sin plan pagado, con amigas ya invitadas"
+  },
+  "C02v-promocion-pantalla-completa.dc.html": {
+   "x": 1410,
+   "y": 15740,
+   "w": 390,
+   "h": 844,
+   "title": "C02v · La promoción en pantalla completa"
+  },
+  "C02v2-promocion-con-zoom.dc.html": {
+   "x": 1880,
+   "y": 15740,
+   "w": 390,
+   "h": 844,
+   "title": "C02v2 · La promoción con zoom"
   }
  },
  "order": [
@@ -3547,6 +3561,8 @@
   "C10z-pago-agregar-datos-de-factura.dc.html",
   "C01h-iniciar-sesion-hoja-con-logo.dc.html",
   "C02p-inicio-con-promociones.dc.html",
+  "C02v-promocion-pantalla-completa.dc.html",
+  "C02v2-promocion-con-zoom.dc.html",
   "C01w-bienvenida-biometrica.dc.html",
   "C01w2-bienvenida-biometrica-android.dc.html",
   "C01a-iniciar-sesion-campos-por-revisar.dc.html",
