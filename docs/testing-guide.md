@@ -35,7 +35,7 @@ numbered tests.
 | One Evaluación nutricional   | Perfil has one evaluation row; the screen puts the next Evaluation on top with its state (gratis, pago en revisión, pagada, turno liberado) and actions, the turnos below, «Anteriores» at the foot, and reschedules on the same screen (Test 151, FIX-057) | Walkthrough finding 70, the owner's option A (design follow-up 264) |
 | Cash Close                   | Close the day's cash from the Staff app (S25) as the Assistant or the Administrator, and review the history with differences and unclosed days on AW151 (Test 76) | One close a day per Branch and never undone, so use a copy of the fixtures; a sale voided after the close lowers the day's «Ajuste» (Test 89) |
 | Founder membership           | The first 40 Clients get 15 % off from the first Plan except the single class, rounded to the nearest whole boliviano (Test 123 A), a renewal deadline on Mi plan, and a Fundadoras list (Test 88) | The nightly loss needs the worker; a gap of exactly 7 uncovered days keeps the membership |
-| Launch screen                | Cold-start either app on a Release build made locally and see the logo on the blush background until Login is drawn (Test 65) | Native: Expo Go cannot show it, and the store builds carry it only from REL-009's next round |
+| Launch screen                | Cold-start either app on a Release build made locally and see the logo on its rosa halo over crema until Login is drawn (Test 65) | Native: Expo Go cannot show it, and the store builds carry it only from REL-009's next round |
 | Promotion Contacts           | Every active Client is a promotions contact (Clientas lists her; AW35 did until FIX-065) whether or not she agreed, Perfil has no «Recibir promociones» switch, and closing the Account with the box ticked keeps a «Cuenta cerrada» contact (Test 155, FIX-060; Test 60 for app builds before it) | The owner's decision on walkthrough finding 85; the closure part is permanent, so use a copy of the fixtures |
 | Coordinator                  | Sign in as the fixture Coordinator on the admin web (Horario with Nutrición and a class's bookings and waitlist, where she books a Client, Clientes with «Editar perfil» and Congelamientos, Promociones › Carrusel, Referidos and Contactos, Comentarios, Insumos with withdrawals and restocks only, Equipos, Personal where she assigns a Trainer's Branches and reads everyone else, Reglas del estudio read-only, no amount anywhere) and in the Staff app (Client search, «Nuevo cliente» with the invitation card since FIX-040, Bookings, «Cancelar una clase», no sale; client file with WhatsApp, Llamar and Anotar contacto (Test 177); her own «Mis pagos» tab (Test 95)); correct a Client's name and phone as the Administrator too; read the authorization matrix of every endpoint (Test 77) | The counts-only statistics come with STU-003 and «Para contactar» with BKM-013 |
 | Impersonation                | As the Administrator, see and act in the Staff app as a Trainer, Assistant, Nutritionist, or the Coordinator for 30 minutes from Perfil → «Ver la app como…», under the banner with «Salir», and the same through the API with its audit records and refused commands (Test 67) | Nothing is sent to the Staff Member |
@@ -5931,10 +5931,12 @@ with a message or a URL.
 ## Test 65: the launch screen on a cold start (MOB-068)
 
 From the tap on the icon until the first screen is ready, both apps show the
-Emma logo centred on the icons' blush background `#F3E9E7` (design follow-up
-106): 240 pt wide on iOS (phone and iPad alike), 160 dp on Android, where
-Android 12 and newer draw it inside the system's icon circle (invisible on
-the same background). Nothing else is on it, and it fades out over 300 ms
+Emma logo on a soft rosa 100 `#F9E7DF` halo, centred on the crema background
+`#FEF6F2` (design follow-up 321, which replaces 106 and 287 §3). The halo
+fades to nothing with no hard circle edge: 300 pt wide on iOS (phone and iPad
+alike), 192 dp on Android, where Android 12 and newer mask it to the system's
+icon circle (the halo has faded out before that edge, and no icon background
+circle shows). Nothing else is on it, and it fades out over 300 ms
 once Login or the saved session's first screen has drawn; the breathing logo
 of Test 54 then takes over inside that screen's content area when it loads
 data. The screen is native: Expo Go cannot show it, and a store build only
@@ -5963,10 +5965,14 @@ Then, on each device and for each app:
 1. Quit the app if it is open (`xcrun simctl terminate <udid> com.emmapilates.client`
    or `adb shell am force-stop com.emmapilates.client`) and open it again
    from the home screen or the launcher (`xcrun simctl launch <udid> <id>`,
-   `adb shell monkey -p <id> 1`). Expected: at once, the blush screen with
-   the logo and nothing else; a screenshot in the first second catches it.
-   On Android 12+ the logo is smaller than on iOS and sits in the system's
-   circle; no white screen appears before it.
+   `adb shell monkey -p <id> 1`). Expected: at once, the crema screen with
+   the logo on its rosa halo and nothing else; a screenshot in the first
+   second catches it. No grey or white ground, no white glow, no grey ring,
+   and no square or circle edge around the halo. On Android 12+ the halo is smaller than on
+   iOS and no white screen appears before it. A splash that is still rosa or
+   white comes from stale native folders: rebuild after
+   `npx expo prebuild --clean` (the `android/` and `ios/` folders are
+   gitignored prebuild output).
 2. Expected: the logo fades out as the Login screen (or the saved session's
    first screen) appears under it; no white gap between the two. Since
    MOB-069 a credential restore that fails (a keychain the build cannot
