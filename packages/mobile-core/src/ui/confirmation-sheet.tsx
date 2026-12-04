@@ -2,6 +2,7 @@ import type { PropsWithChildren } from "react";
 import { Modal, StyleSheet, View } from "react-native";
 
 import type { GlyphName } from "./glyph";
+import { KeyboardSheetFrame, KeyboardSheetScroll } from "./keyboard-sheet";
 import { OutlinedButton } from "./outlined-button";
 import { PrimaryButton } from "./primary-button";
 import { SheetGrabber, SheetLeadDisc } from "./sheet-pieces";
@@ -71,64 +72,67 @@ export function ConfirmationSheet({
       transparent
       visible={visible}
     >
-      <View style={styles.backdrop}>
+      <KeyboardSheetFrame>
         <View style={styles.sheet} testID={testID}>
           <SheetGrabber />
-          {icon === undefined ? (
-            <>
-              <SheetTitle>{title}</SheetTitle>
-              {children}
-              {note === undefined ? null : <Text variant="cuerpo">{note}</Text>}
-            </>
-          ) : (
-            <View style={styles.hero}>
-              <SheetLeadDisc icon={icon} testID="confirmation-sheet-disc" />
-              <SheetTitle style={styles.centred}>{title}</SheetTitle>
-              {children}
-              {note === undefined ? null : (
-                <Text style={styles.centred} variant="cuerpo">
-                  {note}
-                </Text>
-              )}
-            </View>
-          )}
-          <PrimaryButton
-            busy={busy}
-            disabled={(locked && !busy) || confirmDisabledReason !== undefined}
-            disabledReason={confirmDisabledReason}
-            label={confirmLabel}
-            onPress={onConfirm}
-            testID={confirmTestID}
-            tone={tone === "destructive" ? "error" : tone}
-          />
-          {secondaryAction === undefined ? null : (
-            <OutlinedButton
-              busy={secondaryAction.busy}
-              disabled={busy}
-              label={secondaryAction.label}
-              onPress={secondaryAction.onPress}
+          {/* Its fields stay above the keyboard; it scrolls when it no longer fits (item 4). */}
+          <KeyboardSheetScroll
+            contentContainerStyle={styles.content}
+            testID={testID === undefined ? undefined : `${testID}-scroll`}
+          >
+            {icon === undefined ? (
+              <>
+                <SheetTitle>{title}</SheetTitle>
+                {children}
+                {note === undefined ? null : <Text variant="cuerpo">{note}</Text>}
+              </>
+            ) : (
+              <View style={styles.hero}>
+                <SheetLeadDisc icon={icon} testID="confirmation-sheet-disc" />
+                <SheetTitle style={styles.centred}>{title}</SheetTitle>
+                {children}
+                {note === undefined ? null : (
+                  <Text style={styles.centred} variant="cuerpo">
+                    {note}
+                  </Text>
+                )}
+              </View>
+            )}
+            <PrimaryButton
+              busy={busy}
+              disabled={(locked && !busy) || confirmDisabledReason !== undefined}
+              disabledReason={confirmDisabledReason}
+              label={confirmLabel}
+              onPress={onConfirm}
+              testID={confirmTestID}
+              tone={tone === "destructive" ? "error" : tone}
             />
-          )}
-          <TextButton disabled={locked} label={dismissLabel} onPress={dismiss} />
+            {secondaryAction === undefined ? null : (
+              <OutlinedButton
+                busy={secondaryAction.busy}
+                disabled={busy}
+                label={secondaryAction.label}
+                onPress={secondaryAction.onPress}
+              />
+            )}
+            <TextButton disabled={locked} label={dismissLabel} onPress={dismiss} />
+          </KeyboardSheetScroll>
         </View>
-      </View>
+      </KeyboardSheetFrame>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: {
-    backgroundColor: colors.scrim,
-    flex: 1,
-    justifyContent: "flex-end",
-  },
   centred: { textAlign: "center" },
+  content: { gap: spacing.mdLg },
   hero: { alignItems: "center", gap: spacing.smLg },
   sheet: {
     ...shadows.sheet,
     backgroundColor: colors.card,
     borderTopLeftRadius: radii.band,
     borderTopRightRadius: radii.band,
+    flexShrink: 1,
     gap: spacing.mdLg,
     paddingBottom: spacing.xxl + spacing.xxs,
     paddingHorizontal: spacing.xlSm,

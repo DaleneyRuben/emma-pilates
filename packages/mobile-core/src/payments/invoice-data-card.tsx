@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { useRef } from "react";
+import { Pressable, StyleSheet, type TextInput, View } from "react-native";
 
 import { FormField } from "../ui/form-field";
 import { Text } from "../ui/text";
@@ -134,6 +135,8 @@ export function InvoiceDataFields({
   // E11: a NIT of allowed characters without a digit is marked on the field too.
   const taxId = value.taxId.trim();
   const taxIdIncomplete = !taxIdInvalid && taxId !== "" && !isValidTaxId(taxId);
+  // The keyboard's return key goes from the NIT to the name, then closes (item 4).
+  const name = useRef<TextInput>(null);
   return (
     <View style={styles.fields}>
       <FormField
@@ -149,6 +152,9 @@ export function InvoiceDataFields({
         label="NIT o CI"
         maxLength={taxIdMaxLength}
         onChangeText={(taxId) => onChange({ ...value, taxId })}
+        onSubmitEditing={() => name.current?.focus()}
+        returnKeyType="next"
+        submitBehavior="submit"
         testID="invoice-tax-id"
         value={value.taxId}
       />
@@ -157,7 +163,9 @@ export function InvoiceDataFields({
         autoCorrect={false}
         label="Nombre o razón social"
         maxLength={nameMaxLength}
-        onChangeText={(name) => onChange({ ...value, name })}
+        onChangeText={(text) => onChange({ ...value, name: text })}
+        ref={name}
+        returnKeyType="done"
         testID="invoice-name"
         value={value.name}
       />

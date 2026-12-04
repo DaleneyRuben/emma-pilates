@@ -89,6 +89,7 @@ export * from "./ui/footer-panel";
 export * from "./ui/country-picker";
 export * from "./ui/phone-field";
 export * from "./ui/form-scroll-view";
+export * from "./ui/keyboard-sheet";
 export * from "./ui/full-screen-image";
 export * from "./invoices/load-pdf-page";
 export * from "./invoices/pdf-invoice";
