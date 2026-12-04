@@ -10,7 +10,7 @@ import {
   Text,
   useWideScreen,
 } from "@pilates/mobile-core";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Image,
   type LayoutChangeEvent,
@@ -62,6 +62,16 @@ export function PromotionsCarousel({
   // bleed, so the next card starts past the screen's edge and never peeks.
   const bleed = Math.max(side, (window.width - column) / 2);
   const page = cardWidth + bleed;
+  // A rotation changes the page but not the strip's offset, and iOS does not
+  // snap again: put the current card back in place.
+  const strip = useRef<ScrollView>(null);
+  const laidOut = useRef(page);
+  useEffect(() => {
+    // Only a new page size moves the strip; a swipe has already settled it.
+    if (laidOut.current === page) return;
+    laidOut.current = page;
+    strip.current?.scrollTo({ animated: false, x: current * page });
+  }, [current, page]);
   if (loading) {
     return (
       <View accessibilityLabel="Cargando promociones" style={[styles.card, styles.loading]}>
@@ -100,6 +110,7 @@ export function PromotionsCarousel({
         disableIntervalMomentum
         horizontal
         onMomentumScrollEnd={settle}
+        ref={strip}
         scrollEnabled={several}
         showsHorizontalScrollIndicator={false}
         snapToAlignment="start"
@@ -159,7 +170,12 @@ export function PromotionsCarousel({
       ) : null}
       <PromotionViewer
         onClose={() => setOpened(null)}
-        onImageMissing={markMissing}
+        onImageMissing={(promotionId) => {
+          // The viewer's large image is gone: hide the promotion as its
+          // thumbnail would, by the thumbnail's URL.
+          const card = cards.find(({ promotion }) => promotion.id === promotionId);
+          if (card !== undefined) markMissing(card.sourceUrl);
+        }}
         promotions={cards.map(({ promotion }) => promotion)}
         startIndex={opened}
       />

@@ -31,3 +31,11 @@ export function settlePage({ count, dx, index, vx, width }: Settle): number {
 export function shouldClose(dy: number, vy: number): boolean {
   return dy > closeDistance || vy > closeSpeed;
 }
+
+/** How long a finger may rest before its last speed no longer counts as a throw. */
+const restMs = 80;
+
+/** A release's speed: 0 once the finger rested before lifting. */
+export function releaseSpeed(speed: number, idleMs: number): number {
+  return idleMs > restMs ? 0 : speed;
+}

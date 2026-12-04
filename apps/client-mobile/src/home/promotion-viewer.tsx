@@ -2,6 +2,7 @@ import type { PromotionDto } from "@pilates/api-contracts";
 import { LineIcon, spacing, Text } from "@pilates/mobile-core";
 import { useEffect, useState } from "react";
 import {
+  type AccessibilityActionEvent,
   Animated,
   type GestureResponderEvent,
   Modal,
@@ -16,8 +17,15 @@ import { Line } from "react-native-svg";
 
 import { useResolvePublicUrl } from "../client-fetcher";
 import { choosePromotionImageSource, viewerImageSize } from "./promotion-image";
-import { dragKind, settlePage, shouldClose, type ViewerDrag } from "./viewer-drag";
+import { dragKind, releaseSpeed, settlePage, shouldClose, type ViewerDrag } from "./viewer-drag";
 import { ZoomableImage } from "./zoomable-image";
+
+const adjustActions = [{ name: "increment" }, { name: "decrement" }];
+
+/** A zero-length native animation: it reaches the native side at once. */
+function jump(value: Animated.Value, toValue: number) {
+  Animated.timing(value, { duration: 0, toValue, useNativeDriver: true }).start();
+}
 
 // Follow-up 319 (C02v): the photo viewer's near-black ground, so the artwork's
 // own colours read true.
@@ -61,6 +69,8 @@ function createDrag() {
   };
   let track: Track | null = null;
   let kind: ViewerDrag | null = null;
+  // The page a drag just sprang to, so the realign effect leaves its spring be.
+  let turnedTo: number | null = null;
   const update = (next: Box) => {
     box = next;
   };
@@ -85,14 +95,22 @@ function createDrag() {
       if (!shouldClose(dy, vy)) return back();
       track = null;
       kind = null;
-      drop.setValue(0);
+      // The page fades out where the finger left it; opening resets it.
       return box.onClose();
     }
     const next = settlePage({ ...box, dx, vx });
     track = null;
     kind = null;
     spring(slide, -next * box.width);
-    if (next !== box.index) box.onPage(next);
+    if (next === box.index) return;
+    turnedTo = next;
+    box.onPage(next);
+  };
+  /** Whether the shown page is the one a drag already sprang to. */
+  const turnedBy = (index: number) => {
+    const own = turnedTo === index;
+    turnedTo = null;
+    return own;
   };
 
   const onTouchStart = (event: GestureResponderEvent) => {
@@ -124,16 +142,23 @@ function createDrag() {
       track = null;
       return;
     }
-    const { pageX, pageY } = event.nativeEvent;
-    settle(pageX - track.x, pageY - track.y, track.vx, track.vy);
+    const { pageX, pageY, timestamp } = event.nativeEvent;
+    const idle = timestamp - track.at;
+    settle(
+      pageX - track.x,
+      pageY - track.y,
+      releaseSpeed(track.vx, idle),
+      releaseSpeed(track.vy, idle),
+    );
   };
   const handlers = { onTouchCancel: back, onTouchEnd, onTouchMove, onTouchStart };
-  return { drop, handlers, slide, update };
+  return { drop, handlers, slide, turnedBy, update };
 }
 
 type PromotionViewerProps = {
   onClose: () => void;
-  onImageMissing: (sourceUrl: string) => void;
+  /** Called with the promotion's id when its image fails to load. */
+  onImageMissing: (promotionId: string) => void;
   promotions: readonly PromotionDto[];
   /** The promotion that opened the viewer; null keeps it closed. */
   startIndex: number | null;
@@ -169,16 +194,25 @@ export function PromotionViewer({
     if (startIndex !== null) setIndex(Math.min(startIndex, Math.max(0, count - 1)));
     setZoomed(false);
   }
-  const [{ drop, handlers, slide, update }] = useState(createDrag);
+  const [{ drop, handlers, slide, turnedBy, update }] = useState(createDrag);
   useEffect(() => {
     update({ count, index: shown, onClose, onPage: setIndex, width, zoomed });
   }, [count, onClose, shown, update, width, zoomed]);
-  // Opening, a rotation or a list that shrank puts the row on the shown page.
-  // A zero-length native animation, not setValue: after a rotation the native
-  // side only took a plain setValue at the next update, one size behind.
+  // Opening, a rotation, a list that shrank or a screen reader's page turn puts
+  // the row on the shown page; a drag's own turn keeps its spring. A zero-length
+  // native animation, not setValue: after a rotation the native side only took
+  // a plain setValue at the next update, one size behind.
   useEffect(() => {
-    Animated.timing(slide, { duration: 0, toValue: -shown * width, useNativeDriver: true }).start();
-  }, [openedAt, shown, slide, width]);
+    if (turnedBy(shown)) return;
+    jump(slide, -shown * width);
+  }, [openedAt, shown, slide, turnedBy, width]);
+  useEffect(() => {
+    if (openedAt !== null) jump(drop, 0);
+  }, [drop, openedAt]);
+  const turn = (event: AccessibilityActionEvent) => {
+    const step = event.nativeEvent.actionName === "increment" ? 1 : -1;
+    setIndex(Math.max(0, Math.min(count - 1, shown + step)));
+  };
 
   return (
     <Modal
@@ -241,7 +275,15 @@ export function PromotionViewer({
                 const current = i === shown;
                 return (
                   <View
+                    // A screen reader cannot swipe the row: the shown page is
+                    // one adjustable element that steps between promotions.
+                    accessibilityActions={count > 1 ? adjustActions : undefined}
                     accessibilityElementsHidden={!current}
+                    accessibilityLabel={`${item.headline}. ${item.description}`}
+                    accessibilityRole={count > 1 ? "adjustable" : "image"}
+                    accessibilityValue={count > 1 ? { text: `${i + 1} de ${count}` } : undefined}
+                    accessible={current}
+                    onAccessibilityAction={turn}
                     importantForAccessibility={current ? "auto" : "no-hide-descendants"}
                     key={item.id}
                     style={[styles.page, { width }]}
@@ -251,7 +293,7 @@ export function PromotionViewer({
                       <ZoomableImage
                         height={image.height}
                         label={item.headline}
-                        onError={() => onImageMissing(source.url)}
+                        onError={() => onImageMissing(item.id)}
                         onZoomChange={setZoomed}
                         uri={resolve(source.url)}
                         width={image.width}
