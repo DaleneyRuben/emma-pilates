@@ -1,6 +1,6 @@
 import type { ClassHistoryEntryDto } from "@pilates/api-contracts";
 
-import { boliviaCivilDate, dayChipLabel, formatMonthHeading } from "../time/session-format";
+import { formatMonthHeading } from "../time/session-format";
 
 export type ClassHistoryGroup = {
   heading: string;
@@ -45,10 +45,4 @@ export function summarizeClassHistory(entries: ClassHistoryEntryDto[]): string {
       ? ""
       : ` de ${yearFormatter.format(oldest)}`;
   return `${classCountLabel(entries.length)} desde ${since}${year}`;
-}
-
-/** The row's day column: the Bolivia day of the month, zero-padded, and its weekday. */
-export function historyDayLabel(startsAt: string): { day: string; weekday: string } {
-  const civilDate = boliviaCivilDate(new Date(startsAt));
-  return { day: civilDate.slice(8, 10), weekday: dayChipLabel(civilDate).weekday };
 }
