@@ -259,7 +259,7 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
         />
         {shownError === null ? null : <NoticeRow danger message={shownError} />}
         {/* Redesign C10 and 10T (rule 27): the line and the button end the form, in a 480 column. */}
-        <View testID="payment-footer">
+        <View style={styles.footer} testID="payment-footer">
           <TabletColumn gap={spacing.smd} width={480}>
             {offReason === undefined ? (
               <Text style={styles.note} variant="secundario">
@@ -341,6 +341,8 @@ const styles = StyleSheet.create({
     paddingTop: spacing.lgXl,
   },
   heroLine: { maxWidth: 214 },
+  // «pie-de-accion»: 2 pt more above the line than the page's gap.
+  footer: { marginTop: spacing.xxs },
   note: { textAlign: "center" },
   screen: { gap: spacing.lg },
 });

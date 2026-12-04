@@ -192,7 +192,7 @@ export function FreezePlanScreen() {
       {header}
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {/* A tablet keeps the form in a centred 560 pt column. */}
-        <TabletColumn gap={spacing.md} width={560}>
+        <TabletColumn gap={spacing.md} phoneGap={spacing.sm} width={560}>
           {attempted && open ? <FormErrorSummary fields={missing} /> : null}
           {/* Redesign C12i: the rules as an informative line, led by the info glyph. */}
           <NoticeRow

@@ -266,7 +266,11 @@ export function HomeScreen() {
           profile={loadedProfile.data}
         />
         {/* 02T: the iPad's pairs span the full content width, 16 pt apart. */}
-        <TabletColumn gap={iPadPairs ? spacing.lg : spacing.md} width={iPadPairs ? "full" : 720}>
+        <TabletColumn
+          gap={iPadPairs ? spacing.lg : spacing.md}
+          phoneGap={promotionsShown ? spacing.smLg : spacing.md}
+          width={iPadPairs ? "full" : 720}
+        >
           {offlineNotice ? (
             <NoticeRow
               icon="wifi"

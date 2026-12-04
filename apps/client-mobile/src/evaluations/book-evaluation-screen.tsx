@@ -157,7 +157,7 @@ export function BookEvaluationScreen({
       />
       <ScrollView contentContainerStyle={styles.content}>
         {/* 14T: the appointment in a centred 520 pt column. */}
-        <TabletColumn gap={spacing.md} width={520}>
+        <TabletColumn gap={spacing.md} phoneGap={spacing.sm} width={520}>
           {/* Redesign C14: the slot as the main card, the hour first, the white plank on the right. */}
           <View style={styles.hero} testID="evaluation-hero">
             <Image
@@ -214,7 +214,7 @@ export function BookEvaluationScreen({
       </ScrollView>
       {/* C14: the button and its line sit on the white footer. */}
       <FooterPanel testID="evaluation-footer">
-        <TabletColumn gap={spacing.sm} width={520}>
+        <TabletColumn gap={spacing.smd} width={520}>
           {slot.included || receipt === null ? null : (
             <Text style={styles.note} variant="secundario">
               El estudio revisa tu pago y te avisa por la app
