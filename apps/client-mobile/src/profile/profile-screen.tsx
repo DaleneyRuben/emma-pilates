@@ -79,12 +79,13 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
     profile.data?.status === 200 ? (profile.data.data.photo?.imageAssetId ?? null) : null,
   );
 
-  // C18: the tab's root, so the band has no way back.
+  // C18: the tab's root, so the band has no way back; C18a and C18a2 keep
+  // the plank while it loads or fails (follow-up 317).
   const header = <ScreenHeader title="Perfil" />;
 
   if (profile.isPending) {
     return (
-      <Screen style={styles.screen}>
+      <Screen decoration="plank" style={styles.screen}>
         {header}
         <ProfileLoading />
       </Screen>
@@ -93,7 +94,7 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
 
   if (profile.isError || profile.data.status !== 200) {
     return (
-      <Screen style={styles.screen}>
+      <Screen decoration="plank" style={styles.screen}>
         {header}
         <QueryFailure label="No pudimos cargar tu perfil." onRetry={() => void profile.refetch()} />
       </Screen>
