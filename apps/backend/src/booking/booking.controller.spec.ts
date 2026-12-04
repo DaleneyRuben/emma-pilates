@@ -259,7 +259,34 @@ describe('BookingController', () => {
       controller.list('Bearer AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'),
     ).resolves.toEqual([{ bookingId: 'booking-id', sessionId: 'session-id' }]);
 
-    expect(listClassHistory).toHaveBeenCalledWith(principal);
+    expect(listClassHistory).toHaveBeenCalledWith(principal, {
+      includeAbsences: false,
+    });
+  });
+
+  // Item 11: only an app that draws no-shows asks for them; older builds never see one.
+  it('adds the no-shows to the class history only when asked', async () => {
+    const listClassHistory = jest.fn().mockResolvedValue([]);
+    const controller = new ClassHistoryController(
+      listClassHistory,
+      resolvePrincipal,
+    );
+
+    await controller.list(
+      'Bearer AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+      {
+        includeAbsences: 'true',
+      },
+    );
+
+    expect(listClassHistory).toHaveBeenCalledWith(principal, {
+      includeAbsences: true,
+    });
+    await expect(
+      controller.list('Bearer AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', {
+        includeAbsences: 'yes',
+      }),
+    ).rejects.toThrow();
   });
 
   it('records a Trainer attendance roster', async () => {

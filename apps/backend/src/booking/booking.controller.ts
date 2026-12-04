@@ -45,6 +45,7 @@ import {
   classesLeftThisWeekQuery,
   type CancellationCommandHandler,
   type ClassHistoryHandler,
+  parseClassHistoryQuery,
   type CommandHandler,
   type RescheduleCommandHandler,
 } from './booking-controller-support';
@@ -303,13 +304,23 @@ export class ClassHistoryController {
 
   @Get('history')
   @ApiOperation({ operationId: 'listClassHistory' })
+  @ApiQuery({
+    name: 'includeAbsences',
+    required: false,
+    type: Boolean,
+    description:
+      'Item 11: also the classes she did not attend (outcome absent); older apps leave it out and get attended classes only',
+  })
   @ApiOkResponse({ type: ClassHistoryEntryDto, isArray: true })
   async list(
     @Headers('authorization') authorization: string | undefined,
+    @Query() query: unknown = {},
   ): Promise<ClassHistoryEntryDto[]> {
     const principal = await this.authenticate(authorization);
+    const parsed = parseClassHistoryQuery(query);
+    if (parsed === null) throw invalidRequest('Invalid class history query');
     try {
-      return await this.listClassHistory(principal);
+      return await this.listClassHistory(principal, parsed);
     } catch (error) {
       return rethrowAsProblem(error);
     }

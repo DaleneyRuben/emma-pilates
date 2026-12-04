@@ -1548,7 +1548,17 @@
     "/api/v1/bookings/history": {
       "get": {
         "operationId": "listClassHistory",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "includeAbsences",
+            "required": false,
+            "in": "query",
+            "description": "Item 11: also the classes she did not attend (outcome absent); older apps leave it out and get attended classes only",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
@@ -13001,6 +13011,14 @@
           "endsAt": {
             "format": "date-time",
             "type": "string"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "attended",
+              "absent"
+            ],
+            "description": "Item 11: whether she came; absent only when the app asked for includeAbsences"
           }
         },
         "required": [
@@ -13011,7 +13029,8 @@
           "trainerPhoto",
           "branchName",
           "startsAt",
-          "endsAt"
+          "endsAt",
+          "outcome"
         ]
       },
       "TrainerScheduleSessionDto": {

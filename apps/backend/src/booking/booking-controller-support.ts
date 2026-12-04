@@ -1,4 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
+import { z } from 'zod';
 import type { AuthenticatedPrincipal } from '../system-identity/authentication/resolve-authenticated-principal';
 import type { ClassHistoryEntryDto } from './booking.dto';
 import type { TrainerScheduleSession } from './trainer-schedule';
@@ -33,6 +34,7 @@ export type RescheduleCommandHandler = (
 ) => Promise<{ id: string; subscriptionId?: string }>;
 export type ClassHistoryHandler = (
   principal: AuthenticatedPrincipal,
+  options: { includeAbsences: boolean },
 ) => Promise<ClassHistoryEntryDto[]>;
 export type AttendanceHandler = (
   command: {
@@ -58,4 +60,18 @@ export const rethrowAsProblem = (error: unknown): never => {
   const problem = error instanceof Error ? commandProblem(error) : null;
   if (problem !== null) throw problem;
   throw error;
+};
+
+const classHistoryQuerySchema = z.object({
+  includeAbsences: z.enum(['true', 'false']).optional(),
+});
+
+/** Item 11: `includeAbsences=true` adds the no-shows; anything else is refused. */
+export const parseClassHistoryQuery = (
+  value: unknown,
+): { includeAbsences: boolean } | null => {
+  const result = classHistoryQuerySchema.safeParse(value ?? {});
+  return result.success
+    ? { includeAbsences: result.data.includeAbsences === 'true' }
+    : null;
 };

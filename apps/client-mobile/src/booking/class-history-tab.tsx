@@ -19,7 +19,10 @@ import { RecentClassHistory } from "./recent-class-history";
  */
 export function ClassHistoryTab({ onSeeAll }: { onSeeAll?: () => void } = {}) {
   const fetcher = useClientFetcher();
-  const history = useListClassHistory({ fetcher, query: { refetchOnMount: "always" } });
+  const history = useListClassHistory(undefined, {
+    fetcher,
+    query: { refetchOnMount: "always" },
+  });
   const queryKeys = [getListClassHistoryQueryKey()];
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);

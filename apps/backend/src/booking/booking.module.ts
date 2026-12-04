@@ -238,11 +238,19 @@ import { invoiceFileWiring } from './payments/invoice-file/invoice-file-wiring';
         (prisma: PrismaClient) =>
         (
           principal: import('../system-identity/authentication/resolve-authenticated-principal').AuthenticatedPrincipal,
+          options: { includeAbsences: boolean },
         ) =>
-          listClassHistory(principal, {
-            findAttendedBookings: (clientId) =>
-              createCatalogRepository(prisma).findAttendedBookings(clientId),
-          }),
+          listClassHistory(
+            principal,
+            {
+              findClassHistory: (clientId, query) =>
+                createCatalogRepository(prisma).findClassHistory(
+                  clientId,
+                  query,
+                ),
+            },
+            options,
+          ),
     },
     {
       provide: trainerSchedule,

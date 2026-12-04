@@ -21,6 +21,7 @@ const entry = (
   branchName,
   startsAt,
   endsAt: startsAt,
+  outcome: "attended" as "attended" | "absent",
 });
 
 const history = [

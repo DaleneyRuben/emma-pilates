@@ -148,6 +148,10 @@ export type CatalogRepository = {
     clientId: string;
     from: Date;
   }): Promise<UpcomingClientBooking[]>;
+  findClassHistory(
+    clientId: string,
+    options: { includeAbsences: boolean },
+  ): Promise<ClassHistoryEntry[]>;
   findAttendedBookings(clientId: string): Promise<ClassHistoryEntry[]>;
   findStaffProfile(staffMemberId: string): Promise<StaffProfile | null>;
 };

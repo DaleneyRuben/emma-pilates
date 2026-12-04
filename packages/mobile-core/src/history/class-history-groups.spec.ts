@@ -13,6 +13,7 @@ const entry = (bookingId: string, startsAt: string) => ({
   branchName: "Centro",
   startsAt,
   endsAt: startsAt,
+  outcome: "attended" as const,
 });
 
 // MOB-040: 07 and S22 group the attended classes by month, head each group

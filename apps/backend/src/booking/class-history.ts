@@ -11,19 +11,29 @@ export type ClassHistoryEntry = {
   branchName: string;
   startsAt: Date;
   endsAt: Date;
+  /** Item 11: whether she came; `absent` only reaches an app that asks for no-shows. */
+  outcome: 'attended' | 'absent';
 };
 
 type ClassHistoryDependencies = {
-  findAttendedBookings(clientId: string): Promise<ClassHistoryEntry[]>;
+  findClassHistory(
+    clientId: string,
+    options: { includeAbsences: boolean },
+  ): Promise<ClassHistoryEntry[]>;
 };
 
 export const listClassHistory = (
   principal: AuthenticatedPrincipal,
   dependencies: ClassHistoryDependencies,
+  { includeAbsences }: { includeAbsences: boolean } = {
+    includeAbsences: false,
+  },
 ): Promise<ClassHistoryEntry[]> => {
   if (principal.identity.kind !== 'client') {
     throw new BookingAccessDeniedError();
   }
 
-  return dependencies.findAttendedBookings(principal.identity.clientId);
+  return dependencies.findClassHistory(principal.identity.clientId, {
+    includeAbsences,
+  });
 };

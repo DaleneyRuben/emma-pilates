@@ -193,6 +193,7 @@ import type {
   ListAdminSuppliesParams,
   ListAdminWithdrawalsParams,
   ListAdministratorSessionsParams,
+  ListClassHistoryParams,
   ListEquipmentFlaggedSessionsParams,
   ListEquipmentIssuesParams,
   ListEquipmentParams,
@@ -6156,15 +6157,28 @@ export type listClassHistoryResponseSuccess = listClassHistoryResponse200 & {
 };
 export type listClassHistoryResponse = listClassHistoryResponseSuccess;
 
-export const getListClassHistoryUrl = () => {
-  return `/api/v1/bookings/history`;
+export const getListClassHistoryUrl = (params?: ListClassHistoryParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/bookings/history?${stringifiedParams}`
+    : `/api/v1/bookings/history`;
 };
 
 export const listClassHistory = async (
+  params?: ListClassHistoryParams,
   options?: RequestInit,
   fetchFn?: typeof globalThis.fetch,
 ): Promise<listClassHistoryResponse> => {
-  const res = await (fetchFn ?? fetch)(getListClassHistoryUrl(), {
+  const res = await (fetchFn ?? fetch)(getListClassHistoryUrl(params), {
     ...options,
     method: "GET",
   });
@@ -6179,31 +6193,42 @@ export const listClassHistory = async (
   } as listClassHistoryResponse;
 };
 
-export const getListClassHistoryQueryKey = () => {
-  return [`/api/v1/bookings/history`] as const;
+export const getListClassHistoryQueryKey = (
+  params?: ListClassHistoryParams,
+) => {
+  return [`/api/v1/bookings/history`, ...(params ? [params] : [])] as const;
 };
 
 export const getListClassHistoryQueryOptions = <
   TData = Awaited<ReturnType<typeof listClassHistory>>,
   TError = unknown,
->(options?: {
-  query?: Partial<
-    UseQueryOptions<Awaited<ReturnType<typeof listClassHistory>>, TError, TData>
-  >;
-  fetch?: RequestInit;
-  fetcher?: typeof globalThis.fetch;
-}) => {
+>(
+  params?: ListClassHistoryParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listClassHistory>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+) => {
   const {
     query: queryOptions,
     fetch: fetchOptions,
     fetcher: fetcherFn,
   } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getListClassHistoryQueryKey();
+  const queryKey =
+    queryOptions?.queryKey ?? getListClassHistoryQueryKey(params);
 
   const queryFn: QueryFunction<
     Awaited<ReturnType<typeof listClassHistory>>
-  > = ({ signal }) => listClassHistory({ signal, ...fetchOptions }, fetcherFn);
+  > = ({ signal }) =>
+    listClassHistory(params, { signal, ...fetchOptions }, fetcherFn);
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof listClassHistory>>,
@@ -6221,6 +6246,7 @@ export function useListClassHistory<
   TData = Awaited<ReturnType<typeof listClassHistory>>,
   TError = unknown,
 >(
+  params: undefined | ListClassHistoryParams,
   options: {
     query: Partial<
       UseQueryOptions<
@@ -6248,6 +6274,7 @@ export function useListClassHistory<
   TData = Awaited<ReturnType<typeof listClassHistory>>,
   TError = unknown,
 >(
+  params?: ListClassHistoryParams,
   options?: {
     query?: Partial<
       UseQueryOptions<
@@ -6275,6 +6302,7 @@ export function useListClassHistory<
   TData = Awaited<ReturnType<typeof listClassHistory>>,
   TError = unknown,
 >(
+  params?: ListClassHistoryParams,
   options?: {
     query?: Partial<
       UseQueryOptions<
@@ -6295,6 +6323,7 @@ export function useListClassHistory<
   TData = Awaited<ReturnType<typeof listClassHistory>>,
   TError = unknown,
 >(
+  params?: ListClassHistoryParams,
   options?: {
     query?: Partial<
       UseQueryOptions<
@@ -6310,7 +6339,7 @@ export function useListClassHistory<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 } {
-  const queryOptions = getListClassHistoryQueryOptions(options);
+  const queryOptions = getListClassHistoryQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
