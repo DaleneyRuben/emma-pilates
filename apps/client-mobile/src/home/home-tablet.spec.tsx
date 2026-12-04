@@ -175,7 +175,7 @@ describe("Client Inicio on a tablet (02T)", () => {
     expect(screen.getByTestId("shortcut-tiles")).toHaveStyle({ flexDirection: "row" });
   });
 
-  // Follow-up 319: a card spans the 704 pt column (768 less two 32 pt margins).
+  // Follow-up 319 and 320: a card spans the 704 pt column (768 less two 32 pt margins).
   it("spans the column with the promotion card at 768 pt", async () => {
     useWidth(768);
     const screen = await openHome([]);
@@ -186,6 +186,21 @@ describe("Client Inicio on a tablet (02T)", () => {
     );
     let node = card.parent;
     while (node !== null && !hasStyle(node, { width: 704 })) node = node.parent;
+    expect(node).not.toBeNull();
+  });
+
+  // Follow-up 320: on the iPad's paired layout the card spans the whole content
+  // width between the pairs (834 less two 32 pt margins), with no 720 pt cap.
+  it("spans the iPad's full content width with the promotion card", async () => {
+    useWidth(834);
+    const screen = await openHome([booking]);
+
+    await waitFor(() => expect(screen.getByTestId("promotions-carousel")).toBeOnTheScreen());
+    const card = within(screen.getByTestId("promotions-carousel")).getByText(
+      "Trae a una amiga en diciembre",
+    );
+    let node = card.parent;
+    while (node !== null && !hasStyle(node, { width: 770 })) node = node.parent;
     expect(node).not.toBeNull();
   });
 
