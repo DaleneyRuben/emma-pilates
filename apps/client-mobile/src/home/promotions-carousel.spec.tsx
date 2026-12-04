@@ -1,6 +1,5 @@
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
-import { Dimensions } from "react-native";
 
 import App from "../../App";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
@@ -155,11 +154,9 @@ describe("Client Home Promotions carousel", () => {
   });
 
   // Follow-up 320 (02Tv): on an iPad in landscape the image fits the height
-  // under the top row, centred, the copy under it at the image's width.
+  // under the top row, centred, the copy under it at the image's width. The
+  // pages follow the body's measured size, which tracks a rotation.
   it("fits the viewer's image in a landscape iPad's height", async () => {
-    jest
-      .spyOn(Dimensions, "get")
-      .mockReturnValue({ fontScale: 1, height: 834, scale: 2, width: 1194 });
     const screen = await openHome(routeFetcher(routes()));
     await waitFor(() => {
       expect(screen.getByText("Clases de Barre los sábados")).toBeOnTheScreen();
@@ -169,6 +166,7 @@ describe("Client Home Promotions carousel", () => {
     await fireEvent(screen.getByTestId("promotion-viewer-body"), "layout", {
       nativeEvent: { layout: { height: 650, width: 1194, x: 0, y: 0 } },
     });
+    expect(screen.getAllByTestId("promotion-viewer-page")[0]).toHaveStyle({ width: 1194 });
     const [frame] = screen.getAllByTestId("promotion-viewer-image-frame");
     expect(frame).toHaveStyle({ height: 540, width: 960 });
     expect(screen.getAllByTestId("promotion-viewer-copy")[0]).toHaveStyle({
