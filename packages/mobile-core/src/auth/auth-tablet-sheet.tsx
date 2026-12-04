@@ -25,6 +25,7 @@ export function TabletAuthScreen({
   actions,
   badge,
   children,
+  decoration,
   eyebrow,
   footer,
   revealEndWithKeyboard = false,
@@ -34,6 +35,8 @@ export function TabletAuthScreen({
 }: PropsWithChildren<{
   actions?: ReactNode;
   badge?: OutcomeBadgeProps;
+  /** The phone twin's ground (follow-up 317); none given, the sheet's own rule. */
+  decoration?: "none" | "rama";
   eyebrow?: string;
   footer?: ReactNode;
   /** Scroll to the end above the keyboard while the last field has it (C01b3, #6). */
@@ -48,7 +51,9 @@ export function TabletAuthScreen({
   return (
     <Screen
       // Kit `deco` (audit row 19, 01Tb): a form with its way back has no branch.
-      decoration={topBar === undefined && (title?.length ?? 0) <= 18 ? "rama" : "none"}
+      decoration={
+        decoration ?? (topBar === undefined && (title?.length ?? 0) <= 18 ? "rama" : "none")
+      }
       edges={sheetEdges}
       style={styles.screen}
     >

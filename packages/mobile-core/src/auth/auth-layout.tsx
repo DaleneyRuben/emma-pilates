@@ -85,11 +85,17 @@ export function AuthenticationScreen({
       </StaffAccessSheet>
     );
   }
+  // Kit `deco` (audit row 19, follow-up 317): the branch only on a page with
+  // no way back, no brand and a short title; a form or a pushed page leaves it
+  // out, on the phone and on the tablet alike.
+  const ground =
+    decoration ?? (topBar === undefined && !brand && (title?.length ?? 0) <= 18 ? "rama" : "none");
   if (wide && !staff && !teamAccess) {
     return (
       <TabletAuthScreen
         actions={actions}
         badge={badge}
+        decoration={ground}
         eyebrow={eyebrow}
         footer={footer}
         revealEndWithKeyboard={revealEndWithKeyboard}
@@ -113,12 +119,7 @@ export function AuthenticationScreen({
 
   return (
     <Screen
-      // Kit `deco` (audit row 19): the branch only on a page with no way back,
-      // no brand and a short title; a form or a pushed page leaves it out.
-      decoration={
-        decoration ??
-        (topBar === undefined && !brand && (title?.length ?? 0) <= 18 ? "rama" : "none")
-      }
+      decoration={ground}
       edges={footer === undefined ? undefined : footerEdges}
       style={[styles.screen, footer !== undefined && footerScreen]}
     >
