@@ -401,6 +401,27 @@
    "w": 834,
    "h": 1194,
    "title": "16Ts · Invita a una amiga · con amigas invitadas"
+  },
+  "02Tp-inicio-con-promociones-android.dc.html": {
+   "x": 0,
+   "y": 7382,
+   "w": 800,
+   "h": 1280,
+   "title": "02Tp · Inicio con promociones · tablet Android vertical"
+  },
+  "02Tp2-inicio-con-promociones-ipad-horizontal.dc.html": {
+   "x": 880,
+   "y": 7382,
+   "w": 1194,
+   "h": 834,
+   "title": "02Tp2 · Inicio con promociones · iPad horizontal"
+  },
+  "02Tv-promocion-pantalla-completa-horizontal.dc.html": {
+   "x": 2154,
+   "y": 7382,
+   "w": 1194,
+   "h": 834,
+   "title": "02Tv · La promoción en pantalla completa · iPad horizontal"
   }
  },
  "order": [
@@ -459,7 +480,10 @@
   "24Tb-cerrar-cuenta-pago-en-revision.dc.html",
   "25Tb-comentario-enviado.dc.html",
   "16Th2-invita-inactivo-con-invitadas.dc.html",
-  "16Ts-invita-con-invitadas.dc.html"
+  "16Ts-invita-con-invitadas.dc.html",
+  "02Tp-inicio-con-promociones-android.dc.html",
+  "02Tp2-inicio-con-promociones-ipad-horizontal.dc.html",
+  "02Tv-promocion-pantalla-completa-horizontal.dc.html"
  ],
  "notes": {
   "n-rediseno-nuevos": {
