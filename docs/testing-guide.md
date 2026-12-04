@@ -9276,8 +9276,9 @@ included, is checked with Google's libphonenumber. No migration.
 Use a copy of `pilates_golden`.
 
 A. **Registration (C01b).** In the Client app tap **Regístrate**. «Celular»
-   sits after the email with **🇧🇴 +591**, the placeholder «8 dígitos» and
-   «Te escribimos por WhatsApp si hace falta.» under it. **Crear cuenta** with
+   sits after the email with **🇧🇴 +591** and the placeholder «8 dígitos»,
+   with no helper line under it (follow-up 322: no «Te escribimos por
+   WhatsApp si hace falta.»). **Crear cuenta** with
    it empty shows «Escribe tu celular. Lo necesitamos para escribirte por
    WhatsApp.»; `5123456` shows «Ese número no parece un celular de
    Bolivia.»; nothing is sent. `7123 4567` registers, and after the
