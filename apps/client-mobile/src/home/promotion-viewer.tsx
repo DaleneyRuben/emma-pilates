@@ -267,7 +267,8 @@ export function PromotionViewer({
 }
 
 const styles = StyleSheet.create({
-  body: { flex: 1 },
+  // C02v2: a zoomed image stays under «1 de 3» and «Cerrar», never over them.
+  body: { flex: 1, overflow: "hidden" },
   close: {
     alignItems: "center",
     backgroundColor: "rgba(255,251,251,0.14)",
