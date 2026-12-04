@@ -132,6 +132,7 @@ export function CancelSessionScreen({
         {empty ? null : (
           <RowCard label="Qué va a pasar">
             <IconRow
+              disc
               icon="cross"
               label={
                 session.bookedCount === 1
@@ -140,6 +141,7 @@ export function CancelSessionScreen({
               }
             />
             <IconRow
+              disc
               icon="check"
               label={
                 rules === undefined
@@ -147,7 +149,7 @@ export function CancelSessionScreen({
                   : `Cada clienta recupera su clase, aun fuera del plazo de ${windowLabel(rules.cancellationWindowMinutes)}`
               }
             />
-            <IconRow icon="bell" label="Avisamos a cada clienta por notificación" />
+            <IconRow disc icon="bell" label="Avisamos a cada clienta por notificación" />
           </RowCard>
         )}
         {/* E-D14, E-D14a: the kit aviso with its rosa 200 rule. */}

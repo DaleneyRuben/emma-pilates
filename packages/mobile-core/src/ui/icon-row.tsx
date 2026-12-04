@@ -4,11 +4,13 @@ import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "rea
 import { Chevron } from "./chevron";
 import { Glyph, type GlyphName } from "./glyph";
 import { Text } from "./text";
-import { colors, spacing, surfaces } from "./tokens";
+import { colors, rosa, spacing, surfaces } from "./tokens";
 
 export type IconRowProps = {
   /** A quiet chevron at the end, for a row that opens something. */
   chevron?: boolean;
+  /** E-D14 («Qué va a pasar»): the glyph in a 40 pt rosa 100 disc. */
+  disc?: boolean;
   icon: GlyphName;
   label: string;
   /** Makes the whole row one button. */
@@ -23,12 +25,13 @@ export type IconRowProps = {
 
 /**
  * A fact as a row instead of a paragraph (follow-up 225 §3): an 18 pt line
- * glyph alone, never in a disc (FIX-089), the label in `titulo-fila`, an
+ * glyph alone (FIX-089), or in a disc where a board draws one (`disc`), the label in `titulo-fila`, an
  * optional `compacto` value and chevron (follow-up 285). Put rows in an
  * `IconRowGroup`.
  */
 export function IconRow({
   chevron = false,
+  disc = false,
   icon,
   label,
   onPress,
@@ -39,7 +42,13 @@ export function IconRow({
   const error = tone === "error";
   const content = (
     <>
-      <Glyph color={colors.text} name={icon} size={18} strokeWidth={1.5} />
+      {disc ? (
+        <View style={styles.disc} testID="icon-row-disc">
+          <Glyph color={colors.text} name={icon} size={18} strokeWidth={1.5} />
+        </View>
+      ) : (
+        <Glyph color={colors.text} name={icon} size={18} strokeWidth={1.5} />
+      )}
       <Text style={[styles.label, value === undefined && styles.labelAlone]} variant="titulo-fila">
         {label}
       </Text>
@@ -97,6 +106,14 @@ export function IconRowGroup({
 }
 
 const styles = StyleSheet.create({
+  disc: {
+    alignItems: "center",
+    backgroundColor: rosa[100],
+    borderRadius: 20,
+    height: 40,
+    justifyContent: "center",
+    width: 40,
+  },
   group: { ...surfaces.card, overflow: "hidden" },
   // 16 side padding + 18 glyph + 12 gap.
   hairline: { backgroundColor: colors.hairline, height: 1, marginLeft: 46 },

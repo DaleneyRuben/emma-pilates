@@ -83,6 +83,8 @@ describe("Cancelar una clase on a tablet", () => {
     // E-D14T: a row opens the panel beside the list, filled, the hero still there.
     await fireEvent.press(screen.getByTestId("cancel-class-card-session-2"));
     await waitFor(() => expect(detail().getByText("Se cancelan las 4 reservas")).toBeOnTheScreen());
+    // E-D14T: each consequence's glyph in its 40 pt rosa 100 disc.
+    expect(detail().getAllByTestId("icon-row-disc")).toHaveLength(3);
     expect(screen.getByTestId("cancel-class-card-session-2")).toHaveStyle({
       backgroundColor: "#93615D",
     });
