@@ -20,6 +20,7 @@ function fakeNavigation() {
           listeners[type] = (listeners[type] ?? []).filter((item) => item !== listener);
         };
       },
+      isFocused: () => true,
     } as unknown as NonNullable<React.ContextType<typeof NavigationContext>>,
   };
 }

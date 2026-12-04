@@ -1,5 +1,5 @@
-import { CommonActions } from "@react-navigation/native";
-import { type ReactNode, useEffect, useSyncExternalStore } from "react";
+import { CommonActions, NavigationContext } from "@react-navigation/native";
+import { type ReactNode, useCallback, useContext, useEffect, useSyncExternalStore } from "react";
 import { Platform, Pressable, StyleSheet, View } from "react-native";
 
 import { useIsTablet } from "./tablet-layout";
@@ -65,17 +65,37 @@ const subscribeNotices = (listener: () => void) => {
   return () => noticeListeners.delete(listener);
 };
 
+// A toast stays mounted on a tab or screen the person left (an UndoToast's
+// 5 s): only the one in view counts. Outside a navigator it is always in view.
+function useInView() {
+  const navigation = useContext(NavigationContext);
+  const subscribe = useCallback(
+    (listener: () => void) => {
+      if (navigation === undefined) return () => undefined;
+      const offFocus = navigation.addListener("focus", listener);
+      const offBlur = navigation.addListener("blur", listener);
+      return () => {
+        offFocus();
+        offBlur();
+      };
+    },
+    [navigation],
+  );
+  return useSyncExternalStore(subscribe, () => navigation?.isFocused() ?? true);
+}
+
 /** While `active`, a toast stands over the floating bar and the fade steps under it. */
 export function useNoticeOverTabBar(active: boolean) {
+  const shown = useInView() && active;
   useEffect(() => {
-    if (!active) return undefined;
+    if (!shown) return undefined;
     notices += 1;
     noticeListeners.forEach((listener) => listener());
     return () => {
       notices -= 1;
       noticeListeners.forEach((listener) => listener());
     };
-  }, [active]);
+  }, [shown]);
 }
 
 /**
