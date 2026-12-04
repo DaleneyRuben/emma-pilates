@@ -37,10 +37,13 @@ env:
     notVisible: "Cerrar"
     timeout: 10000
 # From the strip itself: on the iPad it sits higher than 25 % of the screen.
+# A quick flick: from the strip's centre the finger covers half a phone's
+# page, which a slow drag would snap back.
 - swipe:
     from:
       id: "promotions-carousel"
     direction: LEFT
+    duration: 150
 - extendedWaitUntil:
     visible: ".*${PROMOTION_2}.*"
     timeout: 10000
