@@ -254,6 +254,7 @@ export function CancelClassScreen() {
               onPress={() => openSession(next)}
               places={placesLabel(next.bookedCount, next.capacity)}
               placesChevron
+              selected={split && next.id === panel.chosenId}
               startsAt={next.startsAt}
               testID={`cancel-class-card-${next.id}`}
               title={`${startTime(next.startsAt, next.endsAt)} · ${next.classTypeName}`}

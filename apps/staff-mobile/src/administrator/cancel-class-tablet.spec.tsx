@@ -94,11 +94,17 @@ describe("Cancelar una clase on a tablet", () => {
     expect(screen.getByTestId("cancel-class-card-session-2")).not.toHaveStyle({
       backgroundColor: "#93615D",
     });
+    expect(screen.getByTestId("cancel-class-card-session-1")).not.toBeSelected();
 
-    // The hero opens its own class in the panel.
+    // The hero opens its own class in the panel and is marked as the one open.
     await fireEvent.press(screen.getByTestId("cancel-class-card-session-1"));
     await waitFor(() => expect(detail().getByText("Se cancelan las 6 reservas")).toBeOnTheScreen());
     expect(list().getByTestId("next-class-hero")).toBeOnTheScreen();
+    expect(screen.getByTestId("cancel-class-card-session-1")).toBeSelected();
+    expect(screen.getByTestId("cancel-class-card-session-1")).toHaveStyle({
+      outlineColor: "#DAB9AB",
+      outlineWidth: 3,
+    });
   });
 
   // Review of #437: the cancelled class stays in the panel with «Clase

@@ -6,7 +6,7 @@ import { Glyph, type GlyphName } from "../ui/glyph";
 import { Text } from "../ui/text";
 import { ClassThumb } from "../ui/redesign-pieces";
 import { attendeesLabel, HeroAttendees } from "./hero-attendees";
-import { colors, spacing, surfaces } from "../ui/tokens";
+import { colors, rosa, spacing, surfaces } from "../ui/tokens";
 
 /** The places of a class, «N de M» (FIX-089). */
 export function placesLabel(booked: number, capacity: number): string {
@@ -56,6 +56,7 @@ export function NextClassHero({
   places,
   placesChevron = false,
   placesPill = false,
+  selected = false,
   testID = "next-class-hero",
   title,
 }: {
@@ -76,6 +77,8 @@ export function NextClassHero({
   eyebrow: string;
   onPress?: () => void;
   places?: string;
+  /** Rule 32 beside a panel: the hero's class is the one open there, ringed in rosa 300. */
+  selected?: boolean;
   testID?: string;
   title: string;
 }) {
@@ -145,8 +148,13 @@ export function NextClassHero({
       <Pressable
         accessibilityLabel={label}
         accessibilityRole="button"
+        accessibilityState={selected ? { selected } : undefined}
         onPress={onPress}
-        style={({ pressed }) => [styles.hero, pressed && styles.pressed]}
+        style={({ pressed }) => [
+          styles.hero,
+          pressed && styles.pressed,
+          selected && styles.heroChosen,
+        ]}
         testID={testID}
       >
         {content}
@@ -329,6 +337,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xs,
   },
   hero: { ...surfaces.emphasis, gap: spacing.smd, overflow: "hidden", padding: spacing.xlSm },
+  // The hero is already rosa profundo, so the chosen one takes a rosa 300 ring.
+  heroChosen: { outlineColor: rosa[300], outlineOffset: 2, outlineStyle: "solid", outlineWidth: 3 },
   // Rule 32: the chosen row is filled rosa profundo.
   selected: { backgroundColor: colors.primary },
   heroDetail: { alignItems: "center", flexDirection: "row", gap: spacing.smd },

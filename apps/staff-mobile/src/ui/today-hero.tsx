@@ -17,6 +17,7 @@ export function TodayHero({
   onPress,
   places,
   placesChevron = false,
+  selected = false,
   startsAt,
   testID,
   title,
@@ -34,6 +35,8 @@ export function TodayHero({
   places?: string;
   /** E-D12a: a white chevron after the places label of a hero that opens. */
   placesChevron?: boolean;
+  /** Beside a panel: this class is the one open there. */
+  selected?: boolean;
   startsAt: string;
   testID: string;
   title: string;
@@ -54,6 +57,7 @@ export function TodayHero({
         places={places}
         placesChevron={placesChevron}
         placesPill={classType !== undefined}
+        selected={selected}
         testID={testID}
         title={title}
       />
