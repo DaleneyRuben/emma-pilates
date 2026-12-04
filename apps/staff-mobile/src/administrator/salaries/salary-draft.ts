@@ -31,9 +31,11 @@ export function useSalaryDraft(
   }, [fallback, statementId]);
 
   const change = (patch: Partial<SalaryDraft>) => {
-    const entry = drafts.get(statementId) ?? { draft: fallback, holders: 0 };
+    // A receipt upload can end after every Pagar sueldo of the statement
+    // closed: nobody holds the draft then, so the change is dropped.
+    const entry = drafts.get(statementId);
+    if (entry === undefined || entry.holders === 0) return;
     entry.draft = { ...entry.draft, ...patch };
-    drafts.set(statementId, entry);
     listeners.forEach((listener) => listener());
   };
   return [draft, change];
