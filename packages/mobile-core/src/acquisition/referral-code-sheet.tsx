@@ -1,9 +1,10 @@
 import { useGetReferralCodeAvailability } from "@pilates/api-contracts";
 import { useEffect, useState } from "react";
-import { KeyboardAvoidingView, Modal, ScrollView, StyleSheet, View } from "react-native";
+import { Modal, StyleSheet, View } from "react-native";
 
 import { FormField } from "../ui/form-field";
 import { Glyph } from "../ui/glyph";
+import { KeyboardSheetFrame, KeyboardSheetScroll } from "../ui/keyboard-sheet";
 import { PrimaryButton } from "../ui/primary-button";
 import { SheetGrabber } from "../ui/sheet-pieces";
 import { SheetTitle } from "../ui/sheet-title";
@@ -102,17 +103,9 @@ export function ReferralCodeSheet({
       transparent
       visible={visible}
     >
-      <KeyboardAvoidingView
-        // A Modal on Android does not resize with the keyboard: pad it there too.
-        behavior="padding"
-        style={styles.backdrop}
-      >
-        {/* A tap on «Guardar código» acts while the keyboard is up. */}
-        <ScrollView
-          bounces={false}
-          contentContainerStyle={styles.scroll}
-          keyboardShouldPersistTaps="handled"
-        >
+      {/* Above the keyboard; a tap on «Guardar código» acts while it is up. */}
+      <KeyboardSheetFrame>
+        <KeyboardSheetScroll contentContainerStyle={styles.scroll}>
           {confirmation === null ? null : (
             <View style={styles.sheet} testID="referral-code-confirm-sheet">
               <SheetGrabber />
@@ -145,6 +138,7 @@ export function ReferralCodeSheet({
                 autoCorrect={false}
                 label="Tu nuevo código"
                 maxLength={20}
+                returnKeyType="done"
                 onChangeText={(text) => onChangeCode(normalizeCode(text))}
                 testID="referral-code-input"
                 value={code}
@@ -161,8 +155,8 @@ export function ReferralCodeSheet({
             />
             <TextButton label="Cancelar" onPress={onDismiss} />
           </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+        </KeyboardSheetScroll>
+      </KeyboardSheetFrame>
     </Modal>
   );
 }
@@ -179,7 +173,6 @@ function StatusLine({ status }: { status: CodeStatus }) {
 }
 
 const styles = StyleSheet.create({
-  backdrop: { backgroundColor: colors.scrim, flex: 1, justifyContent: "flex-end" },
   field: { gap: spacing.sm },
   hidden: { display: "none" },
   note: { textAlign: "center" },
