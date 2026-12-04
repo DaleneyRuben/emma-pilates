@@ -148,13 +148,16 @@ describe("Staff Perfil photo", () => {
     expect(screen.queryByText("Se recorta al centro en forma de círculo.")).toBeNull();
   });
 
-  it("keeps the Administrator's own note", async () => {
+  // Item 8 (owner): the app never sends anyone to «la web»; the
+  // Administrator's photo actions stand alone.
+  it("gives the Administrator no note beside her photo actions", async () => {
     const screen = await openProfile(
       routeFetcher(routes({ ...daniela, role: "administrator", branches: [] })),
       "administrator",
     );
 
-    expect(screen.getByText("Tus datos se editan en la web de administración.")).toBeOnTheScreen();
+    expect(screen.queryByText(/web/)).toBeNull();
+    expect(screen.queryByText("Tu nombre y tu correo los actualiza administración.")).toBeNull();
     expect(screen.getByRole("button", { name: "Cambiar foto" })).toBeOnTheScreen();
   });
 
