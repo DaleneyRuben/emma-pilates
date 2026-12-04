@@ -5952,6 +5952,10 @@ Test 45 show the splash too, before the development launcher):
   (CocoaPods and Xcode, about ten minutes the first time). It installs and
   opens the app on the iPhone 16 Pro; install the same `.app` on the iPad
   Pro 11 with `xcrun simctl install 57B2FBC4-2D73-4063-B00D-5D882C233AA2 ios/build/Build/Products/Release-iphonesimulator/<EmmaPilates or EmmaPilatesStaff>.app`.
+  If you build with `xcodebuild` directly, sign ad hoc with
+  `CODE_SIGN_IDENTITY=-`, never `CODE_SIGNING_ALLOWED=NO`: an unsigned app
+  shows black for 1–2 s before this screen and has no keychain entitlement,
+  so signing in fails (SecureStore).
 - Android, from the app folder, with
   `JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"`:
   `npx expo prebuild --clean -p android --no-install`, then in `android/`
@@ -9279,8 +9283,7 @@ A. **Registration (C01b).** In the Client app tap **Regístrate**. «Celular»
    sits after the email with **🇧🇴 +591** and the placeholder «8 dígitos»,
    with no helper line under it (follow-up 322: no «Te escribimos por
    WhatsApp si hace falta.»). **Crear cuenta** with
-   it empty shows «Escribe tu celular. Lo necesitamos para escribirte por
-   WhatsApp.»; `5123456` shows «Ese número no parece un celular de
+   it empty shows «Escribe tu número» (board `C01b2`); `5123456` shows «Ese número no parece un celular de
    Bolivia.»; nothing is sent. `7123 4567` registers, and after the
    email link **Perfil** shows `🇧🇴 +591 71234567`.
 B. **The country list.** Tap **🇧🇴 +591**. On the iPhone and iPad a sheet
