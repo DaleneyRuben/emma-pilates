@@ -33,8 +33,8 @@ const atajos = () => P.rows([{ icon: 'plus', title: 'Nueva clienta', sub: 'Crea 
 
 // --- Nueva clienta -----------------------------------------------------------------------------------------------------------------
 const tarjeta = (label, kids) => P.card([tx('etiqueta', label), ...kids], 'padding:16px;display:flex;flex-direction:column;gap:12px', { 'data-c': 'formulario' });
-// PhoneField without a helper line (the staff form passes none); the prefix opens the country list.
-const tel = (o = {}) => B.tel(o).replace(tx('secundario', 'Te escribimos por WhatsApp si hace falta.'), '').replace(`href="${B.A.pais}"`, 'href="#"');
+// PhoneField; the prefix opens the country list.
+const tel = (o = {}) => B.tel(o).replace(`href="${B.A.pais}"`, 'href="#"');
 // ChannelGrid: two columns of tiles, the chosen one in rosa profundo; with the error every other tile is ringed in Destructivo.
 const CANALES = ['Instagram', 'TikTok', 'Facebook', 'Google', 'Recomendación de una amiga', 'Una instructora', 'Pasé por el estudio', 'Otro'];
 const canal = (text, on, err) => h('a', { style: `display:flex;align-items:center;min-height:48px;padding:8px 12px;box-sizing:border-box;border-radius:12px;text-decoration:none;${on ? `background:${C.r600};color:${C.blanco};border:1.5px solid ${C.r600};` : `background:${C.blanco};color:${C.r600};border:${err ? `2px solid ${C.destructivo}` : `1.5px solid ${C.r400}`};`}`, href: '#', role: 'radio', 'aria-checked': on ? 'true' : 'false', 'data-sel': on ? '1' : undefined }, tx('compacto', text));
