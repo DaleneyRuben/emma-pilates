@@ -40,7 +40,6 @@ type PromotionsCarouselProps = {
 // Follow-up 319 (C02p): the one horizontal strip of the app, one compact card
 // across the column at a time, «Promoción · 1 de 3» on each and dots under it.
 // A tap opens the image full screen (C02v); no «Ver más».
-const stripGap = spacing.lg;
 const thumbSize = 72;
 
 export function PromotionsCarousel({
@@ -57,6 +56,11 @@ export function PromotionsCarousel({
   const window = useWindowDimensions();
   const [column, setColumn] = useState(window.width - side * 2);
   const cardWidth = Math.min(column, promotionCardMaxWidth);
+  // The strip bleeds to the screen's edges: past the 16 or 32 pt margin, and on
+  // a tablet past the centred column too. One page is the column plus that
+  // bleed, so the next card starts past the screen's edge and never peeks.
+  const bleed = Math.max(side, (window.width - column) / 2);
+  const page = column + bleed;
   if (loading) {
     return (
       <View accessibilityLabel="Cargando promociones" style={[styles.card, styles.loading]}>
@@ -84,13 +88,13 @@ export function PromotionsCarousel({
   const shown = Math.min(current, cards.length - 1);
   const measure = (event: LayoutChangeEvent) => setColumn(event.nativeEvent.layout.width);
   const settle = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const page = Math.round(event.nativeEvent.contentOffset.x / (cardWidth + stripGap));
-    setCurrent(Math.max(0, Math.min(cards.length - 1, page)));
+    const at = Math.round(event.nativeEvent.contentOffset.x / page);
+    setCurrent(Math.max(0, Math.min(cards.length - 1, at)));
   };
   return (
-    <View onLayout={measure} style={styles.block}>
+    <View onLayout={measure} style={styles.block} testID="promotions">
       <ScrollView
-        contentContainerStyle={[styles.track, { paddingHorizontal: side }]}
+        contentContainerStyle={{ gap: page - cardWidth, paddingHorizontal: bleed }}
         decelerationRate="fast"
         disableIntervalMomentum
         horizontal
@@ -98,8 +102,8 @@ export function PromotionsCarousel({
         scrollEnabled={several}
         showsHorizontalScrollIndicator={false}
         snapToAlignment="start"
-        snapToInterval={cardWidth + stripGap}
-        style={[styles.scroller, { marginHorizontal: -side }]}
+        snapToInterval={page}
+        style={[styles.scroller, { marginHorizontal: -bleed }]}
         testID="promotions-carousel"
       >
         {cards.map(({ promotion, uri, sourceUrl }, index) => {
@@ -187,5 +191,4 @@ const styles = StyleSheet.create({
   loading: { alignSelf: "stretch", paddingRight: spacing.smLg, width: undefined },
   loadingCopy: { gap: 9 },
   scroller: { flexGrow: 0 },
-  track: { gap: stripGap },
 });
