@@ -8,6 +8,7 @@ import {
   Modal,
   PixelRatio,
   Pressable,
+  StatusBar,
   StyleSheet,
   useWindowDimensions,
   View,
@@ -223,6 +224,9 @@ export function PromotionViewer({
       visible={startIndex !== null && count > 0}
     >
       <SafeAreaProvider>
+        {/* Light clock and battery over the near-black ground; closing the
+            viewer unmounts it and the app's own style comes back. */}
+        <StatusBar barStyle="light-content" />
         <SafeAreaView style={styles.viewer}>
           <View style={styles.topRow}>
             <View style={styles.soft}>
