@@ -13634,3 +13634,29 @@ hardware keyboard off (**I/O › Keyboard › Connect Hardware Keyboard**, or
 8. Every other sheet (cancel a booking, ¿Cerrar sesión?, Cerrar caja, …)
    looks as before: content up to the screen's height shows whole, and taller
    content scrolls inside the sheet below the status bar.
+
+## Test 225: sharp pilates drawings (item 5, follow-up 323, 2026-12-04)
+
+The pilates drawings are redrawn from the owner's originals. Plank has no
+original, so it was traced into a vector from today's file. Each keeps its
+crop, colour, stroke weight and place; only the sharpness changes. Images only
+(JavaScript assets), so an OTA carries them. Check on the iPhone 16 Pro, the
+iPad Pro 11 and the Android emulator, next to a build from `main` if you want
+the before.
+
+1. **«Aún no tienes reservas» (client).** Reservas with no booking: the side
+   stretch in the white disc has crisp lines, with the same framing as before
+   (the arm reaches the top, the reformer's post at the bottom left).
+2. **The main class card (client Inicio, staff Hoy and Agenda).** The white
+   figure (cobra for Mat, reformer for Reformer, plank for Cadillac, the side
+   stretch for any other type) sits in the same place and size, with crisp
+   edges.
+3. **Thumbnails.** Reservar and the class lists: the 48 pt discs show each
+   class's figure with the same heavy stroke, sharper.
+4. **Plank (client).** «Pago por transferencia»'s amount card, the
+   subscription card and Agendar evaluación show the white plank. The springs
+   and the hands read clearly, and nothing is missing.
+5. **Decorations.** The rama branch at the top right of Inicio's ground
+   (phone and, larger, tablet) and the hojas leaves keep their colour, and
+   their edges are less soft.
+6. Nothing moved: compare a few screens with the boards in `design/`.
