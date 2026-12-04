@@ -282,6 +282,8 @@ describe("Client My Bookings", () => {
       fontSize: 18,
     });
     expect(current.getByText("Mat Pilates")).toHaveStyle({ fontSize: 14 });
+    // A screen reader hears that this booking is the one replaced.
+    expect(current.getByLabelText(/^.+, Mat Pilates, .+, Se reemplaza$/)).toBeOnTheScreen();
     expect(current.getByText("Se reemplaza").parent).toHaveStyle({
       backgroundColor: "#FFFBFB",
       borderColor: "#CDA697",

@@ -168,7 +168,7 @@ export function RescheduleScreen({
               {/* Audit CD-07 (C06): the booking as a class row of a card. */}
               <ClassList testID="reschedule-current">
                 <View
-                  accessibilityLabel={`${currentWhen}, ${booking.classTypeName}, ${currentDetail}`}
+                  accessibilityLabel={`${currentWhen}, ${booking.classTypeName}, ${currentDetail}${options.length === 0 ? "" : ", Se reemplaza"}`}
                   accessible
                   style={styles.currentRow}
                 >
