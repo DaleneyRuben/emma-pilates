@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
-import { ScrollView } from "react-native";
+import { ScrollView, StatusBar } from "react-native";
 
 import App from "../../App";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
@@ -88,6 +88,21 @@ describe("Client promotion viewer", () => {
 
     await drag(screen, 0, 200);
     await waitFor(() => expect(screen.queryByTestId("promotion-viewer-pages")).toBeNull());
+  });
+
+  it("shows light status bar content over the dark viewer, and not after closing", async () => {
+    // A mounted StatusBar pushes its props on the stack; unmounting pops them.
+    const push = jest.spyOn(StatusBar, "pushStackEntry");
+    const pop = jest.spyOn(StatusBar, "popStackEntry");
+    const screen = await openViewer();
+
+    const index = push.mock.calls.findIndex(([props]) => props.barStyle === "light-content");
+    expect(index).toBeGreaterThanOrEqual(0);
+    const entry = push.mock.results[index]?.value;
+    expect(pop).not.toHaveBeenCalledWith(entry);
+
+    await close(screen);
+    expect(pop).toHaveBeenCalledWith(entry);
   });
 
   it("stays on the page when the finger rests before a short drag lifts", async () => {
