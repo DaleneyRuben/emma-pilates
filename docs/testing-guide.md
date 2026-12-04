@@ -2403,16 +2403,28 @@ In the Client app as `lucia@example.com`:
 
 0. **The promotions.** With the two Promotions of Test 33 published
    (the fixtures ship none), **Inicio** shows the carousel under the
-   greeting, with no section label and the headline in Lora 20 (FIX-082): one card per published Promotion in the admin web's order, the
-   image at 16:9 (the portrait one is centre-cropped), the headline, and the
-   description; swipe sideways to page one card at a time and watch the dots
-   under the cards follow ("Promoción 1 de 2" for VoiceOver). A card does
-   nothing when tapped. While the list loads, a beige placeholder card holds
-   the space; with nothing published, or when the API cannot be reached, the
+   greeting, with no section label (follow-up 319, `C02p`): one compact card
+   per published Promotion in the admin web's order, as wide as the plan card
+   under it, with the 72 pt thumbnail, «Promoción · 1 de 2», the headline in
+   Lora 18 and the description. Nothing peeks on the right. Swipe sideways to
+   page one card at a time and watch the dots under the strip follow (the
+   current one is a longer dark pill; VoiceOver reads the count from the card
+   and skips the dots). The pink disc in each card's top-right corner pulses
+   twice when Inicio opens, then stays still; with **Reducir movimiento** on
+   it never moves. With a single Promotion the eyebrow reads «Promoción» alone
+   and there are no dots.
+   **Tap a card** (`C02v`): its image opens over a near-black screen at full
+   width, with the headline and description under it, «2 de 2» top-left and
+   the round **Cerrar** × top-right. Swipe sideways to the other Promotion,
+   swipe down (or tap ×, or Android's back) to close. **Pinch** or
+   **double-tap** the image to zoom (`C02v2`): the copy hides, one finger pans
+   the enlarged image, swiping sideways is off, and a double tap returns to
+   the whole image. While the list loads, a beige placeholder card holds the
+   space; with nothing published, or when the API cannot be reached, the
    section disappears and the rest of Inicio stays. Unpublish both in the
    admin web (Test 33, **Dejar de publicar**) and pull Inicio down to
-   refresh: the section is gone. On an iPad the card stops at 720 pt and the
-   next one peeks on the right.
+   refresh: the section is gone. On an iPad the card spans the column, at
+   most 720 pt.
 1. **Inicio** shows the solid **Reservar una clase** button under the
    carousel and the shortcuts under «Accesos rápidos» (`C02`, FIX-082): two
    Lino tiles with a plain grey icon,
