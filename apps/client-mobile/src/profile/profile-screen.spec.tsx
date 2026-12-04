@@ -85,6 +85,8 @@ describe("Client Profile", () => {
     await waitFor(() => {
       expect(screen.getByLabelText("Cargando perfil")).toBeOnTheScreen();
     });
+    // Follow-up 317 (C18a): Perfil keeps its plank while it loads.
+    expect(screen.getByTestId("ground-decoration-plank")).toBeOnTheScreen();
 
     release();
 
@@ -116,6 +118,8 @@ describe("Client Profile", () => {
       expect(screen.getByRole("button", { name: "Reintentar" })).toBeOnTheScreen();
     });
     expect(screen.getByText("No pudimos cargar tu perfil.")).toBeOnTheScreen();
+    // Follow-up 317 (C18a2): and when it fails.
+    expect(screen.getByTestId("ground-decoration-plank")).toBeOnTheScreen();
 
     failing = false;
     await fireEvent.press(screen.getByRole("button", { name: "Reintentar" }));
