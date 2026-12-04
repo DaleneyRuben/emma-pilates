@@ -3,12 +3,8 @@ import { LineIcon, spacing, Text } from "@pilates/mobile-core";
 import { useEffect, useState } from "react";
 import {
   Animated,
-  FlatList,
-  type ListRenderItemInfo,
+  type GestureResponderEvent,
   Modal,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
-  PanResponder,
   PixelRatio,
   Pressable,
   StyleSheet,
@@ -20,36 +16,119 @@ import { Line } from "react-native-svg";
 
 import { useResolvePublicUrl } from "../client-fetcher";
 import { choosePromotionImageSource } from "./promotion-image";
+import { dragKind, settlePage, shouldClose, type ViewerDrag } from "./viewer-drag";
 import { ZoomableImage } from "./zoomable-image";
 
 // Follow-up 319 (C02v): the photo viewer's near-black ground, so the artwork's
 // own colours read true.
 const viewerGround = "#1E1716";
-const closeDistance = 120;
 
-// Built once per viewer: a swipe down drags the page and, past 120 pt or
-// thrown, closes it. `box` carries the latest zoom state and close callback.
-function createDismiss() {
+type Box = {
+  count: number;
+  index: number;
+  onClose: () => void;
+  onPage: (index: number) => void;
+  width: number;
+  zoomed: boolean;
+};
+
+type Track = {
+  x: number;
+  y: number;
+  lastX: number;
+  lastY: number;
+  at: number;
+  vx: number;
+  vy: number;
+};
+
+// Built once per viewer: one finger at rest drags the row of pages sideways
+// or the whole page down (viewer-drag.ts says which). It reads the raw touch
+// events, which bubble up from the image and the copy: inside the Modal the
+// responder system never delivered a one-finger move to the page, so neither
+// the swipe down nor a JavaScript swipe sideways worked on the devices.
+// `box` carries the latest page, size, zoom state and callbacks.
+function createDrag() {
+  const slide = new Animated.Value(0);
   const drop = new Animated.Value(0);
-  let box = { zoomed: false, onClose: (): void => undefined };
-  const update = (next: typeof box) => {
+  let box: Box = {
+    count: 0,
+    index: 0,
+    onClose: () => undefined,
+    onPage: () => undefined,
+    width: 0,
+    zoomed: false,
+  };
+  let track: Track | null = null;
+  let kind: ViewerDrag | null = null;
+  const update = (next: Box) => {
     box = next;
   };
-  const back = () => Animated.spring(drop, { toValue: 0, useNativeDriver: true }).start();
-  const responder = PanResponder.create({
-    onMoveShouldSetPanResponder: (_, g) => !box.zoomed && g.dy > 12 && g.dy > Math.abs(g.dx) * 2,
-    onPanResponderMove: (_, g) => drop.setValue(Math.max(0, g.dy)),
-    onPanResponderRelease: (_, g) => {
-      if (g.dy > closeDistance || g.vy > 1) {
-        drop.setValue(0);
-        box.onClose();
-        return;
-      }
-      back();
-    },
-    onPanResponderTerminate: back,
-  });
-  return { drop, responder, update };
+  const spring = (value: Animated.Value, toValue: number) =>
+    Animated.spring(value, { toValue, useNativeDriver: true }).start();
+  const back = () => {
+    spring(slide, -box.index * box.width);
+    spring(drop, 0);
+    track = null;
+    kind = null;
+  };
+  const follow = (dx: number, dy: number) => {
+    if (kind === "close") {
+      drop.setValue(Math.max(0, dy));
+      return;
+    }
+    const atEdge = (box.index === 0 && dx > 0) || (box.index === box.count - 1 && dx < 0);
+    slide.setValue(-box.index * box.width + (atEdge ? dx / 3 : dx));
+  };
+  const settle = (dx: number, dy: number, vx: number, vy: number) => {
+    if (kind === "close") {
+      if (!shouldClose(dy, vy)) return back();
+      track = null;
+      kind = null;
+      drop.setValue(0);
+      return box.onClose();
+    }
+    const next = settlePage({ ...box, dx, vx });
+    track = null;
+    kind = null;
+    spring(slide, -next * box.width);
+    if (next !== box.index) box.onPage(next);
+  };
+
+  const onTouchStart = (event: GestureResponderEvent) => {
+    const { pageX, pageY, timestamp, touches } = event.nativeEvent;
+    if (track !== null && touches.length > 1) return back();
+    if (box.zoomed || touches.length > 1) return;
+    track = { x: pageX, y: pageY, lastX: pageX, lastY: pageY, at: timestamp, vx: 0, vy: 0 };
+    kind = null;
+  };
+  const onTouchMove = (event: GestureResponderEvent) => {
+    if (track === null) return;
+    const { pageX, pageY, timestamp, touches } = event.nativeEvent;
+    if (box.zoomed || touches.length > 1) return back();
+    const elapsed = Math.max(1, timestamp - track.at);
+    track = {
+      ...track,
+      lastX: pageX,
+      lastY: pageY,
+      at: timestamp,
+      vx: (pageX - track.lastX) / elapsed,
+      vy: (pageY - track.lastY) / elapsed,
+    };
+    kind ??= dragKind(pageX - track.x, pageY - track.y);
+    if (kind !== null) follow(pageX - track.x, pageY - track.y);
+  };
+  const onTouchEnd = (event: GestureResponderEvent) => {
+    if (track === null) return;
+    if (kind === null) {
+      track = null;
+      return;
+    }
+    const { pageX, pageY } = event.nativeEvent;
+    settle(pageX - track.x, pageY - track.y, track.vx, track.vy);
+  };
+  const handlers = { onTouchCancel: back, onTouchEnd, onTouchMove, onTouchStart };
+  return { drop, handlers, slide, update };
 }
 
 type PromotionViewerProps = {
@@ -74,66 +153,38 @@ export function PromotionViewer({
   const resolve = useResolvePublicUrl();
   const { width } = useWindowDimensions();
   const imageHeight = Math.round((width * 9) / 16);
+  const count = promotions.length;
   const [index, setIndex] = useState(startIndex ?? 0);
   const [zoomed, setZoomed] = useState(false);
   const [openedAt, setOpenedAt] = useState(startIndex);
+  const shown = Math.min(index, Math.max(0, count - 1));
   if (startIndex !== openedAt) {
     setOpenedAt(startIndex);
-    if (startIndex !== null) setIndex(startIndex);
+    if (startIndex !== null) setIndex(Math.min(startIndex, Math.max(0, count - 1)));
     setZoomed(false);
   }
-  const [{ drop, responder, update }] = useState(createDismiss);
+  const [{ drop, handlers, slide, update }] = useState(createDrag);
   useEffect(() => {
-    update({ zoomed, onClose });
-  });
-
-  const settle = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const page = Math.round(event.nativeEvent.contentOffset.x / width);
-    setIndex(Math.max(0, Math.min(promotions.length - 1, page)));
-  };
-  const renderPage = ({ item }: ListRenderItemInfo<PromotionDto>) => {
-    const source = choosePromotionImageSource(item.image.sources, width, PixelRatio.get());
-    return (
-      <View style={[styles.page, { width }]} testID="promotion-viewer-page">
-        {source === undefined ? null : (
-          <ZoomableImage
-            height={imageHeight}
-            label={item.headline}
-            onError={() => onImageMissing(source.url)}
-            onZoomChange={setZoomed}
-            uri={resolve(source.url)}
-            width={width}
-          />
-        )}
-        {zoomed ? null : (
-          <View style={styles.copy}>
-            <Text tone="onDark" variant="titulo-seccion">
-              {item.headline}
-            </Text>
-            <View style={styles.soft}>
-              <Text tone="onDark" variant="cuerpo">
-                {item.description}
-              </Text>
-            </View>
-          </View>
-        )}
-      </View>
-    );
-  };
+    update({ count, index: shown, onClose, onPage: setIndex, width, zoomed });
+  }, [count, onClose, shown, update, width, zoomed]);
+  // Opening, a rotation or a list that shrank puts the row on the shown page.
+  useEffect(() => {
+    slide.setValue(-shown * width);
+  }, [openedAt, shown, slide, width]);
 
   return (
     <Modal
       animationType="fade"
       onRequestClose={onClose}
       testID="promotion-viewer"
-      visible={startIndex !== null && promotions.length > 0}
+      visible={startIndex !== null && count > 0}
     >
       <SafeAreaProvider>
         <SafeAreaView style={styles.viewer}>
           <View style={styles.topRow}>
             <View style={styles.soft}>
               <Text tone="onDark" variant="compacto-600">
-                {promotions.length > 1 ? `${index + 1} de ${promotions.length}` : ""}
+                {count > 1 ? `${shown + 1} de ${count}` : ""}
               </Text>
             </View>
             <Pressable
@@ -150,7 +201,7 @@ export function PromotionViewer({
             </Pressable>
           </View>
           <Animated.View
-            {...responder.panHandlers}
+            {...handlers}
             style={[
               styles.body,
               {
@@ -163,19 +214,51 @@ export function PromotionViewer({
               },
             ]}
           >
-            <FlatList
-              data={promotions}
-              getItemLayout={(_, i) => ({ index: i, length: width, offset: width * i })}
-              horizontal
-              initialScrollIndex={Math.min(startIndex ?? 0, Math.max(0, promotions.length - 1))}
-              keyExtractor={(promotion) => promotion.id}
-              onMomentumScrollEnd={settle}
-              pagingEnabled
-              renderItem={renderPage}
-              scrollEnabled={!zoomed}
-              showsHorizontalScrollIndicator={false}
+            <Animated.View
+              style={[styles.row, { width: width * count, transform: [{ translateX: slide }] }]}
               testID="promotion-viewer-pages"
-            />
+            >
+              {promotions.map((item, i) => {
+                const source = choosePromotionImageSource(
+                  item.image.sources,
+                  width,
+                  PixelRatio.get(),
+                );
+                const current = i === shown;
+                return (
+                  <View
+                    accessibilityElementsHidden={!current}
+                    importantForAccessibility={current ? "auto" : "no-hide-descendants"}
+                    key={item.id}
+                    style={[styles.page, { width }]}
+                    testID="promotion-viewer-page"
+                  >
+                    {source === undefined ? null : (
+                      <ZoomableImage
+                        height={imageHeight}
+                        label={item.headline}
+                        onError={() => onImageMissing(source.url)}
+                        onZoomChange={setZoomed}
+                        uri={resolve(source.url)}
+                        width={width}
+                      />
+                    )}
+                    {zoomed && current ? null : (
+                      <View style={styles.copy}>
+                        <Text tone="onDark" variant="titulo-seccion">
+                          {item.headline}
+                        </Text>
+                        <View style={styles.soft}>
+                          <Text tone="onDark" variant="cuerpo">
+                            {item.description}
+                          </Text>
+                        </View>
+                      </View>
+                    )}
+                  </View>
+                );
+              })}
+            </Animated.View>
           </Animated.View>
         </SafeAreaView>
       </SafeAreaProvider>
@@ -194,7 +277,8 @@ const styles = StyleSheet.create({
     width: 44,
   },
   copy: { gap: spacing.smd, paddingHorizontal: spacing.xlSm, paddingTop: spacing.xlSm },
-  page: { flex: 1, justifyContent: "center" },
+  page: { justifyContent: "center" },
+  row: { flex: 1, flexDirection: "row" },
   soft: { opacity: 0.85 },
   topRow: {
     alignItems: "center",
