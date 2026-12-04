@@ -106,6 +106,7 @@ export function DayStripAction({
         styles.chip,
         tall && styles.tallChip,
         chipStyles.box,
+        styles.tile,
         selected && chipStyles.boxSelected,
       ]}
       testID={testID}

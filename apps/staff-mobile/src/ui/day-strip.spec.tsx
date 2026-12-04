@@ -87,4 +87,20 @@ describe("Staff day strip", () => {
     );
     expect(other.getByText("Otra")).toHaveStyle(textVariants.pastilla);
   });
+
+  // E-D12, E-D13, E-D12aT: «Otra» is a white tile like the days, no outline.
+  it("draws «Otra» as a white tile without an outline", async () => {
+    const other = await render(
+      <DayStripAction
+        accessibilityLabel="Otra fecha"
+        label="Otra"
+        onPress={noop}
+        testID="other-day"
+      />,
+    );
+    expect(other.getByTestId("other-day")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderWidth: 0,
+    });
+  });
 });
