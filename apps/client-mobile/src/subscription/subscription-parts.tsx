@@ -98,7 +98,7 @@ export function SubscriptionHero({
           <Text variant="pastilla">{statusLabels[status]}</Text>
         </View>
       </View>
-      <View style={[styles.count, styles.countOnHero]}>
+      <View style={[styles.count, styles.countOnHero]} testID="subscription-hero-count">
         <View style={styles.ringDisc}>
           <PlanRing left={left} of={of} />
         </View>
@@ -145,6 +145,10 @@ export function DetailRows({
   );
 }
 
+// C12's white plank: 118 pt wide, 22 of them past the card's right edge.
+const FIGURE_WIDTH = 118;
+const FIGURE_OVERHANG = 22;
+
 const styles = StyleSheet.create({
   between: {
     alignItems: "flex-start",
@@ -153,7 +157,9 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   count: { alignItems: "center", flexDirection: "row", gap: spacing.mdLg },
-  countOnHero: { maxWidth: 240 },
+  // Item 10 (owner): the count runs up to the white plank, not a fixed 240 pt, so a wide
+  // card or a big font scale keeps «vence el mar 26 ene» whole.
+  countOnHero: { paddingRight: FIGURE_WIDTH - FIGURE_OVERHANG - spacing.xlSm },
   countText: { flex: 1, gap: 3 },
   ended: {
     ...surfaces.card,
@@ -162,12 +168,12 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.lg,
   },
   figure: {
-    height: 118 / illustrationAspect.plank,
+    height: FIGURE_WIDTH / illustrationAspect.plank,
     opacity: 0.9,
     position: "absolute",
-    right: -22,
+    right: -FIGURE_OVERHANG,
     top: 62,
-    width: 118,
+    width: FIGURE_WIDTH,
   },
   group: { ...surfaces.card, overflow: "hidden" },
   hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.mdLg },
