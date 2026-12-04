@@ -4,6 +4,7 @@ import { Pressable } from "react-native";
 import { BiometricOffer } from "./biometric-offer";
 import { MobileIdentityProvider, useMobileIdentity } from "./identity-provider";
 import type { SessionManager } from "./session-manager";
+import { FloatingTabBar } from "../ui/floating-tab-bar";
 import { Text } from "../ui/text";
 
 const session = { accountId: "account-1", role: "client" as const };
@@ -40,10 +41,18 @@ function SignIn() {
   );
 }
 
+const tabBar = {
+  descriptors: { home: { options: { title: "Inicio" } } },
+  insets: { bottom: 0 },
+  navigation: { dispatch: jest.fn(), emit: jest.fn(() => ({})) },
+  state: { index: 0, key: "tabs", routes: [{ key: "home", name: "Inicio" }] },
+};
+
 async function signInWith(manager: SessionManager) {
   const screen = await render(
     <MobileIdentityProvider manager={manager}>
       <SignIn />
+      <FloatingTabBar {...tabBar} />
       <BiometricOffer />
     </MobileIdentityProvider>,
   );
@@ -71,6 +80,20 @@ describe("BiometricOffer", () => {
       fontSize: 14,
     });
     expect(screen.queryByRole("button", { name: "Cerrar aviso" })).toBeNull();
+  });
+
+  // C05g, E-D01d: like every toast over the bar it stands 16 pt over the
+  // capsule and the fade ends under it, so it stays solid rosa profundo.
+  it("stands its toast 16 pt over the tab bar with the fade under it", async () => {
+    const screen = await signInWith(managerWith(jest.fn().mockResolvedValue(true)));
+    expect(screen.getByTestId("floating-tab-bar-fade")).toHaveStyle({ height: 126 });
+
+    await act(async () => {
+      await fireEvent.press(screen.getByRole("button", { name: "Usar Face ID" }));
+    });
+
+    expect(screen.getByTestId("biometric-enabled-toast")).toHaveStyle({ bottom: 22 + 68 + 16 });
+    expect(screen.getByTestId("floating-tab-bar-fade")).toHaveStyle({ height: 22 + 68 + 16 });
   });
 
   it("closes without a toast when the prompt is cancelled", async () => {

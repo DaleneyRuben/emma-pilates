@@ -3,8 +3,7 @@ import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import { BiometricOfferSheet } from "../ui/biometric-offer-sheet";
 import { BrandToast } from "../ui/brand-toast";
-import { floatingTabBarTop } from "../ui/floating-tab-bar";
-import { spacing } from "../ui/tokens";
+import { floatingTabBarTop, tabBarNoticeGap, useNoticeOverTabBar } from "../ui/floating-tab-bar";
 import { useTransientNotice } from "../ui/transient-notice";
 import { biometricCopy } from "./biometric-copy";
 import { useMobileIdentity } from "./identity-provider";
@@ -25,6 +24,8 @@ export function BiometricOffer() {
     noticeMs,
     biometrics.dismissEnabledNotice,
   );
+  // Drawn outside the tab screens, so it tells the bar itself that it shows.
+  useNoticeOverTabBar(notice !== null);
   const enable = async () => {
     setBusy(true);
     try {
@@ -46,7 +47,7 @@ export function BiometricOffer() {
         <BrandToast
           brief
           style={{
-            bottom: floatingTabBarTop(bottomInset) + spacing.smd,
+            bottom: floatingTabBarTop(bottomInset) + tabBarNoticeGap,
           }}
           testID="biometric-enabled-toast"
           title={notice}
