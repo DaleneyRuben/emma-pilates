@@ -13700,3 +13700,29 @@ emulator, signed in as a Client with classes left.
 3. Open the class you just booked: it reads «Ya reservaste esta clase» with
    **Cancelar reserva**, one seat fewer and the week's count updated, at
    once, with no «Reservar esta clase».
+
+## Test 228: images hold their place while they load (item 7, follow-up 325, 2026-12-04)
+
+A remote image now keeps its final box from the first frame, with a rosa 100
+skeleton and a soft light sweeping across it, then fades in. JavaScript only.
+Slow the network so the wait shows: Network Link Conditioner («3G» or «Very
+Bad Network») on the Mac for the Simulators, and on the Android emulator
+Extended controls › Cellular › Network type «EDGE» or «GPRS».
+
+1. **Client, «Factura» with a photo** (Perfil › Mis facturas › an invoice
+   uploaded as a photo): the preview card shows a 150 × 200 rosa 100 box with
+   a light sweeping across it (`C17c10`), never a thin strip. The photo fades
+   in in its place and nothing under it moves.
+2. **Staff, «Revisar pago»** (Administrator, Pagos pendientes › a transfer):
+   the Comprobante card shows a 320 pt crema box with the skeleton
+   (`E-D04d`). «Confirmar pago» stays disabled until the receipt is in. The
+   receipt fades in whole inside the same box (`E-D04`), and nothing moves.
+   Tapping it still opens it full screen.
+3. **Reduce Motion** (iOS Settings › Accessibility › Motion, Android
+   «Remove animations»): the skeleton is still, with no light, and the image
+   appears with no fade.
+4. **Failure**: turn the network off before opening either screen. The box
+   gives way to the alert with «Reintentar». With the network back on,
+   «Reintentar» shows the skeleton again, then the image.
+5. On the iPad, the same in the invoice panel (17Tc) and the review panel
+   (E-D04T).
