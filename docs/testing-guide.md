@@ -2431,8 +2431,10 @@ In the Client app as `lucia@example.com`:
    the side margin at every size. Turn the iPad to landscape and tap a card
    (`02Tv`): the image fits the screen's height, centred, with the headline
    and description under it, lined up with its left edge. Rotate with the
-   viewer open on «2 de 3»: it stays on that promotion, whole and centred, in
-   both orientations.
+   viewer open on «2 de 2»: it stays on that promotion, whole and centred, in
+   both orientations, and back on Inicio the strip still shows that card. With
+   VoiceOver or TalkBack on, the open promotion is one adjustable element:
+   swipe up or down to step between promotions.
 1. **Inicio** shows the solid **Reservar una clase** button under the
    carousel and the shortcuts under «Accesos rápidos» (`C02`, FIX-082): two
    Lino tiles with a plain grey icon,
