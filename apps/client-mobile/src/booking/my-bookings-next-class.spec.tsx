@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
-import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { clearMobileQueryCache, illustrations } from "@pilates/mobile-core";
 
 import App from "../../App";
 import {
@@ -65,8 +65,12 @@ const later = {
   ...facts(50 * hour),
 };
 
-async function openMyBookings(upcoming: unknown[]) {
+async function openMyBookings(
+  upcoming: unknown[],
+  extraRoutes: Parameters<typeof routeFetcher>[0] = {},
+) {
   const fetcher = routeFetcher({
+    ...extraRoutes,
     "/api/v1/clients/current": () => jsonResponse(profile),
     "/api/v1/clients/current/subscription": () => jsonResponse(active),
     "/api/v1/bookings": () => jsonResponse(upcoming),
@@ -116,11 +120,42 @@ describe("Client Mis reservas, palette B", () => {
     expect(screen.getByRole("button", { name: "Reservar otra clase" })).toBeOnTheScreen();
   });
 
+  // Audit CD-16 (C05, C05i, 05T): every Mis reservas main card shows side_w,
+  // whatever the class.
+  it("draws the side stretch on the main card whatever the class", async () => {
+    const screen = await openMyBookings([soon]);
+
+    expect(
+      screen.getByTestId("bookings-next-class-figure", { includeHiddenElements: true }),
+    ).toHaveProp("source", illustrations.sideWhite);
+    expect(screen.getByTestId("bookings-next-class")).toHaveStyle({ paddingBottom: 4 });
+  });
+
+  // Audit CD-15 (C05k): without an action link the card closes with 16 pt.
+  it("pads the card's foot by 16 when it has no action", async () => {
+    const screen = await openMyBookings([soon], {
+      "/api/v1/studio-rules": () => jsonResponse({ code: "not_found", status: 404 }, 404),
+    });
+
+    expect(screen.queryByRole("button", { name: "Cancelar reserva" })).toBeNull();
+    expect(screen.getByTestId("bookings-next-class")).toHaveStyle({ paddingBottom: 16 });
+  });
+
   it("says a waitlist place in words, without a pill", async () => {
     const screen = await openMyBookings([waitlisted, soon]);
 
     const words = screen.getByText("En lista de espera");
     expect(words).toHaveStyle({ color: "#93615D", fontFamily: "WorkSans_700Bold" });
     expect(ancestorBackgrounds(words)).not.toContain("#E7CCBF");
+  });
+
+  // C05m / C05m2 (audit CD-12): the last place or a full class is a second
+  // white label at the right of the top row, like the day's.
+  it("draws «1 lugar» on a white label at the hero's top right", async () => {
+    const screen = await openMyBookings([{ ...soon, capacity: 8, bookedCount: 7 }]);
+
+    const places = within(screen.getByTestId("bookings-next-class")).getByText("1 lugar");
+    expect(places).toHaveStyle({ color: "#93615D" });
+    expect(ancestorBackgrounds(places)[0]).toBe("#FFFBFB");
   });
 });

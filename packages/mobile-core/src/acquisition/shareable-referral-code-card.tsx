@@ -92,7 +92,13 @@ export function ShareableReferralCodeCard({
 }
 
 const styles = StyleSheet.create({
-  card: { ...surfaces.card, gap: spacing.md, padding: spacing.xlSm },
+  card: {
+    ...surfaces.card,
+    gap: spacing.md,
+    paddingBottom: spacing.xlSm,
+    paddingHorizontal: spacing.xlSm,
+    paddingTop: spacing.xlSm,
+  },
   code: { flex: 1 },
   codeRow: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   copy: {
@@ -106,6 +112,7 @@ const styles = StyleSheet.create({
   },
   copyOnDark: { borderColor: colors.onEmphasis },
   editRow: { flexDirection: "row", justifyContent: "center" },
-  emphasis: { ...surfaces.emphasis },
+  // Audit CH-01 (C16, E-F13): the hero closes 12 under «Editar código».
+  emphasis: { ...surfaces.emphasis, paddingBottom: spacing.md },
   pressed: { opacity: 0.7 },
 });

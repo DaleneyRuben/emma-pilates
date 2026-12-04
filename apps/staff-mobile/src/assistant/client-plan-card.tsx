@@ -68,7 +68,7 @@ export function ClientPlanCard({
       ) : null}
       {nextPlan === null ? null : (
         <>
-          <View style={styles.rule} />
+          <View style={styles.rule} testID="client-plan-next-rule" />
           {/* Walkthrough finding 117: which Plan is paid, and why no «Registrar pago». */}
           <Text tone="onDark" variant="cuerpo">
             {`Próximo plan ya pagado: ${nextPlan.planName}, desde el ${formatListDate(nextPlan.startsOn)}.${sells ? " Podrás registrar otro pago cuando empiece." : ""}`}
@@ -88,7 +88,7 @@ const styles = StyleSheet.create({
   },
   count: { alignItems: "baseline", flexDirection: "row", gap: spacing.smLg },
   plan: { flex: 1 },
-  rule: { backgroundColor: colors.onEmphasis, height: 1, marginTop: spacing.sm },
+  rule: { backgroundColor: colors.border, height: 1, marginTop: spacing.sm },
   top: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   unit: { flexShrink: 1 },
 });

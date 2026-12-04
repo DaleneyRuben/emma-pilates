@@ -1,8 +1,9 @@
-import { fireEvent, render } from "@testing-library/react-native";
+import { fireEvent, render, within } from "@testing-library/react-native";
 
 import { AuthenticationApiError, type AuthenticationApi } from "./authentication-api";
 import { AuthenticationFlow } from "./authentication-flow";
 import { CheckEmailScreen } from "./pending-registration-screens";
+import { shadows } from "../ui/tokens";
 
 function createApiMock(overrides: Partial<AuthenticationApi> = {}): AuthenticationApi {
   return {
@@ -71,6 +72,25 @@ describe("Revisa tu correo (01)", () => {
     expect(screen.getByText("Opciones")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Cambiar correo" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Cancelar registro" })).toBeOnTheScreen();
+    // Audit CA-13 (C01o): 48 pt rows with 40 pt rosa 100 discs and 20 pt glyphs in a
+    // rosa 100 list, the hairline inset 12 pt; the shared grabber on top.
+    expect(screen.getByTestId("sheet-grabber")).toHaveStyle({ backgroundColor: "#DAB9AB" });
+    expect(screen.getByTestId("check-email-options")).toHaveStyle({
+      borderColor: "#F9E7DF",
+      boxShadow: shadows.card.boxShadow,
+    });
+    expect(screen.getByRole("button", { name: "Cambiar correo" })).toHaveStyle({
+      minHeight: 48,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+    });
+    const discs = screen.getAllByTestId("check-email-option-disc");
+    expect(discs[0]).toHaveStyle({ backgroundColor: "#F9E7DF", height: 40, width: 40 });
+    expect(screen.getByTestId("glyph-mail", { includeHiddenElements: true })).toHaveProp(
+      "width",
+      20,
+    );
+    expect(screen.getByTestId("check-email-options-divider")).toHaveStyle({ marginHorizontal: 12 });
     expect(
       screen.getByText(
         "El enlace vence en 24 horas. Si no lo abres en 7 días, borramos el registro.",
@@ -90,6 +110,51 @@ describe("Revisa tu correo (01)", () => {
     expect(
       screen.getByText("Te enviamos otro correo. Usa el enlace más reciente."),
     ).toBeOnTheScreen();
+    // C01c4: after the card, before the buttons, the white aviso with its check.
+    const notice = within(screen.getByTestId("auth-actions")).getByTestId("resent-notice");
+    expect(notice).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#E7CCBF",
+      borderRadius: 14,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+    });
+    expect(within(notice).getByTestId("glyph-check", { includeHiddenElements: true })).toHaveProp(
+      "width",
+      18,
+    );
+  });
+
+  // C01c6: a failed resend is the danger aviso after the card, before the buttons.
+  it("says a failed resend on the form alert outside the card", async () => {
+    const api = createApiMock({
+      resendRegistrationVerification: jest.fn().mockRejectedValue(new Error("offline")),
+    });
+    const screen = await registerAndCheckEmail(api);
+
+    await fireEvent.press(screen.getByRole("button", { name: "Reenviar correo" }));
+
+    const alert = within(screen.getByTestId("auth-actions")).getByTestId("form-alert");
+    expect(alert).toHaveAccessibleName("No pudimos reenviar el correo. Inténtalo de nuevo.");
+    expect(
+      within(alert).getByTestId("form-alert-icon", { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
+  });
+
+  // C01m3: a failed correction is the danger aviso between the field and the button.
+  it("says a failed address correction on the form alert", async () => {
+    const api = createApiMock({
+      correctRegistrationEmail: jest.fn().mockRejectedValue(new Error("offline")),
+    });
+    const screen = await registerAndCheckEmail(api);
+
+    await fireEvent.press(screen.getByRole("button", { name: "¿Correo equivocado? Ver opciones" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Cambiar correo" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Enviar enlace" }));
+
+    expect(await screen.findByTestId("form-alert")).toHaveAccessibleName(
+      "No pudimos cambiar el correo. Inténtalo de nuevo.",
+    );
   });
 
   it("shows a device or network limit with the server wait", async () => {
@@ -109,6 +174,8 @@ describe("Revisa tu correo (01)", () => {
     ).toBeOnTheScreen();
     expect(screen.getByText("Podrás reenviarlo en 0:45.")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Reenviar en 0:45" })).toBeDisabled();
+    // Audit CA-02 (C01c5): the wait aviso stands after the result card, before the buttons.
+    expect(within(screen.getByTestId("auth-actions")).getByTestId("wait-notice")).toBeOnTheScreen();
   });
 
   it("asks before cancelling the registration", async () => {
@@ -125,6 +192,11 @@ describe("Revisa tu correo (01)", () => {
         "El enlace deja de funcionar y el correo queda libre para registrarte de nuevo.",
       ),
     ).toBeOnTheScreen();
+    // Audit CA-08 (C01x): the confirming action is the Destructivo outline.
+    expect(screen.getByRole("button", { name: "Sí, cancelar registro" })).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#A04640",
+    });
     await fireEvent.press(screen.getByRole("button", { name: /^Volver/ }));
     expect(api.cancelRegistration).not.toHaveBeenCalled();
 
@@ -146,6 +218,8 @@ describe("Revisa tu correo (01)", () => {
     expect(
       screen.getByText("Escribe el correo correcto y te enviamos un enlace nuevo."),
     ).toBeOnTheScreen();
+    // C01m, 01Tm: the way back names «Revisa tu correo».
+    expect(screen.getByRole("button", { name: "Volver a Revisa tu correo" })).toBeOnTheScreen();
     await fireEvent.changeText(
       screen.getByLabelText("Correo electrónico"),
       "lucia.mendoza@example.com",

@@ -189,8 +189,8 @@ export function RegistrationScreen({
           <FooterPrompt
             action="Inicia sesión"
             onPress={onBack}
-            pill
             prompt="¿Ya tienes una cuenta?"
+            tall
           />
         </>
       }

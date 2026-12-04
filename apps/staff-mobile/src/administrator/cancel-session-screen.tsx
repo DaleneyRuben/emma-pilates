@@ -12,7 +12,6 @@ import {
   surfaces,
   Text,
   TextButton,
-  useInDetailPanel,
   useStudioRules,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
@@ -58,7 +57,6 @@ export function CancelSessionScreen({
   route: { params: { session: CancellableSession } };
 }) {
   const navigation = useNavigation<CancelSessionNavigation>();
-  const inPanel = useInDetailPanel();
   const fetcher = useStaffFetcher();
   const queryClient = useQueryClient();
   const api = useMemo(() => createAdministratorApi(fetcher), [fetcher]);
@@ -93,8 +91,9 @@ export function CancelSessionScreen({
         <BackBar onBack={() => navigation.goBack()} />
         <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
           <StateScreen
+            discSize={56}
             icon="check"
-            layout="card"
+            layout="result"
             note={
               affected === 0
                 ? "La clase no tenía reservas."
@@ -102,11 +101,13 @@ export function CancelSessionScreen({
                   ? "Avisamos a la clienta y recuperó su clase."
                   : `Avisamos a las ${affected} clientas y cada una recuperó su clase.`
             }
+            testID="cancel-session-done"
+            tightResult
             title="Clase cancelada"
           />
           <RowCard>
-            <ValueRow label="Clase" value={session.classTypeName} />
-            <ValueRow label="Fecha" value={`${day} · ${time.split(" – ")[0]}`} />
+            <ValueRow compact label="Clase" value={session.classTypeName} />
+            <ValueRow compact label="Fecha" value={`${day} · ${time.split(" – ")[0]}`} />
           </RowCard>
           {/* Redesign (rule 27): the actions end the content, no footer panel. */}
           <View style={bodyScroll.end}>
@@ -131,6 +132,7 @@ export function CancelSessionScreen({
         {empty ? null : (
           <RowCard label="Qué va a pasar">
             <IconRow
+              disc
               icon="cross"
               label={
                 session.bookedCount === 1
@@ -139,6 +141,7 @@ export function CancelSessionScreen({
               }
             />
             <IconRow
+              disc
               icon="check"
               label={
                 rules === undefined
@@ -146,10 +149,13 @@ export function CancelSessionScreen({
                   : `Cada clienta recupera su clase, aun fuera del plazo de ${windowLabel(rules.cancellationWindowMinutes)}`
               }
             />
-            <IconRow icon="bell" label="Avisamos a cada clienta por notificación" />
+            <IconRow disc icon="bell" label="Avisamos a cada clienta por notificación" />
           </RowCard>
         )}
+        {/* E-D14, E-D14a: the kit aviso with its rosa 200 rule. */}
         <NoticeRow
+          bordered
+          testID="cancel-session-notice"
           message={
             empty
               ? "Esto no se puede deshacer. La clase no tiene reservas."
@@ -160,7 +166,9 @@ export function CancelSessionScreen({
         <View style={bodyScroll.end}>
           {failure === null ? null : (
             <View accessibilityLabel={failure} accessibilityRole="alert">
-              <InlineError style={styles.failure}>{failure}</InlineError>
+              <InlineError field style={styles.failure}>
+                {failure}
+              </InlineError>
             </View>
           )}
           <PrimaryButton
@@ -170,8 +178,8 @@ export function CancelSessionScreen({
             testID="cancel-session-confirm"
             tone="error"
           />
-          {/* Beside the list (H02T) another class is one tap away: no «Volver». */}
-          {inPanel ? null : <TextButton label="Volver" onPress={() => navigation.goBack()} />}
+          {/* E-D14T (audit SC-14): «Volver» ends the panel too; there it closes it. */}
+          <TextButton label="Volver" onPress={() => navigation.goBack()} />
         </View>
       </ScrollView>
     </Screen>

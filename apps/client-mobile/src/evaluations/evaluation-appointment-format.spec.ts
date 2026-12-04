@@ -1,7 +1,7 @@
 import {
+  appointmentDay,
   appointmentLead,
   appointmentPayment,
-  appointmentWhen,
   firstName,
   slotDayLabel,
 } from "./evaluation-appointment-format";
@@ -17,8 +17,8 @@ describe("evaluation appointment format", () => {
     expect(appointmentLead(at("2026-12-02", "09:45"), "2026-11-19")).toBe("Tu cita · en 13 días");
   });
 
-  it("writes the date and time with a capital weekday", () => {
-    expect(appointmentWhen(at("2026-11-23", "09:45"))).toBe("Lun 23 nov · 09:45");
+  it("writes the short day with a capital weekday", () => {
+    expect(appointmentDay(at("2026-11-23", "09:45"))).toBe("Lun 23 nov");
   });
 
   it("leaves the month out of a slot's day only in the current month", () => {

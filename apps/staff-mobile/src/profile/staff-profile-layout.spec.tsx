@@ -98,6 +98,13 @@ describe("Staff Perfil layout", () => {
     const discs = screen.getAllByTestId("profile-row-disc");
     expect(discs.length).toBeGreaterThan(5);
     expect(discs[0]).toHaveStyle({ backgroundColor: "#F9E7DF", borderRadius: 20, height: 40 });
+    // Audit SE-01 (E-F01 fila): gap 10, padding 5/12, at least 48 pt.
+    expect(screen.getByRole("button", { name: "Preguntas frecuentes" })).toHaveStyle({
+      gap: 10,
+      minHeight: 48,
+      paddingHorizontal: 12,
+      paddingVertical: 5,
+    });
   });
 
   // Follow-up 292 (E-F01, E-F23, E-F28): «Cerrar sesión» is a Destructivo
@@ -116,5 +123,35 @@ describe("Staff Perfil layout", () => {
     expect(screen.getByText("Cerrar sesión")).toHaveStyle({ color: "#A04640" });
     // The screen's 10 pt gap plus 14 makes the 24 pt above the card.
     expect(screen.getByTestId("profile-logout")).toHaveStyle({ marginTop: 14 });
+  });
+});
+
+// Follow-up 317 (E-F01, E-F01a): Perfil is a tab root, so its ground carries
+// the plank, as the client's Perfil, in every state.
+describe("Staff Perfil ground", () => {
+  afterEach(async () => {
+    await cleanup();
+    clearMobileQueryCache();
+  });
+
+  it("draws the plank once her profile is in", async () => {
+    const screen = await openProfile();
+
+    expect(screen.getByTestId("ground-decoration-plank")).toBeOnTheScreen();
+  });
+
+  it("keeps the plank when her profile fails to load", async () => {
+    const fetcher = routeFetcher({
+      "/api/v1/trainer/sessions": () => jsonResponse([]),
+      "/api/v1/staff-members/current": () =>
+        jsonResponse({ code: "internal_error", status: 500 }, 500),
+      "/api/v1/notifications/unread-count": () => jsonResponse({ unread: 0 }),
+    });
+    const screen = await render(<App runtime={createStaffRuntime(fetcher)} />);
+    await waitFor(() => expect(screen.getByTestId("tab-profile")).toBeOnTheScreen());
+    await fireEvent.press(screen.getByTestId("tab-profile"));
+    await waitFor(() => expect(screen.getByText("No pudimos cargar tu perfil.")).toBeOnTheScreen());
+
+    expect(screen.getByTestId("ground-decoration-plank")).toBeOnTheScreen();
   });
 });

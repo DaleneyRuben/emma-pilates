@@ -18,6 +18,7 @@ import {
   PrimaryButton,
   QueryFailure,
   Screen,
+  StatePill,
   Text,
   TextButton,
 } from "@pilates/mobile-core";
@@ -215,7 +216,7 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
   const failureLine =
     shownFailure === null ? null : (
       <View accessibilityLabel={shownFailure} accessibilityRole="alert">
-        <NoticeRow message={shownFailure} />
+        <NoticeRow bordered message={shownFailure} />
       </View>
     );
   // E39: when the payment changed meanwhile (voided, or no invoice data) the
@@ -261,7 +262,7 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
       ) : (
         <View style={styles.row}>
           <TextButton label="Reemplazar" onPress={() => setChoosing(true)} />
-          <TextButton label="Quitar factura" onPress={() => setAsking(true)} />
+          <TextButton label="Quitar factura" onPress={() => setAsking(true)} tone="destructivo" />
         </View>
       )}
     </View>
@@ -277,13 +278,13 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
               <Text style={styles.heroLabel} tone="onDark" variant="etiqueta">
                 Monto
               </Text>
-              <Text tone="onDark" variant="pastilla">
+              <StatePill testID="invoice-state" tone="white">
                 {current.voided
                   ? "Anulado"
                   : current.file === null
                     ? "Confirmado"
                     : "Factura emitida"}
-              </Text>
+              </StatePill>
             </View>
             <Text tone="onDark" variant="cifra-grande">
               {formatMoney(current.amountDueCentavos)}
@@ -295,10 +296,10 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
           </EmphasisCard>
           <RowCard label="Datos de la factura">
             {data === null ? (
-              <IconRow icon="receipt" label="Sin factura" value="No la pidió" />
+              <IconRow icon="document" label="Sin factura" value="No la pidió" />
             ) : (
               [
-                <IconRow icon="receipt" key="tax" label="NIT o CI" value={data.taxId} />,
+                <IconRow icon="document" key="tax" label="NIT o CI" value={data.taxId} />,
                 <IconRow icon="person" key="name" label="A nombre de" value={data.name} />,
               ]
             )}
@@ -326,7 +327,7 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
         <BrandToast
           note={notice === "Factura subida" ? `${firstName} ya puede verla en su app` : undefined}
           onClose={() => setNotice(null)}
-          style={styles.toast}
+          testID="invoice-toast"
           title={notice}
         />
       )}

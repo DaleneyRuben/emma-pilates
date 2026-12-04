@@ -41,7 +41,7 @@ export function InvoiceDropCard({ busy, onPress }: { busy: boolean; onPress: () 
         {busy ? (
           <ActivityIndicator accessibilityLabel="Subiendo la factura" color={colors.primary} />
         ) : (
-          <Glyph name="receipt" size={28} strokeWidth={1.6} />
+          <Glyph name="document" size={28} strokeWidth={1.6} />
         )}
       </View>
       <Text variant="titulo-fila">{busy ? "Subiendo la factura…" : "Sube la factura emitida"}</Text>
@@ -73,7 +73,7 @@ export function InvoiceFileCard({
       <View style={styles.fileRow}>
         {photo ? (
           <View style={styles.thumb}>
-            <Glyph name="image" size={22} strokeWidth={1.4} />
+            <Glyph name="camera" size={22} strokeWidth={1.4} />
           </View>
         ) : (
           <PdfInvoice

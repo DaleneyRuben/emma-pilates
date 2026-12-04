@@ -10,7 +10,6 @@ import {
   EmptyState,
   formatBolivianos,
   FormScrollView,
-  LoadingState,
   loadPrivateImageWithRatio,
   NoticeRow,
   PdfInvoice,
@@ -18,19 +17,20 @@ import {
   QueryFailure,
   Screen,
   ScreenTopBar,
-  shadows,
   spacing,
   surfaces,
   Text,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQuery } from "@tanstack/react-query";
-import { useState, type ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { Image, StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
+import { useBackLabel } from "../ui/back-label";
 import { downloadInvoice } from "./invoice-download";
 import { invoiceDate } from "./invoice-parts";
+import { InvoiceLoading } from "./invoices-loading";
 import { useInInvoicePanel } from "./invoice-panel-context";
 
 function Details({ invoice }: { invoice: ClientInvoiceDto }) {
@@ -42,14 +42,17 @@ function Details({ invoice }: { invoice: ClientInvoiceDto }) {
   if (invoice.file !== null) rows.push(["Emitida", invoiceDate(invoice.file.uploadedAt)]);
   if (invoice.voided) rows.push(["Estado", "Pago anulado"]);
   return (
-    <View style={styles.card}>
+    <View style={styles.card} testID="invoice-details">
       {rows.map(([label, value], index) => (
-        <View key={label} style={[styles.kv, index > 0 && styles.divided]}>
-          <Text variant="cuerpo">{label}</Text>
-          <Text style={styles.kvValue} variant="titulo-fila">
-            {value}
-          </Text>
-        </View>
+        <Fragment key={label}>
+          {index === 0 ? null : <View style={styles.hairline} testID="invoice-fact-divider" />}
+          <View style={styles.kv} testID="invoice-fact">
+            <Text variant="compacto">{label}</Text>
+            <Text style={styles.kvValue} variant="compacto-600">
+              {value}
+            </Text>
+          </View>
+        </Fragment>
       ))}
     </View>
   );
@@ -83,7 +86,7 @@ function Preview({ invoice, footer }: { invoice: ClientInvoiceDto; footer: React
       accessibilityLabel="Vista previa de la factura"
       resizeMode="contain"
       source={{ uri: image.data.uri }}
-      style={[styles.photo, { aspectRatio: image.data.aspectRatio }]}
+      style={styles.photo}
     />
   );
 }
@@ -101,6 +104,8 @@ export function InvoiceDetailScreen({ route }: { route: { params: { paymentId: s
   // 17T: beside Mis facturas on a tablet the invoice keeps the panel's 24 pt
   // padding, a section title and its footer, with no band of its own.
   const inPanel = useInInvoicePanel();
+  // Audit CH-06 (C17c, 17Tc): the back control names Mis facturas or Notificaciones.
+  const backLabel = useBackLabel();
   const screenProps = inPanel
     ? { edges: [] as const, style: [styles.screen, styles.panelScreen] }
     : { style: styles.screen };
@@ -109,14 +114,19 @@ export function InvoiceDetailScreen({ route }: { route: { params: { paymentId: s
       Factura
     </Text>
   ) : (
-    <ScreenTopBar fullBleed onBack={() => navigation.goBack()} title="Factura" />
+    <ScreenTopBar
+      backLabel={backLabel}
+      fullBleed
+      onBack={() => navigation.goBack()}
+      title="Factura"
+    />
   );
 
   if (list.isPending) {
     return (
       <Screen {...screenProps}>
         {header}
-        <LoadingState label="Cargando la factura" />
+        <InvoiceLoading />
       </Screen>
     );
   }
@@ -179,24 +189,33 @@ export function InvoiceDetailScreen({ route }: { route: { params: { paymentId: s
 
   return (
     <Screen {...screenProps}>
-      <FormScrollView
-        contentContainerStyle={styles.content}
-        footer={
-          <View style={[styles.footer, inPanel && styles.panelFooter]} testID="invoice-footer">
-            {failed ? (
-              <View accessibilityRole="alert">
-                <NoticeRow message="No pudimos descargar la factura. Inténtalo de nuevo." />
-              </View>
-            ) : null}
-            {downloadButton}
-          </View>
-        }
-      >
+      <FormScrollView contentContainerStyle={styles.content}>
         {header}
         <View style={styles.previewCard}>
-          <Preview footer={downloadButton} invoice={invoice} />
+          {/* C17v: the viewer's «Descargar» is white on its dark 600 ground. */}
+          <Preview
+            footer={
+              <PrimaryButton
+                busy={busy}
+                label="Descargar"
+                onPress={() => void download()}
+                tone="onDark"
+              />
+            }
+            invoice={invoice}
+          />
         </View>
         <Details invoice={invoice} />
+        {/* Audit CH-08 (C17c, C17j, 17T): the failure notice and «Descargar»
+            follow the data card in the content, with no panel of their own. */}
+        <View style={styles.actions} testID="invoice-actions">
+          {failed ? (
+            <View accessibilityRole="alert">
+              <NoticeRow message="No pudimos descargar la factura. Inténtalo de nuevo." />
+            </View>
+          ) : null}
+          {downloadButton}
+        </View>
       </FormScrollView>
       {saved === null ? null : (
         <BrandToast onClose={() => setSaved(null)} style={styles.toast} title={saved} />
@@ -206,34 +225,30 @@ export function InvoiceDetailScreen({ route }: { route: { params: { paymentId: s
 }
 
 const styles = StyleSheet.create({
+  actions: { gap: spacing.sm, marginTop: 2 },
   card: { ...surfaces.card, overflow: "hidden" },
   content: { gap: spacing.md, paddingBottom: spacing.xl },
-  divided: { borderTopColor: colors.hairline, borderTopWidth: 1 },
-  // C17c: «Descargar» on a white panel over the tab bar, the shadow cast up.
-  footer: {
-    ...shadows.footer,
-    backgroundColor: colors.card,
-    gap: spacing.sm,
-    marginHorizontal: -spacing.lg,
-    paddingHorizontal: spacing.xlSm,
-    paddingVertical: spacing.mdLg,
-  },
+  // Audit CH-07 (C17c datos): 14 pt rows, padding 12/14, a hairline inset by 14.
+  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.mdLg },
   kv: {
     flexDirection: "row",
     gap: spacing.md,
     justifyContent: "space-between",
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.md,
   },
   kvValue: { flexShrink: 1, textAlign: "right" },
-  panelFooter: {
-    marginHorizontal: -spacing.xl,
-    paddingBottom: spacing.xlSm,
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.lg,
-  },
   panelScreen: { padding: spacing.xl, paddingBottom: 0 },
-  photo: { alignSelf: "center", borderRadius: 10, maxHeight: 320, width: "100%" },
+  // C17c4: the photo small and whole, 150 × 200 on rosa 100 with a 200 rule.
+  photo: {
+    alignSelf: "center",
+    backgroundColor: colors.hairline,
+    borderColor: colors.borderSoft,
+    borderRadius: 10,
+    borderWidth: 1,
+    height: 200,
+    width: 150,
+  },
   previewCard: { ...surfaces.card, padding: spacing.md },
   screen: { gap: spacing.md },
   toast: { bottom: spacing.xl * 4, left: 0, position: "absolute", right: 0 },

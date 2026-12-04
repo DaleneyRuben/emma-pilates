@@ -3,7 +3,6 @@ import {
   formatSessionDate,
   formatTimeRange,
   civilDateRange,
-  LoadingState,
   OtherDateSheet,
   QueryFailure,
   spacing,
@@ -12,6 +11,7 @@ import {
 import { Fragment, type ReactNode } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
+import { BrowseLoading } from "./booking-loading";
 import { BrowseEmptyState } from "./browse-empty-state";
 import { BranchSheet, ClassTypeStrip, DayStrip, DayStripOther } from "./browse-filters";
 import { dayBackFromFreeze, FrozenDayCard, FrozenLegend, isFrozen } from "./frozen-day";
@@ -87,6 +87,7 @@ export function BrowseOtherDate({ state }: { state: BrowseState }) {
   return (
     <OtherDateSheet
       dates={state.later}
+      dayVariant="titulo-lista"
       onClose={() => state.setChoosingDate(false)}
       onSelect={(date) => {
         state.setSelectedDate(date);
@@ -139,7 +140,7 @@ export function BrowseBody({
       />,
     );
   }
-  if (state.loading) return <LoadingState label="Cargando clases" />;
+  if (state.loading) return <BrowseLoading />;
   if (state.failed) {
     return <QueryFailure label="No pudimos cargar las clases." onRetry={state.refetch} />;
   }

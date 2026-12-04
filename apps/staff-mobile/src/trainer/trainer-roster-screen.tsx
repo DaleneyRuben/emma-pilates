@@ -5,17 +5,19 @@ import {
 } from "@pilates/api-contracts";
 import {
   EmptyState,
+  illustrations,
   LoadingState,
   NoticeRow,
   PrimaryButton,
   QueryFailure,
   Screen,
   spacing,
+  surfaces,
   Text,
   TextButton,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
-import { useMemo, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
 import { bodyScroll, RowCard } from "../ui/card-pieces";
@@ -171,76 +173,90 @@ export function TrainerRosterScreen({
         style={bodyScroll.scroll}
         testID="roster-scroll"
       >
-        <RosterBlock
-          booked={session.bookings.length}
-          branchName={session.branchName}
-          capacity={session.capacity}
-          classTypeName={session.classTypeName}
-          endsAt={session.endsAt}
-          marked={attendance ? marked : undefined}
-          newClients={countNewClients(session.bookings)}
-          now={now}
-          startsAt={session.startsAt}
-        />
-        {empty ? (
-          <EmptyState
-            icon="calendar"
-            message="No hay reservas para esta clase."
-            title="Sin reservas"
+        <PanelSheet on={embedded}>
+          <RosterBlock
+            booked={session.bookings.length}
+            branchName={session.branchName}
+            capacity={session.capacity}
+            classTypeName={session.classTypeName}
+            endsAt={session.endsAt}
+            marked={attendance ? marked : undefined}
+            newClients={countNewClients(session.bookings)}
+            now={now}
+            startsAt={session.startsAt}
           />
-        ) : (
-          <RowCard label={embedded ? title : undefined} testID="roster-list">
-            {session.bookings.map((booking) =>
-              attendance ? (
-                <AttendanceRow
-                  booking={booking}
-                  fetcher={fetcher}
-                  key={booking.bookingId}
-                  onChoose={(outcome) =>
-                    setEdits((current) => ({ ...current, [booking.bookingId]: outcome }))
-                  }
-                  outcome={outcomes[booking.bookingId]}
-                />
-              ) : (
-                <ComingRow booking={booking} fetcher={fetcher} key={booking.bookingId} />
-              ),
-            )}
-          </RowCard>
-        )}
-        {saveError ? <NoticeRow message="No pudimos guardar la asistencia." /> : null}
-        {/* Redesign E-I05, E-I06 (rule 27): the actions end the content. */}
-        <View style={styles.end} testID="roster-footer">
-          {attendance ? (
-            <>
-              {missing > 0 && !empty ? (
-                <Text style={styles.missing} variant="secundario">
-                  {`Falta marcar a ${countLabel(missing, "clienta", "clientas")}.`}
-                </Text>
-              ) : null}
-              <PrimaryButton
-                disabled={empty || !complete || !started}
-                disabledReason={
-                  started || empty
-                    ? undefined
-                    : "Podrás guardar la asistencia cuando empiece la clase."
-                }
-                label="Guardar asistencia"
-                onPress={() => void saveAttendance()}
-                testID="roster-save"
-              />
-            </>
-          ) : null}
-          {!attendance && !empty ? (
-            <PrimaryButton
-              label="Tomar asistencia"
-              onPress={() => setTaking(true)}
-              testID="roster-take-attendance"
+          {empty ? (
+            <EmptyState
+              icon="calendar"
+              illustration={illustrations.side}
+              message="No hay reservas para esta clase."
+              title="Sin reservas"
+              variant="card"
             />
-          ) : null}
-          {reportFault}
-        </View>
+          ) : (
+            <RowCard label={embedded ? title : undefined} testID="roster-list">
+              {session.bookings.map((booking) =>
+                attendance ? (
+                  <AttendanceRow
+                    booking={booking}
+                    fetcher={fetcher}
+                    key={booking.bookingId}
+                    onChoose={(outcome) =>
+                      setEdits((current) => ({ ...current, [booking.bookingId]: outcome }))
+                    }
+                    outcome={outcomes[booking.bookingId]}
+                  />
+                ) : (
+                  <ComingRow booking={booking} fetcher={fetcher} key={booking.bookingId} />
+                ),
+              )}
+            </RowCard>
+          )}
+          {saveError ? <NoticeRow bordered message="No pudimos guardar la asistencia." /> : null}
+          {/* Redesign E-I05, E-I06 (rule 27): the actions end the content. */}
+          <View style={styles.end} testID="roster-footer">
+            {attendance ? (
+              <>
+                {missing > 0 && !empty ? (
+                  <Text style={styles.missing} variant="secundario">
+                    {`Falta marcar a ${countLabel(missing, "clienta", "clientas")}.`}
+                  </Text>
+                ) : null}
+                <PrimaryButton
+                  disabled={empty || !complete || !started}
+                  disabledReason={
+                    started || empty
+                      ? undefined
+                      : "Podrás guardar la asistencia cuando empiece la clase."
+                  }
+                  label="Guardar asistencia"
+                  onPress={() => void saveAttendance()}
+                  testID="roster-save"
+                />
+              </>
+            ) : null}
+            {!attendance && !empty ? (
+              <PrimaryButton
+                label="Tomar asistencia"
+                onPress={() => setTaking(true)}
+                testID="roster-take-attendance"
+              />
+            ) : null}
+            {reportFault}
+          </View>
+        </PanelSheet>
       </ScrollView>
     </Frame>
+  );
+}
+
+/** Audit SF-07 (E-I01T): beside Mi agenda the class stands on one white panel. */
+function PanelSheet({ children, on }: { children: ReactNode; on: boolean }) {
+  if (!on) return children;
+  return (
+    <View style={styles.sheet} testID="roster-sheet">
+      {children}
+    </View>
   );
 }
 
@@ -252,6 +268,13 @@ const styles = StyleSheet.create({
   // Redesign E-I05: the link is centred under the button, underlined.
   reportFault: { alignSelf: "center", paddingHorizontal: 0 },
   screen: { paddingHorizontal: spacing.lg },
+  sheet: {
+    ...surfaces.card,
+    borderRadius: 26,
+    boxShadow: "0 10px 26px -18px rgba(147,97,93,0.6)",
+    gap: spacing.md,
+    padding: spacing.mdLg,
+  },
   // On a tablet the roster keeps a phone's column, so the block never stretches.
   tablet: { alignSelf: "center", maxWidth: 560, width: "100%" },
 });

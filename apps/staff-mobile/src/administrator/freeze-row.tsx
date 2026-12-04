@@ -37,7 +37,7 @@ export function FreezeRow({
       onPress={onPress}
       style={({ pressed }) => [styles.row, selected && styles.selected, pressed && styles.pressed]}
     >
-      <ClientFace fetcher={fetcher} name={freeze.clientName} photo={freeze.clientPhoto} size={36} />
+      <ClientFace fetcher={fetcher} name={freeze.clientName} photo={freeze.clientPhoto} size={40} />
       <View style={styles.body}>
         <Text tone={tone} variant="titulo-fila">
           {freeze.clientName}

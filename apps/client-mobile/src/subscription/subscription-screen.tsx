@@ -9,7 +9,6 @@ import {
   formatBolivianos,
   type GlyphName,
   illustrations,
-  LoadingState,
   MainCard,
   nextPlanStartWindowDays,
   PrimaryButton,
@@ -37,6 +36,7 @@ import { formatCivilDate } from "../home/home-format";
 import { FreezeCard, freezeCardState } from "./freeze-card";
 import { freezeWindow } from "./freeze-window";
 import { ActionRow, ActionRows, NoticeList, type PlanNotice } from "./subscription-actions";
+import { SubscriptionLoading } from "./subscription-loading";
 import { DetailRows, SubscriptionHero } from "./subscription-parts";
 
 type SubscriptionNavigation = {
@@ -78,7 +78,7 @@ export function SubscriptionScreen() {
     return (
       <Screen style={styles.screen}>
         {header}
-        <LoadingState label="Cargando plan" />
+        <SubscriptionLoading />
       </Screen>
     );
   }
@@ -99,15 +99,18 @@ export function SubscriptionScreen() {
     return (
       <Screen style={styles.screen}>
         {header}
-        {/* Rosa Emma C12a: the white state card with its disc and the action. */}
-        <StateScreen
-          icon="card"
-          layout="card"
-          note="Elige el paquete que mejor te acomode."
-          title="Aún no tienes un plan."
-        >
-          <PrimaryButton label="Comprar un plan" onPress={() => navigation.navigate("Plans")} />
-        </StateScreen>
+        {/* Rosa Emma C12a/12Ta: the white tarjeta (4/14/14) around the side drawing. */}
+        <View style={styles.noneCard} testID="subscription-none">
+          <StateScreen
+            icon="card"
+            illustration={illustrations.side}
+            layout="ground"
+            note="Elige el paquete que mejor te acomode."
+            title="Aún no tienes un plan."
+          >
+            <PrimaryButton label="Comprar un plan" onPress={() => navigation.navigate("Plans")} />
+          </StateScreen>
+        </View>
       </Screen>
     );
   }
@@ -253,9 +256,9 @@ export function SubscriptionScreen() {
   );
 }
 
-/** Redesign C12g: a calendar for the free class, a clock once used, a check beside a paid plan (no info glyph in the set). */
+/** Redesign C12g: a calendar for the free class, a clock once used, the info glyph beside a paid plan (C12k3). */
 function guestPassIcon(copy: { eyebrow?: string; title: string }): GlyphName {
-  if (copy.eyebrow !== undefined) return "check";
+  if (copy.eyebrow !== undefined) return "info";
   return copy.title === "Clase de invitada usada" ? "clock" : "calendar";
 }
 
@@ -268,6 +271,12 @@ function purchaseNote(fromCentavos: number | null | undefined): string {
 
 const styles = StyleSheet.create({
   content: { gap: spacing.smLg, paddingBottom: spacing.xl },
+  noneCard: {
+    ...surfaces.card,
+    paddingBottom: spacing.mdLg,
+    paddingHorizontal: spacing.mdLg,
+    paddingTop: spacing.xs,
+  },
   purchase: { ...surfaces.card, gap: spacing.md, padding: spacing.lg },
   renew: { ...surfaces.card, gap: spacing.smLg, padding: spacing.mdLg },
   renewNote: { textAlign: "center" },

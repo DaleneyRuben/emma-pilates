@@ -1,25 +1,10 @@
-import { colors, InlineError, spacing } from "@pilates/mobile-core";
-import { StyleSheet, View } from "react-native";
+import { NoticeRow } from "@pilates/mobile-core";
 
 /**
- * The class detail footer's notice (C04k, C04r): a refused booking or the
- * week's classes used, in the soft box with its alert icon.
+ * The class detail footer's notice (C04k, C04r, C04b4): a refused booking or
+ * the week's classes used, on the kit's white aviso strip with its alert, in
+ * Destructivo.
  */
 export function FooterNotice({ children }: { children: string }) {
-  return (
-    <View style={styles.box} testID="session-footer-notice">
-      <InlineError icon="alert">{children}</InlineError>
-    </View>
-  );
+  return <NoticeRow danger message={children} testID="session-footer-notice" />;
 }
-
-const styles = StyleSheet.create({
-  box: {
-    backgroundColor: colors.primaryTint,
-    borderColor: colors.borderStrong,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    paddingHorizontal: spacing.mdLg,
-    paddingVertical: spacing.md,
-  },
-});

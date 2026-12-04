@@ -5,6 +5,7 @@ import {
   formatDateTime,
 } from "@pilates/api-contracts";
 import {
+  Bone,
   BrandToast,
   ClientFace,
   colors,
@@ -21,6 +22,7 @@ import {
   radii,
   Screen,
   spacing,
+  StatePill,
   surfaces,
   useInDetailPanel,
   Text,
@@ -151,10 +153,18 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
           label="No pudimos mostrar el comprobante."
           onRetry={() => void receipt.refetch()}
         />
+      ) : payment.receipt ? (
+        // E-D04d: the receipt's place in rosa 200 over the loading line.
+        <View
+          accessibilityLabel="Cargando el comprobante"
+          accessibilityRole="progressbar"
+          style={styles.receiptLoading}
+        >
+          <Bone height={120} radius={radii.cell} testID="receipt-bone" width="100%" />
+          <Text variant="secundario">Cargando el comprobante…</Text>
+        </View>
       ) : (
-        <Text variant="secundario">
-          {payment.receipt ? "Cargando el comprobante…" : "Todavía no hay comprobante."}
-        </Text>
+        <Text variant="secundario">Todavía no hay comprobante.</Text>
       )
     ) : (
       <Pressable
@@ -173,7 +183,8 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
   const failureRow =
     failure === null ? null : (
       <View accessibilityLabel={failure} accessibilityRole="alert">
-        <NoticeRow message={failure} />
+        {/* E-D04f: the ruled kit aviso. */}
+        <NoticeRow bordered message={failure} testID="review-failure-notice" />
       </View>
     );
 
@@ -193,7 +204,7 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
                     fetcher={fetcher}
                     name={payment.clientName}
                     photo={payment.clientPhoto}
-                    size={36}
+                    size={40}
                   />
                 }
                 name={payment.clientName}
@@ -254,13 +265,14 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
               <Text style={styles.heroLabel} tone={heroTone} variant="etiqueta">
                 Monto a verificar
               </Text>
-              {/* Board E-D04 (audit E20): the state on a white capsule, ruled on a white card. */}
-              <View
-                style={[styles.statePill, inPanel && styles.statePillOnCard]}
+              {/* Board E-D04 (audits E20, SC-07): the state on the white label, ruled on a white card. */}
+              <StatePill
+                style={inPanel && styles.statePillOnCard}
                 testID="review-state"
+                tone="white"
               >
-                <Text variant="pastilla">{stateLabels[payment.state]}</Text>
-              </View>
+                {stateLabels[payment.state]}
+              </StatePill>
             </View>
             <Text tone={heroTone} variant="cifra-grande">
               {formatMoney(payment.amountDueCentavos)}
@@ -361,20 +373,14 @@ function AmountHero({ children, inPanel }: { children: ReactNode; inPanel: boole
 
 const styles = StyleSheet.create({
   amountCard: { ...surfaces.card, gap: spacing.smd, padding: spacing.xlSm },
-  statePill: {
-    backgroundColor: colors.card,
-    borderRadius: radii.pill,
-    justifyContent: "center",
-    minHeight: 24,
-    paddingHorizontal: spacing.sm,
-  },
-  // On the white card a rosa 200 rule draws the capsule (small text never sits on 100).
+  // On the white card a rosa 200 rule draws the label (small text never sits on 100).
   statePillOnCard: { borderColor: colors.borderSoft, borderWidth: 1 },
   formCard: { ...surfaces.card, gap: spacing.smLg, padding: spacing.lg },
   heroLabel: { flex: 1 },
   heroTop: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   invoiceNote: { textAlign: "center" },
   reasonInput: { minHeight: 96, textAlignVertical: "top" },
+  receiptLoading: { gap: spacing.sm },
   receipt: { borderRadius: radii.inset, width: "100%" },
   receiptCard: { ...surfaces.card, gap: spacing.smLg, padding: spacing.lg },
   receiptLabel: { flex: 1 },

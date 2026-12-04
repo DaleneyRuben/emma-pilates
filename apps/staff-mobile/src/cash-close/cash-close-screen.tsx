@@ -100,7 +100,7 @@ export function CashCloseScreen() {
             {lead}
             {notice === null ? null : (
               <View accessibilityLabel={notice} accessibilityRole="alert">
-                <NoticeRow message={notice} />
+                <NoticeRow bordered message={notice} />
               </View>
             )}
           </>
@@ -153,12 +153,13 @@ export function CashCloseScreen() {
       edges={root ? undefined : taskEdges}
       style={[styles.screen, !root && bodyScroll.taskScreen]}
     >
+      {/* E-S05T: the header spans the screen at the gutter; the count is centred. */}
+      {root ? (
+        <RootHeader eyebrow={where} label="Cerrar caja" title={title} />
+      ) : (
+        <BackBar back="Pagos" onBack={() => navigation.goBack()} subtitle={where} title={title} />
+      )}
       <CenteredCard maxWidth={520} style={styles.column}>
-        {root ? (
-          <RootHeader eyebrow={where} label="Cerrar caja" title={title} />
-        ) : (
-          <BackBar back="Pagos" onBack={() => navigation.goBack()} subtitle={where} title={title} />
-        )}
         {body}
       </CenteredCard>
     </Screen>

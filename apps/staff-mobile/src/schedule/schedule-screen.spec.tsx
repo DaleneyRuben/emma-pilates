@@ -100,6 +100,31 @@ describe("Horario (v2 HOR boards)", () => {
 
     await waitFor(() => expect(screen.getByText("Este día no hay clases")).toBeOnTheScreen());
     expect(screen.getByText("Elige otro día de la semana.")).toBeOnTheScreen();
+    // Board E-H05: the side drawing in its 148 pt disc.
+    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({ height: 148 });
+  });
+
+  // Audit SF-02 (E-H05a): over the read-only note the drawing's disc is 104 pt.
+  it("draws the read-only empty day's drawing in a 104 pt disc", async () => {
+    const screen = await render(
+      <App
+        runtime={createStaffRuntime(
+          routeFetcher({ ...routes(coordinator), [daySessions]: () => jsonResponse([]) }),
+          "coordinator",
+        )}
+      />,
+    );
+    await waitFor(() => expect(screen.getByTestId("tab-schedule")).toBeOnTheScreen());
+    await fireEvent.press(screen.getByTestId("tab-schedule"));
+
+    await waitFor(() => expect(screen.getByText("Este día no hay clases")).toBeOnTheScreen());
+    expect(
+      screen.getByText("Solo lectura. Para reservar, abre la ficha de una clienta."),
+    ).toBeOnTheScreen();
+    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({
+      height: 104,
+      width: 104,
+    });
   });
 
   // The owner's pick C: each line names the Trainer without a face.
@@ -286,6 +311,10 @@ describe("Horario (v2 HOR boards)", () => {
 
     const detail = within(screen.getByTestId("list-detail-detail"));
     expect(detail.getByTestId("capacity-summary")).toBeOnTheScreen();
+    // Audit SF-08 (E-H01T): the card carries the class's white drawing, 96 pt.
+    expect(
+      detail.getByTestId("capacity-summary-figure", { includeHiddenElements: true }),
+    ).toHaveStyle({ position: "absolute", width: 96 });
     expect(detail.getByText(session.trainerName)).toBeOnTheScreen();
     expect(detail.getByText("Sucursal Centro")).toBeOnTheScreen();
     expect(screen.queryByTestId("next-class-hero")).toBeNull();

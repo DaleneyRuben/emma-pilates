@@ -1,4 +1,4 @@
-import { cleanup, render, waitFor } from "@testing-library/react-native";
+import { cleanup, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache, textVariants } from "@pilates/mobile-core";
 import { Dimensions, StyleSheet } from "react-native";
 
@@ -32,15 +32,26 @@ describe("Assistant surfaces on Superficie", () => {
     });
   });
 
-  // Rosa Emma: every empty state is a white card.
-  it("draws the tablet's empty panel on the ground, without a card", async () => {
+  // Audit SB-07 (E-C10): «Sin plan activo» carries the kit's banknote.
+  it("draws «Sin plan activo» with the banknote icon", async () => {
+    const screen = await openLucia(withoutPlan());
+
+    const card = within(screen.getByTestId("client-no-plan"));
+    expect(card.getByTestId("glyph-money", { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(card.queryByTestId("glyph-card", { includeHiddenElements: true })).toBeNull();
+  });
+
+  // Rosa Emma: every empty state is a white card. E-C01T: the panel's prompt
+  // is that one card itself, with no second card around it.
+  it("draws the tablet's empty panel as one white card", async () => {
     jest
       .spyOn(Dimensions, "get")
       .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
     const screen = await openClientSearch(assistantRoutes());
 
     const panel = screen.getByText("Selecciona una clienta para ver sus detalles").parent;
-    expect(StyleSheet.flatten(panel?.props.style)).not.toHaveProperty("backgroundColor");
+    expect(StyleSheet.flatten(panel?.props.style)).toHaveProperty("backgroundColor", "#FFFBFB");
+    expect(StyleSheet.flatten(panel?.parent?.props.style)).not.toHaveProperty("backgroundColor");
   });
 
   it("puts the unread count on the bell beside Buscar clienta", async () => {
@@ -103,7 +114,7 @@ describe("Assistant cards and empty states (MOB-039)", () => {
     expect(screen.getByTestId("empty-state-disc")).toBeOnTheScreen();
     expect(screen.getByTestId("empty-state-icon-person", hidden)).toBeOnTheScreen();
     expect(screen.getByText("Selecciona una clienta para ver sus detalles")).toHaveStyle(
-      textVariants["titulo-bloque"],
+      textVariants["titulo-fila"],
     );
     expect(
       screen.getByText(

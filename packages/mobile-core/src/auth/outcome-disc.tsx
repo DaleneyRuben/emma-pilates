@@ -7,6 +7,13 @@ import type { OutcomeBadgeProps } from "../ui/outcome-badge";
 import { colors, rosa } from "../ui/tokens";
 
 const icons: Record<OutcomeBadgeProps["icon"], ReactElement> = {
+  // Audit (C26d): the alert circle.
+  alert: (
+    <>
+      <Circle cx={12} cy={12} r={8.5} />
+      <Path d="M12 7.5v5.5M12 16.2v.3" />
+    </>
+  ),
   at: (
     <>
       <Circle cx={12} cy={12} r={3.5} />
@@ -34,20 +41,12 @@ const icons: Record<OutcomeBadgeProps["icon"], ReactElement> = {
   ),
 };
 
-/** What went well or is on its way: the check and the envelope. */
-const filled = new Set<OutcomeBadgeProps["icon"]>(["check", "mail"]);
-
 /**
- * A confirmation's 72 pt disc (Rosa Emma). On the client band (C01c, C21b,
- * C21c): a done or sent outcome is a solid 600 disc with a white glyph, a
- * dead link a white disc with a 600 glyph. Inside the staff card (E-A05–A10)
- * every outcome sits on a 50 disc with its 1 pt 200 rule.
+ * A confirmation's disc (Rosa Emma). `result` is the kit's 56 pt rosa 100 disc
+ * at the start of the client's result card (C01c, C21b, C26e); `card` is the
+ * 72 pt 50 disc with its 1 pt 200 rule of the tablet sheet.
  */
-export function OutcomeDisc({
-  icon,
-  surface,
-}: OutcomeBadgeProps & { surface: "band" | "card" | "result" }) {
-  const solid = surface === "band" && filled.has(icon);
+export function OutcomeDisc({ icon, surface }: OutcomeBadgeProps & { surface: "card" | "result" }) {
   if (surface === "result") {
     // Audit (kit `resultado`): a 56 pt rosa 100 disc at the start of the result card.
     return (
@@ -67,15 +66,10 @@ export function OutcomeDisc({
     <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={[styles.disc, solid ? styles.solid : surface === "band" ? styles.white : styles.soft]}
+      style={[styles.disc, styles.soft]}
       testID="outcome-badge"
     >
-      <LineIcon
-        color={solid ? colors.onEmphasis : colors.text}
-        size={32}
-        strokeWidth={1.6}
-        testID={`outcome-icon-${icon}`}
-      >
+      <LineIcon color={colors.text} size={32} strokeWidth={1.6} testID={`outcome-icon-${icon}`}>
         {icons[icon]}
       </LineIcon>
     </View>
@@ -100,6 +94,4 @@ const styles = StyleSheet.create({
     width: 56,
   },
   soft: { backgroundColor: rosa[50], borderColor: rosa[200], borderWidth: 1 },
-  solid: { backgroundColor: colors.emphasis },
-  white: { backgroundColor: colors.card },
 });

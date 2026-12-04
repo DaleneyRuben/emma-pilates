@@ -1,36 +1,50 @@
 import { StyleSheet, View } from "react-native";
 
 import { Glyph } from "./glyph";
-import { OutlinedButton } from "./outlined-button";
+import { PrimaryButton } from "./primary-button";
 import { Text } from "./text";
-import { colors, shadows, spacing } from "./tokens";
+import { colors, rosa, shadows, spacing, surfaces } from "./tokens";
 
 type QueryFailureProps = {
   label: string;
   onRetry: () => void;
+  /**
+   * `screen` (the default) fills the space under the header; `card` is a
+   * section's failure in its own white card (C13a3); `inCard` sits bare
+   * inside another card (C13k3). Both card variants use the soft disc.
+   */
+  variant?: "card" | "inCard" | "screen";
 };
 
 /**
  * A screen's load failure (redesign, kit `states.cjs` error, rule 25): on the
  * ground at the top of the space under the header, the alert on a white disc,
- * what happened in `cuerpo`, centred, and «Reintentar» as an outline button.
+ * what happened in `cuerpo`, centred, and «Reintentar» as the solid button
+ * every screen board draws (the kit sample's outline loses to them).
  */
-export function QueryFailure({ label, onRetry }: QueryFailureProps) {
-  return (
-    <View style={styles.area}>
-      <View style={styles.block} testID="query-failure">
-        <View style={styles.disc} testID="query-failure-disc">
-          <Glyph color={colors.text} name="alert" size={30} strokeWidth={1.7} />
-        </View>
-        <Text accessibilityRole="alert" style={styles.label} variant="cuerpo">
-          {label}
-        </Text>
-        <View style={styles.action}>
-          <OutlinedButton label="Reintentar" onPress={onRetry} />
-        </View>
+export function QueryFailure({ label, onRetry, variant = "screen" }: QueryFailureProps) {
+  const screen = variant === "screen";
+  const block = (
+    <View
+      style={
+        screen
+          ? styles.block
+          : [styles.sectionBlock, variant === "card" ? styles.card : styles.inCard]
+      }
+      testID="query-failure"
+    >
+      <View style={screen ? styles.disc : styles.softDisc} testID="query-failure-disc">
+        <Glyph color={colors.text} name="alert" size={screen ? 30 : 26} strokeWidth={1.7} />
+      </View>
+      <Text accessibilityRole="alert" style={styles.label} variant="cuerpo">
+        {label}
+      </Text>
+      <View style={screen ? styles.action : styles.sectionAction}>
+        <PrimaryButton label="Reintentar" onPress={onRetry} />
       </View>
     </View>
   );
+  return screen ? <View style={styles.area}>{block}</View> : block;
 }
 
 const styles = StyleSheet.create({
@@ -51,5 +65,19 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 64,
   },
+  card: { ...surfaces.card, paddingHorizontal: spacing.lgXl, paddingVertical: 20 },
+  inCard: { paddingBottom: 2, paddingTop: 6 },
   label: { textAlign: "center" },
+  sectionAction: { alignSelf: "stretch" },
+  sectionBlock: { alignItems: "center", gap: spacing.md },
+  softDisc: {
+    alignItems: "center",
+    backgroundColor: rosa[50],
+    borderColor: rosa[200],
+    borderRadius: 28,
+    borderWidth: 1,
+    height: 56,
+    justifyContent: "center",
+    width: 56,
+  },
 });

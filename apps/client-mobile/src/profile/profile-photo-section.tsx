@@ -138,7 +138,22 @@ export function ProfilePhotoSection({ client }: { client: ClientProfileDto }) {
       </View>
       {state.status === "upload-failed" ? (
         <>
-          <NoticeRow message={uploadFailed} testID="photo-upload-failed" />
+          {/* C22d: the soft full-width strip, a Destructivo alert and ink words. */}
+          <View
+            accessibilityLabel={uploadFailed}
+            accessibilityRole="alert"
+            accessible
+            style={styles.stretch}
+          >
+            <NoticeRow
+              bordered
+              compact
+              message={uploadFailed}
+              soft
+              style={styles.stretch}
+              testID="photo-upload-failed"
+            />
+          </View>
           <TextButton
             label="Reintentar"
             onPress={() => void upload(state.picked)}
@@ -147,9 +162,10 @@ export function ProfilePhotoSection({ client }: { client: ClientProfileDto }) {
         </>
       ) : null}
       {state.status === "removal-failed" ? (
-        <InlineError centered style={styles.centered}>
-          {removalFailed}
-        </InlineError>
+        // C22f: left-aligned across the card, never centred under the links.
+        <View style={styles.stretch} testID="photo-removal-failed">
+          <InlineError>{removalFailed}</InlineError>
+        </View>
       ) : null}
     </View>
   );
@@ -157,8 +173,8 @@ export function ProfilePhotoSection({ client }: { client: ClientProfileDto }) {
 
 const styles = StyleSheet.create({
   actions: { flexDirection: "row", gap: spacing.xlSm },
-  centered: { textAlign: "center" },
   link: { paddingHorizontal: 0 },
+  stretch: { alignSelf: "stretch" },
   // C22: the photo and its links on their own white card.
   section: { ...surfaces.card, alignItems: "center", gap: spacing.smLg, padding: spacing.lgXl },
 });

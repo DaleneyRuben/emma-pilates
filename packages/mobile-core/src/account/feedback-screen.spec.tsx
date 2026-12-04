@@ -88,6 +88,15 @@ describe("FeedbackScreen (REL-012)", () => {
     scrollTo.mockRestore();
   });
 
+  // C25 / E-F11 (audits CI-11, SE-16): the Tipo chips are 44 pt targets.
+  it("draws the type chips 44 pt high", async () => {
+    const screen = await renderScreen(jest.fn());
+
+    for (const name of ["Problema", "Sugerencia", "Otro"]) {
+      expect(screen.getByRole("button", { name })).toHaveStyle({ minHeight: 44 });
+    }
+  });
+
   // Walkthrough n.º 6 and 15 (C25d): the button ends the form and scrolls
   // with it; no bar floats over the keyboard.
   it("keeps the button at the end of the form", async () => {
@@ -143,7 +152,17 @@ describe("FeedbackScreen (REL-012)", () => {
     expect(
       screen.getByText("Lo recibió el equipo de Emma Pilates Studio y lo vamos a revisar."),
     ).toBeOnTheScreen();
-    expect(screen.getByTestId("state-screen-disc")).toBeOnTheScreen();
+    // C25b/E-F12: the thanks in the kit's white resultado card, the check on a
+    // 64 pt rosa 100 disc.
+    expect(screen.getByTestId("feedback-thanks")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderRadius: 20,
+      paddingTop: 24,
+    });
+    expect(screen.getByTestId("state-screen-disc")).toHaveStyle({
+      backgroundColor: "#F9E7DF",
+      height: 64,
+    });
     expect(fetcher).toHaveBeenCalledTimes(1);
     expect(fetcher).toHaveBeenCalledWith(
       "/api/v1/feedback",
@@ -198,6 +217,20 @@ describe("FeedbackScreen (REL-012)", () => {
       expect(
         screen.getByText("No pudimos enviar tu comentario. Inténtalo de nuevo."),
       ).toBeOnTheScreen();
+    });
+    // C25g, E-F11d: one ink alert and the sentence in cuerpo ink inside the box.
+    const box = screen.getByTestId("feedback-failure");
+    expect(box).toHaveStyle({
+      backgroundColor: "#FEF6F2",
+      borderColor: "#CDA697",
+      borderWidth: 1.5,
+    });
+    expect(
+      within(box).getAllByTestId(/^glyph-|^inline-error-icon/, { includeHiddenElements: true }),
+    ).toHaveLength(1);
+    expect(screen.getByText("No pudimos enviar tu comentario. Inténtalo de nuevo.")).toHaveStyle({
+      color: "#93615D",
+      fontSize: 15,
     });
     await fireEvent.press(sendButton(screen));
     await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));

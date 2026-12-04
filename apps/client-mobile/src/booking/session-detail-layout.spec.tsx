@@ -1,6 +1,7 @@
 import { cleanup, within } from "@testing-library/react-native";
 import { formatDateTime, formatTitleDate } from "@pilates/api-contracts";
 import { clearMobileQueryCache, formatStartTime } from "@pilates/mobile-core";
+import { StyleSheet } from "react-native";
 
 import { jsonResponse, studioRules } from "../test-support";
 import { endsAt, openDetail, startsAt, subscription } from "./session-detail-test-support";
@@ -38,6 +39,21 @@ describe("Client Session detail layout", () => {
     expect(within(screen.getByTestId("screen-top-bar")).queryByRole("header")).toBeNull();
   });
 
+  // Audit CC-07 (C04): the phone column keeps its blocks 8 pt apart, not 12.
+  it("keeps the blocks 8 pt apart on the phone", async () => {
+    const { screen } = await openDetail({});
+
+    expect(
+      StyleSheet.flatten(screen.getByTestId("session-detail-scroll").props.contentContainerStyle),
+    ).toMatchObject({ gap: 8 });
+    // C04's 7 pt gap also stands between the back control and the hero: the
+    // screen's 6 and the scroll's 2 pt top room make 8, not 12 + 2.
+    expect(screen.getByTestId("session-detail-screen")).toHaveStyle({ gap: 6 });
+    expect(
+      StyleSheet.flatten(screen.getByTestId("session-detail-scroll").props.contentContainerStyle),
+    ).toMatchObject({ paddingTop: 2 });
+  });
+
   it("lists the Trainer, the Branch, the free places and the free-cancellation limit", async () => {
     const { screen } = await openDetail({});
 
@@ -58,6 +74,20 @@ describe("Client Session detail layout", () => {
     expect(deadlineValue).toHaveStyle({ flex: 1 });
     expect(deadlineValue).not.toHaveProp("numberOfLines");
     expect(factValue(screen, "cancel").getByText(formatDateTime(deadline))).toBeOnTheScreen();
+  });
+
+  // Audit CC-06 (C04 sobre-la-clase): padding 10/14, gap 4, the body in compacto.
+  it("draws «Sobre la clase» as the board's compact card", async () => {
+    const { screen } = await openDetail({});
+
+    expect(screen.getByTestId("session-about")).toHaveStyle({
+      gap: 4,
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+    });
+    expect(
+      screen.getByText("Clase de Pilates con Reformer, ideal para tonificar todo el cuerpo."),
+    ).toHaveStyle({ fontFamily: "WorkSans_400Regular", fontSize: 14 });
   });
 
   it.each([

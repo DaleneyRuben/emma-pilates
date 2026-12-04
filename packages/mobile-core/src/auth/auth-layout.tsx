@@ -7,30 +7,25 @@ import type { OutcomeBadgeProps } from "../ui/outcome-badge";
 import { Screen } from "../ui/screen";
 import { ScreenHeader } from "../ui/screen-header";
 import { Text } from "../ui/text";
-import { colors, radii, spacing, surfaces } from "../ui/tokens";
+import { colors, radii, shadows, spacing, surfaces } from "../ui/tokens";
 import { useWideScreen } from "../ui/tablet-layout";
+import { BrandLogoImage } from "./brand-logo-image";
 import { TabletAuthScreen } from "./auth-tablet-sheet";
 import { OutcomeDisc } from "./outcome-disc";
+import { StaffAccessSheet } from "./staff-access-sheet";
 
 /** The white capsule under the Staff wordmark (E-A01, E-A04): the team's entrance. */
 export function TeamAccessBadge({ start = false }: { start?: boolean }) {
   return (
-    <View style={[styles.teamBadge, start && styles.teamBadgeStart]}>
+    <View style={[styles.teamBadge, start && styles.teamBadgeStart]} testID="team-access-badge">
       <Text variant="etiqueta">Acceso del equipo</Text>
     </View>
   );
 }
 
-/** «Emma Pilates Studio» in Lora on the band (follow-up 227: the tagline is gone). */
-export function BrandHeader({ teamAccess = false }: { teamAccess?: boolean }) {
-  return (
-    <View style={styles.brand}>
-      <Text style={authStyles.centered} variant="titulo-pagina">
-        Emma Pilates Studio
-      </Text>
-      {teamAccess ? <TeamAccessBadge /> : null}
-    </View>
-  );
+/** Redesign C21, C26: the client's link pages open with the logo, small and at the start. */
+function BrandLogo() {
+  return <BrandLogoImage style={styles.brandLogo} width={132} />;
 }
 
 /**
@@ -45,8 +40,10 @@ export function AuthenticationScreen({
   bare = false,
   brand = true,
   children,
+  decoration,
   eyebrow,
   footer,
+  form = false,
   revealEndWithKeyboard = false,
   revealTopOn = null,
   staff = false,
@@ -62,10 +59,14 @@ export function AuthenticationScreen({
   bare?: boolean;
   /** «Revisa tu correo» and its siblings draw no wordmark. */
   brand?: boolean;
+  /** Overrides the kit's `deco` rule (follow-up 317's rule A). */
+  decoration?: "none" | "rama";
   /** A small uppercase line over the title, such as «Activar cuenta». */
   eyebrow?: string;
   /** A fixed white panel at the bottom, such as «Crear cuenta». */
   footer?: ReactNode;
+  /** The page is a form (C21, 21T): no branch on its ground. */
+  form?: boolean;
   /** Scroll to the end above the keyboard, while the last field has it (C01b3). */
   revealEndWithKeyboard?: boolean;
   /** A notice above the fields: the form scrolls to its top when it appears (E2). */
@@ -79,11 +80,24 @@ export function AuthenticationScreen({
 }>) {
   // Follow-up 289: a Client tablet draws the page as Login A's sheet.
   const wide = useWideScreen();
+  // E-A06–E-A10: a staff link page (the branded staff pages) is the sign-in's frame.
+  if (staff && brand) {
+    return (
+      <StaffAccessSheet actions={actions} badge={badge} eyebrow={eyebrow} title={title}>
+        {children}
+      </StaffAccessSheet>
+    );
+  }
+  // Rule A (follow-ups 317, 318): an access page with no way back and no form
+  // draws the branch, whatever its title or logo; a form or a page with «‹»
+  // leaves it out, on the phone and on the tablet alike.
+  const ground = decoration ?? (topBar === undefined && !form ? "rama" : "none");
   if (wide && !staff && !teamAccess) {
     return (
       <TabletAuthScreen
         actions={actions}
         badge={badge}
+        decoration={ground}
         eyebrow={eyebrow}
         footer={footer}
         revealEndWithKeyboard={revealEndWithKeyboard}
@@ -98,23 +112,23 @@ export function AuthenticationScreen({
   const outcomeOnBand = badge !== undefined && !staff && topBar === undefined;
   const outcomeInCard = badge !== undefined && staff;
   const outcomeOnScreen = badge !== undefined && !staff && topBar !== undefined;
+  // Audit SA-02 (E-A05–A10): the staff outcome's title is a 24 pt serif line.
   const outcomeTitle = (
-    <Text style={authStyles.centered} variant="titulo-pagina">
+    <Text style={authStyles.centered} variant="titulo-seccion">
       {title}
     </Text>
   );
 
   return (
     <Screen
-      // Kit `deco` (audit row 19): the branch only on a page with no way back,
-      // no brand and a short title; a form or a pushed page leaves it out.
-      decoration={topBar === undefined && !brand && (title?.length ?? 0) <= 18 ? "rama" : "none"}
+      decoration={ground}
       edges={footer === undefined ? undefined : footerEdges}
       style={[styles.screen, footer !== undefined && footerScreen]}
     >
       <FormScrollView
         band
-        contentContainerStyle={styles.content}
+        // E-A04T: the team's header runs full width; only the form is the 480 column.
+        contentContainerStyle={[styles.content, teamAccess && styles.contentFull]}
         footer={footer === undefined ? undefined : <FooterPanel>{footer}</FooterPanel>}
         revealEndWithKeyboard={revealEndWithKeyboard}
         revealTopOn={revealTopOn}
@@ -122,36 +136,33 @@ export function AuthenticationScreen({
         {topBar === undefined ? (
           <ScreenHeader>
             <View style={styles.bandBody}>
-              {brand ? <BrandHeader teamAccess={teamAccess} /> : null}
+              {brand ? <BrandLogo /> : null}
               {!brand && teamAccess ? <TeamAccessBadge /> : null}
-              {outcomeOnBand ? (
-                <View style={styles.outcome}>
-                  <OutcomeDisc {...badge} surface="band" />
-                  {outcomeTitle}
-                </View>
-              ) : null}
+              {/* Audit (C01c, C21b, C26e): the outcome's title alone on the band, left. */}
+              {outcomeOnBand ? <Text variant="titulo-pagina">{title}</Text> : null}
             </View>
           </ScreenHeader>
         ) : (
-          <ScreenHeader backLabel={topBar.backLabel} onBack={topBar.onBack} title={topBar.title}>
-            {teamAccess ? <TeamAccessBadge start /> : null}
-          </ScreenHeader>
+          <ScreenHeader backLabel={topBar.backLabel} onBack={topBar.onBack} title={topBar.title} />
         )}
         <View
           // Redesign C01b, C20: a client form's fields stand on the ground; an
           // outcome page and the staff pages (redrawn in PR 5) keep their card.
+          // E-A04: the team's recovery form stands on the ground too.
           style={[
-            bare || (badge === undefined && !staff && !teamAccess)
-              ? styles.barePanel
-              : styles.panel,
+            bare || (badge === undefined && !staff) ? styles.barePanel : styles.panel,
             outcomeInCard && styles.panelOutcome,
+            (outcomeOnBand || outcomeOnScreen) && styles.panelResult,
+            teamAccess && styles.teamColumn,
           ]}
           testID={bare ? "authentication-bare" : "authentication-panel"}
         >
-          {outcomeInCard ? <OutcomeDisc {...badge} surface="card" /> : null}
-          {/* Audit (C20b, kit `resultado`): under its titled bar the outcome is a
-              left-aligned card, the disc first and its title in titulo-bloque. */}
-          {outcomeOnScreen ? <OutcomeDisc {...badge} surface="result" /> : null}
+          {teamAccess && topBar !== undefined ? <TeamAccessBadge start /> : null}
+          {outcomeInCard ? <OutcomeDisc {...badge} surface="result" /> : null}
+          {/* Audit (C01c, C20b, kit `resultado`): the client outcome is a
+              left-aligned card, the disc first; under a titled bar its title
+              follows in titulo-bloque. */}
+          {outcomeOnBand || outcomeOnScreen ? <OutcomeDisc {...badge} surface="result" /> : null}
           {outcomeOnScreen ? <Text variant="titulo-bloque">{title}</Text> : null}
           {outcomeInCard ? outcomeTitle : null}
           {eyebrow === undefined ? null : <Text variant="etiqueta">{eyebrow}</Text>}
@@ -182,12 +193,9 @@ export const authStyles = StyleSheet.create({
    * the screens that still pass it to `BodyText`; use `<Text variant>` instead.
    */
   emphasized: {},
-  /** A text button on the 100 screen rides on a white pill (C01c, C20b, C21e). */
-  pill: {
+  /** A link under the actions stands plain on the ground, centred (kit `enlace`, C01c, C20b). */
+  link: {
     alignSelf: "center",
-    backgroundColor: colors.card,
-    borderRadius: radii.pill,
-    paddingHorizontal: spacing.xlSm,
   },
   /** Deprecated (follow-up 285): a short note is `<Text variant="secundario">`. */
   small: {},
@@ -197,10 +205,8 @@ const styles = StyleSheet.create({
   actions: { gap: spacing.md },
   barePanel: { gap: spacing.mdLg, marginTop: spacing.xs },
   bandBody: { gap: spacing.md, paddingBottom: spacing.xs, paddingTop: spacing.xl },
-  brand: {
-    alignItems: "center",
-    gap: spacing.md,
-  },
+  // C21: `width:132px;align-self:flex-start;margin:-6px 0 2px -6px`.
+  brandLogo: { alignSelf: "flex-start", marginBottom: 2, marginLeft: -6, marginTop: -6 },
   cardActions: { alignSelf: "stretch", gap: spacing.md },
   // A phone-width column, centred on a tablet instead of stretched.
   content: {
@@ -211,7 +217,7 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xxl,
     width: "100%",
   },
-  outcome: { alignItems: "center", gap: spacing.mdLg },
+  contentFull: { maxWidth: undefined },
   panel: {
     ...surfaces.card,
     gap: spacing.mdLg,
@@ -224,17 +230,27 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xlSm,
     paddingVertical: spacing.xxl - spacing.xs,
   },
+  // Kit `resultado` (C01c, C20b): left-aligned, 18/18/20, gap 10.
+  panelResult: {
+    alignItems: "flex-start",
+    gap: spacing.smLg,
+    paddingBottom: spacing.xlSm,
+    paddingHorizontal: spacing.lgXl,
+    paddingTop: spacing.lgXl,
+  },
   screen: {
     backgroundColor: colors.surface,
   },
+  // E-A01: `height:26px;padding:0 11px`, lifted by the button shadow.
   teamBadge: {
+    ...shadows.button,
     alignSelf: "center",
     backgroundColor: colors.card,
     borderRadius: radii.pill,
+    height: 26,
     justifyContent: "center",
-    minHeight: 26,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 3,
+    paddingHorizontal: 11,
   },
   teamBadgeStart: { alignSelf: "flex-start" },
+  teamColumn: { alignSelf: "center", maxWidth: 480, width: "100%" },
 });

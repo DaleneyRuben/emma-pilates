@@ -80,7 +80,7 @@ describe("S06's pending cards under an email limit (MOB-037)", () => {
     expect(resend).toHaveStyle({ backgroundColor: colors.card, borderStyle: "dashed" });
   });
 
-  it("draws «Verificación limitada» on S06 as the card's clock notice with a 48 pt button", async () => {
+  it("draws «Verificación limitada» on S06 as the card's clock notice with a 44 pt outline button", async () => {
     const screen = await openClientSearch({
       ...assistantRoutes(),
       ...overviewRoutes,
@@ -100,7 +100,13 @@ describe("S06's pending cards under an email limit (MOB-037)", () => {
     const send = await screen.findByRole("button", {
       name: "Enviar enlace de verificación",
     });
-    expect(send).toHaveStyle({ minHeight: 48 });
+    // Audit SB-11 (E-C12a): inside the card the offer is a 44 pt outline.
+    expect(send).toHaveStyle({
+      backgroundColor: colors.card,
+      borderColor: colors.primary,
+      borderWidth: 1.5,
+      minHeight: 44,
+    });
     await fireEvent.press(send);
 
     expect(await screen.findByRole("alert", { name: recipientLimit })).toBeOnTheScreen();
@@ -108,7 +114,7 @@ describe("S06's pending cards under an email limit (MOB-037)", () => {
     expect(screen.getByRole("button", { name: "Enviar enlace de verificación" })).toBeDisabled();
   });
 
-  it("keeps S05's verification offer on the screen's tinted notice and full button", async () => {
+  it("keeps S05's verification offer with the card's white ruled notice and full button", async () => {
     const screen = await openClientSearch({
       ...assistantRoutes(),
       "POST /api/v1/assistant/client-invitations": createdAs("verification_pending"),
@@ -124,8 +130,11 @@ describe("S06's pending cards under an email limit (MOB-037)", () => {
     await fireEvent.press(send);
 
     expect(await screen.findByRole("alert", { name: recipientLimit })).toBeOnTheScreen();
+    // E-C07c: inside S05's white card the aviso is white, ruled in 400.
     expect(screen.getByTestId("wait-notice")).toHaveStyle({
-      backgroundColor: colors.secondaryTint,
+      backgroundColor: colors.card,
+      borderColor: colors.borderStrong,
+      borderRadius: 14,
     });
     expect(screen.getByText("Podrás reenviarlo en 0:40.")).toBeOnTheScreen();
   });

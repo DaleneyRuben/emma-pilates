@@ -7,13 +7,15 @@ import { colors, radii } from "./tokens";
  * The secondary action of the cards and confirmation sheets: white with a
  * 1.5 pt 600 outline and an ink `boton` label. The destructive tone is the
  * same outline in Destructivo (owner decision 10). Disabled, the outline turns
- * dashed 400; the label keeps its weight.
+ * dashed 400; the label keeps its weight. «compact» is the 44 pt one inside a
+ * card, its words in `boton-chico` (E-C12a).
  */
 export function OutlinedButton({
   busy = false,
   disabled = false,
   label,
   onPress,
+  size = "regular",
   testID,
   tone = "primary",
 }: {
@@ -21,6 +23,8 @@ export function OutlinedButton({
   disabled?: boolean;
   label: string;
   onPress: () => void;
+  /** «compact»: 44 pt with the `boton-chico` label, inside an aviso (C01e2) or a card (E-C12a). */
+  size?: "compact" | "regular";
   testID?: string;
   tone?: "primary" | "error";
 }) {
@@ -33,6 +37,7 @@ export function OutlinedButton({
       onPress={onPress}
       style={[
         styles.outlined,
+        size === "compact" && styles.compact,
         tone === "error" && styles.destructivo,
         disabled && !busy && styles.outlinedDisabled,
       ]}
@@ -43,6 +48,7 @@ export function OutlinedButton({
         label={label}
         spinnerColor={tone === "error" ? colors.destructivo : colors.primary}
         tone={tone === "error" && !disabled ? "destructivo" : "ink"}
+        variant={size === "compact" ? "boton-chico" : "boton"}
       />
     </Pressable>
   );
@@ -59,6 +65,7 @@ const styles = StyleSheet.create({
     minHeight: 52,
     paddingHorizontal: 18,
   },
+  compact: { minHeight: 44, paddingHorizontal: 16 },
   destructivo: { borderColor: colors.destructivo },
   outlinedDisabled: {
     borderColor: colors.borderStrong,

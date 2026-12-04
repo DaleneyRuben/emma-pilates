@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { StyleSheet } from "react-native";
 
 import App from "../../App";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
@@ -140,7 +141,12 @@ describe("Administrator impersonation in the Staff app (FUT-001)", () => {
     // UX-002: the design's sheet (S24), not a native alert.
     const sheet = within(screen.getByTestId("view-as-sheet"));
     expect(sheet.getByText("¿Ver la app como Diego Rojas?")).toBeOnTheScreen();
-    expect(sheet.getByText("Durante 30 minutos verás sus clases")).toBeOnTheScreen();
+    // Audit SD-07 (E-D24): the facts on 36 pt rosa 100 discs, in cuerpo, no card.
+    expect(sheet.getByText("Durante 30 minutos verás sus clases")).toHaveStyle({ fontSize: 15 });
+    expect(sheet.getAllByTestId("sheet-fact-disc")[0]).toHaveStyle({
+      backgroundColor: "#F9E7DF",
+      height: 36,
+    });
     expect(sheet.getByText("Lo que hagas queda registrado a tu nombre")).toBeOnTheScreen();
     await fireEvent.press(sheet.getByRole("button", { name: "Cancelar" }));
     expect(screen.queryByTestId("view-as-sheet")).toBeNull();
@@ -164,6 +170,31 @@ describe("Administrator impersonation in the Staff app (FUT-001)", () => {
     expect(calls[1]).toEqual({ method: "DELETE", path: "/api/v1/impersonations/current" });
     expect(screen.getByText("Dejaste de ver la app como Diego Rojas.")).toBeOnTheScreen();
     expect(screen.queryByText("Viendo como Diego Rojas")).not.toBeOnTheScreen();
+  });
+
+  it("draws a failed start as the ruled kit aviso with ink words (E-D23b)", async () => {
+    const calls: { method: string; path: string; body?: unknown }[] = [];
+    const runtime = createStaffRuntime(
+      routeFetcher({
+        ...routes(() => administrator, calls),
+        "POST /api/v1/impersonations": () => jsonResponse({ code: "boom", status: 500 }, 500),
+      }),
+      "administrator",
+    );
+    const screen = await render(<App runtime={runtime} />);
+    await waitFor(() => expect(screen.getByTestId("tab-profile")).toBeOnTheScreen(), {
+      timeout: 10_000,
+    });
+    await fireEvent.press(screen.getByTestId("tab-profile"));
+    await fireEvent.press(await screen.findByRole("button", { name: "Ver la app como…" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Diego Rojas" }));
+    await fireEvent.press(screen.getByTestId("view-as-confirm"));
+
+    expect(
+      await screen.findByText(
+        "No pudimos empezar a ver la app como esa persona. Inténtalo de nuevo.",
+      ),
+    ).toHaveStyle({ color: "#93615D", fontSize: 15 });
   });
 
   it("returns to her home on its own when the 30 minutes run out", async () => {
@@ -283,5 +314,10 @@ describe("Administrator impersonation in the Staff app (FUT-001)", () => {
         "Cuando actives a una instructora, asistente o nutricionista, aparecerá aquí.",
       ),
     ).toBeOnTheScreen();
+    // Board E-D23a: the side drawing in its 148 pt disc, the block at the top
+    // of the space under the aviso.
+    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
+    const block = screen.getByText("Nadie a quien ver todavía").parent;
+    expect(StyleSheet.flatten(block?.parent?.props.style)).not.toHaveProperty("justifyContent");
   });
 });

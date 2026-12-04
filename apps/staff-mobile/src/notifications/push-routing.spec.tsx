@@ -1,4 +1,4 @@
-import { act, cleanup, render, waitFor } from "@testing-library/react-native";
+import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache, createMemoryPushPlatform } from "@pilates/mobile-core";
 
 import App from "../../App";
@@ -25,6 +25,7 @@ function administratorFetcher() {
     [`POST /api/v1/notifications/${notificationId}/read`]: () =>
       new Response(null, { status: 204 }),
     "PUT /api/v1/notifications/devices/current": () => new Response(null, { status: 204 }),
+    "/api/v1/notifications": () => jsonResponse({ items: [], hasMore: false, nextCursor: null }),
   });
 }
 
@@ -93,6 +94,24 @@ describe("Staff push notifications (NOT-002)", () => {
     expect(screen.queryByRole("button", { name: "Activar notificaciones" })).toBeNull();
   });
 
+  // E-F06a: the denied notice is the kit aviso with the bell and its link inside.
+  it("draws the denied notice as the kit aviso with the bell and Abrir Ajustes", async () => {
+    const { screen } = await renderAdministrator(createMemoryPushPlatform("denied"));
+
+    await fireEvent.press(await screen.findByRole("button", { name: /Notificaciones/ }));
+    const notice = await screen.findByTestId("notifications-denied-notice");
+    expect(notice).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderRadius: 14,
+      paddingVertical: 10,
+    });
+    expect(within(notice).getByTestId("glyph-bell", { includeHiddenElements: true })).toBeTruthy();
+    expect(within(notice).getByRole("button", { name: "Abrir Ajustes" })).toBeOnTheScreen();
+    expect(within(notice).getByText(/Las notificaciones están desactivadas/)).toHaveStyle({
+      fontSize: 14,
+    });
+  });
+
   // P01 (v2): the staff sheet speaks to the team, not to a Client.
   it("asks for notifications with the team's own title and text", async () => {
     const { screen } = await renderAdministrator(createMemoryPushPlatform("undetermined"));
@@ -104,6 +123,16 @@ describe("Staff push notifications (NOT-002)", () => {
         "Te avisamos apenas cambie una clase, llegue una reserva o haya un pago por revisar.",
       ),
     ).toBeOnTheScreen();
+    // Audit SA-09 (E-A11): the 40×4 rosa 300 grabber, the bell on a 56 pt rosa 100 disc.
+    const sheet = within(screen.getByTestId("push-permission-sheet"));
+    expect(sheet.getByTestId("sheet-grabber")).toHaveStyle({
+      backgroundColor: "#DAB9AB",
+      height: 4,
+    });
+    expect(sheet.getByTestId("push-permission-disc")).toHaveStyle({
+      backgroundColor: "#F9E7DF",
+      height: 56,
+    });
   });
 
   // Owner, TestFlight 1.3.0: a push sent before sign-out badged the icon.

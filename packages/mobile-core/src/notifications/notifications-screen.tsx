@@ -11,6 +11,8 @@ import type { ReactNode } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
 import { EmptyState } from "../ui/empty-state";
+import { NoticeRow } from "../ui/notice-row";
+import { illustrations } from "../ui/illustrations";
 import { PrimaryButton } from "../ui/primary-button";
 import { QueryFailure } from "../ui/query-failure";
 import { Screen } from "../ui/screen";
@@ -18,13 +20,11 @@ import { ScreenTopBar } from "../ui/screen-top-bar";
 import { SectionTitle } from "../ui/section-title";
 import { SmallButton } from "../ui/small-button";
 import { TabletColumn } from "../ui/tablet-layout";
-import { TextButton } from "../ui/text-button";
-import { Text } from "../ui/text";
-import { spacing, surfaces } from "../ui/tokens";
+import { spacing } from "../ui/tokens";
 import { NotificationGroup, type NotificationActionFor } from "./notification-row";
+import { NotificationsLoading } from "./notifications-loading";
 import { usePushNotifications } from "./push-notifications";
 import { useNotificationRemoval } from "./use-notification-removal";
-import { LoadingState } from "../ui/loading-state";
 import { usePullToRefresh } from "../query/pull-to-refresh";
 import { useRefetchOnFocus } from "../query/refetch-on-focus";
 
@@ -60,13 +60,13 @@ function DeniedNotice() {
   }
 
   return (
-    <View style={styles.notice}>
-      <Text variant="cuerpo">
-        Las notificaciones están desactivadas en este dispositivo. Actívalas para enterarte a tiempo
-        de cambios y recordatorios.
-      </Text>
-      <TextButton label="Abrir Ajustes" onPress={openSettings} style={styles.noticeLink} />
-    </View>
+    // C19b, C19h: the kit aviso with the bell, «Abrir Ajustes» inside it.
+    <NoticeRow
+      action={{ label: "Abrir Ajustes", onPress: openSettings }}
+      icon="bell"
+      message="Las notificaciones están desactivadas en este dispositivo. Actívalas para enterarte a tiempo de cambios y recordatorios."
+      testID="notifications-denied-notice"
+    />
   );
 }
 
@@ -116,6 +116,8 @@ export function NotificationsScreen({
   const header = (action?: ReactNode) => (
     <ScreenTopBar
       action={action}
+      // 19T: on a tablet «Marcar leídas» sits at the end of the title's line.
+      actionBesideTitle
       backLabel={backLabel}
       fullBleed
       onBack={onBack}
@@ -127,7 +129,7 @@ export function NotificationsScreen({
     return (
       <Screen style={styles.screen}>
         {header()}
-        <LoadingState label="Cargando notificaciones" />
+        <NotificationsLoading />
       </Screen>
     );
   }
@@ -184,6 +186,7 @@ export function NotificationsScreen({
             )
           }
           icon="bell"
+          illustration={illustrations.side}
           message={emptySupport}
           title="No tienes notificaciones."
           variant="plain"
@@ -225,14 +228,5 @@ export function NotificationsScreen({
 
 const styles = StyleSheet.create({
   content: { gap: spacing.md, paddingBottom: spacing.xxl },
-  // C19b: the soft 50 inset with its 1 pt 200 rule.
-  notice: {
-    ...surfaces.soft,
-    alignItems: "flex-start",
-    gap: spacing.smd,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.mdLg,
-  },
-  noticeLink: { minHeight: 32, paddingHorizontal: 0 },
   screen: { gap: spacing.md },
 });

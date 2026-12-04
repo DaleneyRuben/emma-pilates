@@ -78,6 +78,13 @@ describe("Trainer roster before and during the class (E6 B + A)", () => {
     expect(screen.getByText("12.ª clase")).toBeOnTheScreen();
     expect(screen.getByText("Primera clase: explícale el método")).toBeOnTheScreen();
     expect(screen.getByText("Nueva")).toBeOnTheScreen();
+    // E-I05 (audit SF-17): «Nueva» is the solid 24 pt state label, radius 8.
+    expect(screen.getByTestId("roster-new")).toHaveStyle({
+      backgroundColor: "#93615D",
+      borderRadius: 8,
+      minHeight: 24,
+      paddingHorizontal: 8,
+    });
     expect(screen.queryByRole("button", { name: /: Vino$/ })).toBeNull();
     expect(screen.queryByRole("button", { name: "Guardar asistencia" })).toBeNull();
     expect(screen.getByRole("button", { name: "Reportar una falla de equipo" })).toBeOnTheScreen();
@@ -90,6 +97,9 @@ describe("Trainer roster before and during the class (E6 B + A)", () => {
 
     const block = within(screen.getByTestId("roster-block"));
     expect(block.getByText("Marcadas 0 de 3")).toBeOnTheScreen();
+    // Audit SF-16 (E-I06): the count leads with a check, in compacto.
+    expect(block.getByTestId("glyph-check", { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(block.getByText("Marcadas 0 de 3")).toHaveStyle({ fontSize: 14 });
     await fireEvent.press(screen.getByRole("button", { name: "Elena Prueba: Vino" }));
     expect(block.getByText("Marcadas 1 de 3")).toBeOnTheScreen();
     expect(screen.getByText("Primera clase")).toBeOnTheScreen();
@@ -155,6 +165,18 @@ describe("Trainer roster before and during the class (E6 B + A)", () => {
       StyleSheet.flatten(panel.getByTestId("roster-scroll").props.contentContainerStyle),
     ).not.toMatchObject({ maxWidth: 560 });
     expect(panel.getByTestId("roster-footer")).toBeOnTheScreen();
+    // Audit SF-07 (E-I01T): the hero, rows and actions sit on one white panel.
+    const sheet = panel.getByTestId("roster-sheet");
+    expect(sheet).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#F9E7DF",
+      borderRadius: 26,
+      borderWidth: 1,
+      gap: 12,
+      padding: 14,
+    });
+    expect(within(sheet).getByTestId("roster-block")).toBeOnTheScreen();
+    expect(within(sheet).getByTestId("roster-footer")).toBeOnTheScreen();
     jest.restoreAllMocks();
   });
 

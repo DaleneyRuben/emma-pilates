@@ -6,7 +6,6 @@ import {
   Glyph,
   LineIcon,
   PrimaryButton,
-  radii,
   spacing,
   surfaces,
   Text,
@@ -16,6 +15,7 @@ import { Image, Pressable, StyleSheet, View } from "react-native";
 import { Path, Polyline } from "react-native-svg";
 
 import { imageSizeFromBytes } from "./image-size";
+import { QrBone } from "./payment-loading";
 import { QrSaveFailure, QrSavedNotice } from "./qr-save-outcome";
 import { useSaveQr } from "./save-qr";
 
@@ -82,7 +82,7 @@ function QrAction({
       onPress={onPress}
       style={styles.action}
     >
-      <LineIcon color={colors.primaryDeep} size={16} strokeWidth={1.3}>
+      <LineIcon color={colors.primaryDeep} size={16} strokeWidth={1.7} testID="qr-action-icon">
         {children}
       </LineIcon>
       <Text variant="enlace">{label}</Text>
@@ -135,7 +135,7 @@ export function TransferQrCard({
         <>
           <View style={styles.row}>
             {uri === null ? (
-              <View style={styles.placeholder} />
+              <QrBone testID="qr-placeholder" />
             ) : (
               <Pressable
                 accessibilityLabel="Código QR del estudio. Toca para ampliarlo."
@@ -175,13 +175,14 @@ export function TransferQrCard({
       )}
       <FullScreenImage
         aspectRatio={ratio}
-        banner={savedAt === "view" ? <QrSavedNotice /> : undefined}
+        banner={savedAt === "view" ? <QrSavedNotice onView /> : undefined}
         footer={
           <View style={styles.footer}>
             <PrimaryButton busy={saving} label="Guardar QR" onPress={() => void save("view")} />
             {failedAt === "view" ? <QrSaveFailure /> : null}
           </View>
         }
+        framed
         label="Código QR ampliado"
         note="Guárdalo para elegirlo desde la galería en tu app bancaria."
         onClose={() => setEnlarged(false)}
@@ -213,10 +214,4 @@ const styles = StyleSheet.create({
   footer: { gap: spacing.md },
   row: { alignItems: "center", flexDirection: "row", gap: spacing.mdLg },
   side: { flex: 1, gap: spacing.xs },
-  placeholder: {
-    backgroundColor: colors.surfaceSubtle,
-    borderRadius: radii.cell,
-    height: qrBox,
-    width: qrBox,
-  },
 });

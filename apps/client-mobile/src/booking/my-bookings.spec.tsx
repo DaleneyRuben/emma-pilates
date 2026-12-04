@@ -2,7 +2,8 @@ import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-nati
 import { clearMobileQueryCache, rosa } from "@pilates/mobile-core";
 
 import { jsonResponse } from "../test-support";
-import { boliviaCivilDate, civilDateRange } from "@pilates/mobile-core";
+import { formatListDate } from "@pilates/api-contracts";
+import { boliviaCivilDate, civilDateRange, formatStartTime } from "@pilates/mobile-core";
 
 import {
   at,
@@ -74,6 +75,14 @@ describe("Client My Bookings", () => {
     expect(later.getByRole("button", { name: "Salir de la lista de espera" })).toBeOnTheScreen();
     expect(later.getByTestId("booking-reschedule-booking-soon-2")).toBeOnTheScreen();
     expect(later.getAllByText(/ · faltan menos de 2 h 30$/)).toHaveLength(1);
+    // Audit CD-13 (C05i): a following booking today says «Hoy», not its date.
+    const civil = boliviaCivilDate(new Date(alsoSoon.startsAt));
+    const day = civil === boliviaCivilDate(new Date()) ? "Hoy" : formatListDate(civil);
+    expect(
+      within(later.getByTestId("booking-row-booking-soon-2")).getByText(
+        `${day} · ${formatStartTime(alsoSoon.startsAt)}`,
+      ),
+    ).toBeOnTheScreen();
     // The waitlist place opens nothing: no chevron and no button of its own.
     expect(within(later.getByTestId("booking-row-entry-1")).queryByTestId("chevron")).toBeNull();
     expect(later.getByTestId("booking-row-entry-1").props.accessibilityRole).toBeUndefined();
@@ -143,7 +152,7 @@ describe("Client My Bookings", () => {
     // C05c (audit row 24): the sheet's facts are rows with icon discs, no card.
     expect(screen.getByText("La clase vuelve a tu plan")).toBeOnTheScreen();
     expect(screen.getByTestId("cancel-facts")).not.toHaveStyle({ backgroundColor: "#FFFBFB" });
-    const discs = screen.getAllByTestId("cancel-fact-disc");
+    const discs = screen.getAllByTestId("sheet-fact-disc");
     expect(discs).toHaveLength(2);
     expect(discs[0]).toHaveStyle({ backgroundColor: rosa[100], height: 40, width: 40 });
     await fireEvent.press(screen.getByRole("button", { name: "Sí, cancelar reserva" }));
@@ -256,8 +265,31 @@ describe("Client My Bookings", () => {
     await waitFor(() => {
       expect(screen.getByText("Reprogramar clase")).toBeOnTheScreen();
     });
+    // Audit CD-08 (C06): the back control names Mis reservas.
+    expect(
+      within(screen.getByTestId("screen-top-bar")).getByText("Mis reservas"),
+    ).toBeOnTheScreen();
     // C06: the current booking is marked as replaced, the others are «de hoy».
     expect(screen.getByText("Se reemplaza")).toBeOnTheScreen();
+    // Audit CD-07 (C06): the current booking is a class row with its drawing,
+    // «Hoy · 11:00» in serif and the «Se reemplaza» label in its text column.
+    const current = within(screen.getByTestId("reschedule-current"));
+    expect(current.getByTestId("class-thumb")).toBeOnTheScreen();
+    const civil = boliviaCivilDate(new Date(insideWindow.startsAt));
+    const day = civil === boliviaCivilDate(new Date()) ? "Hoy" : formatListDate(civil);
+    expect(current.getByText(`${day} · ${formatStartTime(insideWindow.startsAt)}`)).toHaveStyle({
+      fontFamily: "Lora_500Medium",
+      fontSize: 18,
+    });
+    expect(current.getByText("Mat Pilates")).toHaveStyle({ fontSize: 14 });
+    // A screen reader hears that this booking is the one replaced.
+    expect(current.getByLabelText(/^.+, Mat Pilates, .+, Se reemplaza$/)).toBeOnTheScreen();
+    expect(current.getByText("Se reemplaza").parent).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#CDA697",
+      borderRadius: 8,
+      minHeight: 24,
+    });
     expect(screen.getByText("Otras clases de hoy")).toBeOnTheScreen();
 
     await waitFor(() => {

@@ -23,14 +23,17 @@ export { nextBookedClass } from "../booking/next-class-hero";
  * with the hour and the class, the branch and the trainer, the class's
  * drawing, «En 3 días» and «Ver mi reserva». No other client's initials
  * (rule 34). When a notice already leads Inicio (C02c2), the class turns
- * `quiet`: a white row with the class drawing and a chevron.
+ * `quiet`: a white row with the class drawing and a chevron. With the
+ * promotions strip on screen (C02p) the card is the `compact` one.
  */
 export function NextClassCard({
   booking,
+  compact = false,
   onPress,
   quiet = false,
 }: {
   booking: UpcomingBookingDto;
+  compact?: boolean;
   onPress: () => void;
   quiet?: boolean;
 }) {
@@ -41,8 +44,13 @@ export function NextClassCard({
   if (!quiet) {
     return (
       <MainCard
+        compact={compact}
         eyebrow={eyebrow}
-        figure={{ source: classFigureWhite(booking.classTypeName), width: 200 }}
+        figure={
+          compact
+            ? { right: -30, source: classFigureWhite(booking.classTypeName), width: 170 }
+            : { source: classFigureWhite(booking.classTypeName), width: 200 }
+        }
         lines={[{ icon: "pin", text: place }]}
         link={{ label: "Ver mi reserva", onPress, testID: "home-next-class-link" }}
         pill={daysUntilLabel(boliviaCivilDate(new Date(booking.startsAt)), today)}

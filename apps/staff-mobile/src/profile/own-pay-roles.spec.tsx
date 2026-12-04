@@ -140,6 +140,8 @@ describe("Mis pagos for every paid Role", () => {
     await fireEvent.press(screen.getByTestId("tab-pay"));
 
     await waitFor(() => expect(screen.getByText("Todavía no tienes pagos")).toBeOnTheScreen());
+    // Boards E-M04/E-M04a: the side drawing in a 112 pt disc, inside the white card.
+    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({ height: 112 });
     expect(
       screen.getByText("Aquí verás cada mes lo que te corresponde y lo que se te pagó."),
     ).toBeOnTheScreen();

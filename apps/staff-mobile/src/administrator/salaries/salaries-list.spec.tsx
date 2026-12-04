@@ -43,9 +43,11 @@ describe("Sueldos del personal", () => {
     expect(sofia.getByText("Sofía Mercado")).toBeOnTheScreen();
     expect(sofia.getByText("Nutricionista")).toBeOnTheScreen();
     expect(sofia.getByText("Bs 450")).toBeOnTheScreen();
+    // Audit SD-02 (E-D31): «QR con problema» in compacto-600, the amount in Lora 18.
     expect(
       within(screen.getByTestId("salary-row-statement-camila")).getByText("QR con problema"),
-    ).toBeOnTheScreen();
+    ).toHaveStyle({ fontFamily: "WorkSans_600SemiBold", fontSize: 14 });
+    expect(sofia.getByText("Bs 450")).toHaveStyle({ fontFamily: "Lora_500Medium", fontSize: 18 });
     expect(screen.getByText("Más adelante")).toBeOnTheScreen();
     expect(
       within(screen.getByTestId("salary-row-statement-paula")).getByText("Desde el 8 dic"),

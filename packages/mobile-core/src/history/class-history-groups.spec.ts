@@ -1,7 +1,6 @@
 import {
   classCountLabel,
   groupClassHistoryByMonth,
-  historyDayLabel,
   summarizeClassHistory,
 } from "./class-history-groups";
 
@@ -57,11 +56,5 @@ describe("class history groups", () => {
         entry("1", "2025-11-19T11:00:00.000Z"),
       ]),
     ).toBe("2 clases desde noviembre de 2025");
-  });
-
-  it("labels a row's day column with the Bolivia date, zero-padded", () => {
-    expect(historyDayLabel("2026-09-05T13:00:00.000Z")).toEqual({ day: "05", weekday: "sáb" });
-    // 03:00 UTC is still the previous evening in La Paz.
-    expect(historyDayLabel("2026-08-19T03:00:00.000Z")).toEqual({ day: "18", weekday: "mar" });
   });
 });

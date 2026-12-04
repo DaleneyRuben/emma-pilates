@@ -15,7 +15,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 /**
  * A person in a Lino list group: initials on Palo de rosa (or the `face` given, such as a
  * Client's `ClientFace`, finding n.º 30), the name over one quiet line, an
- * optional trailing value (an amount in `cifra`, a pill) and a chevron when it
+ * optional trailing value (an amount in `titulo-lista`, audit SC-11; a pill) and a chevron when it
  * opens something. Put rows in `IconRowGroup` for the hairline inset 64.
  */
 export function PersonRow({
@@ -24,6 +24,7 @@ export function PersonRow({
   detail,
   detailIcon,
   detailLines = 1,
+  detailSecond,
   detailStrong = false,
   face,
   name,
@@ -39,7 +40,9 @@ export function PersonRow({
   detailIcon?: GlyphName;
   /** Two where the line's end matters, as Pagos pendientes' time (audit E6). */
   detailLines?: 1 | 2;
-  /** The quiet line in bold `pastilla`, for a standing that needs her (E-D31's «QR con problema»). */
+  /** A second quiet line, such as the search results' email under the phone (audit SG-16). */
+  detailSecond?: string;
+  /** The quiet line in `compacto-600` (audit SD-02), for a standing that needs her (E-D31's «QR con problema»). */
   detailStrong?: boolean;
   face?: ReactNode;
   name: string;
@@ -53,7 +56,7 @@ export function PersonRow({
   const content = (
     <>
       {/* The chosen row's initials turn to a white disc (board `elegida`, rule 32). */}
-      {face ?? <PersonAvatar name={name} onEmphasis={selected} photoUri={null} size={36} />}
+      {face ?? <PersonAvatar name={name} onEmphasis={selected} photoUri={null} size={40} />}
       <View style={styles.body}>
         <Text tone={tone} variant="titulo-fila">
           {name}
@@ -73,16 +76,21 @@ export function PersonRow({
               numberOfLines={detailLines}
               style={styles.detailText}
               tone={tone}
-              variant={detailStrong ? "pastilla" : "secundario"}
+              variant={detailStrong ? "compacto-600" : "secundario"}
             >
               {detail}
             </Text>
           </View>
         )}
+        {detailSecond === undefined ? null : (
+          <Text ellipsizeMode="tail" numberOfLines={1} tone={tone} variant="secundario">
+            {detailSecond}
+          </Text>
+        )}
       </View>
       {trailing}
       {amount === undefined ? null : (
-        <Text tone={tone} variant="cifra">
+        <Text tone={tone} variant="titulo-lista">
           {amount}
         </Text>
       )}

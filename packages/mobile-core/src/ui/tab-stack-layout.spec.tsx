@@ -69,6 +69,20 @@ describe("the ground's branch in a tab's stack", () => {
 
     expect(screen.queryByTestId("ground-decoration-rama")).toBeNull();
   });
+
+  // Follow-up 317 (rule A): a link that opens a pushed screen into a tab
+  // whose stack is not mounted yet puts it first; it still has a «‹».
+  it("leaves it out of a pushed screen a link opened first", async () => {
+    const screen = await render(
+      layout({
+        children: <Screen testID="app-screen" />,
+        navigation: navigationWithRoot("subscription"),
+        route: { key: "subscription", name: "Subscription" },
+      }),
+    );
+
+    expect(screen.queryByTestId("ground-decoration-rama")).toBeNull();
+  });
 });
 
 // Design follow-up 254 § 3: the bar stays on browsing screens and hides only

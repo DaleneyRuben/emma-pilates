@@ -22,7 +22,12 @@ import {
   type SafeAreaViewProps,
 } from "react-native-safe-area-context";
 
-import { floatingTabBarClearance, floatingTabBarTop } from "./floating-tab-bar";
+import {
+  floatingTabBarClearance,
+  floatingTabBarTop,
+  tabBarNoticeGap,
+  useNoticeOverTabBar,
+} from "./floating-tab-bar";
 import { Ground, type GroundDecoration } from "./ground";
 import { tabletPageMargin, useWideScreen } from "./tablet-layout";
 import { colors, spacing } from "./tokens";
@@ -132,8 +137,10 @@ export function Screen({ children, decoration, edges, style, ...props }: ScreenP
           style,
           wideStyle,
           // The floating bar's room comes on top of the screen's own bottom
-          // padding, whatever the screen sets.
-          insideTabBar && { paddingBottom: floatingTabBarClearance(insetBottom) + ownBottom },
+          // padding, whatever the screen sets; a nested screen sits inside
+          // its parent's, which keeps that room already.
+          insideTabBar &&
+            parent === null && { paddingBottom: floatingTabBarClearance(insetBottom) + ownBottom },
         ]}
       >
         {/* A screen nested in another (the iPad's client file) stands on its parent's ground. */}
@@ -222,11 +229,13 @@ export function BandScrollView({
 }
 
 /**
- * Where a brief notice stands over the screen's foot: just above the floating
- * tab bar on a tab screen (kit `toast`, 96 on a phone), 16 pt elsewhere.
+ * Where a brief notice stands over the screen's foot: 16 pt above the floating
+ * tab bar on a tab screen (C05g, C05g3, E-D01d), whose fade then steps under
+ * it; 16 pt elsewhere. Call it from the notice while it shows.
  */
 export function useNoticeBottom(): number {
   const insideTabBar = useContext(InsideTabBarContext);
   const insetBottom = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
-  return insideTabBar ? floatingTabBarTop(insetBottom) + spacing.smd : spacing.lg;
+  useNoticeOverTabBar(insideTabBar);
+  return insideTabBar ? floatingTabBarTop(insetBottom) + tabBarNoticeGap : spacing.lg;
 }

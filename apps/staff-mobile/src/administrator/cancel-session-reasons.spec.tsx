@@ -75,10 +75,17 @@ describe("Cancelar clase (S14) without bookings and its refusals", () => {
     expect(
       screen.getByText("Esto no se puede deshacer. La clase no tiene reservas."),
     ).toBeOnTheScreen();
+    // E-D14a: the notice is the kit aviso with its rosa 200 rule.
+    expect(screen.getByTestId("cancel-session-notice")).toHaveStyle({
+      borderColor: "#E7CCBF",
+      borderWidth: 1,
+    });
     expect(screen.queryByText("Qué va a pasar")).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Sí, cancelar clase" }));
     await waitFor(() => expect(screen.getByText("Clase cancelada")).toBeOnTheScreen());
     expect(screen.getByText("La clase no tenía reservas.")).toBeOnTheScreen();
+    // Audit SC-18 (E-D15): the Clase / Fecha summary in compacto keys.
+    expect(screen.getByText("Clase")).toHaveStyle({ fontSize: 14 });
   });
 
   it.each([
@@ -89,7 +96,8 @@ describe("Cancelar clase (S14) without bookings and its refusals", () => {
     const screen = await openEmptySession(() => jsonResponse({ code }, 409));
 
     await fireEvent.press(screen.getByRole("button", { name: "Sí, cancelar clase" }));
-    expect(await screen.findByText(message)).toBeOnTheScreen();
+    // E-D14d: the refusal is a 13 pt secundario line in Destructivo.
+    expect(await screen.findByText(message)).toHaveStyle({ color: "#A04640", fontSize: 13 });
     expect(screen.queryByText(/Inténtalo de nuevo/)).toBeNull();
   });
 });

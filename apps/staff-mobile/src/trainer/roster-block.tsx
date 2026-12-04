@@ -68,6 +68,8 @@ export function RosterBlock({
     <View testID="roster-block">
       <NextClassHero
         detail={detail}
+        // Audit SF-16 (E-I06): «Marcadas N de M» leads with a check.
+        detailIcon={marked === undefined ? undefined : "check"}
         eyebrow={rosterEyebrow(startsAt, endsAt, now)}
         // Audit E32 (E-I05, rule 13): the class's white drawing on the right.
         figure={classFigureWhite(classTypeName)}

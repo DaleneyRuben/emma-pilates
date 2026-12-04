@@ -1,9 +1,8 @@
 import { useContext, type PropsWithChildren, type ReactNode } from "react";
-import { Image, Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { Polyline } from "react-native-svg";
 
-import logo from "../../assets/emma-logo.png";
 import { FormScrollView } from "../ui/form-scroll-view";
 import { LineIcon } from "../ui/line-icon";
 import type { OutcomeBadgeProps } from "../ui/outcome-badge";
@@ -11,9 +10,9 @@ import { Screen } from "../ui/screen";
 import { tabletPageMargin } from "../ui/tablet-layout";
 import { Text } from "../ui/text";
 import { colors, radii, shadows, spacing } from "../ui/tokens";
+import { BrandLogoImage } from "./brand-logo-image";
 import { OutcomeDisc } from "./outcome-disc";
 
-const logoAspect = 565 / 1312;
 /** `20T`/`21T`: the logo is 300 pt over the sheet (01T's sign-in keeps 380). */
 const logoWidth = 300;
 
@@ -26,6 +25,7 @@ export function TabletAuthScreen({
   actions,
   badge,
   children,
+  decoration,
   eyebrow,
   footer,
   revealEndWithKeyboard = false,
@@ -35,6 +35,8 @@ export function TabletAuthScreen({
 }: PropsWithChildren<{
   actions?: ReactNode;
   badge?: OutcomeBadgeProps;
+  /** The phone twin's ground (follow-up 317); none given, the sheet's own rule. */
+  decoration?: "none" | "rama";
   eyebrow?: string;
   footer?: ReactNode;
   /** Scroll to the end above the keyboard while the last field has it (C01b3, #6). */
@@ -49,7 +51,7 @@ export function TabletAuthScreen({
   return (
     <Screen
       // Kit `deco` (audit row 19, 01Tb): a form with its way back has no branch.
-      decoration={topBar === undefined && (title?.length ?? 0) <= 18 ? "rama" : "none"}
+      decoration={decoration ?? (topBar === undefined ? "rama" : "none")}
       edges={sheetEdges}
       style={styles.screen}
     >
@@ -71,8 +73,8 @@ export function TabletAuthScreen({
               style={({ pressed }) => [styles.back, pressed && styles.pressed]}
               testID="back-bar"
             >
-              <View style={styles.backDisc}>
-                <LineIcon color={colors.text} size={22} strokeWidth={1.7}>
+              <View style={styles.backDisc} testID="back-disc">
+                <LineIcon color={colors.text} size={18} strokeWidth={1.7} testID="back-chevron">
                   <Polyline points="15,5 8,12 15,19" />
                 </LineIcon>
               </View>
@@ -81,14 +83,7 @@ export function TabletAuthScreen({
               )}
             </Pressable>
           )}
-          <Image
-            accessibilityLabel="Emma Pilates Studio"
-            accessibilityRole="image"
-            accessible
-            resizeMode="contain"
-            source={logo}
-            style={{ height: Math.round(logoWidth * logoAspect), width: logoWidth }}
-          />
+          <BrandLogoImage width={logoWidth} />
         </View>
         <View
           style={[styles.sheet, { paddingBottom: spacing.xxxl + bottom }]}
@@ -131,13 +126,15 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: spacing.lg,
   },
+  // 01Tb, 20T: a 36 pt white disc lifted by the button shadow.
   backDisc: {
+    ...shadows.button,
     alignItems: "center",
     backgroundColor: colors.card,
-    borderRadius: 22,
-    height: 44,
+    borderRadius: 18,
+    height: 36,
     justifyContent: "center",
-    width: 44,
+    width: 36,
   },
   content: { flexGrow: 1 },
   eyebrow: {

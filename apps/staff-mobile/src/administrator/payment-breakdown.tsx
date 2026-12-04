@@ -19,12 +19,13 @@ export function PaymentBreakdown({
   });
   return (
     <RowCard label="Desglose">
-      <ValueRow label="Precio del plan" value={formatMoney(payment.planPriceCentavos)} />
+      <ValueRow compact label="Precio del plan" value={formatMoney(payment.planPriceCentavos)} />
       <ValueRow
+        compact
         label={percent === null ? "Descuento" : `Descuento ${percent} %`}
         value={`−${formatMoney(discount)}`}
       />
-      <ValueRow label="Total" strong value={formatMoney(payment.amountDueCentavos)} />
+      <ValueRow compact label="Total" strong value={formatMoney(payment.amountDueCentavos)} />
     </RowCard>
   );
 }

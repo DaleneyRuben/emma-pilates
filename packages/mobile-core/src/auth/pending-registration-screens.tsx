@@ -5,9 +5,10 @@ import { Text } from "../ui/text";
 import { FormField } from "../ui/form-field";
 import { PrimaryButton } from "../ui/primary-button";
 import { TextButton } from "../ui/text-button";
-import { spacing, surfaces } from "../ui/tokens";
+import { NoticeRow } from "../ui/notice-row";
+import { spacing } from "../ui/tokens";
 import { AuthenticationScreen, authStyles } from "./auth-layout";
-import { SecondaryButton, WaitNotice } from "./auth-parts";
+import { FormAlert, SecondaryButton, WaitNotice } from "./auth-parts";
 import { CheckEmailSheet, type CheckEmailSheetKind } from "./check-email-sheet";
 import { serverWaitSeconds, type AuthenticationApi } from "./authentication-api";
 import { useMountedAt } from "../time/mounted-at";
@@ -48,7 +49,7 @@ function RegistrationLapsed({
       actions={
         <>
           <PrimaryButton label="Registrarme de nuevo" onPress={onRegisterAgain} />
-          <TextButton label="Volver a iniciar sesión" onPress={onBack} style={authStyles.pill} />
+          <TextButton label="Volver a iniciar sesión" onPress={onBack} style={authStyles.link} />
         </>
       }
       badge={{ icon: "clock", tone: "primary" }}
@@ -158,11 +159,10 @@ export function CheckEmailScreen({
         actions={
           <>
             <PrimaryButton label="Cambiar correo" onPress={onCorrect} />
-            <TextButton label="Volver a iniciar sesión" onPress={onBack} style={authStyles.pill} />
+            <TextButton label="Volver a iniciar sesión" onPress={onBack} style={authStyles.link} />
           </>
         }
         badge={{ icon: "mail", tone: "primary" }}
-        bare
         brand={false}
         title="Revisa tu correo"
       >
@@ -175,6 +175,27 @@ export function CheckEmailScreen({
     <AuthenticationScreen
       actions={
         <>
+          {/* C01c4: after the card, before the buttons, the white aviso and its check. */}
+          {resent && !waiting ? (
+            <View accessibilityLiveRegion="polite">
+              <NoticeRow
+                bordered
+                icon="check"
+                message="Te enviamos otro correo. Usa el enlace más reciente."
+                testID="resent-notice"
+              />
+            </View>
+          ) : null}
+          {/* C01c6, C01c7: a failed resend or cancel, the danger aviso. */}
+          {failure === null ? null : <FormAlert>{failure}</FormAlert>}
+          {/* C01c5: the server wait is the white aviso after the card as well. */}
+          {waiting ? (
+            <WaitNotice
+              message="Ya te enviamos uno hace poco. El enlace que tienes sigue sirviendo."
+              remainingSeconds={waitSeconds}
+              waitLabel="Podrás reenviarlo en"
+            />
+          ) : null}
           <PrimaryButton disabled={submitting} label="Iniciar sesión" onPress={onBack} />
           <SecondaryButton
             busy={submitting && sheet === null}
@@ -186,7 +207,7 @@ export function CheckEmailScreen({
             disabled={submitting}
             label="¿Correo equivocado? Ver opciones"
             onPress={() => setSheet("options")}
-            style={authStyles.pill}
+            style={authStyles.link}
           />
         </>
       }
@@ -195,33 +216,10 @@ export function CheckEmailScreen({
       title="Revisa tu correo"
     >
       <View style={styles.lines}>
-        <Text style={authStyles.centered} variant="cuerpo">
-          Te enviamos un enlace a
-        </Text>
-        <Text style={authStyles.centered} variant="titulo-fila">
-          {pending.email}
-        </Text>
+        <Text variant="cuerpo">Te enviamos un enlace a</Text>
+        <Text variant="titulo-fila">{pending.email}</Text>
       </View>
-      <Text variant="cuerpo" style={authStyles.centered}>
-        Ábrelo para activar tu cuenta y después inicia sesión.
-      </Text>
-      {resent && !waiting ? (
-        <View accessibilityLiveRegion="polite" style={styles.resent} testID="resent-notice">
-          <Text variant="cuerpo">Te enviamos otro correo. Usa el enlace más reciente.</Text>
-        </View>
-      ) : null}
-      {failure === null ? null : (
-        <Text variant="cuerpo" accessibilityRole="alert">
-          {failure}
-        </Text>
-      )}
-      {waiting ? (
-        <WaitNotice
-          message="Ya te enviamos uno hace poco. El enlace que tienes sigue sirviendo."
-          remainingSeconds={waitSeconds}
-          waitLabel="Podrás reenviarlo en"
-        />
-      ) : null}
+      <Text variant="cuerpo">Ábrelo para activar tu cuenta y después inicia sesión.</Text>
       <CheckEmailSheet
         kind={sheet}
         onAskCancel={() => setSheet("cancel")}
@@ -281,7 +279,10 @@ export function CorrectEmailScreen({
   }
 
   return (
-    <AuthenticationScreen brand={false} topBar={{ onBack, title: "Cambiar correo" }}>
+    <AuthenticationScreen
+      brand={false}
+      topBar={{ backLabel: "Revisa tu correo", onBack, title: "Cambiar correo" }}
+    >
       <Text variant="cuerpo">Escribe el correo correcto y te enviamos un enlace nuevo.</Text>
       <FormField
         autoCapitalize="none"
@@ -291,11 +292,8 @@ export function CorrectEmailScreen({
         onChangeText={setEmail}
         value={email}
       />
-      {failure === null ? null : (
-        <Text variant="cuerpo" accessibilityRole="alert">
-          {failure}
-        </Text>
-      )}
+      {/* C01m3: between the field and «Enviar enlace», the danger aviso. */}
+      {failure === null ? null : <FormAlert>{failure}</FormAlert>}
       {waitSeconds > 0 ? (
         <WaitNotice
           message={limitKeepsCurrentLink}
@@ -316,7 +314,5 @@ export function CorrectEmailScreen({
 
 const styles = StyleSheet.create({
   centered: { alignSelf: "center" },
-  lines: { gap: spacing.xs },
-  // C01c: the resend's confirmation on the soft inset inside the card.
-  resent: { ...surfaces.soft, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
+  lines: { gap: spacing.xxs },
 });

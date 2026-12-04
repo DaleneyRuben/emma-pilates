@@ -1,6 +1,6 @@
 import { formatMoney } from "@pilates/api-contracts";
 import type { PayStatementLineDto } from "@pilates/api-contracts";
-import { colors } from "@pilates/mobile-core";
+import { colors, rosa } from "@pilates/mobile-core";
 
 type LineKind = PayStatementLineDto["kind"];
 
@@ -18,15 +18,16 @@ export type PayGroup = {
   note: string | null;
 };
 
-// S29: the statement sums by concept in this order. E2 B names the Trainer's
+// S29: the statement sums by concept in this order; E-M06b fills each in its
+// rosa tone. E2 B names the Trainer's
 // commission by what it pays for.
 const concepts: { kind: LineKind; label: string; fill: string }[] = [
   { kind: "class", label: "Clases dictadas", fill: colors.medio },
-  { kind: "minimum_not_met", label: "Canceladas por mínimo", fill: colors.border },
+  { kind: "minimum_not_met", label: "Canceladas por mínimo", fill: rosa[300] },
   { kind: "commission", label: "Comisiones de primer plan", fill: colors.primary },
-  { kind: "base", label: "Base", fill: colors.primaryTint },
+  { kind: "base", label: "Base", fill: rosa[200] },
   { kind: "new_client", label: "Clientas nuevas", fill: colors.primary },
-  { kind: "bonus", label: "Bono", fill: colors.emphasis },
+  { kind: "bonus", label: "Bono", fill: rosa[400] },
   // Owner, 2026-11-28: the Nutritionist is paid per Evaluation she held.
   { kind: "evaluation", label: "Evaluaciones", fill: colors.medio },
 ];
@@ -78,7 +79,7 @@ export function payGroups(lines: PayStatementLineDto[]): PayGroup[] {
     {
       key: "other" as const,
       label: "Otros",
-      fill: colors.iconQuiet,
+      fill: rosa[300],
       lines: lines.filter((line) => !known.has(line.kind)),
     },
   ];

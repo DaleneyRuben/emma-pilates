@@ -6,6 +6,7 @@ import {
 import {
   boliviaCivilDate,
   civilDateRange,
+  BoneMainCard,
   LoadingState,
   placesLabel,
   QueryFailure,
@@ -65,7 +66,13 @@ export function TodayAgenda({ branchId, pending }: { branchId: string; pending: 
       {after}
     </View>
   );
-  if (sessions.isPending) return frame(<LoadingState label="Cargando las clases de hoy" />);
+  // E-S01c: the next class's main card holds its place, «Pendientes» after it.
+  if (sessions.isPending)
+    return frame(
+      <LoadingState label="Cargando las clases de hoy">
+        <BoneMainCard height={150} />
+      </LoadingState>,
+    );
   if (sessions.isError || sessions.data.status !== 200) {
     return frame(
       <QueryFailure

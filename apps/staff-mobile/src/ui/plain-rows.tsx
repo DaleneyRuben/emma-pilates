@@ -13,7 +13,7 @@ import { Children, Fragment, isValidElement, type ReactNode } from "react";
 import { Pressable, StyleSheet, View, type AccessibilityState } from "react-native";
 
 /**
- * FIX-083: one Lino card of rows split by full hairlines, with no icon discs
+ * FIX-083: one Lino card of rows split by inset hairlines, with no icon discs
  * (the 2026-11-18 design audit). Notificaciones and the Client's file use it.
  */
 export function PlainRowGroup({ children, testID }: { children: ReactNode; testID?: string }) {
@@ -22,7 +22,7 @@ export function PlainRowGroup({ children, testID }: { children: ReactNode; testI
     <View style={styles.group} testID={testID}>
       {rows.map((row, index) => (
         <Fragment key={row.key ?? index}>
-          {index === 0 ? null : <View style={styles.hairline} />}
+          {index === 0 ? null : <View style={styles.hairline} testID="row-hairline" />}
           {row}
         </Fragment>
       ))}
@@ -44,6 +44,7 @@ export function PlainRow({
   icon,
   indent = false,
   label,
+  notice,
   onPress,
   testID,
   value,
@@ -58,6 +59,11 @@ export function PlainRow({
   icon?: GlyphName;
   indent?: boolean;
   label: string;
+  /**
+   * Notificaciones (audit SE-06, E-F06): a 40 pt disc with a 20 pt glyph, and
+   * `compacto-600` for a notice's message (a group label keeps `titulo-fila`).
+   */
+  notice?: "group" | "message";
   onPress?: () => void;
   testID?: string;
   value?: string;
@@ -66,17 +72,24 @@ export function PlainRow({
     <>
       {icon === undefined ? null : (
         // Board E-F06 (audit E24): an unread notice's disc is filled rosa profundo.
-        <View style={[styles.disc, dot === true && styles.discUnread]} testID="plain-row-disc">
+        <View
+          style={[
+            styles.disc,
+            notice !== undefined && styles.discNotice,
+            dot === true && styles.discUnread,
+          ]}
+          testID="plain-row-disc"
+        >
           <Glyph
             color={dot === true ? colors.onPrimary : colors.text}
             name={icon}
-            size={18}
+            size={notice === undefined ? 18 : 20}
             strokeWidth={1.7}
           />
         </View>
       )}
       <View style={styles.body}>
-        <Text variant="titulo-fila">{label}</Text>
+        <Text variant={notice === "message" ? "compacto-600" : "titulo-fila"}>{label}</Text>
         {detail === undefined ? null : <Text variant="secundario">{detail}</Text>}
       </View>
       {value === undefined ? null : (
@@ -122,6 +135,12 @@ export function PlainRow({
   );
 }
 
+/**
+ * Audit SE-08 (E-F06b): an opened group's notices start under the group label,
+ * past the side padding, the 40 pt notice disc and the gap.
+ */
+export const rowIndent = spacing.lg + 40 + spacing.md;
+
 const styles = StyleSheet.create({
   body: { flex: 1, gap: spacing.xxs },
   dot: {
@@ -138,10 +157,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 36,
   },
+  discNotice: { borderRadius: 20, height: 40, width: 40 },
   discUnread: { backgroundColor: colors.primary },
   group: { ...surfaces.card, overflow: "hidden" },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
-  indent: { paddingLeft: spacing.xl + spacing.lg },
+  // Audit SE-07 (E-F06, E-C08): the rule between rows is inset from the card's sides.
+  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.mdLg },
+  indent: { paddingLeft: rowIndent },
   pressed: { opacity: 0.7 },
   // Audit E14 (kit `row`): the value and chevron sit in the row's middle,
   // not at its first line; only the unread dot stays by the label.

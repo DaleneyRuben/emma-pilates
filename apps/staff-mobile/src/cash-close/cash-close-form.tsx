@@ -146,7 +146,10 @@ export function CashCloseForm({
       {lead}
       <View style={styles.card}>
         <Text variant="titulo-fila">{question}</Text>
-        <View style={[styles.amount, (focused || counted !== "") && styles.amountFocused]}>
+        <View
+          style={[styles.amount, (focused || counted !== "") && styles.amountFocused]}
+          testID="cash-close-amount"
+        >
           <Text variant="titulo-fila">Bs</Text>
           <TextInput
             {...fieldTextProps(counted, "cifra-grande")}
@@ -217,7 +220,7 @@ export function CashCloseForm({
       </View>
       {failure === null ? null : (
         <View accessibilityLabel={failure} accessibilityRole="alert">
-          <NoticeRow message={failure} />
+          <NoticeRow bordered message={failure} />
         </View>
       )}
       <ConfirmationSheet
@@ -249,8 +252,9 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     flexDirection: "row",
     gap: spacing.md,
-    height: 88,
-    paddingHorizontal: spacing.lgXl,
+    // E-S05a/b/c, E-S05T, E-S08a: the boards' 64 pt field, 20 pt inset.
+    height: 64,
+    paddingHorizontal: spacing.xlSm,
   },
   amountFocused: { borderColor: colors.primary, borderWidth: 2 },
   card: { ...surfaces.card, gap: spacing.md, padding: spacing.lg },

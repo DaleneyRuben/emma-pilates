@@ -3,13 +3,13 @@ import {
   ClassHistoryList,
   EmptyState,
   illustrations,
-  LoadingState,
   QueryFailure,
   usePullToRefresh,
   useRefetchOnFocus,
 } from "@pilates/mobile-core";
 
 import { useClientFetcher } from "../client-fetcher";
+import { HistoryLoading } from "./booking-loading";
 import { RecentClassHistory } from "./recent-class-history";
 
 /**
@@ -24,7 +24,7 @@ export function ClassHistoryTab({ onSeeAll }: { onSeeAll?: () => void } = {}) {
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
 
-  if (history.isPending) return <LoadingState label="Cargando historial" />;
+  if (history.isPending) return <HistoryLoading />;
   if (history.isError || history.data.status !== 200) {
     return (
       <QueryFailure
@@ -46,11 +46,6 @@ export function ClassHistoryTab({ onSeeAll }: { onSeeAll?: () => void } = {}) {
   }
   if (onSeeAll !== undefined) return <RecentClassHistory entries={entries} onSeeAll={onSeeAll} />;
   return (
-    <ClassHistoryList
-      entries={entries}
-      lead="Has asistido a"
-      refreshControl={refreshControl}
-      showTime
-    />
+    <ClassHistoryList entries={entries} lead="Has asistido a" refreshControl={refreshControl} />
   );
 }

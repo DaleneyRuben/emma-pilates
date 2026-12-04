@@ -1,4 +1,4 @@
-import { fireEvent, render } from "@testing-library/react-native";
+import { fireEvent, render, within } from "@testing-library/react-native";
 import { Platform } from "react-native";
 
 import { BiometricOfferSheet } from "./biometric-offer-sheet";
@@ -22,12 +22,19 @@ describe("BiometricOfferSheet", () => {
     expect(screen.getByRole("header", { name: "¿Entrar con Face ID?" })).toBeOnTheScreen();
     expect(screen.queryByText(/sin escribir tu contraseña/)).toBeNull();
     expect(screen.queryByText(/Perfil/)).toBeNull();
+    // Audit CA-16 (C01q, E-A11a): a 56 pt rosa 100 disc around a 28 pt glyph.
     expect(screen.getByTestId("biometric-offer-disc")).toHaveStyle({
       backgroundColor: "#F9E7DF",
-      height: 72,
-      width: 72,
+      borderRadius: 28,
+      height: 56,
+      width: 56,
     });
-    expect(screen.getByTestId("glyph-faceId", hidden)).toBeOnTheScreen();
+    expect(screen.getByTestId("glyph-faceId", hidden)).toHaveProp("width", 28);
+    // Audit SA-10 (E-A11a): the boards' 40×4 rosa 300 grabber.
+    expect(screen.getByTestId("sheet-grabber")).toHaveStyle({
+      backgroundColor: "#DAB9AB",
+      height: 4,
+    });
 
     await fireEvent.press(screen.getByRole("button", { name: "Usar Face ID" }));
     expect(onEnable).toHaveBeenCalledTimes(1);
@@ -43,7 +50,9 @@ describe("BiometricOfferSheet", () => {
 
     expect(screen.getByRole("header", { name: "¿Entrar con tu huella?" })).toBeOnTheScreen();
     expect(screen.getByTestId("glyph-fingerprint", hidden)).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Usar mi huella" })).toBeOnTheScreen();
+    // Audit CB-10 (C02k): the solid action carries an 18 pt fingerprint.
+    const action = screen.getByRole("button", { name: "Usar mi huella" });
+    expect(within(action).getByTestId("button-icon-fingerprint", hidden)).toHaveProp("width", 18);
   });
 
   it("locks both actions while the prompt is open", async () => {

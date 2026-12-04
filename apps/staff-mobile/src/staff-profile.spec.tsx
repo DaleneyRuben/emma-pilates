@@ -124,6 +124,8 @@ describe("Staff Perfil", () => {
     expect(
       screen.getByText("Te avisaremos aquí cuando haya algo que necesite tu atención."),
     ).toBeOnTheScreen();
+    // Boards E-F08/E-F08a: the side drawing in the 148 pt white disc.
+    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
     // v2 S20: the empty inbox leads back to her agenda, as a secondary button:
     // the back arrow and the tab bar already go there (FIX-089).
     expect(screen.getByRole("button", { name: "Volver a mi agenda" })).toHaveStyle({

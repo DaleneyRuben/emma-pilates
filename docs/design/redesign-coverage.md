@@ -350,6 +350,16 @@ Gana la opción 3 (decisión 6): los tableros la siguen en todas las pantallas y
 | ET-A-39, Hoy de la administradora en tablet | El inventario dice «mosaicos en una sola fila»; el código los pone en dos filas de dos (`administrator-home-screen.tsx`), y así se dibujó. |
 | Inicio de la administradora | La referencia `E-D01` muestra un enlace «Revisar» en la tarjeta del total; en el código toda la tarjeta es el botón. |
 
+## Decisiones de la dueña (2026-12-03)
+
+Los tableros ya las siguen ([follow-up 317](./prompts/followups/317-app-redesign-branch-retry-destructive.md), corregido por [318](./prompts/followups/318-app-redesign-branch-link-pages-rule-22.md)), y la app también.
+
+| # | Tema | Decisión |
+|---|---|---|
+| 11 | «Reintentar» tras un error de carga | Siempre el botón sólido. |
+| 12 | La rama del fondo (regla A) | Solo en las pantallas de inicio: la raíz de cada pestaña en todos sus estados (Perfil lleva la plancha) y las páginas de acceso sin «‹» y sin formulario, salvo iniciar sesión y las hojas de acceso del equipo, que la llevan siempre; sea cual sea el largo del título o si muestran el logo. Nunca en pantallas que se abren encima, formularios ni paneles de la tablet. |
+| 13 | Acciones que terminan algo | Rol Destructivo, nunca el sólido: botón de contorno, o el enlace de la fila o la tarjeta de cerrar sesión donde la pantalla los dibuja; siempre piden confirmación (regla 22). |
+
 ## Lo que no se pudo verificar
 
 - **Ilustraciones.** De los 24 SVG del designer, solo dos son dibujos vectoriales (la cobra y la plancha sobre el reformer). Los otros 22 envuelven imágenes con la resolución de los mockups, así que el estiramiento lateral, el reformer y las ramas no ganan nitidez respecto de los recortes.

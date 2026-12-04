@@ -1,7 +1,7 @@
 import { Modal, StyleSheet, View } from "react-native";
 
-import { Glyph } from "../ui/glyph";
 import { PrimaryButton } from "../ui/primary-button";
+import { SheetGrabber, SheetLeadDisc } from "../ui/sheet-pieces";
 import { SheetTitle } from "../ui/sheet-title";
 import { Text } from "../ui/text";
 import { TextButton } from "../ui/text-button";
@@ -28,10 +28,8 @@ export function PushPermissionSheet({
     <Modal animationType="slide" onRequestClose={onDecline} transparent visible={visible}>
       <View style={styles.backdrop}>
         <View style={styles.sheet} testID="push-permission-sheet">
-          <View style={styles.handle} />
-          <View style={styles.disc} testID="push-permission-disc">
-            <Glyph color={colors.text} name="bell" size={32} strokeWidth={1.5} />
-          </View>
+          <SheetGrabber />
+          <SheetLeadDisc icon="bell" testID="push-permission-disc" />
           <SheetTitle style={styles.centered}>{title}</SheetTitle>
           <Text style={styles.reason} variant="cuerpo">
             {reason}
@@ -58,19 +56,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "flex-end",
   },
-  // CP, E-A11: the bell on a 50 disc with its 1 pt 200 rule.
-  disc: {
-    alignItems: "center",
-    backgroundColor: colors.surfaceSubtle,
-    borderColor: colors.borderSoft,
-    borderRadius: radii.pill,
-    borderWidth: 1,
-    height: 72,
-    justifyContent: "center",
-    marginTop: spacing.md,
-    width: 72,
-  },
-  handle: { backgroundColor: colors.band, borderRadius: radii.pill, height: 5, width: 40 },
   reason: {
     paddingHorizontal: spacing.md,
     textAlign: "center",

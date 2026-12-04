@@ -141,20 +141,21 @@ describe("AuthenticationFlow with an unconfirmed registration", () => {
     );
 
     expect(await screen.findByText("El correo rebotó")).toBeOnTheScreen();
-    // The notice stands on the screen, not inside the page's white card.
-    expect(screen.queryByTestId("authentication-panel")).toBeNull();
-    expect(screen.getByTestId("check-email-bounced")).toHaveStyle({
-      backgroundColor: "#FEF6F2",
-      borderColor: "#CDA697",
-      borderRadius: 14,
-      borderWidth: 1.5,
-      flexDirection: "row",
-    });
+    // Audit (C01c3, kit `resultado`): the white result card opens with the
+    // envelope on the 56 pt rosa 100 disc, then «El correo rebotó» in Lora 22.
+    const panel = within(screen.getByTestId("authentication-panel"));
     expect(
-      within(screen.getByTestId("check-email-bounced")).getByTestId("glyph-alert", {
-        includeHiddenElements: true,
-      }),
+      panel.getByTestId("outcome-icon-mail", { includeHiddenElements: true }),
     ).toBeOnTheScreen();
+    expect(panel.getByTestId("outcome-badge", { includeHiddenElements: true })).toHaveStyle({
+      backgroundColor: "#F9E7DF",
+      height: 56,
+    });
+    expect(panel.getByText("El correo rebotó")).toHaveStyle({
+      fontFamily: "Lora_500Medium",
+      fontSize: 22,
+    });
+    expect(screen.queryByTestId("glyph-alert", { includeHiddenElements: true })).toBeNull();
     expect(
       screen.getByText("No pudimos entregar el correo a carla@example.com. Revisa la dirección."),
     ).toBeOnTheScreen();

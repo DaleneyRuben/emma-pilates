@@ -81,6 +81,16 @@ describe("Congelar plan", () => {
     clearMobileQueryCache();
   });
 
+  it("leads the rules line with the kit's info glyph, not the alert (C12i1)", async () => {
+    const { screen } = await openFreeze({
+      "/api/v1/clients/current/subscription": () => jsonResponse(view()),
+    });
+
+    const rules = await screen.findByTestId("freeze-rules");
+    expect(within(rules).getByTestId("glyph-info", { includeHiddenElements: true })).toBeTruthy();
+    expect(within(rules).queryByTestId("glyph-alert", { includeHiddenElements: true })).toBeNull();
+  });
+
   it("picks a range, shows the days and the moved end, and sends it", async () => {
     let current = view();
     const requests: unknown[] = [];

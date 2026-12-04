@@ -57,6 +57,11 @@ describe("Staff Perfil biometrics", () => {
   it("turns Face ID off from Perfil", async () => {
     const runtime = biometricRuntime(true);
     const screen = await openProfile(runtime);
+    // Audit SE-02 (E-F01): the same 40 pt 100 disc as the rows above it.
+    expect(screen.getByTestId("biometric-switch-disc")).toHaveStyle({
+      backgroundColor: "#F9E7DF",
+      height: 40,
+    });
 
     await waitFor(() => {
       expect(
@@ -64,11 +69,7 @@ describe("Staff Perfil biometrics", () => {
       ).toBeOnTheScreen();
     });
     await act(async () => {
-      await fireEvent(
-        screen.getByRole("switch", { name: "Entrar con Face ID" }),
-        "valueChange",
-        false,
-      );
+      await fireEvent.press(screen.getByRole("switch", { name: "Entrar con Face ID" }));
     });
 
     expect(runtime.sessionManager.disableBiometrics).toHaveBeenCalledTimes(1);

@@ -4,9 +4,9 @@ import { ScrollView, StyleSheet, View } from "react-native";
 import { Glyph, type GlyphName } from "./glyph";
 import { NoticeRow } from "./notice-row";
 import { ScreenHeader } from "./screen-header";
-import { TabletColumn } from "./tablet-layout";
+import { TabletColumn, useWideScreen } from "./tablet-layout";
 import { Text } from "./text";
-import { colors, shadows, spacing, surfaces } from "./tokens";
+import { colors, rosa, shadows, spacing, surfaces } from "./tokens";
 
 /**
  * An outcome page (Rosa Emma C11, C11b, C11c and, since walkthrough n.º 8,
@@ -21,6 +21,7 @@ export function StatusLayout({
   error,
   icon,
   note,
+  result = false,
   testID = "status",
   title,
 }: {
@@ -30,21 +31,39 @@ export function StatusLayout({
   error?: string | null;
   icon: GlyphName;
   note: string;
+  /**
+   * Kit `resultado` (C01k): on a phone the title stands alone on the band and
+   * the 56 pt rosa 100 disc opens the line's card; a tablet (01Tk) keeps a
+   * 64 pt white disc on the band.
+   */
+  result?: boolean;
   testID?: string;
   title: string;
 }) {
+  const wide = useWideScreen();
+  const inCard = result && !wide;
+  const disc = (
+    <View
+      style={[
+        styles.disc,
+        inCard ? styles.resultDisc : styles.whiteDisc,
+        result && wide && styles.wideDisc,
+      ]}
+      testID={`${testID}-disc`}
+    >
+      <Glyph
+        color={colors.text}
+        name={icon}
+        size={28}
+        strokeWidth={1.6}
+        testID={`${testID}-icon-${icon}`}
+      />
+    </View>
+  );
   return (
     <>
       <ScreenHeader>
-        <View style={styles.disc} testID={`${testID}-disc`}>
-          <Glyph
-            color={colors.text}
-            name={icon}
-            size={28}
-            strokeWidth={1.6}
-            testID={`${testID}-icon-${icon}`}
-          />
-        </View>
+        {inCard ? null : disc}
         <Text accessibilityRole="header" variant="titulo-pagina">
           {title}
         </Text>
@@ -52,7 +71,8 @@ export function StatusLayout({
       <ScrollView contentContainerStyle={styles.content} style={styles.scroll}>
         {/* 11T: the result in a centred 480 pt column. */}
         <TabletColumn gap={spacing.md} width={480}>
-          <View style={styles.noteCard}>
+          <View style={[styles.noteCard, inCard && styles.resultCard]} testID={`${testID}-card`}>
+            {inCard ? disc : null}
             <Text variant="cuerpo">{note}</Text>
           </View>
           {children}
@@ -70,11 +90,9 @@ export function StatusLayout({
 const styles = StyleSheet.create({
   content: { gap: spacing.md, paddingBottom: spacing.lg },
   actions: { gap: spacing.sm, marginTop: spacing.xs },
-  // Redesign C11: the icon on a 56 pt white disc with the card's shadow.
+  // Redesign C11: the icon on a 56 pt disc, white with the card shadow on the band.
   disc: {
-    ...shadows.card,
     alignItems: "center",
-    backgroundColor: colors.card,
     borderRadius: 28,
     height: 56,
     justifyContent: "center",
@@ -82,5 +100,17 @@ const styles = StyleSheet.create({
     width: 56,
   },
   noteCard: { ...surfaces.card, paddingHorizontal: spacing.lg, paddingVertical: spacing.mdLg },
+  // Kit `resultado` (C01k): left-aligned, 18/18/20, gap 10, the disc first.
+  resultCard: {
+    alignItems: "flex-start",
+    gap: spacing.smLg,
+    paddingBottom: spacing.xlSm,
+    paddingHorizontal: spacing.lgXl,
+    paddingTop: spacing.lgXl,
+  },
+  resultDisc: { backgroundColor: rosa[100], marginTop: 0 },
+  whiteDisc: { ...shadows.card, backgroundColor: colors.card },
+  // 01Tk: the band's white disc is 64 pt on a tablet.
+  wideDisc: { borderRadius: 32, height: 64, width: 64 },
   scroll: { flex: 1 },
 });

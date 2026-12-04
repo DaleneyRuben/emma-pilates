@@ -77,10 +77,13 @@ export function DetailPanel({ children, onClose }: { children: ReactNode; onClos
  * list. The item shown stays while it leaves the list (a decision refetches
  * the list before its confirmation shows), until `close` or a new `scope`
  * (another tab, day or filter); then the panel falls back to the first.
+ * With `autoPick: false` nothing is shown until an item is tapped, and `close`
+ * leaves the panel closed (E-D12aT's stretched list).
  */
 export function useListDetail(
   ids: readonly string[],
   scope = "",
+  { autoPick = true }: { autoPick?: boolean } = {},
 ): {
   chosenId: string | null;
   choose: (id: string) => void;
@@ -90,7 +93,8 @@ export function useListDetail(
   // The item the panel last showed, in the scope it was shown in.
   const [shown, setShown] = useState<{ id: string | null; scope: string }>({ id: null, scope });
   const held = shown.scope === scope ? shown.id : null;
-  const chosenId = picked !== null && ids.includes(picked) ? picked : (held ?? ids[0] ?? null);
+  const fallback = autoPick ? (ids[0] ?? null) : null;
+  const chosenId = picked !== null && ids.includes(picked) ? picked : (held ?? fallback);
   if (shown.id !== chosenId || shown.scope !== scope) setShown({ id: chosenId, scope });
   const choose = useCallback((id: string) => {
     setPicked(id);

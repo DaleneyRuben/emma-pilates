@@ -9,8 +9,12 @@ type TextButtonProps = {
   onPress: () => void;
   style?: StyleProp<ViewStyle>;
   testID?: string;
-  /** White on a 600 hero (E-F13), instead of ink. */
-  tone?: "ink" | "onDark";
+  /**
+   * White on a 600 hero (E-F13), or Destructivo inside a failure notice
+   * (E-F01c) or for a link that removes something («Quitar factura», E-D21),
+   * instead of ink.
+   */
+  tone?: "destructivo" | "ink" | "onDark";
 };
 
 /**

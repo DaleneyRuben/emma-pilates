@@ -8,6 +8,7 @@ import {
 } from "@pilates/api-contracts";
 import {
   EmptyState,
+  illustrations,
   LoadingState,
   OutlinedButton,
   QueryFailure,
@@ -118,6 +119,7 @@ export function StaffNotificationsScreen() {
           <EmptyState
             action={<OutlinedButton label={back.label} onPress={back.onPress} />}
             icon="bell"
+            illustration={illustrations.side}
             message="Te avisaremos aquí cuando haya algo que necesite tu atención."
             title="No tienes notificaciones."
             variant="plain"

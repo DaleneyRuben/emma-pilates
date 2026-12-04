@@ -106,9 +106,10 @@ describe("Administrator rows", () => {
     });
     // Rosa Emma (E-D01): the total leads as the hero, so the row's own amount is read in its row.
     const row = within(screen.getByRole("button", { name: "Revisar pago de Carla Mendoza" }));
+    // Audit SC-11 (E-D02a): the row's amount in Lora 18.
     expect(row.getByText("Bs 560")).toHaveStyle({
       fontFamily: "Lora_500Medium",
-      fontSize: 24,
+      fontSize: 18,
     });
   });
 
@@ -130,6 +131,14 @@ describe("Administrator rows", () => {
     expect(cards[0].getByText(/ · Reformer Pilates$/)).toHaveStyle({ color: "#FFFBFB" });
     expect(cards[0].getByText("6 de 12")).toBeOnTheScreen();
     expect(screen.getByTestId("next-class-hero")).toBeOnTheScreen();
+    // E-D12a (audit SC-13): the detail line leads with the map pin and an
+    // 18 pt white chevron follows the places label.
+    const hidden = { includeHiddenElements: true };
+    expect(cards[0].getByTestId("glyph-pin", hidden)).toBeOnTheScreen();
+    expect(cards[0].queryByTestId("glyph-person", hidden)).toBeNull();
+    const chevron = cards[0].getByTestId("hero-places-chevron", hidden);
+    expect(chevron).toHaveProp("stroke", "#FFFBFB");
+    expect(chevron).toHaveProp("width", 18);
     expect(cards[1].getByText("Reformer Pilates")).toHaveStyle({ fontSize: 14 });
     expect(cards[1].getByText("Emma Vargas")).toHaveStyle({ color: "#93615D", fontSize: 13 });
     expect(cards[1].getByText("0 de 12")).toHaveStyle({ fontFamily: "WorkSans_600SemiBold" });

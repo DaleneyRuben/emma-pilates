@@ -100,6 +100,8 @@ describe("LoginScreen with biometrics on", () => {
     expect(
       screen.getByText("No pudimos entrar. Revisa tu conexión e intenta de nuevo."),
     ).toBeOnTheScreen();
+    // C01w3, E-A15c: on the white sheet the alert fills rosa 50.
+    expect(screen.getByTestId("form-alert")).toHaveStyle({ backgroundColor: "#FEF6F2" });
     expect(screen.getByRole("button", { name: "Entrar con Face ID" })).toBeOnTheScreen();
   });
 

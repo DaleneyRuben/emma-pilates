@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { boliviaCivilDate, civilDateRange, clearMobileQueryCache } from "@pilates/mobile-core";
 
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -172,6 +172,11 @@ describe("Administrator payments and Session cancellation", () => {
       fontFamily: "Lora_500Medium",
       fontSize: 34,
     });
+    // Audit SC-10 (E-D02a): «en total» in compacto-600.
+    expect(screen.getByText("en total")).toHaveStyle({
+      fontFamily: "WorkSans_600SemiBold",
+      fontSize: 14,
+    });
     expect(screen.getByText("Paquete de 8 clases · ayer, 19:40")).toBeOnTheScreen();
     expect(screen.getByText("Bs 560")).toBeOnTheScreen();
     expect(screen.getByText("Andrea Roca")).toBeOnTheScreen();
@@ -343,6 +348,25 @@ describe("Administrator payments and Session cancellation", () => {
     await waitFor(() => {
       expect(cancelled).toHaveBeenCalled();
       expect(screen.getByText("Clase cancelada")).toBeOnTheScreen();
+    });
+    // Board E-D15: the white resultado card with the check on a 56 pt rosa 100 disc.
+    expect(screen.getByTestId("cancel-session-done")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderRadius: 20,
+      // Audit SC-04 (E-D15, E-D15a, E-D15b): the card is 22/18, its blocks 8 apart.
+      gap: 8,
+      paddingBottom: 22,
+      paddingHorizontal: 18,
+      paddingTop: 22,
+    });
+    expect(
+      within(screen.getByTestId("cancel-session-done")).getByTestId("state-screen-disc", {
+        includeHiddenElements: true,
+      }),
+    ).toHaveStyle({
+      backgroundColor: "#F9E7DF",
+      height: 56,
+      width: 56,
     });
     expect(
       screen.getByText("Avisamos a las 6 clientas y cada una recuperó su clase."),

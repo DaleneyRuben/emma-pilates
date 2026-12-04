@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache, encodeBase64 } from "@pilates/mobile-core";
 import * as FileSystem from "expo-file-system/legacy";
 import * as ImageManipulator from "expo-image-manipulator";
@@ -151,6 +151,19 @@ describe("Mi QR de cobro", () => {
     expect(screen.queryByText(/Vale hasta|Vence|Venció/)).toBeNull();
   });
 
+  // E-M09b: the QR big in a white card on the rosa 50 ground.
+  it("opens her QR big in a white card on the rosa 50 ground (E-M09b)", async () => {
+    const screen = await openProfile(routeFetcher(routes(saved)));
+    await fireEvent.press(await screen.findByRole("button", { name: "Tu QR de cobro" }));
+
+    await fireEvent.press(await screen.findByRole("imagebutton", { name: "Tu QR de cobro" }));
+
+    expect(await screen.findByTestId("full-screen-image-card")).toBeOnTheScreen();
+    expect(screen.getByTestId("full-screen-image-page")).toHaveStyle({
+      backgroundColor: "#FEF6F2",
+    });
+  });
+
   it("says what Administration reported and asks for a new QR (E-M08)", async () => {
     const screen = await openProfile(routeFetcher(routes(flagged("No se puede leer"))));
 
@@ -159,6 +172,12 @@ describe("Mi QR de cobro", () => {
     );
 
     expect(await screen.findByText("Tu QR tiene un problema")).toBeOnTheScreen();
+    // E-M08: the problem is a white card, radius 20, with the 100 rule.
+    expect(screen.getByTestId("payout-qr-problem")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#F9E7DF",
+      borderRadius: 20,
+    });
     // E42: opened from Perfil, the back control says so.
     expect(screen.getByRole("button", { name: "Volver a Perfil" })).toBeOnTheScreen();
     // E44: the quoted reason gets its period before «Sube…».
@@ -234,6 +253,12 @@ describe("Mi QR de cobro", () => {
         "Toca aquí para elegir la imagen del QR de tu banco desde tu galería.",
       ),
     ).toBeOnTheScreen();
+    // E-M10: the dashed box draws the kit's QR grid at 40, stroke 1.7.
+    const box = within(screen.getByTestId("payout-qr-empty"));
+    const qrGlyph = box.getByTestId("glyph-qr", { includeHiddenElements: true });
+    expect(qrGlyph).toHaveProp("width", 40);
+    expect(qrGlyph).toHaveProp("strokeWidth", 1.7);
+    expect(box.queryByTestId("glyph-image", { includeHiddenElements: true })).toBeNull();
     await fireEvent.press(
       screen.getByRole("button", { name: "Todavía no subiste tu QR de cobro" }),
     );
@@ -270,9 +295,18 @@ describe("Mi QR de cobro", () => {
     await fireEvent.press(await screen.findByRole("button", { name: "Tu QR de cobro, Sin subir" }));
     await fireEvent.press(await screen.findByRole("button", { name: "Subir mi QR" }));
 
-    expect(
-      await screen.findByText("No pudimos guardar tu QR. Inténtalo de nuevo."),
-    ).toBeOnTheScreen();
+    // E-M10a: a white aviso, radius 14, the 200 rule, words in Destructivo 14/600.
+    expect(await screen.findByText("No pudimos guardar tu QR. Inténtalo de nuevo.")).toHaveStyle({
+      color: "#A04640",
+      fontSize: 14,
+    });
+    expect(screen.getByTestId("payout-qr-failure")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#E7CCBF",
+      borderRadius: 14,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+    });
     expect(ImagePicker.launchImageLibraryAsync).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("button", { name: "Subir mi QR" })).toBeEnabled();
   });

@@ -10,6 +10,7 @@ import {
 import { fieldTextProps } from "./field-text";
 import { Glyph } from "./glyph";
 import { PickerCheck } from "./picker-check";
+import { SheetGrabber } from "./sheet-pieces";
 import { SheetTitle } from "./sheet-title";
 import { Text } from "./text";
 import { colors, radii, spacing } from "./tokens";
@@ -69,8 +70,8 @@ export function CountryPicker({ onClose, onPick, selected, visible }: CountryPic
     >
       <View style={styles.scrim}>
         <View style={styles.sheet} testID="country-sheet">
-          <View style={styles.grabber} />
-          <View style={styles.header}>
+          <SheetGrabber />
+          <View style={styles.header} testID="country-sheet-header">
             <SheetTitle style={styles.title}>Elige el país</SheetTitle>
             <Pressable accessibilityRole="button" onPress={close} style={styles.cancel}>
               <Text variant="enlace">Cancelar</Text>
@@ -181,19 +182,10 @@ function CountryRow({
 
 const styles = StyleSheet.create({
   cancel: { justifyContent: "center", minHeight: 44, paddingHorizontal: spacing.md },
-  grabber: {
-    alignSelf: "center",
-    backgroundColor: colors.borderStrong,
-    borderRadius: radii.pill,
-    height: 5,
-    marginBottom: spacing.xs,
-    marginTop: spacing.sm,
-    width: 36,
-  },
   header: {
     alignItems: "center",
     flexDirection: "row",
-    paddingLeft: spacing.xl,
+    paddingLeft: spacing.xlSm,
     paddingRight: spacing.sm,
   },
   name: { flex: 1 },
@@ -212,15 +204,17 @@ const styles = StyleSheet.create({
   scrim: { backgroundColor: colors.scrim, flex: 1, paddingTop: 84 },
   section: {
     paddingBottom: spacing.smd,
-    paddingHorizontal: spacing.xl,
+    paddingHorizontal: spacing.xlSm,
     paddingTop: spacing.lg,
   },
   sheet: {
     backgroundColor: colors.card,
-    borderTopLeftRadius: radii.frame,
-    borderTopRightRadius: radii.frame,
+    // C22k: 28 pt upper corners, the grabber 10 pt below the top.
+    borderTopLeftRadius: radii.band,
+    borderTopRightRadius: radii.band,
     flex: 1,
     paddingBottom: spacing.xl,
+    paddingTop: spacing.smLg,
   },
   searchInput: { flex: 1, minHeight: 50 },
   // Kit `field` with its icon: white, a 1 pt 400 rule, 52 pt tall.

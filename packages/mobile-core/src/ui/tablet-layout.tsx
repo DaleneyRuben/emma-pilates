@@ -38,6 +38,7 @@ export type TabletColumnWidth = 480 | 520 | 560 | 640 | 720;
 /**
  * A single-purpose screen's centred column on a tablet page (`WideScreens`).
  * On a phone it adds nothing: its children stand in the parent as before.
+ * `"full"` spans the page's whole content width (02T's iPad pairs).
  */
 export function TabletColumn({
   children,
@@ -49,12 +50,12 @@ export function TabletColumn({
   /** The column's own gap; the parent's otherwise stops at the column. */
   gap?: number;
   testID?: string;
-  width: TabletColumnWidth;
+  width: TabletColumnWidth | "full";
 }) {
   const tablet = useWideScreen();
   if (!tablet) return <>{children}</>;
   return (
-    <View style={[styles.column, { gap, maxWidth: width }]} testID={testID}>
+    <View style={[styles.column, { gap }, width !== "full" && { maxWidth: width }]} testID={testID}>
       {children}
     </View>
   );
@@ -62,20 +63,27 @@ export function TabletColumn({
 
 /**
  * Two columns side by side on a tablet (16 pt apart, each its own stack):
- * equal halves, or a 300 pt column and the rest. On a phone the two stacks
- * follow each other in the parent, unchanged.
+ * equal halves, a `ratio` of shares (02T's 1.15 : 1), or a 300 pt column and
+ * the rest. On a phone the two stacks follow each other in the parent, unchanged.
  */
 export function TabletColumns({
   gap = spacing.lg,
   left,
   leftWidth,
+  ratio = [1, 1],
   right,
+  stackGap = gap,
   testID = "tablet-columns",
 }: {
+  /** The room between the columns, and inside each unless `stackGap` says otherwise. */
   gap?: number;
   left: ReactNode;
   leftWidth?: 300;
+  /** The left and right columns' shares of the width (`leftWidth` wins). */
+  ratio?: readonly [number, number];
   right: ReactNode;
+  /** The room between the blocks inside each column. */
+  stackGap?: number;
   testID?: string;
 }) {
   const tablet = useWideScreen();
@@ -87,13 +95,14 @@ export function TabletColumns({
       </>
     );
   }
-  const leftStyle: ViewStyle = leftWidth === undefined ? styles.half : { width: leftWidth };
+  const leftStyle: ViewStyle =
+    leftWidth === undefined ? { flex: ratio[0], minWidth: 0 } : { width: leftWidth };
   return (
     <View style={[styles.columns, { gap }]} testID={testID}>
-      <View style={[leftStyle, { gap }]} testID={`${testID}-left`}>
+      <View style={[leftStyle, { gap: stackGap }]} testID={`${testID}-left`}>
         {left}
       </View>
-      <View style={[styles.half, { gap }]} testID={`${testID}-right`}>
+      <View style={[{ flex: ratio[1], minWidth: 0 }, { gap: stackGap }]} testID={`${testID}-right`}>
         {right}
       </View>
     </View>
@@ -169,7 +178,6 @@ const styles = StyleSheet.create({
   column: { alignSelf: "center", width: "100%" },
   columns: { alignItems: "flex-start", flexDirection: "row" },
   detail: { flex: 1, minWidth: 0 },
-  half: { flex: 1, minWidth: 0 },
   list: {
     borderRightColor: colors.borderSoft,
     borderRightWidth: 1,

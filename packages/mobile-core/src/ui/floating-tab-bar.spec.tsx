@@ -1,4 +1,6 @@
-import { fireEvent, render } from "@testing-library/react-native";
+import { NavigationContext } from "@react-navigation/native";
+import { act, fireEvent, render } from "@testing-library/react-native";
+import type { ComponentProps } from "react";
 import { Dimensions, View } from "react-native";
 
 import { FloatingTabBar, type FloatingTabBarProps } from "./floating-tab-bar";
@@ -84,6 +86,59 @@ describe("FloatingTabBar", () => {
     const screen = await render(<FloatingTabBar {...props()} />);
 
     expect(screen.getByTestId("floating-tab-bar-fade")).toHaveStyle({ bottom: 0, height: 126 });
+  });
+
+  // C05g, C05g3, E-D01d: a toast over the bar stays solid rosa profundo, so
+  // while one shows the fade ends under it, 16 pt over the capsule.
+  it("ends the fade under a toast standing over the bar", async () => {
+    const { BrandToast } = jest.requireActual<typeof import("./brand-toast")>("./brand-toast");
+    const { InsideTabBar } = jest.requireActual<typeof import("./screen")>("./screen");
+    const screen = await render(
+      <>
+        <InsideTabBar>
+          <BrandToast brief title="Reserva confirmada" />
+        </InsideTabBar>
+        <FloatingTabBar {...props()} />
+      </>,
+    );
+
+    expect(screen.getByTestId("floating-tab-bar-fade")).toHaveStyle({ height: 22 + 68 + 16 });
+    await screen.unmount();
+    const after = await render(<FloatingTabBar {...props()} />);
+    expect(after.getByTestId("floating-tab-bar-fade")).toHaveStyle({ height: 126 });
+  });
+
+  // Review of #439: a toast left on a tab the client walked away from (an
+  // UndoToast's 5 s) does not shorten the fade on the tab she opened.
+  it("keeps the full fade while the toast's screen is out of focus", async () => {
+    const { BrandToast } = jest.requireActual<typeof import("./brand-toast")>("./brand-toast");
+    const { InsideTabBar } = jest.requireActual<typeof import("./screen")>("./screen");
+    let focused = false;
+    const listeners = new Set<() => void>();
+    const navigation = {
+      addListener: (_type: "blur" | "focus", listener: () => void) => {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      },
+      isFocused: () => focused,
+    } as unknown as ComponentProps<typeof NavigationContext.Provider>["value"];
+    const screen = await render(
+      <>
+        <NavigationContext.Provider value={navigation}>
+          <InsideTabBar>
+            <BrandToast brief title="Notificación borrada" />
+          </InsideTabBar>
+        </NavigationContext.Provider>
+        <FloatingTabBar {...props()} />
+      </>,
+    );
+
+    expect(screen.getByTestId("floating-tab-bar-fade")).toHaveStyle({ height: 126 });
+    await act(async () => {
+      focused = true;
+      listeners.forEach((listener) => listener());
+    });
+    expect(screen.getByTestId("floating-tab-bar-fade")).toHaveStyle({ height: 22 + 68 + 16 });
   });
 
   it("hides while a task hides it", async () => {

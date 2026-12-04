@@ -13,5 +13,4 @@ export const invoiceStyles = StyleSheet.create({
   note: { textAlign: "center" },
   row: { flexDirection: "row", justifyContent: "space-around" },
   screen: { paddingHorizontal: spacing.lg },
-  toast: { bottom: spacing.xl * 4, left: 0, position: "absolute", right: 0 },
 });

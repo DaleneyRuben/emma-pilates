@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
-import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { clearMobileQueryCache, textVariants } from "@pilates/mobile-core";
 
 import App from "../../../App";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../../test-support";
@@ -60,6 +60,10 @@ async function openSofia(routes: ReturnType<typeof homeRoutes>) {
 async function attachReceipt(screen: Awaited<ReturnType<typeof openSofia>>) {
   await fireEvent.press(screen.getByRole("button", { name: "Comprobante, Adjuntar" }));
   expect(await screen.findByTestId("salary-receipt-uploading")).toBeOnTheScreen();
+  // Audit SD-16 (E-D32j): the percent sits beside the bar, in secundario.
+  expect(within(screen.getByTestId("receipt-uploading-bar")).getByText("40 %")).toHaveStyle(
+    textVariants.secundario,
+  );
   await act(async () => mockUpload.finish());
   expect(await screen.findByRole("button", { name: "Comprobante, Adjunto" })).toBeOnTheScreen();
 }
@@ -77,11 +81,16 @@ describe("Pagar un sueldo", () => {
   it("shows what she will pay and waits for the receipt (E-D32)", async () => {
     const screen = await openSofia(payRoutes(paid).routes);
 
+    // E-D32a: the eyebrow is plain small caps over her name, no capsule.
     expect(screen.getByText("Nutricionista · noviembre")).toBeOnTheScreen();
+    expect(screen.queryByTestId("screen-header-eyebrow-capsule")).toBeNull();
+    // E-D32a: «Vas a pagar», the amount, then what it pays.
     const block = within(screen.getByTestId("pay-salary-block"));
-    expect(block.getByText("Vas a pagar")).toBeOnTheScreen();
-    expect(block.getByText("Bs 450")).toBeOnTheScreen();
-    expect(block.getByText("9 evaluaciones × Bs 50")).toBeOnTheScreen();
+    expect(block.getAllByText(/./).map((text) => text.props.children)).toEqual([
+      "Vas a pagar",
+      "Bs 450",
+      "9 evaluaciones × Bs 50",
+    ]);
     expect(screen.getByRole("button", { name: "Monto, Bs 450,00, Cambiar" })).toBeOnTheScreen();
     expect(screen.getByText(/^Hoy, \S+ \d+ \S+$/)).toBeOnTheScreen();
     expect(
@@ -173,6 +182,33 @@ describe("Pagar un sueldo", () => {
   });
 
   // Review: another Administrator paid her first; never a «Pagaste» toast.
+  it("draws the side figure once the salary is no longer to pay (E-D32m)", async () => {
+    let paidMeanwhile = false;
+    const paidRows = allRows.map((row) =>
+      row === sofia
+        ? { ...sofia, standing: "paid", paidOn: today, paidAmountCentavos: 45_000 }
+        : row,
+    );
+    const routes = homeRoutes({
+      [staffPayPath]: () => jsonResponse(staffPay(paidMeanwhile ? paidRows : allRows)),
+    });
+    const screen = await render(
+      <App runtime={createStaffRuntime(routeFetcher(routes), "administrator")} />,
+    );
+    await fireEvent.press(
+      await screen.findByTestId("administrator-home-salaries", {}, { timeout: 10_000 }),
+    );
+    const pay = await screen.findByRole("button", { name: "Pagar a Sofía Mercado, Bs 450" });
+    paidMeanwhile = true;
+    await fireEvent.press(pay);
+
+    expect(await screen.findByText("Este sueldo no está por pagar")).toBeOnTheScreen();
+    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
+    expect(
+      screen.queryByTestId("empty-state-icon-check", { includeHiddenElements: true }),
+    ).toBeNull();
+  });
+
   it("says she was already paid when someone else paid her first", async () => {
     const screen = await openSofia(
       payRoutes(() => jsonResponse({ code: "pay_statement_already_paid", status: 409 }, 409))

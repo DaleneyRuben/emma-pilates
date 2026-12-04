@@ -73,7 +73,12 @@ export function BookingOffFooter({
           if (!busy) onAction();
         }}
       />
-      {error === null ? null : <InlineError style={styles.error}>{error}</InlineError>}
+      {/* C04f3: a centred group, a 16 pt alert and a 13 pt sentence. */}
+      {error === null ? null : (
+        <InlineError centered field style={styles.error}>
+          {error}
+        </InlineError>
+      )}
     </>
   );
 }

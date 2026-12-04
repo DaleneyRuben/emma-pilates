@@ -1,5 +1,5 @@
 import type { ClientProfileDto } from "@pilates/api-contracts";
-import { cleanup, fireEvent, waitFor } from "@testing-library/react-native";
+import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache, encodeBase64 } from "@pilates/mobile-core";
 import * as FileSystem from "expo-file-system/legacy";
 import * as ImageManipulator from "expo-image-manipulator";
@@ -160,6 +160,25 @@ describe("Client profile photo", () => {
     expect(screen.queryByRole("button", { name: "Quitar foto" })).not.toBeOnTheScreen();
   });
 
+  // C22f: a failed removal is a left-aligned line across the card.
+  it("says a failed removal on a full-width line", async () => {
+    const screen = await openProfile(
+      createClientRuntime(
+        routeFetcher({
+          ...readRoutes,
+          ...photoRoutes,
+          "DELETE /api/v1/clients/current/photo": () => jsonResponse({ status: 500 }, 500),
+        }),
+      ),
+    );
+    await fireEvent.press(screen.getByRole("button", { name: "Editar" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Quitar foto" }));
+
+    const words = await screen.findByText("No pudimos quitar la foto. Inténtalo de nuevo.");
+    expect(words).not.toHaveStyle({ textAlign: "center" });
+    expect(screen.getByTestId("photo-removal-failed")).toHaveStyle({ alignSelf: "stretch" });
+  });
+
   // Walkthrough n.º 14: a profile photo shows in a small circle, so it travels
   // at 1024 px, a quarter of a receipt's pixels, instead of 2048.
   it("sends a large profile photo at 1024 px", async () => {
@@ -229,6 +248,14 @@ describe("Client profile photo", () => {
     ).toBeOnTheScreen();
     expect(screen.getByLabelText("Foto de perfil")).toHaveProp("source", { uri: "file:///me.jpg" });
     expect(screen.getByRole("button", { name: "Guardar cambios" })).toBeEnabled();
+    // C22d: a full-width soft strip, a 20 pt Destructivo alert and 14 pt ink words.
+    const notice = screen.getByTestId("photo-upload-failed");
+    expect(notice).toHaveStyle({ alignSelf: "stretch", backgroundColor: "#FEF6F2" });
+    expect(notice).toHaveStyle({ borderColor: "#E7CCBF", paddingHorizontal: 14 });
+    const glyph = within(notice).getByTestId("glyph-alert", { includeHiddenElements: true });
+    expect(glyph).toHaveProp("stroke", "#A04640");
+    expect(screen.getByRole("alert", { name: /No pudimos subir tu foto/ })).toBeOnTheScreen();
+    expect(screen.getByText(/No pudimos subir tu foto/)).toHaveStyle({ fontSize: 14 });
     // C22d: a first photo that did not upload can still be taken away.
     expect(screen.getByRole("button", { name: "Quitar foto" })).toBeEnabled();
     const picks = jest.mocked(ImagePicker.launchImageLibraryAsync).mock.calls.length;

@@ -31,8 +31,13 @@ describe("Client Perfil biometrics", () => {
 
     const toggle = screen.getByRole("switch", { name: "Entrar con Face ID" });
     expect(screen.getByText("Sin escribir tu contraseña")).toBeOnTheScreen();
+    // Audit CH-14 (C18h1): the board's outlined switch, off with the 600 knob.
+    expect(screen.getByTestId("switch-track")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#B78380",
+    });
     await act(async () => {
-      await fireEvent(toggle, "valueChange", true);
+      await fireEvent.press(toggle);
     });
 
     expect(runtime.sessionManager.enableBiometrics).toHaveBeenCalledTimes(1);

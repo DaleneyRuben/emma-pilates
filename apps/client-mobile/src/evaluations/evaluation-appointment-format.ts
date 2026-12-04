@@ -1,5 +1,5 @@
 import type { ClientEvaluationDto } from "@pilates/api-contracts";
-import { formatDateTime, formatListDate } from "@pilates/api-contracts";
+import { formatListDate } from "@pilates/api-contracts";
 import { boliviaCivilDate, formatBolivianos } from "@pilates/mobile-core";
 
 import { paidEvaluationLabel } from "./evaluation-format";
@@ -17,9 +17,9 @@ export function appointmentLead(startsAt: string, today: string): string {
   return `Tu cita · en ${days} días`;
 }
 
-// «Lun 23 nov · 09:45»: FIX-090's date with its time, opening the block.
-export function appointmentWhen(startsAt: string): string {
-  const text = formatDateTime(startsAt);
+// «Lun 23 nov»: the short day beside the block's large hour (lote 5).
+export function appointmentDay(startsAt: string): string {
+  const text = formatListDate(startsAt);
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 }
 

@@ -53,6 +53,31 @@ describe("Client Subscription detail", () => {
     clearMobileQueryCache();
   });
 
+  it("draws «sin plan» as the side figure inside the white card", async () => {
+    const fetcher = routeFetcher({
+      "/api/v1/clients/current": () => jsonResponse(profile),
+      "/api/v1/clients/current/subscription": () =>
+        jsonResponse({ status: "none", subscription: null }),
+    });
+    const screen = await render(<App runtime={createClientRuntime(fetcher)} />);
+    await waitFor(() => expect(screen.getByRole("tab", { name: /^Perfil/ })).toBeOnTheScreen());
+    await fireEvent.press(screen.getByRole("tab", { name: /^Perfil/ }));
+    await fireEvent.press(await screen.findByRole("button", { name: /^Plan actual/ }));
+    await waitFor(() => expect(screen.getByRole("header", { name: "Mi plan" })).toBeOnTheScreen());
+
+    expect(screen.getByText("Aún no tienes un plan.")).toBeOnTheScreen();
+    // Boards C12a/12Ta: the side drawing in its 148 pt disc, in a white tarjeta
+    // (4/14/14) under the header.
+    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({ height: 148 });
+    expect(screen.getByTestId("subscription-none")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderRadius: 20,
+      paddingBottom: 14,
+      paddingHorizontal: 14,
+      paddingTop: 4,
+    });
+  });
+
   it("shows the active Plan with allowance and dates", async () => {
     const screen = await openSubscription(subscription("active", 5));
 
@@ -65,6 +90,15 @@ describe("Client Subscription detail", () => {
     expect(screen.getByText("clases restantes")).toBeOnTheScreen();
     expect(screen.getByText("Empezó")).toBeOnTheScreen();
     expect(screen.getByText("mar 25 ago")).toBeOnTheScreen();
+    // Audit CF-02 (C12 datos): the key in compacto, the value in compacto-600.
+    expect(screen.getByText("Empezó")).toHaveStyle({
+      fontFamily: "WorkSans_400Regular",
+      fontSize: 14,
+    });
+    expect(screen.getByText("mar 25 ago")).toHaveStyle({
+      fontFamily: "WorkSans_600SemiBold",
+      fontSize: 14,
+    });
     // Follow-up 177: the end is an expiry, «Vence», not «Pagado hasta».
     expect(screen.getByText("Vence")).toBeOnTheScreen();
     expect(screen.getByText("jue 24 sept")).toBeOnTheScreen();

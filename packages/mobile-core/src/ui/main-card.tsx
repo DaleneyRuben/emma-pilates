@@ -20,6 +20,8 @@ export type MainCardProps = {
   children?: ReactNode;
   /** A shorter card where the drawing would leave a tall gap (C02p). */
   compact?: boolean;
+  /** Keeps the empty 44 pt foot row 4 pt under the lines with no label or link (C02f). */
+  emptyFooter?: boolean;
   eyebrow?: string;
   figure?: MainCardFigure;
   lines?: readonly { icon: GlyphName; text: string }[];
@@ -44,6 +46,7 @@ const figureHeight = (width: number) => width * 0.6;
 export function MainCard({
   children,
   compact = false,
+  emptyFooter = false,
   eyebrow,
   figure,
   lines = [],
@@ -53,7 +56,7 @@ export function MainCard({
   textWidth = 230,
   title,
 }: MainCardProps) {
-  const footer = pill !== undefined || link !== undefined;
+  const footer = emptyFooter || pill !== undefined || link !== undefined;
   return (
     <View style={styles.card} testID={testID}>
       {figure === undefined ? null : (
@@ -100,8 +103,16 @@ export function MainCard({
         <View
           style={[
             styles.footer,
-            { marginTop: compact ? spacing.xs : figure === undefined ? spacing.smd : 30 },
+            {
+              marginTop:
+                compact || (pill === undefined && link === undefined)
+                  ? spacing.xs
+                  : figure === undefined
+                    ? spacing.smd
+                    : 30,
+            },
           ]}
+          testID={testID === undefined ? undefined : `${testID}-footer`}
         >
           {pill === undefined ? (
             <View />

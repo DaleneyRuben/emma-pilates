@@ -76,7 +76,15 @@ describe("Mi plan with a Freeze", () => {
 
     expect(screen.getByText("En revisión · te avisamos cuando respondan")).toBeOnTheScreen();
     expect(screen.getByText(freezeRange(start, end))).toBeOnTheScreen();
+    const card = screen.getByTestId("freeze-card");
+    expect(
+      within(card).getByTestId("chevron-right", { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
     await openFreezeRow(screen);
+    // Audit CF-07 (C12c): the open card's chevron points down.
+    expect(
+      within(card).getByTestId("chevron-down", { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
     expect(screen.getByText("Tu plan vencería el")).toBeOnTheScreen();
     expect(screen.getByText(dayMonth(addCivilDays(termEndsOn, 7)))).toBeOnTheScreen();
     expect(screen.queryByText("Tu solicitud de congelamiento está en revisión.")).toBeNull();
@@ -96,6 +104,11 @@ describe("Mi plan with a Freeze", () => {
     // The sheet adds its own «Volver» beside the top bar's «Volver a Inicio».
     expect(screen.getAllByRole("button", { name: /^Volver/ })).toHaveLength(2);
     const confirm = screen.getAllByRole("button", { name: "Retirar solicitud" });
+    // Audit CF-06 (C12c2, decision 10): the confirming action is the Destructivo outline.
+    expect(confirm[confirm.length - 1]).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#A04640",
+    });
     await fireEvent.press(confirm[confirm.length - 1]);
 
     await waitFor(() => {

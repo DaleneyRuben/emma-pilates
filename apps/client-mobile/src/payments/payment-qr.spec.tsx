@@ -42,6 +42,18 @@ describe("Client payment QR", () => {
     expect(screen.getByLabelText("Código QR del estudio")).toHaveProp("resizeMode", "contain");
   });
 
+  // C10, 10T: «Ampliar» and «Guardar QR» draw their 16 pt icons at stroke 1.7.
+  it("draws the QR actions' icons at stroke 1.7", async () => {
+    const screen = await openPayment();
+
+    const icons = screen.getAllByTestId("qr-action-icon", { includeHiddenElements: true });
+    expect(icons).toHaveLength(2);
+    for (const icon of icons) {
+      expect(icon).toHaveProp("width", 16);
+      expect(icon).toHaveProp("strokeWidth", 1.7);
+    }
+  });
+
   it("opens the QR full screen from the QR and from Ampliar", async () => {
     const screen = await openPayment();
 
@@ -50,6 +62,11 @@ describe("Client payment QR", () => {
     );
     expect(screen.getByLabelText("Código QR ampliado")).toBeOnTheScreen();
     expect(screen.getByText("QR del estudio")).toBeOnTheScreen();
+    // C10a: the QR in a white card on the rosa 50 ground.
+    expect(screen.getByTestId("full-screen-image-page")).toHaveStyle({
+      backgroundColor: "#FEF6F2",
+    });
+    expect(screen.getByTestId("full-screen-image-card")).toBeOnTheScreen();
     expect(
       screen.getByText("Guárdalo para elegirlo desde la galería en tu app bancaria."),
     ).toBeOnTheScreen();

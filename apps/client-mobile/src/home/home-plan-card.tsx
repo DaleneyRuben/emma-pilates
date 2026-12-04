@@ -1,13 +1,11 @@
 import type { ClientSubscriptionDto } from "@pilates/api-contracts";
 import {
-  colors,
   formatBolivianos,
-  Glyph,
   illustrations,
   MainCard,
+  NoticeRow,
   PrimaryButton,
   spacing,
-  surfaces,
   Text,
 } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
@@ -44,11 +42,17 @@ export function GuestPassCard({
       {/* C02f–C02f3: who invited her is the eyebrow (never her friend's
           initials); the date or the reason is a line with its icon. */}
       <MainCard
+        emptyFooter
         eyebrow={
           copy.invitedBy === undefined ? copy.eyebrow : `Te invitó ${copy.invitedBy.firstName}`
         }
-        figure={{ bottom: 10, right: -46, source: illustrations.cobraWhite, width: 180 }}
-        lines={[{ icon: copy.next === "detail" ? "alert" : "calendar", text: copy.note }]}
+        figure={
+          copy.next === "detail"
+            ? { bottom: 6, right: -70, source: illustrations.cobraWhite, width: 160 }
+            : { bottom: 10, right: -46, source: illustrations.cobraWhite, width: 180 }
+        }
+        lines={[{ icon: copy.next === "detail" ? "info" : "calendar", text: copy.note }]}
+        testID="home-guest-main"
         textWidth={copy.next === "detail" ? 300 : 224}
         title={copy.title}
       />
@@ -60,15 +64,13 @@ export function GuestPassCard({
 /** C02j (walkthrough n.º 22): her friend's code gave no free class this time. */
 export function InactiveInviteNotice({ hostFirstName }: { hostFirstName: string }) {
   return (
-    <View style={[styles.notice, styles.capped]} testID="home-inactive-invite">
-      <View style={styles.noticeDisc}>
-        <Glyph color={colors.text} name="gift" size={20} strokeWidth={1.7} />
-      </View>
-      <View style={styles.noticeText}>
-        <Text variant="titulo-fila">{`El código de ${hostFirstName} todavía no está activo`}</Text>
-        <Text variant="cuerpo">Esta vez tu cuenta no incluye la clase gratis.</Text>
-      </View>
-    </View>
+    <NoticeRow
+      icon="gift"
+      message="Esta vez tu cuenta no incluye la clase gratis."
+      style={styles.noticeCapped}
+      testID="home-inactive-invite"
+      title={`El código de ${hostFirstName} todavía no está activo`}
+    />
   );
 }
 
@@ -114,21 +116,6 @@ const styles = StyleSheet.create({
     maxWidth: promotionCardMaxWidth,
     width: "100%",
   },
-  notice: {
-    ...surfaces.card,
-    alignItems: "flex-start",
-    flexDirection: "row",
-    gap: spacing.md,
-    padding: spacing.lg,
-  },
-  noticeDisc: {
-    alignItems: "center",
-    backgroundColor: colors.surfaceSubtle,
-    borderRadius: 20,
-    height: 40,
-    justifyContent: "center",
-    width: 40,
-  },
-  noticeText: { flex: 1, gap: spacing.xs },
+  noticeCapped: { alignSelf: "flex-start", maxWidth: promotionCardMaxWidth, width: "100%" },
   purchaseNote: { maxWidth: 214 },
 });

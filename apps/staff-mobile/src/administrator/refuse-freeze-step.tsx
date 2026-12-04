@@ -93,6 +93,7 @@ export function RefuseFreezeStep({
             onPress={() => {
               if (text !== undefined) onRefuse(text);
             }}
+            tone="error"
           />
           <OutlinedButton
             disabled={busy}

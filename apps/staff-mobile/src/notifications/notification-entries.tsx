@@ -1,17 +1,16 @@
 import type { NotificationDto } from "@pilates/api-contracts";
 import {
   formatNotificationTime,
+  NoticeRow as Aviso,
   spacing,
-  surfaces,
   SwipeToRemove,
-  Text,
   TextButton,
   usePushNotifications,
 } from "@pilates/mobile-core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { PlainRow, PlainRowGroup } from "../ui/plain-rows";
+import { PlainRow, PlainRowGroup, rowIndent } from "../ui/plain-rows";
 import { type NotificationEntry, notificationIcon } from "./notification-groups";
 import { feedbackLine } from "./review-notices";
 
@@ -21,13 +20,13 @@ export function DeniedNotice() {
   const { permissionStatus, openSettings } = usePushNotifications();
   if (permissionStatus !== "denied") return null;
   return (
-    <View style={styles.notice}>
-      <Text variant="cuerpo">
-        Las notificaciones están desactivadas en este dispositivo. Actívalas para enterarte a tiempo
-        de cambios y recordatorios.
-      </Text>
-      <TextButton label="Abrir Ajustes" onPress={openSettings} />
-    </View>
+    // E-F06a: the kit aviso with the bell, «Abrir Ajustes» inside it.
+    <Aviso
+      action={{ label: "Abrir Ajustes", onPress: openSettings }}
+      icon="bell"
+      message="Las notificaciones están desactivadas en este dispositivo. Actívalas para enterarte a tiempo de cambios y recordatorios."
+      testID="notifications-denied-notice"
+    />
   );
 }
 
@@ -61,6 +60,7 @@ function NoticeRow({
       icon={indent ? undefined : notificationIcon(notification.type)}
       indent={indent}
       label={line.title}
+      notice="message"
       onPress={() => onOpen(notification)}
       testID={`notification-row-${notification.id}`}
     />
@@ -134,6 +134,7 @@ export function NotificationEntries({
             icon={notificationIcon(entry.key)}
             key={entry.key}
             label={entry.label}
+            notice="group"
             onPress={() => toggle(entry.key)}
             testID={`notification-group-${entry.key}`}
           />,
@@ -151,7 +152,7 @@ export function NotificationEntries({
             : []),
           ...(open && entry.key === "feedback_received" && onSeeAllComments !== undefined
             ? [
-                <View key="see-all-comments" style={styles.seeAll}>
+                <View key="see-all-comments" style={styles.seeAll} testID="see-all-comments">
                   <TextButton label="Ver todos los comentarios" onPress={onSeeAllComments} />
                 </View>,
               ]
@@ -163,13 +164,12 @@ export function NotificationEntries({
 }
 
 const styles = StyleSheet.create({
-  seeAll: { alignItems: "flex-start", paddingHorizontal: spacing.lg, paddingVertical: spacing.xs },
-  // E-F07: a white card above the list.
-  notice: {
-    ...surfaces.card,
+  // Audit SE-08 (E-F20): the link sits at the opened notices' indent.
+  seeAll: {
     alignItems: "flex-start",
-    gap: spacing.xs,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.mdLg,
+    paddingBottom: spacing.xs,
+    paddingLeft: rowIndent,
+    paddingRight: spacing.lg,
+    paddingTop: spacing.xs,
   },
 });

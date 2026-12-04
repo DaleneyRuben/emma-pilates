@@ -1,10 +1,12 @@
 import { PrimaryButton, StateScreen } from "@pilates/mobile-core";
 import { useEffect, useEffectEvent } from "react";
-import { BackHandler, ScrollView, View } from "react-native";
+import { BackHandler, ScrollView, StyleSheet, View } from "react-native";
 
 import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { BackBar } from "../ui/back-bar";
+import { useRootScreenLabel } from "../ui/previous-screen-label";
 import { ValueRow } from "../ui/value-row";
+import { CenteredCard } from "./assistant-layout";
 
 /**
  * S10 «¡Pago registrado!» and «Comprobante enviado» (E-P06, E-P07): the state
@@ -33,7 +35,10 @@ export function PaymentDone({
   startsOn?: string;
 }) {
   const cash = kind === "cash";
-  // The only way on is «Volver a Clientas»: the Android back button takes it
+  // E-P06, E-P07: the back link names where it returns, the tab's root
+  // (Clientas, or Hoy when the sale began there), not «Elige un plan» under it.
+  const root = useRootScreenLabel() ?? "Clientas";
+  // The only way on is «Volver a <root>»: the Android back button takes it
   // too instead of reopening the spent plan list (MOB-074).
   const back = useEffectEvent(onBack);
   useEffect(() => {
@@ -52,33 +57,47 @@ export function PaymentDone({
       : `Administración lo revisa y activa el plan de ${firstName}. No entra en la caja de hoy.`;
   return (
     <>
-      <BackBar onBack={onBack} />
-      <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
-        <StateScreen
-          icon="check"
-          layout="card"
-          note={note}
-          title={cash ? "¡Pago registrado!" : "Comprobante enviado"}
-        />
-        <RowCard>
-          <ValueRow label="Plan" value={classes} />
-          {scheduled && startsOn !== undefined ? (
-            <ValueRow label="Empieza" value={startsOn} />
-          ) : null}
-          <ValueRow label={cash ? "Cobrado en efectivo" : "Transferencia por QR"} value={amount} />
-          {cash ? (
-            endsOn === undefined ? null : (
-              <ValueRow label="Vence" value={endsOn} />
-            )
-          ) : (
-            <ValueRow label="Estado" value="En revisión" />
-          )}
-        </RowCard>
-        {/* Redesign (rule 27): the actions end the content, no footer panel. */}
-        <View style={bodyScroll.end} testID="payment-done-actions">
-          <PrimaryButton label="Volver a Clientas" onPress={onBack} testID="cash-back-to-client" />
-        </View>
-      </ScrollView>
+      {/* E-P06T: the back link spans the screen at the gutter; the result is centred. */}
+      <BackBar back={root} onBack={onBack} />
+      <CenteredCard maxWidth={520} style={styles.column}>
+        <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+          <StateScreen
+            discSize={56}
+            icon="check"
+            layout="result"
+            note={note}
+            testID="payment-done-result"
+            title={cash ? "¡Pago registrado!" : "Comprobante enviado"}
+          />
+          <RowCard>
+            <ValueRow label="Plan" value={classes} />
+            {scheduled && startsOn !== undefined ? (
+              <ValueRow label="Empieza" value={startsOn} />
+            ) : null}
+            <ValueRow
+              label={cash ? "Cobrado en efectivo" : "Transferencia por QR"}
+              value={amount}
+            />
+            {cash ? (
+              endsOn === undefined ? null : (
+                <ValueRow label="Vence" value={endsOn} />
+              )
+            ) : (
+              <ValueRow label="Estado" value="En revisión" />
+            )}
+          </RowCard>
+          {/* Redesign (rule 27): the actions end the content, no footer panel. */}
+          <View style={bodyScroll.end} testID="payment-done-actions">
+            <PrimaryButton
+              label={`Volver a ${root}`}
+              onPress={onBack}
+              testID="cash-back-to-client"
+            />
+          </View>
+        </ScrollView>
+      </CenteredCard>
     </>
   );
 }
+
+const styles = StyleSheet.create({ column: { gap: 0 } });

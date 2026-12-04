@@ -1,8 +1,8 @@
-import { cleanup, fireEvent, waitFor } from "@testing-library/react-native";
+import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 import { Dimensions, Keyboard } from "react-native";
 
-import { jsonResponse } from "../test-support";
+import { insideCenteredColumn, jsonResponse } from "../test-support";
 import {
   assistantRoutes,
   expiredOverview,
@@ -82,6 +82,27 @@ describe("Assistant flows on a tablet", () => {
     jest.restoreAllMocks();
   });
 
+  it("draws the empty panel as the board's white card with a rosa 50 disc", async () => {
+    const screen = await openClientSearch(assistantRoutes());
+
+    // Boards E-C01T/E-C04T: a white card (28/24), a rosa 50 disc ringed in
+    // rosa 200 and a Work Sans 16/600 title.
+    expect(screen.getByTestId("client-panel-empty-card")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderRadius: 20,
+      paddingHorizontal: 24,
+      paddingVertical: 28,
+    });
+    expect(screen.getByTestId("empty-state-disc", { includeHiddenElements: true })).toHaveStyle({
+      backgroundColor: "#FEF6F2",
+      borderColor: "#E7CCBF",
+    });
+    expect(screen.getByText(emptyPanel)).toHaveStyle({
+      fontFamily: "WorkSans_600SemiBold",
+      fontSize: 16,
+    });
+  });
+
   it("shows the Client overview, Bookings, and history beside the search instead of navigating away", async () => {
     const dismissKeyboard = jest.spyOn(Keyboard, "dismiss");
     const screen = await selectLucia(assistantRoutes());
@@ -126,9 +147,8 @@ describe("Assistant flows on a tablet", () => {
       expect(screen.getByLabelText("Reservar una clase")).toBeOnTheScreen();
     });
     await waitFor(() => {
-      expect(screen.getByTestId("assistant-session-grid")).toHaveStyle({
+      expect(screen.getAllByTestId("assistant-session-grid-row")[0]).toHaveStyle({
         flexDirection: "row",
-        flexWrap: "wrap",
       });
     });
     // Spare tablet height must not stretch the strips, nor a long list squash
@@ -143,6 +163,10 @@ describe("Assistant flows on a tablet", () => {
     expect(screen.getByTestId("assistant-centered-card")).toHaveStyle({
       maxWidth: 640,
     });
+    // Audit SB-13 (E-R03T): the header keeps the page margin, outside the column.
+    expect(
+      within(screen.getByTestId("assistant-centered-card")).queryByTestId("back-bar-block"),
+    ).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Reservar para Lucía" }));
     await waitFor(() => {
@@ -162,9 +186,8 @@ describe("Assistant flows on a tablet", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Registrar pago" }));
     await waitFor(() => {
-      expect(screen.getByTestId("assistant-plan-grid")).toHaveStyle({
+      expect(screen.getAllByTestId("assistant-plan-grid-row")[0]).toHaveStyle({
         flexDirection: "row",
-        flexWrap: "wrap",
       });
     });
     await fireEvent.press(screen.getByRole("button", { name: /^Paquete de 8 clases,/ }));
@@ -174,12 +197,16 @@ describe("Assistant flows on a tablet", () => {
     expect(screen.getByTestId("assistant-centered-card")).toHaveStyle({
       maxWidth: 520,
     });
+    // E-P02T, E-P06T: the back link spans the screen; only the body is centred.
+    expect(insideCenteredColumn(screen.getByTestId("back-bar-block"))).toBe(false);
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar Bs 560 en efectivo" }));
     await waitFor(() => {
       expect(screen.getByText("¡Pago registrado!")).toBeOnTheScreen();
     });
+    expect(insideCenteredColumn(screen.getByTestId("back-bar-block"))).toBe(false);
+    expect(screen.getByTestId("assistant-centered-card")).toHaveStyle({ maxWidth: 520 });
 
-    await fireEvent.press(screen.getByRole("button", { name: "Volver a Clientas" }));
+    await fireEvent.press(screen.getByTestId("cash-back-to-client"));
     await waitFor(() => {
       expect(screen.getByLabelText("Lucía Fernández")).toBeOnTheScreen();
     });
@@ -212,6 +239,10 @@ describe("Assistant flows on a tablet", () => {
     expect(screen.getByTestId("assistant-centered-card")).toHaveStyle({
       maxWidth: 560,
     });
+    // Audit SB-13 (E-C05T): the header keeps the page margin, outside the column.
+    expect(
+      within(screen.getByTestId("assistant-centered-card")).queryByTestId("back-bar-block"),
+    ).toBeNull();
     await fireEvent.changeText(screen.getByLabelText("Nombre"), "Ana Nueva");
     await fireEvent.changeText(screen.getByLabelText("Correo electrónico"), "ana@example.com");
     await fireEvent.changeText(screen.getByLabelText("Celular"), "70000001");

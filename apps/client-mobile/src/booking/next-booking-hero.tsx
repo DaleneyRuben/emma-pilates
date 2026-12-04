@@ -1,12 +1,13 @@
 import {
-  classFigureWhite,
   colors,
   formatCancellationWindow,
   formatStartTime,
   formatTimeRange,
   Glyph,
+  illustrations,
   rosa,
   spacing,
+  StatePill,
   surfaces,
   Text,
 } from "@pilates/mobile-core";
@@ -37,7 +38,9 @@ export function NextBookingHero({
   // E23 (owner decision 6, C05): outside the window the card says until when
   // she cancels for free; inside it the detail line already says it is too late.
   const freeUntil =
-    insideWindow || window === undefined ? undefined : freeCancellationLine(item.startsAt, window);
+    insideWindow || window === undefined
+      ? undefined
+      : freeCancellationLine(item.startsAt, window, today);
   // A server older than the attendee read leaves the places out.
   const places =
     item.capacity === undefined || item.bookedCount === undefined
@@ -48,14 +51,17 @@ export function NextBookingHero({
         : undefined;
   const label = [eyebrow, title, places, detail, freeUntil].filter(Boolean).join(", ");
   return (
-    <View style={styles.hero} testID="bookings-next-class">
-      {/* Redesign C05 (kit heroBig): the class drawing top right, out of the text's way. */}
+    // Audit CD-15 (C05k): without a link at its foot the card closes with 16.
+    <View style={[styles.hero, action === null && styles.heroBare]} testID="bookings-next-class">
+      {/* Redesign C05 (kit heroBig): the side stretch top right, out of the text's
+          way, whatever the class (audit CD-16). */}
       <Image
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
         resizeMode="contain"
-        source={classFigureWhite(item.classTypeName)}
+        source={illustrations.sideWhite}
         style={styles.figure}
+        testID="bookings-next-class-figure"
       />
       <View accessibilityLabel={label} accessible style={styles.content}>
         <View style={styles.top}>
@@ -63,9 +69,9 @@ export function NextBookingHero({
             <Text variant="pastilla">{eyebrow}</Text>
           </View>
           {places === undefined ? null : (
-            <Text tone="onDark" variant="pastilla">
+            <StatePill testID="bookings-next-places" tone="white">
               {places}
-            </Text>
+            </StatePill>
           )}
         </View>
         <Text style={styles.hour} tone="onDark" variant="hora-grande">
@@ -133,6 +139,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xlSm,
     paddingTop: spacing.lg,
   },
+  heroBare: { paddingBottom: spacing.lg },
   hour: { marginTop: spacing.smd },
   line: { alignItems: "center", flexDirection: "row", gap: spacing.smd },
   lineText: { flexShrink: 1 },

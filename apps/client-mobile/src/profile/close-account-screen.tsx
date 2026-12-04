@@ -7,16 +7,15 @@ import {
 } from "@pilates/api-contracts";
 import {
   colors,
+  FailureBox,
   footerEdges,
   FooterPanel,
   footerScreen,
   FormField,
   FormScrollView,
   Glyph,
-  LoadingState,
   PrimaryButton,
   QueryFailure,
-  radii,
   rosa,
   Screen,
   ScreenTopBar,
@@ -36,6 +35,7 @@ import { StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
 import { describeAccountClosure } from "./close-account-consequences";
+import { CloseAccountLoading } from "./profile-loading";
 import { PromotionsConsent } from "./promotions-consent";
 
 export const closedAccountNotice = "Cerramos tu cuenta. Gracias por entrenar con nosotras.";
@@ -84,7 +84,7 @@ export function CloseAccountScreen() {
     return (
       <Screen style={styles.screen}>
         {header}
-        <LoadingState label="Cargando" />
+        <CloseAccountLoading />
       </Screen>
     );
   }
@@ -120,8 +120,10 @@ export function CloseAccountScreen() {
         {header}
         <StateScreen
           icon="hourglass"
+          layout="result"
           note="Podrás cerrar tu cuenta cuando el estudio confirme o rechace tu transferencia."
           primaryAction={{ label: "Volver al perfil", onPress: () => navigation.goBack() }}
+          testID="close-account-pending"
           title="Tienes un pago en revisión"
         />
       </Screen>
@@ -162,9 +164,11 @@ export function CloseAccountScreen() {
   const actions = (
     <>
       {failed ? (
-        <View accessibilityRole="alert" style={styles.failure}>
-          <Text variant="cuerpo">No pudimos cerrar tu cuenta. Inténtalo de nuevo.</Text>
-        </View>
+        // C24e: the shared failure box, its alert before the sentence.
+        <FailureBox
+          message="No pudimos cerrar tu cuenta. Inténtalo de nuevo."
+          testID="close-account-failure"
+        />
       ) : null}
       {/* FIX-089: destructive is the secondary look, confirmed by the
           password, and the off button says why. */}
@@ -262,15 +266,6 @@ const styles = StyleSheet.create({
     width: 32,
   },
   divided: { borderTopColor: colors.hairline, borderTopWidth: 1 },
-  // C25e's way: the failure on 50 with a 1.5 pt 400 rule, above the button.
-  failure: {
-    backgroundColor: colors.errorTint,
-    borderColor: colors.borderStrong,
-    borderRadius: radii.inset,
-    borderWidth: 1.5,
-    paddingHorizontal: spacing.mdLg,
-    paddingVertical: spacing.md,
-  },
   line: {
     alignItems: "flex-start",
     flexDirection: "row",

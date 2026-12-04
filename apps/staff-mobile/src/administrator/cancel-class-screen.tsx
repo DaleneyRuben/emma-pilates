@@ -11,6 +11,7 @@ import {
   DetailPanel,
   formatTimeRange,
   hasStarted,
+  illustrations,
   ListDetail,
   LoadingState,
   OtherDateSheet,
@@ -99,9 +100,11 @@ export function CancelClassScreen() {
       (session.cancellation ?? null) === null &&
       !hasStarted(session.startsAt, loadedNow),
   );
+  // E-D12aT: the list stretches with its hero until a class is chosen.
   const panel = useListDetail(
     cancellable.map((session) => session.id),
     `${selectedBranchId}|${selectedDate}|${classTypeId}`,
+    { autoPick: false },
   );
   // A cancelled class leaves the list before «Clase cancelada» shows: keep it.
   const [lastChosen, setLastChosen] = useState<(typeof cancellable)[number] | null>(null);
@@ -145,13 +148,13 @@ export function CancelClassScreen() {
   const pickedLater = later.includes(selectedDate);
   const isToday = selectedDate === today;
   const day = splitNextClass(visible, isToday, now);
-  // Beside the panel every class is a row, the chosen one filled (as Mi agenda, I01T).
-  const next = split ? undefined : day.next;
-  const rest = split ? visible : day.rest;
+  // E-D14T (audit SC-14): beside the panel the «Próxima» hero stays (tapping it
+  // chooses it); the other classes are rows, the chosen one filled.
+  const { next, rest } = day;
   const branchNameOf = (session: (typeof visible)[number]) =>
     allBranches ? session.branchName : branch.name;
   const openSession = (session: (typeof visible)[number]) =>
-    split
+    tablet
       ? panel.choose(session.id)
       : navigation.navigate("CancelSession", {
           session: { ...session, branchName: branchNameOf(session) },
@@ -177,6 +180,7 @@ export function CancelClassScreen() {
           dates={strip}
           onSelect={setSelectedDate}
           selected={selectedDate}
+          tall
           testIDPrefix="cancel-class-day"
           today={today}
           trailing={
@@ -185,6 +189,7 @@ export function CancelClassScreen() {
               label={pickedLater ? (dayHeading(selectedDate).split(" ")[1] ?? "Otra") : "Otra"}
               onPress={() => setChoosingDate(true)}
               selected={pickedLater}
+              tall
               testID="cancel-class-other"
             />
           }
@@ -208,7 +213,9 @@ export function CancelClassScreen() {
       ) : visible.length === 0 ? (
         typeName === undefined ? (
           <StateScreen
+            figureSize={104}
             icon="calendar"
+            illustration={illustrations.side}
             layout="inList"
             note="Elige otro día o una fecha más adelante."
             textAction={{ label: "Elegir otra fecha", onPress: () => setChoosingDate(true) }}
@@ -222,7 +229,9 @@ export function CancelClassScreen() {
           />
         ) : (
           <StateScreen
+            figureSize={104}
             icon="calendar"
+            illustration={illustrations.side}
             layout="inList"
             note="Prueba otro día o mira todas las clases de este día."
             primaryAction={{
@@ -240,9 +249,12 @@ export function CancelClassScreen() {
               classType={next.classTypeName}
               accessibilityLabel={`${next.classTypeName} ${formatTimeRange(next.startsAt, next.endsAt)}${allBranches ? ` · ${branchNameOf(next)}` : ""}`}
               detail={`${branchNameOf(next)} · ${next.trainerName}`}
+              detailIcon="pin"
               now={now}
               onPress={() => openSession(next)}
               places={placesLabel(next.bookedCount, next.capacity)}
+              placesChevron
+              selected={split && next.id === panel.chosenId}
               startsAt={next.startsAt}
               testID={`cancel-class-card-${next.id}`}
               title={`${startTime(next.startsAt, next.endsAt)} · ${next.classTypeName}`}

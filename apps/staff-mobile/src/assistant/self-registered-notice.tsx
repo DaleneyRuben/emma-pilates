@@ -2,6 +2,7 @@ import {
   colors,
   Glyph,
   InlineError,
+  OutlinedButton,
   PrimaryButton,
   spacing,
   surfaces,
@@ -91,16 +92,28 @@ export function SelfRegisteredNotice({
         <WaitNotice
           {...resendLimitNotice(accountLimited)}
           remainingSeconds={waitSeconds}
-          surface={surface}
+          // E-C07c: the aviso always sits inside a white card, S05's or S06's.
+          surface="card"
         />
       ) : null}
-      <PrimaryButton
-        busy={sending}
-        disabled={waitSeconds > 0}
-        label="Enviar enlace de verificación"
-        onPress={() => void send()}
-        size={surface === "card" ? "compact" : "regular"}
-      />
+      {/* E-C12a: inside the pending card the offer is a 44 pt outline, as
+          «Registrar pago» below is the screen's solid action; S05 keeps it solid. */}
+      {surface === "card" ? (
+        <OutlinedButton
+          busy={sending}
+          disabled={waitSeconds > 0}
+          label="Enviar enlace de verificación"
+          onPress={() => void send()}
+          size="compact"
+        />
+      ) : (
+        <PrimaryButton
+          busy={sending}
+          disabled={waitSeconds > 0}
+          label="Enviar enlace de verificación"
+          onPress={() => void send()}
+        />
+      )}
       {onOpen ? <TextButton label="Ver clienta" onPress={onOpen} /> : null}
     </View>
   );

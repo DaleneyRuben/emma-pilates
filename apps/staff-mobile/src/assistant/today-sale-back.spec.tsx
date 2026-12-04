@@ -73,7 +73,11 @@ describe("A sale started from Hoy", () => {
     await fireEvent.press(
       await screen.findByRole("button", { name: "Confirmar Bs 560 en efectivo" }),
     );
-    await fireEvent.press(await screen.findByRole("button", { name: "Volver a Clientas" }));
+    // The button names the same place as the back link above it.
+    const back = await screen.findByTestId("cash-back-to-client");
+    expect(screen.getAllByText("Volver a Hoy").length).toBeGreaterThan(0);
+    expect(screen.queryByText("Volver a Clientas")).toBeNull();
+    await fireEvent.press(back);
 
     await waitFor(() => expect(screen.getByLabelText("Hoy en Centro")).toBeOnTheScreen());
     expect(screen.queryByLabelText("Buscar clienta")).toBeNull();

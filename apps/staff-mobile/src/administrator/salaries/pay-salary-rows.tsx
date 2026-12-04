@@ -36,32 +36,46 @@ export function ChangeRow({
 /**
  * E-D32's «QR de cobro · Ver»: a label, a quiet value at the end with an
  * optional icon («✓ Adjunto»), and the chevron when it opens something.
+ * `selected` is the row whose detail stands beside it on a tablet (D35T,
+ * rule 32): filled rosa profundo with white words, no chevron.
  */
 export function ValueLinkRow({
   icon,
   label,
   onPress,
+  selected = false,
   testID,
   value,
 }: {
   icon?: GlyphName;
   label: string;
   onPress?: () => void;
+  selected?: boolean;
   testID?: string;
   value: string;
 }) {
+  const tone = selected ? "onDark" : "ink";
   const content = (
     <>
-      <Text style={styles.body} variant="titulo-fila">
+      <Text style={styles.body} tone={tone} variant="titulo-fila">
         {label}
       </Text>
       <View style={styles.value}>
         {icon === undefined ? null : (
-          <Glyph color={colors.text} name={icon} size={16} strokeWidth={1.7} />
+          <Glyph
+            color={selected ? colors.white : colors.text}
+            name={icon}
+            size={16}
+            strokeWidth={1.7}
+          />
         )}
-        <Text variant="compacto">{value}</Text>
+        <Text tone={tone} variant="compacto">
+          {value}
+        </Text>
       </View>
-      {onPress === undefined ? null : <Chevron size={16} strokeWidth={1.5} tone="quiet" />}
+      {onPress === undefined || selected ? null : (
+        <Chevron size={16} strokeWidth={1.5} tone="quiet" />
+      )}
     </>
   );
   if (onPress === undefined) {
@@ -75,8 +89,9 @@ export function ValueLinkRow({
     <Pressable
       accessibilityLabel={`${label}, ${value}`}
       accessibilityRole="button"
+      accessibilityState={selected ? { selected } : undefined}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.row, selected && styles.selected, pressed && styles.pressed]}
       testID={testID}
     >
       {content}
@@ -102,5 +117,6 @@ const styles = StyleSheet.create({
     minHeight: 52,
     paddingHorizontal: spacing.lg,
   },
+  selected: { backgroundColor: colors.primary },
   value: { alignItems: "center", flexDirection: "row", gap: spacing.smd },
 });

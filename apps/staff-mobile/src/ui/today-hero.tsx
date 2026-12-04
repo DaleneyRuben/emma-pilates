@@ -1,4 +1,4 @@
-import { classFigureWhite, NextClassHero } from "@pilates/mobile-core";
+import { classFigureWhite, NextClassHero, type GlyphName } from "@pilates/mobile-core";
 import { View } from "react-native";
 
 import { nextClassEyebrow } from "../trainer/next-class";
@@ -12,9 +12,12 @@ export function TodayHero({
   attendees,
   classType,
   detail,
+  detailIcon = "person",
   now,
   onPress,
   places,
+  placesChevron = false,
+  selected = false,
   startsAt,
   testID,
   title,
@@ -25,9 +28,15 @@ export function TodayHero({
   /** Redesign E-S01 (the front desk's Hoy): the class's name for its white drawing; with it the card also takes the white places label and the person icon. */
   classType?: string;
   detail?: string;
+  /** With a class type, the glyph before the detail: the person on Hoy (E-S01), the pin where the detail is the branch (E-R01). */
+  detailIcon?: GlyphName;
   now: Date;
   onPress?: () => void;
   places?: string;
+  /** E-D12a: a white chevron after the places label of a hero that opens. */
+  placesChevron?: boolean;
+  /** Beside a panel: this class is the one open there. */
+  selected?: boolean;
   startsAt: string;
   testID: string;
   title: string;
@@ -41,12 +50,14 @@ export function TodayHero({
         }
         attendees={attendees}
         detail={detail}
-        detailIcon={classType === undefined ? undefined : "person"}
+        detailIcon={classType === undefined ? undefined : detailIcon}
         eyebrow={eyebrow}
         figure={classType === undefined ? undefined : classFigureWhite(classType)}
         onPress={onPress}
         places={places}
+        placesChevron={placesChevron}
         placesPill={classType !== undefined}
+        selected={selected}
         testID={testID}
         title={title}
       />

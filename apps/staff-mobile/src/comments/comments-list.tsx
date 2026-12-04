@@ -5,6 +5,7 @@ import {
   Glyph,
   PersonAvatar,
   radii,
+  SmallButton,
   spacing,
   surfaces,
   Text,
@@ -38,7 +39,7 @@ function CommentRow({
       style={({ pressed }) => [styles.row, selected && styles.selected, pressed && styles.pressed]}
     >
       {/* Board E-F18 (audit E25): her initials on a filled rosa 600 disc. */}
-      <PersonAvatar name={comment.senderName} onEmphasis={selected} photoUri={null} size={36} />
+      <PersonAvatar name={comment.senderName} onEmphasis={selected} photoUri={null} size={40} />
       <View style={styles.rowBody}>
         <View style={styles.rowHead}>
           <Text style={styles.name} tone={tone} variant="titulo-fila">
@@ -94,17 +95,18 @@ export function CommentsList({
 
 /** E-F18 «Filtrar» after its tag, with the count of filters on once there are any. */
 export function FilterButton({ count, onPress }: { count: number; onPress: () => void }) {
-  const label = count === 0 ? "Filtrar" : `Filtrar · ${count}`;
-  const on = count > 0;
+  // Audit SE-20 (E-F18): off, the kit's small outline button; filled once on.
+  if (count === 0) return <SmallButton icon="tag" label="Filtrar" onPress={onPress} />;
+  const label = `Filtrar · ${count}`;
   return (
     <Pressable
       accessibilityLabel={label}
       accessibilityRole="button"
       onPress={onPress}
-      style={[styles.filter, on && styles.filterOn]}
+      style={({ pressed }) => [styles.filterOn, pressed && styles.pressed]}
     >
-      <Glyph color={on ? colors.white : colors.text} name="tag" size={16} strokeWidth={1.7} />
-      <Text tone={on ? "onDark" : "ink"} variant="boton-chico">
+      <Glyph color={colors.white} name="tag" size={16} strokeWidth={1.7} />
+      <Text tone="onDark" variant="boton-chico">
         {label}
       </Text>
     </Pressable>
@@ -113,18 +115,19 @@ export function FilterButton({ count, onPress }: { count: number; onPress: () =>
 
 const styles = StyleSheet.create({
   card: { ...surfaces.card, overflow: "hidden" },
-  filter: {
+  filterOn: {
     alignItems: "center",
+    alignSelf: "flex-start",
+    backgroundColor: colors.primary,
     borderColor: colors.primary,
     borderRadius: radii.pill,
-    borderWidth: 1.5,
+    borderWidth: 1,
     flexDirection: "row",
     gap: spacing.smd,
     justifyContent: "center",
-    minHeight: 36,
+    minHeight: 44,
     paddingHorizontal: spacing.mdLg,
   },
-  filterOn: { backgroundColor: colors.primary },
   // Board E-F18 (audit E25): the dividers keep the row's 16 pt inset.
   hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.lg },
   name: { flex: 1 },

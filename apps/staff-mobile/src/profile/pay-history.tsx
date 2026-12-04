@@ -66,7 +66,7 @@ export function PayHistory({
                 {statusLine(status)}
               </Text>
             </View>
-            <Text tone={ink} variant="cifra">
+            <Text tone={ink} variant="titulo-lista">
               {amount}
             </Text>
             {selected ? null : <Chevron size={16} strokeWidth={1.5} tone="muted" />}

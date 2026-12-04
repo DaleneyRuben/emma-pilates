@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { formatListDate } from "@pilates/api-contracts";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
-import { Linking } from "react-native";
+import { Dimensions, Linking } from "react-native";
 
 import { jsonResponse, routeFetcher } from "../test-support";
 import { entry, inDays, openApp, page, routes } from "./nutritionist-test-support";
@@ -63,11 +63,14 @@ describe("Nutritionist agenda: next appointment", () => {
 
     await screen.findByTestId("next-appointment");
     expect(screen.getByText("Después")).toBeOnTheScreen();
+    // Audit SF-12 (E-N01): another day's date leads the time column.
+    expect(screen.getByText(`${formatListDate(inDays(3))} · 11:15`)).toBeOnTheScreen();
+    expect(screen.getByText("Seguimiento · Pagada")).toBeOnTheScreen();
+    expect(screen.getByText(`${formatListDate(inDays(4))} · 10:30`)).toBeOnTheScreen();
+    expect(screen.getByText("Primera evaluación")).toBeOnTheScreen();
     expect(
-      screen.getByText(`${formatListDate(inDays(3))} · Seguimiento · Pagada`),
+      screen.getByLabelText(`${formatListDate(inDays(3))} · 11:15 Lucía Justiniano`),
     ).toBeOnTheScreen();
-    expect(screen.getByText(`${formatListDate(inDays(4))} · Primera evaluación`)).toBeOnTheScreen();
-    expect(screen.getByLabelText("11:15 Lucía Justiniano")).toBeOnTheScreen();
     expect(screen.getByTestId("cancel-evaluation-evaluation-2")).toBeOnTheScreen();
     expect(screen.getByTestId("cancel-evaluation-evaluation-3")).toBeOnTheScreen();
   });
@@ -107,5 +110,20 @@ describe("Nutritionist agenda: next appointment", () => {
 
     expect(await screen.findByText("Evaluación cancelada")).toBeOnTheScreen();
     await waitFor(() => expect(screen.getByText("No tienes evaluaciones")).toBeOnTheScreen());
+  });
+
+  // N01T: on a tablet the empty agenda keeps the 560 pt centred column.
+  it("centres the empty agenda in its 560 pt column on a tablet", async () => {
+    const dimensions = jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 834, height: 1194, scale: 2, fontScale: 1 });
+    const screen = await openApp(agendaOf([]));
+
+    await waitFor(() => expect(screen.getByText("No tienes evaluaciones")).toBeOnTheScreen());
+    expect(screen.getByTestId("agenda-empty-column")).toHaveStyle({
+      alignSelf: "center",
+      maxWidth: 560,
+    });
+    dimensions.mockRestore();
   });
 });

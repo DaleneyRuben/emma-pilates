@@ -2,6 +2,7 @@ import { cleanup, render, waitFor } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
+import { LockedShortcutRow } from "./home-shortcuts";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
 
 jest.setTimeout(20_000);
@@ -118,6 +119,9 @@ describe("Client Home shortcut tiles", () => {
     expect(screen.queryByText("Necesitas un plan activo")).toBeNull();
     expect(screen.queryByTestId("shortcut-lock", hidden)).toBeNull();
     expect(screen.getAllByTestId("shortcut-row-chevron", hidden)).toHaveLength(2);
+    // Audit CB-16 (C02b fila): gap 10, padding 10/12, min-height 48, a 16 pt chevron.
+    expect(row).toHaveStyle({ gap: 10, minHeight: 48, paddingHorizontal: 12, paddingVertical: 10 });
+    expect(screen.getAllByTestId("shortcut-row-chevron", hidden)[0]).toHaveProp("width", 16);
     expect(screen.getByText("Agenda tu cita")).toBeOnTheScreen();
     // Walkthrough n.º 22 (C02b): only a paid plan can give a free class.
     expect(screen.queryByRole("button", { name: "Invita a una amiga" })).toBeNull();
@@ -146,5 +150,21 @@ describe("Client Home shortcut tiles", () => {
       .getAllByTestId(/^(home-guest-pass-card|promotions-carousel)$/)
       .map((node) => node.props.testID as string);
     expect(order).toEqual(["home-guest-pass-card", "promotions-carousel"]);
+  });
+});
+
+// Audit CB-16 (C02c): the locked row has the same compact padding and an 18 pt padlock.
+describe("LockedShortcutRow", () => {
+  it("draws the compact fila with an 18 pt lock", async () => {
+    const screen = await render(
+      <LockedShortcutRow label="Reservar una clase" note="En revisión" />,
+    );
+    expect(screen.getByRole("button", { name: "Reservar una clase" })).toHaveStyle({
+      gap: 10,
+      minHeight: 48,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+    });
+    expect(screen.getByTestId("shortcut-lock", hidden)).toHaveProp("width", 18);
   });
 });

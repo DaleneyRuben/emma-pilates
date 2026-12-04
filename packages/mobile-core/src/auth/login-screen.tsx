@@ -1,11 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
-import { Image, StyleSheet, useWindowDimensions, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { useContext, useEffect, useEffectEvent, useRef, useState } from "react";
 import { z } from "zod";
 
-import logo from "../../assets/emma-logo.png";
+import { BrandLogoImage } from "./brand-logo-image";
 import { TeamAccessBadge } from "./auth-layout";
 import { UnconfirmedEmailCard } from "./unconfirmed-email-card";
 import { useOptionalMobileIdentity } from "./identity-provider";
@@ -17,7 +17,7 @@ import { FormField } from "../ui/form-field";
 import { Glyph } from "../ui/glyph";
 import { PrimaryButton } from "../ui/primary-button";
 import { Screen } from "../ui/screen";
-import { tabletPageMargin, useWideScreen } from "../ui/tablet-layout";
+import { tabletPageMargin, useIsTablet, useWideScreen } from "../ui/tablet-layout";
 import { TextButton } from "../ui/text-button";
 import { Text } from "../ui/text";
 import { colors, radii, shadows, spacing } from "../ui/tokens";
@@ -27,9 +27,8 @@ const loginSchema = z.object({
   password: z.string().min(1, "Escribe tu contraseña."),
 });
 
-// The logo is 1312 × 565 (the owner's file, background removed), as in LoadingState.
-const logoAspect = 565 / 1312;
-const logoMaxWidth = 380;
+/** C01, E-A01: 250 pt on a phone; E-A14T 340 pt for the team's tablet, 01T 380 pt for the client's. */
+const logoWidths = { phone: 250, teamTablet: 340, clientTablet: 380 } as const;
 
 export type LoginValues = z.infer<typeof loginSchema>;
 
@@ -108,12 +107,16 @@ export function LoginScreen({
   useEffect(() => {
     promptOnce();
   }, []);
-  const { width } = useWindowDimensions();
   // Follow-up 289 (`01T`): the tablet sheet pads 32 pt over and 40 pt beside its form.
   const wide = useWideScreen();
   // The sheet reaches the bottom edge and keeps the home indicator clear itself.
   const bottomInset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
-  const logoWidth = Math.min(Math.round(width * 0.7), logoMaxWidth);
+  const tablet = useIsTablet();
+  const logoWidth = !tablet
+    ? logoWidths.phone
+    : teamAccess
+      ? logoWidths.teamTablet
+      : logoWidths.clientTablet;
   const [retryAfterSeconds, startRetryWait] = useCountdown();
   const {
     control,
@@ -159,14 +162,7 @@ export function LoginScreen({
         {/* Follow-up 288 A, redesign C01h: the logo on the ground fills the top,
             and the form sits in a white sheet anchored to the bottom edge. */}
         <View style={styles.hero} testID="login-hero">
-          <Image
-            accessibilityLabel="Emma Pilates Studio"
-            accessibilityRole="image"
-            accessible
-            resizeMode="contain"
-            source={logo}
-            style={{ height: Math.round(logoWidth * logoAspect), width: logoWidth }}
-          />
+          <BrandLogoImage width={logoWidth} />
           {teamAccess ? <TeamAccessBadge /> : null}
         </View>
         {autoPrompting ? null : (
@@ -179,9 +175,9 @@ export function LoginScreen({
             testID="login-sheet"
           >
             {notice === null ? null : (
-              <View accessibilityRole="summary" style={styles.notice}>
-                <Glyph color={colors.onEmphasis} name="check" size={20} strokeWidth={1.8} />
-                <Text style={styles.noticeText} tone="onDark" variant="cuerpo">
+              <View accessibilityRole="summary" style={styles.notice} testID="login-notice">
+                <Glyph color={colors.text} name="check" size={18} strokeWidth={1.7} />
+                <Text style={styles.noticeText} variant="cuerpo">
                   {notice}
                 </Text>
               </View>
@@ -193,12 +189,13 @@ export function LoginScreen({
                   rejected === unconfirmedEmail.trim().toLowerCase() ? (
                   <UnconfirmedEmailCard email={unconfirmedEmail} onResend={onResendConfirmation} />
                 ) : (
-                  <FormAlert>El correo o la contraseña no son correctos.</FormAlert>
+                  <FormAlert surface="sheet">El correo o la contraseña no son correctos.</FormAlert>
                 )}
                 {retryAfterSeconds > 0 ? (
                   <WaitNotice
                     message="Demasiados intentos. Intenta de nuevo en un momento."
                     remainingSeconds={retryAfterSeconds}
+                    surface="sheet"
                     waitLabel="Podrás intentarlo en"
                   />
                 ) : null}
@@ -292,15 +289,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.xl,
   },
-  // C01n: the closing message is the screen's one 600 block, said in white.
+  // C01n, C01c2: the soft aviso on the white sheet, an ink check and ink words.
   notice: {
     alignItems: "center",
-    backgroundColor: colors.emphasis,
-    borderRadius: radii.button,
+    backgroundColor: colors.surface,
+    borderColor: colors.borderSoft,
+    borderRadius: radii.cell,
+    borderWidth: 1,
     flexDirection: "row",
     gap: spacing.smLg,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.mdLg,
+    paddingHorizontal: spacing.mdLg,
+    paddingVertical: spacing.md,
   },
   noticeText: { flex: 1 },
   beforeSubmit: { height: 2 },

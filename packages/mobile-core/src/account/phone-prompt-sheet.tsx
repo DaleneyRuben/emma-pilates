@@ -1,9 +1,9 @@
 import { KeyboardAvoidingView, Modal, StyleSheet, View } from "react-native";
 
-import { Glyph } from "../ui/glyph";
 import { PhoneField, type PhoneValue } from "../ui/phone-field";
 import { PrimaryButton } from "../ui/primary-button";
 import { InlineError } from "../ui/inline-error";
+import { SheetGrabber, SheetLeadDisc } from "../ui/sheet-pieces";
 import { SheetTitle } from "../ui/sheet-title";
 import { Text } from "../ui/text";
 import { TextButton } from "../ui/text-button";
@@ -46,10 +46,8 @@ export function PhonePromptSheet({
         style={styles.backdrop}
       >
         <View style={styles.sheet} testID="phone-prompt-sheet">
-          <View style={styles.handle} />
-          <View style={styles.disc}>
-            <Glyph color={colors.primary} name="phone" size={24} strokeWidth={1.5} />
-          </View>
+          <SheetGrabber />
+          <SheetLeadDisc icon="phone" testID="phone-prompt-disc" />
           <SheetTitle>{missing ? "Agrega tu celular" : "Revisa tu celular"}</SheetTitle>
           <Text variant="cuerpo">
             {missing ? reason : `El número que tenemos no es un celular válido. ${reason}`}
@@ -61,7 +59,7 @@ export function PhonePromptSheet({
             value={value}
           />
           {failed ? (
-            <InlineError>No pudimos guardar tu celular. Inténtalo de nuevo.</InlineError>
+            <InlineError field>No pudimos guardar tu celular. Inténtalo de nuevo.</InlineError>
           ) : null}
           <PrimaryButton busy={busy} label="Guardar" onPress={onSave} testID="phone-prompt-save" />
           <TextButton label="Ahora no" onPress={onLater} testID="phone-prompt-later" />
@@ -73,31 +71,17 @@ export function PhonePromptSheet({
 
 const styles = StyleSheet.create({
   backdrop: { backgroundColor: colors.scrim, flex: 1, justifyContent: "flex-end" },
-  disc: {
-    alignItems: "center",
-    borderRadius: radii.pill,
-    height: 52,
-    justifyContent: "center",
-    width: 52,
-  },
-  handle: {
-    alignSelf: "center",
-    backgroundColor: colors.hairline,
-    borderRadius: radii.pill,
-    height: 5,
-    width: 36,
-  },
   sheet: {
     alignSelf: "center",
     // White, never 100: small text sits on it (follow-up 285, audit d1).
     backgroundColor: colors.card,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    gap: spacing.lg,
+    borderTopLeftRadius: radii.band,
+    borderTopRightRadius: radii.band,
+    gap: spacing.md,
     maxWidth: 560,
-    paddingBottom: spacing.xxl,
+    paddingBottom: spacing.xxl + spacing.xxs,
     paddingHorizontal: spacing.xlSm,
-    paddingTop: spacing.md,
+    paddingTop: spacing.smLg,
     width: "100%",
   },
 });

@@ -114,6 +114,8 @@ describe("Client overview cash action", () => {
 
     await waitFor(() => expect(screen.getByText(note)).toBeOnTheScreen());
     expect(screen.queryByRole("button", { name: "Registrar pago" })).toBeNull();
+    // Audit SB-15 (E-C09): a rosa 400 line sets the next plan apart.
+    expect(screen.getByTestId("client-plan-next-rule")).toHaveStyle({ backgroundColor: "#CDA697" });
   });
 
   it("keeps it enabled without the note once the Plan has expired", async () => {

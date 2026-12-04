@@ -9,6 +9,7 @@ import {
   colors,
   DetailPanel,
   EmptyState,
+  illustrations,
   ListDetail,
   LoadingState,
   QueryFailure,
@@ -153,8 +154,10 @@ export function EquipmentFaultsScreen({
         status === "open" ? (
           <EmptyState
             icon="check"
+            illustration={illustrations.side}
             message={`Todo el equipo de ${branch.name} se puede usar. Si una instructora reporta una falla, te avisamos y aparece aquí.`}
             title="No hay fallas abiertas"
+            variant="card"
           />
         ) : null
       ) : (

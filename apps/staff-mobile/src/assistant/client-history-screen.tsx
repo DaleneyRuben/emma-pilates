@@ -2,6 +2,7 @@ import { useListAssistantClientHistory } from "@pilates/api-contracts";
 import {
   ClassHistoryList,
   EmptyState,
+  illustrations,
   LoadingState,
   QueryFailure,
   Screen,
@@ -53,6 +54,7 @@ export function ClientHistoryScreen({ route }: { route: { params: ClientContext 
       {entries.length === 0 ? (
         <EmptyState
           icon="clock"
+          illustration={illustrations.cobra}
           message="Aquí verás las clases a las que asistió."
           title="Todavía no tomó clases"
           variant="plain"

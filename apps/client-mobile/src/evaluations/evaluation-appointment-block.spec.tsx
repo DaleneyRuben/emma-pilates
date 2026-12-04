@@ -71,7 +71,7 @@ describe("Evaluation appointment block", () => {
     const block = await screen.findByTestId("next-evaluation");
     expect(block).toHaveStyle({ backgroundColor: "#93615D" });
     expect(within(block).getByText("Tu cita · en 4 días")).toBeOnTheScreen();
-    expect(within(block).getByText(/^[A-ZÁÉ][a-zé]{2} \d+ [a-z]{3} · 09:45$/)).toBeOnTheScreen();
+    expect(within(block).getByText("09:45")).toBeOnTheScreen();
     expect(within(block).getByText("GR")).toBeOnTheScreen();
     expect(within(block).getByText("Gabriela Rojas · Centro · 45 min")).toBeOnTheScreen();
     expect(
@@ -89,13 +89,20 @@ describe("Evaluation appointment block", () => {
     expect(await screen.findByText("Tu cita · mañana")).toBeOnTheScreen();
   });
 
-  it("offers the next three slots in Crema boxes, each opening Confirma tu cita", async () => {
+  it("offers the next three slots in white boxes, each opening Confirma tu cita", async () => {
     const screen = await open([included(4)]);
 
     expect(await screen.findByText("¿Otra evaluación?")).toBeOnTheScreen();
     expect(screen.getByText("Próximos horarios con Gabriela · Gratis")).toBeOnTheScreen();
     const first = screen.getByRole("button", { name: /^Turno .+ 09:00$/ });
-    expect(first).toHaveStyle({ backgroundColor: "#FEF6F2", borderColor: "#CDA697" });
+    // C15 (audit CF-13): white boxes with the Arcilla outline, 56 high.
+    expect(first).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#CDA697",
+      minHeight: 56,
+      paddingHorizontal: 4,
+      paddingVertical: 6,
+    });
     expect(screen.getByRole("button", { name: /^Turno .+ 09:45$/ })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: /^Turno .+ 15:00$/ })).toBeOnTheScreen();
     // The full calendar waits behind Ver más días.

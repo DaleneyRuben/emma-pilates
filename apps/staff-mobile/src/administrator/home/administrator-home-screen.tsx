@@ -158,7 +158,7 @@ export function AdministratorHomeScreen({
                 <Text tone="onDark" variant="cifra-grande">
                   {formatMoney(total)}
                 </Text>
-                <Text tone="onDark" variant="destacado">
+                <Text tone="onDark" variant="compacto-600">
                   en total
                 </Text>
               </View>
@@ -196,7 +196,6 @@ export function AdministratorHomeScreen({
             figure={String(faultCount)}
             icon="tool"
             label="Fallas de equipos"
-            large
             onPress={() =>
               navigation.navigate("EquipmentFaults", faultsParams(faults?.busiestBranchId))
             }
@@ -207,7 +206,6 @@ export function AdministratorHomeScreen({
             figure={String(freezeCount)}
             icon="snowflake"
             label="Congelamientos"
-            large
             onPress={() => navigation.navigate("Freezes")}
             pill={counted(freezeCount, "Por revisar")}
             testID="pending-payments-freezes"

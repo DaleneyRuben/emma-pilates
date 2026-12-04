@@ -15,7 +15,8 @@ const hidden = { includeHiddenElements: true };
 
 // MOB-048, E-R12: the Assistant's reschedule draws each option as the class
 // row on its own white card (type bar, Lora start time), the free seats as a
-// pill instead of the chevron, and a 2px 600 ring once selected.
+// pill instead of the chevron, and filled 600 with white words once selected
+// (audit SB-04).
 describe("Assistant reschedule option card", () => {
   afterEach(async () => {
     await cleanup();
@@ -53,7 +54,7 @@ describe("Assistant reschedule option card", () => {
   it("draws the option as the class row on its own card with the seats as a pill", async () => {
     const { button, card } = await openReschedule();
 
-    expect(button).toHaveStyle({ borderColor: "transparent", borderWidth: 2 });
+    expect(button).not.toHaveStyle({ borderWidth: 2 });
     expect(card.getByTestId("class-row-time")).toHaveTextContent(/^\d\d:\d\d$/);
     expect(card.getByTestId("class-row-time")).toHaveStyle(textVariants["titulo-lista"]);
     expect(card.getByText("Reformer Pilates")).toHaveStyle({ color: "#93615D" });
@@ -65,7 +66,7 @@ describe("Assistant reschedule option card", () => {
     expect(card.queryByTestId("chevron", hidden)).toBeNull();
   });
 
-  it("marks the selected option by its 2px 600 ring", async () => {
+  it("fills the chosen option 600 with white words and a white pill", async () => {
     const { button, screen } = await openReschedule();
 
     await fireEvent.press(button);
@@ -75,9 +76,15 @@ describe("Assistant reschedule option card", () => {
         { selected: true },
       );
     });
-    expect(screen.getByRole("button", { name: /^Reformer Pilates \d/ })).toHaveStyle({
-      borderColor: "#93615D",
-      borderWidth: 2,
+    const chosen = screen.getByRole("button", { name: /^Reformer Pilates \d/ });
+    expect(chosen).not.toHaveStyle({ borderWidth: 2 });
+    const card = within(chosen);
+    expect(card.getByTestId("class-option-row")).toHaveStyle({ backgroundColor: "#93615D" });
+    expect(card.getByText("Reformer Pilates")).toHaveStyle({ color: "#FFFBFB" });
+    expect(card.getByText("Emma Vargas")).toHaveStyle({ color: "#FFFBFB" });
+    expect(card.getByTestId("exception-pill")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#FFFBFB",
     });
   });
 });

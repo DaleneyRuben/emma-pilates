@@ -5,6 +5,7 @@ import {
   formatTimeRange,
   Glyph,
   radii,
+  rosa,
   spacing,
   surfaces,
   Text,
@@ -79,7 +80,7 @@ const styles = StyleSheet.create({
   hairline: { backgroundColor: colors.hairline, height: 1 },
   radio: {
     alignItems: "center",
-    borderColor: colors.border,
+    borderColor: rosa[500],
     borderRadius: radii.pill,
     borderWidth: 1.5,
     height: 24,

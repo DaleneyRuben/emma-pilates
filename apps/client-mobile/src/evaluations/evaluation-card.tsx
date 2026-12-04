@@ -1,5 +1,5 @@
 import type { ClientEvaluationDto } from "@pilates/api-contracts";
-import { colors, spacing, surfaces, Text } from "@pilates/mobile-core";
+import { colors, spacing, StatePill, surfaces, Text } from "@pilates/mobile-core";
 import { Fragment } from "react";
 import { StyleSheet, View } from "react-native";
 
@@ -22,7 +22,9 @@ export function PastEvaluations({
             <Text style={styles.rowLabel} variant="cuerpo">
               {`${evaluationDayAndTime(evaluation.startsAt)} · ${evaluation.nutritionistName}`}
             </Text>
-            <Text variant="pastilla">{label(evaluation)}</Text>
+            <StatePill style={styles.state} testID="evaluation-past-state" tone="outline">
+              {label(evaluation)}
+            </StatePill>
           </View>
         </Fragment>
       ))}
@@ -42,4 +44,5 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.mdLg,
   },
   rowLabel: { flex: 1 },
+  state: { alignSelf: "center" },
 });

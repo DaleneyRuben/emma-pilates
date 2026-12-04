@@ -4,8 +4,6 @@ import { clearMobileQueryCache } from "@pilates/mobile-core";
 import App from "../../App";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
 
-const hidden = { includeHiddenElements: true };
-
 const session = {
   bookedCount: 0,
   branchName: "Centro",
@@ -69,7 +67,13 @@ describe("Trainer roster empty state (UX-009)", () => {
       color: "#93615D",
       fontSize: 15,
     });
-    expect(screen.getByTestId("empty-state-icon-calendar", hidden)).toHaveProp("stroke", "#93615D");
+    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
+    // Board E-I09: the empty block sits in the kit's white tarjeta.
+    expect(screen.getByText("Sin reservas").parent?.parent).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#F9E7DF",
+      borderRadius: 20,
+    });
     expect(screen.getByRole("button", { name: "Guardar asistencia" })).toHaveProp(
       "accessibilityState",
       { busy: false, disabled: true },

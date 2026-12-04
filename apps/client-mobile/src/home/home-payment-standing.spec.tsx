@@ -150,6 +150,26 @@ describe("Client Home with a payment in review or rejected", () => {
     expect(created).toHaveBeenCalledWith({ planId: payment.planId, startsOn: "2099-01-02" });
   });
 
+  it("says a failed new payment on the flat Destructivo aviso strip (C02d3)", async () => {
+    const screen = await openHome({
+      "/api/v1/payments/current": () => jsonResponse(rejectedPayment),
+      "POST /api/v1/purchase-intents": () => jsonResponse({ code: "boom", status: 500 }, 500),
+    });
+
+    await fireEvent.press(screen.getByRole("button", { name: "Subir otro comprobante" }));
+
+    const sentence = await screen.findByText(
+      "No pudimos iniciar un nuevo pago. Inténtalo de nuevo.",
+    );
+    expect(sentence).toHaveStyle({ color: "#A04640", fontSize: 14 });
+    expect(screen.getByTestId("home-payment-error")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderRadius: 14,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+    });
+  });
+
   it("opens the Plan to choose a start when that date is no longer allowed", async () => {
     const screen = await openHome({
       "/api/v1/payments/current": () =>

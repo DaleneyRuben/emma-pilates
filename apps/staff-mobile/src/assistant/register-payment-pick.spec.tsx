@@ -75,6 +75,15 @@ describe("Registrar pago, pick E3 C", () => {
     expect(inside.getByText("Bs 697")).toBeOnTheScreen();
     expect(inside.getByText("12 clases · Bs 820")).toBeOnTheScreen();
     expect(inside.getByText("Descuento · −Bs 123")).toBeOnTheScreen();
+    // Audit SG-21 (E-P02): the name line in compacto-600, the price lines in compacto.
+    expect(inside.getByText("Lucía Fernández · Paquete de 12 clases")).toHaveStyle({
+      fontFamily: "WorkSans_600SemiBold",
+      fontSize: 14,
+    });
+    expect(inside.getByText("Descuento · −Bs 123")).toHaveStyle({
+      fontFamily: "WorkSans_400Regular",
+      fontSize: 14,
+    });
   });
 
   it("offers Efectivo and QR as large options that say what happens next", async () => {

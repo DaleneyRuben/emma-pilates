@@ -9,12 +9,13 @@ function styleOf(node: { props: { style?: unknown } }) {
 }
 
 describe("shared text pieces (follow-up 285)", () => {
-  it("titles a sheet in titulo-seccion as a header", async () => {
+  // Audit CH-03: every board titles a sheet in Lora 22 (titulo-bloque).
+  it("titles a sheet in titulo-bloque as a header", async () => {
     const screen = await render(<SheetTitle>Elegir otra fecha</SheetTitle>);
 
     expect(styleOf(screen.getByRole("header", { name: "Elegir otra fecha" }))).toMatchObject({
       fontFamily: "Lora_500Medium",
-      fontSize: 24,
+      fontSize: 22,
     });
   });
 

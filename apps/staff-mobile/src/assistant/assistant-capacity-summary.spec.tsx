@@ -59,6 +59,14 @@ describe("Assistant Session detail capacity summary", () => {
     expect(summary.getByText("0")).toBeOnTheScreen();
     expect(summary.getByText("lugares libres de 12 · 2 en espera")).toBeOnTheScreen();
     expect(summary.getByText("Completa")).toBeOnTheScreen();
+    // E-R04 (audit SB-14): the white state label, 24 pt with an 8 pt radius.
+    expect(summary.getByTestId("capacity-full")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#FFFBFB",
+      borderRadius: 8,
+      minHeight: 24,
+      paddingHorizontal: 8,
+    });
     expect(
       screen.getByRole("button", { name: "Anotarla en la lista de espera" }),
     ).toBeOnTheScreen();

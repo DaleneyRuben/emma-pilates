@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { StyleSheet } from "react-native";
 
 import { ancestorBackgrounds, jsonResponse, routeFetcher } from "../test-support";
 import {
@@ -8,9 +9,12 @@ import {
   civilDateIn,
   dayName,
   day,
+  firstDay,
+  monthOfToday,
   openProfileRow,
   page,
   secondDay,
+  slot,
   upcomingEvaluation,
 } from "./evaluation-test-support";
 
@@ -104,7 +108,7 @@ describe("One Evaluación nutricional screen", () => {
     const state = within(card).getByText("Gratis · primera del trimestre · llega 10 min antes");
     expect(state).toHaveStyle({ color: "#FFFBFB" });
     expect(ancestorBackgrounds(state)[0]).toBe("#93615D");
-    expect(within(card).getByText(/ · 09:00$/)).toBeOnTheScreen();
+    expect(within(card).getByText("09:00")).toBeOnTheScreen();
     expect(screen.getByText("Puedes cancelarla hasta 3 horas antes.")).toBeOnTheScreen();
     expect(screen.getByText("¿Otra evaluación?")).toBeOnTheScreen();
 
@@ -156,8 +160,46 @@ describe("One Evaluación nutricional screen", () => {
     await fireEvent.press(await screen.findByRole("button", { name: "Sí, mover evaluación" }));
 
     expect(await screen.findByText("Evaluación reprogramada")).toBeOnTheScreen();
-    await waitFor(() => expect(within(card).getByText(/ · 15:00$/)).toBeOnTheScreen());
+    await waitFor(() => expect(within(card).getByText("15:00")).toBeOnTheScreen());
     expect(screen.queryByText("Elige el nuevo horario")).toBeNull();
+  });
+
+  // C13k4: inside «¿Otra evaluación?» the used month is plain content (gap 8),
+  // never a second card, and the last Evaluation sits on a 14 pt rosa 50 inset.
+  it("draws the used month as plain content inside «¿Otra evaluación?»", async () => {
+    const screen = await openProfileRow(
+      fetcherWith([paid()], {
+        "/api/v1/evaluation-slots": () =>
+          jsonResponse({
+            days: [
+              { date: firstDay, slots: [slot("slot-1", firstDay, "10:00", { bookable: false })] },
+            ],
+            months: [
+              {
+                month: monthOfToday(0),
+                status: "used",
+                evaluation: { id: "evaluation-paid", startsAt: nextStart.toISOString() },
+              },
+              { month: monthOfToday(1), status: "available", evaluation: null },
+            ],
+          }),
+      }),
+      "Evaluación nutricional",
+    );
+
+    const other = within(await screen.findByTestId("evaluation-other"));
+    const used = other.getByText(/^Ya usaste tu evaluación de /).parent;
+    const flat = StyleSheet.flatten(used?.props.style);
+    expect(flat).toMatchObject({ gap: 8 });
+    expect(flat).not.toHaveProperty("backgroundColor");
+    expect(other.getByText("Tu última evaluación").parent).toHaveStyle({
+      backgroundColor: "#FEF6F2",
+      borderColor: "#F9E7DF",
+      borderRadius: 14,
+      gap: 4,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+    });
   });
 
   it("leaves the reschedule with Volver", async () => {

@@ -9,7 +9,7 @@ import {
 import {
   boliviaCivilDate,
   isInsideCancellationWindow,
-  LoadingState,
+  NoticeRow,
   PrimaryButton,
   QueryFailure,
   Screen,
@@ -20,6 +20,7 @@ import {
   Text,
   usePushNotifications,
   useStudioRules,
+  useWideScreen,
 } from "@pilates/mobile-core";
 import { weekNoticeLine } from "./browse-week-notice";
 import { useNavigation } from "@react-navigation/native";
@@ -32,6 +33,7 @@ import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { usePaymentStanding } from "../payments/payment-standing";
 import { useResendReceipt } from "../payments/use-resend-receipt";
+import { SessionDetailLoading } from "./booking-loading";
 import { BookingOffFooter, bookingOffReason } from "./booking-off-footer";
 import { FooterNotice } from "./footer-notice";
 import { FrozenBookingFooter } from "./frozen-booking-footer";
@@ -84,11 +86,15 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
   // 03T: beside Reservar's list the class has no header of its own, and the
   // panel keeps its own 24 pt padding and footer.
   const inPanel = useInSessionPanel();
+  // C04 spaces the phone column's blocks 8 pt apart; 04T's panel keeps 12.
+  const wide = useWideScreen();
   // Audit (rule 1): «‹ Reservar» or «‹ Mis reservas», by where the class opened from.
   const backLabel = useBackLabel();
+  // C04: on the phone the hero stands 8 pt under the back control (6 + the
+  // scroll's 2 pt top room), as the column's other blocks do.
   const screenProps = inPanel
     ? { edges: [] as const, style: [styles.screen, styles.panelScreen] }
-    : { style: styles.screen };
+    : { style: [styles.screen, !wide && styles.screenPhone], testID: "session-detail-screen" };
 
   // Until the class is known the header says «Clase»; then C4 A's block names
   // it, so the header is only the arrow (FIX-089: never the screen before).
@@ -113,7 +119,7 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
     return (
       <Screen {...screenProps}>
         {header}
-        <LoadingState label="Cargando clase" />
+        <SessionDetailLoading />
       </Screen>
     );
   }
@@ -272,7 +278,10 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
   return (
     <Screen {...screenProps}>
       {header}
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        contentContainerStyle={[styles.content, (inPanel || wide) && styles.contentWide]}
+        testID="session-detail-scroll"
+      >
         <SessionHero detail={detail} quiet={frozenOnClassDay} />
         <SessionFacts
           // A frozen day books nothing, so there is nothing to cancel (FIX-082).
@@ -284,18 +293,20 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
           waitlistOpen={waitlistOpen}
         />
         {classesLeftLine === null ? null : (
-          <View style={styles.weekNotice} testID="session-week-notice">
-            <Text style={styles.centered} variant="titulo-fila">
-              {classesLeftLine}
-            </Text>
-          </View>
+          // C04: the kit's white aviso strip with the calendar, as on Reservar.
+          <NoticeRow
+            icon="calendar"
+            message={classesLeftLine}
+            strong
+            testID="session-week-notice"
+          />
         )}
         {detail.classType.description.length === 0 ? null : (
-          <View style={styles.aboutCard}>
+          <View style={styles.aboutCard} testID="session-about">
             <Text accessibilityRole="header" variant="titulo-fila">
               Sobre la clase
             </Text>
-            <Text variant="cuerpo">{detail.classType.description}</Text>
+            <Text variant="compacto">{detail.classType.description}</Text>
           </View>
         )}
         {/* Redesign C04 (rule 27): the action and its line end the content. */}
@@ -386,13 +397,20 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
 }
 
 const styles = StyleSheet.create({
-  aboutCard: { ...surfaces.card, gap: spacing.smd, padding: spacing.lg },
+  // Audit CC-06 (C04 sobre-la-clase): padding 10/14, gap 4.
+  aboutCard: {
+    ...surfaces.card,
+    gap: spacing.xs,
+    paddingHorizontal: spacing.mdLg,
+    paddingVertical: spacing.smLg,
+  },
   actions: { gap: spacing.sm, marginTop: spacing.xs },
   centered: { textAlign: "center" },
-  content: { gap: spacing.md, paddingBottom: spacing.lg, paddingTop: spacing.xxs },
+  content: { gap: spacing.sm, paddingBottom: spacing.lg, paddingTop: spacing.xxs },
+  contentWide: { gap: spacing.md },
   panelScreen: { gap: spacing.md, padding: spacing.xl, paddingBottom: 0 },
   screen: { gap: spacing.md, paddingBottom: 0 },
+  screenPhone: { gap: spacing.smd },
   status: { paddingVertical: spacing.sm, textAlign: "center" },
   statusTall: { paddingVertical: spacing.md },
-  weekNotice: { ...surfaces.soft, paddingHorizontal: spacing.lg, paddingVertical: spacing.mdLg },
 });

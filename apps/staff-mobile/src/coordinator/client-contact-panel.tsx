@@ -114,7 +114,7 @@ export function ClientContactPanel({
           <Text variant="cuerpo">{lastContactLine(contact)}</Text>
           {failed ? (
             <View accessibilityRole="alert">
-              <NoticeRow message="No pudimos anotar el contacto. Inténtalo de nuevo." />
+              <NoticeRow bordered message="No pudimos anotar el contacto. Inténtalo de nuevo." />
             </View>
           ) : null}
           {contact.onContactList ? (

@@ -75,7 +75,12 @@ export function EvaluationBookingSection({
   );
   const body =
     availability === null ? (
-      <QueryFailure label="No pudimos cargar los horarios de evaluación." onRetry={onRetry} />
+      // C13a3 / C13k3: in its own card, or bare inside «¿Otra evaluación?».
+      <QueryFailure
+        label="No pudimos cargar los horarios de evaluación."
+        onRetry={onRetry}
+        variant={otherOne ? "inCard" : "card"}
+      />
     ) : locked ? (
       <View style={otherOne ? styles.inCard : styles.card}>
         <Text variant="cuerpo">Necesitas un plan activo para reservar.</Text>
@@ -84,6 +89,7 @@ export function EvaluationBookingSection({
     ) : days.length === 0 ? (
       <NoSlots
         availability={availability}
+        plain={otherOne}
         showUsed={moving === null && availability.months.some((m) => m.status === "used")}
       />
     ) : quick ? (

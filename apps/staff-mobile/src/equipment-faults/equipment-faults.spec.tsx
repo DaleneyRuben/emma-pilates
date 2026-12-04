@@ -94,8 +94,30 @@ describe("Fallas de equipos for the Coordinator", () => {
         "La instructora avisó que no se puede usar. No cuenta como disponible hasta que marques resuelta la falla.",
       ),
     ).toBeOnTheScreen();
+    // Audit SF-10 (E-H07 aviso): «Fuera de servicio» on a white card ringed in rosa 400.
+    expect(screen.getByTestId("fault-out-of-service")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#CDA697",
+      borderWidth: 1,
+    });
     expect(screen.getByText("Lo que escribió")).toBeOnTheScreen();
     expect(screen.getByText("Daniela Ortiz")).toBeOnTheScreen();
+    // Audit SD-06 (E-D38 datos): each fact on its own 12/14 row, the label in
+    // compacto, the value in compacto-600, hairlines inset by 14 between them.
+    expect(screen.getByText("Reportó")).toHaveStyle({
+      fontFamily: "WorkSans_400Regular",
+      fontSize: 14,
+    });
+    expect(screen.getByText("Daniela Ortiz")).toHaveStyle({
+      fontFamily: "WorkSans_600SemiBold",
+      fontSize: 14,
+    });
+    expect(screen.getAllByTestId("fault-fact")[0]).toHaveStyle({
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+    });
+    expect(screen.getAllByTestId("fault-fact-divider")).toHaveLength(2);
+    expect(screen.getAllByTestId("fault-fact-divider")[0]).toHaveStyle({ marginHorizontal: 14 });
 
     // Redesign E-H07 (rules 1 and 27): back to the list by name; the actions end the content.
     expect(screen.getByRole("button", { name: "Volver a Fallas de equipos" })).toBeOnTheScreen();
@@ -118,6 +140,39 @@ describe("Fallas de equipos for the Coordinator", () => {
       expect(screen.getByRole("tab", { name: "Abiertas · 1" })).toBeOnTheScreen(),
     );
     expect(screen.queryByTestId("fault-issue-reformer")).toBeNull();
+  });
+
+  it("draws a failed resolve as the ruled kit aviso with ink words (E-D38b)", async () => {
+    const api = faultsApi({ "branch-centro": { open: [reformerFault], resolved: [] } });
+    const routes = withFaults(
+      routeFetcher({
+        ...assistantRoutes(),
+        "/api/v1/staff-members/current": () => jsonResponse(coordinator),
+        "/api/v1/administrator/contact-alerts": () => jsonResponse({ items: [], totalItems: 0 }),
+        [daySessions]: () => jsonResponse([session]),
+      }),
+      api,
+    );
+    const fetcher = (async (input: RequestInfo | URL, init?: RequestInit) =>
+      String(input).endsWith("/resolve")
+        ? jsonResponse({ code: "boom", status: 500 }, 500)
+        : routes(input, init)) as typeof globalThis.fetch;
+    const screen = await render(<App runtime={createStaffRuntime(fetcher, "coordinator")} />);
+    await fireEvent.press(await screen.findByTestId("tab-schedule"));
+    await fireEvent.press(await screen.findByRole("button", { name: /^Fallas de equipos/ }));
+    await fireEvent.press(await screen.findByTestId("fault-issue-reformer"));
+    await fireEvent.press(await screen.findByRole("button", { name: "Marcar resuelta" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Sí, marcar resuelta" }));
+
+    const notice = await screen.findByTestId("fault-resolve-failure");
+    expect(notice).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#E7CCBF",
+      borderWidth: 1,
+    });
+    expect(
+      within(notice).getByText("No pudimos marcar resuelta la falla. Inténtalo de nuevo."),
+    ).toHaveStyle({ color: "#93615D", fontSize: 15 });
   });
 
   it("asks about a counted type in its own words", async () => {
@@ -149,6 +204,13 @@ describe("Fallas de equipos for the Coordinator", () => {
 
     expect(screen.getByRole("tab", { name: "Abiertas · 0" })).toBeOnTheScreen();
     expect(await screen.findByText("No hay fallas abiertas")).toBeOnTheScreen();
+    // Board E-H11: the empty block sits in the kit's white tarjeta.
+    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
+    expect(screen.getByText("No hay fallas abiertas").parent?.parent).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#F9E7DF",
+      borderRadius: 20,
+    });
     expect(
       screen.getByText(
         "Todo el equipo de Centro se puede usar. Si una instructora reporta una falla, te avisamos y aparece aquí.",

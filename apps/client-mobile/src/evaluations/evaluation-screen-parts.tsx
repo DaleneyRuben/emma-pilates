@@ -1,5 +1,5 @@
 import type { ClientEvaluationDto, EvaluationAvailabilityDto } from "@pilates/api-contracts";
-import { colors, Glyph, spacing, surfaces, Text } from "@pilates/mobile-core";
+import { NoticeRow, spacing, surfaces, Text } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { clockTime, evaluationDate } from "./evaluation-format";
@@ -39,28 +39,26 @@ export function MovingBand({
   );
 }
 
-/** C13: her Plan's offer on a white card with the tag glyph. */
+/** C13 (`oferta`): her Plan's offer as the white aviso strip with the tag glyph. */
 export function OfferCard({ offer }: { offer: string }) {
   return (
-    <View style={styles.offer} testID="evaluation-offer">
-      <Glyph color={colors.text} name="tag" size={18} strokeWidth={1.5} />
-      <Text style={styles.offerText} variant="titulo-fila">
-        {offer}
-      </Text>
-    </View>
+    <NoticeRow icon="tag" message={offer} strong style={styles.offer} testID="evaluation-offer" />
   );
 }
 
 export function NoSlots({
   availability,
+  plain = false,
   showUsed,
 }: {
   availability: EvaluationAvailabilityDto;
+  /** Inside «¿Otra evaluación?», which is a card already (C13k4). */
+  plain?: boolean;
   showUsed: boolean;
 }) {
-  if (showUsed) return <UsedMonth availability={availability} />;
+  if (showUsed) return <UsedMonth availability={availability} plain={plain} />;
   return (
-    <View style={usedMonthStyles.used}>
+    <View style={plain ? usedMonthStyles.plainNoSlots : usedMonthStyles.used}>
       <Text variant="titulo-fila">No hay horarios disponibles por ahora.</Text>
       <Text variant="cuerpo">Vuelve a revisar en unos días.</Text>
     </View>
@@ -78,12 +76,9 @@ const styles = StyleSheet.create({
   },
   bandButton: { justifyContent: "center", minHeight: 44 },
   offer: {
-    ...surfaces.card,
     alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.smLg,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.mdLg,
+    minHeight: 44,
+    paddingHorizontal: spacing.smLg,
+    paddingVertical: spacing.smLg,
   },
-  offerText: { flex: 1 },
 });

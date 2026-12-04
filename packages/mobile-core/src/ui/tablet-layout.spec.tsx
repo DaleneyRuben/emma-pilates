@@ -83,6 +83,19 @@ describe("tablet layout", () => {
     expect(screen.getByTestId("tablet-columns-right")).toHaveStyle({ flex: 1 });
   });
 
+  // Audit CH-16 (18T): the columns' gap and each column's own stack gap can differ.
+  it("spaces the columns and their stacks apart on their own", async () => {
+    windowWidth(834);
+    const screen = await render(
+      <TabletColumns gap={24} left={<View />} leftWidth={300} right={<View />} stackGap={12} />,
+      { wrapper: WideScreens },
+    );
+
+    expect(screen.getByTestId("tablet-columns")).toHaveStyle({ gap: 24 });
+    expect(screen.getByTestId("tablet-columns-left")).toHaveStyle({ gap: 12 });
+    expect(screen.getByTestId("tablet-columns-right")).toHaveStyle({ gap: 12 });
+  });
+
   it("puts repeated cards two to a row, the odd one alone", async () => {
     windowWidth(834);
     const screen = await render(

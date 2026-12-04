@@ -14,6 +14,7 @@ import type { StaffPhotoVariant } from "./use-staff-photo";
 export function ClientFace({
   fetcher,
   name,
+  onEmphasis = false,
   photo,
   size,
   tone = "brand",
@@ -23,6 +24,8 @@ export function ClientFace({
   tone?: "brand" | "neutral";
   fetcher: typeof globalThis.fetch;
   name: string;
+  /** On a 600 hero the initials disc turns white (E-D09). */
+  onEmphasis?: boolean;
   photo: { imageAssetId: string } | null;
   size: number;
   variant?: StaffPhotoVariant;
@@ -36,5 +39,7 @@ export function ClientFace({
     staleTime: Infinity,
   });
   const photoUri = imageAssetId === null ? null : (query.data ?? null);
-  return <PersonAvatar name={name} photoUri={photoUri} size={size} tone={tone} />;
+  return (
+    <PersonAvatar name={name} onEmphasis={onEmphasis} photoUri={photoUri} size={size} tone={tone} />
+  );
 }

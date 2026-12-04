@@ -5,6 +5,7 @@ import {
 import {
   boliviaCivilDate,
   civilDateRange,
+  illustrations,
   ListDetail,
   LoadingState,
   PrimaryButton,
@@ -171,7 +172,10 @@ export function ScheduleScreen() {
         />
       ) : list.length === 0 ? (
         <StateScreen
+          // E-H05a: over the read-only note the drawing's disc is 104 pt.
+          figureSize={selling ? 148 : 104}
           icon="calendar"
+          illustration={illustrations.side}
           layout="inList"
           note="Elige otro día de la semana."
           title="Este día no hay clases"

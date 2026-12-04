@@ -1,5 +1,12 @@
 import type { OwnSalaryPaymentDto, PayStatementDto } from "@pilates/api-contracts";
-import { LoadingState, QueryFailure, Screen, spacing, StateScreen } from "@pilates/mobile-core";
+import {
+  illustrations,
+  LoadingState,
+  QueryFailure,
+  Screen,
+  spacing,
+  StateScreen,
+} from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import type { ReactElement, ReactNode } from "react";
 import { StyleSheet } from "react-native";
@@ -45,6 +52,7 @@ export function StatementGate({
         {header}
         <StateScreen
           icon="card"
+          illustration={illustrations.side}
           note="Puede que administración la haya vuelto a calcular."
           primaryAction={{ label: "Volver a Mis pagos", onPress: () => navigation.goBack() }}
           title="Esta liquidación ya no está"

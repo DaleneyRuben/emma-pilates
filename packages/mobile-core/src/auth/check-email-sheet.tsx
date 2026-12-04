@@ -2,6 +2,7 @@ import { Modal, Pressable, StyleSheet, View } from "react-native";
 
 import { Chevron } from "../ui/chevron";
 import { Glyph, type GlyphName } from "../ui/glyph";
+import { SheetGrabber } from "../ui/sheet-pieces";
 import { SheetTitle } from "../ui/sheet-title";
 import { Text } from "../ui/text";
 import { TextButton } from "../ui/text-button";
@@ -29,8 +30,8 @@ function OptionRow({
       onPress={onPress}
       style={({ pressed }) => [styles.option, pressed && styles.pressed]}
     >
-      <View style={styles.optionDisc}>
-        <Glyph color={colors.text} name={icon} size={18} strokeWidth={1.6} />
+      <View style={styles.optionDisc} testID="check-email-option-disc">
+        <Glyph color={colors.text} name={icon} size={20} strokeWidth={1.7} />
       </View>
       <View style={styles.optionText}>
         <Text variant="titulo-fila">{label}</Text>
@@ -71,7 +72,7 @@ export function CheckEmailSheet({
     >
       <View style={styles.backdrop}>
         <View style={styles.sheet}>
-          <View style={styles.grabber} />
+          <SheetGrabber />
           {kind === "cancel" ? (
             <>
               <SheetTitle>¿Cancelar tu registro?</SheetTitle>
@@ -94,14 +95,14 @@ export function CheckEmailSheet({
           ) : (
             <>
               <SheetTitle>Opciones</SheetTitle>
-              <View style={styles.options}>
+              <View style={styles.options} testID="check-email-options">
                 <OptionRow
                   hint="Si lo escribiste mal"
                   icon="mail"
                   label="Cambiar correo"
                   onPress={onCorrect}
                 />
-                <View style={styles.hairline} />
+                <View style={styles.hairline} testID="check-email-options-divider" />
                 <OptionRow
                   hint="Libera el correo para empezar de nuevo"
                   icon="cross"
@@ -128,35 +129,30 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   centered: { alignSelf: "center" },
-  grabber: {
-    alignSelf: "center",
-    backgroundColor: colors.band,
-    borderRadius: radii.pill,
-    height: 5,
-    width: 40,
-  },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
+  // C01o: the divider inset 12 pt from each side.
+  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.md },
   option: {
     alignItems: "center",
     flexDirection: "row",
-    gap: spacing.md,
-    minHeight: 64,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.mdLg,
+    gap: spacing.smLg,
+    minHeight: 48,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.smLg,
   },
   optionDisc: {
     alignItems: "center",
-    backgroundColor: rosa[50],
-    borderRadius: 18,
-    height: 36,
+    backgroundColor: rosa[100],
+    borderRadius: 20,
+    height: 40,
     justifyContent: "center",
-    width: 36,
+    width: 40,
   },
   optionText: { flex: 1, gap: spacing.xxs },
-  // The choices sit on white with a 1 pt 200 rule.
+  // The choices sit on white with a 1 pt 100 rule (C01o).
   options: {
+    ...shadows.card,
     backgroundColor: colors.card,
-    borderColor: colors.borderSoft,
+    borderColor: colors.hairline,
     borderRadius: radii.card,
     borderWidth: 1,
     overflow: "hidden",

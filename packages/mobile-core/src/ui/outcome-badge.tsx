@@ -5,6 +5,13 @@ import { LineIcon } from "./line-icon";
 import { colors } from "./tokens";
 
 const icons = {
+  // Audit (C26d): the alert circle.
+  alert: (
+    <>
+      <Circle cx={12} cy={12} r={8.5} />
+      <Path d="M12 7.5v5.5M12 16.2v.3" />
+    </>
+  ),
   at: (
     <>
       <Circle cx={12} cy={12} r={3.5} />

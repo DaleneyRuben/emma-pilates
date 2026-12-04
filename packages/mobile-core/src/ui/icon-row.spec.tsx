@@ -132,3 +132,17 @@ describe("IconRowGroup plain", () => {
     expect(screen.getByTestId("icon-row-hairline")).toHaveStyle({ marginLeft: 46 });
   });
 });
+
+// E-D14, E-D14T («Qué va a pasar»): each glyph in a 40 pt rosa 100 disc.
+describe("IconRow with a disc", () => {
+  it("sets its glyph in a 40 pt rosa 100 disc", async () => {
+    const screen = await render(<IconRow disc icon="bell" label="Avisamos a cada clienta" />);
+
+    expect(screen.getByTestId("icon-row-disc")).toHaveStyle({
+      backgroundColor: "#F9E7DF",
+      borderRadius: 20,
+      height: 40,
+      width: 40,
+    });
+  });
+});

@@ -77,7 +77,18 @@ describe("PhoneField", () => {
 
       await fireEvent.press(screen.getAllByRole("button", { name: "País: Bolivia, +591" })[0]);
 
-      expect(screen.getByTestId("country-sheet")).toBeOnTheScreen();
+      // Audit CI-12 (C22k): 28 pt corners, the shared grabber, a 20 pt inset.
+      expect(screen.getByTestId("country-sheet")).toHaveStyle({
+        borderTopLeftRadius: 28,
+        borderTopRightRadius: 28,
+      });
+      expect(screen.getByTestId("sheet-grabber")).toHaveStyle({
+        backgroundColor: "#DAB9AB",
+        height: 4,
+        width: 40,
+      });
+      expect(screen.getByTestId("country-sheet-header")).toHaveStyle({ paddingLeft: 20 });
+      expect(screen.getByText("Frecuentes")).toHaveStyle({ paddingHorizontal: 20 });
       expect(screen.getByText("Elige el país")).toBeOnTheScreen();
       expect(screen.getByRole("button", { name: "Cancelar" })).toBeOnTheScreen();
       expect(

@@ -20,6 +20,7 @@ function fakeNavigation() {
           listeners[type] = (listeners[type] ?? []).filter((item) => item !== listener);
         };
       },
+      isFocused: () => true,
     } as unknown as NonNullable<React.ContextType<typeof NavigationContext>>,
   };
 }
@@ -43,23 +44,34 @@ describe("BrandToast", () => {
       borderRadius: 18,
       bottom: 16,
       flexDirection: "row",
-      gap: 12,
+      gap: 10,
       left: 16,
+      paddingLeft: 14,
+      paddingRight: 4,
       position: "absolute",
       right: 16,
     });
-    // Follow-up 285: a toast is a white titulo-fila over a white cuerpo.
+    // C05g (`aviso-breve`): a white titulo-fila over a white compacto note.
     expect(screen.getByText("Reserva confirmada")).toHaveStyle({
       ...textVariants["titulo-fila"],
       color: "#FFFBFB",
     });
     expect(screen.getByText("Te quedan 9 clases en tu plan")).toHaveStyle({
-      ...textVariants.cuerpo,
+      ...textVariants.compacto,
       color: "#FFFBFB",
     });
     const check = screen.getByTestId("glyph-check", hidden);
     expect(check).toHaveProp("stroke", "#FFFBFB");
     expect(check).toHaveProp("width", 20);
+  });
+
+  it("draws the brief notice: a compacto-600 title, an 18 pt check and no ×", async () => {
+    const screen = await render(<BrandToast brief testID="toast" title="Celular guardado" />);
+
+    expect(screen.getByTestId("toast")).toHaveStyle({ paddingLeft: 14, paddingRight: 14 });
+    expect(screen.getByText("Celular guardado")).toHaveStyle(textVariants["compacto-600"]);
+    expect(screen.getByTestId("glyph-check", hidden)).toHaveProp("width", 18);
+    expect(screen.queryByRole("button", { name: "Cerrar aviso" })).toBeNull();
   });
 
   it("closes from a 44 pt ×", async () => {

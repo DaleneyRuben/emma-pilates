@@ -16,7 +16,7 @@ import {
 import {
   BandScrollView,
   boliviaCivilDate,
-  LoadingState,
+  NoticeRow,
   OutlinedButton,
   PrimaryButton,
   QueryFailure,
@@ -25,13 +25,15 @@ import {
   spacing,
   TabletColumn,
   TabletColumns,
+  useConnectionLost,
   useIsOnline,
+  useOwnOfflineNotice,
   usePullToRefresh,
   useRefetchOnFocus,
   useStudioRules,
   useWideScreen,
 } from "@pilates/mobile-core";
-import { useNavigation } from "@react-navigation/native";
+import { useIsFocused, useNavigation } from "@react-navigation/native";
 import { useEffect, useRef } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { approvedFreeze } from "../booking/frozen-day";
@@ -40,6 +42,7 @@ import { usePaymentStanding } from "../payments/payment-standing";
 import { useResendReceipt } from "../payments/use-resend-receipt";
 import { freezeToAnnounce, HomeFreezeNotice } from "./home-freeze-notice";
 import { HomeHeader } from "./home-header";
+import { HomeLoading } from "./home-loading";
 import { evaluationShortcut, referralShortcut } from "./home-format";
 import { bookingLockNote, PaymentInReviewCard, PaymentRejectedCard } from "./home-payment-card";
 import { GuestPassCard, InactiveInviteNotice, PurchasePlanCard } from "./home-plan-card";
@@ -125,14 +128,21 @@ export function HomeScreen() {
     loadedProfile !== undefined &&
     loadedSubscription !== undefined;
   useRetryCachedHome(showingCachedHome, queryKeys);
+  // C02i3: Inicio says it under the greeting, so the top banner steps aside;
+  // only when the connection is really lost (a 502 page is not «Sin conexión»).
+  const connectionLost = useConnectionLost();
+  const offlineNotice = showingCachedHome && connectionLost;
+  const focused = useIsFocused();
+  useOwnOfflineNotice(focused && offlineNotice);
 
   // Follow-up 246: the hero waits for the Payment too, so a Client whose
   // receipt is in review never sees «Comprar un plan» flash first.
   if (profile.isPending || subscription.isPending || paymentPending) {
     return (
-      // Owner decision 9 (C02i): the shape of Inicio, its main card and a list.
+      // Owner decision 9 (C02i): the title and the shape of Inicio.
       <Screen>
-        <LoadingState label="Cargando inicio" shape="main-card-list" />
+        <ScreenHeader title="Inicio" />
+        <HomeLoading />
       </Screen>
     );
   }
@@ -178,12 +188,16 @@ export function HomeScreen() {
     onPress: () => navigation.navigate("Referrals"),
   } as const;
 
+  const promotionCount = promotions.data?.status === 200 ? promotions.data.data.length : 0;
+  const promotionsShown = promotions.isPending || promotionCount > 0;
   const nextClassBlock =
     nextClass === undefined ? null : (
       // C7 A (owner 2026-11-19): the next class leads Inicio.
       <View style={styles.underPromotion}>
         <NextClassCard
           booking={nextClass}
+          // C02p: beside the promotions strip the phone's card is the compact one.
+          compact={!wide && promotionCount > 0}
           onPress={() => navigation.navigate("Bookings")}
           // Rosa Emma C02c2, C02f: a notice or the Guest Pass card is the
           // screen's one hero.
@@ -255,6 +269,7 @@ export function HomeScreen() {
   // Board 02T Android (800 pt, audit row 31): one 720 column where only the
   // next class and the plan pair up; the iPad (834 pt and up) keeps two columns.
   const narrowPair = pairedOnTablet && windowWidth < narrowTabletWidth;
+  const iPadPairs = pairedOnTablet && !narrowPair;
 
   const shortcutsBlock = (
     <ShortcutSection>
@@ -290,7 +305,8 @@ export function HomeScreen() {
   return (
     <Screen style={styles.screen}>
       <BandScrollView
-        contentContainerStyle={styles.content}
+        // C02p, C02p2: beside the promotions strip the phone column is 10 apart.
+        contentContainerStyle={[styles.content, !wide && promotionsShown && styles.contentTight]}
         refreshControl={refreshControl}
         testID="home-scroll"
       >
@@ -299,7 +315,15 @@ export function HomeScreen() {
           onProfile={() => navigation.navigate("ProfileTab")}
           profile={loadedProfile.data}
         />
-        <TabletColumn gap={spacing.md} width={720}>
+        {/* 02T: the iPad's pairs span the full content width, 16 pt apart. */}
+        <TabletColumn gap={iPadPairs ? spacing.lg : spacing.md} width={iPadPairs ? "full" : 720}>
+          {offlineNotice ? (
+            <NoticeRow
+              icon="wifi"
+              message="Sin conexión. Mostrando la última información guardada."
+              testID="home-offline-notice"
+            />
+          ) : null}
           {standing.kind === "in_review" ? (
             <PaymentInReviewCard
               hasActivePlan={hasActivePlan}
@@ -335,23 +359,29 @@ export function HomeScreen() {
           ) : pairedOnTablet ? (
             <>
               <TabletColumns
+                gap={spacing.xl}
                 left={nextClassBlock}
+                ratio={iPadRatio}
                 right={
                   <>
                     {planBlock}
                     {bookBlock}
                   </>
                 }
+                stackGap={spacing.md}
               />
               {promotionsBlock}
               <TabletColumns
+                gap={spacing.xl}
                 left={
                   <HomeUpcomingList
                     bookings={bookings.data?.status === 200 ? bookings.data.data : []}
                     onOpen={() => navigation.navigate("Bookings")}
                   />
                 }
+                ratio={iPadRatio}
                 right={shortcutsBlock}
+                stackGap={spacing.md}
               />
             </>
           ) : guestPass ? (
@@ -381,10 +411,13 @@ export function HomeScreen() {
 
 /** Under this width a tablet's Inicio is the 02T Android board's single column. */
 const narrowTabletWidth = 820;
+// 02T: the iPad's two columns share the width 1.15 : 1.
+const iPadRatio = [1.15, 1] as const;
 
 const styles = StyleSheet.create({
   // On a tablet the blocks line up with the carousel, which starts at the left edge.
   underPromotion: { alignSelf: "flex-start", maxWidth: promotionCardMaxWidth, width: "100%" },
   content: { gap: spacing.md, paddingBottom: spacing.xxl },
+  contentTight: { gap: spacing.smLg },
   screen: { paddingBottom: 0 },
 });

@@ -91,6 +91,12 @@ describe("Trainer agenda week at a glance (E1 B)", () => {
     expect(within(screen.getByRole("button", { name: "Hoy" })).getByText("Hoy")).toHaveStyle({
       fontFamily: "WorkSans_700Bold",
     });
+    // Audit SF-14 (E-I04): the kit's small button, 44 pt with a 1 pt outline.
+    expect(screen.getByRole("button", { name: "Hoy" })).toHaveStyle({
+      borderWidth: 1,
+      minHeight: 44,
+      paddingHorizontal: 14,
+    });
   });
 
   // Redesign E-I01 (owner decisions 8 and 6): the next class leads, above the
@@ -150,6 +156,12 @@ describe("Trainer agenda week at a glance (E1 B)", () => {
     const screen = await renderAgenda({});
 
     expect(await screen.findByText("Hoy no tienes clases")).toBeOnTheScreen();
+    // Board E-I04: the empty block sits in the kit's white tarjeta.
+    expect(screen.getByText("Hoy no tienes clases").parent?.parent).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#F9E7DF",
+      borderRadius: 20,
+    });
     // Redesign E-I02 (E32): the empty day is a white card with the side drawing.
     expect(
       screen.getByTestId("state-screen-illustration", { includeHiddenElements: true }),

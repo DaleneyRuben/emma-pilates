@@ -114,9 +114,12 @@ export function TodayScreen() {
 
   return (
     <Screen style={styles.screen}>
+      {/* E-S01T: the header spans the screen at the gutter; the day is centred. */}
+      <View style={styles.header}>
+        <RootHeader bell eyebrow={eyebrow} title={title} />
+      </View>
       <CenteredCard maxWidth={640}>
         <View style={styles.top}>
-          <RootHeader bell eyebrow={eyebrow} title={title} />
           {branch !== null && branches.options.length > 1 ? (
             // Small text never sits on the 100 screen (follow-up 285 rule 3).
             <View style={styles.branchCard} testID="today-branch-card">
@@ -138,6 +141,7 @@ export function TodayScreen() {
 
 const styles = StyleSheet.create({
   branchCard: { ...surfaces.card, paddingHorizontal: spacing.mdLg, paddingVertical: spacing.smLg },
+  header: { marginBottom: spacing.md },
   day: {
     gap: spacing.md,
     paddingBottom: spacing.xxl,

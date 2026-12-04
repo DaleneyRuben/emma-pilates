@@ -1,4 +1,4 @@
-import { colors, Screen, spacing } from "@pilates/mobile-core";
+import { colors, listColumnWidth, Screen, spacing } from "@pilates/mobile-core";
 import { staffRoleLabel, useGetCurrentStaffMemberProfile } from "@pilates/api-contracts";
 import { useNavigation } from "@react-navigation/native";
 import { Keyboard, StyleSheet, View } from "react-native";
@@ -81,7 +81,9 @@ export function ClientSearchScreen() {
   }
   return (
     <Screen style={styles.split}>
-      <View style={styles.searchPanel}>{content}</View>
+      <View style={styles.searchPanel} testID="client-search-panel">
+        {content}
+      </View>
       <View style={styles.detailPanel}>
         <ClientDetailPanel />
       </View>
@@ -90,8 +92,15 @@ export function ClientSearchScreen() {
 }
 
 const styles = StyleSheet.create({
-  detailPanel: { borderLeftColor: colors.hairline, borderLeftWidth: 1, flex: 1 },
+  detailPanel: { flex: 1 },
   screen: { gap: spacing.md, paddingHorizontal: spacing.lg },
-  searchPanel: { gap: spacing.md, paddingRight: spacing.lg, width: 360 },
+  // E-C01T: the boards' 377 pt list column, ruled rosa 200 as ListDetail's.
+  searchPanel: {
+    borderRightColor: colors.borderSoft,
+    borderRightWidth: 1,
+    gap: spacing.md,
+    paddingRight: spacing.lg,
+    width: listColumnWidth,
+  },
   split: { flexDirection: "row", paddingRight: 0 },
 });

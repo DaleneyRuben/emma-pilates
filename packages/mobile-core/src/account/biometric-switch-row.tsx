@@ -1,16 +1,17 @@
 import { useState } from "react";
-import { Alert, Linking, Platform, StyleSheet, Switch, View } from "react-native";
+import { Alert, Linking, Platform, Pressable, StyleSheet, View } from "react-native";
 
 import { biometricCopy } from "../auth/biometric-copy";
 import { useMobileIdentity } from "../auth/identity-provider";
 import { reportRecoveredError } from "../monitoring/error-reporting";
 import { Glyph } from "../ui/glyph";
+import { SwitchTrack } from "../ui/switch-row";
 import { Text } from "../ui/text";
 import { colors, rosa, spacing } from "../ui/tokens";
 
 type BiometricSwitchRowProps = {
   /**
-   * «disc» draws the glyph on the 36 pt 50 disc of the Client's Perfil rows;
+   * «disc» draws the glyph on the 40 pt 100 disc of the Perfil rows (audit SE-02);
    * «plain» leaves it alone, as the Staff app's rows do (FIX-089).
    */
   appearance?: "disc" | "plain";
@@ -66,9 +67,9 @@ export function BiometricSwitchRow({ appearance = "disc" }: BiometricSwitchRowPr
   const disc = appearance === "disc";
 
   return (
-    <View style={[styles.row, !disc && styles.plainRow]}>
+    <View style={[styles.row, !disc && styles.plainRow]} testID="biometric-switch-row">
       <View style={disc ? styles.disc : styles.plainIcon} testID="biometric-switch-disc">
-        <Glyph color={colors.text} name={copy.glyph} size={disc ? 18 : 22} strokeWidth={1.6} />
+        <Glyph color={colors.text} name={copy.glyph} size={disc ? 20 : 22} strokeWidth={1.6} />
       </View>
       <View style={styles.text}>
         <Text variant="titulo-fila">{label}</Text>
@@ -76,18 +77,18 @@ export function BiometricSwitchRow({ appearance = "disc" }: BiometricSwitchRowPr
           {biometrics.enabled ? copy.switchOnNote : "Sin escribir tu contraseña"}
         </Text>
       </View>
-      <Switch
+      {/* Audit CH-14 (C18h1): the board's own outlined switch, not the platform's. */}
+      <Pressable
         accessibilityLabel={label}
         accessibilityRole="switch"
-        accessible
+        accessibilityState={{ checked: biometrics.enabled, disabled: busy }}
         disabled={busy}
-        ios_backgroundColor={colors.border}
-        onValueChange={(on) => void toggle(on)}
+        hitSlop={spacing.sm}
+        onPress={() => void toggle(!biometrics.enabled)}
         testID="biometric-switch"
-        thumbColor={colors.white}
-        trackColor={{ false: colors.border, true: colors.primary }}
-        value={biometrics.enabled}
-      />
+      >
+        <SwitchTrack on={biometrics.enabled} />
+      </Pressable>
     </View>
   );
 }
@@ -95,21 +96,21 @@ export function BiometricSwitchRow({ appearance = "disc" }: BiometricSwitchRowPr
 const styles = StyleSheet.create({
   disc: {
     alignItems: "center",
-    backgroundColor: rosa[50],
-    borderRadius: 18,
-    height: 36,
+    backgroundColor: rosa[100],
+    borderRadius: 20,
+    height: 40,
     justifyContent: "center",
-    width: 36,
+    width: 40,
   },
   plainIcon: { alignItems: "center", justifyContent: "center", width: 24 },
   plainRow: { minHeight: 52, paddingVertical: spacing.smd },
   row: {
     alignItems: "center",
     flexDirection: "row",
-    gap: spacing.md,
-    minHeight: 64,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.mdLg,
+    gap: spacing.smLg,
+    minHeight: 48,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
   },
   text: { flex: 1, gap: spacing.xxs },
 });

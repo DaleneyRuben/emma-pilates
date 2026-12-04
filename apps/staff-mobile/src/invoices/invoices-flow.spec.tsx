@@ -1,8 +1,9 @@
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
-import { boliviaCivilDate, clearMobileQueryCache } from "@pilates/mobile-core";
+import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
 import { createStaffRuntime, jsonResponse, routeFetcher, openToConfirm } from "../test-support";
+import { issued, paymentId, pending, review, staffMember, waiting } from "./invoices-flow-fixtures";
 
 const mockPickImage = jest.fn();
 const mockUploadImage = jest.fn();
@@ -28,74 +29,6 @@ jest.setTimeout(20_000);
 // Jest's Modal never reports its dismissal, so on iOS the sheet hands the
 // choice over after its one-second fallback (walkthrough n.º 25).
 const sheetClosed = () => act(() => new Promise((resolve) => setTimeout(resolve, 1100)));
-
-const hour = 60 * 60_000;
-const yesterdayAt1940 = `${boliviaCivilDate(new Date(Date.now() - 24 * hour))}T23:40:00.000Z`;
-const paymentId = "payment-9";
-
-const staffMember = (role: string) => ({
-  id: "staff-9",
-  name: role === "administrator" ? "Paola Mendoza" : "Ana Gutiérrez",
-  email: "staff@example.com",
-  phone: null,
-  role,
-  branches: role === "assistant" ? [{ id: "branch-1", name: "Achumani" }] : [],
-});
-
-const waiting = {
-  paymentId,
-  clientId: "client-9",
-  clientName: "Mariana Quiroga",
-  purchaseLabel: "Paquete de 8 clases",
-  amountDueCentavos: 50_200,
-  method: "transfer",
-  confirmedAt: yesterdayAt1940,
-  voided: false,
-  invoiceData: { taxId: "123456", name: "Mariana Quiroga" },
-  invoiceIssued: null,
-  file: null,
-};
-const issued = {
-  ...waiting,
-  invoiceIssued: { issuedAt: yesterdayAt1940, issuedByName: "Ana Gutiérrez" },
-  file: {
-    fileName: "factura-000123.jpg",
-    mediaType: "image/jpeg",
-    byteSize: 248_000,
-    uploadedAt: yesterdayAt1940,
-    uploadedByName: "Ana Gutiérrez",
-  },
-};
-
-const review = (invoiceData: typeof waiting.invoiceData | null) => ({
-  id: "payment-1",
-  method: "transfer",
-  state: "pending",
-  planId: "plan-1",
-  planName: "Paquete de 8 clases",
-  durationMonths: 1,
-  classAllowance: 8,
-  planPriceCentavos: 50_200,
-  creditAppliedCentavos: 0,
-  amountDueCentavos: 50_200,
-  submittedAt: yesterdayAt1940,
-  decidedAt: null,
-  rejectionReason: null,
-  subscriptionId: null,
-  clientName: "Mariana Quiroga",
-  invoiceData,
-  receipt: null,
-  receiptUrl: null,
-});
-
-const pending = {
-  id: "payment-1",
-  clientName: "Mariana Quiroga",
-  planName: "Paquete de 8 clases",
-  amountDueCentavos: 50_200,
-  submittedAt: yesterdayAt1940,
-  receiptAvailable: false,
-};
 
 describe("Invoices in the Staff app (FIX-044)", () => {
   afterEach(async () => {
@@ -178,6 +111,12 @@ describe("Invoices in the Staff app (FIX-044)", () => {
     );
     expect(await screen.findByText("Sube la factura emitida")).toBeOnTheScreen();
     expect(screen.getByText("Mariana Quiroga")).toBeOnTheScreen();
+    // Audit SC-15 (E-D19): the NIT row and the drop box draw the document page,
+    // as the «Elegir factura» button does.
+    expect(screen.getAllByTestId("glyph-document", { includeHiddenElements: true })).toHaveLength(
+      3,
+    );
+    expect(screen.queryByTestId("glyph-receipt", { includeHiddenElements: true })).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Elegir factura" }));
     await fireEvent.press(await screen.findByRole("button", { name: "Elegir una imagen" }));
@@ -186,11 +125,18 @@ describe("Invoices in the Staff app (FIX-044)", () => {
     await fireEvent.press(await screen.findByRole("button", { name: "Subir factura" }));
 
     expect(await screen.findByText("Factura subida")).toBeOnTheScreen();
+    // Audit SD-15 (E-D21): the toast sits 16 from the edges, no tab bar to clear.
+    expect(screen.getByTestId("invoice-toast")).toHaveStyle({ bottom: 16, left: 16, right: 16 });
     expect(screen.getByText("factura-000123.jpg")).toBeOnTheScreen();
+    // Audit SD-14 (E-D21): the uploaded photo's thumbnail is the camera.
+    expect(screen.getByTestId("glyph-camera", { includeHiddenElements: true })).toBeOnTheScreen();
     expect(mockPickImage).toHaveBeenCalledWith();
     expect(mockUploadImage).toHaveBeenCalledWith(photo, "invoice", expect.any(Function));
     expect(attached).toHaveBeenCalledWith({ imageAssetId: "asset-9", fileName: "factura.jpg" });
 
+    // Audit SD-12 (E-D21): «Quitar factura» is a Destructivo link beside the ink «Reemplazar».
+    expect(screen.getByText("Quitar factura")).toHaveStyle({ color: "#A04640" });
+    expect(screen.getByText("Reemplazar")).toHaveStyle({ color: "#93615D" });
     await fireEvent.press(screen.getByRole("button", { name: "Quitar factura" }));
     expect(await screen.findByText("¿Quitar la factura?")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Sí, quitar factura" }));
@@ -265,6 +211,13 @@ describe("Invoices in the Staff app (FIX-044)", () => {
       await screen.findByText("Este pago fue anulado y ya no recibe factura."),
     ).toBeOnTheScreen();
     await waitFor(() => expect(screen.getByText("Anulado")).toBeOnTheScreen());
+    // E-D19 / E-D20 (audits SC-06, SD-11): the state is the hero's white label.
+    expect(screen.getByText("Anulado")).toHaveStyle({ color: "#93615D" });
+    expect(screen.getByTestId("invoice-state")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderRadius: 8,
+      minHeight: 24,
+    });
     expect(screen.getByText("Este pago fue anulado y ya no recibe factura.")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Subir factura" })).toBeNull();
   });
@@ -347,6 +300,10 @@ describe("Invoices in the Staff app (FIX-044)", () => {
         "No pudimos subir la factura. Revisa tu conexión e inténtalo de nuevo.",
       ),
     ).toBeOnTheScreen();
+    // E-D22: the ruled kit aviso, its words in cuerpo ink.
+    expect(
+      screen.getByText("No pudimos subir la factura. Revisa tu conexión e inténtalo de nuevo."),
+    ).toHaveStyle({ color: "#93615D", fontSize: 15 });
     expect(screen.getByRole("button", { name: "Reintentar" })).toBeOnTheScreen();
   });
 
@@ -399,6 +356,10 @@ describe("Invoices in the Staff app (FIX-044)", () => {
     );
 
     expect(await screen.findByRole("button", { name: "Facturas por subir" })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Facturas por subir" }));
+    expect(await screen.findByText("No hay facturas por subir")).toBeOnTheScreen();
+    // Boards E-D17a/E-D18: the side drawing in its 148 pt disc, not a receipt.
+    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
   });
 
   it("retries only the attach when the upload already worked", async () => {

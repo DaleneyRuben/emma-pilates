@@ -1,4 +1,5 @@
 import {
+  formatListDate,
   listSessionAvailability,
   rescheduleBooking,
   useListBranches,
@@ -6,19 +7,20 @@ import {
   type UpcomingBookingDto,
 } from "@pilates/api-contracts";
 import {
-  colors,
+  ClassList,
+  ClassThumb,
   formatStartTime,
-  InlineError,
-  LoadingState,
+  illustrations,
+  NoticeRow,
   PrimaryButton,
   QueryFailure,
-  radii,
   Screen,
   ScreenTopBar,
   SectionTitle,
   spacing,
+  StatePill,
   StateScreen,
-  surfaces,
+  TabletColumn,
   TabletColumns,
   Text,
 } from "@pilates/mobile-core";
@@ -30,8 +32,9 @@ import { useRef, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
+import { useBackLabel } from "../ui/back-label";
 import { bookingRejectionMessage, problemCode } from "./booking-rejection-copy";
-import { DayTile } from "./booking-card";
+import { RescheduleLoading } from "./booking-loading";
 import { RescheduleOption, RescheduleOptions } from "./reschedule-option";
 import type { ConfirmedBooking } from "./session-detail-screen";
 import {
@@ -82,6 +85,8 @@ export function RescheduleScreen({
     boliviaCivilDate(new Date()),
   );
   const navigation = useNavigation<RescheduleNavigation>();
+  // Audit CD-08 (C06): the back control names the screen she came from.
+  const backLabel = useBackLabel();
   const fetcher = useClientFetcher();
   const branches = useListBranches({ fetcher });
   const branchIds = branches.data?.status === 200 ? branches.data.data.map((b) => b.id) : [];
@@ -142,39 +147,49 @@ export function RescheduleScreen({
   const loading = branches.isPending || alternatives.isPending;
   const failed = branches.isError || alternatives.isError;
   const options = alternatives.data ?? [];
+  const bookingDay = boliviaCivilDate(new Date(booking.startsAt));
+  const currentWhen = `${bookingDay === boliviaCivilDate(new Date()) ? "Hoy" : formatListDate(bookingDay)} · ${formatStartTime(booking.startsAt)}`;
+  const currentDetail = `${formatTimeRange(booking.startsAt, booking.endsAt)} · ${booking.trainerName}`;
 
   return (
     <Screen style={styles.screen}>
-      <ScreenTopBar fullBleed onBack={() => navigation.goBack()} title="Reprogramar clase" />
+      <ScreenTopBar
+        backLabel={backLabel}
+        fullBleed
+        onBack={() => navigation.goBack()}
+        title="Reprogramar clase"
+      />
       <ScrollView contentContainerStyle={styles.content}>
         {/* 06T: the booking on a 300 pt column, today's other classes beside it. */}
         <TabletColumns
           left={
             <View>
               <SectionTitle>Tu reserva actual</SectionTitle>
-              <View style={styles.current}>
-                <View style={styles.currentRow}>
-                  <DayTile startsAt={booking.startsAt} today={boliviaCivilDate(new Date())} />
+              {/* Audit CD-07 (C06): the booking as a class row of a card. */}
+              <ClassList testID="reschedule-current">
+                <View
+                  accessibilityLabel={`${currentWhen}, ${booking.classTypeName}, ${currentDetail}${options.length === 0 ? "" : ", Se reemplaza"}`}
+                  accessible
+                  style={styles.currentRow}
+                >
+                  <ClassThumb classType={booking.classTypeName} />
                   <View style={styles.currentBody}>
-                    <Text variant="titulo-fila">{booking.classTypeName}</Text>
-                    <Text variant="secundario">
-                      {`${formatTimeRange(booking.startsAt, booking.endsAt)} · ${booking.trainerName}`}
-                    </Text>
+                    <Text variant="titulo-lista">{currentWhen}</Text>
+                    <Text variant="compacto-600">{booking.classTypeName}</Text>
+                    <Text variant="secundario">{currentDetail}</Text>
+                    {options.length === 0 ? null : (
+                      <StatePill style={styles.replaced}>Se reemplaza</StatePill>
+                    )}
                   </View>
                 </View>
-                {options.length === 0 ? null : (
-                  <View style={styles.replaced}>
-                    <Text variant="pastilla">Se reemplaza</Text>
-                  </View>
-                )}
-              </View>
+              </ClassList>
             </View>
           }
           leftWidth={300}
           right={
             <>
               {loading ? (
-                <LoadingState label="Cargando alternativas" />
+                <RescheduleLoading />
               ) : failed ? (
                 <QueryFailure
                   label="No pudimos cargar las clases del día."
@@ -183,6 +198,7 @@ export function RescheduleScreen({
               ) : options.length === 0 ? (
                 <StateScreen
                   icon="calendar"
+                  illustration={illustrations.side}
                   layout="inList"
                   note="Tu reserva sigue en pie. Si no puedes asistir, escríbenos al estudio."
                   primaryAction={{
@@ -206,31 +222,34 @@ export function RescheduleScreen({
                   </RescheduleOptions>
                 </View>
               )}
-              {!failed && options.length > 0 ? (
-                // Redesign C06 (lote 3, rule 27): the line and the button end the list.
-                <View style={styles.end} testID="reschedule-footer">
-                  <Text style={styles.note} variant="secundario">
-                    {`Tu lugar de las ${formatStartTime(booking.startsAt)} se libera al confirmar`}
-                  </Text>
-                  <PrimaryButton
-                    busy={submitting}
-                    disabled={selectedId === null}
-                    // FIX-089: an off button says why on its own line.
-                    disabledReason="Elige una clase para continuar"
-                    label="Confirmar cambio"
-                    onPress={() => void confirm()}
-                    testID="reschedule-confirm"
-                  />
-                </View>
-              ) : null}
-              {failure !== null ? (
-                <View style={styles.failureBox}>
-                  <InlineError>{failure}</InlineError>
-                </View>
-              ) : null}
             </>
           }
         />
+        {/* Audit CD-10 (06T): on a tablet the note and the button sit under both
+            columns, in their own centred column; on a phone they end the list. */}
+        <TabletColumn gap={spacing.md} testID="reschedule-footer-column" width={480}>
+          {/* C06f–C06j: the refusal's aviso strip between the options and the footer. */}
+          {failure !== null ? (
+            <NoticeRow danger message={failure} testID="reschedule-failure" />
+          ) : null}
+          {!failed && options.length > 0 ? (
+            // Redesign C06 (lote 3, rule 27): the line and the button end the list.
+            <View style={styles.end} testID="reschedule-footer">
+              <Text style={styles.note} variant="secundario">
+                {`Tu lugar de las ${formatStartTime(booking.startsAt)} se libera al confirmar`}
+              </Text>
+              <PrimaryButton
+                busy={submitting}
+                disabled={selectedId === null}
+                // FIX-089: an off button says why on its own line.
+                disabledReason="Elige una clase para continuar"
+                label="Confirmar cambio"
+                onPress={() => void confirm()}
+                testID="reschedule-confirm"
+              />
+            </View>
+          ) : null}
+        </TabletColumn>
       </ScrollView>
     </Screen>
   );
@@ -239,31 +258,16 @@ export function RescheduleScreen({
 const styles = StyleSheet.create({
   end: { gap: spacing.sm, marginTop: spacing.sm },
   content: { gap: spacing.md, paddingBottom: spacing.lg },
-  current: {
-    ...surfaces.card,
+  currentBody: { flex: 1, gap: 1, minWidth: 0 },
+  currentRow: {
+    alignItems: "center",
+    flexDirection: "row",
     gap: spacing.smLg,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.mdLg,
-  },
-  currentBody: { flex: 1, gap: spacing.xxs },
-  currentRow: { alignItems: "center", flexDirection: "row", gap: spacing.md },
-  failureBox: {
-    ...surfaces.soft,
-    borderColor: colors.borderStrong,
-    borderWidth: 1.5,
-    paddingHorizontal: spacing.mdLg,
-    paddingVertical: spacing.md,
+    minHeight: 48,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.smLg,
   },
   note: { textAlign: "center" },
-  replaced: {
-    alignSelf: "flex-start",
-    backgroundColor: colors.primaryTint,
-    borderColor: colors.borderSoft,
-    borderRadius: radii.pill,
-    borderWidth: 1,
-    justifyContent: "center",
-    minHeight: 28,
-    paddingHorizontal: spacing.md,
-  },
+  replaced: { marginTop: spacing.xs },
   screen: { gap: spacing.md },
 });

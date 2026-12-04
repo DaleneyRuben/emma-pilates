@@ -257,6 +257,13 @@ describe("Cerrar mi cuenta", () => {
         screen.getByText("No pudimos cerrar tu cuenta. Inténtalo de nuevo."),
       ).toBeOnTheScreen();
     });
+    // C24e: the box leads with an 18 pt ink alert before the sentence.
+    const box = screen.getByTestId("close-account-failure");
+    expect(box).toHaveStyle({ flexDirection: "row", gap: 10 });
+    expect(within(box).getByTestId("glyph-alert", { includeHiddenElements: true })).toHaveProp(
+      "width",
+      18,
+    );
     expect(screen.getByLabelText("Tu contraseña, para confirmar").props.value).toBe("secret");
   });
 
@@ -279,8 +286,18 @@ describe("Cerrar mi cuenta", () => {
         ),
       ).toBeOnTheScreen();
     });
-    // C24b: the centred v2 state block.
+    // C24b: the state in the kit's white resultado card, the hourglass on a
+    // 64 pt rosa 100 disc with no shadow.
     expect(screen.getByRole("header", { name: "Tienes un pago en revisión" })).toBeOnTheScreen();
+    expect(screen.getByTestId("close-account-pending")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderRadius: 20,
+      paddingTop: 24,
+    });
+    expect(screen.getByTestId("state-screen-disc", { includeHiddenElements: true })).toHaveStyle({
+      backgroundColor: "#F9E7DF",
+      height: 64,
+    });
     expect(screen.queryByLabelText("Tu contraseña, para confirmar")).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Volver al perfil" }));
     await waitFor(() => {

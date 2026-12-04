@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
-import { Glyph } from "./glyph";
+import { Glyph, type GlyphName } from "./glyph";
 import { useNoticeBottom } from "./screen";
 import { Text } from "./text";
 import { colors, radii, shadows, spacing } from "./tokens";
@@ -14,12 +14,15 @@ import { colors, radii, shadows, spacing } from "./tokens";
 export function UndoToast({
   actionLabel = "Deshacer",
   durationMs = 5000,
+  icon = "check",
   onAction,
   onExpire,
   title,
 }: {
   actionLabel?: string;
   durationMs?: number;
+  /** The glyph before the title: `trash` for a removal (C19d, E-F15a). */
+  icon?: GlyphName;
   onAction: () => void;
   onExpire: () => void;
   title: string;
@@ -36,9 +39,10 @@ export function UndoToast({
       accessibilityLiveRegion="polite"
       accessibilityRole="alert"
       style={[styles.toast, { bottom }]}
+      testID="undo-toast"
     >
-      <Glyph color={colors.onEmphasis} name="check" size={20} strokeWidth={1.8} />
-      <Text style={styles.title} tone="onDark" variant="titulo-fila">
+      <Glyph color={colors.onEmphasis} name={icon} size={18} strokeWidth={1.7} />
+      <Text style={styles.title} tone="onDark" variant="compacto-600">
         {title}
       </Text>
       <Pressable
@@ -47,7 +51,7 @@ export function UndoToast({
         hitSlop={spacing.sm}
         onPress={onAction}
       >
-        <Text tone="onDark" variant="enlace-secundario">
+        <Text tone="onDark" variant="enlace">
           {actionLabel}
         </Text>
       </Pressable>
@@ -61,12 +65,12 @@ const styles = StyleSheet.create({
     ...shadows.hero,
     alignItems: "center",
     backgroundColor: colors.emphasis,
-    borderRadius: radii.card - 4,
+    borderRadius: radii.button,
     flexDirection: "row",
-    gap: spacing.md,
+    gap: spacing.smLg,
     left: spacing.lg,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: 14,
+    paddingHorizontal: spacing.mdLg,
+    paddingVertical: spacing.md,
     position: "absolute",
     right: spacing.lg,
   },

@@ -4,18 +4,19 @@ import {
   useListSessionAvailability,
 } from "@pilates/api-contracts";
 import {
+  boliviaCivilDate,
   bookingStrip,
   bookingWindowDays,
-  boliviaCivilDate,
   civilDateRange,
+  fewPlacesNote,
   formatTimeRange,
   hasStarted,
+  illustrations,
   LoadingState,
   OtherDateSheet,
-  fewPlacesNote,
   placesLabel,
-  rowPlacesLabel,
   QueryFailure,
+  rowPlacesLabel,
   Screen,
   SectionTitle,
   spacing,
@@ -227,6 +228,7 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
           typeName === undefined ? (
             <StateScreen
               icon="calendar"
+              illustration={illustrations.side}
               layout="inList"
               note="Elige otro día de la semana para reservar."
               primaryAction={
@@ -241,6 +243,7 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
           ) : (
             <StateScreen
               icon="calendar"
+              illustration={illustrations.side}
               layout="inList"
               note="Prueba otro día o mira todas las clases de este día."
               primaryAction={{
@@ -260,6 +263,7 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
                 classType={next.classTypeName}
                 accessibilityLabel={`${next.classTypeName} ${formatTimeRange(next.startsAt, next.endsAt)}, ${exceptionOf(next) ?? rowPlacesLabel(next)}`}
                 detail={`${next.branchName} · ${next.trainerName}`}
+                detailIcon="pin"
                 now={now}
                 onPress={() => openSession(next)}
                 places={exceptionOf(next) ?? rowPlacesLabel(next)}

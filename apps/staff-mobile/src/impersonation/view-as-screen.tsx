@@ -2,12 +2,12 @@ import { useListBranches, useListStaffMembers, type StaffMemberDto } from "@pila
 import {
   ConfirmationSheet,
   EmptyState,
-  IconRow,
-  IconRowGroup,
+  illustrations,
   LoadingState,
   NoticeRow,
   QueryFailure,
   Screen,
+  SheetFact,
   spacing,
   surfaces,
   Text,
@@ -115,11 +115,12 @@ export function ViewAsScreen() {
         />
         {failure === null ? null : (
           <View accessibilityLabel={failure} accessibilityRole="alert">
-            <NoticeRow message={failure} />
+            <NoticeRow bordered message={failure} />
           </View>
         )}
         {people.length === 0 ? (
           <EmptyState
+            illustration={illustrations.side}
             message="Cuando actives a una instructora, asistente o nutricionista, aparecerá aquí."
             title="Nadie a quien ver todavía"
             variant="plain"
@@ -160,10 +161,9 @@ export function ViewAsScreen() {
         tone="primary"
         visible={confirming !== null}
       >
-        <IconRowGroup>
-          <IconRow icon="clock" label="Durante 30 minutos verás sus clases" />
-          <IconRow icon="person" label="Lo que hagas queda registrado a tu nombre" />
-        </IconRowGroup>
+        {/* E-D24: the facts on the sheet, on 36 pt discs, never in a card. */}
+        <SheetFact icon="clock" size="small" text="Durante 30 minutos verás sus clases" />
+        <SheetFact icon="person" size="small" text="Lo que hagas queda registrado a tu nombre" />
       </ConfirmationSheet>
     </Screen>
   );

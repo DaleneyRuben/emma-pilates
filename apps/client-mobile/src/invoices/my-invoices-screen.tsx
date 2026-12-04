@@ -10,7 +10,6 @@ import {
   illustrations,
   formatBolivianos,
   Glyph,
-  LoadingState,
   QueryFailure,
   rosa,
   Screen,
@@ -31,6 +30,7 @@ import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { ProfileRowCard } from "../profile/profile-rows";
 import { InvoicePanel } from "./invoice-panel";
+import { MyInvoicesLoading } from "./invoices-loading";
 import { InvoiceProfileCard } from "./invoice-profile-card";
 import { invoiceDate, InvoiceState, invoiceStateLabel } from "./invoice-parts";
 
@@ -50,26 +50,35 @@ function InvoiceRow({
 }) {
   const date = invoiceDate(invoice.paidAt);
   const amount = formatBolivianos(invoice.amountDueCentavos);
+  // Audit CH-11 (17T): the chosen row beside the panel is filled 600, its
+  // words, chevron and label white and its disc white.
+  const tone = selected ? "onDark" : undefined;
   return (
     <Pressable
       accessibilityLabel={`${invoice.purchaseLabel}, ${date}, ${amount}, ${invoiceStateLabel(invoice)}`}
       accessibilityRole="button"
       accessibilityState={selected ? { selected } : undefined}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, (pressed || selected) && styles.pressed]}
+      style={({ pressed }) => [
+        styles.row,
+        pressed && !selected && styles.pressed,
+        selected && styles.selected,
+      ]}
     >
-      {/* Redesign C17: the glyph on a 36 pt 100 disc. */}
-      <View style={styles.disc} testID="invoice-row-disc">
+      {/* Audit CH-23 (C17): the glyph on a 40 pt 100 disc. */}
+      <View style={[styles.disc, selected && styles.discSelected]} testID="invoice-row-disc">
         <View testID="invoice-row-glyph">
           <Glyph color={colors.text} name="document" size={18} strokeWidth={1.6} />
         </View>
       </View>
       <View style={styles.text}>
-        <Text variant="titulo-fila">{invoice.purchaseLabel}</Text>
-        <Text variant="secundario">{`${date} · ${amount}`}</Text>
+        <Text tone={tone} variant="titulo-fila">
+          {invoice.purchaseLabel}
+        </Text>
+        <Text tone={tone} variant="secundario">{`${date} · ${amount}`}</Text>
       </View>
-      <InvoiceState invoice={invoice} />
-      <Chevron size={16} strokeWidth={1.5} />
+      <InvoiceState invoice={invoice} onDark={selected} />
+      <Chevron size={16} strokeWidth={1.5} tone={tone} />
     </Pressable>
   );
 }
@@ -98,7 +107,7 @@ export function MyInvoicesScreen() {
     return (
       <Screen style={styles.screen}>
         {header}
-        <LoadingState label="Cargando facturas" />
+        <MyInvoicesLoading />
       </Screen>
     );
   }
@@ -185,22 +194,24 @@ const styles = StyleSheet.create({
   disc: {
     alignItems: "center",
     backgroundColor: rosa[100],
-    borderRadius: 18,
-    height: 36,
+    borderRadius: 20,
+    height: 40,
     justifyContent: "center",
-    width: 36,
+    width: 40,
   },
+  discSelected: { backgroundColor: colors.card },
   panelList: { gap: spacing.mdLg, padding: spacing.xl },
   noteCard: { ...surfaces.card, paddingHorizontal: spacing.mdLg, paddingVertical: spacing.md },
   pressed: { backgroundColor: colors.rowHover },
   row: {
     alignItems: "center",
     flexDirection: "row",
-    gap: spacing.md,
-    minHeight: 64,
-    paddingHorizontal: spacing.mdLg,
+    gap: spacing.smLg,
+    minHeight: 48,
+    paddingHorizontal: spacing.md,
     paddingVertical: spacing.smLg,
   },
   screen: { gap: spacing.md },
+  selected: { backgroundColor: colors.emphasis },
   text: { flex: 1, gap: 2 },
 });

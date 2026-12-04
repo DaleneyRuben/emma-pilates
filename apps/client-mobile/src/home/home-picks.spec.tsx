@@ -1,12 +1,15 @@
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { addCivilDays, boliviaCivilDate, clearMobileQueryCache } from "@pilates/mobile-core";
 import { formatTitleDate } from "@pilates/api-contracts";
+import { StyleSheet } from "react-native";
 
 import App from "../../App";
 import { payment } from "../payments/purchase-test-support";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
 
 jest.setTimeout(20_000);
+
+const hidden = { includeHiddenElements: true };
 
 const today = boliviaCivilDate(new Date());
 const profile = {
@@ -109,6 +112,38 @@ describe("Client Inicio with a booked class (C7 A)", () => {
     ).toEqual(["home-next-class", "home-book", "promotions-carousel", "home-plan-card"]);
     expect(screen.getByRole("button", { name: "Reservar otra clase" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: /^Notificaciones/ })).toBeOnTheScreen();
+  });
+
+  // Audit CB-17 (C02p vs C02): with promotions on screen the next class is
+  // the compact card, its drawing 170 pt and its foot row 4 pt under the line.
+  it("draws the compact next-class card beside promotions", async () => {
+    const withPromotions = await openHome({ "/api/v1/bookings": () => jsonResponse([booking]) });
+    await waitFor(() =>
+      expect(withPromotions.getByTestId("promotions-carousel")).toBeOnTheScreen(),
+    );
+    expect(withPromotions.getByTestId("home-next-class-footer")).toHaveStyle({ marginTop: 4 });
+    // C02p's column is 10 pt between blocks, against C02's 12.
+    expect(
+      StyleSheet.flatten(withPromotions.getByTestId("home-scroll").props.contentContainerStyle),
+    ).toMatchObject({ gap: 10 });
+    expect(withPromotions.getByTestId("home-next-class-figure", hidden)).toHaveStyle({
+      bottom: 50,
+      right: -30,
+      width: 170,
+    });
+    await cleanup();
+    clearMobileQueryCache();
+
+    const without = await openHome({
+      "/api/v1/bookings": () => jsonResponse([booking]),
+      "/api/v1/promotions": () => jsonResponse([]),
+    });
+    await waitFor(() => expect(without.getByTestId("home-next-class")).toBeOnTheScreen());
+    expect(without.getByTestId("home-next-class-footer")).toHaveStyle({ marginTop: 30 });
+    expect(without.getByTestId("home-next-class-figure", hidden)).toHaveStyle({ width: 200 });
+    expect(
+      StyleSheet.flatten(without.getByTestId("home-scroll").props.contentContainerStyle),
+    ).toMatchObject({ gap: 12 });
   });
 
   // Owner decisions 1 and 6 (2026-12-01): the card says how far the class is

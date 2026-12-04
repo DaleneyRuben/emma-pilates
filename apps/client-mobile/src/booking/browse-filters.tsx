@@ -88,7 +88,7 @@ export function DayStrip({
             <Text tone={isSelected ? "onDark" : "ink"} variant="pastilla">
               {date === today ? "Hoy" : label.weekday}
             </Text>
-            <Text tone={isSelected ? "onDark" : "ink"} variant="cifra">
+            <Text tone={isSelected ? "onDark" : "ink"} variant="titulo-lista">
               {label.day}
             </Text>
             {isFrozen ? (
@@ -139,7 +139,7 @@ export function DayStripOther({
       testID="browse-day-other"
     >
       {selected ? (
-        <Text tone="onDark" variant="cifra">
+        <Text tone="onDark" variant="titulo-lista">
           {label}
         </Text>
       ) : (
@@ -242,16 +242,13 @@ const styles = StyleSheet.create({
     width: 5,
   },
   bookedDotSelected: { backgroundColor: colors.onPrimary },
-  // The fixed Branch rides on the band's white capsule, like the picker pill.
+  // C03i `sucursal-fija`: a plain 44 pt line on the ground, no capsule.
   branch: {
     alignItems: "center",
     alignSelf: "flex-start",
-    backgroundColor: colors.card,
-    borderRadius: radii.pill,
     flexDirection: "row",
     gap: spacing.sm,
-    minHeight: 40,
-    paddingHorizontal: spacing.mdLg,
+    minHeight: 44,
   },
   branchRow: {
     alignItems: "center",
@@ -272,12 +269,13 @@ const styles = StyleSheet.create({
     borderRadius: radii.inset,
     gap: 3,
     flex: 1,
-    height: 64,
     justifyContent: "center",
+    minHeight: 58,
     minWidth: 0,
+    paddingVertical: spacing.smd,
   },
   dayChipSelected: { backgroundColor: colors.primary },
-  dayRow: { flexDirection: "row", gap: 5 },
+  dayRow: { flexDirection: "row", gap: spacing.smd },
   // Horizontal strips keep their natural height: spare tablet height would
   // stretch them and an open Branch list would squash them.
   strip: { flexGrow: 0, flexShrink: 0 },

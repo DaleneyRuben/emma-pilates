@@ -1,5 +1,5 @@
 import type { EvaluationAvailabilityDto } from "@pilates/api-contracts";
-import { spacing, surfaces, Text } from "@pilates/mobile-core";
+import { radii, rosa, spacing, surfaces, Text } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
 import { evaluationDayAndTime, followingMonth, monthName, monthPhrase } from "./evaluation-format";
@@ -13,7 +13,14 @@ const nextUnusedMonth = (months: EvaluationAvailabilityDto["months"]): string | 
   return available?.month ?? followingMonth(lastUsed.month);
 };
 
-export function UsedMonth({ availability }: { availability: EvaluationAvailabilityDto }) {
+/** `plain` drops the card inside «¿Otra evaluación?», which is a card already (C13k4). */
+export function UsedMonth({
+  availability,
+  plain = false,
+}: {
+  availability: EvaluationAvailabilityDto;
+  plain?: boolean;
+}) {
   const next = nextUnusedMonth(availability.months);
   const usedMonth = availability.months.find((month) => month.status === "used");
   const last = [...availability.months]
@@ -21,7 +28,7 @@ export function UsedMonth({ availability }: { availability: EvaluationAvailabili
     .find((month) => month.evaluation !== null)?.evaluation;
 
   return (
-    <View style={usedMonthStyles.used}>
+    <View style={plain ? usedMonthStyles.plain : usedMonthStyles.used}>
       <Text variant="titulo-fila">
         {`Ya usaste tu evaluación de ${usedMonth === undefined ? "este mes" : monthPhrase(usedMonth.month)}.`}
       </Text>
@@ -41,13 +48,20 @@ export function UsedMonth({ availability }: { availability: EvaluationAvailabili
 }
 
 export const usedMonthStyles = StyleSheet.create({
-  // C13u: the last Evaluation on a soft 50 inset inside the white card.
+  // C13u, C13k4: the last Evaluation on a 50 inset with a 1px 100 rule, radius 14.
   lastCard: {
-    ...surfaces.soft,
-    gap: spacing.smd,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.mdLg,
+    backgroundColor: rosa[50],
+    borderColor: rosa[100],
+    borderRadius: radii.cell,
+    borderWidth: 1,
+    gap: spacing.xs,
+    paddingHorizontal: spacing.mdLg,
+    paddingVertical: spacing.md,
   },
+  // C13k4 (`mesUsado` inside): plain content of «¿Otra evaluación?», gap 8.
+  plain: { gap: spacing.sm },
+  // C13k4 (`sinHorarios` inside): plain content, gap 4.
+  plainNoSlots: { gap: spacing.xs },
   // Rosa Emma (C13n, C13u): a white card whose first line is a row title.
   used: { ...surfaces.card, gap: spacing.smLg, padding: spacing.lgXl },
 });

@@ -8,6 +8,7 @@ import {
   DetailPanel,
   EmptyState,
   Glyph,
+  illustrations,
   ListDetail,
   LoadingState,
   OutlinedButton,
@@ -154,6 +155,7 @@ export function CommentsScreen() {
       {page.items.length === 0 ? (
         <EmptyState
           icon="message"
+          illustration={illustrations.side}
           message="Cuando llegue un comentario, lo verás aquí."
           title="No hay comentarios aquí."
           variant="plain"

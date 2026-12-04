@@ -51,6 +51,21 @@ describe("The staff Account's email limit (BE-013, follow-up 78)", () => {
     clearMobileQueryCache();
   });
 
+  it("draws a failed creation as the ruled kit aviso with ink words (E-C06f)", async () => {
+    const screen = await openClientSearch({
+      ...assistantRoutes(),
+      "POST /api/v1/assistant/client-invitations": () =>
+        jsonResponse({ code: "internal", status: 500 }, 500),
+    });
+
+    await submitNewClient(screen);
+
+    expect(await screen.findByText("No pudimos crear la cuenta. Inténtalo de nuevo.")).toHaveStyle({
+      color: "#93615D",
+      fontSize: 15,
+    });
+  });
+
   it("keeps S05's form and says the limit is the Assistant's", async () => {
     const screen = await openClientSearch({
       ...assistantRoutes(),
@@ -61,6 +76,12 @@ describe("The staff Account's email limit (BE-013, follow-up 78)", () => {
 
     expect(await screen.findByRole("alert", { name: accountLimit })).toBeOnTheScreen();
     expect(screen.getByText("Podrás intentarlo en 14:52.")).toBeOnTheScreen();
+    // E-C06d: the form-top aviso is white with the 200 rule.
+    expect(screen.getByTestId("wait-notice")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#E7CCBF",
+      borderRadius: 14,
+    });
     expect(
       screen.getByTestId("wait-notice-clock", { includeHiddenElements: true }),
     ).toBeOnTheScreen();

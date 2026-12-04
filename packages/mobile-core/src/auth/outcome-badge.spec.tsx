@@ -17,24 +17,25 @@ const api = (inspection?: Inspection) =>
 
 const hidden = { includeHiddenElements: true };
 
-// MOB-035, Rosa Emma: the outcome frames draw a 72 pt disc over a centred
-// title. On the client band a done or sent outcome is a solid 600 disc with a
-// white glyph and a dead link a white disc; the staff card draws a 50 disc.
-const expectBadge = (
-  screen: Screen,
-  surface: "solid" | "white" | "soft",
-  icon: string,
-  title: string,
-) => {
-  const disc = screen.getByTestId("outcome-badge", hidden);
-  expect(disc).toHaveStyle({ borderRadius: 36, height: 72, width: 72 });
-  expect(disc).toHaveStyle({
-    backgroundColor: { solid: colors.emphasis, white: colors.card, soft: "#FEF6F2" }[surface],
+// Audit (C01c, C21b, C26e, kit `resultado`): on the client phone the title
+// stands alone on the band, left, and the white card starts with the 56 pt
+// rosa 100 disc and its 28 pt glyph.
+const expectResult = (screen: Screen, icon: string, title: string) => {
+  const panel = screen.getByTestId("authentication-panel");
+  const disc = within(panel).getByTestId("outcome-badge", hidden);
+  expect(disc).toHaveStyle({ backgroundColor: "#F9E7DF", borderRadius: 28, height: 56 });
+  expect(panel).toHaveStyle({
+    alignItems: "flex-start",
+    gap: 10,
+    paddingBottom: 20,
+    paddingHorizontal: 18,
+    paddingTop: 18,
   });
   const drawn = screen.getByTestId(`outcome-icon-${icon}`, hidden);
-  expect(drawn).toHaveProp("stroke", surface === "solid" ? colors.onEmphasis : colors.text);
-  expect(drawn).toHaveProp("width", 32);
-  expect(screen.getByText(title)).toHaveStyle({ textAlign: "center" });
+  expect(drawn).toHaveProp("stroke", colors.text);
+  expect(drawn).toHaveProp("width", 28);
+  expect(screen.getByTestId("screen-header")).toContainElement(screen.getByText(title));
+  expect(screen.getByText(title)).not.toHaveStyle({ textAlign: "center" });
 };
 
 describe("The outcome badge (MOB-035)", () => {
@@ -50,7 +51,16 @@ describe("The outcome badge (MOB-035)", () => {
 
       await screen.findByText("Revisa tu correo");
       if (staff) {
-        expectBadge(screen, "soft", "check", "Revisa tu correo");
+        // Audit SA-02 (E-A05): the 56 pt rosa 100 disc, centred, over a 24 pt title.
+        expect(screen.getByTestId("outcome-badge", hidden)).toHaveStyle({
+          backgroundColor: "#F9E7DF",
+          height: 56,
+        });
+        expect(screen.getByTestId("outcome-icon-check", hidden)).toHaveProp("width", 28);
+        expect(screen.getByText("Revisa tu correo")).toHaveStyle({
+          fontSize: 24,
+          textAlign: "center",
+        });
         return;
       }
       // Audit (C20b, kit `resultado`): a client's outcome under its titled bar
@@ -83,7 +93,7 @@ describe("The outcome badge (MOB-035)", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Activar cuenta" }));
 
     await screen.findByText("Tu cuenta está activa");
-    expectBadge(screen, "solid", "check", "Tu cuenta está activa");
+    expectResult(screen, "check", "Tu cuenta está activa");
   });
 
   it.each([
@@ -101,17 +111,18 @@ describe("The outcome badge (MOB-035)", () => {
       );
 
       await screen.findByText(title);
-      expectBadge(screen, "white", "clock", title);
+      expectResult(screen, "clock", title);
     },
   );
 
   it.each([
-    [null, "mail", "Confirmando tu correo", "solid"],
-    ["changed", "check", "Tu correo cambió", "solid"],
-    ["expired", "clock", "Enlace vencido", "white"],
-    ["invalid", "blocked", "Enlace no válido", "white"],
-    ["email_unavailable", "at", "Correo no disponible", "white"],
-  ] as const)("draws 22's %s outcome with its icon", async (status, icon, title, surface) => {
+    [null, "mail", "Confirmando tu correo"],
+    ["changed", "check", "Tu correo cambió"],
+    ["expired", "clock", "Enlace vencido"],
+    // Audit (C26d, C26e): the alert circle and the envelope.
+    ["invalid", "alert", "Enlace no válido"],
+    ["email_unavailable", "mail", "Correo no disponible"],
+  ] as const)("draws 22's %s outcome with its icon", async (status, icon, title) => {
     const completeEmailChange =
       status === null
         ? () => new Promise<never>(() => undefined)
@@ -121,7 +132,10 @@ describe("The outcome badge (MOB-035)", () => {
     );
 
     await screen.findByText(title);
-    expectBadge(screen, surface, icon, title);
-    expect(screen.getByText("Emma Pilates Studio")).toBeOnTheScreen();
+    expectResult(screen, icon, title);
+    // C26: only the change draws the logo; C26b–e draw no brand.
+    expect(screen.queryAllByRole("image", { name: "Emma Pilates Studio" })).toHaveLength(
+      status === "changed" ? 1 : 0,
+    );
   });
 });

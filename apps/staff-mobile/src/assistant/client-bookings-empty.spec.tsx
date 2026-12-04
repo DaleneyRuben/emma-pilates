@@ -30,9 +30,9 @@ describe("Assistant Client Bookings empty state", () => {
     expect(screen.getByText("No tiene reservas próximas")).toHaveStyle(
       textVariants["titulo-bloque"],
     );
-    const calendar = screen.getByTestId("empty-state-icon-calendar", hidden);
-    expect(calendar).toHaveProp("stroke", "#93615D");
-    expect(calendar).toHaveProp("width", 28);
+    // Board E-R09: the side drawing in its 148 pt disc, in place of the glyph.
+    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
+    expect(screen.queryByTestId("empty-state-icon-calendar", hidden)).toBeNull();
     expect(
       screen.getByText("Puedes reservarle una clase desde el horario del estudio."),
     ).toHaveStyle({ color: "#93615D", fontSize: 15 });

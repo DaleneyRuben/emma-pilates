@@ -4,7 +4,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { FullScreenImage } from "./full-screen-image";
 import { Text } from "./text";
-import { colors } from "./tokens";
+import { colors, radii, rosa } from "./tokens";
 import { textVariants } from "./type-scale";
 
 // The viewer's own provider starts from its parent's metrics, as in the app.
@@ -19,7 +19,7 @@ const render = (element: ReactElement) =>
 describe("FullScreenImage", () => {
   // E-D30, C10v: the page title and a «Cerrar» text button share the top row
   // of a white page; the image fills it, with the note under it, on no card.
-  it("heads the light view with the page title and a «Cerrar» text button", async () => {
+  it("heads the light view with the page title and a «Cerrar» outline pill", async () => {
     const screen = await render(
       <FullScreenImage
         label="Factura ampliada"
@@ -34,8 +34,21 @@ describe("FullScreenImage", () => {
 
     const title = screen.getByRole("header", { name: "Tu factura" });
     expect(title).toHaveStyle(textVariants["titulo-pagina"]);
+    // The kit's outline pill (`boton-chico`, 16 pt ×), as E-D30 and C10v draw it.
     const close = screen.getByRole("button", { name: "Cerrar" });
-    expect(within(close).getByText("Cerrar")).toHaveStyle(textVariants.boton);
+    expect(within(close).getByText("Cerrar")).toHaveStyle(textVariants["boton-chico"]);
+    expect(close).toHaveStyle({
+      backgroundColor: colors.card,
+      borderColor: colors.borderStrong,
+      borderRadius: radii.pill,
+      borderWidth: 1,
+      minHeight: 44,
+      paddingHorizontal: 14,
+    });
+    expect(screen.getByTestId("glyph-cross", { includeHiddenElements: true })).toHaveProp(
+      "width",
+      16,
+    );
     const top = within(screen.getByTestId("full-screen-image-top"));
     expect(top.getByText("Tu factura")).toBeOnTheScreen();
     expect(top.getByRole("button", { name: "Cerrar" })).toBeOnTheScreen();
@@ -45,6 +58,38 @@ describe("FullScreenImage", () => {
     expect(screen.queryByTestId("full-screen-image-card")).toBeNull();
     expect(screen.getByLabelText("Factura ampliada")).toHaveStyle({ borderRadius: 16 });
     expect(screen.getByText("Pellizca para ampliar.")).toBeOnTheScreen();
+  });
+
+  // C10a, C10v, E-M09b: the framed view lays the image in a white card on the
+  // rosa 50 ground, the note under the card.
+  it("frames the light view's image in a white card on the rosa 50 ground", async () => {
+    const screen = await render(
+      <FullScreenImage
+        framed
+        label="Código QR ampliado"
+        note="Guárdalo para elegirlo desde la galería en tu app bancaria."
+        onClose={jest.fn()}
+        title="QR del estudio"
+        tone="light"
+        uri="data:image/png;base64,AA=="
+        visible
+      />,
+    );
+
+    expect(screen.getByTestId("full-screen-image-page")).toHaveStyle({
+      backgroundColor: rosa[50],
+    });
+    const card = screen.getByTestId("full-screen-image-card");
+    expect(card).toHaveStyle({
+      backgroundColor: colors.card,
+      borderColor: rosa[100],
+      borderRadius: 20,
+      borderWidth: 1,
+      maxWidth: 480,
+      padding: 16,
+    });
+    expect(within(card).getByLabelText("Código QR ampliado")).toHaveStyle({ borderRadius: 14 });
+    expect(within(card).queryByText(/Guárdalo/)).toBeNull();
   });
 
   it("draws the light view's image whole no wider than a phone column", async () => {

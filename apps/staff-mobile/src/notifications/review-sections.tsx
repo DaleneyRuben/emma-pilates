@@ -13,6 +13,7 @@ import {
   Text,
   useRemoveAction,
 } from "@pilates/mobile-core";
+import { Fragment } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { notificationIcon } from "./notification-groups";
@@ -40,7 +41,7 @@ function PendingRow({
       accessibilityLabel={`${title}. ${detail}. ${time}`}
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.row, styles.divided, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
       {/* Board E-F07 (audit E24): the kind's icon on a disc, filled while unread. */}
       <View style={[styles.disc, !read && styles.discUnread]} testID="review-disc">
@@ -62,6 +63,9 @@ function PendingRow({
     </Pressable>
   );
 }
+
+// Audit SE-07 (E-F07): a 14 pt inset rule between rows, none under a heading.
+const Hairline = () => <View style={styles.hairline} testID="row-hairline" />;
 
 function DecidedRow({ detail, title }: { detail: string; title: string }) {
   return (
@@ -107,24 +111,26 @@ export function ReviewSections({
           <Text style={styles.heading} variant="etiqueta">
             Por revisar
           </Text>
-          {pending.map((item) => {
+          {pending.map((item, index) => {
             const line = reviewLine(item, now);
             const time = formatNotificationTime(item.createdAt, now);
             return (
-              <SwipeToRemove
-                key={item.id}
-                onRemove={() => onRemove(item)}
-                testID={`notification-swipe-${item.id}`}
-              >
-                <PendingRow
-                  detail={line.detail}
-                  icon={notificationIcon(item.type)}
-                  onPress={() => onOpen(item)}
-                  read={Boolean(item.readAt)}
-                  time={time}
-                  title={line.title}
-                />
-              </SwipeToRemove>
+              <Fragment key={item.id}>
+                {index === 0 ? null : <Hairline />}
+                <SwipeToRemove
+                  onRemove={() => onRemove(item)}
+                  testID={`notification-swipe-${item.id}`}
+                >
+                  <PendingRow
+                    detail={line.detail}
+                    icon={notificationIcon(item.type)}
+                    onPress={() => onOpen(item)}
+                    read={Boolean(item.readAt)}
+                    time={time}
+                    title={line.title}
+                  />
+                </SwipeToRemove>
+              </Fragment>
             );
           })}
         </View>
@@ -134,16 +140,18 @@ export function ReviewSections({
           <Text style={styles.heading} variant="etiqueta">
             Ya revisados
           </Text>
-          {decided.map((item) => {
+          {decided.map((item, index) => {
             const line = reviewLine(item, now);
             return (
-              <SwipeToRemove
-                key={item.id}
-                onRemove={() => onRemove(item)}
-                testID={`notification-swipe-${item.id}`}
-              >
-                <DecidedRow detail={line.detail} title={line.title} />
-              </SwipeToRemove>
+              <Fragment key={item.id}>
+                {index === 0 ? null : <Hairline />}
+                <SwipeToRemove
+                  onRemove={() => onRemove(item)}
+                  testID={`notification-swipe-${item.id}`}
+                >
+                  <DecidedRow detail={line.detail} title={line.title} />
+                </SwipeToRemove>
+              </Fragment>
             );
           })}
         </View>
@@ -163,8 +171,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 28,
   },
-  decided: { backgroundColor: colors.surfaceSubtle, borderTopColor: colors.borderSoft },
-  divided: { borderTopColor: colors.hairline },
+  decided: { backgroundColor: colors.surfaceSubtle },
   disc: {
     alignItems: "center",
     alignSelf: "flex-start",
@@ -176,12 +183,12 @@ const styles = StyleSheet.create({
   },
   discUnread: { backgroundColor: colors.primary },
   dot: { backgroundColor: colors.primary, borderRadius: radii.pill, height: 8, width: 8 },
+  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.mdLg },
   heading: { paddingBottom: spacing.xs, paddingHorizontal: spacing.lg, paddingTop: 14 },
   pressed: { opacity: 0.7 },
   row: {
     alignItems: "center",
     backgroundColor: colors.card,
-    borderTopWidth: 1,
     flexDirection: "row",
     gap: spacing.md,
     paddingHorizontal: spacing.lg,

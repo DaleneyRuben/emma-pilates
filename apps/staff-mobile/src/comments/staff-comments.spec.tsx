@@ -68,6 +68,7 @@ async function openComments(triageStatus = 200) {
     const path = typeof input === "string" ? input : input.toString();
     if (path.startsWith("/api/v1/administrator/feedback?")) {
       lists.push(path);
+      if (path.includes("status=resolved")) return Promise.resolve(jsonResponse(pageOf([], 0)));
       return Promise.resolve(
         jsonResponse(pageOf([comment], path.includes("type=problem") ? 4 : 19)),
       );
@@ -105,6 +106,15 @@ describe("Comentarios in the Staff app", () => {
     await waitFor(() => expect(lists.at(-1)).toContain("status=reviewed"));
   });
 
+  it("draws an empty tab with the side figure", async () => {
+    const { screen } = await openComments();
+
+    await fireEvent.press(screen.getByRole("tab", { name: /^Resueltos/ }));
+    expect(await screen.findByText("No hay comentarios aquí.")).toBeOnTheScreen();
+    // Board E-F18a: the side drawing in the 148 pt white disc, not a glyph.
+    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
+  });
+
   it("filters by type and app with one removable chip", async () => {
     const { lists, screen } = await openComments();
 
@@ -131,9 +141,14 @@ describe("Comentarios in the Staff app", () => {
 
     expect(await screen.findByText("Clienta · ana@example.com")).toBeOnTheScreen();
     expect(screen.getByText("App de clientas · 1.1.0 · iOS 26.2")).toBeOnTheScreen();
-    // Walk of #437 (Android tablet): the sent time takes the row's room, never cut.
-    expect(screen.getByTestId("comment-sent-at")).toHaveStyle({ flex: 1, textAlign: "right" });
+    // Audit SE-22 (E-F19): each fact stacks its label over its value, left-aligned.
+    expect(screen.getByTestId("comment-fact-sent")).toHaveStyle({
+      flexDirection: "column",
+      gap: 2,
+    });
+    expect(screen.getByTestId("comment-sent-at")).not.toHaveStyle({ textAlign: "right" });
     expect(screen.getByTestId("comment-sent-at")).not.toHaveProp("numberOfLines");
+    expect(screen.getByTestId("comment-fact-hairline")).toHaveStyle({ marginHorizontal: 16 });
     await fireEvent.press(screen.getByRole("tab", { name: "Revisado" }));
     await fireEvent.changeText(
       screen.getByLabelText("Qué cambiamos"),
@@ -146,6 +161,24 @@ describe("Comentarios in the Staff app", () => {
         { status: "reviewed", changeNote: "Arreglamos la lista en la 1.1.1." },
       ]),
     );
+  });
+
+  // Audit SE-21 (E-F19): the sender's initials white on a 40 pt rosa 600 disc,
+  // and the type a 24 pt tag with 8 pt corners.
+  it("draws the sender's disc filled and the type as a square-cornered tag", async () => {
+    const { screen } = await openComments();
+
+    await fireEvent.press(screen.getByRole("button", { name: /^Ana Pérez/ }));
+
+    const sender = within(await screen.findByTestId("comment-sender"));
+    expect(sender.queryByTestId("avatar-circle")).toBeNull();
+    expect(sender.getByText("AP")).toHaveStyle({ color: "#FFFBFB", fontSize: 12 });
+    expect(sender.getByTestId("comment-type")).toHaveStyle({
+      backgroundColor: "#93615D",
+      borderRadius: 8,
+      height: 24,
+      paddingHorizontal: 8,
+    });
   });
 
   // E-F19: «Guardar» stays on a fixed white footer panel, out of the scroll.

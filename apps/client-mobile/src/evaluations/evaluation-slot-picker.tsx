@@ -50,7 +50,7 @@ export function SoleNutritionist({ days }: { days: OpenDay[] }) {
 function NutritionistCard({ branchName, name }: { branchName: string; name: string }) {
   return (
     <View style={styles.nutritionist}>
-      <PersonAvatar name={name} photoUri={null} size={44} />
+      <PersonAvatar name={name} photoUri={null} size={40} />
       <View style={styles.nutritionistText}>
         <Text variant="titulo-fila">{name}</Text>
         <Text variant="secundario">{`Nutricionista · 45 min · ${branchName}`}</Text>
@@ -195,10 +195,10 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.mdLg,
   },
   nutritionistText: { flex: 1, gap: spacing.xxs },
-  // C13's slots: 56 high, soft 50 with a 1.5 400 outline, the time in `cifra`.
+  // C13's slots: 56 high, white with a 1.5 400 outline, the time in `cifra`.
   slot: {
     alignItems: "center",
-    backgroundColor: colors.primaryTint,
+    backgroundColor: colors.card,
     borderColor: colors.borderStrong,
     borderRadius: radii.inset,
     borderWidth: 1.5,

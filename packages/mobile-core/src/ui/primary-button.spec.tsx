@@ -132,3 +132,16 @@ describe("PrimaryButton label on Android", () => {
     expect(screen.getByText("Subir factura")).toHaveStyle({ textAlign: "center" });
   });
 });
+
+// C17v: on the dark 600 viewer the solid action is white with an ink label.
+describe("PrimaryButton on a dark ground", () => {
+  it("fills white with a white rule and an ink label", async () => {
+    const screen = await render(<PrimaryButton label="Descargar" tone="onDark" />);
+
+    expect(screen.getByRole("button", { name: "Descargar" })).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#FFFBFB",
+    });
+    expect(screen.getByText("Descargar")).toHaveStyle({ color: "#93615D" });
+  });
+});

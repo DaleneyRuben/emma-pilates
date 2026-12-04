@@ -5,6 +5,7 @@ import { KeyboardAvoidingView, Modal, ScrollView, StyleSheet, View } from "react
 import { FormField } from "../ui/form-field";
 import { Glyph } from "../ui/glyph";
 import { PrimaryButton } from "../ui/primary-button";
+import { SheetGrabber } from "../ui/sheet-pieces";
 import { SheetTitle } from "../ui/sheet-title";
 import { Text } from "../ui/text";
 import { TextButton } from "../ui/text-button";
@@ -113,7 +114,8 @@ export function ReferralCodeSheet({
           keyboardShouldPersistTaps="handled"
         >
           {confirmation === null ? null : (
-            <View style={styles.sheet}>
+            <View style={styles.sheet} testID="referral-code-confirm-sheet">
+              <SheetGrabber />
               <SheetTitle>{`¿Cambiar tu código a ${code}?`}</SheetTitle>
               <Text variant="cuerpo">
                 {`Tu código anterior ${confirmation.current} dejará de funcionar. Las ${invitees} que ya se registraron con él siguen contando para ti.`}
@@ -122,7 +124,6 @@ export function ReferralCodeSheet({
                 busy={confirmation.busy}
                 label="Cambiar código"
                 onPress={confirmation.onConfirm}
-                size="compact"
               />
               <TextButton
                 disabled={confirmation.busy}
@@ -131,7 +132,11 @@ export function ReferralCodeSheet({
               />
             </View>
           )}
-          <View style={[styles.sheet, confirmation !== null && styles.hidden]}>
+          <View
+            style={[styles.sheet, confirmation !== null && styles.hidden]}
+            testID="referral-code-sheet"
+          >
+            <SheetGrabber />
             <SheetTitle>Editar tu código</SheetTitle>
             <View style={styles.field}>
               <FormField
@@ -153,7 +158,6 @@ export function ReferralCodeSheet({
               disabled={status !== "available" && status !== "failed"}
               label="Guardar código"
               onPress={onSave}
-              size="compact"
             />
             <TextButton label="Cancelar" onPress={onDismiss} />
           </View>
@@ -180,16 +184,16 @@ const styles = StyleSheet.create({
   hidden: { display: "none" },
   note: { textAlign: "center" },
   scroll: { flexGrow: 1, justifyContent: "flex-end" },
-  // E-F14: the white sheet with its 28 pt upper corners.
+  // E-F14, C16c: the white sheet with its 28 pt upper corners, the grabber 10 pt below its top.
   sheet: {
     ...shadows.sheet,
     backgroundColor: colors.card,
     borderTopLeftRadius: radii.band,
     borderTopRightRadius: radii.band,
-    gap: spacing.mdLg,
-    paddingBottom: spacing.xxl,
+    gap: spacing.md,
+    paddingBottom: spacing.xxl + spacing.xxs,
     paddingHorizontal: spacing.xlSm,
-    paddingTop: spacing.xl,
+    paddingTop: spacing.smLg,
   },
   status: { alignItems: "center", flexDirection: "row", gap: spacing.xs },
 });

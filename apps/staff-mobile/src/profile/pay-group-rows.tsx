@@ -24,9 +24,12 @@ function groupsHint(groups: PayGroup[]): string | null {
 export function PayGroupRows({
   groups,
   onOpen,
+  selectedKey = null,
 }: {
   groups: PayGroup[];
   onOpen: (key: PayGroupKey) => void;
+  /** E-M07T: the concept open beside the statement, filled in rosa profundo. */
+  selectedKey?: PayGroupKey | null;
 }) {
   const hint = groupsHint(groups);
   const whole = groups.reduce((total, group) => total + Math.max(group.centavos, 0), 0);
@@ -42,24 +45,44 @@ export function PayGroupRows({
         </View>
       )}
       <RowCard>
-        {groups.map((group) => (
-          <Pressable
-            accessibilityLabel={`${group.label}, ${group.note === null ? "" : `${group.note}, `}${formatMoney(group.centavos)}`}
-            accessibilityRole="button"
-            key={group.key}
-            onPress={() => onOpen(group.key)}
-            style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-            testID="pay-group-row"
-          >
-            <View style={[styles.dot, { backgroundColor: group.fill }]} />
-            <View style={styles.body}>
-              <Text variant="titulo-fila">{group.label}</Text>
-              {group.note === null ? null : <Text variant="secundario">{group.note}</Text>}
-            </View>
-            <Text variant="cifra">{formatMoney(group.centavos)}</Text>
-            <Chevron size={16} strokeWidth={1.5} tone="muted" />
-          </Pressable>
-        ))}
+        {groups.map((group) => {
+          const selected = group.key === selectedKey;
+          const ink = selected ? "onDark" : "ink";
+          return (
+            <Pressable
+              accessibilityLabel={`${group.label}, ${group.note === null ? "" : `${group.note}, `}${formatMoney(group.centavos)}`}
+              accessibilityRole="button"
+              accessibilityState={selected ? { selected } : undefined}
+              key={group.key}
+              onPress={() => onOpen(group.key)}
+              style={({ pressed }) => [
+                styles.row,
+                pressed && styles.pressed,
+                selected && styles.selected,
+              ]}
+              testID="pay-group-row"
+            >
+              <View
+                style={[styles.dot, { backgroundColor: group.fill }, selected && styles.ringedDot]}
+                testID="pay-group-dot"
+              />
+              <View style={styles.body}>
+                <Text tone={ink} variant="titulo-fila">
+                  {group.label}
+                </Text>
+                {group.note === null ? null : (
+                  <Text tone={ink} variant="secundario">
+                    {group.note}
+                  </Text>
+                )}
+              </View>
+              <Text tone={ink} variant="cifra">
+                {formatMoney(group.centavos)}
+              </Text>
+              {selected ? null : <Chevron size={16} strokeWidth={1.5} tone="muted" />}
+            </Pressable>
+          );
+        })}
       </RowCard>
       {hint === null ? null : (
         <View style={styles.hintCard}>
@@ -77,6 +100,8 @@ const styles = StyleSheet.create({
   // A quiet line goes in a white card, never on the 100 screen.
   hintCard: { ...surfaces.card, paddingHorizontal: spacing.lg, paddingVertical: spacing.smLg },
   pressed: { backgroundColor: colors.surfaceSubtle },
+  // On the rosa profundo row a white ring keeps a rosa profundo dot visible.
+  ringedDot: { borderColor: colors.onEmphasis, borderWidth: 1.5 },
   row: {
     alignItems: "center",
     flexDirection: "row",
@@ -87,4 +112,5 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   section: { gap: spacing.smLg },
+  selected: { backgroundColor: colors.primary },
 });

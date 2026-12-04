@@ -6,7 +6,7 @@ import { InlineError } from "../ui/inline-error";
 import { PrimaryButton } from "../ui/primary-button";
 import { TextButton } from "../ui/text-button";
 import { AuthenticationScreen, authStyles } from "./auth-layout";
-import { emailHint, WaitNotice } from "./auth-parts";
+import { emailHint, FormAlert, WaitNotice } from "./auth-parts";
 import { serverWaitSeconds, type AuthenticationApi } from "./authentication-api";
 import { useCountdown } from "./countdown";
 import { limitKeepsAnyLink } from "./request-limit-copy";
@@ -63,7 +63,7 @@ export function RecoveryRequestScreen({
       <TextButton
         label="Volver a iniciar sesión"
         onPress={onBack}
-        style={teamAccess ? undefined : authStyles.pill}
+        style={teamAccess ? undefined : authStyles.link}
         testID="recovery-back"
       />
     );
@@ -94,6 +94,7 @@ export function RecoveryRequestScreen({
         <WaitNotice
           message={limitKeepsAnyLink}
           remainingSeconds={waitSeconds}
+          surface={teamAccess ? "ground" : "screen"}
           waitLabel="Podrás pedirlo en"
         />
       ) : null}
@@ -108,8 +109,13 @@ export function RecoveryRequestScreen({
         testID="recovery-email"
         value={email}
       />
-      {/* E31: the failure carries the alert icon, as every error of the form. */}
-      {failure === null ? null : <InlineError field>{failure}</InlineError>}
+      {/* C20c: the client's failure is the danger aviso; E-A04c (E31) keeps the
+          staff's plain line with its alert icon. */}
+      {failure === null ? null : teamAccess ? (
+        <InlineError field>{failure}</InlineError>
+      ) : (
+        <FormAlert>{failure}</FormAlert>
+      )}
       <PrimaryButton
         busy={submitting}
         disabled={limited}
@@ -118,7 +124,7 @@ export function RecoveryRequestScreen({
         testID="recovery-submit"
       />
       {limited ? (
-        <TextButton label="Volver a iniciar sesión" onPress={onBack} style={authStyles.pill} />
+        <TextButton label="Volver a iniciar sesión" onPress={onBack} style={authStyles.link} />
       ) : null}
     </AuthenticationScreen>
   );

@@ -3,6 +3,7 @@ import {
   Glyph,
   radii,
   shadows,
+  SheetGrabber,
   SheetTitle,
   spacing,
   Text,
@@ -65,7 +66,7 @@ export function InvitationMenu({
     <Modal animationType="slide" onRequestClose={onClose} transparent visible={visible}>
       <View style={styles.backdrop}>
         <View accessibilityRole="none" style={styles.sheet} testID="invitation-menu">
-          <View style={styles.grabber} />
+          <SheetGrabber />
           <SheetTitle style={styles.title}>{`Invitación de ${firstName}`}</SheetTitle>
           <View>
             <MenuRow
@@ -102,16 +103,6 @@ const styles = StyleSheet.create({
   },
   // FIX-089: the icon stands alone, with no tinted disc behind it.
   disc: { alignItems: "center", justifyContent: "center", width: 24 },
-  // The 200 grabber, drawn as its outline so no 200 fill sits on the sheet.
-  grabber: {
-    alignSelf: "center",
-    borderColor: colors.borderSoft,
-    borderRadius: radii.pill,
-    borderWidth: 2.5,
-    height: 5,
-    marginBottom: spacing.sm,
-    width: 40,
-  },
   pressed: { opacity: 0.7 },
   row: {
     alignItems: "center",

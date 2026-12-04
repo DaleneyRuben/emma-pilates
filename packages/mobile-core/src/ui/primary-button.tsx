@@ -19,8 +19,9 @@ type PrimaryButtonProps = {
   size?: "compact" | "regular";
   testID?: string;
   /** «error» and «destructivo» are an action that ends something (cancel,
-   * close, reject): an outline in Destructivo, never filled (owner decision 10). */
-  tone?: "destructivo" | "error" | "primary";
+   * close, reject): an outline in Destructivo, never filled (owner decision 10).
+   * «onDark» is the solid action on a 600 ground (C17v): white with an ink label. */
+  tone?: "destructivo" | "error" | "onDark" | "primary";
 };
 
 /**
@@ -42,7 +43,8 @@ export function PrimaryButton({
   // Busy keeps the fill: a disabled look would read as unavailable, not as working.
   const greyed = disabled && !busy;
   const ending = tone === "error" || tone === "destructivo";
-  const quiet = ending || greyed;
+  const onDark = tone === "onDark";
+  const quiet = ending || greyed || onDark;
   const button = (
     <Pressable
       accessibilityHint={greyed ? disabledReason : undefined}
@@ -55,6 +57,7 @@ export function PrimaryButton({
         styles.button,
         size === "compact" && styles.compact,
         ending && styles.destructivo,
+        onDark && styles.onDark,
         greyed && styles.disabledButton,
       ]}
       testID={testID}
@@ -103,6 +106,7 @@ const styles = StyleSheet.create({
     borderColor: colors.borderStrong,
     borderStyle: "dashed",
   },
+  onDark: { backgroundColor: colors.card, borderColor: colors.card },
   reason: { textAlign: "center" },
   withReason: { gap: spacing.smd },
 });

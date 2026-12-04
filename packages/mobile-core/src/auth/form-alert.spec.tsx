@@ -22,4 +22,15 @@ describe("FormAlert", () => {
       StyleSheet.flatten(screen.getByText("Correo o contraseña incorrectos.").props.style),
     ).toMatchObject({ color: colors.destructivo });
   });
+
+  it("fills rosa 50 on the white access sheet (C01e, C01w3, E-A02)", async () => {
+    const screen = await render(
+      <FormAlert surface="sheet">Correo o contraseña incorrectos.</FormAlert>,
+    );
+
+    expect(StyleSheet.flatten(screen.getByTestId("form-alert").props.style)).toMatchObject({
+      backgroundColor: colors.errorSurface,
+      borderColor: colors.destructivo,
+    });
+  });
 });

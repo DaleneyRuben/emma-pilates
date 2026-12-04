@@ -14,6 +14,17 @@ export const glyphShapes = {
       <Path d="M12 8v5M12 16.5v.5" />
     </>
   ),
+  // Kit `info` (C12i rules line, C02f3, C12k3): the dot on top, never the alert.
+  info: (
+    <>
+      <Circle cx={12} cy={12} r={8.5} />
+      <Path d="M12 11v5.5M12 7.5v.3" />
+    </>
+  ),
+  // C02i3: Inicio's offline notice.
+  wifi: (
+    <Path d="M4 9.5c4.7-4.3 11.3-4.3 16 0M7 13c3-2.6 7-2.6 10 0M10 16.3c1.2-1 2.8-1 4 0M12 19.3v.2" />
+  ),
   bell: (
     <>
       <Path d="M6 10a6 6 0 0 1 12 0c0 4 1.5 5.5 1.5 5.5h-15S6 14 6 10z" />
@@ -90,13 +101,8 @@ export const glyphShapes = {
       <Line x1={4} x2={20} y1={4} y2={20} />
     </>
   ),
-  // 11's pending payment (follow-up 111): two triangles and a lower fill.
-  hourglass: (
-    <>
-      <Path d="M7 4.5h10M7 19.5h10M8 4.5l4 6.2 4-6.2M8 19.5l4-6.2 4 6.2" />
-      <Line x1={10.2} x2={13.8} y1={16.8} y2={16.8} />
-    </>
-  ),
+  // Kit `hourglass` (C11's pending payment): two curved bulbs between caps.
+  hourglass: <Path d="M7 4h10M7 20h10M8 4c0 4 4 5 4 8s-4 4-4 8M16 4c0 4-4 5-4 8s4 4 4 8" />,
   leaf: (
     <>
       <Path d="M5.5 18.5c0-7.5 5-12.5 13-13.5-.6 8.3-5.6 13.5-13 13.5z" />
@@ -283,9 +289,8 @@ export const glyphShapes = {
   trash: <Path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" />,
   // Kit `UNDO` (25-mis-reservas, audit row 29): the arrow back over its bend.
   undo: <Path d="M8.5 5L4.5 9l4 4M4.5 9h9.5a5 5 0 0 1 0 10H11" />,
-  upload: (
-    <Path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M4.5 15v3.5a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5V15" />
-  ),
+  // Kit `upload`: an arrow over a flat line (C10, C10u2).
+  upload: <Path d="M12 16V5M8 9l4-4 4 4M5 19h14" />,
 } as const;
 
 export type GlyphName = keyof typeof glyphShapes;

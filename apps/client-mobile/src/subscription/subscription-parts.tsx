@@ -131,10 +131,10 @@ export function DetailRows({
           <Fragment key={label}>
             {index === 0 ? null : <View style={styles.hairline} />}
             <View style={styles.row}>
-              <Text style={styles.label} variant="cuerpo">
+              <Text style={styles.label} variant="compacto">
                 {label}
               </Text>
-              <Text style={styles.value} variant="titulo-fila">
+              <Text style={styles.value} variant="compacto-600">
                 {value}
               </Text>
             </View>

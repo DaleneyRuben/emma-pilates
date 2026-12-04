@@ -53,6 +53,19 @@ describe("Staff «Envíanos tu opinión»", () => {
     await waitFor(() => {
       expect(screen.getByText("¡Gracias por tu comentario!")).toBeOnTheScreen();
     });
+    // Board E-F12: the thanks in the white resultado card, the check on a
+    // 64 pt rosa 100 disc.
+    expect(screen.getByTestId("feedback-thanks")).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#F9E7DF",
+      paddingBottom: 20,
+      paddingHorizontal: 18,
+      paddingTop: 24,
+    });
+    expect(screen.getByTestId("state-screen-disc", { includeHiddenElements: true })).toHaveStyle({
+      backgroundColor: "#F9E7DF",
+      width: 64,
+    });
     const call = fetcher.mock.calls.find(([path]) => path === "/api/v1/feedback");
     const body = JSON.parse(String((call?.[1] as RequestInit).body)) as Record<string, string>;
     expect(body).toMatchObject({

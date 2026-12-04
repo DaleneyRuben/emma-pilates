@@ -2,6 +2,7 @@ import { randomUUID } from "expo-crypto";
 import { useRef, useState } from "react";
 import { Keyboard, Pressable, type ScrollView, StyleSheet, View } from "react-native";
 
+import { FailureBox } from "../ui/failure-box";
 import { FormField } from "../ui/form-field";
 import { FormScrollView } from "../ui/form-scroll-view";
 import { Glyph } from "../ui/glyph";
@@ -87,8 +88,10 @@ function Thanks({ onBack }: { onBack: () => void }) {
   return (
     <StateScreen
       icon="check"
+      layout="result"
       note="Lo recibió el equipo de Emma Pilates Studio y lo vamos a revisar."
       primaryAction={{ label: "Volver al perfil", onPress: onBack }}
+      testID="feedback-thanks"
       title="¡Gracias por tu comentario!"
     />
   );
@@ -168,10 +171,8 @@ export function FeedbackScreen({
               the day's limit (walkthrough n.º 76) sits right above it. */}
           <View style={styles.end} testID="feedback-form">
             {feedback.failure === null ? null : (
-              <View style={styles.failureBox}>
-                <Glyph color={colors.text} name="alert" size={18} strokeWidth={1.6} />
-                <InlineError style={styles.failure}>{feedback.failure}</InlineError>
-              </View>
+              // C25e, C25g: one ink alert and the sentence in ink, never red.
+              <FailureBox message={feedback.failure} testID="feedback-failure" />
             )}
             <PrimaryButton
               busy={feedback.sending}
@@ -201,7 +202,7 @@ const styles = StyleSheet.create({
     // C25c: the three chips share the row.
     flex: 1,
     justifyContent: "center",
-    minHeight: 36,
+    minHeight: 44,
     paddingHorizontal: spacing.mdLg,
   },
   chipMissing: { borderColor: colors.primary, borderWidth: 2 },
@@ -210,19 +211,6 @@ const styles = StyleSheet.create({
   missing: { alignItems: "center", flexDirection: "row", gap: spacing.sm },
   counterRow: { flexDirection: "row", justifyContent: "space-between" },
   end: { gap: spacing.sm, marginTop: spacing.md },
-  failure: { flex: 1 },
-  // C25e: the day's limit on 50 with a 1.5 pt 400 rule, above the button.
-  failureBox: {
-    alignItems: "flex-start",
-    backgroundColor: colors.errorTint,
-    borderColor: colors.borderStrong,
-    borderRadius: radii.inset,
-    borderWidth: 1.5,
-    flexDirection: "row",
-    gap: spacing.smLg,
-    paddingHorizontal: spacing.mdLg,
-    paddingVertical: spacing.md,
-  },
   field: { gap: spacing.sm },
   form: { ...column, paddingBottom: spacing.lg },
   screen: { gap: spacing.md },

@@ -1,58 +1,86 @@
 import type { ClientEvaluationDto } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
+  ButtonLabel,
   colors,
+  illustrationAspect,
+  illustrations,
   initials,
-  OutlinedButton,
+  NoticeRow,
   PrimaryButton,
   radii,
   spacing,
+  StatePill,
   surfaces,
   Text,
   useMountedAt,
 } from "@pilates/mobile-core";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Image, Pressable, StyleSheet, View } from "react-native";
 
 import {
+  appointmentDay,
   appointmentLead,
   appointmentPayment,
-  appointmentWhen,
 } from "./evaluation-appointment-format";
 import { clockTime, evaluationDate } from "./evaluation-format";
 import { nextEvaluationState } from "./next-evaluation-state";
 
-/** A white action inside the 600 block (C13c, C13d). */
+/**
+ * A white 44 pt action inside the 600 block (C13c, C13d); `stretch` shares
+ * its row with «Cancelar», otherwise it spans the card.
+ */
 function BlockButton({
-  accessibilityLabel,
+  busy = false,
   label,
   onPress,
   outlined,
+  stretch = false,
 }: {
-  accessibilityLabel: string;
+  busy?: boolean;
   label: string;
   onPress: () => void;
-  /** On a white card the action keeps a 400 outline. */
+  /** On a white card the action keeps a 600 outline. */
   outlined: boolean;
+  stretch?: boolean;
 }) {
   return (
     <Pressable
-      accessibilityLabel={accessibilityLabel}
+      accessibilityLabel={label}
       accessibilityRole="button"
+      accessibilityState={{ busy, disabled: busy }}
+      disabled={busy}
       onPress={onPress}
       style={({ pressed }) => [
         styles.blockButton,
+        stretch && styles.blockButtonStretch,
         outlined && styles.blockButtonOutlined,
         pressed && styles.pressed,
       ]}
     >
-      <Text variant="boton-chico">{label}</Text>
+      <ButtonLabel busy={busy} label={label} spinnerColor={colors.primary} variant="boton-chico" />
+    </Pressable>
+  );
+}
+
+/** «Cancelar» as an underlined link beside «Cambiar fecha» (C13e). */
+function CancelLink({ onPress, tone }: { onPress: () => void; tone: "ink" | "onDark" }) {
+  return (
+    <Pressable
+      accessibilityLabel="Cancelar evaluación"
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [styles.cancelLink, pressed && styles.pressed]}
+    >
+      <Text tone={tone} variant="enlace">
+        Cancelar
+      </Text>
     </Pressable>
   );
 }
 
 /**
  * C5 pick C «Todo en la cita»: the appointment in the 600 hero,
- * «Tu cita · en N días», the date and time as the block's title, the Nutritionist's
+ * «Tu cita · en N días» on a label, the hour large with the day beside it, the Nutritionist's
  * initials with the Branch and the duration, what she pays and «llega 10 min
  * antes», with «Cambiar fecha» and «Cancelar» inside. The state's line sits
  * on a white card under it. A slot the studio released draws a white card with
@@ -93,11 +121,7 @@ export function NextEvaluationCard({
           <Text variant="cuerpo">
             {`${evaluation.durationMinutes} minutos · ${evaluation.nutritionistName} · ${evaluation.branchName}`}
           </Text>
-          <View style={styles.releasedPill} testID="exception-pill">
-            <Text tone="onDark" variant="pastilla">
-              {state.chip}
-            </Text>
-          </View>
+          <StatePill tone="solid">{state.chip}</StatePill>
         </View>
         <View style={[styles.lineCard, styles.releasedNext]}>
           <Text variant="cuerpo">{state.line}</Text>
@@ -113,20 +137,43 @@ export function NextEvaluationCard({
   const tone = secondary ? "ink" : "onDark";
   return (
     <View style={styles.wrapper}>
-      <View style={secondary ? styles.cardBlock : styles.block} testID="next-evaluation">
-        <Text tone={tone} variant="etiqueta">
+      <View
+        style={
+          secondary ? styles.cardBlock : [styles.block, !showActions && styles.blockWithoutActions]
+        }
+        testID="next-evaluation"
+      >
+        {secondary ? null : (
+          // C15: the white side figure top right of the hero.
+          <Image
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            resizeMode="contain"
+            source={illustrations.sideWhite}
+            style={styles.figure}
+            testID="next-evaluation-figure"
+          />
+        )}
+        {/* Lote 5 «Tarjeta de la cita»: the lead on a label, then the hour
+            large with the short day beside it. */}
+        <StatePill testID="evaluation-lead" tone={secondary ? "outline" : "white"}>
           {appointmentLead(evaluation.startsAt, today)}
-        </Text>
-        <Text tone={tone} variant="titulo-bloque">
-          {appointmentWhen(evaluation.startsAt)}
-        </Text>
+        </StatePill>
+        <View style={styles.when}>
+          <Text tone={tone} variant={secondary ? "cifra-grande" : "hora-grande"}>
+            {clockTime(evaluation.startsAt)}
+          </Text>
+          <Text tone={tone} variant="titulo-lista">
+            {appointmentDay(evaluation.startsAt)}
+          </Text>
+        </View>
         <View style={styles.person}>
           <View style={[styles.initials, secondary && styles.initialsOnCard]}>
             <Text allowFontScaling={false} variant="pastilla">
               {initials(evaluation.nutritionistName)}
             </Text>
           </View>
-          <Text style={styles.personText} tone={tone} variant="cuerpo">
+          <Text style={styles.personText} tone={tone} variant="compacto">
             {`${evaluation.nutritionistName} · ${evaluation.branchName} · ${evaluation.durationMinutes} min`}
           </Text>
         </View>
@@ -136,57 +183,70 @@ export function NextEvaluationCard({
         {showActions ? (
           <View style={styles.actions}>
             {state.needsReceipt ? (
-              <OutlinedButton
+              <BlockButton
                 busy={uploading}
                 label="Sube tu comprobante de transferencia"
                 onPress={onAttachReceipt}
+                outlined={secondary}
               />
             ) : null}
             {state.canMove || state.canCancel ? (
-              <View style={styles.actionRow}>
+              <View style={styles.actionRow} testID="evaluation-action-row">
                 {state.canMove ? (
                   <BlockButton
-                    accessibilityLabel="Cambiar fecha"
                     label="Cambiar fecha"
                     onPress={onMove}
                     outlined={secondary}
+                    stretch
                   />
                 ) : null}
-                {state.canCancel ? (
-                  <BlockButton
-                    accessibilityLabel="Cancelar evaluación"
-                    label="Cancelar"
-                    onPress={onCancel}
-                    outlined={secondary}
-                  />
-                ) : null}
+                {state.canCancel ? <CancelLink onPress={onCancel} tone={tone} /> : null}
               </View>
             ) : null}
           </View>
         ) : null}
       </View>
-      <View style={styles.lineCard}>
-        <Text variant="cuerpo">{state.line}</Text>
-      </View>
+      {/* C13c–C13h, C15: the state line is the kit's aviso strip with its glyph. */}
+      <NoticeRow icon={state.lineIcon} message={state.line} testID="next-evaluation-line" />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  actionRow: { flexDirection: "row", gap: spacing.sm },
-  actions: { gap: spacing.sm, marginTop: spacing.sm },
-  block: { ...surfaces.emphasis, gap: spacing.sm, padding: spacing.xlSm },
+  actionRow: { alignItems: "center", flexDirection: "row", gap: spacing.md },
+  actions: { gap: spacing.sm, marginTop: spacing.smd },
+  // C13c: 16/20 with 10 under the actions; 18 without them (C13f2).
+  block: {
+    ...surfaces.emphasis,
+    gap: spacing.smd,
+    overflow: "hidden",
+    paddingBottom: spacing.smLg,
+    paddingHorizontal: spacing.xlSm,
+    paddingTop: spacing.lg,
+  },
+  blockWithoutActions: { paddingBottom: spacing.lgXl },
   blockButton: {
     alignItems: "center",
     backgroundColor: colors.card,
+    borderColor: colors.card,
     borderRadius: radii.button,
-    flex: 1,
+    borderWidth: 1.5,
     justifyContent: "center",
     minHeight: 44,
-    paddingHorizontal: spacing.sm,
+    paddingHorizontal: spacing.mdLg,
   },
-  blockButtonOutlined: { borderColor: colors.borderStrong, borderWidth: 1.5 },
+  blockButtonOutlined: { borderColor: colors.primary },
+  blockButtonStretch: { flex: 1 },
+  cancelLink: { justifyContent: "center", minHeight: 44, paddingHorizontal: spacing.smd },
   cardBlock: { ...surfaces.card, gap: spacing.xs, padding: spacing.lg },
+  figure: {
+    height: 116 / illustrationAspect.side,
+    opacity: 0.9,
+    position: "absolute",
+    right: -22,
+    top: 8,
+    width: 116,
+  },
   initials: {
     alignItems: "center",
     backgroundColor: colors.onEmphasis,
@@ -195,7 +255,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 30,
   },
-  initialsOnCard: { backgroundColor: colors.primaryTint },
+  initialsOnCard: {
+    backgroundColor: colors.primaryTint,
+    borderColor: colors.borderSoft,
+    borderWidth: 1,
+  },
   // The state's line on its own white card under the block.
   lineCard: {
     ...surfaces.card,
@@ -208,13 +272,12 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.85 },
   releasedCard: { ...surfaces.card, gap: spacing.sm, padding: spacing.lgXl },
   releasedNext: { padding: spacing.lg },
-  releasedPill: {
-    alignSelf: "flex-start",
-    backgroundColor: colors.emphasis,
-    borderRadius: radii.pill,
-    justifyContent: "center",
-    minHeight: 28,
-    paddingHorizontal: spacing.md,
+  when: {
+    alignItems: "baseline",
+    flexDirection: "row",
+    gap: spacing.md,
+    marginBottom: spacing.xs,
+    marginTop: spacing.smLg,
   },
   wrapper: { gap: spacing.md },
 });

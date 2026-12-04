@@ -23,13 +23,24 @@ describe("AuthenticationScreen", () => {
     expect(screen.getByTestId("screen-header")).toContainElement(
       screen.getByText("Revisa tu correo"),
     );
+    // Audit (C01c, kit `resultado`): the title alone on the band, left; the
+    // card opens with the 56 pt rosa 100 disc.
+    expect(screen.getByText("Revisa tu correo")).not.toHaveStyle({ textAlign: "center" });
     const panel = screen.getByTestId("authentication-panel");
-    expect(panel).toHaveStyle({ backgroundColor: "#FFFBFB", borderRadius: 20 });
+    expect(panel).toHaveStyle({
+      alignItems: "flex-start",
+      backgroundColor: "#FFFBFB",
+      borderRadius: 20,
+    });
+    expect(panel).toContainElement(
+      screen.getByTestId("outcome-badge", { includeHiddenElements: true }),
+    );
     expect(panel).toContainElement(screen.getByText("Te enviamos un enlace"));
     expect(panel).not.toContainElement(screen.getByText("Iniciar sesión"));
   });
 
-  it("draws a staff outcome and its actions inside the card", async () => {
+  // E-A07: a staff link page draws its outcome and actions in the access sheet.
+  it("draws a staff outcome and its actions inside the access sheet", async () => {
     const screen = await render(
       <AuthenticationScreen
         actions={<Text variant="enlace">Ir a iniciar sesión</Text>}
@@ -41,10 +52,20 @@ describe("AuthenticationScreen", () => {
       </AuthenticationScreen>,
     );
 
-    const panel = screen.getByTestId("authentication-panel");
-    expect(panel).toHaveStyle({ alignItems: "center" });
-    expect(panel).toContainElement(screen.getByText("Tu cuenta está activa"));
-    expect(panel).toContainElement(screen.getByText("Ir a iniciar sesión"));
+    const sheet = screen.getByTestId("staff-access-sheet");
+    expect(sheet).toContainElement(screen.getByText("Tu cuenta está activa"));
+    // Audit SA-02 (E-A07, E-A10): a 56 pt rosa 100 disc and a 24 pt serif title.
+    expect(screen.getByTestId("outcome-badge", { includeHiddenElements: true })).toHaveStyle({
+      backgroundColor: "#F9E7DF",
+      height: 56,
+      width: 56,
+    });
+    expect(screen.getByText("Tu cuenta está activa")).toHaveStyle({
+      fontFamily: "Lora_500Medium",
+      fontSize: 24,
+      textAlign: "center",
+    });
+    expect(sheet).toContainElement(screen.getByText("Ir a iniciar sesión"));
   });
 
   it("keeps a form screen's title in its card", async () => {

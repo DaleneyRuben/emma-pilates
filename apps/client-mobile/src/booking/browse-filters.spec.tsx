@@ -1,7 +1,8 @@
 import { render } from "@testing-library/react-native";
-import { colors, shadows } from "@pilates/mobile-core";
+import { StyleSheet } from "react-native";
+import { colors, shadows, textVariants } from "@pilates/mobile-core";
 
-import { DayStrip } from "./browse-filters";
+import { DayStrip, DayStripOther } from "./browse-filters";
 
 const dates = [
   "2026-11-02",
@@ -42,5 +43,31 @@ describe("Client day strip", () => {
         ...shadows.disc,
       });
     }
+  });
+
+  // C03 (audit CB-03): the day number is titulo-lista (Lora 18) on a 58 pt
+  // tile, with 6 pt between tiles; a later day picked in «Otra» matches.
+  it("draws the day number in titulo-lista on 58 pt tiles six points apart", async () => {
+    const screen = await render(
+      <DayStrip dates={dates} onSelect={jest.fn()} selected="2026-11-02" today="2026-11-02" />,
+    );
+
+    expect(screen.getByText("3")).toHaveStyle(textVariants["titulo-lista"]);
+    expect(screen.getByTestId("browse-day-2026-11-03")).toHaveStyle({
+      minHeight: 58,
+      paddingVertical: 6,
+    });
+    expect(StyleSheet.flatten(screen.getByTestId("browse-day-2026-11-03").props.style).height).toBe(
+      undefined,
+    );
+    expect(screen.getByTestId("browse-day-strip")).toHaveStyle({ gap: 6 });
+  });
+
+  it("draws a later day picked in «Otra» in titulo-lista", async () => {
+    const screen = await render(
+      <DayStripOther accessibilityLabel="Otra" label="14" onPress={jest.fn()} selected />,
+    );
+
+    expect(screen.getByText("14")).toHaveStyle(textVariants["titulo-lista"]);
   });
 });

@@ -85,6 +85,17 @@ describe("Client Reservar booking window (FIX-026)", () => {
     await fireEvent.press(screen.getByTestId("browse-day-other"));
     await waitFor(() => expect(screen.getByText("Elige otra fecha")).toBeOnTheScreen());
     expect(screen.getByTestId(`browse-other-${dates[6]}`)).toBeOnTheScreen();
+    // Audit CB-04 (C03d): the shared grabber, 28 pt corners, the day number in Lora 18.
+    expect(screen.getByTestId("sheet-grabber")).toHaveStyle({ backgroundColor: "#DAB9AB" });
+    expect(screen.getByTestId("other-date-sheet")).toHaveStyle({
+      borderTopLeftRadius: 28,
+      gap: 12,
+      paddingTop: 10,
+    });
+    expect(within(screen.getByTestId(`browse-other-${dates[6]}`)).getByText(/^\d+$/)).toHaveStyle({
+      fontFamily: "Lora_500Medium",
+      fontSize: 18,
+    });
     expect(screen.getByTestId(`browse-other-${dates[13]}`)).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId(`browse-other-${dates[10]}`));
 

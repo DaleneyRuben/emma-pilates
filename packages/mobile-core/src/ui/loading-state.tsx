@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { BoneFacts, BoneForm, BoneList, BoneMainCard } from "./skeleton";
@@ -10,8 +11,30 @@ export type LoadingShape = "detail" | "form" | "list" | "main-card-list";
  * A screen's first load (owner decision 9, 2026-12-01): the shape of the
  * screen in rosa tones, announced as progress with the screen's Spanish
  * label. The studio's logo appears only when the app opens (`launch-splash`).
+ * A screen whose board draws its own shape passes those bones as `children`
+ * (pieces in `skeleton-pieces`), spaced 10 apart like the boards.
  */
-export function LoadingState({ label, shape = "list" }: { label: string; shape?: LoadingShape }) {
+export function LoadingState({
+  children,
+  label,
+  shape = "list",
+}: {
+  children?: ReactNode;
+  label: string;
+  shape?: LoadingShape;
+}) {
+  if (children !== undefined) {
+    return (
+      <View
+        accessibilityLabel={label}
+        accessibilityRole="progressbar"
+        accessible
+        style={[styles.area, styles.own]}
+      >
+        {children}
+      </View>
+    );
+  }
   return (
     <View accessibilityLabel={label} accessibilityRole="progressbar" accessible style={styles.area}>
       {shape === "list" ? <BoneList /> : null}
@@ -34,4 +57,5 @@ export function LoadingState({ label, shape = "list" }: { label: string; shape?:
 
 const styles = StyleSheet.create({
   area: { alignSelf: "stretch", flex: 1, gap: spacing.md },
+  own: { gap: spacing.smLg },
 });

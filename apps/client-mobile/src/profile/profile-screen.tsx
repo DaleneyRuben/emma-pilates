@@ -10,7 +10,6 @@ import {
   appVersionLabel,
   BiometricSwitchRow,
   BrandToast,
-  LoadingState,
   LogoutCard,
   LogoutConfirmationSheet,
   openPublicPage,
@@ -36,6 +35,7 @@ import { useClientFetcher } from "../client-fetcher";
 import { formatCivilDate } from "../home/home-format";
 import { planClasses } from "../home/plan-classes";
 import { ProfileIdentity } from "./profile-identity";
+import { ProfileLoading } from "./profile-loading";
 import { ProfileRow, ProfileRowCard } from "./profile-rows";
 import { useClientPhoto } from "./use-client-photo";
 
@@ -79,21 +79,22 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
     profile.data?.status === 200 ? (profile.data.data.photo?.imageAssetId ?? null) : null,
   );
 
-  // C18: the tab's root, so the band has no way back.
+  // C18: the tab's root, so the band has no way back; C18a and C18a2 keep
+  // the plank while it loads or fails (follow-up 317).
   const header = <ScreenHeader title="Perfil" />;
 
   if (profile.isPending) {
     return (
-      <Screen style={styles.screen}>
+      <Screen decoration="plank" style={styles.screen}>
         {header}
-        <LoadingState label="Cargando perfil" />
+        <ProfileLoading />
       </Screen>
     );
   }
 
   if (profile.isError || profile.data.status !== 200) {
     return (
-      <Screen style={styles.screen}>
+      <Screen decoration="plank" style={styles.screen}>
         {header}
         <QueryFailure label="No pudimos cargar tu perfil." onRetry={() => void profile.refetch()} />
       </Screen>
@@ -139,7 +140,9 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
       <ScrollView contentContainerStyle={styles.content}>
         {/* 18T: on a tablet the identity, «Cerrar sesión» and the footer sit
             in a 300 pt column beside the lists. */}
+        {/* Audit CH-16 (18T): the columns 24 apart, each a 12 pt stack. */}
         <TabletColumns
+          gap={spacing.xl}
           left={
             <>
               {/* Redesign C18, 18T: the identity, then «Editar». */}
@@ -179,18 +182,21 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
               )}
               {wide ? (
                 <>
+                  {/* Audit CH-15 (18T, decision 10): the Destructivo outline. */}
                   <OutlinedButton
                     label="Cerrar sesión"
                     onPress={() => setConfirmingLogout(true)}
                     testID="profile-logout"
+                    tone="error"
                   />
-                  {/* 18T: the column's own gap is 16 pt. */}
+                  {/* 18T: the footer follows at the column's own 12 pt gap. */}
                   {footer(spacing.lg)}
                 </>
               ) : null}
             </>
           }
           leftWidth={300}
+          stackGap={spacing.md}
           right={
             <>
               {/* Follow-up 293 (C18): no group holds a single row. */}

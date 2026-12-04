@@ -5,7 +5,7 @@ import { ClockIcon } from "../ui/clock-icon";
 import { Glyph } from "../ui/glyph";
 import { OutlinedButton } from "../ui/outlined-button";
 import { Text } from "../ui/text";
-import { colors, radii, spacing, surfaces } from "../ui/tokens";
+import { colors, radii, rosa, spacing } from "../ui/tokens";
 import { formatCountdown } from "./countdown";
 
 /** S01/S18 suggest the studio's own domain to the team (MOB-036). */
@@ -13,10 +13,22 @@ import { formatCountdown } from "./countdown";
 export const emailHint = (teamAccess: boolean) =>
   `Ej.: ${teamAccess ? "tu@emmapilates.bo" : "tu@correo.com"}`;
 
-/** A form-level failure above the fields: never says which field failed. */
-export function FormAlert({ children }: PropsWithChildren) {
+/**
+ * A form-level failure above the fields: never says which field failed. White
+ * on the 50 ground; «sheet» fills it rosa 50 on the white access sheet
+ * (C01e, C01w3, E-A02, E-A06e, E-A15c).
+ */
+export function FormAlert({
+  children,
+  surface = "ground",
+}: PropsWithChildren<{ surface?: "ground" | "sheet" }>) {
   return (
-    <View accessibilityRole="alert" accessible style={styles.alert} testID="form-alert">
+    <View
+      accessibilityRole="alert"
+      accessible
+      style={[styles.alert, surface === "sheet" && styles.alertOnSheet]}
+      testID="form-alert"
+    >
       <Glyph
         color={colors.destructivo}
         name="alert"
@@ -40,13 +52,26 @@ export function WaitNotice({
 }: {
   message: string;
   remainingSeconds: number;
-  /** «card» for a white box on a pending card's tint, as S06 draws it. */
-  surface?: "card" | "screen";
+  /**
+   * «screen» (default) a white box on the 50 ground (C20l, C01b2g, C01m4);
+   * «sheet» the 50 fill on the white sign-in sheet (C01t); «card» a white box
+   * ruled in 400 on a pending card's tint, as S06 draws it; «ground» a white
+   * box ruled in rosa 200 on the team's recovery screen (E-A04b).
+   */
+  surface?: "card" | "ground" | "screen" | "sheet";
   /** The start of the countdown line, such as «Podrás intentarlo en». */
   waitLabel: string;
 }) {
   return (
-    <View style={[styles.notice, surface === "card" && styles.noticeOnCard]} testID="wait-notice">
+    <View
+      style={[
+        styles.notice,
+        surface === "sheet" && styles.noticeOnSheet,
+        surface === "card" && styles.noticeOnCard,
+        surface === "ground" && styles.noticeOnGround,
+      ]}
+      testID="wait-notice"
+    >
       <ClockIcon testID="wait-notice-clock" />
       <View style={styles.noticeBody}>
         <Text accessibilityRole="alert" variant="cuerpo">
@@ -68,15 +93,24 @@ export function SecondaryButton({
   disabled = false,
   label,
   onPress,
+  tone = "neutral",
 }: {
   busy?: boolean;
   disabled?: boolean;
   label: string;
   onPress: () => void;
-  /** Kept for callers: a confirmation guards the destructive one, never red. */
+  /** «error» draws the Destructivo outline (C01x «Sí, cancelar registro», decision 10). */
   tone?: "error" | "neutral";
 }) {
-  return <OutlinedButton busy={busy} disabled={disabled} label={label} onPress={onPress} />;
+  return (
+    <OutlinedButton
+      busy={busy}
+      disabled={disabled}
+      label={label}
+      onPress={onPress}
+      tone={tone === "error" ? "error" : "primary"}
+    />
+  );
 }
 
 /** A discreet action in the muted tone, such as «Cancelar registro». */
@@ -108,18 +142,18 @@ export function QuietButton({
 export function FooterPrompt({
   action,
   onPress,
-  pill = false,
   prompt,
+  tall = false,
 }: {
   action: string;
   onPress: () => void;
-  /** On the 100 screen, under the form, the line rides on a white pill (C01b4). */
-  pill?: boolean;
   prompt: string;
+  /** Under a form's button the line is a plain 44 pt row on the ground (C01b). */
+  tall?: boolean;
 }) {
   return (
     <View style={styles.footer}>
-      <View style={[styles.footerLine, pill && styles.footerPill]}>
+      <View style={[styles.footerLine, tall && styles.footerTall]} testID="footer-prompt-line">
         <Text variant="cuerpo">{prompt}</Text>
         <Pressable
           accessibilityLabel={action}
@@ -135,13 +169,7 @@ export function FooterPrompt({
 }
 
 const styles = StyleSheet.create({
-  footerPill: {
-    alignSelf: "center",
-    backgroundColor: colors.card,
-    borderRadius: radii.pill,
-    minHeight: 40,
-    paddingHorizontal: spacing.lg,
-  },
+  footerTall: { minHeight: 44 },
   quiet: {
     alignItems: "center",
     justifyContent: "center",
@@ -171,21 +199,34 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.md,
   },
+  alertOnSheet: { backgroundColor: colors.errorSurface },
   alertText: { flex: 1 },
-  // C01t, C20l: the wait on the soft inset, its time in weight.
+  // C20l, C01b2g: the wait on a white aviso over the 50 ground, its time in weight.
   notice: {
-    ...surfaces.soft,
     alignItems: "flex-start",
+    backgroundColor: colors.card,
+    borderColor: colors.borderSoft,
+    borderRadius: radii.cell,
+    borderWidth: 1,
     flexDirection: "row",
     gap: spacing.smLg,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.mdLg,
+    paddingHorizontal: spacing.mdLg,
+    paddingVertical: spacing.md,
   },
+  noticeOnSheet: { backgroundColor: colors.surface },
   noticeOnCard: {
     backgroundColor: colors.card,
     borderColor: colors.borderStrong,
-    borderRadius: 10,
     gap: 10,
+    paddingHorizontal: spacing.mdLg,
+    paddingVertical: spacing.md,
+  },
+  noticeOnGround: {
+    backgroundColor: colors.card,
+    borderColor: rosa[200],
+    borderRadius: radii.cell,
+    borderWidth: 1,
+    gap: spacing.smLg,
     paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.md,
   },

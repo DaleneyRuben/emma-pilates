@@ -10,12 +10,21 @@ import { colors, shadows, spacing } from "./tokens";
 export type BrandToastProps = {
   /** One line under the title, such as «Te quedan 9 clases en tu plan». */
   note?: string;
-  onClose: () => void;
   /** Overrides, such as a larger bottom inset on a screen without a tab bar. */
   style?: StyleProp<ViewStyle>;
   testID?: string;
   title: string;
-};
+} & (
+  | {
+      /**
+       * The kit's brief notice (C02h4, C02l `aviso-breve`): a `compacto-600`
+       * title beside an 18 pt check and no ×; it leaves on a timer.
+       */
+      brief: true;
+      onClose?: undefined;
+    }
+  | { brief?: false; onClose: () => void }
+);
 
 /**
  * The confirmation toast (follow-up 225 §7): Rosa profundo, radius 14, a
@@ -23,34 +32,48 @@ export type BrandToastProps = {
  * `Screen`: it floats 16 above the screen's bottom edge, which on a tab screen
  * is the tab bar. It never closes on its own; pair it with `useStickyNotice`.
  */
-export function BrandToast({ note, onClose, style, testID, title }: BrandToastProps) {
+export function BrandToast({
+  brief = false,
+  note,
+  onClose,
+  style,
+  testID,
+  title,
+}: BrandToastProps) {
   const bottom = useNoticeBottom();
   return (
     <View
       accessibilityLiveRegion="polite"
       accessibilityRole="alert"
-      style={[styles.toast, { bottom }, style]}
+      style={[styles.toast, brief && styles.brief, { bottom }, style]}
       testID={testID}
     >
-      <Glyph color={colors.white} name="check" size={20} strokeWidth={1.8} />
+      <Glyph
+        color={colors.white}
+        name="check"
+        size={brief ? 18 : 20}
+        strokeWidth={brief ? 1.7 : 1.8}
+      />
       <View style={styles.text}>
-        <Text tone="onDark" variant="titulo-fila">
+        <Text tone="onDark" variant={brief ? "compacto-600" : "titulo-fila"}>
           {title}
         </Text>
         {note === undefined ? null : (
-          <Text tone="onDark" variant="cuerpo">
+          <Text tone="onDark" variant="compacto">
             {note}
           </Text>
         )}
       </View>
-      <Pressable
-        accessibilityLabel="Cerrar aviso"
-        accessibilityRole="button"
-        onPress={onClose}
-        style={styles.close}
-      >
-        <Glyph color={colors.white} name="cross" size={16} strokeWidth={1.8} />
-      </Pressable>
+      {onClose === undefined ? null : (
+        <Pressable
+          accessibilityLabel="Cerrar aviso"
+          accessibilityRole="button"
+          onPress={onClose}
+          style={styles.close}
+        >
+          <Glyph color={colors.white} name="cross" size={16} strokeWidth={1.8} />
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -76,6 +99,7 @@ export function useStickyNotice<T>(notice: T | undefined, dismiss: () => void): 
 }
 
 const styles = StyleSheet.create({
+  brief: { paddingRight: spacing.mdLg },
   close: { alignItems: "center", height: 44, justifyContent: "center", width: 44 },
   text: { flex: 1, gap: spacing.xxs },
   toast: {
@@ -84,11 +108,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     borderRadius: 18,
     flexDirection: "row",
-    gap: spacing.md,
+    gap: spacing.smLg,
     left: spacing.lg,
     paddingBottom: spacing.md,
-    paddingLeft: spacing.lg,
-    paddingRight: spacing.sm,
+    paddingLeft: spacing.mdLg,
+    paddingRight: spacing.xs,
     paddingTop: spacing.md,
     position: "absolute",
     right: spacing.lg,

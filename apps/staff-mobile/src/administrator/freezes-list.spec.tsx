@@ -74,6 +74,8 @@ describe("freezes list", () => {
     await waitFor(() =>
       expect(screen.getByText("No hay solicitudes por revisar")).toBeOnTheScreen(),
     );
+    // Board E-D08: the side drawing in a 104 pt disc.
+    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({ height: 104 });
     const texts = screen.getAllByText(/.+/).map((node) => String(node.props.children));
     expect(texts.indexOf(explanation)).toBe(texts.indexOf("Congelamientos") + 1);
     expect(texts.indexOf(explanation)).toBeLessThan(

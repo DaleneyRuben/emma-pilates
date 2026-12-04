@@ -1,4 +1,4 @@
-import { cleanup } from "@testing-library/react-native";
+import { cleanup, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import { jsonResponse } from "../test-support";
@@ -33,6 +33,10 @@ describe("the Staff client overview with a payment in review", () => {
       screen.getByText("Paquete de 8 clases · Administración lo revisa y activa el plan de Lucía."),
     ).toBeOnTheScreen();
     expect(screen.queryByText("Sin plan activo")).toBeNull();
+    // Audit SB-07 (E-C10a): the card carries the document icon.
+    const card = within(screen.getByTestId("client-payment-in-review"));
+    expect(card.getByTestId("glyph-document", { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(card.queryByTestId("glyph-receipt", { includeHiddenElements: true })).toBeNull();
     expect(screen.queryByRole("button", { name: "Registrar pago" })).toBeNull();
   });
 });

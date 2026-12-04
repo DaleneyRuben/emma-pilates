@@ -12,10 +12,12 @@ import {
   ConfirmationSheet,
   dayChipLabel,
   EmptyState,
+  ExceptionPill,
   formatSessionDate,
   formatTimeRange,
   IconRow,
   IconRowGroup,
+  illustrations,
   isInsideCancellationWindow,
   LoadingState,
   NoticeRow,
@@ -27,7 +29,6 @@ import {
   Text,
   useStickyNotice,
   useStudioRules,
-  ExceptionPill,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
@@ -196,7 +197,7 @@ export function ClientBookingsScreen({
       <ClientRecordsHeader context={context} selected="upcoming" />
       {failure !== null ? (
         <View accessibilityLabel={failure} accessibilityRole="alert">
-          <NoticeRow message={failure} />
+          <NoticeRow bordered message={failure} />
         </View>
       ) : null}
       {upcoming.isPending ? (
@@ -215,6 +216,7 @@ export function ClientBookingsScreen({
             />
           }
           icon="calendar"
+          illustration={illustrations.side}
           message="Puedes reservarle una clase desde el horario del estudio."
           title="No tiene reservas próximas"
           variant="plain"

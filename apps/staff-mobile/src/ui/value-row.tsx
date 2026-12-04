@@ -5,25 +5,30 @@ import { StyleSheet, View } from "react-native";
 /**
  * A label and its value on one Lino row (v2 S10, S14, S25 summaries): the key
  * in `cuerpo`, the value in `titulo-fila`. `strong` is the total: its key in
- * `titulo-fila`, its amount in `cifra`.
+ * `titulo-fila`, its amount in `cifra`. `compact` is the boards' value table
+ * (audit SC-18, E-D04, E-D15): keys in `compacto`, values in `compacto-600`,
+ * 44 pt rows 14 pt from the sides; a strong total keeps `titulo-fila`.
  */
 export function ValueRow({
+  compact = false,
   label,
   strong = false,
   value,
 }: {
+  compact?: boolean;
   label: string;
   strong?: boolean;
   value: ReactNode;
 }) {
+  const small = compact && !strong;
   return (
-    <View style={styles.row}>
-      <Text style={styles.label} variant={strong ? "titulo-fila" : "cuerpo"}>
+    <View style={[styles.row, compact && styles.compact]} testID="value-row">
+      <Text style={styles.label} variant={strong ? "titulo-fila" : small ? "compacto" : "cuerpo"}>
         {label}
       </Text>
       {typeof value === "string" ? (
         // Board E-D04 `tabla` (audit E20): a strong row's figure is bold sans, not Lora.
-        <Text style={styles.value} variant="titulo-fila">
+        <Text style={styles.value} variant={small ? "compacto-600" : "titulo-fila"}>
           {value}
         </Text>
       ) : (
@@ -34,6 +39,7 @@ export function ValueRow({
 }
 
 const styles = StyleSheet.create({
+  compact: { minHeight: 44, paddingHorizontal: spacing.mdLg },
   label: { flexShrink: 1 },
   row: {
     alignItems: "center",

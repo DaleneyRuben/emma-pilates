@@ -46,7 +46,18 @@ describe("EmptyState", () => {
     });
   });
 
-  it("draws the panel variant as the same card, uncentred", async () => {
+  it("draws the card variant inside the kit's white tarjeta", async () => {
+    const screen = await render(
+      <EmptyState icon="check" message="Todo en orden." title="Sin fallas" variant="card" />,
+    );
+
+    expect(screen.getByText("Sin fallas").parent?.parent).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderRadius: 20,
+    });
+  });
+
+  it("draws the panel variant as the tablet's «nothing chosen» prompt", async () => {
     const screen = await render(
       <EmptyState
         icon="person"
@@ -56,11 +67,12 @@ describe("EmptyState", () => {
       />,
     );
 
-    const flat = StyleSheet.flatten(
-      screen.getByText("Selecciona un cliente para ver sus detalles").parent?.props.style,
-    );
-    expect(flat).not.toHaveProperty("backgroundColor");
+    const title = screen.getByText("Selecciona un cliente para ver sus detalles");
+    expect(title).toHaveStyle(textVariants["titulo-fila"]);
+    const flat = StyleSheet.flatten(title.parent?.props.style);
+    expect(flat).toMatchObject({ backgroundColor: "#FFFBFB", gap: 12, paddingVertical: 28 });
     expect(flat).not.toHaveProperty("flex");
+    expect(screen.getByTestId("empty-state-disc")).toHaveStyle({ backgroundColor: "#FEF6F2" });
     expect(screen.getByTestId("empty-state-icon-person", hidden)).toHaveProp("stroke", "#93615D");
   });
 });

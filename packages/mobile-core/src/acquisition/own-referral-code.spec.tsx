@@ -64,6 +64,28 @@ describe("own referral code (BKM-017)", () => {
     expect(Clipboard.setStringAsync).toHaveBeenCalledWith("LUCIA");
   });
 
+  // Audit CH-01 (C16, E-F13): the hero is padded 20 20 12, tighter under «Editar código».
+  it("pads the hero card 20 on top and sides and 12 at its foot", async () => {
+    const screen = await render(
+      <ShareableReferralCodeCard
+        code="LUCIA"
+        emphasis
+        fetcher={jest.fn().mockResolvedValue(new Response("{}", { status: 404 }))}
+        onChanged={jest.fn()}
+        onCopied={jest.fn()}
+        onShare={jest.fn()}
+      />,
+      { wrapper },
+    );
+
+    expect(screen.getByTestId("referral-code-card")).toHaveStyle({
+      backgroundColor: "#93615D",
+      paddingBottom: 12,
+      paddingHorizontal: 20,
+      paddingTop: 20,
+    });
+  });
+
   it("checks the new code live, confirms that the old one stops working, and saves it", async () => {
     jest.useFakeTimers();
     const onChanged = jest.fn();
@@ -82,6 +104,15 @@ describe("own referral code (BKM-017)", () => {
     });
 
     await fireEvent.press(await screen.findByRole("button", { name: "Editar código" }));
+    // Audit SE-18 (E-F14a, C16c): the sheet opens with the shared grabber, 10 pt below its top.
+    // Audit CH-02 (C16c): gap 12, 34 pt below, and 52 pt buttons.
+    expect(screen.getByTestId("referral-code-sheet")).toHaveStyle({
+      gap: 12,
+      paddingBottom: 34,
+      paddingTop: 10,
+    });
+    expect(screen.getByRole("button", { name: "Guardar código" })).toHaveStyle({ minHeight: 52 });
+    expect(screen.getByTestId("sheet-grabber")).toHaveStyle({ backgroundColor: "#DAB9AB" });
     const field = screen.getByLabelText("Tu nuevo código");
     await fireEvent.changeText(field, "sofia");
     await act(async () => {
@@ -104,6 +135,9 @@ describe("own referral code (BKM-017)", () => {
         "Tu código anterior LUCIA dejará de funcionar. Las amigas que ya se registraron con él siguen contando para ti.",
       ),
     ).toBeOnTheScreen();
+    expect(screen.getByTestId("referral-code-confirm-sheet")).toHaveStyle({ paddingTop: 10 });
+    expect(screen.getByTestId("sheet-grabber")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Cambiar código" })).toHaveStyle({ minHeight: 52 });
     await fireEvent.press(screen.getByRole("button", { name: "Cambiar código" }));
 
     await waitFor(() => {

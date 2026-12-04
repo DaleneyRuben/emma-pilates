@@ -4,32 +4,17 @@ import {
   Chevron,
   ClassThumb,
   colors,
-  dayChipLabel,
   formatCancellationWindow,
   formatStartTime,
   formatTimeRange,
-  Glyph,
-  type GlyphName,
   isInsideCancellationWindow,
-  radii,
-  rosa,
+  SheetFact,
   spacing,
   StatePill,
   Text,
   useMountedAt,
 } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
-
-export function DayTile({ startsAt, today }: { startsAt: string; today: string }) {
-  const civil = boliviaCivilDate(new Date(startsAt));
-  const day = dayChipLabel(civil);
-  return (
-    <View style={styles.day} testID="booking-day-tile">
-      <Text variant="etiqueta">{civil === today ? "Hoy" : day.weekday}</Text>
-      <Text variant="cifra">{day.day}</Text>
-    </View>
-  );
-}
 
 type BookingAction = {
   label: string;
@@ -98,12 +83,15 @@ export function BookingRow({
   onLeave,
   onOpen,
   onReschedule,
+  today,
 }: {
   cancellationWindowMinutes: number | undefined;
   item: UpcomingBookingDto;
   onLeave: () => void;
   onOpen: () => void;
   onReschedule: () => void;
+  /** Bolivia's civil date, so a class today says «Hoy» (C05i). */
+  today: string;
 }) {
   const { action, insideWindow } = useBookingAction({
     cancellationWindowMinutes,
@@ -114,8 +102,10 @@ export function BookingRow({
     onReschedule,
   });
   const waitlist = item.kind === "waitlist";
-  // Kit C05: «mié 2 dic · 18:30», then «Camila Rojas · Achumani».
-  const when = `${formatListDate(boliviaCivilDate(new Date(item.startsAt)))} · ${formatStartTime(item.startsAt)}`;
+  // Kit C05: «mié 2 dic · 18:30», then «Camila Rojas · Achumani»; audit
+  // CD-13 (C05i): «Hoy · 12:00» for a class today.
+  const civil = boliviaCivilDate(new Date(item.startsAt));
+  const when = `${civil === today ? "Hoy" : formatListDate(civil)} · ${formatStartTime(item.startsAt)}`;
   const detail =
     insideWindow && cancellationWindowMinutes !== undefined
       ? `${formatTimeRange(item.startsAt, item.endsAt)} · faltan menos de ${formatCancellationWindow(cancellationWindowMinutes)}`
@@ -167,21 +157,6 @@ export function BookingRow({
   );
 }
 
-/** One fact of C05c's sheet (kit `fact`): the icon on a 40 pt 100 disc, the line, its note. */
-function SheetFact({ icon, note, text }: { icon: GlyphName; note?: string; text: string }) {
-  return (
-    <View style={styles.fact} testID="cancel-fact">
-      <View style={styles.factDisc} testID="cancel-fact-disc">
-        <Glyph color={colors.text} name={icon} size={20} strokeWidth={1.7} />
-      </View>
-      <View style={styles.rowTexts}>
-        <Text variant="compacto-600">{text}</Text>
-        {note === undefined ? null : <Text variant="secundario">{note}</Text>}
-      </View>
-    </View>
-  );
-}
-
 /**
  * C05c's facts inside the cancel sheet: the class, then that it returns to
  * the Plan, as rows with icon discs and no card (audit row 24).
@@ -200,26 +175,6 @@ export function CancelBookingFacts({ booking }: { booking: UpcomingBookingDto })
 }
 
 const styles = StyleSheet.create({
-  day: {
-    alignItems: "center",
-    backgroundColor: colors.primaryTint,
-    borderColor: colors.borderSoft,
-    borderRadius: radii.inset,
-    borderWidth: 1,
-    flexShrink: 0,
-    height: 56,
-    justifyContent: "center",
-    width: 52,
-  },
-  fact: { alignItems: "center", flexDirection: "row", gap: spacing.md, minHeight: 44 },
-  factDisc: {
-    alignItems: "center",
-    backgroundColor: rosa[100],
-    borderRadius: 20,
-    height: 40,
-    justifyContent: "center",
-    width: 40,
-  },
   facts: { gap: spacing.smLg },
   row: {
     alignItems: "center",

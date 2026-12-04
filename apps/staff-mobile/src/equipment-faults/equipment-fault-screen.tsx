@@ -9,7 +9,7 @@ import {
   ConfirmationSheet,
   formatStartTime,
   Glyph,
-  InlineError,
+  NoticeRow,
   PrimaryButton,
   Screen,
   spacing,
@@ -35,16 +35,19 @@ type FaultNavigation = {
   ) => void;
 };
 
+/** Audit SD-06 (E-D38 datos): one fact per 12/14 row, compacto over compacto-600. */
 function Fact({ label, value }: { label: string; value: string }) {
   return (
-    <View style={styles.fact}>
-      <Text variant="secundario">{label}</Text>
-      <Text style={styles.factValue} variant="titulo-fila">
+    <View style={styles.fact} testID="fault-fact">
+      <Text variant="compacto">{label}</Text>
+      <Text style={styles.factValue} variant="compacto-600">
         {value}
       </Text>
     </View>
   );
 }
+
+const FactDivider = () => <View style={styles.factDivider} testID="fault-fact-divider" />;
 
 /**
  * E-H07, E-H08 (owner, 2026-11-28): one open fault from the list (there is no
@@ -95,7 +98,7 @@ export function EquipmentFaultScreen({
       />
       <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
         {issue.outOfService ? (
-          <View style={[styles.card, styles.warning]}>
+          <View style={[styles.card, styles.warning, styles.aviso]} testID="fault-out-of-service">
             <Glyph color={colors.text} name="alert" size={20} strokeWidth={1.6} />
             <View style={styles.cardText}>
               <Text variant="titulo-fila">Fuera de servicio</Text>
@@ -110,19 +113,24 @@ export function EquipmentFaultScreen({
           <Text variant="secundario">Lo que escribió</Text>
           <Text variant="cuerpo">{issue.description}</Text>
         </View>
-        <View style={[styles.card, styles.column]}>
+        <View style={styles.facts}>
           <Fact label="Reportó" value={issue.reportedByName} />
+          <FactDivider />
           <Fact
             label="Cuándo"
             value={`${formatListDate(issue.reportedAt)}, ${formatStartTime(issue.reportedAt)}`}
           />
+          <FactDivider />
           <Fact label="Sucursal" value={branchName} />
         </View>
         {failed ? (
-          <View style={[styles.card, styles.warning]}>
-            <InlineError icon="alert">
-              No pudimos marcar resuelta la falla. Inténtalo de nuevo.
-            </InlineError>
+          // E-D38b: the ruled kit aviso, a Destructivo glyph and ink words.
+          <View accessibilityRole="alert">
+            <NoticeRow
+              bordered
+              message="No pudimos marcar resuelta la falla. Inténtalo de nuevo."
+              testID="fault-resolve-failure"
+            />
           </View>
         ) : null}
         {/* Redesign (rule 27): the actions end the content, no footer panel. */}
@@ -153,11 +161,22 @@ export function EquipmentFaultScreen({
 }
 
 const styles = StyleSheet.create({
+  // Audit SF-10 (E-H07 aviso): a white card ringed in rosa 400, not the 50 surface.
+  aviso: { backgroundColor: colors.card, borderColor: colors.borderStrong, borderWidth: 1 },
   card: { ...surfaces.card, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
   cardText: { flex: 1, gap: spacing.xxs },
   column: { gap: spacing.sm },
-  fact: { alignItems: "baseline", flexDirection: "row", gap: spacing.md },
+  fact: {
+    alignItems: "baseline",
+    flexDirection: "row",
+    gap: spacing.md,
+    justifyContent: "space-between",
+    paddingHorizontal: spacing.mdLg,
+    paddingVertical: spacing.md,
+  },
+  factDivider: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.mdLg },
   factValue: { flex: 1, textAlign: "right" },
+  facts: { ...surfaces.card, overflow: "hidden" },
   screen: { paddingHorizontal: spacing.lg },
   warning: {
     alignItems: "flex-start",

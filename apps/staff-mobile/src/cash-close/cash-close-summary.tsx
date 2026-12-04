@@ -12,9 +12,9 @@ import { formatSignedBolivianos } from "./cash-close-format";
 
 /**
  * S25 «Caja cerrada» (E-S07): after recording, or when the day was already
- * closed. Who closed it on a white card, the difference large on a 500 block,
+ * closed. Who closed it on a white card, the difference large on the 600 main card,
  * the counts on their own card, and the way on in the white footer. On the
- * 500 block only large text: the figure in `cifra-grande`, its word `destacado`.
+ * main card only large text: the figure in `cifra-grande`, its word `destacado`.
  */
 export function CashCloseSummary({
   close,
@@ -38,8 +38,10 @@ export function CashCloseSummary({
       {lead}
       <View accessibilityLabel="Caja cerrada">
         <StateScreen
+          discSize={56}
           icon="check"
-          layout="card"
+          layout="result"
+          testID="cash-close-result"
           note={`La cerró ${close.closedByName} a las ${clockTime(close.closedAt)}.`}
           title="Caja cerrada"
         />
@@ -67,7 +69,7 @@ export function CashCloseSummary({
 
 const styles = StyleSheet.create({
   difference: {
-    ...surfaces.medio,
+    ...surfaces.emphasis,
     gap: spacing.xxs,
     paddingHorizontal: spacing.xlSm,
     paddingVertical: spacing.lgXl,

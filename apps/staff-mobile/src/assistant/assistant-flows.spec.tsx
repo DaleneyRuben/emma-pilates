@@ -30,6 +30,8 @@ describe("Assistant Client flows", () => {
     await waitFor(() => {
       expect(screen.getByText("No encontramos a nadie")).toBeOnTheScreen();
     });
+    // Board E-C03: the side drawing in its 148 pt disc.
+    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({ height: 148 });
     // v2 S04: the empty search offers the new file directly.
     expect(screen.getByText("Revisa cómo lo escribiste o crea una ficha nueva.")).toBeOnTheScreen();
     expect(screen.getByTestId("client-search-empty-new-client")).toBeOnTheScreen();
@@ -39,7 +41,7 @@ describe("Assistant Client flows", () => {
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "Ver clienta Lucía Fernández" })).toBeOnTheScreen();
     });
-    expect(screen.getByText("🇧🇴 +591 70011001 · lucia@example.com")).toBeOnTheScreen();
+    expect(screen.getByText("🇧🇴 +591 70011001")).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Ver clienta Lucía Fernández" }));
     await waitFor(() => {
@@ -312,7 +314,7 @@ describe("Assistant Client flows", () => {
     expect(screen.getByText("Cobrado en efectivo")).toBeOnTheScreen();
     expect(screen.getByText("jue 22 oct")).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Volver a Clientas" }));
+    await fireEvent.press(screen.getByTestId("cash-back-to-client"));
     await waitFor(() => {
       expect(screen.getByLabelText("Buscar clienta")).toBeOnTheScreen();
     });

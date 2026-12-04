@@ -1,5 +1,5 @@
-import { fireEvent, render } from "@testing-library/react-native";
-import { Dimensions } from "react-native";
+import { fireEvent, render, within } from "@testing-library/react-native";
+import { Dimensions, StyleSheet } from "react-native";
 
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -60,6 +60,11 @@ describe("ScreenHeader", () => {
     );
 
     expect(screen.getByText("Marcar leídas")).toBeOnTheScreen();
+    // E-F06 (audit SE-14): the action stands alone, with no capsule behind it.
+    const holder = StyleSheet.flatten(screen.getByTestId("screen-header-action").props.style);
+    expect(holder.backgroundColor).toBeUndefined();
+    expect(holder.shadowOpacity).toBeUndefined();
+    expect(holder.paddingHorizontal).toBeUndefined();
     expect(screen.getByText("3 sin leer")).toHaveStyle({
       ...textVariants.compacto,
       color: "#93615D",
@@ -168,6 +173,43 @@ describe("ScreenHeader's tablet width", () => {
       .mockReturnValue({ fontScale: 1, height: 1194, scale: 2, width: 834 });
     const staff = await render(header);
     expect(staff.queryByTestId("screen-header-content")).toBeNull();
+  });
+});
+
+// 19T (audit CH-21): on a tablet Notificaciones keeps «Marcar leídas» at the
+// end of the title's line, bottom-aligned, under the back link.
+describe("ScreenHeader's action beside the title", () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  const header = (
+    <ScreenHeader
+      action={<Text variant="destacado">Marcar leídas</Text>}
+      actionBesideTitle
+      backLabel="Inicio"
+      onBack={jest.fn()}
+      title="Notificaciones"
+    />
+  );
+
+  it("moves the action to the title's line on a tablet page", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ fontScale: 1, height: 1194, scale: 2, width: 834 });
+    const screen = await render(header, { wrapper: WideScreens });
+
+    const titleRow = screen.getByTestId("screen-header-title-row");
+    expect(within(titleRow).getByText("Marcar leídas")).toBeOnTheScreen();
+    expect(titleRow).toHaveStyle({ alignItems: "flex-end" });
+    expect(screen.getByRole("button", { name: "Volver a Inicio" })).toBeOnTheScreen();
+    expect(screen.queryByTestId("screen-header-action")).toBeNull();
+  });
+
+  it("keeps the action in the back row on a phone", async () => {
+    const screen = await render(header, { wrapper: WideScreens });
+
+    expect(
+      within(screen.getByTestId("screen-header-action")).getByText("Marcar leídas"),
+    ).toBeOnTheScreen();
   });
 });
 

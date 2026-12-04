@@ -49,7 +49,9 @@ const routes = (sessions: () => unknown[], extra: Parameters<typeof routeFetcher
 });
 
 // Audit E1 (decision 7, H02T): on a tablet the chosen class's cancellation
-// stands beside the list; every class is a row there, the chosen one filled.
+// stands beside the list. Audit SC-14 (E-D14T): the list keeps the «Próxima»
+// hero, the other classes are rows (the chosen one filled), and the panel
+// ends with «Volver».
 describe("Cancelar una clase on a tablet", () => {
   afterEach(async () => {
     await cleanup();
@@ -57,21 +59,53 @@ describe("Cancelar una clase on a tablet", () => {
     jest.restoreAllMocks();
   });
 
-  it("shows the first class's cancellation beside the list", async () => {
+  it("keeps the next class's hero beside the panel and ends the panel with Volver", async () => {
     jest
       .spyOn(Dimensions, "get")
       .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
-    const fetcher = routeFetcher(routes(() => [session]));
+    const later = {
+      ...session,
+      bookedCount: 4,
+      id: "session-2",
+      startsAt: new Date(startsAt.getTime() + 60 * minute).toISOString(),
+    };
+    const fetcher = routeFetcher(routes(() => [session, later]));
     const screen = await render(<App runtime={createStaffRuntime(fetcher, "administrator")} />);
     await fireEvent.press(await screen.findByTestId("tab-schedule", {}, { timeout: 10_000 }));
     await fireEvent.press(await screen.findByRole("button", { name: "Cancelar una clase" }));
 
     const detail = () => within(screen.getByTestId("list-detail-detail"));
-    await waitFor(() => expect(detail().getByText("Se cancelan las 6 reservas")).toBeOnTheScreen());
-    expect(detail().queryByRole("button", { name: /^Volver/ })).toBeNull();
-    expect(screen.queryByTestId("next-class-hero")).toBeNull();
-    expect(screen.getByTestId("cancel-class-card-session-1")).toHaveStyle({
+    const list = () => within(screen.getByTestId("list-detail-list"));
+    // E-D12aT: until a class is chosen the list stretches, the hero on top, no panel.
+    await waitFor(() => expect(screen.getByTestId("next-class-hero")).toBeOnTheScreen());
+    expect(screen.queryByTestId("list-detail-detail")).toBeNull();
+
+    // E-D14T: a row opens the panel beside the list, filled, the hero still there.
+    await fireEvent.press(screen.getByTestId("cancel-class-card-session-2"));
+    await waitFor(() => expect(detail().getByText("Se cancelan las 4 reservas")).toBeOnTheScreen());
+    // E-D14T: each consequence's glyph in its 40 pt rosa 100 disc.
+    expect(detail().getAllByTestId("icon-row-disc")).toHaveLength(3);
+    expect(screen.getByTestId("cancel-class-card-session-2")).toHaveStyle({
       backgroundColor: "#93615D",
+    });
+    expect(list().getByTestId("next-class-hero")).toBeOnTheScreen();
+
+    // «Volver» closes the panel instead of reopening it on the first class.
+    await fireEvent.press(detail().getByRole("button", { name: "Volver" }));
+    await waitFor(() => expect(screen.queryByTestId("list-detail-detail")).toBeNull());
+    expect(screen.getByTestId("cancel-class-card-session-2")).not.toHaveStyle({
+      backgroundColor: "#93615D",
+    });
+    expect(screen.getByTestId("cancel-class-card-session-1")).not.toBeSelected();
+
+    // The hero opens its own class in the panel and is marked as the one open.
+    await fireEvent.press(screen.getByTestId("cancel-class-card-session-1"));
+    await waitFor(() => expect(detail().getByText("Se cancelan las 6 reservas")).toBeOnTheScreen());
+    expect(list().getByTestId("next-class-hero")).toBeOnTheScreen();
+    expect(screen.getByTestId("cancel-class-card-session-1")).toBeSelected();
+    expect(screen.getByTestId("cancel-class-card-session-1")).toHaveStyle({
+      outlineColor: "#DAB9AB",
+      outlineWidth: 3,
     });
   });
 
@@ -99,6 +133,7 @@ describe("Cancelar una clase on a tablet", () => {
     await fireEvent.press(await screen.findByTestId("tab-schedule", {}, { timeout: 10_000 }));
     await fireEvent.press(await screen.findByRole("button", { name: "Cancelar una clase" }));
     const detail = () => within(screen.getByTestId("list-detail-detail"));
+    await fireEvent.press(await screen.findByTestId("cancel-class-card-session-1"));
     await waitFor(() => expect(detail().getByText("Se cancelan las 6 reservas")).toBeOnTheScreen());
 
     await fireEvent.press(detail().getByRole("button", { name: "Sí, cancelar clase" }));

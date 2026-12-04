@@ -11,14 +11,13 @@ import { Pressable, StyleSheet, View } from "react-native";
 
 /**
  * E-D01 (owner, 2026-11-28, «Mosaico»): one white tile of the Administrator's
- * home, its line icon and pill on top, the figure, then what it counts. A
- * count is `cifra-grande`, an amount `cifra`. The whole tile opens its list.
+ * home, its line icon and pill on top, the figure, then what it counts. Every
+ * figure is `cifra`, counts and amounts alike (audit SC-09). The whole tile opens its list.
  */
 export function HomeTile({
   figure,
   icon,
   label,
-  large = false,
   onPress,
   pill,
   testID,
@@ -26,8 +25,6 @@ export function HomeTile({
   figure: string;
   icon: GlyphName;
   label: string;
-  /** A bare count reads big; an amount reads in `cifra`. */
-  large?: boolean;
   onPress: () => void;
   pill: string;
   testID?: string;
@@ -41,15 +38,15 @@ export function HomeTile({
       testID={testID}
     >
       <View style={styles.top}>
-        {/* Redesign E-D01: the line icon on a 40 pt rosa 100 disc. */}
+        {/* Audit SC-12 (E-D01): the line icon on a 36 pt rosa 100 disc. */}
         <View style={styles.disc} testID="home-tile-disc">
-          <Glyph color={colors.text} name={icon} size={20} strokeWidth={1.7} />
+          <Glyph color={colors.text} name={icon} size={18} strokeWidth={1.7} />
         </View>
         <ExceptionPill testID={testID === undefined ? undefined : `${testID}-pill`}>
           {pill}
         </ExceptionPill>
       </View>
-      <Text numberOfLines={1} style={styles.figure} variant={large ? "cifra-grande" : "cifra"}>
+      <Text numberOfLines={1} style={styles.figure} testID="home-tile-figure" variant="cifra">
         {figure}
       </Text>
       <Text numberOfLines={1} variant="titulo-fila">
@@ -66,20 +63,20 @@ const styles = StyleSheet.create({
   disc: {
     alignItems: "center",
     backgroundColor: colors.hairline,
-    borderRadius: 20,
-    height: 40,
+    borderRadius: 18,
+    height: 36,
     justifyContent: "center",
-    width: 40,
+    width: 36,
   },
   figure: { marginTop: spacing.xs },
   pressed: { opacity: 0.85 },
   tile: {
     ...surfaces.card,
     flex: 1,
-    gap: spacing.smd,
+    gap: spacing.xs,
     minWidth: 0,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.mdLg,
+    paddingHorizontal: spacing.mdLg,
+    paddingVertical: spacing.md,
   },
   top: {
     alignItems: "center",

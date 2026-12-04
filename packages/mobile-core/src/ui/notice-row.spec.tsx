@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react-native";
+import { fireEvent, render, within } from "@testing-library/react-native";
 
 import { NoticeRow } from "./notice-row";
 
@@ -34,5 +34,67 @@ describe("NoticeRow", () => {
       flex: 1,
       fontSize: 14,
     });
+  });
+
+  it("draws the board's info glyph when asked (C12i rules line)", async () => {
+    const screen = await render(<NoticeRow icon="info" message="Elige el primer día." />);
+
+    expect(screen.getByTestId("glyph-info", hidden)).toHaveProp("width", 18);
+    expect(screen.queryByTestId("glyph-alert", hidden)).toBeNull();
+  });
+
+  it("draws the ruled kit aviso with a Destructivo alert and cuerpo ink words (E-D05, E-D14)", async () => {
+    const screen = await render(
+      <NoticeRow bordered message="Esto no se puede deshacer." testID="notice" />,
+    );
+
+    expect(screen.getByTestId("notice")).toHaveStyle({
+      alignItems: "center",
+      borderColor: "#E7CCBF",
+      borderWidth: 1,
+      gap: 10,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+    });
+    const glyph = screen.getByTestId("glyph-alert", hidden);
+    expect(glyph).toHaveProp("stroke", "#A04640");
+    expect(glyph).toHaveProp("width", 20);
+    expect(screen.getByText("Esto no se puede deshacer.")).toHaveStyle({
+      color: "#93615D",
+      fontSize: 15,
+    });
+  });
+
+  it("holds a link under the words inside the strip, in Destructivo on a refusal (E-F01c)", async () => {
+    const onPress = jest.fn();
+    const screen = await render(
+      <NoticeRow
+        action={{ label: "Reintentar", onPress }}
+        danger
+        message="No pudimos subir tu foto."
+        testID="notice"
+      />,
+    );
+
+    const link = within(screen.getByTestId("notice")).getByRole("button", { name: "Reintentar" });
+    expect(within(link).getByText("Reintentar")).toHaveStyle({ color: "#A04640", fontSize: 14 });
+    await fireEvent.press(link);
+    expect(onPress).toHaveBeenCalled();
+  });
+
+  it("sets a bold one-line aviso in compacto-600 when strong (C13 `oferta`)", async () => {
+    const screen = await render(<NoticeRow icon="tag" message="Tu primera es gratis." strong />);
+
+    expect(screen.getByText("Tu primera es gratis.")).toHaveStyle({
+      fontFamily: "WorkSans_600SemiBold",
+      fontSize: 14,
+    });
+    expect(screen.getByTestId("glyph-tag", hidden)).toBeTruthy();
+  });
+
+  it("fills rosa 50 on a white card when soft (C10q3)", async () => {
+    const screen = await render(<NoticeRow icon="check" message="Listo." soft testID="notice" />);
+
+    expect(screen.getByTestId("notice")).toHaveStyle({ backgroundColor: "#FEF6F2" });
   });
 });

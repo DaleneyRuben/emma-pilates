@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
-import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { clearMobileQueryCache, textVariants } from "@pilates/mobile-core";
 
 import App from "../../App";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
@@ -58,6 +58,29 @@ describe("reviewing and refusing a freeze", () => {
     expect(await screen.findByText("Listo. La clienta ya fue avisada.")).toBeOnTheScreen();
   });
 
+  // Audit SC-02 (E-D09): a 600 hero with the white disc, the name in Lora 24
+  // and the request in white, then a separate white card of the data rows.
+  it("draws the request as a 600 hero over a white card of rows", async () => {
+    const { screen } = await openReview();
+
+    const hero = screen.getByTestId("freeze-review-hero");
+    expect(hero).toHaveStyle({ backgroundColor: "#93615D" });
+    const inHero = within(hero);
+    expect(inHero.getByText("LF")).toHaveStyle({ color: "#93615D" });
+    expect(inHero.getByText("Lucía Fernández")).toHaveStyle({
+      ...textVariants.cifra,
+      color: "#FFFBFB",
+    });
+    expect(inHero.getByText("Pide congelar del lun 9 al dom 15 nov (7 días)")).toHaveStyle({
+      ...textVariants.compacto,
+      color: "#FFFBFB",
+    });
+    const data = within(screen.getByTestId("freeze-review-data"));
+    expect(data.getByText("Plan")).toHaveStyle(textVariants.compacto);
+    expect(data.getByText("Trimestral 36 clases")).toHaveStyle(textVariants["compacto-600"]);
+    expect(data.queryByText("Lucía Fernández")).toBeNull();
+  });
+
   it("refuses with the chosen reason and her message", async () => {
     const { decisions, screen } = await openReview();
 
@@ -79,6 +102,11 @@ describe("reviewing and refusing a freeze", () => {
       screen.getByLabelText("Mensaje para Lucía (opcional)"),
       "Necesitamos 48 h de aviso para congelar.",
     );
+    // Audit SC-01 (E-D11, decision 10): enabled, it is the Destructivo outline.
+    expect(screen.getByRole("button", { name: "Rechazar y avisar a Lucía" })).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#A04640",
+    });
     await fireEvent.press(screen.getByRole("button", { name: "Rechazar y avisar a Lucía" }));
 
     await waitFor(() =>

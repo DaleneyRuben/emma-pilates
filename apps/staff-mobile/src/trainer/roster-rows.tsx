@@ -1,13 +1,5 @@
 import type { TrainerRosterBookingDto } from "@pilates/api-contracts";
-import {
-  chipStyles,
-  ClientFace,
-  colors,
-  ExceptionPill,
-  radii,
-  spacing,
-  Text,
-} from "@pilates/mobile-core";
+import { chipStyles, ClientFace, radii, spacing, StatePill, Text } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { PersonRow } from "../ui/person-row";
@@ -54,14 +46,12 @@ export function ComingRow({
   );
 }
 
-/** Board I05: «Nueva» is the list's one solid 600 pill. */
+/** Board I05: «Nueva» is the list's one solid 600 state label. */
 function NewPill() {
   return (
-    <View style={styles.newPill}>
-      <Text tone="onDark" variant="pastilla">
-        Nueva
-      </Text>
-    </View>
+    <StatePill style={styles.newPill} testID="roster-new" tone="solid">
+      Nueva
+    </StatePill>
   );
 }
 
@@ -89,15 +79,13 @@ export function AttendanceRow({
         fetcher={fetcher}
         name={booking.clientName}
         photo={booking.clientPhoto}
-        size={36}
+        size={40}
       />
       <View style={styles.body}>
         <Text variant="titulo-fila">{booking.clientName}</Text>
-        {isFirstClass(booking) ? <ExceptionPill>Primera clase</ExceptionPill> : null}
-        {/* Board I06: her class number rides the same soft tag. */}
-        {ordinal === undefined ? null : (
-          <ExceptionPill testID="roster-class-number">{ordinal}</ExceptionPill>
-        )}
+        {/* Audit SF-06 (E-I06): the class number is a plain quiet line, no tag. */}
+        {isFirstClass(booking) ? <Text variant="secundario">Primera clase</Text> : null}
+        {ordinal === undefined ? null : <Text variant="secundario">{ordinal}</Text>}
       </View>
       <View style={styles.choices}>
         {choices.map((choice) => {
@@ -107,13 +95,12 @@ export function AttendanceRow({
               accessibilityLabel={`${booking.clientName}: ${choice.label}`}
               accessibilityRole="button"
               accessibilityState={{ selected }}
-              hitSlop={{ bottom: 4, left: 0, right: 0, top: 4 }}
               key={choice.outcome}
               onPress={() => onChoose(choice.outcome)}
-              style={[styles.choice, chipStyles.box, selected && chipStyles.boxSelected]}
+              style={[chipStyles.box, selected && chipStyles.boxSelected, styles.choice]}
               testID={`roster-${choice.outcome}-${booking.bookingId}`}
             >
-              <Text tone={selected ? "onDark" : "ink"} variant="compacto">
+              <Text tone={selected ? "onDark" : "ink"} variant="pastilla">
                 {choice.label}
               </Text>
             </Pressable>
@@ -126,22 +113,18 @@ export function AttendanceRow({
 
 const styles = StyleSheet.create({
   body: { flex: 1, gap: spacing.xs, minWidth: 0 },
+  // Audit SF-06 (E-I06): 44 pt pills with a 1 pt outline and 10 pt sides.
   choice: {
     alignItems: "center",
     borderRadius: radii.pill,
-    height: 36,
+    borderWidth: 1,
     justifyContent: "center",
-    paddingHorizontal: spacing.mdLg,
+    minHeight: 44,
+    minWidth: 58,
+    paddingHorizontal: spacing.smLg,
   },
   choices: { flexDirection: "row", gap: spacing.smd },
-  newPill: {
-    alignItems: "center",
-    backgroundColor: colors.primary,
-    borderRadius: radii.pill,
-    height: 28,
-    justifyContent: "center",
-    paddingHorizontal: spacing.md,
-  },
+  newPill: { alignSelf: "center" },
   row: {
     alignItems: "center",
     flexDirection: "row",

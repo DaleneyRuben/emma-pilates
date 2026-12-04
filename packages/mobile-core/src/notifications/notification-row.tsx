@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { Glyph } from "../ui/glyph";
 import { SwipeToRemove, useRemoveAction } from "../ui/swipe-to-remove";
 import { Text } from "../ui/text";
-import { colors, radii, spacing, surfaces } from "../ui/tokens";
+import { colors, radii, rosa, spacing, surfaces } from "../ui/tokens";
 import { formatNotificationTime } from "./notification-time";
 import { notificationTopicIcon } from "./notification-topic";
 
@@ -181,7 +181,8 @@ const styles = StyleSheet.create({
     width: iconSize,
   },
   iconNew: { backgroundColor: colors.emphasis },
-  iconRead: { backgroundColor: colors.primaryTint },
+  // Audit CH-17 (C19, E-F06T): rosa 100, so the read disc shows on white.
+  iconRead: { backgroundColor: rosa[100] },
   main: { flexDirection: "row", gap: spacing.md },
   row: { gap: spacing.sm, minHeight: 60, paddingHorizontal: spacing.lg, paddingVertical: 14 },
   title: { flex: 1 },

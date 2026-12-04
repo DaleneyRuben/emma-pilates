@@ -65,8 +65,17 @@ describe("Asking for a missing or invalid phone", () => {
     await waitFor(() => {
       expect(saved).toHaveBeenCalledWith({ name: "Lucía Fernández", phone: "+591 71234567" });
     });
-    expect(await screen.findByText("Celular guardado")).toBeOnTheScreen();
+    // C02h4 (`aviso-breve`): a compacto-600 line and no ×; it leaves on its own.
+    expect(await screen.findByText("Celular guardado")).toHaveStyle({ fontSize: 14 });
+    expect(screen.queryByRole("button", { name: "Cerrar aviso" })).toBeNull();
     expect(screen.queryByText("Agrega tu celular")).toBeNull();
+    // It leaves after its 5 s.
+    await waitFor(
+      () => {
+        expect(screen.queryByText("Celular guardado")).toBeNull();
+      },
+      { timeout: 7_000 },
+    );
   });
 
   // E1 (redesign-coverage, CP-A-37 and 38): the sheet opens without an error;

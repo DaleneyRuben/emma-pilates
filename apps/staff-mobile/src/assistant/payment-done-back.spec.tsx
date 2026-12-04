@@ -1,4 +1,4 @@
-import { act, render } from "@testing-library/react-native";
+import { act, render, within } from "@testing-library/react-native";
 import { BackHandler } from "react-native";
 
 import { PaymentDone } from "./payment-done";
@@ -38,5 +38,23 @@ describe("PaymentDone and the Android back button", () => {
 
     expect(handled).toBe(true);
     expect(onBack).toHaveBeenCalledTimes(1);
+  });
+});
+
+// E-P06, E-P07: the band's back link names Clientas, where it returns, not «Elige un plan».
+describe("PaymentDone's back link", () => {
+  it("reads «Clientas»", async () => {
+    const screen = await render(
+      <PaymentDone
+        amount="Bs 476"
+        classes="8 clases"
+        firstName="Mariana"
+        kind="cash"
+        onBack={() => undefined}
+        scheduled={false}
+      />,
+    );
+
+    expect(within(screen.getByTestId("back-bar-block")).getByText("Clientas")).toBeOnTheScreen();
   });
 });

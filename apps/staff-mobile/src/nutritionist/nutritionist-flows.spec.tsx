@@ -67,13 +67,21 @@ describe("Nutritionist agenda and availability", () => {
     expect(screen.getByText("Hoy · 23:00")).toBeOnTheScreen();
     expect(screen.getByText("Primera evaluación · 45 min")).toBeOnTheScreen();
     expect(screen.getByText("Después")).toBeOnTheScreen();
-    expect(screen.getByText("Mañana · Seguimiento")).toBeOnTheScreen();
+    expect(screen.getByText("Mañana · 09:45")).toBeOnTheScreen();
+    expect(screen.getByText("Seguimiento")).toBeOnTheScreen();
     expect(screen.getByText("Nutricionista · " + todayHeading())).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByTestId("cancel-evaluation-evaluation-1"));
     const sheet = within(screen.getByTestId("cancel-evaluation-sheet"));
     expect(sheet.getByText(/ · Valeria Áñez$/)).toBeOnTheScreen();
-    expect(sheet.getByText("Le avisamos y el horario queda libre")).toBeOnTheScreen();
+    expect(sheet.getByText("Le avisamos y el horario queda libre")).toHaveStyle({
+      fontSize: 14,
+    });
+    // Audit SF-11 (E-N02): the facts sit on 40 pt rosa 100 discs, no card.
+    expect(sheet.getAllByTestId("sheet-fact-disc")[0]).toHaveStyle({
+      backgroundColor: "#F9E7DF",
+      height: 40,
+    });
     await fireEvent.press(sheet.getByRole("button", { name: "Sí, cancelar evaluación" }));
 
     await waitFor(() => {
@@ -91,6 +99,13 @@ describe("Nutritionist agenda and availability", () => {
 
     await waitFor(() => {
       expect(screen.getByText("No tienes evaluaciones")).toBeOnTheScreen();
+    });
+    // Board E-N04: the empty block sits in the kit's white tarjeta.
+    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({ height: 148 });
+    expect(screen.getByText("No tienes evaluaciones").parent?.parent).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      borderColor: "#F9E7DF",
+      borderRadius: 20,
     });
     expect(
       screen.getByText("Revisa tu disponibilidad para que las clientas puedan reservar."),
@@ -161,6 +176,12 @@ describe("Nutritionist agenda and availability", () => {
 
     await waitFor(() => {
       expect(screen.getByText("Aún no publicaste horarios")).toBeOnTheScreen();
+      // Board E-N06: the empty block sits in the kit's white tarjeta.
+      expect(screen.getByText("Aún no publicaste horarios").parent?.parent).toHaveStyle({
+        backgroundColor: "#FFFBFB",
+        borderColor: "#F9E7DF",
+        borderRadius: 20,
+      });
     });
     expect(
       screen.getByText("Publica un rango y las clientas podrán reservar su evaluación."),

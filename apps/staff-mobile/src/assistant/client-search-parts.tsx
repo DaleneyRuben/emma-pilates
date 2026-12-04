@@ -10,16 +10,17 @@ import {
   fieldTextProps,
   Glyph,
   IconRowGroup,
+  illustrations,
   LineIcon,
   QueryFailure,
   radii,
+  rosa,
   shadows,
   spacing,
+  StatePill,
   StateScreen,
   surfaces,
   Text,
-  rosa,
-  StatePill,
   usePullToRefresh,
   useRefetchOnFocus,
 } from "@pilates/mobile-core";
@@ -29,7 +30,7 @@ import { Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native
 
 import { useStaffFetcher } from "../staff-fetcher";
 import { PersonRow } from "../ui/person-row";
-import { describeContact } from "./assistant-format";
+import { contactLines } from "./assistant-format";
 
 const minimumQueryLength = 2;
 const debounceMilliseconds = 250;
@@ -220,6 +221,7 @@ export function ClientSearchResults({
     return (
       <StateScreen
         icon="person"
+        illustration={illustrations.side}
         layout="inList"
         note="Revisa cómo lo escribiste o crea una ficha nueva."
         primaryAction={{
@@ -239,25 +241,29 @@ export function ClientSearchResults({
       style={styles.scroll}
     >
       <IconRowGroup>
-        {clients.map((client) => (
-          <PersonRow
-            accessibilityLabel={`Ver clienta ${client.name}`}
-            detail={describeContact(client.phone, client.email)}
-            face={
-              <ClientFace fetcher={fetcher} name={client.name} photo={client.photo} size={36} />
-            }
-            key={client.id}
-            name={client.name}
-            onPress={() => onOpen(client.id)}
-            selected={client.id === selectedId}
-            testID={`client-result-${client.id}`}
-            trailing={
-              client.accountStatus === "pending" ? (
-                <ExceptionPill>Pendiente</ExceptionPill>
-              ) : undefined
-            }
-          />
-        ))}
+        {clients.map((client) => {
+          const [contact, email] = contactLines(client.phone, client.email);
+          return (
+            <PersonRow
+              accessibilityLabel={`Ver clienta ${client.name}`}
+              detail={contact}
+              detailSecond={email}
+              face={
+                <ClientFace fetcher={fetcher} name={client.name} photo={client.photo} size={40} />
+              }
+              key={client.id}
+              name={client.name}
+              onPress={() => onOpen(client.id)}
+              selected={client.id === selectedId}
+              testID={`client-result-${client.id}`}
+              trailing={
+                client.accountStatus === "pending" ? (
+                  <ExceptionPill>Pendiente</ExceptionPill>
+                ) : undefined
+              }
+            />
+          );
+        })}
       </IconRowGroup>
       {newClientLink}
     </ScrollView>

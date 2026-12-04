@@ -106,7 +106,8 @@ export function ReviewFreezeScreen({ route }: { route: { params: { freezeId: str
   const error =
     notice?.tone === "error" ? (
       <View accessibilityLabel={notice.text} accessibilityRole="alert">
-        <NoticeRow message={notice.text} />
+        {/* E-D09b: the ruled kit aviso. */}
+        <NoticeRow bordered message={notice.text} testID="review-freeze-error" />
       </View>
     ) : null;
   const toast =

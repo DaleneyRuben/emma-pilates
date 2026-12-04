@@ -15,11 +15,11 @@ const failed = "No pudimos subir el comprobante. Inténtalo de nuevo.";
 /**
  * E-D32 → E-D33: the transfer receipt of a salary, picked from the gallery
  * and uploaded as `transfer_receipt` with the Assistant's «Registrar pago»
- * flow (finding 112: it is required to mark the salary paid).
+ * flow (finding 112: it is required to mark the salary paid). The attached
+ * asset goes to `onAttached`, the salary's draft.
  */
-export function useSalaryReceipt() {
+export function useSalaryReceipt(onAttached: (assetId: string) => void) {
   const fetcher = useStaffFetcher();
-  const [assetId, setAssetId] = useState<string | null>(null);
   const [uploading, setUploading] = useState<SalaryReceiptUploading | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   // A second tap before the picker opens must not open a second one.
@@ -32,7 +32,7 @@ export function useSalaryReceipt() {
     try {
       const { chooseTransferReceipt } = await loadReceiptUpload();
       const receipt = await chooseTransferReceipt(fetcher, "library", setUploading);
-      if (receipt !== null) setAssetId(receipt.imageAssetId);
+      if (receipt !== null) onAttached(receipt.imageAssetId);
     } catch {
       setFailure(failed);
     } finally {
@@ -41,5 +41,5 @@ export function useSalaryReceipt() {
     }
   };
 
-  return { assetId, failure, start: () => void start(), uploading };
+  return { failure, start: () => void start(), uploading };
 }

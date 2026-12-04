@@ -112,6 +112,16 @@ describe("Client Reservar, palette B", () => {
     expect(within(notice).getByText("Te quedan 3 clases esta semana")).toBeOnTheScreen();
     expect(screen.getAllByText(/clases esta semana/)).toHaveLength(1);
     expect(within(notice).getByTestId("glyph-calendar", hidden)).toHaveProp("stroke", "#93615D");
+    // C03, C03f: a flat white strip (radius 14, 10/12) under the days, 14/600 words.
+    expect(notice).toHaveStyle({ borderRadius: 14, paddingHorizontal: 12, paddingVertical: 10 });
+    expect(notice).not.toHaveStyle({ borderWidth: 1 });
+    expect(within(notice).getByText("Te quedan 3 clases esta semana")).toHaveStyle({
+      fontFamily: "WorkSans_600SemiBold",
+      fontSize: 14,
+    });
+    expect(
+      screen.getAllByTestId(/^browse-(day-strip|week-notice)$/).map((node) => node.props.testID),
+    ).toEqual(["browse-day-strip", "browse-week-notice"]);
   });
 
   it("says the week is used up instead of «0 clases»", async () => {

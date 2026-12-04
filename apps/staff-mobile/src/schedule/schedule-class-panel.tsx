@@ -1,5 +1,12 @@
 import { staffRoleLabel, type SessionAvailabilityDto } from "@pilates/api-contracts";
-import { boliviaCivilDate, formatTimeRange, Screen, spacing, Text } from "@pilates/mobile-core";
+import {
+  boliviaCivilDate,
+  classFigureWhite,
+  formatTimeRange,
+  Screen,
+  spacing,
+  Text,
+} from "@pilates/mobile-core";
 import { ScrollView, StyleSheet } from "react-native";
 
 import { CapacitySummary } from "../assistant/capacity-summary";
@@ -21,6 +28,8 @@ export function ScheduleClassPanel({ session }: { session: SessionAvailabilityDt
         <CapacitySummary
           availableSeats={session.availableSeats}
           capacity={session.capacity}
+          // Audit SF-08 (E-H01T): the class's white drawing on the card.
+          figure={classFigureWhite(session.classTypeName)}
           full={session.availableSeats === 0}
           title={session.classTypeName}
           waitlistCount={session.waitlistCount}

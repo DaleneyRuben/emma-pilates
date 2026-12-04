@@ -9,7 +9,6 @@ import {
   describePlanCardLabel,
   Glyph,
   illustrations,
-  LoadingState,
   QueryFailure,
   radii,
   Screen,
@@ -31,6 +30,7 @@ import { useClientFetcher } from "../client-fetcher";
 import { usePaymentStanding } from "../payments/payment-standing";
 import { formatBolivianos } from "./plan-format";
 import { PlanRenewalHero, planToRenew } from "./plan-renewal-hero";
+import { PlansLoading } from "./plans-loading";
 
 /** Set when «Subir otro comprobante» found the rejected Plan no longer sold. */
 export type PlansParams = { rejectedPlanGone?: true };
@@ -195,13 +195,13 @@ export function PlansScreen({ route }: { route?: { params?: PlansParams } }) {
         title="Elige tu plan"
       />
       {plans.isPending || paymentPending || blocked ? (
-        <LoadingState label="Cargando planes" />
+        <PlansLoading />
       ) : plans.isError || plans.data.status !== 200 ? (
         <QueryFailure label="No pudimos cargar los planes." onRetry={() => void plans.refetch()} />
       ) : plans.data.data.length === 0 ? (
         <StateScreen
           illustration={illustrations.side}
-          layout="card"
+          layout="ground"
           title="Por ahora no hay planes disponibles."
         />
       ) : (

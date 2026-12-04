@@ -1,11 +1,13 @@
 import type { ClientEvaluationDto } from "@pilates/api-contracts";
-import { formatBolivianos } from "@pilates/mobile-core";
+import { formatBolivianos, type GlyphName } from "@pilates/mobile-core";
 
 import { paidEvaluationLabel } from "./evaluation-format";
 
 export type CardState = {
   chip: string;
   line: string;
+  /** The line's aviso glyph (C13c–C13h): a clock for a deadline, info while the payment waits, alert once rejected. */
+  lineIcon: GlyphName;
   released: boolean;
   canCancel: boolean;
   canMove: boolean;
@@ -17,7 +19,13 @@ export function nextEvaluationState(evaluation: ClientEvaluationDto, shownAt: nu
   // The server's flags are a snapshot; the 3-hour limit is judged again here.
   const open = new Date(evaluation.cancellableUntil).getTime() > shownAt;
   const amount = formatBolivianos(evaluation.priceCentavos);
-  const base = { canCancel: false, canMove: false, needsReceipt: false, released: false };
+  const base = {
+    canCancel: false,
+    canMove: false,
+    lineIcon: "clock" as GlyphName,
+    needsReceipt: false,
+    released: false,
+  };
   if (evaluation.slotReleased === true) {
     return {
       ...base,
@@ -55,5 +63,11 @@ export function nextEvaluationState(evaluation: ClientEvaluationDto, shownAt: nu
             : canCancel
               ? "Puedes cancelarla hasta 3 horas antes."
               : "Ya no se puede reprogramar.";
-  return { ...base, canCancel, canMove, chip, line, needsReceipt };
+  const lineIcon: GlyphName =
+    evaluation.paymentState === "rejected"
+      ? "alert"
+      : needsReceipt || evaluation.paymentState === "pending"
+        ? "info"
+        : "clock";
+  return { ...base, canCancel, canMove, chip, line, lineIcon, needsReceipt };
 }

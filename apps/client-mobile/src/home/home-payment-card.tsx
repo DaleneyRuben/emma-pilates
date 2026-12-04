@@ -1,5 +1,5 @@
 import { formatMoney, type PaymentDto } from "@pilates/api-contracts";
-import { InlineError, spacing, surfaces } from "@pilates/mobile-core";
+import { NoticeRow, spacing } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
 import { HomeNotice } from "./home-notice";
@@ -72,17 +72,12 @@ export function PaymentRejectedCard({
         testID="home-payment-card"
         title={payment.planName}
       />
-      {error === null ? null : (
-        // On white, never straight on the 100 screen (follow-up 285, rule 3).
-        <View style={styles.errorCard}>
-          <InlineError>{error}</InlineError>
-        </View>
-      )}
+      {/* C02d3: the flat white aviso strip, no border or shadow. */}
+      {error === null ? null : <NoticeRow danger message={error} testID="home-payment-error" />}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  errorCard: { ...surfaces.card, padding: spacing.md },
   stack: { gap: spacing.sm },
 });

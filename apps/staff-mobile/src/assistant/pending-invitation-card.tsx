@@ -190,7 +190,7 @@ export function PendingInvitationCard({
         {notice !== null ? <SoftNote icon="check" message={notice} onCard /> : null}
         {failure !== null ? (
           <View accessibilityLabel={failure} accessibilityRole="alert">
-            <NoticeRow message={failure} />
+            <NoticeRow bordered message={failure} />
           </View>
         ) : null}
         {waitSeconds > 0 ? (

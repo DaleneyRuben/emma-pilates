@@ -37,7 +37,7 @@ describe("Assistant rows", () => {
     // pastilla under 44 pt (follow-up 285).
     expect(screen.getByText("LF")).toHaveStyle({ ...textVariants.pastilla, color: "#FFFBFB" });
     expect(screen.getByText("Lucía Fernández")).toHaveStyle({ color: "#93615D", fontSize: 16 });
-    expect(screen.getByText("🇧🇴 +591 70011001 · lucia@example.com")).toHaveStyle({
+    expect(screen.getByText("🇧🇴 +591 70011001")).toHaveStyle({
       color: "#93615D",
       fontSize: 13,
     });

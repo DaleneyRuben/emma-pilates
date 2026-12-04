@@ -83,6 +83,8 @@ const busyFaults = {
 
 // Owner, 2026-11-28 (E-D01, «Mosaico»): the Administrator's home leads with
 // what waits for her, money first; «Cancelar una clase» stays in Horario.
+const hidden = { includeHiddenElements: true };
+
 describe("the Administrator's home", () => {
   afterEach(async () => {
     await cleanup();
@@ -98,11 +100,28 @@ describe("the Administrator's home", () => {
       ),
     ).toBeOnTheScreen();
     expect(screen.getAllByTestId("home-tile-disc", { includeHiddenElements: true }).length).toBe(4);
+    // Audit SC-12 (E-D01 cifra-del-dia): padding 12/14, gap 4, a 36 pt disc with an 18 pt icon.
+    expect(screen.getAllByTestId("home-tile-disc", hidden)[0]).toHaveStyle({
+      backgroundColor: "#F9E7DF",
+      height: 36,
+      width: 36,
+    });
+    expect(screen.getByTestId("glyph-tool", hidden)).toHaveProp("width", 18);
+    expect(screen.getByTestId("pending-payments-equipment-faults")).toHaveStyle({
+      gap: 4,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+    });
 
     const block = await screen.findByRole("button", {
       name: "Por confirmar · 2 · Bs 1.199 en total",
     });
     expect(within(block).getByText("Bs 1.199")).toBeOnTheScreen();
+    // Audit SC-10 (E-D01): «en total» in compacto-600 after the Lora 34 total.
+    expect(within(block).getByText("en total")).toHaveStyle({
+      fontFamily: "WorkSans_600SemiBold",
+      fontSize: 14,
+    });
     expect(
       await screen.findByRole("button", { name: "Sueldos, Bs 5.720, 4 por pagar" }),
     ).toBeOnTheScreen();
@@ -116,6 +135,13 @@ describe("the Administrator's home", () => {
       await screen.findByRole("button", { name: "Congelamientos, 2, Por revisar" }),
     ).toBeOnTheScreen();
     expect(await screen.findByRole("button", { name: "Facturas por subir, 1" })).toBeOnTheScreen();
+    // Audit SC-09 (E-D01): every tile's figure in Lora 24, counts like amounts.
+    for (const tile of ["pending-payments-equipment-faults", "administrator-home-salaries"]) {
+      expect(within(screen.getByTestId(tile)).getByTestId("home-tile-figure")).toHaveStyle({
+        fontFamily: "Lora_500Medium",
+        fontSize: 24,
+      });
+    }
     // Test session: the count sat above the chevron; E-D01 centres it in the row.
     expect(
       StyleSheet.flatten(screen.getByTestId("pending-payments-invoices-pill").props.style),

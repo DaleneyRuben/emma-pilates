@@ -133,7 +133,14 @@ describe("Client Inicio on a tablet (02T)", () => {
     await waitFor(() => expect(screen.getByTestId("home-next-class")).toBeOnTheScreen());
     const [topLeft, bottomLeft] = screen.getAllByTestId("tablet-columns-left");
     const [topRight, bottomRight] = screen.getAllByTestId("tablet-columns-right");
-    expect(topLeft).toHaveStyle({ flex: 1 });
+    // Audit CB-23 (02T): the pairs span the iPad's full content width, 1.15 : 1
+    // and 24 pt apart, each column a 12 pt stack, the page 16 pt apart.
+    const column = screen.getByTestId("tablet-column");
+    expect(StyleSheet.flatten(column.props.style).maxWidth).toBeUndefined();
+    expect(column).toHaveStyle({ gap: 16 });
+    expect(screen.getAllByTestId("tablet-columns")[0]).toHaveStyle({ gap: 24 });
+    expect(topLeft).toHaveStyle({ flex: 1.15, gap: 12 });
+    expect(topRight).toHaveStyle({ flex: 1, gap: 12 });
     expect(within(topLeft!).getByTestId("home-next-class")).toBeOnTheScreen();
     expect(within(topRight!).getByTestId("home-plan-card")).toBeOnTheScreen();
     expect(

@@ -188,22 +188,20 @@ export function ConfirmCashPaymentScreen({
     const result = sent.kind === "cash" ? sent.result : null;
     return (
       <Screen style={styles.screen}>
-        <CenteredCard maxWidth={520} style={styles.column}>
-          <PaymentDone
-            amount={result === null ? amount : formatMoney(result.payment.amountDueCentavos)}
-            classes={describeClasses(result?.payment.classAllowance ?? quote.classAllowance)}
-            endsOn={result?.subscription ? formatListDate(result.subscription.endsOn) : undefined}
-            firstName={firstName(clientName)}
-            kind={sent.kind}
-            onBack={() => {
-              if (workspace.split) workspace.show({ view: "overview", clientId });
-              // Back to the tab's root: Clientas' search, or Hoy when the sale began there (E7).
-              navigation.popToTop();
-            }}
-            scheduled={renewalStartsOn !== undefined}
-            startsOn={nextStart === undefined ? undefined : formatListDate(nextStart)}
-          />
-        </CenteredCard>
+        <PaymentDone
+          amount={result === null ? amount : formatMoney(result.payment.amountDueCentavos)}
+          classes={describeClasses(result?.payment.classAllowance ?? quote.classAllowance)}
+          endsOn={result?.subscription ? formatListDate(result.subscription.endsOn) : undefined}
+          firstName={firstName(clientName)}
+          kind={sent.kind}
+          onBack={() => {
+            if (workspace.split) workspace.show({ view: "overview", clientId });
+            // Back to the tab's root: Clientas' search, or Hoy when the sale began there (E7).
+            navigation.popToTop();
+          }}
+          scheduled={renewalStartsOn !== undefined}
+          startsOn={nextStart === undefined ? undefined : formatListDate(nextStart)}
+        />
       </Screen>
     );
   }
@@ -216,7 +214,7 @@ export function ConfirmCashPaymentScreen({
     <View style={styles.end} testID="payment-actions">
       {failure !== null ? (
         <View accessibilityLabel={failure} accessibilityRole="alert">
-          <NoticeRow message={failure} />
+          <NoticeRow bordered message={failure} />
         </View>
       ) : null}
       <Text style={styles.note} variant="secundario">
@@ -265,8 +263,9 @@ export function ConfirmCashPaymentScreen({
 
   return (
     <Screen style={styles.screen}>
+      {/* E-P02T: the back link spans the screen at the gutter; the form is centred. */}
+      <BackBar back="Elige un plan" onBack={() => navigation.goBack()} title="Registrar pago" />
       <CenteredCard maxWidth={520} style={styles.column}>
-        <BackBar back="Elige un plan" onBack={() => navigation.goBack()} title="Registrar pago" />
         <View style={bodyScroll.clip}>
           <FormScrollView contentContainerStyle={bodyScroll.content}>
             <PaymentChargeBlock clientName={clientName} clientPhoto={clientPhoto} quote={quote} />

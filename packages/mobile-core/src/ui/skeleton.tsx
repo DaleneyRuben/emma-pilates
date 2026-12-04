@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { type DimensionValue, StyleSheet, View } from "react-native";
 
 import { radii, rosa, spacing, surfaces } from "./tokens";
@@ -10,11 +11,13 @@ import { radii, rosa, spacing, surfaces } from "./tokens";
 export function Bone({
   height,
   radius = 8,
+  testID,
   tone = "200",
   width,
 }: {
   height: number;
   radius?: number;
+  testID?: string;
   /** 100 on the Rubor main card, 200 elsewhere. */
   tone?: "100" | "200";
   width: DimensionValue;
@@ -23,6 +26,7 @@ export function Bone({
     <View
       importantForAccessibility="no-hide-descendants"
       style={{ backgroundColor: rosa[tone], borderRadius: radius, height, width }}
+      testID={testID}
     />
   );
 }
@@ -41,14 +45,17 @@ export function BoneRow() {
   );
 }
 
-/** A white card of rows with the system's hairlines between them. */
-export function BoneList({ rows = 4 }: { rows?: number }) {
+/**
+ * A white card of rows with the system's hairlines between them; `row` draws
+ * a board's own row instead of the thumbnail row.
+ */
+export function BoneList({ row, rows = 4 }: { row?: () => ReactNode; rows?: number }) {
   return (
     <View style={styles.card} testID="skeleton-list">
       {Array.from({ length: rows }, (_, index) => (
         <View key={index}>
           {index > 0 ? <View style={styles.hairline} /> : null}
-          <BoneRow />
+          {row === undefined ? <BoneRow /> : row()}
         </View>
       ))}
     </View>

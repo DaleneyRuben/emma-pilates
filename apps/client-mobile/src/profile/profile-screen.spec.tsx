@@ -85,6 +85,8 @@ describe("Client Profile", () => {
     await waitFor(() => {
       expect(screen.getByLabelText("Cargando perfil")).toBeOnTheScreen();
     });
+    // Follow-up 317 (C18a): Perfil keeps its plank while it loads.
+    expect(screen.getByTestId("ground-decoration-plank")).toBeOnTheScreen();
 
     release();
 
@@ -116,6 +118,8 @@ describe("Client Profile", () => {
       expect(screen.getByRole("button", { name: "Reintentar" })).toBeOnTheScreen();
     });
     expect(screen.getByText("No pudimos cargar tu perfil.")).toBeOnTheScreen();
+    // Follow-up 317 (C18a2): and when it fails.
+    expect(screen.getByTestId("ground-decoration-plank")).toBeOnTheScreen();
 
     failing = false;
     await fireEvent.press(screen.getByRole("button", { name: "Reintentar" }));
@@ -137,6 +141,17 @@ describe("Client Profile", () => {
     const discs = screen.getAllByTestId("profile-row-disc");
     expect(discs).toHaveLength(7);
     expect(discs[0]).toHaveStyle({ backgroundColor: "#F9E7DF", height: 40, width: 40 });
+    // Audit CH-13 (C18 fila): gap 10, padding 6/12, at least 48 pt, hairlines inset by 12.
+    expect(screen.getByRole("button", { name: "Facturas" })).toHaveStyle({
+      gap: 10,
+      minHeight: 48,
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+    });
+    expect(screen.getAllByTestId("profile-row-divider")[0]).toHaveStyle({
+      height: 1,
+      marginHorizontal: 12,
+    });
     // The identity is the 600 hero under the «Perfil» band.
     expect(screen.getByRole("header", { name: "Perfil" })).toBeOnTheScreen();
     // Follow-up 292: «Cerrar sesión» in Destructivo, as in the Staff app.

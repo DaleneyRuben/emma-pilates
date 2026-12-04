@@ -138,7 +138,7 @@ export function StaffPhotoSummary({
     <View style={styles.block} testID="profile-identity">
       <View style={styles.summary}>
         <PhotoUploadRing size={avatarSize} uploading={state.status === "uploading"}>
-          <PersonAvatar name={member.name} photoUri={shownUri} size={avatarSize} />
+          <PersonAvatar name={member.name} photoUri={shownUri} serif size={avatarSize} />
         </PhotoUploadRing>
         <View style={styles.body}>
           <Text variant="titulo-bloque">{member.name}</Text>
@@ -170,14 +170,17 @@ export function StaffPhotoSummary({
           {note}
         </Text>
       </View>
-      {state.status === "failed" ? <NoticeRow message={state.message} /> : null}
+      {/* E-F01c, E-F01e: one Destructivo aviso, «Reintentar» inside it. */}
+      {state.status === "failed" ? (
+        <NoticeRow danger message={state.message} testID="staff-photo-failed" />
+      ) : null}
       {state.status === "upload-failed" ? (
-        <>
-          <NoticeRow message={uploadFailed} />
-          <View style={styles.retry}>
-            <TextButton label="Reintentar" onPress={() => void upload(state.picked)} />
-          </View>
-        </>
+        <NoticeRow
+          action={{ label: "Reintentar", onPress: () => void upload(state.picked) }}
+          danger
+          message={uploadFailed}
+          testID="staff-photo-failed"
+        />
       ) : null}
     </View>
   );
@@ -202,5 +205,4 @@ const styles = StyleSheet.create({
   note: { flex: 1 },
   pressed: { opacity: 0.7 },
   summary: { alignItems: "center", flexDirection: "row", gap: spacing.mdLg },
-  retry: { flexDirection: "row", justifyContent: "center" },
 });

@@ -2,12 +2,11 @@ import type { NutritionistAgendaEntryDto } from "@pilates/api-contracts";
 import { colors, spacing, surfaces, Text, TextButton } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
-import { isCancellable, laterAppointmentMeta } from "./agenda-copy";
-import { clockTime } from "./nutritionist-format";
+import { isCancellable, laterAppointmentMeta, laterAppointmentTime } from "./agenda-copy";
 
 /**
- * A «Después» appointment (E5 B, board N01): the `cifra` time over its length,
- * the Client over her day, kind and payment, and «Cancelar evaluación» on
+ * A «Después» appointment (E5 B, board N01): the `titulo-lista` time (with
+ * its date on another day) over its length, the Client over kind and payment, and «Cancelar evaluación» on
  * its own row under a hairline while it can be.
  */
 export function LaterAppointmentCard({
@@ -20,16 +19,13 @@ export function LaterAppointmentCard({
   today: string;
 }) {
   const cancellable = isCancellable(entry);
+  const time = laterAppointmentTime(entry, today);
   return (
     <View style={[styles.card, cancellable && styles.withAction]}>
-      <View
-        accessibilityLabel={`${clockTime(entry.startsAt)} ${entry.clientName}`}
-        accessible
-        style={styles.cardBody}
-      >
+      <View accessibilityLabel={`${time} ${entry.clientName}`} accessible style={styles.cardBody}>
         <View style={styles.timeColumn}>
-          <Text numberOfLines={1} variant="cifra">
-            {clockTime(entry.startsAt)}
+          <Text numberOfLines={1} variant="titulo-lista">
+            {time}
           </Text>
           <Text variant="secundario">{`${entry.durationMinutes} min`}</Text>
         </View>
@@ -69,9 +65,9 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   cardBody: { alignItems: "center", flexDirection: "row", gap: spacing.mdLg },
-  // «07:00» in Lora 24 (`cifra`) runs wider than 56 pt on both platforms:
-  // the boards give the column 64 pt, and that is only the floor.
-  timeColumn: { alignItems: "center", flexShrink: 0, minWidth: 64 },
+  // Audit SF-12 (E-N01): Lora 18 with the date on another day; the boards
+  // give the column 64 pt, and that is only the floor.
+  timeColumn: { flexShrink: 0, gap: spacing.xxs, minWidth: 64 },
   who: { flex: 1, gap: spacing.xxs },
   withAction: { paddingBottom: 0 },
 });

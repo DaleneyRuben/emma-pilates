@@ -1,4 +1,4 @@
-import { fireEvent, render } from "@testing-library/react-native";
+import { fireEvent, render, within } from "@testing-library/react-native";
 import { Pressable } from "react-native";
 
 import { Text } from "./text";
@@ -82,5 +82,30 @@ describe("SwipeToRemove", () => {
     const screen = await render(<Row />);
 
     expect(screen.getByLabelText("Pago confirmado").props.accessibilityActions).toBeUndefined();
+  });
+
+  // C19c / E-F15 (audits CH-20, SE-12): the revealed action is rosa 50 with a
+  // 200 rule on its left, its trash glyph and «Borrar» in Destructivo.
+  it("draws «Borrar» in Destructivo on rosa 50", async () => {
+    const screen = await render(
+      <SwipeToRemove onRemove={jest.fn()} testID="row">
+        <Text variant="cuerpo">Pago confirmado</Text>
+      </SwipeToRemove>,
+    );
+    const action = screen.getByTestId("row-remove", { includeHiddenElements: true });
+
+    expect(action).toHaveStyle({
+      backgroundColor: "#FEF6F2",
+      borderLeftColor: "#E7CCBF",
+      borderLeftWidth: 1,
+      width: 96,
+    });
+    const glyph = within(action).getByTestId("glyph-trash", { includeHiddenElements: true });
+    expect(glyph).toHaveProp("stroke", "#A04640");
+    expect(glyph).toHaveProp("width", 20);
+    expect(within(action).getByText("Borrar", { includeHiddenElements: true })).toHaveStyle({
+      color: "#A04640",
+      fontSize: 14,
+    });
   });
 });

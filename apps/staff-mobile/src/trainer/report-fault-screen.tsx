@@ -83,16 +83,20 @@ export function ReportFaultScreen({ route }: { route: { params: { sessionId: str
       title="Reportar una falla"
     />
   );
-  const column = [styles.screen, tablet && styles.tablet];
+  // Audit SF-18 (E-I10T): the header keeps the screen's margin on a tablet;
+  // only the body sits in the centred 560 pt column.
+  const column = tablet && styles.tablet;
 
   if (sent !== null)
     return (
-      <Screen style={column}>
-        <BackBar onBack={() => navigation.goBack()} />
+      <Screen style={[styles.screen, column]}>
+        <BackBar back={back} onBack={() => navigation.goBack()} />
         <View style={styles.balance} />
         <StateScreen
+          discSize={56}
           icon="check"
-          layout="card"
+          layout="result"
+          testID="report-fault-sent"
           note={`Administración ya puede ver ${sent} y lo marcará cuando esté resuelto.`}
           primaryAction={{ label: "Volver a la lista", onPress: () => navigation.goBack() }}
           title="Gracias por avisar"
@@ -102,18 +106,20 @@ export function ReportFaultScreen({ route }: { route: { params: { sessionId: str
     );
   if (equipment.isPending)
     return (
-      <Screen style={[column, styles.centered]}>
+      <Screen style={[styles.screen, styles.centered]}>
         <LoadingState label="Cargando equipos" />
       </Screen>
     );
   if (equipment.isError || equipment.data?.status !== 200)
     return (
-      <Screen style={column}>
+      <Screen style={styles.screen}>
         {header}
-        <QueryFailure
-          label="No pudimos cargar los equipos."
-          onRetry={() => void equipment.refetch()}
-        />
+        <View style={[styles.grow, column]}>
+          <QueryFailure
+            label="No pudimos cargar los equipos."
+            onRetry={() => void equipment.refetch()}
+          />
+        </View>
       </Screen>
     );
 
@@ -125,9 +131,9 @@ export function ReportFaultScreen({ route }: { route: { params: { sessionId: str
     types[0];
   if (shown === undefined)
     return (
-      <Screen style={column}>
+      <Screen style={styles.screen}>
         {header}
-        <View style={styles.emptyGap}>
+        <View style={[styles.emptyGap, column]}>
           {/* Redesign E-I10b (E32 follows the board): a white card with the side drawing. */}
           <StateScreen
             illustration={illustrations.side}
@@ -190,10 +196,10 @@ export function ReportFaultScreen({ route }: { route: { params: { sessionId: str
   };
 
   return (
-    <Screen style={column}>
+    <Screen style={styles.screen}>
       {header}
       <View style={bodyScroll.clip}>
-        <FormScrollView contentContainerStyle={bodyScroll.content}>
+        <FormScrollView contentContainerStyle={[bodyScroll.content, column]} testID="report-fault">
           <View style={styles.card}>
             <CardLabel>¿Qué equipo?</CardLabel>
             <FilterChips
@@ -232,10 +238,10 @@ export function ReportFaultScreen({ route }: { route: { params: { sessionId: str
               content, as the reception's fault does; no white band over the form. */}
           <View style={bodyScroll.end} testID="report-fault-actions">
             {problem === "failed" ? (
-              <NoticeRow message="No pudimos enviar el reporte. Inténtalo de nuevo." />
+              <NoticeRow bordered message="No pudimos enviar el reporte. Inténtalo de nuevo." />
             ) : null}
             {problem === "conflict" ? (
-              <NoticeRow message={`Solo hay ${shown.usable} que se pueden usar.`} />
+              <NoticeRow bordered message={`Solo hay ${shown.usable} que se pueden usar.`} />
             ) : null}
             {busy ? null : <MissingStep message={missing} />}
             <PrimaryButton
@@ -258,6 +264,7 @@ const styles = StyleSheet.create({
   card: { ...surfaces.card, gap: spacing.smLg, padding: spacing.lg },
   centered: { alignItems: "center", justifyContent: "center" },
   emptyGap: { paddingTop: spacing.md },
+  grow: { flex: 1 },
   screen: { paddingHorizontal: spacing.lg },
   tablet: { alignSelf: "center", maxWidth: 560, width: "100%" },
   textArea: { minHeight: 104, textAlignVertical: "top" },

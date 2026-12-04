@@ -1,4 +1,4 @@
-import { previousScreenLabel } from "./previous-screen-label";
+import { previousScreenLabel, rootScreenLabel } from "./previous-screen-label";
 
 const stack = (...names: string[]) => ({
   index: names.length - 1,
@@ -26,5 +26,19 @@ describe("previousScreenLabel", () => {
     expect(previousScreenLabel(stack("ClientSearch", "ClientOverview", "ClientBookings"))).toBe(
       undefined,
     );
+  });
+});
+
+// E-P06, E-P07: «Pago registrado» goes back to its tab's root, named as such.
+describe("rootScreenLabel", () => {
+  it("names the root of the stack under a finished sale", () => {
+    expect(
+      rootScreenLabel(stack("ClientSearch", "ClientOverview", "SelectPlan", "ConfirmCashPayment")),
+    ).toBe("Clientas");
+    expect(rootScreenLabel(stack("Today", "SelectPlan", "ConfirmCashPayment"))).toBe("Hoy");
+  });
+
+  it("names nothing outside a navigator", () => {
+    expect(rootScreenLabel(undefined)).toBeUndefined();
   });
 });

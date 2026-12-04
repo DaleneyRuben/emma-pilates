@@ -87,6 +87,11 @@ describe("the transfer receipt on Pago por transferencia", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Ver comprobante en grande" }));
 
     expect(await screen.findByText("Tu comprobante")).toBeOnTheScreen();
+    // C10v: the receipt in a white card on the rosa 50 ground.
+    expect(screen.getByTestId("full-screen-image-page")).toHaveStyle({
+      backgroundColor: "#FEF6F2",
+    });
+    expect(screen.getByTestId("full-screen-image-card")).toBeOnTheScreen();
     expect(
       screen.getByText("Revisa que se lean el monto, la fecha y el destinatario."),
     ).toBeOnTheScreen();

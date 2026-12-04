@@ -100,6 +100,8 @@ describe("LoginScreen", () => {
         name: "El correo o la contraseña no son correctos.",
       }),
     ).toBeOnTheScreen();
+    // C01e: on the white sheet the alert fills rosa 50.
+    expect(screen.getByTestId("form-alert")).toHaveStyle({ backgroundColor: "#FEF6F2" });
   });
 
   it("uses the server retry time and disables Login when throttled", async () => {
@@ -116,6 +118,8 @@ describe("LoginScreen", () => {
       }),
     ).toBeOnTheScreen();
     expect(screen.getByText("Podrás intentarlo en 0:30.")).toBeOnTheScreen();
+    // C01t: on the white sheet the wait keeps the 50 fill.
+    expect(screen.getByTestId("wait-notice")).toHaveStyle({ backgroundColor: "#FEF6F2" });
     expect(screen.getByRole("button", { name: "Iniciar sesión" })).toBeDisabled();
   });
 
@@ -175,8 +179,20 @@ describe("LoginScreen", () => {
       <LoginScreen notice="Cerramos tu cuenta. Gracias por entrenar con nosotras." />,
     );
 
-    expect(
-      screen.getByText("Cerramos tu cuenta. Gracias por entrenar con nosotras."),
-    ).toBeOnTheScreen();
+    const words = screen.getByText("Cerramos tu cuenta. Gracias por entrenar con nosotras.");
+    expect(words).toHaveStyle({ color: "#93615D", fontSize: 15 });
+    // C01n, C01c2: the soft aviso, a 200 rule and an 18 pt ink check.
+    expect(screen.getByTestId("login-notice")).toHaveStyle({
+      backgroundColor: "#FEF6F2",
+      borderColor: "#E7CCBF",
+      borderRadius: 14,
+      borderWidth: 1,
+      gap: 10,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+    });
+    const check = screen.getByTestId("glyph-check", { includeHiddenElements: true });
+    expect(check).toHaveProp("width", 18);
+    expect(check).toHaveProp("stroke", "#93615D");
   });
 });
