@@ -62,7 +62,10 @@ export function PayGroupRows({
               ]}
               testID="pay-group-row"
             >
-              <View style={[styles.dot, { backgroundColor: group.fill }]} />
+              <View
+                style={[styles.dot, { backgroundColor: group.fill }, selected && styles.ringedDot]}
+                testID="pay-group-dot"
+              />
               <View style={styles.body}>
                 <Text tone={ink} variant="titulo-fila">
                   {group.label}
@@ -97,6 +100,8 @@ const styles = StyleSheet.create({
   // A quiet line goes in a white card, never on the 100 screen.
   hintCard: { ...surfaces.card, paddingHorizontal: spacing.lg, paddingVertical: spacing.smLg },
   pressed: { backgroundColor: colors.surfaceSubtle },
+  // On the rosa profundo row a white ring keeps a rosa profundo dot visible.
+  ringedDot: { borderColor: colors.onEmphasis, borderWidth: 1.5 },
   row: {
     alignItems: "center",
     flexDirection: "row",
