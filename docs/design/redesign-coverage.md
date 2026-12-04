@@ -69,6 +69,16 @@ La dueña tomó las decisiones que quedaban abiertas. Los tableros ya las siguen
 
 Los estados de la tabla «Estados del inventario que parecen un error del código» se corrigen al programar el rediseño, sin otra decisión de la dueña, salvo los que cambien una regla del estudio. Las demás tablas de esta sección quedan como registro de lo que se decidió en cada lote.
 
+## Decisiones de la dueña (2026-12-03)
+
+Los tableros ya las siguen ([follow-up 317](./prompts/followups/317-app-redesign-branch-retry-destructive.md), corregido por [318](./prompts/followups/318-app-redesign-branch-link-pages-rule-22.md)), y la app también.
+
+| # | Tema | Decisión |
+|---|---|---|
+| 11 | «Reintentar» tras un error de carga | Siempre el botón sólido. |
+| 12 | La rama del fondo (regla A) | Solo en las pantallas de inicio: la raíz de cada pestaña en todos sus estados (Perfil lleva la plancha) y las páginas de acceso sin «‹» ni formulario, sea cual sea el largo del título o si muestran el logo. Nunca en pantallas que se abren encima, formularios ni paneles de la tablet. |
+| 13 | Acciones que terminan algo | Rol Destructivo, nunca el sólido: botón de contorno, o el enlace de la fila o la tarjeta de cerrar sesión donde la pantalla los dibuja; siempre piden confirmación (regla 22). |
+
 ### Las tres propuestas que la app no tiene hoy
 
 Decididas: «1 lugar», «Llena» y el punto van en todo Reservar, en celular y tablet (decisiones 3 y 4); «Ver más» se quitó (decisión 5).
