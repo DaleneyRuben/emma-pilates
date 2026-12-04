@@ -40,6 +40,7 @@ import { SalaryLinesScreen } from "./salary-lines-screen";
 import { SalaryPayoutQrScreen } from "./salary-payout-qr-screen";
 import { AmountSheet, PaidOnSheet } from "./salary-sheets";
 import { staffPayQueryKey, useStaffPay } from "./use-staff-pay";
+import { useSalaryDraft } from "./salary-draft";
 import { useSalaryReceipt } from "./use-salary-receipt";
 import { usePreviousScreenLabel } from "../../ui/previous-screen-label";
 
@@ -97,23 +98,27 @@ function PayRow({ initialSide, row }: { initialSide?: PaySalarySide; row: StaffP
   const today = boliviaCivilDate(new Date());
   const statement = row.statement;
   const name = statement.staffMemberName;
-  const [amount, setAmount] = useState(statement.totalCentavos);
-  const [paidOn, setPaidOn] = useState(today);
+  const [draft, changeDraft] = useSalaryDraft(statement.id, {
+    amount: statement.totalCentavos,
+    paidOn: today,
+    receiptAssetId: null,
+  });
+  const { amount, paidOn, receiptAssetId } = draft;
   const [sheet, setSheet] = useState<"amount" | "date" | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
-  const receipt = useSalaryReceipt();
+  const receipt = useSalaryReceipt((assetId) => changeDraft({ receiptAssetId: assetId }));
   const linesRow = salaryLinesRow(row);
 
   const pay = async () => {
-    if (receipt.assetId === null) return;
+    if (receiptAssetId === null) return;
     setSubmitting(true);
     setFailure(null);
     try {
       const response = await approvePayStatement(
         statement.id,
         {
-          receiptImageAssetId: receipt.assetId,
+          receiptImageAssetId: receiptAssetId,
           ...(amount === statement.totalCentavos ? {} : { amountCentavos: amount }),
           ...(paidOn === today ? {} : { paidOn }),
         },
@@ -143,7 +148,7 @@ function PayRow({ initialSide, row }: { initialSide?: PaySalarySide; row: StaffP
     }
   };
 
-  const ready = receipt.assetId !== null && receipt.uploading === null;
+  const ready = receiptAssetId !== null && receipt.uploading === null;
   const split = tablet && !inPanel && side !== null;
   const openSide = (next: PaySalarySide) => {
     if (!tablet) {
@@ -206,11 +211,11 @@ function PayRow({ initialSide, row }: { initialSide?: PaySalarySide; row: StaffP
         />
         {receipt.uploading === null ? (
           <ValueLinkRow
-            icon={receipt.assetId === null ? undefined : "check"}
+            icon={receiptAssetId === null ? undefined : "check"}
             label="Comprobante"
             onPress={receipt.start}
             testID="salary-receipt"
-            value={receipt.assetId === null ? "Adjuntar" : "Adjunto"}
+            value={receiptAssetId === null ? "Adjuntar" : "Adjunto"}
           />
         ) : "preparing" in receipt.uploading ? (
           <ReceiptUploadingRow testID="salary-receipt-uploading" title="Preparando foto…" />
@@ -255,7 +260,7 @@ function PayRow({ initialSide, row }: { initialSide?: PaySalarySide; row: StaffP
           centavos={amount}
           onClose={() => setSheet(null)}
           onSave={(centavos) => {
-            setAmount(centavos);
+            changeDraft({ amount: centavos });
             setSheet(null);
           }}
           visible
@@ -266,7 +271,7 @@ function PayRow({ initialSide, row }: { initialSide?: PaySalarySide; row: StaffP
           day={paidOn}
           onClose={() => setSheet(null)}
           onSave={(day) => {
-            setPaidOn(day);
+            changeDraft({ paidOn: day });
             setSheet(null);
           }}
           today={today}
