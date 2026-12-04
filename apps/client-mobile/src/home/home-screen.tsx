@@ -1,11 +1,4 @@
 import {
-  getGetCurrentClientProfileQueryKey,
-  getGetCurrentClientReferralsQueryKey,
-  getGetCurrentClientSubscriptionQueryKey,
-  getGetCurrentPaymentQueryKey,
-  getListEvaluationsQueryKey,
-  getListPromotionsQueryKey,
-  getListUpcomingBookingsQueryKey,
   useGetCurrentClientProfile,
   useGetCurrentClientReferrals,
   useGetCurrentClientSubscription,
@@ -25,16 +18,10 @@ import {
   spacing,
   TabletColumn,
   TabletColumns,
-  useConnectionLost,
-  useIsOnline,
-  useOwnOfflineNotice,
-  usePullToRefresh,
-  useRefetchOnFocus,
   useStudioRules,
   useWideScreen,
 } from "@pilates/mobile-core";
-import { useIsFocused, useNavigation } from "@react-navigation/native";
-import { useEffect, useRef } from "react";
+import { useNavigation } from "@react-navigation/native";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { approvedFreeze } from "../booking/frozen-day";
 import { useClientFetcher } from "../client-fetcher";
@@ -55,13 +42,13 @@ import {
   ShortcutTile,
   ShortcutTiles,
 } from "./home-shortcuts";
-import { useRetryCachedHome } from "./retry-cached-home";
 import { HomeUpcomingList } from "./home-upcoming-list";
 import { NextClassCard, nextBookedClass } from "./next-class-card";
 import { PhonePrompt } from "./phone-prompt";
 import { bookingList, type BookingListParams } from "../booking/booking-list";
 import { promotionCardMaxWidth } from "./promotion-image";
 import { PromotionsCarousel } from "./promotions-carousel";
+import { useHomeRefresh } from "./use-home-refresh";
 
 type HomeNavigation = {
   navigate: {
@@ -83,7 +70,6 @@ type HomeNavigation = {
 export function HomeScreen() {
   const navigation = useNavigation<HomeNavigation>();
   const fetcher = useClientFetcher();
-  const online = useIsOnline();
   const queryOptions = { fetcher, query: { refetchOnMount: "always" } } as const;
   const profile = useGetCurrentClientProfile(queryOptions);
   const subscription = useGetCurrentClientSubscription(queryOptions);
@@ -96,47 +82,8 @@ export function HomeScreen() {
   const resendReceipt = useResendReceipt();
   const wide = useWideScreen();
   const { width: windowWidth } = useWindowDimensions();
-  const queryKeys = [
-    getGetCurrentClientProfileQueryKey(),
-    getGetCurrentClientSubscriptionQueryKey(),
-    getGetCurrentPaymentQueryKey(),
-    getListEvaluationsQueryKey({ scope: "upcoming" }),
-    getGetCurrentClientReferralsQueryKey(),
-    getListPromotionsQueryKey(),
-    getListUpcomingBookingsQueryKey(),
-  ];
-  useRefetchOnFocus(queryKeys);
-  const refreshControl = usePullToRefresh(queryKeys);
-
-  const refetchHome = () => {
-    void Promise.all([profile.refetch(), subscription.refetch()]);
-  };
-  const refetchHomeRef = useRef(refetchHome);
-  // A mount while already online is not a connection returning, so the first
-  // observed state only records itself. A later change from offline refetches.
-  const wasOffline = useRef(online ? false : null);
-  useEffect(() => {
-    refetchHomeRef.current = refetchHome;
-    if (online && wasOffline.current === true) refetchHomeRef.current();
-    wasOffline.current = !online;
-  });
-
-  // A network failure keeps the last successful answer (TanStack leaves it in
-  // `data`) and reports the error. Inicio renders that answer instead of the
-  // failure (FIX-011); the app's one offline banner says so (FIX-090).
-  const loadedProfile = profile.data?.status === 200 ? profile.data : undefined;
-  const loadedSubscription = subscription.data?.status === 200 ? subscription.data : undefined;
-  const showingCachedHome =
-    (profile.isError || subscription.isError) &&
-    loadedProfile !== undefined &&
-    loadedSubscription !== undefined;
-  useRetryCachedHome(showingCachedHome, queryKeys);
-  // C02i3: Inicio says it under the greeting, so the top banner steps aside;
-  // only when the connection is really lost (a 502 page is not «Sin conexión»).
-  const connectionLost = useConnectionLost();
-  const offlineNotice = showingCachedHome && connectionLost;
-  const focused = useIsFocused();
-  useOwnOfflineNotice(focused && offlineNotice);
+  const { loadedProfile, loadedSubscription, offlineNotice, refetchHome, refreshControl } =
+    useHomeRefresh(profile, subscription);
 
   // Follow-up 246: the hero waits for the Payment too, so a Client whose
   // receipt is in review never sees «Comprar un plan» flash first.
