@@ -13726,3 +13726,32 @@ Extended controls › Cellular › Network type «EDGE» or «GPRS».
    «Reintentar» shows the skeleton again, then the image.
 5. On the iPad, the same in the invoice panel (17Tc) and the review panel
    (E-D04T).
+
+## Test 229: no-shows in the client's Historial (item 11, follow-up 327, 2026-12-04)
+
+A no-show also uses a class of her plan, so Historial now lists the classes she
+missed, each marked. The API needs a restart (new `includeAbsences` query on
+`GET /bookings/history`); the app change is JavaScript only. Check on the
+iPhone 16 Pro, the iPad Pro 11 and the Android emulator.
+
+Seed a no-show first: as a Trainer (or the Administrator), open a past class
+the test Client booked and mark her absent in the attendance flow. Mark another
+of her past classes as attended, so both kinds show.
+
+1. **Mis reservas › Historial (phone, `C05d6`).** The missed class sits in its
+   date order inside its month. Its disc is faded and grey, and an outline
+   label «No asististe» sits on its right. The month reads «N clases · 1
+   falta». The hero «Has asistido a N clases desde …» counts attended classes
+   only. Under the hero: «Las faltas también descuentan una clase de tu
+   plan.»
+2. **A month with only no-shows (`C05d7`).** Its title reads «1 falta» (or
+   «2 faltas»), never «0 clases».
+3. **No no-shows.** With a Client who never missed a class, Historial looks
+   as before: no note, no labels, «N clases» per month.
+4. **VoiceOver / TalkBack.** The missed row ends with «no asististe».
+5. **iPad (05T and 07T).** In Mis reservas, the Historial column marks the
+   missed class with «No asististe» and its faded disc in place of
+   «Asististe». «Ver todo el historial» shows the missed class as a card with
+   the label, the month strip's «N clases · 1 falta» and the note (`07T`).
+6. **Staff.** The assistant's client history (`E-R10`) still lists attended
+   classes only.
