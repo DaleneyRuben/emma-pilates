@@ -99,8 +99,9 @@ describe("useNoticeBottom", () => {
     const { UndoToast } = jest.requireActual<typeof import("./undo-toast")>("./undo-toast");
     const toast = <UndoToast onAction={jest.fn()} onExpire={jest.fn()} title="Reserva cancelada" />;
 
+    // C05g, C05g3, E-D01d: 16 pt clear of the capsule.
     const inTabs = await render(<InsideTabBar>{toast}</InsideTabBar>);
-    expect(bottomOf(inTabs.toJSON())).toBe(22 + 68 + 6);
+    expect(bottomOf(inTabs.toJSON())).toBe(22 + 68 + 16);
 
     const outside = await render(toast);
     expect(bottomOf(outside.toJSON())).toBe(16);

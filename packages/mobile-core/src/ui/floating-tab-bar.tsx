@@ -1,5 +1,5 @@
 import { CommonActions } from "@react-navigation/native";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useSyncExternalStore } from "react";
 import { Platform, Pressable, StyleSheet, View } from "react-native";
 
 import { useIsTablet } from "./tablet-layout";
@@ -53,6 +53,31 @@ export function floatingTabBarTop(bottomInset: number) {
   return bottomRoom(bottomInset) + capsuleHeight;
 }
 
+/** C05g, C05g3, E-D01d: a toast stands this far over the capsule. */
+export const tabBarNoticeGap = spacing.lg;
+
+// While a toast stands over the bar the fade ends under it, so the toast
+// stays solid rosa profundo instead of fading into the ground.
+let notices = 0;
+const noticeListeners = new Set<() => void>();
+const subscribeNotices = (listener: () => void) => {
+  noticeListeners.add(listener);
+  return () => noticeListeners.delete(listener);
+};
+
+/** While `active`, a toast stands over the floating bar and the fade steps under it. */
+export function useNoticeOverTabBar(active: boolean) {
+  useEffect(() => {
+    if (!active) return undefined;
+    notices += 1;
+    noticeListeners.forEach((listener) => listener());
+    return () => {
+      notices -= 1;
+      noticeListeners.forEach((listener) => listener());
+    };
+  }, [active]);
+}
+
 /**
  * The room a tab screen keeps at its foot (kit `shell.cjs`: 132 on a phone):
  * the capsule, and the fade over it, so the ground runs under the bar and
@@ -70,6 +95,7 @@ export function floatingTabBarClearance(bottomInset: number) {
  */
 export function FloatingTabBar({ descriptors, insets, navigation, state }: FloatingTabBarProps) {
   const tablet = useIsTablet();
+  const noticeShown = useSyncExternalStore(subscribeNotices, () => notices > 0);
   const focusedOptions = descriptors[state.routes[state.index]!.key]!.options;
   const hidden = (focusedOptions.tabBarStyle as { display?: string } | undefined)?.display;
   if (hidden === "none") return null;
@@ -82,7 +108,14 @@ export function FloatingTabBar({ descriptors, insets, navigation, state }: Float
       testID="floating-tab-bar-area"
     >
       {/* Rule 5: a fade of the ground under the capsule, so content ends softly instead of showing round it. */}
-      <View pointerEvents="none" style={styles.fade} testID="floating-tab-bar-fade" />
+      <View
+        pointerEvents="none"
+        style={[
+          styles.fade,
+          noticeShown && { height: floatingTabBarTop(insets.bottom) + tabBarNoticeGap },
+        ]}
+        testID="floating-tab-bar-fade"
+      />
       <View
         accessibilityRole="tablist"
         style={[styles.bar, tablet && styles.tablet]}

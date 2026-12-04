@@ -86,6 +86,26 @@ describe("FloatingTabBar", () => {
     expect(screen.getByTestId("floating-tab-bar-fade")).toHaveStyle({ bottom: 0, height: 126 });
   });
 
+  // C05g, C05g3, E-D01d: a toast over the bar stays solid rosa profundo, so
+  // while one shows the fade ends under it, 16 pt over the capsule.
+  it("ends the fade under a toast standing over the bar", async () => {
+    const { BrandToast } = jest.requireActual<typeof import("./brand-toast")>("./brand-toast");
+    const { InsideTabBar } = jest.requireActual<typeof import("./screen")>("./screen");
+    const screen = await render(
+      <>
+        <InsideTabBar>
+          <BrandToast brief title="Reserva confirmada" />
+        </InsideTabBar>
+        <FloatingTabBar {...props()} />
+      </>,
+    );
+
+    expect(screen.getByTestId("floating-tab-bar-fade")).toHaveStyle({ height: 22 + 68 + 16 });
+    await screen.unmount();
+    const after = await render(<FloatingTabBar {...props()} />);
+    expect(after.getByTestId("floating-tab-bar-fade")).toHaveStyle({ height: 126 });
+  });
+
   it("hides while a task hides it", async () => {
     const screen = await render(<FloatingTabBar {...props(0, true)} />);
 
