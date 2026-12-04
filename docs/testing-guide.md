@@ -13684,3 +13684,19 @@ Check on the iPhone 16 Pro, the iPad Pro 11 and the Android emulator.
 4. **Decorations.** The rama branch (Inicio's ground, phone and tablet) and the
    hojas leaves are clean single lines, in their place, size and colour.
 5. Cobra, reformer and plank are unchanged from Test 225.
+
+## Test 227: booking another class after a booking (item 6, 2026-12-04)
+
+The owner found, on the iPad, that «Reservar otra clase» reopened the class
+just booked, still offering «Reservar esta clase». JavaScript only. Check on
+the iPhone 16 Pro, the iPad Pro 11 (portrait and landscape) and the Android
+emulator, signed in as a Client with classes left.
+
+1. Reservar, open a class, **Reservar esta clase**. Mis reservas shows
+   «Reserva confirmada» and the class.
+2. **Reservar otra clase** (or «Reservar una clase» on an empty Mis reservas,
+   and the same buttons on Inicio) opens Reservar on its class list, never on
+   a class detail.
+3. Open the class you just booked: it reads «Ya reservaste esta clase» with
+   **Cancelar reserva**, one seat fewer and the week's count updated, at
+   once, with no «Reservar esta clase».
