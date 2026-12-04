@@ -38,7 +38,7 @@ export function PaymentDone({
   // E-P06, E-P07: the back link names where it returns, the tab's root
   // (Clientas, or Hoy when the sale began there), not «Elige un plan» under it.
   const root = useRootScreenLabel() ?? "Clientas";
-  // The only way on is «Volver a Clientas»: the Android back button takes it
+  // The only way on is «Volver a <root>»: the Android back button takes it
   // too instead of reopening the spent plan list (MOB-074).
   const back = useEffectEvent(onBack);
   useEffect(() => {
@@ -89,7 +89,7 @@ export function PaymentDone({
           {/* Redesign (rule 27): the actions end the content, no footer panel. */}
           <View style={bodyScroll.end} testID="payment-done-actions">
             <PrimaryButton
-              label="Volver a Clientas"
+              label={`Volver a ${root}`}
               onPress={onBack}
               testID="cash-back-to-client"
             />
