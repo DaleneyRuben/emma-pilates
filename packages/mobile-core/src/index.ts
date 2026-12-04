@@ -104,6 +104,7 @@ export * from "./ui/list-detail";
 export * from "./ui/detail-panel-context";
 export * from "./ui/primary-button";
 export * from "./ui/query-failure";
+export * from "./ui/remote-image-frame";
 export * from "./ui/recovery-screen";
 export * from "./ui/render-error-boundary";
 export * from "./ui/icon-row";
