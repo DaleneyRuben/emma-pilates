@@ -78,6 +78,7 @@ describe("Client Home Promotions carousel", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
+    jest.restoreAllMocks();
   });
 
   // Follow-up 319 (C02p): one compact card across the column at a time,
@@ -174,7 +175,10 @@ describe("Client Home Promotions carousel", () => {
       paddingHorizontal: 0,
       width: 960,
     });
-    jest.restoreAllMocks();
+    await fireEvent.press(screen.getByRole("button", { name: "Cerrar" }));
+    await waitFor(() => {
+      expect(screen.queryByTestId("promotion-viewer-pages")).toBeNull();
+    });
   });
 
   it("holds a placeholder while the list loads and hides the section when it is empty", async () => {

@@ -15,7 +15,7 @@ import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { Line } from "react-native-svg";
 
 import { useResolvePublicUrl } from "../client-fetcher";
-import { choosePromotionImageSource } from "./promotion-image";
+import { choosePromotionImageSource, viewerImageSize } from "./promotion-image";
 import { dragKind, settlePage, shouldClose, type ViewerDrag } from "./viewer-drag";
 import { ZoomableImage } from "./zoomable-image";
 
@@ -152,7 +152,10 @@ export function PromotionViewer({
 }: PromotionViewerProps) {
   const resolve = useResolvePublicUrl();
   const { width } = useWindowDimensions();
-  const imageHeight = Math.round((width * 9) / 16);
+  // Follow-up 320 (02Tv): in landscape the image fits the body's height.
+  const [bodyHeight, setBodyHeight] = useState(0);
+  const image = viewerImageSize(width, bodyHeight);
+  const fitted = image.width < width;
   const count = promotions.length;
   const [index, setIndex] = useState(startIndex ?? 0);
   const [zoomed, setZoomed] = useState(false);
@@ -176,6 +179,7 @@ export function PromotionViewer({
     <Modal
       animationType="fade"
       onRequestClose={onClose}
+      supportedOrientations={["portrait", "landscape"]}
       testID="promotion-viewer"
       visible={startIndex !== null && count > 0}
     >
@@ -202,6 +206,7 @@ export function PromotionViewer({
           </View>
           <Animated.View
             {...handlers}
+            onLayout={(event) => setBodyHeight(event.nativeEvent.layout.height)}
             style={[
               styles.body,
               {
@@ -213,6 +218,7 @@ export function PromotionViewer({
                 transform: [{ translateY: drop }],
               },
             ]}
+            testID="promotion-viewer-body"
           >
             <Animated.View
               style={[styles.row, { width: width * count, transform: [{ translateX: slide }] }]}
@@ -221,7 +227,7 @@ export function PromotionViewer({
               {promotions.map((item, i) => {
                 const source = choosePromotionImageSource(
                   item.image.sources,
-                  width,
+                  image.width,
                   PixelRatio.get(),
                 );
                 const current = i === shown;
@@ -235,16 +241,23 @@ export function PromotionViewer({
                   >
                     {source === undefined ? null : (
                       <ZoomableImage
-                        height={imageHeight}
+                        height={image.height}
                         label={item.headline}
                         onError={() => onImageMissing(source.url)}
                         onZoomChange={setZoomed}
                         uri={resolve(source.url)}
-                        width={width}
+                        width={image.width}
                       />
                     )}
                     {zoomed && current ? null : (
-                      <View style={styles.copy}>
+                      <View
+                        style={[
+                          styles.copy,
+                          // 02Tv: the copy lines up with a fitted image's edges.
+                          { paddingHorizontal: fitted ? 0 : spacing.xlSm, width: image.width },
+                        ]}
+                        testID="promotion-viewer-copy"
+                      >
                         <Text tone="onDark" variant="titulo-seccion">
                           {item.headline}
                         </Text>
@@ -277,8 +290,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 44,
   },
-  copy: { gap: spacing.smd, paddingHorizontal: spacing.xlSm, paddingTop: spacing.xlSm },
-  page: { justifyContent: "center" },
+  copy: { gap: spacing.smd, paddingTop: spacing.xlSm },
+  page: { alignItems: "center", justifyContent: "center" },
   row: { flex: 1, flexDirection: "row" },
   soft: { opacity: 0.85 },
   topRow: {
