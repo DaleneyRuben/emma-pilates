@@ -1,6 +1,8 @@
 import {
   createBooking,
   getGetCurrentClientSubscriptionQueryKey,
+  getGetSessionQueryKey,
+  getListSessionAvailabilityQueryKey,
   getListUpcomingBookingsQueryKey,
   joinSessionWaitlist,
   useGetCurrentClientSubscription,
@@ -199,6 +201,10 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
       );
 
       if (response.status === 201) {
+        // Item 6: the class, its seats and the week's count read again too,
+        // so the class detail never offers it a second time.
+        void queryClient.invalidateQueries({ queryKey: getGetSessionQueryKey(detail.id) });
+        void queryClient.invalidateQueries({ queryKey: getListSessionAvailabilityQueryKey() });
         await queryClient.invalidateQueries({
           queryKey: getGetCurrentClientSubscriptionQueryKey(),
         });

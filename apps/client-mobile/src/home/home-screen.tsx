@@ -59,22 +59,25 @@ import { useRetryCachedHome } from "./retry-cached-home";
 import { HomeUpcomingList } from "./home-upcoming-list";
 import { NextClassCard, nextBookedClass } from "./next-class-card";
 import { PhonePrompt } from "./phone-prompt";
+import { bookingList } from "../booking/booking-list";
 import { promotionCardMaxWidth } from "./promotion-image";
 import { PromotionsCarousel } from "./promotions-carousel";
 
 type HomeNavigation = {
-  navigate: (
-    screen:
-      | "Booking"
-      | "Bookings"
-      | "Plans"
-      | "PaymentStatus"
-      | "Subscription"
-      | "EvaluationAvailability"
-      | "Notifications"
-      | "ProfileTab"
-      | "Referrals",
-  ) => void;
+  navigate: {
+    (screen: "Booking", params: typeof bookingList): void;
+    (
+      screen:
+        | "Bookings"
+        | "Plans"
+        | "PaymentStatus"
+        | "Subscription"
+        | "EvaluationAvailability"
+        | "Notifications"
+        | "ProfileTab"
+        | "Referrals",
+    ): void;
+  };
 };
 
 export function HomeScreen() {
@@ -225,13 +228,13 @@ export function HomeScreen() {
         {standing.kind === "rejected" ? (
           <OutlinedButton
             label="Reservar una clase"
-            onPress={() => navigation.navigate("Booking")}
+            onPress={() => navigation.navigate("Booking", bookingList)}
             testID="home-book"
           />
         ) : (
           <PrimaryButton
             label={nextClass === undefined ? "Reservar una clase" : "Reservar otra clase"}
-            onPress={() => navigation.navigate("Booking")}
+            onPress={() => navigation.navigate("Booking", bookingList)}
             testID="home-book"
           />
         )}
@@ -240,7 +243,7 @@ export function HomeScreen() {
   const planBlock =
     hasActivePlan && view.subscription?.guestPass !== undefined ? (
       <GuestPassCard
-        onBook={() => navigation.navigate("Booking")}
+        onBook={() => navigation.navigate("Booking", bookingList)}
         onDetail={() => navigation.navigate("Subscription")}
         onPurchase={() => navigation.navigate("Plans")}
         view={view}
@@ -287,7 +290,7 @@ export function HomeScreen() {
               icon="calendar"
               label="Reservar una clase"
               note="Mira los horarios"
-              onPress={() => navigation.navigate("Booking")}
+              onPress={() => navigation.navigate("Booking", bookingList)}
             />
           ) : (
             <LockedShortcutRow label="Reservar una clase" note={bookingLockNote[standing.kind]} />

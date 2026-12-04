@@ -48,13 +48,15 @@ import { nextBookedClass } from "./next-class-hero";
 import type { ConfirmedBooking } from "./session-detail-screen";
 import { formatTimeRange } from "@pilates/mobile-core";
 import { bookedSubscription, isGuestPass } from "./booked-subscription";
+import { bookingList } from "./booking-list";
 import { usedFreeClass } from "./free-class-notice";
 
 type BookingsTab = "history" | "upcoming";
 
 type BookingsNavigation = {
   navigate: {
-    (screen: "Booking" | "ClassHistory"): void;
+    (screen: "ClassHistory"): void;
+    (screen: "Booking", params: typeof bookingList): void;
     (screen: "Reschedule", params: { booking: UpcomingBookingDto }): void;
     (screen: "SessionDetail", params: { sessionId: string }): void;
   };
@@ -206,7 +208,7 @@ export function BookingsScreen({
         note="Cuando reserves una clase, aparecerá aquí."
         primaryAction={{
           label: "Reservar una clase",
-          onPress: () => navigation.navigate("Booking"),
+          onPress: () => navigation.navigate("Booking", bookingList),
         }}
         title="Aún no tienes reservas"
       />
@@ -241,7 +243,7 @@ export function BookingsScreen({
       {/* Redesign C05 (decision 6): one more class from the end of the list. */}
       <OutlinedButton
         label="Reservar otra clase"
-        onPress={() => navigation.navigate("Booking")}
+        onPress={() => navigation.navigate("Booking", bookingList)}
         testID="bookings-book-another"
       />
     </ScrollView>
