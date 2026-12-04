@@ -21,7 +21,7 @@ const GROUPS = [
     ['Tarjeta principal', 'en rosa profundo con degradado suave, para lo más importante de la pantalla (la próxima clase, el total por confirmar). Máximo una por pantalla.', 1],
     ['Ilustración de pilates', 'del designer en la tarjeta principal y en los estados vacíos. Va a la derecha y se desvanece antes de tocar el texto; nunca lo cruza.', 1],
     ['Tarjetas blancas', 'con sombra leve para agrupar. Sin relieve marcado en botones.', 0],
-    ['Listas verticales', 'para todo lo que puede ser más de uno: reservas, clases, pagos, clientas. Nunca carrusel con puntos. La única tira horizontal es la de promociones, con la siguiente asomando y «1 de 3».', 0],
+    ['Listas verticales', 'para todo lo que puede ser más de uno: reservas, clases, pagos, clientas. Nunca carrusel con puntos, salvo uno: la única tira horizontal es la de promociones, una tarjeta a todo el ancho por vez, «1 de 3» y puntos debajo.', 0],
     ['Fila de lista:', 'miniatura ilustrada por tipo de clase o disco con iniciales, dato principal arriba, detalle abajo, estado a la derecha y flecha si abre algo.', 0],
     ['Estados en palabras y como etiqueta a la derecha:', '«7 lugares», «Llena», «Activo», «3 sin leer». Nunca entre paréntesis dentro del texto ni como fracción ambigua.', 0],
     ['Lo informativo no parece botón.', 'Los avisos son una línea con icono, sin relleno de acción ni sombra.', 0],

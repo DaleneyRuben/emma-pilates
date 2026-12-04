@@ -32,7 +32,7 @@ const doc = (b) => `<!doctype html>
 </head>
 <body>
 <x-dc>
-<helmet><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&family=Work+Sans:wght@400;500;600;700&display=swap"><style>body{margin:0}a{color:#93615D}a:hover{color:#93615D}</style></helmet>
+<helmet><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&family=Work+Sans:wght@400;500;600;700&display=swap"><style>body{margin:0}a{color:#93615D}a:hover{color:#93615D}${flat(b.html).includes('animation:latido') ? '@keyframes latido{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}' : ''}</style></helmet>
 ${flat(b.html)}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":${b.w},"height":${b.h}}}'>
