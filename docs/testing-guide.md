@@ -2424,8 +2424,15 @@ In the Client app as `lucia@example.com`:
    space; with nothing published, or when the API cannot be reached, the
    section disappears and the rest of Inicio stays. Unpublish both in the
    admin web (Test 33, **Dejar de publicar**) and pull Inicio down to
-   refresh: the section is gone. On an iPad the card spans the column, at
-   most 720 pt, and the next card stays hidden in the side margin.
+   refresh: the section is gone. On a tablet (follow-up 320) the card spans
+   the row it sits in: on the Android tablet in portrait it is as wide as the
+   plan card (`02Tp`); on the iPad, with a next class, the strip spans the
+   whole width between the two pairs (`02Tp2`). The next card stays hidden in
+   the side margin at every size. Turn the iPad to landscape and tap a card
+   (`02Tv`): the image fits the screen's height, centred, with the headline
+   and description under it, lined up with its left edge. Rotate with the
+   viewer open on «2 de 3»: it stays on that promotion, whole and centred, in
+   both orientations.
 1. **Inicio** shows the solid **Reservar una clase** button under the
    carousel and the shortcuts under «Accesos rápidos» (`C02`, FIX-082): two
    Lino tiles with a plain grey icon,
