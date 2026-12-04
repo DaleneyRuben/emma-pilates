@@ -21,7 +21,7 @@ type BrowseNavigation = {
   };
 };
 
-export function BrowseSessionsScreen() {
+export function BrowseSessionsScreen({ route }: { route?: { params?: { openedAt?: number } } }) {
   const navigation = useNavigation<BrowseNavigation>();
   const state = useBrowseSessions();
   const wide = useWideScreen();
@@ -30,7 +30,8 @@ export function BrowseSessionsScreen() {
   if (wide) {
     return (
       <Screen style={styles.wideScreen}>
-        <BrowseSplit onOpenFreeze={openFreeze} state={state} />
+        {/* R3-1: «Reservar otra clase» opens the split with no class chosen. */}
+        <BrowseSplit key={route?.params?.openedAt ?? 0} onOpenFreeze={openFreeze} state={state} />
         <BrowseOtherDate state={state} />
       </Screen>
     );
