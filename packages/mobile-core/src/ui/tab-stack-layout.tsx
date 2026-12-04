@@ -43,8 +43,9 @@ export function createTabStackScreenLayout(
     // A tab's own root keeps the bar even where another tab treats it as a
     // task (the Assistant's Caja); a task a link opened first does not.
     const task = tasks.has(name) && !(first && roots.has(name));
-    // Only the stack's root draws the branch on its ground (audit row 19).
-    const shown = first && !task ? <TabRoot>{content}</TabRoot> : content;
+    // Only the tab's own root draws the branch on its ground (audit row 19,
+    // follow-up 317): a pushed screen a link opened first keeps its «‹».
+    const shown = first && !task && roots.has(name) ? <TabRoot>{content}</TabRoot> : content;
     return task ? shown : <InsideTabBar>{shown}</InsideTabBar>;
   };
 }
