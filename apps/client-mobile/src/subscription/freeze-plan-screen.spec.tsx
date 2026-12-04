@@ -91,6 +91,21 @@ describe("Congelar plan", () => {
     expect(within(rules).queryByTestId("glyph-alert", { includeHiddenElements: true })).toBeNull();
   });
 
+  // Item 12 (owner, follow-up 328): a warmer Motivo and note.
+  it("asks for the reason and explains the cancelled classes in a warm voice", async () => {
+    const { screen } = await openFreeze({
+      "/api/v1/clients/current/subscription": () => jsonResponse(view()),
+    });
+
+    expect(await screen.findByPlaceholderText("Cuéntanos un poquito qué pasa")).toBeOnTheScreen();
+    expect(
+      screen.getByText(
+        "Tranquila: si tienes clases reservadas esos días, las cancelamos por ti y vuelven a tu plan.",
+      ),
+    ).toBeOnTheScreen();
+    expect(screen.queryByPlaceholderText("Cuéntale a la administración por qué")).toBeNull();
+  });
+
   it("picks a range, shows the days and the moved end, and sends it", async () => {
     let current = view();
     const requests: unknown[] = [];

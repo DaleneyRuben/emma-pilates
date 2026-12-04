@@ -238,14 +238,15 @@ export function FreezePlanScreen() {
               label="Motivo"
               maxLength={300}
               onChangeText={setReason}
-              placeholder="Cuéntale a la administración por qué"
+              // Item 12 (owner, follow-up 328): the warmer copy.
+              placeholder="Cuéntanos un poquito qué pasa"
               value={reason}
             />
             <View style={styles.info}>
               <Glyph color={colors.text} name="alert" size={18} strokeWidth={1.7} />
               <Text style={styles.infoText} variant="secundario">
-                Si tienes reservas esos días, se cancelan al aprobarse y las clases vuelven a tu
-                plan.
+                Tranquila: si tienes clases reservadas esos días, las cancelamos por ti y vuelven a
+                tu plan.
               </Text>
             </View>
           </View>
