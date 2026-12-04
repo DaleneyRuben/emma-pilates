@@ -13590,3 +13590,47 @@ F. **Tablets.** Mi disponibilidad, Liquidación (one concept per day) and Pagar
 G. **Viewers.** The enlarged QR and receipt stand on rosa 50 in a white card
    with an outline «Cerrar»; the full-screen PDF has a white button on the dark
    ground.
+
+## Test 224: sheets with fields stay above the keyboard (item 4, 2026-12-04)
+
+Every bottom sheet with a field now rises with the keyboard and drops back when
+it hides, on iOS and Android. A sheet that no longer fits scrolls, and the
+field that has the focus scrolls into view with room around it. The shared
+pieces are `KeyboardSheetFrame` and `KeyboardSheetScroll` in mobile-core; every
+`ConfirmationSheet` uses them. JavaScript only. On the iOS Simulator turn the
+hardware keyboard off (**I/O › Keyboard › Connect Hardware Keyboard**, or
+⇧⌘K) so the software keyboard shows. Check on the iPhone 16 Pro, the iPad Pro
+11 and the Android emulator.
+
+1. **Datos de facturación (client).** Planes › a plan › «Pago por
+   transferencia» › the invoice data row. Tap **NIT o CI**. Expected: the
+   sheet rises with the keyboard, and the field shows above it with room
+   under it. The return key reads «Siguiente» (Android: an arrow) and moves
+   to **Nombre o razón social**, which scrolls into view too. Its return key
+   reads «OK»/«Listo» and closes the keyboard. While the keyboard is up, the
+   sheet scrolls to «Guardar para próximos pagos» and «Usar en este pago»,
+   and a tap on the button acts at once. When the keyboard hides, the sheet
+   goes back down. The same sheet opens from Perfil › Mis facturas ›
+   **Editar**.
+2. **Agrega tu celular (client).** For a Client without a valid phone, the
+   phone prompt rises with the keyboard; **Guardar** and «Ahora no» can be
+   reached.
+3. **Editar tu código (client, staff).** Perfil › your referral code ›
+   **Editar**: the field and «Guardar código» stay above the keyboard; the
+   return key closes it.
+4. **Elige el país.** From «Crea tu cuenta» or Editar perfil, tap the
+   **🇧🇴 +591** prefix and the search. The list ends above the keyboard, so
+   its last rows can be scrolled to; the return key reads «Buscar» and closes
+   the keyboard.
+5. **Monto (staff, administrator).** Sueldos › a payout › change the amount:
+   the amount sheet rises with the keypad, and «Usar este monto» can be
+   reached (Android: the keypad's ✓ closes it).
+6. **¿Qué problema tiene? (staff, administrator).** Sueldos › a payout's QR ›
+   «Avisar un problema»: «Problema» and «Avisar a …» stay above the keyboard.
+7. **Buscar clienta (staff).** On Hoy and Buscar clienta the search's return
+   key reads «Buscar» and closes the keyboard, so the last results can be
+   reached. That list is on the screen, not in a sheet; nothing else changed
+   there.
+8. Every other sheet (cancel a booking, ¿Cerrar sesión?, Cerrar caja, …)
+   looks as before: content up to the screen's height shows whole, and taller
+   content scrolls inside the sheet below the status bar.
