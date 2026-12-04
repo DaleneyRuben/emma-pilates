@@ -2418,13 +2418,14 @@ In the Client app as `lucia@example.com`:
    the round **Cerrar** × top-right. Swipe sideways to the other Promotion,
    swipe down (or tap ×, or Android's back) to close. **Pinch** or
    **double-tap** the image to zoom (`C02v2`): the copy hides, one finger pans
-   the enlarged image, swiping sideways is off, and a double tap returns to
-   the whole image. While the list loads, a beige placeholder card holds the
+   the enlarged image, which stays under «2 de 2» and **Cerrar** and never
+   covers them, swiping sideways is off, and a double tap returns to the
+   whole image. While the list loads, a beige placeholder card holds the
    space; with nothing published, or when the API cannot be reached, the
    section disappears and the rest of Inicio stays. Unpublish both in the
    admin web (Test 33, **Dejar de publicar**) and pull Inicio down to
    refresh: the section is gone. On an iPad the card spans the column, at
-   most 720 pt.
+   most 720 pt, and the next card stays hidden in the side margin.
 1. **Inicio** shows the solid **Reservar una clase** button under the
    carousel and the shortcuts under «Accesos rápidos» (`C02`, FIX-082): two
    Lino tiles with a plain grey icon,
