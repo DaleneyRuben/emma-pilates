@@ -3,6 +3,7 @@ import {
   colors,
   ConfirmationSheet,
   formatCancellationDeadline,
+  formatCancellationWindow,
   formatStartTime,
   Glyph,
   InlineError,
@@ -69,7 +70,8 @@ function BookedFooter({
 }) {
   const fetcher = useClientFetcher();
   const mountedAt = useMountedAt();
-  const [confirming, setConfirming] = useState(false);
+  // M13 (C04z2): inside the window the sheet warns the class is deducted.
+  const [confirming, setConfirming] = useState<"usual" | "late" | null>(null);
   const [busy, setBusy] = useState(false);
   // Two taps in one frame both read «busy» as false (review), as in Mis reservas.
   const started = useRef(false);
@@ -88,7 +90,7 @@ function BookedFooter({
   const cancel = async () => {
     if (started.current) return;
     started.current = true;
-    setConfirming(false);
+    setConfirming(null);
     setBusy(true);
     setFailure(null);
     try {
@@ -125,7 +127,9 @@ function BookedFooter({
       <PrimaryButton
         busy={busy}
         label="Cancelar reserva"
-        onPress={() => setConfirming(true)}
+        onPress={() =>
+          setConfirming(deadline !== null && deadline.getTime() <= Date.now() ? "late" : "usual")
+        }
         testID="session-cancel"
         tone="error"
       />
@@ -144,10 +148,24 @@ function BookedFooter({
         confirmLabel="Sí, cancelar reserva"
         confirmTestID="session-cancel-confirm"
         onConfirm={() => void cancel()}
-        onDismiss={() => setConfirming(false)}
+        onDismiss={() => setConfirming(null)}
         testID="session-cancel-sheet"
         title="¿Cancelar esta reserva?"
-        visible={confirming}
+        visible={confirming === "usual"}
+      />
+      <ConfirmationSheet
+        confirmLabel="Cancelar y descontar la clase"
+        confirmTestID="session-late-cancel-confirm"
+        note={
+          cancellationWindowMinutes === undefined
+            ? undefined
+            : `Faltan menos de ${formatCancellationWindow(cancellationWindowMinutes)}: si cancelas, esta clase se descuenta de tu plan. Tu lugar pasa a la lista de espera.`
+        }
+        onConfirm={() => void cancel()}
+        onDismiss={() => setConfirming(null)}
+        testID="session-late-cancel-sheet"
+        title="¿Cancelar esta reserva?"
+        visible={confirming === "late"}
       />
     </>
   );

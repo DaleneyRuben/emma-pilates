@@ -179,6 +179,8 @@ export function BookingsScreen({
     item,
     onCancel: () => setCancelling(item),
     onLeave: () => setLeaving(item),
+    // M13: a late cancellation is confirmed on the class detail (C04z2).
+    onOpen: () => navigation.navigate("SessionDetail", { sessionId: item.sessionId }),
     onReschedule: () => navigation.navigate("Reschedule", { booking: item }),
   });
 
@@ -335,8 +337,8 @@ export function BookingsScreen({
       ) : null}
       {cancelledNotice !== null && confirmed === null ? (
         <BrandToast
-          // The API accepts a cancellation only outside the window, and every
-          // accepted one gives the class back (restoreBookedClass).
+          // This sheet only cancels outside the window, where the class comes
+          // back (restoreBookedClass); a late one goes through the class detail.
           note={
             isGuestPass(freed)
               ? "Tu pase de invitada vuelve a estar disponible."

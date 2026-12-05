@@ -27,7 +27,9 @@ export function NextBookingHero({
   today,
   ...props
 }: Parameters<typeof useBookingAction>[0] & { today: string }) {
-  const { action, insideWindow } = useBookingAction(props);
+  const { action, insideWindow, lateCancel } = useBookingAction(props);
+  // M13: inside the window Reprogramar and a late Cancelar stand side by side.
+  const links = [action, lateCancel].filter((link) => link !== null);
   const { cancellationWindowMinutes: window, item } = props;
   const eyebrow = `Próxima · ${classDayWord(item.startsAt, today)}`;
   const title = `${formatStartTime(item.startsAt)} · ${item.classTypeName}`;
@@ -50,7 +52,7 @@ export function NextBookingHero({
   const label = [eyebrow, title, places, detail, freeUntil].filter(Boolean).join(", ");
   return (
     // Audit CD-15 (C05k): without a link at its foot the card closes with 16.
-    <View style={[styles.hero, action === null && styles.heroBare]} testID="bookings-next-class">
+    <View style={[styles.hero, links.length === 0 && styles.heroBare]} testID="bookings-next-class">
       {/* Redesign C05 (kit heroBig): the side stretch top right, out of the text's
           way, whatever the class (audit CD-16). */}
       <Image
@@ -98,19 +100,24 @@ export function NextBookingHero({
           </View>
         )}
       </View>
-      {action === null ? null : (
-        <Pressable
-          accessibilityLabel={action.label}
-          accessibilityRole="button"
-          hitSlop={spacing.sm}
-          onPress={action.onPress}
-          style={styles.action}
-          testID={action.testID}
-        >
-          <Text tone="onDark" variant="enlace">
-            {action.label}
-          </Text>
-        </Pressable>
+      {links.length === 0 ? null : (
+        <View style={styles.links}>
+          {links.map((link) => (
+            <Pressable
+              accessibilityLabel={link.label}
+              accessibilityRole="button"
+              hitSlop={spacing.sm}
+              key={link.testID}
+              onPress={link.onPress}
+              style={styles.action}
+              testID={link.testID}
+            >
+              <Text tone="onDark" variant="enlace">
+                {link.label}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
       )}
     </View>
   );
@@ -140,6 +147,7 @@ const styles = StyleSheet.create({
   heroBare: { paddingBottom: spacing.lg },
   hour: { marginTop: spacing.smd },
   line: { alignItems: "center", flexDirection: "row", gap: spacing.smd },
+  links: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xl },
   lineText: { flexShrink: 1 },
   pill: {
     alignSelf: "flex-start",

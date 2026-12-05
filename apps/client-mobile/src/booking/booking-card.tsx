@@ -24,22 +24,26 @@ type BookingAction = {
 
 /**
  * What a booking offers: leaving the waitlist, rescheduling inside the
- * Cancellation Window, or cancelling outside it. Until the window is known
- * (a Studio Setting, BKM-004) a booking offers neither rather than guess.
+ * Cancellation Window, or cancelling outside it. Inside the window a late
+ * cancellation is still allowed (M13, ADR-0016): given `onOpen`, it opens the
+ * class detail, whose sheet says the class is deducted. Until the window is
+ * known (a Studio Setting, BKM-004) a booking offers neither rather than guess.
  */
 export function useBookingAction({
   cancellationWindowMinutes,
   item,
   onCancel,
   onLeave,
+  onOpen,
   onReschedule,
 }: {
   cancellationWindowMinutes: number | undefined;
   item: UpcomingBookingDto;
   onCancel: () => void;
   onLeave: () => void;
+  onOpen?: () => void;
   onReschedule: () => void;
-}): { action: BookingAction | null; insideWindow: boolean } {
+}): { action: BookingAction | null; insideWindow: boolean; lateCancel: BookingAction | null } {
   const mountedAt = useMountedAt();
   const windowKnown = cancellationWindowMinutes !== undefined;
   const insideWindow =
@@ -66,7 +70,15 @@ export function useBookingAction({
               onPress: onCancel,
               testID: `booking-cancel-${item.bookingId}`,
             };
-  return { action, insideWindow };
+  const lateCancel =
+    insideWindow && onOpen !== undefined
+      ? {
+          label: "Cancelar reserva",
+          onPress: onOpen,
+          testID: `booking-late-cancel-${item.bookingId}`,
+        }
+      : null;
+  return { action, insideWindow, lateCancel };
 }
 
 /**
