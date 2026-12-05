@@ -143,6 +143,7 @@ export function AdministratorHomeScreen({
           // E-D02 in the new mould: one small card instead of the block.
           <AllClearCard
             message="No hay pagos por confirmar"
+            onPress={() => navigation.navigate("PendingPayments")}
             testID="administrator-home-all-clear"
           />
         ) : (

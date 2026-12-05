@@ -25,6 +25,8 @@ export function PersonRow({
   detailIcon,
   detailLines = 1,
   detailSecond,
+  detailSecondIcon,
+  detailSecondStrong = false,
   detailStrong = false,
   face,
   name,
@@ -42,6 +44,10 @@ export function PersonRow({
   detailLines?: 1 | 2;
   /** A second quiet line, such as the search results' email under the phone (audit SG-16). */
   detailSecond?: string;
+  /** Follow-up 329: a glyph before the second line, as «Revisados»' ✓ or ✕. */
+  detailSecondIcon?: GlyphName;
+  /** Follow-up 329: the second line in `compacto-600`, as «Aprobado por Paola · 10:15». */
+  detailSecondStrong?: boolean;
   /** The quiet line in `compacto-600` (audit SD-02), for a standing that needs her (E-D31's «QR con problema»). */
   detailStrong?: boolean;
   face?: ReactNode;
@@ -83,9 +89,25 @@ export function PersonRow({
           </View>
         )}
         {detailSecond === undefined ? null : (
-          <Text ellipsizeMode="tail" numberOfLines={1} tone={tone} variant="secundario">
-            {detailSecond}
-          </Text>
+          <View style={styles.detail}>
+            {detailSecondIcon === undefined ? null : (
+              <Glyph
+                color={selected ? colors.white : colors.text}
+                name={detailSecondIcon}
+                size={14}
+                strokeWidth={2}
+              />
+            )}
+            <Text
+              ellipsizeMode="tail"
+              numberOfLines={1}
+              style={styles.detailText}
+              tone={tone}
+              variant={detailSecondStrong ? "compacto-600" : "secundario"}
+            >
+              {detailSecond}
+            </Text>
+          </View>
         )}
       </View>
       {trailing}

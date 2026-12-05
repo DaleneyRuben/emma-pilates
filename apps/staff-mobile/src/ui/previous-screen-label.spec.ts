@@ -9,7 +9,7 @@ const stack = (...names: string[]) => ({
 describe("previousScreenLabel", () => {
   it.each([
     [["Payments", "PendingPayments"], "Hoy"],
-    [["Payments", "PendingPayments", "ReviewPayment"], "Pagos pendientes"],
+    [["Payments", "PendingPayments", "ReviewPayment"], "Pagos"],
     [["Profile", "Notifications"], "Perfil"],
     [["MyPay", "PayStatement", "PayGroup"], "Liquidación"],
     [["Availability", "AvailabilityBlockForm"], "Mi disponibilidad"],

@@ -42,6 +42,7 @@ import { useStaffFetcher } from "../staff-fetcher";
 import { createAdministratorApi } from "./administrator-api";
 import { describeSale } from "./administrator-format";
 import { PaymentBreakdown } from "./payment-breakdown";
+import { decisionRows } from "./review-decision-rows";
 import type { PaymentsNotice } from "./pending-payments-screen";
 
 type ReviewNavigation = {
@@ -280,6 +281,7 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
           <PlainRowGroup testID="review-facts">
             <PlainRow icon="money" label="Transferencia" />
             <PlainRow icon="clock" label={`Enviado el ${formatDateTime(payment.submittedAt)}`} />
+            {decisionRows(payment)}
             {startsLater === null ? null : nextPlan ? (
               <PlainRow
                 icon="calendar"

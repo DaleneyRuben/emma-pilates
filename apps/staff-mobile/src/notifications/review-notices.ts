@@ -22,7 +22,7 @@ function freezeDays(startsOn: string | null, endsOn: string | null): string | nu
     : `Del ${day(start)} ${month(start)} al ${day(end)} ${month(end)}`;
 }
 
-const firstName = (name: string | null) => (name ?? "").trim().split(/\s+/)[0] ?? "";
+export const firstName = (name: string | null) => (name ?? "").trim().split(/\s+/)[0] ?? "";
 
 // «hace 10 minutos», «ayer 19:40»: the notice time, inside a sentence.
 const inline = (time: string) => time.charAt(0).toLowerCase() + time.slice(1).replace(",", "");
