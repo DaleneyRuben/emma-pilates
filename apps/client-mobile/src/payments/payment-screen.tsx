@@ -8,11 +8,7 @@ import {
   boliviaCivilDate,
   colors,
   FormScrollView,
-  FullScreenImage,
-  illustrationAspect,
-  illustrations,
   NoticeRow,
-  OutlinedButton,
   PrimaryButton,
   QueryFailure,
   Screen,
@@ -29,20 +25,22 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
-import { useRef, useState } from "react";
-import { Image, Platform, StyleSheet, View } from "react-native";
+import { useState } from "react";
+import { StyleSheet, View } from "react-native";
 
 import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { formatCivilDate } from "../home/home-format";
-import { formatBolivianos } from "../plans/plan-format";
-import { pickReceipt, uploadReceipt, type AttachedReceipt } from "./receipt-upload";
+import { uploadReceipt } from "./receipt-upload";
 import { InvoiceDataSheet } from "./invoice-data-sheet";
 import { InvoiceRow } from "./invoice-row";
 import { PaymentLoading } from "./payment-loading";
+import { ReceiptFullScreen } from "./receipt-full-screen";
 import { usePaymentInvoice } from "./use-payment-invoice";
-import { ReceiptRow, receiptStateOf } from "./receipt-row";
+import { ReceiptRow } from "./receipt-row";
+import { TransferAmountHero } from "./transfer-amount-hero";
 import { TransferQrCard } from "./transfer-qr-card";
+import { useReceiptAttachment } from "./use-receipt-attachment";
 
 /** Another receipt after a rejection keeps that payment's invoice (follow-up 294 §3). */
 export type PaymentParams = { purchaseIntentId?: string; invoice?: InvoiceData | null };
@@ -54,14 +52,9 @@ type PaymentNavigation = {
 
 // C11n (walkthrough n.º 9): «Te avisaremos apenas esté listo» needs the
 // permission; the booking offer's sheet and thirty-day rule, with these words.
-const paymentPermissionCopy = {
+export const paymentPermissionCopy = {
   reason: "Activa las notificaciones y te escribimos apenas el estudio revise tu comprobante.",
   title: "Te avisamos cuando aprobemos tu pago",
-};
-
-const uploadErrorCopy: Record<string, string> = {
-  unsupported_media_type: "Elige una imagen JPEG, PNG o WebP.",
-  upload_rejected: "No pudimos leer esa imagen. Prueba con otra captura.",
 };
 
 export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } = {}) {
@@ -77,16 +70,16 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
   // choice when she sends another receipt.
   const invoice = usePaymentInvoice(route?.params?.invoice);
   const [invoiceSheet, setInvoiceSheet] = useState(false);
-  const attaching = useRef(false);
-  const [receipt, setReceipt] = useState<AttachedReceipt | null>(null);
-  // Walkthrough n.º 7 (C10u): the picked photo and how far its upload got.
-  const [upload, setUpload] = useState<
-    { localUri: string; progress: number } | { preparing: true } | null
-  >(null);
-  const uploading = upload !== null;
   const [viewing, setViewing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const intentId = intent.data?.status === 200 ? intent.data.data.id : "";
+  // Walkthrough n.º 7 (C10u): the picked photo and how far its upload got.
+  const { attach, receipt, remove, rowState, uploading } = useReceiptAttachment({
+    onError: setError,
+    onStart: () => setError(null),
+    upload: (picked, onProgress) => uploadReceipt(picked, intentId, fetcher, undefined, onProgress),
+  });
   const offReason = uploading
     ? "Espera a que termine de subir"
     : receipt === null
@@ -130,39 +123,6 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
 
   const current = intent.data.data;
 
-  const attach = async () => {
-    // A second tap while the picker or the upload runs starts nothing.
-    if (attaching.current) return;
-    attaching.current = true;
-    setError(null);
-    try {
-      // The picker's own photo shows at once and stays the preview: Android
-      // re-encodes it for seconds (test session, item 5).
-      let localUri = "";
-      const picked = await pickReceipt({
-        // Back from the picker before its photo arrives (Android copies it).
-        onReturned: () => setUpload({ preparing: true }),
-        onPicked: (uri) => {
-          localUri = uri;
-          setUpload({ localUri, progress: 0 });
-        },
-      });
-      if (picked === null) return;
-      const preview = localUri || picked.uri;
-      const attached = await uploadReceipt(picked, current.id, fetcher, undefined, (progress) =>
-        setUpload({ localUri: preview, progress }),
-      );
-      setReceipt({ ...attached, localUri: preview });
-    } catch (failure) {
-      if (__DEV__) console.warn("receipt upload failed", failure);
-      const code = failure instanceof Error ? failure.message : "";
-      setError(uploadErrorCopy[code] ?? "No pudimos subir el comprobante. Inténtalo de nuevo.");
-    } finally {
-      attaching.current = false;
-      setUpload(null);
-    }
-  };
-
   const submit = async () => {
     setError(null);
     setSubmitting(true);
@@ -198,25 +158,10 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
     <Screen style={styles.screen}>
       {header}
       <FormScrollView contentContainerStyle={styles.content}>
-        {/* Redesign C10: the amount is the screen's main card, the white plank on the right. */}
-        <View style={styles.hero} testID="payment-hero">
-          <Image
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            resizeMode="contain"
-            source={illustrations.plankWhite}
-            style={styles.figure}
-          />
-          <Text tone="onDark" variant="etiqueta">
-            Monto exacto a transferir
-          </Text>
-          <Text tone="onDark" variant="cifra-grande">
-            {formatBolivianos(current.amountDueCentavos)}
-          </Text>
-          <Text style={styles.heroLine} tone="onDark" variant="compacto">
-            {`Plan ${current.planName}${startsLine}`}
-          </Text>
-        </View>
+        <TransferAmountHero
+          amountCentavos={current.amountDueCentavos}
+          line={`Plan ${current.planName}${startsLine}`}
+        />
         {/* 10T: the QR beside the receipt and the invoice. */}
         <TabletColumns
           left={
@@ -232,12 +177,8 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
                 <ReceiptRow
                   onAttach={() => void attach()}
                   onOpen={() => setViewing(true)}
-                  onRemove={() => setReceipt(null)}
-                  receipt={
-                    upload !== null
-                      ? { ...upload, status: "uploading" }
-                      : receiptStateOf(receipt, false)
-                  }
+                  onRemove={remove}
+                  receipt={rowState}
                 />
                 <View style={styles.hairline} />
                 <InvoiceRow
@@ -295,24 +236,9 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
         />
       ) : null}
       {/* C10v (walkthrough n.º 23): the receipt big, to check before sending. */}
-      <FullScreenImage
-        footer={
-          <OutlinedButton
-            label="Cambiar comprobante"
-            onPress={() => {
-              // iOS presents one modal at a time: the picker waits for the
-              // big view to close (review; as the Staff invoice's «Cambiar»).
-              setViewing(false);
-              setTimeout(() => void attach(), Platform.OS === "ios" ? 400 : 0);
-            }}
-          />
-        }
-        framed
-        label="Comprobante adjunto"
-        note="Revisa que se lean el monto, la fecha y el destinatario."
+      <ReceiptFullScreen
+        onChange={() => void attach()}
         onClose={() => setViewing(false)}
-        title="Tu comprobante"
-        tone="light"
         uri={receipt?.localUri ?? null}
         visible={viewing}
       />
@@ -322,25 +248,8 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
 
 const styles = StyleSheet.create({
   content: { gap: spacing.sm, paddingBottom: spacing.lg },
-  figure: {
-    bottom: spacing.smLg,
-    height: 128 / illustrationAspect.plank,
-    opacity: 0.9,
-    position: "absolute",
-    right: -8,
-    width: 128,
-  },
   group: { ...surfaces.card, overflow: "hidden" },
   hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.mdLg },
-  hero: {
-    ...surfaces.emphasis,
-    gap: spacing.smd,
-    overflow: "hidden",
-    paddingBottom: spacing.lg,
-    paddingHorizontal: spacing.xlSm,
-    paddingTop: spacing.lgXl,
-  },
-  heroLine: { maxWidth: 214 },
   // «pie-de-accion»: 2 pt more above the line than the page's gap.
   footer: { marginTop: spacing.xxs },
   note: { textAlign: "center" },
