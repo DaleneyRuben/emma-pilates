@@ -6,6 +6,10 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { z } from 'zod';
 import { StaffPhotoDto } from '../staff/photo/staff-photo.dto';
 import type { ClientSubscriptionStatus } from './client-subscription';
+import {
+  ClientFreezeDto,
+  ClientPauseDto,
+} from './client-subscription-state.dto';
 
 export class UpdateClientProfileDto {
   @ApiProperty({ minLength: 1 })
@@ -211,20 +215,21 @@ export class ClientSubscriptionDto {
       "With no Plan ever: she registered with a Client's code that gave her no free class, because that host has no paid Plan (walkthrough n.º 22). Absent otherwise.",
   })
   inactiveInvite?: ClientInactiveInviteDto;
-}
 
-export class ClientFreezeDto {
-  @ApiProperty({ format: 'uuid' })
-  id!: string;
+  @ApiPropertyOptional({
+    type: ClientPauseDto,
+    description:
+      'Follow-up 331: an Observation holds the current Plan; she cannot book until it is regularized. Absent otherwise.',
+  })
+  pause?: ClientPauseDto;
 
-  @ApiProperty({ enum: ['requested', 'approved', 'refused', 'withdrawn'] })
-  state!: 'requested' | 'approved' | 'refused' | 'withdrawn';
-
-  @ApiProperty({ format: 'date' })
-  startsOn!: string;
-
-  @ApiProperty({ format: 'date' })
-  endsOn!: string;
+  @ApiPropertyOptional({
+    type: String,
+    format: 'date',
+    description:
+      'Follow-up 331: the expired Plan ended because its sale was voided on this date. Absent otherwise.',
+  })
+  voidedOn?: string;
 }
 
 export class PlanDto {
