@@ -205,7 +205,6 @@ export function HomeScreen() {
     ) : hasActivePlan ? (
       pause === undefined ? (
         <PlanRow
-          expiringSoon={view.status === "expiring_soon"}
           onPress={() => navigation.navigate("Subscription")}
           subscription={view.subscription!}
         />

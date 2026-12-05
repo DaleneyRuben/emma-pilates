@@ -21,16 +21,12 @@ describe("planCardTitle", () => {
   });
 
   it("says mañana and hoy for the last two days", () => {
-    expect(planCardTitle("Trimestral", "2026-12-06", "2026-12-05")).toBe(
-      "Tu plan termina mañana",
-    );
+    expect(planCardTitle("Trimestral", "2026-12-06", "2026-12-05")).toBe("Tu plan termina mañana");
     expect(planCardTitle("Trimestral", "2026-12-05", "2026-12-05")).toBe("Tu plan termina hoy");
   });
 
   it("counts across a month's end", () => {
-    expect(planCardTitle("Mensual", "2027-01-02", "2026-12-30")).toBe(
-      "Tu plan termina en 3 días",
-    );
+    expect(planCardTitle("Mensual", "2027-01-02", "2026-12-30")).toBe("Tu plan termina en 3 días");
   });
 
   // Saved data read after the end (offline) never claims «hoy».
@@ -47,7 +43,11 @@ const today = "2026-12-05";
 describe("planCardSubtitle", () => {
   it("welcomes a client who never booked (C02o3)", () => {
     expect(
-      planCardSubtitle({ home: { ...home, hasBooked: false, attendedThisWeek: 2 }, left: 35, today }),
+      planCardSubtitle({
+        home: { ...home, hasBooked: false, attendedThisWeek: 2 },
+        left: 35,
+        today,
+      }),
     ).toBe("¡Bienvenida! Reserva tu primera clase");
   });
 

@@ -30,7 +30,7 @@ const activeSubscription = {
     originalClassAllowance: 8,
     remainingClassAllowance: 5,
     startsOn: "2026-09-11",
-    endsOn: "2026-10-11",
+    endsOn: "2026-11-11",
   },
 };
 

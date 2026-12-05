@@ -35,8 +35,7 @@ function daysFromToday(days: number): string {
 function homeFetcher(subscription: unknown, home: (() => Response) | undefined) {
   return routeFetcher({
     "/api/v1/clients/current": () => jsonResponse(profile),
-    "/api/v1/clients/current/subscription": () =>
-      jsonResponse({ status: "active", subscription }),
+    "/api/v1/clients/current/subscription": () => jsonResponse({ status: "active", subscription }),
     ...(home === undefined ? {} : { "/api/v1/clients/current/home": home }),
   });
 }
@@ -44,8 +43,7 @@ function homeFetcher(subscription: unknown, home: (() => Response) | undefined) 
 async function openHome(fetcher: typeof globalThis.fetch, line: string) {
   const screen = await render(<App runtime={createClientRuntime(fetcher)} />);
   await waitFor(
-    () =>
-      expect(within(screen.getByTestId("home-plan-card")).getByText(line)).toBeOnTheScreen(),
+    () => expect(within(screen.getByTestId("home-plan-card")).getByText(line)).toBeOnTheScreen(),
     { timeout: 10_000 },
   );
   return { card: within(screen.getByTestId("home-plan-card")), screen };
@@ -79,7 +77,10 @@ describe("Inicio's plan card subtitle", () => {
   });
 
   it("says the classes left with none attended this week (C02o2)", async () => {
-    await openHome(homeFetcher(trimestral, () => jsonResponse(seasoned)), "Te quedan 35 clases");
+    await openHome(
+      homeFetcher(trimestral, () => jsonResponse(seasoned)),
+      "Te quedan 35 clases",
+    );
   });
 
   it("welcomes a client who never booked (C02o3)", async () => {

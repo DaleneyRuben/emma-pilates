@@ -26,7 +26,7 @@ export function describeAllowance(remaining: number, original: number): string {
 }
 
 /** Whole days from one civil date (YYYY-MM-DD) to another, in UTC so no clock change shifts them. */
-function civilDays(from: string, to: string): number {
+export function civilDays(from: string, to: string): number {
   return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 }
 

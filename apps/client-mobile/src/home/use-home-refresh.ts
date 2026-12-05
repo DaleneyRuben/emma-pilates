@@ -1,4 +1,5 @@
 import {
+  getGetCurrentClientHomeQueryKey,
   getGetCurrentClientProfileQueryKey,
   getGetCurrentClientReferralsQueryKey,
   getGetCurrentClientSubscriptionQueryKey,
@@ -35,6 +36,8 @@ export function useHomeRefresh(
   const queryKeys = [
     getGetCurrentClientProfileQueryKey(),
     getGetCurrentClientSubscriptionQueryKey(),
+    // Follow-up 332: the plan card's subtitle.
+    getGetCurrentClientHomeQueryKey(),
     getGetCurrentPaymentQueryKey(),
     getListEvaluationsQueryKey({ scope: "upcoming" }),
     getGetCurrentClientReferralsQueryKey(),
