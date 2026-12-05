@@ -83,7 +83,7 @@ export function PlanIncludes({
         {cancellationWindowMinutes === undefined ? null : (
           <Fact
             icon="undo"
-            text={`Cancela sin costo hasta ${formatCancellationWindow(cancellationWindowMinutes)} antes`}
+            text={`Cancela y vuelve a tu plan hasta ${formatCancellationWindow(cancellationWindowMinutes)} antes`}
           />
         )}
         <Fact icon="sun" text={`${plan.durationDays} días desde la fecha de inicio`} />
