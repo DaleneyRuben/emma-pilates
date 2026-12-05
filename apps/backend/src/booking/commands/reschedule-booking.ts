@@ -2,6 +2,7 @@ import { actsForClientsAt } from '../staff-access';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { isInsideCancellationWindow } from '../studio-settings/studio-settings';
 import { bookingDuringFreezeMessage } from '../payments/freeze';
+import { assertNotHeld, type FindHeldSubscription } from './held-subscription';
 import { bookingBeforeStartMessage } from './booking-before-start';
 import { assertInsideBookingWindow } from './booking-window';
 import { BookingAccessDeniedError } from './create-booking';
@@ -43,6 +44,7 @@ type RescheduleBookingDependencies = {
     clientId: string;
     onDate: Date;
   }): Promise<{ endsOn: Date } | null>;
+  findHeldSubscription?: FindHeldSubscription;
   findNotYetStartedSubscription?(input: {
     clientId: string;
     onDate: Date;
@@ -146,6 +148,10 @@ export const rescheduleBooking = async (
   if (freeze !== null) {
     throw new Error(bookingDuringFreezeMessage(freeze.endsOn));
   }
+  await assertNotHeld(dependencies.findHeldSubscription, {
+    clientId: booking.clientId,
+    onDate: target.startsAt,
+  });
 
   const pending = dependencies.findNotYetStartedSubscription
     ? await dependencies.findNotYetStartedSubscription({

@@ -1,6 +1,7 @@
 import { actsForClientsAt } from '../staff-access';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { bookingDuringFreezeMessage } from '../payments/freeze';
+import { assertNotHeld, type FindHeldSubscription } from './held-subscription';
 
 import { bookingBeforeStartMessage } from './booking-before-start';
 import { assertInsideBookingWindow } from './booking-window';
@@ -40,6 +41,7 @@ type CreateBookingDependencies = {
     clientId: string;
     onDate: Date;
   }): Promise<{ endsOn: Date } | null>;
+  findHeldSubscription?: FindHeldSubscription;
   findNotYetStartedSubscription?(input: {
     clientId: string;
     onDate: Date;
@@ -119,6 +121,10 @@ export const createBooking = async (
   if (freeze !== null) {
     throw new Error(bookingDuringFreezeMessage(freeze.endsOn));
   }
+  await assertNotHeld(dependencies.findHeldSubscription, {
+    clientId,
+    onDate: session.startsAt,
+  });
 
   if ((await dependencies.countLiveBookings(session.id)) >= session.capacity) {
     throw new Error('Session is full');

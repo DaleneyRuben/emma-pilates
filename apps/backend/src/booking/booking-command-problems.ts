@@ -14,6 +14,11 @@ export const commandProblem = (error: Error): HttpException | null => {
 
   const problems: Record<string, [string, string]> = {
     'Session is full': ['session_full', 'Session is full'],
+    // Booking ADR-0015: an Observation holds her Subscription.
+    'Subscription is on hold': [
+      'subscription_paused',
+      'Subscription is on hold until the payment is regularized',
+    ],
     guest_pass_already_used: [
       'guest_pass_already_used',
       'A Guest Pass is once in a lifetime',

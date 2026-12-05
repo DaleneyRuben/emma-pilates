@@ -75,6 +75,12 @@ export const assertFreezeRequestAllowed = async (
     clientId: input.subscription.clientId,
     after: input.subscription.endsOn,
   });
+  const held = await transaction.paymentObservation.count({
+    where: {
+      endedAt: null,
+      payment: { subscription: { id: input.subscription.id } },
+    },
+  });
   const facts: FreezeRequestFacts = {
     subscriptionId: input.subscription.id,
     clientId: input.subscription.clientId,
@@ -86,6 +92,7 @@ export const assertFreezeRequestAllowed = async (
     existingRequest: countedFreezeRequest(input.subscription.freezes),
     subscriptionStartsOn: input.subscription.startsOn,
     renewalStartsOn,
+    held: held > 0,
   };
   const decision = decideFreezeRequest(facts);
   if (!decision.allowed) {
