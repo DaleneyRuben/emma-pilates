@@ -1,4 +1,3 @@
-import { isInsideCancellationWindow } from '../studio-settings/studio-settings';
 import { type FindHeldSubscription } from './held-subscription';
 import type { BookableSubscription } from './create-booking';
 
@@ -41,7 +40,6 @@ type PromoteWaitlistDependencies = {
     createdByAccountId: string;
   }): Promise<{ id: string }>;
   closeAsPromoted(input: { entryId: string; bookingId: string }): Promise<void>;
-  cancellationWindowMinutes(): Promise<number>;
   now(): Date;
 };
 
@@ -54,11 +52,8 @@ export const promoteWaitlist = async (
   if (
     session === null ||
     session.state !== 'scheduled' ||
-    isInsideCancellationWindow(
-      session.startsAt,
-      dependencies.now(),
-      await dependencies.cancellationWindowMinutes(),
-    )
+    // ADR-0016: a freed spot goes to the Waitlist until the Session starts.
+    session.startsAt.getTime() <= dependencies.now().getTime()
   ) {
     return [];
   }

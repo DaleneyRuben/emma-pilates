@@ -190,12 +190,10 @@ describe('BookingController', () => {
     );
   });
 
-  it('returns a stable problem code when a Booking is inside the Cancellation Window', async () => {
+  it('returns a stable problem code when the Session has already started', async () => {
     const cancelBooking = jest
       .fn()
-      .mockRejectedValue(
-        new Error('Booking is inside the Cancellation Window'),
-      );
+      .mockRejectedValue(new Error('Session has already started'));
     const cancellationController = new BookingCancellationController(
       cancelBooking,
       resolvePrincipal,
@@ -207,7 +205,7 @@ describe('BookingController', () => {
         'Bearer AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
       ),
     ).rejects.toMatchObject({
-      response: { code: 'booking_cancellation_window' },
+      response: { code: 'session_already_started' },
       status: 409,
     });
   });

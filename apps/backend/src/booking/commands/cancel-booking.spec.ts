@@ -40,34 +40,58 @@ describe('cancelBooking', () => {
       clientId: booking.clientId,
       subscriptionId: booking.subscriptionId,
       cancelledByAccountId: 'account-id',
+      returnsClass: true,
     });
   });
 
-  it('rejects a Booking at the Cancellation Window boundary', async () => {
+  const clientPrincipal = {
+    accountId: 'account-id',
+    authenticationSessionId: 'authentication-session-id',
+    identity: { kind: 'client' as const, clientId: booking.clientId },
+  };
+  const startingAt = (startsAt: string) => ({
+    ...booking,
+    session: { ...booking.session, startsAt: new Date(startsAt) },
+  });
+
+  it('cancels late at the Cancellation Window boundary and keeps the class spent', async () => {
+    const cancel = jest.fn().mockResolvedValue(undefined);
+
+    await cancelBooking(
+      { bookingId: booking.id },
+      {
+        principal: clientPrincipal,
+        loadBooking: jest
+          .fn()
+          .mockResolvedValue(startingAt('2026-09-10T14:30:00Z')),
+        cancel,
+        cancellationWindowMinutes: () => Promise.resolve(150),
+        now: () => now,
+      },
+    );
+
+    expect(cancel).toHaveBeenCalledWith(
+      expect.objectContaining({ bookingId: booking.id, returnsClass: false }),
+    );
+  });
+
+  it('rejects a Booking whose Session has already started', async () => {
     const cancel = jest.fn();
 
     await expect(
       cancelBooking(
         { bookingId: booking.id },
         {
-          principal: {
-            accountId: 'account-id',
-            authenticationSessionId: 'authentication-session-id',
-            identity: { kind: 'client', clientId: booking.clientId },
-          },
-          loadBooking: jest.fn().mockResolvedValue({
-            ...booking,
-            session: {
-              ...booking.session,
-              startsAt: new Date('2026-09-10T14:30:00Z'),
-            },
-          }),
+          principal: clientPrincipal,
+          loadBooking: jest
+            .fn()
+            .mockResolvedValue(startingAt('2026-09-10T12:00:00Z')),
           cancel,
           cancellationWindowMinutes: () => Promise.resolve(150),
           now: () => now,
         },
       ),
-    ).rejects.toThrow('Booking is inside the Cancellation Window');
+    ).rejects.toThrow('Session has already started');
 
     expect(cancel).not.toHaveBeenCalled();
   });

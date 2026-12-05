@@ -48,9 +48,9 @@ export const commandProblem = (error: Error): HttpException | null => {
       'idempotency_key_reused',
       'Idempotency Key was reused with a different request',
     ],
-    'Booking is inside the Cancellation Window': [
-      'booking_cancellation_window',
-      'Booking is inside the Cancellation Window',
+    'Session has already started': [
+      'session_already_started',
+      'Session has already started',
     ],
     'Booking is not cancellable': [
       'booking_not_cancellable',

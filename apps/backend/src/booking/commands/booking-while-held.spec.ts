@@ -132,7 +132,6 @@ describe('a held Subscription', () => {
           hasOverlappingBooking: jest.fn().mockResolvedValue(false),
           createBooking,
           closeAsPromoted: jest.fn(),
-          cancellationWindowMinutes: () => Promise.resolve(150),
           now,
         },
       ),

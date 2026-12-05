@@ -8,7 +8,6 @@ import {
   findCoveringSubscription,
 } from './eligible-subscription';
 import { fundBooking } from './fund-booking';
-import { readCancellationWindowMinutes } from '../studio-settings/prisma-studio-settings';
 import { overlappingBookingWhere } from './overlapping-booking';
 
 export type WaitlistPromotionDependencies = {
@@ -126,8 +125,6 @@ export const promoteWaitlistInTransaction = (
           });
         }
       },
-      cancellationWindowMinutes: () =>
-        readCancellationWindowMinutes(transaction),
       now,
     },
   );

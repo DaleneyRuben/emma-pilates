@@ -183,4 +183,39 @@ describe('no weekly cap (booking ADR-0016)', () => {
       }),
     ).resolves.toEqual({ clientId: busy.clientId });
   });
+
+  it('hands a late-cancelled spot to the Waitlist and keeps the class deducted', async () => {
+    const startsAt = new Date('2026-09-18T15:00:00.000Z');
+    const fixture = await createFixture(prisma, { capacity: 1, now, startsAt });
+    const waiting = await createFixture(prisma, { now });
+    const early = new PrismaBookingCommands(prisma, () => now);
+    const holder = await early.create(
+      { sessionId: fixture.sessionId },
+      principalFor(fixture),
+    );
+    await early.joinWaitlist(
+      { sessionId: fixture.sessionId },
+      principalFor(waiting),
+    );
+
+    // One hour before the start, inside the 2 h 30 Cancellation Window.
+    const late = new Date(startsAt.getTime() - 60 * 60 * 1_000);
+    await new PrismaBookingCommands(prisma, () => late).cancel(
+      { bookingId: holder.id },
+      principalFor(fixture),
+    );
+
+    await expect(
+      prisma.booking.findFirstOrThrow({
+        where: { sessionId: fixture.sessionId, state: 'BOOKED' },
+        select: { clientId: true },
+      }),
+    ).resolves.toEqual({ clientId: waiting.clientId });
+    await expect(
+      prisma.subscription.findUniqueOrThrow({
+        where: { id: fixture.subscriptionId },
+        select: { remainingClassAllowance: true },
+      }),
+    ).resolves.toEqual({ remainingClassAllowance: 1 });
+  });
 });
