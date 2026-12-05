@@ -187,6 +187,10 @@ workflow, the same commands the staging release ran. `vercel.json` turns
 Vercel's Git deployments off, so nothing else deploys either project. Releases queue under the `production-release` concurrency
 group without cancelling.
 
+After promoting a release that adds a migration with hand-set data, run its
+SQL against production. For follow-up 332 that is the «Achumani, once after
+the release» block of [Plan and branch details](plan-and-branch-details.md).
+
 ## When a release fails
 
 The log line names the stage, the Northflank build or run, and its status

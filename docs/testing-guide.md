@@ -45,7 +45,7 @@ numbered tests.
 | Screen states                | The mobile apps' load failures, action failures, offline banner, and link screens (Test 71); Inicio from the last profile when the phone has no connection (Test 75); the admin web's empty studio, empty filters, load failures, the startup «Sin conexión» page, and the unknown address (Test 72) | The admin web's «No tienes permiso…» copies need a `403` an Administrator cannot provoke (Jest covers them) |
 | Accessibility                | The code audit of Dynamic Type, reading order, Reduce Motion, and admin keyboard order (Test 115) | The device pass was not run: VoiceOver, TalkBack, and the largest text size are still unread |
 | Operations                   | Release to staging and promote (Test 40), pause and resume staging, copy production into staging, personal data requests, incidents, secrets rotation, the monthly reminder, the restore drill, and the uptime monitors (Test 74); CI's audit, gitleaks, migrations-drift, and public-site jobs and Dependabot (Test 73); the mobile release workflows refuse to publish without the owner secret (Test 108); backups (Test 43); monitors and error reporting (Tests 37, 44, 47); production checks (Test 38); connections (Test 39) | Most steps touch the provider consoles the user holds; the guide names what to rehearse without production |
-| Weekly cap (retired)         | No cap any more ([booking ADR-0016](../booking/docs/adr/0016-no-weekly-cap-and-late-cancellation-deducts.md)): a Client books every class her allowance holds in one week, a Plan may only recommend a number, and a late cancellation is allowed and deducts the class (Test 234) | Test 91 describes the retired cap; `classesLeftThisWeek` and `weeklyClassCap` stay in the API, deprecated and always empty |
+| Weekly cap (retired)         | No cap any more ([booking ADR-0016](../booking/docs/adr/0016-no-weekly-cap-and-late-cancellation-deducts.md)): a Client books every class her allowance holds in one week, a Plan may only recommend a number, and a late cancellation is allowed and deducts the class (Test 234) | Test 91 describes the retired cap; `classesLeftThisWeek` and the Client's `weeklyClassCap` stay in the API, deprecated and always empty; the admin Plan's `weeklyClassCap` is deprecated and reads and writes the recommendation, so the current admin web keeps working |
 | Money format                 | Whole bolivianos in both apps («Bs 560») and centavos on the admin web («Bs 560,00») (Test 112) | A leftover fraction of a boliviano is not in the fixtures; the unit tests cover the rounding. Credit is retired (PAY-005), so no screen shows a credit line |
 | Mobile builds and stores     | EAS development builds (Test 45), local release builds for the launch screen and the QR save (Tests 51, 65), the staging variant beside the store app (Test 55), Play Internal testing on production (Test 48), and the release bundle smoke (Test 19); raising a Session's capacity promotes its Waitlist, and an Attendance correction is audited (Test 83) | Each EAS build spends one of the month's 15; iOS store builds go to TestFlight after the owner's one-time setup (mobile-release runbook) |
 | Trainer pay periods          | Calculate and approve a Trainer's pay by month in Sueldos › Personal (Test 213 L) or by «Otro período» (a range of days; a day or a week by its address), see an approved day keep the month from paying it again, and read the period in «Mis pagos» (Test 127) | The Coordinator stays monthly; the worker drafts whole months only, so a Trainer already paid by day or week that month is drafted by hand |
@@ -13907,19 +13907,23 @@ and a class booked for later in the week, and a second Client for the void.
 
 Needs the backend from this branch with its migration
 (`20261205120000_usability_plan_branch_welcome`) applied, the fixtures or the
-Android test studio, then a JavaScript reload of both apps and the admin web.
-Check on the iPhone 16 Pro, the iPad Pro 11, the Android phone emulator and
-the admin web in a real browser. Booking ADR-0016 records the decisions.
+Android test studio, then a JavaScript reload of both apps. Check on the
+iPhone 16 Pro, the iPad Pro 11 and the Android phone emulator. The admin web
+does not change in this batch: its redesign (W1–W6) comes later, so the new
+Plan and Branch details are set with the SQL in
+[Plan and branch details](runbooks/plan-and-branch-details.md). Booking
+ADR-0016 records the decisions.
 
 1. **No weekly limit (`C03r`, M17).** As a Client on a Plan that used to cap
    the week (Trimestral 24, for example), book four or more classes in one
    week: every one is accepted while the plan has classes, then extra
    classes are spent. Reservar and the class detail never say «Te quedan N
    clases esta semana», «Esa semana te quedan» or that the week is full.
-2. **The recommendation (`C08c`, `C12u`, M8, M16).** As Paola, give a Plan
-   «Clases recomendadas por semana» 3 and the badge «Mejor precio» in Planes.
-   A second badge on another plan of the same vigencia shows the soft hint
-   «Te recomendamos una sola etiqueta por vigencia…» and still saves. In the
+2. **The recommendation (`C08c`, `C12u`, M8, M16).** Give a Plan the
+   recommendation 3 and the badge «Mejor precio» with blocks 1 and 2 of the
+   runbook. The admin web's old «Tope semanal» field in Planes still saves,
+   and now sets the same recommendation; saving a Plan there keeps its badge.
+   In the
    app, Elige tu plan shows the Mensual, Bimestral and Trimestral tabs
    (Mensual for a new Client, her current vigencia on renewal), the price per
    class, the badge band, «Recomendado: 3 clases por semana» and, on top,
@@ -13955,11 +13959,14 @@ the admin web in a real browser. Booking ADR-0016 records the decisions.
    into one card per Branch. A Branch without a Maps link or number hides
    that button. «Cómo funciona el estudio» lists every rule, with «Sin límite
    de clases por semana» and «Si cancelas después, se descuenta».
-8. **Sucursales on the admin web.** Edit a Branch: «Enlace de Google Maps»
-   refuses an `http://` link; up to five WhatsApp numbers with optional
-   labels save in order, and removing one archives it.
+8. **Branch contact by SQL.** With blocks 3 and 4 of the runbook, give a
+   Branch a Maps link and two WhatsApp numbers, one labelled «Recepción»: El
+   estudio shows both in order with the label. An `http://` link or a number
+   without `+` stops the block and changes nothing. Replacing the list
+   archives the old numbers (`archived_at`), never deletes them. Editing the
+   Branch's name or address on the admin web keeps its link and numbers.
 9. **The public page.** `soporte/` shows «Cómo funciona el estudio» with the
    same rules.
 10. **Production data.** The Achumani address, Maps link and WhatsApp number
-    are set by the one-off SQL in PR 442's description, run by hand after the
-    migration; the Android test studio sets them itself.
+    are set by the runbook's «Achumani, once after the release» block, run by
+    hand after the migration; the Android test studio sets them itself.
