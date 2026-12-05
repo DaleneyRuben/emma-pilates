@@ -29,7 +29,7 @@
    "y": 300,
    "w": 834,
    "h": 1194,
-   "title": "D02aT · Pagos pendientes con la revisión al lado"
+   "title": "D02aT · Pagos con la revisión al lado"
   },
   "E-I01T-mi-agenda-con-lista.dc.html": {
    "x": 2742,
@@ -225,14 +225,14 @@
    "y": 4088,
    "w": 834,
    "h": 1194,
-   "title": "D02T · Pagos pendientes · con pagos, el de Mariana al lado"
+   "title": "D02T · Pagos · por revisar, el de Mariana al lado"
   },
   "E-D04T-revisar-pago.dc.html": {
    "x": 12796,
    "y": 4088,
    "w": 834,
    "h": 1194,
-   "title": "D04T · Revisar pago · con descuento y factura (Sofía elegida en Pagos pendientes)"
+   "title": "D04T · Revisar pago · con descuento y factura (Sofía elegida en Pagos)"
   },
   "E-D07T-congelamientos.dc.html": {
    "x": 13710,
@@ -520,6 +520,13 @@
    "w": 834,
    "h": 1194,
    "title": "S01T2 · Hoy · asistente en tablet Android (barra de pestañas de Android)"
+  },
+  "E-D02bT-pagos-revisados.dc.html": {
+   "x": 51184,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "D02bT · Pagos · Revisados, el rechazado de Mariana al lado"
   }
  },
  "order": [
@@ -554,6 +561,7 @@
   "E-C14T-buscar-clienta-coordinadora.dc.html",
   "E-D01T2-hoy-estirado.dc.html",
   "E-D02T-pagos-pendientes.dc.html",
+  "E-D02bT-pagos-revisados.dc.html",
   "E-D04T-revisar-pago.dc.html",
   "E-D07T-congelamientos.dc.html",
   "E-D12aT-cancelar-una-clase.dc.html",

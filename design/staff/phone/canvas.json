@@ -638,7 +638,7 @@
    "y": 10412,
    "w": 390,
    "h": 844,
-   "title": "D02 · Pagos pendientes · todo al día"
+   "title": "D02 · Pagos · todo al día"
   },
   "E-D03.dc.html": {
    "x": 940,
@@ -1205,7 +1205,7 @@
    "y": 24512,
    "w": 390,
    "h": 844,
-   "title": "D02a · Pagos pendientes · por confirmar"
+   "title": "D02a · Pagos · por revisar"
   },
   "E-A15.dc.html": {
    "x": 470,
@@ -3299,6 +3299,20 @@
    "w": 390,
    "h": 844,
    "title": "M11a · Mi QR de cobro · preparando la foto elegida (dato de este tablero: la instructora nueva de M04)"
+  },
+  "E-D02b.dc.html": {
+   "x": 940,
+   "y": 24512,
+   "w": 390,
+   "h": 844,
+   "title": "D02b · Pagos · Revisados"
+  },
+  "E-D02c.dc.html": {
+   "x": 1410,
+   "y": 24512,
+   "w": 390,
+   "h": 844,
+   "title": "D02c · Pagos · Revisados todavía vacío"
   }
  },
  "order": [
@@ -3473,6 +3487,8 @@
   "E-D34.dc.html",
   "E-A14.dc.html",
   "E-D02a.dc.html",
+  "E-D02b.dc.html",
+  "E-D02c.dc.html",
   "E-A15.dc.html",
   "E-A01a.dc.html",
   "E-A15a.dc.html",
