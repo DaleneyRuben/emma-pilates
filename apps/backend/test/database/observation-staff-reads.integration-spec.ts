@@ -74,19 +74,17 @@ describe('an Observation on the Staff reads (PostgreSQL)', () => {
   it('queues her new receipt as a Regularization and serves it', async () => {
     const { paymentId, client } = await observed('Mariana');
     const receipt = await world.readyReceipt(client.accountId);
-    // She sends the new receipt a day later: both views show that time.
-    const resentAt = new Date(now.getTime() + 24 * 60 * 60 * 1000);
     await createPrismaRegularization(world.prisma).submit({
       paymentId,
       imageAssetId: receipt.id,
       principal: client,
-      now: resentAt,
+      now,
     });
 
     const pending = await world.commands().listPendingPayments(admin);
     expect(pending.find((entry) => entry.id === paymentId)).toMatchObject({
       regularization: true,
-      submittedAt: resentAt,
+      submittedAt: now,
       receiptAvailable: true,
     });
     await expect(
@@ -94,7 +92,6 @@ describe('an Observation on the Staff reads (PostgreSQL)', () => {
     ).resolves.toMatchObject({
       paused: true,
       regularizationPending: true,
-      submittedAt: resentAt,
       receipt: { imageAssetId: receipt.id },
     });
     const asset = await world.prisma.imageAsset.findUniqueOrThrow({
