@@ -3,13 +3,13 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { Text } from "./text";
 import { colors, spacing } from "./tokens";
 
-/** solid: needs attention («1 lugar», «3 sin leer») · outline: a neutral state · white: on the main card · danger: something ended · soft: a tag on rosa 100 with a rosa 200 rule (follow-up 331 «En pausa», «Regularización», «Anulada»). */
+/** solid: needs attention («1 lugar», «3 sin leer») · outline: a neutral state · white: on the main card · danger: something ended · soft: a tag with a rosa 200 rule (follow-up 331 «En pausa», «Regularización», «Anulada»; white, since small text never sits on rosa 100). */
 export type StatePillTone = "danger" | "outline" | "soft" | "solid" | "white";
 
 const grounds: Record<StatePillTone, ViewStyle> = {
   danger: { backgroundColor: colors.card, borderColor: colors.destructivo },
   outline: { backgroundColor: colors.card, borderColor: colors.borderStrong },
-  soft: { backgroundColor: colors.hairline, borderColor: colors.borderSoft },
+  soft: { backgroundColor: colors.card, borderColor: colors.borderSoft },
   solid: { backgroundColor: colors.primary, borderColor: colors.primary },
   white: { backgroundColor: colors.card, borderColor: colors.card },
 };
