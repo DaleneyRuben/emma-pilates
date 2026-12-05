@@ -8,7 +8,7 @@ import { pausedView } from "./paused-plan-test-support";
 
 jest.setTimeout(20_000);
 
-async function openMiPlan(view: unknown) {
+async function openMiPlan(view: unknown, onPerfil?: (card: ReturnType<typeof within>) => void) {
   const screen = await render(
     <App
       runtime={createClientRuntime(
@@ -24,7 +24,9 @@ async function openMiPlan(view: unknown) {
     timeout: 10_000,
   });
   await fireEvent.press(screen.getByRole("tab", { name: "Perfil" }));
-  await fireEvent.press(await screen.findByTestId("profile-plan"));
+  const card = await screen.findByTestId("profile-plan");
+  onPerfil?.(within(card));
+  await fireEvent.press(card);
   await waitFor(() => expect(screen.getByTestId("subscription-hero")).toBeOnTheScreen());
   return screen;
 }
@@ -51,7 +53,11 @@ describe("Mi plan on hold or voided", () => {
   });
 
   it("labels the Plan «En pausa» and offers to regularize, without freezing (C3)", async () => {
-    const screen = await openMiPlan(pausedView("awaiting_receipt"));
+    const screen = await openMiPlan(pausedView("awaiting_receipt"), (perfil) => {
+      // Perfil's plan card never says «Activo» while the Plan is on hold.
+      expect(perfil.getByText("En pausa")).toBeOnTheScreen();
+      expect(perfil.queryByText("Activo")).toBeNull();
+    });
 
     expect(within(screen.getByTestId("subscription-hero")).getByText("En pausa")).toBeOnTheScreen();
     const card = within(screen.getByTestId("subscription-pause"));
@@ -83,7 +89,13 @@ describe("Mi plan on hold or voided", () => {
   });
 
   it("labels a voided Plan «Anulada» with the day (C8)", async () => {
-    const screen = await openMiPlan(voided);
+    const screen = await openMiPlan(voided, (perfil) => {
+      expect(perfil.getByText("Anulada")).toBeOnTheScreen();
+      expect(
+        perfil.getByText(`Compra anulada el ${formatCivilDate("2026-12-04")}`),
+      ).toBeOnTheScreen();
+      expect(perfil.queryByText("Plan vencido")).toBeNull();
+    });
 
     const hero = within(screen.getByTestId("subscription-hero"));
     expect(hero.getByText("Último plan · 8 clases")).toBeOnTheScreen();

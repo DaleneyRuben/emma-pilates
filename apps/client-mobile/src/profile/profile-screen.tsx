@@ -111,6 +111,18 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
   // Walkthrough n.º 56: a Guest Pass is never drawn as a plan with its classes
   // left, so Perfil keeps the plain «Plan actual» row for it.
   const ringPlan = plan?.guestPass === undefined ? plan : undefined;
+  // Follow-up 331: a Plan on hold says «En pausa», never «Activo»; a voided
+  // sale says «Anulada», with the same soft label as Mi plan.
+  const view = subscription.data?.status === 200 ? subscription.data.data : undefined;
+  const paused = status !== "expired" && view?.pause != null;
+  const voidedOn = status === "expired" ? (view?.voidedOn ?? undefined) : undefined;
+  const planState = paused
+    ? "En pausa"
+    : voidedOn !== undefined
+      ? "Anulada"
+      : status === "expiring_soon" || status === "expired"
+        ? planPill[status]
+        : undefined;
 
   // Follow-up 293 (C18s): two quiet lines straight on the page, the version
   // and the links; «Cerrar mi cuenta» still opens C24.
@@ -162,21 +174,19 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
                 </ProfileRowCard>
               ) : (
                 <PlanRingCard
-                  accessibilityLabel={`Plan actual, ${ringPlan.planName}${status === null || status === "active" || status === "none" ? "" : `, ${planPill[status]}`}`}
+                  accessibilityLabel={`Plan actual, ${ringPlan.planName}${planState === undefined ? "" : `, ${planState}`}`}
                   eyebrow="Plan actual"
                   left={planClasses(ringPlan).left}
                   lines={[
-                    `${status === "expired" ? "Venció el" : "Vence el"} ${formatCivilDate(ringPlan.endsOn)}`,
+                    voidedOn === undefined
+                      ? `${status === "expired" ? "Venció el" : "Vence el"} ${formatCivilDate(ringPlan.endsOn)}`
+                      : `Compra anulada el ${formatCivilDate(voidedOn)}`,
                   ]}
                   name={ringPlan.planName}
                   of={ringPlan.originalClassAllowance + (ringPlan.extraClasses ?? 0)}
                   onPress={() => navigation.navigate("Subscription")}
-                  state={
-                    status === "expiring_soon" || status === "expired"
-                      ? planPill[status]
-                      : undefined
-                  }
-                  stateTone="outline"
+                  state={planState}
+                  stateTone={paused || voidedOn !== undefined ? "soft" : "outline"}
                   testID="profile-plan"
                 />
               )}
