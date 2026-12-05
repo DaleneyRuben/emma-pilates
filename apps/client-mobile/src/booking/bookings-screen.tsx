@@ -14,6 +14,7 @@ import {
   BrandToast,
   ConfirmationSheet,
   illustrations,
+  isInsideCancellationWindow,
   NoticeRow,
   QueryFailure,
   Screen,
@@ -63,6 +64,16 @@ type BookingsNavigation = {
   setParams: (params: { confirmed?: ConfirmedBooking; tab?: BookingsTab }) => void;
 };
 
+// ADR-0016: the server takes a cancel inside the window as late and keeps the
+// class spent, so the clock is read when she taps, not when the list mounted,
+// and a late one goes to the class detail's sheet (C04z2).
+function insideWindowNow(item: UpcomingBookingDto, windowMinutes: number | undefined): boolean {
+  return (
+    windowMinutes !== undefined &&
+    isInsideCancellationWindow(item.startsAt, new Date(Date.now()), windowMinutes)
+  );
+}
+
 export function BookingsScreen({
   route,
 }: {
@@ -108,6 +119,11 @@ export function BookingsScreen({
       }),
     ]);
 
+  const lateNow = (item: UpcomingBookingDto) =>
+    insideWindowNow(item, studioRules?.cancellationWindowMinutes);
+  const openDetail = (item: UpcomingBookingDto) =>
+    navigation.navigate("SessionDetail", { sessionId: item.sessionId });
+
   const confirmCancel = async () => {
     if (
       cancelStarted.current ||
@@ -115,6 +131,11 @@ export function BookingsScreen({
       cancelling === null ||
       cancelling.bookingId === undefined
     ) {
+      return;
+    }
+    if (lateNow(cancelling)) {
+      setCancelling(null);
+      openDetail(cancelling);
       return;
     }
     cancelStarted.current = true;
@@ -177,7 +198,7 @@ export function BookingsScreen({
   const cardProps = (item: UpcomingBookingDto) => ({
     cancellationWindowMinutes: studioRules?.cancellationWindowMinutes,
     item,
-    onCancel: () => setCancelling(item),
+    onCancel: () => (lateNow(item) ? openDetail(item) : setCancelling(item)),
     onLeave: () => setLeaving(item),
     // M13: a late cancellation is confirmed on the class detail (C04z2).
     onOpen: () => navigation.navigate("SessionDetail", { sessionId: item.sessionId }),

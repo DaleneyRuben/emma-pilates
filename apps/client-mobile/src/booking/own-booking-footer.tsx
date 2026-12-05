@@ -147,7 +147,12 @@ function BookedFooter({
       <ConfirmationSheet
         confirmLabel="Sí, cancelar reserva"
         confirmTestID="session-cancel-confirm"
-        onConfirm={() => void cancel()}
+        // Left open until the window started, it warns first (ADR-0016).
+        onConfirm={() =>
+          deadline !== null && deadline.getTime() <= Date.now()
+            ? setConfirming("late")
+            : void cancel()
+        }
         onDismiss={() => setConfirming(null)}
         testID="session-cancel-sheet"
         title="¿Cancelar esta reserva?"
