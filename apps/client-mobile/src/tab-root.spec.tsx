@@ -132,7 +132,8 @@ describe("tapping a Client tab after Mi plan", () => {
     await waitFor(() => expect(screen.getByRole("header", { name: "Mi plan" })).toBeOnTheScreen());
     await fireEvent.press(await screen.findByRole("button", { name: /^Renovar mi plan/ }));
     await waitFor(() => expect(screen.queryByRole("header", { name: "Mi plan" })).toBeNull());
-    await fireEvent.press(screen.getByRole("button", { name: /^Volver/ }));
+    // Follow-up 334 (C08r, 08Tr): renewing's back link names Mi plan and goes back there.
+    await fireEvent.press(screen.getByRole("button", { name: "Volver a Mi plan" }));
     await waitFor(() => expect(screen.getByRole("header", { name: "Mi plan" })).toBeOnTheScreen());
     await tab(screen, "Perfil");
 
