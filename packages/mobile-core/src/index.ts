@@ -35,7 +35,6 @@ export * from "./auth/login-screen";
 export * from "./auth/session-api";
 export * from "./auth/session-manager";
 export * from "./booking/plan-terms";
-export * from "./booking/weekly-cap-copy";
 export * from "./booking/class-card";
 export * from "./booking/hero-attendees";
 export * from "./booking/seat-pill";

@@ -19,7 +19,6 @@ import {
   useStudioRules,
   useWideScreen,
 } from "@pilates/mobile-core";
-import { weekNoticeLine } from "./browse-week-notice";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { ScrollView, StyleSheet, View } from "react-native";
@@ -39,7 +38,6 @@ import { SessionFacts } from "./session-facts";
 import { SessionHero } from "./session-hero";
 import { useInSessionPanel } from "./session-panel-context";
 import { type DetailNavigation, useSessionActions } from "./use-session-actions";
-import { WeeklyCapFooter, weeklyCapReached } from "./weekly-cap-footer";
 
 export type ConfirmedBooking = {
   bookingId: string;
@@ -156,19 +154,6 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
   // Follow-up 331 (C6): the server refuses a Booking or a waitlist entry
   // while an observed payment holds the Plan.
   const pause = hasPlan ? view.pause : undefined;
-  // C04r: the week's classes used, with no extra class to spend.
-  const capReached =
-    hasAllowance &&
-    weeklyCapReached(detail.classesLeftThisWeek, nextCovers ? next : view?.subscription);
-  // A frozen day books nothing, so the week's count says nothing (FIX-082),
-  // and a used week says it in the footer instead (C04r).
-  // At 0 the week is either used (C04r says so) or an extra class books it
-  // (test session: «Te quedan 0» beside an active button), so 0 says nothing.
-  const classesLeftLine =
-    frozenOnClassDay || pause !== undefined || capReached || detail.classesLeftThisWeek === 0
-      ? null
-      : // E5: a class in another week says «Esa semana…», as Reservar does.
-        weekNoticeLine(detail.classesLeftThisWeek, classDay, boliviaCivilDate(new Date()));
 
   return (
     <Screen {...screenProps}>
@@ -194,15 +179,6 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
             message="Tu plan está en pausa"
             strong
             testID="session-pause-notice"
-          />
-        )}
-        {classesLeftLine === null ? null : (
-          // C04: the kit's white aviso strip with the calendar, as on Reservar.
-          <NoticeRow
-            icon="calendar"
-            message={classesLeftLine}
-            strong
-            testID="session-week-notice"
           />
         )}
         {detail.classType.description.length === 0 ? null : (
@@ -242,8 +218,6 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
               onOtherDay={() => navigation.goBack()}
               startsOn={view.freeze.startsOn}
             />
-          ) : capReached ? (
-            <WeeklyCapFooter classDay={classDay} />
           ) : full ? (
             waitlisted ? (
               <Text style={[styles.status, styles.statusTall]} variant="titulo-fila">

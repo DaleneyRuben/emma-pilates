@@ -11,7 +11,6 @@ import {
   BrowseTypes,
 } from "./browse-parts";
 import { BrowseSplit } from "./browse-split";
-import { WeekNotice } from "./browse-week-notice";
 import { useBrowseSessions } from "./use-browse-sessions";
 
 type BrowseNavigation = {
@@ -39,7 +38,7 @@ export function BrowseSessionsScreen({ route }: { route?: { params?: { openedAt?
 
   return (
     <Screen style={styles.screen}>
-      {/* C03: the band holds the Branch, the days and the week's notice. */}
+      {/* C03r (M17): the band holds the Branch and the days, no weekly count. */}
       <ScreenHeader testID="browse-header" title="Reservar">
         {state.selectedBranch ? (
           <BranchLine
@@ -50,12 +49,6 @@ export function BrowseSessionsScreen({ route }: { route?: { params?: { openedAt?
           />
         ) : null}
         <BrowseDays state={state} />
-        {/* C03, C03f: the week's notice under the days (and the freeze legend). */}
-        <WeekNotice
-          classesLeft={state.classesLeft}
-          selectedDate={state.selectedDate}
-          today={state.today}
-        />
       </ScreenHeader>
       <BrowseBranchSheet state={state} />
       <BrowseTypes state={state} />

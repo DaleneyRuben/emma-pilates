@@ -6,7 +6,6 @@ import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native"
 
 import { BranchLine } from "./browse-filters";
 import { BrowseBody, BrowseBranchSheet, BrowseDays, BrowseTypes } from "./browse-parts";
-import { WeekNotice } from "./browse-week-notice";
 import { SessionPanel } from "./session-panel";
 import type { BrowseState } from "./use-browse-sessions";
 
@@ -14,8 +13,8 @@ import type { BrowseState } from "./use-browse-sessions";
 const rowBandWidth = 1000;
 
 /**
- * Reservar on a tablet (03T/04T, the S04 split): the band keeps the title,
- * the Branch and the week's notice; the 392 pt list panel holds the days,
+ * Reservar on a tablet (03T/04T, the S04 split): the band keeps the title
+ * and the Branch; the 392 pt list panel holds the days,
  * the Class Types and the classes; the chosen class opens beside it.
  */
 export function BrowseSplit({
@@ -52,12 +51,6 @@ export function BrowseSplit({
           open={state.choosingBranch}
         />
       ) : null}
-      <WeekNotice
-        classesLeft={state.classesLeft}
-        pill
-        selectedDate={state.selectedDate}
-        today={state.today}
-      />
     </View>
   );
   const oneRow = width > rowBandWidth;
