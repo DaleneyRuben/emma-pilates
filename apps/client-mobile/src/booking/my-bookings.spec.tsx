@@ -124,6 +124,55 @@ describe("Client My Bookings", () => {
     expect(screen.queryByTestId("booking-cancel-sheet")).toBeNull();
   });
 
+  // Review of PR 442: a screen opened just before the window must not offer
+  // the plain cancel once the window has started, because the server now
+  // accepts it as late and deducts the class.
+  describe("when the window starts while Mis reservas is open", () => {
+    const realNow = Date.now;
+    const almost = {
+      ...cancellable,
+      bookingId: "booking-almost",
+      sessionId: "session-almost",
+      ...facts(at(2.5 * hour + 60_000)),
+    };
+    const later = () => jest.spyOn(Date, "now").mockReturnValue(realNow() + 2 * 60_000);
+    afterEach(() => jest.restoreAllMocks());
+
+    it("opens the class detail instead of the plain sheet", async () => {
+      const screen = await openMyBookings(baseRoutes(() => [almost]));
+      const cancel = await screen.findByRole("button", { name: "Cancelar reserva" });
+
+      later();
+      await fireEvent.press(cancel);
+
+      expect(
+        await screen.findByText(/No pudimos cargar la clase|Sobre la clase/),
+      ).toBeOnTheScreen();
+      expect(screen.queryByTestId("booking-cancel-sheet")).toBeNull();
+    });
+
+    it("sends no plain cancel from a sheet left open past the start of the window", async () => {
+      const cancelled = jest.fn();
+      const screen = await openMyBookings({
+        ...baseRoutes(() => [almost]),
+        "DELETE /api/v1/bookings/booking-almost": () => {
+          cancelled();
+          return new Response(null, { status: 204 });
+        },
+      });
+      await fireEvent.press(await screen.findByRole("button", { name: "Cancelar reserva" }));
+      await screen.findByText("¿Cancelar esta reserva?");
+
+      later();
+      await fireEvent.press(screen.getByRole("button", { name: "Sí, cancelar reserva" }));
+
+      expect(
+        await screen.findByText(/No pudimos cargar la clase|Sobre la clase/),
+      ).toBeOnTheScreen();
+      expect(cancelled).not.toHaveBeenCalled();
+    });
+  });
+
   it("shows an empty state that leads to booking", async () => {
     const screen = await openMyBookings(baseRoutes(() => []));
 
