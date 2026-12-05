@@ -26,6 +26,7 @@ export function PersonRow({
   detailLines = 1,
   detailSecond,
   detailSecondIcon,
+  detailSecondLines = 1,
   detailSecondStrong = false,
   detailStrong = false,
   face,
@@ -46,6 +47,8 @@ export function PersonRow({
   detailSecond?: string;
   /** Follow-up 329: a glyph before the second line, as «Revisados»' ✓ or ✕. */
   detailSecondIcon?: GlyphName;
+  /** Two where the line's end matters, as «Revisados»' decision time (follow-up 329). */
+  detailSecondLines?: 1 | 2;
   /** Follow-up 329: the second line in `compacto-600`, as «Aprobado por Paola · 10:15». */
   detailSecondStrong?: boolean;
   /** The quiet line in `compacto-600` (audit SD-02), for a standing that needs her (E-D31's «QR con problema»). */
@@ -100,7 +103,7 @@ export function PersonRow({
             )}
             <Text
               ellipsizeMode="tail"
-              numberOfLines={1}
+              numberOfLines={detailSecondLines}
               style={styles.detailText}
               tone={tone}
               variant={detailSecondStrong ? "compacto-600" : "secundario"}

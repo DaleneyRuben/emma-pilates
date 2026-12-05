@@ -125,7 +125,9 @@ describe("Pagos · Revisados (follow-up 329)", () => {
     // The day's title, beside the back button's «Hoy».
     expect(screen.getAllByText("Hoy")).toHaveLength(2);
     expect(screen.getByText("2 pagos")).toBeOnTheScreen();
-    expect(within(approved).getByText(/^Aprobado por Paola · \d\d:\d\d$/)).toBeOnTheScreen();
+    const line = within(approved).getByText(/^Aprobado por Paola · \d\d:\d\d$/);
+    // Tester, item 13: a narrow row wraps the line rather than cut the time.
+    expect(line.props.numberOfLines).toBe(2);
     const rejected = screen.getByTestId("reviewed-payment-payment-mariana");
     expect(within(rejected).getByText(/^Rechazado por Andrea · \d\d:\d\d$/)).toBeOnTheScreen();
     // Board A: a rejected payment's amount is struck.

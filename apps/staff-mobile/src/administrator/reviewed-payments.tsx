@@ -128,6 +128,9 @@ function ReviewedRow({
       detail={describeSale(payment)}
       detailSecond={line}
       detailSecondIcon={rejected ? "cross" : "check"}
+      // The board wraps rather than lose the time: a narrow row (a phone, the
+      // iPad's list pane) keeps «· 10:15» on a second line.
+      detailSecondLines={2}
       detailSecondStrong
       face={
         <View style={rejected && !selected ? styles.rejectedFace : undefined}>

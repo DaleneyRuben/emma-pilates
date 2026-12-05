@@ -13807,8 +13807,11 @@ can, so «Revisados» has both kinds and two names.
 7. **Tablet (`E-D02bT`).** On «Revisados» the first decided payment's review
    stands beside the list, its row filled rosa with white words; tapping
    another row swaps the panel.
-8. **Largest text size.** The decision line ends in «…» rather than wrapping
-   under the amount; the day titles and counts stay on one line.
+8. **Narrow rows and the largest text size.** At the default size the decision
+   line shows its time: where the row is too narrow (a phone, the iPad's list
+   pane) «· 10:15» moves to a second line rather than being cut. With the
+   largest text it ends in «…» after two lines; the day titles and counts stay
+   on one line.
 9. **Scoping.** An Assistant cannot open Pagos (no change); the endpoint
    answers 403 for a non-Administrator.
 
