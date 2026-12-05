@@ -6,7 +6,7 @@ import { assertNotHeld, type FindHeldSubscription } from './held-subscription';
 import { bookingBeforeStartMessage } from './booking-before-start';
 import { assertInsideBookingWindow } from './booking-window';
 import { BookingAccessDeniedError } from './create-booking';
-import { boliviaWeek } from './weekly-cap';
+import { boliviaWeek } from './bolivia-week';
 
 type BookingForReschedule = {
   id: string;
@@ -35,11 +35,6 @@ type RescheduleBookingDependencies = {
   loadBooking(bookingId: string): Promise<BookingForReschedule | null>;
   loadSession(sessionId: string): Promise<SessionForReschedule | null>;
   countLiveBookings(sessionId: string): Promise<number>;
-  weeklyCapBlocksDestination?(input: {
-    subscriptionId: string;
-    startsAt: Date;
-    excludeBookingId: string;
-  }): Promise<boolean>;
   findApprovedFreeze?(input: {
     clientId: string;
     onDate: Date;
@@ -161,23 +156,6 @@ export const rescheduleBooking = async (
     : null;
   if (pending !== null) {
     throw new Error(bookingBeforeStartMessage(pending.startsOn));
-  }
-
-  // A same-week move frees the source Booking and takes one place in the
-  // same week, so the cap does not change. A move into another week counts
-  // there; the current Reschedule rule stays inside one week, so that check
-  // runs once a later item allows a cross-week target.
-  const blocks =
-    dependencies.weeklyCapBlocksDestination?.bind(dependencies) ??
-    (() => Promise.resolve(false));
-  if (
-    await blocks({
-      subscriptionId: booking.subscriptionId,
-      startsAt: target.startsAt,
-      excludeBookingId: booking.id,
-    })
-  ) {
-    throw new Error('Weekly cap reached');
   }
 
   if ((await dependencies.countLiveBookings(target.id)) >= target.capacity) {

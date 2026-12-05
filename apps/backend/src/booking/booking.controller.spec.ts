@@ -23,12 +23,10 @@ describe('BookingController', () => {
   const createBooking = jest.fn();
   const joinWaitlist = jest.fn();
   const listAvailability = jest.fn();
-  const classesLeft = jest.fn().mockResolvedValue(null);
   const controller = new BookingController(
     createBooking,
     joinWaitlist,
     listAvailability,
-    classesLeft,
     resolvePrincipal,
   );
 
@@ -56,8 +54,7 @@ describe('BookingController', () => {
     );
   });
 
-  it('attaches the classes left this week for a Client', async () => {
-    classesLeft.mockResolvedValue(2);
+  it('attaches no weekly count for a Client (booking ADR-0016)', async () => {
     listAvailability.mockResolvedValue([
       {
         id: 'session-id',
@@ -75,13 +72,8 @@ describe('BookingController', () => {
       {
         id: 'session-id',
         startsAt: new Date('2026-09-15T15:00:00.000Z'),
-        classesLeftThisWeek: 2,
       },
     ]);
-    expect(classesLeft).toHaveBeenCalledWith(
-      'client-id',
-      new Date('2026-09-15T14:00:00.000Z'),
-    );
   });
 
   it('lists cancelled classes for Staff who ask, never for a Client (FIX-052)', async () => {

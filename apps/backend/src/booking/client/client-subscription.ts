@@ -13,7 +13,6 @@ export type ClientSubscriptionSummary = {
   /** «Clases extra: 1 · Regalo de bienvenida», or null when none remain. */
   extraClassesLine: string | null;
   /** Classes left this week. Null when the Plan has no cap. */
-  classesLeftThisWeek?: number | null;
   /** Live extra classes on top of the allowance (walkthrough n.º 61). */
   extraClasses?: number;
   /** Set on a Guest Pass (walkthrough n.º 56); its class, once used, and its host (n.º 19). */

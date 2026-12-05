@@ -1,7 +1,6 @@
 import { isInsideCancellationWindow } from '../studio-settings/studio-settings';
 import { type FindHeldSubscription } from './held-subscription';
-import type { WeeklyCapSubscription } from './create-booking';
-import { weeklyCapBlocks } from './weekly-cap-decision';
+import type { BookableSubscription } from './create-booking';
 
 type WaitlistSession = {
   id: string;
@@ -24,7 +23,7 @@ type PromoteWaitlistDependencies = {
   findEligibleSubscription(input: {
     clientId: string;
     onDate: Date;
-  }): Promise<WeeklyCapSubscription | null>;
+  }): Promise<BookableSubscription | null>;
   findApprovedFreeze?(input: {
     clientId: string;
     onDate: Date;
@@ -84,7 +83,7 @@ export const promoteWaitlist = async (
       onDate: session.startsAt,
     });
 
-    if (subscription === null || weeklyCapBlocks(subscription)) {
+    if (subscription === null) {
       continue;
     }
 

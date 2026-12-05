@@ -142,8 +142,9 @@ export class SessionAvailabilityDto {
     type: Number,
     minimum: 0,
     nullable: true,
+    deprecated: true,
     description:
-      'Classes left this week from the base allowance. Absent when the Plan has no cap or the caller is not a Client.',
+      'Deprecated (booking ADR-0016): there is no weekly cap, so it is always absent. Kept for older app builds.',
   })
   classesLeftThisWeek?: number | null;
 

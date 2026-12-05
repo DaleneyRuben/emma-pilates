@@ -47,10 +47,7 @@ import {
   UpdateClientProfileDto,
 } from './client-discovery.dto';
 import { denyNonClients } from './deny-non-clients';
-import {
-  classesLeftThisWeekQuery,
-  ownBookingAroundQuery,
-} from '../booking-controller-support';
+import { ownBookingAroundQuery } from '../booking-controller-support';
 
 export const clientProfile = Symbol('clientProfile');
 export const clientSubscription = Symbol('clientSubscription');
@@ -219,7 +216,6 @@ export class ClientProfileController {
               startsOn: civilDate(view.subscription.startsOn),
               endsOn: civilDate(view.subscription.endsOn),
               extraClassesLine: view.subscription.extraClassesLine,
-              classesLeftThisWeek: view.subscription.classesLeftThisWeek,
               ...(view.subscription.extraClasses === undefined
                 ? {}
                 : { extraClasses: view.subscription.extraClasses }),
@@ -330,11 +326,6 @@ export class SessionDetailController {
   constructor(
     @Inject(sessionDetail)
     private readonly findSessionDetail: SessionDetailHandler,
-    @Inject(classesLeftThisWeekQuery)
-    private readonly classesLeft: (
-      clientId: string,
-      at: Date,
-    ) => Promise<number | null>,
     @Inject(ownBookingAroundQuery)
     private readonly ownBooking: (input: {
       clientId: string;
@@ -375,7 +366,6 @@ export class SessionDetailController {
     const { clientId } = principal.identity;
     return {
       ...detail,
-      classesLeftThisWeek: await this.classesLeft(clientId, detail.startsAt),
       yourBooking: await this.ownBooking({
         clientId,
         sessionId: parsedSessionId,

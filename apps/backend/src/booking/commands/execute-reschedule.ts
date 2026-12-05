@@ -12,7 +12,6 @@ import {
 } from './eligible-subscription';
 import { refuseGuestPassLastPlace } from './guest-pass-reschedule';
 import { rescheduleBooking } from './reschedule-booking';
-import { weeklyCapBlocksReschedule } from './reschedule-cap';
 import { moveConsumptionToBooking } from './restore-class';
 import { loadSession } from './waitlist-promotion';
 import { overlappingBookingWhere } from './overlapping-booking';
@@ -68,8 +67,6 @@ export function executeReschedule(
       findHeldSubscription(transaction, { clientId, onDate }),
     findNotYetStartedSubscription: ({ clientId, onDate }) =>
       findNotYetStartedSubscription(transaction, { clientId, onDate }),
-    weeklyCapBlocksDestination: (input) =>
-      weeklyCapBlocksReschedule(transaction, input),
     hasOverlappingBooking: (window) =>
       transaction.booking
         .findFirst({

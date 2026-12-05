@@ -8,7 +8,7 @@ import {
   findApprovedFreeze,
   findNotYetStartedSubscription,
 } from './eligible-subscription';
-import { fundBooking } from './weekly-cap-funding';
+import { fundBooking } from './fund-booking';
 import { findSubscriptionForBooking } from './subscription-for-booking';
 import { loadSession } from './waitlist-promotion';
 import { overlappingBookingWhere } from './overlapping-booking';
@@ -77,7 +77,6 @@ export function executeCreate(
         subscriptionId: input.subscriptionId,
         clientId: input.clientId,
         authorAccountId: input.createdByAccountId,
-        startsAt: session.startsAt,
         now: now(),
         createBooking: () =>
           transaction.booking.create({ data: input, select: { id: true } }),

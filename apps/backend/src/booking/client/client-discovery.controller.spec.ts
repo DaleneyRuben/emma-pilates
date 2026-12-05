@@ -257,11 +257,9 @@ describe('catalog list controllers', () => {
 describe('SessionDetailController', () => {
   const resolvePrincipal = jest.fn().mockResolvedValue(principal);
   const findSessionDetail = jest.fn();
-  const classesLeft = jest.fn().mockResolvedValue(null);
   const ownBooking = jest.fn().mockResolvedValue(null);
   const controller = new SessionDetailController(
     findSessionDetail,
-    classesLeft,
     ownBooking,
     resolvePrincipal,
   );
@@ -290,13 +288,8 @@ describe('SessionDetailController', () => {
     };
     findSessionDetail.mockResolvedValue(detail);
 
-    classesLeft.mockResolvedValue(1);
-    await expect(controller.get(sessionId, bearer)).resolves.toEqual({
-      ...detail,
-      classesLeftThisWeek: 1,
-    });
+    await expect(controller.get(sessionId, bearer)).resolves.toEqual(detail);
     expect(findSessionDetail).toHaveBeenCalledWith(sessionId);
-    expect(classesLeft).toHaveBeenCalledWith('client-id', detail.startsAt);
   });
 
   it('returns a stable not-found problem for cancelled or unknown Sessions', async () => {

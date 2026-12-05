@@ -5,7 +5,6 @@ import { assertNotHeld, type FindHeldSubscription } from './held-subscription';
 
 import { bookingBeforeStartMessage } from './booking-before-start';
 import { assertInsideBookingWindow } from './booking-window';
-import { assertWeeklyCapAllows } from './weekly-cap-decision';
 
 export class BookingAccessDeniedError extends Error {
   constructor() {
@@ -22,12 +21,8 @@ type SessionForBooking = {
   state: 'scheduled' | 'cancelled';
 };
 
-export type WeeklyCapSubscription = {
-  id: string;
-  weeklyClassCap?: number | null;
-  baseFundedBookingsThisWeek?: number;
-  extraClasses?: number;
-};
+// The Subscription a Booking spends. Booking ADR-0016: no weekly cap.
+export type BookableSubscription = { id: string };
 
 type CreateBookingDependencies = {
   principal: AuthenticatedPrincipal;
@@ -36,7 +31,7 @@ type CreateBookingDependencies = {
   findEligibleSubscription(input: {
     clientId: string;
     onDate: Date;
-  }): Promise<WeeklyCapSubscription | null>;
+  }): Promise<BookableSubscription | null>;
   findApprovedFreeze?(input: {
     clientId: string;
     onDate: Date;
@@ -147,8 +142,6 @@ export const createBooking = async (
     }
     throw new Error('No eligible Subscription');
   }
-
-  assertWeeklyCapAllows(subscription);
 
   if (
     await dependencies.hasOverlappingBooking({

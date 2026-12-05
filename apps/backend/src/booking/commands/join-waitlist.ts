@@ -7,9 +7,8 @@ import { bookingBeforeStartMessage } from './booking-before-start';
 import { assertInsideBookingWindow } from './booking-window';
 import {
   BookingAccessDeniedError,
-  type WeeklyCapSubscription,
+  type BookableSubscription,
 } from './create-booking';
-import { assertWeeklyCapAllows } from './weekly-cap-decision';
 
 type SessionForWaitlist = {
   id: string;
@@ -26,7 +25,7 @@ type JoinWaitlistDependencies = {
   findEligibleSubscription(input: {
     clientId: string;
     onDate: Date;
-  }): Promise<WeeklyCapSubscription | null>;
+  }): Promise<BookableSubscription | null>;
   findApprovedFreeze?(input: {
     clientId: string;
     onDate: Date;
@@ -144,8 +143,6 @@ export const joinWaitlist = async (
     }
     throw new Error('No eligible Subscription');
   }
-
-  assertWeeklyCapAllows(subscription);
 
   if (await dependencies.hasLiveBooking({ sessionId: session.id, clientId })) {
     throw new Error('Client already has a Booking');

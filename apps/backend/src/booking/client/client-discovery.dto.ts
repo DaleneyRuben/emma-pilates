@@ -135,8 +135,9 @@ export class ClientSubscriptionSummaryDto {
     type: Number,
     minimum: 0,
     nullable: true,
+    deprecated: true,
     description:
-      'Classes left this week from the base allowance. Absent without a cap.',
+      'Deprecated (booking ADR-0016): there is no weekly cap, so it is always absent. Kept for older app builds.',
   })
   classesLeftThisWeek?: number | null;
 
@@ -379,8 +380,9 @@ export class SessionDetailDto {
     type: Number,
     minimum: 0,
     nullable: true,
+    deprecated: true,
     description:
-      'Classes left this week from the base allowance. Absent without a cap.',
+      'Deprecated (booking ADR-0016): there is no weekly cap, so it is always absent. Kept for older app builds.',
   })
   classesLeftThisWeek?: number | null;
 
