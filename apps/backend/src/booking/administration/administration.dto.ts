@@ -154,7 +154,11 @@ export const toAdminPlanDto = <
   plan: Plan,
 ): Plan & { durationMonths: number; weeklyClassCap: number | null } => ({
   ...plan,
-  weeklyClassCap: plan.recommendedWeeklyClasses,
+  // The old form validates only «Sin tope», 3 and 4.
+  weeklyClassCap:
+    plan.recommendedWeeklyClasses === 3 || plan.recommendedWeeklyClasses === 4
+      ? plan.recommendedWeeklyClasses
+      : null,
   durationMonths: deprecatedDurationMonths(plan.durationDays),
 });
 
@@ -203,11 +207,19 @@ export const parsePlanInput = (value: unknown) =>
       displayOrder: z.int().min(0),
     })
     // The admin web before its redesign names the recommendation by the old
-    // cap (owner, 2026-12-05); an omitted field keeps the Plan's value.
-    .transform(({ weeklyClassCap, recommendedWeeklyClasses, ...input }) => ({
-      ...input,
-      recommendedWeeklyClasses: recommendedWeeklyClasses ?? weeklyClassCap,
-    }))
+    // cap (owner, 2026-12-05). Its form offers only «Sin tope», 3 and 4, so
+    // its null keeps the Plan's value, as an omitted field does.
+    .transform(({ weeklyClassCap, recommendedWeeklyClasses, ...input }) => {
+      const recommended =
+        recommendedWeeklyClasses !== undefined
+          ? recommendedWeeklyClasses
+          : (weeklyClassCap ?? undefined);
+      const plan: typeof input & { recommendedWeeklyClasses?: number | null } =
+        { ...input };
+      if (recommended !== undefined)
+        plan.recommendedWeeklyClasses = recommended;
+      return plan;
+    })
     .refine(
       (input) =>
         isValidPlanValidity({
