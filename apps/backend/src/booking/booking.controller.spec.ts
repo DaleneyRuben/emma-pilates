@@ -210,6 +210,28 @@ describe('BookingController', () => {
     });
   });
 
+  it('keeps the cancellation window code for a staff cancellation inside it', async () => {
+    const cancelBooking = jest
+      .fn()
+      .mockRejectedValue(
+        new Error('Booking is inside the Cancellation Window'),
+      );
+    const cancellationController = new BookingCancellationController(
+      cancelBooking,
+      resolvePrincipal,
+    );
+
+    await expect(
+      cancellationController.cancel(
+        '11111111-1111-4111-8111-111111111111',
+        'Bearer AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+      ),
+    ).rejects.toMatchObject({
+      response: { code: 'booking_cancellation_window' },
+      status: 409,
+    });
+  });
+
   it('reschedules an authenticated Booking without changing its allowance', async () => {
     const rescheduleBooking = jest.fn().mockResolvedValue({ id: 'booking-id' });
     const rescheduleController = new BookingRescheduleController(
