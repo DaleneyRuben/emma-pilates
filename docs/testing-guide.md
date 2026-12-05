@@ -13772,3 +13772,42 @@ active plan that can be frozen.
    shows its white number as before.
 3. Tap today alone (a single day): its number is white too. Clear the
    selection: today goes back to its rosa ring and rosa number.
+
+## Test 231: Pagos · Revisados and who decided each receipt (item 13, follow-up 329, 2026-12-04)
+
+Needs the backend from this branch (new `GET /api/v1/administrator/payments/decided`);
+the app part is JavaScript only. Check on the iPhone 16 Pro, the Android phone
+emulator, the iPad Pro 11 and the Android tablet emulator, in portrait and
+landscape, signed in as the Administrator (Paola). First approve one pending
+transfer and reject another, from two different Administrator accounts if you
+can, so «Revisados» has both kinds and two names.
+
+1. **Hoy › «Por confirmar» (`E-D01`).** Opens a screen titled «Pagos». Under
+   the hero sits the selector «Por revisar | Revisados» on «Por revisar»; the
+   list under it is unchanged («Por revisar · N pagos»).
+2. **Revisados (`E-D02b`).** Tap «Revisados». The payments are grouped by
+   day, «Hoy», «Ayer», then «mié 2 dic», each with «N pagos». An approved row
+   has a filled rosa disc with initials and «✓ Aprobado por Paola · 10:15».
+   A rejected row has a white disc with a rosa 400 ring, «✕ Rechazado por …»
+   and its amount struck through. Newest decision first.
+3. **A voided sale.** Void a confirmed transfer from the admin web (Pagos ›
+   Anular). It stays in Revisados with the outlined disc, the struck amount
+   and «Anulado por … · hora» (or the day, if voided on another day).
+4. **Ver más.** With more than 30 decided transfers, «Ver más» under the
+   last day loads the next ones and disappears at the end.
+5. **The review (`E-D06`, `E-D06a`, `E-D06b`).** Tap a row. Under «Enviado el
+   …» a row with the decider's initials reads «Aprobado por Paola Mendoza»
+   (or «Rechazado por …») with the date and time. A voided sale adds
+   «Anulado por …». No Confirmar or Rechazar buttons. The back button reads
+   «Pagos».
+6. **Nothing waiting (`E-D01a`, `E-D02`, `E-D02c`).** With no pending
+   transfer, the «Todo al día» card on Hoy shows a chevron and opens Pagos:
+   «Todo al día», then the selector. On a fresh database with nothing decided,
+   Revisados shows «Todavía no hay pagos revisados.»
+7. **Tablet (`E-D02bT`).** On «Revisados» the first decided payment's review
+   stands beside the list, its row filled rosa with white words; tapping
+   another row swaps the panel.
+8. **Largest text size.** The decision line ends in «…» rather than wrapping
+   under the amount; the day titles and counts stay on one line.
+9. **Scoping.** An Assistant cannot open Pagos (no change); the endpoint
+   answers 403 for a non-Administrator.
