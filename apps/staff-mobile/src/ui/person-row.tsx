@@ -8,6 +8,8 @@ import {
   radii,
   spacing,
   Text,
+  type TextTone,
+  type TextVariant,
 } from "@pilates/mobile-core";
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -76,12 +78,14 @@ export function PersonRow({
         {detail === undefined ? null : (
           <View style={styles.detail}>
             {detailIcon === undefined ? null : (
-              <Glyph
-                color={selected ? colors.white : colors.text}
-                name={detailIcon}
-                size={14}
-                strokeWidth={1.7}
-              />
+              <GlyphLine tone={tone} variant={detailStrong ? "compacto-600" : "secundario"}>
+                <Glyph
+                  color={selected ? colors.white : colors.text}
+                  name={detailIcon}
+                  size={14}
+                  strokeWidth={1.7}
+                />
+              </GlyphLine>
             )}
             <Text
               ellipsizeMode="tail"
@@ -97,12 +101,14 @@ export function PersonRow({
         {detailSecond === undefined ? null : (
           <View style={styles.detail}>
             {detailSecondIcon === undefined ? null : (
-              <Glyph
-                color={selected ? colors.white : colors.text}
-                name={detailSecondIcon}
-                size={14}
-                strokeWidth={2}
-              />
+              <GlyphLine tone={tone} variant={detailSecondStrong ? "compacto-600" : "secundario"}>
+                <Glyph
+                  color={selected ? colors.white : colors.text}
+                  name={detailSecondIcon}
+                  size={14}
+                  strokeWidth={2}
+                />
+              </GlyphLine>
             )}
             <Text
               ellipsizeMode="tail"
@@ -160,11 +166,42 @@ export function PersonRow({
   );
 }
 
+/**
+ * A wrapped quiet line keeps its glyph on the first line, as the boards read:
+ * a zero-width line of the same variant sets the height, so it grows with
+ * the phone's text size.
+ */
+function GlyphLine({
+  children,
+  tone,
+  variant,
+}: {
+  children: ReactNode;
+  tone: TextTone;
+  variant: TextVariant;
+}) {
+  return (
+    <View style={styles.glyphLine}>
+      <Text
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        tone={tone}
+        variant={variant}
+      >
+        {"\u200B"}
+      </Text>
+      <View style={styles.glyphCentre}>{children}</View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   amountColumn: { alignItems: "flex-end", gap: spacing.xs },
   body: { flex: 1 },
-  detail: { alignItems: "center", flexDirection: "row", gap: spacing.xs },
+  detail: { alignItems: "flex-start", flexDirection: "row", gap: spacing.xs },
   detailText: { flexShrink: 1 },
+  glyphCentre: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center" },
+  glyphLine: { width: 14 },
   pressed: { opacity: 0.7 },
   row: {
     alignItems: "center",
