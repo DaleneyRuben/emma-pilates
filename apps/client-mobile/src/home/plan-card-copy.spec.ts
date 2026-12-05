@@ -114,7 +114,10 @@ describe("planCardSubtitle while frozen", () => {
     expect(
       planCardSubtitle({
         frozen: true,
-        home: { ...home, firstClass: { startsAt: "2026-12-07T13:00:00.000Z" } },
+        home: {
+          ...home,
+          firstClass: { bookingId: "booking-1", startsAt: "2026-12-07T13:00:00.000Z" },
+        },
         left: 35,
         today,
       }),

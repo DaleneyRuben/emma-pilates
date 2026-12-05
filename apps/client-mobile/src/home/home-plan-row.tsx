@@ -16,9 +16,12 @@ type ActiveSubscription = NonNullable<ClientSubscriptionDto["subscription"]>;
  * a whole. No weekly line, recommendation or end date.
  */
 export function PlanRow({
+  frozen = false,
   onPress,
   subscription,
 }: {
+  /** Follow-up 334 (C02g): today falls in an approved freeze. */
+  frozen?: boolean;
   onPress: () => void;
   subscription: ActiveSubscription;
 }) {
@@ -29,7 +32,7 @@ export function PlanRow({
   const { left } = planClasses(subscription);
   const of = subscription.originalClassAllowance + (subscription.extraClasses ?? 0);
   const title = planCardTitle(subscription.planName, subscription.endsOn, today);
-  const subtitle = planCardSubtitle({ home, left, today });
+  const subtitle = planCardSubtitle({ frozen, home, left, today });
   const spoken = [
     "Mi plan",
     subscription.planName,

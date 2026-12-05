@@ -30,18 +30,21 @@ function classesLeft(left: number): string {
 /**
  * Follow-up 332 (C02o, C02o2, C02o3, C02o4): the card's one subtitle, the
  * first matching rule winning. Without the home summary (loading or failed)
- * it says the classes left, which needs nothing more than the Plan.
+ * it says the classes left, which needs nothing more than the Plan; so does a
+ * frozen plan (follow-up 334, C02g).
  */
 export function planCardSubtitle({
+  frozen = false,
   home,
   left,
   today,
 }: {
+  frozen?: boolean;
   home: ClientHomeDto | undefined;
   left: number;
   today: string;
 }): string {
-  if (home === undefined) return classesLeft(left);
+  if (frozen || home === undefined) return classesLeft(left);
   if (!home.hasBooked) return "¡Bienvenida! Reserva tu primera clase";
   if (home.firstClass !== null) {
     return `¡Tu primera clase es ${firstClassDay(home.firstClass.startsAt, today)}! ✨`;
