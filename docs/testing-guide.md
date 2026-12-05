@@ -13811,3 +13811,14 @@ can, so «Revisados» has both kinds and two names.
    under the amount; the day titles and counts stay on one line.
 9. **Scoping.** An Assistant cannot open Pagos (no change); the endpoint
    answers 403 for a non-Administrator.
+
+## Test 232: Mi plan's date on one line, on the boards too (item 10, follow-up 330, 2026-12-04)
+
+Design only: no app or backend change. Open the client boards `C12`, `C12c`
+to `C12r` and the tablet board `12T`.
+
+1. **The ring row.** In each board's Mi plan hero, «Vence el …» sits on one
+   line next to the ring, as the app shows it since item 10.
+2. **The plank.** The count stays clear of the plank illustration on the
+   hero's right; nothing overlaps it.
+3. **Unchanged.** Every other part of those boards reads as before.
