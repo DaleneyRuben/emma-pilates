@@ -52,6 +52,10 @@ export const commandProblem = (error: Error): HttpException | null => {
       'session_already_started',
       'Session has already started',
     ],
+    'Booking is inside the Cancellation Window': [
+      'booking_cancellation_window',
+      'Booking is inside the Cancellation Window',
+    ],
     'Booking is not cancellable': [
       'booking_not_cancellable',
       'Booking is not cancellable',
