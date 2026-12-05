@@ -163,6 +163,7 @@ model Payment {
   invoiceIssuedByAccountId String?   @map("invoice_issued_by_account_id") @db.Uuid
   invoiceIssuedByAccount   Account?  @relation("PaymentInvoiceIssuedBy", fields: [invoiceIssuedByAccountId], references: [id], onDelete: Restrict)
   invoices                 PaymentInvoice[]
+  observations             PaymentObservation[]
 
   @@unique([id, clientId])
   @@unique([id, clientId, planId])
@@ -204,6 +205,65 @@ model PaymentInvoice {
   @@index([uploadedByAccountId])
   @@index([removedByAccountId])
   @@map("payment_invoices")
+  @@schema("booking")
+}
+
+// Booking ADR-0015 (item 14, follow-up 331): an Administrator observes a
+// confirmed Plan transfer whose money did not reach the bank. While an
+// Observation is live (ended_at null, at most one per Payment, a partial
+// unique index in the migration) its Subscription is held. Nothing changes
+// on the Payment, which stays confirmed.
+model PaymentObservation {
+  id                  String                  @id @default(uuid()) @db.Uuid
+  paymentId           String                  @map("payment_id") @db.Uuid
+  observedByAccountId String                  @map("observed_by_account_id") @db.Uuid
+  observedAt          DateTime                @map("observed_at") @db.Timestamptz(3)
+  // 1 to 300 characters, trimmed; the Client reads it as written.
+  reason              String
+  endedAt             DateTime?               @map("ended_at") @db.Timestamptz(3)
+  endedByAccountId    String?                 @map("ended_by_account_id") @db.Uuid
+  // 'regularized' or 'voided' (a CHECK in the migration).
+  endCause            String?                 @map("end_cause")
+  createdAt           DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime                @updatedAt @map("updated_at") @db.Timestamptz(3)
+  payment             Payment                 @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  observedByAccount   Account                 @relation("PaymentObservedBy", fields: [observedByAccountId], references: [id], onDelete: Restrict)
+  endedByAccount      Account?                @relation("PaymentObservationEndedBy", fields: [endedByAccountId], references: [id], onDelete: Restrict)
+  regularizations     PaymentRegularization[]
+
+  @@index([paymentId])
+  @@index([observedByAccountId])
+  @@index([endedByAccountId])
+  @@map("payment_observations")
+  @@schema("booking")
+}
+
+// Booking ADR-0015: a new receipt the Client sends for an observed Payment,
+// same amount. At most one pending per Observation (a partial unique index in
+// the migration); a rejected one stays with its reason.
+model PaymentRegularization {
+  id                   String             @id @default(uuid()) @db.Uuid
+  observationId        String             @map("observation_id") @db.Uuid
+  receiptImageAssetId  String             @unique @map("receipt_image_asset_id") @db.Uuid
+  submittedByAccountId String             @map("submitted_by_account_id") @db.Uuid
+  submittedAt          DateTime           @map("submitted_at") @db.Timestamptz(3)
+  // 'pending', 'approved' or 'rejected' (a CHECK in the migration).
+  state                String
+  decidedByAccountId   String?            @map("decided_by_account_id") @db.Uuid
+  decidedAt            DateTime?          @map("decided_at") @db.Timestamptz(3)
+  rejectionReason      String?            @map("rejection_reason")
+  createdAt            DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  observation          PaymentObservation @relation(fields: [observationId], references: [id], onDelete: Restrict)
+  receiptImageAsset    ImageAsset         @relation("PaymentRegularizationReceipt", fields: [receiptImageAssetId], references: [id], onDelete: Restrict)
+  submittedByAccount   Account            @relation("PaymentRegularizationSubmittedBy", fields: [submittedByAccountId], references: [id], onDelete: Restrict)
+  decidedByAccount     Account?           @relation("PaymentRegularizationDecidedBy", fields: [decidedByAccountId], references: [id], onDelete: Restrict)
+
+  @@index([observationId])
+  @@index([submittedByAccountId])
+  @@index([decidedByAccountId])
+  @@index([state, submittedAt, id])
+  @@map("payment_regularizations")
   @@schema("booking")
 }
 
