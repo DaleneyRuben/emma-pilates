@@ -178,6 +178,10 @@ export const authorizationMatrix: Record<string, MatrixRow> = {
   'POST /api/v1/purchase-intents': both('deny'),
   'GET /api/v1/purchase-intents/current': both('deny'),
   'POST /api/v1/purchase-intents/{purchaseIntentId}/receipt': both('deny'),
+  // Booking ADR-0015: the Client's new receipt for an observed Payment.
+  'POST /api/v1/payments/{paymentId}/regularization': both('deny', {
+    body: { imageAssetId: uuid },
+  }),
   // PAY-007: a missing body is invalid before the Role is checked.
   'POST /api/v1/purchase-intents/{purchaseIntentId}/submit': both('deny', {
     body: { invoiceData: null },
@@ -386,6 +390,10 @@ export const authorizationMatrix: Record<string, MatrixRow> = {
   'POST /api/v1/administrator/payments/{paymentId}/observe': administratorOnly({
     body: { reason: 'El banco no muestra la transferencia.' },
   }),
+  'POST /api/v1/administrator/payments/{paymentId}/regularization/approve':
+    administratorOnly(),
+  'POST /api/v1/administrator/payments/{paymentId}/regularization/reject':
+    administratorOnly({ body: { reason: 'El monto no coincide.' } }),
   'GET /api/v1/administrator/payments': administratorOnly(),
   // FIX-044: the Administrator, the Coordinator and the Assistant upload the
   // issued invoice; a missing Payment is a 404 after the Role passed.

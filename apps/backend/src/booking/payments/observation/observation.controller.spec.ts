@@ -24,7 +24,11 @@ const observed = {
 describe('AdministratorObservationController.observe', () => {
   const controllerWith = (observe: jest.Mock) =>
     new AdministratorObservationController(
-      { observe },
+      {
+        observe,
+        submitRegularization: jest.fn(),
+        decideRegularization: jest.fn(),
+      },
       jest.fn().mockResolvedValue(principal),
     );
 

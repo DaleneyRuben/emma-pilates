@@ -26,8 +26,10 @@ import {
 } from '../../../system-identity/authentication/bearer-principal';
 import type { AuthenticatedPrincipal } from '../../../system-identity/authentication/resolve-authenticated-principal';
 import { run } from '../../administration/administration-http';
+import { runPaymentCommand } from '../payments.controller';
 import { parseUuid } from '../../booking.dto';
 import type { ObservedPayment } from './observe-payment';
+import type { SubmittedRegularization } from './prisma-regularization';
 import {
   ObservationError,
   observationReasonMaxLength,
@@ -40,6 +42,16 @@ export type ObservationOperations = {
     command: { paymentId: string; reason: string },
     principal: AuthenticatedPrincipal,
   ) => Promise<ObservedPayment>;
+  submitRegularization: (
+    command: { paymentId: string; imageAssetId: string },
+    principal: AuthenticatedPrincipal,
+  ) => Promise<SubmittedRegularization>;
+  decideRegularization: (
+    command:
+      | { paymentId: string; decision: 'approved' }
+      | { paymentId: string; decision: 'rejected'; reason: string },
+    principal: AuthenticatedPrincipal,
+  ) => Promise<void>;
 };
 
 export class ObservePaymentDto {
@@ -94,7 +106,7 @@ export const answer = async <Result>(
   work: () => Promise<Result>,
 ): Promise<Result> => {
   try {
-    return await run(work);
+    return await run(() => runPaymentCommand(work));
   } catch (error) {
     if (error instanceof ObservationError) {
       throw new HttpException(
@@ -140,5 +152,53 @@ export class AdministratorObservationController {
       this.operations.observe({ paymentId: id, reason }, principal),
     );
     return { ...observed, observedAt: observed.observedAt.toISOString() };
+  }
+
+  // The Client's new receipt for an observed Payment (board S4).
+  @Post(':paymentId/regularization/approve')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ operationId: 'approvePaymentRegularization' })
+  @ApiParam({ name: 'paymentId', format: 'uuid' })
+  @Header('Cache-Control', 'no-store')
+  async approve(
+    @Param('paymentId') paymentId: string,
+    @Headers('authorization') authorization: string | undefined,
+  ): Promise<void> {
+    const id = paymentIdOrFail(paymentId);
+    const principal = await authenticateBearer(
+      this.principalResolver,
+      authorization,
+    );
+    await answer(() =>
+      this.operations.decideRegularization(
+        { paymentId: id, decision: 'approved' },
+        principal,
+      ),
+    );
+  }
+
+  @Post(':paymentId/regularization/reject')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ operationId: 'rejectPaymentRegularization' })
+  @ApiParam({ name: 'paymentId', format: 'uuid' })
+  @ApiBody({ type: ObservePaymentDto })
+  @Header('Cache-Control', 'no-store')
+  async reject(
+    @Param('paymentId') paymentId: string,
+    @Headers('authorization') authorization: string | undefined,
+    @Body() body: unknown,
+  ): Promise<void> {
+    const id = paymentIdOrFail(paymentId);
+    const reason = reasonOrFail(body);
+    const principal = await authenticateBearer(
+      this.principalResolver,
+      authorization,
+    );
+    await answer(() =>
+      this.operations.decideRegularization(
+        { paymentId: id, decision: 'rejected', reason },
+        principal,
+      ),
+    );
   }
 }
