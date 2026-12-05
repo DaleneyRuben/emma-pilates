@@ -3453,6 +3453,125 @@
    "w": 390,
    "h": 844,
    "title": "C12t · Mi plan · compra anulada, con la fecha"
+  },
+  "C27-bienvenida.dc.html": {
+   "x": 0,
+   "y": 28548,
+   "w": 390,
+   "h": 844,
+   "title": "C27 · Bienvenida · una sola pantalla, la primera vez que entra"
+  },
+  "C28-como-funciona-el-estudio.dc.html": {
+   "x": 470,
+   "y": 28548,
+   "w": 390,
+   "h": 1530,
+   "title": "C28 · Cómo funciona el estudio · todas las reglas juntas"
+  },
+  "C29-el-estudio-una-sucursal.dc.html": {
+   "x": 940,
+   "y": 28548,
+   "w": 390,
+   "h": 1010,
+   "title": "C29 · El estudio · con una sucursal se ve como una"
+  },
+  "C29b-el-estudio-varias-sucursales.dc.html": {
+   "x": 1410,
+   "y": 28548,
+   "w": 390,
+   "h": 844,
+   "title": "C29b · El estudio · dos o más sucursales, una tarjeta por sucursal"
+  },
+  "C18u-perfil-el-estudio.dc.html": {
+   "x": 1880,
+   "y": 28548,
+   "w": 390,
+   "h": 844,
+   "title": "C18u · Perfil · «El estudio» como primera fila de Ayuda"
+  },
+  "C02o-inicio-plan-semana.dc.html": {
+   "x": 2350,
+   "y": 28548,
+   "w": 390,
+   "h": 844,
+   "title": "C02o · Inicio · el plan por su nombre, «¡Llevas 2 clases esta semana! 💪»"
+  },
+  "C02o2-inicio-sin-clases-semana.dc.html": {
+   "x": 2820,
+   "y": 28548,
+   "w": 390,
+   "h": 844,
+   "title": "C02o2 · Inicio · 0 clases esta semana, «Te quedan 35 clases»"
+  },
+  "C02o3-inicio-bienvenida.dc.html": {
+   "x": 3290,
+   "y": 28548,
+   "w": 390,
+   "h": 844,
+   "title": "C02o3 · Inicio · aún no reservó, «¡Bienvenida! Reserva tu primera clase»"
+  },
+  "C02o4-inicio-primera-clase.dc.html": {
+   "x": 3760,
+   "y": 28548,
+   "w": 390,
+   "h": 844,
+   "title": "C02o4 · Inicio · primera clase reservada, «¡Tu primera clase es el jueves! ✨»"
+  },
+  "C02q-inicio-plan-por-terminar.dc.html": {
+   "x": 4230,
+   "y": 28548,
+   "w": 390,
+   "h": 844,
+   "title": "C02q · Inicio · faltan 5 días o menos, «Tu plan termina en 3 días»"
+  },
+  "C08c-elige-tu-plan-estilo-a.dc.html": {
+   "x": 4700,
+   "y": 28548,
+   "w": 390,
+   "h": 844,
+   "title": "C08c · Elige tu plan · clienta nueva, abre en Mensual, estilo A"
+  },
+  "C08c2-elige-tu-plan-trimestral.dc.html": {
+   "x": 5170,
+   "y": 28548,
+   "w": 390,
+   "h": 844,
+   "title": "C08c2 · Elige tu plan · al renovar abre en su duración (Trimestral)"
+  },
+  "C04z-detalle-reservada-sin-gratis.dc.html": {
+   "x": 5640,
+   "y": 28548,
+   "w": 390,
+   "h": 844,
+   "title": "C04z · Detalle · reservada, sin «gratis»: vuelve a tu plan o se descuenta"
+  },
+  "C04z2-detalle-cancelacion-tardia.dc.html": {
+   "x": 6110,
+   "y": 28548,
+   "w": 390,
+   "h": 844,
+   "title": "C04z2 · Detalle · cancelar tarde, se permite y se descuenta"
+  },
+  "C04z3-detalle-primera-reserva.dc.html": {
+   "x": 6580,
+   "y": 28548,
+   "w": 390,
+   "h": 844,
+   "title": "C04z3 · Detalle · primera reserva, «Tu primera clase»"
+  },
+  "C12u-mi-plan-recomendacion.dc.html": {
+   "x": 7050,
+   "y": 28548,
+   "w": 390,
+   "h": 844,
+   "title": "C12u · Mi plan · «Recomendado: 4 clases por semana» en Detalles"
+  },
+  "C03r-reservar-sin-limite.dc.html": {
+   "x": 7520,
+   "y": 28548,
+   "w": 390,
+   "h": 844,
+   "title": "C03r · Reservar · sin límite semanal"
   }
  },
  "order": [
@@ -3945,7 +4064,24 @@
   "C02n2-inicio-regularizacion-en-revision.dc.html",
   "C04p-detalle-plan-en-pausa.dc.html",
   "C19k-notificaciones-compra-anulada.dc.html",
-  "C12t-mi-plan-anulada.dc.html"
+  "C12t-mi-plan-anulada.dc.html",
+  "C27-bienvenida.dc.html",
+  "C28-como-funciona-el-estudio.dc.html",
+  "C29-el-estudio-una-sucursal.dc.html",
+  "C29b-el-estudio-varias-sucursales.dc.html",
+  "C18u-perfil-el-estudio.dc.html",
+  "C02o-inicio-plan-semana.dc.html",
+  "C02o2-inicio-sin-clases-semana.dc.html",
+  "C02o3-inicio-bienvenida.dc.html",
+  "C02o4-inicio-primera-clase.dc.html",
+  "C02q-inicio-plan-por-terminar.dc.html",
+  "C08c-elige-tu-plan-estilo-a.dc.html",
+  "C08c2-elige-tu-plan-trimestral.dc.html",
+  "C04z-detalle-reservada-sin-gratis.dc.html",
+  "C04z2-detalle-cancelacion-tardia.dc.html",
+  "C04z3-detalle-primera-reserva.dc.html",
+  "C12u-mi-plan-recomendacion.dc.html",
+  "C03r-reservar-sin-limite.dc.html"
  ],
  "notes": {
   "n-inicio": {
