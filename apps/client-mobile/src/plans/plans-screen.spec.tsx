@@ -89,8 +89,10 @@ describe("Client Plans", () => {
     });
     // C09: «Qué incluye» as icon rows.
     expect(screen.getByText("90 días desde la fecha de inicio")).toBeOnTheScreen();
-    // booking ADR-0016: no Weekly Cap, and C09 shows no recommendation.
-    expect(screen.queryByText(/por semana/)).toBeNull();
+    // booking ADR-0016: no Weekly Cap; C09 shows the recommendation as advice
+    // (follow-up 334).
+    expect(screen.getByText("Recomendado: 4 clases por semana")).toBeOnTheScreen();
+    expect(screen.queryByText(/hasta \d+ (clases )?por semana/i)).toBeNull();
     expect(screen.queryByText(/\bmes(es)?\b/)).toBeNull();
     // EncabezadoA (FIX-089): the header names the Plan, so the hero below it
     // does not say it a second time.

@@ -17,7 +17,7 @@ import { classesIncluded } from "./plan-includes-copy";
 import { Image, StyleSheet, View } from "react-native";
 
 import { formatBolivianos } from "./plan-format";
-import { planValidity } from "./plan-catalog";
+import { planRecommendation, planValidity } from "./plan-catalog";
 
 /**
  * Redesign C09: the price is the screen's main card, the discount as a white
@@ -74,6 +74,7 @@ export function PlanIncludes({
   plan: PlanDto;
 }) {
   const classes = classesIncluded(plan.classAllowance, activeBranchCount);
+  const recommendation = planRecommendation(plan);
   return (
     <View>
       <SectionTitle>Qué incluye</SectionTitle>
@@ -87,6 +88,10 @@ export function PlanIncludes({
           />
         )}
         <Fact icon="sun" text={`${plan.durationDays} días desde la fecha de inicio`} />
+        {/* Follow-up 334 (C09, 09T): advice the studio sets, never a limit (ADR-0016). */}
+        {recommendation === null ? null : (
+          <Fact icon="clock" text={`Recomendado: ${recommendation}`} />
+        )}
       </View>
     </View>
   );

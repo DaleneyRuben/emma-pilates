@@ -104,7 +104,9 @@ describe("Client Plans with a current Plan", () => {
 
     await fireEvent.press(card);
     await waitFor(() => expect(screen.getByText("Desglose")).toBeOnTheScreen());
-    expect(screen.queryByText(/clases por semana/)).toBeNull();
+    // Follow-up 334: the detail shows the recommendation as advice, never a limit.
+    expect(screen.getByText("Recomendado: 3 clases por semana")).toBeOnTheScreen();
+    expect(screen.queryByText(/hasta \d+ (clases )?por semana/i)).toBeNull();
   });
 
   it("opens on Mensual when renewing the Plan of an expired Subscription", async () => {
