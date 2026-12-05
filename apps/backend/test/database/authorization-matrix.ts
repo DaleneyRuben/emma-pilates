@@ -381,6 +381,11 @@ export const authorizationMatrix: Record<string, MatrixRow> = {
   'POST /api/v1/administrator/payments/{paymentId}/void': administratorOnly({
     body: { reason: 'Registrado por error' },
   }),
+  // Booking ADR-0015: observing a transfer is money. A reason is required
+  // before the Role check.
+  'POST /api/v1/administrator/payments/{paymentId}/observe': administratorOnly({
+    body: { reason: 'El banco no muestra la transferencia.' },
+  }),
   'GET /api/v1/administrator/payments': administratorOnly(),
   // FIX-044: the Administrator, the Coordinator and the Assistant upload the
   // issued invoice; a missing Payment is a 404 after the Role passed.

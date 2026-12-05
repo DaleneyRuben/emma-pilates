@@ -176,6 +176,7 @@ import { staffPhotoWiring } from './staff/photo/staff-photo-wiring';
 import { first90DaysWiring } from './first-90-days/first-90-days-wiring';
 import { invoiceDataWiring } from './payments/invoice-data/invoice-data-wiring';
 import { invoiceFileWiring } from './payments/invoice-file/invoice-file-wiring';
+import { observationWiring } from './payments/observation/observation-wiring';
 
 @Module({
   imports: [SystemIdentityModule, NotificationsModule],
@@ -224,6 +225,7 @@ import { invoiceFileWiring } from './payments/invoice-file/invoice-file-wiring';
     ...first90DaysWiring.controllers,
     ...invoiceDataWiring.controllers,
     ...invoiceFileWiring.controllers,
+    ...observationWiring.controllers,
     EvaluationSlotsController,
     ClientEvaluationsController,
     NutritionistEvaluationsController,
@@ -603,6 +605,7 @@ import { invoiceFileWiring } from './payments/invoice-file/invoice-file-wiring';
     ...first90DaysWiring.providers(PRISMA_CLIENT),
     ...invoiceDataWiring.providers(PRISMA_CLIENT),
     ...invoiceFileWiring.providers(PRISMA_CLIENT),
+    ...observationWiring.providers(PRISMA_CLIENT),
   ],
 })
 export class BookingModule {}
