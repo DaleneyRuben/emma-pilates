@@ -39,16 +39,18 @@ const by = (name: string | undefined) => {
 
 /**
  * The row's decision line: «Aprobado por Paola · 10:15», «Rechazado por
- * Andrea · 09:40». A sale voided after its approval reads «Anulado por …»
- * with the void's time, or its day when it was voided on another day.
+ * Andrea · 09:40». Follow-up 331 (board S3): a sale on hold reads «Observado
+ * por Andrea · 11:20»; a voided one names both, «Aprobado por Paola · anulado
+ * por Emma».
  */
 export function decisionLine(payment: DecidedPaymentDto): string {
-  if (payment.outcome === "voided" && payment.voidedAt !== undefined) {
-    const sameDay =
-      boliviaCivilDate(new Date(payment.voidedAt)) ===
-      boliviaCivilDate(new Date(payment.decidedAt));
-    const when = sameDay ? formatStartTime(payment.voidedAt) : formatListDate(payment.voidedAt);
-    return `Anulado${by(payment.voidedByName)} · ${when}`;
+  if (payment.outcome === "voided") {
+    const voider = firstName(payment.voidedByName ?? null);
+    const voided = voider === "" ? "anulado" : `anulado por ${voider}`;
+    return `Aprobado${by(payment.decidedByName)} · ${voided}`;
+  }
+  if (payment.paused === true && payment.observedAt !== undefined) {
+    return `Observado${by(payment.observedByName)} · ${formatStartTime(payment.observedAt)}`;
   }
   const verb = payment.outcome === "rejected" ? "Rechazado" : "Aprobado";
   return `${verb}${by(payment.decidedByName)} · ${formatStartTime(payment.decidedAt)}`;

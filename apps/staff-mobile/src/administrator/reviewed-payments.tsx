@@ -12,6 +12,7 @@ import {
   PersonAvatar,
   QueryFailure,
   spacing,
+  StatePill,
   surfaces,
   Text,
 } from "@pilates/mobile-core";
@@ -120,6 +121,11 @@ function ReviewedRow({
 }) {
   // A rejected payment, or one voided after its approval, kept no money.
   const rejected = payment.outcome !== "approved";
+  // Follow-up 331 (board S3): a sale on hold, or voided, carries a tag and an
+  // outlined disc; only one that kept no money has its amount struck.
+  const paused = payment.outcome === "approved" && payment.paused === true;
+  const tag = paused ? "En pausa" : payment.outcome === "voided" ? "Anulada" : null;
+  const outlined = rejected || paused;
   const line = decisionLine(payment);
   const amount = formatMoney(payment.amountDueCentavos);
   return (
@@ -127,18 +133,18 @@ function ReviewedRow({
       accessibilityLabel={`${payment.clientName}, ${describeSale(payment)}, ${amount}. ${line}`}
       detail={describeSale(payment)}
       detailSecond={line}
-      detailSecondIcon={rejected ? "cross" : "check"}
+      detailSecondIcon={paused ? "pause" : rejected ? "cross" : "check"}
       // The board wraps rather than lose the time: a narrow row (a phone, the
       // iPad's list pane) keeps «· 10:15» on a second line.
       detailSecondLines={2}
       detailSecondStrong
       face={
-        <View style={rejected && !selected ? styles.rejectedFace : undefined}>
+        <View style={outlined && !selected ? styles.rejectedFace : undefined}>
           <PersonAvatar
             name={payment.clientName}
-            onEmphasis={rejected || selected}
+            onEmphasis={outlined || selected}
             photoUri={null}
-            size={rejected && !selected ? 37 : 40}
+            size={outlined && !selected ? 37 : 40}
           />
         </View>
       }
@@ -147,16 +153,23 @@ function ReviewedRow({
       selected={selected}
       testID={`reviewed-payment-${payment.id}`}
       trailing={
-        // Board A: a payment that kept no money has its amount struck (in
-        // full ink: text is never transparent, follow-up 285).
-        <Text
-          strike={rejected}
-          testID={`reviewed-payment-amount-${payment.id}`}
-          tone={selected ? "onDark" : "ink"}
-          variant="titulo-lista"
-        >
-          {amount}
-        </Text>
+        <View style={styles.trailing}>
+          {/* Board A: a payment that kept no money has its amount struck (in
+              full ink: text is never transparent, follow-up 285). */}
+          <Text
+            strike={rejected}
+            testID={`reviewed-payment-amount-${payment.id}`}
+            tone={selected ? "onDark" : "ink"}
+            variant="titulo-lista"
+          >
+            {amount}
+          </Text>
+          {tag === null ? null : (
+            <StatePill testID={`reviewed-payment-tag-${payment.id}`} tone="soft">
+              {tag}
+            </StatePill>
+          )}
+        </View>
       }
     />
   );
@@ -165,6 +178,7 @@ function ReviewedRow({
 const styles = StyleSheet.create({
   empty: { ...surfaces.card, paddingHorizontal: spacing.lg, paddingVertical: spacing.mdLg },
   // Board A: a rejected payment's disc is white with a 1.5 rosa 400 rule.
+  trailing: { alignItems: "flex-end", gap: spacing.xs },
   rejectedFace: {
     backgroundColor: colors.card,
     borderColor: colors.borderStrong,

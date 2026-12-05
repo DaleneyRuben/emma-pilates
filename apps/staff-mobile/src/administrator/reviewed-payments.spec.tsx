@@ -27,6 +27,9 @@ type Decided = {
   decidedByName: string;
   voidedAt?: string;
   voidedByName?: string;
+  observedAt?: string;
+  observedByName?: string;
+  paused?: boolean;
 };
 const decided = (input: Decided) => ({
   amountDueCentavos: input.outcome === "rejected" ? 47_600 : 69_700,
@@ -159,6 +162,43 @@ describe("Pagos · Revisados (follow-up 329)", () => {
     expect(screen.queryByTestId("review-confirm")).toBeNull();
   });
 
+  // Follow-up 331 (board S3): who observed a sale, on hold, and a voided one.
+  it("tags an observed sale «En pausa» and a voided one «Anulada»", async () => {
+    const screen = await openReviewed({
+      "/api/v1/administrator/payments/decided": {
+        items: [
+          {
+            ...valeria,
+            decidedAt: justNow,
+            observedAt: justNow,
+            observedByName: "Andrea Vaca Díez",
+            paused: true,
+          },
+          {
+            ...sofia,
+            outcome: "voided",
+            voidedAt: justNow,
+            voidedByName: "Emma Rojas",
+          },
+        ],
+        nextCursor: null,
+      },
+    });
+
+    const observed = await screen.findByTestId("reviewed-payment-payment-valeria");
+    expect(within(observed).getByText(/^Observado por Andrea · \d\d:\d\d$/)).toBeOnTheScreen();
+    expect(within(observed).getByText("En pausa")).toBeOnTheScreen();
+    expect(screen.getByTestId("reviewed-payment-amount-payment-valeria")).not.toHaveStyle({
+      textDecorationLine: "line-through",
+    });
+    const voided = screen.getByTestId("reviewed-payment-payment-sofia");
+    expect(within(voided).getByText("Aprobado por Paola · anulado por Emma")).toBeOnTheScreen();
+    expect(within(voided).getByText("Anulada")).toBeOnTheScreen();
+    expect(screen.getByTestId("reviewed-payment-amount-payment-sofia")).toHaveStyle({
+      textDecorationLine: "line-through",
+    });
+  });
+
   it("says so when nothing has been reviewed yet", async () => {
     const screen = await openReviewed({
       "/api/v1/administrator/payments/decided": { items: [], nextCursor: null },
@@ -194,7 +234,7 @@ describe("the Revisados words", () => {
     ]);
   });
 
-  it("names the decider by first name, and the voider once voided", () => {
+  it("names the decider by first name, and who approved and voided once voided", () => {
     expect(decisionLine(at("2026-12-04T14:15:00.000Z"))).toBe("Aprobado por Paola · 10:15");
     expect(
       decisionLine(
@@ -206,7 +246,7 @@ describe("the Revisados words", () => {
           voidedByName: "Andrea Vaca Díez",
         }),
       ),
-    ).toBe("Anulado por Andrea · vie 4 dic");
+    ).toBe("Aprobado por Paola · anulado por Andrea");
     expect(
       decisionLine(
         decided({ ...mariana, decidedAt: "2026-12-04T13:40:00.000Z", decidedByName: "" }),
