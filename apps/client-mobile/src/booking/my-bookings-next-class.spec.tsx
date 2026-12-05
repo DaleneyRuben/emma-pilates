@@ -103,8 +103,9 @@ describe("Client Mis reservas, palette B", () => {
     expect(within(hero).getByText(/^\d\d:\d\d$/)).toHaveStyle({ color: "#FFFBFB", fontSize: 48 });
     expect(within(hero).getByText("Mat Pilates")).toHaveStyle({ color: "#FFFBFB" });
     expect(within(hero).getByText("Urubó · Daniela Ortiz")).toBeOnTheScreen();
-    // E23 (owner decision 6, C05): the free-cancellation deadline on the card.
-    expect(within(hero).getByText(/^Cancelas gratis hasta /)).toBeOnTheScreen();
+    // E23 (owner decision 6, C05; M12): until when the class returns to the plan.
+    expect(within(hero).getByText(/^Cancela y vuelve a tu plan hasta /)).toBeOnTheScreen();
+    expect(within(hero).queryByText(/gratis/)).toBeNull();
     // The day is the card's white label (kit heroBig).
     expect(within(hero).getByText(/^Próxima · /)).toHaveStyle({ color: "#93615D" });
     // A screen reader hears the eyebrow in sentence case, not spelled out.

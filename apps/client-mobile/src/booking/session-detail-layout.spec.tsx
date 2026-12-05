@@ -65,7 +65,7 @@ describe("Client Session detail layout", () => {
     expect(factValue(screen, "branch").getByText("Centro")).toBeOnTheScreen();
     expect(factValue(screen, "places").getByText("3 lugares")).toBeOnTheScreen();
     const deadline = new Date(startsAt.getTime() - studioRules.cancellationWindowMinutes * 60_000);
-    expect(factValue(screen, "cancel").getByText("Cancelas gratis hasta")).toBeOnTheScreen();
+    expect(factValue(screen, "cancel").getByText("Cancela y vuelve a tu plan hasta")).toBeOnTheScreen();
     // Audit 9: the day's label grows with its text instead of a fixed 24 pt.
     expect(screen.getByTestId("session-hero-day")).toHaveStyle({ minHeight: 24 });
     expect(screen.getByTestId("session-hero-day")).not.toHaveStyle({ height: 24 });

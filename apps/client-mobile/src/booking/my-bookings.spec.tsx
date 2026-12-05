@@ -106,7 +106,7 @@ describe("Client My Bookings", () => {
 
     // The detail screen opens in Mis reservas' stack and asks for the class.
     expect(
-      await screen.findByText(/No pudimos cargar la clase|Cancelas gratis hasta/),
+      await screen.findByText(/No pudimos cargar la clase|Cancela y vuelve a tu plan hasta/),
     ).toBeOnTheScreen();
   });
 

@@ -49,7 +49,7 @@ describe("Client Session detail", () => {
     expect(facts.getByText("Instructora")).toBeOnTheScreen();
     expect(facts.getByText("Centro")).toBeOnTheScreen();
     // Walkthrough n.º 27: the limit names its day.
-    expect(facts.getByText("Cancelas gratis hasta")).toBeOnTheScreen();
+    expect(facts.getByText("Cancela y vuelve a tu plan hasta")).toBeOnTheScreen();
     expect(screen.getByText(/^75 minutos · termina /)).toBeOnTheScreen();
     expect(facts.getByText("3 lugares")).toBeOnTheScreen();
     expect(screen.getByText(classType.description)).toBeOnTheScreen();
@@ -93,7 +93,7 @@ describe("Client Session detail", () => {
     // Walkthrough n.º 19 (C05j): good news, with the day and the time.
     expect(
       screen.getByText(
-        /^Usaste tu clase gratis\. ¡Te esperamos el [a-zé]{3} \d{1,2} a las \d{2}:\d{2}!$/,
+        /^Usaste tu pase de invitada\. ¡Te esperamos el [a-zé]{3} \d{1,2} a las \d{2}:\d{2}!$/,
       ),
     ).toBeOnTheScreen();
     expect(screen.queryByText("Tu pase de invitada ya se usó.")).toBeNull();

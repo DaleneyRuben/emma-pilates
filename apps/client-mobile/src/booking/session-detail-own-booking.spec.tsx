@@ -44,13 +44,17 @@ describe("Client Session detail with her own Booking", () => {
 
     const footer = within(screen.getByTestId("session-footer"));
     await waitFor(() => expect(footer.getByText("Ya reservaste esta clase")).toBeOnTheScreen());
-    // C04p: a check before the status; the free line ends with its period.
+    // C04p: a check before the status. M12 (ADR-0016): until when the class
+    // returns to the plan, and that it is deducted after, never «gratis».
     expect(
       footer.getByTestId("own-booking-check", { includeHiddenElements: true }),
     ).toBeOnTheScreen();
     expect(
-      footer.getByText(/^Cancelas gratis hasta (hoy|mañana|el) .*a las \d\d:\d\d\.$/),
+      footer.getByText(
+        /^Si cancelas hasta (hoy|mañana|el) .*a las \d\d:\d\d, la clase vuelve a tu plan\. Después, se descuenta\.$/,
+      ),
     ).toBeOnTheScreen();
+    expect(screen.queryByText(/gratis/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Cancelar reserva" }));

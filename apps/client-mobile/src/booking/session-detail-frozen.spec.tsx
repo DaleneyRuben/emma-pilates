@@ -89,7 +89,7 @@ describe("Client Session detail on a frozen day", () => {
     expect(
       within(screen.getByTestId("session-fact-places")).getByText("3 lugares"),
     ).toBeOnTheScreen();
-    expect(screen.queryByText("Cancelas gratis hasta")).toBeNull();
+    expect(screen.queryByText("Cancela y vuelve a tu plan hasta")).toBeNull();
     // FIX-082: the facts' icons stand alone, no tinted disc.
     expect(screen.queryByTestId("icon-row-disc", { includeHiddenElements: true })).toBeNull();
   });

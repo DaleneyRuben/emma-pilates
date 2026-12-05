@@ -40,7 +40,7 @@ describe("Client Session detail while the Plan is on hold", () => {
       screen.getByText("Tu plan está en pausa: regulariza tu pago para reservar."),
     ).toBeOnTheScreen();
     // The class's facts stay, the free cancellation line included.
-    expect(screen.getByText("Cancelas gratis hasta")).toBeOnTheScreen();
+    expect(screen.getByText("Cancela y vuelve a tu plan hasta")).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Regularizar mi pago" }));
 
