@@ -1866,7 +1866,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/BranchDto"
+                    "$ref": "#/components/schemas/BranchDirectoryDto"
                   }
                 }
               }
@@ -6857,6 +6857,53 @@
         "summary": "",
         "tags": [
           "ClientPhotoForStaff"
+        ]
+      }
+    },
+    "/api/v1/clients/current/home": {
+      "get": {
+        "operationId": "getCurrentClientHome",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientHomeDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "ClientHome"
+        ]
+      }
+    },
+    "/api/v1/clients/current/welcome": {
+      "post": {
+        "operationId": "markCurrentClientWelcomeSeen",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "ClientHome"
         ]
       }
     },
@@ -13119,7 +13166,8 @@
             "type": "number",
             "minimum": 0,
             "nullable": true,
-            "description": "Classes left this week from the base allowance. Absent when the Plan has no cap or the caller is not a Client."
+            "deprecated": true,
+            "description": "Deprecated (booking ADR-0016): there is no weekly cap, so it is always absent. Kept for older app builds."
           },
           "cancellation": {
             "nullable": true,
@@ -13506,7 +13554,8 @@
             "type": "number",
             "minimum": 0,
             "nullable": true,
-            "description": "Classes left this week from the base allowance. Absent without a cap."
+            "deprecated": true,
+            "description": "Deprecated (booking ADR-0016): there is no weekly cap, so it is always absent. Kept for older app builds."
           },
           "extraClasses": {
             "type": "number",
@@ -13730,7 +13779,21 @@
               4
             ],
             "nullable": true,
-            "description": "Most Bookings a week from the base allowance"
+            "deprecated": true,
+            "description": "Deprecated (booking ADR-0016): there is no weekly cap, so it is always null. Kept for older app builds."
+          },
+          "recommendedWeeklyClasses": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 7,
+            "nullable": true,
+            "description": "Classes a week the Plan recommends, shown as advice and never enforced (booking ADR-0016)"
+          },
+          "badge": {
+            "type": "string",
+            "maxLength": 20,
+            "nullable": true,
+            "description": "A short label on the Plan card, such as «Ideal para empezar»"
           },
           "durationMonths": {
             "type": "number",
@@ -13773,9 +13836,41 @@
           "priceCentavos"
         ]
       },
-      "BranchDto": {
+      "BranchWhatsappNumberDto": {
         "type": "object",
         "properties": {
+          "phone": {
+            "type": "string",
+            "example": "+59169041516",
+            "description": "E.164 number, digits only after the plus sign."
+          },
+          "label": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 40,
+            "description": "Optional label the app shows next to the number."
+          }
+        },
+        "required": [
+          "phone",
+          "label"
+        ]
+      },
+      "BranchDirectoryDto": {
+        "type": "object",
+        "properties": {
+          "mapsUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "Google Maps link behind «Cómo llegar»; https only."
+          },
+          "whatsappNumbers": {
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BranchWhatsappNumberDto"
+            }
+          },
           "id": {
             "type": "string",
             "format": "uuid"
@@ -13788,6 +13883,8 @@
           }
         },
         "required": [
+          "mapsUrl",
+          "whatsappNumbers",
           "id",
           "name",
           "address"
@@ -13818,6 +13915,26 @@
           "name",
           "description",
           "durationMinutes"
+        ]
+      },
+      "BranchDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "address"
         ]
       },
       "SessionOwnBookingDto": {
@@ -13918,7 +14035,8 @@
             "type": "number",
             "minimum": 0,
             "nullable": true,
-            "description": "Classes left this week from the base allowance. Absent without a cap."
+            "deprecated": true,
+            "description": "Deprecated (booking ADR-0016): there is no weekly cap, so it is always absent. Kept for older app builds."
           },
           "yourBooking": {
             "nullable": true,
@@ -14403,6 +14521,21 @@
           "address": {
             "type": "string",
             "maxLength": 160
+          },
+          "mapsUrl": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500,
+            "example": "https://maps.app.goo.gl/mnNDYQfm1F5TAUGy7",
+            "description": "https Google Maps link; omit to keep, empty or null clears."
+          },
+          "whatsappNumbers": {
+            "maxItems": 5,
+            "description": "Replaces the list in this order; omit to keep it.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BranchWhatsappNumberDto"
+            }
           }
         },
         "required": [
@@ -14423,6 +14556,16 @@
           "address": {
             "type": "string"
           },
+          "mapsUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "whatsappNumbers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BranchWhatsappNumberDto"
+            }
+          },
           "archivedAt": {
             "type": "string",
             "format": "date-time",
@@ -14433,6 +14576,8 @@
           "id",
           "name",
           "address",
+          "mapsUrl",
+          "whatsappNumbers",
           "archivedAt"
         ]
       },
@@ -14513,14 +14658,18 @@
               90
             ]
           },
-          "weeklyClassCap": {
+          "recommendedWeeklyClasses": {
             "type": "number",
-            "enum": [
-              3,
-              4
-            ],
+            "minimum": 1,
+            "maximum": 7,
             "nullable": true,
-            "description": "Only on 60- and 90-day Plans"
+            "description": "Advice the apps show, never enforced (booking ADR-0016)"
+          },
+          "badge": {
+            "type": "string",
+            "maxLength": 20,
+            "nullable": true,
+            "description": "A short label on the Plan card, such as «Ideal para empezar»"
           },
           "classAllowance": {
             "type": "number",
@@ -14539,7 +14688,8 @@
         "required": [
           "name",
           "durationDays",
-          "weeklyClassCap",
+          "recommendedWeeklyClasses",
+          "badge",
           "classAllowance",
           "priceCentavos",
           "displayOrder"
@@ -14563,12 +14713,16 @@
               90
             ]
           },
-          "weeklyClassCap": {
+          "recommendedWeeklyClasses": {
             "type": "number",
-            "enum": [
-              3,
-              4
-            ],
+            "minimum": 1,
+            "maximum": 7,
+            "nullable": true,
+            "description": "Advice the apps show, never enforced (booking ADR-0016)"
+          },
+          "badge": {
+            "type": "string",
+            "maxLength": 20,
             "nullable": true
           },
           "durationMonths": {
@@ -14601,7 +14755,8 @@
           "id",
           "name",
           "durationDays",
-          "weeklyClassCap",
+          "recommendedWeeklyClasses",
+          "badge",
           "durationMonths",
           "classAllowance",
           "priceCentavos",
@@ -16753,7 +16908,8 @@
             "type": "number",
             "minimum": 0,
             "nullable": true,
-            "description": "Classes left this week from the base allowance. Absent when the Plan has no cap or the caller is not a Client."
+            "deprecated": true,
+            "description": "Deprecated (booking ADR-0016): there is no weekly cap, so it is always absent. Kept for older app builds."
           },
           "cancellation": {
             "nullable": true,
@@ -17069,7 +17225,21 @@
               4
             ],
             "nullable": true,
-            "description": "Most Bookings a week from the base allowance"
+            "deprecated": true,
+            "description": "Deprecated (booking ADR-0016): there is no weekly cap, so it is always null. Kept for older app builds."
+          },
+          "recommendedWeeklyClasses": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 7,
+            "nullable": true,
+            "description": "Classes a week the Plan recommends, shown as advice and never enforced (booking ADR-0016)"
+          },
+          "badge": {
+            "type": "string",
+            "maxLength": 20,
+            "nullable": true,
+            "description": "A short label on the Plan card, such as «Ideal para empezar»"
           },
           "durationMonths": {
             "type": "number",
@@ -19039,6 +19209,57 @@
         },
         "required": [
           "imageAssetId"
+        ]
+      },
+      "ClientFirstClassDto": {
+        "type": "object",
+        "properties": {
+          "bookingId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "bookingId",
+          "startsAt"
+        ]
+      },
+      "ClientHomeDto": {
+        "type": "object",
+        "properties": {
+          "welcomeSeen": {
+            "type": "boolean",
+            "description": "Whether the Client already saw the welcome screen."
+          },
+          "attendedThisWeek": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Classes attended this week, Monday to Sunday in Bolivia; no-shows and upcoming classes do not count."
+          },
+          "hasBooked": {
+            "type": "boolean",
+            "description": "Whether the Client has a kept Booking, past or upcoming; a cancelled one does not count."
+          },
+          "firstClass": {
+            "nullable": true,
+            "description": "The next class of a Client who has never had a class start; null otherwise.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClientFirstClassDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "welcomeSeen",
+          "attendedThisWeek",
+          "hasBooked",
+          "firstClass"
         ]
       },
       "SetStaffPhotoDto": {

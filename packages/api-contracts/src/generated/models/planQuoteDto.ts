@@ -13,10 +13,24 @@ export interface PlanQuoteDto {
   name: string;
   durationDays: PlanQuoteDtoDurationDays;
   /**
-   * Most Bookings a week from the base allowance
+   * Deprecated (booking ADR-0016): there is no weekly cap, so it is always null. Kept for older app builds.
+   * @deprecated
    * @nullable
    */
   weeklyClassCap: PlanQuoteDtoWeeklyClassCap;
+  /**
+   * Classes a week the Plan recommends, shown as advice and never enforced (booking ADR-0016)
+   * @minimum 1
+   * @maximum 7
+   * @nullable
+   */
+  recommendedWeeklyClasses?: number | null;
+  /**
+   * A short label on the Plan card, such as «Ideal para empezar»
+   * @maxLength 20
+   * @nullable
+   */
+  badge?: string | null;
   /**
    * durationDays / 30, for builds that still read months
    * @deprecated

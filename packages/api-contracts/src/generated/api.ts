@@ -69,7 +69,7 @@ import type {
   AvailabilityBlockReplacementDto,
   BiometricKeyDto,
   BiometricKeyExchangeDto,
-  BranchDto,
+  BranchDirectoryDto,
   BranchInputDto,
   CampaignPreviewDto,
   CampaignResultDto,
@@ -90,6 +90,7 @@ import type {
   ClientEmailVerificationResultDto,
   ClientEvaluationDto,
   ClientEvaluationPageDto,
+  ClientHomeDto,
   ClientInvitationDto,
   ClientInvitationResultDto,
   ClientInvoiceDataDto,
@@ -7705,7 +7706,7 @@ export function useGetPlan<
 }
 
 export type listBranchesResponse200 = {
-  data: BranchDto[];
+  data: BranchDirectoryDto[];
   status: 200;
 };
 
@@ -26694,6 +26695,299 @@ export function useGetClientPhotoForStaff<
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+export type getCurrentClientHomeResponse200 = {
+  data: ClientHomeDto;
+  status: 200;
+};
+
+export type getCurrentClientHomeResponseSuccess =
+  getCurrentClientHomeResponse200 & {
+    headers: Headers;
+  };
+export type getCurrentClientHomeResponse = getCurrentClientHomeResponseSuccess;
+
+export const getGetCurrentClientHomeUrl = () => {
+  return `/api/v1/clients/current/home`;
+};
+
+export const getCurrentClientHome = async (
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<getCurrentClientHomeResponse> => {
+  const res = await (fetchFn ?? fetch)(getGetCurrentClientHomeUrl(), {
+    ...options,
+    method: "GET",
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getCurrentClientHomeResponse["data"] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as getCurrentClientHomeResponse;
+};
+
+export const getGetCurrentClientHomeQueryKey = () => {
+  return [`/api/v1/clients/current/home`] as const;
+};
+
+export const getGetCurrentClientHomeQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCurrentClientHome>>,
+  TError = unknown,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<
+      Awaited<ReturnType<typeof getCurrentClientHome>>,
+      TError,
+      TData
+    >
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}) => {
+  const {
+    query: queryOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetCurrentClientHomeQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getCurrentClientHome>>
+  > = ({ signal }) =>
+    getCurrentClientHome({ signal, ...fetchOptions }, fetcherFn);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCurrentClientHome>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetCurrentClientHomeQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCurrentClientHome>>
+>;
+export type GetCurrentClientHomeQueryError = unknown;
+
+export function useGetCurrentClientHome<
+  TData = Awaited<ReturnType<typeof getCurrentClientHome>>,
+  TError = unknown,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCurrentClientHome>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCurrentClientHome>>,
+          TError,
+          Awaited<ReturnType<typeof getCurrentClientHome>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetCurrentClientHome<
+  TData = Awaited<ReturnType<typeof getCurrentClientHome>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCurrentClientHome>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCurrentClientHome>>,
+          TError,
+          Awaited<ReturnType<typeof getCurrentClientHome>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetCurrentClientHome<
+  TData = Awaited<ReturnType<typeof getCurrentClientHome>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCurrentClientHome>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useGetCurrentClientHome<
+  TData = Awaited<ReturnType<typeof getCurrentClientHome>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCurrentClientHome>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetCurrentClientHomeQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type markCurrentClientWelcomeSeenResponse204 = {
+  data: void;
+  status: 204;
+};
+
+export type markCurrentClientWelcomeSeenResponseSuccess =
+  markCurrentClientWelcomeSeenResponse204 & {
+    headers: Headers;
+  };
+export type markCurrentClientWelcomeSeenResponse =
+  markCurrentClientWelcomeSeenResponseSuccess;
+
+export const getMarkCurrentClientWelcomeSeenUrl = () => {
+  return `/api/v1/clients/current/welcome`;
+};
+
+export const markCurrentClientWelcomeSeen = async (
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<markCurrentClientWelcomeSeenResponse> => {
+  const res = await (fetchFn ?? fetch)(getMarkCurrentClientWelcomeSeenUrl(), {
+    ...options,
+    method: "POST",
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: markCurrentClientWelcomeSeenResponse["data"] = body
+    ? JSON.parse(body)
+    : undefined;
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as markCurrentClientWelcomeSeenResponse;
+};
+
+export const getMarkCurrentClientWelcomeSeenMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof markCurrentClientWelcomeSeen>>,
+    TError,
+    void,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof markCurrentClientWelcomeSeen>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = ["markCurrentClientWelcomeSeen"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof markCurrentClientWelcomeSeen>>,
+    void
+  > = () => {
+    return markCurrentClientWelcomeSeen(fetchOptions, fetcherFn);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MarkCurrentClientWelcomeSeenMutationResult = NonNullable<
+  Awaited<ReturnType<typeof markCurrentClientWelcomeSeen>>
+>;
+
+export type MarkCurrentClientWelcomeSeenMutationError = unknown;
+
+export const useMarkCurrentClientWelcomeSeen = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof markCurrentClientWelcomeSeen>>,
+      TError,
+      void,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof markCurrentClientWelcomeSeen>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(
+    getMarkCurrentClientWelcomeSeenMutationOptions(options),
+    queryClient,
+  );
+};
 
 export type setCurrentStaffMemberPhotoResponse200 = {
   data: StaffPhotoResultDto;

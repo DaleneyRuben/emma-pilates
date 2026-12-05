@@ -21,7 +21,8 @@ export interface ClientSubscriptionSummaryDto {
    */
   extraClassesLine?: string | null;
   /**
-   * Classes left this week from the base allowance. Absent without a cap.
+   * Deprecated (booking ADR-0016): there is no weekly cap, so it is always absent. Kept for older app builds.
+   * @deprecated
    * @minimum 0
    * @nullable
    */
