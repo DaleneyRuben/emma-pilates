@@ -37,23 +37,35 @@ export type TabletColumnWidth = 480 | 520 | 560 | 640 | 720;
 
 /**
  * A single-purpose screen's centred column on a tablet page (`WideScreens`).
- * On a phone it adds nothing: its children stand in the parent as before.
- * `"full"` spans the page's whole content width (02T's iPad pairs).
+ * On a phone it is a plain stack with the same gap (`phoneGap` when the phone
+ * board spaces it otherwise); with no gap it adds nothing, and its children
+ * stand in the parent as before. `"full"` spans the page's whole content
+ * width (02T's iPad pairs).
  */
 export function TabletColumn({
   children,
   gap,
+  phoneGap = gap,
   testID = "tablet-column",
   width,
 }: {
   children: ReactNode;
   /** The column's own gap; the parent's otherwise stops at the column. */
   gap?: number;
+  /** Item 9: the gap off a tablet, when the phone board differs from the tablet's. */
+  phoneGap?: number;
   testID?: string;
   width: TabletColumnWidth | "full";
 }) {
   const tablet = useWideScreen();
-  if (!tablet) return <>{children}</>;
+  if (!tablet) {
+    if (phoneGap === undefined) return <>{children}</>;
+    return (
+      <View style={{ gap: phoneGap }} testID={`${testID}-stack`}>
+        {children}
+      </View>
+    );
+  }
   return (
     <View style={[styles.column, { gap }, width !== "full" && { maxWidth: width }]} testID={testID}>
       {children}

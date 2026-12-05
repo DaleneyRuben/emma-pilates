@@ -124,7 +124,8 @@ export function StaffProfileScreen({ route }: { route: { params?: StaffProfilePa
             viewingAs !== null
               ? `Mientras ves la app como ${viewingAs}, su foto, su contraseña, sus comentarios y su sesión son solo suyos.`
               : administrator
-                ? "Tus datos se editan en la web de administración."
+                ? // Item 8 (owner): no note sends her to «la web».
+                  undefined
                 : "Tu nombre y tu correo los actualiza administración."
           }
           roleLine={roleLine}

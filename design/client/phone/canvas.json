@@ -2068,6 +2068,20 @@
    "h": 844,
    "title": "C05d5 · Historial · una sola clase"
   },
+  "C05d6-historial-con-una-falta.dc.html": {
+   "x": 34310,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C05d6 · Historial · con una falta"
+  },
+  "C05d7-historial-mes-solo-faltas.dc.html": {
+   "x": 34780,
+   "y": 18828,
+   "w": 390,
+   "h": 844,
+   "title": "C05d7 · Historial · un mes solo con faltas"
+  },
   "C06c-reprogramar-cargando.dc.html": {
    "x": 28200,
    "y": 18828,
@@ -3362,6 +3376,83 @@
    "w": 390,
    "h": 844,
    "title": "C16h2 · Invita a una amiga · sin plan pagado, con amigas ya invitadas"
+  },
+  "C02v-promocion-pantalla-completa.dc.html": {
+   "x": 1410,
+   "y": 15740,
+   "w": 390,
+   "h": 844,
+   "title": "C02v · La promoción en pantalla completa"
+  },
+  "C02v2-promocion-con-zoom.dc.html": {
+   "x": 1880,
+   "y": 15740,
+   "w": 390,
+   "h": 844,
+   "title": "C02v2 · La promoción con zoom"
+  },
+  "C17c10-factura-foto-cargando.dc.html": {
+   "x": 22560,
+   "y": 21916,
+   "w": 390,
+   "h": 844,
+   "title": "C17c10 · Factura subida como foto · cargando"
+  },
+  "C19j-notificaciones-pago-observado.dc.html": {
+   "x": 0,
+   "y": 27548,
+   "w": 390,
+   "h": 844,
+   "title": "C19j · Notificaciones · no pudimos confirmar tu pago"
+  },
+  "C02n-inicio-plan-en-pausa.dc.html": {
+   "x": 470,
+   "y": 27548,
+   "w": 390,
+   "h": 844,
+   "title": "C02n · Inicio · plan en pausa"
+  },
+  "C12s-mi-plan-en-pausa.dc.html": {
+   "x": 940,
+   "y": 27548,
+   "w": 390,
+   "h": 844,
+   "title": "C12s · Mi plan · en pausa, los días siguen corriendo"
+  },
+  "C10r-regulariza-tu-pago.dc.html": {
+   "x": 1410,
+   "y": 27548,
+   "w": 390,
+   "h": 844,
+   "title": "C10r · Regulariza tu pago · mismo monto, QR y comprobante"
+  },
+  "C02n2-inicio-regularizacion-en-revision.dc.html": {
+   "x": 1880,
+   "y": 27548,
+   "w": 390,
+   "h": 844,
+   "title": "C02n2 · Inicio · regularización en revisión, sigue en pausa"
+  },
+  "C04p-detalle-plan-en-pausa.dc.html": {
+   "x": 2350,
+   "y": 27548,
+   "w": 390,
+   "h": 844,
+   "title": "C04p · Detalle · plan en pausa, no puede reservar"
+  },
+  "C19k-notificaciones-compra-anulada.dc.html": {
+   "x": 2820,
+   "y": 27548,
+   "w": 390,
+   "h": 844,
+   "title": "C19k · Notificaciones · anulamos tu compra (sin el motivo)"
+  },
+  "C12t-mi-plan-anulada.dc.html": {
+   "x": 3290,
+   "y": 27548,
+   "w": 390,
+   "h": 844,
+   "title": "C12t · Mi plan · compra anulada, con la fecha"
   }
  },
  "order": [
@@ -3547,6 +3638,8 @@
   "C10z-pago-agregar-datos-de-factura.dc.html",
   "C01h-iniciar-sesion-hoja-con-logo.dc.html",
   "C02p-inicio-con-promociones.dc.html",
+  "C02v-promocion-pantalla-completa.dc.html",
+  "C02v2-promocion-con-zoom.dc.html",
   "C01w-bienvenida-biometrica.dc.html",
   "C01w2-bienvenida-biometrica-android.dc.html",
   "C01a-iniciar-sesion-campos-por-revisar.dc.html",
@@ -3754,6 +3847,7 @@
   "C17c2-factura-cargando.dc.html",
   "C17c3-factura-error.dc.html",
   "C17c4-factura-foto.dc.html",
+  "C17c10-factura-foto-cargando.dc.html",
   "C17c5-factura-pdf-de-una-pagina.dc.html",
   "C17c6-factura-vista-previa-no-cargo.dc.html",
   "C17v-factura-visor-del-pdf.dc.html",
@@ -3843,7 +3937,15 @@
   "C25f-enviar-comentarios-muy-corto.dc.html",
   "C25g-enviar-comentarios-no-pudimos-enviar.dc.html",
   "C25h-enviar-comentarios-viendo-como-otra-persona.dc.html",
-  "C16h2-invita-inactivo-con-invitadas.dc.html"
+  "C16h2-invita-inactivo-con-invitadas.dc.html",
+  "C19j-notificaciones-pago-observado.dc.html",
+  "C02n-inicio-plan-en-pausa.dc.html",
+  "C12s-mi-plan-en-pausa.dc.html",
+  "C10r-regulariza-tu-pago.dc.html",
+  "C02n2-inicio-regularizacion-en-revision.dc.html",
+  "C04p-detalle-plan-en-pausa.dc.html",
+  "C19k-notificaciones-compra-anulada.dc.html",
+  "C12t-mi-plan-anulada.dc.html"
  ],
  "notes": {
   "n-inicio": {

@@ -183,4 +183,12 @@ describe("StateScreen", () => {
     });
     expect(screen.queryByTestId("state-screen-disc", hidden)).toBeNull();
   });
+
+  // Item 5b: side.png is the whole drawing, padded so that drawn 150 wide in
+  // the 148 pt disc it shows whole; its box follows the file's own aspect.
+  it("sizes the drawing by the framed side stretch's aspect", async () => {
+    const screen = await render(<StateScreen illustration={1} title="Aún no tienes reservas" />);
+
+    expect(screen.getByTestId("state-screen-figure")).toHaveStyle({ height: 129, width: 150 });
+  });
 });

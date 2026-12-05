@@ -186,6 +186,33 @@ export const startPaymentWorld = async () => {
     });
   };
 
+  // A Plan transfer a fresh Client sends and the Administrator confirms, the
+  // way the apps do it (booking ADR-0015 observes these).
+  const confirmedTransfer = async (name: string, at: Date = now) => {
+    const client = await newClient(name);
+    const receipt = await readyReceipt(client.accountId);
+    const intent = await commands(at).createPurchaseIntent(
+      { planId: plan.id },
+      client,
+      randomUUID(),
+    );
+    await commands(at).attachReceipt(
+      { purchaseIntentId: intent.id, imageAssetId: receipt.id },
+      client,
+      randomUUID(),
+    );
+    const payment = await commands(at).submitTransfer(
+      { purchaseIntentId: intent.id },
+      client,
+      randomUUID(),
+    );
+    await commands(at).confirmTransfer(
+      { paymentId: payment.id },
+      await staffPrincipal('paola.mendoza@example.com'),
+    );
+    return { paymentId: payment.id, client };
+  };
+
   return {
     prisma,
     commands,
@@ -193,6 +220,7 @@ export const startPaymentWorld = async () => {
     newClient,
     readyReceipt,
     seedAward,
+    confirmedTransfer,
     stop: async () => {
       await prisma.$disconnect();
       await context.stop();

@@ -116,6 +116,17 @@ describe("Mi plan, option A", () => {
     expect(screen.queryByTestId("glyph-refresh", hidden)).toBeNull();
   });
 
+  // Item 10 (owner, Android tablet): the line runs up to the white plank, not a fixed 240 pt,
+  // so «vence el mar 26 ene» stays on one line on a wide card.
+  it("lets the count reach the plank instead of a fixed width", async () => {
+    const screen = await openMiPlan(view());
+
+    const count = screen.getByTestId("subscription-hero-count");
+    expect(count).not.toHaveStyle({ maxWidth: 240 });
+    // The plank's 118 pt, less its 22 pt past the edge and the card's 20 pt padding.
+    expect(count).toHaveStyle({ paddingRight: 76 });
+  });
+
   it("says the end once, in the card and the details", async () => {
     const screen = await openMiPlan(view({ status: "expiring_soon" }));
 

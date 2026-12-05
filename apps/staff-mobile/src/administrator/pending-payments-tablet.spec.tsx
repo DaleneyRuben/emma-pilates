@@ -96,7 +96,7 @@ describe("Pagos pendientes on a tablet", () => {
     await waitFor(() =>
       expect(detail().getByText("Andrea Roca · Paquete de 8 clases")).toBeOnTheScreen(),
     );
-    expect(screen.getByRole("header", { name: "Pagos pendientes" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Pagos" })).toBeOnTheScreen();
   });
 
   // Review of #437: a payment decided beside the list stays in the panel with
@@ -140,6 +140,66 @@ describe("Pagos pendientes on a tablet", () => {
     await waitFor(() => expect(detail().getByText("Pago rechazado")).toBeOnTheScreen());
     expect(detail().getByText("Carla Mendoza · Paquete de 8 clases")).toBeOnTheScreen();
     expect(detail().queryByText("Andrea Roca · Paquete de 8 clases")).toBeNull();
-    expect(screen.getByRole("header", { name: "Pagos pendientes" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Pagos" })).toBeOnTheScreen();
+  });
+
+  // Follow-up 329: «Revisados» opens the first decided payment beside its list.
+  it("shows a decided payment's review, with who decided it, beside Revisados", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
+    const decidedAt = new Date(Date.now() - 1_000).toISOString();
+    const screen = await render(
+      <App
+        runtime={createStaffRuntime(
+          routeFetcher({
+            "/api/v1/staff-members/current": () => jsonResponse(administrator),
+            "/api/v1/notifications/unread-count": () => jsonResponse({ unread: 0 }),
+            "/api/v1/administrator/payments/pending": () =>
+              jsonResponse([payment("payment-1", "Carla Mendoza")]),
+            "/api/v1/administrator/payments/payment-1": () =>
+              jsonResponse(review("payment-1", "Carla Mendoza")),
+            "/api/v1/administrator/payments/decided": () =>
+              jsonResponse({
+                items: [
+                  {
+                    amountDueCentavos: 56_000,
+                    clientName: "Lucía Paz",
+                    clientPhoto: null,
+                    decidedAt,
+                    decidedByName: "Paola Mendoza",
+                    id: "payment-9",
+                    kind: "plan",
+                    outcome: "rejected",
+                    planName: "Paquete de 8 clases",
+                  },
+                ],
+                nextCursor: null,
+              }),
+            "/api/v1/administrator/payments/payment-9": () =>
+              jsonResponse({
+                ...review("payment-9", "Lucía Paz"),
+                decidedAt,
+                decidedByName: "Paola Mendoza",
+                rejectionReason: "El monto no coincide",
+                state: "rejected",
+              }),
+          }),
+          "administrator",
+        )}
+      />,
+    );
+    await openToConfirm(screen);
+    await screen.findByTestId("pending-payment-payment-1");
+
+    await fireEvent.press(screen.getByRole("tab", { name: "Revisados" }));
+
+    const detail = () => within(screen.getByTestId("list-detail-detail"));
+    await waitFor(() =>
+      expect(detail().getByText("Rechazado por Paola Mendoza")).toBeOnTheScreen(),
+    );
+    expect(screen.getByTestId("reviewed-payment-payment-9")).toHaveStyle({
+      backgroundColor: "#93615D",
+    });
   });
 });

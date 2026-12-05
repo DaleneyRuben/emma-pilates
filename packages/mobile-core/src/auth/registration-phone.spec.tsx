@@ -38,12 +38,13 @@ async function openAndFill(api: AuthenticationApi) {
 // FIX-037 (owner, 2026-11-04/05): the mobile number is required when a
 // Client registers herself; Bolivia +591 is preselected (C01b, follow-up 236).
 describe("Client registration phone (C01b)", () => {
-  it("asks for the mobile with Bolivia preselected and the WhatsApp helper", async () => {
+  it("asks for the mobile with Bolivia preselected and no helper under it", async () => {
     const screen = await openAndFill(createApiMock());
 
     expect(screen.getByRole("button", { name: "País: Bolivia, +591" })).toBeOnTheScreen();
     expect(screen.getByLabelText("Celular")).toHaveProp("placeholder", "8 dígitos");
-    expect(screen.getByText("Te escribimos por WhatsApp si hace falta.")).toBeOnTheScreen();
+    // Follow-up 322 (owner, 2026-12-04): no WhatsApp line under «Celular».
+    expect(screen.queryByText(/WhatsApp/)).not.toBeOnTheScreen();
   });
 
   it("refuses to register without a mobile", async () => {

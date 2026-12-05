@@ -95,6 +95,11 @@ describe("Glyph", () => {
     expect(glyphShapes.upload.props.d).toBe("M12 16V5M8 9l4-4 4 4M5 19h14");
   });
 
+  // Follow-up 331: a Plan on hold is two upright bars.
+  it("draws pause as two bars", () => {
+    expect(glyphShapes.pause.props.d).toBe("M9 6v12M15 6v12");
+  });
+
   // CE-10: the kit's hourglass is curved, with no sand line (C11, C24b).
   it("draws the hourglass as the kit's curved one", () => {
     expect(glyphShapes.hourglass.props.d).toBe(

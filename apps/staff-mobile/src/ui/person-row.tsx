@@ -8,6 +8,8 @@ import {
   radii,
   spacing,
   Text,
+  type TextTone,
+  type TextVariant,
 } from "@pilates/mobile-core";
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -21,10 +23,14 @@ import { Pressable, StyleSheet, View } from "react-native";
 export function PersonRow({
   accessibilityLabel,
   amount,
+  amountTag,
   detail,
   detailIcon,
   detailLines = 1,
   detailSecond,
+  detailSecondIcon,
+  detailSecondLines = 1,
+  detailSecondStrong = false,
   detailStrong = false,
   face,
   name,
@@ -35,6 +41,8 @@ export function PersonRow({
 }: {
   accessibilityLabel?: string;
   amount?: string;
+  /** Follow-up 331: a tag under the amount (S3, S4). */
+  amountTag?: ReactNode;
   detail?: string;
   /** A line icon before the quiet line, such as Sueldos' «Pagado el 25 nov» check. */
   detailIcon?: GlyphName;
@@ -42,6 +50,12 @@ export function PersonRow({
   detailLines?: 1 | 2;
   /** A second quiet line, such as the search results' email under the phone (audit SG-16). */
   detailSecond?: string;
+  /** Follow-up 329: a glyph before the second line, as «Revisados»' ✓ or ✕. */
+  detailSecondIcon?: GlyphName;
+  /** Two where the line's end matters, as «Revisados»' decision time (follow-up 329). */
+  detailSecondLines?: 1 | 2;
+  /** Follow-up 329: the second line in `compacto-600`, as «Aprobado por Paola · 10:15». */
+  detailSecondStrong?: boolean;
   /** The quiet line in `compacto-600` (audit SD-02), for a standing that needs her (E-D31's «QR con problema»). */
   detailStrong?: boolean;
   face?: ReactNode;
@@ -64,12 +78,14 @@ export function PersonRow({
         {detail === undefined ? null : (
           <View style={styles.detail}>
             {detailIcon === undefined ? null : (
-              <Glyph
-                color={selected ? colors.white : colors.text}
-                name={detailIcon}
-                size={14}
-                strokeWidth={1.7}
-              />
+              <GlyphLine tone={tone} variant={detailStrong ? "compacto-600" : "secundario"}>
+                <Glyph
+                  color={selected ? colors.white : colors.text}
+                  name={detailIcon}
+                  size={14}
+                  strokeWidth={1.7}
+                />
+              </GlyphLine>
             )}
             <Text
               ellipsizeMode="tail"
@@ -83,16 +99,41 @@ export function PersonRow({
           </View>
         )}
         {detailSecond === undefined ? null : (
-          <Text ellipsizeMode="tail" numberOfLines={1} tone={tone} variant="secundario">
-            {detailSecond}
-          </Text>
+          <View style={styles.detail}>
+            {detailSecondIcon === undefined ? null : (
+              <GlyphLine tone={tone} variant={detailSecondStrong ? "compacto-600" : "secundario"}>
+                <Glyph
+                  color={selected ? colors.white : colors.text}
+                  name={detailSecondIcon}
+                  size={14}
+                  strokeWidth={2}
+                />
+              </GlyphLine>
+            )}
+            <Text
+              ellipsizeMode="tail"
+              numberOfLines={detailSecondLines}
+              style={styles.detailText}
+              tone={tone}
+              variant={detailSecondStrong ? "compacto-600" : "secundario"}
+            >
+              {detailSecond}
+            </Text>
+          </View>
         )}
       </View>
       {trailing}
-      {amount === undefined ? null : (
+      {amount === undefined ? null : amountTag === undefined ? (
         <Text tone={tone} variant="titulo-lista">
           {amount}
         </Text>
+      ) : (
+        <View style={styles.amountColumn}>
+          <Text tone={tone} variant="titulo-lista">
+            {amount}
+          </Text>
+          {amountTag}
+        </View>
       )}
       {/* The open row needs no way in: its panel already shows it. */}
       {onPress === undefined || selected ? null : (
@@ -125,10 +166,42 @@ export function PersonRow({
   );
 }
 
+/**
+ * A wrapped quiet line keeps its glyph on the first line, as the boards read:
+ * a zero-width line of the same variant sets the height, so it grows with
+ * the phone's text size.
+ */
+function GlyphLine({
+  children,
+  tone,
+  variant,
+}: {
+  children: ReactNode;
+  tone: TextTone;
+  variant: TextVariant;
+}) {
+  return (
+    <View style={styles.glyphLine}>
+      <Text
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        tone={tone}
+        variant={variant}
+      >
+        {"\u200B"}
+      </Text>
+      <View style={styles.glyphCentre}>{children}</View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  amountColumn: { alignItems: "flex-end", gap: spacing.xs },
   body: { flex: 1 },
-  detail: { alignItems: "center", flexDirection: "row", gap: spacing.xs },
+  detail: { alignItems: "flex-start", flexDirection: "row", gap: spacing.xs },
   detailText: { flexShrink: 1 },
+  glyphCentre: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center" },
+  glyphLine: { width: 14 },
   pressed: { opacity: 0.7 },
   row: {
     alignItems: "center",

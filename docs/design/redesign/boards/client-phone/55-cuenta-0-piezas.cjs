@@ -57,10 +57,8 @@ const foto = (o = {}) => P.card([
 'display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 16px 12px', { 'data-c': 'foto' });
 
 // --- Editar perfil · the fields -------------------------------------------------------------------------------------------------
-// The phone field of the access flow, without its helper line: «Editar perfil» passes none (phone-field.tsx), and its country
-// prefix opens this screen's «Elige el país».
-const HELPER = tx('secundario', 'Te escribimos por WhatsApp si hace falta.');
-const tel = (o = {}) => B.tel(o).replace(HELPER, '').replace(`href="${B.A.pais}"`, `href="${L.pais}"`);
+// The phone field of the access flow; its country prefix opens this screen's «Elige el país».
+const tel = (o = {}) => B.tel(o).replace(`href="${B.A.pais}"`, `href="${L.pais}"`);
 // The pending email change (email-change-section.tsx), on the soft inset inside the fields' card, with its two links and the line
 // the last tap left under them.
 const NUEVO = 'gilian.tejada@ejemplo.com';

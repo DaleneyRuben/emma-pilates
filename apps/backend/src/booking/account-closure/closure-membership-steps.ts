@@ -22,9 +22,14 @@ type Steps = Pick<
 export const createMembershipSteps = (
   transaction: Prisma.TransactionClient,
 ): Steps => ({
+  // Booking ADR-0015: a new receipt for an observed sale waits for a
+  // decision too.
   hasPendingTransferPayment: async (clientId) =>
     (await transaction.payment.count({
       where: closureScope.pendingPayments(clientId),
+    })) > 0 ||
+    (await transaction.paymentRegularization.count({
+      where: { state: 'pending', observation: { payment: { clientId } } },
     })) > 0,
 
   // An open Intent may hold an uploaded receipt (and, from before PAY-005,

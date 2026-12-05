@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { type Ref, useState } from "react";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
 import type { TextInputProps } from "react-native";
 
 import { fieldTextProps } from "./field-text";
 import { Glyph, type GlyphName } from "./glyph";
 import { InlineError } from "./inline-error";
+import { useRevealFocusedField } from "./keyboard-sheet";
 import { Text } from "./text";
 import { colors, radii, spacing } from "./tokens";
 
@@ -19,6 +20,8 @@ type FormFieldProps = TextInputProps & {
   label: string;
   /** Says «(opcional)» after the label, at regular weight (FormB). */
   optional?: boolean;
+  /** The text field itself, so a return key can move the focus here. */
+  ref?: Ref<TextInput>;
 };
 
 /**
@@ -33,11 +36,14 @@ export function FormField({
   label,
   optional = false,
   placeholder,
+  ref,
   secureTextEntry,
   style,
   ...inputProps
 }: FormFieldProps) {
   const [shown, setShown] = useState(false);
+  // Inside a sheet, the field scrolls into view above the keyboard (item 4).
+  const reveal = useRevealFocusedField();
   const isPassword = secureTextEntry === true;
   const disabled = inputProps.editable === false;
   // An uncontrolled field keeps its own text: follow it so the example's
@@ -54,6 +60,11 @@ export function FormField({
       <View>
         <TextInput
           {...inputProps}
+          onFocus={(event) => {
+            inputProps.onFocus?.(event);
+            reveal();
+          }}
+          ref={ref}
           onChangeText={(text) => {
             setTyped(text);
             inputProps.onChangeText?.(text);

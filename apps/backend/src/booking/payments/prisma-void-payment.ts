@@ -4,6 +4,7 @@ import {
   AuditOutcome,
   BookingCancellationCause,
   BookingState,
+  PaymentMethod,
   PaymentState,
   SessionState,
 } from '../../generated/prisma/client';
@@ -60,6 +61,8 @@ export const createPrismaVoidPayment = (
         state: true,
         method: true,
         amountDueCentavos: true,
+        planNameSnapshot: true,
+        client: { select: { account: { select: { id: true } } } },
         subscription: { select: { id: true, endsOn: true } },
       },
     });
@@ -155,6 +158,30 @@ export const createPrismaVoidPayment = (
         },
       },
     });
+
+    // Booking ADR-0015: a void ends the sale's Observation, and the Client
+    // hears of it without the reason, which stays with the studio.
+    await transaction.paymentObservation.updateMany({
+      where: { paymentId: payment.id, endedAt: null },
+      data: {
+        endedAt: input.now,
+        endedByAccountId: input.actor.accountId,
+        endCause: 'voided',
+      },
+    });
+    const accountId = payment.client.account?.id;
+    if (accountId !== undefined && payment.method !== PaymentMethod.COURTESY) {
+      await recordNotification(transaction, {
+        accountId,
+        category: 'subscription_payment',
+        type: 'purchase_voided',
+        businessEventKey: `payment-voided:${payment.id}`,
+        title: 'Anulamos tu compra',
+        message: `Anulamos la compra de tu ${payment.planNameSnapshot} y cancelamos tus reservas desde hoy. Si tienes dudas, consúltanos en recepción.`,
+        destination: { type: 'subscription', id: null },
+        occurredAt: input.now,
+      });
+    }
 
     return {
       paymentId: payment.id,

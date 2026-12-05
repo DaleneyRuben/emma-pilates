@@ -116,6 +116,18 @@ import { hasEarlierRealPayment } from './gift-class-history';
 import { hasActivePaidPlan } from './host-paid-plan';
 import { isNextPlanPayment } from './next-plan-payment';
 import { listPendingTransfers } from './prisma-pending-payments';
+import {
+  decisionNames,
+  decisionSelect,
+  type DecidedPageQuery,
+  type DecidedPaymentPage,
+  listDecidedTransfers,
+} from './prisma-decided-payments';
+import {
+  observationFieldsOf,
+  observationSelect,
+  pendingRegularizationReceipt,
+} from './observation/observation-read';
 import { evaluationSaleSelect, evaluationStartsAtOf } from './evaluation-sale';
 import {
   notifyPaymentSubmitted,
@@ -1397,6 +1409,15 @@ export function createPrismaPaymentCommands(
     return listPendingTransfers(prisma);
   };
 
+  // Follow-up 329: the transfers already decided, with who decided them.
+  const listDecidedPayments = async (
+    principal: AuthenticatedPrincipal,
+    page: DecidedPageQuery,
+  ): Promise<DecidedPaymentPage> => {
+    requireAdministrator(principal);
+    return listDecidedTransfers(prisma, page);
+  };
+
   const loadReview = async (paymentId: string) => {
     const row = await prisma.payment.findUnique({
       where: { id: paymentId },
@@ -1410,6 +1431,8 @@ export function createPrismaPaymentCommands(
         },
         receiptImageAsset: { select: receiptSelect },
         ...evaluationSaleSelect,
+        ...decisionSelect,
+        ...observationSelect,
       },
     });
     if (row === null) throw rule('payment_not_found', 'Payment not found');
@@ -1422,14 +1445,20 @@ export function createPrismaPaymentCommands(
   ): Promise<PaymentReview> => {
     requireAdministrator(principal);
     const row = await loadReview(command.paymentId);
+    // Booking ADR-0015: a Regularization's receipt replaces the first one.
     const receipt = evaluationReceiptOf(
-      row.receiptImageAsset ?? row.purchaseIntent?.receiptImageAsset,
+      pendingRegularizationReceipt(row) ??
+        row.receiptImageAsset ??
+        row.purchaseIntent?.receiptImageAsset,
     );
     const view = toPaymentView(row);
     const kind = row.kind === 'EVALUATION' ? 'evaluation' : 'plan';
     return {
       ...view,
       ...clientNameAndPhoto(row.client),
+      // Follow-up 329: who decided it and, once voided, who voided it.
+      ...decisionNames(row),
+      ...observationFieldsOf(row),
       kind,
       ...evaluationStartsAtOf(row),
       nextPlan: await isNextPlanPayment(
@@ -1456,6 +1485,7 @@ export function createPrismaPaymentCommands(
     createPurchaseIntent,
     attachReceipt,
     listPendingPayments,
+    listDecidedPayments,
     readPaymentReview,
     submitTransfer,
     expirePurchaseIntents,

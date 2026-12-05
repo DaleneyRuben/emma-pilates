@@ -1,5 +1,6 @@
-import { KeyboardAvoidingView, Modal, StyleSheet, View } from "react-native";
+import { Modal, StyleSheet, View } from "react-native";
 
+import { KeyboardSheetFrame, KeyboardSheetScroll } from "../ui/keyboard-sheet";
 import { PhoneField, type PhoneValue } from "../ui/phone-field";
 import { PrimaryButton } from "../ui/primary-button";
 import { InlineError } from "../ui/inline-error";
@@ -39,44 +40,47 @@ export function PhonePromptSheet({
 }) {
   return (
     <Modal animationType="slide" onRequestClose={onLater} transparent visible={visible}>
-      <KeyboardAvoidingView
-        // A Modal on Android does not resize with the keyboard, so the
-        // sheet pads itself above it on both platforms.
-        behavior="padding"
-        style={styles.backdrop}
-      >
+      <KeyboardSheetFrame>
         <View style={styles.sheet} testID="phone-prompt-sheet">
           <SheetGrabber />
-          <SheetLeadDisc icon="phone" testID="phone-prompt-disc" />
-          <SheetTitle>{missing ? "Agrega tu celular" : "Revisa tu celular"}</SheetTitle>
-          <Text variant="cuerpo">
-            {missing ? reason : `El número que tenemos no es un celular válido. ${reason}`}
-          </Text>
-          <PhoneField
-            error={error ?? undefined}
-            onChange={onChange}
-            testID="phone-prompt-field"
-            value={value}
-          />
-          {failed ? (
-            <InlineError field>No pudimos guardar tu celular. Inténtalo de nuevo.</InlineError>
-          ) : null}
-          <PrimaryButton busy={busy} label="Guardar" onPress={onSave} testID="phone-prompt-save" />
-          <TextButton label="Ahora no" onPress={onLater} testID="phone-prompt-later" />
+          <KeyboardSheetScroll contentContainerStyle={styles.content}>
+            <SheetLeadDisc icon="phone" testID="phone-prompt-disc" />
+            <SheetTitle>{missing ? "Agrega tu celular" : "Revisa tu celular"}</SheetTitle>
+            <Text variant="cuerpo">
+              {missing ? reason : `El número que tenemos no es un celular válido. ${reason}`}
+            </Text>
+            <PhoneField
+              error={error ?? undefined}
+              onChange={onChange}
+              testID="phone-prompt-field"
+              value={value}
+            />
+            {failed ? (
+              <InlineError field>No pudimos guardar tu celular. Inténtalo de nuevo.</InlineError>
+            ) : null}
+            <PrimaryButton
+              busy={busy}
+              label="Guardar"
+              onPress={onSave}
+              testID="phone-prompt-save"
+            />
+            <TextButton label="Ahora no" onPress={onLater} testID="phone-prompt-later" />
+          </KeyboardSheetScroll>
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardSheetFrame>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: { backgroundColor: colors.scrim, flex: 1, justifyContent: "flex-end" },
+  content: { gap: spacing.md },
   sheet: {
     alignSelf: "center",
     // White, never 100: small text sits on it (follow-up 285, audit d1).
     backgroundColor: colors.card,
     borderTopLeftRadius: radii.band,
     borderTopRightRadius: radii.band,
+    flexShrink: 1,
     gap: spacing.md,
     maxWidth: 560,
     paddingBottom: spacing.xxl + spacing.xxs,

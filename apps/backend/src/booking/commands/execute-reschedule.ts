@@ -1,3 +1,4 @@
+import { findHeldSubscription } from './held-subscription';
 import type { Prisma } from '../../generated/prisma/client';
 import { BookingState } from '../../generated/prisma/client';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
@@ -63,6 +64,8 @@ export function executeReschedule(
       }),
     findApprovedFreeze: ({ clientId, onDate }) =>
       findApprovedFreeze(transaction, { clientId, onDate }),
+    findHeldSubscription: ({ clientId, onDate }) =>
+      findHeldSubscription(transaction, { clientId, onDate }),
     findNotYetStartedSubscription: ({ clientId, onDate }) =>
       findNotYetStartedSubscription(transaction, { clientId, onDate }),
     weeklyCapBlocksDestination: (input) =>

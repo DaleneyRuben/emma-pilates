@@ -1,3 +1,4 @@
+import { findHeldSubscription } from './held-subscription';
 import type { Prisma } from '../../generated/prisma/client';
 import { WaitlistClosureReason } from '../../generated/prisma/client';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
@@ -67,6 +68,8 @@ export const promoteWaitlistInTransaction = (
         }),
       findApprovedFreeze: ({ clientId, onDate }) =>
         findApprovedFreeze(transaction, { clientId, onDate }),
+      findHeldSubscription: ({ clientId, onDate }) =>
+        findHeldSubscription(transaction, { clientId, onDate }),
       findEligibleSubscription: async ({ clientId, onDate }) => {
         const subscription = await findCoveringSubscription(transaction, {
           clientId,

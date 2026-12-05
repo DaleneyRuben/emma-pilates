@@ -35,7 +35,7 @@ numbered tests.
 | One Evaluación nutricional   | Perfil has one evaluation row; the screen puts the next Evaluation on top with its state (gratis, pago en revisión, pagada, turno liberado) and actions, the turnos below, «Anteriores» at the foot, and reschedules on the same screen (Test 151, FIX-057) | Walkthrough finding 70, the owner's option A (design follow-up 264) |
 | Cash Close                   | Close the day's cash from the Staff app (S25) as the Assistant or the Administrator, and review the history with differences and unclosed days on AW151 (Test 76) | One close a day per Branch and never undone, so use a copy of the fixtures; a sale voided after the close lowers the day's «Ajuste» (Test 89) |
 | Founder membership           | The first 40 Clients get 15 % off from the first Plan except the single class, rounded to the nearest whole boliviano (Test 123 A), a renewal deadline on Mi plan, and a Fundadoras list (Test 88) | The nightly loss needs the worker; a gap of exactly 7 uncovered days keeps the membership |
-| Launch screen                | Cold-start either app on a Release build made locally and see the logo on the blush background until Login is drawn (Test 65) | Native: Expo Go cannot show it, and the store builds carry it only from REL-009's next round |
+| Launch screen                | Cold-start either app on a Release build made locally and see the logo on its rosa halo over crema until Login is drawn (Test 65) | Native: Expo Go cannot show it, and the store builds carry it only from REL-009's next round |
 | Promotion Contacts           | Every active Client is a promotions contact (Clientas lists her; AW35 did until FIX-065) whether or not she agreed, Perfil has no «Recibir promociones» switch, and closing the Account with the box ticked keeps a «Cuenta cerrada» contact (Test 155, FIX-060; Test 60 for app builds before it) | The owner's decision on walkthrough finding 85; the closure part is permanent, so use a copy of the fixtures |
 | Coordinator                  | Sign in as the fixture Coordinator on the admin web (Horario with Nutrición and a class's bookings and waitlist, where she books a Client, Clientes with «Editar perfil» and Congelamientos, Promociones › Carrusel, Referidos and Contactos, Comentarios, Insumos with withdrawals and restocks only, Equipos, Personal where she assigns a Trainer's Branches and reads everyone else, Reglas del estudio read-only, no amount anywhere) and in the Staff app (Client search, «Nuevo cliente» with the invitation card since FIX-040, Bookings, «Cancelar una clase», no sale; client file with WhatsApp, Llamar and Anotar contacto (Test 177); her own «Mis pagos» tab (Test 95)); correct a Client's name and phone as the Administrator too; read the authorization matrix of every endpoint (Test 77) | The counts-only statistics come with STU-003 and «Para contactar» with BKM-013 |
 | Impersonation                | As the Administrator, see and act in the Staff app as a Trainer, Assistant, Nutritionist, or the Coordinator for 30 minutes from Perfil → «Ver la app como…», under the banner with «Salir», and the same through the API with its audit records and refused commands (Test 67) | Nothing is sent to the Staff Member |
@@ -1759,7 +1759,7 @@ and **Preguntas frecuentes**; then **Cerrar sesión** alone on a white card in
 brick red (Test 208) and the footer «Emma Pilates Studio · versión …» /
 «Política de privacidad».
 Log in as `paola.mendoza@example.com` to see «Administradora · Todas las
-sucursales», «Tus datos se editan en la web de administración.» and
+sucursales», no note beside **Cambiar foto** (item 8), and
 **Ver la app como…** first under «Administración». The staff inbox draws the same
 bare empty state as the Client's (quiet bell, Lora title) with the line "Te
 avisaremos aquí cuando haya algo que necesite tu atención." and **Volver a
@@ -2403,16 +2403,38 @@ In the Client app as `lucia@example.com`:
 
 0. **The promotions.** With the two Promotions of Test 33 published
    (the fixtures ship none), **Inicio** shows the carousel under the
-   greeting, with no section label and the headline in Lora 20 (FIX-082): one card per published Promotion in the admin web's order, the
-   image at 16:9 (the portrait one is centre-cropped), the headline, and the
-   description; swipe sideways to page one card at a time and watch the dots
-   under the cards follow ("Promoción 1 de 2" for VoiceOver). A card does
-   nothing when tapped. While the list loads, a beige placeholder card holds
-   the space; with nothing published, or when the API cannot be reached, the
+   greeting, with no section label (follow-up 319, `C02p`): one compact card
+   per published Promotion in the admin web's order, as wide as the plan card
+   under it, with the 72 pt thumbnail, «Promoción · 1 de 2», the headline in
+   Lora 18 and the description. Nothing peeks on the right. Swipe sideways to
+   page one card at a time and watch the dots under the strip follow (the
+   current one is a longer dark pill; VoiceOver reads the count from the card
+   and skips the dots). The pink disc in each card's top-right corner pulses
+   twice when Inicio opens, then stays still; with **Reducir movimiento** on
+   it never moves. With a single Promotion the eyebrow reads «Promoción» alone
+   and there are no dots.
+   **Tap a card** (`C02v`): its image opens over a near-black screen at full
+   width, with the headline and description under it, «2 de 2» top-left and
+   the round **Cerrar** × top-right. Swipe sideways to the other Promotion,
+   swipe down (or tap ×, or Android's back) to close. **Pinch** or
+   **double-tap** the image to zoom (`C02v2`): the copy hides, one finger pans
+   the enlarged image, which stays under «2 de 2» and **Cerrar** and never
+   covers them, swiping sideways is off, and a double tap returns to the
+   whole image. While the list loads, a beige placeholder card holds the
+   space; with nothing published, or when the API cannot be reached, the
    section disappears and the rest of Inicio stays. Unpublish both in the
    admin web (Test 33, **Dejar de publicar**) and pull Inicio down to
-   refresh: the section is gone. On an iPad the card stops at 720 pt and the
-   next one peeks on the right.
+   refresh: the section is gone. On a tablet (follow-up 320) the card spans
+   the row it sits in: on the Android tablet in portrait it is as wide as the
+   plan card (`02Tp`); on the iPad, with a next class, the strip spans the
+   whole width between the two pairs (`02Tp2`). The next card stays hidden in
+   the side margin at every size. Turn the iPad to landscape and tap a card
+   (`02Tv`): the image fits the screen's height, centred, with the headline
+   and description under it, lined up with its left edge. Rotate with the
+   viewer open on «2 de 2»: it stays on that promotion, whole and centred, in
+   both orientations, and back on Inicio the strip still shows that card. With
+   VoiceOver or TalkBack on, the open promotion is one adjustable element:
+   swipe up or down to step between promotions.
 1. **Inicio** shows the solid **Reservar una clase** button under the
    carousel and the shortcuts under «Accesos rápidos» (`C02`, FIX-082): two
    Lino tiles with a plain grey icon,
@@ -5909,10 +5931,12 @@ with a message or a URL.
 ## Test 65: the launch screen on a cold start (MOB-068)
 
 From the tap on the icon until the first screen is ready, both apps show the
-Emma logo centred on the icons' blush background `#F3E9E7` (design follow-up
-106): 240 pt wide on iOS (phone and iPad alike), 160 dp on Android, where
-Android 12 and newer draw it inside the system's icon circle (invisible on
-the same background). Nothing else is on it, and it fades out over 300 ms
+Emma logo on a soft rosa 100 `#F9E7DF` halo, centred on the crema background
+`#FEF6F2` (design follow-up 321, which replaces 106 and 287 §3). The halo
+fades to nothing with no hard circle edge: 300 pt wide on iOS (phone and iPad
+alike), 192 dp on Android, where Android 12 and newer mask it to the system's
+icon circle (the halo has faded out before that edge, and no icon background
+circle shows). Nothing else is on it, and it fades out over 300 ms
 once Login or the saved session's first screen has drawn; the breathing logo
 of Test 54 then takes over inside that screen's content area when it loads
 data. The screen is native: Expo Go cannot show it, and a store build only
@@ -5928,6 +5952,10 @@ Test 45 show the splash too, before the development launcher):
   (CocoaPods and Xcode, about ten minutes the first time). It installs and
   opens the app on the iPhone 16 Pro; install the same `.app` on the iPad
   Pro 11 with `xcrun simctl install 57B2FBC4-2D73-4063-B00D-5D882C233AA2 ios/build/Build/Products/Release-iphonesimulator/<EmmaPilates or EmmaPilatesStaff>.app`.
+  If you build with `xcodebuild` directly, sign ad hoc with
+  `CODE_SIGN_IDENTITY=-`, never `CODE_SIGNING_ALLOWED=NO`: an unsigned app
+  shows black for 1–2 s before this screen and has no keychain entitlement,
+  so signing in fails (SecureStore).
 - Android, from the app folder, with
   `JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"`:
   `npx expo prebuild --clean -p android --no-install`, then in `android/`
@@ -5941,10 +5969,14 @@ Then, on each device and for each app:
 1. Quit the app if it is open (`xcrun simctl terminate <udid> com.emmapilates.client`
    or `adb shell am force-stop com.emmapilates.client`) and open it again
    from the home screen or the launcher (`xcrun simctl launch <udid> <id>`,
-   `adb shell monkey -p <id> 1`). Expected: at once, the blush screen with
-   the logo and nothing else; a screenshot in the first second catches it.
-   On Android 12+ the logo is smaller than on iOS and sits in the system's
-   circle; no white screen appears before it.
+   `adb shell monkey -p <id> 1`). Expected: at once, the crema screen with
+   the logo on its rosa halo and nothing else; a screenshot in the first
+   second catches it. No grey or white ground, no white glow, no grey ring,
+   and no square or circle edge around the halo. On Android 12+ the halo is smaller than on
+   iOS and no white screen appears before it. A splash that is still rosa or
+   white comes from stale native folders: rebuild after
+   `npx expo prebuild --clean` (the `android/` and `ios/` folders are
+   gitignored prebuild output).
 2. Expected: the logo fades out as the Login screen (or the saved session's
    first screen) appears under it; no white gap between the two. Since
    MOB-069 a credential restore that fails (a keychain the build cannot
@@ -7522,8 +7554,7 @@ referrer when a Referral named one.
    While an Administrator sees the app as someone (Test 67) the send answers
    «Mientras ves la app como otra persona no puedes enviar comentarios.»
 5. Each Administrator except the sender gets the inbox entry «Comentario
-   nuevo» («Llegó un problema desde la app de clientas. Revísalo en la web de
-   administración.») and, on a development build, its push.
+   nuevo» («Llegó un problema desde la app de clientas.», item 8) and, on a development build, its push.
 
 The Maestro journeys `send-feedback.yaml` in both apps' `.maestro` run steps
 1–4 (Test 19).
@@ -8748,7 +8779,7 @@ A. **One tab bar per role.** The bar is Lino; the current tab is Rosa
    Perfil) still opens the strip and the person's own tabs.
 B. **Perfil (S23).** The photo or initials with **Cambiar foto** (Test 135
    A), name, email and «Tu nombre y tu correo los actualiza administración.»
-   («Tus datos se editan en la web de administración.» for Paola);
+   (no note for Paola, item 8);
    the Role and Branches under the name; the groups of Test 209 («Tus
    pagos» or Paola's «Administración», «Ajustes», «Ayuda»), then the brick-red
    **Cerrar sesión** card, which opens «¿Cerrar sesión?» (Test 208), and the
@@ -9248,10 +9279,10 @@ included, is checked with Google's libphonenumber. No migration.
 Use a copy of `pilates_golden`.
 
 A. **Registration (C01b).** In the Client app tap **Regístrate**. «Celular»
-   sits after the email with **🇧🇴 +591**, the placeholder «8 dígitos» and
-   «Te escribimos por WhatsApp si hace falta.» under it. **Crear cuenta** with
-   it empty shows «Escribe tu celular. Lo necesitamos para escribirte por
-   WhatsApp.»; `5123456` shows «Ese número no parece un celular de
+   sits after the email with **🇧🇴 +591** and the placeholder «8 dígitos»,
+   with no helper line under it (follow-up 322: no «Te escribimos por
+   WhatsApp si hace falta.»). **Crear cuenta** with
+   it empty shows «Escribe tu número» (board `C01b2`); `5123456` shows «Ese número no parece un celular de
    Bolivia.»; nothing is sent. `7123 4567` registers, and after the
    email link **Perfil** shows `🇧🇴 +591 71234567`.
 B. **The country list.** Tap **🇧🇴 +591**. On the iPhone and iPad a sheet
@@ -12659,9 +12690,8 @@ F. **Staff Perfil (E-F01, E-F02, E-F03).** Sign in as each role. The
    identity is a deep-rose card: the white avatar with the initials or the
    photo, the name in serif, the email and the phone, **Cambiar foto** as an
    underlined white link (**Quitar foto** beside it once she has a photo)
-   and the note («Tus datos se editan en la web de administración.» for an
-   Administrator, «Tu nombre y tu correo los actualiza administración.» for
-   the others). Below, serif titles outside white cards: «Tu cuenta» (Rol,
+   and, for everyone but an Administrator, the note «Tu nombre y tu correo
+   los actualiza administración.» (item 8: no note for an Administrator). Below, serif titles outside white cards: «Tu cuenta» (Rol,
    Sucursal or Sucursales), «Ajustes» and «Ayuda y legal». Every row has its
    icon on a round pale disc.
 G. **Staff rows per role (E-F03, E-F23 scrolled).** Administrator's Ajustes:
@@ -13561,3 +13591,312 @@ F. **Tablets.** Mi disponibilidad, Liquidación (one concept per day) and Pagar
 G. **Viewers.** The enlarged QR and receipt stand on rosa 50 in a white card
    with an outline «Cerrar»; the full-screen PDF has a white button on the dark
    ground.
+
+## Test 224: sheets with fields stay above the keyboard (item 4, 2026-12-04)
+
+Every bottom sheet with a field now rises with the keyboard and drops back when
+it hides, on iOS and Android. A sheet that no longer fits scrolls, and the
+field that has the focus scrolls into view with room around it. The shared
+pieces are `KeyboardSheetFrame` and `KeyboardSheetScroll` in mobile-core; every
+`ConfirmationSheet` uses them. JavaScript only. On the iOS Simulator turn the
+hardware keyboard off (**I/O › Keyboard › Connect Hardware Keyboard**, or
+⇧⌘K) so the software keyboard shows. Check on the iPhone 16 Pro, the iPad Pro
+11 and the Android emulator.
+
+1. **Datos de facturación (client).** Planes › a plan › «Pago por
+   transferencia» › the invoice data row. Tap **NIT o CI**. Expected: the
+   sheet rises with the keyboard, and the field shows above it with room
+   under it. The return key reads «Siguiente» (Android: an arrow) and moves
+   to **Nombre o razón social**, which scrolls into view too. Its return key
+   reads «OK»/«Listo» and closes the keyboard. While the keyboard is up, the
+   sheet scrolls to «Guardar para próximos pagos» and «Usar en este pago»,
+   and a tap on the button acts at once. When the keyboard hides, the sheet
+   goes back down. The same sheet opens from Perfil › Mis facturas ›
+   **Editar**.
+2. **Agrega tu celular (client).** For a Client without a valid phone, the
+   phone prompt rises with the keyboard; **Guardar** and «Ahora no» can be
+   reached.
+3. **Editar tu código (client, staff).** Perfil › your referral code ›
+   **Editar**: the field and «Guardar código» stay above the keyboard; the
+   return key closes it.
+4. **Elige el país.** From «Crea tu cuenta» or Editar perfil, tap the
+   **🇧🇴 +591** prefix and the search. The list ends above the keyboard, so
+   its last rows can be scrolled to; the return key reads «Buscar» and closes
+   the keyboard.
+5. **Monto (staff, administrator).** Sueldos › a payout › change the amount:
+   the amount sheet rises with the keypad, and «Usar este monto» can be
+   reached (Android: the keypad's ✓ closes it).
+6. **¿Qué problema tiene? (staff, administrator).** Sueldos › a payout's QR ›
+   «Avisar un problema»: «Problema» and «Avisar a …» stay above the keyboard.
+7. **Buscar clienta (staff).** On Hoy and Buscar clienta the search's return
+   key reads «Buscar» and closes the keyboard, so the last results can be
+   reached. That list is on the screen, not in a sheet; nothing else changed
+   there.
+8. Every other sheet (cancel a booking, ¿Cerrar sesión?, Cerrar caja, …)
+   looks as before: content up to the screen's height shows whole, and taller
+   content scrolls inside the sheet below the status bar.
+
+## Test 225: sharp pilates drawings (item 5, follow-up 323, 2026-12-04)
+
+The pilates drawings are redrawn from the owner's originals. Plank has no
+original, so it was traced into a vector from today's file. Each keeps its
+crop, colour, stroke weight and place; only the sharpness changes. Images only
+(JavaScript assets), so an OTA carries them. Check on the iPhone 16 Pro, the
+iPad Pro 11 and the Android emulator, next to a build from `main` if you want
+the before.
+
+1. **«Aún no tienes reservas» (client).** Reservas with no booking: the side
+   stretch in the white disc has crisp lines, with the same framing as before
+   (the arm reaches the top, the reformer's post at the bottom left).
+2. **The main class card (client Inicio, staff Hoy and Agenda).** The white
+   figure (cobra for Mat, reformer for Reformer, plank for Cadillac, the side
+   stretch for any other type) sits in the same place and size, with crisp
+   edges.
+3. **Thumbnails.** Reservar and the class lists: the 48 pt discs show each
+   class's figure with the same heavy stroke, sharper.
+4. **Plank (client).** «Pago por transferencia»'s amount card, the
+   subscription card and Agendar evaluación show the white plank. The springs
+   and the hands read clearly, and nothing is missing.
+5. **Decorations.** The rama branch at the top right of Inicio's ground
+   (phone and, larger, tablet) and the hojas leaves keep their colour, and
+   their edges are less soft.
+6. Nothing moved: compare a few screens with the boards in `design/`.
+
+## Test 226: the side stretch, rama and hojas as vectors (item 5b, follow-up 324, 2026-12-04)
+
+In the empty states and the thumbnails, the side stretch now shows the whole
+drawing (the figure and the full reformer), cleaned from the owner's vector
+trace. Rama and hojas are drawn from
+centreline vectors. Images and two sizes in JavaScript, so an OTA carries them.
+Check on the iPhone 16 Pro, the iPad Pro 11 and the Android emulator.
+
+1. **«Aún no tienes reservas» and the other empty states (client and staff).**
+   The side stretch in the disc shows the whole figure and the whole reformer,
+   legs included. No line touches or crosses the disc's edge; the drawing sits
+   a little above the middle. Lines are crisp, with no stray specks at the
+   face or the hand.
+2. **Thumbnails.** A class whose type is not Mat, Reformer or Cadillac shows
+   the whole side stretch inside its 48 pt disc, as heavy as the cobra
+   thumbnail, with nothing cut off.
+3. **The main class card.** For such a class the white side stretch is crisp.
+   It is not shown whole here: as board C04 places it, it runs 12 pt past the
+   card's right edge, so the end of the reformer is cut there, as intended.
+4. **Decorations.** The rama branch (Inicio's ground, phone and tablet) and the
+   hojas leaves are clean single lines, in their place, size and colour.
+5. Cobra, reformer and plank are unchanged from Test 225.
+
+## Test 227: booking another class after a booking (item 6, 2026-12-04)
+
+The owner found, on the iPad, that «Reservar otra clase» reopened the class
+just booked, still offering «Reservar esta clase». JavaScript only. Check on
+the iPhone 16 Pro, the iPad Pro 11 (portrait and landscape) and the Android
+emulator, signed in as a Client with classes left.
+
+1. Reservar, open a class, **Reservar esta clase**. Mis reservas shows
+   «Reserva confirmada» and the class.
+2. **Reservar otra clase** (or «Reservar una clase» on an empty Mis reservas,
+   and the same buttons on Inicio) opens Reservar on its class list, never on
+   a class detail.
+3. Open the class you just booked: it reads «Ya reservaste esta clase» with
+   **Cancelar reserva**, one seat fewer and the week's count updated, at
+   once, with no «Reservar esta clase».
+
+## Test 228: images hold their place while they load (item 7, follow-up 325, 2026-12-04)
+
+A remote image now keeps its final box from the first frame, with a rosa 100
+skeleton and a soft light sweeping across it, then fades in. JavaScript only.
+Slow the network so the wait shows: Network Link Conditioner («3G» or «Very
+Bad Network») on the Mac for the Simulators, and on the Android emulator
+Extended controls › Cellular › Network type «EDGE» or «GPRS».
+
+1. **Client, «Factura» with a photo** (Perfil › Mis facturas › an invoice
+   uploaded as a photo): the preview card shows a 150 × 200 rosa 100 box with
+   a light sweeping across it (`C17c10`), never a thin strip. The photo fades
+   in in its place and nothing under it moves.
+2. **Staff, «Revisar pago»** (Administrator, Pagos pendientes › a transfer):
+   the Comprobante card shows a 320 pt crema box with the skeleton
+   (`E-D04d`). «Confirmar pago» stays disabled until the receipt is in. The
+   receipt fades in whole inside the same box (`E-D04`), and nothing moves.
+   Tapping it still opens it full screen.
+3. **Reduce Motion** (iOS Settings › Accessibility › Motion, Android
+   «Remove animations»): the skeleton is still, with no light, and the image
+   appears with no fade.
+4. **Failure**: turn the network off before opening either screen. The box
+   gives way to the alert with «Reintentar». With the network back on,
+   «Reintentar» shows the skeleton again, then the image.
+5. On the iPad, the same in the invoice panel (17Tc) and the review panel
+   (E-D04T).
+
+## Test 229: no-shows in the client's Historial (item 11, follow-up 327, 2026-12-04)
+
+A no-show also uses a class of her plan, so Historial now lists the classes she
+missed, each marked. The API needs a restart (new `includeAbsences` query on
+`GET /bookings/history`); the app change is JavaScript only. Check on the
+iPhone 16 Pro, the iPad Pro 11 and the Android emulator.
+
+Seed a no-show first: as a Trainer (or the Administrator), open a past class
+the test Client booked and mark her absent in the attendance flow. Mark another
+of her past classes as attended, so both kinds show.
+
+1. **Mis reservas › Historial (phone, `C05d6`).** The missed class sits in its
+   date order inside its month. Its disc is faded and grey, and an outline
+   label «No asististe» sits on its right. The month reads «N clases · 1
+   falta». The hero «Has asistido a N clases desde …» counts attended classes
+   only. Under the hero: «Las faltas también descuentan una clase de tu
+   plan.»
+2. **A month with only no-shows (`C05d7`).** Its title reads «1 falta» (or
+   «2 faltas»), never «0 clases».
+3. **No no-shows.** With a Client who never missed a class, Historial looks
+   as before: no note, no labels, «N clases» per month.
+4. **VoiceOver / TalkBack.** The missed row ends with «no asististe».
+5. **iPad (05T and 07T).** In Mis reservas, the Historial column marks the
+   missed class with «No asististe» and its faded disc in place of
+   «Asististe». «Ver todo el historial» shows the missed class as a card with
+   the label, the month strip's «N clases · 1 falta» and the note (`07T`).
+6. **Staff.** The assistant's client history (`E-R10`) still lists attended
+   classes only.
+
+## Test 230: warmer Congelar plan copy and today on the calendar (item 12, follow-up 328, 2026-12-04)
+
+JavaScript only. Check on the iPhone 16 Pro, the iPad Pro 11 and the Android
+tablet emulator, in portrait and landscape, signed in as a Client with an
+active plan that can be frozen.
+
+1. **Mi plan › Congelar plan (`C12i`, `12Ti`).** The empty Motivo field reads
+   «Cuéntanos un poquito qué pasa». The note under it reads «Tranquila: si
+   tienes clases reservadas esos días, las cancelamos por ti y vuelven a tu
+   plan.», with its glyph, in its place.
+2. **Today picked on the calendar** (the owner saw it on the Android tablet):
+   tap today as the first day, then a later day. Today's filled rosa circle
+   shows its number in white, with no ring around it. The end of the range
+   shows its white number as before.
+3. Tap today alone (a single day): its number is white too. Clear the
+   selection: today goes back to its rosa ring and rosa number.
+
+## Test 231: Pagos · Revisados and who decided each receipt (item 13, follow-up 329, 2026-12-04)
+
+Needs the backend from this branch (new `GET /api/v1/administrator/payments/decided`);
+the app part is JavaScript only. Check on the iPhone 16 Pro, the Android phone
+emulator, the iPad Pro 11 and the Android tablet emulator, in portrait and
+landscape, signed in as the Administrator (Paola). First approve one pending
+transfer and reject another, from two different Administrator accounts if you
+can, so «Revisados» has both kinds and two names.
+
+1. **Hoy › «Por confirmar» (`E-D01`).** Opens a screen titled «Pagos». Under
+   the hero sits the selector «Por revisar | Revisados» on «Por revisar»; the
+   list under it is unchanged («Por revisar · N pagos»).
+2. **Revisados (`E-D02b`).** Tap «Revisados». The payments are grouped by
+   day, «Hoy», «Ayer», then «mié 2 dic», each with «N pagos». An approved row
+   has a filled rosa disc with initials and «✓ Aprobado por Paola · 10:15».
+   A rejected row has a white disc with a rosa 400 ring, «✕ Rechazado por …»
+   and its amount struck through. Newest decision first.
+3. **A voided sale.** Void a confirmed transfer from the admin web (Pagos ›
+   Anular). It stays in Revisados with the outlined disc, the struck amount
+   and «Anulado por … · hora» (or the day, if voided on another day).
+4. **Ver más.** With more than 30 decided transfers, «Ver más» under the
+   last day loads the next ones and disappears at the end.
+5. **The review (`E-D06`, `E-D06a`, `E-D06b`).** Tap a row. Under «Enviado el
+   …» a row with the decider's initials reads «Aprobado por Paola Mendoza»
+   (or «Rechazado por …») with the date and time. A voided sale adds
+   «Anulado por …». No Confirmar or Rechazar buttons. The back button reads
+   «Pagos».
+6. **Nothing waiting (`E-D01a`, `E-D02`, `E-D02c`).** With no pending
+   transfer, the «Todo al día» card on Hoy shows a chevron and opens Pagos:
+   «Todo al día», then the selector. On a fresh database with nothing decided,
+   Revisados shows «Todavía no hay pagos revisados.»
+7. **Tablet (`E-D02bT`).** On «Revisados» the first decided payment's review
+   stands beside the list, its row filled rosa with white words; tapping
+   another row swaps the panel.
+8. **Narrow rows and the largest text size.** At the default size the decision
+   line shows its time: where the row is too narrow (a phone, the iPad's list
+   pane) «· 10:15» moves to a second line rather than being cut. With the
+   largest text it ends in «…» after two lines; the day titles and counts stay
+   on one line.
+9. **Scoping.** An Assistant cannot open Pagos (no change); the endpoint
+   answers 403 for a non-Administrator.
+
+## Test 232: Mi plan's date on one line, on the boards too (item 10, follow-up 330, 2026-12-04)
+
+Design only: no app or backend change. Open the client boards `C12`, `C12c`
+to `C12r` and the tablet board `12T`.
+
+1. **The ring row.** In each board's Mi plan hero, «Vence el …» sits on one
+   line next to the ring, as the app shows it since item 10.
+2. **The plank.** The count stays clear of the plank illustration on the
+   hero's right; nothing overlaps it.
+3. **Unchanged.** Every other part of those boards reads as before.
+
+## Test 233: Observar pago, the Plan on hold, and a voided sale (item 14, follow-up 331, 2026-12-04)
+
+Needs the backend from this branch with its migration
+(`20261204120000_payment_observations`) applied, then a native-free reload of
+both apps (JavaScript only). Check on the iPhone 16 Pro, the Android phone
+emulator, the iPad Pro 11 and the Android tablet emulator. Use one Client with
+a confirmed Plan **transfer** (buy a plan by transfer and approve it as Paola)
+and a class booked for later in the week, and a second Client for the void.
+
+1. **Observar pago (`E-D06c`).** As Paola, open the confirmed transfer from
+   Pagos › Revisados. Under the receipt sits the outlined «Observar pago» and
+   the line «Si el dinero no llegó, el plan queda en pausa hasta que la
+   clienta lo regularice.» A cash sale, an evaluation and a rejected or voided
+   sale show no button.
+2. **The reason (`E-D06d`).** Tap it. The sheet «Observar pago» says
+   «{Nombre} verá el motivo y su plan quedará en pausa…», then «Motivo» with
+   the example «Ej.: El banco no muestra la transferencia.» and «La clienta lo
+   verá tal cual. Máximo 300 caracteres.» «Observar pago» stays disabled until
+   something is typed; more than 300 characters cannot be typed. Confirm:
+   you stay on the review, with the toast «Pago observado», the pill «En
+   pausa», «Observado por …» and no «Observar pago»; closing the toast keeps
+   the review, and back returns to Revisados (not Hoy).
+3. **Revisados (`E-D02d`).** The row reads «⏸ Observado por Paola · hh:mm»
+   with an outlined disc and a «En pausa» tag under the amount (white with a
+   rosa 200 rule: the boards fill it rosa 100; small text never sits on
+   rosa 100). Opening it: the pill reads «En pausa», a row «Observado por
+   Paola Mendoza» and a «Motivo» row with the reason; no «Observar pago».
+4. **Her notice (`C19j`).** On the Client's phone: a push and a notification
+   «Revisa tu pago», «No pudimos confirmar tu pago del plan … Tu plan queda en
+   pausa hasta que lo regularices.» with «Regularizar mi pago».
+5. **Inicio (`C02n`).** The hero «Tu plan está en pausa», the plan, «No
+   pudimos confirmar tu pago: El banco no muestra…» (the reason keeps the
+   case Paola typed, so an acronym stays intact), «Regularízalo para volver
+   a reservar. Tus clases reservadas siguen en pie.», the amount and
+   «Regularizar mi pago». «Reservar una clase» says «Tu pago no se confirmó».
+6. **Mi plan (`C12s`).** «En pausa» pill, the end date unchanged, the card
+   «No pudimos confirmar tu pago» with the reason as written and «Regularizar
+   mi pago». No «Congelar plan» and no «Renovar» while on hold. Perfil's
+   plan card shows the soft «En pausa» label, never «Activo».
+7. **Booking is refused (`C04p`).** Open another class: the footer says «Tu
+   plan está en pausa: regulariza tu pago para reservar.» with «Regularizar mi
+   pago»; no Reservar, no waitlist. The class booked before stays in Mis
+   reservas and can still be cancelled. Rescheduling it is refused. Buying a
+   new plan from Planes is still possible.
+8. **Regulariza tu pago (`C10r`).** «Monto exacto a transferir» with the same
+   amount, «Plan … · el mismo monto de tu compra», the studio QR, the receipt
+   upload and «Enviar comprobante». Send a receipt: back to Inicio, now «Tu
+   pago está en revisión» (`C02n2`) with «Te avisamos apenas el estudio lo
+   confirme. Hasta entonces tu plan sigue en pausa.»; booking is still
+   refused.
+9. **Por revisar (`E-D02e`).** As Paola, the payment is back in Por revisar
+   with a «Regularización» tag; Hoy's count includes it. The review shows the
+   new receipt with «Confirmar pago» and «Rechazar».
+10. **Reject, then approve.** Reject with a reason: the Client gets
+    «Comprobante rechazado» with the reason and «Regularizar mi pago», Inicio
+    is back to `C02n`, and she can send another receipt. Approve the next one:
+    she gets «Pago confirmado … Ya puedes volver a reservar.» with «Ver mi
+    plan», Inicio and Mi plan are back to normal and she can book again. In
+    Revisados the row reads «Aprobado por …» again, with no tag.
+11. **A voided sale (`C19k`, `C12t`, `E-D02d`, `E-D06e`).** Void the second
+    Client's confirmed sale from the admin web. She gets «Anulamos tu compra»,
+    «Anulamos la compra de tu … y cancelamos tus reservas desde hoy. Si tienes
+    dudas, consúltanos en recepción.» with «Ver mi plan» (no reason, no
+    WhatsApp). Mi plan and Perfil's plan card show «Anulada» and «Compra
+    anulada el …». In
+    Revisados the row reads «Aprobado por Paola · anulado por …» with the
+    amount struck and an «Anulada» tag; its review is titled «Pago anulado»
+    with Aprobado por, Anulado por and «Motivo» (the void's reason). Voiding a
+    sale on hold ends the hold too.
+12. **Account closure.** While a regularization receipt waits, the Client
+    cannot close her account («closure_payment_pending»).
+13. **A wrapped decision line (item 13 nit).** In Revisados at a large text
+    size, where «Rechazado por …» wraps to two lines, the ✓ or ✕ sits beside
+    the first line, not between the two.

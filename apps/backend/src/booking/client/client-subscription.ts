@@ -86,6 +86,19 @@ export type ClientFreezeSummary = {
   endsOn: string;
 };
 
+/**
+ * Booking ADR-0015 (follow-up 331): an Observation holds her Plan until she
+ * sends a new receipt and it is approved.
+ */
+export type ClientPause = {
+  paymentId: string;
+  reason: string;
+  observedAt: string;
+  amountDueCentavos: number;
+  regularization: 'awaiting_receipt' | 'in_review' | 'rejected';
+  rejectionReason?: string;
+};
+
 export type ClientSubscriptionView = {
   status: ClientSubscriptionStatus;
   subscription: ClientSubscriptionSummary | null;
@@ -102,6 +115,10 @@ export type ClientSubscriptionView = {
   queuedPlanStartsOn?: string;
   /** With no Plan: her friend's code gave her no free class (n.º 22, C02j). */
   inactiveInvite?: { hostFirstName: string };
+  /** Follow-up 331: an Observation holds the current Plan. */
+  pause?: ClientPause;
+  /** Follow-up 331: the expired Plan's sale was voided on this date. */
+  voidedOn?: string;
 };
 
 type LoadClientSubscriptionDependencies = {
@@ -126,6 +143,8 @@ type LoadClientSubscriptionDependencies = {
   readInactiveInvite?(
     clientId: string,
   ): Promise<{ hostFirstName: string } | null>;
+  readPause?(subscriptionId: string): Promise<ClientPause | null>;
+  readVoidedOn?(subscriptionId: string): Promise<string | null>;
 };
 
 // The renewal reminder is sent 3 days before the paid-through date.
@@ -153,6 +172,8 @@ type SubscriptionLookup = {
   readInactiveInvite?(
     clientId: string,
   ): Promise<{ hostFirstName: string } | null>;
+  readPause?(subscriptionId: string): Promise<ClientPause | null>;
+  readVoidedOn?(subscriptionId: string): Promise<string | null>;
 };
 
 const renewalDeadline = async (
@@ -186,6 +207,7 @@ export const describeSubscription = async (
       dependencies.today,
     );
     const freeze = (await dependencies.readFreeze?.(active.id)) ?? null;
+    const pause = (await dependencies.readPause?.(active.id)) ?? null;
     const durationDays =
       (await dependencies.readPlanDurationDays?.(active.id)) ?? 0;
     const renewalStartsOn =
@@ -205,13 +227,16 @@ export const describeSubscription = async (
       freeze,
       // booking ADR-0010: a refused or withdrawn Freeze does not count; she
       // may ask again.
+      // Booking ADR-0015: no Freeze while an Observation holds the Plan.
       canRequestFreeze:
+        pause === null &&
         durationDays >= 90 &&
         (freeze === null ||
           freeze.state === 'refused' ||
           freeze.state === 'withdrawn'),
       ...(renewalStartsOn === null ? {} : { renewalStartsOn }),
       ...(queuedPlanStartsOn === null ? {} : { queuedPlanStartsOn }),
+      ...(pause === null ? {} : { pause }),
     };
   }
 
@@ -220,6 +245,10 @@ export const describeSubscription = async (
     latest === null
       ? ((await dependencies.readInactiveInvite?.(clientId)) ?? null)
       : null;
+  const voidedOn =
+    latest === null
+      ? null
+      : ((await dependencies.readVoidedOn?.(latest.id)) ?? null);
 
   return latest === null
     ? {
@@ -238,6 +267,7 @@ export const describeSubscription = async (
         founderRenewalDeadline: null,
         freeze: null,
         canRequestFreeze: false,
+        ...(voidedOn === null ? {} : { voidedOn }),
       };
 };
 

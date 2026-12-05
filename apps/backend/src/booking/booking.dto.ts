@@ -50,6 +50,13 @@ export class ClassHistoryEntryDto {
 
   @ApiProperty({ format: 'date-time' })
   endsAt!: Date;
+
+  @ApiProperty({
+    enum: ['attended', 'absent'],
+    description:
+      'Item 11: whether she came; absent only when the app asked for includeAbsences',
+  })
+  outcome!: 'attended' | 'absent';
 }
 
 export class RescheduleBookingDto {

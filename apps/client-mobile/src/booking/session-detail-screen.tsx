@@ -1,8 +1,6 @@
 import {
-  createBooking,
   getGetCurrentClientSubscriptionQueryKey,
   getListUpcomingBookingsQueryKey,
-  joinSessionWaitlist,
   useGetCurrentClientSubscription,
   useGetSession,
 } from "@pilates/api-contracts";
@@ -18,15 +16,12 @@ import {
   spacing,
   surfaces,
   Text,
-  usePushNotifications,
   useStudioRules,
   useWideScreen,
 } from "@pilates/mobile-core";
 import { weekNoticeLine } from "./browse-week-notice";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
-import { randomUUID } from "expo-crypto";
-import { useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
 import { useBackLabel } from "../ui/back-label";
@@ -38,10 +33,12 @@ import { BookingOffFooter, bookingOffReason } from "./booking-off-footer";
 import { FooterNotice } from "./footer-notice";
 import { FrozenBookingFooter } from "./frozen-booking-footer";
 import { OwnBookingFooter } from "./own-booking-footer";
-import { problemMessage, usesLine } from "./session-detail-copy";
+import { PausedBookingFooter } from "./paused-booking-footer";
+import { usesLine } from "./session-detail-copy";
 import { SessionFacts } from "./session-facts";
 import { SessionHero } from "./session-hero";
 import { useInSessionPanel } from "./session-panel-context";
+import { type DetailNavigation, useSessionActions } from "./use-session-actions";
 import { WeeklyCapFooter, weeklyCapReached } from "./weekly-cap-footer";
 
 export type ConfirmedBooking = {
@@ -55,21 +52,9 @@ export type ConfirmedBooking = {
   rescheduled?: boolean;
 };
 
-type DetailNavigation = {
-  goBack: () => void;
-  navigate: {
-    (screen: "Plans" | "PaymentStatus"): void;
-    (
-      screen: "Bookings",
-      params: { screen: "MyBookings"; params?: { confirmed: ConfirmedBooking } },
-    ): void;
-  };
-};
-
 export function SessionDetailScreen({ route }: { route: { params: { sessionId: string } } }) {
   const navigation = useNavigation<DetailNavigation>();
   const fetcher = useClientFetcher();
-  const { offerPermission: offerPushPermission } = usePushNotifications();
   const queryClient = useQueryClient();
   const session = useGetSession(route.params.sessionId, {
     fetcher,
@@ -79,10 +64,10 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
   const subscription = useGetCurrentClientSubscription({ fetcher });
   const { pending: paymentPending, standing } = usePaymentStanding(fetcher);
   const resendReceipt = useResendReceipt();
-  const [submitting, setSubmitting] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  const [forcedFull, setForcedFull] = useState(false);
-  const [waitlisted, setWaitlisted] = useState(false);
+  const { book, forcedFull, joinWaitlist, message, submitting, waitlisted } = useSessionActions(
+    navigation,
+    session.refetch,
+  );
   // 03T: beside Reservar's list the class has no header of its own, and the
   // panel keeps its own 24 pt padding and footer.
   const inPanel = useInSessionPanel();
@@ -168,6 +153,9 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
     view?.freeze?.state === "approved" &&
     classDay >= view.freeze.startsOn &&
     classDay <= view.freeze.endsOn;
+  // Follow-up 331 (C6): the server refuses a Booking or a waitlist entry
+  // while an observed payment holds the Plan.
+  const pause = hasPlan ? view.pause : undefined;
   // C04r: the week's classes used, with no extra class to spend.
   const capReached =
     hasAllowance &&
@@ -177,103 +165,10 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
   // At 0 the week is either used (C04r says so) or an extra class books it
   // (test session: «Te quedan 0» beside an active button), so 0 says nothing.
   const classesLeftLine =
-    frozenOnClassDay || capReached || detail.classesLeftThisWeek === 0
+    frozenOnClassDay || pause !== undefined || capReached || detail.classesLeftThisWeek === 0
       ? null
       : // E5: a class in another week says «Esa semana…», as Reservar does.
         weekNoticeLine(detail.classesLeftThisWeek, classDay, boliviaCivilDate(new Date()));
-
-  const book = async () => {
-    setSubmitting(true);
-    setMessage(null);
-    try {
-      const response = await createBooking(
-        detail.id,
-        {},
-        {
-          headers: {
-            "Content-Type": "application/json",
-            "idempotency-key": randomUUID(),
-          },
-        },
-        fetcher,
-      );
-
-      if (response.status === 201) {
-        await queryClient.invalidateQueries({
-          queryKey: getGetCurrentClientSubscriptionQueryKey(),
-        });
-        offerPushPermission();
-        navigation.navigate("Bookings", {
-          screen: "MyBookings",
-          params: {
-            confirmed: {
-              bookingId: response.data.id,
-              classTypeName: detail.classType.name,
-              startsAt: detail.startsAt,
-              endsAt: detail.endsAt,
-              subscriptionId: response.data.subscriptionId,
-            },
-          },
-        });
-        return;
-      }
-
-      const code = (response.data as { code?: string }).code;
-      if (code === "session_full") {
-        setForcedFull(true);
-        return;
-      }
-      setMessage(
-        problemMessage(response.data) ?? "No pudimos completar la reserva. Inténtalo de nuevo.",
-      );
-    } catch {
-      setMessage("No pudimos completar la reserva. Inténtalo de nuevo.");
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const joinWaitlist = async () => {
-    setSubmitting(true);
-    setMessage(null);
-    try {
-      const response = await joinSessionWaitlist(
-        detail.id,
-        {},
-        {
-          headers: {
-            "Content-Type": "application/json",
-            "idempotency-key": randomUUID(),
-          },
-        },
-        fetcher,
-      );
-
-      if (response.status === 201) {
-        setWaitlisted(true);
-        offerPushPermission();
-        return;
-      }
-      const refusal = (response.data as { code?: string }).code;
-      if (refusal === "active_waitlist_entry_exists") {
-        setWaitlisted(true);
-        return;
-      }
-      // E6: a place freed up; read the class again so it offers the booking.
-      if (refusal === "session_has_capacity") {
-        setForcedFull(false);
-        void session.refetch();
-      }
-      setMessage(
-        problemMessage(response.data) ??
-          "No pudimos anotarte en la lista de espera. Inténtalo de nuevo.",
-      );
-    } catch {
-      setMessage("No pudimos anotarte en la lista de espera. Inténtalo de nuevo.");
-    } finally {
-      setSubmitting(false);
-    }
-  };
 
   return (
     <Screen {...screenProps}>
@@ -292,6 +187,15 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
           full={full}
           waitlistOpen={waitlistOpen}
         />
+        {pause === undefined ? null : (
+          // C6: the aviso strip with the calendar, in bold.
+          <NoticeRow
+            icon="calendar"
+            message="Tu plan está en pausa"
+            strong
+            testID="session-pause-notice"
+          />
+        )}
         {classesLeftLine === null ? null : (
           // C04: the kit's white aviso strip with the calendar, as on Reservar.
           <NoticeRow
@@ -327,6 +231,11 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
               }
               onOpenBooking={() => navigation.navigate("Bookings", { screen: "MyBookings" })}
             />
+          ) : pause !== undefined ? (
+            <PausedBookingFooter
+              onRegularize={() => navigation.navigate("RegularizePayment")}
+              pause={pause}
+            />
           ) : frozenOnClassDay && view?.freeze != null ? (
             <FrozenBookingFooter
               endsOn={view.freeze.endsOn}
@@ -352,7 +261,7 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
                 <PrimaryButton
                   busy={submitting}
                   label="Unirme a la lista de espera"
-                  onPress={() => void joinWaitlist()}
+                  onPress={() => void joinWaitlist(detail)}
                   testID="session-join-waitlist"
                 />
               </>
@@ -362,7 +271,7 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
               <PrimaryButton
                 busy={submitting}
                 label="Reservar esta clase"
-                onPress={() => void book()}
+                onPress={() => void book(detail)}
                 testID="session-book"
               />
               <Text style={styles.centered} variant="secundario">

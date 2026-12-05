@@ -32,6 +32,7 @@ import { HomeScreen } from "./home/home-screen";
 import { ClientPushNotifications } from "./notifications/client-push-notifications";
 import { PaymentScreen } from "./payments/payment-screen";
 import { ReferralsScreen } from "./payments/referrals-screen";
+import { RegularizePaymentScreen } from "./payments/regularize-payment-screen";
 import { PaymentStatusScreen } from "./payments/payment-status-screen";
 import { PlanDetailScreen } from "./plans/plan-detail-screen";
 import { PlansScreen } from "./plans/plans-screen";
@@ -58,6 +59,8 @@ const taskRoutes: ReadonlySet<string> = new Set([
   "PlanDetail",
   "Payment",
   "PaymentStatus",
+  // Follow-up 331: a new receipt for an observed payment
+  "RegularizePayment",
   // Freezing the plan
   "FreezePlan",
   // Booking an evaluation
@@ -82,6 +85,8 @@ const planScreens = {
   PlanDetail: PlanDetailScreen,
   Payment: PaymentScreen,
   PaymentStatus: PaymentStatusScreen,
+  // Follow-up 331: Inicio, Mi plan, the class detail and C1 open it.
+  RegularizePayment: RegularizePaymentScreen,
   Subscription: SubscriptionScreen,
   // Finding 51: Congelar plan, a task over Mi plan (follow-up 259 A).
   FreezePlan: FreezePlanScreen,

@@ -4,6 +4,7 @@
  * Emma Pilates API
  * OpenAPI spec version: 1.0.0
  */
+import type { ClassHistoryEntryDtoOutcome } from "./classHistoryEntryDtoOutcome";
 import type { StaffPhotoDto } from "./staffPhotoDto";
 
 export interface ClassHistoryEntryDto {
@@ -19,4 +20,6 @@ export interface ClassHistoryEntryDto {
   branchName: string;
   startsAt: string;
   endsAt: string;
+  /** Item 11: whether she came; absent only when the app asked for includeAbsences */
+  outcome: ClassHistoryEntryDtoOutcome;
 }

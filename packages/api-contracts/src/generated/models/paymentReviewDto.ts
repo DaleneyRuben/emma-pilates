@@ -76,4 +76,22 @@ export interface PaymentReviewDto {
    * @nullable
    */
   receiptUrl?: string | null;
+  /** Follow-up 329: the full name of the Staff member who decided it; absent while pending. Older builds ignore it. */
+  decidedByName?: string;
+  /** Follow-up 329: when a confirmed sale was voided. */
+  voidedAt?: string;
+  /** Follow-up 329: the full name of who voided it. */
+  voidedByName?: string;
+  /** Follow-up 331 (S5): why it was voided; Staff only. */
+  voidReason?: string;
+  /** Follow-up 331: when the sale was observed; kept after a void, absent once regularized. */
+  observedAt?: string;
+  /** Follow-up 331: the full name of who observed it. */
+  observedByName?: string;
+  /** Follow-up 331: why it was observed, as the Client reads it. */
+  observeReason?: string;
+  /** Follow-up 331: true while the Observation holds her Plan. Older builds ignore it. */
+  paused?: boolean;
+  /** Follow-up 331: a new receipt waits for review; receipt and receiptUrl show it. */
+  regularizationPending?: boolean;
 }

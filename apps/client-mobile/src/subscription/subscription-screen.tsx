@@ -35,13 +35,14 @@ import { guestPassCopy } from "../home/guest-pass-copy";
 import { formatCivilDate } from "../home/home-format";
 import { FreezeCard, freezeCardState } from "./freeze-card";
 import { freezeWindow } from "./freeze-window";
+import { PauseCard } from "./pause-card";
 import { ActionRow, ActionRows, NoticeList, type PlanNotice } from "./subscription-actions";
 import { SubscriptionLoading } from "./subscription-loading";
 import { DetailRows, SubscriptionHero } from "./subscription-parts";
 
 type SubscriptionNavigation = {
   goBack: () => void;
-  navigate: (screen: "FreezePlan" | "Plans") => void;
+  navigate: (screen: "FreezePlan" | "Plans" | "RegularizePayment") => void;
 };
 
 /**
@@ -116,13 +117,18 @@ export function SubscriptionScreen() {
   }
 
   const expired = status === "expired";
+  // Follow-up 331: an observed payment holds the Plan (C3); a voided sale ended it (C8).
+  const pause = expired ? undefined : data.pause;
+  const voidedOn = expired ? data.voidedOn : undefined;
   // Walkthrough n.º 56 and 60: a Guest Pass is one free class, never renewed.
   const guestPass = guestPassCopy(data);
   const today = boliviaCivilDate(new Date());
   const renewalStartsOn = data.renewalStartsOn ?? addCivilDays(subscription.endsOn, 1);
   const details: [string, string][] = [
     ["Empezó", formatCivilDate(subscription.startsOn)],
-    [expired ? "Venció" : "Vence", formatCivilDate(subscription.endsOn)],
+    voidedOn === undefined
+      ? [expired ? "Venció" : "Vence", formatCivilDate(subscription.endsOn)]
+      : ["Anulada", formatCivilDate(voidedOn)],
   ];
   if (nextSubscription)
     details.push(["Siguiente plan", formatCivilDate(nextSubscription.startsOn)]);
@@ -145,8 +151,9 @@ export function SubscriptionScreen() {
     termEndsOn: subscription.endsOn,
     queuedPlanStartsOn: data.queuedPlanStartsOn ?? null,
   });
-  const canFreeze = !expired && data.canRequestFreeze === true;
-  const canRenew = !expired && guestPass === null && nextSubscription == null;
+  const canFreeze = !expired && pause === undefined && data.canRequestFreeze === true;
+  const canRenew =
+    !expired && pause === undefined && guestPass === null && nextSubscription == null;
   // Walkthrough finding 98: a paid next Plan already kept the discount.
   // Finding 49: say why, never «fundadora».
   const renewNote =
@@ -164,7 +171,12 @@ export function SubscriptionScreen() {
           left={
             <>
               {guestPass === null ? (
-                <SubscriptionHero status={status} subscription={subscription} />
+                <SubscriptionHero
+                  paused={pause !== undefined}
+                  status={status}
+                  subscription={subscription}
+                  voidedOn={voidedOn}
+                />
               ) : (
                 <View testID="subscription-guest-pass">
                   {/* Redesign C12g: the guest pass as the main card, the white cobra on the right. */}
@@ -177,6 +189,12 @@ export function SubscriptionScreen() {
                     title={guestPass.title}
                   />
                 </View>
+              )}
+              {pause === undefined ? null : (
+                <PauseCard
+                  onRegularize={() => navigation.navigate("RegularizePayment")}
+                  pause={pause}
+                />
               )}
               {canRenew ? (
                 // Rosa Emma C12: the button and its hint together in a white card.

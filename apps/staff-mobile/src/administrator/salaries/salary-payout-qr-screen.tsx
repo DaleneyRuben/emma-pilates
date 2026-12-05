@@ -175,6 +175,7 @@ export function SalaryPayoutQrScreen({ route }: { route: { params: SalaryPayoutQ
           maxLength={140}
           onChangeText={setReason}
           optional
+          returnKeyType="done"
           testID="salary-qr-problem-reason"
           value={reason}
         />

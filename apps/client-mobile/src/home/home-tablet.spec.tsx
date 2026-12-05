@@ -1,4 +1,4 @@
-import { cleanup, render, waitFor, within } from "@testing-library/react-native";
+import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { addCivilDays, boliviaCivilDate, clearMobileQueryCache } from "@pilates/mobile-core";
 import { Dimensions, type StyleProp, StyleSheet, type ViewStyle } from "react-native";
 
@@ -175,8 +175,8 @@ describe("Client Inicio on a tablet (02T)", () => {
     expect(screen.getByTestId("shortcut-tiles")).toHaveStyle({ flexDirection: "row" });
   });
 
-  // Redesign C02p: the strip's cards keep their 306 pt on a tablet too.
-  it("keeps the promotion strip's 306 pt cards at 768 pt", async () => {
+  // Follow-up 319 and 320: a card spans the 704 pt column (768 less two 32 pt margins).
+  it("spans the column with the promotion card at 768 pt", async () => {
     useWidth(768);
     const screen = await openHome([]);
 
@@ -185,8 +185,42 @@ describe("Client Inicio on a tablet (02T)", () => {
       "Trae a una amiga en diciembre",
     );
     let node = card.parent;
-    while (node !== null && !hasStyle(node, { width: 306 })) node = node.parent;
+    while (node !== null && !hasStyle(node, { width: 704 })) node = node.parent;
     expect(node).not.toBeNull();
+  });
+
+  // Follow-up 320: on the iPad's paired layout the card spans the whole content
+  // width between the pairs (834 less two 32 pt margins), with no 720 pt cap.
+  it("spans the iPad's full content width with the promotion card", async () => {
+    useWidth(834);
+    const screen = await openHome([booking]);
+
+    await waitFor(() => expect(screen.getByTestId("promotions-carousel")).toBeOnTheScreen());
+    const card = within(screen.getByTestId("promotions-carousel")).getByText(
+      "Trae a una amiga en diciembre",
+    );
+    let node = card.parent;
+    while (node !== null && !hasStyle(node, { width: 770 })) node = node.parent;
+    expect(node).not.toBeNull();
+  });
+
+  // Follow-up 319 on the iPad Pro 11 (834 pt): the 720 pt column is centred, so
+  // the strip bleeds 57 pt to each edge, one page is the column plus 57 and the
+  // next card never peeks.
+  it("keeps the next promotion card out of the tablet's margins", async () => {
+    useWidth(834);
+    const screen = await openHome([]);
+
+    await waitFor(() => expect(screen.getByTestId("promotions-carousel")).toBeOnTheScreen());
+    const strip = () => screen.getByTestId("promotions-carousel");
+    await fireEvent(screen.getByTestId("promotions"), "layout", {
+      nativeEvent: { layout: { height: 120, width: 720, x: 0, y: 0 } },
+    });
+    expect(strip().props.snapToInterval).toBe(777);
+    expect(StyleSheet.flatten(strip().props.contentContainerStyle)).toMatchObject({
+      gap: 57,
+      paddingHorizontal: 57,
+    });
   });
 
   it("leaves a phone's Inicio without the tablet column", async () => {

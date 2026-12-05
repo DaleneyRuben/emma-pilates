@@ -63,6 +63,8 @@ describe('foundation migration', () => {
       'booking.lifecycle_messages',
       'booking.owed_campaign_classes',
       'booking.payment_invoices',
+      'booking.payment_observations',
+      'booking.payment_regularizations',
       'booking.payments',
       'booking.plans',
       'booking.promotion_contacts',

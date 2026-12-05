@@ -1,4 +1,5 @@
 import { isInsideCancellationWindow } from '../studio-settings/studio-settings';
+import { type FindHeldSubscription } from './held-subscription';
 import type { WeeklyCapSubscription } from './create-booking';
 import { weeklyCapBlocks } from './weekly-cap-decision';
 
@@ -28,6 +29,7 @@ type PromoteWaitlistDependencies = {
     clientId: string;
     onDate: Date;
   }): Promise<{ endsOn: Date } | null>;
+  findHeldSubscription?: FindHeldSubscription;
   hasOverlappingBooking(input: {
     clientId: string;
     startsAt: Date;
@@ -93,6 +95,16 @@ export const promoteWaitlist = async (
         })
       : null;
     if (freeze !== null) {
+      continue;
+    }
+
+    const held = dependencies.findHeldSubscription
+      ? await dependencies.findHeldSubscription({
+          clientId: entry.clientId,
+          onDate: session.startsAt,
+        })
+      : null;
+    if (held !== null) {
       continue;
     }
 

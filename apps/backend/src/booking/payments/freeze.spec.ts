@@ -83,6 +83,21 @@ describe('decideFreezeRequest', () => {
   });
 });
 
+describe('decideFreezeRequest on a held Subscription', () => {
+  // Booking ADR-0015: an observed Payment holds her plan; no Freeze until
+  // she regularizes it.
+  it('refuses while an Observation holds the Subscription', () => {
+    expect(
+      decideFreezeRequest({
+        ...quarterly,
+        held: true,
+        startsOn: civil('2026-11-01'),
+        endsOnRequest: civil('2026-11-10'),
+      }),
+    ).toEqual({ allowed: false, code: 'freeze_not_allowed' });
+  });
+});
+
 describe('decideFreezeRequest bounds', () => {
   it('allows a request that starts today', () => {
     expect(

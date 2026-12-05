@@ -1,7 +1,10 @@
 import {
+  approvePaymentRegularization,
   cancelSession,
   confirmPayment,
+  observePayment,
   rejectPayment,
+  rejectPaymentRegularization,
   type PaymentReviewDto,
   type SessionCancellationDto,
 } from "@pilates/api-contracts";
@@ -12,6 +15,10 @@ export type AdministratorApi = {
   confirmPayment: (paymentId: string) => Promise<PaymentReviewDto>;
   loadReceipt: (receiptUrl: string) => Promise<{ aspectRatio: number; uri: string } | null>;
   rejectPayment: (paymentId: string, reason: string) => Promise<PaymentReviewDto>;
+  /** Follow-up 331: the money did not arrive; her Plan is held until she regularizes. */
+  observePayment: (paymentId: string, reason: string) => Promise<void>;
+  approveRegularization: (paymentId: string) => Promise<void>;
+  rejectRegularization: (paymentId: string, reason: string) => Promise<void>;
 };
 
 /** A refused Administrator request, with the API's problem code when it sent one. */
@@ -44,6 +51,17 @@ export function createAdministratorApi(fetcher: typeof globalThis.fetch): Admini
     },
     // The receipt is a private, authenticated image (mobile-core loader).
     loadReceipt: (receiptUrl) => loadPrivateImageWithRatio(fetcher, receiptUrl),
+    async observePayment(paymentId, reason) {
+      requireSuccessfulResponse(await observePayment(paymentId, { reason }, undefined, fetcher));
+    },
+    async approveRegularization(paymentId) {
+      requireSuccessfulResponse(await approvePaymentRegularization(paymentId, undefined, fetcher));
+    },
+    async rejectRegularization(paymentId, reason) {
+      requireSuccessfulResponse(
+        await rejectPaymentRegularization(paymentId, { reason }, undefined, fetcher),
+      );
+    },
     async rejectPayment(paymentId, reason) {
       const response = await rejectPayment(paymentId, { reason }, undefined, fetcher);
       requireSuccessfulResponse(response);

@@ -227,6 +227,10 @@ model Account {
   invoiceIssuedPayments     Payment[]               @relation("PaymentInvoiceIssuedBy")
   invoicesUploaded          PaymentInvoice[]        @relation("PaymentInvoiceUploadedBy")
   invoicesRemoved           PaymentInvoice[]        @relation("PaymentInvoiceRemovedBy")
+  paymentsObserved          PaymentObservation[]    @relation("PaymentObservedBy")
+  observationsEnded         PaymentObservation[]    @relation("PaymentObservationEndedBy")
+  regularizationsSubmitted  PaymentRegularization[] @relation("PaymentRegularizationSubmittedBy")
+  regularizationsDecided    PaymentRegularization[] @relation("PaymentRegularizationDecidedBy")
   creditLedgerEntries       CreditLedgerEntry[]     @relation("CreditLedgerActor")
   createdAvailabilityBlocks AvailabilityBlock[]     @relation("AvailabilityBlockCreatedBy")
   endedAvailabilityBlocks   AvailabilityBlock[]     @relation("AvailabilityBlockEndedBy")
@@ -554,6 +558,7 @@ model ImageAsset {
   salaryPaymentReceipt  SalaryPayment?  @relation("SalaryPaymentReceipt")
   staffPayoutQr         StaffPayoutQr?  @relation("StaffPayoutQrImage")
   paymentInvoice        PaymentInvoice? @relation("PaymentInvoiceFile")
+  paymentRegularization PaymentRegularization? @relation("PaymentRegularizationReceipt")
 
   @@index([ownerAccountId, state])
   @@index([state, expiresAt])

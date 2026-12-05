@@ -42,19 +42,26 @@ export const illustrationAspect = {
   plank: 640 / 597,
   rama: 360 / 642,
   reformer: 760 / 261,
-  side: 560 / 383,
+  /** The whole side stretch, figure and reformer, tight (`side_w`; item 5b). */
+  side: 600 / 417,
+  /**
+   * `side.png`: the same drawing padded so that, drawn centred and a little
+   * wider than its disc (150 in 148), the whole figure shows inside it.
+   */
+  sideInDisc: 708 / 608,
 } as const;
 
 type Thumbnail = { height: number; source: number; width: number };
 
 // [first word, file, width inside the 48 pt disc, the file's width over its
-// height] (kit `parts.cjs` ILL; the `_t` files are 320 wide).
+// height] (kit `parts.cjs` ILL).
 const thumbnails: readonly [string, number, number, number][] = [
   ["Mat", cobraThumb, 58, 320 / 162],
   ["Reformer", reformerThumb, 62, 320 / 110],
   ["Cadillac", plankThumb, 38, 320 / 298],
 ];
-const fallback: Thumbnail = { height: 46 / (320 / 219), source: sideThumb, width: 46 };
+// `side_t.png` is padded as `side.png` is, so at 46 pt the whole figure fits the disc.
+const fallback: Thumbnail = { height: 46 / (363 / 330), source: sideThumb, width: 46 };
 
 /** The figure of a class type; a type outside the three uses the side stretch. */
 export function classThumbnail(classType: string): Thumbnail {

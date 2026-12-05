@@ -86,6 +86,19 @@ describe("Buying a Plan on a tablet", () => {
     expect(screen.queryByTestId("tablet-grid")).toBeNull();
   });
 
+  // Item 9: C09 and C10b's «pie-de-accion», the line 6 pt above the button off a tablet too.
+  it("keeps the line 6 pt above the button on a phone's Detalle del plan and Pago", async () => {
+    windowWidth(390);
+    const screen = await openPlanDetail(fetcher());
+
+    const planFooter = within(screen.getByTestId("plan-detail-footer"));
+    expect(planFooter.getByText("Pagas por QR y subes tu comprobante")).toBeOnTheScreen();
+    expect(planFooter.getByTestId("tablet-column-stack")).toHaveStyle({ gap: 6 });
+    await fireEvent.press(screen.getByTestId("plan-continue-to-payment"));
+    const paymentFooter = within(await screen.findByTestId("payment-footer"));
+    expect(paymentFooter.getByTestId("tablet-column-stack")).toHaveStyle({ gap: 6 });
+  });
+
   it("centres the payment's result in 480 pt (11T)", async () => {
     windowWidth(834);
     const screen = await render(

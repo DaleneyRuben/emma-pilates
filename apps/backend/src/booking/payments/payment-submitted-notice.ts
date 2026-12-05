@@ -10,7 +10,7 @@ export const paymentSubmittedKey = (paymentId: string): string =>
 export const notifyPaymentSubmitted = async (
   transaction: Prisma.TransactionClient,
   recordNotification: NotificationRecorder,
-  input: { paymentId: string; now: Date },
+  input: { paymentId: string; now: Date; businessEventKey?: string },
 ): Promise<void> => {
   const administrators = await transaction.account.findMany({
     where: {
@@ -25,7 +25,9 @@ export const notifyPaymentSubmitted = async (
       accountId: administrator.id,
       category: 'subscription_payment',
       type: 'payment_submitted',
-      businessEventKey: paymentSubmittedKey(input.paymentId),
+      // A Regularization (booking ADR-0015) is a receipt of its own.
+      businessEventKey:
+        input.businessEventKey ?? paymentSubmittedKey(input.paymentId),
       title: 'Comprobante por revisar',
       message: 'Tienes un comprobante de pago pendiente de revisión.',
       destination: { type: 'payment', id: input.paymentId },

@@ -9,12 +9,7 @@ function Harness({ initial, error }: { initial?: PhoneValue; error?: string }) {
   const [value, setValue] = useState<PhoneValue>(initial ?? { country: bolivia, digits: "" });
   return (
     <>
-      <PhoneField
-        error={error}
-        helper="Te escribimos por WhatsApp si hace falta."
-        onChange={setValue}
-        value={value}
-      />
+      <PhoneField error={error} helper="Texto de ayuda." onChange={setValue} value={value} />
       <PhoneField label="Espejo" onChange={() => undefined} value={value} />
     </>
   );
@@ -28,7 +23,7 @@ describe("PhoneField", () => {
 
     expect(screen.getAllByRole("button", { name: "País: Bolivia, +591" })).toHaveLength(2);
     expect(screen.getByLabelText("Celular")).toHaveProp("placeholder", "8 dígitos");
-    expect(screen.getByText("Te escribimos por WhatsApp si hace falta.")).toBeOnTheScreen();
+    expect(screen.getByText("Texto de ayuda.")).toBeOnTheScreen();
   });
 
   it("passes the typed digits up", async () => {
@@ -127,6 +122,6 @@ describe("PhoneField", () => {
     );
 
     expect(screen.getByRole("alert")).toHaveTextContent("Ese número no parece un celular de Perú.");
-    expect(screen.queryByText("Te escribimos por WhatsApp si hace falta.")).not.toBeOnTheScreen();
+    expect(screen.queryByText("Texto de ayuda.")).not.toBeOnTheScreen();
   });
 });

@@ -9,21 +9,57 @@ env:
 ---
 - runFlow: subflows/login.yaml
 - extendedWaitUntil:
-    visible: ${PROMOTION_1}
+    visible: ".*${PROMOTION_1}.*"
     timeout: 30000
 # FIX-082 (Inicio option A): the promotion leads Inicio with no section label,
 # and «Reservar una clase» is the solid button under it.
 - assertVisible: "Reservar una clase"
-- assertVisible: "Promoción 1 de 2"
+# The development tools' gear covers the viewer's «Cerrar».
+- runFlow: subflows/park-dev-gear.yaml
+# Follow-up 319: the card spans the column; its label starts «Promoción · 1 de N».
+- assertVisible: "Promoción · 1 de 2.*"
 - takeScreenshot: client-home-1-inicio
-- swipe:
-    start: "80%,25%"
-    end: "10%,25%"
+# A tap opens the image full screen; a sideways swipe moves to the next one.
+- tapOn: "Promoción · 1 de 2.*"
 - extendedWaitUntil:
-    visible: ${PROMOTION_2}
+    visible: "Cerrar"
     timeout: 10000
-- assertVisible: "Promoción 2 de 2"
+- assertVisible: "1 de 2"
+- takeScreenshot: client-home-1v-visor
+- swipe:
+    start: "85%,45%"
+    end: "10%,45%"
+- extendedWaitUntil:
+    visible: "2 de 2"
+    timeout: 10000
+- tapOn: "Cerrar"
+- extendedWaitUntil:
+    notVisible: "Cerrar"
+    timeout: 10000
+# From the strip itself: on the iPad it sits higher than 25 % of the screen.
+# A quick flick: from the strip's centre the finger covers half a phone's
+# page, which a slow drag would snap back.
+- swipe:
+    from:
+      id: "promotions-carousel"
+    direction: LEFT
+    duration: 150
+- extendedWaitUntil:
+    visible: ".*${PROMOTION_2}.*"
+    timeout: 10000
+- assertVisible: "Promoción · 2 de 2.*"
 - takeScreenshot: client-home-1b-promocion-2
+# A swipe down closes the viewer.
+- tapOn: "Promoción · 2 de 2.*"
+- extendedWaitUntil:
+    visible: "Cerrar"
+    timeout: 10000
+- swipe:
+    start: "50%,50%"
+    end: "50%,95%"
+- extendedWaitUntil:
+    notVisible: "Cerrar"
+    timeout: 10000
 # The carousel takes the top of the phone screen; the quick actions sit below.
 - swipe:
     start: "50%,75%"

@@ -25,4 +25,6 @@ export interface PendingPaymentDto {
   amountDueCentavos: number;
   submittedAt: string;
   receiptAvailable: boolean;
+  /** Follow-up 331: a new receipt for an observed, confirmed sale («Regularización»). Older builds ignore it. */
+  regularization?: true;
 }

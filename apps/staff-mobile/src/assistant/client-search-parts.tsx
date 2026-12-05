@@ -170,6 +170,8 @@ export function ClientSearchField({ search }: { search: ClientSearch }) {
         onChangeText={setText}
         onFocus={() => setFocused(true)}
         placeholder="Nombre, teléfono o correo"
+        // «Buscar» closes the keyboard, so the results under it can be reached (item 4).
+        returnKeyType="search"
         style={[fieldTextProps(text, "search").style, styles.input]}
         testID="client-search-input"
         value={text}

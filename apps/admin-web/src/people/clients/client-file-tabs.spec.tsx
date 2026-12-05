@@ -68,6 +68,7 @@ const history: ClassHistoryEntryDto[] = [
     branchName: "Equipetrol",
     startsAt: "2026-10-29T22:30:00.000Z",
     endsAt: "2026-10-29T23:20:00.000Z",
+    outcome: "attended",
   },
 ];
 

@@ -168,12 +168,17 @@ export function Calendar({
                   ]}
                   testID={`calendar-day-${day}`}
                 >
+                  {/* Item 12 (owner, Android tablet): today picked kept its ring and lost its
+                      white digit. Selected wins: the ring is reset to 0 and the circle is a
+                      fresh view whenever its state changes. */}
                   <View
+                    key={filled ? "filled" : day === today ? "today" : "plain"}
                     style={[
                       styles.dot,
                       day === today && !filled && styles.today,
                       filled && styles.filled,
                     ]}
+                    testID="calendar-dot"
                   >
                     <Text strike={off} tone={filled ? "onDark" : "ink"} variant="cuerpo">
                       {String(Number(day.slice(8)))}
@@ -230,7 +235,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: dotSize,
   },
-  filled: { backgroundColor: colors.primary },
+  filled: { backgroundColor: colors.primary, borderColor: "transparent", borderWidth: 0 },
   flip: { transform: [{ rotate: "180deg" }] },
   grid: { alignSelf: "stretch" },
   monthBar: { alignItems: "center", flexDirection: "row", justifyContent: "space-between" },

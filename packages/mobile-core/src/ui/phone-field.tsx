@@ -6,6 +6,7 @@ import { Chevron } from "./chevron";
 import { CountryPicker } from "./country-picker";
 import { fieldTextProps } from "./field-text";
 import { InlineError } from "./inline-error";
+import { useRevealFocusedField } from "./keyboard-sheet";
 import { Text } from "./text";
 import { colors, radii, spacing } from "./tokens";
 
@@ -38,6 +39,8 @@ export function PhoneField({
   const [picking, setPicking] = useState(false);
   const { country, digits } = value;
   const fieldText = fieldTextProps(digits);
+  // Inside a sheet, the field scrolls into view above the keyboard (item 4).
+  const reveal = useRevealFocusedField();
 
   return (
     <View style={styles.field}>
@@ -63,6 +66,7 @@ export function PhoneField({
           keyboardType="phone-pad"
           maxFontSizeMultiplier={fieldText.maxFontSizeMultiplier}
           onChangeText={(typed) => onChange({ country, digits: typed })}
+          onFocus={reveal}
           placeholder={phonePlaceholder(country)}
           placeholderTextColor={fieldText.placeholderTextColor}
           style={[fieldText.style, styles.input]}

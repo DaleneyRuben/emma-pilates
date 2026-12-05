@@ -53,6 +53,7 @@ describe('administrator payments and sessions (e2e)', () => {
     >();
   const commands = {
     listPendingPayments: jest.fn<() => Promise<unknown>>(),
+    listDecidedPayments: jest.fn<() => Promise<unknown>>(),
     readPaymentReview: jest.fn<() => Promise<unknown>>(),
     confirmTransfer: jest.fn<() => Promise<unknown>>(),
     rejectTransfer: jest.fn<() => Promise<unknown>>(),
@@ -176,6 +177,40 @@ describe('administrator payments and sessions (e2e)', () => {
       });
   });
 
+  // Follow-up 329 «Revisados»: the word is not read as a Payment identifier.
+  it('serves the decided transfers before the review route', async () => {
+    commands.listDecidedPayments.mockResolvedValue({
+      items: [
+        {
+          id: paymentId,
+          clientName: 'Sofía Guzmán',
+          outcome: 'approved',
+          decidedByName: 'Paola Mendoza',
+        },
+      ],
+      nextCursor: null,
+    });
+    await request(app.getHttpServer())
+      .get('/api/v1/administrator/payments/decided?limit=5')
+      .set('authorization', bearer)
+      .expect(200)
+      .expect('Cache-Control', 'no-store')
+      .expect(({ body }) => {
+        expect(body).toEqual({
+          items: [expect.objectContaining({ decidedByName: 'Paola Mendoza' })],
+          nextCursor: null,
+        });
+      });
+    expect(commands.listDecidedPayments).toHaveBeenCalledWith(
+      expect.objectContaining({ accountId: 'admin-account' }),
+      { after: null, limit: 5 },
+    );
+    await request(app.getHttpServer())
+      .get('/api/v1/administrator/payments/decided?cursor=nope')
+      .set('authorization', bearer)
+      .expect(400);
+  });
+
   it('streams the readable receipt variant privately, or the thumbnail on request', async () => {
     await request(app.getHttpServer())
       .get(`/api/v1/administrator/payments/${paymentId}/receipt`)
@@ -275,6 +310,7 @@ describe('administrator payments and sessions (e2e)', () => {
   it('requires authentication on every administrator route', async () => {
     for (const path of [
       '/api/v1/administrator/payments/pending',
+      '/api/v1/administrator/payments/decided',
       `/api/v1/administrator/payments/${paymentId}`,
       `/api/v1/administrator/payments/${paymentId}/receipt`,
     ]) {

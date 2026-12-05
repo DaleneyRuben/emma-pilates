@@ -63,10 +63,17 @@ export function PlanRing({ left, of }: { left: number; of: number }) {
 }
 
 /** A class type's drawing in a 48 pt disc (rule 16); a type outside the three uses the side stretch. */
-export function ClassThumb({ classType }: { classType: string }) {
+export function ClassThumb({
+  classType,
+  muted = false,
+}: {
+  classType: string;
+  /** Item 11: a class she missed, at 45 % and greyed. */
+  muted?: boolean;
+}) {
   const { height, source, width } = classThumbnail(classType);
   return (
-    <View style={styles.thumb} testID="class-thumb">
+    <View style={[styles.thumb, muted && styles.thumbMuted]} testID="class-thumb">
       <Image
         source={source}
         style={[
@@ -212,6 +219,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.smLg,
   },
   texts: { flex: 1, gap: 1, minWidth: 0 },
+  thumbMuted: { filter: [{ grayscale: 0.6 }], opacity: 0.45 },
   thumb: {
     backgroundColor: rosa[100],
     borderColor: rosa[200],
