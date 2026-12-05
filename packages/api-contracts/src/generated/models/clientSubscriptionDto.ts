@@ -6,6 +6,7 @@
  */
 import type { ClientFreezeDto } from "./clientFreezeDto";
 import type { ClientInactiveInviteDto } from "./clientInactiveInviteDto";
+import type { ClientPauseDto } from "./clientPauseDto";
 import type { ClientSubscriptionDtoStatus } from "./clientSubscriptionDtoStatus";
 import type { ClientSubscriptionSummaryDto } from "./clientSubscriptionSummaryDto";
 
@@ -36,4 +37,8 @@ export interface ClientSubscriptionDto {
   queuedPlanStartsOn?: string;
   /** With no Plan ever: she registered with a Client's code that gave her no free class, because that host has no paid Plan (walkthrough n.º 22). Absent otherwise. */
   inactiveInvite?: ClientInactiveInviteDto;
+  /** Follow-up 331: an Observation holds the current Plan; she cannot book until it is regularized. Absent otherwise. */
+  pause?: ClientPauseDto;
+  /** Follow-up 331: the expired Plan ended because its sale was voided on this date. Absent otherwise. */
+  voidedOn?: string;
 }

@@ -221,6 +221,8 @@ import type {
   NarrativeReportDto,
   NotificationPageDto,
   NutritionistAgendaPageDto,
+  ObservePaymentDto,
+  ObservedPaymentDto,
   OpeningBudgetSeedDto,
   OwnReferralCodeDto,
   OwnSalaryPaymentDto,
@@ -230,6 +232,7 @@ import type {
   PayStatementDraftDto,
   PayStatementDto,
   PaymentDto,
+  PaymentRegularizationDto,
   PaymentReviewDto,
   PayoutQrResultDto,
   PendingClientRegistrationDto,
@@ -259,6 +262,7 @@ import type {
   ReferralCodeAvailabilityDto,
   ReferralCodeLookupDto,
   ReferralsDto,
+  RegularizePaymentDto,
   RejectPaymentDto,
   ReportPayoutQrProblemDto,
   RequestEmailChangeDto,
@@ -30151,6 +30155,510 @@ export function useGetStaffInvoiceUploadPage<
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+export type observePaymentResponse200 = {
+  data: ObservedPaymentDto;
+  status: 200;
+};
+
+export type observePaymentResponseSuccess = observePaymentResponse200 & {
+  headers: Headers;
+};
+export type observePaymentResponse = observePaymentResponseSuccess;
+
+export const getObservePaymentUrl = (paymentId: string) => {
+  return `/api/v1/administrator/payments/${paymentId}/observe`;
+};
+
+export const observePayment = async (
+  paymentId: string,
+  observePaymentDto: ObservePaymentDto,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<observePaymentResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+  const res = await (fetchFn ?? fetch)(getObservePaymentUrl(paymentId), {
+    ...options,
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...getHeaders(options?.headers),
+    },
+    body: JSON.stringify(observePaymentDto),
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: observePaymentResponse["data"] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as observePaymentResponse;
+};
+
+export const getObservePaymentMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof observePayment>>,
+    TError,
+    ObservePaymentMutationVariables,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof observePayment>>,
+  TError,
+  ObservePaymentMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["observePayment"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof observePayment>>,
+    ObservePaymentMutationVariables
+  > = (props) => {
+    const { paymentId, data } = props ?? {};
+
+    return observePayment(paymentId, data, fetchOptions, fetcherFn);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ObservePaymentMutationResult = NonNullable<
+  Awaited<ReturnType<typeof observePayment>>
+>;
+export type ObservePaymentMutationBody = ObservePaymentDto;
+export type ObservePaymentMutationError = unknown;
+export type ObservePaymentMutationVariables = {
+  paymentId: string;
+  data: ObservePaymentDto;
+};
+
+export const useObservePayment = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof observePayment>>,
+      TError,
+      ObservePaymentMutationVariables,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof observePayment>>,
+  TError,
+  ObservePaymentMutationVariables,
+  TContext
+> => {
+  return useMutation(getObservePaymentMutationOptions(options), queryClient);
+};
+
+export type approvePaymentRegularizationResponse204 = {
+  data: void;
+  status: 204;
+};
+
+export type approvePaymentRegularizationResponseSuccess =
+  approvePaymentRegularizationResponse204 & {
+    headers: Headers;
+  };
+export type approvePaymentRegularizationResponse =
+  approvePaymentRegularizationResponseSuccess;
+
+export const getApprovePaymentRegularizationUrl = (paymentId: string) => {
+  return `/api/v1/administrator/payments/${paymentId}/regularization/approve`;
+};
+
+export const approvePaymentRegularization = async (
+  paymentId: string,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<approvePaymentRegularizationResponse> => {
+  const res = await (fetchFn ?? fetch)(
+    getApprovePaymentRegularizationUrl(paymentId),
+    {
+      ...options,
+      method: "POST",
+    },
+  );
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: approvePaymentRegularizationResponse["data"] = body
+    ? JSON.parse(body)
+    : undefined;
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as approvePaymentRegularizationResponse;
+};
+
+export const getApprovePaymentRegularizationMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof approvePaymentRegularization>>,
+    TError,
+    ApprovePaymentRegularizationMutationVariables,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof approvePaymentRegularization>>,
+  TError,
+  ApprovePaymentRegularizationMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["approvePaymentRegularization"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof approvePaymentRegularization>>,
+    ApprovePaymentRegularizationMutationVariables
+  > = (props) => {
+    const { paymentId } = props ?? {};
+
+    return approvePaymentRegularization(paymentId, fetchOptions, fetcherFn);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ApprovePaymentRegularizationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof approvePaymentRegularization>>
+>;
+
+export type ApprovePaymentRegularizationMutationError = unknown;
+export type ApprovePaymentRegularizationMutationVariables = {
+  paymentId: string;
+};
+
+export const useApprovePaymentRegularization = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof approvePaymentRegularization>>,
+      TError,
+      ApprovePaymentRegularizationMutationVariables,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof approvePaymentRegularization>>,
+  TError,
+  ApprovePaymentRegularizationMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getApprovePaymentRegularizationMutationOptions(options),
+    queryClient,
+  );
+};
+
+export type rejectPaymentRegularizationResponse204 = {
+  data: void;
+  status: 204;
+};
+
+export type rejectPaymentRegularizationResponseSuccess =
+  rejectPaymentRegularizationResponse204 & {
+    headers: Headers;
+  };
+export type rejectPaymentRegularizationResponse =
+  rejectPaymentRegularizationResponseSuccess;
+
+export const getRejectPaymentRegularizationUrl = (paymentId: string) => {
+  return `/api/v1/administrator/payments/${paymentId}/regularization/reject`;
+};
+
+export const rejectPaymentRegularization = async (
+  paymentId: string,
+  observePaymentDto: ObservePaymentDto,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<rejectPaymentRegularizationResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+  const res = await (fetchFn ?? fetch)(
+    getRejectPaymentRegularizationUrl(paymentId),
+    {
+      ...options,
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...getHeaders(options?.headers),
+      },
+      body: JSON.stringify(observePaymentDto),
+    },
+  );
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: rejectPaymentRegularizationResponse["data"] = body
+    ? JSON.parse(body)
+    : undefined;
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as rejectPaymentRegularizationResponse;
+};
+
+export const getRejectPaymentRegularizationMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof rejectPaymentRegularization>>,
+    TError,
+    RejectPaymentRegularizationMutationVariables,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof rejectPaymentRegularization>>,
+  TError,
+  RejectPaymentRegularizationMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["rejectPaymentRegularization"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof rejectPaymentRegularization>>,
+    RejectPaymentRegularizationMutationVariables
+  > = (props) => {
+    const { paymentId, data } = props ?? {};
+
+    return rejectPaymentRegularization(
+      paymentId,
+      data,
+      fetchOptions,
+      fetcherFn,
+    );
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RejectPaymentRegularizationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof rejectPaymentRegularization>>
+>;
+export type RejectPaymentRegularizationMutationBody = ObservePaymentDto;
+export type RejectPaymentRegularizationMutationError = unknown;
+export type RejectPaymentRegularizationMutationVariables = {
+  paymentId: string;
+  data: ObservePaymentDto;
+};
+
+export const useRejectPaymentRegularization = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof rejectPaymentRegularization>>,
+      TError,
+      RejectPaymentRegularizationMutationVariables,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof rejectPaymentRegularization>>,
+  TError,
+  RejectPaymentRegularizationMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getRejectPaymentRegularizationMutationOptions(options),
+    queryClient,
+  );
+};
+
+export type regularizePaymentResponse200 = {
+  data: PaymentRegularizationDto;
+  status: 200;
+};
+
+export type regularizePaymentResponseSuccess = regularizePaymentResponse200 & {
+  headers: Headers;
+};
+export type regularizePaymentResponse = regularizePaymentResponseSuccess;
+
+export const getRegularizePaymentUrl = (paymentId: string) => {
+  return `/api/v1/payments/${paymentId}/regularization`;
+};
+
+export const regularizePayment = async (
+  paymentId: string,
+  regularizePaymentDto: RegularizePaymentDto,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<regularizePaymentResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+  const res = await (fetchFn ?? fetch)(getRegularizePaymentUrl(paymentId), {
+    ...options,
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...getHeaders(options?.headers),
+    },
+    body: JSON.stringify(regularizePaymentDto),
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: regularizePaymentResponse["data"] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as regularizePaymentResponse;
+};
+
+export const getRegularizePaymentMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof regularizePayment>>,
+    TError,
+    RegularizePaymentMutationVariables,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof regularizePayment>>,
+  TError,
+  RegularizePaymentMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["regularizePayment"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof regularizePayment>>,
+    RegularizePaymentMutationVariables
+  > = (props) => {
+    const { paymentId, data } = props ?? {};
+
+    return regularizePayment(paymentId, data, fetchOptions, fetcherFn);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RegularizePaymentMutationResult = NonNullable<
+  Awaited<ReturnType<typeof regularizePayment>>
+>;
+export type RegularizePaymentMutationBody = RegularizePaymentDto;
+export type RegularizePaymentMutationError = unknown;
+export type RegularizePaymentMutationVariables = {
+  paymentId: string;
+  data: RegularizePaymentDto;
+};
+
+export const useRegularizePayment = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof regularizePayment>>,
+      TError,
+      RegularizePaymentMutationVariables,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof regularizePayment>>,
+  TError,
+  RegularizePaymentMutationVariables,
+  TContext
+> => {
+  return useMutation(getRegularizePaymentMutationOptions(options), queryClient);
+};
 
 export type listEvaluationSlotsResponse200 = {
   data: EvaluationAvailabilityDto;

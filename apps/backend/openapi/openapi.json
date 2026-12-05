@@ -7639,6 +7639,170 @@
         ]
       }
     },
+    "/api/v1/administrator/payments/{paymentId}/observe": {
+      "post": {
+        "operationId": "observePayment",
+        "parameters": [
+          {
+            "name": "paymentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObservePaymentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObservedPaymentDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "AdministratorObservation"
+        ]
+      }
+    },
+    "/api/v1/administrator/payments/{paymentId}/regularization/approve": {
+      "post": {
+        "operationId": "approvePaymentRegularization",
+        "parameters": [
+          {
+            "name": "paymentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "AdministratorObservation"
+        ]
+      }
+    },
+    "/api/v1/administrator/payments/{paymentId}/regularization/reject": {
+      "post": {
+        "operationId": "rejectPaymentRegularization",
+        "parameters": [
+          {
+            "name": "paymentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObservePaymentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "AdministratorObservation"
+        ]
+      }
+    },
+    "/api/v1/payments/{paymentId}/regularization": {
+      "post": {
+        "operationId": "regularizePayment",
+        "parameters": [
+          {
+            "name": "paymentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegularizePaymentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentRegularizationDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "ClientRegularization"
+        ]
+      }
+    },
     "/api/v1/evaluation-slots": {
       "get": {
         "operationId": "listEvaluationSlots",
@@ -13411,6 +13575,49 @@
           "hostFirstName"
         ]
       },
+      "ClientPauseDto": {
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The observed Payment; the new receipt goes on it"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why it was observed, as Staff wrote it"
+          },
+          "observedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "amountDueCentavos": {
+            "type": "number",
+            "minimum": 1,
+            "description": "The same amount, in BOB centavos"
+          },
+          "regularization": {
+            "type": "string",
+            "enum": [
+              "awaiting_receipt",
+              "in_review",
+              "rejected"
+            ],
+            "description": "awaiting_receipt: she has sent none; in_review: Staff are checking it; rejected: the last one was refused, she may send another"
+          },
+          "rejectionReason": {
+            "type": "string",
+            "description": "Why the last receipt was refused"
+          }
+        },
+        "required": [
+          "paymentId",
+          "reason",
+          "observedAt",
+          "amountDueCentavos",
+          "regularization"
+        ]
+      },
       "ClientSubscriptionDto": {
         "type": "object",
         "properties": {
@@ -13479,6 +13686,19 @@
                 "$ref": "#/components/schemas/ClientInactiveInviteDto"
               }
             ]
+          },
+          "pause": {
+            "description": "Follow-up 331: an Observation holds the current Plan; she cannot book until it is regularized. Absent otherwise.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClientPauseDto"
+              }
+            ]
+          },
+          "voidedOn": {
+            "type": "string",
+            "format": "date",
+            "description": "Follow-up 331: the expired Plan ended because its sale was voided on this date. Absent otherwise."
           }
         },
         "required": [
@@ -15920,6 +16140,13 @@
           },
           "receiptAvailable": {
             "type": "boolean"
+          },
+          "regularization": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "Follow-up 331: a new receipt for an observed, confirmed sale («Regularización»). Older builds ignore it."
           }
         },
         "required": [
@@ -15990,6 +16217,19 @@
           "voidedByName": {
             "type": "string",
             "description": "The full name of who voided it"
+          },
+          "observedAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Follow-up 331: when it was observed, until regularized"
+          },
+          "observedByName": {
+            "type": "string",
+            "description": "Follow-up 331: the full name of who observed it"
+          },
+          "paused": {
+            "type": "boolean",
+            "description": "Follow-up 331: true while the Observation holds her Plan"
           }
         },
         "required": [
@@ -16208,6 +16448,27 @@
           "voidedByName": {
             "type": "string",
             "description": "Follow-up 329: the full name of who voided it."
+          },
+          "observedAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Follow-up 331: when the sale was observed; kept after a void, absent once regularized."
+          },
+          "observedByName": {
+            "type": "string",
+            "description": "Follow-up 331: the full name of who observed it."
+          },
+          "observeReason": {
+            "type": "string",
+            "description": "Follow-up 331: why it was observed, as the Client reads it."
+          },
+          "paused": {
+            "type": "boolean",
+            "description": "Follow-up 331: true while the Observation holds her Plan. Older builds ignore it."
+          },
+          "regularizationPending": {
+            "type": "boolean",
+            "description": "Follow-up 331: a new receipt waits for review; receipt and receiptUrl show it."
           }
         },
         "required": [
@@ -19183,6 +19444,86 @@
         },
         "required": [
           "items"
+        ]
+      },
+      "ObservePaymentDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "description": "Why the money did not arrive. The Client reads it as written. Required, at most 300 characters."
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "ObservedPaymentDto": {
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "observationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "observedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "paymentId",
+          "observationId",
+          "reason",
+          "observedAt"
+        ]
+      },
+      "RegularizePaymentDto": {
+        "type": "object",
+        "properties": {
+          "imageAssetId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The new transfer receipt."
+          }
+        },
+        "required": [
+          "imageAssetId"
+        ]
+      },
+      "PaymentRegularizationDto": {
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "regularizationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending"
+            ]
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "paymentId",
+          "regularizationId",
+          "state",
+          "submittedAt"
         ]
       },
       "EvaluationSlotDto": {

@@ -26,4 +26,10 @@ export interface DecidedPaymentDto {
   voidedAt?: string;
   /** The full name of who voided it */
   voidedByName?: string;
+  /** Follow-up 331: when it was observed, until regularized */
+  observedAt?: string;
+  /** Follow-up 331: the full name of who observed it */
+  observedByName?: string;
+  /** Follow-up 331: true while the Observation holds her Plan */
+  paused?: boolean;
 }

@@ -82,4 +82,14 @@ export interface PaymentReviewDto {
   voidedAt?: string;
   /** Follow-up 329: the full name of who voided it. */
   voidedByName?: string;
+  /** Follow-up 331: when the sale was observed; kept after a void, absent once regularized. */
+  observedAt?: string;
+  /** Follow-up 331: the full name of who observed it. */
+  observedByName?: string;
+  /** Follow-up 331: why it was observed, as the Client reads it. */
+  observeReason?: string;
+  /** Follow-up 331: true while the Observation holds her Plan. Older builds ignore it. */
+  paused?: boolean;
+  /** Follow-up 331: a new receipt waits for review; receipt and receiptUrl show it. */
+  regularizationPending?: boolean;
 }
