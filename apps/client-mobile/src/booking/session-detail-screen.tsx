@@ -29,6 +29,7 @@ import { usePaymentStanding } from "../payments/payment-standing";
 import { useResendReceipt } from "../payments/use-resend-receipt";
 import { SessionDetailLoading } from "./booking-loading";
 import { BookingOffFooter, bookingOffReason } from "./booking-off-footer";
+import { FirstClassCard, useIsFirstBooking } from "./first-class-card";
 import { FooterNotice } from "./footer-notice";
 import { FrozenBookingFooter } from "./frozen-booking-footer";
 import { OwnBookingFooter } from "./own-booking-footer";
@@ -59,6 +60,11 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
     query: { refetchOnMount: "always" },
   });
   const studioRules = useStudioRules(fetcher);
+  const ownBookingId =
+    session.data?.status === 200 && session.data.data.yourBooking?.relation === "this_class"
+      ? session.data.data.yourBooking.bookingId
+      : undefined;
+  const firstBooking = useIsFirstBooking(ownBookingId);
   const subscription = useGetCurrentClientSubscription({ fetcher });
   const { pending: paymentPending, standing } = usePaymentStanding(fetcher);
   const resendReceipt = useResendReceipt();
@@ -181,6 +187,7 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
             testID="session-pause-notice"
           />
         )}
+        {firstBooking ? <FirstClassCard /> : null}
         {detail.classType.description.length === 0 ? null : (
           <View style={styles.aboutCard} testID="session-about">
             <Text accessibilityRole="header" variant="titulo-fila">
