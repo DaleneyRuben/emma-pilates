@@ -42,17 +42,26 @@ function extraOrigin(line: string | null | undefined): string | null {
  * «Comprar un plan» is then the screen's solid block.
  */
 export function SubscriptionHero({
+  paused = false,
   status,
   subscription,
+  voidedOn,
 }: {
+  /** Follow-up 331 (C3): an observed payment holds the Plan. */
+  paused?: boolean;
   status: keyof typeof statusLabels;
   subscription: ClientSubscriptionSummaryDto;
+  /** Follow-up 331 (C8): the day its sale was voided. */
+  voidedOn?: string;
 }) {
   const expired = status === "expired";
   // Walkthrough n.º 61: live extra classes count with the Plan's own.
   const { left, breakdown } = expired ? { left: 0, breakdown: null } : planClasses(subscription);
   const origin = extraOrigin(subscription.extraClassesLine);
-  const end = `${expired ? "venció" : "vence"} el ${formatCivilDate(subscription.endsOn)}`;
+  const end =
+    voidedOn === undefined
+      ? `${expired ? "venció" : "vence"} el ${formatCivilDate(subscription.endsOn)}`
+      : `compra anulada el ${formatCivilDate(voidedOn)}`;
   const detail =
     breakdown === null
       ? end.charAt(0).toUpperCase() + end.slice(1)
@@ -68,7 +77,11 @@ export function SubscriptionHero({
           <Text style={styles.name} variant="titulo-fila">
             {name}
           </Text>
-          <StatePill tone="outline">{statusLabels[status]}</StatePill>
+          {voidedOn === undefined ? (
+            <StatePill tone="outline">{statusLabels[status]}</StatePill>
+          ) : (
+            <StatePill tone="soft">Anulada</StatePill>
+          )}
         </View>
         <View style={styles.count}>
           <PlanRing left={0} of={of} />
@@ -94,9 +107,13 @@ export function SubscriptionHero({
         <Text style={styles.name} tone="onDark" variant="titulo-seccion">
           {name}
         </Text>
-        <View style={styles.pill}>
-          <Text variant="pastilla">{statusLabels[status]}</Text>
-        </View>
+        {paused ? (
+          <StatePill tone="soft">En pausa</StatePill>
+        ) : (
+          <View style={styles.pill}>
+            <Text variant="pastilla">{statusLabels[status]}</Text>
+          </View>
+        )}
       </View>
       <View style={[styles.count, styles.countOnHero]} testID="subscription-hero-count">
         <View style={styles.ringDisc}>

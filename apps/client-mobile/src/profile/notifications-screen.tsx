@@ -45,7 +45,10 @@ export function ClientNotificationsScreen() {
       backLabel={backLabel}
       onBack={() => navigation.goBack()}
       onOpen={(notification) => {
-        const route = clientNotificationDestination(notification.destinationType ?? null);
+        const route = clientNotificationDestination(
+          notification.destinationType ?? null,
+          notification.type,
+        );
         if (route !== null) navigation.navigate(...route);
       }}
     />

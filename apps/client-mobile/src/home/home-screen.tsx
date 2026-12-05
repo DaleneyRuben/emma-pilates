@@ -30,6 +30,7 @@ import { useResendReceipt } from "../payments/use-resend-receipt";
 import { freezeToAnnounce, HomeFreezeNotice } from "./home-freeze-notice";
 import { HomeHeader } from "./home-header";
 import { HomeLoading } from "./home-loading";
+import { HomePauseNotice, pauseLockNote } from "./home-pause-notice";
 import { evaluationShortcut, referralShortcut } from "./home-format";
 import { bookingLockNote, PaymentInReviewCard, PaymentRejectedCard } from "./home-payment-card";
 import { GuestPassCard, InactiveInviteNotice, PurchasePlanCard } from "./home-plan-card";
@@ -58,6 +59,7 @@ type HomeNavigation = {
         | "Bookings"
         | "Plans"
         | "PaymentStatus"
+        | "RegularizePayment"
         | "Subscription"
         | "EvaluationAvailability"
         | "Notifications"
@@ -118,6 +120,10 @@ export function HomeScreen() {
 
   // C02f: a Guest Pass is not a paid Plan; its card is the screen's offer.
   const guestPass = hasActivePlan && view.subscription?.guestPass !== undefined;
+  // Follow-up 331 (C2, C5): an observed payment holds the Plan, so Inicio
+  // offers no booking and no plan row, as without a Plan.
+  const pause = hasActivePlan ? view.pause : undefined;
+  const bookable = hasActivePlan && pause === undefined;
   const nextClass =
     hasActivePlan && bookings.data?.status === 200
       ? nextBookedClass(bookings.data.data)
@@ -152,6 +158,7 @@ export function HomeScreen() {
           // Rosa Emma C02c2, C02f: a notice or the Guest Pass card is the
           // screen's one hero.
           quiet={
+            pause !== undefined ||
             standing.kind !== "none" ||
             freezeNotice !== null ||
             view.subscription?.guestPass !== undefined
@@ -167,7 +174,7 @@ export function HomeScreen() {
     />
   );
   const bookBlock =
-    hasActivePlan && view.subscription?.guestPass === undefined ? (
+    bookable && view.subscription?.guestPass === undefined ? (
       // FIX-082 (Inicio option A): the one solid action, under the promotion;
       // a Guest Pass card carries its own. A rejected receipt's block holds
       // the solid action, so booking turns secondary there (C8 C).
@@ -196,11 +203,13 @@ export function HomeScreen() {
         view={view}
       />
     ) : hasActivePlan ? (
-      <PlanRow
-        expiringSoon={view.status === "expiring_soon"}
-        onPress={() => navigation.navigate("Subscription")}
-        subscription={view.subscription!}
-      />
+      pause === undefined ? (
+        <PlanRow
+          expiringSoon={view.status === "expiring_soon"}
+          onPress={() => navigation.navigate("Subscription")}
+          subscription={view.subscription!}
+        />
+      ) : null
     ) : standing.kind === "none" ? (
       <>
         {view?.inactiveInvite === undefined ? null : (
@@ -215,7 +224,7 @@ export function HomeScreen() {
   // 02T: on a tablet the next class sits beside the Plan and the button, then
   // the promotion, then «Tus próximas clases» beside the shortcuts.
   const pairedOnTablet =
-    wide && nextClass !== undefined && hasActivePlan && view.subscription?.guestPass === undefined;
+    wide && nextClass !== undefined && bookable && view.subscription?.guestPass === undefined;
   // Board 02T Android (800 pt, audit row 31): one 720 column where only the
   // next class and the plan pair up; the iPad (834 pt and up) keeps two columns.
   const narrowPair = pairedOnTablet && windowWidth < narrowTabletWidth;
@@ -223,7 +232,7 @@ export function HomeScreen() {
 
   const shortcutsBlock = (
     <ShortcutSection>
-      {hasActivePlan ? (
+      {bookable ? (
         <ShortcutTiles stacked={pairedOnTablet && !narrowPair}>
           <ShortcutTile {...evaluationTile} />
           <ShortcutTile {...referralTile} />
@@ -232,7 +241,9 @@ export function HomeScreen() {
         <ShortcutRows>
           {/* Follow-up 294 §2 (C02b): she may browse without a Plan; a
                 payment in review or rejected keeps its lock (C02c, C02d). */}
-          {standing.kind === "none" ? (
+          {pause !== undefined ? (
+            <LockedShortcutRow label="Reservar una clase" note={pauseLockNote(pause)} />
+          ) : standing.kind === "none" ? (
             <ShortcutRow
               icon="calendar"
               label="Reservar una clase"
@@ -278,7 +289,15 @@ export function HomeScreen() {
               testID="home-offline-notice"
             />
           ) : null}
-          {standing.kind === "in_review" ? (
+          {pause !== undefined ? (
+            <HomePauseNotice
+              // C5: Mi plan says where the new receipt stands.
+              onOpenStatus={() => navigation.navigate("Subscription")}
+              onRegularize={() => navigation.navigate("RegularizePayment")}
+              pause={pause}
+              planName={view.subscription?.planName ?? ""}
+            />
+          ) : standing.kind === "in_review" ? (
             <PaymentInReviewCard
               hasActivePlan={hasActivePlan}
               onOpen={() => navigation.navigate("PaymentStatus")}

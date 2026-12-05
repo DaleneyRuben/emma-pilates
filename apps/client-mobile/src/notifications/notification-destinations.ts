@@ -2,7 +2,12 @@ export type ClientNotificationRoute =
   | readonly [
       "ProfileTab",
       {
-        screen: "Subscription" | "EvaluationAvailability" | "PaymentStatus" | "MyInvoices";
+        screen:
+          | "Subscription"
+          | "EvaluationAvailability"
+          | "PaymentStatus"
+          | "MyInvoices"
+          | "RegularizePayment";
       },
     ]
   | readonly ["Bookings", { screen: "MyBookings" }];
@@ -19,14 +24,28 @@ const routes: Readonly<Record<string, ClientNotificationRoute>> = {
   session: ["Bookings", { screen: "MyBookings" }],
 };
 
+// Follow-up 331 (C1): these payment notices open where she sends a new
+// receipt, not the status of her latest purchase.
+const byType: Readonly<Record<string, ClientNotificationRoute>> = {
+  payment_observed: ["ProfileTab", { screen: "RegularizePayment" }],
+  payment_regularization_rejected: ["ProfileTab", { screen: "RegularizePayment" }],
+};
+
 // The one map from a notification's destination to a Client screen, shared by
 // the inbox and push taps (NOT-002).
 export function clientNotificationDestination(
   destinationType: string | null,
+  type?: string,
 ): ClientNotificationRoute | null {
-  if (destinationType === null || !Object.hasOwn(routes, destinationType)) return null;
+  const route =
+    type !== undefined && Object.hasOwn(byType, type)
+      ? byType[type]
+      : destinationType !== null && Object.hasOwn(routes, destinationType)
+        ? routes[destinationType]
+        : null;
+  if (route === null) return null;
   // Walkthrough n.º 55: React Navigation applies a params object only once,
   // so each notification gets its own copy.
-  const [tab, params] = routes[destinationType];
+  const [tab, params] = route;
   return [tab, { ...params }] as ClientNotificationRoute;
 }

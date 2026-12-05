@@ -7,7 +7,12 @@ export type ClientNotificationActionRoute =
       "ProfileTab",
       {
         screen:
-          "EvaluationAvailability" | "MyInvoices" | "PaymentStatus" | "Plans" | "Subscription";
+          | "EvaluationAvailability"
+          | "MyInvoices"
+          | "PaymentStatus"
+          | "Plans"
+          | "RegularizePayment"
+          | "Subscription";
       },
     ]
   | readonly ["ProfileTab", { screen: "InvoiceDetail"; params: { paymentId: string } }];
@@ -28,6 +33,11 @@ const myEvaluation = {
 const anotherSlot = { ...myEvaluation, label: "Elegir otro horario" };
 const plans = { label: "Ver planes", route: ["ProfileTab", { screen: "Plans" }] } as const;
 const myPlan = { label: "Ver mi plan", route: ["ProfileTab", { screen: "Subscription" }] } as const;
+// Follow-up 331 (C1): an observed payment, or its new receipt refused.
+const regularize = {
+  label: "Regularizar mi pago",
+  route: ["ProfileTab", { screen: "RegularizePayment" }],
+} as const;
 
 const byType: Readonly<Record<string, (notice: Notice) => ClientNotificationAction>> = {
   // An evaluation's payment notices belong to the evaluation, not the plan.
@@ -44,6 +54,11 @@ const byType: Readonly<Record<string, (notice: Notice) => ClientNotificationActi
         ? ["ProfileTab", { screen: "MyInvoices" }]
         : ["ProfileTab", { screen: "InvoiceDetail", params: { paymentId: destinationId } }],
   }),
+  payment_observed: () => regularize,
+  payment_regularization_rejected: () => regularize,
+  payment_regularized: () => myPlan,
+  // C7: a voided sale says nothing more than Mi plan does.
+  purchase_voided: () => myPlan,
   freeze_approved: () => myPlan,
   freeze_refused: () => myPlan,
   subscription_expiring: () => ({ ...plans, label: "Renovar mi plan" }),

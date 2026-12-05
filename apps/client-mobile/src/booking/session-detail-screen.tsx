@@ -33,6 +33,7 @@ import { BookingOffFooter, bookingOffReason } from "./booking-off-footer";
 import { FooterNotice } from "./footer-notice";
 import { FrozenBookingFooter } from "./frozen-booking-footer";
 import { OwnBookingFooter } from "./own-booking-footer";
+import { PausedBookingFooter } from "./paused-booking-footer";
 import { usesLine } from "./session-detail-copy";
 import { SessionFacts } from "./session-facts";
 import { SessionHero } from "./session-hero";
@@ -152,6 +153,9 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
     view?.freeze?.state === "approved" &&
     classDay >= view.freeze.startsOn &&
     classDay <= view.freeze.endsOn;
+  // Follow-up 331 (C6): the server refuses a Booking or a waitlist entry
+  // while an observed payment holds the Plan.
+  const pause = hasPlan ? view.pause : undefined;
   // C04r: the week's classes used, with no extra class to spend.
   const capReached =
     hasAllowance &&
@@ -161,7 +165,7 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
   // At 0 the week is either used (C04r says so) or an extra class books it
   // (test session: «Te quedan 0» beside an active button), so 0 says nothing.
   const classesLeftLine =
-    frozenOnClassDay || capReached || detail.classesLeftThisWeek === 0
+    frozenOnClassDay || pause !== undefined || capReached || detail.classesLeftThisWeek === 0
       ? null
       : // E5: a class in another week says «Esa semana…», as Reservar does.
         weekNoticeLine(detail.classesLeftThisWeek, classDay, boliviaCivilDate(new Date()));
@@ -183,6 +187,15 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
           full={full}
           waitlistOpen={waitlistOpen}
         />
+        {pause === undefined ? null : (
+          // C6: the aviso strip with the calendar, in bold.
+          <NoticeRow
+            icon="calendar"
+            message="Tu plan está en pausa"
+            strong
+            testID="session-pause-notice"
+          />
+        )}
         {classesLeftLine === null ? null : (
           // C04: the kit's white aviso strip with the calendar, as on Reservar.
           <NoticeRow
@@ -217,6 +230,11 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
                 ])
               }
               onOpenBooking={() => navigation.navigate("Bookings", { screen: "MyBookings" })}
+            />
+          ) : pause !== undefined ? (
+            <PausedBookingFooter
+              onRegularize={() => navigation.navigate("RegularizePayment")}
+              pause={pause}
             />
           ) : frozenOnClassDay && view?.freeze != null ? (
             <FrozenBookingFooter

@@ -15,11 +15,10 @@ import { useClientFetcher } from "../client-fetcher";
 import { problemMessage } from "./session-detail-copy";
 import type { ConfirmedBooking } from "./session-detail-screen";
 
-
 export type DetailNavigation = {
   goBack: () => void;
   navigate: {
-    (screen: "Plans" | "PaymentStatus"): void;
+    (screen: "Plans" | "PaymentStatus" | "RegularizePayment"): void;
     (
       screen: "Bookings",
       params: { screen: "MyBookings"; params?: { confirmed: ConfirmedBooking } },
