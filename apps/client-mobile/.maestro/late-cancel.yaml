@@ -1,0 +1,53 @@
+# Follow-up 332 (C04z2, booking ADR-0016): a booking inside the 2 h 30 window
+# can still be cancelled; the sheet says the class is deducted and the spot
+# goes to the waitlist. The flow seeds Lucía's booking about 10 minutes away
+# (scripts/seed.js «reschedule»), so it needs API_URL and fails late in the
+# evening. Leaves the class spent from her Plan.
+appId: ${APP_ID}
+env:
+  EMAIL: lucia@example.com
+---
+- runScript:
+    file: scripts/seed.js
+    env:
+      SEED: reschedule
+- runFlow: subflows/login.yaml
+- extendedWaitUntil:
+    visible:
+      id: "home-plan-card"
+    timeout: 30000
+- takeScreenshot: client-usability-6-home
+- tapOn:
+    id: "tab-bookings"
+- extendedWaitUntil:
+    visible:
+      id: "booking-late-cancel-.*"
+    timeout: 30000
+- assertVisible:
+    id: "booking-reschedule-.*"
+- takeScreenshot: client-usability-7-bookings
+- tapOn:
+    id: "booking-late-cancel-.*"
+- extendedWaitUntil:
+    visible:
+      id: "session-cancel"
+    timeout: 15000
+- swipe:
+    start: "50%,70%"
+    end: "50%,30%"
+- takeScreenshot: client-usability-8-detail
+- tapOn:
+    id: "session-cancel"
+- extendedWaitUntil:
+    visible:
+      id: "session-late-cancel-confirm"
+    timeout: 10000
+- assertVisible: ".*se descuenta de tu plan.*"
+- takeScreenshot: client-usability-9-late-sheet
+- tapOn:
+    id: "session-late-cancel-confirm"
+- extendedWaitUntil:
+    notVisible:
+      id: "session-late-cancel-sheet"
+    timeout: 15000
+- takeScreenshot: client-usability-10-cancelled

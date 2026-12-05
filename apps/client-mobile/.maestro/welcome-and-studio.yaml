@@ -1,0 +1,48 @@
+# Follow-up 332: the one welcome (C27), «Cómo funciona el estudio» (C28) and
+# «El estudio» (C29/C29b) from Perfil › Ayuda (C18u). Mariana has never signed
+# in on a fresh fixtures database, so she sees the welcome; the flow seeds
+# Centro's Maps link and two WhatsApp numbers (scripts/seed.js
+# «studio-contact»), so it needs API_URL. Leaves Mariana's welcome seen.
+appId: ${APP_ID}
+env:
+  EMAIL: mariana@example.com
+  KEEP_WELCOME: "yes"
+---
+- runScript:
+    file: scripts/seed.js
+    env:
+      SEED: studio-contact
+- runFlow: subflows/login.yaml
+- extendedWaitUntil:
+    visible:
+      id: "welcome-start"
+    timeout: 30000
+- assertVisible: "Bienvenida a Emma Pilates Studio"
+- takeScreenshot: client-usability-1-welcome
+- tapOn: "Ver cómo funciona el estudio"
+- extendedWaitUntil:
+    visible: "Cómo funciona el estudio"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Sin límite de clases por semana"
+    direction: DOWN
+- takeScreenshot: client-usability-2-rules
+# A second tap on the focused tab returns Perfil to its first screen.
+- tapOn:
+    id: "tab-profile"
+- tapOn:
+    id: "tab-profile"
+- extendedWaitUntil:
+    visible: "El estudio.*"
+    timeout: 15000
+- takeScreenshot: client-usability-3-profile
+- tapOn: "El estudio.*"
+- extendedWaitUntil:
+    visible: "Cómo llegar"
+    timeout: 15000
+- assertVisible: ".*Escríbenos por WhatsApp.*"
+- takeScreenshot: client-usability-4-studio
+- swipe:
+    start: "50%,70%"
+    end: "50%,30%"
+- takeScreenshot: client-usability-5-studio-end

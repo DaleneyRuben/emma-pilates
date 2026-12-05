@@ -14,6 +14,8 @@ executionOrder:
   # it runs last.
   flowsOrder:
     - login-errors-and-recovery
+    # Mariana's first sign-in shows the welcome; later flows close it.
+    - welcome-and-studio
     - book-and-cancel-class
     - email-change
     - profile-phone
@@ -30,6 +32,7 @@ executionOrder:
     - fix227-expired-qr
     - waitlist-join-and-leave
     - reschedule-booking
+    - late-cancel
     - campaign-extra-class
     - close-account
     - trainer-face

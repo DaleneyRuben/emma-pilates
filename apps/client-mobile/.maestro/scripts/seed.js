@@ -8,6 +8,8 @@
 //   the worker's empty-class check) to move it to.
 // - "campaign": a one-class campaign «Inicio de año» for every active Client
 //   (FIX-064), so Mi plan shows «Clases extra: … · …».
+// - "studio-contact": Centro's Google Maps link and two WhatsApp numbers, one
+//   labelled «Recepción», for «El estudio» (follow-up 332, C29).
 // Writes output.sessionId, output.targetId, output.targetTime (HH:MM) and
 // output.date (YYYY-MM-DD), both in Bolivia, for the flow's selectors.
 
@@ -128,6 +130,19 @@ if (SEED === "full-session") {
     .toISOString()
     .slice(11, 16);
   output.date = boliviaDate(new Date(source.startsAt));
+} else if (SEED === "studio-contact") {
+  must(
+    request("PUT", "/administrator/branches/" + centro.id, admin, {
+      name: centro.name,
+      address: centro.address,
+      mapsUrl: "https://maps.app.goo.gl/mnNDYQfm1F5TAUGy7?g_st=ic",
+      whatsappNumbers: [
+        { phone: "+59169041516", label: null },
+        { phone: "+59170000002", label: "Recepción" },
+      ],
+    }),
+    "branch contact",
+  );
 } else if (SEED === "campaign") {
   must(
     request(
