@@ -91,14 +91,17 @@ describe("Client Perfil groups", () => {
     ]);
   });
 
-  it("starts Ayuda with Envíanos tu opinión, then Preguntas frecuentes, with no subtitles", async () => {
+  // Follow-up 332 (M4): «El estudio» leads Ayuda with its one subtitle.
+  it("starts Ayuda with El estudio, then Envíanos tu opinión and Preguntas frecuentes", async () => {
     const screen = await openProfile();
 
     expect(rowsOf(screen, "profile-group-help")).toEqual([
+      "El estudio, Cómo llegar, WhatsApp y reglas",
       "Envíanos tu opinión",
       "Preguntas frecuentes",
     ]);
     const help = within(screen.getByTestId("profile-group-help"));
+    expect(help.getByTestId("glyph-store", hidden)).toBeOnTheScreen();
     expect(help.getByTestId("glyph-message", hidden)).toBeOnTheScreen();
     expect(help.getByTestId("glyph-mail", hidden)).toBeOnTheScreen();
     expect(screen.queryByText("Contacto y WhatsApp del estudio")).toBeNull();

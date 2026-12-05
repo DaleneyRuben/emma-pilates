@@ -20,6 +20,7 @@ import { Pressable, StyleSheet, View } from "react-native";
  */
 export function ProfileRow({
   chevron = true,
+  detail,
   icon,
   label,
   onPress,
@@ -28,6 +29,8 @@ export function ProfileRow({
   value,
 }: {
   chevron?: boolean;
+  /** A `secundario` line under the label, such as «Cómo llegar, WhatsApp y reglas» (M4). */
+  detail?: string;
   icon: GlyphName;
   label: string;
   onPress: () => void;
@@ -39,7 +42,7 @@ export function ProfileRow({
 }) {
   return (
     <Pressable
-      accessibilityLabel={value === undefined ? label : `${label}, ${value}`}
+      accessibilityLabel={[label, detail, value].filter(Boolean).join(", ")}
       accessibilityRole="button"
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
@@ -48,9 +51,16 @@ export function ProfileRow({
         <Glyph color={colors.text} name={icon} size={20} strokeWidth={1.7} />
       </View>
       {/* Follow-up 293: a row is its label alone, with no line under it. */}
-      <Text style={styles.label} variant="titulo-fila">
-        {label}
-      </Text>
+      {detail === undefined ? (
+        <Text style={styles.label} variant="titulo-fila">
+          {label}
+        </Text>
+      ) : (
+        <View style={styles.labels}>
+          <Text variant="titulo-fila">{label}</Text>
+          <Text variant="secundario">{detail}</Text>
+        </View>
+      )}
       {value === undefined ? null : pill ? (
         // Audit row 23: the label centred in the row, not at its first line.
         <StatePill style={styles.endPill} testID="profile-row-pill" tone={pillTone}>
@@ -94,6 +104,7 @@ const styles = StyleSheet.create({
   // Audit CH-13 (C18): the hairline inset by the row's 12 pt sides.
   hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.md },
   label: { flex: 1 },
+  labels: { flex: 1, gap: 1 },
   pressed: { backgroundColor: colors.rowHover },
   // Audit CH-13 (C18 fila): gap 10, padding 6/12, at least 48 pt.
   row: {

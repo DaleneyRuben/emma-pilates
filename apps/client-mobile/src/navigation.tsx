@@ -44,6 +44,9 @@ import { ClientNotificationsScreen } from "./profile/notifications-screen";
 import { ProfileScreen } from "./profile/profile-screen";
 import { FreezePlanScreen } from "./subscription/freeze-plan-screen";
 import { SubscriptionScreen } from "./subscription/subscription-screen";
+import { StudioRulesScreen } from "./studio/studio-rules-screen";
+import { StudioScreen } from "./studio/studio-screen";
+import { WelcomeGate } from "./studio/welcome-gate";
 
 const unavailableFetcher: typeof globalThis.fetch = async () => {
   throw new Error("The authenticated API fetcher is unavailable");
@@ -147,6 +150,9 @@ const ProfileStack = createNativeStackNavigator({
     ChangePassword: ClientChangePasswordScreen,
     Feedback: ClientFeedbackScreen,
     CloseAccount: CloseAccountScreen,
+    // Follow-up 332: «El estudio» and «Cómo funciona el estudio» (M1–M4).
+    Studio: StudioScreen,
+    StudioRules: StudioRulesScreen,
     ...shortcutScreens,
     ...planScreens,
   },
@@ -275,7 +281,13 @@ function ClientScreens({
             >
               {({ onReady, ref }) =>
                 emailChangeToken === null ? (
-                  <AuthenticatedClientNavigation onReady={onReady} ref={ref} />
+                  <WelcomeGate
+                    onRules={() =>
+                      ref.navigate("ProfileTab", { screen: "StudioRules", initial: false })
+                    }
+                  >
+                    <AuthenticatedClientNavigation onReady={onReady} ref={ref} />
+                  </WelcomeGate>
                 ) : (
                   <SignedInEmailChangeLink
                     api={authenticationApi}

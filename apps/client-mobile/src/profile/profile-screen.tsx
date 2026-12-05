@@ -50,7 +50,8 @@ type ProfileNavigation = {
       | "CloseAccount"
       | "Referrals"
       | "EvaluationAvailability"
-      | "MyInvoices",
+      | "MyInvoices"
+      | "Studio",
   ) => void;
   setParams: (params: ProfileParams) => void;
 };
@@ -256,6 +257,13 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
               <View testID="profile-group-help">
                 <SectionTitle>Ayuda</SectionTitle>
                 <ProfileRowCard>
+                  {/* Follow-up 332 (M4): the studio's address, WhatsApp and rules. */}
+                  <ProfileRow
+                    detail="Cómo llegar, WhatsApp y reglas"
+                    icon="store"
+                    label="El estudio"
+                    onPress={() => navigation.navigate("Studio")}
+                  />
                   <ProfileRow
                     icon="message"
                     label="Envíanos tu opinión"
