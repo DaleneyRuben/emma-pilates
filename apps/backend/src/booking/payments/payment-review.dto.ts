@@ -49,6 +49,13 @@ export class PendingPaymentDto {
 
   @ApiProperty()
   receiptAvailable!: boolean;
+
+  @ApiPropertyOptional({
+    enum: [true],
+    description:
+      'Follow-up 331: a new receipt for an observed, confirmed sale («Regularización»). Older builds ignore it.',
+  })
+  regularization?: true;
 }
 
 export class PaymentReceiptDto {
@@ -124,6 +131,35 @@ export class PaymentReviewDto extends PaymentDto {
     description: 'Follow-up 329: the full name of who voided it.',
   })
   voidedByName?: string;
+
+  @ApiPropertyOptional({
+    format: 'date-time',
+    description:
+      'Follow-up 331: when the sale was observed; kept after a void, absent once regularized.',
+  })
+  observedAt?: Date;
+
+  @ApiPropertyOptional({
+    description: 'Follow-up 331: the full name of who observed it.',
+  })
+  observedByName?: string;
+
+  @ApiPropertyOptional({
+    description: 'Follow-up 331: why it was observed, as the Client reads it.',
+  })
+  observeReason?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Follow-up 331: true while the Observation holds her Plan. Older builds ignore it.',
+  })
+  paused?: boolean;
+
+  @ApiPropertyOptional({
+    description:
+      'Follow-up 331: a new receipt waits for review; receipt and receiptUrl show it.',
+  })
+  regularizationPending?: boolean;
 }
 
 // Follow-up 329 «Revisados»: a decided transfer and who decided it.
@@ -165,6 +201,22 @@ export class DecidedPaymentDto {
 
   @ApiPropertyOptional({ description: 'The full name of who voided it' })
   voidedByName?: string;
+
+  @ApiPropertyOptional({
+    format: 'date-time',
+    description: 'Follow-up 331: when it was observed, until regularized',
+  })
+  observedAt?: Date;
+
+  @ApiPropertyOptional({
+    description: 'Follow-up 331: the full name of who observed it',
+  })
+  observedByName?: string;
+
+  @ApiPropertyOptional({
+    description: 'Follow-up 331: true while the Observation holds her Plan',
+  })
+  paused?: boolean;
 }
 
 export class DecidedPaymentPageDto {

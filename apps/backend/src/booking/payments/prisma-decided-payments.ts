@@ -13,6 +13,10 @@ import {
   clientNameSelect,
 } from '../client/client-photo-of';
 import type { ClientPhotoRef } from '../client/client-photo-of';
+import {
+  observationFieldsOf,
+  observationSelect,
+} from './observation/observation-read';
 import { saleLabel } from './payment-label';
 
 const staffName = {
@@ -65,6 +69,10 @@ export type DecidedPaymentSummary = {
   decidedByName: string;
   voidedAt?: Date;
   voidedByName?: string;
+  /** Booking ADR-0015: who observed it and when, and whether it is on hold. */
+  observedAt?: Date;
+  observedByName?: string;
+  paused?: boolean;
 };
 
 export type DecidedPaymentPage = {
@@ -123,6 +131,7 @@ export const listDecidedTransfers = async (
       amountDueCentavos: true,
       client: clientNameSelect,
       ...decisionSelect,
+      ...observationSelect,
     },
   });
   const shown = rows.slice(0, page.limit);
@@ -130,6 +139,7 @@ export const listDecidedTransfers = async (
   return {
     items: shown.map((row) => {
       const kind = row.kind === PaymentKind.EVALUATION ? 'evaluation' : 'plan';
+      const { observedAt, observedByName, paused } = observationFieldsOf(row);
       return {
         id: row.id,
         ...clientNameAndPhoto(row.client),
@@ -140,6 +150,9 @@ export const listDecidedTransfers = async (
         decidedAt: row.decidedAt ?? new Date(0),
         decidedByName: '',
         ...decisionNames(row),
+        ...(observedAt === undefined
+          ? {}
+          : { observedAt, observedByName, paused }),
       };
     }),
     nextCursor:

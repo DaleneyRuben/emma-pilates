@@ -123,6 +123,11 @@ import {
   type DecidedPaymentPage,
   listDecidedTransfers,
 } from './prisma-decided-payments';
+import {
+  observationFieldsOf,
+  observationSelect,
+  pendingRegularizationReceipt,
+} from './observation/observation-read';
 import { evaluationSaleSelect, evaluationStartsAtOf } from './evaluation-sale';
 import {
   notifyPaymentSubmitted,
@@ -1427,6 +1432,7 @@ export function createPrismaPaymentCommands(
         receiptImageAsset: { select: receiptSelect },
         ...evaluationSaleSelect,
         ...decisionSelect,
+        ...observationSelect,
       },
     });
     if (row === null) throw rule('payment_not_found', 'Payment not found');
@@ -1439,8 +1445,11 @@ export function createPrismaPaymentCommands(
   ): Promise<PaymentReview> => {
     requireAdministrator(principal);
     const row = await loadReview(command.paymentId);
+    // Booking ADR-0015: a Regularization's receipt replaces the first one.
     const receipt = evaluationReceiptOf(
-      row.receiptImageAsset ?? row.purchaseIntent?.receiptImageAsset,
+      pendingRegularizationReceipt(row) ??
+        row.receiptImageAsset ??
+        row.purchaseIntent?.receiptImageAsset,
     );
     const view = toPaymentView(row);
     const kind = row.kind === 'EVALUATION' ? 'evaluation' : 'plan';
@@ -1449,6 +1458,7 @@ export function createPrismaPaymentCommands(
       ...clientNameAndPhoto(row.client),
       // Follow-up 329: who decided it and, once voided, who voided it.
       ...decisionNames(row),
+      ...observationFieldsOf(row),
       kind,
       ...evaluationStartsAtOf(row),
       nextPlan: await isNextPlanPayment(

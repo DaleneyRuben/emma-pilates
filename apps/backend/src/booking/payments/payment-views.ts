@@ -1,3 +1,4 @@
+import type { ObservationFields } from './observation/observation-read';
 import type { ClientPhotoRef } from '../client/client-photo-of';
 import {
   PaymentMethod,
@@ -93,6 +94,8 @@ export type PendingPaymentSummary = {
   amountDueCentavos: number;
   submittedAt: Date;
   receiptAvailable: boolean;
+  /** Booking ADR-0015: a new receipt for an observed, confirmed sale. */
+  regularization?: true;
 };
 
 export type PaymentReview = PaymentView & {
@@ -110,7 +113,7 @@ export type PaymentReview = PaymentView & {
   decidedByName?: string;
   voidedAt?: Date;
   voidedByName?: string;
-};
+} & ObservationFields;
 
 const intentStates: Record<PurchaseIntentState, PurchaseIntentView['state']> = {
   [PurchaseIntentState.OPEN]: 'open',
