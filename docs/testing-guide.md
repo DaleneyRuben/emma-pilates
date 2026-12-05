@@ -45,7 +45,7 @@ numbered tests.
 | Screen states                | The mobile apps' load failures, action failures, offline banner, and link screens (Test 71); Inicio from the last profile when the phone has no connection (Test 75); the admin web's empty studio, empty filters, load failures, the startup «Sin conexión» page, and the unknown address (Test 72) | The admin web's «No tienes permiso…» copies need a `403` an Administrator cannot provoke (Jest covers them) |
 | Accessibility                | The code audit of Dynamic Type, reading order, Reduce Motion, and admin keyboard order (Test 115) | The device pass was not run: VoiceOver, TalkBack, and the largest text size are still unread |
 | Operations                   | Release to staging and promote (Test 40), pause and resume staging, copy production into staging, personal data requests, incidents, secrets rotation, the monthly reminder, the restore drill, and the uptime monitors (Test 74); CI's audit, gitleaks, migrations-drift, and public-site jobs and Dependabot (Test 73); the mobile release workflows refuse to publish without the owner secret (Test 108); backups (Test 43); monitors and error reporting (Tests 37, 44, 47); production checks (Test 38); connections (Test 39) | Most steps touch the provider consoles the user holds; the guide names what to rehearse without production |
-| Weekly cap                   | Book up to the cap snapshotted on a Plan, see `classesLeftThisWeek` count down, and get `409 weekly_cap_reached` on the next Booking or Waitlist join unless an extra class remains (Test 91) | Reservar says «Te quedan N clases esta semana» once above the days and Inicio's plan row says «Esta semana te quedan N» (Test 176, FIX-082) |
+| Weekly cap (retired)         | No cap any more ([booking ADR-0016](../booking/docs/adr/0016-no-weekly-cap-and-late-cancellation-deducts.md)): a Client books every class her allowance holds in one week, a Plan may only recommend a number, and a late cancellation is allowed and deducts the class (Test 234) | Test 91 describes the retired cap; `classesLeftThisWeek` and `weeklyClassCap` stay in the API, deprecated and always empty |
 | Money format                 | Whole bolivianos in both apps («Bs 560») and centavos on the admin web («Bs 560,00») (Test 112) | A leftover fraction of a boliviano is not in the fixtures; the unit tests cover the rounding. Credit is retired (PAY-005), so no screen shows a credit line |
 | Mobile builds and stores     | EAS development builds (Test 45), local release builds for the launch screen and the QR save (Tests 51, 65), the staging variant beside the store app (Test 55), Play Internal testing on production (Test 48), and the release bundle smoke (Test 19); raising a Session's capacity promotes its Waitlist, and an Attendance correction is audited (Test 83) | Each EAS build spends one of the month's 15; iOS store builds go to TestFlight after the owner's one-time setup (mobile-release runbook) |
 | Trainer pay periods          | Calculate and approve a Trainer's pay by month in Sueldos › Personal (Test 213 L) or by «Otro período» (a range of days; a day or a week by its address), see an approved day keep the month from paying it again, and read the period in «Mis pagos» (Test 127) | The Coordinator stays monthly; the worker drafts whole months only, so a Trainer already paid by day or week that month is drafted by hand |
@@ -97,7 +97,7 @@ screen's look is also walked by Test 189 against its board under `design/`.
 | Client app | Tests |
 | --- | --- |
 | 01 Iniciar sesión / Registrarse, «Revisa tu correo», «El registro venció» | 1, 4, 5, 19, 49, 50, 52, 79, 115, 142, 186 |
-| 02 Inicio, 03 Reservar, 04 Detalle de sesión | 5, 18, 46, 54, 69, 71, 75, 91, 104, 107, 112, 113, 115, 126, 133, 160, 176, 186 |
+| 02 Inicio, 03 Reservar, 04 Detalle de sesión | 5, 18, 46, 54, 69, 71, 75, 91, 104, 107, 112, 113, 115, 126, 133, 160, 176, 186 |, 234
 | 05 Mis reservas, 06 Reprogramar, 07 Historial de clases | 5, 12, 19, 61, 69, 91, 104, 113, 126, 186 |
 | 08 Elige tu plan, 09 Detalle del plan, 10 Pago, 11 Estado del pago | 10, 19, 41, 51, 53, 70, 81, 87, 88, 89, 112, 126, 176, 186 |
 | 12 Mi plan | 5, 18, 71, 81, 85, 87, 88, 89, 158, 160 |
@@ -8310,6 +8310,8 @@ B. **The denial.** The same `POST /api/v1/administrator/campaigns` as Camila
 
 ## Test 91: the weekly cap (BKM-007)
 
+> Retired on 2026-12-05 by [booking ADR-0016](../booking/docs/adr/0016-no-weekly-cap-and-late-cancellation-deducts.md): nothing below refuses a booking any more. Test 234 walks the replacement.
+
 A capped Plan limits the classes a Client books from her base allowance in
 one Monday–Sunday week in America/La_Paz
 ([booking ADR-0006](../booking/docs/adr/0006-weekly-cap-and-extra-classes.md)).
@@ -13900,3 +13902,64 @@ and a class booked for later in the week, and a second Client for the void.
 13. **A wrapped decision line (item 13 nit).** In Revisados at a large text
     size, where «Rechazado por …» wraps to two lines, the ✓ or ✕ sits beside
     the first line, not between the two.
+
+## Test 234: the usability batch (follow-up 332, 2026-12-05)
+
+Needs the backend from this branch with its migration
+(`20261205120000_usability_plan_branch_welcome`) applied, the fixtures or the
+Android test studio, then a JavaScript reload of both apps and the admin web.
+Check on the iPhone 16 Pro, the iPad Pro 11, the Android phone emulator and
+the admin web in a real browser. Booking ADR-0016 records the decisions.
+
+1. **No weekly limit (`C03r`, M17).** As a Client on a Plan that used to cap
+   the week (Trimestral 24, for example), book four or more classes in one
+   week: every one is accepted while the plan has classes, then extra
+   classes are spent. Reservar and the class detail never say «Te quedan N
+   clases esta semana», «Esa semana te quedan» or that the week is full.
+2. **The recommendation (`C08c`, `C12u`, M8, M16).** As Paola, give a Plan
+   «Clases recomendadas por semana» 3 and the badge «Mejor precio» in Planes.
+   A second badge on another plan of the same vigencia shows the soft hint
+   «Te recomendamos una sola etiqueta por vigencia…» and still saves. In the
+   app, Elige tu plan shows the Mensual, Bimestral and Trimestral tabs
+   (Mensual for a new Client, her current vigencia on renewal), the price per
+   class, the badge band, «Recomendado: 3 clases por semana» and, on top,
+   «¿Solo quieres probar? Clase suelta · Bs 80». Mi plan › Detalles shows
+   «Recomendado | 3 clases por semana». No «hasta N por semana» anywhere.
+3. **Cancelling (`C04z`, `C04z2`, M12, M13).** A booking more than 2 h 30
+   ahead reads «Cancela y vuelve a tu plan hasta …»; cancelling returns the
+   class. Inside 2 h 30 the detail still offers **Cancelar reserva**; the
+   sheet «¿Cancelar esta reserva?» says the class is deducted and the spot
+   goes to the waitlist, with «Cancelar y descontar la clase». Confirm: the
+   plan keeps the class spent and the first client on the waitlist gets the
+   spot with «Lugar liberado». Once the class has started, the API answers
+   `409 session_already_started`. No screen says «gratis» about cancelling.
+4. **The first booking (`C04z3`, M14).** A Client who never had a class books
+   one: its detail shows the «Tu primera clase» card.
+5. **Inicio's plan card (`C02o`–`C02q`, M5–M7).** The title is the plan's
+   name; with 5 days or fewer left it reads «Tu plan termina en N días»,
+   «… mañana» or «… hoy». The subtitle is, in order: «¡Bienvenida! Reserva tu
+   primera clase» (never booked), «¡Tu primera clase es el jueves! ✨» (hoy,
+   mañana, a weekday or a date), «¡Llevas N clases esta semana! 💪» (only
+   attended classes, Monday to Sunday in La Paz; «1 clase» singular), else
+   «Te quedan N clases». Mark attendance from the Staff app to see the count
+   move.
+6. **The welcome (`C27`, M0).** A Client's first sign-in opens «Bienvenida a
+   Emma Pilates Studio» with three tips, **Empezar** and «Ver cómo funciona el
+   estudio». Either way out records it: signing in again, or on another
+   device, never shows it twice (`POST /api/v1/clients/current/welcome`).
+7. **El estudio (`C29`, `C29b`, `C18u`, M1–M4).** Perfil › Ayuda starts with
+   «El estudio · Cómo llegar, WhatsApp y reglas». With one Branch it shows
+   Achumani's address, **Cómo llegar** (opens Google Maps) and **Escríbenos
+   por WhatsApp** (opens wa.me/59169041516), the first-class tips and «Cómo
+   funciona el estudio». Add a second Branch in Sucursales: the screen turns
+   into one card per Branch. A Branch without a Maps link or number hides
+   that button. «Cómo funciona el estudio» lists every rule, with «Sin límite
+   de clases por semana» and «Si cancelas después, se descuenta».
+8. **Sucursales on the admin web.** Edit a Branch: «Enlace de Google Maps»
+   refuses an `http://` link; up to five WhatsApp numbers with optional
+   labels save in order, and removing one archives it.
+9. **The public page.** `soporte/` shows «Cómo funciona el estudio» with the
+   same rules.
+10. **Production data.** The Achumani address, Maps link and WhatsApp number
+    are set by the one-off SQL in PR 442's description, run by hand after the
+    migration; the Android test studio sets them itself.
