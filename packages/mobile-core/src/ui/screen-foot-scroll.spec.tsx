@@ -73,7 +73,6 @@ describe("useFootScroll", () => {
       <InsideTabBar>
         <Screen>
           <FootScroll contentContainerStyle={{ padding: 20 }} />
-          <View />
         </Screen>
       </InsideTabBar>,
     );

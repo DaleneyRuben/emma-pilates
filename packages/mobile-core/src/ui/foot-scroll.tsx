@@ -1,13 +1,5 @@
 import type { Ref } from "react";
-import {
-  type DefaultSectionT,
-  FlatList,
-  type FlatListProps,
-  ScrollView,
-  type ScrollViewProps,
-  SectionList,
-  type SectionListProps,
-} from "react-native";
+import { ScrollView, type ScrollViewProps } from "react-native";
 
 import { useFootScroll } from "./screen";
 
@@ -25,42 +17,6 @@ export function FootScrollView({
   const foot = useFootScroll({ contentContainerStyle, style });
   return (
     <ScrollView
-      {...props}
-      contentContainerStyle={foot.contentContainerStyle}
-      scrollIndicatorInsets={scrollIndicatorInsets ?? foot.scrollIndicatorInsets}
-      style={foot.style}
-    />
-  );
-}
-
-/** `FootScrollView` for a list. */
-export function FootFlatList<Item>({
-  contentContainerStyle,
-  scrollIndicatorInsets,
-  style,
-  ...props
-}: FlatListProps<Item> & { ref?: Ref<FlatList<Item>> }) {
-  const foot = useFootScroll({ contentContainerStyle, style });
-  return (
-    <FlatList
-      {...props}
-      contentContainerStyle={foot.contentContainerStyle}
-      scrollIndicatorInsets={scrollIndicatorInsets ?? foot.scrollIndicatorInsets}
-      style={foot.style}
-    />
-  );
-}
-
-/** `FootScrollView` for a list in sections. */
-export function FootSectionList<Item, Section extends DefaultSectionT = DefaultSectionT>({
-  contentContainerStyle,
-  scrollIndicatorInsets,
-  style,
-  ...props
-}: SectionListProps<Item, Section> & { ref?: Ref<SectionList<Item, Section>> }) {
-  const foot = useFootScroll({ contentContainerStyle, style });
-  return (
-    <SectionList
       {...props}
       contentContainerStyle={foot.contentContainerStyle}
       scrollIndicatorInsets={scrollIndicatorInsets ?? foot.scrollIndicatorInsets}

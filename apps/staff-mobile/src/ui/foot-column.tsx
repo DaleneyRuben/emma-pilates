@@ -38,12 +38,13 @@ export function FootColumnScrollView({
  * A form under a fixed band, clipped there (`bodyScroll.clip`): the clip runs
  * to the foot under the floating bar, not the form inside it, which the clip
  * would cut there. Beside a list on the iPad (Pagos, Comentarios, Facturas) or
- * on a tab's root (Caja); a task keeps its layout.
+ * on a tab's root (Caja); a task keeps its layout. Its actions end the
+ * content: a pinned footer would sit under the bar.
  */
 export function ClippedFormScrollView({
   contentContainerStyle = bodyScroll.content,
   ...props
-}: Omit<ComponentProps<typeof FormScrollView>, "footScroll">) {
+}: Omit<ComponentProps<typeof FormScrollView>, "footer" | "footScroll">) {
   const foot = useFootScroll({ contentContainerStyle, style: bodyScroll.clip });
   return (
     <View style={foot.style}>
