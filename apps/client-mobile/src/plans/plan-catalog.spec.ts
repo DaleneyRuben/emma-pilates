@@ -1,0 +1,81 @@
+import type { PlanDto } from "@pilates/api-contracts";
+
+import {
+  initialDurationTab,
+  planCardTerms,
+  planCatalog,
+  planRecommendation,
+  pricePerClass,
+} from "./plan-catalog";
+
+const plan = (overrides: Partial<PlanDto>): PlanDto => ({
+  id: "plan",
+  name: "Plan",
+  durationDays: 30,
+  weeklyClassCap: null,
+  durationMonths: 1,
+  classAllowance: 8,
+  priceCentavos: 56_000,
+  ...overrides,
+});
+
+// Follow-up 332 (C08c, C08c2): the Clase suelta anchored on top, the rest
+// behind Mensual, Bimestral and Trimestral tabs.
+describe("plan catalog", () => {
+  it("pulls the single class out and groups the rest by duration", () => {
+    const single = plan({ id: "single", classAllowance: 1, priceCentavos: 8_000 });
+    const monthly = plan({ id: "monthly" });
+    const quarterly = plan({ id: "quarterly", durationDays: 90, classAllowance: 36 });
+
+    const catalog = planCatalog([single, monthly, quarterly]);
+
+    expect(catalog.single).toBe(single);
+    expect(catalog.tabs).toEqual([
+      { key: 30, label: "Mensual", plans: [monthly] },
+      { key: 90, label: "Trimestral", plans: [quarterly] },
+    ]);
+  });
+
+  it("has no anchor when no visible Plan holds one class", () => {
+    expect(planCatalog([plan({})]).single).toBeNull();
+  });
+
+  // booking ADR-0016: the price per class is worked out, never typed in.
+  it("rounds the price per class to whole bolivianos", () => {
+    expect(pricePerClass(plan({ priceCentavos: 24_700, classAllowance: 4 }))).toBe(
+      "Bs 62 por clase",
+    );
+    expect(pricePerClass(plan({ priceCentavos: 135_200, classAllowance: 24 }))).toBe(
+      "Bs 56 por clase",
+    );
+  });
+
+  it("states the validity, and the recommendation when the Plan has one", () => {
+    expect(planCardTerms(plan({ durationDays: 30 }))).toBe("Válido por 30 días");
+    expect(planCardTerms(plan({ durationDays: 90, recommendedWeeklyClasses: 3 }))).toBe(
+      "Válido 90 días · recomendado: 3 por semana",
+    );
+    // The deprecated cap is never read.
+    expect(planCardTerms(plan({ durationDays: 60, weeklyClassCap: 3 }))).toBe("Válido por 60 días");
+  });
+
+  it("says the recommendation as Mi plan's detail", () => {
+    expect(planRecommendation(plan({ recommendedWeeklyClasses: 4 }))).toBe("4 clases por semana");
+    expect(planRecommendation(plan({ recommendedWeeklyClasses: 1 }))).toBe("1 clase por semana");
+    expect(planRecommendation(plan({ recommendedWeeklyClasses: null }))).toBeNull();
+    expect(planRecommendation(undefined)).toBeNull();
+  });
+
+  it("opens on Mensual for a new client and on her Plan's duration on renewal", () => {
+    const tabs = planCatalog([
+      plan({ id: "a" }),
+      plan({ id: "b", durationDays: 60 }),
+      plan({ id: "c", durationDays: 90 }),
+    ]).tabs;
+
+    expect(initialDurationTab(tabs, null)).toBe(30);
+    expect(initialDurationTab(tabs, plan({ durationDays: 90 }))).toBe(90);
+    // A renewed Clase suelta, or a duration with no Plan left, falls back to the first tab.
+    expect(initialDurationTab(tabs.slice(1), plan({ durationDays: 30 }))).toBe(60);
+  });
+});

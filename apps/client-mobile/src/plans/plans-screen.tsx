@@ -4,9 +4,7 @@ import {
   type PlanDto,
 } from "@pilates/api-contracts";
 import {
-  Chevron,
   colors,
-  describePlanCardLabel,
   Glyph,
   illustrations,
   QueryFailure,
@@ -14,7 +12,6 @@ import {
   Screen,
   ScreenTopBar,
   StateScreen,
-  SectionTitle,
   spacing,
   surfaces,
   TabletGrid,
@@ -22,14 +19,14 @@ import {
   useWideScreen,
 } from "@pilates/mobile-core";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
-import { Fragment, useEffect } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { useEffect, useState } from "react";
+import { ScrollView, StyleSheet, View } from "react-native";
 
 import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { usePaymentStanding } from "../payments/payment-standing";
-import { formatBolivianos } from "./plan-format";
-import { PlanRenewalHero, planToRenew } from "./plan-renewal-hero";
+import { PlanDurationTabs, PlanOfferCard, SingleClassAnchor } from "./plan-cards";
+import { currentPlan, type DurationKey, initialDurationTab, planCatalog } from "./plan-catalog";
 import { PlansLoading } from "./plans-loading";
 
 /** Set when «Subir otro comprobante» found the rejected Plan no longer sold. */
@@ -40,19 +37,6 @@ type PlansNavigation = {
   navigate: (screen: "PlanDetail", params: { planId: string }) => void;
   replace: (screen: "PaymentStatus") => void;
 };
-
-/** «Válido por 30 días»: the Plan is valid, whatever its classes (FIX-082). */
-export function planValidity(plan: Pick<PlanDto, "durationDays">): string {
-  return `Válido por ${plan.durationDays} días`;
-}
-
-/** C08's terms line: «Válido por 30 días», or «Válido por 60 días · hasta 3 por semana». */
-export function planRowTerms(plan: Pick<PlanDto, "durationDays" | "weeklyClassCap">) {
-  if (plan.weeklyClassCap !== null) {
-    return `${planValidity(plan)} · hasta ${plan.weeklyClassCap} por semana`;
-  }
-  return planValidity(plan);
-}
 
 /** The places left the API sends (BKM-019) only while 10 or fewer remain. */
 function launchPlacesLeft(plans: readonly PlanDto[]): number | null {
@@ -71,13 +55,11 @@ const scarcityLine = (placesLeft: number) =>
  * Walkthrough n.º 13: the launch banner while the 15 % applies to this
  * Client, in the strong tone with the count when few places are left (C08b).
  * It never says «Fundadora» nor how many places there were. Rosa Emma: a
- * white card with a plain icon; the strong tone is the screen's one 600
- * hero, so it stays white under the Plan to renew (C3 A).
+ * white card with a plain icon (C08c).
  */
-function LaunchBanner({ placesLeft, quiet }: { placesLeft: number | null; quiet: boolean }) {
+function LaunchBanner({ placesLeft }: { placesLeft: number | null }) {
   const scarce = placesLeft !== null;
-  const strong = scarce && !quiet;
-  if (strong) {
+  if (scarce) {
     // Redesign C08b: the count is the screen's main card, the flame on a white disc.
     return (
       <View accessibilityRole="text" style={styles.bannerStrong} testID="plans-launch-banner">
@@ -101,65 +83,6 @@ function LaunchBanner({ placesLeft, quiet }: { placesLeft: number | null; quiet:
   );
 }
 
-// Redesign C08: the name first with the price on its line (the list price
-// struck beside it), the validity under it on the row's whole width.
-function PlanRow({ plan, onPress }: { plan: PlanDto; onPress: () => void }) {
-  return (
-    <Pressable
-      accessibilityLabel={describePlanCardLabel(plan)}
-      accessibilityRole="button"
-      onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-      testID={`plan-card-${plan.id}`}
-    >
-      <View style={styles.rowBody}>
-        <View style={styles.rowTop}>
-          <Text style={styles.rowName} variant="titulo-fila">
-            {plan.name}
-          </Text>
-          {plan.listPriceCentavos === undefined ? null : (
-            <Text strike variant="secundario">
-              {formatBolivianos(plan.listPriceCentavos)}
-            </Text>
-          )}
-          <Text variant="titulo-lista">{formatBolivianos(plan.priceCentavos)}</Text>
-        </View>
-        <Text variant="secundario">{planRowTerms(plan)}</Text>
-      </View>
-      <Chevron size={16} strokeWidth={1.7} tone="muted" />
-    </Pressable>
-  );
-}
-
-/**
- * 08T: on a tablet each Plan is its own white card, two to a row of equal
- * height, the price at the card's foot.
- */
-function PlanCard({ plan, onPress }: { plan: PlanDto; onPress: () => void }) {
-  return (
-    <Pressable
-      accessibilityLabel={describePlanCardLabel(plan)}
-      accessibilityRole="button"
-      onPress={onPress}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
-      testID={`plan-card-${plan.id}`}
-    >
-      <View style={styles.rowBody}>
-        <Text variant="titulo-fila">{plan.name}</Text>
-        <Text variant="secundario">{planRowTerms(plan)}</Text>
-      </View>
-      <View style={styles.cardPrices}>
-        <Text variant="cifra">{formatBolivianos(plan.priceCentavos)}</Text>
-        {plan.listPriceCentavos === undefined ? null : (
-          <Text strike variant="secundario">
-            {formatBolivianos(plan.listPriceCentavos)}
-          </Text>
-        )}
-      </View>
-    </Pressable>
-  );
-}
-
 export function PlansScreen({ route }: { route?: { params?: PlansParams } }) {
   const navigation = useNavigation<PlansNavigation>();
   const fetcher = useClientFetcher();
@@ -175,7 +98,7 @@ export function PlansScreen({ route }: { route?: { params?: PlansParams } }) {
   // the payment must not replace itself when the payment turns pending.
   const focused = useIsFocused();
   const { pending: paymentPending, standing } = usePaymentStanding(fetcher);
-  // C3 A: the Plan she has, or last had, goes on top to renew.
+  // C08c2: the Plan she has, or last had, picks the tab the list opens on.
   const subscription = useGetCurrentClientSubscription({ fetcher });
   const view = subscription.data?.status === 200 ? subscription.data.data : null;
   const blocked =
@@ -208,13 +131,18 @@ export function PlansScreen({ route }: { route?: { params?: PlansParams } }) {
         <PlanList
           onOpen={(planId) => navigation.navigate("PlanDetail", { planId })}
           plans={plans.data.data}
-          renewal={planToRenew(view, plans.data.data)}
+          renewal={currentPlan(view, plans.data.data)}
         />
       )}
     </Screen>
   );
 }
 
+/**
+ * Follow-up 332 (C08c, C08c2): the offer line, the Clase suelta anchored on
+ * top, then Mensual, Bimestral and Trimestral tabs over the Plans of that
+ * duration. A new client opens on Mensual, a renewal on her Plan's duration.
+ */
 function PlanList({
   onOpen,
   plans,
@@ -225,39 +153,36 @@ function PlanList({
   renewal: PlanDto | null;
 }) {
   const wide = useWideScreen();
-  const others = plans.filter((plan) => plan.id !== renewal?.id);
-  const banner = plans.some((plan) => plan.listPriceCentavos !== undefined) ? (
-    <LaunchBanner placesLeft={launchPlacesLeft(plans)} quiet={renewal !== null} />
-  ) : null;
+  const { single, tabs } = planCatalog(plans);
+  const [chosen, setChosen] = useState<DurationKey | null>(null);
+  const selected = tabs.some((tab) => tab.key === chosen)
+    ? chosen
+    : initialDurationTab(tabs, renewal);
+  const shown = tabs.find((tab) => tab.key === selected)?.plans ?? [];
   return (
     <ScrollView contentContainerStyle={styles.list}>
-      {renewal === null ? (
-        banner
-      ) : (
-        <PlanRenewalHero onRenew={() => onOpen(renewal.id)} plan={renewal} />
+      {plans.some((plan) => plan.listPriceCentavos !== undefined) ? (
+        <LaunchBanner placesLeft={launchPlacesLeft(plans)} />
+      ) : null}
+      {single === null ? null : (
+        <SingleClassAnchor onPress={() => onOpen(single.id)} plan={single} />
       )}
-      {others.length === 0 ? null : (
-        <View>
-          {renewal === null ? null : <SectionTitle>Otros planes</SectionTitle>}
-          {wide ? (
-            <TabletGrid gap={spacing.mdLg}>
-              {others.map((plan) => (
-                <PlanCard key={plan.id} onPress={() => onOpen(plan.id)} plan={plan} />
-              ))}
-            </TabletGrid>
-          ) : (
-            <View style={styles.group}>
-              {others.map((plan, index) => (
-                <Fragment key={plan.id}>
-                  {index === 0 ? null : <View style={styles.hairline} />}
-                  <PlanRow onPress={() => onOpen(plan.id)} plan={plan} />
-                </Fragment>
-              ))}
-            </View>
-          )}
+      {selected === null ? null : (
+        <PlanDurationTabs onSelect={setChosen} selected={selected} tabs={tabs} />
+      )}
+      {wide ? (
+        <TabletGrid gap={spacing.mdLg}>
+          {shown.map((plan) => (
+            <PlanOfferCard key={plan.id} onPress={() => onOpen(plan.id)} plan={plan} wide />
+          ))}
+        </TabletGrid>
+      ) : (
+        <View style={styles.cards}>
+          {shown.map((plan) => (
+            <PlanOfferCard key={plan.id} onPress={() => onOpen(plan.id)} plan={plan} />
+          ))}
         </View>
       )}
-      {renewal === null ? null : banner}
     </ScrollView>
   );
 }
@@ -282,14 +207,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.mdLg,
   },
   bannerText: { flex: 1 },
-  card: { ...surfaces.card, flex: 1, gap: spacing.smLg, padding: spacing.lgXl },
-  cardPrices: {
-    alignItems: "baseline",
-    flexDirection: "row",
-    gap: spacing.smLg,
-    marginTop: "auto",
-  },
-  group: { ...surfaces.card, overflow: "hidden" },
+  cards: { gap: spacing.smLg },
   flameDisc: {
     alignItems: "center",
     backgroundColor: colors.card,
@@ -298,20 +216,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 44,
   },
-  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.md },
-  list: { gap: spacing.md, paddingBottom: spacing.xxl },
-  pressed: { opacity: 0.7 },
-  row: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.sm,
-    minHeight: 54,
-    paddingLeft: spacing.mdLg,
-    paddingRight: spacing.md,
-    paddingVertical: 7,
-  },
-  rowBody: { flex: 1, gap: 1 },
-  rowName: { flex: 1 },
-  rowTop: { alignItems: "baseline", flexDirection: "row", gap: spacing.sm },
+  list: { gap: spacing.smLg, paddingBottom: spacing.xxl },
   screen: { gap: spacing.lg },
 });

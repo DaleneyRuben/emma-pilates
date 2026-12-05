@@ -1,7 +1,6 @@
 import type { PlanDto } from "@pilates/api-contracts";
 import {
   colors,
-  describeWeeklyCap,
   discountPercent,
   formatCancellationWindow,
   Glyph,
@@ -18,7 +17,7 @@ import { classesIncluded } from "./plan-includes-copy";
 import { Image, StyleSheet, View } from "react-native";
 
 import { formatBolivianos } from "./plan-format";
-import { planValidity } from "./plans-screen";
+import { planValidity } from "./plan-catalog";
 
 /**
  * Redesign C09: the price is the screen's main card, the discount as a white
@@ -88,9 +87,6 @@ export function PlanIncludes({
           />
         )}
         <Fact icon="sun" text={`${plan.durationDays} días desde la fecha de inicio`} />
-        {plan.weeklyClassCap === null ? null : (
-          <Fact icon="clock" text={describeWeeklyCap(plan.weeklyClassCap) ?? ""} />
-        )}
       </View>
     </View>
   );

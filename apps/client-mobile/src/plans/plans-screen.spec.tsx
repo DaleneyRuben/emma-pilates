@@ -26,7 +26,8 @@ const plans = [
     id: "plan-36",
     name: "Trimestral 36 clases",
     durationDays: 90,
-    weeklyClassCap: 4,
+    weeklyClassCap: null,
+    recommendedWeeklyClasses: 4,
     durationMonths: 3,
     classAllowance: 36,
     priceCentavos: 210_000,
@@ -58,16 +59,27 @@ describe("Client Plans", () => {
       expect(screen.getByText("Elige tu plan")).toBeOnTheScreen();
       expect(screen.getByText("Paquete de 8 clases")).toBeOnTheScreen();
     });
-    // BKM-005: validity in days, the Weekly Cap only on the Plans that have one.
-    // C08: each Plan is a row of one Lino group with its terms on one line.
+    // C08c: a new client opens on Mensual; each Plan is a card with its price per class.
+    expect(screen.getByRole("tab", { name: "Mensual" })).toHaveProp("accessibilityState", {
+      selected: true,
+    });
     expect(screen.getByText("Válido por 30 días")).toBeOnTheScreen();
+    expect(screen.getByText("Bs 560")).toBeOnTheScreen();
+    expect(screen.getByText("Bs 70 por clase")).toBeOnTheScreen();
     // Without a discount there is no launch banner.
     expect(screen.queryByText("Oferta por tiempo limitado · 15 % en tu plan")).toBeNull();
-    // FIX-082: every Plan starts its terms the same way.
-    expect(screen.getByText("Válido por 90 días · hasta 4 por semana")).toBeOnTheScreen();
-    expect(screen.queryByText(/\bmes(es)?\b/)).toBeNull();
-    expect(screen.getByText("Bs 560")).toBeOnTheScreen();
+    // Without a one-class Plan there is no «¿Solo quieres probar?».
+    expect(screen.queryByText("¿Solo quieres probar?")).toBeNull();
+    expect(screen.queryByText("Paquete de 8 clases")).toBeOnTheScreen();
+    expect(screen.queryByText("Trimestral 36 clases")).toBeNull();
+
+    // C08c2: Trimestral shows the 90-day Plans with their recommendation, never a cap.
+    await fireEvent.press(screen.getByRole("tab", { name: "Trimestral" }));
+    expect(await screen.findByText("Válido 90 días · recomendado: 4 por semana")).toBeOnTheScreen();
     expect(screen.getByText("Bs 2.100")).toBeOnTheScreen();
+    expect(screen.getByText("Bs 58 por clase")).toBeOnTheScreen();
+    expect(screen.queryByText(/hasta \d+ por semana/i)).toBeNull();
+    expect(screen.queryByText(/\bmes(es)?\b/)).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: /^Trimestral 36 clases,/ }));
 
@@ -77,7 +89,8 @@ describe("Client Plans", () => {
     });
     // C09: «Qué incluye» as icon rows.
     expect(screen.getByText("90 días desde la fecha de inicio")).toBeOnTheScreen();
-    expect(screen.getByText("Hasta 4 clases por semana")).toBeOnTheScreen();
+    // booking ADR-0016: no Weekly Cap, and C09 shows no recommendation.
+    expect(screen.queryByText(/por semana/)).toBeNull();
     expect(screen.queryByText(/\bmes(es)?\b/)).toBeNull();
     // EncabezadoA (FIX-089): the header names the Plan, so the hero below it
     // does not say it a second time.
@@ -101,7 +114,7 @@ describe("Client Plans", () => {
         priceCentavos: 47_600,
         listPriceCentavos: 56_000,
       },
-      { ...plans[1], classAllowance: 1, priceCentavos: 8_000, weeklyClassCap: null },
+      { ...plans[1], id: "plan-1", classAllowance: 1, durationDays: 30, priceCentavos: 8_000 },
     ];
     const fetcher = routeFetcher({
       "/api/v1/clients/current": () => jsonResponse(profile),
@@ -121,8 +134,11 @@ describe("Client Plans", () => {
       expect(screen.getByText("Bs 476")).toBeOnTheScreen();
     });
     expect(screen.getByText("Bs 560")).toBeOnTheScreen();
-    expect(screen.getByText("Bs 80")).toBeOnTheScreen();
+    // C08c: the one-class Plan is the anchor above the tabs, its price from the data.
+    expect(screen.getByText("¿Solo quieres probar?")).toBeOnTheScreen();
+    expect(screen.getByText("Clase suelta · Bs 80 · válida 30 días")).toBeOnTheScreen();
     expect(screen.getAllByText("Bs 560")).toHaveLength(1);
+    expect(screen.getByText("Bs 60 por clase")).toBeOnTheScreen();
     // Redesign C08: the price is the row's Lora figure, on the name's line.
     expect(screen.getByText("Bs 476")).toHaveStyle({ fontFamily: "Lora_500Medium", fontSize: 18 });
     // Walkthrough n.º 13: the launch banner, never «fundadora».
@@ -133,7 +149,6 @@ describe("Client Plans", () => {
       borderRadius: 14,
     });
     expect(screen.queryByText(/fundadora/i)).toBeNull();
-    expect(screen.getByText("Válido por 90 días")).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: /^Paquete de 8 clases,/ }));
     await waitFor(() => {
@@ -172,6 +187,7 @@ describe("Client Plans", () => {
     expect(
       await screen.findByRole("button", { name: "Paquete de 8 clases, Bs 476, antes Bs 560" }),
     ).not.toHaveProp("accessibilityHint");
+    await fireEvent.press(screen.getByRole("tab", { name: "Trimestral" }));
     expect(
       screen.getByRole("button", { name: "Trimestral 36 clases, Bs 2.100" }),
     ).toBeOnTheScreen();
@@ -207,6 +223,39 @@ describe("Client Plans", () => {
     expect(await screen.findByText(line)).toBeOnTheScreen();
     expect(screen.queryByText("Oferta por tiempo limitado · 15 % en tu plan")).toBeNull();
     expect(screen.queryByText(/fundadora|40/i)).toBeNull();
+  });
+
+  // C08c style A: a 600 border and a 600 band holding the badge, never «la más elegida».
+  it("draws a Plan's badge as a band on top of its card", async () => {
+    const badged = [
+      { ...plans[0], badge: "Ideal para empezar" },
+      { ...plans[1], id: "plan-1", classAllowance: 1, durationDays: 30, priceCentavos: 8_000 },
+    ];
+    const fetcher = routeFetcher({
+      "/api/v1/clients/current": () => jsonResponse(profile),
+      "/api/v1/clients/current/subscription": () =>
+        jsonResponse({ status: "none", subscription: null }),
+      "/api/v1/plans": () => jsonResponse(badged),
+      "/api/v1/plans/plan-1": () => jsonResponse(badged[1]),
+    });
+    const screen = await render(<App runtime={createClientRuntime(fetcher)} />);
+    await fireEvent.press(await screen.findByRole("button", { name: "Comprar un plan" }));
+
+    const card = await screen.findByTestId("plan-card-plan-8");
+    expect(card).toHaveStyle({ borderColor: "#93615D", borderWidth: 2 });
+    expect(
+      within(screen.getByTestId("plan-badge-plan-8")).getByText("Ideal para empezar"),
+    ).toHaveStyle({
+      color: "#FFFBFB",
+      textTransform: "uppercase",
+    });
+    expect(screen.getByTestId("plan-badge-plan-8")).toHaveStyle({ backgroundColor: "#93615D" });
+    expect(screen.queryByText(/la más elegida/i)).toBeNull();
+
+    // Tapping the anchor opens the Clase suelta like any Plan.
+    await fireEvent.press(screen.getByRole("button", { name: /^¿Solo quieres probar\?/ }));
+    expect(await screen.findByText("Desglose")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Pagar Bs 80" })).toBeOnTheScreen();
   });
 
   it("shows an empty state when no Plan is visible", async () => {
