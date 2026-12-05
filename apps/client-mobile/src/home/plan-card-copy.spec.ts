@@ -97,3 +97,27 @@ describe("planCardSubtitle", () => {
     expect(planCardSubtitle({ home: undefined, left: 35, today })).toBe("Te quedan 35 clases");
   });
 });
+
+// Follow-up 334 (C02g): while the plan is frozen the card says the classes
+// left, whatever she has booked or attended.
+describe("planCardSubtitle while frozen", () => {
+  it("says the classes left over the week's count", () => {
+    expect(
+      planCardSubtitle({ frozen: true, home: { ...home, attendedThisWeek: 2 }, left: 35, today }),
+    ).toBe("Te quedan 35 clases");
+  });
+
+  it("says the classes left over the welcome and the first class", () => {
+    expect(
+      planCardSubtitle({ frozen: true, home: { ...home, hasBooked: false }, left: 36, today }),
+    ).toBe("Te quedan 36 clases");
+    expect(
+      planCardSubtitle({
+        frozen: true,
+        home: { ...home, firstClass: { startsAt: "2026-12-07T13:00:00.000Z" } },
+        left: 35,
+        today,
+      }),
+    ).toBe("Te quedan 35 clases");
+  });
+});
