@@ -16,6 +16,7 @@ import {
   Screen,
   SegmentedTabs,
   spacing,
+  StatePill,
   surfaces,
   Text,
   useListDetail,
@@ -50,6 +51,7 @@ const paymentTabs = [
 
 export type PaymentsNotice =
   | "Pago confirmado"
+  | "Pago observado"
   | "Pago rechazado"
   | `Plan siguiente programado desde el ${string}`
   | `Plan programado desde el ${string}`;
@@ -198,6 +200,14 @@ export function PendingPaymentsScreen() {
               onPress={() => open(payment.id)}
               selected={split && payment.id === panel.chosenId}
               testID={`pending-payment-${payment.id}`}
+              amountTag={
+                // Follow-up 331 S4: a new receipt for an observed sale.
+                payment.regularization === true ? (
+                  <StatePill testID={`pending-payment-tag-${payment.id}`} tone="soft">
+                    Regularización
+                  </StatePill>
+                ) : undefined
+              }
             />
           ))}
         </RowCard>

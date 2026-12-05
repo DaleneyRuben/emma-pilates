@@ -6,10 +6,8 @@ import {
 } from "@pilates/api-contracts";
 import {
   BrandToast,
-  ClientFace,
   colors,
   EmphasisCard,
-  FormField,
   FormScrollView,
   FullScreenImage,
   boliviaCivilDate,
@@ -26,16 +24,14 @@ import {
   surfaces,
   useInDetailPanel,
   Text,
-  TextButton,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useMemo, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
-import { bodyScroll, CardLabel, RowCard } from "../ui/card-pieces";
+import { bodyScroll, CardLabel } from "../ui/card-pieces";
 import { BackBar } from "../ui/back-bar";
-import { PersonRow } from "../ui/person-row";
 import { PlainRow, PlainRowGroup } from "../ui/plain-rows";
 
 import { useStaffFetcher } from "../staff-fetcher";
@@ -43,6 +39,8 @@ import { createAdministratorApi } from "./administrator-api";
 import { describeSale } from "./administrator-format";
 import { PaymentBreakdown } from "./payment-breakdown";
 import { decisionRows } from "./review-decision-rows";
+import { ReviewObserveSheet } from "./review-observe-sheet";
+import { ReviewRejectStep } from "./review-reject-step";
 import type { PaymentsNotice } from "./pending-payments-screen";
 
 type ReviewNavigation = {
@@ -54,7 +52,7 @@ const stateLabels = {
   pending: "Pendiente",
   confirmed: "Confirmado",
   rejected: "Rechazado",
-  voided: "Anulado",
+  voided: "Anulada",
 } as const;
 
 export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: string } } }) {
@@ -83,12 +81,16 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
   const receiptRatio = receipt.data?.aspectRatio ?? 1;
   const [enlarged, setEnlarged] = useState(false);
   const [rejecting, setRejecting] = useState(false);
-  const [reason, setReason] = useState("");
+  const [observing, setObserving] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [decided, setDecided] = useState<PaymentsNotice | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
 
-  const header = <BackBar onBack={() => navigation.goBack()} title="Revisar pago" />;
+  // Follow-up 331 S5: a voided sale's review is titled for what it is.
+  const voided = review.data?.status === 200 && review.data.data.state === "voided";
+  const header = (
+    <BackBar onBack={() => navigation.goBack()} title={voided ? "Pago anulado" : "Revisar pago"} />
+  );
 
   if (review.isPending) {
     return (
@@ -110,7 +112,6 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
   const payment = review.data.data;
   // FIX-044: whether she asked for an invoice, and in whose name (n.º 24).
   const invoiceData = payment.invoiceData ?? null;
-  const trimmedReason = reason.trim();
   // FIX-052 (n.º 47): a Plan that starts later, above all her next Plan
   // queued after the current one, says when, like S10's «Empieza» (FIX-050).
   // A rejected or voided sale never starts, and an Evaluation is no Plan.
@@ -182,70 +183,41 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
       </View>
     );
 
-  // S12 «Rechazar» (E-D05): who, the reason she will read, and what happens.
-  if (payment.state === "pending" && rejecting) {
+  // Follow-up 331 S4: a Regularization's receipt is decided like a pending
+  // transfer, on its own routes; approving lifts the hold.
+  const regularizing = payment.regularizationPending === true;
+  if ((payment.state === "pending" || regularizing) && rejecting) {
     return (
       <Screen style={styles.screen}>
         {header}
-        <View style={bodyScroll.clip}>
-          <FormScrollView contentContainerStyle={bodyScroll.content}>
-            <RowCard>
-              <PersonRow
-                amount={formatMoney(payment.amountDueCentavos)}
-                detail={describeSale(payment)}
-                face={
-                  <ClientFace
-                    fetcher={fetcher}
-                    name={payment.clientName}
-                    photo={payment.clientPhoto}
-                    size={40}
-                  />
-                }
-                name={payment.clientName}
-              />
-            </RowCard>
-            <View style={styles.formCard}>
-              <FormField
-                label="Motivo del rechazo"
-                multiline
-                onChangeText={setReason}
-                hint="Ej.: El monto no coincide con la transferencia recibida."
-                style={styles.reasonInput}
-                testID="review-reject-reason"
-                value={reason}
-              />
-              <Text variant="secundario">
-                La clienta verá este mensaje para corregir y volver a enviar.
-              </Text>
-            </View>
-            {/* Board E-D05 (audit E21): the notice keeps its rosa 200 rule. */}
-            <NoticeRow
-              bordered
-              message="El plan no se activa hasta que envíe un comprobante válido."
-              testID="review-reject-notice"
-            />
-            {/* Redesign (rule 27): the actions end the content. */}
-            <View style={bodyScroll.end}>
-              {failureRow}
-              <PrimaryButton
-                busy={submitting}
-                disabled={trimmedReason === ""}
-                label="Confirmar rechazo"
-                onPress={() =>
-                  void decide(() => api.rejectPayment(payment.id, trimmedReason), "Pago rechazado")
-                }
-                testID="review-reject-confirm"
-                tone="error"
-              />
-              <TextButton label="Volver" onPress={() => setRejecting(false)} />
-            </View>
-          </FormScrollView>
-        </View>
+        <ReviewRejectStep
+          failureRow={failureRow}
+          fetcher={fetcher}
+          onBack={() => setRejecting(false)}
+          onReject={(reason) =>
+            void decide(
+              () =>
+                regularizing
+                  ? api.rejectRegularization(payment.id, reason)
+                  : api.rejectPayment(payment.id, reason),
+              "Pago rechazado",
+            )
+          }
+          payment={payment}
+          submitting={submitting}
+        />
       </Screen>
     );
   }
 
-  const pending = payment.state === "pending";
+  const pending = payment.state === "pending" || regularizing;
+  // Follow-up 331 S1: a confirmed Plan transfer whose money did not arrive.
+  const observable =
+    payment.state === "confirmed" &&
+    payment.method === "transfer" &&
+    payment.kind !== "evaluation" &&
+    payment.subscriptionId != null &&
+    payment.paused !== true;
   const heroTone = inPanel ? "ink" : "onDark";
   return (
     <Screen style={styles.screen}>
@@ -265,7 +237,7 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
                 testID="review-state"
                 tone="white"
               >
-                {stateLabels[payment.state]}
+                {payment.paused === true ? "En pausa" : stateLabels[payment.state]}
               </StatePill>
             </View>
             <Text tone={heroTone} variant="cifra-grande">
@@ -331,7 +303,15 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
                 busy={submitting}
                 disabled={receiptUri === null}
                 label="Confirmar pago"
-                onPress={() => void decide(() => api.confirmPayment(payment.id), confirmedNotice)}
+                onPress={() =>
+                  void decide(
+                    () =>
+                      regularizing
+                        ? api.approveRegularization(payment.id)
+                        : api.confirmPayment(payment.id),
+                    regularizing ? "Pago confirmado" : confirmedNotice,
+                  )
+                }
                 testID="review-confirm"
               />
               {/* Decision 10: a destructive action is an outline in Destructivo. */}
@@ -342,6 +322,18 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
                 tone="error"
               />
             </View>
+          ) : observable ? (
+            <View style={bodyScroll.end}>
+              {failureRow}
+              <OutlinedButton
+                label="Observar pago"
+                onPress={() => setObserving(true)}
+                testID="review-observe"
+              />
+              <Text style={styles.invoiceNote} variant="secundario">
+                Si el dinero no llegó, el plan queda en pausa hasta que la clienta lo regularice.
+              </Text>
+            </View>
           ) : null}
         </FormScrollView>
       </View>
@@ -351,6 +343,18 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
         onClose={() => setEnlarged(false)}
         uri={receiptUri}
         visible={enlarged}
+      />
+      <ReviewObserveSheet
+        busy={submitting}
+        clientName={payment.clientName}
+        onDismiss={() => setObserving(false)}
+        onObserve={(reason) =>
+          void decide(async () => {
+            await api.observePayment(payment.id, reason);
+            setObserving(false);
+          }, "Pago observado")
+        }
+        visible={observing}
       />
       {decided === null ? null : <BrandToast onClose={() => navigation.goBack()} title={decided} />}
     </Screen>

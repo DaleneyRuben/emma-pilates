@@ -4,7 +4,8 @@ import { PersonAvatar } from "@pilates/mobile-core";
 import { PlainRow } from "../ui/plain-rows";
 
 // Follow-up 329 (board `C-ficha-quien-aprobo`): who decided it, by full
-// name, and when; a voided sale also says who voided it.
+// name, and when; a voided sale also says who voided it, and follow-up 331
+// who observed it and why.
 export function decisionRows(payment: PaymentReviewDto) {
   const rows = [];
   const decidedAt = payment.decidedAt;
@@ -33,6 +34,39 @@ export function decisionRows(payment: PaymentReviewDto) {
         key="voided"
         label={name === "" ? "Anulado" : `Anulado por ${name}`}
         testID="review-voided-by"
+      />,
+    );
+  }
+  // Follow-up 331 (S5): who observed a sale on hold, and the «Motivo» Staff
+  // read: the void's once voided, else the Observation's while it holds.
+  const observedAt = payment.observedAt;
+  if (payment.paused === true && observedAt !== undefined) {
+    const name = payment.observedByName ?? "";
+    rows.push(
+      <PlainRow
+        detail={formatDateTime(observedAt)}
+        face={name === "" ? undefined : <PersonAvatar name={name} photoUri={null} size={40} />}
+        icon="pause"
+        key="observed"
+        label={name === "" ? "Observado" : `Observado por ${name}`}
+        testID="review-observed-by"
+      />,
+    );
+  }
+  const reason =
+    payment.state === "voided"
+      ? payment.voidReason
+      : payment.paused === true
+        ? payment.observeReason
+        : undefined;
+  if (reason !== undefined && reason !== "") {
+    rows.push(
+      <PlainRow
+        detail={reason}
+        icon="message"
+        key="reason"
+        label="Motivo"
+        testID="review-reason"
       />,
     );
   }

@@ -21,6 +21,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 export function PersonRow({
   accessibilityLabel,
   amount,
+  amountTag,
   detail,
   detailIcon,
   detailLines = 1,
@@ -38,6 +39,8 @@ export function PersonRow({
 }: {
   accessibilityLabel?: string;
   amount?: string;
+  /** Follow-up 331: a tag under the amount (S3, S4). */
+  amountTag?: ReactNode;
   detail?: string;
   /** A line icon before the quiet line, such as Sueldos' «Pagado el 25 nov» check. */
   detailIcon?: GlyphName;
@@ -114,10 +117,17 @@ export function PersonRow({
         )}
       </View>
       {trailing}
-      {amount === undefined ? null : (
+      {amount === undefined ? null : amountTag === undefined ? (
         <Text tone={tone} variant="titulo-lista">
           {amount}
         </Text>
+      ) : (
+        <View style={styles.amountColumn}>
+          <Text tone={tone} variant="titulo-lista">
+            {amount}
+          </Text>
+          {amountTag}
+        </View>
       )}
       {/* The open row needs no way in: its panel already shows it. */}
       {onPress === undefined || selected ? null : (
@@ -151,6 +161,7 @@ export function PersonRow({
 }
 
 const styles = StyleSheet.create({
+  amountColumn: { alignItems: "flex-end", gap: spacing.xs },
   body: { flex: 1 },
   detail: { alignItems: "center", flexDirection: "row", gap: spacing.xs },
   detailText: { flexShrink: 1 },
