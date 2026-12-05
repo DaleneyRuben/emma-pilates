@@ -50,6 +50,8 @@ model Client {
   invoiceName           String?       @map("invoice_name")
   invoiceEveryPayment   Boolean       @default(false) @map("invoice_every_payment")
   invoiceDataUpdatedAt  DateTime?     @map("invoice_data_updated_at") @db.Timestamptz(3)
+  // Board M0: when she closed the welcome screen; it shows once.
+  welcomeSeenAt         DateTime?     @map("welcome_seen_at") @db.Timestamptz(3)
   createdAt           DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt           DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt           DateTime?       @map("deleted_at") @db.Timestamptz(3)
@@ -177,6 +179,8 @@ model Branch {
   id               String                  @id @default(uuid()) @db.Uuid
   name             String
   address          String
+  // «El estudio»: the Google Maps link behind «Cómo llegar» (https only).
+  mapsUrl          String?                 @map("maps_url")
   createdAt        DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime                @updatedAt @map("updated_at") @db.Timestamptz(3)
   archivedAt       DateTime?               @map("archived_at") @db.Timestamptz(3)
@@ -192,8 +196,27 @@ model Branch {
   equipment        Equipment[]
   equipmentStocks  EquipmentStock[]
   cashCloses       CashClose[]
+  whatsappNumbers  BranchWhatsappNumber[]
 
   @@map("branches")
+  @@schema("booking")
+}
+
+// «El estudio»: a Branch's WhatsApp numbers in E.164, each with an optional
+// label. Archived, never deleted.
+model BranchWhatsappNumber {
+  id           String    @id @default(uuid()) @db.Uuid
+  branchId     String    @map("branch_id") @db.Uuid
+  phone        String
+  label        String?
+  displayOrder Int       @map("display_order") @db.SmallInt
+  archivedAt   DateTime? @map("archived_at") @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  branch       Branch    @relation(fields: [branchId], references: [id], onDelete: Restrict)
+
+  @@index([branchId])
+  @@map("branch_whatsapp_numbers")
   @@schema("booking")
 }
 
