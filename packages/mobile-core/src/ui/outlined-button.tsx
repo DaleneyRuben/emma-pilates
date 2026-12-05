@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet } from "react-native";
 
 import { ButtonLabel } from "./button-label";
+import type { GlyphName } from "./glyph";
 import { colors, radii } from "./tokens";
 
 /**
@@ -13,6 +14,7 @@ import { colors, radii } from "./tokens";
 export function OutlinedButton({
   busy = false,
   disabled = false,
+  icon,
   label,
   onPress,
   size = "regular",
@@ -21,6 +23,8 @@ export function OutlinedButton({
 }: {
   busy?: boolean;
   disabled?: boolean;
+  /** A line icon before the words, as the kit's `btn` draws it (follow-up 332). */
+  icon?: GlyphName;
   label: string;
   onPress: () => void;
   /** «compact»: 44 pt with the `boton-chico` label, inside an aviso (C01e2) or a card (E-C12a). */
@@ -45,6 +49,7 @@ export function OutlinedButton({
     >
       <ButtonLabel
         busy={busy}
+        icon={icon}
         label={label}
         spinnerColor={tone === "error" ? colors.destructivo : colors.primary}
         tone={tone === "error" && !disabled ? "destructivo" : "ink"}

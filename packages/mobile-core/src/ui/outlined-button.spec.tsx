@@ -66,6 +66,17 @@ describe("OutlinedButton", () => {
 
 // MOB-066: Maestro reaches the button by a stable id instead of its Spanish label.
 describe("OutlinedButton testID", () => {
+  // Follow-up 332 (M2): «Escríbenos por WhatsApp» leads with its line icon.
+  it("draws an optional line icon before the words", async () => {
+    const screen = await render(
+      <OutlinedButton icon="chat" label="Escríbenos por WhatsApp" onPress={jest.fn()} />,
+    );
+
+    expect(
+      screen.getByTestId("button-icon-chat", { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
+  });
+
   it("puts the testID on the pressable button", async () => {
     const screen = await render(
       <OutlinedButton
