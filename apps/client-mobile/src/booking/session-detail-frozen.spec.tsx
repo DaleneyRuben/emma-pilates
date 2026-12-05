@@ -3,7 +3,7 @@ import { addCivilDays, boliviaCivilDate, clearMobileQueryCache } from "@pilates/
 
 import { dayMonth } from "../subscription/freeze-window";
 import { jsonResponse } from "../test-support";
-import { detail, openDetail, startsAt, subscription } from "./session-detail-test-support";
+import { openDetail, startsAt, subscription } from "./session-detail-test-support";
 
 jest.setTimeout(20_000);
 
@@ -92,14 +92,6 @@ describe("Client Session detail on a frozen day", () => {
     expect(screen.queryByText("Cancelas gratis hasta")).toBeNull();
     // FIX-082: the facts' icons stand alone, no tinted disc.
     expect(screen.queryByTestId("icon-row-disc", { includeHiddenElements: true })).toBeNull();
-  });
-
-  it("leaves out the classes left this week, which a frozen day cannot use", async () => {
-    const { screen } = await openFrozen(classDay, classDay, {
-      "/api/v1/sessions/session-1": () => jsonResponse(detail(3, 2)),
-    });
-
-    expect(screen.queryByText(/clases? esta semana/)).toBeNull();
   });
 
   it("offers another day, back on the class list", async () => {

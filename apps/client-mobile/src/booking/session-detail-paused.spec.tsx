@@ -29,13 +29,12 @@ describe("Client Session detail while the Plan is on hold", () => {
   it("says the Plan is on hold and offers to regularize instead of booking", async () => {
     const { screen } = await openDetail({
       "/api/v1/clients/current/subscription": () => jsonResponse(pause("awaiting_receipt")),
-      "/api/v1/sessions/session-1": () => jsonResponse(detail(3, 2)),
+      "/api/v1/sessions/session-1": () => jsonResponse(detail(3)),
     });
 
     expect(
       within(screen.getByTestId("session-pause-notice")).getByText("Tu plan está en pausa"),
     ).toBeOnTheScreen();
-    expect(screen.queryByText(/clases? esta semana/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();
     expect(
       screen.getByText("Tu plan está en pausa: regulariza tu pago para reservar."),

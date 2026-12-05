@@ -8,7 +8,6 @@ import {
 } from "@pilates/mobile-core";
 
 import App from "../../App";
-import { weekNoticeLine } from "./browse-week-notice";
 import { createClientRuntime, jsonResponse, routeFetcher, studioRules } from "../test-support";
 
 jest.setTimeout(20_000);
@@ -94,8 +93,7 @@ async function openBrowse(
   return screen;
 }
 
-// FIX-082 (design audit 2026-11-18, Reservar option A): the weekly cap is
-// said once above the days. FIX-089 (palette B, ClaseE): the classes are rows
+// FIX-089 (palette B, ClaseE): the classes are rows
 // of one Crema card with a Rubor time box and the seats in bold Rosa profundo,
 // «Quedan N» included; the chosen day and Class Type are Rosa profundo chips.
 describe("Client Reservar, palette B", () => {
@@ -104,64 +102,13 @@ describe("Client Reservar, palette B", () => {
     clearMobileQueryCache();
   });
 
-  it("says the classes left this week once, on a quiet notice", async () => {
-    const screen = await openBrowse([session("s-1", 1, 7, 3), session("s-2", 2, 8, 3)]);
-
-    const notice = screen.getByTestId("browse-week-notice");
-    expect(notice).toHaveStyle({ backgroundColor: "#FFFBFB" });
-    expect(within(notice).getByText("Te quedan 3 clases esta semana")).toBeOnTheScreen();
-    expect(screen.getAllByText(/clases esta semana/)).toHaveLength(1);
-    expect(within(notice).getByTestId("glyph-calendar", hidden)).toHaveProp("stroke", "#93615D");
-    // C03, C03f: a flat white strip (radius 14, 10/12) under the days, 14/600 words.
-    expect(notice).toHaveStyle({ borderRadius: 14, paddingHorizontal: 12, paddingVertical: 10 });
-    expect(notice).not.toHaveStyle({ borderWidth: 1 });
-    expect(within(notice).getByText("Te quedan 3 clases esta semana")).toHaveStyle({
-      fontFamily: "WorkSans_600SemiBold",
-      fontSize: 14,
-    });
-    expect(
-      screen.getAllByTestId(/^browse-(day-strip|week-notice)$/).map((node) => node.props.testID),
-    ).toEqual(["browse-day-strip", "browse-week-notice"]);
-  });
-
-  it("says the week is used up instead of «0 clases»", async () => {
-    const screen = await openBrowse([session("s-1", 1, 7, 0)]);
-
-    expect(
-      within(screen.getByTestId("browse-week-notice")).getByText(
-        "Ya usaste tus clases de esta semana",
-      ),
-    ).toBeOnTheScreen();
-  });
-
-  // Test session (C04r): with an extra class left the week's classes being
-  // used says nothing, as the class detail does; Reservar still books.
-  it("leaves the used-week notice out while an extra class is left", async () => {
-    const screen = await openBrowse([session("s-1", 1, 7, 0)], 7, {
-      ...active,
-      subscription: { ...active.subscription, extraClasses: 1 },
-    });
-
-    expect((await screen.findAllByText("Reformer Pilates")).length).toBeGreaterThan(0);
-    expect(screen.queryByTestId("browse-week-notice")).toBeNull();
-    expect(screen.queryByText(/Ya usaste tus clases/)).toBeNull();
-  });
-
-  // Review of FIX-082: the count is for the chosen day's week, so a later
-  // week never reads as this one.
-  it("names a later week as «esa semana»", () => {
-    const monday = "2026-11-23";
-    expect(weekNoticeLine(3, monday, "2026-11-18")).toBe("Esa semana te quedan 3 clases");
-    expect(weekNoticeLine(1, monday, "2026-11-18")).toBe("Esa semana te queda 1 clase");
-    expect(weekNoticeLine(0, monday, "2026-11-18")).toBe("Ya usaste tus clases de esa semana");
-    expect(weekNoticeLine(3, "2026-11-22", "2026-11-18")).toBe("Te quedan 3 clases esta semana");
-    expect(weekNoticeLine(null, monday, "2026-11-18")).toBeNull();
-  });
-
-  it("leaves the notice out without a weekly cap", async () => {
-    const screen = await openBrowse([session("s-1", 1, 7, null)]);
+  // M17 (ADR-0016): no Weekly Cap, so Reservar never counts the week's
+  // classes, even when an older server still sends the deprecated field.
+  it("says nothing about the week's classes", async () => {
+    const screen = await openBrowse([session("s-1", 1, 7, 3), session("s-2", 2, 8, 0)]);
 
     expect(screen.queryByTestId("browse-week-notice")).toBeNull();
+    expect(screen.queryByText(/semana/)).toBeNull();
   });
 
   it("draws the classes as rows of one card with bold seats, «Quedan N» included", async () => {
