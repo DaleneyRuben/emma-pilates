@@ -125,4 +125,23 @@ describe("Assistant Reservar booking window (FIX-026)", () => {
       screen.queryByText("Se descuenta 1 clase de su plan. Le avisamos por notificación."),
     ).toBeNull();
   });
+
+  // ADR-0016: no Weekly Cap, so its old code has no words of its own.
+  it("says the generic refusal for the retired weekly cap code", async () => {
+    const screen = await openBooking(7, {
+      "POST /api/v1/sessions/session-1/bookings": () =>
+        jsonResponse({ code: "weekly_cap_reached", status: 409 }, 409),
+    });
+    await fireEvent.press(await screen.findByRole("button", { name: /^Reformer Pilates \d/ }));
+    await waitFor(() => expect(screen.getByText("lugares libres de 12")).toBeOnTheScreen());
+
+    await fireEvent.press(screen.getByRole("button", { name: "Reservar para Lucía" }));
+
+    await waitFor(() =>
+      expect(
+        screen.getByText("No pudimos completar la reserva. Inténtalo de nuevo."),
+      ).toBeOnTheScreen(),
+    );
+    expect(screen.queryByText(/semana/)).toBeNull();
+  });
 });
