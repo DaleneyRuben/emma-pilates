@@ -31,7 +31,7 @@ export function WelcomeScreen({
           ))}
         </ProfileRowCard>
         <View style={styles.spacer} />
-        <PrimaryButton label="Empezar" onPress={onStart} />
+        <PrimaryButton label="Empezar" onPress={onStart} testID="welcome-start" />
         <TextButton
           label="Ver cómo funciona el estudio"
           onPress={onRules}
