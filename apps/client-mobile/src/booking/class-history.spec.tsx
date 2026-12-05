@@ -184,7 +184,9 @@ describe("Client Class History", () => {
     await waitFor(() => {
       expect(screen.getByText("No asististe")).toBeOnTheScreen();
     });
-    expect(screen.getByText("Las faltas también descuentan una clase de tu plan.")).toBeOnTheScreen();
+    expect(
+      screen.getByText("Las faltas también descuentan una clase de tu plan."),
+    ).toBeOnTheScreen();
     expect(screen.getByText("2 clases desde agosto")).toBeOnTheScreen();
     expect(screen.getByLabelText(/, no asististe$/)).toBeOnTheScreen();
   });

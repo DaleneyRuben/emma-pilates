@@ -187,9 +187,7 @@ describe("ClassHistoryList", () => {
     ];
 
     it("marks the row, counts it apart and explains it once", async () => {
-      const screen = await render(
-        <ClassHistoryList entries={withAbsence} lead="Has asistido a" />,
-      );
+      const screen = await render(<ClassHistoryList entries={withAbsence} lead="Has asistido a" />);
 
       expect(screen.getByText("2 clases desde octubre")).toBeOnTheScreen();
       expect(screen.getByText("Las faltas también descuentan una clase de tu plan.")).toHaveStyle({
@@ -234,7 +232,9 @@ describe("ClassHistoryList", () => {
       );
 
       expect(screen.getByText("No asististe")).toBeOnTheScreen();
-      expect(screen.getByText("Las faltas también descuentan una clase de tu plan.")).toBeOnTheScreen();
+      expect(
+        screen.getByText("Las faltas también descuentan una clase de tu plan."),
+      ).toBeOnTheScreen();
       jest.restoreAllMocks();
     });
   });
