@@ -26,10 +26,11 @@ import {
   useRefetchOnFocus,
   useStickyNotice,
   useWideScreen,
+  FootScrollView,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
 import { formatCivilDate } from "../home/home-format";
@@ -150,7 +151,7 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
     // Redesign C18: Perfil carries the plank drawing top right.
     <Screen decoration="plank" style={styles.screen}>
       {header}
-      <ScrollView contentContainerStyle={styles.content}>
+      <FootScrollView contentContainerStyle={styles.content}>
         {/* 18T: on a tablet the identity, «Cerrar sesión» and the footer sit
             in a 300 pt column beside the lists. */}
         {/* Audit CH-16 (18T): the columns 24 apart, each a 12 pt stack. */}
@@ -283,7 +284,7 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
             of its own; follow-up 293's footer sits under it. */}
         {wide ? null : <LogoutCard onPress={() => setConfirmingLogout(true)} />}
         {wide ? null : footer(spacing.md)}
-      </ScrollView>
+      </FootScrollView>
       {passwordChanged === null ? null : (
         <BrandToast onClose={dismissPasswordChanged} title="Contraseña actualizada" />
       )}

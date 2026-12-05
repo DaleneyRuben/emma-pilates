@@ -7,9 +7,10 @@ import {
   QueryFailure,
   spacing,
   SectionTitle,
+  FootScrollView,
 } from "@pilates/mobile-core";
 import { Fragment, type ReactNode } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { BrowseLoading } from "./booking-loading";
 import { BrowseEmptyState } from "./browse-empty-state";
@@ -121,9 +122,9 @@ export function BrowseBody({
   const { freeze, refreshControl, selectedDate, visibleSessions } = state;
   const scrolled = (style: object, child: ReactNode, testID?: string) =>
     scroll ? (
-      <ScrollView contentContainerStyle={style} refreshControl={refreshControl} testID={testID}>
+      <FootScrollView contentContainerStyle={style} refreshControl={refreshControl} testID={testID}>
         {child}
-      </ScrollView>
+      </FootScrollView>
     ) : (
       <Fragment>{child}</Fragment>
     );

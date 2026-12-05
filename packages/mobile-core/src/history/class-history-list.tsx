@@ -1,8 +1,9 @@
 import { type ClassHistoryEntryDto, formatDateTime } from "@pilates/api-contracts";
 import type { ReactElement } from "react";
-import { Image, type RefreshControlProps, ScrollView, StyleSheet, View } from "react-native";
+import { Image, type RefreshControlProps, StyleSheet, View } from "react-native";
 
 import { formatSessionDate, formatStartTime } from "../time/session-format";
+import { FootScrollView } from "../ui/foot-scroll";
 import { ClassThumb } from "../ui/redesign-pieces";
 import { illustrationAspect, illustrations } from "../ui/illustrations";
 import { SectionTitle } from "../ui/section-title";
@@ -69,7 +70,7 @@ export function ClassHistoryList({ entries, lead, refreshControl }: ClassHistory
   // two cards to a row, 12 pt apart.
   const wide = useWideScreen();
   return (
-    <ScrollView contentContainerStyle={styles.content} refreshControl={refreshControl}>
+    <FootScrollView contentContainerStyle={styles.content} refreshControl={refreshControl}>
       {/* Audit CD-04 (C05d, 07T, E-R10): the white cobra on the hero's right. */}
       <View style={[styles.summary, wide && styles.wideSummary]} testID="class-history-summary">
         <Image
@@ -125,7 +126,7 @@ export function ClassHistoryList({ entries, lead, refreshControl }: ClassHistory
           </View>
         );
       })}
-    </ScrollView>
+    </FootScrollView>
   );
 }
 

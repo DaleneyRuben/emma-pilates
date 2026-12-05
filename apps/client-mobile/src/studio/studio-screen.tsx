@@ -6,9 +6,10 @@ import {
   ScreenTopBar,
   SectionTitle,
   spacing,
+  FootScrollView,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
 import { ProfileRow, ProfileRowCard } from "../profile/profile-rows";
@@ -58,7 +59,7 @@ export function StudioScreen() {
           />
         )
       ) : (
-        <ScrollView contentContainerStyle={styles.content}>
+        <FootScrollView contentContainerStyle={styles.content}>
           {list.length === 1 ? (
             <>
               <BranchCard branch={list[0]} />
@@ -80,7 +81,7 @@ export function StudioScreen() {
             </View>
           )}
           {rulesLink}
-        </ScrollView>
+        </FootScrollView>
       )}
     </Screen>
   );

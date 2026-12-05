@@ -1,5 +1,12 @@
-import { PrimaryButton, Screen, spacing, Text, TextButton } from "@pilates/mobile-core";
-import { ScrollView, StyleSheet, View } from "react-native";
+import {
+  FootScrollView,
+  PrimaryButton,
+  Screen,
+  spacing,
+  Text,
+  TextButton,
+} from "@pilates/mobile-core";
+import { StyleSheet, View } from "react-native";
 
 import { ProfileRowCard } from "../profile/profile-rows";
 import { RuleRow } from "./rule-row";
@@ -17,7 +24,7 @@ export function WelcomeScreen({
 }) {
   return (
     <Screen decoration="rama" style={styles.screen} testID="welcome-screen">
-      <ScrollView contentContainerStyle={styles.content}>
+      <FootScrollView contentContainerStyle={styles.content}>
         <View style={styles.greeting}>
           {firstName === null ? null : <Text variant="compacto-600">{`Hola, ${firstName}`}</Text>}
           <Text accessibilityRole="header" variant="titulo-pagina">
@@ -37,7 +44,7 @@ export function WelcomeScreen({
           onPress={onRules}
           style={styles.rulesLink}
         />
-      </ScrollView>
+      </FootScrollView>
     </Screen>
   );
 }

@@ -21,10 +21,11 @@ import {
   Text,
   usePullToRefresh,
   useWideScreen,
+  FootScrollView,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useCallback, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
@@ -159,7 +160,7 @@ export function MyInvoicesScreen() {
     <Screen style={styles.screen}>
       {header}
       {items.length === 0 ? (
-        <ScrollView contentContainerStyle={styles.emptyContent} refreshControl={refreshControl}>
+        <FootScrollView contentContainerStyle={styles.emptyContent} refreshControl={refreshControl}>
           {profile}
           <EmptyState
             icon="receipt"
@@ -168,21 +169,24 @@ export function MyInvoicesScreen() {
             message="Cuando pidas factura al pagar, el estudio la sube aquí y te avisamos."
             title="Aún no tienes facturas"
           />
-        </ScrollView>
+        </FootScrollView>
       ) : wide ? (
         // 17T (the S04 split): the list in the 392 pt panel, the chosen invoice beside it.
         <SplitPanels
           detail={<InvoicePanel onClose={close} paymentId={shownId} />}
           list={
-            <ScrollView contentContainerStyle={styles.panelList} refreshControl={refreshControl}>
+            <FootScrollView
+              contentContainerStyle={styles.panelList}
+              refreshControl={refreshControl}
+            >
               {rows}
-            </ScrollView>
+            </FootScrollView>
           }
         />
       ) : (
-        <ScrollView contentContainerStyle={styles.content} refreshControl={refreshControl}>
+        <FootScrollView contentContainerStyle={styles.content} refreshControl={refreshControl}>
           {rows}
-        </ScrollView>
+        </FootScrollView>
       )}
     </Screen>
   );

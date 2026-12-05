@@ -1,8 +1,8 @@
 import { getListSessionAvailabilityQueryKey } from "@pilates/api-contracts";
-import { ScreenHeader, spacing, SplitPanels } from "@pilates/mobile-core";
+import { FootScrollView, ScreenHeader, spacing, SplitPanels } from "@pilates/mobile-core";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
-import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 
 import { BranchLine } from "./browse-filters";
 import { BrowseBody, BrowseBranchSheet, BrowseDays, BrowseTypes } from "./browse-parts";
@@ -63,7 +63,7 @@ export function BrowseSplit({
       <SplitPanels
         detail={<SessionPanel onClose={close} sessionId={shownId} />}
         list={
-          <ScrollView
+          <FootScrollView
             contentContainerStyle={styles.list}
             refreshControl={state.refreshControl}
             testID="browse-sessions-scroll"
@@ -78,7 +78,7 @@ export function BrowseSplit({
               selectedId={shownId}
               state={state}
             />
-          </ScrollView>
+          </FootScrollView>
         }
       />
     </>

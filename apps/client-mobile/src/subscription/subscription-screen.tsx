@@ -25,10 +25,11 @@ import {
   usePullToRefresh,
   useRefetchOnFocus,
   useStudioRules,
+  FootScrollView,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
@@ -173,7 +174,7 @@ export function SubscriptionScreen() {
   return (
     <Screen style={styles.screen}>
       {header}
-      <ScrollView contentContainerStyle={styles.content} refreshControl={refreshControl}>
+      <FootScrollView contentContainerStyle={styles.content} refreshControl={refreshControl}>
         {/* 12T: the plan and renewing beside its details and what she can do with it. */}
         <TabletColumns
           left={
@@ -271,7 +272,7 @@ export function SubscriptionScreen() {
             </>
           }
         />
-      </ScrollView>
+      </FootScrollView>
       {withdrawnToast ? (
         <BrandToast onClose={() => setWithdrawnToast(false)} title="Retiramos tu solicitud" />
       ) : null}

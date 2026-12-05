@@ -1,6 +1,6 @@
-import { Screen, ScreenTopBar, SectionTitle, spacing } from "@pilates/mobile-core";
+import { FootScrollView, Screen, ScreenTopBar, SectionTitle, spacing } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { ProfileRowCard } from "../profile/profile-rows";
 import { RuleRow } from "./rule-row";
@@ -17,7 +17,7 @@ export function StudioRulesScreen() {
         onBack={() => navigation.goBack()}
         title="Cómo funciona el estudio"
       />
-      <ScrollView contentContainerStyle={styles.content}>
+      <FootScrollView contentContainerStyle={styles.content}>
         {studioRuleSections.map((section) => (
           <View key={section.title} testID={`studio-rules-${section.title}`}>
             <SectionTitle>{section.title}</SectionTitle>
@@ -28,7 +28,7 @@ export function StudioRulesScreen() {
             </ProfileRowCard>
           </View>
         ))}
-      </ScrollView>
+      </FootScrollView>
     </Screen>
   );
 }

@@ -8,9 +8,10 @@ import {
 } from "@pilates/api-contracts";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { EmptyState } from "../ui/empty-state";
+import { FootScrollView } from "../ui/foot-scroll";
 import { NoticeRow } from "../ui/notice-row";
 import { illustrations } from "../ui/illustrations";
 import { PrimaryButton } from "../ui/primary-button";
@@ -209,7 +210,7 @@ export function NotificationsScreen({
           />
         ) : undefined,
       )}
-      <ScrollView
+      <FootScrollView
         contentContainerStyle={styles.content}
         refreshControl={refreshControl}
         testID="notifications-scroll"
@@ -220,7 +221,7 @@ export function NotificationsScreen({
           {unread.length > 0 ? section(`Nuevas · ${unread.length}`, unread) : null}
           {earlier.length > 0 ? section("Anteriores", earlier) : null}
         </TabletColumn>
-      </ScrollView>
+      </FootScrollView>
       {removal.toast}
     </Screen>
   );

@@ -31,6 +31,7 @@ import {
   OutlinedButton,
   SectionTitle,
   ClassList,
+  FootScrollView,
   TabletColumns,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
@@ -219,12 +220,14 @@ export function BookingsScreen({
 
   // C05l2: bookings and waitlist places are rows of one list, by date.
   const later = laterInDateOrder(items, next);
+  // On a tablet the lists stand inside the columns' own scroll, which reaches the foot.
+  const ListScroll = wide ? ScrollView : FootScrollView;
   const upcomingView = upcoming.isPending ? (
     <BookingsLoading />
   ) : upcoming.isError || upcoming.data.status !== 200 ? (
     <QueryFailure label="No pudimos cargar tus reservas." onRetry={() => void upcoming.refetch()} />
   ) : items.length === 0 ? (
-    <ScrollView contentContainerStyle={styles.empty} refreshControl={refreshControl}>
+    <ListScroll contentContainerStyle={styles.empty} refreshControl={refreshControl}>
       {/* Audit (C05e): the board's side drawing, not a small icon. */}
       <StateScreen
         illustration={illustrations.side}
@@ -235,9 +238,9 @@ export function BookingsScreen({
         }}
         title="Aún no tienes reservas"
       />
-    </ScrollView>
+    </ListScroll>
   ) : (
-    <ScrollView
+    <ListScroll
       contentContainerStyle={[styles.list, wide && styles.wideList]}
       refreshControl={refreshControl}
       testID="bookings-scroll"
@@ -269,7 +272,7 @@ export function BookingsScreen({
         onPress={() => navigation.navigate("Booking", bookingList())}
         testID="bookings-book-another"
       />
-    </ScrollView>
+    </ListScroll>
   );
   return (
     <Screen style={styles.screen}>
@@ -286,7 +289,7 @@ export function BookingsScreen({
           side by side, without the selector. */}
       {wide ? (
         // Review: the two columns scroll together, so a long list stays reachable.
-        <ScrollView contentContainerStyle={styles.wideColumns} testID="bookings-columns">
+        <FootScrollView contentContainerStyle={styles.wideColumns} testID="bookings-columns">
           <TabletColumns
             left={
               <>
@@ -301,7 +304,7 @@ export function BookingsScreen({
               </>
             }
           />
-        </ScrollView>
+        </FootScrollView>
       ) : tab === "history" ? (
         <ClassHistoryTab />
       ) : (

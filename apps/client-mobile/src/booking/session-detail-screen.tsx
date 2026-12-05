@@ -18,10 +18,11 @@ import {
   Text,
   useStudioRules,
   useWideScreen,
+  FootScrollView,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
@@ -164,7 +165,7 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
   return (
     <Screen {...screenProps}>
       {header}
-      <ScrollView
+      <FootScrollView
         contentContainerStyle={[styles.content, (inPanel || wide) && styles.contentWide]}
         testID="session-detail-scroll"
       >
@@ -287,7 +288,7 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
             />
           )}
         </View>
-      </ScrollView>
+      </FootScrollView>
     </Screen>
   );
 }

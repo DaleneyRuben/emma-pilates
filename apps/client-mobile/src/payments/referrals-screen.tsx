@@ -16,10 +16,11 @@ import {
   usePullToRefresh,
   useRefetchOnFocus,
   useTransientNotice,
+  FootScrollView,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
-import { ScrollView, Share, StyleSheet, View } from "react-native";
+import { Share, StyleSheet, View } from "react-native";
 
 import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
@@ -86,7 +87,7 @@ export function ReferralsScreen() {
   return (
     <Screen style={styles.screen}>
       {header}
-      <ScrollView contentContainerStyle={styles.content} refreshControl={refreshControl}>
+      <FootScrollView contentContainerStyle={styles.content} refreshControl={refreshControl}>
         {/* 16T: the code and how it works beside «Tus invitadas» on a tablet. */}
         <TabletColumns
           left={
@@ -130,7 +131,7 @@ export function ReferralsScreen() {
             )
           }
         />
-      </ScrollView>
+      </FootScrollView>
       {toast === null ? null : <BrandToast onClose={() => setNotice(undefined)} title={toast} />}
     </Screen>
   );
