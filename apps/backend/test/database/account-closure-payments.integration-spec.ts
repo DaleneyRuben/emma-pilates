@@ -1,6 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { createPrismaAccountClosure } from '../../src/booking/account-closure/prisma-account-closure';
+import { createPrismaObservation } from '../../src/booking/payments/observation/prisma-observation';
+import { createPrismaRegularization } from '../../src/booking/payments/observation/prisma-regularization';
 import { createPrismaPaymentCommands } from '../../src/booking/payments/prisma-payment-commands';
+import { auditActorOf } from '../../src/system-identity/authentication/audit-actor';
 import { toPrismaBytes } from '../../src/database/prisma-bytes';
 import {
   ClosureClient,
@@ -113,8 +116,8 @@ describe('closing a Client Account with Payments and Credit (PostgreSQL)', () =>
       },
     });
 
-  const submitTransfer = async (client: ClosureClient) => {
-    const receipt = await world.prisma.imageAsset.create({
+  const newReceipt = (client: ClosureClient) =>
+    world.prisma.imageAsset.create({
       data: {
         ownerAccountId: client.accountId,
         purpose: 'TRANSFER_RECEIPT',
@@ -129,6 +132,9 @@ describe('closing a Client Account with Payments and Credit (PostgreSQL)', () =>
       },
       select: { id: true },
     });
+
+  const submitTransfer = async (client: ClosureClient) => {
+    const receipt = await newReceipt(client);
     const chosen = await plan();
     const intent = await payments().createPurchaseIntent(
       { planId: chosen.id },
@@ -173,6 +179,35 @@ describe('closing a Client Account with Payments and Credit (PostgreSQL)', () =>
     ).resolves.toBe(0);
   });
 
+  // Booking ADR-0015: a new receipt for an observed sale is a decision still
+  // to land, like a pending transfer.
+  it('refuses closure while a regularization receipt awaits review', async () => {
+    const lia = await world.newClient('Lía Observada', {
+      subscription: false,
+    });
+    const { id: paymentId } = await submitTransfer(lia);
+    await payments().confirmTransfer({ paymentId }, world.administrator);
+    await createPrismaObservation(world.prisma).observe({
+      paymentId,
+      reason: 'El banco no muestra la transferencia.',
+      actor: auditActorOf(world.administrator),
+      now: closureNow,
+    });
+    const receipt = await newReceipt(lia);
+    await createPrismaRegularization(world.prisma).submit({
+      paymentId,
+      imageAssetId: receipt.id,
+      principal: lia.principal,
+      now: closureNow,
+    });
+
+    await expect(
+      closure().close(
+        { clientId: lia.clientId, password: closurePassword },
+        lia.principal,
+      ),
+    ).rejects.toMatchObject({ code: 'closure_payment_pending', status: 409 });
+  });
   it('releases the founder reservation when the open intent expires with the Account', async () => {
     const ana = await world.newClient('Ana Fundadora', { subscription: false });
     const chosen = await plan();
