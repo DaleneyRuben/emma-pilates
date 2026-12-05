@@ -13855,12 +13855,14 @@ and a class booked for later in the week, and a second Client for the void.
    «Revisa tu pago», «No pudimos confirmar tu pago del plan … Tu plan queda en
    pausa hasta que lo regularices.» with «Regularizar mi pago».
 5. **Inicio (`C02n`).** The hero «Tu plan está en pausa», the plan, «No
-   pudimos confirmar tu pago: el banco no muestra…», «Regularízalo para volver
+   pudimos confirmar tu pago: El banco no muestra…» (the reason keeps the
+   case Paola typed, so an acronym stays intact), «Regularízalo para volver
    a reservar. Tus clases reservadas siguen en pie.», the amount and
    «Regularizar mi pago». «Reservar una clase» says «Tu pago no se confirmó».
 6. **Mi plan (`C12s`).** «En pausa» pill, the end date unchanged, the card
    «No pudimos confirmar tu pago» with the reason as written and «Regularizar
-   mi pago». No «Congelar plan» and no «Renovar» while on hold.
+   mi pago». No «Congelar plan» and no «Renovar» while on hold. Perfil's
+   plan card shows the soft «En pausa» label, never «Activo».
 7. **Booking is refused (`C04p`).** Open another class: the footer says «Tu
    plan está en pausa: regulariza tu pago para reservar.» with «Regularizar mi
    pago»; no Reservar, no waitlist. The class booked before stays in Mis
@@ -13885,10 +13887,14 @@ and a class booked for later in the week, and a second Client for the void.
     Client's confirmed sale from the admin web. She gets «Anulamos tu compra»,
     «Anulamos la compra de tu … y cancelamos tus reservas desde hoy. Si tienes
     dudas, consúltanos en recepción.» with «Ver mi plan» (no reason, no
-    WhatsApp). Mi plan shows «Anulada» and «Compra anulada el …». In
+    WhatsApp). Mi plan and Perfil's plan card show «Anulada» and «Compra
+    anulada el …». In
     Revisados the row reads «Aprobado por Paola · anulado por …» with the
     amount struck and an «Anulada» tag; its review is titled «Pago anulado»
     with Aprobado por, Anulado por and «Motivo» (the void's reason). Voiding a
     sale on hold ends the hold too.
 12. **Account closure.** While a regularization receipt waits, the Client
     cannot close her account («closure_payment_pending»).
+13. **A wrapped decision line (item 13 nit).** In Revisados at a large text
+    size, where «Rechazado por …» wraps to two lines, the ✓ or ✕ sits beside
+    the first line, not between the two.
