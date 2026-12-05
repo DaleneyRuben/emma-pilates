@@ -138,6 +138,31 @@ describe("Client Session detail with her own Booking", () => {
     expect(screen.queryByText(/descont/)).toBeNull();
   });
 
+  // Review of PR 442: a usual sheet left open until the window starts would
+  // deduct the class without the warning, so it turns into the late sheet.
+  it("shows the late warning when the window starts with the usual sheet open", async () => {
+    const cancelled = jest.fn();
+    const { screen } = await openDetail({
+      "/api/v1/sessions/session-1": () => jsonResponse({ ...detail(3), yourBooking: thisClass }),
+      "DELETE /api/v1/bookings/booking-1": () => {
+        cancelled();
+        return new Response(null, { status: 204 });
+      },
+    });
+    await fireEvent.press(await screen.findByRole("button", { name: "Cancelar reserva" }));
+    await screen.findByRole("button", { name: "Sí, cancelar reserva" });
+
+    jest.spyOn(Date, "now").mockReturnValue(startsAt.getTime() - 60 * 60 * 1_000);
+    try {
+      await fireEvent.press(screen.getByRole("button", { name: "Sí, cancelar reserva" }));
+
+      expect(await screen.findByTestId("session-late-cancel-sheet")).toBeOnTheScreen();
+      expect(cancelled).not.toHaveBeenCalled();
+    } finally {
+      jest.restoreAllMocks();
+    }
+  });
+
   it("says she holds another class at that time and opens it (C04q)", async () => {
     const { screen } = await openDetail({
       "/api/v1/sessions/session-1": () => jsonResponse({ ...detail(3), yourBooking: overlapping }),
