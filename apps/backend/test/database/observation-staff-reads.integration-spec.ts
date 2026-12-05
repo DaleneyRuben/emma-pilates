@@ -143,6 +143,7 @@ describe('an Observation on the Staff reads (PostgreSQL)', () => {
     ).resolves.toMatchObject({
       state: 'voided',
       voidedByName: 'Paola Mendoza',
+      voidReason: 'La transferencia nunca llegó',
       observeReason: reason,
       paused: false,
     });

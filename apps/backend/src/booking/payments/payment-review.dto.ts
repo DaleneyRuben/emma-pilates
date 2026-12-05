@@ -133,6 +133,11 @@ export class PaymentReviewDto extends PaymentDto {
   voidedByName?: string;
 
   @ApiPropertyOptional({
+    description: 'Follow-up 331 (S5): why it was voided; Staff only.',
+  })
+  voidReason?: string;
+
+  @ApiPropertyOptional({
     format: 'date-time',
     description:
       'Follow-up 331: when the sale was observed; kept after a void, absent once regularized.',

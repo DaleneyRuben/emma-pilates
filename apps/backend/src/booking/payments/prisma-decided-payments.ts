@@ -30,6 +30,7 @@ export const decisionSelect = {
   decidedByAccount: staffName,
   voidedAt: true,
   voidedByAccount: staffName,
+  voidReason: true,
 } as const;
 
 type DecisionRow = {
@@ -37,12 +38,14 @@ type DecisionRow = {
   decidedByAccount: { staffMember: { name: string } | null } | null;
   voidedAt: Date | null;
   voidedByAccount: { staffMember: { name: string } | null } | null;
+  voidReason: string | null;
 };
 
 export type DecisionNames = {
   decidedByName?: string;
   voidedAt?: Date;
   voidedByName?: string;
+  voidReason?: string;
 };
 
 export const decisionNames = (row: DecisionRow): DecisionNames => ({
@@ -53,7 +56,15 @@ export const decisionNames = (row: DecisionRow): DecisionNames => ({
   ...(row.voidedByAccount === null
     ? {}
     : { voidedByName: row.voidedByAccount.staffMember?.name ?? '' }),
+  ...(row.voidReason === null ? {} : { voidReason: row.voidReason }),
 });
+
+// «Revisados» names who decided; the void's reason is only on the review.
+const decisionNamesOnList = (row: DecisionRow): DecisionNames => {
+  const names = decisionNames(row);
+  delete names.voidReason;
+  return names;
+};
 
 export type DecidedPaymentOutcome = 'approved' | 'rejected' | 'voided';
 
@@ -149,7 +160,7 @@ export const listDecidedTransfers = async (
         outcome: outcomes[row.state] ?? 'approved',
         decidedAt: row.decidedAt ?? new Date(0),
         decidedByName: '',
-        ...decisionNames(row),
+        ...decisionNamesOnList(row),
         ...(observedAt === undefined
           ? {}
           : { observedAt, observedByName, paused }),

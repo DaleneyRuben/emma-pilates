@@ -82,6 +82,8 @@ export interface PaymentReviewDto {
   voidedAt?: string;
   /** Follow-up 329: the full name of who voided it. */
   voidedByName?: string;
+  /** Follow-up 331 (S5): why it was voided; Staff only. */
+  voidReason?: string;
   /** Follow-up 331: when the sale was observed; kept after a void, absent once regularized. */
   observedAt?: string;
   /** Follow-up 331: the full name of who observed it. */

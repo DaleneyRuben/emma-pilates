@@ -16449,6 +16449,10 @@
             "type": "string",
             "description": "Follow-up 329: the full name of who voided it."
           },
+          "voidReason": {
+            "type": "string",
+            "description": "Follow-up 331 (S5): why it was voided; Staff only."
+          },
           "observedAt": {
             "format": "date-time",
             "type": "string",

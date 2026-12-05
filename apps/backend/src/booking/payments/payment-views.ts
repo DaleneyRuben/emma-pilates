@@ -113,6 +113,8 @@ export type PaymentReview = PaymentView & {
   decidedByName?: string;
   voidedAt?: Date;
   voidedByName?: string;
+  /** Follow-up 331 (S5): why it was voided, for Staff only. */
+  voidReason?: string;
 } & ObservationFields;
 
 const intentStates: Record<PurchaseIntentState, PurchaseIntentView['state']> = {
