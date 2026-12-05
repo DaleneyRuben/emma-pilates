@@ -66,6 +66,12 @@ describe("Glyph", () => {
       "tag",
       "undo",
       "upload",
+      // Follow-up 332.
+      "store",
+      "sock",
+      "walk",
+      "chat",
+      "list",
     ] as const;
     const screen = await render(
       <>
