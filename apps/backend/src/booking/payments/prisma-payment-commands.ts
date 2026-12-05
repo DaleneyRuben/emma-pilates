@@ -127,6 +127,7 @@ import {
   observationFieldsOf,
   observationSelect,
   pendingRegularizationReceipt,
+  pendingRegularizationSentAt,
 } from './observation/observation-read';
 import { evaluationSaleSelect, evaluationStartsAtOf } from './evaluation-sale';
 import {
@@ -1459,6 +1460,7 @@ export function createPrismaPaymentCommands(
       // Follow-up 329: who decided it and, once voided, who voided it.
       ...decisionNames(row),
       ...observationFieldsOf(row),
+      ...pendingRegularizationSentAt(row),
       kind,
       ...evaluationStartsAtOf(row),
       nextPlan: await isNextPlanPayment(

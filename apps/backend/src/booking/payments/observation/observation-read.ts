@@ -71,3 +71,14 @@ export const pendingRegularizationReceipt = (
   row: ObservationRow,
 ): ReceiptAssetRow | null =>
   row.observations[0]?.regularizations[0]?.receiptImageAsset ?? null;
+
+/**
+ * When the Regularization waiting for review was sent: the review shows it
+ * instead of the first receipt's time, as «Por revisar» does.
+ */
+export const pendingRegularizationSentAt = (
+  row: ObservationRow,
+): { submittedAt: Date } | Record<string, never> => {
+  const submittedAt = row.observations[0]?.regularizations[0]?.submittedAt;
+  return submittedAt === undefined ? {} : { submittedAt };
+};
