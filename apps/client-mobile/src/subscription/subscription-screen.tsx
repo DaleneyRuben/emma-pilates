@@ -1,6 +1,7 @@
 import {
   getGetCurrentClientSubscriptionQueryKey,
   useGetCurrentClientSubscription,
+  useListPlans,
 } from "@pilates/api-contracts";
 import {
   addCivilDays,
@@ -32,6 +33,7 @@ import { ScrollView, StyleSheet, View } from "react-native";
 import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { guestPassCopy } from "../home/guest-pass-copy";
+import { currentPlan, planRecommendation } from "../plans/plan-catalog";
 import { formatCivilDate } from "../home/home-format";
 import { FreezeCard, freezeCardState } from "./freeze-card";
 import { freezeWindow } from "./freeze-window";
@@ -61,6 +63,8 @@ export function SubscriptionScreen() {
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
   const studioRules = useStudioRules(fetcher);
+  // C12u: the Plan's recommendation comes from the catalog, matched by name.
+  const plans = useListPlans({ fetcher });
   const [withdrawnToast, setWithdrawnToast] = useState(false);
   // E14: the reason a withdrawal did not go through, kept after the card goes away.
   const [freezeNotice, setFreezeNotice] = useState<string | null>(null);
@@ -124,7 +128,11 @@ export function SubscriptionScreen() {
   const guestPass = guestPassCopy(data);
   const today = boliviaCivilDate(new Date());
   const renewalStartsOn = data.renewalStartsOn ?? addCivilDays(subscription.endsOn, 1);
+  const recommendation = planRecommendation(
+    currentPlan(data, plans.data?.status === 200 ? plans.data.data : []) ?? undefined,
+  );
   const details: [string, string][] = [
+    ...(recommendation === null ? [] : [["Recomendado", recommendation] as [string, string]]),
     ["Empezó", formatCivilDate(subscription.startsOn)],
     voidedOn === undefined
       ? [expired ? "Venció" : "Vence", formatCivilDate(subscription.endsOn)]

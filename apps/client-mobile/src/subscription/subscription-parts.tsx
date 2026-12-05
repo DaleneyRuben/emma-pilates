@@ -143,7 +143,7 @@ export function DetailRows({
   return (
     <View>
       <SectionTitle>{title}</SectionTitle>
-      <View style={styles.group}>
+      <View style={styles.group} testID={`detail-rows-${title}`}>
         {rows.map(([label, value], index) => (
           <Fragment key={label}>
             {index === 0 ? null : <View style={styles.hairline} />}
