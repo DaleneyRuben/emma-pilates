@@ -178,15 +178,56 @@ describe('administrator Plan endpoints (e2e)', () => {
       },
       expect.anything(),
     );
+    // Its «Sin tope», and a 30-day Plan's disabled field, send null: that
+    // keeps the recommendation, which the runbook's SQL may have set to any
+    // number from 1 to 7.
     await request(app.getHttpServer())
       .put(`/api/v1/administrator/plans/${id}`)
       .set('authorization', bearer)
       .send({ ...legacy, weeklyClassCap: null })
       .expect(200);
     expect(catalog.updatePlan).toHaveBeenLastCalledWith(
-      expect.objectContaining({ recommendedWeeklyClasses: null }),
+      expect.not.objectContaining({ recommendedWeeklyClasses: null }),
       expect.anything(),
     );
+    expect(catalog.updatePlan.mock.lastCall?.[0]).not.toHaveProperty(
+      'recommendedWeeklyClasses',
+    );
+  });
+
+  // The old form only offers «Sin tope», 3 and 4; any other recommendation
+  // reads as none there, so the form still validates and saves.
+  it('names only a 3 or 4 recommendation by the old weekly cap', async () => {
+    catalog.updatePlan.mockResolvedValue({
+      id,
+      name: 'Bimestral 16 clases',
+      durationDays: 60,
+      recommendedWeeklyClasses: 2,
+      badge: null,
+      classAllowance: 16,
+      priceCentavos: 100_000,
+      displayOrder: 4,
+      hiddenAt: null,
+    });
+
+    await request(app.getHttpServer())
+      .put(`/api/v1/administrator/plans/${id}`)
+      .set('authorization', bearer)
+      .send({
+        name: 'Bimestral 16 clases',
+        durationDays: 60,
+        weeklyClassCap: null,
+        classAllowance: 16,
+        priceCentavos: 100_000,
+        displayOrder: 4,
+      })
+      .expect(200)
+      .expect(({ body }) =>
+        expect(body).toMatchObject({
+          weeklyClassCap: null,
+          recommendedWeeklyClasses: 2,
+        }),
+      );
   });
 
   it('hides a Plan', async () => {
