@@ -3397,6 +3397,62 @@
    "w": 390,
    "h": 844,
    "title": "C17c10 · Factura subida como foto · cargando"
+  },
+  "C19j-notificaciones-pago-observado.dc.html": {
+   "x": 0,
+   "y": 27548,
+   "w": 390,
+   "h": 844,
+   "title": "C19j · Notificaciones · no pudimos confirmar tu pago"
+  },
+  "C02n-inicio-plan-en-pausa.dc.html": {
+   "x": 470,
+   "y": 27548,
+   "w": 390,
+   "h": 844,
+   "title": "C02n · Inicio · plan en pausa"
+  },
+  "C12s-mi-plan-en-pausa.dc.html": {
+   "x": 940,
+   "y": 27548,
+   "w": 390,
+   "h": 844,
+   "title": "C12s · Mi plan · en pausa, los días siguen corriendo"
+  },
+  "C10r-regulariza-tu-pago.dc.html": {
+   "x": 1410,
+   "y": 27548,
+   "w": 390,
+   "h": 844,
+   "title": "C10r · Regulariza tu pago · mismo monto, QR y comprobante"
+  },
+  "C02n2-inicio-regularizacion-en-revision.dc.html": {
+   "x": 1880,
+   "y": 27548,
+   "w": 390,
+   "h": 844,
+   "title": "C02n2 · Inicio · regularización en revisión, sigue en pausa"
+  },
+  "C04p-detalle-plan-en-pausa.dc.html": {
+   "x": 2350,
+   "y": 27548,
+   "w": 390,
+   "h": 844,
+   "title": "C04p · Detalle · plan en pausa, no puede reservar"
+  },
+  "C19k-notificaciones-compra-anulada.dc.html": {
+   "x": 2820,
+   "y": 27548,
+   "w": 390,
+   "h": 844,
+   "title": "C19k · Notificaciones · anulamos tu compra (sin el motivo)"
+  },
+  "C12t-mi-plan-anulada.dc.html": {
+   "x": 3290,
+   "y": 27548,
+   "w": 390,
+   "h": 844,
+   "title": "C12t · Mi plan · compra anulada, con la fecha"
   }
  },
  "order": [
@@ -3881,7 +3937,15 @@
   "C25f-enviar-comentarios-muy-corto.dc.html",
   "C25g-enviar-comentarios-no-pudimos-enviar.dc.html",
   "C25h-enviar-comentarios-viendo-como-otra-persona.dc.html",
-  "C16h2-invita-inactivo-con-invitadas.dc.html"
+  "C16h2-invita-inactivo-con-invitadas.dc.html",
+  "C19j-notificaciones-pago-observado.dc.html",
+  "C02n-inicio-plan-en-pausa.dc.html",
+  "C12s-mi-plan-en-pausa.dc.html",
+  "C10r-regulariza-tu-pago.dc.html",
+  "C02n2-inicio-regularizacion-en-revision.dc.html",
+  "C04p-detalle-plan-en-pausa.dc.html",
+  "C19k-notificaciones-compra-anulada.dc.html",
+  "C12t-mi-plan-anulada.dc.html"
  ],
  "notes": {
   "n-inicio": {

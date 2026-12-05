@@ -3313,6 +3313,41 @@
    "w": 390,
    "h": 844,
    "title": "D02c · Pagos · Revisados todavía vacío"
+  },
+  "E-D06c.dc.html": {
+   "x": 0,
+   "y": 37856,
+   "w": 390,
+   "h": 1010,
+   "title": "D06c · Revisar pago · confirmado, «Observar pago»"
+  },
+  "E-D06d.dc.html": {
+   "x": 470,
+   "y": 37856,
+   "w": 390,
+   "h": 1010,
+   "title": "D06d · Revisar pago · observar, el motivo que la clienta verá"
+  },
+  "E-D02d.dc.html": {
+   "x": 940,
+   "y": 37856,
+   "w": 390,
+   "h": 844,
+   "title": "D02d · Pagos · Revisados, un pago observado y uno anulado"
+  },
+  "E-D02e.dc.html": {
+   "x": 1410,
+   "y": 37856,
+   "w": 390,
+   "h": 844,
+   "title": "D02e · Pagos · por revisar, con una regularización"
+  },
+  "E-D06e.dc.html": {
+   "x": 1880,
+   "y": 37856,
+   "w": 390,
+   "h": 1010,
+   "title": "D06e · Revisar pago · anulado, quién aprobó, quién anuló y por qué"
   }
  },
  "order": [
@@ -3787,7 +3822,12 @@
   "E-M09b.dc.html",
   "E-M09c.dc.html",
   "E-M10a.dc.html",
-  "E-M11a.dc.html"
+  "E-M11a.dc.html",
+  "E-D06c.dc.html",
+  "E-D06d.dc.html",
+  "E-D02d.dc.html",
+  "E-D02e.dc.html",
+  "E-D06e.dc.html"
  ],
  "notes": {
   "t0": {
