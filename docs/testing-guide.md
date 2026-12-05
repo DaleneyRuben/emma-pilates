@@ -45,7 +45,7 @@ numbered tests.
 | Screen states                | The mobile apps' load failures, action failures, offline banner, and link screens (Test 71); Inicio from the last profile when the phone has no connection (Test 75); the admin web's empty studio, empty filters, load failures, the startup «Sin conexión» page, and the unknown address (Test 72) | The admin web's «No tienes permiso…» copies need a `403` an Administrator cannot provoke (Jest covers them) |
 | Accessibility                | The code audit of Dynamic Type, reading order, Reduce Motion, and admin keyboard order (Test 115) | The device pass was not run: VoiceOver, TalkBack, and the largest text size are still unread |
 | Operations                   | Release to staging and promote (Test 40), pause and resume staging, copy production into staging, personal data requests, incidents, secrets rotation, the monthly reminder, the restore drill, and the uptime monitors (Test 74); CI's audit, gitleaks, migrations-drift, and public-site jobs and Dependabot (Test 73); the mobile release workflows refuse to publish without the owner secret (Test 108); backups (Test 43); monitors and error reporting (Tests 37, 44, 47); production checks (Test 38); connections (Test 39) | Most steps touch the provider consoles the user holds; the guide names what to rehearse without production |
-| Weekly cap (retired)         | No cap any more ([booking ADR-0016](../booking/docs/adr/0016-no-weekly-cap-and-late-cancellation-deducts.md)): a Client books every class her allowance holds in one week, a Plan may only recommend a number, and a late cancellation is allowed and deducts the class (Test 234) | Test 91 describes the retired cap; `classesLeftThisWeek` and the Client's `weeklyClassCap` stay in the API, deprecated and always empty; the admin Plan's `weeklyClassCap` is deprecated and reads and writes the recommendation, so the current admin web keeps working |
+| Weekly cap (retired)         | No cap any more ([booking ADR-0016](../booking/docs/adr/0016-no-weekly-cap-and-late-cancellation-deducts.md)): a Client books every class her allowance holds in one week, a Plan may only recommend a number, and a late cancellation is allowed and deducts the class (Test 234) | Test 91 describes the retired cap; `classesLeftThisWeek` and the Client's `weeklyClassCap` stay in the API, deprecated and always empty; the admin Plan's `weeklyClassCap` is deprecated and names the recommendation when it is 3 or 4 (its null keeps it), so the current admin web keeps working |
 | Money format                 | Whole bolivianos in both apps («Bs 560») and centavos on the admin web («Bs 560,00») (Test 112) | A leftover fraction of a boliviano is not in the fixtures; the unit tests cover the rounding. Credit is retired (PAY-005), so no screen shows a credit line |
 | Mobile builds and stores     | EAS development builds (Test 45), local release builds for the launch screen and the QR save (Tests 51, 65), the staging variant beside the store app (Test 55), Play Internal testing on production (Test 48), and the release bundle smoke (Test 19); raising a Session's capacity promotes its Waitlist, and an Attendance correction is audited (Test 83) | Each EAS build spends one of the month's 15; iOS store builds go to TestFlight after the owner's one-time setup (mobile-release runbook) |
 | Trainer pay periods          | Calculate and approve a Trainer's pay by month in Sueldos › Personal (Test 213 L) or by «Otro período» (a range of days; a day or a week by its address), see an approved day keep the month from paying it again, and read the period in «Mis pagos» (Test 127) | The Coordinator stays monthly; the worker drafts whole months only, so a Trainer already paid by day or week that month is drafted by hand |
@@ -13921,8 +13921,10 @@ ADR-0016 records the decisions.
    clases esta semana», «Esa semana te quedan» or that the week is full.
 2. **The recommendation (`C08c`, `C12u`, M8, M16).** Give a Plan the
    recommendation 3 and the badge «Mejor precio» with blocks 1 and 2 of the
-   runbook. The admin web's old «Tope semanal» field in Planes still saves,
-   and now sets the same recommendation; saving a Plan there keeps its badge.
+   runbook. The admin web's old «Tope semanal» field in Planes still saves:
+   3 or 4 sets the recommendation, «Sin tope» leaves it, and a recommendation
+   of 2 (set by SQL) shows as «Sin tope» and survives a save of the price.
+   Saving a Plan there keeps its badge.
    In the
    app, Elige tu plan shows the Mensual, Bimestral and Trimestral tabs
    (Mensual for a new Client, her current vigencia on renewal), the price per
@@ -13937,6 +13939,10 @@ ADR-0016 records the decisions.
    plan keeps the class spent and the first client on the waitlist gets the
    spot with «Lugar liberado». Once the class has started, the API answers
    `409 session_already_started`. No screen says «gratis» about cancelling.
+   Staff still cannot cancel for her inside the window: «Quitar» in Horario
+   answers `409 booking_cancellation_window` as before. Leave Mis reservas
+   open on a class 2 h 31 away for two minutes, then tap «Cancelar reserva»:
+   it opens the class detail and its late sheet, not the plain one.
 4. **The first booking (`C04z3`, M14).** A Client who never had a class books
    one: its detail shows the «Tu primera clase» card.
 5. **Inicio's plan card (`C02o`–`C02q`, M5–M7).** The title is the plan's

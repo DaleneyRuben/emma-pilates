@@ -2,8 +2,11 @@
 
 Until the admin web redesign is built (boards W1–W6, follow-up 332), the
 owner's four new details are set by hand with these queries. The current admin
-web keeps working: its «Tope semanal» now sets a Plan's recommendation through
-the API ([booking ADR-0016](../../booking/docs/adr/0016-no-weekly-cap-and-late-cancellation-deducts.md)).
+web keeps working ([booking ADR-0016](../../booking/docs/adr/0016-no-weekly-cap-and-late-cancellation-deducts.md)):
+its «Tope semanal» 3 or 4 sets a Plan's recommendation, and «Sin tope» leaves
+it as it is. A recommendation other than 3 or 4 shows there as «Sin tope», and
+saving the Plan keeps it. Saving a Plan or a Branch there never changes its
+badge, Maps link or WhatsApp numbers.
 
 Run them in `psql` against the database you mean to change, one block at a
 time. Each block runs in a transaction and ends with a `SELECT` that shows the
