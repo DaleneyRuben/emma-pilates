@@ -31,6 +31,8 @@ describe("screen surfaces", () => {
       // Finding 111: the payment strip inside the statement's Lino card.
       "profile/pay-statement-card.tsx",
       "trainer/trainer-roster-screen.tsx",
+      // Follow-up 325 (E-D04): the receipt's box, crema inside the Comprobante card.
+      "administrator/review-payment-screen.tsx",
     ];
     const offenders = sourceFiles(__dirname)
       .filter((path) => /backgroundColor: colors\.surface\b/.test(readFileSync(path, "utf8")))
