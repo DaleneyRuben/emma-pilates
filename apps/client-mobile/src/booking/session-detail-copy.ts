@@ -1,4 +1,3 @@
-
 import { formatCivilDate } from "../home/home-format";
 import { bookingRejectionMessage } from "./booking-rejection-copy";
 

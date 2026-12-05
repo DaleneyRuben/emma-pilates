@@ -58,9 +58,10 @@ describe("Client Session detail keeping her own Booking current", () => {
     await fireEvent.press(await screen.findByRole("button", { name: "Sí, cancelar reserva" }));
 
     // C04p6: the refusal under the action is the 13 pt secundario line.
-    expect(
-      await screen.findByText("La clase ya empezó: ya no se puede cancelar."),
-    ).toHaveStyle({ color: "#A04640", fontSize: 13 });
+    expect(await screen.findByText("La clase ya empezó: ya no se puede cancelar.")).toHaveStyle({
+      color: "#A04640",
+      fontSize: 13,
+    });
     expect(screen.getByText("Ya reservaste esta clase")).toBeOnTheScreen();
   });
 

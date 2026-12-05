@@ -76,7 +76,11 @@ export function SessionFacts({
       : null
     : deadline === undefined || deadline.getTime() <= mountedAt
       ? null
-      : { key: "cancel", label: "Cancela y vuelve a tu plan hasta", value: formatDateTime(deadline) };
+      : {
+          key: "cancel",
+          label: "Cancela y vuelve a tu plan hasta",
+          value: formatDateTime(deadline),
+        };
   const facts: Fact[] = [
     {
       key: "trainer",

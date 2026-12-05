@@ -1,8 +1,4 @@
-import {
-  describePlanCardLabel,
-  describePlanTerms,
-  describeValidity,
-} from "./plan-terms";
+import { describePlanCardLabel, describePlanTerms, describeValidity } from "./plan-terms";
 
 // booking ADR-0005: every copy says days, never months, about validity.
 describe("plan terms", () => {
