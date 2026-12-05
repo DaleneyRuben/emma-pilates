@@ -13825,3 +13825,70 @@ to `C12r` and the tablet board `12T`.
 2. **The plank.** The count stays clear of the plank illustration on the
    hero's right; nothing overlaps it.
 3. **Unchanged.** Every other part of those boards reads as before.
+
+## Test 233: Observar pago, the Plan on hold, and a voided sale (item 14, follow-up 331, 2026-12-04)
+
+Needs the backend from this branch with its migration
+(`20261204120000_payment_observations`) applied, then a native-free reload of
+both apps (JavaScript only). Check on the iPhone 16 Pro, the Android phone
+emulator, the iPad Pro 11 and the Android tablet emulator. Use one Client with
+a confirmed Plan **transfer** (buy a plan by transfer and approve it as Paola)
+and a class booked for later in the week, and a second Client for the void.
+
+1. **Observar pago (`E-D06c`).** As Paola, open the confirmed transfer from
+   Pagos › Revisados. Under the receipt sits the outlined «Observar pago» and
+   the line «Si el dinero no llegó, el plan queda en pausa hasta que la
+   clienta lo regularice.» A cash sale, an evaluation and a rejected or voided
+   sale show no button.
+2. **The reason (`E-D06d`).** Tap it. The sheet «Observar pago» says
+   «{Nombre} verá el motivo y su plan quedará en pausa…», then «Motivo» with
+   the example «Ej.: El banco no muestra la transferencia.» and «La clienta lo
+   verá tal cual. Máximo 300 caracteres.» «Observar pago» stays disabled until
+   something is typed; more than 300 characters cannot be typed. Confirm:
+   back on Pagos with «Pago observado».
+3. **Revisados (`E-D02d`).** The row reads «⏸ Observado por Paola · hh:mm»
+   with an outlined disc and a «En pausa» tag under the amount (white with a
+   rosa 200 rule: the boards fill it rosa 100; small text never sits on
+   rosa 100). Opening it: the pill reads «En pausa», a row «Observado por
+   Paola Mendoza» and a «Motivo» row with the reason; no «Observar pago».
+4. **Her notice (`C19j`).** On the Client's phone: a push and a notification
+   «Revisa tu pago», «No pudimos confirmar tu pago del plan … Tu plan queda en
+   pausa hasta que lo regularices.» with «Regularizar mi pago».
+5. **Inicio (`C02n`).** The hero «Tu plan está en pausa», the plan, «No
+   pudimos confirmar tu pago: el banco no muestra…», «Regularízalo para volver
+   a reservar. Tus clases reservadas siguen en pie.», the amount and
+   «Regularizar mi pago». «Reservar una clase» says «Tu pago no se confirmó».
+6. **Mi plan (`C12s`).** «En pausa» pill, the end date unchanged, the card
+   «No pudimos confirmar tu pago» with the reason as written and «Regularizar
+   mi pago». No «Congelar plan» and no «Renovar» while on hold.
+7. **Booking is refused (`C04p`).** Open another class: the footer says «Tu
+   plan está en pausa: regulariza tu pago para reservar.» with «Regularizar mi
+   pago»; no Reservar, no waitlist. The class booked before stays in Mis
+   reservas and can still be cancelled. Rescheduling it is refused. Buying a
+   new plan from Planes is still possible.
+8. **Regulariza tu pago (`C10r`).** «Monto exacto a transferir» with the same
+   amount, «Plan … · el mismo monto de tu compra», the studio QR, the receipt
+   upload and «Enviar comprobante». Send a receipt: back to Inicio, now «Tu
+   pago está en revisión» (`C02n2`) with «Te avisamos apenas el estudio lo
+   confirme. Hasta entonces tu plan sigue en pausa.»; booking is still
+   refused.
+9. **Por revisar (`E-D02e`).** As Paola, the payment is back in Por revisar
+   with a «Regularización» tag; Hoy's count includes it. The review shows the
+   new receipt with «Confirmar pago» and «Rechazar».
+10. **Reject, then approve.** Reject with a reason: the Client gets
+    «Comprobante rechazado» with the reason and «Regularizar mi pago», Inicio
+    is back to `C02n`, and she can send another receipt. Approve the next one:
+    she gets «Pago confirmado … Ya puedes volver a reservar.» with «Ver mi
+    plan», Inicio and Mi plan are back to normal and she can book again. In
+    Revisados the row reads «Aprobado por …» again, with no tag.
+11. **A voided sale (`C19k`, `C12t`, `E-D02d`, `E-D06e`).** Void the second
+    Client's confirmed sale from the admin web. She gets «Anulamos tu compra»,
+    «Anulamos la compra de tu … y cancelamos tus reservas desde hoy. Si tienes
+    dudas, consúltanos en recepción.» with «Ver mi plan» (no reason, no
+    WhatsApp). Mi plan shows «Anulada» and «Compra anulada el …». In
+    Revisados the row reads «Aprobado por Paola · anulado por …» with the
+    amount struck and an «Anulada» tag; its review is titled «Pago anulado»
+    with Aprobado por, Anulado por and «Motivo» (the void's reason). Voiding a
+    sale on hold ends the hold too.
+12. **Account closure.** While a regularization receipt waits, the Client
+    cannot close her account («closure_payment_pending»).
