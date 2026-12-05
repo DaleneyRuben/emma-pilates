@@ -32,6 +32,7 @@ export class BranchInputDto {
     nullable: true,
     required: false,
     maxLength: 500,
+    example: 'https://maps.app.goo.gl/mnNDYQfm1F5TAUGy7',
     description: 'https Google Maps link; omit to keep, empty or null clears.',
   })
   mapsUrl?: string | null;
