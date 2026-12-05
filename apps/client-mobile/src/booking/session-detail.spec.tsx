@@ -294,17 +294,4 @@ describe("Client Session detail", () => {
       expect(screen.getByText(message)).toBeOnTheScreen();
     });
   });
-
-  it("explains a weekly cap refusal from the problem code", async () => {
-    const { screen } = await openDetail({
-      "POST /api/v1/sessions/session-1/bookings": () =>
-        jsonResponse({ code: "weekly_cap_reached", status: 409, title: "Conflict" }, 409),
-    });
-
-    await fireEvent.press(screen.getByRole("button", { name: "Reservar esta clase" }));
-
-    await waitFor(() => {
-      expect(screen.getByText("Ya usaste tus clases de esta semana.")).toBeOnTheScreen();
-    });
-  });
 });

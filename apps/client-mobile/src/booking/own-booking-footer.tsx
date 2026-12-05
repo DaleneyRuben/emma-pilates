@@ -78,10 +78,12 @@ function BookedFooter({
     cancellationWindowMinutes === undefined
       ? null
       : new Date(new Date(booking.startsAt).getTime() - cancellationWindowMinutes * 60_000);
-  const freeLine =
+  // M12 (ADR-0016): until when the class returns to the plan, and after that
+  // it is deducted; never «gratis».
+  const returnLine =
     deadline === null || deadline.getTime() <= mountedAt
       ? null
-      : `Cancelas gratis hasta ${formatCancellationDeadline(deadline, new Date(mountedAt))}.`;
+      : `Si cancelas hasta ${formatCancellationDeadline(deadline, new Date(mountedAt))}, la clase vuelve a tu plan. Después, se descuenta.`;
 
   const cancel = async () => {
     if (started.current) return;
@@ -127,9 +129,9 @@ function BookedFooter({
         testID="session-cancel"
         tone="error"
       />
-      {freeLine === null ? null : (
+      {returnLine === null ? null : (
         <Text style={styles.centered} variant="secundario">
-          {freeLine}
+          {returnLine}
         </Text>
       )}
       {failure === null ? null : (

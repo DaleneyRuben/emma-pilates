@@ -13,7 +13,7 @@ import {
 } from "@pilates/mobile-core";
 import { Image, Pressable, StyleSheet, View } from "react-native";
 
-import { freeCancellationLine } from "./cancellation-deadline";
+import { planReturnLine } from "./cancellation-deadline";
 import { useBookingAction } from "./booking-card";
 import { placesWords } from "./session-row";
 import { classDayWord } from "./next-class-hero";
@@ -35,12 +35,10 @@ export function NextBookingHero({
     insideWindow && window !== undefined
       ? `${formatTimeRange(item.startsAt, item.endsAt)} · faltan menos de ${formatCancellationWindow(window)}`
       : `${item.branchName} · ${item.trainerName}`;
-  // E23 (owner decision 6, C05): outside the window the card says until when
-  // she cancels for free; inside it the detail line already says it is too late.
+  // E23 (owner decision 6, C05; M12): outside the window the card says until
+  // when a cancellation returns the class; inside it the detail line says the time left.
   const freeUntil =
-    insideWindow || window === undefined
-      ? undefined
-      : freeCancellationLine(item.startsAt, window, today);
+    insideWindow || window === undefined ? undefined : planReturnLine(item.startsAt, window, today);
   // A server older than the attendee read leaves the places out.
   const places =
     item.capacity === undefined || item.bookedCount === undefined

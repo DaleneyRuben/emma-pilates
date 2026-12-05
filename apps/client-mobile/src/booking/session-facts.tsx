@@ -49,8 +49,8 @@ function Trainer({ name }: { name: string }) {
 }
 
 /**
- * C4 A's facts on a white card (C04): the Trainer, the Branch, the free places, and when the
- * free cancellation ends (or, for a full class, that a freed place is
+ * C4 A's facts on a white card (C04): the Trainer, the Branch, the free places, and until
+ * when a cancellation returns the class to the plan (M12) (or, for a full class, that a freed place is
  * announced). A limit already past, or unknown, leaves its row out.
  */
 export function SessionFacts({
@@ -76,7 +76,7 @@ export function SessionFacts({
       : null
     : deadline === undefined || deadline.getTime() <= mountedAt
       ? null
-      : { key: "cancel", label: "Cancelas gratis hasta", value: formatDateTime(deadline) };
+      : { key: "cancel", label: "Cancela y vuelve a tu plan hasta", value: formatDateTime(deadline) };
   const facts: Fact[] = [
     {
       key: "trainer",

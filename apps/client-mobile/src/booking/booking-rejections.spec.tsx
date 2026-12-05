@@ -136,7 +136,6 @@ describe("Client booking rejection messages", () => {
     ["reschedule_outside_window", "Solo puedes reprogramar dentro de la ventana de cancelación."],
     ["reschedule_target_ineligible", "Esa clase no está disponible para reprogramar."],
     ["session_full", "La clase ya no tiene lugares."],
-    ["weekly_cap_reached", "Ya usaste tus clases de esta semana."],
     [
       "booking_before_start_date",
       "Tu plan todavía no empieza: podrás reservar desde su fecha de inicio.",

@@ -6,7 +6,7 @@ type SubscriptionView = Pick<ClientSubscriptionDto, "subscription" | "nextSubscr
  * The Subscription a Booking consumed, which is not always the one in force
  * today: a Plan bought over a Guest Pass starts after its class (FIX-019) and
  * covers the classes from then on. Owner's iPhone, 2026-11-28: each of those
- * bookings confirmed «Usaste tu clase gratis». Without the API's id (a server
+ * bookings confirmed «Usaste tu pase de invitada». Without the API's id (a server
  * older than 1.3.1), the one in force today, as before. Null when neither
  * Subscription she holds is the one named.
  */
