@@ -88,11 +88,19 @@ describe('the Android closed-test studio script', () => {
     ).toBe(1);
 
     const branch = await prisma.branch.findFirstOrThrow({
-      select: { id: true, name: true, address: true },
+      select: {
+        id: true,
+        name: true,
+        address: true,
+        mapsUrl: true,
+        whatsappNumbers: { select: { phone: true, label: true } },
+      },
     });
     expect(branch).toMatchObject({
       name: 'Achumani',
-      address: 'Avenida Manuel Victor Garcia Lanza Nro 80',
+      address: 'Av. García Lanza esq. calle 9, N.º 80, frente a Farmacorp',
+      mapsUrl: 'https://maps.app.goo.gl/mnNDYQfm1F5TAUGy7?g_st=ic',
+      whatsappNumbers: [{ phone: '+59169041516', label: null }],
     });
     const classTypes = await prisma.classType.findMany({
       select: { name: true, defaultCapacity: true, description: true },

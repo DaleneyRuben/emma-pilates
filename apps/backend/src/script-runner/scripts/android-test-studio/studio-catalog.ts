@@ -4,9 +4,12 @@ import { administratorEmail } from './studio-people';
 import { actingAdministrator } from './studio-principals';
 import type { StudioRun } from './studio-services';
 
+// The owner's «El estudio» details (follow-up 332, 2026-12-05).
 export const branch = {
   name: 'Achumani',
-  address: 'Avenida Manuel Victor Garcia Lanza Nro 80',
+  address: 'Av. García Lanza esq. calle 9, N.º 80, frente a Farmacorp',
+  mapsUrl: 'https://maps.app.goo.gl/mnNDYQfm1F5TAUGy7?g_st=ic',
+  whatsappNumbers: [{ phone: '+59169041516', label: null }],
 };
 
 // Eight places in every class (owner, 2026-11-19). The equipment is a note

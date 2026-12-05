@@ -10,6 +10,7 @@ import {
 import { liveExtraClasses } from '../clients/directory-plan';
 import { findStaffProfile } from '../staff/prisma-staff-profile';
 import type { CatalogRepository } from './catalog-repository';
+import { branchContactSelect } from './branch-contact';
 import { findUpcomingClientBookings } from './prisma-upcoming-client-bookings';
 import { findClassHistory } from './prisma-class-history';
 
@@ -136,7 +137,7 @@ export function createCatalogRepository(
       prisma.branch.findMany({
         where: { archivedAt: null },
         orderBy: [{ name: 'asc' }, { id: 'asc' }],
-        select: { id: true, name: true, address: true },
+        select: { id: true, name: true, address: true, ...branchContactSelect },
       }),
     listClassTypes: () =>
       prisma.classType.findMany({

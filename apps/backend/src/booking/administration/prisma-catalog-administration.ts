@@ -10,10 +10,18 @@ import {
 } from './administration-errors';
 import { catalogWrites, trimmed } from './catalog-writes';
 import { createPrismaPlanAdministration } from './prisma-plan-administration';
+import {
+  branchContactSelect,
+  replaceWhatsappNumbers,
+  type BranchContactInput,
+} from '../catalog/branch-contact';
 
 export type { PlanInput } from './prisma-plan-administration';
 
-export type BranchInput = { name: string; address: string };
+export type BranchInput = {
+  name: string;
+  address: string;
+} & BranchContactInput;
 export type ClassTypeInput = {
   name: string;
   description: string;
@@ -25,6 +33,7 @@ const branchSelect = {
   id: true,
   name: true,
   address: true,
+  ...branchContactSelect,
   archivedAt: true,
 } satisfies Prisma.BranchSelect;
 const classTypeSelect = {
@@ -51,10 +60,20 @@ export const createPrismaCatalogAdministration = (
       principal: AuthenticatedPrincipal,
     ) => {
       const actor = requireAdministrator(principal);
-      const values = trimmed(input);
+      const { whatsappNumbers = [], ...values } = trimmed(input);
       return transact(async (transaction) => {
-        const branch = await transaction.branch.create({
+        const { id } = await transaction.branch.create({
           data: values,
+          select: { id: true },
+        });
+        await replaceWhatsappNumbers(transaction, {
+          branchId: id,
+          current: [],
+          next: whatsappNumbers,
+          now: dependencies.now(),
+        });
+        const branch = await transaction.branch.findUniqueOrThrow({
+          where: { id },
           select: branchSelect,
         });
         await audit(transaction, actor, {
@@ -73,7 +92,7 @@ export const createPrismaCatalogAdministration = (
       principal: AuthenticatedPrincipal,
     ) => {
       const actor = requireAdministrator(principal);
-      const { branchId, ...values } = trimmed(input);
+      const { branchId, whatsappNumbers, ...values } = trimmed(input);
       return transact(async (transaction) => {
         const previous = await transaction.branch.findUnique({
           where: { id: branchId },
@@ -81,9 +100,20 @@ export const createPrismaCatalogAdministration = (
         });
         if (previous === null)
           throw new AdministrationError('branch_not_found');
-        const branch = await transaction.branch.update({
+        await transaction.branch.update({
           where: { id: branchId },
           data: values,
+        });
+        const numbersChanged =
+          whatsappNumbers !== undefined &&
+          (await replaceWhatsappNumbers(transaction, {
+            branchId,
+            current: previous.whatsappNumbers,
+            next: whatsappNumbers,
+            now: dependencies.now(),
+          }));
+        const branch = await transaction.branch.findUniqueOrThrow({
+          where: { id: branchId },
           select: branchSelect,
         });
         await audit(transaction, actor, {
@@ -91,7 +121,10 @@ export const createPrismaCatalogAdministration = (
           targetType: 'branch',
           targetId: branchId,
           branchId,
-          metadata: changedValues(previous, branch, ['name', 'address']),
+          metadata: {
+            ...changedValues(previous, branch, ['name', 'address', 'mapsUrl']),
+            ...(numbersChanged ? { whatsappNumbersChanged: true } : {}),
+          },
         });
         return branch;
       });

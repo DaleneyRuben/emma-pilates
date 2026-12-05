@@ -24,7 +24,7 @@ import {
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { parseUuid } from '../booking.dto';
 import type {
-  BranchSummary,
+  BranchDirectoryEntry,
   ClassTypeSummary,
   PlanSummary,
   SessionDetail,
@@ -36,7 +36,6 @@ import {
   guestPassField,
 } from './client-subscription';
 import {
-  BranchDto,
   ClassTypeDto,
   ClientProfileDto,
   ClientSubscriptionDto,
@@ -47,6 +46,7 @@ import {
   UpdateClientProfileDto,
 } from './client-discovery.dto';
 import { denyNonClients } from './deny-non-clients';
+import { BranchDirectoryDto } from '../catalog/branch-contact.dto';
 import { ownBookingAroundQuery } from '../booking-controller-support';
 
 export const clientProfile = Symbol('clientProfile');
@@ -77,7 +77,7 @@ export type PlanCatalogHandler = {
     principal: AuthenticatedPrincipal,
   ): Promise<PlanSummary | null>;
 };
-type BranchCatalogHandler = () => Promise<BranchSummary[]>;
+type BranchCatalogHandler = () => Promise<BranchDirectoryEntry[]>;
 type ClassTypeCatalogHandler = () => Promise<ClassTypeSummary[]>;
 type SessionDetailHandler = (
   sessionId: string,
@@ -287,10 +287,10 @@ export class BranchCatalogController {
 
   @Get()
   @ApiOperation({ operationId: 'listBranches' })
-  @ApiOkResponse({ type: BranchDto, isArray: true })
+  @ApiOkResponse({ type: BranchDirectoryDto, isArray: true })
   async list(
     @Headers('authorization') authorization: string | undefined,
-  ): Promise<BranchDto[]> {
+  ): Promise<BranchDirectoryDto[]> {
     await authenticateBearer(this.principalResolver, authorization);
     return this.listBranches();
   }
