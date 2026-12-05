@@ -157,13 +157,6 @@
    "h": 844,
    "title": "C03e · Reservar · elegir sucursal"
   },
-  "C03f-reservar-aviso-semanal.dc.html": {
-   "x": 2820,
-   "y": 1844,
-   "w": 390,
-   "h": 844,
-   "title": "C03f · Reservar · aviso semanal: queda una clase esta semana"
-  },
   "C03g-reservar-dia-congelado.dc.html": {
    "x": 3290,
    "y": 1844,
@@ -1221,13 +1214,6 @@
    "h": 760,
    "title": "CW01c · Enlace · computadora u otro equipo: las dos tiendas"
   },
-  "C04r-detalle-clases-de-la-semana-usadas.dc.html": {
-   "x": 0,
-   "y": 12652,
-   "w": 390,
-   "h": 844,
-   "title": "C04r · Detalle · ya usaste tus clases de la semana"
-  },
   "C13b2-evaluacion-sin-plan-hoja.dc.html": {
    "x": 470,
    "y": 12652,
@@ -1465,13 +1451,6 @@
    "w": 390,
    "h": 844,
    "title": "C02d3 · Inicio · pago rechazado · no se pudo iniciar el nuevo pago"
-  },
-  "C02m-inicio-semana-usada.dc.html": {
-   "x": 11280,
-   "y": 17284,
-   "w": 390,
-   "h": 844,
-   "title": "C02m · Inicio · clases de la semana ya usadas"
   },
   "C02p2-inicio-promociones-cargando.dc.html": {
    "x": 11750,
@@ -1753,13 +1732,6 @@
    "h": 844,
    "title": "C04o · Detalle · tipo de clase sin descripción"
   },
-  "C04s-detalle-cancelacion-gratis-vencida.dc.html": {
-   "x": 7050,
-   "y": 18828,
-   "w": 390,
-   "h": 844,
-   "title": "C04s · Detalle · cancelación gratis ya vencida"
-  },
   "C04t-detalle-ultima-clase-del-plan.dc.html": {
    "x": 7520,
    "y": 18828,
@@ -1773,27 +1745,6 @@
    "w": 390,
    "h": 844,
    "title": "C04u · Detalle · clase gratis de invitada"
-  },
-  "C04v-detalle-solo-clases-extra.dc.html": {
-   "x": 8460,
-   "y": 18828,
-   "w": 390,
-   "h": 844,
-   "title": "C04v · Detalle · cubierta solo por clases extra"
-  },
-  "C04w-detalle-semana-agotada-con-clase-extra.dc.html": {
-   "x": 8930,
-   "y": 18828,
-   "w": 390,
-   "h": 844,
-   "title": "C04w · Detalle · semana agotada con una clase extra"
-  },
-  "C04x-detalle-queda-una-clase-esta-semana.dc.html": {
-   "x": 9400,
-   "y": 18828,
-   "w": 390,
-   "h": 844,
-   "title": "C04x · Detalle · queda una clase esta semana"
   },
   "C04y-detalle-reservando.dc.html": {
    "x": 9870,
@@ -1879,13 +1830,6 @@
    "h": 844,
    "title": "C04p2 · Detalle · ya reservada, el plazo vence mañana"
   },
-  "C04p3-detalle-reservada-sin-cancelacion-gratis.dc.html": {
-   "x": 15510,
-   "y": 18828,
-   "w": 390,
-   "h": 844,
-   "title": "C04p3 · Detalle · ya reservada, dentro del plazo de cancelación"
-  },
   "C04p4-detalle-reservada-hoja-de-cancelacion.dc.html": {
    "x": 15980,
    "y": 18828,
@@ -1899,13 +1843,6 @@
    "w": 390,
    "h": 844,
    "title": "C04p5 · Detalle · ya reservada, cancelando"
-  },
-  "C04p6-detalle-reservada-ya-no-se-puede-cancelar.dc.html": {
-   "x": 16920,
-   "y": 18828,
-   "w": 390,
-   "h": 844,
-   "title": "C04p6 · Detalle · ya reservada, la cancelación fue rechazada"
   },
   "C04p7-detalle-reservada-error-al-cancelar.dc.html": {
    "x": 17390,
@@ -2172,27 +2109,6 @@
    "w": 390,
    "h": 844,
    "title": "C26e · Enlace de cambio de correo · correo no disponible"
-  },
-  "C03f2-reservar-aviso-semana-usada.dc.html": {
-   "x": 0,
-   "y": 20372,
-   "w": 390,
-   "h": 844,
-   "title": "C03f2 · Reservar · aviso semanal: ya usó las clases de esta semana"
-  },
-  "C03f3-reservar-aviso-esa-semana-una-clase.dc.html": {
-   "x": 470,
-   "y": 20372,
-   "w": 390,
-   "h": 844,
-   "title": "C03f3 · Reservar · aviso semanal: queda una clase esa semana"
-  },
-  "C03f4-reservar-aviso-esa-semana-usada.dc.html": {
-   "x": 940,
-   "y": 20372,
-   "w": 390,
-   "h": 844,
-   "title": "C03f4 · Reservar · aviso semanal: ya usó las clases de esa semana"
   },
   "C04k4b-detalle-rechazo-plan-congelado-sin-fecha.dc.html": {
    "x": 1410,
@@ -3596,7 +3512,6 @@
   "C03c-reservar-dia-vacio.dc.html",
   "C03d-reservar-otra-fecha.dc.html",
   "C03e-reservar-sucursal.dc.html",
-  "C03f-reservar-aviso-semanal.dc.html",
   "C03g-reservar-dia-congelado.dc.html",
   "C04-detalle-clase.dc.html",
   "C04a-detalle-cargando-error.dc.html",
@@ -3748,7 +3663,6 @@
   "CW01-invitacion-web.dc.html",
   "CW01b-invitacion-android.dc.html",
   "CW01c-invitacion-computadora.dc.html",
-  "C04r-detalle-clases-de-la-semana-usadas.dc.html",
   "C13b2-evaluacion-sin-plan-hoja.dc.html",
   "C17e-mis-facturas-editar-datos.dc.html",
   "C10w-pago-sin-factura-esta-vez.dc.html",
@@ -3785,7 +3699,6 @@
   "C01k4-enlace-no-valido.dc.html",
   "C02b2-inicio-sin-plan-evaluacion-reservada.dc.html",
   "C02d3-inicio-pago-rechazado-error.dc.html",
-  "C02m-inicio-semana-usada.dc.html",
   "C02p2-inicio-promociones-cargando.dc.html",
   "C02f2-inicio-clase-de-invitada-usada.dc.html",
   "C02f3-inicio-invitada-con-plan-por-empezar.dc.html",
@@ -3826,12 +3739,8 @@
   "C04l-detalle-ultimo-lugar.dc.html",
   "C04m-detalle-instructor.dc.html",
   "C04o-detalle-sin-descripcion.dc.html",
-  "C04s-detalle-cancelacion-gratis-vencida.dc.html",
   "C04t-detalle-ultima-clase-del-plan.dc.html",
   "C04u-detalle-clase-de-invitada.dc.html",
-  "C04v-detalle-solo-clases-extra.dc.html",
-  "C04w-detalle-semana-agotada-con-clase-extra.dc.html",
-  "C04x-detalle-queda-una-clase-esta-semana.dc.html",
   "C04y-detalle-reservando.dc.html",
   "C04b2-detalle-uniendose-a-la-lista.dc.html",
   "C04k2-detalle-plan-aun-no-empieza.dc.html",
@@ -3844,10 +3753,8 @@
   "C04b3-detalle-llena-se-libero-un-lugar.dc.html",
   "C04b4-detalle-llena-error-al-unirse.dc.html",
   "C04p2-detalle-reservada-plazo-manana.dc.html",
-  "C04p3-detalle-reservada-sin-cancelacion-gratis.dc.html",
   "C04p4-detalle-reservada-hoja-de-cancelacion.dc.html",
   "C04p5-detalle-reservada-cancelando.dc.html",
-  "C04p6-detalle-reservada-ya-no-se-puede-cancelar.dc.html",
   "C04p7-detalle-reservada-error-al-cancelar.dc.html",
   "C04f2-detalle-pago-rechazado-preparando.dc.html",
   "C04f3-detalle-pago-rechazado-error.dc.html",
@@ -3884,9 +3791,6 @@
   "C26c-cambio-de-correo-enlace-vencido.dc.html",
   "C26d-cambio-de-correo-enlace-no-valido.dc.html",
   "C26e-cambio-de-correo-no-disponible.dc.html",
-  "C03f2-reservar-aviso-semana-usada.dc.html",
-  "C03f3-reservar-aviso-esa-semana-una-clase.dc.html",
-  "C03f4-reservar-aviso-esa-semana-usada.dc.html",
   "C04k4b-detalle-rechazo-plan-congelado-sin-fecha.dc.html",
   "C04p2b-detalle-reservada-plazo-hoy.dc.html",
   "C08b2-elige-tu-plan-queda-un-lugar.dc.html",

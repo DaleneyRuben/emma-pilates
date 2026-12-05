@@ -422,6 +422,146 @@
    "w": 1194,
    "h": 834,
    "title": "02Tv · La promoción en pantalla completa · iPad horizontal"
+  },
+  "02To-inicio-plan-semana.dc.html": {
+   "x": 0,
+   "y": 8962,
+   "w": 834,
+   "h": 1194,
+   "title": "02To · Inicio · subtítulo: asistió esta semana"
+  },
+  "02To2-inicio-sin-clases-semana.dc.html": {
+   "x": 934,
+   "y": 8962,
+   "w": 834,
+   "h": 1194,
+   "title": "02To2 · Inicio · subtítulo: 0 clases esta semana"
+  },
+  "02To3-inicio-bienvenida.dc.html": {
+   "x": 1868,
+   "y": 8962,
+   "w": 834,
+   "h": 1194,
+   "title": "02To3 · Inicio · subtítulo: aún no reservó (sin clases reservadas, plan completo)"
+  },
+  "02To4-inicio-primera-clase.dc.html": {
+   "x": 2802,
+   "y": 8962,
+   "w": 834,
+   "h": 1194,
+   "title": "02To4 · Inicio · subtítulo: primera clase reservada (es la del lunes)"
+  },
+  "02Tq-inicio-plan-por-terminar.dc.html": {
+   "x": 3736,
+   "y": 8962,
+   "w": 834,
+   "h": 1194,
+   "title": "02Tq · Inicio · faltan 5 días o menos: el título avisa"
+  },
+  "03Tr-reservar-sin-limite.dc.html": {
+   "x": 4670,
+   "y": 8962,
+   "w": 834,
+   "h": 1194,
+   "title": "03Tr · Reservar · sin «te quedan N clases esa semana»"
+  },
+  "04Tz-detalle-reservada-sin-gratis.dc.html": {
+   "x": 5604,
+   "y": 8962,
+   "w": 834,
+   "h": 1194,
+   "title": "04Tz · Detalle de clase: sin «gratis», qué pasa antes y después"
+  },
+  "04Tz2-detalle-cancelacion-tardia.dc.html": {
+   "x": 6538,
+   "y": 8962,
+   "w": 834,
+   "h": 1194,
+   "title": "04Tz2 · Cancelar tarde: se permite y avisa que se descuenta"
+  },
+  "04Tz3-detalle-primera-reserva.dc.html": {
+   "x": 7472,
+   "y": 8962,
+   "w": 834,
+   "h": 1194,
+   "title": "04Tz3 · Momento justo: al reservar la primera clase"
+  },
+  "08Tc-elige-tu-plan-estilo-a.dc.html": {
+   "x": 8406,
+   "y": 8962,
+   "w": 834,
+   "h": 1194,
+   "title": "08Tc · Elige tu plan · clienta nueva: abre en Mensual, estilo A"
+  },
+  "08Tc2-elige-tu-plan-trimestral.dc.html": {
+   "x": 0,
+   "y": 10356,
+   "w": 834,
+   "h": 1194,
+   "title": "08Tc2 · Elige tu plan · al renovar abre en su duración (Trimestral)"
+  },
+  "08Tb-elige-tu-plan-pocos-lugares.dc.html": {
+   "x": 934,
+   "y": 10356,
+   "w": 834,
+   "h": 1194,
+   "title": "08Tb · Elige tu plan · pocos lugares con descuento"
+  },
+  "08Tb2-elige-tu-plan-queda-un-lugar.dc.html": {
+   "x": 1868,
+   "y": 10356,
+   "w": 834,
+   "h": 1194,
+   "title": "08Tb2 · Elige tu plan · queda un solo lugar con descuento"
+  },
+  "08Tr2-elige-tu-plan-renovar-sin-descuento.dc.html": {
+   "x": 2802,
+   "y": 10356,
+   "w": 834,
+   "h": 1194,
+   "title": "08Tr2 · Elige tu plan · renovar sin descuento"
+  },
+  "12Tu-mi-plan-recomendacion.dc.html": {
+   "x": 3736,
+   "y": 10356,
+   "w": 834,
+   "h": 1194,
+   "title": "12Tu · Mi plan · la recomendación semanal en Detalles"
+  },
+  "18Tu-perfil-el-estudio.dc.html": {
+   "x": 4670,
+   "y": 10356,
+   "w": 834,
+   "h": 1194,
+   "title": "18Tu · Perfil › Ayuda: «El estudio» como primera fila"
+  },
+  "27T-bienvenida.dc.html": {
+   "x": 5604,
+   "y": 10356,
+   "w": 834,
+   "h": 1194,
+   "title": "27T · Bienvenida: una sola pantalla, la primera vez que entra"
+  },
+  "28T-como-funciona-el-estudio.dc.html": {
+   "x": 6538,
+   "y": 10356,
+   "w": 834,
+   "h": 1194,
+   "title": "28T · Perfil › Cómo funciona el estudio: todas las reglas juntas"
+  },
+  "29T-el-estudio-una-sucursal.dc.html": {
+   "x": 7472,
+   "y": 10356,
+   "w": 834,
+   "h": 1194,
+   "title": "29T · Perfil › El estudio: con una sucursal se ve como una"
+  },
+  "29Tb-el-estudio-varias-sucursales.dc.html": {
+   "x": 8406,
+   "y": 10356,
+   "w": 834,
+   "h": 1194,
+   "title": "29Tb · Más adelante: con dos o más sucursales, una tarjeta por sucursal"
   }
  },
  "order": [
@@ -483,7 +623,27 @@
   "16Ts-invita-con-invitadas.dc.html",
   "02Tp-inicio-con-promociones-android.dc.html",
   "02Tp2-inicio-con-promociones-ipad-horizontal.dc.html",
-  "02Tv-promocion-pantalla-completa-horizontal.dc.html"
+  "02Tv-promocion-pantalla-completa-horizontal.dc.html",
+  "02To-inicio-plan-semana.dc.html",
+  "02To2-inicio-sin-clases-semana.dc.html",
+  "02To3-inicio-bienvenida.dc.html",
+  "02To4-inicio-primera-clase.dc.html",
+  "02Tq-inicio-plan-por-terminar.dc.html",
+  "03Tr-reservar-sin-limite.dc.html",
+  "04Tz-detalle-reservada-sin-gratis.dc.html",
+  "04Tz2-detalle-cancelacion-tardia.dc.html",
+  "04Tz3-detalle-primera-reserva.dc.html",
+  "08Tc-elige-tu-plan-estilo-a.dc.html",
+  "08Tc2-elige-tu-plan-trimestral.dc.html",
+  "08Tb-elige-tu-plan-pocos-lugares.dc.html",
+  "08Tb2-elige-tu-plan-queda-un-lugar.dc.html",
+  "08Tr2-elige-tu-plan-renovar-sin-descuento.dc.html",
+  "12Tu-mi-plan-recomendacion.dc.html",
+  "18Tu-perfil-el-estudio.dc.html",
+  "27T-bienvenida.dc.html",
+  "28T-como-funciona-el-estudio.dc.html",
+  "29T-el-estudio-una-sucursal.dc.html",
+  "29Tb-el-estudio-varias-sucursales.dc.html"
  ],
  "notes": {
   "n-rediseno-nuevos": {
@@ -492,6 +652,13 @@
    "text": "Rediseño · tableros nuevos",
    "kind": "title1",
    "maxW": 3000
+  },
+  "n-mejoras-de-uso": {
+   "x": 0,
+   "y": 8842,
+   "text": "Mejoras de uso · tableros nuevos (seguimiento 334)",
+   "kind": "title1",
+   "maxW": 9000
   }
  },
  "designSystems": []
