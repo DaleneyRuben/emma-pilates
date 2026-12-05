@@ -2,6 +2,7 @@ import { getGetOwnPayoutQrQueryKey, useGetOwnPayoutQr } from "@pilates/api-contr
 import {
   BrandToast,
   colors,
+  FootScrollView,
   Glyph,
   LoadingState,
   NoticeRow,
@@ -19,7 +20,7 @@ import {
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../../staff-fetcher";
 import { usePreviousRouteName } from "../../ui/use-previous-route";
@@ -73,7 +74,7 @@ export function PayoutQrScreen() {
   return (
     <Screen style={styles.screen}>
       {header}
-      <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+      <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
         {flagged ? (
           // E-M08: what Administration reported, on a white card aviso.
           <View accessibilityRole="alert" style={styles.problem} testID="payout-qr-problem">
@@ -153,7 +154,7 @@ export function PayoutQrScreen() {
             <OutlinedButton label="Cambiar QR" onPress={flow.start} testID="payout-qr-change" />
           )}
         </View>
-      </ScrollView>
+      </FootScrollView>
       {toast === null ? null : <BrandToast onClose={() => setNotice(undefined)} title={toast} />}
     </Screen>
   );

@@ -6,6 +6,7 @@ import {
 } from "@pilates/api-contracts";
 import {
   BrandToast,
+  FootScrollView,
   illustrations,
   LoadingState,
   QueryFailure,
@@ -17,7 +18,7 @@ import {
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { bodyScroll, RowCard, SoftNote } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
@@ -126,7 +127,7 @@ export function ContactListScreen() {
           <View style={styles.balance} />
         </>
       ) : (
-        <ScrollView
+        <FootScrollView
           contentContainerStyle={[bodyScroll.content, tablet && styles.tablet]}
           refreshControl={refreshControl}
           style={bodyScroll.scroll}
@@ -141,7 +142,7 @@ export function ContactListScreen() {
               />
             ))}
           </RowCard>
-        </ScrollView>
+        </FootScrollView>
       )}
       <ContactSheet
         failed={notice?.kind === "error" && notice.clientId === openId}

@@ -8,6 +8,7 @@ import {
   colors,
   DetailPanel,
   EmphasisCard,
+  FootScrollView,
   formatNotificationTime,
   Glyph,
   ListDetail,
@@ -25,7 +26,7 @@ import {
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { describeSale } from "./administrator-format";
 import { BackBar } from "../ui/back-bar";
@@ -130,7 +131,7 @@ export function PendingPaymentsScreen() {
   );
 
   const list = (
-    <ScrollView
+    <FootScrollView
       contentContainerStyle={bodyScroll.content}
       refreshControl={refreshControl}
       style={bodyScroll.scroll}
@@ -212,7 +213,7 @@ export function PendingPaymentsScreen() {
           ))}
         </RowCard>
       )}
-    </ScrollView>
+    </FootScrollView>
   );
 
   if (split && panel.chosenId !== null) {

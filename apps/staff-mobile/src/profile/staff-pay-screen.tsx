@@ -1,5 +1,6 @@
 import {
   DetailPanel,
+  FootScrollView,
   IconRowGroup,
   illustrations,
   ListDetail,
@@ -13,7 +14,7 @@ import {
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
-import { ScrollView, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 
 import { bodyScroll } from "../ui/card-pieces";
 import { BackBar } from "../ui/back-bar";
@@ -89,7 +90,7 @@ export function StaffPayScreen() {
     return (
       <Screen style={styles.screen}>
         {header}
-        <ScrollView
+        <FootScrollView
           contentContainerStyle={[bodyScroll.content, tablet && styles.tablet]}
           style={bodyScroll.scroll}
         >
@@ -111,14 +112,14 @@ export function StaffPayScreen() {
             title="Todavía no tienes pagos"
           />
           {qrRow}
-        </ScrollView>
+        </FootScrollView>
       </Screen>
     );
   }
   const summary = paySummary(statements, payments);
   const others = otherPayments(statements, payments);
   const list = (
-    <ScrollView
+    <FootScrollView
       contentContainerStyle={[bodyScroll.content, tablet && !split && styles.tablet]}
       refreshControl={pay.refreshControl}
       style={bodyScroll.scroll}
@@ -145,7 +146,7 @@ export function StaffPayScreen() {
         />
       )}
       {qrRow}
-    </ScrollView>
+    </FootScrollView>
   );
   if (split && panel.chosenId !== null) {
     return (

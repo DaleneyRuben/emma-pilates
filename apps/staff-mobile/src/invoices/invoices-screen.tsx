@@ -2,6 +2,7 @@ import { useListStaffInvoices, type StaffInvoiceDto, formatMoney } from "@pilate
 import {
   DetailPanel,
   EmptyState,
+  FootScrollView,
   illustrations,
   ListDetail,
   LoadingState,
@@ -15,7 +16,7 @@ import {
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
@@ -130,10 +131,10 @@ export function InvoicesScreen() {
 
   const header = <BackBar onBack={() => navigation.goBack()} title="Facturas" />;
   const scroll = (
-    <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+    <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
       {tabs}
       {body}
-    </ScrollView>
+    </FootScrollView>
   );
   if (split && panel.chosenId !== null) {
     return (

@@ -9,7 +9,6 @@ import {
   BrandToast,
   ConfirmationSheet,
   EmphasisCard,
-  FormScrollView,
   FullScreenImage,
   IconRow,
   LoadingState,
@@ -28,6 +27,7 @@ import { useMemo, useState } from "react";
 import { Platform, View } from "react-native";
 
 import { bodyScroll, RowCard } from "../ui/card-pieces";
+import { ClippedFormScrollView } from "../ui/foot-column";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { invoiceStyles as styles } from "./invoice-styles";
@@ -271,58 +271,56 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
   return (
     <Screen style={styles.screen}>
       {header}
-      <View style={bodyScroll.clip}>
-        <FormScrollView contentContainerStyle={bodyScroll.content}>
-          <EmphasisCard>
-            <View style={styles.heroTop}>
-              <Text style={styles.heroLabel} tone="onDark" variant="etiqueta">
-                Monto
-              </Text>
-              <StatePill testID="invoice-state" tone="white">
-                {current.voided
-                  ? "Anulado"
-                  : current.file === null
-                    ? "Confirmado"
-                    : "Factura emitida"}
-              </StatePill>
-            </View>
-            <Text tone="onDark" variant="cifra-grande">
-              {formatMoney(current.amountDueCentavos)}
+      <ClippedFormScrollView>
+        <EmphasisCard>
+          <View style={styles.heroTop}>
+            <Text style={styles.heroLabel} tone="onDark" variant="etiqueta">
+              Monto
             </Text>
-            <Text
-              tone="onDark"
-              variant="cuerpo"
-            >{`${current.clientName} · ${current.purchaseLabel}`}</Text>
-          </EmphasisCard>
-          <RowCard label="Datos de la factura">
-            {data === null ? (
-              <IconRow icon="document" label="Sin factura" value="No la pidió" />
-            ) : (
-              [
-                <IconRow icon="document" key="tax" label="NIT o CI" value={data.taxId} />,
-                <IconRow icon="person" key="name" label="A nombre de" value={data.name} />,
-              ]
-            )}
-          </RowCard>
-          {current.file === null ? (
-            !canUpload ? null : picked === null ? (
-              <InvoiceDropCard busy={busy} onPress={() => setChoosing(true)} />
-            ) : (
-              <PickedInvoiceCard
-                busy={busy}
-                onChange={() => setChoosing(true)}
-                onOpen={() => setViewing(true)}
-                onRemove={reset}
-                picked={picked}
-                upload={pdfUpload.state}
-              />
-            )
+            <StatePill testID="invoice-state" tone="white">
+              {current.voided
+                ? "Anulado"
+                : current.file === null
+                  ? "Confirmado"
+                  : "Factura emitida"}
+            </StatePill>
+          </View>
+          <Text tone="onDark" variant="cifra-grande">
+            {formatMoney(current.amountDueCentavos)}
+          </Text>
+          <Text
+            tone="onDark"
+            variant="cuerpo"
+          >{`${current.clientName} · ${current.purchaseLabel}`}</Text>
+        </EmphasisCard>
+        <RowCard label="Datos de la factura">
+          {data === null ? (
+            <IconRow icon="document" label="Sin factura" value="No la pidió" />
           ) : (
-            <InvoiceFileCard file={current.file} paymentId={paymentId} />
+            [
+              <IconRow icon="document" key="tax" label="NIT o CI" value={data.taxId} />,
+              <IconRow icon="person" key="name" label="A nombre de" value={data.name} />,
+            ]
           )}
-          {footer}
-        </FormScrollView>
-      </View>
+        </RowCard>
+        {current.file === null ? (
+          !canUpload ? null : picked === null ? (
+            <InvoiceDropCard busy={busy} onPress={() => setChoosing(true)} />
+          ) : (
+            <PickedInvoiceCard
+              busy={busy}
+              onChange={() => setChoosing(true)}
+              onOpen={() => setViewing(true)}
+              onRemove={reset}
+              picked={picked}
+              upload={pdfUpload.state}
+            />
+          )
+        ) : (
+          <InvoiceFileCard file={current.file} paymentId={paymentId} />
+        )}
+        {footer}
+      </ClippedFormScrollView>
       {notice === null ? null : (
         <BrandToast
           note={notice === "Factura subida" ? `${firstName} ya puede verla en su app` : undefined}

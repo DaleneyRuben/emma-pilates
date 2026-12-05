@@ -9,6 +9,7 @@ import {
   boliviaCivilDate,
   civilDateRange,
   DetailPanel,
+  FootScrollView,
   formatTimeRange,
   hasStarted,
   illustrations,
@@ -26,7 +27,7 @@ import {
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useMemo, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
@@ -242,7 +243,7 @@ export function CancelClassScreen() {
           />
         )
       ) : (
-        <ScrollView contentContainerStyle={styles.list} style={bodyScroll.scroll}>
+        <FootScrollView contentContainerStyle={styles.list} style={bodyScroll.scroll}>
           {next === undefined ? null : (
             <TodayHero
               // Rule 13: the class's white drawing on the right of the card.
@@ -283,7 +284,7 @@ export function CancelClassScreen() {
               );
             })}
           </RowCard>
-        </ScrollView>
+        </FootScrollView>
       )}
     </>
   );

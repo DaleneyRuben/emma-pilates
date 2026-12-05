@@ -10,6 +10,7 @@ import {
   BoneList,
   BoneMainCard,
   BoneTitle,
+  FootScrollView,
   LoadingState,
   OutlinedButton,
   QueryFailure,
@@ -26,7 +27,7 @@ import {
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useMemo, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { bodyScroll, CardLabel } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
@@ -40,6 +41,7 @@ import { splitNextClass } from "./next-class";
 import { agendaHeading } from "./agenda-cancellations";
 import { AgendaDay } from "./agenda-day";
 import { agendaDayQuery, useWeekClassCounts } from "./agenda-schedule-query";
+import { FootColumn, FootColumnScrollView } from "../ui/foot-column";
 
 type TrainerAgendaNavigation = {
   navigate: (screen: "Roster", params: { sessionId: string }) => void;
@@ -150,8 +152,10 @@ export function TrainerAgendaScreen({
   const open = (sessionId: string) =>
     split ? setChosenId(sessionId) : navigation.navigate("Roster", { sessionId });
   const dayName = isToday ? "Hoy" : dayHeading(selectedDate).split(" ")[0];
+  // Beside the roster the split, not the day's scroll, reaches the foot.
+  const Scroll = split ? FootColumnScrollView : FootScrollView;
   const body = (
-    <ScrollView
+    <Scroll
       contentContainerStyle={bodyScroll.content}
       refreshControl={refreshControl}
       style={bodyScroll.scroll}
@@ -197,13 +201,13 @@ export function TrainerAgendaScreen({
           />
         )}
       </View>
-    </ScrollView>
+    </Scroll>
   );
   return (
     <Screen style={styles.screen}>
       {header}
       {split ? (
-        <View style={styles.split} testID="agenda-split">
+        <FootColumn style={styles.split} testID="agenda-split">
           <View style={styles.half}>{body}</View>
           <View style={styles.half} testID="agenda-roster-panel">
             {selectedId === undefined ? null : (
@@ -214,7 +218,7 @@ export function TrainerAgendaScreen({
               />
             )}
           </View>
-        </View>
+        </FootColumn>
       ) : (
         body
       )}

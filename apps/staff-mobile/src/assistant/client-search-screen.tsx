@@ -16,6 +16,7 @@ import {
   NewClientLink,
   useClientSearch,
 } from "./client-search-parts";
+import { FootColumn } from "../ui/foot-column";
 
 export type ClientSearchNavigation = {
   navigate: {
@@ -65,6 +66,7 @@ export function ClientSearchScreen() {
           onOpen={open}
           search={search}
           selectedId={selectedId}
+          wrapperReachesFoot={workspace.split}
         />
       ) : (
         <ClientSearchShortcuts
@@ -81,9 +83,9 @@ export function ClientSearchScreen() {
   }
   return (
     <Screen style={styles.split}>
-      <View style={styles.searchPanel} testID="client-search-panel">
+      <FootColumn style={styles.searchPanel} testID="client-search-panel">
         {content}
-      </View>
+      </FootColumn>
       <View style={styles.detailPanel}>
         <ClientDetailPanel />
       </View>

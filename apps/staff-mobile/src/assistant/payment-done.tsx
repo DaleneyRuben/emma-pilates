@@ -1,12 +1,13 @@
 import { PrimaryButton, StateScreen } from "@pilates/mobile-core";
 import { useEffect, useEffectEvent } from "react";
-import { BackHandler, ScrollView, StyleSheet, View } from "react-native";
+import { BackHandler, StyleSheet, View } from "react-native";
 
 import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { BackBar } from "../ui/back-bar";
 import { useRootScreenLabel } from "../ui/previous-screen-label";
 import { ValueRow } from "../ui/value-row";
 import { CenteredCard } from "./assistant-layout";
+import { FootColumnScrollView } from "../ui/foot-column";
 
 /**
  * S10 «¡Pago registrado!» and «Comprobante enviado» (E-P06, E-P07): the state
@@ -59,8 +60,8 @@ export function PaymentDone({
     <>
       {/* E-P06T: the back link spans the screen at the gutter; the result is centred. */}
       <BackBar back={root} onBack={onBack} />
-      <CenteredCard maxWidth={520} style={styles.column}>
-        <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+      <CenteredCard maxWidth={520} reachesFoot style={styles.column}>
+        <FootColumnScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
           <StateScreen
             discSize={56}
             icon="check"
@@ -94,7 +95,7 @@ export function PaymentDone({
               testID="cash-back-to-client"
             />
           </View>
-        </ScrollView>
+        </FootColumnScrollView>
       </CenteredCard>
     </>
   );

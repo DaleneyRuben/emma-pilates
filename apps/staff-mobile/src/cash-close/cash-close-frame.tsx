@@ -1,8 +1,8 @@
-import { FormScrollView, spacing, useFootScroll } from "@pilates/mobile-core";
+import { spacing } from "@pilates/mobile-core";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { bodyScroll } from "../ui/card-pieces";
+import { ClippedFormScrollView } from "../ui/foot-column";
 
 /**
  * Cerrar caja's body under its fixed band (E-S04 to E-S08): the cards scroll
@@ -18,20 +18,15 @@ export function CashCloseFrame({
   footer?: ReactNode;
   root?: boolean;
 }) {
-  // The clip under the band reaches the foot under the floating bar, not the
-  // form inside it, which the clip would cut there.
-  const foot = useFootScroll({ contentContainerStyle: bodyScroll.content, style: bodyScroll.clip });
   return (
-    <View style={foot.style}>
-      <FormScrollView contentContainerStyle={foot.contentContainerStyle} footScroll={false}>
-        {children}
-        {footer === undefined ? null : (
-          <View style={styles.end} testID="cash-close-actions">
-            {footer}
-          </View>
-        )}
-      </FormScrollView>
-    </View>
+    <ClippedFormScrollView>
+      {children}
+      {footer === undefined ? null : (
+        <View style={styles.end} testID="cash-close-actions">
+          {footer}
+        </View>
+      )}
+    </ClippedFormScrollView>
   );
 }
 

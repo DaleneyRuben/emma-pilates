@@ -2,12 +2,13 @@ import { staffRoleLabel, type SessionAvailabilityDto } from "@pilates/api-contra
 import {
   boliviaCivilDate,
   classFigureWhite,
+  FootScrollView,
   formatTimeRange,
   Screen,
   spacing,
   Text,
 } from "@pilates/mobile-core";
-import { ScrollView, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 
 import { CapacitySummary } from "../assistant/capacity-summary";
 import { bodyScroll, RowCard } from "../ui/card-pieces";
@@ -24,7 +25,7 @@ export function ScheduleClassPanel({ session }: { session: SessionAvailabilityDt
   const day = boliviaCivilDate(new Date(session.startsAt));
   return (
     <Screen style={styles.screen} testID="schedule-class-panel">
-      <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+      <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
         <CapacitySummary
           availableSeats={session.availableSeats}
           capacity={session.capacity}
@@ -47,7 +48,7 @@ export function ScheduleClassPanel({ session }: { session: SessionAvailabilityDt
             value={minutesLabel(session.startsAt, session.endsAt)}
           />
         </RowCard>
-      </ScrollView>
+      </FootScrollView>
     </Screen>
   );
 }

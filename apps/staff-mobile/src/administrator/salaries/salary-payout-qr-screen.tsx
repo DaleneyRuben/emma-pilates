@@ -7,6 +7,7 @@ import {
   BrandToast,
   colors,
   ConfirmationSheet,
+  FootScrollView,
   FormField,
   LoadingState,
   OutlinedButton,
@@ -21,7 +22,7 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { ActivityIndicator, Image, ScrollView, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Image, StyleSheet, View } from "react-native";
 
 import { usePayoutQrImage } from "../../profile/payout-qr/use-payout-qr-image";
 import { useStaffFetcher } from "../../staff-fetcher";
@@ -117,7 +118,7 @@ export function SalaryPayoutQrScreen({ route }: { route: { params: SalaryPayoutQ
   return (
     <Screen style={styles.screen}>
       {header}
-      <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+      <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
         {qr === null ? (
           <SoftNote message={`${firstName(name)} todavía no subió su QR de cobro.`} />
         ) : problem !== null ? (
@@ -157,7 +158,7 @@ export function SalaryPayoutQrScreen({ route }: { route: { params: SalaryPayoutQ
             />
           </View>
         )}
-      </ScrollView>
+      </FootScrollView>
       <ConfirmationSheet
         busy={busy}
         confirmLabel={`Avisar a ${firstName(name)}`}

@@ -1,7 +1,14 @@
 import { formatMoney } from "@pilates/api-contracts";
-import { LoadingState, Screen, ScreenHeader, spacing, Text } from "@pilates/mobile-core";
+import {
+  FootScrollView,
+  LoadingState,
+  Screen,
+  ScreenHeader,
+  spacing,
+  Text,
+} from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { bodyScroll, RowCard } from "../../ui/card-pieces";
 import { salaryLinesRow } from "./salary-format";
@@ -32,7 +39,7 @@ export function SalaryLinesScreen({ route }: { route: { params: { statementId: s
       {row === undefined ? (
         <LoadingState label="Cargando el detalle" />
       ) : (
-        <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+        <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
           <RowCard testID="salary-lines">
             {row.statement.lines.map((line, index) => (
               // Lines have no identity of their own; their order is the statement's.
@@ -44,7 +51,7 @@ export function SalaryLinesScreen({ route }: { route: { params: { statementId: s
               </View>
             ))}
           </RowCard>
-        </ScrollView>
+        </FootScrollView>
       )}
     </Screen>
   );

@@ -7,6 +7,7 @@ import {
 import {
   Chevron,
   colors,
+  FootScrollView,
   illustrations,
   ListDetail,
   LoadingState,
@@ -22,7 +23,7 @@ import {
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import { AvailabilityBlockFormScreen } from "./availability-block-form-screen";
 import { useIsTablet } from "../ui/use-is-tablet";
@@ -185,7 +186,7 @@ export function AvailabilityScreen() {
   const openBlock = (block: AvailabilityBlockDto) =>
     tablet ? setChosen(block.id) : navigation.navigate("AvailabilityBlockForm", { block });
   const list = (
-    <ScrollView
+    <FootScrollView
       contentContainerStyle={bodyScroll.content}
       refreshControl={refreshControl}
       style={bodyScroll.scroll}
@@ -247,7 +248,7 @@ export function AvailabilityScreen() {
           testID="availability-new-block"
         />
       )}
-    </ScrollView>
+    </FootScrollView>
   );
 
   if (tablet) {

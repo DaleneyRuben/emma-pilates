@@ -5,6 +5,7 @@ import {
 import {
   boliviaCivilDate,
   civilDateRange,
+  FootScrollView,
   illustrations,
   ListDetail,
   LoadingState,
@@ -22,7 +23,7 @@ import {
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useMemo, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { bodyScroll } from "../ui/card-pieces";
 import { useIsTablet } from "../ui/use-is-tablet";
@@ -127,7 +128,7 @@ export function ScheduleScreen() {
   const chosen = standing.find((session) => session.id === panel.chosenId);
 
   const scroll = (
-    <ScrollView
+    <FootScrollView
       contentContainerStyle={bodyScroll.content}
       refreshControl={refreshControl}
       style={bodyScroll.scroll}
@@ -218,7 +219,7 @@ export function ScheduleScreen() {
           />
         </View>
       ) : null}
-    </ScrollView>
+    </FootScrollView>
   );
   if (split) {
     return (

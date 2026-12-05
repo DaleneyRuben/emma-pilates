@@ -7,6 +7,7 @@ import {
   colors,
   DetailPanel,
   EmptyState,
+  FootScrollView,
   Glyph,
   illustrations,
   ListDetail,
@@ -27,7 +28,7 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import { keepPreviousData } from "@tanstack/react-query";
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
 import { bodyScroll } from "../ui/card-pieces";
@@ -116,7 +117,7 @@ export function CommentsScreen() {
   const now = new Date();
 
   const list = (
-    <ScrollView
+    <FootScrollView
       contentContainerStyle={bodyScroll.content}
       refreshControl={refreshControl}
       style={bodyScroll.scroll}
@@ -178,7 +179,7 @@ export function CommentsScreen() {
           onPress={() => setPageSize((current) => current + pageStep)}
         />
       ) : null}
-    </ScrollView>
+    </FootScrollView>
   );
   const sheet = (
     <CommentsFilterSheet

@@ -4,6 +4,7 @@ import {
   BrandToast,
   DetailPanel,
   EmphasisCard,
+  FootScrollView,
   ListDetail,
   LoadingState,
   QueryFailure,
@@ -16,7 +17,7 @@ import {
   useStickyNotice,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { AllClearCard } from "../../ui/all-clear-card";
 import { BackBar } from "../../ui/back-bar";
@@ -119,7 +120,7 @@ export function SalariesScreen({ route }: { route: { params?: SalariesParams } }
       : navigation.navigate("PaySalary", { statementId: row.statement.id });
 
   const list = (
-    <ScrollView
+    <FootScrollView
       contentContainerStyle={bodyScroll.content}
       refreshControl={refreshControl}
       style={bodyScroll.scroll}
@@ -170,7 +171,7 @@ export function SalariesScreen({ route }: { route: { params?: SalariesParams } }
           ))}
         </RowCard>
       )}
-    </ScrollView>
+    </FootScrollView>
   );
   const toast =
     notice === null ? null : (

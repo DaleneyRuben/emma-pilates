@@ -13,6 +13,7 @@ import {
   colors,
   EmphasisCard,
   ExceptionPill,
+  FootScrollView,
   Glyph,
   LoadingState,
   QueryFailure,
@@ -26,7 +27,7 @@ import {
   Chevron,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import { faultsParams } from "../../equipment-faults/equipment-faults-row";
 import type { EquipmentFaultsParams } from "../../equipment-faults/equipment-faults-screen";
@@ -134,7 +135,7 @@ export function AdministratorHomeScreen({
   return (
     <Screen style={styles.screen}>
       {header}
-      <ScrollView
+      <FootScrollView
         contentContainerStyle={bodyScroll.content}
         refreshControl={refreshControl}
         style={bodyScroll.scroll}
@@ -231,7 +232,7 @@ export function AdministratorHomeScreen({
           </ExceptionPill>
           <Chevron size={16} strokeWidth={1.5} tone="quiet" />
         </Pressable>
-      </ScrollView>
+      </FootScrollView>
       {toast}
     </Screen>
   );

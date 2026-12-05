@@ -8,7 +8,7 @@ import {
   Text,
 } from "@pilates/mobile-core";
 import { useState, type ReactNode } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { bodyScroll, CardLabel } from "../ui/card-pieces";
 import {
@@ -19,6 +19,7 @@ import {
   refusalReasonText,
   type RefusalReason,
 } from "./freeze-refusal";
+import { FootColumnScrollView } from "../ui/foot-column";
 
 /**
  * E9 B (owner 2026-11-19, E-D11): the refusal's reason as chips in a white
@@ -48,7 +49,7 @@ export function RefuseFreezeStep({
   return (
     <>
       {header}
-      <ScrollView
+      <FootColumnScrollView
         contentContainerStyle={bodyScroll.content}
         keyboardShouldPersistTaps="handled"
         style={bodyScroll.scroll}
@@ -102,7 +103,7 @@ export function RefuseFreezeStep({
             testID="refuse-freeze-back"
           />
         </View>
-      </ScrollView>
+      </FootColumnScrollView>
     </>
   );
 }

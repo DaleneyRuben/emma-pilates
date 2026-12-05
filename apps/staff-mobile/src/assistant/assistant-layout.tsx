@@ -1,23 +1,31 @@
-import { spacing } from "@pilates/mobile-core";
+import { spacing, useFootScroll } from "@pilates/mobile-core";
 import { Children, type ReactNode } from "react";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 
 import { useIsTablet } from "../ui/use-is-tablet";
 
 // Tablet keeps forms and single-item screens in a width-constrained, centered
-// card instead of stretching them edge to edge.
+// card instead of stretching them edge to edge. With `reachesFoot` the card
+// ends a tab screen around its scroll (`FootColumnScrollView`) and runs to the
+// foot under the floating bar in its place.
 export function CenteredCard({
   children,
   maxWidth,
+  reachesFoot = false,
   style,
 }: {
   children: ReactNode;
   maxWidth: number;
+  reachesFoot?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
   const tablet = useIsTablet();
+  const foot = useFootScroll({ style });
   return (
-    <View style={[styles.column, tablet && { maxWidth }, style]} testID="assistant-centered-card">
+    <View
+      style={[styles.column, tablet && { maxWidth }, reachesFoot ? foot.style : style]}
+      testID="assistant-centered-card"
+    >
       {children}
     </View>
   );

@@ -8,7 +8,6 @@ import {
   BrandToast,
   colors,
   EmphasisCard,
-  FormScrollView,
   FullScreenImage,
   boliviaCivilDate,
   LoadingState,
@@ -31,6 +30,7 @@ import { type ReactNode, useMemo, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { bodyScroll, CardLabel } from "../ui/card-pieces";
+import { ClippedFormScrollView } from "../ui/foot-column";
 import { BackBar } from "../ui/back-bar";
 import { PlainRow, PlainRowGroup } from "../ui/plain-rows";
 
@@ -223,121 +223,111 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
   return (
     <Screen style={styles.screen}>
       {header}
-      <View style={bodyScroll.clip}>
-        <FormScrollView contentContainerStyle={bodyScroll.content}>
-          {/* E-D04: the amount is the screen's one 600 hero, its state at the eyebrow's end;
+      <ClippedFormScrollView>
+        {/* E-D04: the amount is the screen's one 600 hero, its state at the eyebrow's end;
               beside Pagos pendientes, whose total is the hero, it is a white card (D02T, rule 19). */}
-          <AmountHero inPanel={inPanel}>
-            <View style={styles.heroTop}>
-              <Text style={styles.heroLabel} tone={heroTone} variant="etiqueta">
-                Monto a verificar
-              </Text>
-              {/* Board E-D04 (audits E20, SC-07): the state on the white label, ruled on a white card. */}
-              <StatePill
-                style={inPanel && styles.statePillOnCard}
-                testID="review-state"
-                tone="white"
-              >
-                {payment.paused === true ? "En pausa" : stateLabels[payment.state]}
-              </StatePill>
-            </View>
-            <Text tone={heroTone} variant="cifra-grande">
-              {formatMoney(payment.amountDueCentavos)}
+        <AmountHero inPanel={inPanel}>
+          <View style={styles.heroTop}>
+            <Text style={styles.heroLabel} tone={heroTone} variant="etiqueta">
+              Monto a verificar
             </Text>
-            <Text
-              tone={heroTone}
-              variant="cuerpo"
-            >{`${payment.clientName} · ${describeSale(payment)}`}</Text>
-          </AmountHero>
-          <PaymentBreakdown payment={payment} />
-          {/* Board E-D04 (audit E20): the facts as rows with their icon on a rosa 100 disc. */}
-          <PlainRowGroup testID="review-facts">
-            <PlainRow icon="money" label="Transferencia" />
-            <PlainRow icon="clock" label={`Enviado el ${formatDateTime(payment.submittedAt)}`} />
-            {decisionRows(payment)}
-            {startsLater === null ? null : nextPlan ? (
-              <PlainRow
-                icon="calendar"
-                label="Plan siguiente"
-                value={`Empieza el ${startsLater}`}
-              />
-            ) : (
-              <PlainRow icon="calendar" label="Empieza" value={startsLater} />
-            )}
-            {invoiceData === null ? (
-              <PlainRow icon="document" label="Sin factura" value="No la pidió" />
-            ) : (
-              <PlainRow
-                detail={`NIT ${invoiceData.taxId} · ${invoiceData.name}`}
-                icon="document"
-                label="Factura"
-              />
-            )}
-          </PlainRowGroup>
-          <View style={styles.receiptCard}>
-            <View style={styles.receiptTop}>
-              <View style={styles.receiptLabel}>
-                <CardLabel>Comprobante</CardLabel>
-              </View>
-              {receiptUri === null ? null : (
-                <Pressable
-                  accessibilityLabel="Ampliar"
-                  accessibilityRole="button"
-                  hitSlop={spacing.md}
-                  onPress={() => setEnlarged(true)}
-                >
-                  <Text variant="enlace">Ampliar</Text>
-                </Pressable>
-              )}
-            </View>
-            {receiptView}
+            {/* Board E-D04 (audits E20, SC-07): the state on the white label, ruled on a white card. */}
+            <StatePill style={inPanel && styles.statePillOnCard} testID="review-state" tone="white">
+              {payment.paused === true ? "En pausa" : stateLabels[payment.state]}
+            </StatePill>
           </View>
-          {pending ? (
-            <View style={bodyScroll.end}>
-              {failureRow}
-              {invoiceData === null ? null : (
-                <Text style={styles.invoiceNote} variant="secundario">
-                  Podrás subir la factura cuando confirmes el pago.
-                </Text>
-              )}
-              <PrimaryButton
-                busy={submitting}
-                disabled={receiptUri === null}
-                label="Confirmar pago"
-                onPress={() =>
-                  void decide(
-                    () =>
-                      regularizing
-                        ? api.approveRegularization(payment.id)
-                        : api.confirmPayment(payment.id),
-                    regularizing ? "Pago confirmado" : confirmedNotice,
-                  )
-                }
-                testID="review-confirm"
-              />
-              {/* Decision 10: a destructive action is an outline in Destructivo. */}
-              <OutlinedButton
-                label="Rechazar"
-                onPress={() => setRejecting(true)}
-                testID="review-reject"
-                tone="error"
-              />
+          <Text tone={heroTone} variant="cifra-grande">
+            {formatMoney(payment.amountDueCentavos)}
+          </Text>
+          <Text
+            tone={heroTone}
+            variant="cuerpo"
+          >{`${payment.clientName} · ${describeSale(payment)}`}</Text>
+        </AmountHero>
+        <PaymentBreakdown payment={payment} />
+        {/* Board E-D04 (audit E20): the facts as rows with their icon on a rosa 100 disc. */}
+        <PlainRowGroup testID="review-facts">
+          <PlainRow icon="money" label="Transferencia" />
+          <PlainRow icon="clock" label={`Enviado el ${formatDateTime(payment.submittedAt)}`} />
+          {decisionRows(payment)}
+          {startsLater === null ? null : nextPlan ? (
+            <PlainRow icon="calendar" label="Plan siguiente" value={`Empieza el ${startsLater}`} />
+          ) : (
+            <PlainRow icon="calendar" label="Empieza" value={startsLater} />
+          )}
+          {invoiceData === null ? (
+            <PlainRow icon="document" label="Sin factura" value="No la pidió" />
+          ) : (
+            <PlainRow
+              detail={`NIT ${invoiceData.taxId} · ${invoiceData.name}`}
+              icon="document"
+              label="Factura"
+            />
+          )}
+        </PlainRowGroup>
+        <View style={styles.receiptCard}>
+          <View style={styles.receiptTop}>
+            <View style={styles.receiptLabel}>
+              <CardLabel>Comprobante</CardLabel>
             </View>
-          ) : observable ? (
-            <View style={bodyScroll.end}>
-              {failureRow}
-              <OutlinedButton
-                label="Observar pago"
-                onPress={() => setObserving(true)}
-                testID="review-observe"
-              />
+            {receiptUri === null ? null : (
+              <Pressable
+                accessibilityLabel="Ampliar"
+                accessibilityRole="button"
+                hitSlop={spacing.md}
+                onPress={() => setEnlarged(true)}
+              >
+                <Text variant="enlace">Ampliar</Text>
+              </Pressable>
+            )}
+          </View>
+          {receiptView}
+        </View>
+        {pending ? (
+          <View style={bodyScroll.end}>
+            {failureRow}
+            {invoiceData === null ? null : (
               <Text style={styles.invoiceNote} variant="secundario">
-                Si el dinero no llegó, el plan queda en pausa hasta que la clienta lo regularice.
+                Podrás subir la factura cuando confirmes el pago.
               </Text>
-            </View>
-          ) : null}
-        </FormScrollView>
-      </View>
+            )}
+            <PrimaryButton
+              busy={submitting}
+              disabled={receiptUri === null}
+              label="Confirmar pago"
+              onPress={() =>
+                void decide(
+                  () =>
+                    regularizing
+                      ? api.approveRegularization(payment.id)
+                      : api.confirmPayment(payment.id),
+                  regularizing ? "Pago confirmado" : confirmedNotice,
+                )
+              }
+              testID="review-confirm"
+            />
+            {/* Decision 10: a destructive action is an outline in Destructivo. */}
+            <OutlinedButton
+              label="Rechazar"
+              onPress={() => setRejecting(true)}
+              testID="review-reject"
+              tone="error"
+            />
+          </View>
+        ) : observable ? (
+          <View style={bodyScroll.end}>
+            {failureRow}
+            <OutlinedButton
+              label="Observar pago"
+              onPress={() => setObserving(true)}
+              testID="review-observe"
+            />
+            <Text style={styles.invoiceNote} variant="secundario">
+              Si el dinero no llegó, el plan queda en pausa hasta que la clienta lo regularice.
+            </Text>
+          </View>
+        ) : null}
+      </ClippedFormScrollView>
       <FullScreenImage
         aspectRatio={receiptRatio}
         label="Comprobante ampliado"

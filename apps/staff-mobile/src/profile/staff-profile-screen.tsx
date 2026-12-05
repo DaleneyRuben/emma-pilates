@@ -8,6 +8,7 @@ import {
   appVersionLabel,
   BiometricSwitchRow,
   BrandToast,
+  FootScrollView,
   LoadingState,
   LogoutCard,
   LogoutConfirmationSheet,
@@ -22,7 +23,7 @@ import {
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { useImpersonation } from "../impersonation/impersonation-context";
 import { useStaffFetcher } from "../staff-fetcher";
@@ -116,7 +117,7 @@ export function StaffProfileScreen({ route }: { route: { params?: StaffProfilePa
   return (
     <Screen decoration="plank" style={styles.screen}>
       {header}
-      <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+      <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
         <StaffPhotoSummary
           editable={viewingAs === null}
           member={member}
@@ -250,7 +251,7 @@ export function StaffProfileScreen({ route }: { route: { params?: StaffProfilePa
           }
           version={appVersionLabel()}
         />
-      </ScrollView>
+      </FootScrollView>
       {passwordChanged === null ? null : (
         <BrandToast onClose={dismissPasswordChanged} title="Contraseña actualizada" />
       )}

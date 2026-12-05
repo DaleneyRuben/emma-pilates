@@ -3,6 +3,7 @@ import {
   boliviaCivilDate,
   DetailPanel,
   EmphasisCard,
+  FootScrollView,
   useHeroTone,
   EmptyState,
   illustrations,
@@ -20,7 +21,7 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../../staff-fetcher";
 import { bodyScroll, RowCard, SoftNote } from "../../ui/card-pieces";
@@ -171,7 +172,7 @@ function PayRow({ initialSide, row }: { initialSide?: PaySalarySide; row: StaffP
     />
   );
   const body = (
-    <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+    <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
       {/* Board D32T (rule 19): beside Sueldos, whose total is the hero, a white card. */}
       {/* E-D32a: the amount right under «Vas a pagar», what it pays below. */}
       <EmphasisCard eyebrow="Vas a pagar" testID="pay-salary-block" whiteInPanel>
@@ -251,7 +252,7 @@ function PayRow({ initialSide, row }: { initialSide?: PaySalarySide; row: StaffP
           </Text>
         ) : null}
       </View>
-    </ScrollView>
+    </FootScrollView>
   );
   const sheets = (
     <>
