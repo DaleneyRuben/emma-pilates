@@ -4,7 +4,8 @@ export type PlanSummary = {
   id: string;
   name: string;
   durationDays: number;
-  weeklyClassCap: number | null;
+  recommendedWeeklyClasses: number | null;
+  badge: string | null;
   classAllowance: number;
   priceCentavos: number;
   // Present only for a founder, and only when the Plan is discounted.

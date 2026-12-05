@@ -115,7 +115,8 @@ describe('the Android closed-test studio script', () => {
         classAllowance: true,
         durationDays: true,
         priceCentavos: true,
-        weeklyClassCap: true,
+        recommendedWeeklyClasses: true,
+        badge: true,
       },
     });
     expect(
@@ -124,17 +125,18 @@ describe('the Android closed-test studio script', () => {
         plan.classAllowance,
         plan.durationDays,
         plan.priceCentavos / 100,
-        plan.weeklyClassCap,
+        plan.recommendedWeeklyClasses,
+        plan.badge,
       ]),
     ).toEqual([
-      ['Clase suelta', 1, 30, 80, null],
-      ['4 clases', 4, 30, 290, null],
-      ['8 clases', 8, 30, 590, null],
-      ['12 clases', 12, 30, 820, null],
-      ['Bimestral 16 clases', 16, 60, 1120, 3],
-      ['Bimestral 24 clases', 24, 60, 1560, 4],
-      ['Trimestral 24 clases', 24, 90, 1590, 3],
-      ['Trimestral 36 clases', 36, 90, 2190, 4],
+      ['Clase suelta', 1, 30, 80, null, null],
+      ['4 clases', 4, 30, 290, null, 'Ideal para empezar'],
+      ['8 clases', 8, 30, 590, null, null],
+      ['12 clases', 12, 30, 820, null, null],
+      ['Bimestral 16 clases', 16, 60, 1120, 3, null],
+      ['Bimestral 24 clases', 24, 60, 1560, 4, null],
+      ['Trimestral 24 clases', 24, 90, 1590, 3, null],
+      ['Trimestral 36 clases', 36, 90, 2190, 4, 'Mejor precio'],
     ]);
 
     const staff = await prisma.account.findMany({

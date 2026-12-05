@@ -254,34 +254,41 @@ describe('Prisma catalog administration', () => {
       {
         name: 'Paquete de 4 clases',
         durationDays: 30,
-        weeklyClassCap: null,
+        recommendedWeeklyClasses: null,
+        badge: null,
         classAllowance: 4,
         priceCentavos: 32_000,
         displayOrder: 9,
       },
       admin,
     );
-    expect(plan).toMatchObject({ durationDays: 30, weeklyClassCap: null });
+    expect(plan).toMatchObject({
+      durationDays: 30,
+      recommendedWeeklyClasses: null,
+      badge: null,
+    });
     await expect(
       catalog().updatePlan(
         {
           ...plan,
           planId: plan.id,
           durationDays: 60,
-          weeklyClassCap: 3,
+          recommendedWeeklyClasses: 3,
+          badge: '  Ideal para empezar ',
           priceCentavos: 30_000,
         },
         admin,
       ),
     ).resolves.toMatchObject({
       durationDays: 60,
-      weeklyClassCap: 3,
+      recommendedWeeklyClasses: 3,
+      badge: 'Ideal para empezar',
       priceCentavos: 30_000,
     });
     await expect(
       codeOf(
         catalog().updatePlan(
-          { ...plan, planId: plan.id, durationDays: 30, weeklyClassCap: 3 },
+          { ...plan, planId: plan.id, recommendedWeeklyClasses: 8 },
           admin,
         ),
       ),
@@ -295,7 +302,8 @@ describe('Prisma catalog administration', () => {
           {
             name: 'Raro',
             durationDays: 45,
-            weeklyClassCap: null,
+            recommendedWeeklyClasses: null,
+            badge: null,
             classAllowance: 4,
             priceCentavos: 1,
             displayOrder: 1,

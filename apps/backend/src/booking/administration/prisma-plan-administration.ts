@@ -10,7 +10,8 @@ import { isValidPlanValidity } from '../catalog/plan-validity';
 export type PlanInput = {
   name: string;
   durationDays: number;
-  weeklyClassCap: number | null;
+  recommendedWeeklyClasses: number | null;
+  badge: string | null;
   classAllowance: number;
   priceCentavos: number;
   displayOrder: number;
@@ -20,7 +21,8 @@ export const planSelect = {
   id: true,
   name: true,
   durationDays: true,
-  weeklyClassCap: true,
+  recommendedWeeklyClasses: true,
+  badge: true,
   classAllowance: true,
   priceCentavos: true,
   displayOrder: true,
@@ -77,7 +79,8 @@ export const createPrismaPlanAdministration = (
         planId,
         name,
         durationDays,
-        weeklyClassCap,
+        recommendedWeeklyClasses,
+        badge,
         classAllowance,
         priceCentavos,
         displayOrder,
@@ -93,7 +96,8 @@ export const createPrismaPlanAdministration = (
           data: {
             name,
             durationDays,
-            weeklyClassCap,
+            recommendedWeeklyClasses,
+            badge,
             classAllowance,
             priceCentavos,
             displayOrder,

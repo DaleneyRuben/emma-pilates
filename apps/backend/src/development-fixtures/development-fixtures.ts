@@ -18,7 +18,7 @@ export type DevelopmentFixtures = {
     id: string;
     name: string;
     durationDays: number;
-    weeklyClassCap: number | null;
+    recommendedWeeklyClasses: number | null;
     classAllowance: number;
     priceCentavos: number;
     displayOrder: number;
@@ -174,7 +174,7 @@ const planDefinitions = [
     key: 'paquete-8',
     name: 'Paquete de 8 clases',
     durationDays: 30,
-    weeklyClassCap: null,
+    recommendedWeeklyClasses: null,
     classAllowance: 8,
     priceCentavos: 56_000,
   },
@@ -182,7 +182,7 @@ const planDefinitions = [
     key: 'paquete-12',
     name: 'Paquete de 12 clases',
     durationDays: 30,
-    weeklyClassCap: null,
+    recommendedWeeklyClasses: null,
     classAllowance: 12,
     priceCentavos: 78_000,
   },
@@ -190,7 +190,7 @@ const planDefinitions = [
     key: 'mensual-16',
     name: 'Mensual 16 clases',
     durationDays: 30,
-    weeklyClassCap: null,
+    recommendedWeeklyClasses: null,
     classAllowance: 16,
     priceCentavos: 105_000,
   },
@@ -198,7 +198,7 @@ const planDefinitions = [
     key: 'trimestral-36',
     name: 'Trimestral 36 clases',
     durationDays: 90,
-    weeklyClassCap: 4,
+    recommendedWeeklyClasses: 4,
     classAllowance: 36,
     priceCentavos: 210_000,
   },
@@ -573,7 +573,7 @@ export const buildDevelopmentFixtures = (input: {
         planId: planId(plan.key),
         planNameSnapshot: plan.name,
         durationDaysSnapshot: plan.durationDays,
-        weeklyClassCapSnapshot: plan.weeklyClassCap,
+        weeklyClassCapSnapshot: null,
         originalClassAllowance: plan.classAllowance,
         remainingClassAllowance: definition.remainingClassAllowance,
         startsOn,
@@ -611,7 +611,7 @@ export const buildDevelopmentFixtures = (input: {
         planId: planId(plan.key),
         planNameSnapshot: plan.name,
         durationDaysSnapshot: plan.durationDays,
-        weeklyClassCapSnapshot: plan.weeklyClassCap,
+        weeklyClassCapSnapshot: null,
         classAllowanceSnapshot: plan.classAllowance,
         planPriceCentavos: plan.priceCentavos,
         creditAppliedCentavos: 0,

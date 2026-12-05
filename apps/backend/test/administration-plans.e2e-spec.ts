@@ -52,7 +52,8 @@ describe('administrator Plan endpoints (e2e)', () => {
       id,
       name: 'Paquete de 8 clases',
       durationDays: 30,
-      weeklyClassCap: null,
+      recommendedWeeklyClasses: null,
+      badge: null,
       classAllowance: 8,
       priceCentavos: 56_000,
       displayOrder: 0,
@@ -81,12 +82,13 @@ describe('administrator Plan endpoints (e2e)', () => {
     jest.clearAllMocks();
   });
 
-  it('creates a Plan by days with a Weekly Cap and derives the old months', async () => {
+  it('creates a Plan by days with a recommendation and a badge, and derives the old months', async () => {
     catalog.createPlan.mockResolvedValue({
       id,
       name: 'Bimestral 16 clases',
       durationDays: 60,
-      weeklyClassCap: 3,
+      recommendedWeeklyClasses: 3,
+      badge: 'Ideal para empezar',
       classAllowance: 16,
       priceCentavos: 112_000,
       displayOrder: 4,
@@ -95,7 +97,8 @@ describe('administrator Plan endpoints (e2e)', () => {
     const input = {
       name: 'Bimestral 16 clases',
       durationDays: 60,
-      weeklyClassCap: 3,
+      recommendedWeeklyClasses: 3,
+      badge: 'Ideal para empezar',
       classAllowance: 16,
       priceCentavos: 112_000,
       displayOrder: 4,
@@ -122,7 +125,7 @@ describe('administrator Plan endpoints (e2e)', () => {
     await request(app.getHttpServer())
       .post('/api/v1/administrator/plans')
       .set('authorization', bearer)
-      .send({ ...input, durationDays: 30, weeklyClassCap: 3 })
+      .send({ ...input, recommendedWeeklyClasses: 8 })
       .expect(400);
   });
 

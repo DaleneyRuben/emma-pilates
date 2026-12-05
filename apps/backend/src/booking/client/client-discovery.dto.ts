@@ -247,9 +247,29 @@ export class PlanDto {
     type: Number,
     enum: [3, 4],
     nullable: true,
-    description: 'Most Bookings a week from the base allowance',
+    deprecated: true,
+    description:
+      'Deprecated (booking ADR-0016): there is no weekly cap, so it is always null. Kept for older app builds.',
   })
   weeklyClassCap!: number | null;
+
+  @ApiPropertyOptional({
+    type: Number,
+    minimum: 1,
+    maximum: 7,
+    nullable: true,
+    description:
+      'Classes a week the Plan recommends, shown as advice and never enforced (booking ADR-0016)',
+  })
+  recommendedWeeklyClasses?: number | null;
+
+  @ApiPropertyOptional({
+    type: String,
+    maxLength: 20,
+    nullable: true,
+    description: 'A short label on the Plan card, such as «Ideal para empezar»',
+  })
+  badge?: string | null;
 
   @ApiProperty({
     enum: [1, 2, 3],

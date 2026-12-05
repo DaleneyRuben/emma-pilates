@@ -67,7 +67,8 @@ describe('Booking catalog repository', () => {
       const ids = [randomUUID(), randomUUID()].sort();
       const plan = {
         durationDays: 30,
-        weeklyClassCap: null,
+        recommendedWeeklyClasses: 3,
+        badge: 'Ideal para empezar',
         classAllowance: 8,
         priceCentavos: 15050,
         displayOrder: 1,

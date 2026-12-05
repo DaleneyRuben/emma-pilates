@@ -1,10 +1,10 @@
-// booking ADR-0005 and ADR-0006: a Plan lasts 30, 60, or 90 days, and only
-// the 60- and 90-day Plans may carry a Weekly Cap of 3 or 4 Bookings.
+// booking ADR-0005: a Plan lasts 30, 60, or 90 days. Booking ADR-0016: its
+// Recommended weekly classes is advice from 1 to 7, on any Plan.
 export const planDurationDays = [30, 60, 90] as const;
-export const weeklyClassCaps = [3, 4] as const;
+export const recommendedWeeklyClassesRange = { min: 1, max: 7 } as const;
+export const planBadgeMaxLength = 20;
 
 export type PlanDurationDays = (typeof planDurationDays)[number];
-export type WeeklyClassCap = (typeof weeklyClassCaps)[number];
 
 const isOneOf = <Value extends number>(
   values: readonly Value[],
@@ -13,11 +13,17 @@ const isOneOf = <Value extends number>(
 
 export const isValidPlanValidity = (plan: {
   durationDays: number;
-  weeklyClassCap: number | null;
+  recommendedWeeklyClasses: number | null;
+  badge: string | null;
 }): boolean =>
   isOneOf(planDurationDays, plan.durationDays) &&
-  (plan.weeklyClassCap === null ||
-    (plan.durationDays > 30 && isOneOf(weeklyClassCaps, plan.weeklyClassCap)));
+  (plan.recommendedWeeklyClasses === null ||
+    (Number.isInteger(plan.recommendedWeeklyClasses) &&
+      plan.recommendedWeeklyClasses >= recommendedWeeklyClassesRange.min &&
+      plan.recommendedWeeklyClasses <= recommendedWeeklyClassesRange.max)) &&
+  (plan.badge === null ||
+    (plan.badge.trim() !== '' &&
+      plan.badge.trim().length <= planBadgeMaxLength));
 
 // ADR-0016: store builds still read `durationMonths`; 30, 60, and 90 days
 // read as 1, 2, and 3 months there.

@@ -277,7 +277,7 @@ export class AssistantClientsController {
         id: plan.id,
         name: plan.name,
         durationDays: plan.durationDays,
-        weeklyClassCap: plan.weeklyClassCap,
+        weeklyClassCap: null,
         durationMonths: deprecatedDurationMonths(plan.durationDays),
         classAllowance: plan.classAllowance,
         priceCentavos: plan.priceCentavos,

@@ -46,8 +46,16 @@ export class AdminPlanDto {
   @ApiProperty({ format: 'uuid' }) id!: string;
   @ApiProperty() name!: string;
   @ApiProperty({ enum: [30, 60, 90] }) durationDays!: number;
-  @ApiProperty({ type: Number, enum: [3, 4], nullable: true })
-  weeklyClassCap!: number | null;
+  @ApiProperty({
+    type: Number,
+    minimum: 1,
+    maximum: 7,
+    nullable: true,
+    description: 'Advice the apps show, never enforced (booking ADR-0016)',
+  })
+  recommendedWeeklyClasses!: number | null;
+  @ApiProperty({ type: String, maxLength: 20, nullable: true })
+  badge!: string | null;
   @ApiProperty({
     enum: [1, 2, 3],
     deprecated: true,
@@ -66,11 +74,19 @@ export class PlanInputDto {
   @ApiProperty({ enum: [30, 60, 90] }) durationDays!: number;
   @ApiProperty({
     type: Number,
-    enum: [3, 4],
+    minimum: 1,
+    maximum: 7,
     nullable: true,
-    description: 'Only on 60- and 90-day Plans',
+    description: 'Advice the apps show, never enforced (booking ADR-0016)',
   })
-  weeklyClassCap!: number | null;
+  recommendedWeeklyClasses!: number | null;
+  @ApiProperty({
+    type: String,
+    maxLength: 20,
+    nullable: true,
+    description: 'A short label on the Plan card, such as «Ideal para empezar»',
+  })
+  badge!: string | null;
   @ApiProperty({ minimum: 1 }) classAllowance!: number;
   @ApiProperty({ minimum: 1, description: 'BOB centavos' })
   priceCentavos!: number;
@@ -110,12 +126,18 @@ export const parsePlanInput = (value: unknown) =>
     .strictObject({
       name: text(80),
       durationDays: z.union([z.literal(30), z.literal(60), z.literal(90)]),
-      weeklyClassCap: z.union([z.literal(3), z.literal(4)]).nullable(),
+      recommendedWeeklyClasses: z.int().min(1).max(7).nullable(),
+      badge: z
+        .string()
+        .trim()
+        .max(20)
+        .nullable()
+        .transform((badge) => (badge === '' ? null : badge)),
       classAllowance: z.int().min(1).max(1000),
       priceCentavos: z.int().min(1),
       displayOrder: z.int().min(0),
     })
-    .refine(isValidPlanValidity, { path: ['weeklyClassCap'] })
+    .refine(isValidPlanValidity, { path: ['durationDays'] })
     .safeParse(value);
 
 export const parsePlanVisibility = (value: unknown) =>

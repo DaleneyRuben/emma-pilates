@@ -113,7 +113,8 @@ describe('client discovery (e2e)', () => {
                   id: planId,
                   name: 'Bimestral 16 clases',
                   durationDays: 60,
-                  weeklyClassCap: 3,
+                  recommendedWeeklyClasses: 3,
+                  badge: 'Mejor precio',
                   classAllowance: 16,
                   priceCentavos: 56_000,
                   listPriceCentavos: 65_900,
@@ -285,7 +286,10 @@ describe('client discovery (e2e)', () => {
           id: planId,
           name: 'Bimestral 16 clases',
           durationDays: 60,
-          weeklyClassCap: 3,
+          // Deprecated (booking ADR-0016): no weekly cap, always null.
+          weeklyClassCap: null,
+          recommendedWeeklyClasses: 3,
+          badge: 'Mejor precio',
           // Deprecated (ADR-0016): derived for store builds that read months.
           durationMonths: 2,
           classAllowance: 16,

@@ -341,7 +341,8 @@ export const authorizationMatrix: Record<string, MatrixRow> = {
     body: {
       name: 'Mensual',
       durationDays: 30,
-      weeklyClassCap: null,
+      recommendedWeeklyClasses: null,
+      badge: null,
       classAllowance: 8,
       priceCentavos: 35000,
       displayOrder: 1,
@@ -351,7 +352,8 @@ export const authorizationMatrix: Record<string, MatrixRow> = {
     body: {
       name: 'Mensual',
       durationDays: 30,
-      weeklyClassCap: null,
+      recommendedWeeklyClasses: null,
+      badge: null,
       classAllowance: 8,
       priceCentavos: 35000,
       displayOrder: 1,
