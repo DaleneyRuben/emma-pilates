@@ -33,9 +33,12 @@ describe("Client My Bookings", () => {
     // Decision 6 (C05): a following booking is a row that opens its detail,
     // without links of its own; the next one and a waitlist place keep theirs.
     expect(screen.getByTestId("booking-row-booking-far")).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Cancelar reserva" })).toBeNull();
     expect(screen.getByText(/ · faltan menos de 2 h 30$/)).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Reprogramar" })).toBeOnTheScreen();
+    // M13 (ADR-0016): inside the window she may reschedule or still cancel.
+    const hero = within(screen.getByTestId("bookings-next-class"));
+    expect(hero.getByRole("button", { name: "Reprogramar" })).toBeOnTheScreen();
+    expect(hero.getByRole("button", { name: "Cancelar reserva" })).toBeOnTheScreen();
+    expect(screen.getAllByRole("button", { name: "Cancelar reserva" })).toHaveLength(1);
     expect(screen.getByText("En lista de espera")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Salir de la lista de espera" })).toBeOnTheScreen();
     // Walkthrough n.º 8: Próximas | Historial replaces «Ver historial».
@@ -108,6 +111,17 @@ describe("Client My Bookings", () => {
     expect(
       await screen.findByText(/No pudimos cargar la clase|Cancela y vuelve a tu plan hasta/),
     ).toBeOnTheScreen();
+  });
+
+  // M13 (ADR-0016): a late cancellation is confirmed on the class detail,
+  // where the sheet says the class is deducted.
+  it("opens the class detail to cancel the next class inside the window", async () => {
+    const screen = await openMyBookings(baseRoutes(() => [insideWindow]));
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Cancelar reserva" }));
+
+    expect(await screen.findByText(/No pudimos cargar la clase|Sobre la clase/)).toBeOnTheScreen();
+    expect(screen.queryByTestId("booking-cancel-sheet")).toBeNull();
   });
 
   it("shows an empty state that leads to booking", async () => {
