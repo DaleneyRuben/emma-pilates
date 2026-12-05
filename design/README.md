@@ -15,7 +15,7 @@ One folder per surface, then one per device.
 | [`client/tablet/`](./client/tablet/) | Client app on a tablet, every screen and state | 59 | 834 × 1194; three landscape at 1194 × 834, two Android at 800 × 1280 |
 | [`staff/phone/`](./staff/phone/) | Staff app on a phone, every role | 470 | 390 × 844 |
 | [`staff/tablet/`](./staff/tablet/) | Staff app on a tablet, every screen and state, see its [README](./staff/tablet/README.md) | 73 | 834 × 1194; two Android boards in the same frame |
-| [`web/`](./web/) | Admin web in option 3, every screen and state in pairs, laptop and phone (`…-cel`) | 1156 | 1440 wide; phone twins 390 wide |
+| [`web/`](./web/) | Admin web in option 3, every screen and state in pairs, laptop and phone (`…-cel`) | 1162 | 1440 wide; phone twins 390 wide |
 
 ## The redesign of the apps
 
