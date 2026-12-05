@@ -105,7 +105,8 @@ describe("Inicio and Mi plan plan cards", () => {
     expect(card.getByText("12 clases")).toBeOnTheScreen();
     expect(card.getByText("13")).toBeOnTheScreen();
     expect(card.getByText(/^de \d+$/)).toBeOnTheScreen();
-    expect(card.getByText("12 del plan + 1 de regalo · vence el lun 30 nov")).toBeOnTheScreen();
+    // Follow-up 332 (C02o2): Inicio says the total left; Mi plan breaks it down.
+    expect(card.getByText("Te quedan 13 clases")).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: /^Mi plan, 12 clases/ }));
     await waitFor(() => expect(screen.getByRole("header", { name: "Mi plan" })).toBeOnTheScreen());
