@@ -47,6 +47,7 @@ describe('foundation migration', () => {
       'booking.attendance_records',
       'booking.availability_blocks',
       'booking.bookings',
+      'booking.branch_whatsapp_numbers',
       'booking.branches',
       'booking.class_types',
       'booking.client_acquisitions',
