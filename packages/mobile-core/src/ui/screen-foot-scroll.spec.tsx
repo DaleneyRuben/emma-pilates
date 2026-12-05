@@ -1,5 +1,5 @@
 import { render } from "@testing-library/react-native";
-import { FlatList, ScrollView, StyleSheet, View } from "react-native";
+import { FlatList, ScrollView, StyleSheet, View, type ViewStyle } from "react-native";
 
 import { FormScrollView } from "./form-scroll-view";
 import { BandScrollView, InsideTabBar, Screen, useFootScroll } from "./screen";
@@ -7,8 +7,8 @@ import { BandScrollView, InsideTabBar, Screen, useFootScroll } from "./screen";
 // The floating bar's room at a tab screen's foot with no bottom safe area.
 const clearance = 132;
 
-const flat = (element: { props: Record<string, unknown> }, prop: string) =>
-  StyleSheet.flatten(element.props[prop] as never) ?? {};
+const flat = (element: { props: Record<string, unknown> }, prop: string): ViewStyle =>
+  StyleSheet.flatten(element.props[prop] as ViewStyle) ?? {};
 
 function FootScroll({
   contentContainerStyle,
@@ -27,14 +27,7 @@ function FootScroll({
 
 function FootList() {
   const foot = useFootScroll({ contentContainerStyle: { gap: 8 } });
-  return (
-    <FlatList
-      {...foot}
-      data={["a"]}
-      renderItem={() => <View />}
-      testID="list"
-    />
-  );
+  return <FlatList {...foot} data={["a"]} renderItem={() => <View />} testID="list" />;
 }
 
 // Every tab screen but Inicio stopped its content above the floating bar with
