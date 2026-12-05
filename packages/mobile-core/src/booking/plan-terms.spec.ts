@@ -17,13 +17,14 @@ describe("plan terms", () => {
     expect(describeWeeklyCap(null)).toBeNull();
   });
 
-  it("joins the classes, the days, and the cap on one line", () => {
-    expect(describePlanTerms({ classAllowance: 1, durationDays: 30, weeklyClassCap: null })).toBe(
+  // booking ADR-0016: no Weekly Cap, so the line never carries one.
+  it("joins the classes and the days on one line", () => {
+    expect(describePlanTerms({ classAllowance: 1, durationDays: 30 })).toBe(
       "1 clase · válido por 30 días",
     );
-    expect(describePlanTerms({ classAllowance: 16, durationDays: 60, weeklyClassCap: 3 })).toBe(
-      "16 clases · válido por 60 días · hasta 3 por semana",
-    );
+    // An older Plan still carrying a cap reads the same.
+    const capped = { classAllowance: 16, durationDays: 60, weeklyClassCap: 3 };
+    expect(describePlanTerms(capped)).toBe("16 clases · válido por 60 días");
   });
 
   it("names the price, and the list price when shown, in the plan card label", () => {
