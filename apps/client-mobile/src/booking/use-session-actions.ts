@@ -23,6 +23,8 @@ export type DetailNavigation = {
       screen: "Bookings",
       params: { screen: "MyBookings"; params?: { confirmed: ConfirmedBooking } },
     ): void;
+    // M14: the first class card opens «Cómo funciona el estudio» in Perfil.
+    (screen: "ProfileTab", params: { screen: "StudioRules"; initial: false }): void;
   };
 };
 

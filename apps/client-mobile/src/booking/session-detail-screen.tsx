@@ -187,7 +187,13 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
             testID="session-pause-notice"
           />
         )}
-        {firstBooking ? <FirstClassCard /> : null}
+        {firstBooking ? (
+          <FirstClassCard
+            onOpenGuide={() =>
+              navigation.navigate("ProfileTab", { screen: "StudioRules", initial: false })
+            }
+          />
+        ) : null}
         {detail.classType.description.length === 0 ? null : (
           <View style={styles.aboutCard} testID="session-about">
             <Text accessibilityRole="header" variant="titulo-fila">
