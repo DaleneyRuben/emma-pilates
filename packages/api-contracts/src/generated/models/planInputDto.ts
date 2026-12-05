@@ -11,18 +11,26 @@ export interface PlanInputDto {
   name: string;
   durationDays: PlanInputDtoDurationDays;
   /**
-   * Advice the apps show, never enforced (booking ADR-0016)
+   * Advice the apps show, never enforced (booking ADR-0016); omitted on an update keeps it
    * @minimum 1
    * @maximum 7
    * @nullable
    */
-  recommendedWeeklyClasses: number | null;
+  recommendedWeeklyClasses?: number | null;
   /**
-   * A short label on the Plan card, such as «Ideal para empezar»
+   * A short label on the Plan card, such as «Ideal para empezar»; omitted on an update keeps it
    * @maxLength 20
    * @nullable
    */
-  badge: string | null;
+  badge?: string | null;
+  /**
+   * The admin web before its redesign sends its «Tope semanal» here; it sets the recommendation
+   * @deprecated
+   * @minimum 1
+   * @maximum 7
+   * @nullable
+   */
+  weeklyClassCap?: number | null;
   /** @minimum 1 */
   classAllowance: number;
   /**

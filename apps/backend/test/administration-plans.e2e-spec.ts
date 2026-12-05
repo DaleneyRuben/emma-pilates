@@ -112,6 +112,7 @@ describe('administrator Plan endpoints (e2e)', () => {
         expect(body).toEqual({
           id,
           ...input,
+          weeklyClassCap: 3,
           durationMonths: 2,
           hiddenAt: null,
         }),
@@ -127,6 +128,65 @@ describe('administrator Plan endpoints (e2e)', () => {
       .set('authorization', bearer)
       .send({ ...input, recommendedWeeklyClasses: 8 })
       .expect(400);
+  });
+
+  // Owner, 2026-12-05: the admin web is not redesigned yet, so its «Tope
+  // semanal» keeps working and now sets the recommendation; a body without
+  // the badge keeps it.
+  it('takes the old weekly cap as the recommendation and keeps an omitted badge', async () => {
+    catalog.updatePlan.mockResolvedValue({
+      id,
+      name: 'Trimestral 24 clases',
+      durationDays: 90,
+      recommendedWeeklyClasses: 4,
+      badge: 'Mejor precio',
+      classAllowance: 24,
+      priceCentavos: 150_000,
+      displayOrder: 6,
+      hiddenAt: null,
+    });
+    const legacy = {
+      name: 'Trimestral 24 clases',
+      durationDays: 90,
+      weeklyClassCap: 4,
+      classAllowance: 24,
+      priceCentavos: 150_000,
+      displayOrder: 6,
+    };
+
+    await request(app.getHttpServer())
+      .put(`/api/v1/administrator/plans/${id}`)
+      .set('authorization', bearer)
+      .send(legacy)
+      .expect(200)
+      .expect(({ body }) =>
+        expect(body).toMatchObject({
+          weeklyClassCap: 4,
+          recommendedWeeklyClasses: 4,
+          badge: 'Mejor precio',
+        }),
+      );
+    expect(catalog.updatePlan).toHaveBeenCalledWith(
+      {
+        planId: id,
+        name: 'Trimestral 24 clases',
+        durationDays: 90,
+        recommendedWeeklyClasses: 4,
+        classAllowance: 24,
+        priceCentavos: 150_000,
+        displayOrder: 6,
+      },
+      expect.anything(),
+    );
+    await request(app.getHttpServer())
+      .put(`/api/v1/administrator/plans/${id}`)
+      .set('authorization', bearer)
+      .send({ ...legacy, weeklyClassCap: null })
+      .expect(200);
+    expect(catalog.updatePlan).toHaveBeenLastCalledWith(
+      expect.objectContaining({ recommendedWeeklyClasses: null }),
+      expect.anything(),
+    );
   });
 
   it('hides a Plan', async () => {

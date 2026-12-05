@@ -24,6 +24,12 @@ export interface AdminPlanDto {
    */
   badge: string | null;
   /**
+   * The recommendation under its old name, for the admin web before its redesign (owner, 2026-12-05)
+   * @deprecated
+   * @nullable
+   */
+  weeklyClassCap: number | null;
+  /**
    * durationDays / 30, for builds that still read months
    * @deprecated
    */

@@ -10,8 +10,9 @@ import { isValidPlanValidity } from '../catalog/plan-validity';
 export type PlanInput = {
   name: string;
   durationDays: number;
-  recommendedWeeklyClasses: number | null;
-  badge: string | null;
+  // Omitted keeps the Plan's value (none on a new Plan).
+  recommendedWeeklyClasses?: number | null;
+  badge?: string | null;
   classAllowance: number;
   priceCentavos: number;
   displayOrder: number;
@@ -31,7 +32,11 @@ export const planSelect = {
 
 const requirePlanValues = (input: PlanInput) => {
   if (
-    !isValidPlanValidity(input) ||
+    !isValidPlanValidity({
+      durationDays: input.durationDays,
+      recommendedWeeklyClasses: input.recommendedWeeklyClasses ?? null,
+      badge: input.badge ?? null,
+    }) ||
     input.name.trim() === '' ||
     input.classAllowance < 1 ||
     input.priceCentavos < 1

@@ -14576,8 +14576,6 @@
           "id",
           "name",
           "address",
-          "mapsUrl",
-          "whatsappNumbers",
           "archivedAt"
         ]
       },
@@ -14663,13 +14661,21 @@
             "minimum": 1,
             "maximum": 7,
             "nullable": true,
-            "description": "Advice the apps show, never enforced (booking ADR-0016)"
+            "description": "Advice the apps show, never enforced (booking ADR-0016); omitted on an update keeps it"
           },
           "badge": {
             "type": "string",
             "maxLength": 20,
             "nullable": true,
-            "description": "A short label on the Plan card, such as «Ideal para empezar»"
+            "description": "A short label on the Plan card, such as «Ideal para empezar»; omitted on an update keeps it"
+          },
+          "weeklyClassCap": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 7,
+            "nullable": true,
+            "deprecated": true,
+            "description": "The admin web before its redesign sends its «Tope semanal» here; it sets the recommendation"
           },
           "classAllowance": {
             "type": "number",
@@ -14688,8 +14694,6 @@
         "required": [
           "name",
           "durationDays",
-          "recommendedWeeklyClasses",
-          "badge",
           "classAllowance",
           "priceCentavos",
           "displayOrder"
@@ -14725,6 +14729,12 @@
             "maxLength": 20,
             "nullable": true
           },
+          "weeklyClassCap": {
+            "type": "number",
+            "nullable": true,
+            "deprecated": true,
+            "description": "The recommendation under its old name, for the admin web before its redesign (owner, 2026-12-05)"
+          },
           "durationMonths": {
             "type": "number",
             "enum": [
@@ -14757,6 +14767,7 @@
           "durationDays",
           "recommendedWeeklyClasses",
           "badge",
+          "weeklyClassCap",
           "durationMonths",
           "classAllowance",
           "priceCentavos",
