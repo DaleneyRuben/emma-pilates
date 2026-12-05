@@ -13845,7 +13845,9 @@ and a class booked for later in the week, and a second Client for the void.
    the example «Ej.: El banco no muestra la transferencia.» and «La clienta lo
    verá tal cual. Máximo 300 caracteres.» «Observar pago» stays disabled until
    something is typed; more than 300 characters cannot be typed. Confirm:
-   back on Pagos with «Pago observado».
+   you stay on the review, with the toast «Pago observado», the pill «En
+   pausa», «Observado por …» and no «Observar pago»; closing the toast keeps
+   the review, and back returns to Revisados (not Hoy).
 3. **Revisados (`E-D02d`).** The row reads «⏸ Observado por Paola · hh:mm»
    with an outlined disc and a «En pausa» tag under the amount (white with a
    rosa 200 rule: the boards fill it rosa 100; small text never sits on
