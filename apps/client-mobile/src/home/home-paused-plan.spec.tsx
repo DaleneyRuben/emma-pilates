@@ -35,7 +35,7 @@ describe("Inicio while the Plan is on hold", () => {
     expect(card.getByText("Tu plan está en pausa")).toBeOnTheScreen();
     expect(card.getByText("Trimestral 36 clases")).toBeOnTheScreen();
     expect(
-      card.getByText("No pudimos confirmar tu pago: el banco no muestra la transferencia."),
+      card.getByText("No pudimos confirmar tu pago: El banco no muestra la transferencia."),
     ).toBeOnTheScreen();
     expect(
       card.getByText("Regularízalo para volver a reservar. Tus clases reservadas siguen en pie."),

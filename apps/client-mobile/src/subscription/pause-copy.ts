@@ -16,10 +16,12 @@ export function reasonSentence(reason: string): string {
   return /[.!?]$/.test(trimmed) ? trimmed : `${trimmed}.`;
 }
 
-/** C2: «No pudimos confirmar tu pago: el banco no muestra la transferencia.» */
+/**
+ * C2: «No pudimos confirmar tu pago: El banco no muestra la transferencia.»
+ * The reason keeps the case staff typed, so its acronyms stay intact.
+ */
 export function pauseReasonLine(pause: Pick<ClientPauseDto, "reason">): string {
-  const sentence = reasonSentence(pause.reason);
-  return `No pudimos confirmar tu pago: ${sentence.charAt(0).toLowerCase()}${sentence.slice(1)}`;
+  return `No pudimos confirmar tu pago: ${reasonSentence(pause.reason)}`;
 }
 
 /** She has a receipt to send: none yet, or the last one was refused. */
