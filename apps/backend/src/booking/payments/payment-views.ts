@@ -106,6 +106,10 @@ export type PaymentReview = PaymentView & {
   invoiceData: { taxId: string; name: string } | null;
   clientPhoto: ClientPhotoRef;
   receipt: { imageAssetId: string; mediaType: string } | null;
+  /** Follow-up 329: who decided it, and who voided it and when. */
+  decidedByName?: string;
+  voidedAt?: Date;
+  voidedByName?: string;
 };
 
 const intentStates: Record<PurchaseIntentState, PurchaseIntentView['state']> = {

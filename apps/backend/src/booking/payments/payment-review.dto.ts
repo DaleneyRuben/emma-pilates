@@ -1,4 +1,9 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { z } from 'zod';
+import {
+  decodeNotificationCursor,
+  type NotificationCursor,
+} from '../../notifications/notification-cursor';
 import { ClientPhotoDto } from '../client/client-discovery.dto';
 import { PaymentDto } from './payments.dto';
 
@@ -102,4 +107,99 @@ export class PaymentReviewDto extends PaymentDto {
       'Authenticated backend route streaming the receipt while it is retained',
   })
   receiptUrl!: string | null;
+
+  @ApiPropertyOptional({
+    description:
+      'Follow-up 329: the full name of the Staff member who decided it; absent while pending. Older builds ignore it.',
+  })
+  decidedByName?: string;
+
+  @ApiPropertyOptional({
+    format: 'date-time',
+    description: 'Follow-up 329: when a confirmed sale was voided.',
+  })
+  voidedAt?: Date;
+
+  @ApiPropertyOptional({
+    description: 'Follow-up 329: the full name of who voided it.',
+  })
+  voidedByName?: string;
 }
+
+// Follow-up 329 «Revisados»: a decided transfer and who decided it.
+export class DecidedPaymentDto {
+  @ApiProperty({ format: 'uuid' })
+  id!: string;
+
+  @ApiProperty()
+  clientName!: string;
+
+  @ApiProperty({ type: ClientPhotoDto, nullable: true })
+  clientPhoto!: ClientPhotoDto | null;
+
+  @ApiProperty({
+    description: 'What is sold: the Plan name, or «Evaluación nutricional»',
+  })
+  planName!: string;
+
+  @ApiProperty({ enum: ['plan', 'evaluation'] })
+  kind!: 'plan' | 'evaluation';
+
+  @ApiProperty({ minimum: 1 })
+  amountDueCentavos!: number;
+
+  @ApiProperty({
+    enum: ['approved', 'rejected', 'voided'],
+    description: 'voided: approved, then voided later',
+  })
+  outcome!: 'approved' | 'rejected' | 'voided';
+
+  @ApiProperty({ format: 'date-time' })
+  decidedAt!: Date;
+
+  @ApiProperty({ description: 'The full name of who decided it' })
+  decidedByName!: string;
+
+  @ApiPropertyOptional({ format: 'date-time' })
+  voidedAt?: Date;
+
+  @ApiPropertyOptional({ description: 'The full name of who voided it' })
+  voidedByName?: string;
+}
+
+export class DecidedPaymentPageDto {
+  @ApiProperty({ type: DecidedPaymentDto, isArray: true })
+  items!: DecidedPaymentDto[];
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Pass as cursor for the next page; null on the last page',
+  })
+  nextCursor!: string | null;
+}
+
+// «Revisados» loads a page at a time (follow-up 329).
+const decidedPageSize = { default: 30, max: 50 } as const;
+
+const decidedQuerySchema = z.object({
+  cursor: z.string().min(1).optional(),
+  limit: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(decidedPageSize.max)
+    .default(decidedPageSize.default),
+});
+
+/** `GET …/payments/decided`'s query, or null when it is invalid. */
+export const parseDecidedPaymentsQuery = (
+  query: unknown,
+): { after: NotificationCursor | null; limit: number } | null => {
+  const parsed = decidedQuerySchema.safeParse(query ?? {});
+  if (!parsed.success) return null;
+  const { cursor, limit } = parsed.data;
+  if (cursor === undefined) return { after: null, limit };
+  const after = decodeNotificationCursor(cursor);
+  return after === null ? null : { after, limit };
+};

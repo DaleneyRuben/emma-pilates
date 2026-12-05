@@ -116,6 +116,7 @@ import type {
   CreditDto,
   CurrentAuthenticationPrincipalDto,
   DecideFreezeDto,
+  DecidedPaymentPageDto,
   DeviceDeactivationDto,
   DeviceRegistrationDto,
   DraftPayStatementsParams,
@@ -194,6 +195,7 @@ import type {
   ListAdminWithdrawalsParams,
   ListAdministratorSessionsParams,
   ListClassHistoryParams,
+  ListDecidedPaymentsParams,
   ListEquipmentFlaggedSessionsParams,
   ListEquipmentIssuesParams,
   ListEquipmentParams,
@@ -16296,6 +16298,216 @@ export function useListPendingPayments<
   queryKey: DataTag<QueryKey, TData, TError>;
 } {
   const queryOptions = getListPendingPaymentsQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type listDecidedPaymentsResponse200 = {
+  data: DecidedPaymentPageDto;
+  status: 200;
+};
+
+export type listDecidedPaymentsResponseSuccess =
+  listDecidedPaymentsResponse200 & {
+    headers: Headers;
+  };
+export type listDecidedPaymentsResponse = listDecidedPaymentsResponseSuccess;
+
+export const getListDecidedPaymentsUrl = (
+  params?: ListDecidedPaymentsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/administrator/payments/decided?${stringifiedParams}`
+    : `/api/v1/administrator/payments/decided`;
+};
+
+export const listDecidedPayments = async (
+  params?: ListDecidedPaymentsParams,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<listDecidedPaymentsResponse> => {
+  const res = await (fetchFn ?? fetch)(getListDecidedPaymentsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listDecidedPaymentsResponse["data"] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as listDecidedPaymentsResponse;
+};
+
+export const getListDecidedPaymentsQueryKey = (
+  params?: ListDecidedPaymentsParams,
+) => {
+  return [
+    `/api/v1/administrator/payments/decided`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getListDecidedPaymentsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listDecidedPayments>>,
+  TError = unknown,
+>(
+  params?: ListDecidedPaymentsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listDecidedPayments>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+) => {
+  const {
+    query: queryOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListDecidedPaymentsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listDecidedPayments>>
+  > = ({ signal }) =>
+    listDecidedPayments(params, { signal, ...fetchOptions }, fetcherFn);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listDecidedPayments>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListDecidedPaymentsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listDecidedPayments>>
+>;
+export type ListDecidedPaymentsQueryError = unknown;
+
+export function useListDecidedPayments<
+  TData = Awaited<ReturnType<typeof listDecidedPayments>>,
+  TError = unknown,
+>(
+  params: undefined | ListDecidedPaymentsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listDecidedPayments>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listDecidedPayments>>,
+          TError,
+          Awaited<ReturnType<typeof listDecidedPayments>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListDecidedPayments<
+  TData = Awaited<ReturnType<typeof listDecidedPayments>>,
+  TError = unknown,
+>(
+  params?: ListDecidedPaymentsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listDecidedPayments>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listDecidedPayments>>,
+          TError,
+          Awaited<ReturnType<typeof listDecidedPayments>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListDecidedPayments<
+  TData = Awaited<ReturnType<typeof listDecidedPayments>>,
+  TError = unknown,
+>(
+  params?: ListDecidedPaymentsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listDecidedPayments>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useListDecidedPayments<
+  TData = Awaited<ReturnType<typeof listDecidedPayments>>,
+  TError = unknown,
+>(
+  params?: ListDecidedPaymentsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listDecidedPayments>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getListDecidedPaymentsQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,

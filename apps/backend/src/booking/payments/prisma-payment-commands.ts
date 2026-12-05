@@ -116,6 +116,13 @@ import { hasEarlierRealPayment } from './gift-class-history';
 import { hasActivePaidPlan } from './host-paid-plan';
 import { isNextPlanPayment } from './next-plan-payment';
 import { listPendingTransfers } from './prisma-pending-payments';
+import {
+  decisionNames,
+  decisionSelect,
+  type DecidedPageQuery,
+  type DecidedPaymentPage,
+  listDecidedTransfers,
+} from './prisma-decided-payments';
 import { evaluationSaleSelect, evaluationStartsAtOf } from './evaluation-sale';
 import {
   notifyPaymentSubmitted,
@@ -1397,6 +1404,15 @@ export function createPrismaPaymentCommands(
     return listPendingTransfers(prisma);
   };
 
+  // Follow-up 329: the transfers already decided, with who decided them.
+  const listDecidedPayments = async (
+    principal: AuthenticatedPrincipal,
+    page: DecidedPageQuery,
+  ): Promise<DecidedPaymentPage> => {
+    requireAdministrator(principal);
+    return listDecidedTransfers(prisma, page);
+  };
+
   const loadReview = async (paymentId: string) => {
     const row = await prisma.payment.findUnique({
       where: { id: paymentId },
@@ -1410,6 +1426,7 @@ export function createPrismaPaymentCommands(
         },
         receiptImageAsset: { select: receiptSelect },
         ...evaluationSaleSelect,
+        ...decisionSelect,
       },
     });
     if (row === null) throw rule('payment_not_found', 'Payment not found');
@@ -1430,6 +1447,8 @@ export function createPrismaPaymentCommands(
     return {
       ...view,
       ...clientNameAndPhoto(row.client),
+      // Follow-up 329: who decided it and, once voided, who voided it.
+      ...decisionNames(row),
       kind,
       ...evaluationStartsAtOf(row),
       nextPlan: await isNextPlanPayment(
@@ -1456,6 +1475,7 @@ export function createPrismaPaymentCommands(
     createPurchaseIntent,
     attachReceipt,
     listPendingPayments,
+    listDecidedPayments,
     readPaymentReview,
     submitTransfer,
     expirePurchaseIntents,

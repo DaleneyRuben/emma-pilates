@@ -4286,6 +4286,50 @@
         ]
       }
     },
+    "/api/v1/administrator/payments/decided": {
+      "get": {
+        "operationId": "listDecidedPayments",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecidedPaymentPageDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "AdministratorPayments"
+        ]
+      }
+    },
     "/api/v1/administrator/payments/{paymentId}": {
       "get": {
         "operationId": "getPaymentReview",
@@ -15888,6 +15932,98 @@
           "receiptAvailable"
         ]
       },
+      "DecidedPaymentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "clientName": {
+            "type": "string"
+          },
+          "clientPhoto": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClientPhotoDto"
+              }
+            ]
+          },
+          "planName": {
+            "type": "string",
+            "description": "What is sold: the Plan name, or «Evaluación nutricional»"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "plan",
+              "evaluation"
+            ]
+          },
+          "amountDueCentavos": {
+            "type": "number",
+            "minimum": 1
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "approved",
+              "rejected",
+              "voided"
+            ],
+            "description": "voided: approved, then voided later"
+          },
+          "decidedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "decidedByName": {
+            "type": "string",
+            "description": "The full name of who decided it"
+          },
+          "voidedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "voidedByName": {
+            "type": "string",
+            "description": "The full name of who voided it"
+          }
+        },
+        "required": [
+          "id",
+          "clientName",
+          "clientPhoto",
+          "planName",
+          "kind",
+          "amountDueCentavos",
+          "outcome",
+          "decidedAt",
+          "decidedByName"
+        ]
+      },
+      "DecidedPaymentPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DecidedPaymentDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Pass as cursor for the next page; null on the last page"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
       "PaymentReceiptDto": {
         "type": "object",
         "properties": {
@@ -16059,6 +16195,19 @@
             "type": "string",
             "nullable": true,
             "description": "Authenticated backend route streaming the receipt while it is retained"
+          },
+          "decidedByName": {
+            "type": "string",
+            "description": "Follow-up 329: the full name of the Staff member who decided it; absent while pending. Older builds ignore it."
+          },
+          "voidedAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Follow-up 329: when a confirmed sale was voided."
+          },
+          "voidedByName": {
+            "type": "string",
+            "description": "Follow-up 329: the full name of who voided it."
           }
         },
         "required": [

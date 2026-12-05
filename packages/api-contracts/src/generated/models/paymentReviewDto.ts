@@ -76,4 +76,10 @@ export interface PaymentReviewDto {
    * @nullable
    */
   receiptUrl?: string | null;
+  /** Follow-up 329: the full name of the Staff member who decided it; absent while pending. Older builds ignore it. */
+  decidedByName?: string;
+  /** Follow-up 329: when a confirmed sale was voided. */
+  voidedAt?: string;
+  /** Follow-up 329: the full name of who voided it. */
+  voidedByName?: string;
 }

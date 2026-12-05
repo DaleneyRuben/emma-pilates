@@ -371,6 +371,7 @@ export const authorizationMatrix: Record<string, MatrixRow> = {
   'POST /api/v1/administrator/reports/finance/opening-budget':
     administratorOnly(),
   'GET /api/v1/administrator/payments/pending': administratorOnly(),
+  'GET /api/v1/administrator/payments/decided': administratorOnly(),
   'GET /api/v1/administrator/payments/{paymentId}': administratorOnly(),
   'GET /api/v1/administrator/payments/{paymentId}/receipt': administratorOnly(),
   'POST /api/v1/administrator/payments/{paymentId}/confirm':
