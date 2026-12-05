@@ -2,7 +2,6 @@ import {
   describePlanCardLabel,
   describePlanTerms,
   describeValidity,
-  describeWeeklyCap,
 } from "./plan-terms";
 
 // booking ADR-0005: every copy says days, never months, about validity.
@@ -10,11 +9,6 @@ describe("plan terms", () => {
   it("states the validity in days", () => {
     expect(describeValidity(30)).toBe("Válido por 30 días");
     expect(describeValidity(90)).toBe("Válido por 90 días");
-  });
-
-  it("states the Weekly Cap only when the Plan has one", () => {
-    expect(describeWeeklyCap(3)).toBe("Hasta 3 clases por semana");
-    expect(describeWeeklyCap(null)).toBeNull();
   });
 
   // booking ADR-0016: no Weekly Cap, so the line never carries one.

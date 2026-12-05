@@ -9,11 +9,6 @@ export function describeValidity(durationDays: number): string {
   return `Válido por ${durationDays} días`;
 }
 
-/** Unused since booking ADR-0016 dropped the Weekly Cap; kept for the package's public exports. */
-export function describeWeeklyCap(weeklyClassCap: number | null): string | null {
-  return weeklyClassCap === null ? null : `Hasta ${weeklyClassCap} clases por semana`;
-}
-
 export function describePlanTerms(plan: PlanTerms): string {
   const classes = plan.classAllowance === 1 ? "1 clase" : `${plan.classAllowance} clases`;
   return `${classes} · válido por ${plan.durationDays} días`;
