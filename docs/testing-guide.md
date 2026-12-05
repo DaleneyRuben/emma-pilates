@@ -13755,3 +13755,20 @@ of her past classes as attended, so both kinds show.
    the label, the month strip's «N clases · 1 falta» and the note (`07T`).
 6. **Staff.** The assistant's client history (`E-R10`) still lists attended
    classes only.
+
+## Test 230: warmer Congelar plan copy and today on the calendar (item 12, follow-up 328, 2026-12-04)
+
+JavaScript only. Check on the iPhone 16 Pro, the iPad Pro 11 and the Android
+tablet emulator, in portrait and landscape, signed in as a Client with an
+active plan that can be frozen.
+
+1. **Mi plan › Congelar plan (`C12i`, `12Ti`).** The empty Motivo field reads
+   «Cuéntanos un poquito qué pasa». The note under it reads «Tranquila: si
+   tienes clases reservadas esos días, las cancelamos por ti y vuelven a tu
+   plan.», with its glyph, in its place.
+2. **Today picked on the calendar** (the owner saw it on the Android tablet):
+   tap today as the first day, then a later day. Today's filled rosa circle
+   shows its number in white, with no ring around it. The end of the range
+   shows its white number as before.
+3. Tap today alone (a single day): its number is white too. Clear the
+   selection: today goes back to its rosa ring and rosa number.
