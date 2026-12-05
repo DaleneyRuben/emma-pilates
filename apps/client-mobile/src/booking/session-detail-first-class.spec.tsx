@@ -1,4 +1,4 @@
-import { cleanup, waitFor, within } from "@testing-library/react-native";
+import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import { jsonResponse } from "../test-support";
@@ -53,6 +53,19 @@ describe("Client Session detail of her first booking", () => {
       .getAllByTestId(/^session-(facts|first-class|about)$/)
       .map((node) => node.props.testID);
     expect(order).toEqual(["session-facts", "session-first-class", "session-about"]);
+  });
+
+  it("opens «Cómo funciona el estudio» from the card", async () => {
+    const { screen } = await openDetail({
+      "/api/v1/sessions/session-1": () => jsonResponse({ ...detail(3), yourBooking: thisClass }),
+      "GET /api/v1/clients/current/home": () => home("booking-1"),
+    });
+
+    await fireEvent.press(await screen.findByRole("link", { name: "Cómo funciona el estudio" }));
+
+    expect(
+      await screen.findByRole("header", { name: "Cómo funciona el estudio" }),
+    ).toBeOnTheScreen();
   });
 
   it("leaves the card out for a later booking", async () => {
