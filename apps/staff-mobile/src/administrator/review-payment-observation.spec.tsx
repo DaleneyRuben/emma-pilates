@@ -92,11 +92,24 @@ describe("Observar pago", () => {
   });
 
   it("observes a confirmed transfer with the reason she will read", async () => {
-    const observe = jest.fn<Response, [RequestInit | undefined]>(() =>
-      jsonResponse({ paymentId: valeria.id, observationId: "observation-1" }, 201),
-    );
+    let observedNow = false;
+    const observe = jest.fn<Response, [RequestInit | undefined]>(() => {
+      observedNow = true;
+      return jsonResponse({ paymentId: valeria.id, observationId: "observation-1" }, 201);
+    });
     const { row, screen } = await openReview(reviewOf({}), {
       "POST /api/v1/administrator/payments/payment-1/observe": observe,
+      "/api/v1/administrator/payments/payment-1": () =>
+        jsonResponse(
+          observedNow
+            ? reviewOf({
+                paused: true,
+                observedAt: "2026-12-04T15:20:00.000Z",
+                observedByName: "Paola Mendoza",
+                observeReason: "El banco no muestra la transferencia.",
+              })
+            : reviewOf({}),
+        ),
     });
     await fireEvent.press(row);
 
@@ -127,6 +140,15 @@ describe("Observar pago", () => {
     expect(JSON.parse(String(observe.mock.calls[0]?.[0]?.body))).toEqual({
       reason: "El banco no muestra la transferencia.",
     });
+
+    // She stays on the review, which now reads the hold, not on Hoy.
+    expect(await screen.findByText("Pago observado")).toBeOnTheScreen();
+    await waitFor(() => expect(screen.getByTestId("review-state")).toHaveTextContent("En pausa"));
+    expect(
+      within(screen.getByTestId("review-observed-by")).getByText("Observado por Paola Mendoza"),
+    ).toBeOnTheScreen();
+    expect(screen.queryByTestId("review-observe")).toBeNull();
+    expect(screen.queryByTestId("observe-sheet")).toBeNull();
   });
 
   it("shows who observed it and why while it is on hold, and offers no second observation", async () => {

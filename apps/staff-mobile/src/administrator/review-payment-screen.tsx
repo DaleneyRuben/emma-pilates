@@ -138,7 +138,8 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
       await queryClient.invalidateQueries();
       // Review of #437: beside Pagos pendientes the decision stays on the list,
       // its notice on the panel until closed; on a phone it returns to Hoy.
-      if (inPanel) {
+      // Follow-up 331: observing stays on this review, now «En pausa».
+      if (inPanel || notice === "Pago observado") {
         setDecided(notice);
         setSubmitting(false);
       } else navigation.navigate("Payments", { notice });
@@ -356,7 +357,12 @@ export function ReviewPaymentScreen({ route }: { route: { params: { paymentId: s
         }
         visible={observing}
       />
-      {decided === null ? null : <BrandToast onClose={() => navigation.goBack()} title={decided} />}
+      {decided === null ? null : (
+        <BrandToast
+          onClose={() => (decided === "Pago observado" ? setDecided(null) : navigation.goBack())}
+          title={decided}
+        />
+      )}
     </Screen>
   );
 }
