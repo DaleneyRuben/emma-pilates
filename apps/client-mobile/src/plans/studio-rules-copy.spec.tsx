@@ -108,11 +108,11 @@ describe("Client copy from the Studio Settings", () => {
     await fireEvent.press(screen.getByRole("button", { name: /^8 clases,/ }));
 
     await waitFor(() => {
-      expect(screen.getByText("Cancela sin costo hasta 3 h antes")).toBeOnTheScreen();
+      expect(screen.getByText("Cancela y vuelve a tu plan hasta 3 h antes")).toBeOnTheScreen();
     });
   });
 
-  it("offers only Reprogramar for a booking inside a longer window", async () => {
+  it("offers Reprogramar and Cancelar reserva for a booking inside a longer window", async () => {
     const fetcher = routeFetcher({
       "/api/v1/clients/current": () => jsonResponse(profile),
       "/api/v1/clients/current/subscription": () => jsonResponse(active),
@@ -134,6 +134,6 @@ describe("Client copy from the Studio Settings", () => {
       expect(screen.getByText(/ · faltan menos de 30 h$/)).toBeOnTheScreen();
     });
     expect(screen.getByRole("button", { name: "Reprogramar" })).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Cancelar reserva" })).not.toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Cancelar reserva" })).toBeOnTheScreen();
   });
 });

@@ -36,6 +36,16 @@ function clientFetcher() {
         },
       }),
     "/api/v1/notifications/unread-count": () => jsonResponse({ unread: 0 }),
+    "/api/v1/branches": () =>
+      jsonResponse([
+        {
+          id: "branch-1",
+          name: "Centro",
+          address: "Calle 21 de Calacoto",
+          mapsUrl: null,
+          whatsappNumbers: [],
+        },
+      ]),
     "POST /api/v1/notifications/11111111-1111-4111-8111-111111111111/read": () =>
       new Response(null, { status: 204 }),
     "PUT /api/v1/notifications/devices/current": () => new Response(null, { status: 204 }),
@@ -132,10 +142,40 @@ describe("tapping a Client tab after Mi plan", () => {
     await waitFor(() => expect(screen.getByRole("header", { name: "Mi plan" })).toBeOnTheScreen());
     await fireEvent.press(await screen.findByRole("button", { name: /^Renovar mi plan/ }));
     await waitFor(() => expect(screen.queryByRole("header", { name: "Mi plan" })).toBeNull());
-    await fireEvent.press(screen.getByRole("button", { name: /^Volver/ }));
+    // Follow-up 334 (C08r, 08Tr): renewing's back link names Mi plan and goes back there.
+    await fireEvent.press(screen.getByRole("button", { name: "Volver a Mi plan" }));
     await waitFor(() => expect(screen.getByRole("header", { name: "Mi plan" })).toBeOnTheScreen());
     await tab(screen, "Perfil");
 
     await expectProfileRoot(screen);
+  });
+});
+
+// Follow-up 334 (C28, C29, 28T, 29T): El estudio and Cómo funciona el estudio
+// belong to Perfil, so its tab stays the selected one.
+describe("Client studio screens", () => {
+  afterEach(async () => {
+    await cleanup();
+    clearMobileQueryCache();
+  });
+
+  it("keep the Perfil tab selected", async () => {
+    const { screen } = await renderSignedIn();
+    const profileSelected = () =>
+      expect(screen.getByRole("tab", { name: /^Perfil$/ })).toBeSelected();
+
+    await tab(screen, "Perfil");
+    await expectProfileRoot(screen);
+    await fireEvent.press(screen.getByRole("button", { name: /^El estudio/ }));
+    await waitFor(() =>
+      expect(screen.getByRole("header", { name: "El estudio" })).toBeOnTheScreen(),
+    );
+    profileSelected();
+
+    await fireEvent.press(screen.getByRole("button", { name: /Cómo funciona el estudio/ }));
+    await waitFor(() =>
+      expect(screen.getByRole("header", { name: "Cómo funciona el estudio" })).toBeOnTheScreen(),
+    );
+    profileSelected();
   });
 });

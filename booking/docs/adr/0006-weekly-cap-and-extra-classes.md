@@ -1,6 +1,6 @@
 # Cap weekly Bookings on long Plans and keep extra classes apart
 
-Status: accepted (2026-10-23)
+Status: accepted (2026-10-23); the Weekly Cap is superseded by [ADR-0016](./0016-no-weekly-cap-and-late-cancellation-deducts.md) (2026-12-05)
 
 A class allowance used to be a single pool spendable at any pace. The owner caps the 60- and 90-day Plans so that a client spreads her classes over the Plan: 3 Bookings a week on the Plans of 8 classes a month (16 and 24 classes), 4 on those of 12 a month (24 and 36 classes); 30-day Plans have no cap. The week is Monday to Sunday in Bolivia time.
 

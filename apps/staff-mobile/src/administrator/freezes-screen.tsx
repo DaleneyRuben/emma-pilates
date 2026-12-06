@@ -1,6 +1,7 @@
 import { useListDecidedFreezes, useListRequestedFreezes } from "@pilates/api-contracts";
 import {
   DetailPanel,
+  FootScrollView,
   illustrations,
   ListDetail,
   LoadingState,
@@ -11,7 +12,7 @@ import {
   useListDetail,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
-import { ScrollView, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 
 import { bodyScroll, RowCard, SoftNote } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
@@ -70,7 +71,7 @@ export function FreezesScreen() {
   // An older API has no decided list: the section is simply left out.
   const decidedFreezes = done;
   const list = (
-    <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+    <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
       {/* E-D07: the note opens the list as a soft aside, not on the band. */}
       <SoftNote
         icon="snowflake"
@@ -113,7 +114,7 @@ export function FreezesScreen() {
           ))}
         </RowCard>
       )}
-    </ScrollView>
+    </FootScrollView>
   );
 
   if (split && panel.chosenId !== null) {

@@ -8,9 +8,11 @@ import {
   useRef,
 } from "react";
 import {
+  type Insets,
   Platform,
   ScrollView,
   type ScrollViewProps,
+  type StyleProp,
   StyleSheet,
   View,
   type ViewStyle,
@@ -64,17 +66,23 @@ export type ScreenFrame = {
   /** The screen's top padding plus the top safe area it keeps. */
   top: number;
   left: number;
+  /**
+   * How far the screen's content stops above its foot for the floating tab
+   * bar: the bar's room and the screen's own bottom padding, which a scroll
+   * view reaches through with `useFootScroll`. Zero where no bar floats.
+   */
+  bottom: number;
 };
 
 export const ScreenFrameContext = createContext<ScreenFrame | null>(null);
 
 function paddingOf(
   style: SafeAreaViewProps["style"],
-  side: "Left" | "Top",
+  side: "Bottom" | "Left" | "Top",
   fallback: number,
 ): number {
   const flat: ViewStyle = StyleSheet.flatten([styles.screen, style]) ?? {};
-  const axis = side === "Top" ? flat.paddingVertical : flat.paddingHorizontal;
+  const axis = side === "Left" ? flat.paddingHorizontal : flat.paddingVertical;
   const value = flat[`padding${side}`] ?? axis ?? flat.padding ?? fallback;
   return typeof value === "number" ? value : fallback;
 }
@@ -124,7 +132,16 @@ export function Screen({ children, decoration, edges, style, ...props }: ScreenP
   const left = paddingOf([style, wideStyle], "Left", spacing.lg);
   const reach = parent !== null ? parent.top : keepsTopEdge(chosen) ? insetTop : 0;
   const top = paddingOf(style, "Top", spacing.lg) + reach;
-  const frame = useMemo<ScreenFrame>(() => ({ ref, left, top }), [left, top]);
+  // The bar's room this screen keeps, or, nested in a screen that keeps it,
+  // the parent's room and this screen's own bottom padding inside it.
+  const barRoom = insideTabBar && parent === null ? floatingTabBarClearance(insetBottom) : 0;
+  const bottom =
+    barRoom > 0
+      ? barRoom + ownBottom
+      : parent !== null && parent.bottom > 0
+        ? parent.bottom + paddingOf(style, "Bottom", spacing.lg)
+        : 0;
+  const frame = useMemo<ScreenFrame>(() => ({ bottom, ref, left, top }), [bottom, left, top]);
 
   return (
     <ScreenFrameContext.Provider value={frame}>
@@ -139,8 +156,7 @@ export function Screen({ children, decoration, edges, style, ...props }: ScreenP
           // The floating bar's room comes on top of the screen's own bottom
           // padding, whatever the screen sets; a nested screen sits inside
           // its parent's, which keeps that room already.
-          insideTabBar &&
-            parent === null && { paddingBottom: floatingTabBarClearance(insetBottom) + ownBottom },
+          barRoom > 0 && { paddingBottom: barRoom + ownBottom },
         ]}
       >
         {/* A screen nested in another (the iPad's client file) stands on its parent's ground. */}
@@ -205,6 +221,45 @@ const styles = StyleSheet.create({
   },
 });
 
+export type FootScroll = {
+  contentContainerStyle: StyleProp<ViewStyle>;
+  scrollIndicatorInsets: Insets | undefined;
+  style: StyleProp<ViewStyle>;
+};
+
+function bottomPaddingOf(style: StyleProp<ViewStyle>): number {
+  const flat: ViewStyle = StyleSheet.flatten(style) ?? {};
+  const value = flat.paddingBottom ?? flat.paddingVertical ?? flat.padding ?? 0;
+  return typeof value === "number" ? value : 0;
+}
+
+/**
+ * For a scroll view that ends a tab screen: it runs to the screen's foot,
+ * under the fade and the floating capsule, instead of stopping above them with
+ * a hard cut, and its content still ends with the bar's room so its last row
+ * scrolls clear of the bar. Spread the result on the scroll view, or put its
+ * `style` on the wrapper that reaches the foot. Elsewhere (a task, outside the
+ * tabs) it hands the styles back as they are.
+ */
+export function useFootScroll({
+  contentContainerStyle,
+  style,
+}: {
+  contentContainerStyle?: StyleProp<ViewStyle>;
+  style?: StyleProp<ViewStyle>;
+} = {}): FootScroll {
+  const bottom = useContext(ScreenFrameContext)?.bottom ?? 0;
+  if (bottom === 0) return { contentContainerStyle, scrollIndicatorInsets: undefined, style };
+  return {
+    contentContainerStyle: [
+      contentContainerStyle,
+      { paddingBottom: bottomPaddingOf(contentContainerStyle) + bottom },
+    ],
+    scrollIndicatorInsets: { bottom },
+    style: [style, { marginBottom: -bottom }],
+  };
+}
+
 /** A screen's scroll view whose content starts with the header band. */
 export function BandScrollView({
   contentContainerStyle,
@@ -213,17 +268,22 @@ export function BandScrollView({
   ...props
 }: ScrollViewProps) {
   const bleed = useBandScroll();
+  const foot = useFootScroll({
+    contentContainerStyle: [bleed.contentContainerStyle, contentContainerStyle],
+    style: [bleed.style, style],
+  });
   return (
     <ScrollView
+      scrollIndicatorInsets={foot.scrollIndicatorInsets}
       {...props}
-      contentContainerStyle={[bleed.contentContainerStyle, contentContainerStyle]}
+      contentContainerStyle={foot.contentContainerStyle}
       refreshControl={
         // The pull spinner starts under the status bar, not behind it.
         refreshControl === undefined || bleed.refreshOffset === 0
           ? refreshControl
           : cloneElement(refreshControl, { progressViewOffset: bleed.refreshOffset })
       }
-      style={[bleed.style, style]}
+      style={foot.style}
     />
   );
 }

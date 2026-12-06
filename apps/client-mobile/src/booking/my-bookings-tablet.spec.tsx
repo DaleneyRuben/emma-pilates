@@ -64,6 +64,8 @@ const history = ["2026-09-07", "2026-09-05", "2026-09-03", "2026-09-01"].map((da
   branchName: "Centro",
   startsAt: `${day}T13:00:00.000Z`,
   endsAt: `${day}T13:50:00.000Z`,
+  // Item 11: the second class is one she missed.
+  outcome: index === 2 ? "absent" : "attended",
 }));
 
 function windowWidth(width: number) {
@@ -77,7 +79,7 @@ async function openMyBookings() {
     "/api/v1/clients/current/subscription": () => jsonResponse(active),
     "/api/v1/bookings": () =>
       jsonResponse([soon, booking("booking-2", 30 * hour), booking("booking-3", 54 * hour)]),
-    "/api/v1/bookings/history": () => jsonResponse(history),
+    "/api/v1/bookings/history?includeAbsences=true": () => jsonResponse(history),
     "/api/v1/branches": () =>
       jsonResponse([{ id: "branch-centro", name: "Centro", address: "Calle 1" }]),
     [`/api/v1/sessions?branchId=branch-centro&from=${encodeURIComponent(from)}&until=${encodeURIComponent(until)}&limit=100`]:
@@ -132,7 +134,12 @@ describe("Mis reservas on a tablet", () => {
 
     const column = within(screen.getByTestId("tablet-columns-right"));
     await waitFor(() => expect(column.getAllByTestId("recent-class-row")).toHaveLength(3));
-    expect(column.getAllByText("Asististe")).toHaveLength(3);
+    expect(column.getAllByText("Asististe")).toHaveLength(2);
+    // Item 11: a class she missed says so, its disc muted.
+    const missed = column.getAllByTestId("recent-class-row")[2];
+    expect(within(missed).getByText("No asististe")).toBeOnTheScreen();
+    expect(within(missed).getByTestId("class-thumb")).toHaveStyle({ opacity: 0.45 });
+    expect(missed.props.accessibilityLabel).toMatch(/No asististe$/);
     expect(column.getByText("sáb 5 sept · 09:00")).toBeOnTheScreen();
     expect(column.queryByText("mar 1 sept · 09:00")).toBeNull();
     expect(column.getAllByText("Emma Vargas · Centro")).toHaveLength(3);

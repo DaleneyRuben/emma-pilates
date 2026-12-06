@@ -27,8 +27,6 @@ export const consumeOneClass = async (
     clientId: string;
     authorAccountId: string;
     now: Date;
-    // BKM-007 passes zero once the weekly cap blocks the base allowance.
-    baseAllowance?: number;
   },
 ): Promise<'base' | 'extra' | null> => {
   const subscription = await transaction.subscription.findFirst({
@@ -38,8 +36,7 @@ export const consumeOneClass = async (
   if (subscription === null) return null;
 
   const source = chooseAllowanceSource({
-    remainingClassAllowance:
-      input.baseAllowance ?? subscription.remainingClassAllowance,
+    remainingClassAllowance: subscription.remainingClassAllowance,
     extraClasses: await readExtraClasses(transaction, input.subscriptionId),
   });
   if (source === null) return null;

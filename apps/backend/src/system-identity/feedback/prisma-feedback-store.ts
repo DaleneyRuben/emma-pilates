@@ -172,7 +172,7 @@ export const createPrismaFeedbackStore = (
         type: 'feedback_received',
         businessEventKey: `feedback-received:${feedback.id}`,
         title: 'Comentario nuevo',
-        message: `Llegó ${typeWords[feedback.type]} desde ${appWords[app]}. Revísalo en la web de administración.`,
+        message: `Llegó ${typeWords[feedback.type]} desde ${appWords[app]}.`,
         destination: { type: 'feedback', id: feedback.id },
         occurredAt,
       });

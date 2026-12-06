@@ -20,7 +20,13 @@ function placesLabel(availableSeats: number, _capacity: number, full: boolean) {
   return placesWords(full ? 0 : availableSeats);
 }
 
-type Fact = { key: string; label: string; value?: ReactNode };
+type Fact = {
+  key: string;
+  label: string;
+  value?: ReactNode;
+  /** Follow-up 334 (C04z): the value stays on one line; the label wraps instead. */
+  oneLine?: boolean;
+};
 
 function FactRow({ fact }: { fact: Fact }) {
   return (
@@ -29,7 +35,11 @@ function FactRow({ fact }: { fact: Fact }) {
         {fact.label}
       </Text>
       {typeof fact.value === "string" ? (
-        <Text style={styles.value} variant="compacto-600">
+        <Text
+          numberOfLines={fact.oneLine === true ? 1 : undefined}
+          style={fact.oneLine === true ? styles.oneLineValue : styles.value}
+          variant="compacto-600"
+        >
           {fact.value}
         </Text>
       ) : (
@@ -49,8 +59,8 @@ function Trainer({ name }: { name: string }) {
 }
 
 /**
- * C4 A's facts on a white card (C04): the Trainer, the Branch, the free places, and when the
- * free cancellation ends (or, for a full class, that a freed place is
+ * C4 A's facts on a white card (C04): the Trainer, the Branch, the free places, and until
+ * when a cancellation returns the class to the plan (M12) (or, for a full class, that a freed place is
  * announced). A limit already past, or unknown, leaves its row out.
  */
 export function SessionFacts({
@@ -76,7 +86,12 @@ export function SessionFacts({
       : null
     : deadline === undefined || deadline.getTime() <= mountedAt
       ? null
-      : { key: "cancel", label: "Cancelas gratis hasta", value: formatDateTime(deadline) };
+      : {
+          key: "cancel",
+          label: "Cancela y vuelve a tu plan hasta",
+          oneLine: true,
+          value: formatDateTime(deadline),
+        };
   const facts: Fact[] = [
     {
       key: "trainer",
@@ -118,5 +133,6 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
   },
   table: { ...surfaces.card, overflow: "hidden" },
+  oneLineValue: { flexShrink: 0, textAlign: "right" },
   value: { flex: 1, textAlign: "right" },
 });

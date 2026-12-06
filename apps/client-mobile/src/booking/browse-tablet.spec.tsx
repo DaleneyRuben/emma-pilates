@@ -111,6 +111,25 @@ describe("Reservar on a tablet", () => {
     ).toBeOnTheScreen();
   });
 
+  // R3-1 (owner, iPad): «Reservar una clase» kept the class chosen in the split.
+  it("opens the split with no class chosen on every «Reservar una clase»", async () => {
+    windowSize(834, 1194);
+    const { screen } = await openReservar({ "/api/v1/bookings": () => jsonResponse([]) });
+
+    for (let round = 1; round <= 2; round += 1) {
+      await fireEvent.press(screen.getByRole("button", { name: /^Reformer Pilates \d/ }));
+      await within(screen.getByTestId("split-panels-detail")).findByText("Sobre la clase");
+      await fireEvent.press(screen.getByTestId("tab-bookings", hidden));
+      await fireEvent.press(await screen.findByRole("button", { name: "Reservar una clase" }));
+
+      await waitFor(() =>
+        expect(
+          within(screen.getByTestId("session-panel-empty")).getByText("Elige una clase"),
+        ).toBeOnTheScreen(),
+      );
+    }
+  });
+
   it("opens the chosen class beside the list and books from there", async () => {
     windowSize(834, 1194);
     const booked = jest.fn(() => jsonResponse({ id: "booking-1" }, 201));

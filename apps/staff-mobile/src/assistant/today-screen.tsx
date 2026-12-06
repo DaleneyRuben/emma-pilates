@@ -14,7 +14,7 @@ import {
   usePullToRefresh,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
-import { Keyboard, ScrollView, StyleSheet, View } from "react-native";
+import { Keyboard, StyleSheet, View } from "react-native";
 
 import { useOwnRoleLabel } from "../profile/staff-labels";
 import { BranchField } from "../ui/branch-field";
@@ -30,6 +30,7 @@ import {
 } from "./client-search-parts";
 import { TodayAgenda } from "./today-agenda";
 import { TodayPending } from "./today-pending";
+import { FootColumnScrollView } from "../ui/foot-column";
 
 const refreshKeys = [
   getListSessionAvailabilityQueryKey(),
@@ -83,6 +84,7 @@ export function TodayScreen() {
         onNewClient={newClient}
         onOpen={open}
         search={search}
+        wrapperReachesFoot
       />
     );
   } else if (branches.isPending) {
@@ -91,7 +93,7 @@ export function TodayScreen() {
     day = <QueryFailure label="No pudimos cargar las sucursales." onRetry={branches.refetch} />;
   } else {
     day = (
-      <ScrollView
+      <FootColumnScrollView
         contentContainerStyle={styles.day}
         refreshControl={refreshControl}
         style={styles.scroll}
@@ -108,7 +110,7 @@ export function TodayScreen() {
             />
           }
         />
-      </ScrollView>
+      </FootColumnScrollView>
     );
   }
 
@@ -118,7 +120,7 @@ export function TodayScreen() {
       <View style={styles.header}>
         <RootHeader bell eyebrow={eyebrow} title={title} />
       </View>
-      <CenteredCard maxWidth={640}>
+      <CenteredCard maxWidth={640} reachesFoot>
         <View style={styles.top}>
           {branch !== null && branches.options.length > 1 ? (
             // Small text never sits on the 100 screen (follow-up 285 rule 3).

@@ -5,6 +5,7 @@ import {
 } from "@pilates/api-contracts";
 import {
   EmptyState,
+  FootScrollView,
   illustrations,
   LoadingState,
   NoticeRow,
@@ -18,7 +19,7 @@ import {
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { type ReactNode, useMemo, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
@@ -31,6 +32,7 @@ import { countLabel } from "../ui/session-time";
 import { RosterBlock } from "./roster-block";
 import { AttendanceRow, ComingRow, countNewClients, type AttendanceOutcome } from "./roster-rows";
 import { requireOk } from "./require-ok";
+import { FootColumnScrollView } from "../ui/foot-column";
 
 type TrainerRosterNavigation = {
   goBack: () => void;
@@ -161,6 +163,7 @@ export function TrainerRosterScreen({
   // Redesign I01T: beside Mi agenda the list has no screen of its own and no
   // title bar; the class block leads and the rows take the title.
   const Frame = embedded ? View : Screen;
+  const Scroll = embedded ? FootColumnScrollView : FootScrollView;
   return (
     <Frame
       style={embedded ? styles.panel : styles.screen}
@@ -168,7 +171,7 @@ export function TrainerRosterScreen({
     >
       {/* Redesign E-I05, E-I06: the page is titled by what it holds, back to «Agenda». */}
       {embedded ? null : <BackBar back="Agenda" onBack={() => navigation.goBack()} title={title} />}
-      <ScrollView
+      <Scroll
         contentContainerStyle={[bodyScroll.content, tablet && !embedded && styles.tablet]}
         style={bodyScroll.scroll}
         testID="roster-scroll"
@@ -245,7 +248,7 @@ export function TrainerRosterScreen({
             {reportFault}
           </View>
         </PanelSheet>
-      </ScrollView>
+      </Scroll>
     </Frame>
   );
 }

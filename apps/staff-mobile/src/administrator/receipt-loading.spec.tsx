@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { boliviaCivilDate, clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
@@ -38,15 +38,15 @@ const review = {
   receiptUrl: "/api/v1/administrator/payments/payment-1/receipt",
 };
 
-// E-D04d: while the receipt loads, a 120 rosa 200 bone holds its place in
-// the Comprobante card, over «Cargando el comprobante…».
+// Follow-up 325 (replaces E-D04d's bone): while the receipt loads, its 320 pt
+// box already stands in the Comprobante card, with the rosa 100 skeleton.
 describe("Revisar pago while the receipt loads", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
   });
 
-  it("draws the receipt's bone above the loading line", async () => {
+  it("holds the receipt's final box with the skeleton", async () => {
     const screen = await render(
       <App
         runtime={createStaffRuntime(
@@ -79,10 +79,10 @@ describe("Revisar pago while the receipt loads", () => {
     });
     await fireEvent.press(screen.getByRole("button", { name: "Revisar pago de Carla Mendoza" }));
 
-    const loading = await screen.findByLabelText("Cargando el comprobante");
-    expect(within(loading).getByText("Cargando el comprobante…")).toBeOnTheScreen();
-    expect(
-      within(loading).getByTestId("receipt-bone", { includeHiddenElements: true }),
-    ).toHaveStyle({ backgroundColor: "#E7CCBF", borderRadius: 14, height: 120, width: "100%" });
+    expect(await screen.findByTestId("receipt-frame")).toHaveStyle({ height: 320, width: "100%" });
+    expect(screen.getByLabelText("Cargando: Comprobante de transferencia")).toHaveStyle({
+      backgroundColor: "#F9E7DF",
+    });
+    expect(screen.queryByText("Cargando el comprobante…")).toBeNull();
   });
 });

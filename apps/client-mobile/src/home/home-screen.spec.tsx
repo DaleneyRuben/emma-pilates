@@ -30,7 +30,7 @@ const activeSubscription = {
     originalClassAllowance: 8,
     remainingClassAllowance: 5,
     startsOn: "2026-09-11",
-    endsOn: "2026-10-11",
+    endsOn: "2026-11-11",
   },
 };
 
@@ -78,8 +78,9 @@ describe("Client Home", () => {
     // «Mi plan» pill; the whole card opens Mi plan.
     expect(screen.getByTestId("home-plan-card")).toHaveStyle({ backgroundColor: "#FFFBFB" });
     expect(screen.getByText("Paquete de 8 clases")).toBeOnTheScreen();
-    // Follow-up 177: the end is an expiry, «vence el».
-    expect(screen.getByText("Vence el dom 11 oct")).toBeOnTheScreen();
+    // Follow-up 332 (C02o2): the classes left, and no end date on Inicio.
+    expect(screen.getByText("Te quedan 5 clases")).toBeOnTheScreen();
+    expect(screen.queryByText(/vence el/i)).toBeNull();
     expect(screen.queryByText("Activo")).toBeNull();
     expect(screen.queryByText("Ver detalle")).toBeNull();
     expect(screen.queryByRole("button", { name: "Mi plan" })).toBeNull();
@@ -104,17 +105,25 @@ describe("Client Home", () => {
     });
   });
 
-  it("warns when the Subscription is about to expire", async () => {
+  // Follow-up 332 (C02q): five days or fewer before the end, the title warns.
+  it("warns in the title when the Subscription ends tomorrow", async () => {
+    const tomorrow = new Date(Date.now() + 86_400_000).toLocaleDateString("en-CA", {
+      timeZone: "America/La_Paz",
+    });
     const fetcher = createFetcher({
       "/api/v1/clients/current": () => jsonResponse(profile),
       "/api/v1/clients/current/subscription": () =>
-        jsonResponse({ ...activeSubscription, status: "expiring_soon" }),
+        jsonResponse({
+          status: "expiring_soon",
+          subscription: { ...activeSubscription.subscription, endsOn: tomorrow },
+        }),
     });
     const screen = await render(<App runtime={createRuntime(fetcher)} />);
 
     await waitFor(() => {
-      expect(screen.getByText("Por vencer")).toBeOnTheScreen();
+      expect(screen.getByText("Tu plan termina mañana")).toBeOnTheScreen();
     });
+    expect(screen.queryByText("Paquete de 8 clases")).toBeNull();
   });
 
   it("shows the next booked class and opens Mis reservas from it", async () => {

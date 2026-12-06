@@ -213,11 +213,15 @@ describe("Mis facturas", () => {
       await screen.findByRole("button", { name: /Paquete de 8 clases, jue 5 nov/ }),
     );
 
-    expect(await screen.findByLabelText("Vista previa de la factura")).toHaveStyle({
+    // Follow-up 325: the box has that size from the first frame, with the
+    // skeleton in it until the photo is drawn.
+    expect(await screen.findByTestId("invoice-photo")).toHaveStyle({
       borderRadius: 10,
       height: 200,
       width: 150,
     });
+    expect(screen.getByTestId("invoice-photo-skeleton")).toBeOnTheScreen();
+    expect(await screen.findByLabelText("Vista previa de la factura")).toBeOnTheScreen();
   });
 
   // FIX-049: on Android the PDF goes straight to Descargas (K3 «Guardada en

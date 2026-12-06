@@ -1,28 +1,39 @@
 import { deprecatedDurationMonths, isValidPlanValidity } from './plan-validity';
 
-// booking ADR-0005 and ADR-0006: 30, 60, or 90 days; a Weekly Cap of 3 or 4
-// only on the 60- and 90-day Plans.
+// booking ADR-0005: 30, 60, or 90 days. Booking ADR-0016: a recommendation of
+// 1 to 7 classes a week on any Plan, and a badge of up to 20 characters.
 describe('plan validity', () => {
   it.each([
-    [30, null],
-    [60, null],
-    [60, 3],
-    [90, 4],
-  ])('accepts %i days with a cap of %p', (durationDays, weeklyClassCap) => {
-    expect(isValidPlanValidity({ durationDays, weeklyClassCap })).toBe(true);
-  });
+    [30, null, null],
+    [30, 2, null],
+    [60, 3, 'Ideal para empezar'],
+    [90, 7, 'Mejor precio'],
+  ])(
+    'accepts %i days recommending %p with badge %p',
+    (durationDays, recommendedWeeklyClasses, badge) => {
+      expect(
+        isValidPlanValidity({ durationDays, recommendedWeeklyClasses, badge }),
+      ).toBe(true);
+    },
+  );
 
   it.each([
-    [31, null],
-    [0, null],
-    [365, null],
-    [30, 3],
-    [60, 2],
-    [90, 5],
-    [90, 0],
-  ])('refuses %i days with a cap of %p', (durationDays, weeklyClassCap) => {
-    expect(isValidPlanValidity({ durationDays, weeklyClassCap })).toBe(false);
-  });
+    [31, null, null],
+    [0, null, null],
+    [365, null, null],
+    [30, 0, null],
+    [90, 8, null],
+    [60, 2.5, null],
+    [60, null, '   '],
+    [60, null, 'Una etiqueta muy larga'],
+  ])(
+    'refuses %i days recommending %p with badge %p',
+    (durationDays, recommendedWeeklyClasses, badge) => {
+      expect(
+        isValidPlanValidity({ durationDays, recommendedWeeklyClasses, badge }),
+      ).toBe(false);
+    },
+  );
 
   it('derives the deprecated months old builds still read (ADR-0016)', () => {
     expect(deprecatedDurationMonths(30)).toBe(1);

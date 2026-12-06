@@ -6,6 +6,7 @@ import {
 } from "@pilates/api-contracts";
 import {
   ClientFace,
+  FootScrollView,
   isCompletePhone,
   LoadingState,
   PrimaryButton,
@@ -20,7 +21,7 @@ import {
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useMemo } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { ClientContactPanel } from "../coordinator/client-contact-panel";
 import { useStaffFetcher } from "../staff-fetcher";
@@ -170,7 +171,7 @@ export function ClientOverviewScreen({
           </View>
         </View>
       </ScreenHeader>
-      <ScrollView
+      <FootScrollView
         contentContainerStyle={bodyScroll.content}
         refreshControl={refreshControl}
         style={bodyScroll.scroll}
@@ -275,7 +276,7 @@ export function ClientOverviewScreen({
             testID="client-overview-history"
           />
         </PlainRowGroup>
-      </ScrollView>
+      </FootScrollView>
     </Screen>
   );
 }

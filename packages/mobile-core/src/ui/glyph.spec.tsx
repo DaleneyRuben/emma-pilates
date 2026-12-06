@@ -66,6 +66,12 @@ describe("Glyph", () => {
       "tag",
       "undo",
       "upload",
+      // Follow-up 332.
+      "store",
+      "sock",
+      "walk",
+      "chat",
+      "list",
     ] as const;
     const screen = await render(
       <>
@@ -93,6 +99,11 @@ describe("Glyph", () => {
   // CE-9: the kit's upload, an arrow over a flat line (C10, C10u2).
   it("draws upload as the kit's arrow over a flat line", () => {
     expect(glyphShapes.upload.props.d).toBe("M12 16V5M8 9l4-4 4 4M5 19h14");
+  });
+
+  // Follow-up 331: a Plan on hold is two upright bars.
+  it("draws pause as two bars", () => {
+    expect(glyphShapes.pause.props.d).toBe("M9 6v12M15 6v12");
   });
 
   // CE-10: the kit's hourglass is curved, with no sand line (C11, C24b).

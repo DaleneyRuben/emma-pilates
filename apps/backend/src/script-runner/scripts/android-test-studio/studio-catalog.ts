@@ -4,9 +4,12 @@ import { administratorEmail } from './studio-people';
 import { actingAdministrator } from './studio-principals';
 import type { StudioRun } from './studio-services';
 
+// The owner's «El estudio» details (follow-up 332, 2026-12-05).
 export const branch = {
   name: 'Achumani',
-  address: 'Avenida Manuel Victor Garcia Lanza Nro 80',
+  address: 'Av. García Lanza esq. calle 9, N.º 80, frente a Farmacorp',
+  mapsUrl: 'https://maps.app.goo.gl/mnNDYQfm1F5TAUGy7?g_st=ic',
+  whatsappNumbers: [{ phone: '+59169041516', label: null }],
 };
 
 // Eight places in every class (owner, 2026-11-19). The equipment is a note
@@ -32,24 +35,31 @@ export const classTypes = [
   },
 ].map((type) => ({ ...type, defaultCapacity: 8 }));
 
-// docs/decisiones-emma-pilates.md §2.1, in its order.
+// docs/decisiones-emma-pilates.md §2.1, in its order; the recommendation
+// and the badges follow boards C08c and C08c2 (booking ADR-0016).
 export const plans = [
-  ['Clase suelta', 1, 30, 80, null],
-  ['4 clases', 4, 30, 290, null],
-  ['8 clases', 8, 30, 590, null],
-  ['12 clases', 12, 30, 820, null],
-  ['Bimestral 16 clases', 16, 60, 1120, 3],
-  ['Bimestral 24 clases', 24, 60, 1560, 4],
-  ['Trimestral 24 clases', 24, 90, 1590, 3],
-  ['Trimestral 36 clases', 36, 90, 2190, 4],
-].map(([name, classAllowance, durationDays, bolivianos, cap], index) => ({
-  name: name as string,
-  classAllowance: classAllowance as number,
-  durationDays: durationDays as number,
-  priceCentavos: (bolivianos as number) * 100,
-  weeklyClassCap: cap as number | null,
-  displayOrder: index + 1,
-}));
+  ['Clase suelta', 1, 30, 80, null, null],
+  ['4 clases', 4, 30, 290, null, 'Ideal para empezar'],
+  ['8 clases', 8, 30, 590, null, null],
+  ['12 clases', 12, 30, 820, null, null],
+  ['Bimestral 16 clases', 16, 60, 1120, 3, null],
+  ['Bimestral 24 clases', 24, 60, 1560, 4, null],
+  ['Trimestral 24 clases', 24, 90, 1590, 3, null],
+  ['Trimestral 36 clases', 36, 90, 2190, 4, 'Mejor precio'],
+].map(
+  (
+    [name, classAllowance, durationDays, bolivianos, perWeek, badge],
+    index,
+  ) => ({
+    name: name as string,
+    classAllowance: classAllowance as number,
+    durationDays: durationDays as number,
+    priceCentavos: (bolivianos as number) * 100,
+    recommendedWeeklyClasses: perWeek as number | null,
+    badge: badge as string | null,
+    displayOrder: index + 1,
+  }),
+);
 
 const sameName = (name: string) => ({
   name: { equals: name, mode: 'insensitive' as const },

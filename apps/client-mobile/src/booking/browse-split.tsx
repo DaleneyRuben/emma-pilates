@@ -1,12 +1,11 @@
 import { getListSessionAvailabilityQueryKey } from "@pilates/api-contracts";
-import { ScreenHeader, spacing, SplitPanels } from "@pilates/mobile-core";
+import { FootScrollView, ScreenHeader, spacing, SplitPanels } from "@pilates/mobile-core";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
-import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 
 import { BranchLine } from "./browse-filters";
 import { BrowseBody, BrowseBranchSheet, BrowseDays, BrowseTypes } from "./browse-parts";
-import { WeekNotice } from "./browse-week-notice";
 import { SessionPanel } from "./session-panel";
 import type { BrowseState } from "./use-browse-sessions";
 
@@ -14,8 +13,8 @@ import type { BrowseState } from "./use-browse-sessions";
 const rowBandWidth = 1000;
 
 /**
- * Reservar on a tablet (03T/04T, the S04 split): the band keeps the title,
- * the Branch and the week's notice; the 392 pt list panel holds the days,
+ * Reservar on a tablet (03T/04T, the S04 split): the band keeps the title
+ * and the Branch; the 392 pt list panel holds the days,
  * the Class Types and the classes; the chosen class opens beside it.
  */
 export function BrowseSplit({
@@ -52,12 +51,6 @@ export function BrowseSplit({
           open={state.choosingBranch}
         />
       ) : null}
-      <WeekNotice
-        classesLeft={state.classesLeft}
-        pill
-        selectedDate={state.selectedDate}
-        today={state.today}
-      />
     </View>
   );
   const oneRow = width > rowBandWidth;
@@ -70,7 +63,7 @@ export function BrowseSplit({
       <SplitPanels
         detail={<SessionPanel onClose={close} sessionId={shownId} />}
         list={
-          <ScrollView
+          <FootScrollView
             contentContainerStyle={styles.list}
             refreshControl={state.refreshControl}
             testID="browse-sessions-scroll"
@@ -85,7 +78,7 @@ export function BrowseSplit({
               selectedId={shownId}
               state={state}
             />
-          </ScrollView>
+          </FootScrollView>
         }
       />
     </>

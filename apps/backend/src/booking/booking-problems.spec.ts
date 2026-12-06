@@ -26,6 +26,8 @@ describe('Reschedule problems', () => {
     ],
     ['Booking is not reschedulable', 'booking_not_reschedulable'],
     ['Session is beyond the Booking Window', 'booking_window_exceeded'],
+    // Booking ADR-0015: an Observation holds her Subscription.
+    ['Subscription is on hold', 'subscription_paused'],
   ])('answers 409 for «%s»', async (message, code) => {
     const controller = new BookingRescheduleController(
       jest.fn().mockRejectedValue(new Error(message)),

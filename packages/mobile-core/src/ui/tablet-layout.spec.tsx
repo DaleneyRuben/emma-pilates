@@ -59,6 +59,29 @@ describe("tablet layout", () => {
     ).toEqual(["a", "b", "c", "d", "e"]);
   });
 
+  // Item 9: a column's own gap holds off a tablet too (C10b's line 6 pt above its button).
+  it("keeps a column's gap on a phone, or its phone gap", async () => {
+    windowWidth(390);
+    const screen = await render(
+      <View>
+        <TabletColumn gap={6} width={480}>
+          <View testID="note" />
+          <View testID="button" />
+        </TabletColumn>
+        <TabletColumn gap={12} phoneGap={8} testID="form" width={560}>
+          <View />
+        </TabletColumn>
+      </View>,
+      { wrapper: WideScreens },
+    );
+
+    expect(screen.queryByTestId("tablet-column")).toBeNull();
+    const stack = screen.getByTestId("tablet-column-stack");
+    expect(stack).toHaveStyle({ gap: 6 });
+    expect(screen.getByTestId("note").parent).toBe(stack);
+    expect(screen.getByTestId("form-stack")).toHaveStyle({ gap: 8 });
+  });
+
   it("centres a single-purpose screen in its column on a tablet", async () => {
     windowWidth(834);
     const screen = await render(

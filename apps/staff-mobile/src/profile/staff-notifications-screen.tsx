@@ -8,6 +8,7 @@ import {
 } from "@pilates/api-contracts";
 import {
   EmptyState,
+  FootScrollView,
   illustrations,
   LoadingState,
   OutlinedButton,
@@ -24,7 +25,7 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { ScrollView, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 
 import {
   staffNotificationDestination,
@@ -114,7 +115,7 @@ export function StaffNotificationsScreen() {
     return (
       <Screen style={styles.screen}>
         {header()}
-        <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+        <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
           <DeniedNotice />
           <EmptyState
             action={<OutlinedButton label={back.label} onPress={back.onPress} />}
@@ -124,7 +125,7 @@ export function StaffNotificationsScreen() {
             title="No tienes notificaciones."
             variant="plain"
           />
-        </ScrollView>
+        </FootScrollView>
         {removal.toast}
       </Screen>
     );
@@ -161,7 +162,7 @@ export function StaffNotificationsScreen() {
           />
         ) : undefined,
       )}
-      <ScrollView
+      <FootScrollView
         contentContainerStyle={bodyScroll.content}
         refreshControl={refreshControl}
         style={bodyScroll.scroll}
@@ -188,7 +189,7 @@ export function StaffNotificationsScreen() {
             }
           />
         )}
-      </ScrollView>
+      </FootScrollView>
       {removal.toast}
     </Screen>
   );

@@ -42,9 +42,9 @@ import {
   rescheduleBookingCommand,
   rethrowAsProblem,
   sessionAvailability,
-  classesLeftThisWeekQuery,
   type CancellationCommandHandler,
   type ClassHistoryHandler,
+  parseClassHistoryQuery,
   type CommandHandler,
   type RescheduleCommandHandler,
 } from './booking-controller-support';
@@ -64,11 +64,6 @@ export class BookingController {
     private readonly joinWaitlistHandler: CommandHandler,
     @Inject(sessionAvailability)
     private readonly listAvailability: SessionAvailabilityHandler,
-    @Inject(classesLeftThisWeekQuery)
-    private readonly classesLeft: (
-      clientId: string,
-      at: Date,
-    ) => Promise<number | null>,
     @Inject(authenticatedPrincipalResolver)
     private readonly principalResolver: PrincipalResolver,
   ) {}
@@ -105,20 +100,12 @@ export class BookingController {
     if (principal.identity.kind !== 'client') {
       return this.listAvailability(parsed);
     }
-    const sessions = await this.listAvailability({
+    return this.listAvailability({
       branchId: parsed.branchId,
       from: parsed.from,
       until: parsed.until,
       limit: parsed.limit,
     });
-    const left = await this.classesLeft(
-      principal.identity.clientId,
-      new Date(parsed.from),
-    );
-    return sessions.map((session) => ({
-      ...session,
-      classesLeftThisWeek: left,
-    }));
   }
 
   @Post(':sessionId/bookings')
@@ -303,13 +290,23 @@ export class ClassHistoryController {
 
   @Get('history')
   @ApiOperation({ operationId: 'listClassHistory' })
+  @ApiQuery({
+    name: 'includeAbsences',
+    required: false,
+    type: Boolean,
+    description:
+      'Item 11: also the classes she did not attend (outcome absent); older apps leave it out and get attended classes only',
+  })
   @ApiOkResponse({ type: ClassHistoryEntryDto, isArray: true })
   async list(
     @Headers('authorization') authorization: string | undefined,
+    @Query() query: unknown = {},
   ): Promise<ClassHistoryEntryDto[]> {
     const principal = await this.authenticate(authorization);
+    const parsed = parseClassHistoryQuery(query);
+    if (parsed === null) throw invalidRequest('Invalid class history query');
     try {
-      return await this.listClassHistory(principal);
+      return await this.listClassHistory(principal, parsed);
     } catch (error) {
       return rethrowAsProblem(error);
     }

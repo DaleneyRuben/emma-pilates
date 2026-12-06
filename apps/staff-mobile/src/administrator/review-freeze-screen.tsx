@@ -15,7 +15,7 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { bodyScroll } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
@@ -24,6 +24,7 @@ import { useIsTablet } from "../ui/use-is-tablet";
 import { freezeDecision } from "./freeze-format";
 import { FreezeReviewCard } from "./freeze-review-card";
 import { RefuseFreezeStep } from "./refuse-freeze-step";
+import { FootColumn, FootColumnScrollView } from "../ui/foot-column";
 
 type ReviewNavigation = { goBack: () => void };
 
@@ -118,7 +119,7 @@ export function ReviewFreezeScreen({ route }: { route: { params: { freezeId: str
   if (refusing && requested && notice?.tone !== "success") {
     return (
       <Screen style={styles.screen}>
-        <View style={[styles.column, tablet && styles.tablet]}>
+        <FootColumn style={[styles.column, tablet && styles.tablet]}>
           <RefuseFreezeStep
             busy={pending === "refused"}
             error={error}
@@ -133,7 +134,7 @@ export function ReviewFreezeScreen({ route }: { route: { params: { freezeId: str
             onBack={back}
             onRefuse={(refusalReason) => void decide("refused", refusalReason)}
           />
-        </View>
+        </FootColumn>
       </Screen>
     );
   }
@@ -141,9 +142,9 @@ export function ReviewFreezeScreen({ route }: { route: { params: { freezeId: str
   const deciding = requested && notice?.tone !== "success";
   return (
     <Screen style={styles.screen}>
-      <View style={[styles.column, tablet && styles.tablet]}>
+      <FootColumn style={[styles.column, tablet && styles.tablet]}>
         {header}
-        <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+        <FootColumnScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
           <FreezeReviewCard fetcher={fetcher} freeze={freeze} />
           {error}
           {decision === undefined ? null : (
@@ -170,8 +171,8 @@ export function ReviewFreezeScreen({ route }: { route: { params: { freezeId: str
               />
             </View>
           ) : null}
-        </ScrollView>
-      </View>
+        </FootColumnScrollView>
+      </FootColumn>
       {toast}
     </Screen>
   );

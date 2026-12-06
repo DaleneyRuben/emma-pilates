@@ -40,7 +40,12 @@ model Plan {
   // durationMonths from durationDays for old builds.
   durationMonths Int?           @map("duration_months") @db.SmallInt
   durationDays   Int            @map("duration_days") @db.SmallInt
+  // Deprecated (booking ADR-0016): the Weekly Cap is gone; nothing reads it.
   weeklyClassCap Int?           @map("weekly_class_cap") @db.SmallInt
+  // Booking ADR-0016: advice the apps show, never enforced (1 to 7).
+  recommendedWeeklyClasses Int? @map("recommended_weekly_classes") @db.SmallInt
+  // A short label on its card in «Elige tu plan» (1 to 20 characters).
+  badge          String?
   classAllowance Int            @map("class_allowance")
   priceCentavos  Int            @map("price_centavos")
   displayOrder   Int            @map("display_order")

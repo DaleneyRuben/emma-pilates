@@ -1,6 +1,5 @@
 import {
   getListSessionAvailabilityQueryKey,
-  useGetCurrentClientSubscription,
   useListBranches,
   useListClassTypes,
   useListSessionAvailability,
@@ -21,7 +20,6 @@ import { useMemo, useState } from "react";
 
 import { useClientFetcher } from "../client-fetcher";
 import { bookedDays } from "./booked-days";
-import { weekOf } from "./browse-week-notice";
 import { isFrozen, useApprovedFreeze } from "./frozen-day";
 
 export const allClassTypes = "all";
@@ -87,34 +85,12 @@ export function useBrowseSessions() {
     sessions.isError ||
     (sessions.data !== undefined && sessions.data.status !== 200);
   const loading = branches.isPending || (branchId !== undefined && sessions.isPending);
-  // Every Session of one day falls in the same week, so the first says it.
-  // A day without classes, or still loading, keeps its week's last count so
-  // the strip does not jump (review of FIX-082).
-  const counted =
-    sessions.data?.status === 200 ? sessions.data.data[0]?.classesLeftThisWeek : undefined;
-  const [lastCount, setLastCount] = useState<{ week: string; left: number | null } | null>(null);
-  const week = weekOf(selectedDate);
-  if (counted !== undefined && (lastCount?.week !== week || lastCount.left !== counted)) {
-    setLastCount({ week, left: counted });
-  }
-  const weekCount =
-    counted !== undefined ? counted : lastCount?.week === week ? lastCount.left : undefined;
-  // Test session (C04r): an extra class still books once the week is used,
-  // so the used week says nothing, as the class detail does.
-  const subscription = useGetCurrentClientSubscription({ fetcher });
-  const extraClasses =
-    subscription.data?.status === 200
-      ? (subscription.data.data.subscription?.extraClasses ?? 0)
-      : 0;
-  const classesLeft = weekCount === 0 && extraClasses > 0 ? null : weekCount;
-
   return {
     booked,
     branchId,
     branchList,
     choosingBranch,
     choosingDate,
-    classesLeft,
     classTypeId,
     classTypeList,
     dates,

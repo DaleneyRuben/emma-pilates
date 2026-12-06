@@ -124,7 +124,7 @@ describe("the booking toasts on a Plan bought over a Guest Pass", () => {
     const screen = await bookOnThePlanBoughtOverAGuestPass();
 
     expect(screen.getByText("Te quedan 33 clases en tu plan")).toBeOnTheScreen();
-    expect(screen.queryByText(/Usaste tu clase gratis/)).toBeNull();
+    expect(screen.queryByText(/Usaste tu pase de invitada/)).toBeNull();
   });
 
   it("gives the cancelled class back to that Plan, not the Guest Pass", async () => {

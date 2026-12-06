@@ -27,7 +27,7 @@ describe('the Cancellation Window from Studio Settings on PostgreSQL', () => {
     await context?.stop();
   });
 
-  it('refuses a cancellation 3 hours ahead once the window is 4 hours', async () => {
+  it('returns the class 3 hours ahead under 2 h 30 and deducts it under 4 hours', async () => {
     const startsAt = new Date(bookingClock.getTime() + 3 * 60 * 60 * 1_000);
     const first = await createFixture(prisma, { now: bookingClock, startsAt });
     const second = await createFixture(prisma, { now: bookingClock, startsAt });
@@ -63,6 +63,47 @@ describe('the Cancellation Window from Studio Settings on PostgreSQL', () => {
 
     await expect(
       commands.cancel({ bookingId: secondBooking.id }, principalOf(second)),
-    ).rejects.toThrow('Booking is inside the Cancellation Window');
+    ).resolves.toBeUndefined();
+
+    // ADR-0016: both Bookings are cancelled, only the first gets its class back.
+    const remaining = async (fixture: typeof first) =>
+      (
+        await prisma.subscription.findUniqueOrThrow({
+          where: { id: fixture.subscriptionId },
+          select: { remainingClassAllowance: true },
+        })
+      ).remainingClassAllowance;
+    await expect(remaining(first)).resolves.toBe(2);
+    await expect(remaining(second)).resolves.toBe(1);
+    await expect(
+      prisma.booking.findUniqueOrThrow({
+        where: { id: secondBooking.id },
+        select: { state: true },
+      }),
+    ).resolves.toEqual({ state: 'CANCELLED' });
+  });
+
+  it('refuses a cancellation once the Session has started', async () => {
+    const startsAt = new Date(bookingClock.getTime() + 60 * 60 * 1_000);
+    const fixture = await createFixture(prisma, {
+      now: bookingClock,
+      startsAt,
+    });
+    const principal = {
+      accountId: fixture.accountId,
+      authenticationSessionId: randomUUID(),
+      identity: { kind: 'client' as const, clientId: fixture.clientId },
+    };
+    const booking = await new PrismaBookingCommands(
+      prisma,
+      () => bookingClock,
+    ).create({ sessionId: fixture.sessionId }, principal);
+
+    await expect(
+      new PrismaBookingCommands(prisma, () => startsAt).cancel(
+        { bookingId: booking.id },
+        principal,
+      ),
+    ).rejects.toThrow('Session has already started');
   });
 });

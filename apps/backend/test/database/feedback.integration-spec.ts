@@ -141,8 +141,7 @@ describe('Feedback (PostgreSQL)', () => {
         accountId: ids.administrator,
         type: 'feedback_received',
         title: 'Comentario nuevo',
-        message:
-          'Llegó un problema desde la app de clientas. Revísalo en la web de administración.',
+        message: 'Llegó un problema desde la app de clientas.',
         destinationType: 'feedback',
         destinationId: input.id,
       },

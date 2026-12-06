@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '../../generated/prisma/client';
+import { branchContactSelect } from '../catalog/branch-contact';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import {
   requireAdministrator,
@@ -38,7 +39,13 @@ export const createPrismaCatalogLists = (prisma: PrismaClient) => ({
       prisma.branch.findMany({
         where,
         orderBy: [{ name: 'asc' }, { id: 'asc' }],
-        select: { id: true, name: true, address: true, archivedAt: true },
+        select: {
+          id: true,
+          name: true,
+          address: true,
+          ...branchContactSelect,
+          archivedAt: true,
+        },
         ...window(input),
       }),
       prisma.branch.count({ where }),
@@ -87,7 +94,8 @@ export const createPrismaCatalogLists = (prisma: PrismaClient) => ({
           id: true,
           name: true,
           durationDays: true,
-          weeklyClassCap: true,
+          recommendedWeeklyClasses: true,
+          badge: true,
           classAllowance: true,
           priceCentavos: true,
           displayOrder: true,

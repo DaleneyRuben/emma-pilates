@@ -1,6 +1,7 @@
 import { capacityLabel } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
+  FootScrollView,
   formatTimeRange,
   IconRow,
   InlineError,
@@ -17,7 +18,7 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
@@ -89,7 +90,7 @@ export function CancelSessionScreen({
     return (
       <Screen style={styles.screen}>
         <BackBar onBack={() => navigation.goBack()} />
-        <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+        <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
           <StateScreen
             discSize={56}
             icon="check"
@@ -113,7 +114,7 @@ export function CancelSessionScreen({
           <View style={bodyScroll.end}>
             <PrimaryButton label="Volver a las clases" onPress={() => navigation.goBack()} />
           </View>
-        </ScrollView>
+        </FootScrollView>
       </Screen>
     );
   }
@@ -122,7 +123,7 @@ export function CancelSessionScreen({
   return (
     <Screen style={styles.screen}>
       {header}
-      <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+      <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
         <View style={styles.card}>
           <Text variant="titulo-bloque">{session.classTypeName}</Text>
           <Text variant="cuerpo">{`${day} · ${time}`}</Text>
@@ -181,7 +182,7 @@ export function CancelSessionScreen({
           {/* E-D14T (audit SC-14): «Volver» ends the panel too; there it closes it. */}
           <TextButton label="Volver" onPress={() => navigation.goBack()} />
         </View>
-      </ScrollView>
+      </FootScrollView>
     </Screen>
   );
 }

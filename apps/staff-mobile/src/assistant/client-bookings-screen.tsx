@@ -13,6 +13,7 @@ import {
   dayChipLabel,
   EmptyState,
   ExceptionPill,
+  FootScrollView,
   formatSessionDate,
   formatTimeRange,
   IconRow,
@@ -33,7 +34,7 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { bodyScroll } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
@@ -222,7 +223,7 @@ export function ClientBookingsScreen({
           variant="plain"
         />
       ) : (
-        <ScrollView contentContainerStyle={styles.list} style={bodyScroll.scroll}>
+        <FootScrollView contentContainerStyle={styles.list} style={bodyScroll.scroll}>
           {items.map((item) => (
             <BookingCard
               cancellationWindowMinutes={studioRules?.cancellationWindowMinutes}
@@ -233,7 +234,7 @@ export function ClientBookingsScreen({
               onReschedule={() => navigation.navigate("Reschedule", { ...context, booking: item })}
             />
           ))}
-        </ScrollView>
+        </FootScrollView>
       )}
       <ConfirmationSheet
         confirmLabel="Sí, cancelar la reserva"

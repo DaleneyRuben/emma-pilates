@@ -35,11 +35,11 @@ const caret = h('span', { style: `width:2px;height:22px;background:${C.r600};mar
 const fld = (o) => h('label', { style: 'display:flex;flex-direction:column;gap:6px', 'data-c': 'campo' }, tx('compacto-600', o.label),
   h('span', box(o), o.focus && !o.value && caret, tx('cuerpo', o.secret && o.value ? '••••••••••' : o.value || o.placeholder || '', `min-width:0;${o.focus && o.value ? '' : 'flex:1;'}${!o.value && o.placeholder ? 'font-style:italic;' : ''}`), o.focus && o.value && [caret, h('span', 'flex:1')], o.secret && h('span', { style: 'display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-right:-12px', role: 'img', 'aria-label': 'Mostrar contraseña' }, icon('eye', 20))),
   o.hint && tx('secundario', o.hint), o.error && fieldError(o.error));
-// The phone field: country prefix (opens «Elige el país»), then the digits. The error replaces the helper line, as in the code.
+// The phone field: country prefix (opens «Elige el país»), then the digits, and under them only an error (follow-up 322: no helper).
 const tel = (o = {}) => h('label', { style: 'display:flex;flex-direction:column;gap:6px', 'data-c': 'campo' }, tx('compacto-600', 'Celular'),
   h('span', box(o), h('a', { style: `display:inline-flex;align-items:center;gap:6px;min-height:44px;color:${C.r600};text-decoration:none;padding-right:10px;border-right:1px solid ${C.r200}`, href: A.pais, 'aria-label': 'País: Bolivia, +591' }, tx('destacado', '🇧🇴'), tx('cuerpo', '+591'), icon('down', 16)),
     tx('cuerpo', o.value || '8 dígitos', `flex:1;min-width:0;${o.value ? '' : 'font-style:italic;'}`)),
-  o.error ? fieldError(o.error) : tx('secundario', 'Te escribimos por WhatsApp si hace falta.'));
+  o.error && fieldError(o.error));
 // A notice inside a form. On the white sheet it rides on rosa 50; on the ground it is the kit's white strip.
 const aviso = (ic, html, o = {}) => h('div', { style: `display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:${RADIO.celda}px;background:${o.hoja ? C.r50 : C.blanco};border:1px solid ${o.danger ? C.destructivo : C.r200};color:${o.danger ? C.destructivo : C.r600}`, 'data-c': 'aviso', role: o.danger ? 'alert' : 'status' }, icon(ic, 18, 'currentColor', 'margin-top:2px'),
   h('span', 'flex:1;min-width:0;display:flex;flex-direction:column;gap:2px', o.title && tx('titulo-fila', o.title), tx('cuerpo', html, '', { raw: true }), o.more));

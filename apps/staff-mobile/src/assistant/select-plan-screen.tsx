@@ -8,6 +8,7 @@ import {
   Chevron,
   describePlanCardLabel,
   describePlanTerms,
+  FootScrollView,
   SectionTitle,
   LoadingState,
   QueryFailure,
@@ -17,7 +18,7 @@ import {
   Text,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import { backToClientFile, usePreviousRouteName } from "../ui/use-previous-route";
 import { bodyScroll, RowCard } from "../ui/card-pieces";
@@ -137,7 +138,7 @@ export function SelectPlanScreen({ route }: { route: { params: ClientContext } }
   return (
     <Screen style={styles.screen}>
       {back}
-      <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+      <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
         {banner}
         {tablet ? (
           <>
@@ -149,7 +150,7 @@ export function SelectPlanScreen({ route }: { route: { params: ClientContext } }
             {rows}
           </RowCard>
         )}
-      </ScrollView>
+      </FootScrollView>
     </Screen>
   );
 }

@@ -24,6 +24,7 @@ type CancelBookingDependencies = {
     clientId: string;
     subscriptionId: string;
     cancelledByAccountId: string;
+    returnsClass: boolean;
   }): Promise<void>;
   cancellationWindowMinutes(): Promise<number>;
   now(): Date;
@@ -59,13 +60,21 @@ export const cancelBooking = async (
 
   assertAccess(booking, dependencies.principal);
 
-  if (
-    isInsideCancellationWindow(
-      booking.session.startsAt,
-      dependencies.now(),
-      await dependencies.cancellationWindowMinutes(),
-    )
-  ) {
+  const now = dependencies.now();
+
+  if (booking.session.startsAt.getTime() <= now.getTime()) {
+    throw new Error('Session has already started');
+  }
+
+  // ADR-0016: a Client may cancel late, and the class stays spent. Staff
+  // cancelling on her behalf keep the earlier refusal: the admin web and the
+  // Staff app still say a cancelled class returns.
+  const late = isInsideCancellationWindow(
+    booking.session.startsAt,
+    now,
+    await dependencies.cancellationWindowMinutes(),
+  );
+  if (late && dependencies.principal.identity.kind !== 'client') {
     throw new Error('Booking is inside the Cancellation Window');
   }
 
@@ -74,5 +83,6 @@ export const cancelBooking = async (
     clientId: booking.clientId,
     subscriptionId: booking.subscriptionId,
     cancelledByAccountId: dependencies.principal.accountId,
+    returnsClass: !late,
   });
 };

@@ -24,7 +24,7 @@ export const screenTitles: Readonly<Record<string, string>> = {
   // The Administrator's Pagos tab opens on her «Hoy».
   Payments: "Hoy",
   PayStatement: "Liquidación",
-  PendingPayments: "Pagos pendientes",
+  PendingPayments: "Pagos",
   Profile: "Perfil",
   Salaries: "Sueldos",
   Schedule: "Horario",

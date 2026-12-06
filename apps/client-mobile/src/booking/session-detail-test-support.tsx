@@ -56,7 +56,7 @@ export const listed = (availableSeats: number) => ({
   waitlistCount: 0,
 });
 
-export const detail = (availableSeats: number, classesLeftThisWeek?: number | null) => ({
+export const detail = (availableSeats: number) => ({
   id: "session-1",
   branch,
   classType,
@@ -67,7 +67,6 @@ export const detail = (availableSeats: number, classesLeftThisWeek?: number | nu
   bookedCount: 12 - availableSeats,
   availableSeats,
   waitlistCount: 0,
-  ...(classesLeftThisWeek === undefined ? {} : { classesLeftThisWeek }),
 });
 
 export async function openDetail(

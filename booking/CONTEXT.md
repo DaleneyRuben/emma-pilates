@@ -5,7 +5,7 @@ Class scheduling, subscriptions, and nutritionist evaluations for clients, train
 ## Language
 
 **Plan**:
-A catalog definition of a purchasable offering — e.g. «8 clases» — with its price, a validity in days (30, 60, or 90), a fixed class allowance, and an optional Weekly Cap ([ADR-0005](./docs/adr/0005-validity-in-days-with-a-chosen-start-date.md)). Every Plan grants a fixed number of classes; there is no unlimited Plan. The price is the same whichever Class Type the classes are spent on. A Plan is non-transferable and non-refundable. A hidden Plan never appears in the Client or Assistant catalog; only an Administrator grants one, and only a hidden Plan may cost Bs 0 (Courtesy Access). Not something a client holds directly.
+A catalog definition of a purchasable offering — e.g. «8 clases» — with its price, a validity in days (30, 60, or 90), a fixed class allowance, optional Recommended weekly classes and an optional badge such as «Ideal para empezar» ([ADR-0005](./docs/adr/0005-validity-in-days-with-a-chosen-start-date.md), [ADR-0016](./docs/adr/0016-no-weekly-cap-and-late-cancellation-deducts.md)). Every Plan grants a fixed number of classes; there is no unlimited Plan. The price is the same whichever Class Type the classes are spent on. A Plan is non-transferable and non-refundable. A hidden Plan never appears in the Client or Assistant catalog; only an Administrator grants one, and only a hidden Plan may cost Bs 0 (Courtesy Access). Not something a client holds directly.
 _Avoid_: Membership, package (when referring to the catalog entry), monthly plan
 
 **Subscription**:
@@ -20,9 +20,9 @@ _Avoid_: Activation date, purchase date
 Buying the next Plan while the current Subscription is still effective. If the current Subscription still has classes (base or extra), the new one starts on a chosen day from the day after the current one ends through 28 days after that end, the day after by default ([ADR-0013](./docs/adr/0013-next-plan-chooses-its-start-within-four-weeks.md)). If it has none left, the new one starts on the Start Date the client chooses and the current one ends the day before. Only one future Subscription may exist.
 _Avoid_: Auto-renewal, extension
 
-**Weekly Cap**:
-The most Bookings a client may fund from a Plan's base allowance in one Monday-to-Sunday week (Bolivia time): 3 on the 16- and 24-class 60/90-day Plans of 8 classes a month, 4 on those of 12 a month, none on 30-day Plans. Extra classes do not count: past the cap, a Booking uses an extra class if one is left. It applies wherever a Booking is made — by the client, by an Assistant, or by Waitlist promotion — and a client at the cap cannot join a Waitlist that week unless an extra class is left ([ADR-0006](./docs/adr/0006-weekly-cap-and-extra-classes.md)).
-_Avoid_: Limit, quota
+**Recommended weekly classes**:
+How many classes a week a Plan suggests a client take to see results, shown in the apps as advice and never enforced. It replaced the Weekly Cap on 2026-12-05: a client books as many classes a week as her allowance allows ([ADR-0016](./docs/adr/0016-no-weekly-cap-and-late-cancellation-deducts.md)).
+_Avoid_: Weekly Cap, limit, quota
 
 **Allowance Adjustment**:
 A change of a Subscription's allowance by a number of extra classes, with a reason and its author, that never touches a Payment: Gift Class, an invitation converted (Guest Pass), a Campaign, a courtesy, or a class returned. Courtesies, class returns, and Campaigns are made only by an Administrator; Gift Classes and invitation rewards are automatic. Clients see each extra class with its origin.
@@ -69,7 +69,7 @@ A client's reserved spot in a Session, with its own status (booked / cancelled /
 _Avoid_: Reservation, registration
 
 **Waitlist**:
-The ordered queue of clients waiting for a spot in a Session that is at capacity. A client may join only before the Session enters its Cancellation Window, only with an active Subscription whose date range includes the Session, and not while at the Weekly Cap for that week unless an extra class is left. Joining consumes no allowance and does not require allowance to remain, so a client can sit on several Waitlists at once. When a spot frees, the first eligible client in the queue is promoted automatically into a real Booking — consuming one allowance unit at that moment — and notified. A client is skipped, but stays queued, if they can't take the spot: no allowance left, an expired Subscription, the Weekly Cap reached since joining, or an existing Booking that overlaps the Session's time at any Branch. Promotion stops once the Session enters its Cancellation Window, so a client is never added to a Session they can no longer cancel out of; a spot freed inside the window simply goes unfilled. Entries that remain when the Session starts close without a notification. A Waitlist belongs to a Session only — Evaluations have none, and a freed Evaluation slot just becomes bookable again.
+The ordered queue of clients waiting for a spot in a Session that is at capacity. A client may join only before the Session enters its Cancellation Window, only with an active Subscription whose date range includes the Session, with no weekly limit. Joining consumes no allowance and does not require allowance to remain, so a client can sit on several Waitlists at once. When a spot frees, the first eligible client in the queue is promoted automatically into a real Booking — consuming one allowance unit at that moment — and notified. A client is skipped, but stays queued, if they can't take the spot: no allowance left, an expired Subscription, or an existing Booking that overlaps the Session's time at any Branch. Promotion runs until the Session starts, so a spot freed by a late cancellation is offered to the queue ([ADR-0016](./docs/adr/0016-no-weekly-cap-and-late-cancellation-deducts.md)). Entries that remain when the Session starts close without a notification. A Waitlist belongs to a Session only — Evaluations have none, and a freed Evaluation slot just becomes bookable again.
 _Avoid_: Queue, standby, wait list
 
 **Attendance**:
@@ -77,11 +77,11 @@ A record, set by the assigned Trainer once a Session starts (during it or after 
 _Avoid_: Check-in
 
 **Cancellation Window**:
-The period immediately before a Session's start time — 2.5 hours, kept in Studio Settings. Inside it, a Booking can no longer be freely cancelled — Reschedule is the only option left. Outside it, a client changes plans via Cancel + a new Booking instead.
+The period immediately before a Session's start time — 2.5 hours, kept in Studio Settings. Outside it, a cancellation returns the class to the plan. Inside it, the client may still cancel, but the class is deducted, the spot frees and the Waitlist is promoted; Reschedule is the other option ([ADR-0016](./docs/adr/0016-no-weekly-cap-and-late-cancellation-deducts.md)). The apps never call a cancellation «gratis».
 _Avoid_: Grace period, cutoff, deadline
 
 **Reschedule**:
-The fallback operation available only once a Booking can no longer be freely cancelled (inside the Cancellation Window). Moves the Booking to a different same-day Session with capacity. Outside the Cancellation Window, changing a Booking is just Cancel + a new Booking.
+The fallback operation available only inside the Cancellation Window, where cancelling deducts the class. Moves the Booking to a different same-day Session with capacity. Outside the Cancellation Window, changing a Booking is just Cancel + a new Booking.
 _Avoid_: Change booking, swap
 
 **Evaluation**:
@@ -117,7 +117,7 @@ A client's 24-hour commitment to the selected Plan, its Start Date, any Founder 
 _Avoid_: Payment, cart, checkout session
 
 **Branch**:
-A physical studio location with a single studio room, so two Sessions at the same Branch never overlap in time — a Branch's schedule is one class after another. Every Branch uses Bolivia civil time rather than carrying its own time zone. Sessions, Evaluations/Availability Blocks, and staff assignments are scoped to a Branch. Plans and Subscriptions are studio-wide and not tied to a single Branch — a client's Subscription grants access at any Branch. (See [ADR-0001](./docs/adr/0001-model-branch-as-first-class-entity.md).)
+A physical studio location with a single studio room, so two Sessions at the same Branch never overlap in time — a Branch's schedule is one class after another. Every Branch uses Bolivia civil time rather than carrying its own time zone. Sessions, Evaluations/Availability Blocks, and staff assignments are scoped to a Branch. Plans and Subscriptions are studio-wide and not tied to a single Branch — a client's Subscription grants access at any Branch. A Branch may carry a Google Maps link and one or more WhatsApp numbers, each with an optional label, which the Client app shows in «El estudio». (See [ADR-0001](./docs/adr/0001-model-branch-as-first-class-entity.md).)
 _Avoid_: Location, studio (when referring to a single site), site
 
 **Client**:
@@ -131,6 +131,10 @@ _Avoid_: User, employee, personal
 **Payment**:
 A record of how a sale is settled — a Plan or a Paid Evaluation — with a method (transfer / cash / courtesy; Credit-only on historical rows), a status (pending / confirmed / rejected / voided), the Plan's list price, any Founder discount, the Money Amount the client was asked to pay, and optional Invoice Data. A transfer Payment's receipt is uploaded by the client in the app or by an Assistant at the front desk; it stays pending, granting nothing — the client sees «Pago en revisión» and cannot book with it — until an Administrator checks it against the money in the bank and confirms it, which starts the Subscription on its Start Date. If the receipt doesn't hold up, the Administrator rejects it with a short reason the client sees, and the client raises a new one. A push notification tells the Administrator one is waiting. A cash Payment is recorded by an Assistant with the money in hand and is confirmed immediately; a courtesy Payment (Bs 0, Courtesy Access) is made only by an Administrator. A Payment can be raised while the current Subscription is still effective (Early Renewal). No one but an Administrator changes a sale: voiding it, with a reason, ends its Subscription, cancels its future Bookings, keeps the Attendance already taken, returns no money, and undoes what that sale granted (the Founder place, an unused Gift Class and invite reward, the included Evaluations, and the Waitlist Entries tied to that Subscription), each reversal audited ([ADR-0012](./docs/adr/0012-sales-controls-and-invoice-data.md)).
 _Avoid_: Charge, transaction, completado (UI label for confirmed). The pending state reads «Pendiente» in the admin web, as follow-up 59 §2 settled.
+
+**Observation**:
+An Administrator's note on a confirmed Plan transfer whose money did not reach the bank, with a reason of up to 300 characters that the Client reads. The Payment stays confirmed and still counts as revenue. While the Observation is live, its Subscription is held: the end date and the days run as usual, the Client keeps and may cancel her Bookings, but she cannot book, join a Waitlist, be promoted, reschedule, or request a Freeze. She sends a new receipt for the same amount (a Regularization). Approving it ends the Observation; rejecting it keeps the hold. Voiding the sale ends it too ([ADR-0015](./docs/adr/0015-observe-a-confirmed-transfer-and-hold-its-subscription.md)). The apps call the held plan «en pausa».
+_Avoid_: Pause, Freeze, suspension (in the domain)
 
 **Invoice Data**:
 The tax identity a client wants on her invoice for a sale — NIT or CI, and a name or business name — prefilled from her last sale and optional («Sin factura»). Invoices are issued outside the system; an Administrator marks a sale «Factura emitida», which records who and when, and can undo the mark, both audited. Closing her Account erases it from her sales, which keep the mark ([ADR-0097](../docs/adr/0097-erase-personal-data-when-a-client-account-closes.md)).

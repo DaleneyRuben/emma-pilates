@@ -65,7 +65,7 @@ async function openHistory(entries: unknown[]) {
     "/api/v1/clients/current": () => jsonResponse(profile),
     "/api/v1/clients/current/subscription": () => jsonResponse(active),
     "/api/v1/bookings": () => jsonResponse([]),
-    "/api/v1/bookings/history": () => jsonResponse(entries),
+    "/api/v1/bookings/history?includeAbsences=true": () => jsonResponse(entries),
     ...staffPhotoRoute("asset-daniela"),
   });
   const screen = Object.assign(await render(<App runtime={createClientRuntime(fetcher)} />), {
@@ -174,5 +174,20 @@ describe("Client Class History", () => {
       screen.queryByTestId("empty-state-icon-clock", { includeHiddenElements: true }),
     ).toBeNull();
     expect(screen.queryByRole("button", { name: "Reservar una clase" })).toBeNull();
+  });
+
+  // Item 11 (owner, option A): her no-shows in their place, so she sees where her classes went.
+  it("lists a no-show with «No asististe» and counts it apart", async () => {
+    const missed = { ...history[1], bookingId: "booking-missed", outcome: "absent" };
+    const screen = await openHistory([history[0], missed, history[2]]);
+
+    await waitFor(() => {
+      expect(screen.getByText("No asististe")).toBeOnTheScreen();
+    });
+    expect(
+      screen.getByText("Las faltas también descuentan una clase de tu plan."),
+    ).toBeOnTheScreen();
+    expect(screen.getByText("2 clases desde agosto")).toBeOnTheScreen();
+    expect(screen.getByLabelText(/, no asististe$/)).toBeOnTheScreen();
   });
 });

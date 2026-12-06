@@ -1,10 +1,12 @@
+import type { BranchContact } from './branch-contact';
 import type { StaffGenderName } from '../../system-identity/authentication/staff-gender';
 import type { StaffPhotoRef } from '../staff/photo/staff-photo-of';
 export type PlanSummary = {
   id: string;
   name: string;
   durationDays: number;
-  weeklyClassCap: number | null;
+  recommendedWeeklyClasses: number | null;
+  badge: string | null;
   classAllowance: number;
   priceCentavos: number;
   // Present only for a founder, and only when the Plan is discounted.
@@ -82,6 +84,8 @@ export type BranchSummary = {
   address: string;
 };
 
+export type BranchDirectoryEntry = BranchSummary & BranchContact;
+
 export type ClientProfileRecord = {
   id: string;
   name: string;
@@ -136,7 +140,7 @@ export type CatalogRepository = {
   ): Promise<SubscriptionSummary | null>;
   listPublishedPromotions(onDate: Date): Promise<PromotionSummary[]>;
   findVisiblePlan(id: string): Promise<PlanSummary | null>;
-  listBranches(): Promise<BranchSummary[]>;
+  listBranches(): Promise<BranchDirectoryEntry[]>;
   listClassTypes(): Promise<ClassTypeSummary[]>;
   findClientProfile(clientId: string): Promise<ClientProfileRecord | null>;
   saveClientProfile(
@@ -148,6 +152,10 @@ export type CatalogRepository = {
     clientId: string;
     from: Date;
   }): Promise<UpcomingClientBooking[]>;
+  findClassHistory(
+    clientId: string,
+    options: { includeAbsences: boolean },
+  ): Promise<ClassHistoryEntry[]>;
   findAttendedBookings(clientId: string): Promise<ClassHistoryEntry[]>;
   findStaffProfile(staffMemberId: string): Promise<StaffProfile | null>;
 };

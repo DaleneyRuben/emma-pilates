@@ -6,7 +6,8 @@ import { rescheduleBooking } from './reschedule-booking';
 
 // BKM-004: the Cancellation Window is a Studio Setting. A Session starting in
 // 3 hours is outside today's 2 h 30 window and inside a 4-hour one, so every
-// rule that reads the window must flip when the setting does.
+// rule that reads the window must flip when the setting does. Promotion runs
+// until the Session starts whatever the window (ADR-0016).
 const now = new Date('2026-10-23T12:00:00Z');
 const startsAt = new Date('2026-10-23T15:00:00Z');
 const endsAt = new Date('2026-10-23T16:00:00Z');
@@ -32,17 +33,22 @@ const booking = {
 };
 const window = (minutes: number) => () => Promise.resolve(minutes);
 
-const cancel = (minutes: number) =>
-  cancelBooking(
+const cancel = (minutes: number) => {
+  let outcome = '';
+  return cancelBooking(
     { bookingId: booking.id },
     {
       principal: client,
       loadBooking: () => Promise.resolve(booking),
-      cancel: () => Promise.resolve(),
+      cancel: ({ returnsClass }) => {
+        outcome = returnsClass ? 'class returned' : 'class deducted';
+        return Promise.resolve();
+      },
       cancellationWindowMinutes: window(minutes),
       now: () => now,
     },
-  ).then(() => 'cancelled');
+  ).then(() => outcome);
+};
 
 const join = (minutes: number) =>
   joinWaitlist(
@@ -60,7 +66,7 @@ const join = (minutes: number) =>
     },
   ).then(() => 'joined');
 
-const promote = (minutes: number) =>
+const promote = () =>
   promoteWaitlist(
     { sessionId: session.id },
     {
@@ -74,7 +80,6 @@ const promote = (minutes: number) =>
       hasOverlappingBooking: () => Promise.resolve(false),
       createBooking: () => Promise.resolve({ id: 'promoted' }),
       closeAsPromoted: () => Promise.resolve(),
-      cancellationWindowMinutes: window(minutes),
       now: () => now,
     },
   ).then((promotions) => promotions.length);
@@ -104,23 +109,21 @@ const outcome = (work: Promise<unknown>) =>
   work.catch((error: Error) => `refused: ${error.message}`);
 
 describe('the Cancellation Window from Studio Settings', () => {
-  it('lets a Session 3 hours away be cancelled, waitlisted, and promoted under 2 h 30', async () => {
-    await expect(cancel(150)).resolves.toBe('cancelled');
+  it('returns the class, opens the Waitlist, and refuses Reschedule under 2 h 30', async () => {
+    await expect(cancel(150)).resolves.toBe('class returned');
     await expect(join(150)).resolves.toBe('joined');
-    await expect(promote(150)).resolves.toBe(1);
+    await expect(promote()).resolves.toBe(1);
     await expect(outcome(reschedule(150))).resolves.toBe(
       'refused: Booking is outside the Cancellation Window',
     );
   });
 
-  it('turns the same Session into a reschedule-only one under 4 hours', async () => {
-    await expect(outcome(cancel(240))).resolves.toBe(
-      'refused: Booking is inside the Cancellation Window',
-    );
+  it('deducts a cancelled class, closes the Waitlist, and offers Reschedule under 4 hours', async () => {
+    await expect(cancel(240)).resolves.toBe('class deducted');
     await expect(outcome(join(240))).resolves.toBe(
       'refused: Booking access is denied',
     );
-    await expect(promote(240)).resolves.toBe(0);
+    await expect(promote()).resolves.toBe(1);
     await expect(reschedule(240)).resolves.toBe('rescheduled');
   });
 });

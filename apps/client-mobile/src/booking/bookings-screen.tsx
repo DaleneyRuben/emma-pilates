@@ -14,6 +14,7 @@ import {
   BrandToast,
   ConfirmationSheet,
   illustrations,
+  isInsideCancellationWindow,
   NoticeRow,
   QueryFailure,
   Screen,
@@ -30,6 +31,7 @@ import {
   OutlinedButton,
   SectionTitle,
   ClassList,
+  FootScrollView,
   TabletColumns,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
@@ -48,18 +50,30 @@ import { nextBookedClass } from "./next-class-hero";
 import type { ConfirmedBooking } from "./session-detail-screen";
 import { formatTimeRange } from "@pilates/mobile-core";
 import { bookedSubscription, isGuestPass } from "./booked-subscription";
+import { bookingList, type BookingListParams } from "./booking-list";
 import { usedFreeClass } from "./free-class-notice";
 
 type BookingsTab = "history" | "upcoming";
 
 type BookingsNavigation = {
   navigate: {
-    (screen: "Booking" | "ClassHistory"): void;
+    (screen: "ClassHistory"): void;
+    (screen: "Booking", params: BookingListParams): void;
     (screen: "Reschedule", params: { booking: UpcomingBookingDto }): void;
     (screen: "SessionDetail", params: { sessionId: string }): void;
   };
   setParams: (params: { confirmed?: ConfirmedBooking; tab?: BookingsTab }) => void;
 };
+
+// ADR-0016: the server takes a cancel inside the window as late and keeps the
+// class spent, so the clock is read when she taps, not when the list mounted,
+// and a late one goes to the class detail's sheet (C04z2).
+function insideWindowNow(item: UpcomingBookingDto, windowMinutes: number | undefined): boolean {
+  return (
+    windowMinutes !== undefined &&
+    isInsideCancellationWindow(item.startsAt, new Date(Date.now()), windowMinutes)
+  );
+}
 
 export function BookingsScreen({
   route,
@@ -106,6 +120,11 @@ export function BookingsScreen({
       }),
     ]);
 
+  const lateNow = (item: UpcomingBookingDto) =>
+    insideWindowNow(item, studioRules?.cancellationWindowMinutes);
+  const openDetail = (item: UpcomingBookingDto) =>
+    navigation.navigate("SessionDetail", { sessionId: item.sessionId });
+
   const confirmCancel = async () => {
     if (
       cancelStarted.current ||
@@ -113,6 +132,11 @@ export function BookingsScreen({
       cancelling === null ||
       cancelling.bookingId === undefined
     ) {
+      return;
+    }
+    if (lateNow(cancelling)) {
+      setCancelling(null);
+      openDetail(cancelling);
       return;
     }
     cancelStarted.current = true;
@@ -175,8 +199,10 @@ export function BookingsScreen({
   const cardProps = (item: UpcomingBookingDto) => ({
     cancellationWindowMinutes: studioRules?.cancellationWindowMinutes,
     item,
-    onCancel: () => setCancelling(item),
+    onCancel: () => (lateNow(item) ? openDetail(item) : setCancelling(item)),
     onLeave: () => setLeaving(item),
+    // M13: a late cancellation is confirmed on the class detail (C04z2).
+    onOpen: () => navigation.navigate("SessionDetail", { sessionId: item.sessionId }),
     onReschedule: () => navigation.navigate("Reschedule", { booking: item }),
   });
 
@@ -194,25 +220,27 @@ export function BookingsScreen({
 
   // C05l2: bookings and waitlist places are rows of one list, by date.
   const later = laterInDateOrder(items, next);
+  // On a tablet the lists stand inside the columns' own scroll, which reaches the foot.
+  const ListScroll = wide ? ScrollView : FootScrollView;
   const upcomingView = upcoming.isPending ? (
     <BookingsLoading />
   ) : upcoming.isError || upcoming.data.status !== 200 ? (
     <QueryFailure label="No pudimos cargar tus reservas." onRetry={() => void upcoming.refetch()} />
   ) : items.length === 0 ? (
-    <ScrollView contentContainerStyle={styles.empty} refreshControl={refreshControl}>
+    <ListScroll contentContainerStyle={styles.empty} refreshControl={refreshControl}>
       {/* Audit (C05e): the board's side drawing, not a small icon. */}
       <StateScreen
         illustration={illustrations.side}
         note="Cuando reserves una clase, aparecerá aquí."
         primaryAction={{
           label: "Reservar una clase",
-          onPress: () => navigation.navigate("Booking"),
+          onPress: () => navigation.navigate("Booking", bookingList()),
         }}
         title="Aún no tienes reservas"
       />
-    </ScrollView>
+    </ListScroll>
   ) : (
-    <ScrollView
+    <ListScroll
       contentContainerStyle={[styles.list, wide && styles.wideList]}
       refreshControl={refreshControl}
       testID="bookings-scroll"
@@ -241,10 +269,10 @@ export function BookingsScreen({
       {/* Redesign C05 (decision 6): one more class from the end of the list. */}
       <OutlinedButton
         label="Reservar otra clase"
-        onPress={() => navigation.navigate("Booking")}
+        onPress={() => navigation.navigate("Booking", bookingList())}
         testID="bookings-book-another"
       />
-    </ScrollView>
+    </ListScroll>
   );
   return (
     <Screen style={styles.screen}>
@@ -261,7 +289,7 @@ export function BookingsScreen({
           side by side, without the selector. */}
       {wide ? (
         // Review: the two columns scroll together, so a long list stays reachable.
-        <ScrollView contentContainerStyle={styles.wideColumns} testID="bookings-columns">
+        <FootScrollView contentContainerStyle={styles.wideColumns} testID="bookings-columns">
           <TabletColumns
             left={
               <>
@@ -276,7 +304,7 @@ export function BookingsScreen({
               </>
             }
           />
-        </ScrollView>
+        </FootScrollView>
       ) : tab === "history" ? (
         <ClassHistoryTab />
       ) : (
@@ -333,8 +361,8 @@ export function BookingsScreen({
       ) : null}
       {cancelledNotice !== null && confirmed === null ? (
         <BrandToast
-          // The API accepts a cancellation only outside the window, and every
-          // accepted one gives the class back (restoreBookedClass).
+          // This sheet only cancels outside the window, where the class comes
+          // back (restoreBookedClass); a late one goes through the class detail.
           note={
             isGuestPass(freed)
               ? "Tu pase de invitada vuelve a estar disponible."

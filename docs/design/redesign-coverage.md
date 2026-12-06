@@ -71,7 +71,7 @@ Los estados de la tabla «Estados del inventario que parecen un error del códig
 
 ### Las tres propuestas que la app no tiene hoy
 
-Decididas: «1 lugar», «Llena» y el punto van en todo Reservar, en celular y tablet (decisiones 3 y 4); «Ver más» se quitó (decisión 5).
+Decididas: «1 lugar», «Llena» y el punto van en todo Reservar, en celular y tablet (decisiones 3 y 4); «Ver más» se quitó (decisión 5); el 2026-12-04 la tarjeta pasó a todo el ancho, con puntos, y abre la imagen (seguimiento 319).
 
 1. **La etiqueta «1 lugar»** (C03 y 03T). Hoy la fila dice «11 de 12» y debajo «Queda 1 lugar».
 2. **El punto bajo los días con reserva** en la tira de días de Reservar (C03 y 03T).
@@ -87,7 +87,7 @@ Gana la opción 3 (decisión 6): los tableros la siguen en todas las pantallas y
 | C02, 02T Inicio | Anillo «35 de 36» | Cifra «35» con «restantes», sin el total |
 | C02, 02T Inicio | Etiqueta «En 3 días» y enlace «Ver mi reserva» en la tarjeta | La tarjeta entera lleva a Mis reservas; muestra «5 de 8 libres» |
 | C02, C05 y tablet | Sin iniciales de otras clientas (regla 34) | La tarjeta de la próxima clase muestra hasta cinco iniciales de quienes van |
-| C02p Inicio con promociones | Tira compacta con «Promoción · 1 de 3», sin «Ver más» (decisión 5) | Carrusel de tarjetas grandes con puntos, sin contador escrito |
+| C02p Inicio con promociones | Tarjeta compacta a todo el ancho con «Promoción · 1 de 3», puntos debajo y el círculo que late; al tocarla, la imagen en pantalla completa (seguimiento 319, que reemplaza parte de la decisión 5) | Carrusel de tarjetas grandes con puntos, sin contador escrito |
 | C05, 05T Mis reservas | «Cancelas gratis hasta…» en la tarjeta de la próxima reserva | Esa frase solo sale en el detalle de la clase |
 | C05, 05T Mis reservas | «Reservar otra clase» al final de la lista | Ese botón solo existe en el estado vacío, como «Reservar una clase» |
 | C05, 05T Mis reservas | Las reservas siguientes abren su detalle con una flecha | Cada reserva trae su propio enlace «Cancelar reserva» o «Reprogramar» en la lista |

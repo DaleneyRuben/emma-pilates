@@ -1,6 +1,7 @@
 import {
   getGetCurrentClientSubscriptionQueryKey,
   useGetCurrentClientSubscription,
+  useListPlans,
 } from "@pilates/api-contracts";
 import {
   addCivilDays,
@@ -24,24 +25,27 @@ import {
   usePullToRefresh,
   useRefetchOnFocus,
   useStudioRules,
+  FootScrollView,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { guestPassCopy } from "../home/guest-pass-copy";
+import { currentPlan, planRecommendation } from "../plans/plan-catalog";
 import { formatCivilDate } from "../home/home-format";
 import { FreezeCard, freezeCardState } from "./freeze-card";
 import { freezeWindow } from "./freeze-window";
+import { PauseCard } from "./pause-card";
 import { ActionRow, ActionRows, NoticeList, type PlanNotice } from "./subscription-actions";
 import { SubscriptionLoading } from "./subscription-loading";
 import { DetailRows, SubscriptionHero } from "./subscription-parts";
 
 type SubscriptionNavigation = {
   goBack: () => void;
-  navigate: (screen: "FreezePlan" | "Plans") => void;
+  navigate: (screen: "FreezePlan" | "Plans" | "RegularizePayment") => void;
 };
 
 /**
@@ -60,6 +64,8 @@ export function SubscriptionScreen() {
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
   const studioRules = useStudioRules(fetcher);
+  // C12u: the Plan's recommendation comes from the catalog, matched by name.
+  const plans = useListPlans({ fetcher });
   const [withdrawnToast, setWithdrawnToast] = useState(false);
   // E14: the reason a withdrawal did not go through, kept after the card goes away.
   const [freezeNotice, setFreezeNotice] = useState<string | null>(null);
@@ -116,13 +122,22 @@ export function SubscriptionScreen() {
   }
 
   const expired = status === "expired";
+  // Follow-up 331: an observed payment holds the Plan (C3); a voided sale ended it (C8).
+  const pause = expired ? undefined : data.pause;
+  const voidedOn = expired ? data.voidedOn : undefined;
   // Walkthrough n.º 56 and 60: a Guest Pass is one free class, never renewed.
   const guestPass = guestPassCopy(data);
   const today = boliviaCivilDate(new Date());
   const renewalStartsOn = data.renewalStartsOn ?? addCivilDays(subscription.endsOn, 1);
+  const recommendation = planRecommendation(
+    currentPlan(data, plans.data?.status === 200 ? plans.data.data : []) ?? undefined,
+  );
   const details: [string, string][] = [
+    ...(recommendation === null ? [] : [["Recomendado", recommendation] as [string, string]]),
     ["Empezó", formatCivilDate(subscription.startsOn)],
-    [expired ? "Venció" : "Vence", formatCivilDate(subscription.endsOn)],
+    voidedOn === undefined
+      ? [expired ? "Venció" : "Vence", formatCivilDate(subscription.endsOn)]
+      : ["Anulada", formatCivilDate(voidedOn)],
   ];
   if (nextSubscription)
     details.push(["Siguiente plan", formatCivilDate(nextSubscription.startsOn)]);
@@ -145,8 +160,9 @@ export function SubscriptionScreen() {
     termEndsOn: subscription.endsOn,
     queuedPlanStartsOn: data.queuedPlanStartsOn ?? null,
   });
-  const canFreeze = !expired && data.canRequestFreeze === true;
-  const canRenew = !expired && guestPass === null && nextSubscription == null;
+  const canFreeze = !expired && pause === undefined && data.canRequestFreeze === true;
+  const canRenew =
+    !expired && pause === undefined && guestPass === null && nextSubscription == null;
   // Walkthrough finding 98: a paid next Plan already kept the discount.
   // Finding 49: say why, never «fundadora».
   const renewNote =
@@ -158,13 +174,18 @@ export function SubscriptionScreen() {
   return (
     <Screen style={styles.screen}>
       {header}
-      <ScrollView contentContainerStyle={styles.content} refreshControl={refreshControl}>
+      <FootScrollView contentContainerStyle={styles.content} refreshControl={refreshControl}>
         {/* 12T: the plan and renewing beside its details and what she can do with it. */}
         <TabletColumns
           left={
             <>
               {guestPass === null ? (
-                <SubscriptionHero status={status} subscription={subscription} />
+                <SubscriptionHero
+                  paused={pause !== undefined}
+                  status={status}
+                  subscription={subscription}
+                  voidedOn={voidedOn}
+                />
               ) : (
                 <View testID="subscription-guest-pass">
                   {/* Redesign C12g: the guest pass as the main card, the white cobra on the right. */}
@@ -177,6 +198,12 @@ export function SubscriptionScreen() {
                     title={guestPass.title}
                   />
                 </View>
+              )}
+              {pause === undefined ? null : (
+                <PauseCard
+                  onRegularize={() => navigation.navigate("RegularizePayment")}
+                  pause={pause}
+                />
               )}
               {canRenew ? (
                 // Rosa Emma C12: the button and its hint together in a white card.
@@ -245,7 +272,7 @@ export function SubscriptionScreen() {
             </>
           }
         />
-      </ScrollView>
+      </FootScrollView>
       {withdrawnToast ? (
         <BrandToast onClose={() => setWithdrawnToast(false)} title="Retiramos tu solicitud" />
       ) : null}

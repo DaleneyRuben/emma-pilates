@@ -1,3 +1,4 @@
+import { findHeldSubscription } from './held-subscription';
 import type { Prisma } from '../../generated/prisma/client';
 import { WaitlistClosureReason } from '../../generated/prisma/client';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
@@ -6,9 +7,7 @@ import {
   findApprovedFreeze,
   findCoveringSubscription,
 } from './eligible-subscription';
-import { fundBooking } from './weekly-cap-funding';
-import { readWeeklyCapPosition } from './weekly-cap-count';
-import { readCancellationWindowMinutes } from '../studio-settings/prisma-studio-settings';
+import { fundBooking } from './fund-booking';
 import { overlappingBookingWhere } from './overlapping-booking';
 
 export type WaitlistPromotionDependencies = {
@@ -67,20 +66,15 @@ export const promoteWaitlistInTransaction = (
         }),
       findApprovedFreeze: ({ clientId, onDate }) =>
         findApprovedFreeze(transaction, { clientId, onDate }),
+      findHeldSubscription: ({ clientId, onDate }) =>
+        findHeldSubscription(transaction, { clientId, onDate }),
       findEligibleSubscription: async ({ clientId, onDate }) => {
         const subscription = await findCoveringSubscription(transaction, {
           clientId,
           onDate,
           needsAllowance: true,
         });
-        if (subscription === null) return null;
-        return {
-          id: subscription.id,
-          ...(await readWeeklyCapPosition(transaction, {
-            subscriptionId: subscription.id,
-            startsAt: onDate,
-          })),
-        };
+        return subscription === null ? null : { id: subscription.id };
       },
       hasOverlappingBooking: (window) =>
         transaction.booking
@@ -90,15 +84,10 @@ export const promoteWaitlistInTransaction = (
           })
           .then((booking) => booking !== null),
       createBooking: async (input) => {
-        const session = await transaction.session.findUniqueOrThrow({
-          where: { id: input.sessionId },
-          select: { startsAt: true },
-        });
         const booking = await fundBooking(transaction, {
           subscriptionId: input.subscriptionId,
           clientId: input.clientId,
           authorAccountId: input.createdByAccountId,
-          startsAt: session.startsAt,
           now: now(),
           createBooking: () =>
             transaction.booking.create({ data: input, select: { id: true } }),
@@ -136,8 +125,6 @@ export const promoteWaitlistInTransaction = (
           });
         }
       },
-      cancellationWindowMinutes: () =>
-        readCancellationWindowMinutes(transaction),
       now,
     },
   );

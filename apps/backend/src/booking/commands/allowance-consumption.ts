@@ -3,9 +3,7 @@ export type AllowancePools = {
   extraClasses: number;
 };
 
-// BKM-008: base allowance first, then extra classes. BKM-007's weekly cap
-// calls this same function once the cap blocks the base, passing a base of
-// zero, so an extra class funds the Booking without counting toward the cap.
+// BKM-008: base allowance first, then extra classes.
 export const chooseAllowanceSource = (
   pools: AllowancePools,
 ): 'base' | 'extra' | null => {

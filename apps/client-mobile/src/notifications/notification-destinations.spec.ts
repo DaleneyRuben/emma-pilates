@@ -12,6 +12,24 @@ describe("clientNotificationDestination", () => {
     expect(clientNotificationDestination(destinationType)).toEqual(route);
   });
 
+  // Follow-up 331 (C1): an observed payment opens where she regularizes it.
+  it.each(["payment_observed", "payment_regularization_rejected"])(
+    "opens Regulariza tu pago for %s",
+    (type) => {
+      expect(clientNotificationDestination("payment", type)).toEqual([
+        "ProfileTab",
+        { screen: "RegularizePayment" },
+      ]);
+    },
+  );
+
+  it("keeps a payment's other notices on its status", () => {
+    expect(clientNotificationDestination("payment", "payment_rejected")).toEqual([
+      "ProfileTab",
+      { screen: "PaymentStatus" },
+    ]);
+  });
+
   it.each([null, "trainer_schedule", "unknown"])("opens nothing for %s", (destinationType) => {
     expect(clientNotificationDestination(destinationType)).toBeNull();
   });

@@ -16,7 +16,7 @@ import {
   type ViewStyle,
 } from "react-native";
 
-import { StatusVeil, useBandScroll } from "./screen";
+import { StatusVeil, useBandScroll, useFootScroll } from "./screen";
 
 /**
  * A form's scrolling column that moves up above the keyboard. Android draws
@@ -29,12 +29,16 @@ import { StatusVeil, useBandScroll } from "./screen";
  * keeps the caret in view, not that line, so once the keyboard is up, and
  * whenever the column shrinks while it is, the form scrolls to its end. A
  * form may turn it on only while its last field has the focus.
+ *
+ * On a tab screen a form with no `footer` runs to the screen's foot under the
+ * floating bar (`useFootScroll`); a pinned footer keeps it above.
  */
 export function FormScrollView({
   band = false,
   children,
   contentContainerStyle,
   footer,
+  footScroll = true,
   keyboardVerticalOffset,
   revealEndWithKeyboard = false,
   revealTopOn = null,
@@ -46,6 +50,8 @@ export function FormScrollView({
   band?: boolean;
   contentContainerStyle?: StyleProp<ViewStyle>;
   footer?: ReactNode;
+  /** Off for a form whose wrapper reaches the foot itself (`useFootScroll`). */
+  footScroll?: boolean;
   keyboardVerticalOffset?: number;
   revealEndWithKeyboard?: boolean;
   /**
@@ -61,6 +67,13 @@ export function FormScrollView({
   const ownScroller = useRef<ScrollView>(null);
   const scroller = scrollRef ?? ownScroller;
   const bleed = useBandScroll();
+  const reachFoot = footScroll && footer === undefined;
+  const foot = useFootScroll({
+    contentContainerStyle: band
+      ? [bleed.contentContainerStyle, contentContainerStyle]
+      : contentContainerStyle,
+    style: [{ flex: 1 }, style],
+  });
   const keyboardUp = useRef(false);
   // Rule 4 (audit row 16): once the band has scrolled, veil the status bar.
   const [scrolled, setScrolled] = useState(false);
@@ -103,12 +116,16 @@ export function FormScrollView({
     <KeyboardAvoidingView
       behavior="padding"
       keyboardVerticalOffset={keyboardVerticalOffset}
-      style={[{ flex: 1 }, style]}
+      style={reachFoot ? foot.style : [{ flex: 1 }, style]}
       testID={testID}
     >
       <ScrollView
         contentContainerStyle={
-          band ? [bleed.contentContainerStyle, contentContainerStyle] : contentContainerStyle
+          reachFoot
+            ? foot.contentContainerStyle
+            : band
+              ? [bleed.contentContainerStyle, contentContainerStyle]
+              : contentContainerStyle
         }
         keyboardShouldPersistTaps="handled"
         // A line that appears under the last field, such as «Código de
@@ -117,6 +134,7 @@ export function FormScrollView({
         onLayout={revealEndWithKeyboard ? revealEnd : undefined}
         onScroll={band ? onScroll : undefined}
         ref={scroller}
+        scrollIndicatorInsets={reachFoot ? foot.scrollIndicatorInsets : undefined}
         scrollEventThrottle={band ? 16 : undefined}
         testID={testID === undefined ? undefined : `${testID}-scroll`}
         style={band ? bleed.style : undefined}

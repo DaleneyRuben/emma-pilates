@@ -98,9 +98,10 @@ describe('Client class history', () => {
       }
     }
 
-    const history = await createCatalogRepository(prisma).findAttendedBookings(
-      lucia.id,
-    );
+    const repository = createCatalogRepository(prisma);
+    const history = await repository.findClassHistory(lucia.id, {
+      includeAbsences: false,
+    });
 
     expect(history).toHaveLength(1);
     expect(history[0]).toMatchObject({
@@ -109,6 +110,60 @@ describe('Client class history', () => {
       trainerName: 'Emma Vargas',
       branchName: 'Centro',
       startsAt: pastStarts[0],
+      outcome: 'attended',
     });
+    await expect(repository.findAttendedBookings(lucia.id)).resolves.toEqual(
+      history,
+    );
+
+    // Item 11: with the no-shows, both classes in date order, each with its outcome.
+    const withAbsences = await repository.findClassHistory(lucia.id, {
+      includeAbsences: true,
+    });
+    expect(
+      withAbsences.map((entry) => [entry.startsAt, entry.outcome]),
+    ).toEqual([
+      [pastStarts[1], 'absent'],
+      [pastStarts[0], 'attended'],
+    ]);
+  });
+
+  it('leaves out Bookings with no attendance taken', async () => {
+    const template = fixtures.sessions[0];
+    const luciaAccount = await prisma.account.findFirstOrThrow({
+      where: { email: lucia.email, deletedAt: null },
+      select: { id: true },
+    });
+    const subscription = await prisma.subscription.findFirstOrThrow({
+      where: { clientId: lucia.id, state: 'ACTIVE' },
+      select: { id: true },
+    });
+    const startsAt = new Date('2026-09-02T11:00:00.000Z');
+    const session = await prisma.session.create({
+      data: {
+        branchId: template.branchId,
+        classTypeId: template.classTypeId,
+        trainerStaffMemberId: template.trainerStaffMemberId,
+        startsAt,
+        endsAt: new Date(startsAt.getTime() + 50 * 60 * 1_000),
+        capacity: 12,
+        isException: true,
+      },
+    });
+    await prisma.booking.create({
+      data: {
+        sessionId: session.id,
+        clientId: lucia.id,
+        subscriptionId: subscription.id,
+        createdByAccountId: luciaAccount.id,
+      },
+    });
+
+    const history = await createCatalogRepository(prisma).findClassHistory(
+      lucia.id,
+      { includeAbsences: true },
+    );
+
+    expect(history.map((entry) => entry.startsAt)).not.toContainEqual(startsAt);
   });
 });

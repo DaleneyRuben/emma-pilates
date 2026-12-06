@@ -68,12 +68,14 @@ export async function executeCancelBooking(
         throw new Error('Booking is not cancellable');
       }
 
-      await restoreBookedClass(transaction, {
-        bookingId: input.bookingId,
-        subscriptionId: input.subscriptionId,
-        clientId: input.clientId,
-        now: dependencies.now(),
-      });
+      if (input.returnsClass) {
+        await restoreBookedClass(transaction, {
+          bookingId: input.bookingId,
+          subscriptionId: input.subscriptionId,
+          clientId: input.clientId,
+          now: dependencies.now(),
+        });
+      }
 
       const cancelledBooking = await transaction.booking.findUniqueOrThrow({
         where: { id: input.bookingId },

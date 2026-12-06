@@ -11,7 +11,6 @@ import request from 'supertest';
 import type { App } from 'supertest/types';
 import { BookingController } from '../src/booking/booking.controller';
 import {
-  classesLeftThisWeekQuery,
   createBookingCommand,
   joinWaitlistCommand,
   sessionAvailability,
@@ -52,7 +51,6 @@ const joinWaitlist = jest.fn<Command>();
     { provide: createBookingCommand, useValue: createBooking },
     { provide: joinWaitlistCommand, useValue: joinWaitlist },
     { provide: sessionAvailability, useValue: jest.fn() },
-    { provide: classesLeftThisWeekQuery, useValue: jest.fn() },
     { provide: APP_FILTER, useClass: ProblemDetailsFilter },
   ],
 })

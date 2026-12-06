@@ -49,7 +49,7 @@ describe("Client Session detail", () => {
     expect(facts.getByText("Instructora")).toBeOnTheScreen();
     expect(facts.getByText("Centro")).toBeOnTheScreen();
     // Walkthrough n.º 27: the limit names its day.
-    expect(facts.getByText("Cancelas gratis hasta")).toBeOnTheScreen();
+    expect(facts.getByText("Cancela y vuelve a tu plan hasta")).toBeOnTheScreen();
     expect(screen.getByText(/^75 minutos · termina /)).toBeOnTheScreen();
     expect(facts.getByText("3 lugares")).toBeOnTheScreen();
     expect(screen.getByText(classType.description)).toBeOnTheScreen();
@@ -93,7 +93,7 @@ describe("Client Session detail", () => {
     // Walkthrough n.º 19 (C05j): good news, with the day and the time.
     expect(
       screen.getByText(
-        /^Usaste tu clase gratis\. ¡Te esperamos el [a-zé]{3} \d{1,2} a las \d{2}:\d{2}!$/,
+        /^Usaste tu pase de invitada\. ¡Te esperamos el [a-zé]{3} \d{1,2} a las \d{2}:\d{2}!$/,
       ),
     ).toBeOnTheScreen();
     expect(screen.queryByText("Tu pase de invitada ya se usó.")).toBeNull();
@@ -199,29 +199,6 @@ describe("Client Session detail", () => {
     expect(screen.queryByRole("button", { name: "Unirme a la lista de espera" })).toBeNull();
   });
 
-  // E5 (redesign-coverage): a class in another week counts «esa semana».
-  it("says esa semana for a class in another week", async () => {
-    const nextWeek = new Date(Date.now() + 8 * 24 * 60 * 60 * 1_000);
-    const { screen } = await openDetail(
-      {
-        "/api/v1/sessions/session-1": () =>
-          jsonResponse({
-            ...detail(3, 2),
-            startsAt: nextWeek.toISOString(),
-            endsAt: new Date(nextWeek.getTime() + 75 * 60 * 1_000).toISOString(),
-          }),
-        "/api/v1/studio-rules": () => jsonResponse({ ...studioRules, bookingWindowDays: 14 }),
-      },
-      5,
-      3,
-      {},
-      nextWeek,
-    );
-
-    expect(await screen.findByText("Esa semana te quedan 2 clases")).toBeOnTheScreen();
-    expect(screen.queryByText("Te quedan 2 clases esta semana")).toBeNull();
-  });
-
   it("offers notifications once the Client joins the Waitlist", async () => {
     const { platform } = createMemoryPushPlatform("undetermined");
     const { screen } = await openDetail(
@@ -275,13 +252,17 @@ describe("Client Session detail", () => {
     });
   });
 
-  it("shows the classes left this week from the Session field", async () => {
+  // M17 (ADR-0016): no Weekly Cap. An older server's used week neither
+  // turns Reservar off nor shows a count.
+  it("books freely and says nothing about the week", async () => {
     const { screen } = await openDetail({
-      "/api/v1/sessions/session-1": () => jsonResponse(detail(3, 2)),
+      "/api/v1/sessions/session-1": () => jsonResponse({ ...detail(3), classesLeftThisWeek: 0 }),
     });
 
-    // At 0 the footer says the week is used instead (C04r, follow-up 294).
-    expect(screen.getByText("Te quedan 2 clases esta semana")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeEnabled();
+    expect(screen.queryByTestId("session-week-notice")).toBeNull();
+    expect(screen.queryByText(/semana/)).toBeNull();
+    expect(screen.queryByText(/Podrás reservar de nuevo/)).toBeNull();
   });
 
   it("explains a rejected Booking with the problem code", async () => {
@@ -311,19 +292,6 @@ describe("Client Session detail", () => {
 
     await waitFor(() => {
       expect(screen.getByText(message)).toBeOnTheScreen();
-    });
-  });
-
-  it("explains a weekly cap refusal from the problem code", async () => {
-    const { screen } = await openDetail({
-      "POST /api/v1/sessions/session-1/bookings": () =>
-        jsonResponse({ code: "weekly_cap_reached", status: 409, title: "Conflict" }, 409),
-    });
-
-    await fireEvent.press(screen.getByRole("button", { name: "Reservar esta clase" }));
-
-    await waitFor(() => {
-      expect(screen.getByText("Ya usaste tus clases de esta semana.")).toBeOnTheScreen();
     });
   });
 });

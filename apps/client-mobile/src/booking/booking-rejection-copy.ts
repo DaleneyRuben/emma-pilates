@@ -1,17 +1,19 @@
+import { pausedBookingLine } from "../subscription/pause-copy";
+
 // MOB-070: a business rejection is named by its stable problem code, never by
-// the human-readable detail. The weekly cap (BKM-007) answers
-// weekly_cap_reached; a Booking before the Start Date (BKM-006) answers
-// booking_before_start_date.
+// the human-readable detail. A Booking before the Start Date (BKM-006) answers
+// booking_before_start_date; a cancellation once the class started answers
+// session_already_started (ADR-0016: a late one is allowed and deducts it).
 const bookingRejections: Record<string, string> = {
-  booking_cancellation_window:
-    "Ya no se puede cancelar: falta menos que la ventana de cancelación.",
+  session_already_started: "La clase ya empezó: ya no se puede cancelar.",
   reschedule_outside_window: "Solo puedes reprogramar dentro de la ventana de cancelación.",
   reschedule_target_ineligible: "Esa clase no está disponible para reprogramar.",
   session_full: "La clase ya no tiene lugares.",
-  weekly_cap_reached: "Ya usaste tus clases de esta semana.",
   booking_before_start_date:
     "Tu plan todavía no empieza: podrás reservar desde su fecha de inicio.",
   booking_during_freeze: "Tu plan está congelado en esa fecha.",
+  // Follow-up 331 (C6): an observed payment holds the Plan.
+  subscription_paused: pausedBookingLine,
   booking_window_exceeded: "Esa clase todavía no abre para reservar.",
   guest_pass_last_place: "Un pase de invitada no puede tomar el último lugar.",
   guest_pass_already_used: "Tu pase de invitada ya se usó.",

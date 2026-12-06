@@ -4,6 +4,8 @@ import {
   deprecatedDurationMonths,
   isValidPlanValidity,
 } from '../catalog/plan-validity';
+import { branchContactInput } from '../catalog/branch-contact';
+import { BranchWhatsappNumberDto } from '../catalog/branch-contact.dto';
 
 const uuid = z.uuid();
 const civilDate = z.iso.date();
@@ -15,6 +17,16 @@ export class AdminBranchDto {
   @ApiProperty({ format: 'uuid' }) id!: string;
   @ApiProperty() name!: string;
   @ApiProperty() address!: string;
+  // Always sent; optional in the contract so the admin web before its
+  // redesign, which does not read them, keeps compiling (owner, 2026-12-05).
+  @ApiProperty({ type: String, nullable: true, required: false })
+  mapsUrl?: string | null;
+  @ApiProperty({
+    type: BranchWhatsappNumberDto,
+    isArray: true,
+    required: false,
+  })
+  whatsappNumbers?: BranchWhatsappNumberDto[];
   @ApiProperty({ type: String, format: 'date-time', nullable: true })
   archivedAt!: Date | null;
 }
@@ -22,6 +34,23 @@ export class AdminBranchDto {
 export class BranchInputDto {
   @ApiProperty({ maxLength: 80 }) name!: string;
   @ApiProperty({ maxLength: 160 }) address!: string;
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    required: false,
+    maxLength: 500,
+    example: 'https://maps.app.goo.gl/mnNDYQfm1F5TAUGy7',
+    description: 'https Google Maps link; omit to keep, empty or null clears.',
+  })
+  mapsUrl?: string | null;
+  @ApiProperty({
+    type: BranchWhatsappNumberDto,
+    isArray: true,
+    required: false,
+    maxItems: 5,
+    description: 'Replaces the list in this order; omit to keep it.',
+  })
+  whatsappNumbers?: BranchWhatsappNumberDto[];
 }
 
 export class AdminClassTypeDto {
@@ -46,7 +75,23 @@ export class AdminPlanDto {
   @ApiProperty({ format: 'uuid' }) id!: string;
   @ApiProperty() name!: string;
   @ApiProperty({ enum: [30, 60, 90] }) durationDays!: number;
-  @ApiProperty({ type: Number, enum: [3, 4], nullable: true })
+  @ApiProperty({
+    type: Number,
+    minimum: 1,
+    maximum: 7,
+    nullable: true,
+    description: 'Advice the apps show, never enforced (booking ADR-0016)',
+  })
+  recommendedWeeklyClasses!: number | null;
+  @ApiProperty({ type: String, maxLength: 20, nullable: true })
+  badge!: string | null;
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    deprecated: true,
+    description:
+      'The recommendation under its old name, for the admin web before its redesign (owner, 2026-12-05)',
+  })
   weeklyClassCap!: number | null;
   @ApiProperty({
     enum: [1, 2, 3],
@@ -66,21 +111,54 @@ export class PlanInputDto {
   @ApiProperty({ enum: [30, 60, 90] }) durationDays!: number;
   @ApiProperty({
     type: Number,
-    enum: [3, 4],
+    minimum: 1,
+    maximum: 7,
     nullable: true,
-    description: 'Only on 60- and 90-day Plans',
+    required: false,
+    description:
+      'Advice the apps show, never enforced (booking ADR-0016); omitted on an update keeps it',
   })
-  weeklyClassCap!: number | null;
+  recommendedWeeklyClasses?: number | null;
+  @ApiProperty({
+    type: String,
+    maxLength: 20,
+    nullable: true,
+    required: false,
+    description:
+      'A short label on the Plan card, such as «Ideal para empezar»; omitted on an update keeps it',
+  })
+  badge?: string | null;
+  @ApiProperty({
+    type: Number,
+    minimum: 1,
+    maximum: 7,
+    nullable: true,
+    required: false,
+    deprecated: true,
+    description:
+      'The admin web before its redesign sends its «Tope semanal» here; it sets the recommendation',
+  })
+  weeklyClassCap?: number | null;
   @ApiProperty({ minimum: 1 }) classAllowance!: number;
   @ApiProperty({ minimum: 1, description: 'BOB centavos' })
   priceCentavos!: number;
   @ApiProperty({ minimum: 0 }) displayOrder!: number;
 }
 
-export const toAdminPlanDto = <Plan extends { durationDays: number }>(
+export const toAdminPlanDto = <
+  Plan extends {
+    durationDays: number;
+    recommendedWeeklyClasses: number | null;
+  },
+>(
   plan: Plan,
-): Plan & { durationMonths: number } => ({
+): Plan & { durationMonths: number; weeklyClassCap: number | null } => ({
   ...plan,
+  // The old form validates only «Sin tope», 3 and 4.
+  weeklyClassCap:
+    plan.recommendedWeeklyClasses === 3 || plan.recommendedWeeklyClasses === 4
+      ? plan.recommendedWeeklyClasses
+      : null,
   durationMonths: deprecatedDurationMonths(plan.durationDays),
 });
 
@@ -89,7 +167,10 @@ export class PlanVisibilityDto {
 }
 
 export const parseBranchInput = (value: unknown) =>
-  z.strictObject({ name: text(80), address: text(160) }).safeParse(value);
+  z
+    .strictObject({ name: text(80), address: text(160) })
+    .extend(branchContactInput.shape)
+    .safeParse(value);
 
 export const parseClassTypeInput = (value: unknown) =>
   z
@@ -105,17 +186,49 @@ export const parseClassTypeInput = (value: unknown) =>
     }))
     .safeParse(value);
 
+const recommendation = z.int().min(1).max(7).nullable();
+
 export const parsePlanInput = (value: unknown) =>
   z
     .strictObject({
       name: text(80),
       durationDays: z.union([z.literal(30), z.literal(60), z.literal(90)]),
-      weeklyClassCap: z.union([z.literal(3), z.literal(4)]).nullable(),
+      recommendedWeeklyClasses: recommendation.optional(),
+      badge: z
+        .string()
+        .trim()
+        .max(20)
+        .nullable()
+        .transform((badge) => (badge === '' ? null : badge))
+        .optional(),
+      weeklyClassCap: recommendation.optional(),
       classAllowance: z.int().min(1).max(1000),
       priceCentavos: z.int().min(1),
       displayOrder: z.int().min(0),
     })
-    .refine(isValidPlanValidity, { path: ['weeklyClassCap'] })
+    // The admin web before its redesign names the recommendation by the old
+    // cap (owner, 2026-12-05). Its form offers only «Sin tope», 3 and 4, so
+    // its null keeps the Plan's value, as an omitted field does.
+    .transform(({ weeklyClassCap, recommendedWeeklyClasses, ...input }) => {
+      const recommended =
+        recommendedWeeklyClasses !== undefined
+          ? recommendedWeeklyClasses
+          : (weeklyClassCap ?? undefined);
+      const plan: typeof input & { recommendedWeeklyClasses?: number | null } =
+        { ...input };
+      if (recommended !== undefined)
+        plan.recommendedWeeklyClasses = recommended;
+      return plan;
+    })
+    .refine(
+      (input) =>
+        isValidPlanValidity({
+          durationDays: input.durationDays,
+          recommendedWeeklyClasses: input.recommendedWeeklyClasses ?? null,
+          badge: input.badge ?? null,
+        }),
+      { path: ['durationDays'] },
+    )
     .safeParse(value);
 
 export const parsePlanVisibility = (value: unknown) =>

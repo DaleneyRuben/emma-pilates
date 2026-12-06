@@ -2,13 +2,13 @@ import { actsForClientsAt } from '../staff-access';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { isInsideCancellationWindow } from '../studio-settings/studio-settings';
 import { bookingDuringFreezeMessage } from '../payments/freeze';
+import { assertNotHeld, type FindHeldSubscription } from './held-subscription';
 import { bookingBeforeStartMessage } from './booking-before-start';
 import { assertInsideBookingWindow } from './booking-window';
 import {
   BookingAccessDeniedError,
-  type WeeklyCapSubscription,
+  type BookableSubscription,
 } from './create-booking';
-import { assertWeeklyCapAllows } from './weekly-cap-decision';
 
 type SessionForWaitlist = {
   id: string;
@@ -25,11 +25,12 @@ type JoinWaitlistDependencies = {
   findEligibleSubscription(input: {
     clientId: string;
     onDate: Date;
-  }): Promise<WeeklyCapSubscription | null>;
+  }): Promise<BookableSubscription | null>;
   findApprovedFreeze?(input: {
     clientId: string;
     onDate: Date;
   }): Promise<{ endsOn: Date } | null>;
+  findHeldSubscription?: FindHeldSubscription;
   findNotYetStartedSubscription?(input: {
     clientId: string;
     onDate: Date;
@@ -116,6 +117,10 @@ export const joinWaitlist = async (
   if (freeze !== null) {
     throw new Error(bookingDuringFreezeMessage(freeze.endsOn));
   }
+  await assertNotHeld(dependencies.findHeldSubscription, {
+    clientId,
+    onDate: session.startsAt,
+  });
 
   if ((await dependencies.countLiveBookings(session.id)) < session.capacity) {
     throw new Error('Session has capacity');
@@ -138,8 +143,6 @@ export const joinWaitlist = async (
     }
     throw new Error('No eligible Subscription');
   }
-
-  assertWeeklyCapAllows(subscription);
 
   if (await dependencies.hasLiveBooking({ sessionId: session.id, clientId })) {
     throw new Error('Client already has a Booking');

@@ -42,17 +42,26 @@ function extraOrigin(line: string | null | undefined): string | null {
  * «Comprar un plan» is then the screen's solid block.
  */
 export function SubscriptionHero({
+  paused = false,
   status,
   subscription,
+  voidedOn,
 }: {
+  /** Follow-up 331 (C3): an observed payment holds the Plan. */
+  paused?: boolean;
   status: keyof typeof statusLabels;
   subscription: ClientSubscriptionSummaryDto;
+  /** Follow-up 331 (C8): the day its sale was voided. */
+  voidedOn?: string;
 }) {
   const expired = status === "expired";
   // Walkthrough n.º 61: live extra classes count with the Plan's own.
   const { left, breakdown } = expired ? { left: 0, breakdown: null } : planClasses(subscription);
   const origin = extraOrigin(subscription.extraClassesLine);
-  const end = `${expired ? "venció" : "vence"} el ${formatCivilDate(subscription.endsOn)}`;
+  const end =
+    voidedOn === undefined
+      ? `${expired ? "venció" : "vence"} el ${formatCivilDate(subscription.endsOn)}`
+      : `compra anulada el ${formatCivilDate(voidedOn)}`;
   const detail =
     breakdown === null
       ? end.charAt(0).toUpperCase() + end.slice(1)
@@ -68,7 +77,11 @@ export function SubscriptionHero({
           <Text style={styles.name} variant="titulo-fila">
             {name}
           </Text>
-          <StatePill tone="outline">{statusLabels[status]}</StatePill>
+          {voidedOn === undefined ? (
+            <StatePill tone="outline">{statusLabels[status]}</StatePill>
+          ) : (
+            <StatePill tone="soft">Anulada</StatePill>
+          )}
         </View>
         <View style={styles.count}>
           <PlanRing left={0} of={of} />
@@ -94,11 +107,15 @@ export function SubscriptionHero({
         <Text style={styles.name} tone="onDark" variant="titulo-seccion">
           {name}
         </Text>
-        <View style={styles.pill}>
-          <Text variant="pastilla">{statusLabels[status]}</Text>
-        </View>
+        {paused ? (
+          <StatePill tone="soft">En pausa</StatePill>
+        ) : (
+          <View style={styles.pill}>
+            <Text variant="pastilla">{statusLabels[status]}</Text>
+          </View>
+        )}
       </View>
-      <View style={[styles.count, styles.countOnHero]}>
+      <View style={[styles.count, styles.countOnHero]} testID="subscription-hero-count">
         <View style={styles.ringDisc}>
           <PlanRing left={left} of={of} />
         </View>
@@ -126,7 +143,7 @@ export function DetailRows({
   return (
     <View>
       <SectionTitle>{title}</SectionTitle>
-      <View style={styles.group}>
+      <View style={styles.group} testID={`detail-rows-${title}`}>
         {rows.map(([label, value], index) => (
           <Fragment key={label}>
             {index === 0 ? null : <View style={styles.hairline} />}
@@ -145,6 +162,10 @@ export function DetailRows({
   );
 }
 
+// C12's white plank: 118 pt wide, 22 of them past the card's right edge.
+const FIGURE_WIDTH = 118;
+const FIGURE_OVERHANG = 22;
+
 const styles = StyleSheet.create({
   between: {
     alignItems: "flex-start",
@@ -153,7 +174,9 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   count: { alignItems: "center", flexDirection: "row", gap: spacing.mdLg },
-  countOnHero: { maxWidth: 240 },
+  // Item 10 (owner): the count runs up to the white plank, not a fixed 240 pt, so a wide
+  // card or a big font scale keeps «vence el mar 26 ene» whole.
+  countOnHero: { paddingRight: FIGURE_WIDTH - FIGURE_OVERHANG - spacing.xlSm },
   countText: { flex: 1, gap: 3 },
   ended: {
     ...surfaces.card,
@@ -162,12 +185,12 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.lg,
   },
   figure: {
-    height: 118 / illustrationAspect.plank,
+    height: FIGURE_WIDTH / illustrationAspect.plank,
     opacity: 0.9,
     position: "absolute",
-    right: -22,
+    right: -FIGURE_OVERHANG,
     top: 62,
-    width: 118,
+    width: FIGURE_WIDTH,
   },
   group: { ...surfaces.card, overflow: "hidden" },
   hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.mdLg },

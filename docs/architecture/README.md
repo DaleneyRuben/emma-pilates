@@ -48,6 +48,7 @@ Accepted architecture decisions:
 - [x] Let every paid Staff Member read her own Pay Statements, Salary Payments, and receipts through Role-neutral routes keyed on the signed-in Staff Member (ADR-0111).
 - [x] Log Equipment and its faults in Back Office without introducing a Room (ADR-0106).
 - [x] Booking & Membership's launch rules: Plans by days from a chosen Start Date with Early Renewal, a Weekly Cap with separate extra classes, Minimum Bookings at 3 hours, Founder Membership, invite-a-friend instead of Credit, the Freeze, paid Evaluations, and immutable sales with Invoice Data (booking ADR-0005 to ADR-0012).
+- [x] Drop the Weekly Cap for a per-Plan recommendation, and let a late cancellation deduct the class and promote the Waitlist (booking ADR-0016, supersedes ADR-0006's cap).
 - [x] Commit authentication state and encrypted pg-boss email jobs together, then deliver asynchronously after rechecking that the link is still current.
 - [x] Limit provider attempts to ten seconds and retry eligible authentication-email failures three times with bounded backoff over about ten minutes.
 - [x] Keep public delivery status neutral while authorized staff can inspect sanitized pending-invitation status and manage hard-bounce or complaint suppression.

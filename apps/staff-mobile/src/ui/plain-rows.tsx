@@ -41,6 +41,7 @@ export function PlainRow({
   chevron = "right",
   detail,
   dot,
+  face,
   icon,
   indent = false,
   label,
@@ -55,6 +56,8 @@ export function PlainRow({
   detail?: string;
   /** The unread mark, by the chevron (E-F06); it also fills the icon's disc. */
   dot?: boolean;
+  /** Follow-up 329: a person's disc in the icon's place, as «Aprobado por Paola Mendoza». */
+  face?: ReactNode;
   /** Redesign (kit `rows` with `icon`): the row's glyph on a 36 pt rosa 100 disc. */
   icon?: GlyphName;
   indent?: boolean;
@@ -70,7 +73,8 @@ export function PlainRow({
 }) {
   const content = (
     <>
-      {icon === undefined ? null : (
+      {face}
+      {icon === undefined || face !== undefined ? null : (
         // Board E-F06 (audit E24): an unread notice's disc is filled rosa profundo.
         <View
           style={[

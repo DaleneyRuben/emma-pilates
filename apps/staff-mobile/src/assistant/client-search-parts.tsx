@@ -8,6 +8,7 @@ import {
   colors,
   ExceptionPill,
   fieldTextProps,
+  FootScrollView,
   Glyph,
   IconRowGroup,
   illustrations,
@@ -26,11 +27,12 @@ import {
 } from "@pilates/mobile-core";
 import { useEffect, useState, type ReactElement } from "react";
 import { Circle, Path } from "react-native-svg";
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, TextInput, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
 import { PersonRow } from "../ui/person-row";
 import { contactLines } from "./assistant-format";
+import { FootColumnScrollView } from "../ui/foot-column";
 
 const minimumQueryLength = 2;
 const debounceMilliseconds = 250;
@@ -170,6 +172,8 @@ export function ClientSearchField({ search }: { search: ClientSearch }) {
         onChangeText={setText}
         onFocus={() => setFocused(true)}
         placeholder="Nombre, teléfono o correo"
+        // «Buscar» closes the keyboard, so the results under it can be reached (item 4).
+        returnKeyType="search"
         style={[fieldTextProps(text, "search").style, styles.input]}
         testID="client-search-input"
         value={text}
@@ -196,14 +200,18 @@ export function ClientSearchResults({
   onOpen,
   search,
   selectedId,
+  wrapperReachesFoot = false,
 }: {
   newClientLink: ReactElement;
   onNewClient: () => void;
   onOpen: (clientId: string) => void;
   search: ClientSearch;
   selectedId?: string;
+  /** In a column that runs to the foot itself (`FootColumn`): the list only pads for the bar. */
+  wrapperReachesFoot?: boolean;
 }) {
   const fetcher = useStaffFetcher();
+  const Scroll = wrapperReachesFoot ? FootColumnScrollView : FootScrollView;
   const { refreshControl, results } = search;
   if (results.isPending) {
     return <SearchHint accessibilityLabel="Buscando clientas">Buscando…</SearchHint>;
@@ -234,7 +242,7 @@ export function ClientSearchResults({
     );
   }
   return (
-    <ScrollView
+    <Scroll
       contentContainerStyle={styles.list}
       keyboardShouldPersistTaps="handled"
       refreshControl={refreshControl}
@@ -266,7 +274,7 @@ export function ClientSearchResults({
         })}
       </IconRowGroup>
       {newClientLink}
-    </ScrollView>
+    </Scroll>
   );
 }
 

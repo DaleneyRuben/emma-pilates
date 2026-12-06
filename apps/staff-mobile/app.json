@@ -68,7 +68,7 @@
         "expo-splash-screen",
         {
           "image": "./assets/splash-logo.png",
-          "backgroundColor": "#F9E7DF",
+          "backgroundColor": "#FEF6F2",
           "resizeMode": "contain",
           "ios": {
             "imageWidth": 300
@@ -100,7 +100,16 @@
           "microphonePermission": false
         }
       ],
-      "@sentry/react-native/expo"
+      "@sentry/react-native/expo",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": false,
+          "savePhotosPermission": "Emma Staff guarda el QR de pago en tus fotos.",
+          "granularPermissions": []
+        }
+      ],
+      "expo-sharing"
     ],
     "extra": {
       "eas": {

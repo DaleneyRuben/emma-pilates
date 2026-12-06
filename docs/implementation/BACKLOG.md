@@ -1967,6 +1967,68 @@ canvas.
 | FIX-090 | P1 | Client app/staff app/mobile-core/admin web/public site/backend/docs | The 2026-11-19 audit's words, formats and direct fixes (`DECISIONES-AUDITORIA-2026-11-19.md`, report sections 5 and 6): Clientas, Clase, Instructora, Asistente and feminine forms everywhere; one shared money, date and places format in `@pilates/api-contracts` (`formatMoney`, `formatListDate`, `formatTitleDate`, `formatDateTime`, `capacityLabel`); the web 404, page clamp, filter empty messages, Ocultar confirmation, prepaid next plan on closure, no past date from an empty cell, the Coordinator's Reglas row and named «sin acceso», titles matching the menu; the client's Mis reservas tab, rejection full stop, «Clase cambiada», waitlist notice, early used-link check, one offline banner everywhere, no POP_TO_TOP warning, invoice notice wording; the staff count-first Cerrar caja, the freeze on the ficha, all-cancelled day titles, notification group labels and superseded payout QR notices | FIX-089 | in review | Branch `fix/fix-090-base-copy-fixes`, stacked on FIX-089. No migration. Test 184. |
 | FIX-091 | P1 | Admin web/public site/backend/docs | The owner's sixteen admin web screen picks (`DECISIONES-AUDITORIA-2026-11-19.md`, «Elecciones del usuario por pantalla», canvas https://claude.ai/artifact/HA4ar3jZn2eNSB9W4WAcZa, design follow-up 281): W1 Editar clase A (tabs Reservas / Editar / Serie semanal), W2 Horario B, W3 Comentarios B, W4 Pagos B, W5 Dinero B, W6 El mes B, W7 Ficha B, W8 Clientas A («Última clase», «Por vencer», «Sin reservar»), W9 search B (Clientas only), W10 Equipos A, W11 Gastos B, W12 Simulador A, W13 Clases de campaña A, W14 Editar miembro A, W15 public page B, W16 Congelamientos A + B. Additive API only: feedback counts per status, the clients directory's `lastClassOn`, `filter=expiring\|unbooked` and their counts, the expense list's `voided` filter, the freeze review's `remainingClassAllowance`. Not built (they need a migration or data the API lacks): Gastos «Detalle», a refusal reason for freezes, per-campaign Clientas/Clases, break-even in clientas | FIX-090 | in review | Branch `feature/web-redesign-picks`. No migration. Test 185. |
 
+## After the 2026-12-09 reset (owner's list, 2026-12-05)
+
+The owner validated this list on 2026-12-05. PR #442 merges and native 1.5.0
+of both apps ships the same day (2026-12-05); that is the last work before
+Wednesday 2026-12-09, when the weekly usage resets. Everything below starts
+after that. The UI strings are the owner's Spanish words.
+
+### A. Store release
+
+| ID      | Priority | Surface        | Work item                                                                                                                                                                    | Status  |
+| ------- | -------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| AFT-001 | P0       | Mobile release | Once the closed test has run its 14 days, apply for Play production access for the Client app and roll it out in stages (REL-007)                                            | blocked |
+| AFT-002 | P0       | Mobile release | Owner records the demo videos for App Review, then both apps go to App Store review (REL-015)                                                                                | blocked |
+| AFT-003 | P1       | Mobile release | Real sign-in email end to end on an Android phone and an iPhone together, on the published apps (REL-010)                                                                    | blocked |
+| AFT-004 | P1       | Production     | Total production reset once Google approves, then load the real catalog, schedule, staff and settings, open the presale, and run a final production check (REL-019, REL-018) | blocked |
+
+### B. Admin web
+
+| ID      | Priority | Surface   | Work item                                                                                                                                                                                                                                      | Status |
+| ------- | -------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| AFT-005 | P1       | Runbook   | The owner sets the four new details by hand with SQL until the web redesign exists: recommended weekly classes, plan badge, branch Maps link, WhatsApp numbers ([plan-and-branch-details.md](../runbooks/plan-and-branch-details.md), in #442) | done   |
+| AFT-006 | P2       | Admin web | Build the admin-web redesign screen by screen from `design/web/` («opción 3», boards W1–W6), with fields for the four details so the SQL is no longer needed                                                                                   | later  |
+| AFT-007 | P2       | Admin web | Until then the current web stays untouched. Its «Tope semanal» now sets the recommendation (3 or 4 sets it, «Sin tope» keeps it), as the runbook says                                                                                          | later  |
+
+### C. Staff app usability (decisions: staff-usability session, 2026-12-05)
+
+| ID      | Priority | Surface                      | Work item                                                                                                                                                                                                                                                                      | Status  |
+| ------- | -------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
+| AFT-008 | P1       | Design                       | On Wednesday the owner answers 4 detail questions, one at a time: can admin/coordinator cancel a paid evaluation; is the admin cash close blind too; where coordinator «Facturas por subir» lives with the new Inicio; do the new pay texts apply to coordinator and assistant | next    |
+| AFT-009 | P1       | Design                       | Staff canvas, phone and tablet, about 416 boards (coverage list ready); owner approval                                                                                                                                                                                         | blocked |
+| AFT-010 | P1       | Backend                      | Owner approval of the 7 migrations                                                                                                                                                                                                                                             | blocked |
+| AFT-011 | P1       | Backend/staff app/client app | Build backend and screens. Ships as OTA on 1.5.0 (only 5.2 was native, and its modules are in 1.5.0). Release the backend and the OTA the same day, because removing the nutritionist's cancel would refuse old builds                                                         | blocked |
+| AFT-012 | P1       | Mobile release               | One device pass on iPhone, iPad and Android, then the staff and client OTA                                                                                                                                                                                                     | blocked |
+| AFT-013 | P1       | Staff app                    | Payment status vocabulary (5.3) on top of #442's admin payment screens                                                                                                                                                                                                         | blocked |
+| AFT-014 | P1       | Staff app                    | Staff invoice PDF preview reuses the client's shared `PdfInvoice` viewer, with Android pinch zoom (gesture-handler and reanimated ship unused in 1.5.0)                                                                                                                        | blocked |
+| AFT-015 | P1       | Staff app                    | Save the payout QR to Photos and share it (5.2); expo-media-library and expo-sharing ship unused in 1.5.0                                                                                                                                                                      | blocked |
+
+### D. Owner decisions pending
+
+| ID      | Priority | Surface    | Work item                                                                                                                                                                                     | Status |
+| ------- | -------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| AFT-016 | P2       | Client app | Guests and clients with no plan read «Cancela y vuelve a tu plan hasta». Should they read «Puedes cancelar hasta» instead?                                                                    | ready  |
+| AFT-017 | P2       | Client app | Tester questions: a class card past the deadline does not open the late-cancel sheet by itself; «Después» rows offer only «Reprogramar»; the welcome also shows to clients who only cancelled | ready  |
+| AFT-018 | P2       | Staff app  | Caja on phones: the keyboard hides «Cerrar caja» (and half the hint under Nota on iPhone). Fix it?                                                                                            | ready  |
+
+### E. Technical follow-ups
+
+| ID      | Priority | Surface | Work item                                                                                                                            | Status |
+| ------- | -------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------ |
+| AFT-019 | P2       | Testing | Fix the Maestro flows welcome-and-studio and late-cancel (bugs the tester found)                                                     | ready  |
+| AFT-020 | P2       | Content | Check that the FAQ page matches the new rules: never «gratis», 10 min tolerance, socks mandatory                                     | ready  |
+| AFT-021 | P3       | Docs    | Tidy this backlog: several November rows (FIX-053, 054, 055, 057, 059…) still say «in progress» although they have shipped           | ready  |
+| AFT-022 | P2       | Design  | Delete every design canvas and artifact together, with the owner present (the owner's rule: nothing is deleted before the PR merges) | ready  |
+
+### F. Later (already decided)
+
+| ID      | Priority | Surface    | Work item                                                             | Status   |
+| ------- | -------- | ---------- | --------------------------------------------------------------------- | -------- |
+| AFT-023 | P3       | Client app | A guest pass only for clients with an active paid plan (item #22)     | later    |
+| AFT-024 | P3       | Client app | «Novedades»                                                           | deferred |
+| AFT-025 | P3       | Client app | Catering benefit card in Mi plan (BKM-016), waiting on its definition | blocked  |
+
 ## Deferred
 
 Nothing is deferred today. FUT-001, the only row this table ever held, moved to the mobile-first queue on 2026-10-22 when the user chose to build it.

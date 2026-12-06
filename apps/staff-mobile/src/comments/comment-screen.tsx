@@ -9,7 +9,6 @@ import {
 import {
   colors,
   FormField,
-  FormScrollView,
   InlineError,
   LoadingState,
   PersonAvatar,
@@ -30,6 +29,7 @@ import { StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
 import { bodyScroll } from "../ui/card-pieces";
+import { ClippedFormScrollView } from "../ui/foot-column";
 import { appLine, commentSentAt, senderLine, typeWords } from "./comment-words";
 import { usePreviousScreenLabel } from "../ui/previous-screen-label";
 
@@ -79,37 +79,35 @@ function Triage({ children, comment }: { children: ReactNode; comment: AdminFeed
   );
 
   return (
-    <View style={bodyScroll.clip}>
-      <FormScrollView contentContainerStyle={bodyScroll.content}>
-        {children}
-        <View style={styles.card}>
-          <Text variant="etiqueta">Estado</Text>
-          <SegmentedTabs
-            onSelect={(next) => {
-              setSaved(false);
-              setStatus(next);
-            }}
-            options={statuses}
-            selected={status}
-          />
-          <FormField
-            hint="Nota interna: la clienta o el equipo no la ven."
-            label="Qué cambiamos"
-            maxLength={500}
-            multiline
-            onChangeText={(text) => {
-              setSaved(false);
-              setNote(text);
-            }}
-            placeholder="Ej.: Arreglamos la lista de reservas en la versión 1.0.2."
-            value={note}
-          />
-          {failed ? <InlineError>No pudimos guardar. Inténtalo de nuevo.</InlineError> : null}
-          {saved ? <Text variant="secundario">Guardado.</Text> : null}
-        </View>
-        {footer}
-      </FormScrollView>
-    </View>
+    <ClippedFormScrollView>
+      {children}
+      <View style={styles.card}>
+        <Text variant="etiqueta">Estado</Text>
+        <SegmentedTabs
+          onSelect={(next) => {
+            setSaved(false);
+            setStatus(next);
+          }}
+          options={statuses}
+          selected={status}
+        />
+        <FormField
+          hint="Nota interna: la clienta o el equipo no la ven."
+          label="Qué cambiamos"
+          maxLength={500}
+          multiline
+          onChangeText={(text) => {
+            setSaved(false);
+            setNote(text);
+          }}
+          placeholder="Ej.: Arreglamos la lista de reservas en la versión 1.0.2."
+          value={note}
+        />
+        {failed ? <InlineError>No pudimos guardar. Inténtalo de nuevo.</InlineError> : null}
+        {saved ? <Text variant="secundario">Guardado.</Text> : null}
+      </View>
+      {footer}
+    </ClippedFormScrollView>
   );
 }
 

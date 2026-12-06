@@ -1,8 +1,8 @@
-import { FormScrollView, spacing } from "@pilates/mobile-core";
+import { spacing } from "@pilates/mobile-core";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { bodyScroll } from "../ui/card-pieces";
+import { ClippedFormScrollView } from "../ui/foot-column";
 
 /**
  * Cerrar caja's body under its fixed band (E-S04 to E-S08): the cards scroll
@@ -19,16 +19,14 @@ export function CashCloseFrame({
   root?: boolean;
 }) {
   return (
-    <View style={bodyScroll.clip}>
-      <FormScrollView contentContainerStyle={bodyScroll.content}>
-        {children}
-        {footer === undefined ? null : (
-          <View style={styles.end} testID="cash-close-actions">
-            {footer}
-          </View>
-        )}
-      </FormScrollView>
-    </View>
+    <ClippedFormScrollView>
+      {children}
+      {footer === undefined ? null : (
+        <View style={styles.end} testID="cash-close-actions">
+          {footer}
+        </View>
+      )}
+    </ClippedFormScrollView>
   );
 }
 

@@ -1,0 +1,143 @@
+import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
+import { Linking } from "react-native";
+import { clearMobileQueryCache } from "@pilates/mobile-core";
+
+import { openProfile, readRoutes } from "../profile/profile-test-support";
+import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
+
+jest.setTimeout(20_000);
+
+const achumani = {
+  id: "branch-achumani",
+  name: "Achumani",
+  address: "Av. García Lanza esq. calle 9, N.º 80, frente a Farmacorp",
+  mapsUrl: "https://maps.app.goo.gl/mnNDYQfm1F5TAUGy7?g_st=ic",
+  whatsappNumbers: [{ phone: "+59169041516", label: null }],
+};
+const sopocachi = {
+  id: "branch-sopocachi",
+  name: "Sopocachi",
+  address: "Calle Belisario Salinas 400",
+  mapsUrl: null,
+  whatsappNumbers: [{ phone: "+59170000002", label: "Recepción" }],
+};
+
+const openStudio = async (branches: unknown[]) => {
+  const screen = await openProfile(
+    createClientRuntime(
+      routeFetcher({ ...readRoutes, "/api/v1/branches": () => jsonResponse(branches) }),
+    ),
+  );
+  await fireEvent.press(screen.getByRole("button", { name: /^El estudio/ }));
+  await waitFor(() => expect(screen.getByText("Achumani")).toBeOnTheScreen());
+  return screen;
+};
+
+afterEach(async () => {
+  await cleanup();
+  clearMobileQueryCache();
+  jest.restoreAllMocks();
+});
+
+describe("El estudio (follow-up 332)", () => {
+  // M2: one Branch reads as the studio, with the first-class guide.
+  it("shows one Branch with its directions, WhatsApp and the first-class guide", async () => {
+    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
+    const screen = await openStudio([achumani]);
+
+    expect(screen.getByText(achumani.address)).toBeOnTheScreen();
+    expect(screen.getByText("Tu primera clase")).toBeOnTheScreen();
+    for (const tip of [
+      "Llega 5 a 10 minutos antes",
+      "Trae medias antideslizantes",
+      "Cuéntale a la instructora",
+    ]) {
+      expect(screen.getByText(tip)).toBeOnTheScreen();
+    }
+    expect(screen.queryByText("Sucursales")).toBeNull();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Cómo llegar" }));
+    expect(openURL).toHaveBeenCalledWith(achumani.mapsUrl);
+    await fireEvent.press(screen.getByRole("button", { name: "Escríbenos por WhatsApp" }));
+    expect(openURL).toHaveBeenCalledWith("https://wa.me/59169041516");
+  });
+
+  // M3: two or more Branches are a card each, under «Sucursales».
+  it("lists several Branches as cards and leaves out what a Branch lacks", async () => {
+    const screen = await openStudio([achumani, sopocachi]);
+
+    expect(screen.getByText("Sucursales")).toBeOnTheScreen();
+    expect(screen.queryByText("Tu primera clase")).toBeNull();
+    const second = within(screen.getByTestId("branch-branch-sopocachi"));
+    expect(second.queryByRole("button", { name: "Cómo llegar" })).toBeNull();
+    expect(second.getByRole("button", { name: "WhatsApp" })).toBeOnTheScreen();
+  });
+
+  // M1: every rule in one place, from «El estudio» and from the welcome.
+  it("opens Cómo funciona el estudio with the late-cancellation rule and no weekly limit", async () => {
+    const screen = await openStudio([achumani]);
+
+    await fireEvent.press(screen.getByRole("button", { name: /^Cómo funciona el estudio/ }));
+
+    await waitFor(() =>
+      expect(screen.getByText("Si cancelas después, se descuenta")).toBeOnTheScreen(),
+    );
+    expect(screen.getByText("Sin límite de clases por semana")).toBeOnTheScreen();
+    expect(screen.queryByText(/gratis/i)).toBeNull();
+    const titles = screen.getAllByRole("header").map((header) => header.props.children);
+    expect(titles).toEqual(
+      expect.arrayContaining(["Tus reservas", "Tu plan", "En el estudio", "Lo demás"]),
+    );
+  });
+});
+
+describe("the welcome (follow-up 332, M0)", () => {
+  const homeRoutes = (welcomeSeen: boolean, marked: jest.Mock) => ({
+    ...readRoutes,
+    "/api/v1/clients/current/home": () =>
+      jsonResponse({ welcomeSeen, attendedThisWeek: 0, hasBooked: false, firstClass: null }),
+    "POST /api/v1/clients/current/welcome": () => {
+      marked();
+      return new Response(null, { status: 204 });
+    },
+  });
+
+  it("greets a new Client once and records it when she starts", async () => {
+    const marked = jest.fn();
+    const screen = await openProfile(createClientRuntime(routeFetcher(homeRoutes(false, marked))));
+
+    await waitFor(() =>
+      expect(screen.getByText("Bienvenida a Emma Pilates Studio")).toBeOnTheScreen(),
+    );
+    expect(screen.getByText("Hola, Sofía")).toBeOnTheScreen();
+    expect(screen.getByText("Cancela hasta 2 h 30 antes")).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Empezar" }));
+
+    expect(screen.queryByText("Bienvenida a Emma Pilates Studio")).toBeNull();
+    await waitFor(() => expect(marked).toHaveBeenCalledTimes(1));
+  });
+
+  it("opens Cómo funciona el estudio from the welcome", async () => {
+    const marked = jest.fn();
+    const screen = await openProfile(createClientRuntime(routeFetcher(homeRoutes(false, marked))));
+    await waitFor(() =>
+      expect(screen.getByText("Bienvenida a Emma Pilates Studio")).toBeOnTheScreen(),
+    );
+
+    await fireEvent.press(screen.getByRole("button", { name: "Ver cómo funciona el estudio" }));
+
+    await waitFor(() =>
+      expect(screen.getByText("Si cancelas después, se descuenta")).toBeOnTheScreen(),
+    );
+    await waitFor(() => expect(marked).toHaveBeenCalledTimes(1));
+  });
+
+  it("stays away once seen", async () => {
+    const screen = await openProfile(
+      createClientRuntime(routeFetcher(homeRoutes(true, jest.fn()))),
+    );
+
+    expect(screen.queryByText("Bienvenida a Emma Pilates Studio")).toBeNull();
+  });
+});

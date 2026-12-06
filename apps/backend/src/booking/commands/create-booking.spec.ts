@@ -182,37 +182,7 @@ describe('createBooking', () => {
     expect(create).not.toHaveBeenCalled();
   });
 
-  it('refuses a Booking once the weekly cap is reached and no extra class is left', async () => {
-    const create = jest.fn();
-
-    await expect(
-      createBooking(
-        { sessionId: session.id },
-        {
-          principal: {
-            accountId: 'account-id',
-            authenticationSessionId: 'authentication-session-id',
-            identity: { kind: 'client', clientId: 'client-id' },
-          },
-          loadSession: jest.fn().mockResolvedValue(session),
-          countLiveBookings: jest.fn().mockResolvedValue(0),
-          findEligibleSubscription: jest.fn().mockResolvedValue({
-            id: 'subscription-id',
-            weeklyClassCap: 3,
-            baseFundedBookingsThisWeek: 3,
-            extraClasses: 0,
-          }),
-          hasOverlappingBooking: jest.fn().mockResolvedValue(false),
-          create,
-          now: () => new Date('2026-09-10T12:00:00Z'),
-        },
-      ),
-    ).rejects.toThrow('Weekly cap reached');
-
-    expect(create).not.toHaveBeenCalled();
-  });
-
-  it('books past the cap when an extra class is left', async () => {
+  it('books however many classes she took that week (booking ADR-0016)', async () => {
     const create = jest.fn().mockResolvedValue({ id: 'booking-id' });
 
     await expect(
@@ -231,12 +201,9 @@ describe('createBooking', () => {
           },
           loadSession: jest.fn().mockResolvedValue(session),
           countLiveBookings: jest.fn().mockResolvedValue(0),
-          findEligibleSubscription: jest.fn().mockResolvedValue({
-            id: 'subscription-id',
-            weeklyClassCap: 3,
-            baseFundedBookingsThisWeek: 3,
-            extraClasses: 1,
-          }),
+          findEligibleSubscription: jest
+            .fn()
+            .mockResolvedValue({ id: 'subscription-id' }),
           hasOverlappingBooking: jest.fn().mockResolvedValue(false),
           create,
           now: () => new Date('2026-09-10T12:00:00Z'),

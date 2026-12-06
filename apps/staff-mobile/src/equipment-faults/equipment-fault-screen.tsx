@@ -7,6 +7,7 @@ import {
 import {
   colors,
   ConfirmationSheet,
+  FootScrollView,
   formatStartTime,
   Glyph,
   NoticeRow,
@@ -19,7 +20,7 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
@@ -96,7 +97,7 @@ export function EquipmentFaultScreen({
         subtitle={`Falla abierta · ${branchName}`}
         title={title}
       />
-      <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+      <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
         {issue.outOfService ? (
           <View style={[styles.card, styles.warning, styles.aviso]} testID="fault-out-of-service">
             <Glyph color={colors.text} name="alert" size={20} strokeWidth={1.6} />
@@ -141,7 +142,7 @@ export function EquipmentFaultScreen({
             testID="fault-resolve"
           />
         </View>
-      </ScrollView>
+      </FootScrollView>
       <ConfirmationSheet
         busy={busy}
         confirmLabel="Sí, marcar resuelta"

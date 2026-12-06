@@ -1,5 +1,13 @@
 import { useState } from "react";
-import { FlatList, Modal, Pressable, StyleSheet, TextInput, View } from "react-native";
+import {
+  FlatList,
+  KeyboardAvoidingView,
+  Modal,
+  Pressable,
+  StyleSheet,
+  TextInput,
+  View,
+} from "react-native";
 
 import {
   frequentPhoneCountries,
@@ -52,6 +60,7 @@ export function CountryPicker({ onClose, onPick, selected, visible }: CountryPic
         {...fieldText}
         accessibilityLabel="Buscar país o código"
         autoCorrect={false}
+        returnKeyType="search"
         onChangeText={setQuery}
         placeholder="Buscar país o código"
         style={[fieldText.style, styles.searchInput]}
@@ -68,7 +77,8 @@ export function CountryPicker({ onClose, onPick, selected, visible }: CountryPic
       transparent
       visible={visible}
     >
-      <View style={styles.scrim}>
+      {/* The list ends above the keyboard, so its last rows stay reachable (item 4). */}
+      <KeyboardAvoidingView behavior="padding" style={styles.scrim}>
         <View style={styles.sheet} testID="country-sheet">
           <SheetGrabber />
           <View style={styles.header} testID="country-sheet-header">
@@ -80,7 +90,7 @@ export function CountryPicker({ onClose, onPick, selected, visible }: CountryPic
           {search}
           {listMounted ? <CountryList onPick={pick} query={query} selected={selected} /> : null}
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

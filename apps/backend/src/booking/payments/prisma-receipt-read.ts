@@ -32,13 +32,27 @@ export const createPrismaReceiptRead = (prisma: PrismaClient) => ({
           select: { receiptImageAsset: { select: assetSelect } },
         },
         receiptImageAsset: { select: assetSelect },
+        // Booking ADR-0015: a Regularization's receipt, while it waits.
+        observations: {
+          where: { endedAt: null },
+          take: 1,
+          select: {
+            regularizations: {
+              where: { state: 'pending' },
+              take: 1,
+              select: { receiptImageAsset: { select: assetSelect } },
+            },
+          },
+        },
       },
     });
     if (payment === null) {
       throw new PaymentRuleError('payment_not_found', 'Payment not found');
     }
     const receipt = receiptObject(
-      payment.receiptImageAsset ?? payment.purchaseIntent?.receiptImageAsset,
+      payment.observations[0]?.regularizations[0]?.receiptImageAsset ??
+        payment.receiptImageAsset ??
+        payment.purchaseIntent?.receiptImageAsset,
     );
     if (receipt === null) {
       throw new PaymentRuleError(

@@ -51,18 +51,17 @@ describe("Client Session detail keeping her own Booking current", () => {
     const { screen } = await openDetail({
       "/api/v1/sessions/session-1": () => jsonResponse({ ...detail(3), yourBooking: thisClass }),
       "DELETE /api/v1/bookings/booking-1": () =>
-        jsonResponse({ code: "booking_cancellation_window", detail: "closed" }, 409),
+        jsonResponse({ code: "session_already_started", detail: "started" }, 409),
     });
 
     await fireEvent.press(await screen.findByRole("button", { name: "Cancelar reserva" }));
     await fireEvent.press(await screen.findByRole("button", { name: "Sí, cancelar reserva" }));
 
     // C04p6: the refusal under the action is the 13 pt secundario line.
-    expect(
-      await screen.findByText(
-        "Ya no se puede cancelar: falta menos que la ventana de cancelación.",
-      ),
-    ).toHaveStyle({ color: "#A04640", fontSize: 13 });
+    expect(await screen.findByText("La clase ya empezó: ya no se puede cancelar.")).toHaveStyle({
+      color: "#A04640",
+      fontSize: 13,
+    });
     expect(screen.getByText("Ya reservaste esta clase")).toBeOnTheScreen();
   });
 

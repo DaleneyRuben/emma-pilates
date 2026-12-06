@@ -10,7 +10,9 @@ import { isValidPlanValidity } from '../catalog/plan-validity';
 export type PlanInput = {
   name: string;
   durationDays: number;
-  weeklyClassCap: number | null;
+  // Omitted keeps the Plan's value (none on a new Plan).
+  recommendedWeeklyClasses?: number | null;
+  badge?: string | null;
   classAllowance: number;
   priceCentavos: number;
   displayOrder: number;
@@ -20,7 +22,8 @@ export const planSelect = {
   id: true,
   name: true,
   durationDays: true,
-  weeklyClassCap: true,
+  recommendedWeeklyClasses: true,
+  badge: true,
   classAllowance: true,
   priceCentavos: true,
   displayOrder: true,
@@ -29,7 +32,11 @@ export const planSelect = {
 
 const requirePlanValues = (input: PlanInput) => {
   if (
-    !isValidPlanValidity(input) ||
+    !isValidPlanValidity({
+      durationDays: input.durationDays,
+      recommendedWeeklyClasses: input.recommendedWeeklyClasses ?? null,
+      badge: input.badge ?? null,
+    }) ||
     input.name.trim() === '' ||
     input.classAllowance < 1 ||
     input.priceCentavos < 1
@@ -77,7 +84,8 @@ export const createPrismaPlanAdministration = (
         planId,
         name,
         durationDays,
-        weeklyClassCap,
+        recommendedWeeklyClasses,
+        badge,
         classAllowance,
         priceCentavos,
         displayOrder,
@@ -93,7 +101,8 @@ export const createPrismaPlanAdministration = (
           data: {
             name,
             durationDays,
-            weeklyClassCap,
+            recommendedWeeklyClasses,
+            badge,
             classAllowance,
             priceCentavos,
             displayOrder,

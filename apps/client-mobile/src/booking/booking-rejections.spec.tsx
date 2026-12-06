@@ -3,6 +3,7 @@ import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
+import { bookingRejectionMessage } from "./booking-rejection-copy";
 import { boliviaCivilDate, civilDateRange } from "@pilates/mobile-core";
 
 const hidden = { includeHiddenElements: true };
@@ -76,11 +77,7 @@ describe("Client booking rejection messages", () => {
   });
 
   it.each([
-    [
-      "booking_cancellation_window",
-      "Ya no se puede cancelar: falta menos que la ventana de cancelación.",
-    ],
-    ["weekly_cap_reached", "Ya usaste tus clases de esta semana."],
+    ["session_already_started", "La clase ya empezó: ya no se puede cancelar."],
     [
       "booking_before_start_date",
       "Tu plan todavía no empieza: podrás reservar desde su fecha de inicio.",
@@ -139,7 +136,6 @@ describe("Client booking rejection messages", () => {
     ["reschedule_outside_window", "Solo puedes reprogramar dentro de la ventana de cancelación."],
     ["reschedule_target_ineligible", "Esa clase no está disponible para reprogramar."],
     ["session_full", "La clase ya no tiene lugares."],
-    ["weekly_cap_reached", "Ya usaste tus clases de esta semana."],
     [
       "booking_before_start_date",
       "Tu plan todavía no empieza: podrás reservar desde su fecha de inicio.",
@@ -197,5 +193,13 @@ describe("Client booking rejection messages", () => {
     expect(
       screen.queryByText("No pudimos reprogramar la reserva. Inténtalo de nuevo."),
     ).not.toBeOnTheScreen();
+  });
+});
+
+// ADR-0016: the Weekly Cap and the closed Cancellation Window are gone, so
+// their codes no longer have words of their own.
+describe("retired booking rejection codes", () => {
+  it.each(["booking_cancellation_window", "weekly_cap_reached"])("leaves %s unnamed", (code) => {
+    expect(bookingRejectionMessage(code)).toBeNull();
   });
 });

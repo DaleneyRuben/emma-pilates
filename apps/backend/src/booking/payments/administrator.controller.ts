@@ -46,7 +46,12 @@ import {
   RejectPaymentDto,
   SessionCancellationDto,
 } from './payments.dto';
-import { PaymentReviewDto, PendingPaymentDto } from './payment-review.dto';
+import {
+  DecidedPaymentPageDto,
+  parseDecidedPaymentsQuery,
+  PaymentReviewDto,
+  PendingPaymentDto,
+} from './payment-review.dto';
 import { paymentCommands, runPaymentCommand } from './payments.controller';
 import type { PaymentCommands } from './prisma-payment-commands';
 
@@ -119,6 +124,26 @@ export class AdministratorPaymentsController {
     const principal = await this.authenticate(authorization);
     return runPaymentCommand(() =>
       this.commands.listPendingPayments(principal),
+    );
+  }
+
+  // Follow-up 329 «Revisados»: declared before `:paymentId` so the word is
+  // not read as an identifier.
+  @Get('decided')
+  @ApiOperation({ operationId: 'listDecidedPayments' })
+  @ApiQuery({ name: 'cursor', required: false, type: String })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
+  @ApiOkResponse({ type: DecidedPaymentPageDto })
+  @Header('Cache-Control', 'no-store')
+  async decided(
+    @Headers('authorization') authorization: string | undefined,
+    @Query() query: unknown = {},
+  ): Promise<DecidedPaymentPageDto> {
+    const page = parseDecidedPaymentsQuery(query);
+    if (page === null) throw invalidRequest('Invalid page');
+    const principal = await this.authenticate(authorization);
+    return runPaymentCommand(() =>
+      this.commands.listDecidedPayments(principal, page),
     );
   }
 

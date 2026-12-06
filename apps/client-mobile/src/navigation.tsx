@@ -32,6 +32,7 @@ import { HomeScreen } from "./home/home-screen";
 import { ClientPushNotifications } from "./notifications/client-push-notifications";
 import { PaymentScreen } from "./payments/payment-screen";
 import { ReferralsScreen } from "./payments/referrals-screen";
+import { RegularizePaymentScreen } from "./payments/regularize-payment-screen";
 import { PaymentStatusScreen } from "./payments/payment-status-screen";
 import { PlanDetailScreen } from "./plans/plan-detail-screen";
 import { PlansScreen } from "./plans/plans-screen";
@@ -43,6 +44,9 @@ import { ClientNotificationsScreen } from "./profile/notifications-screen";
 import { ProfileScreen } from "./profile/profile-screen";
 import { FreezePlanScreen } from "./subscription/freeze-plan-screen";
 import { SubscriptionScreen } from "./subscription/subscription-screen";
+import { StudioRulesScreen } from "./studio/studio-rules-screen";
+import { StudioScreen } from "./studio/studio-screen";
+import { WelcomeGate } from "./studio/welcome-gate";
 
 const unavailableFetcher: typeof globalThis.fetch = async () => {
   throw new Error("The authenticated API fetcher is unavailable");
@@ -58,6 +62,8 @@ const taskRoutes: ReadonlySet<string> = new Set([
   "PlanDetail",
   "Payment",
   "PaymentStatus",
+  // Follow-up 331: a new receipt for an observed payment
+  "RegularizePayment",
   // Freezing the plan
   "FreezePlan",
   // Booking an evaluation
@@ -82,6 +88,8 @@ const planScreens = {
   PlanDetail: PlanDetailScreen,
   Payment: PaymentScreen,
   PaymentStatus: PaymentStatusScreen,
+  // Follow-up 331: Inicio, Mi plan, the class detail and C1 open it.
+  RegularizePayment: RegularizePaymentScreen,
   Subscription: SubscriptionScreen,
   // Finding 51: Congelar plan, a task over Mi plan (follow-up 259 A).
   FreezePlan: FreezePlanScreen,
@@ -142,6 +150,9 @@ const ProfileStack = createNativeStackNavigator({
     ChangePassword: ClientChangePasswordScreen,
     Feedback: ClientFeedbackScreen,
     CloseAccount: CloseAccountScreen,
+    // Follow-up 332: «El estudio» and «Cómo funciona el estudio» (M1–M4).
+    Studio: StudioScreen,
+    StudioRules: StudioRulesScreen,
     ...shortcutScreens,
     ...planScreens,
   },
@@ -270,7 +281,13 @@ function ClientScreens({
             >
               {({ onReady, ref }) =>
                 emailChangeToken === null ? (
-                  <AuthenticatedClientNavigation onReady={onReady} ref={ref} />
+                  <WelcomeGate
+                    onRules={() =>
+                      ref.navigate("ProfileTab", { screen: "StudioRules", initial: false })
+                    }
+                  >
+                    <AuthenticatedClientNavigation onReady={onReady} ref={ref} />
+                  </WelcomeGate>
                 ) : (
                   <SignedInEmailChangeLink
                     api={authenticationApi}

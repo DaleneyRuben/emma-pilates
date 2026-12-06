@@ -1,6 +1,5 @@
-import { isInsideCancellationWindow } from '../studio-settings/studio-settings';
-import type { WeeklyCapSubscription } from './create-booking';
-import { weeklyCapBlocks } from './weekly-cap-decision';
+import { type FindHeldSubscription } from './held-subscription';
+import type { BookableSubscription } from './create-booking';
 
 type WaitlistSession = {
   id: string;
@@ -23,11 +22,12 @@ type PromoteWaitlistDependencies = {
   findEligibleSubscription(input: {
     clientId: string;
     onDate: Date;
-  }): Promise<WeeklyCapSubscription | null>;
+  }): Promise<BookableSubscription | null>;
   findApprovedFreeze?(input: {
     clientId: string;
     onDate: Date;
   }): Promise<{ endsOn: Date } | null>;
+  findHeldSubscription?: FindHeldSubscription;
   hasOverlappingBooking(input: {
     clientId: string;
     startsAt: Date;
@@ -40,7 +40,6 @@ type PromoteWaitlistDependencies = {
     createdByAccountId: string;
   }): Promise<{ id: string }>;
   closeAsPromoted(input: { entryId: string; bookingId: string }): Promise<void>;
-  cancellationWindowMinutes(): Promise<number>;
   now(): Date;
 };
 
@@ -53,11 +52,8 @@ export const promoteWaitlist = async (
   if (
     session === null ||
     session.state !== 'scheduled' ||
-    isInsideCancellationWindow(
-      session.startsAt,
-      dependencies.now(),
-      await dependencies.cancellationWindowMinutes(),
-    )
+    // ADR-0016: a freed spot goes to the Waitlist until the Session starts.
+    session.startsAt.getTime() <= dependencies.now().getTime()
   ) {
     return [];
   }
@@ -82,7 +78,7 @@ export const promoteWaitlist = async (
       onDate: session.startsAt,
     });
 
-    if (subscription === null || weeklyCapBlocks(subscription)) {
+    if (subscription === null) {
       continue;
     }
 
@@ -93,6 +89,16 @@ export const promoteWaitlist = async (
         })
       : null;
     if (freeze !== null) {
+      continue;
+    }
+
+    const held = dependencies.findHeldSubscription
+      ? await dependencies.findHeldSubscription({
+          clientId: entry.clientId,
+          onDate: session.startsAt,
+        })
+      : null;
+    if (held !== null) {
       continue;
     }
 

@@ -9,6 +9,7 @@ import {
   bookingWindowDays,
   civilDateRange,
   fewPlacesNote,
+  FootScrollView,
   formatTimeRange,
   hasStarted,
   illustrations,
@@ -26,7 +27,7 @@ import {
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useMemo, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { backToClientFile, usePreviousRouteName } from "../ui/use-previous-route";
 import { bodyScroll, RowCard } from "../ui/card-pieces";
@@ -180,7 +181,7 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
   return (
     <Screen style={styles.screen}>
       {back}
-      <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+      <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
         {banner}
         <View style={styles.filters}>
           <BranchField
@@ -281,7 +282,7 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
             )}
           </>
         )}
-      </ScrollView>
+      </FootScrollView>
       <OtherDateSheet
         dates={later}
         onClose={() => setChoosingDate(false)}

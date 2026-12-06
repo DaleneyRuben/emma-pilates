@@ -1,17 +1,20 @@
 import { type ClassHistoryEntryDto, formatDateTime } from "@pilates/api-contracts";
 import type { ReactElement } from "react";
-import { Image, type RefreshControlProps, ScrollView, StyleSheet, View } from "react-native";
+import { Image, type RefreshControlProps, StyleSheet, View } from "react-native";
 
 import { formatSessionDate, formatStartTime } from "../time/session-format";
+import { FootScrollView } from "../ui/foot-scroll";
 import { ClassThumb } from "../ui/redesign-pieces";
 import { illustrationAspect, illustrations } from "../ui/illustrations";
 import { SectionTitle } from "../ui/section-title";
 import { TabletGrid, useWideScreen } from "../ui/tablet-layout";
 import { Text } from "../ui/text";
 import { brand, colors, spacing, surfaces } from "../ui/tokens";
+import { absentLabel, AbsentPill } from "./absent-pill";
 import {
-  classCountLabel,
   groupClassHistoryByMonth,
+  isAbsence,
+  monthCountLabel,
   summarizeClassHistory,
 } from "./class-history-groups";
 
@@ -37,19 +40,22 @@ function HistoryRow({
   // Audit CD-02 (C05d, 07T, E-R10): «mié 25 nov · 09:00», the class, «trainer · branch».
   const when = formatDateTime(entry.startsAt);
   const detail = `${entry.trainerName} · ${entry.branchName}`;
+  // Item 11: a no-show keeps its place, its disc muted and «No asististe» on the right.
+  const absent = isAbsence(entry);
   return (
     <View
-      accessibilityLabel={`${formatSessionDate(entry.startsAt)}, ${formatStartTime(entry.startsAt)}, ${entry.classTypeName}, ${detail}`}
+      accessibilityLabel={`${formatSessionDate(entry.startsAt)}, ${formatStartTime(entry.startsAt)}, ${entry.classTypeName}, ${detail}${absent ? `, ${absentLabel}` : ""}`}
       accessible
       style={[styles.row, card ? styles.card : !last && styles.ruled]}
       testID="class-history-row"
     >
-      <ClassThumb classType={entry.classTypeName} />
+      <ClassThumb classType={entry.classTypeName} muted={absent} />
       <View style={styles.body}>
         <Text variant="titulo-lista">{when}</Text>
         <Text variant="compacto-600">{entry.classTypeName}</Text>
         <Text variant="secundario">{detail}</Text>
       </View>
+      {absent ? <AbsentPill /> : null}
     </View>
   );
 }
@@ -64,7 +70,7 @@ export function ClassHistoryList({ entries, lead, refreshControl }: ClassHistory
   // two cards to a row, 12 pt apart.
   const wide = useWideScreen();
   return (
-    <ScrollView contentContainerStyle={styles.content} refreshControl={refreshControl}>
+    <FootScrollView contentContainerStyle={styles.content} refreshControl={refreshControl}>
       {/* Audit CD-04 (C05d, 07T, E-R10): the white cobra on the hero's right. */}
       <View style={[styles.summary, wide && styles.wideSummary]} testID="class-history-summary">
         <Image
@@ -82,8 +88,13 @@ export function ClassHistoryList({ entries, lead, refreshControl }: ClassHistory
           {summarizeClassHistory(entries)}
         </Text>
       </View>
+      {entries.some(isAbsence) ? (
+        <Text style={styles.absenceNote} variant="secundario">
+          Las faltas también descuentan una clase de tu plan.
+        </Text>
+      ) : null}
       {groupClassHistoryByMonth(entries).map((group) => {
-        const count = classCountLabel(group.entries.length);
+        const count = monthCountLabel(group.entries);
         if (wide) {
           return (
             <View key={group.heading} style={styles.wideGroup} testID="class-history-month">
@@ -115,12 +126,14 @@ export function ClassHistoryList({ entries, lead, refreshControl }: ClassHistory
           </View>
         );
       })}
-    </ScrollView>
+    </FootScrollView>
   );
 }
 
 // The frames' own step where the spacing scale has none: 1 inside a row.
 const styles = StyleSheet.create({
+  // Item 11 (A-etiqueta): 13 pt, centred under the hero, 8 pt in from the sides.
+  absenceNote: { paddingHorizontal: spacing.sm, textAlign: "center" },
   body: { flex: 1, gap: 1, minWidth: 0 },
   // 07T: a class card is padded 12 all round.
   card: { ...surfaces.card, flex: 1, paddingVertical: spacing.md },

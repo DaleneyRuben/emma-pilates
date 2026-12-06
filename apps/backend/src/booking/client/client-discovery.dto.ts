@@ -6,6 +6,10 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { z } from 'zod';
 import { StaffPhotoDto } from '../staff/photo/staff-photo.dto';
 import type { ClientSubscriptionStatus } from './client-subscription';
+import {
+  ClientFreezeDto,
+  ClientPauseDto,
+} from './client-subscription-state.dto';
 
 export class UpdateClientProfileDto {
   @ApiProperty({ minLength: 1 })
@@ -131,8 +135,9 @@ export class ClientSubscriptionSummaryDto {
     type: Number,
     minimum: 0,
     nullable: true,
+    deprecated: true,
     description:
-      'Classes left this week from the base allowance. Absent without a cap.',
+      'Deprecated (booking ADR-0016): there is no weekly cap, so it is always absent. Kept for older app builds.',
   })
   classesLeftThisWeek?: number | null;
 
@@ -211,20 +216,21 @@ export class ClientSubscriptionDto {
       "With no Plan ever: she registered with a Client's code that gave her no free class, because that host has no paid Plan (walkthrough n.º 22). Absent otherwise.",
   })
   inactiveInvite?: ClientInactiveInviteDto;
-}
 
-export class ClientFreezeDto {
-  @ApiProperty({ format: 'uuid' })
-  id!: string;
+  @ApiPropertyOptional({
+    type: ClientPauseDto,
+    description:
+      'Follow-up 331: an Observation holds the current Plan; she cannot book until it is regularized. Absent otherwise.',
+  })
+  pause?: ClientPauseDto;
 
-  @ApiProperty({ enum: ['requested', 'approved', 'refused', 'withdrawn'] })
-  state!: 'requested' | 'approved' | 'refused' | 'withdrawn';
-
-  @ApiProperty({ format: 'date' })
-  startsOn!: string;
-
-  @ApiProperty({ format: 'date' })
-  endsOn!: string;
+  @ApiPropertyOptional({
+    type: String,
+    format: 'date',
+    description:
+      'Follow-up 331: the expired Plan ended because its sale was voided on this date. Absent otherwise.',
+  })
+  voidedOn?: string;
 }
 
 export class PlanDto {
@@ -241,9 +247,29 @@ export class PlanDto {
     type: Number,
     enum: [3, 4],
     nullable: true,
-    description: 'Most Bookings a week from the base allowance',
+    deprecated: true,
+    description:
+      'Deprecated (booking ADR-0016): there is no weekly cap, so it is always null. Kept for older app builds.',
   })
   weeklyClassCap!: number | null;
+
+  @ApiPropertyOptional({
+    type: Number,
+    minimum: 1,
+    maximum: 7,
+    nullable: true,
+    description:
+      'Classes a week the Plan recommends, shown as advice and never enforced (booking ADR-0016)',
+  })
+  recommendedWeeklyClasses?: number | null;
+
+  @ApiPropertyOptional({
+    type: String,
+    maxLength: 20,
+    nullable: true,
+    description: 'A short label on the Plan card, such as «Ideal para empezar»',
+  })
+  badge?: string | null;
 
   @ApiProperty({
     enum: [1, 2, 3],
@@ -374,8 +400,9 @@ export class SessionDetailDto {
     type: Number,
     minimum: 0,
     nullable: true,
+    deprecated: true,
     description:
-      'Classes left this week from the base allowance. Absent without a cap.',
+      'Deprecated (booking ADR-0016): there is no weekly cap, so it is always absent. Kept for older app builds.',
   })
   classesLeftThisWeek?: number | null;
 

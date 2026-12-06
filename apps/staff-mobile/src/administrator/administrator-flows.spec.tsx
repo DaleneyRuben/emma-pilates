@@ -166,7 +166,8 @@ describe("Administrator payments and Session cancellation", () => {
     expect(screen.getByLabelText("Por confirmar · 2 · Bs 1.340 en total")).toBeOnTheScreen();
     expect(screen.getByText("Por confirmar · 2")).toBeOnTheScreen();
     // Audit E8 (decision 6): «Por revisar» over the list, «2 pagos» at its end.
-    expect(screen.getByText("Por revisar")).toBeOnTheScreen();
+    // Follow-up 329: the selector's segment and the list's title.
+    expect(screen.getAllByText("Por revisar")).toHaveLength(2);
     expect(screen.getByText("2 pagos")).toBeOnTheScreen();
     expect(screen.getByText("Bs 1.340")).toHaveStyle({
       fontFamily: "Lora_500Medium",
@@ -189,7 +190,7 @@ describe("Administrator payments and Session cancellation", () => {
     });
     expect(screen.getByText("Carla Mendoza · Paquete de 8 clases")).toBeOnTheScreen();
     // Audit E7 (rule 1): the back control names the list it opened from.
-    expect(screen.getByRole("button", { name: "Volver a Pagos pendientes" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Volver a Pagos" })).toBeOnTheScreen();
     expect(screen.getByText("Bs 560")).toBeOnTheScreen();
     expect(screen.getByText("Pendiente")).toHaveStyle({ fontFamily: "WorkSans_700Bold" });
     // v2 S12: the amount on the hero, the transfer and its time as rows.
@@ -200,11 +201,13 @@ describe("Administrator payments and Session cancellation", () => {
     await waitFor(() => {
       expect(screen.getByLabelText("Comprobante de transferencia")).toBeOnTheScreen();
     });
-    // UX-012 / S9: a portrait receipt keeps its own ratio instead of a fixed square.
-    expect(screen.getByLabelText("Comprobante de transferencia")).toHaveStyle({
-      aspectRatio: 420 / 600,
-      width: "100%",
-    });
+    // Follow-up 325: the receipt sits whole («contain») in its fixed 320 pt box,
+    // so the screen does not move when it arrives.
+    expect(screen.getByTestId("receipt-frame")).toHaveStyle({ height: 320, width: "100%" });
+    expect(screen.getByLabelText("Comprobante de transferencia")).toHaveProp(
+      "resizeMode",
+      "contain",
+    );
 
     await fireEvent.press(screen.getByRole("button", { name: "Ampliar" }));
     await waitFor(() => {

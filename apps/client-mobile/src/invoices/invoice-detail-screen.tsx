@@ -15,6 +15,7 @@ import {
   PdfInvoice,
   PrimaryButton,
   QueryFailure,
+  RemoteImageFrame,
   Screen,
   ScreenTopBar,
   spacing,
@@ -24,7 +25,7 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import { useQuery } from "@tanstack/react-query";
 import { Fragment, useState, type ReactNode } from "react";
-import { Image, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
 import { useBackLabel } from "../ui/back-label";
@@ -80,13 +81,19 @@ function Preview({ invoice, footer }: { invoice: ClientInvoiceDto; footer: React
       />
     );
   }
-  if (image.data == null) return null;
+  if (invoice.file === null) return null;
+  // Follow-up 325: the photo's box keeps its size while it loads.
   return (
-    <Image
+    <RemoteImageFrame
       accessibilityLabel="Vista previa de la factura"
-      resizeMode="contain"
-      source={{ uri: image.data.uri }}
+      failed={image.isError || image.data === null}
+      failureLabel="No pudimos mostrar la factura."
+      height={200}
+      onRetry={() => void image.refetch()}
       style={styles.photo}
+      testID="invoice-photo"
+      uri={image.data?.uri}
+      width={150}
     />
   );
 }

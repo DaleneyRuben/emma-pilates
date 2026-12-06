@@ -43,6 +43,7 @@ describe('AdministratorPaymentsController', () => {
   const resolvePrincipal = jest.fn();
   const commands = {
     listPendingPayments: jest.fn(),
+    listDecidedPayments: jest.fn(),
     readPaymentReview: jest.fn(),
     confirmTransfer: jest.fn(),
     rejectTransfer: jest.fn(),
@@ -77,6 +78,40 @@ describe('AdministratorPaymentsController', () => {
     await expect(controller.pending(bearer)).resolves.toEqual(pending);
     expect(commands.listPendingPayments).toHaveBeenCalledWith(administrator);
   });
+
+  // Follow-up 329 «Revisados».
+  it('lists the decided transfers a page at a time from a cursor', async () => {
+    const decidedPage = { items: [], nextCursor: null };
+    commands.listDecidedPayments.mockResolvedValue(decidedPage);
+    const decidedAt = '2026-12-02T14:15:00.000Z';
+    const cursor = Buffer.from(`${decidedAt}|${paymentId}`).toString(
+      'base64url',
+    );
+
+    await expect(controller.decided(bearer, {})).resolves.toEqual(decidedPage);
+    await controller.decided(bearer, { cursor, limit: '10' });
+
+    expect(commands.listDecidedPayments).toHaveBeenNthCalledWith(
+      1,
+      administrator,
+      { after: null, limit: 30 },
+    );
+    expect(commands.listDecidedPayments).toHaveBeenNthCalledWith(
+      2,
+      administrator,
+      { after: { createdAt: new Date(decidedAt), id: paymentId }, limit: 10 },
+    );
+  });
+
+  it.each([{ cursor: 'not-a-cursor' }, { limit: '0' }, { limit: '51' }])(
+    'rejects the invalid decided page %j',
+    async (query) => {
+      await expect(controller.decided(bearer, query)).rejects.toMatchObject({
+        response: { code: 'invalid_request' },
+      });
+      expect(commands.listDecidedPayments).not.toHaveBeenCalled();
+    },
+  );
 
   it('describes one Payment for review', async () => {
     commands.readPaymentReview.mockResolvedValue(review);

@@ -13,6 +13,7 @@ import { supplyMovementAuthorizationRows } from './supply-movement-authorization
 import { staffPhotoAuthorizationRows } from './staff-photo-authorization';
 import { transferQrAuthorizationRows } from './transfer-qr-authorization';
 import { walkthroughAuthorizationRows } from './walkthrough-authorization';
+import { usabilityAuthorizationRows } from './usability-authorization';
 import type { RealIds } from './authorization-matrix-support';
 
 // IDN-009 / ADR-0102 / ADR-0108: every endpoint the API serves, with an
@@ -178,6 +179,10 @@ export const authorizationMatrix: Record<string, MatrixRow> = {
   'POST /api/v1/purchase-intents': both('deny'),
   'GET /api/v1/purchase-intents/current': both('deny'),
   'POST /api/v1/purchase-intents/{purchaseIntentId}/receipt': both('deny'),
+  // Booking ADR-0015: the Client's new receipt for an observed Payment.
+  'POST /api/v1/payments/{paymentId}/regularization': both('deny', {
+    body: { imageAssetId: uuid },
+  }),
   // PAY-007: a missing body is invalid before the Role is checked.
   'POST /api/v1/purchase-intents/{purchaseIntentId}/submit': both('deny', {
     body: { invoiceData: null },
@@ -337,7 +342,8 @@ export const authorizationMatrix: Record<string, MatrixRow> = {
     body: {
       name: 'Mensual',
       durationDays: 30,
-      weeklyClassCap: null,
+      recommendedWeeklyClasses: null,
+      badge: null,
       classAllowance: 8,
       priceCentavos: 35000,
       displayOrder: 1,
@@ -347,7 +353,8 @@ export const authorizationMatrix: Record<string, MatrixRow> = {
     body: {
       name: 'Mensual',
       durationDays: 30,
-      weeklyClassCap: null,
+      recommendedWeeklyClasses: null,
+      badge: null,
       classAllowance: 8,
       priceCentavos: 35000,
       displayOrder: 1,
@@ -371,6 +378,7 @@ export const authorizationMatrix: Record<string, MatrixRow> = {
   'POST /api/v1/administrator/reports/finance/opening-budget':
     administratorOnly(),
   'GET /api/v1/administrator/payments/pending': administratorOnly(),
+  'GET /api/v1/administrator/payments/decided': administratorOnly(),
   'GET /api/v1/administrator/payments/{paymentId}': administratorOnly(),
   'GET /api/v1/administrator/payments/{paymentId}/receipt': administratorOnly(),
   'POST /api/v1/administrator/payments/{paymentId}/confirm':
@@ -380,6 +388,15 @@ export const authorizationMatrix: Record<string, MatrixRow> = {
   'POST /api/v1/administrator/payments/{paymentId}/void': administratorOnly({
     body: { reason: 'Registrado por error' },
   }),
+  // Booking ADR-0015: observing a transfer is money. A reason is required
+  // before the Role check.
+  'POST /api/v1/administrator/payments/{paymentId}/observe': administratorOnly({
+    body: { reason: 'El banco no muestra la transferencia.' },
+  }),
+  'POST /api/v1/administrator/payments/{paymentId}/regularization/approve':
+    administratorOnly(),
+  'POST /api/v1/administrator/payments/{paymentId}/regularization/reject':
+    administratorOnly({ body: { reason: 'El monto no coincide.' } }),
   'GET /api/v1/administrator/payments': administratorOnly(),
   // FIX-044: the Administrator, the Coordinator and the Assistant upload the
   // issued invoice; a missing Payment is a 404 after the Role passed.
@@ -443,6 +460,7 @@ export const authorizationMatrix: Record<string, MatrixRow> = {
   'GET /api/v1/administrator/withdrawals': both('allow'),
   ...payStatementAuthorizationRows(),
   ...studioFactsAuthorizationRows(),
+  ...usabilityAuthorizationRows(),
   'GET /api/v1/administrator/salary-payments': administratorOnly(),
   'POST /api/v1/administrator/salary-payments': administratorOnly(),
   'PUT /api/v1/administrator/salary-payments/{salaryPaymentId}':

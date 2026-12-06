@@ -40,9 +40,8 @@ export const restoreBookedClass = async (
   });
 };
 
-// A same-week reschedule keeps the class already spent. The consumption
-// moves to the replacement Booking, so the weekly cap does not see a new
-// extra class.
+// A same-week reschedule keeps the class already spent: the consumption
+// moves to the replacement Booking, so cancelling it later returns that class.
 export const moveConsumptionToBooking = async (
   transaction: Transaction,
   input: { fromBookingId: string; toBookingId: string },

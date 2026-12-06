@@ -11,7 +11,7 @@ import {
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet } from "react-native";
 
 import { BackBar } from "../ui/back-bar";
 import { bodyScroll } from "../ui/card-pieces";
@@ -27,6 +27,7 @@ import { StatementGate } from "./statement-gate";
 import { useReceiptViewer } from "./receipt-viewer";
 import { useOwnPay } from "./use-own-pay";
 import { usePreviousScreenLabel } from "../ui/previous-screen-label";
+import { FootColumn, FootColumnScrollView } from "../ui/foot-column";
 
 type StatementNavigation = {
   goBack: () => void;
@@ -70,7 +71,7 @@ export function PayStatementScreen({ route }: { route: { params: PayStatementPar
           else navigation.navigate("PayGroup", { statementId: statement.id, group });
         };
         const body = (
-          <View style={styles.body} testID="pay-statement">
+          <FootColumn style={styles.body} testID="pay-statement">
             {/* E-M06: the period is the band's title under its «Liquidación» capsule. */}
             <ScreenHeader
               eyebrow={status.kind === "open" ? "Periodo en curso" : "Liquidación"}
@@ -78,7 +79,7 @@ export function PayStatementScreen({ route }: { route: { params: PayStatementPar
               onBack={() => navigation.goBack()}
               title={heading}
             />
-            <ScrollView
+            <FootColumnScrollView
               contentContainerStyle={[
                 bodyScroll.content,
                 split && chosen === null && styles.tablet,
@@ -97,8 +98,8 @@ export function PayStatementScreen({ route }: { route: { params: PayStatementPar
               <PaymentStrip onReceipt={receipts.show} status={status} />
               {receipts.error}
               <PayGroupRows groups={groups} onOpen={open} selectedKey={split ? chosen : null} />
-            </ScrollView>
-          </View>
+            </FootColumnScrollView>
+          </FootColumn>
         );
         return (
           <Screen style={styles.screen}>

@@ -4,11 +4,15 @@
  * Emma Pilates API
  * OpenAPI spec version: 1.0.0
  */
+import type { BranchWhatsappNumberDto } from "./branchWhatsappNumberDto";
 
 export interface AdminBranchDto {
   id: string;
   name: string;
   address: string;
+  /** @nullable */
+  mapsUrl?: string | null;
+  whatsappNumbers?: BranchWhatsappNumberDto[];
   /** @nullable */
   archivedAt: string | null;
 }

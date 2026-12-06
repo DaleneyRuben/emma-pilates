@@ -8101,6 +8101,48 @@
    "w": 390,
    "h": 844,
    "title": "Informes · Simulador · sin permiso · celular"
+  },
+  "RW-ajustes-planes-recomendacion.dc.html": {
+   "x": 0,
+   "y": 311501,
+   "w": 1440,
+   "h": 1094,
+   "title": "Ajustes · Planes · columna «Recomendado» y la etiqueta junto al nombre · laptop"
+  },
+  "RW-ajustes-plan-editar-recomendacion.dc.html": {
+   "x": 1520,
+   "y": 311501,
+   "w": 1440,
+   "h": 1000,
+   "title": "Ajustes · Editar plan · recomendación por semana y etiqueta · laptop"
+  },
+  "RW-ajustes-plan-etiqueta-repetida.dc.html": {
+   "x": 3040,
+   "y": 311501,
+   "w": 1440,
+   "h": 1000,
+   "title": "Ajustes · Editar plan · aviso suave si ya hay otra etiqueta en esa duración · laptop"
+  },
+  "RW-ajustes-sucursal-editar-contacto.dc.html": {
+   "x": 0,
+   "y": 312801,
+   "w": 1440,
+   "h": 1000,
+   "title": "Ajustes · Editar sucursal · link de Maps y números de WhatsApp · laptop"
+  },
+  "RW-ajustes-sucursal-dos-numeros.dc.html": {
+   "x": 1520,
+   "y": 312801,
+   "w": 1440,
+   "h": 1000,
+   "title": "Ajustes · Editar sucursal · más de un número, cada uno con su etiqueta · laptop"
+  },
+  "RW-ajustes-reglas-sin-tope.dc.html": {
+   "x": 3040,
+   "y": 312801,
+   "w": 1440,
+   "h": 1063,
+   "title": "Ajustes · Reglas del estudio · sin límite semanal y cancelación tardía · laptop"
   }
  },
  "order": [
@@ -9259,7 +9301,13 @@
   "RW-informes-simulador-error.dc.html",
   "RW-informes-simulador-error-cel.dc.html",
   "RW-informes-simulador-sin-permiso.dc.html",
-  "RW-informes-simulador-sin-permiso-cel.dc.html"
+  "RW-informes-simulador-sin-permiso-cel.dc.html",
+  "RW-ajustes-planes-recomendacion.dc.html",
+  "RW-ajustes-plan-editar-recomendacion.dc.html",
+  "RW-ajustes-plan-etiqueta-repetida.dc.html",
+  "RW-ajustes-sucursal-editar-contacto.dc.html",
+  "RW-ajustes-sucursal-dos-numeros.dc.html",
+  "RW-ajustes-reglas-sin-tope.dc.html"
  ],
  "notes": {
   "s_acceso": {
@@ -9525,6 +9573,13 @@
    "x": 0,
    "y": 307970,
    "text": "Rediseño · Informes · Simulador",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "mejoras-de-uso-332": {
+   "x": 0,
+   "y": 311221,
+   "text": "Mejoras de uso · Planes, Sucursales y Reglas",
    "kind": "title1",
    "maxW": 9000
   }

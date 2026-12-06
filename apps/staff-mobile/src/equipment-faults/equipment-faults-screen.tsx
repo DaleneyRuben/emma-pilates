@@ -9,6 +9,7 @@ import {
   colors,
   DetailPanel,
   EmptyState,
+  FootScrollView,
   illustrations,
   ListDetail,
   LoadingState,
@@ -25,7 +26,7 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
@@ -127,7 +128,7 @@ export function EquipmentFaultsScreen({
 
   const items = page.data?.items ?? [];
   const list = (
-    <ScrollView
+    <FootScrollView
       contentContainerStyle={bodyScroll.content}
       refreshControl={refreshControl}
       style={bodyScroll.scroll}
@@ -185,7 +186,7 @@ export function EquipmentFaultsScreen({
           ))}
         </View>
       )}
-    </ScrollView>
+    </FootScrollView>
   );
   const toast = notice === null ? null : <BrandToast onClose={dismiss} title={notice} />;
 

@@ -68,6 +68,27 @@ describe("clientNotificationAction", () => {
     ],
     [notice("lifecycle_day_2"), "Reservar una clase", ["Booking", { screen: "Browse" }]],
     [notice("lifecycle_day_90"), "Ver planes", ["ProfileTab", { screen: "Plans" }]],
+    // Follow-up 331 (C1, C7): an observed payment, a voided sale and what follows.
+    [
+      notice("payment_observed", "payment", "payment-1"),
+      "Regularizar mi pago",
+      ["ProfileTab", { screen: "RegularizePayment" }],
+    ],
+    [
+      notice("payment_regularization_rejected", "payment", "payment-1"),
+      "Regularizar mi pago",
+      ["ProfileTab", { screen: "RegularizePayment" }],
+    ],
+    [
+      notice("payment_regularized", "subscription"),
+      "Ver mi plan",
+      ["ProfileTab", { screen: "Subscription" }],
+    ],
+    [
+      notice("purchase_voided", "subscription"),
+      "Ver mi plan",
+      ["ProfileTab", { screen: "Subscription" }],
+    ],
   ])("offers %o as «%s»", (notification, label, route) => {
     expect(clientNotificationAction(notification)).toEqual({ label, route });
   });

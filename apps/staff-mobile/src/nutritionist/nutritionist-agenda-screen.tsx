@@ -8,6 +8,7 @@ import {
 import {
   BrandToast,
   ConfirmationSheet,
+  FootScrollView,
   illustrations,
   LoadingState,
   NoticeRow,
@@ -24,7 +25,7 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { bodyScroll } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
@@ -118,7 +119,7 @@ export function NutritionistAgendaScreen() {
   return (
     <Screen style={styles.screen}>
       {header}
-      <ScrollView
+      <FootScrollView
         contentContainerStyle={bodyScroll.content}
         refreshControl={refreshControl}
         style={bodyScroll.scroll}
@@ -163,7 +164,7 @@ export function NutritionistAgendaScreen() {
             )}
           </View>
         )}
-      </ScrollView>
+      </FootScrollView>
       <ConfirmationSheet
         confirmLabel="Sí, cancelar evaluación"
         note="Esto no se puede deshacer."

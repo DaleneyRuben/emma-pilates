@@ -2,6 +2,7 @@ import { useListBranches, useListStaffMembers, type StaffMemberDto } from "@pila
 import {
   ConfirmationSheet,
   EmptyState,
+  FootScrollView,
   illustrations,
   LoadingState,
   NoticeRow,
@@ -14,7 +15,7 @@ import {
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useMemo, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { staffRoleLabel } from "@pilates/api-contracts";
 import { useStaffFetcher } from "../staff-fetcher";
@@ -104,7 +105,7 @@ export function ViewAsScreen() {
   return (
     <Screen style={styles.screen}>
       {header}
-      <ScrollView
+      <FootScrollView
         contentContainerStyle={[bodyScroll.content, styles.content]}
         style={bodyScroll.scroll}
       >
@@ -146,7 +147,7 @@ export function ViewAsScreen() {
             </View>
           </>
         )}
-      </ScrollView>
+      </FootScrollView>
       {/* S24's sheet (UX-002): the solid action, since starting is not destructive. */}
       <ConfirmationSheet
         busy={busy}

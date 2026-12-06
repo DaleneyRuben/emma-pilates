@@ -1548,7 +1548,17 @@
     "/api/v1/bookings/history": {
       "get": {
         "operationId": "listClassHistory",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "includeAbsences",
+            "required": false,
+            "in": "query",
+            "description": "Item 11: also the classes she did not attend (outcome absent); older apps leave it out and get attended classes only",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
@@ -1856,7 +1866,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/BranchDto"
+                    "$ref": "#/components/schemas/BranchDirectoryDto"
                   }
                 }
               }
@@ -4260,6 +4270,50 @@
                   "items": {
                     "$ref": "#/components/schemas/PendingPaymentDto"
                   }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "AdministratorPayments"
+        ]
+      }
+    },
+    "/api/v1/administrator/payments/decided": {
+      "get": {
+        "operationId": "listDecidedPayments",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecidedPaymentPageDto"
                 }
               }
             }
@@ -6806,6 +6860,53 @@
         ]
       }
     },
+    "/api/v1/clients/current/home": {
+      "get": {
+        "operationId": "getCurrentClientHome",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientHomeDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "ClientHome"
+        ]
+      }
+    },
+    "/api/v1/clients/current/welcome": {
+      "post": {
+        "operationId": "markCurrentClientWelcomeSeen",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "ClientHome"
+        ]
+      }
+    },
     "/api/v1/staff-members/current/photo": {
       "put": {
         "operationId": "setCurrentStaffMemberPhoto",
@@ -7582,6 +7683,170 @@
         "summary": "",
         "tags": [
           "StaffInvoiceUpload"
+        ]
+      }
+    },
+    "/api/v1/administrator/payments/{paymentId}/observe": {
+      "post": {
+        "operationId": "observePayment",
+        "parameters": [
+          {
+            "name": "paymentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObservePaymentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObservedPaymentDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "AdministratorObservation"
+        ]
+      }
+    },
+    "/api/v1/administrator/payments/{paymentId}/regularization/approve": {
+      "post": {
+        "operationId": "approvePaymentRegularization",
+        "parameters": [
+          {
+            "name": "paymentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "AdministratorObservation"
+        ]
+      }
+    },
+    "/api/v1/administrator/payments/{paymentId}/regularization/reject": {
+      "post": {
+        "operationId": "rejectPaymentRegularization",
+        "parameters": [
+          {
+            "name": "paymentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObservePaymentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "AdministratorObservation"
+        ]
+      }
+    },
+    "/api/v1/payments/{paymentId}/regularization": {
+      "post": {
+        "operationId": "regularizePayment",
+        "parameters": [
+          {
+            "name": "paymentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegularizePaymentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentRegularizationDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "ClientRegularization"
         ]
       }
     },
@@ -12901,7 +13166,8 @@
             "type": "number",
             "minimum": 0,
             "nullable": true,
-            "description": "Classes left this week from the base allowance. Absent when the Plan has no cap or the caller is not a Client."
+            "deprecated": true,
+            "description": "Deprecated (booking ADR-0016): there is no weekly cap, so it is always absent. Kept for older app builds."
           },
           "cancellation": {
             "nullable": true,
@@ -13001,6 +13267,14 @@
           "endsAt": {
             "format": "date-time",
             "type": "string"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "attended",
+              "absent"
+            ],
+            "description": "Item 11: whether she came; absent only when the app asked for includeAbsences"
           }
         },
         "required": [
@@ -13011,7 +13285,8 @@
           "trainerPhoto",
           "branchName",
           "startsAt",
-          "endsAt"
+          "endsAt",
+          "outcome"
         ]
       },
       "TrainerScheduleSessionDto": {
@@ -13279,7 +13554,8 @@
             "type": "number",
             "minimum": 0,
             "nullable": true,
-            "description": "Classes left this week from the base allowance. Absent without a cap."
+            "deprecated": true,
+            "description": "Deprecated (booking ADR-0016): there is no weekly cap, so it is always absent. Kept for older app builds."
           },
           "extraClasses": {
             "type": "number",
@@ -13346,6 +13622,49 @@
         },
         "required": [
           "hostFirstName"
+        ]
+      },
+      "ClientPauseDto": {
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The observed Payment; the new receipt goes on it"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why it was observed, as Staff wrote it"
+          },
+          "observedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "amountDueCentavos": {
+            "type": "number",
+            "minimum": 1,
+            "description": "The same amount, in BOB centavos"
+          },
+          "regularization": {
+            "type": "string",
+            "enum": [
+              "awaiting_receipt",
+              "in_review",
+              "rejected"
+            ],
+            "description": "awaiting_receipt: she has sent none; in_review: Staff are checking it; rejected: the last one was refused, she may send another"
+          },
+          "rejectionReason": {
+            "type": "string",
+            "description": "Why the last receipt was refused"
+          }
+        },
+        "required": [
+          "paymentId",
+          "reason",
+          "observedAt",
+          "amountDueCentavos",
+          "regularization"
         ]
       },
       "ClientSubscriptionDto": {
@@ -13416,6 +13735,19 @@
                 "$ref": "#/components/schemas/ClientInactiveInviteDto"
               }
             ]
+          },
+          "pause": {
+            "description": "Follow-up 331: an Observation holds the current Plan; she cannot book until it is regularized. Absent otherwise.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClientPauseDto"
+              }
+            ]
+          },
+          "voidedOn": {
+            "type": "string",
+            "format": "date",
+            "description": "Follow-up 331: the expired Plan ended because its sale was voided on this date. Absent otherwise."
           }
         },
         "required": [
@@ -13447,7 +13779,21 @@
               4
             ],
             "nullable": true,
-            "description": "Most Bookings a week from the base allowance"
+            "deprecated": true,
+            "description": "Deprecated (booking ADR-0016): there is no weekly cap, so it is always null. Kept for older app builds."
+          },
+          "recommendedWeeklyClasses": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 7,
+            "nullable": true,
+            "description": "Classes a week the Plan recommends, shown as advice and never enforced (booking ADR-0016)"
+          },
+          "badge": {
+            "type": "string",
+            "maxLength": 20,
+            "nullable": true,
+            "description": "A short label on the Plan card, such as «Ideal para empezar»"
           },
           "durationMonths": {
             "type": "number",
@@ -13490,9 +13836,41 @@
           "priceCentavos"
         ]
       },
-      "BranchDto": {
+      "BranchWhatsappNumberDto": {
         "type": "object",
         "properties": {
+          "phone": {
+            "type": "string",
+            "example": "+59169041516",
+            "description": "E.164 number, digits only after the plus sign."
+          },
+          "label": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 40,
+            "description": "Optional label the app shows next to the number."
+          }
+        },
+        "required": [
+          "phone",
+          "label"
+        ]
+      },
+      "BranchDirectoryDto": {
+        "type": "object",
+        "properties": {
+          "mapsUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "Google Maps link behind «Cómo llegar»; https only."
+          },
+          "whatsappNumbers": {
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BranchWhatsappNumberDto"
+            }
+          },
           "id": {
             "type": "string",
             "format": "uuid"
@@ -13505,6 +13883,8 @@
           }
         },
         "required": [
+          "mapsUrl",
+          "whatsappNumbers",
           "id",
           "name",
           "address"
@@ -13535,6 +13915,26 @@
           "name",
           "description",
           "durationMinutes"
+        ]
+      },
+      "BranchDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "address"
         ]
       },
       "SessionOwnBookingDto": {
@@ -13635,7 +14035,8 @@
             "type": "number",
             "minimum": 0,
             "nullable": true,
-            "description": "Classes left this week from the base allowance. Absent without a cap."
+            "deprecated": true,
+            "description": "Deprecated (booking ADR-0016): there is no weekly cap, so it is always absent. Kept for older app builds."
           },
           "yourBooking": {
             "nullable": true,
@@ -14120,6 +14521,21 @@
           "address": {
             "type": "string",
             "maxLength": 160
+          },
+          "mapsUrl": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500,
+            "example": "https://maps.app.goo.gl/mnNDYQfm1F5TAUGy7",
+            "description": "https Google Maps link; omit to keep, empty or null clears."
+          },
+          "whatsappNumbers": {
+            "maxItems": 5,
+            "description": "Replaces the list in this order; omit to keep it.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BranchWhatsappNumberDto"
+            }
           }
         },
         "required": [
@@ -14139,6 +14555,16 @@
           },
           "address": {
             "type": "string"
+          },
+          "mapsUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "whatsappNumbers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BranchWhatsappNumberDto"
+            }
           },
           "archivedAt": {
             "type": "string",
@@ -14230,14 +14656,26 @@
               90
             ]
           },
+          "recommendedWeeklyClasses": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 7,
+            "nullable": true,
+            "description": "Advice the apps show, never enforced (booking ADR-0016); omitted on an update keeps it"
+          },
+          "badge": {
+            "type": "string",
+            "maxLength": 20,
+            "nullable": true,
+            "description": "A short label on the Plan card, such as «Ideal para empezar»; omitted on an update keeps it"
+          },
           "weeklyClassCap": {
             "type": "number",
-            "enum": [
-              3,
-              4
-            ],
+            "minimum": 1,
+            "maximum": 7,
             "nullable": true,
-            "description": "Only on 60- and 90-day Plans"
+            "deprecated": true,
+            "description": "The admin web before its redesign sends its «Tope semanal» here; it sets the recommendation"
           },
           "classAllowance": {
             "type": "number",
@@ -14256,7 +14694,6 @@
         "required": [
           "name",
           "durationDays",
-          "weeklyClassCap",
           "classAllowance",
           "priceCentavos",
           "displayOrder"
@@ -14280,13 +14717,23 @@
               90
             ]
           },
+          "recommendedWeeklyClasses": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 7,
+            "nullable": true,
+            "description": "Advice the apps show, never enforced (booking ADR-0016)"
+          },
+          "badge": {
+            "type": "string",
+            "maxLength": 20,
+            "nullable": true
+          },
           "weeklyClassCap": {
             "type": "number",
-            "enum": [
-              3,
-              4
-            ],
-            "nullable": true
+            "nullable": true,
+            "deprecated": true,
+            "description": "The recommendation under its old name, for the admin web before its redesign (owner, 2026-12-05)"
           },
           "durationMonths": {
             "type": "number",
@@ -14318,6 +14765,8 @@
           "id",
           "name",
           "durationDays",
+          "recommendedWeeklyClasses",
+          "badge",
           "weeklyClassCap",
           "durationMonths",
           "classAllowance",
@@ -15857,6 +16306,13 @@
           },
           "receiptAvailable": {
             "type": "boolean"
+          },
+          "regularization": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "Follow-up 331: a new receipt for an observed, confirmed sale («Regularización»). Older builds ignore it."
           }
         },
         "required": [
@@ -15867,6 +16323,111 @@
           "amountDueCentavos",
           "submittedAt",
           "receiptAvailable"
+        ]
+      },
+      "DecidedPaymentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "clientName": {
+            "type": "string"
+          },
+          "clientPhoto": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClientPhotoDto"
+              }
+            ]
+          },
+          "planName": {
+            "type": "string",
+            "description": "What is sold: the Plan name, or «Evaluación nutricional»"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "plan",
+              "evaluation"
+            ]
+          },
+          "amountDueCentavos": {
+            "type": "number",
+            "minimum": 1
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "approved",
+              "rejected",
+              "voided"
+            ],
+            "description": "voided: approved, then voided later"
+          },
+          "decidedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "decidedByName": {
+            "type": "string",
+            "description": "The full name of who decided it"
+          },
+          "voidedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "voidedByName": {
+            "type": "string",
+            "description": "The full name of who voided it"
+          },
+          "observedAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Follow-up 331: when it was observed, until regularized"
+          },
+          "observedByName": {
+            "type": "string",
+            "description": "Follow-up 331: the full name of who observed it"
+          },
+          "paused": {
+            "type": "boolean",
+            "description": "Follow-up 331: true while the Observation holds her Plan"
+          }
+        },
+        "required": [
+          "id",
+          "clientName",
+          "clientPhoto",
+          "planName",
+          "kind",
+          "amountDueCentavos",
+          "outcome",
+          "decidedAt",
+          "decidedByName"
+        ]
+      },
+      "DecidedPaymentPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DecidedPaymentDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Pass as cursor for the next page; null on the last page"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
         ]
       },
       "PaymentReceiptDto": {
@@ -16040,6 +16601,44 @@
             "type": "string",
             "nullable": true,
             "description": "Authenticated backend route streaming the receipt while it is retained"
+          },
+          "decidedByName": {
+            "type": "string",
+            "description": "Follow-up 329: the full name of the Staff member who decided it; absent while pending. Older builds ignore it."
+          },
+          "voidedAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Follow-up 329: when a confirmed sale was voided."
+          },
+          "voidedByName": {
+            "type": "string",
+            "description": "Follow-up 329: the full name of who voided it."
+          },
+          "voidReason": {
+            "type": "string",
+            "description": "Follow-up 331 (S5): why it was voided; Staff only."
+          },
+          "observedAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Follow-up 331: when the sale was observed; kept after a void, absent once regularized."
+          },
+          "observedByName": {
+            "type": "string",
+            "description": "Follow-up 331: the full name of who observed it."
+          },
+          "observeReason": {
+            "type": "string",
+            "description": "Follow-up 331: why it was observed, as the Client reads it."
+          },
+          "paused": {
+            "type": "boolean",
+            "description": "Follow-up 331: true while the Observation holds her Plan. Older builds ignore it."
+          },
+          "regularizationPending": {
+            "type": "boolean",
+            "description": "Follow-up 331: a new receipt waits for review; receipt and receiptUrl show it."
           }
         },
         "required": [
@@ -16320,7 +16919,8 @@
             "type": "number",
             "minimum": 0,
             "nullable": true,
-            "description": "Classes left this week from the base allowance. Absent when the Plan has no cap or the caller is not a Client."
+            "deprecated": true,
+            "description": "Deprecated (booking ADR-0016): there is no weekly cap, so it is always absent. Kept for older app builds."
           },
           "cancellation": {
             "nullable": true,
@@ -16636,7 +17236,21 @@
               4
             ],
             "nullable": true,
-            "description": "Most Bookings a week from the base allowance"
+            "deprecated": true,
+            "description": "Deprecated (booking ADR-0016): there is no weekly cap, so it is always null. Kept for older app builds."
+          },
+          "recommendedWeeklyClasses": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 7,
+            "nullable": true,
+            "description": "Classes a week the Plan recommends, shown as advice and never enforced (booking ADR-0016)"
+          },
+          "badge": {
+            "type": "string",
+            "maxLength": 20,
+            "nullable": true,
+            "description": "A short label on the Plan card, such as «Ideal para empezar»"
           },
           "durationMonths": {
             "type": "number",
@@ -18608,6 +19222,57 @@
           "imageAssetId"
         ]
       },
+      "ClientFirstClassDto": {
+        "type": "object",
+        "properties": {
+          "bookingId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "bookingId",
+          "startsAt"
+        ]
+      },
+      "ClientHomeDto": {
+        "type": "object",
+        "properties": {
+          "welcomeSeen": {
+            "type": "boolean",
+            "description": "Whether the Client already saw the welcome screen."
+          },
+          "attendedThisWeek": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Classes attended this week, Monday to Sunday in Bolivia; no-shows and upcoming classes do not count."
+          },
+          "hasBooked": {
+            "type": "boolean",
+            "description": "Whether the Client has a kept Booking, past or upcoming; a cancelled one does not count."
+          },
+          "firstClass": {
+            "nullable": true,
+            "description": "The next class of a Client who has never had a class start; null otherwise.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClientFirstClassDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "welcomeSeen",
+          "attendedThisWeek",
+          "hasBooked",
+          "firstClass"
+        ]
+      },
       "SetStaffPhotoDto": {
         "type": "object",
         "properties": {
@@ -19015,6 +19680,86 @@
         },
         "required": [
           "items"
+        ]
+      },
+      "ObservePaymentDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "description": "Why the money did not arrive. The Client reads it as written. Required, at most 300 characters."
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "ObservedPaymentDto": {
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "observationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "observedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "paymentId",
+          "observationId",
+          "reason",
+          "observedAt"
+        ]
+      },
+      "RegularizePaymentDto": {
+        "type": "object",
+        "properties": {
+          "imageAssetId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The new transfer receipt."
+          }
+        },
+        "required": [
+          "imageAssetId"
+        ]
+      },
+      "PaymentRegularizationDto": {
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "regularizationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending"
+            ]
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "paymentId",
+          "regularizationId",
+          "state",
+          "submittedAt"
         ]
       },
       "EvaluationSlotDto": {

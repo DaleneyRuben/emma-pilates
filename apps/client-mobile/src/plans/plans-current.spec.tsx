@@ -29,7 +29,8 @@ const plans = [
     id: "plan-24",
     name: "Trimestral 24 clases",
     durationDays: 90,
-    weeklyClassCap: 3,
+    weeklyClassCap: null,
+    recommendedWeeklyClasses: 3,
     durationMonths: 3,
     classAllowance: 24,
     priceCentavos: 180_000,
@@ -71,15 +72,18 @@ async function openPlansFromHome(screen: Awaited<ReturnType<typeof renderApp>>) 
   await fireEvent.press(await screen.findByRole("button", { name: "Comprar un plan" }));
 }
 
-// FIX-082 marked the Plan she has now; C3 A (decisions of 2026-11-19) lifts it
-// into a Palo de rosa block on top, to renew, and lists the rest below.
+// Follow-up 332 (C08c2): a renewal opens on her Plan's duration; the tabs
+// replace C3 A's renewal block, and the Clase suelta stays anchored on top.
 describe("Client Plans with a current Plan", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
   });
 
-  it("puts the Client's current Plan on top to renew and the rest under «Otros planes»", async () => {
+  const tab = (screen: Awaited<ReturnType<typeof renderApp>>, name: string) =>
+    screen.getByRole("tab", { name });
+
+  it("opens on the duration of her current Plan", async () => {
     const screen = await renderApp({
       status: "active",
       subscription: subscription("Trimestral 24 clases"),
@@ -87,51 +91,33 @@ describe("Client Plans with a current Plan", () => {
     });
     await openPlansFromMyPlan(screen);
 
-    const hero = await screen.findByTestId("plan-renewal-plan-24");
-    expect(hero).toHaveStyle({ backgroundColor: "#93615D" });
-    expect(within(hero).getByText("Renueva tu plan")).toBeOnTheScreen();
-    expect(within(hero).getByText("Trimestral 24 clases")).toBeOnTheScreen();
-    expect(within(hero).getByText("90 días · hasta 3 por semana")).toBeOnTheScreen();
-    expect(within(hero).getByText("Bs 1.800")).toBeOnTheScreen();
-    expect(screen.queryByTestId("plan-card-plan-24")).toBeNull();
-    expect(screen.getByRole("header", { name: "Otros planes" })).toBeOnTheScreen();
-    // Every other Plan stays, the single class included.
-    expect(screen.getByTestId("plan-card-plan-1")).toBeOnTheScreen();
-    expect(screen.getByTestId("plan-card-plan-8")).toBeOnTheScreen();
+    const card = await screen.findByTestId("plan-card-plan-24");
+    expect(tab(screen, "Trimestral")).toHaveProp("accessibilityState", { selected: true });
+    expect(within(card).getByText("Válido 90 días · recomendado: 3 por semana")).toBeOnTheScreen();
+    expect(within(card).getByText("Bs 75 por clase")).toBeOnTheScreen();
+    expect(screen.queryByTestId("plan-card-plan-8")).toBeNull();
+    expect(screen.queryByTestId(/^plan-renewal-/)).toBeNull();
+    expect(screen.queryByText("Otros planes")).toBeNull();
+    expect(screen.queryByText(/hasta \d+ por semana/i)).toBeNull();
+    // The Clase suelta is the anchor above the tabs, whatever the tab.
+    expect(screen.getByText("Clase suelta · Bs 80 · válida 30 días")).toBeOnTheScreen();
 
-    await fireEvent.press(within(hero).getByRole("button", { name: "Renovar este plan" }));
-    await waitFor(() => expect(screen.getByText("Hasta 3 clases por semana")).toBeOnTheScreen());
+    await fireEvent.press(card);
+    await waitFor(() => expect(screen.getByText("Desglose")).toBeOnTheScreen());
+    // Follow-up 334: the detail shows the recommendation as advice, never a limit.
+    expect(screen.getByText("Recomendado: 3 clases por semana")).toBeOnTheScreen();
+    expect(screen.queryByText(/hasta \d+ (clases )?por semana/i)).toBeNull();
   });
 
-  it("names the discount and strikes the list price when the offer applies", async () => {
-    const discounted = plans.map((plan) => ({
-      ...plan,
-      priceCentavos: Math.round(plan.priceCentavos * 0.85),
-      listPriceCentavos: plan.priceCentavos,
-    }));
-    const screen = await renderApp(
-      { status: "active", subscription: subscription("Trimestral 24 clases") },
-      discounted,
-    );
-    await openPlansFromMyPlan(screen);
-
-    const hero = await screen.findByTestId("plan-renewal-plan-24");
-    expect(within(hero).getByText("Renueva tu plan · 15 % menos")).toBeOnTheScreen();
-    expect(within(hero).getByText("Bs 1.530")).toBeOnTheScreen();
-    expect(within(hero).getByText("Bs 1.800")).toHaveStyle({ textDecorationLine: "line-through" });
-    // The offer banner stays, quiet under the list: the block is the one hero.
-    expect(screen.getByTestId("plans-launch-banner")).toHaveStyle({ backgroundColor: "#FFFBFB" });
-  });
-
-  it("offers to renew the Plan of an expired Subscription", async () => {
+  it("opens on Mensual when renewing the Plan of an expired Subscription", async () => {
     const screen = await renderApp({
       status: "expired",
       subscription: subscription("Paquete de 8 clases"),
     });
     await openPlansFromHome(screen);
 
-    const hero = await screen.findByTestId("plan-renewal-plan-8");
-    expect(within(hero).getByText("30 días")).toBeOnTheScreen();
+    expect(await screen.findByTestId("plan-card-plan-8")).toBeOnTheScreen();
+    expect(tab(screen, "Mensual")).toHaveProp("accessibilityState", { selected: true });
   });
 
   it.each([
@@ -149,13 +135,16 @@ describe("Client Plans with a current Plan", () => {
       },
       openPlansFromHome,
     ],
-  ])("lists every Plan as before when %s", async (_case, view, open) => {
+  ])("opens on Mensual when %s", async (_case, view, open) => {
     const screen = await renderApp(view);
     await open(screen);
 
-    expect(await screen.findByTestId("plan-card-plan-24")).toBeOnTheScreen();
+    expect(await screen.findByTestId("plan-card-plan-8")).toBeOnTheScreen();
+    expect(tab(screen, "Mensual")).toHaveProp("accessibilityState", { selected: true });
     expect(screen.getByTestId("plan-card-plan-1")).toBeOnTheScreen();
-    expect(screen.queryByTestId(/^plan-renewal-/)).toBeNull();
-    expect(screen.queryByText("Otros planes")).toBeNull();
+    expect(screen.queryByTestId("plan-card-plan-24")).toBeNull();
+
+    await fireEvent.press(tab(screen, "Trimestral"));
+    expect(await screen.findByTestId("plan-card-plan-24")).toBeOnTheScreen();
   });
 });

@@ -1,4 +1,4 @@
-import { choosePromotionImageSource } from "./promotion-image";
+import { choosePromotionImageSource, viewerImageSize } from "./promotion-image";
 
 const source = (width: number) => ({
   url: `https://images.example.com/promotion_${width}`,
@@ -23,5 +23,20 @@ describe("choosePromotionImageSource", () => {
 
   it("answers undefined without sources", () => {
     expect(choosePromotionImageSource([], 361, 3)).toBeUndefined();
+  });
+});
+
+describe("viewerImageSize", () => {
+  it("keeps the image full width in portrait", () => {
+    expect(viewerImageSize(834, 1080)).toEqual({ height: 469, width: 834 });
+  });
+
+  it("fits a landscape image in the height left over by the copy", () => {
+    // 650 pt under the top row, less 110 for the copy: 540 × 16/9 = 960.
+    expect(viewerImageSize(1194, 650)).toEqual({ height: 540, width: 960 });
+  });
+
+  it("stays full width before the body has been measured", () => {
+    expect(viewerImageSize(1194, 0)).toEqual({ height: 672, width: 1194 });
   });
 });

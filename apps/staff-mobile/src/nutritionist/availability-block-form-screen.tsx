@@ -10,6 +10,7 @@ import {
 } from "@pilates/api-contracts";
 import {
   colors,
+  FootScrollView,
   Glyph,
   NoticeRow,
   PrimaryButton,
@@ -189,7 +190,7 @@ export function AvailabilityBlockFormScreen({
           title={editing ? "Editar horario" : "Nuevo horario"}
         />
       )}
-      <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+      <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
         <View style={styles.card}>
           <CardLabel>Día</CardLabel>
           <View style={styles.weekdays}>
@@ -294,7 +295,7 @@ export function AvailabilityBlockFormScreen({
             />
           ) : null}
         </View>
-      </ScrollView>
+      </FootScrollView>
       <TimeWheelSheet
         key={openings}
         onClose={() => setPicking(null)}

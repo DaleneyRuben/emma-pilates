@@ -1,0 +1,12 @@
+# Observe a confirmed transfer and hold its Subscription
+
+Status: accepted (2026-12-04)
+
+An Administrator sometimes approves a transfer whose money then does not show in the bank. [ADR-0012](./0012-sales-controls-and-invoice-data.md) offers only a void, which ends the Subscription and cancels the Client's Bookings. The owner wanted a gentler step first (item 14, follow-up 331, 2026-12-04): **observe the Payment**, so the Client cannot book more until she sends the money again.
+
+- **What can be observed.** Only a confirmed **Plan transfer** with a Subscription, and only by an Administrator, the same person who approves it. A cash sale was taken in hand. An Evaluation has no Subscription to hold. Courtesy Access costs nothing.
+- **What the Observation does.** It records who observed the Payment, when, and why, with a reason of 1 to 300 characters that the Client reads word for word. The Payment stays **confirmed** and still counts as revenue until it is voided (owner, 2026-12-04). Its Subscription is **held**: the end date does not move and the days keep running, unlike a Freeze. The Client keeps her Bookings and may cancel them, but cannot book, join a Waitlist, be promoted from one, reschedule, or request a Freeze. Buying a new Plan stays open.
+- **Regularization.** The Client uploads a new receipt for the same Payment and amount, from the same QR screen. The receipt waits in the Administrator's queue tagged «Regularización». Approving it ends the Observation and lifts the hold. Rejecting it gives a reason the Client sees, and the hold stays until she sends another receipt.
+- **Void.** Voiding an observed sale ends its Observation as `voided`. Every void, observed or not, now also tells the Client in the app and by push, «Anulamos tu compra». The message carries no reason, says her Bookings from today were cancelled, and sends her to the front desk.
+- **Storage.** Two tables, `booking.payment_observations` (at most one live row per Payment) and `booking.payment_regularizations` (one row per resubmitted receipt, at most one pending per Observation). The Payment row is not touched, because the database freezes a decided Payment and every revenue read filters on confirmed. A held Subscription is derived from a live Observation, not stored, so there is one source of truth. Nothing is deleted ([ADR-0086](../../../docs/adr/0086-soft-delete-every-database-row.md)), and every step is audited like a void.
+- The admin web does not show the Observation yet; the Staff app carries it.

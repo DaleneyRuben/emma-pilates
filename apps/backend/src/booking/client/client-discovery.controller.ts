@@ -24,7 +24,7 @@ import {
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { parseUuid } from '../booking.dto';
 import type {
-  BranchSummary,
+  BranchDirectoryEntry,
   ClassTypeSummary,
   PlanSummary,
   SessionDetail,
@@ -36,7 +36,6 @@ import {
   guestPassField,
 } from './client-subscription';
 import {
-  BranchDto,
   ClassTypeDto,
   ClientProfileDto,
   ClientSubscriptionDto,
@@ -47,10 +46,8 @@ import {
   UpdateClientProfileDto,
 } from './client-discovery.dto';
 import { denyNonClients } from './deny-non-clients';
-import {
-  classesLeftThisWeekQuery,
-  ownBookingAroundQuery,
-} from '../booking-controller-support';
+import { BranchDirectoryDto } from '../catalog/branch-contact.dto';
+import { ownBookingAroundQuery } from '../booking-controller-support';
 
 export const clientProfile = Symbol('clientProfile');
 export const clientSubscription = Symbol('clientSubscription');
@@ -80,7 +77,7 @@ export type PlanCatalogHandler = {
     principal: AuthenticatedPrincipal,
   ): Promise<PlanSummary | null>;
 };
-type BranchCatalogHandler = () => Promise<BranchSummary[]>;
+type BranchCatalogHandler = () => Promise<BranchDirectoryEntry[]>;
 type ClassTypeCatalogHandler = () => Promise<ClassTypeSummary[]>;
 type SessionDetailHandler = (
   sessionId: string,
@@ -95,7 +92,9 @@ const toPlanDto = (plan: PlanSummary): PlanDto => ({
   id: plan.id,
   name: plan.name,
   durationDays: plan.durationDays,
-  weeklyClassCap: plan.weeklyClassCap,
+  weeklyClassCap: null,
+  recommendedWeeklyClasses: plan.recommendedWeeklyClasses,
+  badge: plan.badge,
   durationMonths: deprecatedDurationMonths(plan.durationDays),
   classAllowance: plan.classAllowance,
   priceCentavos: plan.priceCentavos,
@@ -204,6 +203,9 @@ export class ClientProfileController {
       ...(view.inactiveInvite === undefined
         ? {}
         : { inactiveInvite: view.inactiveInvite }),
+      // Follow-up 331: the hold, or the void that ended her Plan.
+      ...(view.pause === undefined ? {} : { pause: view.pause }),
+      ...(view.voidedOn === undefined ? {} : { voidedOn: view.voidedOn }),
       subscription:
         view.subscription === null
           ? null
@@ -216,7 +218,6 @@ export class ClientProfileController {
               startsOn: civilDate(view.subscription.startsOn),
               endsOn: civilDate(view.subscription.endsOn),
               extraClassesLine: view.subscription.extraClassesLine,
-              classesLeftThisWeek: view.subscription.classesLeftThisWeek,
               ...(view.subscription.extraClasses === undefined
                 ? {}
                 : { extraClasses: view.subscription.extraClasses }),
@@ -286,10 +287,10 @@ export class BranchCatalogController {
 
   @Get()
   @ApiOperation({ operationId: 'listBranches' })
-  @ApiOkResponse({ type: BranchDto, isArray: true })
+  @ApiOkResponse({ type: BranchDirectoryDto, isArray: true })
   async list(
     @Headers('authorization') authorization: string | undefined,
-  ): Promise<BranchDto[]> {
+  ): Promise<BranchDirectoryDto[]> {
     await authenticateBearer(this.principalResolver, authorization);
     return this.listBranches();
   }
@@ -327,11 +328,6 @@ export class SessionDetailController {
   constructor(
     @Inject(sessionDetail)
     private readonly findSessionDetail: SessionDetailHandler,
-    @Inject(classesLeftThisWeekQuery)
-    private readonly classesLeft: (
-      clientId: string,
-      at: Date,
-    ) => Promise<number | null>,
     @Inject(ownBookingAroundQuery)
     private readonly ownBooking: (input: {
       clientId: string;
@@ -372,7 +368,6 @@ export class SessionDetailController {
     const { clientId } = principal.identity;
     return {
       ...detail,
-      classesLeftThisWeek: await this.classesLeft(clientId, detail.startsAt),
       yourBooking: await this.ownBooking({
         clientId,
         sessionId: parsedSessionId,

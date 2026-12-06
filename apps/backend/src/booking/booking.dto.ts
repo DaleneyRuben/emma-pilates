@@ -50,6 +50,13 @@ export class ClassHistoryEntryDto {
 
   @ApiProperty({ format: 'date-time' })
   endsAt!: Date;
+
+  @ApiProperty({
+    enum: ['attended', 'absent'],
+    description:
+      'Item 11: whether she came; absent only when the app asked for includeAbsences',
+  })
+  outcome!: 'attended' | 'absent';
 }
 
 export class RescheduleBookingDto {
@@ -135,8 +142,9 @@ export class SessionAvailabilityDto {
     type: Number,
     minimum: 0,
     nullable: true,
+    deprecated: true,
     description:
-      'Classes left this week from the base allowance. Absent when the Plan has no cap or the caller is not a Client.',
+      'Deprecated (booking ADR-0016): there is no weekly cap, so it is always absent. Kept for older app builds.',
   })
   classesLeftThisWeek?: number | null;
 

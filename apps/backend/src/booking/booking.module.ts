@@ -14,7 +14,6 @@ import {
 } from './booking.controller';
 import {
   classHistory,
-  classesLeftThisWeekQuery,
   sessionAvailability,
   trainerSchedule,
   trainerSessionRoster,
@@ -25,7 +24,6 @@ import {
   TrainerSessionRosterController,
 } from './trainer.controller';
 import { boliviaDate } from '../time/bolivia-time';
-import { classesLeftThisWeek } from './commands/weekly-cap-remaining';
 import { createCatalogRepository } from './catalog/prisma-catalog-repository';
 import {
   BranchCatalogController,
@@ -172,10 +170,12 @@ import { studioSettingsWiring } from './studio-settings/studio-settings-wiring';
 import { transferQrWiring } from './transfer-qr/transfer-qr-wiring';
 import { administratorSessionRosterWiring } from './sessions/administrator-session-roster-wiring';
 import { clientPhotoWiring } from './client/client-photo-wiring';
+import { clientHomeWiring } from './client/home/client-home-wiring';
 import { staffPhotoWiring } from './staff/photo/staff-photo-wiring';
 import { first90DaysWiring } from './first-90-days/first-90-days-wiring';
 import { invoiceDataWiring } from './payments/invoice-data/invoice-data-wiring';
 import { invoiceFileWiring } from './payments/invoice-file/invoice-file-wiring';
+import { observationWiring } from './payments/observation/observation-wiring';
 
 @Module({
   imports: [SystemIdentityModule, NotificationsModule],
@@ -220,10 +220,12 @@ import { invoiceFileWiring } from './payments/invoice-file/invoice-file-wiring';
     ...administratorSessionRosterWiring.controllers,
     ...acquisitionWiring.controllers,
     ...clientPhotoWiring.controllers,
+    ...clientHomeWiring.controllers,
     ...staffPhotoWiring.controllers,
     ...first90DaysWiring.controllers,
     ...invoiceDataWiring.controllers,
     ...invoiceFileWiring.controllers,
+    ...observationWiring.controllers,
     EvaluationSlotsController,
     ClientEvaluationsController,
     NutritionistEvaluationsController,
@@ -238,11 +240,19 @@ import { invoiceFileWiring } from './payments/invoice-file/invoice-file-wiring';
         (prisma: PrismaClient) =>
         (
           principal: import('../system-identity/authentication/resolve-authenticated-principal').AuthenticatedPrincipal,
+          options: { includeAbsences: boolean },
         ) =>
-          listClassHistory(principal, {
-            findAttendedBookings: (clientId) =>
-              createCatalogRepository(prisma).findAttendedBookings(clientId),
-          }),
+          listClassHistory(
+            principal,
+            {
+              findClassHistory: (clientId, query) =>
+                createCatalogRepository(prisma).findClassHistory(
+                  clientId,
+                  query,
+                ),
+            },
+            options,
+          ),
     },
     {
       provide: trainerSchedule,
@@ -276,12 +286,6 @@ import { invoiceFileWiring } from './payments/invoice-file/invoice-file-wiring';
       provide: sessionAvailability,
       inject: [PRISMA_CLIENT],
       useFactory: (prisma: PrismaClient) => listSessionAvailability(prisma),
-    },
-    {
-      provide: classesLeftThisWeekQuery,
-      inject: [PRISMA_CLIENT],
-      useFactory: (prisma: PrismaClient) => (clientId: string, at: Date) =>
-        classesLeftThisWeek(prisma, clientId, at),
     },
     {
       provide: clientProfile,
@@ -413,7 +417,7 @@ import { invoiceFileWiring } from './payments/invoice-file/invoice-file-wiring';
           principal: import('../system-identity/authentication/resolve-authenticated-principal').AuthenticatedPrincipal,
         ) => {
           const repository = createCatalogRepository(prisma);
-          const toSummary = async (
+          const toSummary = (
             subscription: NonNullable<
               Awaited<ReturnType<typeof repository.findLatestSubscription>>
             >,
@@ -427,14 +431,6 @@ import { invoiceFileWiring } from './payments/invoice-file/invoice-file-wiring';
             extraClassesLine: subscription.extraClassesLine,
             extraClasses: subscription.extraClasses,
             guestPass: subscription.guestPass,
-            classesLeftThisWeek:
-              principal.identity.kind === 'client'
-                ? await classesLeftThisWeek(
-                    prisma,
-                    principal.identity.clientId,
-                    new Date(),
-                  )
-                : null,
           });
 
           return loadClientSubscription({
@@ -591,10 +587,12 @@ import { invoiceFileWiring } from './payments/invoice-file/invoice-file-wiring';
     ...administratorSessionRosterWiring.providers(PRISMA_CLIENT),
     ...acquisitionWiring.providers(PRISMA_CLIENT),
     ...clientPhotoWiring.providers(PRISMA_CLIENT),
+    ...clientHomeWiring.providers(PRISMA_CLIENT),
     ...staffPhotoWiring.providers(PRISMA_CLIENT),
     ...first90DaysWiring.providers(PRISMA_CLIENT),
     ...invoiceDataWiring.providers(PRISMA_CLIENT),
     ...invoiceFileWiring.providers(PRISMA_CLIENT),
+    ...observationWiring.providers(PRISMA_CLIENT),
   ],
 })
 export class BookingModule {}

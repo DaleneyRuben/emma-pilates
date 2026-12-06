@@ -10,13 +10,16 @@ import {
 import { liveExtraClasses } from '../clients/directory-plan';
 import { findStaffProfile } from '../staff/prisma-staff-profile';
 import type { CatalogRepository } from './catalog-repository';
+import { branchContactSelect } from './branch-contact';
 import { findUpcomingClientBookings } from './prisma-upcoming-client-bookings';
+import { findClassHistory } from './prisma-class-history';
 
 const planSelect = {
   id: true,
   name: true,
   durationDays: true,
-  weeklyClassCap: true,
+  recommendedWeeklyClasses: true,
+  badge: true,
   classAllowance: true,
   priceCentavos: true,
   displayOrder: true,
@@ -134,7 +137,7 @@ export function createCatalogRepository(
       prisma.branch.findMany({
         where: { archivedAt: null },
         orderBy: [{ name: 'asc' }, { id: 'asc' }],
-        select: { id: true, name: true, address: true },
+        select: { id: true, name: true, address: true, ...branchContactSelect },
       }),
     listClassTypes: () =>
       prisma.classType.findMany({
@@ -215,43 +218,9 @@ export function createCatalogRepository(
               },
         ),
     findUpcomingClientBookings: findUpcomingClientBookings(prisma),
+    findClassHistory: findClassHistory(prisma),
     findAttendedBookings: (clientId) =>
-      prisma.booking
-        .findMany({
-          where: {
-            clientId,
-            state: 'BOOKED',
-            attendanceRecord: { outcome: 'ATTENDED' },
-          },
-          orderBy: [{ session: { startsAt: 'desc' } }, { id: 'desc' }],
-          select: {
-            id: true,
-            session: {
-              select: {
-                id: true,
-                startsAt: true,
-                endsAt: true,
-                classType: { select: { name: true } },
-                trainer: { select: { name: true, profileImageAssetId: true } },
-                branch: { select: { name: true } },
-              },
-            },
-          },
-        })
-        .then((bookings) =>
-          bookings.map((booking) => ({
-            bookingId: booking.id,
-            sessionId: booking.session.id,
-            classTypeName: booking.session.classType.name,
-            trainerName: booking.session.trainer.name,
-            trainerPhoto: staffPhotoOf(
-              booking.session.trainer.profileImageAssetId,
-            ),
-            branchName: booking.session.branch.name,
-            startsAt: booking.session.startsAt,
-            endsAt: booking.session.endsAt,
-          })),
-        ),
+      findClassHistory(prisma)(clientId, { includeAbsences: false }),
     findStaffProfile: findStaffProfile(prisma),
     findClassType: (id) =>
       prisma.classType.findUnique({ where: { id }, select: classTypeSelect }),

@@ -132,7 +132,8 @@ describe("Client Browse Sessions", () => {
     expect(screen.getByRole("button", { name: "Sucursal: Centro" })).toBeOnTheScreen();
   });
 
-  it("shows the classes left this week from the Session field", async () => {
+  // M17 (ADR-0016): the deprecated field an older server sends says nothing.
+  it("never counts the week's classes from the Session field", async () => {
     const capped = {
       ...session("session-1", "class-reformer", inOneHour, 3),
       classesLeftThisWeek: 2,
@@ -144,8 +145,9 @@ describe("Client Browse Sessions", () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText("Te quedan 2 clases esta semana")).toBeOnTheScreen();
+      expect(screen.getByRole("button", { name: /^Reformer Pilates \d/ })).toBeOnTheScreen();
     });
+    expect(screen.queryByText(/semana/)).toBeNull();
   });
 
   it("filters the list by Class Type and offers every class when the filter is empty", async () => {

@@ -289,8 +289,26 @@ export const glyphShapes = {
   trash: <Path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" />,
   // Kit `UNDO` (25-mis-reservas, audit row 29): the arrow back over its bend.
   undo: <Path d="M8.5 5L4.5 9l4 4M4.5 9h9.5a5 5 0 0 1 0 10H11" />,
+  // Follow-up 331: two bars, a Plan on hold (S3, C2, C3, C6).
+  pause: <Path d="M9 6v12M15 6v12" />,
   // Kit `upload`: an arrow over a flat line (C10, C10u2).
   upload: <Path d="M12 16V5M8 9l4-4 4 4M5 19h14" />,
+  // Follow-up 332 («El estudio», «Cómo funciona el estudio», bienvenida).
+  store: <Path d="M4 10l1.5-5h13L20 10M4 10v9h16v-9M4 10h16M10 19v-5h4v5" />,
+  sock: (
+    <>
+      <Path d="M9 3h6v8l3.5 3.5a3.2 3.2 0 0 1-4.5 4.5L8.5 13.5A3 3 0 0 1 9 12z" />
+      <Path d="M9 7h6" />
+    </>
+  ),
+  walk: (
+    <>
+      <Circle cx={13} cy={4.5} r={1.8} />
+      <Path d="M8 21l3-6 3 2v5M10 10l3-3 3 4h3M7 12l3-2" />
+    </>
+  ),
+  chat: <Path d="M5 19l1.3-3.6A7.5 7.5 0 1 1 9 18.4z" />,
+  list: <Path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />,
 } as const;
 
 export type GlyphName = keyof typeof glyphShapes;

@@ -6,14 +6,29 @@
  */
 import type { AdminPlanDtoDurationDays } from "./adminPlanDtoDurationDays";
 import type { AdminPlanDtoDurationMonths } from "./adminPlanDtoDurationMonths";
-import type { AdminPlanDtoWeeklyClassCap } from "./adminPlanDtoWeeklyClassCap";
 
 export interface AdminPlanDto {
   id: string;
   name: string;
   durationDays: AdminPlanDtoDurationDays;
-  /** @nullable */
-  weeklyClassCap: AdminPlanDtoWeeklyClassCap;
+  /**
+   * Advice the apps show, never enforced (booking ADR-0016)
+   * @minimum 1
+   * @maximum 7
+   * @nullable
+   */
+  recommendedWeeklyClasses: number | null;
+  /**
+   * @maxLength 20
+   * @nullable
+   */
+  badge: string | null;
+  /**
+   * The recommendation under its old name, for the admin web before its redesign (owner, 2026-12-05)
+   * @deprecated
+   * @nullable
+   */
+  weeklyClassCap: number | null;
   /**
    * durationDays / 30, for builds that still read months
    * @deprecated

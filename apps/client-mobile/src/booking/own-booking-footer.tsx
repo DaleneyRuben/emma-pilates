@@ -3,6 +3,7 @@ import {
   colors,
   ConfirmationSheet,
   formatCancellationDeadline,
+  formatCancellationWindow,
   formatStartTime,
   Glyph,
   InlineError,
@@ -69,7 +70,8 @@ function BookedFooter({
 }) {
   const fetcher = useClientFetcher();
   const mountedAt = useMountedAt();
-  const [confirming, setConfirming] = useState(false);
+  // M13 (C04z2): inside the window the sheet warns the class is deducted.
+  const [confirming, setConfirming] = useState<"usual" | "late" | null>(null);
   const [busy, setBusy] = useState(false);
   // Two taps in one frame both read «busy» as false (review), as in Mis reservas.
   const started = useRef(false);
@@ -78,15 +80,17 @@ function BookedFooter({
     cancellationWindowMinutes === undefined
       ? null
       : new Date(new Date(booking.startsAt).getTime() - cancellationWindowMinutes * 60_000);
-  const freeLine =
+  // M12 (ADR-0016): until when the class returns to the plan, and after that
+  // it is deducted; never «gratis».
+  const returnLine =
     deadline === null || deadline.getTime() <= mountedAt
       ? null
-      : `Cancelas gratis hasta ${formatCancellationDeadline(deadline, new Date(mountedAt))}.`;
+      : `Si cancelas hasta ${formatCancellationDeadline(deadline, new Date(mountedAt))}, la clase vuelve a tu plan. Después, se descuenta.`;
 
   const cancel = async () => {
     if (started.current) return;
     started.current = true;
-    setConfirming(false);
+    setConfirming(null);
     setBusy(true);
     setFailure(null);
     try {
@@ -123,13 +127,15 @@ function BookedFooter({
       <PrimaryButton
         busy={busy}
         label="Cancelar reserva"
-        onPress={() => setConfirming(true)}
+        onPress={() =>
+          setConfirming(deadline !== null && deadline.getTime() <= Date.now() ? "late" : "usual")
+        }
         testID="session-cancel"
         tone="error"
       />
-      {freeLine === null ? null : (
+      {returnLine === null ? null : (
         <Text style={styles.centered} variant="secundario">
-          {freeLine}
+          {returnLine}
         </Text>
       )}
       {failure === null ? null : (
@@ -141,11 +147,30 @@ function BookedFooter({
       <ConfirmationSheet
         confirmLabel="Sí, cancelar reserva"
         confirmTestID="session-cancel-confirm"
-        onConfirm={() => void cancel()}
-        onDismiss={() => setConfirming(false)}
+        // Left open until the window started, it warns first (ADR-0016).
+        onConfirm={() =>
+          deadline !== null && deadline.getTime() <= Date.now()
+            ? setConfirming("late")
+            : void cancel()
+        }
+        onDismiss={() => setConfirming(null)}
         testID="session-cancel-sheet"
         title="¿Cancelar esta reserva?"
-        visible={confirming}
+        visible={confirming === "usual"}
+      />
+      <ConfirmationSheet
+        confirmLabel="Cancelar y descontar la clase"
+        confirmTestID="session-late-cancel-confirm"
+        note={
+          cancellationWindowMinutes === undefined
+            ? undefined
+            : `Faltan menos de ${formatCancellationWindow(cancellationWindowMinutes)}: si cancelas, esta clase se descuenta de tu plan. Tu lugar pasa a la lista de espera.`
+        }
+        onConfirm={() => void cancel()}
+        onDismiss={() => setConfirming(null)}
+        testID="session-late-cancel-sheet"
+        title="¿Cancelar esta reserva?"
+        visible={confirming === "late"}
       />
     </>
   );

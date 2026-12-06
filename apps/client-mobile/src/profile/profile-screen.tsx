@@ -26,10 +26,11 @@ import {
   useRefetchOnFocus,
   useStickyNotice,
   useWideScreen,
+  FootScrollView,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
 import { formatCivilDate } from "../home/home-format";
@@ -50,7 +51,8 @@ type ProfileNavigation = {
       | "CloseAccount"
       | "Referrals"
       | "EvaluationAvailability"
-      | "MyInvoices",
+      | "MyInvoices"
+      | "Studio",
   ) => void;
   setParams: (params: ProfileParams) => void;
 };
@@ -111,6 +113,18 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
   // Walkthrough n.º 56: a Guest Pass is never drawn as a plan with its classes
   // left, so Perfil keeps the plain «Plan actual» row for it.
   const ringPlan = plan?.guestPass === undefined ? plan : undefined;
+  // Follow-up 331: a Plan on hold says «En pausa», never «Activo»; a voided
+  // sale says «Anulada», with the same soft label as Mi plan.
+  const view = subscription.data?.status === 200 ? subscription.data.data : undefined;
+  const paused = status !== "expired" && view?.pause != null;
+  const voidedOn = status === "expired" ? (view?.voidedOn ?? undefined) : undefined;
+  const planState = paused
+    ? "En pausa"
+    : voidedOn !== undefined
+      ? "Anulada"
+      : status === "expiring_soon" || status === "expired"
+        ? planPill[status]
+        : undefined;
 
   // Follow-up 293 (C18s): two quiet lines straight on the page, the version
   // and the links; «Cerrar mi cuenta» still opens C24.
@@ -137,7 +151,7 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
     // Redesign C18: Perfil carries the plank drawing top right.
     <Screen decoration="plank" style={styles.screen}>
       {header}
-      <ScrollView contentContainerStyle={styles.content}>
+      <FootScrollView contentContainerStyle={styles.content}>
         {/* 18T: on a tablet the identity, «Cerrar sesión» and the footer sit
             in a 300 pt column beside the lists. */}
         {/* Audit CH-16 (18T): the columns 24 apart, each a 12 pt stack. */}
@@ -162,21 +176,19 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
                 </ProfileRowCard>
               ) : (
                 <PlanRingCard
-                  accessibilityLabel={`Plan actual, ${ringPlan.planName}${status === null || status === "active" || status === "none" ? "" : `, ${planPill[status]}`}`}
+                  accessibilityLabel={`Plan actual, ${ringPlan.planName}${planState === undefined ? "" : `, ${planState}`}`}
                   eyebrow="Plan actual"
                   left={planClasses(ringPlan).left}
                   lines={[
-                    `${status === "expired" ? "Venció el" : "Vence el"} ${formatCivilDate(ringPlan.endsOn)}`,
+                    voidedOn === undefined
+                      ? `${status === "expired" ? "Venció el" : "Vence el"} ${formatCivilDate(ringPlan.endsOn)}`
+                      : `Compra anulada el ${formatCivilDate(voidedOn)}`,
                   ]}
                   name={ringPlan.planName}
                   of={ringPlan.originalClassAllowance + (ringPlan.extraClasses ?? 0)}
                   onPress={() => navigation.navigate("Subscription")}
-                  state={
-                    status === "expiring_soon" || status === "expired"
-                      ? planPill[status]
-                      : undefined
-                  }
-                  stateTone="outline"
+                  state={planState}
+                  stateTone={paused || voidedOn !== undefined ? "soft" : "outline"}
                   testID="profile-plan"
                 />
               )}
@@ -246,6 +258,13 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
               <View testID="profile-group-help">
                 <SectionTitle>Ayuda</SectionTitle>
                 <ProfileRowCard>
+                  {/* Follow-up 332 (M4): the studio's address, WhatsApp and rules. */}
+                  <ProfileRow
+                    detail="Cómo llegar, WhatsApp y reglas"
+                    icon="store"
+                    label="El estudio"
+                    onPress={() => navigation.navigate("Studio")}
+                  />
                   <ProfileRow
                     icon="message"
                     label="Envíanos tu opinión"
@@ -265,7 +284,7 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
             of its own; follow-up 293's footer sits under it. */}
         {wide ? null : <LogoutCard onPress={() => setConfirmingLogout(true)} />}
         {wide ? null : footer(spacing.md)}
-      </ScrollView>
+      </FootScrollView>
       {passwordChanged === null ? null : (
         <BrandToast onClose={dismissPasswordChanged} title="Contraseña actualizada" />
       )}

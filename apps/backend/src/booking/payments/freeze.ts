@@ -35,6 +35,8 @@ export type FreezeRequestFacts = {
    * extending the current term cannot overlap it.
    */
   renewalStartsOn?: Date | null;
+  /** Booking ADR-0015: a live Observation holds the Subscription. */
+  held?: boolean;
 };
 
 const refused = (code: FreezeRefusalCode) =>
@@ -69,6 +71,7 @@ export const decideFreezeRequest = (
     !Number.isInteger(frozenDays) ||
     facts.existingRequest === 'requested' ||
     facts.existingRequest === 'approved' ||
+    facts.held === true ||
     facts.durationDays < 90 ||
     frozenDays < 1 ||
     frozenDays > 15

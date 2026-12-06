@@ -1,13 +1,13 @@
 // Reference boards of the client app on a phone: the screens option 3 already resolved, plus sign-in and its biometric state.
 // Copy follows the code of main (packages/mobile-core, apps/client-mobile); where option 3 words something differently the
 // difference is listed in docs/design/redesign-coverage.md under «Decisiones abiertas».
-const { C, SOMBRA, h, tx, icon } = require('../../kit/base.cjs');
+const { C, SOMBRA, h, tx, icon, esc } = require('../../kit/base.cjs');
 const { screen } = require('../../kit/shell.cjs');
 const P = require('../../kit/parts.cjs');
 const S = require('../../kit/states.cjs');
 
 const tabs = P.TABS.client;
-const F = { inicio: 'C02-inicio-con-plan.dc.html', promo: 'C02p-inicio-con-promociones.dc.html', reservar: 'C03-reservar.dc.html', reservas: 'C05-mis-reservas.dc.html', perfil: 'C18-perfil.dc.html', login: 'C01h-iniciar-sesion-hoja-con-logo.dc.html', bio: 'C01w-bienvenida-biometrica.dc.html', bioAndroid: 'C01w2-bienvenida-biometrica-android.dc.html' };
+const F = { inicio: 'C02-inicio-con-plan.dc.html', promo: 'C02p-inicio-con-promociones.dc.html', reservar: 'C03-reservar.dc.html', reservas: 'C05-mis-reservas.dc.html', perfil: 'C18-perfil.dc.html', login: 'C01h-iniciar-sesion-hoja-con-logo.dc.html', bio: 'C01w-bienvenida-biometrica.dc.html', bioAndroid: 'C01w2-bienvenida-biometrica-android.dc.html', visor: 'C02v-promocion-pantalla-completa.dc.html', zoom: 'C02v2-promocion-con-zoom.dc.html' };
 const board = (file, title, html, section) => ({ file, title, w: 390, h: 844, html, section });
 
 // --- Inicio -------------------------------------------------------------
@@ -16,8 +16,33 @@ const nextClass = (o = {}) => P.hero({ ey: 'Tu próxima clase · lun 30', title:
 const plan = (o = {}) => P.planCard({ n: 35, of: 36, name: 'Trimestral 36 clases', lines: ['Esta semana te quedan 4 · vence el mié 24 feb'], href: '#', ...o });
 const shortcuts = [P.sec('Accesos rápidos'), P.tiles([{ icon: 'leaf', label: 'Evaluación nutricional' }, { icon: 'heart', label: 'Invita a una amiga' }])];
 const inicio = screen({ tabs, on: 0, body: [...homeTop, nextClass(), P.btn('Reservar otra clase', { href: F.reservar }), plan(), ...shortcuts] });
+// --- La promoción en pantalla completa (seguimiento 319) ----------------
+// The studio's artwork is 16:9 (the server keeps 1440 × 810); the boards draw a stand-in poster with the card's illustration.
+const poster = (w, p, style = '') => { const k = w / 390; const s = (n) => `${(n * k).toFixed(1)}px`;
+  return h('div', `position:relative;width:${w}px;height:${(w * 9 / 16).toFixed(1)}px;overflow:hidden;background:linear-gradient(120deg,${C.r50},${C.r200} 70%,${C.r300});color:${C.r600};${style}`,
+    h('img', { src: `ill/${p.card.fig}`, alt: '', style: `position:absolute;right:${s(-20)};bottom:${s(-10)};width:${s(230)};opacity:.95` }),
+    h('div', `position:absolute;left:${s(22)};top:${s(20)};width:${s(200)};display:flex;flex-direction:column;gap:${s(4)}`,
+      h('span', `font-family:'Work Sans',sans-serif;font-size:${s(9)};letter-spacing:.18em;text-transform:uppercase;font-weight:600`, 'Emma Pilates Studio'),
+      h('span', `font-family:Lora,serif;font-style:italic;font-size:${s(26)};line-height:1.05`, p.title),
+      h('span', `font-family:'Work Sans',sans-serif;font-size:${s(11)};line-height:1.35`, p.poster)),
+    h('div', `position:absolute;left:0;right:0;bottom:0;padding:${s(6)} ${s(22)};background:${C.r600};color:${C.blanco};font-family:'Work Sans',sans-serif;font-size:${s(8)};white-space:nowrap`, p.fine));
+};
+const PROMOS = [
+  { title: 'Trae a una amiga en diciembre', text: 'Su primera clase es gratis', poster: 'Invítala con tu código desde la app y su primera clase corre por nuestra cuenta.', fine: 'Una invitada por clienta con plan activo · válido hasta el 31 de diciembre', card: { fig: 'reformer.png', figW: 150, figL: -40, figB: 20 } },
+  { title: 'Plan anual', text: 'Dos meses de regalo', poster: 'Paga 10 meses y entrena 12. Congela tu plan cuando viajes.', fine: 'Cupos limitados · hasta el 15 de enero', card: { fig: 'plank.png', figW: 62, figL: 5, figB: 6 } },
+  { title: 'Promoción navideña', text: '20 % de descuento en cualquier plan', poster: '20 % de descuento en el plan bimestral, trimestral o anual.', fine: 'No acumulable con otras promociones · hasta el 24 de diciembre', card: { fig: 'cobra_w.png', figW: 120, figL: -30, figB: 6 } },
+];
+const dark = (kids) => h('div', { style: `width:390px;height:844px;position:relative;overflow:hidden;background:#1E1716;font-family:'Work Sans',sans-serif;color:${C.blanco}`, 'data-c': 'visor' }, kids);
+const count = (i) => h('span', `position:absolute;left:16px;top:74px;font-size:14px;font-weight:600;letter-spacing:.04em;opacity:.85`, `${i + 1} de ${PROMOS.length}`);
+const closeX = h('a', { href: F.promo, style: 'position:absolute;right:16px;top:62px;z-index:2;width:44px;height:44px;border-radius:50%;background:rgba(255,251,251,.14);display:flex;align-items:center;justify-content:center', 'aria-label': 'Cerrar' }, icon('x', 22, C.blanco));
+const slide = (p, i) => h('div', 'flex:none;width:390px;height:844px;scroll-snap-align:start;position:relative', count(i),
+  h('a', { href: F.zoom, style: 'position:absolute;left:0;top:300px;display:block', 'aria-label': 'Acercar' }, poster(390, p)),
+  h('div', 'position:absolute;left:20px;right:20px;top:540px;display:flex;flex-direction:column;gap:6px',
+    h('span', 'font-family:Lora,serif;font-size:24px;font-weight:500;line-height:1.15', esc(p.title)), h('span', 'font-size:15px;line-height:1.45;opacity:.85', esc(p.text))));
+const visor = dark([h('div', 'display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;width:100%;height:100%', PROMOS.map(slide)), closeX]);
+const zoom = dark([count(0), h('a', { href: F.visor, style: 'position:absolute;left:0;top:200px;display:block;width:390px;height:483px;overflow:hidden', 'aria-label': 'Alejar' }, poster(940, PROMOS[0], 'position:absolute;left:-120px;top:-60px')), closeX]);
 const inicioPromo = screen({ tabs, on: 0, gap: 10, body: [...homeTop, nextClass({ compact: true }), P.btn('Reservar otra clase', { href: F.reservar }),
-  S.pstrip([{ fig: 'reformer.png', figW: 150, figL: -40, figB: 20, ey: 'Promoción · 1 de 3', title: 'Trae a una amiga en diciembre', text: 'Su primera clase es gratis' }, { fig: 'plank.png', figW: 62, figL: 5, figB: 6, ey: 'Promoción · 2 de 3', title: 'Plan anual', text: 'Dos meses de regalo' }]),
+  S.pstrip(PROMOS.map((p, i) => ({ ...p.card, ey: `Promoción · ${i + 1} de ${PROMOS.length}`, title: p.title, text: p.text, href: F.visor }))),
   plan({ leaf: false }), ...shortcuts] });
 
 // --- Reservar -----------------------------------------------------------
@@ -58,6 +83,8 @@ const bio = (ic, action, noteText) => auth([tx('titulo-seccion', 'Hola de nuevo'
 module.exports = [
   board(F.inicio, 'C02 · Inicio con plan y próxima clase', inicio, 'Referencia · clientas'),
   board(F.promo, 'C02p · Inicio con promociones', inicioPromo, 'Referencia · clientas'),
+  { ...board(F.visor, 'C02v · La promoción en pantalla completa', visor, 'Referencia · clientas') },
+  { ...board(F.zoom, 'C02v2 · La promoción con zoom', zoom, 'Referencia · clientas') },
   board(F.reservar, 'C03 · Reservar', reservar, 'Referencia · clientas'),
   board(F.reservas, 'C05 · Mis reservas', reservas, 'Referencia · clientas'),
   board(F.perfil, 'C18 · Perfil', perfil, 'Referencia · clientas'),

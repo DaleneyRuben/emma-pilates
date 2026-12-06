@@ -18,10 +18,7 @@ import {
   SessionDetailController,
   sessionDetail,
 } from '../src/booking/client/client-discovery.controller';
-import {
-  classesLeftThisWeekQuery,
-  ownBookingAroundQuery,
-} from '../src/booking/booking-controller-support';
+import { ownBookingAroundQuery } from '../src/booking/booking-controller-support';
 import { configureApplication } from '../src/http/configure-application';
 import { ProblemDetailsFilter } from '../src/http/problem-details.filter';
 import { authenticatedPrincipalResolver } from '../src/system-identity/authentication/authentication.controller';
@@ -116,7 +113,8 @@ describe('client discovery (e2e)', () => {
                   id: planId,
                   name: 'Bimestral 16 clases',
                   durationDays: 60,
-                  weeklyClassCap: 3,
+                  recommendedWeeklyClasses: 3,
+                  badge: 'Mejor precio',
                   classAllowance: 16,
                   priceCentavos: 56_000,
                   listPriceCentavos: 65_900,
@@ -148,10 +146,6 @@ describe('client discovery (e2e)', () => {
             ]),
         },
         { provide: sessionDetail, useValue: findSessionDetail },
-        {
-          provide: classesLeftThisWeekQuery,
-          useValue: () => Promise.resolve(null),
-        },
         { provide: ownBookingAroundQuery, useValue: findOwnBooking },
         { provide: APP_FILTER, useClass: ProblemDetailsFilter },
       ],
@@ -292,7 +286,10 @@ describe('client discovery (e2e)', () => {
           id: planId,
           name: 'Bimestral 16 clases',
           durationDays: 60,
-          weeklyClassCap: 3,
+          // Deprecated (booking ADR-0016): no weekly cap, always null.
+          weeklyClassCap: null,
+          recommendedWeeklyClasses: 3,
+          badge: 'Mejor precio',
           // Deprecated (ADR-0016): derived for store builds that read months.
           durationMonths: 2,
           classAllowance: 16,

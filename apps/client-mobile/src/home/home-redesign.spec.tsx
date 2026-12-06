@@ -22,8 +22,7 @@ const trimestral = {
   originalClassAllowance: 36,
   remainingClassAllowance: 25,
   startsOn: "2026-11-05",
-  endsOn: "2027-02-05",
-  classesLeftThisWeek: 3,
+  endsOn: "2099-02-05",
 };
 
 async function openHome(subscription: unknown) {
@@ -43,7 +42,7 @@ async function openHome(subscription: unknown) {
 
 // FIX-082 (design audit 2026-11-18, Inicio option A): «Reservar una clase»
 // is the one solid action, the Plan is a light row tappable as a whole with
-// a chevron, and the row says the weekly cap so 25 never contradicts 3.
+// a chevron.
 describe("Client Inicio, option A", () => {
   afterEach(async () => {
     await cleanup();
@@ -85,13 +84,14 @@ describe("Client Inicio, option A", () => {
     expect(inRow.getByText("25")).toHaveStyle({ color: "#93615D", fontSize: 24 });
     expect(inRow.getByText(/^de \d+$/)).toHaveStyle({ fontSize: 12 });
     expect(inRow.getByText("Trimestral")).toBeOnTheScreen();
-    expect(inRow.getByText("Esta semana te quedan 3 · vence el vie 5 feb")).toBeOnTheScreen();
+    // Follow-up 332 (C02o2): no weekly cap and no end date on Inicio.
+    expect(inRow.getByText("Te quedan 25 clases")).toBeOnTheScreen();
     expect(inRow.getByTestId("chevron", hidden)).toBeOnTheScreen();
     expect(screen.queryByText("Activo")).toBeNull();
     expect(screen.queryByRole("button", { name: "Mi plan" })).toBeNull();
     expect(
       screen.getByRole("button", {
-        name: "Mi plan, Trimestral, 25 clases restantes, esta semana te quedan 3, vence el vie 5 feb",
+        name: "Mi plan, Trimestral, 25 de 36 clases, Te quedan 25 clases",
       }),
     ).toBeOnTheScreen();
   });
@@ -119,31 +119,17 @@ describe("Client Inicio, option A", () => {
     await waitFor(() => expect(screen.getByRole("header", { name: "Mi plan" })).toBeOnTheScreen());
   });
 
-  it("leaves the week out without a cap and names the gift classes", async () => {
+  it("counts the gift classes in the classes left", async () => {
     const screen = await openHome({
       status: "active",
-      subscription: { ...trimestral, classesLeftThisWeek: null, extraClasses: 1 },
+      subscription: { ...trimestral, extraClasses: 1 },
     });
 
     const inRow = within(screen.getByTestId("home-plan-card"));
     expect(inRow.getByText("26")).toBeOnTheScreen();
     expect(inRow.getByText(/^de \d+$/)).toBeOnTheScreen();
-    expect(inRow.getByText("25 del plan + 1 de regalo · vence el vie 5 feb")).toBeOnTheScreen();
+    expect(inRow.getByText("Te quedan 26 clases")).toBeOnTheScreen();
     expect(screen.queryByText(/esta semana/i)).toBeNull();
-  });
-
-  // Review of FIX-082: Inicio and Reservar say a used-up week the same way.
-  it("says a used-up week like Reservar does", async () => {
-    const screen = await openHome({
-      status: "active",
-      subscription: { ...trimestral, classesLeftThisWeek: 0 },
-    });
-
-    expect(
-      within(screen.getByTestId("home-plan-card")).getByText(
-        "Ya usaste tus clases de esta semana · vence el vie 5 feb",
-      ),
-    ).toBeOnTheScreen();
   });
 
   // Review of FIX-082: the Guest Pass card keeps its own action, so no second
@@ -156,7 +142,6 @@ describe("Client Inicio, option A", () => {
         planName: "Pase de invitada",
         originalClassAllowance: 1,
         remainingClassAllowance: 1,
-        classesLeftThisWeek: null,
         guestPass: { usedClassStartsAt: null },
       },
     });
@@ -166,18 +151,22 @@ describe("Client Inicio, option A", () => {
     expect(screen.getByTestId("home-guest-pass-card")).toHaveStyle({ alignSelf: "flex-start" });
   });
 
-  it("keeps «Por vencer» as the one exception on the row", async () => {
+  // Follow-up 332 (C02q): the title warns, so the row carries no pill.
+  it("warns in the title instead of a «Por vencer» pill", async () => {
+    const endsOn = new Date(Date.now() + 2 * 86_400_000).toLocaleDateString("en-CA", {
+      timeZone: "America/La_Paz",
+    });
     const screen = await openHome({
       status: "expiring_soon",
-      subscription: { ...trimestral, classesLeftThisWeek: 1, remainingClassAllowance: 1 },
+      subscription: { ...trimestral, remainingClassAllowance: 1, endsOn },
     });
 
     const inRow = within(screen.getByTestId("home-plan-card"));
     expect(inRow.getByText("1")).toBeOnTheScreen();
-    expect(inRow.getByText(/^de \d+$/)).toBeOnTheScreen();
-    expect(inRow.getByText("Esta semana te queda 1 · vence el vie 5 feb")).toBeOnTheScreen();
-    // FIX-089: the exception is the one pill.
-    expect(within(inRow.getByTestId("exception-pill")).getByText("Por vencer")).toBeOnTheScreen();
+    expect(inRow.getByText("Tu plan termina en 2 días")).toBeOnTheScreen();
+    expect(inRow.getByText("Te queda 1 clase")).toBeOnTheScreen();
+    expect(inRow.queryByTestId("exception-pill")).toBeNull();
+    expect(screen.queryByText("Por vencer")).toBeNull();
   });
 
   it("draws the other shortcuts as white tiles with the icon on a 100 disc", async () => {

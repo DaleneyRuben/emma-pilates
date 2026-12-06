@@ -8,6 +8,7 @@ import {
   civilDateRange,
   ClassRow,
   ExceptionPill,
+  FootScrollView,
   formatTimeRange,
   hasStarted,
   InlineError,
@@ -22,7 +23,7 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import { bodyScroll, CardLabel } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
@@ -121,7 +122,7 @@ export function AssistantRescheduleScreen({
         onBack={() => navigation.goBack()}
         title="Reprogramar clase"
       />
-      <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+      <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
         <ClientBanner
           action="Viendo reservas de"
           clientName={clientName}
@@ -178,7 +179,7 @@ export function AssistantRescheduleScreen({
             />
           </View>
         ) : null}
-      </ScrollView>
+      </FootScrollView>
     </Screen>
   );
 }

@@ -6,7 +6,8 @@
  */
 
 /**
- * Most Bookings a week from the base allowance
+ * Deprecated (booking ADR-0016): there is no weekly cap, so it is always null. Kept for older app builds.
+ * @deprecated
  * @nullable
  */
 export type PlanQuoteDtoWeeklyClassCap =

@@ -23,10 +23,11 @@ import {
   useRefetchOnFocus,
   useStickyNotice,
   useWideScreen,
+  FootScrollView,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
@@ -224,7 +225,7 @@ export function EvaluationAvailabilityScreen({
   return (
     <Screen style={styles.screen}>
       {header}
-      <ScrollView
+      <FootScrollView
         contentContainerStyle={styles.content}
         refreshControl={refreshControl}
         testID="evaluation-scroll"
@@ -292,7 +293,7 @@ export function EvaluationAvailabilityScreen({
             }
           />
         )}
-      </ScrollView>
+      </FootScrollView>
       <NoPlanSheet
         onDismiss={() => setNoPlanSheet(false)}
         onPlans={() => {

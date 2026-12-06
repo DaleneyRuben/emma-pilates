@@ -5,17 +5,32 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { PlanInputDtoDurationDays } from "./planInputDtoDurationDays";
-import type { PlanInputDtoWeeklyClassCap } from "./planInputDtoWeeklyClassCap";
 
 export interface PlanInputDto {
   /** @maxLength 80 */
   name: string;
   durationDays: PlanInputDtoDurationDays;
   /**
-   * Only on 60- and 90-day Plans
+   * Advice the apps show, never enforced (booking ADR-0016); omitted on an update keeps it
+   * @minimum 1
+   * @maximum 7
    * @nullable
    */
-  weeklyClassCap: PlanInputDtoWeeklyClassCap;
+  recommendedWeeklyClasses?: number | null;
+  /**
+   * A short label on the Plan card, such as «Ideal para empezar»; omitted on an update keeps it
+   * @maxLength 20
+   * @nullable
+   */
+  badge?: string | null;
+  /**
+   * The admin web before its redesign sends its «Tope semanal» here; it sets the recommendation
+   * @deprecated
+   * @minimum 1
+   * @maximum 7
+   * @nullable
+   */
+  weeklyClassCap?: number | null;
   /** @minimum 1 */
   classAllowance: number;
   /**

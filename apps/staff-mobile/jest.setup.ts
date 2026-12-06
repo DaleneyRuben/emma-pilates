@@ -1,3 +1,4 @@
+import "react-native-gesture-handler/jestSetup";
 import * as matchers from "@testing-library/react-native/matchers";
 import { notifyManager, timeoutManager } from "@tanstack/react-query";
 

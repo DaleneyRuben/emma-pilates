@@ -33,9 +33,12 @@ describe("Client My Bookings", () => {
     // Decision 6 (C05): a following booking is a row that opens its detail,
     // without links of its own; the next one and a waitlist place keep theirs.
     expect(screen.getByTestId("booking-row-booking-far")).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Cancelar reserva" })).toBeNull();
     expect(screen.getByText(/ · faltan menos de 2 h 30$/)).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Reprogramar" })).toBeOnTheScreen();
+    // M13 (ADR-0016): inside the window she may reschedule or still cancel.
+    const hero = within(screen.getByTestId("bookings-next-class"));
+    expect(hero.getByRole("button", { name: "Reprogramar" })).toBeOnTheScreen();
+    expect(hero.getByRole("button", { name: "Cancelar reserva" })).toBeOnTheScreen();
+    expect(screen.getAllByRole("button", { name: "Cancelar reserva" })).toHaveLength(1);
     expect(screen.getByText("En lista de espera")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Salir de la lista de espera" })).toBeOnTheScreen();
     // Walkthrough n.º 8: Próximas | Historial replaces «Ver historial».
@@ -106,8 +109,68 @@ describe("Client My Bookings", () => {
 
     // The detail screen opens in Mis reservas' stack and asks for the class.
     expect(
-      await screen.findByText(/No pudimos cargar la clase|Cancelas gratis hasta/),
+      await screen.findByText(/No pudimos cargar la clase|Cancela y vuelve a tu plan hasta/),
     ).toBeOnTheScreen();
+  });
+
+  // M13 (ADR-0016): a late cancellation is confirmed on the class detail,
+  // where the sheet says the class is deducted.
+  it("opens the class detail to cancel the next class inside the window", async () => {
+    const screen = await openMyBookings(baseRoutes(() => [insideWindow]));
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Cancelar reserva" }));
+
+    expect(await screen.findByText(/No pudimos cargar la clase|Sobre la clase/)).toBeOnTheScreen();
+    expect(screen.queryByTestId("booking-cancel-sheet")).toBeNull();
+  });
+
+  // Review of PR 442: a screen opened just before the window must not offer
+  // the plain cancel once the window has started, because the server now
+  // accepts it as late and deducts the class.
+  describe("when the window starts while Mis reservas is open", () => {
+    const realNow = Date.now;
+    const almost = {
+      ...cancellable,
+      bookingId: "booking-almost",
+      sessionId: "session-almost",
+      ...facts(at(2.5 * hour + 60_000)),
+    };
+    const later = () => jest.spyOn(Date, "now").mockReturnValue(realNow() + 2 * 60_000);
+    afterEach(() => jest.restoreAllMocks());
+
+    it("opens the class detail instead of the plain sheet", async () => {
+      const screen = await openMyBookings(baseRoutes(() => [almost]));
+      const cancel = await screen.findByRole("button", { name: "Cancelar reserva" });
+
+      later();
+      await fireEvent.press(cancel);
+
+      expect(
+        await screen.findByText(/No pudimos cargar la clase|Sobre la clase/),
+      ).toBeOnTheScreen();
+      expect(screen.queryByTestId("booking-cancel-sheet")).toBeNull();
+    });
+
+    it("sends no plain cancel from a sheet left open past the start of the window", async () => {
+      const cancelled = jest.fn();
+      const screen = await openMyBookings({
+        ...baseRoutes(() => [almost]),
+        "DELETE /api/v1/bookings/booking-almost": () => {
+          cancelled();
+          return new Response(null, { status: 204 });
+        },
+      });
+      await fireEvent.press(await screen.findByRole("button", { name: "Cancelar reserva" }));
+      await screen.findByText("¿Cancelar esta reserva?");
+
+      later();
+      await fireEvent.press(screen.getByRole("button", { name: "Sí, cancelar reserva" }));
+
+      expect(
+        await screen.findByText(/No pudimos cargar la clase|Sobre la clase/),
+      ).toBeOnTheScreen();
+      expect(cancelled).not.toHaveBeenCalled();
+    });
   });
 
   it("shows an empty state that leads to booking", async () => {

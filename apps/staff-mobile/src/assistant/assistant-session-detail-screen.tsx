@@ -25,7 +25,7 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { bodyScroll } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
@@ -40,6 +40,7 @@ import { ClientBanner } from "./client-banner";
 import { useClientBookedSessionIds } from "./client-booked-sessions";
 import { useShowClientBookings } from "./show-client-bookings";
 import type { ClientContext } from "./client-overview-screen";
+import { FootColumnScrollView } from "../ui/foot-column";
 
 export type ConfirmedBooking = {
   bookingId: string;
@@ -59,7 +60,6 @@ const bookingProblems: Record<string, string> = {
   active_waitlist_entry_exists: "La clienta ya está en la lista de espera.",
   no_eligible_subscription: "La clienta no tiene clases disponibles en su plan.",
   booking_access_denied: "Solo puedes reservar en tus sucursales.",
-  weekly_cap_reached: "Ya usaste tus clases de esta semana.",
   booking_window_exceeded: "Esa clase todavía no abre para reservar.",
 };
 
@@ -206,8 +206,8 @@ export function AssistantSessionDetailScreen({
     <Screen style={styles.screen}>
       {/* E-R03T: the header keeps the page margin; only the class is centred. */}
       {back}
-      <CenteredCard maxWidth={640} style={styles.column}>
-        <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+      <CenteredCard maxWidth={640} reachesFoot style={styles.column}>
+        <FootColumnScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
           {banner}
           <CapacitySummary
             availableSeats={detail.availableSeats}
@@ -297,7 +297,7 @@ export function AssistantSessionDetailScreen({
               </>
             )}
           </View>
-        </ScrollView>
+        </FootColumnScrollView>
       </CenteredCard>
     </Screen>
   );

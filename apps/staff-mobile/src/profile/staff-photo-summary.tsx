@@ -57,7 +57,8 @@ export function StaffPhotoSummary({
   /** False while an Administrator sees the app as her (walkthrough finding 115). */
   editable?: boolean;
   member: StaffProfileDto;
-  note: string;
+  /** Beside the photo actions; none leaves the actions alone. */
+  note?: string;
   /** Her Role and Branches under her name, «Instructora · Achumani, Norte» (follow-up 293). */
   roleLine: string;
 }) {
@@ -147,29 +148,33 @@ export function StaffPhotoSummary({
           {member.phone ? <Text variant="secundario">{phoneWithFlag(member.phone)}</Text> : null}
         </View>
       </View>
-      <View style={styles.actions}>
-        {!editable ? null : state.status === "removing" ? (
-          <Text variant="secundario">Quitando foto…</Text>
-        ) : (
-          <View style={styles.buttons}>
-            <Pressable
-              accessibilityLabel="Cambiar foto"
-              accessibilityRole="button"
-              onPress={() => void change()}
-              style={({ pressed }) => [styles.capsule, pressed && styles.pressed]}
-            >
-              <Glyph color={colors.text} name="camera" size={16} strokeWidth={1.7} />
-              <Text variant="boton-chico">Cambiar foto</Text>
-            </Pressable>
-            {member.photo === null ? null : (
-              <TextButton label="Quitar foto" onPress={() => void remove()} />
-            )}
-          </View>
-        )}
-        <Text style={styles.note} variant="secundario">
-          {note}
-        </Text>
-      </View>
+      {!editable && note === undefined ? null : (
+        <View style={styles.actions}>
+          {!editable ? null : state.status === "removing" ? (
+            <Text variant="secundario">Quitando foto…</Text>
+          ) : (
+            <View style={styles.buttons}>
+              <Pressable
+                accessibilityLabel="Cambiar foto"
+                accessibilityRole="button"
+                onPress={() => void change()}
+                style={({ pressed }) => [styles.capsule, pressed && styles.pressed]}
+              >
+                <Glyph color={colors.text} name="camera" size={16} strokeWidth={1.7} />
+                <Text variant="boton-chico">Cambiar foto</Text>
+              </Pressable>
+              {member.photo === null ? null : (
+                <TextButton label="Quitar foto" onPress={() => void remove()} />
+              )}
+            </View>
+          )}
+          {note === undefined ? null : (
+            <Text style={styles.note} variant="secundario">
+              {note}
+            </Text>
+          )}
+        </View>
+      )}
       {/* E-F01c, E-F01e: one Destructivo aviso, «Reintentar» inside it. */}
       {state.status === "failed" ? (
         <NoticeRow danger message={state.message} testID="staff-photo-failed" />

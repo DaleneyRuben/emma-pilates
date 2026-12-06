@@ -14,6 +14,11 @@ export const commandProblem = (error: Error): HttpException | null => {
 
   const problems: Record<string, [string, string]> = {
     'Session is full': ['session_full', 'Session is full'],
+    // Booking ADR-0015: an Observation holds her Subscription.
+    'Subscription is on hold': [
+      'subscription_paused',
+      'Subscription is on hold until the payment is regularized',
+    ],
     guest_pass_already_used: [
       'guest_pass_already_used',
       'A Guest Pass is once in a lifetime',
@@ -25,10 +30,6 @@ export const commandProblem = (error: Error): HttpException | null => {
     'No eligible Subscription': [
       'no_eligible_subscription',
       'No eligible Subscription',
-    ],
-    'Weekly cap reached': [
-      'weekly_cap_reached',
-      'Ya usaste tus clases de esta semana.',
     ],
     'Client already has an overlapping Booking': [
       'booking_overlap',
@@ -46,6 +47,10 @@ export const commandProblem = (error: Error): HttpException | null => {
     'Idempotency Key was reused with a different request': [
       'idempotency_key_reused',
       'Idempotency Key was reused with a different request',
+    ],
+    'Session has already started': [
+      'session_already_started',
+      'Session has already started',
     ],
     'Booking is inside the Cancellation Window': [
       'booking_cancellation_window',

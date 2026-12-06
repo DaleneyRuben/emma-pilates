@@ -1,7 +1,6 @@
 import type { PlanDto } from "@pilates/api-contracts";
 import {
   colors,
-  describeWeeklyCap,
   discountPercent,
   formatCancellationWindow,
   Glyph,
@@ -18,7 +17,7 @@ import { classesIncluded } from "./plan-includes-copy";
 import { Image, StyleSheet, View } from "react-native";
 
 import { formatBolivianos } from "./plan-format";
-import { planValidity } from "./plans-screen";
+import { planRecommendation, planValidity } from "./plan-catalog";
 
 /**
  * Redesign C09: the price is the screen's main card, the discount as a white
@@ -75,6 +74,7 @@ export function PlanIncludes({
   plan: PlanDto;
 }) {
   const classes = classesIncluded(plan.classAllowance, activeBranchCount);
+  const recommendation = planRecommendation(plan);
   return (
     <View>
       <SectionTitle>Qué incluye</SectionTitle>
@@ -84,12 +84,13 @@ export function PlanIncludes({
         {cancellationWindowMinutes === undefined ? null : (
           <Fact
             icon="undo"
-            text={`Cancela sin costo hasta ${formatCancellationWindow(cancellationWindowMinutes)} antes`}
+            text={`Cancela y vuelve a tu plan hasta ${formatCancellationWindow(cancellationWindowMinutes)} antes`}
           />
         )}
         <Fact icon="sun" text={`${plan.durationDays} días desde la fecha de inicio`} />
-        {plan.weeklyClassCap === null ? null : (
-          <Fact icon="clock" text={describeWeeklyCap(plan.weeklyClassCap) ?? ""} />
+        {/* Follow-up 334 (C09, 09T): advice the studio sets, never a limit (ADR-0016). */}
+        {recommendation === null ? null : (
+          <Fact icon="clock" text={`Recomendado: ${recommendation}`} />
         )}
       </View>
     </View>

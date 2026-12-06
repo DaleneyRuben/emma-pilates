@@ -39,8 +39,8 @@ const renewFrom = async (view: object) => {
   );
   await fireEvent.press(screen.getByRole("button", { name: /^Mi plan/ }));
   await fireEvent.press(await screen.findByRole("button", { name: "Renovar mi plan" }));
-  // C3 A: her Plan sits on top, to renew.
-  await fireEvent.press(await screen.findByRole("button", { name: "Renovar este plan" }));
+  // C08c2: the list opens on her Plan's duration; she taps her Plan.
+  await fireEvent.press(await screen.findByTestId("plan-card-plan-8"));
   expect(await screen.findByText("Desglose")).toBeOnTheScreen();
   return { created, screen };
 };

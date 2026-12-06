@@ -23,12 +23,10 @@ describe('BookingController', () => {
   const createBooking = jest.fn();
   const joinWaitlist = jest.fn();
   const listAvailability = jest.fn();
-  const classesLeft = jest.fn().mockResolvedValue(null);
   const controller = new BookingController(
     createBooking,
     joinWaitlist,
     listAvailability,
-    classesLeft,
     resolvePrincipal,
   );
 
@@ -56,8 +54,7 @@ describe('BookingController', () => {
     );
   });
 
-  it('attaches the classes left this week for a Client', async () => {
-    classesLeft.mockResolvedValue(2);
+  it('attaches no weekly count for a Client (booking ADR-0016)', async () => {
     listAvailability.mockResolvedValue([
       {
         id: 'session-id',
@@ -75,13 +72,8 @@ describe('BookingController', () => {
       {
         id: 'session-id',
         startsAt: new Date('2026-09-15T15:00:00.000Z'),
-        classesLeftThisWeek: 2,
       },
     ]);
-    expect(classesLeft).toHaveBeenCalledWith(
-      'client-id',
-      new Date('2026-09-15T14:00:00.000Z'),
-    );
   });
 
   it('lists cancelled classes for Staff who ask, never for a Client (FIX-052)', async () => {
@@ -198,7 +190,27 @@ describe('BookingController', () => {
     );
   });
 
-  it('returns a stable problem code when a Booking is inside the Cancellation Window', async () => {
+  it('returns a stable problem code when the Session has already started', async () => {
+    const cancelBooking = jest
+      .fn()
+      .mockRejectedValue(new Error('Session has already started'));
+    const cancellationController = new BookingCancellationController(
+      cancelBooking,
+      resolvePrincipal,
+    );
+
+    await expect(
+      cancellationController.cancel(
+        '11111111-1111-4111-8111-111111111111',
+        'Bearer AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+      ),
+    ).rejects.toMatchObject({
+      response: { code: 'session_already_started' },
+      status: 409,
+    });
+  });
+
+  it('keeps the cancellation window code for a staff cancellation inside it', async () => {
     const cancelBooking = jest
       .fn()
       .mockRejectedValue(
@@ -259,7 +271,34 @@ describe('BookingController', () => {
       controller.list('Bearer AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'),
     ).resolves.toEqual([{ bookingId: 'booking-id', sessionId: 'session-id' }]);
 
-    expect(listClassHistory).toHaveBeenCalledWith(principal);
+    expect(listClassHistory).toHaveBeenCalledWith(principal, {
+      includeAbsences: false,
+    });
+  });
+
+  // Item 11: only an app that draws no-shows asks for them; older builds never see one.
+  it('adds the no-shows to the class history only when asked', async () => {
+    const listClassHistory = jest.fn().mockResolvedValue([]);
+    const controller = new ClassHistoryController(
+      listClassHistory,
+      resolvePrincipal,
+    );
+
+    await controller.list(
+      'Bearer AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+      {
+        includeAbsences: 'true',
+      },
+    );
+
+    expect(listClassHistory).toHaveBeenCalledWith(principal, {
+      includeAbsences: true,
+    });
+    await expect(
+      controller.list('Bearer AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', {
+        includeAbsences: 'yes',
+      }),
+    ).rejects.toThrow();
   });
 
   it('records a Trainer attendance roster', async () => {

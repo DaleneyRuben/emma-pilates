@@ -32,3 +32,18 @@ appId: ${APP_ID}
 - tapOn:
     text: "Not Now"
     optional: true
+# Follow-up 332 (C27): a Client's first sign-in opens the welcome once; every
+# fixture Client has never seen it, so close it the first time. A flow that
+# checks the welcome itself passes KEEP_WELCOME: "yes".
+- runFlow:
+    when:
+      true: ${KEEP_WELCOME != "yes"}
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: "welcome-start"
+          timeout: 6000
+          optional: true
+      - tapOn:
+          id: "welcome-start"
+          optional: true

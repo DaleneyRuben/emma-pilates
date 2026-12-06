@@ -10,7 +10,7 @@ import {
   useInDetailPanel,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { BackBar } from "../ui/back-bar";
 import { bodyScroll, CardLabel, RowCard } from "../ui/card-pieces";
@@ -21,6 +21,7 @@ import { payPeriodHeading } from "./pay-period-heading";
 import { StatementGate } from "./statement-gate";
 import { useOwnPay } from "./use-own-pay";
 import { usePreviousScreenLabel } from "../ui/previous-screen-label";
+import { FootColumn, FootColumnScrollView } from "../ui/foot-column";
 
 export type PayGroupParams = { statementId: string; group: PayGroupKey };
 
@@ -72,7 +73,7 @@ export function PayGroupScreen({ route }: { route: { params: PayGroupParams } })
         const { days, undated } = linesByDay(group?.lines ?? []);
         return (
           <Screen style={styles.screen}>
-            <View style={styles.body} testID="pay-group">
+            <FootColumn style={styles.body} testID="pay-group">
               <ScreenHeader
                 eyebrow={payPeriodHeading(statement).heading}
                 backLabel={backLabel}
@@ -80,7 +81,7 @@ export function PayGroupScreen({ route }: { route: { params: PayGroupParams } })
                 subtitle={group === undefined ? undefined : groupSummary(group)}
                 title={group?.label ?? "Sin líneas"}
               />
-              <ScrollView
+              <FootColumnScrollView
                 contentContainerStyle={[
                   bodyScroll.content,
                   styles.content,
@@ -112,8 +113,8 @@ export function PayGroupScreen({ route }: { route: { params: PayGroupParams } })
                   </View>
                 ))}
                 {undated.length === 0 ? null : <UndatedRows lines={undated} />}
-              </ScrollView>
-            </View>
+              </FootColumnScrollView>
+            </FootColumn>
           </Screen>
         );
       }}

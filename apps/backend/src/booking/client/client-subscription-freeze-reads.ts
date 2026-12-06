@@ -1,5 +1,6 @@
 import type { PrismaClient } from '../../generated/prisma/client';
 import { loadQueuedRenewalStart } from '../payments/freeze-window';
+import { clientSubscriptionPauseReads } from './client-subscription-pause-reads';
 import { readInactiveInvite } from './prisma-inactive-invite';
 import type { ClientFreezeSummary } from './client-subscription';
 
@@ -11,6 +12,8 @@ const civil = (date: Date) => date.toISOString().slice(0, 10);
  * length, and the start of a next plan already queued, which caps the days.
  */
 export const clientSubscriptionFreezeReads = (prisma: PrismaClient) => ({
+  // Follow-up 331: the hold an Observation puts on the Plan, and a void.
+  ...clientSubscriptionPauseReads(prisma),
   // Kept here so booking.module.ts, past the size limit, does not grow: a
   // friend whose code gave no pass (walkthrough n.º 22, C02j).
   readInactiveInvite: (clientId: string) =>

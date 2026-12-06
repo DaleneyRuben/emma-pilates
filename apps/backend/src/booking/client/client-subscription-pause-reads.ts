@@ -1,0 +1,63 @@
+import type { PrismaClient } from '../../generated/prisma/client';
+import { PaymentState } from '../../generated/prisma/client';
+import { boliviaDate } from '../../time/bolivia-time';
+import type { ClientPause } from './client-subscription';
+
+const regularizationStates: Record<string, ClientPause['regularization']> = {
+  pending: 'in_review',
+  rejected: 'rejected',
+};
+
+/**
+ * Booking ADR-0015 (follow-up 331, C2–C8): Mi plan's hold, from the live
+ * Observation on the Plan's Payment and its latest receipt, and the day a
+ * voided sale ended the Plan.
+ */
+export const clientSubscriptionPauseReads = (prisma: PrismaClient) => ({
+  readPause: async (subscriptionId: string): Promise<ClientPause | null> => {
+    const observation = await prisma.paymentObservation.findFirst({
+      where: {
+        endedAt: null,
+        payment: { subscription: { id: subscriptionId } },
+      },
+      select: {
+        reason: true,
+        observedAt: true,
+        payment: { select: { id: true, amountDueCentavos: true } },
+        regularizations: {
+          orderBy: [{ submittedAt: 'desc' }, { id: 'desc' }],
+          take: 1,
+          select: { state: true, rejectionReason: true },
+        },
+      },
+    });
+    if (observation === null) return null;
+    const latest = observation.regularizations[0];
+    const regularization =
+      latest === undefined
+        ? 'awaiting_receipt'
+        : (regularizationStates[latest.state] ?? 'awaiting_receipt');
+    return {
+      paymentId: observation.payment.id,
+      reason: observation.reason,
+      observedAt: observation.observedAt.toISOString(),
+      amountDueCentavos: observation.payment.amountDueCentavos,
+      regularization,
+      ...(regularization === 'rejected' && latest?.rejectionReason != null
+        ? { rejectionReason: latest.rejectionReason }
+        : {}),
+    };
+  },
+  readVoidedOn: (subscriptionId: string): Promise<string | null> =>
+    prisma.subscription
+      .findUnique({
+        where: { id: subscriptionId },
+        select: { payment: { select: { state: true, voidedAt: true } } },
+      })
+      .then((row) =>
+        row?.payment?.state === PaymentState.VOIDED &&
+        row.payment.voidedAt !== null
+          ? boliviaDate(row.payment.voidedAt).toISOString().slice(0, 10)
+          : null,
+      ),
+});

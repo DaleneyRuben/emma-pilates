@@ -60,6 +60,7 @@ export function AmountSheet({
           keyboardType="decimal-pad"
           onChangeText={setText}
           placeholder="0"
+          returnKeyType="done"
           style={[fieldTextProps(text, "cifra-grande").style, styles.input]}
           testID="salary-amount-input"
           value={text}

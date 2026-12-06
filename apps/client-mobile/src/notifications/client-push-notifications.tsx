@@ -31,7 +31,7 @@ export function ClientPushNotifications({
   const ref = useNavigationContainerRef<ParamListBase>();
   const open = useCallback(
     (payload: PushPayload) => {
-      const route = clientNotificationDestination(payload.destinationType);
+      const route = clientNotificationDestination(payload.destinationType, payload.type);
       if (route !== null) ref.navigate(...route);
     },
     [ref],

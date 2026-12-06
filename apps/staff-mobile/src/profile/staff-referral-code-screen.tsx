@@ -1,6 +1,7 @@
 import { getGetOwnReferralCodeQueryKey, useGetOwnReferralCode } from "@pilates/api-contracts";
 import {
   BrandToast,
+  FootScrollView,
   LoadingState,
   QueryFailure,
   referralInviteLink,
@@ -14,7 +15,7 @@ import {
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
-import { ScrollView, Share, StyleSheet, View } from "react-native";
+import { Share, StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
@@ -69,7 +70,7 @@ export function StaffReferralCodeScreen() {
   return (
     <Screen style={styles.screen}>
       {header}
-      <ScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+      <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
         <ShareableReferralCodeCard
           code={code}
           emphasis
@@ -97,7 +98,7 @@ export function StaffReferralCodeScreen() {
             funcionar; las clientas que ya se registraron siguen contigo.
           </Text>
         </View>
-      </ScrollView>
+      </FootScrollView>
       {toast === null ? null : <BrandToast onClose={() => setNotice(undefined)} title={toast} />}
     </Screen>
   );
