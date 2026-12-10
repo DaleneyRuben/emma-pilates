@@ -307,9 +307,7 @@ describe("Assistant Client flows", () => {
       idempotencyKey: expect.stringMatching(/^[0-9a-f-]{36}$/),
     });
     // v2: a centred state, «8 clases» once.
-    expect(
-      screen.getByText("El plan de Lucía ya está activo."),
-    ).toBeOnTheScreen();
+    expect(screen.getByText("El plan de Lucía ya está activo.")).toBeOnTheScreen();
     expect(screen.getAllByText("8 clases")).toHaveLength(1);
     expect(screen.getByText("Cobrado en efectivo")).toBeOnTheScreen();
     expect(screen.getByText("jue 22 oct")).toBeOnTheScreen();

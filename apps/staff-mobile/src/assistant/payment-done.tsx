@@ -1,104 +1,163 @@
-import { PrimaryButton, StateScreen } from "@pilates/mobile-core";
-import { useEffect, useEffectEvent } from "react";
-import { BackHandler, StyleSheet, View } from "react-native";
+import { useReadSaleMistakeReport } from "@pilates/api-contracts";
+import { BrandToast, PrimaryButton, useTransientNotice } from "@pilates/mobile-core";
+import { CommonActions, useNavigation, type ParamListBase } from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { useState } from "react";
 
-import { bodyScroll, RowCard } from "../ui/card-pieces";
-import { BackBar } from "../ui/back-bar";
-import { useRootScreenLabel } from "../ui/previous-screen-label";
+import { AdminQrSaleDone } from "../administrator/admin-qr-sale-done";
+import { useStaffFetcher } from "../staff-fetcher";
+import { useStaffRole } from "../staff-role";
+import { MistakeReported, MistakeRow } from "../ui/mistake-row";
 import { ValueRow } from "../ui/value-row";
-import { CenteredCard } from "./assistant-layout";
-import { FootColumnScrollView } from "../ui/foot-column";
+import { useAssistantWorkspace } from "./assistant-workspace";
+import type { ClientContext } from "./client-overview-screen";
+import { SaleMistakeSheet } from "./sale-mistake-sheet";
+import { SaleResultFrame } from "./sale-result-frame";
+
+const toastMilliseconds = 4000;
+
+const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
 
 /**
- * S10 «¡Pago registrado!» and «Comprobante enviado» (E-P06, E-P07): the state
- * card, the sale's rows on their own card, and «Volver a Clientas» in the
- * white footer. The band's back arrow takes the same way out.
+ * S10 «¡Pago registrado!» and «Comprobante enviado» (E-P06, E-P06a, E-P07,
+ * E-P07a, E-P09b for the Coordinator). Cash goes on to «Reservar clase para
+ * Valentina»; QR ends with «Listo»; both close the card with «¿Te
+ * equivocaste?» (E-P08, E-P08a). The Administrator's own QR sale is E-D42.
  */
 export function PaymentDone({
   amount,
   classes,
+  client,
   endsOn,
-  firstName,
   kind,
   onBack,
+  paymentId,
   scheduled,
   startsOn,
 }: {
   amount: string;
   classes: string;
+  client: ClientContext;
   endsOn?: string;
-  firstName: string;
   kind: "cash" | "transfer";
+  /** To the tab's root, dropping plan and payment. */
   onBack: () => void;
+  paymentId: string;
   /** A renewal starts later instead of at once. */
   scheduled: boolean;
-  /** The scheduled Plan's first day, «20 de octubre». */
+  /** The scheduled Plan's first day, «mar 8 dic». */
   startsOn?: string;
 }) {
+  const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
+  const workspace = useAssistantWorkspace();
+  const fetcher = useStaffFetcher();
+  const role = useStaffRole();
+  const [reporting, setReporting] = useState(false);
+  const [toast, setToast] = useState<string | undefined>(undefined);
+  const notice = useTransientNotice(toast, toastMilliseconds, () => setToast(undefined));
+  const read = useReadSaleMistakeReport(paymentId, { fetcher });
+  const report = read.data?.status === 200 ? read.data.data.report : null;
+  const name = firstName(client.clientName);
   const cash = kind === "cash";
-  // E-P06, E-P07: the back link names where it returns, the tab's root
-  // (Clientas, or Hoy when the sale began there), not «Elige un plan» under it.
-  const root = useRootScreenLabel() ?? "Clientas";
-  // The only way on is «Volver a <root>»: the Android back button takes it
-  // too instead of reopening the spent plan list (MOB-074).
-  const back = useEffectEvent(onBack);
-  useEffect(() => {
-    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
-      back();
-      return true;
+  const starts = scheduled && startsOn !== undefined ? startsOn : undefined;
+
+  if (!cash && role === "administrator") {
+    return (
+      <AdminQrSaleDone
+        amount={amount}
+        classes={classes}
+        firstName={name}
+        onBack={onBack}
+        onConfirm={() => {
+          navigation.popToTop();
+          // The same way a payment notice opens it (queue mode, Inicio under it).
+          navigation.navigate("PaymentsTab", {
+            screen: "ReviewPayment",
+            params: { paymentId, queue: true },
+            initial: false,
+          });
+        }}
+        startsOn={starts}
+      />
+    );
+  }
+
+  // E-P06 «Reservar clase para Valentina»: the class list for her, over her
+  // file (the tablet shows the file beside the search), never over the sale.
+  const book = () => {
+    if (workspace.split) workspace.show({ view: "overview", clientId: client.clientId });
+    navigation.dispatch((state) => {
+      const file = state.routes.findLastIndex((route) => route.name === "ClientOverview");
+      const kept = state.routes.slice(0, file === -1 ? 1 : file + 1);
+      const routes = [...kept, { name: "BrowseSessions", params: client }];
+      return CommonActions.reset({ ...state, index: routes.length - 1, routes });
     });
-    return () => subscription.remove();
-  }, []);
+  };
+
+  const rows = [
+    <ValueRow key="plan" label="Plan" value={classes} />,
+    ...(starts === undefined ? [] : [<ValueRow key="starts" label="Empieza" value={starts} />]),
+    <ValueRow
+      key="amount"
+      label={cash ? "Cobrado en efectivo" : "Transferencia por QR"}
+      value={amount}
+    />,
+    ...(cash && endsOn !== undefined ? [<ValueRow key="ends" label="Vence" value={endsOn} />] : []),
+  ];
   const note = cash
     ? scheduled
-      ? `El plan de ${firstName} queda programado y el efectivo entró en la caja de hoy.`
-      : `El plan de ${firstName} ya está activo y el efectivo entró en la caja de hoy.`
-    : scheduled && startsOn !== undefined
-      ? `Administración lo revisa y programa el plan siguiente de ${firstName}, que empieza el ${startsOn}. No entra en la caja de hoy.`
-      : `Administración lo revisa y activa el plan de ${firstName}. No entra en la caja de hoy.`;
+      ? `El plan de ${name} queda programado.`
+      : `El plan de ${name} ya está activo.`
+    : scheduled
+      ? "Administración confirma el pago y programa el plan."
+      : `${name} podrá reservar cuando administración confirme el pago.`;
   return (
-    <>
-      {/* E-P06T: the back link spans the screen at the gutter; the result is centred. */}
-      <BackBar back={root} onBack={onBack} />
-      <CenteredCard maxWidth={520} reachesFoot style={styles.column}>
-        <FootColumnScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
-          <StateScreen
-            discSize={56}
-            icon="check"
-            layout="result"
-            note={note}
-            testID="payment-done-result"
-            title={cash ? "¡Pago registrado!" : "Comprobante enviado"}
-          />
-          <RowCard>
-            <ValueRow label="Plan" value={classes} />
-            {scheduled && startsOn !== undefined ? (
-              <ValueRow label="Empieza" value={startsOn} />
-            ) : null}
-            <ValueRow
-              label={cash ? "Cobrado en efectivo" : "Transferencia por QR"}
-              value={amount}
-            />
-            {cash ? (
-              endsOn === undefined ? null : (
-                <ValueRow label="Vence" value={endsOn} />
-              )
-            ) : (
-              <ValueRow label="Estado" value="En revisión" />
-            )}
-          </RowCard>
-          {/* Redesign (rule 27): the actions end the content, no footer panel. */}
-          <View style={bodyScroll.end} testID="payment-done-actions">
+    <SaleResultFrame
+      actions={
+        <>
+          {cash ? (
             <PrimaryButton
-              label={`Volver a ${root}`}
-              onPress={onBack}
-              testID="cash-back-to-client"
+              label={`Reservar clase para ${name}`}
+              onPress={book}
+              testID="payment-done-book"
             />
-          </View>
-        </FootColumnScrollView>
-      </CenteredCard>
-    </>
+          ) : (
+            <PrimaryButton label="Listo" onPress={onBack} testID="payment-done-finish" />
+          )}
+          {report === null ? null : (
+            <MistakeReported
+              now={new Date()}
+              reason={report.reason}
+              reportedAt={report.reportedAt}
+              testID="payment-done-mistake-reported"
+            />
+          )}
+        </>
+      }
+      after={
+        <>
+          {reporting ? (
+            <SaleMistakeSheet
+              onClose={() => setReporting(false)}
+              onReported={() => {
+                setReporting(false);
+                setToast("Avisamos a administración");
+              }}
+              paymentId={paymentId}
+            />
+          ) : null}
+          {notice === null ? null : <BrandToast brief title={notice} />}
+        </>
+      }
+      cardEnd={
+        report === null ? (
+          <MistakeRow onPress={() => setReporting(true)} testID="payment-done-mistake" />
+        ) : null
+      }
+      note={note}
+      onBack={onBack}
+      rows={rows}
+      title={cash ? "¡Pago registrado!" : "Comprobante enviado"}
+    />
   );
 }
-
-const styles = StyleSheet.create({ column: { gap: 0 } });

@@ -4,7 +4,13 @@ import { clearMobileQueryCache, formatStartTime } from "@pilates/mobile-core";
 import App from "../../App";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
 import { saleMistakeState } from "../test-support/usability-fixtures";
-import { assistant, assistantRoutes, expiredOverview, lucia, openLucia } from "./assistant-fixtures";
+import {
+  assistant,
+  assistantRoutes,
+  expiredOverview,
+  lucia,
+  openLucia,
+} from "./assistant-fixtures";
 
 jest.setTimeout(30_000);
 
@@ -97,7 +103,8 @@ describe("the sale result (E-P06, E-P07)", () => {
     // Back from the class list lands on her file, not on the spent sale.
     await fireEvent.press(screen.getByRole("button", { name: "Volver a Lucía Fernández" }));
     await waitFor(() => expect(screen.getByLabelText("Lucía Fernández")).toBeOnTheScreen());
-    expect(screen.queryByLabelText("Registrar pago")).toBeNull();
+    expect(screen.queryByLabelText("Elige un plan")).toBeNull();
+    expect(screen.queryByText("¡Pago registrado!")).toBeNull();
   });
 
   it("ends a QR sale with «Listo», back to Clientas, without the «Estado» row", async () => {
@@ -201,9 +208,7 @@ describe("«¿Te equivocaste?» on the sale result (E-P08, E-P08a)", () => {
     const screen = await openLucia(
       saleRoutes({
         "/api/v1/assistant/payments/payment-cash/mistake-report": () =>
-          jsonResponse(
-            saleMistakeState({ reason: "Era otro plan.", reportedAt }),
-          ),
+          jsonResponse(saleMistakeState({ reason: "Era otro plan.", reportedAt })),
       }),
     );
     await sellEightClasses(screen, "cash");

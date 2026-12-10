@@ -69,8 +69,6 @@ const paymentProblems: Record<string, string> = {
     "La clienta tiene una clase reservada con su acceso actual. Elige un inicio después de esa clase.",
 };
 
-const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
-
 /**
  * S10 «Registrar pago», staff pick E3 C: what is collected on top, Efectivo
  * or QR as large options, «Empieza» as a strip of days, «Pide factura» as a
@@ -193,14 +191,15 @@ export function ConfirmCashPaymentScreen({
         <PaymentDone
           amount={result === null ? amount : formatMoney(result.payment.amountDueCentavos)}
           classes={describeClasses(result?.payment.classAllowance ?? quote.classAllowance)}
+          client={{ clientId, clientName, clientPhoto }}
           endsOn={result?.subscription ? formatListDate(result.subscription.endsOn) : undefined}
-          firstName={firstName(clientName)}
           kind={sent.kind}
           onBack={() => {
             if (workspace.split) workspace.show({ view: "overview", clientId });
             // Back to the tab's root: Clientas' search, or Hoy when the sale began there (E7).
             navigation.popToTop();
           }}
+          paymentId={sent.kind === "cash" ? sent.result.payment.id : sent.paymentId}
           scheduled={renewalStartsOn !== undefined}
           startsOn={nextStart === undefined ? undefined : formatListDate(nextStart)}
         />
