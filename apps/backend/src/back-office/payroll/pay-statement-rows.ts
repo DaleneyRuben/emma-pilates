@@ -79,7 +79,32 @@ export const toView = (row: StatementRow) => ({
     detail: line.detail,
     amountCentavos: line.amountCentavos,
   })),
+  ...unmarkedEvaluationsOf(row),
 });
+
+// Owner, 2026-12-10 («(b) Como la instructora»): a Nutritionist's Evaluations
+// still unmarked are her attendance_pending lines. Only her statements say it.
+const unmarkedEvaluationsOf = (
+  row: StatementRow,
+): { unmarkedEvaluations?: number } =>
+  row.staffMember.role === 'NUTRITIONIST'
+    ? {
+        unmarkedEvaluations: row.lines.filter(
+          (line) => line.kind === lineKinds.attendance_pending,
+        ).length,
+      }
+    : {};
+
+// «Mis pagos» lists only what pays: a Nutritionist's unmarked Evaluations stay
+// out of her own statement until she marks them, and show as the count.
+export const toOwnView = (row: StatementRow) => {
+  const view = toView(row);
+  if (row.staffMember.role !== 'NUTRITIONIST') return view;
+  return {
+    ...view,
+    lines: view.lines.filter((line) => line.kind !== 'attendance_pending'),
+  };
+};
 
 // The draft is unchanged when it holds the same lines in the same order and
 // the same total: the hourly re-draft then writes nothing.

@@ -19,6 +19,7 @@ import {
 import {
   approvableOn,
   statementSelect,
+  toOwnView,
   toView,
   type DraftLine,
 } from './pay-statement-rows';
@@ -194,7 +195,7 @@ export const createPrismaPayStatements = (
         orderBy: { periodStart: 'desc' },
         select: statementSelect,
       });
-      return rows.map(toView);
+      return rows.map(toOwnView);
     },
 
     // Owner, 2026-11-28: the amount and the day can differ from the

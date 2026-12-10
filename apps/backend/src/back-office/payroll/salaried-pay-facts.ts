@@ -95,7 +95,7 @@ export const salariedMonthFacts = async (
           .map((held) => ({
             day: boliviaDate(held.startsAt),
             clientName: held.clientName,
-            noShow: held.noShow,
+            attendance: held.attendance,
           })),
       }),
     ),
