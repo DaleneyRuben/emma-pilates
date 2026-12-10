@@ -111,8 +111,8 @@ describe("Invita a una amiga (BKM-014)", () => {
     share.mockRestore();
   });
 
-  // Walkthrough n.º 20 (C16s): each friend's next step under her status.
-  it("tells the host what comes next for each friend", async () => {
+  // Round 2 (C16s, 16Ts): only a won class gets a line under her status.
+  it("adds a line only under a friend who earned the host a class", async () => {
     const friend = (id: string, invitationStatus: string) => ({
       referredClientId: id,
       referredName: `Amiga ${id}`,
@@ -128,9 +128,11 @@ describe("Invita a una amiga (BKM-014)", () => {
       ),
     );
 
-    expect(await screen.findByText("Ganaste 1 clase. Ya está en tu plan.")).toBeOnTheScreen();
-    expect(screen.getByText("Si compra su primer plan, ganas una clase.")).toBeOnTheScreen();
-    expect(screen.getByText("Todavía no reservó su clase gratis.")).toBeOnTheScreen();
+    expect(await screen.findByText("Ganaste 1 clase")).toBeOnTheScreen();
+    expect(screen.getByText("Clase reservada")).toBeOnTheScreen();
+    expect(screen.queryByText("Si compra su primer plan, ganas una clase.")).toBeNull();
+    expect(screen.queryByText("Todavía no reservó su clase gratis.")).toBeNull();
+    expect(screen.queryByText(/Ya está en tu plan/)).toBeNull();
   });
 
   // Testing session (#20 + #22): a friend who registered while the code was
@@ -215,9 +217,8 @@ describe("Invita a una amiga (BKM-014)", () => {
       expect(screen.getByText("LUCIA")).toBeOnTheScreen();
     });
     // FIX-082: plain text, not a card with its own button.
-    expect(
-      screen.getByText("Aún no invitaste a nadie. Cuando una amiga use tu código, la verás aquí."),
-    ).toBeOnTheScreen();
+    // Round 2 (C16b): the one sentence.
+    expect(screen.getByText("Aún no invitaste a nadie.")).toBeOnTheScreen();
     expect(screen.getAllByRole("button", { name: "Compartir tu código" })).toHaveLength(1);
     expect(screen.queryByRole("button", { name: "Compartir" })).toBeNull();
   });

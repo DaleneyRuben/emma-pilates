@@ -1,9 +1,10 @@
-import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
+import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { Linking } from "react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
-import { openProfile, readRoutes } from "../profile/profile-test-support";
-import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
+import App from "../../App";
+import { openProfile, readRoutes, mockTabletWindow } from "../profile/profile-test-support";
+import { createClientRuntime, jsonResponse, routeFetcher, studioRules } from "../test-support";
 
 jest.setTimeout(20_000);
 
@@ -22,10 +23,14 @@ const sopocachi = {
   whatsappNumbers: [{ phone: "+59170000002", label: "Recepción" }],
 };
 
-const openStudio = async (branches: unknown[]) => {
+const openStudio = async (branches: unknown[], extraRoutes = {}) => {
   const screen = await openProfile(
     createClientRuntime(
-      routeFetcher({ ...readRoutes, "/api/v1/branches": () => jsonResponse(branches) }),
+      routeFetcher({
+        ...readRoutes,
+        "/api/v1/branches": () => jsonResponse(branches),
+        ...extraRoutes,
+      }),
     ),
   );
   await fireEvent.press(screen.getByRole("button", { name: /^El estudio/ }));
@@ -91,6 +96,59 @@ describe("El estudio (follow-up 332)", () => {
   });
 });
 
+// Round 2 (C28, 28T): one short line per rule, none where the title says it.
+describe("Cómo funciona el estudio, round 2", () => {
+  const openRules = async (extraRoutes = {}) => {
+    const screen = await openStudio([achumani], extraRoutes);
+    await fireEvent.press(screen.getByRole("button", { name: /^Cómo funciona el estudio/ }));
+    await waitFor(() =>
+      expect(screen.getByText("Si cancelas después, se descuenta")).toBeOnTheScreen(),
+    );
+    return screen;
+  };
+
+  it("shows the short rule lines of the boards", async () => {
+    const screen = await openRules();
+
+    for (const line of [
+      "La clase vuelve a tu plan.",
+      "Tu lugar pasa a la lista de espera.",
+      "No usa clases. Te avisamos si hay lugar.",
+      "Cada plan recomienda cuántas tomar.",
+      "Hasta 15 días: tu plan se alarga.",
+      "Tolerancia: 10 min. Después se pierde.",
+      "Avísale a la instructora.",
+      "Reserva y cancela hasta 2 h 30 antes.",
+      "Una amiga al mes: clase de regalo.",
+    ]) {
+      expect(screen.getByText(line)).toBeOnTheScreen();
+    }
+    for (const gone of [
+      /No asististe/,
+      /Son por tu seguridad/,
+      /Igual puedes cancelar/,
+      /3 horas/,
+      /Una amiga por mes/,
+    ]) {
+      expect(screen.queryByText(gone)).toBeNull();
+    }
+    // A rule with nothing to add is its title alone.
+    expect(screen.getByLabelText("Si faltas, la clase se descuenta")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Medias antideslizantes obligatorias")).toBeOnTheScreen();
+  });
+
+  it("writes the studio's Cancellation Window in every rule about it", async () => {
+    const screen = await openRules({
+      "/api/v1/studio-rules": () =>
+        jsonResponse({ ...studioRules, cancellationWindowMinutes: 180 }),
+    });
+
+    await waitFor(() => expect(screen.getByText("Cancela hasta 3 h antes")).toBeOnTheScreen());
+    expect(screen.getByText("Reserva y cancela hasta 3 h antes.")).toBeOnTheScreen();
+    expect(screen.queryByText(/2 h 30/)).toBeNull();
+  });
+});
+
 describe("the welcome (follow-up 332, M0)", () => {
   const homeRoutes = (welcomeSeen: boolean, marked: jest.Mock) => ({
     ...readRoutes,
@@ -111,6 +169,9 @@ describe("the welcome (follow-up 332, M0)", () => {
     );
     expect(screen.getByText("Hola, Sofía")).toBeOnTheScreen();
     expect(screen.getByText("Cancela hasta 2 h 30 antes")).toBeOnTheScreen();
+    // Round 2 (C27): «Son obligatorias.» alone; the phone keeps the lead line.
+    expect(screen.getByText("Son obligatorias.")).toBeOnTheScreen();
+    expect(screen.getByText("Tres cosas para tu primera clase:")).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Empezar" }));
 
@@ -131,6 +192,35 @@ describe("the welcome (follow-up 332, M0)", () => {
       expect(screen.getByText("Si cancelas después, se descuenta")).toBeOnTheScreen(),
     );
     await waitFor(() => expect(marked).toHaveBeenCalledTimes(1));
+  });
+
+  // Round 2 (27T): the tablet drops the lead line.
+  it("leaves out the lead line on a tablet", async () => {
+    mockTabletWindow();
+    const screen = await render(
+      <App runtime={createClientRuntime(routeFetcher(homeRoutes(false, jest.fn())))} />,
+    );
+
+    await waitFor(
+      () => expect(screen.getByText("Bienvenida a Emma Pilates Studio")).toBeOnTheScreen(),
+      { timeout: 10_000 },
+    );
+    expect(screen.queryByText("Tres cosas para tu primera clase:")).toBeNull();
+    expect(screen.getByText("Son obligatorias.")).toBeOnTheScreen();
+  });
+
+  it("writes the studio's Cancellation Window in its tip", async () => {
+    const screen = await openProfile(
+      createClientRuntime(
+        routeFetcher({
+          ...homeRoutes(false, jest.fn()),
+          "/api/v1/studio-rules": () =>
+            jsonResponse({ ...studioRules, cancellationWindowMinutes: 180 }),
+        }),
+      ),
+    );
+
+    await waitFor(() => expect(screen.getByText("Cancela hasta 3 h antes")).toBeOnTheScreen());
   });
 
   it("stays away once seen", async () => {

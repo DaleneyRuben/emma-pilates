@@ -103,8 +103,10 @@ describe("Client email change", () => {
       `patch ${JSON.stringify({ name: "Sofía Guzmán", phone: "+591 70011004" })}`,
       "request Sofia.Nueva@example.com",
     ]);
-    expect(screen.getByText(/sofia\.nueva@example\.com/)).toBeOnTheScreen();
-    expect(screen.getByText(/24 horas/)).toBeOnTheScreen();
+    // Round 2 (C22p): one short line, the link and when it expires.
+    expect(
+      screen.getByText("Te enviamos un enlace a sofia.nueva@example.com. Vence en 24 horas."),
+    ).toBeOnTheScreen();
     // The current address stays the login until the link is opened.
     expect(screen.getByLabelText("Correo electrónico")).toHaveProp("value", "sofia@example.com");
     expect(screen.getByText("Editar perfil")).toBeOnTheScreen();

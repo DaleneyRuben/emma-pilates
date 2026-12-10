@@ -57,7 +57,6 @@ describe("NotificationsScreen removal", () => {
     render(
       <MobileQueryProvider>
         <NotificationsScreen
-          emptySupport="Aquí te avisaremos."
           fetcher={fetcher}
           now={now}
           onBack={jest.fn()}
