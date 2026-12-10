@@ -18,7 +18,6 @@ import {
   surfaces,
   TabletColumn,
   TabletColumns,
-  Text,
   usePushNotifications,
   type InvoiceData,
 } from "@pilates/mobile-core";
@@ -50,10 +49,11 @@ type PaymentNavigation = {
   navigate: (screen: "PaymentStatus") => void;
 };
 
-// C11n (walkthrough n.º 9): «Te avisaremos apenas esté listo» needs the
-// permission; the booking offer's sheet and thirty-day rule, with these words.
+// C11n (walkthrough n.º 9): the result needs the permission; the booking
+// offer's sheet and thirty-day rule, with its own title. Round 2 (OQ-6 a):
+// the one client text under it, never a sentence of its own.
 export const paymentPermissionCopy = {
-  reason: "Activa las notificaciones y te escribimos apenas el estudio revise tu comprobante.",
+  reason: "Te avisamos antes de cada clase y de novedades de tu plan.",
   title: "Te avisamos cuando aprobemos tu pago",
 };
 
@@ -80,12 +80,6 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
     onStart: () => setError(null),
     upload: (picked, onProgress) => uploadReceipt(picked, intentId, fetcher, undefined, onProgress),
   });
-  const offReason = uploading
-    ? "Espera a que termine de subir"
-    : receipt === null
-      ? "Adjunta tu comprobante para continuar"
-      : undefined;
-
   const shownError =
     error ?? (invoice.saveFailed ? "No pudimos guardar tus datos. Inténtalo de nuevo." : null);
 
@@ -199,19 +193,13 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
           }
         />
         {shownError === null ? null : <NoticeRow danger message={shownError} />}
-        {/* Redesign C10 and 10T (rule 27): the line and the button end the form, in a 480 column. */}
+        {/* Redesign C10 and 10T (rule 27): the button ends the form, in a 480 column.
+            Round 2 (C10, C10u): no line around it; off, it is just disabled. */}
         <View style={styles.footer} testID="payment-footer">
           <TabletColumn gap={spacing.smd} width={480}>
-            {offReason === undefined ? (
-              <Text style={styles.note} variant="secundario">
-                El estudio revisa tu pago y te avisa por la app
-              </Text>
-            ) : null}
             <PrimaryButton
               busy={submitting}
               disabled={receipt === null || uploading || invoice.loading}
-              // FIX-089: the reason is the off button's own line, under it.
-              disabledReason={offReason}
               label="Enviar comprobante"
               onPress={() => void submit()}
               testID="payment-submit"
@@ -252,6 +240,5 @@ const styles = StyleSheet.create({
   hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.mdLg },
   // «pie-de-accion»: 2 pt more above the line than the page's gap.
   footer: { marginTop: spacing.xxs },
-  note: { textAlign: "center" },
   screen: { gap: spacing.lg },
 });

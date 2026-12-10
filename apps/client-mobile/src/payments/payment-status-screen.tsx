@@ -49,7 +49,7 @@ export function PaymentStatusScreen() {
   const goHome = () => leaveFor("HomeTab", "Home");
 
   // The result has no back arrow: the Android back button leads home like
-  // «Volver al inicio», never to the spent payment screen (MOB-074).
+  // «Ir al inicio», never to the spent payment screen (MOB-074).
   useFocusEffect(
     useCallback(() => {
       const subscription = BackHandler.addEventListener("hardwareBackPress", () => {

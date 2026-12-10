@@ -14,7 +14,13 @@ import {
 } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
-import { type DurationKey, type DurationTab, planCardTerms, pricePerClass } from "./plan-catalog";
+import {
+  type DurationKey,
+  type DurationTab,
+  planCardTerms,
+  planCardTitle,
+  pricePerClass,
+} from "./plan-catalog";
 import { formatBolivianos } from "./plan-format";
 
 /**
@@ -25,7 +31,7 @@ export function SingleClassAnchor({ onPress, plan }: { onPress: () => void; plan
   return (
     <View style={styles.anchor}>
       <ListRow
-        detail={`Clase suelta · ${formatBolivianos(plan.priceCentavos)} · válida ${plan.durationDays} días`}
+        detail={`Clase suelta · ${formatBolivianos(plan.priceCentavos)} · ${plan.durationDays} días`}
         lead={
           <View style={styles.disc}>
             <Glyph color={colors.text} name="calendar" size={20} strokeWidth={1.7} />
@@ -74,7 +80,7 @@ export function PlanDurationTabs({
 }
 
 /**
- * C08c's Plan card: the name and its terms on the left; the struck list
+ * C08c's Plan card: its classes and the recommendation on the left; the struck list
  * price, the price and the price per class on the right; a chevron. Style A
  * draws a badge as a 600 band on top of a card with a 600 border.
  */
@@ -89,11 +95,12 @@ export function PlanOfferCard({
   wide?: boolean;
 }) {
   const badge = plan.badge?.trim() ? plan.badge.trim() : null;
+  const terms = planCardTerms(plan);
   const body = (
     <View style={styles.body}>
       <View style={styles.names}>
-        <Text variant="titulo-fila">{plan.name}</Text>
-        <Text variant="secundario">{planCardTerms(plan)}</Text>
+        <Text variant="titulo-fila">{planCardTitle(plan)}</Text>
+        {terms === null ? null : <Text variant="secundario">{terms}</Text>}
       </View>
       <View style={styles.prices}>
         <View style={styles.priceLine}>

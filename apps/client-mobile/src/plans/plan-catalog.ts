@@ -51,22 +51,23 @@ export function pricePerClass(plan: Pick<PlanDto, "classAllowance" | "priceCenta
   return `${formatBolivianos(centavos)} por clase`;
 }
 
-/** «Válido por 30 días»: the Plan is valid, whatever its classes (FIX-082). */
-export function planValidity(plan: Pick<PlanDto, "durationDays">): string {
-  return `Válido por ${plan.durationDays} días`;
+/**
+ * Round 2 (C08, C08c2): the card's title is its classes, «24 clases»; the
+ * duration tab above it already says «Trimestral».
+ */
+export function planCardTitle(plan: Pick<PlanDto, "classAllowance">): string {
+  return plan.classAllowance === 1 ? "1 clase" : `${plan.classAllowance} clases`;
 }
 
 /**
- * The card's terms as C08c and C08c2 write them: «Válido por 30 días», or
- * «Válido 90 días · recomendado: 3 por semana» (booking ADR-0016: advice).
+ * Round 2 (C08c2): the card's one line is the recommendation, «Recomendado:
+ * 3 por semana» (booking ADR-0016: advice), or nothing; the tab says the days.
  */
 export function planCardTerms(
   plan: Pick<PlanDto, "durationDays" | "recommendedWeeklyClasses">,
-): string {
+): string | null {
   const weekly = plan.recommendedWeeklyClasses;
-  return weekly == null
-    ? planValidity(plan)
-    : `Válido ${plan.durationDays} días · recomendado: ${weekly} por semana`;
+  return weekly == null ? null : `Recomendado: ${weekly} por semana`;
 }
 
 /** C12u's «Recomendado» value, «4 clases por semana», or null without one. */

@@ -172,9 +172,7 @@ describe("Client purchase flow", () => {
     // Review of FIX-043: the Plans screen under the payment must not open a
     // second Estado del pago when the payment turns pending.
     // Round 2 (C11): one short line, with the facts and «Listo».
-    expect(
-      screen.getAllByText("Suele tomar unos minutos en horario de atención."),
-    ).toHaveLength(1);
+    expect(screen.getAllByText("Suele tomar unos minutos en horario de atención.")).toHaveLength(1);
     expect(screen.queryByText(/Nuestro equipo está revisando/)).toBeNull();
     expect(screen.getByTestId("payment-status-facts")).toBeOnTheScreen();
     expect(screen.getByText("Monto")).toBeOnTheScreen();
@@ -222,9 +220,7 @@ describe("Client purchase flow", () => {
     await fireEvent.press(screen.getByTestId("plan-continue-to-payment"));
 
     expect(
-      await screen.findByText(
-        "Elige un inicio después de tu clase reservada.",
-      ),
+      await screen.findByText("Elige un inicio después de tu clase reservada."),
     ).toBeOnTheScreen();
   });
 

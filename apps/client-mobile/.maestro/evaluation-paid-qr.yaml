@@ -37,7 +37,7 @@ env:
 - swipe:
     start: 50%,70%
     end: 50%,30%
-- assertVisible: "Escanéalo con tu app bancaria y transfiere Bs 70."
+- assertVisible: "1 · Paga con el QR del estudio"
 - assertVisible: "2 · Sube tu comprobante"
 - tapOn: "Sube tu comprobante de transferencia"
 - runFlow: subflows/pick-first-photo.yaml

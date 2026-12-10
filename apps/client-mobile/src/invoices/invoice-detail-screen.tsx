@@ -154,11 +154,7 @@ export function InvoiceDetailScreen({ route }: { route: { params: { paymentId: s
     return (
       <Screen {...screenProps}>
         {header}
-        <EmptyState
-          icon="hourglass"
-          message="Te avisamos cuando esté lista."
-          title="El estudio está preparando tu factura"
-        />
+        <EmptyState icon="hourglass" title="El estudio está preparando tu factura" />
         <Details invoice={invoice} />
       </Screen>
     );
@@ -218,7 +214,7 @@ export function InvoiceDetailScreen({ route }: { route: { params: { paymentId: s
         <View style={styles.actions} testID="invoice-actions">
           {failed ? (
             <View accessibilityRole="alert">
-              <NoticeRow message="No pudimos descargar la factura. Inténtalo de nuevo." />
+              <NoticeRow danger message="No pudimos descargar la factura. Inténtalo de nuevo." />
             </View>
           ) : null}
           {downloadButton}

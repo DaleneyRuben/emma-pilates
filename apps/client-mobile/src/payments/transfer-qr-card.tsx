@@ -5,6 +5,7 @@ import {
   FullScreenImage,
   Glyph,
   LineIcon,
+  OutlinedButton,
   PrimaryButton,
   spacing,
   surfaces,
@@ -94,13 +95,16 @@ function QrAction({
  * Client 10's studio QR (follow-up 95): drawn whole at its own proportions
  * (a non-square bank QR loses its edges when cropped), and enlarged on a
  * light full-screen view from the QR itself or «Ampliar». «Guardar QR», under
- * the QR and in the view, adds it to the photo library (MOB-063).
+ * the QR and in the view, adds it to the photo library (MOB-063). Round 2
+ * (C10, C10a): no «Escanéalo…» line and no note under the enlarged QR.
  */
 export function TransferQrCard({
-  amount,
   fetcher,
 }: {
-  /** «Bs 70» when the screen names a fixed amount (follow-up 262). */
+  /**
+   * @deprecated Round 2 drew out the «Escanéalo… Bs 70» line, so it is no
+   * longer shown; the evaluation screens still pass it (CL-EVAL to drop).
+   */
   amount?: string;
   fetcher: typeof globalThis.fetch;
 }) {
@@ -108,7 +112,6 @@ export function TransferQrCard({
   const uri = qr?.uri ?? null;
   const ratio = qr?.ratio ?? 1;
   const [enlarged, setEnlarged] = useState(false);
-  const scan = `Escanéalo con tu app bancaria y transfiere ${amount ?? "el monto exacto"}.`;
   const { failedAt, save, savedAt, saving } = useSaveQr(uri);
   const size =
     ratio >= 1 ? { height: qrBox / ratio, width: qrBox } : { height: qrBox, width: qrBox * ratio };
@@ -117,19 +120,17 @@ export function TransferQrCard({
     <View style={styles.card}>
       {uri === null && failed ? (
         <>
-          {/* Board C10q2 (audit row 17): a compact row, then a solid «Reintentar». */}
+          {/* Board C10q2 (audit row 17): a compact row with the red line, then
+              round 2's outline «Reintentar» (the screen's solid is «Enviar»). */}
           <View accessibilityRole="alert" style={styles.failure} testID="qr-failure">
             <View style={styles.failureDisc}>
-              <Glyph color={colors.text} name="alert" size={24} strokeWidth={1.7} />
+              <Glyph color={colors.destructivo} name="alert" size={24} strokeWidth={1.7} />
             </View>
-            <Text style={styles.side} variant="cuerpo">
+            <Text style={styles.side} tone="destructivo" variant="cuerpo">
               No pudimos cargar el QR del estudio.
             </Text>
           </View>
-          <PrimaryButton label="Reintentar" onPress={retry} size="compact" />
-          <Text style={styles.centered} variant="cuerpo">
-            {scan}
-          </Text>
+          <OutlinedButton label="Reintentar" onPress={retry} size="compact" />
         </>
       ) : (
         <>
@@ -151,7 +152,6 @@ export function TransferQrCard({
               </Pressable>
             )}
             <View style={styles.side}>
-              <Text variant="compacto">{scan}</Text>
               {uri === null ? null : (
                 <View style={styles.actions}>
                   <QrAction label="Ampliar" onPress={() => setEnlarged(true)}>
@@ -184,7 +184,6 @@ export function TransferQrCard({
         }
         framed
         label="Código QR ampliado"
-        note="Guárdalo para elegirlo desde la galería en tu app bancaria."
         onClose={() => setEnlarged(false)}
         title="QR del estudio"
         tone="light"
@@ -199,7 +198,6 @@ const styles = StyleSheet.create({
   action: { alignItems: "center", flexDirection: "row", gap: spacing.smd, minHeight: 44 },
   actions: { columnGap: spacing.mdLg, flexDirection: "row", flexWrap: "wrap" },
   card: { ...surfaces.card, gap: spacing.smLg, padding: spacing.mdLg },
-  centered: { textAlign: "center" },
   failure: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   failureDisc: {
     alignItems: "center",

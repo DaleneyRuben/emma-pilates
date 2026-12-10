@@ -45,9 +45,7 @@ describe("Buying a Plan on a tablet", () => {
     // Round 2 (C09): no price card; the price lives in the breakdown on the right.
     expect(screen.queryByTestId("plan-hero")).toBeNull();
     expect(within(left).getByText("Qué incluye")).toBeOnTheScreen();
-    expect(
-      within(screen.getByTestId("tablet-columns-right")).getByText("Total"),
-    ).toBeOnTheScreen();
+    expect(within(screen.getByTestId("tablet-columns-right")).getByText("Total")).toBeOnTheScreen();
     const footer = screen.getByTestId("plan-detail-footer");
     expect(within(footer).getByTestId("tablet-column")).toHaveStyle({ maxWidth: 480 });
 

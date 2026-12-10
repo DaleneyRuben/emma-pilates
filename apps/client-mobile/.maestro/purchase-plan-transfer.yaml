@@ -63,7 +63,7 @@ env:
 - tapOn:
     id: "payment-submit"
 - extendedWaitUntil:
-    visible: "Nuestro equipo está revisando tu comprobante.*"
+    visible: "Suele tomar unos minutos en horario de atención."
     timeout: 20000
 - takeScreenshot: client-purchase-5-review
 - tapOn:
@@ -107,5 +107,5 @@ env:
 - takeScreenshot: client-purchase-7-class-review
 - tapOn: "Ver estado del pago"
 - extendedWaitUntil:
-    visible: "Nuestro equipo está revisando tu comprobante.*"
+    visible: "Suele tomar unos minutos en horario de atención."
     timeout: 15000

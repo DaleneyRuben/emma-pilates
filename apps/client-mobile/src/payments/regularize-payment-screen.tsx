@@ -16,7 +16,6 @@ import {
   surfaces,
   TabletColumn,
   TabletColumns,
-  Text,
   usePushNotifications,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
@@ -103,12 +102,6 @@ export function RegularizePaymentScreen() {
     );
   }
 
-  const offReason = uploading
-    ? "Espera a que termine de subir"
-    : receipt === null
-      ? "Adjunta tu comprobante para continuar"
-      : undefined;
-
   const submit = async () => {
     if (receipt === null) return;
     setError(null);
@@ -179,15 +172,10 @@ export function RegularizePaymentScreen() {
             {error === null ? null : <NoticeRow danger message={error} />}
             <View style={styles.footer} testID="regularize-footer">
               <TabletColumn gap={spacing.smd} width={480}>
-                {offReason === undefined ? (
-                  <Text style={styles.note} variant="secundario">
-                    El estudio revisa tu pago y te avisa por la app
-                  </Text>
-                ) : null}
+                {/* Round 2 (C10r): no line around it; off, it is just disabled. */}
                 <PrimaryButton
                   busy={submitting}
                   disabled={receipt === null || uploading}
-                  disabledReason={offReason}
                   label="Enviar comprobante"
                   onPress={() => void submit()}
                   testID="regularize-submit"
@@ -212,6 +200,5 @@ const styles = StyleSheet.create({
   group: { ...surfaces.card, overflow: "hidden" },
   // «pie-de-accion»: 2 pt more above the line than the page's gap.
   footer: { marginTop: spacing.xxs },
-  note: { textAlign: "center" },
   screen: { gap: spacing.lg },
 });

@@ -52,7 +52,9 @@ describe("Client Plans with a payment in review or rejected", () => {
     const screen = await renewFromMyPlan(payment);
 
     await waitFor(() => {
-      expect(screen.getByText("Suele tomar unos minutos en horario de atención.")).toBeOnTheScreen();
+      expect(
+        screen.getByText("Suele tomar unos minutos en horario de atención."),
+      ).toBeOnTheScreen();
     });
     expect(screen.queryByText("Elige tu plan")).toBeNull();
   });
@@ -98,9 +100,7 @@ describe("Client Plans with a payment in review or rejected", () => {
       expect(screen.getByRole("button", { name: "Renovar mi plan" })).toBeOnTheScreen(),
     );
     await fireEvent.press(screen.getByRole("button", { name: "Renovar mi plan" }));
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Listo" })).toBeOnTheScreen(),
-    );
+    await waitFor(() => expect(screen.getByRole("button", { name: "Listo" })).toBeOnTheScreen());
 
     await fireEvent.press(screen.getByRole("button", { name: "Listo" }));
     await waitFor(() => expect(screen.getByTestId("home-plan-card")).toBeOnTheScreen());
