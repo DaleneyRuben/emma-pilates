@@ -3,15 +3,33 @@ import { formatMonthHeading } from "@pilates/mobile-core";
 
 const civilUtc = (date: string) => new Date(`${date}T00:00:00.000Z`);
 
-/**
- * BKO-009: how S29 names a statement. A whole month keeps its heading
- * («Octubre 2026»); a day or any other period names its days, the last one
- * included, since the API's period end is exclusive.
- */
-export function payPeriodHeading(statement: { periodStart: string; periodEnd: string }): {
+/** «17 nov» from «mar 17 nov». */
+const dayMonth = (date: string) => formatListDate(date).split(" ").slice(1).join(" ");
+
+export type PayPeriodNames = {
+  /** The statement's title: «Octubre 2026» or «dom 1 nov – mar 17 nov». */
   heading: string;
+  /** A back link to it: «Pago de octubre», «Pago del 1 al 17 nov». */
   label: string;
-} {
+  /** Its row in «Historial»: «Octubre 2026», «1 – 17 nov». */
+  short: string;
+  /** The Mis pagos card: «Tu pago de octubre», «Pago del dom 1 nov – mar 17 nov». */
+  hero: string;
+  /** In a sentence: «Octubre», «1 – 17 nov». */
+  name: string;
+  /** Its classes by day (E-M12a): «Clases de octubre», «Clases del 1 al 17 nov». */
+  classes: string;
+};
+
+/**
+ * BKO-009 and decision 1.4: how a statement's period is named. A whole month
+ * keeps its heading («Octubre 2026»); a day or any other period names its
+ * days, the last one included, since the API's period end is exclusive.
+ */
+export function payPeriodHeading(statement: {
+  periodStart: string;
+  periodEnd: string;
+}): PayPeriodNames {
   const start = civilUtc(statement.periodStart);
   const end = civilUtc(statement.periodEnd);
   const wholeMonth =
@@ -20,16 +38,43 @@ export function payPeriodHeading(statement: { periodStart: string; periodEnd: st
   if (wholeMonth) {
     // Noon in Bolivia keeps the civil date in its month.
     const heading = formatMonthHeading(`${statement.periodStart}T12:00:00-04:00`);
-    return { heading, label: `Liquidación de ${heading.toLowerCase()}` };
+    const [name = heading] = heading.split(" ");
+    const month = name.toLowerCase();
+    return {
+      heading,
+      label: `Pago de ${month}`,
+      short: heading,
+      hero: `Tu pago de ${month}`,
+      name,
+      classes: `Clases de ${month}`,
+    };
   }
-  // FIX-090: the days in the shared list format, «lun 26 oct – dom 1 nov».
   const first = statement.periodStart;
   const last = new Date(end.getTime() - 24 * 60 * 60 * 1_000).toISOString().slice(0, 10);
-  const spoken =
-    first === last ? formatListDate(first) : `${formatListDate(first)} – ${formatListDate(last)}`;
   // Audit E13: a date never breaks inside itself («mar 17» / «nov»); the line
   // may still break at the dash.
-  const whole = (date: string) => formatListDate(date).replace(/ /g, "\u00a0");
-  const heading = first === last ? whole(first) : `${whole(first)} – ${whole(last)}`;
-  return { heading, label: `Liquidación del ${spoken}` };
+  const whole = (date: string) => formatListDate(date).replace(/ /g, " ");
+  if (first === last) {
+    const day = dayMonth(first);
+    return {
+      heading: whole(first),
+      label: `Pago del ${day}`,
+      short: day,
+      hero: `Pago del ${formatListDate(first)}`,
+      name: day,
+      classes: `Clases del ${day}`,
+    };
+  }
+  const sameMonth = first.slice(0, 7) === last.slice(0, 7);
+  const from = sameMonth ? String(start.getUTCDate()) : dayMonth(first);
+  const to = dayMonth(last);
+  const short = `${from} – ${to}`;
+  return {
+    heading: `${whole(first)} – ${whole(last)}`,
+    label: `Pago del ${from} al ${to}`,
+    short,
+    hero: `Pago del ${formatListDate(first)} – ${formatListDate(last)}`,
+    name: short,
+    classes: `Clases del ${from} al ${to}`,
+  };
 }

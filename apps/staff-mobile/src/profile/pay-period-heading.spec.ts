@@ -12,7 +12,7 @@ describe("payPeriodHeading", () => {
 
     const first = formatListDate("2026-11-01");
     const last = formatListDate("2026-11-17");
-    expect(heading).toBe(`${first.replace(/ /g, " ")} – ${last.replace(/ /g, " ")}`);
+    expect(heading).toBe(`${first.replace(/ /g, "\u00a0")} – ${last.replace(/ /g, "\u00a0")}`);
     expect(heading).not.toMatch(/\d nov/);
   });
 

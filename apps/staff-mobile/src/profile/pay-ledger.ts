@@ -14,7 +14,7 @@ export type StatementStatus =
   | { kind: "unpaid" }
   | { kind: "open" }
   // Its period is over but it is not approved yet (test session, item 12):
-  // never «En curso». `waiting` while its approval day has not come.
+  // never «Mes en curso». `waiting` while its approval day has not come.
   | { kind: "closed"; approvableOn: string | null; waiting: boolean };
 
 export function statementStatus(
@@ -32,25 +32,23 @@ export function statementStatus(
   return { kind: "paid", payment: payments.find((payment) => payment.id === paymentId) };
 }
 
-/** The row's one line under the period: «Pagado el 18 de noviembre». */
-const closedLine = (status: { approvableOn: string | null; waiting: boolean }) =>
-  status.waiting && status.approvableOn !== null
-    ? `Cerrada · se aprueba desde el ${formatListDate(status.approvableOn)}`
-    : "Cerrada · por aprobar";
-
-export function statusLine(status: StatementStatus): string {
-  if (status.kind === "open") return "En curso · puede cambiar";
-  if (status.kind === "closed") return closedLine(status);
-  if (status.kind === "unpaid") return "Aprobada · por pagar";
+/**
+ * Decision 1.4 (E-M01, E-M01c, E-M02): the row's line under the period in
+ * «Historial». The row the Mis pagos card already names (`inSummary`) drops
+ * what the card says: «Mes en curso», «Revisado».
+ */
+export function statusLine(
+  status: StatementStatus,
+  { inSummary = false }: { inSummary?: boolean } = {},
+): string {
+  if (status.kind === "open") return inSummary ? "Mes en curso" : "Mes en curso · puede cambiar";
+  if (status.kind === "closed") return "En revisión";
+  if (status.kind === "unpaid") return inSummary ? "Revisado" : "Revisado · falta pagarte";
   return status.payment === undefined
     ? "Pagado"
     : `Pagado el ${formatListDate(status.payment.paidOn)}`;
 }
 
-/**
- * E2 B: the state under the statement's total, with its real date: when an
- * open period can be approved, or when an approved one was paid.
- */
 /**
  * What she was paid for a statement: the Administrator may pay an amount
  * other than its total (staff payments review); otherwise the total.
@@ -63,6 +61,16 @@ export function paidCentavos(
   return status.payment?.amountCentavos ?? statement.paidAmountCentavos ?? statement.totalCentavos;
 }
 
+/** «Mes cerrado · administración lo revisa desde el mié 2 dic». */
+const closedLine = (status: { approvableOn: string | null; waiting: boolean }) =>
+  status.waiting && status.approvableOn !== null
+    ? `Mes cerrado · administración lo revisa desde el ${formatListDate(status.approvableOn)}`
+    : "Mes cerrado · administración lo está revisando";
+
+/**
+ * E-M06–M06g (decision 1.4): the state under the statement's total, with its
+ * real date: when administration reviews an open period, or what she was paid.
+ */
 export function totalStateLine(
   statement: {
     approvableOn?: string | null;
@@ -74,23 +82,19 @@ export function totalStateLine(
   if (status.kind === "open") {
     const approvableOn = statement.approvableOn ?? null;
     return approvableOn === null
-      ? "En curso · puede cambiar"
-      : `En curso · se aprueba desde el ${formatListDate(approvableOn)}`;
+      ? "Mes en curso · puede cambiar"
+      : `Mes en curso · administración lo revisa desde el ${formatListDate(approvableOn)}`;
   }
   if (status.kind === "closed") return closedLine(status);
-  if (status.kind === "unpaid") return "Aprobada · por pagar";
-  const paidLine =
-    status.payment === undefined
-      ? "Aprobada · pagada"
-      : `Aprobada · pagada el ${formatListDate(status.payment.paidOn)}`;
-  if (statement.totalCentavos === undefined) return paidLine;
+  if (status.kind === "unpaid") return "Revisado · falta pagarte";
+  if (statement.totalCentavos === undefined) return "Revisado";
   const paid = paidCentavos(
     { totalCentavos: statement.totalCentavos, paidAmountCentavos: statement.paidAmountCentavos },
     status,
   );
   return paid === statement.totalCentavos
-    ? paidLine
-    : `${paidLine} · te pagamos ${formatMoney(paid)}`;
+    ? "Revisado"
+    : `Revisado · te pagamos ${formatMoney(paid)}`;
 }
 
 /** Payments Nómina recorded without a statement, such as one paid by hand. */
@@ -105,13 +109,15 @@ export function otherPayments(
 export type PaySummary = {
   eyebrow: string;
   centavos: number;
-  note: string;
+  note: string | null;
   /** The payment whose receipt the summary offers, when it has one. */
   receipt: OwnSalaryPaymentDto | null;
+  /** The one statement the card names, whose «Historial» row then says less. */
+  statementId: string | null;
 };
 
-// What the open period counts so far: a Trainer's classes or a Nutritionist's
-// Evaluations; a monthly salary or a base counts no work (review).
+// What a period counts: a Trainer's classes or a Nutritionist's Evaluations;
+// a monthly salary or a base counts no work (review).
 const workSoFar = (statement: PayStatementDto): string | null => {
   const count = (kind: string) => statement.lines.filter((line) => line.kind === kind).length;
   const classes = count("class");
@@ -123,74 +129,62 @@ const workSoFar = (statement: PayStatementDto): string | null => {
 
 /**
  * Proposal B's top card, in order of what matters now: what is owed, then
- * the open period, then the last payment. Statements and payments come
- * newest first.
+ * the open period, then a closed one in review, then the last payment.
+ * Statements and payments come newest first.
  */
 export function paySummary(
   statements: PayStatementDto[],
   payments: OwnSalaryPaymentDto[],
   today: string = boliviaCivilDate(new Date()),
 ): PaySummary | null {
-  const unpaid = statements.filter(
-    (statement) => statementStatus(statement, payments).kind === "unpaid",
-  );
+  const statusOf = (statement: PayStatementDto) => statementStatus(statement, payments, today);
+  const unpaid = statements.filter((statement) => statusOf(statement).kind === "unpaid");
   const [onlyUnpaid] = unpaid;
   if (onlyUnpaid !== undefined) {
+    const one = unpaid.length === 1;
     return {
       eyebrow: "Por cobrar",
       centavos: unpaid.reduce((total, statement) => total + statement.totalCentavos, 0),
-      note:
-        unpaid.length === 1
-          ? `${payPeriodHeading(onlyUnpaid).label}, ya aprobada. Falta el pago.`
-          : `${unpaid.length} liquidaciones aprobadas. Falta el pago.`,
+      note: one
+        ? `${payPeriodHeading(onlyUnpaid).name} · revisado · falta pagarte`
+        : `${unpaid.length} pagos revisados · falta pagarte`,
       receipt: null,
+      statementId: one ? onlyUnpaid.id : null,
     };
   }
-  const open = statements.find(
-    (statement) => statementStatus(statement, payments, today).kind === "open",
-  );
+  const open = statements.find((statement) => statusOf(statement).kind === "open");
   if (open !== undefined) {
+    const work = workSoFar(open);
     return {
-      eyebrow: `En curso · ${payPeriodHeading(open).heading}`,
+      eyebrow: payPeriodHeading(open).hero,
       centavos: open.totalCentavos,
-      note:
-        workSoFar(open) === null
-          ? "Puede cambiar hasta que administración lo apruebe."
-          : `${workSoFar(open)} hasta hoy · puede cambiar hasta que administración lo apruebe.`,
+      note: `${work ?? "Mes en curso"} · puede cambiar`,
       receipt: null,
+      statementId: open.id,
     };
   }
-  const closed = statements.find(
-    (statement) => statementStatus(statement, payments, today).kind === "closed",
-  );
+  const closed = statements.find((statement) => statusOf(statement).kind === "closed");
   if (closed !== undefined) {
-    const status = statementStatus(closed, payments, today);
-    const waitsFor =
-      status.kind === "closed" && status.waiting && status.approvableOn !== null
-        ? status.approvableOn
-        : null;
+    const status = statusOf(closed);
+    const work = workSoFar(closed);
+    const line = status.kind === "closed" ? closedLine(status) : "";
     return {
-      eyebrow: `Por aprobar · ${payPeriodHeading(closed).heading}`,
+      eyebrow: payPeriodHeading(closed).hero,
       centavos: closed.totalCentavos,
-      note:
-        waitsFor === null
-          ? "Ya cerró. Falta que administración la apruebe."
-          : `Ya cerró. Administración la aprueba desde el ${formatListDate(waitsFor)}.`,
+      // E-M12b: a closed month adds her count.
+      note: work === null ? `${line}.` : `${line}. ${work}.`,
       receipt: null,
+      statementId: closed.id,
     };
   }
   const [last] = payments;
   if (last === undefined) return null;
-  const statement = statements.find((candidate) => candidate.salaryPaymentId === last.id);
-  const receipt = (last.receiptUrl ?? null) === null ? null : last;
-  const paidFor =
-    statement === undefined
-      ? "Pago registrado por administración."
-      : `${payPeriodHeading(statement).label}.`;
   return {
     eyebrow: `Último pago · ${formatListDate(last.paidOn)}`,
     centavos: last.amountCentavos,
-    note: receipt === null ? `${paidFor} Sin comprobante adjunto.` : paidFor,
-    receipt,
+    // E-M01d, E-M01e: the card says no more than the date and the amount.
+    note: null,
+    receipt: (last.receiptUrl ?? null) === null ? null : last,
+    statementId: null,
   };
 }
