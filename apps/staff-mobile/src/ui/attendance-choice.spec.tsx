@@ -45,4 +45,20 @@ describe("AttendanceChoice", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Mariana Peña: Asistió" }));
     expect(onChoose).not.toHaveBeenCalled();
   });
+
+  // N01a, N12, N13a: on the dark card the pair draws white outlines, 76 wide,
+  // and the chosen one is filled white with rosa profundo words.
+  it("draws the pair on dark when asked", async () => {
+    const screen = await render(
+      <AttendanceChoice name="Mariana Peña" onChoose={jest.fn()} outcome="no_show" tone="onDark" />,
+    );
+
+    const missed = screen.getByRole("button", { name: "Mariana Peña: Faltó" });
+    expect(missed).toHaveStyle({ backgroundColor: "#FFFBFB", minHeight: 44, minWidth: 76 });
+    expect(screen.getByText("Faltó")).toHaveStyle({ color: "#93615D" });
+    expect(screen.getByRole("button", { name: "Mariana Peña: Asistió" })).toHaveStyle({
+      borderColor: "rgba(255,251,251,0.75)",
+    });
+    expect(screen.getByText("Asistió")).toHaveStyle({ color: "#FFFBFB" });
+  });
 });
