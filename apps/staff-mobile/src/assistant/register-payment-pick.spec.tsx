@@ -156,7 +156,7 @@ describe("Registrar pago, pick E3 C", () => {
       checked: true,
     });
     expect(screen.getByRole("button", { name: "Confirmar Bs 697 en efectivo" })).toBeDisabled();
-    expect(screen.getByText("Completa el NIT o CI, o cierra la factura")).toBeOnTheScreen();
+    expect(screen.getByText("Completa el NIT o CI")).toBeOnTheScreen();
 
     await fireEvent.changeText(screen.getByLabelText("NIT o CI"), "1020304050");
     await fireEvent.changeText(screen.getByLabelText("Nombre o razón social"), "Estudio Ana SRL");

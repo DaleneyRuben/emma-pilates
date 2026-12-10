@@ -110,7 +110,7 @@ describe("Registrar pago by QR (S10)", () => {
 
     await fireEvent.changeText(screen.getByLabelText("NIT o CI"), "");
     expect(screen.getByRole("button", { name: "Confirmar Bs 560 por QR" })).toBeDisabled();
-    expect(screen.getByText("Completa el NIT o CI, o cierra la factura")).toBeOnTheScreen();
+    expect(screen.getByText("Completa el NIT o CI")).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByLabelText("NIT o CI"), "1020304050");
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar Bs 560 por QR" }));
 
