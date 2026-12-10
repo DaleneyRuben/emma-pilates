@@ -62,7 +62,7 @@ describe("Client Session detail", () => {
       expect(screen.getByText("Reserva confirmada")).toBeOnTheScreen();
     });
     expect(booked).toHaveBeenCalledWith(expect.stringMatching(/^[0-9a-f-]{36}$/));
-    expect(screen.getByText("Te quedan 4 clases en tu plan")).toBeOnTheScreen();
+    expect(screen.getByText("Te quedan 4 clases")).toBeOnTheScreen(); // Round 2 (C05g)
     // Follow-up 225 §7: the toast stays until its × closes it.
     await fireEvent.press(screen.getByRole("button", { name: "Cerrar aviso" }));
     await waitFor(() => expect(screen.queryByText("Reserva confirmada")).toBeNull());
@@ -90,13 +90,9 @@ describe("Client Session detail", () => {
     });
     await fireEvent.press(screen.getByRole("button", { name: "Reservar esta clase" }));
     await waitFor(() => expect(screen.getByText("Reserva confirmada")).toBeOnTheScreen());
-    expect(screen.queryByText(/Te quedan \d+ clases en tu plan/)).toBeNull();
-    // Walkthrough n.º 19 (C05j): good news, with the day and the time.
-    expect(
-      screen.getByText(
-        /^Usaste tu pase de invitada\. ¡Te esperamos el [a-zé]{3} \d{1,2} a las \d{2}:\d{2}!$/,
-      ),
-    ).toBeOnTheScreen();
+    expect(screen.queryByText(/Te quedan \d+ clases/)).toBeNull();
+    // Round 2 (C05j): one short sentence; never «gratis» (OQ-1, ADR-0016).
+    expect(screen.getByText("Usaste tu pase de invitada.")).toBeOnTheScreen();
     expect(screen.queryByText("Tu pase de invitada ya se usó.")).toBeNull();
   });
 

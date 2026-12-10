@@ -82,6 +82,8 @@ describe("Reservar on a tablet", () => {
     expect(list.getByTestId("browse-day-strip")).toBeOnTheScreen();
     expect(list.getByTestId("browse-class-type-strip")).toHaveStyle({ flexWrap: "wrap" });
     expect(list.getByTestId("browse-day-header")).toBeOnTheScreen();
+    // Round 2 (03T, 03Tr): the tablet's day header has no class count.
+    expect(list.queryByText(/^\d+ clases?$/)).toBeNull();
     // The days left the band; the Branch rides there as a pill, under the title.
     const band = within(screen.getByTestId("browse-header"));
     expect(band.queryByTestId("browse-day-strip")).toBeNull();

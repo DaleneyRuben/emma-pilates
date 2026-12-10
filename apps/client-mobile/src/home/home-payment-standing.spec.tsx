@@ -65,15 +65,14 @@ describe("Client Home with a payment in review or rejected", () => {
     // C8 C: one Palo de rosa block with the reason and what to do.
     expect(screen.getByText("No pudimos confirmar tu pago")).toBeOnTheScreen();
     expect(screen.getByText("El monto del comprobante no coincide con el plan.")).toBeOnTheScreen();
-    expect(screen.getByText("Sube uno nuevo para activar tu plan.")).toBeOnTheScreen();
+    // Round 2 (C02d): no «Sube uno nuevo…» line and no lock note repeating the eyebrow.
+    expect(screen.queryByText("Sube uno nuevo para activar tu plan.")).toBeNull();
     expect(screen.getByText("Paquete de 8 clases")).toBeOnTheScreen();
     expect(screen.getByText("Bs 560")).toBeOnTheScreen();
-    expect(screen.getByText("Tu pago no se confirmó")).toBeOnTheScreen();
-    // Screen readers hear why the row is locked (its label hides the note).
-    expect(screen.getByRole("button", { name: "Reservar una clase" })).toHaveProp(
-      "accessibilityHint",
-      "Tu pago no se confirmó",
-    );
+    expect(screen.queryByText("Tu pago no se confirmó")).toBeNull();
+    expect(screen.getByRole("button", { name: "Reservar una clase" })).toBeDisabled();
+    // C02d keeps «Agenda tu cita» under the evaluation row.
+    expect(screen.getByText("Agenda tu cita")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Comprar un plan" })).toBeNull();
   });
 

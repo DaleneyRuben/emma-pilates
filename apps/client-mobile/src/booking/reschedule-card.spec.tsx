@@ -157,8 +157,25 @@ describe("Client reschedule option card", () => {
       backgroundColor: "#93615D",
     });
     expect(screen.getByTestId("reschedule-radio")).toHaveStyle({ backgroundColor: "#FFFBFB" });
-    expect(
-      screen.getByText(/^Tu lugar de las \d\d:\d\d se libera al confirmar$/),
-    ).toBeOnTheScreen();
+    // Round 2 (C06): no «Tu lugar de las … se libera» line above the button.
+    expect(screen.queryByText(/se libera al confirmar$/)).toBeNull();
+  });
+
+  // Round 2 (C06): the booking's line is the trainer and the length, the time
+  // already being in its title.
+  it("writes the current booking as «Daniela Ortiz · 50 min»", async () => {
+    const { screen } = await openReschedule();
+
+    const current = within(screen.getByTestId("reschedule-current"));
+    expect(current.getByText("Daniela Ortiz · 50 min")).toBeOnTheScreen();
+    expect(current.queryByText(/ – /)).toBeNull();
+  });
+
+  // Round 2 (C06b, 06Tb): no other class ends the flow with «Listo».
+  it("offers «Listo» when there is no other class", async () => {
+    const screen = await openRescheduleScreen([]);
+
+    expect(await screen.findByRole("button", { name: "Listo" })).toBeOnTheScreen();
+    expect(screen.queryByText("Volver a mis reservas")).toBeNull();
   });
 });

@@ -10,17 +10,18 @@ describe("otherClassesCopy", () => {
     });
   });
 
-  it("says mañana for a booking tomorrow", () => {
+  // Round 2 (C06k): any other day is named with its month, «mañana» too.
+  it("names tomorrow with its day and month", () => {
     expect(otherClassesCopy("2026-11-28", "2026-11-27")).toEqual({
-      empty: "No hay otras clases mañana",
-      title: "Otras clases de mañana",
+      empty: "No hay otras clases el sáb 28 nov",
+      title: "Otras clases del sáb 28 nov",
     });
   });
 
   it("names the day for a later booking", () => {
     expect(otherClassesCopy("2026-11-30", "2026-11-27")).toEqual({
-      empty: "No hay otras clases el lun 30",
-      title: "Otras clases del lun 30",
+      empty: "No hay otras clases el lun 30 nov",
+      title: "Otras clases del lun 30 nov",
     });
   });
 });
