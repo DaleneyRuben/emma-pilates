@@ -1,4 +1,4 @@
-import { useMemo, useRef, type PropsWithChildren } from "react";
+import { useState, type PropsWithChildren } from "react";
 import {
   Animated,
   Modal,
@@ -68,27 +68,23 @@ export function FormSheet({
   const close = () => {
     if (!locked) onClose();
   };
-  const closeRef = useRef(close);
-  closeRef.current = close;
-  const drag = useRef(new Animated.Value(0)).current;
-  const pan = useMemo(
-    () =>
-      PanResponder.create({
-        onMoveShouldSetPanResponder: (_event, gesture) => gesture.dy > 4,
-        onPanResponderMove: (_event, gesture) => drag.setValue(Math.max(0, gesture.dy)),
-        onPanResponderRelease: (_event, gesture) => {
-          if (swipeClosesSheet(gesture.dy, gesture.vy)) {
-            drag.setValue(0);
-            closeRef.current();
-          } else {
-            Animated.spring(drag, { toValue: 0, useNativeDriver: false }).start();
-          }
-        },
-        onPanResponderTerminate: () => drag.setValue(0),
-        onStartShouldSetPanResponder: () => true,
-      }),
-    [drag],
-  );
+  const [drag] = useState(() => new Animated.Value(0));
+  // Made again on each render, so it always calls this render's close; the
+  // sheet does not render while a finger drags it (the offset is Animated).
+  const pan = PanResponder.create({
+    onMoveShouldSetPanResponder: (_event, gesture) => gesture.dy > 4,
+    onPanResponderMove: (_event, gesture) => drag.setValue(Math.max(0, gesture.dy)),
+    onPanResponderRelease: (_event, gesture) => {
+      if (swipeClosesSheet(gesture.dy, gesture.vy)) {
+        drag.setValue(0);
+        close();
+      } else {
+        Animated.spring(drag, { toValue: 0, useNativeDriver: false }).start();
+      }
+    },
+    onPanResponderTerminate: () => drag.setValue(0),
+    onStartShouldSetPanResponder: () => true,
+  });
 
   const fill = layout === "fill";
   const body = fill ? (
