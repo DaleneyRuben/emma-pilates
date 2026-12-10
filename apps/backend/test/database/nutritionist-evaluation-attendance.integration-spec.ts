@@ -22,6 +22,7 @@ describe('nutritionist evaluation attendance', () => {
   let beaEvaluationId: string;
   const startsAt = '2026-09-28T13:00:00.000Z';
   const during = new Date('2026-09-28T13:05:00.000Z');
+  const afterBeaStarts = new Date('2026-09-28T14:00:00.000Z');
   const commands = (now: Date = fixtureNow) =>
     createPrismaEvaluationCommands(world.prisma, { now: () => now });
   const principal = (email: string) => world.principalOf(email);
@@ -37,9 +38,9 @@ describe('nutritionist evaluation attendance', () => {
     now: Date,
     query: { from?: Date; includeEnded?: boolean },
   ) =>
-    (await commands(now).listNutritionistAgenda(query, await carla())).items.map(
-      (item) => [item.evaluationId, item.attendance],
-    );
+    (
+      await commands(now).listNutritionistAgenda(query, await carla())
+    ).items.map((item) => [item.evaluationId, item.attendance]);
 
   beforeAll(async () => {
     world = await startEvaluationTestWorld();
@@ -66,10 +67,14 @@ describe('nutritionist evaluation attendance', () => {
 
   it('refuses a mark before the start time', async () => {
     await expect(
-      codeOf(commands().recordEvaluationAttended(anaEvaluationId, await carla())),
+      codeOf(
+        commands().recordEvaluationAttended(anaEvaluationId, await carla()),
+      ),
     ).resolves.toBe('evaluation_started');
     await expect(
-      codeOf(commands().clearEvaluationAttendance(anaEvaluationId, await carla())),
+      codeOf(
+        commands().clearEvaluationAttendance(anaEvaluationId, await carla()),
+      ),
     ).resolves.toBe('evaluation_started');
   });
 
@@ -89,10 +94,9 @@ describe('nutritionist evaluation attendance', () => {
       anaEvaluationId,
       await carla(),
     );
-    await commands(new Date('2026-09-28T13:20:00.000Z')).recordEvaluationAttended(
-      anaEvaluationId,
-      await carla(),
-    );
+    await commands(
+      new Date('2026-09-28T13:20:00.000Z'),
+    ).recordEvaluationAttended(anaEvaluationId, await carla());
 
     await expect(stored(anaEvaluationId)).resolves.toEqual({
       state: 'BOOKED',
@@ -105,7 +109,10 @@ describe('nutritionist evaluation attendance', () => {
   });
 
   it('switches to «Faltó», which an older build’s agenda drops as before', async () => {
-    await commands(during).recordEvaluationNoShow(anaEvaluationId, await carla());
+    await commands(during).recordEvaluationNoShow(
+      anaEvaluationId,
+      await carla(),
+    );
 
     await expect(stored(anaEvaluationId)).resolves.toEqual({
       state: 'NO_SHOW',
@@ -145,7 +152,10 @@ describe('nutritionist evaluation attendance', () => {
       attendedAt: later,
     });
     await expect(
-      agendaAttendance(later, { from: civil('2026-09-28'), includeEnded: true }),
+      agendaAttendance(later, {
+        from: civil('2026-09-28'),
+        includeEnded: true,
+      }),
     ).resolves.toEqual([
       [anaEvaluationId, 'attended'],
       [beaEvaluationId, null],
@@ -166,13 +176,13 @@ describe('nutritionist evaluation attendance', () => {
   });
 
   it('lets the Administrator mark too', async () => {
-    await commands(during).recordEvaluationAttended(
+    await commands(afterBeaStarts).recordEvaluationAttended(
       beaEvaluationId,
       await principal('paola.mendoza@example.com'),
     );
     await expect(stored(beaEvaluationId)).resolves.toEqual({
       state: 'BOOKED',
-      attendedAt: during,
+      attendedAt: afterBeaStarts,
     });
   });
 
@@ -197,14 +207,23 @@ describe('nutritionist evaluation attendance', () => {
     }
   });
 
-  it('keeps an attended instant off any Evaluation that is not booked', async () => {
-    await commands(during).recordEvaluationNoShow(beaEvaluationId, await carla());
+  it('keeps an attended instant off a no-show, which never becomes cancelled', async () => {
+    await commands(afterBeaStarts).recordEvaluationNoShow(
+      beaEvaluationId,
+      await carla(),
+    );
 
     await expect(
       world.prisma.evaluation.update({
         where: { id: beaEvaluationId },
-        data: { attendedAt: during },
+        data: { attendedAt: afterBeaStarts },
       }),
     ).rejects.toThrow(/evaluations_attended_only_when_booked/);
+    await expect(
+      world.prisma.evaluation.update({
+        where: { id: beaEvaluationId },
+        data: { state: 'CANCELLED', cancelledAt: afterBeaStarts },
+      }),
+    ).rejects.toThrow(/evaluation outcome is final/);
   });
 });

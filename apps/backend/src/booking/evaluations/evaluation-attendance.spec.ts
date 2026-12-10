@@ -53,9 +53,7 @@ describe('evaluation attendance', () => {
       undefined,
     );
     expect(
-      codeOf(() =>
-        assertAttendanceMarkable(evaluation, evaluation.startsAt),
-      ),
+      codeOf(() => assertAttendanceMarkable(evaluation, evaluation.startsAt)),
     ).toBe(undefined);
     expect(
       codeOf(() =>
@@ -67,10 +65,7 @@ describe('evaluation attendance', () => {
     ).toBe(undefined);
     expect(
       codeOf(() =>
-        assertAttendanceMarkable(
-          { ...evaluation, state: 'NO_SHOW' },
-          now,
-        ),
+        assertAttendanceMarkable({ ...evaluation, state: 'NO_SHOW' }, now),
       ),
     ).toBe(undefined);
   });

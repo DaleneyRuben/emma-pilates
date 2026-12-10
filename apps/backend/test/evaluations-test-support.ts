@@ -111,9 +111,8 @@ export const evaluationCommandDoubles = (): EvaluationCommandDoubles => ({
   cancelEvaluationAsStaff: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
   recordEvaluationNoShow: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
   recordEvaluationAttended: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
-  clearEvaluationAttendance: jest.fn<
-    (...args: unknown[]) => Promise<unknown>
-  >(),
+  clearEvaluationAttendance:
+    jest.fn<(...args: unknown[]) => Promise<unknown>>(),
   listAvailabilityBlocks: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
   createAvailabilityBlock: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
   replaceAvailabilityBlock: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
