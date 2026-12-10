@@ -47,6 +47,8 @@ export type CashToday = {
   cashPaymentCount: number;
   /** Voided cash sales still in the drawer: part of expectedCentavos. */
   voidedCashCentavos: number;
+  /** An Assistant counts blind until the day is closed (3.5). */
+  blindCount: boolean;
   close: CashCloseView | null;
 };
 
@@ -202,6 +204,10 @@ export const createPrismaCashCloses = (
         expectedCentavos: day.expectedCentavos,
         cashPaymentCount: day.cashPaymentCount,
         voidedCashCentavos: day.voidedCashCentavos,
+        blindCount:
+          close === null &&
+          principal.identity.kind === 'staff' &&
+          principal.identity.role === 'assistant',
         close: close === null ? null : toCloseView(close),
       };
     },

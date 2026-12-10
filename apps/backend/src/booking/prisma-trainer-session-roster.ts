@@ -27,6 +27,7 @@ export const findTrainerSessionRoster =
             clientId: true,
             client: clientNameSelect,
             attendanceRecord: { select: { outcome: true } },
+            arrivals: { where: { deletedAt: null }, select: { id: true } },
           },
           orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
         },
@@ -56,6 +57,7 @@ export const findTrainerSessionRoster =
             ? null
             : outcomes[booking.attendanceRecord.outcome],
         classNumber: (earlier.get(booking.clientId) ?? 0) + 1,
+        arrived: booking.arrivals.length > 0,
       })),
     };
   };

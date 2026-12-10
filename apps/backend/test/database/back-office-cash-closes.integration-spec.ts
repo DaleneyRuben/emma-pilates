@@ -89,13 +89,20 @@ describe('Prisma Back Office cash closes', () => {
       expectedCentavos: before.expectedCentavos + 2 * first.amountDueCentavos,
       cashPaymentCount: before.cashPaymentCount + 2,
       voidedCashCentavos: before.voidedCashCentavos,
+      blindCount: false,
       close: null,
     });
   });
 
   it('records one close a day per Branch, audited, and refuses a second', async () => {
     const sale = await cashSale(centro, now);
-    const today = await closes().readToday({ branchId: centro }, assistant);
+    // Staff usability 3.5: the Assistant counts blind until she closes;
+    // the Administrator never does.
+    await expect(
+      closes().readToday({ branchId: centro }, assistant),
+    ).resolves.toMatchObject({ blindCount: true });
+    const today = await closes().readToday({ branchId: centro }, administrator);
+    expect(today.blindCount).toBe(false);
     expect(today.expectedCentavos).toBeGreaterThanOrEqual(
       sale.amountDueCentavos,
     );
@@ -128,7 +135,7 @@ describe('Prisma Back Office cash closes', () => {
     ).resolves.toBe('cash_close_already_recorded');
     await expect(
       closes().readToday({ branchId: centro }, assistant),
-    ).resolves.toMatchObject({ close });
+    ).resolves.toMatchObject({ blindCount: false, close });
     await expect(
       world.prisma.auditRecord.findMany({
         where: { targetId: close.id },

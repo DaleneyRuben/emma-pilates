@@ -15,6 +15,8 @@ export interface CashTodayDto {
   cashPaymentCount: number;
   /** The voided cash sales inside expectedCentavos, shown on their own line («Ventas anuladas (efectivo en caja)») */
   voidedCashCentavos?: number;
+  /** Staff usability 3.5: true for an Assistant until the day is closed. The app then hides «Esperado» and «Diferencia» and asks for the count only. Older builds ignore it */
+  blindCount?: boolean;
   /** @nullable */
   close: CashCloseDto | null;
 }

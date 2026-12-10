@@ -1508,6 +1508,36 @@
         ]
       }
     },
+    "/api/v1/bookings/{bookingId}/late-cancellation": {
+      "post": {
+        "operationId": "cancelBookingLate",
+        "parameters": [
+          {
+            "name": "bookingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "BookingCancellation"
+        ]
+      }
+    },
     "/api/v1/bookings/{bookingId}/reschedule": {
       "post": {
         "operationId": "rescheduleBooking",
@@ -6413,6 +6443,560 @@
         ]
       }
     },
+    "/api/v1/assistant/bookings/{bookingId}/arrival": {
+      "put": {
+        "operationId": "recordBookingArrival",
+        "parameters": [
+          {
+            "name": "bookingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingArrivalDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "BookingArrivals"
+        ]
+      },
+      "delete": {
+        "operationId": "undoBookingArrival",
+        "parameters": [
+          {
+            "name": "bookingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "BookingArrivals"
+        ]
+      }
+    },
+    "/api/v1/administrator/attendance-reviews": {
+      "get": {
+        "operationId": "listAttendanceReviews",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttendanceReviewListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "AttendanceReviews"
+        ]
+      }
+    },
+    "/api/v1/administrator/attendance-reviews/{reviewId}/answer": {
+      "put": {
+        "operationId": "answerAttendanceReview",
+        "parameters": [
+          {
+            "name": "reviewId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerAttendanceReviewDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "AttendanceReviews"
+        ]
+      }
+    },
+    "/api/v1/administrator/attendance-reviews/{reviewId}/reopen": {
+      "post": {
+        "operationId": "reopenAttendanceReview",
+        "parameters": [
+          {
+            "name": "reviewId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "AttendanceReviews"
+        ]
+      }
+    },
+    "/api/v1/nutritionist/days-off": {
+      "get": {
+        "operationId": "listOwnDaysOff",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DayOffListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "NutritionistDaysOff"
+        ]
+      },
+      "post": {
+        "operationId": "requestDaysOff",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestDayOffDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DayOffDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "NutritionistDaysOff"
+        ]
+      }
+    },
+    "/api/v1/nutritionist/days-off/{dayOffId}": {
+      "delete": {
+        "operationId": "withdrawDaysOff",
+        "parameters": [
+          {
+            "name": "dayOffId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "NutritionistDaysOff"
+        ]
+      }
+    },
+    "/api/v1/administrator/days-off": {
+      "get": {
+        "operationId": "listDaysOff",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DayOffListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "DaysOffDecisions"
+        ]
+      }
+    },
+    "/api/v1/administrator/days-off/{dayOffId}/approve": {
+      "post": {
+        "operationId": "approveDaysOff",
+        "parameters": [
+          {
+            "name": "dayOffId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "DaysOffDecisions"
+        ]
+      }
+    },
+    "/api/v1/administrator/days-off/{dayOffId}/reject": {
+      "post": {
+        "operationId": "rejectDaysOff",
+        "parameters": [
+          {
+            "name": "dayOffId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectDayOffDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "DaysOffDecisions"
+        ]
+      }
+    },
+    "/api/v1/administrator/clients/{clientId}/contacts": {
+      "get": {
+        "operationId": "listClientContacts",
+        "parameters": [
+          {
+            "name": "clientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoggedClientContactListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "ClientContacts"
+        ]
+      },
+      "post": {
+        "operationId": "logClientContact",
+        "parameters": [
+          {
+            "name": "clientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogClientContactDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoggedClientContactDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "ClientContacts"
+        ]
+      }
+    },
+    "/api/v1/administrator/clients/{clientId}/contacts/{contactId}": {
+      "delete": {
+        "operationId": "undoClientContact",
+        "parameters": [
+          {
+            "name": "clientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "contactId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "ClientContacts"
+        ]
+      }
+    },
+    "/api/v1/assistant/payments/{paymentId}/mistake-report": {
+      "get": {
+        "operationId": "readSaleMistakeReport",
+        "parameters": [
+          {
+            "name": "paymentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaleMistakeStateDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "SaleMistakes"
+        ]
+      },
+      "put": {
+        "operationId": "reportSaleMistake",
+        "parameters": [
+          {
+            "name": "paymentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportSaleMistakeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaleMistakeDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "SaleMistakes"
+        ]
+      }
+    },
     "/api/v1/administrator/clients/{clientId}/acquisition": {
       "get": {
         "operationId": "getClientAcquisition",
@@ -9448,6 +10032,90 @@
         "summary": "",
         "tags": [
           "TrainerSessionEquipment"
+        ]
+      }
+    },
+    "/api/v1/staff/branches/{branchId}/equipment": {
+      "get": {
+        "operationId": "listStaffBranchEquipment",
+        "parameters": [
+          {
+            "name": "branchId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BranchEquipmentDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "StaffBranchEquipment"
+        ]
+      }
+    },
+    "/api/v1/staff/branches/{branchId}/equipment-issues": {
+      "post": {
+        "operationId": "reportStaffBranchEquipmentIssue",
+        "parameters": [
+          {
+            "name": "branchId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionEquipmentIssueInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipmentIssueDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "StaffBranchEquipment"
         ]
       }
     },
@@ -13390,6 +14058,10 @@
             "type": "number",
             "minimum": 1,
             "description": "Her n-th class, counting earlier held classes she did not miss: 1 is her first class (E6 B)"
+          },
+          "arrived": {
+            "type": "boolean",
+            "description": "The Assistant marked «Llegó» at the front desk, so the roster starts her as attended (staff usability 3.1). Older builds ignore it."
           }
         },
         "required": [
@@ -15321,6 +15993,14 @@
               "follow_up"
             ],
             "description": "Derived from the Client's earlier booked Evaluations"
+          },
+          "coverage": {
+            "type": "string",
+            "enum": [
+              "paid",
+              "included"
+            ],
+            "description": "«Pagada» or «Incluida» (staff usability 2.1). A paid one is only released («Liberar horario»), never cancelled."
           }
         },
         "required": [
@@ -18897,6 +19577,12 @@
           "founder": {
             "type": "boolean",
             "description": "She holds an active Founder Membership (W1 «Fundadora»)"
+          },
+          "arrivedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When the Assistant marked «Llegó» at the front desk, null until she does (staff usability 3.1). Older builds ignore it."
           }
         },
         "required": [
@@ -18971,6 +19657,353 @@
           "sessionId",
           "bookings",
           "waitlist"
+        ]
+      },
+      "BookingArrivalDto": {
+        "type": "object",
+        "properties": {
+          "arrivedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "arrivedAt"
+        ]
+      },
+      "AttendanceReviewDto": {
+        "type": "object",
+        "properties": {
+          "reviewId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "classTypeName": {
+            "type": "string"
+          },
+          "branchName": {
+            "type": "string"
+          },
+          "trainerName": {
+            "type": "string"
+          },
+          "startsAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "attendedClientNames": {
+            "description": "The Clients the Trainer marked as attended",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "openedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "answer": {
+            "type": "string",
+            "enum": [
+              "someone_attended",
+              "nobody_attended"
+            ],
+            "nullable": true,
+            "description": "Null while «En revisión»; «Sí vino» or «No vino» after"
+          },
+          "decidedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "reviewId",
+          "sessionId",
+          "classTypeName",
+          "branchName",
+          "trainerName",
+          "startsAt",
+          "attendedClientNames",
+          "openedAt",
+          "answer",
+          "decidedAt"
+        ]
+      },
+      "AttendanceReviewListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttendanceReviewDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "AnswerAttendanceReviewDto": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "type": "string",
+            "enum": [
+              "someone_attended",
+              "nobody_attended"
+            ]
+          }
+        },
+        "required": [
+          "answer"
+        ]
+      },
+      "DayOffDto": {
+        "type": "object",
+        "properties": {
+          "dayOffId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nutritionistStaffMemberId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nutritionistName": {
+            "type": "string"
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-12-14"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-12-16"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ],
+            "description": "«Pendiente», «Aprobado», or rejected with its reason"
+          },
+          "bookedEvaluations": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Her booked Evaluations still to come on those days"
+          },
+          "rejectionReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "decidedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "dayOffId",
+          "nutritionistStaffMemberId",
+          "nutritionistName",
+          "startsOn",
+          "endsOn",
+          "reason",
+          "state",
+          "bookedEvaluations",
+          "rejectionReason",
+          "decidedAt"
+        ]
+      },
+      "DayOffListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayOffDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "RequestDayOffDto": {
+        "type": "object",
+        "properties": {
+          "startsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "startsOn",
+          "endsOn",
+          "reason"
+        ]
+      },
+      "RejectDayOffDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "LoggedClientContactDto": {
+        "type": "object",
+        "properties": {
+          "contactId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "responded",
+              "no_answer",
+              "will_renew",
+              "not_interested",
+              "will_book"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "contactedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "contactedByName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "contactId",
+          "outcome",
+          "note",
+          "contactedAt",
+          "contactedByName"
+        ]
+      },
+      "LoggedClientContactListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LoggedClientContactDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "LogClientContactDto": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "responded",
+              "no_answer",
+              "will_renew",
+              "not_interested",
+              "will_book"
+            ]
+          },
+          "note": {
+            "type": "object",
+            "maxLength": 500,
+            "nullable": true
+          },
+          "contactAlertId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The «Para contactar» alert it answers; omit from her file"
+          }
+        },
+        "required": [
+          "outcome"
+        ]
+      },
+      "SaleMistakeDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string"
+          },
+          "reportedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "reportedAt"
+        ]
+      },
+      "SaleMistakeStateDto": {
+        "type": "object",
+        "properties": {
+          "report": {
+            "nullable": true,
+            "description": "«Avisaste a administración el <fecha>», or null",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SaleMistakeDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "report"
+        ]
+      },
+      "ReportSaleMistakeDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason"
         ]
       },
       "AcquisitionReferrerDto": {
@@ -19336,14 +20369,32 @@
             "format": "date",
             "description": "Start Date of the first real Plan, Bolivia civil date"
           },
+          "planEndsOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "End Date of her latest real Plan, for «Su plan vence…» (staff usability 4.1). Older builds ignore it."
+          },
           "reasons": {
             "type": "array",
+            "description": "Her first-90-days reasons; empty when only a plan reason lists her",
             "items": {
               "type": "string",
               "enum": [
                 "no_booking_7_days",
                 "fewer_than_2_classes_by_day_15",
                 "fewer_than_4_classes_in_first_30_days"
+              ]
+            }
+          },
+          "planReasons": {
+            "type": "array",
+            "description": "Her plan reasons (staff usability 4.1). Older builds ignore them",
+            "items": {
+              "type": "string",
+              "enum": [
+                "plan_ends_within_5_days",
+                "plan_expired_not_renewed"
               ]
             }
           }
@@ -20115,7 +21166,8 @@
           },
           "paymentConfirmed": {
             "type": "boolean",
-            "description": "A paid Evaluation whose Payment is confirmed: cancelling it keeps the Payment and the Client picks another slot. Older builds ignore it."
+            "description": "Deprecated (staff usability 2.1): always false, kept so older builds keep working.",
+            "deprecated": true
           }
         },
         "required": [
@@ -21228,6 +22280,25 @@
           "description"
         ]
       },
+      "BranchEquipmentDto": {
+        "type": "object",
+        "properties": {
+          "branchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SessionEquipmentTypeDto"
+            }
+          }
+        },
+        "required": [
+          "branchId",
+          "types"
+        ]
+      },
       "AdminSupplyDto": {
         "type": "object",
         "properties": {
@@ -21989,9 +23060,12 @@
               "base",
               "new_client",
               "bonus",
-              "evaluation"
+              "evaluation",
+              "attendance_pending",
+              "nobody_attended",
+              "attendance_in_review"
             ],
-            "description": "evaluation (owner, 2026-11-28): one Evaluation a Nutritionist held, at her pay per Evaluation"
+            "description": "evaluation (owner, 2026-11-28): one Evaluation a Nutritionist held, at her pay per Evaluation. Staff usability batch (2026-12-09): attendance_pending (Bs 0 until the Trainer saves Attendance), nobody_attended (the nobody-attended share), attendance_in_review (Bs 0 while the Administrator reviews it)."
           },
           "detail": {
             "type": "string"
@@ -22222,6 +23296,10 @@
           "voidedCashCentavos": {
             "type": "number",
             "description": "The voided cash sales inside expectedCentavos, shown on their own line («Ventas anuladas (efectivo en caja)»)"
+          },
+          "blindCount": {
+            "type": "boolean",
+            "description": "Staff usability 3.5: true for an Assistant until the day is closed. The app then hides «Esperado» and «Diferencia» and asks for the count only. Older builds ignore it"
           },
           "close": {
             "nullable": true,

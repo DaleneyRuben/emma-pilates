@@ -1,7 +1,8 @@
 import type { PrismaClient } from '../../generated/prisma/client';
-import { boliviaInstant } from '../../time/bolivia-time';
+import { boliviaDate, boliviaInstant } from '../../time/bolivia-time';
 import { readFirstPlans } from './first-plans';
 import type {
+  SessionAttendance,
   TrainerFirstPlan,
   TrainerPayRates,
   TrainerPaySession,
@@ -26,6 +27,62 @@ const cancellationCause = (
     | null,
 ): string | null => (cause === 'MINIMUM_NOT_MET' ? 'minimum_not_met' : cause);
 
+type Rule = {
+  effectiveFrom: Date;
+  classCentavos: number;
+  includedStudents: number;
+  extraStudentCentavos: number;
+  minimumNotMetCentavos: number;
+  commissionPercent: number;
+  nobodyAttendedPercent: number | null;
+};
+
+// The rule in force on a civil day; `rules` run newest first.
+const ruleOn = (rules: Rule[], day: Date): Rule | null =>
+  rules.find((rule) => rule.effectiveFrom.getTime() <= day.getTime()) ?? null;
+
+const ratesOf = (rule: Rule): TrainerPayRates => ({
+  classCentavos: rule.classCentavos,
+  includedStudents: rule.includedStudents,
+  extraStudentCentavos: rule.extraStudentCentavos,
+  minimumNotMetCentavos: rule.minimumNotMetCentavos,
+  commissionPercent: rule.commissionPercent,
+  nobodyAttendedPercent: rule.nobodyAttendedPercent,
+});
+
+const reviewAnswers = {
+  someone_attended: 'someone_attended',
+  nobody_attended: 'nobody_attended',
+} as const;
+
+// Staff usability scenario 6: what the Trainer saved, what the front desk
+// saw arrive, and the live attendance review's answer, if any.
+const attendanceOf = (session: {
+  bookings: {
+    attendanceRecord: { outcome: 'ATTENDED' | 'NO_SHOW' } | null;
+    arrivals: unknown[];
+  }[];
+  attendanceReviews: { answer: string | null }[];
+}): SessionAttendance => {
+  const review = session.attendanceReviews[0] ?? null;
+  return {
+    saved: session.bookings.some(
+      (booking) => booking.attendanceRecord !== null,
+    ),
+    attended: session.bookings.filter(
+      (booking) => booking.attendanceRecord?.outcome === 'ATTENDED',
+    ).length,
+    arrived: session.bookings.filter((booking) => booking.arrivals.length > 0)
+      .length,
+    review:
+      review === null
+        ? null
+        : review.answer === null
+          ? 'open'
+          : reviewAnswers[review.answer as keyof typeof reviewAnswers],
+  };
+};
+
 // Booking owns Sessions and Payments. Back Office asks for them here and
 // never writes those tables (ADR-0103). A taught class needs its window-close
 // snapshot and its Minimum Bookings check (a class whose check never ran was
@@ -42,11 +99,8 @@ export const trainerMonthFacts = async (
     from: boliviaInstant(from, 0),
     until: boliviaInstant(until, 0),
   };
-  const [rate, sessions, brought, firsts] = await Promise.all([
-    prisma.payRateRule.findFirst({
-      where: { effectiveFrom: { lte: from } },
-      orderBy: { effectiveFrom: 'desc' },
-    }),
+  const [rules, sessions, brought, firsts] = await Promise.all([
+    prisma.payRateRule.findMany({ orderBy: { effectiveFrom: 'desc' } }),
     prisma.session.findMany({
       where: {
         startsAt: { gte: window.from, lt: window.until },
@@ -67,6 +121,17 @@ export const trainerMonthFacts = async (
         startsAt: true,
         branch: { select: { name: true } },
         classType: { select: { name: true } },
+        bookings: {
+          where: { state: 'BOOKED' },
+          select: {
+            attendanceRecord: { select: { outcome: true } },
+            arrivals: { where: { deletedAt: null }, select: { id: true } },
+          },
+        },
+        attendanceReviews: {
+          where: { deletedAt: null },
+          select: { answer: true },
+        },
       },
       orderBy: { startsAt: 'asc' },
     }),
@@ -80,6 +145,7 @@ export const trainerMonthFacts = async (
     }),
     readFirstPlans(prisma),
   ]);
+  const rate = ruleOn(rules, from);
   if (rate === null) {
     throw new Error('pay_rate_rule_missing');
   }
@@ -105,6 +171,8 @@ export const trainerMonthFacts = async (
       startsAt: session.startsAt,
       branchName: session.branch.name,
       classTypeName: session.classType.name,
+      rates: ratesOf(ruleOn(rules, boliviaDate(session.startsAt)) ?? rate),
+      attendance: attendanceOf(session),
     });
   }
   for (const [clientId, first] of firsts) {
@@ -121,13 +189,7 @@ export const trainerMonthFacts = async (
   }
 
   return {
-    rates: {
-      classCentavos: rate.classCentavos,
-      includedStudents: rate.includedStudents,
-      extraStudentCentavos: rate.extraStudentCentavos,
-      minimumNotMetCentavos: rate.minimumNotMetCentavos,
-      commissionPercent: rate.commissionPercent,
-    },
+    rates: ratesOf(rate),
     trainers: [...byTrainer].map(([staffMemberId, facts]) => ({
       staffMemberId,
       ...facts,

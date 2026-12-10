@@ -49,9 +49,11 @@ describe('pay statements for any period', () => {
     });
   const administrator = () => world.principalOf('paola.mendoza@example.com');
 
-  // A taught class of three (Bs 65) at 10:00 in La Paz on that civil date.
+  // A taught class of three (Bs 65) at 10:00 in La Paz on that civil date,
+  // with a Client the Trainer and the front desk both saw (staff usability:
+  // from 2026-12-09 a class pays in full only once its attendance is saved).
   const classOn = async (trainerId: string, date: string) => {
-    await world.prisma.session.create({
+    const session = await world.prisma.session.create({
       data: {
         id: randomUUID(),
         branchId,
@@ -63,6 +65,37 @@ describe('pay statements for any period', () => {
         state: 'SCHEDULED',
         minimumBookingsCheckCompletedAt: new Date(`${date}T11:00:00.000Z`),
         bookingsAtWindowClose: 3,
+      },
+    });
+    const account = await world.prisma.account.findFirstOrThrow({
+      where: { email: 'lucia@example.com' },
+      select: { id: true, clientId: true },
+    });
+    const subscription = await world.prisma.subscription.findFirstOrThrow({
+      where: { clientId: account.clientId! },
+    });
+    const booking = await world.prisma.booking.create({
+      data: {
+        sessionId: session.id,
+        clientId: account.clientId!,
+        subscriptionId: subscription.id,
+        createdByAccountId: account.id,
+      },
+    });
+    const seen = new Date();
+    await world.prisma.attendanceRecord.create({
+      data: {
+        bookingId: booking.id,
+        outcome: 'ATTENDED',
+        recordedByAccountId: account.id,
+        recordedAt: seen,
+      },
+    });
+    await world.prisma.bookingArrival.create({
+      data: {
+        bookingId: booking.id,
+        recordedByAccountId: account.id,
+        recordedAt: seen,
       },
     });
   };

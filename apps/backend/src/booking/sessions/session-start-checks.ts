@@ -73,7 +73,7 @@ export const minimumNotMetTrainerNotice = (facts: {
 }): NewNotification =>
   cancelledNotice(
     facts,
-    `Tu clase de ${facts.classTypeName} ${sessionMoment(facts.startsAt)} se canceló: no llegó al mínimo de ${facts.minimumBookings} reservas.`,
+    `Tu clase de ${facts.classTypeName} ${sessionMoment(facts.startsAt)} se canceló: no llegó al mínimo de ${facts.minimumBookings} ${facts.minimumBookings === 1 ? 'reserva' : 'reservas'}.`,
     { type: 'trainer_schedule', id: null },
   );
 

@@ -124,6 +124,10 @@ describe('Prisma administration Evaluation list for AW25', () => {
       ['Bea Montaño', 'first'],
       ['Ana Justiniano', 'follow_up'],
     ]);
+    // Staff usability 2.1: «Pagada» or «Incluida», never the payment state.
+    expect(
+      page.items.every((item) => ['paid', 'included'].includes(item.coverage)),
+    ).toBe(true);
   });
 
   it('lists one Client’s Evaluations newest first whatever the date', async () => {

@@ -1,0 +1,88 @@
+import type { Prisma } from '../../generated/prisma/client';
+import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
+import { boliviaDate } from '../../time/bolivia-time';
+import { listMoment } from '../../time/list-moment';
+import { reviewChange } from './attendance-review-rules';
+
+// Staff usability scenario 6: run inside the transaction that saved the
+// attendance or changed an arrival. It opens the Session's review and tells
+// the Administrators, or withdraws it once the Trainer and the front desk
+// agree. Only a class under a pay rule where attendance counts (2026-12-09
+// on) is ever reviewed.
+export const syncAttendanceReview = async (
+  transaction: Prisma.TransactionClient,
+  sessionId: string,
+  now: Date,
+  recordNotification: NotificationRecorder,
+): Promise<void> => {
+  const session = await transaction.session.findUniqueOrThrow({
+    where: { id: sessionId },
+    select: {
+      startsAt: true,
+      classType: { select: { name: true } },
+      trainer: { select: { name: true } },
+      bookings: {
+        where: { state: 'BOOKED' },
+        select: {
+          attendanceRecord: { select: { outcome: true } },
+          arrivals: { where: { deletedAt: null }, select: { id: true } },
+        },
+      },
+      attendanceReviews: {
+        where: { deletedAt: null },
+        select: { id: true, answer: true },
+      },
+    },
+  });
+  const rule = await transaction.payRateRule.findFirst({
+    where: { effectiveFrom: { lte: boliviaDate(session.startsAt) } },
+    orderBy: { effectiveFrom: 'desc' },
+    select: { nobodyAttendedPercent: true },
+  });
+  if (rule?.nobodyAttendedPercent == null) return;
+
+  const live = session.attendanceReviews[0] ?? null;
+  const change = reviewChange(
+    {
+      saved: session.bookings.some((b) => b.attendanceRecord !== null),
+      attended: session.bookings.filter(
+        (b) => b.attendanceRecord?.outcome === 'ATTENDED',
+      ).length,
+      arrived: session.bookings.filter((b) => b.arrivals.length > 0).length,
+    },
+    live === null ? null : { answered: live.answer !== null },
+  );
+  if (change === 'keep') return;
+  if (change === 'close') {
+    await transaction.attendanceReview.update({
+      where: { id: live.id },
+      data: { deletedAt: now },
+    });
+    return;
+  }
+  const review = await transaction.attendanceReview.create({
+    data: { sessionId, openedAt: now },
+    select: { id: true },
+  });
+  const administrators = await transaction.account.findMany({
+    where: {
+      activatedAt: { not: null },
+      disabledAt: null,
+      deletedAt: null,
+      staffMember: { role: 'ADMINISTRATOR', deletedAt: null },
+    },
+    select: { id: true },
+  });
+  for (const administrator of administrators) {
+    await recordNotification(transaction, {
+      accountId: administrator.id,
+      category: 'announcement',
+      type: 'attendance_review',
+      businessEventKey: `attendance-review:${review.id}`,
+      title: 'Asistencia por revisar',
+      message: `${session.trainer.name.split(' ')[0]} marcó asistencia en ${session.classType.name} del ${listMoment(session.startsAt)}, pero recepción no marcó ninguna llegada.`,
+      destination: { type: 'attendance_review', id: sessionId },
+      occurredAt: now,
+    });
+  }
+};

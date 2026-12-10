@@ -49,7 +49,10 @@ import {
   AdministratorEquipmentStocksController,
   AdministratorEquipmentTypesController,
 } from './equipment-types.controller';
-import { TrainerSessionEquipmentController } from './trainer-equipment.controller';
+import {
+  StaffBranchEquipmentController,
+  TrainerSessionEquipmentController,
+} from './trainer-equipment.controller';
 
 abstract class EquipmentController extends BackOfficeController {
   constructor(
@@ -224,4 +227,5 @@ export const equipmentControllers = [
   AdministratorEquipmentTypesController,
   AdministratorEquipmentStocksController,
   TrainerSessionEquipmentController,
+  StaffBranchEquipmentController,
 ];

@@ -131,6 +131,30 @@ describe('cancelBooking', () => {
     expect(cancel).not.toHaveBeenCalled();
   });
 
+  // Staff usability 3.2 (owner, 2026-12-05): staff do what the Client can.
+  // A late cancellation spends the class, so a build that confirms it says
+  // so; an older build, which still promises the class back, keeps the 409.
+  it('lets staff cancel late, spending the class, once they confirm it', async () => {
+    const cancel = jest.fn();
+
+    await cancelBooking(
+      { bookingId: booking.id, acceptsSpentClass: true },
+      {
+        principal: administrator,
+        loadBooking: jest
+          .fn()
+          .mockResolvedValue(startingAt('2026-09-10T14:30:00Z')),
+        cancel,
+        cancellationWindowMinutes: () => Promise.resolve(150),
+        now: () => now,
+      },
+    );
+
+    expect(cancel).toHaveBeenCalledWith(
+      expect.objectContaining({ returnsClass: false }),
+    );
+  });
+
   it('lets staff cancel before the Cancellation Window and return the class', async () => {
     const cancel = jest.fn().mockResolvedValue(undefined);
 

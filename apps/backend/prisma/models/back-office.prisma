@@ -60,6 +60,9 @@ model PayRateRule {
   extraStudentCentavos   Int      @map("extra_student_centavos")
   minimumNotMetCentavos  Int      @map("minimum_not_met_centavos")
   commissionPercent      Int      @map("commission_percent") @db.SmallInt
+  // The share of its rate a Session nobody attended pays (0 to 100); null on
+  // rules from before Attendance counted for pay (before 2026-12-09).
+  nobodyAttendedPercent  Int?     @map("nobody_attended_percent") @db.SmallInt
   effectiveFrom          DateTime @map("effective_from") @db.Date
   createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
@@ -83,6 +86,9 @@ enum PayStatementLineKind {
   NEW_CLIENT       @map("new_client")
   BONUS            @map("bonus")
   EVALUATION       @map("evaluation")
+  ATTENDANCE_PENDING   @map("attendance_pending")
+  NOBODY_ATTENDED      @map("nobody_attended")
+  ATTENDANCE_IN_REVIEW @map("attendance_in_review")
 
   @@schema("back_office")
 }
@@ -399,5 +405,29 @@ model CashClose {
   @@index([businessDate])
   @@index([closedByAccountId])
   @@map("cash_closes")
+  @@schema("back_office")
+}
+
+// A Session whose Trainer marked someone attended while the front desk marked
+// no arrival. The Administrator answers someone_attended (full pay) or
+// nobody_attended (half pay). One live review per Session (a partial unique
+// index in the migration); a removed one keeps its row.
+model AttendanceReview {
+  id                 String    @id @default(uuid()) @db.Uuid
+  sessionId          String    @map("session_id") @db.Uuid
+  openedAt           DateTime  @map("opened_at") @db.Timestamptz(3)
+  // 'someone_attended' or 'nobody_attended' (a CHECK); null while open.
+  answer             String?
+  decidedByAccountId String?   @map("decided_by_account_id") @db.Uuid
+  decidedAt          DateTime? @map("decided_at") @db.Timestamptz(3)
+  deletedAt          DateTime? @map("deleted_at") @db.Timestamptz(3)
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  session            Session   @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  decidedByAccount   Account?  @relation("AttendanceReviewDecidedBy", fields: [decidedByAccountId], references: [id], onDelete: Restrict)
+
+  @@index([sessionId])
+  @@index([decidedByAccountId])
+  @@map("attendance_reviews")
   @@schema("back_office")
 }

@@ -24,7 +24,7 @@ export type CommandHandler = (
   idempotencyKey: string,
 ) => Promise<{ id: string; subscriptionId?: string }>;
 export type CancellationCommandHandler = (
-  command: { bookingId: string },
+  command: { bookingId: string; acceptsSpentClass?: boolean },
   principal: AuthenticatedPrincipal,
 ) => Promise<void>;
 export type RescheduleCommandHandler = (

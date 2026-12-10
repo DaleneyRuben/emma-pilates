@@ -16,6 +16,7 @@ import { createPurchaseIntentExpiryJob } from './booking/payments/purchase-inten
 import { createNotificationRecorder } from './notifications/prisma-notification-store';
 import { createPushDeliveryRuntime } from './notifications/push/push-delivery-runtime';
 import { createClassReminderJob } from './notifications/class-reminder-job';
+import { createAttendanceReminderJob } from './booking/sessions/attendance-reminder-job';
 import { createFirst90DaysJob } from './booking/first-90-days/prisma-first-90-days';
 import { createSubscriptionReminderJob } from './notifications/subscription-reminder-job';
 import { createFounderMembershipJob } from './booking/payments/founder-membership-job';
@@ -133,6 +134,11 @@ async function bootstrap(): Promise<void> {
       },
     },
     classReminders: createClassReminderJob(prisma, now, recordNotification),
+    attendanceReminders: createAttendanceReminderJob(
+      prisma,
+      now,
+      recordNotification,
+    ),
     minimumBookingsChecks: {
       execute: () => sessionStartChecks.checkMinimumBookings(),
     },

@@ -13976,3 +13976,75 @@ ADR-0016 records the decisions.
 10. **Production data.** The Achumani address, Maps link and WhatsApp number
     are set by the runbook's «Achumani, once after the release» block, run by
     hand after the migration; the Android test studio sets them itself.
+
+## Test 235: the staff usability batch, backend (AFT-008 to AFT-011)
+
+Needs the backend from `feature/staff-usability-backend` with its nine
+migrations applied (`20261209120000_session_attendance_reminder` to
+`20261209120800_payment_mistake_reports`), the fixtures, and the worker
+running. Only the API, database and worker change here; the Staff app and the
+admin web screens come in their own branches, so drive the steps with the API
+(Swagger at `/api/docs` or `curl`) signed in as the fixture staff. The pay rule
+from 2026-12-09 applies to classes on or after that day.
+
+1. **Attendance reminder.** As Emma Vargas, lead a class and save no
+   attendance: 30 minutes after it ends the worker sends her one
+   `attendance_reminder` push. Saving attendance sends no more.
+2. **Arrivals at the front desk.** As Camila Rojas (Assistant, Centro),
+   `PUT /api/v1/assistant/bookings/{bookingId}/arrival` marks a booked client
+   as arrived; `DELETE` undoes it. `GET /api/v1/administrator/sessions/{id}/roster`
+   shows `arrivedAt`, and the trainer's roster shows `arrived: true` for her.
+3. **Attendance review.** Emma marks «vino» a client nobody marked at the front
+   desk and saves: every Administrator gets «Asistencia por revisar». As Paola
+   Mendoza, `GET /api/v1/administrator/attendance-reviews` lists it;
+   `PUT .../{reviewId}/answer` with `{"answer":"someone_attended"}` pays the
+   class in full, `nobody_attended` pays the rule's share (50 %);
+   `POST .../{reviewId}/reopen` undoes a mistaken answer until the statement is
+   paid (`409 attendance_review_paid` after).
+4. **Trainer pay by attendance.** In Emma's pay statement a class without saved
+   attendance reads `attendance_pending` at Bs 0, a class nobody attended
+   `nobody_attended` at «50 % de Bs …», a class in review
+   `attendance_in_review` at Bs 0, and a class cancelled by the minimum has no
+   line. Approving the statement while a review is open answers
+   `409 pay_statement_attendance_in_review`.
+5. **Evaluations.** Only the Administrator and the Coordinator cancel an
+   evaluation; the nutritionist gets `403`. Her agenda's `paymentConfirmed` is
+   always `false`. The admin evaluation list shows `coverage` `paid` or
+   `included`.
+6. **Days off.** As Gabriela Flores, `POST /api/v1/nutritionist/days-off` asks
+   for days off (overlapping ones answer `409 day_off_overlaps`); the
+   Administrator and Coordinator get `day_off_requested`. `POST
+   /api/v1/administrator/days-off/{id}/approve` cancels the evaluations booked
+   in those days (their clients are told) and withdraws the free slots;
+   `reject` with `{"reason":"…"}` tells her why. She can withdraw only a
+   pending request (`DELETE`), never an approved one (`409 day_off_decided`).
+7. **Plan contact alerts and contacts.** A client whose plan ends in 5 days or
+   ended up to 30 days ago appears in `GET /api/v1/administrator/contact-alerts`
+   with `planEndsOn` and the reason in `planReasons` (never in `reasons`, so
+   the 1.5.0 Staff app reads only the values it knows); renewing removes her. `POST
+   /api/v1/administrator/clients/{clientId}/contacts` with an `outcome`
+   (`responded`, `no_answer`, `will_renew`, …) and an optional `note` logs a
+   contact; `DELETE .../contacts/{contactId}` undoes it (soft delete).
+8. **Coordinator sales.** As Carolina Rivas, quote a plan and record a cash or
+   transfer sale through the assistant payment endpoints: both succeed.
+9. **Sale mistake report.** As the seller, `PUT
+   /api/v1/assistant/payments/{paymentId}/mistake-report` with `{"reason":"…"}`
+   tells every Administrator (`sale_mistake_reported`); `GET` reads it back. A
+   voided or rejected sale answers `409 sale_mistake_closed`.
+10. **Staff late cancel.** Inside the cancellation window, `DELETE
+    /api/v1/bookings/{bookingId}` as staff still answers
+    `409 booking_cancellation_window`; `POST
+    /api/v1/bookings/{bookingId}/late-cancellation` cancels it and the
+    client's class stays spent.
+11. **Blind cash close.** As Camila, `GET /api/v1/cash-closes/today` returns
+    `blindCount: true` until she closes the day, and `false` after `POST
+    /api/v1/cash-closes`; Paola always gets `false`. `expectedCentavos` stays
+    in the response so the 1.5.0 Staff app keeps working; the new build hides
+    it while `blindCount` is true.
+12. **Fault from the profile.** As Emma or Camila, `GET
+    /api/v1/staff/branches/{branchId}/equipment` lists a Branch's equipment and
+    `POST .../equipment-issues` reports a fault (a unit or a damaged count)
+    without a class; Administrators and Coordinators are told. A Branch that is
+    not hers, or another role, answers `403`.
+13. **Singular minimum.** With Minimum Bookings 1, a class cancelled for no
+    bookings tells its trainer «no llegó al mínimo de 1 reserva».

@@ -14,6 +14,7 @@ import { staffPhotoAuthorizationRows } from './staff-photo-authorization';
 import { transferQrAuthorizationRows } from './transfer-qr-authorization';
 import { walkthroughAuthorizationRows } from './walkthrough-authorization';
 import { usabilityAuthorizationRows } from './usability-authorization';
+import { staffBatchAuthorizationRows } from './staff-batch-authorization';
 import type { RealIds } from './authorization-matrix-support';
 
 // IDN-009 / ADR-0102 / ADR-0108: every endpoint the API serves, with an
@@ -224,18 +225,17 @@ export const authorizationMatrix: Record<string, MatrixRow> = {
   'GET /api/v1/assistant/clients/{clientId}': both('allow'),
   'GET /api/v1/assistant/clients/{clientId}/bookings': both('allow'),
   'GET /api/v1/assistant/clients/{clientId}/class-history': both('allow'),
-  // Selling stays at the front desk and with the Administrator.
-  'GET /api/v1/assistant/clients/{clientId}/plan-quotes': administratorOnly(),
-  'POST /api/v1/assistant/clients/{clientId}/cash-payments': administratorOnly({
+  // Staff usability 3.3: the Coordinator sells too (owner, 2026-12-05).
+  'GET /api/v1/assistant/clients/{clientId}/plan-quotes': both('allow'),
+  'POST /api/v1/assistant/clients/{clientId}/cash-payments': both('allow', {
     body: {
       planId: uuid,
       branchId: uuid,
       invoiceData: null,
     },
   }),
-  // PAY-007: last Invoice Data for a cash sale; Assistants and Administrators
-  // only (the Coordinator does not sell).
-  'GET /api/v1/assistant/clients/{clientId}/invoice-data': administratorOnly(),
+  // PAY-007: last Invoice Data for a cash sale, for whoever sells.
+  'GET /api/v1/assistant/clients/{clientId}/invoice-data': both('allow'),
   // PAY-006: a front-desk transfer receipt stays pending for review.
   // Only an Assistant photographs it. Neither Role under test reaches it.
   'POST /api/v1/assistant/clients/{clientId}/transfer-payments': both('deny', {
@@ -365,8 +365,7 @@ export const authorizationMatrix: Record<string, MatrixRow> = {
   // Oversight and money: Payments, reports. The Nutrición agenda and the
   // Referrals carry no amount, so the Coordinator reads them (ADR-0108).
   'GET /api/v1/administrator/evaluations': both('allow'),
-  'DELETE /api/v1/administrator/evaluations/{evaluationId}':
-    administratorOnly(),
+  'DELETE /api/v1/administrator/evaluations/{evaluationId}': both('allow'),
   'GET /api/v1/administrator/referrals': both('allow'),
   // PAY-005 retired Credit, so GET /administrator/credits is gone.
   'GET /api/v1/administrator/reports/income': administratorOnly(),
@@ -461,6 +460,7 @@ export const authorizationMatrix: Record<string, MatrixRow> = {
   ...payStatementAuthorizationRows(),
   ...studioFactsAuthorizationRows(),
   ...usabilityAuthorizationRows(),
+  ...staffBatchAuthorizationRows(),
   'GET /api/v1/administrator/salary-payments': administratorOnly(),
   'POST /api/v1/administrator/salary-payments': administratorOnly(),
   'PUT /api/v1/administrator/salary-payments/{salaryPaymentId}':

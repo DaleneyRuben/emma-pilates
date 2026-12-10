@@ -27,6 +27,9 @@ export interface NutritionistAgendaEntryDto {
   branchName: string;
   /** first unless the Client has an earlier booked Evaluation */
   kind: NutritionistAgendaEntryDtoKind;
-  /** A paid Evaluation whose Payment is confirmed: cancelling it keeps the Payment and the Client picks another slot. Older builds ignore it. */
+  /**
+   * Deprecated (staff usability 2.1): always false, kept so older builds keep working.
+   * @deprecated
+   */
   paymentConfirmed: boolean;
 }

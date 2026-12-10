@@ -1,0 +1,34 @@
+import { boliviaDate } from './bolivia-time';
+
+const weekdays = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+const months = [
+  'ene',
+  'feb',
+  'mar',
+  'abr',
+  'may',
+  'jun',
+  'jul',
+  'ago',
+  'sep',
+  'oct',
+  'nov',
+  'dic',
+];
+
+/** «18:00», in Bolivia. */
+export const clockOf = (instant: Date): string =>
+  new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'America/La_Paz',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(instant);
+
+/** «lun 2 nov»: a civil date (UTC midnight) in the list format (FIX-090). */
+export const civilListDate = (day: Date): string =>
+  `${weekdays[day.getUTCDay()]} ${day.getUTCDate()} ${months[day.getUTCMonth()]}`;
+
+/** «jue 26 nov, 18:00»: a Session's start in staff notifications. */
+export const listMoment = (instant: Date): string =>
+  `${civilListDate(boliviaDate(instant))}, ${clockOf(instant)}`;

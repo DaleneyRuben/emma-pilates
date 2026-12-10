@@ -99,6 +99,7 @@ describe('the Administrator’s Session roster on PostgreSQL', () => {
       findAdministratorSessionRoster(prisma)(fixture.sessionId),
     ).resolves.toEqual({
       sessionId: fixture.sessionId,
+      branchId: expect.any(String) as string,
       bookings: [
         {
           bookingId: booked.id,
@@ -108,6 +109,7 @@ describe('the Administrator’s Session roster on PostgreSQL', () => {
           attendanceOutcome: null,
           classNumber: 1,
           founder: false,
+          arrivedAt: null,
         },
         {
           bookingId: secondBooking.id,
@@ -117,6 +119,7 @@ describe('the Administrator’s Session roster on PostgreSQL', () => {
           attendanceOutcome: null,
           classNumber: 1,
           founder: false,
+          arrivedAt: null,
         },
       ],
       waitlist: [

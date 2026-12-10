@@ -28,7 +28,22 @@ export type AdministrationErrorCode =
   | 'capacity_below_bookings'
   | 'effective_date_invalid'
   | 'session_schedule_paused'
-  | 'session_schedule_not_paused';
+  | 'session_schedule_not_paused'
+  | 'booking_not_found'
+  | 'arrival_not_open'
+  | 'attendance_review_not_found'
+  | 'attendance_review_answered'
+  | 'attendance_review_paid'
+  | 'day_off_invalid'
+  | 'day_off_not_found'
+  | 'day_off_overlaps'
+  | 'day_off_decided'
+  | 'day_off_over'
+  | 'contact_invalid'
+  | 'client_contact_not_found'
+  | 'sale_not_found'
+  | 'sale_mistake_invalid'
+  | 'sale_mistake_closed';
 
 const statuses: Record<AdministrationErrorCode, number> = {
   administration_access_denied: 403,
@@ -55,6 +70,21 @@ const statuses: Record<AdministrationErrorCode, number> = {
   effective_date_invalid: 400,
   session_schedule_paused: 409,
   session_schedule_not_paused: 409,
+  booking_not_found: 404,
+  arrival_not_open: 409,
+  attendance_review_not_found: 404,
+  attendance_review_answered: 409,
+  attendance_review_paid: 409,
+  day_off_invalid: 400,
+  day_off_not_found: 404,
+  day_off_overlaps: 409,
+  day_off_decided: 409,
+  day_off_over: 409,
+  contact_invalid: 400,
+  client_contact_not_found: 404,
+  sale_not_found: 404,
+  sale_mistake_invalid: 400,
+  sale_mistake_closed: 409,
 };
 
 export class AdministrationError extends Error {

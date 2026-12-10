@@ -31,6 +31,7 @@ const valeria: OpenContactAlert = {
   photo: null,
   phone: '+591 70011005',
   startedOn,
+  planEndsOn: null,
   reason: 'no_booking_7_days',
   openedAt,
   bookedAt: [],
@@ -48,6 +49,7 @@ describe('visibleContactAlerts', () => {
           photo: null,
           phone: null,
           startedOn: new Date('2026-10-05T00:00:00.000Z'),
+          planEndsOn: null,
           reason: 'fewer_than_2_classes_by_day_15',
           openedAt: danielaOpened,
           bookedAt: [],
@@ -58,6 +60,7 @@ describe('visibleContactAlerts', () => {
           photo: null,
           phone: null,
           startedOn: new Date('2026-10-05T00:00:00.000Z'),
+          planEndsOn: null,
           reason: 'no_booking_7_days',
           openedAt: new Date('2026-10-08T15:00:00.000Z'),
           bookedAt: [],
@@ -68,6 +71,7 @@ describe('visibleContactAlerts', () => {
           photo: null,
           phone: '+591 70011006',
           startedOn,
+          planEndsOn: null,
           reason: 'no_booking_7_days',
           openedAt,
           bookedAt: [new Date('2026-10-08T12:00:01.000Z')],
@@ -83,6 +87,32 @@ describe('visibleContactAlerts', () => {
     expect(items[0]?.reasons).toEqual([
       'fewer_than_2_classes_by_day_15',
       'no_booking_7_days',
+    ]);
+  });
+});
+
+describe('plan reasons in «Para contactar»', () => {
+  it('lists a plan ending past her first 90 days, even after she booked', () => {
+    const late = new Date('2026-12-08T00:00:00.000Z');
+    const bookedAt = [new Date('2026-12-08T13:00:00.000Z')];
+    expect(
+      visibleContactAlerts(
+        [
+          {
+            ...valeria,
+            reason: 'plan_ends_within_5_days',
+            planEndsOn: new Date('2026-12-12T00:00:00.000Z'),
+            bookedAt,
+          },
+          { ...valeria, reason: 'no_booking_7_days', bookedAt },
+        ],
+        late,
+      ),
+    ).toEqual([
+      expect.objectContaining({
+        reasons: ['plan_ends_within_5_days'],
+        planEndsOn: new Date('2026-12-12T00:00:00.000Z'),
+      }),
     ]);
   });
 });
@@ -106,6 +136,7 @@ describe('listContactAlerts', () => {
           photo: null,
           phone: '+591 70011005',
           startedOn,
+          planEndsOn: null,
           reasons: ['no_booking_7_days'],
         },
       ],
@@ -121,6 +152,7 @@ describe('listContactAlerts', () => {
           photo: null,
           phone: '+591 70011005',
           startedOn,
+          planEndsOn: null,
           reasons: ['no_booking_7_days'],
         },
       ],

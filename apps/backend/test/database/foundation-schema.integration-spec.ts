@@ -26,6 +26,7 @@ describe('foundation migration', () => {
     `);
 
     expect(result.rows.map(({ table_name: tableName }) => tableName)).toEqual([
+      'back_office.attendance_reviews',
       'back_office.cash_closes',
       'back_office.cost_budget_lines',
       'back_office.equipment',
@@ -46,11 +47,13 @@ describe('foundation migration', () => {
       'booking.allowance_adjustments',
       'booking.attendance_records',
       'booking.availability_blocks',
+      'booking.booking_arrivals',
       'booking.bookings',
       'booking.branch_whatsapp_numbers',
       'booking.branches',
       'booking.class_types',
       'booking.client_acquisitions',
+      'booking.client_contacts',
       'booking.client_promotions_consents',
       'booking.clients',
       'booking.contact_alerts',
@@ -62,8 +65,10 @@ describe('foundation migration', () => {
       'booking.freezes',
       'booking.guest_passes',
       'booking.lifecycle_messages',
+      'booking.nutritionist_days_off',
       'booking.owed_campaign_classes',
       'booking.payment_invoices',
+      'booking.payment_mistake_reports',
       'booking.payment_observations',
       'booking.payment_regularizations',
       'booking.payments',

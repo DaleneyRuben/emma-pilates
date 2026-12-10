@@ -1,3 +1,4 @@
+import { sweepPlanContactAlerts } from './prisma-plan-contact-alerts';
 import { boliviaDate } from '../../time/bolivia-time';
 import { dateTriggeredPushInstant } from '../../notifications/date-triggered-push';
 import { classesInsideFirstDays } from './first-90-days-alerts';
@@ -40,6 +41,8 @@ const reasonValues: Record<ContactAlertReason, PrismaContactAlertReason> = {
     PrismaContactAlertReason.FEWER_THAN_2_CLASSES_BY_DAY_15,
   fewer_than_4_classes_in_first_30_days:
     PrismaContactAlertReason.FEWER_THAN_4_CLASSES_IN_FIRST_30_DAYS,
+  plan_ends_within_5_days: PrismaContactAlertReason.PLAN_ENDS_WITHIN_5_DAYS,
+  plan_expired_not_renewed: PrismaContactAlertReason.PLAN_EXPIRED_NOT_RENEWED,
 };
 
 const reasonNames: Record<PrismaContactAlertReason, ContactAlertReason> = {
@@ -47,6 +50,8 @@ const reasonNames: Record<PrismaContactAlertReason, ContactAlertReason> = {
   FEWER_THAN_2_CLASSES_BY_DAY_15: 'fewer_than_2_classes_by_day_15',
   FEWER_THAN_4_CLASSES_IN_FIRST_30_DAYS:
     'fewer_than_4_classes_in_first_30_days',
+  PLAN_ENDS_WITHIN_5_DAYS: 'plan_ends_within_5_days',
+  PLAN_EXPIRED_NOT_RENEWED: 'plan_expired_not_renewed',
 };
 
 const firstRealPlan = (
@@ -292,16 +297,21 @@ export const createFirst90DaysJob = (
                 recordLifecycle(transaction, recordNotification, send, instant),
               ),
           });
-    const [sending, alerts] = await Promise.allSettled([
+    const [sending, alerts, plans] = await Promise.allSettled([
       messages,
       sweepContactAlerts({
         today,
         findClientStates: () => findClientAlertStates(prisma, instant),
         open: (rows) => openContactAlerts(prisma, rows, instant),
       }),
+      sweepPlanContactAlerts(prisma, instant),
     ]);
     if (sending.status === 'rejected') throw sending.reason;
     if (alerts.status === 'rejected') throw alerts.reason;
-    return { messages: sending.value.sent, alerts: alerts.value.opened };
+    if (plans.status === 'rejected') throw plans.reason;
+    return {
+      messages: sending.value.sent,
+      alerts: alerts.value.opened + plans.value.opened,
+    };
   },
 });

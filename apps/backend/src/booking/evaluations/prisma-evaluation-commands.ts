@@ -528,11 +528,27 @@ export const createPrismaEvaluationCommands = (
     block: BlockRow,
     now: Date,
   ): Promise<{ created: number; skipped: number }> => {
-    const planned = plannedSlots(definitionOf(block), {
+    const allPlanned = plannedSlots(definitionOf(block), {
       today: boliviaDate(now),
       now,
     });
-    if (planned.length === 0) return { created: 0, skipped: 0 };
+    // Staff usability 2.1: never publish a slot on her approved days off.
+    const daysOff = await transaction.nutritionistDayOff.findMany({
+      where: {
+        nutritionistStaffMemberId: block.nutritionistStaffMemberId,
+        state: 'approved',
+        endedAt: null,
+        endsOn: { gte: boliviaDate(now) },
+      },
+      select: { startsOn: true, endsOn: true },
+    });
+    const planned = allPlanned.filter((slot) => {
+      const day = boliviaDate(slot.startsAt);
+      return !daysOff.some((off) => off.startsOn <= day && day <= off.endsOn);
+    });
+    if (planned.length === 0) {
+      return { created: 0, skipped: allPlanned.length };
+    }
 
     // ON CONFLICT DO NOTHING without a target: the unique source/start index
     // makes reruns no-ops, and the published-slot exclusion skips a new slot
@@ -549,7 +565,7 @@ export const createPrismaEvaluationCommands = (
       })),
       skipDuplicates: true,
     });
-    return { created: count, skipped: planned.length - count };
+    return { created: count, skipped: allPlanned.length - count };
   };
 
   const insertBlock = async (
@@ -1572,10 +1588,13 @@ export const createPrismaEvaluationCommands = (
     evaluationId: string,
     principal: AuthenticatedPrincipal,
   ): Promise<void> => {
+    // Staff usability 2.1 (owner, 2026-12-05): only the Administrator and
+    // the Coordinator cancel an Evaluation; the Nutritionist never does. A
+    // confirmed Paid Evaluation is only released («Liberar horario»).
     const identity = principal.identity;
     if (
       identity.kind !== 'staff' ||
-      (identity.role !== 'nutritionist' && identity.role !== 'administrator')
+      (identity.role !== 'coordinator' && identity.role !== 'administrator')
     ) {
       throw new BookingAccessDeniedError();
     }
@@ -1593,12 +1612,6 @@ export const createPrismaEvaluationCommands = (
       });
       if (found === null) {
         throw rule('evaluation_not_found', 'Evaluation not found');
-      }
-      if (
-        identity.role === 'nutritionist' &&
-        found.slot.nutritionistStaffMemberId !== identity.staffMemberId
-      ) {
-        throw new BookingAccessDeniedError();
       }
 
       const evaluation = await lockEvaluation(transaction, found);
@@ -1723,7 +1736,9 @@ export const createPrismaEvaluationCommands = (
         branchId: row.slot.branchId,
         branchName: row.slot.branch.name,
         kind: kindOf(row.clientId, row.slot.startsAt),
-        paymentConfirmed: isConfirmedPaidEvaluation(row),
+        // Staff usability 2.1: staff never see paid or unpaid, and the
+        // Nutritionist no longer cancels. Kept false for 1.5.0 builds.
+        paymentConfirmed: false,
       })),
       limit,
       (item) => ({ startsAt: item.startsAt, id: item.evaluationId }),

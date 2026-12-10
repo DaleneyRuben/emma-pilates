@@ -28,12 +28,15 @@ describe('soft delete schema', () => {
     `);
 
     expect(result.rows.map(({ table_name: name }) => name)).toEqual([
+      'back_office.attendance_reviews',
       'back_office.expense_categories',
       'back_office.pay_statement_lines',
       'back_office.pay_statements',
       'back_office.staff_salaries',
       'booking.allowance_adjustments',
+      'booking.booking_arrivals',
       'booking.client_acquisitions',
+      'booking.client_contacts',
       'booking.client_promotions_consents',
       'booking.clients',
       'booking.contact_alerts',
@@ -42,6 +45,7 @@ describe('soft delete schema', () => {
       'booking.guest_passes',
       'booking.lifecycle_messages',
       'booking.owed_campaign_classes',
+      'booking.payment_mistake_reports',
       'booking.promotion_contacts',
       'booking.staff_branch_assignments',
       'booking.staff_members',

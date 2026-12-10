@@ -185,7 +185,10 @@ describe('BookingController', () => {
     ).resolves.toBeUndefined();
 
     expect(cancelBooking).toHaveBeenCalledWith(
-      { bookingId: '11111111-1111-4111-8111-111111111111' },
+      {
+        bookingId: '11111111-1111-4111-8111-111111111111',
+        acceptsSpentClass: false,
+      },
       principal,
     );
   });
