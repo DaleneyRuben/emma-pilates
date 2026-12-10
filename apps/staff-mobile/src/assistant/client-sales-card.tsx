@@ -21,7 +21,7 @@ import { StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
 import { mistakeReportedTitle } from "../ui/mistake-row";
-import { SaleMistakeReportSheet } from "./sale-mistake-report-sheet";
+import { SaleMistakeSheet } from "./sale-mistake-sheet";
 
 const methodWords: Record<ClientSaleDto["method"], string> = {
   cash: "efectivo",
@@ -116,7 +116,7 @@ export function ClientSalesCard({
           </Fragment>
         ))}
       </View>
-      <SaleMistakeReportSheet
+      <SaleMistakeSheet
         onClose={() => setReporting(null)}
         onReported={() => {
           setReporting(null);

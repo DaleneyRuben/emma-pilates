@@ -20,10 +20,34 @@ export const saleMistakeMaxLength = 500;
 
 /**
  * E-P08 «¿Te equivocaste en esta venta?»: what happened, required, and
- * «Avisar a administración». Once sent the read of the report holds it, so
- * the result swaps the row for «Avisaste a administración…» (E-P08a).
+ * «Avisar a administración»; a centred 540 sheet on a tablet (E-P08T). A
+ * failed send keeps the sheet open with a red notice. Once sent the read of
+ * the report holds it, so the sale result swaps its row for «Avisaste a
+ * administración…» (E-P08a). Shared by the sale result and her ficha's
+ * «Ventas» (E-C15).
  */
 export function SaleMistakeSheet({
+  onClose,
+  onReported,
+  paymentId,
+}: {
+  onClose: () => void;
+  onReported: (report: SaleMistakeDto) => void;
+  /** The sale to report; null hides the sheet. */
+  paymentId: string | null;
+}) {
+  if (paymentId === null) return null;
+  return (
+    <SaleMistakeForm
+      key={paymentId}
+      onClose={onClose}
+      onReported={onReported}
+      paymentId={paymentId}
+    />
+  );
+}
+
+function SaleMistakeForm({
   onClose,
   onReported,
   paymentId,
@@ -52,7 +76,7 @@ export function SaleMistakeSheet({
     <FormSheet locked={report.isPending} onClose={onClose} testID="sale-mistake-sheet" visible>
       <View style={styles.heading}>
         <SheetHeading>¿Te equivocaste en esta venta?</SheetHeading>
-        <Text variant="secundario">Administración la revisa y la anula si hace falta.</Text>
+        <Text variant="cuerpo">Administración la revisa y la anula si hace falta.</Text>
       </View>
       <FormField
         label="¿Qué pasó?"
