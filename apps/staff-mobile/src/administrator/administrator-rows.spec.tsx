@@ -100,7 +100,7 @@ describe("Administrator rows", () => {
       fontFamily: "WorkSans_700Bold",
     });
     expect(screen.getByText("Carla Mendoza")).toHaveStyle({ color: "#93615D", fontSize: 16 });
-    expect(screen.getByText("Paquete de 8 clases · hace 20 minutos")).toHaveStyle({
+    expect(screen.getByText("Paquete de 8 clases · hace 20 min")).toHaveStyle({
       color: "#93615D",
       fontSize: 13,
     });

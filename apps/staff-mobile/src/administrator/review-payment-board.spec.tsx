@@ -44,16 +44,16 @@ const review = (id: string, clientName: string) => ({
   subscriptionId: null,
 });
 
-// Board E-D04, E-D05 (audit E20, E21): the state on a white capsule on the
-// hero, the facts as rows with their icon on a disc, «Total» in bold sans,
-// and the refusal's notice with its rosa 200 rule.
-describe("Revisar pago as the board draws it", () => {
+// Board E-D04 (decision 5.5): no state on the hero, the facts as rows with
+// their icon on a disc, the breakdown folded under «Ver desglose», and
+// «Confirmar pago» / «Rechazar» in the pinned «pie de acción».
+describe("Confirmar pago as the board draws it", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
   });
 
-  it("draws the state, the facts, the total and the refusal notice", async () => {
+  it("draws the facts, folds the breakdown and pins the actions", async () => {
     const screen = await render(
       <App
         runtime={createStaffRuntime(
@@ -66,6 +66,7 @@ describe("Revisar pago as the board draws it", () => {
               jsonResponse({
                 ...review("payment-1", "Carla Mendoza"),
                 discountCentavos: 9_900,
+                invoiceData: { name: "Carla Mendoza", taxId: "4512367" },
                 planPriceCentavos: 65_900,
               }),
           }),
@@ -78,24 +79,19 @@ describe("Revisar pago as the board draws it", () => {
       await screen.findByRole("button", { name: "Revisar pago de Carla Mendoza" }),
     );
 
-    await waitFor(() => expect(screen.getByTestId("review-state")).toBeOnTheScreen());
-    // E-D04 (audit SC-07): the etiqueta is a rounded rectangle, 8 pt radius.
-    expect(screen.getByTestId("review-state")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderRadius: 8,
-      minHeight: 24,
-    });
+    await waitFor(() => expect(screen.getByTestId("review-facts")).toBeOnTheScreen());
+    expect(screen.queryByTestId("review-state")).toBeNull();
     expect(
       within(screen.getByTestId("review-facts")).getAllByTestId("plain-row-disc").length,
     ).toBeGreaterThan(1);
+    // E-D04: «Podrás subir la factura…» is gone.
+    expect(screen.queryByText(/^Podrás subir la factura/)).toBeNull();
+    expect(screen.getByTestId("review-actions")).toHaveStyle({ backgroundColor: "#FEF6F2" });
+
+    expect(screen.queryByText("Total")).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Ver desglose" }));
     expect(within(screen.getByText("Total").parent!).getByText("Bs 560")).toHaveStyle({
       fontFamily: "WorkSans_600SemiBold",
-    });
-
-    await fireEvent.press(screen.getByRole("button", { name: "Rechazar" }));
-    expect(await screen.findByTestId("review-reject-notice")).toHaveStyle({
-      borderColor: "#E7CCBF",
-      borderWidth: 1,
     });
   });
 });

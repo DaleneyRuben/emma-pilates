@@ -75,7 +75,7 @@ describe("Staff push notifications (NOT-002)", () => {
       }),
     );
 
-    await waitFor(() => expect(screen.getByText("Revisar pago")).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByText("Confirmar pago")).toBeOnTheScreen());
   });
 
   // E-D43: «Venta con error» names the sale; it opens the report, not Confirmar pago.
@@ -92,7 +92,7 @@ describe("Staff push notifications (NOT-002)", () => {
     );
 
     await waitFor(() => expect(screen.getByTestId("stub-sale-mistake")).toBeOnTheScreen());
-    expect(screen.queryByText("Revisar pago")).toBeNull();
+    expect(screen.queryByText("Confirmar pago")).toBeNull();
   });
 
   // ADR-0067: Staff see the explanation when their role's home first loads.

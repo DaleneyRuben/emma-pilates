@@ -99,9 +99,9 @@ describe("Pagos pendientes on a tablet", () => {
     expect(screen.getByRole("header", { name: "Pagos" })).toBeOnTheScreen();
   });
 
-  // Review of #437: a payment decided beside the list stays in the panel with
-  // its notice; the next payment does not slide under the admin's finger.
-  it("keeps a rejected payment and its notice in the panel, on the list", async () => {
+  // Decision 5.1 (E-D02T, E-D39T): a payment decided beside the list opens the
+  // next one in the panel, with a brief notice and its place in the queue.
+  it("opens the next payment in the panel once one is rejected", async () => {
     jest
       .spyOn(Dimensions, "get")
       .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
@@ -133,13 +133,22 @@ describe("Pagos pendientes on a tablet", () => {
       expect(detail().getByText("Carla Mendoza · Paquete de 8 clases")).toBeOnTheScreen(),
     );
 
+    expect(detail().getByText("1 de 2 por confirmar")).toBeOnTheScreen();
+    expect(detail().getByRole("header", { name: "Confirmar pago de Carla" })).toBeOnTheScreen();
+
     await fireEvent.press(detail().getByRole("button", { name: "Rechazar" }));
-    await fireEvent.changeText(detail().getByLabelText("Motivo del rechazo"), "No coincide.");
+    await fireEvent.press(detail().getByRole("radio", { name: "Otro motivo" }));
+    await fireEvent.changeText(detail().getByLabelText("Mensaje para la clienta"), "No coincide.");
     await fireEvent.press(detail().getByRole("button", { name: "Confirmar rechazo" }));
 
-    await waitFor(() => expect(detail().getByText("Pago rechazado")).toBeOnTheScreen());
-    expect(detail().getByText("Carla Mendoza · Paquete de 8 clases")).toBeOnTheScreen();
-    expect(detail().queryByText("Andrea Roca · Paquete de 8 clases")).toBeNull();
+    await waitFor(() =>
+      expect(detail().getByText("Andrea Roca · Paquete de 8 clases")).toBeOnTheScreen(),
+    );
+    expect(screen.getByText("Rechazaste el pago de Carla")).toBeOnTheScreen();
+    expect(detail().getByText("2 de 2 por confirmar")).toBeOnTheScreen();
+    expect(screen.getByTestId("pending-payment-payment-2")).toHaveStyle({
+      backgroundColor: "#93615D",
+    });
     expect(screen.getByRole("header", { name: "Pagos" })).toBeOnTheScreen();
   });
 

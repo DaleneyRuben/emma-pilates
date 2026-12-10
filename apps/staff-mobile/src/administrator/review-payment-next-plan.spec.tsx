@@ -88,7 +88,7 @@ async function reviewAndConfirm(review: ReturnType<typeof reviewOf>) {
 
 // FIX-052 (walkthrough n.º 47): Ana confirms a Plan that starts weeks later,
 // so S12 and its notice say when, like S10's «Empieza» row (FIX-050).
-describe("Revisar pago names a Plan that starts later", () => {
+describe("Confirmar pago names a Plan that starts later", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();

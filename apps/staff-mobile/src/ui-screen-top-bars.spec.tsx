@@ -37,7 +37,12 @@ const booking = {
 };
 
 const screens: [string, ComponentType<never>, object, string][] = [
-  ["S12", ReviewPaymentScreen as ComponentType<never>, { paymentId: "payment-1" }, "Revisar pago"],
+  [
+    "S12",
+    ReviewPaymentScreen as ComponentType<never>,
+    { paymentId: "payment-1" },
+    "Confirmar pago",
+  ],
   ["S13", CancelClassScreen as ComponentType<never>, {}, "Cancelar una clase"],
   ["S14", CancelSessionScreen as ComponentType<never>, { session }, "Cancelar clase"],
   ["S17", AvailabilityBlockFormScreen as ComponentType<never>, {}, "Nuevo horario"],
