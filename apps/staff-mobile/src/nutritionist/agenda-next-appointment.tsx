@@ -13,33 +13,45 @@ import {
 import { Image, Linking, Pressable, StyleSheet, View } from "react-native";
 import { Path } from "react-native-svg";
 
+import type { AttendanceOutcome } from "../ui/attendance-choice";
 import {
   appointmentWhatsAppHref,
-  isCancellable,
+  attendanceQuestion,
   missingWhatsAppNote,
   nextAppointmentDetail,
   nextAppointmentTitle,
+  unmarkedEvaluationTitle,
 } from "./agenda-copy";
+import { EvaluationAttendance } from "./evaluation-attendance";
 import { clockTime } from "./nutritionist-format";
 
 /**
  * E5 B «Próxima cita grande» (owner 2026-11-19): the next appointment in the
- * screen's one 600 hero, her initials in a white circle,
- * «Escribirle por WhatsApp», and «Cancelar evaluación» inside while it can be.
+ * screen's one 600 hero, her initials in a white circle and «Escribirle por
+ * WhatsApp». From its start (E-N01a, N12) it asks «¿Asistió Mariana?». The
+ * `unmarked` card (E-N13a) is a past evaluation: the «Sin marcar» tag, its
+ * date, and the question, with no WhatsApp. No cancel (staff usability 2.5).
  */
 export function NextAppointment({
+  busy = false,
   entry,
-  onCancel,
+  now,
+  onChoose,
   today,
+  unmarked = false,
 }: {
+  busy?: boolean;
   entry: NutritionistAgendaEntryDto;
-  onCancel: () => void;
+  /** The screen's minute clock, in milliseconds. */
+  now: number;
+  onChoose?: (outcome: AttendanceOutcome) => void;
   today: string;
+  unmarked?: boolean;
 }) {
   const href = appointmentWhatsAppHref(entry);
-  const started = !isCancellable(entry);
+  const started = new Date(entry.startsAt).getTime() <= now;
   return (
-    <View style={[styles.block, started && styles.blockEnd]} testID="next-appointment">
+    <View style={styles.block} testID={unmarked ? "unmarked-evaluation" : "next-appointment"}>
       {/* Redesign E-N01: the white side drawing top right of the main card. */}
       <Image
         accessibilityElementsHidden
@@ -54,11 +66,18 @@ export function NextAppointment({
         accessible
         style={styles.body}
       >
-        <Text tone="onDark" variant="etiqueta">
-          {started ? "En curso" : "Próxima cita"}
-        </Text>
+        {unmarked ? (
+          // Board N13a: a white tag, rosa profundo words.
+          <View style={styles.tag}>
+            <Text variant="etiqueta">Sin marcar</Text>
+          </View>
+        ) : (
+          <Text tone="onDark" variant="etiqueta">
+            {started ? "En curso" : "Próxima cita"}
+          </Text>
+        )}
         <Text tone="onDark" variant="titulo-seccion">
-          {nextAppointmentTitle(entry, today)}
+          {unmarked ? unmarkedEvaluationTitle(entry) : nextAppointmentTitle(entry, today)}
         </Text>
         <View style={styles.client}>
           <View style={styles.circle}>
@@ -76,7 +95,7 @@ export function NextAppointment({
           </View>
         </View>
       </View>
-      {href === null ? (
+      {unmarked ? null : href === null ? (
         <Text tone="onDark" variant="secundario">
           {missingWhatsAppNote(entry)}
         </Text>
@@ -94,20 +113,15 @@ export function NextAppointment({
           <Text variant="boton">Escribirle por WhatsApp</Text>
         </Pressable>
       )}
-      {started ? null : (
-        <Pressable
-          accessibilityLabel="Cancelar evaluación"
-          accessibilityRole="button"
-          hitSlop={{ bottom: 6, top: 6 }}
-          onPress={onCancel}
-          style={({ pressed }) => [styles.cancel, pressed && styles.pressed]}
-          testID={`cancel-evaluation-${entry.evaluationId}`}
-        >
-          <Text tone="onDark" variant="enlace">
-            Cancelar evaluación
-          </Text>
-        </Pressable>
-      )}
+      {started && onChoose !== undefined ? (
+        <EvaluationAttendance
+          disabled={busy}
+          name={entry.clientName}
+          onChoose={onChoose}
+          outcome={entry.attendance ?? null}
+          question={attendanceQuestion(entry)}
+        />
+      ) : null}
     </View>
   );
 }
@@ -117,12 +131,9 @@ const styles = StyleSheet.create({
     ...surfaces.emphasis,
     gap: spacing.md,
     overflow: "hidden",
-    paddingBottom: spacing.xs,
-    paddingHorizontal: spacing.xlSm,
-    paddingTop: spacing.xlSm,
+    padding: spacing.xlSm,
   },
   body: { gap: spacing.sm },
-  cancel: { alignItems: "center", justifyContent: "center", minHeight: 44 },
   circle: {
     alignItems: "center",
     backgroundColor: colors.onEmphasis,
@@ -131,8 +142,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 40,
   },
-  // Without «Cancelar evaluación» under it, the card keeps its full 20 pt foot.
-  blockEnd: { paddingBottom: spacing.xlSm },
   client: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   figure: {
     height: 132 / illustrationAspect.side,
@@ -143,6 +152,15 @@ const styles = StyleSheet.create({
     width: 132,
   },
   pressed: { opacity: 0.85 },
+  tag: {
+    alignItems: "center",
+    alignSelf: "flex-start",
+    backgroundColor: colors.onEmphasis,
+    borderRadius: radii.control,
+    height: 24,
+    justifyContent: "center",
+    paddingHorizontal: spacing.sm,
+  },
   who: { flex: 1, gap: spacing.xxs },
   // Board N01: the white «light» button inside the hero, its glyph first.
   whatsApp: {

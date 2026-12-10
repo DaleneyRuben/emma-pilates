@@ -4,7 +4,6 @@ import { boliviaCivilDate, clearMobileQueryCache } from "@pilates/mobile-core";
 import { jsonResponse, routeFetcher } from "../test-support";
 import {
   entry,
-  inDays,
   openApp,
   openAvailability,
   page,

@@ -1,27 +1,23 @@
 import type { NutritionistAgendaEntryDto } from "@pilates/api-contracts";
-import { colors, spacing, surfaces, Text, TextButton } from "@pilates/mobile-core";
+import { spacing, surfaces, Text } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
-import { isCancellable, laterAppointmentMeta, laterAppointmentTime } from "./agenda-copy";
+import { laterAppointmentMeta, laterAppointmentTime } from "./agenda-copy";
 
 /**
- * A «Después» appointment (E5 B, board N01): the `titulo-lista` time (with
- * its date on another day) over its length, the Client over kind and payment, and «Cancelar evaluación» on
- * its own row under a hairline while it can be.
+ * A «Después» appointment (E5 B, board N01): the `titulo-lista` hour over its
+ * length, the Client over the day and kind. No cancel (staff usability 2.5).
  */
 export function LaterAppointmentCard({
   entry,
-  onCancel,
   today,
 }: {
   entry: NutritionistAgendaEntryDto;
-  onCancel: () => void;
   today: string;
 }) {
-  const cancellable = isCancellable(entry);
-  const time = laterAppointmentTime(entry, today);
+  const time = laterAppointmentTime(entry);
   return (
-    <View style={[styles.card, cancellable && styles.withAction]}>
+    <View style={styles.card}>
       <View accessibilityLabel={`${time} ${entry.clientName}`} accessible style={styles.cardBody}>
         <View style={styles.timeColumn}>
           <Text numberOfLines={1} variant="titulo-lista">
@@ -31,43 +27,19 @@ export function LaterAppointmentCard({
         </View>
         <View style={styles.who}>
           <Text variant="titulo-fila">{entry.clientName}</Text>
-          <Text variant="secundario">{laterAppointmentMeta(entry, today)}</Text>
+          <Text numberOfLines={1} variant="secundario">
+            {laterAppointmentMeta(entry, today)}
+          </Text>
         </View>
       </View>
-      {cancellable ? (
-        <View style={styles.action}>
-          <TextButton
-            label="Cancelar evaluación"
-            onPress={onCancel}
-            style={styles.actionButton}
-            testID={`cancel-evaluation-${entry.evaluationId}`}
-          />
-        </View>
-      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  // Board N01: the action spans the card under a 100 hairline, at its start.
-  action: {
-    alignItems: "flex-start",
-    borderTopColor: colors.hairline,
-    borderTopWidth: 1,
-    marginHorizontal: -spacing.lg,
-    paddingHorizontal: spacing.lg,
-  },
-  actionButton: { paddingHorizontal: 0 },
-  card: {
-    ...surfaces.card,
-    gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-  },
-  cardBody: { alignItems: "center", flexDirection: "row", gap: spacing.mdLg },
-  // Audit SF-12 (E-N01): Lora 18 with the date on another day; the boards
-  // give the column 64 pt, and that is only the floor.
-  timeColumn: { flexShrink: 0, gap: spacing.xxs, minWidth: 64 },
-  who: { flex: 1, gap: spacing.xxs },
-  withAction: { paddingBottom: 0 },
+  card: { ...surfaces.card, paddingHorizontal: spacing.mdLg, paddingVertical: spacing.md },
+  cardBody: { alignItems: "center", flexDirection: "row", gap: spacing.lg },
+  // Board N01: a 56 pt column for the hour and its length.
+  timeColumn: { flexShrink: 0, gap: spacing.xxs, width: 56 },
+  who: { flex: 1, gap: 1, minWidth: 0 },
 });
