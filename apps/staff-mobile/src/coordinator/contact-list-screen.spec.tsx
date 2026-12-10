@@ -245,13 +245,15 @@ describe("E-K01 Para contactar", () => {
 
   // E-K05: the drawing, one sentence and the next step; no note.
   it("shows the empty state", async () => {
+    // E-K06a: an empty Inicio has no «Ver todas», so the list empties once open.
+    let calls = 0;
     const { screen } = await openContactList(
       coordinatorRoutes({
-        "/api/v1/administrator/contact-alerts": () => list([]),
+        "/api/v1/administrator/contact-alerts": () => list((calls += 1) === 1 ? [carla] : []),
       }),
     );
 
-    expect(screen.getByText("Nadie para contactar")).toBeOnTheScreen();
+    expect(await screen.findByText("Nadie para contactar")).toBeOnTheScreen();
     expect(screen.getByTestId("state-screen-illustration")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Buscar una clienta" })).toBeOnTheScreen();
     expect(screen.queryByText(/Aquí aparecen/)).toBeNull();

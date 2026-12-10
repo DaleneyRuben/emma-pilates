@@ -11,6 +11,7 @@ import {
   reformerFault,
   withFaults,
 } from "../equipment-faults/equipment-faults-test-support";
+import { waiting } from "../invoices/invoices-flow-fixtures";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
 import { contactAlert, dayOff, staffMember } from "../test-support/usability-fixtures";
 
@@ -68,7 +69,9 @@ const busy: Record<string, Route> = {
       },
     ]),
   "/api/v1/staff/invoices": () =>
-    jsonResponse({ items: [{ id: "invoice-1" }, { id: "invoice-2" }, { id: "invoice-3" }] }),
+    jsonResponse({
+      items: ["payment-1", "payment-2", "payment-3"].map((id) => ({ ...waiting, paymentId: id })),
+    }),
 };
 
 const allClear: Record<string, Route> = {
