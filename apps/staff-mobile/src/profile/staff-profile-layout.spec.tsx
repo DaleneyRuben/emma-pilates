@@ -63,7 +63,7 @@ describe("Staff Perfil layout", () => {
     const card = within(identity);
     expect(card.getByText("daniela@example.com")).toBeOnTheScreen();
     expect(card.getByRole("button", { name: "Cambiar foto" })).toBeOnTheScreen();
-    expect(card.getByText("Tu nombre y tu correo los actualiza administración.")).toBeOnTheScreen();
+    expect(card.queryByText("Tu nombre y tu correo los actualiza administración.")).toBeNull();
     expect(card.queryByRole("button", { name: "Editar" })).toBeNull();
   });
 

@@ -97,7 +97,8 @@ describe("Comentarios in the Staff app", () => {
     const { lists, screen } = await openComments();
 
     expect(screen.getByRole("tab", { name: "Nuevos · 19" })).toBeOnTheScreen();
-    expect(screen.getByText("19 comentarios")).toBeOnTheScreen();
+    // E-F18 (owner, F25): the tab says the count; no line repeats it.
+    expect(screen.queryByText("19 comentarios")).toBeNull();
     expect(screen.getByText("Problema · App de clientas")).toBeOnTheScreen();
     expect(screen.getByText(comment.text)).toBeOnTheScreen();
     expect(lists.at(-1)).toContain("status=new");
@@ -113,6 +114,8 @@ describe("Comentarios in the Staff app", () => {
     expect(await screen.findByText("No hay comentarios aquí.")).toBeOnTheScreen();
     // Board E-F18a: the side drawing in the 148 pt white disc, not a glyph.
     expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
+    // E-F18a: the title alone.
+    expect(screen.queryByText("Cuando llegue un comentario, lo verás aquí.")).toBeNull();
   });
 
   it("filters by type and app with one removable chip", async () => {
@@ -120,6 +123,8 @@ describe("Comentarios in the Staff app", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Filtrar" }));
     expect(await screen.findByText("Filtrar comentarios")).toBeOnTheScreen();
+    // E-F25: the sheet closes on its X, as every sheet does.
+    expect(screen.getByRole("button", { name: "Cerrar" })).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("radio", { name: "Problema" }));
     await fireEvent.press(screen.getByRole("radio", { name: "Clientas" }));
     await fireEvent.press(await screen.findByRole("button", { name: "Ver 4 comentarios" }));
@@ -149,6 +154,8 @@ describe("Comentarios in the Staff app", () => {
     expect(screen.getByTestId("comment-sent-at")).not.toHaveStyle({ textAlign: "right" });
     expect(screen.getByTestId("comment-sent-at")).not.toHaveProp("numberOfLines");
     expect(screen.getByTestId("comment-fact-hairline")).toHaveStyle({ marginHorizontal: 16 });
+    // E-F19: no «Ej.:» placeholder in «Qué cambiamos».
+    expect(screen.getByLabelText("Qué cambiamos")).not.toHaveProp("placeholder");
     await fireEvent.press(screen.getByRole("tab", { name: "Revisado" }));
     await fireEvent.changeText(
       screen.getByLabelText("Qué cambiamos"),

@@ -127,9 +127,7 @@ describe("Staff Perfil photo", () => {
       minHeight: 44,
     });
     expect(screen.queryByRole("button", { name: "Quitar foto" })).toBeNull();
-    expect(
-      screen.getByText("Tu nombre y tu correo los actualiza administración."),
-    ).toBeOnTheScreen();
+    expect(screen.queryByText("Tu nombre y tu correo los actualiza administración.")).toBeNull();
     expect(screen.queryByText("Tus datos los actualiza administración.")).toBeNull();
     expect(screen.queryByText("Se recorta al centro en forma de círculo.")).toBeNull();
   });
@@ -292,6 +290,34 @@ describe("Staff Perfil photo", () => {
     await waitFor(() => expect(attempts).toBe(2));
     await waitFor(() => expect(screen.queryByText("No pudimos subir tu foto.")).toBeNull());
     expect(ImagePicker.launchImageLibraryAsync).toHaveBeenCalledTimes(1);
+  });
+
+  // E-F01d: while the photo goes, a spinner rings the initials and the
+  // photo actions step aside; no «Quitando foto…» line.
+  it("rings the photo while removing it, with no actions", async () => {
+    let finish: (() => void) | undefined;
+    const screen = await openProfile(
+      routeFetcher(
+        routes(withPhoto, {
+          "DELETE /api/v1/staff-members/current/photo": () =>
+            new Promise<Response>((resolve) => {
+              finish = () => resolve(new Response(null, { status: 204 }));
+            }),
+        }),
+      ),
+      "trainer",
+    );
+    await waitFor(() => expect(screen.getByLabelText("Foto de Daniela Ortiz")).toBeOnTheScreen());
+
+    await fireEvent.press(screen.getByRole("button", { name: "Quitar foto" }));
+
+    await waitFor(() => expect(finish).toBeDefined());
+    expect(screen.getByTestId("photo-upload-ring")).toBeOnTheScreen();
+    expect(screen.queryByText("Quitando foto…")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Cambiar foto" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Quitar foto" })).toBeNull();
+    finish?.();
+    await waitFor(() => expect(screen.getByText("DO")).toBeOnTheScreen());
   });
 
   it("removes the photo and falls back to the initials", async () => {

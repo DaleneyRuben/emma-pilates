@@ -252,11 +252,8 @@ describe("Administrator impersonation in the Staff app (FUT-001)", () => {
       expect(screen.getByRole("button", { name: "Dejar de ver como Diego" })).toBeOnTheScreen(),
     );
 
-    expect(
-      screen.getByText(
-        "Mientras ves la app como Diego, su foto, su contraseña, sus comentarios y su sesión son solo suyos.",
-      ),
-    ).toBeOnTheScreen();
+    // E-D26: no line about what stays hers.
+    expect(screen.queryByText(/Mientras ves la app como Diego/)).toBeNull();
     for (const action of ["Cambiar foto", "Cambiar contraseña", "Envíanos tu opinión"]) {
       expect(screen.queryByRole("button", { name: action })).not.toBeOnTheScreen();
     }

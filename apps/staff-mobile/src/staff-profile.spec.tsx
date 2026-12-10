@@ -67,9 +67,8 @@ describe("Staff Perfil", () => {
 
     expect(screen.getByText("emma.vargas@example.com")).toBeOnTheScreen();
     expect(screen.getByText("+591 707 45210")).toBeOnTheScreen();
-    expect(
-      screen.getByText("Tu nombre y tu correo los actualiza administración."),
-    ).toBeOnTheScreen();
+    // E-F01: no identity note under her details.
+    expect(screen.queryByText("Tu nombre y tu correo los actualiza administración.")).toBeNull();
     // Follow-up 293: her Role and Branches under her name.
     expect(screen.getByText("Instructora · Centro, Equipetrol")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Editar" })).not.toBeOnTheScreen();
@@ -127,14 +126,8 @@ describe("Staff Perfil", () => {
     ).toBeNull();
     // Boards E-F08/E-F08a: the side drawing in the 148 pt white disc.
     expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
-    // v2 S20: the empty inbox leads back to her agenda, as a secondary button:
-    // the back arrow and the tab bar already go there (FIX-089).
-    expect(screen.getByRole("button", { name: "Volver a mi agenda" })).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderWidth: 1.5,
-    });
-    await fireEvent.press(screen.getByRole("button", { name: "Volver a mi agenda" }));
-    await waitFor(() => expect(screen.getByLabelText("Mi agenda")).toBeOnTheScreen());
+    // E-F08: the title alone; the back arrow and the tab bar lead away.
+    expect(screen.queryByRole("button", { name: "Volver a mi agenda" })).toBeNull();
   });
 
   it("opens the change password step", async () => {

@@ -77,11 +77,12 @@ describe("the Administrator's review and feedback notices", () => {
   it("says whose receipt waits, for which plan and how much", () => {
     expect(reviewLine(payment("b", "pending"), now)).toEqual({
       title: "Ana Pérez · Trimestral 36 clases · Bs 1.862",
-      detail: "Comprobante por revisar",
+      detail: "Comprobante por confirmar",
     });
+    // E-F07: «Congelamiento · 14 al 20 dic», no weekdays.
     expect(reviewLine(freeze("pending"), now)).toEqual({
       title: "Lucía Fernández · Trimestral 36 clases",
-      detail: "Congelamiento por revisar · Del lun 23 al dom 29 nov",
+      detail: "Congelamiento · 23 al 29 nov",
     });
   });
 
@@ -92,7 +93,7 @@ describe("the Administrator's review and feedback notices", () => {
         now,
       ),
     ).toEqual({
-      title: "Pago de Ana Pérez aprobado por Gabriela · hace 10 minutos",
+      title: "Pago de Ana Pérez confirmado por Gabriela · hace 10 minutos",
       detail: "Trimestral 36 clases · Bs 1.862",
     });
     expect(
@@ -104,6 +105,41 @@ describe("the Administrator's review and feedback notices", () => {
     expect(reviewLine(freeze("approved"), now)).toEqual({
       title: "Congelamiento de Lucía Fernández aprobado por Ana · hace 2 días",
       detail: "Del lun 23 al dom 29 nov",
+    });
+  });
+
+  it("says a withdrawn Freeze was withdrawn, by nobody (E-F07a)", () => {
+    const withdrawn = freeze("approved");
+    const review = { ...withdrawn.review!, outcome: "withdrawn" as const, decidedByName: null };
+    expect(reviewLine({ ...withdrawn, review }, now).title).toBe(
+      "Congelamiento de Lucía Fernández retirado · hace 2 días",
+    );
+  });
+
+  it("shows the freeze range across months without weekdays", () => {
+    const pending = freeze("pending");
+    const review = { ...pending.review!, startsOn: "2026-11-30", endsOn: "2026-12-05" };
+    expect(reviewLine({ ...pending, review }, now).detail).toBe(
+      "Congelamiento · 30 nov al 5 dic",
+    );
+  });
+
+  // E-F07: the three round 2 reviews sit on top of «Por revisar». Their
+  // structured lines need BG-8, so they read the notice's own words.
+  it("puts attendance, days-off and sale-mistake notices on top of the pending ones", () => {
+    const plain = (id: string, type: string, title: string, message: string) =>
+      ({ ...base, id, type, title, message }) as NotificationDto;
+    const split = splitStaffNotices([
+      payment("b", "pending"),
+      plain("s", "sale_mistake_reported", "Venta con error", "Avisaron un error en la venta."),
+      plain("d", "day_off_requested", "Días libres por aprobar", "Gabriela pidió días libres."),
+      plain("r", "attendance_review", "Asistencia por revisar", "Daniela marcó asistencia."),
+    ]);
+
+    expect(split.pending.map((item) => item.id)).toEqual(["s", "d", "r", "b"]);
+    expect(reviewLine(split.pending[2]!, now)).toEqual({
+      title: "Daniela marcó asistencia.",
+      detail: "Asistencia por revisar",
     });
   });
 

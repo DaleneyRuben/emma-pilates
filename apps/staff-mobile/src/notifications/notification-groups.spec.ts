@@ -1,6 +1,6 @@
 import type { NotificationDto } from "@pilates/api-contracts";
 
-import { groupNotifications } from "./notification-groups";
+import { groupNotifications, notificationIcon, singleNoticeLabel } from "./notification-groups";
 
 const notice = (
   id: string,
@@ -79,5 +79,90 @@ describe("groupNotifications", () => {
     expect(pair("session_cancelled")).toMatchObject({ label: "2 clases canceladas" });
     expect(pair("session_assigned")).toMatchObject({ label: "2 clases asignadas" });
     expect(pair("evaluation_booked")).toMatchObject({ label: "2 evaluaciones agendadas" });
+  });
+
+  it("names the round 2 kinds (E-F06d, E-F07b)", () => {
+    const pair = (type: string) =>
+      groupNotifications([
+        notice("1", type, "2026-11-18T15:00:00.000Z"),
+        notice("2", type, "2026-11-18T14:00:00.000Z"),
+      ])[0];
+
+    expect(pair("evaluation_cancelled")).toMatchObject({
+      label: "2 evaluaciones canceladas por administración",
+    });
+    expect(pair("attendance_review")).toMatchObject({ label: "2 asistencias por revisar" });
+    expect(pair("day_off_requested")).toMatchObject({ label: "2 pedidos de días libres" });
+    expect(pair("sale_mistake_reported")).toMatchObject({
+      label: "2 avisos de venta con error",
+    });
+  });
+});
+
+describe("notificationIcon", () => {
+  it("gives the new kinds their own icon", () => {
+    expect(notificationIcon("attendance_reminder")).toBe("clock");
+    expect(notificationIcon("attendance_review")).toBe("clock");
+    expect(notificationIcon("day_off_requested")).toBe("sun");
+    expect(notificationIcon("day_off_approved")).toBe("sun");
+    expect(notificationIcon("day_off_rejected")).toBe("sun");
+    expect(notificationIcon("sale_mistake_reported")).toBe("money");
+  });
+});
+
+describe("singleNoticeLabel", () => {
+  const one = (type: string, title: string, message: string) => ({
+    ...notice("x", type, "2026-11-18T15:00:00.000Z", null, title),
+    message,
+  });
+
+  it("reads a lone notice by its message", () => {
+    expect(singleNoticeLabel(one("salary_paid", "Sueldo", "Te pagamos Bs 2.340."))).toBe(
+      "Te pagamos Bs 2.340.",
+    );
+  });
+
+  // E-F06d: «Días libres aprobados · 14 al 16 dic».
+  it("titles a decided day off with its days", () => {
+    expect(
+      singleNoticeLabel(
+        one(
+          "day_off_approved",
+          "Días libres aprobados",
+          "Tus días libres del 14 al 16 dic están aprobados.",
+        ),
+      ),
+    ).toBe("Días libres aprobados · 14 al 16 dic");
+    expect(
+      singleNoticeLabel(
+        one(
+          "day_off_rejected",
+          "Días libres rechazados",
+          "No se aprobaron tus días libres del 30 nov al 2 dic.",
+        ),
+      ),
+    ).toBe("Días libres rechazados · 30 nov al 2 dic");
+  });
+
+  // E-I15a (owner: the first row is «Falta tomar asistencia»).
+  it("leads the attendance reminder with its title", () => {
+    expect(
+      singleNoticeLabel(
+        one(
+          "attendance_reminder",
+          "Falta tomar asistencia",
+          "Mat Pilates de hoy, 08:00 · Achumani.",
+        ),
+      ),
+    ).toBe("Falta tomar asistencia · Mat Pilates de hoy, 08:00 · Achumani");
+    expect(
+      singleNoticeLabel(
+        one(
+          "attendance_reminder",
+          "Falta tomar asistencia",
+          "Falta tomar asistencia de Mat Pilates del vie 27 nov, 08:00.",
+        ),
+      ),
+    ).toBe("Falta tomar asistencia de Mat Pilates del vie 27 nov, 08:00.");
   });
 });
