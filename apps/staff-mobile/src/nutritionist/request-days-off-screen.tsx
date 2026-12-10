@@ -73,6 +73,8 @@ export function RequestDaysOffScreen({
   const toAdministration = booked !== null && booked.length > 0;
 
   const pickFrom = (day: string) => {
+    // Tester BUG3: an error about the old days goes with them.
+    setMessage(null);
     setStartsOn(day);
     // The last day follows the first when it would end before it or too far after.
     if (endsOn === null || endsOn < day || endsOn > addCivilDays(day, longestDays - 1)) {
@@ -172,6 +174,7 @@ export function RequestDaysOffScreen({
         last={addCivilDays(startsOn ?? today, longestDays - 1)}
         onClose={() => setPicking(null)}
         onPick={(day) => {
+          setMessage(null);
           setEndsOn(day);
           if (startsOn === null) setStartsOn(day);
           setPicking(null);
