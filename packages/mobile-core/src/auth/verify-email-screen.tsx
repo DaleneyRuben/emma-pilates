@@ -13,7 +13,7 @@ type VerificationState = "loading" | "verified" | "invalid" | "used" | "failed";
 const outcome = {
   failed: {
     icon: "mail",
-    line: "Revisa tu conexión e inténtalo de nuevo.",
+    line: "Revisa tu conexión.",
     title: "No pudimos verificar tu enlace",
   },
   invalid: {
@@ -35,7 +35,7 @@ const outcome = {
   },
   verified: {
     icon: "check",
-    line: "Tu cuenta está lista. Ahora puedes iniciar sesión.",
+    line: "Tu cuenta está lista.",
     title: "Correo verificado",
   },
 } as const;

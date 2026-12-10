@@ -29,7 +29,7 @@ type MobileIdentityState = {
   status: "biometric-locked" | "restoring" | "signed-in" | "signed-out" | "unreachable";
 };
 
-export const biometricUnlockFailure = "No pudimos entrar. Revisa tu conexión e intenta de nuevo.";
+export const biometricUnlockFailure = "No pudimos entrar. Revisa tu conexión.";
 
 export type MobileBiometrics = {
   /**

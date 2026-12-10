@@ -185,7 +185,7 @@ export function AuthenticationFlow({
           // C01c2: Login opens with the address she just confirmed.
           setConfirmedEmail(pending.email);
           setPending(null);
-          setLoginNotice("Tu correo ya está confirmado. Inicia sesión para entrar.");
+          setLoginNotice("Tu correo ya está confirmado.");
           showLogin();
         }}
         onCorrect={() => {
