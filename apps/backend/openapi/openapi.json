@@ -14068,8 +14068,7 @@
           "bookingId",
           "clientName",
           "clientPhoto",
-          "classNumber",
-          "arrived"
+          "classNumber"
         ]
       },
       "TrainerSessionRosterDto": {
@@ -16014,8 +16013,7 @@
           "branchName",
           "startsAt",
           "endsAt",
-          "kind",
-          "coverage"
+          "kind"
         ]
       },
       "AdminEvaluationPageDto": {
@@ -19594,8 +19592,7 @@
           "clientPhoto",
           "attendanceOutcome",
           "classNumber",
-          "founder",
-          "arrivedAt"
+          "founder"
         ]
       },
       "AdministratorRosterWaitlistEntryDto": {
@@ -23319,7 +23316,6 @@
           "businessDate",
           "expectedCentavos",
           "cashPaymentCount",
-          "blindCount",
           "close"
         ]
       },

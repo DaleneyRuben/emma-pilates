@@ -23,5 +23,5 @@ export interface TrainerRosterBookingDto {
    */
   classNumber: number;
   /** The Assistant marked «Llegó» at the front desk, so the roster starts her as attended (staff usability 3.1). Older builds ignore it. */
-  arrived: boolean;
+  arrived?: boolean;
 }

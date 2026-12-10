@@ -25,5 +25,5 @@ export interface AdminEvaluationDto {
   /** Derived from the Client's earlier booked Evaluations */
   kind: AdminEvaluationDtoKind;
   /** «Pagada» or «Incluida» (staff usability 2.1). A paid one is only released («Liberar horario»), never cancelled. */
-  coverage: AdminEvaluationDtoCoverage;
+  coverage?: AdminEvaluationDtoCoverage;
 }

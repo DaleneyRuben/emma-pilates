@@ -32,5 +32,5 @@ export interface AdministratorRosterBookingDto {
    * When the Assistant marked «Llegó» at the front desk, null until she does (staff usability 3.1). Older builds ignore it.
    * @nullable
    */
-  arrivedAt: string | null;
+  arrivedAt?: string | null;
 }
