@@ -56,10 +56,8 @@ export function EmailChangeSection() {
   return (
     <View accessibilityLabel="Cambio de correo pendiente" style={styles.card}>
       <Text variant="titulo-fila">Revisa tu correo nuevo</Text>
-      <Text variant="cuerpo">
-        Te enviamos un enlace a {pending.email}. Ábrelo dentro de 24 horas para confirmar el cambio;
-        hasta entonces sigues entrando con tu correo actual.
-      </Text>
+      {/* Round 2 (C22p): the link and when it expires, nothing more. */}
+      <Text variant="cuerpo">{`Te enviamos un enlace a ${pending.email}. Vence en 24 horas.`}</Text>
       <View style={styles.actions}>
         <TextButton
           disabled={busy}

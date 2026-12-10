@@ -138,16 +138,12 @@ export function ProfilePhotoSection({ client }: { client: ClientProfileDto }) {
       </View>
       {state.status === "upload-failed" ? (
         <>
-          {/* C22d: the soft full-width strip, a Destructivo alert and ink words. */}
-          <View
-            accessibilityLabel={uploadFailed}
-            accessibilityRole="alert"
-            accessible
-            style={styles.stretch}
-          >
+          {/* C22d: the soft full-width strip, a Destructivo alert and red words (§7b). */}
+          <View style={styles.stretch}>
             <NoticeRow
               bordered
               compact
+              danger
               message={uploadFailed}
               soft
               style={styles.stretch}

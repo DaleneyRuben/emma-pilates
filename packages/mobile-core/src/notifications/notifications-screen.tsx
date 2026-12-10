@@ -14,7 +14,6 @@ import { EmptyState } from "../ui/empty-state";
 import { FootScrollView } from "../ui/foot-scroll";
 import { NoticeRow } from "../ui/notice-row";
 import { illustrations } from "../ui/illustrations";
-import { PrimaryButton } from "../ui/primary-button";
 import { QueryFailure } from "../ui/query-failure";
 import { Screen } from "../ui/screen";
 import { ScreenTopBar } from "../ui/screen-top-bar";
@@ -40,9 +39,6 @@ const pageSize = 50;
 export type NotificationsScreenProps = {
   /** C2 C: a notice's direct action, which only the app knows how to open. */
   actionFor?: NotificationActionFor;
-  /** The empty state's button, such as the client's «Volver al inicio» (C19b). */
-  emptyAction?: { label: string; onPress: () => void };
-  emptySupport: string;
   fetcher: typeof globalThis.fetch;
   now?: () => Date;
   /** The screen it returns to, beside the back disc (rule 1). */
@@ -65,7 +61,7 @@ function DeniedNotice() {
     <NoticeRow
       action={{ label: "Abrir Ajustes", onPress: openSettings }}
       icon="bell"
-      message="Las notificaciones están desactivadas en este dispositivo. Actívalas para enterarte a tiempo de cambios y recordatorios."
+      message="Las notificaciones están desactivadas."
       testID="notifications-denied-notice"
     />
   );
@@ -78,8 +74,6 @@ function DeniedNotice() {
  */
 export function NotificationsScreen({
   actionFor,
-  emptyAction,
-  emptySupport,
   fetcher,
   now = () => new Date(),
   backLabel,
@@ -180,15 +174,10 @@ export function NotificationsScreen({
       <Screen style={styles.screen}>
         {header()}
         <DeniedNotice />
+        {/* C19b, C19g, 19Tb: the drawing and one sentence; the header goes back. */}
         <EmptyState
-          action={
-            emptyAction === undefined ? undefined : (
-              <PrimaryButton label={emptyAction.label} onPress={emptyAction.onPress} />
-            )
-          }
           icon="bell"
           illustration={illustrations.side}
-          message={emptySupport}
           title="No tienes notificaciones."
           variant="plain"
         />

@@ -60,6 +60,8 @@ const profileSchema = (stored: string | null) =>
 type ProfileValues = z.infer<ReturnType<typeof profileSchema>>;
 
 // FormB (FIX-089): the labels the summary names, in the form's order.
+// Round 2 (C22b, OQ-3): the box shows only with three or more wrong fields.
+const summaryFromFields = 3;
 const fieldLabels: Record<keyof ProfileValues, string> = {
   name: "Nombre",
   email: "Correo electrónico",
@@ -87,6 +89,10 @@ function EditProfileForm({
     defaultValues: defaults,
     resolver: zodResolver(profileSchema(client.phone ?? null)),
   });
+
+  const wrong = (Object.keys(fieldLabels) as (keyof ProfileValues)[])
+    .filter((field) => errors[field] !== undefined)
+    .map((field) => fieldLabels[field]);
 
   const save = handleSubmit(async (values) => {
     Keyboard.dismiss();
@@ -134,11 +140,7 @@ function EditProfileForm({
       {/* 22T: a centred 560 pt column on a tablet. */}
       <View testID="edit-profile-form">
         <TabletColumn gap={spacing.md} width={560}>
-          <FormErrorSummary
-            fields={(Object.keys(fieldLabels) as (keyof ProfileValues)[])
-              .filter((field) => errors[field] !== undefined)
-              .map((field) => fieldLabels[field])}
-          />
+          {wrong.length >= summaryFromFields ? <FormErrorSummary fields={wrong} /> : null}
           <ProfilePhotoSection client={client} />
           <View style={styles.card}>
             <Controller
