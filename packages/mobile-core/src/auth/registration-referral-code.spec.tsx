@@ -59,7 +59,8 @@ describe("«Crea tu cuenta» with a referral code", () => {
     expect(await screen.findByText("Código de Lucía")).toBeOnTheScreen();
     expect(lookUpReferralCode).toHaveBeenCalledWith("lucia");
     expect(screen.getByRole("radio", { name: "Recomendación de una amiga" })).toBeChecked();
-    expect(screen.getByText("La marcamos por el código de Lucía.")).toBeOnTheScreen();
+    // C01b5: the marked chip says it; no line under the field repeats it.
+    expect(screen.queryByText(/La marcamos/)).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
     await waitFor(() =>
@@ -81,7 +82,7 @@ describe("«Crea tu cuenta» with a referral code", () => {
       }),
     });
     const screen = await openWithCode(api, "lucia");
-    await screen.findByText("La marcamos por el código de Lucía.");
+    await screen.findByText("Código de Lucía");
 
     const walkIn = screen.getByRole("radio", { name: "Pasé por el estudio" });
     expect(walkIn).toBeDisabled();
@@ -135,7 +136,7 @@ describe("«Crea tu cuenta» with a referral code", () => {
     ).toBeOnTheScreen();
   });
 
-  it("draws a check before «La marcamos por el código de Lucía.» (C01b5)", async () => {
+  it("draws no note under the channel chips for a valid code (C01b5, CW01b)", async () => {
     const api = createApiMock({
       lookUpReferralCode: jest.fn().mockResolvedValue({
         code: "LUCIA",
@@ -146,10 +147,10 @@ describe("«Crea tu cuenta» with a referral code", () => {
     });
     const screen = await openWithCode(api, "lucia");
 
-    await screen.findByText("La marcamos por el código de Lucía.");
+    await screen.findByText("Código de Lucía");
     expect(
-      screen.getByTestId("acquisition-channel-note-check", { includeHiddenElements: true }),
-    ).toBeOnTheScreen();
+      screen.queryByTestId("acquisition-channel-note-check", { includeHiddenElements: true }),
+    ).toBeNull();
   });
 
   it("draws an alert circle before an unknown code's error (C01b6)", async () => {

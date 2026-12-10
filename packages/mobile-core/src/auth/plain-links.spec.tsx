@@ -19,11 +19,12 @@ const background = (node: { props: { style?: StyleProp<ViewStyle> } }) =>
 // Redesign C01b, C01c, C20b (kit `enlace`): the links under the actions stand
 // plain on the ground, with no white capsule behind them.
 describe("the access pages' links", () => {
-  it("draws «¿Ya tienes una cuenta? Inicia sesión» as a plain 44 pt row", async () => {
+  it("draws «Inicia sesión» alone as a plain 44 pt row (C01b)", async () => {
     const screen = await render(<AuthenticationFlow allowClientRegistration api={api} />);
     await fireEvent.press(screen.getByRole("button", { name: "Regístrate" }));
 
-    const row = screen.getByTestId("footer-prompt-line");
+    const row = screen.getByTestId("registration-login-link");
+    expect(screen.queryByText("¿Ya tienes una cuenta?")).toBeNull();
     expect(background(row)).toBeUndefined();
     expect(StyleSheet.flatten(row.props.style)).toMatchObject({ minHeight: 44 });
   });

@@ -55,7 +55,8 @@ describe("Client registration (01)", () => {
     expect(screen.getByLabelText("Confirmar contraseña")).toBeOnTheScreen();
     expect(screen.getAllByRole("button", { name: "Mostrar contraseña" })).toHaveLength(2);
     expect(screen.getByRole("button", { name: "Crear cuenta" })).toBeOnTheScreen();
-    expect(screen.getByText("¿Ya tienes una cuenta?")).toBeOnTheScreen();
+    // C01b: the footer is the link alone, with no loose question before it.
+    expect(screen.queryByText("¿Ya tienes una cuenta?")).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Inicia sesión" }));
 
@@ -182,12 +183,13 @@ describe("Client registration (01) acquisition channel", () => {
     dismiss.mockRestore();
   });
 
-  it("says the code can be a friend's or the instructor's", async () => {
+  it("draws no hint under the open code field (C01b3)", async () => {
     const screen = await openRegistration(createApiMock());
 
     await fireEvent.press(screen.getByRole("button", { name: "¿Tienes un código de referido?" }));
 
-    expect(screen.getByText("De una amiga o de tu instructora.")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Código de referido")).toBeOnTheScreen();
+    expect(screen.queryByText("De una amiga o de tu instructora.")).toBeNull();
   });
 });
 
