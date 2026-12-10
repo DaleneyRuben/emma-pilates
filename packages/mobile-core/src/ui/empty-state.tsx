@@ -12,9 +12,6 @@ export type EmptyStateProps =
       icon: IconName;
       /** The board's drawing in place of the glyph (rule 24). */
       illustration?: number;
-      /** Not drawn: an empty state says one sentence, its title (design
-       * principles §3.6). Kept until the screens drop it (package Z). */
-      message?: string;
       /** The glyph alone, without its disc (FIX-082). */
       plainIcon?: boolean;
       title: string;
@@ -31,8 +28,6 @@ export type EmptyStateProps =
       icon?: IconName;
       /** The board's drawing in place of the glyph (rule 24). */
       illustration?: number;
-      /** Not drawn (design principles §3.6); kept until the screens drop it. */
-      message?: string;
       title: string;
       /** `plain` is centred both ways on the screen. */
       variant: "plain";
