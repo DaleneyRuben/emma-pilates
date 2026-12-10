@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Image, Pressable, StyleSheet, View } from "react-native";
 
 import { Chevron } from "./chevron";
+import { StatePill } from "./exception-pill";
 import { Glyph, type GlyphName } from "./glyph";
 import { Text } from "./text";
 import { colors, spacing, surfaces } from "./tokens";
@@ -24,10 +25,13 @@ export type MainCardProps = {
   emptyFooter?: boolean;
   eyebrow?: string;
   figure?: MainCardFigure;
-  lines?: readonly { icon: GlyphName; text: string }[];
+  /** A line with no icon is plain text, as «Terminó a las 08:50» (E-I14). */
+  lines?: readonly { icon?: GlyphName; text: string }[];
   /** The link bottom right; `accessibilityLabel` names more than its words when it opens a whole item. */
   link?: { accessibilityLabel?: string; label: string; onPress: () => void; testID?: string };
   pill?: string;
+  /** A white tag above the title, as «Falta tomar asistencia» (round 4, E-I14). */
+  tag?: string;
   testID?: string;
   /** The text column's width, so a long title wraps before the drawing (kit `textW`). */
   textWidth?: number;
@@ -52,6 +56,7 @@ export function MainCard({
   lines = [],
   link,
   pill,
+  tag,
   testID,
   textWidth = 230,
   title,
@@ -86,12 +91,19 @@ export function MainCard({
             {eyebrow}
           </Text>
         )}
+        {tag === undefined ? null : (
+          <StatePill testID={testID === undefined ? "main-card-tag" : `${testID}-tag`} tone="white">
+            {tag}
+          </StatePill>
+        )}
         <Text tone="onDark" variant="titulo-seccion">
           {title}
         </Text>
         {lines.map((line) => (
           <View key={line.text} style={styles.line}>
-            <Glyph color={colors.onEmphasis} name={line.icon} size={16} strokeWidth={1.7} />
+            {line.icon === undefined ? null : (
+              <Glyph color={colors.onEmphasis} name={line.icon} size={16} strokeWidth={1.7} />
+            )}
             <Text tone="onDark" variant="compacto">
               {line.text}
             </Text>
