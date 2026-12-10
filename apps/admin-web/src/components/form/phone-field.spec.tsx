@@ -71,11 +71,7 @@ describe("PhoneFormField", () => {
     const { sent, user } = setup();
 
     await user.click(screen.getByRole("button", { name: "Guardar" }));
-    expect(
-      await screen.findByText(
-        "Escribe su celular. Lo necesitamos para escribirle por WhatsApp.",
-      ),
-    ).toBeVisible();
+    expect(await screen.findByText("Escribe su celular.")).toBeVisible();
     expect(screen.getByLabelText("Celular")).toHaveAttribute(
       "aria-invalid",
       "true",

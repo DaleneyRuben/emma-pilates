@@ -337,7 +337,7 @@ describe("Client Profile", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Guardar cambios" }));
     expect(
       screen.getByRole("alert", {
-        name: "Escribe tu celular. Lo necesitamos para escribirte por WhatsApp.",
+        name: "Escribe tu celular.",
       }),
     ).toBeOnTheScreen();
     expect(saved).not.toHaveBeenCalled();
