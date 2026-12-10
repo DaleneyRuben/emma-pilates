@@ -55,9 +55,7 @@ describe("Trainer damage report for a quantity type", () => {
 
     await waitFor(() => expect(screen.getByText("Gracias por avisar")).toBeOnTheScreen());
     expect(
-      screen.getByText(
-        "Administración ya puede ver el daño de Balones (2).",
-      ),
+      screen.getByText("Administración ya puede ver el daño de Balones (2)."),
     ).toBeOnTheScreen();
     expect(postedBody(fetcher)).toEqual([
       { typeId: "type-balones", quantity: 2, description: "Se pincharon dos." },

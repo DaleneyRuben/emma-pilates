@@ -16,6 +16,7 @@ import {
   spacing,
   surfaces,
   Text,
+  useInDetailPanel,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
@@ -67,6 +68,8 @@ export function EquipmentFaultScreen({
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const title = faultTitle(issue);
+  // Redesign E-H06T: beside the list, whose field already names the Branch.
+  const inPanel = useInDetailPanel();
 
   const resolve = async () => {
     setBusy(true);
@@ -94,19 +97,16 @@ export function EquipmentFaultScreen({
       <BackBar
         back="Fallas de equipos"
         onBack={() => navigation.goBack()}
-        subtitle={`Falla abierta · ${branchName}`}
+        subtitle={inPanel ? "Falla abierta" : `Falla abierta · ${branchName}`}
         title={title}
       />
       <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
         {issue.outOfService ? (
           <View style={[styles.card, styles.warning, styles.aviso]} testID="fault-out-of-service">
             <Glyph color={colors.text} name="alert" size={20} strokeWidth={1.6} />
+            {/* Redesign E-H07: the aviso is its title alone. */}
             <View style={styles.cardText}>
               <Text variant="titulo-fila">Fuera de servicio</Text>
-              <Text variant="cuerpo">
-                La instructora avisó que no se puede usar. No cuenta como disponible hasta que
-                marques resuelta la falla.
-              </Text>
             </View>
           </View>
         ) : null}
@@ -121,8 +121,7 @@ export function EquipmentFaultScreen({
             label="Cuándo"
             value={`${formatListDate(issue.reportedAt)}, ${formatStartTime(issue.reportedAt)}`}
           />
-          <FactDivider />
-          <Fact label="Sucursal" value={branchName} />
+          {/* Redesign E-H07, E-D38: the Branch is in the subtitle, not a fact. */}
         </View>
         {failed ? (
           // E-D38b: the ruled kit aviso, a Destructivo glyph and ink words.
@@ -146,7 +145,6 @@ export function EquipmentFaultScreen({
       <ConfirmationSheet
         busy={busy}
         confirmLabel="Sí, marcar resuelta"
-        note="La falla queda en Resueltas, con tu nombre."
         onConfirm={() => void resolve()}
         onDismiss={() => setAsking(false)}
         testID="fault-resolve-sheet"

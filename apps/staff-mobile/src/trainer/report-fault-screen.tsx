@@ -1,7 +1,4 @@
 import {
-  reportTrainerEquipmentIssue,
-  useGetTrainerSessionRoster,
-  useListTrainerSessionEquipment,
   type EquipmentDto,
   type SessionEquipmentIssueInputDto,
   type SessionEquipmentTypeDto,
@@ -9,7 +6,6 @@ import {
 import {
   FormField,
   FormScrollView,
-  formatTimeRange,
   LoadingState,
   NoticeRow,
   PrimaryButton,
@@ -24,43 +20,28 @@ import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
+import { useFaultSource } from "../faults/report-fault-source";
+import type { ReportFaultParams } from "../navigation/staff-route-params";
 import { bodyScroll, CardLabel } from "../ui/card-pieces";
-import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { FilterChips } from "../ui/filter-chips";
 import { useIsTablet } from "../ui/use-is-tablet";
-import {
-  DamageCounter,
-  MissingStep,
-  missingStep,
-  OutOfServiceSwitch,
-  UnitTiles,
-  unitName,
-} from "./report-fault-pieces";
+import { DamageCounter, OutOfServiceSwitch, UnitTiles, unitName } from "./report-fault-pieces";
 
 type SessionType = SessionEquipmentTypeDto;
 
 // A type the Branch has: units, or a stock (even if all of it is damaged).
 const held = (type: SessionType) => type.units.length > 0 || type.quantity > 0;
 
-const isConflict = (response: { status: number; data: unknown }) =>
-  response.status === 409 &&
-  (response.data as { code?: unknown } | null)?.code === "equipment_damage_exceeds_usable";
-
 // S26 (BKO-004): a Trainer tells the studio a machine of her Session's Branch
 // is broken; the Administrator resolves it on the admin web (AW37). Boards
 // I10–I13: the band stays fixed, each step is a white card with its label
-// inside, and «Enviar reporte» ends the form with what it still needs (rule 27).
-export function ReportFaultScreen({ route }: { route: { params: { sessionId: string } } }) {
-  const { sessionId } = route.params;
+// inside, and «Enviar reporte» ends the form (rule 27).
+export function ReportFaultScreen({ route }: { route: { params: ReportFaultParams } }) {
   const navigation = useNavigation<{ goBack: () => void }>();
-  const fetcher = useStaffFetcher();
   const tablet = useIsTablet();
-  const roster = useGetTrainerSessionRoster(sessionId, { fetcher });
-  const equipment = useListTrainerSessionEquipment(sessionId, {
-    fetcher,
-    query: { refetchOnMount: "always" },
-  });
+  // E-I17/E-I10e: from Perfil the report is on a Branch, with no class line.
+  const source = useFaultSource(route.params);
   const [typeId, setTypeId] = useState<string | null>(null);
   const [chosen, setChosen] = useState<EquipmentDto | null>(null);
   const [count, setCount] = useState(1);
@@ -70,16 +51,12 @@ export function ReportFaultScreen({ route }: { route: { params: { sessionId: str
   const [problem, setProblem] = useState<"failed" | "conflict" | null>(null);
   const [sent, setSent] = useState<string | null>(null);
 
-  const session = roster.data?.status === 200 ? roster.data.data : undefined;
-  const back =
-    session === undefined
-      ? "Volver"
-      : `${session.classTypeName} · ${formatTimeRange(session.startsAt, session.endsAt).split(" – ")[0]}`;
+  const { back, branchName } = source;
   const header = (
     <BackBar
       back={back}
       onBack={() => navigation.goBack()}
-      subtitle={session === undefined ? undefined : `Equipos de la sucursal ${session.branchName}`}
+      subtitle={branchName === undefined ? undefined : `Equipos de la sucursal ${branchName}`}
       title="Reportar una falla"
     />
   );
@@ -97,37 +74,36 @@ export function ReportFaultScreen({ route }: { route: { params: { sessionId: str
           icon="check"
           layout="result"
           testID="report-fault-sent"
-          note={`Administración ya puede ver ${sent} y lo marcará cuando esté resuelto.`}
-          primaryAction={{ label: "Volver a la lista", onPress: () => navigation.goBack() }}
+          note={`Administración ya puede ver ${sent}.`}
+          primaryAction={{ label: "Listo", onPress: () => navigation.goBack() }}
           title="Gracias por avisar"
         />
         <View style={styles.balance} />
       </Screen>
     );
-  if (equipment.isPending)
+  if (source.isPending)
     return (
       <Screen style={[styles.screen, styles.centered]}>
         <LoadingState label="Cargando equipos" />
       </Screen>
     );
-  if (equipment.isError || equipment.data?.status !== 200)
+  if (source.isError || source.types === undefined)
     return (
       <Screen style={styles.screen}>
         {header}
         <View style={[styles.grow, column]}>
           <QueryFailure
             label="No pudimos cargar los equipos."
-            onRetry={() => void equipment.refetch()}
+            onRetry={() => void source.refetch()}
           />
         </View>
       </Screen>
     );
 
-  const { types: all, typeId: sessionTypeId } = equipment.data.data;
-  const types = all.filter(held);
+  const types = source.types.filter(held);
   const shown =
     types.find((type) => type.id === typeId) ??
-    types.find((type) => type.id === sessionTypeId) ??
+    types.find((type) => type.id === source.typeId) ??
     types[0];
   if (shown === undefined)
     return (
@@ -138,7 +114,7 @@ export function ReportFaultScreen({ route }: { route: { params: { sessionId: str
           <StateScreen
             illustration={illustrations.side}
             layout="card"
-            note="Administración todavía no cargó los equipos de esta sucursal."
+            note="Avísale a coordinación para que los cargue."
             title="Sin equipos registrados"
           />
         </View>
@@ -151,14 +127,8 @@ export function ReportFaultScreen({ route }: { route: { params: { sessionId: str
   const only = shown.units.length === 1 ? shown.units[0] : undefined;
   // A unit a refetch dropped is no longer chosen.
   const piece = shown.units.find((each) => each.id === chosen?.id) ?? only ?? null;
-  const described = description.trim() !== "";
-  const missing = missingStep({
-    described,
-    hasUnit: byQuantity ? null : piece !== null,
-    typeName: shown.name,
-    usable: shown.usable,
-  });
-  const ready = missing === null;
+  // Redesign E-I10a/b: «Enviar reporte» waits, with no line saying why.
+  const ready = description.trim() !== "" && (byQuantity ? shown.usable > 0 : piece !== null);
   const choose = (id: string) => {
     setTypeId(id);
     setChosen(null);
@@ -176,13 +146,11 @@ export function ReportFaultScreen({ route }: { route: { params: { sessionId: str
     setBusy(true);
     setProblem(null);
     try {
-      const response = await reportTrainerEquipmentIssue(sessionId, input, undefined, fetcher);
-      if (isConflict(response)) {
+      if ((await source.report(input)) === "conflict") {
         setProblem("conflict");
-        await equipment.refetch();
+        await source.refetch();
         return;
       }
-      if (response.status !== 201) throw new Error("The fault report was refused");
       setSent(
         byQuantity || piece === null
           ? `el daño de ${shown.name} (${damaged})`
@@ -210,7 +178,12 @@ export function ReportFaultScreen({ route }: { route: { params: { sessionId: str
             />
           </View>
           {byQuantity ? (
-            <DamageCounter count={damaged} onChange={setCount} usable={shown.usable} />
+            <DamageCounter
+              count={damaged}
+              onChange={setCount}
+              titled={problem !== "conflict"}
+              usable={shown.usable}
+            />
           ) : (
             <UnitTiles
               chosenId={piece?.id ?? null}
@@ -225,7 +198,6 @@ export function ReportFaultScreen({ route }: { route: { params: { sessionId: str
               maxLength={500}
               multiline
               onChangeText={setDescription}
-              hint={byQuantity ? "Ej.: uno se pinchó" : "Ej.: el resorte rojo se soltó"}
               style={styles.textArea}
               testID="report-fault-description"
               value={description}
@@ -238,12 +210,14 @@ export function ReportFaultScreen({ route }: { route: { params: { sessionId: str
               content, as the reception's fault does; no white band over the form. */}
           <View style={bodyScroll.end} testID="report-fault-actions">
             {problem === "failed" ? (
-              <NoticeRow bordered message="No pudimos enviar el reporte. Inténtalo de nuevo." />
+              <NoticeRow bordered message="No pudimos enviar el reporte." />
             ) : null}
             {problem === "conflict" ? (
-              <NoticeRow bordered message={`Solo hay ${shown.usable} que se pueden usar.`} />
+              <NoticeRow
+                bordered
+                message={`Solo hay ${shown.usable} que ${shown.usable === 1 ? "se puede" : "se pueden"} usar.`}
+              />
             ) : null}
-            {busy ? null : <MissingStep message={missing} />}
             <PrimaryButton
               busy={busy}
               disabled={!ready}

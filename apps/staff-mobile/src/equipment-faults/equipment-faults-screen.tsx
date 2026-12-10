@@ -156,7 +156,6 @@ export function EquipmentFaultsScreen({
           <EmptyState
             icon="check"
             illustration={illustrations.side}
-            message={`Todo el equipo de ${branch.name} se puede usar. Si una instructora reporta una falla, te avisamos y aparece aquí.`}
             title="No hay fallas abiertas"
             variant="card"
           />

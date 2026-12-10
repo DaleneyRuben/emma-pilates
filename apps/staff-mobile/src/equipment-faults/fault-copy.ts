@@ -31,11 +31,11 @@ export const faultOutcome = (issue: EquipmentIssueDto): string | null =>
     ? null
     : `${issue.writtenOff ? "Dada de baja" : "Resuelta"} por ${issue.resolvedByName ?? ""} · ${faultWhen(issue.resolvedAt)}`;
 
-/** E-H08: what changes once the fault is resolved. */
+/** E-H08, E-D38a: what changes once the fault is resolved. */
 export const resolveNote = (issue: EquipmentIssueDto): string =>
   issue.equipmentNumber === null
-    ? "Vuelven a contar como que se pueden usar."
-    : `El ${issue.typeName} ${issue.equipmentNumber} vuelve a contar como disponible para las clases, salvo que tenga otra falla abierta que lo deje fuera de servicio.`;
+    ? "Vuelven a estar disponibles."
+    : `El ${issue.typeName} ${issue.equipmentNumber} vuelve a estar disponible.`;
 
 /** E-H03, E-D01: «2 abiertas» at the end of the entry row. */
 export const openLabel = (count: number | undefined): string | undefined =>

@@ -53,43 +53,7 @@ export function UnitTiles({
           );
         })}
       </View>
-      {units.length === 1 ? <Text variant="secundario">Es el único de esta sucursal.</Text> : null}
     </View>
-  );
-}
-
-// FIX-076: what the disabled «Enviar reporte» still needs, or null when ready.
-export function missingStep({
-  described,
-  hasUnit,
-  typeName,
-  usable,
-}: {
-  described: boolean;
-  hasUnit: boolean | null;
-  typeName: string;
-  usable: number;
-}) {
-  if (hasUnit === null) {
-    if (usable === 0) return "No hay ninguno que se pueda usar.";
-    return described ? null : "Para enviarlo, cuenta qué pasó.";
-  }
-  if (!hasUnit && !described) return "Para enviarlo, elige el número y cuenta qué pasó.";
-  if (!hasUnit) return `Para enviarlo, elige el número del ${typeName}.`;
-  return described ? null : "Para enviarlo, cuenta qué pasó.";
-}
-
-export function MissingStep({ message }: { message: string | null }) {
-  if (message === null) return null;
-  return (
-    <Text
-      accessibilityLiveRegion="polite"
-      style={styles.missing}
-      testID="report-fault-missing"
-      variant="secundario"
-    >
-      {message}
-    </Text>
   );
 }
 
@@ -122,21 +86,25 @@ function StepButton({
 export function DamageCounter({
   count,
   onChange,
+  titled,
   usable,
 }: {
   count: number;
   onChange: (count: number) => void;
+  /** E-I11b: left out while the red notice already says how many are usable. */
+  titled: boolean;
   usable: number;
 }) {
+  // Redesign E-I11a: one short line once every one is reported.
   if (usable === 0)
     return (
       <View style={styles.card}>
-        <Text variant="cuerpo">No hay ninguno que se pueda usar: ya están todos reportados.</Text>
+        <Text variant="cuerpo">Todos ya están reportados.</Text>
       </View>
     );
   return (
     <View style={styles.card}>
-      <Text variant="titulo-fila">{`Hay ${usable} que se pueden usar`}</Text>
+      {titled ? <Text variant="titulo-fila">{`Hay ${usable} que se pueden usar`}</Text> : null}
       <Text variant="cuerpo">¿Cuántos se dañaron?</Text>
       <View style={styles.stepper}>
         <StepButton
@@ -182,7 +150,6 @@ export function OutOfServiceSwitch({
     >
       <View style={styles.switchText}>
         <Text variant="titulo-fila">No se puede usar</Text>
-        <Text variant="secundario">Nadie debería usarlo hasta que lo arreglen.</Text>
       </View>
       <Switch
         accessibilityElementsHidden
@@ -223,7 +190,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.mdLg,
   },
   switchText: { flex: 1, gap: spacing.xxs },
-  missing: { textAlign: "center" },
   tile: {
     alignItems: "center",
     borderRadius: radii.inset,
