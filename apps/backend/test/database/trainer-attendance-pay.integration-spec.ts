@@ -1,5 +1,8 @@
+import { BackOfficeError } from '../../src/back-office/back-office-errors';
+import { createPrismaPayStatements } from '../../src/back-office/payroll/prisma-pay-statements';
 import { trainerMonthFacts } from '../../src/back-office/payroll/trainer-pay-facts';
 import { deterministicId } from '../../src/development-fixtures/deterministic-id';
+import { readySalaryReceiptId } from './salary-receipt-test-support';
 import {
   startEvaluationTestWorld,
   type EvaluationTestWorld,
@@ -131,5 +134,69 @@ describe('trainer pay facts with attendance', () => {
       arrived: 0,
       review: 'nobody_attended',
     });
+  });
+
+  // Staff usability scenario 6: no statement is paid while a class in it is
+  // «En revisión»; once answered, a fresh draft pays it.
+  it('refuses to approve a statement with a class still in review', async () => {
+    const { session, bookings } = await taughtSession(
+      '2027-08-02T14:00:00.000Z',
+    );
+    const recordedBy = clients[0].accountId;
+    await world.prisma.attendanceRecord.create({
+      data: {
+        bookingId: bookings[0].id,
+        outcome: 'ATTENDED',
+        recordedByAccountId: recordedBy,
+        recordedAt: new Date(),
+      },
+    });
+    const review = await world.prisma.attendanceReview.create({
+      data: { sessionId: session.id, openedAt: new Date() },
+    });
+    const admin = await world.principalOf('paola.mendoza@example.com');
+    const day = {
+      from: new Date('2027-08-02T00:00:00.000Z'),
+      until: new Date('2027-08-03T00:00:00.000Z'),
+    };
+    const statements = createPrismaPayStatements(world.prisma, {
+      now: () => new Date('2027-08-04T13:00:00.000Z'),
+      factsOfMonth: (from, until) =>
+        trainerMonthFacts(world.prisma, from, until),
+    });
+    const approve = async () => {
+      const [statement] = (await statements.listStatements(day, admin)).filter(
+        (row) => row.staffMemberId === emmaId,
+      );
+      return statements.approveStatement(
+        {
+          statementId: statement.id,
+          receiptImageAssetId: await readySalaryReceiptId(
+            world.prisma,
+            admin.accountId,
+          ),
+        },
+        admin,
+      );
+    };
+
+    await statements.draftPeriodAsAdministrator(day, admin);
+    const refused = await approve().then(
+      () => 'resolved',
+      (error: unknown) =>
+        error instanceof BackOfficeError ? error.code : String(error),
+    );
+    expect(refused).toBe('pay_statement_attendance_in_review');
+
+    await world.prisma.attendanceReview.update({
+      where: { id: review.id },
+      data: {
+        answer: 'someone_attended',
+        decidedByAccountId: admin.accountId,
+        decidedAt: new Date(),
+      },
+    });
+    await statements.draftPeriodAsAdministrator(day, admin);
+    await expect(approve()).resolves.toMatchObject({ totalCentavos: 6_500 });
   });
 });
