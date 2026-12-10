@@ -187,9 +187,13 @@ describe("Nutritionist agenda and availability", () => {
     });
     expect(screen.queryByRole("button", { name: "Sucursal Centro" })).toBeNull();
     expect(screen.getByRole("button", { name: "Guardar" })).toBeDisabled();
+    // Tester OBS4 (round 2 rule): the disabled «Guardar» names what is missing.
+    expect(screen.getByText("Elige un día")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Martes" }));
+    expect(screen.getByText("Elige la hora de inicio")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Hora de inicio: Elegir" }));
     await pickTime(screen, "10:00");
+    expect(screen.getByText("Elige la hora de fin")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Hora de fin: Elegir" }));
     await pickTime(screen, "12:15");
     expect(screen.getByText("3 turnos de 45 min")).toBeOnTheScreen();
@@ -234,6 +238,7 @@ describe("Nutritionist agenda and availability", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Hora de fin: Elegir" }));
     await pickTime(screen, "11:00");
     expect(screen.getByRole("button", { name: "Guardar" })).toBeDisabled();
+    expect(screen.getByText("Elige la sucursal")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Sucursal Urubó" }));
     await fireEvent.press(screen.getByRole("button", { name: "Guardar" }));
 
