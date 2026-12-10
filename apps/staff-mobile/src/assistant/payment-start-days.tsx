@@ -17,8 +17,8 @@ import { useStaffFetcher } from "../staff-fetcher";
  * Staff pick E3 C: «Empieza» as a strip of days. A first Plan offers the
  * studio's window from today; a next Plan (booking ADR-0013) offers the day
  * after the current end through 28 days after it, notes that end beside the
- * title and says the chosen start and the last day under the strip. The
- * strip sits on its own white card (E-P02, E-P04).
+ * title and says the last day under the strip (E-P04). The strip sits on its
+ * own white card (E-P02).
  */
 export function PaymentStartDays({
   onSelect,
@@ -44,9 +44,7 @@ export function PaymentStartDays({
           selected={selected}
           title="Empieza"
         />
-        <Text variant="cuerpo">
-          {`El nuevo empieza el ${formatListDate(selected)}; se puede elegir hasta el ${formatListDate(last)}.`}
-        </Text>
+        <Text variant="cuerpo">{`Se puede elegir hasta el ${formatListDate(last)}.`}</Text>
       </View>
     );
   }

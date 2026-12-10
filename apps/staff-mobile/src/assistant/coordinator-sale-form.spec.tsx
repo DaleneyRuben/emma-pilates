@@ -1,3 +1,4 @@
+import type { PlanQuoteDto } from "@pilates/api-contracts";
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache, MobileQueryProvider } from "@pilates/mobile-core";
 
@@ -45,7 +46,11 @@ function openCoordinatorSale(paid: jest.Mock) {
               clientId: "client-valeria",
               clientName: "Valeria Mendoza",
               clientPhoto: null,
-              quote: { ...planQuotes.plans[0], priceCentavos: 47_600, listPriceCentavos: 56_000 },
+              quote: {
+                ...planQuotes.plans[0],
+                priceCentavos: 47_600,
+                listPriceCentavos: 56_000,
+              } as PlanQuoteDto,
             },
           }}
         />
@@ -80,7 +85,9 @@ describe("the Coordinator's sale form", () => {
     await waitFor(() =>
       expect(paid).toHaveBeenCalledWith(expect.objectContaining({ branchId: "branch-norte" })),
     );
-    expect(await screen.findByText("No pudimos registrar el pago. Inténtalo de nuevo.")).toBeOnTheScreen();
+    expect(
+      await screen.findByText("No pudimos registrar el pago. Inténtalo de nuevo."),
+    ).toBeOnTheScreen();
   });
 
   it("names the Branch of the sale and waits for the receipt by QR", async () => {

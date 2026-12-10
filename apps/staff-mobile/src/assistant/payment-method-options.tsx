@@ -1,20 +1,22 @@
-import { colors, Glyph, radii, spacing, surfaces, Text } from "@pilates/mobile-core";
+import { colors, Glyph, radii, spacing, StatePill, surfaces, Text } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { CardLabel } from "../ui/card-pieces";
 
 export type PaymentMethod = "cash" | "qr";
 
-const options: { key: PaymentMethod; label: string; next: string }[] = [
-  { key: "cash", label: "Efectivo", next: "Entra a la caja de hoy" },
-  { key: "qr", label: "QR", next: "Subes el comprobante" },
+const options: { key: PaymentMethod; label: string }[] = [
+  { key: "cash", label: "Efectivo" },
+  { key: "qr", label: "QR" },
 ];
 
+const closedReason = "Pago en revisión";
+
 /**
- * Staff pick E3 C: «Cómo paga» as two large options, each saying what happens
- * next, on a white card under its label (E-P02). White with a 400 outline;
- * the chosen one 600 with white text. The way closed by a pending payment is
- * off (FIX-028).
+ * Staff pick E3 C: «Cómo paga» as two large options on a white card under its
+ * label (E-P02), with no line under them. White with a 400 outline; the
+ * chosen one 600 with white text. The way closed by a pending payment is off
+ * (FIX-028) and says why with a tag (OQ-16).
  */
 export function PaymentMethodOptions({
   lockedTo,
@@ -33,10 +35,9 @@ export function PaymentMethodOptions({
           const disabled = lockedTo !== null && lockedTo !== option.key;
           // A closed way is never drawn as chosen, and says why it is off.
           const filled = option.key === selected && !disabled;
-          const next = disabled ? "Hay un pago en revisión" : option.next;
           return (
             <Pressable
-              accessibilityLabel={`${option.label}. ${next}`}
+              accessibilityLabel={disabled ? `${option.label}. ${closedReason}` : option.label}
               accessibilityRole="radio"
               accessibilityState={{ checked: option.key === selected, disabled }}
               disabled={disabled}
@@ -54,9 +55,7 @@ export function PaymentMethodOptions({
                   <Glyph color={colors.onEmphasis} name="check" size={16} strokeWidth={2} />
                 ) : null}
               </View>
-              <Text tone={filled ? "onDark" : "ink"} variant="secundario">
-                {next}
-              </Text>
+              {disabled ? <StatePill tone="soft">{closedReason}</StatePill> : null}
             </Pressable>
           );
         })}

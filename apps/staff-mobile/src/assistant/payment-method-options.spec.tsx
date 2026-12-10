@@ -32,10 +32,7 @@ describe("PaymentMethodOptions", () => {
 
     expect(screen.queryByText("Entra a la caja de hoy")).toBeNull();
     expect(screen.queryByText("Subes el comprobante")).toBeNull();
-    expect(screen.getByTestId("payment-method-cash")).toHaveProp(
-      "accessibilityLabel",
-      "Efectivo",
-    );
+    expect(screen.getByTestId("payment-method-cash")).toHaveProp("accessibilityLabel", "Efectivo");
   });
 
   it("checks QR when it is the chosen way", async () => {

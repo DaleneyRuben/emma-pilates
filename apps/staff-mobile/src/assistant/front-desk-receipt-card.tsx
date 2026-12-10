@@ -18,8 +18,8 @@ import { useStaffFetcher } from "../staff-fetcher";
 
 export type FrontDeskReceipt = { imageAssetId: string };
 
-/** S10 QR (E-P05): the studio QR to show the Client, the exact amount beside it. */
-export function StudioQrCard({ amount }: { amount: string }) {
+/** S10 QR (E-P05): the studio QR to show the Client, one line beside it. */
+export function StudioQrCard() {
   const fetcher = useStaffFetcher();
   const qr = useQuery({
     queryKey: ["studio-transfer-qr"],
@@ -40,11 +40,9 @@ export function StudioQrCard({ amount }: { amount: string }) {
           />
         ) : null}
       </View>
-      <View style={styles.amountColumn}>
-        <Text variant="secundario">Monto exacto a transferir</Text>
-        <Text variant="cifra-grande">{amount}</Text>
-        <Text variant="secundario">QR del estudio · muéstraselo a la clienta</Text>
-      </View>
+      <Text style={styles.qrLine} variant="secundario">
+        QR del estudio · muéstraselo a la clienta
+      </Text>
     </View>
   );
 }
@@ -100,12 +98,9 @@ export function FrontDeskReceiptCard({
           <View style={styles.disc}>
             <Glyph color={colors.text} name="camera" size={22} strokeWidth={1.6} />
           </View>
-          <View style={styles.body}>
-            <Text variant="titulo-fila">Comprobante</Text>
-            <Text variant="secundario">
-              Fotografíalo o elígelo de la galería si llegó por WhatsApp
-            </Text>
-          </View>
+          <Text style={styles.body} variant="titulo-fila">
+            Comprobante
+          </Text>
         </View>
         <View style={styles.sources}>
           <SourceButton
@@ -127,10 +122,9 @@ export function FrontDeskReceiptCard({
       <View style={styles.disc}>
         <Glyph color={colors.text} name="check" size={22} strokeWidth={1.6} />
       </View>
-      <View style={styles.body}>
-        <Text variant="titulo-fila">Comprobante listo</Text>
-        <Text variant="secundario">Todavía no se envió</Text>
-      </View>
+      <Text style={styles.body} variant="titulo-fila">
+        Comprobante listo
+      </Text>
       <TextButton label="Cambiar" onPress={() => setChanging(true)} testID="front-desk-change" />
     </View>
   );
@@ -162,8 +156,7 @@ function SourceButton({
 }
 
 const styles = StyleSheet.create({
-  amountColumn: { flex: 1, gap: spacing.xxs },
-  body: { flex: 1, gap: spacing.xxs },
+  body: { flex: 1 },
   card: {
     ...surfaces.card,
     alignItems: "center",
@@ -173,19 +166,20 @@ const styles = StyleSheet.create({
   },
   choice: { ...surfaces.card, gap: spacing.md, padding: spacing.lg },
   // FIX-089: the icon stands alone, with no tinted disc behind it.
-  disc: { alignItems: "center", paddingTop: 1, width: 24 },
-  head: { alignItems: "flex-start", flexDirection: "row", gap: spacing.md },
+  disc: { alignItems: "center", width: 24 },
+  head: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   qr: { height: undefined, width: "100%" },
+  qrLine: { flex: 1 },
   qrBox: {
     alignItems: "center",
     backgroundColor: colors.card,
     borderColor: colors.borderSoft,
     borderRadius: radii.inset,
     borderWidth: 1,
-    height: 140,
+    height: 132,
     justifyContent: "center",
     padding: spacing.sm,
-    width: 140,
+    width: 132,
   },
   receipt: {
     ...surfaces.card,

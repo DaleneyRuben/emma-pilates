@@ -10,8 +10,8 @@ import { Pressable, StyleSheet, View } from "react-native";
 
 /**
  * Staff pick E3 C (E-P02, E-P03): «Pide factura» as a switch on a white
- * card. Off, the sale goes without an invoice; on, it shows the NIT or CI and
- * the name, prefilled from her last sale (PAY-007).
+ * card, with no line under it. Off, the sale goes without an invoice; on, it
+ * shows the NIT or CI and the name, prefilled from her last sale (PAY-007).
  */
 export function InvoiceSwitch({
   onChange,
@@ -31,16 +31,15 @@ export function InvoiceSwitch({
         style={styles.row}
         testID="invoice-switch"
       >
-        <View style={styles.body}>
-          <Text variant="titulo-fila">Pide factura</Text>
-          {on ? null : <Text variant="secundario">Sin factura si no la pide</Text>}
-        </View>
+        <Text style={styles.body} variant="titulo-fila">
+          Pide factura
+        </Text>
         <SwitchTrack on={on} />
       </Pressable>
       {on ? (
         <InvoiceDataFields
           onChange={onChange}
-          prefilledNote="Datos de su última compra. Confírmalos con la clienta."
+          prefilledNote="Datos de su última compra."
           value={value}
         />
       ) : null}
@@ -49,7 +48,7 @@ export function InvoiceSwitch({
 }
 
 const styles = StyleSheet.create({
-  body: { flex: 1, gap: spacing.xxs },
+  body: { flex: 1 },
   card: {
     ...surfaces.card,
     gap: spacing.md,

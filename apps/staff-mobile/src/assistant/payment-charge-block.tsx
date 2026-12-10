@@ -1,9 +1,18 @@
 import { formatMoney, type PlanQuoteDto } from "@pilates/api-contracts";
-import { ClientFace, colors, initials, radii, spacing, surfaces, Text } from "@pilates/mobile-core";
+import {
+  ClientFace,
+  colors,
+  initials,
+  radii,
+  spacing,
+  StatePill,
+  surfaces,
+  Text,
+} from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
-import { describeClasses } from "./assistant-format";
+import { staffPlanPrice } from "./staff-plan-terms";
 
 /** What a founder price takes off the list price, or 0. */
 export const quoteDiscount = (quote: PlanQuoteDto): number =>
@@ -15,15 +24,19 @@ export const quoteDiscount = (quote: PlanQuoteDto): number =>
  * Staff pick E3 C (E-P02): what is collected, on top, as the 600 hero. Her
  * initials in a white circle (or her photo), the Plan, «A cobrar» large, and
  * the list price and the discount on the right. Credit is retired (PAY-005):
- * the amount is the full price.
+ * the amount is the full price. A QR sale waits for administration, so the
+ * name line ends with a «Por confirmar» tag (D4, E-P05).
  */
 export function PaymentChargeBlock({
   clientName,
   clientPhoto,
+  pending = false,
   quote,
 }: {
   clientName: string;
   clientPhoto: { imageAssetId: string } | null;
+  /** The sale goes by QR: tagged «Por confirmar». */
+  pending?: boolean;
   quote: PlanQuoteDto;
 }) {
   const fetcher = useStaffFetcher();
@@ -43,6 +56,11 @@ export function PaymentChargeBlock({
         <Text style={styles.name} tone="onDark" variant="compacto-600">
           {`${clientName} · ${quote.name}`}
         </Text>
+        {pending ? (
+          <StatePill style={styles.tag} testID="payment-pending-tag" tone="white">
+            Por confirmar
+          </StatePill>
+        ) : null}
       </View>
       <View style={styles.bottom}>
         <View>
@@ -55,9 +73,7 @@ export function PaymentChargeBlock({
         </View>
         <View style={styles.detail}>
           <Text style={styles.detailLine} tone="onDark" variant="compacto">
-            {`${describeClasses(quote.classAllowance)} · ${formatMoney(
-              quote.listPriceCentavos ?? quote.priceCentavos,
-            )}`}
+            {staffPlanPrice(quote)}
           </Text>
           {discount > 0 ? (
             <Text style={styles.detailLine} tone="onDark" variant="compacto">
@@ -95,5 +111,6 @@ const styles = StyleSheet.create({
   detail: { alignItems: "flex-end", flexShrink: 1, gap: spacing.xs, paddingBottom: spacing.sm },
   detailLine: { textAlign: "right" },
   name: { flex: 1 },
+  tag: { alignSelf: "center" },
   who: { alignItems: "center", flexDirection: "row", gap: spacing.md },
 });
