@@ -1,8 +1,7 @@
-import { Pressable, StyleSheet, View, type GestureResponderEvent } from "react-native";
+import { Pressable, StyleSheet, type GestureResponderEvent } from "react-native";
 
 import { ButtonLabel } from "./button-label";
 import type { GlyphName } from "./glyph";
-import { Text } from "./text";
 import { colors, radii, spacing } from "./tokens";
 
 type PrimaryButtonProps = {
@@ -11,7 +10,8 @@ type PrimaryButtonProps = {
   label: string;
   onPress?: (event: GestureResponderEvent) => void;
   disabled?: boolean;
-  /** Why it cannot be pressed, said under it while disabled (FIX-089). */
+  /** Why it cannot be pressed: while disabled the button says it as its label
+   * («Sin clases en tu plan»), and keeps it as the hint (design principles §3.5). */
   disabledReason?: string;
   /** A request it sent is in flight (follow-up 93). */
   busy?: boolean;
@@ -26,8 +26,8 @@ type PrimaryButtonProps = {
 
 /**
  * The screen's one solid action: 600 with a white `boton` label (redesign,
- * option 3). Disabled, it turns white with a dashed 400 outline and says why
- * under it in `secundario`; the label keeps its weight.
+ * option 3). Disabled, it turns white with a dashed 400 outline; with a reason
+ * the reason is its label, never a loose line beside it.
  */
 export function PrimaryButton({
   icon,
@@ -45,9 +45,10 @@ export function PrimaryButton({
   const ending = tone === "error" || tone === "destructivo";
   const onDark = tone === "onDark";
   const quiet = ending || greyed || onDark;
-  const button = (
+  const reason = greyed && disabledReason ? disabledReason : undefined;
+  return (
     <Pressable
-      accessibilityHint={greyed ? disabledReason : undefined}
+      accessibilityHint={reason}
       accessibilityLabel={label}
       accessibilityRole="button"
       accessibilityState={{ busy, disabled: disabled || busy }}
@@ -65,21 +66,12 @@ export function PrimaryButton({
       <ButtonLabel
         busy={busy}
         icon={icon}
-        label={label}
+        label={reason ?? label}
         spinnerColor={ending ? colors.destructivo : quiet ? colors.primary : colors.onPrimary}
         testID="primary-button-spinner"
         tone={ending && !greyed ? "destructivo" : quiet ? "ink" : "onDark"}
       />
     </Pressable>
-  );
-  if (!greyed || !disabledReason) return button;
-  return (
-    <View style={styles.withReason}>
-      {button}
-      <Text style={styles.reason} variant="secundario">
-        {disabledReason}
-      </Text>
-    </View>
   );
 }
 
@@ -107,6 +99,4 @@ const styles = StyleSheet.create({
     borderStyle: "dashed",
   },
   onDark: { backgroundColor: colors.card, borderColor: colors.card },
-  reason: { textAlign: "center" },
-  withReason: { gap: spacing.smd },
 });
