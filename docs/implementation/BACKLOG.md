@@ -2029,6 +2029,18 @@ after that. The UI strings are the owner's Spanish words.
 | AFT-024 | P3       | Client app | «Novedades»                                                           | deferred |
 | AFT-025 | P3       | Client app | Catering benefit card in Mi plan (BKM-016), waiting on its definition | blocked  |
 
+### G. Next: flexible staff pay (owner, 2026-12-10)
+
+The next batch after AFT-011 and AFT-012 ship, in its own pull request. The owner: «en la siguiente nos enfocamos solo en esto».
+
+| ID      | Priority | Surface           | Work item                                                                                                                                                                                                           | Status  |
+| ------- | -------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| AFT-026 | P1       | Design            | Designs, phone and tablet: a pay period per Trainer (weekly, quincena 1–15 / 16–end, or monthly) that the Administrator picks in each Trainer's profile, and paying the Nutritionist per Evaluation; owner approval | blocked |
+| AFT-027 | P1       | Backend           | Migration proposal for the per-Trainer pay period; owner approval                                                                                                                                                   | blocked |
+| AFT-028 | P1       | Backend/staff app | Trainer pay statements follow each Trainer's period: approvable the day after it ends, still blocked by classes without saved Attendance                                                                            | blocked |
+| AFT-029 | P1       | Backend/staff app | Nutritionist: each Evaluation marked «Asistió» is payable at once, with no monthly wait; «Faltó» and unmarked Evaluations are never paid                                                                            | blocked |
+| AFT-030 | P1       | Staff app         | Mis pagos and the Administrator's Pagar sueldo show the new periods; salary reminders follow each person's period instead of only the 1st of the month                                                              | blocked |
+
 ## Deferred
 
 Nothing is deferred today. FUT-001, the only row this table ever held, moved to the mobile-first queue on 2026-10-22 when the user chose to build it.
