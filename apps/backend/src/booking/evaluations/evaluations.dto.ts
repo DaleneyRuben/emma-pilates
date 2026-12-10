@@ -383,18 +383,18 @@ export const parseAvailabilityBlockInput = (
   startsAtLocal: string;
   endsAtLocal: string;
   effectiveFrom: Date;
-  effectiveUntil: Date | null;
+  effectiveUntil?: Date;
 } | null => {
   const result = blockInputSchema.safeParse(value);
   if (!result.success) return null;
   const { effectiveUntil, ...rest } = result.data;
+  // Left out when absent, so a 1.5.0 request replays the same idempotent body.
   return {
     ...rest,
     effectiveFrom: toCivilDate(rest.effectiveFrom),
-    effectiveUntil:
-      effectiveUntil === undefined || effectiveUntil === null
-        ? null
-        : toCivilDate(effectiveUntil),
+    ...(effectiveUntil == null
+      ? {}
+      : { effectiveUntil: toCivilDate(effectiveUntil) }),
   };
 };
 

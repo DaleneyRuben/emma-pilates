@@ -48,16 +48,16 @@ describe('Prisma evaluation availability with an end date', () => {
       endsAtLocal: '13:00',
       effectiveFrom: '2026-09-21',
     };
-    expect(parseAvailabilityBlockInput(body)).toMatchObject({
+    expect(parseAvailabilityBlockInput(body)).toEqual({
+      ...body,
       effectiveFrom: civil('2026-09-21'),
-      effectiveUntil: null,
     });
     expect(
       parseAvailabilityBlockInput({ ...body, effectiveUntil: '2026-10-05' }),
     ).toMatchObject({ effectiveUntil: civil('2026-10-05') });
     expect(
       parseAvailabilityBlockInput({ ...body, effectiveUntil: null }),
-    ).toMatchObject({ effectiveUntil: null });
+    ).not.toHaveProperty('effectiveUntil');
     expect(
       parseAvailabilityBlockInput({ ...body, effectiveUntil: 'lunes' }),
     ).toBeNull();
