@@ -1,5 +1,4 @@
 import { render } from "@testing-library/react-native";
-import { ActivityIndicator } from "react-native";
 
 import { OutlinedButton } from "./outlined-button";
 
@@ -13,13 +12,12 @@ describe("ButtonLabel", () => {
       <OutlinedButton busy label="Confirmar rechazo" onPress={jest.fn()} />,
     );
     expect(screen.getByTestId("button-label-hidden")).toHaveProp("collapsable", false);
-    expect(screen.UNSAFE_getAllByType(ActivityIndicator)).toHaveLength(1);
+    expect(screen.getByTestId("button-spinner")).toHaveProp("animating", true);
 
     await screen.rerender(<OutlinedButton label="Confirmar rechazo" onPress={jest.fn()} />);
 
     expect(screen.getByTestId("button-label")).toHaveProp("collapsable", false);
-    const [spinner] = screen.UNSAFE_getAllByType(ActivityIndicator);
-    expect(spinner).toHaveProp("animating", false);
+    expect(screen.getByTestId("button-spinner-idle")).toHaveProp("animating", false);
     expect(screen.queryByTestId("button-spinner")).toBeNull();
   });
 });
