@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { formatListDate } from "@pilates/api-contracts";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
@@ -69,6 +70,9 @@ describe("Trainer agenda greeting and times", () => {
     await waitFor(() => {
       expect(screen.getByText("10:00 · Reformer Pilates")).toBeOnTheScreen();
     });
-    expect(screen.getByText("Terminó a las 10:50")).toBeOnTheScreen();
+    // The fixture's class is on an earlier day, so the end names its day.
+    expect(
+      screen.getByText(`${formatListDate(session.startsAt)} · terminó a las 10:50`),
+    ).toBeOnTheScreen();
   });
 });
