@@ -39,11 +39,8 @@ describe("EmptyState", () => {
     const icon = screen.getByTestId("empty-state-icon-card", hidden);
     expect(icon).toHaveProp("stroke", "#93615D");
     expect(icon).toHaveProp("width", 28);
-    expect(screen.getByText("Esta clienta no tiene clases disponibles.")).toHaveStyle({
-      ...textVariants.cuerpo,
-      color: "#93615D",
-      textAlign: "center",
-    });
+    // Design principles §3.6: the drawing and one sentence, no second line.
+    expect(screen.queryByText("Esta clienta no tiene clases disponibles.")).toBeNull();
   });
 
   it("draws the card variant inside the kit's white tarjeta", async () => {
@@ -95,6 +92,7 @@ describe("EmptyState plain variant", () => {
     const icon = screen.getByTestId("empty-state-icon-clock", hidden);
     expect(icon).toHaveProp("stroke", "#93615D");
     expect(icon).toHaveProp("width", 28);
+    expect(screen.queryByText(/^Aquí aparecerán tus clases/)).toBeNull();
   });
 
   it("stands with the title alone, as S22's does", async () => {
@@ -128,7 +126,7 @@ describe("EmptyState plain variant", () => {
     );
   });
 
-  it("places the action last, 8 under the note", async () => {
+  it("places the action last, 8 under the sentence", async () => {
     const screen = await render(
       <EmptyState
         action={<PrimaryButton label="Reservar una clase" onPress={() => undefined} />}
