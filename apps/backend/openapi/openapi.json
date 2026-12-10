@@ -8899,6 +8899,15 @@
             "schema": {}
           },
           {
+            "name": "includeEnded",
+            "required": false,
+            "in": "query",
+            "description": "BG-5: also list ended and «Faltó» Evaluations, from `from` or today, so they can be marked",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "name": "from",
             "required": false,
             "in": "query",
@@ -8962,7 +8971,70 @@
     },
     "/api/v1/nutritionist/evaluations/{evaluationId}/no-show": {
       "post": {
+        "description": "«Faltó», from the start time on with no time limit",
         "operationId": "recordEvaluationNoShow",
+        "parameters": [
+          {
+            "name": "evaluationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "NutritionistEvaluations"
+        ]
+      }
+    },
+    "/api/v1/nutritionist/evaluations/{evaluationId}/attended": {
+      "post": {
+        "description": "BG-5: «Asistió», from the start time on with no time limit",
+        "operationId": "recordEvaluationAttended",
+        "parameters": [
+          {
+            "name": "evaluationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "NutritionistEvaluations"
+        ]
+      }
+    },
+    "/api/v1/nutritionist/evaluations/{evaluationId}/attendance": {
+      "delete": {
+        "description": "BG-5: back to unmarked, from either «Asistió» or «Faltó»",
+        "operationId": "clearEvaluationAttendance",
         "parameters": [
           {
             "name": "evaluationId",
@@ -21360,6 +21432,15 @@
             "type": "boolean",
             "description": "Deprecated (staff usability 2.1): always false, kept so older builds keep working.",
             "deprecated": true
+          },
+          "attendance": {
+            "type": "string",
+            "enum": [
+              "attended",
+              "no_show"
+            ],
+            "nullable": true,
+            "description": "BG-5: «Asistió» (attended), «Faltó» (no_show), or null while unmarked. Older builds ignore it."
           }
         },
         "required": [

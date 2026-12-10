@@ -395,6 +395,7 @@ export * from "./notificationReviewDto";
 export * from "./notificationReviewDtoOutcome";
 export * from "./notificationReviewDtoSubject";
 export * from "./nutritionistAgendaEntryDto";
+export * from "./nutritionistAgendaEntryDtoAttendance";
 export * from "./nutritionistAgendaEntryDtoKind";
 export * from "./nutritionistAgendaPageDto";
 export * from "./observedPaymentDto";

@@ -8,5 +8,9 @@
 export type ListNutritionistAgendaParams = {
   limit?: number;
   cursor?: unknown;
+  /**
+   * BG-5: also list ended and «Faltó» Evaluations, from `from` or today, so they can be marked
+   */
+  includeEnded?: boolean;
   from?: unknown;
 };

@@ -35154,6 +35154,9 @@ export const getRecordEvaluationNoShowUrl = (evaluationId: string) => {
   return `/api/v1/nutritionist/evaluations/${evaluationId}/no-show`;
 };
 
+/**
+ * «Faltó», from the start time on with no time limit
+ */
 export const recordEvaluationNoShow = async (
   evaluationId: string,
   options?: RequestInit,
@@ -35249,6 +35252,252 @@ export const useRecordEvaluationNoShow = <TError = unknown, TContext = unknown>(
 > => {
   return useMutation(
     getRecordEvaluationNoShowMutationOptions(options),
+    queryClient,
+  );
+};
+
+export type recordEvaluationAttendedResponse204 = {
+  data: void;
+  status: 204;
+};
+
+export type recordEvaluationAttendedResponseSuccess =
+  recordEvaluationAttendedResponse204 & {
+    headers: Headers;
+  };
+export type recordEvaluationAttendedResponse =
+  recordEvaluationAttendedResponseSuccess;
+
+export const getRecordEvaluationAttendedUrl = (evaluationId: string) => {
+  return `/api/v1/nutritionist/evaluations/${evaluationId}/attended`;
+};
+
+/**
+ * BG-5: «Asistió», from the start time on with no time limit
+ */
+export const recordEvaluationAttended = async (
+  evaluationId: string,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<recordEvaluationAttendedResponse> => {
+  const res = await (fetchFn ?? fetch)(
+    getRecordEvaluationAttendedUrl(evaluationId),
+    {
+      ...options,
+      method: "POST",
+    },
+  );
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: recordEvaluationAttendedResponse["data"] = body
+    ? JSON.parse(body)
+    : undefined;
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as recordEvaluationAttendedResponse;
+};
+
+export const getRecordEvaluationAttendedMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof recordEvaluationAttended>>,
+    TError,
+    RecordEvaluationAttendedMutationVariables,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof recordEvaluationAttended>>,
+  TError,
+  RecordEvaluationAttendedMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["recordEvaluationAttended"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof recordEvaluationAttended>>,
+    RecordEvaluationAttendedMutationVariables
+  > = (props) => {
+    const { evaluationId } = props ?? {};
+
+    return recordEvaluationAttended(evaluationId, fetchOptions, fetcherFn);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RecordEvaluationAttendedMutationResult = NonNullable<
+  Awaited<ReturnType<typeof recordEvaluationAttended>>
+>;
+
+export type RecordEvaluationAttendedMutationError = unknown;
+export type RecordEvaluationAttendedMutationVariables = {
+  evaluationId: string;
+};
+
+export const useRecordEvaluationAttended = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof recordEvaluationAttended>>,
+      TError,
+      RecordEvaluationAttendedMutationVariables,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof recordEvaluationAttended>>,
+  TError,
+  RecordEvaluationAttendedMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getRecordEvaluationAttendedMutationOptions(options),
+    queryClient,
+  );
+};
+
+export type clearEvaluationAttendanceResponse204 = {
+  data: void;
+  status: 204;
+};
+
+export type clearEvaluationAttendanceResponseSuccess =
+  clearEvaluationAttendanceResponse204 & {
+    headers: Headers;
+  };
+export type clearEvaluationAttendanceResponse =
+  clearEvaluationAttendanceResponseSuccess;
+
+export const getClearEvaluationAttendanceUrl = (evaluationId: string) => {
+  return `/api/v1/nutritionist/evaluations/${evaluationId}/attendance`;
+};
+
+/**
+ * BG-5: back to unmarked, from either «Asistió» or «Faltó»
+ */
+export const clearEvaluationAttendance = async (
+  evaluationId: string,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<clearEvaluationAttendanceResponse> => {
+  const res = await (fetchFn ?? fetch)(
+    getClearEvaluationAttendanceUrl(evaluationId),
+    {
+      ...options,
+      method: "DELETE",
+    },
+  );
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: clearEvaluationAttendanceResponse["data"] = body
+    ? JSON.parse(body)
+    : undefined;
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as clearEvaluationAttendanceResponse;
+};
+
+export const getClearEvaluationAttendanceMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof clearEvaluationAttendance>>,
+    TError,
+    ClearEvaluationAttendanceMutationVariables,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof clearEvaluationAttendance>>,
+  TError,
+  ClearEvaluationAttendanceMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["clearEvaluationAttendance"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof clearEvaluationAttendance>>,
+    ClearEvaluationAttendanceMutationVariables
+  > = (props) => {
+    const { evaluationId } = props ?? {};
+
+    return clearEvaluationAttendance(evaluationId, fetchOptions, fetcherFn);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ClearEvaluationAttendanceMutationResult = NonNullable<
+  Awaited<ReturnType<typeof clearEvaluationAttendance>>
+>;
+
+export type ClearEvaluationAttendanceMutationError = unknown;
+export type ClearEvaluationAttendanceMutationVariables = {
+  evaluationId: string;
+};
+
+export const useClearEvaluationAttendance = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof clearEvaluationAttendance>>,
+      TError,
+      ClearEvaluationAttendanceMutationVariables,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof clearEvaluationAttendance>>,
+  TError,
+  ClearEvaluationAttendanceMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getClearEvaluationAttendanceMutationOptions(options),
     queryClient,
   );
 };
