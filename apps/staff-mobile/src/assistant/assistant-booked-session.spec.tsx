@@ -72,7 +72,8 @@ describe("Assistant booked Session", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: /^Reformer Pilates \d/ }));
     await waitFor(() => {
-      expect(screen.getByText("La clienta ya tiene esta clase reservada.")).toBeOnTheScreen();
+      // Redesign E-R03a: the short state in the action block.
+      expect(screen.getByText("Ya tiene esta clase reservada.")).toBeOnTheScreen();
     });
     expect(screen.queryByRole("button", { name: "Reservar para Lucía" })).toBeNull();
     expect(

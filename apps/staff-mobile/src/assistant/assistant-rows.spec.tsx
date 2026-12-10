@@ -51,7 +51,8 @@ describe("Assistant rows", () => {
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "Sucursal: Centro" })).toBeOnTheScreen();
     });
-    expect(screen.getByText(/^Reservando para Lucía Fernández/)).toBeOnTheScreen();
+    // Redesign E-R01: the header names her, so no banner.
+    expect(screen.queryByTestId("client-banner")).toBeNull();
     await waitFor(() => {
       expect(screen.getByRole("button", { name: /^Reformer Pilates \d/ })).toBeOnTheScreen();
     });

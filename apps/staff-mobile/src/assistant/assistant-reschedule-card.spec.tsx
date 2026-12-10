@@ -38,10 +38,7 @@ describe("Assistant reschedule option card", () => {
         () => jsonResponse([alternative]),
     });
     await fireEvent.press(screen.getByTestId("client-overview-bookings"));
-    await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Reprogramar" })).toBeOnTheScreen();
-    });
-    await fireEvent.press(screen.getByRole("button", { name: "Reprogramar" }));
+    await fireEvent.press(await screen.findByTestId("booking-reschedule-booking-soon"));
     await waitFor(() => {
       expect(screen.getByRole("button", { name: /^Reformer Pilates \d/ })).toBeOnTheScreen();
     });
@@ -62,8 +59,19 @@ describe("Assistant reschedule option card", () => {
     expect(card.queryByText("EV")).toBeNull();
     expect(card.getByText("Emma Vargas")).toHaveStyle({ color: "#93615D" });
     expect(card.getByTestId("exception-pill")).toHaveStyle({ backgroundColor: "#FFFBFB" });
-    expect(card.getByText("6 lugares libres")).toBeOnTheScreen();
+    // Owner answer 13: «N/M reservas» here too, never «N lugares libres».
+    expect(card.getByText("6/12 reservas")).toBeOnTheScreen();
     expect(card.queryByTestId("chevron", hidden)).toBeNull();
+  });
+
+  // Redesign E-R12: «Cambiar de clase», with no banner and no intro line.
+  it("is titled «Cambiar de clase» with only the current booking above the options", async () => {
+    const { screen } = await openReschedule();
+
+    expect(screen.getByRole("header", { name: "Cambiar de clase" })).toBeOnTheScreen();
+    expect(screen.queryByText(/^Viendo reservas de/)).toBeNull();
+    expect(screen.queryByText("Puedes cambiarla por otra clase disponible el mismo día.")).toBeNull();
+    expect(screen.getByText("Reserva actual")).toBeOnTheScreen();
   });
 
   it("fills the chosen option 600 with white words and a white pill", async () => {

@@ -26,26 +26,47 @@ describe("Assistant Client Bookings and the Studio Settings", () => {
     return screen;
   };
 
-  it("offers only Reprogramar for both Bookings inside a 30-hour window", async () => {
+  // Staff usability 3.2 (E-R07): «Cambiar de clase» and «Cancelar» on every
+  // booking, whatever the window; the card line keeps trainer and branch.
+  it("offers both actions on both Bookings inside a 30-hour window", async () => {
     const screen = await openBookings(() =>
       jsonResponse({ ...studioRules, cancellationWindowMinutes: 30 * 60 }),
     );
 
     await waitFor(() => {
-      expect(screen.getAllByText(/faltan menos de 30 h$/)).toHaveLength(2);
+      expect(screen.getAllByRole("button", { name: "Cambiar de clase" })).toHaveLength(2);
     });
-    expect(screen.getAllByRole("button", { name: "Reprogramar" })).toHaveLength(2);
-    expect(screen.queryByRole("button", { name: "Cancelar reserva" })).not.toBeOnTheScreen();
+    expect(screen.getAllByRole("button", { name: "Cancelar" })).toHaveLength(2);
+    for (const id of ["booking-far", "booking-soon"]) {
+      expect(screen.getByTestId(`booking-reschedule-${id}`)).toBeEnabled();
+      expect(screen.getByTestId(`booking-cancel-${id}`)).toBeEnabled();
+    }
+    expect(screen.queryByText(/faltan menos de/)).not.toBeOnTheScreen();
+    expect(screen.getAllByText(/ · Emma Vargas · Centro$/)).toHaveLength(2);
   });
 
-  it("offers neither action while the window is unknown", async () => {
+  it("keeps «Cambiar de clase» visible but off outside the window", async () => {
+    const screen = await openBookings(() => jsonResponse(studioRules));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("booking-reschedule-booking-far")).toBeOnTheScreen();
+    });
+    expect(screen.getByTestId("booking-reschedule-booking-far")).toBeDisabled();
+    expect(screen.getByTestId("booking-cancel-booking-far")).toBeEnabled();
+    expect(screen.getByTestId("booking-reschedule-booking-soon")).toBeEnabled();
+    expect(screen.getByTestId("booking-cancel-booking-soon")).toBeEnabled();
+  });
+
+  it("shows both actions off while the window is unknown", async () => {
     const screen = await openBookings(() => jsonResponse({}, 503));
 
     await waitFor(() => {
       expect(screen.getByText("En lista de espera")).toBeOnTheScreen();
     });
     expect(screen.queryByText(/faltan menos de/)).not.toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Reprogramar" })).not.toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Cancelar reserva" })).not.toBeOnTheScreen();
+    for (const id of ["booking-far", "booking-soon"]) {
+      expect(screen.getByTestId(`booking-reschedule-${id}`)).toBeDisabled();
+      expect(screen.getByTestId(`booking-cancel-${id}`)).toBeDisabled();
+    }
   });
 });

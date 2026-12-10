@@ -50,7 +50,7 @@ const screens: [string, ComponentType<never>, object, string][] = [
     "S21 reprogramar",
     AssistantRescheduleScreen as ComponentType<never>,
     { ...client, booking },
-    "Reprogramar clase",
+    "Cambiar de clase",
   ],
 ];
 

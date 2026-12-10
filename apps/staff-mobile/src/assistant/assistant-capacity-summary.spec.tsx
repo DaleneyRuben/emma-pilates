@@ -1,3 +1,4 @@
+import { formatTitleDate } from "@pilates/api-contracts";
 import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
@@ -43,9 +44,11 @@ describe("Assistant Session detail capacity summary", () => {
     expect(summary.getByText("6/12")).toHaveStyle({ fontFamily: "Lora_500Medium", fontSize: 34 });
     expect(summary.getByText("reservas")).toBeOnTheScreen();
     expect(summary.getByTestId("capacity-bar")).toBeOnTheScreen();
+    // Redesign E-R03: the date alone over the class, the time is in its row.
+    expect(summary.getByText(formatTitleDate(sessionDetail.startsAt))).toBeOnTheScreen();
     expect(
-      screen.getByText("Se descuenta 1 clase de su plan. Le avisamos por notificación."),
-    ).toBeOnTheScreen();
+      screen.queryByText("Se descuenta 1 clase de su plan. Le avisamos por notificación."),
+    ).toBeNull();
   });
 
   it("marks a full class «Llena» and offers the waiting list", async () => {
@@ -70,6 +73,7 @@ describe("Assistant Session detail capacity summary", () => {
     expect(
       screen.getByRole("button", { name: "Anotarla en la lista de espera" }),
     ).toBeOnTheScreen();
-    expect(screen.getByText("Si se libera un lugar, le avisamos a Lucía.")).toBeOnTheScreen();
+    // Redesign E-R04: the button alone, no loose line.
+    expect(screen.queryByText("Si se libera un lugar, le avisamos a Lucía.")).toBeNull();
   });
 });

@@ -41,11 +41,11 @@ describe("Assistant Client Bookings empty state", () => {
     expect(action).toHaveStyle({ marginTop: 8, minWidth: 220 });
 
     await fireEvent.press(screen.getByRole("button", { name: "Reservar una clase" }));
-    // The banner shows while the Branches load; the Branch line follows them.
+    // Redesign E-R01: no banner, the header names her; the Branch line follows.
     await waitFor(() => {
-      expect(screen.getByText(/^Reservando para Lucía Fernández/)).toBeOnTheScreen();
       expect(screen.getByRole("button", { name: "Sucursal: Centro" })).toBeOnTheScreen();
     });
+    expect(screen.queryByTestId("client-banner")).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Sucursal: Centro" }));
     expect(screen.getByRole("button", { name: "Urubó" })).toBeOnTheScreen();
   });

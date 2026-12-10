@@ -139,10 +139,7 @@ describe("The Trainer's face on the Assistant's screens", () => {
       "/api/v1/staff-photos/asset-emma?variant=thumbnail": thumbnail,
     });
     await fireEvent.press(screen.getByTestId("client-overview-bookings"));
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Reprogramar" })).toBeOnTheScreen(),
-    );
-    await fireEvent.press(screen.getByRole("button", { name: "Reprogramar" }));
+    await fireEvent.press(await screen.findByTestId("booking-reschedule-booking-soon"));
 
     const card = await screen.findByRole("button", { name: /^Reformer Pilates \d/ });
     expect(within(card).getByText("Emma Vargas")).toBeOnTheScreen();

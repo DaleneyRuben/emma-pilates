@@ -31,9 +31,10 @@ describe("Assistant booking empty states (S07)", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Mat Pilates" }));
     expect(screen.getByText("Hoy no hay Mat Pilates")).toBeOnTheScreen();
+    // Redesign E-R02: the state's one sentence, no second line.
     expect(
-      screen.getByText("Prueba otro día o mira todas las clases de este día."),
-    ).toBeOnTheScreen();
+      screen.queryByText("Prueba otro día o mira todas las clases de este día."),
+    ).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Ver todas las clases" }));
     expect(screen.getByTestId("session-card-session-1")).toBeOnTheScreen();
@@ -43,7 +44,7 @@ describe("Assistant booking empty states (S07)", () => {
     const screen = await openBooking([]);
 
     await waitFor(() => expect(screen.getByText("Este día no hay clases")).toBeOnTheScreen());
-    expect(screen.getByText("Elige otro día de la semana para reservar.")).toBeOnTheScreen();
+    expect(screen.queryByText("Elige otro día de la semana para reservar.")).toBeNull();
     // Boards E-R02/E-R02a/E-R02b: the side drawing in its 148 pt disc.
     expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({ height: 148 });
     await fireEvent.press(screen.getByRole("button", { name: "Ver mañana" }));

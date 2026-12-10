@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, waitFor } from "@testing-library/react-native";
+import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { boliviaCivilDate, civilDateRange, clearMobileQueryCache } from "@pilates/mobile-core";
 
 import { jsonResponse } from "../test-support";
@@ -104,15 +104,15 @@ describe("Assistant Client flows", () => {
     expect(screen.getByRole("tab", { name: "Próximas" })).toHaveProp("accessibilityState", {
       selected: true,
     });
+    // Staff usability 3.2 (E-R07): «Cambiar de clase» and «Cancelar» on each booking.
     await waitFor(() => {
-      expect(screen.getByText(/faltan menos de 2 h 30$/)).toBeOnTheScreen();
+      expect(screen.getAllByRole("button", { name: "Cambiar de clase" })).toHaveLength(2);
     });
     expect(screen.getByText("En lista de espera")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Reprogramar" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Salir de la lista" })).toBeDisabled();
     expect(screen.getByText("Solo en tus sucursales")).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Cancelar reserva" }));
+    await fireEvent.press(screen.getByTestId("booking-cancel-booking-far"));
     await waitFor(() => {
       expect(screen.getByText("¿Cancelar esta reserva de Lucía Fernández?")).toBeOnTheScreen();
     });
@@ -134,6 +134,37 @@ describe("Assistant Client flows", () => {
     expect(screen.getAllByText("Emma Vargas · Centro")).toHaveLength(3);
   });
 
+  // E-R13: inside the window «Cancelar» spends the class, through late-cancellation.
+  it("cancels a Booking inside the window after saying the class is spent", async () => {
+    const late = jest.fn();
+    const deleted = jest.fn();
+    const screen = await openLucia({
+      ...assistantRoutes(),
+      "POST /api/v1/bookings/booking-soon/late-cancellation": () => {
+        late();
+        return new Response(null, { status: 204 });
+      },
+      "DELETE /api/v1/bookings/booking-soon": () => {
+        deleted();
+        return new Response(null, { status: 409 });
+      },
+    });
+
+    await fireEvent.press(screen.getByTestId("client-overview-bookings"));
+    await fireEvent.press(await screen.findByTestId("booking-cancel-booking-soon"));
+    const sheet = within(await screen.findByTestId("assistant-cancel-booking-sheet"));
+    expect(sheet.getByText("¿Cancelar esta reserva de Lucía Fernández?")).toBeOnTheScreen();
+    expect(sheet.getByText("Faltan menos de 2 h 30 para la clase.")).toBeOnTheScreen();
+    expect(sheet.getByText(/^Mat Pilates · Hoy, \d\d:\d\d$/)).toBeOnTheScreen();
+    await fireEvent.press(
+      sheet.getByRole("button", { name: "Sí, cancelar y descontar la clase" }),
+    );
+    await waitFor(() => expect(late).toHaveBeenCalledTimes(1));
+    expect(deleted).not.toHaveBeenCalled();
+    await waitFor(() => expect(screen.getByText("Reserva cancelada")).toBeOnTheScreen());
+    expect(screen.queryByText("La clase volvió a su plan")).toBeNull();
+  });
+
   it("books a Session for the Client and lands on her Bookings with the confirmation", async () => {
     const booked = jest.fn();
     const screen = await openLucia({
@@ -148,7 +179,8 @@ describe("Assistant Client flows", () => {
     await waitFor(() => {
       expect(screen.getByLabelText("Reservar una clase")).toBeOnTheScreen();
     });
-    expect(screen.getByText(/^Reservando para Lucía Fernández/)).toBeOnTheScreen();
+    // Redesign E-R01: the header names her, so the banner is gone here.
+    expect(screen.queryByTestId("client-banner")).toBeNull();
     await waitFor(() => {
       expect(screen.getByRole("button", { name: /^Reformer Pilates \d/ })).toBeOnTheScreen();
     });
@@ -156,10 +188,11 @@ describe("Assistant Client flows", () => {
     await waitFor(() => {
       expect(screen.getByText("reservas")).toBeOnTheScreen();
     });
+    // E-R03 keeps the banner; the «Se descuenta…» line is gone.
     expect(screen.getByText(/^Reservando para Lucía Fernández/)).toBeOnTheScreen();
     expect(
-      screen.getByText("Se descuenta 1 clase de su plan. Le avisamos por notificación."),
-    ).toBeOnTheScreen();
+      screen.queryByText("Se descuenta 1 clase de su plan. Le avisamos por notificación."),
+    ).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Reservar para Lucía" }));
     await waitFor(() => {
@@ -196,12 +229,9 @@ describe("Assistant Client flows", () => {
     });
 
     await fireEvent.press(screen.getByTestId("client-overview-bookings"));
+    await fireEvent.press(await screen.findByTestId("booking-reschedule-booking-soon"));
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Reprogramar" })).toBeOnTheScreen();
-    });
-    await fireEvent.press(screen.getByRole("button", { name: "Reprogramar" }));
-    await waitFor(() => {
-      expect(screen.getByLabelText("Reprogramar clase")).toBeOnTheScreen();
+      expect(screen.getByRole("header", { name: "Cambiar de clase" })).toBeOnTheScreen();
     });
     await waitFor(() => {
       expect(screen.getByRole("button", { name: /^Reformer Pilates \d/ })).toBeOnTheScreen();
@@ -219,7 +249,7 @@ describe("Assistant Client flows", () => {
     await waitFor(() => {
       expect(screen.getByLabelText("Lucía Fernández")).toBeOnTheScreen();
     });
-    expect(screen.queryByLabelText("Reprogramar clase")).toBeNull();
+    expect(screen.queryByRole("header", { name: "Cambiar de clase" })).toBeNull();
   });
 
   it("records a cash Payment for the Plan's full price, never Credit, and returns to the overview (PAY-005)", async () => {
