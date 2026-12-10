@@ -25,7 +25,7 @@ describe("Administrator API, round two", () => {
     await createAdministratorApi(answered).answerAttendanceReview("review-1", "nobody_attended");
     expect(onlyCall(answered)).toEqual({
       path: "/api/v1/administrator/attendance-reviews/review-1/answer",
-      method: "POST",
+      method: "PUT",
       body: { answer: "nobody_attended" },
     });
 
