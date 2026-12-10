@@ -14020,7 +14020,8 @@ from 2026-12-09 applies to classes on or after that day.
    pending request (`DELETE`), never an approved one (`409 day_off_decided`).
 7. **Plan contact alerts and contacts.** A client whose plan ends in 5 days or
    ended up to 30 days ago appears in `GET /api/v1/administrator/contact-alerts`
-   with `planEndsOn`; renewing removes her. `POST
+   with `planEndsOn` and the reason in `planReasons` (never in `reasons`, so
+   the 1.5.0 Staff app reads only the values it knows); renewing removes her. `POST
    /api/v1/administrator/clients/{clientId}/contacts` with an `outcome`
    (`responded`, `no_answer`, `will_renew`, …) and an optional `note` logs a
    contact; `DELETE .../contacts/{contactId}` undoes it (soft delete).
@@ -14032,11 +14033,14 @@ from 2026-12-09 applies to classes on or after that day.
    voided or rejected sale answers `409 sale_mistake_closed`.
 10. **Staff late cancel.** Inside the cancellation window, `DELETE
     /api/v1/bookings/{bookingId}` as staff still answers
-    `409 booking_cancellation_window`; with `?acceptsSpentClass=true` it
-    cancels and the client's class stays spent.
+    `409 booking_cancellation_window`; `POST
+    /api/v1/bookings/{bookingId}/late-cancellation` cancels it and the
+    client's class stays spent.
 11. **Blind cash close.** As Camila, `GET /api/v1/cash-closes/today` returns
-    `expectedCentavos: null` and `voidedCashCentavos: null` until she closes the
-    day; after `POST /api/v1/cash-closes` both show. Paola always sees them.
+    `blindCount: true` until she closes the day, and `false` after `POST
+    /api/v1/cash-closes`; Paola always gets `false`. `expectedCentavos` stays
+    in the response so the 1.5.0 Staff app keeps working; the new build hides
+    it while `blindCount` is true.
 12. **Fault from the profile.** As Emma or Camila, `GET
     /api/v1/staff/branches/{branchId}/equipment` lists a Branch's equipment and
     `POST .../equipment-issues` reports a fault (a unit or a damaged count)
