@@ -132,6 +132,8 @@ describe("A chosen PDF invoice before sending it", () => {
 
     const viewer = within(await screen.findByTestId("pdf-invoice-viewer"));
     expect(await viewer.findByLabelText("Página 2 de 2")).toBeOnTheScreen();
+    // E-D29: the header names the file.
+    expect(viewer.getByText("factura-000123.pdf · 1 de 2")).toBeOnTheScreen();
     expect(viewer.getByRole("button", { name: "Cambiar archivo" })).toBeOnTheScreen();
     expect(viewer.queryByText("Página 1 de 2")).toBeNull();
     expect(viewer.queryByText(/Desliza/)).toBeNull();
@@ -161,6 +163,34 @@ describe("A chosen PDF invoice before sending it", () => {
 
     expect(await screen.findByRole("button", { name: "Elegir un PDF" })).toBeOnTheScreen();
     expect(screen.queryByTestId("pdf-invoice-viewer")).toBeNull();
+  });
+
+  // E-D27: the «Ver · 2 páginas» tag opens the pages too.
+  it("opens the pages from the tag beside the thumbnail", async () => {
+    mockUploadImage.mockResolvedValue("asset-7");
+    const screen = await openWithPdf(jest.fn());
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Ver · 2 páginas" }));
+
+    const viewer = within(await screen.findByTestId("pdf-invoice-viewer"));
+    expect(await viewer.findByLabelText("Página 2 de 2")).toBeOnTheScreen();
+  });
+
+  // E-D29a: the API could not draw the pages; the tile still opens and says so.
+  it("says the pages could not be shown and keeps «Cambiar archivo»", async () => {
+    mockUploadImage.mockResolvedValue("asset-8");
+    const screen = await openWithPdf(jest.fn());
+
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Ver la factura" }, { timeout: 8000 }),
+    );
+
+    const viewer = within(await screen.findByTestId("pdf-invoice-viewer"));
+    expect(viewer.getByText("factura-000123.pdf")).toBeOnTheScreen();
+    expect(
+      viewer.getByText("No pudimos mostrar las páginas. Puedes subirla igual."),
+    ).toBeOnTheScreen();
+    expect(viewer.getByRole("button", { name: "Cambiar archivo" })).toBeOnTheScreen();
   });
 
   it("waits for the upload before «Subir factura» sends it", async () => {
