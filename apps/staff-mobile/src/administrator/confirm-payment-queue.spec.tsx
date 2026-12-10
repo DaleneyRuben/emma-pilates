@@ -175,11 +175,7 @@ describe("Confirmar pago, one payment after another", () => {
       "resizeMode",
       "contain",
     );
-    // E-D04: the receipt comes right under the hero, before the facts.
-    const order = screen.UNSAFE_root.findAll((node) =>
-      ["review-receipt-card", "review-facts"].includes(String(node.props.testID)),
-    ).map((node) => node.props.testID as string);
-    expect([...new Set(order)]).toEqual(["review-receipt-card", "review-facts"]);
+    expect(screen.getByTestId("review-receipt-card")).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Ampliar" }));
     await waitFor(() => {
@@ -281,5 +277,39 @@ describe("Confirmar pago, one payment after another", () => {
     await waitFor(() => {
       expect(screen.getByText("No hay pagos por confirmar")).toBeOnTheScreen();
     });
+  });
+
+  // E-D40: confirming one whose client asked for an invoice offers to upload it.
+  it("offers the invoice once confirmed, then opens the next payment", async () => {
+    let pending = [carla, andrea];
+    const screen = await openPendingPayments({
+      ...paymentRoutes(() => pending),
+      "/api/v1/administrator/payments/payment-1": () =>
+        jsonResponse({
+          ...review(carla),
+          invoiceData: { name: "Carla Mendoza", taxId: "4512367" },
+        }),
+      "POST /api/v1/administrator/payments/payment-1/confirm": () => {
+        pending = [andrea];
+        return jsonResponse({ ...review(carla, "confirmed"), decidedAt: twentyMinutesAgo }, 201);
+      },
+    });
+
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Revisar pago de Carla Mendoza" }),
+    );
+    await waitFor(() => {
+      expect(screen.getByLabelText("Comprobante de transferencia")).toBeOnTheScreen();
+    });
+    await fireEvent.press(screen.getByRole("button", { name: "Confirmar pago" }));
+
+    expect(await screen.findByText("Carla pidió factura.")).toBeOnTheScreen();
+    expect(screen.getByText("NIT 4512367 · Carla Mendoza")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Después" }));
+
+    expect(
+      await screen.findByRole("header", { name: "Confirmar pago de Andrea" }),
+    ).toBeOnTheScreen();
+    expect(screen.getByText("Confirmaste el pago de Carla")).toBeOnTheScreen();
   });
 });

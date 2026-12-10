@@ -121,10 +121,11 @@ function ReviewedRow({
 }) {
   // A rejected payment, or one voided after its approval, kept no money.
   const rejected = payment.outcome !== "approved";
-  // Follow-up 331 (board S3): a sale on hold, or voided, carries a tag and an
-  // outlined disc; only one that kept no money has its amount struck.
+  // Follow-up 331 (board S3), E-D02d: a sale on hold carries its tag and an
+  // outlined disc; a voided one says so in its line (one status per row);
+  // only one that kept no money has its amount struck.
   const paused = payment.outcome === "approved" && payment.paused === true;
-  const tag = paused ? "En pausa" : payment.outcome === "voided" ? "Anulada" : null;
+  const tag = paused ? "Esperando nuevo comprobante" : null;
   const outlined = rejected || paused;
   const line = decisionLine(payment);
   const amount = formatMoney(payment.amountDueCentavos);
@@ -134,9 +135,6 @@ function ReviewedRow({
       detail={describeSale(payment)}
       detailSecond={line}
       detailSecondIcon={paused ? "pause" : rejected ? "cross" : "check"}
-      // The board wraps rather than lose the time: a narrow row (a phone, the
-      // iPad's list pane) keeps «· 10:15» on a second line.
-      detailSecondLines={2}
       detailSecondStrong
       face={
         <View style={outlined && !selected ? styles.rejectedFace : undefined}>

@@ -67,9 +67,9 @@ describe("Invoices in the Staff app (FIX-044)", () => {
     if (data === null) {
       expect(screen.getByText("Sin factura")).toBeOnTheScreen();
     } else {
-      expect(
-        screen.getByText("Podrás subir la factura cuando confirmes el pago."),
-      ).toBeOnTheScreen();
+      expect(screen.getByText("Factura")).toBeOnTheScreen();
+      // E-D04 (redesign round 2): the upload is offered after confirming (E-D40), not announced.
+      expect(screen.queryByText("Podrás subir la factura cuando confirmes el pago.")).toBeNull();
     }
   });
 

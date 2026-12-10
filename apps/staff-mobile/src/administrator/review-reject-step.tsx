@@ -1,49 +1,60 @@
 import { type PaymentReviewDto, formatMoney } from "@pilates/api-contracts";
 import {
+  Chip,
   ClientFace,
-  FormField,
-  NoticeRow,
-  PrimaryButton,
+  colors,
+  fieldTextProps,
+  OutlinedButton,
+  radii,
   spacing,
   surfaces,
   Text,
-  TextButton,
 } from "@pilates/mobile-core";
 import { type ReactNode, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, TextInput, View } from "react-native";
 
-import { bodyScroll, RowCard } from "../ui/card-pieces";
+import { ActionBlock, RowCard } from "../ui/card-pieces";
 import { ClippedFormScrollView } from "../ui/foot-column";
 import { PersonRow } from "../ui/person-row";
 import { describeSale } from "./administrator-format";
+import { rejectMessage, rejectReasons, type RejectReason } from "./reject-reasons";
 
 /**
- * S12 «Rechazar» (E-D05): who, the reason she will read, and what happens.
- * A Regularization's receipt (follow-up 331) is refused the same way; her
- * Plan stays on hold.
+ * «Rechazar pago de Fabiola» (E-D05, E-D05a, decision 5.6): who, then the
+ * reason as chips, each filling in the message she reads, which stays
+ * editable. A Regularization's receipt (follow-up 331) is refused the same
+ * way. The way back is the header's; the one action is the outline
+ * Destructivo «Confirmar rechazo».
  */
 export function ReviewRejectStep({
   failureRow,
   fetcher,
-  onBack,
   onReject,
   payment,
   submitting,
 }: {
   failureRow: ReactNode;
   fetcher: typeof globalThis.fetch;
-  onBack: () => void;
   onReject: (reason: string) => void;
   payment: PaymentReviewDto;
   submitting: boolean;
 }) {
-  const [reason, setReason] = useState("");
-  const trimmed = reason.trim();
+  const [reason, setReason] = useState<RejectReason | null>(null);
+  const [message, setMessage] = useState("");
+  const trimmed = message.trim();
+  const amount = formatMoney(payment.amountDueCentavos);
+  const choose = (option: RejectReason) => {
+    setReason(option);
+    setMessage(
+      rejectMessage(option, amount, payment.kind === "evaluation" ? "evaluation" : "plan"),
+    );
+  };
+  const field = fieldTextProps(message);
   return (
     <ClippedFormScrollView>
       <RowCard>
         <PersonRow
-          amount={formatMoney(payment.amountDueCentavos)}
+          amount={amount}
           detail={describeSale(payment)}
           face={
             <ClientFace
@@ -56,34 +67,39 @@ export function ReviewRejectStep({
           name={payment.clientName}
         />
       </RowCard>
-      <View style={styles.formCard}>
-        <FormField
-          label="Motivo del rechazo"
+      <View style={styles.card}>
+        <Text variant="compacto-600">Motivo del rechazo</Text>
+        <View
+          accessibilityLabel="Motivo del rechazo"
+          accessibilityRole="radiogroup"
+          style={styles.chips}
+        >
+          {rejectReasons.map((option) => (
+            <Chip
+              key={option}
+              label={option}
+              onPress={() => choose(option)}
+              role="radio"
+              selected={reason === option}
+            />
+          ))}
+        </View>
+        <TextInput
+          accessibilityLabel="Mensaje para la clienta"
+          maxFontSizeMultiplier={field.maxFontSizeMultiplier}
           multiline
-          onChangeText={setReason}
-          hint="Ej.: El monto no coincide con la transferencia recibida."
-          style={styles.reasonInput}
+          onChangeText={setMessage}
+          placeholderTextColor={field.placeholderTextColor}
+          style={[styles.message, trimmed !== "" && styles.messageFilled, field.style]}
           testID="review-reject-reason"
-          value={reason}
+          value={message}
         />
-        <Text variant="secundario">
-          La clienta verá este mensaje para corregir y volver a enviar.
-        </Text>
+        <Text variant="secundario">La clienta verá este mensaje.</Text>
       </View>
-      {/* Board E-D05 (audit E21): the notice keeps its rosa 200 rule. */}
-      <NoticeRow
-        bordered
-        message={
-          payment.regularizationPending === true
-            ? "El plan sigue en pausa hasta que envíe un comprobante válido."
-            : "El plan no se activa hasta que envíe un comprobante válido."
-        }
-        testID="review-reject-notice"
-      />
-      {/* Redesign (rule 27): the actions end the content. */}
-      <View style={bodyScroll.end}>
+      <ActionBlock>
         {failureRow}
-        <PrimaryButton
+        {/* Decision 10: a destructive action is an outline in Destructivo. */}
+        <OutlinedButton
           busy={submitting}
           disabled={trimmed === ""}
           label="Confirmar rechazo"
@@ -91,13 +107,23 @@ export function ReviewRejectStep({
           testID="review-reject-confirm"
           tone="error"
         />
-        <TextButton label="Volver" onPress={onBack} />
-      </View>
+      </ActionBlock>
     </ClippedFormScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  formCard: { ...surfaces.card, gap: spacing.smLg, padding: spacing.lg },
-  reasonInput: { minHeight: 96, textAlignVertical: "top" },
+  card: { ...surfaces.card, gap: spacing.smLg, padding: spacing.mdLg },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+  // E-D05: the message box, 112 high; 2 pt rosa profundo once it holds a message.
+  message: {
+    backgroundColor: colors.card,
+    borderColor: colors.borderStrong,
+    borderRadius: radii.inset,
+    borderWidth: 1,
+    minHeight: 112,
+    padding: spacing.mdLg,
+    textAlignVertical: "top",
+  },
+  messageFilled: { borderColor: colors.primary, borderWidth: 2 },
 });

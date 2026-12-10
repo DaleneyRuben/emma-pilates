@@ -8,8 +8,8 @@ import { firstName } from "../notifications/review-notices";
 export const observeReasonMaxLength = 300;
 
 /**
- * Follow-up 331 S2: the reason the Client reads as written, and what
- * observing does to her Plan and her Bookings.
+ * Follow-up 331 S2, E-D06d «El dinero no llegó»: one line on what it does to
+ * her Plan, and the reason the Client reads as written.
  */
 export function ReviewObserveSheet({
   busy,
@@ -26,31 +26,27 @@ export function ReviewObserveSheet({
 }) {
   const [reason, setReason] = useState("");
   const trimmed = reason.replace(/\s+/g, " ").trim();
-  const name = firstName(clientName) || "La clienta";
+  const name = firstName(clientName) || "la clienta";
   return (
     <ConfirmationSheet
       busy={busy}
       confirmDisabledReason={trimmed === "" ? "Escribe el motivo." : undefined}
-      confirmLabel="Observar pago"
+      confirmLabel="El dinero no llegó"
       confirmTestID="observe-confirm"
       onConfirm={() => onObserve(trimmed)}
       onDismiss={onDismiss}
       testID="observe-sheet"
-      title="Observar pago"
+      title="El dinero no llegó"
       tone="primary"
       visible={visible}
     >
-      {/* Board S2: what observing does comes before the field. */}
-      <Text variant="cuerpo">
-        {`${name} verá el motivo y su plan quedará en pausa hasta que envíe un comprobante nuevo. Sus clases reservadas siguen en pie.`}
-      </Text>
+      <Text variant="cuerpo">{`El plan de ${name} queda en pausa.`}</Text>
       <FormField
-        hint="La clienta lo verá tal cual. Máximo 300 caracteres."
+        hint="Máximo 300 caracteres."
         label="Motivo"
         maxLength={observeReasonMaxLength}
         multiline
         onChangeText={setReason}
-        placeholder="Ej.: El banco no muestra la transferencia."
         style={styles.reason}
         testID="observe-reason"
         value={reason}
