@@ -28,7 +28,9 @@ export type AdministrationErrorCode =
   | 'capacity_below_bookings'
   | 'effective_date_invalid'
   | 'session_schedule_paused'
-  | 'session_schedule_not_paused';
+  | 'session_schedule_not_paused'
+  | 'booking_not_found'
+  | 'arrival_not_open';
 
 const statuses: Record<AdministrationErrorCode, number> = {
   administration_access_denied: 403,
@@ -55,6 +57,8 @@ const statuses: Record<AdministrationErrorCode, number> = {
   effective_date_invalid: 400,
   session_schedule_paused: 409,
   session_schedule_not_paused: 409,
+  booking_not_found: 404,
+  arrival_not_open: 409,
 };
 
 export class AdministrationError extends Error {
