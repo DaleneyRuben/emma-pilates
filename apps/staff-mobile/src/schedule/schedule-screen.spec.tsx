@@ -339,7 +339,7 @@ describe("Horario (v2 HOR boards)", () => {
     expect(screen.getByRole("tab", { name: "Clases" })).toBeSelected();
     await fireEvent.press(screen.getByRole("tab", { name: "Evaluaciones" }));
 
-    expect(await screen.findByTestId("stub-evaluations-day-list")).toBeOnTheScreen();
+    expect(await screen.findByTestId("evaluations-day-list")).toBeOnTheScreen();
     expect(screen.getByRole("tab", { name: "Evaluaciones" })).toBeSelected();
     expect(screen.queryByTestId("schedule-session-session-1")).toBeNull();
     expect(screen.queryByRole("button", { name: "Cancelar una clase" })).toBeNull();
