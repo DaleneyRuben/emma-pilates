@@ -28,6 +28,7 @@ import {
   authenticateBearer,
   type PrincipalResolver,
 } from '../../system-identity/authentication/bearer-principal';
+import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import {
   evaluationCommands,
   idempotencyHeader,
@@ -73,6 +74,13 @@ export class NutritionistEvaluationsController {
   @Get()
   @ApiOperation({ operationId: 'listNutritionistAgenda' })
   @ApiQuery({ name: 'from', required: false, format: 'date' })
+  @ApiQuery({
+    name: 'includeEnded',
+    required: false,
+    type: Boolean,
+    description:
+      'BG-5: also list ended and «Faltó» Evaluations, from `from` or today, so they can be marked',
+  })
   @ApiQuery({ name: 'cursor', required: false })
   @ApiQuery({ name: 'limit', required: false, type: Number })
   @ApiOkResponse({ type: NutritionistAgendaPageDto })
@@ -114,7 +122,10 @@ export class NutritionistEvaluationsController {
 
   @Post(':evaluationId/no-show')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ operationId: 'recordEvaluationNoShow' })
+  @ApiOperation({
+    operationId: 'recordEvaluationNoShow',
+    description: '«Faltó», from the start time on with no time limit',
+  })
   @ApiParam({ name: 'evaluationId', format: 'uuid' })
   @ApiNoContentResponse()
   @Header('Cache-Control', 'no-store')
@@ -122,14 +133,58 @@ export class NutritionistEvaluationsController {
     @Param('evaluationId') evaluationId: string,
     @Headers('authorization') authorization: string | undefined,
   ): Promise<void> {
+    await this.markAttendance(evaluationId, authorization, (id, principal) =>
+      this.commands.recordEvaluationNoShow(id, principal),
+    );
+  }
+
+  @Post(':evaluationId/attended')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    operationId: 'recordEvaluationAttended',
+    description: 'BG-5: «Asistió», from the start time on with no time limit',
+  })
+  @ApiParam({ name: 'evaluationId', format: 'uuid' })
+  @ApiNoContentResponse()
+  @Header('Cache-Control', 'no-store')
+  async attended(
+    @Param('evaluationId') evaluationId: string,
+    @Headers('authorization') authorization: string | undefined,
+  ): Promise<void> {
+    await this.markAttendance(evaluationId, authorization, (id, principal) =>
+      this.commands.recordEvaluationAttended(id, principal),
+    );
+  }
+
+  @Delete(':evaluationId/attendance')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    operationId: 'clearEvaluationAttendance',
+    description: 'BG-5: back to unmarked, from either «Asistió» or «Faltó»',
+  })
+  @ApiParam({ name: 'evaluationId', format: 'uuid' })
+  @ApiNoContentResponse()
+  @Header('Cache-Control', 'no-store')
+  async clearAttendance(
+    @Param('evaluationId') evaluationId: string,
+    @Headers('authorization') authorization: string | undefined,
+  ): Promise<void> {
+    await this.markAttendance(evaluationId, authorization, (id, principal) =>
+      this.commands.clearEvaluationAttendance(id, principal),
+    );
+  }
+
+  private async markAttendance(
+    evaluationId: string,
+    authorization: string | undefined,
+    mark: (id: string, principal: AuthenticatedPrincipal) => Promise<void>,
+  ): Promise<void> {
     const id = requireId(evaluationId, 'Invalid Evaluation identifier');
     const principal = await authenticateBearer(
       this.principalResolver,
       authorization,
     );
-    await runEvaluationCommand(() =>
-      this.commands.recordEvaluationNoShow(id, principal),
-    );
+    await runEvaluationCommand(() => mark(id, principal));
   }
 }
 

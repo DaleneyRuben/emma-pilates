@@ -350,18 +350,25 @@ export const parseClientEvaluationQuery = (
 
 const agendaQuerySchema = z.strictObject({
   from: calendarDate.optional(),
+  includeEnded: z.enum(['true', 'false']).optional(),
   cursor: z.string().min(1).max(200).optional(),
   limit: pageLimit.optional(),
 });
 
 export const parseAgendaQuery = (
   value: unknown,
-): { from?: Date; cursor?: string; limit?: number } | null => {
+): {
+  from?: Date;
+  includeEnded?: boolean;
+  cursor?: string;
+  limit?: number;
+} | null => {
   const result = agendaQuerySchema.safeParse(value);
   if (!result.success) return null;
-  const { from, ...rest } = result.data;
+  const { from, includeEnded, ...rest } = result.data;
   return {
     ...(from === undefined ? {} : { from: toCivilDate(from) }),
+    ...(includeEnded === 'true' ? { includeEnded: true } : {}),
     ...rest,
   };
 };

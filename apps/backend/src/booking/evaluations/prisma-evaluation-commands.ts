@@ -32,7 +32,6 @@ import {
   EvaluationRuleError,
   type EvaluationRuleCode,
 } from './evaluation-errors';
-import { readEvaluationKinds } from './evaluation-kinds';
 import { releaseSlot } from './evaluation-slot-release';
 import {
   isConfirmedPaidEvaluation,
@@ -73,10 +72,22 @@ import {
 } from './evaluation-rules';
 import { materializationHorizon } from '../materialization-horizon';
 import { readCancellationWindowMinutes } from '../studio-settings/prisma-studio-settings';
+
 import {
-  clientContactSelect,
-  clientNamePhotoAndPhone,
-} from '../client/client-photo-of';
+  decodeCursor,
+  InvalidEvaluationCursorError,
+  pageOf,
+  pageSize,
+  requireNutritionist,
+  type Page,
+} from './evaluation-page';
+import { createPrismaEvaluationAttendance } from './prisma-evaluation-attendance';
+import {
+  listNutritionistAgenda as listAgenda,
+  type NutritionistAgendaQuery,
+} from './prisma-nutritionist-agenda';
+
+export { InvalidEvaluationCursorError, type Page };
 
 type Transaction = Prisma.TransactionClient;
 type Database = PrismaClient | Transaction;
@@ -166,24 +177,6 @@ export type ClientEvaluationView = {
   slotReleased: boolean;
 };
 
-export type NutritionistAgendaEntry = {
-  evaluationId: string;
-} & ReturnType<typeof clientNamePhotoAndPhone> & {
-    startsAt: Date;
-    endsAt: Date;
-    durationMinutes: number;
-    branchId: string;
-    branchName: string;
-    kind: 'first' | 'follow_up';
-    paymentConfirmed: boolean;
-  };
-
-export type Page<Item> = {
-  items: Item[];
-  hasMore: boolean;
-  nextCursor: string | null;
-};
-
 export type EvaluationCommandsDependencies = {
   now: () => Date;
   recordNotification?: NotificationRecorder;
@@ -193,8 +186,6 @@ const serializable = { isolationLevel: 'Serializable' } as const;
 const hourMilliseconds = 60 * 60 * 1_000;
 // ADR-0060 replay window for lost responses, as for PAY-001.
 const idempotencyRetentionMilliseconds = 48 * hourMilliseconds;
-const defaultPageSize = 20;
-const maxPageSize = 50;
 
 const rule = (code: EvaluationRuleCode, message: string) =>
   new EvaluationRuleError(code, message);
@@ -225,42 +216,11 @@ const databaseCause = (error: unknown): string =>
     }
   )?.meta?.driverAdapterError?.cause?.originalMessage ?? '';
 
-const encodeCursor = (cursor: { startsAt: Date; id: string }): string =>
-  Buffer.from(`${cursor.startsAt.toISOString()}|${cursor.id}`).toString(
-    'base64url',
-  );
-
-export class InvalidEvaluationCursorError extends Error {}
-
-const decodeCursor = (value: string): { startsAt: Date; id: string } => {
-  const [startsAt, id] = Buffer.from(value, 'base64url')
-    .toString('utf8')
-    .split('|');
-  const instant = new Date(startsAt ?? '');
-  if (Number.isNaN(instant.getTime()) || !/^[0-9a-f-]{36}$/i.test(id ?? '')) {
-    throw new InvalidEvaluationCursorError('Invalid Evaluation cursor');
-  }
-  return { startsAt: instant, id };
-};
-
-const pageSize = (limit: number | undefined): number =>
-  Math.min(Math.max(limit ?? defaultPageSize, 1), maxPageSize);
-
 const requireClient = (principal: AuthenticatedPrincipal): string => {
   if (principal.identity.kind !== 'client') {
     throw new BookingAccessDeniedError();
   }
   return principal.identity.clientId;
-};
-
-const requireNutritionist = (principal: AuthenticatedPrincipal): string => {
-  if (
-    principal.identity.kind !== 'staff' ||
-    principal.identity.role !== 'nutritionist'
-  ) {
-    throw new BookingAccessDeniedError();
-  }
-  return principal.identity.staffMemberId;
 };
 
 const blockSelect = {
@@ -418,6 +378,8 @@ export const createPrismaEvaluationCommands = (
 ) => {
   const recordNotification =
     dependencies.recordNotification ?? defaultNotificationRecorder;
+
+  const attendance = createPrismaEvaluationAttendance(prisma, dependencies.now);
 
   const transact = <Result>(
     work: (transaction: Transaction) => Promise<Result>,
@@ -1408,70 +1370,6 @@ export const createPrismaEvaluationCommands = (
   const releaseExpiredEvaluationHolds = async (): Promise<number> =>
     transact((transaction) => releaseHolds(transaction, dependencies.now()));
 
-  const recordEvaluationNoShow = async (
-    evaluationId: string,
-    principal: AuthenticatedPrincipal,
-  ): Promise<void> => {
-    const identity = principal.identity;
-    if (
-      identity.kind !== 'staff' ||
-      (identity.role !== 'nutritionist' && identity.role !== 'administrator')
-    ) {
-      throw new BookingAccessDeniedError();
-    }
-    const now = dependencies.now();
-    await transact(async (transaction) => {
-      const evaluation = await transaction.evaluation.findUnique({
-        where: { id: evaluationId },
-        select: {
-          id: true,
-          state: true,
-          slotReleasedAt: true,
-          slot: {
-            select: { startsAt: true, nutritionistStaffMemberId: true },
-          },
-        },
-      });
-      if (evaluation === null) {
-        throw rule('evaluation_not_found', 'Evaluation not found');
-      }
-      // A released Evaluation waits for another slot; it had no time to miss.
-      if (evaluation.slotReleasedAt !== null) {
-        throw rule('evaluation_not_booked', 'The Evaluation has no slot');
-      }
-      if (
-        identity.role === 'nutritionist' &&
-        evaluation.slot.nutritionistStaffMemberId !== identity.staffMemberId
-      ) {
-        throw new BookingAccessDeniedError();
-      }
-      if (evaluation.state === EvaluationState.NO_SHOW) return;
-      if (now < evaluation.slot.startsAt) {
-        throw rule('evaluation_started', 'The Evaluation has not started');
-      }
-      await transaction.evaluation.update({
-        where: { id: evaluation.id },
-        data: { state: EvaluationState.NO_SHOW },
-      });
-    });
-  };
-
-  const pageOf = <Item>(
-    rows: Item[],
-    limit: number,
-    cursorOf: (item: Item) => { startsAt: Date; id: string },
-  ): Page<Item> => {
-    const items = rows.slice(0, limit);
-    const hasMore = rows.length > limit;
-    const last = items.at(-1);
-    return {
-      items,
-      hasMore,
-      nextCursor:
-        hasMore && last !== undefined ? encodeCursor(cursorOf(last)) : null,
-    };
-  };
-
   const listClientEvaluations = async (
     query: { scope: 'upcoming' | 'past'; cursor?: string; limit?: number },
     principal: AuthenticatedPrincipal,
@@ -1713,69 +1611,10 @@ export const createPrismaEvaluationCommands = (
     });
   };
 
-  const listNutritionistAgenda = async (
-    query: { from?: Date; cursor?: string; limit?: number },
+  const listNutritionistAgenda = (
+    query: NutritionistAgendaQuery,
     principal: AuthenticatedPrincipal,
-  ): Promise<Page<NutritionistAgendaEntry>> => {
-    const staffMemberId = requireNutritionist(principal);
-    const now = dependencies.now();
-    const limit = pageSize(query.limit);
-    const after =
-      query.cursor === undefined ? null : decodeCursor(query.cursor);
-
-    const rows = await prisma.evaluation.findMany({
-      where: {
-        ...occupyingEvaluation,
-        slot: {
-          nutritionistStaffMemberId: staffMemberId,
-          endsAt: { gt: now },
-          ...(query.from === undefined
-            ? {}
-            : { startsAt: { gte: boliviaInstant(query.from, 0) } }),
-        },
-        ...(after === null
-          ? {}
-          : {
-              OR: [
-                { slot: { startsAt: { gt: after.startsAt } } },
-                { slot: { startsAt: after.startsAt }, id: { gt: after.id } },
-              ],
-            }),
-      },
-      orderBy: [{ slot: { startsAt: 'asc' } }, { id: 'asc' }],
-      take: limit + 1,
-      select: {
-        id: true,
-        clientId: true,
-        client: clientContactSelect,
-        slot: { select: slotSelect },
-        payment: { select: { state: true } },
-      },
-    });
-
-    const kindOf = await readEvaluationKinds(
-      prisma,
-      rows.map((row) => row.clientId),
-    );
-
-    return pageOf(
-      rows.map((row) => ({
-        evaluationId: row.id,
-        ...clientNamePhotoAndPhone(row.client),
-        startsAt: row.slot.startsAt,
-        endsAt: row.slot.endsAt,
-        durationMinutes: evaluationSlotMinutes,
-        branchId: row.slot.branchId,
-        branchName: row.slot.branch.name,
-        kind: kindOf(row.clientId, row.slot.startsAt),
-        // Staff usability 2.1: staff never see paid or unpaid, and the
-        // Nutritionist no longer cancels. Kept false for 1.5.0 builds.
-        paymentConfirmed: false,
-      })),
-      limit,
-      (item) => ({ startsAt: item.startsAt, id: item.evaluationId }),
-    );
-  };
+  ) => listAgenda(prisma, dependencies.now(), query, principal);
 
   // Reminder sweep (ADR-0058, D18): each due reminder and its marker are
   // recorded in one transaction; markers make reruns no-ops.
@@ -1910,7 +1749,7 @@ export const createPrismaEvaluationCommands = (
     bookPaidEvaluation,
     attachEvaluationReceipt,
     releaseExpiredEvaluationHolds,
-    recordEvaluationNoShow,
+    ...attendance,
     listClientEvaluations,
     cancelClientEvaluation,
     rescheduleClientEvaluation,
