@@ -55,22 +55,22 @@ describe('salaried pay', () => {
     expect(
       nutritionistPay(5_000, [
         {
-          day: day('2026-11-03'),
+          day: day('2026-12-03'),
           clientName: 'Carla Rivas',
           attendance: 'attended',
         },
-        { day: day('2026-11-06'), clientName: 'Rosa Gil', attendance: null },
+        { day: day('2026-12-04'), clientName: 'Rosa Gil', attendance: null },
       ]),
     ).toEqual({
       lines: [
         {
           kind: 'evaluation',
-          detail: 'mar 3 nov · Carla Rivas',
+          detail: 'jue 3 dic · Carla Rivas',
           amountCentavos: 5_000,
         },
         {
           kind: 'attendance_pending',
-          detail: 'vie 6 nov · Rosa Gil · Sin marcar',
+          detail: 'vie 4 dic · Rosa Gil · Sin marcar',
           amountCentavos: 0,
         },
       ],
