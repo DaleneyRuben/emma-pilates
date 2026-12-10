@@ -302,7 +302,7 @@ describe("Staff Perfil photo", () => {
           "DELETE /api/v1/staff-members/current/photo": () =>
             new Promise<Response>((resolve) => {
               finish = () => resolve(new Response(null, { status: 204 }));
-            }),
+            }) as unknown as Response,
         }),
       ),
       "trainer",

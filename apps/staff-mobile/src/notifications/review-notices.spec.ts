@@ -119,9 +119,7 @@ describe("the Administrator's review and feedback notices", () => {
   it("shows the freeze range across months without weekdays", () => {
     const pending = freeze("pending");
     const review = { ...pending.review!, startsOn: "2026-11-30", endsOn: "2026-12-05" };
-    expect(reviewLine({ ...pending, review }, now).detail).toBe(
-      "Congelamiento · 30 nov al 5 dic",
-    );
+    expect(reviewLine({ ...pending, review }, now).detail).toBe("Congelamiento · 30 nov al 5 dic");
   });
 
   // E-F07: the three round 2 reviews sit on top of «Por revisar». Their

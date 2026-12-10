@@ -182,11 +182,7 @@ describe("Mi QR de cobro", () => {
     // E42: opened from Perfil, the back control says so.
     expect(screen.getByRole("button", { name: "Volver a Perfil" })).toBeOnTheScreen();
     // E44: the quoted reason gets its period before «Sube…».
-    expect(
-      screen.getByText(
-        "Administración avisó: «No se puede leer.»",
-      ),
-    ).toBeOnTheScreen();
+    expect(screen.getByText("Administración avisó: «No se puede leer.»")).toBeOnTheScreen();
     expect(screen.queryByText("Administración no lo está usando")).toBeNull();
     expect(screen.queryByText(/Sube uno nuevo/)).toBeNull();
     expect(screen.getByRole("button", { name: "Subir un QR nuevo" })).toBeOnTheScreen();
@@ -247,9 +243,7 @@ describe("Mi QR de cobro", () => {
     const screen = await openProfile(fetcher);
 
     await fireEvent.press(await screen.findByRole("button", { name: "Tu QR de cobro, Sin subir" }));
-    expect(
-      await screen.findByText("Elige la imagen del QR de tu banco."),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText("Elige la imagen del QR de tu banco.")).toBeOnTheScreen();
     // E-M10: the dashed box draws the kit's QR grid at 40, stroke 1.7.
     const box = within(screen.getByTestId("payout-qr-empty"));
     const qrGlyph = box.getByTestId("glyph-qr", { includeHiddenElements: true });
