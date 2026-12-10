@@ -13,9 +13,7 @@ export function UnconfirmedEmailCard({ email, onResend }: { email: string; onRes
   return (
     <View accessibilityRole="alert" style={styles.card} testID="login-unconfirmed-email">
       <Text variant="titulo-fila">Todavía no confirmaste tu correo</Text>
-      <Text variant="cuerpo">
-        {`Te enviamos un enlace a ${email}.`}
-      </Text>
+      <Text variant="cuerpo">{`Te enviamos un enlace a ${email}.`}</Text>
       <OutlinedButton label="Reenviar correo" onPress={onResend} size="compact" />
     </View>
   );

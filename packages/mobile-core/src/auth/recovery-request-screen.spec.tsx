@@ -39,9 +39,7 @@ describe("Recuperar contraseña (20, S18)", () => {
     expect(api.requestPasswordRecovery).toHaveBeenCalledWith("ana.paz@example.com");
     expect(screen.getByText("Revisa tu correo")).toBeOnTheScreen();
     expect(
-      screen.getByText(
-        "Si hay una cuenta con ana.paz@example.com, te enviamos un enlace.",
-      ),
+      screen.getByText("Si hay una cuenta con ana.paz@example.com, te enviamos un enlace."),
     ).toBeOnTheScreen();
     expect(screen.getByText("Vence en 30 minutos. Si no llega, revisa spam.")).toBeOnTheScreen();
     // C20b, E-A05: the way back is the header's alone.

@@ -101,24 +101,21 @@ describe("StaffNavigation", () => {
     ["trainer", "Ir a mi agenda"],
     ["assistant", "Ir a Hoy"],
     ["administrator", "Ir a Inicio"],
-  ] as const)(
-    "confirms a new email from its link (role %s)",
-    async (role, done) => {
-      const authenticationApi = createAuthenticationApiMock();
-      authenticationApi.completeEmailChange.mockResolvedValue({ status: "changed" });
-      const screen = await render(
-        <StaffNavigation
-          {...defaultProps}
-          authenticationApi={authenticationApi}
-          authenticationIntent={{ token: "change-secret", type: "confirm-email-change" }}
-          role={role}
-        />,
-      );
+  ] as const)("confirms a new email from its link (role %s)", async (role, done) => {
+    const authenticationApi = createAuthenticationApiMock();
+    authenticationApi.completeEmailChange.mockResolvedValue({ status: "changed" });
+    const screen = await render(
+      <StaffNavigation
+        {...defaultProps}
+        authenticationApi={authenticationApi}
+        authenticationIntent={{ token: "change-secret", type: "confirm-email-change" }}
+        role={role}
+      />,
+    );
 
-      expect(await screen.findByText("Correo confirmado")).toBeOnTheScreen();
-      expect(authenticationApi.completeEmailChange).toHaveBeenCalledWith("change-secret");
-      await fireEvent.press(screen.getByRole("button", { name: done }));
-      expect(screen.queryByText("Correo confirmado")).not.toBeOnTheScreen();
-    },
-  );
+    expect(await screen.findByText("Correo confirmado")).toBeOnTheScreen();
+    expect(authenticationApi.completeEmailChange).toHaveBeenCalledWith("change-secret");
+    await fireEvent.press(screen.getByRole("button", { name: done }));
+    expect(screen.queryByText("Correo confirmado")).not.toBeOnTheScreen();
+  });
 });

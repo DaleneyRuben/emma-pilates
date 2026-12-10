@@ -118,7 +118,8 @@ export function EmailChangeLinkScreen({
     };
   }, [api, token]);
 
-  const shown: Shown = outcome === null ? confirming : (audience === "staff" ? staffCopy : copy)[outcome];
+  const shown: Shown =
+    outcome === null ? confirming : (audience === "staff" ? staffCopy : copy)[outcome];
 
   const staff = audience === "staff";
   // C26 and E-A10: the outcome on the band (client) or in the card (staff).

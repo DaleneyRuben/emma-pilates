@@ -63,19 +63,22 @@ describe("EmailChangeLinkScreen", () => {
   });
 
   // C26d, E-A10c: the title says it; no line repeats it.
-  it.each(["client", "staff"] as const)("draws no body for an invalid link (%s)", async (audience) => {
-    const screen = await render(
-      <EmailChangeLinkScreen
-        api={{ completeEmailChange: jest.fn().mockResolvedValue({ status: "invalid" }) }}
-        audience={audience}
-        onDone={jest.fn()}
-        token="change-secret"
-      />,
-    );
+  it.each(["client", "staff"] as const)(
+    "draws no body for an invalid link (%s)",
+    async (audience) => {
+      const screen = await render(
+        <EmailChangeLinkScreen
+          api={{ completeEmailChange: jest.fn().mockResolvedValue({ status: "invalid" }) }}
+          audience={audience}
+          onDone={jest.fn()}
+          token="change-secret"
+        />,
+      );
 
-    expect(await screen.findByText("Enlace no válido")).toBeOnTheScreen();
-    expect(screen.queryByText("Este enlace no es válido.")).toBeNull();
-  });
+      expect(await screen.findByText("Enlace no válido")).toBeOnTheScreen();
+      expect(screen.queryByText("Este enlace no es válido.")).toBeNull();
+    },
+  );
 
   // OQ-9 (a): the button names where it goes, the person's own home.
   it("labels the button with the caller's destination", async () => {
