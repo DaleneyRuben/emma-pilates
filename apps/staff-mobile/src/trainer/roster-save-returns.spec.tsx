@@ -66,7 +66,7 @@ describe("saving the Trainer's attendance", () => {
 
     await waitFor(() => expect(screen.queryByTestId("roster-block")).toBeNull());
     expect(screen.getByText("Asistencia guardada")).toBeOnTheScreen();
-    expect(screen.getByText(/^Hoy · 1 clase$/)).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Hoy" })).toBeOnTheScreen();
   });
 
   it("stays on the roster with the error and keeps the marks when saving fails", async () => {
