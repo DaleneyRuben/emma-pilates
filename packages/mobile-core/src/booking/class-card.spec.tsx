@@ -40,6 +40,16 @@ describe("NextClassHero", () => {
     await fireEvent.press(screen.getByRole("button"));
     expect(onPress).toHaveBeenCalled();
   });
+
+  // E-I05: «Quién viene»'s hero has no eyebrow, and no empty line takes its place.
+  it("leaves the eyebrow line out when there is none", async () => {
+    const screen = await render(
+      <NextClassHero detail="vie 27 nov · Achumani" title="08:00 · Mat Pilates" />,
+    );
+
+    expect(screen.queryAllByText("")).toHaveLength(0);
+    expect(screen.queryByTestId("next-class-hero-top")).toBeNull();
+  });
 });
 
 // «Propuestas actualizadas» (owner 2026-11-19): under the hero, who is coming
