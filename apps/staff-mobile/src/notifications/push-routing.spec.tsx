@@ -78,6 +78,23 @@ describe("Staff push notifications (NOT-002)", () => {
     await waitFor(() => expect(screen.getByText("Revisar pago")).toBeOnTheScreen());
   });
 
+  // E-D43: «Venta con error» names the sale; it opens the report, not Confirmar pago.
+  it("opens the sale mistake from a tapped push", async () => {
+    const { device, screen } = await renderAdministrator();
+
+    await act(async () =>
+      device.tap({
+        notificationId,
+        type: "sale_mistake_reported",
+        destinationType: "payment",
+        destinationId: paymentId,
+      }),
+    );
+
+    await waitFor(() => expect(screen.getByTestId("stub-sale-mistake")).toBeOnTheScreen());
+    expect(screen.queryByText("Revisar pago")).toBeNull();
+  });
+
   // ADR-0067: Staff see the explanation when their role's home first loads.
   it("offers notifications once the role's home loads", async () => {
     const { screen } = await renderAdministrator(createMemoryPushPlatform("undetermined"));

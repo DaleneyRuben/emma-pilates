@@ -4,6 +4,7 @@ import { clearMobileQueryCache } from "@pilates/mobile-core";
 import App from "../App";
 import { allRows, staffPay, staffPayPath } from "./administrator/salaries/salaries-test-support";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "./test-support";
+import { notice as roundTwoNotice, noticePage } from "./test-support/usability-fixtures";
 
 jest.setTimeout(30_000);
 
@@ -157,5 +158,24 @@ describe("Staff notification destinations", () => {
     expect(
       screen.queryByText("Nuevo pago en efectivo confirmado para Lucía Fernández."),
     ).toBeNull();
+  });
+
+  // E-D43: the inbox tells «Venta con error» from a payment to confirm by its type.
+  it("opens the sale mistake, not Confirmar pago, from an Administrator's notice", async () => {
+    const paymentId = "22222222-2222-4222-8222-222222222222";
+    const mistake = roundTwoNotice("sale_mistake_reported", { destinationId: paymentId });
+    const fetcher = routeFetcher({
+      "/api/v1/staff-members/current": () => jsonResponse(profile("administrator")),
+      "/api/v1/notifications/unread-count": () => jsonResponse({ unread: 1 }),
+      "/api/v1/notifications": () => jsonResponse(noticePage([mistake])),
+      "/api/v1/administrator/payments/pending": () => jsonResponse([]),
+    });
+    const screen = await render(<App runtime={createStaffRuntime(fetcher, "administrator")} />);
+    await fireEvent.press(await screen.findByTestId("tab-profile", {}, { timeout: 10_000 }));
+    await fireEvent.press(await screen.findByRole("button", { name: /Notificaciones/ }));
+    await fireEvent.press(await screen.findByText(mistake.message));
+
+    await waitFor(() => expect(screen.getByTestId("stub-sale-mistake")).toBeOnTheScreen());
+    expect(screen.getByTestId("stub-sale-mistake-params")).toHaveTextContent(paymentId);
   });
 });

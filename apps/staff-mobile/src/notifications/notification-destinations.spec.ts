@@ -15,10 +15,11 @@ describe("staffNotificationDestination", () => {
     ]);
   });
 
-  it("opens the submitted payment for the Administrator", () => {
+  // Decision 5.1 (E-D39): a payment's notice opens Confirmar pago in its queue.
+  it("opens the submitted payment for the Administrator, in the queue", () => {
     expect(staffNotificationDestination("administrator", "payment", paymentId)).toEqual([
       "PaymentsTab",
-      { screen: "ReviewPayment", params: { paymentId } },
+      { screen: "ReviewPayment", params: { paymentId, queue: true }, initial: false },
     ]);
   });
 
@@ -64,6 +65,10 @@ describe("staffNotificationDestination", () => {
     ["trainer", "nutritionist_agenda"],
     ["trainer", "client"],
     ["administrator", "trainer_schedule"],
+    ["trainer", "attendance_review"],
+    ["coordinator", "attendance_review"],
+    ["trainer", "day_off"],
+    ["assistant", "day_off"],
     ["trainer", null],
   ] as const)("opens nothing for a %s notice about %s", (role, destinationType) => {
     expect(staffNotificationDestination(role, destinationType, paymentId)).toBeNull();
@@ -119,5 +124,78 @@ describe("staffNotificationDestination", () => {
       { screen: "MyPay", initial: false },
     ]);
     expect(staffNotificationDestination("administrator", "own_pay", "salary-1")).toBeNull();
+  });
+
+  // Redesign round 2 (P0C item 3): the notices the staff usability backend sends.
+  describe("round two notices", () => {
+    const sessionId = "44444444-4444-4444-8444-444444444444";
+    const dayOffId = "55555555-5555-4555-8555-555555555555";
+
+    // Staff usability 1.1: «Falta tomar asistencia» carries its class.
+    it("opens the class's attendance from the Trainer's reminder", () => {
+      expect(
+        staffNotificationDestination(
+          "trainer",
+          "trainer_schedule",
+          sessionId,
+          "attendance_reminder",
+        ),
+      ).toEqual(["AgendaTab", { screen: "Roster", params: { sessionId }, initial: false }]);
+    });
+
+    it("keeps opening Mi agenda for a Trainer notice that names no class", () => {
+      expect(
+        staffNotificationDestination("trainer", "trainer_schedule", null, "session_assigned"),
+      ).toEqual(["AgendaTab", { screen: "Agenda" }]);
+    });
+
+    it("opens the attendance to review for the Administrator (E-D41a)", () => {
+      expect(staffNotificationDestination("administrator", "attendance_review", sessionId)).toEqual(
+        ["PaymentsTab", { screen: "AttendanceReview", params: { sessionId }, initial: false }],
+      );
+      expect(staffNotificationDestination("administrator", "attendance_review", null)).toEqual([
+        "PaymentsTab",
+        { screen: "AttendanceReviews", initial: false },
+      ]);
+    });
+
+    it.each([
+      ["administrator", "PaymentsTab"],
+      ["coordinator", "HomeTab"],
+    ] as const)("opens the days-off request for the %s (E-D44)", (role, tabName) => {
+      expect(staffNotificationDestination(role, "day_off", dayOffId, "day_off_requested")).toEqual([
+        tabName,
+        { screen: "DaysOffRequest", params: { dayOffId }, initial: false },
+      ]);
+    });
+
+    it.each(["day_off_approved", "day_off_rejected"])(
+      "opens Disponibilidad for the Nutritionist's %s",
+      (type) => {
+        expect(staffNotificationDestination("nutritionist", "day_off", dayOffId, type)).toEqual([
+          "AvailabilityTab",
+          { screen: "Availability" },
+        ]);
+      },
+    );
+
+    it("opens the reported sale, not Confirmar pago, for «Venta con error» (E-D43)", () => {
+      expect(
+        staffNotificationDestination(
+          "administrator",
+          "payment",
+          paymentId,
+          "sale_mistake_reported",
+        ),
+      ).toEqual(["PaymentsTab", { screen: "SaleMistake", params: { paymentId }, initial: false }]);
+    });
+
+    // E-K06: her faults open from Inicio now.
+    it("opens a Branch's faults over the Coordinator's Inicio", () => {
+      expect(staffNotificationDestination("coordinator", "equipment_issues", dayOffId)).toEqual([
+        "HomeTab",
+        { screen: "EquipmentFaults", params: { branchId: dayOffId }, initial: false },
+      ]);
+    });
   });
 });
