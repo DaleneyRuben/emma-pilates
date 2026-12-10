@@ -197,7 +197,7 @@ describe("MobileIdentityProvider biometrics", () => {
     expect(screen.getByText(/^biometric-locked/)).toBeOnTheScreen();
     expect(
       screen.getByText(
-        "no-auto-prompt | No pudimos entrar. Revisa tu conexión e intenta de nuevo.",
+        "no-auto-prompt | No pudimos entrar. Revisa tu conexión.",
       ),
     ).toBeOnTheScreen();
   });
@@ -272,7 +272,7 @@ describe("MobileIdentityProvider biometrics", () => {
 
     expect(
       screen.getByText(
-        "no-auto-prompt | No pudimos entrar. Revisa tu conexión e intenta de nuevo.",
+        "no-auto-prompt | No pudimos entrar. Revisa tu conexión.",
       ),
     ).toBeOnTheScreen();
   });

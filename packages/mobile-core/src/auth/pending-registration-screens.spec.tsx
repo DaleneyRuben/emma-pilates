@@ -54,9 +54,7 @@ describe("Revisa tu correo (01)", () => {
     expect(screen.getByText("Revisa tu correo")).toBeOnTheScreen();
     expect(screen.getByText("Te enviamos un enlace a")).toBeOnTheScreen();
     expect(screen.getByText("lucia.mendosa@example.com")).toBeOnTheScreen();
-    expect(
-      screen.getByText("Ábrelo para activar tu cuenta y después inicia sesión."),
-    ).toBeOnTheScreen();
+    expect(screen.getByText("Ábrelo para activar tu cuenta.")).toBeOnTheScreen();
     expect(screen.queryByText(/7 días/)).toBeNull();
     expect(screen.queryByText(/Si el registro puede continuar/)).toBeNull();
 
@@ -166,12 +164,9 @@ describe("Revisa tu correo (01)", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Reenviar correo" }));
 
-    expect(
-      screen.getByRole("alert", {
-        name: "Ya te enviamos uno hace poco. El enlace que tienes sigue sirviendo.",
-      }),
-    ).toBeOnTheScreen();
-    expect(screen.getByText("Podrás reenviarlo en 0:45.")).toBeOnTheScreen();
+    // C01c5: one sentence; the countdown lives on the resend button alone.
+    expect(screen.getByText("El enlace que te enviamos sigue sirviendo.")).toBeOnTheScreen();
+    expect(screen.queryByText(/Podrás reenviarlo/)).toBeNull();
     expect(screen.getByRole("button", { name: "Reenviar en 0:45" })).toBeDisabled();
     // Audit CA-02 (C01c5): the wait aviso stands after the result card, before the buttons.
     expect(within(screen.getByTestId("auth-actions")).getByTestId("wait-notice")).toBeOnTheScreen();
@@ -215,10 +210,11 @@ describe("Revisa tu correo (01)", () => {
     await fireEvent.press(screen.getByRole("button", { name: "¿Correo equivocado? Ver opciones" }));
     await fireEvent.press(screen.getByRole("button", { name: "Cambiar correo" }));
 
-    expect(
-      screen.getByText("Escribe el correo correcto y te enviamos un enlace nuevo."),
-    ).toBeOnTheScreen();
-    // C01m, 01Tm: the way back names «Revisa tu correo».
+    // C01m, 01Tm: no intro and no body «Volver» or «Ir atrás»; the header
+    // names «Revisa tu correo».
+    expect(screen.queryByText(/Escribe el correo correcto/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Volver" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Ir atrás" })).toBeNull();
     expect(screen.getByRole("button", { name: "Volver a Revisa tu correo" })).toBeOnTheScreen();
     await fireEvent.changeText(
       screen.getByLabelText("Correo electrónico"),
@@ -254,10 +250,11 @@ describe("Revisa tu correo (01)", () => {
 
     expect(screen.getByText("El registro venció")).toBeOnTheScreen();
     expect(
-      screen.getByText(
-        "Pasaron 7 días sin verificar el correo, así que eliminamos el registro pendiente. Puedes registrarte de nuevo.",
-      ),
+      screen.getByText("Pasaron 7 días sin verificar tu correo y borramos el registro."),
     ).toBeOnTheScreen();
+    // C01v: the other way out says where it goes.
+    expect(screen.getByRole("button", { name: "Ir a iniciar sesión" })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Volver a iniciar sesión" })).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Registrarme de nuevo" }));
     expect(onRegisterAgain).toHaveBeenCalled();
   });
