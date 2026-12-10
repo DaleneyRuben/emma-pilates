@@ -44,7 +44,9 @@ describe("the class detail on a Plan bought over an unused Guest Pass", () => {
         }),
     });
 
-    expect(screen.getByText("Usarás 1 de tus 36 clases.")).toBeOnTheScreen();
+    // C04 (round 2): no count line, and not the guest line either.
+    expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeEnabled();
+    expect(screen.queryByText(/^Usarás/)).toBeNull();
     expect(screen.queryByText("Es tu clase gratis de invitada")).toBeNull();
   });
 });

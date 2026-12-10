@@ -78,10 +78,8 @@ describe("Client booking rejection messages", () => {
 
   it.each([
     ["session_already_started", "La clase ya empezó: ya no se puede cancelar."],
-    [
-      "booking_before_start_date",
-      "Tu plan todavía no empieza: podrás reservar desde su fecha de inicio.",
-    ],
+    // C04k3: the short refusal.
+    ["booking_before_start_date", "Tu plan todavía no empieza."],
   ])("names a refused cancellation by %s", async (code, message) => {
     const screen = await openMyBookings({
       "/api/v1/clients/current": () => jsonResponse(profile),
@@ -136,10 +134,8 @@ describe("Client booking rejection messages", () => {
     ["reschedule_outside_window", "Solo puedes reprogramar dentro de la ventana de cancelación."],
     ["reschedule_target_ineligible", "Esa clase no está disponible para reprogramar."],
     ["session_full", "La clase ya no tiene lugares."],
-    [
-      "booking_before_start_date",
-      "Tu plan todavía no empieza: podrás reservar desde su fecha de inicio.",
-    ],
+    // C04k3: the short refusal.
+    ["booking_before_start_date", "Tu plan todavía no empieza."],
     ["booking_during_freeze", "Tu plan está congelado en esa fecha."],
     ["booking_window_exceeded", "Esa clase todavía no abre para reservar."],
   ])("names a refused reschedule by %s", async (code, message) => {
@@ -193,6 +189,15 @@ describe("Client booking rejection messages", () => {
     expect(
       screen.queryByText("No pudimos reprogramar la reserva. Inténtalo de nuevo."),
     ).not.toBeOnTheScreen();
+  });
+});
+
+// C04b3: a place freed up before she joined the waitlist.
+describe("session_has_capacity", () => {
+  it("says she can book now", () => {
+    expect(bookingRejectionMessage("session_has_capacity")).toBe(
+      "Se liberó un lugar: ya puedes reservar.",
+    );
   });
 });
 

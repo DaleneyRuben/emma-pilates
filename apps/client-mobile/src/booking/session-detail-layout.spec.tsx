@@ -102,20 +102,22 @@ describe("Client Session detail layout", () => {
     expect(factValue(screen, "places").getByText(label)).toBeOnTheScreen();
   });
 
-  it("books with «Reservar esta clase» and says how many classes she has", async () => {
+  // Redesign round 2 (C04, 03Tr): no «Usarás 1 de tus N clases.» under the button.
+  it("books with «Reservar esta clase» and no line about her classes", async () => {
     const { screen } = await openDetail({}, 25);
 
     expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeEnabled();
     // Audit (rule 1): opened from Reservar, the back control names it.
     expect(screen.getByRole("button", { name: "Volver a Reservar" })).toBeOnTheScreen();
-    expect(screen.getByText("Usarás 1 de tus 25 clases.")).toBeOnTheScreen();
+    expect(screen.queryByText(/^Usarás/)).toBeNull();
     const footer = within(screen.getByTestId("session-footer"));
     // Redesign C04 (rule 27): the action ends the content, inside the scroll, not a white panel.
     expect(screen.getByTestId("session-footer")).not.toHaveStyle({ backgroundColor: "#FFFBFB" });
-    expect(footer.getByText("Usarás 1 de tus 25 clases.")).toBeOnTheScreen();
+    expect(footer.getByRole("button", { name: "Reservar esta clase" })).toBeOnTheScreen();
   });
 
-  it("counts her live extra classes with the Plan's", async () => {
+  // OQ-5 (a): «Usarás tu última clase.» only when nothing else is left, extras included.
+  it("counts her live extra classes before calling it her last", async () => {
     const { screen } = await openDetail({
       "/api/v1/clients/current/subscription": () => {
         const view = subscription(4);
@@ -123,7 +125,8 @@ describe("Client Session detail layout", () => {
       },
     });
 
-    expect(screen.getByText("Usarás 1 de tus 6 clases.")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeEnabled();
+    expect(screen.queryByText(/^Usarás/)).toBeNull();
   });
 
   it("says when the class takes her last class", async () => {

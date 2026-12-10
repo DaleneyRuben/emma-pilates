@@ -111,7 +111,7 @@ describe("Guest Pass copy", () => {
       "/api/v1/clients/current/subscription": () => jsonResponse(guestPass(usedOn)),
     });
 
-    expect(screen.getByText("No te quedan clases en tu plan.")).toBeOnTheScreen();
+    expect(screen.getByText("Sin clases en tu plan")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Comprar un plan" })).toBeOnTheScreen();
   });

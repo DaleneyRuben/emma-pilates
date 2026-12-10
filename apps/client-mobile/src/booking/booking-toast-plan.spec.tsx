@@ -107,7 +107,9 @@ async function bookOnThePlanBoughtOverAGuestPass() {
   await waitFor(() => expect(screen.getByTestId(`browse-day-${tomorrow}`)).toBeOnTheScreen());
   await fireEvent.press(screen.getByTestId(`browse-day-${tomorrow}`));
   await fireEvent.press(await screen.findByRole("button", { name: /^Mat Pilates \d/ }));
-  await waitFor(() => expect(screen.getByText("Usarás 1 de tus 34 clases.")).toBeOnTheScreen());
+  await waitFor(() =>
+    expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeEnabled(),
+  );
   await fireEvent.press(screen.getByRole("button", { name: "Reservar esta clase" }));
   await waitFor(() => expect(screen.getByText("Reserva confirmada")).toBeOnTheScreen());
 

@@ -74,7 +74,7 @@ describe("Client Session detail of her first booking", () => {
       "GET /api/v1/clients/current/home": () => home("booking-0"),
     });
 
-    await waitFor(() => expect(screen.getByText("Ya reservaste esta clase")).toBeOnTheScreen());
+    expect(await screen.findByRole("button", { name: "Cancelar reserva" })).toBeOnTheScreen();
     expect(screen.queryByText("Tu primera clase")).toBeNull();
   });
 

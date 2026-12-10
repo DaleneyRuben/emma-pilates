@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, waitFor } from "@testing-library/react-native";
-import { clearMobileQueryCache, textVariants } from "@pilates/mobile-core";
+import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import { payment } from "../payments/purchase-test-support";
 import { jsonResponse } from "../test-support";
@@ -26,15 +26,15 @@ describe("Client Session detail when Reservar is off", () => {
     clearMobileQueryCache();
   });
 
-  // Follow-up 294 §2 (C04c): «Necesitas un plan activo» with its lock and
-  // the primary «Ver planes», in place of the off «Reservar esta clase».
+  // Redesign round 2 (C04c): only the solid «Ver planes», in place of the
+  // off «Reservar esta clase»; no lock and no «Necesitas un plan activo».
   it("asks a Client without a Plan to buy one (C04c)", async () => {
     const { screen } = await openDetail(noPlan);
 
-    expect(screen.getByText("Necesitas un plan activo")).toHaveStyle(textVariants["titulo-fila"]);
+    expect(screen.queryByText("Necesitas un plan activo")).toBeNull();
     expect(
-      screen.getByTestId("session-no-plan-lock", { includeHiddenElements: true }),
-    ).toBeOnTheScreen();
+      screen.queryByTestId("session-no-plan-lock", { includeHiddenElements: true }),
+    ).toBeNull();
     expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();
     expect(screen.queryByText("Necesitas un plan para reservar.")).toBeNull();
     expect(screen.queryByRole("button", { name: "Comprar un plan" })).toBeNull();
@@ -45,10 +45,12 @@ describe("Client Session detail when Reservar is off", () => {
     });
   });
 
-  it("keeps «No te quedan clases» for a Plan with no classes left (C04d)", async () => {
+  it("labels the off button «Sin clases en tu plan» (C04d)", async () => {
     const { screen } = await openDetail({}, 0);
 
-    expect(screen.getByText("No te quedan clases en tu plan.")).toBeOnTheScreen();
+    expect(screen.getByText("Sin clases en tu plan")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeDisabled();
+    expect(screen.queryByText("No te quedan clases en tu plan.")).toBeNull();
     expect(screen.getByRole("button", { name: "Comprar un plan" })).toBeOnTheScreen();
   });
 
@@ -58,9 +60,8 @@ describe("Client Session detail when Reservar is off", () => {
       "/api/v1/payments/current": () => jsonResponse(pendingPayment),
     });
 
-    expect(
-      screen.getByText("Tu pago está en revisión. Podrás reservar cuando el estudio lo confirme."),
-    ).toBeOnTheScreen();
+    expect(screen.getByText("Pago en revisión")).toBeOnTheScreen();
+    expect(screen.queryByText(/Podrás reservar cuando el estudio lo confirme/)).toBeNull();
     expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeDisabled();
     expect(screen.queryByRole("button", { name: "Comprar un plan" })).toBeNull();
 
@@ -76,10 +77,8 @@ describe("Client Session detail when Reservar is off", () => {
       0,
     );
 
-    expect(
-      screen.getByText("Tu pago está en revisión. Podrás reservar cuando el estudio lo confirme."),
-    ).toBeOnTheScreen();
-    expect(screen.queryByText("No te quedan clases en tu plan.")).toBeNull();
+    expect(screen.getByText("Pago en revisión")).toBeOnTheScreen();
+    expect(screen.queryByText("Sin clases en tu plan")).toBeNull();
   });
 
   it("still books with classes left while a renewal is in review", async () => {
@@ -88,7 +87,7 @@ describe("Client Session detail when Reservar is off", () => {
     });
 
     expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeEnabled();
-    expect(screen.getByText("Usarás 1 de tus 5 clases.")).toBeOnTheScreen();
+    expect(screen.queryByText("Pago en revisión")).toBeNull();
   });
 
   it("offers another receipt for the same Plan after a rejection (C04f)", async () => {
@@ -102,7 +101,8 @@ describe("Client Session detail when Reservar is off", () => {
       },
     });
 
-    expect(screen.getByText("No pudimos confirmar tu pago.")).toBeOnTheScreen();
+    expect(screen.getByText("Pago no confirmado")).toBeOnTheScreen();
+    expect(screen.queryByText("No pudimos confirmar tu pago.")).toBeNull();
     expect(screen.queryByRole("button", { name: "Comprar un plan" })).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Subir otro comprobante" }));

@@ -55,7 +55,7 @@ describe("The Client tabs", () => {
     await fireEvent.press(await screen.findByRole("button", { name: "Reservar una clase" }));
 
     await fireEvent.press(await screen.findByRole("button", { name: /^Reformer Pilates \d/ }));
-    expect(await screen.findByText("Ya reservaste esta clase")).toBeOnTheScreen();
+    expect(await screen.findByRole("button", { name: "Cancelar reserva" })).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();
   });
 
