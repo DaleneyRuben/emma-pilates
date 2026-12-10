@@ -50,7 +50,7 @@ export function freezeWindow(term: FreezeTerm): FreezeWindow {
     Math.min(maxFreezeDays, civilDaysBetween(start, term.termEndsOn) + 1, queuedCap);
   const unavailableReason =
     queuedCap < 1
-      ? `Tu plan siguiente empieza el ${dayMonth(term.queuedPlanStartsOn ?? term.termEndsOn)}, al día siguiente de que vence este: ya no se puede congelar.`
+      ? `Tu plan siguiente empieza el ${dayMonth(term.queuedPlanStartsOn ?? term.termEndsOn)}: ya no se puede congelar.`
       : firstDay > term.termEndsOn
         ? endReason
         : null;
@@ -61,7 +61,7 @@ export function freezeWindow(term: FreezeTerm): FreezeWindow {
     lastDay: term.termEndsOn,
     maxDays,
     whyOff(day, start) {
-      if (day < term.today) return "Ese día ya pasó. El congelamiento empieza hoy o después.";
+      if (day < term.today) return "Ese día ya pasó.";
       if (day > term.termEndsOn) return endReason;
       if (start === null || day < start) return null;
       const max = maxDays(start);

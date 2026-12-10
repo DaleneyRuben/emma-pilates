@@ -19,7 +19,8 @@ export function PauseCard({
   const awaiting = awaitsReceipt(pause);
   return (
     <View style={styles.card} testID="subscription-pause">
-      <Text variant="titulo-fila">
+      {/* Round 2 C12s (S9): the refusal heading is red on the white card. */}
+      <Text tone={awaiting ? "destructivo" : undefined} variant="titulo-fila">
         {awaiting ? "No pudimos confirmar tu pago" : "Tu pago está en revisión"}
       </Text>
       <Text variant="compacto">

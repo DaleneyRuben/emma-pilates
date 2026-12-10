@@ -19,11 +19,11 @@ import { formatCivilDate } from "../home/home-format";
 import { planClasses } from "../home/plan-classes";
 
 // FIX-089: the state in words, «Por vencer» included (Rosa Emma C12n:
-// `pastilla`, white on the hero). FIX-090: an ended plan reads «Plan vencido».
+// `pastilla`, white on the hero). Round 2 C12b/C12t: an ended plan has no tag,
+// since «Venció el …» or «Compra anulada el …» already says it.
 const statusLabels = {
   active: "Activo",
   expiring_soon: "Por vencer",
-  expired: "Plan vencido",
 } as const;
 
 /**
@@ -49,7 +49,7 @@ export function SubscriptionHero({
 }: {
   /** Follow-up 331 (C3): an observed payment holds the Plan. */
   paused?: boolean;
-  status: keyof typeof statusLabels;
+  status: keyof typeof statusLabels | "expired";
   subscription: ClientSubscriptionSummaryDto;
   /** Follow-up 331 (C8): the day its sale was voided. */
   voidedOn?: string;
@@ -73,16 +73,9 @@ export function SubscriptionHero({
     // Redesign C12b: an ended plan is a white card with its ring at 0.
     return (
       <View style={styles.ended} testID="subscription-hero">
-        <View style={styles.between}>
-          <Text style={styles.name} variant="titulo-fila">
-            {name}
-          </Text>
-          {voidedOn === undefined ? (
-            <StatePill tone="outline">{statusLabels[status]}</StatePill>
-          ) : (
-            <StatePill tone="soft">Anulada</StatePill>
-          )}
-        </View>
+        <Text style={styles.name} variant="titulo-fila">
+          {name}
+        </Text>
         <View style={styles.count}>
           <PlanRing left={0} of={of} />
           <View style={styles.countText}>
