@@ -76,7 +76,8 @@ describe('pay statement view', () => {
 
   // Owner, round 4 (2026-12-10): «Mis pagos» shows only what is paid. A
   // Trainer's classes without Attendance (waiting, or in review) stay out of
-  // her own statement and show as one count; the admin web keeps every line.
+  // her own statement; the admin web keeps every line. Only the waiting ones
+  // count: a class in review had its Attendance taken (tester, round 4).
   describe('a Trainer with classes without Attendance', () => {
     const lines: StatementRow['lines'] = [
       { kind: 'CLASS', detail: 'Clases dictadas', amountCentavos: 6_500 },
@@ -97,15 +98,15 @@ describe('pay statement view', () => {
       },
     ];
 
-    it('counts them for the admin web and keeps the lines', () => {
+    it('counts the waiting ones for the admin web and keeps the lines', () => {
       const view = toView(row('TRAINER', lines));
-      expect(view.classesWithoutAttendance).toBe(3);
+      expect(view.classesWithoutAttendance).toBe(2);
       expect(view.lines).toHaveLength(4);
     });
 
-    it('leaves them out of her own statement, with the count', () => {
+    it('leaves them out of her own statement, counting only the waiting ones', () => {
       const view = toOwnView(row('TRAINER', lines));
-      expect(view.classesWithoutAttendance).toBe(3);
+      expect(view.classesWithoutAttendance).toBe(2);
       expect(view.lines.map((line) => line.kind)).toEqual(['class']);
     });
 
