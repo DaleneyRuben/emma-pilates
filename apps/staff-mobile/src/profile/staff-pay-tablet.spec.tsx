@@ -42,13 +42,13 @@ describe("Staff Mis pagos on a tablet", () => {
     const summary = within(await waitFor(() => screen.getByTestId("pay-summary")));
     expect(summary.getByText("Último pago · dom 1 nov")).toBeOnTheScreen();
     expect(screen.queryByTestId("list-detail")).toBeNull();
-    const october = screen.getByRole("button", { name: /^Liquidación de octubre 2026,/ });
+    const october = screen.getByRole("button", { name: /^Pago de octubre,/ });
     expect(october).not.toHaveStyle({ backgroundColor: "#93615D" });
 
     await fireEvent.press(october);
     const detail = () => within(screen.getByTestId("list-detail-detail"));
     await waitFor(() => expect(detail().getByTestId("pay-statement")).toBeOnTheScreen());
-    expect(screen.getByRole("button", { name: /^Liquidación de octubre 2026,/ })).toHaveStyle({
+    expect(screen.getByRole("button", { name: /^Pago de octubre,/ })).toHaveStyle({
       backgroundColor: "#93615D",
     });
   });
@@ -57,20 +57,26 @@ describe("Staff Mis pagos on a tablet", () => {
   it("opens a concept by day beside its statement", async () => {
     const screen = await openMyPay();
     await fireEvent.press(
-      await waitFor(() => screen.getByRole("button", { name: /^Liquidación de octubre 2026,/ })),
+      await waitFor(() => screen.getByRole("button", { name: /^Pago de octubre,/ })),
     );
     const panel = within(screen.getByTestId("list-detail-detail"));
     await waitFor(() => expect(panel.getByText("Octubre 2026")).toBeOnTheScreen());
 
-    await fireEvent.press(panel.getByRole("button", { name: /^Canceladas por mínimo,/ }));
+    await fireEvent.press(
+      panel.getByRole("button", { name: /^Clases canceladas por pocas reservas,/ }),
+    );
     const split = await waitFor(() => screen.getByTestId("pay-statement-split"));
     const statement = within(within(split).getByTestId("pay-statement-split-list"));
     const day = () => within(within(split).getByTestId("pay-statement-split-detail"));
     expect(statement.getByText("Octubre 2026")).toBeOnTheScreen();
-    expect(statement.getByRole("button", { name: /^Canceladas por mínimo,/ })).toHaveStyle({
+    expect(
+      statement.getByRole("button", { name: /^Clases canceladas por pocas reservas,/ }),
+    ).toHaveStyle({
       backgroundColor: "#93615D",
     });
-    await waitFor(() => expect(day().getByText("Canceladas por mínimo")).toBeOnTheScreen());
+    await waitFor(() =>
+      expect(day().getByText("Clases canceladas por pocas reservas")).toBeOnTheScreen(),
+    );
     expect(day().getByTestId("pay-group")).toBeOnTheScreen();
 
     await fireEvent.press(statement.getByRole("button", { name: /^Clases dictadas,/ }));
@@ -78,7 +84,9 @@ describe("Staff Mis pagos on a tablet", () => {
     expect(statement.getByRole("button", { name: /^Clases dictadas,/ })).toHaveStyle({
       backgroundColor: "#93615D",
     });
-    expect(statement.getByRole("button", { name: /^Canceladas por mínimo,/ })).not.toHaveStyle({
+    expect(
+      statement.getByRole("button", { name: /^Clases canceladas por pocas reservas,/ }),
+    ).not.toHaveStyle({
       backgroundColor: "#93615D",
     });
   });

@@ -61,7 +61,7 @@ describe("Staff statement by concept", () => {
   });
 
   it("puts the total and its state in the block and one row per concept under the bar", async () => {
-    const screen = await openStatement("Liquidación del dom 1 nov – mar 17 nov", {
+    const screen = await openStatement("Pago del 1 al 17 nov", {
       statements: () => jsonResponse([november]),
       payments: () => jsonResponse([]),
     });
@@ -70,36 +70,43 @@ describe("Staff statement by concept", () => {
     const total = within(detail.getByTestId("pay-statement-total"));
     expect(total.getByText("Total")).toBeOnTheScreen();
     expect(total.getByText("Bs 264,90")).toHaveStyle({ fontSize: 34 });
-    expect(total.getByText("En curso · se aprueba desde el mié 18 nov")).toBeOnTheScreen();
-    // The payment strip still says where the money stands.
-    expect(detail.getByText("Todavía sin aprobar")).toBeOnTheScreen();
+    expect(
+      total.getByText("Mes en curso · administración lo revisa desde el mié 18 nov"),
+    ).toBeOnTheScreen();
+    // Decision 1.4 (E-M06a): the state line replaces the strip card.
+    expect(detail.queryByText("Todavía sin aprobar")).toBeNull();
     expect(detail.getByTestId("pay-proportions")).toBeOnTheScreen();
 
     const classes = within(detail.getByRole("button", { name: /^Clases dictadas,/ }));
     expect(classes.getByText("1 × Bs 65")).toBeOnTheScreen();
     expect(classes.getByText("Bs 65")).toBeOnTheScreen();
-    const cancelled = within(detail.getByRole("button", { name: /^Canceladas por mínimo,/ }));
+    const cancelled = within(
+      detail.getByRole("button", { name: /^Clases canceladas por pocas reservas,/ }),
+    );
     expect(cancelled.getByText("3 × Bs 25")).toBeOnTheScreen();
     expect(cancelled.getByText("Bs 75")).toBeOnTheScreen();
     const commissions = within(detail.getByRole("button", { name: /^Comisiones de primer plan,/ }));
     expect(commissions.getByText("2 clientas nuevas")).toBeOnTheScreen();
     expect(commissions.getByText("Bs 124,90")).toBeOnTheScreen();
-    expect(detail.getByText("Toca un grupo para ver cada clase con su fecha.")).toBeOnTheScreen();
+    // E-M06: no hint under the groups.
+    expect(detail.queryByText(/^Toca un grupo/)).toBeNull();
   });
 
   it("opens a concept by day with each day's count and sum, and each class", async () => {
-    const screen = await openStatement("Liquidación del dom 1 nov – mar 17 nov", {
+    const screen = await openStatement("Pago del 1 al 17 nov", {
       statements: () => jsonResponse([november]),
       payments: () => jsonResponse([]),
     });
 
-    await fireEvent.press(screen.getByRole("button", { name: /^Canceladas por mínimo,/ }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: /^Clases canceladas por pocas reservas,/ }),
+    );
 
     const group = within(await waitFor(() => screen.getByTestId("pay-group")));
-    expect(group.getByRole("header", { name: "Canceladas por mínimo" })).toBeOnTheScreen();
     expect(
-      group.getByText("3 clases × Bs 25 = Bs 75. Se te pagan aunque no se llegue al mínimo."),
+      group.getByRole("header", { name: "Clases canceladas por pocas reservas" }),
     ).toBeOnTheScreen();
+    expect(group.getByText("3 clases · Bs 75")).toBeOnTheScreen();
     expect(group.getByText("lunes 2 nov")).toBeOnTheScreen();
     expect(group.getByText("2 · Bs 50")).toBeOnTheScreen();
     expect(group.getByText("miércoles 4 nov")).toBeOnTheScreen();
@@ -116,13 +123,16 @@ describe("Staff statement by concept", () => {
   });
 
   it("lists commissions by Client and keeps what a taught class says", async () => {
-    const screen = await openStatement("Liquidación del dom 1 nov – mar 17 nov", {
+    const screen = await openStatement("Pago del 1 al 17 nov", {
       statements: () => jsonResponse([november]),
       payments: () => jsonResponse([]),
     });
 
     await fireEvent.press(screen.getByRole("button", { name: /^Comisiones de primer plan,/ }));
     const commissions = within(await waitFor(() => screen.getByTestId("pay-group")));
+    // E-M07b: «Comisiones», «De primer plan · Bs 124,90 en total.».
+    expect(commissions.getByRole("header", { name: "Comisiones" })).toBeOnTheScreen();
+    expect(commissions.getByText("De primer plan · Bs 124,90 en total.")).toBeOnTheScreen();
     expect(commissions.getByText("Ana Rojas")).toBeOnTheScreen();
     expect(commissions.getByText("Plan 30 días · 10 % de Bs 450")).toBeOnTheScreen();
     expect(commissions.getByText("Bs 79,90")).toBeOnTheScreen();
@@ -137,7 +147,7 @@ describe("Staff statement by concept", () => {
   });
 
   it("says a paid statement is paid and keeps its receipt strip", async () => {
-    const screen = await openStatement("Liquidación de octubre 2026", {
+    const screen = await openStatement("Pago de octubre", {
       statements: () => jsonResponse([approvedOctober]),
       payments: paidOctober,
     });
@@ -145,7 +155,7 @@ describe("Staff statement by concept", () => {
     const detail = within(screen.getByTestId("pay-statement"));
     const total = within(detail.getByTestId("pay-statement-total"));
     expect(total.getByText("Bs 322")).toBeOnTheScreen();
-    expect(total.getByText("Aprobada · pagada el dom 1 nov")).toBeOnTheScreen();
-    expect(detail.getByText("Sin comprobante adjunto")).toBeOnTheScreen();
+    expect(total.getByText("Revisado")).toBeOnTheScreen();
+    expect(detail.getByText("Pagado el dom 1 nov")).toBeOnTheScreen();
   });
 });

@@ -35,21 +35,17 @@ describe("Staff Mis pagos", () => {
     const screen = await openMyPay();
 
     const summary = within(await waitFor(() => screen.getByTestId("pay-summary")));
-    expect(summary.getByText("En curso · Noviembre 2026")).toBeOnTheScreen();
+    // Decision 1.4 (E-M01): «Tu pago de noviembre», its count and «puede cambiar».
+    expect(summary.getByText("Tu pago de noviembre")).toBeOnTheScreen();
     expect(summary.getByText("Bs 65")).toHaveStyle({ fontSize: 34 });
-    expect(
-      summary.getByText(
-        "1 clase dictada hasta hoy · puede cambiar hasta que administración lo apruebe.",
-      ),
-    ).toBeOnTheScreen();
+    expect(summary.getByText("1 clase dictada · puede cambiar")).toBeOnTheScreen();
 
     expect(screen.getByText("Historial")).toBeOnTheScreen();
-    const november = within(
-      screen.getByRole("button", { name: /^Liquidación de noviembre 2026,/ }),
-    );
+    const november = within(screen.getByRole("button", { name: /^Pago de noviembre,/ }));
     expect(november.getByText("Noviembre 2026")).toBeOnTheScreen();
-    expect(november.getByText("En curso · puede cambiar")).toBeOnTheScreen();
-    const october = within(screen.getByRole("button", { name: /^Liquidación de octubre 2026,/ }));
+    // The card already says it may change: the row says only «Mes en curso».
+    expect(november.getByText("Mes en curso")).toBeOnTheScreen();
+    const october = within(screen.getByRole("button", { name: /^Pago de octubre,/ }));
     expect(october.getByText("Octubre 2026")).toBeOnTheScreen();
     expect(october.getByText("Pagado el dom 1 nov")).toBeOnTheScreen();
     // Audit SG-02 (E-M01): the history row's amount in Lora 18.
@@ -74,11 +70,12 @@ describe("Staff Mis pagos", () => {
     const summary = within(await waitFor(() => screen.getByTestId("pay-summary")));
     expect(summary.getByText("Por cobrar")).toBeOnTheScreen();
     expect(summary.getByText("Bs 322")).toBeOnTheScreen();
-    expect(
-      summary.getByText("Liquidación de octubre 2026, ya aprobada. Falta el pago."),
-    ).toBeOnTheScreen();
-    const october = within(screen.getByRole("button", { name: /^Liquidación de octubre 2026,/ }));
-    expect(october.getByText("Aprobada · por pagar")).toBeOnTheScreen();
+    // E-M02: the card names the month; its row and the open one say the rest.
+    expect(summary.getByText("Octubre · revisado · falta pagarte")).toBeOnTheScreen();
+    const october = within(screen.getByRole("button", { name: /^Pago de octubre,/ }));
+    expect(october.getByText("Revisado")).toBeOnTheScreen();
+    const november = within(screen.getByRole("button", { name: /^Pago de noviembre,/ }));
+    expect(november.getByText("Mes en curso · puede cambiar")).toBeOnTheScreen();
   });
 
   it("adds up several unpaid statements", async () => {
@@ -98,7 +95,9 @@ describe("Staff Mis pagos", () => {
 
     const summary = within(await waitFor(() => screen.getByTestId("pay-summary")));
     expect(summary.getByText("Bs 422")).toBeOnTheScreen();
-    expect(summary.getByText("2 liquidaciones aprobadas. Falta el pago.")).toBeOnTheScreen();
+    expect(summary.getByText("2 pagos revisados · falta pagarte")).toBeOnTheScreen();
+    // E-M01c: neither row is the card's, so each says it is owed.
+    expect(screen.getAllByText("Revisado · falta pagarte")).toHaveLength(2);
   });
 
   it("shows the last payment when everything is paid", async () => {
@@ -110,9 +109,8 @@ describe("Staff Mis pagos", () => {
     const summary = within(await waitFor(() => screen.getByTestId("pay-summary")));
     expect(summary.getByText("Último pago · dom 1 nov")).toBeOnTheScreen();
     expect(summary.getByText("Bs 322")).toBeOnTheScreen();
-    expect(
-      summary.getByText("Liquidación de octubre 2026. Sin comprobante adjunto."),
-    ).toBeOnTheScreen();
+    // E-M01d/E-M01e: no line under the amount.
+    expect(summary.queryByText(/Liquidación|Sin comprobante/)).toBeNull();
     expect(summary.queryByRole("button", { name: "Ver comprobante" })).toBeNull();
   });
 
@@ -133,29 +131,32 @@ describe("Staff Mis pagos", () => {
   });
 
   it("opens a statement with its payment, its sums by concept and each line", async () => {
-    const screen = await openStatement("Liquidación de octubre 2026", {
+    const screen = await openStatement("Pago de octubre", {
       statements: () => jsonResponse([approvedOctober]),
       payments: paidOctober,
     });
 
     const detail = within(screen.getByTestId("pay-statement"));
-    expect(detail.getByText("Liquidación")).toBeOnTheScreen();
+    // Decision 1.4 (E-M06): the capsule reads «Tu pago».
+    expect(detail.getByText("Tu pago")).toBeOnTheScreen();
     // Audit E7 (walk of #437): the back control names «Mis pagos».
     expect(screen.getByRole("button", { name: "Volver a Mis pagos" })).toBeOnTheScreen();
     expect(detail.getByText("Octubre 2026")).toBeOnTheScreen();
     // E2 B: the state is a line in the Palo de rosa block, never a pill.
     const total = within(detail.getByTestId("pay-statement-total"));
     expect(total.getByText("Bs 322")).toHaveStyle({ fontSize: 34 });
-    expect(total.getByText("Aprobada · pagada el dom 1 nov").parent).not.toHaveStyle({
+    expect(total.getByText("Revisado").parent).not.toHaveStyle({
       borderRadius: 999,
     });
     expect(detail.getByText("Pagado el dom 1 nov")).toBeOnTheScreen();
-    expect(detail.getByText("Sin comprobante adjunto")).toBeOnTheScreen();
+    expect(detail.queryByText("Sin comprobante adjunto")).toBeNull();
     expect(
       detail.getByRole("button", { name: "Clases dictadas, 2 clases, Bs 146" }),
     ).toBeOnTheScreen();
     expect(
-      detail.getByRole("button", { name: "Canceladas por mínimo, 1 × Bs 25, Bs 25" }),
+      detail.getByRole("button", {
+        name: "Clases canceladas por pocas reservas, 1 × Bs 25, Bs 25",
+      }),
     ).toBeOnTheScreen();
     expect(
       detail.getByRole("button", {
@@ -170,12 +171,18 @@ describe("Staff Mis pagos", () => {
     expect(classes.getByText("2 clases · Bs 146 en total.")).toBeOnTheScreen();
     expect(classes.getByText("6 clientas, 2 extra")).toBeOnTheScreen();
     expect(classes.getByText("Bs 81")).toBeOnTheScreen();
+    // Decision 1.4 (E-M07): the way back names the period, «‹ Pago de octubre».
+    expect(screen.getByRole("button", { name: "Volver a Pago de octubre" })).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: /^Volver/ }));
     await fireEvent.press(
-      await waitFor(() => screen.getByRole("button", { name: /^Canceladas por mínimo,/ })),
+      await waitFor(() =>
+        screen.getByRole("button", { name: /^Clases canceladas por pocas reservas,/ }),
+      ),
     );
     const cancelled = within(await waitFor(() => screen.getByTestId("pay-group")));
-    expect(cancelled.getByText("Mínimo no alcanzado")).toBeOnTheScreen();
+    // E-M07a: an old month's line reads «Pocas reservas», with no reason why it pays.
+    expect(cancelled.getByText("Pocas reservas")).toBeOnTheScreen();
+    expect(cancelled.getByText("1 clase · Bs 25")).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: /^Volver/ }));
     await waitFor(() => expect(screen.getByTestId("pay-statement")).toBeOnTheScreen());
@@ -194,46 +201,48 @@ describe("Staff Mis pagos", () => {
         amountCentavos: 2_500,
       })),
     };
-    const screen = await openStatement("Liquidación de octubre 2026", {
+    const screen = await openStatement("Pago de octubre", {
       statements: () => jsonResponse([oldMinimums]),
       payments: paidOctober,
     });
 
     const detail = within(screen.getByTestId("pay-statement"));
-    await fireEvent.press(detail.getByRole("button", { name: /^Canceladas por mínimo,/ }));
+    await fireEvent.press(
+      detail.getByRole("button", { name: /^Clases canceladas por pocas reservas,/ }),
+    );
     const cancelled = within(await waitFor(() => screen.getByTestId("pay-group")));
-    expect(cancelled.getAllByText("Mínimo no alcanzado")).toHaveLength(1);
+    expect(cancelled.getAllByText("Pocas reservas")).toHaveLength(1);
     expect(cancelled.getByText("54 × Bs 25")).toBeOnTheScreen();
     expect(cancelled.getByText("Bs 1.350")).toBeOnTheScreen();
   });
 
   it("says an approved statement still waits for its payment, and an open one may change", async () => {
-    const screen = await openStatement("Liquidación de octubre 2026", {
+    const screen = await openStatement("Pago de octubre", {
       statements: () =>
         jsonResponse([draftNovember, { ...approvedOctober, salaryPaymentId: null }]),
       payments: () => jsonResponse([]),
     });
     const october = within(screen.getByTestId("pay-statement"));
-    expect(october.getByText("Aprobada · por pagar").parent).not.toHaveStyle({
+    expect(october.getByText("Revisado · falta pagarte").parent).not.toHaveStyle({
       borderRadius: 999,
     });
-    expect(october.getByText("Aprobada · falta el pago")).toBeOnTheScreen();
+    // E-M06c: the state line replaces the strip card.
+    expect(october.queryByText("Aprobada · falta el pago")).toBeNull();
+    expect(october.queryByText("Administración ya aprobó este total.")).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: /^Volver/ }));
     await fireEvent.press(
-      await waitFor(() => screen.getByRole("button", { name: /^Liquidación de noviembre 2026,/ })),
+      await waitFor(() => screen.getByRole("button", { name: /^Pago de noviembre,/ })),
     );
     const november = within(await waitFor(() => screen.getByTestId("pay-statement")));
-    expect(november.getByText("Periodo en curso")).toBeOnTheScreen();
+    expect(november.getByText("Tu pago")).toBeOnTheScreen();
     // A statement without its approvable day (an older API) still says it may change.
-    expect(november.getByText("En curso · puede cambiar")).toBeOnTheScreen();
-    expect(
-      november.getByText("Puede cambiar hasta que administración lo apruebe."),
-    ).toBeOnTheScreen();
+    expect(november.getByText("Mes en curso · puede cambiar")).toBeOnTheScreen();
+    expect(november.queryByText("Todavía sin aprobar")).toBeNull();
   });
 
   it("keeps a line kind the app does not know in the sums", async () => {
-    const screen = await openStatement("Liquidación de octubre 2026", {
+    const screen = await openStatement("Pago de octubre", {
       statements: () =>
         jsonResponse([
           {
@@ -269,10 +278,11 @@ describe("Staff Mis pagos", () => {
     const screen = await openMyPay({ statements: () => jsonResponse([week, day]) });
 
     await waitFor(() => {
-      expect(screen.getByText("lun 26 oct – dom 1 nov")).toBeOnTheScreen();
+      expect(screen.getByText("26 oct – 1 nov")).toBeOnTheScreen();
     });
-    expect(screen.getByText("mar 20 oct")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: /^Liquidación del mar 20 oct,/ })).toBeOnTheScreen();
+    expect(screen.getByText("20 oct")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: /^Pago del 20 oct,/ })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: /^Pago del 26 oct al 1 nov,/ })).toBeOnTheScreen();
   });
 
   it("says so when nothing was calculated or paid yet", async () => {
@@ -284,6 +294,8 @@ describe("Staff Mis pagos", () => {
     await waitFor(() => {
       expect(screen.getByText("Todavía no tienes pagos")).toBeOnTheScreen();
     });
+    // E-M04: the title alone, with no sentence under it.
+    expect(screen.queryByText(/^Aquí verás/)).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Ver mi agenda" }));
     await waitFor(() => expect(screen.getByLabelText("Mi agenda")).toBeOnTheScreen());
   });
@@ -343,9 +355,9 @@ describe("Staff Mis pagos", () => {
     expect(detail().getByText("Noviembre 2026")).toBeOnTheScreen();
     expect(detail().queryByRole("button", { name: /^Volver/ })).toBeNull();
 
-    await fireEvent.press(screen.getByRole("button", { name: /^Liquidación de octubre 2026,/ }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Pago de octubre,/ }));
     await waitFor(() => expect(detail().getByText("Octubre 2026")).toBeOnTheScreen());
-    expect(screen.getByRole("button", { name: /^Liquidación de octubre 2026,/ })).toHaveStyle({
+    expect(screen.getByRole("button", { name: /^Pago de octubre,/ })).toHaveStyle({
       backgroundColor: "#93615D",
     });
     jest.restoreAllMocks();
