@@ -1,9 +1,10 @@
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
-import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { clearMobileQueryCache, deviceStorage } from "@pilates/mobile-core";
 import { focusManager } from "@tanstack/react-query";
 
 import App from "../App";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "./test-support";
+import { preClassMarksKey } from "./trainer/pre-class-marks";
 
 const session = {
   bookedCount: 6,
@@ -19,6 +20,8 @@ describe("Trainer agenda and attendance", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
+    // Unsaved marks live on the device (decision 1.2b): each case starts clean.
+    await deviceStorage.setItem(preClassMarksKey, "{}");
   });
 
   it("shows a Session, restores saved outcomes, and saves a correction", async () => {
@@ -62,10 +65,7 @@ describe("Trainer agenda and attendance", () => {
     await fireEvent.press(screen.getByRole("button", { name: /^Reformer Pilates,/ }));
 
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Ana Pérez: Asistió" })).toHaveProp(
-        "accessibilityState",
-        { selected: true },
-      ),
+      expect(screen.getByRole("button", { name: "Ana Pérez: Asistió" })).toBeSelected(),
     );
     // Redesign E-I06 (rule 1): the back control names «Agenda», the tab it returns to.
     expect(screen.getByTestId("back-bar")).toHaveTextContent("Agenda");
@@ -75,10 +75,7 @@ describe("Trainer agenda and attendance", () => {
     expect(screen.getByText("Asistencia")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Luis Flores: Asistió" }));
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Luis Flores: Asistió" })).toHaveProp(
-        "accessibilityState",
-        { selected: true },
-      ),
+      expect(screen.getByRole("button", { name: "Luis Flores: Asistió" })).toBeSelected(),
     );
     await fireEvent.press(screen.getByRole("button", { name: "Guardar asistencia" }));
 
@@ -127,20 +124,14 @@ describe("Trainer agenda and attendance", () => {
     });
     await fireEvent.press(screen.getByRole("button", { name: /^Reformer Pilates,/ }));
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Ana Pérez: Asistió" })).toHaveProp(
-        "accessibilityState",
-        { selected: true },
-      ),
+      expect(screen.getByRole("button", { name: "Ana Pérez: Asistió" })).toBeSelected(),
     );
     expect(screen.getByText("Marcadas 1 de 2")).toBeOnTheScreen();
     // Redesign E-I06: no loose «Falta marcar» line; the block counts the marks.
     expect(screen.queryByText(/^Falta marcar/)).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Luis Flores: Asistió" }));
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Luis Flores: Asistió" })).toHaveProp(
-        "accessibilityState",
-        { selected: true },
-      ),
+      expect(screen.getByRole("button", { name: "Luis Flores: Asistió" })).toBeSelected(),
     );
 
     saved = [
@@ -153,14 +144,8 @@ describe("Trainer agenda and attendance", () => {
     });
 
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Ana Pérez: Faltó" })).toHaveProp(
-        "accessibilityState",
-        { selected: true },
-      ),
+      expect(screen.getByRole("button", { name: "Ana Pérez: Faltó" })).toBeSelected(),
     );
-    expect(screen.getByRole("button", { name: "Luis Flores: Asistió" })).toHaveProp(
-      "accessibilityState",
-      { selected: true },
-    );
+    expect(screen.getByRole("button", { name: "Luis Flores: Asistió" })).toBeSelected();
   });
 });

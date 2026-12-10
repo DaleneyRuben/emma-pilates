@@ -81,15 +81,9 @@ describe("Trainer attendance marks", () => {
     expect(markAll).toHaveStyle({ alignSelf: "flex-start", borderWidth: 1, minHeight: 44 });
     await fireEvent.press(markAll);
 
-    expect(choice(screen, "Lucía Fernández: Asistió")).toHaveProp("accessibilityState", {
-      selected: true,
-    });
-    expect(choice(screen, "Valeria Quiroga: Faltó")).toHaveProp("accessibilityState", {
-      selected: true,
-    });
-    expect(choice(screen, "Isabel Arce: Asistió")).toHaveProp("accessibilityState", {
-      selected: true,
-    });
+    expect(choice(screen, "Lucía Fernández: Asistió")).toBeSelected();
+    expect(choice(screen, "Valeria Quiroga: Faltó")).toBeSelected();
+    expect(choice(screen, "Isabel Arce: Asistió")).toBeSelected();
     expect(screen.getByText("Marcadas 3 de 3")).toBeOnTheScreen();
     // E-I16aT: once all are marked the secondary is gone.
     expect(screen.queryByRole("button", { name: "Marcar a todas: asistió" })).toBeNull();
@@ -120,19 +114,13 @@ describe("Trainer attendance marks", () => {
 
     expect(screen.getByText("12.ª clase · llegó a recepción")).toBeOnTheScreen();
     expect(screen.getByText("Primera clase · llegó a recepción")).toBeOnTheScreen();
-    expect(choice(screen, "Lucía Fernández: Asistió")).toHaveProp("accessibilityState", {
-      selected: true,
-    });
+    expect(choice(screen, "Lucía Fernández: Asistió")).toBeSelected();
     // A saved outcome wins over the front desk's arrival.
-    expect(choice(screen, "Valeria Quiroga: Faltó")).toHaveProp("accessibilityState", {
-      selected: true,
-    });
+    expect(choice(screen, "Valeria Quiroga: Faltó")).toBeSelected();
     expect(screen.getByText("Marcadas 2 de 3")).toBeOnTheScreen();
 
     await fireEvent.press(choice(screen, "Lucía Fernández: Faltó"));
-    expect(choice(screen, "Lucía Fernández: Faltó")).toHaveProp("accessibilityState", {
-      selected: true,
-    });
+    expect(choice(screen, "Lucía Fernández: Faltó")).toBeSelected();
   });
 
   // Owner decision 1.2b (E-I07T): marks made before the class survive leaving the screen.
@@ -151,14 +139,8 @@ describe("Trainer attendance marks", () => {
     await openFromAgenda(screen);
 
     // She comes back to attendance, with her marks.
-    await waitFor(() =>
-      expect(choice(screen, "Lucía Fernández: Asistió")).toHaveProp("accessibilityState", {
-        selected: true,
-      }),
-    );
-    expect(choice(screen, "Valeria Quiroga: Faltó")).toHaveProp("accessibilityState", {
-      selected: true,
-    });
+    await waitFor(() => expect(choice(screen, "Lucía Fernández: Asistió")).toBeSelected());
+    expect(choice(screen, "Valeria Quiroga: Faltó")).toBeSelected();
     expect(screen.getByText("Marcadas 2 de 3")).toBeOnTheScreen();
   });
 
@@ -169,11 +151,7 @@ describe("Trainer attendance marks", () => {
     );
     const { fetcher, screen } = await openRoster(-10);
 
-    await waitFor(() =>
-      expect(choice(screen, "Lucía Fernández: Faltó")).toHaveProp("accessibilityState", {
-        selected: true,
-      }),
-    );
+    await waitFor(() => expect(choice(screen, "Lucía Fernández: Faltó")).toBeSelected());
     await fireEvent.press(screen.getByRole("button", { name: "Marcar a todas: asistió" }));
     await fireEvent.press(screen.getByRole("button", { name: "Guardar asistencia" }));
 

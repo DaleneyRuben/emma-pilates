@@ -1,10 +1,9 @@
 import type { TrainerRosterBookingDto } from "@pilates/api-contracts";
-import { chipStyles, ClientFace, radii, spacing, StatePill, Text } from "@pilates/mobile-core";
-import { Pressable, StyleSheet, View } from "react-native";
+import { ClientFace, spacing, StatePill, Text } from "@pilates/mobile-core";
+import { StyleSheet, View } from "react-native";
 
+import { AttendanceChoice, type AttendanceOutcome } from "../ui/attendance-choice";
 import { PersonRow } from "../ui/person-row";
-
-export type AttendanceOutcome = "attended" | "no_show";
 
 const isFirstClass = (booking: TrainerRosterBookingDto) => booking.classNumber === 1;
 
@@ -15,11 +14,11 @@ function classOrdinal(booking: TrainerRosterBookingDto): string | undefined {
     : `${booking.classNumber}.ª clase`;
 }
 
-/** How many of the roster come to their first class (E6 B). */
-export const countNewClients = (bookings: readonly TrainerRosterBookingDto[]): number =>
-  bookings.filter(isFirstClass).length;
+/** «Primera clase» or «12.ª clase» (redesign E-I05: no advice after it). */
+const classLine = (booking: TrainerRosterBookingDto): string | undefined =>
+  isFirstClass(booking) ? "Primera clase" : classOrdinal(booking);
 
-/** «Quién viene» (E6 B): her face, her class number, a note for a first class. */
+/** «Quién viene» (E6 B, E-I05): her face, her class number, «Nueva» for a first class. */
 export function ComingRow({
   booking,
   fetcher,
@@ -30,7 +29,7 @@ export function ComingRow({
   const first = isFirstClass(booking);
   return (
     <PersonRow
-      detail={first ? "Primera clase: explícale el método" : classOrdinal(booking)}
+      detail={classLine(booking)}
       face={
         <ClientFace
           fetcher={fetcher}
@@ -55,12 +54,10 @@ function NewPill() {
   );
 }
 
-const choices = [
-  { outcome: "attended", label: "Vino" },
-  { outcome: "no_show", label: "No vino" },
-] as const;
-
-/** One Client while taking attendance (E6 A): «Vino» / «No vino». */
+/**
+ * One Client while taking attendance (E6 A, redesign E-I06): «Asistió» /
+ * «Faltó». One the front desk saw arrive says «· llegó a recepción» (E-I16).
+ */
 export function AttendanceRow({
   booking,
   fetcher,
@@ -72,7 +69,9 @@ export function AttendanceRow({
   onChoose: (outcome: AttendanceOutcome) => void;
   outcome: AttendanceOutcome | undefined;
 }) {
-  const ordinal = classOrdinal(booking);
+  const line = [classLine(booking), booking.arrived === true ? "llegó a recepción" : undefined]
+    .filter(Boolean)
+    .join(" · ");
   return (
     <View style={styles.row} testID={`roster-attendance-${booking.bookingId}`}>
       <ClientFace
@@ -84,46 +83,20 @@ export function AttendanceRow({
       <View style={styles.body}>
         <Text variant="titulo-fila">{booking.clientName}</Text>
         {/* Audit SF-06 (E-I06): the class number is a plain quiet line, no tag. */}
-        {isFirstClass(booking) ? <Text variant="secundario">Primera clase</Text> : null}
-        {ordinal === undefined ? null : <Text variant="secundario">{ordinal}</Text>}
+        {line === "" ? null : <Text variant="secundario">{line}</Text>}
       </View>
-      <View style={styles.choices}>
-        {choices.map((choice) => {
-          const selected = outcome === choice.outcome;
-          return (
-            <Pressable
-              accessibilityLabel={`${booking.clientName}: ${choice.label}`}
-              accessibilityRole="button"
-              accessibilityState={{ selected }}
-              key={choice.outcome}
-              onPress={() => onChoose(choice.outcome)}
-              style={[chipStyles.box, selected && chipStyles.boxSelected, styles.choice]}
-              testID={`roster-${choice.outcome}-${booking.bookingId}`}
-            >
-              <Text tone={selected ? "onDark" : "ink"} variant="pastilla">
-                {choice.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      <AttendanceChoice
+        name={booking.clientName}
+        onChoose={onChoose}
+        outcome={outcome}
+        testIDFor={(choice) => `roster-${choice}-${booking.bookingId}`}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   body: { flex: 1, gap: spacing.xs, minWidth: 0 },
-  // Audit SF-06 (E-I06): 44 pt pills with a 1 pt outline and 10 pt sides.
-  choice: {
-    alignItems: "center",
-    borderRadius: radii.pill,
-    borderWidth: 1,
-    justifyContent: "center",
-    minHeight: 44,
-    minWidth: 58,
-    paddingHorizontal: spacing.smLg,
-  },
-  choices: { flexDirection: "row", gap: spacing.smd },
   newPill: { alignSelf: "center" },
   row: {
     alignItems: "center",

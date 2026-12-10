@@ -1,9 +1,10 @@
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { formatListDate } from "@pilates/api-contracts";
-import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { clearMobileQueryCache, deviceStorage } from "@pilates/mobile-core";
 
 import App from "../../App";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
+import { preClassMarksKey } from "./pre-class-marks";
 
 const session = {
   bookedCount: 0,
@@ -52,6 +53,8 @@ describe("Trainer roster empty state (UX-009)", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
+    // Unsaved marks live on the device (decision 1.2b): each case starts clean.
+    await deviceStorage.setItem(preClassMarksKey, "{}");
   });
 
   it("draws the plain empty state and disables Guardar asistencia when nobody booked", async () => {
@@ -108,7 +111,7 @@ describe("Trainer roster empty state (UX-009)", () => {
     expect(
       screen.getByText(`${formatListDate("2099-09-10T10:00:00.000Z")} · Centro`),
     ).toBeOnTheScreen();
-    expect(screen.queryByText(/reservas$/)).toBeNull();
+    expect(screen.queryByText(/\d+\/\d+ reservas/)).toBeNull();
     expect(screen.getByRole("header", { name: "Quién viene" })).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Tomar asistencia" })).toBeNull();
     expect(screen.getByRole("button", { name: "Reportar una falla de equipo" })).toBeOnTheScreen();

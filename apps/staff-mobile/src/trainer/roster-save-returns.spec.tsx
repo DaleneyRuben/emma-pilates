@@ -1,8 +1,9 @@
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
-import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { clearMobileQueryCache, deviceStorage } from "@pilates/mobile-core";
 
 import App from "../../App";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
+import { preClassMarksKey } from "./pre-class-marks";
 
 jest.setTimeout(20_000);
 
@@ -59,6 +60,8 @@ describe("saving the Trainer's attendance", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
+    // Unsaved marks live on the device (decision 1.2b): each case starts clean.
+    await deviceStorage.setItem(preClassMarksKey, "{}");
   });
 
   it("goes back to the Agenda and says it was saved there", async () => {
@@ -78,14 +81,8 @@ describe("saving the Trainer's attendance", () => {
       fontSize: 15,
     });
     expect(screen.getByTestId("roster-block")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Lucía Fernández: Asistió" })).toHaveProp(
-      "accessibilityState",
-      { selected: true },
-    );
-    expect(screen.getByRole("button", { name: "Elena Prueba: Faltó" })).toHaveProp(
-      "accessibilityState",
-      { selected: true },
-    );
+    expect(screen.getByRole("button", { name: "Lucía Fernández: Asistió" })).toBeSelected();
+    expect(screen.getByRole("button", { name: "Elena Prueba: Faltó" })).toBeSelected();
     expect(screen.queryByText("Asistencia guardada")).toBeNull();
   });
 });

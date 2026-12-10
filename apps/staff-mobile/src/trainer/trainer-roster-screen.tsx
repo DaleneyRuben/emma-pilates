@@ -4,17 +4,19 @@ import {
   type TrainerRosterBookingDto,
 } from "@pilates/api-contracts";
 import {
-  EmptyState,
   FootScrollView,
+  formatStartTime,
   illustrations,
   LoadingState,
   NoticeRow,
   PrimaryButton,
   QueryFailure,
   Screen,
+  SectionTitle,
+  SmallButton,
+  StateScreen,
   spacing,
   surfaces,
-  Text,
   TextButton,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
@@ -28,9 +30,10 @@ import { BackBar } from "../ui/back-bar";
 import { useHasStarted } from "../ui/use-has-started";
 import { useMinuteClock } from "../ui/use-minute-clock";
 import { useIsTablet } from "../ui/use-is-tablet";
-import { countLabel } from "../ui/session-time";
+import type { AttendanceOutcome } from "../ui/attendance-choice";
 import { RosterBlock } from "./roster-block";
-import { AttendanceRow, ComingRow, countNewClients, type AttendanceOutcome } from "./roster-rows";
+import { AttendanceRow, ComingRow } from "./roster-rows";
+import { useRosterMarks } from "./pre-class-marks";
 import { requireOk } from "./require-ok";
 import { FootColumnScrollView } from "../ui/foot-column";
 
@@ -40,23 +43,28 @@ type TrainerRosterNavigation = {
   popTo: (screen: "Agenda", params: { attendanceSaved: true }, options: { merge: boolean }) => void;
 };
 
-function savedOutcomes(bookings: TrainerRosterBookingDto[]): Record<string, AttendanceOutcome> {
+/**
+ * Each booking's starting mark: the saved outcome, or «Asistió» for one the
+ * front desk saw arrive (redesign E-I16, editable), else none.
+ */
+function startingOutcomes(bookings: TrainerRosterBookingDto[]): Record<string, AttendanceOutcome> {
   return Object.fromEntries(
     bookings.flatMap((booking) =>
-      booking.attendanceOutcome === undefined || booking.attendanceOutcome === null
-        ? []
-        : [[booking.bookingId, booking.attendanceOutcome]],
+      booking.attendanceOutcome !== undefined && booking.attendanceOutcome !== null
+        ? [[booking.bookingId, booking.attendanceOutcome]]
+        : booking.arrived === true
+          ? [[booking.bookingId, "attended"]]
+          : [],
     ),
   );
 }
 
 /**
- * S03, E6 B + A (board E6C): before the class, who is coming and «Tomar
- * asistencia»; once the class starts, or on that tap, the same screen takes
- * attendance with «Vino» / «No vino». Saving waits for the start (owner,
- * 2026-11-03), which the backend enforces too. Boards I05–I09: the band stays
- * fixed, the list is one white card under its label, and the actions sit in
- * the white footer above the tab bar.
+ * S03, E6 B + A, redesign E-I05–E-I09 and E-I16: before the class, who is
+ * coming and «Tomar asistencia»; once the class starts, or on that tap, the
+ * same screen takes attendance with «Asistió» / «Faltó». Saving waits for the
+ * start (owner, 2026-11-03), which the backend enforces too; marks made
+ * before it stay on the device until saved (decision 1.2b).
  */
 export function TrainerRosterScreen({
   embedded = false,
@@ -80,8 +88,13 @@ export function TrainerRosterScreen({
     },
   });
   // The Trainer's taps sit over the saved outcomes, so a refetch never undoes a tap.
-  const [edits, setEdits] = useState<Record<string, AttendanceOutcome>>({});
-  const [taking, setTaking] = useState(false);
+  const {
+    clear: clearMarks,
+    marks: edits,
+    setMarks: setEdits,
+    stored,
+  } = useRosterMarks(route.params.sessionId);
+  const [tapped, setTaking] = useState(false);
   const [saveError, setSaveError] = useState(false);
   // Owner, 2026-11-03: attendance opens when the class starts, with no closing
   // time; a roster opened before the start opens it by itself at the start.
@@ -114,9 +127,10 @@ export function TrainerRosterScreen({
     );
 
   const session = roster.data.data;
-  const outcomes = { ...savedOutcomes(session.bookings), ...edits };
+  const outcomes = { ...startingOutcomes(session.bookings), ...edits };
   const empty = session.bookings.length === 0;
-  const attendance = started || taking;
+  // Marks kept from an earlier visit bring her back to attendance.
+  const attendance = started || tapped || stored;
   const complete = session.bookings.every((booking) => outcomes[booking.bookingId] !== undefined);
   const saveAttendance = async () => {
     setSaveError(false);
@@ -130,9 +144,9 @@ export function TrainerRosterScreen({
       );
       // Owner, 2026-11-28: the roster has done its job; back to the Agenda,
       // which says «Asistencia guardada». Reopening the class shows the marks.
+      clearMarks();
       if (embedded) {
         // Beside Mi agenda the list stays: read the saved marks back.
-        setEdits({});
         setTaking(false);
         void roster.refetch();
       }
@@ -145,7 +159,22 @@ export function TrainerRosterScreen({
   const marked = session.bookings.filter(
     (booking) => outcomes[booking.bookingId] !== undefined,
   ).length;
-  const missing = session.bookings.length - marked;
+  const unmarked = session.bookings.filter((booking) => outcomes[booking.bookingId] === undefined);
+  // Redesign E-I06: marks only the unmarked ones; gone once all are marked (E-I16aT).
+  const markAll = (
+    <SmallButton
+      label="Marcar a todas: asistió"
+      onPress={() =>
+        setEdits((current) => ({
+          ...current,
+          ...Object.fromEntries(unmarked.map((booking) => [booking.bookingId, "attended"])),
+        }))
+      }
+      testID="roster-mark-all"
+    />
+  );
+  // Decision 1.3: the fault link stays on who is coming and leaves attendance,
+  // except on a class nobody booked (E-I09a).
   const reportFault = (
     <TextButton
       label="Reportar una falla de equipo"
@@ -155,11 +184,8 @@ export function TrainerRosterScreen({
     />
   );
 
-  const title = attendance
-    ? "Asistencia"
-    : empty
-      ? "Quién viene"
-      : `Quién viene · ${countLabel(session.bookings.length, "clienta", "clientas")}`;
+  // Redesign E-I05: «Quién viene» with no count.
+  const title = attendance ? "Asistencia" : "Quién viene";
   // Redesign I01T: beside Mi agenda the list has no screen of its own and no
   // title bar; the class block leads and the rows take the title.
   const Frame = embedded ? View : Screen;
@@ -184,20 +210,23 @@ export function TrainerRosterScreen({
             classTypeName={session.classTypeName}
             endsAt={session.endsAt}
             marked={attendance ? marked : undefined}
-            newClients={countNewClients(session.bookings)}
             now={now}
             startsAt={session.startsAt}
           />
+          {/* Redesign E-I01T: beside Mi agenda the rows take the title, over the secondary. */}
+          {embedded && !empty ? <SectionTitle>{title}</SectionTitle> : null}
+          {attendance && unmarked.length > 0 ? markAll : null}
           {empty ? (
-            <EmptyState
+            // Redesign E-I09: the title alone.
+            <StateScreen
               icon="calendar"
               illustration={illustrations.side}
-              message="No hay reservas para esta clase."
+              layout="card"
+              testIDPrefix="empty-state"
               title="Sin reservas"
-              variant="card"
             />
           ) : (
-            <RowCard label={embedded ? title : undefined} testID="roster-list">
+            <RowCard testID="roster-list">
               {session.bookings.map((booking) =>
                 attendance ? (
                   <AttendanceRow
@@ -219,24 +248,19 @@ export function TrainerRosterScreen({
           {/* Redesign E-I05, E-I06 (rule 27): the actions end the content. */}
           <View style={styles.end} testID="roster-footer">
             {attendance ? (
-              <>
-                {missing > 0 && !empty ? (
-                  <Text style={styles.missing} variant="secundario">
-                    {`Falta marcar a ${countLabel(missing, "clienta", "clientas")}.`}
-                  </Text>
-                ) : null}
-                <PrimaryButton
-                  disabled={empty || !complete || !started}
-                  disabledReason={
-                    started || empty
-                      ? undefined
-                      : "Podrás guardar la asistencia cuando empiece la clase."
-                  }
-                  label="Guardar asistencia"
-                  onPress={() => void saveAttendance()}
-                  testID="roster-save"
-                />
-              </>
+              // Redesign E-I07 and owner question OQ-7 (a): before the start the
+              // disabled button says when it opens; after it, «Guardar asistencia»
+              // stays disabled until every Client is marked.
+              <PrimaryButton
+                disabled={empty || !complete || !started}
+                label={
+                  started
+                    ? "Guardar asistencia"
+                    : `Guardar a las ${formatStartTime(session.startsAt)}`
+                }
+                onPress={() => void saveAttendance()}
+                testID="roster-save"
+              />
             ) : null}
             {!attendance && !empty ? (
               <PrimaryButton
@@ -245,7 +269,7 @@ export function TrainerRosterScreen({
                 testID="roster-take-attendance"
               />
             ) : null}
-            {reportFault}
+            {!attendance || empty ? reportFault : null}
           </View>
         </PanelSheet>
       </Scroll>
@@ -265,7 +289,6 @@ function PanelSheet({ children, on }: { children: ReactNode; on: boolean }) {
 
 const styles = StyleSheet.create({
   centered: { alignItems: "center", flex: 1, gap: spacing.lg, justifyContent: "center" },
-  missing: { textAlign: "center" },
   panel: { flex: 1, paddingTop: spacing.sm },
   end: { gap: spacing.sm, marginTop: spacing.xs },
   // Redesign E-I05: the link is centred under the button, underlined.

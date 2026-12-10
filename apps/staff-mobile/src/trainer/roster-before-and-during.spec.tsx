@@ -1,10 +1,11 @@
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { formatListDate } from "@pilates/api-contracts";
-import { clearMobileQueryCache, formatStartTime } from "@pilates/mobile-core";
+import { clearMobileQueryCache, deviceStorage, formatStartTime } from "@pilates/mobile-core";
 import { Dimensions, StyleSheet } from "react-native";
 
 import App from "../../App";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
+import { preClassMarksKey } from "./pre-class-marks";
 
 jest.setTimeout(20_000);
 
@@ -59,6 +60,8 @@ describe("Trainer roster before and during the class (E6 B + A)", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
+    // Unsaved marks live on the device (decision 1.2b): each case starts clean.
+    await deviceStorage.setItem(preClassMarksKey, "{}");
   });
 
   it("shows who is coming before the class, with the new Client's note", async () => {
@@ -130,10 +133,7 @@ describe("Trainer roster before and during the class (E6 B + A)", () => {
     expect(block.queryByText(`En curso · termina ${formatStartTime(endsAt)}`)).toBeNull();
     expect(block.getByText("Marcadas 1 de 3")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Tomar asistencia" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Lucía Fernández: Asistió" })).toHaveProp(
-      "accessibilityState",
-      { selected: true },
-    );
+    expect(screen.getByRole("button", { name: "Lucía Fernández: Asistió" })).toBeSelected();
     expect(screen.queryByText(/^Falta marcar/)).toBeNull();
     expect(screen.getByRole("button", { name: "Guardar asistencia" })).toHaveProp(
       "accessibilityState",
