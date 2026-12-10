@@ -149,4 +149,14 @@ describe("ConfirmationSheet", () => {
     await fireEvent(screen.getByTestId("logout-sheet-modal"), "requestClose");
     expect(onDismiss).not.toHaveBeenCalled();
   });
+
+  // C17e: the action waits for the NIT or CI and says so as its own label.
+  it("writes the confirming action's disabled reason as its label", async () => {
+    const screen = await renderSheet({ confirmDisabledReason: "Completa el NIT o CI" });
+
+    const confirm = screen.getByTestId("logout-confirm");
+    expect(confirm).toBeDisabled();
+    expect(within(confirm).getByText("Completa el NIT o CI")).toBeOnTheScreen();
+    expect(screen.getAllByText("Completa el NIT o CI")).toHaveLength(1);
+  });
 });

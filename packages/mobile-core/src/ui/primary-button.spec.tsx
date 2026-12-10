@@ -1,4 +1,4 @@
-import { fireEvent, render } from "@testing-library/react-native";
+import { fireEvent, render, within } from "@testing-library/react-native";
 
 import { PrimaryButton } from "./primary-button";
 import { textVariants } from "./type-scale";
@@ -76,30 +76,33 @@ describe("PrimaryButton palette B", () => {
     },
   );
 
-  // Redesign (lote 1): a disabled button is white with a dashed 400 outline,
-  // with its reason written beside it.
-  it("draws disabled white with a dashed 400 border, the same weight, and says why", async () => {
+  // Design principles §3.5 (no loose lines): a blocked action says why as its
+  // own label, white with a dashed 400 outline; the reason stays its hint.
+  it("draws disabled white with a dashed 400 border and the reason as its label", async () => {
     const screen = await render(
-      <PrimaryButton
-        disabled
-        disabledReason="No disponible: tu plan está congelado ese día"
-        label="Reservar clase"
-      />,
+      <PrimaryButton disabled disabledReason="Sin clases en tu plan" label="Reservar clase" />,
     );
 
-    expect(screen.getByRole("button", { name: "Reservar clase" })).toHaveStyle({
+    const button = screen.getByRole("button", { name: "Reservar clase" });
+    expect(button).toHaveStyle({
       backgroundColor: "#FFFBFB",
       borderColor: "#CDA697",
       borderStyle: "dashed",
       borderWidth: 1.5,
     });
-    expect(screen.getByText("Reservar clase")).toHaveStyle({
+    expect(button).toHaveProp("accessibilityHint", "Sin clases en tu plan");
+    expect(within(button).getByText("Sin clases en tu plan")).toHaveStyle({
       ...textVariants.boton,
       color: "#93615D",
     });
-    expect(screen.getByText("No disponible: tu plan está congelado ese día")).toHaveStyle(
-      textVariants.secundario,
-    );
+    expect(screen.queryByText("Reservar clase")).toBeNull();
+    expect(screen.getAllByText("Sin clases en tu plan")).toHaveLength(1);
+  });
+
+  it("keeps its own label when disabled without a reason", async () => {
+    const screen = await render(<PrimaryButton disabled label="Reservar clase" />);
+
+    expect(screen.getByText("Reservar clase")).toBeOnTheScreen();
   });
 
   it("hides the reason while the button can be pressed", async () => {
