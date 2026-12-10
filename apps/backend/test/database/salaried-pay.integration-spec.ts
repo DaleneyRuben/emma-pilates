@@ -306,7 +306,10 @@ describe('salaried pay statements (PostgreSQL)', () => {
 
     await expect(approve()).resolves.toBe('pay_statement_attendance_pending');
     const [own] = await statements.listOwnStatements(nutritionist);
-    expect(own).toMatchObject({ totalCentavos: 10_000, unmarkedEvaluations: 1 });
+    expect(own).toMatchObject({
+      totalCentavos: 10_000,
+      unmarkedEvaluations: 1,
+    });
     expect(own.lines.map((line) => line.kind)).toEqual([
       'evaluation',
       'evaluation',
@@ -318,7 +321,10 @@ describe('salaried pay statements (PostgreSQL)', () => {
     });
     await statements.draftMonth(november);
     const [marked] = await statements.listOwnStatements(nutritionist);
-    expect(marked).toMatchObject({ totalCentavos: 15_000, unmarkedEvaluations: 0 });
+    expect(marked).toMatchObject({
+      totalCentavos: 15_000,
+      unmarkedEvaluations: 0,
+    });
     await expect(approve()).resolves.toBe('approved');
   });
 });

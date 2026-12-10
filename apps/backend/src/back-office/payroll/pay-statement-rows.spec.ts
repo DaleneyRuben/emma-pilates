@@ -59,7 +59,11 @@ describe('pay statement view', () => {
       const view = toOwnView(row('NUTRITIONIST', lines));
       expect(view.unmarkedEvaluations).toBe(2);
       expect(view.lines).toEqual([
-        { kind: 'evaluation', detail: 'mar 3 nov · Ana', amountCentavos: 5_000 },
+        {
+          kind: 'evaluation',
+          detail: 'mar 3 nov · Ana',
+          amountCentavos: 5_000,
+        },
       ]);
     });
 
