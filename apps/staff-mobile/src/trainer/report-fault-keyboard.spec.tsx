@@ -41,26 +41,17 @@ describe("Trainer fault report with the keyboard up", () => {
     );
   });
 
-  it("scrolls «Enviar reporte» above the keyboard while she writes what happened", async () => {
+  it("scrolls «Enviar reporte» above the keyboard only while she writes what happened", async () => {
     const scrollToEnd = jest
       .spyOn(ScrollView.prototype as { scrollToEnd: () => void }, "scrollToEnd")
       .mockImplementation(() => undefined);
     const screen = await openForm();
 
+    await keyboardShown();
+    expect(scrollToEnd).not.toHaveBeenCalled();
+
     await fireEvent(screen.getByTestId("report-fault-description"), "focus");
     await keyboardShown();
-
     expect(scrollToEnd).toHaveBeenCalled();
-  });
-
-  it("leaves the scroll alone while no field is being written", async () => {
-    const scrollToEnd = jest
-      .spyOn(ScrollView.prototype as { scrollToEnd: () => void }, "scrollToEnd")
-      .mockImplementation(() => undefined);
-    await openForm();
-
-    await keyboardShown();
-
-    expect(scrollToEnd).not.toHaveBeenCalled();
   });
 });

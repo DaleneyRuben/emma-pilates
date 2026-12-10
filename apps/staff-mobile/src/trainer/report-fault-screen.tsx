@@ -5,7 +5,6 @@ import {
 } from "@pilates/api-contracts";
 import {
   FormField,
-  FormScrollView,
   LoadingState,
   NoticeRow,
   PrimaryButton,
@@ -25,6 +24,7 @@ import type { ReportFaultParams } from "../navigation/staff-route-params";
 import { bodyScroll, CardLabel } from "../ui/card-pieces";
 import { BackBar } from "../ui/back-bar";
 import { FilterChips } from "../ui/filter-chips";
+import { ClippedFormScrollView } from "../ui/foot-column";
 import { useIsTablet } from "../ui/use-is-tablet";
 import { DamageCounter, OutOfServiceSwitch, UnitTiles, unitName } from "./report-fault-pieces";
 
@@ -50,6 +50,10 @@ export function ReportFaultScreen({ route }: { route: { params: ReportFaultParam
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<"failed" | "conflict" | null>(null);
   const [sent, setSent] = useState<string | null>(null);
+  // Tester BUG2: while she writes, «Enviar reporte» scrolls above the keyboard.
+  const [describing, setDescribing] = useState(false);
+  // The keyboard's avoidance measures from the form's top, under the band.
+  const [bandBottom, setBandBottom] = useState(0);
 
   const { back, branchName } = source;
   const header = (
@@ -165,69 +169,80 @@ export function ReportFaultScreen({ route }: { route: { params: ReportFaultParam
 
   return (
     <Screen style={styles.screen}>
-      {header}
-      <View style={bodyScroll.clip}>
-        <FormScrollView contentContainerStyle={[bodyScroll.content, column]} testID="report-fault">
-          <View style={styles.card}>
-            <CardLabel>¿Qué equipo?</CardLabel>
-            <FilterChips
-              onSelect={choose}
-              options={types.map((type) => ({ id: type.id, label: type.name }))}
-              selected={shown.id}
-              testID="report-fault-types"
-            />
-          </View>
-          {byQuantity ? (
-            <DamageCounter
-              count={damaged}
-              onChange={setCount}
-              titled={problem !== "conflict"}
-              usable={shown.usable}
-            />
-          ) : (
-            <UnitTiles
-              chosenId={piece?.id ?? null}
-              label={shown.name}
-              onChoose={setChosen}
-              units={shown.units}
-            />
-          )}
-          <View style={styles.card}>
-            <FormField
-              label="¿Qué pasó?"
-              maxLength={500}
-              multiline
-              onChangeText={setDescription}
-              style={styles.textArea}
-              testID="report-fault-description"
-              value={description}
-            />
-          </View>
-          {byQuantity ? null : (
-            <OutOfServiceSwitch onChange={setOutOfService} value={outOfService} />
-          )}
-          {/* Audit E33 (E-I10, rule 27): «Enviar reporte» and its line end the
-              content, as the reception's fault does; no white band over the form. */}
-          <View style={bodyScroll.end} testID="report-fault-actions">
-            {problem === "failed" ? (
-              <NoticeRow bordered message="No pudimos enviar el reporte." />
-            ) : null}
-            {problem === "conflict" ? (
-              <NoticeRow
-                bordered
-                message={`Solo hay ${shown.usable} que ${shown.usable === 1 ? "se puede" : "se pueden"} usar.`}
-              />
-            ) : null}
-            <PrimaryButton
-              busy={busy}
-              disabled={!ready}
-              label="Enviar reporte"
-              onPress={() => void send()}
-              testID="report-fault-send"
-            />
-          </View>
-        </FormScrollView>
+      <View
+        onLayout={(event) => {
+          const { height, y } = event.nativeEvent.layout;
+          setBandBottom(y + height);
+        }}
+      >
+        {header}
       </View>
+      <ClippedFormScrollView
+        contentContainerStyle={[bodyScroll.content, column]}
+        keyboardDismissMode="on-drag"
+        keyboardVerticalOffset={bandBottom}
+        revealEndWithKeyboard={describing}
+        testID="report-fault"
+      >
+        <View style={styles.card}>
+          <CardLabel>¿Qué equipo?</CardLabel>
+          <FilterChips
+            onSelect={choose}
+            options={types.map((type) => ({ id: type.id, label: type.name }))}
+            selected={shown.id}
+            testID="report-fault-types"
+          />
+        </View>
+        {byQuantity ? (
+          <DamageCounter
+            count={damaged}
+            onChange={setCount}
+            titled={problem !== "conflict"}
+            usable={shown.usable}
+          />
+        ) : (
+          <UnitTiles
+            chosenId={piece?.id ?? null}
+            label={shown.name}
+            onChoose={setChosen}
+            units={shown.units}
+          />
+        )}
+        <View style={styles.card}>
+          <FormField
+            label="¿Qué pasó?"
+            maxLength={500}
+            multiline
+            onBlur={() => setDescribing(false)}
+            onChangeText={setDescription}
+            onFocus={() => setDescribing(true)}
+            style={styles.textArea}
+            testID="report-fault-description"
+            value={description}
+          />
+        </View>
+        {byQuantity ? null : <OutOfServiceSwitch onChange={setOutOfService} value={outOfService} />}
+        {/* Audit E33 (E-I10, rule 27): «Enviar reporte» and its line end the
+              content, as the reception's fault does; no white band over the form. */}
+        <View style={bodyScroll.end} testID="report-fault-actions">
+          {problem === "failed" ? (
+            <NoticeRow bordered message="No pudimos enviar el reporte." />
+          ) : null}
+          {problem === "conflict" ? (
+            <NoticeRow
+              bordered
+              message={`Solo hay ${shown.usable} que ${shown.usable === 1 ? "se puede" : "se pueden"} usar.`}
+            />
+          ) : null}
+          <PrimaryButton
+            busy={busy}
+            disabled={!ready}
+            label="Enviar reporte"
+            onPress={() => void send()}
+            testID="report-fault-send"
+          />
+        </View>
+      </ClippedFormScrollView>
     </Screen>
   );
 }
