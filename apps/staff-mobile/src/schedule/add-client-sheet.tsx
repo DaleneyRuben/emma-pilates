@@ -2,6 +2,7 @@ import { useGetAssistantClientOverview, type AssistantClientDto } from "@pilates
 import {
   ClientFace,
   ConfirmationSheet,
+  FormSheet,
   IconRowGroup,
   NoticeRow,
   QueryFailure,
@@ -18,7 +19,6 @@ import { bookingRefusal } from "../assistant/booking-refusals";
 import { ClientSearchField, SearchHint, useClientSearch } from "../assistant/client-search-parts";
 import { useStaffFetcher } from "../staff-fetcher";
 import { PersonRow } from "../ui/person-row";
-import { SearchSheetFrame } from "./search-sheet-frame";
 
 const fallback = "No pudimos completar la reserva. Inténtalo de nuevo.";
 
@@ -126,7 +126,7 @@ function SearchSheet({
   const search = useClientSearch();
   const { results, searching } = search;
   return (
-    <SearchSheetFrame onClose={onClose} testID="add-client-sheet" visible={visible}>
+    <FormSheet onClose={onClose} testID="add-client-sheet" visible={visible}>
       <SheetTitle style={styles.title}>Agregar una clienta</SheetTitle>
       <Text variant="cuerpo">{`${klass.classTypeName} · ${klass.when}`}</Text>
       <View style={styles.field}>
@@ -146,7 +146,7 @@ function SearchSheet({
           ))}
         </IconRowGroup>
       )}
-    </SearchSheetFrame>
+    </FormSheet>
   );
 }
 
