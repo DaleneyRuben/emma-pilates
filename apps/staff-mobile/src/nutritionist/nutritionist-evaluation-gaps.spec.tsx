@@ -102,7 +102,8 @@ describe("Nutritionist Evaluation gaps (S15, S17)", () => {
 
     const sheet = within(screen.getByTestId("time-wheel-sheet"));
     expect(sheet.getByText("9:00")).toBeOnTheScreen();
-    expect(sheet.getByText("Cada 15 minutos, de 6:00 a 22:00")).toBeOnTheScreen();
+    // E-N09a: no «Cada 15 minutos…» line under the start.
+    expect(sheet.queryByText(/Cada 15 minutos/)).toBeNull();
     expect(sheet.getByRole("button", { name: "Hora 9" })).toBeSelected();
     expect(sheet.getByRole("button", { name: "Minuto 00" })).toBeSelected();
     expect(sheet.queryByRole("button", { name: "Hora 22" })).toBeNull();
@@ -130,9 +131,12 @@ describe("Nutritionist Evaluation gaps (S15, S17)", () => {
     expect(sheet.getByText("22:00")).toBeOnTheScreen();
     await fireEvent.press(sheet.getByRole("button", { name: "Hora 21" }));
     expect(sheet.getByText("21:45")).toBeOnTheScreen();
-    expect(sheet.getByText("45 min · 1 turno de 45 min")).toBeOnTheScreen();
+    // E-N09b: under an hour the length is the turno line alone.
+    expect(sheet.getByText("1 turno de 45 min")).toBeOnTheScreen();
     expect(sheet.getByRole("button", { name: "Minuto 30" })).toBeDisabled();
-    await fireEvent.press(sheet.getByRole("button", { name: /^Volver/ }));
+    // E-N09: the sheet's X closes it; there is no «Volver».
+    expect(sheet.queryByRole("button", { name: /^Volver/ })).toBeNull();
+    await fireEvent.press(sheet.getByRole("button", { name: "Cerrar" }));
 
     expect(screen.getByRole("button", { name: "Hora de fin: Elegir" })).toBeOnTheScreen();
   });

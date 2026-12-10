@@ -152,14 +152,13 @@ describe("Nutritionist agenda and availability", () => {
       "Editar horario Jueves, 15:00 – 18:00",
       "Editar horario Sábado, 9:00 – 12:00",
     ]);
-    expect(screen.getByText("5 turnos · 2 con reserva")).toBeOnTheScreen();
-    expect(screen.getByText("4 turnos · 1 con reserva")).toBeOnTheScreen();
-    expect(screen.getByText("4 turnos · sin reservas")).toBeOnTheScreen();
+    // E-N05: the branch first, then the turnos and «reservado(s)».
+    expect(screen.getByText("Centro · 5 turnos · 2 reservados")).toBeOnTheScreen();
+    expect(screen.getByText("Centro · 4 turnos · 1 reservado")).toBeOnTheScreen();
+    expect(screen.getByText("Centro · 4 turnos · sin reservas")).toBeOnTheScreen();
     expect(screen.getByText("Desde el jue 1 oct")).toBeOnTheScreen();
-    // v2 S16: a tab root with the fixed «Nuevo horario» under the rows.
-    expect(
-      screen.getByText("Las clientas eligen turnos de 45 min dentro de estos rangos."),
-    ).toBeOnTheScreen();
+    // E-N05: no SoftNote about the 45-minute turnos.
+    expect(screen.queryByText(/Las clientas eligen turnos/)).toBeNull();
     expect(screen.getByText("Lun")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: /^Volver/ })).toBeNull();
     expect(screen.getAllByRole("button", { name: "Nuevo horario" })).toHaveLength(1);
@@ -183,9 +182,8 @@ describe("Nutritionist agenda and availability", () => {
         borderRadius: 20,
       });
     });
-    expect(
-      screen.getByText("Publica un rango y las clientas podrán reservar su evaluación."),
-    ).toBeOnTheScreen();
+    // E-N06: the title alone, no note.
+    expect(screen.queryByText(/Publica un rango/)).toBeNull();
   });
 
   it("publishes a new block from today at the only Branch", async () => {
@@ -353,9 +351,10 @@ describe("Nutritionist agenda and availability", () => {
       screen.getByRole("button", { name: "Editar horario Lunes, 9:00 – 13:00" }),
     );
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Eliminar horario" })).toBeOnTheScreen();
+      expect(screen.getByRole("button", { name: "Quitar horario" })).toBeOnTheScreen();
     });
-    await fireEvent.press(screen.getByRole("button", { name: "Eliminar horario" }));
+    // E-N08: «Eliminar horario» is now «Quitar horario».
+    await fireEvent.press(screen.getByRole("button", { name: "Quitar horario" }));
 
     const sheet = within(screen.getByTestId("block-change-sheet"));
     expect(sheet.getByText("¿Quitar este horario?")).toBeOnTheScreen();
