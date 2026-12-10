@@ -32,12 +32,6 @@ const branchNamed = (name: string) =>
 const evening = new Date(now.getTime() + 8 * hour);
 const nextMorning = new Date(now.getTime() + 22 * hour);
 
-// What the drawer should hold, as an Administrator reads it (never blind).
-const seen = (centavos: number | null): number => {
-  if (centavos === null) throw new Error('Read blind');
-  return centavos;
-};
-
 describe('Prisma Back Office cash closes', () => {
   let world: PaymentWorld;
   let assistant: AuthenticatedPrincipal;
@@ -92,32 +86,30 @@ describe('Prisma Back Office cash closes', () => {
     ).resolves.toEqual({
       branchId: urubo,
       businessDate: civil('2026-09-21'),
-      expectedCentavos:
-        seen(before.expectedCentavos) + 2 * first.amountDueCentavos,
+      expectedCentavos: before.expectedCentavos + 2 * first.amountDueCentavos,
       cashPaymentCount: before.cashPaymentCount + 2,
       voidedCashCentavos: before.voidedCashCentavos,
+      blindCount: false,
       close: null,
     });
   });
 
   it('records one close a day per Branch, audited, and refuses a second', async () => {
     const sale = await cashSale(centro, now);
-    // Staff usability 3.5: the Assistant counts blind; only the
-    // Administrator sees what the drawer should hold before the close.
+    // Staff usability 3.5: the Assistant counts blind until she closes;
+    // the Administrator never does.
     await expect(
       closes().readToday({ branchId: centro }, assistant),
-    ).resolves.toMatchObject({
-      expectedCentavos: null,
-      voidedCashCentavos: null,
-    });
+    ).resolves.toMatchObject({ blindCount: true });
     const today = await closes().readToday({ branchId: centro }, administrator);
+    expect(today.blindCount).toBe(false);
     expect(today.expectedCentavos).toBeGreaterThanOrEqual(
       sale.amountDueCentavos,
     );
     const key = randomUUID();
     const input = {
       branchId: centro,
-      countedCentavos: seen(today.expectedCentavos) - 1_000,
+      countedCentavos: today.expectedCentavos - 1_000,
       note: '  Faltó cambio  ',
     };
 
@@ -126,9 +118,9 @@ describe('Prisma Back Office cash closes', () => {
       id: expect.any(String) as string,
       branchId: centro,
       businessDate: civil('2026-09-21'),
-      expectedCentavos: seen(today.expectedCentavos),
+      expectedCentavos: today.expectedCentavos,
       cashPaymentCount: today.cashPaymentCount,
-      countedCentavos: seen(today.expectedCentavos) - 1_000,
+      countedCentavos: today.expectedCentavos - 1_000,
       differenceCentavos: -1_000,
       note: 'Faltó cambio',
       closedAt: evening,
@@ -143,10 +135,7 @@ describe('Prisma Back Office cash closes', () => {
     ).resolves.toBe('cash_close_already_recorded');
     await expect(
       closes().readToday({ branchId: centro }, assistant),
-    ).resolves.toMatchObject({
-      expectedCentavos: seen(today.expectedCentavos),
-      close,
-    });
+    ).resolves.toMatchObject({ blindCount: false, close });
     await expect(
       world.prisma.auditRecord.findMany({
         where: { targetId: close.id },
@@ -166,8 +155,8 @@ describe('Prisma Back Office cash closes', () => {
         branchId: centro,
         metadata: {
           businessDate: '2026-09-21',
-          expectedCentavos: seen(today.expectedCentavos),
-          countedCentavos: seen(today.expectedCentavos) - 1_000,
+          expectedCentavos: today.expectedCentavos,
+          countedCentavos: today.expectedCentavos - 1_000,
           differenceCentavos: -1_000,
         },
       },
@@ -269,7 +258,7 @@ describe('Prisma Back Office cash closes', () => {
     ).recordCashClose(
       {
         branchId: urubo,
-        countedCentavos: seen(today.expectedCentavos),
+        countedCentavos: today.expectedCentavos,
         note: null,
       },
       administrator,
@@ -290,7 +279,7 @@ describe('Prisma Back Office cash closes', () => {
     expect(byDate.get(civil('2026-09-21').toISOString())).toEqual({
       businessDate: civil('2026-09-21'),
       status: 'closed',
-      cashSalesCentavos: seen(today.expectedCentavos) + late.amountDueCentavos,
+      cashSalesCentavos: today.expectedCentavos + late.amountDueCentavos,
       cashPaymentCount: today.cashPaymentCount + 1,
       voidedCashCentavos: firstOfToday.amountDueCentavos,
       close: {
