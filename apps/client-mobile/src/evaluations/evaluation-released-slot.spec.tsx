@@ -73,9 +73,7 @@ describe("A paid Evaluation whose slot the studio released", () => {
       minHeight: 24,
       paddingHorizontal: 8,
     });
-    expect(
-      screen.getByText("Tu pago de Bs 70 sigue vigente: elige otro turno y no pagas de nuevo."),
-    ).toBeOnTheScreen();
+    expect(screen.getByText("Tu pago de Bs 70 sigue vigente.")).toBeOnTheScreen();
     expect(screen.queryByText(/Ya no se puede/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Cancelar evaluación" })).toBeNull();
 

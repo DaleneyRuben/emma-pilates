@@ -57,11 +57,10 @@ describe("The payment state of a paid Evaluation", () => {
     const screen = await openWith([paid("pending")]);
 
     const card = await screen.findByTestId("next-evaluation");
-    expect(within(card).getByText(/Pago en revisión · llega 10 min antes$/)).toBeOnTheScreen();
-    expect(
-      screen.getByText("El estudio revisa tu comprobante de Bs 70 y te avisa por la app."),
-    ).toHaveStyle({ fontSize: 14 });
-    expectLine(screen, "info");
+    expect(within(card).getByText("Bs 70 · Pago en revisión")).toBeOnTheScreen();
+    // C13e (round 2): the card keeps the state and the actions, no aviso.
+    expect(screen.queryByText(/El estudio revisa tu comprobante/)).toBeNull();
+    expect(screen.queryByTestId("next-evaluation-line")).toBeNull();
     expect(screen.queryByText(/^Pagada/)).toBeNull();
   });
 
@@ -76,8 +75,10 @@ describe("The payment state of a paid Evaluation", () => {
     const screen = await openWith([paid("rejected")]);
 
     const card = await screen.findByTestId("next-evaluation");
-    expect(within(card).getByText(/Pago rechazado · llega 10 min antes$/)).toBeOnTheScreen();
-    expectLine(screen, "alert");
+    expect(within(card).getByText("Bs 70 · Pago rechazado")).toBeOnTheScreen();
+    // C13h (round 2): no «El estudio no aprobó…» aviso under the card.
+    expect(screen.queryByText(/no aprobó tu comprobante/)).toBeNull();
+    expect(screen.queryByTestId("next-evaluation-line")).toBeNull();
     expect(screen.getByRole("button", { name: "Cancelar evaluación" })).toBeOnTheScreen();
   });
 
@@ -85,10 +86,9 @@ describe("The payment state of a paid Evaluation", () => {
     const screen = await openWith([paid("confirmed", { cancellable: false, reschedulable: true })]);
 
     const card = await screen.findByTestId("next-evaluation");
-    expect(within(card).getByText(/Pagada · llega 10 min antes$/)).toBeOnTheScreen();
-    expect(
-      screen.getByText("Puedes reprogramarla hasta 3 horas antes. El pago sigue con ella."),
-    ).toBeOnTheScreen();
+    expect(within(card).getByText("Bs 70 · Pagada")).toBeOnTheScreen();
+    // C13f: the studio's Cancellation Window (BG-1), «2 h 30» in the fixture.
+    expect(screen.getByText("Puedes reprogramarla hasta 2 h 30 antes.")).toBeOnTheScreen();
     expectLine(screen, "clock");
     expect(screen.queryByRole("button", { name: "Cancelar evaluación" })).toBeNull();
   });
@@ -97,8 +97,8 @@ describe("The payment state of a paid Evaluation", () => {
     const screen = await openWith([paid(undefined)]);
 
     const card = await screen.findByTestId("next-evaluation");
-    expect(within(card).getByText(/Pagada · llega 10 min antes$/)).toBeOnTheScreen();
-    expect(screen.getByText("Puedes cancelarla hasta 3 horas antes.")).toBeOnTheScreen();
+    expect(within(card).getByText("Bs 70 · Pagada")).toBeOnTheScreen();
+    expect(screen.getByText("Puedes cancelarla hasta 2 h 30 antes.")).toBeOnTheScreen();
   });
 
   it("labels a past paid Evaluation whose transfer is still pending", async () => {

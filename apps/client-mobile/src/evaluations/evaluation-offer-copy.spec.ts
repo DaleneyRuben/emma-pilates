@@ -62,7 +62,7 @@ describe("planOfferLine", () => {
     const freeFrom = formatListDate(boliviaInstant(secondDay, "09:00"));
 
     expect(planOfferLine(mixed)).toBe(
-      `Desde el ${freeFrom}, tu primera evaluación del trimestre es gratis. Antes cuesta Bs 70.`,
+      `Desde el ${freeFrom}, tu primera evaluación del trimestre es gratis.`,
     );
   });
 

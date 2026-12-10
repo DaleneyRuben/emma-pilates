@@ -60,13 +60,9 @@ describe("The studio QR on a paid Evaluation", () => {
     // Round 2 (C10): the QR card has no «Escanéalo…» line.
     expect(screen.queryByText(/Escanéalo/)).toBeNull();
     expect(await screen.findByLabelText("Código QR del estudio")).toBeOnTheScreen();
-    expect(screen.getByText("Adjunta tu comprobante para continuar")).toBeOnTheScreen();
+    // C14b (round 2): the button is just off until the receipt is in, no line.
+    expect(screen.queryByText("Adjunta tu comprobante para continuar")).toBeNull();
     expect(screen.getByRole("button", { name: "Confirmar evaluación" })).toBeDisabled();
-    // FIX-089: the reason is the off button's own line, under it.
-    expect(screen.getByRole("button", { name: "Confirmar evaluación" })).toHaveProp(
-      "accessibilityHint",
-      "Adjunta tu comprobante para continuar",
-    );
 
     await fireEvent.press(
       screen.getByRole("button", { name: "Sube tu comprobante de transferencia" }),
@@ -75,7 +71,8 @@ describe("The studio QR on a paid Evaluation", () => {
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "Confirmar evaluación" })).toBeEnabled();
     });
-    expect(screen.getByText("El estudio revisa tu pago y te avisa por la app")).toBeOnTheScreen();
+    // C14c (round 2): no «El estudio revisa tu pago…» line over the button.
+    expect(screen.queryByText(/El estudio revisa tu pago/)).toBeNull();
   });
 
   it("keeps the free Confirma tu cita without a QR", async () => {
@@ -110,7 +107,9 @@ describe("The studio QR on a paid Evaluation", () => {
     // Round 2 (C10): the QR card has no «Escanéalo…» line.
     expect(sheet.queryByText(/Escanéalo/)).toBeNull();
     expect(await sheet.findByLabelText("Código QR del estudio")).toBeOnTheScreen();
-    await fireEvent.press(sheet.getByRole("button", { name: "Volver" }));
+    // C15c (round 2): the sheet's X, no «Volver» link.
+    expect(sheet.queryByRole("button", { name: "Volver" })).toBeNull();
+    await fireEvent.press(sheet.getByRole("button", { name: "Cerrar" }));
 
     expect(screen.queryByTestId("evaluation-receipt-sheet")).toBeNull();
     expect(jest.mocked(ImagePicker.launchImageLibraryAsync)).not.toHaveBeenCalled();
@@ -158,7 +157,7 @@ describe("The studio QR on a paid Evaluation", () => {
     });
     await fireEvent.press(
       within(screen.getByTestId("evaluation-receipt-sheet")).getByRole("button", {
-        name: "Volver",
+        name: "Cerrar",
       }),
     );
     await fireEvent.press(

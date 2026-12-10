@@ -25,7 +25,7 @@ env:
     visible: "Reserva tu evaluación"
     timeout: 15000
 - assertVisible: "Días disponibles"
-- assertVisible: "Puedes reservar hasta 3 horas antes."
+- assertNotVisible: "Puedes reservar hasta.*"
 - takeScreenshot: fix057-2-sin-reservar
 - tapOn:
     text: "Turno .*"
@@ -39,7 +39,7 @@ env:
 - tapOn: "Sube tu comprobante de transferencia"
 - runFlow: subflows/pick-first-photo.yaml
 - extendedWaitUntil:
-    visible: "El estudio revisa tu pago y te avisa por la app"
+    visible: "Comprobante (adjunto|listo).*"
     timeout: 60000
 - tapOn: "Confirmar evaluación"
 - runFlow: subflows/dismiss-push-permission.yaml
@@ -50,8 +50,8 @@ env:
     timeout: 15000
 # C5 pick C: the appointment block names the price and state, the actions sit
 # inside it.
-- assertVisible: ".*Pago en revisión · llega 10 min antes"
-- assertVisible: "El estudio revisa tu comprobante de Bs 70 y te avisa por la app."
+- assertVisible: "Bs 70 · Pago en revisión"
+- assertNotVisible: "El estudio revisa tu comprobante.*"
 - takeScreenshot: fix057-3-pago-en-revision
 - tapOn: "Cambiar fecha"
 - extendedWaitUntil:

@@ -74,16 +74,14 @@ describe("Rescheduling a paid Evaluation", () => {
     const { before, fetcher } = setUp();
     const screen = await openPicker(fetcher);
 
-    expect(
-      screen.getByText(`Cambias tu cita del ${turno(before)}, 09:45. Elige el nuevo horario.`),
-    ).toBeOnTheScreen();
+    expect(screen.getByText(`Cambias tu cita del ${turno(before)}, 09:45.`)).toBeOnTheScreen();
     expect(screen.queryByText(/evaluación gratuita/)).toBeNull();
     expect(screen.queryByText("¿Otra evaluación?")).toBeNull();
-    expect(screen.getByText("Puedes reprogramarla hasta 3 horas antes.")).toBeOnTheScreen();
+    expect(screen.getByText("Puedes reprogramarla hasta 2 h 30 antes.")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Turno 09:45" })).toBeNull();
   });
 
-  it("asks before moving and «Volver» moves nothing", async () => {
+  it("asks before moving and the X moves nothing", async () => {
     const { after, before, fetcher } = setUp();
     const screen = await openPicker(fetcher);
     await fireEvent.press(screen.getByRole("button", { name: dayName(secondDay) }));
@@ -92,10 +90,9 @@ describe("Rescheduling a paid Evaluation", () => {
     expect(await screen.findByText("¿Mover tu evaluación?")).toBeOnTheScreen();
     expect(screen.getByText(`Antes: ${turno(before)}, 09:45`)).toBeOnTheScreen();
     expect(screen.getByText(`Ahora: ${turno(after)}, 15:00`)).toBeOnTheScreen();
-    expect(screen.getByText("El pago se mantiene: no pagas de nuevo.")).toBeOnTheScreen();
-    expect(
-      screen.getByText("El horario anterior queda libre para otras clientas."),
-    ).toBeOnTheScreen();
+    // C13w (round 2): one fact, no note about the freed turno.
+    expect(screen.getByText("No pagas de nuevo.")).toBeOnTheScreen();
+    expect(screen.queryByText(/queda libre/)).toBeNull();
     expect(rescheduleCalled(fetcher)).toBe(false);
 
     await fireEvent.press(
@@ -125,6 +122,10 @@ describe("Rescheduling a paid Evaluation", () => {
       expect.anything(),
     );
     expect(await screen.findByText("Evaluación reprogramada")).toBeOnTheScreen();
+    // C13t3 (round 2): the toast drops its date line.
+    expect(
+      screen.queryByText(/^Miércoles|^Jueves|^Viernes|^Sábado|^Domingo|^Lunes|^Martes/),
+    ).toBeNull();
     expect(screen.queryByText("Confirmar evaluación")).toBeNull();
   });
 });

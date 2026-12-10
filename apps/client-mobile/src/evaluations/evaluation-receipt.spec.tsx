@@ -211,9 +211,7 @@ describe("Paid Evaluation receipt", () => {
       ).toBeNull();
     });
     expect(attached).toEqual([JSON.stringify({ imageAssetId: "asset-1" })]);
-    expect(
-      await screen.findByText("El estudio revisa tu comprobante de Bs 70 y te avisa por la app."),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText("Bs 70 · Pago en revisión")).toBeOnTheScreen();
   });
 
   // Board C13h (owner 2026-11-27): a rejected receipt keeps the Evaluation
@@ -246,9 +244,9 @@ describe("Paid Evaluation receipt", () => {
     );
     const screen = await openProfileRow(fetcher, "Evaluación nutricional");
 
-    expect(
-      await screen.findByText("El estudio no aprobó tu comprobante de Bs 70."),
-    ).toBeOnTheScreen();
+    // C13h (round 2): the state says it; no aviso under the card.
+    expect(await screen.findByText("Bs 70 · Pago rechazado")).toBeOnTheScreen();
+    expect(screen.queryByText(/no aprobó tu comprobante/)).toBeNull();
     await fireEvent.press(
       screen.getByRole("button", { name: "Sube tu comprobante de transferencia" }),
     );
@@ -261,9 +259,7 @@ describe("Paid Evaluation receipt", () => {
     await waitFor(() => {
       expect(attached).toEqual([JSON.stringify({ imageAssetId: "asset-1" })]);
     });
-    expect(
-      await screen.findByText("El estudio revisa tu comprobante de Bs 70 y te avisa por la app."),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText("Bs 70 · Pago en revisión")).toBeOnTheScreen();
   });
 
   it("shows Subiendo and ignores a second tap while the receipt uploads", async () => {

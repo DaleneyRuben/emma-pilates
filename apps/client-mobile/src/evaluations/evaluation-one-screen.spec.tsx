@@ -15,6 +15,7 @@ import {
   page,
   secondDay,
   slot,
+  spanishMonth,
   upcomingEvaluation,
 } from "./evaluation-test-support";
 
@@ -105,11 +106,11 @@ describe("One Evaluación nutricional screen", () => {
 
     const card = await screen.findByTestId("next-evaluation");
     // FIX-089: a normal state is a Crema line on the hero, not a chip.
-    const state = within(card).getByText("Gratis · primera del trimestre · llega 10 min antes");
+    const state = within(card).getByText("Gratis · primera del trimestre");
     expect(state).toHaveStyle({ color: "#FFFBFB" });
     expect(ancestorBackgrounds(state)[0]).toBe("#93615D");
     expect(within(card).getByText("09:00")).toBeOnTheScreen();
-    expect(screen.getByText("Puedes cancelarla hasta 3 horas antes.")).toBeOnTheScreen();
+    expect(screen.getByText("Puedes cancelarla hasta 2 h 30 antes.")).toBeOnTheScreen();
     expect(screen.getByText("¿Otra evaluación?")).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Cancelar evaluación" }));
@@ -126,10 +127,8 @@ describe("One Evaluación nutricional screen", () => {
     );
 
     const card = await screen.findByTestId("next-evaluation");
-    expect(within(card).getByText(/Pago en revisión · llega 10 min antes$/)).toBeOnTheScreen();
-    expect(
-      screen.getByText("El estudio revisa tu comprobante de Bs 70 y te avisa por la app."),
-    ).toBeOnTheScreen();
+    expect(within(card).getByText("Bs 70 · Pago en revisión")).toBeOnTheScreen();
+    expect(screen.queryByText(/El estudio revisa tu comprobante/)).toBeNull();
     expect(screen.getByRole("button", { name: "Cambiar fecha" })).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Cancelar evaluación" })).toBeNull();
   });
@@ -150,7 +149,7 @@ describe("One Evaluación nutricional screen", () => {
     );
 
     const card = await screen.findByTestId("next-evaluation");
-    expect(within(card).getByText(/Pagada · llega 10 min antes$/)).toBeOnTheScreen();
+    expect(within(card).getByText("Bs 70 · Pagada")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Cambiar fecha" }));
 
     expect(await screen.findByText("Elige el nuevo horario")).toBeOnTheScreen();
@@ -165,7 +164,7 @@ describe("One Evaluación nutricional screen", () => {
   });
 
   // C13k4: inside «¿Otra evaluación?» the used month is plain content (gap 8),
-  // never a second card, and the last Evaluation sits on a 14 pt rosa 50 inset.
+  // never a second card; round 2 drops the «Tu última evaluación» inset.
   it("draws the used month as plain content inside «¿Otra evaluación?»", async () => {
     const screen = await openProfileRow(
       fetcherWith([paid()], {
@@ -192,24 +191,23 @@ describe("One Evaluación nutricional screen", () => {
     const flat = StyleSheet.flatten(used?.props.style);
     expect(flat).toMatchObject({ gap: 8 });
     expect(flat).not.toHaveProperty("backgroundColor");
-    expect(other.getByText("Tu última evaluación").parent).toHaveStyle({
-      backgroundColor: "#FEF6F2",
-      borderColor: "#F9E7DF",
-      borderRadius: 14,
-      gap: 4,
-      paddingHorizontal: 14,
-      paddingVertical: 12,
-    });
+    expect(
+      other.getByText("Podrás agendar otra desde el 1 de " + spanishMonth(monthOfToday(1)) + "."),
+    ).toBeOnTheScreen();
+    expect(other.queryByText("Tu última evaluación")).toBeNull();
   });
 
-  it("leaves the reschedule with Volver", async () => {
+  // C13v (round 2): no body «Volver»; the header's back leaves the move first.
+  it("leaves the reschedule through the header back and stays on the screen", async () => {
     const screen = await openProfileRow(fetcherWith([paid()]), "Evaluación nutricional");
 
     await fireEvent.press(await screen.findByRole("button", { name: "Cambiar fecha" }));
     expect(await screen.findByText("Elige el nuevo horario")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Volver a tu cita" }));
+    expect(screen.queryByRole("button", { name: "Volver a tu cita" })).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: /^Volver/ }));
 
     expect(await screen.findByText("¿Otra evaluación?")).toBeOnTheScreen();
+    expect(screen.getByTestId("next-evaluation")).toBeOnTheScreen();
   });
 
   it("asks her to choose another slot once the studio released hers", async () => {
@@ -223,10 +221,10 @@ describe("One Evaluación nutricional screen", () => {
     expect(
       within(within(card).getByTestId("exception-pill")).getByText("El estudio liberó tu turno"),
     ).toBeOnTheScreen();
-    expect(
-      screen.getByText("Tu pago de Bs 70 sigue vigente: elige otro turno y no pagas de nuevo."),
-    ).toBeOnTheScreen();
+    expect(screen.getByText("Tu pago de Bs 70 sigue vigente.")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Elegir turno" }));
     expect(await screen.findByText("Elige el nuevo horario")).toBeOnTheScreen();
+    // C13g2: the released turno's move carries no window line.
+    expect(screen.queryByText(/^Puedes reprogramarla/)).toBeNull();
   });
 });
