@@ -51,7 +51,7 @@ const copy: Record<Outcome, Shown> = {
     title: "Enlace no válido",
   },
   email_unavailable: {
-    badge: { icon: "mail", tone: "primary" },
+    badge: { icon: "mail", tone: "destructivo" },
     title: "Correo no disponible",
     body: "Ya está en uso. Usa otro desde Editar perfil.",
   },

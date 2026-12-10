@@ -41,8 +41,9 @@ const icons = {
 
 export type OutcomeBadgeProps = {
   icon: keyof typeof icons;
-  /** Kept for callers: success is said in words, never green (FIX-089). */
-  tone: "primary" | "success";
+  /** Success is said in words, never green (FIX-089); «destructivo» draws the
+   * result disc's glyph in Destructivo (C26e). */
+  tone: "destructivo" | "primary" | "success";
 };
 
 /** The glyph over a confirmation's title, alone with no disc (FIX-089). */

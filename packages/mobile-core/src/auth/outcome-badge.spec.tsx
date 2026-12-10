@@ -20,7 +20,7 @@ const hidden = { includeHiddenElements: true };
 // Audit (C01c, C21b, C26e, kit `resultado`): on the client phone the title
 // stands alone on the band, left, and the white card starts with the 56 pt
 // rosa 100 disc and its 28 pt glyph.
-const expectResult = (screen: Screen, icon: string, title: string) => {
+const expectResult = (screen: Screen, icon: string, title: string, stroke = colors.text) => {
   const panel = screen.getByTestId("authentication-panel");
   const disc = within(panel).getByTestId("outcome-badge", hidden);
   expect(disc).toHaveStyle({ backgroundColor: "#F9E7DF", borderRadius: 28, height: 56 });
@@ -32,7 +32,7 @@ const expectResult = (screen: Screen, icon: string, title: string) => {
     paddingTop: 18,
   });
   const drawn = screen.getByTestId(`outcome-icon-${icon}`, hidden);
-  expect(drawn).toHaveProp("stroke", colors.text);
+  expect(drawn).toHaveProp("stroke", stroke);
   expect(drawn).toHaveProp("width", 28);
   expect(screen.getByTestId("screen-header")).toContainElement(screen.getByText(title));
   expect(screen.getByText(title)).not.toHaveStyle({ textAlign: "center" });
@@ -132,7 +132,13 @@ describe("The outcome badge (MOB-035)", () => {
     );
 
     await screen.findByText(title);
-    expectResult(screen, icon, title);
+    // C26e: the taken address draws its glyph in Destructivo.
+    expectResult(
+      screen,
+      icon,
+      title,
+      status === "email_unavailable" ? colors.destructivo : colors.text,
+    );
     // C26: only the change draws the logo; C26b–e draw no brand.
     expect(screen.queryAllByRole("image", { name: "Emma Pilates Studio" })).toHaveLength(
       status === "changed" ? 1 : 0,
