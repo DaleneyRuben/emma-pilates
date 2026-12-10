@@ -95,9 +95,15 @@ describe("StaffNavigation", () => {
 
   // FIX-039: the link the studio's email change sends to the new address
   // opens here, signed in or not, and completes without a session.
-  it.each([undefined, "trainer"] as const)(
+  // OQ-9 (a): the button names the role's home; signed out it goes on to Login.
+  it.each([
+    [undefined, "Continuar"],
+    ["trainer", "Ir a mi agenda"],
+    ["assistant", "Ir a Hoy"],
+    ["administrator", "Ir a Inicio"],
+  ] as const)(
     "confirms a new email from its link (role %s)",
-    async (role) => {
+    async (role, done) => {
       const authenticationApi = createAuthenticationApiMock();
       authenticationApi.completeEmailChange.mockResolvedValue({ status: "changed" });
       const screen = await render(
@@ -111,7 +117,7 @@ describe("StaffNavigation", () => {
 
       expect(await screen.findByText("Correo confirmado")).toBeOnTheScreen();
       expect(authenticationApi.completeEmailChange).toHaveBeenCalledWith("change-secret");
-      await fireEvent.press(screen.getByRole("button", { name: "Continuar" }));
+      await fireEvent.press(screen.getByRole("button", { name: done }));
       expect(screen.queryByText("Correo confirmado")).not.toBeOnTheScreen();
     },
   );

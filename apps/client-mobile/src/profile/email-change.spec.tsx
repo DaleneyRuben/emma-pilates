@@ -231,7 +231,7 @@ describe("Client email change", () => {
     );
     expect(runtime.authenticationApi.completeEmailChange).toHaveBeenCalledWith("change-secret");
 
-    await fireEvent.press(screen.getByRole("button", { name: "Continuar" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Ir al inicio" }));
 
     await waitFor(() => {
       expect(screen.getByRole("tab", { name: /Perfil/ })).toBeOnTheScreen();
