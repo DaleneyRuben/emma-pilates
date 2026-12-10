@@ -91,11 +91,10 @@ describe("Revisa tu correo (01)", () => {
       20,
     );
     expect(screen.getByTestId("check-email-options-divider")).toHaveStyle({ marginHorizontal: 12 });
-    expect(
-      screen.getByText(
-        "El enlace vence en 24 horas. Si no lo abres en 7 días, borramos el registro.",
-      ),
-    ).toBeOnTheScreen();
+    // C01o: the rows carry no hints, and the deadline is one short line.
+    expect(screen.queryByText("Si lo escribiste mal")).toBeNull();
+    expect(screen.queryByText("Libera el correo para empezar de nuevo")).toBeNull();
+    expect(screen.getByText("Vence en 24 horas.")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Cerrar" }));
     expect(screen.queryByText("Opciones")).toBeNull();
   });
@@ -197,7 +196,8 @@ describe("Revisa tu correo (01)", () => {
       backgroundColor: "#FFFBFB",
       borderColor: "#A04640",
     });
-    await fireEvent.press(screen.getByRole("button", { name: /^Volver/ }));
+    expect(screen.queryByRole("button", { name: "Volver" })).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Cerrar" }));
     expect(api.cancelRegistration).not.toHaveBeenCalled();
 
     await openOptions();

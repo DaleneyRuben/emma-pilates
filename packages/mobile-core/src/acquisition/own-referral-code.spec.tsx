@@ -104,13 +104,14 @@ describe("own referral code (BKM-017)", () => {
     });
 
     await fireEvent.press(await screen.findByRole("button", { name: "Editar código" }));
-    // Audit SE-18 (E-F14a, C16c): the sheet opens with the shared grabber, 10 pt below its top.
-    // Audit CH-02 (C16c): gap 12, 34 pt below, and 52 pt buttons.
+    // Design principles §2 (E-F14, C16c): 12/16/34, the X and no «Cancelar».
     expect(screen.getByTestId("referral-code-sheet")).toHaveStyle({
-      gap: 12,
       paddingBottom: 34,
-      paddingTop: 10,
+      paddingHorizontal: 16,
+      paddingTop: 12,
     });
+    expect(screen.queryByText("Cancelar")).toBeNull();
+    expect(screen.getByRole("button", { name: "Cerrar" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Guardar código" })).toHaveStyle({ minHeight: 52 });
     expect(screen.getByTestId("sheet-grabber")).toHaveStyle({ backgroundColor: "#DAB9AB" });
     const field = screen.getByLabelText("Tu nuevo código");
@@ -132,10 +133,11 @@ describe("own referral code (BKM-017)", () => {
 
     expect(
       screen.getByText(
-        "Tu código anterior LUCIA dejará de funcionar. Las amigas que ya se registraron con él siguen contando para ti.",
+        "LUCIA dejará de funcionar. Tus invitadas siguen contando.",
       ),
     ).toBeOnTheScreen();
-    expect(screen.getByTestId("referral-code-confirm-sheet")).toHaveStyle({ paddingTop: 10 });
+    expect(screen.getByTestId("referral-code-confirm-sheet")).toHaveStyle({ paddingTop: 12 });
+    expect(screen.queryByText("Volver")).toBeNull();
     expect(screen.getByTestId("sheet-grabber")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Cambiar código" })).toHaveStyle({ minHeight: 52 });
     await fireEvent.press(screen.getByRole("button", { name: "Cambiar código" }));
@@ -169,7 +171,7 @@ describe("own referral code (BKM-017)", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Guardar código" }));
     expect(
       await screen.findByText(
-        "Tu código anterior DANIELA dejará de funcionar. Las clientas que ya se registraron con él siguen contando para ti.",
+        "DANIELA dejará de funcionar. Tus clientas registradas siguen contigo.",
       ),
     ).toBeOnTheScreen();
     jest.useRealTimers();
@@ -214,5 +216,25 @@ describe("own referral code (BKM-017)", () => {
 
     expect(await screen.findByText(line)).toBeOnTheScreen();
     expect(onChanged).not.toHaveBeenCalled();
+  });
+
+  // E-F14e, E-F14f: the rule under the field goes when the error already says it.
+  it.each([
+    ["DA", "Usa de 3 a 20 letras, números o guiones"],
+  ])("drops the hint under a code the error explains (%s)", async (typed, line) => {
+    const fetcher = fetcherFor({
+      "GET /api/v1/referral-codes/current": () =>
+        json({ referralCode: "LUCIA", editableFrom: null }),
+      "GET /api/v1/referral-codes/availability": availability,
+    });
+    const screen = await render(<EditReferralCode fetcher={fetcher} onChanged={jest.fn()} />, {
+      wrapper,
+    });
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Editar código" }));
+    await fireEvent.changeText(screen.getByLabelText("Tu nuevo código"), typed);
+
+    expect(await screen.findByText(line, {}, { timeout: 2000 })).toBeOnTheScreen();
+    expect(screen.queryByText(/Puedes cambiarlo una vez cada 30 días\./)).toBeNull();
   });
 });

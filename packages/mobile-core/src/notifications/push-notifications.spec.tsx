@@ -236,7 +236,7 @@ describe("PushNotificationsProvider", () => {
     ).toBeOnTheScreen();
     expect(screen.queryByText("Te avisamos si tu clase cambia.")).toBeNull();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Ahora no" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Cerrar" }));
     await fireEvent.press(screen.getByRole("button", { name: "Reservar" }));
     await act(async () => undefined);
     expect(screen.queryByText("Te avisamos si tu clase cambia.")).toBeNull();
@@ -265,7 +265,7 @@ describe("PushNotificationsProvider", () => {
     const { screen } = await renderProvider({ platform, now: () => clock });
 
     await fireEvent.press(screen.getByRole("button", { name: "Reservar" }));
-    await fireEvent.press(await screen.findByRole("button", { name: "Ahora no" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Cerrar" }));
     await waitFor(() => expect(screen.queryByText("Te avisamos si tu clase cambia.")).toBeNull());
 
     clock += 29 * day;

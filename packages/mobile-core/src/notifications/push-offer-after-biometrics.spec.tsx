@@ -105,7 +105,7 @@ describe("the notification offer after a password sign-in", () => {
     expect(screen.queryByTestId("push-permission-sheet")).toBeNull();
 
     await act(async () => {
-      await fireEvent.press(screen.getByRole("button", { name: "Ahora no" }));
+      await fireEvent.press(screen.getByRole("button", { name: "Cerrar" }));
     });
 
     await waitFor(() => expect(screen.getByTestId("push-permission-sheet")).toBeOnTheScreen());

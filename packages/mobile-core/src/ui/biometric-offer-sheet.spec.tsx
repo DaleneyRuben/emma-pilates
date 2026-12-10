@@ -30,16 +30,20 @@ describe("BiometricOfferSheet", () => {
       width: 56,
     });
     expect(screen.getByTestId("glyph-faceId", hidden)).toHaveProp("width", 28);
-    // Audit SA-10 (E-A11a): the boards' 40×4 rosa 300 grabber.
+    // Design principles §6 (E-A11a): the boards' 36×5 rosa 300 grabber.
     expect(screen.getByTestId("sheet-grabber")).toHaveStyle({
       backgroundColor: "#DAB9AB",
-      height: 4,
+      height: 5,
     });
+    // Design principles §2: no «Ahora no»; the X declines.
+    expect(screen.queryByText("Ahora no")).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Usar Face ID" }));
     expect(onEnable).toHaveBeenCalledTimes(1);
-    await fireEvent.press(screen.getByRole("button", { name: "Ahora no" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Cerrar" }));
     expect(onDismiss).toHaveBeenCalledTimes(1);
+    await fireEvent.press(screen.getByTestId("sheet-scrim"));
+    expect(onDismiss).toHaveBeenCalledTimes(2);
   });
 
   it("asks about the fingerprint on Android", async () => {
@@ -55,13 +59,15 @@ describe("BiometricOfferSheet", () => {
     expect(within(action).getByTestId("button-icon-fingerprint", hidden)).toHaveProp("width", 18);
   });
 
-  it("locks both actions while the prompt is open", async () => {
+  it("locks the X while the prompt is open", async () => {
     const onDismiss = jest.fn();
     const screen = await render(
       <BiometricOfferSheet busy onDismiss={onDismiss} onEnable={jest.fn()} visible />,
     );
 
-    await fireEvent.press(screen.getByRole("button", { name: "Ahora no" }));
+    const close = screen.getByRole("button", { name: "Cerrar" });
+    expect(close).toBeDisabled();
+    await fireEvent.press(close);
     expect(onDismiss).not.toHaveBeenCalled();
   });
 });

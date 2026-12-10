@@ -79,13 +79,16 @@ describe("PhoneField", () => {
       });
       expect(screen.getByTestId("sheet-grabber")).toHaveStyle({
         backgroundColor: "#DAB9AB",
-        height: 4,
-        width: 40,
+        height: 5,
+        width: 36,
       });
-      expect(screen.getByTestId("country-sheet-header")).toHaveStyle({ paddingLeft: 20 });
-      expect(screen.getByText("Frecuentes")).toHaveStyle({ paddingHorizontal: 20 });
-      expect(screen.getByText("Elige el país")).toBeOnTheScreen();
-      expect(screen.getByRole("button", { name: "Cancelar" })).toBeOnTheScreen();
+      expect(screen.getByText("Frecuentes")).toHaveStyle({ paddingHorizontal: 4 });
+      expect(screen.getByRole("header", { name: "Elige el país" })).toHaveStyle({
+        paddingRight: 40,
+      });
+      // Design principles §2: the X, no «Cancelar» (C01b9, C22k).
+      expect(screen.queryByText("Cancelar")).toBeNull();
+      expect(screen.getByRole("button", { name: "Cerrar" })).toBeOnTheScreen();
       expect(
         within(screen.getByTestId("country-search")).getByTestId("glyph-search", {
           includeHiddenElements: true,
@@ -98,7 +101,7 @@ describe("PhoneField", () => {
     },
   );
 
-  it("filters the list by name or code and closes on «Cancelar»", async () => {
+  it("filters the list by name or code and closes on the X", async () => {
     const screen = await render(<Harness />);
 
     await fireEvent.press(screen.getAllByRole("button", { name: "País: Bolivia, +591" })[0]);
@@ -107,7 +110,7 @@ describe("PhoneField", () => {
     expect(screen.getByRole("button", { name: "Paraguay, +595" })).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Perú, +51" })).not.toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Cancelar" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Cerrar" }));
 
     expect(screen.queryByText("Elige el país")).not.toBeOnTheScreen();
     expect(screen.getAllByRole("button", { name: "País: Bolivia, +591" })).toHaveLength(2);

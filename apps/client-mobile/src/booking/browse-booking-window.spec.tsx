@@ -89,9 +89,12 @@ describe("Client Reservar booking window (FIX-026)", () => {
     expect(screen.getByTestId("sheet-grabber")).toHaveStyle({ backgroundColor: "#DAB9AB" });
     expect(screen.getByTestId("other-date-sheet")).toHaveStyle({
       borderTopLeftRadius: 28,
-      gap: 12,
-      paddingTop: 10,
+      paddingHorizontal: 16,
+      paddingTop: 12,
     });
+    // Design principles §2: the X closes it, no «Cerrar» link in the body.
+    expect(screen.getByRole("button", { name: "Cerrar" })).toBeOnTheScreen();
+    expect(screen.queryByText("Cerrar")).toBeNull();
     expect(within(screen.getByTestId(`browse-other-${dates[6]}`)).getByText(/^\d+$/)).toHaveStyle({
       fontFamily: "Lora_500Medium",
       fontSize: 18,

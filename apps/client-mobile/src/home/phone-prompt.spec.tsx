@@ -42,7 +42,7 @@ const openHome = async (phone: string | null, id = "client-1") => {
 
 // Walkthrough 2 n.º 34 (design follow-up 254 § 1, option A): a Client
 // registered before the phone rule is asked for a valid mobile in a sheet
-// over Inicio; «Ahora no» closes it until the app opens again.
+// over Inicio; its X closes it until the app opens again.
 describe("Asking for a missing or invalid phone", () => {
   afterEach(async () => {
     await cleanup();
@@ -98,10 +98,11 @@ describe("Asking for a missing or invalid phone", () => {
     expect(screen.queryByText("Revisa tu celular")).toBeNull();
   });
 
-  it("closes on «Ahora no» for the rest of this app session", async () => {
+  it("closes on the X for the rest of this app session", async () => {
     const { saved, screen } = await openHome(null);
 
-    await fireEvent.press(await screen.findByRole("button", { name: "Ahora no" }));
+    expect(screen.queryByText("Ahora no")).toBeNull();
+    await fireEvent.press(await screen.findByRole("button", { name: "Cerrar" }));
 
     await waitFor(() => {
       expect(screen.queryByText("Agrega tu celular")).toBeNull();
@@ -111,7 +112,7 @@ describe("Asking for a missing or invalid phone", () => {
 
   it("asks again when another Client signs in on the same phone", async () => {
     const first = await openHome(null);
-    await fireEvent.press(await first.screen.findByRole("button", { name: "Ahora no" }));
+    await fireEvent.press(await first.screen.findByRole("button", { name: "Cerrar" }));
     await cleanup();
     clearMobileQueryCache();
 

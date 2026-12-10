@@ -59,26 +59,31 @@ describe("PushPermissionSheet", () => {
     const bell = screen.getByTestId("glyph-bell", hidden);
     expect(bell).toHaveProp("stroke", "#93615D");
     expect(bell).toHaveProp("width", 28);
-    // Audit CC-05, CE-6: the boards' 40×4 rosa 300 grabber, radius 2.
+    // Design principles §6: the boards' 36×5 rosa 300 grabber, radius 3.
     expect(screen.getByTestId("sheet-grabber")).toHaveStyle({
       backgroundColor: "#DAB9AB",
-      borderRadius: 2,
-      height: 4,
-      width: 40,
+      borderRadius: 3,
+      height: 5,
+      width: 36,
     });
   });
 
-  it("answers through stable test ids for the Maestro subflows", async () => {
+  // Design principles §2: the X declines, and keeps the Maestro test id.
+  it("declines from the X, which carries the Maestro subflows' test id", async () => {
     const onAccept = jest.fn();
     const onDecline = jest.fn();
     const screen = await render(
       <PushPermissionSheet onAccept={onAccept} onDecline={onDecline} reason="Texto" visible />,
     );
 
-    await fireEvent.press(screen.getByTestId("push-permission-decline"));
+    expect(screen.queryByText("Ahora no")).toBeNull();
+    const close = screen.getByTestId("push-permission-decline");
+    expect(close).toBe(screen.getByRole("button", { name: "Cerrar" }));
+    await fireEvent.press(close);
+    await fireEvent.press(screen.getByTestId("sheet-scrim"));
     await fireEvent.press(screen.getByTestId("push-permission-accept"));
 
-    expect(onDecline).toHaveBeenCalledTimes(1);
+    expect(onDecline).toHaveBeenCalledTimes(2);
     expect(onAccept).toHaveBeenCalledTimes(1);
   });
 });
