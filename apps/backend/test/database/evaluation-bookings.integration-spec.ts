@@ -120,7 +120,7 @@ describe('Prisma evaluation booking commands', () => {
       durationMinutes: 45,
       branchName: 'Centro',
       nutritionistName: 'Carla Rivas',
-      cancellableUntil: at('2026-09-28T10:45:00.000Z'),
+      cancellableUntil: at('2026-09-28T11:15:00.000Z'),
       cancellable: true,
     });
     await expect(
