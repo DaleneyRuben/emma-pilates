@@ -29,8 +29,8 @@ import { bodyScroll, CardLabel } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
 import { AssistantApiError, createAssistantApi } from "./assistant-api";
 import { BackBar } from "../ui/back-bar";
+import { reservationsLabel } from "../ui/capacity-text";
 import { startTime } from "../ui/session-time";
-import { ClientBanner } from "./client-banner";
 import { useShowClientBookings } from "./show-client-bookings";
 import type { ClientContext } from "./client-overview-screen";
 
@@ -68,6 +68,7 @@ export function AssistantRescheduleScreen({
   route: { params: ClientContext & { booking: AssistantClientBookingDto } };
 }) {
   const { booking, clientId, clientName, clientPhoto } = route.params;
+  // Redesign E-R12: no «Viendo reservas de» banner, the back label names her.
   const showClientBookings = useShowClientBookings();
   const navigation = useNavigation<RescheduleNavigation>();
   const fetcher = useStaffFetcher();
@@ -120,24 +121,14 @@ export function AssistantRescheduleScreen({
       <BackBar
         back={clientName.trim() === "" ? undefined : `Reservas de ${clientName.split(" ")[0]}`}
         onBack={() => navigation.goBack()}
-        title="Reprogramar clase"
+        title="Cambiar de clase"
       />
       <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
-        <ClientBanner
-          action="Viendo reservas de"
-          clientName={clientName}
-          clientPhoto={clientPhoto}
-        />
         <View style={styles.current}>
           <CardLabel>Reserva actual</CardLabel>
           <Text variant="titulo-fila">{booking.classTypeName}</Text>
           <Text variant="secundario">
             {`${booking.trainerName} · ${formatTimeRange(booking.startsAt, booking.endsAt)}`}
-          </Text>
-        </View>
-        <View style={styles.card}>
-          <Text variant="titulo-fila">
-            Puedes cambiarla por otra clase disponible el mismo día.
           </Text>
         </View>
         {alternatives.isPending ? (
@@ -186,7 +177,7 @@ export function AssistantRescheduleScreen({
 
 /**
  * One same-day class to move to (E-R12): the class row with its type bar and
- * Lora time, the free seats as a pill; once chosen it is filled 600 with
+ * Lora time, «N/M reservas» as a pill; once chosen it is filled 600 with
  * white words and a white pill (audit SB-04).
  */
 function RescheduleOption({
@@ -208,10 +199,9 @@ function RescheduleOption({
       <ClassRow
         detail={session.trainerName}
         end={
+          // Owner answer 13: «5/8 reservas», as everywhere in the staff app.
           <ExceptionPill tone={selected ? "white" : "outline"}>
-            {session.availableSeats === 1
-              ? "1 lugar libre"
-              : `${session.availableSeats} lugares libres`}
+            {reservationsLabel(session)}
           </ExceptionPill>
         }
         selected={selected}

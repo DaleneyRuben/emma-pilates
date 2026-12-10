@@ -32,9 +32,7 @@ describe("Assistant booking empty states (S07)", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Mat Pilates" }));
     expect(screen.getByText("Hoy no hay Mat Pilates")).toBeOnTheScreen();
     // Redesign E-R02: the state's one sentence, no second line.
-    expect(
-      screen.queryByText("Prueba otro día o mira todas las clases de este día."),
-    ).toBeNull();
+    expect(screen.queryByText("Prueba otro día o mira todas las clases de este día.")).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Ver todas las clases" }));
     expect(screen.getByTestId("session-card-session-1")).toBeOnTheScreen();

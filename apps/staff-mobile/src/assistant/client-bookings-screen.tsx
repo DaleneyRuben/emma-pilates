@@ -1,4 +1,5 @@
 import {
+  formatListDate,
   getGetAssistantClientOverviewQueryKey,
   getListAssistantClientBookingsQueryKey,
   useListAssistantClientBookings,
@@ -9,15 +10,11 @@ import {
   BrandToast,
   CardActionRow,
   cardWithActionRow,
-  ConfirmationSheet,
   dayChipLabel,
   EmptyState,
   ExceptionPill,
   FootScrollView,
-  formatSessionDate,
   formatTimeRange,
-  IconRow,
-  IconRowGroup,
   illustrations,
   isInsideCancellationWindow,
   LoadingState,
@@ -40,6 +37,7 @@ import { bodyScroll } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
 import { createAssistantApi } from "./assistant-api";
 import type { ConfirmedBooking } from "./assistant-session-detail-screen";
+import { CancelBookingSheet, type CancelChoice } from "./cancel-booking-sheet";
 import { ClientRecordsHeader } from "./client-records-header";
 import type { ClientContext } from "./client-overview-screen";
 
@@ -51,13 +49,6 @@ type BookingsNavigation = {
     (screen: "Reschedule", params: ClientContext & { booking: AssistantClientBookingDto }): void;
   };
 };
-
-// «2 h 30» for the Studio Setting's 150 minutes (BKM-004).
-function windowLabel(minutes: number): string {
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  return rest === 0 ? `${hours} h` : `${hours} h ${rest}`;
-}
 
 /** The date disc on the left of a v2 booking card (S21). */
 function DateDisc({ startsAt }: { startsAt: string }) {
@@ -87,21 +78,19 @@ function BookingCard({
   onLeave: () => void;
   onReschedule: () => void;
 }) {
-  // The window is a Studio Setting (BKM-004): until it is known, a Booking
-  // offers neither Cancelar nor Reprogramar rather than guess.
+  // Staff usability 3.2 (E-R07): «Cambiar de clase» and «Cancelar» always
+  // show. The window is a Studio Setting (BKM-004): until it is known both
+  // stay off rather than guess; outside it the server refuses a change of
+  // class, so «Cambiar de clase» stays off there.
   const windowKnown = cancellationWindowMinutes !== undefined;
   const insideWindow =
-    item.kind === "booking" &&
-    windowKnown &&
-    isInsideCancellationWindow(item.startsAt, new Date(), cancellationWindowMinutes);
+    windowKnown && isInsideCancellationWindow(item.startsAt, new Date(), cancellationWindowMinutes);
   const locked = !item.actionable;
-  const time = formatTimeRange(item.startsAt, item.endsAt);
-  const line = insideWindow
-    ? `${time} · faltan menos de ${windowLabel(cancellationWindowMinutes)}`
-    : `${time} · ${item.trainerName} · ${item.branchName}`;
+  const line = `${formatTimeRange(item.startsAt, item.endsAt)} · ${item.trainerName} · ${item.branchName}`;
+  const id = item.bookingId ?? item.waitlistEntryId ?? item.sessionId;
 
   return (
-    <View style={[styles.card, windowKnown || item.kind === "waitlist" ? styles.withAction : null]}>
+    <View style={[styles.card, styles.withAction]}>
       <View style={styles.cardBody}>
         <DateDisc startsAt={item.startsAt} />
         <View style={styles.cardText}>
@@ -113,10 +102,22 @@ function BookingCard({
       </View>
       {item.kind === "waitlist" ? (
         <CardActionRow disabled={locked} label="Salir de la lista" onPress={onLeave} />
-      ) : !windowKnown ? null : insideWindow ? (
-        <CardActionRow disabled={locked} label="Reprogramar" onPress={onReschedule} />
+      ) : locked ? (
+        // E-R07a: a booking at another Branch is not hers to change.
+        <CardActionRow disabled label="Cancelar reserva" onPress={onCancel} />
       ) : (
-        <CardActionRow disabled={locked} label="Cancelar reserva" onPress={onCancel} />
+        <CardActionRow
+          disabled={!windowKnown}
+          label="Cancelar"
+          onPress={onCancel}
+          secondary={{
+            disabled: !insideWindow,
+            label: "Cambiar de clase",
+            onPress: onReschedule,
+            testID: `booking-reschedule-${id}`,
+          }}
+          testID={`booking-cancel-${id}`}
+        />
       )}
     </View>
   );
@@ -135,12 +136,15 @@ export function ClientBookingsScreen({
   const studioRules = useStudioRules(fetcher);
   const dismissNotice = () => navigation.setParams({ confirmed: undefined });
   const notice = useStickyNotice(route.params.confirmed, dismissNotice);
-  const [cancelling, setCancelling] = useState<AssistantClientBookingDto | null>(null);
+  const [cancelling, setCancelling] = useState<CancelChoice | null>(null);
+  const [cancelBusy, setCancelBusy] = useState(false);
+  const windowMinutes = studioRules?.cancellationWindowMinutes;
   const [failure, setFailure] = useState<string | null>(null);
-  // Walkthrough n.º 29: a cancellation is confirmed like a booking is.
-  const [cancelledShown, setCancelledShown] = useState(false);
-  const cancelledNotice = useStickyNotice(cancelledShown ? true : undefined, () =>
-    setCancelledShown(false),
+  // Walkthrough n.º 29: a cancellation is confirmed like a booking is; a late
+  // one spent the class, so it does not say the class went back.
+  const [cancelledShown, setCancelledShown] = useState<"returned" | "spent" | null>(null);
+  const cancelledNotice = useStickyNotice(cancelledShown ?? undefined, () =>
+    setCancelledShown(null),
   );
   const upcoming = useListAssistantClientBookings(clientId, {
     fetcher,
@@ -158,12 +162,16 @@ export function ClientBookingsScreen({
     ]);
 
   const confirmCancel = async () => {
-    if (cancelling === null || cancelling.bookingId === undefined) return;
+    const bookingId = cancelling?.item.bookingId;
+    if (cancelling === null || bookingId === undefined) return;
     setFailure(null);
-    setCancelledShown(false);
+    setCancelledShown(null);
+    setCancelBusy(true);
     let accepted = false;
     try {
-      await api.cancelBooking(cancelling.bookingId);
+      // E-R13: inside the window the class is spent, through late-cancellation.
+      if (cancelling.late) await api.cancelBookingLate(bookingId);
+      else await api.cancelBooking(bookingId);
       // «Reserva confirmada» no longer holds once a booking is cancelled,
       // often the one it confirmed (MOB-074).
       dismissNotice();
@@ -171,16 +179,17 @@ export function ClientBookingsScreen({
     } catch {
       setFailure("No pudimos cancelar la reserva. Inténtalo de nuevo.");
     } finally {
+      setCancelBusy(false);
       setCancelling(null);
       await refresh();
-      if (accepted) setCancelledShown(true);
+      if (accepted) setCancelledShown(cancelling.late ? "spent" : "returned");
     }
   };
 
   const leave = async (item: AssistantClientBookingDto) => {
     if (item.waitlistEntryId === undefined) return;
     setFailure(null);
-    setCancelledShown(false);
+    setCancelledShown(null);
     try {
       await api.leaveWaitlist(item.waitlistEntryId);
     } catch {
@@ -197,8 +206,9 @@ export function ClientBookingsScreen({
     <Screen style={styles.screen}>
       <ClientRecordsHeader context={context} selected="upcoming" />
       {failure !== null ? (
+        // E-R07b: the failure reads in red (§7b).
         <View accessibilityLabel={failure} accessibilityRole="alert">
-          <NoticeRow bordered message={failure} />
+          <NoticeRow bordered danger message={failure} />
         </View>
       ) : null}
       {upcoming.isPending ? (
@@ -218,7 +228,6 @@ export function ClientBookingsScreen({
           }
           icon="calendar"
           illustration={illustrations.side}
-          message="Puedes reservarle una clase desde el horario del estudio."
           title="No tiene reservas próximas"
           variant="plain"
         />
@@ -226,46 +235,40 @@ export function ClientBookingsScreen({
         <FootScrollView contentContainerStyle={styles.list} style={bodyScroll.scroll}>
           {items.map((item) => (
             <BookingCard
-              cancellationWindowMinutes={studioRules?.cancellationWindowMinutes}
+              cancellationWindowMinutes={windowMinutes}
               item={item}
               key={item.bookingId ?? item.waitlistEntryId}
-              onCancel={() => setCancelling(item)}
+              onCancel={() => {
+                if (windowMinutes === undefined) return;
+                const late = isInsideCancellationWindow(item.startsAt, new Date(), windowMinutes);
+                setCancelling({ item, late, windowMinutes });
+              }}
               onLeave={() => void leave(item)}
               onReschedule={() => navigation.navigate("Reschedule", { ...context, booking: item })}
             />
           ))}
         </FootScrollView>
       )}
-      <ConfirmationSheet
-        confirmLabel="Sí, cancelar la reserva"
-        note="La clase vuelve a su plan y le avisamos."
+      <CancelBookingSheet
+        busy={cancelBusy}
+        choice={cancelling}
+        clientName={clientName}
         onConfirm={() => void confirmCancel()}
         onDismiss={() => setCancelling(null)}
-        testID="assistant-cancel-booking-sheet"
-        title={`¿Cancelar esta reserva de ${clientName}?`}
-        visible={cancelling !== null}
-      >
-        {cancelling !== null ? (
-          <IconRowGroup>
-            <IconRow
-              icon="calendar"
-              label={`${cancelling.classTypeName} · ${formatSessionDate(cancelling.startsAt)}, ${formatTimeRange(cancelling.startsAt, cancelling.endsAt).split(" – ")[0]}`}
-            />
-          </IconRowGroup>
-        ) : null}
-      </ConfirmationSheet>
+      />
       {notice !== null ? (
         <BrandToast
-          note={`${notice.classTypeName} · ${formatSessionDate(notice.startsAt)} · ${formatTimeRange(notice.startsAt, notice.endsAt)}`}
+          // E-R07: the short date and the start time, «Mat Pilates · vie 27 nov, 18:00».
+          note={`${notice.classTypeName} · ${formatListDate(notice.startsAt)}, ${formatTimeRange(notice.startsAt, notice.endsAt).split(" – ")[0]}`}
           onClose={dismissNotice}
           title="Reserva confirmada"
         />
       ) : null}
       {cancelledNotice !== null && notice === null ? (
         <BrandToast
-          // Every cancellation the API accepts gives the class back.
-          note="La clase volvió a su plan"
-          onClose={() => setCancelledShown(false)}
+          // E-R08a: outside the window the class goes back; a late one spent it.
+          note={cancelledNotice === "returned" ? "La clase volvió a su plan" : undefined}
+          onClose={() => setCancelledShown(null)}
           title="Reserva cancelada"
         />
       ) : null}

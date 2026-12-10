@@ -70,7 +70,9 @@ describe("Assistant reschedule option card", () => {
 
     expect(screen.getByRole("header", { name: "Cambiar de clase" })).toBeOnTheScreen();
     expect(screen.queryByText(/^Viendo reservas de/)).toBeNull();
-    expect(screen.queryByText("Puedes cambiarla por otra clase disponible el mismo día.")).toBeNull();
+    expect(
+      screen.queryByText("Puedes cambiarla por otra clase disponible el mismo día."),
+    ).toBeNull();
     expect(screen.getByText("Reserva actual")).toBeOnTheScreen();
   });
 

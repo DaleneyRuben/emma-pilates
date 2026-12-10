@@ -14,6 +14,7 @@ import {
   Text,
   useRefetchOnFocus,
 } from "@pilates/mobile-core";
+import { useNavigation } from "@react-navigation/native";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
@@ -25,7 +26,19 @@ import { splitNextClass } from "../trainer/next-class";
 import { minutesLabel, startTime } from "../ui/session-time";
 import { TodayHero } from "../ui/today-hero";
 
-function NextClass({ now, session }: { now: Date; session: SessionAvailabilityDto }) {
+type AgendaNavigation = {
+  navigate: (screen: "ClassRoster", params: { sessionId: string }) => void;
+};
+
+function NextClass({
+  now,
+  onPress,
+  session,
+}: {
+  now: Date;
+  onPress: () => void;
+  session: SessionAvailabilityDto;
+}) {
   // Redesign E-S01: «3/8 reservas», «Llena» when full.
   const places = isFull(session) ? fullLabel : capacityLine(session);
   const minutes = minutesLabel(session.startsAt, session.endsAt);
@@ -37,6 +50,7 @@ function NextClass({ now, session }: { now: Date; session: SessionAvailabilityDt
       classType={session.classTypeName}
       detail={`${session.trainerName} · ${minutes}`}
       now={now}
+      onPress={onPress}
       places={places}
       startsAt={session.startsAt}
       testID={`today-session-${session.id}`}
@@ -48,9 +62,13 @@ function NextClass({ now, session }: { now: Date; session: SessionAvailabilityDt
 /**
  * E7 pick A: today's next class at the Branch as the 600 hero with who is
  * coming, the `pending` rows, then the «Más tarde» card with the classes after it.
+ * The hero and the rows open the class's «Clase» screen.
  */
 export function TodayAgenda({ branchId, pending }: { branchId: string; pending: ReactNode }) {
   const fetcher = useStaffFetcher();
+  const navigation = useNavigation<AgendaNavigation>();
+  // Decision 3.1 (E-H12): the hero and every row open «Clase», back to «Hoy».
+  const openClass = (sessionId: string) => navigation.navigate("ClassRoster", { sessionId });
   const { from, until } = civilDateRange(boliviaCivilDate(new Date()));
   const sessions = useListSessionAvailability(
     { branchId, from, until, limit: 100, includeAttendees: true },
@@ -94,11 +112,15 @@ export function TodayAgenda({ branchId, pending }: { branchId: string; pending: 
   }
   const later = rest.filter((session) => new Date(session.startsAt) > new Date(next.startsAt));
   return frame(
-    <NextClass now={now} session={next} />,
+    <NextClass now={now} onPress={() => openClass(next.id)} session={next} />,
     later.length === 0 ? null : (
       <RowCard label="Más tarde" testID="today-later">
         {later.map((session) => (
-          <ScheduleClassRow key={session.id} session={session} />
+          <ScheduleClassRow
+            key={session.id}
+            onPress={() => openClass(session.id)}
+            session={session}
+          />
         ))}
       </RowCard>
     ),
