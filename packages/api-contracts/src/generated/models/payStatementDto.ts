@@ -32,4 +32,6 @@ export interface PayStatementDto {
   lines: PayStatementLineDto[];
   /** Owner, 2026-12-10: a Nutritionist's Evaluations in the period she has not marked «Asistió» or «Faltó» yet (Bs 0, they hold the approval with pay_statement_attendance_pending). Only on Nutritionist statements; her own statements leave those lines out. */
   unmarkedEvaluations?: number;
+  /** Owner, round 4 (2026-12-10): a Trainer's classes in the period without Attendance, waiting for it (attendance_pending) or in review (attendance_in_review), all Bs 0. Only on Trainer statements; her own statements leave those lines out. */
+  classesWithoutAttendance?: number;
 }
