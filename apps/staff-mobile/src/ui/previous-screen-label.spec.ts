@@ -15,7 +15,8 @@ describe("previousScreenLabel", () => {
     [["CoordinatorHome", "ContactList"], "Inicio"],
     [["Payments", "AttendanceReviews", "AttendanceReview"], "Asistencia por revisar"],
     [["Profile", "Notifications"], "Perfil"],
-    [["MyPay", "PayStatement", "PayGroup"], "Liquidación"],
+    // E-M12a: the statement is «Tu pago», never «Liquidación» (decision 1.4).
+    [["MyPay", "PayStatement", "PayGroup"], "Tu pago"],
     [["Availability", "AvailabilityBlockForm"], "Mi disponibilidad"],
   ])("names the screen under %j", (names, label) => {
     expect(previousScreenLabel(stack(...names))).toBe(label);
