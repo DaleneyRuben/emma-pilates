@@ -110,6 +110,22 @@ describe("PaymentStatusView", () => {
     expect(screen.getByRole("button", { name: "Ir al inicio" })).toBeOnTheScreen();
   });
 
+  // C11c2: rejected without a reason, the plan's facts follow the title, no line.
+  it("draws no line when the studio gave no reason", async () => {
+    const screen = await render(
+      <PaymentStatusView
+        onHome={jest.fn()}
+        payment={{ ...payment, rejectionReason: null }}
+        state="rejected"
+      />,
+    );
+
+    expect(screen.getByText("No pudimos confirmar tu pago")).toBeOnTheScreen();
+    expect(screen.queryByText(/Sube uno nuevo/)).toBeNull();
+    expect(screen.queryByTestId("payment-status-card")).toBeNull();
+    expect(screen.getByText("Monto esperado")).toBeOnTheScreen();
+  });
+
   // E15 (redesign-coverage, C11c3): while the new payment is prepared, the
   // button shows its spinner as well as «Preparando…».
   it("shows the rejected state's button busy while the new payment is prepared", async () => {
