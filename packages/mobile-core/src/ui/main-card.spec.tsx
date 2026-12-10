@@ -58,4 +58,20 @@ describe("MainCard", () => {
     expect(figure).toHaveStyle({ position: "absolute", width: 200 });
     expect(figure).toHaveProp("accessibilityElementsHidden", true);
   });
+
+  // Round 4 (E-I14): a white tag above the title, and a line with no icon.
+  it("draws a white tag above the title and a line without an icon", async () => {
+    const screen = await render(
+      <MainCard
+        lines={[{ text: "Terminó a las 08:50" }, { icon: "person", text: "3/8 reservas" }]}
+        tag="Falta tomar asistencia"
+        testID="hero"
+        title="08:00 · Mat Pilates"
+      />,
+    );
+
+    expect(screen.getByTestId("hero-tag")).toHaveStyle({ backgroundColor: "#FFFBFB" });
+    expect(screen.getByText("Falta tomar asistencia")).toHaveStyle({ color: "#93615D" });
+    expect(screen.getByText("Terminó a las 08:50")).toHaveStyle({ color: "#FFFBFB" });
+  });
 });
