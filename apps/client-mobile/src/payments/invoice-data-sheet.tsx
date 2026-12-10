@@ -74,9 +74,8 @@ export function InvoiceDataSheet({
   );
 }
 
-// The sheet has no invoice to close: «Completa el NIT o CI.» alone.
-const sheetNote = (note: string | null) =>
-  note === null ? undefined : `${note.replace(/, o cierra la factura$/, "")}.`;
+// The sheet's sentence: «Completa el NIT o CI.»
+const sheetNote = (note: string | null) => (note === null ? undefined : `${note}.`);
 
 const choiceOf = (data: InvoiceData | null): InvoiceChoice => ({
   name: data?.name ?? "",

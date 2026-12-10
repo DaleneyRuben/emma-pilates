@@ -39,16 +39,16 @@ export const invoiceDataPayload = (choice: InvoiceChoice): InvoiceData | null | 
 };
 
 /**
- * Why an opened invoice holds the sale back (walkthrough n.º 23, follow-up
- * 246 C10c): a missing or invalid NIT or CI first, then the name; `null`
- * once it is complete.
+ * Why an opened invoice holds the sale back (C10c, E-P02): a missing or
+ * invalid NIT or CI first, then the name; `null` once it is complete. Short,
+ * because the blocked button says it as its label (design principles §3.5).
  */
 export const invoiceIncompleteNote = (choice: InvoiceChoice): string | null => {
   if (invoiceDataPayload(choice) !== "incomplete") return null;
   const taxId = choice.taxId.trim();
-  if (taxId === "") return "Completa el NIT o CI, o cierra la factura";
-  if (!isValidTaxId(taxId)) return "Revisa el NIT o CI, o cierra la factura";
-  return "Completa el nombre o razón social, o cierra la factura";
+  if (taxId === "") return "Completa el NIT o CI";
+  if (!isValidTaxId(taxId)) return "Corrige el NIT o CI";
+  return "Completa el nombre o razón social";
 };
 
 function ChoicePill({
