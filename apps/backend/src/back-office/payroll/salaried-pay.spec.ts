@@ -1,4 +1,8 @@
-import { assistantPay, nutritionistPay } from './salaried-pay';
+import {
+  assistantPay,
+  attendanceMarkingSince,
+  nutritionistPay,
+} from './salaried-pay';
 
 const day = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 
@@ -67,6 +71,38 @@ describe('salaried pay', () => {
         {
           kind: 'attendance_pending',
           detail: 'vie 6 nov · Rosa Gil · Sin marcar',
+          amountCentavos: 0,
+        },
+      ],
+      totalCentavos: 5_000,
+    });
+  });
+
+  // Marking started on 2026-12-01: an older Evaluation has no mark because
+  // there was nothing to mark, so it is paid unless the Client missed it, and
+  // never holds an older statement.
+  it('pays an unmarked Evaluation held before marking started', () => {
+    expect(attendanceMarkingSince).toEqual(day('2026-12-01'));
+    expect(
+      nutritionistPay(5_000, [
+        { day: day('2026-11-30'), clientName: 'Rosa Gil', attendance: null },
+        {
+          day: day('2026-11-29'),
+          clientName: 'Eva Paz',
+          attendance: 'no_show',
+        },
+        { day: day('2026-12-01'), clientName: 'Ana Rojas', attendance: null },
+      ]),
+    ).toEqual({
+      lines: [
+        {
+          kind: 'evaluation',
+          detail: 'lun 30 nov · Rosa Gil',
+          amountCentavos: 5_000,
+        },
+        {
+          kind: 'attendance_pending',
+          detail: 'mar 1 dic · Ana Rojas · Sin marcar',
           amountCentavos: 0,
         },
       ],
