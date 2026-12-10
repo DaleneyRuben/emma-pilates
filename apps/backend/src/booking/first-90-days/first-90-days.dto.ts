@@ -28,6 +28,15 @@ export class ContactAlertItemDto {
   })
   startedOn!: string;
 
+  @ApiProperty({
+    type: String,
+    format: 'date',
+    nullable: true,
+    description:
+      'End Date of her latest real Plan, for «Su plan vence…» (staff usability 4.1). Older builds ignore it.',
+  })
+  planEndsOn!: string | null;
+
   @ApiProperty({ enum: contactAlertReasons, isArray: true })
   reasons!: ContactAlertReason[];
 }

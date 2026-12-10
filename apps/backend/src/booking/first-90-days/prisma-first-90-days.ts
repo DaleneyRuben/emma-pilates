@@ -1,3 +1,4 @@
+import { sweepPlanContactAlerts } from './prisma-plan-contact-alerts';
 import { boliviaDate } from '../../time/bolivia-time';
 import { dateTriggeredPushInstant } from '../../notifications/date-triggered-push';
 import { classesInsideFirstDays } from './first-90-days-alerts';
@@ -296,16 +297,21 @@ export const createFirst90DaysJob = (
                 recordLifecycle(transaction, recordNotification, send, instant),
               ),
           });
-    const [sending, alerts] = await Promise.allSettled([
+    const [sending, alerts, plans] = await Promise.allSettled([
       messages,
       sweepContactAlerts({
         today,
         findClientStates: () => findClientAlertStates(prisma, instant),
         open: (rows) => openContactAlerts(prisma, rows, instant),
       }),
+      sweepPlanContactAlerts(prisma, instant),
     ]);
     if (sending.status === 'rejected') throw sending.reason;
     if (alerts.status === 'rejected') throw alerts.reason;
-    return { messages: sending.value.sent, alerts: alerts.value.opened };
+    if (plans.status === 'rejected') throw plans.reason;
+    return {
+      messages: sending.value.sent,
+      alerts: alerts.value.opened + plans.value.opened,
+    };
   },
 });

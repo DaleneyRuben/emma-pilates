@@ -30,4 +30,11 @@ export const staffBatchAuthorizationRows = (): Record<string, MatrixRow> => ({
     ...both,
     body: { reason: 'Semana de evaluaciones' },
   },
+  // 4.2: contacts logged by hand, like «Para contactar» (ADR-0102).
+  'GET /api/v1/administrator/clients/{clientId}/contacts': both,
+  'POST /api/v1/administrator/clients/{clientId}/contacts': {
+    ...both,
+    body: { outcome: 'no_answer' },
+  },
+  'DELETE /api/v1/administrator/clients/{clientId}/contacts/{contactId}': both,
 });

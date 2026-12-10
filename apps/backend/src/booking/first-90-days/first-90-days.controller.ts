@@ -69,6 +69,7 @@ export class ContactAlertsController {
       items: page.items.map((item) => ({
         ...item,
         startedOn: civil(item.startedOn),
+        planEndsOn: item.planEndsOn === null ? null : civil(item.planEndsOn),
       })),
       totalItems: page.totalItems,
     };

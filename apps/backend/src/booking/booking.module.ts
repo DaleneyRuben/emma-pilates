@@ -172,6 +172,7 @@ import { administratorSessionRosterWiring } from './sessions/administrator-sessi
 import { bookingArrivalsWiring } from './arrivals/booking-arrivals-wiring';
 import { attendanceReviewsWiring } from './attendance-reviews/attendance-reviews-wiring';
 import { daysOffWiring } from './evaluations/days-off/days-off-wiring';
+import { clientContactsWiring } from './first-90-days/client-contacts-wiring';
 import { clientPhotoWiring } from './client/client-photo-wiring';
 import { clientHomeWiring } from './client/home/client-home-wiring';
 import { staffPhotoWiring } from './staff/photo/staff-photo-wiring';
@@ -224,6 +225,7 @@ import { observationWiring } from './payments/observation/observation-wiring';
     ...bookingArrivalsWiring.controllers,
     ...attendanceReviewsWiring.controllers,
     ...daysOffWiring.controllers,
+    ...clientContactsWiring.controllers,
     ...acquisitionWiring.controllers,
     ...clientPhotoWiring.controllers,
     ...clientHomeWiring.controllers,
@@ -594,6 +596,7 @@ import { observationWiring } from './payments/observation/observation-wiring';
     ...bookingArrivalsWiring.providers(PRISMA_CLIENT),
     ...attendanceReviewsWiring.providers(PRISMA_CLIENT),
     ...daysOffWiring.providers(PRISMA_CLIENT),
+    ...clientContactsWiring.providers(PRISMA_CLIENT),
     ...acquisitionWiring.providers(PRISMA_CLIENT),
     ...clientPhotoWiring.providers(PRISMA_CLIENT),
     ...clientHomeWiring.providers(PRISMA_CLIENT),

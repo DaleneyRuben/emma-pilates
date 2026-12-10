@@ -38,7 +38,9 @@ export type AdministrationErrorCode =
   | 'day_off_not_found'
   | 'day_off_overlaps'
   | 'day_off_decided'
-  | 'day_off_over';
+  | 'day_off_over'
+  | 'contact_invalid'
+  | 'client_contact_not_found';
 
 const statuses: Record<AdministrationErrorCode, number> = {
   administration_access_denied: 403,
@@ -75,6 +77,8 @@ const statuses: Record<AdministrationErrorCode, number> = {
   day_off_overlaps: 409,
   day_off_decided: 409,
   day_off_over: 409,
+  contact_invalid: 400,
+  client_contact_not_found: 404,
 };
 
 export class AdministrationError extends Error {

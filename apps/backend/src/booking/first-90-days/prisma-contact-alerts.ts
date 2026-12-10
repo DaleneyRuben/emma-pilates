@@ -1,3 +1,4 @@
+import { realPlanWhere } from './prisma-plan-contact-alerts';
 import { randomUUID } from 'node:crypto';
 import type { PrismaClient } from '../../generated/prisma/client';
 import {
@@ -72,6 +73,7 @@ export const createPrismaContactAlerts = (
                 take: 1,
                 select: { startsOn: true },
               },
+
               bookings: {
                 where: { state: BookingState.BOOKED },
                 select: { createdAt: true },
@@ -80,8 +82,19 @@ export const createPrismaContactAlerts = (
           },
         },
       })
-      .then((rows) =>
-        rows.flatMap((row) => {
+      .then(async (rows) => {
+        const ends = await prisma.subscription.groupBy({
+          by: ['clientId'],
+          where: {
+            ...realPlanWhere,
+            clientId: { in: [...new Set(rows.map((row) => row.clientId))] },
+          },
+          _max: { endsOn: true },
+        });
+        const planEndsOn = new Map(
+          ends.map((row) => [row.clientId, row._max.endsOn]),
+        );
+        return rows.flatMap((row) => {
           const startedOn = row.client.subscriptions[0]?.startsOn;
           if (startedOn === undefined) return [];
           return [
@@ -91,13 +104,14 @@ export const createPrismaContactAlerts = (
               photo: clientPhotoOf(row.client.profileImageAssetId),
               phone: row.client.phone,
               startedOn,
+              planEndsOn: planEndsOn.get(row.clientId) ?? null,
               reason: reasonNames[row.reason],
               openedAt: row.openedAt,
               bookedAt: row.client.bookings.map((booking) => booking.createdAt),
             },
           ];
-        }),
-      ),
+        });
+      }),
 
   mark: async (input) => {
     const reasons = await prisma.$transaction(async (transaction) => {
