@@ -36,7 +36,7 @@ import {
 
 export const clientContacts = Symbol('clientContacts');
 
-export class ClientContactDto {
+export class LoggedClientContactDto {
   @ApiProperty({ format: 'uuid' }) contactId!: string;
   @ApiProperty({ enum: contactOutcomes }) outcome!: ContactOutcome;
   @ApiProperty({ type: String, nullable: true }) note!: string | null;
@@ -45,9 +45,9 @@ export class ClientContactDto {
     string | null;
 }
 
-export class ClientContactListDto {
-  @ApiProperty({ type: ClientContactDto, isArray: true })
-  items!: ClientContactDto[];
+export class LoggedClientContactListDto {
+  @ApiProperty({ type: LoggedClientContactDto, isArray: true })
+  items!: LoggedClientContactDto[];
 }
 
 export class LogClientContactDto {
@@ -85,12 +85,12 @@ export class ClientContactsController {
   @Get(':clientId/contacts')
   @ApiOperation({ operationId: 'listClientContacts' })
   @ApiParam({ name: 'clientId', format: 'uuid' })
-  @ApiOkResponse({ type: ClientContactListDto })
+  @ApiOkResponse({ type: LoggedClientContactListDto })
   @Header('Cache-Control', 'no-store')
   async list(
     @Param('clientId') clientId: string,
     @Headers('authorization') authorization: string | undefined,
-  ): Promise<ClientContactListDto> {
+  ): Promise<LoggedClientContactListDto> {
     const id = requireId(clientId, 'Invalid Client identifier');
     const principal = await this.authenticate(authorization);
     return { items: await run(() => this.contacts.list(id, principal)) };
@@ -100,13 +100,13 @@ export class ClientContactsController {
   @ApiOperation({ operationId: 'logClientContact' })
   @ApiParam({ name: 'clientId', format: 'uuid' })
   @ApiBody({ type: LogClientContactDto })
-  @ApiCreatedResponse({ type: ClientContactDto })
+  @ApiCreatedResponse({ type: LoggedClientContactDto })
   @Header('Cache-Control', 'no-store')
   async log(
     @Param('clientId') clientId: string,
     @Body() body: unknown,
     @Headers('authorization') authorization: string | undefined,
-  ): Promise<ClientContactDto> {
+  ): Promise<LoggedClientContactDto> {
     const id = requireId(clientId, 'Invalid Client identifier');
     const principal = await this.authenticate(authorization);
     return run(() => this.contacts.log(id, fields(body), principal));
