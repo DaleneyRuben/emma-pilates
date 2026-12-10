@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { formatListDate } from "@pilates/api-contracts";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
@@ -63,7 +64,7 @@ describe("Trainer roster empty state (UX-009)", () => {
         textAlign: "center",
       });
     });
-    // §3.6: an empty state is its drawing and one sentence, no second line.
+    // Redesign E-I09a: the title alone, no loose sentence under it.
     expect(screen.queryByText("No hay reservas para esta clase.")).toBeNull();
     expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
     // Board E-I09: the empty block sits in the kit's white tarjeta.
@@ -97,6 +98,20 @@ describe("Trainer roster empty state (UX-009)", () => {
       "accessibilityState",
       { busy: false, disabled: false },
     );
+  });
+
+  // Redesign E-I09: an upcoming class nobody booked gives the day and branch, no places.
+  it("gives an upcoming class with no bookings its day and branch only", async () => {
+    const { screen } = await openRoster([], "2099-09-10T11:00:00.000Z", "2099-09-10T10:00:00.000Z");
+
+    await waitFor(() => expect(screen.getByText("Sin reservas")).toBeOnTheScreen());
+    expect(
+      screen.getByText(`${formatListDate("2099-09-10T10:00:00.000Z")} · Centro`),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText(/reservas$/)).toBeNull();
+    expect(screen.getByRole("header", { name: "Quién viene" })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Tomar asistencia" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Reportar una falla de equipo" })).toBeOnTheScreen();
   });
 
   it("keeps an upcoming Session with bookings on who is coming and «Tomar asistencia»", async () => {

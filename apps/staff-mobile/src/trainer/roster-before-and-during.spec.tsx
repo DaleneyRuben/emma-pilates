@@ -53,8 +53,8 @@ async function openRoster(offset: number, roster: unknown[] = bookings) {
   return { endsAt, fetcher, screen, startsAt };
 }
 
-// E6 B + A (board E6C): before the class, who is coming and «Tomar
-// asistencia»; once it starts, or on that tap, «Vino» / «No vino» per Client.
+// E6 B + A, redesign E-I05–E-I07: before the class, who is coming and «Tomar
+// asistencia»; once it starts, or on that tap, «Asistió» / «Faltó» per Client.
 describe("Trainer roster before and during the class (E6 B + A)", () => {
   afterEach(async () => {
     await cleanup();
@@ -65,18 +65,19 @@ describe("Trainer roster before and during the class (E6 B + A)", () => {
     const { screen, startsAt } = await openRoster(20);
 
     const block = within(screen.getByTestId("roster-block"));
-    expect(block.getByText("Empieza en 20 min")).toBeOnTheScreen();
+    // Redesign E-I05: no eyebrow before the class, and no count of new Clients.
+    expect(block.queryByText("Empieza en 20 min")).toBeNull();
     expect(block.getByText(`${formatStartTime(startsAt)} · Mat Pilates`)).toBeOnTheScreen();
     expect(
-      block.getByText(`${formatListDate(startsAt)} · Achumani · 3/8 reservas · 1 clienta nueva`),
+      block.getByText(`${formatListDate(startsAt)} · Achumani · 3/8 reservas`),
     ).toBeOnTheScreen();
-    expect(screen.getByText("Quién viene · 3 clientas")).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Quién viene" })).toBeOnTheScreen();
     // Audit E32 (E-I05, rule 13): the class's white drawing on the main card.
     expect(
       screen.getByTestId("roster-block-hero-figure", { includeHiddenElements: true }),
     ).toBeOnTheScreen();
     expect(screen.getByText("12.ª clase")).toBeOnTheScreen();
-    expect(screen.getByText("Primera clase: explícale el método")).toBeOnTheScreen();
+    expect(screen.getByText("Primera clase")).toBeOnTheScreen();
     expect(screen.getByText("Nueva")).toBeOnTheScreen();
     // E-I05 (audit SF-17): «Nueva» is the solid 24 pt state label, radius 8.
     expect(screen.getByTestId("roster-new")).toHaveStyle({
@@ -85,35 +86,37 @@ describe("Trainer roster before and during the class (E6 B + A)", () => {
       minHeight: 24,
       paddingHorizontal: 8,
     });
-    expect(screen.queryByRole("button", { name: /: Vino$/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /: Asistió$/ })).toBeNull();
     expect(screen.queryByRole("button", { name: "Guardar asistencia" })).toBeNull();
     expect(screen.getByRole("button", { name: "Reportar una falla de equipo" })).toBeOnTheScreen();
   });
 
   it("turns into attendance on «Tomar asistencia», saving once the class starts", async () => {
-    const { screen } = await openRoster(20);
+    const { screen, startsAt } = await openRoster(20);
 
     await fireEvent.press(screen.getByRole("button", { name: "Tomar asistencia" }));
 
     const block = within(screen.getByTestId("roster-block"));
+    // Redesign E-I07: before the start the eyebrow says the day and branch.
+    expect(block.getByText("Hoy · Achumani")).toBeOnTheScreen();
     expect(block.getByText("Marcadas 0 de 3")).toBeOnTheScreen();
     // Audit SF-16 (E-I06): the count leads with a check, in compacto.
     expect(block.getByTestId("glyph-check", { includeHiddenElements: true })).toBeOnTheScreen();
     expect(block.getByText("Marcadas 0 de 3")).toHaveStyle({ fontSize: 14 });
-    await fireEvent.press(screen.getByRole("button", { name: "Elena Prueba: Vino" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Elena Prueba: Asistió" }));
     expect(block.getByText("Marcadas 1 de 3")).toBeOnTheScreen();
     expect(screen.getByText("Primera clase")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Guardar asistencia" })).toHaveProp(
-      "accessibilityState",
-      { busy: false, disabled: true },
-    );
+    // Redesign E-I07: the disabled button says when it opens, with no loose line.
     expect(
-      screen.getByText("Podrás guardar la asistencia cuando empiece la clase."),
-    ).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Reportar una falla de equipo" })).toBeOnTheScreen();
+      screen.getByRole("button", { name: `Guardar a las ${formatStartTime(startsAt)}` }),
+    ).toHaveProp("accessibilityState", { busy: false, disabled: true });
+    expect(screen.queryByText(/^Podrás guardar/)).toBeNull();
+    expect(screen.getByRole("header", { name: "Asistencia" })).toBeOnTheScreen();
+    // Redesign E-I06 (decision 1.3): attendance has one primary and one secondary, no fault link.
+    expect(screen.queryByRole("button", { name: "Reportar una falla de equipo" })).toBeNull();
   });
 
-  it("takes attendance while the class is on and saves Vino and No vino", async () => {
+  it("takes attendance while the class is on and saves Asistió and Faltó", async () => {
     const { endsAt, fetcher, screen } = await openRoster(-10, [
       { ...bookings[0], attendanceOutcome: "attended" },
       bookings[1],
@@ -121,17 +124,24 @@ describe("Trainer roster before and during the class (E6 B + A)", () => {
     ]);
 
     const block = within(screen.getByTestId("roster-block"));
-    expect(block.getByText(`En curso · termina ${formatStartTime(endsAt)}`)).toBeOnTheScreen();
+    // Owner question OQ-7 (a) and OQ-11 (a): «Hoy · Achumani» during the class,
+    // and a disabled «Guardar asistencia» while some are unmarked.
+    expect(block.getByText("Hoy · Achumani")).toBeOnTheScreen();
+    expect(block.queryByText(`En curso · termina ${formatStartTime(endsAt)}`)).toBeNull();
     expect(block.getByText("Marcadas 1 de 3")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Tomar asistencia" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Lucía Fernández: Vino" })).toHaveProp(
+    expect(screen.getByRole("button", { name: "Lucía Fernández: Asistió" })).toHaveProp(
       "accessibilityState",
       { selected: true },
     );
-    expect(screen.getByText("Falta marcar a 2 clientas.")).toBeOnTheScreen();
+    expect(screen.queryByText(/^Falta marcar/)).toBeNull();
+    expect(screen.getByRole("button", { name: "Guardar asistencia" })).toHaveProp(
+      "accessibilityState",
+      { busy: false, disabled: true },
+    );
 
-    await fireEvent.press(screen.getByRole("button", { name: "Elena Prueba: No vino" }));
-    await fireEvent.press(screen.getByRole("button", { name: "Mariana Prueba: Vino" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Elena Prueba: Faltó" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Mariana Prueba: Asistió" }));
     expect(block.getByText("Marcadas 3 de 3")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Guardar asistencia" }));
 
@@ -177,6 +187,8 @@ describe("Trainer roster before and during the class (E6 B + A)", () => {
     });
     expect(within(sheet).getByTestId("roster-block")).toBeOnTheScreen();
     expect(within(sheet).getByTestId("roster-footer")).toBeOnTheScreen();
+    // Redesign E-I01T: the panel's list is titled by what it holds.
+    expect(panel.getByRole("header", { name: "Quién viene" })).toBeOnTheScreen();
     jest.restoreAllMocks();
   });
 

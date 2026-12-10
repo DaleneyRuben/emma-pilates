@@ -46,8 +46,8 @@ async function openRoster(saveStatus: number) {
     await screen.findByRole(/^(button|link)$/, { name: /^(Próxima[^:]*: )?Mat Pilates,/ }),
   );
   await screen.findByTestId("roster-block");
-  await fireEvent.press(screen.getByRole("button", { name: "Lucía Fernández: Vino" }));
-  await fireEvent.press(screen.getByRole("button", { name: "Elena Prueba: No vino" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Lucía Fernández: Asistió" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Elena Prueba: Faltó" }));
   await fireEvent.press(screen.getByRole("button", { name: "Guardar asistencia" }));
   return screen;
 }
@@ -78,11 +78,11 @@ describe("saving the Trainer's attendance", () => {
       fontSize: 15,
     });
     expect(screen.getByTestId("roster-block")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Lucía Fernández: Vino" })).toHaveProp(
+    expect(screen.getByRole("button", { name: "Lucía Fernández: Asistió" })).toHaveProp(
       "accessibilityState",
       { selected: true },
     );
-    expect(screen.getByRole("button", { name: "Elena Prueba: No vino" })).toHaveProp(
+    expect(screen.getByRole("button", { name: "Elena Prueba: Faltó" })).toHaveProp(
       "accessibilityState",
       { selected: true },
     );

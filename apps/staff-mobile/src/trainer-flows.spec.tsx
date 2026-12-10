@@ -62,7 +62,7 @@ describe("Trainer agenda and attendance", () => {
     await fireEvent.press(screen.getByRole("button", { name: /^Reformer Pilates,/ }));
 
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Ana Pérez: Vino" })).toHaveProp(
+      expect(screen.getByRole("button", { name: "Ana Pérez: Asistió" })).toHaveProp(
         "accessibilityState",
         { selected: true },
       ),
@@ -73,9 +73,9 @@ describe("Trainer agenda and attendance", () => {
     // E6 A: the block counts the marked Clients under a plain «Asistencia».
     expect(screen.getByText("Marcadas 2 de 2")).toBeOnTheScreen();
     expect(screen.getByText("Asistencia")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Luis Flores: Vino" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Luis Flores: Asistió" }));
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Luis Flores: Vino" })).toHaveProp(
+      expect(screen.getByRole("button", { name: "Luis Flores: Asistió" })).toHaveProp(
         "accessibilityState",
         { selected: true },
       ),
@@ -127,16 +127,17 @@ describe("Trainer agenda and attendance", () => {
     });
     await fireEvent.press(screen.getByRole("button", { name: /^Reformer Pilates,/ }));
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Ana Pérez: Vino" })).toHaveProp(
+      expect(screen.getByRole("button", { name: "Ana Pérez: Asistió" })).toHaveProp(
         "accessibilityState",
         { selected: true },
       ),
     );
     expect(screen.getByText("Marcadas 1 de 2")).toBeOnTheScreen();
-    expect(screen.getByText("Falta marcar a 1 clienta.")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Luis Flores: Vino" }));
+    // Redesign E-I06: no loose «Falta marcar» line; the block counts the marks.
+    expect(screen.queryByText(/^Falta marcar/)).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Luis Flores: Asistió" }));
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Luis Flores: Vino" })).toHaveProp(
+      expect(screen.getByRole("button", { name: "Luis Flores: Asistió" })).toHaveProp(
         "accessibilityState",
         { selected: true },
       ),
@@ -152,12 +153,12 @@ describe("Trainer agenda and attendance", () => {
     });
 
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Ana Pérez: No vino" })).toHaveProp(
+      expect(screen.getByRole("button", { name: "Ana Pérez: Faltó" })).toHaveProp(
         "accessibilityState",
         { selected: true },
       ),
     );
-    expect(screen.getByRole("button", { name: "Luis Flores: Vino" })).toHaveProp(
+    expect(screen.getByRole("button", { name: "Luis Flores: Asistió" })).toHaveProp(
       "accessibilityState",
       { selected: true },
     );
