@@ -1,4 +1,7 @@
-import { evaluationCancelledByStudioNotice } from './evaluation-notifications';
+import {
+  evaluationCancelledByStudioNotice,
+  evaluationRescheduleRequiredNotice,
+} from './evaluation-notifications';
 
 const notice = (startsAt: string, occurredAt: string) =>
   evaluationCancelledByStudioNotice({
@@ -26,5 +29,20 @@ describe('evaluationCancelledByStudioNotice (19)', () => {
     expect(
       notice('2026-10-01T01:00:00.000Z', '2026-09-30T15:00:00.000Z'),
     ).toMatch(/Ya puedes reservar otra este mes\.$/);
+  });
+});
+
+describe('evaluationRescheduleRequiredNotice (BG-2)', () => {
+  it('says the slot was released and asks for another, in one line', () => {
+    expect(
+      evaluationRescheduleRequiredNotice({
+        accountId: 'account-1',
+        evaluationId: 'evaluation-1',
+        startsAt: new Date('2026-12-14T14:30:00.000Z'),
+        occurredAt: new Date('2026-12-10T15:00:00.000Z'),
+      }).message,
+    ).toBe(
+      'Se liberó tu evaluación del lun 14 dic, 10:30: elige otro horario.',
+    );
   });
 });

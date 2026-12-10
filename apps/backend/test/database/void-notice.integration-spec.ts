@@ -54,9 +54,8 @@ describe('the void notice (PostgreSQL)', () => {
       category: 'subscription_payment',
       type: 'purchase_voided',
       businessEventKey: `payment-voided:${paymentId}`,
-      title: 'Anulamos tu compra',
-      message:
-        'Anulamos la compra de tu Paquete de 8 clases y cancelamos tus reservas desde hoy. Si tienes dudas, consúltanos en recepción.',
+      title: 'Compra anulada',
+      message: 'Anulamos tu Paquete de 8 clases y tus reservas desde hoy.',
       destination: { type: 'subscription', id: null },
       occurredAt: now,
     });

@@ -42,8 +42,7 @@ describe('sendLifecycleMessages', () => {
         type: 'lifecycle_week_1',
         businessEventKey: 'lifecycle:week_1:client-1',
         title: 'Tu primera semana',
-        message:
-          '¿Cómo te sentiste en tus primeras clases? Si tienes alguna duda sobre los ejercicios o el nivel, cuéntale a tu instructora: estamos para acompañarte.',
+        message: '¿Dudas sobre los ejercicios? Cuéntale a tu instructora.',
         destination: null,
         occurredAt,
       },

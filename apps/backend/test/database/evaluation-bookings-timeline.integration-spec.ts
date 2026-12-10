@@ -155,8 +155,7 @@ describe('Prisma evaluation booking commands (races and reminders)', () => {
         category: 'REMINDER',
         businessEventKey: `evaluation-reminder-day:${ids.luciaSeptember}`,
         title: 'Recordatorio',
-        message:
-          'Recordatorio: tu evaluación nutricional es mañana a las 09:45.',
+        message: 'Tu evaluación nutricional es mañana a las 09:45.',
         destinationType: 'evaluation',
         destinationId: ids.luciaSeptember,
       },
@@ -205,8 +204,7 @@ describe('Prisma evaluation booking commands (races and reminders)', () => {
     ).resolves.toMatchObject([
       {
         businessEventKey: `evaluation-reminder-hour:${ids.luciaSeptember}`,
-        message:
-          'Recordatorio: tu evaluación nutricional es en una hora, a las 09:45.',
+        message: 'Tu evaluación nutricional es en una hora, a las 09:45.',
       },
     ]);
     await expect(
