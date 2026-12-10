@@ -187,9 +187,10 @@ describe("«¿Te equivocaste?» on the sale result (E-P08, E-P08a)", () => {
     );
     const sheet = await screen.findByTestId("sale-mistake-sheet");
     expect(within(sheet).getByText("¿Te equivocaste en esta venta?")).toBeOnTheScreen();
+    // E-P08: the line under the question is body copy, 15 pt, as on the ficha.
     expect(
       within(sheet).getByText("Administración la revisa y la anula si hace falta."),
-    ).toBeOnTheScreen();
+    ).toHaveStyle({ fontSize: 15 });
     const send = within(sheet).getByTestId("sale-mistake-send");
     expect(send).toBeDisabled();
 
