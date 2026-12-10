@@ -87,12 +87,20 @@ describe('trainer pay with attendance still pending', () => {
       ),
     ).resolves.toBe('pay_statement_attendance_pending');
 
+    // The front desk marked her «Llegó», so the class needs no review.
+    await world.prisma.bookingArrival.create({
+      data: {
+        bookingId: booking.id,
+        recordedByAccountId: account.id,
+        recordedAt: session.startsAt,
+      },
+    });
     await world.prisma.attendanceRecord.create({
       data: {
         bookingId: booking.id,
         outcome: 'ATTENDED',
         recordedByAccountId: account.id,
-        recordedAt: new Date('2027-09-06T15:00:00.000Z'),
+        recordedAt: new Date(),
       },
     });
     await statements.draftPeriodAsAdministrator(day, admin);
