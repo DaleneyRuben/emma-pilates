@@ -189,7 +189,8 @@ describe("Client Home", () => {
     // «Comprar un plan» as the one solid button under the card.
     expect(screen.getByText("Elige tu plan y empieza a moverte")).toBeOnTheScreen();
     expect(screen.getByText("Desde Bs 560")).toBeOnTheScreen();
-    expect(screen.getByText("Mat y Reformer · paga por QR o en el estudio")).toBeOnTheScreen();
+    // iPad tester: C02b and 02Tb draw no «Mat y Reformer» line under the title.
+    expect(screen.queryByText("Mat y Reformer · paga por QR o en el estudio")).toBeNull();
     expect(screen.getByRole("button", { name: "Comprar un plan" })).toHaveStyle({
       backgroundColor: "#93615D",
     });
