@@ -29,7 +29,8 @@ export type AdministratorSessionRosterHandler = (
   principal: AuthenticatedPrincipal,
 ) => Promise<AdministratorSessionRoster>;
 
-// WEB-039: Horario's class panel, for the Administrator and the Coordinator.
+// WEB-039: Horario's class panel, for the Administrator and the Coordinator,
+// and (staff usability 3.1) the Assistant for a class at her Branch.
 @Controller({ path: 'administrator/sessions', version: '1' })
 @ApiBearerAuth()
 export class AdministratorSessionRosterController {

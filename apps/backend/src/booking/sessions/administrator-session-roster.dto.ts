@@ -36,6 +36,15 @@ export class AdministratorRosterBookingDto {
     description: 'She holds an active Founder Membership (W1 «Fundadora»)',
   })
   founder!: boolean;
+
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    nullable: true,
+    description:
+      'When the Assistant marked «Llegó» at the front desk, null until she does (staff usability 3.1). Older builds ignore it.',
+  })
+  arrivedAt!: Date | null;
 }
 
 export class AdministratorRosterWaitlistEntryDto {
