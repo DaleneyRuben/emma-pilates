@@ -103,4 +103,23 @@ describe("Staff day strip", () => {
       borderWidth: 0,
     });
   });
+
+  // ST-NUTRI-AGENDA: the nutritionist's week counts evaluations, not classes.
+  it("reads each day's count in the given unit", async () => {
+    const screen = await render(
+      <DayStrip
+        counts={{ "2026-11-23": 1, "2026-11-24": 3, "2026-11-25": 0 }}
+        dates={dates}
+        onSelect={noop}
+        selected="2026-11-23"
+        testIDPrefix="day"
+        today="2026-11-23"
+        unit={["evaluación", "evaluaciones"]}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Hoy 23, 1 evaluación" })).toBeOnTheScreen();
+    expect(screen.getByLabelText(/24, 3 evaluaciones$/)).toBeOnTheScreen();
+    expect(screen.getByLabelText(/25, sin evaluaciones$/)).toBeOnTheScreen();
+  });
 });
