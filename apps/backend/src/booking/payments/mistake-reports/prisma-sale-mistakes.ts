@@ -3,7 +3,11 @@ import { retrySerializable } from '../../../database/retry-serializable';
 import type { NotificationRecorder } from '../../../notifications/prisma-notification-store';
 import type { AuthenticatedPrincipal } from '../../../system-identity/authentication/resolve-authenticated-principal';
 import { AdministrationError } from '../../administration/administration-errors';
-import { reportChange, type ReportedSale } from './sale-mistake-rules';
+import {
+  reportChange,
+  requireSellerOrAdministrator,
+  type ReportedSale,
+} from './sale-mistake-rules';
 
 export type SaleMistakeView = { reason: string; reportedAt: Date };
 
@@ -110,6 +114,12 @@ export const createPrismaSaleMistakes = (
       if (!staffCanRead(principal)) {
         throw new AdministrationError('administration_access_denied');
       }
+      const sale = await prisma.payment.findUnique({
+        where: { id: paymentId },
+        select: { submittedByAccountId: true },
+      });
+      if (sale === null) throw new AdministrationError('sale_not_found');
+      requireSellerOrAdministrator(principal, sale);
       return prisma.paymentMistakeReport.findFirst({
         where: { paymentId, deletedAt: null },
         select: { reason: true, reportedAt: true },

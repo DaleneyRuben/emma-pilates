@@ -79,6 +79,24 @@ describe('coordinator sales and sale mistake reports', () => {
       mistakes.report(sale.id, 'Otra vez', carolina),
     ).resolves.toEqual(first);
     await expect(mistakes.read(sale.id, carolina)).resolves.toEqual(first);
+    // Only the seller and an Administrator read the reason.
+    await expect(
+      codeOf(
+        mistakes.read(
+          sale.id,
+          await world.principalOf('camila.rojas@example.com'),
+        ),
+      ),
+    ).resolves.toBe('administration_access_denied');
+    await expect(
+      mistakes.read(
+        sale.id,
+        await world.principalOf('paola.mendoza@example.com'),
+      ),
+    ).resolves.toEqual(first);
+    await expect(codeOf(mistakes.read(randomUUID(), carolina))).resolves.toBe(
+      'sale_not_found',
+    );
     expect(
       await world.prisma.notification.count({
         where: { type: 'sale_mistake_reported', destinationId: sale.id },
