@@ -20,7 +20,12 @@ const hidden = { includeHiddenElements: true };
 // Audit (C01c, C21b, C26e, kit `resultado`): on the client phone the title
 // stands alone on the band, left, and the white card starts with the 56 pt
 // rosa 100 disc and its 28 pt glyph.
-const expectResult = (screen: Screen, icon: string, title: string, stroke = colors.text) => {
+const expectResult = (
+  screen: Screen,
+  icon: string,
+  title: string,
+  stroke: string = colors.text,
+) => {
   const panel = screen.getByTestId("authentication-panel");
   const disc = within(panel).getByTestId("outcome-badge", hidden);
   expect(disc).toHaveStyle({ backgroundColor: "#F9E7DF", borderRadius: 28, height: 56 });
