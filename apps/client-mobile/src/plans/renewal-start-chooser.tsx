@@ -11,9 +11,7 @@ import { StyleSheet, View } from "react-native";
 /**
  * Round 2 (C09r): the next Plan's «Fecha de inicio» (booking ADR-0013, from
  * the day after the current end through 28 days after it) and one line with
- * the window, «Puedes empezar entre el jue 25 feb y el mié 24 mar.». The
- * Client's own copy of core's NextPlanStartChooser, whose longer line staff
- * screens may still want.
+ * the window, «Puedes empezar entre el jue 25 feb y el mié 24 mar.».
  */
 export function RenewalStartChooser({
   firstDay,
