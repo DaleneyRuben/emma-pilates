@@ -343,11 +343,7 @@ describe("NotificationsScreen on a tablet", () => {
     const fetcher = createFetcher([{ items, hasMore: false, nextCursor: null }]);
     const screen = await render(
       <MobileQueryProvider>
-        <NotificationsScreen
-          fetcher={fetcher}
-          now={now}
-          onBack={jest.fn()}
-        />
+        <NotificationsScreen fetcher={fetcher} now={now} onBack={jest.fn()} />
       </MobileQueryProvider>,
       { wrapper },
     );
