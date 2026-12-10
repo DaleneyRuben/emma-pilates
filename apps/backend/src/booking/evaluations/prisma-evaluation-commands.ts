@@ -63,6 +63,7 @@ import {
 import {
   assertBlockValues,
   dueReminders,
+  endingAfter,
   evaluationSlotMinutes,
   isEvaluationBookable,
   plannedSlots,
@@ -86,6 +87,8 @@ export type AvailabilityBlockValues = {
   startsAtLocal: string;
   endsAtLocal: string;
   effectiveFrom: Date;
+  // BG-6: exclusive end; null or omitted for an open-ended block.
+  effectiveUntil?: Date | null;
 };
 
 export type AvailabilityBlockView = {
@@ -687,7 +690,7 @@ export const createPrismaEvaluationCommands = (
             branchId: input.branchId,
             ...values,
             effectiveFrom: input.effectiveFrom,
-            effectiveUntil: null,
+            effectiveUntil: endingAfter(input.effectiveFrom, input),
             actorAccountId: principal.accountId,
             now,
           });
@@ -745,7 +748,10 @@ export const createPrismaEvaluationCommands = (
             branchId: input.branchId,
             ...values,
             effectiveFrom: endsOn,
-            effectiveUntil: block.effectiveUntil,
+            effectiveUntil:
+              input.effectiveUntil == null
+                ? block.effectiveUntil
+                : endingAfter(endsOn, input),
             actorAccountId: principal.accountId,
             now,
           });

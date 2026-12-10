@@ -144,6 +144,22 @@ export const resolveBlockChangeDate = (input: {
     : block.effectiveFrom;
 };
 
+// BG-6: a block created or replaced with «Hasta» ends after it starts; the
+// end is exclusive, as BlockDefinition's.
+export const endingAfter = (
+  effectiveFrom: Date,
+  input: { effectiveUntil?: Date | null },
+): Date | null => {
+  const until = input.effectiveUntil ?? null;
+  if (until !== null && until <= effectiveFrom) {
+    throw new EvaluationRuleError(
+      'availability_block_invalid_range',
+      'The block must end after it starts',
+    );
+  }
+  return until;
+};
+
 export type ReminderKind = 'day' | 'hour';
 
 export const reminderDueAt = (kind: ReminderKind, startsAt: Date): Date =>

@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { z } from 'zod';
 
 const calendarDate = z.iso.date();
@@ -226,6 +226,15 @@ export class AvailabilityBlockInputDto {
     description: 'First Bolivia date the block applies; today or later',
   })
   effectiveFrom!: string;
+
+  @ApiPropertyOptional({
+    type: String,
+    format: 'date',
+    nullable: true,
+    description:
+      'BG-6 «Hasta (opcional)»: exclusive end, the first Bolivia date without the block (the last day chosen + 1); after effectiveFrom. Omitted or null: open-ended, and a replacement keeps the replaced block’s end',
+  })
+  effectiveUntil?: string | null;
 }
 
 export class AvailabilityBlockEndInputDto {
@@ -363,6 +372,7 @@ const blockInputSchema = z.strictObject({
   startsAtLocal: clock,
   endsAtLocal: clock,
   effectiveFrom: calendarDate,
+  effectiveUntil: calendarDate.nullable().optional(),
 });
 
 export const parseAvailabilityBlockInput = (
@@ -373,11 +383,19 @@ export const parseAvailabilityBlockInput = (
   startsAtLocal: string;
   endsAtLocal: string;
   effectiveFrom: Date;
+  effectiveUntil: Date | null;
 } | null => {
   const result = blockInputSchema.safeParse(value);
-  return result.success
-    ? { ...result.data, effectiveFrom: toCivilDate(result.data.effectiveFrom) }
-    : null;
+  if (!result.success) return null;
+  const { effectiveUntil, ...rest } = result.data;
+  return {
+    ...rest,
+    effectiveFrom: toCivilDate(rest.effectiveFrom),
+    effectiveUntil:
+      effectiveUntil === undefined || effectiveUntil === null
+        ? null
+        : toCivilDate(effectiveUntil),
+  };
 };
 
 export const parseAvailabilityBlockEnd = (
