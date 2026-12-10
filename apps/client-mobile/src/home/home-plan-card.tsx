@@ -6,7 +6,6 @@ import {
   NoticeRow,
   PrimaryButton,
   spacing,
-  Text,
 } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
@@ -98,11 +97,7 @@ export function PurchasePlanCard({
         pill={fromPrice}
         textWidth={214}
         title="Elige tu plan y empieza a moverte"
-      >
-        <Text style={styles.purchaseNote} tone="onDark" variant="compacto">
-          Mat y Reformer · paga por QR o en el estudio
-        </Text>
-      </MainCard>
+      />
       <PrimaryButton label="Comprar un plan" onPress={onPurchase} testID="home-buy-plan" />
     </View>
   );
@@ -117,5 +112,4 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   noticeCapped: { alignSelf: "flex-start", maxWidth: promotionCardMaxWidth, width: "100%" },
-  purchaseNote: { maxWidth: 214 },
 });
