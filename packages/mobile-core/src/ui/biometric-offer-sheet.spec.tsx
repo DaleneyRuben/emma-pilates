@@ -21,6 +21,10 @@ describe("BiometricOfferSheet", () => {
 
     expect(screen.getByRole("header", { name: "¿Entrar con Face ID?" })).toBeOnTheScreen();
     expect(screen.queryByText(/sin escribir tu contraseña/)).toBeNull();
+    // Owner Q3: the sheet that turns it on says any saved face works.
+    expect(
+      screen.getByText("Sirve cualquier cara guardada en el Face ID de este iPhone."),
+    ).toBeOnTheScreen();
     expect(screen.queryByText(/Perfil/)).toBeNull();
     // Audit CA-16 (C01q, E-A11a): a 56 pt rosa 100 disc around a 28 pt glyph.
     expect(screen.getByTestId("biometric-offer-disc")).toHaveStyle({

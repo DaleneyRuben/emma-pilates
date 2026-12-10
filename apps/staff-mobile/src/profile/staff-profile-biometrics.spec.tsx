@@ -64,16 +64,15 @@ describe("Staff Perfil biometrics", () => {
     });
 
     await waitFor(() => {
-      expect(
-        screen.getByText("Sirve cualquier cara guardada en el Face ID de este iPhone"),
-      ).toBeOnTheScreen();
+      expect(screen.getByRole("switch", { name: "Entrar con Face ID" })).toBeChecked();
     });
     await act(async () => {
       await fireEvent.press(screen.getByRole("switch", { name: "Entrar con Face ID" }));
     });
 
     expect(runtime.sessionManager.disableBiometrics).toHaveBeenCalledTimes(1);
-    expect(screen.getByText("Sin escribir tu contraseña")).toBeOnTheScreen();
+    expect(screen.getByRole("switch", { name: "Entrar con Face ID" })).not.toBeChecked();
+    expect(screen.queryByText("Sin escribir tu contraseña")).toBeNull();
   });
 
   it("leaves the switch out on a phone without biometrics", async () => {
