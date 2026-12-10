@@ -30,9 +30,9 @@ import { useResendReceipt } from "../payments/use-resend-receipt";
 import { freezeToAnnounce, HomeFreezeNotice } from "./home-freeze-notice";
 import { HomeHeader } from "./home-header";
 import { HomeLoading } from "./home-loading";
-import { HomePauseNotice, pauseLockNote } from "./home-pause-notice";
+import { HomePauseNotice } from "./home-pause-notice";
 import { evaluationShortcut, referralShortcut } from "./home-format";
-import { bookingLockNote, PaymentInReviewCard, PaymentRejectedCard } from "./home-payment-card";
+import { PaymentInReviewCard, PaymentRejectedCard } from "./home-payment-card";
 import { GuestPassCard, InactiveInviteNotice, PurchasePlanCard } from "./home-plan-card";
 import { PlanRow } from "./home-plan-row";
 import {
@@ -240,23 +240,33 @@ export function HomeScreen() {
       ) : (
         <ShortcutRows>
           {/* Follow-up 294 §2 (C02b): she may browse without a Plan; a
-                payment in review or rejected keeps its lock (C02c, C02d). */}
+                payment in review or rejected keeps its lock (C02c, C02d).
+                Round 2: only C02c's lock keeps its note. */}
           {pause !== undefined ? (
-            <LockedShortcutRow label="Reservar una clase" note={pauseLockNote(pause)} />
+            <LockedShortcutRow label="Reservar una clase" />
           ) : standing.kind === "none" ? (
             <ShortcutRow
               icon="calendar"
               label="Reservar una clase"
-              note="Mira los horarios"
               onPress={() => navigation.navigate("Booking", bookingList())}
             />
           ) : (
-            <LockedShortcutRow label="Reservar una clase" note={bookingLockNote[standing.kind]} />
+            <LockedShortcutRow
+              label="Reservar una clase"
+              note={standing.kind === "in_review" ? "Tu pago está en revisión" : undefined}
+            />
           )}
-          {/* Walkthrough n.º 22: only a paid plan can give a free class. */}
+          {/* Walkthrough n.º 22: only a paid plan can give a free class.
+              Round 2 (C02b, 02Tb): no «Agenda tu cita» without a Plan. */}
           <ShortcutRow
             {...evaluationTile}
-            note={nextEvaluation === undefined ? "Agenda tu cita" : evaluationTile.hint}
+            note={
+              nextEvaluation !== undefined
+                ? evaluationTile.hint
+                : pause === undefined && standing.kind === "none"
+                  ? undefined
+                  : "Agenda tu cita"
+            }
           />
         </ShortcutRows>
       )}

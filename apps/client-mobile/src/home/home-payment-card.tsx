@@ -4,11 +4,8 @@ import { StyleSheet, View } from "react-native";
 
 import { HomeNotice } from "./home-notice";
 
-/** The booking row's note while Inicio shows a payment instead of a Plan. */
-export const bookingLockNote = {
-  in_review: "Tu pago está en revisión",
-  rejected: "Tu pago no se confirmó",
-} as const;
+/** A renewal: she keeps booking with the current Plan meanwhile. */
+const meanwhileLine = "Mientras, sigues usando tu plan actual.";
 
 /** C8 A: the receipt is sent and the studio has not decided yet. */
 export function PaymentInReviewCard({
@@ -21,12 +18,12 @@ export function PaymentInReviewCard({
   onOpen: () => void;
   payment: PaymentDto;
 }) {
-  const meanwhile = hasActivePlan ? " Mientras, sigues usando tu plan actual." : "";
   return (
     <HomeNotice
       corner={formatMoney(payment.amountDueCentavos)}
       eyebrow="Tu pago está en revisión"
-      lines={[`Te avisamos apenas el estudio lo confirme.${meanwhile}`]}
+      // Round 2 (C02c2): a renewal says only that she keeps her Plan; C02c keeps its line.
+      lines={[hasActivePlan ? meanwhileLine : "Te avisamos apenas el estudio lo confirme."]}
       link={{ label: "Ver estado del pago", onPress: onOpen, testID: "home-payment-status" }}
       onPress={onOpen}
       testID="home-payment-card"
@@ -63,11 +60,10 @@ export function PaymentRejectedCard({
         }}
         corner={formatMoney(payment.amountDueCentavos)}
         eyebrow="No pudimos confirmar tu pago"
+        // Round 2 (C02d, C02d2): the reason, and for a renewal the meanwhile line.
         lines={[
           ...(payment.rejectionReason ? [payment.rejectionReason] : []),
-          hasActivePlan
-            ? "Sube uno nuevo para activar tu renovación. Mientras, sigues usando tu plan actual."
-            : "Sube uno nuevo para activar tu plan.",
+          ...(hasActivePlan ? [meanwhileLine] : []),
         ]}
         testID="home-payment-card"
         title={payment.planName}

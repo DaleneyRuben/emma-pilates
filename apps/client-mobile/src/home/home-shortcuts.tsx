@@ -60,8 +60,12 @@ function TileIcon({ icon }: { icon: GlyphName }) {
   );
 }
 
-/** The locked «Reservar una clase» row without a Plan: a note and the lock. */
-export function LockedShortcutRow({ label, note }: { label: string; note: string }) {
+/**
+ * The locked «Reservar una clase» row without a Plan: the lock, and a note
+ * only where the card above does not already say it (round 2: C02c keeps
+ * it; C02d, C02n and C02n2 drop it).
+ */
+export function LockedShortcutRow({ label, note }: { label: string; note?: string }) {
   return (
     // The label hides the note from screen readers, so the hint carries it.
     <Pressable
@@ -75,7 +79,7 @@ export function LockedShortcutRow({ label, note }: { label: string; note: string
       <TileIcon icon="calendar" />
       <View style={styles.rowBody}>
         <Text variant="titulo-fila">{label}</Text>
-        <Text variant="secundario">{note}</Text>
+        {note === undefined ? null : <Text variant="secundario">{note}</Text>}
       </View>
       <Glyph color={colors.text} name="lock" size={18} strokeWidth={1.7} testID="shortcut-lock" />
     </Pressable>
@@ -83,8 +87,8 @@ export function LockedShortcutRow({ label, note }: { label: string; note: string
 }
 
 /**
- * A full-width white row: the icon, the label over its note, and a chevron
- * (C02b's «Evaluación nutricional» without a paid Plan).
+ * A full-width white row: the icon, the label over its optional note, and a
+ * chevron (C02b's rows without a Plan: one line each in round 2).
  */
 export function ShortcutRow({
   hint,
@@ -96,7 +100,7 @@ export function ShortcutRow({
   hint?: string;
   icon: GlyphName;
   label: string;
-  note: string;
+  note?: string;
   onPress: () => void;
 }) {
   return (
@@ -110,7 +114,7 @@ export function ShortcutRow({
       <TileIcon icon={icon} />
       <View style={styles.rowBody}>
         <Text variant="titulo-fila">{label}</Text>
-        <Text variant="secundario">{note}</Text>
+        {note === undefined ? null : <Text variant="secundario">{note}</Text>}
       </View>
       <Chevron size={16} strokeWidth={1.7} testID="shortcut-row-chevron" />
     </Pressable>

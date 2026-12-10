@@ -34,10 +34,11 @@ describe("Inicio while the Plan is on hold", () => {
     const card = within(screen.getByTestId("home-pause-card"));
     expect(card.getByText("Tu plan está en pausa")).toBeOnTheScreen();
     expect(card.getByText("Trimestral 36 clases")).toBeOnTheScreen();
-    // Round 2 (C02n): the reason in red, then one short line.
+    // Round 2 (C02n): the reason, then one short line. The board's red reason
+    // waits for package Z (destructivo is off the scale on the 600 card).
     expect(
       card.getByText("No pudimos confirmar tu pago: El banco no muestra la transferencia."),
-    ).toHaveStyle({ color: "#A04640" });
+    ).toBeOnTheScreen();
     expect(card.getByText("Tus clases reservadas siguen en pie.")).toBeOnTheScreen();
     expect(card.queryByText(/^Regularízalo/)).toBeNull();
     expect(card.getByText("Bs 1.862")).toBeOnTheScreen();

@@ -51,7 +51,7 @@ import type { ConfirmedBooking } from "./session-detail-screen";
 import { formatTimeRange } from "@pilates/mobile-core";
 import { bookedSubscription, isGuestPass } from "./booked-subscription";
 import { bookingList, type BookingListParams } from "./booking-list";
-import { usedFreeClass } from "./free-class-notice";
+import { classesLeftNote, usedFreeClass } from "./free-class-notice";
 
 type BookingsTab = "history" | "upcoming";
 
@@ -231,7 +231,6 @@ export function BookingsScreen({
       {/* Audit (C05e): the board's side drawing, not a small icon. */}
       <StateScreen
         illustration={illustrations.side}
-        note="Cuando reserves una clase, aparecerá aquí."
         primaryAction={{
           label: "Reservar una clase",
           onPress: () => navigation.navigate("Booking", bookingList()),
@@ -311,7 +310,7 @@ export function BookingsScreen({
         upcomingView
       )}
       <ConfirmationSheet
-        // E12 (C05c2): busy while the cancellation is sent, «Volver» locked.
+        // E12 (C05c2): busy while the cancellation is sent, the X locked.
         busy={cancelInFlight}
         confirmLabel="Sí, cancelar reserva"
         confirmTestID="booking-cancel-confirm"
@@ -329,7 +328,6 @@ export function BookingsScreen({
       <ConfirmationSheet
         confirmLabel="Sí, salir de la lista"
         confirmTestID="booking-leave-confirm"
-        note="Dejas tu lugar en la lista para que lo tome otra persona."
         onConfirm={() => {
           const entry = leaving;
           setLeaving(null);
@@ -350,9 +348,9 @@ export function BookingsScreen({
         <BrandToast
           note={
             isGuestPass(booked)
-              ? usedFreeClass(confirmed.startsAt)
+              ? usedFreeClass()
               : booked !== null
-                ? `Te quedan ${booked.remainingClassAllowance} clases en tu plan`
+                ? classesLeftNote(booked.remainingClassAllowance)
                 : `${confirmed.classTypeName} · ${formatListDate(confirmed.startsAt)} · ${formatTimeRange(confirmed.startsAt, confirmed.endsAt)}`
           }
           onClose={dismissConfirmed}

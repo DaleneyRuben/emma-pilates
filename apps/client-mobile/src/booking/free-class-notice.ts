@@ -1,11 +1,13 @@
-import { agendaDayChipLabel, boliviaCivilDate, formatStartTime } from "@pilates/mobile-core";
-
 /**
- * Walkthrough n.º 19 (C05j): booking the Guest Pass class is good news, with its
- * day and time: «Usaste tu pase de invitada. ¡Te esperamos el sáb 28 a las 13:00!»
- * The booking copy never says «gratis» (ADR-0016).
+ * Mis reservas' «Reserva confirmada» notes (round 2, C05g, C05j): one short
+ * line each. The booking copy never says «gratis» (ADR-0016, OQ-1), so the
+ * board's «Usaste tu clase gratis.» reads «Usaste tu pase de invitada.».
  */
-export function usedFreeClass(startsAt: string): string {
-  const { weekday, day } = agendaDayChipLabel(boliviaCivilDate(new Date(startsAt)));
-  return `Usaste tu pase de invitada. ¡Te esperamos el ${weekday.toLowerCase()} ${day} a las ${formatStartTime(startsAt)}!`;
+export function usedFreeClass(): string {
+  return "Usaste tu pase de invitada.";
+}
+
+/** «Te quedan 34 clases», «Te queda 1 clase» (C05g, without «en tu plan»). */
+export function classesLeftNote(left: number): string {
+  return left === 1 ? "Te queda 1 clase" : `Te quedan ${left} clases`;
 }

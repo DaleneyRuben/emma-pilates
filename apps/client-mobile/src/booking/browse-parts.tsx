@@ -163,9 +163,16 @@ export function BrowseBody({
   return scrolled(
     styles.list,
     <>
-      {/* Redesign C03: the day as the list's title, its count on the right. */}
+      {/* Redesign C03: the day as the list's title, its count on the right on a
+          phone; round 2 (03T, 03Tr) drops the count on a tablet. */}
       <SectionTitle
-        right={visibleSessions.length === 1 ? "1 clase" : `${visibleSessions.length} clases`}
+        right={
+          !scroll
+            ? undefined
+            : visibleSessions.length === 1
+              ? "1 clase"
+              : `${visibleSessions.length} clases`
+        }
         testID="browse-day-header"
       >
         {capitalized(formatSessionDate(civilDateRange(selectedDate).from))}

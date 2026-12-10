@@ -1,12 +1,7 @@
 import { formatMoney, type ClientPauseDto } from "@pilates/api-contracts";
 
-import { awaitsReceipt, pauseInReviewLine, pauseReasonLine } from "../subscription/pause-copy";
+import { awaitsReceipt, pauseReasonLine } from "../subscription/pause-copy";
 import { HomeNotice } from "./home-notice";
-
-/** The locked booking row's note while an observed payment holds the Plan. */
-export function pauseLockNote(pause: Pick<ClientPauseDto, "regularization">): string {
-  return awaitsReceipt(pause) ? "Tu pago no se confirmó" : "Tu pago está en revisión";
-}
 
 /**
  * Follow-up 331: Inicio's hero while an observed payment holds the Plan. C2
@@ -29,7 +24,8 @@ export function HomePauseNotice({
       <HomeNotice
         corner={amount}
         eyebrow="Tu pago está en revisión"
-        lines={[pauseInReviewLine]}
+        // Round 2 (C02n2): Inicio's own shorter line.
+        lines={["Tu plan sigue en pausa hasta que el estudio lo confirme."]}
         link={{ label: "Ver estado del pago", onPress: onOpenStatus, testID: "home-pause-status" }}
         onPress={onOpenStatus}
         testID="home-pause-card"
@@ -48,10 +44,10 @@ export function HomePauseNotice({
       }}
       corner={amount}
       eyebrow="Tu plan está en pausa"
-      lines={[
-        pauseReasonLine(pause),
-        "Regularízalo para volver a reservar. Tus clases reservadas siguen en pie.",
-      ]}
+      // Round 2 (C02n): the reason, then what still holds. The board draws the
+      // reason in destructivo, but the type-scale guard forbids it on the 600
+      // card (about 1.4 : 1); left to package Z with the S9 eyebrow.
+      lines={[pauseReasonLine(pause), "Tus clases reservadas siguen en pie."]}
       testID="home-pause-card"
       title={planName}
     />
