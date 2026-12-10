@@ -46,7 +46,7 @@ export type PayStatementParams = { statementId: string; group?: PayGroupKey };
 // its state lead in Palo de rosa; each concept is a row that opens by day.
 export function PayStatementScreen({ route }: { route: { params: PayStatementParams } }) {
   const navigation = useNavigation<StatementNavigation>();
-  // Audit E7 (rule 1): «‹ Mis pagos» or «‹ Liquidación», the screen under it.
+  // Audit E7 (rule 1): «‹ Mis pagos» or «‹ Tu pago», the screen under it.
   const backLabel = usePreviousScreenLabel();
   // Its own 560 pt column, except beside Mis pagos (M06T), where it fills the panel.
   const inPanel = useInDetailPanel();

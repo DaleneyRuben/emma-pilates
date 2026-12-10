@@ -26,7 +26,7 @@ export const screenTitles: Readonly<Record<string, string>> = {
   Notifications: "Notificaciones",
   // E-D01: the Administrator's first tab opens on her «Inicio».
   Payments: "Inicio",
-  PayStatement: "Liquidación",
+  PayStatement: "Tu pago",
   // E-D04: Confirmar pago goes back to «Pagos pendientes».
   PendingPayments: "Pagos pendientes",
   Profile: "Perfil",
