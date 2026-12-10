@@ -59,11 +59,8 @@ describe("Crear contraseña (21, S19)", () => {
     const screen = await openLink(api, "activate-account");
 
     expect(await screen.findByText("Crea tu contraseña")).toBeOnTheScreen();
-    expect(
-      screen.getByText(
-        "Elegir tu contraseña activa tu cuenta y confirma tu correo. Luego inicias sesión con ella.",
-      ),
-    ).toBeOnTheScreen();
+    // C21, E-A06: no intro under the title.
+    expect(screen.queryByText(/Elegir tu contraseña activa/)).toBeNull();
     // §3.2: no hint that repeats the confirm field's label; the rule stays (Q11).
     expect(screen.queryByPlaceholderText("Repite la contraseña")).toBeNull();
     expect(screen.getByPlaceholderText("Mínimo 8 caracteres")).toBeOnTheScreen();
@@ -86,11 +83,7 @@ describe("Crear contraseña (21, S19)", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Activar cuenta" }));
 
     expect(await screen.findByText("Tu cuenta está activa")).toBeOnTheScreen();
-    expect(
-      screen.getByText(
-        "Tu correo quedó verificado. Inicia sesión con tu correo y la contraseña que acabas de crear.",
-      ),
-    ).toBeOnTheScreen();
+    expect(screen.getByText("Tu correo quedó verificado.")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Ir a iniciar sesión" }));
     expect(screen.getByRole("button", { name: "Iniciar sesión" })).toBeOnTheScreen();
   });
@@ -101,7 +94,7 @@ describe("Crear contraseña (21, S19)", () => {
     const screen = await openLink(api, "recover-password", { onRecoveryCredential });
 
     expect(await screen.findByText("Crea una contraseña nueva")).toBeOnTheScreen();
-    expect(screen.getByText("Elige una contraseña nueva para tu cuenta.")).toBeOnTheScreen();
+    expect(screen.queryByText("Elige una contraseña nueva para tu cuenta.")).toBeNull();
     await typePasswords(screen, "pilates2026", "pilates2026");
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Guardar contraseña" })).not.toBeDisabled(),
@@ -134,14 +127,8 @@ describe("Crear contraseña (21, S19)", () => {
   });
 
   it.each([
-    [
-      false,
-      "Las invitaciones vencen a los 7 días y sirven una sola vez. Pide en el estudio que te envíen una nueva.",
-    ],
-    [
-      true,
-      "Las invitaciones vencen a los 7 días y sirven una sola vez. Pide a administración que te envíe una nueva.",
-    ],
+    [false, "Pide al estudio una invitación nueva."],
+    [true, "Pide a administración una invitación nueva."],
   ])("explains an expired invitation (staff %s)", async (staff, explanation) => {
     const api = createApiMock({ purpose: "activation", status: "expired" });
     const screen = await openLink(api, "activate-account", { staff });
@@ -152,14 +139,8 @@ describe("Crear contraseña (21, S19)", () => {
   });
 
   it.each([
-    [
-      false,
-      "Pasaron 30 días sin activarla, así que se eliminó. Para tener una cuenta, el estudio tiene que crear una invitación nueva.",
-    ],
-    [
-      true,
-      "Pasaron 30 días sin activarla, así que se eliminó. Para tener una cuenta, administración tiene que crear una invitación nueva.",
-    ],
+    [false, "Pasaron 30 días sin activarla. Pide al estudio una nueva."],
+    [true, "Pasaron 30 días. Pide a administración una invitación nueva."],
   ])("explains a removed invitation (staff %s)", async (staff, explanation) => {
     const api = createApiMock({ purpose: "activation", status: "removed" });
     const screen = await openLink(api, "activate-account", { staff });
@@ -173,17 +154,13 @@ describe("Crear contraseña (21, S19)", () => {
     const screen = await openLink(api, "recover-password");
 
     expect(await screen.findByText("Este enlace ya no es válido")).toBeOnTheScreen();
-    expect(
-      screen.getByText(
-        "Los enlaces para restablecer la contraseña vencen a los 30 minutos y sirven una sola vez. Pide uno nuevo.",
-      ),
-    ).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Volver a iniciar sesión" })).toBeOnTheScreen();
+    // C21e: the title alone, no explanation and no result disc.
+    expect(screen.queryByText(/sirven una sola vez/)).toBeNull();
+    expect(screen.queryByTestId("outcome-badge", { includeHiddenElements: true })).toBeNull();
+    expect(screen.getByRole("button", { name: "Ir a iniciar sesión" })).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Pedir un enlace nuevo" }));
 
-    expect(
-      screen.getByText("Te enviaremos un enlace para restablecer tu contraseña."),
-    ).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Enviar enlace" })).toBeOnTheScreen();
   });
 });
 
@@ -197,7 +174,8 @@ describe("Comprobando enlace", () => {
       (api.inspectLink as jest.Mock).mockReturnValue(new Promise(() => {}));
       const screen = await openLink(api, "activate-account", { staff });
 
-      expect(screen.getByText("Estamos comprobando tu enlace seguro.")).toBeOnTheScreen();
+      // C21a, E-A06a: the spinner alone, no sentence.
+      expect(screen.queryByText("Estamos comprobando tu enlace seguro.")).toBeNull();
       const loading = screen.getByRole("progressbar", { name: "Cargando" });
       expect(within(loading).getAllByTestId("skeleton-field")).toHaveLength(2);
       expect(within(loading).getByTestId("skeleton-button")).toBeOnTheScreen();
