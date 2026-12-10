@@ -5,6 +5,7 @@ import { isApiError } from "../../api/problem";
 import { ConfirmDialog } from "../../components/ui/confirm-dialog";
 import { InlineError } from "../../components/ui/inline-error";
 import { formatBolivianos } from "../../lib/money";
+import { attendancePendingMessage } from "./attendance-pending-message";
 import { PayoutQrSlot } from "./payout-qr/payout-qr-slot";
 import { formatPayPeriod, type PayPeriodQuery } from "./pay-period-search";
 import { SalaryReceiptField, type SalaryReceipt } from "./salary-receipt-field";
@@ -30,9 +31,18 @@ const failures: Record<string, string> = {
   salary_receipt_required: "Sube el comprobante para aprobar el pago.",
 };
 
-const failureOf = (error: unknown): string =>
-  (isApiError(error) ? failures[error.code] : undefined) ??
-  "No pudimos aprobar el pago.";
+const failureOf = (error: unknown, statement: PayStatementDto): string => {
+  if (isApiError(error) && error.code === "pay_statement_attendance_pending") {
+    return attendancePendingMessage(
+      statement.staffMemberName,
+      statement.unmarkedEvaluations !== undefined,
+    );
+  }
+  return (
+    (isApiError(error) ? failures[error.code] : undefined) ??
+    "No pudimos aprobar el pago."
+  );
+};
 
 /** What Sueldos says after approving. */
 export type ApprovedNotice = { text: string };
@@ -133,7 +143,7 @@ export function ApproveStatementDialog({
         </div>
       </div>
       {approve.isError ? (
-        <InlineError>{failureOf(approve.error)}</InlineError>
+        <InlineError>{failureOf(approve.error, statement)}</InlineError>
       ) : null}
     </ConfirmDialog>
   );
