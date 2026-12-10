@@ -42,7 +42,10 @@ describe('a paid evaluation whose slot the studio released', () => {
       { paymentId: booked.paymentId! },
       await world.principalOf('paola.mendoza@example.com'),
     );
-    await commands().cancelEvaluationAsStaff(booked.id, await carla());
+    await commands().cancelEvaluationAsStaff(
+      booked.id,
+      await world.principalOf('paola.mendoza@example.com'),
+    );
     releasedId = booked.id;
   });
 

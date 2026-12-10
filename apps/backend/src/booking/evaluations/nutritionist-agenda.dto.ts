@@ -48,7 +48,8 @@ export class NutritionistAgendaEntryDto {
 
   @ApiProperty({
     description:
-      'A paid Evaluation whose Payment is confirmed: cancelling it keeps the Payment and the Client picks another slot. Older builds ignore it.',
+      'Deprecated (staff usability 2.1): always false, kept so older builds keep working.',
+    deprecated: true,
   })
   paymentConfirmed!: boolean;
 }

@@ -81,6 +81,7 @@ export const createPrismaOversight = (
         select: {
           id: true,
           clientId: true,
+          paymentId: true,
           client: clientNameSelect,
           slot: {
             select: {
@@ -110,6 +111,7 @@ export const createPrismaOversight = (
         startsAt: row.slot.startsAt,
         endsAt: row.slot.endsAt,
         kind: kindOf(row.clientId, row.slot.startsAt),
+        coverage: row.paymentId === null ? 'included' : 'paid',
       })),
       page: query.page,
       pageSize: query.pageSize,

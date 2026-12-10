@@ -78,6 +78,12 @@ export class AdminEvaluationDto {
     description: "Derived from the Client's earlier booked Evaluations",
   })
   kind!: 'first' | 'follow_up';
+  @ApiProperty({
+    enum: ['paid', 'included'],
+    description:
+      '«Pagada» or «Incluida» (staff usability 2.1). A paid one is only released («Liberar horario»), never cancelled.',
+  })
+  coverage!: 'paid' | 'included';
 }
 
 export class AdminEvaluationPageDto {

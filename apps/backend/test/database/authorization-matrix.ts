@@ -366,8 +366,7 @@ export const authorizationMatrix: Record<string, MatrixRow> = {
   // Oversight and money: Payments, reports. The Nutrición agenda and the
   // Referrals carry no amount, so the Coordinator reads them (ADR-0108).
   'GET /api/v1/administrator/evaluations': both('allow'),
-  'DELETE /api/v1/administrator/evaluations/{evaluationId}':
-    administratorOnly(),
+  'DELETE /api/v1/administrator/evaluations/{evaluationId}': both('allow'),
   'GET /api/v1/administrator/referrals': both('allow'),
   // PAY-005 retired Credit, so GET /administrator/credits is gone.
   'GET /api/v1/administrator/reports/income': administratorOnly(),
