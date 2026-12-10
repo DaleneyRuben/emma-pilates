@@ -58,13 +58,20 @@ export function agendaSections({
   return { hero, later, unmarked };
 }
 
-/** Decision 2.2: how many evaluations each day of the strip holds, from the agenda read. */
+/**
+ * Decision 2.2: how many evaluations each day of the strip holds, from the
+ * agenda read. Tester OBS3: it counts what the screen shows, so an evaluation
+ * that ended and was marked (listed nowhere) is left out; one still unmarked
+ * stays, under «Sin marcar».
+ */
 export function weekCounts(
   agenda: readonly Entry[],
   dates: readonly string[],
+  { marks, now }: { marks: Readonly<Record<string, EvaluationMark>>; now: number },
 ): Record<string, number> {
   const counts: Record<string, number> = Object.fromEntries(dates.map((date) => [date, 0]));
-  for (const entry of agenda) {
+  for (const entry of agenda.map((each) => withMark(each, marks))) {
+    if (endOf(entry) <= now && (entry.attendance ?? null) !== null) continue;
     const date = civilDateOf(entry.startsAt);
     if (counts[date] !== undefined) counts[date] += 1;
   }

@@ -181,7 +181,7 @@ export function NutritionistAgendaScreen() {
     );
   const week = (
     <AgendaWeek
-      counts={weekCounts(items, dates)}
+      counts={weekCounts(items, dates, { marks: marks.marks, now })}
       dates={dates}
       onSelect={setSelectedDate}
       selected={selectedDate}
