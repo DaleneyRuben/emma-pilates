@@ -10,6 +10,20 @@ import {
 } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
+/** Tester OBS4 (round 2 rule): a disabled «Guardar» names what is missing. */
+export function missingChoice(choices: {
+  branchId: string | null;
+  endsAtLocal: string | null;
+  startsAtLocal: string | null;
+  weekday: number | null;
+}): string | undefined {
+  if (choices.weekday === null) return "Elige un día";
+  if (choices.branchId === null) return "Elige la sucursal";
+  if (choices.startsAtLocal === null) return "Elige la hora de inicio";
+  if (choices.endsAtLocal === null) return "Elige la hora de fin";
+  return undefined;
+}
+
 const blockProblems: Record<string, string> = {
   availability_block_overlap: "Se superpone con otro de tus horarios.",
   availability_block_invalid_range:

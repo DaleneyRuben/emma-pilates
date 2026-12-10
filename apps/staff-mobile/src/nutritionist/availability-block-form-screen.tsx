@@ -34,6 +34,7 @@ import {
   DateTile,
   LastDayField,
   Pill,
+  missingChoice,
   pillRow,
   problemMessage,
   saveFailureMessage,
@@ -115,6 +116,7 @@ export function AvailabilityBlockFormScreen({
       : null;
   const valid =
     input !== null && minutesOf(input.endsAtLocal) - minutesOf(input.startsAtLocal) >= slotMinutes;
+  const missing = missingChoice({ branchId, endsAtLocal, startsAtLocal, weekday });
   const booked = block?.upcomingBookedCount ?? 0;
   // A replacement without an end keeps the replaced block's end (BG-6), so an
   // end already set cannot be taken away here.
@@ -300,7 +302,13 @@ export function AvailabilityBlockFormScreen({
         ) : null}
         {/* Redesign (rule 27): the actions end the form; E-N08 «Quitar horario» in outline Destructivo. */}
         <View style={bodyScroll.end}>
-          <PrimaryButton busy={submitting} disabled={!valid} label="Guardar" onPress={save} />
+          <PrimaryButton
+            busy={submitting}
+            disabled={!valid}
+            disabledReason={missing}
+            label="Guardar"
+            onPress={save}
+          />
           {editing ? (
             <OutlinedButton
               label="Quitar horario"
