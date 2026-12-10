@@ -56,9 +56,7 @@ describe("Pagar sueldo on a tablet", () => {
     });
     expect(await screen.findByRole("button", { name: "Comprobante, Adjunto" })).toBeOnTheScreen();
 
-    await fireEvent.press(
-      screen.getByRole("button", { name: "Evaluaciones, 8 hechas · 1 faltó" }),
-    );
+    await fireEvent.press(screen.getByRole("button", { name: "Evaluaciones, 8 hechas · 1 faltó" }));
     const list = () => within(screen.getByTestId("pay-salary-split-list"));
     await waitFor(() => expect(screen.getByTestId("pay-salary-split-list")).toBeOnTheScreen());
     expect(list().getByRole("button", { name: "Comprobante, Adjunto" })).toBeOnTheScreen();

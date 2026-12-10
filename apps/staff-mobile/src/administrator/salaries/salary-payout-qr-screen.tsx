@@ -4,12 +4,12 @@ import {
   useGetStaffMemberPayoutQr,
 } from "@pilates/api-contracts";
 import {
-  BrandToast,
   colors,
   ConfirmationSheet,
   FootScrollView,
   FormField,
   LoadingState,
+  NoticeRow,
   OutlinedButton,
   QueryFailure,
   radii,
@@ -17,7 +17,6 @@ import {
   ScreenHeader,
   spacing,
   surfaces,
-  Text,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
@@ -28,6 +27,7 @@ import { usePayoutQrImage } from "../../profile/payout-qr/use-payout-qr-image";
 import { useStaffFetcher } from "../../staff-fetcher";
 import { bodyScroll, SoftNote } from "../../ui/card-pieces";
 import { firstName } from "./salary-format";
+import { useSalaryQrShare } from "./salary-qr-share";
 import { staffPayQueryKey } from "./use-staff-pay";
 import { usePreviousScreenLabel } from "../../ui/previous-screen-label";
 
@@ -37,9 +37,9 @@ const box = 260;
 const failed = "No pudimos avisar el problema. Inténtalo de nuevo.";
 
 /**
- * Not drawn on E-D32: «QR de cobro · Ver» opens her QR large, to scan from
- * the bank's app, with «Avisar un problema» as the web's Sueldos has it.
- * Reporting hides the QR until she uploads a new one (FIX-072).
+ * E-D36: «QR de cobro · Ver» opens her QR large, with «Guardar en fotos» and
+ * «Compartir» under it to pay from the bank's app, and «Avisar un problema».
+ * Reporting hides the QR until she uploads a new one (FIX-072, E-D36c).
  */
 export function SalaryPayoutQrScreen({ route }: { route: { params: SalaryPayoutQrParams } }) {
   const { name, staffMemberId } = route.params;
@@ -57,7 +57,7 @@ export function SalaryPayoutQrScreen({ route }: { route: { params: SalaryPayoutQ
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const keep = useSalaryQrShare(image.data?.uri ?? null, staffMemberId, `QR de cobro de ${name}`);
   const ratio = image.data?.aspectRatio ?? 1;
   const size =
     ratio >= 1 ? { width: box, height: box / ratio } : { width: box * ratio, height: box };
@@ -80,8 +80,8 @@ export function SalaryPayoutQrScreen({ route }: { route: { params: SalaryPayoutQ
         }),
         queryClient.invalidateQueries({ queryKey: staffPayQueryKey() }),
       ]);
+      // E-D36c: the note in place of the QR says it; no toast.
       setAsking(false);
-      setNotice(`Le avisamos a ${firstName(name)} para que suba uno nuevo.`);
     } catch {
       setFailure(failed);
     } finally {
@@ -145,7 +145,40 @@ export function SalaryPayoutQrScreen({ route }: { route: { params: SalaryPayoutQ
                 />
               )}
             </View>
-            <Text variant="cuerpo">Escanéalo desde la app de tu banco.</Text>
+            {keep.saved ? (
+              <NoticeRow
+                bordered
+                compact
+                icon="check"
+                message="Guardado en Fotos."
+                soft
+                strong
+                testID="salary-qr-saved"
+              />
+            ) : null}
+            {keep.failure === null ? null : <NoticeRow danger message={keep.failure} />}
+            <View style={styles.actions}>
+              <View style={styles.action}>
+                <OutlinedButton
+                  disabled={image.data === undefined}
+                  icon="image"
+                  label="Guardar en fotos"
+                  onPress={keep.save}
+                  size="compact"
+                  testID="salary-qr-save"
+                />
+              </View>
+              <View style={styles.action}>
+                <OutlinedButton
+                  disabled={image.data === undefined}
+                  icon="share"
+                  label="Compartir"
+                  onPress={keep.share}
+                  size="compact"
+                  testID="salary-qr-share"
+                />
+              </View>
+            </View>
           </View>
         )}
         {/* Redesign (rule 27): the actions end the content, no footer panel. */}
@@ -163,7 +196,7 @@ export function SalaryPayoutQrScreen({ route }: { route: { params: SalaryPayoutQ
         busy={busy}
         confirmLabel={`Avisar a ${firstName(name)}`}
         confirmTestID="salary-qr-problem-confirm"
-        note={failure ?? `${firstName(name)} recibe un aviso para subir un QR nuevo.`}
+        note={failure ?? undefined}
         onConfirm={() => void report()}
         onDismiss={() => setAsking(false)}
         title="¿Qué problema tiene?"
@@ -171,7 +204,6 @@ export function SalaryPayoutQrScreen({ route }: { route: { params: SalaryPayoutQ
         visible={asking}
       >
         <FormField
-          hint="Ej.: no se puede leer"
           label="Problema"
           maxLength={140}
           onChangeText={setReason}
@@ -181,12 +213,13 @@ export function SalaryPayoutQrScreen({ route }: { route: { params: SalaryPayoutQ
           value={reason}
         />
       </ConfirmationSheet>
-      {notice === null ? null : <BrandToast onClose={() => setNotice(null)} title={notice} />}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  action: { flex: 1 },
+  actions: { alignSelf: "stretch", flexDirection: "row", gap: spacing.sm },
   card: {
     ...surfaces.card,
     alignItems: "center",

@@ -1,4 +1,8 @@
-import { formatMoney, type StaffPayRowDto } from "@pilates/api-contracts";
+import {
+  formatMoney,
+  getListAttendanceReviewsQueryKey,
+  type StaffPayRowDto,
+} from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
   BrandToast,
@@ -25,17 +29,21 @@ import { bodyScroll, RowCard } from "../../ui/card-pieces";
 import { PersonRow } from "../../ui/person-row";
 import { useIsTablet } from "../../ui/use-is-tablet";
 import { PaySalaryScreen } from "./pay-salary-screen";
+import { SalariesReviewNotice, useOpenAttendanceReviews } from "./salaries-review-notice";
 import { salaryAmount, salarySubtitle } from "./salary-format";
 import { staffPayQueryKey, useStaffPay } from "./use-staff-pay";
 
-/** E-D34's toast after paying: «Pagaste Bs 450 a Sofía» over its line. */
-export type SalaryPaidNotice = { title: string; note: string };
+/** E-D34's toast after paying: «Pagaste Bs 700 a Gabriela», nothing more. */
+export type SalaryPaidNotice = { title: string };
 
 export type SalariesParams = { paid?: SalaryPaidNotice };
 
 type SalariesNavigation = {
   goBack: () => void;
-  navigate: (screen: "PaySalary", params: { statementId: string }) => void;
+  navigate: {
+    (screen: "PaySalary", params: { statementId: string }): void;
+    (screen: "AttendanceReviews"): void;
+  };
   setParams: (params: SalariesParams) => void;
 };
 
@@ -78,7 +86,8 @@ function SalaryRow({
 export function SalariesScreen({ route }: { route: { params?: SalariesParams } }) {
   const navigation = useNavigation<SalariesNavigation>();
   const pay = useStaffPay();
-  const queryKeys = [staffPayQueryKey()];
+  const openReviews = useOpenAttendanceReviews();
+  const queryKeys = [staffPayQueryKey(), getListAttendanceReviewsQueryKey()];
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
   const dismiss = () => navigation.setParams({ paid: undefined });
@@ -125,23 +134,22 @@ export function SalariesScreen({ route }: { route: { params?: SalariesParams } }
       refreshControl={refreshControl}
       style={bodyScroll.scroll}
     >
+      <SalariesReviewNotice
+        count={openReviews}
+        onOpen={() => navigation.navigate("AttendanceReviews")}
+      />
       {toPay.count === 0 ? (
         <AllClearCard message="No hay sueldos por pagar" testID="salaries-all-clear" />
       ) : (
         <>
           <View
-            accessibilityLabel={`Por pagar · ${toPay.count} · ${formatMoney(toPay.totalCentavos)} en total`}
+            accessibilityLabel={`Por pagar · ${toPay.count} · ${formatMoney(toPay.totalCentavos)}`}
             accessible
           >
             <EmphasisCard eyebrow={`Por pagar · ${toPay.count}`}>
-              <View style={styles.totalLine}>
-                <Text tone="onDark" variant="cifra-grande">
-                  {formatMoney(toPay.totalCentavos)}
-                </Text>
-                <Text tone="onDark" variant="destacado">
-                  en total
-                </Text>
-              </View>
+              <Text tone="onDark" variant="cifra-grande">
+                {formatMoney(toPay.totalCentavos)}
+              </Text>
             </EmphasisCard>
           </View>
           <RowCard>
@@ -173,10 +181,7 @@ export function SalariesScreen({ route }: { route: { params?: SalariesParams } }
       )}
     </FootScrollView>
   );
-  const toast =
-    notice === null ? null : (
-      <BrandToast note={notice.note} onClose={dismiss} title={notice.title} />
-    );
+  const toast = notice === null ? null : <BrandToast onClose={dismiss} title={notice.title} />;
 
   if (split && panel.chosenId !== null) {
     return (
@@ -212,5 +217,4 @@ export function SalariesScreen({ route }: { route: { params?: SalariesParams } }
 
 const styles = StyleSheet.create({
   screen: { paddingHorizontal: spacing.lg },
-  totalLine: { alignItems: "baseline", flexDirection: "row", flexWrap: "wrap", gap: spacing.smLg },
 });

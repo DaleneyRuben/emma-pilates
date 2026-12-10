@@ -93,7 +93,9 @@ describe("salary format", () => {
       value: "8 hechas · 1 faltó",
     });
     expect(
-      salaryLinesRow(row("nutritionist", [...evaluations, line("evaluation", "x · no vino", 5_000)])),
+      salaryLinesRow(
+        row("nutritionist", [...evaluations, line("evaluation", "x · no vino", 5_000)]),
+      ),
     ).toEqual({ label: "Evaluaciones", value: "8 hechas · 2 faltaron" });
     expect(salaryLinesRow(row("nutritionist", evaluations.slice(0, 2)))).toEqual({
       label: "Evaluaciones",

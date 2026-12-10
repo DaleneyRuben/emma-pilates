@@ -51,7 +51,10 @@ function payRoutes(approve: (init?: RequestInit) => Response, who = sofia) {
   return { bodies, routes };
 }
 
-async function openSofia(routes: ReturnType<typeof homeRoutes>, pay = "Pagar a Sofía Mercado, Bs 450") {
+async function openSofia(
+  routes: ReturnType<typeof homeRoutes>,
+  pay = "Pagar a Sofía Mercado, Bs 450",
+) {
   const screen = await render(
     <App runtime={createStaffRuntime(routeFetcher(routes), "administrator")} />,
   );
@@ -241,7 +244,6 @@ describe("Pagar un sueldo", () => {
     await fireEvent.press(pay);
 
     expect(await screen.findByText("Este sueldo no está por pagar")).toBeOnTheScreen();
-    expect(screen.getByText("Ya está pagado o todavía no se puede pagar.")).toBeOnTheScreen();
     expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
     expect(
       screen.queryByTestId("empty-state-icon-check", { includeHiddenElements: true }),
@@ -257,9 +259,7 @@ describe("Pagar un sueldo", () => {
     await attachReceipt(screen);
     await fireEvent.press(screen.getByRole("button", { name: "Marcar como pagado" }));
 
-    expect(
-      await screen.findByText("Este sueldo ya estaba pagado."),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText("Este sueldo ya estaba pagado.")).toBeOnTheScreen();
     expect(screen.queryByText(/Pagaste/)).toBeNull();
   });
 

@@ -73,9 +73,7 @@ describe("a salary's details", () => {
       .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
     const screen = await openSofia(detailRoutes());
 
-    await fireEvent.press(
-      screen.getByRole("button", { name: "Evaluaciones, 8 hechas · 1 faltó" }),
-    );
+    await fireEvent.press(screen.getByRole("button", { name: "Evaluaciones, 8 hechas · 1 faltó" }));
 
     const list = () => within(screen.getByTestId("pay-salary-split-list"));
     const detail = () => within(screen.getByTestId("pay-salary-split-detail"));
@@ -103,9 +101,7 @@ describe("a salary's details", () => {
   it("lists her Evaluations, the missed ones included", async () => {
     const screen = await openSofia(detailRoutes());
 
-    await fireEvent.press(
-      screen.getByRole("button", { name: "Evaluaciones, 8 hechas · 1 faltó" }),
-    );
+    await fireEvent.press(screen.getByRole("button", { name: "Evaluaciones, 8 hechas · 1 faltó" }));
 
     expect(await screen.findByRole("header", { name: "Evaluaciones" })).toBeOnTheScreen();
     const lines = within(screen.getByTestId("salary-lines"));

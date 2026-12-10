@@ -75,17 +75,13 @@ describe("Sueldos del personal", () => {
     const notice = within(await screen.findByTestId("salaries-review-notice"));
     expect(notice.getByText("Resuelve 2 asistencias antes de aprobar")).toBeOnTheScreen();
     await fireEvent.press(notice.getByRole("button", { name: "Ver" }));
-    expect(
-      await screen.findByRole("header", { name: "Asistencia por revisar" }),
-    ).toBeOnTheScreen();
+    expect(await screen.findByRole("header", { name: "Asistencia por revisar" })).toBeOnTheScreen();
   });
 
   it("names a single attendance in review", async () => {
     const screen = await openSalaries([paula, lucia], 1);
 
-    expect(
-      await screen.findByText("Resuelve 1 asistencia antes de aprobar"),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText("Resuelve 1 asistencia antes de aprobar")).toBeOnTheScreen();
   });
 
   it("opens only the people who can be paid now", async () => {

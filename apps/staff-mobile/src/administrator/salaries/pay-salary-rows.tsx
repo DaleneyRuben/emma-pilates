@@ -2,8 +2,8 @@ import { Chevron, colors, Glyph, type GlyphName, spacing, Text } from "@pilates/
 import { Pressable, StyleSheet, View } from "react-native";
 
 /**
- * E-D32's «Monto · Bs 450,00 · Cambiar»: what she chose under its quiet
- * label, and «Cambiar» at the end. The whole row opens its sheet.
+ * E-D32's «Fecha del pago · Hoy, vie 27 nov · Cambiar»: what she chose under
+ * its quiet label, and «Cambiar» at the end. The whole row opens its sheet.
  */
 export function ChangeRow({
   label,
@@ -29,6 +29,23 @@ export function ChangeRow({
         <Text variant="titulo-fila">{value}</Text>
       </View>
       <Text variant="enlace">Cambiar</Text>
+    </Pressable>
+  );
+}
+
+/** E-D32's «Cambiar monto»: one 64 pt row with its chevron that opens the amount sheet. */
+export function LinkRow({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityLabel={label}
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [styles.change, pressed && styles.pressed]}
+    >
+      <Text style={styles.body} variant="titulo-fila">
+        {label}
+      </Text>
+      <Chevron size={16} strokeWidth={1.5} tone="quiet" />
     </Pressable>
   );
 }
