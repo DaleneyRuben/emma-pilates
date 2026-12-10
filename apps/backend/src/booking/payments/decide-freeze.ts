@@ -1,5 +1,6 @@
 import type { NewNotification } from '../../notifications/prisma-notification-store';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
+import { civilDayMonth } from '../../time/list-moment';
 import { runsOperations } from '../staff-access';
 import { PaymentRuleError } from './payment-errors';
 
@@ -23,26 +24,10 @@ type RequestedFreeze = {
   planEndsOn: Date;
 };
 
-const months = [
-  'enero',
-  'febrero',
-  'marzo',
-  'abril',
-  'mayo',
-  'junio',
-  'julio',
-  'agosto',
-  'septiembre',
-  'octubre',
-  'noviembre',
-  'diciembre',
-];
 const dayMilliseconds = 86_400_000;
-const dayMonth = (date: Date) =>
-  `${date.getUTCDate()} de ${months[date.getUTCMonth()]}`;
-
-// Walkthrough finding 53: «del 1 al 10 de noviembre», or both months when
-// the Freeze crosses one, and the plan's new end; never an ISO date.
+// BG-2 (board C19, replacing walkthrough finding 53's sentence): «Del 7 al
+// 13 dic: tu plan ahora vence el 3 mar.», both months when the Freeze crosses
+// one; never an ISO date.
 const approvalMessage = (freeze: RequestedFreeze): string => {
   const days =
     Math.round(
@@ -51,11 +36,11 @@ const approvalMessage = (freeze: RequestedFreeze): string => {
   const newEnd = new Date(freeze.planEndsOn.getTime() + days * dayMilliseconds);
   const range =
     days === 1
-      ? `del ${dayMonth(freeze.startsOn)}`
+      ? `El ${civilDayMonth(freeze.startsOn)}`
       : freeze.startsOn.getUTCMonth() === freeze.endsOn.getUTCMonth()
-        ? `del ${freeze.startsOn.getUTCDate()} al ${dayMonth(freeze.endsOn)}`
-        : `del ${dayMonth(freeze.startsOn)} al ${dayMonth(freeze.endsOn)}`;
-  return `Aprobamos tu congelamiento ${range}. Tu plan ahora vence el ${dayMonth(newEnd)}.`;
+        ? `Del ${freeze.startsOn.getUTCDate()} al ${civilDayMonth(freeze.endsOn)}`
+        : `Del ${civilDayMonth(freeze.startsOn)} al ${civilDayMonth(freeze.endsOn)}`;
+  return `${range}: tu plan ahora vence el ${civilDayMonth(newEnd)}.`;
 };
 
 type DecideFreezeDependencies = {

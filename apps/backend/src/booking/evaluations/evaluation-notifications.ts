@@ -1,4 +1,5 @@
 import type { NewNotification } from '../../notifications/prisma-notification-store';
+import { listMoment } from '../../time/list-moment';
 
 // ADR-0070 sound flags and ADR-0025 lock-screen text for the Evaluation types.
 // The inbox copy may name the day and time; push text never carries
@@ -160,7 +161,8 @@ export const evaluationRescheduleRequiredNotice = (
   type: 'evaluation_reschedule_required',
   businessEventKey: `evaluation-reschedule-required:${facts.evaluationId}:${facts.startsAt.toISOString()}`,
   title: 'Elige otro turno',
-  message: `El estudio canceló el turno de tu evaluación del ${formatEvaluationMoment(facts.startsAt)}. El pago sigue vigente. Elige otro turno.`,
+  // BG-2/BG-16: one short line; a released paid Evaluation is never «cancelada».
+  message: `Se liberó tu evaluación del ${listMoment(facts.startsAt)}: elige otro horario.`,
   destination: { type: 'evaluation', id: facts.evaluationId },
   occurredAt: facts.occurredAt,
 });
@@ -178,8 +180,8 @@ export const evaluationReminderNotice = (
   title: 'Recordatorio',
   message:
     facts.kind === 'day'
-      ? `Recordatorio: tu evaluación nutricional es mañana a las ${clockTime(facts.startsAt)}.`
-      : `Recordatorio: tu evaluación nutricional es en una hora, a las ${clockTime(facts.startsAt)}.`,
+      ? `Tu evaluación nutricional es mañana a las ${clockTime(facts.startsAt)}.`
+      : `Tu evaluación nutricional es en una hora, a las ${clockTime(facts.startsAt)}.`,
   destination: { type: 'evaluation', id: facts.evaluationId },
   occurredAt: facts.occurredAt,
 });

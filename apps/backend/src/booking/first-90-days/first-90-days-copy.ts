@@ -12,8 +12,8 @@ export const lifecycleCopy: Record<
   },
   week_1: {
     title: 'Tu primera semana',
-    message:
-      '¿Cómo te sentiste en tus primeras clases? Si tienes alguna duda sobre los ejercicios o el nivel, cuéntale a tu instructora: estamos para acompañarte.',
+    // BG-2 (board C19): one short line.
+    message: '¿Dudas sobre los ejercicios? Cuéntale a tu instructora.',
   },
   day_30: {
     title: 'Tu primer mes',

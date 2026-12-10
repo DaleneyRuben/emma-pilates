@@ -176,8 +176,9 @@ export const createPrismaVoidPayment = (
         category: 'subscription_payment',
         type: 'purchase_voided',
         businessEventKey: `payment-voided:${payment.id}`,
-        title: 'Anulamos tu compra',
-        message: `Anulamos la compra de tu ${payment.planNameSnapshot} y cancelamos tus reservas desde hoy. Si tienes dudas, consúltanos en recepción.`,
+        // BG-2 (board C19): one short line.
+        title: 'Compra anulada',
+        message: `Anulamos tu ${payment.planNameSnapshot} y tus reservas desde hoy.`,
         destination: { type: 'subscription', id: null },
         occurredAt: input.now,
       });

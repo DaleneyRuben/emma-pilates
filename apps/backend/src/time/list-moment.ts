@@ -25,6 +25,10 @@ export const clockOf = (instant: Date): string =>
     hourCycle: 'h23',
   }).format(instant);
 
+/** «2 nov»: a civil date (UTC midnight), day and short month. */
+export const civilDayMonth = (day: Date): string =>
+  `${day.getUTCDate()} ${months[day.getUTCMonth()]}`;
+
 /** «lun 2 nov»: a civil date (UTC midnight) in the list format (FIX-090). */
 export const civilListDate = (day: Date): string =>
   `${weekdays[day.getUTCDay()]} ${day.getUTCDate()} ${months[day.getUTCMonth()]}`;
