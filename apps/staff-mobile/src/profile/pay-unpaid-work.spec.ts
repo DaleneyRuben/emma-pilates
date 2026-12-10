@@ -29,7 +29,7 @@ describe("unpaidWork", () => {
       "3 clases sin asistencia · no se pagan todavía",
     );
     expect(unpaidWork(november({ classesWithoutAttendance: 1 }), "trainer")).toBe(
-      "1 clase sin asistencia · no se pagan todavía",
+      "1 clase sin asistencia · no se paga todavía",
     );
   });
 
@@ -38,7 +38,7 @@ describe("unpaidWork", () => {
       "2 evaluaciones sin marcar · no se pagan todavía",
     );
     expect(unpaidWork(november({ unmarkedEvaluations: 1 }), "nutritionist")).toBe(
-      "1 evaluación sin marcar · no se pagan todavía",
+      "1 evaluación sin marcar · no se paga todavía",
     );
   });
 
@@ -66,7 +66,7 @@ describe("unpaidWork", () => {
       "3 clases sin asistencia · no se pagan todavía",
     );
     expect(unpaidWork(november({}, [payLine("attendance_pending")]), "nutritionist")).toBe(
-      "1 evaluación sin marcar · no se pagan todavía",
+      "1 evaluación sin marcar · no se paga todavía",
     );
   });
 });
@@ -75,7 +75,7 @@ describe("latestUnpaidWork", () => {
   it("is the newest statement's line that has one", () => {
     const october = november({ id: "statement-october", classesWithoutAttendance: 1 });
     expect(latestUnpaidWork([november({ classesWithoutAttendance: 0 }), october], "trainer")).toBe(
-      "1 clase sin asistencia · no se pagan todavía",
+      "1 clase sin asistencia · no se paga todavía",
     );
     expect(latestUnpaidWork([], "trainer")).toBeNull();
   });

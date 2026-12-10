@@ -204,7 +204,7 @@ describe("Nutritionist Mis pagos with unmarked Evaluations", () => {
 
     await waitFor(() =>
       expect(
-        screen.getByRole("button", { name: "1 evaluación sin marcar · no se pagan todavía" }),
+        screen.getByRole("button", { name: "1 evaluación sin marcar · no se paga todavía" }),
       ).toBeOnTheScreen(),
     );
   });
