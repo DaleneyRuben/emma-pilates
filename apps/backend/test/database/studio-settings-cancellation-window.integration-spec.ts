@@ -83,6 +83,50 @@ describe('the Cancellation Window from Studio Settings on PostgreSQL', () => {
     ).resolves.toEqual({ state: 'CANCELLED' });
   });
 
+  // Staff usability 3.2: staff cancel late like the Client, spending the
+  // class, only when their build confirms it.
+  it('lets staff cancel late only with the spent class confirmed', async () => {
+    const startsAt = new Date(bookingClock.getTime() + 2 * 60 * 60 * 1_000);
+    const fixture = await createFixture(prisma, {
+      now: bookingClock,
+      startsAt,
+    });
+    const commands = new PrismaBookingCommands(prisma, () => bookingClock);
+    const booking = await commands.create(
+      { sessionId: fixture.sessionId },
+      {
+        accountId: fixture.accountId,
+        authenticationSessionId: randomUUID(),
+        identity: { kind: 'client' as const, clientId: fixture.clientId },
+      },
+    );
+    const staff = {
+      accountId: fixture.accountId,
+      authenticationSessionId: randomUUID(),
+      identity: {
+        kind: 'staff' as const,
+        staffMemberId: randomUUID(),
+        role: 'administrator' as const,
+        branchIds: [],
+      },
+    };
+
+    await expect(
+      commands.cancel({ bookingId: booking.id }, staff),
+    ).rejects.toThrow('Booking is inside the Cancellation Window');
+    await commands.cancel(
+      { bookingId: booking.id, acceptsSpentClass: true },
+      staff,
+    );
+
+    await expect(
+      prisma.subscription.findUniqueOrThrow({
+        where: { id: fixture.subscriptionId },
+        select: { remainingClassAllowance: true },
+      }),
+    ).resolves.toEqual({ remainingClassAllowance: 1 });
+  });
+
   it('refuses a cancellation once the Session has started', async () => {
     const startsAt = new Date(bookingClock.getTime() + 60 * 60 * 1_000);
     const fixture = await createFixture(prisma, {

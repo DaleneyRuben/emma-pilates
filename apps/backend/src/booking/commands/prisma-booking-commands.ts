@@ -295,7 +295,7 @@ export class PrismaBookingCommands {
   }
 
   async cancel(
-    command: { bookingId: string },
+    command: { bookingId: string; acceptsSpentClass?: boolean },
     principal: AuthenticatedPrincipal,
   ): Promise<void> {
     await retrySerializable(() =>

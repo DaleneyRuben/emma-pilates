@@ -45,7 +45,7 @@ const assertAccess = (
 };
 
 export const cancelBooking = async (
-  command: { bookingId: string },
+  command: { bookingId: string; acceptsSpentClass?: boolean },
   dependencies: CancelBookingDependencies,
 ): Promise<void> => {
   const booking = await dependencies.loadBooking(command.bookingId);
@@ -66,15 +66,20 @@ export const cancelBooking = async (
     throw new Error('Session has already started');
   }
 
-  // ADR-0016: a Client may cancel late, and the class stays spent. Staff
-  // cancelling on her behalf keep the earlier refusal: the admin web and the
-  // Staff app still say a cancelled class returns.
+  // ADR-0016: a Client may cancel late, and the class stays spent. Staff may
+  // too (staff usability 3.2, owner 2026-12-05), once their build confirms
+  // the class is spent; older builds and the admin web still promise it
+  // back, so without that confirmation they keep the earlier refusal.
   const late = isInsideCancellationWindow(
     booking.session.startsAt,
     now,
     await dependencies.cancellationWindowMinutes(),
   );
-  if (late && dependencies.principal.identity.kind !== 'client') {
+  if (
+    late &&
+    dependencies.principal.identity.kind !== 'client' &&
+    command.acceptsSpentClass !== true
+  ) {
     throw new Error('Booking is inside the Cancellation Window');
   }
 

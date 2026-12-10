@@ -205,10 +205,18 @@ export class BookingCancellationController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ operationId: 'cancelBooking' })
   @ApiParam({ name: 'bookingId', format: 'uuid' })
+  @ApiQuery({
+    name: 'acceptsSpentClass',
+    required: false,
+    type: Boolean,
+    description:
+      'Staff only (staff usability 3.2): «true» cancels inside the Cancellation Window, spending the class, after the app said so. Without it staff keep the 409.',
+  })
   @ApiNoContentResponse()
   async cancel(
     @Param('bookingId') bookingId: string,
     @Headers('authorization') authorization: string | undefined,
+    @Query('acceptsSpentClass') acceptsSpentClass?: string,
   ): Promise<void> {
     const parsedBookingId = parseUuid(bookingId);
     if (parsedBookingId === null) {
@@ -219,7 +227,10 @@ export class BookingCancellationController {
 
     try {
       await this.cancelBookingHandler(
-        { bookingId: parsedBookingId },
+        {
+          bookingId: parsedBookingId,
+          acceptsSpentClass: acceptsSpentClass === 'true',
+        },
         principal,
       );
     } catch (error) {

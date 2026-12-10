@@ -12,7 +12,7 @@ import type { NotificationRecorder } from '../../notifications/prisma-notificati
 
 export async function executeCancelBooking(
   transaction: Prisma.TransactionClient,
-  command: { bookingId: string },
+  command: { bookingId: string; acceptsSpentClass?: boolean },
   principal: AuthenticatedPrincipal,
   dependencies: {
     now: () => Date;
