@@ -202,7 +202,8 @@ describe("Client Profile", () => {
     await waitFor(() => {
       expect(screen.getByText(/^Último plan · /)).toBeOnTheScreen();
     });
-    expect(screen.getByText("Plan vencido")).toBeOnTheScreen();
+    // Round 2 C12b: Mi plan drops the «Plan vencido» tag; «Venció el …» says it.
+    expect(screen.getByText(/^Venció el /)).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Comprar un plan" })).toBeOnTheScreen();
   });
 
