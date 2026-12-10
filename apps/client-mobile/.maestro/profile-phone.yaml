@@ -9,8 +9,9 @@ env:
 ---
 - runFlow: subflows/login.yaml
 # Test 195: the Face ID offer after login covers the tab bar.
+# Its X («biometric-offer-close») declines it (design principles §2).
 - tapOn:
-    text: "Ahora no"
+    id: "biometric-offer-close"
     optional: true
 - tapOn:
     id: "tab-profile"

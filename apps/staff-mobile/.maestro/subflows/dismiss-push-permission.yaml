@@ -1,7 +1,8 @@
 # NOT-002: the notification permission sheet («Entérate al momento») follows a
 # booking, a Waitlist join, or a confirmed Evaluation in the Client app and a
 # Staff role's first home. The journeys do not test it (Test 46 does), so
-# they answer «Ahora no» whenever it shows and carry on.
+# they close it with its X whenever it shows and carry on. The X keeps
+# the test id «push-permission-decline» (design principles §2).
 appId: ${APP_ID}
 ---
 - extendedWaitUntil:

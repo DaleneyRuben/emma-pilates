@@ -1,8 +1,9 @@
 # NOT-002: the notification permission sheet («No te pierdas ninguna clase»)
 # follows a booking, a Waitlist join, or a confirmed Evaluation in the Client
-# app. The journeys do not test it (Test 46 does), so they answer «Ahora no»
-# whenever it shows and carry on. The sheet's copy is per app (walkthrough
-# n.º 16), so the subflow finds it by its test ids.
+# app. The journeys do not test it (Test 46 does), so they close it
+# with its X whenever it shows and carry on. The sheet's copy is per app (walkthrough
+# n.º 16), so the subflow finds it by its test ids;
+# «push-permission-decline» is the sheet's X (design principles §2).
 appId: ${APP_ID}
 ---
 - extendedWaitUntil:

@@ -1,16 +1,14 @@
 import { useGetReferralCodeAvailability } from "@pilates/api-contracts";
 import { useEffect, useState } from "react";
-import { Modal, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { FormField } from "../ui/form-field";
+import { FormSheet } from "../ui/form-sheet";
 import { Glyph } from "../ui/glyph";
-import { KeyboardSheetFrame, KeyboardSheetScroll } from "../ui/keyboard-sheet";
 import { PrimaryButton } from "../ui/primary-button";
-import { SheetGrabber } from "../ui/sheet-pieces";
-import { SheetTitle } from "../ui/sheet-title";
+import { SheetHeading } from "../ui/sheet-header";
 import { Text } from "../ui/text";
-import { TextButton } from "../ui/text-button";
-import { colors, radii, shadows, spacing } from "../ui/tokens";
+import { colors, spacing } from "../ui/tokens";
 
 // The API's rule (BKM-017): 3 to 20 letters, digits or hyphens.
 const codePattern = /^[A-Z0-9][A-Z0-9-]{2,19}$/;
@@ -29,6 +27,16 @@ export const codeStatusText: Record<CodeStatus, string> = {
   too_soon: "Solo puedes cambiarlo una vez cada 30 días",
 };
 
+/** The rule under the field; it goes when the error already says it (E-F14e, E-F14f). */
+const codeRule = "Usa de 3 a 20 letras, números o guiones. Puedes cambiarlo una vez cada 30 días.";
+const ruleHiddenBy: readonly CodeStatus[] = ["malformed", "too_soon"];
+
+/** What stops working and what stays, per app (C16e, E-F14b). */
+const keptLine = {
+  amigas: "Tus invitadas siguen contando.",
+  clientas: "Tus clientas registradas siguen contigo.",
+} as const;
+
 /** Upper case, no accents, no spaces or symbols: what the code would be stored as. */
 export const normalizeCode = (text: string): string =>
   text
@@ -39,7 +47,8 @@ export const normalizeCode = (text: string): string =>
 
 type ReferralCodeSheetProps = {
   code: string;
-  /** Who registers with the code (E45): «amigas» by default, «clientas» on the staff app. */
+  /** Who registers with the code (E45): «amigas» by default, «clientas» on the staff app;
+   * it picks the confirmation's second sentence. */
   invitees?: "amigas" | "clientas";
   fetcher: typeof fetch;
   onChangeCode: (code: string) => void;
@@ -96,68 +105,62 @@ export function ReferralCodeSheet({
     else status = answer;
   }
 
+  // C16e / S23c inside the same sheet: iOS drops a second Modal presented
+  // while the first is still closing. The X, the scrim and back leave the
+  // confirmation for the form, and the form for the profile.
   return (
-    <Modal
-      animationType="slide"
-      onRequestClose={confirmation === null ? onDismiss : confirmation.onBack}
-      transparent
+    <FormSheet
+      locked={confirmation?.busy === true}
+      onClose={confirmation === null ? onDismiss : confirmation.onBack}
+      testID={confirmation === null ? "referral-code-sheet" : "referral-code-confirm-sheet"}
       visible={visible}
     >
-      {/* Above the keyboard; a tap on «Guardar código» acts while it is up. */}
-      <KeyboardSheetFrame>
-        <KeyboardSheetScroll contentContainerStyle={styles.scroll}>
-          {confirmation === null ? null : (
-            <View style={styles.sheet} testID="referral-code-confirm-sheet">
-              <SheetGrabber />
-              <SheetTitle>{`¿Cambiar tu código a ${code}?`}</SheetTitle>
-              <Text variant="cuerpo">
-                {`Tu código anterior ${confirmation.current} dejará de funcionar. Las ${invitees} que ya se registraron con él siguen contando para ti.`}
-              </Text>
-              <PrimaryButton
-                busy={confirmation.busy}
-                label="Cambiar código"
-                onPress={confirmation.onConfirm}
-              />
-              <TextButton
-                disabled={confirmation.busy}
-                label="Volver"
-                onPress={confirmation.onBack}
-              />
-            </View>
-          )}
-          <View
-            style={[styles.sheet, confirmation !== null && styles.hidden]}
-            testID="referral-code-sheet"
-          >
-            <SheetGrabber />
-            <SheetTitle>Editar tu código</SheetTitle>
-            <View style={styles.field}>
-              <FormField
-                autoCapitalize="characters"
-                autoComplete="off"
-                autoCorrect={false}
-                label="Tu nuevo código"
-                maxLength={20}
-                returnKeyType="done"
-                onChangeText={(text) => onChangeCode(normalizeCode(text))}
-                testID="referral-code-input"
-                value={code}
-              />
-              {status === null ? null : <StatusLine status={status} />}
-            </View>
+      {confirmation === null ? (
+        <>
+          <SheetHeading>Editar tu código</SheetHeading>
+          <View style={styles.field}>
+            <FormField
+              autoCapitalize="characters"
+              autoComplete="off"
+              autoCorrect={false}
+              label="Tu nuevo código"
+              maxLength={20}
+              returnKeyType="done"
+              onChangeText={(text) => onChangeCode(normalizeCode(text))}
+              testID="referral-code-input"
+              value={code}
+            />
+            {status === null ? null : <StatusLine status={status} />}
+          </View>
+          {status !== null && ruleHiddenBy.includes(status) ? null : (
             <Text style={styles.note} variant="secundario">
-              Usa de 3 a 20 letras, números o guiones. Puedes cambiarlo una vez cada 30 días.
+              {codeRule}
             </Text>
+          )}
+          <View style={styles.actions}>
             <PrimaryButton
               disabled={status !== "available" && status !== "failed"}
               label="Guardar código"
               onPress={onSave}
             />
-            <TextButton label="Cancelar" onPress={onDismiss} />
           </View>
-        </KeyboardSheetScroll>
-      </KeyboardSheetFrame>
-    </Modal>
+        </>
+      ) : (
+        <>
+          <SheetHeading>{`¿Cambiar tu código a ${code}?`}</SheetHeading>
+          <Text variant="cuerpo">
+            {`${confirmation.current} dejará de funcionar. ${keptLine[invitees]}`}
+          </Text>
+          <View style={styles.actions}>
+            <PrimaryButton
+              busy={confirmation.busy}
+              label="Cambiar código"
+              onPress={confirmation.onConfirm}
+            />
+          </View>
+        </>
+      )}
+    </FormSheet>
   );
 }
 
@@ -173,20 +176,8 @@ function StatusLine({ status }: { status: CodeStatus }) {
 }
 
 const styles = StyleSheet.create({
+  actions: { marginTop: spacing.md },
   field: { gap: spacing.sm },
-  hidden: { display: "none" },
   note: { textAlign: "center" },
-  scroll: { flexGrow: 1, justifyContent: "flex-end" },
-  // E-F14, C16c: the white sheet with its 28 pt upper corners, the grabber 10 pt below its top.
-  sheet: {
-    ...shadows.sheet,
-    backgroundColor: colors.card,
-    borderTopLeftRadius: radii.band,
-    borderTopRightRadius: radii.band,
-    gap: spacing.md,
-    paddingBottom: spacing.xxl + spacing.xxs,
-    paddingHorizontal: spacing.xlSm,
-    paddingTop: spacing.smLg,
-  },
   status: { alignItems: "center", flexDirection: "row", gap: spacing.xs },
 });

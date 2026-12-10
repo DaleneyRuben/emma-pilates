@@ -1,13 +1,5 @@
 import { useState } from "react";
-import {
-  FlatList,
-  KeyboardAvoidingView,
-  Modal,
-  Pressable,
-  StyleSheet,
-  TextInput,
-  View,
-} from "react-native";
+import { FlatList, Pressable, StyleSheet, TextInput, View } from "react-native";
 
 import {
   frequentPhoneCountries,
@@ -18,8 +10,8 @@ import {
 import { fieldTextProps } from "./field-text";
 import { Glyph } from "./glyph";
 import { PickerCheck } from "./picker-check";
-import { SheetGrabber } from "./sheet-pieces";
-import { SheetTitle } from "./sheet-title";
+import { FormSheet } from "./form-sheet";
+import { SheetHeading } from "./sheet-header";
 import { Text } from "./text";
 import { colors, radii, spacing } from "./tokens";
 
@@ -32,9 +24,10 @@ type CountryPickerProps = {
 
 /**
  * FIX-037, board C01b9 (audit row 27): the country list behind the phone
- * prefix, the same white sheet on iPhone and Android: «Elige el país» and
- * «Cancelar», a white search field with its icon, the chosen country filled
- * rosa profundo with its check, then «Frecuentes» and «Todos los países».
+ * prefix, the shared tall sheet on iPhone and Android: «Elige el país» beside
+ * the X (design principles §2), a white search field with its icon, the
+ * chosen country filled rosa profundo with its check, then «Frecuentes» and
+ * «Todos los países».
  */
 export function CountryPicker({ onClose, onPick, selected, visible }: CountryPickerProps) {
   const [query, setQuery] = useState("");
@@ -69,29 +62,19 @@ export function CountryPicker({ onClose, onPick, selected, visible }: CountryPic
     </View>
   );
 
+  // The list ends above the keyboard, so its last rows stay reachable (item 4).
   return (
-    <Modal
-      animationType="slide"
-      onRequestClose={close}
-      presentationStyle="overFullScreen"
-      transparent
+    <FormSheet
+      contentStyle={styles.content}
+      layout="fill"
+      onClose={close}
+      testID="country-sheet"
       visible={visible}
     >
-      {/* The list ends above the keyboard, so its last rows stay reachable (item 4). */}
-      <KeyboardAvoidingView behavior="padding" style={styles.scrim}>
-        <View style={styles.sheet} testID="country-sheet">
-          <SheetGrabber />
-          <View style={styles.header} testID="country-sheet-header">
-            <SheetTitle style={styles.title}>Elige el país</SheetTitle>
-            <Pressable accessibilityRole="button" onPress={close} style={styles.cancel}>
-              <Text variant="enlace">Cancelar</Text>
-            </Pressable>
-          </View>
-          {search}
-          {listMounted ? <CountryList onPick={pick} query={query} selected={selected} /> : null}
-        </View>
-      </KeyboardAvoidingView>
-    </Modal>
+      <SheetHeading>Elige el país</SheetHeading>
+      {search}
+      {listMounted ? <CountryList onPick={pick} query={query} selected={selected} /> : null}
+    </FormSheet>
   );
 }
 
@@ -191,13 +174,7 @@ function CountryRow({
 }
 
 const styles = StyleSheet.create({
-  cancel: { justifyContent: "center", minHeight: 44, paddingHorizontal: spacing.md },
-  header: {
-    alignItems: "center",
-    flexDirection: "row",
-    paddingLeft: spacing.xlSm,
-    paddingRight: spacing.sm,
-  },
+  content: { gap: spacing.xs },
   name: { flex: 1 },
   // Board C01b9: rows of 48 pt with a cell's corners, inset 8 pt from the sheet.
   row: {
@@ -205,26 +182,16 @@ const styles = StyleSheet.create({
     borderRadius: radii.cell,
     flexDirection: "row",
     gap: spacing.md,
-    marginHorizontal: spacing.sm,
+    marginHorizontal: -spacing.sm,
     minHeight: 48,
     paddingHorizontal: spacing.md,
   },
   // Rule 32: the chosen country is filled rosa profundo, its words white.
   rowSelected: { backgroundColor: colors.primary },
-  scrim: { backgroundColor: colors.scrim, flex: 1, paddingTop: 84 },
   section: {
     paddingBottom: spacing.smd,
-    paddingHorizontal: spacing.xlSm,
+    paddingHorizontal: spacing.xs,
     paddingTop: spacing.lg,
-  },
-  sheet: {
-    backgroundColor: colors.card,
-    // C22k: 28 pt upper corners, the grabber 10 pt below the top.
-    borderTopLeftRadius: radii.band,
-    borderTopRightRadius: radii.band,
-    flex: 1,
-    paddingBottom: spacing.xl,
-    paddingTop: spacing.smLg,
   },
   searchInput: { flex: 1, minHeight: 50 },
   // Kit `field` with its icon: white, a 1 pt 400 rule, 52 pt tall.
@@ -237,10 +204,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.smLg,
     marginBottom: spacing.xs,
-    marginHorizontal: spacing.xlSm,
     marginTop: spacing.sm,
     minHeight: 52,
     paddingHorizontal: spacing.mdLg,
   },
-  title: { flex: 1 },
 });
