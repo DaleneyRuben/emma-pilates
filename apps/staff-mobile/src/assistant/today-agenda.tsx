@@ -8,7 +8,6 @@ import {
   civilDateRange,
   BoneMainCard,
   LoadingState,
-  placesLabel,
   QueryFailure,
   spacing,
   surfaces,
@@ -19,6 +18,7 @@ import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { RowCard } from "../ui/card-pieces";
+import { capacityLine, fullLabel, isFull } from "../ui/capacity-text";
 import { ScheduleClassRow } from "../schedule/schedule-class-card";
 import { useStaffFetcher } from "../staff-fetcher";
 import { splitNextClass } from "../trainer/next-class";
@@ -26,8 +26,8 @@ import { minutesLabel, startTime } from "../ui/session-time";
 import { TodayHero } from "../ui/today-hero";
 
 function NextClass({ now, session }: { now: Date; session: SessionAvailabilityDto }) {
-  const full = session.availableSeats === 0;
-  const places = full ? "Completa" : placesLabel(session.bookedCount, session.capacity);
+  // Redesign E-S01: «3/8 reservas», «Llena» when full.
+  const places = isFull(session) ? fullLabel : capacityLine(session);
   const minutes = minutesLabel(session.startsAt, session.endsAt);
   const time = startTime(session.startsAt, session.endsAt);
   return (

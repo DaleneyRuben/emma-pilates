@@ -15,9 +15,7 @@ import {
   illustrations,
   LoadingState,
   OtherDateSheet,
-  placesLabel,
   QueryFailure,
-  rowPlacesLabel,
   Screen,
   SectionTitle,
   spacing,
@@ -34,6 +32,7 @@ import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { BranchField } from "../ui/branch-field";
+import { capacityLine, fullLabel, reservationsLabel } from "../ui/capacity-text";
 import { DayStrip, DayStripAction } from "../ui/day-strip";
 import { FilterChips } from "../ui/filter-chips";
 import { SessionRow } from "../ui/session-row";
@@ -145,7 +144,7 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
     bookedSessionIds.has(session.id)
       ? "Ya reservada"
       : session.availableSeats === 0
-        ? "Completa"
+        ? fullLabel
         : undefined;
   const openSession = (session: (typeof visible)[number]) =>
     navigation.navigate("SessionDetail", {
@@ -158,7 +157,8 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
   const dayLabel = `${dayTitle} · ${countLabel(visible.length, "clase", "clases")}`;
   const rows = rest.map((session) => {
     const exception = exceptionOf(session);
-    const places = placesLabel(session.bookedCount, session.capacity);
+    // Redesign E-R01: «5/8 reservas» under «Quedan 3 lugares».
+    const places = reservationsLabel(session);
     return (
       <SessionRow
         key={session.id}
@@ -262,12 +262,12 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
               <TodayHero
                 // Rule 13: the class's white drawing on the right of the card.
                 classType={next.classTypeName}
-                accessibilityLabel={`${next.classTypeName} ${formatTimeRange(next.startsAt, next.endsAt)}, ${exceptionOf(next) ?? rowPlacesLabel(next)}`}
-                detail={`${next.branchName} · ${next.trainerName}`}
-                detailIcon="pin"
+                accessibilityLabel={`${next.classTypeName} ${formatTimeRange(next.startsAt, next.endsAt)}, ${exceptionOf(next) ?? capacityLine(next)}`}
+                // E-R01: the branch is in the filters already.
+                detail={next.trainerName}
                 now={now}
                 onPress={() => openSession(next)}
-                places={exceptionOf(next) ?? rowPlacesLabel(next)}
+                places={exceptionOf(next) ?? capacityLine(next)}
                 startsAt={next.startsAt}
                 testID={`session-card-${next.id}`}
                 title={`${startTime(next.startsAt, next.endsAt)} · ${next.classTypeName}`}

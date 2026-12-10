@@ -1,7 +1,8 @@
 import type { TrainerScheduleSessionDto } from "@pilates/api-contracts";
-import { classFigureWhite, formatTimeRange, MainCard, placesLabel } from "@pilates/mobile-core";
+import { classFigureWhite, formatTimeRange, MainCard } from "@pilates/mobile-core";
 import { View } from "react-native";
 
+import { capacityLine, fullLabel, isFull } from "../ui/capacity-text";
 import { minutesLabel, startTime } from "../ui/session-time";
 import { nextClassEyebrow } from "./next-class";
 
@@ -20,7 +21,8 @@ export function TrainerNextClass({
   onOpen: (sessionId: string) => void;
   session: TrainerScheduleSessionDto;
 }) {
-  const places = placesLabel(session.bookedCount, session.capacity);
+  // Redesign E-I01: «3/8 reservas», «Llena» when full.
+  const places = isFull(session) ? fullLabel : capacityLine(session);
   const eyebrow = nextClassEyebrow(session.startsAt, now);
   return (
     <View testID="next-class-hero">

@@ -16,7 +16,6 @@ import {
   ListDetail,
   LoadingState,
   OtherDateSheet,
-  placesLabel,
   QueryFailure,
   Screen,
   spacing,
@@ -33,6 +32,7 @@ import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { BranchField } from "../ui/branch-field";
+import { capacityLine, fullLabel, isFull } from "../ui/capacity-text";
 import { DayStrip, DayStripAction } from "../ui/day-strip";
 import { FilterChips } from "../ui/filter-chips";
 import { SessionRow } from "../ui/session-row";
@@ -249,11 +249,12 @@ export function CancelClassScreen() {
               // Rule 13: the class's white drawing on the right of the card.
               classType={next.classTypeName}
               accessibilityLabel={`${next.classTypeName} ${formatTimeRange(next.startsAt, next.endsAt)}${allBranches ? ` · ${branchNameOf(next)}` : ""}`}
-              detail={`${branchNameOf(next)} · ${next.trainerName}`}
-              detailIcon="pin"
+              // E-D12a: one branch is in the filters already, «Daniela Ortiz».
+              detail={allBranches ? `${branchNameOf(next)} · ${next.trainerName}` : next.trainerName}
+              detailIcon={allBranches ? "pin" : "person"}
               now={now}
               onPress={() => openSession(next)}
-              places={placesLabel(next.bookedCount, next.capacity)}
+              places={isFull(next) ? fullLabel : capacityLine(next)}
               placesChevron
               selected={split && next.id === panel.chosenId}
               startsAt={next.startsAt}
@@ -272,7 +273,7 @@ export function CancelClassScreen() {
                   accessibilityLabel={`${session.classTypeName} ${formatTimeRange(session.startsAt, session.endsAt)}${allBranches ? ` · ${branchName}` : ""}`}
                   key={session.id}
                   onPress={() => openSession(session)}
-                  places={placesLabel(session.bookedCount, session.capacity)}
+                  seats={session}
                   selected={split && session.id === panel.chosenId}
                   subtitle={
                     allBranches ? `${session.trainerName} · ${branchName}` : session.trainerName

@@ -1,4 +1,3 @@
-import { capacityLabel } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
   FootScrollView,
@@ -23,6 +22,7 @@ import { StyleSheet, View } from "react-native";
 import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
+import { capacityLine } from "../ui/capacity-text";
 import { dayHeading } from "../ui/session-time";
 import { ValueRow } from "../ui/value-row";
 import { AdministratorApiError, createAdministratorApi } from "./administrator-api";
@@ -128,7 +128,7 @@ export function CancelSessionScreen({
           <Text variant="titulo-bloque">{session.classTypeName}</Text>
           <Text variant="cuerpo">{`${day} · ${time}`}</Text>
           <Text variant="cuerpo">{`${session.trainerName} · ${session.branchName}`}</Text>
-          <Text variant="cuerpo">{capacityLabel(session.bookedCount, session.capacity)}</Text>
+          <Text variant="cuerpo">{capacityLine(session)}</Text>
         </View>
         {empty ? null : (
           <RowCard label="Qué va a pasar">

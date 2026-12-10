@@ -1,6 +1,7 @@
 import type { TrainerScheduleSessionDto } from "@pilates/api-contracts";
-import { ClassRow, formatTimeRange, placesLabel } from "@pilates/mobile-core";
+import { ClassRow, formatTimeRange } from "@pilates/mobile-core";
 
+import { sessionCapacity } from "../ui/capacity-text";
 import { ClassDayCards } from "../ui/class-day-cards";
 import { SessionRow } from "../ui/session-row";
 import { startTime } from "../ui/session-time";
@@ -21,7 +22,7 @@ export function AgendaDay({
   sessions,
   split = false,
 }: {
-  /** The day's label at the top of its card, «Hoy · 3 clases». */
+  /** The day's label at the top of its card, «Hoy» or «Hoy · sin clases». */
   heading: string;
   /** Another day keeps rows only. */
   isToday?: boolean;
@@ -39,7 +40,7 @@ export function AgendaDay({
   // Today's one class is the main card above: no empty list under it.
   if (others.length === 0 && cancelled.length === 0) return null;
   const label = (session: TrainerScheduleSessionDto) =>
-    `${session.classTypeName}, ${formatTimeRange(session.startsAt, session.endsAt)}, ${session.branchName}, ${placesLabel(session.bookedCount, session.capacity)}`;
+    `${session.classTypeName}, ${formatTimeRange(session.startsAt, session.endsAt)}, ${session.branchName}, ${sessionCapacity(session).label}`;
 
   return (
     <>
@@ -65,7 +66,7 @@ export function AgendaDay({
             accessibilityLabel={label(session)}
             key={session.sessionId}
             onPress={() => onOpen(session.sessionId)}
-            places={placesLabel(session.bookedCount, session.capacity)}
+            seats={session}
             selected={split && session.sessionId === selectedId}
             subtitle={session.branchName}
             testID={`agenda-session-${session.sessionId}`}

@@ -1,7 +1,8 @@
 import type { SessionAvailabilityDto } from "@pilates/api-contracts";
-import { ClassRow, formatTimeRange, placesLabel } from "@pilates/mobile-core";
+import { ClassRow, formatTimeRange } from "@pilates/mobile-core";
 
 import { causeLabel } from "../trainer/agenda-cancellations";
+import { capacityLine, fullLabel, sessionCapacity } from "../ui/capacity-text";
 import { minutesLabel, startTime } from "../ui/session-time";
 import { SessionRow } from "../ui/session-row";
 import { TodayHero } from "../ui/today-hero";
@@ -14,18 +15,20 @@ export function ScheduleNextClass({
   now: Date;
   session: SessionAvailabilityDto;
 }) {
-  const full = session.availableSeats === 0;
-  const places = placesLabel(session.bookedCount, session.capacity);
+  const { full } = sessionCapacity(session);
+  // Redesign E-H01: «3/8 reservas» (with the places left on one line), «Llena» when full.
+  const places = full ? fullLabel : capacityLine(session);
   const minutes = minutesLabel(session.startsAt, session.endsAt);
   const waitlist = session.waitlistCount > 0 ? ` · ${session.waitlistCount} en espera` : "";
   return (
     <TodayHero
       // Audit E31 (rule 13): the class's white drawing on the right of the card.
       classType={session.classTypeName}
-      accessibilityLabel={`${startTime(session.startsAt, session.endsAt)}, ${session.classTypeName} con ${session.trainerName}, ${full ? "Completa" : places}, ${minutes}${waitlist.replace(" ·", ",")}`}
-      detail={`${session.branchName} · ${session.trainerName} · ${minutes}${waitlist}`}
+      accessibilityLabel={`${startTime(session.startsAt, session.endsAt)}, ${session.classTypeName} con ${session.trainerName}, ${places}, ${minutes}${waitlist.replace(" ·", ",")}`}
+      // The branch is in the header already (E-H01): «Daniela Ortiz · 50 min».
+      detail={`${session.trainerName} · ${minutes}${waitlist}`}
       now={now}
-      places={full ? "Completa" : places}
+      places={places}
       startsAt={session.startsAt}
       testID={`schedule-session-${session.id}`}
       title={`${startTime(session.startsAt, session.endsAt)} · ${session.classTypeName}`}
@@ -35,8 +38,8 @@ export function ScheduleNextClass({
 
 /**
  * FIX-083 (Horario pick A) on the shared class row (ClaseE, FIX-089): the
- * start, the class over its Trainer and length, the places «N de M»; a full
- * class is the one exception and takes the pill.
+ * start, the class over its Trainer and length, «N/M reservas» and «quedan k
+ * lugares»; a full class is the one exception and takes the «Llena» pill.
  */
 export function ScheduleClassRow({
   onPress,
@@ -49,16 +52,14 @@ export function ScheduleClassRow({
   session: SessionAvailabilityDto;
 }) {
   const time = startTime(session.startsAt, session.endsAt);
-  const full = session.availableSeats === 0;
-  const places = placesLabel(full ? session.capacity : session.bookedCount, session.capacity);
+  const capacity = sessionCapacity(session);
   const minutes = minutesLabel(session.startsAt, session.endsAt);
   const waitlist = session.waitlistCount > 0 ? ` · ${session.waitlistCount} en espera` : "";
   return (
     <SessionRow
-      accessibilityLabel={`${time}, ${session.classTypeName} con ${session.trainerName}, ${full ? "Completa" : places}, ${minutes}${waitlist.replace(" ·", ",")}`}
-      exception={full ? "Completa" : undefined}
+      accessibilityLabel={`${time}, ${session.classTypeName} con ${session.trainerName}, ${capacity.label}, ${minutes}${waitlist.replace(" ·", ",")}`}
       onPress={onPress}
-      places={places}
+      seats={session}
       selected={selected}
       subtitle={`${session.trainerName} · ${minutes}${waitlist}`}
       testID={`schedule-session-${session.id}`}

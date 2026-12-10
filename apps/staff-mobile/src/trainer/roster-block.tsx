@@ -1,7 +1,8 @@
-import { capacityLabel, formatListDate } from "@pilates/api-contracts";
+import { formatListDate } from "@pilates/api-contracts";
 import { classFigureWhite, formatStartTime, NextClassHero } from "@pilates/mobile-core";
 import { View } from "react-native";
 
+import { reservationsLabel } from "../ui/capacity-text";
 import { startTime } from "../ui/session-time";
 
 const hour = 60;
@@ -58,7 +59,8 @@ export function RosterBlock({
       ? [
           formatListDate(startsAt),
           branchName,
-          capacityLabel(booked, capacity),
+          // Redesign E-I05: «vie 27 nov · Achumani · 3/8 reservas».
+          reservationsLabel({ bookedCount: booked, capacity }),
           newClients === 0 ? undefined : newClientsLabel(newClients),
         ]
           .filter(Boolean)
