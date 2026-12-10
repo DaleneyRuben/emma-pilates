@@ -175,9 +175,11 @@ describe("the Administrator's home", () => {
       await screen.findByRole("button", { name: "Congelamientos, 2, Por revisar" }),
     ).toBeOnTheScreen();
     // E-D01: the two new tiles carry their count only, no tag while something waits.
+    const attendance = await screen.findByRole("button", { name: "Asistencia por revisar, 2" });
+    // E-D01: the attendance tile's clipboard with a check.
     expect(
-      await screen.findByRole("button", { name: "Asistencia por revisar, 2" }),
-    ).toBeOnTheScreen();
+      within(attendance).getByTestId("glyph-clipboardCheck", { includeHiddenElements: true }),
+    ).toBeTruthy();
     expect(
       await screen.findByRole("button", { name: "Días libres por aprobar, 1" }),
     ).toBeOnTheScreen();

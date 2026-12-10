@@ -102,6 +102,11 @@ describe("Glyph", () => {
   });
 
   // Follow-up 331: a Plan on hold is two upright bars.
+  // E-D01: «Asistencia por revisar», a clipboard with a check.
+  it("draws the clipboard with a check as the board does", () => {
+    expect(glyphShapes.clipboardCheck).toBeDefined();
+  });
+
   it("draws pause as two bars", () => {
     expect(glyphShapes.pause.props.d).toBe("M9 6v12M15 6v12");
   });
