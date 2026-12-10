@@ -6,7 +6,7 @@
  */
 
 /**
- * evaluation (owner, 2026-11-28): one Evaluation a Nutritionist held, at her pay per Evaluation. Staff usability batch (2026-12-09): attendance_pending (Bs 0 until the Trainer saves Attendance), nobody_attended (the nobody-attended share), attendance_in_review (Bs 0 while the Administrator reviews it).
+ * evaluation (owner, 2026-11-28): one Evaluation a Nutritionist held, at her pay per Evaluation. Staff usability batch (2026-12-09): attendance_pending (Bs 0 until the Trainer saves Attendance; for a Nutritionist, since 2026-12-10, an Evaluation she has not marked «Asistió» or «Faltó», left out of her own statements), nobody_attended (the nobody-attended share), attendance_in_review (Bs 0 while the Administrator reviews it).
  */
 export type PayStatementLineDtoKind =
   (typeof PayStatementLineDtoKind)[keyof typeof PayStatementLineDtoKind];

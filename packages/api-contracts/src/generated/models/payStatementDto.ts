@@ -30,4 +30,6 @@ export interface PayStatementDto {
    */
   paidAmountCentavos?: number | null;
   lines: PayStatementLineDto[];
+  /** Owner, 2026-12-10: a Nutritionist's Evaluations in the period she has not marked «Asistió» or «Faltó» yet (Bs 0, they hold the approval with pay_statement_attendance_pending). Only on Nutritionist statements; her own statements leave those lines out. */
+  unmarkedEvaluations?: number;
 }
