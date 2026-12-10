@@ -3,7 +3,7 @@ import {
   boliviaCivilDate,
   DetailPanel,
   FootScrollView,
-  EmptyState,
+  StateScreen,
   illustrations,
   ListDetail,
   LoadingState,
@@ -303,10 +303,12 @@ export function PaySalaryScreen({ route }: { route: { params: PaySalaryParams } 
   const row = pay.data.data.rows.find((item) => item.statement.id === route.params.statementId);
   if (row === undefined || row.standing !== "to_pay") {
     return frame(
-      <EmptyState
-        icon="check"
+      // E-D32m: one of the few states whose board keeps a second line.
+      <StateScreen
         illustration={illustrations.side}
-        message="Ya está pagado o todavía no se puede pagar."
+        layout="ground"
+        note="Ya está pagado o todavía no se puede pagar."
+        testIDPrefix="empty-state"
         title="Este sueldo no está por pagar"
       />,
     );
