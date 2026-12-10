@@ -37,4 +37,11 @@ export const staffBatchAuthorizationRows = (): Record<string, MatrixRow> => ({
     body: { outcome: 'no_answer' },
   },
   'DELETE /api/v1/administrator/clients/{clientId}/contacts/{contactId}': both,
+  // 3.7: the seller's «Avisar a administración»; the API answers 404 for a
+  // sale that does not exist.
+  'GET /api/v1/assistant/payments/{paymentId}/mistake-report': both,
+  'PUT /api/v1/assistant/payments/{paymentId}/mistake-report': {
+    ...both,
+    body: { reason: 'Cobré el plan equivocado' },
+  },
 });

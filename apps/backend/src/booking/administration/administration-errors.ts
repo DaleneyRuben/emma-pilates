@@ -40,7 +40,10 @@ export type AdministrationErrorCode =
   | 'day_off_decided'
   | 'day_off_over'
   | 'contact_invalid'
-  | 'client_contact_not_found';
+  | 'client_contact_not_found'
+  | 'sale_not_found'
+  | 'sale_mistake_invalid'
+  | 'sale_mistake_closed';
 
 const statuses: Record<AdministrationErrorCode, number> = {
   administration_access_denied: 403,
@@ -79,6 +82,9 @@ const statuses: Record<AdministrationErrorCode, number> = {
   day_off_over: 409,
   contact_invalid: 400,
   client_contact_not_found: 404,
+  sale_not_found: 404,
+  sale_mistake_invalid: 400,
+  sale_mistake_closed: 409,
 };
 
 export class AdministrationError extends Error {

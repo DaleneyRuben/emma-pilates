@@ -56,6 +56,14 @@ const catalog: Record<string, PushPresentation> = {
   attendance_reminder: { sound: true, lockScreen: 'entry' },
   attendance_review: { sound: false, lockScreen: 'entry' },
   day_off_requested: { sound: false, lockScreen: 'entry' },
+  // The message names the Client and the seller's reason (ADR-0025).
+  sale_mistake_reported: {
+    sound: false,
+    lockScreen: {
+      title: 'Venta con error',
+      body: 'Avisaron un error en una venta. Abre la app para verlo.',
+    },
+  },
   day_off_approved: { sound: false, lockScreen: 'entry' },
   // The message carries the rejection reason (ADR-0025).
   day_off_rejected: {
