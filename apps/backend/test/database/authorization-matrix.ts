@@ -14,6 +14,7 @@ import { staffPhotoAuthorizationRows } from './staff-photo-authorization';
 import { transferQrAuthorizationRows } from './transfer-qr-authorization';
 import { walkthroughAuthorizationRows } from './walkthrough-authorization';
 import { usabilityAuthorizationRows } from './usability-authorization';
+import { staffBatchAuthorizationRows } from './staff-batch-authorization';
 import type { RealIds } from './authorization-matrix-support';
 
 // IDN-009 / ADR-0102 / ADR-0108: every endpoint the API serves, with an
@@ -461,6 +462,7 @@ export const authorizationMatrix: Record<string, MatrixRow> = {
   ...payStatementAuthorizationRows(),
   ...studioFactsAuthorizationRows(),
   ...usabilityAuthorizationRows(),
+  ...staffBatchAuthorizationRows(),
   'GET /api/v1/administrator/salary-payments': administratorOnly(),
   'POST /api/v1/administrator/salary-payments': administratorOnly(),
   'PUT /api/v1/administrator/salary-payments/{salaryPaymentId}':
