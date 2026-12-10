@@ -16,7 +16,7 @@ export class PayStatementLineDto {
       'attendance_in_review',
     ],
     description:
-      'evaluation (owner, 2026-11-28): one Evaluation a Nutritionist held, at her pay per Evaluation. Staff usability batch (2026-12-09): attendance_pending (Bs 0 until the Trainer saves Attendance; for a Nutritionist, since 2026-12-10, an Evaluation she has not marked «Asistió» or «Faltó», left out of her own statements), nobody_attended (the nobody-attended share), attendance_in_review (Bs 0 while the Administrator reviews it).',
+      'evaluation (owner, 2026-11-28): one Evaluation a Nutritionist held that the Client attended («Asistió»), at her pay per Evaluation. Staff usability batch (2026-12-09): attendance_pending (Bs 0 until the Trainer saves Attendance; for a Nutritionist, since 2026-12-10, an Evaluation she has not marked «Asistió» or «Faltó»; left out of her own statements for both roles), nobody_attended (the nobody-attended share), attendance_in_review (Bs 0 while the Administrator reviews it; left out of her own statements). An Evaluation marked «Faltó» pays nothing and has no line (owner, 2026-12-10).',
   })
   kind!:
     | 'class'
@@ -75,6 +75,12 @@ export class PayStatementDto {
       "Owner, 2026-12-10: a Nutritionist's Evaluations in the period she has not marked «Asistió» or «Faltó» yet (Bs 0, they hold the approval with pay_statement_attendance_pending). Only on Nutritionist statements; her own statements leave those lines out.",
   })
   unmarkedEvaluations?: number;
+  @ApiPropertyOptional({
+    type: Number,
+    description:
+      "Owner, round 4 (2026-12-10): a Trainer's classes in the period without Attendance, waiting for it (attendance_pending) or in review (attendance_in_review), all Bs 0. Only on Trainer statements; her own statements leave those lines out.",
+  })
+  classesWithoutAttendance?: number;
 }
 
 // Finding 112: approving records the Salary Payment, so it carries the photo

@@ -87,6 +87,17 @@ describe('trainer pay with attendance still pending', () => {
       ),
     ).resolves.toBe('pay_statement_attendance_pending');
 
+    // Owner, round 4 (2026-12-10): the admin web keeps the line, «Mis pagos»
+    // leaves it out and says how many classes wait for their Attendance.
+    expect(await emmaStatement()).toMatchObject({
+      classesWithoutAttendance: 1,
+      lines: [expect.objectContaining({ kind: 'attendance_pending' })],
+    });
+    const [own] = await statements.listOwnStatements(
+      await world.principalOf('emma.vargas@example.com'),
+    );
+    expect(own).toMatchObject({ classesWithoutAttendance: 1, lines: [] });
+
     // The front desk marked her «Llegó», so the class needs no review.
     await world.prisma.bookingArrival.create({
       data: {

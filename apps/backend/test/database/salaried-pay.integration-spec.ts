@@ -172,16 +172,13 @@ describe('salaried pay statements (PostgreSQL)', () => {
 
     expect(of(gabriela)).toEqual({
       staffMemberId: gabriela,
-      totalCentavos: 10_000,
+      // Owner, 2026-12-10 («solo las que asistió»): Bea's «Faltó» pays
+      // nothing and leaves no line.
+      totalCentavos: 5_000,
       lines: [
         {
           kind: 'EVALUATION',
           detail: 'mar 3 nov · Ana Justiniano',
-          amountCentavos: 5_000,
-        },
-        {
-          kind: 'EVALUATION',
-          detail: 'jue 5 nov · Bea Montaño · no vino',
           amountCentavos: 5_000,
         },
         {
@@ -307,13 +304,10 @@ describe('salaried pay statements (PostgreSQL)', () => {
     await expect(approve()).resolves.toBe('pay_statement_attendance_pending');
     const [own] = await statements.listOwnStatements(nutritionist);
     expect(own).toMatchObject({
-      totalCentavos: 10_000,
+      totalCentavos: 5_000,
       unmarkedEvaluations: 1,
     });
-    expect(own.lines.map((line) => line.kind)).toEqual([
-      'evaluation',
-      'evaluation',
-    ]);
+    expect(own.lines.map((line) => line.kind)).toEqual(['evaluation']);
 
     await prisma.evaluation.updateMany({
       where: { client: { name: 'Flor Ríos' } },
@@ -322,7 +316,7 @@ describe('salaried pay statements (PostgreSQL)', () => {
     await statements.draftMonth(november);
     const [marked] = await statements.listOwnStatements(nutritionist);
     expect(marked).toMatchObject({
-      totalCentavos: 15_000,
+      totalCentavos: 10_000,
       unmarkedEvaluations: 0,
     });
     await expect(approve()).resolves.toBe('approved');

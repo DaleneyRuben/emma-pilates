@@ -80,6 +80,7 @@ export const toView = (row: StatementRow) => ({
     amountCentavos: line.amountCentavos,
   })),
   ...unmarkedEvaluationsOf(row),
+  ...classesWithoutAttendanceOf(row),
 });
 
 // Owner, 2026-12-10 («(b) Como la instructora»): a Nutritionist's Evaluations
@@ -95,14 +96,41 @@ const unmarkedEvaluationsOf = (
       }
     : {};
 
-// «Mis pagos» lists only what pays: a Nutritionist's unmarked Evaluations stay
-// out of her own statement until she marks them, and show as the count.
+// Owner, round 4 (2026-12-10): a Trainer's classes without Attendance, waiting
+// for it or in review, are her Bs 0 attendance lines. Only her statements say it.
+const withoutAttendance = new Set<string>([
+  lineKinds.attendance_pending,
+  lineKinds.attendance_in_review,
+]);
+
+const classesWithoutAttendanceOf = (
+  row: StatementRow,
+): { classesWithoutAttendance?: number } =>
+  row.staffMember.role === 'TRAINER'
+    ? {
+        classesWithoutAttendance: row.lines.filter((line) =>
+          withoutAttendance.has(line.kind),
+        ).length,
+      }
+    : {};
+
+// «Mis pagos» lists only what pays (owner, round 4): a Nutritionist's
+// unmarked Evaluations and a Trainer's classes without Attendance stay out of
+// her own statement and show as the count. The admin web keeps every line.
 export const toOwnView = (row: StatementRow) => {
   const view = toView(row);
-  if (row.staffMember.role !== 'NUTRITIONIST') return view;
+  if (
+    row.staffMember.role !== 'NUTRITIONIST' &&
+    row.staffMember.role !== 'TRAINER'
+  )
+    return view;
   return {
     ...view,
-    lines: view.lines.filter((line) => line.kind !== 'attendance_pending'),
+    lines: view.lines.filter(
+      (line) =>
+        line.kind !== 'attendance_pending' &&
+        line.kind !== 'attendance_in_review',
+    ),
   };
 };
 
