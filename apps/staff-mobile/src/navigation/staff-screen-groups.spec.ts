@@ -47,6 +47,14 @@ describe("the Staff tabs and their stacks", () => {
     );
   });
 
+  // E-K06 / E-C01: the Coordinator's «Facturas por subir» is on her Inicio,
+  // never in Clientas, where the Assistant and the Administrator keep it.
+  it("keeps Facturas out of the Coordinator's Clientas", () => {
+    expect(stack("coordinator", "ClientsTab")).not.toContain("Invoices");
+    expect(stack("assistant", "ClientsTab")).toContain("Invoices");
+    expect(stack("administrator", "ClientsTab")).toContain("Invoices");
+  });
+
   it("keeps the Administrator's home first, with her new reviews over it", () => {
     expect(tabNames("administrator")[0]).toBe("PaymentsTab");
     expect(stack("administrator", "PaymentsTab")[0]).toBe("Payments");
