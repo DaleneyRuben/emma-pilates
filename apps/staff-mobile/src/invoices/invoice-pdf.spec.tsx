@@ -86,7 +86,7 @@ describe("A PDF invoice in the Staff app", () => {
     expect(screen.queryByText("El PDF se abre desde la web de administración.")).toBeNull();
     await fireEvent.press(await screen.findByRole("button", { name: "Ver la factura, 2 páginas" }));
 
-    expect(await screen.findByText("Factura · 1 de 2")).toBeOnTheScreen();
+    expect(await screen.findByText("factura-000123.pdf · 1 de 2")).toBeOnTheScreen();
     expect(await screen.findByLabelText("Página 2 de 2")).toBeOnTheScreen();
   });
 });
