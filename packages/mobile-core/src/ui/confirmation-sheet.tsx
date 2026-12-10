@@ -3,7 +3,6 @@ import { StyleSheet, View } from "react-native";
 
 import { FormSheet } from "./form-sheet";
 import type { GlyphName } from "./glyph";
-import { OutlinedButton } from "./outlined-button";
 import { PrimaryButton } from "./primary-button";
 import { SheetHeading } from "./sheet-header";
 import { SheetLeadDisc } from "./sheet-pieces";
@@ -27,8 +26,6 @@ type ConfirmationSheetProps = PropsWithChildren<{
   /** «destructive» fills the action in Error (follow-up 226); «primary» in Palo de rosa (S24);
    * «destructivo» in Destructivo, for «Cerrar sesión» (follow-up 292). */
   tone?: "destructive" | "destructivo" | "primary";
-  /** An outlined second action under the main one (S28's «Marcar contactada»). */
-  secondaryAction?: { label: string; onPress: () => void; busy?: boolean };
   testID?: string;
   /** A 56 pt lead disc above a centred title and note (C01b8's gift). */
   icon?: GlyphName;
@@ -51,18 +48,15 @@ export function ConfirmationSheet({
   note,
   onConfirm,
   onDismiss,
-  secondaryAction,
   testID,
   title,
   tone = "destructive",
   visible,
 }: ConfirmationSheetProps) {
-  // Either action in flight locks the rest of the sheet, the X included.
-  const locked = busy || secondaryAction?.busy === true;
   return (
     <FormSheet
       contentStyle={styles.content}
-      locked={locked}
+      locked={busy}
       onClose={onDismiss}
       testID={testID}
       visible={visible}
@@ -88,22 +82,13 @@ export function ConfirmationSheet({
       <View style={styles.actions}>
         <PrimaryButton
           busy={busy}
-          disabled={(locked && !busy) || confirmDisabledReason !== undefined}
+          disabled={confirmDisabledReason !== undefined}
           disabledReason={confirmDisabledReason}
           label={confirmLabel}
           onPress={onConfirm}
           testID={confirmTestID}
           tone={tone === "destructive" ? "error" : tone}
         />
-        {/* K02 still draws «Marcar contactada» here until ST-CONTACTS rebuilds it. */}
-        {secondaryAction === undefined ? null : (
-          <OutlinedButton
-            busy={secondaryAction.busy}
-            disabled={busy}
-            label={secondaryAction.label}
-            onPress={secondaryAction.onPress}
-          />
-        )}
       </View>
     </FormSheet>
   );
