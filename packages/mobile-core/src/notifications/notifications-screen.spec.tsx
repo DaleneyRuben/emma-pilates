@@ -279,9 +279,10 @@ describe("NotificationsScreen", () => {
     expect(
       screen.queryByTestId("empty-state-icon-bell", { includeHiddenElements: true }),
     ).toBeNull();
+    // C19b (§3.6): the drawing and one sentence, no second line.
     expect(
-      screen.getByText("Aquí te avisaremos sobre tus clases, pagos y evaluaciones."),
-    ).toHaveStyle({ color: "#93615D", fontSize: 15 });
+      screen.queryByText("Aquí te avisaremos sobre tus clases, pagos y evaluaciones."),
+    ).toBeNull();
     expect(screen.queryByRole("button", { name: "Marcar leídas" })).not.toBeOnTheScreen();
   });
 
