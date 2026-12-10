@@ -238,7 +238,6 @@ export function ClientBookingsScreen({
       )}
       <ConfirmationSheet
         confirmLabel="Sí, cancelar la reserva"
-        dismissLabel="No, volver"
         note="La clase vuelve a su plan y le avisamos."
         onConfirm={() => void confirmCancel()}
         onDismiss={() => setCancelling(null)}

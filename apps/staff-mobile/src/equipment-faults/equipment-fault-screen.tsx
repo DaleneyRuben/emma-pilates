@@ -146,7 +146,6 @@ export function EquipmentFaultScreen({
       <ConfirmationSheet
         busy={busy}
         confirmLabel="Sí, marcar resuelta"
-        dismissLabel="No, volver"
         note="La falla queda en Resueltas, con tu nombre."
         onConfirm={() => void resolve()}
         onDismiss={() => setAsking(false)}

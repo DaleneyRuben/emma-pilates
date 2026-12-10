@@ -33,7 +33,6 @@ export function ReviewObserveSheet({
       confirmDisabledReason={trimmed === "" ? "Escribe el motivo." : undefined}
       confirmLabel="Observar pago"
       confirmTestID="observe-confirm"
-      dismissLabel="Cancelar"
       onConfirm={() => onObserve(trimmed)}
       onDismiss={onDismiss}
       testID="observe-sheet"

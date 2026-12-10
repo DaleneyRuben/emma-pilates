@@ -65,7 +65,6 @@ export function ClipboardInviteSheet({
   return (
     <ConfirmationSheet
       confirmLabel={offer === null ? "" : `Usar código ${offer.code}`}
-      dismissLabel="No, gracias"
       icon="gift"
       note={
         offer?.trainer === true

@@ -356,7 +356,6 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
       <ConfirmationSheet
         busy={busy}
         confirmLabel="Sí, quitar factura"
-        dismissLabel="Cancelar"
         onConfirm={() => void remove()}
         onDismiss={() => setAsking(false)}
         note={`${firstName} dejará de verla en Mis facturas y el pago vuelve a quedar por emitir. Queda registrado quién la quitó.`}

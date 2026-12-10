@@ -153,7 +153,6 @@ export function ViewAsScreen() {
         busy={busy}
         confirmLabel={`Ver como ${firstName}`}
         confirmTestID="view-as-confirm"
-        dismissLabel="Cancelar"
         note="Sales cuando quieras desde la franja de arriba."
         onConfirm={() => void start()}
         onDismiss={() => setConfirming(null)}
