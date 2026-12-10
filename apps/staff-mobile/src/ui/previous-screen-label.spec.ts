@@ -8,8 +8,12 @@ const stack = (...names: string[]) => ({
 // Audit E7 (rule 1): a back control names the screen it returns to.
 describe("previousScreenLabel", () => {
   it.each([
-    [["Payments", "PendingPayments"], "Hoy"],
-    [["Payments", "PendingPayments", "ReviewPayment"], "Pagos"],
+    // E-D02, E-D04: the Administrator's home is «Inicio»; Confirmar pago goes back to «Pagos pendientes».
+    [["Payments", "PendingPayments"], "Inicio"],
+    [["Payments", "PendingPayments", "ReviewPayment"], "Pagos pendientes"],
+    // E-K01: «Para contactar» opens from the Coordinator's Inicio.
+    [["CoordinatorHome", "ContactList"], "Inicio"],
+    [["Payments", "AttendanceReviews", "AttendanceReview"], "Asistencia por revisar"],
     [["Profile", "Notifications"], "Perfil"],
     [["MyPay", "PayStatement", "PayGroup"], "Liquidación"],
     [["Availability", "AvailabilityBlockForm"], "Mi disponibilidad"],

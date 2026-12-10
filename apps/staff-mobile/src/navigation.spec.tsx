@@ -56,10 +56,11 @@ describe("StaffNavigation", () => {
     ["trainer", "Mi agenda"],
     // E7 pick A: the Assistant opens on «Hoy», with the Client search on top.
     ["assistant", "Buscar por nombre, teléfono o correo"],
-    // E-D01: the Administrator's home is «Hoy».
-    ["administrator", "Hoy"],
+    // E-D01: the Administrator's home is «Inicio».
+    ["administrator", "Inicio"],
     ["nutritionist", "Mi agenda"],
-    ["coordinator", "Buscar clienta"],
+    // E-K06: the Coordinator opens on her own «Inicio».
+    ["coordinator", "Inicio"],
   ] as const)("routes %s to its Staff destination", async (role, label) => {
     const screen = await render(<StaffNavigation {...defaultProps} role={role} />);
 
@@ -72,8 +73,8 @@ describe("StaffNavigation", () => {
     ["trainer", ["Agenda", "Mis pagos", "Perfil"]],
     ["assistant", ["Hoy", "Clientas", "Horario", "Caja", "Perfil"]],
     ["nutritionist", ["Agenda", "Disponibilidad", "Mis pagos", "Perfil"]],
-    ["administrator", ["Pagos", "Clientas", "Horario", "Perfil"]],
-    ["coordinator", ["Clientas", "Para contactar", "Horario", "Mis pagos", "Perfil"]],
+    ["administrator", ["Inicio", "Clientas", "Horario", "Perfil"]],
+    ["coordinator", ["Inicio", "Clientas", "Horario", "Mis pagos", "Perfil"]],
   ] as const)("gives %s its own tab bar", async (role, tabs) => {
     const screen = await render(<StaffNavigation {...defaultProps} role={role} />);
 
