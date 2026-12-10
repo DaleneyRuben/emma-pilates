@@ -26,10 +26,8 @@ export function PersonRow({
   amountTag,
   detail,
   detailIcon,
-  detailLines = 1,
   detailSecond,
   detailSecondIcon,
-  detailSecondLines = 1,
   detailSecondStrong = false,
   detailStrong = false,
   face,
@@ -47,14 +45,10 @@ export function PersonRow({
   detail?: string;
   /** A line icon before the quiet line, such as Sueldos' «Pagado el 25 nov» check. */
   detailIcon?: GlyphName;
-  /** Two where the line's end matters, as Pagos pendientes' time (audit E6). */
-  detailLines?: 1 | 2;
   /** A second quiet line, such as the search results' email under the phone (audit SG-16). */
   detailSecond?: string;
   /** Follow-up 329: a glyph before the second line, as «Revisados»' ✓ or ✕. */
   detailSecondIcon?: GlyphName;
-  /** Two where the line's end matters, as «Revisados»' decision time (follow-up 329). */
-  detailSecondLines?: 1 | 2;
   /** Follow-up 329: the second line in `compacto-600`, as «Aprobado por Paola · 10:15». */
   detailSecondStrong?: boolean;
   /** The quiet line in `compacto-600` (audit SD-02), for a standing that needs her (E-D31's «QR con problema»). */
@@ -92,7 +86,7 @@ export function PersonRow({
             )}
             <Text
               ellipsizeMode="tail"
-              numberOfLines={detailLines}
+              numberOfLines={1}
               style={styles.detailText}
               tone={tone}
               variant={detailStrong ? "compacto-600" : "secundario"}
@@ -115,7 +109,7 @@ export function PersonRow({
             )}
             <Text
               ellipsizeMode="tail"
-              numberOfLines={detailSecondLines}
+              numberOfLines={1}
               style={styles.detailText}
               tone={tone}
               variant={detailSecondStrong ? "compacto-600" : "secundario"}
