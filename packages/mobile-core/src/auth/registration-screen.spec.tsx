@@ -218,7 +218,7 @@ describe("Client registration (01) under the device or network limit", () => {
 
     expect(
       screen.getByRole("alert", {
-        name: "Demasiadas solicitudes. Intenta de nuevo en un momento; si ya recibiste un enlace, sigue sirviendo.",
+        name: "Demasiadas solicitudes. Si ya recibiste un enlace, sigue sirviendo.",
       }),
     ).toBeOnTheScreen();
     expect(screen.getByText("Podrás intentarlo en 14:56.")).toBeOnTheScreen();

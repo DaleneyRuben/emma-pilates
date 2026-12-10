@@ -114,7 +114,7 @@ describe("LoginScreen", () => {
 
     expect(
       screen.getByRole("alert", {
-        name: "Demasiados intentos. Intenta de nuevo en un momento.",
+        name: "Demasiados intentos.",
       }),
     ).toBeOnTheScreen();
     expect(screen.getByText("Podrás intentarlo en 0:30.")).toBeOnTheScreen();

@@ -72,7 +72,7 @@ describe("Recuperar contraseña (20, S18)", () => {
 
     expect(
       screen.getByRole("alert", {
-        name: "Demasiadas solicitudes. Intenta de nuevo en un momento; si ya recibiste un enlace, sigue sirviendo.",
+        name: "Demasiadas solicitudes. Si ya recibiste un enlace, sigue sirviendo.",
       }),
     ).toBeOnTheScreen();
     expect(screen.getByText("Podrás pedirlo en 0:52.")).toBeOnTheScreen();
