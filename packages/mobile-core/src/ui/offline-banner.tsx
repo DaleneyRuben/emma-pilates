@@ -95,7 +95,7 @@ export function OfflineBanner() {
     <SafeAreaView edges={["top"]} style={styles.area}>
       <View accessibilityRole="alert" style={styles.banner}>
         <Text style={styles.text} tone="onDark" variant="cuerpo">
-          Sin conexión. Mostrando la última información guardada.
+          Sin conexión. Mostrando lo último guardado.
         </Text>
       </View>
     </SafeAreaView>

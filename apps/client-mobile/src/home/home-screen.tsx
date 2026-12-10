@@ -285,7 +285,7 @@ export function HomeScreen() {
           {offlineNotice ? (
             <NoticeRow
               icon="wifi"
-              message="Sin conexión. Mostrando la última información guardada."
+              message="Sin conexión. Mostrando lo último guardado."
               testID="home-offline-notice"
             />
           ) : null}
