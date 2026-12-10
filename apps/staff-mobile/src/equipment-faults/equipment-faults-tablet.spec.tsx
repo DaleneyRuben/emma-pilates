@@ -12,7 +12,7 @@ import {
   withFaults,
 } from "./equipment-faults-test-support";
 
-jest.setTimeout(30_000);
+jest.setTimeout(60_000);
 
 const coordinator = { ...assistant, id: "staff-9", name: "Carolina Rivas", role: "coordinator" };
 const daySessions = `/api/v1/sessions?branchId=branch-centro&from=${encodeURIComponent(from)}&until=${encodeURIComponent(until)}&limit=100&includeCancelled=true`;

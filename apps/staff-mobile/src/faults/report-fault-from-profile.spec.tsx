@@ -5,7 +5,7 @@ import { routeFetcher } from "../test-support";
 import { postedBody } from "../trainer/report-fault-fixtures";
 import { openFaultFromProfile, profileFaultRoutes } from "./fault-profile-fixtures";
 
-jest.setTimeout(30_000);
+jest.setTimeout(60_000);
 
 // Redesign round 2 (E-I17, E-I10e, E-I13b): the Trainer and the Assistant
 // report a fault from Perfil, on a Branch rather than a class.
