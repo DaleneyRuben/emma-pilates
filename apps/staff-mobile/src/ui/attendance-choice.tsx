@@ -1,4 +1,4 @@
-import { chipStyles, radii, spacing, Text } from "@pilates/mobile-core";
+import { chipStyles, colors, radii, spacing, Text } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
 export type AttendanceOutcome = "attended" | "no_show";
@@ -12,7 +12,8 @@ const choices = [
  * Staff mark attendance with one pair (redesign round 2, glossary §3.7):
  * «Asistió» / «Faltó», 44 pt pills with the chosen one filled rosa profundo.
  * The trainer's roster (E-I06), the nutritionist's card (N01a) and the
- * administrator's attendance review (D41) share it.
+ * administrator's attendance review (D41) share it. `onDark` draws it on the
+ * Palo de rosa card: white outlines, the chosen one filled white.
  */
 export function AttendanceChoice({
   disabled = false,
@@ -20,6 +21,7 @@ export function AttendanceChoice({
   onChoose,
   outcome,
   testIDFor,
+  tone = "light",
 }: {
   disabled?: boolean;
   /** The client's name, for each pill's screen-reader label «Mariana Peña: Asistió». */
@@ -28,9 +30,11 @@ export function AttendanceChoice({
   outcome: AttendanceOutcome | undefined;
   /** Each pill's test id, such as the roster's `roster-attended-<bookingId>`. */
   testIDFor?: (outcome: AttendanceOutcome) => string;
+  tone?: "light" | "onDark";
 }) {
+  const dark = tone === "onDark";
   return (
-    <View style={styles.choices}>
+    <View style={dark ? styles.darkChoices : styles.choices}>
       {choices.map((choice) => {
         const selected = outcome === choice.outcome;
         return (
@@ -41,10 +45,14 @@ export function AttendanceChoice({
             disabled={disabled}
             key={choice.outcome}
             onPress={() => onChoose(choice.outcome)}
-            style={[chipStyles.box, selected && chipStyles.boxSelected, styles.choice]}
+            style={
+              dark
+                ? [styles.darkChoice, selected && styles.darkChosen]
+                : [chipStyles.box, selected && chipStyles.boxSelected, styles.choice]
+            }
             testID={testIDFor?.(choice.outcome)}
           >
-            <Text tone={selected ? "onDark" : "ink"} variant="pastilla">
+            <Text tone={selected === dark ? "ink" : "onDark"} variant="pastilla">
               {choice.label}
             </Text>
           </Pressable>
@@ -66,4 +74,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.smLg,
   },
   choices: { flexDirection: "row", gap: spacing.smd },
+  // Board N01a: 44 pt pills, 76 wide, a white 75 % outline, 6 apart.
+  darkChoice: {
+    alignItems: "center",
+    borderColor: "rgba(255,251,251,0.75)",
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    justifyContent: "center",
+    minHeight: 44,
+    minWidth: 76,
+    paddingHorizontal: spacing.md,
+  },
+  darkChoices: { flexDirection: "row", flexShrink: 0, gap: 6 },
+  darkChosen: { backgroundColor: colors.onEmphasis, borderColor: colors.onEmphasis },
 });
