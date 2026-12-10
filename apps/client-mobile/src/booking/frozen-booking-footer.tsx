@@ -1,41 +1,32 @@
-import { addCivilDays, PrimaryButton, Text, TextButton } from "@pilates/mobile-core";
-import { StyleSheet, View } from "react-native";
+import { PrimaryButton, TextButton } from "@pilates/mobile-core";
 
-import { dayMonth, freezeRange } from "../subscription/freeze-window";
+const weekdays = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
+
+/** «jue 3»: the last frozen day as C04j names it. */
+export function frozenUntilDay(civil: string): string {
+  const day = new Date(`${civil}T12:00:00.000Z`);
+  return `${weekdays[day.getUTCDay()]} ${day.getUTCDate()}`;
+}
 
 /**
- * Class detail on a frozen day (FIX-082, design audit 2026-11-18, option B):
- * the frozen days as a row title (C04j), the first day she can book, the off button that
- * says why, and a way back to another day.
+ * Class detail on a frozen day (FIX-082; round 2, C04j): the off button says
+ * until when the plan is frozen, and the link goes back to another day.
  */
 export function FrozenBookingFooter({
   endsOn,
   onOtherDay,
-  startsOn,
 }: {
   endsOn: string;
   onOtherDay: () => void;
-  startsOn: string;
 }) {
-  const range = freezeRange(startsOn, endsOn);
   return (
     <>
-      <View>
-        <Text style={styles.note} variant="titulo-fila">
-          {`Tu plan está congelado ${range.charAt(0).toLowerCase()}${range.slice(1)}.`}
-        </Text>
-      </View>
-      {/* Palette B: the reason line sits under the off button (FIX-089). */}
       <PrimaryButton
         disabled
-        disabledReason={`Podrás reservar desde el ${dayMonth(addCivilDays(endsOn, 1))}.`}
-        label="No disponible durante el congelamiento"
+        disabledReason={`Congelado hasta el ${frozenUntilDay(endsOn)}`}
+        label="Reservar esta clase"
       />
       <TextButton label="Elegir otro día" onPress={onOtherDay} />
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  note: { textAlign: "center" },
-});

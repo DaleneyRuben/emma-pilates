@@ -19,14 +19,9 @@ const detail = {
 // Redesign round 2 (C04b–C04h): a full class has no waitlist promise row,
 // open or closed; the footer's button says what she can do.
 describe("SessionFacts on a full class", () => {
-  it.each([true, false])("promises no notice (waitlist open: %s)", async (waitlistOpen) => {
+  it("promises no notice", async () => {
     const screen = await render(
-      <SessionFacts
-        cancellationWindowMinutes={150}
-        detail={detail}
-        full
-        waitlistOpen={waitlistOpen}
-      />,
+      <SessionFacts cancellationWindowMinutes={150} detail={detail} full />,
     );
 
     expect(screen.queryByText("Te avisamos si se libera un lugar")).toBeNull();
@@ -53,7 +48,7 @@ describe("SessionFacts beside the list", () => {
 describe("SessionFacts rows", () => {
   it("draws compact rows with inset hairlines", async () => {
     const screen = await render(
-      <SessionFacts cancellationWindowMinutes={150} detail={detail} full waitlistOpen />,
+      <SessionFacts cancellationWindowMinutes={150} detail={detail} full />,
     );
 
     const branch = screen.getByTestId("session-fact-branch");

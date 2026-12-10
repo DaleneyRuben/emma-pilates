@@ -17,12 +17,14 @@ export function problemMessage(body: unknown): string | null {
   return typeof code === "string" ? bookingRejectionMessage(code) : null;
 }
 
-/** C4 A: what Reservar takes, from the Subscription that covers the class. */
+/**
+ * C04t, OQ-5 (a): the one line under «Reservar esta clase» is for the class
+ * that leaves the covering Subscription at zero; any other count stays off
+ * the screen (C04, round 2).
+ */
 export function usesLine(
   covering: { remainingClassAllowance: number; extraClasses?: number } | null,
-) {
+): string | null {
   const classes = (covering?.remainingClassAllowance ?? 0) + (covering?.extraClasses ?? 0);
-  if (classes === 1) return "Usarás tu última clase.";
-  if (classes > 1) return `Usarás 1 de tus ${classes} clases.`;
-  return "Se descuenta 1 clase de tu plan";
+  return classes === 1 ? "Usarás tu última clase." : null;
 }

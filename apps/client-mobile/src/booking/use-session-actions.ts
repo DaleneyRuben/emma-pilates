@@ -3,8 +3,11 @@ import {
   getGetCurrentClientSubscriptionQueryKey,
   getGetSessionQueryKey,
   getListSessionAvailabilityQueryKey,
+  getListUpcomingBookingsQueryKey,
   joinSessionWaitlist,
+  leaveWaitlist,
   type SessionDetailDto,
+  useListUpcomingBookings,
 } from "@pilates/api-contracts";
 import { usePushNotifications } from "@pilates/mobile-core";
 import { useQueryClient } from "@tanstack/react-query";
@@ -14,6 +17,8 @@ import { useState } from "react";
 import { useClientFetcher } from "../client-fetcher";
 import { problemMessage } from "./session-detail-copy";
 import type { ConfirmedBooking } from "./session-detail-screen";
+
+const leaveFailure = "No pudimos sacarte de la lista de espera. Inténtalo de nuevo.";
 
 export type DetailNavigation = {
   goBack: () => void;
@@ -28,19 +33,39 @@ export type DetailNavigation = {
   };
 };
 
+/** What this screen did to her waitlist entry; null until she joins or leaves here. */
+type LocalEntry = { kind: "joined"; id?: string } | { kind: "left" } | null;
+
 /**
- * The class detail's two actions, «Reservar esta clase» and «Unirme a la
- * lista de espera», with what they leave behind: busy, the line under the
- * button, a class found full, a place on the list.
+ * The class detail's actions, «Reservar esta clase», «Unirme a la lista de
+ * espera» and «Salir de la lista de espera», with what they leave behind:
+ * busy, the notice over the button, a class found full, a place on the list.
+ * Plan option (a) for C04g: the entry comes from the join's answer, or from
+ * Mis reservas' list when the detail opens again (no DTO field, BG-14).
  */
-export function useSessionActions(navigation: DetailNavigation, refetch: () => unknown) {
+export function useSessionActions(
+  navigation: DetailNavigation,
+  refetch: () => unknown,
+  sessionId: string,
+) {
   const fetcher = useClientFetcher();
   const { offerPermission: offerPushPermission } = usePushNotifications();
   const queryClient = useQueryClient();
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [forcedFull, setForcedFull] = useState(false);
-  const [waitlisted, setWaitlisted] = useState(false);
+  const [local, setLocal] = useState<LocalEntry>(null);
+  const upcoming = useListUpcomingBookings({ fetcher, query: { refetchOnMount: "always" } });
+  const listedEntry =
+    upcoming.data?.status === 200
+      ? upcoming.data.data.find((item) => item.kind === "waitlist" && item.sessionId === sessionId)
+          ?.waitlistEntryId
+      : undefined;
+  const waitlisted = local === null ? listedEntry !== undefined : local.kind === "joined";
+  const waitlistEntryId =
+    local === null ? listedEntry : local.kind === "joined" ? (local.id ?? listedEntry) : undefined;
+  const refreshUpcoming = () =>
+    queryClient.invalidateQueries({ queryKey: getListUpcomingBookingsQueryKey() });
 
   const book = async (detail: SessionDetailDto) => {
     setSubmitting(true);
@@ -114,13 +139,16 @@ export function useSessionActions(navigation: DetailNavigation, refetch: () => u
       );
 
       if (response.status === 201) {
-        setWaitlisted(true);
+        setLocal({ kind: "joined", id: response.data.id });
+        void refreshUpcoming();
         offerPushPermission();
         return;
       }
       const refusal = (response.data as { code?: string }).code;
       if (refusal === "active_waitlist_entry_exists") {
-        setWaitlisted(true);
+        // Already on it elsewhere: Mis reservas' list names the entry to leave.
+        setLocal({ kind: "joined" });
+        void refreshUpcoming();
         return;
       }
       // E6: a place freed up; read the class again so it offers the booking.
@@ -139,5 +167,34 @@ export function useSessionActions(navigation: DetailNavigation, refetch: () => u
     }
   };
 
-  return { book, forcedFull, joinWaitlist, message, submitting, waitlisted };
+  const leaveWaitlistEntry = async () => {
+    if (waitlistEntryId === undefined || submitting) return;
+    setSubmitting(true);
+    setMessage(null);
+    try {
+      const response = await leaveWaitlist(waitlistEntryId, undefined, fetcher);
+      if (response.status === 204) {
+        setLocal({ kind: "left" });
+        void refreshUpcoming();
+        void refetch();
+        return;
+      }
+      setMessage(leaveFailure);
+    } catch {
+      setMessage(leaveFailure);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return {
+    book,
+    canLeaveWaitlist: waitlistEntryId !== undefined,
+    forcedFull,
+    joinWaitlist,
+    leaveWaitlist: leaveWaitlistEntry,
+    message,
+    submitting,
+    waitlisted,
+  };
 }

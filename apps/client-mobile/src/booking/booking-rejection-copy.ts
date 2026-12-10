@@ -9,8 +9,8 @@ const bookingRejections: Record<string, string> = {
   reschedule_outside_window: "Solo puedes reprogramar dentro de la ventana de cancelación.",
   reschedule_target_ineligible: "Esa clase no está disponible para reprogramar.",
   session_full: "La clase ya no tiene lugares.",
-  booking_before_start_date:
-    "Tu plan todavía no empieza: podrás reservar desde su fecha de inicio.",
+  // C04k3: the short refusal when the server names no date.
+  booking_before_start_date: "Tu plan todavía no empieza.",
   booking_during_freeze: "Tu plan está congelado en esa fecha.",
   // Follow-up 331 (C6): an observed payment holds the Plan.
   subscription_paused: pausedBookingLine,
@@ -23,7 +23,8 @@ const bookingRejections: Record<string, string> = {
   active_booking_exists: "Ya tienes una reserva en esta clase.",
   active_waitlist_entry_exists: "Ya estás en la lista de espera.",
   no_eligible_subscription: "No te quedan clases en tu plan.",
-  session_has_capacity: "La clase tiene lugares libres: puedes reservar directamente.",
+  // C04b3: a place freed up before she joined the waitlist.
+  session_has_capacity: "Se liberó un lugar: ya puedes reservar.",
 };
 
 export function bookingRejectionMessage(code: string | undefined): string | null {
