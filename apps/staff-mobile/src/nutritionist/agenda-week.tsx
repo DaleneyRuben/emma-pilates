@@ -36,6 +36,7 @@ export function AgendaWeek({
         selected={selected}
         testIDPrefix="agenda-week"
         today={today}
+        unit={["evaluación", "evaluaciones"]}
       />
     </View>
   );
