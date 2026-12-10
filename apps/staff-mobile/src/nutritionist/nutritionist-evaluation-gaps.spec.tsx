@@ -72,30 +72,6 @@ describe("Nutritionist Evaluation gaps (S15, S17)", () => {
     expect(screen.queryByRole("button", { name: "Cancelar evaluación" })).not.toBeOnTheScreen();
   });
 
-  // Follow-up 225 §7: the toast never fades on its own; its × closes it.
-  it("keeps the «Evaluación cancelada» toast until its × closes it", async () => {
-    const screen = await openApp(
-      routeFetcher(
-        routes({
-          "/api/v1/nutritionist/evaluations": () =>
-            jsonResponse(
-              page([entry("evaluation-1", inDays(1), "09:45", "Lucía Justiniano", "first")]),
-            ),
-          "DELETE /api/v1/nutritionist/evaluations/evaluation-1": () =>
-            new Response(null, { status: 204 }),
-        }),
-      ),
-    );
-
-    await fireEvent.press(await screen.findByTestId("cancel-evaluation-evaluation-1"));
-    const sheet = within(screen.getByTestId("cancel-evaluation-sheet"));
-    await fireEvent.press(sheet.getByRole("button", { name: "Sí, cancelar evaluación" }));
-    expect(await screen.findByText("Evaluación cancelada")).toBeOnTheScreen();
-
-    await fireEvent.press(screen.getByRole("button", { name: "Cerrar aviso" }));
-    await waitFor(() => expect(screen.queryByText("Evaluación cancelada")).not.toBeOnTheScreen());
-  });
-
   it("opens S17b's wheel on 9:00 and confirms a start with Listo (follow-up 262)", async () => {
     const screen = await openForm();
     await fireEvent.press(screen.getByRole("button", { name: "Hora de inicio: Elegir" }));

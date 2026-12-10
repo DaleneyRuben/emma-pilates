@@ -38,23 +38,16 @@ describe("Nutritionist agenda and availability", () => {
     jest.restoreAllMocks();
   });
 
-  it("leads with the next Evaluation and cancels a selected one after confirming", async () => {
-    let cancelled = false;
+  it("leads with the next Evaluation and lists the rest under «Después»", async () => {
     const fetcher = routeFetcher(
       routes({
         "/api/v1/nutritionist/evaluations": () =>
           jsonResponse(
             page([
-              ...(cancelled
-                ? []
-                : [entry("evaluation-1", today, "23:00", "Valeria Áñez", "first")]),
+              entry("evaluation-1", today, "23:00", "Valeria Áñez", "first"),
               entry("evaluation-2", inDays(1), "09:45", "Lucía Justiniano", "follow_up"),
             ]),
           ),
-        "DELETE /api/v1/nutritionist/evaluations/evaluation-1": () => {
-          cancelled = true;
-          return new Response(null, { status: 204 });
-        },
       }),
     );
     const screen = await openApp(fetcher);
@@ -67,29 +60,13 @@ describe("Nutritionist agenda and availability", () => {
     expect(screen.getByText("Hoy · 23:00")).toBeOnTheScreen();
     expect(screen.getByText("Primera evaluación · 45 min")).toBeOnTheScreen();
     expect(screen.getByText("Después")).toBeOnTheScreen();
-    expect(screen.getByText("Mañana · 09:45")).toBeOnTheScreen();
-    expect(screen.getByText("Seguimiento")).toBeOnTheScreen();
+    expect(screen.getByText("09:45")).toBeOnTheScreen();
+    expect(screen.getByText("Mañana · Seguimiento")).toBeOnTheScreen();
     expect(screen.getByText("Nutricionista · " + todayHeading())).toBeOnTheScreen();
-
-    await fireEvent.press(screen.getByTestId("cancel-evaluation-evaluation-1"));
-    const sheet = within(screen.getByTestId("cancel-evaluation-sheet"));
-    expect(sheet.getByText(/ · Valeria Áñez$/)).toBeOnTheScreen();
-    expect(sheet.getByText("Le avisamos y el horario queda libre")).toHaveStyle({
-      fontSize: 14,
-    });
-    // Audit SF-11 (E-N02): the facts sit on 40 pt rosa 100 discs, no card.
-    expect(sheet.getAllByTestId("sheet-fact-disc")[0]).toHaveStyle({
-      backgroundColor: "#F9E7DF",
-      height: 40,
-    });
-    await fireEvent.press(sheet.getByRole("button", { name: "Sí, cancelar evaluación" }));
-
-    await waitFor(() => {
-      expect(screen.getByText("Evaluación cancelada")).toBeOnTheScreen();
-    });
-    expect(screen.queryByText("Valeria Áñez")).toBeNull();
-    expect(fetcher).toHaveBeenCalledWith(
-      "/api/v1/nutritionist/evaluations/evaluation-1",
+    // Staff usability 2.5: she no longer cancels an Evaluation.
+    expect(screen.queryByText("Cancelar evaluación")).toBeNull();
+    expect(fetcher).not.toHaveBeenCalledWith(
+      expect.anything(),
       expect.objectContaining({ method: "DELETE" }),
     );
   });
@@ -107,9 +84,8 @@ describe("Nutritionist agenda and availability", () => {
       borderColor: "#F9E7DF",
       borderRadius: 20,
     });
-    expect(
-      screen.getByText("Revisa tu disponibilidad para que las clientas puedan reservar."),
-    ).toBeOnTheScreen();
+    // E-N04: the title alone, no note.
+    expect(screen.queryByText(/Revisa tu disponibilidad/)).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Ver mi disponibilidad" }));
     await waitFor(() =>
       expect(screen.getAllByRole("button", { name: "Nuevo horario" })[0]).toBeOnTheScreen(),
