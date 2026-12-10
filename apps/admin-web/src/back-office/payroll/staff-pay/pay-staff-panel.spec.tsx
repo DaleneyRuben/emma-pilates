@@ -16,6 +16,7 @@ import {
 } from "../../../test/salary-receipt-upload";
 import { signedInHandlers } from "../../../test/session-handlers";
 import {
+  daniela,
   november,
   payStatementsPath,
   sofiaMercado,
@@ -219,6 +220,36 @@ describe("Sueldos › Personal › Pagar", () => {
       ),
     ).toBeInTheDocument();
   });
+
+  // BE-GAPS, BE-NUTRI-PAY: approval waits for attendance, worded per Role.
+  it.each([
+    [
+      "Daniela Ortiz",
+      daniela.statement.id,
+      "Pagar Bs 1.430",
+      "Daniela tiene clases sin asistencia. Vuelve a calcular cuando la tome.",
+    ],
+    [
+      "Sofía Mercado",
+      sofiaMercado.statement.id,
+      "Pagar Bs 450",
+      "Sofía tiene evaluaciones sin marcar. Vuelve a calcular cuando las marque.",
+    ],
+  ])(
+    "says %s still has attendance to save",
+    async (name, statementId, payLabel, message) => {
+      server.use(
+        http.post(apiUrl(`${payStatementsPath}/${statementId}/approve`), () =>
+          problemResponse(409, "pay_statement_attendance_pending"),
+        ),
+      );
+      const { panel, user } = await openPanel(name);
+
+      await attachSalaryReceipt(user, panel);
+      await user.click(within(panel).getByRole("button", { name: payLabel }));
+      expect(await within(panel).findByText(message)).toBeInTheDocument();
+    },
+  );
 
   // Review: another Administrator paid her first; never a «Pagaste» notice.
   it("says she was already paid when someone else paid her first", async () => {
