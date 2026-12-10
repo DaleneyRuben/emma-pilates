@@ -213,7 +213,7 @@ export function PendingPaymentsScreen({ route }: { route?: { params?: { done?: s
         <RowCard>
           {payments.map((payment) => (
             <PersonRow
-              accessibilityLabel={`Revisar pago de ${payment.clientName}`}
+              accessibilityLabel={`Confirmar pago de ${payment.clientName}`}
               amount={formatMoney(payment.amountDueCentavos)}
               // §4 and S10 (E-D02a): one line, «hace 34 min».
               detail={`${describeSale(payment)} · ${formatNotificationTime(payment.submittedAt, now, { short: true })}`}
