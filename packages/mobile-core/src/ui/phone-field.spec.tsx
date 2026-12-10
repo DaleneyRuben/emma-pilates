@@ -126,5 +126,10 @@ describe("PhoneField", () => {
 
     expect(screen.getByRole("alert")).toHaveTextContent("Ese número no parece un celular de Perú.");
     expect(screen.queryByText("Texto de ayuda.")).not.toBeOnTheScreen();
+    // Design principles §7b (C01b2e, C22b): the field's 2 pt error border in Destructivo.
+    expect(screen.getAllByTestId("phone-field-box")[0]).toHaveStyle({
+      borderColor: "#A04640",
+      borderWidth: 2,
+    });
   });
 });
