@@ -129,19 +129,20 @@ describe("Administrator rows", () => {
       .getAllByRole("button", { name: /^Reformer Pilates \d/ })
       .map((card) => within(card));
     expect(cards[0].getByText(/ · Reformer Pilates$/)).toHaveStyle({ color: "#FFFBFB" });
-    expect(cards[0].getByText("6 de 12")).toBeOnTheScreen();
+    expect(cards[0].getByText("6/12 reservas")).toBeOnTheScreen();
     expect(screen.getByTestId("next-class-hero")).toBeOnTheScreen();
-    // E-D12a (audit SC-13): the detail line leads with the map pin and an
-    // 18 pt white chevron follows the places label.
+    // E-D12a (redesign round 2): with one branch in the filters the detail
+    // is the trainer after the person icon; an 18 pt white chevron follows
+    // the places label (audit SC-13).
     const hidden = { includeHiddenElements: true };
-    expect(cards[0].getByTestId("glyph-pin", hidden)).toBeOnTheScreen();
-    expect(cards[0].queryByTestId("glyph-person", hidden)).toBeNull();
+    expect(cards[0].getByTestId("glyph-person", hidden)).toBeOnTheScreen();
+    expect(cards[0].queryByTestId("glyph-pin", hidden)).toBeNull();
     const chevron = cards[0].getByTestId("hero-places-chevron", hidden);
     expect(chevron).toHaveProp("stroke", "#FFFBFB");
     expect(chevron).toHaveProp("width", 18);
     expect(cards[1].getByText("Reformer Pilates")).toHaveStyle({ fontSize: 14 });
     expect(cards[1].getByText("Emma Vargas")).toHaveStyle({ color: "#93615D", fontSize: 13 });
-    expect(cards[1].getByText("0 de 12")).toHaveStyle({ fontFamily: "WorkSans_600SemiBold" });
+    expect(cards[1].getByText("0/12 reservas")).toHaveStyle({ fontFamily: "WorkSans_600SemiBold" });
     expect(screen.queryByTestId("exception-pill")).toBeNull();
     expect(screen.getByTestId("class-list")).toBeOnTheScreen();
   });
