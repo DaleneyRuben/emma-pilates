@@ -32,7 +32,10 @@ export function ButtonLabel({
 }) {
   return (
     <>
+      {/* BUG7: never flattened, so the button's children keep their order
+          when the opacity comes back (Fabric aborted on «Confirmar rechazo»). */}
       <View
+        collapsable={false}
         style={[styles.label, icon !== undefined && styles.withIcon, busy && styles.hidden]}
         testID={busy ? "button-label-hidden" : "button-label"}
       >
@@ -58,14 +61,16 @@ export function ButtonLabel({
           {label}
         </Text>
       </View>
-      {busy ? (
-        <ActivityIndicator
-          color={spinnerColor}
-          size="small"
-          style={styles.spinner}
-          testID={testID}
-        />
-      ) : null}
+      {/* BUG7: always mounted, stopped and hidden when idle, so ending busy
+          never removes a child while the label changes. */}
+      <ActivityIndicator
+        animating={busy}
+        color={spinnerColor}
+        hidesWhenStopped
+        size="small"
+        style={styles.spinner}
+        testID={busy ? testID : `${testID}-idle`}
+      />
     </>
   );
 }
