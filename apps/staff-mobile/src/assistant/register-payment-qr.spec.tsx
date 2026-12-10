@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
-import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { clearMobileQueryCache, colors } from "@pilates/mobile-core";
 
 import { jsonResponse } from "../test-support";
 import {
@@ -51,14 +51,16 @@ describe("Registrar pago by QR (S10)", () => {
     });
 
     await fireEvent.press(screen.getByRole("radio", { name: /^QR/ }));
-    expect(screen.getByText("Monto exacto a transferir")).toBeOnTheScreen();
+    // E-P05: the QR and one line, no amount beside it.
+    expect(screen.queryByText("Monto exacto a transferir")).toBeNull();
+    expect(screen.getByText("QR del estudio · muéstraselo a la clienta")).toBeOnTheScreen();
     expect(screen.getByLabelText("QR del estudio para transferir")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Confirmar Bs 560 en efectivo" })).toBeNull();
     expect(screen.getByRole("button", { name: "Confirmar Bs 560 por QR" })).toBeDisabled();
 
     await fireEvent.press(screen.getByRole("button", { name: "Fotografiar comprobante" }));
     await waitFor(() => expect(screen.getByText("Comprobante listo")).toBeOnTheScreen());
-    expect(screen.getByText("Todavía no se envió")).toBeOnTheScreen();
+    expect(screen.queryByText("Todavía no se envió")).toBeNull();
     expect(sent).not.toHaveBeenCalled();
 
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar Bs 560 por QR" }));
@@ -187,13 +189,20 @@ describe("Registrar pago by QR (S10)", () => {
     });
 
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar Bs 560 en efectivo" }));
-    expect(await screen.findByText("La clienta tiene un pago en revisión.")).toBeOnTheScreen();
+    // E-P02a / E-P02c: the refusal in red at the foot.
+    expect(await screen.findByText("La clienta tiene un pago en revisión.")).toHaveStyle({
+      color: colors.destructivo,
+    });
     // FIX-028: a receipt is pending, so the cash way is off.
     expect(screen.getByRole("radio", { name: /^Efectivo/ })).toHaveProp("accessibilityState", {
       checked: true,
       disabled: true,
     });
-    expect(screen.getByText("Hay un pago en revisión")).toBeOnTheScreen();
+    // OQ-16: the closed option says why with a tag, not a line.
+    expect(
+      within(screen.getByTestId("payment-method-cash")).getByText("Pago en revisión"),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText("Hay un pago en revisión")).toBeNull();
     expect(screen.getByRole("button", { name: "Confirmar Bs 560 en efectivo" })).toBeDisabled();
   });
 });

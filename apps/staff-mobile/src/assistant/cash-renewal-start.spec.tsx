@@ -55,14 +55,10 @@ describe("Confirming cash for a renewal", () => {
     await fireEvent.press(screen.getByTestId("start-date-2026-10-20"));
     // Staff pick E3 C: the current end beside «Empieza», the rest under the days.
     expect(screen.getByText("el actual vence el lun 12 oct")).toBeOnTheScreen();
-    expect(
-      screen.getByText("El nuevo empieza el mar 20 oct; se puede elegir hasta el lun 9 nov."),
-    ).toBeOnTheScreen();
-    expect(
-      screen.getByText(
-        "Confirma con el efectivo en mano: el plan queda programado para esa fecha.",
-      ),
-    ).toBeOnTheScreen();
+    // E-P04: one line under the days, and no loose line at the foot.
+    expect(screen.getByText("Se puede elegir hasta el lun 9 nov.")).toBeOnTheScreen();
+    expect(screen.queryByText(/El nuevo empieza/)).toBeNull();
+    expect(screen.queryByText(/Confirma con el efectivo en mano/)).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar Bs 560 en efectivo" }));
 
@@ -71,7 +67,7 @@ describe("Confirming cash for a renewal", () => {
     });
   });
 
-  it("keeps the dates and the instant activation when nothing is left to renew", async () => {
+  it("keeps the dates with no loose line when nothing is left to renew", async () => {
     const screen = await openLucia({
       ...assistantRoutes(),
       "/api/v1/studio-rules": () => jsonResponse(studioRules),
@@ -83,9 +79,7 @@ describe("Confirming cash for a renewal", () => {
     await waitFor(() => {
       expect(screen.getByTestId("start-date-chooser")).toBeOnTheScreen();
     });
-    expect(
-      screen.getByText("Confirma con el efectivo en mano: el plan se activa al instante."),
-    ).toBeOnTheScreen();
+    expect(screen.queryByText(/Confirma con el efectivo en mano/)).toBeNull();
     expect(screen.queryByText(/El plan queda programado/)).toBeNull();
   });
 

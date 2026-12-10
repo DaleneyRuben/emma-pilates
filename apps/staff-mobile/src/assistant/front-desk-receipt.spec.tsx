@@ -11,9 +11,10 @@ describe("front-desk receipt", () => {
     const screen = await render(<FrontDeskReceiptCard onChoose={onChoose} receipt={null} />);
 
     expect(screen.getByText("Comprobante")).toBeOnTheScreen();
+    // E-P05: the two buttons say it; no line under «Comprobante».
     expect(
-      screen.getByText("Fotografíalo o elígelo de la galería si llegó por WhatsApp"),
-    ).toBeOnTheScreen();
+      screen.queryByText("Fotografíalo o elígelo de la galería si llegó por WhatsApp"),
+    ).toBeNull();
     // FIX-089: the sources are secondary buttons, Crema with a Rosa profundo outline.
     for (const name of ["Fotografiar comprobante", "Elegir de la galería"]) {
       expect(screen.getByRole("button", { name })).toHaveStyle({
@@ -27,14 +28,15 @@ describe("front-desk receipt", () => {
     expect(onChoose.mock.calls).toEqual([["camera"], ["library"]]);
   });
 
-  it("says the chosen receipt is not sent yet and lets her change it", async () => {
+  it("says the receipt is ready and lets her change it", async () => {
     const onChoose = jest.fn();
     const screen = await render(
       <FrontDeskReceiptCard onChoose={onChoose} receipt={{ imageAssetId: "asset-1" }} />,
     );
 
     expect(screen.getByText("Comprobante listo")).toBeOnTheScreen();
-    expect(screen.getByText("Todavía no se envió")).toBeOnTheScreen();
+    // E-P05e: «Comprobante listo» alone; the button below says it is not sent.
+    expect(screen.queryByText("Todavía no se envió")).toBeNull();
     expect(screen.queryByRole("button", { name: "Elegir de la galería" })).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Cambiar" }));
     await fireEvent.press(screen.getByRole("button", { name: "Elegir de la galería" }));
