@@ -131,9 +131,7 @@ describe("Confirmar pago names a Plan that starts later", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar pago" }));
     // E-D01b: the last of the queue lands on Inicio with «Confirmaste el último pago».
-    await waitFor(() =>
-      expect(screen.getByText("Confirmaste el último pago")).toBeOnTheScreen(),
-    );
+    await waitFor(() => expect(screen.getByText("Confirmaste el último pago")).toBeOnTheScreen());
   });
 
   it.each([

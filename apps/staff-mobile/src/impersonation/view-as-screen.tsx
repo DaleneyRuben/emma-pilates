@@ -10,8 +10,6 @@ import {
   Screen,
   SheetFact,
   spacing,
-  surfaces,
-  Text,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useMemo, useState } from "react";
@@ -19,7 +17,7 @@ import { StyleSheet, View } from "react-native";
 
 import { staffRoleLabel } from "@pilates/api-contracts";
 import { useStaffFetcher } from "../staff-fetcher";
-import { bodyScroll, RowCard, SoftNote } from "../ui/card-pieces";
+import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { BackBar } from "../ui/back-bar";
 import { PersonRow } from "../ui/person-row";
 import { createImpersonationApi } from "./impersonation-api";
@@ -109,43 +107,32 @@ export function ViewAsScreen() {
         contentContainerStyle={[bodyScroll.content, styles.content]}
         style={bodyScroll.scroll}
       >
-        {/* E-D23: what seeing the app as someone means, as a soft aside. */}
-        <SoftNote
-          icon="eye"
-          message="Verás sus clases y su agenda durante 30 minutos. Sales cuando quieras desde la franja de arriba."
-        />
+        {/* Redesign round 2 (E-D23): no intro, the sheet says what it means. */}
         {failure === null ? null : (
           <View accessibilityLabel={failure} accessibilityRole="alert">
-            <NoticeRow bordered message={failure} />
+            {/* E-D23b: errors are red (§7b). */}
+            <NoticeRow bordered danger message={failure} />
           </View>
         )}
         {people.length === 0 ? (
           <EmptyState
             illustration={illustrations.side}
-            message="Cuando actives a una instructora, asistente o nutricionista, aparecerá aquí."
             title="Nadie a quien ver todavía"
             variant="plain"
           />
         ) : (
-          <>
-            <RowCard label="El equipo">
-              {people.map((member) => (
-                <PersonRow
-                  accessibilityLabel={member.name}
-                  detail={`${staffRoleLabel(member.role, member.gender)} · ${branchesOf(member)}`}
-                  key={member.id}
-                  name={member.name}
-                  onPress={() => setConfirming(member)}
-                  testID={`view-as-${member.id}`}
-                />
-              ))}
-            </RowCard>
-            <View style={styles.footnoteCard}>
-              <Text style={styles.footnote} variant="secundario">
-                Nunca aparece otra persona de administración.
-              </Text>
-            </View>
-          </>
+          <RowCard label="El equipo">
+            {people.map((member) => (
+              <PersonRow
+                accessibilityLabel={member.name}
+                detail={`${staffRoleLabel(member.role, member.gender)} · ${branchesOf(member)}`}
+                key={member.id}
+                name={member.name}
+                onPress={() => setConfirming(member)}
+                testID={`view-as-${member.id}`}
+              />
+            ))}
+          </RowCard>
         )}
       </FootScrollView>
       {/* S24's sheet (UX-002): the solid action, since starting is not destructive. */}
@@ -153,7 +140,7 @@ export function ViewAsScreen() {
         busy={busy}
         confirmLabel={`Ver como ${firstName}`}
         confirmTestID="view-as-confirm"
-        note="Sales cuando quieras desde la franja de arriba."
+        note="Sus datos privados no se ven y lo que hagas queda a tu nombre."
         onConfirm={() => void start()}
         onDismiss={() => setConfirming(null)}
         testID="view-as-sheet"
@@ -161,9 +148,8 @@ export function ViewAsScreen() {
         tone="primary"
         visible={confirming !== null}
       >
-        {/* E-D24: the facts on the sheet, on 36 pt discs, never in a card. */}
+        {/* E-D24: one fact on its 36 pt disc, then the one line. */}
         <SheetFact icon="clock" size="small" text="Durante 30 minutos verás sus clases" />
-        <SheetFact icon="person" size="small" text="Lo que hagas queda registrado a tu nombre" />
       </ConfirmationSheet>
     </Screen>
   );
@@ -176,12 +162,6 @@ const styles = StyleSheet.create({
     // 560 pt of text inside the scroller's own padding.
     maxWidth: 600,
     width: "100%",
-  },
-  footnote: { textAlign: "center" },
-  footnoteCard: {
-    ...surfaces.card,
-    paddingHorizontal: spacing.mdLg,
-    paddingVertical: spacing.smLg,
   },
   screen: { paddingHorizontal: spacing.lg },
 });

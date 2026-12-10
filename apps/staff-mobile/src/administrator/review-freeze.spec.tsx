@@ -117,9 +117,7 @@ describe("freeze review", () => {
     expect(screen.getByText("Viaje de trabajo")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Aprobar" }));
     await waitFor(() =>
-      expect(
-        screen.getByText("Ya empezó: recházalo y pide uno desde mañana."),
-      ).toBeOnTheScreen(),
+      expect(screen.getByText("Ya empezó: recházalo y pide uno desde mañana.")).toBeOnTheScreen(),
     );
   });
 

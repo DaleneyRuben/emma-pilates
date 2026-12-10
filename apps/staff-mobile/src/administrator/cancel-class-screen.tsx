@@ -218,7 +218,6 @@ export function CancelClassScreen() {
             icon="calendar"
             illustration={illustrations.side}
             layout="inList"
-            note="Elige otro día o una fecha más adelante."
             textAction={{ label: "Elegir otra fecha", onPress: () => setChoosingDate(true) }}
             title={
               allCancelled
@@ -234,7 +233,6 @@ export function CancelClassScreen() {
             icon="calendar"
             illustration={illustrations.side}
             layout="inList"
-            note="Prueba otro día o mira todas las clases de este día."
             primaryAction={{
               label: "Ver todas las clases",
               onPress: () => setClassTypeId(allClassTypes),

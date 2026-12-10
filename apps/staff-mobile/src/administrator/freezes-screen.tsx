@@ -14,7 +14,7 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import { StyleSheet } from "react-native";
 
-import { bodyScroll, RowCard, SoftNote } from "../ui/card-pieces";
+import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { freezeDecidedDetail } from "./freeze-format";
@@ -72,18 +72,13 @@ export function FreezesScreen() {
   const decidedFreezes = done;
   const list = (
     <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
-      {/* E-D07: the note opens the list as a soft aside, not on the band. */}
-      <SoftNote
-        icon="snowflake"
-        message="Pausan el plan de la clienta. Los días congelados se suman a su vencimiento."
-      />
+      {/* Redesign round 2 (E-D07, E-D08): no explanation, the list says itself. */}
       {freezes.length === 0 ? (
         <StateScreen
           figureSize={104}
           icon="hourglass"
           illustration={illustrations.side}
           layout="inList"
-          note="Te avisamos cuando una clienta pida pausar su plan."
           title="No hay solicitudes por revisar"
         />
       ) : (

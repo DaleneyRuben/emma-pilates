@@ -2,6 +2,10 @@ import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-nati
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
+import {
+  administrator as rosterAdministrator,
+  classRosterRoutes,
+} from "../schedule/class-roster-fixtures";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
 
 jest.setTimeout(20_000);
@@ -122,5 +126,31 @@ describe("Cancelar clase (S14) without bookings and its refusals", () => {
         "No hay conexión con el estudio. Revisa tu internet e inténtalo de nuevo.",
       ),
     ).toHaveStyle({ color: "#A04640" });
+  });
+
+  // P0C's `{sessionId}` param (E-H12 «Cancelar esta clase»): the class loads by its id.
+  it("loads the class by its id when it comes from a class roster", async () => {
+    const cancelled = jest.fn(() => jsonResponse({ affectedBookings: 6 }, 201));
+    const screen = await render(
+      <App
+        runtime={createStaffRuntime(
+          routeFetcher(
+            classRosterRoutes(rosterAdministrator, {
+              "POST /api/v1/administrator/sessions/session-1/cancel": cancelled,
+            }),
+          ),
+          "administrator",
+        )}
+      />,
+    );
+    await fireEvent.press(await screen.findByTestId("tab-schedule", {}, { timeout: 10_000 }));
+    await fireEvent.press(await screen.findByTestId("schedule-session-session-1"));
+    await fireEvent.press(await screen.findByRole("button", { name: "Cancelar esta clase" }));
+
+    expect(await screen.findByText("Se cancelan las 6 reservas")).toBeOnTheScreen();
+    expect(screen.getByText("Emma Vargas · Centro")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Sí, cancelar clase" }));
+    expect(await screen.findByText("Avisamos a las 6 clientas.")).toBeOnTheScreen();
+    expect(cancelled).toHaveBeenCalled();
   });
 });

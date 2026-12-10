@@ -41,12 +41,11 @@ export function refusalReasonText(
   return written === "" ? reason : `${reason}. ${written}`;
 }
 
-/** Why «Rechazar y avisar a …» is not available yet. */
+/** E-D11a, E-D11b: the missing step, said as the disabled button's label. */
 export function refusalDisabledReason(
   reason: RefusalReason | null,
   message: string,
-  firstName: string,
 ): string | undefined {
   if (refusalReasonText(reason, message) !== undefined) return undefined;
-  return reason === null ? "Elige un motivo." : `Escribe el motivo para ${firstName}.`;
+  return reason === null ? "Elige un motivo" : "Escribe el motivo";
 }

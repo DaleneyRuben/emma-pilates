@@ -172,9 +172,7 @@ describe("Administrator Session cancellation", () => {
       expect(screen.getByText("Hoy no hay Mat Pilates")).toBeOnTheScreen();
     });
     // E-D13c: no «Prueba otro día…» under it.
-    expect(
-      screen.queryByText("Prueba otro día o mira todas las clases de este día."),
-    ).toBeNull();
+    expect(screen.queryByText("Prueba otro día o mira todas las clases de este día.")).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Ver todas las clases" }));
     await waitFor(() => {
       expect(screen.getByRole("button", { name: /^Reformer Pilates \d/ })).toBeOnTheScreen();

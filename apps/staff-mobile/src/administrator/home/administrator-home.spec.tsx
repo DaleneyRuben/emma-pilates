@@ -283,9 +283,7 @@ describe("the Administrator's home", () => {
   it("opens Asistencia por revisar and the pending days off from their tiles", async () => {
     const screen = await openHome(busyRoutes, busyFaults);
 
-    await fireEvent.press(
-      await screen.findByRole("button", { name: "Asistencia por revisar, 2" }),
-    );
+    await fireEvent.press(await screen.findByRole("button", { name: "Asistencia por revisar, 2" }));
     expect(await screen.findByRole("header", { name: "Asistencia por revisar" })).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByTestId("back-bar"));
