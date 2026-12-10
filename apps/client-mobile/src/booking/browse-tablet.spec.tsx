@@ -106,9 +106,10 @@ describe("Reservar on a tablet", () => {
       fontFamily: "WorkSans_600SemiBold",
       fontSize: 16,
     });
+    // §3.6: an empty state is its drawing and one sentence, no second line.
     expect(
-      empty.getByText("Toca una clase de la lista para ver el detalle y reservarla aquí."),
-    ).toBeOnTheScreen();
+      empty.queryByText("Toca una clase de la lista para ver el detalle y reservarla aquí."),
+    ).toBeNull();
   });
 
   // R3-1 (owner, iPad): «Reservar una clase» kept the class chosen in the split.

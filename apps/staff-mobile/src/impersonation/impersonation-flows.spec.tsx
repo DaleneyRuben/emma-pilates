@@ -309,11 +309,7 @@ describe("Administrator impersonation in the Staff app (FUT-001)", () => {
       expect(screen.getByRole("button", { name: "Ver la app como…" })).toBeOnTheScreen(),
     );
     await fireEvent.press(screen.getByRole("button", { name: "Ver la app como…" }));
-    expect(
-      await screen.findByText(
-        "Cuando actives a una instructora, asistente o nutricionista, aparecerá aquí.",
-      ),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText("Nadie a quien ver todavía")).toBeOnTheScreen();
     // Board E-D23a: the side drawing in its 148 pt disc, the block at the top
     // of the space under the aviso.
     expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });

@@ -121,9 +121,10 @@ describe("Staff Perfil", () => {
     await waitFor(() => {
       expect(screen.getByText("No tienes notificaciones.")).toBeOnTheScreen();
     });
+    // §3.6: an empty state is its drawing and one sentence, no second line.
     expect(
-      screen.getByText("Te avisaremos aquí cuando haya algo que necesite tu atención."),
-    ).toBeOnTheScreen();
+      screen.queryByText("Te avisaremos aquí cuando haya algo que necesite tu atención."),
+    ).toBeNull();
     // Boards E-F08/E-F08a: the side drawing in the 148 pt white disc.
     expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
     // v2 S20: the empty inbox leads back to her agenda, as a secondary button:

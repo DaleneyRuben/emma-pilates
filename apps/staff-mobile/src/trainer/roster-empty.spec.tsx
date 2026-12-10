@@ -63,10 +63,8 @@ describe("Trainer roster empty state (UX-009)", () => {
         textAlign: "center",
       });
     });
-    expect(screen.getByText("No hay reservas para esta clase.")).toHaveStyle({
-      color: "#93615D",
-      fontSize: 15,
-    });
+    // §3.6: an empty state is its drawing and one sentence, no second line.
+    expect(screen.queryByText("No hay reservas para esta clase.")).toBeNull();
     expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
     // Board E-I09: the empty block sits in the kit's white tarjeta.
     expect(screen.getByText("Sin reservas").parent?.parent).toHaveStyle({

@@ -211,10 +211,11 @@ describe("Fallas de equipos for the Coordinator", () => {
       borderColor: "#F9E7DF",
       borderRadius: 20,
     });
+    // §3.6: an empty state is its drawing and one sentence, no second line.
     expect(
-      screen.getByText(
+      screen.queryByText(
         "Todo el equipo de Centro se puede usar. Si una instructora reporta una falla, te avisamos y aparece aquí.",
       ),
-    ).toBeOnTheScreen();
+    ).toBeNull();
   });
 });

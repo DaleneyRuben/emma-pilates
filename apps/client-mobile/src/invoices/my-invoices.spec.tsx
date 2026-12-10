@@ -92,9 +92,10 @@ describe("Mis facturas", () => {
       screen.getByTestId("empty-state-illustration", { includeHiddenElements: true }),
     ).toBeOnTheScreen();
     expect(screen.queryByTestId("empty-state-disc", { includeHiddenElements: true })).toBeNull();
+    // §3.6: an empty state is its drawing and one sentence, no second line.
     expect(
-      screen.getByText("Cuando pidas factura al pagar, el estudio la sube aquí y te avisamos."),
-    ).toBeOnTheScreen();
+      screen.queryByText("Cuando pidas factura al pagar, el estudio la sube aquí y te avisamos."),
+    ).toBeNull();
   });
 
   it("lists ready, in-preparation and voided invoices", async () => {

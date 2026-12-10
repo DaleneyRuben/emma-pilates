@@ -116,10 +116,11 @@ describe("Assistant cards and empty states (MOB-039)", () => {
     expect(screen.getByText("Selecciona una clienta para ver sus detalles")).toHaveStyle(
       textVariants["titulo-fila"],
     );
+    // §3.6: an empty state is its drawing and one sentence, no second line.
     expect(
-      screen.getByText(
+      screen.queryByText(
         "Busca por nombre, teléfono o correo en el panel izquierdo. Su ficha se abrirá aquí, sin perder la lista.",
       ),
-    ).toBeOnTheScreen();
+    ).toBeNull();
   });
 });
