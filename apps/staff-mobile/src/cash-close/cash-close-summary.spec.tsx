@@ -16,16 +16,37 @@ const close = {
   closedByName: "Camila Rojas",
 };
 
-// E-S07, E-S07a, E-S08b: the difference is the main card, rosa profundo 600.
+// E-S07, E-S07T, E-S08b (OQ-15 a): one summary in S07's words for both entry points.
 describe("CashCloseSummary", () => {
-  it("draws the difference on the 600 main card", async () => {
-    const screen = await render(
-      <CashCloseSummary close={close} doneLabel="Listo" onDone={() => undefined} root />,
-    );
+  it("draws «Faltan Bs 10» on the 600 main card", async () => {
+    const screen = await render(<CashCloseSummary close={close} root />);
 
-    expect(screen.getByLabelText("Diferencia, −Bs 10")).toHaveStyle({
+    expect(screen.getByLabelText("Faltan Bs 10")).toHaveStyle({
       backgroundColor: colors.emphasis,
       borderRadius: radii.hero,
     });
+    expect(screen.queryByText("Diferencia")).toBeNull();
+  });
+
+  it("lists Esperado and Contaste, and no button", async () => {
+    const screen = await render(<CashCloseSummary close={close} root={false} />);
+
+    expect(screen.getByText("Esperado")).toBeOnTheScreen();
+    expect(screen.getByText("Bs 520")).toBeOnTheScreen();
+    expect(screen.getByText("Contaste")).toBeOnTheScreen();
+    expect(screen.getByText("Bs 510")).toBeOnTheScreen();
+    expect(screen.queryByText("Efectivo esperado")).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("says «Sobran» when there is more cash than expected", async () => {
+    const screen = await render(
+      <CashCloseSummary
+        close={{ ...close, countedCentavos: 52_550, differenceCentavos: 550 }}
+        root
+      />,
+    );
+
+    expect(screen.getByText("Sobran Bs 5,50")).toBeOnTheScreen();
   });
 });
