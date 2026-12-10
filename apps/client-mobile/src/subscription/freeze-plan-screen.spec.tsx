@@ -139,9 +139,12 @@ describe("Congelar plan", () => {
     expect(
       screen.getByText(`Toca el último día: hasta el ${dayMonth(addCivilDays(start, 14))}.`),
     ).toBeOnTheScreen();
+    expect(screen.getByTestId("freeze-rules")).toBeOnTheScreen();
     await pressDay(screen, end, shown);
 
     expect(screen.getByText("7 días")).toBeOnTheScreen();
+    // Round 2 C12i: with the range chosen the summary says it, no rules line.
+    expect(screen.queryByTestId("freeze-rules")).toBeNull();
     expect(screen.getByText(dayMonth(addCivilDays(termEndsOn, 7)))).toBeOnTheScreen();
     expect(screen.getByText(`antes, el ${dayMonth(termEndsOn)}`)).toBeOnTheScreen();
     const left = within(screen.getByTestId("form-error-summary"));
@@ -174,8 +177,10 @@ describe("Congelar plan", () => {
         `Puedes congelar hasta 15 días: el último día posible es el ${dayMonth(addCivilDays(start, 14))}.`,
       ),
     ).toBeOnTheScreen();
-    // Round 2 C12i9: the reason already names the date, so the hint does not.
+    // Round 2 C12i9: the reason already names the date, so the hint does not,
+    // and the rules line goes (C12i3, C12i4 too).
     expect(screen.getByText("Toca el último día.")).toBeOnTheScreen();
+    expect(screen.queryByTestId("freeze-rules")).toBeNull();
     expect(screen.queryByText("16 días")).toBeNull();
   });
 
