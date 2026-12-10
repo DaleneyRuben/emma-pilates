@@ -28,10 +28,9 @@ describe("the Staff client overview with a payment in review", () => {
         }),
     });
 
-    expect(await screen.findByText("Pago en revisión")).toBeOnTheScreen();
-    expect(
-      screen.getByText("Paquete de 8 clases · Administración lo revisa y activa el plan de Lucía."),
-    ).toBeOnTheScreen();
+    // E-C10a: «Pago por confirmar» / «Paquete de 12 clases · lo confirma administración».
+    expect(await screen.findByText("Pago por confirmar")).toBeOnTheScreen();
+    expect(screen.getByText("Paquete de 8 clases · lo confirma administración")).toBeOnTheScreen();
     expect(screen.queryByText("Sin plan activo")).toBeNull();
     // Audit SB-07 (E-C10a): the card carries the document icon.
     const card = within(screen.getByTestId("client-payment-in-review"));

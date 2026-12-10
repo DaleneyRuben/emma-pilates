@@ -28,7 +28,7 @@ describe("Nueva clienta form", () => {
     clearMobileQueryCache();
   });
 
-  it("draws white fields with a 400 outline and the example under the email", async () => {
+  it("draws white fields with a 400 outline and no example under the email", async () => {
     const screen = await openNewClient();
 
     expect(screen.getByLabelText("Nombre")).toHaveStyle({
@@ -37,7 +37,8 @@ describe("Nueva clienta form", () => {
       borderWidth: 1.5,
     });
     expect(screen.queryByPlaceholderText("correo@ejemplo.com")).toBeNull();
-    expect(screen.getByText("Ej.: lucia@gmail.com")).toHaveStyle(textVariants.secundario);
+    // E-C05: no «Ej.: …» hint.
+    expect(screen.queryByText(/^Ej\.:/)).toBeNull();
   });
 
   // Walkthrough n.º 6: «Crear cuenta» ends the form and scrolls with it.
@@ -80,5 +81,11 @@ describe("Nueva clienta form", () => {
     await fireEvent.changeText(screen.getByLabelText("Nombre"), "Ana Nueva");
     await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
     expect(await screen.findByText("Faltan 3 datos para guardar")).toBeOnTheScreen();
+
+    // OQ-3 (a), E-C06: with one or two wrong fields only the fields say it.
+    await fireEvent.changeText(screen.getByLabelText("Correo electrónico"), "ana@example.com");
+    await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
+    await waitFor(() => expect(screen.queryByTestId("form-error-summary")).toBeNull());
+    expect(screen.getByText("Escribe su celular.")).toBeOnTheScreen();
   });
 });

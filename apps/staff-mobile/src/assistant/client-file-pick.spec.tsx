@@ -35,7 +35,7 @@ describe("Ficha de la clienta, pick E4 A", () => {
     expect(inside.getByText("Activa")).toHaveStyle({ color: "#93615D" });
     expect(inside.getByText("5")).toBeOnTheScreen();
     expect(inside.getByText("clases disponibles")).toBeOnTheScreen();
-    expect(inside.getByText("5 de 8 del plan · vence el lun 12 oct")).toBeOnTheScreen();
+    expect(inside.getByText("Vence el lun 12 oct")).toBeOnTheScreen();
   });
 
   it("gives the Assistant «Reservar clase» and «Registrar pago» on top, then her records", async () => {
@@ -76,7 +76,7 @@ describe("Ficha de la clienta, pick E4 A", () => {
         `Congelado del ${formatListDate(startsOn)} al ${formatListDate(endsOn)}`,
       ),
     ).toBeOnTheScreen();
-    expect(within(row).getByText("Aprobado · no puede reservar esos días")).toBeOnTheScreen();
+    expect(within(row).getByText("Aprobado")).toBeOnTheScreen();
   });
   // The Coordinator's contact actions and «Contactos» card: coordinator/client-contacts-screen.spec.tsx.
 });

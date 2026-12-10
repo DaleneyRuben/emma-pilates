@@ -133,7 +133,7 @@ describe("Assistant new Client acquisition (S05)", () => {
 
     expect(
       await screen.findByRole("alert", {
-        name: "No encontramos ese código. Revísalo o déjalo vacío.",
+        name: "No encontramos ese código.",
       }),
     ).toBeOnTheScreen();
     expect(screen.getByLabelText("Nombre")).toHaveDisplayValue("Ana Nueva");

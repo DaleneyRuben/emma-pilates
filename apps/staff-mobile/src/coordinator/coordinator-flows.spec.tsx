@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
@@ -14,7 +14,8 @@ import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support"
 jest.setTimeout(20_000);
 
 // IDN-009 / ADR-0102 (follow-up 158): the Coordinator's own stack searches
-// Clients and manages their Bookings like the Assistant, never sells, and
+// Clients and manages their Bookings like the Assistant, sells (redesign
+// round 2, decision 1.5), and
 // cancels a class like the Administrator. FIX-040 (2026-11-05): she registers
 // new Clients with the Assistant's form and follows up their invitation.
 const carolina = {
@@ -83,20 +84,25 @@ describe("the Coordinator's Staff app", () => {
     const { screen } = await openAsCoordinator();
 
     expect(screen.getByTestId("client-search-new-client")).toBeOnTheScreen();
+    // E-C04: «Facturas por subir» moved to her Inicio.
+    expect(screen.queryByTestId("client-search-invoices")).toBeNull();
     expect(screen.queryByRole("button", { name: "Cancelar una clase" })).toBeNull();
     expect(screen.getByTestId("tab-home")).toBeOnTheScreen();
     expect(screen.getByTestId("tab-schedule")).toBeOnTheScreen();
   });
 
-  it("books for a Client but never sells her a Plan", async () => {
-    const { screen, fetcher } = await openAsCoordinator();
+  // E-C14: «Reservar clase» and «Registrar pago» are rows above Reservas.
+  it("books for a Client and sells her a Plan from rows on her file", async () => {
+    const { screen } = await openAsCoordinator();
     await openClient(screen, "luc", lucia.name);
 
-    expect(screen.getByRole("button", { name: "Reservar clase" })).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Registrar pago" })).toBeNull();
+    const rows = screen.getByTestId("client-overview-rows");
+    expect(within(rows).getByRole("button", { name: "Reservar clase" })).toBeOnTheScreen();
+    expect(within(rows).getByRole("button", { name: "Registrar pago" })).toBeOnTheScreen();
     expect(screen.getByTestId("client-overview-bookings")).toBeOnTheScreen();
-    const reads = fetcher.mock.calls.map(([input]) => String(input));
-    expect(reads.some((path) => path.includes("plan-quotes"))).toBe(false);
+
+    await fireEvent.press(within(rows).getByRole("button", { name: "Registrar pago" }));
+    expect(await screen.findByText("Elige un plan")).toBeOnTheScreen();
   });
 
   it("offers «Nueva clienta» when the search finds no one", async () => {
@@ -109,7 +115,7 @@ describe("the Coordinator's Staff app", () => {
     expect(screen.getByTestId("client-search-empty-new-client")).toBeOnTheScreen();
   });
 
-  it("registers a new Client with the Assistant's form and follows up her invitation, without selling", async () => {
+  it("registers a new Client with the Assistant's form, follows up her invitation and can sell", async () => {
     const invited = jest.fn();
     const { screen } = await openAsCoordinator(
       coordinatorRoutes({
@@ -143,9 +149,11 @@ describe("the Coordinator's Staff app", () => {
       expect(screen.getByText("Cuenta pendiente de activación")).toBeOnTheScreen();
     });
     expect(screen.getByRole("button", { name: "Reenviar enlace" })).toBeOnTheScreen();
-    expect(screen.getByText("La clienta necesita un plan activo para reservar.")).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Registrar pago" })).toBeNull();
-    expect(screen.queryByText(/Puede comprar su plan/)).toBeNull();
+    expect(screen.queryByText("La clienta necesita un plan activo para reservar.")).toBeNull();
+    expect(
+      screen.getByText("Puede comprar su plan ahora, aunque todavía no haya activado su cuenta."),
+    ).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Registrar pago" })).toBeOnTheScreen();
   });
 
   // FIX-081: her Role in her gender, not the area name.

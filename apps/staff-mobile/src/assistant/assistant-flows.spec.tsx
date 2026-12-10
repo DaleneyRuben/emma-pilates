@@ -32,8 +32,8 @@ describe("Assistant Client flows", () => {
     });
     // Board E-C03: the side drawing in its 148 pt disc.
     expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({ height: 148 });
-    // v2 S04: the empty search offers the new file directly.
-    expect(screen.getByText("Revisa cómo lo escribiste o crea una ficha nueva.")).toBeOnTheScreen();
+    // E-C03: the empty search offers the new file directly, with no second line.
+    expect(screen.queryByText("Revisa cómo lo escribiste o crea una ficha nueva.")).toBeNull();
     expect(screen.getByTestId("client-search-empty-new-client")).toBeOnTheScreen();
     expect(screen.getByText("Asistente · Centro")).toBeOnTheScreen();
 
@@ -52,7 +52,7 @@ describe("Assistant Client flows", () => {
     // Follow-up 285: the count is `cifra-grande`, its unit `destacado`.
     expect(screen.getByText("5")).toHaveStyle({ fontFamily: "Lora_500Medium", fontSize: 34 });
     expect(screen.getByText("clases disponibles")).toBeOnTheScreen();
-    expect(screen.getByText("5 de 8 del plan · vence el lun 12 oct")).toBeOnTheScreen();
+    expect(screen.getByText("Vence el lun 12 oct")).toBeOnTheScreen();
     expect(screen.queryByText("Clases extra: 1 · Regalo de bienvenida")).toBeNull();
     expect(screen.getByText("Activa")).toBeOnTheScreen(); // E4 A: the 600 hero
     expect(screen.getByTestId("client-plan-card")).toHaveStyle({ backgroundColor: "#93615D" });
@@ -83,7 +83,7 @@ describe("Assistant Client flows", () => {
         }),
     });
     expect(screen.getByText("7")).toBeOnTheScreen();
-    expect(screen.getByText("5 del plan + 2 extra · vence el lun 12 oct")).toBeOnTheScreen();
+    expect(screen.getByText("Vence el lun 12 oct")).toBeOnTheScreen();
   });
 
   it("lists the Client's Bookings in their three states, cancels one after confirming, and shows the history by month", async () => {

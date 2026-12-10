@@ -68,15 +68,10 @@ describe("Assistant invitations (S05, S06)", () => {
     await submitNewClient(screen);
 
     expect(
-      await screen.findByText(
-        "Este correo ya se registró desde la app y espera verificación. No cambiamos sus datos ni su contraseña.",
-      ),
+      await screen.findByText("Este correo ya se registró desde la app y espera verificación."),
     ).toBeOnTheScreen();
-    expect(
-      screen.getByText(
-        "Puedes enviarle un enlace de verificación nuevo, válido por 24 horas. Los anteriores dejan de funcionar.",
-      ),
-    ).toBeOnTheScreen();
+    // E-C07: one sentence, no paragraph about the older links.
+    expect(screen.queryByText(/Puedes enviarle un enlace/)).toBeNull();
     expect(sent).not.toHaveBeenCalled();
 
     await fireEvent.press(screen.getByRole("button", { name: "Enviar enlace de verificación" }));
@@ -113,13 +108,13 @@ describe("Assistant invitations (S05, S06)", () => {
 
     expect(await screen.findByLabelText("Ana Nueva")).toBeOnTheScreen();
     expect(
-      await screen.findByText(
-        "Este correo ya se registró desde la app y espera verificación. No cambiamos sus datos ni su contraseña.",
-      ),
+      await screen.findByText("Este correo ya se registró desde la app y espera verificación."),
     ).toBeOnTheScreen();
     expect(screen.queryByText("Cuenta pendiente de activación")).toBeNull();
     expect(screen.queryByRole("button", { name: "Reenviar enlace" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Ver clienta" })).toBeNull();
+    // E-C12a: on the ficha the notice drops the email line; the header has it.
+    expect(within(screen.getByTestId("pending-card")).queryByText("ana@example.com")).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Enviar enlace de verificación" }));
 
@@ -154,9 +149,7 @@ describe("Assistant invitations (S05, S06)", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Enviar enlace de verificación" }));
 
     expect(
-      await screen.findByText(
-        "Ya enviamos un correo a esa dirección hace poco. El enlace vigente sigue sirviendo.",
-      ),
+      await screen.findByText("Ya enviamos un correo a esa dirección hace poco."),
     ).toBeOnTheScreen();
     expect(screen.getByText("Podrás reenviarlo en 0:40.")).toBeOnTheScreen();
     expect(screen.queryByText("Enviamos un enlace de verificación nuevo.")).not.toBeOnTheScreen();
@@ -173,7 +166,7 @@ describe("Assistant invitations (S05, S06)", () => {
 
     expect(
       await screen.findByRole("alert", {
-        name: "Este correo ya pertenece a otra cuenta. No se creó ni se cambió nada.",
+        name: "Este correo ya pertenece a otra cuenta.",
       }),
     ).toBeOnTheScreen();
     // Audit E5 (E38): the field says it; the summary does not count it as missing.
@@ -194,9 +187,7 @@ describe("Assistant invitations (S05, S06)", () => {
     await submitNewClient(screen);
 
     expect(
-      await screen.findByText(
-        "Ana ya estaba pendiente de activación. Le enviamos un enlace nuevo y conservamos sus datos.",
-      ),
+      await screen.findByText("Ya estaba pendiente: le enviamos un enlace nuevo."),
     ).toBeOnTheScreen();
   });
 
@@ -214,9 +205,7 @@ describe("Assistant invitations (S05, S06)", () => {
     await fireEvent.press(await screen.findByRole("button", { name: "Reenviar enlace" }));
 
     expect(
-      await screen.findByText(
-        "Ya enviamos un correo a esa dirección hace poco. El enlace vigente sigue sirviendo.",
-      ),
+      await screen.findByText("Ya enviamos un correo a esa dirección hace poco."),
     ).toBeOnTheScreen();
     expect(screen.getByText("Podrás reenviarlo en 0:40.")).toBeOnTheScreen();
   });
@@ -234,7 +223,9 @@ describe("Assistant invitations (S05, S06)", () => {
     await fireEvent.press(
       await screen.findByRole("button", { name: "Más opciones de la invitación" }),
     );
-    expect(screen.getByText("Ya tiene pagos o reservas, así que se mantiene")).toBeOnTheScreen();
+    // E-C13a: only the blocked menu keeps its two detail lines.
+    expect(screen.getByText("Ya tiene pagos o reservas")).toBeOnTheScreen();
+    expect(screen.getByText("Anula los enlaces al correo anterior")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: /^Cancelar invitación/ })).toBeDisabled();
     // Audit CD-17: the boards' 40×4 rosa 300 grabber, as on every sheet.
     expect(within(screen.getByTestId("invitation-menu")).getByTestId("sheet-grabber")).toHaveStyle({
@@ -258,8 +249,12 @@ describe("Assistant invitations (S05, S06)", () => {
     await fireEvent.press(
       await screen.findByRole("button", { name: "Más opciones de la invitación" }),
     );
-    // Walkthrough finding 117: nothing is erased (soft delete only).
-    expect(screen.getByText("Libera el correo y anula la cuenta pendiente")).toBeOnTheScreen();
+    // E-C13: «Invitación de Ana» with two plain rows, an X and no «Cerrar».
+    const menu = screen.getByTestId("invitation-menu");
+    expect(within(menu).getByText("Invitación de Ana")).toBeOnTheScreen();
+    expect(screen.queryByText("Libera el correo y anula la cuenta pendiente")).toBeNull();
+    expect(screen.queryByText("Anula los enlaces al correo anterior")).toBeNull();
+    expect(within(menu).getAllByRole("button", { name: "Cerrar" })).toHaveLength(1);
     await fireEvent.press(screen.getByRole("button", { name: /^Cambiar correo/ }));
     await fireEvent.changeText(screen.getByLabelText("Nuevo correo"), "ana.nueva@example.com");
     await fireEvent.press(screen.getByRole("button", { name: "Guardar correo" }));

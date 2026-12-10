@@ -346,15 +346,15 @@ describe("Invoices in the Staff app (FIX-044)", () => {
       <App
         runtime={createStaffRuntime(
           routeFetcher({
-            "/api/v1/staff-members/current": () => jsonResponse(staffMember("coordinator")),
+            "/api/v1/staff-members/current": () => jsonResponse(staffMember("assistant")),
             "/api/v1/notifications/unread-count": () => jsonResponse({ unread: 0 }),
             "/api/v1/staff/invoices": () => jsonResponse({ items: [] }),
           }),
-          "coordinator",
+          "assistant",
         )}
       />,
     );
-    // E-K06: she lands on Inicio; Buscar clienta is the Clientas tab.
+    // E-C04: the Coordinator's row moved to her Inicio; the Assistant keeps it on Clientas.
     await fireEvent.press(await screen.findByTestId("tab-clients"));
 
     expect(await screen.findByRole("button", { name: "Facturas por subir" })).toBeOnTheScreen();

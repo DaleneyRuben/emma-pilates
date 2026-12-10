@@ -305,10 +305,6 @@ describe("Assistant flows on a tablet", () => {
       });
     }
 
-    expect(
-      screen.getByText(
-        "Ana ya estaba pendiente de activación. Le enviamos un enlace nuevo y conservamos sus datos.",
-      ),
-    ).toBeOnTheScreen();
+    expect(screen.getByText("Ya estaba pendiente: le enviamos un enlace nuevo.")).toBeOnTheScreen();
   });
 });
