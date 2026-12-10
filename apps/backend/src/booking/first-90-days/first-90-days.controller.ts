@@ -23,7 +23,10 @@ import {
 } from '../../system-identity/authentication/bearer-principal';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { requireId, run } from '../administration/administration-http';
-import { ContactAlertListDto } from './first-90-days.dto';
+import {
+  ContactAlertListDto,
+  toContactAlertItemDto,
+} from './first-90-days.dto';
 import type { ContactAlertItem } from './list-contact-alerts';
 
 export const contactAlertOperations = Symbol('contactAlertOperations');
@@ -37,8 +40,6 @@ export type ContactAlertOperations = {
     principal: AuthenticatedPrincipal,
   ) => Promise<void>;
 };
-
-const civil = (date: Date): string => date.toISOString().slice(0, 10);
 
 // BKM-013 / ADR-0102: the first-90-days contact list for the Administrator
 // and the Coordinator. Personal data, so nothing is cached (ADR-0063).
@@ -66,11 +67,7 @@ export class ContactAlertsController {
     const principal = await this.authenticate(authorization);
     const page = await run(() => this.operations.list(principal));
     return {
-      items: page.items.map((item) => ({
-        ...item,
-        startedOn: civil(item.startedOn),
-        planEndsOn: item.planEndsOn === null ? null : civil(item.planEndsOn),
-      })),
+      items: page.items.map(toContactAlertItemDto),
       totalItems: page.totalItems,
     };
   }
