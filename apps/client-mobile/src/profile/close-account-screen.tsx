@@ -121,8 +121,8 @@ export function CloseAccountScreen() {
         <StateScreen
           icon="hourglass"
           layout="result"
-          note="Podrás cerrar tu cuenta cuando el estudio confirme o rechace tu transferencia."
-          primaryAction={{ label: "Volver al perfil", onPress: () => navigation.goBack() }}
+          note="Podrás cerrarla cuando el estudio revise tu pago."
+          primaryAction={{ label: "Listo", onPress: () => navigation.goBack() }}
           testID="close-account-pending"
           title="Tienes un pago en revisión"
         />
@@ -171,11 +171,10 @@ export function CloseAccountScreen() {
         />
       ) : null}
       {/* FIX-089: destructive is the secondary look, confirmed by the
-          password, and the off button says why. */}
+          password; the field's label says what turns it on (C24). */}
       <PrimaryButton
         busy={submitting}
         disabled={password === ""}
-        disabledReason="Escribe tu contraseña para confirmar"
         label="Cerrar mi cuenta"
         onPress={() => void close()}
         testID="close-account-confirm"
@@ -202,9 +201,7 @@ export function CloseAccountScreen() {
             <>
               <View style={styles.card}>
                 {/* C24 draws the lead as `titulo-fila`. */}
-                <Text variant="titulo-fila">
-                  Esto pasa al cerrar tu cuenta en Emma Pilates Studio:
-                </Text>
+                <Text variant="titulo-fila">Al cerrar tu cuenta:</Text>
               </View>
               <View style={styles.lines} testID="close-account-lines">
                 {closure.lines.map((line, index) => (
@@ -240,7 +237,6 @@ export function CloseAccountScreen() {
                   setPasswordError(undefined);
                   setPassword(value);
                 }}
-                placeholder="Tu contraseña"
                 secureTextEntry
                 value={password}
               />
