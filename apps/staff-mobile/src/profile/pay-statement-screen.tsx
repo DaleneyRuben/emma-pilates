@@ -8,6 +8,7 @@ import {
   spacing,
   Text,
   useInDetailPanel,
+  useMobileIdentity,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
@@ -23,8 +24,8 @@ import { payGroups } from "./pay-groups";
 import { statementStatus, totalStateLine } from "./pay-ledger";
 import { payPeriodHeading } from "./pay-period-heading";
 import { PaymentStrip } from "./pay-statement-card";
-import { AttendanceNoticeRow } from "./attendance-notice-row";
-import { attendanceNotice } from "./pay-attendance-notice";
+import { UnpaidWorkLink } from "./unpaid-work-link";
+import { unpaidWork } from "./pay-unpaid-work";
 import { StatementGate } from "./statement-gate";
 import { useReceiptViewer } from "./receipt-viewer";
 import { useOwnPay } from "./use-own-pay";
@@ -56,6 +57,7 @@ export function PayStatementScreen({ route }: { route: { params: PayStatementPar
   const [picked, setPicked] = useState<PayGroupKey | null>(route.params.group ?? null);
   const pay = useOwnPay();
   const receipts = useReceiptViewer();
+  const role = useMobileIdentity().session?.role;
 
   const header = <BackBar back="Mis pagos" onBack={() => navigation.goBack()} />;
   return (
@@ -64,13 +66,10 @@ export function PayStatementScreen({ route }: { route: { params: PayStatementPar
         const { heading } = payPeriodHeading(statement);
         const status = statementStatus(statement, payments);
         const groups = payGroups(statement.lines);
-        // The waiting classes open in the agenda, not by day (E-M12 → E-I14).
-        const byDay = groups.filter((group) => group.key !== "attendance_pending");
-        const chosen = byDay.find((group) => group.key === picked)?.key ?? byDay[0]?.key ?? null;
-        const notice = attendanceNotice(statement);
+        const chosen = groups.find((group) => group.key === picked)?.key ?? groups[0]?.key ?? null;
+        const unpaid = unpaidWork(statement, role);
         const open = (group: PayGroupKey) => {
-          if (group === "attendance_pending") navigation.navigate("AgendaTab");
-          else if (split) setPicked(group);
+          if (split) setPicked(group);
           // Beside Mis pagos the concept opens on the statement split of its own.
           else if (tablet)
             navigation.navigate("PayStatement", { statementId: statement.id, group });
@@ -101,11 +100,22 @@ export function PayStatementScreen({ route }: { route: { params: PayStatementPar
                   {totalStateLine(statement, status)}
                 </Text>
               </EmphasisCard>
-              {/* E-M01T beside Mis pagos says what waits; alone (E-M12) the reminder. */}
-              {notice === null ? null : <AttendanceNoticeRow notice={notice} reminder={!inPanel} />}
               <PaymentStrip onReceipt={receipts.show} status={status} />
               {receipts.error}
-              <PayGroupRows groups={groups} onOpen={open} selectedKey={split ? chosen : null} />
+              <PayGroupRows
+                groups={groups}
+                // E-M12, E-M01T: what is not paid yet, between the bar and the rows.
+                lead={
+                  unpaid === null ? null : (
+                    <UnpaidWorkLink
+                      onPress={() => navigation.navigate("AgendaTab")}
+                      text={unpaid}
+                    />
+                  )
+                }
+                onOpen={open}
+                selectedKey={split ? chosen : null}
+              />
             </FootColumnScrollView>
           </FootColumn>
         );

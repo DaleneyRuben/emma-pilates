@@ -16,17 +16,12 @@ export type PayGroup = {
   centavos: number;
   /** The row's quiet line: «54 × Bs 25», «2 clientas nuevas». */
   note: string | null;
-  /** E-M12: a class in review shows no amount yet. */
-  amountShown: boolean;
 };
 
 // S29: the statement sums by concept in this order; E-M06b and E-M12 fill
 // each in its tone. E2 B names the Trainer's commission by what it pays for.
 const concepts: { kind: LineKind; label: string; fill: string }[] = [
   { kind: "class", label: "Clases dictadas", fill: colors.medio },
-  // Decision 1.4 (E-M12): what waits for her attendance or a review.
-  { kind: "attendance_pending", label: "Falta tomar asistencia", fill: colors.destructivo },
-  { kind: "attendance_in_review", label: "En revisión", fill: rosa[400] },
   { kind: "nobody_attended", label: "Nadie asistió", fill: rosa[200] },
   { kind: "minimum_not_met", label: "Clases canceladas por pocas reservas", fill: rosa[300] },
   { kind: "commission", label: "Comisiones de primer plan", fill: colors.primary },
@@ -37,21 +32,14 @@ const concepts: { kind: LineKind; label: string; fill: string }[] = [
   { kind: "evaluation", label: "Evaluaciones", fill: colors.medio },
 ];
 
-const known = new Set<string>(concepts.map((concept) => concept.kind));
+// Owner, round 4 (E-M12): a class waiting for attendance or in review, and a
+// Nutritionist's unmarked Evaluation, are not paid yet: her pay leaves them
+// out (her own route already does) and says how many in one line instead.
+const waitingKinds = new Set<string>(["attendance_pending", "attendance_in_review"]);
+const known = new Set<string>([...concepts.map((concept) => concept.kind), ...waitingKinds]);
 
 /** The kinds that stand for one class each, shown together by day (E-M12a). */
-export const classKinds = new Set<PayGroupKey>([
-  "class",
-  "attendance_pending",
-  "attendance_in_review",
-  "nobody_attended",
-]);
-/** The kinds the batch added; a statement with one lists its classes together. */
-export const attendanceKinds = new Set<PayGroupKey>([
-  "attendance_pending",
-  "attendance_in_review",
-  "nobody_attended",
-]);
+export const classKinds = new Set<PayGroupKey>(["class", "nobody_attended"]);
 
 // The kinds paid per unit: what one is called, to count them.
 const unitNouns = new Map<PayGroupKey, [string, string]>([
@@ -59,7 +47,6 @@ const unitNouns = new Map<PayGroupKey, [string, string]>([
   ["minimum_not_met", ["clase", "clases"]],
   ["evaluation", ["evaluación", "evaluaciones"]],
 ]);
-const counted = new Set<PayGroupKey>(["attendance_pending", "attendance_in_review"]);
 const clientKinds = new Set<PayGroupKey>(["commission", "new_client"]);
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
@@ -86,7 +73,6 @@ function shareNote(lines: PayStatementLineDto[]): string {
 function noteOf(key: PayGroupKey, label: string, lines: PayStatementLineDto[]): string | null {
   const count = lines.length;
   if (clientKinds.has(key)) return plural(count, "clienta nueva", "clientas nuevas");
-  if (counted.has(key)) return classCount(count);
   if (key === "nobody_attended") return shareNote(lines);
   const each = uniformAmount(lines);
   const nouns = unitNouns.get(key);
@@ -101,9 +87,14 @@ function noteOf(key: PayGroupKey, label: string, lines: PayStatementLineDto[]): 
 /**
  * Principle §5 and the owner's resolved list: a class cancelled for too few
  * bookings that pays Bs 0 is gone from her pay; an old month's Bs 25 stays.
+ * Round 4: nothing waiting for attendance or a mark is listed either.
  */
 export const staffLines = (lines: PayStatementLineDto[]) =>
-  lines.filter((line) => !(line.kind === "minimum_not_met" && line.amountCentavos === 0));
+  lines.filter(
+    (line) =>
+      !waitingKinds.has(line.kind) &&
+      !(line.kind === "minimum_not_met" && line.amountCentavos === 0),
+  );
 
 /** E2 B: the statement's lines by concept, only the concepts it has. */
 export function payGroups(lines: PayStatementLineDto[]): PayGroup[] {
@@ -134,7 +125,6 @@ export function payGroups(lines: PayStatementLineDto[]): PayGroup[] {
         lines: matching,
         centavos,
         note: noteOf(key, label, matching),
-        amountShown: key !== "attendance_in_review",
       },
     ];
   });

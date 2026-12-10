@@ -22,13 +22,13 @@ import { RootHeader } from "../ui/root-header";
 import { useIsStackRoot } from "../ui/use-is-stack-root";
 import { useIsTablet } from "../ui/use-is-tablet";
 import { OtherPayments } from "./other-payments";
-import { AttendanceNoticeRow } from "./attendance-notice-row";
-import { pendingAttendanceNotice } from "./pay-attendance-notice";
 import { PayHistory } from "./pay-history";
 import { PayStatementScreen } from "./pay-statement-screen";
 import { otherPayments, paySummary, statementStatus } from "./pay-ledger";
 import { PaySummaryCard } from "./pay-summary-card";
 import { PayoutQrRow } from "./payout-qr/payout-qr-row";
+import { UnpaidWorkLink } from "./unpaid-work-link";
+import { latestUnpaidWork } from "./pay-unpaid-work";
 import { useOwnPay } from "./use-own-pay";
 
 type PayNavigation = {
@@ -115,7 +115,7 @@ export function StaffPayScreen() {
   }
   const summary = paySummary(statements, payments);
   const others = otherPayments(statements, payments);
-  const notice = pendingAttendanceNotice(statements);
+  const unpaid = latestUnpaidWork(statements, role);
   const list = (
     <FootScrollView
       contentContainerStyle={[bodyScroll.content, tablet && !split && styles.tablet]}
@@ -124,8 +124,10 @@ export function StaffPayScreen() {
     >
       {/* E-M01T: beside the statement the panel shows the total; the list holds no summary. */}
       {summary === null || split ? null : <PaySummaryCard summary={summary} />}
-      {/* E-M01: under the card; beside the statement (M01T) the panel carries it. */}
-      {notice === null || split ? null : <AttendanceNoticeRow notice={notice} />}
+      {/* E-M01, E-M01f: under the card; beside the statement (M01T) the panel carries it. */}
+      {unpaid === null || split ? null : (
+        <UnpaidWorkLink onPress={() => navigation.navigate("AgendaTab")} text={unpaid} />
+      )}
       {statements.length === 0 ? null : (
         <PayHistory
           onOpen={(statementId) => {

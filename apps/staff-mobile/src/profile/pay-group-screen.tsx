@@ -6,7 +6,6 @@ import {
   Screen,
   ScreenHeader,
   spacing,
-  StatePill,
   surfaces,
   Text,
   useInDetailPanel,
@@ -18,7 +17,6 @@ import { BackBar } from "../ui/back-bar";
 import { bodyScroll, CardLabel, RowCard } from "../ui/card-pieces";
 import { useIsTablet } from "../ui/use-is-tablet";
 import {
-  attendanceKinds,
   classKinds,
   groupSummary,
   groupTitle,
@@ -61,28 +59,13 @@ function UndatedRows({ lines }: { lines: UndatedPayLine[] }) {
   );
 }
 
-// E-M12a: a class waiting for attendance is a solid tag, one in review an
-// outline tag. [GAP BG-10] TODO(OQ-25): the waiting row should open «Tomar
-// asistencia» for its class once pay lines carry their sessionId; until then
-// it opens nothing and has no chevron.
-const tags = {
-  pending: { label: "Falta tomar asistencia", tone: "solid" },
-  review: { label: "En revisión", tone: "outline" },
-} as const;
-
+// E-M12a (owner, round 4): only classes with their attendance saved, each
+// with its amount.
 function DatedRow({ line }: { line: DatedPayLine }) {
-  const tag = line.tag === null ? null : tags[line.tag];
   return (
     <ClassRow
       detail={line.extra === null ? line.branch : `${line.branch} · ${line.extra}`}
-      end={
-        tag === null ? undefined : (
-          <StatePill style={styles.tag} testID="pay-line-tag" tone={tag.tone}>
-            {tag.label}
-          </StatePill>
-        )
-      }
-      places={line.amountShown ? formatMoney(line.amountCentavos) : undefined}
+      places={formatMoney(line.amountCentavos)}
       time={line.time}
       title={line.classType}
     />
@@ -90,14 +73,14 @@ function DatedRow({ line }: { line: DatedPayLine }) {
 }
 
 /**
- * What the screen lists. A statement with the batch's attendance lines shows
- * all its classes together by day (E-M12a, «Clases de noviembre»); otherwise
- * the one concept with its summary (E-M07, E-M07b).
+ * What the screen lists. A statement with a nobody-attended class shows all
+ * its classes together by day (E-M12a, «Clases de noviembre»); otherwise the
+ * one concept with its summary (E-M07, E-M07b).
  */
 function groupView(statement: PayStatementDto, key: PayGroupKey) {
   const names = payPeriodHeading(statement);
   const lines = staffLines(statement.lines);
-  const merged = classKinds.has(key) && lines.some((line) => attendanceKinds.has(line.kind));
+  const merged = classKinds.has(key) && lines.some((line) => line.kind === "nobody_attended");
   if (merged) {
     return {
       eyebrow: undefined,
@@ -193,5 +176,4 @@ const styles = StyleSheet.create({
   rowBody: { flex: 1, gap: 2 },
   screen: { paddingHorizontal: spacing.lg },
   tablet: { alignSelf: "center", maxWidth: 560, width: "100%" },
-  tag: { alignSelf: "center" },
 });

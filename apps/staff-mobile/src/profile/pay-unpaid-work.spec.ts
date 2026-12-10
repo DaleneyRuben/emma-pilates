@@ -13,6 +13,7 @@ const november = (
   month: "2026-11-01",
   periodStart: "2026-11-01",
   periodEnd: "2026-12-01",
+  approvableOn: "2026-12-01",
   state: "draft",
   totalCentavos: 0,
   salaryPaymentId: null,

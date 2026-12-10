@@ -1,5 +1,6 @@
 import { formatMoney } from "@pilates/api-contracts";
 import { Chevron, colors, radii, spacing, Text } from "@pilates/mobile-core";
+import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { RowCard } from "../ui/card-pieces";
@@ -12,10 +13,13 @@ import type { PayGroup, PayGroupKey } from "./pay-groups";
  */
 export function PayGroupRows({
   groups,
+  lead = null,
   onOpen,
   selectedKey = null,
 }: {
   groups: PayGroup[];
+  /** E-M12 (owner, round 4): what stands between the bar and the rows. */
+  lead?: ReactNode;
   onOpen: (key: PayGroupKey) => void;
   /** E-M07T: the concept open beside the statement, filled in rosa profundo. */
   selectedKey?: PayGroupKey | null;
@@ -32,17 +36,14 @@ export function PayGroupRows({
           )}
         </View>
       )}
+      {lead}
       <RowCard>
         {groups.map((group) => {
           const selected = group.key === selectedKey;
           const ink = selected ? "onDark" : "ink";
           return (
             <Pressable
-              accessibilityLabel={[
-                group.label,
-                group.note,
-                group.amountShown ? formatMoney(group.centavos) : null,
-              ]
+              accessibilityLabel={[group.label, group.note, formatMoney(group.centavos)]
                 .filter((part) => part !== null)
                 .join(", ")}
               accessibilityRole="button"
@@ -70,12 +71,9 @@ export function PayGroupRows({
                   </Text>
                 )}
               </View>
-              {/* E-M12: a class in review shows no amount yet. */}
-              {group.amountShown ? (
-                <Text tone={ink} variant="cifra">
-                  {formatMoney(group.centavos)}
-                </Text>
-              ) : null}
+              <Text tone={ink} variant="cifra">
+                {formatMoney(group.centavos)}
+              </Text>
               {selected ? null : <Chevron size={16} strokeWidth={1.5} tone="muted" />}
             </Pressable>
           );
