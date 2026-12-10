@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { ClientPhotoDto } from '../client/client-discovery.dto';
 
 export class AdministratorRosterBookingDto {
@@ -37,14 +37,14 @@ export class AdministratorRosterBookingDto {
   })
   founder!: boolean;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: String,
     format: 'date-time',
     nullable: true,
     description:
       'When the Assistant marked «Llegó» at the front desk, null until she does (staff usability 3.1). Older builds ignore it.',
   })
-  arrivedAt!: Date | null;
+  arrivedAt?: Date | null;
 }
 
 export class AdministratorRosterWaitlistEntryDto {

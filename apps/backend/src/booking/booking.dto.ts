@@ -237,11 +237,11 @@ export class TrainerRosterBookingDto {
   })
   classNumber!: number;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     description:
       'The Assistant marked «Llegó» at the front desk, so the roster starts her as attended (staff usability 3.1). Older builds ignore it.',
   })
-  arrived!: boolean;
+  arrived?: boolean;
 }
 
 export class TrainerSessionRosterDto {
