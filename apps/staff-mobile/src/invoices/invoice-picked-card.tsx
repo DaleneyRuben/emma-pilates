@@ -9,7 +9,7 @@ import {
   surfaces,
   Text,
 } from "@pilates/mobile-core";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Image, Pressable, StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
@@ -113,6 +113,8 @@ function PickedPdf({
   upload: PickedUpload;
 }) {
   const fetcher = useStaffFetcher();
+  // E-D27: the thumbnail and its «Ver · N páginas» tag open the same viewer.
+  const [viewing, setViewing] = useState(false);
   const fileName = picked.fileName ?? "factura.pdf";
   const icon = (
     <View style={styles.icon}>
@@ -157,13 +159,25 @@ function PickedPdf({
         <PdfInvoice
           cacheKey={["staff-invoice-upload-pages", upload.assetId]}
           compact
+          // E-D29a: pages the API cannot draw still open, saying so.
+          failedNote="No pudimos mostrar las páginas. Puedes subirla igual."
           fetcher={fetcher}
           fileName={fileName}
           footer={footer}
+          onOpenChange={setViewing}
+          open={viewing}
           pageUrl={(page) => getGetStaffInvoiceUploadPageUrl(upload.assetId, page)}
+          title={fileName}
         />
         <View style={styles.readyText}>
-          <StatePill tone="solid">{`Ver · ${pages(pdfPageCount(picked.bytes))}`}</StatePill>
+          <Pressable
+            accessibilityRole="button"
+            hitSlop={spacing.sm}
+            onPress={() => setViewing(true)}
+            style={({ pressed }) => [styles.tag, pressed && styles.pressed]}
+          >
+            <StatePill tone="solid">{`Ver · ${pages(pdfPageCount(picked.bytes))}`}</StatePill>
+          </Pressable>
           {name}
           <Text variant="secundario">{`PDF · ${kilobytes(picked.bytes.byteLength)}`}</Text>
         </View>
@@ -187,6 +201,7 @@ function PickedPdf({
 }
 
 const styles = StyleSheet.create({
+  tag: { alignSelf: "flex-start" },
   card: {
     ...surfaces.card,
     alignItems: "center",

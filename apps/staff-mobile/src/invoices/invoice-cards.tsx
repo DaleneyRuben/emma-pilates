@@ -91,6 +91,8 @@ export function InvoiceFileCard({
             fetcher={fetcher}
             fileName={file.fileName}
             pageUrl={(page) => getGetStaffPaymentInvoicePageUrl(paymentId, page)}
+            // E-D29: the viewer names the file.
+            title={file.fileName}
           />
         )}
         <View style={styles.fileText}>
