@@ -154,7 +154,7 @@ describe("Assistant Client flows", () => {
     });
     await fireEvent.press(screen.getByRole("button", { name: /^Reformer Pilates \d/ }));
     await waitFor(() => {
-      expect(screen.getByText("lugares libres de 12")).toBeOnTheScreen();
+      expect(screen.getByText("reservas")).toBeOnTheScreen();
     });
     expect(screen.getByText(/^Reservando para Lucía Fernández/)).toBeOnTheScreen();
     expect(

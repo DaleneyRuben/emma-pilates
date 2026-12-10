@@ -158,7 +158,7 @@ describe("Assistant flows on a tablet", () => {
     }
     await fireEvent.press(screen.getByRole("button", { name: /^Reformer Pilates \d/ }));
     await waitFor(() => {
-      expect(screen.getByText("lugares libres de 12")).toBeOnTheScreen();
+      expect(screen.getByText("reservas")).toBeOnTheScreen();
     });
     expect(screen.getByTestId("assistant-centered-card")).toHaveStyle({
       maxWidth: 640,

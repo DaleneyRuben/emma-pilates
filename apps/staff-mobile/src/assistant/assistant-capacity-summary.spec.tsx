@@ -34,21 +34,21 @@ describe("Assistant Session detail capacity summary", () => {
     return { box, screen, summary: within(box) };
   }
 
-  // E-R03: the class is the screen's 600 hero, radius 24, the free seats in
-  // `cifra-grande` (follow-up 285) over a bar.
-  it("puts the free seats on the 600 hero with its progress bar", async () => {
+  // E-R03: the class is the screen's 600 hero, radius 24, the booked share
+  // «6/12» in `cifra-grande` (redesign round 2) over «reservas» and a bar.
+  it("puts the booked share on the 600 hero with its progress bar", async () => {
     const { box, screen, summary } = await openDetail(sessionDetail);
 
     expect(box).toHaveStyle({ backgroundColor: "#93615D", borderRadius: 24 });
-    expect(summary.getByText("6")).toHaveStyle({ fontFamily: "Lora_500Medium", fontSize: 34 });
-    expect(summary.getByText("lugares libres de 12")).toBeOnTheScreen();
+    expect(summary.getByText("6/12")).toHaveStyle({ fontFamily: "Lora_500Medium", fontSize: 34 });
+    expect(summary.getByText("reservas")).toBeOnTheScreen();
     expect(summary.getByTestId("capacity-bar")).toBeOnTheScreen();
     expect(
       screen.getByText("Se descuenta 1 clase de su plan. Le avisamos por notificación."),
     ).toBeOnTheScreen();
   });
 
-  it("marks a full class «Completa» and offers the waiting list", async () => {
+  it("marks a full class «Llena» and offers the waiting list", async () => {
     const { screen, summary } = await openDetail({
       ...sessionDetail,
       bookedCount: 12,
@@ -56,9 +56,9 @@ describe("Assistant Session detail capacity summary", () => {
       waitlistCount: 2,
     });
 
-    expect(summary.getByText("0")).toBeOnTheScreen();
-    expect(summary.getByText("lugares libres de 12 · 2 en espera")).toBeOnTheScreen();
-    expect(summary.getByText("Completa")).toBeOnTheScreen();
+    expect(summary.getByText("12/12")).toBeOnTheScreen();
+    expect(summary.getByText("reservas · 2 en espera")).toBeOnTheScreen();
+    expect(summary.getByText("Llena")).toBeOnTheScreen();
     // E-R04 (audit SB-14): the white state label, 24 pt with an 8 pt radius.
     expect(summary.getByTestId("capacity-full")).toHaveStyle({
       backgroundColor: "#FFFBFB",

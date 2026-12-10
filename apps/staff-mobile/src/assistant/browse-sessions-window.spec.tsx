@@ -113,7 +113,7 @@ describe("Assistant Reservar booking window (FIX-026)", () => {
       expect(screen.getByRole("button", { name: /^Reformer Pilates \d/ })).toBeOnTheScreen(),
     );
     await fireEvent.press(screen.getByRole("button", { name: /^Reformer Pilates \d/ }));
-    await waitFor(() => expect(screen.getByText("lugares libres de 12")).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByText("reservas")).toBeOnTheScreen());
 
     await fireEvent.press(screen.getByRole("button", { name: "Reservar para Lucía" }));
 
@@ -133,7 +133,7 @@ describe("Assistant Reservar booking window (FIX-026)", () => {
         jsonResponse({ code: "weekly_cap_reached", status: 409 }, 409),
     });
     await fireEvent.press(await screen.findByRole("button", { name: /^Reformer Pilates \d/ }));
-    await waitFor(() => expect(screen.getByText("lugares libres de 12")).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByText("reservas")).toBeOnTheScreen());
 
     await fireEvent.press(screen.getByRole("button", { name: "Reservar para Lucía" }));
 

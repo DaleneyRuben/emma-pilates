@@ -52,11 +52,13 @@ describe("The Trainer's face on the Assistant's screens", () => {
         within(screen.getByTestId("next-class-hero")).getByTestId("session-card-session-1"),
       ).toBeOnTheScreen(),
     );
-    // E-R01 (audit SB-08): the branch · trainer line starts with the map pin.
+    // E-R01 (redesign round 2): the branch is in the filters, so the hero's
+    // line is the trainer alone, after the person icon.
     const hero = screen.getByTestId("next-class-hero");
     const hidden = { includeHiddenElements: true };
-    expect(within(hero).getByTestId("glyph-pin", hidden)).toBeOnTheScreen();
-    expect(within(hero).queryByTestId("glyph-person", hidden)).toBeNull();
+    expect(within(hero).getByTestId("glyph-person", hidden)).toBeOnTheScreen();
+    expect(within(hero).queryByTestId("glyph-pin", hidden)).toBeNull();
+    expect(within(hero).getByText("Emma Vargas")).toBeOnTheScreen();
     const row = screen.getByTestId("session-card-session-2");
     expect(within(row).getByText("Emma Vargas")).toBeOnTheScreen();
     expect(within(row).queryByLabelText("Foto de Emma Vargas")).toBeNull();

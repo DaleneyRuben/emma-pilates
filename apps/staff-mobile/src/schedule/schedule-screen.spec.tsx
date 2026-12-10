@@ -42,12 +42,12 @@ describe("Horario (v2 HOR boards)", () => {
 
     expect(screen.getByText("Asistente · Centro")).toBeOnTheScreen();
     // FIX-089 (ClaseE): today's next class leads as the Palo de rosa hero,
-    // with the places «N de M».
+    // with «N/M reservas» (redesign round 2, owner Q13).
     expect(screen.getByText("1 clase hoy")).toBeOnTheScreen();
     const hero = within(screen.getByTestId("next-class-hero"));
     expect(hero.getByText(/^Próxima/)).toBeOnTheScreen();
     expect(hero.getByText(/ · Reformer Pilates$/)).toHaveStyle({ color: "#FFFBFB" });
-    expect(hero.getByText("6 de 12")).toBeOnTheScreen();
+    expect(hero.getByText("6/12 reservas")).toBeOnTheScreen();
     expect(hero.getByTestId("schedule-session-session-1")).toBeOnTheScreen();
     // Audit E31 (E-H01, rule 13): «Próxima» draws the class on its right.
     expect(
@@ -75,7 +75,7 @@ describe("Horario (v2 HOR boards)", () => {
     expect(
       screen.getByText("Solo lectura. Para reservar, abre la ficha de una clienta."),
     ).toBeOnTheScreen();
-    expect(screen.getByText("6 de 12")).toBeOnTheScreen();
+    expect(screen.getByText("6/12 reservas")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Reservar para una clienta" })).toBeNull();
     expect(screen.queryByTestId("icon-row-disc")).toBeNull();
 
@@ -203,7 +203,7 @@ describe("Horario (v2 HOR boards)", () => {
     const row = await screen.findByTestId("schedule-cancelled-session-2");
     expect(within(row).getByText("Pilates Prenatal")).toBeOnTheScreen();
     expect(within(row).getByText("Cancelada por el estudio")).toBeOnTheScreen();
-    expect(screen.queryByText("12 de 12")).toBeNull();
+    expect(screen.queryByText("12/12 reservas")).toBeNull();
     expect(screen.queryByTestId("schedule-session-session-2")).toBeNull();
   });
 
@@ -229,9 +229,9 @@ describe("Horario (v2 HOR boards)", () => {
     await fireEvent.press(screen.getByTestId("tab-schedule"));
 
     // A full class says so; as today's next class it leads as the hero.
-    expect(await screen.findByText("Completa")).toBeOnTheScreen();
-    expect(within(screen.getByTestId("next-class-hero")).getByText("Completa")).toBeOnTheScreen();
-    expect(screen.queryByText("12 de 12")).toBeNull();
+    expect(await screen.findByText("Llena")).toBeOnTheScreen();
+    expect(within(screen.getByTestId("next-class-hero")).getByText("Llena")).toBeOnTheScreen();
+    expect(screen.queryByText("12/12 reservas")).toBeNull();
     expect(screen.getByText("2 canceladas por mínimo")).toBeOnTheScreen();
     expect(screen.getByText("Ver")).toBeOnTheScreen();
   });

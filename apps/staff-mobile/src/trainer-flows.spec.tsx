@@ -57,7 +57,7 @@ describe("Trainer agenda and attendance", () => {
 
     await waitFor(() => {
       expect(screen.getByText("Reformer Pilates")).toBeOnTheScreen();
-      expect(screen.getByText("6 de 8")).toBeOnTheScreen();
+      expect(screen.getByText("6/8 reservas")).toBeOnTheScreen();
     });
     await fireEvent.press(screen.getByRole("button", { name: /^Reformer Pilates,/ }));
 

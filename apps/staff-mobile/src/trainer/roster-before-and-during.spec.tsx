@@ -68,7 +68,7 @@ describe("Trainer roster before and during the class (E6 B + A)", () => {
     expect(block.getByText("Empieza en 20 min")).toBeOnTheScreen();
     expect(block.getByText(`${formatStartTime(startsAt)} · Mat Pilates`)).toBeOnTheScreen();
     expect(
-      block.getByText(`${formatListDate(startsAt)} · Achumani · 3 de 8 lugares · 1 clienta nueva`),
+      block.getByText(`${formatListDate(startsAt)} · Achumani · 3/8 reservas · 1 clienta nueva`),
     ).toBeOnTheScreen();
     expect(screen.getByText("Quién viene · 3 clientas")).toBeOnTheScreen();
     // Audit E32 (E-I05, rule 13): the class's white drawing on the main card.

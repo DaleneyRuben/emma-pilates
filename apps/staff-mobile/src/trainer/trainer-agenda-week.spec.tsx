@@ -115,7 +115,7 @@ describe("Trainer agenda week at a glance (E1 B)", () => {
     const hero = await screen.findByTestId("next-class-hero");
     expect(within(hero).queryAllByTestId("hero-attendee")).toHaveLength(0);
     expect(within(hero).getByText("Achumani · 60 min")).toBeOnTheScreen();
-    expect(within(hero).getByText("7 de 8")).toBeOnTheScreen();
+    expect(within(hero).getByText("7/8 reservas · queda 1 lugar")).toBeOnTheScreen();
     const column = screen.getByTestId("agenda-column");
     const order = column.props.children.flat().filter(Boolean);
     expect(order[0].props.session.sessionId).toBe("session-next");
