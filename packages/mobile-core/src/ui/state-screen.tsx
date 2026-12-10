@@ -37,6 +37,8 @@ export type StateScreenProps = {
   layout?: "card" | "centred" | "ground" | "inList" | "middle" | "prompt" | "result";
   /** One note; keep it to two lines of copy. */
   note?: string;
+  /** A retry notice in an error state is red (design principles §7b). */
+  noteTone?: "destructivo" | "ink";
   primaryAction?: Action;
   testID?: string;
   /** The prefix of the disc and glyph ids, `state-screen` unless told otherwise. */
@@ -66,6 +68,7 @@ export function StateScreen({
   illustration,
   layout = "centred",
   note,
+  noteTone = "ink",
   primaryAction,
   testID,
   testIDPrefix = "state-screen",
@@ -115,7 +118,7 @@ export function StateScreen({
         {title}
       </Text>
       {note === undefined ? null : (
-        <Text style={styles.centredText} variant="cuerpo">
+        <Text style={styles.centredText} tone={noteTone} variant="cuerpo">
           {note}
         </Text>
       )}
