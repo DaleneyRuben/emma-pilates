@@ -22,6 +22,8 @@ import { RootHeader } from "../ui/root-header";
 import { useIsStackRoot } from "../ui/use-is-stack-root";
 import { useIsTablet } from "../ui/use-is-tablet";
 import { OtherPayments } from "./other-payments";
+import { AttendanceNoticeRow } from "./attendance-notice-row";
+import { pendingAttendanceNotice } from "./pay-attendance-notice";
 import { PayHistory } from "./pay-history";
 import { PayStatementScreen } from "./pay-statement-screen";
 import { otherPayments, paySummary, statementStatus } from "./pay-ledger";
@@ -99,11 +101,6 @@ export function StaffPayScreen() {
             icon="card"
             illustration={illustrations.side}
             layout="card"
-            note={
-              role === "trainer"
-                ? "Aquí verás cada mes lo que te corresponde por tus clases y lo que se te pagó."
-                : "Aquí verás cada mes lo que te corresponde y lo que se te pagó."
-            }
             primaryAction={
               agenda
                 ? { label: "Ver mi agenda", onPress: () => navigation.navigate("AgendaTab") }
@@ -118,6 +115,7 @@ export function StaffPayScreen() {
   }
   const summary = paySummary(statements, payments);
   const others = otherPayments(statements, payments);
+  const notice = pendingAttendanceNotice(statements);
   const list = (
     <FootScrollView
       contentContainerStyle={[bodyScroll.content, tablet && !split && styles.tablet]}
@@ -126,6 +124,8 @@ export function StaffPayScreen() {
     >
       {/* E-M01T: beside the statement the panel shows the total; the list holds no summary. */}
       {summary === null || split ? null : <PaySummaryCard summary={summary} />}
+      {/* E-M01: under the card; beside the statement (M01T) the panel carries it. */}
+      {notice === null || split ? null : <AttendanceNoticeRow notice={notice} />}
       {statements.length === 0 ? null : (
         <PayHistory
           onOpen={(statementId) => {
@@ -137,6 +137,7 @@ export function StaffPayScreen() {
           payments={payments}
           selectedId={split ? panel.chosenId : null}
           statements={statements}
+          summaryId={split ? panel.chosenId : (summary?.statementId ?? null)}
         />
       )}
       {others.length === 0 ? null : (

@@ -33,7 +33,7 @@ export function StatementGate({
     return (
       <Screen style={styles.screen}>
         {header}
-        <LoadingState label="Cargando la liquidación" />
+        <LoadingState label="Cargando tu pago" />
       </Screen>
     );
   }
@@ -41,7 +41,7 @@ export function StatementGate({
     return (
       <Screen style={styles.screen}>
         {header}
-        <QueryFailure label="No pudimos cargar la liquidación." onRetry={pay.retry} />
+        <QueryFailure label="No pudimos cargar tu pago." onRetry={pay.retry} />
       </Screen>
     );
   }
@@ -53,9 +53,9 @@ export function StatementGate({
         <StateScreen
           icon="card"
           illustration={illustrations.side}
-          note="Puede que administración la haya vuelto a calcular."
-          primaryAction={{ label: "Volver a Mis pagos", onPress: () => navigation.goBack() }}
-          title="Esta liquidación ya no está"
+          // E-M06h (decision 1.4): «Este pago ya no está» and «Listo», no note.
+          primaryAction={{ label: "Listo", onPress: () => navigation.goBack() }}
+          title="Este pago ya no está"
         />
       </Screen>
     );

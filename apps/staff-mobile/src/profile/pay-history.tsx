@@ -24,7 +24,10 @@ export function PayHistory({
   payments,
   selectedId = null,
   statements,
+  summaryId = null,
 }: {
+  /** The statement the Mis pagos card names: its row says less (E-M01, E-M02). */
+  summaryId?: string | null;
   /** Rule 32: the statement open beside the list (M06T) is filled rosa profundo. */
   selectedId?: string | null;
   onOpen: (statementId: string) => void;
@@ -34,15 +37,16 @@ export function PayHistory({
   return (
     <RowCard label="Historial">
       {statements.map((statement) => {
-        const { heading, label } = payPeriodHeading(statement);
+        const { label, short } = payPeriodHeading(statement);
         const status = statementStatus(statement, payments);
+        const line = statusLine(status, { inSummary: statement.id === summaryId });
         const tone = statusTone[status.kind];
         const amount = formatMoney(paidCentavos(statement, status));
         const selected = statement.id === selectedId;
         const ink = selected ? "onDark" : "ink";
         return (
           <Pressable
-            accessibilityLabel={`${label}, ${statusLine(status)}, ${amount}`}
+            accessibilityLabel={`${label}, ${line}, ${amount}`}
             accessibilityRole="button"
             accessibilityState={selected ? { selected } : undefined}
             key={statement.id}
@@ -60,10 +64,10 @@ export function PayHistory({
             </View>
             <View style={styles.body}>
               <Text tone={ink} variant="titulo-fila">
-                {heading}
+                {short}
               </Text>
               <Text tone={selected ? "onDark" : tone.tone} variant="secundario">
-                {statusLine(status)}
+                {line}
               </Text>
             </View>
             <Text tone={ink} variant="titulo-lista">

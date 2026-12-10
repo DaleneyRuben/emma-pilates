@@ -22,9 +22,11 @@ export function PaySummaryCard({ summary }: { summary: PaySummary }) {
         <Text tone="onDark" variant="cifra-grande">
           {formatMoney(summary.centavos)}
         </Text>
-        <Text tone="onDark" variant="cuerpo">
-          {summary.note}
-        </Text>
+        {summary.note === null ? null : (
+          <Text tone="onDark" variant="cuerpo">
+            {summary.note}
+          </Text>
+        )}
       </EmphasisCard>
       {receipts.error}
       {receipts.viewer}

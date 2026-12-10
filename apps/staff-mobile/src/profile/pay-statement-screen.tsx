@@ -23,6 +23,8 @@ import { payGroups } from "./pay-groups";
 import { statementStatus, totalStateLine } from "./pay-ledger";
 import { payPeriodHeading } from "./pay-period-heading";
 import { PaymentStrip } from "./pay-statement-card";
+import { AttendanceNoticeRow } from "./attendance-notice-row";
+import { attendanceNotice } from "./pay-attendance-notice";
 import { StatementGate } from "./statement-gate";
 import { useReceiptViewer } from "./receipt-viewer";
 import { useOwnPay } from "./use-own-pay";
@@ -32,8 +34,8 @@ import { FootColumn, FootColumnScrollView } from "../ui/foot-column";
 type StatementNavigation = {
   goBack: () => void;
   navigate: (
-    screen: "PayGroup" | "PayStatement",
-    params: { statementId: string; group: PayGroupKey },
+    ...args:
+      ["AgendaTab"] | ["PayGroup" | "PayStatement", { statementId: string; group: PayGroupKey }]
   ) => void;
 };
 
@@ -62,9 +64,13 @@ export function PayStatementScreen({ route }: { route: { params: PayStatementPar
         const { heading } = payPeriodHeading(statement);
         const status = statementStatus(statement, payments);
         const groups = payGroups(statement.lines);
-        const chosen = groups.find((group) => group.key === picked)?.key ?? groups[0]?.key ?? null;
+        // The waiting classes open in the agenda, not by day (E-M12 → E-I14).
+        const byDay = groups.filter((group) => group.key !== "attendance_pending");
+        const chosen = byDay.find((group) => group.key === picked)?.key ?? byDay[0]?.key ?? null;
+        const notice = attendanceNotice(statement);
         const open = (group: PayGroupKey) => {
-          if (split) setPicked(group);
+          if (group === "attendance_pending") navigation.navigate("AgendaTab");
+          else if (split) setPicked(group);
           // Beside Mis pagos the concept opens on the statement split of its own.
           else if (tablet)
             navigation.navigate("PayStatement", { statementId: statement.id, group });
@@ -72,9 +78,9 @@ export function PayStatementScreen({ route }: { route: { params: PayStatementPar
         };
         const body = (
           <FootColumn style={styles.body} testID="pay-statement">
-            {/* E-M06: the period is the band's title under its «Liquidación» capsule. */}
+            {/* E-M06 (decision 1.4): the period is the title under its «Tu pago» capsule. */}
             <ScreenHeader
-              eyebrow={status.kind === "open" ? "Periodo en curso" : "Liquidación"}
+              eyebrow="Tu pago"
               backLabel={backLabel}
               onBack={() => navigation.goBack()}
               title={heading}
@@ -95,6 +101,8 @@ export function PayStatementScreen({ route }: { route: { params: PayStatementPar
                   {totalStateLine(statement, status)}
                 </Text>
               </EmphasisCard>
+              {/* E-M01T beside Mis pagos says what waits; alone (E-M12) the reminder. */}
+              {notice === null ? null : <AttendanceNoticeRow notice={notice} reminder={!inPanel} />}
               <PaymentStrip onReceipt={receipts.show} status={status} />
               {receipts.error}
               <PayGroupRows groups={groups} onOpen={open} selectedKey={split ? chosen : null} />
