@@ -166,9 +166,7 @@ describe("Client Session detail", () => {
     // Walkthrough n.º 16, board CP and OQ-6: the one copy for the Client app.
     expect(screen.getByText("No te pierdas ninguna clase")).toBeOnTheScreen();
     expect(
-      screen.getByText(
-        "Te avisamos antes de cada clase y de novedades de tu plan.",
-      ),
+      screen.getByText("Te avisamos antes de cada clase y de novedades de tu plan."),
     ).toBeOnTheScreen();
   });
 

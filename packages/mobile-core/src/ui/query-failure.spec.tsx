@@ -82,18 +82,21 @@ describe("QueryFailure in a card", () => {
 // Design principles §7b: the glyph and the sentence in Destructivo in every
 // variant; the disc and the solid «Reintentar» stay (board `data-c="error"`).
 describe("QueryFailure in red", () => {
-  it.each(["screen", "card", "inCard"] as const)("says the %s failure in Destructivo", async (variant) => {
-    const screen = await render(
-      <QueryFailure label="No pudimos cargar." onRetry={() => undefined} variant={variant} />,
-    );
+  it.each(["screen", "card", "inCard"] as const)(
+    "says the %s failure in Destructivo",
+    async (variant) => {
+      const screen = await render(
+        <QueryFailure label="No pudimos cargar." onRetry={() => undefined} variant={variant} />,
+      );
 
-    expect(screen.getByRole("alert")).toHaveStyle({ color: "#A04640" });
-    expect(screen.getByTestId("glyph-alert", { includeHiddenElements: true })).toHaveProp(
-      "stroke",
-      "#A04640",
-    );
-    expect(screen.getByRole("button", { name: "Reintentar" })).toHaveStyle({
-      backgroundColor: "#93615D",
-    });
-  });
+      expect(screen.getByRole("alert")).toHaveStyle({ color: "#A04640" });
+      expect(screen.getByTestId("glyph-alert", { includeHiddenElements: true })).toHaveProp(
+        "stroke",
+        "#A04640",
+      );
+      expect(screen.getByRole("button", { name: "Reintentar" })).toHaveStyle({
+        backgroundColor: "#93615D",
+      });
+    },
+  );
 });

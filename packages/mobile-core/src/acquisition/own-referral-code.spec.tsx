@@ -132,9 +132,7 @@ describe("own referral code (BKM-017)", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Guardar código" }));
 
     expect(
-      screen.getByText(
-        "LUCIA dejará de funcionar. Tus invitadas siguen contando.",
-      ),
+      screen.getByText("LUCIA dejará de funcionar. Tus invitadas siguen contando."),
     ).toBeOnTheScreen();
     expect(screen.getByTestId("referral-code-confirm-sheet")).toHaveStyle({ paddingTop: 12 });
     expect(screen.queryByText("Volver")).toBeNull();
@@ -219,22 +217,23 @@ describe("own referral code (BKM-017)", () => {
   });
 
   // E-F14e, E-F14f: the rule under the field goes when the error already says it.
-  it.each([
-    ["DA", "Usa de 3 a 20 letras, números o guiones"],
-  ])("drops the hint under a code the error explains (%s)", async (typed, line) => {
-    const fetcher = fetcherFor({
-      "GET /api/v1/referral-codes/current": () =>
-        json({ referralCode: "LUCIA", editableFrom: null }),
-      "GET /api/v1/referral-codes/availability": availability,
-    });
-    const screen = await render(<EditReferralCode fetcher={fetcher} onChanged={jest.fn()} />, {
-      wrapper,
-    });
+  it.each([["DA", "Usa de 3 a 20 letras, números o guiones"]])(
+    "drops the hint under a code the error explains (%s)",
+    async (typed, line) => {
+      const fetcher = fetcherFor({
+        "GET /api/v1/referral-codes/current": () =>
+          json({ referralCode: "LUCIA", editableFrom: null }),
+        "GET /api/v1/referral-codes/availability": availability,
+      });
+      const screen = await render(<EditReferralCode fetcher={fetcher} onChanged={jest.fn()} />, {
+        wrapper,
+      });
 
-    await fireEvent.press(await screen.findByRole("button", { name: "Editar código" }));
-    await fireEvent.changeText(screen.getByLabelText("Tu nuevo código"), typed);
+      await fireEvent.press(await screen.findByRole("button", { name: "Editar código" }));
+      await fireEvent.changeText(screen.getByLabelText("Tu nuevo código"), typed);
 
-    expect(await screen.findByText(line, {}, { timeout: 2000 })).toBeOnTheScreen();
-    expect(screen.queryByText(/Puedes cambiarlo una vez cada 30 días\./)).toBeNull();
-  });
+      expect(await screen.findByText(line, {}, { timeout: 2000 })).toBeOnTheScreen();
+      expect(screen.queryByText(/Puedes cambiarlo una vez cada 30 días\./)).toBeNull();
+    },
+  );
 });

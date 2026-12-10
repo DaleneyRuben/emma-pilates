@@ -6,8 +6,7 @@ import { Text } from "./text";
 
 jest.mock("../monitoring/error-reporting", () => ({ reportCaughtRenderError: jest.fn() }));
 
-const note =
-  "No pudimos mostrar esta pantalla.";
+const note = "No pudimos mostrar esta pantalla.";
 
 function Child({ fails }: { fails: boolean }) {
   if (fails) {

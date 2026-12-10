@@ -242,15 +242,13 @@ describe("Client Home", () => {
     expect(screen.getByText("Paquete de 8 clases")).toBeOnTheScreen();
     // FIX-090: one offline notice. C02i3: on Inicio it is the white aviso strip
     // under the greeting, with the wifi glyph, instead of the top banner.
-    expect(
-      screen.getAllByText("Sin conexión. Mostrando lo último guardado."),
-    ).toHaveLength(1);
+    expect(screen.getAllByText("Sin conexión. Mostrando lo último guardado.")).toHaveLength(1);
     const notice = screen.getByTestId("home-offline-notice");
     expect(notice).toHaveStyle({ backgroundColor: "#FFFBFB", borderRadius: 14 });
     expect(within(notice).getByTestId("glyph-wifi", { includeHiddenElements: true })).toBeTruthy();
-    expect(
-      within(notice).getByText("Sin conexión. Mostrando lo último guardado."),
-    ).toHaveStyle({ fontSize: 14 });
+    expect(within(notice).getByText("Sin conexión. Mostrando lo último guardado.")).toHaveStyle({
+      fontSize: 14,
+    });
     expect(screen.queryByText(/Mostrando tus datos/)).toBeNull();
     expect(screen.queryByText("No pudimos cargar tu inicio.")).not.toBeOnTheScreen();
   });
@@ -269,9 +267,7 @@ describe("Client Home", () => {
       expect(screen.getByText("Hola, Lucía")).toBeOnTheScreen();
     });
     expect(screen.getByText("Paquete de 8 clases")).toBeOnTheScreen();
-    expect(
-      screen.getByText("Sin conexión. Mostrando lo último guardado."),
-    ).toBeOnTheScreen();
+    expect(screen.getByText("Sin conexión. Mostrando lo último guardado.")).toBeOnTheScreen();
   });
 
   it("says nothing about the connection when a refresh fails while the API answers", async () => {
@@ -308,9 +304,7 @@ describe("Client Home", () => {
     });
     // FIX-090: the app's one banner says the connection failed, over the
     // screen's own error.
-    expect(
-      screen.getAllByText("Sin conexión. Mostrando lo último guardado."),
-    ).toHaveLength(1);
+    expect(screen.getAllByText("Sin conexión. Mostrando lo último guardado.")).toHaveLength(1);
     expect(screen.queryByText("Hola, Lucía")).not.toBeOnTheScreen();
   });
 
@@ -339,8 +333,6 @@ describe("Client Home", () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
     expect(screen.getByText("Paquete de 8 clases")).toBeOnTheScreen();
-    expect(
-      screen.queryByText("Sin conexión. Mostrando lo último guardado."),
-    ).not.toBeOnTheScreen();
+    expect(screen.queryByText("Sin conexión. Mostrando lo último guardado.")).not.toBeOnTheScreen();
   });
 });

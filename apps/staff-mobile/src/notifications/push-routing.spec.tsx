@@ -136,9 +136,7 @@ describe("Staff push notifications (NOT-002)", () => {
     await waitFor(() => expect(screen.getByTestId("push-permission-sheet")).toBeOnTheScreen());
     expect(screen.getByText("Entérate al momento")).toBeOnTheScreen();
     expect(
-      screen.getByText(
-        "Te avisamos cuando cambie una clase o haya algo por revisar.",
-      ),
+      screen.getByText("Te avisamos cuando cambie una clase o haya algo por revisar."),
     ).toBeOnTheScreen();
     // E-A11: the 36×5 rosa 300 grabber, the bell on a 56 pt rosa 100 disc.
     const sheet = within(screen.getByTestId("push-permission-sheet"));
