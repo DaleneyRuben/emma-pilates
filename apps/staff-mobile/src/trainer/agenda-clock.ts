@@ -5,6 +5,8 @@ import { agendaDayQuery } from "./agenda-schedule-query";
 
 // The server flags a class from its end (BG-4); a little later absorbs clock skew.
 const margin = 5_000;
+// setTimeout runs a longer delay at once; a far class waits for a later render.
+const longestDelay = 2_147_483_647;
 
 /**
  * Tester observation (2026-12-10): Mi agenda follows the clock. When one of
@@ -48,7 +50,7 @@ export function useAgendaClock(
           void queryClient.invalidateQueries({ queryKey });
         });
       },
-      Math.max(next + margin - now, 0),
+      Math.min(Math.max(next + margin - now, 0), longestDelay),
     );
     return () => clearTimeout(timer);
   }, [moments, queryClient, tick]);
