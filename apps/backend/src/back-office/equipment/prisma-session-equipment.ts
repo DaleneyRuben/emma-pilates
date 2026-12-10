@@ -1,7 +1,10 @@
 import type { Prisma, PrismaClient } from '../../generated/prisma/client';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { BackOfficeError } from '../back-office-errors';
-import { requireLeadingTrainer } from './equipment-access';
+import {
+  requireBranchReporter,
+  requireLeadingTrainer,
+} from './equipment-access';
 import { equipmentKindOfClassType, type EquipmentKind } from './equipment-kind';
 import {
   equipmentSelect,
@@ -13,6 +16,8 @@ import {
   type IssueReport,
 } from './equipment-records';
 import { recordStockDamage } from './equipment-stock-records';
+import { requireActiveBranch } from '../booking-references';
+import type { BackOfficeActor } from '../back-office-errors';
 import {
   equipmentTypeOfClassType,
   type EquipmentTypeView,
@@ -61,6 +66,84 @@ const firstWhere = <Item>(items: Item[], first: (item: Item) => boolean) => [
   ...items.filter((item) => !first(item)),
 ];
 
+// The Branch's Equipment; a Session's own kind (and type) comes first.
+const listAt = async (
+  database: PrismaClient,
+  branchId: string,
+  className: string | null,
+) => {
+  const [types, rows, stocks] = await Promise.all([
+    listActiveTypes(database),
+    database.equipment.findMany({
+      where: { branchId, archivedAt: null },
+      select: equipmentSelect,
+    }),
+    listBranchStocks(database, branchId),
+  ]);
+  const units = sortEquipment(rows).map(toEquipmentView);
+  const kind = className === null ? null : equipmentKindOfClassType(className);
+  const type =
+    className === null ? undefined : equipmentTypeOfClassType(className, types);
+  const seeded = units.filter(
+    (unit): unit is EquipmentView & { kind: EquipmentKind } =>
+      unit.kind !== null,
+  );
+  return {
+    kind,
+    typeId: type?.id ?? null,
+    items: firstWhere(seeded, (item) => item.kind === kind),
+    types: firstWhere(types, (item) => item.id === type?.id).map(
+      (item): SessionEquipmentType => {
+        const stock = stocks.find((entry) => entry.typeId === item.id);
+        return {
+          id: item.id,
+          name: item.name,
+          tracking: item.tracking,
+          units: units.filter((unit) => unit.typeId === item.id),
+          usable: stock?.usable ?? 0,
+          quantity: stock?.quantity ?? 0,
+        };
+      },
+    ),
+  };
+};
+
+// Records a fault on a unit or a count of damaged ones at the Branch, and
+// tells the managers (E-H06).
+const reportAt = async (
+  transaction: Prisma.TransactionClient,
+  branchId: string,
+  input: SessionIssueReport,
+  actor: BackOfficeActor,
+  context: { now: Date; record: NotificationRecorder },
+) => {
+  const notify = async <Issue extends { id: string }>(issue: Issue) => {
+    await notifyEquipmentIssueReported(transaction, issue.id, context.record);
+    return issue;
+  };
+  if ('typeId' in input) {
+    const { typeId, quantity, description } = input;
+    return notify(
+      await recordStockDamage(
+        transaction,
+        { typeId, quantity, description, branchId },
+        actor,
+        context.now,
+      ),
+    );
+  }
+  const equipment = await transaction.equipment.findUnique({
+    where: { id: input.equipmentId },
+    select: { id: true, branchId: true, archivedAt: true },
+  });
+  if (equipment === null || equipment.branchId !== branchId) {
+    throw new BackOfficeError('equipment_not_found');
+  }
+  return notify(
+    await recordIssue(transaction, equipment, input, actor, context.now),
+  );
+};
+
 // BKO-004: a Trainer reports a fault from a Session of her agenda, choosing
 // among the Equipment of that Session's Branch. FIX-067: `items` keeps only
 // the seeded types' units for old Staff app builds; `types` has every type.
@@ -78,40 +161,12 @@ export const createPrismaSessionEquipment = (
       input.sessionId,
       principal,
     );
-    const [types, rows, stocks] = await Promise.all([
-      listActiveTypes(prisma),
-      prisma.equipment.findMany({
-        where: { branchId: session.branchId, archivedAt: null },
-        select: equipmentSelect,
-      }),
-      listBranchStocks(prisma, session.branchId),
-    ]);
-    const units = sortEquipment(rows).map(toEquipmentView);
-    const kind = equipmentKindOfClassType(session.classType.name);
-    const type = equipmentTypeOfClassType(session.classType.name, types);
-    const seeded = units.filter(
-      (unit): unit is EquipmentView & { kind: EquipmentKind } =>
-        unit.kind !== null,
+    const listed = await listAt(
+      prisma,
+      session.branchId,
+      session.classType.name,
     );
-    return {
-      sessionId: session.id,
-      kind,
-      typeId: type?.id ?? null,
-      items: firstWhere(seeded, (item) => item.kind === kind),
-      types: firstWhere(types, (item) => item.id === type?.id).map(
-        (item): SessionEquipmentType => {
-          const stock = stocks.find((entry) => entry.typeId === item.id);
-          return {
-            id: item.id,
-            name: item.name,
-            tracking: item.tracking,
-            units: units.filter((unit) => unit.typeId === item.id),
-            usable: stock?.usable ?? 0,
-            quantity: stock?.quantity ?? 0,
-          };
-        },
-      ),
-    };
+    return { sessionId: session.id, ...listed };
   },
 
   reportSessionIssue: async (
@@ -125,42 +180,39 @@ export const createPrismaSessionEquipment = (
           input.sessionId,
           principal,
         );
-        const notify = async <Issue extends { id: string }>(issue: Issue) => {
-          await notifyEquipmentIssueReported(
-            transaction,
-            issue.id,
-            dependencies.record ?? defaultNotificationRecorder,
-          );
-          return issue;
-        };
-        if ('typeId' in input) {
-          return notify(
-            await recordStockDamage(
-              transaction,
-              { ...input, branchId: session.branchId },
-              actor,
-              dependencies.now(),
-            ),
-          );
-        }
-        const equipment = await transaction.equipment.findUnique({
-          where: { id: input.equipmentId },
-          select: { id: true, branchId: true, archivedAt: true },
+        return reportAt(transaction, session.branchId, input, actor, {
+          now: dependencies.now(),
+          record: dependencies.record ?? defaultNotificationRecorder,
         });
-        if (equipment === null || equipment.branchId !== session.branchId) {
-          throw new BackOfficeError('equipment_not_found');
-        }
-        return notify(
-          await recordIssue(
-            transaction,
-            equipment,
-            input,
-            actor,
-            dependencies.now(),
-          ),
-        );
       })
       .catch(translateEquipmentError),
+
+  // Staff usability 1.3 and 3.9: from her Perfil, without a Session.
+  listBranchEquipment: async (
+    input: { branchId: string },
+    principal: AuthenticatedPrincipal,
+  ) => {
+    requireBranchReporter(principal, input.branchId);
+    await requireActiveBranch(prisma, input.branchId);
+    const listed = await listAt(prisma, input.branchId, null);
+    return { branchId: input.branchId, types: listed.types };
+  },
+
+  reportBranchIssue: async (
+    input: SessionIssueReport & { branchId: string },
+    principal: AuthenticatedPrincipal,
+  ) => {
+    const actor = requireBranchReporter(principal, input.branchId);
+    return prisma
+      .$transaction(async (transaction) => {
+        await requireActiveBranch(transaction, input.branchId);
+        return reportAt(transaction, input.branchId, input, actor, {
+          now: dependencies.now(),
+          record: dependencies.record ?? defaultNotificationRecorder,
+        });
+      })
+      .catch(translateEquipmentError);
+  },
 });
 
 export type SessionEquipment = ReturnType<typeof createPrismaSessionEquipment>;

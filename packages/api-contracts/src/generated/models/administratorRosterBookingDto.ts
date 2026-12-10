@@ -28,4 +28,9 @@ export interface AdministratorRosterBookingDto {
   classNumber: number;
   /** She holds an active Founder Membership (W1 «Fundadora») */
   founder: boolean;
+  /**
+   * When the Assistant marked «Llegó» at the front desk, null until she does (staff usability 3.1). Older builds ignore it.
+   * @nullable
+   */
+  arrivedAt?: string | null;
 }

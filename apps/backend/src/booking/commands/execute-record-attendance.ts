@@ -1,6 +1,8 @@
 import type { Prisma } from '../../generated/prisma/client';
 import { AttendanceOutcome, BookingState } from '../../generated/prisma/client';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
+import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
+import { syncAttendanceReview } from '../attendance-reviews/sync-attendance-review';
 import { recordAttendanceCorrections } from './attendance-audit';
 import { recordAttendance } from './record-attendance';
 
@@ -12,6 +14,7 @@ export async function executeRecordAttendance(
   },
   principal: AuthenticatedPrincipal,
   now: () => Date,
+  recordNotification: NotificationRecorder,
 ): Promise<void> {
   await recordAttendance(command, {
     principal,
@@ -74,4 +77,10 @@ export async function executeRecordAttendance(
     },
     now,
   });
+  await syncAttendanceReview(
+    transaction,
+    command.sessionId,
+    now(),
+    recordNotification,
+  );
 }

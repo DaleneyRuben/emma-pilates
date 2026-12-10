@@ -1,3 +1,4 @@
+import { realPlanWhere } from './prisma-plan-contact-alerts';
 import { randomUUID } from 'node:crypto';
 import type { PrismaClient } from '../../generated/prisma/client';
 import {
@@ -17,6 +18,8 @@ const reasonNames: Record<PrismaContactAlertReason, ContactAlertReason> = {
   FEWER_THAN_2_CLASSES_BY_DAY_15: 'fewer_than_2_classes_by_day_15',
   FEWER_THAN_4_CLASSES_IN_FIRST_30_DAYS:
     'fewer_than_4_classes_in_first_30_days',
+  PLAN_ENDS_WITHIN_5_DAYS: 'plan_ends_within_5_days',
+  PLAN_EXPIRED_NOT_RENEWED: 'plan_expired_not_renewed',
 };
 
 export const createPrismaContactAlerts = (
@@ -70,6 +73,7 @@ export const createPrismaContactAlerts = (
                 take: 1,
                 select: { startsOn: true },
               },
+
               bookings: {
                 where: { state: BookingState.BOOKED },
                 select: { createdAt: true },
@@ -78,8 +82,19 @@ export const createPrismaContactAlerts = (
           },
         },
       })
-      .then((rows) =>
-        rows.flatMap((row) => {
+      .then(async (rows) => {
+        const ends = await prisma.subscription.groupBy({
+          by: ['clientId'],
+          where: {
+            ...realPlanWhere,
+            clientId: { in: [...new Set(rows.map((row) => row.clientId))] },
+          },
+          _max: { endsOn: true },
+        });
+        const planEndsOn = new Map(
+          ends.map((row) => [row.clientId, row._max.endsOn]),
+        );
+        return rows.flatMap((row) => {
           const startedOn = row.client.subscriptions[0]?.startsOn;
           if (startedOn === undefined) return [];
           return [
@@ -89,13 +104,14 @@ export const createPrismaContactAlerts = (
               photo: clientPhotoOf(row.client.profileImageAssetId),
               phone: row.client.phone,
               startedOn,
+              planEndsOn: planEndsOn.get(row.clientId) ?? null,
               reason: reasonNames[row.reason],
               openedAt: row.openedAt,
               bookedAt: row.client.bookings.map((booking) => booking.createdAt),
             },
           ];
-        }),
-      ),
+        });
+      }),
 
   mark: async (input) => {
     const reasons = await prisma.$transaction(async (transaction) => {

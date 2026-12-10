@@ -39,6 +39,10 @@ const methodNames: Record<
 // half of AW16 (expenses join from Back Office in BKO-002). The Evaluation
 // agenda and the Referrals carry no amount, so the Coordinator reads them
 // too (ADR-0108).
+// Staff usability 2.1: «Pagada» or «Incluida», never the payment state.
+const coverageOf = (paymentId: string | null): 'paid' | 'included' =>
+  paymentId === null ? 'included' : 'paid';
+
 export const createPrismaOversight = (
   prisma: PrismaClient,
   dependencies: { now: () => Date },
@@ -81,6 +85,7 @@ export const createPrismaOversight = (
         select: {
           id: true,
           clientId: true,
+          paymentId: true,
           client: clientNameSelect,
           slot: {
             select: {
@@ -110,6 +115,7 @@ export const createPrismaOversight = (
         startsAt: row.slot.startsAt,
         endsAt: row.slot.endsAt,
         kind: kindOf(row.clientId, row.slot.startsAt),
+        coverage: coverageOf(row.paymentId),
       })),
       page: query.page,
       pageSize: query.pageSize,

@@ -51,6 +51,28 @@ const catalog: Record<string, PushPresentation> = {
   freeze_requested: { sound: true, lockScreen: 'entry' },
   // Owner, 2026-11-28: a new equipment fault, heard as a freeze request is.
   equipment_issue_reported: { sound: true, lockScreen: 'entry' },
+  // Staff usability 1.1 (owner, 2026-12-05): the Trainer's «Falta tomar
+  // asistencia» names only the class and its time.
+  attendance_reminder: { sound: true, lockScreen: 'entry' },
+  attendance_review: { sound: false, lockScreen: 'entry' },
+  day_off_requested: { sound: false, lockScreen: 'entry' },
+  // The message names the Client and the seller's reason (ADR-0025).
+  sale_mistake_reported: {
+    sound: false,
+    lockScreen: {
+      title: 'Venta con error',
+      body: 'Avisaron un error en una venta. Abre la app para verlo.',
+    },
+  },
+  day_off_approved: { sound: false, lockScreen: 'entry' },
+  // The message carries the rejection reason (ADR-0025).
+  day_off_rejected: {
+    sound: false,
+    lockScreen: {
+      title: 'Días libres',
+      body: 'Hay una respuesta a tu pedido. Abre la app para verla.',
+    },
+  },
   freeze_approved: { sound: true, lockScreen: 'entry' },
   freeze_refused: {
     sound: true,

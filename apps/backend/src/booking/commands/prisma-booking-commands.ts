@@ -295,7 +295,7 @@ export class PrismaBookingCommands {
   }
 
   async cancel(
-    command: { bookingId: string },
+    command: { bookingId: string; acceptsSpentClass?: boolean },
     principal: AuthenticatedPrincipal,
   ): Promise<void> {
     await retrySerializable(() =>
@@ -336,8 +336,20 @@ export class PrismaBookingCommands {
     },
     principal: AuthenticatedPrincipal,
   ): Promise<void> {
-    await this.prisma.$transaction((transaction) =>
-      executeRecordAttendance(transaction, command, principal, this.now),
+    // Serializable: saving attendance opens or closes an attendance review
+    // against the front desk's arrivals, which are written serializably too.
+    await retrySerializable(() =>
+      this.prisma.$transaction(
+        (transaction) =>
+          executeRecordAttendance(
+            transaction,
+            command,
+            principal,
+            this.now,
+            this.recordNotification,
+          ),
+        { isolationLevel: 'Serializable' },
+      ),
     );
   }
 

@@ -27,6 +27,7 @@ import {
   type BackOfficeOperations,
 } from '../back-office-http';
 import {
+  BranchEquipmentDto,
   EquipmentIssueDto,
   parseSessionIssueInput,
   SessionEquipmentDto,
@@ -80,6 +81,60 @@ export class TrainerSessionEquipmentController extends BackOfficeController {
     return run(() =>
       this.operations.sessionEquipment.reportSessionIssue(
         { ...input, sessionId: id },
+        principal,
+      ),
+    );
+  }
+}
+
+// Staff usability 1.3 and 3.9: a Trainer or an Assistant reports a fault from
+// her Perfil at one of her Branches, without a Session.
+@Controller({ path: 'staff/branches', version: '1' })
+@ApiBearerAuth()
+export class StaffBranchEquipmentController extends BackOfficeController {
+  constructor(
+    @Inject(backOfficeOperations) operations: BackOfficeOperations,
+    @Inject(authenticatedPrincipalResolver) resolver: PrincipalResolver,
+  ) {
+    super(operations, resolver);
+  }
+
+  @Get(':branchId/equipment')
+  @ApiOperation({ operationId: 'listStaffBranchEquipment' })
+  @ApiParam({ name: 'branchId', format: 'uuid' })
+  @ApiOkResponse({ type: BranchEquipmentDto })
+  @Header('Cache-Control', 'no-store')
+  async list(
+    @Param('branchId') branchId: string,
+    @Headers('authorization') authorization: string | undefined,
+  ): Promise<BranchEquipmentDto> {
+    const id = requireId(branchId, 'Invalid Branch identifier');
+    const principal = await this.authenticate(authorization);
+    return run(() =>
+      this.operations.sessionEquipment.listBranchEquipment(
+        { branchId: id },
+        principal,
+      ),
+    );
+  }
+
+  @Post(':branchId/equipment-issues')
+  @ApiOperation({ operationId: 'reportStaffBranchEquipmentIssue' })
+  @ApiParam({ name: 'branchId', format: 'uuid' })
+  @ApiBody({ type: SessionEquipmentIssueInputDto })
+  @ApiCreatedResponse({ type: EquipmentIssueDto })
+  @Header('Cache-Control', 'no-store')
+  async report(
+    @Param('branchId') branchId: string,
+    @Headers('authorization') authorization: string | undefined,
+    @Body() body: unknown,
+  ): Promise<EquipmentIssueDto> {
+    const id = requireId(branchId, 'Invalid Branch identifier');
+    const input = parsed(parseSessionIssueInput(body), 'Invalid fault report');
+    const principal = await this.authenticate(authorization);
+    return run(() =>
+      this.operations.sessionEquipment.reportBranchIssue(
+        { ...input, branchId: id },
         principal,
       ),
     );

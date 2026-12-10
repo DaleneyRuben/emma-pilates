@@ -45,7 +45,7 @@ describe('the edges of a released paid evaluation', () => {
     const released = await bookPaidAndConfirm('2026-09-28T13:00:00.000Z');
     await commands().cancelEvaluationAsStaff(
       released.id,
-      await principal('carla@example.com'),
+      await principal('paola.mendoza@example.com'),
     );
     releasedId = released.id;
   });
@@ -54,7 +54,8 @@ describe('the edges of a released paid evaluation', () => {
     await world?.stop();
   });
 
-  it('tells the agenda which Evaluations have a confirmed payment', async () => {
+  // Staff usability 2.1: the Nutritionist never sees paid or unpaid.
+  it('never tells the agenda which Evaluations are paid', async () => {
     const paid = await bookPaidAndConfirm('2026-09-28T13:45:00.000Z');
     const included = await commands().bookEvaluation(
       await slotIdAt(world.prisma, mondayBlockId, '2026-09-28T14:30:00.000Z'),
@@ -70,7 +71,7 @@ describe('the edges of a released paid evaluation', () => {
     const confirmed = Object.fromEntries(
       agenda.items.map((item) => [item.evaluationId, item.paymentConfirmed]),
     );
-    expect(confirmed).toEqual({ [paid.id]: true, [included.id]: false });
+    expect(confirmed).toEqual({ [paid.id]: false, [included.id]: false });
   });
 
   it('lets Account closure find it after its old time', async () => {

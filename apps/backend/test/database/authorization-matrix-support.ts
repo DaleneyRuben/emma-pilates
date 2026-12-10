@@ -11,6 +11,8 @@ export type RealIds = {
   bookingId: string;
   /** A second Booking, so rescheduling never meets the cancelled one. */
   rescheduleBookingId: string;
+  /** A third Booking, for the staff late cancel (staff usability 3.2). */
+  lateCancelBookingId: string;
   waitlistEntryId: string;
   clientId: string;
   /** A real Freeze, so the decision probe reaches the Role check. */
@@ -57,15 +59,16 @@ export const findRealIds = async (
       select: { id: true },
     });
   };
-  const [session, other, waitlisted] = await Promise.all([
+  const [session, other, waitlisted, late] = await Promise.all([
     sessionAt(2),
     sessionAt(3),
     sessionAt(4),
+    sessionAt(5),
   ]);
   // A Booking holds one class of the Plan, so cancelling it can return it.
   await prisma.subscription.update({
     where: { id: subscription.id },
-    data: { remainingClassAllowance: { decrement: 2 } },
+    data: { remainingClassAllowance: { decrement: 3 } },
   });
   // Password-checking rows need a real hash to compare against.
   await prisma.account.updateMany({
@@ -88,6 +91,7 @@ export const findRealIds = async (
     });
   const booking = await bookOn(session.id);
   const rescheduled = await bookOn(waitlisted.id);
+  const lateCancelled = await bookOn(late.id);
   // One Freeze per Subscription: the second round freezes another Client's.
   const frozen =
     round === 0
@@ -125,6 +129,7 @@ export const findRealIds = async (
     otherSessionId: other.id,
     bookingId: booking.id,
     rescheduleBookingId: rescheduled.id,
+    lateCancelBookingId: lateCancelled.id,
     waitlistEntryId: entry.id,
     clientId: bea,
     freezeId: freeze.id,

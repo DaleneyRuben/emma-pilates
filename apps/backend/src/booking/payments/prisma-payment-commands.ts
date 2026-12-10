@@ -513,7 +513,10 @@ export function createPrismaPaymentCommands(
   ): void => {
     if (
       principal.identity.kind !== 'staff' ||
+      // Staff usability 3.3 (owner, 2026-12-05): the Coordinator sells at
+      // any Branch, into that day's caja; she still sees no totals.
       (principal.identity.role !== 'assistant' &&
+        principal.identity.role !== 'coordinator' &&
         principal.identity.role !== 'administrator')
     ) {
       throw new BookingAccessDeniedError();

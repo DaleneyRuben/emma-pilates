@@ -4,6 +4,7 @@
  * Emma Pilates API
  * OpenAPI spec version: 1.0.0
  */
+import type { AdminEvaluationDtoCoverage } from "./adminEvaluationDtoCoverage";
 import type { AdminEvaluationDtoKind } from "./adminEvaluationDtoKind";
 import type { ClientPhotoDto } from "./clientPhotoDto";
 
@@ -23,4 +24,6 @@ export interface AdminEvaluationDto {
   endsAt: string;
   /** Derived from the Client's earlier booked Evaluations */
   kind: AdminEvaluationDtoKind;
+  /** «Pagada» or «Incluida» (staff usability 2.1). A paid one is only released («Liberar horario»), never cancelled. */
+  coverage?: AdminEvaluationDtoCoverage;
 }

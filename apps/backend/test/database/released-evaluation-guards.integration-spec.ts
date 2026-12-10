@@ -45,7 +45,7 @@ describe('guards around a released paid evaluation', () => {
     );
     await commands().cancelEvaluationAsStaff(
       booked.id,
-      await principal('carla@example.com'),
+      await principal('paola.mendoza@example.com'),
     );
     releasedId = booked.id;
   });
@@ -87,7 +87,7 @@ describe('guards around a released paid evaluation', () => {
   it('repeats nothing when the studio releases it again', async () => {
     await commands().cancelEvaluationAsStaff(
       releasedId,
-      await principal('carla@example.com'),
+      await principal('paola.mendoza@example.com'),
     );
 
     await expect(

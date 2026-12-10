@@ -41,6 +41,11 @@ export class CashTodayDto {
       'The voided cash sales inside expectedCentavos, shown on their own line («Ventas anuladas (efectivo en caja)»)',
   })
   voidedCashCentavos?: number;
+  @ApiPropertyOptional({
+    description:
+      'Staff usability 3.5: true for an Assistant until the day is closed. The app then hides «Esperado» and «Diferencia» and asks for the count only. Older builds ignore it',
+  })
+  blindCount?: boolean;
   @ApiProperty({ type: CashCloseDto, nullable: true })
   close!: CashCloseDto | null;
 }

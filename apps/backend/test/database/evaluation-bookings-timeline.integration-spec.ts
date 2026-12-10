@@ -190,7 +190,14 @@ describe('Prisma evaluation booking commands (races and reminders)', () => {
     await expect(
       codeOf(commands().cancelClientEvaluation(ids.luciaSeptember, lucia)),
     ).resolves.toBe('evaluation_cancellation_window_closed');
-    await commands().cancelEvaluationAsStaff(ids.isabelSeptember, carla);
+    // Staff usability 2.1: the Nutritionist no longer cancels.
+    await expect(
+      codeOf(commands().cancelEvaluationAsStaff(ids.isabelSeptember, carla)),
+    ).resolves.toBe('booking_access_denied');
+    await commands().cancelEvaluationAsStaff(
+      ids.isabelSeptember,
+      await world.principalOf('paola.mendoza@example.com'),
+    );
     await commands().sendDueEvaluationReminders();
 
     await expect(
@@ -232,8 +239,9 @@ describe('Prisma evaluation booking commands (races and reminders)', () => {
       }),
     ).resolves.toEqual([
       {
-        actorAccountId: carla.accountId,
-        actorRole: 'NUTRITIONIST',
+        actorAccountId: (await world.principalOf('paola.mendoza@example.com'))
+          .accountId,
+        actorRole: 'ADMINISTRATOR',
         targetType: 'evaluation',
         targetId: ids.isabelSeptember,
         branchId: branchIdOf('centro'),
@@ -270,7 +278,12 @@ describe('Prisma evaluation booking commands (races and reminders)', () => {
       await world.principalOf('paola.mendoza@example.com'),
     );
     await expect(
-      codeOf(commands().cancelEvaluationAsStaff(ids.luciaSeptember, carla)),
+      codeOf(
+        commands().cancelEvaluationAsStaff(
+          ids.luciaSeptember,
+          await world.principalOf('paola.mendoza@example.com'),
+        ),
+      ),
     ).resolves.toBe('evaluation_started');
   });
 

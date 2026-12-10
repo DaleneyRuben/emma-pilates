@@ -1,3 +1,4 @@
+import { requireNoAttendanceInReview } from './attendance-review-gate';
 import type { PrismaClient } from '../../generated/prisma/client';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { boliviaDate, boliviaInstant } from '../../time/bolivia-time';
@@ -241,6 +242,7 @@ export const createPrismaPayStatements = (
         if (now < approvableFrom(statement)) {
           throw new BackOfficeError('pay_statement_month_open');
         }
+        await requireNoAttendanceInReview(transaction, statement);
         // Finding 112: approving pays her, so it carries the transfer's photo.
         const receiptImageAssetId = requireSalaryReceipt(
           input.receiptImageAssetId,

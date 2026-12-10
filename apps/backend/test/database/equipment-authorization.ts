@@ -66,4 +66,13 @@ export const equipmentAuthorizationRows = (): Record<string, MatrixRow> => ({
       outOfService: true,
     },
   }),
+  // Staff usability 1.3 and 3.9: the Trainer's and the Assistant's Perfil.
+  'GET /api/v1/staff/branches/{branchId}/equipment': neither(),
+  'POST /api/v1/staff/branches/{branchId}/equipment-issues': neither({
+    body: {
+      equipmentId: uuid,
+      description: 'mmmmmmmm',
+      outOfService: true,
+    },
+  }),
 });

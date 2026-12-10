@@ -81,14 +81,14 @@ describe('evaluation cancel payment audit', () => {
     if (booked.paymentId === null) {
       throw new Error('A paid Evaluation books with its own Payment');
     }
-    const carla = await world.principalOf('carla@example.com');
+    const paola = await world.principalOf('paola.mendoza@example.com');
     await createPrismaEvaluationCommands(world.prisma, {
       now: () => fixtureNow,
-    }).cancelEvaluationAsStaff(booked.id, carla);
+    }).cancelEvaluationAsStaff(booked.id, paola);
 
     await expect(rejectionAudit(booked.paymentId)).resolves.toEqual({
       actorKind: 'ACCOUNT',
-      actorAccountId: carla.accountId,
+      actorAccountId: paola.accountId,
       impersonationId: null,
     });
   });

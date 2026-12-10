@@ -17,6 +17,7 @@ const staff = (role: 'administrator' | 'coordinator' | 'assistant') => ({
 
 const roster: AdministratorSessionRoster = {
   sessionId: 'session-id',
+  branchId: 'branch-id',
   bookings: [
     {
       bookingId: 'booking-id',
@@ -26,6 +27,7 @@ const roster: AdministratorSessionRoster = {
       attendanceOutcome: null,
       classNumber: 1,
       founder: false,
+      arrivedAt: null,
     },
   ],
   waitlist: [
@@ -63,8 +65,24 @@ describe('loadAdministratorSessionRoster', () => {
     },
   );
 
-  it('denies anyone who does not run the schedule before reading', async () => {
+  // Staff usability 3.1 (owner, 2026-12-05): the Assistant sees who is
+  // coming to a class at her Branch, to mark «Llegó».
+  it('gives the Assistant the roster of a class at her Branch', async () => {
     const findRoster = jest.fn().mockResolvedValue(roster);
+
+    await expect(
+      loadAdministratorSessionRoster(
+        'session-id',
+        staff('assistant'),
+        findRoster,
+      ),
+    ).resolves.toEqual(roster);
+  });
+
+  it('denies the Assistant a class at another Branch', async () => {
+    const findRoster = jest
+      .fn()
+      .mockResolvedValue({ ...roster, branchId: 'other-branch' });
 
     await expect(
       codeOf(
@@ -75,6 +93,11 @@ describe('loadAdministratorSessionRoster', () => {
         ),
       ),
     ).resolves.toBe('administration_access_denied');
+  });
+
+  it('denies a Client before reading', async () => {
+    const findRoster = jest.fn().mockResolvedValue(roster);
+
     await expect(
       codeOf(
         loadAdministratorSessionRoster(

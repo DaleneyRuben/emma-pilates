@@ -106,6 +106,9 @@ type WorkerDependencies = {
   windowCloseSnapshots: {
     execute(): Promise<{ recorded: number }>;
   };
+  attendanceReminders: {
+    execute(): Promise<{ sent: number }>;
+  };
   startedSessionWaitlists: {
     execute(): Promise<{ closed: number }>;
   };
@@ -263,6 +266,12 @@ export const startWorker = async (
           {
             job: 'started_waitlist_closure',
             execute: () => dependencies.startedSessionWaitlists.execute(),
+          },
+          // Staff usability 1.1: «Falta tomar asistencia», 30 minutes after
+          // a taught Session ends without Attendance.
+          {
+            job: 'attendance_reminders',
+            execute: () => dependencies.attendanceReminders.execute(),
           },
         ],
       },

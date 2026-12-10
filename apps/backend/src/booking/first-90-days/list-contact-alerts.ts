@@ -13,6 +13,8 @@ export type OpenContactAlert = {
   photo: ClientPhotoRef;
   phone: string | null;
   startedOn: Date;
+  // End Date of her latest real Plan, for the plan reasons' copy.
+  planEndsOn: Date | null;
   reason: ContactAlertReason;
   openedAt: Date;
   bookedAt: Date[];
@@ -24,8 +26,14 @@ export type ContactAlertItem = {
   photo: ClientPhotoRef;
   phone: string | null;
   startedOn: Date;
+  planEndsOn: Date | null;
   reasons: ContactAlertReason[];
 };
+
+const planReasons: ContactAlertReason[] = [
+  'plan_ends_within_5_days',
+  'plan_expired_not_renewed',
+];
 
 export const visibleContactAlerts = (
   rows: OpenContactAlert[],
@@ -33,7 +41,8 @@ export const visibleContactAlerts = (
 ): ContactAlertItem[] => {
   const byClient = new Map<string, OpenContactAlert[]>();
   for (const row of rows) {
-    if (!isWithinFirstNinetyDays(row.startedOn, today)) continue;
+    const plan = planReasons.includes(row.reason);
+    if (!plan && !isWithinFirstNinetyDays(row.startedOn, today)) continue;
     const list = byClient.get(row.clientId) ?? [];
     list.push(row);
     byClient.set(row.clientId, list);
@@ -41,12 +50,22 @@ export const visibleContactAlerts = (
 
   return [...byClient.values()]
     .flatMap((alerts) => {
-      const sorted = [...alerts].sort(
+      const byOpening = [...alerts].sort(
         (left, right) => left.openedAt.getTime() - right.openedAt.getTime(),
+      );
+      // A booking answers the first-90-days reasons, never a plan's end
+      // (staff usability 4.1).
+      const early = byOpening.filter(
+        (row) => !planReasons.includes(row.reason),
+      );
+      const booked =
+        early[0] !== undefined &&
+        hasBookedSince(early[0].openedAt, early[0].bookedAt);
+      const sorted = byOpening.filter(
+        (row) => planReasons.includes(row.reason) || !booked,
       );
       const first = sorted[0];
       if (first === undefined) return [];
-      if (hasBookedSince(first.openedAt, first.bookedAt)) return [];
       return [
         {
           clientId: first.clientId,
@@ -54,6 +73,7 @@ export const visibleContactAlerts = (
           photo: first.photo,
           phone: first.phone,
           startedOn: first.startedOn,
+          planEndsOn: first.planEndsOn,
           reasons: sorted.map((alert) => alert.reason),
           oldestOpenedAt: first.openedAt,
         },
@@ -69,6 +89,7 @@ export const visibleContactAlerts = (
       photo: item.photo,
       phone: item.phone,
       startedOn: item.startedOn,
+      planEndsOn: item.planEndsOn,
       reasons: item.reasons,
     }));
 };

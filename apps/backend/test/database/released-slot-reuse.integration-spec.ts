@@ -38,7 +38,7 @@ describe('a slot released from a paid evaluation', () => {
     );
     await commands().cancelEvaluationAsStaff(
       booked.id,
-      await principal('carla@example.com'),
+      await principal('paola.mendoza@example.com'),
     );
     return booked.id;
   };

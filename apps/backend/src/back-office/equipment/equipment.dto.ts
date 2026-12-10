@@ -215,6 +215,13 @@ export class SessionEquipmentDto {
   types!: SessionEquipmentTypeDto[];
 }
 
+// Staff usability 1.3 and 3.9: «Reportar una falla» from the Perfil.
+export class BranchEquipmentDto {
+  @ApiProperty({ format: 'uuid' }) branchId!: string;
+  @ApiProperty({ type: SessionEquipmentTypeDto, isArray: true })
+  types!: SessionEquipmentTypeDto[];
+}
+
 export const parseEquipmentQuery = (value: unknown) =>
   z.strictObject({ branchId: uuid }).safeParse(value);
 

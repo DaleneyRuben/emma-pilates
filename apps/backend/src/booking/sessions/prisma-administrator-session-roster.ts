@@ -29,6 +29,7 @@ export const findAdministratorSessionRoster =
       where: { id: sessionId },
       select: {
         id: true,
+        branchId: true,
         startsAt: true,
         bookings: {
           where: { state: 'BOOKED' },
@@ -44,6 +45,10 @@ export const findAdministratorSessionRoster =
               },
             },
             attendanceRecord: { select: { outcome: true } },
+            arrivals: {
+              where: { deletedAt: null },
+              select: { recordedAt: true },
+            },
           },
           orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
         },
@@ -68,6 +73,7 @@ export const findAdministratorSessionRoster =
 
     return {
       sessionId: session.id,
+      branchId: session.branchId,
       bookings: session.bookings.map((booking) => ({
         bookingId: booking.id,
         clientId: booking.clientId,
@@ -78,6 +84,7 @@ export const findAdministratorSessionRoster =
             : outcomes[booking.attendanceRecord.outcome],
         classNumber: (earlier.get(booking.clientId) ?? 0) + 1,
         founder: isActiveFounder(booking.client.founderMembership),
+        arrivedAt: booking.arrivals[0]?.recordedAt ?? null,
       })),
       waitlist: session.waitlistEntries.map((entry, index) => ({
         waitlistEntryId: entry.id,

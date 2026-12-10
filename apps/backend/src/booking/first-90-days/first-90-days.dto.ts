@@ -1,9 +1,25 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   contactAlertReasons,
   type ContactAlertReason,
 } from './first-90-days-alerts';
 import { ClientPhotoDto } from '../client/client-discovery.dto';
+import type { ContactAlertItem } from './list-contact-alerts';
+
+// Staff usability 4.1: the plan reasons travel in `planReasons`, so the
+// 1.5.0 Staff app reads `reasons` with only the values it knows.
+const planReasonValues = [
+  'plan_ends_within_5_days',
+  'plan_expired_not_renewed',
+] as const;
+type PlanReason = (typeof planReasonValues)[number];
+const earlyReasonValues = contactAlertReasons.filter(
+  (reason): reason is Exclude<ContactAlertReason, PlanReason> =>
+    !(planReasonValues as readonly string[]).includes(reason),
+);
+type EarlyReason = (typeof earlyReasonValues)[number];
+const isPlanReason = (reason: ContactAlertReason): reason is PlanReason =>
+  (planReasonValues as readonly string[]).includes(reason);
 
 export class ContactAlertItemDto {
   @ApiProperty({ format: 'uuid' })
@@ -28,9 +44,48 @@ export class ContactAlertItemDto {
   })
   startedOn!: string;
 
-  @ApiProperty({ enum: contactAlertReasons, isArray: true })
-  reasons!: ContactAlertReason[];
+  @ApiPropertyOptional({
+    type: String,
+    format: 'date',
+    nullable: true,
+    description:
+      'End Date of her latest real Plan, for «Su plan vence…» (staff usability 4.1). Older builds ignore it.',
+  })
+  planEndsOn?: string | null;
+
+  @ApiProperty({
+    enum: earlyReasonValues,
+    isArray: true,
+    description:
+      'Her first-90-days reasons; empty when only a plan reason lists her',
+  })
+  reasons!: EarlyReason[];
+
+  @ApiPropertyOptional({
+    enum: planReasonValues,
+    isArray: true,
+    description:
+      'Her plan reasons (staff usability 4.1). Older builds ignore them',
+  })
+  planReasons?: PlanReason[];
 }
+
+const civil = (date: Date) => date.toISOString().slice(0, 10);
+
+export const toContactAlertItemDto = (
+  item: ContactAlertItem,
+): ContactAlertItemDto => ({
+  clientId: item.clientId,
+  name: item.name,
+  photo: item.photo,
+  phone: item.phone,
+  startedOn: civil(item.startedOn),
+  planEndsOn: item.planEndsOn === null ? null : civil(item.planEndsOn),
+  reasons: item.reasons.filter(
+    (reason): reason is EarlyReason => !isPlanReason(reason),
+  ),
+  planReasons: item.reasons.filter(isPlanReason),
+});
 
 export class ContactAlertListDto {
   @ApiProperty({ type: ContactAlertItemDto, isArray: true })

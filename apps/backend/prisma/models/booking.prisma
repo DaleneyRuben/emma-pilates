@@ -77,6 +77,7 @@ model Client {
   freezes             Freeze[]
   lifecycleMessages   LifecycleMessage[]
   contactAlerts       ContactAlert[]
+  contacts              ClientContact[]
   acquisitions        ClientAcquisition[] @relation("AcquiredClient")
   acquisitionsReferred ClientAcquisition[] @relation("AcquisitionReferrerClient")
 
@@ -170,6 +171,7 @@ model StaffMember {
   impersonations      ImpersonationSession[]
   acquisitionsReferred ClientAcquisition[]
   referralCodes       ReferralCode[]
+  daysOff               NutritionistDayOff[]
 
   @@map("staff_members")
   @@schema("booking")
@@ -283,6 +285,8 @@ enum ContactAlertReason {
   NO_BOOKING_7_DAYS                     @map("no_booking_7_days")
   FEWER_THAN_2_CLASSES_BY_DAY_15        @map("fewer_than_2_classes_by_day_15")
   FEWER_THAN_4_CLASSES_IN_FIRST_30_DAYS @map("fewer_than_4_classes_in_first_30_days")
+  PLAN_ENDS_WITHIN_5_DAYS               @map("plan_ends_within_5_days")
+  PLAN_EXPIRED_NOT_RENEWED              @map("plan_expired_not_renewed")
 
   @@schema("booking")
 }
@@ -314,6 +318,7 @@ model ContactAlert {
   deletedAt            DateTime?          @map("deleted_at") @db.Timestamptz(3)
   client               Client             @relation(fields: [clientId], references: [id], onDelete: Restrict)
   contactedByAccount   Account?           @relation("ContactAlertContactedBy", fields: [contactedByAccountId], references: [id], onDelete: Restrict)
+  contacts             ClientContact[]
 
   @@index([clientId])
   @@index([contactedByAccountId])
@@ -381,5 +386,29 @@ model ReferralCode {
   staffMember   StaffMember? @relation(fields: [staffMemberId], references: [id], onDelete: Restrict)
 
   @@map("referral_codes")
+  @@schema("booking")
+}
+
+// A contact logged by hand («Anotar»): 'responded', 'no_answer', 'will_renew',
+// 'not_interested' or 'will_book' (a CHECK), with an optional note of up to
+// 500 characters. «Deshacer» sets deletedAt.
+model ClientContact {
+  id                   String        @id @default(uuid()) @db.Uuid
+  clientId             String        @map("client_id") @db.Uuid
+  contactAlertId       String?       @map("contact_alert_id") @db.Uuid
+  outcome              String
+  note                 String?
+  contactedByAccountId String        @map("contacted_by_account_id") @db.Uuid
+  contactedAt          DateTime      @map("contacted_at") @db.Timestamptz(3)
+  deletedAt            DateTime?     @map("deleted_at") @db.Timestamptz(3)
+  createdAt            DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  client               Client        @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  contactAlert         ContactAlert? @relation(fields: [contactAlertId], references: [id], onDelete: Restrict)
+  contactedByAccount   Account       @relation("ClientContactContactedBy", fields: [contactedByAccountId], references: [id], onDelete: Restrict)
+
+  @@index([clientId, contactedAt])
+  @@index([contactAlertId])
+  @@index([contactedByAccountId])
+  @@map("client_contacts")
   @@schema("booking")
 }

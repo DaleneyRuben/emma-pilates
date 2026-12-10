@@ -164,6 +164,7 @@ model Payment {
   invoiceIssuedByAccount   Account?  @relation("PaymentInvoiceIssuedBy", fields: [invoiceIssuedByAccountId], references: [id], onDelete: Restrict)
   invoices                 PaymentInvoice[]
   observations             PaymentObservation[]
+  mistakeReports           PaymentMistakeReport[]
 
   @@unique([id, clientId])
   @@unique([id, clientId, planId])
@@ -362,5 +363,25 @@ model GuestPass {
 
   @@index([hostClientId, createdAt])
   @@map("guest_passes")
+  @@schema("booking")
+}
+
+// The seller's «¿Te equivocaste? Avisar a administración» on a sale. One live
+// report per Payment (a partial unique index in the migration).
+model PaymentMistakeReport {
+  id                  String    @id @default(uuid()) @db.Uuid
+  paymentId           String    @map("payment_id") @db.Uuid
+  reportedByAccountId String    @map("reported_by_account_id") @db.Uuid
+  // 1 to 500 characters, trimmed.
+  reason              String
+  reportedAt          DateTime  @map("reported_at") @db.Timestamptz(3)
+  deletedAt           DateTime? @map("deleted_at") @db.Timestamptz(3)
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  payment             Payment   @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  reportedByAccount   Account   @relation("PaymentMistakeReportedBy", fields: [reportedByAccountId], references: [id], onDelete: Restrict)
+
+  @@index([paymentId])
+  @@index([reportedByAccountId])
+  @@map("payment_mistake_reports")
   @@schema("booking")
 }

@@ -120,3 +120,35 @@ model Evaluation {
   @@map("evaluations")
   @@schema("booking")
 }
+
+// The Nutritionist's «Días libres»: 'pending', 'approved' or 'rejected' (a
+// CHECK in the migration). Days without Evaluations are approved at once;
+// withdrawing one sets endedAt.
+model NutritionistDayOff {
+  id                        String      @id @default(uuid()) @db.Uuid
+  nutritionistStaffMemberId String      @map("nutritionist_staff_member_id") @db.Uuid
+  startsOn                  DateTime    @map("starts_on") @db.Date
+  endsOn                    DateTime    @map("ends_on") @db.Date
+  reason                    String
+  state                     String
+  requestedByAccountId      String      @map("requested_by_account_id") @db.Uuid
+  decidedByAccountId        String?     @map("decided_by_account_id") @db.Uuid
+  decidedAt                 DateTime?   @map("decided_at") @db.Timestamptz(3)
+  rejectionReason           String?     @map("rejection_reason")
+  endedAt                   DateTime?   @map("ended_at") @db.Timestamptz(3)
+  endedByAccountId          String?     @map("ended_by_account_id") @db.Uuid
+  createdAt                 DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                 DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  nutritionist              StaffMember @relation(fields: [nutritionistStaffMemberId], references: [id], onDelete: Restrict)
+  requestedByAccount        Account     @relation("DayOffRequestedBy", fields: [requestedByAccountId], references: [id], onDelete: Restrict)
+  decidedByAccount          Account?    @relation("DayOffDecidedBy", fields: [decidedByAccountId], references: [id], onDelete: Restrict)
+  endedByAccount            Account?    @relation("DayOffEndedBy", fields: [endedByAccountId], references: [id], onDelete: Restrict)
+
+  @@index([nutritionistStaffMemberId, startsOn, endsOn], map: "nutritionist_days_off_staff_range_idx")
+  @@index([state, createdAt, id], map: "nutritionist_days_off_state_idx")
+  @@index([requestedByAccountId])
+  @@index([decidedByAccountId])
+  @@index([endedByAccountId])
+  @@map("nutritionist_days_off")
+  @@schema("booking")
+}

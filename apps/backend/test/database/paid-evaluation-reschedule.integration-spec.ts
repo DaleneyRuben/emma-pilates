@@ -201,14 +201,16 @@ describe('a confirmed paid evaluation', () => {
     ).resolves.toBe(1);
   });
 
-  it('keeps a nutritionist cancellation payable and tells the client to pick another slot', async () => {
+  it('keeps a studio cancellation payable and tells the client to pick another slot', async () => {
     const booked = await bookAndConfirm(
       'lucia@example.com',
       '2026-10-05T15:15:00.000Z',
     );
-    const nutritionist = await world.principalOf('carla@example.com');
 
-    await commands().cancelEvaluationAsStaff(booked.id, nutritionist);
+    await commands().cancelEvaluationAsStaff(
+      booked.id,
+      await world.principalOf('paola.mendoza@example.com'),
+    );
 
     const row = await world.prisma.evaluation.findUniqueOrThrow({
       where: { id: booked.id },

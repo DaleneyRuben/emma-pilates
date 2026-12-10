@@ -6,7 +6,7 @@
  */
 
 /**
- * evaluation (owner, 2026-11-28): one Evaluation a Nutritionist held, at her pay per Evaluation
+ * evaluation (owner, 2026-11-28): one Evaluation a Nutritionist held, at her pay per Evaluation. Staff usability batch (2026-12-09): attendance_pending (Bs 0 until the Trainer saves Attendance), nobody_attended (the nobody-attended share), attendance_in_review (Bs 0 while the Administrator reviews it).
  */
 export type PayStatementLineDtoKind =
   (typeof PayStatementLineDtoKind)[keyof typeof PayStatementLineDtoKind];
@@ -19,4 +19,7 @@ export const PayStatementLineDtoKind = {
   new_client: "new_client",
   bonus: "bonus",
   evaluation: "evaluation",
+  attendance_pending: "attendance_pending",
+  nobody_attended: "nobody_attended",
+  attendance_in_review: "attendance_in_review",
 } as const;

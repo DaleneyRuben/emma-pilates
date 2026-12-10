@@ -31,4 +31,6 @@ export const contactAlertCopy: Record<ContactAlertReason, string> = {
   no_booking_7_days: '7 días sin reservar',
   fewer_than_2_classes_by_day_15: 'Menos de 2 clases a los 15 días',
   fewer_than_4_classes_in_first_30_days: 'Menos de 4 clases en su primer mes',
+  plan_ends_within_5_days: 'Su plan vence en 5 días o menos',
+  plan_expired_not_renewed: 'Plan vencido sin renovar',
 };

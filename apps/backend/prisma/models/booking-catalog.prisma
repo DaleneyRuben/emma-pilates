@@ -129,6 +129,8 @@ model Session {
   minimumBookingsCheckCompletedAt DateTime?              @map("empty_booking_check_completed_at") @db.Timestamptz(3)
   // Live Bookings when the Cancellation Window closed; Trainer pay counts them.
   bookingsAtWindowClose        Int?                      @map("bookings_at_window_close") @db.SmallInt
+  // The one «Falta tomar asistencia» push, 30 minutes after the end.
+  attendanceReminderSentAt        DateTime?                 @map("attendance_reminder_sent_at") @db.Timestamptz(3)
   createdAt                    DateTime                  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt                    DateTime                  @updatedAt @map("updated_at") @db.Timestamptz(3)
   sessionSchedule              SessionSchedule?          @relation(fields: [sessionScheduleId], references: [id], onDelete: Restrict)
@@ -138,6 +140,7 @@ model Session {
   cancelledByAccount           Account?                  @relation(fields: [cancelledByAccountId], references: [id], onDelete: Restrict)
   bookings                     Booking[]
   waitlistEntries              WaitlistEntry[]
+  attendanceReviews               AttendanceReview[]
 
   @@unique([sessionScheduleId, occurrenceStartsAt])
   @@index([branchId, startsAt, id])
