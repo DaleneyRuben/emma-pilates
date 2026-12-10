@@ -15,6 +15,7 @@ import {
   evaluationRescheduledNotice,
   evaluationRescheduleRequiredNotice,
 } from './evaluation-notifications';
+import { readCancellationWindowMinutes } from '../studio-settings/prisma-studio-settings';
 import { isEvaluationBookable } from './evaluation-rules';
 import { releaseSlot } from './evaluation-slot-release';
 
@@ -98,9 +99,10 @@ export const movePaidEvaluation = async (
       'Only a Paid Evaluation can be rescheduled',
     );
   }
+  const windowMinutes = await readCancellationWindowMinutes(transaction);
   if (
     found.slotReleasedAt === null &&
-    !isEvaluationBookable(found.slot.startsAt, input.now)
+    !isEvaluationBookable(found.slot.startsAt, input.now, windowMinutes)
   ) {
     throw new EvaluationRuleError(
       'evaluation_reschedule_closed',
@@ -130,7 +132,7 @@ export const movePaidEvaluation = async (
     next.id === found.evaluationSlotId ||
     next.state !== EvaluationSlotState.PUBLISHED ||
     next._count.evaluations > 0 ||
-    !isEvaluationBookable(next.startsAt, input.now)
+    !isEvaluationBookable(next.startsAt, input.now, windowMinutes)
   ) {
     throw new EvaluationRuleError(
       'evaluation_slot_unavailable',

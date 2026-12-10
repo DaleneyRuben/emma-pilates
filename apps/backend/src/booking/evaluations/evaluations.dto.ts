@@ -33,7 +33,7 @@ export class EvaluationSlotDto {
 
   @ApiProperty({
     description:
-      'Published, unbooked, more than 3 hours away, and covered by an active Subscription',
+      'Published, unbooked, outside the Studio Settings cancellation window, and covered by an active Subscription',
   })
   bookable!: boolean;
 
@@ -166,7 +166,8 @@ export class ClientEvaluationDto {
 
   @ApiProperty({
     format: 'date-time',
-    description: 'Start minus 3 hours; the Client cannot cancel after it',
+    description:
+      'Start minus the Studio Settings cancellation window; the Client cannot cancel after it',
   })
   cancellableUntil!: Date;
 
@@ -175,7 +176,7 @@ export class ClientEvaluationDto {
 
   @ApiProperty({
     description:
-      'A Paid Evaluation, confirmed or under review, can move to another slot until 3 hours before the original start',
+      'A Paid Evaluation, confirmed or under review, can move to another slot until the cancellation window before the original start',
   })
   reschedulable!: boolean;
 

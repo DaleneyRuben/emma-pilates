@@ -12,6 +12,7 @@ import type { NotificationRecorder } from '../../notifications/prisma-notificati
 import { PaymentRuleError } from '../payments/payment-errors';
 import { notifyPaymentSubmitted } from '../payments/payment-submitted-notice';
 import { EvaluationRuleError } from './evaluation-errors';
+import { readCancellationWindowMinutes } from '../studio-settings/prisma-studio-settings';
 import { isEvaluationBookable } from './evaluation-rules';
 
 type Transaction = Prisma.TransactionClient;
@@ -64,7 +65,11 @@ const replaceRejectedPayment = async (
     evaluation === null ||
     evaluation.state !== EvaluationState.BOOKED ||
     evaluation.slotReleasedAt !== null ||
-    !isEvaluationBookable(evaluation.slot.startsAt, input.now)
+    !isEvaluationBookable(
+      evaluation.slot.startsAt,
+      input.now,
+      await readCancellationWindowMinutes(transaction),
+    )
   ) {
     return null;
   }

@@ -71,6 +71,7 @@ import {
   type BlockDefinition,
 } from './evaluation-rules';
 import { materializationHorizon } from '../materialization-horizon';
+import { readCancellationWindowMinutes } from '../studio-settings/prisma-studio-settings';
 import {
   clientContactSelect,
   clientNamePhotoAndPhone,
@@ -999,6 +1000,7 @@ export const createPrismaEvaluationCommands = (
         ? query.to
         : horizon.through;
     const months = monthsBetween(from, through);
+    const windowMinutes = await readCancellationWindowMinutes(prisma);
     const used = await usedMonths(prisma, clientId, months);
     const usedKeys = new Set(used.map((row) => row.eligibilityMonth.getTime()));
     const offerFor = async (slotDate: Date) => {
@@ -1020,7 +1022,7 @@ export const createPrismaEvaluationCommands = (
               startsAt: {
                 gte: boliviaInstant(from, 0),
                 lt: boliviaInstant(addCivilDays(through, 1), 0),
-                gt: new Date(now.getTime() + 3 * hourMilliseconds),
+                gt: new Date(now.getTime() + windowMinutes * 60_000),
               },
               evaluations: { none: occupyingEvaluation },
               branch: { archivedAt: null },
@@ -1038,7 +1040,7 @@ export const createPrismaEvaluationCommands = (
       { included: boolean; priceCentavos: number }
     >();
     for (const slot of slots) {
-      if (!isEvaluationBookable(slot.startsAt, now)) continue;
+      if (!isEvaluationBookable(slot.startsAt, now, windowMinutes)) continue;
       const date = boliviaDate(slot.startsAt);
       const offer = offers.get(date.getTime()) ?? (await offerFor(date));
       offers.set(date.getTime(), offer);
@@ -1110,7 +1112,11 @@ export const createPrismaEvaluationCommands = (
       slot,
       slot.state === EvaluationSlotState.PUBLISHED &&
         slot._count.evaluations === 0 &&
-        isEvaluationBookable(slot.startsAt, now) &&
+        isEvaluationBookable(
+          slot.startsAt,
+          now,
+          await readCancellationWindowMinutes(prisma),
+        ) &&
         quote !== null,
       quote?.offer ?? {
         included: false,
@@ -1181,10 +1187,16 @@ export const createPrismaEvaluationCommands = (
               'The Evaluation slot is no longer available',
             );
           }
-          if (!isEvaluationBookable(slot.startsAt, now)) {
+          if (
+            !isEvaluationBookable(
+              slot.startsAt,
+              now,
+              await readCancellationWindowMinutes(transaction),
+            )
+          ) {
             throw rule(
               'evaluation_booking_closed',
-              'Evaluations close 3 hours before they start',
+              'Evaluations close at the cancellation window',
             );
           }
 
@@ -1263,6 +1275,7 @@ export const createPrismaEvaluationCommands = (
           select: evaluationSelect,
         }),
         now,
+        await readCancellationWindowMinutes(transaction),
       );
     });
   };
@@ -1308,7 +1321,11 @@ export const createPrismaEvaluationCommands = (
           if (
             slot.state !== EvaluationSlotState.PUBLISHED ||
             slot._count.evaluations > 0 ||
-            !isEvaluationBookable(slot.startsAt, now)
+            !isEvaluationBookable(
+              slot.startsAt,
+              now,
+              await readCancellationWindowMinutes(transaction),
+            )
           ) {
             throw rule(
               'evaluation_slot_unavailable',
@@ -1358,6 +1375,7 @@ export const createPrismaEvaluationCommands = (
           select: evaluationSelect,
         }),
         now,
+        await readCancellationWindowMinutes(transaction),
       );
     });
   };
@@ -1485,8 +1503,9 @@ export const createPrismaEvaluationCommands = (
       select: evaluationSelect,
     });
 
+    const windowMinutes = await readCancellationWindowMinutes(prisma);
     return pageOf(
-      rows.map((row) => toClientEvaluationView(row, now)),
+      rows.map((row) => toClientEvaluationView(row, now, windowMinutes)),
       limit,
       (item) => ({ startsAt: item.startsAt, id: item.id }),
     );
@@ -1547,10 +1566,16 @@ export const createPrismaEvaluationCommands = (
       const evaluation = await lockEvaluation(transaction, found);
       if (evaluation.state === EvaluationState.CANCELLED) return;
       if (isConfirmedPaidEvaluation(evaluation)) throw paidNotCancellable();
-      if (!isEvaluationBookable(evaluation.slot.startsAt, now)) {
+      if (
+        !isEvaluationBookable(
+          evaluation.slot.startsAt,
+          now,
+          await readCancellationWindowMinutes(transaction),
+        )
+      ) {
         throw rule(
           'evaluation_cancellation_window_closed',
-          'Evaluations can no longer be cancelled within 3 hours of the start',
+          'Evaluations can no longer be cancelled within the cancellation window',
         );
       }
 
@@ -1674,6 +1699,7 @@ export const createPrismaEvaluationCommands = (
             insideClientWindow: !isEvaluationBookable(
               evaluation.slot.startsAt,
               now,
+              await readCancellationWindowMinutes(transaction),
             ),
           },
         },
@@ -1861,6 +1887,7 @@ export const createPrismaEvaluationCommands = (
           select: evaluationSelect,
         }),
         now,
+        await readCancellationWindowMinutes(transaction),
       );
     });
   };
