@@ -21,6 +21,7 @@ import { tabletPageMargin, useIsTablet, useWideScreen } from "../ui/tablet-layou
 import { TextButton } from "../ui/text-button";
 import { Text } from "../ui/text";
 import { colors, radii, shadows, spacing } from "../ui/tokens";
+import { limitLogin } from "./request-limit-copy";
 
 const loginSchema = z.object({
   email: z.email("Escribe un correo electrónico válido."),
@@ -193,7 +194,7 @@ export function LoginScreen({
                 )}
                 {retryAfterSeconds > 0 ? (
                   <WaitNotice
-                    message="Demasiados intentos. Intenta de nuevo en un momento."
+                    message={limitLogin}
                     remainingSeconds={retryAfterSeconds}
                     surface="sheet"
                     waitLabel="Podrás intentarlo en"
