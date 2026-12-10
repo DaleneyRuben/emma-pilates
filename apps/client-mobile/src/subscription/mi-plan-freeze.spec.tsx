@@ -101,8 +101,8 @@ describe("Mi plan with a Freeze", () => {
         `Tu plan sigue igual y vence el ${dayMonth(termEndsOn)}. Puedes pedir otro congelamiento después.`,
       ),
     ).toBeOnTheScreen();
-    // The sheet adds its own «Volver» beside the top bar's «Volver a Inicio».
-    expect(screen.getAllByRole("button", { name: /^Volver/ })).toHaveLength(2);
+    // The sheet closes from its X; only the top bar says «Volver a Inicio».
+    expect(screen.getAllByRole("button", { name: /^Volver/ })).toHaveLength(1);
     const confirm = screen.getAllByRole("button", { name: "Retirar solicitud" });
     // Audit CF-06 (C12c2, decision 10): the confirming action is the Destructivo outline.
     expect(confirm[confirm.length - 1]).toHaveStyle({

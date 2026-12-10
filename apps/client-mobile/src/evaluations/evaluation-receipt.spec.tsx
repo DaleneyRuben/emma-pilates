@@ -198,7 +198,7 @@ describe("Paid Evaluation receipt", () => {
     // Audit CF-16 (C15c): the shared 40×4 rosa 300 grabber.
     expect(
       within(screen.getByTestId("evaluation-receipt-sheet")).getByTestId("sheet-grabber"),
-    ).toHaveStyle({ backgroundColor: "#DAB9AB", height: 4, width: 40 });
+    ).toHaveStyle({ backgroundColor: "#DAB9AB", height: 5, width: 36 });
     await fireEvent.press(
       within(screen.getByTestId("evaluation-receipt-sheet")).getByRole("button", {
         name: "Sube tu comprobante de transferencia",

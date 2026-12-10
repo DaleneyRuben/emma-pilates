@@ -100,7 +100,7 @@ describe("Rescheduling a paid Evaluation", () => {
 
     await fireEvent.press(
       within(screen.getByTestId("reschedule-evaluation-sheet")).getByRole("button", {
-        name: "Volver",
+        name: "Cerrar",
       }),
     );
     await waitFor(() => {

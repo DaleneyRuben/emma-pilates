@@ -107,17 +107,17 @@ describe("S28 Para contactar", () => {
       expect(screen.getByText("Por qué está aquí")).toBeOnTheScreen();
     });
     expect(screen.getByText("🇧🇴 +591 70011005 · empezó el vie 2 oct")).toBeOnTheScreen();
-    // Audit SA-16 (E-K02): the boards' 40×4 rosa 300 grabber.
+    // E-K02: the boards' 36×5 rosa 300 grabber.
     expect(within(screen.getByTestId("contact-sheet")).getByTestId("sheet-grabber")).toHaveStyle({
       backgroundColor: "#DAB9AB",
-      borderRadius: 2,
-      height: 4,
-      width: 40,
+      borderRadius: 3,
+      height: 5,
+      width: 36,
     });
     await fireEvent.press(screen.getByRole("button", { name: "Escribir por WhatsApp" }));
     expect(Linking.openURL).toHaveBeenCalledWith("https://wa.me/59170011005");
 
-    await fireEvent.press(screen.getByRole("button", { name: /^Volver/ }));
+    await fireEvent.press(screen.getByRole("button", { name: "Cerrar" }));
     await waitFor(() => {
       expect(screen.queryByText("Por qué está aquí")).toBeNull();
     });
@@ -216,7 +216,7 @@ describe("S28 Para contactar", () => {
     await fireEvent.press(screen.getByTestId("contact-row-client-valeria"));
     await fireEvent.press(await screen.findByRole("button", { name: "Marcar contactada" }));
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: /^Volver/ })).toBeDisabled();
+      expect(screen.getByRole("button", { name: "Cerrar" })).toBeDisabled();
     });
     expect(screen.getByRole("button", { name: "Escribir por WhatsApp" })).toBeDisabled();
 

@@ -10,7 +10,7 @@ const profile = {
   id: "client-1",
   name: "Lucía Fernández",
   email: "lucia@example.com",
-  phone: null,
+  phone: "+591 70011001",
   referralCode: "REF-LUCIA",
 };
 

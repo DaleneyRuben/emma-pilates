@@ -37,7 +37,7 @@ async function openViewer() {
         id: "client-1",
         name: "Lucía Fernández",
         email: "lucia@example.com",
-        phone: null,
+        phone: "+591 70011001",
         referralCode: "REF-LUCIA",
       }),
     "/api/v1/clients/current/subscription": () => jsonResponse({ status: "none" }),

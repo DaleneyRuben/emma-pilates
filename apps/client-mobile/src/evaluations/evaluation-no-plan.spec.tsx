@@ -113,7 +113,7 @@ describe("Evaluación nutricional without a Plan that covers one", () => {
     expect(
       sheet.getByText("Con el plan trimestral, la primera evaluación del trimestre es gratis."),
     ).toBeOnTheScreen();
-    await fireEvent.press(sheet.getByRole("button", { name: "Volver" }));
+    await fireEvent.press(sheet.getByRole("button", { name: "Cerrar" }));
     await waitFor(() => expect(screen.queryByTestId("evaluation-no-plan-sheet")).toBeNull());
     expect(booked).not.toHaveBeenCalled();
     expect(screen.queryByText("Confirma tu cita")).toBeNull();

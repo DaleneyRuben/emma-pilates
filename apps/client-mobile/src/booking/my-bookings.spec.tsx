@@ -246,7 +246,7 @@ describe("Client My Bookings", () => {
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "Sí, cancelar reserva" })).toBeBusy();
     });
-    expect(screen.getByRole("button", { name: "Volver" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Cerrar" })).toBeDisabled();
   });
 
   // FIX-089: leaving is destructive, so it asks first like a cancellation.

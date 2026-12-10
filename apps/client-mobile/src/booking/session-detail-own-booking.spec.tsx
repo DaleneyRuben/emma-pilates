@@ -118,7 +118,7 @@ describe("Client Session detail with her own Booking", () => {
         "Faltan menos de 2 h 30: si cancelas, esta clase se descuenta de tu plan. Tu lugar pasa a la lista de espera.",
       ),
     ).toBeOnTheScreen();
-    expect(sheet.getByRole("button", { name: "Volver" })).toBeOnTheScreen();
+    expect(sheet.getByRole("button", { name: "Cerrar" })).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Sí, cancelar reserva" })).toBeNull();
 
     await fireEvent.press(sheet.getByRole("button", { name: "Cancelar y descontar la clase" }));

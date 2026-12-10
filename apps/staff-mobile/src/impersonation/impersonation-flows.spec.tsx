@@ -148,7 +148,7 @@ describe("Administrator impersonation in the Staff app (FUT-001)", () => {
       height: 36,
     });
     expect(sheet.getByText("Lo que hagas queda registrado a tu nombre")).toBeOnTheScreen();
-    await fireEvent.press(sheet.getByRole("button", { name: "Cancelar" }));
+    await fireEvent.press(sheet.getByRole("button", { name: "Cerrar" }));
     expect(screen.queryByTestId("view-as-sheet")).toBeNull();
     expect(calls).toEqual([]);
 

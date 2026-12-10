@@ -184,7 +184,7 @@ describe("Staff Perfil", () => {
     // UX-002: the design's sheet, not a native alert.
     const sheet = within(screen.getByTestId("logout-sheet"));
     expect(sheet.getByText("¿Cerrar sesión?")).toBeOnTheScreen();
-    await fireEvent.press(sheet.getByRole("button", { name: "Cancelar" }));
+    await fireEvent.press(sheet.getByRole("button", { name: "Cerrar" }));
     expect(screen.queryByTestId("logout-sheet")).toBeNull();
     expect(runtime.sessionManager.logout).not.toHaveBeenCalled();
 

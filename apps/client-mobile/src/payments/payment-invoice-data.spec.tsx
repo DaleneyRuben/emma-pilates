@@ -222,12 +222,12 @@ describe("Client payment invoice row", () => {
     expect(stored).not.toHaveBeenCalled();
   });
 
-  it("closes the sheet with «Volver» and leaves the invoice off", async () => {
+  it("closes the sheet with its X and leaves the invoice off", async () => {
     const { screen } = await openPaymentWithReceipt();
 
     await fireEvent.press(invoiceSwitch(screen));
     const sheet = within(await screen.findByTestId("invoice-data-sheet"));
-    await fireEvent.press(sheet.getByRole("button", { name: "Volver" }));
+    await fireEvent.press(sheet.getByRole("button", { name: "Cerrar" }));
 
     await waitFor(() => expect(screen.queryByTestId("invoice-data-sheet")).toBeNull());
     expect(invoiceSwitch(screen)).toHaveProp("accessibilityState", { checked: false });

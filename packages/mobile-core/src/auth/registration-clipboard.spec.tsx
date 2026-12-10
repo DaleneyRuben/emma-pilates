@@ -76,7 +76,7 @@ describe("«Crea tu cuenta» and a code on the clipboard", () => {
   it("leaves the form as it was on «No, gracias»", async () => {
     const screen = await openRegistration(jest.fn().mockResolvedValue("LUCIA"));
 
-    await fireEvent.press(await screen.findByRole("button", { name: "No, gracias" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Cerrar" }));
 
     expect(screen.queryByLabelText("Código de referido")).toBeNull();
   });

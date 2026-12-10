@@ -239,8 +239,8 @@ describe("Assistant invitations (S05, S06)", () => {
     // Audit CD-17: the boards' 40×4 rosa 300 grabber, as on every sheet.
     expect(within(screen.getByTestId("invitation-menu")).getByTestId("sheet-grabber")).toHaveStyle({
       backgroundColor: "#DAB9AB",
-      height: 4,
-      width: 40,
+      height: 5,
+      width: 36,
     });
   });
 
