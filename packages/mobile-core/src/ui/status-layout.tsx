@@ -30,7 +30,9 @@ export function StatusLayout({
   children?: ReactNode;
   error?: string | null;
   icon: GlyphName;
-  note: string;
+  /** The line's card; left out when the title says it all (C01k3, C11c2). On a
+   * phone's `result` page the disc goes with it. */
+  note?: string;
   /**
    * Kit `resultado` (C01k): on a phone the title stands alone on the band and
    * the 56 pt rosa 100 disc opens the line's card; a tablet (01Tk) keeps a
@@ -71,10 +73,12 @@ export function StatusLayout({
       <ScrollView contentContainerStyle={styles.content} style={styles.scroll}>
         {/* 11T: the result in a centred 480 pt column. */}
         <TabletColumn gap={spacing.md} width={480}>
-          <View style={[styles.noteCard, inCard && styles.resultCard]} testID={`${testID}-card`}>
-            {inCard ? disc : null}
-            <Text variant="cuerpo">{note}</Text>
-          </View>
+          {note === undefined ? null : (
+            <View style={[styles.noteCard, inCard && styles.resultCard]} testID={`${testID}-card`}>
+              {inCard ? disc : null}
+              <Text variant="cuerpo">{note}</Text>
+            </View>
+          )}
           {children}
           {error === undefined || error === null ? null : <NoticeRow danger message={error} />}
           {/* Redesign C11 (rule 27): the next step ends the page. */}

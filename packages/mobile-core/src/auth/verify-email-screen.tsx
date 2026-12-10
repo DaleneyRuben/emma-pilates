@@ -23,9 +23,10 @@ const outcome = {
   },
   // After a failed try the server may have verified and lost its answer, so
   // a used link then reads as possibly already verified (review).
+  // C01k3 (round 2): the title alone.
   used: {
     icon: "mail",
-    line: "Si ya verificaste tu correo, puedes iniciar sesión.",
+    line: undefined,
     title: "Enlace ya utilizado",
   },
   loading: {

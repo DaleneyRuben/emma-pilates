@@ -65,7 +65,7 @@ function PaymentLayout({
   children: ReactNode;
   error?: string | null;
   icon: GlyphName;
-  note: string;
+  note?: string;
   primaryAction?: Action;
   textAction?: Action;
   title: string;
@@ -148,9 +148,8 @@ export function PaymentStatusView({
       <PaymentLayout
         error={error}
         icon="alert"
-        // Round 2 (C11c): the reason alone. C11c2 draws no line without one,
-        // but core StatusLayout still needs a note (package Z makes it optional).
-        note={reason === "" ? "Sube uno nuevo para activar tu plan." : reason}
+        // Round 2 (C11c): the reason alone; C11c2 draws no line without one.
+        note={reason === "" ? undefined : reason}
         primaryAction={
           onPrimary === undefined
             ? undefined
