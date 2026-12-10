@@ -1,6 +1,6 @@
 # Staff app on tablet
 
-The redesign (option 3) draws this folder for the first time, and it now has a board for every screen and every state of the staff app on a tablet (141 boards, follow-up 335 added 67). All are indexed in `canvas.json`.
+The redesign (option 3) draws this folder for the first time, and it now has a board for every screen and every state of the staff app on a tablet (148 boards, follow-up 335 added 67 and follow-up 336 added 7). All are indexed in `canvas.json`.
 
 - Follow-up 296 exported the sign-in and three reference boards: the trainer's agenda (`E-I01T`), the administrator's day (`E-D01T`) and pending payments with the review beside them (`E-D02aT`).
 - Follow-up 304 added the reference board of each role's home and each big flow (13 boards).
