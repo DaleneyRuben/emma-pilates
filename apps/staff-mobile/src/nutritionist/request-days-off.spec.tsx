@@ -171,6 +171,29 @@ describe("Nutritionist days off", () => {
     );
   });
 
+  // Tester BUG3: the overlap belongs to the days she chose; other days clear it.
+  it.each(["Desde", "Hasta"])("clears the overlap once she changes «%s»", async (box) => {
+    const day = inDays(2);
+    const other = inDays(3);
+    const fetcher = routeFetcher(
+      listRoutes([], {
+        [`POST ${daysOffPath}`]: () => jsonResponse({ code: "day_off_overlaps", status: 409 }, 409),
+      }),
+    );
+    const screen = await openAvailability(fetcher);
+    await openRequest(screen);
+    await fillRequest(screen, day, day, "Viaje");
+    await fireEvent.press(screen.getByRole("button", { name: "Pedir días libres" }));
+    await waitFor(() =>
+      expect(screen.getByText("Ya pediste días libres en esas fechas.")).toBeOnTheScreen(),
+    );
+
+    await fireEvent.press(screen.getByRole("button", { name: `${box}: ${formatListDate(day)}` }));
+    await pickCalendarDay(screen, other);
+
+    expect(screen.queryByText("Ya pediste días libres en esas fechas.")).toBeNull();
+  });
+
   it("offers «Pedir días libres» under the empty state (E-N06)", async () => {
     const screen = await openAvailability(
       routeFetcher(routes({ [daysOffPath]: () => jsonResponse(daysOffList([])) })),
