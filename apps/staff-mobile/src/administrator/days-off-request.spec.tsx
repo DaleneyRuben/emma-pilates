@@ -11,6 +11,7 @@ jest.setTimeout(30_000);
 
 type Route = (init?: RequestInit) => Response;
 type Role = "administrator" | "coordinator";
+const noticeId = "11111111-1111-4111-8111-111111111111";
 
 const approvePath = `POST ${daysOffPath}/${request.dayOffId}/approve`;
 const rejectPath = `POST ${daysOffPath}/${request.dayOffId}/reject`;
@@ -20,13 +21,15 @@ async function openRequest(role: Role = "administrator", extra: Record<string, R
   const device = createMemoryPushPlatform();
   const fetcher = routeFetcher({
     "/api/v1/staff-members/current": () =>
-      jsonResponse(staffMember(role, role === "administrator" ? "Paola Mendoza" : "Carolina Rivas")),
+      jsonResponse(
+        staffMember(role, role === "administrator" ? "Paola Mendoza" : "Carolina Rivas"),
+      ),
     "/api/v1/notifications/unread-count": () => jsonResponse({ unread: 1 }),
     "/api/v1/notifications": () => jsonResponse({ items: [], hasMore: false, nextCursor: null }),
     "/api/v1/administrator/payments/pending": () => jsonResponse([]),
     "/api/v1/administrator/contact-alerts": () => jsonResponse({ items: [], totalItems: 0 }),
     "PUT /api/v1/notifications/devices/current": () => new Response(null, { status: 204 }),
-    "POST /api/v1/notifications/notice-1/read": () => new Response(null, { status: 204 }),
+    [`POST /api/v1/notifications/${noticeId}/read`]: () => new Response(null, { status: 204 }),
     ...daysOffRoutes(extra),
   });
   const screen = await render(
@@ -42,7 +45,7 @@ async function openRequest(role: Role = "administrator", extra: Record<string, R
   });
   await act(async () =>
     device.tap({
-      notificationId: "notice-1",
+      notificationId: noticeId,
       type: "day_off_requested",
       destinationType: "day_off",
       destinationId: request.dayOffId,
@@ -67,11 +70,11 @@ describe("Días libres (E-D44/D44a)", () => {
     const hero = within(screen.getByTestId("days-off-hero"));
     expect(hero.getByText("Gabriela Rojas")).toBeOnTheScreen();
     expect(hero.getByText("GR")).toBeOnTheScreen();
-    expect(
-      hero.getByText("Pide días libres del lun 14 al mié 16 dic (3 días)"),
-    ).toBeOnTheScreen();
+    expect(hero.getByText("Pide días libres del lun 14 al mié 16 dic (3 días)")).toBeOnTheScreen();
     // OQ-23 (a): a paid evaluation is released, never cancelled.
-    expect(screen.getByLabelText("Si apruebas: avisamos a cada clienta para que elija otro horario")).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText("Si apruebas: avisamos a cada clienta para que elija otro horario"),
+    ).toBeOnTheScreen();
     expect(screen.getByLabelText("Motivo: Congreso de nutrición")).toBeOnTheScreen();
     expect(screen.queryByText(/se cancelan/)).toBeNull();
 
@@ -101,9 +104,7 @@ describe("Días libres (E-D44/D44a)", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Aprobar" }));
 
     await waitFor(() => expect(approve).toHaveBeenCalledTimes(1));
-    expect(
-      await screen.findByText("Aprobaste los días libres de Gabriela."),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText("Aprobaste los días libres de Gabriela.")).toBeOnTheScreen();
   });
 
   it("says in red when the request was already decided", async () => {
@@ -117,7 +118,7 @@ describe("Días libres (E-D44/D44a)", () => {
   });
 
   it("rejects with a reason for her (E-D44a)", async () => {
-    const reject = jest.fn((_init?: RequestInit) => new Response(null, { status: 204 }));
+    const reject = jest.fn<Response, [RequestInit?]>(() => new Response(null, { status: 204 }));
     const { screen } = await openRequest("administrator", { [rejectPath]: reject });
 
     await fireEvent.press(screen.getByRole("button", { name: "Rechazar" }));

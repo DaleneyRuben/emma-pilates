@@ -95,15 +95,13 @@ describe("Asistencia por revisar (E-D41/D41a)", () => {
     expect(screen.getByText("Recepción no registró ninguna llegada.")).toBeOnTheScreen();
     expect(screen.getByText("¿Asistió alguien a esta clase?")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Sí, asistió alguien" })).toBeOnTheScreen();
-    expect(
-      screen.getByText("Se le paga la clase completa, según las reservas."),
-    ).toBeOnTheScreen();
+    expect(screen.getByText("Se le paga la clase completa, según las reservas.")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "No asistió nadie" })).toBeOnTheScreen();
     expect(screen.getByText("Se le paga la mitad (50 %).")).toBeOnTheScreen();
   });
 
   it("answers «Sí, asistió alguien» and goes back to the list", async () => {
-    const answer = jest.fn((_init?: RequestInit) => new Response(null, { status: 204 }));
+    const answer = jest.fn<Response, [RequestInit?]>(() => new Response(null, { status: 204 }));
     const { screen } = await openReview({
       "PUT /api/v1/administrator/attendance-reviews/review-mat/answer": answer,
     });
@@ -118,7 +116,7 @@ describe("Asistencia por revisar (E-D41/D41a)", () => {
   });
 
   it("answers «No asistió nadie»", async () => {
-    const answer = jest.fn((_init?: RequestInit) => new Response(null, { status: 204 }));
+    const answer = jest.fn<Response, [RequestInit?]>(() => new Response(null, { status: 204 }));
     const { screen } = await openReview({
       "PUT /api/v1/administrator/attendance-reviews/review-mat/answer": answer,
     });

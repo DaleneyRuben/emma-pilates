@@ -64,13 +64,21 @@ export const reviewSession = {
 
 export const reviewRoster = sessionRoster(
   [
-    rosterBooking({ bookingId: "b-isabel", clientName: "Isabel Arce", attendanceOutcome: "attended" }),
+    rosterBooking({
+      bookingId: "b-isabel",
+      clientName: "Isabel Arce",
+      attendanceOutcome: "attended",
+    }),
     rosterBooking({
       bookingId: "b-valeria",
       clientName: "Valeria Quiroga",
       attendanceOutcome: "attended",
     }),
-    rosterBooking({ bookingId: "b-lucia", clientName: "Lucía Fernández", attendanceOutcome: "no_show" }),
+    rosterBooking({
+      bookingId: "b-lucia",
+      clientName: "Lucía Fernández",
+      attendanceOutcome: "no_show",
+    }),
   ],
   { sessionId: reviewSessionId },
 );
@@ -87,7 +95,7 @@ export function reviewRoutes(overrides: Record<string, Route> = {}): Record<stri
 
 /** E-D44: Gabriela asks for lun 14 to mié 16 dic. */
 export const request = dayOff({
-  dayOffId: "day-off-gabriela",
+  dayOffId: "33333333-3333-4333-8333-333333333333",
   nutritionistStaffMemberId: "staff-gabriela",
   nutritionistName: "Gabriela Rojas",
   startsOn: "2026-12-14",

@@ -46,7 +46,9 @@ describe("Venta con error (E-D43)", () => {
   it("shows who sold it, the sale and what she wrote, with no action", async () => {
     const screen = await openMistake();
 
-    expect(screen.getByRole("button", { name: /Notificaciones/ })).toBeOnTheScreen();
+    // D43 draws «‹ Notificaciones»; the notice opens it over Inicio (P0C's
+    // destination in the PaymentsTab stack), so the way back names Inicio.
+    expect(screen.getByRole("button", { name: /Inicio/ })).toBeOnTheScreen();
     const hero = within(screen.getByTestId("sale-mistake-hero"));
     expect(hero.getByText("Paola Pérez")).toBeOnTheScreen();
     expect(hero.getByText("Avisó el vie 27 nov · 11:05")).toBeOnTheScreen();
