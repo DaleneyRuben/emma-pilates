@@ -216,24 +216,59 @@ describe("own referral code (BKM-017)", () => {
     expect(onChanged).not.toHaveBeenCalled();
   });
 
-  // E-F14e, E-F14f: the rule under the field goes when the error already says it.
-  it.each([["DA", "Usa de 3 a 20 letras, números o guiones"]])(
-    "drops the hint under a code the error explains (%s)",
-    async (typed, line) => {
+  // E-F14e, E-F14f: on staff the rule under the field goes when the error says
+  // it; C16c4 (client) keeps the half the error does not say.
+  it.each([
+    ["amigas", "Puedes cambiarlo una vez cada 30 días."],
+    ["clientas", null],
+  ] as const)(
+    "keeps the other half of the rule under a malformed code (%s)",
+    async (invitees, kept) => {
       const fetcher = fetcherFor({
         "GET /api/v1/referral-codes/current": () =>
           json({ referralCode: "LUCIA", editableFrom: null }),
         "GET /api/v1/referral-codes/availability": availability,
       });
-      const screen = await render(<EditReferralCode fetcher={fetcher} onChanged={jest.fn()} />, {
-        wrapper,
-      });
+      const screen = await render(
+        <EditReferralCode fetcher={fetcher} invitees={invitees} onChanged={jest.fn()} />,
+        { wrapper },
+      );
 
       await fireEvent.press(await screen.findByRole("button", { name: "Editar código" }));
-      await fireEvent.changeText(screen.getByLabelText("Tu nuevo código"), typed);
+      await fireEvent.changeText(screen.getByLabelText("Tu nuevo código"), "DA");
 
-      expect(await screen.findByText(line, {}, { timeout: 2000 })).toBeOnTheScreen();
-      expect(screen.queryByText(/Puedes cambiarlo una vez cada 30 días\./)).toBeNull();
+      expect(
+        await screen.findByText("Usa de 3 a 20 letras, números o guiones", {}, { timeout: 2000 }),
+      ).toBeOnTheScreen();
+      expect(screen.queryByText(/Usa de 3 a 20 letras, números o guiones\. Puedes/)).toBeNull();
+      if (kept === null) {
+        expect(screen.queryByText(/cada 30 días\./)).toBeNull();
+      } else {
+        expect(screen.getByText(kept)).toBeOnTheScreen();
+      }
     },
   );
+
+  // C16c5: the client's «too soon» keeps the format half of the rule.
+  it("keeps the format half under the client's too soon answer", async () => {
+    const fetcher = fetcherFor({
+      "GET /api/v1/referral-codes/current": () =>
+        json({ referralCode: "LUCIA", editableFrom: null }),
+      "GET /api/v1/referral-codes/availability": availability,
+      "PUT /api/v1/referral-codes/current": () =>
+        json({ code: "referral_code_change_too_soon", status: 409 }, 409),
+    });
+    const screen = await render(<EditReferralCode fetcher={fetcher} onChanged={jest.fn()} />, {
+      wrapper,
+    });
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Editar código" }));
+    await fireEvent.changeText(screen.getByLabelText("Tu nuevo código"), "LUPI");
+    expect(await screen.findByText("Disponible", {}, { timeout: 2000 })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Guardar código" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Cambiar código" }));
+
+    expect(await screen.findByText("Solo puedes cambiarlo una vez cada 30 días")).toBeOnTheScreen();
+    expect(screen.getByText("Usa de 3 a 20 letras, números o guiones.")).toBeOnTheScreen();
+  });
 });
