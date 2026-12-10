@@ -2041,6 +2041,17 @@ The next batch after AFT-011 and AFT-012 ship, in its own pull request. The owne
 | AFT-029 | P1       | Backend/staff app | Nutritionist: each Evaluation marked «Asistió» is payable at once, with no monthly wait; «Faltó» and unmarked Evaluations are never paid                                                                            | blocked |
 | AFT-030 | P1       | Staff app         | Mis pagos and the Administrator's Pagar sueldo show the new periods; salary reminders follow each person's period instead of only the 1st of the month                                                              | blocked |
 
+### H. Release and follow-ups of the staff usability batch (2026-12-10)
+
+| ID      | Priority | Surface    | Work item                                                                                                                                                                                                                              | Status  |
+| ------- | -------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| AFT-031 | P0       | Production | Release the merged staff usability backend (#445, merged 2026-12-10, not deployed yet): resume staging api and worker, run Release Staging, then Release Production the same day as the staff and client OTA, then pause staging again | blocked |
+| AFT-032 | P1       | Store      | Update the Play and App Store screenshots of both apps with the redesigned screens                                                                                                                                                     | blocked |
+| AFT-033 | P1       | Design     | Owner decides whether the admin-web redesign (AFT-006) follows the new mobile rules: no loose lines outside cards, sheets without «Volver», errors in the «Cerrar sesión» red, «Asistió / Faltó»                                       | ready   |
+| AFT-034 | P2       | Backend    | Once no 1.5.0 build is left, stop sending the expected cash amount to a blind count (today it is hidden on screen only)                                                                                                                | blocked |
+| AFT-035 | P3       | Backend    | Toggling «Llegó» and «Deshacer» after Attendance is saved opens a new review each time, so every Administrator gets a new notice per toggle                                                                                            | ready   |
+| AFT-036 | P3       | Testing    | The full integration suite needs a bigger Node heap, and `staff-email-budget` sometimes times out under load                                                                                                                           | ready   |
+
 ## Deferred
 
 Nothing is deferred today. FUT-001, the only row this table ever held, moved to the mobile-first queue on 2026-10-22 when the user chose to build it.
