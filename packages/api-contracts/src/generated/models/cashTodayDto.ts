@@ -10,11 +10,17 @@ export interface CashTodayDto {
   branchId: string;
   /** Today in Bolivia */
   businessDate: string;
-  /** Cash Payments at the Branch today, so far: confirmed, and voided ones too, since a void returns no money */
-  expectedCentavos: number;
+  /**
+   * Cash Payments at the Branch today, so far: confirmed, and voided ones too, since a void returns no money. null for an Assistant until the day is closed: she counts blind
+   * @nullable
+   */
+  expectedCentavos: number | null;
   cashPaymentCount: number;
-  /** The voided cash sales inside expectedCentavos, shown on their own line («Ventas anuladas (efectivo en caja)») */
-  voidedCashCentavos?: number;
+  /**
+   * The voided cash sales inside expectedCentavos, shown on their own line («Ventas anuladas (efectivo en caja)»). null when expectedCentavos is
+   * @nullable
+   */
+  voidedCashCentavos?: number | null;
   /** @nullable */
   close: CashCloseDto | null;
 }

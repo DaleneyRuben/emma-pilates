@@ -19,5 +19,10 @@ export interface ContactAlertItemDto {
   phone: string | null;
   /** Start Date of the first real Plan, Bolivia civil date */
   startedOn: string;
+  /**
+   * End Date of her latest real Plan, for «Su plan vence…» (staff usability 4.1). Older builds ignore it.
+   * @nullable
+   */
+  planEndsOn: string | null;
   reasons: ContactAlertItemDtoReasonsItem[];
 }
