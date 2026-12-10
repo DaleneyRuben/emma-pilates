@@ -37,4 +37,30 @@ describe("CardActionRow", () => {
   it("gives the card a bottom padding of 4", () => {
     expect(cardWithActionRow).toEqual({ paddingBottom: 4 });
   });
+
+  // E-R07: «Cambiar de clase» and «Cancelar» side by side on the right.
+  it("puts a second action before the first, both right-aligned", async () => {
+    const onChange = jest.fn();
+    const onCancel = jest.fn();
+    const screen = await render(
+      <CardActionRow
+        label="Cancelar"
+        onPress={onCancel}
+        secondary={{ label: "Cambiar de clase", onPress: onChange, testID: "change" }}
+        testID="cancel"
+      />,
+    );
+
+    const cancel = screen.getByTestId("cancel");
+    const change = screen.getByTestId("change");
+    expect(change.parent).toBe(cancel.parent);
+    expect(cancel.parent?.children.indexOf(change)).toBeLessThan(
+      cancel.parent!.children.indexOf(cancel),
+    );
+    expect(change).toHaveStyle({ minHeight: 44, paddingHorizontal: 12 });
+    await fireEvent.press(change);
+    await fireEvent.press(cancel);
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onCancel).toHaveBeenCalledTimes(1);
+  });
 });
