@@ -1,7 +1,6 @@
-import { colors, PrimaryButton, radii, spacing, Text, TextButton } from "@pilates/mobile-core";
+import { colors, FormSheet, PrimaryButton, spacing, Text } from "@pilates/mobile-core";
 import { useEffect, useRef, useState } from "react";
 import {
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -18,7 +17,6 @@ import {
   minuteTarget,
   openingMinute,
   quarterMinutes,
-  startLine,
   wheelBounds,
   wheelHours,
   type TimeField,
@@ -76,6 +74,8 @@ function WheelColumn({
         contentContainerStyle={styles.columnContent}
         contentOffset={{ x: 0, y: index * row }}
         decelerationRate="fast"
+        // Android: the column scrolls inside the sheet's own scroll.
+        nestedScrollEnabled
         onMomentumScrollEnd={settle}
         // iOS sends no momentum end when the finger lifts without speed.
         onScrollEndDrag={(event) => {
@@ -153,49 +153,41 @@ export function TimeWheelSheet({
       value: minute,
     };
   });
-  const note = field === "end" && start !== null ? lengthLine(draft - minutesOf(start)) : startLine;
+  // E-N09a: a start has no line under it; an end says its length and turnos (N09, N09b).
+  const note = field === "end" && start !== null ? lengthLine(draft - minutesOf(start)) : null;
 
+  // Design principles §2: the sheet pattern, closed by its X, the scrim, a
+  // swipe on the grabber or Android back; «Listo» is its one action.
   return (
-    <Modal animationType="slide" onRequestClose={onClose} transparent visible={picking !== null}>
-      <View style={styles.backdrop}>
-        <Pressable accessibilityLabel="Cerrar" onPress={onClose} style={styles.dismiss} />
-        <View style={styles.sheet} testID="time-wheel-sheet">
-          <View style={styles.grab} />
-          <View style={styles.readout}>
-            {/* Board N09: the field's name in `cuerpo` over the time. */}
-            <Text variant="cuerpo">{field === "start" ? "Hora de inicio" : "Hora de fin"}</Text>
-            <Text accessibilityLiveRegion="polite" variant="cifra-grande">
-              {displayTime(localTimeOf(draft))}
-            </Text>
-            <Text variant="secundario">{note}</Text>
-          </View>
-          <View style={styles.wheel}>
-            <WheelColumn
-              onSelect={(hour) => choose(hourTarget(hour, draft, bounds))}
-              options={hours}
-              selected={Math.floor(draft / 60)}
-              testID="time-wheel-hours"
-            />
-            <WheelColumn
-              onSelect={(minute) => choose(minuteTarget(minute, draft, bounds))}
-              options={minutes}
-              selected={draft % 60}
-              testID="time-wheel-minutes"
-            />
-          </View>
-          <View style={styles.actions}>
-            <PrimaryButton label="Listo" onPress={() => onPick(localTimeOf(draft))} />
-            <TextButton label="Volver" onPress={onClose} />
-          </View>
-        </View>
+    <FormSheet onClose={onClose} testID="time-wheel-sheet" visible={picking !== null}>
+      <View style={styles.readout}>
+        {/* Board N09: the field's name in `cuerpo` over the time. */}
+        <Text variant="cuerpo">{field === "start" ? "Hora de inicio" : "Hora de fin"}</Text>
+        <Text accessibilityLiveRegion="polite" variant="cifra-grande">
+          {displayTime(localTimeOf(draft))}
+        </Text>
+        {note === null ? null : <Text variant="secundario">{note}</Text>}
       </View>
-    </Modal>
+      <View style={styles.wheel}>
+        <WheelColumn
+          onSelect={(hour) => choose(hourTarget(hour, draft, bounds))}
+          options={hours}
+          selected={Math.floor(draft / 60)}
+          testID="time-wheel-hours"
+        />
+        <WheelColumn
+          onSelect={(minute) => choose(minuteTarget(minute, draft, bounds))}
+          options={minutes}
+          selected={draft % 60}
+          testID="time-wheel-minutes"
+        />
+      </View>
+      <PrimaryButton label="Listo" onPress={() => onPick(localTimeOf(draft))} />
+    </FormSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  actions: { gap: spacing.xs },
-  backdrop: { backgroundColor: colors.scrim, flex: 1, justifyContent: "flex-end" },
   // Board N09: the chosen row's band, 50 with its 200 rule.
   band: {
     backgroundColor: colors.surfaceSubtle,
@@ -210,24 +202,7 @@ const styles = StyleSheet.create({
   },
   column: { flex: 1, height: row * 5 },
   columnContent: { paddingVertical: row * 2 },
-  dismiss: { flex: 1 },
-  grab: {
-    alignSelf: "center",
-    backgroundColor: colors.band,
-    borderRadius: 3,
-    height: 5,
-    width: 40,
-  },
   readout: { alignItems: "center", gap: spacing.xs },
   row: { alignItems: "center", height: row, justifyContent: "center" },
-  sheet: {
-    backgroundColor: colors.white,
-    borderTopLeftRadius: radii.band,
-    borderTopRightRadius: radii.band,
-    gap: spacing.lg,
-    paddingBottom: spacing.xxl,
-    paddingHorizontal: spacing.xlSm,
-    paddingTop: spacing.smLg,
-  },
   wheel: { flexDirection: "row", gap: spacing.sm },
 });
