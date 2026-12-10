@@ -23,9 +23,7 @@ describe("freezeWindow", () => {
   it("explains a past day, a day after the end and a 16th day", () => {
     const window = freezeWindow(term);
 
-    expect(window.whyOff("2026-11-07", null)).toBe(
-      "Ese día ya pasó. El congelamiento empieza hoy o después.",
-    );
+    expect(window.whyOff("2026-11-07", null)).toBe("Ese día ya pasó.");
     expect(window.whyOff("2027-01-31", null)).toBe(
       "Tu plan vence el sáb 30 ene: el congelamiento tiene que terminar ese día o antes.",
     );
@@ -51,7 +49,7 @@ describe("freezeWindow", () => {
 
     expect(window.available).toBe(false);
     expect(window.unavailableReason).toBe(
-      "Tu plan siguiente empieza el dom 31 ene, al día siguiente de que vence este: ya no se puede congelar.",
+      "Tu plan siguiente empieza el dom 31 ene: ya no se puede congelar.",
     );
   });
 });
@@ -84,16 +82,14 @@ describe("freezeRefusal", () => {
         "2026-11-16",
         "2026-11-22",
       ),
-    ).toBe(
-      "Tu plan siguiente empieza el dom 31 ene, al día siguiente de que vence este: ya no se puede congelar.",
-    );
+    ).toBe("Tu plan siguiente empieza el dom 31 ene: ya no se puede congelar.");
     expect(
       freezeRefusal(
         { ...term, today: "2026-11-17", freezeState: null },
         "2026-11-16",
         "2026-11-22",
       ),
-    ).toBe("Ese día ya pasó. El congelamiento empieza hoy o después.");
+    ).toBe("Ese día ya pasó.");
     expect(freezeRefusal({ ...term, freezeState: null }, "2026-11-16", "2026-11-22")).toBeNull();
   });
 });

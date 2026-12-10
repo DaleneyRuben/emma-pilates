@@ -153,12 +153,14 @@ describe("Mi plan, option A", () => {
     expect(
       within(row).getByText(`Congelado d${freezeRange(start, end).slice(1)}`),
     ).toBeOnTheScreen();
-    expect(within(row).getByText("Aprobado · esos días no puedes reservar")).toBeOnTheScreen();
-    expect(screen.queryByText(/^Esos días no puedes reservar\./)).toBeNull();
+    // Round 2 C12d: the tag alone, without its «· …» tail.
+    expect(within(row).getByText("Aprobado")).toBeOnTheScreen();
+    expect(screen.queryByText("Tus reservas de esos días volvieron a tu plan.")).toBeNull();
 
     await fireEvent.press(row);
 
-    expect(screen.getByText(/^Esos días no puedes reservar\./)).toBeOnTheScreen();
+    expect(screen.getByText("Tus reservas de esos días volvieron a tu plan.")).toBeOnTheScreen();
+    expect(screen.queryByText(/^Esos días no puedes reservar/)).toBeNull();
   });
 
   it("keeps freezing as a row without a tinted disc", async () => {
