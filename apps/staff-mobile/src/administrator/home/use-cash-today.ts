@@ -66,7 +66,7 @@ const branchCount = (count: number) => (count === 1 ? "1 sucursal" : `${count} s
 export function cashTile(
   cash: CashToday | undefined,
   tablet: boolean,
-): { figure: string; pill: string; sub?: string } {
+): { figure: string; pill: string; pillTone?: "destructivo"; sub?: string } {
   if (cash === undefined) return { figure: formatMoney(0), pill: "Sin cerrar" };
   if (cash.open) {
     return { figure: formatMoney(cash.expectedCentavos), pill: "Sin cerrar", sub: "Esperado" };
@@ -83,7 +83,13 @@ export function cashTile(
         ? `Sobran ${formatMoney(net)}`
         : // Branches whose differences cancel out still differ.
           "Con diferencia";
+  // E-D01f: a difference is a solid Destructivo tag.
   return tablet
-    ? { figure, pill, sub: `${branchCount(cash.differingCount)} con diferencia` }
-    : { figure, pill };
+    ? {
+        figure,
+        pill,
+        pillTone: "destructivo",
+        sub: `${branchCount(cash.differingCount)} con diferencia`,
+      }
+    : { figure, pill, pillTone: "destructivo" };
 }

@@ -4,6 +4,7 @@ import {
   Glyph,
   type GlyphName,
   spacing,
+  type StatePillTone,
   surfaces,
   Text,
 } from "@pilates/mobile-core";
@@ -23,6 +24,7 @@ export function HomeTile({
   label,
   onPress,
   pill,
+  pillTone,
   sub,
   testID,
 }: {
@@ -32,6 +34,8 @@ export function HomeTile({
   onPress: () => void;
   /** The tag on top, such as «2 por pagar», «Sin cerrar» or «Al día». */
   pill?: string;
+  /** The tag's tone; E-D01f's cash difference is solid Destructivo. */
+  pillTone?: StatePillTone;
   /** A quiet line under the label, such as «Esperado». */
   sub?: string;
   testID?: string;
@@ -49,7 +53,10 @@ export function HomeTile({
           <Glyph color={colors.text} name={icon} size={18} strokeWidth={1.7} />
         </View>
         {pill === undefined ? null : (
-          <ExceptionPill testID={testID === undefined ? undefined : `${testID}-pill`}>
+          <ExceptionPill
+            testID={testID === undefined ? undefined : `${testID}-pill`}
+            tone={pillTone}
+          >
             {pill}
           </ExceptionPill>
         )}
