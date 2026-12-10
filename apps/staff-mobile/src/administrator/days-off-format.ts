@@ -1,20 +1,29 @@
-import type { DayOffDto, ListAdminEvaluationsParams } from "@pilates/api-contracts";
+import {
+  type DayOffDto,
+  formatListDate,
+  type ListAdminEvaluationsParams,
+} from "@pilates/api-contracts";
 import { addCivilDays } from "@pilates/mobile-core";
 
 import { freezeDays, freezeRange } from "./freeze-format";
 
+export const daysOffCount = (dayOff: DayOffDto) => freezeDays(dayOff.startsOn, dayOff.endsOn);
+
+/** «del lun 14 al mié 16 dic», or «el lun 14 dic» for a single day. */
+const daysOffSpan = ({ endsOn, startsOn }: DayOffDto) =>
+  startsOn === endsOn ? `el ${formatListDate(startsOn)}` : `del ${freezeRange(startsOn, endsOn)}`;
+
 /** E-D44: «Pide días libres del lun 14 al mié 16 dic (3 días)»; «Pidió …» once decided. */
 export function daysOffRequestLine(dayOff: DayOffDto): string {
   const verb = dayOff.state === "pending" ? "Pide" : "Pidió";
-  const { endsOn, startsOn } = dayOff;
-  return `${verb} días libres del ${freezeRange(startsOn, endsOn)} (${freezeDays(startsOn, endsOn)})`;
+  return `${verb} días libres ${daysOffSpan(dayOff)} (${daysOffCount(dayOff)})`;
 }
 
-/** E-D44a: «Del lun 14 al mié 16 dic» beside «3 días». */
-export const daysOffRange = (dayOff: DayOffDto) =>
-  `Del ${freezeRange(dayOff.startsOn, dayOff.endsOn)}`;
-
-export const daysOffCount = (dayOff: DayOffDto) => freezeDays(dayOff.startsOn, dayOff.endsOn);
+/** E-D44a: «Del lun 14 al mié 16 dic» beside «3 días»; «El lun 14 dic» for one. */
+export const daysOffRange = (dayOff: DayOffDto) => {
+  const span = daysOffSpan(dayOff);
+  return span.charAt(0).toUpperCase() + span.slice(1);
+};
 
 /** La Paz midnight (UTC−4, no daylight saving) of a civil date, as an instant. */
 const laPazMidnight = (civilDate: string) => `${civilDate}T04:00:00.000Z`;
