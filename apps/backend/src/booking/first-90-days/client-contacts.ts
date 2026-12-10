@@ -1,3 +1,4 @@
+import { retrySerializable } from '../../database/retry-serializable';
 import { randomUUID } from 'node:crypto';
 import type { PrismaClient } from '../../generated/prisma/client';
 import { AuditActorKind, AuditOutcome } from '../../generated/prisma/enums';
@@ -77,65 +78,76 @@ export const createPrismaClientContacts = (
     const actor = requireOperations(principal);
     const contact = parseContact(input);
     const instant = now();
-    return prisma.$transaction(async (transaction) => {
-      const client = await transaction.client.findFirst({
-        where: { id: clientId, deletedAt: null },
-        select: { id: true },
-      });
-      if (client === null) throw new AdministrationError('client_not_found');
-      const open = await transaction.contactAlert.findMany({
-        where: { clientId, contactedAt: null, deletedAt: null },
-        orderBy: [{ openedAt: 'asc' }, { id: 'asc' }],
-        select: { id: true, reason: true },
-      });
-      if (
-        contact.contactAlertId !== null &&
-        !open.some((alert) => alert.id === contact.contactAlertId)
-      ) {
-        throw new AdministrationError('contact_alert_not_found');
-      }
-      await transaction.contactAlert.updateMany({
-        where: { id: { in: open.map((alert) => alert.id) } },
-        data: { contactedAt: instant, contactedByAccountId: actor.accountId },
-      });
-      const row = await transaction.clientContact.create({
-        data: {
-          clientId,
-          contactAlertId: contact.contactAlertId ?? open[0]?.id ?? null,
-          outcome: contact.outcome,
-          note: contact.note,
-          contactedByAccountId: actor.accountId,
-          contactedAt: instant,
-        },
-        select: { id: true },
-      });
-      await transaction.auditRecord.create({
-        data: {
-          actionCode: 'client_contact.logged',
-          outcome: AuditOutcome.SUCCEEDED,
-          actorKind: AuditActorKind.ACCOUNT,
-          actorAccountId: actor.audit.accountId,
-          actorRole: actor.audit.role,
-          impersonationId: actor.audit.impersonationId,
-          targetType: 'client',
-          targetId: clientId,
-          correlationId: randomUUID(),
-          occurredAt: instant,
-          metadata: {
+    // Serializable: two «Anotar» at once, or the alert job reopening an
+    // alert during an undo, must not both commit.
+    return retrySerializable(() =>
+      prisma.$transaction(
+        async (transaction) => {
+          const client = await transaction.client.findFirst({
+            where: { id: clientId, deletedAt: null },
+            select: { id: true },
+          });
+          if (client === null)
+            throw new AdministrationError('client_not_found');
+          const open = await transaction.contactAlert.findMany({
+            where: { clientId, contactedAt: null, deletedAt: null },
+            orderBy: [{ openedAt: 'asc' }, { id: 'asc' }],
+            select: { id: true, reason: true },
+          });
+          if (
+            contact.contactAlertId !== null &&
+            !open.some((alert) => alert.id === contact.contactAlertId)
+          ) {
+            throw new AdministrationError('contact_alert_not_found');
+          }
+          await transaction.contactAlert.updateMany({
+            where: { id: { in: open.map((alert) => alert.id) } },
+            data: {
+              contactedAt: instant,
+              contactedByAccountId: actor.accountId,
+            },
+          });
+          const row = await transaction.clientContact.create({
+            data: {
+              clientId,
+              contactAlertId: contact.contactAlertId ?? open[0]?.id ?? null,
+              outcome: contact.outcome,
+              note: contact.note,
+              contactedByAccountId: actor.accountId,
+              contactedAt: instant,
+            },
+            select: { id: true },
+          });
+          await transaction.auditRecord.create({
+            data: {
+              actionCode: 'client_contact.logged',
+              outcome: AuditOutcome.SUCCEEDED,
+              actorKind: AuditActorKind.ACCOUNT,
+              actorAccountId: actor.audit.accountId,
+              actorRole: actor.audit.role,
+              impersonationId: actor.audit.impersonationId,
+              targetType: 'client',
+              targetId: clientId,
+              correlationId: randomUUID(),
+              occurredAt: instant,
+              metadata: {
+                contactId: row.id,
+                outcome: contact.outcome,
+                alerts: open.length,
+              },
+            },
+          });
+          return {
             contactId: row.id,
             outcome: contact.outcome,
-            alerts: open.length,
-          },
+            note: contact.note,
+            contactedAt: instant,
+            contactedByName: null,
+          };
         },
-      });
-      return {
-        contactId: row.id,
-        outcome: contact.outcome,
-        note: contact.note,
-        contactedAt: instant,
-        contactedByName: null,
-      };
-    });
+        { isolationLevel: 'Serializable' },
+      ),
+    );
   },
 
   list: async (
@@ -173,67 +185,74 @@ export const createPrismaClientContacts = (
   ): Promise<void> => {
     const actor = requireOperations(principal);
     const instant = now();
-    return prisma.$transaction(async (transaction) => {
-      const row = await transaction.clientContact.findFirst({
-        where: { id: contactId, clientId },
-        select: {
-          id: true,
-          deletedAt: true,
-          contactedAt: true,
-          contactedByAccountId: true,
+    // Serializable: two «Anotar» at once, or the alert job reopening an
+    // alert during an undo, must not both commit.
+    return retrySerializable(() =>
+      prisma.$transaction(
+        async (transaction) => {
+          const row = await transaction.clientContact.findFirst({
+            where: { id: contactId, clientId },
+            select: {
+              id: true,
+              deletedAt: true,
+              contactedAt: true,
+              contactedByAccountId: true,
+            },
+          });
+          if (row === null) {
+            throw new AdministrationError('client_contact_not_found');
+          }
+          if (row.deletedAt !== null) return;
+          await transaction.clientContact.update({
+            where: { id: row.id },
+            data: { deletedAt: instant },
+          });
+          // The alerts this contact marked come back, unless one of the same
+          // reason opened since.
+          const marked = await transaction.contactAlert.findMany({
+            where: {
+              clientId,
+              deletedAt: null,
+              contactedAt: row.contactedAt,
+              contactedByAccountId: row.contactedByAccountId,
+            },
+            select: { id: true, reason: true },
+          });
+          for (const alert of marked) {
+            const reopened = await transaction.contactAlert.findFirst({
+              where: {
+                clientId,
+                reason: alert.reason,
+                contactedAt: null,
+                deletedAt: null,
+              },
+              select: { id: true },
+            });
+            if (reopened !== null) continue;
+            await transaction.contactAlert.update({
+              where: { id: alert.id },
+              data: { contactedAt: null, contactedByAccountId: null },
+            });
+          }
+          await transaction.auditRecord.create({
+            data: {
+              actionCode: 'client_contact.undone',
+              outcome: AuditOutcome.SUCCEEDED,
+              actorKind: AuditActorKind.ACCOUNT,
+              actorAccountId: actor.audit.accountId,
+              actorRole: actor.audit.role,
+              impersonationId: actor.audit.impersonationId,
+              targetType: 'client',
+              targetId: clientId,
+              correlationId: randomUUID(),
+              occurredAt: instant,
+              metadata: { contactId: row.id },
+            },
+          });
         },
-      });
-      if (row === null) {
-        throw new AdministrationError('client_contact_not_found');
-      }
-      if (row.deletedAt !== null) return;
-      await transaction.clientContact.update({
-        where: { id: row.id },
-        data: { deletedAt: instant },
-      });
-      // The alerts this contact marked come back, unless one of the same
-      // reason opened since.
-      const marked = await transaction.contactAlert.findMany({
-        where: {
-          clientId,
-          deletedAt: null,
-          contactedAt: row.contactedAt,
-          contactedByAccountId: row.contactedByAccountId,
-        },
-        select: { id: true, reason: true },
-      });
-      for (const alert of marked) {
-        const reopened = await transaction.contactAlert.findFirst({
-          where: {
-            clientId,
-            reason: alert.reason,
-            contactedAt: null,
-            deletedAt: null,
-          },
-          select: { id: true },
-        });
-        if (reopened !== null) continue;
-        await transaction.contactAlert.update({
-          where: { id: alert.id },
-          data: { contactedAt: null, contactedByAccountId: null },
-        });
-      }
-      await transaction.auditRecord.create({
-        data: {
-          actionCode: 'client_contact.undone',
-          outcome: AuditOutcome.SUCCEEDED,
-          actorKind: AuditActorKind.ACCOUNT,
-          actorAccountId: actor.audit.accountId,
-          actorRole: actor.audit.role,
-          impersonationId: actor.audit.impersonationId,
-          targetType: 'client',
-          targetId: clientId,
-          correlationId: randomUUID(),
-          occurredAt: instant,
-          metadata: { contactId: row.id },
-        },
-      });
-    });
+        { isolationLevel: 'Serializable' },
+      ),
+    );
   },
 });
 
