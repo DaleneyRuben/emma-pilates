@@ -137,14 +137,14 @@ describe("Staff push notifications (NOT-002)", () => {
     expect(screen.getByText("Entérate al momento")).toBeOnTheScreen();
     expect(
       screen.getByText(
-        "Te avisamos apenas cambie una clase, llegue una reserva o haya un pago por revisar.",
+        "Te avisamos cuando cambie una clase o haya algo por revisar.",
       ),
     ).toBeOnTheScreen();
-    // Audit SA-09 (E-A11): the 40×4 rosa 300 grabber, the bell on a 56 pt rosa 100 disc.
+    // E-A11: the 36×5 rosa 300 grabber, the bell on a 56 pt rosa 100 disc.
     const sheet = within(screen.getByTestId("push-permission-sheet"));
     expect(sheet.getByTestId("sheet-grabber")).toHaveStyle({
       backgroundColor: "#DAB9AB",
-      height: 4,
+      height: 5,
     });
     expect(sheet.getByTestId("push-permission-disc")).toHaveStyle({
       backgroundColor: "#F9E7DF",

@@ -163,11 +163,11 @@ describe("Client Session detail", () => {
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "Activar notificaciones" })).toBeOnTheScreen();
     });
-    // Walkthrough n.º 16: the owner's global copy for the Client app.
+    // Walkthrough n.º 16, board CP and OQ-6: the one copy for the Client app.
     expect(screen.getByText("No te pierdas ninguna clase")).toBeOnTheScreen();
     expect(
       screen.getByText(
-        "Te avisamos antes de cada clase y cuando haya novedades sobre tus reservas, tu plan o tus pagos.",
+        "Te avisamos antes de cada clase y de novedades de tu plan.",
       ),
     ).toBeOnTheScreen();
   });
