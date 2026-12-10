@@ -20380,12 +20380,22 @@
           },
           "reasons": {
             "type": "array",
+            "description": "Her first-90-days reasons; empty when only a plan reason lists her",
             "items": {
               "type": "string",
               "enum": [
                 "no_booking_7_days",
                 "fewer_than_2_classes_by_day_15",
-                "fewer_than_4_classes_in_first_30_days",
+                "fewer_than_4_classes_in_first_30_days"
+              ]
+            }
+          },
+          "planReasons": {
+            "type": "array",
+            "description": "Her plan reasons (staff usability 4.1). Older builds ignore them",
+            "items": {
+              "type": "string",
+              "enum": [
                 "plan_ends_within_5_days",
                 "plan_expired_not_renewed"
               ]
@@ -20398,7 +20408,6 @@
           "photo",
           "phone",
           "startedOn",
-          "planEndsOn",
           "reasons"
         ]
       },

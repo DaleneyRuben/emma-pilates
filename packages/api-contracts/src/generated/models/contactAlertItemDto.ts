@@ -5,6 +5,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { ClientPhotoDto } from "./clientPhotoDto";
+import type { ContactAlertItemDtoPlanReasonsItem } from "./contactAlertItemDtoPlanReasonsItem";
 import type { ContactAlertItemDtoReasonsItem } from "./contactAlertItemDtoReasonsItem";
 
 export interface ContactAlertItemDto {
@@ -23,6 +24,9 @@ export interface ContactAlertItemDto {
    * End Date of her latest real Plan, for «Su plan vence…» (staff usability 4.1). Older builds ignore it.
    * @nullable
    */
-  planEndsOn: string | null;
+  planEndsOn?: string | null;
+  /** Her first-90-days reasons; empty when only a plan reason lists her */
   reasons: ContactAlertItemDtoReasonsItem[];
+  /** Her plan reasons (staff usability 4.1). Older builds ignore them */
+  planReasons?: ContactAlertItemDtoPlanReasonsItem[];
 }

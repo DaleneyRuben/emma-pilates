@@ -171,6 +171,7 @@ export * from "./completeAccountActivationDto";
 export * from "./completeEmailChangeDto";
 export * from "./completePasswordRecoveryDto";
 export * from "./contactAlertItemDto";
+export * from "./contactAlertItemDtoPlanReasonsItem";
 export * from "./contactAlertItemDtoReasonsItem";
 export * from "./contactAlertListDto";
 export * from "./correctClientAcquisitionDto";
