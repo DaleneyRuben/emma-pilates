@@ -164,7 +164,7 @@ describe('staff usability schema (PostgreSQL)', () => {
 
     expect(rules.at(-2)).toMatchObject({
       minimumNotMetCentavos: 2500,
-      nobodyAttendedPercent: 50,
+      nobodyAttendedPercent: null,
     });
     expect(rules.at(-1)).toEqual({
       effectiveFrom: new Date('2026-12-09'),

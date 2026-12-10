@@ -60,8 +60,9 @@ model PayRateRule {
   extraStudentCentavos   Int      @map("extra_student_centavos")
   minimumNotMetCentavos  Int      @map("minimum_not_met_centavos")
   commissionPercent      Int      @map("commission_percent") @db.SmallInt
-  // The share of its rate a Session nobody attended pays (0 to 100).
-  nobodyAttendedPercent Int      @default(50) @map("nobody_attended_percent") @db.SmallInt
+  // The share of its rate a Session nobody attended pays (0 to 100); null on
+  // rules from before Attendance counted for pay (before 2026-12-09).
+  nobodyAttendedPercent  Int?     @map("nobody_attended_percent") @db.SmallInt
   effectiveFrom          DateTime @map("effective_from") @db.Date
   createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 

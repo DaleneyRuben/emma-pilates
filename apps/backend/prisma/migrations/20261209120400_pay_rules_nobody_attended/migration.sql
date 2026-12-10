@@ -1,9 +1,12 @@
 -- Staff usability batch, migration 4 of 7, part 2 (owner approved 2026-12-09,
--- «apruebo la migración con inicio desde hoy»): a Session nobody attended pays
--- this share of its rate, and from 2026-12-09 a Session cancelled for not
--- reaching the Minimum Bookings pays Bs 0. Earlier periods keep the Bs 25 row.
+-- «apruebo la migración con inicio desde hoy»): from 2026-12-09 Attendance
+-- changes a Trainer's pay. A Session nobody attended pays this share of its
+-- rate, one without saved Attendance pays Bs 0 until it is saved, and one
+-- cancelled for not reaching the Minimum Bookings pays Bs 0. NULL on the
+-- earlier rows keeps their rules: Attendance does not change pay, and the
+-- cancelled Session pays Bs 25.
 ALTER TABLE "back_office"."pay_rate_rules"
-    ADD COLUMN "nobody_attended_percent" SMALLINT NOT NULL DEFAULT 50,
+    ADD COLUMN "nobody_attended_percent" SMALLINT,
     ADD CONSTRAINT "pay_rate_rules_nobody_attended_percent_check"
         CHECK ("nobody_attended_percent" BETWEEN 0 AND 100);
 
