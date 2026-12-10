@@ -25,8 +25,8 @@ export function rosterEyebrow({
   now: Date;
   startsAt: string;
   taking: boolean;
-}): string {
-  if (!taking) return "";
+}): string | undefined {
+  if (!taking) return undefined;
   if (new Date(endsAt).getTime() <= now.getTime()) {
     return pendingCardDetail({ endsAt, startsAt }, now);
   }
