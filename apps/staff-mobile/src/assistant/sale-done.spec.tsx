@@ -11,6 +11,7 @@ import {
   lucia,
   openLucia,
 } from "./assistant-fixtures";
+import { clientSale } from "./client-sales-fixtures";
 
 jest.setTimeout(30_000);
 
@@ -122,6 +123,45 @@ describe("the sale result (E-P06, E-P07)", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Listo" }));
     await waitFor(() => expect(screen.getByLabelText("Buscar clienta")).toBeOnTheScreen());
     expect(screen.queryByText("Comprobante enviado")).toBeNull();
+  });
+});
+
+// Tester BUG5: back on her ficha after the sale, «Ventas» lists it without reopening her.
+describe("her ficha after a sale", () => {
+  afterEach(async () => {
+    await cleanup();
+    clearMobileQueryCache();
+  });
+
+  const soldRoutes = (method: "cash" | "transfer") => {
+    let sold = false;
+    const path = `POST /api/v1/assistant/clients/client-lucia/${method}-payments`;
+    const routes = saleRoutes();
+    const record = routes[path];
+    return saleRoutes({
+      [path]: (init) => {
+        sold = true;
+        return record(init);
+      },
+      "/api/v1/assistant/clients/client-lucia/sales": () =>
+        jsonResponse({
+          items: sold ? [clientSale({ planName: "Paquete de 8 clases", method })] : [],
+        }),
+    });
+  };
+
+  it("lists a cash sale on «Ventas»", async () => {
+    const screen = await openLucia(soldRoutes("cash"));
+    await waitFor(() => expect(screen.getByTestId("client-plan-card")).toBeOnTheScreen());
+    expect(screen.queryByTestId("client-sales")).toBeNull();
+    await sellEightClasses(screen, "cash");
+
+    await fireEvent.press(screen.getByRole("button", { name: "Reservar clase para Lucía" }));
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Volver a Lucía Fernández" }),
+    );
+    const card = within(await screen.findByTestId("client-sales"));
+    expect(card.getByText("Paquete de 8 clases")).toBeOnTheScreen();
   });
 });
 
