@@ -34,6 +34,23 @@ describe("EmailChangeLinkScreen", () => {
     expect(onDone).toHaveBeenCalledWith(status === "changed");
   });
 
+  // C26e: the address is taken, so the result disc's mail glyph is Destructivo.
+  it("draws the unavailable email's glyph in Destructivo", async () => {
+    const screen = await render(
+      <EmailChangeLinkScreen
+        api={{ completeEmailChange: jest.fn().mockResolvedValue({ status: "email_unavailable" }) }}
+        onDone={jest.fn()}
+        token="change-secret"
+      />,
+    );
+
+    expect(await screen.findByText("Correo no disponible")).toBeOnTheScreen();
+    expect(screen.getByTestId("outcome-icon-mail", { includeHiddenElements: true })).toHaveProp(
+      "stroke",
+      "#A04640",
+    );
+  });
+
   // FIX-039 (DES-012): a Staff Member's change was asked by the studio, so
   // she is sent back to the studio, never to Editar perfil.
   it.each([
