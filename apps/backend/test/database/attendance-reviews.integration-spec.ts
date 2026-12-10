@@ -1,7 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { PrismaClient } from '../../src/generated/prisma/client';
 import { createPrismaBookingArrivals } from '../../src/booking/arrivals/prisma-booking-arrivals';
+import { createPrismaAttendanceReviews } from '../../src/booking/attendance-reviews/prisma-attendance-reviews';
 import { syncAttendanceReview } from '../../src/booking/attendance-reviews/sync-attendance-review';
+import { AdministrationError } from '../../src/booking/administration/administration-errors';
 import { PrismaBookingCommands } from '../../src/booking/commands/prisma-booking-commands';
 import { createPrismaAdapter } from '../../src/database/prisma-adapter';
 import { applyDevelopmentFixtures } from '../../src/development-fixtures/apply-development-fixtures';
@@ -181,5 +183,78 @@ describe('attendance reviews on PostgreSQL', () => {
     );
 
     expect(await liveReviews(session.id)).toEqual([]);
+  });
+
+  it('lets the Administrator answer, reopen, and never touch a paid class', async () => {
+    const { session, bookings } = await sessionOn('2027-03-18');
+    await prisma.attendanceRecord.create({
+      data: {
+        bookingId: bookings[0].id,
+        outcome: 'ATTENDED',
+        recordedByAccountId: trainer.accountId,
+        recordedAt: new Date(),
+      },
+    });
+    const opened = await prisma.attendanceReview.create({
+      data: { sessionId: session.id, openedAt: new Date() },
+    });
+    const admin = await prisma.account.findFirstOrThrow({
+      where: { email: 'paola.mendoza@example.com' },
+      include: { staffMember: true },
+    });
+    const administrator: AuthenticatedPrincipal = {
+      accountId: admin.id,
+      authenticationSessionId: randomUUID(),
+      identity: {
+        kind: 'staff',
+        staffMemberId: admin.staffMemberId!,
+        role: 'administrator',
+        branchIds: [],
+      },
+    };
+    const reviews = createPrismaAttendanceReviews(prisma);
+    const codeOf = (work: Promise<unknown>) =>
+      work.then(
+        () => 'resolved',
+        (error: unknown) =>
+          error instanceof AdministrationError ? error.code : String(error),
+      );
+
+    const listed = await reviews.list(administrator);
+    expect(listed.find((item) => item.reviewId === opened.id)).toMatchObject({
+      sessionId: session.id,
+      answer: null,
+      attendedClientNames: [expect.any(String) as string],
+    });
+    await expect(codeOf(reviews.list(trainer))).resolves.toBe(
+      'administration_access_denied',
+    );
+
+    await reviews.answer(opened.id, 'nobody_attended', administrator);
+    await expect(
+      codeOf(reviews.answer(opened.id, 'someone_attended', administrator)),
+    ).resolves.toBe('attendance_review_answered');
+
+    await reviews.reopen(opened.id, administrator);
+    const [reopened] = await liveReviews(session.id);
+    expect(reopened).toMatchObject({ answer: null });
+    expect(reopened.id).not.toBe(opened.id);
+
+    await reviews.answer(reopened.id, 'someone_attended', administrator);
+    await prisma.payStatement.create({
+      data: {
+        staffMemberId: session.trainerStaffMemberId,
+        month: new Date('2027-03-01T00:00:00.000Z'),
+        periodStart: new Date('2027-03-18T00:00:00.000Z'),
+        periodEnd: new Date('2027-03-19T00:00:00.000Z'),
+        totalCentavos: 6_500,
+        state: 'APPROVED',
+        approvedAt: new Date(),
+        approvedByAccountId: admin.id,
+      },
+    });
+    await expect(
+      codeOf(reviews.reopen(reopened.id, administrator)),
+    ).resolves.toBe('attendance_review_paid');
   });
 });

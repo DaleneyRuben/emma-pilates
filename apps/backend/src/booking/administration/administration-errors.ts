@@ -30,7 +30,10 @@ export type AdministrationErrorCode =
   | 'session_schedule_paused'
   | 'session_schedule_not_paused'
   | 'booking_not_found'
-  | 'arrival_not_open';
+  | 'arrival_not_open'
+  | 'attendance_review_not_found'
+  | 'attendance_review_answered'
+  | 'attendance_review_paid';
 
 const statuses: Record<AdministrationErrorCode, number> = {
   administration_access_denied: 403,
@@ -59,6 +62,9 @@ const statuses: Record<AdministrationErrorCode, number> = {
   session_schedule_not_paused: 409,
   booking_not_found: 404,
   arrival_not_open: 409,
+  attendance_review_not_found: 404,
+  attendance_review_answered: 409,
+  attendance_review_paid: 409,
 };
 
 export class AdministrationError extends Error {
