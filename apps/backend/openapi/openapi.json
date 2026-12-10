@@ -6997,6 +6997,73 @@
         ]
       }
     },
+    "/api/v1/trainer/sessions/attendance-pending": {
+      "get": {
+        "operationId": "listTrainerPendingAttendance",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TrainerScheduleSessionDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "TrainerPendingAttendance"
+        ]
+      }
+    },
+    "/api/v1/assistant/clients/{clientId}/sales": {
+      "get": {
+        "operationId": "listClientSales",
+        "parameters": [
+          {
+            "name": "clientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientSalesDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "ClientSales"
+        ]
+      }
+    },
     "/api/v1/administrator/clients/{clientId}/acquisition": {
       "get": {
         "operationId": "getClientAcquisition",
@@ -14001,6 +14068,10 @@
                 "$ref": "#/components/schemas/SessionCancellationSummaryDto"
               }
             ]
+          },
+          "attendancePending": {
+            "type": "boolean",
+            "description": "BG-4 «Asistencia pendiente»: the class ended, someone booked, and no Attendance is saved yet"
           }
         },
         "required": [
@@ -16001,6 +16072,27 @@
               "included"
             ],
             "description": "«Pagada» or «Incluida» (staff usability 2.1). A paid one is only released («Liberar horario»), never cancelled."
+          },
+          "clientId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The Client, to open her file from the detail (BG-9)"
+          },
+          "clientPhone": {
+            "type": "string",
+            "nullable": true,
+            "description": "The Client phone for «Escribirle por WhatsApp» (BG-9)"
+          },
+          "planName": {
+            "type": "string",
+            "nullable": true,
+            "description": "The Plan the Client has today (BG-9, owner decision 2.1); null without one"
+          },
+          "planEndsOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "That Plan’s last day (Bolivia date); null without one"
           }
         },
         "required": [
@@ -19968,6 +20060,16 @@
           "reportedAt": {
             "format": "date-time",
             "type": "string"
+          },
+          "soldByName": {
+            "type": "string",
+            "nullable": true,
+            "description": "The Staff Member who recorded the sale (BG-12)"
+          },
+          "reportedByName": {
+            "type": "string",
+            "nullable": true,
+            "description": "The Staff Member who reported the mistake (BG-12)"
           }
         },
         "required": [
@@ -20004,6 +20106,96 @@
         },
         "required": [
           "reason"
+        ]
+      },
+      "ClientSaleDto": {
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "plan",
+              "evaluation"
+            ]
+          },
+          "planName": {
+            "type": "string",
+            "description": "The Plan name, or the Evaluation"
+          },
+          "amountCentavos": {
+            "type": "number",
+            "description": "What she paid, in centavos"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "cash",
+              "transfer",
+              "credit_only"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "confirmed",
+              "voided"
+            ]
+          },
+          "branchName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Where cash was collected; null for a transfer"
+          },
+          "soldAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "soldByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "soldByYou": {
+            "type": "boolean",
+            "description": "The caller recorded it, so she may «Avisar a administración»"
+          },
+          "mistakeReportedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "«Avisaste a administración el <fecha>», or null"
+          }
+        },
+        "required": [
+          "paymentId",
+          "kind",
+          "planName",
+          "amountCentavos",
+          "method",
+          "state",
+          "branchName",
+          "soldAt",
+          "soldByName",
+          "soldByYou",
+          "mistakeReportedAt"
+        ]
+      },
+      "ClientSalesDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClientSaleDto"
+            }
+          }
+        },
+        "required": [
+          "items"
         ]
       },
       "AcquisitionReferrerDto": {
@@ -20844,7 +21036,7 @@
           },
           "bookable": {
             "type": "boolean",
-            "description": "Published, unbooked, more than 3 hours away, and covered by an active Subscription"
+            "description": "Published, unbooked, outside the Studio Settings cancellation window, and covered by an active Subscription"
           },
           "included": {
             "type": "boolean",
@@ -21052,14 +21244,14 @@
           "cancellableUntil": {
             "format": "date-time",
             "type": "string",
-            "description": "Start minus 3 hours; the Client cannot cancel after it"
+            "description": "Start minus the Studio Settings cancellation window; the Client cannot cancel after it"
           },
           "cancellable": {
             "type": "boolean"
           },
           "reschedulable": {
             "type": "boolean",
-            "description": "A Paid Evaluation, confirmed or under review, can move to another slot until 3 hours before the original start"
+            "description": "A Paid Evaluation, confirmed or under review, can move to another slot until the cancellation window before the original start"
           },
           "slotReleased": {
             "type": "boolean",
@@ -21291,6 +21483,12 @@
             "type": "string",
             "format": "date",
             "description": "First Bolivia date the block applies; today or later"
+          },
+          "effectiveUntil": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "BG-6 «Hasta (opcional)»: exclusive end, the first Bolivia date without the block (the last day chosen + 1); after effectiveFrom. Omitted or null: open-ended, and a replacement keeps the replaced block’s end"
           }
         },
         "required": [

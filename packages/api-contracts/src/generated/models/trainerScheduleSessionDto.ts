@@ -20,4 +20,6 @@ export interface TrainerScheduleSessionDto {
   attendeeInitials: string[];
   /** @nullable */
   cancellation?: SessionCancellationSummaryDto | null;
+  /** BG-4 «Asistencia pendiente»: the class ended, someone booked, and no Attendance is saved yet */
+  attendancePending?: boolean;
 }

@@ -13,7 +13,7 @@ export interface EvaluationSlotDto {
   branchId: string;
   branchName: string;
   nutritionistName: string;
-  /** Published, unbooked, more than 3 hours away, and covered by an active Subscription */
+  /** Published, unbooked, outside the Studio Settings cancellation window, and covered by an active Subscription */
   bookable: boolean;
   /** True when the covering Plan of 90 days or longer still includes its Evaluation */
   included: boolean;

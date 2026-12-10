@@ -101,6 +101,7 @@ import type {
   ClientInvoiceListDto,
   ClientOverviewDto,
   ClientProfileDto,
+  ClientSalesDto,
   ClientSubscriptionDto,
   ClientVerificationEmailDto,
   CloseAccountRequestDto,
@@ -26881,6 +26882,382 @@ export const useReportSaleMistake = <TError = unknown, TContext = unknown>(
 > => {
   return useMutation(getReportSaleMistakeMutationOptions(options), queryClient);
 };
+
+export type listTrainerPendingAttendanceResponse200 = {
+  data: TrainerScheduleSessionDto[];
+  status: 200;
+};
+
+export type listTrainerPendingAttendanceResponseSuccess =
+  listTrainerPendingAttendanceResponse200 & {
+    headers: Headers;
+  };
+export type listTrainerPendingAttendanceResponse =
+  listTrainerPendingAttendanceResponseSuccess;
+
+export const getListTrainerPendingAttendanceUrl = () => {
+  return `/api/v1/trainer/sessions/attendance-pending`;
+};
+
+export const listTrainerPendingAttendance = async (
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<listTrainerPendingAttendanceResponse> => {
+  const res = await (fetchFn ?? fetch)(getListTrainerPendingAttendanceUrl(), {
+    ...options,
+    method: "GET",
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listTrainerPendingAttendanceResponse["data"] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as listTrainerPendingAttendanceResponse;
+};
+
+export const getListTrainerPendingAttendanceQueryKey = () => {
+  return [`/api/v1/trainer/sessions/attendance-pending`] as const;
+};
+
+export const getListTrainerPendingAttendanceQueryOptions = <
+  TData = Awaited<ReturnType<typeof listTrainerPendingAttendance>>,
+  TError = unknown,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<
+      Awaited<ReturnType<typeof listTrainerPendingAttendance>>,
+      TError,
+      TData
+    >
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}) => {
+  const {
+    query: queryOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListTrainerPendingAttendanceQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listTrainerPendingAttendance>>
+  > = ({ signal }) =>
+    listTrainerPendingAttendance({ signal, ...fetchOptions }, fetcherFn);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listTrainerPendingAttendance>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListTrainerPendingAttendanceQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listTrainerPendingAttendance>>
+>;
+export type ListTrainerPendingAttendanceQueryError = unknown;
+
+export function useListTrainerPendingAttendance<
+  TData = Awaited<ReturnType<typeof listTrainerPendingAttendance>>,
+  TError = unknown,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listTrainerPendingAttendance>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listTrainerPendingAttendance>>,
+          TError,
+          Awaited<ReturnType<typeof listTrainerPendingAttendance>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListTrainerPendingAttendance<
+  TData = Awaited<ReturnType<typeof listTrainerPendingAttendance>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listTrainerPendingAttendance>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listTrainerPendingAttendance>>,
+          TError,
+          Awaited<ReturnType<typeof listTrainerPendingAttendance>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListTrainerPendingAttendance<
+  TData = Awaited<ReturnType<typeof listTrainerPendingAttendance>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listTrainerPendingAttendance>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useListTrainerPendingAttendance<
+  TData = Awaited<ReturnType<typeof listTrainerPendingAttendance>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listTrainerPendingAttendance>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getListTrainerPendingAttendanceQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type listClientSalesResponse200 = {
+  data: ClientSalesDto;
+  status: 200;
+};
+
+export type listClientSalesResponseSuccess = listClientSalesResponse200 & {
+  headers: Headers;
+};
+export type listClientSalesResponse = listClientSalesResponseSuccess;
+
+export const getListClientSalesUrl = (clientId: string) => {
+  return `/api/v1/assistant/clients/${clientId}/sales`;
+};
+
+export const listClientSales = async (
+  clientId: string,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<listClientSalesResponse> => {
+  const res = await (fetchFn ?? fetch)(getListClientSalesUrl(clientId), {
+    ...options,
+    method: "GET",
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listClientSalesResponse["data"] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as listClientSalesResponse;
+};
+
+export const getListClientSalesQueryKey = (clientId: string) => {
+  return [`/api/v1/assistant/clients/${clientId}/sales`] as const;
+};
+
+export const getListClientSalesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listClientSales>>,
+  TError = unknown,
+>(
+  clientId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listClientSales>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+) => {
+  const {
+    query: queryOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListClientSalesQueryKey(clientId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listClientSales>>> = ({
+    signal,
+  }) => listClientSales(clientId, { signal, ...fetchOptions }, fetcherFn);
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: clientId !== null && clientId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof listClientSales>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListClientSalesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listClientSales>>
+>;
+export type ListClientSalesQueryError = unknown;
+
+export function useListClientSales<
+  TData = Awaited<ReturnType<typeof listClientSales>>,
+  TError = unknown,
+>(
+  clientId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listClientSales>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listClientSales>>,
+          TError,
+          Awaited<ReturnType<typeof listClientSales>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListClientSales<
+  TData = Awaited<ReturnType<typeof listClientSales>>,
+  TError = unknown,
+>(
+  clientId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listClientSales>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listClientSales>>,
+          TError,
+          Awaited<ReturnType<typeof listClientSales>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListClientSales<
+  TData = Awaited<ReturnType<typeof listClientSales>>,
+  TError = unknown,
+>(
+  clientId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listClientSales>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useListClientSales<
+  TData = Awaited<ReturnType<typeof listClientSales>>,
+  TError = unknown,
+>(
+  clientId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listClientSales>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getListClientSalesQueryOptions(clientId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
 
 export type getClientAcquisitionResponse200 = {
   data: ClientAcquisitionDto;
