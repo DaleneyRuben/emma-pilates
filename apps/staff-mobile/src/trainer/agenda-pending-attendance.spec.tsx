@@ -35,7 +35,9 @@ function renderAgenda(earlier = [oldest, second]) {
   const roster = (item: typeof oldest) => () =>
     jsonResponse({
       ...item,
-      bookings: [{ bookingId: `${item.sessionId}-b`, clientName: "Lucía Fernández", classNumber: 3 }],
+      bookings: [
+        { bookingId: `${item.sessionId}-b`, clientName: "Lucía Fernández", classNumber: 3 },
+      ],
     });
   const fetcher = routeFetcher({
     "/api/v1/trainer/sessions": () => jsonResponse([endedToday, later]),
@@ -79,7 +81,9 @@ describe("Mi agenda with classes without attendance", () => {
     expect(card.getByText("Falta tomar asistencia")).toBeOnTheScreen();
     expect(card.getByText(title(oldest))).toBeOnTheScreen();
     expect(
-      card.getByText(`${formatListDate(oldest.startsAt)} · terminó a las ${formatStartTime(oldest.endsAt)}`),
+      card.getByText(
+        `${formatListDate(oldest.startsAt)} · terminó a las ${formatStartTime(oldest.endsAt)}`,
+      ),
     ).toBeOnTheScreen();
     expect(card.getByText("4/8 reservas")).toBeOnTheScreen();
     expect(card.getByText("+2 clases más sin asistencia")).toBeOnTheScreen();

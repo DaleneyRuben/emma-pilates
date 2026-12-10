@@ -1,4 +1,5 @@
 import {
+  getListTrainerPendingAttendanceQueryKey,
   getListTrainerScheduleQueryKey,
   useGetCurrentStaffMemberProfile,
   useListTrainerSchedule,
@@ -42,6 +43,9 @@ import { agendaHeading, trainerAgendaSessions } from "./agenda-cancellations";
 import { AgendaDay } from "./agenda-day";
 import { agendaDayQuery, useWeekClassCounts } from "./agenda-schedule-query";
 import { FootColumn, FootColumnScrollView } from "../ui/foot-column";
+import { usePendingAttendance } from "./pending-attendance";
+import { PendingAttendanceCard } from "./pending-attendance-card";
+import { PendingAttendanceSheet } from "./pending-attendance-sheet";
 
 type TrainerAgendaNavigation = {
   navigate: (screen: "Roster", params: { sessionId: string }) => void;
@@ -77,8 +81,11 @@ export function TrainerAgendaScreen({
     query: { queryFn: agendaDayQuery(selectedDate, fetcher).queryFn, refetchOnMount: "always" },
   });
   const counts = useWeekClassCounts(dates, fetcher);
+  // Owner round 4 (follow-up 336): the classes still owing attendance, oldest first.
+  const pending = usePendingAttendance(today, fetcher);
+  const [pendingSheet, setPendingSheet] = useState(false);
   const tablet = useIsTablet();
-  const queryKeys = [getListTrainerScheduleQueryKey()];
+  const queryKeys = [getListTrainerScheduleQueryKey(), getListTrainerPendingAttendanceQueryKey()];
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
 
@@ -143,12 +150,15 @@ export function TrainerAgendaScreen({
   const sessions = trainerAgendaSessions(schedule.data?.data ?? []);
   const now = new Date();
   const standing = sessions.filter((session) => (session.cancellation ?? null) === null);
-  const { next } = splitNextClass(standing, isToday, now);
+  // E-I14–E-I14d: the oldest class owing attendance is the one main card, so
+  // today's next class turns into a row and a tablet keeps one column (E-I14T).
+  const owed = pending[0];
+  const { next } = splitNextClass(standing, isToday && owed === undefined, now);
   const chosen = standing.some((session) => session.sessionId === chosenId)
     ? chosenId
     : (next ?? standing[0])?.sessionId;
   // With no standing class there is no list to show beside the day: one column.
-  const split = tablet && chosen !== undefined;
+  const split = tablet && chosen !== undefined && owed === undefined;
   const selectedId = split ? chosen : undefined;
   const open = (sessionId: string) =>
     split ? setChosenId(sessionId) : navigation.navigate("Roster", { sessionId });
@@ -164,6 +174,15 @@ export function TrainerAgendaScreen({
     >
       <View style={[styles.column, tablet && !split && styles.tablet]} testID="agenda-column">
         {/* Redesign E-I01 (decision 8): today's next class on top, the week under it. */}
+        {owed === undefined ? null : (
+          <PendingAttendanceCard
+            more={pending.length - 1}
+            now={now}
+            onMore={() => setPendingSheet(true)}
+            onOpen={open}
+            session={owed}
+          />
+        )}
         {next === undefined || split ? null : (
           <TrainerNextClass now={now} onOpen={open} session={next} />
         )}
@@ -192,7 +211,7 @@ export function TrainerAgendaScreen({
         ) : (
           <AgendaDay
             heading={agendaHeading(dayName, sessions)}
-            isToday={isToday}
+            isToday={isToday && owed === undefined}
             now={now}
             onOpen={open}
             selectedId={selectedId}
@@ -222,6 +241,17 @@ export function TrainerAgendaScreen({
       ) : (
         body
       )}
+      {pendingSheet ? (
+        <PendingAttendanceSheet
+          classes={pending}
+          now={now}
+          onClose={() => setPendingSheet(false)}
+          onOpen={(sessionId) => {
+            setPendingSheet(false);
+            navigation.navigate("Roster", { sessionId });
+          }}
+        />
+      ) : null}
       {saved === null ? null : <BrandToast onClose={dismissSaved} title="Asistencia guardada" />}
     </Screen>
   );

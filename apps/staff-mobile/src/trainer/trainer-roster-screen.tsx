@@ -1,4 +1,6 @@
 import {
+  getListTrainerPendingAttendanceQueryKey,
+  getListTrainerScheduleQueryKey,
   getTrainerSessionRoster,
   useGetTrainerSessionRoster,
   type TrainerRosterBookingDto,
@@ -20,6 +22,7 @@ import {
   TextButton,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
+import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
@@ -76,6 +79,7 @@ export function TrainerRosterScreen({
 }) {
   const navigation = useNavigation<TrainerRosterNavigation>();
   const fetcher = useStaffFetcher();
+  const queryClient = useQueryClient();
   const tablet = useIsTablet();
   const roster = useGetTrainerSessionRoster(route.params.sessionId, {
     fetcher,
@@ -145,6 +149,12 @@ export function TrainerRosterScreen({
       // Owner, 2026-11-28: the roster has done its job; back to the Agenda,
       // which says «Asistencia guardada». Reopening the class shows the marks.
       clearMarks();
+      // Round 4 (E-I14d): Mi agenda's card moves on to the next class owing attendance.
+      for (const queryKey of [
+        getListTrainerPendingAttendanceQueryKey(),
+        getListTrainerScheduleQueryKey(),
+      ])
+        void queryClient.invalidateQueries({ queryKey });
       if (embedded) {
         // Beside Mi agenda the list stays: read the saved marks back.
         setTaking(false);

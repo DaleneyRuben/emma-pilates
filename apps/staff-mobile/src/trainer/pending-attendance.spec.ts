@@ -27,7 +27,10 @@ describe("pending attendance", () => {
     const today = [
       session("fri-18", "2026-11-27T22:00:00.000Z", "2026-11-27T22:50:00.000Z", false),
       session("fri-08", "2026-11-27T12:00:00.000Z", "2026-11-27T12:50:00.000Z"),
-      { ...session("fri-07", "2026-11-27T11:00:00.000Z", "2026-11-27T11:50:00.000Z"), cancellation: { cause: "studio" } },
+      {
+        ...session("fri-07", "2026-11-27T11:00:00.000Z", "2026-11-27T11:50:00.000Z"),
+        cancellation: { cause: "studio" },
+      },
       // Repeated by both reads, it is listed once.
       session("thu", "2026-11-26T13:00:00.000Z", "2026-11-26T13:50:00.000Z"),
     ];
@@ -55,12 +58,12 @@ describe("pending attendance", () => {
 
   it("says when the class ended, with its day when it was not today", () => {
     const now = new Date("2026-11-27T14:00:00.000Z");
-    expect(pendingCardDetail(session("a", "2026-11-27T12:00:00.000Z", "2026-11-27T12:50:00.000Z"), now)).toBe(
-      "Terminó a las 08:50",
-    );
-    expect(pendingCardDetail(session("b", "2026-11-25T22:00:00.000Z", "2026-11-25T22:50:00.000Z"), now)).toBe(
-      "mié 25 nov · terminó a las 18:50",
-    );
+    expect(
+      pendingCardDetail(session("a", "2026-11-27T12:00:00.000Z", "2026-11-27T12:50:00.000Z"), now),
+    ).toBe("Terminó a las 08:50");
+    expect(
+      pendingCardDetail(session("b", "2026-11-25T22:00:00.000Z", "2026-11-25T22:50:00.000Z"), now),
+    ).toBe("mié 25 nov · terminó a las 18:50");
   });
 
   it("counts the others in words", () => {

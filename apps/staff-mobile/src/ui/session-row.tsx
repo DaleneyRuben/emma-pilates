@@ -1,4 +1,4 @@
-import { ClassRow, ExceptionPill } from "@pilates/mobile-core";
+import { ClassRow, ExceptionPill, type StatePillTone } from "@pilates/mobile-core";
 
 import { fullLabel, sessionCapacity, type SessionSeats } from "./capacity-text";
 
@@ -13,6 +13,7 @@ import { fullLabel, sessionCapacity, type SessionSeats } from "./capacity-text";
 export function SessionRow({
   accessibilityLabel,
   exception,
+  exceptionTone,
   note,
   onPress,
   places,
@@ -26,6 +27,8 @@ export function SessionRow({
 }: {
   accessibilityLabel?: string;
   exception?: string;
+  /** Round 4 (E-I14): «Falta tomar asistencia» is a solid tag. */
+  exceptionTone?: StatePillTone;
   /** A line of its own under the detail; `seats` fills it with «quedan 3 lugares». */
   note?: string;
   onPress?: () => void;
@@ -46,7 +49,9 @@ export function SessionRow({
       accessibilityLabel={accessibilityLabel}
       detail={subtitle}
       detailLines={1}
-      end={pill === undefined ? undefined : <ExceptionPill>{pill}</ExceptionPill>}
+      end={
+        pill === undefined ? undefined : <ExceptionPill tone={exceptionTone}>{pill}</ExceptionPill>
+      }
       note={note ?? (pill === undefined ? capacity?.note : undefined)}
       onPress={onPress}
       places={places ?? capacity?.places}

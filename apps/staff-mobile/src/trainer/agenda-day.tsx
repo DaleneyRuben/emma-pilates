@@ -6,6 +6,7 @@ import { ClassDayCards } from "../ui/class-day-cards";
 import { SessionRow } from "../ui/session-row";
 import { startTime } from "../ui/session-time";
 import { causeLabel, cancelledReason } from "./agenda-cancellations";
+import { pendingAttendanceTag } from "./pending-attendance-card";
 import { splitNextClass } from "./next-class";
 
 /**
@@ -63,7 +64,14 @@ export function AgendaDay({
         reason={cancelledReason(cancelled)}
         rows={others.map((session) => (
           <SessionRow
-            accessibilityLabel={label(session)}
+            accessibilityLabel={
+              session.attendancePending === true
+                ? `${label(session)}, ${pendingAttendanceTag}`
+                : label(session)
+            }
+            // Round 4 (E-I14): an ended class still owing attendance wears the tag.
+            exception={session.attendancePending === true ? pendingAttendanceTag : undefined}
+            exceptionTone={session.attendancePending === true ? "solid" : undefined}
             key={session.sessionId}
             onPress={() => onOpen(session.sessionId)}
             seats={session}
