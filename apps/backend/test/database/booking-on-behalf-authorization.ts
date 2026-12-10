@@ -25,7 +25,10 @@ export const bookingOnBehalfAuthorizationRows = (): Record<
   },
   'DELETE /api/v1/bookings/{bookingId}': { ...both, realIds: true },
   // Staff usability 3.2: a late cancel that spends the class.
-  'POST /api/v1/bookings/{bookingId}/late-cancellation': both,
+  'POST /api/v1/bookings/{bookingId}/late-cancellation': {
+    ...both,
+    realIds: { bookingId: 'lateCancelBookingId' },
+  },
   'POST /api/v1/bookings/{bookingId}/reschedule': {
     ...both,
     realIds: { bookingId: 'rescheduleBookingId' },
