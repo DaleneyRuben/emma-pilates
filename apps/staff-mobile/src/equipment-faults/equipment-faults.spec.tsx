@@ -89,11 +89,13 @@ describe("Fallas de equipos for the Coordinator", () => {
 
     await fireEvent.press(screen.getByTestId("fault-issue-reformer"));
     expect(await screen.findByText("Falla abierta · Centro")).toBeOnTheScreen();
+    // Redesign E-H07: «Fuera de servicio» alone, and no «Sucursal» fact (the subtitle names it).
     expect(
-      screen.getByText(
+      screen.queryByText(
         "La instructora avisó que no se puede usar. No cuenta como disponible hasta que marques resuelta la falla.",
       ),
-    ).toBeOnTheScreen();
+    ).toBeNull();
+    expect(screen.getAllByTestId("fault-fact")).toHaveLength(2);
     // Audit SF-10 (E-H07 aviso): «Fuera de servicio» on a white card ringed in rosa 400.
     expect(screen.getByTestId("fault-out-of-service")).toHaveStyle({
       backgroundColor: "#FFFBFB",
@@ -116,7 +118,7 @@ describe("Fallas de equipos for the Coordinator", () => {
       paddingHorizontal: 14,
       paddingVertical: 12,
     });
-    expect(screen.getAllByTestId("fault-fact-divider")).toHaveLength(2);
+    expect(screen.getAllByTestId("fault-fact-divider")).toHaveLength(1);
     expect(screen.getAllByTestId("fault-fact-divider")[0]).toHaveStyle({ marginHorizontal: 14 });
 
     // Redesign E-H07 (rules 1 and 27): back to the list by name; the actions end the content.
@@ -126,12 +128,10 @@ describe("Fallas de equipos for the Coordinator", () => {
     ).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Marcar resuelta" }));
     expect(await screen.findByText("¿Marcar resuelta la falla del Reformer 2?")).toBeOnTheScreen();
-    expect(
-      screen.getByText(
-        "El Reformer 2 vuelve a contar como disponible para las clases, salvo que tenga otra falla abierta que lo deje fuera de servicio.",
-      ),
-    ).toBeOnTheScreen();
-    expect(screen.getByText("La falla queda en Resueltas, con tu nombre.")).toBeOnTheScreen();
+    // Redesign E-H08: one line, and the X instead of «No, volver».
+    expect(screen.getByText("El Reformer 2 vuelve a estar disponible.")).toBeOnTheScreen();
+    expect(screen.queryByText("La falla queda en Resueltas, con tu nombre.")).toBeNull();
+    expect(screen.queryByRole("button", { name: "No, volver" })).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Sí, marcar resuelta" }));
 
     expect(await screen.findByText("Marcamos resuelta la falla del Reformer 2.")).toBeOnTheScreen();
@@ -184,7 +184,8 @@ describe("Fallas de equipos for the Coordinator", () => {
     await fireEvent.press(await screen.findByRole("button", { name: "Marcar resuelta" }));
 
     expect(await screen.findByText("¿Marcar resuelta la falla de Balones?")).toBeOnTheScreen();
-    expect(screen.getByText("Vuelven a contar como que se pueden usar.")).toBeOnTheScreen();
+    // Redesign E-D38a.
+    expect(screen.getByText("Vuelven a estar disponibles.")).toBeOnTheScreen();
   });
 
   it("lists the resolved ones with who resolved or wrote them off (E-H10)", async () => {

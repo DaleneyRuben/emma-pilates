@@ -47,7 +47,9 @@ describe("Fallas de equipos on a tablet", () => {
     await fireEvent.press(await screen.findByRole("button", { name: /^Fallas de equipos/ }));
 
     const detail = () => within(screen.getByTestId("list-detail-detail"));
-    expect(await screen.findByText("Falla abierta · Centro")).toBeOnTheScreen();
+    // Redesign E-H06T: beside the list the subtitle is «Falla abierta» alone.
+    expect(await screen.findByText("Falla abierta")).toBeOnTheScreen();
+    expect(screen.queryByText("Falla abierta · Centro")).toBeNull();
     expect(screen.getByTestId("fault-issue-reformer")).toHaveStyle({ backgroundColor: "#93615D" });
     expect(detail().queryByRole("button", { name: /^Volver/ })).toBeNull();
 

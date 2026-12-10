@@ -253,7 +253,7 @@ describe("Staff Perfil groups by Role", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Reportar una falla" }));
 
-    await waitFor(() => expect(screen.getByTestId("stub-fault-branch-picker")).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByTestId("fault-branch-picker")).toBeOnTheScreen());
   });
 
   it("opens the fault form for her only branch", async () => {
@@ -262,7 +262,7 @@ describe("Staff Perfil groups by Role", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Reportar una falla" }));
 
     await waitFor(() => expect(screen.queryByTestId("profile-group-help")).toBeNull());
-    expect(screen.queryByTestId("stub-fault-branch-picker")).toBeNull();
+    expect(screen.queryByTestId("fault-branch-picker")).toBeNull();
   });
 
   it("opens Preguntas frecuentes on the studio's support page", async () => {

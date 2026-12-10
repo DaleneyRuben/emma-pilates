@@ -36,9 +36,8 @@ describe("Trainer damage report for a quantity type", () => {
 
     expect(screen.getByText("Hay 3 que se pueden usar")).toBeOnTheScreen();
     expect(screen.getByText("¿Cuántos se dañaron?")).toBeOnTheScreen();
-    // FormB (FIX-089): the example goes under the field, never in it.
-    expect(screen.getByText("Ej.: uno se pinchó")).toBeOnTheScreen();
-    expect(screen.queryByPlaceholderText("Ej.: uno se pinchó")).toBeNull();
+    // Redesign E-I11 (S7): no «Ej.:» hint.
+    expect(screen.queryByText(/^Ej\.:/)).toBeNull();
     expect(screen.queryByRole("checkbox", { name: "No se puede usar" })).toBeNull();
     expect(screen.getByTestId("report-fault-count")).toHaveTextContent("1");
     expect(screen.getByRole("button", { name: "Uno menos" })).toBeDisabled();
@@ -57,7 +56,7 @@ describe("Trainer damage report for a quantity type", () => {
     await waitFor(() => expect(screen.getByText("Gracias por avisar")).toBeOnTheScreen());
     expect(
       screen.getByText(
-        "Administración ya puede ver el daño de Balones (2) y lo marcará cuando esté resuelto.",
+        "Administración ya puede ver el daño de Balones (2).",
       ),
     ).toBeOnTheScreen();
     expect(postedBody(fetcher)).toEqual([
@@ -65,13 +64,12 @@ describe("Trainer damage report for a quantity type", () => {
     ]);
   });
 
-  it("says a quantity type with none usable has nothing to report", async () => {
+  it("says a quantity type with none usable has nothing to report (E-I11a)", async () => {
     const screen = await openReport(routeFetcher(routes(studio(0, 5))));
     await chooseBalones(screen);
 
-    expect(
-      screen.getByText("No hay ninguno que se pueda usar: ya están todos reportados."),
-    ).toBeOnTheScreen();
+    expect(screen.getByText("Todos ya están reportados.")).toBeOnTheScreen();
+    expect(screen.queryByText(/^No hay ninguno/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Uno más" })).toBeNull();
     await fireEvent.changeText(screen.getByLabelText("¿Qué pasó?"), "Se pinchó.");
     expect(screen.getByRole("button", { name: "Enviar reporte" })).toBeDisabled();
@@ -95,12 +93,28 @@ describe("Trainer damage report for a quantity type", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Enviar reporte" }));
 
     await waitFor(() =>
-      expect(screen.getByText("Solo hay 1 que se pueden usar.")).toBeOnTheScreen(),
+      expect(screen.getByText("Solo hay 1 que se puede usar.")).toBeOnTheScreen(),
     );
-    // E-I11b: the ruled kit aviso, its words in cuerpo ink.
-    expect(screen.getByText("Solo hay 1 que se pueden usar.")).toHaveStyle({ fontSize: 15 });
-    expect(screen.getByText("Hay 1 que se pueden usar")).toBeOnTheScreen();
+    // E-I11b: the ruled kit aviso, its words in cuerpo ink, and no title over the counter.
+    expect(screen.getByText("Solo hay 1 que se puede usar.")).toHaveStyle({ fontSize: 15 });
+    expect(screen.queryByText("Hay 1 que se pueden usar")).toBeNull();
+    expect(screen.getByText("¿Cuántos se dañaron?")).toBeOnTheScreen();
     expect(screen.getByTestId("report-fault-count")).toHaveTextContent("1");
     expect(screen.queryByText("Gracias por avisar")).toBeNull();
+  });
+
+  it("says in red that the report could not be sent (E-I10d)", async () => {
+    const fetcher = routeFetcher(
+      routes(studio(11), () => jsonResponse({ code: "boom", status: 500 }, 500)),
+    );
+    const screen = await openReport(fetcher);
+    await chooseBalones(screen);
+    await fireEvent.changeText(screen.getByLabelText("¿Qué pasó?"), "Se pincharon dos.");
+    await fireEvent.press(screen.getByRole("button", { name: "Enviar reporte" }));
+
+    await waitFor(() =>
+      expect(screen.getByText("No pudimos enviar el reporte.")).toBeOnTheScreen(),
+    );
+    expect(screen.getByText("Hay 11 que se pueden usar")).toBeOnTheScreen();
   });
 });
