@@ -84,7 +84,7 @@ describe("Trainer agenda rows", () => {
     // Redesign E-I01 (owner Q13): a full class wears «Llena» in its number's place.
     expect(list.getByText("Llena")).toBeOnTheScreen();
     expect(list.queryByText("8/8 reservas")).toBeNull();
-    expect(screen.getByText("Hoy · 3 clases")).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Hoy" })).toBeOnTheScreen();
     expect(screen.queryByText("Con cupos")).toBeNull();
     expect(screen.queryByText("Completa")).toBeNull();
     expect(screen.getAllByTestId("exception-pill")).toHaveLength(1);

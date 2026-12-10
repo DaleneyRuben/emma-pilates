@@ -232,7 +232,7 @@ describe("Horario (v2 HOR boards)", () => {
     expect(await screen.findByText("Llena")).toBeOnTheScreen();
     expect(within(screen.getByTestId("next-class-hero")).getByText("Llena")).toBeOnTheScreen();
     expect(screen.queryByText("12/12 reservas")).toBeNull();
-    expect(screen.getByText("2 canceladas por mínimo")).toBeOnTheScreen();
+    expect(screen.getByText("2 canceladas por pocas reservas")).toBeOnTheScreen();
     expect(screen.getByText("Ver")).toBeOnTheScreen();
   });
 
@@ -258,7 +258,7 @@ describe("Horario (v2 HOR boards)", () => {
     await fireEvent.press(screen.getByTestId("tab-schedule"));
 
     expect(await screen.findByText("Todas las clases de hoy se cancelaron")).toBeOnTheScreen();
-    expect(screen.getByText("1 cancelada por mínimo")).toBeOnTheScreen();
+    expect(screen.getByText("1 cancelada por pocas reservas")).toBeOnTheScreen();
   });
 
   it("reads the length and the waitlist to a screen reader", async () => {
