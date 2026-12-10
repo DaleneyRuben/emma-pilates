@@ -95,13 +95,11 @@ const requireAssistant = (principal: AuthenticatedPrincipal): StaffIdentity => {
   return principal.identity;
 };
 
-// Selling stays with the front desk and the Administrator: the Coordinator
-// never sees a price or a Credit amount (ADR-0102).
-const requireSeller = (principal: AuthenticatedPrincipal): StaffIdentity => {
-  const identity = requireAssistant(principal);
-  if (identity.role === 'coordinator') throw new BookingAccessDeniedError();
-  return identity;
-};
+// Staff usability 3.3 (owner, 2026-12-05): the Coordinator sells a Plan too,
+// so she sees the price of what she sells; never payments, cash totals,
+// salaries, or costs (changes ADR-0102/0108).
+const requireSeller = (principal: AuthenticatedPrincipal): StaffIdentity =>
+  requireAssistant(principal);
 
 type ClientLookup = {
   findClient(clientId: string): Promise<AssistantClientSummary | null>;

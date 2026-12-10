@@ -347,7 +347,8 @@ describe('Assistant Plan quotes and cash Payment', () => {
     });
   });
 
-  it('never quotes prices to the Coordinator, who does not sell (ADR-0102)', async () => {
+  // Staff usability 3.3 (owner, 2026-12-05): the Coordinator sells too.
+  it('quotes the Plans to the Coordinator, who now sells', async () => {
     await expect(
       quotePlansForClient(
         { clientId: 'client-id' },
@@ -357,7 +358,7 @@ describe('Assistant Plan quotes and cash Payment', () => {
           listVisiblePlans: jest.fn().mockResolvedValue(plans),
         },
       ),
-    ).rejects.toBeInstanceOf(BookingAccessDeniedError);
+    ).resolves.toMatchObject({ creditAvailableCentavos: 0 });
   });
 
   it('records the cash Payment and returns the activated Subscription', async () => {
