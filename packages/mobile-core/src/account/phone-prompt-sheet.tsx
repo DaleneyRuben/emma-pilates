@@ -49,9 +49,8 @@ export function PhonePromptSheet({
     >
       <SheetLeadDisc icon="phone" testID="phone-prompt-disc" />
       <SheetHeading>{missing ? "Agrega tu celular" : "Revisa tu celular"}</SheetHeading>
-      <Text variant="cuerpo">
-        {missing ? reason : `El número que tenemos no es un celular válido. ${reason}`}
-      </Text>
+      {/* C02h2: «Revisa tu celular» says it in the field's error, no paragraph. */}
+      {missing ? <Text variant="cuerpo">{reason}</Text> : null}
       <PhoneField
         error={error ?? undefined}
         onChange={onChange}

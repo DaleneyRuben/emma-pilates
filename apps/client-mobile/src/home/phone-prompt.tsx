@@ -40,8 +40,9 @@ export function PhonePrompt({ client }: { client: ClientProfileDto }) {
   const needed = missing || phoneProblem(start.country, start.digits) !== null;
   const [open, setOpen] = useState(snoozedClientId !== client.id);
   const [phone, setPhone] = useState<PhoneValue>(start);
-  // E1: the sheet opens without an error; it shows once she types or saves.
-  const [touched, setTouched] = useState(false);
+  // E1: «Agrega tu celular» opens without an error; it shows once she types or
+  // saves. C02h2: «Revisa tu celular» has no paragraph, so the error shows at once.
+  const [touched, setTouched] = useState(!missing);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [saved, setSaved] = useState(false);
