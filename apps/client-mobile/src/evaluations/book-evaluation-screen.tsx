@@ -201,7 +201,7 @@ export function BookEvaluationScreen({
             <>
               <View>
                 <SectionTitle>1 · Paga con el QR del estudio</SectionTitle>
-                <TransferQrCard amount={formatBolivianos(slot.priceCentavos)} fetcher={fetcher} />
+                <TransferQrCard fetcher={fetcher} />
               </View>
               <View>
                 <SectionTitle>2 · Sube tu comprobante</SectionTitle>

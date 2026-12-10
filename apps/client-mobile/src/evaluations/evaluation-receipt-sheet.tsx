@@ -1,11 +1,5 @@
 import type { ClientEvaluationDto } from "@pilates/api-contracts";
-import {
-  formatBolivianos,
-  FormSheet,
-  SectionTitle,
-  SheetHeading,
-  surfaces,
-} from "@pilates/mobile-core";
+import { FormSheet, SectionTitle, SheetHeading, surfaces } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
 import { ReceiptRow, receiptStateOf } from "../payments/receipt-row";
@@ -30,17 +24,12 @@ export function EvaluationReceiptSheet({
   onAttach: () => void;
   onClose: () => void;
 }) {
-  const amount =
-    evaluation !== null && evaluation.priceCentavos > 0
-      ? formatBolivianos(evaluation.priceCentavos)
-      : undefined;
-
   return (
     <FormSheet onClose={onClose} testID="evaluation-receipt-sheet" visible={evaluation !== null}>
       <SheetHeading>Sube tu comprobante</SheetHeading>
       <View>
         <SectionTitle>1 · Paga con el QR del estudio</SectionTitle>
-        <TransferQrCard amount={amount} fetcher={fetcher} />
+        <TransferQrCard fetcher={fetcher} />
       </View>
       <View>
         <SectionTitle>2 · Sube tu comprobante</SectionTitle>

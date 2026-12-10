@@ -98,16 +98,7 @@ function QrAction({
  * the QR and in the view, adds it to the photo library (MOB-063). Round 2
  * (C10, C10a): no «Escanéalo…» line and no note under the enlarged QR.
  */
-export function TransferQrCard({
-  fetcher,
-}: {
-  /**
-   * @deprecated Round 2 drew out the «Escanéalo… Bs 70» line, so it is no
-   * longer shown; the evaluation screens still pass it (CL-EVAL to drop).
-   */
-  amount?: string;
-  fetcher: typeof globalThis.fetch;
-}) {
+export function TransferQrCard({ fetcher }: { fetcher: typeof globalThis.fetch }) {
   const { failed, qr, retry } = useQrImage(fetcher);
   const uri = qr?.uri ?? null;
   const ratio = qr?.ratio ?? 1;
