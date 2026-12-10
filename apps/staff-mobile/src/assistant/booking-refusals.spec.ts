@@ -1,0 +1,25 @@
+import { bookingRefusal } from "./booking-refusals";
+
+// Redesign round 2 (E-R boards): the refusals read short, on the class she is booking.
+describe("bookingRefusal", () => {
+  it("says the class is already hers, or that she already waits for it", () => {
+    expect(bookingRefusal("active_booking_exists")).toBe("Ya tiene esta clase reservada.");
+    expect(bookingRefusal("active_waitlist_entry_exists")).toBe("Ya está en la lista de espera.");
+  });
+
+  it("keeps the other refusals", () => {
+    expect(bookingRefusal("booking_overlap")).toBe("La clienta ya tiene una reserva a esa hora.");
+    expect(bookingRefusal("no_eligible_subscription")).toBe(
+      "La clienta no tiene clases disponibles en su plan.",
+    );
+    expect(bookingRefusal("booking_access_denied")).toBe("Solo puedes reservar en tus sucursales.");
+    expect(bookingRefusal("booking_window_exceeded")).toBe(
+      "Esa clase todavía no abre para reservar.",
+    );
+  });
+
+  it("has nothing for a code it does not know", () => {
+    expect(bookingRefusal("something_else")).toBeUndefined();
+    expect(bookingRefusal(null)).toBeUndefined();
+  });
+});
