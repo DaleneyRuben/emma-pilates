@@ -9,6 +9,9 @@ export const lineKinds = {
   new_client: 'NEW_CLIENT',
   bonus: 'BONUS',
   evaluation: 'EVALUATION',
+  attendance_pending: 'ATTENDANCE_PENDING',
+  nobody_attended: 'NOBODY_ATTENDED',
+  attendance_in_review: 'ATTENDANCE_IN_REVIEW',
 } as const;
 
 export type LineKind = keyof typeof lineKinds;

@@ -17,6 +17,8 @@ const reasonNames: Record<PrismaContactAlertReason, ContactAlertReason> = {
   FEWER_THAN_2_CLASSES_BY_DAY_15: 'fewer_than_2_classes_by_day_15',
   FEWER_THAN_4_CLASSES_IN_FIRST_30_DAYS:
     'fewer_than_4_classes_in_first_30_days',
+  PLAN_ENDS_WITHIN_5_DAYS: 'plan_ends_within_5_days',
+  PLAN_EXPIRED_NOT_RENEWED: 'plan_expired_not_renewed',
 };
 
 export const createPrismaContactAlerts = (

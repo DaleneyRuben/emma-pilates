@@ -57,6 +57,7 @@ model Booking {
   rescheduledTo          Booking?                  @relation("BookingRescheduleChain", fields: [rescheduledToBookingId], references: [id], onDelete: Restrict)
   rescheduledFrom        Booking?                  @relation("BookingRescheduleChain")
   attendanceRecord       AttendanceRecord?
+  arrivals               BookingArrival[]
   guestPasses            GuestPass[]
   promotedWaitlistEntry  WaitlistEntry?            @relation("WaitlistPromotion")
   allowanceAdjustment    AllowanceAdjustment?
@@ -108,5 +109,27 @@ model AttendanceRecord {
 
   @@index([recordedByAccountId])
   @@map("attendance_records")
+  @@schema("booking")
+}
+
+// The Assistant's «Llegó» at the front desk. At most one live row per
+// Booking (a partial unique index in the migration); «Deshacer» sets
+// deletedAt and a new tap adds a row.
+model BookingArrival {
+  id                  String    @id @default(uuid()) @db.Uuid
+  bookingId           String    @map("booking_id") @db.Uuid
+  recordedByAccountId String    @map("recorded_by_account_id") @db.Uuid
+  recordedAt          DateTime  @map("recorded_at") @db.Timestamptz(3)
+  deletedAt           DateTime? @map("deleted_at") @db.Timestamptz(3)
+  deletedByAccountId  String?   @map("deleted_by_account_id") @db.Uuid
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  booking             Booking   @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  recordedByAccount   Account   @relation("BookingArrivalRecordedBy", fields: [recordedByAccountId], references: [id], onDelete: Restrict)
+  deletedByAccount    Account?  @relation("BookingArrivalDeletedBy", fields: [deletedByAccountId], references: [id], onDelete: Restrict)
+
+  @@index([bookingId])
+  @@index([recordedByAccountId])
+  @@index([deletedByAccountId])
+  @@map("booking_arrivals")
   @@schema("booking")
 }

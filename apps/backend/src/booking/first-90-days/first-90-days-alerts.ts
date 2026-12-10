@@ -5,6 +5,8 @@ export const contactAlertReasons = [
   'no_booking_7_days',
   'fewer_than_2_classes_by_day_15',
   'fewer_than_4_classes_in_first_30_days',
+  'plan_ends_within_5_days',
+  'plan_expired_not_renewed',
 ] as const;
 
 export type ContactAlertReason = (typeof contactAlertReasons)[number];
