@@ -25,7 +25,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { ClientContactActions, ClientContactsCard } from "../coordinator/client-contact-panel";
+import { ClientContactActions, ClientContactsCard } from "../coordinator/client-contact-blocks";
 import { useContactLogging } from "../coordinator/contact-logging";
 import { useStaffFetcher } from "../staff-fetcher";
 import { bodyScroll } from "../ui/card-pieces";

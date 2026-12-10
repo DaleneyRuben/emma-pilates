@@ -1,38 +1,20 @@
-import {
-  type ClientContactDto,
-  getGetAssistantClientOverviewQueryKey,
-  useListClientContacts,
-} from "@pilates/api-contracts";
+import { useListClientContacts } from "@pilates/api-contracts";
 import { Chevron, NoticeRow, spacing, surfaces, Text, TextButton } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
-import { useQueryClient } from "@tanstack/react-query";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
 import { CardLabel } from "../ui/card-pieces";
-import { type ContactLogging, type ContactTarget, useContactLogging } from "./contact-logging";
+import { type ContactLogging, type ContactTarget } from "./contact-logging";
 import { ContactActions } from "./contact-list-parts";
 import { contactEntryLine, contactUnreachable, contactWhatsAppHref } from "./contact-list-copy";
 
-export { callHref } from "./contact-list-copy";
-
 /** E-C14a: «Sin teléfono: háblale en el estudio.» or the incomplete number. */
-export const unreachableNote = (phone: string | null): string | null => {
+const unreachableNote = (phone: string | null): string | null => {
   const unreachable = contactUnreachable(phone);
   if (unreachable === null) return null;
   return unreachable.kind === "none" ? "Sin teléfono: háblale en el estudio." : unreachable.line;
 };
-
-/** Her name from the ficha already on screen, when the caller does not pass it. */
-function useOverviewName(clientId: string, given: string | undefined): string {
-  const queryClient = useQueryClient();
-  if (given !== undefined) return given;
-  const cached = queryClient.getQueryData<{
-    status: number;
-    data?: { client?: { name?: string } };
-  }>(getGetAssistantClientOverviewQueryKey(clientId));
-  return cached?.data?.client?.name ?? "";
-}
 
 /**
  * E-C14 / C14a: WhatsApp and the phone button, or the note card when her
@@ -129,39 +111,6 @@ export function ClientContactsCard({
         </Pressable>
       )}
     </View>
-  );
-}
-
-/**
- * The Coordinator's contact block on the ficha (E-C14): the actions, then
- * «Contactos». A screen that owns its notices passes its own `logging` and
- * renders `logging.overlay` as the last child of its `Screen`; without one the
- * panel keeps its own and draws the sheet and notices inline.
- */
-export function ClientContactPanel({
-  clientId,
-  logging: given,
-  look,
-  name,
-  phone,
-}: {
-  clientId: string;
-  /** Kept for the ficha's call; the card reads `listClientContacts` instead. */
-  contact?: ClientContactDto;
-  logging?: ContactLogging;
-  look?: "outline" | "solid";
-  name?: string;
-  phone: string | null;
-}) {
-  const own = useContactLogging();
-  const logging = given ?? own;
-  const target = { clientId, name: useOverviewName(clientId, name), phone };
-  return (
-    <>
-      <ClientContactActions logging={logging} look={look} target={target} />
-      <ClientContactsCard logging={logging} target={target} />
-      {given === undefined ? own.overlay : null}
-    </>
   );
 }
 
