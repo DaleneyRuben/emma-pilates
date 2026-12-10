@@ -34,6 +34,29 @@ const verbs: Record<NotificationReviewDto["outcome"], string> = {
   withdrawn: "retirado",
 };
 
+// E-F07 «Congelamiento · 14 al 20 dic»: no weekdays, the month once when shared.
+function shortDays(startsOn: string | null, endsOn: string | null): string | null {
+  if (startsOn === null || endsOn === null) return null;
+  const start = new Date(`${startsOn}T12:00:00.000Z`);
+  const end = new Date(`${endsOn}T12:00:00.000Z`);
+  const month = (date: Date) => months[date.getUTCMonth()];
+  const first =
+    start.getUTCMonth() === end.getUTCMonth()
+      ? `${start.getUTCDate()}`
+      : `${start.getUTCDate()} ${month(start)}`;
+  return `${first} al ${end.getUTCDate()} ${month(end)}`;
+}
+
+/**
+ * E-F07: the round 2 reviews. Their structured lines need BG-8, so until then
+ * they sit on top of «Por revisar» with the notice's own words.
+ */
+const plainReviewTypes: ReadonlySet<string> = new Set([
+  "attendance_review",
+  "day_off_requested",
+  "sale_mistake_reported",
+]);
+
 /**
  * Walkthrough n.º 12 (E-F07): the Administrator's receipt and Freeze
  * notices, no longer grouped: pending ones on top, decided ones below, and
@@ -44,22 +67,26 @@ export function splitStaffNotices(items: readonly NotificationDto[]): {
   decided: NotificationDto[];
   rest: NotificationDto[];
 } {
+  const plain: NotificationDto[] = [];
   const pending: NotificationDto[] = [];
   const decided: NotificationDto[] = [];
   const rest: NotificationDto[] = [];
   for (const item of items) {
-    if (item.review === undefined || item.review === null) rest.push(item);
+    if (plainReviewTypes.has(item.type)) plain.push(item);
+    else if (item.review === undefined || item.review === null) rest.push(item);
     else if (item.review.outcome === "pending") pending.push(item);
     else decided.push(item);
   }
-  return { pending, decided, rest };
+  return { pending: [...plain, ...pending], decided, rest };
 }
 
 /** The two lines of a review notice (E-F07). */
 export function reviewLine(notification: NotificationDto, now: Date): NoticeLine {
   const review = notification.review;
   if (review === undefined || review === null) {
-    return { title: notification.title, detail: notification.message };
+    return plainReviewTypes.has(notification.type)
+      ? { title: notification.message, detail: notification.title }
+      : { title: notification.title, detail: notification.message };
   }
   const amount = review.amountCentavos === null ? null : formatMoney(review.amountCentavos);
   const days = freezeDays(review.startsOn, review.endsOn);
@@ -67,18 +94,23 @@ export function reviewLine(notification: NotificationDto, now: Date): NoticeLine
     return review.subject === "payment"
       ? {
           title: [review.clientName, review.planName, amount].filter(Boolean).join(" · "),
-          detail: "Comprobante por revisar",
+          detail: "Comprobante por confirmar",
         }
       : {
           title: `${review.clientName} · ${review.planName}`,
-          detail: ["Congelamiento por revisar", days].filter(Boolean).join(" · "),
+          detail: ["Congelamiento", shortDays(review.startsOn, review.endsOn)]
+            .filter(Boolean)
+            .join(" · "),
         };
   }
   const subject = review.subject === "payment" ? "Pago" : "Congelamiento";
+  // E-F07a: a payment is «confirmado»; a withdrawal names nobody.
+  const verb =
+    review.subject === "payment" && review.outcome === "approved"
+      ? "confirmado"
+      : verbs[review.outcome];
   const by =
-    review.outcome === "withdrawn"
-      ? `${verbs.withdrawn} por la clienta`
-      : `${verbs[review.outcome]} por ${firstName(review.decidedByName)}`;
+    review.outcome === "withdrawn" ? verb : `${verb} por ${firstName(review.decidedByName)}`;
   const when =
     review.decidedAt === null ? null : inline(formatNotificationTime(review.decidedAt, now));
   return {

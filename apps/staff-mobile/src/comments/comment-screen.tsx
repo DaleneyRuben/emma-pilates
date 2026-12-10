@@ -100,7 +100,6 @@ function Triage({ children, comment }: { children: ReactNode; comment: AdminFeed
             setSaved(false);
             setNote(text);
           }}
-          placeholder="Ej.: Arreglamos la lista de reservas en la versión 1.0.2."
           value={note}
         />
         {failed ? <InlineError>No pudimos guardar. Inténtalo de nuevo.</InlineError> : null}

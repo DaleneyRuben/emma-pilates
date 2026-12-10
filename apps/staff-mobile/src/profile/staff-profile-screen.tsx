@@ -37,18 +37,20 @@ import { StaffPhotoSummary } from "./staff-photo-summary";
 import { branchesLabel } from "./staff-labels";
 
 type ProfileNavigation = {
-  navigate: (
-    screen:
-      | "Notifications"
-      | "PayTab"
-      | "MyPay"
-      | "ChangePassword"
-      | "Feedback"
-      | "Comments"
-      | "ReferralCode"
-      | "ViewAs"
-      | "PayoutQr",
-  ) => void;
+  navigate: ((screen: "ReportFault", params: { branchId: string }) => void) &
+    ((
+      screen:
+        | "FaultBranchPicker"
+        | "Notifications"
+        | "PayTab"
+        | "MyPay"
+        | "ChangePassword"
+        | "Feedback"
+        | "Comments"
+        | "ReferralCode"
+        | "ViewAs"
+        | "PayoutQr",
+    ) => void);
   setParams: (params: StaffProfileParams) => void;
 };
 
@@ -108,6 +110,8 @@ export function StaffProfileScreen({ route }: { route: { params?: StaffProfilePa
 
   const member = profile.data.data;
   const administrator = identity.session?.role === "administrator";
+  const reportsFaults =
+    identity.session?.role === "trainer" || identity.session?.role === "assistant";
   // Follow-up 293 (E-F01–E-F05, E-F29–E-F32): her Role and Branches are
   // facts, so they sit under her name instead of in a group of their own.
   const branches = branchesLabel(member);
@@ -118,19 +122,8 @@ export function StaffProfileScreen({ route }: { route: { params?: StaffProfilePa
     <Screen decoration="plank" style={styles.screen}>
       {header}
       <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
-        <StaffPhotoSummary
-          editable={viewingAs === null}
-          member={member}
-          note={
-            viewingAs !== null
-              ? `Mientras ves la app como ${viewingAs}, su foto, su contraseña, sus comentarios y su sesión son solo suyos.`
-              : administrator
-                ? // Item 8 (owner): no note sends her to «la web».
-                  undefined
-                : "Tu nombre y tu correo los actualiza administración."
-          }
-          roleLine={roleLine}
-        />
+        {/* E-F01, E-D26: her identity alone, no note under it. */}
+        <StaffPhotoSummary editable={viewingAs === null} member={member} roleLine={roleLine} />
         {/* Follow-up 293: no group holds a single row. Her work group first:
             the Administrator's «Administración», everyone else's «Tus pagos». */}
         {administrator ? (
@@ -214,6 +207,20 @@ export function StaffProfileScreen({ route }: { route: { params?: StaffProfilePa
           <View testID="profile-group-help">
             <SectionTitle>Ayuda</SectionTitle>
             <RowCard>
+              {reportsFaults ? (
+                // E-F01a, E-F02 (E-I17): first in Ayuda for the Trainer and the
+                // Assistant; one Branch goes straight to the form.
+                <ProfileRow
+                  icon="tool"
+                  label="Reportar una falla"
+                  onPress={() => {
+                    const [only, ...others] = member.branches;
+                    if (only !== undefined && others.length === 0) {
+                      navigation.navigate("ReportFault", { branchId: only.id });
+                    } else navigation.navigate("FaultBranchPicker");
+                  }}
+                />
+              ) : null}
               <ProfileRow
                 icon="message"
                 label="Envíanos tu opinión"

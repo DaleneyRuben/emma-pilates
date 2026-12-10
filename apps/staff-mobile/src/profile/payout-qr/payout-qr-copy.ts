@@ -15,13 +15,11 @@ export const payoutQrRowValue = (
   return undefined;
 };
 
-/** E-M08: what Administration said, as the push says it. */
-export const payoutQrProblemLine = (reason: string | null): string =>
-  reason === null
-    ? "Administración avisó que tu QR tiene un problema. Sube uno nuevo para que puedan pagarte."
-    : `Administración avisó: «${withPeriod(reason)}» Sube uno nuevo para que puedan pagarte.`;
+/** E-M08: what Administration said; E-M08a: without a reason, no line. */
+export const payoutQrProblemLine = (reason: string | null): string | null =>
+  reason === null || reason.trim() === "" ? null : `Administración avisó: «${withPeriod(reason)}»`;
 
-/** E44: the quoted reason ends its own sentence, so «Sube…» never runs on. */
+/** E44: the quoted reason ends its own sentence. */
 function withPeriod(text: string): string {
   const trimmed = text.trim();
   return /[.!?…]$/.test(trimmed) ? trimmed : `${trimmed}.`;
