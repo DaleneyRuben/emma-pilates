@@ -56,4 +56,15 @@ describe('booking cancellation (e2e)', () => {
       expect.objectContaining({ accountId: 'account-id' }),
     );
   });
+
+  it('spends the class when staff cancel late on the late-cancellation route', async () => {
+    await request(app.getHttpServer())
+      .post(`/api/v1/bookings/${bookingId}/late-cancellation`)
+      .set('authorization', bearer)
+      .expect(204);
+    expect(cancel).toHaveBeenCalledWith(
+      { bookingId, acceptsSpentClass: true },
+      expect.objectContaining({ accountId: 'account-id' }),
+    );
+  });
 });

@@ -205,18 +205,33 @@ export class BookingCancellationController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ operationId: 'cancelBooking' })
   @ApiParam({ name: 'bookingId', format: 'uuid' })
-  @ApiQuery({
-    name: 'acceptsSpentClass',
-    required: false,
-    type: Boolean,
-    description:
-      'Staff only (staff usability 3.2): «true» cancels inside the Cancellation Window, spending the class, after the app said so. Without it staff keep the 409.',
-  })
   @ApiNoContentResponse()
   async cancel(
     @Param('bookingId') bookingId: string,
     @Headers('authorization') authorization: string | undefined,
-    @Query('acceptsSpentClass') acceptsSpentClass?: string,
+  ): Promise<void> {
+    await this.cancelBooking(bookingId, authorization, false);
+  }
+
+  // Staff usability 3.2: staff cancel inside the Cancellation Window like the
+  // Client, spending the class, once the app has said so. DELETE keeps
+  // refusing staff there, so an older build never spends a class unasked.
+  @Post(':bookingId/late-cancellation')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ operationId: 'cancelBookingLate' })
+  @ApiParam({ name: 'bookingId', format: 'uuid' })
+  @ApiNoContentResponse()
+  async cancelLate(
+    @Param('bookingId') bookingId: string,
+    @Headers('authorization') authorization: string | undefined,
+  ): Promise<void> {
+    await this.cancelBooking(bookingId, authorization, true);
+  }
+
+  private async cancelBooking(
+    bookingId: string,
+    authorization: string | undefined,
+    acceptsSpentClass: boolean,
   ): Promise<void> {
     const parsedBookingId = parseUuid(bookingId);
     if (parsedBookingId === null) {
@@ -227,10 +242,7 @@ export class BookingCancellationController {
 
     try {
       await this.cancelBookingHandler(
-        {
-          bookingId: parsedBookingId,
-          acceptsSpentClass: acceptsSpentClass === 'true',
-        },
+        { bookingId: parsedBookingId, acceptsSpentClass },
         principal,
       );
     } catch (error) {
