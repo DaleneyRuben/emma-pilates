@@ -3,9 +3,11 @@ import type { PayStatementLineDto, StaffPayRowDto } from "@pilates/api-contracts
 import {
   moneyWithCents,
   paidOnLabel,
+  salaryLineDetail,
   salaryLinesRow,
   salaryReason,
   salarySubtitle,
+  shownSalaryLines,
 } from "./salary-format";
 
 const line = (kind: string, detail: string, amountCentavos: number) =>
@@ -72,13 +74,27 @@ describe("salary format", () => {
         ]),
       ),
     ).toBe("3 clases y 1 comisión");
+    // S12: a class nobody attended is a class; a Bs 0 cancellation is not shown at all.
+    expect(
+      salaryReason(
+        row("trainer", [
+          line("class", "a", 6_500),
+          line("nobody_attended", "b", 3_250),
+          line("minimum_not_met", "c", 0),
+          line("attendance_pending", "d", 0),
+        ]),
+      ),
+    ).toBe("3 clases");
   });
 
   it("counts the lines each role can open, and none for the Assistant", () => {
     expect(salaryLinesRow(row("nutritionist", evaluations))).toEqual({
       label: "Evaluaciones",
-      value: "8 hechas · 1 no vino",
+      value: "8 hechas · 1 faltó",
     });
+    expect(
+      salaryLinesRow(row("nutritionist", [...evaluations, line("evaluation", "x · no vino", 5_000)])),
+    ).toEqual({ label: "Evaluaciones", value: "8 hechas · 2 faltaron" });
     expect(salaryLinesRow(row("nutritionist", evaluations.slice(0, 2)))).toEqual({
       label: "Evaluaciones",
       value: "2 hechas",
@@ -87,13 +103,51 @@ describe("salary format", () => {
       salaryLinesRow(
         row("trainer", [line("class", "a", 6_500), line("minimum_not_met", "c", 2_500)]),
       ),
-    ).toEqual({ label: "Clases", value: "1 dictada · 1 por mínimo" });
+    ).toEqual({ label: "Clases", value: "1 dictada · 1 cancelada" });
+    // E-D32b (S12): «10 dictadas · 1 a mitad · 2 canceladas».
+    expect(
+      salaryLinesRow(
+        row("trainer", [
+          ...Array.from({ length: 10 }, () => line("class", "a", 6_500)),
+          line("nobody_attended", "b", 3_250),
+          line("minimum_not_met", "c", 2_500),
+          line("minimum_not_met", "d", 2_500),
+          line("minimum_not_met", "e", 0),
+        ]),
+      ),
+    ).toEqual({ label: "Clases", value: "10 dictadas · 1 a mitad · 2 canceladas" });
+    expect(
+      salaryLinesRow(
+        row("trainer", [
+          line("class", "a", 6_500),
+          line("attendance_pending", "b", 0),
+          line("attendance_pending", "c", 0),
+          line("attendance_in_review", "d", 0),
+        ]),
+      ),
+    ).toEqual({ label: "Clases", value: "1 dictada · 2 sin asistencia · 1 en revisión" });
     expect(
       salaryLinesRow(
         row("coordinator", [line("base", "Base", 350_000), line("new_client", "x", 5_000)]),
       ),
     ).toEqual({ label: "Clientas nuevas", value: "1" });
     expect(salaryLinesRow(row("assistant", [line("base", "Sueldo mensual", 280_000)]))).toBeNull();
+  });
+
+  // E-D35 (S12): «faltó», and no Bs 0 cancellation among her lines.
+  it("words the lines as the detail screen lists them", () => {
+    expect(salaryLineDetail(line("evaluation", "jue 12 nov · Ana Paz · no vino", 5_000))).toBe(
+      "jue 12 nov · Ana Paz · faltó",
+    );
+    expect(salaryLineDetail(line("evaluation", "mar 3 nov · Carla", 5_000))).toBe(
+      "mar 3 nov · Carla",
+    );
+    const kept = line("minimum_not_met", "jue 5 nov · 08:00", 2_500);
+    expect(
+      shownSalaryLines(
+        row("trainer", [line("class", "a", 6_500), kept, line("minimum_not_met", "b", 0)]),
+      ).map((item) => item.detail),
+    ).toEqual(["a", "jue 5 nov · 08:00"]);
   });
 
   it("subtitles each row by its standing (E-D31, E-D34)", () => {

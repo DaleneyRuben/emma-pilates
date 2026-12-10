@@ -119,6 +119,30 @@ export function staffPay(rows: Row[]) {
   };
 }
 
+export const attendanceReviewsPath = "/api/v1/administrator/attendance-reviews";
+
+/** E-D41's reviews: `open` still «En revisión», one already answered. */
+export function attendanceReviews(open: number) {
+  const review = (index: number, answer: "attended" | null) => ({
+    reviewId: `review-${index}`,
+    sessionId: `session-${index}`,
+    classTypeName: "Reformer",
+    branchName: "Centro",
+    trainerName: "Daniela Ortiz",
+    startsAt: "2026-11-20T12:00:00.000Z",
+    attendedClientNames: ["Carla Rivas"],
+    openedAt: "2026-11-20T13:00:00.000Z",
+    answer,
+    decidedAt: answer === null ? null : "2026-11-21T13:00:00.000Z",
+  });
+  return {
+    items: [
+      ...Array.from({ length: open }, (_, index) => review(index, null)),
+      review(open, "attended"),
+    ],
+  };
+}
+
 export const allRows = [daniela, camila, sofia, valeria, paula, lucia];
 
 /** Everything the Administrator's home reads, each overridable. */
@@ -141,6 +165,7 @@ export function homeRoutes(overrides: Record<string, (init?: RequestInit) => Res
         close: null,
       }),
     [staffPayPath]: () => jsonResponse(staffPay([])),
+    [attendanceReviewsPath]: () => jsonResponse(attendanceReviews(0)),
     ...overrides,
   };
 }

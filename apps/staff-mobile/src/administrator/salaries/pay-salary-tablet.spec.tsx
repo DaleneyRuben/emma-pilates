@@ -14,8 +14,8 @@ jest.mock("../../assistant/load-receipt-upload", () => ({
   }),
 }));
 
-async function changeAmount(screen: Awaited<ReturnType<typeof render>>, from: string, to: string) {
-  await fireEvent.press(screen.getByRole("button", { name: `Monto, ${from}, Cambiar` }));
+async function changeAmount(screen: Awaited<ReturnType<typeof render>>, to: string) {
+  await fireEvent.press(screen.getByRole("button", { name: "Cambiar monto" }));
   await fireEvent.changeText(screen.getByTestId("salary-amount-input"), to);
   await fireEvent.press(screen.getByTestId("salary-amount-confirm"));
 }
@@ -50,29 +50,29 @@ describe("Pagar sueldo on a tablet", () => {
     );
     await screen.findByRole("header", { name: "Sofía Mercado" });
 
-    await changeAmount(screen, "Bs 450,00", "400");
+    await changeAmount(screen, "400");
     await act(async () => {
       fireEvent.press(screen.getByRole("button", { name: "Comprobante, Adjuntar" }));
     });
     expect(await screen.findByRole("button", { name: "Comprobante, Adjunto" })).toBeOnTheScreen();
 
     await fireEvent.press(
-      screen.getByRole("button", { name: "Evaluaciones, 8 hechas · 1 no vino" }),
+      screen.getByRole("button", { name: "Evaluaciones, 8 hechas · 1 faltó" }),
     );
     const list = () => within(screen.getByTestId("pay-salary-split-list"));
     await waitFor(() => expect(screen.getByTestId("pay-salary-split-list")).toBeOnTheScreen());
     expect(list().getByRole("button", { name: "Comprobante, Adjunto" })).toBeOnTheScreen();
-    expect(list().getByRole("button", { name: "Monto, Bs 400,00, Cambiar" })).toBeOnTheScreen();
+    expect(within(list().getByTestId("pay-salary-block")).getByText("Bs 400")).toBeOnTheScreen();
     expect(list().getByRole("button", { name: "Marcar como pagado" })).toBeEnabled();
 
     // What she changes beside her lines is what Sueldos' panel shows on return.
-    await fireEvent.press(list().getByRole("button", { name: "Monto, Bs 400,00, Cambiar" }));
+    await fireEvent.press(list().getByRole("button", { name: "Cambiar monto" }));
     await fireEvent.changeText(screen.getByTestId("salary-amount-input"), "420");
     await fireEvent.press(screen.getByTestId("salary-amount-confirm"));
     await fireEvent.press(list().getByRole("button", { name: /Sueldos/ }));
     await waitFor(() => expect(screen.queryByTestId("pay-salary-split-list")).toBeNull());
     expect(
-      await screen.findByRole("button", { name: "Monto, Bs 420,00, Cambiar" }),
+      await within(screen.getByTestId("pay-salary-block")).findByText("Bs 420"),
     ).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Comprobante, Adjunto" })).toBeOnTheScreen();
   });

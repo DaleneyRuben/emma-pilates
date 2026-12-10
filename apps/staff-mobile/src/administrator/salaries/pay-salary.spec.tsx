@@ -4,7 +4,15 @@ import { clearMobileQueryCache, textVariants } from "@pilates/mobile-core";
 import App from "../../../App";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../../test-support";
 import { previousDay } from "./salary-format";
-import { allRows, homeRoutes, sofia, staffPay, staffPayPath, today } from "./salaries-test-support";
+import {
+  allRows,
+  daniela,
+  homeRoutes,
+  sofia,
+  staffPay,
+  staffPayPath,
+  today,
+} from "./salaries-test-support";
 
 jest.setTimeout(20_000);
 
@@ -22,12 +30,12 @@ jest.mock("../../assistant/load-receipt-upload", () => ({
   }),
 }));
 
-function payRoutes(approve: (init?: RequestInit) => Response) {
+function payRoutes(approve: (init?: RequestInit) => Response, who = sofia) {
   let rows = allRows;
   const bodies: unknown[] = [];
   const routes = homeRoutes({
     [staffPayPath]: () => jsonResponse(staffPay(rows)),
-    "POST /api/v1/administrator/pay-statements/statement-sofia/approve": (init) => {
+    [`POST /api/v1/administrator/pay-statements/${who.statement.id}/approve`]: (init) => {
       bodies.push(JSON.parse(String(init?.body)));
       const answer = approve(init);
       if (answer.status === 200) {
@@ -43,17 +51,15 @@ function payRoutes(approve: (init?: RequestInit) => Response) {
   return { bodies, routes };
 }
 
-async function openSofia(routes: ReturnType<typeof homeRoutes>) {
+async function openSofia(routes: ReturnType<typeof homeRoutes>, pay = "Pagar a Sofía Mercado, Bs 450") {
   const screen = await render(
     <App runtime={createStaffRuntime(routeFetcher(routes), "administrator")} />,
   );
   await fireEvent.press(
     await screen.findByTestId("administrator-home-salaries", {}, { timeout: 10_000 }),
   );
-  await fireEvent.press(
-    await screen.findByRole("button", { name: "Pagar a Sofía Mercado, Bs 450" }),
-  );
-  await screen.findByRole("header", { name: "Sofía Mercado" });
+  await fireEvent.press(await screen.findByRole("button", { name: pay }));
+  await screen.findByRole("header", { name: /^(Sofía Mercado|Daniela Ortiz)$/ });
   return screen;
 }
 
@@ -84,22 +90,52 @@ describe("Pagar un sueldo", () => {
     // E-D32a: the eyebrow is plain small caps over her name, no capsule.
     expect(screen.getByText("Nutricionista · noviembre")).toBeOnTheScreen();
     expect(screen.queryByTestId("screen-header-eyebrow-capsule")).toBeNull();
-    // E-D32a: «Vas a pagar», the amount, then what it pays.
+    // E-D32: «Vas a pagar», the amount, what it pays, and her QR at the side.
     const block = within(screen.getByTestId("pay-salary-block"));
     expect(block.getAllByText(/./).map((text) => text.props.children)).toEqual([
       "Vas a pagar",
       "Bs 450",
       "9 evaluaciones × Bs 50",
+      "Ver QR",
     ]);
-    expect(screen.getByRole("button", { name: "Monto, Bs 450,00, Cambiar" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Cambiar monto" })).toBeOnTheScreen();
+    expect(screen.queryByText("Bs 450,00")).toBeNull();
     expect(screen.getByText(/^Hoy, \S+ \d+ \S+$/)).toBeOnTheScreen();
     expect(
-      screen.getByRole("button", { name: "Evaluaciones, 8 hechas · 1 no vino" }),
+      screen.getByRole("button", { name: "Evaluaciones, 8 hechas · 1 faltó" }),
     ).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "QR de cobro, Ver" })).toBeOnTheScreen();
+    // E-D32: the button itself says what it waits for; no helper under it.
     const button = screen.getByRole("button", { name: "Marcar como pagado" });
     expect(button).toBeDisabled();
-    expect(screen.getByText("Adjunta el comprobante para marcarlo como pagado.")).toBeOnTheScreen();
+    expect(within(button).getByText("Adjunta el comprobante")).toBeOnTheScreen();
+    expect(screen.queryByText("Adjunta el comprobante para marcarlo como pagado.")).toBeNull();
+  });
+
+  it("opens her QR from the thumbnail on the hero (E-D32 → E-D36)", async () => {
+    const screen = await openSofia(payRoutes(paid).routes);
+
+    await fireEvent.press(screen.getByRole("button", { name: "QR de cobro: Ver QR" }));
+    expect(await screen.findByRole("header", { name: "Sofía Mercado" })).toBeOnTheScreen();
+    expect(screen.getByText("QR de cobro")).toBeOnTheScreen();
+  });
+
+  it("marks a QR with a problem on the hero and hides a missing one (E-D32c, E-D32d)", async () => {
+    const flagged = { ...sofia, payoutQr: "flagged" };
+    const screen = await openSofia(
+      homeRoutes({ [staffPayPath]: () => jsonResponse(staffPay([flagged])) }),
+      "Pagar a Sofía Mercado, Bs 450, QR con problema",
+    );
+    expect(screen.getByRole("button", { name: "QR de cobro: Con problema" })).toBeOnTheScreen();
+    await cleanup();
+    clearMobileQueryCache();
+
+    const none = { ...sofia, payoutQr: "none" };
+    const again = await openSofia(
+      homeRoutes({ [staffPayPath]: () => jsonResponse(staffPay([none])) }),
+    );
+    expect(again.queryByRole("button", { name: /^QR de cobro: / })).toBeNull();
+    expect(again.getByLabelText("QR de cobro, Sin subir")).toBeOnTheScreen();
   });
 
   it("pays with the receipt and goes back to Sueldos with the toast (E-D33, E-D34)", async () => {
@@ -107,18 +143,19 @@ describe("Pagar un sueldo", () => {
     const screen = await openSofia(routes);
 
     await attachReceipt(screen);
-    expect(screen.getByText("Le avisamos a Sofía y lo ve en Mis pagos.")).toBeOnTheScreen();
+    expect(screen.queryByText(/Le avisamos/)).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Marcar como pagado" }));
 
+    // E-D34: the toast alone, without «Le avisamos…».
     expect(await screen.findByText("Pagaste Bs 450 a Sofía")).toBeOnTheScreen();
-    expect(screen.getByText("Le avisamos y ya lo ve en Mis pagos")).toBeOnTheScreen();
+    expect(screen.queryByText(/Le avisamos/)).toBeNull();
     expect(bodies).toEqual([{ receiptImageAssetId: "asset-receipt" }]);
     await waitFor(() =>
       expect(
         within(screen.getByTestId("salary-row-statement-sofia")).getByText("Pagado hoy"),
       ).toBeOnTheScreen(),
     );
-    expect(screen.getByLabelText("Por pagar · 3 · Bs 5.270 en total")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Por pagar · 3 · Bs 5.270")).toBeOnTheScreen();
   });
 
   it("pays another amount on an earlier day", async () => {
@@ -126,15 +163,16 @@ describe("Pagar un sueldo", () => {
     const screen = await openSofia(routes);
     const yesterday = previousDay(today);
 
-    await fireEvent.press(screen.getByRole("button", { name: "Monto, Bs 450,00, Cambiar" }));
-    // E41: the sheet asks its question on screen.
-    expect(screen.getByText("¿Cuánto le pagas?")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Cambiar monto" }));
+    // E-D32e: «Monto», the field and «Usar este monto», nothing else.
+    expect(screen.getByDisplayValue("450,00")).toBeOnTheScreen();
+    expect(screen.queryByText(/Si le pagas otro monto/)).toBeNull();
+    expect(screen.queryByText("Volver")).toBeNull();
     await fireEvent.changeText(screen.getByTestId("salary-amount-input"), "400");
     await fireEvent.press(screen.getByTestId("salary-amount-confirm"));
     expect(
-      await screen.findByRole("button", { name: "Monto, Bs 400,00, Cambiar" }),
+      await within(screen.getByTestId("pay-salary-block")).findByText("Bs 400"),
     ).toBeOnTheScreen();
-    expect(within(screen.getByTestId("pay-salary-block")).getByText("Bs 400")).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: /^Fecha del pago, Hoy/ }));
     // The sheet offers the current month only.
@@ -203,6 +241,7 @@ describe("Pagar un sueldo", () => {
     await fireEvent.press(pay);
 
     expect(await screen.findByText("Este sueldo no está por pagar")).toBeOnTheScreen();
+    expect(screen.getByText("Ya está pagado o todavía no se puede pagar.")).toBeOnTheScreen();
     expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
     expect(
       screen.queryByTestId("empty-state-icon-check", { includeHiddenElements: true }),
@@ -219,7 +258,28 @@ describe("Pagar un sueldo", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Marcar como pagado" }));
 
     expect(
-      await screen.findByText("Este sueldo ya estaba pagado. Vuelve a Sueldos para verlo."),
+      await screen.findByText("Este sueldo ya estaba pagado."),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText(/Pagaste/)).toBeNull();
+  });
+
+  // BE-GAPS (#445): a Bs 0 class still waiting for attendance blocks paying her.
+  it("says a trainer's attendance is missing when the approval is refused for it", async () => {
+    const screen = await openSofia(
+      payRoutes(
+        () => jsonResponse({ code: "pay_statement_attendance_pending", status: 409 }, 409),
+        daniela,
+      ).routes,
+      "Pagar a Daniela Ortiz, Bs 1.430",
+    );
+
+    await attachReceipt(screen);
+    await fireEvent.press(screen.getByRole("button", { name: "Marcar como pagado" }));
+
+    expect(
+      await screen.findByText(
+        "Falta que Daniela tome asistencia de una clase. Podrás pagar este sueldo cuando la tome.",
+      ),
     ).toBeOnTheScreen();
     expect(screen.queryByText(/Pagaste/)).toBeNull();
   });
