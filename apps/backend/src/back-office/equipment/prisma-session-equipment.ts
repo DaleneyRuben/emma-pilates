@@ -16,6 +16,7 @@ import {
   type IssueReport,
 } from './equipment-records';
 import { recordStockDamage } from './equipment-stock-records';
+import { requireActiveBranch } from '../booking-references';
 import type { BackOfficeActor } from '../back-office-errors';
 import {
   equipmentTypeOfClassType,
@@ -192,6 +193,7 @@ export const createPrismaSessionEquipment = (
     principal: AuthenticatedPrincipal,
   ) => {
     requireBranchReporter(principal, input.branchId);
+    await requireActiveBranch(prisma, input.branchId);
     const listed = await listAt(prisma, input.branchId, null);
     return { branchId: input.branchId, types: listed.types };
   },
@@ -202,12 +204,13 @@ export const createPrismaSessionEquipment = (
   ) => {
     const actor = requireBranchReporter(principal, input.branchId);
     return prisma
-      .$transaction((transaction) =>
-        reportAt(transaction, input.branchId, input, actor, {
+      .$transaction(async (transaction) => {
+        await requireActiveBranch(transaction, input.branchId);
+        return reportAt(transaction, input.branchId, input, actor, {
           now: dependencies.now(),
           record: dependencies.record ?? defaultNotificationRecorder,
-        }),
-      )
+        });
+      })
       .catch(translateEquipmentError);
   },
 });

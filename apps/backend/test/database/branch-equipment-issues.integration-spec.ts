@@ -100,4 +100,21 @@ describe('a fault reported from a Branch', () => {
       ),
     ).resolves.toBe('back_office_access_denied');
   });
+
+  it('refuses a Branch the studio has archived', async () => {
+    const urubo = branchIdOf('urubo');
+    await world.prisma.branch.update({
+      where: { id: urubo },
+      data: { archivedAt: fixtureNow },
+    });
+    await expect(
+      codeOf(
+        world
+          .principalOf('emma.vargas@example.com')
+          .then((principal) =>
+            equipment().listBranchEquipment({ branchId: urubo }, principal),
+          ),
+      ),
+    ).resolves.toBe('branch_archived');
+  });
 });
