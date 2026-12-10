@@ -225,18 +225,19 @@ describe("FeedbackScreen (REL-012)", () => {
         screen.getByText("No pudimos enviar tu comentario. Inténtalo de nuevo."),
       ).toBeOnTheScreen();
     });
-    // C25g, E-F11d: one ink alert and the sentence in cuerpo ink inside the box.
+    // C25g, E-F11d, §7b: one Destructivo alert and the sentence in cuerpo
+    // Destructivo inside a white box with a Destructivo rule.
     const box = screen.getByTestId("feedback-failure");
     expect(box).toHaveStyle({
-      backgroundColor: "#FEF6F2",
-      borderColor: "#CDA697",
+      backgroundColor: "#FFFBFB",
+      borderColor: "#A04640",
       borderWidth: 1.5,
     });
     expect(
       within(box).getAllByTestId(/^glyph-|^inline-error-icon/, { includeHiddenElements: true }),
     ).toHaveLength(1);
     expect(screen.getByText("No pudimos enviar tu comentario. Inténtalo de nuevo.")).toHaveStyle({
-      color: "#93615D",
+      color: "#A04640",
       fontSize: 15,
     });
     await fireEvent.press(sendButton(screen));
