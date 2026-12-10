@@ -99,7 +99,7 @@ describe("The outcome badge (MOB-035)", () => {
   it.each([
     ["activate-account", "activation", "expired", "Este enlace ya no es válido"],
     ["activate-account", "activation", "removed", "Esta invitación ya no está activa"],
-    ["recover-password", "password_recovery", "expired", "Este enlace ya no es válido"],
+    // C21e's dead reset link draws no disc (password-link-screen.spec).
   ] as const)(
     "draws the Palo de rosa clock on a dead %s link (%s, %s)",
     async (type, purpose, status, title) => {
