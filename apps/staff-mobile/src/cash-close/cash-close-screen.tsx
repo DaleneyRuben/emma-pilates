@@ -24,7 +24,7 @@ import { CashCloseSummary } from "./cash-close-summary";
 
 // S25: the Assistant's (or the Administrator's) daily Cash Close (BKO-003).
 export function CashCloseScreen() {
-  const navigation = useNavigation<{ goBack: () => void; navigate: (tab: "ClientsTab") => void }>();
+  const navigation = useNavigation<{ goBack: () => void }>();
   // The Assistant's Caja tab; the Administrator opens it from Pagos.
   const root = useIsStackRoot();
   const fetcher = useStaffFetcher();
@@ -39,6 +39,7 @@ export function CashCloseScreen() {
   // Pick C's «Sí hay efectivo en la caja» opens the count after all.
   const [countAnyway, setCountAnyway] = useState(false);
   const day = today.data?.status === 200 ? today.data.data : undefined;
+  const blind = day?.blindCount === true;
 
   const refresh = async (close: CashCloseDto | null, failure: string | null) => {
     setNotice(failure);
@@ -94,7 +95,6 @@ export function CashCloseScreen() {
     body = (
       <CashCloseSummary
         close={day.close}
-        doneLabel={root ? "Ir a Clientas" : "Volver"}
         lead={
           <>
             {lead}
@@ -105,11 +105,11 @@ export function CashCloseScreen() {
             )}
           </>
         }
-        onDone={() => (root ? navigation.navigate("ClientsTab") : navigation.goBack())}
         root={root}
       />
     );
-  } else if (day.cashPaymentCount === 0 && !countAnyway) {
+  } else if (!blind && day.cashPaymentCount === 0 && !countAnyway) {
+    // OQ-14 (a): a blind count never hears that there was no cash today.
     body = (
       <CashCloseNoCash
         branch={branches.branch}
@@ -124,15 +124,17 @@ export function CashCloseScreen() {
   } else {
     body = (
       <CashCloseForm
+        blind={blind}
         branch={branches.branch}
-        cashPaymentCount={day.cashPaymentCount}
         expectedCentavos={day.expectedCentavos}
         fetcher={fetcher}
         key={branchId}
         lead={lead}
         onClosed={refresh}
         onNoCash={
-          day.cashPaymentCount === 0 && countAnyway ? () => setCountAnyway(false) : undefined
+          !blind && day.cashPaymentCount === 0 && countAnyway
+            ? () => setCountAnyway(false)
+            : undefined
         }
         root={root}
         voidedCashCentavos={day.voidedCashCentavos ?? 0}
@@ -140,10 +142,13 @@ export function CashCloseScreen() {
     );
   }
 
+  // E-S08a/b: from Pagos the chips name the Branch, so the date stands alone.
   const where =
     day === undefined || branches.branch === null
       ? undefined
-      : `${formatTitleDate(day.businessDate)} · ${branches.branch.name}`;
+      : root
+        ? `${formatTitleDate(day.businessDate)} · ${branches.branch.name}`
+        : formatTitleDate(day.businessDate);
   const title = day?.close ? "Caja" : "Cerrar caja";
 
   // The band stays put above the body (E-S04); from Pagos the screen is a task

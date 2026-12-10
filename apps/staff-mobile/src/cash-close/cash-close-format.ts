@@ -31,9 +31,11 @@ export function differenceValue(centavos: number): string {
   return centavos < 0 ? `Falta ${amount}` : `Sobra ${amount}`;
 }
 
-export function describeCashSales(count: number, branchName: string): string {
-  if (count === 0) return "Todavía no hay ventas en efectivo hoy.";
-  return `${count} ${count === 1 ? "venta" : "ventas"} en efectivo hoy en ${branchName}`;
+// «Cuadra», «Faltan Bs 10», «Sobran Bs 5,50»: the closed day (E-S07, decision 5.10, OQ-15).
+export function summaryDifference(centavos: number): string {
+  if (centavos === 0) return "Cuadra";
+  const amount = formatMoney(Math.abs(centavos));
+  return centavos < 0 ? `Faltan ${amount}` : `Sobran ${amount}`;
 }
 
 export const cashCloseProblems: Record<string, string> = {

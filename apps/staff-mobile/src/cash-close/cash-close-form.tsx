@@ -22,7 +22,6 @@ import { CashCloseFrame } from "./cash-close-frame";
 import {
   cashCloseFailure,
   cashCloseProblems,
-  describeCashSales,
   describeDifference,
   differenceValue,
   formatSignedBolivianos,
@@ -72,15 +71,15 @@ export function useRecordCashClose(
 }
 
 /**
- * FIX-083 (Cerrar caja pick A): she counts first, in one large amount field;
- * the expected cash and the difference appear under it only once she has
- * typed her count (FIX-090), and closing asks once more because a close
- * cannot be undone. E-S05: each part on its white card, the button and its
- * reminder in the white footer.
+ * FIX-083 (Cerrar caja pick A): she counts first, in one large amount field,
+ * and closing asks once more because a close cannot be undone. A blind count
+ * (decision 3.5, `CashTodayDto.blindCount`, E-S05) shows only the count and
+ * «Nota (opcional)»; otherwise (E-S08a) the expected cash and the difference
+ * appear under the count once she has typed it (FIX-090).
  */
 export function CashCloseForm({
+  blind,
   branch,
-  cashPaymentCount,
   expectedCentavos,
   fetcher,
   lead,
@@ -89,8 +88,9 @@ export function CashCloseForm({
   root,
   voidedCashCentavos,
 }: {
+  /** The Assistant counts without seeing what is expected (decision 3.5). */
+  blind: boolean;
   branch: { id: string; name: string };
-  cashPaymentCount: number;
   expectedCentavos: number;
   fetcher: typeof globalThis.fetch;
   /** What leads the body, such as the Branch chips. */
@@ -112,10 +112,7 @@ export function CashCloseForm({
 
   const close = async () => {
     if (countedCentavos === null) return;
-    await record(
-      countedCentavos,
-      differenceCentavos === 0 || note.trim() === "" ? null : note.trim(),
-    );
+    await record(countedCentavos, note.trim() === "" ? null : note.trim());
     setConfirming(false);
   };
 
@@ -127,9 +124,6 @@ export function CashCloseForm({
         onPress={() => setConfirming(true)}
         testID="cash-close-submit"
       />
-      <Text style={styles.centered} variant="secundario">
-        Te pediremos confirmar: un cierre no se puede deshacer.
-      </Text>
       {onNoCash === undefined ? null : (
         <TextButton
           label="No hay efectivo"
@@ -164,10 +158,12 @@ export function CashCloseForm({
             value={counted}
           />
         </View>
-        <Text variant="cuerpo">Cuenta los billetes antes de mirar el total esperado.</Text>
       </View>
       {/* FIX-090: what the payments expect only reads once she has counted. */}
-      {countedCentavos === null || difference === null || differenceCentavos === null ? null : (
+      {blind ||
+      countedCentavos === null ||
+      difference === null ||
+      differenceCentavos === null ? null : (
         <RowCard>
           <View
             accessibilityLabel={`Esperado según los pagos, ${formatMoney(expectedCentavos)}`}
@@ -202,21 +198,14 @@ export function CashCloseForm({
         </RowCard>
       )}
       <View style={styles.card}>
-        <Text variant="cuerpo">{describeCashSales(cashPaymentCount, branch.name)}</Text>
-        {differenceCentavos === null || differenceCentavos === 0 ? null : (
-          <FormField
-            label="Nota"
-            optional
-            maxLength={500}
-            multiline
-            numberOfLines={3}
-            onChangeText={setNote}
-            hint="Ej.: faltó cambio para un billete de 200"
-            style={styles.note}
-            testID="cash-close-note"
-            value={note}
-          />
-        )}
+        <FormField
+          label="Nota"
+          optional
+          maxLength={500}
+          onChangeText={setNote}
+          testID="cash-close-note"
+          value={note}
+        />
       </View>
       {failure === null ? null : (
         <View accessibilityLabel={failure} accessibilityRole="alert">
@@ -228,9 +217,9 @@ export function CashCloseForm({
         confirmLabel="Cerrar caja"
         confirmTestID="cash-close-confirm"
         note={
-          countedCentavos === null || difference === null
+          countedCentavos === null
             ? undefined
-            : `Contaste ${formatMoney(countedCentavos)} en ${branch.name} (${difference.label.toLowerCase()}). Un cierre no se puede deshacer.`
+            : `Contaste ${formatMoney(countedCentavos)} en ${branch.name}. No se puede deshacer.`
         }
         onConfirm={() => void close()}
         onDismiss={() => setConfirming(false)}
@@ -252,13 +241,11 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     flexDirection: "row",
     gap: spacing.md,
-    // E-S05a/b/c, E-S05T, E-S08a: the boards' 64 pt field, 20 pt inset.
+    // E-S05, S05a, S05b, E-S05T, E-S08a: the boards' 64 pt field, 20 pt inset.
     height: 64,
     paddingHorizontal: spacing.xlSm,
   },
   amountFocused: { borderColor: colors.primary, borderWidth: 2 },
   card: { ...surfaces.card, gap: spacing.md, padding: spacing.lg },
-  centered: { textAlign: "center" },
   input: { flex: 1, padding: 0 },
-  note: { minHeight: 88, paddingTop: spacing.md, textAlignVertical: "top" },
 });

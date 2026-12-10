@@ -82,9 +82,7 @@ describe("Cerrar caja (S25)", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Cerrar caja" }));
     await waitFor(() => expect(screen.getByText("¿Cerrar la caja de hoy?")).toBeOnTheScreen());
     // E-S06: the sheet says the count, never the difference.
-    expect(
-      screen.getByText("Contaste Bs 510 en Centro. No se puede deshacer."),
-    ).toBeOnTheScreen();
+    expect(screen.getByText("Contaste Bs 510 en Centro. No se puede deshacer.")).toBeOnTheScreen();
     expect(posted).toEqual([]);
     await fireEvent.press(screen.getByTestId("cash-close-confirm"));
 

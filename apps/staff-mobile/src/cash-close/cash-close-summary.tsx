@@ -1,6 +1,6 @@
 import { formatMoney } from "@pilates/api-contracts";
 import type { CashCloseDto } from "@pilates/api-contracts";
-import { PrimaryButton, spacing, StateScreen, surfaces, Text } from "@pilates/mobile-core";
+import { spacing, StateScreen, surfaces, Text } from "@pilates/mobile-core";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
@@ -8,33 +8,27 @@ import { clockTime } from "../nutritionist/nutritionist-format";
 import { RowCard } from "../ui/card-pieces";
 import { ValueRow } from "../ui/value-row";
 import { CashCloseFrame } from "./cash-close-frame";
-import { formatSignedBolivianos } from "./cash-close-format";
+import { summaryDifference } from "./cash-close-format";
 
 /**
- * S25 «Caja cerrada» (E-S07): after recording, or when the day was already
- * closed. Who closed it on a white card, the difference large on the 600 main card,
- * the counts on their own card, and the way on in the white footer. On the
- * main card only large text: the figure in `cifra-grande`, its word `destacado`.
+ * S25 «Caja cerrada» (E-S07, E-S07a, E-S07T, E-S08b): after recording, or when
+ * the day was already closed. Who closed it on a white card, «Faltan Bs 10» large
+ * on the 600 main card, «Esperado · Contaste · Nota» on their own card, and no
+ * button. One summary in S07's words for the Caja tab and Pagos (OQ-15 a).
  */
 export function CashCloseSummary({
   close,
-  doneLabel,
   lead,
-  onDone,
   root,
 }: {
   close: CashCloseDto;
-  doneLabel: string;
   /** What leads the body, such as the Branch chips. */
   lead?: ReactNode;
-  onDone: () => void;
   root: boolean;
 }) {
+  const difference = summaryDifference(close.differenceCentavos);
   return (
-    <CashCloseFrame
-      footer={<PrimaryButton label={doneLabel} onPress={onDone} testID="cash-close-done" />}
-      root={root}
-    >
+    <CashCloseFrame root={root}>
       {lead}
       <View accessibilityLabel="Caja cerrada">
         <StateScreen
@@ -46,21 +40,14 @@ export function CashCloseSummary({
           title="Caja cerrada"
         />
       </View>
-      <View
-        accessibilityLabel={`Diferencia, ${formatSignedBolivianos(close.differenceCentavos)}`}
-        accessible
-        style={styles.difference}
-      >
+      <View accessibilityLabel={difference} accessible style={styles.difference}>
         <Text tone="onDark" variant="cifra-grande">
-          {formatSignedBolivianos(close.differenceCentavos)}
-        </Text>
-        <Text tone="onDark" variant="destacado">
-          Diferencia
+          {difference}
         </Text>
       </View>
       <RowCard>
-        <ValueRow label="Efectivo esperado" value={formatMoney(close.expectedCentavos)} />
-        <ValueRow label="Efectivo contado" value={formatMoney(close.countedCentavos)} />
+        <ValueRow label="Esperado" value={formatMoney(close.expectedCentavos)} />
+        <ValueRow label="Contaste" value={formatMoney(close.countedCentavos)} />
         {close.note === null ? null : <ValueRow label="Nota" value={close.note} />}
       </RowCard>
     </CashCloseFrame>
@@ -70,7 +57,6 @@ export function CashCloseSummary({
 const styles = StyleSheet.create({
   difference: {
     ...surfaces.emphasis,
-    gap: spacing.xxs,
     paddingHorizontal: spacing.xlSm,
     paddingVertical: spacing.lgXl,
   },

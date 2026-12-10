@@ -36,18 +36,16 @@ env:
           id: "cash-close-counted"
       - waitForAnimationToEnd
       - inputText: "100"
+      # Decision 3.5: the Assistant counts blind, so no «Diferencia» shows;
+      # «Nota (opcional)» is always there (E-S05).
       - extendedWaitUntil:
-          visible: "Diferencia.*"
+          visible:
+            id: "cash-close-note"
           timeout: 5000
-      - runFlow:
-          when:
-            visible:
-              id: "cash-close-note"
-          commands:
-            - tapOn:
-                id: "cash-close-note"
-            - waitForAnimationToEnd
-            - inputText: "Prueba de cierre"
+      - tapOn:
+          id: "cash-close-note"
+      - waitForAnimationToEnd
+      - inputText: "Prueba de cierre"
       - hideKeyboard
       - takeScreenshot: staff-cash-close-2-counted
       - scrollUntilVisible:
