@@ -5,12 +5,11 @@
 import { bolivia, findPhoneCountry, type PhoneCountry } from "./countries";
 import { countryOfNumber, exampleMobileLength, storedMobile, typedMobile } from "./libphonenumber";
 
-export const phoneRequiredMessage =
-  "Escribe tu celular. Lo necesitamos para escribirte por WhatsApp.";
+/** C22b, C01b2e: the field says what is missing, nothing more (§3.1). */
+export const phoneRequiredMessage = "Escribe tu celular.";
 
-/** Verification n.º 41: the team types someone else's number. */
-export const theirPhoneRequiredMessage =
-  "Escribe su celular. Lo necesitamos para escribirle por WhatsApp.";
+/** Verification n.º 41: the team types someone else's number (E-C06). */
+export const theirPhoneRequiredMessage = "Escribe su celular.";
 
 /**
  * Null when the typed number is a mobile of the country, else the line to
