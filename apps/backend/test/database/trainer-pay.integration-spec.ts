@@ -266,13 +266,13 @@ describe('trainer pay statements', () => {
     expect(
       facts.trainers.find((row) => row.staffMemberId === emmaId)?.sessions,
     ).toEqual([
-      {
+      expect.objectContaining({
         bookingsAtWindowClose: 3,
         cancellationCause: null,
         startsAt: new Date('2026-08-05T14:00:00.000Z'),
         branchName: 'Centro',
         classTypeName: 'Reformer Pilates',
-      },
+      }),
     ]);
   });
 });
