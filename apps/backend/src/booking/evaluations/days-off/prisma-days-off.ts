@@ -7,6 +7,7 @@ import { AdministrationError } from '../../administration/administration-errors'
 import { runsOperations } from '../../staff-access';
 import { dayOffDecidedNotice, dayOffRequestedNotice } from './day-off-notices';
 import {
+  approvalStep,
   decisionAllowed,
   endAllowed,
   parseDayOffRequest,
@@ -246,8 +247,14 @@ export const createPrismaDaysOff = (
       const instant = now();
       const booked = await serializable(async (transaction) => {
         const row = await locked(transaction, dayOffId);
-        decisionAllowed(principal, stateOf(row.state));
+        const step = approvalStep(principal, stateOf(row.state));
         if (row.endedAt !== null) throw new AdministrationError('day_off_over');
+        if (step === 'resume') {
+          return {
+            row,
+            ids: await bookedEvaluationsIn(transaction, row, instant),
+          };
+        }
         await transaction.nutritionistDayOff.update({
           where: { id: row.id },
           data: {

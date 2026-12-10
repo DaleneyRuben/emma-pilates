@@ -59,6 +59,20 @@ export const decisionAllowed = (
   return true;
 };
 
+// Approving an approved day off again resumes a run that stopped after the
+// approval committed: it cancels what is still booked and tells no one twice.
+export const approvalStep = (
+  principal: AuthenticatedPrincipal,
+  state: DayOffState,
+): 'approve' | 'resume' => {
+  if (!runsOperations(principal)) {
+    throw new AdministrationError('administration_access_denied');
+  }
+  if (state === 'approved') return 'resume';
+  decisionAllowed(principal, state);
+  return 'approve';
+};
+
 // The Nutritionist withdraws a request still pending. Approved days off stay:
 // their slots are withdrawn and a withdrawn slot is never published again, so
 // she asks the studio instead. Withdrawing twice changes nothing (false).

@@ -102,9 +102,9 @@ describe('nutritionist days off on PostgreSQL', () => {
     ).resolves.toMatchObject({ state: 'CANCELLED' });
     expect(await mondaySlots()).toBe(0);
     expect(await notices('day_off_approved')).toBe(1);
-    await expect(
-      codeOf(daysOff().approve(requested.dayOffId, await carolina())),
-    ).resolves.toBe('day_off_decided');
+    // Approving again finishes what a failed run left, and tells no one twice.
+    await daysOff().approve(requested.dayOffId, await carolina());
+    expect(await notices('day_off_approved')).toBe(1);
     await expect(
       daysOff().listForOperations(await carolina()),
     ).resolves.toEqual(

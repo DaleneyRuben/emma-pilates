@@ -1,5 +1,6 @@
 import { AdministrationError } from '../../administration/administration-errors';
 import {
+  approvalStep,
   decisionAllowed,
   endAllowed,
   parseDayOffRequest,
@@ -83,6 +84,17 @@ describe('nutritionist days off', () => {
     expect(
       codeOf(() => decisionAllowed(staff('administrator'), 'approved')),
     ).toBe('day_off_decided');
+  });
+
+  it('approves a pending request, and resumes an approved one', () => {
+    expect(approvalStep(staff('coordinator'), 'pending')).toBe('approve');
+    expect(approvalStep(staff('administrator'), 'approved')).toBe('resume');
+    expect(codeOf(() => approvalStep(staff('nutritionist'), 'approved'))).toBe(
+      'administration_access_denied',
+    );
+    expect(codeOf(() => approvalStep(staff('administrator'), 'rejected'))).toBe(
+      'day_off_decided',
+    );
   });
 
   it('lets the Nutritionist withdraw only her own pending request', () => {
