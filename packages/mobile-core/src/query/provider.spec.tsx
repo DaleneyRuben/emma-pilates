@@ -126,14 +126,14 @@ describe("MobileQueryProvider", () => {
       onlineManager.setOnline(false);
     });
     expect(
-      screen.getByText("Sin conexión. Mostrando la última información guardada."),
+      screen.getByText("Sin conexión. Mostrando lo último guardado."),
     ).toBeOnTheScreen();
 
     await act(async () => {
       onlineManager.setOnline(true);
     });
     expect(
-      screen.queryByText("Sin conexión. Mostrando la última información guardada."),
+      screen.queryByText("Sin conexión. Mostrando lo último guardado."),
     ).not.toBeOnTheScreen();
   });
 });

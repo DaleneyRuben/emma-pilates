@@ -17,7 +17,7 @@ jest.mock("@react-native-community/netinfo", () => ({
   fetch: () => mockNetFetch(),
 }));
 
-const banner = "Sin conexión. Mostrando la última información guardada.";
+const banner = "Sin conexión. Mostrando lo último guardado.";
 
 // Walkthrough n.º 71, addendum: after the connection dropped, the app stayed
 // «Sin conexión» with stale data until it was relaunched, because the
