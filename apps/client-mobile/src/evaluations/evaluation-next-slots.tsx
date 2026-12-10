@@ -17,14 +17,12 @@ import type { OpenDay } from "./evaluation-slot-picker";
 const priceLabel = (slot: EvaluationSlotDto) =>
   slot.included ? "Gratis" : formatBolivianos(slot.priceCentavos);
 
-/** «Próximos horarios con Gabriela · Bs 100», leaving out what the slots do not share. */
+/** «Con Gabriela · Bs 100» (C13d), leaving out what the slots do not share (C13k5). */
 export function nextSlotsLine(slots: EvaluationSlotDto[]): string {
   const names = new Set(slots.map((slot) => slot.nutritionistName));
   const prices = new Set(slots.map(priceLabel));
   const lead =
-    names.size === 1
-      ? `Próximos horarios con ${firstName(slots[0]?.nutritionistName ?? "")}`
-      : "Próximos horarios";
+    names.size === 1 ? `Con ${firstName(slots[0]?.nutritionistName ?? "")}` : "Próximos horarios";
   return prices.size === 1 ? `${lead} · ${[...prices][0]}` : lead;
 }
 

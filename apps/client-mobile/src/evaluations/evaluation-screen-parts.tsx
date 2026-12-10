@@ -1,6 +1,6 @@
 import type { ClientEvaluationDto, EvaluationAvailabilityDto } from "@pilates/api-contracts";
 import { NoticeRow, spacing, surfaces, Text } from "@pilates/mobile-core";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { clockTime, evaluationDate } from "./evaluation-format";
 import { UsedMonth, usedMonthStyles } from "./evaluation-used-month";
@@ -13,28 +13,13 @@ const turno = (instant: string) => {
 
 /**
  * The note over the turnos while she moves an Evaluation (follow-up 264): a
- * white card with «Volver» as a standalone `enlace` under the line (C13v).
+ * white card with the one sentence (C13v, round 2). The header's back leaves
+ * the move, so the card has no «Volver».
  */
-export function MovingBand({
-  evaluation,
-  onBack,
-}: {
-  evaluation: ClientEvaluationDto;
-  onBack: () => void;
-}) {
+export function MovingBand({ evaluation }: { evaluation: ClientEvaluationDto }) {
   return (
     <View style={styles.band}>
-      <Text variant="cuerpo">
-        {`Cambias tu cita del ${turno(evaluation.startsAt)}. Elige el nuevo horario.`}
-      </Text>
-      <Pressable
-        accessibilityLabel="Volver a tu cita"
-        accessibilityRole="button"
-        onPress={onBack}
-        style={styles.bandButton}
-      >
-        <Text variant="enlace">Volver</Text>
-      </Pressable>
+      <Text variant="cuerpo">{`Cambias tu cita del ${turno(evaluation.startsAt)}.`}</Text>
     </View>
   );
 }
@@ -60,7 +45,6 @@ export function NoSlots({
   return (
     <View style={plain ? usedMonthStyles.plainNoSlots : usedMonthStyles.used}>
       <Text variant="titulo-fila">No hay horarios disponibles por ahora.</Text>
-      <Text variant="cuerpo">Vuelve a revisar en unos días.</Text>
     </View>
   );
 }
@@ -71,10 +55,8 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
     gap: spacing.xs,
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.mdLg,
-    paddingBottom: spacing.xs,
+    paddingVertical: spacing.mdLg,
   },
-  bandButton: { justifyContent: "center", minHeight: 44 },
   offer: {
     alignItems: "center",
     minHeight: 44,

@@ -22,7 +22,11 @@ export type ReceiptOutcome = "attached" | "failed" | "skipped";
  * booked Evaluation: cancel it, attach its receipt, or move it to a slot.
  * Each command refreshes the lists, so the screen shows what is true now.
  */
-export function useEvaluationCommands(fetcher: typeof globalThis.fetch) {
+export function useEvaluationCommands(
+  fetcher: typeof globalThis.fetch,
+  /** The studio's Cancellation Window as copy, for the closed refusal (BG-1). */
+  cancelWindow: string | null,
+) {
   const queryClient = useQueryClient();
   const [failure, setFailure] = useState<string | null>(null);
   const [uploadingId, setUploadingId] = useState<string | null>(null);
@@ -124,7 +128,7 @@ export function useEvaluationCommands(fetcher: typeof globalThis.fetch) {
         moveKeys.current.delete(`${evaluation.id}:${slot.id}`);
         return response.data;
       }
-      fail(rescheduleFailure(response.data));
+      fail(rescheduleFailure(response.data, cancelWindow));
       return null;
     } catch {
       fail("No pudimos reprogramar la evaluación. Inténtalo de nuevo.");

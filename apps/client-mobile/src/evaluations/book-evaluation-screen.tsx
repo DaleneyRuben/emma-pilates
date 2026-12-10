@@ -38,6 +38,7 @@ import { pickReceipt, type AttachedReceipt } from "../payments/receipt-upload";
 import { TransferQrCard } from "../payments/transfer-qr-card";
 import { idempotency, uploadImage } from "../uploads/image-upload";
 import { clockTime, evaluationDate } from "./evaluation-format";
+import { useEvaluationWindow } from "./evaluation-window";
 
 type BookNavigation = {
   goBack: () => void;
@@ -46,20 +47,23 @@ type BookNavigation = {
   popTo: (screen: "EvaluationAvailability", params: { confirmed: ClientEvaluationDto }) => void;
 };
 
-const bookingProblems: Record<string, string> = {
-  evaluation_month_used: "Ya tienes una evaluación reservada para ese mes.",
-  evaluation_slot_unavailable: "Ese horario ya no está disponible. Elige otro.",
-  evaluation_booking_closed: "Ese horario ya cerró: se puede reservar hasta 3 horas antes.",
-  evaluation_slot_not_found: "Ese horario ya no está disponible. Elige otro.",
-  evaluation_payment_pending: "Ya tienes un pago de evaluación pendiente.",
-  no_eligible_subscription: "Necesitas un plan activo para reservar tu evaluación.",
-};
-
-const problemMessage = (body: unknown): string => {
+// C14c2, C14e2 (round 2): the closed refusal names the studio's window (BG-1).
+const problemMessage = (body: unknown, cancelWindow: string | null): string => {
   const code =
     typeof body === "object" && body !== null ? (body as { code?: unknown }).code : undefined;
+  const problems: Record<string, string> = {
+    evaluation_month_used: "Ya tienes una evaluación reservada para ese mes.",
+    evaluation_slot_unavailable: "Ese horario ya no está disponible.",
+    evaluation_booking_closed:
+      cancelWindow === null
+        ? "Ese horario ya cerró."
+        : `Ese horario ya cerró: se puede reservar hasta ${cancelWindow} antes.`,
+    evaluation_slot_not_found: "Ese horario ya no está disponible.",
+    evaluation_payment_pending: "Ya tienes un pago de evaluación pendiente.",
+    no_eligible_subscription: "Necesitas un plan activo para reservar tu evaluación.",
+  };
   return (
-    (typeof code === "string" ? bookingProblems[code] : undefined) ??
+    (typeof code === "string" ? problems[code] : undefined) ??
     "No pudimos reservar la evaluación. Inténtalo de nuevo."
   );
 };
@@ -72,6 +76,7 @@ export function BookEvaluationScreen({
   const { slot } = route.params;
   const navigation = useNavigation<BookNavigation>();
   const fetcher = useClientFetcher();
+  const cancelWindow = useEvaluationWindow(fetcher);
   const { offerPermission: offerPushPermission } = usePushNotifications();
   const queryClient = useQueryClient();
   const [submitting, setSubmitting] = useState(false);
@@ -135,7 +140,7 @@ export function BookEvaluationScreen({
         navigation.popTo("EvaluationAvailability", { confirmed: response.data });
         return;
       }
-      setMessage(problemMessage(response.data));
+      setMessage(problemMessage(response.data, cancelWindow));
     } catch {
       setMessage(
         booked
@@ -186,8 +191,10 @@ export function BookEvaluationScreen({
                   : `Cuesta ${formatBolivianos(slot.priceCentavos)} · se paga por transferencia`
               }
             />
-            <IconRow icon="bell" label="Te avisamos un día y una hora antes" />
-            <IconRow icon="undo" label="Cancela hasta 3 horas antes" />
+            {/* C14 (round 2): no reminder row; the studio's window, once known. */}
+            {cancelWindow === null ? null : (
+              <IconRow icon="undo" label={`Cancela hasta ${cancelWindow} antes`} />
+            )}
           </IconRowGroup>
           {slot.included ? null : (
             // C14b: C10's two steps, the studio QR then the receipt (follow-up 262).
@@ -212,23 +219,12 @@ export function BookEvaluationScreen({
           {message !== null ? <NoticeRow danger message={message} /> : null}
         </TabletColumn>
       </ScrollView>
-      {/* C14: the button and its line sit on the white footer. */}
+      {/* C14: the button alone on the white footer; off until the receipt is in (C14b). */}
       <FooterPanel testID="evaluation-footer">
         <TabletColumn gap={spacing.smd} width={520}>
-          {slot.included || receipt === null ? null : (
-            <Text style={styles.note} variant="secundario">
-              El estudio revisa tu pago y te avisa por la app
-            </Text>
-          )}
           <PrimaryButton
             busy={submitting}
             disabled={!slot.included && (receipt === null || uploading)}
-            // FIX-089: the reason is the off button's own line, under it.
-            disabledReason={
-              !slot.included && receipt === null
-                ? "Adjunta tu comprobante para continuar"
-                : undefined
-            }
             label="Confirmar evaluación"
             onPress={() => void confirm()}
           />
@@ -262,6 +258,5 @@ const styles = StyleSheet.create({
   },
   heroLine: { maxWidth: 210 },
   hour: { marginTop: spacing.xxs },
-  note: { textAlign: "center" },
   screen: { gap: spacing.md, paddingBottom: 0 },
 });

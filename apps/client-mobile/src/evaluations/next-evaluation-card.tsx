@@ -81,14 +81,14 @@ function CancelLink({ onPress, tone }: { onPress: () => void; tone: "ink" | "onD
 /**
  * C5 pick C «Todo en la cita»: the appointment in the 600 hero,
  * «Tu cita · en N días» on a label, the hour large with the day beside it, the Nutritionist's
- * initials with the Branch and the duration, what she pays and «llega 10 min
- * antes», with «Cambiar fecha» and «Cancelar» inside. The state's line sits
+ * initials with the Branch and the duration and what she pays, with «Cambiar fecha» and «Cancelar» inside. The state's line sits
  * on a white card under it. A slot the studio released draws a white card with
  * the time struck through and the exception on a 600 pill, then the line and
  * «Elegir turno» on their own white card (C13g). `secondary` draws a later
  * appointment on a white card, since the screen keeps one hero (C15).
  */
 export function NextEvaluationCard({
+  cancelWindow,
   evaluation,
   moving,
   onAttachReceipt,
@@ -97,6 +97,8 @@ export function NextEvaluationCard({
   secondary = false,
   uploading,
 }: {
+  /** The studio's Cancellation Window as copy («2 h 30», BG-1); null while unknown. */
+  cancelWindow: string | null;
   evaluation: ClientEvaluationDto;
   /** She is choosing its new slot: the actions step aside. */
   moving: boolean;
@@ -108,7 +110,7 @@ export function NextEvaluationCard({
   uploading: boolean;
 }) {
   const shownAt = useMountedAt();
-  const state = nextEvaluationState(evaluation, shownAt);
+  const state = nextEvaluationState(evaluation, shownAt, cancelWindow);
 
   if (state.released) {
     return (
@@ -178,7 +180,7 @@ export function NextEvaluationCard({
           </Text>
         </View>
         <Text tone={tone} variant="titulo-fila">
-          {`${appointmentPayment(evaluation)} · llega 10 min antes`}
+          {appointmentPayment(evaluation)}
         </Text>
         {showActions ? (
           <View style={styles.actions}>
@@ -206,8 +208,11 @@ export function NextEvaluationCard({
           </View>
         ) : null}
       </View>
-      {/* C13c–C13h, C15: the state line is the kit's aviso strip with its glyph. */}
-      <NoticeRow icon={state.lineIcon} message={state.line} testID="next-evaluation-line" />
+      {/* C13d, C13f, C15: the deadline on the kit's aviso strip with its clock;
+          while she moves it, the line under the turnos says it (C13v, C13w). */}
+      {state.line === null || moving ? null : (
+        <NoticeRow icon="clock" message={state.line} testID="next-evaluation-line" />
+      )}
     </View>
   );
 }

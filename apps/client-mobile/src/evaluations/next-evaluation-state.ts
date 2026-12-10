@@ -1,28 +1,36 @@
 import type { ClientEvaluationDto } from "@pilates/api-contracts";
-import { formatBolivianos, type GlyphName } from "@pilates/mobile-core";
+import { formatBolivianos } from "@pilates/mobile-core";
 
 import { paidEvaluationLabel } from "./evaluation-format";
 
 export type CardState = {
   chip: string;
-  line: string;
-  /** The line's aviso glyph (C13c–C13h): a clock for a deadline, info while the payment waits, alert once rejected. */
-  lineIcon: GlyphName;
+  /** The aviso under the card, or null when the card says it all (round 2). */
+  line: string | null;
   released: boolean;
   canCancel: boolean;
   canMove: boolean;
   needsReceipt: boolean;
 };
 
-/** What the card says and offers for one booked Evaluation (follow-up 264 §1). */
-export function nextEvaluationState(evaluation: ClientEvaluationDto, shownAt: number): CardState {
-  // The server's flags are a snapshot; the 3-hour limit is judged again here.
+/**
+ * What the card says and offers for one booked Evaluation (follow-up 264 §1).
+ * `cancelWindow` is the studio's Cancellation Window as copy («2 h 30», BG-1);
+ * null while unknown, which leaves the deadline line out.
+ */
+export function nextEvaluationState(
+  evaluation: ClientEvaluationDto,
+  shownAt: number,
+  cancelWindow: string | null,
+): CardState {
+  // The server's flags are a snapshot; the window is judged again here.
   const open = new Date(evaluation.cancellableUntil).getTime() > shownAt;
   const amount = formatBolivianos(evaluation.priceCentavos);
+  const until = (verb: string) =>
+    cancelWindow === null ? null : `Puedes ${verb} hasta ${cancelWindow} antes.`;
   const base = {
     canCancel: false,
     canMove: false,
-    lineIcon: "clock" as GlyphName,
     needsReceipt: false,
     released: false,
   };
@@ -30,7 +38,7 @@ export function nextEvaluationState(evaluation: ClientEvaluationDto, shownAt: nu
     return {
       ...base,
       chip: "El estudio liberó tu turno",
-      line: `Tu pago de ${amount} sigue vigente: elige otro turno y no pagas de nuevo.`,
+      line: `Tu pago de ${amount} sigue vigente.`,
       released: true,
     };
   }
@@ -40,7 +48,7 @@ export function nextEvaluationState(evaluation: ClientEvaluationDto, shownAt: nu
       ...base,
       canCancel,
       chip: "Gratis con tu plan",
-      line: canCancel ? "Puedes cancelarla hasta 3 horas antes." : "Ya no se puede cancelar.",
+      line: canCancel ? until("cancelarla") : "Ya no se puede cancelar.",
     };
   }
   // Finding 64: the server says what a paid one allows; with the transfer in
@@ -49,25 +57,15 @@ export function nextEvaluationState(evaluation: ClientEvaluationDto, shownAt: nu
   const canCancel = evaluation.cancellable && open;
   const needsReceipt = evaluation.receiptUploadable === true && open;
   const chip = paidEvaluationLabel(evaluation.paymentState);
-  // C13h (owner 2026-11-27): a rejected receipt says so first, even while
-  // she may send another one.
+  // C13c, C13e, C13h (round 2): while the receipt is missing, in review or
+  // rejected, the state and the action say it; no aviso under the card.
   const line =
-    evaluation.paymentState === "rejected"
-      ? `El estudio no aprobó tu comprobante de ${amount}.`
-      : needsReceipt
-        ? `Sube tu comprobante de ${amount} para que el estudio revise tu pago.`
-        : evaluation.paymentState === "pending"
-          ? `El estudio revisa tu comprobante de ${amount} y te avisa por la app.`
-          : canMove
-            ? "Puedes reprogramarla hasta 3 horas antes. El pago sigue con ella."
-            : canCancel
-              ? "Puedes cancelarla hasta 3 horas antes."
-              : "Ya no se puede reprogramar.";
-  const lineIcon: GlyphName =
-    evaluation.paymentState === "rejected"
-      ? "alert"
-      : needsReceipt || evaluation.paymentState === "pending"
-        ? "info"
-        : "clock";
-  return { ...base, canCancel, canMove, chip, line, lineIcon, needsReceipt };
+    needsReceipt || evaluation.paymentState === "pending" || evaluation.paymentState === "rejected"
+      ? null
+      : canMove
+        ? until("reprogramarla")
+        : canCancel
+          ? until("cancelarla")
+          : "Ya no se puede reprogramar.";
+  return { ...base, canCancel, canMove, chip, line, needsReceipt };
 }

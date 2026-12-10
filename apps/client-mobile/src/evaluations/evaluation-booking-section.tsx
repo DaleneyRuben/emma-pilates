@@ -31,13 +31,13 @@ export function EvaluationBookingSection({
   days,
   failure,
   hasPlan,
+  moveNote,
   moving,
   nutritionistApart = false,
   offer,
   onPick,
   onPlans,
   onRetry,
-  onStopMoving,
 }: {
   availability: EvaluationAvailabilityDto | null;
   /** She has an upcoming Evaluation. */
@@ -45,6 +45,9 @@ export function EvaluationBookingSection({
   days: OpenDay[];
   failure: ReactNode;
   hasPlan: boolean;
+  /** C13v: the window line under the turnos while she moves one; null leaves
+   * it out (a released turno, C13g2; a refusal that names it, C13v3). */
+  moveNote: string | null;
   moving: ClientEvaluationDto | null;
   /** 13T: a tablet shows the Nutritionist's card in the column beside. */
   nutritionistApart?: boolean;
@@ -52,7 +55,6 @@ export function EvaluationBookingSection({
   onPick: (slot: EvaluationSlotDto) => void;
   onPlans: () => void;
   onRetry: () => void;
-  onStopMoving: () => void;
 }) {
   const [expanded, setExpanded] = useState(false);
   const quick = booked && moving === null && !expanded;
@@ -66,13 +68,9 @@ export function EvaluationBookingSection({
     booked && moving === null && offer !== null ? <Text variant="secundario">{offer}</Text> : null;
 
   const otherOne = booked && moving === null;
-  const note = (
-    <Text variant="secundario">
-      {moving === null
-        ? "Puedes reservar hasta 3 horas antes."
-        : "Puedes reprogramarla hasta 3 horas antes."}
-    </Text>
-  );
+  // C13 (round 2): no window line while booking; only the move keeps one.
+  const note =
+    moving !== null && moveNote !== null ? <Text variant="secundario">{moveNote}</Text> : null;
   const body =
     availability === null ? (
       // C13a3 / C13k3: in its own card, or bare inside «¿Otra evaluación?».
@@ -135,7 +133,7 @@ export function EvaluationBookingSection({
       </SectionTitle>
       {moving !== null ? (
         <>
-          <MovingBand evaluation={moving} onBack={onStopMoving} />
+          <MovingBand evaluation={moving} />
           {failure}
         </>
       ) : null}

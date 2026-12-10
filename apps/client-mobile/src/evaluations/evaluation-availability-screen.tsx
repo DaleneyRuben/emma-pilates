@@ -48,7 +48,9 @@ import { hasSoleNutritionist, openDays, SoleNutritionist } from "./evaluation-sl
 import { NoPlanNotice, NoPlanSheet } from "./evaluation-no-plan";
 import { NextEvaluationCard } from "./next-evaluation-card";
 import { RescheduleConfirmSheet } from "./reschedule-confirm-sheet";
+import { rescheduleClosedMessage } from "./reschedule-evaluation";
 import { useEvaluationCommands } from "./use-evaluation-commands";
+import { useEvaluationWindow } from "./evaluation-window";
 
 type Notice = { evaluation: ClientEvaluationDto; moved?: boolean };
 
@@ -83,7 +85,8 @@ export function EvaluationAvailabilityScreen({
   const navigation = useNavigation<EvaluationNavigation>();
   const wide = useWideScreen();
   const fetcher = useClientFetcher();
-  const commands = useEvaluationCommands(fetcher);
+  const cancelWindow = useEvaluationWindow(fetcher);
+  const commands = useEvaluationCommands(fetcher, cancelWindow);
   const queryOptions = { fetcher, query: { refetchOnMount: "always" } } as const;
   const subscription = useGetCurrentClientSubscription(queryOptions);
   const slots = useListEvaluationSlots(undefined, queryOptions);
@@ -116,7 +119,8 @@ export function EvaluationAvailabilityScreen({
     <ScreenTopBar
       backLabel={backLabel}
       fullBleed
-      onBack={() => navigation.goBack()}
+      // C13v (round 2): with no body «Volver», the back leaves the move first.
+      onBack={() => (moving === null ? navigation.goBack() : setMoving(null))}
       title="Evaluación nutricional"
     />
   );
@@ -190,6 +194,14 @@ export function EvaluationAvailabilityScreen({
     ) : offer !== null ? (
       <OfferCard offer={offer} />
     ) : null;
+  // C13v, C13v2: the window under the turnos; not for a released turno
+  // (C13g2) nor beside a refusal that already names it (C13v3).
+  const moveNote =
+    cancelWindow === null ||
+    movingNow?.slotReleased === true ||
+    commands.failure === rescheduleClosedMessage(cancelWindow)
+      ? null
+      : `Puedes reprogramarla hasta ${cancelWindow} antes.`;
   const booking = awaitingNewSlot ? null : (
     <EvaluationBookingSection
       availability={availability}
@@ -197,13 +209,13 @@ export function EvaluationAvailabilityScreen({
       days={days}
       failure={failure}
       hasPlan={hasPlan}
+      moveNote={moveNote}
       moving={movingNow}
       nutritionistApart={nutritionistApart}
       offer={offer}
       onPick={pick}
       onPlans={() => navigation.navigate("Plans")}
       onRetry={() => void slots.refetch()}
-      onStopMoving={() => setMoving(null)}
     />
   );
   const history =
@@ -242,6 +254,7 @@ export function EvaluationAvailabilityScreen({
                   <View style={styles.cards}>
                     {items.map((evaluation, index) => (
                       <NextEvaluationCard
+                        cancelWindow={cancelWindow}
                         evaluation={evaluation}
                         key={evaluation.id}
                         moving={movingNow !== null}
@@ -327,7 +340,6 @@ export function EvaluationAvailabilityScreen({
       />
       <ConfirmationSheet
         confirmLabel="Sí, cancelar evaluación"
-        note="El horario queda libre y otras clientas podrán reservarlo."
         onConfirm={() => {
           if (cancelling === null) return;
           const evaluation = cancelling;
@@ -351,8 +363,8 @@ export function EvaluationAvailabilityScreen({
         ) : null}
       </ConfirmationSheet>
       {notice !== null ? (
+        // C13t–C13t3 (round 2): the title alone, no date line.
         <BrandToast
-          note={`${evaluationDate(notice.evaluation.startsAt)}, ${clockTime(notice.evaluation.startsAt)}`}
           onClose={() => {
             setMovedNotice(null);
             dismissConfirmed();

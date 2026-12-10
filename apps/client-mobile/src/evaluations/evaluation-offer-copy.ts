@@ -20,20 +20,19 @@ export function planOfferLine(
     (slot) => !slot.included && firstFree !== undefined && slot.startsAt < firstFree.startsAt,
   );
   if (firstFree !== undefined && paidBefore !== undefined) {
-    return `Desde el ${evaluationDayMonth(firstFree.startsAt)}, tu primera evaluación del trimestre es gratis. Antes cuesta ${formatBolivianos(paidBefore.priceCentavos)}.`;
+    // C13m (round 2): the paid slots carry their price, so the line stops here.
+    return `Desde el ${evaluationDayMonth(firstFree.startsAt)}, tu primera evaluación del trimestre es gratis.`;
   }
   if (firstFree !== undefined) {
     return "Tu primera evaluación del trimestre es gratis.";
   }
   const offer = availability.includedEvaluation ?? "none";
   if (offer === "available") return "Tu primera evaluación del trimestre es gratis.";
+  // C13c (round 2): the price is on the slots and «Con Gabriela · Bs 100».
+  if (offer === "used") return "Ya usaste la gratis de este trimestre.";
   const centavos =
     availability.priceCentavos ?? slots.find((slot) => !slot.included)?.priceCentavos;
   if (centavos === undefined) return null;
   const price = formatBolivianos(centavos);
-  return offer === "used"
-    ? `Ya usaste la gratis de este trimestre · ${price}.`
-    : hasPlan
-      ? `Cuesta ${price} con tu plan.`
-      : `Cuesta ${price}.`;
+  return hasPlan ? `Cuesta ${price} con tu plan.` : `Cuesta ${price}.`;
 }
