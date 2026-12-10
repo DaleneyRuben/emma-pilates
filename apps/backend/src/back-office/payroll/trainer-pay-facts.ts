@@ -69,6 +69,7 @@ const attendanceOf = (session: {
     saved: session.bookings.some(
       (booking) => booking.attendanceRecord !== null,
     ),
+    booked: session.bookings.length,
     attended: session.bookings.filter(
       (booking) => booking.attendanceRecord?.outcome === 'ATTENDED',
     ).length,

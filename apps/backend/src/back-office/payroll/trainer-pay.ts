@@ -22,6 +22,8 @@ export type TrainerPayRates = {
 // Administrator's answer when they disagree (staff usability, scenario 6).
 export type SessionAttendance = {
   saved: boolean;
+  // Live Bookings; a class nobody holds a place in has no Attendance to take.
+  booked?: number;
   attended: number;
   arrived: number;
   review: 'open' | 'someone_attended' | 'nobody_attended' | null;
@@ -93,21 +95,27 @@ const zeroLine = (
 });
 
 // Staff usability scenarios 2-6 (owner, 2026-12-05): unsaved attendance pays
-// Bs 0 until saved; nobody attended (by the Trainer's word, or the
+// Bs 0 until saved, under any rule (BUG1, owner 2026-12-10: a class is paid
+// or pending, never both); nobody attended (by the Trainer's word, or the
 // Administrator's «No vino») pays the rule's share; the Trainer saw someone
 // the front desk did not, «En revisión» until the Administrator answers.
-// The amount is still counted on the window-close Bookings.
+// A rule from before 2026-12-09 has no share, so saved attendance pays the
+// class, and so does one with nobody booked (the agenda never asks for it,
+// as before). The amount is still counted on the window-close Bookings.
 const attendanceLine = (
   rates: TrainerPayRates,
   session: TrainerPaySession,
   taught: TrainerPayLine,
 ): TrainerPayLine => {
   const percent = rates.nobodyAttendedPercent ?? null;
+  // Null when the caller did not load the attendance at all.
   const attendance = session.attendance ?? null;
-  if (percent === null || attendance === null) return taught;
+  if (attendance === null) return taught;
   if (!attendance.saved) {
+    if (percent === null && attendance.booked === 0) return taught;
     return zeroLine('attendance_pending', session, 'Falta tomar asistencia');
   }
+  if (percent === null) return taught;
   if (attendance.attended === 0) return halfLine(percent, session, taught);
   if (attendance.arrived > 0) return taught;
   if (attendance.review === 'someone_attended') return taught;

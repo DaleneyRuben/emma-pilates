@@ -130,6 +130,7 @@ describe('trainer pay facts with attendance', () => {
     });
     expect(byStart(reviewed.session).attendance).toEqual({
       saved: true,
+      booked: 2,
       attended: 1,
       arrived: 0,
       review: 'nobody_attended',

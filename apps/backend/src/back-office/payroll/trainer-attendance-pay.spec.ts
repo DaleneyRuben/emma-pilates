@@ -134,6 +134,17 @@ describe('trainer pay with attendance', () => {
     });
   });
 
+  it('still pays an earlier-rule class nobody holds a place in, as the agenda never asks for it', () => {
+    expect(
+      linesOf(
+        session(
+          { saved: false, booked: 0, attended: 0, arrived: 0, review: null },
+          { rates: earlierRates },
+        ),
+      ),
+    ).toMatchObject([{ kind: 'class', amountCentavos: 8_100 }]);
+  });
+
   it('keeps the earlier rules for a class before 2026-12-09', () => {
     expect(
       linesOf(
