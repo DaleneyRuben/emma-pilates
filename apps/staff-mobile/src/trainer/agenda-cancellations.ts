@@ -1,7 +1,5 @@
 import type { SessionCancellationSummaryDto } from "@pilates/api-contracts";
 
-import { countLabel } from "../ui/session-time";
-
 // FIX-042 (decisiones §20.24): the cause a cancelled class shows on S02.
 const causes: Record<SessionCancellationSummaryDto["cause"], string> = {
   minimum_not_met: "Cancelada · mínimo no alcanzado",
@@ -12,28 +10,39 @@ const causes: Record<SessionCancellationSummaryDto["cause"], string> = {
 export const causeLabel = (cause: SessionCancellationSummaryDto["cause"]): string => causes[cause];
 
 /**
- * «Hoy · 3 clases», or «Hoy · sin clases» when none runs: S02 and, since
- * FIX-052, the Staff Horario. Owner, 2026-11-28: the cancelled ones are only
- * counted on their folded line («1 cancelada por mínimo · Ver»), so the
- * heading never reads as if the classes it counts were cancelled.
+ * The day's title over its classes: «Hoy», «Lunes» (redesign round 2, E-I01:
+ * no count), or «Hoy · sin clases» when none runs, so a day of only cancelled
+ * classes still says so (E-I02).
  */
 export function agendaHeading(
   dayName: string,
   sessions: readonly { cancellation?: SessionCancellationSummaryDto | null }[],
 ): string {
-  const running = sessions.filter((session) => (session.cancellation ?? null) === null).length;
-  return `${dayName} · ${running === 0 ? "sin clases" : countLabel(running, "clase", "clases")}`;
+  const runs = sessions.some((session) => (session.cancellation ?? null) === null);
+  return runs ? dayName : `${dayName} · sin clases`;
+}
+
+/**
+ * The classes the trainer's agenda shows (design principles §5): one
+ * cancelled for too few bookings is unpaid, so it leaves her list, her
+ * folded line and her counts altogether.
+ */
+export function trainerAgendaSessions<
+  T extends { cancellation?: SessionCancellationSummaryDto | null },
+>(sessions: readonly T[]): T[] {
+  return sessions.filter((session) => session.cancellation?.cause !== "minimum_not_met");
 }
 
 const causeTails: Record<SessionCancellationSummaryDto["cause"], string> = {
-  minimum_not_met: "por mínimo",
+  minimum_not_met: "por pocas reservas",
   schedule_paused: "en pausa",
   studio: "por el estudio",
 };
 
 /**
- * The tail of the folded line, «por mínimo» in «2 canceladas por mínimo»
- * (FIX-083, FIX-089); empty when the causes differ, so it reads «3 canceladas».
+ * The tail of the folded line, «por pocas reservas» in «1 cancelada por pocas
+ * reservas» (E-H01b; FIX-083, FIX-089); empty when the causes differ, so it
+ * reads «3 canceladas».
  */
 export function cancelledReason(
   sessions: readonly { cancellation?: SessionCancellationSummaryDto | null }[],

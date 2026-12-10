@@ -38,7 +38,7 @@ import { useIsTablet } from "../ui/use-is-tablet";
 import { TrainerRosterScreen } from "./trainer-roster-screen";
 import { TrainerNextClass } from "./next-class-card";
 import { splitNextClass } from "./next-class";
-import { agendaHeading } from "./agenda-cancellations";
+import { agendaHeading, trainerAgendaSessions } from "./agenda-cancellations";
 import { AgendaDay } from "./agenda-day";
 import { agendaDayQuery, useWeekClassCounts } from "./agenda-schedule-query";
 import { FootColumn, FootColumnScrollView } from "../ui/foot-column";
@@ -139,7 +139,8 @@ export function TrainerAgendaScreen({
       </Screen>
     );
 
-  const sessions = schedule.data?.data ?? [];
+  // Design principles §5: an unpaid cancel (too few bookings) leaves her agenda.
+  const sessions = trainerAgendaSessions(schedule.data?.data ?? []);
   const now = new Date();
   const standing = sessions.filter((session) => (session.cancellation ?? null) === null);
   const { next } = splitNextClass(standing, isToday, now);
