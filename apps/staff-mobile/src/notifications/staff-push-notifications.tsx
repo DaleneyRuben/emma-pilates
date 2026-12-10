@@ -50,6 +50,7 @@ export function StaffPushNotifications({
         role,
         payload.destinationType,
         payload.destinationId,
+        payload.type,
       );
       if (route !== null) ref.navigate(...route);
     },

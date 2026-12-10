@@ -138,6 +138,7 @@ export function StaffNotificationsScreen() {
       role,
       notification.destinationType ?? null,
       notification.destinationId ?? null,
+      notification.type,
     );
     if (route !== null) navigation.navigate(...route);
   };
