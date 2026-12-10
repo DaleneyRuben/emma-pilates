@@ -1,5 +1,7 @@
 import { render } from "@testing-library/react-native";
 
+import { Text } from "@pilates/mobile-core";
+
 import { RowCard } from "./card-pieces";
 
 // Walk of #437: a day whose one class is the «Próxima» hero kept an empty
@@ -19,11 +21,14 @@ describe("RowCard", () => {
   // Redesign round 2 (list row §4, E-H01, E-K01): rows split by rosa 100
   // hairlines inset 12 from the card's sides.
   it("splits its rows by hairlines inset 12", async () => {
-    const { Text } = jest.requireActual("react-native");
     const screen = await render(
       <RowCard testID="card">
-        <Text key="a">Uno</Text>
-        <Text key="b">Dos</Text>
+        <Text key="a" variant="titulo-fila">
+          Uno
+        </Text>
+        <Text key="b" variant="titulo-fila">
+          Dos
+        </Text>
       </RowCard>,
     );
 

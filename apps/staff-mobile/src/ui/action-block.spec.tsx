@@ -1,5 +1,5 @@
 import { render } from "@testing-library/react-native";
-import { Text } from "react-native";
+import { Text } from "@pilates/mobile-core";
 
 import { ActionBlock, bodyScroll } from "./card-pieces";
 
@@ -10,8 +10,8 @@ describe("ActionBlock", () => {
   it("ends the content 24 below it with 12 between its actions", async () => {
     const screen = await render(
       <ActionBlock testID="actions">
-        <Text>Tomar asistencia</Text>
-        <Text>Reportar una falla de equipo</Text>
+        <Text variant="boton">Tomar asistencia</Text>
+        <Text variant="boton">Reportar una falla de equipo</Text>
       </ActionBlock>,
     );
 
@@ -24,8 +24,8 @@ describe("ActionBlock", () => {
   it("pins the actions in a «pie de acción» on rosa 50", async () => {
     const screen = await render(
       <ActionBlock pinned testID="actions">
-        <Text>Confirmar pago</Text>
-        <Text>Rechazar</Text>
+        <Text variant="boton">Confirmar pago</Text>
+        <Text variant="boton">Rechazar</Text>
       </ActionBlock>,
     );
 

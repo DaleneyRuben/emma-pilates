@@ -57,7 +57,7 @@ export function RowCard({
       <View style={[styles.card, style]} testID={testID}>
         {rows.map((row, index) => (
           <Fragment key={row.key ?? index}>
-            {index === 0 ? null : <View style={styles.hairline} />}
+            {index === 0 ? null : <View style={styles.hairline} testID="row-card-hairline" />}
             {row}
           </Fragment>
         ))}
@@ -122,6 +122,36 @@ export function FooterPanel({
   );
 }
 
+/**
+ * A screen's actions (action block §6): the 52 pt primary, then at most one
+ * secondary (an outline button or one link) 12 below, 24 under the content.
+ * `pinned` is D04's «pie de acción»: a rosa 50 panel with a rubor rule on top,
+ * pinned at the foot for a task whose actions must stay in reach.
+ */
+export function ActionBlock({
+  children,
+  pinned = false,
+  testID,
+}: {
+  children: ReactNode;
+  pinned?: boolean;
+  testID?: string;
+}) {
+  // Like `Screen`, it also stands outside a safe area provider (in tests).
+  const bottom = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
+  if (!pinned)
+    return (
+      <View style={bodyScroll.end} testID={testID}>
+        {children}
+      </View>
+    );
+  return (
+    <View style={[styles.pinned, { paddingBottom: Math.max(spacing.lg, bottom) }]} testID={testID}>
+      {children}
+    </View>
+  );
+}
+
 /** A task screen whose bottom belongs to its `FooterPanel`. */
 export const taskEdges = ["top", "left", "right"] as const;
 
@@ -139,8 +169,9 @@ export const bodyScroll = StyleSheet.create({
   clip: { flex: 1, marginHorizontal: -spacing.lg, overflow: "hidden" },
   // `taskEdges`' screen: the footer panel pads the bottom itself.
   taskScreen: { paddingBottom: 0 },
-  // Redesign (rule 27): a screen's actions at the end of its content.
-  end: { gap: spacing.sm, marginTop: spacing.xs },
+  // Redesign (rule 27, action block §6): a screen's actions end its content,
+  // 24 under it (the content's 10 plus 14), 12 between them.
+  end: { gap: spacing.md, marginTop: spacing.mdLg },
 });
 
 const styles = StyleSheet.create({
@@ -154,7 +185,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.mdLg,
   },
-  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.lg },
+  // List row §4 (E-H01, E-K01): rosa 100 rules inset 12 from the card's sides.
+  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.md },
   label: { flex: 1 },
   labelRow: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   note: {
@@ -168,4 +200,14 @@ const styles = StyleSheet.create({
   },
   noteOnCard: { backgroundColor: colors.surfaceSubtle },
   noteText: { flex: 1 },
+  // Board E-D04 «pie de acción».
+  pinned: {
+    ...shadows.footer,
+    backgroundColor: colors.background,
+    borderTopColor: colors.hairline,
+    borderTopWidth: 1,
+    gap: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+  },
 });
