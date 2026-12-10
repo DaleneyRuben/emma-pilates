@@ -5,7 +5,15 @@ import { clearMobileQueryCache } from "@pilates/mobile-core";
 import { jsonResponse, routeFetcher } from "../test-support";
 import { pickCalendarDay } from "./days-off-fixtures";
 import { addCivilDays } from "./nutritionist-format";
-import { block, centro, inDays, openAvailability, pickTime, routes, today } from "./nutritionist-test-support";
+import {
+  block,
+  centro,
+  inDays,
+  openAvailability,
+  pickTime,
+  routes,
+  today,
+} from "./nutritionist-test-support";
 
 jest.setTimeout(30_000);
 
@@ -37,7 +45,9 @@ describe("Availability block «Hasta (opcional)»", () => {
     await pickTime(screen, "11:30");
     await fireEvent.press(screen.getByRole("button", { name: "Hasta: Sin fecha de fin" }));
     await pickCalendarDay(screen, last);
-    expect(screen.getByRole("button", { name: `Hasta: ${formatListDate(last)}` })).toBeOnTheScreen();
+    expect(
+      screen.getByRole("button", { name: `Hasta: ${formatListDate(last)}` }),
+    ).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Guardar" }));
 
     await waitFor(() =>
@@ -67,7 +77,9 @@ describe("Availability block «Hasta (opcional)»", () => {
     );
     const screen = await openAvailability(fetcher);
     await waitFor(() => expect(screen.getByText("Hasta el vie 18 dic")).toBeOnTheScreen());
-    await fireEvent.press(screen.getByRole("button", { name: "Editar horario Lunes, 9:00 – 13:00" }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Editar horario Lunes, 9:00 – 13:00" }),
+    );
 
     await waitFor(() => expect(screen.getByText("Aplicar cambios desde")).toBeOnTheScreen());
     expect(screen.getByRole("button", { name: "Hasta: vie 18 dic" })).toBeOnTheScreen();

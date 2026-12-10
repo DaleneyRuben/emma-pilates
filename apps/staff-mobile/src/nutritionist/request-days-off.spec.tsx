@@ -87,7 +87,9 @@ describe("Nutritionist days off", () => {
       listRoutes([], {
         [daysOffPath]: () =>
           jsonResponse(
-            daysOffList(requested ? [dayOff({ startsOn: from, endsOn: until, reason: "Viaje" })] : []),
+            daysOffList(
+              requested ? [dayOff({ startsOn: from, endsOn: until, reason: "Viaje" })] : [],
+            ),
           ),
         [`POST ${daysOffPath}`]: () => {
           requested = true;
@@ -129,8 +131,7 @@ describe("Nutritionist days off", () => {
               entry("evaluation-later", inDays(9), "10:30", "Lucía Paz", "first"),
             ]),
           ),
-        [`POST ${daysOffPath}`]: () =>
-          jsonResponse(congress({ startsOn: day, endsOn: day }), 201),
+        [`POST ${daysOffPath}`]: () => jsonResponse(congress({ startsOn: day, endsOn: day }), 201),
       }),
     );
     const screen = await openAvailability(fetcher);
@@ -144,7 +145,9 @@ describe("Nutritionist days off", () => {
     expect(screen.getByText(`${formatListDate(day)} · Seguimiento`)).toBeOnTheScreen();
     expect(screen.getByText(`${formatListDate(day)} · Primera evaluación`)).toBeOnTheScreen();
     expect(screen.queryByText("Lucía Paz")).toBeNull();
-    expect(screen.getByText("Si lo aprueba, administración avisa a las clientas.")).toBeOnTheScreen();
+    expect(
+      screen.getByText("Si lo aprueba, administración avisa a las clientas."),
+    ).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Enviar pedido a administración" }));
 
     await waitFor(() => expect(screen.getByText("Pedido enviado")).toBeOnTheScreen());

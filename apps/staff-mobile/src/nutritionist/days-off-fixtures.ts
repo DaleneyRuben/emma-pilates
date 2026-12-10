@@ -34,7 +34,11 @@ type Screen = Awaited<ReturnType<typeof render>>;
 
 /** Presses a day in the open calendar sheet, moving months forward until it shows. */
 export async function pickCalendarDay(screen: Screen, civilDate: string) {
-  for (let step = 0; step < 3 && screen.queryByTestId(`calendar-day-${civilDate}`) === null; step++) {
+  for (
+    let step = 0;
+    step < 3 && screen.queryByTestId(`calendar-day-${civilDate}`) === null;
+    step++
+  ) {
     await fireEvent.press(screen.getByRole("button", { name: "Mes siguiente" }));
   }
   await fireEvent.press(screen.getByTestId(`calendar-day-${civilDate}`));
