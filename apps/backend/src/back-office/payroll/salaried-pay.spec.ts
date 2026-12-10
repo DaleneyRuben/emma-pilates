@@ -4,7 +4,7 @@ const day = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 
 // Owner, 2026-11-28 (staff payments, Cambio 8): the Assistant's month is her
 // monthly salary; the Nutritionist's is one line per Evaluation at her pay per
-// Evaluation, and one the Client missed without notice counts too.
+// Evaluation the Client attended.
 describe('salaried pay', () => {
   it('pays the Assistant her monthly salary in one line', () => {
     expect(assistantPay(280_000)).toEqual({
@@ -15,7 +15,9 @@ describe('salaried pay', () => {
     });
   });
 
-  it('pays the Nutritionist each Evaluation, and says which one the Client missed', () => {
+  // Owner, 2026-12-10 («solo las que asistió»): only an Evaluation marked
+  // «Asistió» is paid; one marked «Faltó» pays nothing and leaves no line.
+  it('pays the Nutritionist each Evaluation the Client attended, and nothing for one she missed', () => {
     expect(
       nutritionistPay(5_000, [
         {
@@ -36,13 +38,8 @@ describe('salaried pay', () => {
           detail: 'mar 3 nov · Carla Rivas',
           amountCentavos: 5_000,
         },
-        {
-          kind: 'evaluation',
-          detail: 'jue 5 nov · Mariana Paz · no vino',
-          amountCentavos: 5_000,
-        },
       ],
-      totalCentavos: 10_000,
+      totalCentavos: 5_000,
     });
     expect(nutritionistPay(5_000, [])).toEqual({ lines: [], totalCentavos: 0 });
   });

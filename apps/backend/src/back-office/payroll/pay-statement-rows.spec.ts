@@ -67,10 +67,55 @@ describe('pay statement view', () => {
       ]);
     });
 
-    it('changes nothing for a Trainer', () => {
-      const trainer = row('TRAINER', lines);
-      expect(toOwnView(trainer)).toEqual(toView(trainer));
-      expect(toView(trainer)).not.toHaveProperty('unmarkedEvaluations');
+    it('never gives a Trainer the Evaluation count', () => {
+      expect(toView(row('TRAINER', lines))).not.toHaveProperty(
+        'unmarkedEvaluations',
+      );
+    });
+  });
+
+  // Owner, round 4 (2026-12-10): «Mis pagos» shows only what is paid. A
+  // Trainer's classes without Attendance (waiting, or in review) stay out of
+  // her own statement and show as one count; the admin web keeps every line.
+  describe('a Trainer with classes without Attendance', () => {
+    const lines: StatementRow['lines'] = [
+      { kind: 'CLASS', detail: 'Clases dictadas', amountCentavos: 6_500 },
+      {
+        kind: 'ATTENDANCE_PENDING',
+        detail: 'lun 23 nov, 08:00 · Mat Pilates · Achumani',
+        amountCentavos: 0,
+      },
+      {
+        kind: 'ATTENDANCE_PENDING',
+        detail: 'mar 24 nov, 08:00 · Mat Pilates · Achumani',
+        amountCentavos: 0,
+      },
+      {
+        kind: 'ATTENDANCE_IN_REVIEW',
+        detail: 'mar 24 nov, 09:00 · Reformer Pilates · Achumani · En revisión',
+        amountCentavos: 0,
+      },
+    ];
+
+    it('counts them for the admin web and keeps the lines', () => {
+      const view = toView(row('TRAINER', lines));
+      expect(view.classesWithoutAttendance).toBe(3);
+      expect(view.lines).toHaveLength(4);
+    });
+
+    it('leaves them out of her own statement, with the count', () => {
+      const view = toOwnView(row('TRAINER', lines));
+      expect(view.classesWithoutAttendance).toBe(3);
+      expect(view.lines.map((line) => line.kind)).toEqual(['class']);
+    });
+
+    it('never gives a Nutritionist or a Coordinator the class count', () => {
+      expect(toView(row('NUTRITIONIST', lines))).not.toHaveProperty(
+        'classesWithoutAttendance',
+      );
+      expect(toView(row('COORDINATOR', lines))).not.toHaveProperty(
+        'classesWithoutAttendance',
+      );
     });
   });
 });
