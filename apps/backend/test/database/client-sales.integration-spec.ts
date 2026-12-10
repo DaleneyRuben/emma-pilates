@@ -23,8 +23,7 @@ const codeOf = (work: Promise<unknown>): Promise<string> =>
 // «Avisar a administración».
 describe('the Client’s sales on her file', () => {
   let world: EvaluationTestWorld;
-  const sales = () =>
-    createPrismaClientSales(world.prisma, { now: () => fixtureNow });
+  const sales = () => createPrismaClientSales(world.prisma);
 
   beforeAll(async () => {
     world = await startEvaluationTestWorld();
