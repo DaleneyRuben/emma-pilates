@@ -91,7 +91,7 @@ describe("Staff push notifications (NOT-002)", () => {
       }),
     );
 
-    await waitFor(() => expect(screen.getByTestId("stub-sale-mistake")).toBeOnTheScreen());
+    expect(await screen.findByRole("header", { name: "Venta con error" })).toBeOnTheScreen();
     expect(screen.queryByText("Confirmar pago")).toBeNull();
   });
 

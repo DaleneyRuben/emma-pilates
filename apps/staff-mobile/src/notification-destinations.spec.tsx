@@ -175,9 +175,10 @@ describe("Staff notification destinations", () => {
     await fireEvent.press(await screen.findByRole("button", { name: /Notificaciones/ }));
     await fireEvent.press(await screen.findByText(mistake.message));
 
-    await waitFor(() => expect(screen.getByTestId("stub-sale-mistake")).toBeOnTheScreen());
-    expect(screen.getByTestId("stub-sale-mistake-params")).toHaveTextContent(
-      `{"paymentId":"${paymentId}"}`,
+    expect(await screen.findByRole("header", { name: "Venta con error" })).toBeOnTheScreen();
+    expect(fetcher).toHaveBeenCalledWith(
+      `/api/v1/assistant/payments/${paymentId}/mistake-report`,
+      expect.anything(),
     );
   });
 });

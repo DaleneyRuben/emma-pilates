@@ -1,0 +1,169 @@
+import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { Dimensions } from "react-native";
+import { clearMobileQueryCache, createMemoryPushPlatform } from "@pilates/mobile-core";
+
+import App from "../../App";
+import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
+import { staffMember } from "../test-support/usability-fixtures";
+import { daysOffPath, daysOffRoutes, evaluationsPath, request } from "./admin-reviews-fixtures";
+
+jest.setTimeout(30_000);
+
+type Route = (init?: RequestInit) => Response;
+type Role = "administrator" | "coordinator";
+
+const approvePath = `POST ${daysOffPath}/${request.dayOffId}/approve`;
+const rejectPath = `POST ${daysOffPath}/${request.dayOffId}/reject`;
+
+// E-D44: «Días libres por aprobar» opens the request over Inicio.
+async function openRequest(role: Role = "administrator", extra: Record<string, Route> = {}) {
+  const device = createMemoryPushPlatform();
+  const fetcher = routeFetcher({
+    "/api/v1/staff-members/current": () =>
+      jsonResponse(staffMember(role, role === "administrator" ? "Paola Mendoza" : "Carolina Rivas")),
+    "/api/v1/notifications/unread-count": () => jsonResponse({ unread: 1 }),
+    "/api/v1/notifications": () => jsonResponse({ items: [], hasMore: false, nextCursor: null }),
+    "/api/v1/administrator/payments/pending": () => jsonResponse([]),
+    "/api/v1/administrator/contact-alerts": () => jsonResponse({ items: [], totalItems: 0 }),
+    "PUT /api/v1/notifications/devices/current": () => new Response(null, { status: 204 }),
+    "POST /api/v1/notifications/notice-1/read": () => new Response(null, { status: 204 }),
+    ...daysOffRoutes(extra),
+  });
+  const screen = await render(
+    <App
+      runtime={createStaffRuntime(fetcher, role, {
+        installationIdentifier: () => Promise.resolve("installation-1"),
+        pushPlatform: device.platform,
+      })}
+    />,
+  );
+  await waitFor(() => expect(screen.getByTestId("tab-profile")).toBeOnTheScreen(), {
+    timeout: 10_000,
+  });
+  await act(async () =>
+    device.tap({
+      notificationId: "notice-1",
+      type: "day_off_requested",
+      destinationType: "day_off",
+      destinationId: request.dayOffId,
+    }),
+  );
+  await screen.findByRole("header", { name: "Días libres" });
+  await screen.findByText("Gabriela Rojas");
+  return { fetcher, screen };
+}
+
+describe("Días libres (E-D44/D44a)", () => {
+  afterEach(async () => {
+    await cleanup();
+    clearMobileQueryCache();
+    jest.restoreAllMocks();
+  });
+
+  it("shows who asks, for which days, and the evaluations it touches", async () => {
+    const { fetcher, screen } = await openRequest();
+
+    expect(screen.getByRole("button", { name: /Inicio/ })).toBeOnTheScreen();
+    const hero = within(screen.getByTestId("days-off-hero"));
+    expect(hero.getByText("Gabriela Rojas")).toBeOnTheScreen();
+    expect(hero.getByText("GR")).toBeOnTheScreen();
+    expect(
+      hero.getByText("Pide días libres del lun 14 al mié 16 dic (3 días)"),
+    ).toBeOnTheScreen();
+    // OQ-23 (a): a paid evaluation is released, never cancelled.
+    expect(screen.getByLabelText("Si apruebas: avisamos a cada clienta para que elija otro horario")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Motivo: Congreso de nutrición")).toBeOnTheScreen();
+    expect(screen.queryByText(/se cancelan/)).toBeNull();
+
+    expect(await screen.findByText("Evaluaciones afectadas")).toBeOnTheScreen();
+    const isabel = within(screen.getByTestId("days-off-evaluation-ev-isabel"));
+    expect(isabel.getByText("Isabel Arce")).toBeOnTheScreen();
+    expect(isabel.getByText("lun 14 dic · 10:30")).toBeOnTheScreen();
+    expect(isabel.getByText("Pagada")).toBeOnTheScreen();
+    expect(
+      within(screen.getByTestId("days-off-evaluation-ev-sofia")).getByText("Incluida"),
+    ).toBeOnTheScreen();
+    const evaluationsCall = fetcher.mock.calls
+      .map(([input]) => String(input))
+      .find((url) => url.startsWith(evaluationsPath));
+    expect(evaluationsCall).toContain("nutritionistStaffMemberId=staff-gabriela");
+    expect(evaluationsCall).toContain(`from=${encodeURIComponent("2026-12-14T04:00:00.000Z")}`);
+    expect(evaluationsCall).toContain(`until=${encodeURIComponent("2026-12-17T04:00:00.000Z")}`);
+
+    expect(screen.getByRole("button", { name: "Aprobar" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Rechazar" })).toBeOnTheScreen();
+  });
+
+  it("approves the request", async () => {
+    const approve = jest.fn(() => new Response(null, { status: 204 }));
+    const { screen } = await openRequest("administrator", { [approvePath]: approve });
+
+    await fireEvent.press(screen.getByRole("button", { name: "Aprobar" }));
+
+    await waitFor(() => expect(approve).toHaveBeenCalledTimes(1));
+    expect(
+      await screen.findByText("Aprobaste los días libres de Gabriela."),
+    ).toBeOnTheScreen();
+  });
+
+  it("says in red when the request was already decided", async () => {
+    const { screen } = await openRequest("administrator", {
+      [approvePath]: () => jsonResponse({ code: "day_off_decided" }, 409),
+    });
+
+    await fireEvent.press(screen.getByRole("button", { name: "Aprobar" }));
+
+    expect(await screen.findByText("Este pedido ya fue decidido.")).toBeOnTheScreen();
+  });
+
+  it("rejects with a reason for her (E-D44a)", async () => {
+    const reject = jest.fn((_init?: RequestInit) => new Response(null, { status: 204 }));
+    const { screen } = await openRequest("administrator", { [rejectPath]: reject });
+
+    await fireEvent.press(screen.getByRole("button", { name: "Rechazar" }));
+
+    expect(await screen.findByRole("header", { name: "Rechazar el pedido" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: /Días libres/ })).toBeOnTheScreen();
+    const row = within(screen.getByTestId("days-off-reject-row"));
+    expect(row.getByText("Gabriela Rojas")).toBeOnTheScreen();
+    expect(row.getByText("Del lun 14 al mié 16 dic")).toBeOnTheScreen();
+    expect(row.getByText("3 días")).toBeOnTheScreen();
+    const confirm = screen.getByRole("button", { name: "Rechazar el pedido" });
+    expect(confirm).toBeDisabled();
+
+    await fireEvent.changeText(screen.getByLabelText("Motivo para Gabriela"), "Hay mucha demanda.");
+    await fireEvent.press(screen.getByRole("button", { name: "Rechazar el pedido" }));
+
+    await waitFor(() => expect(reject).toHaveBeenCalledTimes(1));
+    expect(JSON.parse(String(reject.mock.calls[0]?.[0]?.body))).toEqual({
+      reason: "Hay mucha demanda.",
+    });
+    expect(await screen.findByText("Rechazaste el pedido de Gabriela.")).toBeOnTheScreen();
+  });
+
+  it("goes back from the refusal to the request", async () => {
+    const { screen } = await openRequest();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Rechazar" }));
+    await fireEvent.press(await screen.findByRole("button", { name: /Días libres/ }));
+
+    expect(await screen.findByRole("button", { name: "Aprobar" })).toBeOnTheScreen();
+  });
+
+  it("opens the same request for the Coordinator from her Inicio", async () => {
+    const { screen } = await openRequest("coordinator");
+
+    expect(screen.getByRole("button", { name: /Inicio/ })).toBeOnTheScreen();
+    expect(await screen.findAllByText("Pagada")).toHaveLength(2);
+    expect(screen.getByRole("button", { name: "Aprobar" })).toBeOnTheScreen();
+  });
+
+  it("keeps the request in a 560 column on a tablet (E-D44T)", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
+    const { screen } = await openRequest();
+
+    expect(screen.getAllByTestId("review-column").at(-1)).toHaveStyle({ maxWidth: 560 });
+  });
+});
