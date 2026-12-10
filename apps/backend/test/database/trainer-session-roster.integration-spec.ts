@@ -137,6 +137,44 @@ describe('the Trainer’s Session roster on PostgreSQL', () => {
     });
   });
 
+  // Staff usability 3.1: a Client the front desk marked «Llegó» arrives on
+  // the Trainer's roster already marked, until the Assistant undoes it.
+  it('marks the Clients the front desk saw arrive', async () => {
+    const fixture = await createFixture(prisma, { capacity: 2, now: clock });
+    const commands = new PrismaBookingCommands(prisma, () => fixture.now);
+    const arrived = await commands.create(
+      { sessionId: fixture.sessionId },
+      asClient(fixture),
+    );
+    const second = await createClientWithSubscription(prisma);
+    const undone = await commands.create(
+      { sessionId: fixture.sessionId },
+      asClient(second),
+    );
+    await prisma.bookingArrival.create({
+      data: {
+        bookingId: arrived.id,
+        recordedByAccountId: fixture.accountId,
+        recordedAt: fixture.now,
+      },
+    });
+    await prisma.bookingArrival.create({
+      data: {
+        bookingId: undone.id,
+        recordedByAccountId: fixture.accountId,
+        recordedAt: fixture.now,
+        deletedAt: fixture.now,
+        deletedByAccountId: fixture.accountId,
+      },
+    });
+
+    const roster = await findTrainerSessionRoster(prisma)(fixture.sessionId);
+    expect(roster?.bookings).toMatchObject([
+      { bookingId: arrived.id, arrived: true },
+      { bookingId: undone.id, arrived: false },
+    ]);
+  });
+
   it('answers null for a Session that does not exist', async () => {
     await expect(
       findTrainerSessionRoster(prisma)(randomUUID()),

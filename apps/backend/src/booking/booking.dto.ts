@@ -236,6 +236,12 @@ export class TrainerRosterBookingDto {
       'Her n-th class, counting earlier held classes she did not miss: 1 is her first class (E6 B)',
   })
   classNumber!: number;
+
+  @ApiProperty({
+    description:
+      'The Assistant marked «Llegó» at the front desk, so the roster starts her as attended (staff usability 3.1). Older builds ignore it.',
+  })
+  arrived!: boolean;
 }
 
 export class TrainerSessionRosterDto {

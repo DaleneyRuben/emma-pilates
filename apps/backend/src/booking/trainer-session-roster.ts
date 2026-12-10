@@ -17,6 +17,8 @@ export type TrainerSessionRoster = {
     attendanceOutcome: 'attended' | 'no_show' | null;
     /** Her n-th class: 1 for a first class (E6 B). */
     classNumber: number;
+    // The front desk marked «Llegó» (staff usability 3.1).
+    arrived: boolean;
   }[];
 };
 
