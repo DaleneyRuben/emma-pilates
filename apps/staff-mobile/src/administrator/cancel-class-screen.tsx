@@ -250,7 +250,9 @@ export function CancelClassScreen() {
               classType={next.classTypeName}
               accessibilityLabel={`${next.classTypeName} ${formatTimeRange(next.startsAt, next.endsAt)}${allBranches ? ` · ${branchNameOf(next)}` : ""}`}
               // E-D12a: one branch is in the filters already, «Daniela Ortiz».
-              detail={allBranches ? `${branchNameOf(next)} · ${next.trainerName}` : next.trainerName}
+              detail={
+                allBranches ? `${branchNameOf(next)} · ${next.trainerName}` : next.trainerName
+              }
               detailIcon={allBranches ? "pin" : "person"}
               now={now}
               onPress={() => openSession(next)}
