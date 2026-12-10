@@ -1,8 +1,9 @@
 import { fireEvent, render, within } from "@testing-library/react-native";
-import { Dimensions, Text as NativeText } from "react-native";
+import { Dimensions } from "react-native";
 
 import { FormSheet, swipeClosesSheet } from "./form-sheet";
 import { SheetHeading } from "./sheet-header";
+import { Text } from "./text";
 import { rosa } from "./tokens";
 
 const hidden = { includeHiddenElements: true };
@@ -20,7 +21,7 @@ describe("FormSheet", () => {
     render(
       <FormSheet onClose={jest.fn()} testID="sample-sheet" visible {...props}>
         <SheetHeading>¿Cancelar esta reserva?</SheetHeading>
-        <NativeText>Contenido</NativeText>
+        <Text variant="cuerpo">Contenido</Text>
       </FormSheet>,
     );
 

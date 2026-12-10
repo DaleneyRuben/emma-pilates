@@ -4,7 +4,7 @@ import { Glyph, type GlyphName } from "./glyph";
 import { Text } from "./text";
 import { colors, rosa, spacing } from "./tokens";
 
-/** Every board's sheet grabber (audit CD-17): 40×4, rosa 300, radius 2, centred. */
+/** Every board's sheet grabber (design principles §6): 36×5, rosa 300, radius 3, centred. */
 export function SheetGrabber() {
   return <View style={styles.grabber} testID="sheet-grabber" />;
 }
@@ -76,8 +76,8 @@ const styles = StyleSheet.create({
   grabber: {
     alignSelf: "center",
     backgroundColor: rosa[300],
-    borderRadius: 2,
-    height: 4,
-    width: 40,
+    borderRadius: 3,
+    height: 5,
+    width: 36,
   },
 });
