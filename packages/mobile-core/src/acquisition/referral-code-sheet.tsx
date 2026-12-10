@@ -27,9 +27,19 @@ export const codeStatusText: Record<CodeStatus, string> = {
   too_soon: "Solo puedes cambiarlo una vez cada 30 días",
 };
 
-/** The rule under the field; it goes when the error already says it (E-F14e, E-F14f). */
-const codeRule = "Usa de 3 a 20 letras, números o guiones. Puedes cambiarlo una vez cada 30 días.";
-const ruleHiddenBy: readonly CodeStatus[] = ["malformed", "too_soon"];
+const formatRule = "Usa de 3 a 20 letras, números o guiones.";
+const timingRule = "Puedes cambiarlo una vez cada 30 días.";
+
+/**
+ * The rule under the field. When the error already says one half, staff
+ * drops the line (E-F14e, E-F14f) and the client keeps the other half
+ * (C16c4, C16c5).
+ */
+function codeRule(status: CodeStatus | null, invitees: "amigas" | "clientas"): string | null {
+  if (status !== "malformed" && status !== "too_soon") return `${formatRule} ${timingRule}`;
+  if (invitees === "clientas") return null;
+  return status === "malformed" ? timingRule : formatRule;
+}
 
 /** What stops working and what stays, per app (C16e, E-F14b). */
 const keptLine = {
@@ -104,6 +114,7 @@ export function ReferralCodeSheet({
     else if (checked.length > 0 && !wellFormed) status = "malformed";
     else status = answer;
   }
+  const rule = codeRule(status, invitees);
 
   // C16e / S23c inside the same sheet: iOS drops a second Modal presented
   // while the first is still closing. The X, the scrim and back leave the
@@ -132,9 +143,9 @@ export function ReferralCodeSheet({
             />
             {status === null ? null : <StatusLine status={status} />}
           </View>
-          {status !== null && ruleHiddenBy.includes(status) ? null : (
+          {rule === null ? null : (
             <Text style={styles.note} variant="secundario">
-              {codeRule}
+              {rule}
             </Text>
           )}
           <View style={styles.actions}>
