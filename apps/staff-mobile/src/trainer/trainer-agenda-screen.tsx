@@ -46,6 +46,7 @@ import { FootColumn, FootColumnScrollView } from "../ui/foot-column";
 import { usePendingAttendance } from "./pending-attendance";
 import { PendingAttendanceCard } from "./pending-attendance-card";
 import { PendingAttendanceSheet } from "./pending-attendance-sheet";
+import { useAgendaClock } from "./agenda-clock";
 
 type TrainerAgendaNavigation = {
   navigate: (screen: "Roster", params: { sessionId: string }) => void;
@@ -88,6 +89,7 @@ export function TrainerAgendaScreen({
   const queryKeys = [getListTrainerScheduleQueryKey(), getListTrainerPendingAttendanceQueryKey()];
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
+  useAgendaClock(today, fetcher, queryKeys);
 
   const firstName = profile.data?.status === 200 ? profile.data.data.name.split(" ")[0] : undefined;
   const gender = profile.data?.status === 200 ? profile.data.data.gender : undefined;
