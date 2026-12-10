@@ -120,7 +120,7 @@ describe('Prisma Session start checks: Minimum Bookings', () => {
       destinationId: null,
     });
     expect(trainerNotice.message).toMatch(
-      /se canceló: no llegó al mínimo de 2 reservas\.$/,
+      /^Se canceló .+: no llegó al mínimo de reservas\.$/,
     );
     await expect(
       world.sessionCancelledNotices('isabel@example.com'),

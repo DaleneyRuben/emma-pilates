@@ -107,7 +107,7 @@ describe('Prisma Back Office salary payments', () => {
         type: 'salary_paid',
         businessEventKey: `salary-paid:${payment.id}`,
         title: 'Te pagamos tu sueldo',
-        message: 'Te pagamos Bs 3.500. Mira el detalle en Mis pagos.',
+        message: 'Te pagamos Bs 3.500.',
         destination: { type: 'own_pay', id: payment.id },
       }),
     ]);
