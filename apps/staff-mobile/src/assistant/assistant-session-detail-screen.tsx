@@ -33,6 +33,7 @@ import { BackBar } from "../ui/back-bar";
 import { FaceRow } from "../ui/face-row";
 import { dayHeading } from "../ui/session-time";
 import { CenteredCard } from "./assistant-layout";
+import { bookingRefusal } from "./booking-refusals";
 import { CapacitySummary } from "./capacity-summary";
 import { AssistantApiError, createAssistantApi } from "./assistant-api";
 import { canBookFor, classesLeftLabel } from "./bookable-classes";
@@ -52,15 +53,6 @@ export type ConfirmedBooking = {
 type DetailNavigation = {
   goBack: () => void;
   navigate: (screen: "SelectPlan", params: ClientContext) => void;
-};
-
-const bookingProblems: Record<string, string> = {
-  booking_overlap: "La clienta ya tiene una reserva a esa hora.",
-  active_booking_exists: "La clienta ya tiene una reserva en esta clase.",
-  active_waitlist_entry_exists: "La clienta ya está en la lista de espera.",
-  no_eligible_subscription: "La clienta no tiene clases disponibles en su plan.",
-  booking_access_denied: "Solo puedes reservar en tus sucursales.",
-  booking_window_exceeded: "Esa clase todavía no abre para reservar.",
 };
 
 const fallback = "No pudimos completar la reserva. Inténtalo de nuevo.";
@@ -152,7 +144,7 @@ export function AssistantSessionDetailScreen({
       }
     }
     const code = error instanceof AssistantApiError ? error.code : null;
-    return (code !== null ? bookingProblems[code] : undefined) ?? fallback;
+    return bookingRefusal(code) ?? fallback;
   };
 
   const book = async () => {
