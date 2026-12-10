@@ -33,6 +33,8 @@ export type FreezeWindow = {
   firstDay: string;
   lastDay: string;
   maxDays(start: string): number;
+  /** The plan's end as a reason; C12i8 keeps the rules line beside it. */
+  endReason: string;
   /** Why a day can't be picked: as a first day, or as the last after `start`. */
   whyOff(day: string, start: string | null): string | null;
 };
@@ -60,6 +62,7 @@ export function freezeWindow(term: FreezeTerm): FreezeWindow {
     firstDay,
     lastDay: term.termEndsOn,
     maxDays,
+    endReason,
     whyOff(day, start) {
       if (day < term.today) return "Ese día ya pasó.";
       if (day > term.termEndsOn) return endReason;
