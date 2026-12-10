@@ -82,11 +82,10 @@ describe("Registrar pago by QR (S10)", () => {
         imageAssetId: "asset-1",
       }),
     );
-    expect(screen.getByText("En revisión")).toBeOnTheScreen();
+    // E-P07: no «Estado» row, and the note says when she can book.
+    expect(screen.queryByText("En revisión")).toBeNull();
     expect(
-      screen.getByText(
-        "Administración lo revisa y activa el plan de Lucía. No entra en la caja de hoy.",
-      ),
+      screen.getByText("Lucía podrá reservar cuando administración confirme el pago."),
     ).toBeOnTheScreen();
   });
 
@@ -174,9 +173,7 @@ describe("Registrar pago by QR (S10)", () => {
 
     await waitFor(() => expect(screen.getByText("Comprobante enviado")).toBeOnTheScreen());
     expect(
-      screen.getByText(
-        "Administración lo revisa y programa el plan siguiente de Lucía, que empieza el mar 20 oct. No entra en la caja de hoy.",
-      ),
+      screen.getByText("Administración confirma el pago y programa el plan."),
     ).toBeOnTheScreen();
     expect(screen.getByText("Empieza")).toBeOnTheScreen();
     expect(screen.getByText("mar 20 oct")).toBeOnTheScreen();

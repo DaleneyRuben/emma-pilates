@@ -206,7 +206,7 @@ describe("Assistant flows on a tablet", () => {
     expect(insideCenteredColumn(screen.getByTestId("back-bar-block"))).toBe(false);
     expect(screen.getByTestId("assistant-centered-card")).toHaveStyle({ maxWidth: 520 });
 
-    await fireEvent.press(screen.getByTestId("cash-back-to-client"));
+    await fireEvent.press(screen.getByRole("button", { name: "Volver a Clientas" }));
     await waitFor(() => {
       expect(screen.getByLabelText("Lucía Fernández")).toBeOnTheScreen();
     });
