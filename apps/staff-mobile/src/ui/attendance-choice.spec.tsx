@@ -13,7 +13,7 @@ describe("AttendanceChoice", () => {
 
     const attended = screen.getByRole("button", { name: "Mariana Peña: Asistió" });
     expect(attended).toHaveStyle({ borderRadius: 999, minHeight: 44, minWidth: 58 });
-    expect(attended).toHaveProp("accessibilityState", { selected: false });
+    expect(attended).not.toBeSelected();
     expect(screen.getByText("Faltó")).toHaveStyle({ fontSize: 12 });
     await fireEvent.press(screen.getByRole("button", { name: "Mariana Peña: Faltó" }));
     expect(onChoose).toHaveBeenCalledWith("no_show");
@@ -31,7 +31,7 @@ describe("AttendanceChoice", () => {
 
     const attended = screen.getByTestId("roster-attended-b1");
     expect(attended).toHaveStyle({ backgroundColor: "#93615D" });
-    expect(attended).toHaveProp("accessibilityState", { selected: true });
+    expect(attended).toBeSelected();
     expect(screen.getByText("Asistió")).toHaveStyle({ color: "#FFFBFB" });
     expect(screen.getByTestId("roster-no_show-b1")).toHaveStyle({ backgroundColor: "#FFFBFB" });
   });
