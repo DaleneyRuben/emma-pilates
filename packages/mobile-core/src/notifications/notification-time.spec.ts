@@ -22,3 +22,17 @@ describe("formatNotificationTime", () => {
     expect(formatNotificationTime(secondsAgo(20 * 60), now)).toBe("Hace 20 minutos");
   });
 });
+
+// E-D02a, E-D02e, E-D04T: staff list rows say the time in short, lower-case
+// units; the client app keeps the long form.
+describe("formatNotificationTime short", () => {
+  const short = { short: true } as const;
+
+  it("abbreviates minutes, hours and days", () => {
+    expect(formatNotificationTime(secondsAgo(30), now, short)).toBe("hace un momento");
+    expect(formatNotificationTime(secondsAgo(34 * 60), now, short)).toBe("hace 34 min");
+    expect(formatNotificationTime(secondsAgo(60 * 60), now, short)).toBe("hace 1 h");
+    expect(formatNotificationTime(secondsAgo(2 * 60 * 60), now, short)).toBe("hace 2 h");
+    expect(formatNotificationTime(secondsAgo(3 * 24 * 60 * 60), now, short)).toBe("hace 3 d");
+  });
+});
