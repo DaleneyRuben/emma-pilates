@@ -14,7 +14,7 @@ const bookedLabel = (count: number): string => {
 
 /** E-N05: «Achumani · 5 turnos · 1 reservado», the branch always first. */
 export const blockDetail = (block: AvailabilityBlockDto): string =>
-  `${block.branchName} · ${block.slotsPerWeek} turnos · ${bookedLabel(block.upcomingBookedCount)}`;
+  `${block.branchName} · ${block.slotsPerWeek} ${block.slotsPerWeek === 1 ? "turno" : "turnos"} · ${bookedLabel(block.upcomingBookedCount)}`;
 
 // A block only carries a date line when it starts later or has an end.
 export const blockDateLine = (block: AvailabilityBlockDto, today: string): string | null => {
