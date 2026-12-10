@@ -79,5 +79,4 @@ describe("Ficha de la clienta, pick E4 A", () => {
     expect(within(row).getByText("Aprobado · no puede reservar esos días")).toBeOnTheScreen();
   });
   // The Coordinator's contact actions and «Contactos» card: coordinator/client-contacts-screen.spec.tsx.
-
 });

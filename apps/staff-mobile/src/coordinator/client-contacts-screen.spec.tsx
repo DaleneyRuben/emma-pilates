@@ -81,9 +81,7 @@ describe("the Coordinator's contacts on the ficha", () => {
 
     const card = within(screen.getByTestId("client-contacts-card"));
     expect(card.getByText("Contactos")).toBeOnTheScreen();
-    expect(
-      await card.findByText("Respondió · jue 19 nov · Ana Méndez"),
-    ).toBeOnTheScreen();
+    expect(await card.findByText("Respondió · jue 19 nov · Ana Méndez")).toBeOnTheScreen();
     expect(card.getByRole("button", { name: "Anotar contacto" })).toBeOnTheScreen();
     expect(screen.queryByText("Último contacto")).toBeNull();
     expect(screen.queryByText(/Está en Para contactar/)).toBeNull();

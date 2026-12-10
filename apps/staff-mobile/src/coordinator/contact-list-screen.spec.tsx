@@ -104,9 +104,9 @@ describe("E-K01 Para contactar", () => {
 
     expect(screen.getByRole("button", { name: /Inicio/ })).toBeOnTheScreen();
     expect(screen.getByText("3 clientas")).toBeOnTheScreen();
-    expect(
-      screen.getAllByTestId(/^contact-row-/).map((row) => row.props.testID as string),
-    ).toEqual(["contact-row-client-gabriela", "contact-row-client-carla", "contact-row-client-paola"]);
+    expect(screen.getAllByTestId(/^contact-row-/).map((row) => row.props.testID as string)).toEqual(
+      ["contact-row-client-gabriela", "contact-row-client-carla", "contact-row-client-paola"],
+    );
     expect(screen.getByText("Vence el mar 1 dic")).toBeOnTheScreen();
     expect(screen.getByText("Nueva · 7 días sin reservar")).toBeOnTheScreen();
     expect(screen.getByText("Venció el mié 18 nov")).toBeOnTheScreen();
@@ -139,8 +139,12 @@ describe("E-K01 Para contactar", () => {
 
     await fireEvent.press(sheet.getByRole("button", { name: "Llamar a Carla Mendoza" }));
     expect(Linking.openURL).toHaveBeenCalledWith("tel:+59170077007");
+    // Leaving for the call closes the sheet; K08 waits for her return.
+    await waitFor(() => expect(screen.queryByTestId("contact-sheet")).toBeNull());
 
-    await fireEvent.press(sheet.getByRole("button", { name: "Ver la ficha de Carla Mendoza" }));
+    await fireEvent.press(screen.getByTestId("contact-row-client-carla"));
+    const again = within(await screen.findByTestId("contact-sheet"));
+    await fireEvent.press(again.getByRole("button", { name: "Ver la ficha de Carla Mendoza" }));
     await waitFor(() => {
       expect(screen.getByRole("header", { name: "Carla Mendoza" })).toBeOnTheScreen();
     });
@@ -172,9 +176,7 @@ describe("E-K01 Para contactar", () => {
     await fireEvent.press(screen.getByTestId("contact-row-client-jimena"));
 
     const sheet = within(await screen.findByTestId("contact-sheet"));
-    expect(
-      sheet.getByText("Celular 7012345 incompleto: háblale en el estudio."),
-    ).toBeOnTheScreen();
+    expect(sheet.getByText("Celular 7012345 incompleto: háblale en el estudio.")).toBeOnTheScreen();
     await fireEvent.press(sheet.getByRole("button", { name: "Anotar contacto" }));
     const logSheet = within(await screen.findByTestId("log-contact-sheet"));
     expect(logSheet.getByText("Jimena Rocha")).toBeOnTheScreen();
@@ -191,7 +193,10 @@ describe("E-K01 Para contactar", () => {
         "POST /api/v1/administrator/clients/client-carla/contacts": (init) => {
           logged(JSON.parse(String(init?.body)));
           items = [gabriela];
-          return jsonResponse(loggedContact({ contactId: "contact-9", outcome: "will_renew" }), 201);
+          return jsonResponse(
+            loggedContact({ contactId: "contact-9", outcome: "will_renew" }),
+            201,
+          );
         },
         "DELETE /api/v1/administrator/clients/client-carla/contacts/contact-9": () => {
           undone();

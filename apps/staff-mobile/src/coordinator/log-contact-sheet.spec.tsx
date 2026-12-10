@@ -57,7 +57,8 @@ describe("E-K07 Anotar contacto", () => {
       expect(screen.getByRole("radio", { name: outcome })).toBeOnTheScreen();
     }
     // The disabled button says why (OQ, resolved: «Elige qué pasó»).
-    expect(screen.getByRole("button", { name: "Elige qué pasó" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Guardar" })).toBeDisabled();
+    expect(screen.getByText("Elige qué pasó")).toBeOnTheScreen();
     expect(screen.queryByText(/Ej\./)).toBeNull();
     expect(screen.getByText("0/500")).toBeOnTheScreen();
 

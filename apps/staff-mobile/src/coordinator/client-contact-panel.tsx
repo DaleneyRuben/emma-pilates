@@ -1,140 +1,177 @@
 import {
   type ClientContactDto,
   getGetAssistantClientOverviewQueryKey,
-  useMarkClientContacted,
-  formatListDate,
+  useListClientContacts,
 } from "@pilates/api-contracts";
-import {
-  boliviaCivilDate,
-  NoticeRow,
-  OutlinedButton,
-  PrimaryButton,
-  spacing,
-  surfaces,
-  Text,
-  TextButton,
-} from "@pilates/mobile-core";
+import { Chevron, NoticeRow, spacing, surfaces, Text, TextButton } from "@pilates/mobile-core";
+import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
-import { Linking, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
-import { CardLabel } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
-import { contactWhatsAppHref } from "./contact-list-copy";
+import { CardLabel } from "../ui/card-pieces";
+import { type ContactLogging, type ContactTarget, useContactLogging } from "./contact-logging";
+import { ContactActions } from "./contact-list-parts";
+import { contactEntryLine, contactUnreachable, contactWhatsAppHref } from "./contact-list-copy";
 
-/** «tel:+59170011001», the WhatsApp link's digits (FIX-037 keeps her own code). */
-export const callHref = (whatsApp: string): string =>
-  `tel:+${whatsApp.replace("https://wa.me/", "")}`;
+export { callHref } from "./contact-list-copy";
 
-/** Why the ficha has no WhatsApp or Llamar for her. */
-export const unreachableNote = (phone: string | null): string => {
-  const what =
-    phone === null || phone.trim() === ""
-      ? "No tiene teléfono registrado"
-      : `Su celular está incompleto (${phone.trim()})`;
-  return `${what}, así que no se puede escribirle ni llamarla. Háblale en el estudio.`;
+/** E-C14a: «Sin teléfono: háblale en el estudio.» or the incomplete number. */
+export const unreachableNote = (phone: string | null): string | null => {
+  const unreachable = contactUnreachable(phone);
+  if (unreachable === null) return null;
+  return unreachable.kind === "none" ? "Sin teléfono: háblale en el estudio." : unreachable.line;
 };
 
-/** «La contactaste el jue 12 nov. Está en Para contactar.» */
-export const lastContactLine = (contact: ClientContactDto): string => {
-  const last =
-    contact.lastContactedAt === null
-      ? "Todavía no hay contactos anotados."
-      : `${contact.lastContactedByYou ? "La contactaste" : "Contactada"} el ${formatListDate(
-          boliviaCivilDate(new Date(contact.lastContactedAt)),
-        )}.`;
-  return contact.onContactList ? `${last} Está en Para contactar.` : last;
-};
-
-const open = (href: string) => void Linking.openURL(href);
+/** Her name from the ficha already on screen, when the caller does not pass it. */
+function useOverviewName(clientId: string, given: string | undefined): string {
+  const queryClient = useQueryClient();
+  if (given !== undefined) return given;
+  const cached = queryClient.getQueryData<{
+    status: number;
+    data?: { client?: { name?: string } };
+  }>(getGetAssistantClientOverviewQueryKey(clientId));
+  return cached?.data?.client?.name ?? "";
+}
 
 /**
- * Staff pick E4 A, the Coordinator's top of the ficha: «Escribir por
- * WhatsApp» and «Llamar», then her last contact with «Anotar contacto» while
- * she is on Para contactar (BKM-013).
+ * E-C14 / C14a: WhatsApp and the phone button, or the note card when her
+ * phone cannot be used. `look="outline"` for C10b (no plan, «Registrar pago»
+ * solid).
+ */
+export function ClientContactActions({
+  logging,
+  look = "solid",
+  target,
+}: {
+  logging: ContactLogging;
+  look?: "outline" | "solid";
+  target: ContactTarget;
+}) {
+  const whatsApp = contactWhatsAppHref(target.phone);
+  if (whatsApp === null) {
+    // Small text never sits on the 100 screen: the note rides a white card.
+    return (
+      <View style={styles.card} testID="client-overview-unreachable">
+        <Text variant="cuerpo">{unreachableNote(target.phone)}</Text>
+      </View>
+    );
+  }
+  return (
+    <View testID="client-overview-actions">
+      <ContactActions
+        look={look}
+        name={target.name}
+        onReach={(href) => logging.reach(target, href)}
+        whatsApp={whatsApp}
+      />
+    </View>
+  );
+}
+
+/**
+ * E-C14 «Contactos»: «Anotar contacto» on the right of the header (always,
+ * OQ-19 a), her latest contact as a row that opens the history (C16), or
+ * «Todavía no hay contactos anotados.».
+ */
+export function ClientContactsCard({
+  logging,
+  target,
+}: {
+  logging: ContactLogging;
+  target: ContactTarget;
+}) {
+  const fetcher = useStaffFetcher();
+  const navigation = useNavigation<{
+    navigate: (screen: "ClientContacts", params: { clientId: string; clientName: string }) => void;
+  }>();
+  const contacts = useListClientContacts(target.clientId, { fetcher });
+  const latest = contacts.data?.status === 200 ? contacts.data.data.items[0] : undefined;
+  const failed = contacts.isError || (contacts.data !== undefined && contacts.data.status !== 200);
+
+  return (
+    <View style={styles.card} testID="client-contacts-card">
+      <View style={styles.cardHeader}>
+        <CardLabel>Contactos</CardLabel>
+        <TextButton
+          label="Anotar contacto"
+          onPress={() => logging.startLog(target)}
+          style={styles.link}
+          testID="client-overview-log-contact"
+        />
+      </View>
+      {contacts.isPending ? null : failed ? (
+        <View accessibilityRole="alert">
+          <NoticeRow bordered danger message="No pudimos cargar los contactos." />
+        </View>
+      ) : latest === undefined ? (
+        <Text variant="cuerpo">Todavía no hay contactos anotados.</Text>
+      ) : (
+        <Pressable
+          accessibilityLabel={contactEntryLine(latest)}
+          accessibilityRole="button"
+          onPress={() =>
+            navigation.navigate("ClientContacts", {
+              clientId: target.clientId,
+              clientName: target.name,
+            })
+          }
+          style={styles.latest}
+          testID="client-contacts-latest"
+        >
+          <Text style={styles.latestText} variant="cuerpo">
+            {contactEntryLine(latest)}
+          </Text>
+          <Chevron tone="quiet" />
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
+/**
+ * The Coordinator's contact block on the ficha (E-C14): the actions, then
+ * «Contactos». A screen that owns its notices passes its own `logging` and
+ * renders `logging.overlay` as the last child of its `Screen`; without one the
+ * panel keeps its own and draws the sheet and notices inline.
  */
 export function ClientContactPanel({
   clientId,
-  contact,
+  logging: given,
+  look,
+  name,
   phone,
 }: {
   clientId: string;
-  contact: ClientContactDto | undefined;
+  /** Kept for the ficha's call; the card reads `listClientContacts` instead. */
+  contact?: ClientContactDto;
+  logging?: ContactLogging;
+  look?: "outline" | "solid";
+  name?: string;
   phone: string | null;
 }) {
-  const fetcher = useStaffFetcher();
-  const queryClient = useQueryClient();
-  const mark = useMarkClientContacted({ fetcher });
-  const [failed, setFailed] = useState(false);
-  const whatsApp = contactWhatsAppHref(phone);
-
-  const onMark = () => {
-    setFailed(false);
-    mark.mutate(
-      { clientId },
-      {
-        onSuccess: (response) => {
-          // The generated client resolves every status; only 204 marked her.
-          if (response.status !== 204) setFailed(true);
-          void queryClient.invalidateQueries({
-            queryKey: getGetAssistantClientOverviewQueryKey(clientId),
-          });
-        },
-        onError: () => setFailed(true),
-      },
-    );
-  };
-
+  const own = useContactLogging();
+  const logging = given ?? own;
+  const target = { clientId, name: useOverviewName(clientId, name), phone };
   return (
     <>
-      {whatsApp === null ? (
-        // Small text never sits on the 100 screen: the note rides a white card.
-        <View style={styles.card}>
-          <Text variant="cuerpo">{unreachableNote(phone)}</Text>
-        </View>
-      ) : (
-        <View style={styles.pair} testID="client-overview-actions">
-          <View style={styles.wide}>
-            <PrimaryButton
-              label="Escribir por WhatsApp"
-              onPress={() => open(whatsApp)}
-              testID="client-overview-whatsapp"
-            />
-          </View>
-          <OutlinedButton
-            label="Llamar"
-            onPress={() => open(callHref(whatsApp))}
-            testID="client-overview-call"
-          />
-        </View>
-      )}
-      {contact === undefined ? null : (
-        <View style={styles.card} testID="client-last-contact">
-          <CardLabel>Último contacto</CardLabel>
-          <Text variant="cuerpo">{lastContactLine(contact)}</Text>
-          {failed ? (
-            <View accessibilityRole="alert">
-              <NoticeRow bordered message="No pudimos anotar el contacto. Inténtalo de nuevo." />
-            </View>
-          ) : null}
-          {contact.onContactList ? (
-            <TextButton
-              disabled={mark.isPending}
-              label="Anotar contacto"
-              onPress={onMark}
-              style={styles.link}
-              testID="client-overview-note-contact"
-            />
-          ) : null}
-        </View>
-      )}
+      <ClientContactActions logging={logging} look={look} target={target} />
+      <ClientContactsCard logging={logging} target={target} />
+      {given === undefined ? own.overlay : null}
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { ...surfaces.card, gap: spacing.sm, padding: spacing.lg },
-  link: { alignSelf: "flex-start", paddingHorizontal: 0 },
-  pair: { flexDirection: "row", gap: spacing.md },
-  wide: { flex: 1 },
+  card: { ...surfaces.card, gap: spacing.xs, padding: spacing.lg },
+  cardHeader: {
+    alignItems: "center",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: -spacing.xs,
+    marginTop: -spacing.sm,
+  },
+  latest: { alignItems: "center", flexDirection: "row", gap: spacing.sm, minHeight: 44 },
+  latestText: { flex: 1 },
+  link: { paddingHorizontal: 0 },
 });
