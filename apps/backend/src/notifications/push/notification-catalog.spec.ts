@@ -17,6 +17,8 @@ const audible = [
   'freeze_refused',
   // Owner, 2026-11-28: a new equipment fault, as a freeze request.
   'equipment_issue_reported',
+  // Staff usability 1.1 (owner, 2026-12-05): «Falta tomar asistencia».
+  'attendance_reminder',
 ];
 const silent = [
   'evaluation_booked',
