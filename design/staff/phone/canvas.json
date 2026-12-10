@@ -911,7 +911,7 @@
    "y": 14204,
    "w": 390,
    "h": 844,
-   "title": "M01 · Mis pagos · periodo en curso (instructora)"
+   "title": "M01 · Mis pagos · mes en curso con 3 clases sin asistencia: una línea «no se pagan todavía ›» abre la agenda"
   },
   "E-M02.dc.html": {
    "x": 470,
@@ -3116,7 +3116,7 @@
    "y": 35892,
    "w": 390,
    "h": 844,
-   "title": "M01f · Mis pagos · periodo abierto de la nutricionista (dato de este tablero: el octubre de Gabriela se pagó el jue 26 nov)"
+   "title": "M01f · Mis pagos · nutricionista, mes en curso con 2 evaluaciones sin marcar: la línea abre Mi agenda"
   },
   "E-M01g.dc.html": {
    "x": 1410,
@@ -3347,7 +3347,7 @@
    "y": 39066,
    "w": 390,
    "h": 844,
-   "title": "I14 · Mi agenda · asistencia pendiente (la clase terminó y falta guardar)"
+   "title": "I14 · Mi agenda · la clase terminó sin asistencia: «Falta tomar asistencia» en la tarjeta y en su fila"
   },
   "E-I15.dc.html": {
    "x": 1880,
@@ -3669,14 +3669,14 @@
    "y": 42762,
    "w": 390,
    "h": 844,
-   "title": "M12 · Tu pago de noviembre · líneas nuevas: falta tomar asistencia (Bs 0), en revisión, nadie vino (50 %), canceladas por pocas reservas (Bs 0)"
+   "title": "M12 · Tu pago de noviembre · solo lo que cuenta, más la línea «3 clases sin asistencia ›» que abre la agenda"
   },
   "E-M12a.dc.html": {
    "x": 940,
    "y": 42762,
    "w": 390,
    "h": 844,
-   "title": "M12a · Clases de noviembre por día · «Falta tomar asistencia» (abre Tomar asistencia), «En revisión», «Nadie vino · 50 %», cancelada Bs 0"
+   "title": "M12a · Clases de noviembre por día · solo clases con asistencia guardada, con su monto"
   },
   "E-M12b.dc.html": {
    "x": 1410,
@@ -3684,6 +3684,48 @@
    "w": 390,
    "h": 844,
    "title": "M12b · Mis pagos · nutricionista · «Tu pago de noviembre» · mes cerrado, administración lo revisa desde el 3 dic"
+  },
+  "E-I14b.dc.html": {
+   "x": 0,
+   "y": 43806,
+   "w": 390,
+   "h": 844,
+   "title": "I14b · Mi agenda · 3 clases sin asistencia: arriba la más antigua con «+2 clases más sin asistencia ›»"
+  },
+  "E-I14c.dc.html": {
+   "x": 470,
+   "y": 43806,
+   "w": 390,
+   "h": 844,
+   "title": "I14c · Hoja «Clases sin asistencia» · fecha, hora y clase; cada fila abre Tomar asistencia"
+  },
+  "E-I14d.dc.html": {
+   "x": 940,
+   "y": 43806,
+   "w": 390,
+   "h": 844,
+   "title": "I14d · Mi agenda · tras guardar la más antigua: «Asistencia guardada» y arriba la siguiente"
+  },
+  "E-N13.dc.html": {
+   "x": 1410,
+   "y": 43806,
+   "w": 390,
+   "h": 844,
+   "title": "N13 · Mi agenda · «Sin marcar» arriba: evaluaciones pasadas sin Asistió / Faltó, sin límite de tiempo"
+  },
+  "E-N13a.dc.html": {
+   "x": 1880,
+   "y": 43806,
+   "w": 390,
+   "h": 844,
+   "title": "N13a · Evaluación pasada sin marcar · «¿Asistió Valeria?» con Asistió / Faltó"
+  },
+  "E-N13b.dc.html": {
+   "x": 2350,
+   "y": 43806,
+   "w": 390,
+   "h": 844,
+   "title": "N13b · Mi agenda · tras marcar: aviso «Asistencia guardada», queda 1 sin marcar"
   }
  },
  "order": [
@@ -4211,7 +4253,13 @@
   "E-D44a.dc.html",
   "E-M12.dc.html",
   "E-M12a.dc.html",
-  "E-M12b.dc.html"
+  "E-M12b.dc.html",
+  "E-I14b.dc.html",
+  "E-I14c.dc.html",
+  "E-I14d.dc.html",
+  "E-N13.dc.html",
+  "E-N13a.dc.html",
+  "E-N13b.dc.html"
  ],
  "notes": {
   "t0": {
@@ -4357,6 +4405,13 @@
    "x": 0,
    "y": 38946,
    "text": "Ronda 2 del rediseño · pantallas nuevas (follow-up 335)",
+   "kind": "title1",
+   "maxW": 5640
+  },
+  "r4": {
+   "x": 0,
+   "y": 43686,
+   "text": "Ronda 4 de la dueña · asistencia fuera de Mis pagos, evaluaciones sin marcar (follow-up 336)",
    "kind": "title1",
    "maxW": 5640
   }

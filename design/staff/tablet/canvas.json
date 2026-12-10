@@ -113,7 +113,7 @@
    "y": 2194,
    "w": 834,
    "h": 1194,
-   "title": "M01T · Mis pagos · historial con el periodo en curso al lado (instructora)"
+   "title": "M01T · Mis pagos · línea «3 clases sin asistencia · no se pagan todavía ›»"
   },
   "E-F01T-perfil.dc.html": {
    "x": 10054,
@@ -561,14 +561,14 @@
    "y": 5482,
    "w": 834,
    "h": 1194,
-   "title": "I14T · Mi agenda · asistencia pendiente"
+   "title": "I14T · Mi agenda · «Falta tomar asistencia» en la tarjeta y en su fila"
   },
   "E-I14aT-mi-agenda-pendiente-de-ayer.dc.html": {
    "x": 4570,
    "y": 5482,
    "w": 834,
    "h": 1194,
-   "title": "I14aT · Mi agenda · «Pendiente de ayer»"
+   "title": "I14aT · Mi agenda · la clase de ayer con «Falta tomar asistencia»"
   },
   "E-I15T-aviso-falta-asistencia.dc.html": {
    "x": 5484,
@@ -974,14 +974,14 @@
    "y": 11852,
    "w": 834,
    "h": 1194,
-   "title": "M12T · Tu pago de noviembre · líneas nuevas"
+   "title": "M12T · Tu pago de noviembre · con la línea «3 clases sin asistencia ›»"
   },
   "E-M12aT-clases-por-dia-marcas.dc.html": {
    "x": 3656,
    "y": 11852,
    "w": 834,
    "h": 1194,
-   "title": "M12aT · Clases de noviembre por día · marcas nuevas"
+   "title": "M12aT · Clases de noviembre por día · solo clases con asistencia guardada"
   },
   "E-M12bT-mis-pagos-nutricionista-en-revision.dc.html": {
    "x": 4570,
@@ -996,6 +996,55 @@
    "w": 834,
    "h": 1194,
    "title": "F07T · Notificaciones (administradora) · por revisar"
+  },
+  "E-I14bT-mi-agenda-varias-sin-asistencia.dc.html": {
+   "x": 0,
+   "y": 13246,
+   "w": 834,
+   "h": 1194,
+   "title": "I14bT · Mi agenda · la más antigua arriba con «+2 clases más sin asistencia ›»"
+  },
+  "E-I14cT-clases-sin-asistencia.dc.html": {
+   "x": 914,
+   "y": 13246,
+   "w": 834,
+   "h": 1194,
+   "title": "I14cT · Hoja «Clases sin asistencia» (centrada, 540)"
+  },
+  "E-I14dT-mi-agenda-siguiente-sin-asistencia.dc.html": {
+   "x": 1828,
+   "y": 13246,
+   "w": 834,
+   "h": 1194,
+   "title": "I14dT · Mi agenda · tras guardar: arriba la siguiente"
+  },
+  "E-M01fT-mis-pagos-nutricionista-sin-marcar.dc.html": {
+   "x": 2742,
+   "y": 13246,
+   "w": 834,
+   "h": 1194,
+   "title": "M01fT · Mis pagos · nutricionista, mes en curso: «2 evaluaciones sin marcar · no se pagan todavía ›»"
+  },
+  "E-N13T-mi-agenda-sin-marcar.dc.html": {
+   "x": 3656,
+   "y": 13246,
+   "w": 834,
+   "h": 1194,
+   "title": "N13T · Mi agenda · «Sin marcar» arriba"
+  },
+  "E-N13aT-evaluacion-sin-marcar.dc.html": {
+   "x": 4570,
+   "y": 13246,
+   "w": 834,
+   "h": 1194,
+   "title": "N13aT · Mi agenda con la evaluación pasada al lado · Asistió / Faltó"
+  },
+  "E-N13bT-mi-agenda-asistencia-guardada.dc.html": {
+   "x": 5484,
+   "y": 13246,
+   "w": 834,
+   "h": 1194,
+   "title": "N13bT · Mi agenda · tras marcar: «Asistencia guardada»"
   }
  },
  "order": [
@@ -1139,7 +1188,14 @@
   "E-M12T-tu-pago-lineas-nuevas.dc.html",
   "E-M12aT-clases-por-dia-marcas.dc.html",
   "E-M12bT-mis-pagos-nutricionista-en-revision.dc.html",
-  "E-F07T-notificaciones-administradora.dc.html"
+  "E-F07T-notificaciones-administradora.dc.html",
+  "E-I14bT-mi-agenda-varias-sin-asistencia.dc.html",
+  "E-I14cT-clases-sin-asistencia.dc.html",
+  "E-I14dT-mi-agenda-siguiente-sin-asistencia.dc.html",
+  "E-M01fT-mis-pagos-nutricionista-sin-marcar.dc.html",
+  "E-N13T-mi-agenda-sin-marcar.dc.html",
+  "E-N13aT-evaluacion-sin-marcar.dc.html",
+  "E-N13bT-mi-agenda-asistencia-guardada.dc.html"
  ],
  "notes": {
   "n-rediseno-nuevos": {
@@ -1153,6 +1209,13 @@
    "x": 0,
    "y": 5362,
    "text": "Ronda 2 del rediseño · pantallas nuevas (follow-up 335)",
+   "kind": "title1",
+   "maxW": 10968
+  },
+  "r4": {
+   "x": 0,
+   "y": 13126,
+   "text": "Ronda 4 de la dueña · asistencia fuera de Mis pagos, evaluaciones sin marcar (follow-up 336)",
    "kind": "title1",
    "maxW": 10968
   }
