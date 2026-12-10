@@ -2,6 +2,7 @@ import { BackOfficeError } from '../../src/back-office/back-office-errors';
 import { createPrismaPayStatements } from '../../src/back-office/payroll/prisma-pay-statements';
 import { trainerMonthFacts } from '../../src/back-office/payroll/trainer-pay-facts';
 import { deterministicId } from '../../src/development-fixtures/deterministic-id';
+import { findTrainerPendingAttendance } from '../../src/booking/trainer-schedule-sessions';
 import { readySalaryReceiptId } from './salary-receipt-test-support';
 import {
   startEvaluationTestWorld,
@@ -116,5 +117,82 @@ describe('trainer pay with attendance still pending', () => {
     });
     await statements.draftPeriodAsAdministrator(day, admin);
     await expect(approve()).resolves.toMatchObject({ state: 'approved' });
+  });
+
+  // BUG1 (owner, 2026-12-10): a class is paid or pending, never both. Under
+  // the rule before 2026-12-09 too, unsaved attendance pays Bs 0 and the
+  // agenda lists it until she saves it.
+  it('holds a class without attendance at Bs 0 and pending, under either rule', async () => {
+    const account = await world.prisma.account.findFirstOrThrow({
+      where: { email: 'lucia@example.com' },
+      select: { id: true, clientId: true },
+    });
+    const subscription = await world.prisma.subscription.findFirstOrThrow({
+      where: { clientId: account.clientId! },
+    });
+    const classOn = async (startsAt: Date) => {
+      const created = await world.prisma.session.create({
+        data: {
+          branchId: deterministicId('branch:centro'),
+          classTypeId: deterministicId('class-type:reformer'),
+          trainerStaffMemberId: emmaId,
+          startsAt,
+          endsAt: new Date(startsAt.getTime() + 50 * 60_000),
+          capacity: 8,
+          minimumBookingsCheckCompletedAt: startsAt,
+          bookingsAtWindowClose: 1,
+        },
+      });
+      await world.prisma.booking.create({
+        data: {
+          sessionId: created.id,
+          clientId: account.clientId!,
+          subscriptionId: subscription.id,
+          createdByAccountId: account.id,
+        },
+      });
+      return created.id;
+    };
+    // Thursday 3 December (earlier rule) and Wednesday 9 December, 10:00.
+    const earlier = await classOn(new Date('2026-12-03T14:00:00.000Z'));
+    const later = await classOn(new Date('2026-12-09T14:00:00.000Z'));
+    const admin = await world.principalOf('paola.mendoza@example.com');
+    const period = {
+      from: new Date('2026-12-01T00:00:00.000Z'),
+      until: new Date('2026-12-10T00:00:00.000Z'),
+    };
+    const statements = createPrismaPayStatements(world.prisma, {
+      now: () => new Date('2026-12-10T14:00:00.000Z'),
+      factsOfMonth: (from, until) =>
+        trainerMonthFacts(world.prisma, from, until),
+    });
+
+    await statements.draftPeriodAsAdministrator(period, admin);
+    const statement = (await statements.listStatements(period, admin)).find(
+      (row) => row.staffMemberId === emmaId,
+    )!;
+    expect(statement).toMatchObject({
+      totalCentavos: 0,
+      classesWithoutAttendance: 2,
+      lines: [
+        expect.objectContaining({
+          kind: 'attendance_pending',
+          amountCentavos: 0,
+        }),
+        expect.objectContaining({
+          kind: 'attendance_pending',
+          amountCentavos: 0,
+        }),
+      ],
+    });
+
+    const pending = await findTrainerPendingAttendance(
+      world.prisma,
+      () => new Date('2026-12-10T14:00:00.000Z'),
+    )({ trainerStaffMemberId: emmaId });
+    expect(pending.map((session) => session.sessionId)).toEqual([
+      earlier,
+      later,
+    ]);
   });
 });
