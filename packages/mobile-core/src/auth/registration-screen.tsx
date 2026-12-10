@@ -214,7 +214,6 @@ export function RegistrationScreen({
       <FormField
         autoCapitalize="words"
         error={nameError}
-        hint="Ej.: Lucía Mendoza"
         label="Nombre"
         onChangeText={setName}
         value={name}
@@ -224,7 +223,6 @@ export function RegistrationScreen({
         autoComplete="email"
         error={emailError}
         keyboardType="email-address"
-        hint="Ej.: tu@correo.com"
         label="Correo electrónico"
         onChangeText={setEmail}
         value={email}
@@ -283,7 +281,6 @@ export function RegistrationScreen({
             autoCorrect={false}
             error={unknownCode ?? (referralError ? "Revisa el código de referido" : undefined)}
             errorIcon={unknownCode === undefined ? undefined : "alert"}
-            hint="Ej.: LUCIA"
             label="Código de referido"
             onBlur={() => setCodeFocused(false)}
             onChangeText={setReferralCode}

@@ -15,7 +15,8 @@ type FormFieldProps = TextInputProps & {
   error?: string;
   /** A line icon before the error, where a board draws one (C01b6). */
   errorIcon?: GlyphName;
-  /** An example or a rule under the field, «Ej.: …»; never in the placeholder (FormB). */
+  /** A rule under the field, such as «Mínimo 8 caracteres»; never an example
+   * («Ej.: …») or a repeat of the label (design principles §3.2). */
   hint?: string;
   label: string;
   /** Says «(opcional)» after the label, at regular weight (FormB). */

@@ -7,11 +7,6 @@ import { Text } from "../ui/text";
 import { colors, radii, rosa, spacing } from "../ui/tokens";
 import { formatCountdown } from "./countdown";
 
-/** S01/S18 suggest the studio's own domain to the team (MOB-036). */
-/** The email example, given under the field (FormB, FIX-089). */
-export const emailHint = (teamAccess: boolean) =>
-  `Ej.: ${teamAccess ? "tu@emmapilates.bo" : "tu@correo.com"}`;
-
 /**
  * A form-level failure above the fields: never says which field failed. White
  * on the 50 ground; «sheet» fills it rosa 50 on the white access sheet

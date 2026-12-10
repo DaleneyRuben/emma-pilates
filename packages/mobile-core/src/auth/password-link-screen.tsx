@@ -309,7 +309,6 @@ export function PasswordLinkScreen({
             label="Confirmar contraseña"
             onBlur={onBlur}
             onChangeText={onChange}
-            placeholder="Repite la contraseña"
             secureTextEntry
             value={value}
           />

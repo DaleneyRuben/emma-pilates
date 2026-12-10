@@ -6,7 +6,7 @@ import { InlineError } from "../ui/inline-error";
 import { PrimaryButton } from "../ui/primary-button";
 import { TextButton } from "../ui/text-button";
 import { AuthenticationScreen, authStyles } from "./auth-layout";
-import { emailHint, FormAlert, WaitNotice } from "./auth-parts";
+import { FormAlert, WaitNotice } from "./auth-parts";
 import { serverWaitSeconds, type AuthenticationApi } from "./authentication-api";
 import { useCountdown } from "./countdown";
 import { limitKeepsAnyLink } from "./request-limit-copy";
@@ -105,7 +105,6 @@ export function RecoveryRequestScreen({
         keyboardType="email-address"
         label="Correo electrónico"
         onChangeText={setEmail}
-        hint={emailHint(teamAccess)}
         testID="recovery-email"
         value={email}
       />

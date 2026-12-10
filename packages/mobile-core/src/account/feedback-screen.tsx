@@ -154,7 +154,6 @@ export function FeedbackScreen({
                 maxLength={textLength.max}
                 multiline
                 onChangeText={setText}
-                placeholder="Escribe aquí tu comentario"
                 style={styles.textArea}
                 testID="feedback-text"
                 textAlignVertical="top"
