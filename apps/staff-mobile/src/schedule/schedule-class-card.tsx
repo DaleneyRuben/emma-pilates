@@ -7,12 +7,14 @@ import { minutesLabel, startTime } from "../ui/session-time";
 import { SessionRow } from "../ui/session-row";
 import { TodayHero } from "../ui/today-hero";
 
-/** Today's next class on Horario (ClaseE): read-only, so it opens nothing. */
+/** Today's next class on Horario (ClaseE); it opens «Clase» (E-H01 → H12). */
 export function ScheduleNextClass({
   now,
+  onPress,
   session,
 }: {
   now: Date;
+  onPress?: () => void;
   session: SessionAvailabilityDto;
 }) {
   const { full } = sessionCapacity(session);
@@ -28,6 +30,7 @@ export function ScheduleNextClass({
       // The branch is in the header already (E-H01): «Daniela Ortiz · 50 min».
       detail={`${session.trainerName} · ${minutes}${waitlist}`}
       now={now}
+      onPress={onPress}
       places={places}
       startsAt={session.startsAt}
       testID={`schedule-session-${session.id}`}
@@ -46,7 +49,7 @@ export function ScheduleClassRow({
   selected = false,
   session,
 }: {
-  /** H01T: on a tablet a row opens the class beside the list. */
+  /** E-H01: a row opens «Clase»; on a tablet, beside the list (H12T). */
   onPress?: () => void;
   selected?: boolean;
   session: SessionAvailabilityDto;

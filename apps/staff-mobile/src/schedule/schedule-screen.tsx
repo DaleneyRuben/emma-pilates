@@ -12,10 +12,10 @@ import {
   PrimaryButton,
   QueryFailure,
   Screen,
+  SegmentedTabs,
   spacing,
   StateScreen,
   surfaces,
-  Text,
   upcomingCivilDates,
   useListDetail,
   usePullToRefresh,
@@ -27,7 +27,8 @@ import { StyleSheet, View } from "react-native";
 
 import { bodyScroll } from "../ui/card-pieces";
 import { useIsTablet } from "../ui/use-is-tablet";
-import { ScheduleClassPanel } from "./schedule-class-panel";
+import { ClassRosterPanel } from "./class-roster-screen";
+import { EvaluationsDayList } from "./evaluations-day-list";
 import { useOwnRoleLabel } from "../profile/staff-labels";
 import { useStaffFetcher } from "../staff-fetcher";
 import { useStaffRole } from "../staff-role";
@@ -46,6 +47,7 @@ import { EquipmentFaultsRow } from "../equipment-faults/equipment-faults-row";
 type ScheduleNavigation = {
   navigate: {
     (screen: "CancelClass" | "EquipmentFaults"): void;
+    (screen: "ClassRoster", params: { sessionId: string }): void;
     (screen: "ClientsTab", params: { screen: "ClientSearch" }): void;
   };
 };
@@ -57,13 +59,14 @@ function dayCount(date: string, today: string, count: number, cancelled: number)
   return date === today ? `${classes} hoy` : `${dayHeading(date)} · ${classes}`;
 }
 
+type ScheduleView = "classes" | "evaluations";
+
 /**
- * The read-only week of classes (HOR boards). The Assistant books from a
- * Client's file, so «Reservar para una clienta» opens Clientas; the
- * Coordinator and the Administrator cancel a class from here instead. Boards
- * H01–H05: the band stays fixed; the Branch and the week share a white card,
- * the day's classes sit in cards under their count, and «Reservar para una
- * clienta» in the white footer above the tabs.
+ * The week of classes (HOR boards). Each class opens «Clase» (E-H12/H13): on a
+ * phone as its own screen, on a tablet beside the list. The Assistant books
+ * from a Client's file, so «Reservar para una clienta» opens Clientas; the
+ * Coordinator and the Administrator cancel a class from here, and switch to the
+ * day's evaluations with «Clases · Evaluaciones» (E-H02/H03/H14).
  */
 export function ScheduleScreen() {
   const navigation = useNavigation<ScheduleNavigation>();
@@ -73,6 +76,7 @@ export function ScheduleScreen() {
   const today = boliviaCivilDate(new Date());
   const dates = useMemo(() => upcomingCivilDates(today, 7), [today]);
   const [selectedDate, setSelectedDate] = useState(today);
+  const [view, setView] = useState<ScheduleView>("classes");
   const branches = useCashBranches();
   const branch = branches.branch;
   const { from, until } = civilDateRange(selectedDate);
@@ -98,7 +102,8 @@ export function ScheduleScreen() {
   );
   // Review of #437: while another day loads the tablet keeps its two columns.
   const loadingDay = sessions.isFetching && dayClasses.length === 0;
-  const split = tablet && (panel.chosenId !== null || loadingDay);
+  const evaluations = !selling && view === "evaluations";
+  const split = !evaluations && tablet && (panel.chosenId !== null || loadingDay);
 
   const header = <RootHeader eyebrow={eyebrow} title="Horario" />;
   if (branches.isPending) {
@@ -126,6 +131,34 @@ export function ScheduleScreen() {
   const next = split ? undefined : day.next;
   const rest = split ? standing : day.rest;
   const chosen = standing.find((session) => session.id === panel.chosenId);
+  const openClass = (sessionId: string) => navigation.navigate("ClassRoster", { sessionId });
+  // E-H02/H03/H14: under the title, for the roles that run the studio.
+  const selector = selling ? null : (
+    <SegmentedTabs
+      accessibilityLabel="Clases o evaluaciones"
+      onSelect={setView}
+      options={[
+        { key: "classes", label: "Clases", testID: "schedule-view-classes" },
+        { key: "evaluations", label: "Evaluaciones", testID: "schedule-view-evaluations" },
+      ]}
+      selected={view}
+    />
+  );
+  if (evaluations) {
+    return (
+      <Screen style={styles.screen}>
+        {header}
+        <FootScrollView
+          contentContainerStyle={bodyScroll.content}
+          refreshControl={refreshControl}
+          style={bodyScroll.scroll}
+        >
+          {selector}
+          <EvaluationsDayList branchId={branch.id} date={selectedDate} />
+        </FootScrollView>
+      </Screen>
+    );
+  }
 
   const scroll = (
     <FootScrollView
@@ -133,6 +166,7 @@ export function ScheduleScreen() {
       refreshControl={refreshControl}
       style={bodyScroll.scroll}
     >
+      {selector}
       {selling ? null : (
         <PlainRowGroup>
           <PlainRow
@@ -173,17 +207,18 @@ export function ScheduleScreen() {
         />
       ) : list.length === 0 ? (
         <StateScreen
-          // E-H05a: over the read-only note the drawing's disc is 104 pt.
+          // E-H05a: under the selector and rows the drawing's disc is 104 pt.
           figureSize={selling ? 148 : 104}
           icon="calendar"
           illustration={illustrations.side}
           layout="inList"
-          note="Elige otro día de la semana."
           title="Este día no hay clases"
         />
       ) : (
         <>
-          {next === undefined ? null : <ScheduleNextClass now={now} session={next} />}
+          {next === undefined ? null : (
+            <ScheduleNextClass now={now} onPress={() => openClass(next.id)} session={next} />
+          )}
           <ClassDayCards
             cancelledListTestID="schedule-cancelled-list"
             cancelledRows={scheduleCancelledRows(cancelled)}
@@ -194,20 +229,13 @@ export function ScheduleScreen() {
             rows={rest.map((session) => (
               <ScheduleClassRow
                 key={session.id}
-                onPress={split ? () => panel.choose(session.id) : undefined}
+                onPress={split ? () => panel.choose(session.id) : () => openClass(session.id)}
                 selected={split && session.id === panel.chosenId}
                 session={session}
               />
             ))}
           />
         </>
-      )}
-      {selling ? null : (
-        <View style={styles.noteCard}>
-          <Text style={styles.note} variant="secundario">
-            Solo lectura. Para reservar, abre la ficha de una clienta.
-          </Text>
-        </View>
       )}
       {/* Redesign E-H01 (rule 27): the button ends the content, no footer panel. */}
       {selling ? (
@@ -229,7 +257,7 @@ export function ScheduleScreen() {
             chosen === undefined ? (
               <LoadingState label="Cargando la clase" />
             ) : (
-              <ScheduleClassPanel key={chosen.id} session={chosen} />
+              <ClassRosterPanel key={chosen.id} sessionId={chosen.id} />
             )
           }
           list={
@@ -253,9 +281,6 @@ export function ScheduleScreen() {
 const styles = StyleSheet.create({
   end: { marginTop: spacing.xs },
   branch: { paddingHorizontal: spacing.xs },
-  note: { textAlign: "center" },
-  // Board H02: the read-only line rides its own white card.
-  noteCard: { ...surfaces.card, paddingHorizontal: spacing.mdLg, paddingVertical: spacing.smLg },
   screen: { paddingHorizontal: spacing.lg },
   // Redesign E-H01: with one Branch the day tiles stand on the ground.
   week: { gap: spacing.smLg },

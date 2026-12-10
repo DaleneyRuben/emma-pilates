@@ -21,10 +21,13 @@ jest.setTimeout(20_000);
 
 // ST-ADMIN-HOME teaches CancelSession its `{sessionId}` param; here it shows what it got.
 jest.mock("../administrator/cancel-session-screen", () => {
-  const { Text: MockText } = jest.requireActual<typeof import("react-native")>("react-native");
+  const { Text: MockText } =
+    jest.requireActual<typeof import("@pilates/mobile-core")>("@pilates/mobile-core");
   return {
     CancelSessionScreen: ({ route }: { route: { params: unknown } }) => (
-      <MockText testID="cancel-session-params">{JSON.stringify(route.params)}</MockText>
+      <MockText testID="cancel-session-params" variant="cuerpo">
+        {JSON.stringify(route.params)}
+      </MockText>
     ),
   };
 });
@@ -52,7 +55,7 @@ describe("Clase (E-H12/H13)", () => {
     const { screen } = await openClass("assistant", assistant);
 
     expect(screen.getByRole("button", { name: /Horario/ })).toBeOnTheScreen();
-    expect(screen.getByText(/^\d{2}:\d{2} · Reformer Pilates$/)).toBeOnTheScreen();
+    expect(screen.getByText(/^Reformer Pilates · \d{2}:\d{2}$/)).toBeOnTheScreen();
     const hero = within(screen.getByTestId("class-roster-hero"));
     expect(hero.getByText("Hoy · Centro")).toBeOnTheScreen();
     expect(hero.getByText("Emma Vargas · 50 min")).toBeOnTheScreen();

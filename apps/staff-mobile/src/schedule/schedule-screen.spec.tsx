@@ -65,7 +65,7 @@ describe("Horario (v2 HOR boards)", () => {
     ).toBeOnTheScreen();
     expect(screen.queryByText("6 lugares libres")).toBeNull();
     // E-H01: no «Clases · Evaluaciones» for the Assistant.
-    expect(screen.queryByRole("button", { name: "Evaluaciones" })).toBeNull();
+    expect(screen.queryByRole("tab", { name: "Evaluaciones" })).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Reservar para una clienta" }));
     await waitFor(() => expect(screen.getByLabelText("Buscar clienta")).toBeOnTheScreen());
@@ -336,11 +336,11 @@ describe("Horario (v2 HOR boards)", () => {
   it("switches the Coordinator to the day's evaluations", async () => {
     const screen = await openSchedule("coordinator", coordinator);
 
-    expect(screen.getByRole("button", { name: "Clases" })).toBeSelected();
-    await fireEvent.press(screen.getByRole("button", { name: "Evaluaciones" }));
+    expect(screen.getByRole("tab", { name: "Clases" })).toBeSelected();
+    await fireEvent.press(screen.getByRole("tab", { name: "Evaluaciones" }));
 
     expect(await screen.findByTestId("stub-evaluations-day-list")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Evaluaciones" })).toBeSelected();
+    expect(screen.getByRole("tab", { name: "Evaluaciones" })).toBeSelected();
     expect(screen.queryByTestId("schedule-session-session-1")).toBeNull();
     expect(screen.queryByRole("button", { name: "Cancelar una clase" })).toBeNull();
   });
