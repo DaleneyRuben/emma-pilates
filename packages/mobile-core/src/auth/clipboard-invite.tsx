@@ -66,11 +66,8 @@ export function ClipboardInviteSheet({
     <ConfirmationSheet
       confirmLabel={offer === null ? "" : `Usar código ${offer.code}`}
       icon="gift"
-      note={
-        offer?.trainer === true
-          ? "Usa su código al crear tu cuenta."
-          : "Usa su código y tu primera clase es gratis."
-      }
+      // C01b8b: a Trainer's code promises nothing, so its sheet is the title alone.
+      note={offer?.trainer === true ? undefined : "Usa su código y tu primera clase es gratis."}
       onConfirm={() => {
         if (offer !== null) onUse(offer.code);
       }}
