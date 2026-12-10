@@ -36,3 +36,20 @@ export const requireLeadingTrainer = (
   }
   return { accountId: principal.accountId };
 };
+
+// Staff usability 1.3 and 3.9: a Trainer or an Assistant reports a fault from
+// her Perfil, only at a Branch she is assigned to.
+export const requireBranchReporter = (
+  principal: AuthenticatedPrincipal,
+  branchId: string,
+): BackOfficeActor => {
+  const { identity } = principal;
+  if (
+    identity.kind !== 'staff' ||
+    (identity.role !== 'trainer' && identity.role !== 'assistant') ||
+    !identity.branchIds.includes(branchId)
+  ) {
+    throw new BackOfficeError('back_office_access_denied');
+  }
+  return { accountId: principal.accountId };
+};
