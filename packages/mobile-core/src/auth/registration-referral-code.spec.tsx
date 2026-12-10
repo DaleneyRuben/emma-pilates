@@ -40,10 +40,10 @@ async function openWithCode(api: AuthenticationApi, code: string) {
 
 // Walkthrough n.º 18 (C01b5, C01b6) and n.º 6 (C01b3, C01b4).
 describe("«Crea tu cuenta» with a referral code", () => {
-  it("shows the real example of a code", async () => {
+  it("shows no example under the code field (§3.2)", async () => {
     const screen = await openWithCode(createApiMock(), "");
 
-    expect(screen.getByText("Ej.: LUCIA")).toBeOnTheScreen();
+    expect(screen.queryByText("Ej.: LUCIA")).toBeNull();
   });
 
   it("names a friend's code and marks «Recomendación de una amiga» by itself", async () => {

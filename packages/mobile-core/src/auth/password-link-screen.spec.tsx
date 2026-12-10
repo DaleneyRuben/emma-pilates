@@ -64,7 +64,9 @@ describe("Crear contraseña (21, S19)", () => {
         "Elegir tu contraseña activa tu cuenta y confirma tu correo. Luego inicias sesión con ella.",
       ),
     ).toBeOnTheScreen();
-    expect(screen.getByPlaceholderText("Repite la contraseña")).toBeOnTheScreen();
+    // §3.2: no hint that repeats the confirm field's label; the rule stays (Q11).
+    expect(screen.queryByPlaceholderText("Repite la contraseña")).toBeNull();
+    expect(screen.getByPlaceholderText("Mínimo 8 caracteres")).toBeOnTheScreen();
     // Walkthrough n.º 6 and 15: at the end of the form, always on.
     expect(
       within(screen.getByTestId("auth-actions")).getByRole("button", { name: "Activar cuenta" }),

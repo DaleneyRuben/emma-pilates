@@ -78,13 +78,13 @@ describe("Registration form summary", () => {
     expect(screen.getByText("Revisa 5 datos antes de seguir")).toBeOnTheScreen();
   });
 
-  it("gives the examples and the password rule under the fields, not in them", async () => {
+  it("keeps only the password rule under its field, no examples (§3.2, owner Q11)", async () => {
     const screen = await openRegistration();
 
     expect(screen.queryByPlaceholderText("tu@correo.com")).toBeNull();
-    expect(screen.getByText("Ej.: tu@correo.com")).toBeOnTheScreen();
+    expect(screen.queryByText("Ej.: tu@correo.com")).toBeNull();
     expect(screen.queryByPlaceholderText("Tu nombre y apellido")).toBeNull();
-    expect(screen.getByText("Ej.: Lucía Mendoza")).toBeOnTheScreen();
+    expect(screen.queryByText("Ej.: Lucía Mendoza")).toBeNull();
     expect(screen.queryByPlaceholderText("Mínimo 8 caracteres")).toBeNull();
     expect(screen.getByText("Mínimo 8 caracteres")).toBeOnTheScreen();
   });

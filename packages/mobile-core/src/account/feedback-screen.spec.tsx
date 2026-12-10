@@ -97,6 +97,13 @@ describe("FeedbackScreen (REL-012)", () => {
     }
   });
 
+  // Design principles §3.2 (C25a): no placeholder that repeats the label.
+  it("leaves the comment field without a placeholder", async () => {
+    const screen = await renderScreen(jest.fn());
+
+    expect(screen.queryByPlaceholderText("Escribe aquí tu comentario")).toBeNull();
+  });
+
   // Walkthrough n.º 6 and 15 (C25d): the button ends the form and scrolls
   // with it; no bar floats over the keyboard.
   it("keeps the button at the end of the form", async () => {
