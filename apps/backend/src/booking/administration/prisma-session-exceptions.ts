@@ -11,6 +11,7 @@ import {
   type NotificationRecorder,
 } from '../../notifications/prisma-notification-store';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
+import { listMoment } from '../../time/list-moment';
 import { formatEvaluationMoment } from '../evaluations/evaluation-notifications';
 import { promoteWaitlistInTransaction } from '../commands/waitlist-promotion';
 import { recordAdministratorAudit } from './administration-audit';
@@ -213,7 +214,8 @@ export const createPrismaSessionExceptions = (
               type: 'session_assigned',
               businessEventKey: `session-assigned:${eventKey}`,
               title: 'Nueva clase asignada',
-              message: `Se te asignó una clase: ${session.classType.name}, ${moment}.`,
+              // BG-3 (board E-F06a): one short line.
+              message: `Se te asignó ${session.classType.name} del ${listMoment(startsAt)}.`,
               destination: { type: 'trainer_schedule', id: null },
               occurredAt: now,
             });
