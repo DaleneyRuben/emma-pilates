@@ -97,7 +97,7 @@ const openWithPdf = async (attached: jest.Mock) => {
 };
 
 // Walkthrough n.º 24 (E-D29): the chosen PDF uploads at once, with its
-// progress, so a tap shows its pages one by one before «Subir factura».
+// progress, so a tap shows its pages before «Subir factura».
 describe("A chosen PDF invoice before sending it", () => {
   afterEach(async () => {
     await cleanup();
@@ -126,22 +126,17 @@ describe("A chosen PDF invoice before sending it", () => {
     );
 
     await act(async () => upload.resolve("asset-7"));
-    await fireEvent.press(await screen.findByRole("button", { name: "Ver factura en grande" }));
+    // E-D27 / E-D29 (5.12 final): the shared PdfInvoice draws the first page
+    // and opens the dark viewer of every page, with «Cambiar archivo».
+    await fireEvent.press(await screen.findByRole("button", { name: "Ver la factura, 2 páginas" }));
 
-    const viewer = within(await screen.findByTestId("picked-pdf-viewer"));
-    expect(viewer.getByText("factura-000123.pdf")).toBeOnTheScreen();
-    expect(await viewer.findByText("Página 1 de 2")).toBeOnTheScreen();
-    expect(viewer.getByText("Desliza para pasar de página.")).toBeOnTheScreen();
-    expect(await viewer.findByLabelText("Página 2 de la factura")).toBeOnTheScreen();
+    const viewer = within(await screen.findByTestId("pdf-invoice-viewer"));
+    expect(await viewer.findByLabelText("Página 2 de 2")).toBeOnTheScreen();
+    expect(viewer.getByRole("button", { name: "Cambiar archivo" })).toBeOnTheScreen();
+    expect(viewer.queryByText("Página 1 de 2")).toBeNull();
+    expect(viewer.queryByText(/Desliza/)).toBeNull();
 
-    await fireEvent.press(viewer.getByRole("button", { name: "Página siguiente" }));
-    expect(await viewer.findByText("Página 2 de 2")).toBeOnTheScreen();
-
-    // E-D29: «Cerrar» is the kit's outline pill, its words in boton-chico.
-    const close = viewer.getByRole("button", { name: "Cerrar" });
-    expect(close).toHaveStyle({ borderColor: "#CDA697", borderRadius: 999, borderWidth: 1 });
-    expect(within(close).getByText("Cerrar")).toHaveStyle({ fontSize: 14 });
-    await fireEvent.press(close);
+    await fireEvent.press(viewer.getByRole("button", { name: "Cerrar" }));
     await fireEvent.press(await screen.findByRole("button", { name: "Subir factura" }));
 
     await waitFor(() =>
@@ -157,14 +152,15 @@ describe("A chosen PDF invoice before sending it", () => {
     mockUploadImage.mockResolvedValue("asset-7");
     const screen = await openWithPdf(jest.fn());
 
-    await fireEvent.press(await screen.findByRole("button", { name: "Ver factura en grande" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Ver la factura, 2 páginas" }));
     await fireEvent.press(
-      within(await screen.findByTestId("picked-pdf-viewer")).getByRole("button", {
-        name: "Cambiar",
+      within(await screen.findByTestId("pdf-invoice-viewer")).getByRole("button", {
+        name: "Cambiar archivo",
       }),
     );
 
     expect(await screen.findByRole("button", { name: "Elegir un PDF" })).toBeOnTheScreen();
+    expect(screen.queryByTestId("pdf-invoice-viewer")).toBeNull();
   });
 
   it("waits for the upload before «Subir factura» sends it", async () => {
@@ -200,10 +196,14 @@ describe("A chosen PDF invoice before sending it", () => {
       ),
     ).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Elegir otro archivo" })).toBeOnTheScreen();
+    // E-D27b (round 2): the red aviso says it; the card adds no «No se pudo subir».
+    expect(screen.queryByText("No se pudo subir")).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Reintentar" }));
 
-    expect(await screen.findByRole("button", { name: "Ver factura en grande" })).toBeOnTheScreen();
+    expect(
+      await screen.findByRole("button", { name: "Ver la factura, 2 páginas" }),
+    ).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Subir factura" })).toBeOnTheScreen();
     expect(mockUploadImage).toHaveBeenCalledTimes(2);
     expect(attached).not.toHaveBeenCalled();

@@ -23,7 +23,7 @@ describe("FullScreenImage", () => {
     const screen = await render(
       <FullScreenImage
         label="Factura ampliada"
-        note="Pellizca para ampliar."
+        note="Revisa que se lea el monto."
         onClose={jest.fn()}
         title="Tu factura"
         tone="light"
@@ -57,7 +57,7 @@ describe("FullScreenImage", () => {
     });
     expect(screen.queryByTestId("full-screen-image-card")).toBeNull();
     expect(screen.getByLabelText("Factura ampliada")).toHaveStyle({ borderRadius: 16 });
-    expect(screen.getByText("Pellizca para ampliar.")).toBeOnTheScreen();
+    expect(screen.getByText("Revisa que se lea el monto.")).toBeOnTheScreen();
   });
 
   // C10a, C10v, E-M09b: the framed view lays the image in a white card on the
