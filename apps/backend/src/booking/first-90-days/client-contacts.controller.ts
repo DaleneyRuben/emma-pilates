@@ -6,6 +6,7 @@ import {
   Header,
   Headers,
   HttpCode,
+  HttpStatus,
   Inject,
   Param,
   Post,
@@ -112,7 +113,7 @@ export class ClientContactsController {
   }
 
   @Delete(':clientId/contacts/:contactId')
-  @HttpCode(204)
+  @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ operationId: 'undoClientContact' })
   @ApiParam({ name: 'clientId', format: 'uuid' })
   @ApiParam({ name: 'contactId', format: 'uuid' })

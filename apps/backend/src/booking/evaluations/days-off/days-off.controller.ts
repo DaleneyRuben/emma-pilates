@@ -6,6 +6,7 @@ import {
   Header,
   Headers,
   HttpCode,
+  HttpStatus,
   Inject,
   Param,
   Post,
@@ -130,7 +131,7 @@ export class NutritionistDaysOffController extends DaysOffHttp {
   }
 
   @Delete(':dayOffId')
-  @HttpCode(204)
+  @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ operationId: 'withdrawDaysOff' })
   @ApiParam({ name: 'dayOffId', format: 'uuid' })
   @ApiNoContentResponse()
@@ -169,7 +170,7 @@ export class DaysOffDecisionsController extends DaysOffHttp {
   }
 
   @Post(':dayOffId/approve')
-  @HttpCode(204)
+  @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ operationId: 'approveDaysOff' })
   @ApiParam({ name: 'dayOffId', format: 'uuid' })
   @ApiNoContentResponse()
@@ -183,7 +184,7 @@ export class DaysOffDecisionsController extends DaysOffHttp {
   }
 
   @Post(':dayOffId/reject')
-  @HttpCode(204)
+  @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ operationId: 'rejectDaysOff' })
   @ApiParam({ name: 'dayOffId', format: 'uuid' })
   @ApiBody({ type: RejectDayOffDto })

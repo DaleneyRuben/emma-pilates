@@ -52,7 +52,7 @@ describe('booking cancellation (e2e)', () => {
       .set('authorization', bearer)
       .expect(204);
     expect(cancel).toHaveBeenCalledWith(
-      { bookingId },
+      { bookingId, acceptsSpentClass: false },
       expect.objectContaining({ accountId: 'account-id' }),
     );
   });

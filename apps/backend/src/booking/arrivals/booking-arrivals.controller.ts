@@ -3,6 +3,7 @@ import {
   Delete,
   Headers,
   HttpCode,
+  HttpStatus,
   Inject,
   Param,
   Put,
@@ -60,7 +61,7 @@ export class BookingArrivalsController {
   }
 
   @Delete(':bookingId/arrival')
-  @HttpCode(204)
+  @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ operationId: 'undoBookingArrival' })
   @ApiParam({ name: 'bookingId', format: 'uuid' })
   @ApiNoContentResponse()

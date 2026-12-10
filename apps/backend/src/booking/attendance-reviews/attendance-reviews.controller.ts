@@ -5,6 +5,7 @@ import {
   Header,
   Headers,
   HttpCode,
+  HttpStatus,
   Inject,
   Param,
   Post,
@@ -113,7 +114,7 @@ export class AttendanceReviewsController {
   }
 
   @Put(':reviewId/answer')
-  @HttpCode(204)
+  @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ operationId: 'answerAttendanceReview' })
   @ApiParam({ name: 'reviewId', format: 'uuid' })
   @ApiBody({ type: AnswerAttendanceReviewDto })
@@ -130,7 +131,7 @@ export class AttendanceReviewsController {
   }
 
   @Post(':reviewId/reopen')
-  @HttpCode(204)
+  @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ operationId: 'reopenAttendanceReview' })
   @ApiParam({ name: 'reviewId', format: 'uuid' })
   @ApiNoContentResponse()
