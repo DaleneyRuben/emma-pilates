@@ -16,7 +16,7 @@ env:
     direction: DOWN
 - tapOn: "Envíanos tu opinión"
 - extendedWaitUntil:
-    visible: "Cuéntanos qué falló o qué mejorarías.*"
+    visible: "Enviar comentario"
     timeout: 15000
 - tapOn: "Problema"
 - tapOn:
@@ -30,7 +30,7 @@ env:
     visible: "¡Gracias por tu comentario!"
     timeout: 15000
 - takeScreenshot: client-feedback-2-enviado
-- tapOn: "Volver al perfil"
+- tapOn: "Listo"
 - extendedWaitUntil:
     visible: "Cambiar contraseña"
     timeout: 15000
