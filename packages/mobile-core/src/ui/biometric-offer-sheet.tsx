@@ -5,6 +5,7 @@ import { FormSheet } from "./form-sheet";
 import { PrimaryButton } from "./primary-button";
 import { SheetHeading } from "./sheet-header";
 import { SheetLeadDisc } from "./sheet-pieces";
+import { Text } from "./text";
 import { spacing } from "./tokens";
 
 type BiometricOfferSheetProps = {
@@ -40,6 +41,9 @@ export function BiometricOfferSheet({
     >
       <SheetLeadDisc icon={copy.glyph} testID="biometric-offer-disc" />
       <SheetHeading centred>{copy.offerTitle}</SheetHeading>
+      <Text style={styles.note} variant="cuerpo">
+        {copy.offerNote}
+      </Text>
       <View style={styles.action}>
         <PrimaryButton
           busy={busy}
@@ -56,4 +60,5 @@ export function BiometricOfferSheet({
 const styles = StyleSheet.create({
   action: { alignSelf: "stretch", marginTop: spacing.md },
   content: { alignItems: "center", gap: spacing.md },
+  note: { textAlign: "center" },
 });

@@ -11,11 +11,12 @@ export type BiometricCopy = {
   enabledToast: string;
   glyph: "faceId" | "fingerprint";
   offerAction: string;
+  /** On the sheet that turns it on only (owner Q3): any saved face or print works. */
+  offerNote: string;
   offerTitle: string;
   /** Under «Hola de nuevo» on Android (canvas B); iOS-3 shows none. */
   otherAccountNote: string | null;
   switchLabel: string;
-  switchOnNote: string;
   unlockLabel: string;
 };
 
@@ -29,7 +30,7 @@ export function biometricCopy(
     return {
       blocked: {
         action: "Abrir Ajustes",
-        message: "Para entrar con Face ID, permite que la app lo use en Ajustes.",
+        message: "Permite que la app lo use en Ajustes.",
         title: "Face ID está desactivado",
       },
       unavailable: {
@@ -39,10 +40,10 @@ export function biometricCopy(
       enabledToast: "Listo: la próxima vez entras con Face ID.",
       glyph: "faceId",
       offerAction: "Usar Face ID",
+      offerNote: `Sirve cualquier cara guardada en el Face ID de este ${device}.`,
       offerTitle: "¿Entrar con Face ID?",
       otherAccountNote: null,
       switchLabel: "Entrar con Face ID",
-      switchOnNote: `Sirve cualquier cara guardada en el Face ID de este ${device}`,
       unlockLabel: "Entrar con Face ID",
     };
   }
@@ -50,17 +51,17 @@ export function biometricCopy(
   return {
     blocked: {
       action: "Abrir ajustes",
-      message: "Para entrar con tu huella, guarda una en los ajustes de seguridad del celular.",
+      message: "Guarda una en los ajustes de seguridad del celular.",
       title: "Tu huella no está disponible",
     },
     unavailable: null,
     enabledToast: "Listo: la próxima vez entras con tu huella.",
     glyph: "fingerprint",
     offerAction: "Usar mi huella",
+    offerNote: "Sirve cualquier huella guardada en este celular.",
     offerTitle: "¿Entrar con tu huella?",
     otherAccountNote: "«Usar otra cuenta» quita la huella de este celular.",
     switchLabel: "Entrar con huella",
-    switchOnNote: "Sirve cualquier huella guardada en este celular",
     unlockLabel: "Entrar con tu huella",
   };
 }

@@ -71,12 +71,10 @@ export function BiometricSwitchRow({ appearance = "disc" }: BiometricSwitchRowPr
       <View style={disc ? styles.disc : styles.plainIcon} testID="biometric-switch-disc">
         <Glyph color={colors.text} name={copy.glyph} size={disc ? 20 : 22} strokeWidth={1.6} />
       </View>
-      <View style={styles.text}>
-        <Text variant="titulo-fila">{label}</Text>
-        <Text variant="secundario">
-          {biometrics.enabled ? copy.switchOnNote : "Sin escribir tu contraseña"}
-        </Text>
-      </View>
+      {/* C18h1–h4 (owner Q3): the label alone; the note lives on the offer sheet. */}
+      <Text style={styles.text} variant="titulo-fila">
+        {label}
+      </Text>
       {/* Audit CH-14 (C18h1): the board's own outlined switch, not the platform's. */}
       <Pressable
         accessibilityLabel={label}
@@ -112,5 +110,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
   },
-  text: { flex: 1, gap: spacing.xxs },
+  text: { flex: 1 },
 });
