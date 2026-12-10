@@ -50,10 +50,8 @@ const coordinatorRoutes = (extra: Parameters<typeof routeFetcher>[0] = {}) => ({
 async function openContactList(routes = coordinatorRoutes()) {
   const fetcher = routeFetcher(routes);
   const screen = await render(<App runtime={createStaffRuntime(fetcher, "coordinator")} />);
-  await waitFor(() => {
-    expect(screen.getByLabelText("Buscar clienta")).toBeOnTheScreen();
-  });
-  await fireEvent.press(screen.getByTestId("tab-contacts"));
+  // E-K06: Para contactar opens from her Inicio («Ver todas»).
+  await fireEvent.press(await screen.findByRole("button", { name: "Ver todas" }));
   await waitFor(() => {
     expect(screen.getByRole("header", { name: "Para contactar" })).toBeOnTheScreen();
   });

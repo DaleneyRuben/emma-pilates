@@ -162,11 +162,11 @@ describe("Administrator impersonation in the Staff app (FUT-001)", () => {
     ]);
     expect(screen.getByText("Instructor · Quedan 28 min")).toBeOnTheScreen();
     expect(screen.getByLabelText("Mi agenda")).toBeOnTheScreen();
-    expect(screen.queryByRole("header", { name: "Hoy" })).not.toBeOnTheScreen();
+    expect(screen.queryByRole("header", { name: "Inicio" })).not.toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Salir de ver como Diego Rojas" }));
     profile = administrator;
-    await waitFor(() => expect(screen.getByRole("header", { name: "Hoy" })).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByRole("header", { name: "Inicio" })).toBeOnTheScreen());
     expect(calls[1]).toEqual({ method: "DELETE", path: "/api/v1/impersonations/current" });
     expect(screen.getByText("Dejaste de ver la app como Diego Rojas.")).toBeOnTheScreen();
     expect(screen.queryByText("Viendo como Diego Rojas")).not.toBeOnTheScreen();
@@ -216,7 +216,7 @@ describe("Administrator impersonation in the Staff app (FUT-001)", () => {
     await waitFor(() => expect(screen.getByText("Viendo como Diego Rojas")).toBeOnTheScreen());
     expect(screen.getByText("Instructor · Quedan 0 min")).toBeOnTheScreen();
 
-    await waitFor(() => expect(screen.getByRole("header", { name: "Hoy" })).toBeOnTheScreen(), {
+    await waitFor(() => expect(screen.getByRole("header", { name: "Inicio" })).toBeOnTheScreen(), {
       timeout: 8_000,
     });
     expect(
@@ -272,7 +272,7 @@ describe("Administrator impersonation in the Staff app (FUT-001)", () => {
     expect(screen.getByRole("link", { name: "Política de privacidad" })).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Dejar de ver como Diego" }));
-    await waitFor(() => expect(screen.getByRole("header", { name: "Hoy" })).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByRole("header", { name: "Inicio" })).toBeOnTheScreen());
     expect(calls).toEqual([{ method: "DELETE", path: "/api/v1/impersonations/current" }]);
     expect(screen.getByText("Dejaste de ver la app como Diego Rojas.")).toBeOnTheScreen();
   });

@@ -125,8 +125,8 @@ describe("Pagos · Revisados (follow-up 329)", () => {
     });
 
     const approved = await screen.findByTestId("reviewed-payment-payment-sofia");
-    // The day's title, beside the back button's «Hoy».
-    expect(screen.getAllByText("Hoy")).toHaveLength(2);
+    // The day's title; the back button names «Inicio» since redesign round 2.
+    expect(screen.getByText("Hoy")).toBeOnTheScreen();
     expect(screen.getByText("2 pagos")).toBeOnTheScreen();
     const line = within(approved).getByText(/^Aprobado por Paola · \d\d:\d\d$/);
     // Tester, item 13: a narrow row wraps the line rather than cut the time.

@@ -11,10 +11,17 @@ env:
       SEED: new-client
 - runFlow: subflows/login.yaml
 - runFlow: subflows/park-dev-gear.yaml
+# E-K06: she lands on Inicio; Buscar clienta is the Clientas tab.
+- extendedWaitUntil:
+    visible:
+      id: "tab-clients"
+    timeout: 30000
+- tapOn:
+    id: "tab-clients"
 - extendedWaitUntil:
     visible:
       id: "client-search-new-client"
-    timeout: 30000
+    timeout: 15000
 - tapOn:
     id: "client-search-new-client"
 - extendedWaitUntil:

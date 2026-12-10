@@ -64,7 +64,8 @@ describe("StaffNavigation", () => {
   ] as const)("routes %s to its Staff destination", async (role, label) => {
     const screen = await render(<StaffNavigation {...defaultProps} role={role} />);
 
-    expect(screen.getByLabelText(label)).toBeOnTheScreen();
+    // «Inicio» names both the tab and its screen.
+    expect(screen.getAllByLabelText(label)[0]).toBeOnTheScreen();
     expect(screen.queryByLabelText("Iniciar sesión")).not.toBeOnTheScreen();
   });
 

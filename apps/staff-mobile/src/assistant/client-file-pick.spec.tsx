@@ -43,6 +43,8 @@ async function openAsCoordinator(extra: Parameters<typeof routeFetcher>[0] = {})
   const screen = await render(
     <App runtime={createStaffRuntime(routeFetcher(routes), "coordinator")} />,
   );
+  // E-K06: she lands on Inicio; Buscar clienta is the Clientas tab.
+  await fireEvent.press(await screen.findByTestId("tab-clients"));
   await waitFor(() => expect(screen.getByLabelText("Buscar clienta")).toBeOnTheScreen());
   await fireEvent.changeText(screen.getByPlaceholderText("Nombre, teléfono o correo"), "luc");
   await fireEvent.press(await screen.findByRole("button", { name: "Ver clienta Lucía Fernández" }));

@@ -151,8 +151,8 @@ describe("Client faces on the staff screens", () => {
         }),
     });
     const screen = await render(<App runtime={createStaffRuntime(fetcher, "coordinator")} />);
-    await waitFor(() => expect(screen.getByTestId("tab-contacts")).toBeOnTheScreen());
-    await fireEvent.press(screen.getByTestId("tab-contacts"));
+    // E-K06: Para contactar opens from her Inicio («Ver todas»).
+    await fireEvent.press(await screen.findByRole("button", { name: "Ver todas" }));
 
     await waitFor(() =>
       expect(screen.getByLabelText("Foto de Ana Pérez")).toHaveStyle({ width: 40 }),

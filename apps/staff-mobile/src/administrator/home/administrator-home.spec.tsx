@@ -72,7 +72,7 @@ const busyRoutes = homeRoutes({
 async function openHome(routes: ReturnType<typeof homeRoutes>, faults = {}) {
   const fetcher = withFaults(routeFetcher(routes), faultsApi(faults));
   const screen = await render(<App runtime={createStaffRuntime(fetcher, "administrator")} />);
-  await screen.findByText("Hoy");
+  await screen.findByRole("header", { name: "Inicio" });
   return screen;
 }
 

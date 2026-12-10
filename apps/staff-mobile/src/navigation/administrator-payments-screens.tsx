@@ -16,7 +16,7 @@ import { StaffNotificationsScreen } from "../profile/staff-notifications-screen"
 
 /**
  * The Administrator's Pagos stack. E-D01 (owner, 2026-11-28, «Mosaico»): its
- * root is her home («Hoy»), and everything waiting for her opens from it;
+ * root is her home («Inicio» since redesign round 2), and everything waiting for her opens from it;
  * «Cancelar una clase» opens from Horario only.
  */
 export const administratorPaymentsScreens = {

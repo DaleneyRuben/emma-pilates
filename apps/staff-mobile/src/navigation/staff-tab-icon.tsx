@@ -28,21 +28,17 @@ const shapes = {
       <Path d="M3 20c.8-3.5 3.2-5.5 6-5.5s5.2 2 6 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c1.6.7 2.6 2.6 3 5.5" />
     </>
   ),
-  contacts: (
+  // Redesign round 2 (E-D01, E-K06): «Inicio» is the house, for the
+  // Administrator and the Coordinator.
+  home: (
     <>
-      <Path d="M4.5 5.5h15v10h-9l-4.5 4v-4h-1.5z" />
-      <Path d="M8.5 10.5h7" />
+      <Path d="M4 11l8-6.5 8 6.5" />
+      <Path d="M6.5 9.5v10h11v-10" />
+      <Path d="M10 19.5v-5h4v5" />
     </>
   ),
   // Boards E-D01, E-M01 (audit E17): Pagos and Mis pagos are the bill (kit `money`).
   pay: (
-    <>
-      <Rect height="11" rx="2.5" width="18" x="3" y="6.5" />
-      <Circle cx="12" cy="12" r="2.5" />
-      <Path d="M6.5 9.5v5M17.5 9.5v5" />
-    </>
-  ),
-  payments: (
     <>
       <Rect height="11" rx="2.5" width="18" x="3" y="6.5" />
       <Circle cx="12" cy="12" r="2.5" />

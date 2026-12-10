@@ -354,6 +354,8 @@ describe("Invoices in the Staff app (FIX-044)", () => {
         )}
       />,
     );
+    // E-K06: she lands on Inicio; Buscar clienta is the Clientas tab.
+    await fireEvent.press(await screen.findByTestId("tab-clients"));
 
     expect(await screen.findByRole("button", { name: "Facturas por subir" })).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Facturas por subir" }));

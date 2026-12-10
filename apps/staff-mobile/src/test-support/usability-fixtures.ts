@@ -39,7 +39,9 @@ export const staffMember = (
 const noon = "2026-12-10T16:00:00.000Z";
 
 /** E-K01: a Para contactar row, with the plan fields (4.1) empty by default. */
-export const contactAlert = (overrides: Partial<ContactAlertItemDto> = {}): ContactAlertItemDto => ({
+export const contactAlert = (
+  overrides: Partial<ContactAlertItemDto> = {},
+): ContactAlertItemDto => ({
   clientId: "client-carla",
   name: "Carla Mendoza",
   photo: null,
@@ -81,7 +83,12 @@ export const rosterBooking = (
 export const sessionRoster = (
   bookings: AdministratorRosterBookingDto[] = [rosterBooking()],
   overrides: Partial<AdministratorSessionRosterDto> = {},
-): AdministratorSessionRosterDto => ({ sessionId: "session-1", bookings, waitlist: [], ...overrides });
+): AdministratorSessionRosterDto => ({
+  sessionId: "session-1",
+  bookings,
+  waitlist: [],
+  ...overrides,
+});
 
 /** E-S04: the Assistant counts blind until the day is closed (3.5). */
 export const cashToday = (overrides: Partial<CashTodayDto> = {}): CashTodayDto => ({
@@ -239,4 +246,8 @@ export const notice = (
 });
 
 /** `GET /api/v1/notifications` with these notices. */
-export const noticePage = (items: NotificationDto[]) => ({ items, hasMore: false, nextCursor: null });
+export const noticePage = (items: NotificationDto[]) => ({
+  items,
+  hasMore: false,
+  nextCursor: null,
+});

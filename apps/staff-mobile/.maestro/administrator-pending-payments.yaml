@@ -1,4 +1,4 @@
-# Critical journey: the Administrator lands on her home («Hoy», E-D01) and opens the
+# Critical journey: the Administrator lands on her home («Inicio», E-D01) and opens the
 # Session cancellation search without changing anything.
 appId: ${APP_ID}
 env:

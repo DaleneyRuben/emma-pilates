@@ -49,6 +49,8 @@ const coordinatorRoutes = (extra: Parameters<typeof routeFetcher>[0] = {}) => ({
 async function openAsCoordinator(routes = coordinatorRoutes()) {
   const fetcher = routeFetcher(routes);
   const screen = await render(<App runtime={createStaffRuntime(fetcher, "coordinator")} />);
+  // E-K06: she lands on Inicio; Buscar clienta is the Clientas tab.
+  await fireEvent.press(await screen.findByTestId("tab-clients"));
   await waitFor(() => {
     expect(screen.getByLabelText("Buscar clienta")).toBeOnTheScreen();
   });
@@ -76,13 +78,13 @@ describe("the Coordinator's Staff app", () => {
     clearMobileQueryCache();
   });
 
-  // v2: Para contactar and Horario (with «Cancelar una clase») are her tabs now.
-  it("lands on Buscar clienta with «Nueva clienta», beside her own tabs", async () => {
+  // E-K06: Para contactar opens from Inicio; Horario keeps «Cancelar una clase».
+  it("opens Buscar clienta with «Nueva clienta», beside her own tabs", async () => {
     const { screen } = await openAsCoordinator();
 
     expect(screen.getByTestId("client-search-new-client")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Cancelar una clase" })).toBeNull();
-    expect(screen.getByTestId("tab-contacts")).toBeOnTheScreen();
+    expect(screen.getByTestId("tab-home")).toBeOnTheScreen();
     expect(screen.getByTestId("tab-schedule")).toBeOnTheScreen();
   });
 

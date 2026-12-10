@@ -38,7 +38,12 @@ describe("the Staff tabs and their stacks", () => {
 
   it("lets the Coordinator sell and see a Client's contacts from her file", () => {
     expect(stack("coordinator", "ClientsTab")).toEqual(
-      expect.arrayContaining(["ClientOverview", "ClientContacts", "SelectPlan", "ConfirmCashPayment"]),
+      expect.arrayContaining([
+        "ClientOverview",
+        "ClientContacts",
+        "SelectPlan",
+        "ConfirmCashPayment",
+      ]),
     );
   });
 

@@ -104,7 +104,7 @@ export function AdministratorHomeScreen({
         title={notice}
       />
     );
-  const header = <RootHeader bell eyebrow={roleLabel} label="Hoy" title="Hoy" />;
+  const header = <RootHeader bell eyebrow={roleLabel} title="Inicio" />;
 
   if (pending.isPending) {
     return (

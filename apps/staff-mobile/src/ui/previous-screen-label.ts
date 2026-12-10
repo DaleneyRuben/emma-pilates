@@ -9,6 +9,7 @@ import { useContext } from "react";
  */
 export const screenTitles: Readonly<Record<string, string>> = {
   Agenda: "Agenda",
+  AttendanceReviews: "Asistencia por revisar",
   Availability: "Mi disponibilidad",
   BrowseSessions: "Reservar una clase",
   CancelClass: "Cancelar una clase",
@@ -16,15 +17,18 @@ export const screenTitles: Readonly<Record<string, string>> = {
   ClientSearch: "Clientas",
   Comments: "Comentarios",
   ContactList: "Para contactar",
+  // E-K06: the Coordinator's first tab.
+  CoordinatorHome: "Inicio",
   EquipmentFaults: "Fallas de equipos",
   Freezes: "Congelamientos",
   Invoices: "Facturas",
   MyPay: "Mis pagos",
   Notifications: "Notificaciones",
-  // The Administrator's Pagos tab opens on her «Hoy».
-  Payments: "Hoy",
+  // E-D01: the Administrator's first tab opens on her «Inicio».
+  Payments: "Inicio",
   PayStatement: "Liquidación",
-  PendingPayments: "Pagos",
+  // E-D04: Confirmar pago goes back to «Pagos pendientes».
+  PendingPayments: "Pagos pendientes",
   Profile: "Perfil",
   Salaries: "Sueldos",
   Schedule: "Horario",

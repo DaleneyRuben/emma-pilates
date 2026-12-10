@@ -136,7 +136,7 @@ async function openPendingPayments(routes: Parameters<typeof routeFetcher>[0]) {
   const screen = await render(
     <App runtime={createStaffRuntime(routeFetcher(routes), "administrator")} />,
   );
-  await screen.findByRole("header", { name: "Hoy" }, { timeout: 10_000 });
+  await screen.findByRole("header", { name: "Inicio" }, { timeout: 10_000 });
   return screen;
 }
 
@@ -190,7 +190,7 @@ describe("Administrator payments and Session cancellation", () => {
     });
     expect(screen.getByText("Carla Mendoza · Paquete de 8 clases")).toBeOnTheScreen();
     // Audit E7 (rule 1): the back control names the list it opened from.
-    expect(screen.getByRole("button", { name: "Volver a Pagos" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Volver a Pagos pendientes" })).toBeOnTheScreen();
     expect(screen.getByText("Bs 560")).toBeOnTheScreen();
     expect(screen.getByText("Pendiente")).toHaveStyle({ fontFamily: "WorkSans_700Bold" });
     // v2 S12: the amount on the hero, the transfer and its time as rows.

@@ -37,7 +37,9 @@ describe("the Inicio tab", () => {
     expect(screen.queryByTestId("tab-contacts")).toBeNull();
     const tab = screen.getByTestId("tab-home");
     await waitFor(() =>
-      expect(within(tab).getByTestId("contact-list-count", { includeHiddenElements: true })).toBeTruthy(),
+      expect(
+        within(tab).getByTestId("contact-list-count", { includeHiddenElements: true }),
+      ).toBeTruthy(),
     );
     expect(within(tab).getByText("6", { includeHiddenElements: true })).toBeTruthy();
   });
