@@ -43,7 +43,7 @@ export function ClientPushNotifications({
       fetcher={fetcher}
       installationId={installationIdentifier}
       onOpen={opener.deliver}
-      permissionReason="Te avisamos antes de cada clase y cuando haya novedades sobre tus reservas, tu plan o tus pagos."
+      permissionReason="Te avisamos antes de cada clase y de novedades de tu plan."
       permissionTitle="No te pierdas ninguna clase"
       platform={platform}
     >
