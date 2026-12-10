@@ -57,8 +57,8 @@ env:
     visible: "Si hay una cuenta con ${EMAIL}, te enviamos un enlace.*"
     timeout: 15000
 - takeScreenshot: client-recovery-sent
-- tapOn:
-    id: "recovery-back"
+# C20b: the header's «Iniciar sesión» is the only way back.
+- tapOn: "Volver a Iniciar sesión"
 - extendedWaitUntil:
     visible:
       id: "login-submit"
