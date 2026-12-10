@@ -201,4 +201,16 @@ describe("Trainer roster before and during the class (E6 B + A)", () => {
       ),
     ).toBeOnTheScreen();
   });
+
+  // Tester observation (2026-12-10): an earlier day's class names its day, as
+  // the agenda's card does (E-I14aT); today's keeps the hour alone (E-I06).
+  it("names the day when the finished class was on an earlier day", async () => {
+    const { endsAt, screen, startsAt } = await openRoster(-24 * 60);
+
+    expect(
+      within(screen.getByTestId("roster-block")).getByText(
+        `${formatListDate(startsAt)} · terminó a las ${formatStartTime(endsAt)}`,
+      ),
+    ).toBeOnTheScreen();
+  });
 });
