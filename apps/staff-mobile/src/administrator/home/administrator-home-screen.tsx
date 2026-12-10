@@ -252,7 +252,7 @@ export function AdministratorHomeScreen({
         <HomeTile
           figure={String(attendanceCount)}
           // The board draws a clipboard with a check, which core has no glyph for.
-          icon="clock"
+          icon="clipboardCheck"
           label="Asistencia por revisar"
           onPress={() => navigation.navigate("AttendanceReviews")}
           pill={attendanceCount > 0 ? undefined : allClearPill}
