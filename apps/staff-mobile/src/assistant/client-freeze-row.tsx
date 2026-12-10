@@ -15,10 +15,10 @@ export function freezeLines(
   if (freeze == null || freeze.endsOn < today) return null;
   const days = `del ${formatListDate(freeze.startsOn)} al ${formatListDate(freeze.endsOn)}`;
   if (freeze.state === "approved") {
-    return { title: `Congelado ${days}`, note: "Aprobado · no puede reservar esos días" };
+    return { title: `Congelado ${days}`, note: "Aprobado" };
   }
   if (freeze.state === "requested") {
-    return { title: `Pidió congelar ${days}`, note: "Está por revisar" };
+    return { title: `Pidió congelar ${days}`, note: "Por revisar" };
   }
   return null;
 }

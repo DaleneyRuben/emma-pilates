@@ -103,13 +103,14 @@ export function ClientSearchShortcuts({
   onNewClient,
 }: {
   invoiceCount: number;
-  onInvoices: () => void;
+  /** Omitted for the Coordinator, whose «Facturas por subir» is on Inicio (E-C04). */
+  onInvoices?: () => void;
   onNewClient: () => void;
 }) {
   return (
     <View style={styles.shortcuts}>
       <Pressable
-        accessibilityLabel="Nueva clienta, crea su ficha si aún no está"
+        accessibilityLabel="Nueva clienta"
         accessibilityRole="button"
         onPress={onNewClient}
         style={({ pressed }) => [styles.shortcut, pressed && styles.pressed]}
@@ -118,36 +119,40 @@ export function ClientSearchShortcuts({
         <View style={styles.disc}>
           <PlusIcon />
         </View>
-        <View style={styles.shortcutBody}>
-          <Text variant="titulo-fila">Nueva clienta</Text>
-          <Text variant="secundario">Crea su ficha si aún no está</Text>
-        </View>
-        <Chevron size={16} strokeWidth={1.5} tone="muted" />
-      </Pressable>
-      <View style={styles.hairline} />
-      <Pressable
-        accessibilityLabel={
-          invoiceCount > 0 ? `Facturas por subir, ${invoiceCount}` : "Facturas por subir"
-        }
-        accessibilityRole="button"
-        onPress={onInvoices}
-        style={({ pressed }) => [styles.shortcut, pressed && styles.pressed]}
-        testID="client-search-invoices"
-      >
-        <View style={styles.disc}>
-          <Glyph color={colors.text} name="document" size={20} strokeWidth={1.6} />
-        </View>
+        {/* E-C01: the title alone, no hint under it. */}
         <Text style={styles.shortcutBody} variant="titulo-fila">
-          Facturas por subir
+          Nueva clienta
         </Text>
-        {/* Board E-C04 (audit E16): the count on the outline label, not a dark disc. */}
-        {invoiceCount > 0 ? (
-          <StatePill style={styles.count} testID="client-search-invoice-count">
-            {String(invoiceCount)}
-          </StatePill>
-        ) : null}
         <Chevron size={16} strokeWidth={1.5} tone="muted" />
       </Pressable>
+      {onInvoices === undefined ? null : (
+        <>
+          <View style={styles.hairline} />
+          <Pressable
+            accessibilityLabel={
+              invoiceCount > 0 ? `Facturas por subir, ${invoiceCount}` : "Facturas por subir"
+            }
+            accessibilityRole="button"
+            onPress={onInvoices}
+            style={({ pressed }) => [styles.shortcut, pressed && styles.pressed]}
+            testID="client-search-invoices"
+          >
+            <View style={styles.disc}>
+              <Glyph color={colors.text} name="document" size={20} strokeWidth={1.6} />
+            </View>
+            <Text style={styles.shortcutBody} variant="titulo-fila">
+              Facturas por subir
+            </Text>
+            {/* Board E-C04 (audit E16): the count on the outline label, not a dark disc. */}
+            {invoiceCount > 0 ? (
+              <StatePill style={styles.count} testID="client-search-invoice-count">
+                {String(invoiceCount)}
+              </StatePill>
+            ) : null}
+            <Chevron size={16} strokeWidth={1.5} tone="muted" />
+          </Pressable>
+        </>
+      )}
     </View>
   );
 }
@@ -231,7 +236,6 @@ export function ClientSearchResults({
         icon="person"
         illustration={illustrations.side}
         layout="inList"
-        note="Revisa cómo lo escribiste o crea una ficha nueva."
         primaryAction={{
           label: "Nueva clienta",
           onPress: onNewClient,

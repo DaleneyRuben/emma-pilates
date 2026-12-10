@@ -43,8 +43,8 @@ export function ClientSearchScreen() {
     workspace.show({ view: "overview", clientId });
   };
 
-  // FIX-044: the Assistant and the Coordinator have no Pagos tab, so the
-  // invoices still to upload open from here (design E3).
+  // FIX-044: the Assistant has no Pagos tab, so the invoices still to upload
+  // open from here (design E3); the Coordinator's moved to her Inicio (E-C04).
   const invoiceCount = usePendingInvoiceCount();
   const profile = useGetCurrentStaffMemberProfile({ fetcher });
   const member = profile.data?.status === 200 ? profile.data.data : undefined;
@@ -71,7 +71,7 @@ export function ClientSearchScreen() {
       ) : (
         <ClientSearchShortcuts
           invoiceCount={invoiceCount}
-          onInvoices={() => navigation.navigate("Invoices")}
+          onInvoices={role === "coordinator" ? undefined : () => navigation.navigate("Invoices")}
           onNewClient={newClient}
         />
       )}

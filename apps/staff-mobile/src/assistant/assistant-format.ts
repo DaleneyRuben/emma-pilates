@@ -25,14 +25,12 @@ export function contactLines(
   return [isCompletePhone(phone) ? phoneWithFlag(phone) : "Celular incompleto", email];
 }
 
-// S06 «Reenvío limitado»: the recipient lane is full; the current link still works.
-export const limitedEmailMessage =
-  "Ya enviamos un correo a esa dirección hace poco. El enlace vigente sigue sirviendo.";
+// S06 «Reenvío limitado» (E-C06e, C07c, C12g): the recipient lane is full.
+export const limitedEmailMessage = "Ya enviamos un correo a esa dirección hace poco.";
 
 // Follow-up 78: the signed-in staff Account's own email budget is full (BE-013).
 export const accountEmailLimitCode = "staff_email_throttled";
-export const accountEmailLimitMessage =
-  "Enviaste muchos correos en poco tiempo. Espera un momento para enviar otro; los enlaces que ya enviaste siguen sirviendo.";
+export const accountEmailLimitMessage = "Enviaste muchos correos en poco tiempo.";
 
 /** The re-send notice for whichever email lane is full, as S06's cards draw it. */
 export const resendLimitNotice = (accountLimited: boolean) =>

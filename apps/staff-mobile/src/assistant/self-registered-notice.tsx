@@ -1,7 +1,7 @@
 import {
   colors,
   Glyph,
-  InlineError,
+  NoticeRow,
   OutlinedButton,
   PrimaryButton,
   spacing,
@@ -77,17 +77,17 @@ export function SelfRegisteredNotice({
       {surface === "screen" ? (
         <Glyph color={colors.text} name="alert" size={26} strokeWidth={1.6} />
       ) : null}
+      {/* E-C07: one sentence; the email under it only on S05 (E-C12a drops it). */}
       <Text accessibilityRole="alert" variant="cuerpo">
-        Este correo ya se registró desde la app y espera verificación. No cambiamos sus datos ni su
-        contraseña.
+        Este correo ya se registró desde la app y espera verificación.
       </Text>
-      <Text variant="titulo-fila">{email}</Text>
-      <Text variant="cuerpo">
-        Puedes enviarle un enlace de verificación nuevo, válido por 24 horas. Los anteriores dejan
-        de funcionar.
-      </Text>
+      {surface === "screen" ? <Text variant="titulo-fila">{email}</Text> : null}
       {sent ? <Text variant="cuerpo">Enviamos un enlace de verificación nuevo.</Text> : null}
-      {failure !== null ? <InlineError>{failure}</InlineError> : null}
+      {failure !== null ? (
+        <View accessibilityRole="alert">
+          <NoticeRow bordered danger message={failure} />
+        </View>
+      ) : null}
       {(limited || accountLimited) && waitSeconds > 0 ? (
         <WaitNotice
           {...resendLimitNotice(accountLimited)}

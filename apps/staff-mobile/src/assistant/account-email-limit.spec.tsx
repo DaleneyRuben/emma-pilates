@@ -50,7 +50,8 @@ describe("The staff Account's email limit (BE-013, follow-up 78)", () => {
     clearMobileQueryCache();
   });
 
-  it("draws a failed creation as the ruled kit aviso with ink words (E-C06f)", async () => {
+  // §7b: an error notice is red (E-C06f).
+  it("draws a failed creation as the ruled kit aviso with red words (E-C06f)", async () => {
     const screen = await openClientSearch({
       ...assistantRoutes(),
       "POST /api/v1/assistant/client-invitations": () =>
@@ -60,7 +61,7 @@ describe("The staff Account's email limit (BE-013, follow-up 78)", () => {
     await submitNewClient(screen);
 
     expect(await screen.findByText("No pudimos crear la cuenta. Inténtalo de nuevo.")).toHaveStyle({
-      color: "#93615D",
+      color: "#A04640",
       fontSize: 15,
     });
   });

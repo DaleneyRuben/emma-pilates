@@ -53,10 +53,9 @@ export function ClientDetailPanel() {
   if (panel === null) {
     return (
       <View style={styles.empty}>
-        {/* Boards E-C01T/E-C04T (`vacio`): the prompt on a white card. */}
+        {/* Board E-C01T (`vacio`): the prompt alone on a white card. */}
         <EmptyState
           icon="person"
-          message="Busca por nombre, teléfono o correo en el panel izquierdo. Su ficha se abrirá aquí, sin perder la lista."
           title="Selecciona una clienta para ver sus detalles"
           testID="client-panel-empty-card"
           variant="panel"

@@ -170,7 +170,7 @@ describe("Client overview cash action", () => {
         }),
     });
 
-    await waitFor(() => expect(screen.getByText("Venció el sáb 12 sep")).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByText("Venció el sáb 12 sept")).toBeOnTheScreen());
     // E-C11: no «Plan vencido» pill on the card.
     expect(screen.queryByText("Plan vencido")).toBeNull();
     expect(screen.getByText("clases sin usar")).toBeOnTheScreen();

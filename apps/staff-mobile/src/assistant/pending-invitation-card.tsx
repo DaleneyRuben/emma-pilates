@@ -34,8 +34,7 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const invitationProblems: Record<string, string> = {
   email_in_use: "Este correo ya pertenece a otra cuenta.",
-  invitation_has_activity:
-    "La cuenta ya tiene pagos o reservas, así que la invitación se mantiene.",
+  invitation_has_activity: "Ya tiene pagos o reservas.",
 };
 
 // Walkthrough finding 95: a lapsed link «venció»; «Reenviar enlace» stays.
@@ -184,13 +183,13 @@ export function PendingInvitationCard({
           <SoftNote
             onCard
             icon="check"
-            message={`${firstName(clientName)} ya estaba pendiente de activación. Le enviamos un enlace nuevo y conservamos sus datos.`}
+            message="Ya estaba pendiente: le enviamos un enlace nuevo."
           />
         ) : null}
         {notice !== null ? <SoftNote icon="check" message={notice} onCard /> : null}
         {failure !== null ? (
           <View accessibilityLabel={failure} accessibilityRole="alert">
-            <NoticeRow bordered message={failure} />
+            <NoticeRow bordered danger message={failure} />
           </View>
         ) : null}
         {waitSeconds > 0 ? (

@@ -1,18 +1,8 @@
-import {
-  colors,
-  Glyph,
-  radii,
-  shadows,
-  SheetGrabber,
-  SheetTitle,
-  spacing,
-  Text,
-  TextButton,
-} from "@pilates/mobile-core";
-import { Modal, Pressable, StyleSheet, View } from "react-native";
+import { colors, FormSheet, Glyph, radii, SheetHeading, spacing, Text } from "@pilates/mobile-core";
+import { Pressable, StyleSheet, View } from "react-native";
 
 type Option = {
-  detail: string;
+  detail?: string;
   disabled?: boolean;
   label: string;
   onPress: () => void;
@@ -25,7 +15,7 @@ function MenuRow({ detail, disabled = false, label, onPress, tone }: Option) {
   const error = tone === "error";
   return (
     <Pressable
-      accessibilityLabel={`${label}, ${detail}`}
+      accessibilityLabel={detail === undefined ? label : `${label}, ${detail}`}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       disabled={disabled}
@@ -37,15 +27,16 @@ function MenuRow({ detail, disabled = false, label, onPress, tone }: Option) {
       </View>
       <View style={styles.body}>
         <Text variant="titulo-fila">{label}</Text>
-        <Text variant="secundario">{detail}</Text>
+        {detail === undefined ? null : <Text variant="secundario">{detail}</Text>}
       </View>
     </Pressable>
   );
 }
 
 /**
- * S06's «Más opciones de la invitación» sheet (E-C13): the white sheet with
- * its grabber, the sheet title, and the two ways on split by hairlines.
+ * S06's «Más opciones de la invitación» sheet (E-C13): the core sheet with its
+ * X, «Invitación de Valentina», and the two ways on split by hairlines. Their
+ * detail lines show only when cancelling is blocked (E-C13a).
  */
 export function InvitationMenu({
   cancellable,
@@ -63,38 +54,27 @@ export function InvitationMenu({
   visible: boolean;
 }) {
   return (
-    <Modal animationType="slide" onRequestClose={onClose} transparent visible={visible}>
-      <View style={styles.backdrop}>
-        <View accessibilityRole="none" style={styles.sheet} testID="invitation-menu">
-          <SheetGrabber />
-          <SheetTitle style={styles.title}>{`Invitación de ${firstName}`}</SheetTitle>
-          <View>
-            <MenuRow
-              detail="Anula los enlaces al correo anterior"
-              label="Cambiar correo"
-              onPress={onChangeEmail}
-            />
-            <MenuRow
-              detail={
-                cancellable
-                  ? "Libera el correo y anula la cuenta pendiente"
-                  : "Ya tiene pagos o reservas, así que se mantiene"
-              }
-              disabled={!cancellable}
-              label="Cancelar invitación"
-              onPress={onCancel}
-              tone="error"
-            />
-          </View>
-          <TextButton label="Cerrar" onPress={onClose} />
-        </View>
+    <FormSheet onClose={onClose} testID="invitation-menu" visible={visible}>
+      <SheetHeading>{`Invitación de ${firstName}`}</SheetHeading>
+      <View>
+        <MenuRow
+          detail={cancellable ? undefined : "Anula los enlaces al correo anterior"}
+          label="Cambiar correo"
+          onPress={onChangeEmail}
+        />
+        <MenuRow
+          detail={cancellable ? undefined : "Ya tiene pagos o reservas"}
+          disabled={!cancellable}
+          label="Cancelar invitación"
+          onPress={onCancel}
+          tone="error"
+        />
       </View>
-    </Modal>
+    </FormSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: { backgroundColor: colors.scrim, flex: 1, justifyContent: "flex-end" },
   body: { flex: 1, gap: spacing.xxs },
   disabled: {
     backgroundColor: colors.surfaceSubtle,
@@ -113,15 +93,4 @@ const styles = StyleSheet.create({
     minHeight: 64,
     paddingVertical: spacing.mdLg,
   },
-  sheet: {
-    ...shadows.sheet,
-    backgroundColor: colors.card,
-    borderTopLeftRadius: radii.band,
-    borderTopRightRadius: radii.band,
-    gap: spacing.smd,
-    paddingBottom: spacing.xxl,
-    paddingHorizontal: spacing.xlSm,
-    paddingTop: spacing.md,
-  },
-  title: { marginBottom: spacing.sm },
 });
