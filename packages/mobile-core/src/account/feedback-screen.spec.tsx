@@ -54,14 +54,19 @@ describe("FeedbackScreen (REL-012)", () => {
     expect(sendButton(screen)).toBeEnabled();
     await fireEvent.changeText(screen.getByLabelText("Comentario"), "  Muy mal  ");
     expect(screen.getByText("11 / 2000")).toBeOnTheScreen();
+    // C25, E-F11: no intro and no «Mínimo 10 caracteres.» beside the counter.
+    expect(screen.queryByText(/Cuéntanos qué falló/)).toBeNull();
+    expect(screen.queryByText("Mínimo 10 caracteres.")).toBeNull();
     await fireEvent.press(sendButton(screen));
 
     expect(screen.getByText("Elige el tipo de comentario")).toBeOnTheScreen();
     // C25c: the notice is titulo-fila with an alert icon, the three chips
     // share the width and take the 2 pt dark outline under the «TIPO» eyebrow.
-    expect(screen.getByText("Elige el tipo de comentario")).toHaveStyle(
-      textVariants["titulo-fila"],
-    );
+    // C25c, E-F11b: the error is red (§7b).
+    expect(screen.getByText("Elige el tipo de comentario")).toHaveStyle({
+      ...textVariants["titulo-fila"],
+      color: colors.destructivo,
+    });
     expect(
       screen.getByTestId("feedback-type-error-icon", { includeHiddenElements: true }),
     ).toBeOnTheScreen();
@@ -156,9 +161,8 @@ describe("FeedbackScreen (REL-012)", () => {
       expect(screen.getByText("¡Gracias por tu comentario!")).toBeOnTheScreen();
     });
     // Follow-up 227: the brand is «Emma Pilates Studio»; the sent state is the v2 block.
-    expect(
-      screen.getByText("Lo recibió el equipo de Emma Pilates Studio y lo vamos a revisar."),
-    ).toBeOnTheScreen();
+    // C25b, E-F12: the title alone, then «Listo».
+    expect(screen.queryByText(/Lo recibió el equipo/)).toBeNull();
     // C25b/E-F12: the thanks in the kit's white resultado card, the check on a
     // 64 pt rosa 100 disc.
     expect(screen.getByTestId("feedback-thanks")).toHaveStyle({
@@ -179,7 +183,7 @@ describe("FeedbackScreen (REL-012)", () => {
         body: JSON.stringify({ type: "suggestion", text: comment, ...metadata }),
       }),
     );
-    await fireEvent.press(screen.getByRole("button", { name: "Volver al perfil" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Listo" }));
     expect(onBack).toHaveBeenCalled();
   });
 
