@@ -126,13 +126,15 @@ const clientScreens = {
   Reschedule: AssistantRescheduleScreen,
   ClientHistory: ClientHistoryScreen,
   Notifications: StaffNotificationsScreen,
-  // FIX-044: «Facturas por subir» opens from Clientas for the Assistant, and
-  // from Inicio for the Administrator and the Coordinator.
+  // FIX-044: «Facturas por subir» opens from Clientas for the Assistant and
+  // the Administrator, and from Inicio for the Coordinator.
   Invoices: InvoicesScreen,
   Invoice: InvoiceScreen,
   // E-C16: her contact history, from the file's «Contactos» card.
   ClientContacts: ClientContactsScreen,
 };
+// E-K06: the Coordinator's «Facturas por subir» opens from her Inicio only.
+const { Invoices: _invoices, ...coordinatorClientScreens } = clientScreens;
 // Redesign round 2 (decision 1.5): the Coordinator sells too.
 const sellingScreens = {
   SelectPlan: SelectPlanScreen,
@@ -271,7 +273,7 @@ export const roleTabs: Record<StaffRole, readonly StaffTab[]> = {
       { contactsBadge: true },
     ),
     tab("ClientsTab", "Clientas", "clients", {
-      ...clientScreens,
+      ...coordinatorClientScreens,
       ...sellingScreens,
     }),
     tab("ScheduleTab", "Horario", "schedule", {
