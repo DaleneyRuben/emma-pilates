@@ -81,7 +81,7 @@ async function openPayments(pending: Record<string, unknown>, review: ReturnType
 }
 
 async function review(screen: Awaited<ReturnType<typeof openPayments>>) {
-  await fireEvent.press(screen.getByRole("button", { name: "Revisar pago de Lucia Fernandez" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Confirmar pago de Lucia Fernandez" }));
   await waitFor(() =>
     expect(screen.getByLabelText("Comprobante de transferencia")).toBeOnTheScreen(),
   );

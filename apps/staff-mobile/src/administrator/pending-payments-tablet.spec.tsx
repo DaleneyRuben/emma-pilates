@@ -92,7 +92,7 @@ describe("Pagos pendientes on a tablet", () => {
     // Beside the list the review has no way back of its own.
     expect(detail().queryByRole("button", { name: /^Volver/ })).toBeNull();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Revisar pago de Andrea Roca" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Confirmar pago de Andrea Roca" }));
     await waitFor(() =>
       expect(detail().getByText("Andrea Roca · Paquete de 8 clases")).toBeOnTheScreen(),
     );

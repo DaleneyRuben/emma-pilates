@@ -76,7 +76,7 @@ describe("Confirmar pago as the board draws it", () => {
     );
     await openToConfirm(screen);
     await fireEvent.press(
-      await screen.findByRole("button", { name: "Revisar pago de Carla Mendoza" }),
+      await screen.findByRole("button", { name: "Confirmar pago de Carla Mendoza" }),
     );
 
     await waitFor(() => expect(screen.getByTestId("review-facts")).toBeOnTheScreen());

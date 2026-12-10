@@ -79,7 +79,7 @@ async function reviewAndConfirm(review: ReturnType<typeof reviewOf>) {
   await waitFor(() => expect(screen.getByText("Rocío Vaca")).toBeOnTheScreen(), {
     timeout: 10_000,
   });
-  await fireEvent.press(screen.getByRole("button", { name: "Revisar pago de Rocío Vaca" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Confirmar pago de Rocío Vaca" }));
   await waitFor(() =>
     expect(screen.getByLabelText("Comprobante de transferencia")).toBeOnTheScreen(),
   );

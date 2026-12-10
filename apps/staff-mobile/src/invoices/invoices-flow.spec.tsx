@@ -60,7 +60,7 @@ describe("Invoices in the Staff app (FIX-044)", () => {
 
     await openToConfirm(screen);
     await fireEvent.press(
-      await screen.findByRole("button", { name: "Revisar pago de Mariana Quiroga" }),
+      await screen.findByRole("button", { name: "Confirmar pago de Mariana Quiroga" }),
     );
 
     expect(await screen.findByText(line)).toBeOnTheScreen();

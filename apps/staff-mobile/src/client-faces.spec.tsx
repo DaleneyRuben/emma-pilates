@@ -116,7 +116,7 @@ describe("Client faces on the staff screens", () => {
       within(screen.getByTestId("pending-payment-payment-2")).getByText("LF"),
     ).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Revisar pago de Ana Pérez" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Confirmar pago de Ana Pérez" }));
     await waitFor(() => expect(screen.getByText("Monto a verificar")).toBeOnTheScreen());
     // Revisar pago draws her row (and so her face) once rejecting.
     const before = screen.queryAllByLabelText("Foto de Ana Pérez").length;

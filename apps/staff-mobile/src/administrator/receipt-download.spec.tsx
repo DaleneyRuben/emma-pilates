@@ -85,10 +85,10 @@ describe("A failed receipt download", () => {
     await openToConfirm(screen);
     await waitFor(() => {
       expect(
-        screen.getByRole("button", { name: "Revisar pago de Carla Mendoza" }),
+        screen.getByRole("button", { name: "Confirmar pago de Carla Mendoza" }),
       ).toBeOnTheScreen();
     });
-    await fireEvent.press(screen.getByRole("button", { name: "Revisar pago de Carla Mendoza" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Confirmar pago de Carla Mendoza" }));
 
     await waitFor(() => {
       expect(screen.getByRole("alert")).toHaveTextContent("No pudimos mostrar el comprobante.");
