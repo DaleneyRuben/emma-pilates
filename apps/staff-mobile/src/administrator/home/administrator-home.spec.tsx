@@ -107,10 +107,11 @@ describe("the Administrator's home", () => {
       width: 36,
     });
     expect(screen.getByTestId("glyph-tool", hidden)).toHaveProp("width", 18);
+    // Redesign round 2 (E-D01, stat card §6): 16/14 padding, one 148 height per row.
     expect(screen.getByTestId("pending-payments-equipment-faults")).toHaveStyle({
-      gap: 4,
+      minHeight: 148,
       paddingHorizontal: 14,
-      paddingVertical: 12,
+      paddingVertical: 16,
     });
 
     const block = await screen.findByRole("button", {
