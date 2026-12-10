@@ -9,8 +9,16 @@ import type { CancellableSession } from "../administrator/cancel-class-screen";
 /** E-H12/H13: a class's roster, from Hoy, Horario or Inicio. */
 export type ClassRosterParams = { sessionId: string };
 
-/** E-H15: one evaluation of the day, for the Administrator and the Coordinator. */
-export type EvaluationDetailParams = { evaluationId: string };
+/**
+ * E-H15: one evaluation of the day, for the Administrator and the Coordinator.
+ * `date` and `branchId` name the day list it was opened from, which the
+ * detail reads again (there is no single-evaluation read).
+ */
+export type EvaluationDetailParams = {
+  evaluationId: string;
+  date?: string;
+  branchId?: string | null;
+};
 
 /**
  * E-I10/H06: report a fault from a class (its Branch) or from Perfil (a
