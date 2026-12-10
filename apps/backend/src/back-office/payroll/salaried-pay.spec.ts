@@ -18,8 +18,16 @@ describe('salaried pay', () => {
   it('pays the Nutritionist each Evaluation, and says which one the Client missed', () => {
     expect(
       nutritionistPay(5_000, [
-        { day: day('2026-11-03'), clientName: 'Carla Rivas', noShow: false },
-        { day: day('2026-11-05'), clientName: 'Mariana Paz', noShow: true },
+        {
+          day: day('2026-11-03'),
+          clientName: 'Carla Rivas',
+          attendance: 'attended',
+        },
+        {
+          day: day('2026-11-05'),
+          clientName: 'Mariana Paz',
+          attendance: 'no_show',
+        },
       ]),
     ).toEqual({
       lines: [
@@ -37,5 +45,35 @@ describe('salaried pay', () => {
       totalCentavos: 10_000,
     });
     expect(nutritionistPay(5_000, [])).toEqual({ lines: [], totalCentavos: 0 });
+  });
+
+  // Owner, 2026-12-10 («(b) Como la instructora»): an Evaluation she has not
+  // marked «Asistió» or «Faltó» pays Bs 0, like a class waiting for its
+  // Attendance, and holds the statement until she marks it.
+  it('pays an unmarked Evaluation Bs 0 until she marks it', () => {
+    expect(
+      nutritionistPay(5_000, [
+        {
+          day: day('2026-11-03'),
+          clientName: 'Carla Rivas',
+          attendance: 'attended',
+        },
+        { day: day('2026-11-06'), clientName: 'Rosa Gil', attendance: null },
+      ]),
+    ).toEqual({
+      lines: [
+        {
+          kind: 'evaluation',
+          detail: 'mar 3 nov · Carla Rivas',
+          amountCentavos: 5_000,
+        },
+        {
+          kind: 'attendance_pending',
+          detail: 'vie 6 nov · Rosa Gil · Sin marcar',
+          amountCentavos: 0,
+        },
+      ],
+      totalCentavos: 5_000,
+    });
   });
 });
