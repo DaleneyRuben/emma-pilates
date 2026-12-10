@@ -60,7 +60,7 @@ export const syncAttendanceReview = async (
     });
     return;
   }
-  const review = await transaction.attendanceReview.create({
+  await transaction.attendanceReview.create({
     data: { sessionId, openedAt: now },
     select: { id: true },
   });
@@ -78,7 +78,9 @@ export const syncAttendanceReview = async (
       accountId: administrator.id,
       category: 'announcement',
       type: 'attendance_review',
-      businessEventKey: `attendance-review:${review.id}`,
+      // One notice per Session however often «Llegó» is toggled (PR #445
+      // follow-up): a reopened review is a duplicate the store skips.
+      businessEventKey: `attendance-review-session:${sessionId}`,
       title: 'Asistencia por revisar',
       message: `${session.trainer.name.split(' ')[0]} marcó asistencia en ${session.classType.name} del ${listMoment(session.startsAt)}, pero recepción no marcó ninguna llegada.`,
       destination: { type: 'attendance_review', id: sessionId },
