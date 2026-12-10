@@ -5,13 +5,13 @@ import { PhonePromptSheet } from "./phone-prompt-sheet";
 
 const hidden = { includeHiddenElements: true };
 
-const renderSheet = (failed = false) =>
+const renderSheet = (failed = false, missing = true) =>
   render(
     <PhonePromptSheet
       busy={false}
       error={null}
       failed={failed}
-      missing
+      missing={missing}
       onChange={jest.fn()}
       onLater={jest.fn()}
       onSave={jest.fn()}
@@ -47,5 +47,20 @@ describe("PhonePromptSheet", () => {
     expect(
       screen.getByRole("alert", { name: "No pudimos guardar tu celular. Inténtalo de nuevo." }),
     ).toHaveStyle({ fontSize: 13 });
+  });
+
+  // C02h2: «Revisa tu celular» says it with the field's error, no paragraph.
+  it("leaves the paragraph out when the saved number is not a mobile", async () => {
+    const screen = await renderSheet(false, false);
+
+    expect(screen.getByText("Revisa tu celular")).toBeOnTheScreen();
+    expect(screen.queryByText(/El número que tenemos/)).toBeNull();
+    expect(screen.queryByText(/WhatsApp/)).toBeNull();
+  });
+
+  it("keeps the reason when the number is missing (C02h)", async () => {
+    const screen = await renderSheet();
+
+    expect(screen.getByText(/WhatsApp/)).toBeOnTheScreen();
   });
 });
