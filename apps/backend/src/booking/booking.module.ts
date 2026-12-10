@@ -171,6 +171,7 @@ import { transferQrWiring } from './transfer-qr/transfer-qr-wiring';
 import { administratorSessionRosterWiring } from './sessions/administrator-session-roster-wiring';
 import { bookingArrivalsWiring } from './arrivals/booking-arrivals-wiring';
 import { attendanceReviewsWiring } from './attendance-reviews/attendance-reviews-wiring';
+import { daysOffWiring } from './evaluations/days-off/days-off-wiring';
 import { clientPhotoWiring } from './client/client-photo-wiring';
 import { clientHomeWiring } from './client/home/client-home-wiring';
 import { staffPhotoWiring } from './staff/photo/staff-photo-wiring';
@@ -222,6 +223,7 @@ import { observationWiring } from './payments/observation/observation-wiring';
     ...administratorSessionRosterWiring.controllers,
     ...bookingArrivalsWiring.controllers,
     ...attendanceReviewsWiring.controllers,
+    ...daysOffWiring.controllers,
     ...acquisitionWiring.controllers,
     ...clientPhotoWiring.controllers,
     ...clientHomeWiring.controllers,
@@ -591,6 +593,7 @@ import { observationWiring } from './payments/observation/observation-wiring';
     ...administratorSessionRosterWiring.providers(PRISMA_CLIENT),
     ...bookingArrivalsWiring.providers(PRISMA_CLIENT),
     ...attendanceReviewsWiring.providers(PRISMA_CLIENT),
+    ...daysOffWiring.providers(PRISMA_CLIENT),
     ...acquisitionWiring.providers(PRISMA_CLIENT),
     ...clientPhotoWiring.providers(PRISMA_CLIENT),
     ...clientHomeWiring.providers(PRISMA_CLIENT),

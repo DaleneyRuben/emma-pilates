@@ -1,6 +1,7 @@
 import type { MatrixRow } from './authorization-matrix';
 
 const deny: MatrixRow = { administrator: 'deny', coordinator: 'deny' };
+const both: MatrixRow = { administrator: 'allow', coordinator: 'allow' };
 const administratorOnly = (extra: Partial<MatrixRow> = {}): MatrixRow => ({
   administrator: 'allow',
   coordinator: 'deny',
@@ -19,4 +20,14 @@ export const staffBatchAuthorizationRows = (): Record<string, MatrixRow> => ({
     administratorOnly({ body: { answer: 'someone_attended' } }),
   'POST /api/v1/administrator/attendance-reviews/{reviewId}/reopen':
     administratorOnly(),
+  // 2.1: «Días libres» are the Nutritionist's; the studio decides them.
+  'GET /api/v1/nutritionist/days-off': deny,
+  'POST /api/v1/nutritionist/days-off': deny,
+  'DELETE /api/v1/nutritionist/days-off/{dayOffId}': deny,
+  'GET /api/v1/administrator/days-off': both,
+  'POST /api/v1/administrator/days-off/{dayOffId}/approve': both,
+  'POST /api/v1/administrator/days-off/{dayOffId}/reject': {
+    ...both,
+    body: { reason: 'Semana de evaluaciones' },
+  },
 });

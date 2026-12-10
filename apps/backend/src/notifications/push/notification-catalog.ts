@@ -55,6 +55,16 @@ const catalog: Record<string, PushPresentation> = {
   // asistencia» names only the class and its time.
   attendance_reminder: { sound: true, lockScreen: 'entry' },
   attendance_review: { sound: false, lockScreen: 'entry' },
+  day_off_requested: { sound: false, lockScreen: 'entry' },
+  day_off_approved: { sound: false, lockScreen: 'entry' },
+  // The message carries the rejection reason (ADR-0025).
+  day_off_rejected: {
+    sound: false,
+    lockScreen: {
+      title: 'Días libres',
+      body: 'Hay una respuesta a tu pedido. Abre la app para verla.',
+    },
+  },
   freeze_approved: { sound: true, lockScreen: 'entry' },
   freeze_refused: {
     sound: true,

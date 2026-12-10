@@ -528,11 +528,27 @@ export const createPrismaEvaluationCommands = (
     block: BlockRow,
     now: Date,
   ): Promise<{ created: number; skipped: number }> => {
-    const planned = plannedSlots(definitionOf(block), {
+    const allPlanned = plannedSlots(definitionOf(block), {
       today: boliviaDate(now),
       now,
     });
-    if (planned.length === 0) return { created: 0, skipped: 0 };
+    // Staff usability 2.1: never publish a slot on her approved days off.
+    const daysOff = await transaction.nutritionistDayOff.findMany({
+      where: {
+        nutritionistStaffMemberId: block.nutritionistStaffMemberId,
+        state: 'approved',
+        endedAt: null,
+        endsOn: { gte: boliviaDate(now) },
+      },
+      select: { startsOn: true, endsOn: true },
+    });
+    const planned = allPlanned.filter((slot) => {
+      const day = boliviaDate(slot.startsAt);
+      return !daysOff.some((off) => off.startsOn <= day && day <= off.endsOn);
+    });
+    if (planned.length === 0) {
+      return { created: 0, skipped: allPlanned.length };
+    }
 
     // ON CONFLICT DO NOTHING without a target: the unique source/start index
     // makes reruns no-ops, and the published-slot exclusion skips a new slot
@@ -549,7 +565,7 @@ export const createPrismaEvaluationCommands = (
       })),
       skipDuplicates: true,
     });
-    return { created: count, skipped: planned.length - count };
+    return { created: count, skipped: allPlanned.length - count };
   };
 
   const insertBlock = async (

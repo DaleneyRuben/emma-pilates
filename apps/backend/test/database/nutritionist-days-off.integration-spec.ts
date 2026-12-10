@@ -1,0 +1,164 @@
+import { randomUUID } from 'node:crypto';
+import { createPrismaDaysOff } from '../../src/booking/evaluations/days-off/prisma-days-off';
+import { createPrismaEvaluationCommands } from '../../src/booking/evaluations/prisma-evaluation-commands';
+import { recordNotification } from '../../src/notifications/prisma-notification-store';
+import {
+  createCarlaBlocks,
+  slotIdAt,
+} from './evaluation-bookings-test-support';
+import { AdministrationError } from '../../src/booking/administration/administration-errors';
+import {
+  fixtureNow,
+  startEvaluationTestWorld,
+  type EvaluationTestWorld,
+} from './evaluation-test-support';
+
+const codeOf = (work: Promise<unknown>): Promise<string> =>
+  work.then(
+    () => 'resolved',
+    (error: unknown) =>
+      error instanceof AdministrationError ? error.code : String(error),
+  );
+
+// Staff usability 2.1 (owner, 2026-12-05/09): «Días libres».
+describe('nutritionist days off on PostgreSQL', () => {
+  let world: EvaluationTestWorld;
+  let mondayBlockId: string;
+  const commands = () =>
+    createPrismaEvaluationCommands(world.prisma, { now: () => fixtureNow });
+  const daysOff = () =>
+    createPrismaDaysOff(world.prisma, {
+      now: () => fixtureNow,
+      recordNotification,
+      cancelEvaluation: (id, principal) =>
+        commands().cancelEvaluationAsStaff(id, principal),
+    });
+  const carla = () => world.principalOf('carla@example.com');
+  const carolina = () => world.principalOf('carolina.rivas@example.com');
+
+  // Her published slots on Monday 28 September in La Paz.
+  const mondaySlots = () =>
+    world.prisma.evaluationSlot.count({
+      where: {
+        availabilityBlockId: mondayBlockId,
+        state: 'PUBLISHED',
+        startsAt: {
+          gte: new Date('2026-09-28T04:00:00.000Z'),
+          lt: new Date('2026-09-29T04:00:00.000Z'),
+        },
+      },
+    });
+  const notices = (type: string) =>
+    world.prisma.notification.count({ where: { type } });
+
+  beforeAll(async () => {
+    world = await startEvaluationTestWorld();
+    ({ mondayBlockId } = await createCarlaBlocks(world, commands()));
+  });
+
+  afterAll(async () => {
+    await world?.stop();
+  });
+
+  it('approves days without Evaluations at once', async () => {
+    await expect(
+      daysOff().request(
+        { startsOn: '2026-09-23', endsOn: '2026-09-24', reason: 'Trámite' },
+        await carla(),
+      ),
+    ).resolves.toMatchObject({ state: 'approved', bookedEvaluations: 0 });
+    await expect(
+      codeOf(
+        daysOff().request(
+          { startsOn: '2026-09-24', endsOn: '2026-09-25', reason: 'Otro' },
+          await carla(),
+        ),
+      ),
+    ).resolves.toBe('day_off_overlaps');
+  });
+
+  it('waits for the studio on days with Evaluations, then cancels them', async () => {
+    const booked = await commands().bookEvaluation(
+      await slotIdAt(world.prisma, mondayBlockId, '2026-09-28T14:30:00.000Z'),
+      await world.principalOf('ana@example.com'),
+      randomUUID(),
+    );
+    expect(await mondaySlots()).toBeGreaterThan(1);
+
+    const requested = await daysOff().request(
+      { startsOn: '2026-09-28', endsOn: '2026-09-28', reason: 'Viaje' },
+      await carla(),
+    );
+    expect(requested).toMatchObject({ state: 'pending', bookedEvaluations: 1 });
+    expect(await notices('day_off_requested')).toBeGreaterThan(0);
+    await expect(
+      codeOf(daysOff().approve(requested.dayOffId, await carla())),
+    ).resolves.toBe('administration_access_denied');
+
+    await daysOff().approve(requested.dayOffId, await carolina());
+
+    await expect(
+      world.prisma.evaluation.findUniqueOrThrow({ where: { id: booked.id } }),
+    ).resolves.toMatchObject({ state: 'CANCELLED' });
+    expect(await mondaySlots()).toBe(0);
+    expect(await notices('day_off_approved')).toBe(1);
+    await expect(
+      codeOf(daysOff().approve(requested.dayOffId, await carolina())),
+    ).resolves.toBe('day_off_decided');
+    await expect(
+      daysOff().listForOperations(await carolina()),
+    ).resolves.toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          dayOffId: requested.dayOffId,
+          state: 'approved',
+        }),
+      ]),
+    );
+
+    await commands().materializeAvailability();
+    expect(await mondaySlots()).toBe(0);
+
+    await expect(
+      codeOf(daysOff().end(requested.dayOffId, await carla())),
+    ).resolves.toBe('day_off_decided');
+  });
+
+  it('rejects with a reason she hears, and lets her withdraw a request', async () => {
+    await commands().bookEvaluation(
+      await slotIdAt(world.prisma, mondayBlockId, '2026-10-05T13:00:00.000Z'),
+      await world.principalOf('ana@example.com'),
+      randomUUID(),
+    );
+    const carlaNow = await carla();
+    const first = await daysOff().request(
+      { startsOn: '2026-10-05', endsOn: '2026-10-05', reason: 'Curso' },
+      carlaNow,
+    );
+    expect(first.state).toBe('pending');
+    await daysOff().end(first.dayOffId, carlaNow);
+    await daysOff().end(first.dayOffId, carlaNow);
+
+    const again = await daysOff().request(
+      { startsOn: '2026-10-05', endsOn: '2026-10-05', reason: 'Curso' },
+      carlaNow,
+    );
+    await expect(
+      codeOf(daysOff().reject(again.dayOffId, ' ', await carolina())),
+    ).resolves.toBe('day_off_invalid');
+    await daysOff().reject(
+      again.dayOffId,
+      'Semana de evaluaciones',
+      await carolina(),
+    );
+    await expect(
+      world.prisma.nutritionistDayOff.findUniqueOrThrow({
+        where: { id: again.dayOffId },
+      }),
+    ).resolves.toMatchObject({
+      state: 'rejected',
+      rejectionReason: 'Semana de evaluaciones',
+    });
+    expect(await notices('day_off_rejected')).toBe(1);
+  });
+});

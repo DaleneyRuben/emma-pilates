@@ -33,7 +33,12 @@ export type AdministrationErrorCode =
   | 'arrival_not_open'
   | 'attendance_review_not_found'
   | 'attendance_review_answered'
-  | 'attendance_review_paid';
+  | 'attendance_review_paid'
+  | 'day_off_invalid'
+  | 'day_off_not_found'
+  | 'day_off_overlaps'
+  | 'day_off_decided'
+  | 'day_off_over';
 
 const statuses: Record<AdministrationErrorCode, number> = {
   administration_access_denied: 403,
@@ -65,6 +70,11 @@ const statuses: Record<AdministrationErrorCode, number> = {
   attendance_review_not_found: 404,
   attendance_review_answered: 409,
   attendance_review_paid: 409,
+  day_off_invalid: 400,
+  day_off_not_found: 404,
+  day_off_overlaps: 409,
+  day_off_decided: 409,
+  day_off_over: 409,
 };
 
 export class AdministrationError extends Error {
