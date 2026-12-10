@@ -1,18 +1,15 @@
 import { formatListDate } from "@pilates/api-contracts";
-import {
-  boliviaCivilDate,
-  classFigureWhite,
-  formatStartTime,
-  NextClassHero,
-} from "@pilates/mobile-core";
+import { boliviaCivilDate, classFigureWhite, NextClassHero } from "@pilates/mobile-core";
 import { View } from "react-native";
 
 import { reservationsLabel } from "../ui/capacity-text";
 import { startTime } from "../ui/session-time";
+import { pendingCardDetail } from "./pending-attendance";
 
 /**
  * The block's top line while taking attendance (redesign E-I06, E-I07; owner
- * question OQ-11 (a)): «Terminó a las 08:50» once the class is over, the day
+ * question OQ-11 (a)): «Terminó a las 08:50» once the class is over («jue 3
+ * dic · terminó a las 08:50» for an earlier day, as E-I14aT), the day
  * and branch until then, «Hoy · Achumani» for today's class. Who is coming
  * (E-I05, E-I09) has no top line.
  */
@@ -31,7 +28,7 @@ export function rosterEyebrow({
 }): string {
   if (!taking) return "";
   if (new Date(endsAt).getTime() <= now.getTime()) {
-    return `Terminó a las ${formatStartTime(endsAt)}`;
+    return pendingCardDetail({ endsAt, startsAt }, now);
   }
   const today = boliviaCivilDate(new Date(startsAt)) === boliviaCivilDate(now);
   return `${today ? "Hoy" : formatListDate(startsAt)} · ${branchName}`;
