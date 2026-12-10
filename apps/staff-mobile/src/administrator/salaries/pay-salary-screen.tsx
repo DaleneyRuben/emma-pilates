@@ -113,7 +113,7 @@ function PayRow({ initialSide, row }: { initialSide?: PaySalarySide; row: StaffP
         fetcher,
       );
       if (response.status !== 200) {
-        setFailure(approvalRefusal(problemCode(response.data), name));
+        setFailure(approvalRefusal(problemCode(response.data), name, row.role));
         setSubmitting(false);
         return;
       }
@@ -124,7 +124,7 @@ function PayRow({ initialSide, row }: { initialSide?: PaySalarySide; row: StaffP
         { merge: true },
       );
     } catch {
-      setFailure(approvalRefusal(null, name));
+      setFailure(approvalRefusal(null, name, row.role));
       setSubmitting(false);
     }
   };

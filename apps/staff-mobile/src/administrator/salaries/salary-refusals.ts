@@ -1,3 +1,5 @@
+import type { StaffPayRowDto } from "@pilates/api-contracts";
+
 import { firstName } from "./salary-format";
 
 const failed = "No pudimos marcarlo como pagado. Inténtalo de nuevo.";
@@ -17,11 +19,18 @@ const refusals: Record<string, string> = {
 /**
  * Why «Marcar como pagado» was refused. BE-GAPS (#445): a class still waiting
  * for the Trainer's attendance pays Bs 0 and blocks the approval until she
- * saves it; a fresh statement then pays it.
+ * saves it; a fresh statement then pays it. Worded per Role.
  */
-export function approvalRefusal(code: string | null, staffMemberName: string): string {
+export function approvalRefusal(
+  code: string | null,
+  staffMemberName: string,
+  role: StaffPayRowDto["role"],
+): string {
   if (code === "pay_statement_attendance_pending") {
-    return `Falta que ${firstName(staffMemberName)} tome asistencia de una clase. Podrás pagar este sueldo cuando la tome.`;
+    // BE-NUTRI-PAY: a Nutritionist's unmarked evaluations hold it the same way.
+    return role === "nutritionist"
+      ? `${firstName(staffMemberName)} tiene evaluaciones sin marcar. Podrás pagar este sueldo cuando las marque.`
+      : `${firstName(staffMemberName)} tiene clases sin asistencia. Podrás pagar este sueldo cuando la tome.`;
   }
   return (code === null ? undefined : refusals[code]) ?? failed;
 }
