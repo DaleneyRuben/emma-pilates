@@ -11,9 +11,10 @@ describe("freeze refusal reason", () => {
   it("needs a chip, and a message with «Otro motivo»", () => {
     expect(refusalReasonText(null, "Algo")).toBeUndefined();
     expect(refusalReasonText("Otro motivo", " ")).toBeUndefined();
-    expect(refusalDisabledReason(null, "", "Lucía")).toBe("Elige un motivo.");
-    expect(refusalDisabledReason("Otro motivo", "", "Lucía")).toBe("Escribe el motivo para Lucía.");
-    expect(refusalDisabledReason("Otro motivo", "Ya terminó", "Lucía")).toBeUndefined();
+    // Redesign round 2 (E-D11a, E-D11b): the disabled button's own label.
+    expect(refusalDisabledReason(null, "")).toBe("Elige un motivo");
+    expect(refusalDisabledReason("Otro motivo", "")).toBe("Escribe el motivo");
+    expect(refusalDisabledReason("Otro motivo", "Ya terminó")).toBeUndefined();
   });
 
   it("never runs past the 300 characters the API takes", () => {

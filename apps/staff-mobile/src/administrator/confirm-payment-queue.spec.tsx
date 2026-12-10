@@ -271,7 +271,7 @@ describe("Confirmar pago, one payment after another", () => {
 
     await waitFor(() => {
       expect(rejected).toHaveBeenCalledWith({ reason: "No se ve bien." });
-      expect(screen.getByText("Pago rechazado")).toBeOnTheScreen();
+      expect(screen.getByText("Rechazaste el último pago")).toBeOnTheScreen();
     });
     // E-D01c: the only one of the queue returns to Inicio.
     await waitFor(() => {

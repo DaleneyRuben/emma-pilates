@@ -51,7 +51,7 @@ describe("freezes list", () => {
     clearMobileQueryCache();
   });
 
-  it("heads the list like Facturas and explains freezes in its quiet line", async () => {
+  it("heads the list like Facturas, with no explanation line (E-D07)", async () => {
     const screen = await openFreezes([requestedFreeze], [], "Congelamientos, 1, Por revisar");
 
     await waitFor(() => expect(screen.getByText("Por revisar · 1")).toBeOnTheScreen());
@@ -60,15 +60,12 @@ describe("freezes list", () => {
     expect(
       StyleSheet.flatten(screen.getByRole("header", { name: "Congelamientos" }).props.style),
     ).toMatchObject({ fontSize: 30 });
-    // Redesign kit `note`: the informative line in `compacto`.
-    expect(StyleSheet.flatten(screen.getByText(explanation).props.style)).toMatchObject({
-      fontSize: 14,
-    });
+    // Redesign round 2 (E-D07): the note «Pausan el plan…» is gone.
+    expect(screen.queryByText(explanation)).toBeNull();
   });
 
-  // Walkthrough finding 94: the note floated between the empty state and
-  // Decididas; it belongs under the title, before anything the list shows.
-  it("explains freezes under the title, above the empty state", async () => {
+  // Redesign round 2 (E-D08): the empty state is the drawing and its title only.
+  it("shows the empty state without a note or an explanation", async () => {
     const screen = await openFreezes([], [approvedFreeze], "Congelamientos, 0, Al día");
 
     await waitFor(() =>
@@ -76,11 +73,8 @@ describe("freezes list", () => {
     );
     // Board E-D08: the side drawing in a 104 pt disc.
     expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({ height: 104 });
-    const texts = screen.getAllByText(/.+/).map((node) => String(node.props.children));
-    expect(texts.indexOf(explanation)).toBe(texts.indexOf("Congelamientos") + 1);
-    expect(texts.indexOf(explanation)).toBeLessThan(
-      texts.indexOf("No hay solicitudes por revisar"),
-    );
+    expect(screen.queryByText(explanation)).toBeNull();
+    expect(screen.queryByText("Te avisamos cuando una clienta pida pausar su plan.")).toBeNull();
   });
 
   it("shows the dates and days whole, with the reason on its own line", async () => {
@@ -110,7 +104,7 @@ describe("freezes list", () => {
     await waitFor(() => expect(screen.getByText("Decididas")).toBeOnTheScreen());
     expect(screen.getByText("Ana Rojas")).toBeOnTheScreen();
     expect(screen.getByText("lun 30 nov al vie 4 dic · 5 días")).toBeOnTheScreen();
-    expect(screen.getByText("Aprobada · ahora vence el vie 15 ene")).toBeOnTheScreen();
+    expect(screen.getByText("Aprobada · vence el vie 15 ene")).toBeOnTheScreen();
     expect(screen.getByText("Carla Vaca")).toBeOnTheScreen();
     expect(screen.getByText("Rechazada")).toBeOnTheScreen();
 

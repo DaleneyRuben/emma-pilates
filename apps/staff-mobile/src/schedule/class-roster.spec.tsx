@@ -172,9 +172,9 @@ describe("Clase (E-H12/H13)", () => {
       expect(screen.getByRole("button", { name: "Agregar una clienta" })).toBeOnTheScreen();
 
       await fireEvent.press(screen.getByRole("button", { name: "Cancelar esta clase" }));
-      expect(await screen.findByTestId("cancel-session-params")).toHaveTextContent(
-        JSON.stringify({ sessionId: "session-1" }),
-      );
+      // ST-ADMIN-HOME: Cancelar clase loads the class from its id (E-D14).
+      expect(await screen.findByText("Se cancelan las 6 reservas")).toBeOnTheScreen();
+      expect(screen.getByText("Emma Vargas · Centro")).toBeOnTheScreen();
     },
   );
 

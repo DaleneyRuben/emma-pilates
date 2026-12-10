@@ -50,8 +50,8 @@ const routes = (sessions: () => unknown[], extra: Parameters<typeof routeFetcher
 
 // Audit E1 (decision 7, H02T): on a tablet the chosen class's cancellation
 // stands beside the list. Audit SC-14 (E-D14T): the list keeps the «Próxima»
-// hero, the other classes are rows (the chosen one filled), and the panel
-// ends with «Volver».
+// hero, the other classes are rows (the chosen one filled); another tap
+// moves the panel to that class.
 describe("Cancelar una clase on a tablet", () => {
   afterEach(async () => {
     await cleanup();
@@ -59,7 +59,7 @@ describe("Cancelar una clase on a tablet", () => {
     jest.restoreAllMocks();
   });
 
-  it("keeps the next class's hero beside the panel and ends the panel with Volver", async () => {
+  it("keeps the next class's hero beside the panel and moves the panel on a tap", async () => {
     jest
       .spyOn(Dimensions, "get")
       .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
@@ -90,13 +90,11 @@ describe("Cancelar una clase on a tablet", () => {
     });
     expect(list().getByTestId("next-class-hero")).toBeOnTheScreen();
 
-    // «Volver» closes the panel instead of reopening it on the first class.
-    await fireEvent.press(detail().getByRole("button", { name: "Volver" }));
-    await waitFor(() => expect(screen.queryByTestId("list-detail-detail")).toBeNull());
-    expect(screen.getByTestId("cancel-class-card-session-2")).not.toHaveStyle({
-      backgroundColor: "#93615D",
-    });
-    expect(screen.getByTestId("cancel-class-card-session-1")).not.toBeSelected();
+    // Redesign round 2 (E-D14T): no «Volver» in the panel, and the Trainer
+    // without the Branch, which the filters already name.
+    expect(detail().queryByRole("button", { name: "Volver" })).toBeNull();
+    expect(detail().getByText("Emma Vargas")).toBeOnTheScreen();
+    expect(detail().queryByText("Emma Vargas · Centro")).toBeNull();
 
     // The hero opens its own class in the panel and is marked as the one open.
     await fireEvent.press(screen.getByTestId("cancel-class-card-session-1"));

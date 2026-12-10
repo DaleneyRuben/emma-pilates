@@ -171,6 +171,10 @@ describe("Administrator Session cancellation", () => {
     await waitFor(() => {
       expect(screen.getByText("Hoy no hay Mat Pilates")).toBeOnTheScreen();
     });
+    // E-D13c: no «Prueba otro día…» under it.
+    expect(
+      screen.queryByText("Prueba otro día o mira todas las clases de este día."),
+    ).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Ver todas las clases" }));
     await waitFor(() => {
       expect(screen.getByRole("button", { name: /^Reformer Pilates \d/ })).toBeOnTheScreen();
@@ -182,7 +186,10 @@ describe("Administrator Session cancellation", () => {
     });
     // v2 S14: what happens as rows, and a warning row instead of the amber block.
     expect(screen.getByText("Se cancelan las 6 reservas")).toBeOnTheScreen();
-    expect(screen.getByText("Esto no se puede deshacer.")).toBeOnTheScreen();
+    // Redesign round 2 (E-D14): the short consequences and the notice.
+    expect(screen.getByText("Cada clienta recupera su clase")).toBeOnTheScreen();
+    expect(screen.getByText("Avisamos a cada clienta")).toBeOnTheScreen();
+    expect(screen.getByText("No se puede deshacer.")).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Sí, cancelar clase" }));
     await waitFor(() => {
@@ -208,13 +215,13 @@ describe("Administrator Session cancellation", () => {
       height: 56,
       width: 56,
     });
-    expect(
-      screen.getByText("Avisamos a las 6 clientas y cada una recuperó su clase."),
-    ).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Volver a las clases" }));
+    expect(screen.getByText("Avisamos a las 6 clientas.")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Listo" }));
     await waitFor(() => {
       expect(screen.getByText("Hoy no hay clases para cancelar")).toBeOnTheScreen();
     });
+    // Redesign round 2 (E-D13): the empty day is its title and its one link.
+    expect(screen.queryByText("Elige otro día o una fecha más adelante.")).toBeNull();
   });
 
   it("searches every Branch at once and names the Branch on each Session", async () => {

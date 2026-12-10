@@ -55,7 +55,7 @@ describe("reviewing and refusing a freeze", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Aprobar" }));
     await waitFor(() => expect(decisions).toEqual([{ decision: "approved" }]));
-    expect(await screen.findByText("Listo. La clienta ya fue avisada.")).toBeOnTheScreen();
+    expect(await screen.findByText("La clienta ya fue avisada.")).toBeOnTheScreen();
   });
 
   // Audit SC-02 (E-D09): a 600 hero with the white disc, the name in Lora 24
@@ -86,8 +86,12 @@ describe("reviewing and refusing a freeze", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Rechazar con un motivo" }));
     expect(await screen.findByText("Rechazar congelamiento")).toBeOnTheScreen();
-    expect(screen.getByText("Lucía recibirá este motivo en su app.")).toBeOnTheScreen();
-    expect(screen.getByText("Esto no se puede deshacer")).toBeOnTheScreen();
+    // Redesign round 2 (E-D11): no subtitle, no example, no «Volver»; OQ-24 (a)
+    // drops «No se puede deshacer.», since refusing is itself the confirmation.
+    expect(screen.queryByText("Lucía recibirá este motivo en su app.")).toBeNull();
+    expect(screen.queryByText(/no se puede deshacer/i)).toBeNull();
+    expect(screen.queryByText(/^Ej\.:/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Volver" })).toBeNull();
     expect(screen.getByText("Lucía podrá pedir otro congelamiento.")).toBeOnTheScreen();
     // Rosa Emma (E-D11): a white card with the soft shadow.
     expect(screen.getByTestId("refuse-freeze-notice")).toHaveStyle({
@@ -96,6 +100,8 @@ describe("reviewing and refusing a freeze", () => {
     });
     const send = screen.getByRole("button", { name: "Rechazar y avisar a Lucía" });
     expect(send).toBeDisabled();
+    // E-D11a: the disabled button says the missing step as its label.
+    expect(within(send).getByText("Elige un motivo")).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("radio", { name: "Faltan días de aviso" }));
     await fireEvent.changeText(
@@ -117,7 +123,7 @@ describe("reviewing and refusing a freeze", () => {
         },
       ]),
     );
-    expect(await screen.findByText("Listo. La clienta ya fue avisada.")).toBeOnTheScreen();
+    expect(await screen.findByText("La clienta ya fue avisada.")).toBeOnTheScreen();
   });
 
   it("asks for her message when the reason is «Otro motivo»", async () => {
@@ -126,7 +132,8 @@ describe("reviewing and refusing a freeze", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Rechazar con un motivo" }));
     await fireEvent.press(await screen.findByRole("radio", { name: "Otro motivo" }));
     expect(screen.getByRole("button", { name: "Rechazar y avisar a Lucía" })).toBeDisabled();
-    expect(screen.getByText("Escribe el motivo para Lucía.")).toBeOnTheScreen();
+    // E-D11b: the missing message is the button's label.
+    expect(screen.getByText("Escribe el motivo")).toBeOnTheScreen();
 
     // With «Otro motivo» her message is the reason, so it is no longer optional.
     await fireEvent.changeText(
@@ -139,12 +146,12 @@ describe("reviewing and refusing a freeze", () => {
     );
   });
 
-  it("goes back to the review with «Volver» without deciding", async () => {
+  it("goes back to the review with the header's back without deciding", async () => {
     const { decisions, screen } = await openReview();
 
     await fireEvent.press(screen.getByRole("button", { name: "Rechazar con un motivo" }));
-    // The back arrow is labelled «Volver» too and does the same.
-    await fireEvent.press(await screen.findByTestId("refuse-freeze-back"));
+    await screen.findByText("Rechazar congelamiento");
+    await fireEvent.press(screen.getByTestId("back-bar"));
 
     expect(await screen.findByRole("button", { name: "Aprobar" })).toBeOnTheScreen();
     expect(screen.getByTestId("freeze-review-card")).toBeOnTheScreen();

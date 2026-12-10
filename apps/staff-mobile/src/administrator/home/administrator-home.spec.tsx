@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
-import { StyleSheet } from "react-native";
+import { Dimensions, StyleSheet } from "react-native";
 
 import App from "../../../App";
 import { requestedFreeze } from "../freeze-fixtures";
@@ -11,8 +11,11 @@ import {
   withFaults,
 } from "../../equipment-faults/equipment-faults-test-support";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../../test-support";
+import { dayOff } from "../../test-support/usability-fixtures";
 import {
   allRows,
+  attendanceReviews,
+  attendanceReviewsPath,
   homeRoutes,
   staffPay,
   staffPayPath,
@@ -67,7 +70,47 @@ const busyRoutes = homeRoutes({
       close: { id: "close-1" },
     }),
   [staffPayPath]: () => jsonResponse(staffPay(allRows)),
+  [attendanceReviewsPath]: () => jsonResponse(attendanceReviews(2)),
+  "/api/v1/administrator/days-off": () =>
+    jsonResponse({
+      items: [
+        dayOff({ dayOffId: "day-off-done", state: "approved", decidedAt: "2026-12-01T12:00:00Z" }),
+        dayOff(),
+      ],
+    }),
 });
+
+const counted = (branchId: string, expected: number, countedCentavos: number) => ({
+  branchId,
+  businessDate: today,
+  expectedCentavos: expected,
+  cashPaymentCount: 2,
+  close: {
+    id: `close-${branchId}`,
+    branchId,
+    businessDate: today,
+    expectedCentavos: expected,
+    cashPaymentCount: 2,
+    countedCentavos,
+    differenceCentavos: countedCentavos - expected,
+    note: null,
+    closedAt: new Date().toISOString(),
+    closedByName: "Lorena Choque",
+  },
+});
+
+const closedRoutes = (centro: number, equipetrol: number) =>
+  homeRoutes({
+    "/api/v1/branches": () =>
+      jsonResponse([
+        { id: "branch-centro", name: "Centro", address: "Calle Ayacucho 245" },
+        { id: "branch-equipetrol", name: "Equipetrol", address: "Av. San Martín" },
+      ]),
+    "/api/v1/cash-closes/today?branchId=branch-centro": () =>
+      jsonResponse(counted("branch-centro", 60_000, centro)),
+    "/api/v1/cash-closes/today?branchId=branch-equipetrol": () =>
+      jsonResponse(counted("branch-equipetrol", 25_000, equipetrol)),
+  });
 
 async function openHome(routes: ReturnType<typeof homeRoutes>, faults = {}) {
   const fetcher = withFaults(routeFetcher(routes), faultsApi(faults));
@@ -93,13 +136,13 @@ describe("the Administrator's home", () => {
 
   it("shows the payments to confirm and a tile per pending kind (E-D01)", async () => {
     const screen = await openHome(busyRoutes, busyFaults);
-    // E47 (redesign E-D01): «Revisar» on the main card, and each tile's icon on a disc.
+    // Redesign round 2 (E-D01): «Confirmar ›» on the main card, and each tile's icon on a disc.
     expect(
       await within(await screen.findByTestId("administrator-home-to-confirm")).findByText(
-        "Revisar",
+        "Confirmar",
       ),
     ).toBeOnTheScreen();
-    expect(screen.getAllByTestId("home-tile-disc", { includeHiddenElements: true }).length).toBe(4);
+    expect(screen.getAllByTestId("home-tile-disc", { includeHiddenElements: true }).length).toBe(6);
     // Audit SC-12 (E-D01 cifra-del-dia): padding 12/14, gap 4, a 36 pt disc with an 18 pt icon.
     expect(screen.getAllByTestId("home-tile-disc", hidden)[0]).toHaveStyle({
       backgroundColor: "#F9E7DF",
@@ -114,26 +157,29 @@ describe("the Administrator's home", () => {
       paddingVertical: 16,
     });
 
-    const block = await screen.findByRole("button", {
-      name: "Por confirmar · 2 · Bs 1.199 en total",
-    });
+    const block = await screen.findByRole("button", { name: "Por confirmar · 2 · Bs 1.199" });
     expect(within(block).getByText("Bs 1.199")).toBeOnTheScreen();
-    // Audit SC-10 (E-D01): «en total» in compacto-600 after the Lora 34 total.
-    expect(within(block).getByText("en total")).toHaveStyle({
-      fontFamily: "WorkSans_600SemiBold",
-      fontSize: 14,
-    });
+    // Redesign round 2 (E-D01): the total stands alone, no «en total».
+    expect(within(block).queryByText("en total")).toBeNull();
+    expect(within(block).queryByText("Revisar")).toBeNull();
     expect(
       await screen.findByRole("button", { name: "Sueldos, Bs 5.720, 4 por pagar" }),
     ).toBeOnTheScreen();
     expect(
-      await screen.findByRole("button", { name: "Caja de hoy, Bs 860, Sin cerrar" }),
+      await screen.findByRole("button", { name: "Caja de hoy, Bs 860, Sin cerrar, Esperado" }),
     ).toBeOnTheScreen();
     expect(
       await screen.findByRole("button", { name: "Fallas de equipos, 2, Abiertas" }),
     ).toBeOnTheScreen();
     expect(
       await screen.findByRole("button", { name: "Congelamientos, 2, Por revisar" }),
+    ).toBeOnTheScreen();
+    // E-D01: the two new tiles carry their count only, no tag while something waits.
+    expect(
+      await screen.findByRole("button", { name: "Asistencia por revisar, 2" }),
+    ).toBeOnTheScreen();
+    expect(
+      await screen.findByRole("button", { name: "Días libres por aprobar, 1" }),
     ).toBeOnTheScreen();
     expect(await screen.findByRole("button", { name: "Facturas por subir, 1" })).toBeOnTheScreen();
     // Audit SC-09 (E-D01): every tile's figure in Lora 24, counts like amounts.
@@ -164,35 +210,97 @@ describe("the Administrator's home", () => {
     expect(
       await screen.findByRole("button", { name: "Congelamientos, 0, Al día" }),
     ).toBeOnTheScreen();
+    // E-D01a: the new tiles say «Al día» too.
+    expect(
+      await screen.findByRole("button", { name: "Asistencia por revisar, 0, Al día" }),
+    ).toBeOnTheScreen();
+    expect(
+      await screen.findByRole("button", { name: "Días libres por aprobar, 0, Al día" }),
+    ).toBeOnTheScreen();
     expect(
       await screen.findByRole("button", { name: "Facturas por subir, Al día" }),
     ).toBeOnTheScreen();
   });
 
-  it("reads a closed cash box as «Al día»", async () => {
-    const screen = await openHome(
-      homeRoutes({
-        "/api/v1/cash-closes/today": () =>
-          jsonResponse({
-            branchId: "branch-centro",
-            businessDate: today,
-            expectedCentavos: 86_000,
-            cashPaymentCount: 3,
-            close: { id: "close-1" },
-          }),
-      }),
-    );
+  // Decision 5.10 (E-D01a, E-D01f, E-D01fT): once every Branch closed, the
+  // tile shows what was counted, and a difference instead of «Cuadra ✓».
+  it("reads every closed cash box as counted, «Cuadra ✓» (E-D01a)", async () => {
+    const screen = await openHome(closedRoutes(60_000, 25_000));
 
     expect(
-      await screen.findByRole("button", { name: "Caja de hoy, Bs 860, Al día" }),
+      await screen.findByRole("button", {
+        name: "Caja de hoy, Bs 850, Cuadra ✓, Contado · 2 sucursales",
+      }),
     ).toBeOnTheScreen();
+  });
+
+  it("names the shortfall on the tag of a closed box with a difference (E-D01f)", async () => {
+    const screen = await openHome(closedRoutes(58_000, 25_000));
+
+    expect(
+      await screen.findByRole("button", { name: "Caja de hoy, Bs 830, Faltan Bs 20" }),
+    ).toBeOnTheScreen();
+  });
+
+  it("names the surplus too", async () => {
+    const screen = await openHome(closedRoutes(60_000, 25_500));
+
+    expect(
+      await screen.findByRole("button", { name: "Caja de hoy, Bs 855, Sobran Bs 5" }),
+    ).toBeOnTheScreen();
+  });
+
+  it("says how many branches differ on a tablet (E-D01fT)", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
+    const screen = await openHome(closedRoutes(58_000, 25_000));
+
+    expect(
+      await screen.findByRole("button", {
+        name: "Caja de hoy, Bs 830, Faltan Bs 20, 1 sucursal con diferencia",
+      }),
+    ).toBeOnTheScreen();
+    jest.restoreAllMocks();
+  });
+
+  // E-D01T: on a tablet the payments and Facturas lead the left column, the
+  // six tiles fill the right one.
+  it("lays the tablet out in two columns (E-D01T)", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
+    const screen = await openHome(busyRoutes, busyFaults);
+
+    const lead = within(await screen.findByTestId("administrator-home-lead"));
+    expect(lead.getByTestId("administrator-home-to-confirm")).toBeOnTheScreen();
+    expect(lead.getByTestId("pending-payments-invoices")).toBeOnTheScreen();
+    const tiles = within(screen.getByTestId("administrator-home-tiles"));
+    expect(tiles.getAllByTestId("home-tile-disc", hidden)).toHaveLength(6);
+    jest.restoreAllMocks();
+  });
+
+  it("opens Asistencia por revisar and the pending days off from their tiles", async () => {
+    const screen = await openHome(busyRoutes, busyFaults);
+
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Asistencia por revisar, 2" }),
+    );
+    expect(await screen.findByRole("header", { name: "Asistencia por revisar" })).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByTestId("back-bar"));
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Días libres por aprobar, 1" }),
+    );
+    expect(await screen.findByRole("header", { name: "Días libres" })).toBeOnTheScreen();
+    expect(await screen.findByText(/Pide días libres del/)).toBeOnTheScreen();
   });
 
   it("opens the payments to confirm from the block", async () => {
     const screen = await openHome(busyRoutes, busyFaults);
 
     await fireEvent.press(
-      await screen.findByRole("button", { name: "Por confirmar · 2 · Bs 1.199 en total" }),
+      await screen.findByRole("button", { name: "Por confirmar · 2 · Bs 1.199" }),
     );
 
     expect(await screen.findByTestId("pending-payment-payment-1")).toBeOnTheScreen();
@@ -213,7 +321,7 @@ describe("the Administrator's home", () => {
     const screen = await openHome(busyRoutes, busyFaults);
 
     await fireEvent.press(
-      await screen.findByRole("button", { name: "Caja de hoy, Bs 860, Sin cerrar" }),
+      await screen.findByRole("button", { name: "Caja de hoy, Bs 860, Sin cerrar, Esperado" }),
     );
     expect(await screen.findByTestId("cash-close-branch-branch-centro")).toBeOnTheScreen();
 
