@@ -25,8 +25,6 @@ describe("linesByDay", () => {
             classType: "Mat Pilates",
             branch: "Achumani",
             extra: null,
-            tag: null,
-            amountShown: true,
             amountCentavos: 2_500,
           },
           {
@@ -34,8 +32,6 @@ describe("linesByDay", () => {
             classType: "Reformer",
             branch: "Norte",
             extra: null,
-            tag: null,
-            amountShown: true,
             amountCentavos: 2_500,
           },
         ],
@@ -49,8 +45,6 @@ describe("linesByDay", () => {
             classType: "Reformer",
             branch: "Norte",
             extra: "6 clientas, 2 extra",
-            tag: null,
-            amountShown: true,
             amountCentavos: 8_100,
           },
         ],
@@ -117,21 +111,12 @@ describe("linesByDay", () => {
   });
 });
 
-// E-M12a: the attendance lines by day, each with its tag or its share.
+// E-M12a (owner, round 4): only classes with their attendance saved, each
+// with its amount; a nobody-attended class says its share.
 describe("linesByDay with the attendance lines", () => {
-  it("tags a class waiting or in review and shows no amount for it", () => {
+  it("says the share of a class nobody attended", () => {
     const { days } = linesByDay([
-      line(
-        "attendance_pending",
-        "lun 23 nov · 08:00 · Achumani · Mat Pilates · Falta tomar asistencia",
-        0,
-      ),
       line("nobody_attended", "lun 23 nov · 18:00 · Achumani · Mat Pilates · 50 % de Bs 65", 3_250),
-      line(
-        "attendance_in_review",
-        "mar 24 nov · 09:00 · Achumani · Reformer Pilates · En revisión",
-        0,
-      ),
     ]);
 
     expect(days).toEqual([
@@ -140,37 +125,11 @@ describe("linesByDay with the attendance lines", () => {
         centavos: 3_250,
         lines: [
           {
-            time: "08:00",
-            classType: "Mat Pilates",
-            branch: "Achumani",
-            extra: null,
-            tag: "pending",
-            amountShown: false,
-            amountCentavos: 0,
-          },
-          {
             time: "18:00",
             classType: "Mat Pilates",
             branch: "Achumani",
             extra: "nadie asistió · 50 %",
-            tag: null,
-            amountShown: true,
             amountCentavos: 3_250,
-          },
-        ],
-      },
-      {
-        title: "martes 24 nov",
-        centavos: 0,
-        lines: [
-          {
-            time: "09:00",
-            classType: "Reformer Pilates",
-            branch: "Achumani",
-            extra: null,
-            tag: "review",
-            amountShown: false,
-            amountCentavos: 0,
           },
         ],
       },

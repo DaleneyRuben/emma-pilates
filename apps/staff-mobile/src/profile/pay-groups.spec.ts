@@ -77,8 +77,6 @@ describe("payGroups fills", () => {
   it("draws each concept in its board tone", () => {
     const groups = payGroups([
       line("class", "a", 100),
-      line("attendance_pending", "p", 0),
-      line("attendance_in_review", "r", 0),
       line("nobody_attended", "n", 100),
       line("minimum_not_met", "b", 100),
       line("commission", "c", 100),
@@ -90,8 +88,6 @@ describe("payGroups fills", () => {
 
     expect(Object.fromEntries(groups.map(({ key, fill }) => [key, fill]))).toEqual({
       class: colors.medio,
-      attendance_pending: "#A04640",
-      attendance_in_review: rosa[400],
       nobody_attended: rosa[200],
       minimum_not_met: rosa[300],
       commission: colors.primary,
@@ -141,10 +137,11 @@ describe("groupSummary", () => {
 
 const place = (day: string, time: string) => `${day} · ${time} · Achumani · Mat Pilates`;
 
-// E-M12 (decision 1.4): the Trainer's new lines; a class cancelled for too
-// few bookings at Bs 0 is gone (owner, resolved list), an old month's stays.
+// Owner, round 4 (E-M12): her pay lists only what is paid. A class waiting
+// for attendance or in review is left out (an older API still sends it), and
+// so is a class cancelled for too few bookings at Bs 0 (owner, resolved list).
 describe("payGroups with the attendance lines", () => {
-  it("draws each new kind in its row, and drops Bs 0 cancellations", () => {
+  it("leaves out the classes without attendance and Bs 0 cancellations", () => {
     const groups = payGroups([
       line("class", `${place("lun 23 nov", "08:00")} · 4 clientas`, 6_500),
       line("attendance_pending", `${place("lun 23 nov", "09:00")} · Falta tomar asistencia`, 0),
@@ -155,42 +152,26 @@ describe("payGroups with the attendance lines", () => {
     ]);
 
     expect(
-      groups.map(({ key, label, note, centavos, amountShown }) => ({
-        key,
-        label,
-        note,
-        centavos,
-        amountShown,
-      })),
+      groups.map(({ key, label, note, centavos }) => ({ key, label, note, centavos })),
     ).toEqual([
-      {
-        key: "class",
-        label: "Clases dictadas",
-        note: "1 × Bs 65",
-        centavos: 6_500,
-        amountShown: true,
-      },
-      {
-        key: "attendance_pending",
-        label: "Falta tomar asistencia",
-        note: "2 clases",
-        centavos: 0,
-        amountShown: true,
-      },
-      {
-        key: "attendance_in_review",
-        label: "En revisión",
-        note: "1 clase",
-        centavos: 0,
-        amountShown: false,
-      },
+      { key: "class", label: "Clases dictadas", note: "1 × Bs 65", centavos: 6_500 },
       {
         key: "nobody_attended",
         label: "Nadie asistió",
         note: "1 clase × 50 % de Bs 65",
         centavos: 3_250,
-        amountShown: true,
       },
+    ]);
+  });
+
+  it("leaves a Nutritionist's unmarked Evaluations out", () => {
+    const groups = payGroups([
+      line("evaluation", "mar 3 nov · Carla Rivas", 5_000),
+      line("attendance_pending", "mié 25 nov · Flor · Sin marcar", 0),
+    ]);
+
+    expect(groups.map(({ key, note }) => ({ key, note }))).toEqual([
+      { key: "evaluation", note: "1 × Bs 50" },
     ]);
   });
 });
