@@ -337,7 +337,13 @@ export class PrismaBookingCommands {
     principal: AuthenticatedPrincipal,
   ): Promise<void> {
     await this.prisma.$transaction((transaction) =>
-      executeRecordAttendance(transaction, command, principal, this.now),
+      executeRecordAttendance(
+        transaction,
+        command,
+        principal,
+        this.now,
+        this.recordNotification,
+      ),
     );
   }
 

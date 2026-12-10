@@ -54,6 +54,7 @@ const catalog: Record<string, PushPresentation> = {
   // Staff usability 1.1 (owner, 2026-12-05): the Trainer's «Falta tomar
   // asistencia» names only the class and its time.
   attendance_reminder: { sound: true, lockScreen: 'entry' },
+  attendance_review: { sound: false, lockScreen: 'entry' },
   freeze_approved: { sound: true, lockScreen: 'entry' },
   freeze_refused: {
     sound: true,
