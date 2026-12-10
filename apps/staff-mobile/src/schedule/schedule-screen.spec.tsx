@@ -4,7 +4,15 @@ import { clearMobileQueryCache } from "@pilates/mobile-core";
 import { Dimensions } from "react-native";
 
 import App from "../../App";
-import { assistant, assistantRoutes, from, session, until } from "../assistant/assistant-fixtures";
+import {
+  assistant,
+  assistantRoutes,
+  from,
+  session,
+  sessionDetail,
+  until,
+} from "../assistant/assistant-fixtures";
+import { roster, rosterPath } from "./class-roster-fixtures";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
 
 jest.setTimeout(20_000);
@@ -18,6 +26,8 @@ function routes(profile: unknown) {
     "/api/v1/staff-members/current": () => jsonResponse(profile),
     "/api/v1/administrator/contact-alerts": () => jsonResponse({ items: [], totalItems: 0 }),
     [daySessions]: () => jsonResponse([session]),
+    "/api/v1/sessions/session-1": () => jsonResponse(sessionDetail),
+    [rosterPath]: () => jsonResponse(roster),
   };
 }
 
@@ -54,7 +64,8 @@ describe("Horario (v2 HOR boards)", () => {
       hero.getByTestId("schedule-session-session-1-figure", { includeHiddenElements: true }),
     ).toBeOnTheScreen();
     expect(screen.queryByText("6 lugares libres")).toBeNull();
-    expect(screen.queryByRole("button", { name: /Reformer Pilates/ })).not.toBeOnTheScreen();
+    // E-H01: no «Clases · Evaluaciones» for the Assistant.
+    expect(screen.queryByRole("button", { name: "Evaluaciones" })).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Reservar para una clienta" }));
     await waitFor(() => expect(screen.getByLabelText("Buscar clienta")).toBeOnTheScreen());
@@ -69,12 +80,11 @@ describe("Horario (v2 HOR boards)", () => {
     await waitFor(() => expect(screen.getByText("Coordinador · Centro")).toBeOnTheScreen());
   });
 
-  it("gives the Coordinator «Cancelar una clase» and says the day is read-only", async () => {
+  it("gives the Coordinator «Cancelar una clase» with no read-only note", async () => {
     const screen = await openSchedule("coordinator", coordinator);
 
-    expect(
-      screen.getByText("Solo lectura. Para reservar, abre la ficha de una clienta."),
-    ).toBeOnTheScreen();
+    // Decision 3.6 (E-H03): the «Solo lectura» card is gone.
+    expect(screen.queryByText(/Solo lectura/)).toBeNull();
     expect(screen.getByText("6/12 reservas")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Reservar para una clienta" })).toBeNull();
     expect(screen.queryByTestId("icon-row-disc")).toBeNull();
@@ -99,13 +109,14 @@ describe("Horario (v2 HOR boards)", () => {
     await fireEvent.press(screen.getByTestId("tab-schedule"));
 
     await waitFor(() => expect(screen.getByText("Este día no hay clases")).toBeOnTheScreen());
-    expect(screen.getByText("Elige otro día de la semana.")).toBeOnTheScreen();
+    // E-H05: the empty day is its sentence and drawing, no loose note.
+    expect(screen.queryByText("Elige otro día de la semana.")).toBeNull();
     // Board E-H05: the side drawing in its 148 pt disc.
     expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({ height: 148 });
   });
 
-  // Audit SF-02 (E-H05a): over the read-only note the drawing's disc is 104 pt.
-  it("draws the read-only empty day's drawing in a 104 pt disc", async () => {
+  // Audit SF-02 (E-H05a): under the selector and rows the drawing's disc is 104 pt.
+  it("draws the Coordinator's empty day's drawing in a 104 pt disc", async () => {
     const screen = await render(
       <App
         runtime={createStaffRuntime(
@@ -118,9 +129,7 @@ describe("Horario (v2 HOR boards)", () => {
     await fireEvent.press(screen.getByTestId("tab-schedule"));
 
     await waitFor(() => expect(screen.getByText("Este día no hay clases")).toBeOnTheScreen());
-    expect(
-      screen.getByText("Solo lectura. Para reservar, abre la ficha de una clienta."),
-    ).toBeOnTheScreen();
+    expect(screen.queryByText(/Solo lectura/)).toBeNull();
     expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({
       height: 104,
       width: 104,
@@ -301,26 +310,46 @@ describe("Horario (v2 HOR boards)", () => {
     expect(single.getByTestId("schedule-week")).not.toHaveStyle({ backgroundColor: "#FFFBFB" });
   });
 
-  // Audit E1 (decision 7, H01T): on a tablet the chosen class stands beside the
-  // day: how full it is, who gives it, where and when; every class is a row.
-  it("shows the first class beside the day on a tablet", async () => {
+  // E-H12T (decision 7): on a tablet the chosen class stands beside the day as
+  // its list of who comes, not the trainer, branch and time rows.
+  it("shows the first class's roster beside the day on a tablet", async () => {
     jest
       .spyOn(Dimensions, "get")
       .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
     const screen = await openSchedule("assistant", assistant);
 
     const detail = within(screen.getByTestId("list-detail-detail"));
-    expect(detail.getByTestId("capacity-summary")).toBeOnTheScreen();
-    // Audit SF-08 (E-H01T): the card carries the class's white drawing, 96 pt.
-    expect(
-      detail.getByTestId("capacity-summary-figure", { includeHiddenElements: true }),
-    ).toHaveStyle({ position: "absolute", width: 96 });
-    expect(detail.getByText(session.trainerName)).toBeOnTheScreen();
-    expect(detail.getByText("Sucursal Centro")).toBeOnTheScreen();
+    await waitFor(() => expect(detail.getByText("Mariana Peña")).toBeOnTheScreen());
+    const hero = within(detail.getByTestId("class-roster-hero"));
+    expect(hero.getByText(/^Hoy · \d{2}:\d{2}$/)).toBeOnTheScreen();
+    expect(hero.getByText("Reformer Pilates")).toBeOnTheScreen();
+    expect(detail.queryByText("Sucursal Centro")).toBeNull();
+    expect(detail.getByRole("button", { name: "Mariana Peña: Llegó" })).toBeOnTheScreen();
     expect(screen.queryByTestId("next-class-hero")).toBeNull();
     expect(screen.getByTestId("schedule-session-session-1")).toHaveStyle({
       backgroundColor: "#93615D",
     });
     jest.restoreAllMocks();
+  });
+
+  // E-H02/H03/H14: «Clases · Evaluaciones» for the Administrator and the Coordinator.
+  it("switches the Coordinator to the day's evaluations", async () => {
+    const screen = await openSchedule("coordinator", coordinator);
+
+    expect(screen.getByRole("button", { name: "Clases" })).toBeSelected();
+    await fireEvent.press(screen.getByRole("button", { name: "Evaluaciones" }));
+
+    expect(await screen.findByTestId("stub-evaluations-day-list")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Evaluaciones" })).toBeSelected();
+    expect(screen.queryByTestId("schedule-session-session-1")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Cancelar una clase" })).toBeNull();
+  });
+
+  it("opens a class row on a phone", async () => {
+    const screen = await openSchedule("coordinator", coordinator);
+
+    await fireEvent.press(screen.getByTestId("schedule-session-session-1"));
+
+    expect(await screen.findByTestId("class-roster")).toBeOnTheScreen();
   });
 });
