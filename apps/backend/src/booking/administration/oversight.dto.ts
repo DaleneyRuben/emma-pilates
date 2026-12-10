@@ -84,6 +84,31 @@ export class AdminEvaluationDto {
       '«Pagada» or «Incluida» (staff usability 2.1). A paid one is only released («Liberar horario»), never cancelled.',
   })
   coverage?: 'paid' | 'included';
+  @ApiPropertyOptional({
+    format: 'uuid',
+    description: 'The Client, to open her file from the detail (BG-9)',
+  })
+  clientId?: string;
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description: 'The Client phone for «Escribirle por WhatsApp» (BG-9)',
+  })
+  clientPhone?: string | null;
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description:
+      'The Plan the Client has today (BG-9, owner decision 2.1); null without one',
+  })
+  planName?: string | null;
+  @ApiPropertyOptional({
+    type: String,
+    format: 'date',
+    nullable: true,
+    description: 'That Plan’s last day (Bolivia date); null without one',
+  })
+  planEndsOn?: string | null;
 }
 
 export class AdminEvaluationPageDto {

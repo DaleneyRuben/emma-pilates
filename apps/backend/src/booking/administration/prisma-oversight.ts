@@ -1,5 +1,4 @@
 import {
-  EvaluationState,
   FounderMembershipStatus,
   PaymentMethod,
   PaymentState,
@@ -13,8 +12,11 @@ import {
   clientNameAndPhoto,
   clientNameSelect,
 } from '../client/client-photo-of';
-import { readEvaluationKinds } from '../evaluations/evaluation-kinds';
 import { containsPattern } from '../search-pattern';
+import {
+  listAdminEvaluations,
+  type AdminEvaluationQuery,
+} from './prisma-admin-evaluations';
 import {
   requireAdministrator,
   requireOperations,
@@ -39,88 +41,16 @@ const methodNames: Record<
 // half of AW16 (expenses join from Back Office in BKO-002). The Evaluation
 // agenda and the Referrals carry no amount, so the Coordinator reads them
 // too (ADR-0108).
-// Staff usability 2.1: «Pagada» or «Incluida», never the payment state.
-const coverageOf = (paymentId: string | null): 'paid' | 'included' =>
-  paymentId === null ? 'included' : 'paid';
-
 export const createPrismaOversight = (
   prisma: PrismaClient,
   dependencies: { now: () => Date },
 ) => ({
   listEvaluations: async (
-    query: Paging & {
-      from?: Date;
-      until?: Date;
-      clientId?: string;
-      nutritionistStaffMemberId?: string;
-      branchId?: string;
-    },
+    query: AdminEvaluationQuery,
     principal: AuthenticatedPrincipal,
   ) => {
     requireOperations(principal);
-    // WEB-040: a Client's file reads all her Evaluations, newest first.
-    const forClient = query.clientId !== undefined;
-    const where: Prisma.EvaluationWhereInput = {
-      state: EvaluationState.BOOKED,
-      // A released slot is no appointment (walkthrough finding 67); her
-      // file still lists the Evaluation she paid for.
-      ...(forClient ? { clientId: query.clientId } : { slotReleasedAt: null }),
-      slot: {
-        startsAt: { gte: query.from, lt: query.until },
-        ...(query.branchId === undefined ? {} : { branchId: query.branchId }),
-        ...(query.nutritionistStaffMemberId === undefined
-          ? {}
-          : { nutritionistStaffMemberId: query.nutritionistStaffMemberId }),
-      },
-    };
-    const [rows, totalItems] = await Promise.all([
-      prisma.evaluation.findMany({
-        where,
-        orderBy: [
-          { slot: { startsAt: forClient ? 'desc' : 'asc' } },
-          { id: 'asc' },
-        ],
-        skip: offset(query),
-        take: query.pageSize,
-        select: {
-          id: true,
-          clientId: true,
-          paymentId: true,
-          client: clientNameSelect,
-          slot: {
-            select: {
-              startsAt: true,
-              endsAt: true,
-              branchId: true,
-              branch: { select: { name: true } },
-              nutritionist: { select: { id: true, name: true } },
-            },
-          },
-        },
-      }),
-      prisma.evaluation.count({ where }),
-    ]);
-    const kindOf = await readEvaluationKinds(
-      prisma,
-      rows.map((row) => row.clientId),
-    );
-    return {
-      items: rows.map((row) => ({
-        evaluationId: row.id,
-        ...clientNameAndPhoto(row.client),
-        nutritionistStaffMemberId: row.slot.nutritionist.id,
-        nutritionistName: row.slot.nutritionist.name,
-        branchId: row.slot.branchId,
-        branchName: row.slot.branch.name,
-        startsAt: row.slot.startsAt,
-        endsAt: row.slot.endsAt,
-        kind: kindOf(row.clientId, row.slot.startsAt),
-        coverage: coverageOf(row.paymentId),
-      })),
-      page: query.page,
-      pageSize: query.pageSize,
-      totalItems,
-    };
+    return listAdminEvaluations(prisma, query, dependencies.now());
   },
 
   listReferrals: async (
