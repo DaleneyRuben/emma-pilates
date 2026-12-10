@@ -15,7 +15,8 @@ function waitingCount(statement: PayStatementDto, role: "trainer" | "nutritionis
  * Owner, round 4 (E-M01, E-M01f, E-M12): Mis pagos lists only what is paid;
  * what waits is one line, only while something waits, that opens her agenda.
  * «3 clases sin asistencia · no se pagan todavía» for the Trainer, «2
- * evaluaciones sin marcar · no se pagan todavía» for the Nutritionist.
+ * evaluaciones sin marcar · no se pagan todavía» for the Nutritionist; one
+ * reads «1 clase sin asistencia · no se paga todavía» (tester OBS5).
  */
 export function unpaidWork(statement: PayStatementDto, role: string | undefined): string | null {
   if (statement.state === "approved") return null;
@@ -26,7 +27,7 @@ export function unpaidWork(statement: PayStatementDto, role: string | undefined)
     role === "trainer"
       ? `${plural(count, "clase", "clases")} sin asistencia`
       : `${plural(count, "evaluación", "evaluaciones")} sin marcar`;
-  return `${what} · no se pagan todavía`;
+  return `${what} · ${count === 1 ? "no se paga" : "no se pagan"} todavía`;
 }
 
 /** Mis pagos shows the line of its newest statement that has one. */
