@@ -91,6 +91,20 @@ describe("the Coordinator's Staff app", () => {
     expect(screen.getByTestId("tab-schedule")).toBeOnTheScreen();
   });
 
+  // E-K06a: she lands on Inicio, its tiles and «Facturas por subir», no money.
+  it("lands on Inicio with Para contactar, her tiles and Facturas por subir", async () => {
+    const screen = await render(
+      <App runtime={createStaffRuntime(routeFetcher(coordinatorRoutes()), "coordinator")} />,
+    );
+
+    expect(await screen.findByText("Nadie para contactar")).toBeOnTheScreen();
+    for (const label of ["Congelamientos", "Días libres", "Fallas de equipos", "Clases de hoy"]) {
+      expect(screen.getByText(label)).toBeOnTheScreen();
+    }
+    expect(screen.getByTestId("coordinator-home-invoices")).toBeOnTheScreen();
+    expect(screen.queryByText(/Bs/)).toBeNull();
+  });
+
   // E-C14: «Reservar clase» and «Registrar pago» are rows above Reservas.
   it("books for a Client and sells her a Plan from rows on her file", async () => {
     const { screen } = await openAsCoordinator();

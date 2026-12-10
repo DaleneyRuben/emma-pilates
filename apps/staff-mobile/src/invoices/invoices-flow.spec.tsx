@@ -350,24 +350,22 @@ describe("Invoices in the Staff app (FIX-044)", () => {
     expect(screen.queryByText(/Pagos confirmados/)).toBeNull();
   });
 
-  it("keeps Facturas por subir on Clientas when none is waiting, to reach Subidas", async () => {
+  it("keeps Facturas por subir on the Coordinator's Inicio when none is waiting, to reach Subidas", async () => {
     const screen = await render(
       <App
         runtime={createStaffRuntime(
           routeFetcher({
-            "/api/v1/staff-members/current": () => jsonResponse(staffMember("assistant")),
+            "/api/v1/staff-members/current": () => jsonResponse(staffMember("coordinator")),
             "/api/v1/notifications/unread-count": () => jsonResponse({ unread: 0 }),
             "/api/v1/staff/invoices": () => jsonResponse({ items: [] }),
           }),
-          "assistant",
+          "coordinator",
         )}
       />,
     );
-    // E-C04: the Coordinator's row moved to her Inicio; the Assistant keeps it on Clientas.
-    await fireEvent.press(await screen.findByTestId("tab-clients"));
-
-    expect(await screen.findByRole("button", { name: "Facturas por subir" })).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Facturas por subir" }));
+    // E-K06a: the Coordinator's «Facturas por subir» is on her Inicio (E-C04 dropped it from Clientas).
+    expect(await screen.findByTestId("coordinator-home-invoices")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("coordinator-home-invoices"));
     expect(await screen.findByText("No hay facturas por subir")).toBeOnTheScreen();
     // Boards E-D17a/E-D18: the side drawing in its 148 pt disc, not a receipt.
     expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
