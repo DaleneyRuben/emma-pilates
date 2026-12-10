@@ -79,6 +79,22 @@ describe('Session start checks', () => {
     );
   });
 
+  // Staff usability, side note: a Minimum of 1 reads in the singular.
+  it('names a minimum of one booking in the singular', () => {
+    expect(
+      minimumNotMetTrainerNotice({
+        accountId: 'trainer-account',
+        sessionId: 'session-1',
+        classTypeName: 'Reformer',
+        startsAt: at('2026-09-23T11:00:00.000Z'),
+        minimumBookings: 1,
+        occurredAt: at('2026-09-23T03:30:00.000Z'),
+      }).message,
+    ).toBe(
+      'Tu clase de Reformer del miércoles 23 de septiembre, 07:00 se canceló: no llegó al mínimo de 1 reserva.',
+    );
+  });
+
   it('gives the booked Client her class back and names the other Sessions with places that day', () => {
     expect(
       minimumNotMetClientNotice({
