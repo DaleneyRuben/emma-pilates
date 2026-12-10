@@ -10,13 +10,11 @@ import {
   Screen,
   SegmentedTabs,
   spacing,
-  surfaces,
-  Text,
   useListDetail,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet } from "react-native";
 
 import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
@@ -84,48 +82,34 @@ export function InvoicesScreen() {
       <QueryFailure label="No pudimos cargar las facturas." onRetry={() => void list.refetch()} />
     );
   } else if (items.length === 0) {
-    body =
-      filter === "pending" ? (
-        <EmptyState
-          icon="receipt"
-          illustration={illustrations.side}
-          message="Cuando una clienta pida factura y confirmes su pago, aparece aquí."
-          title="No hay facturas por subir"
-        />
-      ) : (
-        <EmptyState
-          icon="receipt"
-          illustration={illustrations.side}
-          message="Todavía no se subió ninguna."
-          title="Sin facturas"
-        />
-      );
-  } else {
+    // E-D17a / E-D18 (round 2): the title alone.
     body = (
-      <>
-        <RowCard>
-          {items.map((invoice) => (
-            <PersonRow
-              accessibilityLabel={`${invoice.clientName}, ${detailOf(invoice, filter)}`}
-              amount={formatMoney(invoice.amountDueCentavos)}
-              detail={detailOf(invoice, filter)}
-              key={invoice.paymentId}
-              name={invoice.clientName}
-              onPress={() =>
-                split
-                  ? panel.choose(invoice.paymentId)
-                  : navigation.navigate("Invoice", { paymentId: invoice.paymentId })
-              }
-              selected={split && invoice.paymentId === panel.chosenId}
-            />
-          ))}
-        </RowCard>
-        {filter === "pending" ? (
-          <View style={styles.noteCard}>
-            <Text variant="cuerpo">Pagos confirmados de clientas que pidieron factura.</Text>
-          </View>
-        ) : null}
-      </>
+      <EmptyState
+        icon="receipt"
+        illustration={illustrations.side}
+        title={filter === "pending" ? "No hay facturas por subir" : "Sin facturas"}
+      />
+    );
+  } else {
+    // E-D16 (round 2): the list with no intro line under it.
+    body = (
+      <RowCard>
+        {items.map((invoice) => (
+          <PersonRow
+            accessibilityLabel={`${invoice.clientName}, ${detailOf(invoice, filter)}`}
+            amount={formatMoney(invoice.amountDueCentavos)}
+            detail={detailOf(invoice, filter)}
+            key={invoice.paymentId}
+            name={invoice.clientName}
+            onPress={() =>
+              split
+                ? panel.choose(invoice.paymentId)
+                : navigation.navigate("Invoice", { paymentId: invoice.paymentId })
+            }
+            selected={split && invoice.paymentId === panel.chosenId}
+          />
+        ))}
+      </RowCard>
     );
   }
 
@@ -167,7 +151,5 @@ export function InvoicesScreen() {
 }
 
 const styles = StyleSheet.create({
-  // Rosa Emma: a quiet line sits in a white card, never on the 100 screen.
-  noteCard: { ...surfaces.card, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
   screen: { paddingHorizontal: spacing.lg },
 });

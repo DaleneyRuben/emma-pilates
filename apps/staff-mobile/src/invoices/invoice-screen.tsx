@@ -34,7 +34,6 @@ import { invoiceStyles as styles } from "./invoice-styles";
 import { InvoiceApiError, createInvoicesApi } from "./invoices-api";
 import { InvoiceDropCard, InvoiceFileCard } from "./invoice-cards";
 import { PickedInvoiceCard } from "./invoice-picked-card";
-import { PickedPdfViewer } from "./picked-pdf-viewer";
 import { usePickedPdfUpload } from "./use-picked-pdf-upload";
 import { InvoiceSourceSheet, type InvoiceSource } from "./invoice-source-sheet";
 import type { PickedImage } from "../uploads/image-upload";
@@ -86,6 +85,8 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
   const [notice, setNotice] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
   const [viewing, setViewing] = useState(false);
+  // E-D29: a new round of the picked card closes PdfInvoice's own viewer.
+  const [pdfRound, setPdfRound] = useState(0);
   // E-D29: a chosen PDF goes up at once so its pages show before it is sent.
   const pdfUpload = usePickedPdfUpload(fetcher);
 
@@ -184,9 +185,11 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
     if (photo.mediaType === "application/pdf") void pdfUpload.start(photo);
   };
 
-  // E-D30's «Cambiar» closes the big view first: iOS presents one modal at a time.
+  // E-D30's «Cambiar» and E-D29's «Cambiar archivo» close the big view
+  // first: iOS presents one modal at a time.
   const changeFromViewer = () => {
     setViewing(false);
+    setPdfRound((round) => round + 1);
     setTimeout(() => setChoosing(true), Platform.OS === "ios" ? 400 : 0);
   };
 
@@ -216,7 +219,7 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
   const failureLine =
     shownFailure === null ? null : (
       <View accessibilityLabel={shownFailure} accessibilityRole="alert">
-        <NoticeRow bordered message={shownFailure} />
+        <NoticeRow bordered danger message={shownFailure} />
       </View>
     );
   // E39: when the payment changed meanwhile (voided, or no invoice data) the
@@ -245,20 +248,15 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
           </View>
         </>
       ) : current.file === null ? (
-        <>
-          {picked === null ? (
-            <PrimaryButton label="Elegir factura" onPress={() => setChoosing(true)} />
-          ) : (
-            <PrimaryButton
-              busy={busy}
-              label="Subir factura"
-              onPress={() => void send(picked, null)}
-            />
-          )}
-          <Text style={styles.note} variant="secundario">
-            {`Al subirla, el pago queda como factura emitida y ${firstName} la ve en su app.`}
-          </Text>
-        </>
+        picked === null ? (
+          <PrimaryButton label="Elegir factura" onPress={() => setChoosing(true)} />
+        ) : (
+          <PrimaryButton
+            busy={busy}
+            label="Subir factura"
+            onPress={() => void send(picked, null)}
+          />
+        )
       ) : (
         <View style={styles.row}>
           <TextButton label="Reemplazar" onPress={() => setChoosing(true)} />
@@ -305,13 +303,19 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
         </RowCard>
         {current.file === null ? (
           !canUpload ? null : picked === null ? (
-            <InvoiceDropCard busy={busy} onPress={() => setChoosing(true)} />
+            <InvoiceDropCard
+              busy={busy}
+              hint={failure !== rejected}
+              onPress={() => setChoosing(true)}
+            />
           ) : (
             <PickedInvoiceCard
               busy={busy}
+              key={pdfRound}
               onChange={() => setChoosing(true)}
               onOpen={() => setViewing(true)}
               onRemove={reset}
+              pdfFooter={<OutlinedButton label="Cambiar archivo" onPress={changeFromViewer} />}
               picked={picked}
               upload={pdfUpload.state}
             />
@@ -322,31 +326,17 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
         {footer}
       </ClippedFormScrollView>
       {notice === null ? null : (
-        <BrandToast
-          note={notice === "Factura subida" ? `${firstName} ya puede verla en su app` : undefined}
-          onClose={() => setNotice(null)}
-          testID="invoice-toast"
-          title={notice}
-        />
+        <BrandToast onClose={() => setNotice(null)} testID="invoice-toast" title={notice} />
       )}
-      {/* E-D30: the chosen photo big, pinch to zoom, before it is sent. */}
+      {/* E-D30: the chosen photo big, pinch to zoom, before it is sent; no note. */}
       <FullScreenImage
         footer={<OutlinedButton label="Cambiar" onPress={changeFromViewer} />}
         label="Factura elegida"
-        note="Pellizca para ampliar. Revisa que se lean el NIT, el nombre y el monto."
         onClose={() => setViewing(false)}
         title="Tu factura"
         tone="light"
         uri={picked !== null && picked.mediaType !== "application/pdf" ? picked.uri : null}
         visible={viewing}
-      />
-      <PickedPdfViewer
-        assetId={pdfUpload.state.status === "ready" ? pdfUpload.state.assetId : null}
-        fetcher={fetcher}
-        fileName={picked?.fileName ?? "factura.pdf"}
-        onChange={changeFromViewer}
-        onClose={() => setViewing(false)}
-        visible={viewing && picked?.mediaType === "application/pdf"}
       />
       <InvoiceSourceSheet
         onChoose={(from) => void upload(from)}
@@ -358,7 +348,7 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
         confirmLabel="Sí, quitar factura"
         onConfirm={() => void remove()}
         onDismiss={() => setAsking(false)}
-        note={`${firstName} dejará de verla en Mis facturas y el pago vuelve a quedar por emitir. Queda registrado quién la quitó.`}
+        note={`${firstName} dejará de verla en Mis facturas.`}
         title="¿Quitar la factura?"
         visible={asking}
       />
