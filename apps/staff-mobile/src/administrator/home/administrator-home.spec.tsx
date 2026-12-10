@@ -240,6 +240,12 @@ describe("the Administrator's home", () => {
     expect(
       await screen.findByRole("button", { name: "Caja de hoy, Bs 830, Faltan Bs 20" }),
     ).toBeOnTheScreen();
+    // E-D01f: the difference is a solid Destructivo tag with white words.
+    expect(screen.getByTestId("cash-close-entry-pill")).toHaveStyle({
+      backgroundColor: "#A04640",
+      borderColor: "#A04640",
+    });
+    expect(screen.getByText("Faltan Bs 20")).toHaveStyle({ color: "#FFFBFB" });
   });
 
   it("names the surplus too", async () => {
