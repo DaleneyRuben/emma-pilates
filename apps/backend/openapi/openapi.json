@@ -23282,16 +23282,18 @@
           },
           "expectedCentavos": {
             "type": "number",
-            "nullable": true,
-            "description": "Cash Payments at the Branch today, so far: confirmed, and voided ones too, since a void returns no money. null for an Assistant until the day is closed: she counts blind"
+            "description": "Cash Payments at the Branch today, so far: confirmed, and voided ones too, since a void returns no money"
           },
           "cashPaymentCount": {
             "type": "number"
           },
           "voidedCashCentavos": {
             "type": "number",
-            "nullable": true,
-            "description": "The voided cash sales inside expectedCentavos, shown on their own line («Ventas anuladas (efectivo en caja)»). null when expectedCentavos is"
+            "description": "The voided cash sales inside expectedCentavos, shown on their own line («Ventas anuladas (efectivo en caja)»)"
+          },
+          "blindCount": {
+            "type": "boolean",
+            "description": "Staff usability 3.5: true for an Assistant until the day is closed. The app then hides «Esperado» and «Diferencia» and asks for the count only. Older builds ignore it"
           },
           "close": {
             "nullable": true,
@@ -23308,6 +23310,7 @@
           "businessDate",
           "expectedCentavos",
           "cashPaymentCount",
+          "blindCount",
           "close"
         ]
       },

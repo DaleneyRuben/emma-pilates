@@ -10,17 +10,13 @@ export interface CashTodayDto {
   branchId: string;
   /** Today in Bolivia */
   businessDate: string;
-  /**
-   * Cash Payments at the Branch today, so far: confirmed, and voided ones too, since a void returns no money. null for an Assistant until the day is closed: she counts blind
-   * @nullable
-   */
-  expectedCentavos: number | null;
+  /** Cash Payments at the Branch today, so far: confirmed, and voided ones too, since a void returns no money */
+  expectedCentavos: number;
   cashPaymentCount: number;
-  /**
-   * The voided cash sales inside expectedCentavos, shown on their own line («Ventas anuladas (efectivo en caja)»). null when expectedCentavos is
-   * @nullable
-   */
-  voidedCashCentavos?: number | null;
+  /** The voided cash sales inside expectedCentavos, shown on their own line («Ventas anuladas (efectivo en caja)») */
+  voidedCashCentavos?: number;
+  /** Staff usability 3.5: true for an Assistant until the day is closed. The app then hides «Esperado» and «Diferencia» and asks for the count only. Older builds ignore it */
+  blindCount: boolean;
   /** @nullable */
   close: CashCloseDto | null;
 }
