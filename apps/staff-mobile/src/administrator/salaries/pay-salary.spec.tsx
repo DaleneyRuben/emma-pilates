@@ -278,9 +278,26 @@ describe("Pagar un sueldo", () => {
 
     expect(
       await screen.findByText(
-        "Falta que Daniela tome asistencia de una clase. Podrás pagar este sueldo cuando la tome.",
+        "Daniela tiene clases sin asistencia. Podrás pagar este sueldo cuando la tome.",
       ),
     ).toBeOnTheScreen();
     expect(screen.queryByText(/Pagaste/)).toBeNull();
+  });
+
+  // BE-NUTRI-PAY: a Nutritionist's unmarked evaluations block paying her.
+  it("says a nutritionist's evaluations are unmarked when the approval is refused for it", async () => {
+    const screen = await openSofia(
+      payRoutes(() => jsonResponse({ code: "pay_statement_attendance_pending", status: 409 }, 409))
+        .routes,
+    );
+
+    await attachReceipt(screen);
+    await fireEvent.press(screen.getByRole("button", { name: "Marcar como pagado" }));
+
+    expect(
+      await screen.findByText(
+        "Sofía tiene evaluaciones sin marcar. Podrás pagar este sueldo cuando las marque.",
+      ),
+    ).toBeOnTheScreen();
   });
 });
