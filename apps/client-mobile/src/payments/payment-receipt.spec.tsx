@@ -79,7 +79,9 @@ describe("the transfer receipt on Pago por transferencia", () => {
     );
 
     expect(await screen.findByText("Subiendo comprobante")).toBeOnTheScreen();
-    expect(screen.getByText("Espera a que termine de subir")).toBeOnTheScreen();
+    // Round 2 (C10u): the button keeps its label and is just disabled.
+    expect(screen.queryByText("Espera a que termine de subir")).toBeNull();
+    expect(screen.getByText("Enviar comprobante")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Enviar comprobante" })).toBeDisabled();
 
     finishPut();
@@ -164,11 +166,11 @@ describe("the transfer receipt on Pago por transferencia", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Enviar comprobante" }));
 
     expect(await screen.findByText("Te avisamos cuando aprobemos tu pago")).toBeOnTheScreen();
+    // Round 2 (C11n, OQ-6 a): the one client text, never its own sentence.
     expect(
-      screen.getByText(
-        "Activa las notificaciones y te escribimos apenas el estudio revise tu comprobante.",
-      ),
+      screen.getByText("Te avisamos antes de cada clase y de novedades de tu plan."),
     ).toBeOnTheScreen();
+    expect(screen.queryByText(/Activa las notificaciones y te escribimos/)).toBeNull();
     expect(screen.getByText("Tu pago está en revisión")).toBeOnTheScreen();
   });
 });

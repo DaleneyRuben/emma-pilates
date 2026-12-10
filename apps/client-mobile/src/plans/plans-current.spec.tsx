@@ -93,17 +93,18 @@ describe("Client Plans with a current Plan", () => {
 
     const card = await screen.findByTestId("plan-card-plan-24");
     expect(tab(screen, "Trimestral")).toHaveProp("accessibilityState", { selected: true });
-    expect(within(card).getByText("Válido 90 días · recomendado: 3 por semana")).toBeOnTheScreen();
+    expect(within(card).getByText("Recomendado: 3 por semana")).toBeOnTheScreen();
+    expect(within(card).getByText("24 clases")).toBeOnTheScreen();
     expect(within(card).getByText("Bs 75 por clase")).toBeOnTheScreen();
     expect(screen.queryByTestId("plan-card-plan-8")).toBeNull();
     expect(screen.queryByTestId(/^plan-renewal-/)).toBeNull();
     expect(screen.queryByText("Otros planes")).toBeNull();
     expect(screen.queryByText(/hasta \d+ por semana/i)).toBeNull();
     // The Clase suelta is the anchor above the tabs, whatever the tab.
-    expect(screen.getByText("Clase suelta · Bs 80 · válida 30 días")).toBeOnTheScreen();
+    expect(screen.getByText("Clase suelta · Bs 80 · 30 días")).toBeOnTheScreen();
 
     await fireEvent.press(card);
-    await waitFor(() => expect(screen.getByText("Desglose")).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByText("Total")).toBeOnTheScreen());
     // Follow-up 334: the detail shows the recommendation as advice, never a limit.
     expect(screen.getByText("Recomendado: 3 clases por semana")).toBeOnTheScreen();
     expect(screen.queryByText(/hasta \d+ (clases )?por semana/i)).toBeNull();

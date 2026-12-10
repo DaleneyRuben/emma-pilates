@@ -64,6 +64,6 @@ describe("the Android back button on the payment result", () => {
     await waitFor(() =>
       expect(screen.getByRole("link", { name: "Ver estado del pago" })).toBeOnTheScreen(),
     );
-    expect(screen.queryByText(/Nuestro equipo está revisando/)).toBeNull();
+    expect(screen.queryByText("Suele tomar unos minutos en horario de atención.")).toBeNull();
   });
 });

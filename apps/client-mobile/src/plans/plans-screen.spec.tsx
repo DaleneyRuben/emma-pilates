@@ -57,25 +57,31 @@ describe("Client Plans", () => {
 
     await waitFor(() => {
       expect(screen.getByText("Elige tu plan")).toBeOnTheScreen();
-      expect(screen.getByText("Paquete de 8 clases")).toBeOnTheScreen();
+      // Round 2 (C08): the card names the classes; the tab already says the duration.
+      expect(screen.getByText("8 clases")).toBeOnTheScreen();
     });
     // C08c: a new client opens on Mensual; each Plan is a card with its price per class.
     expect(screen.getByRole("tab", { name: "Mensual" })).toHaveProp("accessibilityState", {
       selected: true,
     });
-    expect(screen.getByText("Válido por 30 días")).toBeOnTheScreen();
+    // Round 2 (C08): no «Válido por 30 días» on the card, the tab says it.
+    expect(screen.queryByText(/Válido/)).toBeNull();
     expect(screen.getByText("Bs 560")).toBeOnTheScreen();
     expect(screen.getByText("Bs 70 por clase")).toBeOnTheScreen();
     // Without a discount there is no launch banner.
     expect(screen.queryByText("Oferta por tiempo limitado · 15 % en tu plan")).toBeNull();
     // Without a one-class Plan there is no «¿Solo quieres probar?».
     expect(screen.queryByText("¿Solo quieres probar?")).toBeNull();
-    expect(screen.queryByText("Paquete de 8 clases")).toBeOnTheScreen();
-    expect(screen.queryByText("Trimestral 36 clases")).toBeNull();
+    expect(screen.queryByText("Paquete de 8 clases")).toBeNull();
+    expect(screen.queryByText("36 clases")).toBeNull();
 
     // C08c2: Trimestral shows the 90-day Plans with their recommendation, never a cap.
     await fireEvent.press(screen.getByRole("tab", { name: "Trimestral" }));
-    expect(await screen.findByText("Válido 90 días · recomendado: 4 por semana")).toBeOnTheScreen();
+    // Round 2 (C08c2): «36 clases», the recommendation on its own line, no «Válido 90 días».
+    expect(await screen.findByText("Recomendado: 4 por semana")).toBeOnTheScreen();
+    expect(screen.getByText("36 clases")).toBeOnTheScreen();
+    expect(screen.queryByText("Trimestral 36 clases")).toBeNull();
+    expect(screen.queryByText(/Válido/)).toBeNull();
     expect(screen.getByText("Bs 2.100")).toBeOnTheScreen();
     expect(screen.getByText("Bs 58 por clase")).toBeOnTheScreen();
     expect(screen.queryByText(/hasta \d+ por semana/i)).toBeNull();
@@ -85,10 +91,11 @@ describe("Client Plans", () => {
 
     // The loading state shares the «Detalle del plan» heading, so wait for the Plan itself.
     await waitFor(() => {
-      expect(screen.getByText("Válido por 90 días")).toBeOnTheScreen();
+      expect(screen.getByText("90 días desde la fecha de inicio")).toBeOnTheScreen();
     });
-    // C09: «Qué incluye» as icon rows.
-    expect(screen.getByText("90 días desde la fecha de inicio")).toBeOnTheScreen();
+    // Round 2 (C09): no price card on top; the price lives in the breakdown and «Pagar».
+    expect(screen.queryByTestId("plan-hero")).toBeNull();
+    expect(screen.queryByText(/Válido por/)).toBeNull();
     // booking ADR-0016: no Weekly Cap; C09 shows the recommendation as advice
     // (follow-up 334).
     expect(screen.getByText("Recomendado: 4 clases por semana")).toBeOnTheScreen();
@@ -99,14 +106,15 @@ describe("Client Plans", () => {
     expect(
       within(screen.getByTestId("screen-top-bar")).getByLabelText("Trimestral 36 clases"),
     ).toBeOnTheScreen();
-    expect(
-      within(screen.getByTestId("plan-hero")).queryByText("Trimestral 36 clases"),
-    ).not.toBeOnTheScreen();
-    expect(screen.getByText("36 clases presenciales")).toBeOnTheScreen();
+    // Round 2 (C09): the title already says the classes.
+    expect(screen.queryByText(/presencial/)).toBeNull();
     expect(screen.getByText("Total")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Pagar Bs 2.100" })).toBeOnTheScreen();
-    expect(screen.getByText("Pagas por QR y subes tu comprobante")).toBeOnTheScreen();
+    expect(screen.queryByText("Pagas por QR y subes tu comprobante")).toBeNull();
+    // C09s: without a discount there is no «Desglose» and no «Precio del plan», only the total.
     expect(screen.queryByText("Descuento 15 %")).toBeNull();
+    expect(screen.queryByText("Desglose")).toBeNull();
+    expect(screen.queryByText("Precio del plan")).toBeNull();
   });
 
   it("shows a founder the discounted price and the struck list price", async () => {
@@ -138,7 +146,7 @@ describe("Client Plans", () => {
     expect(screen.getByText("Bs 560")).toBeOnTheScreen();
     // C08c: the one-class Plan is the anchor above the tabs, its price from the data.
     expect(screen.getByText("¿Solo quieres probar?")).toBeOnTheScreen();
-    expect(screen.getByText("Clase suelta · Bs 80 · válida 30 días")).toBeOnTheScreen();
+    expect(screen.getByText("Clase suelta · Bs 80 · 30 días")).toBeOnTheScreen();
     expect(screen.getAllByText("Bs 560")).toHaveLength(1);
     expect(screen.getByText("Bs 60 por clase")).toBeOnTheScreen();
     // Redesign C08: the price is the row's Lora figure, on the name's line.
@@ -156,10 +164,9 @@ describe("Client Plans", () => {
     await waitFor(() => {
       expect(screen.getByText("Desglose")).toBeOnTheScreen();
     });
-    // Walkthrough n.º 14: the breakdown shows the discount.
-    expect(
-      within(screen.getByTestId("plan-hero")).getByText("15 % de descuento"),
-    ).toBeOnTheScreen();
+    // Walkthrough n.º 14: the breakdown shows the discount; round 2 (C09) has no hero.
+    expect(screen.queryByTestId("plan-hero")).toBeNull();
+    expect(screen.queryByText("15 % de descuento")).toBeNull();
     expect(screen.getByText("Precio del plan")).toBeOnTheScreen();
     expect(screen.getByText("Descuento 15 %")).toBeOnTheScreen();
     expect(screen.getByText("−Bs 84")).toHaveStyle({ color: "#93615D" });
@@ -256,7 +263,7 @@ describe("Client Plans", () => {
 
     // Tapping the anchor opens the Clase suelta like any Plan.
     await fireEvent.press(screen.getByRole("button", { name: /^¿Solo quieres probar\?/ }));
-    expect(await screen.findByText("Desglose")).toBeOnTheScreen();
+    expect(await screen.findByText("Total")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Pagar Bs 80" })).toBeOnTheScreen();
   });
 

@@ -87,6 +87,8 @@ describe("Client payment QR saving", () => {
     await waitFor(() => {
       expect(screen.getByText(refused)).toBeOnTheScreen();
     });
+    // Round 2 (C10a3, C10e): an error, so red.
+    expect(screen.getByText(refused)).toHaveStyle({ color: "#A04640" });
     expect(MediaLibrary.saveToLibraryAsync).not.toHaveBeenCalled();
     expect(screen.queryByText(saved)).toBeNull();
   });

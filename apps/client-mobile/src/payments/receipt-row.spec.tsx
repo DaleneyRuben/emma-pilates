@@ -16,6 +16,9 @@ describe("ReceiptRow", () => {
       screen.getByRole("button", { name: "Sube tu comprobante de transferencia" }),
     );
     expect(actions.onAttach).toHaveBeenCalledTimes(1);
+    // Round 2 (C10): the row is its title alone, no «JPG o PNG · hasta 5 MB».
+    expect(screen.getByText("Elegir comprobante")).toBeOnTheScreen();
+    expect(screen.queryByText(/JPG o PNG/)).toBeNull();
   });
 
   it("shows the upload's progress", async () => {

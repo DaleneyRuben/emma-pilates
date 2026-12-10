@@ -46,12 +46,11 @@ describe("PaymentStatusView", () => {
       <PaymentStatusView onHome={jest.fn()} payment={payment} state="pending" />,
     );
 
-    expect(
-      screen.getByText(
-        "Nuestro equipo está revisando tu comprobante. Suele tomar unos minutos en horario de atención. Te avisaremos apenas esté listo.",
-      ),
-    ).toBeOnTheScreen();
+    // Round 2 (C11): one short line and «Listo».
+    expect(screen.getByText("Suele tomar unos minutos en horario de atención.")).toBeOnTheScreen();
     expect(screen.getByText("Bs 697")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Listo" })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Volver al inicio" })).toBeNull();
   });
 
   it("offers booking and home once confirmed, with the end date", async () => {
@@ -67,9 +66,7 @@ describe("PaymentStatusView", () => {
       />,
     );
 
-    expect(
-      screen.getByText("Tu plan ya está activo. Nos vemos pronto en el estudio."),
-    ).toBeOnTheScreen();
+    expect(screen.getByText("Tu plan ya está activo.")).toBeOnTheScreen();
     expect(screen.getByText("Vence")).toBeOnTheScreen();
     expect(screen.getByText("mar 1 dic")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Reservar una clase" }));
@@ -79,8 +76,8 @@ describe("PaymentStatusView", () => {
   });
 
   // FIX-090 (states review Y8): a reason without its full stop still ends
-  // its sentence before «Sube uno nuevo…».
-  it("ends the staff reason with a full stop before asking for a new receipt", async () => {
+  // its sentence; round 2 (C11c) drops «Sube uno nuevo…» and says «Ir al inicio».
+  it("ends the staff reason with a full stop and asks nothing more", async () => {
     const screen = await render(
       <PaymentStatusView
         onHome={jest.fn()}
@@ -89,9 +86,9 @@ describe("PaymentStatusView", () => {
       />,
     );
 
-    expect(
-      screen.getByText("No vimos la transferencia recibida. Sube uno nuevo para activar tu plan."),
-    ).toBeOnTheScreen();
+    expect(screen.getByText("No vimos la transferencia recibida.")).toBeOnTheScreen();
+    expect(screen.queryByText(/Sube uno nuevo/)).toBeNull();
+    expect(screen.getByRole("button", { name: "Ir al inicio" })).toBeOnTheScreen();
   });
 
   // E15 (redesign-coverage, C11c3): while the new payment is prepared, the

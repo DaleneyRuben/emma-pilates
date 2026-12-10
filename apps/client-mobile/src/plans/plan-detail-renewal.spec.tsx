@@ -41,7 +41,7 @@ const renewFrom = async (view: object) => {
   await fireEvent.press(await screen.findByRole("button", { name: "Renovar mi plan" }));
   // C08c2: the list opens on her Plan's duration; she taps her Plan.
   await fireEvent.press(await screen.findByTestId("plan-card-plan-8"));
-  expect(await screen.findByText("Desglose")).toBeOnTheScreen();
+  expect(await screen.findByText("Total")).toBeOnTheScreen();
   return { created, screen };
 };
 
@@ -67,11 +67,11 @@ describe("Renewing from the Plan detail", () => {
     expect(screen.queryByTestId("start-date-2026-10-23")).toBeNull();
     expect(screen.queryByText(/al terminar el actual/)).toBeNull();
     await fireEvent.press(screen.getByTestId("start-date-2026-10-01"));
+    // Round 2 (C09r): one line with the first and the last day she can pick.
     expect(
-      screen.getByText(
-        "Tu plan actual vence el jue 24 sept. El nuevo empieza el jue 1 oct; se puede elegir hasta el jue 22 oct.",
-      ),
+      screen.getByText("Puedes empezar entre el vie 25 sept y el jue 22 oct."),
     ).toBeOnTheScreen();
+    expect(screen.queryByText(/se puede elegir hasta/)).toBeNull();
 
     await fireEvent.press(screen.getByTestId("plan-continue-to-payment"));
     await waitFor(() => {

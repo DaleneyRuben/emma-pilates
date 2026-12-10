@@ -3,6 +3,7 @@ import type { PlanDto } from "@pilates/api-contracts";
 import {
   initialDurationTab,
   planCardTerms,
+  planCardTitle,
   planCatalog,
   planRecommendation,
   pricePerClass,
@@ -50,13 +51,20 @@ describe("plan catalog", () => {
     );
   });
 
-  it("states the validity, and the recommendation when the Plan has one", () => {
-    expect(planCardTerms(plan({ durationDays: 30 }))).toBe("Válido por 30 días");
+  // Round 2 (C08, C08c2): the tab already says the duration, so the card
+  // names only the classes, and the recommendation on its own line.
+  it("names the card by its classes", () => {
+    expect(planCardTitle(plan({ classAllowance: 24 }))).toBe("24 clases");
+    expect(planCardTitle(plan({ classAllowance: 1 }))).toBe("1 clase");
+  });
+
+  it("gives the card the recommendation alone, never the validity", () => {
+    expect(planCardTerms(plan({ durationDays: 30 }))).toBeNull();
     expect(planCardTerms(plan({ durationDays: 90, recommendedWeeklyClasses: 3 }))).toBe(
-      "Válido 90 días · recomendado: 3 por semana",
+      "Recomendado: 3 por semana",
     );
     // The deprecated cap is never read.
-    expect(planCardTerms(plan({ durationDays: 60, weeklyClassCap: 3 }))).toBe("Válido por 60 días");
+    expect(planCardTerms(plan({ durationDays: 60, weeklyClassCap: 3 }))).toBeNull();
   });
 
   it("says the recommendation as Mi plan's detail", () => {

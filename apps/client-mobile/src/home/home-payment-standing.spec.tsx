@@ -53,7 +53,7 @@ describe("Client Home with a payment in review or rejected", () => {
 
     await fireEvent.press(screen.getByRole("link", { name: "Ver estado del pago" }));
     await waitFor(() => {
-      expect(screen.getByText(/Nuestro equipo está revisando tu comprobante/)).toBeOnTheScreen();
+      expect(screen.getByText("Suele tomar unos minutos en horario de atención.")).toBeOnTheScreen();
     });
   });
 

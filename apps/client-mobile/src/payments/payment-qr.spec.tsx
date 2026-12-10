@@ -67,9 +67,8 @@ describe("Client payment QR", () => {
       backgroundColor: "#FEF6F2",
     });
     expect(screen.getByTestId("full-screen-image-card")).toBeOnTheScreen();
-    expect(
-      screen.getByText("Guárdalo para elegirlo desde la galería en tu app bancaria."),
-    ).toBeOnTheScreen();
+    // Round 2 (C10a): no note under the enlarged QR.
+    expect(screen.queryByText(/Guárdalo para elegirlo/)).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Cerrar" }));
     expect(screen.queryByLabelText("Código QR ampliado")).toBeNull();

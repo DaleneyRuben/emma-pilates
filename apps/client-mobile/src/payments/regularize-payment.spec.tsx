@@ -95,7 +95,9 @@ describe("Regulariza tu pago", () => {
       () => expect(screen.getByRole("button", { name: "Enviar comprobante" })).toBeEnabled(),
       { timeout: 10_000 },
     );
-    expect(screen.getByText("El estudio revisa tu pago y te avisa por la app")).toBeOnTheScreen();
+    // Round 2 (C10r): no loose line over «Enviar comprobante».
+    expect(screen.queryByText("El estudio revisa tu pago y te avisa por la app")).toBeNull();
+    expect(screen.queryByText(/Escanéalo/)).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Enviar comprobante" }));
 
     await waitFor(() => expect(screen.getByTestId("home-pause-card")).toBeOnTheScreen());

@@ -57,7 +57,8 @@ describe("The studio QR on a paid Evaluation", () => {
     expect(await screen.findByText("Cuesta Bs 70 · se paga por transferencia")).toBeOnTheScreen();
     expect(screen.getByText("1 · Paga con el QR del estudio")).toBeOnTheScreen();
     expect(screen.getByText("2 · Sube tu comprobante")).toBeOnTheScreen();
-    expect(screen.getByText("Escanéalo con tu app bancaria y transfiere Bs 70.")).toBeOnTheScreen();
+    // Round 2 (C10): the QR card has no «Escanéalo…» line.
+    expect(screen.queryByText(/Escanéalo/)).toBeNull();
     expect(await screen.findByLabelText("Código QR del estudio")).toBeOnTheScreen();
     expect(screen.getByText("Adjunta tu comprobante para continuar")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Confirmar evaluación" })).toBeDisabled();
@@ -106,7 +107,8 @@ describe("The studio QR on a paid Evaluation", () => {
     expect(sheet.getByText("Sube tu comprobante")).toBeOnTheScreen();
     expect(sheet.getByText("1 · Paga con el QR del estudio")).toBeOnTheScreen();
     expect(sheet.getByText("2 · Sube tu comprobante")).toBeOnTheScreen();
-    expect(sheet.getByText("Escanéalo con tu app bancaria y transfiere Bs 70.")).toBeOnTheScreen();
+    // Round 2 (C10): the QR card has no «Escanéalo…» line.
+    expect(sheet.queryByText(/Escanéalo/)).toBeNull();
     expect(await sheet.findByLabelText("Código QR del estudio")).toBeOnTheScreen();
     await fireEvent.press(sheet.getByRole("button", { name: "Volver" }));
 

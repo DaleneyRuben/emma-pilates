@@ -89,7 +89,8 @@ describe("Mis facturas with saved invoice data", () => {
     await fireEvent.press(sheet.getByRole("switch", { name: "Pedir factura en cada pago" }));
 
     expect(sheet.getByRole("button", { name: "Guardar" })).toBeDisabled();
-    expect(sheet.getByText("Completa el NIT o CI.")).toBeOnTheScreen();
+    // C17e3: the reason is the disabled button's label (P0A), with no full stop.
+    expect(sheet.getByText("Completa el NIT o CI")).toBeOnTheScreen();
     expect(stored).not.toHaveBeenCalled();
   });
 });

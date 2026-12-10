@@ -254,6 +254,10 @@ describe("Mis facturas", () => {
     expect(
       await screen.findByText("No pudimos descargar la factura. Inténtalo de nuevo."),
     ).toBeOnTheScreen();
+    // Round 2 (C17j): a failure is red.
+    expect(screen.getByText("No pudimos descargar la factura. Inténtalo de nuevo.")).toHaveStyle({
+      color: "#A04640",
+    });
     // Audit CH-08 (C17c, C17j): the notice and «Descargar» follow the data
     // card in the content, with no white panel of their own.
     const actions = screen.getByTestId("invoice-actions");
