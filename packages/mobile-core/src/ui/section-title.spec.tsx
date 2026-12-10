@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react-native";
+import { fireEvent, render } from "@testing-library/react-native";
 
 import { SectionTitle } from "./section-title";
 import { textVariants } from "./type-scale";
@@ -21,5 +21,36 @@ describe("SectionTitle", () => {
     );
 
     expect(screen.getByText("10 clases")).toHaveStyle(textVariants["compacto-600"]);
+  });
+
+  // Owner round 3, item 1 (E-N05, E-N11b): a link on the right, vertically
+  // centred with the serif title, with its 44 pt tap height.
+  it("holds a right link centred with the title", async () => {
+    const onPress = jest.fn();
+    const screen = await render(
+      <SectionTitle
+        action={{ label: "Pedir días libres", onPress, testID: "ask-days-off" }}
+        testID="section-title"
+      >
+        Días libres
+      </SectionTitle>,
+    );
+
+    expect(screen.getByTestId("section-title")).toHaveStyle({ alignItems: "center" });
+    const link = screen.getByRole("button", { name: "Pedir días libres" });
+    expect(link).toHaveStyle({ minHeight: 44 });
+    expect(screen.getByText("Pedir días libres")).toHaveStyle(textVariants.enlace);
+    await fireEvent.press(link);
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the count on the title's baseline", async () => {
+    const screen = await render(
+      <SectionTitle right="10 clases" testID="section-title">
+        Martes
+      </SectionTitle>,
+    );
+
+    expect(screen.getByTestId("section-title")).toHaveStyle({ alignItems: "baseline" });
   });
 });
