@@ -31,16 +31,20 @@ export class CashTodayDto {
   @ApiProperty({ format: 'date', description: 'Today in Bolivia' })
   businessDate!: string;
   @ApiProperty({
+    type: Number,
+    nullable: true,
     description:
-      'Cash Payments at the Branch today, so far: confirmed, and voided ones too, since a void returns no money',
+      'Cash Payments at the Branch today, so far: confirmed, and voided ones too, since a void returns no money. null for an Assistant until the day is closed: she counts blind',
   })
-  expectedCentavos!: number;
+  expectedCentavos!: number | null;
   @ApiProperty() cashPaymentCount!: number;
   @ApiPropertyOptional({
+    type: Number,
+    nullable: true,
     description:
-      'The voided cash sales inside expectedCentavos, shown on their own line («Ventas anuladas (efectivo en caja)»)',
+      'The voided cash sales inside expectedCentavos, shown on their own line («Ventas anuladas (efectivo en caja)»). null when expectedCentavos is',
   })
-  voidedCashCentavos?: number;
+  voidedCashCentavos?: number | null;
   @ApiProperty({ type: CashCloseDto, nullable: true })
   close!: CashCloseDto | null;
 }

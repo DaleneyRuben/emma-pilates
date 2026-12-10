@@ -43,10 +43,11 @@ export type CashCloseView = {
 export type CashToday = {
   branchId: string;
   businessDate: Date;
-  expectedCentavos: number;
+  /** null while an Assistant has not closed: she counts blind (3.5). */
+  expectedCentavos: number | null;
   cashPaymentCount: number;
   /** Voided cash sales still in the drawer: part of expectedCentavos. */
-  voidedCashCentavos: number;
+  voidedCashCentavos: number | null;
   close: CashCloseView | null;
 };
 
@@ -196,12 +197,16 @@ export const createPrismaCashCloses = (
         },
         select: closeSelect,
       });
+      const blind =
+        close === null &&
+        principal.identity.kind === 'staff' &&
+        principal.identity.role === 'assistant';
       return {
         branchId: query.branchId,
         businessDate: day.businessDate,
-        expectedCentavos: day.expectedCentavos,
+        expectedCentavos: blind ? null : day.expectedCentavos,
         cashPaymentCount: day.cashPaymentCount,
-        voidedCashCentavos: day.voidedCashCentavos,
+        voidedCashCentavos: blind ? null : day.voidedCashCentavos,
         close: close === null ? null : toCloseView(close),
       };
     },

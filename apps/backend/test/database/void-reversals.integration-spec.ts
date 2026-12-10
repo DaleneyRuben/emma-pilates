@@ -17,6 +17,12 @@ const founderPlaces = 40;
 // FIX-004, owner decisions 3 and 4 (2026-10-28): a void undoes everything
 // that came from that sale, each reversal audited, and voided cash stays in
 // the day's expected cash.
+// What the drawer should hold, as an Administrator reads it (never blind).
+const seen = (centavos: number | null): number => {
+  if (centavos === null) throw new Error('Read blind');
+  return centavos;
+};
+
 describe('what a void undoes', () => {
   let world: PaymentWorld;
   let prisma: PrismaClient;
@@ -222,19 +228,19 @@ describe('what a void undoes', () => {
   it('keeps a voided cash sale in the day’s expected cash, on its own line', async () => {
     await fillPlaces();
     const buyer = await world.newClient('Efectivo anulado');
-    const camila = await world.staffPrincipal('camila.rojas@example.com');
+    const paola = await administrator();
     // The close counts sales recorded before its instant.
     const closes = createPrismaCashCloses(prisma, {
       now: () => new Date(now.getTime() + 60 * 1_000),
     });
-    const before = await closes.readToday({ branchId: centro().id }, camila);
+    const before = await closes.readToday({ branchId: centro().id }, paola);
     const sale = await cash(buyer.clientId);
 
     await voidSale(sale.id);
 
-    const after = await closes.readToday({ branchId: centro().id }, camila);
+    const after = await closes.readToday({ branchId: centro().id }, paola);
     expect(after.expectedCentavos).toBe(
-      before.expectedCentavos + sale.amountDueCentavos,
+      seen(before.expectedCentavos) + sale.amountDueCentavos,
     );
     expect(after.voidedCashCentavos).toBe(
       (before.voidedCashCentavos ?? 0) + sale.amountDueCentavos,
