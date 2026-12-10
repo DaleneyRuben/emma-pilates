@@ -37,11 +37,11 @@ import { usePendingInvoiceCount } from "../../invoices/invoices-screen";
 import { useOwnRoleLabel } from "../../profile/staff-labels";
 import { useStaffFetcher } from "../../staff-fetcher";
 import { AllClearCard } from "../../ui/all-clear-card";
+import { allClearPill, HomeTile } from "../../ui/home-tile";
 import { bodyScroll } from "../../ui/card-pieces";
 import { RootHeader } from "../../ui/root-header";
 import type { PaymentsNotice } from "../pending-payments-screen";
 import { staffPayQueryKey, useStaffPay } from "../salaries/use-staff-pay";
-import { allClearPill, HomeTile } from "./home-tile";
 import { useCashToday } from "./use-cash-today";
 
 type HomeNavigation = {

@@ -10,9 +10,12 @@ import {
 import { Pressable, StyleSheet, View } from "react-native";
 
 /**
- * E-D01 (owner, 2026-11-28, «Mosaico»): one white tile of the Administrator's
- * home, its line icon and pill on top, the figure, then what it counts. Every
- * figure is `cifra`, counts and amounts alike (audit SC-09). The whole tile opens its list.
+ * One white tile of an Inicio (E-D01 «Mosaico», E-K06; stat card §6): its line
+ * icon on a 36 pt rosa 100 disc and an optional tag on top, the figure in
+ * `cifra` (counts and amounts alike, audit SC-09), what it counts, and an
+ * optional sub-line («Esperado», «Contado · 2 sucursales»). Tiles in a row
+ * share one height. The whole tile opens its list. The administrator's and
+ * the coordinator's Inicio share it.
  */
 export function HomeTile({
   figure,
@@ -20,38 +23,48 @@ export function HomeTile({
   label,
   onPress,
   pill,
+  sub,
   testID,
 }: {
   figure: string;
   icon: GlyphName;
   label: string;
   onPress: () => void;
-  pill: string;
+  /** The tag on top, such as «2 por pagar», «Sin cerrar» or «Al día». */
+  pill?: string;
+  /** A quiet line under the label, such as «Esperado». */
+  sub?: string;
   testID?: string;
 }) {
   return (
     <Pressable
-      accessibilityLabel={`${label}, ${figure}, ${pill}`}
+      accessibilityLabel={[label, figure, pill, sub].filter(Boolean).join(", ")}
       accessibilityRole="button"
       onPress={onPress}
       style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
       testID={testID}
     >
       <View style={styles.top}>
-        {/* Audit SC-12 (E-D01): the line icon on a 36 pt rosa 100 disc. */}
         <View style={styles.disc} testID="home-tile-disc">
           <Glyph color={colors.text} name={icon} size={18} strokeWidth={1.7} />
         </View>
-        <ExceptionPill testID={testID === undefined ? undefined : `${testID}-pill`}>
-          {pill}
-        </ExceptionPill>
+        {pill === undefined ? null : (
+          <ExceptionPill testID={testID === undefined ? undefined : `${testID}-pill`}>
+            {pill}
+          </ExceptionPill>
+        )}
       </View>
       <Text numberOfLines={1} style={styles.figure} testID="home-tile-figure" variant="cifra">
         {figure}
       </Text>
-      <Text numberOfLines={1} variant="titulo-fila">
+      <Text numberOfLines={1} style={styles.label} variant="compacto-600">
         {label}
       </Text>
+      {sub === undefined ? null : (
+        <Text numberOfLines={1} variant="pestana">
+          {sub}
+        </Text>
+      )}
     </Pressable>
   );
 }
@@ -68,20 +81,23 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 36,
   },
-  figure: { marginTop: spacing.xs },
+  figure: { marginTop: spacing.md },
+  label: { marginTop: spacing.xs },
   pressed: { opacity: 0.85 },
   tile: {
     ...surfaces.card,
     flex: 1,
-    gap: spacing.xs,
+    gap: spacing.xxs,
+    // Stat card (§6): the tiles of a row share one height (E-D01: 148).
+    minHeight: 148,
     minWidth: 0,
     paddingHorizontal: spacing.mdLg,
-    paddingVertical: spacing.md,
+    paddingVertical: spacing.lg,
   },
   top: {
-    alignItems: "center",
+    alignItems: "flex-start",
     flexDirection: "row",
-    gap: spacing.sm,
+    gap: spacing.smd,
     justifyContent: "space-between",
   },
 });
