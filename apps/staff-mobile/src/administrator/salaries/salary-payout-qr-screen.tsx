@@ -166,6 +166,7 @@ export function SalaryPayoutQrScreen({ route }: { route: { params: SalaryPayoutQ
                   onPress={keep.save}
                   size="compact"
                   testID="salary-qr-save"
+                  tight
                 />
               </View>
               <View style={styles.action}>
@@ -176,6 +177,7 @@ export function SalaryPayoutQrScreen({ route }: { route: { params: SalaryPayoutQ
                   onPress={keep.share}
                   size="compact"
                   testID="salary-qr-share"
+                  tight
                 />
               </View>
             </View>
