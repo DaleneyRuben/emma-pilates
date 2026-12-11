@@ -3,7 +3,7 @@ import { clearMobileQueryCache } from "@pilates/mobile-core";
 import { Dimensions } from "react-native";
 
 import { jsonResponse } from "../test-support";
-import { approvedOctober, openMyPay, pinPayDay } from "./staff-pay-test-support";
+import { approvedOctober, draftNovember, openMyPay, pinPayDay } from "./staff-pay-test-support";
 
 jest.setTimeout(20_000);
 
@@ -87,6 +87,30 @@ describe("Staff Mis pagos on a tablet", () => {
     expect(
       statement.getByRole("button", { name: /^Clases canceladas por pocas reservas,/ }),
     ).not.toHaveStyle({
+      backgroundColor: "#93615D",
+    });
+  });
+
+  // Tester iPad R-2b: saving attendance recreated the open draft under a new
+  // id; the panel shows the same period instead of «Este pago ya no está».
+  it("keeps the panel on the same period when its statement comes back with a new id", async () => {
+    let november = draftNovember;
+    const screen = await openMyPay({
+      statements: () => jsonResponse([november, approvedOctober]),
+    });
+    const detail = () => within(screen.getByTestId("list-detail-detail"));
+    await waitFor(() => expect(detail().getByText("Noviembre 2026")).toBeOnTheScreen());
+
+    november = { ...draftNovember, id: "statement-november-again", totalCentavos: 13_000 };
+    // The refresh control host is the list's scroll view's first child.
+    let scroll = screen.getByText("Historial").parent;
+    while (scroll !== null && scroll.props.refreshControl === undefined) scroll = scroll.parent;
+    const [refreshControl] = scroll?.children ?? [];
+    await fireEvent(refreshControl as Parameters<typeof fireEvent>[0], "refresh");
+
+    await waitFor(() => expect(detail().getByText("Bs 130")).toBeOnTheScreen());
+    expect(screen.queryByText("Este pago ya no está")).toBeNull();
+    expect(screen.getByRole("button", { name: /^Pago de noviembre,/ })).toHaveStyle({
       backgroundColor: "#93615D",
     });
   });
