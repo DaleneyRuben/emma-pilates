@@ -5,35 +5,54 @@ import { useCallback, useContext, useSyncExternalStore } from "react";
  * What a back control calls the screen it returns to (redesign, rule 1:
  * «volver con nombre»), by that screen's route. A route whose title depends
  * on its data (a Client's file, her bookings) is left out: its screen passes
- * the name itself.
+ * the name itself. screen-titles.spec checks every staff route is one or the other.
  */
 export const screenTitles: Readonly<Record<string, string>> = {
   Agenda: "Agenda",
+  AttendanceReview: "Clase",
   AttendanceReviews: "Asistencia por revisar",
   Availability: "Mi disponibilidad",
   BrowseSessions: "Reservar una clase",
   CancelClass: "Cancelar una clase",
+  CancelSession: "Cancelar clase",
   CashClose: "Caja",
+  ChangePassword: "Cambiar contraseña",
   ClientSearch: "Clientas",
+  Comment: "Comentario",
   Comments: "Comentarios",
+  ConfirmCashPayment: "Registrar pago",
   ContactList: "Para contactar",
   // E-K06: the Coordinator's first tab.
   CoordinatorHome: "Inicio",
   EquipmentFaults: "Fallas de equipos",
+  EvaluationDetail: "Evaluación",
+  FaultBranchPicker: "Reportar una falla",
+  Feedback: "Envíanos tu opinión",
   Freezes: "Congelamientos",
+  Invoice: "Factura del pago",
   Invoices: "Facturas",
   MyPay: "Mis pagos",
+  NewClient: "Nueva clienta",
   Notifications: "Notificaciones",
+  // Tester NEW-B: Clases and QR de cobro open from it.
+  PaySalary: "Pagar sueldo",
+  PayStatement: "Tu pago",
   // E-D01: the Administrator's first tab opens on her «Inicio».
   Payments: "Inicio",
-  PayStatement: "Tu pago",
-  // E-D04: Confirmar pago goes back to «Pagos pendientes».
-  PendingPayments: "Pagos pendientes",
+  PayoutQr: "Mi QR de cobro",
+  // Tester OBS12: as the screen itself reads.
+  PendingPayments: "Pagos",
   Profile: "Perfil",
+  ReferralCode: "Tu código de referido",
+  ReportFault: "Reportar una falla",
+  RequestDaysOff: "Pedir días libres",
+  ReviewFreeze: "Revisar congelamiento",
   Salaries: "Sueldos",
+  SaleMistake: "Venta con error",
   Schedule: "Horario",
   SelectPlan: "Elige un plan",
   Today: "Hoy",
+  ViewAs: "Ver la app como…",
 };
 
 export function previousScreenLabel(
