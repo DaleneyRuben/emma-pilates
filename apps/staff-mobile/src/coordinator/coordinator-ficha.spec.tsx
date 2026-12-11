@@ -70,6 +70,16 @@ describe("the Coordinator's ficha", () => {
     expect(rows.queryByRole("button", { name: "Reservar clase" })).toBeNull();
   });
 
+  // Tester BUG6: the title takes what is left and «Anotar contacto» keeps its width.
+  it("keeps «Anotar contacto» whole beside «Contactos»", async () => {
+    const screen = await openLuciaAsCoordinator();
+
+    const title = await screen.findByTestId("client-contacts-title");
+    expect(title).toHaveStyle({ flex: 1, minWidth: 0 });
+    expect(within(title).getByRole("header", { name: "Contactos" })).toBeOnTheScreen();
+    expect(screen.getByTestId("client-overview-log-contact")).toHaveStyle({ flexShrink: 0 });
+  });
+
   // ST-CONTACTS handover: the notices ride over the tab bar, not inside the scroll.
   it("shows the logged-contact toast outside the ficha's scroll", async () => {
     const screen = await openLuciaAsCoordinator({
