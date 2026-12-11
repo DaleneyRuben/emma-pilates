@@ -171,6 +171,29 @@ describe("CancelledFold", () => {
   });
 });
 
+// Tester Android A1: «jue 10 dic · Equipetrol · 2/14 reservas» lost its end.
+// A shrink-only line in a row is measured one line tall on Android and the
+// hero clips the rest; a line that fills the row's width wraps in full.
+describe("NextClassHero detail", () => {
+  it("lets a long detail take the row's width and wrap", async () => {
+    const screen = await render(
+      <NextClassHero
+        detail="jue 10 dic · Equipetrol · 2/14 reservas"
+        eyebrow="Próxima · en 40 min"
+        title="16:03 · Mat Pilates"
+      />,
+    );
+
+    expect(screen.getByText("jue 10 dic · Equipetrol · 2/14 reservas")).toHaveStyle({
+      flex: 1,
+      minWidth: 0,
+    });
+    expect(screen.getByText("jue 10 dic · Equipetrol · 2/14 reservas")).not.toHaveProp(
+      "numberOfLines",
+    );
+  });
+});
+
 describe("ClassRow detail", () => {
   it("keeps a long detail on one line when asked", async () => {
     const screen = await render(
