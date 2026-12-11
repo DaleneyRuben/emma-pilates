@@ -91,7 +91,34 @@ export const replaceDraft = async (
     if (sameLines(existing, input)) return 'unchanged';
   }
   for (const row of overlapping) {
-    await withdraw(transaction, row.id, input.now);
+    if (row !== exact) await withdraw(transaction, row.id, input.now);
+  }
+  const lines = input.lines.map((line, position) => ({
+    id: randomUUID(),
+    kind: lineKinds[line.kind],
+    detail: line.detail,
+    amountCentavos: line.amountCentavos,
+    position,
+    createdAt: input.now,
+  }));
+  if (exact !== undefined) {
+    // iPad R-2b: the same period of the same Staff Member keeps its id, so a
+    // statement selected on the tablet survives a redraft. Its lines are
+    // replaced: the old ones soft deleted, the new ones created.
+    await transaction.payStatementLine.updateMany({
+      where: { payStatementId: exact.id, deletedAt: null },
+      data: { deletedAt: input.now },
+    });
+    await transaction.payStatement.update({
+      where: { id: exact.id },
+      data: {
+        totalCentavos: input.totalCentavos,
+        updatedAt: input.now,
+        lines: { create: lines },
+      },
+      select: { id: true },
+    });
+    return 'drafted';
   }
   await transaction.payStatement
     .create({
@@ -104,16 +131,7 @@ export const replaceDraft = async (
         totalCentavos: input.totalCentavos,
         createdAt: input.now,
         updatedAt: input.now,
-        lines: {
-          create: input.lines.map((line, position) => ({
-            id: randomUUID(),
-            kind: lineKinds[line.kind],
-            detail: line.detail,
-            amountCentavos: line.amountCentavos,
-            position,
-            createdAt: input.now,
-          })),
-        },
+        lines: { create: lines },
       },
       select: { id: true },
     })
