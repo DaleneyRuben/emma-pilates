@@ -62,4 +62,19 @@ describe("Fault report from Perfil", () => {
     // E-I10e: the form goes back to Perfil, with no class line.
     expect(screen.getByRole("button", { name: "Volver a Perfil" })).toBeOnTheScreen();
   });
+
+  // Tester nit: while the equipment loads, the band (title and back) is there.
+  it("shows the band while the Branch's equipment loads", async () => {
+    const fetcher = routeFetcher({
+      ...profileFaultRoutes("trainer", ["Achumani", "Norte"]),
+      "/api/v1/staff/branches/branch-norte/equipment": () =>
+        new Promise<Response>(() => undefined) as unknown as Response,
+    });
+    const screen = await openFaultFromProfile(fetcher, "trainer");
+    await fireEvent.press(await screen.findByRole("button", { name: /^Norte/ }));
+
+    expect(await screen.findByLabelText("Cargando equipos")).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Reportar una falla" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Volver a Perfil" })).toBeOnTheScreen();
+  });
 });
