@@ -75,6 +75,25 @@ describe("PaymentStatusView", () => {
     expect(onHome).toHaveBeenCalled();
   });
 
+  // Tester C2: a renewal paid ahead starts after the plan she has, so it is
+  // not active yet; the note says when it starts.
+  it("says when a confirmed plan that starts later begins", async () => {
+    const screen = await render(
+      <PaymentStatusView
+        endsOn="2027-02-07"
+        onHome={jest.fn()}
+        onPrimary={jest.fn()}
+        payment={payment}
+        startsOn="2027-01-09"
+        state="confirmed"
+      />,
+    );
+
+    expect(screen.getByText("Tu plan empieza el sáb 9 ene.")).toBeOnTheScreen();
+    expect(screen.queryByText("Tu plan ya está activo.")).toBeNull();
+    expect(screen.getByText("dom 7 feb")).toBeOnTheScreen();
+  });
+
   // FIX-090 (states review Y8): a reason without its full stop still ends
   // its sentence; round 2 (C11c) drops «Sube uno nuevo…» and says «Ir al inicio».
   it("ends the staff reason with a full stop and asks nothing more", async () => {
