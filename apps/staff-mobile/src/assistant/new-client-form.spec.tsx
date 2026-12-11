@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache, textVariants } from "@pilates/mobile-core";
+import { ScrollView } from "react-native";
 
 import { jsonResponse } from "../test-support";
 import { assistantRoutes, openClientSearch } from "./assistant-fixtures";
@@ -26,6 +27,21 @@ describe("Nueva clienta form", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
+    jest.restoreAllMocks();
+  });
+
+  // Tester OBS7: an empty save scrolls back up so «Faltan 4 datos» is in view.
+  it("scrolls back to the summary on each save with data missing", async () => {
+    const screen = await openNewClient();
+    const scrollTo = jest.spyOn(ScrollView.prototype, "scrollTo");
+
+    await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
+    await screen.findByText("Faltan 4 datos para guardar");
+    await waitFor(() => expect(scrollTo).toHaveBeenLastCalledWith({ animated: true, y: 0 }));
+
+    scrollTo.mockClear();
+    await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
+    await waitFor(() => expect(scrollTo).toHaveBeenLastCalledWith({ animated: true, y: 0 }));
   });
 
   it("draws white fields with a 400 outline and no example under the email", async () => {
