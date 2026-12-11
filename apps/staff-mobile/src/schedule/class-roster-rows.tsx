@@ -11,7 +11,6 @@ import {
   radii,
   spacing,
   StatePill,
-  SectionTitle,
   Text,
 } from "@pilates/mobile-core";
 import type { ReactNode } from "react";
@@ -140,7 +139,7 @@ export function BookedRows({
   );
 }
 
-/** «Lista de espera» (E-H12d/H13): her place; empty, only the title (E-H12). */
+/** «Lista de espera» (E-H12d/H13): her place; nothing while empty (tester OBS6). */
 export function WaitlistRows({
   entries,
   fetcher,
@@ -148,9 +147,7 @@ export function WaitlistRows({
   entries: readonly AdministratorRosterWaitlistEntryDto[];
   fetcher: typeof globalThis.fetch;
 }) {
-  if (entries.length === 0) {
-    return <SectionTitle>Lista de espera</SectionTitle>;
-  }
+  if (entries.length === 0) return null;
   return (
     <RowCard label="Lista de espera">
       {[...entries]
