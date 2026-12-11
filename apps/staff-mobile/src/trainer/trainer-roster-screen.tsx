@@ -1,4 +1,5 @@
 import {
+  getGetTrainerSessionRosterQueryKey,
   getListTrainerPendingAttendanceQueryKey,
   getListTrainerScheduleQueryKey,
   getTrainerSessionRoster,
@@ -20,6 +21,7 @@ import {
   spacing,
   surfaces,
   TextButton,
+  usePullToRefresh,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
@@ -106,6 +108,16 @@ export function TrainerRosterScreen({
     roster.data?.status === 200 ? roster.data.data.startsAt : undefined,
   );
   const now = useMinuteClock();
+  // Tester (final recheck): a pull reads the roster again, and the agenda its
+  // count comes from, and waits for both.
+  const refreshKeys = useMemo(
+    () => [
+      getGetTrainerSessionRosterQueryKey(route.params.sessionId),
+      getListTrainerScheduleQueryKey(),
+    ],
+    [route.params.sessionId],
+  );
+  const refreshControl = usePullToRefresh(refreshKeys);
   const trainerApi = useMemo(() => createTrainerApi(fetcher), [fetcher]);
 
   if (roster.isPending)
@@ -209,6 +221,7 @@ export function TrainerRosterScreen({
       {embedded ? null : <BackBar back="Agenda" onBack={() => navigation.goBack()} title={title} />}
       <Scroll
         contentContainerStyle={[bodyScroll.content, tablet && !embedded && styles.tablet]}
+        refreshControl={refreshControl}
         style={bodyScroll.scroll}
         testID="roster-scroll"
       >
