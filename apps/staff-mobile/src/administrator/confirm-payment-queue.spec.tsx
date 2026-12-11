@@ -158,7 +158,7 @@ describe("Confirmar pago, one payment after another", () => {
     expect(screen.getByText("Monto a verificar")).toBeOnTheScreen();
     expect(screen.getByText("Carla Mendoza · Paquete de 8 clases")).toBeOnTheScreen();
     // Audit E7 (rule 1): the back control names the list it opened from.
-    expect(screen.getByRole("button", { name: "Volver a Pagos pendientes" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Volver a Pagos" })).toBeOnTheScreen();
     // E-D04: no state on the hero of a payment to confirm.
     expect(screen.queryByText("Pendiente")).toBeNull();
     expect(screen.getByText("Bs 560")).toHaveStyle({ fontSize: 34 });
@@ -196,7 +196,7 @@ describe("Confirmar pago, one payment after another", () => {
     expect(confirmed).toHaveBeenCalledWith("payment-1");
     expect(screen.getByText("Confirmaste el pago de Carla")).toBeOnTheScreen();
     expect(screen.getByText("2 de 2 por confirmar")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Volver a Pagos pendientes" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Volver a Pagos" })).toBeOnTheScreen();
     await waitFor(() => {
       expect(screen.getByLabelText("Comprobante de transferencia")).toBeOnTheScreen();
     });

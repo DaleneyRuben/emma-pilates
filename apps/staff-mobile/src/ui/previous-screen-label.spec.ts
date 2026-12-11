@@ -8,9 +8,13 @@ const stack = (...names: string[]) => ({
 // Audit E7 (rule 1): a back control names the screen it returns to.
 describe("previousScreenLabel", () => {
   it.each([
-    // E-D02, E-D04: the Administrator's home is «Inicio»; Confirmar pago goes back to «Pagos pendientes».
+    // E-D02: the Administrator's home is «Inicio». Tester OBS12: Confirmar
+    // pago names the screen it returns to as that screen reads, «Pagos».
     [["Payments", "PendingPayments"], "Inicio"],
-    [["Payments", "PendingPayments", "ReviewPayment"], "Pagos pendientes"],
+    [["Payments", "PendingPayments", "ReviewPayment"], "Pagos"],
+    // Tester NEW-B: Clases and QR de cobro go back to «Pagar sueldo».
+    [["Payments", "Salaries", "PaySalary", "SalaryLines"], "Pagar sueldo"],
+    [["Payments", "Salaries", "PaySalary", "SalaryPayoutQr"], "Pagar sueldo"],
     // E-K01: «Para contactar» opens from the Coordinator's Inicio.
     [["CoordinatorHome", "ContactList"], "Inicio"],
     [["Payments", "AttendanceReviews", "AttendanceReview"], "Asistencia por revisar"],
