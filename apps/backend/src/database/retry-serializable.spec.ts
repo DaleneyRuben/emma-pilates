@@ -39,6 +39,28 @@ describe('retrySerializable', () => {
     expect(execute).toHaveBeenCalledTimes(2);
   });
 
+  // OBS20: a conflict detected at COMMIT reaches the caller as the bare
+  // driver adapter error, without a Prisma code.
+  it('retries a serialization conflict raised at commit', async () => {
+    const conflict = Object.assign(new Error('TransactionWriteConflict'), {
+      name: 'DriverAdapterError',
+      cause: {
+        originalCode: '40001',
+        kind: 'TransactionWriteConflict',
+      },
+    });
+    const execute = jest
+      .fn()
+      .mockRejectedValueOnce(conflict)
+      .mockResolvedValueOnce('booking-id');
+    const sleep = jest.fn().mockResolvedValue(undefined);
+
+    await expect(retrySerializable(execute, { sleep })).resolves.toBe(
+      'booking-id',
+    );
+    expect(execute).toHaveBeenCalledTimes(2);
+  });
+
   it('does not retry other raw query failures', async () => {
     const failure = {
       code: 'P2010',
