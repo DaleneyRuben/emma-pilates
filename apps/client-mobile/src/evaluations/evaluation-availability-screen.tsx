@@ -26,10 +26,11 @@ import {
   FootScrollView,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { useBackLabel } from "../ui/back-label";
+import { useAndroidBack } from "../ui/use-android-back";
 import { useClientFetcher } from "../client-fetcher";
 import { PastEvaluations } from "./evaluation-card";
 import {
@@ -115,6 +116,8 @@ export function EvaluationAvailabilityScreen({
     movedNotice ?? (confirmed === null ? null : { evaluation: confirmed });
 
   const backLabel = useBackLabel();
+  const stopMoving = useCallback(() => setMoving(null), []);
+  useAndroidBack(moving !== null, stopMoving);
   const header = (
     <ScreenTopBar
       backLabel={backLabel}
