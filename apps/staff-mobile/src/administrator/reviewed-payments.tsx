@@ -150,7 +150,7 @@ function ReviewedRow({
         // Tester BUG8: beside the amount the long tag squashed the name; under
         // the text it keeps the text column's width on phone and tablet.
         tag === null ? undefined : (
-          <StatePill testID={`reviewed-payment-tag-${payment.id}`} tone="soft">
+          <StatePill testID={`reviewed-payment-tag-${payment.id}`} tone="soft" wrap>
             {tag}
           </StatePill>
         )

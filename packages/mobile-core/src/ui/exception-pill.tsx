@@ -25,12 +25,15 @@ export function StatePill({
   style,
   testID = "exception-pill",
   tone = "outline",
+  wrap = false,
 }: {
   children: string;
   /** A row that centres its children passes `alignSelf: "center"`. */
   style?: StyleProp<ViewStyle>;
   testID?: string;
   tone?: StatePillTone;
+  /** A long tag under a row's text wraps rather than cutting its words (tester, final recheck). */
+  wrap?: boolean;
 }) {
   const ink =
     tone === "solid" || tone === "destructivo"
@@ -39,8 +42,16 @@ export function StatePill({
         ? "destructivo"
         : "ink";
   return (
-    <View style={[styles.pill, grounds[tone], style]} testID={testID}>
-      <Text numberOfLines={1} tone={ink} variant="pastilla">
+    <View
+      style={[styles.pill, grounds[tone], wrap ? styles.wrap : undefined, style]}
+      testID={testID}
+    >
+      <Text
+        numberOfLines={wrap ? undefined : 1}
+        style={wrap ? styles.wrapText : undefined}
+        tone={ink}
+        variant="pastilla"
+      >
         {children}
       </Text>
     </View>
@@ -61,4 +72,6 @@ const styles = StyleSheet.create({
     minHeight: 24,
     paddingHorizontal: spacing.sm,
   },
+  wrap: { flexShrink: 1, paddingVertical: 2 },
+  wrapText: { flexShrink: 1 },
 });
