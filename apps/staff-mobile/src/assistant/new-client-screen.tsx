@@ -65,6 +65,8 @@ export function NewClientScreen() {
   const [referralCode, setReferralCode] = useState("");
   const [codeUnknown, setCodeUnknown] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  // Tester OBS7: each save with data missing scrolls up to the summary or first field.
+  const [incompleteSaves, setIncompleteSaves] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const [emailInUse, setEmailInUse] = useState(false);
@@ -120,6 +122,7 @@ export function NewClientScreen() {
       phoneMistake !== null ||
       channel === null
     ) {
+      setIncompleteSaves((count) => count + 1);
       return;
     }
     setSubmitting(true);
@@ -200,7 +203,10 @@ export function NewClientScreen() {
       <BackBar onBack={() => navigation.goBack()} title="Nueva clienta" />
       <CenteredCard maxWidth={560} style={styles.column}>
         <View style={bodyScroll.clip}>
-          <FormScrollView contentContainerStyle={bodyScroll.content}>
+          <FormScrollView
+            contentContainerStyle={bodyScroll.content}
+            revealTopOn={incompleteSaves === 0 ? null : `incomplete-${incompleteSaves}`}
+          >
             {selfRegistered !== null ? (
               <SelfRegisteredNotice
                 clientId={selfRegistered.clientId}
