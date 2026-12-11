@@ -30,6 +30,15 @@ describe("HomeTile", () => {
     expect(onPress).toHaveBeenCalled();
   });
 
+  // Tester Android A3 (E-D01): «Días libres por aprobar» wraps, never «Días libres por aprob…».
+  it("lets a long label wrap instead of cutting it", async () => {
+    const screen = await render(
+      <HomeTile figure="1" icon="calendar" label="Días libres por aprobar" onPress={jest.fn()} />,
+    );
+
+    expect(screen.getByText("Días libres por aprobar")).not.toHaveProp("numberOfLines");
+  });
+
   it("goes without a tag or sub-line, as the coordinator's «Congelamientos»", async () => {
     const screen = await render(
       <HomeTile figure="0" icon="snowflake" label="Congelamientos" onPress={jest.fn()} />,
