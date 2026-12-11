@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import type { AddressInfo, Server } from 'node:net';
 import type { INestApplication } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import request from 'supertest';
@@ -40,6 +41,7 @@ const matrix = {
 describe('authorization matrix: Administrator and Coordinator', () => {
   let world: EvaluationTestWorld;
   let app: INestApplication<App>;
+  let baseUrl: string;
   let routes: { method: Method; path: string }[];
   let document: OpenApiDocument;
   let realIds: Record<Role, RealIds>;
@@ -91,7 +93,7 @@ describe('authorization matrix: Administrator and Coordinator', () => {
       role,
       browser ? 'ADMIN_WEB' : 'MOBILE',
     );
-    let pending = request(app.getHttpServer())
+    let pending = request(baseUrl)
       [method](address)
       .set('Origin', trustedOrigin)
       .set('Idempotency-Key', randomUUID());
@@ -154,6 +156,15 @@ describe('authorization matrix: Administrator and Coordinator', () => {
     });
     document = configureApplication(app) as unknown as OpenApiDocument;
     await app.init();
+    // Flake fix: request(app.getHttpServer()) listened anew on the IPv6
+    // wildcard for each of ~700 requests and dialled 127.0.0.1, so a port
+    // another process held on 127.0.0.1 (a simulator, another test run)
+    // now and then took the request: a stray 404 or a reset (answered 0).
+    // One exact 127.0.0.1 bind cannot be shared.
+    await app.listen(0, '127.0.0.1');
+    const server = app.getHttpServer() as unknown as Server;
+    const bound = server.address() as AddressInfo;
+    baseUrl = `http://127.0.0.1:${bound.port}`;
     realIds = {
       administrator: await findRealIds(world.prisma, 0),
       coordinator: await findRealIds(world.prisma, 1),
