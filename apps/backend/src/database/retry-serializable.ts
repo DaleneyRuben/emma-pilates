@@ -3,25 +3,32 @@ type RetryOptions = {
   /** Another failure that a fresh snapshot can clear, such as a unique code
    * claimed under a snapshot taken before a concurrent commit (BKM-017). */
   retryAlso?: (error: unknown) => boolean;
+  /** Spreads each backoff so racing transactions do not retry in step. */
+  random?: () => number;
 };
 
 const maxAttempts = 5;
 
 type PrismaFailure = {
   code?: unknown;
+  name?: unknown;
+  cause?: { originalCode?: unknown };
   meta?: { driverAdapterError?: { cause?: { originalCode?: unknown } } };
 };
 
 // A raw query (such as a FOR UPDATE lock) reports a serialization failure as
-// P2010 carrying the PostgreSQL 40001 code instead of P2034.
-const isWriteConflict = (error: unknown): boolean => {
+// P2010 carrying the PostgreSQL 40001 code instead of P2034, and a conflict
+// found at COMMIT arrives as the bare driver adapter error (OBS20).
+export const isWriteConflict = (error: unknown): boolean => {
   if (typeof error !== 'object' || error === null) return false;
   const failure = error as PrismaFailure;
 
   return (
     failure.code === 'P2034' ||
     (failure.code === 'P2010' &&
-      failure.meta?.driverAdapterError?.cause?.originalCode === '40001')
+      failure.meta?.driverAdapterError?.cause?.originalCode === '40001') ||
+    (failure.name === 'DriverAdapterError' &&
+      failure.cause?.originalCode === '40001')
   );
 };
 
@@ -30,7 +37,11 @@ const wait = (milliseconds: number): Promise<void> =>
 
 export const retrySerializable = async <Result>(
   execute: () => Promise<Result>,
-  { sleep = wait, retryAlso = () => false }: RetryOptions = {},
+  {
+    sleep = wait,
+    retryAlso = () => false,
+    random = Math.random,
+  }: RetryOptions = {},
 ): Promise<Result> => {
   for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
     try {
@@ -38,7 +49,8 @@ export const retrySerializable = async <Result>(
     } catch (error) {
       const retryable = isWriteConflict(error) || retryAlso(error);
       if (!retryable || attempt === maxAttempts - 1) throw error;
-      await sleep(10 * 2 ** attempt);
+      const backoff = 10 * 2 ** attempt;
+      await sleep(backoff + Math.floor(random() * backoff));
     }
   }
 
