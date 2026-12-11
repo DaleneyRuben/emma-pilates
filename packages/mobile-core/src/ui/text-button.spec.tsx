@@ -41,7 +41,9 @@ describe("TextButton", () => {
     });
   });
 
-  it("draws every link, disabled or not, in the same ink", async () => {
+  // Tester OBS18: an off link must not look like an on one; it turns Palo de
+  // rosa without its underline and, given a reason, says why in its words.
+  it("draws a disabled link in palo de rosa without its underline", async () => {
     const screen = await render(
       <>
         <TextButton label="Cancelar reserva" onPress={jest.fn()} />
@@ -50,7 +52,26 @@ describe("TextButton", () => {
     );
 
     expect(screen.getByText("Cancelar reserva")).toHaveStyle({ color: "#93615D" });
-    expect(screen.getByText("Volver")).toHaveStyle({ color: "#93615D" });
+    expect(screen.getByText("Volver")).toHaveStyle({
+      color: "#B78380",
+      textDecorationLine: "none",
+    });
     expect(screen.getByRole("button", { name: "Volver" })).toBeDisabled();
+  });
+
+  it("names why a disabled link is off in its words and its hint", async () => {
+    const screen = await render(
+      <TextButton
+        disabled
+        disabledReason="Cambiar de clase · desde 2 h 30 antes"
+        label="Cambiar de clase"
+        onPress={jest.fn()}
+      />,
+    );
+
+    const button = screen.getByRole("button", { name: "Cambiar de clase" });
+    expect(button).toBeDisabled();
+    expect(button).toHaveProp("accessibilityHint", "Cambiar de clase · desde 2 h 30 antes");
+    expect(screen.getByText("Cambiar de clase · desde 2 h 30 antes")).toBeOnTheScreen();
   });
 });
