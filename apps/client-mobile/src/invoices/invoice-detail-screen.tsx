@@ -61,7 +61,15 @@ function Details({ invoice }: { invoice: ClientInvoiceDto }) {
 
 // Follow-up 256 § 3 (verification n.º 45): a PDF shows its first page and
 // opens every page in the viewer, whose footer downloads it too.
-function Preview({ invoice, footer }: { invoice: ClientInvoiceDto; footer: ReactNode }) {
+function Preview({
+  invoice,
+  footer,
+  onOpen,
+}: {
+  invoice: ClientInvoiceDto;
+  footer: ReactNode;
+  onOpen: () => void;
+}) {
   const fetcher = useClientFetcher();
   const pdf = invoice.file?.mediaType === "application/pdf";
   const image = useQuery({
@@ -77,6 +85,7 @@ function Preview({ invoice, footer }: { invoice: ClientInvoiceDto; footer: React
         fetcher={fetcher}
         fileName={invoice.file?.fileName ?? "Factura.pdf"}
         footer={footer}
+        onOpen={onOpen}
         pageUrl={(page) => getGetCurrentClientInvoicePageUrl(invoice.paymentId, page)}
       />
     );
@@ -206,6 +215,8 @@ export function InvoiceDetailScreen({ route }: { route: { params: { paymentId: s
               />
             }
             invoice={invoice}
+            // Tester item 5: the failure notice belongs to the last try.
+            onOpen={() => setFailed(false)}
           />
         </View>
         <Details invoice={invoice} />

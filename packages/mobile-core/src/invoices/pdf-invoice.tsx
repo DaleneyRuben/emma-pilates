@@ -34,6 +34,7 @@ export function PdfInvoice({
   fetcher,
   fileName,
   footer,
+  onOpen,
   pageUrl,
 }: {
   cacheKey: readonly unknown[];
@@ -42,6 +43,8 @@ export function PdfInvoice({
   /** Shown with a document glyph when the first page cannot be drawn. */
   fileName: string;
   footer?: ReactNode;
+  /** Called when the viewer opens (the client clears a stale download notice). */
+  onOpen?: () => void;
   pageUrl: (page: number) => string;
 }) {
   const [open, setOpen] = useState(false);
@@ -80,7 +83,10 @@ export function PdfInvoice({
       <Pressable
         accessibilityLabel={`Ver la factura, ${pagesLabel(count)}`}
         accessibilityRole="button"
-        onPress={() => setOpen(true)}
+        onPress={() => {
+          onOpen?.();
+          setOpen(true);
+        }}
         style={({ pressed }) => [
           styles.thumbnail,
           compact && styles.compactPage,
