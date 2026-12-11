@@ -112,7 +112,8 @@ price or the launch discount**, because the offer is temporary (owner,
 | Phone screenshots (1080 × 1920) | `graphics/play/phone/client/1-reservar.png` … `5-invita.png` | `graphics/play/phone/staff/1-agenda.png` … `5-codigo.png` |
 | 7- and 10-inch tablet screenshots (1440 × 2560, the same set for both) | `graphics/play/tablet/client/` | `graphics/play/tablet/staff/` |
 
-The App Store sizes come from the same captures: `graphics/apple/iphone-6.9/`
+The App Store sizes come from the same captures: `graphics/apple/iphone-6.3/`
+(1206 × 2622, the required iPhone size), `graphics/apple/iphone-6.9/`
 (1320 × 2868) and `graphics/apple/ipad-13/` (2064 × 2752), one folder per app
 ([app-store.md](./app-store.md)); App Store Connect takes the Emma Pilates
 iPhone and iPad sets (the client supports tablets since follow-up 289, 2026-11-24),
