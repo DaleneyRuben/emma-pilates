@@ -245,7 +245,10 @@ describe("Staff Perfil photo", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Cambiar foto" }));
 
-    expect(await screen.findByTestId("photo-upload-ring")).toBeOnTheScreen();
+    expect(await screen.findByTestId("photo-upload-ring")).toHaveProp(
+      "accessibilityLabel",
+      "Subiendo foto",
+    );
     expect(screen.getByLabelText("Foto de Daniela Ortiz")).toHaveProp("source", {
       uri: "file:///me.jpg",
     });
@@ -312,7 +315,10 @@ describe("Staff Perfil photo", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Quitar foto" }));
 
     await waitFor(() => expect(finish).toBeDefined());
-    expect(screen.getByTestId("photo-upload-ring")).toBeOnTheScreen();
+    expect(screen.getByTestId("photo-upload-ring")).toHaveProp(
+      "accessibilityLabel",
+      "Quitando foto",
+    );
     expect(screen.queryByText("Quitando foto…")).toBeNull();
     expect(screen.queryByRole("button", { name: "Cambiar foto" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Quitar foto" })).toBeNull();
