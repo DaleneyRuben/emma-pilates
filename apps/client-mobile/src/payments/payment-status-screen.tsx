@@ -1,11 +1,19 @@
 import { useGetCurrentClientSubscription, useGetCurrentPayment } from "@pilates/api-contracts";
-import { QueryFailure, Screen, ScreenTopBar, spacing, TabletColumn } from "@pilates/mobile-core";
+import {
+  boliviaCivilDate,
+  QueryFailure,
+  Screen,
+  ScreenTopBar,
+  spacing,
+  TabletColumn,
+} from "@pilates/mobile-core";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useCallback } from "react";
 import { BackHandler, StyleSheet } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
 import { useBackLabel } from "../ui/back-label";
+import { confirmedTerm } from "./confirmed-term";
 import { PaymentStatusLoading } from "./payment-loading";
 import { PaymentStatusView } from "./payment-status-view";
 import { useResendReceipt } from "./use-resend-receipt";
@@ -85,14 +93,19 @@ export function PaymentStatusScreen() {
   }
 
   const current = payment.data.data;
-  const active =
-    subscription.data?.status === 200 ? (subscription.data.data.subscription ?? null) : null;
+  const plans = subscription.data?.status === 200 ? subscription.data.data : undefined;
+  const term = confirmedTerm(
+    current,
+    plans?.subscription,
+    plans?.nextSubscription,
+    boliviaCivilDate(new Date()),
+  );
 
   return (
     <Screen style={styles.screen}>
       <PaymentStatusView
         busy={retrying}
-        endsOn={active?.endsOn}
+        endsOn={term.endsOn}
         error={error}
         onHome={goHome}
         onPrimary={
@@ -103,6 +116,7 @@ export function PaymentStatusScreen() {
               : undefined
         }
         payment={current}
+        startsOn={term.startsOn}
         state={
           current.state === "confirmed" || current.state === "rejected" ? current.state : "pending"
         }

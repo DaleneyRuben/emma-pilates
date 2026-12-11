@@ -91,6 +91,7 @@ export function PaymentStatusView({
   onHome,
   onPrimary,
   payment,
+  startsOn,
   state,
 }: {
   busy?: boolean;
@@ -102,6 +103,8 @@ export function PaymentStatusView({
   /** «Reservar una clase» once confirmed; «Subir otro comprobante» once rejected. */
   onPrimary?: () => void;
   payment: StatusPayment;
+  /** Tester C2: a confirmed Plan that starts after today (a renewal paid ahead). */
+  startsOn?: string;
   state: PaymentStatusState;
 }) {
   const amount = formatBolivianos(payment.amountDueCentavos);
@@ -114,7 +117,11 @@ export function PaymentStatusView({
       <PaymentLayout
         error={error}
         icon="check"
-        note="Tu plan ya está activo."
+        note={
+          startsOn === undefined
+            ? "Tu plan ya está activo."
+            : `Tu plan empieza el ${formatCivilDate(startsOn)}.`
+        }
         primaryAction={
           onPrimary === undefined ? undefined : { label: "Reservar una clase", onPress: onPrimary }
         }
