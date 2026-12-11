@@ -14,6 +14,7 @@ import {
   EmptyState,
   ExceptionPill,
   FootScrollView,
+  formatCancellationWindow,
   formatTimeRange,
   illustrations,
   isInsideCancellationWindow,
@@ -112,6 +113,10 @@ function BookingCard({
           onPress={onCancel}
           secondary={{
             disabled: !insideWindow,
+            // Tester OBS18: off outside the window, it says from when it opens.
+            disabledReason: windowKnown
+              ? `Cambiar de clase · desde ${formatCancellationWindow(cancellationWindowMinutes)} antes`
+              : undefined,
             label: "Cambiar de clase",
             onPress: onReschedule,
             testID: `booking-reschedule-${id}`,
