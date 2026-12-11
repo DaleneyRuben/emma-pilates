@@ -1,6 +1,7 @@
 // The app icons the owner picked on 2026-12-11 from the Claude Design canvas
-// «Emma Pilates · Gráficas de tienda e icono»: client «C5» (crema, a fine
-// arcilla ring, the emblem in palo de rosa) and staff «S4» (a soft palo de
+// «Emma Pilates · Gráficas de tienda e icono»: client «C2» (a soft light from
+// white through rosa 100 to rubor, a larger emblem in rosa profundo, no ring;
+// it replaced «C5» the same day) and staff «S4» (a soft palo de
 // rosa gradient, a rubor ring, the emblem in crema). They replace the
 // gradient client icon and the grey staff icon in the next native release.
 //
@@ -21,12 +22,18 @@ const root = path.resolve(import.meta.dirname, "../..");
 const require = createRequire(path.join(root, "apps/admin-web/package.json"));
 const { chromium } = require("@playwright/test");
 
-const rosa = { palo: "#B78380", arcilla: "#CDA697", rubor: "#E7CCBF", crema: "#F9F4F2" };
+const rosa = { white: "#FFFBFB", 100: "#F9E7DF", rubor: "#E7CCBF", palo: "#B78380", profundo: "#93615D", crema: "#F9F4F2" };
 
-// Per app: the ground, the ring and the emblem colour.
+// Per app: the ground, the ring (none for the client), the emblem colour and
+// how large the emblem is drawn (mask size, of the icon).
 const icons = {
-  client: { ground: rosa.crema, ring: rosa.arcilla, emblem: rosa.palo },
-  staff: { ground: `linear-gradient(180deg, ${rosa.palo}, #A5736F)`, ring: rosa.rubor, emblem: rosa.crema },
+  client: {
+    ground: `linear-gradient(180deg, ${rosa.white} 0%, ${rosa[100]} 50%, ${rosa.rubor} 100%)`,
+    ring: null,
+    emblem: rosa.profundo,
+    emblemSize: "150%",
+  },
+  staff: { ground: `linear-gradient(180deg, ${rosa.palo}, #A5736F)`, ring: rosa.rubor, emblem: rosa.crema, emblemSize: "124%" },
 };
 
 // Android shows only the centred 72 of 108 dp of an adaptive layer, inside a
@@ -37,7 +44,7 @@ const dataUri = (file) => `data:image/png;base64,${readFileSync(file).toString("
 
 // One icon at `size` px. `ground: false` leaves the ground transparent (the
 // adaptive foreground); `scale` shrinks the ring and emblem around the centre.
-function iconHtml({ size, ground, ring, emblem, mask, scale = 1, withGround = true }) {
+function iconHtml({ size, ground, ring, emblem, emblemSize, mask, scale = 1, withGround = true }) {
   const k = size / 200;
   const art = size * scale;
   const offset = (size - art) / 2;
@@ -46,8 +53,8 @@ function iconHtml({ size, ground, ring, emblem, mask, scale = 1, withGround = tr
   body { width: ${size}px; height: ${size}px; position: relative; overflow: hidden; background: ${withGround ? ground : "transparent"}; }
   .art { position: absolute; left: ${offset}px; top: ${offset}px; width: ${art}px; height: ${art}px; }
   .ring { position: absolute; left: 7%; top: 7%; width: 86%; height: 86%; box-sizing: border-box; border-radius: 50%; border: ${(2.5 * k * scale).toFixed(2)}px solid ${ring}; }
-  .emblem { position: absolute; inset: 0; background: ${emblem}; -webkit-mask: url(${mask}) center / 124% no-repeat; mask: url(${mask}) center / 124% no-repeat; }
-  </style></head><body><div class="art"><div class="ring"></div><div class="emblem"></div></div></body></html>`;
+  .emblem { position: absolute; inset: 0; background: ${emblem}; -webkit-mask: url(${mask}) center / ${emblemSize} no-repeat; mask: url(${mask}) center / ${emblemSize} no-repeat; }
+  </style></head><body><div class="art">${ring ? '<div class="ring"></div>' : ""}<div class="emblem"></div></div></body></html>`;
 }
 
 const only = process.argv.slice(2).find((arg) => arg in icons);
