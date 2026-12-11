@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { PaymentKind, PaymentState } from '../../src/generated/prisma/client';
 import { AdministrationError } from '../../src/booking/administration/administration-errors';
 import { createPrismaClientSales } from '../../src/booking/payments/client-sales/prisma-client-sales';
 import { createPrismaSaleMistakes } from '../../src/booking/payments/mistake-reports/prisma-sale-mistakes';
@@ -83,6 +84,41 @@ describe('the Client’s sales on her file', () => {
         await world.principalOf('camila.rojas@example.com'),
       ),
     ).resolves.toMatchObject({ items: [{ paymentId: sale.id }] });
+  });
+
+  // Tester NEW-E: a paid Evaluation stores her Plan name as its snapshot, so
+  // «Ventas» names it the way «Revisados» does.
+  it('names an Evaluation sale «Evaluación nutricional»', async () => {
+    const carolina = await world.principalOf('carolina.rivas@example.com');
+    const lucia = await world.principalOf('lucia@example.com');
+    const clientId =
+      lucia.identity.kind === 'client' ? lucia.identity.clientId : '';
+    const evaluation = await world.prisma.payment.create({
+      data: {
+        clientId,
+        planId: deterministicId('plan:paquete-8'),
+        planNameSnapshot: 'Paquete de 8 clases',
+        durationDaysSnapshot: 30,
+        classAllowanceSnapshot: 1,
+        planPriceCentavos: 7_000,
+        creditAppliedCentavos: 0,
+        amountDueCentavos: 7_000,
+        startsOn: fixtureNow,
+        method: 'TRANSFER',
+        kind: PaymentKind.EVALUATION,
+        state: PaymentState.PENDING,
+        submittedByAccountId: lucia.accountId,
+        submittedAt: new Date(fixtureNow.getTime() + 60_000),
+      },
+      select: { id: true },
+    });
+
+    const listed = await sales().list(clientId, carolina);
+    expect(listed.items[0]).toMatchObject({
+      paymentId: evaluation.id,
+      kind: 'evaluation',
+      planName: 'Evaluación nutricional',
+    });
   });
 
   it('refuses other Roles and unknown Clients', async () => {
