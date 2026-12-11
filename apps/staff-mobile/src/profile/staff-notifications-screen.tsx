@@ -31,6 +31,7 @@ import {
   type StaffNotificationRoute,
 } from "../notifications/notification-destinations";
 import { groupNotifications } from "../notifications/notification-groups";
+import { openNoticeRoute } from "../notifications/open-notice-route";
 import { DeniedNotice, NotificationEntries } from "../notifications/notification-entries";
 import { splitStaffNotices } from "../notifications/review-notices";
 import { ReviewSections } from "../notifications/review-sections";
@@ -46,10 +47,12 @@ const queryKeys = [getListNotificationsQueryKey(params), getGetUnreadNotificatio
  * of the same kind collapse into one row, unread marked by a dot only.
  */
 export function StaffNotificationsScreen() {
-  const navigation = useNavigation<{
-    goBack: () => void;
-    navigate: (...route: StaffNotificationRoute) => void;
-  }>();
+  const navigation = useNavigation<
+    Parameters<typeof openNoticeRoute>[0] & {
+      goBack: () => void;
+      navigate: (...route: StaffNotificationRoute) => void;
+    }
+  >();
   const backLabel = usePreviousScreenLabel();
   const fetcher = useStaffFetcher();
   const role = useMobileIdentity().session?.role;
@@ -131,7 +134,7 @@ export function StaffNotificationsScreen() {
       notification.destinationId ?? null,
       notification.type,
     );
-    if (route !== null) navigation.navigate(...route);
+    if (route !== null) openNoticeRoute(navigation, route);
   };
 
   const anyUnread = items.some((item) => !item.readAt);
