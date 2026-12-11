@@ -68,9 +68,7 @@ describe('approving a statement drafted before its period ended', () => {
     const drafted = (
       await payStatementsAt(world, noon).listStatements(day, admin)
     ).find((row) => row.staffMemberId === emmaId)!;
-    expect(drafted.lines).toEqual([
-      expect.objectContaining({ kind: 'class' }),
-    ]);
+    expect(drafted.lines).toEqual([expect.objectContaining({ kind: 'class' })]);
 
     // Wednesday 10 November, 09:00: the period is over, nobody redrafted it.
     const nextMorning = new Date('2027-11-10T13:00:00.000Z');
