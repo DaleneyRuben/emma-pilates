@@ -34,10 +34,12 @@ const fonts = {
 };
 
 // Each target: the store folder, the device frame and the size in pixels.
-// Play: phone 9:16, tablet 9:16. Apple: iPhone 6.9" and iPad 13".
+// Play: phone 9:16, tablet 9:16. Apple: iPhone 6.3" (the size App Store
+// Connect requires since 2026), iPhone 6.9" and iPad 13".
 const targets = [
   { out: "play/phone", device: "phone", width: 1080, height: 1920 },
   { out: "play/tablet", device: "tablet", width: 1440, height: 2560 },
+  { out: "apple/iphone-6.3", device: "phone", width: 1206, height: 2622 },
   { out: "apple/iphone-6.9", device: "phone", width: 1320, height: 2868 },
   { out: "apple/ipad-13", device: "tablet", width: 2064, height: 2752 },
 ];
