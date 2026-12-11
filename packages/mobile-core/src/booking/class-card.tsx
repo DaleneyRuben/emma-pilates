@@ -342,7 +342,9 @@ const styles = StyleSheet.create({
   // Rule 32: the chosen row is filled rosa profundo.
   selected: { backgroundColor: colors.primary },
   heroDetail: { alignItems: "center", flexDirection: "row", gap: spacing.smd },
-  heroDetailText: { flexShrink: 1 },
+  // Tester Android A1: a shrink-only line is measured one line tall on Android
+  // and the hidden overflow clipped «reservas»; filling the row it wraps.
+  heroDetailText: { flex: 1, minWidth: 0 },
   heroFigure: {
     height: 112 / 1.07,
     opacity: 0.9,
