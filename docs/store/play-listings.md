@@ -112,10 +112,16 @@ price or the launch discount**, because the offer is temporary (owner,
 | Phone screenshots (1080 × 1920) | `graphics/play/phone/client/1-reservar.png` … `5-invita.png` | `graphics/play/phone/staff/1-agenda.png` … `5-codigo.png` |
 | 7- and 10-inch tablet screenshots (1440 × 2560, the same set for both) | `graphics/play/tablet/client/` | `graphics/play/tablet/staff/` |
 
-The App Store sizes come from the same captures: `graphics/apple/iphone-6.9/`
+The App Store sizes come from the same captures: `graphics/apple/iphone-6.3/`
+(1206 × 2622, the required iPhone size), `graphics/apple/iphone-6.9/`
 (1320 × 2868) and `graphics/apple/ipad-13/` (2064 × 2752), one folder per app
-([app-store.md](./app-store.md)); App Store Connect takes only the Emma Pilates
-iPhone set, since the client is an iPhone app and Staff goes out ad hoc.
+([app-store.md](./app-store.md)); App Store Connect takes the Emma Pilates
+iPhone and iPad sets (the client supports tablets since follow-up 289, 2026-11-24),
+while Staff goes out ad hoc.
+
+The screenshots were last captured on 2026-12-11 from the redesigned 1.5.0
+screens (AFT-032): the same five screens and titles per app, with tablet
+captures in the real tablet layouts.
 
 **To make them again** after a screen changes:
 
@@ -126,7 +132,12 @@ iPhone set, since the client is an iPhone app and Staff goes out ad hoc.
    code, fills the first Tuesday or Thursday two to six days ahead with six classes
    for «Reservar» (it prints the date), and
    starts a class of Daniela's a few minutes later so its roster can be
-   photographed while attendance is open.
+   photographed while attendance is open. If the seed runs at night, that
+   class and Daniela's agenda land at odd hours: move the class to a daytime
+   slot in the database and cancel her other classes that day (state
+   `cancelled`, never deleted), then photograph the Trainer screens with the
+   Staff app's clock shifted into the class (a temporary `Date` patch that is
+   never committed).
 2. Capture the raw screens of both apps on the iPhone 16 Pro and the iPad Pro
    11 Simulators, with the status bar at 9:41 and a full battery
    (`xcrun simctl status_bar <udid> override --time 9:41 --batteryState charged --batteryLevel 100`;
