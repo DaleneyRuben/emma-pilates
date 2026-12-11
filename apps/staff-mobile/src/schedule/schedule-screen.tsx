@@ -144,6 +144,28 @@ export function ScheduleScreen() {
       selected={view}
     />
   );
+  // Tester BUG10: both sides share the Branch and the chosen day.
+  const week = (
+    <View style={[styles.week, several && styles.weekCard]} testID="schedule-week">
+      {several ? (
+        <View style={styles.branch}>
+          <BranchField
+            onSelect={branches.select}
+            options={branches.options}
+            selectedId={branch.id}
+            selectedName={branch.name}
+          />
+        </View>
+      ) : null}
+      <DayStrip
+        dates={dates}
+        onSelect={setSelectedDate}
+        selected={selectedDate}
+        testIDPrefix="schedule-day"
+        today={today}
+      />
+    </View>
+  );
   if (evaluations) {
     return (
       <Screen style={styles.screen}>
@@ -154,6 +176,7 @@ export function ScheduleScreen() {
           style={bodyScroll.scroll}
         >
           {selector}
+          {week}
           <EvaluationsDayList branchId={branch.id} date={selectedDate} />
         </FootScrollView>
       </Screen>
@@ -179,25 +202,7 @@ export function ScheduleScreen() {
           {role === "coordinator" ? <EquipmentFaultsRow /> : null}
         </PlainRowGroup>
       )}
-      <View style={[styles.week, several && styles.weekCard]} testID="schedule-week">
-        {several ? (
-          <View style={styles.branch}>
-            <BranchField
-              onSelect={branches.select}
-              options={branches.options}
-              selectedId={branch.id}
-              selectedName={branch.name}
-            />
-          </View>
-        ) : null}
-        <DayStrip
-          dates={dates}
-          onSelect={setSelectedDate}
-          selected={selectedDate}
-          testIDPrefix="schedule-day"
-          today={today}
-        />
-      </View>
+      {week}
       {sessions.isPending ? (
         <LoadingState label="Cargando clases" />
       ) : sessions.isError || sessions.data.status !== 200 ? (
