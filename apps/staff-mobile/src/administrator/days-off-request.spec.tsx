@@ -142,6 +142,34 @@ describe("Días libres (E-D44/D44a)", () => {
     expect(await screen.findByText("Rechazaste el pedido de Gabriela.")).toBeOnTheScreen();
   });
 
+  // Tester BUG9: the list leaves out a rejected request, so the screen keeps what she decided.
+  it("shows the rejected request with its state and reason", async () => {
+    let rejected = false;
+    const { screen } = await openRequest("administrator", {
+      [daysOffPath]: () => jsonResponse({ items: rejected ? [] : [request] }),
+      [rejectPath]: () => {
+        rejected = true;
+        return new Response(null, { status: 204 });
+      },
+    });
+
+    await fireEvent.press(screen.getByRole("button", { name: "Rechazar" }));
+    await fireEvent.changeText(
+      await screen.findByLabelText("Motivo para Gabriela"),
+      "Hay mucha demanda.",
+    );
+    await fireEvent.press(screen.getByRole("button", { name: "Rechazar el pedido" }));
+
+    expect(await screen.findByText("Rechazaste el pedido de Gabriela.")).toBeOnTheScreen();
+    const hero = within(await screen.findByTestId("days-off-hero"));
+    expect(hero.getByText("Pidió días libres del lun 14 al mié 16 dic (3 días)")).toBeOnTheScreen();
+    const data = within(screen.getByTestId("days-off-data"));
+    expect(data.getByText("Rechazado")).toBeOnTheScreen();
+    expect(data.getByText("Hay mucha demanda.")).toBeOnTheScreen();
+    expect(screen.queryByText("Este pedido ya no existe.")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Aprobar" })).toBeNull();
+  });
+
   it("goes back from the refusal to the request", async () => {
     const { screen } = await openRequest();
 
