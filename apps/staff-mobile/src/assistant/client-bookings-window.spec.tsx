@@ -52,6 +52,8 @@ describe("Assistant Client Bookings and the Studio Settings", () => {
       expect(screen.getByTestId("booking-reschedule-booking-far")).toBeOnTheScreen();
     });
     expect(screen.getByTestId("booking-reschedule-booking-far")).toBeDisabled();
+    // Tester OBS18: the off link says why, in the window the Studio set.
+    expect(screen.getByText("Cambiar de clase · desde 2 h 30 antes")).toBeOnTheScreen();
     expect(screen.getByTestId("booking-cancel-booking-far")).toBeEnabled();
     expect(screen.getByTestId("booking-reschedule-booking-soon")).toBeEnabled();
     expect(screen.getByTestId("booking-cancel-booking-soon")).toBeEnabled();
