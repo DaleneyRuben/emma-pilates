@@ -74,7 +74,7 @@ const briefMilliseconds = 4000;
  * (E-D01). Follow-up 329: «Pagos», with «Por confirmar | Revisados» under the
  * total (decision 5.3); «Revisados» lists the decided ones and who decided
  * each. A row opens Confirmar pago's queue; its end comes back here with
- * `done` (E-D39a): a brief notice, «Todo al día ✓» and «Listo» to Inicio.
+ * `done` (E-D39a): a brief notice, «Todo al día» and «Listo» to Inicio.
  */
 export function PendingPaymentsScreen({ route }: { route?: { params?: { done?: string } } }) {
   const navigation = useNavigation<PendingPaymentsNavigation>();
@@ -173,8 +173,9 @@ export function PendingPaymentsScreen({ route }: { route?: { params?: { done?: s
             testID="pending-payments-all-clear"
           >
             <Glyph color={colors.successText} name="check" size={22} strokeWidth={1.7} />
+            {/* Tester iPad 3b, E-D39a: the glyph is the check; no second ✓. */}
             <Text style={styles.allClearText} variant="titulo-fila">
-              Todo al día ✓
+              Todo al día
             </Text>
           </View>
           {ended ? (
