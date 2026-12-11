@@ -27,7 +27,7 @@ import { PayStatementScreen } from "./pay-statement-screen";
 import { otherPayments, paySummary, statementStatus } from "./pay-ledger";
 import { PaySummaryCard } from "./pay-summary-card";
 import { PayoutQrRow } from "./payout-qr/payout-qr-row";
-import { UnpaidWorkLink } from "./unpaid-work-link";
+import { UnpaidWorkLinks } from "./unpaid-work-link";
 import { latestUnpaidWork } from "./pay-unpaid-work";
 import { useOwnPay } from "./use-own-pay";
 
@@ -125,8 +125,8 @@ export function StaffPayScreen() {
       {/* E-M01T: beside the statement the panel shows the total; the list holds no summary. */}
       {summary === null || split ? null : <PaySummaryCard summary={summary} />}
       {/* E-M01, E-M01f: under the card; beside the statement (M01T) the panel carries it. */}
-      {unpaid === null || split ? null : (
-        <UnpaidWorkLink onPress={() => navigation.navigate("AgendaTab")} text={unpaid} />
+      {split ? null : (
+        <UnpaidWorkLinks lines={unpaid} onPress={() => navigation.navigate("AgendaTab")} />
       )}
       {statements.length === 0 ? null : (
         <PayHistory

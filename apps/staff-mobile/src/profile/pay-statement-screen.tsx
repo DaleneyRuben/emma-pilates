@@ -24,7 +24,7 @@ import { payGroups } from "./pay-groups";
 import { statementStatus, totalStateLine } from "./pay-ledger";
 import { payPeriodHeading } from "./pay-period-heading";
 import { PaymentStrip } from "./pay-statement-card";
-import { UnpaidWorkLink } from "./unpaid-work-link";
+import { UnpaidWorkLinks } from "./unpaid-work-link";
 import { unpaidWork } from "./pay-unpaid-work";
 import { StatementGate } from "./statement-gate";
 import { useReceiptViewer } from "./receipt-viewer";
@@ -106,12 +106,10 @@ export function PayStatementScreen({ route }: { route: { params: PayStatementPar
                 groups={groups}
                 // E-M12, E-M01T: what is not paid yet, between the bar and the rows.
                 lead={
-                  unpaid === null ? null : (
-                    <UnpaidWorkLink
-                      onPress={() => navigation.navigate("AgendaTab")}
-                      text={unpaid}
-                    />
-                  )
+                  <UnpaidWorkLinks
+                    lines={unpaid}
+                    onPress={() => navigation.navigate("AgendaTab")}
+                  />
                 }
                 onOpen={open}
                 selectedKey={split ? chosen : null}
