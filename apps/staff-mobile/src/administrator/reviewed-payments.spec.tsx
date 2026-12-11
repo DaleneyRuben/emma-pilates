@@ -196,6 +196,13 @@ describe("Pagos · Revisados (follow-up 329)", () => {
         "Esperando nuevo comprobante",
       ),
     ).toBeOnTheScreen();
+    // Tester (final recheck): on a phone the tag wraps instead of cutting to «comprob…».
+    expect(
+      within(observed).getByText("Esperando nuevo comprobante").props.numberOfLines,
+    ).toBeUndefined();
+    expect(screen.getByTestId("reviewed-payment-tag-payment-valeria")).toHaveStyle({
+      flexShrink: 1,
+    });
     expect(screen.getByTestId("reviewed-payment-amount-payment-valeria")).not.toHaveStyle({
       textDecorationLine: "line-through",
     });
