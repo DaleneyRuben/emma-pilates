@@ -1,8 +1,14 @@
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
-import { clearMobileQueryCache } from "@pilates/mobile-core";
+import {
+  boliviaCivilDate,
+  civilDateRange,
+  clearMobileQueryCache,
+  upcomingCivilDates,
+} from "@pilates/mobile-core";
 import { Dimensions } from "react-native";
 
 import App from "../../App";
+import { dayHeading } from "../ui/session-time";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
 import { adminEvaluation } from "../test-support/usability-fixtures";
 import { administrator, coordinator } from "./class-roster-fixtures";
@@ -58,6 +64,26 @@ describe("Evaluaciones in Horario (E-H14/H15)", () => {
     expect(listCall).toContain("branchId=branch-centro");
     expect(listCall).toContain("from=");
     expect(listCall).toContain("until=");
+  });
+
+  // Tester BUG10: the evaluations side keeps the week, and another day says its date.
+  it("keeps the week strip and lists another day's evaluations under its date", async () => {
+    const { fetcher, screen } = await openEvaluations("administrator", [isabel]);
+
+    expect(await screen.findByText("1 evaluación hoy")).toBeOnTheScreen();
+    const tomorrow = upcomingCivilDates(boliviaCivilDate(new Date()), 2)[1];
+    await fireEvent.press(screen.getByTestId(`schedule-day-${tomorrow}`));
+
+    expect(await screen.findByText(`${dayHeading(tomorrow)} · 1 evaluación`)).toBeOnTheScreen();
+    const { from } = civilDateRange(tomorrow);
+    const calls = fetcher.mock.calls.map(([path]) => String(path));
+    expect(
+      calls.some(
+        (path) =>
+          path.startsWith("/api/v1/administrator/evaluations?") &&
+          path.includes(`from=${encodeURIComponent(from)}`),
+      ),
+    ).toBe(true);
   });
 
   it("says so when the day has no evaluations", async () => {
