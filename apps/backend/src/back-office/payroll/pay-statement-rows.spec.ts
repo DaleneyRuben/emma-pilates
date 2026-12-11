@@ -77,7 +77,8 @@ describe('pay statement view', () => {
   // Owner, round 4 (2026-12-10): «Mis pagos» shows only what is paid. A
   // Trainer's classes without Attendance (waiting, or in review) stay out of
   // her own statement; the admin web keeps every line. Only the waiting ones
-  // count: a class in review had its Attendance taken (tester, round 4).
+  // count: a class in review had its Attendance taken (tester, round 4). The
+  // ones in review have a count of their own (retest OBS22).
   describe('a Trainer with classes without Attendance', () => {
     const lines: StatementRow['lines'] = [
       { kind: 'CLASS', detail: 'Clases dictadas', amountCentavos: 6_500 },
@@ -101,22 +102,23 @@ describe('pay statement view', () => {
     it('counts the waiting ones for the admin web and keeps the lines', () => {
       const view = toView(row('TRAINER', lines));
       expect(view.classesWithoutAttendance).toBe(2);
+      expect(view.classesInReview).toBe(1);
       expect(view.lines).toHaveLength(4);
     });
 
     it('leaves them out of her own statement, counting only the waiting ones', () => {
       const view = toOwnView(row('TRAINER', lines));
       expect(view.classesWithoutAttendance).toBe(2);
+      expect(view.classesInReview).toBe(1);
       expect(view.lines.map((line) => line.kind)).toEqual(['class']);
     });
 
-    it('never gives a Nutritionist or a Coordinator the class count', () => {
-      expect(toView(row('NUTRITIONIST', lines))).not.toHaveProperty(
-        'classesWithoutAttendance',
-      );
-      expect(toView(row('COORDINATOR', lines))).not.toHaveProperty(
-        'classesWithoutAttendance',
-      );
+    it('never gives a Nutritionist or a Coordinator the class counts', () => {
+      for (const role of ['NUTRITIONIST', 'COORDINATOR'] as const) {
+        const view = toView(row(role, lines));
+        expect(view).not.toHaveProperty('classesWithoutAttendance');
+        expect(view).not.toHaveProperty('classesInReview');
+      }
     });
   });
 });

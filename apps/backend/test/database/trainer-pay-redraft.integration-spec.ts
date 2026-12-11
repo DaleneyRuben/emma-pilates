@@ -102,15 +102,19 @@ describe('trainer pay redrafted on attendance', () => {
     await statementsAt(afterClass).draftPeriodAsAdministrator(day, admin);
     expect(await emmaOn(day, afterClass)).toMatchObject({
       classesWithoutAttendance: 1,
+      classesInReview: 0,
     });
 
     // Nobody marked «Llegó»: the class goes to review, which is not «sin
-    // asistencia» for her.
+    // asistencia» for her: it has a count of its own (retest OBS22).
     await save(afterClass, session.id, booking.id);
     expect(await emmaOn(day, afterClass)).toMatchObject({
       classesWithoutAttendance: 0,
+      classesInReview: 1,
       lines: [expect.objectContaining({ kind: 'attendance_in_review' })],
     });
+    const [own] = await statementsAt(afterClass).listOwnStatements(emma);
+    expect(own).toMatchObject({ classesInReview: 1, lines: [] });
 
     await createPrismaBookingArrivals(
       world.prisma,
@@ -120,6 +124,7 @@ describe('trainer pay redrafted on attendance', () => {
     ).change(booking.id, 'record', camila);
     expect(await emmaOn(day, afterClass)).toMatchObject({
       classesWithoutAttendance: 0,
+      classesInReview: 0,
       lines: [expect.objectContaining({ kind: 'class' })],
     });
   });
