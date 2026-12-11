@@ -35,6 +35,7 @@ import { trainerPay } from './trainer-pay';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
 import {
   redraftOpenTrainerStatement,
+  redraftTrainerStatement,
   type TrainerFactsOfPeriod,
 } from './trainer-statement-redraft';
 export type CoordinatorMonthFacts = {
@@ -229,6 +230,30 @@ export const createPrismaPayStatements = (
       const actor: BackOfficeActor = requireAdministrator(principal);
       const now = dependencies.now();
       const chosen = parsePayment(input, now);
+      // Review finding 2 (PR #447): a Trainer's draft written before its
+      // period ended has no line for a class that had not ended, and the
+      // worker never redrafts a custom period. Redraft it first (in place,
+      // never an approved one) so the gate below sees that class pending.
+      const trainerDraft = await prisma.payStatement.findFirst({
+        where: {
+          id: input.statementId,
+          deletedAt: null,
+          state: 'DRAFT',
+          staffMember: { role: 'TRAINER' },
+        },
+        select: { staffMemberId: true, periodStart: true, periodEnd: true },
+      });
+      if (trainerDraft !== null) {
+        await redraftTrainerStatement(prisma, {
+          staffMemberId: trainerDraft.staffMemberId,
+          period: {
+            from: trainerDraft.periodStart,
+            until: trainerDraft.periodEnd,
+          },
+          now,
+          factsOfPeriod: dependencies.factsOfMonth,
+        });
+      }
       return prisma.$transaction(async (transaction) => {
         await transaction.$queryRaw`
           SELECT "id" FROM "back_office"."pay_statements"

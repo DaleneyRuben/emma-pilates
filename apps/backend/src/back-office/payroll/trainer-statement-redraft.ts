@@ -6,6 +6,7 @@ import {
   withdrawStaleDrafts,
   type DraftOutcome,
 } from './pay-statement-drafts';
+import type { PayPeriod } from './pay-period';
 import { trainerPay } from './trainer-pay';
 import { trainerMonthFacts, type TrainerMonthFacts } from './trainer-pay-facts';
 
@@ -40,7 +41,26 @@ export const redraftOpenTrainerStatement = async (
     select: { periodStart: true, periodEnd: true },
   });
   if (open === null) return 'none';
-  const period = { from: open.periodStart, until: open.periodEnd };
+  return redraftTrainerStatement(prisma, {
+    staffMemberId: input.staffMemberId,
+    period: { from: open.periodStart, until: open.periodEnd },
+    now: input.now,
+    factsOfPeriod: input.factsOfPeriod,
+  });
+};
+
+// One Trainer's draft of exactly this period, redrafted the way the worker
+// drafts it: an approved one is never touched, and the draft keeps its id.
+export const redraftTrainerStatement = async (
+  prisma: PrismaClient,
+  input: {
+    staffMemberId: string;
+    period: PayPeriod;
+    now: Date;
+    factsOfPeriod?: TrainerFactsOfPeriod;
+  },
+): Promise<DraftOutcome> => {
+  const { period } = input;
   const factsOf: TrainerFactsOfPeriod =
     input.factsOfPeriod ??
     ((from, until, staffMemberId) =>
