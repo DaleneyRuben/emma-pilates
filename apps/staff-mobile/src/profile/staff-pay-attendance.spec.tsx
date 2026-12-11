@@ -103,7 +103,8 @@ describe("Staff Mis pagos with classes without attendance", () => {
     await waitFor(() => expect(screen.getByLabelText("Mi agenda")).toBeOnTheScreen());
   });
 
-  // An older API still sends the Bs 0 lines: they stay out and count.
+  // An older API still sends the Bs 0 lines: they stay out and count, the
+  // ones in review on a line of their own (retest OBS22).
   it("leaves out the waiting lines an older API still sends", async () => {
     const older = {
       ...november,
@@ -123,7 +124,12 @@ describe("Staff Mis pagos with classes without attendance", () => {
     });
 
     const detail = within(screen.getByTestId("pay-statement"));
-    expect(detail.getByRole("button", { name: unpaid })).toBeOnTheScreen();
+    expect(
+      detail.getByRole("button", { name: "2 clases sin asistencia · no se pagan todavía" }),
+    ).toBeOnTheScreen();
+    expect(
+      detail.getByRole("button", { name: "1 clase en revisión · no se paga todavía" }),
+    ).toBeOnTheScreen();
     expect(detail.queryByText("Falta tomar asistencia")).toBeNull();
     expect(detail.queryByText("En revisión")).toBeNull();
   });
