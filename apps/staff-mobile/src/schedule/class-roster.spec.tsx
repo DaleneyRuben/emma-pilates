@@ -71,8 +71,8 @@ describe("Clase (E-H12/H13)", () => {
     ).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Mariana Peña: Llegó" })).not.toBeSelected();
     expect(screen.getByRole("button", { name: "Sofía Guzmán: Llegó" })).toBeSelected();
-    // E-H12: the empty waitlist is only its title.
-    expect(screen.getByText("Lista de espera")).toBeOnTheScreen();
+    // Tester OBS6: an empty waitlist draws no bare «Lista de espera» title.
+    expect(screen.queryByText("Lista de espera")).toBeNull();
     expect(screen.getByRole("button", { name: "Agregar una clienta" })).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Cancelar esta clase" })).toBeNull();
   });
