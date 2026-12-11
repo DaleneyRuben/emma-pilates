@@ -210,7 +210,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 84,
   },
-  label: { flex: 1 },
+  // Tester item 4: the short key keeps its width; the value takes the rest,
+  // so a date («jue 10 dic») is never squeezed out of its month on Android.
+  label: { flexShrink: 0 },
   name: { flexShrink: 1 },
   // Redesign kit `facts`: key in compacto, value in compacto-600, 12 by 14.
   row: {
@@ -221,5 +223,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.md,
   },
-  value: { flexShrink: 1, textAlign: "right" },
+  value: { flex: 1, textAlign: "right" },
 });
