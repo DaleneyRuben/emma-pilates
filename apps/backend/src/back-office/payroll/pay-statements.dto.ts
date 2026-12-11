@@ -78,9 +78,15 @@ export class PayStatementDto {
   @ApiPropertyOptional({
     type: Number,
     description:
-      "Owner, round 4 (2026-12-10): a Trainer's classes in the period without Attendance, waiting for it (attendance_pending) or in review (attendance_in_review), all Bs 0. Only on Trainer statements; her own statements leave those lines out.",
+      "Owner, round 4 (2026-12-10): a Trainer's classes in the period still waiting for their Attendance (attendance_pending, Bs 0). Classes in review are counted apart in classesInReview. Only on Trainer statements; her own statements leave those lines out.",
   })
   classesWithoutAttendance?: number;
+  @ApiPropertyOptional({
+    type: Number,
+    description:
+      "Retest OBS22: a Trainer's classes in the period in review (attendance_in_review: she marked someone attended, the front desk recorded no arrival; Bs 0 until the Administrator answers). Only on Trainer statements; her own statements leave those lines out.",
+  })
+  classesInReview?: number;
 }
 
 // Finding 112: approving records the Salary Payment, so it carries the photo
