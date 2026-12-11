@@ -115,7 +115,7 @@ price or the launch discount**, because the offer is temporary (owner,
 The App Store sizes come from the same captures: `graphics/apple/iphone-6.9/`
 (1320 × 2868) and `graphics/apple/ipad-13/` (2064 × 2752), one folder per app
 ([app-store.md](./app-store.md)); App Store Connect takes the Emma Pilates
-iPhone and iPad sets (the client supports tablets since the 1.5.0 redesign),
+iPhone and iPad sets (the client supports tablets since follow-up 289, 2026-11-24),
 while Staff goes out ad hoc.
 
 The screenshots were last captured on 2026-12-11 from the redesigned 1.5.0

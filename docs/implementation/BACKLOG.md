@@ -2052,7 +2052,7 @@ The next batch after AFT-011 and AFT-012 ship, in its own pull request. The owne
 | AFT-035 | P3       | Backend    | Toggling «Llegó» and «Deshacer» after Attendance is saved opens a new review each time, so every Administrator gets a new notice per toggle                                                                                            | ready   |
 | AFT-036 | P3       | Testing    | The full integration suite needs a bigger Node heap, and `staff-email-budget` sometimes times out under load                                                                                                                           | ready   |
 
-**AFT-032 (2026-12-11).** Branch `chore/store-screenshots-redesign` remakes all 20 raw captures from the redesigned 1.5.0 screens (same five screens and titles per app, owner 2026-12-11) and re-renders the 40 Play and App Store screenshots; headers and feature graphics came out byte-identical, so they stay. The client now supports tablets, so its iPad 13 set comes from real tablet captures and goes to App Store Connect. The store uploads wait for the owner's OK on each listing; the item is done when both stores show the new set.
+**AFT-032 (2026-12-11).** Branch `chore/store-screenshots-redesign` remakes all 20 raw captures from the redesigned 1.5.0 screens (same five screens and titles per app, owner 2026-12-11) and re-renders the 40 Play and App Store screenshots; headers and feature graphics came out byte-identical, so they stay. The client supports tablets (since follow-up 289), so its iPad 13 set comes from real tablet captures and goes to App Store Connect. The store uploads wait for the owner's OK on each listing; the item is done when both stores show the new set.
 
 ## Deferred
 
