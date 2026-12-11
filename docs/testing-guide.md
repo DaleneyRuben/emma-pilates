@@ -14765,3 +14765,25 @@ E. **Client.**
      its rules line once both days or a reason show.
 F. **Branch filter (staff).** Tapping «Sucursal X» swaps the line for the
    chips alone; choosing one closes them back to «Sucursal <new>».
+G. **Last fixes (after the final recheck).**
+   - Reprogramar or «Cambiar de clase» on a booking cancelled meanwhile: «Esta
+     reserva ya no está activa.» and the list reloads (staff). Two Clients
+     booking the last place at once: one gets it, the other «clase llena»,
+     never an error.
+   - A rejected days-off request opens again with «Estado · Rechazado».
+     Pedir días libres: the keyboard never covers the button.
+   - Mis pagos: «1 clase en revisión · no se paga todavía ›» after «sin
+     asistencia». On the iPad, saving attendance keeps the month selected in
+     Mis pagos (no «Este pago ya no está»).
+   - A class whose bookings were all cancelled never blocks approval; under
+     the new rule it pays the «nadie asistió» share. Approving recalculates
+     first, so a class that ended after the draft blocks it until attendance
+     is taken. Marking an evaluation updates the nutritionist's statement at
+     once.
+   - The studio facts job runs with a Client moved into a class after its
+     window closed.
+   - Back labels: «‹ Pagar sueldo» on its Clases and QR de cobro; Confirmar
+     pago reads «‹ Pagos». «Cambiar de clase · desde 2 h 30 antes» and the
+     client's «Cancela y vuelve a tu plan hasta…» wrap inside their cards;
+     «Esperando nuevo comprobante» wraps in full. Reportar una falla shows its
+     header while the equipment loads. Quién viene refreshes on a pull.
