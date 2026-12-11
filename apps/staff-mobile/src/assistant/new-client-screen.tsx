@@ -102,6 +102,8 @@ export function NewClientScreen() {
   const workspace = useAssistantWorkspace();
   const openClient = (clientId: string, reopened = false) => {
     if (workspace.split) {
+      // Tester 5b: the search beside her ficha no longer shows what found no one.
+      workspace.resetSearch();
       workspace.show({ view: "overview", clientId, reopened });
       // Back to the tab's root: Clientas' search, or Hoy when the sale began there (E7).
       navigation.popToTop();

@@ -22,6 +22,10 @@ type AssistantWorkspace = {
   /** Counts every `show`, so reopening the same Client remounts her panel. */
   opened: number;
   panel: ClientPanel | null;
+  /** Tester 5b: empties the search beside the panel, as after creating a Client. */
+  resetSearch: () => void;
+  /** Counts every `resetSearch`, so the search remounts empty. */
+  searchResets: number;
   show: (panel: ClientPanel | null) => void;
   split: boolean;
 };
@@ -29,6 +33,8 @@ type AssistantWorkspace = {
 const WorkspaceContext = createContext<AssistantWorkspace>({
   opened: 0,
   panel: null,
+  resetSearch: () => undefined,
+  searchResets: 0,
   show: () => undefined,
   split: false,
 });
@@ -44,7 +50,12 @@ export function AssistantWorkspaceProvider({ children }: { children: ReactNode }
       setPanel((current) => ({ opened: current.opened + 1, panel: next })),
     [],
   );
-  const value = useMemo(() => ({ opened, panel, show, split }), [opened, panel, show, split]);
+  const [searchResets, setSearchResets] = useState(0);
+  const resetSearch = useCallback(() => setSearchResets((count) => count + 1), []);
+  const value = useMemo(
+    () => ({ opened, panel, resetSearch, searchResets, show, split }),
+    [opened, panel, resetSearch, searchResets, show, split],
+  );
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;
 }
 

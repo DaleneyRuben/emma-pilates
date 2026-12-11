@@ -26,6 +26,12 @@ export type ClientSearchNavigation = {
 };
 
 export function ClientSearchScreen() {
+  // Tester 5b: a reset (a Client created from the search) remounts it empty.
+  const { searchResets } = useAssistantWorkspace();
+  return <ClientSearchBody key={searchResets} />;
+}
+
+function ClientSearchBody() {
   const navigation = useNavigation<ClientSearchNavigation>();
   const fetcher = useStaffFetcher();
   const search = useClientSearch();
