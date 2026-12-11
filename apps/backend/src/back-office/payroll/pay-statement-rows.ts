@@ -96,20 +96,17 @@ const unmarkedEvaluationsOf = (
       }
     : {};
 
-// Owner, round 4 (2026-12-10): a Trainer's classes without Attendance, waiting
-// for it or in review, are her Bs 0 attendance lines. Only her statements say it.
-const withoutAttendance = new Set<string>([
-  lineKinds.attendance_pending,
-  lineKinds.attendance_in_review,
-]);
-
+// Owner, round 4 (2026-12-10): a Trainer's classes still waiting for their
+// Attendance are her Bs 0 attendance_pending lines. A class in review had it
+// taken, so it is not counted (tester, round 4), though it still holds the
+// approval and stays off her own statement. Only her statements say it.
 const classesWithoutAttendanceOf = (
   row: StatementRow,
 ): { classesWithoutAttendance?: number } =>
   row.staffMember.role === 'TRAINER'
     ? {
-        classesWithoutAttendance: row.lines.filter((line) =>
-          withoutAttendance.has(line.kind),
+        classesWithoutAttendance: row.lines.filter(
+          (line) => line.kind === lineKinds.attendance_pending,
         ).length,
       }
     : {};

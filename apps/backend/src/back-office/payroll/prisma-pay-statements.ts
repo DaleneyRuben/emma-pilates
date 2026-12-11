@@ -33,7 +33,10 @@ import { salaryPaidNotice } from './salary-notices';
 import { parsePayment } from './statement-payment';
 import { trainerPay } from './trainer-pay';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
-import type { TrainerMonthFacts } from './trainer-pay-facts';
+import {
+  redraftOpenTrainerStatement,
+  type TrainerFactsOfPeriod,
+} from './trainer-statement-redraft';
 export type CoordinatorMonthFacts = {
   coordinators: { staffMemberId: string; baseCentavos: number | null }[];
   newClients: CoordinatorNewClient[];
@@ -57,7 +60,7 @@ export const createPrismaPayStatements = (
   prisma: PrismaClient,
   dependencies: {
     now: () => Date;
-    factsOfMonth: (from: Date, until: Date) => Promise<TrainerMonthFacts>;
+    factsOfMonth: TrainerFactsOfPeriod;
     coordinatorFactsOfMonth?: (
       from: Date,
       until: Date,
@@ -106,7 +109,7 @@ export const createPrismaPayStatements = (
       if (outcome !== 'skipped') drafted += 1;
     };
     for (const trainer of facts.trainers) {
-      const pay = trainerPay(facts.rates, trainer);
+      const pay = trainerPay(facts.rates, { ...trainer, now });
       if (pay.lines.length === 0) continue;
       await draft(trainer.staffMemberId, pay);
     }
@@ -190,6 +193,20 @@ export const createPrismaPayStatements = (
 
     listOwnStatements: async (principal: AuthenticatedPrincipal) => {
       const staffMemberId = requirePayee(principal);
+      // Tester, round 4: a class that just ended counts at once, not at the
+      // next hourly draft. Only her open statement of today, one Trainer.
+      if (
+        principal.identity.kind === 'staff' &&
+        principal.identity.role === 'trainer'
+      ) {
+        const now = dependencies.now();
+        await redraftOpenTrainerStatement(prisma, {
+          staffMemberId,
+          day: boliviaDate(now),
+          now,
+          factsOfPeriod: dependencies.factsOfMonth,
+        });
+      }
       const rows = await prisma.payStatement.findMany({
         where: { staffMemberId, deletedAt: null },
         orderBy: { periodStart: 'desc' },

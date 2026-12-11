@@ -130,6 +130,8 @@ export const withdrawStaleDrafts = async (
     current: Set<string>;
     roles: ('TRAINER' | 'COORDINATOR' | 'ASSISTANT' | 'NUTRITIONIST')[];
     now: Date;
+    // One Staff Member's redraft touches only her own drafts.
+    only?: string;
   },
 ) => {
   const stale = await prisma.payStatement.findMany({
@@ -138,7 +140,10 @@ export const withdrawStaleDrafts = async (
       periodEnd: input.period.until,
       state: 'DRAFT',
       deletedAt: null,
-      staffMemberId: { notIn: [...input.current] },
+      staffMemberId: {
+        notIn: [...input.current],
+        ...(input.only === undefined ? {} : { equals: input.only }),
+      },
       staffMember: { role: { in: input.roles } },
     },
     select: { id: true },

@@ -1,5 +1,6 @@
 import type { PrismaClient } from '../../generated/prisma/client';
 import { retrySerializable } from '../../database/retry-serializable';
+import { redraftTrainerPayOfSession } from '../../back-office/payroll/trainer-statement-redraft';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { boliviaDate } from '../../time/bolivia-time';
 import { AdministrationError } from '../administration/administration-errors';
@@ -105,9 +106,13 @@ export const createPrismaAttendanceReviews = (
             },
             now(),
           );
+          return review.sessionId;
         },
         { isolationLevel: 'Serializable' },
       ),
+    ).then((sessionId) =>
+      // The answer decides what the class pays (tester, round 4).
+      redraftTrainerPayOfSession(prisma, sessionId, now()),
     );
 
   return {

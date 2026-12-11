@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from '../../generated/prisma/client';
 import { retrySerializable } from '../../database/retry-serializable';
+import { redraftTrainerPayOfSession } from '../../back-office/payroll/trainer-statement-redraft';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { AdministrationError } from '../administration/administration-errors';
 import { arrivalChange, type ArrivalIntent } from './booking-arrivals';
@@ -31,8 +32,9 @@ export const createPrismaBookingArrivals = (
   now: () => Date = () => new Date(),
   afterChange: AfterArrivalChange = async () => {},
 ): BookingArrivals => ({
-  change: (bookingId, intent, principal) =>
-    retrySerializable(() =>
+  change: async (bookingId, intent, principal) => {
+    let changedSessionId: string | null = null;
+    const result = await retrySerializable(() =>
       prisma.$transaction(
         async (transaction) => {
           const instant = now();
@@ -95,9 +97,16 @@ export const createPrismaBookingArrivals = (
             });
           }
           await afterChange(transaction, booking.sessionId, instant);
+          changedSessionId = booking.sessionId;
           return { arrivedAt: change === 'record' ? instant : null };
         },
         { isolationLevel: 'Serializable' },
       ),
-    ),
+    );
+    // An arrival can change what the class pays the Trainer (tester, round 4).
+    if (changedSessionId !== null) {
+      await redraftTrainerPayOfSession(prisma, changedSessionId, now());
+    }
+    return result;
+  },
 });

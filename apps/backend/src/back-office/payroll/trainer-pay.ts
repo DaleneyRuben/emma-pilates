@@ -32,6 +32,8 @@ export type SessionAttendance = {
 export type TrainerPaySession = ClassPlace & {
   bookingsAtWindowClose: number | null;
   cancellationCause: string | null;
+  // Absent on callers that never load it; such a class counts as ended.
+  endsAt?: Date;
   // The rule in force on the Session's day; the statement's otherwise.
   rates?: TrainerPayRates;
   attendance?: SessionAttendance | null;
@@ -130,6 +132,8 @@ export const trainerPay = (
   facts: {
     sessions: TrainerPaySession[];
     firstPlans: TrainerFirstPlan[];
+    // The draft's clock. Without it every class counts as ended.
+    now?: Date;
   },
 ): { lines: TrainerPayLine[]; totalCentavos: number } => {
   const lines: TrainerPayLine[] = [
@@ -147,6 +151,15 @@ export const trainerPay = (
         ];
       }
       if (session.bookingsAtWindowClose === null) return [];
+      // Tester, round 4 (2026-12-10): a class that has not ended is neither
+      // paid nor «sin asistencia» yet, the agenda's «ended» (endsAt <= now).
+      if (
+        facts.now !== undefined &&
+        session.endsAt !== undefined &&
+        session.endsAt > facts.now
+      ) {
+        return [];
+      }
       const taught = classLine(
         sessionRates,
         session,

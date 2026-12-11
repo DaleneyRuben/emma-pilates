@@ -58,6 +58,9 @@ const sharedContextSlices = [
   // A Nutritionist's pay asks Booking for the month's Evaluations she held
   // (owner, 2026-11-28, ADR-0103).
   'booking/evaluations/nutritionist-month-evaluations',
+  // A Trainer's open pay statement follows her Attendance at once: Booking
+  // redrafts it right after saving one (tester, round 4, 2026-12-10).
+  'back-office/payroll/trainer-statement-redraft',
   // One definition of «renovó» for the Coordinator's bonus and the KPIs
   // (owner decision 5, 2026-10-28).
   'booking/payments/plan-renewals',
