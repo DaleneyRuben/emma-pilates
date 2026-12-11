@@ -1,6 +1,7 @@
 import {
   formatListDate,
   listSessionAvailability,
+  listUpcomingBookings,
   rescheduleBooking,
   useListBranches,
   type SessionAvailabilityDto,
@@ -51,19 +52,26 @@ async function loadSameDayAlternatives(
 ): Promise<SessionAvailabilityDto[]> {
   const { from, until } = civilDateRange(boliviaCivilDate(new Date(booking.startsAt)));
   const now = new Date();
-  const lists = await Promise.all(
-    branchIds.map((branchId) =>
-      listSessionAvailability({ branchId, from, until, limit: 100 }, undefined, fetcher),
+  const [lists, own] = await Promise.all([
+    Promise.all(
+      branchIds.map((branchId) =>
+        listSessionAvailability({ branchId, from, until, limit: 100 }, undefined, fetcher),
+      ),
     ),
-  );
+    listUpcomingBookings(undefined, fetcher),
+  ]);
+  // Tester iPad 2c: every class she already holds a booking for is left out,
+  // not only the one she is moving.
+  const held = new Set([booking.sessionId]);
+  if (own.status === 200) {
+    for (const item of own.data) if (item.kind === "booking") held.add(item.sessionId);
+  }
 
   return lists
     .flatMap((response) => (response.status === 200 ? response.data : []))
     .filter(
       (session) =>
-        session.id !== booking.sessionId &&
-        session.availableSeats > 0 &&
-        !hasStarted(session.startsAt, now),
+        !held.has(session.id) && session.availableSeats > 0 && !hasStarted(session.startsAt, now),
     )
     .sort((left, right) => left.startsAt.localeCompare(right.startsAt));
 }
