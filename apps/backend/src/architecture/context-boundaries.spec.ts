@@ -61,6 +61,9 @@ const sharedContextSlices = [
   // A Trainer's open pay statement follows her Attendance at once: Booking
   // redrafts it right after saving one (tester, round 4, 2026-12-10).
   'back-office/payroll/trainer-statement-redraft',
+  // The same for a Nutritionist's open statement and an Evaluation's mark
+  // (review finding 5, PR #447).
+  'back-office/payroll/nutritionist-statement-redraft',
   // One definition of «renovó» for the Coordinator's bonus and the KPIs
   // (owner decision 5, 2026-10-28).
   'booking/payments/plan-renewals',

@@ -1,4 +1,5 @@
 import type { PrismaClient } from '../../generated/prisma/client';
+import { redraftNutritionistPayOfEvaluation } from '../../back-office/payroll/nutritionist-statement-redraft';
 import { retrySerializable } from '../../database/retry-serializable';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { BookingAccessDeniedError } from '../commands/create-booking';
@@ -70,6 +71,9 @@ export const createPrismaEvaluationAttendance = (
           });
         }, serializable),
       );
+      // Review finding 5 (PR #447): her open statement follows the mark at
+      // once; a failed redraft never fails the saved mark.
+      await redraftNutritionistPayOfEvaluation(prisma, evaluationId, at);
     };
 
   return {
