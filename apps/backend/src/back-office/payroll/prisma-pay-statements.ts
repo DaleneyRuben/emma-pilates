@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { requireNoAttendanceInReview } from './attendance-review-gate';
 import type { PrismaClient } from '../../generated/prisma/client';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
@@ -44,6 +45,8 @@ export type CoordinatorMonthFacts = {
   renewalRatePercent: number | null;
   renewalTargetPercent: number;
 };
+
+const redraftLogger = new Logger('PayStatements');
 
 const approvableFrom = (statement: {
   periodEnd: Date;
@@ -201,11 +204,17 @@ export const createPrismaPayStatements = (
         principal.identity.role === 'trainer'
       ) {
         const now = dependencies.now();
+        // Review finding 3 (PR #447): the redraft is a courtesy the hourly
+        // worker repeats, so its failure never fails her list.
         await redraftOpenTrainerStatement(prisma, {
           staffMemberId,
           day: boliviaDate(now),
           now,
           factsOfPeriod: dependencies.factsOfMonth,
+        }).catch((error: unknown) => {
+          redraftLogger.warn(
+            `own statements redraft failed: ${error instanceof Error ? error.message : String(error)}`,
+          );
         });
       }
       const rows = await prisma.payStatement.findMany({
