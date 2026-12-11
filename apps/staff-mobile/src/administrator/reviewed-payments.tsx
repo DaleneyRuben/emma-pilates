@@ -146,6 +146,15 @@ function ReviewedRow({
           />
         </View>
       }
+      foot={
+        // Tester BUG8: beside the amount the long tag squashed the name; under
+        // the text it keeps the text column's width on phone and tablet.
+        tag === null ? undefined : (
+          <StatePill testID={`reviewed-payment-tag-${payment.id}`} tone="soft">
+            {tag}
+          </StatePill>
+        )
+      }
       name={payment.clientName}
       onPress={onPress}
       selected={selected}
@@ -162,11 +171,6 @@ function ReviewedRow({
           >
             {amount}
           </Text>
-          {tag === null ? null : (
-            <StatePill testID={`reviewed-payment-tag-${payment.id}`} tone="soft">
-              {tag}
-            </StatePill>
-          )}
         </View>
       }
     />

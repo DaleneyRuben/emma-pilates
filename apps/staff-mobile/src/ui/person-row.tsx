@@ -33,6 +33,7 @@ export function PersonRow({
   detailSecondStrong = false,
   detailStrong = false,
   face,
+  foot,
   name,
   onPress,
   selected = false,
@@ -59,6 +60,8 @@ export function PersonRow({
   /** The quiet line in `compacto-600` (audit SD-02), for a standing that needs her (E-D31's «QR con problema»). */
   detailStrong?: boolean;
   face?: ReactNode;
+  /** A long tag under the text, so the name keeps its width (tester BUG8). */
+  foot?: ReactNode;
   name: string;
   onPress?: () => void;
   selected?: boolean;
@@ -119,6 +122,11 @@ export function PersonRow({
             >
               {detailSecond}
             </Text>
+          </View>
+        )}
+        {foot === undefined ? null : (
+          <View style={styles.foot} testID={testID === undefined ? undefined : `${testID}-foot`}>
+            {foot}
           </View>
         )}
       </View>
@@ -200,6 +208,7 @@ const styles = StyleSheet.create({
   body: { flex: 1 },
   detail: { alignItems: "flex-start", flexDirection: "row", gap: spacing.xs },
   detailText: { flexShrink: 1 },
+  foot: { alignItems: "flex-start", marginTop: spacing.xs },
   glyphCentre: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center" },
   glyphLine: { width: 14 },
   pressed: { opacity: 0.7 },
