@@ -5,6 +5,7 @@ import {
 } from '../../../generated/prisma/client';
 import type { AuthenticatedPrincipal } from '../../../system-identity/authentication/resolve-authenticated-principal';
 import { AdministrationError } from '../../administration/administration-errors';
+import { saleLabel } from '../payment-label';
 
 export type ClientSale = {
   paymentId: string;
@@ -96,7 +97,8 @@ export const createPrismaClientSales = (prisma: PrismaClient) => ({
       items: rows.map((row) => ({
         paymentId: row.id,
         kind: row.kind === 'EVALUATION' ? 'evaluation' : 'plan',
-        planName: row.planNameSnapshot,
+        // Tester NEW-E: an Evaluation reads as «Evaluación nutricional».
+        planName: saleLabel(row),
         amountCentavos: row.amountDueCentavos,
         method: methods[row.method as keyof typeof methods],
         state: states[row.state as keyof typeof states],
