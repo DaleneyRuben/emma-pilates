@@ -190,6 +190,12 @@ describe("Pagos · Revisados (follow-up 329)", () => {
     const observed = await screen.findByTestId("reviewed-payment-payment-valeria");
     expect(within(observed).getByText(/^Observado por Andrea · \d\d:\d\d$/)).toBeOnTheScreen();
     expect(within(observed).getByText("Esperando nuevo comprobante")).toBeOnTheScreen();
+    // Tester BUG8: the long tag sits under the text, so the name keeps its width.
+    expect(
+      within(screen.getByTestId("reviewed-payment-payment-valeria-foot")).getByText(
+        "Esperando nuevo comprobante",
+      ),
+    ).toBeOnTheScreen();
     expect(screen.getByTestId("reviewed-payment-amount-payment-valeria")).not.toHaveStyle({
       textDecorationLine: "line-through",
     });
