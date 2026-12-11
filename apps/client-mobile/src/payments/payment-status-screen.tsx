@@ -1,4 +1,9 @@
-import { useGetCurrentClientSubscription, useGetCurrentPayment } from "@pilates/api-contracts";
+import {
+  getGetCurrentClientSubscriptionQueryKey,
+  getGetCurrentPaymentQueryKey,
+  useGetCurrentClientSubscription,
+  useGetCurrentPayment,
+} from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
   QueryFailure,
@@ -6,12 +11,14 @@ import {
   ScreenTopBar,
   spacing,
   TabletColumn,
+  useRefetchOnFocus,
 } from "@pilates/mobile-core";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useCallback } from "react";
 import { BackHandler, StyleSheet } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
+import { useRetryCachedHome } from "../home/retry-cached-home";
 import { useBackLabel } from "../ui/back-label";
 import { confirmedTerm } from "./confirmed-term";
 import { PaymentStatusLoading } from "./payment-loading";
@@ -47,6 +54,14 @@ export function PaymentStatusScreen() {
     query: { refetchOnMount: "always" },
   });
   const { busy: retrying, error, resend } = useResendReceipt();
+  // Tester item 3: the studio confirms while she waits here. Coming back to
+  // the screen asks again; in review, so do the foreground and a timer.
+  const queryKeys = [getGetCurrentPaymentQueryKey(), getGetCurrentClientSubscriptionQueryKey()];
+  useRefetchOnFocus(queryKeys);
+  useRetryCachedHome(
+    payment.data?.status === 200 && payment.data.data.state === "pending",
+    queryKeys,
+  );
 
   // Leaving for another tab first returns this stack to its root, so Perfil
   // or Reservar is not left on the spent payment without its tab bar.

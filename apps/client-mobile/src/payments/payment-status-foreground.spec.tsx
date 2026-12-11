@@ -17,7 +17,6 @@ describe("Estado del pago coming back to the foreground", () => {
     await cleanup();
     clearMobileQueryCache();
     jest.restoreAllMocks();
-    jest.useRealTimers();
   });
 
   it("asks for the payment again and shows it confirmed", async () => {
@@ -49,7 +48,12 @@ describe("Estado del pago coming back to the foreground", () => {
   });
 
   it("asks again every few seconds while the payment is in review", async () => {
-    jest.useFakeTimers({ advanceTimers: true });
+    const timers: (() => void)[] = [];
+    const setInterval = global.setInterval;
+    jest.spyOn(global, "setInterval").mockImplementation(((callback: () => void, ms?: number) => {
+      if (ms === 15_000) timers.push(callback);
+      return setInterval(callback, ms);
+    }) as typeof global.setInterval);
     let state = "pending";
     const fetcher = routeFetcher({
       ...baseRoutes(0),
@@ -63,7 +67,7 @@ describe("Estado del pago coming back to the foreground", () => {
 
     state = "confirmed";
     await act(async () => {
-      jest.advanceTimersByTime(15_000);
+      for (const timer of timers) timer();
     });
 
     await waitFor(() => expect(screen.getByText("¡Pago confirmado!")).toBeOnTheScreen());
