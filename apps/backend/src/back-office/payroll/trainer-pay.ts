@@ -103,7 +103,7 @@ const zeroLine = (
 // the front desk did not, «En revisión» until the Administrator answers.
 // A rule from before 2026-12-09 has no share, so saved attendance pays the
 // class, and so does one with nobody booked (the agenda never asks for it,
-// as before). The amount is still counted on the window-close Bookings.
+// as before); under the new rule one with nobody booked pays the share. The amount is still counted on the window-close Bookings.
 const attendanceLine = (
   rates: TrainerPayRates,
   session: TrainerPaySession,
@@ -114,7 +114,12 @@ const attendanceLine = (
   const attendance = session.attendance ?? null;
   if (attendance === null) return taught;
   if (!attendance.saved) {
-    if (percent === null && attendance.booked === 0) return taught;
+    // Review finding 1 (PR #447): nobody holds a live Booking, so there is
+    // no Attendance to take and her agenda never asks. Never pending under
+    // any rule; under the new one it is the «nobody attended» case.
+    if (attendance.booked === 0) {
+      return percent === null ? taught : halfLine(percent, session, taught);
+    }
     return zeroLine('attendance_pending', session, 'Falta tomar asistencia');
   }
   if (percent === null) return taught;
