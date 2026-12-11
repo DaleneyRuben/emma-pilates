@@ -7,7 +7,12 @@ const renewal = { id: "sub-2", startsOn: "2027-01-09", endsOn: "2027-02-07" };
 describe("confirmedTerm", () => {
   it("gives the active plan's end when the payment started it", () => {
     expect(
-      confirmedTerm({ startsOn: "2026-12-10", subscriptionId: "sub-1" }, active, null, "2026-12-10"),
+      confirmedTerm(
+        { startsOn: "2026-12-10", subscriptionId: "sub-1" },
+        active,
+        null,
+        "2026-12-10",
+      ),
     ).toEqual({ endsOn: "2027-01-08" });
   });
 
@@ -24,7 +29,12 @@ describe("confirmedTerm", () => {
 
   it("never gives another plan's end to a renewal it cannot find", () => {
     expect(
-      confirmedTerm({ startsOn: "2027-01-09", subscriptionId: "sub-3" }, active, null, "2026-12-10"),
+      confirmedTerm(
+        { startsOn: "2027-01-09", subscriptionId: "sub-3" },
+        active,
+        null,
+        "2026-12-10",
+      ),
     ).toEqual({ startsOn: "2027-01-09" });
   });
 
