@@ -14,7 +14,9 @@ export const raceForPlace = async <Result>(
   try {
     return await retrySerializable(execute, options);
   } catch (error) {
-    if (isWriteConflict(error)) throw new Error('Session is full');
+    if (isWriteConflict(error)) {
+      throw new Error('Session is full', { cause: error });
+    }
     throw error;
   }
 };
