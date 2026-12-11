@@ -75,11 +75,11 @@ describe("saving the Trainer's attendance", () => {
   it("stays on the roster with the error and keeps the marks when saving fails", async () => {
     const screen = await openRoster(503);
 
-    // E-I06b: the ruled kit aviso, its words in cuerpo ink.
-    expect(await screen.findByText("No pudimos guardar la asistencia.")).toHaveStyle({
-      color: "#93615D",
-      fontSize: 15,
-    });
+    // E-I06b (tester Android A2): the ruled kit aviso, its words in Destructivo
+    // and announced as an alert, as the other round 2 errors.
+    const error = await screen.findByText("No pudimos guardar la asistencia.");
+    expect(error).toHaveStyle({ color: "#A04640", fontSize: 15 });
+    expect(error).toHaveProp("accessibilityRole", "alert");
     expect(screen.getByTestId("roster-block")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Lucía Fernández: Asistió" })).toBeSelected();
     expect(screen.getByRole("button", { name: "Elena Prueba: Faltó" })).toBeSelected();
