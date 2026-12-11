@@ -94,7 +94,7 @@ export function NextBookingHero({
         {freeUntil === undefined ? null : (
           <View style={styles.freeUntil}>
             <Glyph color={colors.onEmphasis} name="clock" size={16} strokeWidth={1.7} />
-            <Text tone="onDark" variant="compacto-600">
+            <Text style={styles.lineText} tone="onDark" variant="compacto-600">
               {freeUntil}
             </Text>
           </View>
