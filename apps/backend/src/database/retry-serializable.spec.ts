@@ -8,11 +8,25 @@ describe('retrySerializable', () => {
       .mockResolvedValueOnce('booking-id');
     const sleep = jest.fn().mockResolvedValue(undefined);
 
-    await expect(retrySerializable(execute, { sleep })).resolves.toBe(
-      'booking-id',
-    );
+    await expect(
+      retrySerializable(execute, { sleep, random: () => 0 }),
+    ).resolves.toBe('booking-id');
     expect(execute).toHaveBeenCalledTimes(2);
     expect(sleep).toHaveBeenCalledWith(10);
+  });
+
+  // OBS20: racing transactions that back off in step collide again.
+  it('spreads each backoff by a random share of it', async () => {
+    const execute = jest
+      .fn()
+      .mockRejectedValueOnce({ code: 'P2034' })
+      .mockRejectedValueOnce({ code: 'P2034' })
+      .mockResolvedValueOnce('booking-id');
+    const sleep = jest.fn().mockResolvedValue(undefined);
+
+    await retrySerializable(execute, { sleep, random: () => 0.5 });
+
+    expect(sleep.mock.calls).toEqual([[15], [30]]);
   });
 
   it('retries a serialization conflict raised by a raw locking query', async () => {
