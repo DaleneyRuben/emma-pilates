@@ -6,7 +6,6 @@ import {
 import {
   colors,
   fieldTextProps,
-  FootScrollView,
   NoticeRow,
   PrimaryButton,
   radii,
@@ -17,12 +16,13 @@ import {
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { StyleSheet, TextInput, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { bodyScroll, CardLabel } from "../ui/card-pieces";
+import { ClippedFormScrollView } from "../ui/foot-column";
 import { CivilDateSheet } from "./civil-date-sheet";
 import { requestProblem } from "./days-off-copy";
 import { useBookedEvaluationsIn } from "./days-off-preview";
@@ -67,6 +67,12 @@ export function RequestDaysOffScreen({
   const [picking, setPicking] = useState<"from" | "until" | null>(null);
   const [sending, setSending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  // Retest OBS21: while she writes the reason, the button scrolls above the keyboard.
+  const [writing, setWriting] = useState(false);
+  // The keyboard's avoidance measures from the form's top, under the title,
+  // in the window: beside the list (N11T) the panel does not start at its top.
+  const band = useRef<View>(null);
+  const [bandBottom, setBandBottom] = useState(0);
   const preview = useBookedEvaluationsIn(startsOn, endsOn);
   const booked = preview.data ?? null;
   const trimmed = reason.trim();
@@ -112,19 +118,31 @@ export function RequestDaysOffScreen({
   const Frame = embedded ? View : Screen;
   return (
     <Frame style={embedded ? styles.panel : styles.screen}>
-      {embedded ? (
-        // N11T: beside the list the title stands alone in `titulo-pagina`, with no way back.
-        <Text accessibilityRole="header" style={styles.panelTitle} variant="titulo-pagina">
-          Pedir días libres
-        </Text>
-      ) : (
-        <BackBar
-          back="Mi disponibilidad"
-          onBack={() => navigation.goBack()}
-          title="Pedir días libres"
-        />
-      )}
-      <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+      <View
+        onLayout={() =>
+          band.current?.measureInWindow((_x, y, _width, height) => setBandBottom(y + height))
+        }
+        ref={band}
+      >
+        {embedded ? (
+          // N11T: beside the list the title stands alone in `titulo-pagina`, with no way back.
+          <Text accessibilityRole="header" style={styles.panelTitle} variant="titulo-pagina">
+            Pedir días libres
+          </Text>
+        ) : (
+          <BackBar
+            back="Mi disponibilidad"
+            onBack={() => navigation.goBack()}
+            title="Pedir días libres"
+          />
+        )}
+      </View>
+      <ClippedFormScrollView
+        keyboardDismissMode="on-drag"
+        keyboardVerticalOffset={bandBottom}
+        revealEndWithKeyboard={writing}
+        testID="days-off-form"
+      >
         <View style={styles.card}>
           <CardLabel>Días</CardLabel>
           <View style={styles.days}>
@@ -138,7 +156,9 @@ export function RequestDaysOffScreen({
             accessibilityLabel="Motivo"
             maxFontSizeMultiplier={reasonText.maxFontSizeMultiplier}
             maxLength={reasonLength}
+            onBlur={() => setWriting(false)}
             onChangeText={setReason}
+            onFocus={() => setWriting(true)}
             placeholderTextColor={reasonText.placeholderTextColor}
             style={[styles.reason, reasonText.style]}
             testID="days-off-reason"
@@ -158,7 +178,7 @@ export function RequestDaysOffScreen({
             testID="days-off-send"
           />
         </View>
-      </FootScrollView>
+      </ClippedFormScrollView>
       <CivilDateSheet
         first={today}
         last={addCivilDays(today, 365)}
