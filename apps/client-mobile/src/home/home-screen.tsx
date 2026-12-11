@@ -109,8 +109,8 @@ export function HomeScreen() {
   }
 
   const view = loadedSubscription.data;
-  const nextEvaluation =
-    evaluations.data?.status === 200 ? evaluations.data.data.items[0] : undefined;
+  const upcomingEvaluations = evaluations.data?.status === 200 ? evaluations.data.data.items : [];
+  const nextEvaluation = upcomingEvaluations[0];
   const referralCount =
     referrals.data?.status === 200 ? referrals.data.data.referrals.length : undefined;
   const hasActivePlan =
@@ -131,7 +131,7 @@ export function HomeScreen() {
   const today = boliviaCivilDate(new Date());
   const freezeNotice = hasActivePlan ? freezeToAnnounce(approvedFreeze(view, today), today) : null;
   const evaluationTile = {
-    hint: evaluationShortcut(nextEvaluation?.startsAt),
+    hint: evaluationShortcut(upcomingEvaluations),
     // Redesign C02: the leaf, as the board draws it.
     icon: "leaf",
     label: "Evaluación nutricional",

@@ -9,10 +9,16 @@ export function formatCivilDate(civilDate: string): string {
   return formatListDate(civilDate);
 }
 
-export function evaluationShortcut(nextStartsAt: string | undefined): string {
-  return nextStartsAt === undefined
-    ? "Agenda tu cita del mes"
-    : `Próxima: ${formatListDate(nextStartsAt)}`;
+/**
+ * The Evaluation tile's line. Tester OBS14: a turno the studio released is not
+ * upcoming; until she picks its new time the tile asks for it (C13g2's words).
+ */
+export function evaluationShortcut(
+  upcoming: readonly { startsAt: string; slotReleased?: boolean }[],
+): string {
+  const next = upcoming.find((evaluation) => evaluation.slotReleased !== true);
+  if (next !== undefined) return `Próxima: ${formatListDate(next.startsAt)}`;
+  return upcoming.length > 0 ? "Elige el nuevo horario" : "Agenda tu cita del mes";
 }
 
 // BKM-014: the reward is one class, not credit. The count still names the tile.
