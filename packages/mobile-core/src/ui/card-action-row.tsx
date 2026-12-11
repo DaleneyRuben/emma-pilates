@@ -43,6 +43,7 @@ export function CardActionRow({
           onPress={secondary.onPress}
           style={styles.button}
           testID={secondary.testID}
+          textAlign="right"
         />
       )}
       <TextButton
@@ -52,13 +53,15 @@ export function CardActionRow({
         onPress={onPress}
         style={styles.button}
         testID={testID}
+        textAlign="right"
       />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  button: { paddingHorizontal: spacing.md },
+  // Tester NEW-A: a long disabled reason wraps inside the card.
+  button: { flexShrink: 1, paddingHorizontal: spacing.md },
   row: {
     borderTopColor: colors.hairline,
     borderTopWidth: 1,

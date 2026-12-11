@@ -14,6 +14,8 @@ type TextButtonProps = {
   onPress: () => void;
   style?: StyleProp<ViewStyle>;
   testID?: string;
+  /** How a label that wraps lines up (tester NEW-A: right in a card's action row). */
+  textAlign?: "center" | "right";
   /**
    * White on a 600 hero (E-F13), or Destructivo inside a failure notice
    * (E-F01c) or for a link that removes something («Quitar factura», E-D21),
@@ -34,6 +36,7 @@ export function TextButton({
   onPress,
   style,
   testID,
+  textAlign,
   tone = "ink",
 }: TextButtonProps) {
   const reason = disabled && disabledReason ? disabledReason : undefined;
@@ -50,7 +53,11 @@ export function TextButton({
       testID={testID}
     >
       {/* Tester OBS18: an off link keeps the one ink but loses its underline. */}
-      <Text tone={tone} variant={disabled ? "boton-chico" : "enlace"}>
+      <Text
+        style={textAlign === undefined ? undefined : { textAlign }}
+        tone={tone}
+        variant={disabled ? "boton-chico" : "enlace"}
+      >
         {reason ?? label}
       </Text>
     </Pressable>
