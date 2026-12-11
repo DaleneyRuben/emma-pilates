@@ -63,4 +63,29 @@ describe("CardActionRow", () => {
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(onCancel).toHaveBeenCalledTimes(1);
   });
+
+  // Tester NEW-A: a long disabled reason wraps inside the card, beside the
+  // main action, instead of running out of it on the left.
+  it("lets both actions shrink and wrap within the card", async () => {
+    const screen = await render(
+      <CardActionRow
+        label="Cancelar"
+        onPress={jest.fn()}
+        secondary={{
+          disabled: true,
+          disabledReason: "Cambiar de clase · desde 2 h 30 antes",
+          label: "Cambiar de clase",
+          onPress: jest.fn(),
+          testID: "change",
+        }}
+        testID="cancel"
+      />,
+    );
+
+    expect(screen.getByTestId("change")).toHaveStyle({ flexShrink: 1 });
+    expect(screen.getByTestId("cancel")).toHaveStyle({ flexShrink: 1 });
+    expect(screen.getByText("Cambiar de clase · desde 2 h 30 antes")).toHaveStyle({
+      textAlign: "right",
+    });
+  });
 });
