@@ -52,9 +52,9 @@ export function shotHtml({ eyebrow, title, screen, width, device, fonts, phone }
 }
 
 // The brand graphics use «1 · Círculos suaves» (owner, 2026-12-11): the full
-// Emma wordmark centred on crema, recoloured from the logo file's olive to
-// rosa 600 through a mask, with rosa 100 discs and fine rosa 400 (arcilla)
-// rings as atmosphere. Soft colours only: no strong grounds, no stripes. The Staff app adds «Equipo»
+// Emma wordmark centred on crema, recoloured by render.mjs (`brandLogo`) to
+// rosa 600 lines and a rosa 400 (arcilla) disc, logo «B» (owner,
+// 2026-12-11), with rosa 100 discs and fine rosa 400 rings as atmosphere. Soft colours only: no strong grounds, no stripes. The Staff app adds «Equipo»
 // between two fine rules under the wordmark, in the same colours. Each layout
 // is drawn on its own grid (`grid` units across `width` pixels).
 function brandHtml({ logo, label, fonts, width, grid, shapes, box, sizes }) {
@@ -70,12 +70,12 @@ function brandHtml({ logo, label, fonts, width, grid, shapes, box, sizes }) {
   html, body { margin: 0; }
   body { width: 100vw; height: 100vh; overflow: hidden; background: ${rosa.crema}; color: ${rosa[600]}; font-family: Work, sans-serif; position: relative; }
   .box { position: absolute; ${box.map((value, i) => `${["left", "top", "width", "height"][i]}: ${px(value)};`).join(" ")} display: flex; flex-direction: column; align-items: center; justify-content: center; gap: ${px(s.gap ?? 0)}; }
-  .wordmark { width: ${px(s.logo)}; aspect-ratio: 1312 / 565; background: ${rosa[600]}; -webkit-mask: url(${logo.src}) center / contain no-repeat; mask: url(${logo.src}) center / contain no-repeat; }
+  .wordmark { width: ${px(s.logo)}; }
   .tag { display: flex; align-items: center; gap: ${px(s.gap ?? 0)}; font-size: ${px(s.word ?? 0)}; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; }
   .rule { display: block; width: ${px(s.rule ?? 0)}; height: ${px(ring)}; background: ${rosa[600]}; }
   </style></head><body>
   ${shapes.map(shape).join("")}
-  <div class="box"><div class="wordmark" role="img" aria-label="Emma Pilates Studio"></div>${tag}</div>
+  <div class="box"><img class="wordmark" src="${logo.src}" alt="Emma Pilates Studio">${tag}</div>
   </body></html>`;
 }
 
