@@ -57,7 +57,8 @@ export function HomeTile({
       <Text numberOfLines={1} style={styles.figure} testID="home-tile-figure" variant="cifra">
         {figure}
       </Text>
-      <Text numberOfLines={1} style={styles.label} variant="compacto-600">
+      {/* Tester Android A3 (E-D01): the label wraps, never «Días libres por aprob…». */}
+      <Text style={styles.label} variant="compacto-600">
         {label}
       </Text>
       {sub === undefined ? null : (
