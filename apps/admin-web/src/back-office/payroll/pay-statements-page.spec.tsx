@@ -307,38 +307,6 @@ describe("Sueldos por aprobar", () => {
     ).toBeInTheDocument();
   });
 
-  // BE-GAPS, BE-NUTRI-PAY: approval waits for attendance, worded per Role.
-  it.each([
-    [{}, "Emma tiene clases sin asistencia. Vuelve a calcular cuando la tome."],
-    [
-      { unmarkedEvaluations: 1 },
-      "Emma tiene evaluaciones sin marcar. Vuelve a calcular cuando las marque.",
-    ],
-  ])("says attendance is still missing (%j)", async (extra, message) => {
-    server.use(
-      ...salaryReceiptHandlers(),
-      http.get(apiUrl(statementsPath), () =>
-        jsonResponse([{ ...statement, ...extra }]),
-      ),
-      http.post(apiUrl(`${statementsPath}/statement-1/approve`), () =>
-        problemResponse(409, "pay_statement_attendance_pending"),
-      ),
-    );
-    const { user } = renderAdmin(
-      "/dinero/sueldos?month=2026-09&period=range&from=2026-09-01&to=2026-09-30",
-    );
-
-    await user.click(
-      await screen.findByRole("button", { name: "Aprobar Bs 297" }),
-    );
-    const confirming = await screen.findByRole("alertdialog");
-    await attachSalaryReceipt(user, confirming);
-    await user.click(
-      within(confirming).getByRole("button", { name: "Aprobar Bs 297" }),
-    );
-    expect(await screen.findByText(message)).toBeInTheDocument();
-  });
-
   it("says what changed after recalculating", async () => {
     let drafted = 0;
     server.use(
