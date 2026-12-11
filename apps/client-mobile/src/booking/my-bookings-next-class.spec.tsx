@@ -104,7 +104,10 @@ describe("Client Mis reservas, palette B", () => {
     expect(within(hero).getByText("Mat Pilates")).toHaveStyle({ color: "#FFFBFB" });
     expect(within(hero).getByText("Urubó · Daniela Ortiz")).toBeOnTheScreen();
     // E23 (owner decision 6, C05; M12): until when the class returns to the plan.
-    expect(within(hero).getByText(/^Cancela y vuelve a tu plan hasta /)).toBeOnTheScreen();
+    // Tester NEW-D: beside its clock the line wraps inside the card, never past its edge.
+    expect(within(hero).getByText(/^Cancela y vuelve a tu plan hasta /)).toHaveStyle({
+      flexShrink: 1,
+    });
     expect(within(hero).queryByText(/gratis/)).toBeNull();
     // The day is the card's white label (kit heroBig).
     expect(within(hero).getByText(/^Próxima · /)).toHaveStyle({ color: "#93615D" });
