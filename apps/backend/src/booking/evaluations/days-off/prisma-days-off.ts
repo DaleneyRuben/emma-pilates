@@ -219,7 +219,9 @@ export const createPrismaDaysOff = (
       return Promise.all(rows.map((row) => viewOf(prisma, row, instant)));
     },
 
-    // The requests waiting first, then the coming approved days off.
+    // The requests waiting first, then the coming approved days off, then the
+    // rejected ones so a request just decided still opens (tester BUG9); the
+    // tiles count only the pending ones.
     listForOperations: async (principal: AuthenticatedPrincipal) => {
       if (!runsOperations(principal)) {
         throw new AdministrationError('administration_access_denied');
@@ -229,7 +231,7 @@ export const createPrismaDaysOff = (
         where: {
           endedAt: null,
           endsOn: { gte: boliviaDate(instant) },
-          state: { in: ['pending', 'approved'] },
+          state: { in: ['pending', 'approved', 'rejected'] },
         },
         orderBy: [{ startsOn: 'asc' }, { id: 'asc' }],
         select,
@@ -237,10 +239,9 @@ export const createPrismaDaysOff = (
       const views = await Promise.all(
         rows.map((row) => viewOf(prisma, row, instant)),
       );
-      return [
-        ...views.filter((view) => view.state === 'pending'),
-        ...views.filter((view) => view.state !== 'pending'),
-      ];
+      return (['pending', 'approved', 'rejected'] as const).flatMap((state) =>
+        views.filter((view) => view.state === state),
+      );
     },
 
     approve: async (dayOffId: string, principal: AuthenticatedPrincipal) => {
