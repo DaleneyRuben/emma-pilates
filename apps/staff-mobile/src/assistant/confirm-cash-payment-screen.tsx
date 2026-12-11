@@ -1,6 +1,4 @@
 import {
-  getGetAssistantClientOverviewQueryKey,
-  getListClientSalesQueryKey,
   useGetAssistantClientInvoiceData,
   type AssistantCashPaymentDto,
   type PlanQuoteDto,
@@ -46,6 +44,7 @@ import { PaymentChargeBlock } from "./payment-charge-block";
 import { PaymentDone } from "./payment-done";
 import { PaymentMethodOptions, type PaymentMethod } from "./payment-method-options";
 import { PaymentStartDays } from "./payment-start-days";
+import { refreshClientAfterSale } from "./refresh-client-after-sale";
 
 type ConfirmNavigation = {
   goBack: () => void;
@@ -152,7 +151,7 @@ export function ConfirmCashPaymentScreen({
         start,
         invoiceData,
       );
-      void queryClient.invalidateQueries({ queryKey: getListClientSalesQueryKey(clientId) });
+      void refreshClientAfterSale(queryClient, clientId);
       setLockedTo("qr");
       setSent({ kind: "transfer", paymentId: recorded.id });
     } catch (error) {
@@ -174,13 +173,7 @@ export function ConfirmCashPaymentScreen({
         start,
         invoiceData,
       );
-      await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: getGetAssistantClientOverviewQueryKey(clientId),
-        }),
-        // Tester BUG5: her ficha's «Ventas» lists the sale without reopening her.
-        queryClient.invalidateQueries({ queryKey: getListClientSalesQueryKey(clientId) }),
-      ]);
+      await refreshClientAfterSale(queryClient, clientId);
       setLockedTo("cash");
       setSent({ kind: "cash", result: recorded });
     } catch (error) {
