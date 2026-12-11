@@ -56,6 +56,15 @@ describe("saving and sharing a payout QR", () => {
     jest.clearAllMocks();
   });
 
+  // Tester item 6: on a 1080-wide Android phone the label wrapped; the
+  // board's two-up buttons keep 8 pt inside their outline.
+  it("draws the two actions with the board's tight padding", async () => {
+    const screen = await openQr();
+
+    expect(screen.getByTestId("salary-qr-save")).toHaveStyle({ paddingHorizontal: 8 });
+    expect(screen.getByTestId("salary-qr-share")).toHaveStyle({ paddingHorizontal: 8 });
+  });
+
   it("saves the QR in Fotos and says so (E-D36f)", async () => {
     const screen = await openQr();
 
