@@ -37,7 +37,9 @@ describe("Client Session detail while the Plan is on hold", () => {
     ).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();
     // C04p (round 2): the notice says it once; no line under the button.
-    expect(screen.queryByText("Tu plan está en pausa: regulariza tu pago para reservar.")).toBeNull();
+    expect(
+      screen.queryByText("Tu plan está en pausa: regulariza tu pago para reservar."),
+    ).toBeNull();
     // The class's facts stay, the free cancellation line included.
     expect(screen.getByText("Cancela y vuelve a tu plan hasta")).toBeOnTheScreen();
 
