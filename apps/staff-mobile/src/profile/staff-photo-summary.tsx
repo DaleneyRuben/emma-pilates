@@ -137,6 +137,7 @@ export function StaffPhotoSummary({
       <View style={styles.summary}>
         {/* E-F01d: removing rings the photo as uploading does. */}
         <PhotoUploadRing
+          label={state.status === "removing" ? "Quitando foto" : "Subiendo foto"}
           size={avatarSize}
           uploading={state.status === "uploading" || state.status === "removing"}
         >
