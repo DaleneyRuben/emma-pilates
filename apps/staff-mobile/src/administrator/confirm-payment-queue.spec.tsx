@@ -207,7 +207,9 @@ describe("Confirmar pago, one payment after another", () => {
     expect(await screen.findByText("Confirmaste 2 pagos")).toBeOnTheScreen();
     expect(confirmed).toHaveBeenCalledWith("payment-2");
     expect(screen.getByRole("header", { name: "Pagos" })).toBeOnTheScreen();
-    await waitFor(() => expect(screen.getByText("Todo al día ✓")).toBeOnTheScreen());
+    // Tester iPad 3b: the check glyph says it once, without a second ✓ (E-D39a).
+    await waitFor(() => expect(screen.getByText("Todo al día")).toBeOnTheScreen());
+    expect(screen.queryByText("Todo al día ✓")).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Listo" }));
     expect(await screen.findByRole("header", { name: "Inicio" })).toBeOnTheScreen();
   });
