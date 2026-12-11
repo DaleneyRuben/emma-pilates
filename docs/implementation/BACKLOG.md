@@ -2056,7 +2056,7 @@ The next batch after AFT-011 and AFT-012 ship, in its own pull request. The owne
 
 ### I. Store graphics and app icons (owner, 2026-12-11)
 
-The owner picked on the Claude Design canvas «Emma Pilates · Gráficas de tienda e icono»: feature graphic and App Store header «1 · Círculos suaves» (crema ground, rosa 100 discs, fine arcilla rings, the wordmark in rosa 600 instead of the logo file's olive), client icon «C5» (crema, fine arcilla ring, the emblem in palo de rosa) and staff icon «S4» (palo de rosa gradient, rubor ring, the emblem in crema; it replaces the grey staff icon). Soft colours only: no strong grounds, no stripes.
+The owner picked on the Claude Design canvas «Emma Pilates · Gráficas de tienda e icono»: feature graphic and App Store header «1 · Círculos suaves» (crema ground, rosa 100 discs, fine arcilla rings, the wordmark in rosa 600 instead of the logo file's olive), client icon «C2» (a soft light from white through rosa 100 to rubor, a larger emblem in rosa profundo; it replaced «C5» the same day) and staff icon «S4» (palo de rosa gradient, rubor ring, the emblem in crema; it replaces the grey staff icon). Soft colours only: no strong grounds, no stripes.
 
 | ID      | Priority | Surface        | Work item                                                                                                                                                                                                                       | Status      |
 | ------- | -------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
