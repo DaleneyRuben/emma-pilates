@@ -41,9 +41,10 @@ describe("TextButton", () => {
     });
   });
 
-  // Tester OBS18: an off link must not look like an on one; it turns Palo de
-  // rosa without its underline and, given a reason, says why in its words.
-  it("draws a disabled link in palo de rosa without its underline", async () => {
+  // Tester OBS18: an off link must not look like an on one. It keeps the one
+  // ink (never transparent, rule 5) but drops its underline and, given a
+  // reason, says why in its words.
+  it("draws a disabled link in ink without its underline", async () => {
     const screen = await render(
       <>
         <TextButton label="Cancelar reserva" onPress={jest.fn()} />
@@ -52,10 +53,8 @@ describe("TextButton", () => {
     );
 
     expect(screen.getByText("Cancelar reserva")).toHaveStyle({ color: "#93615D" });
-    expect(screen.getByText("Volver")).toHaveStyle({
-      color: "#B78380",
-      textDecorationLine: "none",
-    });
+    expect(screen.getByText("Volver")).toHaveStyle({ color: "#93615D" });
+    expect(screen.getByText("Volver")).not.toHaveStyle({ textDecorationLine: "underline" });
     expect(screen.getByRole("button", { name: "Volver" })).toBeDisabled();
   });
 
