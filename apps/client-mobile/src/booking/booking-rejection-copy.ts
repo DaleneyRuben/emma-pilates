@@ -8,6 +8,8 @@ const bookingRejections: Record<string, string> = {
   session_already_started: "La clase ya empezó: ya no se puede cancelar.",
   reschedule_outside_window: "Solo puedes reprogramar dentro de la ventana de cancelación.",
   reschedule_target_ineligible: "Esa clase no está disponible para reprogramar.",
+  // OBS19: the booking was cancelled meanwhile.
+  booking_not_reschedulable: "Esta reserva ya no está activa.",
   session_full: "La clase ya no tiene lugares.",
   // C04k3: the short refusal when the server names no date.
   booking_before_start_date: "Tu plan todavía no empieza.",
