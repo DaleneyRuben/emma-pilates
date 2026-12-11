@@ -49,11 +49,14 @@ describe("Estado del pago coming back to the foreground", () => {
 
   it("asks again every few seconds while the payment is in review", async () => {
     const timers: (() => void)[] = [];
-    const setInterval = global.setInterval;
-    jest.spyOn(global, "setInterval").mockImplementation(((callback: () => void, ms?: number) => {
+    const setInterval = globalThis.setInterval;
+    jest.spyOn(globalThis, "setInterval").mockImplementation(((
+      callback: () => void,
+      ms?: number,
+    ) => {
       if (ms === 15_000) timers.push(callback);
       return setInterval(callback, ms);
-    }) as typeof global.setInterval);
+    }) as typeof globalThis.setInterval);
     let state = "pending";
     const fetcher = routeFetcher({
       ...baseRoutes(0),
