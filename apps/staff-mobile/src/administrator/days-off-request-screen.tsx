@@ -59,10 +59,13 @@ export function DaysOffRequestScreen({ route }: { route: { params: DaysOffReques
   const api = useMemo(() => createAdministratorApi(fetcher), [fetcher]);
   const queryClient = useQueryClient();
   const requests = useListDaysOff({ fetcher, query: { refetchOnMount: "always" } });
+  // Tester BUG9: the list leaves out a rejected request, so keep the one decided here.
+  const [decided, setDecided] = useState<DayOffDto | null>(null);
   const dayOff =
-    requests.data?.status === 200
+    decided ??
+    (requests.data?.status === 200
       ? requests.data.data.items.find((item) => item.dayOffId === route.params.dayOffId)
-      : undefined;
+      : undefined);
   const evaluations = useListAdminEvaluations(
     dayOff === undefined ? undefined : affectedEvaluationsParams(dayOff),
     { fetcher, query: { enabled: dayOff !== undefined && dayOff.state === "pending" } },
@@ -106,6 +109,13 @@ export function DaysOffRequestScreen({ route }: { route: { params: DaysOffReques
     try {
       if (decision === "approve") await api.approveDaysOff(dayOff.dayOffId);
       else await api.rejectDaysOff(dayOff.dayOffId, reason ?? "");
+      setDecided({
+        ...dayOff,
+        state: decision === "approve" ? "approved" : "rejected",
+        rejectionReason: decision === "approve" ? null : (reason ?? null),
+        decidedAt: new Date().toISOString(),
+      });
+      setRejecting(false);
       await queryClient.invalidateQueries();
       setDone(
         decision === "approve"
