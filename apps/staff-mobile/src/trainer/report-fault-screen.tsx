@@ -87,8 +87,12 @@ export function ReportFaultScreen({ route }: { route: { params: ReportFaultParam
     );
   if (source.isPending)
     return (
-      <Screen style={[styles.screen, styles.centered]}>
-        <LoadingState label="Cargando equipos" />
+      <Screen style={styles.screen}>
+        {/* Tester nit: the band shows at once while the equipment loads. */}
+        {header}
+        <View style={[styles.grow, styles.centered]}>
+          <LoadingState label="Cargando equipos" />
+        </View>
       </Screen>
     );
   if (source.isError || source.types === undefined)
