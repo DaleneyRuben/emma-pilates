@@ -130,6 +130,24 @@ describe("Client Home quick actions and notification destinations", () => {
     });
   });
 
+  // Tester OBS14: a turno the studio released is not upcoming; the tile asks
+  // her to pick the new time, as the Evaluación screen does (C13g2).
+  it("asks for the new time instead of «Próxima» once the studio released the turno", async () => {
+    const screen = await openApp(
+      routeFetcher(
+        routes({
+          "/api/v1/evaluations?scope=upcoming": () =>
+            jsonResponse(page([{ ...upcoming, slotReleased: true }])),
+        }),
+      ),
+    );
+
+    await waitFor(() => {
+      expect(screen.getByHintText("Elige el nuevo horario")).toBeOnTheScreen();
+    });
+    expect(screen.queryByHintText("Próxima: vie 2 oct")).toBeNull();
+  });
+
   it("invites a first Evaluation and Referral when there are none", async () => {
     const screen = await openApp(
       routeFetcher(
