@@ -2,10 +2,8 @@ import { approvePayStatement, formatMoney, type StaffPayRowDto } from "@pilates/
 import {
   boliviaCivilDate,
   DetailPanel,
-  EmphasisCard,
   FootScrollView,
-  useHeroTone,
-  EmptyState,
+  StateScreen,
   illustrations,
   ListDetail,
   LoadingState,
@@ -15,7 +13,6 @@ import {
   Screen,
   ScreenHeader,
   spacing,
-  Text,
   useInDetailPanel,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
@@ -26,17 +23,17 @@ import { StyleSheet, View } from "react-native";
 import { useStaffFetcher } from "../../staff-fetcher";
 import { bodyScroll, RowCard, SoftNote } from "../../ui/card-pieces";
 import { useIsTablet } from "../../ui/use-is-tablet";
-import { ChangeRow, ValueLinkRow } from "./pay-salary-rows";
+import { PaySalaryHero } from "./pay-salary-hero";
+import { ChangeRow, LinkRow, ValueLinkRow } from "./pay-salary-rows";
 import type { SalariesParams } from "./salaries-screen";
 import {
   firstName,
-  moneyWithCents,
   paidOnLabel,
   payMonthName,
   salaryLinesRow,
-  salaryReason,
   salaryRoleLabel,
 } from "./salary-format";
+import { approvalRefusal } from "./salary-refusals";
 import { SalaryLinesScreen } from "./salary-lines-screen";
 import { SalaryPayoutQrScreen } from "./salary-payout-qr-screen";
 import { AmountSheet, PaidOnSheet } from "./salary-sheets";
@@ -58,16 +55,6 @@ type PaySalaryNavigation = {
   };
   popTo: (screen: "Salaries", params: SalariesParams, options: { merge: boolean }) => void;
 };
-
-// The approval's refusals (RFC 9457 codes), in her words.
-const refusals: Record<string, string> = {
-  salary_receipt_required: "Adjunta el comprobante para marcarlo como pagado.",
-  date_in_future: "El pago no puede tener una fecha futura.",
-  invalid_back_office_value: "Revisa el monto y la fecha del pago.",
-  pay_statement_month_open: "Este sueldo todavía no se puede pagar: su mes sigue abierto.",
-  pay_statement_already_paid: "Este sueldo ya estaba pagado. Vuelve a Sueldos para verlo.",
-};
-const failed = "No pudimos marcarlo como pagado. Inténtalo de nuevo.";
 
 const problemCode = (body: unknown): string | null => {
   const code = (body as { code?: unknown } | null)?.code;
@@ -93,7 +80,6 @@ function PayRow({ initialSide, row }: { initialSide?: PaySalarySide; row: StaffP
   const inPanel = useInDetailPanel();
   const [side, setSide] = useState<PaySalarySide | null>(initialSide ?? null);
   const backLabel = usePreviousScreenLabel();
-  const heroTone = useHeroTone();
   const fetcher = useStaffFetcher();
   const queryClient = useQueryClient();
   const today = boliviaCivilDate(new Date());
@@ -127,24 +113,18 @@ function PayRow({ initialSide, row }: { initialSide?: PaySalarySide; row: StaffP
         fetcher,
       );
       if (response.status !== 200) {
-        const code = problemCode(response.data);
-        setFailure((code === null ? undefined : refusals[code]) ?? failed);
+        setFailure(approvalRefusal(problemCode(response.data), name, row.role));
         setSubmitting(false);
         return;
       }
       await queryClient.invalidateQueries({ queryKey: staffPayQueryKey() });
       navigation.popTo(
         "Salaries",
-        {
-          paid: {
-            title: `Pagaste ${formatMoney(amount)} a ${firstName(name)}`,
-            note: "Le avisamos y ya lo ve en Mis pagos",
-          },
-        },
+        { paid: { title: `Pagaste ${formatMoney(amount)} a ${firstName(name)}` } },
         { merge: true },
       );
     } catch {
-      setFailure(failed);
+      setFailure(approvalRefusal(null, name, row.role));
       setSubmitting(false);
     }
   };
@@ -173,22 +153,9 @@ function PayRow({ initialSide, row }: { initialSide?: PaySalarySide; row: StaffP
   );
   const body = (
     <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
-      {/* Board D32T (rule 19): beside Sueldos, whose total is the hero, a white card. */}
-      {/* E-D32a: the amount right under «Vas a pagar», what it pays below. */}
-      <EmphasisCard eyebrow="Vas a pagar" testID="pay-salary-block" whiteInPanel>
-        <Text tone={heroTone} variant="cifra-grande">
-          {formatMoney(amount)}
-        </Text>
-        <Text tone={heroTone} variant="cuerpo">
-          {salaryReason(row)}
-        </Text>
-      </EmphasisCard>
+      <PaySalaryHero amount={amount} onOpenQr={() => openSide("qr")} row={row} />
       <RowCard>
-        <ChangeRow
-          label="Monto"
-          onPress={() => setSheet("amount")}
-          value={moneyWithCents(amount)}
-        />
+        <LinkRow label="Cambiar monto" onPress={() => setSheet("amount")} />
         <ChangeRow
           label="Fecha del pago"
           onPress={() => setSheet("date")}
@@ -236,21 +203,20 @@ function PayRow({ initialSide, row }: { initialSide?: PaySalarySide; row: StaffP
           </View>
         ),
       )}
-      {/* Redesign (rule 27): the actions end the content, no footer panel. */}
+      {/* E-D32 «pie de acción»: the button says what it waits for (E-D32i/j: not while uploading). */}
       <View style={bodyScroll.end}>
         <PrimaryButton
           busy={submitting}
           disabled={!ready}
-          disabledReason="Adjunta el comprobante para marcarlo como pagado."
+          disabledReason={
+            receiptAssetId === null && receipt.uploading === null
+              ? "Adjunta el comprobante"
+              : undefined
+          }
           label="Marcar como pagado"
           onPress={() => void pay()}
           testID="pay-salary-submit"
         />
-        {ready ? (
-          <Text style={styles.centered} variant="secundario">
-            {`Le avisamos a ${firstName(name)} y lo ve en Mis pagos.`}
-          </Text>
-        ) : null}
       </View>
     </FootScrollView>
   );
@@ -337,10 +303,12 @@ export function PaySalaryScreen({ route }: { route: { params: PaySalaryParams } 
   const row = pay.data.data.rows.find((item) => item.statement.id === route.params.statementId);
   if (row === undefined || row.standing !== "to_pay") {
     return frame(
-      <EmptyState
-        icon="check"
+      // E-D32m: one of the few states whose board keeps a second line.
+      <StateScreen
         illustration={illustrations.side}
-        message="Ya está pagado o todavía no se puede pagar. Míralo en Sueldos."
+        layout="ground"
+        note="Ya está pagado o todavía no se puede pagar."
+        testIDPrefix="empty-state"
         title="Este sueldo no está por pagar"
       />,
     );
@@ -349,6 +317,5 @@ export function PaySalaryScreen({ route }: { route: { params: PaySalaryParams } 
 }
 
 const styles = StyleSheet.create({
-  centered: { textAlign: "center" },
   screen: { paddingHorizontal: spacing.lg },
 });

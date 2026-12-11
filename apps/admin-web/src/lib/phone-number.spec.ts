@@ -11,9 +11,7 @@ import {
 describe("the admin web's phone rules", () => {
   it("asks for someone else's number", () => {
     expect(phoneProblem(bolivia, "  ")).toBe(phoneRequiredMessage);
-    expect(phoneRequiredMessage).toBe(
-      "Escribe su celular. Lo necesitamos para escribirle por WhatsApp.",
-    );
+    expect(phoneRequiredMessage).toBe("Escribe su celular.");
   });
 
   it("checks the number with libphonenumber", () => {

@@ -112,7 +112,7 @@ describe("BiometricOffer", () => {
     const screen = await signInWith(manager);
 
     await act(async () => {
-      await fireEvent.press(screen.getByRole("button", { name: "Ahora no" }));
+      await fireEvent.press(screen.getByRole("button", { name: "Cerrar" }));
     });
 
     expect(manager.declineBiometricOffer).toHaveBeenCalledTimes(1);

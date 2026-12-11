@@ -40,6 +40,16 @@ describe("NextClassHero", () => {
     await fireEvent.press(screen.getByRole("button"));
     expect(onPress).toHaveBeenCalled();
   });
+
+  // E-I05: «Quién viene»'s hero has no eyebrow, and no empty line takes its place.
+  it("leaves the eyebrow line out when there is none", async () => {
+    const screen = await render(
+      <NextClassHero detail="vie 27 nov · Achumani" title="08:00 · Mat Pilates" />,
+    );
+
+    expect(screen.queryAllByText("")).toHaveLength(0);
+    expect(screen.queryByTestId("next-class-hero-top")).toBeNull();
+  });
 });
 
 // «Propuestas actualizadas» (owner 2026-11-19): under the hero, who is coming
@@ -168,6 +178,29 @@ describe("CancelledFold", () => {
       </CancelledFold>,
     );
     expect(none.toJSON()).toBeNull();
+  });
+});
+
+// Tester Android A1: «jue 10 dic · Equipetrol · 2/14 reservas» lost its end.
+// A shrink-only line in a row is measured one line tall on Android and the
+// hero clips the rest; a line that fills the row's width wraps in full.
+describe("NextClassHero detail", () => {
+  it("lets a long detail take the row's width and wrap", async () => {
+    const screen = await render(
+      <NextClassHero
+        detail="jue 10 dic · Equipetrol · 2/14 reservas"
+        eyebrow="Próxima · en 40 min"
+        title="16:03 · Mat Pilates"
+      />,
+    );
+
+    expect(screen.getByText("jue 10 dic · Equipetrol · 2/14 reservas")).toHaveStyle({
+      flex: 1,
+      minWidth: 0,
+    });
+    expect(screen.getByText("jue 10 dic · Equipetrol · 2/14 reservas")).not.toHaveProp(
+      "numberOfLines",
+    );
   });
 });
 

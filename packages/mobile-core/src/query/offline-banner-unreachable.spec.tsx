@@ -7,7 +7,7 @@ import { clearMobileQueryCache, MobileQueryProvider } from "./provider";
 import { useConnectionLost } from "../ui/offline-banner";
 import { Text } from "../ui/text";
 
-const banner = "Sin conexión. Mostrando la última información guardada.";
+const banner = "Sin conexión. Mostrando lo último guardado.";
 
 function Screen({
   load,

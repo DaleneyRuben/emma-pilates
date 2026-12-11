@@ -73,9 +73,7 @@ describe("a salary's details", () => {
       .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
     const screen = await openSofia(detailRoutes());
 
-    await fireEvent.press(
-      screen.getByRole("button", { name: "Evaluaciones, 8 hechas · 1 no vino" }),
-    );
+    await fireEvent.press(screen.getByRole("button", { name: "Evaluaciones, 8 hechas · 1 faltó" }));
 
     const list = () => within(screen.getByTestId("pay-salary-split-list"));
     const detail = () => within(screen.getByTestId("pay-salary-split-detail"));
@@ -85,7 +83,7 @@ describe("a salary's details", () => {
     expect(detail().getByTestId("salary-lines")).toBeOnTheScreen();
     expect(list().getByRole("header", { name: "Sofía Mercado" })).toBeOnTheScreen();
     expect(list().getByRole("button", { name: /Sueldos/ })).toBeOnTheScreen();
-    expect(list().getByRole("button", { name: "Evaluaciones, 8 hechas · 1 no vino" })).toHaveStyle({
+    expect(list().getByRole("button", { name: "Evaluaciones, 8 hechas · 1 faltó" })).toHaveStyle({
       backgroundColor: "#93615D",
     });
     expect(list().getByText("Evaluaciones")).toHaveStyle({ color: "#FFFBFB" });
@@ -96,21 +94,19 @@ describe("a salary's details", () => {
       backgroundColor: "#93615D",
     });
     expect(
-      list().getByRole("button", { name: "Evaluaciones, 8 hechas · 1 no vino" }),
+      list().getByRole("button", { name: "Evaluaciones, 8 hechas · 1 faltó" }),
     ).not.toHaveStyle({ backgroundColor: "#93615D" });
   });
 
   it("lists her Evaluations, the missed ones included", async () => {
     const screen = await openSofia(detailRoutes());
 
-    await fireEvent.press(
-      screen.getByRole("button", { name: "Evaluaciones, 8 hechas · 1 no vino" }),
-    );
+    await fireEvent.press(screen.getByRole("button", { name: "Evaluaciones, 8 hechas · 1 faltó" }));
 
     expect(await screen.findByRole("header", { name: "Evaluaciones" })).toBeOnTheScreen();
     const lines = within(screen.getByTestId("salary-lines"));
     expect(lines.getAllByText(/· Carla Rivas$/)).toHaveLength(8);
-    expect(lines.getByText("jue 12 nov · Ana Paz · no vino")).toBeOnTheScreen();
+    expect(lines.getByText("jue 12 nov · Ana Paz · faltó")).toBeOnTheScreen();
     expect(lines.getAllByText("Bs 50")).toHaveLength(9);
   });
 
@@ -120,16 +116,22 @@ describe("a salary's details", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "QR de cobro, Ver" }));
     expect(await screen.findByLabelText("QR de cobro de Sofía Mercado")).toBeOnTheScreen();
+    // E-D36: no «Escanéalo…» line under the QR.
+    expect(screen.queryByText(/Escanéalo/)).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Avisar un problema" }));
+    // E-D36a: «¿Qué problema tiene?», «Problema (opcional)», «Avisar a Sofía», nothing else.
+    expect(screen.getByText("¿Qué problema tiene?")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Problema (opcional)")).toBeOnTheScreen();
+    expect(screen.queryByText(/Ej\.:/)).toBeNull();
+    expect(screen.queryByText(/recibe un aviso/)).toBeNull();
     await fireEvent.changeText(screen.getByTestId("salary-qr-problem-reason"), "Borroso");
     await fireEvent.press(screen.getByTestId("salary-qr-problem-confirm"));
 
-    expect(
-      await screen.findByText("Le avisamos a Sofía para que suba uno nuevo."),
-    ).toBeOnTheScreen();
-    expect(reports).toEqual([{ reason: "Borroso" }]);
+    // E-D36c: the note says it, no toast.
     expect(await screen.findByText("Avisaste que tiene un problema: «Borroso»")).toBeOnTheScreen();
+    expect(reports).toEqual([{ reason: "Borroso" }]);
+    expect(screen.queryByText(/Le avisamos/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Avisar un problema" })).toBeNull();
   });
 });

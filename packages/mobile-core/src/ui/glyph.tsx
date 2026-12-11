@@ -39,6 +39,14 @@ export const glyphShapes = {
       <Line x1={16} x2={16} y1={3.5} y2={7} />
     </>
   ),
+  // E-D01: «Asistencia por revisar», a clipboard with a check.
+  clipboardCheck: (
+    <>
+      <Rect height={16} rx={2} width={13} x={5.5} y={4.5} />
+      <Path d="M9.5 4.5v-1h5v1" />
+      <Path d="M9 13l2 2 4-4" />
+    </>
+  ),
   // C2 C: a cancelled class's notice.
   calendarX: (
     <>

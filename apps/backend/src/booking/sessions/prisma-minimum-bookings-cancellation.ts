@@ -187,6 +187,7 @@ export const cancelBelowMinimum = async (
         classTypeName: session.classType.name,
         startsAt: session.startsAt,
         minimumBookings: facts.minimumBookings,
+        bookedCount: session.bookings.length,
         occurredAt: now,
       }),
     );

@@ -73,10 +73,10 @@ describe("«Crea tu cuenta» and a code on the clipboard", () => {
     });
   });
 
-  it("leaves the form as it was on «No, gracias»", async () => {
+  it("leaves the form as it was when the X closes it (C01b8)", async () => {
     const screen = await openRegistration(jest.fn().mockResolvedValue("LUCIA"));
 
-    await fireEvent.press(await screen.findByRole("button", { name: "No, gracias" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Cerrar" }));
 
     expect(screen.queryByLabelText("Código de referido")).toBeNull();
   });
@@ -91,14 +91,15 @@ describe("«Crea tu cuenta» and a code on the clipboard", () => {
 
   // #26: a Trainer's link copies her code too; it attributes the client
   // to her without promising a free class.
-  it("offers a Trainer's code without a free class", async () => {
+  it("offers a Trainer's code with the title alone (C01b8b)", async () => {
     const screen = await openRegistration(
       jest.fn().mockResolvedValue("DANIELA"),
       createApiMock({ code: "DANIELA", holderFirstName: "Daniela", holderKind: "trainer" }),
     );
 
     expect(await screen.findByText("¿Te invitó Daniela?")).toBeOnTheScreen();
-    expect(screen.getByText("Usa su código al crear tu cuenta.")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Usar código DANIELA" })).toBeOnTheScreen();
+    expect(screen.queryByText("Usa su código al crear tu cuenta.")).toBeNull();
     expect(screen.queryByText(/clase es gratis/)).toBeNull();
   });
 });

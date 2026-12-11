@@ -87,9 +87,10 @@ describe("Trainer agenda header", () => {
     await waitFor(() => {
       expect(screen.getByText("El sábado 24 no tienes clases")).toBeOnTheScreen();
     });
+    // Redesign E-I04: no note under the title; the button is the way back.
     expect(
-      screen.getByText("Elige otro día de la semana o vuelve a tus clases de hoy."),
-    ).toBeOnTheScreen();
+      screen.queryByText("Elige otro día de la semana o vuelve a tus clases de hoy."),
+    ).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Ver mis clases de hoy" }));
     expect(screen.getByLabelText("Hoy 21, sin clases")).toHaveProp("accessibilityState", {
       selected: true,

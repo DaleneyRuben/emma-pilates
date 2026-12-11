@@ -32,10 +32,9 @@ export function InvoicePanel({
   if (paymentId === null) {
     return (
       <View style={styles.empty} testID="invoice-panel-empty">
-        {/* Board 03Tc/17T (`elige`, audit row 32): the prompt on a white card. */}
+        {/* Board 17Tn (round 2): the drawing and «Elige una factura» on a white card, no prompt. */}
         <EmptyState
           icon="document"
-          message="Toca una factura de la lista para ver sus datos y descargarla aquí."
           title="Elige una factura"
           testID="invoice-panel-empty-card"
           variant="panel"

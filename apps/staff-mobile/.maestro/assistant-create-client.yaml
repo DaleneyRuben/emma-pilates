@@ -15,8 +15,9 @@ env:
       SEED: new-client
 - runFlow: subflows/login.yaml
 # Test 195: the Face ID offer after login covers the screen.
+# Its X («biometric-offer-close») declines it (design principles §2).
 - tapOn:
-    text: "Ahora no"
+    id: "biometric-offer-close"
     optional: true
 - waitForAnimationToEnd
 - runFlow: subflows/park-dev-gear.yaml

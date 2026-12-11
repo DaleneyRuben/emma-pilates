@@ -1,6 +1,7 @@
 import {
   AuthenticationFlow,
   EmailChangeLinkScreen,
+  homeButtonLabel,
   type MobileNavigationProps,
   MobileQueryProvider,
 } from "@pilates/mobile-core";
@@ -90,6 +91,7 @@ export function StaffNavigation({
       <EmailChangeLinkScreen
         api={authenticationApi}
         audience="staff"
+        doneLabel={homeButtonLabel(role)}
         onDone={() => setHandledLink(emailChangeToken)}
         token={emailChangeToken}
       />

@@ -4,6 +4,7 @@ import { Text } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { loadPdfPage } from "./load-pdf-page";
+import { Text as ScaleText } from "../ui/text";
 import { colors, rosa } from "../ui/tokens";
 import { PdfInvoice } from "./pdf-invoice";
 
@@ -41,7 +42,17 @@ const failing = jest.fn(() =>
   Promise.resolve(new Response(null, { status: 500 })),
 ) as unknown as typeof globalThis.fetch;
 
-const renderInvoice = (fetcher: typeof globalThis.fetch, compact = false) =>
+const footer = (
+  <ScaleText tone="onDark" variant="cuerpo">
+    Descargar
+  </ScaleText>
+);
+
+const renderInvoice = (
+  fetcher: typeof globalThis.fetch,
+  compact = false,
+  extra: Partial<Parameters<typeof PdfInvoice>[0]> = {},
+) =>
   render(
     <SafeAreaProvider initialMetrics={metrics}>
       <QueryClientProvider client={new QueryClient()}>
@@ -52,6 +63,7 @@ const renderInvoice = (fetcher: typeof globalThis.fetch, compact = false) =>
           fileName="Factura 204.pdf"
           footer={<Text>Descargar</Text>}
           pageUrl={(page) => `/invoices/payment-1/file/pages/${page}`}
+          {...extra}
         />
       </QueryClientProvider>
     </SafeAreaProvider>,
@@ -149,11 +161,49 @@ describe("PdfInvoice", () => {
     });
   });
 
-  // The Staff app's small thumbnail keeps its size and hairline.
-  it("keeps the compact thumbnail at 56 pt with its hairline", async () => {
+  // E-D27: the Staff app's small thumbnail is 64 × 90 with its hairline.
+  it("keeps the compact thumbnail at 64 pt with its hairline", async () => {
     const screen = await renderInvoice(pageFetcher(1), true);
 
     const page = await screen.findByRole("button", { name: "Ver la factura, 1 página" });
-    expect(page).toHaveStyle({ borderColor: rosa[100], width: 56 });
+    expect(page).toHaveStyle({ borderColor: rosa[100], width: 64 });
+  });
+
+  // E-D29: the Staff viewer names the file, «factura-131.pdf · 1 de 2».
+  it("titles the viewer with the given name", async () => {
+    const screen = await renderInvoice(pageFetcher(2), true, { footer, title: "factura-131.pdf" });
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Ver la factura, 2 páginas" }));
+
+    expect(await screen.findByText("factura-131.pdf · 1 de 2")).toBeOnTheScreen();
+  });
+
+  // E-D27: «Ver · N páginas» beside the thumbnail opens the same viewer.
+  it("opens the viewer when the caller asks for it", async () => {
+    const onOpenChange = jest.fn();
+    const screen = await renderInvoice(pageFetcher(2), true, { footer, onOpenChange, open: true });
+
+    expect(await screen.findByText("Factura · 1 de 2")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Cerrar" }));
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  // E-D29a: the pages could not be drawn; the tile opens a viewer that says so.
+  it("opens a viewer without pages that says why", async () => {
+    const screen = await renderInvoice(failing, true, {
+      footer,
+      failedNote: "No pudimos mostrar las páginas. Puedes subirla igual.",
+      title: "factura-131.pdf",
+    });
+
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Ver la factura" }, { timeout: 5000 }),
+    );
+
+    expect(await screen.findByText("factura-131.pdf")).toBeOnTheScreen();
+    expect(
+      screen.getByText("No pudimos mostrar las páginas. Puedes subirla igual."),
+    ).toBeOnTheScreen();
+    expect(screen.getAllByText("Descargar")).toHaveLength(1);
   });
 });

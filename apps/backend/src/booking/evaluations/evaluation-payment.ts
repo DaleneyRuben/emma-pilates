@@ -12,6 +12,7 @@ import {
   cancelEvaluationRow,
   rejectPaymentOfCancelledEvaluation,
 } from './evaluation-payment-decision';
+import { readCancellationWindowMinutes } from '../studio-settings/prisma-studio-settings';
 import {
   evaluationHoldExpiresAt,
   isEvaluationBookable,
@@ -173,9 +174,10 @@ export const releaseExpiredEvaluationHolds = async (
     },
   });
   const dayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1_000);
+  const windowMinutes = await readCancellationWindowMinutes(transaction);
   const lapsed = rejected.filter(
     (row) =>
-      !isEvaluationBookable(row.slot.startsAt, now) ||
+      !isEvaluationBookable(row.slot.startsAt, now, windowMinutes) ||
       (row.payment?.decidedAt != null && row.payment.decidedAt <= dayAgo),
   );
   let released = 0;

@@ -6,60 +6,118 @@ import { useNoticeBottom } from "./screen";
 import { Text } from "./text";
 import { colors, radii, shadows, spacing } from "./tokens";
 
+/** How long a notice with an action stays (E-K04, E-K08; notices last 8 s). */
+export const actionToastMilliseconds = 8000;
+
 /**
  * Walkthrough n.º 10 (C19d, E-F15): «Notificación borrada» with «Deshacer»
  * on the 600 ground, over the tab bar. It leaves by itself after a few
  * seconds; render it as the last child of the `Screen`.
+ *
+ * `variant="action"` is the board's `aviso-breve` with an action (E-K04
+ * «Deshacer», E-K08 «Anotar»): a 20 pt glyph, a 16/600 title, the action as a
+ * link or a white pill, and a «Cerrar aviso» X; it leaves after 8 s.
  */
 export function UndoToast({
   actionLabel = "Deshacer",
-  durationMs = 5000,
+  actionLook = "link",
+  durationMs,
   icon = "check",
   onAction,
   onExpire,
   title,
+  variant = "brief",
 }: {
   actionLabel?: string;
+  /** `pill` draws the action as a small white button (E-K08 «Anotar»). */
+  actionLook?: "link" | "pill";
   durationMs?: number;
   /** The glyph before the title: `trash` for a removal (C19d, E-F15a). */
   icon?: GlyphName;
   onAction: () => void;
+  /** The timer ran out, or the X closed it. */
   onExpire: () => void;
   title: string;
+  variant?: "action" | "brief";
 }) {
   const bottom = useNoticeBottom();
   const expire = useEffectEvent(onExpire);
+  const withAction = variant === "action";
+  const lasts = durationMs ?? (withAction ? actionToastMilliseconds : 5000);
   useEffect(() => {
-    const timer = setTimeout(() => expire(), durationMs);
+    const timer = setTimeout(() => expire(), lasts);
     return () => clearTimeout(timer);
-  }, [durationMs, title]);
+  }, [lasts, title]);
 
+  const pill = actionLook === "pill";
   return (
     <View
       accessibilityLiveRegion="polite"
       accessibilityRole="alert"
-      style={[styles.toast, { bottom }]}
+      style={[styles.toast, withAction && styles.withAction, { bottom }]}
       testID="undo-toast"
     >
-      <Glyph color={colors.onEmphasis} name={icon} size={18} strokeWidth={1.7} />
-      <Text style={styles.title} tone="onDark" variant="compacto-600">
+      <Glyph
+        color={colors.onEmphasis}
+        name={icon}
+        size={withAction ? 20 : 18}
+        strokeWidth={withAction ? 1.8 : 1.7}
+      />
+      <Text
+        style={styles.title}
+        tone="onDark"
+        variant={withAction ? "titulo-fila" : "compacto-600"}
+      >
         {title}
       </Text>
       <Pressable
         accessibilityLabel={actionLabel}
         accessibilityRole="button"
-        hitSlop={spacing.sm}
+        hitSlop={pill ? undefined : spacing.sm}
         onPress={onAction}
+        style={pill ? styles.pill : withAction ? styles.link : undefined}
       >
-        <Text tone="onDark" variant="enlace">
+        <Text tone={pill ? "ink" : "onDark"} variant={pill ? "compacto-600" : "enlace"}>
           {actionLabel}
         </Text>
       </Pressable>
+      {withAction ? (
+        <Pressable
+          accessibilityLabel="Cerrar aviso"
+          accessibilityRole="button"
+          onPress={onExpire}
+          style={styles.close}
+        >
+          <Glyph color={colors.onEmphasis} name="cross" size={16} strokeWidth={1.7} />
+        </Pressable>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  close: {
+    alignItems: "center",
+    height: 44,
+    justifyContent: "center",
+    marginVertical: -spacing.smLg,
+    width: 44,
+  },
+  link: {
+    justifyContent: "center",
+    marginVertical: -spacing.smLg,
+    minHeight: 44,
+    paddingHorizontal: spacing.smd,
+  },
+  pill: {
+    alignItems: "center",
+    backgroundColor: colors.card,
+    borderRadius: radii.cell,
+    justifyContent: "center",
+    marginVertical: -spacing.smLg,
+    minHeight: 44,
+    paddingHorizontal: spacing.smLg,
+  },
   title: { flex: 1 },
   toast: {
     ...shadows.hero,
@@ -74,4 +132,5 @@ const styles = StyleSheet.create({
     position: "absolute",
     right: spacing.lg,
   },
+  withAction: { ...shadows.floating, paddingRight: spacing.xs },
 });

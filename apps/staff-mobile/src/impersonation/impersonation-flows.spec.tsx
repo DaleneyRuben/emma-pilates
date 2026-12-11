@@ -129,13 +129,10 @@ describe("Administrator impersonation in the Staff app (FUT-001)", () => {
     expect(screen.getByText("El equipo")).toBeOnTheScreen();
     expect(screen.getByText("Instructora · Equipetrol, Centro")).toBeOnTheScreen();
     expect(screen.getByText("Instructor · Equipetrol")).toBeOnTheScreen();
-    expect(screen.getByText("Nunca aparece otra persona de administración.")).toBeOnTheScreen();
     expect(screen.queryByText("Paola Mendoza")).not.toBeOnTheScreen();
-    expect(
-      screen.getByText(
-        "Verás sus clases y su agenda durante 30 minutos. Sales cuando quieras desde la franja de arriba.",
-      ),
-    ).toBeOnTheScreen();
+    // Redesign round 2 (E-D23): no intro and no footnote, the list alone.
+    expect(screen.queryByText("Nunca aparece otra persona de administración.")).toBeNull();
+    expect(screen.queryByText(/^Verás sus clases y su agenda/)).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Diego Rojas" }));
     // UX-002: the design's sheet (S24), not a native alert.
@@ -147,8 +144,15 @@ describe("Administrator impersonation in the Staff app (FUT-001)", () => {
       backgroundColor: "#F9E7DF",
       height: 36,
     });
-    expect(sheet.getByText("Lo que hagas queda registrado a tu nombre")).toBeOnTheScreen();
-    await fireEvent.press(sheet.getByRole("button", { name: "Cancelar" }));
+    // E-D24: one fact, then one line; no «Sales cuando quieras…».
+    expect(sheet.getAllByTestId("sheet-fact-disc")).toHaveLength(1);
+    expect(
+      sheet.getByText("Sus datos privados no se ven y lo que hagas queda a tu nombre."),
+    ).toBeOnTheScreen();
+    expect(sheet.queryByText("Lo que hagas queda registrado a tu nombre")).toBeNull();
+    expect(sheet.queryByText("Sales cuando quieras desde la franja de arriba.")).toBeNull();
+    expect(sheet.getByRole("button", { name: "Ver como Diego" })).toBeOnTheScreen();
+    await fireEvent.press(sheet.getByRole("button", { name: "Cerrar" }));
     expect(screen.queryByTestId("view-as-sheet")).toBeNull();
     expect(calls).toEqual([]);
 
@@ -162,17 +166,17 @@ describe("Administrator impersonation in the Staff app (FUT-001)", () => {
     ]);
     expect(screen.getByText("Instructor · Quedan 28 min")).toBeOnTheScreen();
     expect(screen.getByLabelText("Mi agenda")).toBeOnTheScreen();
-    expect(screen.queryByRole("header", { name: "Hoy" })).not.toBeOnTheScreen();
+    expect(screen.queryByRole("header", { name: "Inicio" })).not.toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Salir de ver como Diego Rojas" }));
     profile = administrator;
-    await waitFor(() => expect(screen.getByRole("header", { name: "Hoy" })).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByRole("header", { name: "Inicio" })).toBeOnTheScreen());
     expect(calls[1]).toEqual({ method: "DELETE", path: "/api/v1/impersonations/current" });
     expect(screen.getByText("Dejaste de ver la app como Diego Rojas.")).toBeOnTheScreen();
     expect(screen.queryByText("Viendo como Diego Rojas")).not.toBeOnTheScreen();
   });
 
-  it("draws a failed start as the ruled kit aviso with ink words (E-D23b)", async () => {
+  it("draws a failed start as the ruled kit aviso with red words (E-D23b)", async () => {
     const calls: { method: string; path: string; body?: unknown }[] = [];
     const runtime = createStaffRuntime(
       routeFetcher({
@@ -194,7 +198,7 @@ describe("Administrator impersonation in the Staff app (FUT-001)", () => {
       await screen.findByText(
         "No pudimos empezar a ver la app como esa persona. Inténtalo de nuevo.",
       ),
-    ).toHaveStyle({ color: "#93615D", fontSize: 15 });
+    ).toHaveStyle({ color: "#A04640", fontSize: 15 });
   });
 
   it("returns to her home on its own when the 30 minutes run out", async () => {
@@ -216,7 +220,7 @@ describe("Administrator impersonation in the Staff app (FUT-001)", () => {
     await waitFor(() => expect(screen.getByText("Viendo como Diego Rojas")).toBeOnTheScreen());
     expect(screen.getByText("Instructor · Quedan 0 min")).toBeOnTheScreen();
 
-    await waitFor(() => expect(screen.getByRole("header", { name: "Hoy" })).toBeOnTheScreen(), {
+    await waitFor(() => expect(screen.getByRole("header", { name: "Inicio" })).toBeOnTheScreen(), {
       timeout: 8_000,
     });
     expect(
@@ -252,11 +256,8 @@ describe("Administrator impersonation in the Staff app (FUT-001)", () => {
       expect(screen.getByRole("button", { name: "Dejar de ver como Diego" })).toBeOnTheScreen(),
     );
 
-    expect(
-      screen.getByText(
-        "Mientras ves la app como Diego, su foto, su contraseña, sus comentarios y su sesión son solo suyos.",
-      ),
-    ).toBeOnTheScreen();
+    // E-D26: no line about what stays hers.
+    expect(screen.queryByText(/Mientras ves la app como Diego/)).toBeNull();
     for (const action of ["Cambiar foto", "Cambiar contraseña", "Envíanos tu opinión"]) {
       expect(screen.queryByRole("button", { name: action })).not.toBeOnTheScreen();
     }
@@ -272,7 +273,7 @@ describe("Administrator impersonation in the Staff app (FUT-001)", () => {
     expect(screen.getByRole("link", { name: "Política de privacidad" })).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Dejar de ver como Diego" }));
-    await waitFor(() => expect(screen.getByRole("header", { name: "Hoy" })).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByRole("header", { name: "Inicio" })).toBeOnTheScreen());
     expect(calls).toEqual([{ method: "DELETE", path: "/api/v1/impersonations/current" }]);
     expect(screen.getByText("Dejaste de ver la app como Diego Rojas.")).toBeOnTheScreen();
   });
@@ -309,11 +310,9 @@ describe("Administrator impersonation in the Staff app (FUT-001)", () => {
       expect(screen.getByRole("button", { name: "Ver la app como…" })).toBeOnTheScreen(),
     );
     await fireEvent.press(screen.getByRole("button", { name: "Ver la app como…" }));
-    expect(
-      await screen.findByText(
-        "Cuando actives a una instructora, asistente o nutricionista, aparecerá aquí.",
-      ),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText("Nadie a quien ver todavía")).toBeOnTheScreen();
+    // Redesign round 2 (E-D23a): the title alone, no «Cuando actives a…».
+    expect(screen.queryByText(/^Cuando actives a/)).toBeNull();
     // Board E-D23a: the side drawing in its 148 pt disc, the block at the top
     // of the space under the aviso.
     expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });

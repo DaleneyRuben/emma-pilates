@@ -65,7 +65,7 @@ function PaymentLayout({
   children: ReactNode;
   error?: string | null;
   icon: GlyphName;
-  note: string;
+  note?: string;
   primaryAction?: Action;
   textAction?: Action;
   title: string;
@@ -91,6 +91,7 @@ export function PaymentStatusView({
   onHome,
   onPrimary,
   payment,
+  startsOn,
   state,
 }: {
   busy?: boolean;
@@ -102,21 +103,29 @@ export function PaymentStatusView({
   /** «Reservar una clase» once confirmed; «Subir otro comprobante» once rejected. */
   onPrimary?: () => void;
   payment: StatusPayment;
+  /** Tester C2: a confirmed Plan that starts after today (a renewal paid ahead). */
+  startsOn?: string;
   state: PaymentStatusState;
 }) {
   const amount = formatBolivianos(payment.amountDueCentavos);
-  const home = { label: "Volver al inicio", onPress: onHome, testID: "payment-status-home" };
+  // Round 2 (principle §1.3): a finished flow says «Listo»; the other
+  // results lead on with «Ir al inicio» under their own next step.
+  const home = { label: "Ir al inicio", onPress: onHome, testID: "payment-status-home" };
 
   if (state === "confirmed") {
     return (
       <PaymentLayout
         error={error}
         icon="check"
-        note="Tu plan ya está activo. Nos vemos pronto en el estudio."
+        note={
+          startsOn === undefined
+            ? "Tu plan ya está activo."
+            : `Tu plan empieza el ${formatCivilDate(startsOn)}.`
+        }
         primaryAction={
           onPrimary === undefined ? undefined : { label: "Reservar una clase", onPress: onPrimary }
         }
-        textAction={{ ...home, label: "Ir al inicio" }}
+        textAction={home}
         title="¡Pago confirmado!"
       >
         <Facts
@@ -139,7 +148,8 @@ export function PaymentStatusView({
       <PaymentLayout
         error={error}
         icon="alert"
-        note={`${reason === "" ? "" : `${reason} `}Sube uno nuevo para activar tu plan.`}
+        // Round 2 (C11c): the reason alone; C11c2 draws no line without one.
+        note={reason === "" ? undefined : reason}
         primaryAction={
           onPrimary === undefined
             ? undefined
@@ -163,8 +173,8 @@ export function PaymentStatusView({
     <PaymentLayout
       error={error}
       icon="hourglass"
-      note="Nuestro equipo está revisando tu comprobante. Suele tomar unos minutos en horario de atención. Te avisaremos apenas esté listo."
-      primaryAction={home}
+      note="Suele tomar unos minutos en horario de atención."
+      primaryAction={{ ...home, label: "Listo" }}
       title="Tu pago está en revisión"
     >
       <Facts

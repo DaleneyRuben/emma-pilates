@@ -10,7 +10,6 @@ export const invoiceStyles = StyleSheet.create({
   // E-D19: «MONTO» and the payment's state share the hero's first line.
   heroLabel: { flex: 1 },
   heroTop: { alignItems: "center", flexDirection: "row", gap: spacing.md },
-  note: { textAlign: "center" },
   row: { flexDirection: "row", justifyContent: "space-around" },
   screen: { paddingHorizontal: spacing.lg },
 });

@@ -15,6 +15,7 @@ import { receiptUploadable } from './receipt-uploadable';
 export const toClientEvaluationView = (
   row: ClientEvaluationRow,
   now: Date,
+  cancellationWindowMinutes: number,
 ): ClientEvaluationView => ({
   id: row.id,
   slotId: row.evaluationSlotId,
@@ -34,7 +35,11 @@ export const toClientEvaluationView = (
   receiptAttached: row.payment?.receiptImageAssetId != null,
   receiptUploadable: receiptUploadable(row.payment, {
     booked: row.state === EvaluationState.BOOKED && row.slotReleasedAt === null,
-    bookable: isEvaluationBookable(row.slot.startsAt, now),
+    bookable: isEvaluationBookable(
+      row.slot.startsAt,
+      now,
+      cancellationWindowMinutes,
+    ),
   }),
   state:
     row.state === EvaluationState.BOOKED
@@ -48,16 +53,19 @@ export const toClientEvaluationView = (
   branchId: row.slot.branchId,
   branchName: row.slot.branch.name,
   nutritionistName: row.slot.nutritionist.name,
-  cancellableUntil: cancellableUntil(row.slot.startsAt),
+  cancellableUntil: cancellableUntil(
+    row.slot.startsAt,
+    cancellationWindowMinutes,
+  ),
   cancellable:
     row.state === EvaluationState.BOOKED &&
     row.payment?.state !== 'CONFIRMED' &&
-    isEvaluationBookable(row.slot.startsAt, now),
+    isEvaluationBookable(row.slot.startsAt, now, cancellationWindowMinutes),
   reschedulable:
     row.state === EvaluationState.BOOKED &&
     isReschedulablePaidEvaluation(row) &&
     row.slotReleasedAt === null &&
-    isEvaluationBookable(row.slot.startsAt, now),
+    isEvaluationBookable(row.slot.startsAt, now, cancellationWindowMinutes),
   slotReleased: row.slotReleasedAt !== null,
 });
 

@@ -20,7 +20,7 @@ describe("Nueva clienta phone", () => {
     ["7000004", "Ese número no parece un celular de Bolivia."],
     ["80000001", "Ese número no parece un celular de Bolivia."],
     ["22123456", "Ese número no parece un celular de Bolivia."],
-    ["", "Escribe su celular. Lo necesitamos para escribirle por WhatsApp."],
+    ["", "Escribe su celular."],
   ])("refuses %p and sends nothing", async (typed, message) => {
     const invited = jest.fn();
     const screen = await openClientSearch({

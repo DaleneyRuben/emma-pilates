@@ -29,6 +29,8 @@ export function BlockChangeSheet({
     <ConfirmationSheet
       busy={busy}
       confirmLabel={ending ? "Quitar horario" : "Aplicar cambio"}
+      // The form's own outline says «Quitar horario» too (E-N08); Maestro taps this one by id.
+      confirmTestID="block-change-confirm"
       note={`${ending ? "Quitar" : "Aplicar"} desde el ${formatListDate(effectiveFrom)}.`}
       onConfirm={ending ? onRemove : onApply}
       onDismiss={onClose}

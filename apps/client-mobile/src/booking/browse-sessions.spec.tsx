@@ -165,9 +165,8 @@ describe("Client Browse Sessions", () => {
     await waitFor(() => {
       expect(screen.getByText("Hoy no hay Mat Pilates")).toBeOnTheScreen();
     });
-    expect(
-      screen.getByText("Prueba otro día o mira todas las clases de este día."),
-    ).toBeOnTheScreen();
+    // Round 2 (C03b, C03l, C03m): one sentence only.
+    expect(screen.queryByText("Prueba otro día o mira todas las clases de este día.")).toBeNull();
     expect(screen.queryByRole("button", { name: /^Reformer Pilates \d/ })).not.toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Ver todas las clases" }));
@@ -217,7 +216,8 @@ describe("Client Browse Sessions", () => {
     await waitFor(() => {
       expect(screen.getByText("Este día no hay clases")).toBeOnTheScreen();
     });
-    expect(screen.getByText("Elige otro día de la semana para reservar.")).toBeOnTheScreen();
+    // Round 2 (C03c, C03n, C03o, 03Tc): one sentence only.
+    expect(screen.queryByText("Elige otro día de la semana para reservar.")).toBeNull();
     // Boards C03c, 03Tc (audit row 20): the side drawing, not a calendar disc.
     expect(
       within(screen.getByTestId("browse-empty")).getByTestId("state-screen-illustration", {

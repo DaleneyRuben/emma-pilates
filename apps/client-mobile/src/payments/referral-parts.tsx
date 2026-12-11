@@ -10,12 +10,9 @@ const invitationStatus = {
   bought: "Compró su plan",
 } as const;
 
-// Walkthrough n.º 20 (C16s): what comes next for each friend.
-const nextStep = {
-  registered: "Todavía no reservó su clase gratis.",
-  class_booked: "Si compra su primer plan, ganas una clase.",
-  bought: "Ganaste 1 clase. Ya está en tu plan.",
-} as const;
+// Round 2 (C16s, 16Ts): only the class she earned the host gets a line;
+// the status beside the name says the rest.
+const earned = "Ganaste 1 clase";
 
 // Testing session (#20 + #22): no Guest Pass was opened for her, because the
 // code was not active or the month's friend was already invited; the line
@@ -50,9 +47,14 @@ export function HowItWorks() {
   );
 }
 
+function detailLine(entry: ReferredClientDto): string | null {
+  if (entry.freeClass === false) return noFreeClass;
+  return entry.invitationStatus === "bought" ? earned : null;
+}
+
 /**
  * C16s' «Tus invitadas»: initials, the name with the invitation's status on
- * its right, and the next step under them.
+ * its right, and a line under them only when there is one to add.
  */
 export function ReferredList({ referred }: { referred: readonly ReferredClientDto[] }) {
   return (
@@ -79,9 +81,9 @@ export function ReferredList({ referred }: { referred: readonly ReferredClientDt
                 </Text>
                 <Text variant="secundario">{invitationStatus[entry.invitationStatus]}</Text>
               </View>
-              <Text variant="secundario">
-                {entry.freeClass === false ? noFreeClass : nextStep[entry.invitationStatus]}
-              </Text>
+              {detailLine(entry) === null ? null : (
+                <Text variant="secundario">{detailLine(entry)}</Text>
+              )}
             </View>
           </View>
         </Fragment>

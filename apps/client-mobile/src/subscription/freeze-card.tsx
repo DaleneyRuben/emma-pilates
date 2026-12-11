@@ -19,11 +19,13 @@ import { dayMonth, freezeRange, freezeSummary } from "./freeze-window";
 
 type CardState = "requested" | "approved" | "running" | "refused";
 
-const pills: Record<CardState, { label: string }> = {
-  requested: { label: "En revisión" },
-  approved: { label: "Aprobado" },
-  running: { label: "Congelado" },
-  refused: { label: "No aprobado" },
+// Round 2 C12c–f: the tag alone, without a «· …» tail; a running Freeze has
+// none, since its title already says «Congelado hasta …» (C12e).
+const tags: Record<CardState, string | null> = {
+  requested: "En revisión",
+  approved: "Aprobado",
+  running: null,
+  refused: "No aprobado",
 };
 
 /**
@@ -64,7 +66,7 @@ export function FreezeCard({
   const [open, setOpen] = useState(false);
   const summary = freezeSummary(planEndsOn, freeze.startsOn, freeze.endsOn);
   const range = freezeRange(freeze.startsOn, freeze.endsOn);
-  const pill = pills[state];
+  const tag = tags[state];
 
   const withdraw = async () => {
     setBusy(true);
@@ -81,7 +83,7 @@ export function FreezeCard({
         // Decided, or withdrawn on another phone: show how it stands now.
         const notice =
           code === "freeze_already_decided"
-            ? "La administración ya decidió tu solicitud. Mira cómo quedó."
+            ? "La administración ya decidió tu solicitud."
             : "Esta solicitud ya no está en revisión.";
         setError(notice);
         onWithdrawn(false, notice);
@@ -103,8 +105,7 @@ export function FreezeCard({
         ["Días", summary.days],
         ["Tu plan vencería el", summary.newEnd],
       ],
-      note: "Te avisamos cuando la administración responda.",
-      line: "te avisamos cuando respondan",
+      note: null,
     },
     approved: {
       title:
@@ -115,8 +116,7 @@ export function FreezeCard({
         ["Días", summary.days],
         ["Ahora vence el", dayMonth(planEndsOn)],
       ],
-      note: "Esos días no puedes reservar. Tus reservas de esos días se cancelaron y las clases volvieron a tu plan.",
-      line: "esos días no puedes reservar",
+      note: "Tus reservas de esos días volvieron a tu plan.",
     },
     running: {
       title: `Congelado hasta el ${dayMonth(freeze.endsOn)}`,
@@ -124,23 +124,21 @@ export function FreezeCard({
         ["Vuelves a reservar", dayMonth(addCivilDays(freeze.endsOn, 1))],
         ["Ahora vence el", dayMonth(planEndsOn)],
       ],
-      note: "Tus clases y tus días quedan guardados mientras tanto.",
-      line: `vuelves a reservar el ${dayMonth(addCivilDays(freeze.endsOn, 1))}`,
+      note: null,
     },
     refused: {
       title: range,
       rows: [["Días", summary.days]],
-      note: "La administración no aprobó este congelamiento. Tu plan sigue igual y puedes pedir otro.",
-      line: "puedes pedir otro",
+      note: null,
     },
-  }[state];
+  }[state] satisfies { title: string; rows: string[][]; note: string | null };
 
   return (
     <View style={styles.block}>
       {/* FIX-082 (Mi plan option A): one row; its detail opens on tap. */}
       <View style={styles.card} testID="freeze-card">
         <Pressable
-          accessibilityLabel={`${content.title}. ${pill.label} · ${content.line}`}
+          accessibilityLabel={tag === null ? content.title : `${content.title}. ${tag}`}
           accessibilityRole="button"
           accessibilityState={{ expanded: open }}
           onPress={() => setOpen((shown) => !shown)}
@@ -151,7 +149,7 @@ export function FreezeCard({
           </View>
           <View style={styles.summaryBody}>
             <Text variant="titulo-fila">{content.title}</Text>
-            <Text variant="secundario">{`${pill.label} · ${content.line}`}</Text>
+            {tag === null ? null : <Text variant="secundario">{tag}</Text>}
           </View>
           <Chevron direction={open ? "down" : "right"} size={18} strokeWidth={1.7} tone="muted" />
         </Pressable>
@@ -167,9 +165,11 @@ export function FreezeCard({
                 </Text>
               </View>
             ))}
-            <Text style={styles.detailNote} variant="secundario">
-              {content.note}
-            </Text>
+            {content.note === null ? null : (
+              <Text style={styles.detailNote} variant="secundario">
+                {content.note}
+              </Text>
+            )}
           </View>
         ) : null}
       </View>
@@ -194,7 +194,7 @@ export function FreezeCard({
       <ConfirmationSheet
         busy={busy}
         confirmLabel="Retirar solicitud"
-        note={`Tu plan sigue igual y vence el ${dayMonth(planEndsOn)}. Puedes pedir otro congelamiento después.`}
+        note={`Vence el ${dayMonth(planEndsOn)}. Podrás pedir otro después.`}
         onConfirm={() => void withdraw()}
         onDismiss={() => setConfirming(false)}
         title="¿Retirar tu solicitud?"

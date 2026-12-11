@@ -21,13 +21,7 @@ function svgShapes(instance: Instance): Record<string, unknown>[] {
 // Rosa profundo. The variants keep where it stands.
 describe("EmptyState", () => {
   it("draws the framed variant as the in-list block on the ground", async () => {
-    const screen = await render(
-      <EmptyState
-        icon="card"
-        message="Esta clienta no tiene clases disponibles."
-        title="Sin plan activo"
-      />,
-    );
+    const screen = await render(<EmptyState icon="card" title="Sin plan activo" />);
 
     const title = screen.getByText("Sin plan activo");
     expect(title).toHaveStyle({ ...textVariants["titulo-bloque"], textAlign: "center" });
@@ -39,17 +33,12 @@ describe("EmptyState", () => {
     const icon = screen.getByTestId("empty-state-icon-card", hidden);
     expect(icon).toHaveProp("stroke", "#93615D");
     expect(icon).toHaveProp("width", 28);
-    expect(screen.getByText("Esta clienta no tiene clases disponibles.")).toHaveStyle({
-      ...textVariants.cuerpo,
-      color: "#93615D",
-      textAlign: "center",
-    });
+    // Design principles §3.6: the drawing and one sentence, no second line.
+    expect(screen.queryByText("Esta clienta no tiene clases disponibles.")).toBeNull();
   });
 
   it("draws the card variant inside the kit's white tarjeta", async () => {
-    const screen = await render(
-      <EmptyState icon="check" message="Todo en orden." title="Sin fallas" variant="card" />,
-    );
+    const screen = await render(<EmptyState icon="check" title="Sin fallas" variant="card" />);
 
     expect(screen.getByText("Sin fallas").parent?.parent).toHaveStyle({
       backgroundColor: "#FFFBFB",
@@ -61,7 +50,6 @@ describe("EmptyState", () => {
     const screen = await render(
       <EmptyState
         icon="person"
-        message="Busca por nombre, teléfono o correo en el panel izquierdo."
         title="Selecciona un cliente para ver sus detalles"
         variant="panel"
       />,
@@ -80,12 +68,7 @@ describe("EmptyState", () => {
 describe("EmptyState plain variant", () => {
   it("fills the screen with the card at its top", async () => {
     const screen = await render(
-      <EmptyState
-        icon="clock"
-        message="Aquí aparecerán tus clases una vez que registremos tu asistencia en el estudio."
-        title="Aún no tienes clases en tu historial."
-        variant="plain"
-      />,
+      <EmptyState icon="clock" title="Aún no tienes clases en tu historial." variant="plain" />,
     );
 
     const title = screen.getByText("Aún no tienes clases en tu historial.");
@@ -95,6 +78,7 @@ describe("EmptyState plain variant", () => {
     const icon = screen.getByTestId("empty-state-icon-clock", hidden);
     expect(icon).toHaveProp("stroke", "#93615D");
     expect(icon).toHaveProp("width", 28);
+    expect(screen.queryByText(/^Aquí aparecerán tus clases/)).toBeNull();
   });
 
   it("stands with the title alone, as S22's does", async () => {
@@ -128,12 +112,11 @@ describe("EmptyState plain variant", () => {
     );
   });
 
-  it("places the action last, 8 under the note", async () => {
+  it("places the action last, 8 under the sentence", async () => {
     const screen = await render(
       <EmptyState
         action={<PrimaryButton label="Reservar una clase" onPress={() => undefined} />}
         icon="calendar"
-        message="Puedes reservarle una clase desde el horario del estudio."
         title="Esta clienta no tiene reservas próximas."
         variant="plain"
       />,

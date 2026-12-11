@@ -15,9 +15,7 @@ import {
   illustrations,
   LoadingState,
   OtherDateSheet,
-  placesLabel,
   QueryFailure,
-  rowPlacesLabel,
   Screen,
   SectionTitle,
   spacing,
@@ -34,6 +32,7 @@ import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { BranchField } from "../ui/branch-field";
+import { capacityLine, fullLabel, reservationsLabel } from "../ui/capacity-text";
 import { DayStrip, DayStripAction } from "../ui/day-strip";
 import { FilterChips } from "../ui/filter-chips";
 import { SessionRow } from "../ui/session-row";
@@ -48,7 +47,6 @@ import {
 } from "../ui/session-time";
 import { TabletGrid } from "./assistant-layout";
 import { useIsTablet } from "../ui/use-is-tablet";
-import { ClientBanner } from "./client-banner";
 import { useClientBookedSessionIds } from "./client-booked-sessions";
 import type { ClientContext } from "./client-overview-screen";
 
@@ -59,10 +57,11 @@ type BrowseNavigation = {
 
 const allClassTypes = "all";
 
-/** S07 Reservar una clase, for the Client named in the banner (v2). */
+/** S07 Reservar una clase, for the Client named in the header (E-R01: no banner). */
 export function BrowseSessionsScreen({ route }: { route: { params: ClientContext } }) {
   const { clientId, clientName, clientPhoto } = route.params;
   const navigation = useNavigation<BrowseNavigation>();
+  // Redesign E-R01: the back label names her, so the «Reservando para» banner is gone.
   const fetcher = useStaffFetcher();
   const tablet = useIsTablet();
   const today = boliviaCivilDate(new Date());
@@ -100,15 +99,11 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
   const back = (
     <BackBar back={backLabel} onBack={() => navigation.goBack()} title="Reservar una clase" />
   );
-  const banner = (
-    <ClientBanner action="Reservando para" clientName={clientName} clientPhoto={clientPhoto} />
-  );
 
   if (branches.isPending || classTypes.isPending) {
     return (
       <Screen style={[styles.screen, styles.gapped]}>
         {back}
-        {banner}
         <LoadingState label="Cargando sucursales" />
       </Screen>
     );
@@ -117,7 +112,6 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
     return (
       <Screen style={[styles.screen, styles.gapped]}>
         {back}
-        {banner}
         <QueryFailure
           label="No pudimos cargar las sucursales."
           onRetry={() => void branches.refetch()}
@@ -145,7 +139,7 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
     bookedSessionIds.has(session.id)
       ? "Ya reservada"
       : session.availableSeats === 0
-        ? "Completa"
+        ? fullLabel
         : undefined;
   const openSession = (session: (typeof visible)[number]) =>
     navigation.navigate("SessionDetail", {
@@ -158,7 +152,8 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
   const dayLabel = `${dayTitle} · ${countLabel(visible.length, "clase", "clases")}`;
   const rows = rest.map((session) => {
     const exception = exceptionOf(session);
-    const places = placesLabel(session.bookedCount, session.capacity);
+    // Redesign E-R01: «5/8 reservas» under «Quedan 3 lugares».
+    const places = reservationsLabel(session);
     return (
       <SessionRow
         key={session.id}
@@ -176,13 +171,12 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
     );
   });
 
-  // E-R01: the band stays put; the Client, the filters card, the next class
+  // E-R01: the band stays put; the filters card, the next class
   // and the day's card of classes scroll under it.
   return (
     <Screen style={styles.screen}>
       {back}
       <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
-        {banner}
         <View style={styles.filters}>
           <BranchField
             onSelect={setSelectedBranchId}
@@ -231,7 +225,6 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
               icon="calendar"
               illustration={illustrations.side}
               layout="inList"
-              note="Elige otro día de la semana para reservar."
               primaryAction={
                 nextDate === undefined
                   ? undefined
@@ -246,7 +239,6 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
               icon="calendar"
               illustration={illustrations.side}
               layout="inList"
-              note="Prueba otro día o mira todas las clases de este día."
               primaryAction={{
                 label: "Ver todas las clases",
                 onPress: () => setClassTypeId(allClassTypes),
@@ -262,12 +254,12 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
               <TodayHero
                 // Rule 13: the class's white drawing on the right of the card.
                 classType={next.classTypeName}
-                accessibilityLabel={`${next.classTypeName} ${formatTimeRange(next.startsAt, next.endsAt)}, ${exceptionOf(next) ?? rowPlacesLabel(next)}`}
-                detail={`${next.branchName} · ${next.trainerName}`}
-                detailIcon="pin"
+                accessibilityLabel={`${next.classTypeName} ${formatTimeRange(next.startsAt, next.endsAt)}, ${exceptionOf(next) ?? capacityLine(next)}`}
+                // E-R01: the branch is in the filters already.
+                detail={next.trainerName}
                 now={now}
                 onPress={() => openSession(next)}
-                places={exceptionOf(next) ?? rowPlacesLabel(next)}
+                places={exceptionOf(next) ?? capacityLine(next)}
                 startsAt={next.startsAt}
                 testID={`session-card-${next.id}`}
                 title={`${startTime(next.startsAt, next.endsAt)} · ${next.classTypeName}`}

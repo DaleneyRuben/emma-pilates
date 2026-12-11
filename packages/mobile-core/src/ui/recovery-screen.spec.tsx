@@ -1,6 +1,6 @@
 import { fireEvent, render } from "@testing-library/react-native";
 
-import { RecoveryScreen } from "./recovery-screen";
+import { RecoveryCopyProvider, RecoveryScreen } from "./recovery-screen";
 import { textVariants } from "./type-scale";
 
 const hidden = { includeHiddenElements: true };
@@ -38,5 +38,28 @@ describe("RecoveryScreen", () => {
     expect(retry).toHaveStyle({ backgroundColor: "#93615D" });
     await fireEvent.press(retry);
     expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  // E-A13a (staff, the default) and C02z (client): one sentence per app, in Destructivo.
+  it("says the staff sentence in Destructivo by default", async () => {
+    const screen = await render(<RecoveryScreen onRetry={() => undefined} />);
+
+    expect(screen.getByText("No pudimos mostrar esta pantalla.")).toHaveStyle({
+      color: "#A04640",
+    });
+  });
+
+  it("says the client app's longer sentence inside its provider", async () => {
+    const screen = await render(
+      <RecoveryCopyProvider app="client">
+        <RecoveryScreen onRetry={() => undefined} />
+      </RecoveryCopyProvider>,
+    );
+
+    expect(
+      screen.getByText(
+        "No pudimos mostrar esta pantalla. Si vuelve a pasar, cierra y abre la app.",
+      ),
+    ).toHaveStyle({ color: "#A04640" });
   });
 });

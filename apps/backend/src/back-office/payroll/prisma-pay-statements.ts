@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { requireNoAttendanceInReview } from './attendance-review-gate';
 import type { PrismaClient } from '../../generated/prisma/client';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
@@ -19,6 +20,7 @@ import {
 import {
   approvableOn,
   statementSelect,
+  toOwnView,
   toView,
   type DraftLine,
 } from './pay-statement-rows';
@@ -32,13 +34,19 @@ import { salaryPaidNotice } from './salary-notices';
 import { parsePayment } from './statement-payment';
 import { trainerPay } from './trainer-pay';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
-import type { TrainerMonthFacts } from './trainer-pay-facts';
+import {
+  redraftOpenTrainerStatement,
+  redraftTrainerStatement,
+  type TrainerFactsOfPeriod,
+} from './trainer-statement-redraft';
 export type CoordinatorMonthFacts = {
   coordinators: { staffMemberId: string; baseCentavos: number | null }[];
   newClients: CoordinatorNewClient[];
   renewalRatePercent: number | null;
   renewalTargetPercent: number;
 };
+
+const redraftLogger = new Logger('PayStatements');
 
 const approvableFrom = (statement: {
   periodEnd: Date;
@@ -56,7 +64,7 @@ export const createPrismaPayStatements = (
   prisma: PrismaClient,
   dependencies: {
     now: () => Date;
-    factsOfMonth: (from: Date, until: Date) => Promise<TrainerMonthFacts>;
+    factsOfMonth: TrainerFactsOfPeriod;
     coordinatorFactsOfMonth?: (
       from: Date,
       until: Date,
@@ -105,7 +113,7 @@ export const createPrismaPayStatements = (
       if (outcome !== 'skipped') drafted += 1;
     };
     for (const trainer of facts.trainers) {
-      const pay = trainerPay(facts.rates, trainer);
+      const pay = trainerPay(facts.rates, { ...trainer, now });
       if (pay.lines.length === 0) continue;
       await draft(trainer.staffMemberId, pay);
     }
@@ -189,12 +197,32 @@ export const createPrismaPayStatements = (
 
     listOwnStatements: async (principal: AuthenticatedPrincipal) => {
       const staffMemberId = requirePayee(principal);
+      // Tester, round 4: a class that just ended counts at once, not at the
+      // next hourly draft. Only her open statement of today, one Trainer.
+      if (
+        principal.identity.kind === 'staff' &&
+        principal.identity.role === 'trainer'
+      ) {
+        const now = dependencies.now();
+        // Review finding 3 (PR #447): the redraft is a courtesy the hourly
+        // worker repeats, so its failure never fails her list.
+        await redraftOpenTrainerStatement(prisma, {
+          staffMemberId,
+          day: boliviaDate(now),
+          now,
+          factsOfPeriod: dependencies.factsOfMonth,
+        }).catch((error: unknown) => {
+          redraftLogger.warn(
+            `own statements redraft failed: ${error instanceof Error ? error.message : String(error)}`,
+          );
+        });
+      }
       const rows = await prisma.payStatement.findMany({
         where: { staffMemberId, deletedAt: null },
         orderBy: { periodStart: 'desc' },
         select: statementSelect,
       });
-      return rows.map(toView);
+      return rows.map(toOwnView);
     },
 
     // Owner, 2026-11-28: the amount and the day can differ from the
@@ -211,6 +239,30 @@ export const createPrismaPayStatements = (
       const actor: BackOfficeActor = requireAdministrator(principal);
       const now = dependencies.now();
       const chosen = parsePayment(input, now);
+      // Review finding 2 (PR #447): a Trainer's draft written before its
+      // period ended has no line for a class that had not ended, and the
+      // worker never redrafts a custom period. Redraft it first (in place,
+      // never an approved one) so the gate below sees that class pending.
+      const trainerDraft = await prisma.payStatement.findFirst({
+        where: {
+          id: input.statementId,
+          deletedAt: null,
+          state: 'DRAFT',
+          staffMember: { role: 'TRAINER' },
+        },
+        select: { staffMemberId: true, periodStart: true, periodEnd: true },
+      });
+      if (trainerDraft !== null) {
+        await redraftTrainerStatement(prisma, {
+          staffMemberId: trainerDraft.staffMemberId,
+          period: {
+            from: trainerDraft.periodStart,
+            until: trainerDraft.periodEnd,
+          },
+          now,
+          factsOfPeriod: dependencies.factsOfMonth,
+        });
+      }
       return prisma.$transaction(async (transaction) => {
         await transaction.$queryRaw`
           SELECT "id" FROM "back_office"."pay_statements"

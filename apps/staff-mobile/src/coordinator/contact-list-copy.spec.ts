@@ -1,77 +1,148 @@
 import type { ContactAlertItemDto } from "@pilates/api-contracts";
 
+import { contactAlert, loggedContact } from "../test-support/usability-fixtures";
 import {
-  contactMissingPhoneNote,
-  contactReasonLine,
-  contactRowMeta,
+  contactCountLabel,
+  contactEntryLine,
+  contactHistoryTitle,
+  contactLoggedTitle,
+  contactNoteQuote,
+  contactOutcomeLabels,
+  contactRowLine,
+  contactUnreachable,
   sortContactAlerts,
 } from "./contact-list-copy";
 
-const item = (over: Partial<ContactAlertItemDto>): ContactAlertItemDto => ({
-  clientId: "client-x",
-  name: "Clienta",
-  phone: "+591 70000005",
-  photo: null,
-  startedOn: "2026-11-06",
-  reasons: ["no_booking_7_days"],
-  ...over,
-});
+const item = (over: Partial<ContactAlertItemDto>): ContactAlertItemDto =>
+  contactAlert({ clientId: "client-x", name: "Clienta", ...over });
 
-// Walkthrough finding 113: S28's reasons are one plain line, not chips.
-describe("contactReasonLine", () => {
-  it("joins her reasons in a fixed order, only the first capitalised", () => {
-    expect(contactReasonLine(["fewer_than_2_classes_by_day_15", "no_booking_7_days"])).toBe(
-      "7 días sin reservar · menos de 2 clases a los 15 días",
+// Design principles §3.7 and OQ-20 (a): one line per row, the top reason.
+describe("contactRowLine", () => {
+  it("names a new Client's first reason after «Nueva»", () => {
+    expect(contactRowLine(item({ reasons: ["no_booking_7_days"] }))).toBe(
+      "Nueva · 7 días sin reservar",
     );
-    expect(contactReasonLine(["fewer_than_4_classes_in_first_30_days"])).toBe(
-      "Menos de 4 clases en su primer mes",
+    expect(
+      contactRowLine(
+        item({ reasons: ["fewer_than_4_classes_in_first_30_days", "no_booking_7_days"] }),
+      ),
+    ).toBe("Nueva · 7 días sin reservar");
+    expect(contactRowLine(item({ reasons: ["fewer_than_2_classes_by_day_15"] }))).toBe(
+      "Nueva · pocas clases en 15 días",
     );
+    expect(contactRowLine(item({ reasons: ["fewer_than_4_classes_in_first_30_days"] }))).toBe(
+      "Nueva · pocas clases este mes",
+    );
+  });
+
+  it("says when her plan ends or ended", () => {
+    expect(
+      contactRowLine(
+        item({ reasons: [], planReasons: ["plan_ends_within_5_days"], planEndsOn: "2026-12-01" }),
+      ),
+    ).toBe("Vence el mar 1 dic");
+    expect(
+      contactRowLine(
+        item({ reasons: [], planReasons: ["plan_expired_not_renewed"], planEndsOn: "2026-11-18" }),
+      ),
+    ).toBe("Venció el mié 18 nov");
+  });
+
+  it("puts a plan about to end before her first-days reasons", () => {
+    expect(
+      contactRowLine(
+        item({
+          reasons: ["no_booking_7_days"],
+          planReasons: ["plan_ends_within_5_days"],
+          planEndsOn: "2026-12-01",
+        }),
+      ),
+    ).toBe("Vence el mar 1 dic");
   });
 });
 
-describe("contactRowMeta", () => {
-  it("gives only her start when WhatsApp works", () => {
-    expect(contactRowMeta(item({}))).toBe("Empezó el vie 6 nov");
-  });
-
-  it("leads with what is wrong with her phone", () => {
-    expect(contactRowMeta(item({ phone: "7000004", startedOn: "2026-11-02" }))).toBe(
-      "Celular incompleto · empezó el lun 2 nov",
-    );
-    expect(contactRowMeta(item({ phone: null, startedOn: "2026-11-05" }))).toBe(
-      "Sin teléfono · empezó el jue 5 nov",
-    );
-  });
-});
-
-describe("contactMissingPhoneNote", () => {
-  it("says why WhatsApp cannot open", () => {
-    expect(contactMissingPhoneNote("7000004")).toBe(
-      "Su celular está incompleto (7000004), así que no se puede abrir WhatsApp. Háblale en el estudio o revisa su ficha.",
-    );
-    expect(contactMissingPhoneNote(null)).toBe(
-      "No tiene teléfono registrado, así que no se puede abrir WhatsApp. Háblale en el estudio o revisa su ficha.",
-    );
-  });
-});
-
+// OQ-20 (a): the plan ending soonest first, then the new ones, the expired last.
 describe("sortContactAlerts", () => {
-  it("puts more reasons first, then the earliest start, then the name", () => {
-    const rocio = item({ clientId: "rv", name: "Rocío Vargas", startedOn: "2026-11-06" });
-    const camila = item({ clientId: "cr", name: "Camila Rojas", startedOn: "2026-11-06" });
-    const mariana = item({ clientId: "mq", name: "Mariana Quiroga", startedOn: "2026-11-05" });
-    const lucia = item({
-      clientId: "lf",
-      name: "Lucía Fernández",
-      startedOn: "2026-11-02",
-      reasons: ["no_booking_7_days", "fewer_than_2_classes_by_day_15"],
+  it("orders by urgency", () => {
+    const expired = item({
+      clientId: "expired",
+      reasons: [],
+      planReasons: ["plan_expired_not_renewed"],
+      planEndsOn: "2026-11-18",
     });
+    const endsLater = item({
+      clientId: "ends-later",
+      reasons: [],
+      planReasons: ["plan_ends_within_5_days"],
+      planEndsOn: "2026-12-03",
+    });
+    const endsSooner = item({
+      clientId: "ends-sooner",
+      reasons: [],
+      planReasons: ["plan_ends_within_5_days"],
+      planEndsOn: "2026-12-01",
+    });
+    const newer = item({ clientId: "newer", startedOn: "2026-11-20" });
+    const older = item({ clientId: "older", startedOn: "2026-11-02" });
 
-    expect(sortContactAlerts([rocio, camila, mariana, lucia]).map((c) => c.clientId)).toEqual([
-      "lf",
-      "mq",
-      "cr",
-      "rv",
+    expect(
+      sortContactAlerts([expired, newer, endsLater, older, endsSooner]).map((c) => c.clientId),
+    ).toEqual(["ends-sooner", "ends-later", "older", "newer", "expired"]);
+  });
+});
+
+// E-K03, E-K03a, E-C14a: why there is no WhatsApp for her.
+describe("contactUnreachable", () => {
+  it("says she has no phone, or which number is incomplete", () => {
+    expect(contactUnreachable(null)).toEqual({ kind: "none" });
+    expect(contactUnreachable("  ")).toEqual({ kind: "none" });
+    expect(contactUnreachable("7012345")).toEqual({
+      kind: "incomplete",
+      line: "Celular 7012345 incompleto: háblale en el estudio.",
+    });
+    expect(contactUnreachable("+591 70077007")).toBeNull();
+  });
+});
+
+describe("contact outcomes", () => {
+  it("names the five outcomes as the K07 chips do", () => {
+    expect(Object.values(contactOutcomeLabels)).toEqual([
+      "Respondió",
+      "No respondió",
+      "Va a renovar",
+      "No le interesa",
+      "Va a reservar",
     ]);
+  });
+
+  // E-K04.
+  it("titles the logged notice with the outcome", () => {
+    expect(contactLoggedTitle("will_renew")).toBe("Contacto anotado · Va a renovar");
+  });
+
+  // E-C14: «Respondió · jue 19 nov · Ana Méndez».
+  it("reads her latest contact on the ficha", () => {
+    const entry = loggedContact({
+      outcome: "responded",
+      contactedAt: "2026-11-19T15:00:00.000Z",
+      contactedByName: "Ana Méndez",
+    });
+    expect(contactEntryLine(entry)).toBe("Respondió · jue 19 nov · Ana Méndez");
+    expect(contactEntryLine({ ...entry, contactedByName: null })).toBe("Respondió · jue 19 nov");
+  });
+
+  // E-C16: «jue 19 nov · Respondió», the note in «», «3 contactos».
+  it("reads a history row", () => {
+    const entry = loggedContact({
+      outcome: "responded",
+      contactedAt: "2026-11-19T15:00:00.000Z",
+      note: "Dice que reserva la semana que viene.",
+    });
+    expect(contactHistoryTitle(entry)).toBe("jue 19 nov · Respondió");
+    expect(contactNoteQuote(entry.note)).toBe("«Dice que reserva la semana que viene.»");
+    expect(contactNoteQuote(null)).toBeNull();
+    expect(contactNoteQuote("   ")).toBeNull();
+    expect(contactCountLabel(3)).toBe("3 contactos");
+    expect(contactCountLabel(1)).toBe("1 contacto");
   });
 });

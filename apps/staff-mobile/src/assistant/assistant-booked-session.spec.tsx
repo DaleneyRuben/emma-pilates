@@ -47,7 +47,7 @@ describe("Assistant booked Session", () => {
     await waitFor(() => {
       expect(card.getByText("Ya reservada")).toBeOnTheScreen();
     });
-    expect(card.queryByText("6 de 12")).toBeNull();
+    expect(card.queryByText("6/12 reservas")).toBeNull();
     // Rule 13: with the class's drawing, the state reads on the hero's white label.
     expect(card.getByText("Ya reservada")).toHaveStyle({ color: "#93615D" });
     expect(
@@ -63,7 +63,7 @@ describe("Assistant booked Session", () => {
     });
 
     const card = within(screen.getByRole("button", { name: /^Reformer Pilates \d/ }));
-    expect(card.getByText("6 de 12")).toBeOnTheScreen();
+    expect(card.getByText("6/12 reservas")).toBeOnTheScreen();
     expect(card.queryByText("Ya reservada")).toBeNull();
   });
 
@@ -72,12 +72,13 @@ describe("Assistant booked Session", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: /^Reformer Pilates \d/ }));
     await waitFor(() => {
-      expect(screen.getByText("La clienta ya tiene esta clase reservada.")).toBeOnTheScreen();
+      // Redesign E-R03a: the short state in the action block.
+      expect(screen.getByText("Ya tiene esta clase reservada.")).toBeOnTheScreen();
     });
     expect(screen.queryByRole("button", { name: "Reservar para Lucía" })).toBeNull();
     expect(
       screen.queryByText("Se descuenta 1 clase de su plan. Le avisamos por notificación."),
     ).toBeNull();
-    expect(screen.getByText("lugares libres de 12")).toBeOnTheScreen();
+    expect(screen.getByText("reservas")).toBeOnTheScreen();
   });
 });

@@ -11,8 +11,13 @@ env:
       id: "tab-profile"
     timeout: 30000
 - runFlow: subflows/park-dev-gear.yaml
-- assertVisible:
-    id: "client-search-new-client"
+# E-K06: she lands on Inicio; Buscar clienta is the Clientas tab.
+- tapOn:
+    id: "tab-clients"
+- extendedWaitUntil:
+    visible:
+      id: "client-search-new-client"
+    timeout: 15000
 - takeScreenshot: staff-coordinator-search
 - tapOn:
     id: "tab-schedule"

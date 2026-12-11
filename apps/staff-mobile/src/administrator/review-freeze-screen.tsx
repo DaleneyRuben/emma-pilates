@@ -21,27 +21,33 @@ import { bodyScroll } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { useIsTablet } from "../ui/use-is-tablet";
-import { freezeDecision } from "./freeze-format";
+import { freezeDecidedNotice, freezeDecision } from "./freeze-format";
 import { FreezeReviewCard } from "./freeze-review-card";
 import { RefuseFreezeStep } from "./refuse-freeze-step";
 import { FootColumn, FootColumnScrollView } from "../ui/foot-column";
 
 type ReviewNavigation = { goBack: () => void };
 
-const decisionNotice = (body: unknown): string => {
+type DecisionNotice = { text: string; tone: "decided" | "error" | "info" | "success" };
+
+const decisionNotice = (body: unknown): DecisionNotice => {
   const code = (body as { code?: unknown } | null)?.code;
+  // E-D09a: a plain aviso, the way on is in the words.
   if (code === "freeze_start_in_past") {
-    return "El congelamiento ya empezó. Recházalo y pide uno desde mañana.";
+    return { text: "Ya empezó: recházalo y pide uno desde mañana.", tone: "info" };
   }
-  if (code === "freeze_already_decided") return "Este congelamiento ya fue decidido.";
-  if (code === "freeze_access_denied") return "No puedes decidir un congelamiento.";
-  return "No pudimos guardar la decisión.";
+  // E-D09b: the reloaded freeze says who decided it (`freezeDecidedNotice`).
+  if (code === "freeze_already_decided") return { text: "", tone: "decided" };
+  if (code === "freeze_access_denied") {
+    return { text: "No puedes decidir un congelamiento.", tone: "error" };
+  }
+  return { text: "No pudimos guardar la decisión.", tone: "error" };
 };
 
 /**
  * E9 A + B (owner 2026-11-19): the review ends with «Aprobar»; «Rechazar con
- * un motivo» opens the refusal step on the same screen, and «Volver» or the
- * back arrow returns to the review.
+ * un motivo» opens the refusal step on the same screen, and the back arrow
+ * returns to the review.
  */
 export function ReviewFreezeScreen({ route }: { route: { params: { freezeId: string } } }) {
   const navigation = useNavigation<ReviewNavigation>();
@@ -52,7 +58,7 @@ export function ReviewFreezeScreen({ route }: { route: { params: { freezeId: str
   const review = useGetFreezeReview(route.params.freezeId, { fetcher });
   const [pending, setPending] = useState<"approved" | "refused" | null>(null);
   const [refusing, setRefusing] = useState(false);
-  const [notice, setNotice] = useState<{ text: string; tone: "success" | "error" } | null>(null);
+  const [notice, setNotice] = useState<DecisionNotice | null>(null);
   const queryClient = useQueryClient();
 
   const decide = async (decision: "approved" | "refused", refusalReason?: string) => {
@@ -63,8 +69,8 @@ export function ReviewFreezeScreen({ route }: { route: { params: { freezeId: str
       const response = await decideFreeze(route.params.freezeId, body, undefined, fetcher);
       setNotice(
         response.status === 200
-          ? { text: "Listo. La clienta ya fue avisada.", tone: "success" }
-          : { text: decisionNotice(response.data), tone: "error" },
+          ? { text: "La clienta ya fue avisada.", tone: "success" }
+          : decisionNotice(response.data),
       );
       await queryClient.invalidateQueries();
     } catch {
@@ -103,13 +109,26 @@ export function ReviewFreezeScreen({ route }: { route: { params: { freezeId: str
   const freeze = review.data.data;
   const firstName = freeze.clientName.trim().split(/\s+/)[0] ?? freeze.clientName;
   const requested = freeze.state === "requested";
-  const decision = freezeDecision(freeze);
+  // E-D09b, E-D09b4: decided elsewhere, the notice replaces the decision card.
+  const decidedElsewhere = notice?.tone === "decided" ? freezeDecidedNotice(freeze) : undefined;
+  const decision = decidedElsewhere === undefined ? freezeDecision(freeze) : undefined;
   const error =
     notice?.tone === "error" ? (
       <View accessibilityLabel={notice.text} accessibilityRole="alert">
-        {/* E-D09b: the ruled kit aviso. */}
-        <NoticeRow bordered message={notice.text} testID="review-freeze-error" />
+        {/* E-D09b2, E-D09b3: errors are red (§7b). */}
+        <NoticeRow bordered danger message={notice.text} testID="review-freeze-error" />
       </View>
+    ) : notice?.tone === "info" ? (
+      <NoticeRow bordered icon="info" message={notice.text} testID="review-freeze-error" />
+    ) : decidedElsewhere !== undefined ? (
+      <NoticeRow
+        bordered
+        icon="info"
+        message={decidedElsewhere.reason ?? decidedElsewhere.line}
+        soft
+        testID="review-freeze-decided"
+        title={decidedElsewhere.reason === undefined ? undefined : decidedElsewhere.line}
+      />
     ) : null;
   const toast =
     notice?.tone === "success" ? (
@@ -124,14 +143,7 @@ export function ReviewFreezeScreen({ route }: { route: { params: { freezeId: str
             busy={pending === "refused"}
             error={error}
             firstName={firstName}
-            header={
-              <BackBar
-                onBack={back}
-                subtitle={`${firstName} recibirá este motivo en su app.`}
-                title="Rechazar congelamiento"
-              />
-            }
-            onBack={back}
+            header={<BackBar onBack={back} title="Rechazar congelamiento" />}
             onRefuse={(refusalReason) => void decide("refused", refusalReason)}
           />
         </FootColumn>

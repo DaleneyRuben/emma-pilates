@@ -46,7 +46,12 @@ const icons: Record<OutcomeBadgeProps["icon"], ReactElement> = {
  * at the start of the client's result card (C01c, C21b, C26e); `card` is the
  * 72 pt 50 disc with its 1 pt 200 rule of the tablet sheet.
  */
-export function OutcomeDisc({ icon, surface }: OutcomeBadgeProps & { surface: "card" | "result" }) {
+export function OutcomeDisc({
+  icon,
+  surface,
+  tone,
+}: OutcomeBadgeProps & { surface: "card" | "result" }) {
+  const color = tone === "destructivo" ? colors.destructivo : colors.text;
   if (surface === "result") {
     // Audit (kit `resultado`): a 56 pt rosa 100 disc at the start of the result card.
     return (
@@ -56,7 +61,7 @@ export function OutcomeDisc({ icon, surface }: OutcomeBadgeProps & { surface: "c
         style={styles.result}
         testID="outcome-badge"
       >
-        <LineIcon color={colors.text} size={28} strokeWidth={1.6} testID={`outcome-icon-${icon}`}>
+        <LineIcon color={color} size={28} strokeWidth={1.6} testID={`outcome-icon-${icon}`}>
           {icons[icon]}
         </LineIcon>
       </View>
@@ -69,7 +74,7 @@ export function OutcomeDisc({ icon, surface }: OutcomeBadgeProps & { surface: "c
       style={[styles.disc, styles.soft]}
       testID="outcome-badge"
     >
-      <LineIcon color={colors.text} size={32} strokeWidth={1.6} testID={`outcome-icon-${icon}`}>
+      <LineIcon color={color} size={32} strokeWidth={1.6} testID={`outcome-icon-${icon}`}>
         {icons[icon]}
       </LineIcon>
     </View>

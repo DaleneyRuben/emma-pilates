@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
@@ -99,10 +99,10 @@ describe("Client Subscription detail", () => {
       fontFamily: "WorkSans_600SemiBold",
       fontSize: 14,
     });
-    // Follow-up 177: the end is an expiry, «Vence», not «Pagado hasta».
-    expect(screen.getByText("Vence")).toBeOnTheScreen();
-    expect(screen.getByText("jue 24 sept")).toBeOnTheScreen();
+    // Round 2 C12 (one fact once): the end is said under the ring only.
     expect(screen.getByText("Vence el jue 24 sept")).toBeOnTheScreen();
+    expect(screen.queryByText("Vence")).toBeNull();
+    expect(screen.queryByText("jue 24 sept")).toBeNull();
     // Finding 54 (follow-up 259 A): Reservar lives on the tab bar, not here.
     expect(screen.queryByRole("button", { name: "Reservar una clase" })).toBeNull();
     expect(screen.queryByText("Clases extra: 1 · Regalo de bienvenida")).toBeNull();
@@ -154,12 +154,11 @@ describe("Refreshed Mi plan (Client 12)", () => {
   // The owner flagged «Podrás comprar otro plan cuando este termine» as wrong:
   // Mi plan offers an early renewal (follow-up 227); FIX-082 (Mi plan option
   // A) makes it the solid button under the card with one line under it.
-  it("offers an early renewal that starts the day after this Plan ends", async () => {
+  it("offers an early renewal with no line under the button", async () => {
     const screen = await openSubscription(subscription("active", 5));
 
-    expect(
-      screen.getByText("Eliges cuándo empieza el nuevo: entre el vie 25 sept y el jue 22 oct."),
-    ).toBeOnTheScreen();
+    // Round 2 C12: the renewal window is said on the plan detail, not here.
+    expect(screen.queryByText(/^Eliges cuándo empieza el nuevo/)).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Renovar mi plan" }));
     await waitFor(() => {
       expect(screen.getByRole("header", { name: "Elige tu plan" })).toBeOnTheScreen();
@@ -179,8 +178,10 @@ describe("Refreshed Mi plan (Client 12)", () => {
       },
     });
 
-    expect(screen.getByText("Siguiente plan")).toBeOnTheScreen();
-    expect(screen.getByText("vie 25 sept")).toBeOnTheScreen();
+    // Round 2 C12h: the notice names it, so the «Siguiente plan» row goes.
+    expect(screen.getByText("Tu plan siguiente empieza el vie 25 sept.")).toBeOnTheScreen();
+    expect(screen.getByText("Paquete de 8 clases · ya está pagado.")).toBeOnTheScreen();
+    expect(screen.queryByText("Siguiente plan")).toBeNull();
   });
 
   // Walkthrough finding 98: she already renewed, so the discount is kept.
@@ -219,7 +220,6 @@ describe("Refreshed Mi plan (Client 12)", () => {
     const screen = await openSubscription(subscription("expiring_soon", 2));
 
     expect(screen.getByRole("button", { name: "Renovar mi plan" })).toBeOnTheScreen();
-    expect(screen.getByText(/^Eliges cuándo empieza el nuevo/)).toBeOnTheScreen();
   });
 
   it("shows the last Plan as expired with its end date and the only purchase action", async () => {
@@ -240,8 +240,10 @@ describe("Refreshed Mi plan (Client 12)", () => {
       expect(screen.getByText("Último plan · Paquete de 12 clases")).toBeOnTheScreen();
     });
 
-    expect(screen.getByText("Plan vencido")).toBeOnTheScreen();
+    // Round 2 C12b: no «Plan vencido» tag; «Venció el …» already says it.
+    expect(within(screen.getByTestId("subscription-hero")).queryByText("Plan vencido")).toBeNull();
     expect(screen.getByText("Venció el jue 24 sept")).toBeOnTheScreen();
+    expect(screen.queryByText("Venció")).toBeNull();
     expect(screen.getByText("clases disponibles")).toBeOnTheScreen();
     expect(screen.getByText("Elige tu próximo plan")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Renovar mi plan" })).toBeNull();

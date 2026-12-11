@@ -79,6 +79,6 @@ env:
 - takeScreenshot: fix006-late-review
 - tapOn: "Aprobar"
 - extendedWaitUntil:
-    visible: "El congelamiento ya empezó.*"
+    visible: "Ya empezó: recházalo.*"
     timeout: 15000
 - takeScreenshot: fix006-late-refused

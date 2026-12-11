@@ -50,6 +50,10 @@ describe('Prisma administration oversight reads', () => {
       },
     });
     anaPhoto = await attachClientPhoto(world.prisma, ana.id);
+    await world.prisma.client.update({
+      where: { id: ana.id },
+      data: { phone: '+59170000001' },
+    });
     await world.prisma.founderMembership.create({
       data: { clientId: ana.id, number: 1, since: fixtureNow },
     });
@@ -76,6 +80,28 @@ describe('Prisma administration oversight reads', () => {
       clientPhoto: { imageAssetId: anaPhoto },
       nutritionistName: expect.any(String) as string,
       branchName: expect.any(String) as string,
+    });
+    // BG-9: the detail shows her phone and the Plan she has today.
+    const ana = await world.prisma.client.findUniqueOrThrow({
+      where: { id: deterministicId('test-client:ana') },
+      select: {
+        id: true,
+        subscriptions: {
+          where: {
+            state: 'ACTIVE',
+            startsOn: { lte: fixtureNow },
+            endsOn: { gte: new Date('2026-09-21T00:00:00.000Z') },
+          },
+          select: { planNameSnapshot: true, endsOn: true },
+        },
+      },
+    });
+    expect(ana.subscriptions).toHaveLength(1);
+    expect(page.items[0]).toMatchObject({
+      clientId: ana.id,
+      clientPhone: '+59170000001',
+      planName: ana.subscriptions[0].planNameSnapshot,
+      planEndsOn: ana.subscriptions[0].endsOn.toISOString().slice(0, 10),
     });
     await expect(
       codeOf(

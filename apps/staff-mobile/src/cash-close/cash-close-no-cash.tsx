@@ -16,8 +16,9 @@ import { CashCloseFrame } from "./cash-close-frame";
 /**
  * FIX-083 (Cerrar caja pick C): a day with no cash Payments is not a problem
  * to solve. It closes in zero, unless there is cash in the drawer after all.
- * E-S04: the news on a white card (`titulo-fila` over a `cuerpo` note, never a
- * Lora sentence), both ways on in the white footer.
+ * E-S08, E-S06a: the news on a white card (`titulo-fila` over a `cuerpo` note, never a
+ * Lora sentence), both ways on in the white footer. Never for a blind
+ * count (OQ-14 a): the screen only offers it when the count is not blind.
  */
 export function CashCloseNoCash({
   branch,
@@ -80,7 +81,7 @@ export function CashCloseNoCash({
         busy={submitting}
         confirmLabel="Cerrar caja"
         confirmTestID="cash-close-confirm"
-        note={`Cerrarás la caja de ${branch.name} en Bs 0,00. Un cierre no se puede deshacer.`}
+        note={`Cerrarás la caja de ${branch.name} en Bs 0,00. No se puede deshacer.`}
         onConfirm={() =>
           void record(0, null).then(() => {
             setConfirming(false);

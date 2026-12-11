@@ -2,6 +2,10 @@ import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-nati
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
+import {
+  administrator as rosterAdministrator,
+  classRosterRoutes,
+} from "../schedule/class-roster-fixtures";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
 
 jest.setTimeout(20_000);
@@ -70,11 +74,13 @@ describe("Cancelar clase (S14) without bookings and its refusals", () => {
   it("cancels a class with no bookings after the short confirmation", async () => {
     const screen = await openEmptySession(() => jsonResponse({ affectedBookings: 0 }));
 
-    // FIX-090: the detail spells its places out in full.
-    expect(screen.getByText("0 de 8 lugares")).toBeOnTheScreen();
-    expect(
-      screen.getByText("Esto no se puede deshacer. La clase no tiene reservas."),
-    ).toBeOnTheScreen();
+    // Redesign E-D14a: «0/8 reservas».
+    expect(screen.getByText("0/8 reservas")).toBeOnTheScreen();
+    // Redesign round 2 (E-D14a): the notice alone, no «La clase no tiene reservas.»;
+    // no «Volver» in the body.
+    expect(screen.getByText("No se puede deshacer.")).toBeOnTheScreen();
+    expect(screen.queryByText(/La clase no tiene reservas/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Volver" })).toBeNull();
     // E-D14a: the notice is the kit aviso with its rosa 200 rule.
     expect(screen.getByTestId("cancel-session-notice")).toHaveStyle({
       borderColor: "#E7CCBF",
@@ -83,9 +89,13 @@ describe("Cancelar clase (S14) without bookings and its refusals", () => {
     expect(screen.queryByText("Qué va a pasar")).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Sí, cancelar clase" }));
     await waitFor(() => expect(screen.getByText("Clase cancelada")).toBeOnTheScreen());
-    expect(screen.getByText("La clase no tenía reservas.")).toBeOnTheScreen();
+    // E-D15a: no line under the title, then a solid «Listo».
+    expect(screen.queryByText("La clase no tenía reservas.")).toBeNull();
+    expect(screen.queryByText(/^Avisamos/)).toBeNull();
     // Audit SC-18 (E-D15): the Clase / Fecha summary in compacto keys.
     expect(screen.getByText("Clase")).toHaveStyle({ fontSize: 14 });
+    expect(screen.getByRole("button", { name: "Listo" })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Volver a las clases" })).toBeNull();
   });
 
   it.each([
@@ -96,8 +106,51 @@ describe("Cancelar clase (S14) without bookings and its refusals", () => {
     const screen = await openEmptySession(() => jsonResponse({ code }, 409));
 
     await fireEvent.press(screen.getByRole("button", { name: "Sí, cancelar clase" }));
-    // E-D14d: the refusal is a 13 pt secundario line in Destructivo.
-    expect(await screen.findByText(message)).toHaveStyle({ color: "#A04640", fontSize: 13 });
+    // Redesign round 2 (E-D14d): the refusal in a red notice box (§7b).
+    expect(await screen.findByText(message)).toHaveStyle({ color: "#A04640" });
+    expect(screen.getByTestId("cancel-session-failure")).toHaveStyle({
+      borderColor: "#A04640",
+      borderWidth: 1,
+    });
     expect(screen.queryByText(/Inténtalo de nuevo/)).toBeNull();
+  });
+
+  it("says a lost connection in the red notice box (E-D14d)", async () => {
+    const screen = await openEmptySession(() => {
+      throw new TypeError("Network request failed");
+    });
+
+    await fireEvent.press(screen.getByRole("button", { name: "Sí, cancelar clase" }));
+    expect(
+      await screen.findByText(
+        "No hay conexión con el estudio. Revisa tu internet e inténtalo de nuevo.",
+      ),
+    ).toHaveStyle({ color: "#A04640" });
+  });
+
+  // P0C's `{sessionId}` param (E-H12 «Cancelar esta clase»): the class loads by its id.
+  it("loads the class by its id when it comes from a class roster", async () => {
+    const cancelled = jest.fn(() => jsonResponse({ affectedBookings: 6 }, 201));
+    const screen = await render(
+      <App
+        runtime={createStaffRuntime(
+          routeFetcher(
+            classRosterRoutes(rosterAdministrator, {
+              "POST /api/v1/administrator/sessions/session-1/cancel": cancelled,
+            }),
+          ),
+          "administrator",
+        )}
+      />,
+    );
+    await fireEvent.press(await screen.findByTestId("tab-schedule", {}, { timeout: 10_000 }));
+    await fireEvent.press(await screen.findByTestId("schedule-session-session-1"));
+    await fireEvent.press(await screen.findByRole("button", { name: "Cancelar esta clase" }));
+
+    expect(await screen.findByText("Se cancelan las 6 reservas")).toBeOnTheScreen();
+    expect(screen.getByText("Emma Vargas · Centro")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Sí, cancelar clase" }));
+    expect(await screen.findByText("Avisamos a las 6 clientas.")).toBeOnTheScreen();
+    expect(cancelled).toHaveBeenCalled();
   });
 });

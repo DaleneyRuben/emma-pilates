@@ -21,7 +21,8 @@ export const monthName = (month: Date): string =>
   monthNames[month.getUTCMonth()];
 
 // Owner, 2026-11-28 (staff payments): the person paid hears it, with the
-// month when the payment pays a whole one. It opens Mis pagos.
+// month when the payment pays a whole one. It opens Mis pagos. BG-3 (board
+// E-F15): one short line, «Te pagamos Bs 2.340 por octubre.».
 export const salaryPaidNotice = (input: {
   accountId: string;
   salaryPaymentId: string;
@@ -36,7 +37,7 @@ export const salaryPaidNotice = (input: {
   title: 'Te pagamos tu sueldo',
   message: `Te pagamos ${bolivianosText(input.amountCentavos)}${
     input.month === null ? '' : ` por ${monthName(input.month)}`
-  }. Mira el detalle en Mis pagos.`,
+  }.`,
   destination: { type: 'own_pay', id: input.salaryPaymentId },
   occurredAt: input.occurredAt,
 });

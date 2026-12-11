@@ -211,6 +211,12 @@ export class TrainerScheduleSessionDto {
     nullable: true,
   })
   cancellation?: SessionCancellationSummaryDto | null;
+
+  @ApiPropertyOptional({
+    description:
+      'BG-4 «Asistencia pendiente»: the class ended, someone booked, and no Attendance is saved yet',
+  })
+  attendancePending?: boolean;
 }
 
 export class TrainerRosterBookingDto {

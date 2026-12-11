@@ -13,7 +13,7 @@ const agendaOf = (items: unknown[]) =>
   routeFetcher(routes({ "/api/v1/nutritionist/evaluations": () => jsonResponse(page(items)) }));
 
 // E5 B «Próxima cita grande» (owner 2026-11-19): the next appointment in a
-// Palo de rosa block with WhatsApp, the rest under «Después» with day and payment.
+// Palo de rosa block with WhatsApp, the rest under «Después» with their day.
 describe("Nutritionist agenda: next appointment", () => {
   afterEach(async () => {
     await cleanup();
@@ -42,14 +42,15 @@ describe("Nutritionist agenda: next appointment", () => {
     expect(hero.getByText("Mañana · 09:45")).toHaveStyle({ color: "#FFFBFB" });
     expect(hero.getByText("VÁ")).toBeOnTheScreen();
     expect(hero.getByText("Valeria Áñez")).toBeOnTheScreen();
-    expect(hero.getByText("Primera evaluación · 45 min · Pagada")).toBeOnTheScreen();
-    expect(hero.getByTestId("cancel-evaluation-evaluation-1")).toBeOnTheScreen();
+    // §5: she sees no payment word; 2.5: no cancel.
+    expect(hero.getByText("Primera evaluación · 45 min")).toBeOnTheScreen();
+    expect(hero.queryByText("Cancelar evaluación")).toBeNull();
 
     await fireEvent.press(hero.getByRole("button", { name: "Escribirle por WhatsApp" }));
     expect(Linking.openURL).toHaveBeenCalledWith("https://wa.me/59170011001");
   });
 
-  it("lists the rest under «Después» with their day and payment", async () => {
+  it("lists the rest under «Después» with their day", async () => {
     const screen = await openApp(
       agendaOf([
         entry("evaluation-1", inDays(1), "09:45", "Valeria Áñez", "first"),
@@ -63,16 +64,13 @@ describe("Nutritionist agenda: next appointment", () => {
 
     await screen.findByTestId("next-appointment");
     expect(screen.getByText("Después")).toBeOnTheScreen();
-    // Audit SF-12 (E-N01): another day's date leads the time column.
-    expect(screen.getByText(`${formatListDate(inDays(3))} · 11:15`)).toBeOnTheScreen();
-    expect(screen.getByText("Seguimiento · Pagada")).toBeOnTheScreen();
-    expect(screen.getByText(`${formatListDate(inDays(4))} · 10:30`)).toBeOnTheScreen();
-    expect(screen.getByText("Primera evaluación")).toBeOnTheScreen();
-    expect(
-      screen.getByLabelText(`${formatListDate(inDays(3))} · 11:15 Lucía Justiniano`),
-    ).toBeOnTheScreen();
-    expect(screen.getByTestId("cancel-evaluation-evaluation-2")).toBeOnTheScreen();
-    expect(screen.getByTestId("cancel-evaluation-evaluation-3")).toBeOnTheScreen();
+    // Redesign E-N01: the hour alone in the column, the day on the quiet line.
+    expect(screen.getByText("11:15")).toBeOnTheScreen();
+    expect(screen.getByText(`${formatListDate(inDays(3))} · Seguimiento`)).toBeOnTheScreen();
+    expect(screen.getByText("10:30")).toBeOnTheScreen();
+    expect(screen.getByText(`${formatListDate(inDays(4))} · Primera evaluación`)).toBeOnTheScreen();
+    expect(screen.getByLabelText("11:15 Lucía Justiniano")).toBeOnTheScreen();
+    expect(screen.queryByText("Cancelar evaluación")).toBeNull();
   });
 
   it("says why there is no WhatsApp when her phone cannot open it", async () => {
@@ -86,30 +84,31 @@ describe("Nutritionist agenda: next appointment", () => {
     expect(screen.queryByText("Después")).toBeNull();
   });
 
-  it("cancels the next appointment from inside the block", async () => {
-    let cancelled = false;
-    const fetcher = routeFetcher(
-      routes({
-        "/api/v1/nutritionist/evaluations": () =>
-          jsonResponse(
-            page(
-              cancelled ? [] : [entry("evaluation-1", inDays(1), "09:45", "Valeria Áñez", "first")],
-            ),
-          ),
-        "DELETE /api/v1/nutritionist/evaluations/evaluation-1": () => {
-          cancelled = true;
-          return new Response(null, { status: 204 });
-        },
-      }),
+  // Decision 2.2 (E-N01, N04): the trainer's week strip with each day's count and «Hoy».
+  it("counts the week's evaluations and shows a chosen day alone", async () => {
+    const screen = await openApp(
+      agendaOf([
+        entry("evaluation-1", inDays(0), "23:00", "Valeria Áñez", "first"),
+        entry("evaluation-2", inDays(2), "09:00", "Lucía Justiniano", "follow_up"),
+        entry("evaluation-3", inDays(2), "10:00", "Carla Prueba", "first"),
+      ]),
     );
-    const screen = await openApp(fetcher);
 
-    await fireEvent.press(await screen.findByTestId("cancel-evaluation-evaluation-1"));
-    const sheet = within(screen.getByTestId("cancel-evaluation-sheet"));
-    await fireEvent.press(sheet.getByRole("button", { name: "Sí, cancelar evaluación" }));
+    await screen.findByTestId("next-appointment");
+    expect(screen.getByText("Esta semana · evaluaciones")).toBeOnTheScreen();
+    expect(screen.getByTestId(`agenda-week-${inDays(0)}-count`)).toHaveTextContent("1");
+    expect(screen.getByTestId(`agenda-week-${inDays(1)}-count`)).toHaveTextContent("—");
+    expect(screen.getByTestId(`agenda-week-${inDays(2)}-count`)).toHaveTextContent("2");
 
-    expect(await screen.findByText("Evaluación cancelada")).toBeOnTheScreen();
-    await waitFor(() => expect(screen.getByText("No tienes evaluaciones")).toBeOnTheScreen());
+    await fireEvent.press(screen.getByTestId(`agenda-week-${inDays(2)}`));
+    await waitFor(() => expect(screen.queryByText("Valeria Áñez")).toBeNull());
+    expect(
+      within(screen.getByTestId("next-appointment")).getByText("Lucía Justiniano"),
+    ).toBeOnTheScreen();
+    expect(screen.getByText("Carla Prueba")).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Hoy" }));
+    expect(await screen.findByText("Valeria Áñez")).toBeOnTheScreen();
   });
 
   // N01T: on a tablet the empty agenda keeps the 560 pt centred column.
@@ -120,6 +119,9 @@ describe("Nutritionist agenda: next appointment", () => {
     const screen = await openApp(agendaOf([]));
 
     await waitFor(() => expect(screen.getByText("No tienes evaluaciones")).toBeOnTheScreen());
+    // E-N04: no note under the title, the week strip stays above it.
+    expect(screen.queryByText(/Revisa tu disponibilidad/)).toBeNull();
+    expect(screen.getByText("Esta semana · evaluaciones")).toBeOnTheScreen();
     expect(screen.getByTestId("agenda-empty-column")).toHaveStyle({
       alignSelf: "center",
       maxWidth: 560,

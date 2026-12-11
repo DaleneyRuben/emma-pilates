@@ -13,7 +13,6 @@ describe("ConfirmationSheet", () => {
       <ConfirmationSheet
         confirmLabel="Cerrar sesión"
         confirmTestID="logout-confirm"
-        dismissLabel="Cancelar"
         note="Vuelves al inicio de sesión y tendrás que entrar de nuevo con tu correo y contraseña."
         onConfirm={jest.fn()}
         onDismiss={jest.fn()}
@@ -25,7 +24,7 @@ describe("ConfirmationSheet", () => {
     );
 
   // FIX-089: the destructive confirmation takes the secondary look, never red.
-  it("draws the sheet title, the note, the outlined destructive action and the quiet dismiss link", async () => {
+  it("draws the question title, the note and the outlined destructive action, with the X and no link", async () => {
     const screen = await renderSheet();
 
     const sheet = within(screen.getByTestId("logout-sheet"));
@@ -41,18 +40,20 @@ describe("ConfirmationSheet", () => {
     expect(confirm).toBe(sheet.getByRole("button", { name: "Cerrar sesión" }));
     expect(confirm).toHaveStyle({ backgroundColor: "#FFFBFB", borderColor: "#A04640" });
     expect(sheet.getByText("Cerrar sesión")).toHaveStyle({ color: "#A04640" });
-    expect(sheet.getByRole("button", { name: "Cancelar" })).toBeOnTheScreen();
+    expect(sheet.getByRole("button", { name: "Cerrar" })).toBeOnTheScreen();
+    expect(sheet.getAllByRole("button")).toHaveLength(2);
+    expect(sheet.queryByText("Volver")).toBeNull();
   });
 
-  // Audit CD-17: every board's grabber is 40×4, rosa 300, radius 2.
-  it("opens with the boards' 40×4 rosa 300 grabber", async () => {
+  // Design principles §6: every board's grabber is 36×5, rosa 300, radius 3.
+  it("opens with the boards' 36×5 rosa 300 grabber", async () => {
     const screen = await renderSheet();
 
     expect(within(screen.getByTestId("logout-sheet")).getByTestId("sheet-grabber")).toHaveStyle({
       backgroundColor: rosa[300],
-      borderRadius: 2,
-      height: 4,
-      width: 40,
+      borderRadius: 3,
+      height: 5,
+      width: 36,
     });
   });
 
@@ -68,20 +69,22 @@ describe("ConfirmationSheet", () => {
     });
   });
 
-  it("calls onConfirm and onDismiss from their buttons and the hardware back", async () => {
+  it("calls onConfirm from its button and onDismiss from the X, the scrim and the hardware back", async () => {
     const onConfirm = jest.fn();
     const onDismiss = jest.fn();
     const screen = await renderSheet({ onConfirm, onDismiss });
 
     await fireEvent.press(screen.getByRole("button", { name: "Cerrar sesión" }));
     expect(onConfirm).toHaveBeenCalledTimes(1);
-    await fireEvent.press(screen.getByRole("button", { name: "Cancelar" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Cerrar" }));
     expect(onDismiss).toHaveBeenCalledTimes(1);
-    fireEvent(screen.getByTestId("logout-sheet-modal"), "requestClose");
+    await fireEvent.press(screen.getByTestId("sheet-scrim"));
     expect(onDismiss).toHaveBeenCalledTimes(2);
+    fireEvent(screen.getByTestId("logout-sheet-modal"), "requestClose");
+    expect(onDismiss).toHaveBeenCalledTimes(3);
   });
 
-  it("keeps the confirming button busy and the dismiss link disabled while the request runs", async () => {
+  it("keeps the confirming button busy and the X locked while the request runs", async () => {
     const onConfirm = jest.fn();
     const onDismiss = jest.fn();
     const screen = await renderSheet({ busy: true, onConfirm, onDismiss });
@@ -90,7 +93,9 @@ describe("ConfirmationSheet", () => {
     expect(confirm).toBeBusy();
     await fireEvent.press(confirm);
     expect(onConfirm).not.toHaveBeenCalled();
-    await fireEvent.press(screen.getByRole("button", { name: "Cancelar" }));
+    const close = screen.getByRole("button", { name: "Cerrar" });
+    expect(close).toBeDisabled();
+    await fireEvent.press(close);
     expect(onDismiss).not.toHaveBeenCalled();
   });
 
@@ -114,40 +119,13 @@ describe("ConfirmationSheet", () => {
     expect(screen.queryAllByText("")).toHaveLength(0);
   });
 
-  it("falls back to «Volver» as the dismiss label", async () => {
-    const screen = await renderSheet({ dismissLabel: undefined });
+  // C17e: the action waits for the NIT or CI and says so as its own label.
+  it("writes the confirming action's disabled reason as its label", async () => {
+    const screen = await renderSheet({ confirmDisabledReason: "Completa el NIT o CI" });
 
-    expect(screen.getByRole("button", { name: "Volver" })).toBeOnTheScreen();
-  });
-
-  // Walkthrough finding 113: S28's sheet adds «Marcar contactada» under its action.
-  it("draws an outlined second action under the main one", async () => {
-    const onSecondary = jest.fn();
-    const screen = await renderSheet({
-      secondaryAction: { label: "Marcar contactada", onPress: onSecondary },
-    });
-
-    const second = screen.getByRole("button", { name: "Marcar contactada" });
-    await fireEvent.press(second);
-    expect(onSecondary).toHaveBeenCalledTimes(1);
-  });
-
-  it("leaves the second action out unless given", async () => {
-    const screen = await renderSheet();
-
-    expect(screen.queryByRole("button", { name: "Marcar contactada" })).toBeNull();
-  });
-
-  it("locks the main action and the way back while the second action runs", async () => {
-    const onDismiss = jest.fn();
-    const screen = await renderSheet({
-      onDismiss,
-      secondaryAction: { busy: true, label: "Marcar contactada", onPress: jest.fn() },
-    });
-
-    expect(screen.getByRole("button", { name: "Cerrar sesión" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Cancelar" })).toBeDisabled();
-    await fireEvent(screen.getByTestId("logout-sheet-modal"), "requestClose");
-    expect(onDismiss).not.toHaveBeenCalled();
+    const confirm = screen.getByTestId("logout-confirm");
+    expect(confirm).toBeDisabled();
+    expect(within(confirm).getByText("Completa el NIT o CI")).toBeOnTheScreen();
+    expect(screen.getAllByText("Completa el NIT o CI")).toHaveLength(1);
   });
 });

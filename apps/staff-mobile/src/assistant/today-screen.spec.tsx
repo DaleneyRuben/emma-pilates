@@ -51,11 +51,11 @@ function todayRoutes(overrides: Parameters<typeof routeFetcher>[0] = {}) {
   };
 }
 
-async function openToday(routes = todayRoutes()) {
+async function openToday(routes = todayRoutes(), title = "Hoy en Centro") {
   const screen = await render(
     <App runtime={createStaffRuntime(routeFetcher(routes), "assistant")} />,
   );
-  await waitFor(() => expect(screen.getByLabelText("Hoy en Centro")).toBeOnTheScreen());
+  await waitFor(() => expect(screen.getByRole("header", { name: title })).toBeOnTheScreen());
   return screen;
 }
 
@@ -82,7 +82,7 @@ describe("Hoy, the Assistant's first tab (E7 pick A)", () => {
 
     const hero = await screen.findByTestId("today-session-session-next");
     expect(within(hero).getByText(/^\d{2}:\d{2} · Mat Pilates$/)).toBeOnTheScreen();
-    expect(within(hero).getByText("3 de 8")).toBeOnTheScreen();
+    expect(within(hero).getByText("3/8 reservas")).toBeOnTheScreen();
     expect(within(hero).getAllByTestId("hero-attendee")).toHaveLength(3);
     // Redesign E-S01: the class drawing on the card and the places on a white label.
     expect(
@@ -90,7 +90,7 @@ describe("Hoy, the Assistant's first tab (E7 pick A)", () => {
         includeHiddenElements: true,
       }),
     ).toBeOnTheScreen();
-    expect(within(hero).getByText("3 de 8")).toHaveStyle({ color: "#93615D" });
+    expect(within(hero).getByText("3/8 reservas")).toHaveStyle({ color: "#93615D" });
     expect(within(screen.getByTestId("today-later")).getByText("Reformer Pilates")).toBeTruthy();
     expect(screen.queryByTestId("schedule-session-session-early")).toBeNull();
   });
@@ -101,7 +101,9 @@ describe("Hoy, the Assistant's first tab (E7 pick A)", () => {
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Facturas por subir, 2" })).toBeOnTheScreen(),
     );
-    expect(screen.getByText("Al final del día")).toBeOnTheScreen();
+    // Redesign E-S01: the count pill says it, so neither row has a detail line.
+    expect(screen.queryByText("Al final del día")).toBeNull();
+    expect(screen.queryByText(/facturas? pendientes?/)).toBeNull();
     // Redesign E-S01: «Pendientes» is the group's title, each row's icon on a disc.
     expect(screen.getByRole("header", { name: "Pendientes" })).toHaveStyle({ fontSize: 18 });
     expect(
@@ -113,6 +115,17 @@ describe("Hoy, the Assistant's first tab (E7 pick A)", () => {
     await waitFor(() =>
       expect(screen.getByText("Hoy no hubo pagos en efectivo")).toBeOnTheScreen(),
     );
+  });
+
+  it("opens the next class and a later one on «Clase», back to «Hoy» (E-H12)", async () => {
+    const screen = await openToday();
+
+    await fireEvent.press(await screen.findByTestId("today-session-session-next"));
+    expect(await screen.findByTestId("class-roster")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Volver a Hoy" }));
+    await waitFor(() => expect(screen.queryByTestId("class-roster")).toBeNull());
+    await fireEvent.press(await screen.findByTestId("schedule-session-session-later"));
+    expect(await screen.findByTestId("class-roster")).toBeOnTheScreen();
   });
 
   it("opens a Client's file from the search", async () => {
@@ -132,7 +145,7 @@ describe("Hoy, the Assistant's first tab (E7 pick A)", () => {
     await waitFor(() => expect(screen.getByLabelText("Nueva clienta")).toBeOnTheScreen());
   });
 
-  it("follows the Branch picked when she works at several", async () => {
+  it("follows the Branch picked when she works at several, titled «Hoy» (E-S01a)", async () => {
     const urubo = { id: "branch-urubo", name: "Urubó" };
     const screen = await openToday(
       todayRoutes({
@@ -141,11 +154,14 @@ describe("Hoy, the Assistant's first tab (E7 pick A)", () => {
         [todayUrl("branch-urubo")]: () =>
           jsonResponse([{ ...classAt("session-urubo", 30), branchId: "branch-urubo" }]),
       }),
+      "Hoy",
     );
 
+    // The branch field under the title names the Branch, so the title doesn't.
+    expect(screen.queryByRole("header", { name: "Hoy en Centro" })).toBeNull();
     await fireEvent.press(screen.getByTestId("branch-field"));
     await fireEvent.press(await screen.findByText("Urubó"));
-    await waitFor(() => expect(screen.getByLabelText("Hoy en Urubó")).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByRole("header", { name: "Hoy" })).toBeOnTheScreen());
     expect(await screen.findByTestId("today-session-session-urubo")).toBeOnTheScreen();
   });
 });

@@ -5,11 +5,6 @@ import { useStaffFetcher } from "../staff-fetcher";
 import { RowCard } from "../ui/card-pieces";
 import { PlainRow } from "../ui/plain-rows";
 
-function invoicesDetail(count: number): string {
-  if (count === 0) return "Nada pendiente";
-  return count === 1 ? "1 factura pendiente" : `${count} facturas pendientes`;
-}
-
 /**
  * What is still to do at the front desk today (E7 pick A), as rows on one
  * white card under its «Pendientes» title, each with its icon on a disc (E-S01): the invoices to upload
@@ -34,8 +29,8 @@ export function TodayPending({
   const closed = today.data?.status === 200 && today.data.data.close !== null;
   return (
     <RowCard label="Pendientes" testID="today-pending">
+      {/* Redesign E-S01: the count pill says it; no detail line. */}
       <PlainRow
-        detail={invoicesDetail(invoiceCount)}
         icon="document"
         label="Facturas por subir"
         onPress={onInvoices}
@@ -43,7 +38,7 @@ export function TodayPending({
         value={invoiceCount > 0 ? String(invoiceCount) : undefined}
       />
       <PlainRow
-        detail={closed ? "Ya está cerrada" : "Al final del día"}
+        detail={closed ? "Ya está cerrada" : undefined}
         icon="lock"
         label={closed ? "Caja de hoy" : "Cerrar caja"}
         onPress={onCashClose}

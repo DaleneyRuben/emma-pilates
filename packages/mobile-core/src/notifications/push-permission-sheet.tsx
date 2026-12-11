@@ -1,16 +1,19 @@
-import { Modal, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
+import { FormSheet } from "../ui/form-sheet";
 import { PrimaryButton } from "../ui/primary-button";
-import { SheetGrabber, SheetLeadDisc } from "../ui/sheet-pieces";
-import { SheetTitle } from "../ui/sheet-title";
+import { SheetHeading } from "../ui/sheet-header";
+import { SheetLeadDisc } from "../ui/sheet-pieces";
 import { Text } from "../ui/text";
-import { TextButton } from "../ui/text-button";
-import { colors, radii, shadows, spacing } from "../ui/tokens";
+import { spacing } from "../ui/tokens";
 
 // ADR-0067: the project's own explanation; only its yes opens the system
-// prompt. Design follow-up 91 refines the sheet; the Rosa Emma boards «CP»
-// and E-A11 draw it centred on the white sheet with the bell disc. Each app
-// passes its own title and text (walkthrough n.º 16).
+// prompt. The Rosa Emma boards «CP» and E-A11 draw it centred on the white
+// sheet with the bell disc. Each app passes its own title and text
+// (walkthrough n.º 16): client «Te avisamos antes de cada clase y de
+// novedades de tu plan.» (OQ-6), staff «Te avisamos cuando cambie una clase
+// o haya algo por revisar.». Closing the sheet declines (design principles
+// §2); the X keeps the Maestro subflows' «push-permission-decline».
 export function PushPermissionSheet({
   onAccept,
   onDecline,
@@ -25,50 +28,31 @@ export function PushPermissionSheet({
   visible: boolean;
 }) {
   return (
-    <Modal animationType="slide" onRequestClose={onDecline} transparent visible={visible}>
-      <View style={styles.backdrop}>
-        <View style={styles.sheet} testID="push-permission-sheet">
-          <SheetGrabber />
-          <SheetLeadDisc icon="bell" testID="push-permission-disc" />
-          <SheetTitle style={styles.centered}>{title}</SheetTitle>
-          <Text style={styles.reason} variant="cuerpo">
-            {reason}
-          </Text>
-          <View style={styles.actions}>
-            <PrimaryButton
-              label="Activar notificaciones"
-              onPress={onAccept}
-              testID="push-permission-accept"
-            />
-          </View>
-          <TextButton label="Ahora no" onPress={onDecline} testID="push-permission-decline" />
-        </View>
+    <FormSheet
+      closeTestID="push-permission-decline"
+      contentStyle={styles.content}
+      onClose={onDecline}
+      testID="push-permission-sheet"
+      visible={visible}
+    >
+      <SheetLeadDisc icon="bell" testID="push-permission-disc" />
+      <SheetHeading centred>{title}</SheetHeading>
+      <Text style={styles.reason} variant="cuerpo">
+        {reason}
+      </Text>
+      <View style={styles.actions}>
+        <PrimaryButton
+          label="Activar notificaciones"
+          onPress={onAccept}
+          testID="push-permission-accept"
+        />
       </View>
-    </Modal>
+    </FormSheet>
   );
 }
 
 const styles = StyleSheet.create({
   actions: { alignSelf: "stretch", marginTop: spacing.md },
-  centered: { textAlign: "center" },
-  backdrop: {
-    backgroundColor: colors.scrim,
-    flex: 1,
-    justifyContent: "flex-end",
-  },
-  reason: {
-    paddingHorizontal: spacing.md,
-    textAlign: "center",
-  },
-  sheet: {
-    alignItems: "center",
-    ...shadows.sheet,
-    backgroundColor: colors.card,
-    borderTopLeftRadius: radii.band,
-    borderTopRightRadius: radii.band,
-    gap: spacing.md,
-    paddingBottom: spacing.xxl,
-    paddingHorizontal: spacing.xlSm,
-    paddingTop: spacing.md,
-  },
+  content: { alignItems: "center", gap: spacing.md },
+  reason: { paddingHorizontal: spacing.md, textAlign: "center" },
 });

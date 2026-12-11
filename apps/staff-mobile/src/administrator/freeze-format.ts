@@ -75,9 +75,32 @@ export function freezeDecision(freeze: FreezeReviewDto): string | undefined {
   return `${outcome(freeze)}${by}${at}`;
 }
 
-/** «Aprobada · ahora vence el jue 12 feb» or «Rechazada» for a decided list row. */
+/** «Aprobada · vence el jue 12 feb» (E-D07) or «Rechazada» for a decided list row. */
 export function freezeDecidedDetail(freeze: FreezeReviewDto): string {
   const after = freeze.planEndsOnAfter;
   if (freeze.state !== "approved" || after === undefined || after === null) return outcome(freeze);
-  return `Aprobada · ahora vence el ${formatListDate(after)}`;
+  return `Aprobada · vence el ${formatListDate(after)}`;
+}
+
+const decidedVerb = { approved: "Aprobado", refused: "Rechazado", withdrawn: "Retirado" } as const;
+
+/**
+ * E-D09b, E-D09b4: the notice of a freeze someone else decided while she
+ * looked at it, «Aprobado por Patricia el 27 nov», with «Motivo: …» under a
+ * refusal; undefined while it is still requested.
+ */
+export function freezeDecidedNotice(
+  freeze: FreezeReviewDto,
+): { line: string; reason?: string } | undefined {
+  if (freeze.state === "requested") return undefined;
+  const firstName = freeze.decidedByName?.trim().split(/\s+/)[0];
+  const by =
+    freeze.state === "withdrawn" ? " por la clienta" : firstName ? ` por ${firstName}` : "";
+  // «27 nov»: the list date without its weekday.
+  const at = freeze.decidedAt
+    ? ` el ${formatListDate(freeze.decidedAt).split(" ").slice(1).join(" ")}`
+    : "";
+  const line = `${decidedVerb[freeze.state]}${by}${at}`;
+  const reason = freeze.state === "refused" ? freeze.refusalReason?.trim() : undefined;
+  return reason ? { line, reason: `Motivo: ${reason}` } : { line };
 }

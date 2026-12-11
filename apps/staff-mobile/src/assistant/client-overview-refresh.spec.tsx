@@ -24,7 +24,7 @@ describe("the Staff client overview refresh", () => {
         return jsonResponse(approved ? overview : expiredOverview);
       },
     });
-    await waitFor(() => expect(screen.getByText("Plan vencido")).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByText(/^Venció el /)).toBeOnTheScreen());
     const before = reads;
 
     approved = true;
@@ -33,7 +33,7 @@ describe("the Staff client overview refresh", () => {
     const [refreshControl] = screen.getByTestId("client-overview-scroll").children;
     await fireEvent(refreshControl as Parameters<typeof fireEvent>[0], "refresh");
 
-    await waitFor(() => expect(screen.queryByText("Plan vencido")).toBeNull());
+    await waitFor(() => expect(screen.queryByText(/^Venció el /)).toBeNull());
     expect(reads).toBeGreaterThan(before);
   });
 });

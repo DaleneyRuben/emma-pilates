@@ -43,11 +43,12 @@ env:
 - swipe:
     start: "50%,70%"
     end: "50%,30%"
-- tapOn: "Eliminar horario"
+- tapOn: "Quitar horario"
 - extendedWaitUntil:
     visible: "¿Quitar este horario?"
     timeout: 5000
-- tapOn: "Quitar horario"
+- tapOn:
+    id: "block-change-confirm"
 - extendedWaitUntil:
     visible: "Horarios semanales"
     timeout: 10000

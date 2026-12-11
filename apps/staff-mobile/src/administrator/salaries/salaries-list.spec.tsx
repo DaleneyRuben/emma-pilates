@@ -6,6 +6,8 @@ import App from "../../../App";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../../test-support";
 import {
   allRows,
+  attendanceReviews,
+  attendanceReviewsPath,
   camila,
   homeRoutes,
   lucia,
@@ -16,8 +18,13 @@ import {
 
 jest.setTimeout(20_000);
 
-async function openSalaries(rows: typeof allRows) {
-  const fetcher = routeFetcher(homeRoutes({ [staffPayPath]: () => jsonResponse(staffPay(rows)) }));
+async function openSalaries(rows: typeof allRows, openReviews = 0) {
+  const fetcher = routeFetcher(
+    homeRoutes({
+      [staffPayPath]: () => jsonResponse(staffPay(rows)),
+      [attendanceReviewsPath]: () => jsonResponse(attendanceReviews(openReviews)),
+    }),
+  );
   const screen = await render(<App runtime={createStaffRuntime(fetcher, "administrator")} />);
   await fireEvent.press(
     await screen.findByTestId("administrator-home-salaries", {}, { timeout: 10_000 }),
@@ -37,7 +44,10 @@ describe("Sueldos del personal", () => {
   it("leads with what is left to pay and lists each person by standing (E-D31)", async () => {
     const screen = await openSalaries(allRows);
 
-    expect(await screen.findByLabelText("Por pagar · 4 · Bs 5.720 en total")).toBeOnTheScreen();
+    // E-D31: the hero is the count and the total, without «en total».
+    expect(await screen.findByLabelText("Por pagar · 4 · Bs 5.720")).toBeOnTheScreen();
+    expect(screen.queryByText("en total")).toBeNull();
+    expect(screen.queryByTestId("salaries-review-notice")).toBeNull();
     const sofia = within(screen.getByTestId("salary-row-statement-sofia"));
     expect(sofia.getByText("SM")).toBeOnTheScreen();
     expect(sofia.getByText("Sofía Mercado")).toBeOnTheScreen();
@@ -56,6 +66,22 @@ describe("Sueldos del personal", () => {
     const paid = within(screen.getByTestId("salary-row-statement-lucia"));
     expect(paid.getByText("Pagado el 25 nov")).toBeOnTheScreen();
     expect(paid.getByText("Bs 975")).toBeOnTheScreen();
+  });
+
+  // E-D31 [BE]: a trainer's salary cannot be paid while her attendance is in review.
+  it("asks to resolve the attendance in review first and opens it (E-D31)", async () => {
+    const screen = await openSalaries(allRows, 2);
+
+    const notice = within(await screen.findByTestId("salaries-review-notice"));
+    expect(notice.getByText("Resuelve 2 asistencias antes de aprobar")).toBeOnTheScreen();
+    await fireEvent.press(notice.getByRole("button", { name: "Ver" }));
+    expect(await screen.findByRole("header", { name: "Asistencia por revisar" })).toBeOnTheScreen();
+  });
+
+  it("names a single attendance in review", async () => {
+    const screen = await openSalaries([paula, lucia], 1);
+
+    expect(await screen.findByText("Resuelve 1 asistencia antes de aprobar")).toBeOnTheScreen();
   });
 
   it("opens only the people who can be paid now", async () => {

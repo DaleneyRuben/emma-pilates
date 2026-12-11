@@ -1,7 +1,6 @@
 import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { addCivilDays, boliviaCivilDate, clearMobileQueryCache } from "@pilates/mobile-core";
 
-import { dayMonth } from "../subscription/freeze-window";
 import { jsonResponse } from "../test-support";
 import { openDetail, startsAt, subscription } from "./session-detail-test-support";
 
@@ -13,6 +12,12 @@ jest.setTimeout(20_000);
 // itself says why, over the frozen days and the first day she can book,
 // under a neutral header without the cancellation line.
 const classDay = boliviaCivilDate(startsAt);
+const weekdays = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
+/** «jue 3», as C04j writes the last frozen day. */
+const weekdayDay = (civil: string) => {
+  const day = new Date(`${civil}T12:00:00.000Z`);
+  return `${weekdays[day.getUTCDay()]} ${day.getUTCDate()}`;
+};
 // C1 (owner 2026-11-19): Reservar no longer lists a frozen day's classes, so
 // the detail says it when the Freeze is approved while she is already there.
 function openFrozen(
@@ -52,30 +57,26 @@ describe("Client Session detail on a frozen day", () => {
     clearMobileQueryCache();
   });
 
-  it("lets the off button say why, with the frozen days and the next day to book", async () => {
+  // C04j (round 2): the off button's label is «Congelado hasta el jue 3»,
+  // with no frozen-days title over it and no reason line under it.
+  it("lets the off button say until when the plan is frozen", async () => {
     const endsOn = addCivilDays(classDay, 2);
     const { screen } = await openFrozen(addCivilDays(classDay, -1), endsOn);
 
-    const button = screen.getByRole("button", { name: "No disponible durante el congelamiento" });
+    const button = screen.getByRole("button", { name: "Reservar esta clase" });
     expect(button).toBeDisabled();
-    // The redesign's disabled look (white with a dashed 400 outline), with the
-    // day she can book as its reason line right under it (C04j).
+    // The redesign's disabled look (white with a dashed 400 outline).
     expect(button).toHaveStyle({
       backgroundColor: "#FFFBFB",
       borderColor: "#CDA697",
       borderStyle: "dashed",
     });
-    expect(button).toHaveProp("accessibilityHint", expect.stringMatching(/^Podrás reservar desde/));
-    expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();
-    // C04j: the frozen days are a row title (`titulo-fila`, 16 · 600).
-    expect(screen.getByText(/^Tu plan está congelado del /)).toHaveStyle({
-      fontFamily: "WorkSans_600SemiBold",
-      fontSize: 16,
-    });
-    // FIX-090: the shared list date inside the sentence, «lun 23 nov».
-    expect(
-      screen.getByText(`Podrás reservar desde el ${dayMonth(addCivilDays(endsOn, 1))}.`),
-    ).toBeOnTheScreen();
+    const label = `Congelado hasta el ${weekdayDay(endsOn)}`;
+    expect(within(button).getByText(label)).toBeOnTheScreen();
+    expect(button).toHaveProp("accessibilityHint", label);
+    expect(screen.queryByText(/^Tu plan está congelado/)).toBeNull();
+    expect(screen.queryByText(/^Podrás reservar desde/)).toBeNull();
+    expect(screen.queryByText("No disponible durante el congelamiento")).toBeNull();
     expect(screen.queryByText(/^Usarás/)).toBeNull();
   });
 
@@ -106,10 +107,8 @@ describe("Client Session detail on a frozen day", () => {
   it("closes the waitlist of a full class on a frozen day", async () => {
     const { screen } = await openFrozen(classDay, classDay, {}, 0);
 
-    expect(screen.getByText(/^Tu plan está congelado el /)).toBeOnTheScreen();
-    expect(
-      screen.getByRole("button", { name: "No disponible durante el congelamiento" }),
-    ).toBeDisabled();
+    expect(screen.getByText(`Congelado hasta el ${weekdayDay(classDay)}`)).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeDisabled();
     expect(screen.queryByRole("button", { name: "Unirme a la lista de espera" })).toBeNull();
   });
 

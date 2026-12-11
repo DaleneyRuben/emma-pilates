@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { z } from 'zod';
 
 const calendarDate = z.iso.date();
@@ -33,7 +33,7 @@ export class EvaluationSlotDto {
 
   @ApiProperty({
     description:
-      'Published, unbooked, more than 3 hours away, and covered by an active Subscription',
+      'Published, unbooked, outside the Studio Settings cancellation window, and covered by an active Subscription',
   })
   bookable!: boolean;
 
@@ -166,7 +166,8 @@ export class ClientEvaluationDto {
 
   @ApiProperty({
     format: 'date-time',
-    description: 'Start minus 3 hours; the Client cannot cancel after it',
+    description:
+      'Start minus the Studio Settings cancellation window; the Client cannot cancel after it',
   })
   cancellableUntil!: Date;
 
@@ -175,7 +176,7 @@ export class ClientEvaluationDto {
 
   @ApiProperty({
     description:
-      'A Paid Evaluation, confirmed or under review, can move to another slot until 3 hours before the original start',
+      'A Paid Evaluation, confirmed or under review, can move to another slot until the cancellation window before the original start',
   })
   reschedulable!: boolean;
 
@@ -225,6 +226,15 @@ export class AvailabilityBlockInputDto {
     description: 'First Bolivia date the block applies; today or later',
   })
   effectiveFrom!: string;
+
+  @ApiPropertyOptional({
+    type: String,
+    format: 'date',
+    nullable: true,
+    description:
+      'BG-6 «Hasta (opcional)»: exclusive end, the first Bolivia date without the block (the last day chosen + 1); after effectiveFrom. Omitted or null: open-ended, and a replacement keeps the replaced block’s end',
+  })
+  effectiveUntil?: string | null;
 }
 
 export class AvailabilityBlockEndInputDto {
@@ -340,18 +350,25 @@ export const parseClientEvaluationQuery = (
 
 const agendaQuerySchema = z.strictObject({
   from: calendarDate.optional(),
+  includeEnded: z.enum(['true', 'false']).optional(),
   cursor: z.string().min(1).max(200).optional(),
   limit: pageLimit.optional(),
 });
 
 export const parseAgendaQuery = (
   value: unknown,
-): { from?: Date; cursor?: string; limit?: number } | null => {
+): {
+  from?: Date;
+  includeEnded?: boolean;
+  cursor?: string;
+  limit?: number;
+} | null => {
   const result = agendaQuerySchema.safeParse(value);
   if (!result.success) return null;
-  const { from, ...rest } = result.data;
+  const { from, includeEnded, ...rest } = result.data;
   return {
     ...(from === undefined ? {} : { from: toCivilDate(from) }),
+    ...(includeEnded === 'true' ? { includeEnded: true } : {}),
     ...rest,
   };
 };
@@ -362,6 +379,7 @@ const blockInputSchema = z.strictObject({
   startsAtLocal: clock,
   endsAtLocal: clock,
   effectiveFrom: calendarDate,
+  effectiveUntil: calendarDate.nullable().optional(),
 });
 
 export const parseAvailabilityBlockInput = (
@@ -372,11 +390,19 @@ export const parseAvailabilityBlockInput = (
   startsAtLocal: string;
   endsAtLocal: string;
   effectiveFrom: Date;
+  effectiveUntil?: Date;
 } | null => {
   const result = blockInputSchema.safeParse(value);
-  return result.success
-    ? { ...result.data, effectiveFrom: toCivilDate(result.data.effectiveFrom) }
-    : null;
+  if (!result.success) return null;
+  const { effectiveUntil, ...rest } = result.data;
+  // Left out when absent, so a 1.5.0 request replays the same idempotent body.
+  return {
+    ...rest,
+    effectiveFrom: toCivilDate(rest.effectiveFrom),
+    ...(effectiveUntil == null
+      ? {}
+      : { effectiveUntil: toCivilDate(effectiveUntil) }),
+  };
 };
 
 export const parseAvailabilityBlockEnd = (

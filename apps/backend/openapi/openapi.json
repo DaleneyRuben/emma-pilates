@@ -6997,6 +6997,73 @@
         ]
       }
     },
+    "/api/v1/trainer/sessions/attendance-pending": {
+      "get": {
+        "operationId": "listTrainerPendingAttendance",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TrainerScheduleSessionDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "TrainerPendingAttendance"
+        ]
+      }
+    },
+    "/api/v1/assistant/clients/{clientId}/sales": {
+      "get": {
+        "operationId": "listClientSales",
+        "parameters": [
+          {
+            "name": "clientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientSalesDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "ClientSales"
+        ]
+      }
+    },
     "/api/v1/administrator/clients/{clientId}/acquisition": {
       "get": {
         "operationId": "getClientAcquisition",
@@ -8832,6 +8899,15 @@
             "schema": {}
           },
           {
+            "name": "includeEnded",
+            "required": false,
+            "in": "query",
+            "description": "BG-5: also list ended and «Faltó» Evaluations, from `from` or today, so they can be marked",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "name": "from",
             "required": false,
             "in": "query",
@@ -8895,7 +8971,70 @@
     },
     "/api/v1/nutritionist/evaluations/{evaluationId}/no-show": {
       "post": {
+        "description": "«Faltó», from the start time on with no time limit",
         "operationId": "recordEvaluationNoShow",
+        "parameters": [
+          {
+            "name": "evaluationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "NutritionistEvaluations"
+        ]
+      }
+    },
+    "/api/v1/nutritionist/evaluations/{evaluationId}/attended": {
+      "post": {
+        "description": "BG-5: «Asistió», from the start time on with no time limit",
+        "operationId": "recordEvaluationAttended",
+        "parameters": [
+          {
+            "name": "evaluationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "NutritionistEvaluations"
+        ]
+      }
+    },
+    "/api/v1/nutritionist/evaluations/{evaluationId}/attendance": {
+      "delete": {
+        "description": "BG-5: back to unmarked, from either «Asistió» or «Faltó»",
+        "operationId": "clearEvaluationAttendance",
         "parameters": [
           {
             "name": "evaluationId",
@@ -14001,6 +14140,10 @@
                 "$ref": "#/components/schemas/SessionCancellationSummaryDto"
               }
             ]
+          },
+          "attendancePending": {
+            "type": "boolean",
+            "description": "BG-4 «Asistencia pendiente»: the class ended, someone booked, and no Attendance is saved yet"
           }
         },
         "required": [
@@ -16001,6 +16144,27 @@
               "included"
             ],
             "description": "«Pagada» or «Incluida» (staff usability 2.1). A paid one is only released («Liberar horario»), never cancelled."
+          },
+          "clientId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The Client, to open her file from the detail (BG-9)"
+          },
+          "clientPhone": {
+            "type": "string",
+            "nullable": true,
+            "description": "The Client phone for «Escribirle por WhatsApp» (BG-9)"
+          },
+          "planName": {
+            "type": "string",
+            "nullable": true,
+            "description": "The Plan the Client has today (BG-9, owner decision 2.1); null without one"
+          },
+          "planEndsOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "That Plan’s last day (Bolivia date); null without one"
           }
         },
         "required": [
@@ -19968,6 +20132,16 @@
           "reportedAt": {
             "format": "date-time",
             "type": "string"
+          },
+          "soldByName": {
+            "type": "string",
+            "nullable": true,
+            "description": "The Staff Member who recorded the sale (BG-12)"
+          },
+          "reportedByName": {
+            "type": "string",
+            "nullable": true,
+            "description": "The Staff Member who reported the mistake (BG-12)"
           }
         },
         "required": [
@@ -20004,6 +20178,96 @@
         },
         "required": [
           "reason"
+        ]
+      },
+      "ClientSaleDto": {
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "plan",
+              "evaluation"
+            ]
+          },
+          "planName": {
+            "type": "string",
+            "description": "The Plan name, or the Evaluation"
+          },
+          "amountCentavos": {
+            "type": "number",
+            "description": "What she paid, in centavos"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "cash",
+              "transfer",
+              "credit_only"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "confirmed",
+              "voided"
+            ]
+          },
+          "branchName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Where cash was collected; null for a transfer"
+          },
+          "soldAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "soldByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "soldByYou": {
+            "type": "boolean",
+            "description": "The caller recorded it, so she may «Avisar a administración»"
+          },
+          "mistakeReportedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "«Avisaste a administración el <fecha>», or null"
+          }
+        },
+        "required": [
+          "paymentId",
+          "kind",
+          "planName",
+          "amountCentavos",
+          "method",
+          "state",
+          "branchName",
+          "soldAt",
+          "soldByName",
+          "soldByYou",
+          "mistakeReportedAt"
+        ]
+      },
+      "ClientSalesDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClientSaleDto"
+            }
+          }
+        },
+        "required": [
+          "items"
         ]
       },
       "AcquisitionReferrerDto": {
@@ -20844,7 +21108,7 @@
           },
           "bookable": {
             "type": "boolean",
-            "description": "Published, unbooked, more than 3 hours away, and covered by an active Subscription"
+            "description": "Published, unbooked, outside the Studio Settings cancellation window, and covered by an active Subscription"
           },
           "included": {
             "type": "boolean",
@@ -21052,14 +21316,14 @@
           "cancellableUntil": {
             "format": "date-time",
             "type": "string",
-            "description": "Start minus 3 hours; the Client cannot cancel after it"
+            "description": "Start minus the Studio Settings cancellation window; the Client cannot cancel after it"
           },
           "cancellable": {
             "type": "boolean"
           },
           "reschedulable": {
             "type": "boolean",
-            "description": "A Paid Evaluation, confirmed or under review, can move to another slot until 3 hours before the original start"
+            "description": "A Paid Evaluation, confirmed or under review, can move to another slot until the cancellation window before the original start"
           },
           "slotReleased": {
             "type": "boolean",
@@ -21168,6 +21432,15 @@
             "type": "boolean",
             "description": "Deprecated (staff usability 2.1): always false, kept so older builds keep working.",
             "deprecated": true
+          },
+          "attendance": {
+            "type": "string",
+            "enum": [
+              "attended",
+              "no_show"
+            ],
+            "nullable": true,
+            "description": "BG-5: «Asistió» (attended), «Faltó» (no_show), or null while unmarked. Older builds ignore it."
           }
         },
         "required": [
@@ -21291,6 +21564,12 @@
             "type": "string",
             "format": "date",
             "description": "First Bolivia date the block applies; today or later"
+          },
+          "effectiveUntil": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "BG-6 «Hasta (opcional)»: exclusive end, the first Bolivia date without the block (the last day chosen + 1); after effectiveFrom. Omitted or null: open-ended, and a replacement keeps the replaced block’s end"
           }
         },
         "required": [
@@ -23065,7 +23344,7 @@
               "nobody_attended",
               "attendance_in_review"
             ],
-            "description": "evaluation (owner, 2026-11-28): one Evaluation a Nutritionist held, at her pay per Evaluation. Staff usability batch (2026-12-09): attendance_pending (Bs 0 until the Trainer saves Attendance), nobody_attended (the nobody-attended share), attendance_in_review (Bs 0 while the Administrator reviews it)."
+            "description": "evaluation (owner, 2026-11-28): one Evaluation a Nutritionist held that the Client attended («Asistió»), at her pay per Evaluation. Staff usability batch (2026-12-09): attendance_pending (Bs 0 until the Trainer saves Attendance; for a Nutritionist, since 2026-12-10, an Evaluation she has not marked «Asistió» or «Faltó»; left out of her own statements for both roles), nobody_attended (the nobody-attended share), attendance_in_review (Bs 0 while the Administrator reviews it; left out of her own statements). An Evaluation marked «Faltó» pays nothing and has no line (owner, 2026-12-10)."
           },
           "detail": {
             "type": "string"
@@ -23141,6 +23420,18 @@
             "items": {
               "$ref": "#/components/schemas/PayStatementLineDto"
             }
+          },
+          "unmarkedEvaluations": {
+            "type": "number",
+            "description": "Owner, 2026-12-10: a Nutritionist's Evaluations in the period she has not marked «Asistió» or «Faltó» yet (Bs 0, they hold the approval with pay_statement_attendance_pending). Only on Nutritionist statements; her own statements leave those lines out."
+          },
+          "classesWithoutAttendance": {
+            "type": "number",
+            "description": "Owner, round 4 (2026-12-10): a Trainer's classes in the period still waiting for their Attendance (attendance_pending, Bs 0). Classes in review are counted apart in classesInReview. Only on Trainer statements; her own statements leave those lines out."
+          },
+          "classesInReview": {
+            "type": "number",
+            "description": "Retest OBS22: a Trainer's classes in the period in review (attendance_in_review: she marked someone attended, the front desk recorded no arrival; Bs 0 until the Administrator answers). Only on Trainer statements; her own statements leave those lines out."
           }
         },
         "required": [

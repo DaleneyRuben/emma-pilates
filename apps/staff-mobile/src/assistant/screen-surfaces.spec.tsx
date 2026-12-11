@@ -97,9 +97,11 @@ describe("Assistant cards and empty states (MOB-039)", () => {
   it("offers S06's cash sale from «Sin plan activo» with the board's copy", async () => {
     const screen = await openLucia(withoutPlan());
 
+    // E-C10: the state alone, no note under «Sin plan activo».
+    expect(screen.getByText("Sin plan activo")).toBeOnTheScreen();
     expect(
-      screen.getByText("Registra un pago para activar un plan y poder reservarle clases."),
-    ).toBeOnTheScreen();
+      screen.queryByText("Registra un pago para activar un plan y poder reservarle clases."),
+    ).toBeNull();
     expect(screen.getByRole("button", { name: "Registrar pago" })).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Reservar clase" })).toBeNull();
   });
@@ -116,10 +118,11 @@ describe("Assistant cards and empty states (MOB-039)", () => {
     expect(screen.getByText("Selecciona una clienta para ver sus detalles")).toHaveStyle(
       textVariants["titulo-fila"],
     );
+    // §3.6: an empty state is its drawing and one sentence, no second line.
     expect(
-      screen.getByText(
+      screen.queryByText(
         "Busca por nombre, teléfono o correo en el panel izquierdo. Su ficha se abrirá aquí, sin perder la lista.",
       ),
-    ).toBeOnTheScreen();
+    ).toBeNull();
   });
 });

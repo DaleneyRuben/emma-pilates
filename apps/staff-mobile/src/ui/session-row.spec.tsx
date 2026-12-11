@@ -39,4 +39,43 @@ describe("Staff SessionRow", () => {
     expect(screen.getByText("Completa")).toBeOnTheScreen();
     expect(screen.queryByText("8 de 8")).toBeNull();
   });
+
+  // Redesign round 2 (owner Q13): given the seats, the row reads «N/M reservas»,
+  // notes the places left from three, and wears «Llena» when full.
+  it("reads its seats as reservations, a note when few are left, and «Llena»", async () => {
+    const few = await render(
+      <SessionRow
+        seats={{ bookedCount: 5, capacity: 8 }}
+        subtitle="Daniela Ortiz · 50 min"
+        time="18:00"
+        title="Mat Pilates"
+      />,
+    );
+    expect(few.getByText("5/8 reservas")).toBeOnTheScreen();
+    expect(few.getByTestId("class-row-note")).toHaveTextContent("quedan 3 lugares");
+    expect(few.queryByTestId("exception-pill")).toBeNull();
+
+    const many = await render(
+      <SessionRow
+        seats={{ bookedCount: 4, capacity: 8 }}
+        subtitle="Daniela Ortiz · 50 min"
+        time="08:00"
+        title="Mat Pilates"
+      />,
+    );
+    expect(many.getByText("4/8 reservas")).toBeOnTheScreen();
+    expect(many.queryByTestId("class-row-note")).toBeNull();
+
+    const full = await render(
+      <SessionRow
+        seats={{ availableSeats: 0, bookedCount: 8, capacity: 8 }}
+        subtitle="Daniela Ortiz · 50 min"
+        time="09:00"
+        title="Reformer Pilates"
+      />,
+    );
+    expect(full.getByTestId("exception-pill")).toHaveTextContent("Llena");
+    expect(full.queryByText("8/8 reservas")).toBeNull();
+    expect(full.queryByTestId("class-row-note")).toBeNull();
+  });
 });

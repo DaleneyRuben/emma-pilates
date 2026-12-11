@@ -11,7 +11,7 @@ const turno = (instant: string): string => {
 
 /**
  * Follow-up 218 §4: before a paid Evaluation moves, the Client sees the old
- * and the new turno and that the payment stays; «Volver» moves nothing.
+ * and the new turno and that she does not pay again (C13w); the X moves nothing.
  */
 export function RescheduleConfirmSheet({
   busy,
@@ -30,7 +30,6 @@ export function RescheduleConfirmSheet({
     <ConfirmationSheet
       busy={busy}
       confirmLabel="Sí, mover evaluación"
-      note="El horario anterior queda libre para otras clientas."
       onConfirm={onConfirm}
       onDismiss={onDismiss}
       testID="reschedule-evaluation-sheet"
@@ -46,7 +45,7 @@ export function RescheduleConfirmSheet({
           {/* The new turno is the sheet's key datum. */}
           <Text variant="titulo-fila">{`Ahora: ${turno(target.startsAt)}`}</Text>
           <Text variant="cuerpo">{`${target.durationMinutes} min · ${target.nutritionistName}`}</Text>
-          <Text variant="cuerpo">El pago se mantiene: no pagas de nuevo.</Text>
+          <Text variant="cuerpo">No pagas de nuevo.</Text>
         </>
       ) : null}
     </ConfirmationSheet>

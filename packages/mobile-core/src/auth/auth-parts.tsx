@@ -1,17 +1,11 @@
 import type { PropsWithChildren } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
-import { ClockIcon } from "../ui/clock-icon";
 import { Glyph } from "../ui/glyph";
 import { OutlinedButton } from "../ui/outlined-button";
 import { Text } from "../ui/text";
 import { colors, radii, rosa, spacing } from "../ui/tokens";
 import { formatCountdown } from "./countdown";
-
-/** S01/S18 suggest the studio's own domain to the team (MOB-036). */
-/** The email example, given under the field (FormB, FIX-089). */
-export const emailHint = (teamAccess: boolean) =>
-  `Ej.: ${teamAccess ? "tu@emmapilates.bo" : "tu@correo.com"}`;
 
 /**
  * A form-level failure above the fields: never says which field failed. White
@@ -72,9 +66,16 @@ export function WaitNotice({
       ]}
       testID="wait-notice"
     >
-      <ClockIcon testID="wait-notice-clock" />
+      <Glyph
+        color={colors.destructivo}
+        name="clock"
+        size={18}
+        strokeWidth={1.4}
+        style={styles.clock}
+        testID="wait-notice-clock"
+      />
       <View style={styles.noticeBody}>
-        <Text accessibilityRole="alert" variant="cuerpo">
+        <Text accessibilityRole="alert" tone="destructivo" variant="cuerpo">
           {message}
         </Text>
         {/* The time is the sentence's key datum: in weight, the rest regular. */}
@@ -169,6 +170,7 @@ export function FooterPrompt({
 }
 
 const styles = StyleSheet.create({
+  clock: { marginTop: 1 },
   footerTall: { minHeight: 44 },
   quiet: {
     alignItems: "center",

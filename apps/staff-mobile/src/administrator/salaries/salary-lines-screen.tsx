@@ -11,14 +11,14 @@ import { useNavigation } from "@react-navigation/native";
 import { StyleSheet, View } from "react-native";
 
 import { bodyScroll, RowCard } from "../../ui/card-pieces";
-import { salaryLinesRow } from "./salary-format";
+import { salaryLineDetail, salaryLinesRow, shownSalaryLines } from "./salary-format";
 import { useStaffPay } from "./use-staff-pay";
 import { usePreviousScreenLabel } from "../../ui/previous-screen-label";
 
 /**
- * Not drawn on E-D32: «Evaluaciones · 8 hechas · 1 no vino» (or the
- * Trainer's classes, the Coordinator's new Clients) opens the statement's
- * lines, each with what it pays, in the statement's order.
+ * E-D35: «Evaluaciones · 13 hechas · 1 faltó» (or the Trainer's classes, the
+ * Coordinator's new Clients) opens the statement's lines, each with what it
+ * pays, in the statement's order; a Bs 0 cancellation is not listed.
  */
 export function SalaryLinesScreen({ route }: { route: { params: { statementId: string } } }) {
   const navigation = useNavigation();
@@ -41,11 +41,11 @@ export function SalaryLinesScreen({ route }: { route: { params: { statementId: s
       ) : (
         <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
           <RowCard testID="salary-lines">
-            {row.statement.lines.map((line, index) => (
+            {shownSalaryLines(row).map((line, index) => (
               // Lines have no identity of their own; their order is the statement's.
               <View key={index} style={styles.row}>
                 <Text style={styles.detail} variant="cuerpo">
-                  {line.detail}
+                  {salaryLineDetail(line)}
                 </Text>
                 <Text variant="titulo-fila">{formatMoney(line.amountCentavos)}</Text>
               </View>

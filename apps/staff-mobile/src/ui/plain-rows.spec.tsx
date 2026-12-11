@@ -19,6 +19,18 @@ describe("PlainRow", () => {
     expect(screen.getByTestId("row")).toHaveStyle({ alignItems: "center" });
   });
 
+  // Redesign round 2 (list row §4): the detail truncates on one line.
+  it("keeps its detail to one line", async () => {
+    const screen = await render(
+      <PlainRow detail="Mat Pilates · Achumani · Daniela Ortiz · 50 min" label="Reservas" />,
+    );
+
+    expect(screen.getByText("Mat Pilates · Achumani · Daniela Ortiz · 50 min")).toHaveProp(
+      "numberOfLines",
+      1,
+    );
+  });
+
   // Board E-F06 (audit E24): an unread notice fills its icon's disc rosa
   // profundo and keeps its dot by the chevron, after the words.
   it("fills an unread notice's disc and puts its dot by the chevron", async () => {

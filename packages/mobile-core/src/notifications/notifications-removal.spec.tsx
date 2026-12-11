@@ -56,12 +56,7 @@ describe("NotificationsScreen removal", () => {
   const renderScreen = (fetcher: typeof globalThis.fetch) =>
     render(
       <MobileQueryProvider>
-        <NotificationsScreen
-          emptySupport="Aquí te avisaremos."
-          fetcher={fetcher}
-          now={now}
-          onBack={jest.fn()}
-        />
+        <NotificationsScreen fetcher={fetcher} now={now} onBack={jest.fn()} />
       </MobileQueryProvider>,
     );
 

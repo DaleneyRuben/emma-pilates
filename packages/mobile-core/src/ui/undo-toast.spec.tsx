@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react-native";
+import { act, fireEvent, render } from "@testing-library/react-native";
 
 import { textVariants } from "./type-scale";
 import { UndoToast } from "./undo-toast";
@@ -28,5 +28,66 @@ describe("UndoToast", () => {
     expect(screen.queryByTestId("glyph-check", hidden)).toBeNull();
     expect(screen.getByText("Notificación borrada")).toHaveStyle(textVariants["compacto-600"]);
     expect(screen.getByText("Deshacer")).toHaveStyle(textVariants.enlace);
+  });
+});
+
+// E-K04 «Contacto anotado · Va a renovar» + «Deshacer», E-K08 «¿Anotar el
+// contacto con Carla?» + «Anotar»: the board's aviso-breve with an action, a
+// 16/600 title, its «Cerrar aviso» X, gone by itself after 8 s.
+describe("UndoToast with an action", () => {
+  afterEach(() => jest.useRealTimers());
+
+  it("draws a pill action, the X, and leaves after 8 s", async () => {
+    jest.useFakeTimers();
+    const onAction = jest.fn();
+    const onExpire = jest.fn();
+    const screen = await render(
+      <UndoToast
+        actionLabel="Anotar"
+        actionLook="pill"
+        icon="phone"
+        onAction={onAction}
+        onExpire={onExpire}
+        title="¿Anotar el contacto con Carla?"
+        variant="action"
+      />,
+    );
+
+    expect(screen.getByText("¿Anotar el contacto con Carla?")).toHaveStyle(
+      textVariants["titulo-fila"],
+    );
+    expect(screen.getByTestId("glyph-phone", hidden)).toHaveProp("width", 20);
+    expect(screen.getByRole("button", { name: "Anotar" })).toHaveStyle({
+      backgroundColor: "#FFFBFB",
+      minHeight: 44,
+    });
+    expect(screen.getByText("Anotar")).toHaveStyle({ color: "#93615D" });
+    await fireEvent.press(screen.getByRole("button", { name: "Anotar" }));
+    expect(onAction).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      jest.advanceTimersByTime(7999);
+    });
+    expect(onExpire).not.toHaveBeenCalled();
+    await act(async () => {
+      jest.advanceTimersByTime(1);
+    });
+    expect(onExpire).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps «Deshacer» a link and closes from its X", async () => {
+    const onExpire = jest.fn();
+    const screen = await render(
+      <UndoToast
+        onAction={jest.fn()}
+        onExpire={onExpire}
+        title="Contacto anotado · Va a renovar"
+        variant="action"
+      />,
+    );
+
+    expect(screen.getByText("Deshacer")).toHaveStyle(textVariants.enlace);
+    await fireEvent.press(screen.getByRole("button", { name: "Cerrar aviso" }));
+    expect(onExpire).toHaveBeenCalledTimes(1);
   });
 });

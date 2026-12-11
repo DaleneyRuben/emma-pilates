@@ -175,6 +175,8 @@ describe("Client payment invoice row", () => {
       { checked: true },
     );
     expect(sheet.getByRole("button", { name: "Usar en este pago" })).toBeDisabled();
+    // C10z: the reason is the disabled button's label (P0A), with no full stop.
+    expect(sheet.getByText("Completa el NIT o CI")).toBeOnTheScreen();
 
     await fireEvent.changeText(sheet.getByLabelText("NIT o CI"), "1020304050");
     await fireEvent.changeText(sheet.getByLabelText("Nombre o razón social"), "Estudio Ana SRL");
@@ -222,12 +224,12 @@ describe("Client payment invoice row", () => {
     expect(stored).not.toHaveBeenCalled();
   });
 
-  it("closes the sheet with «Volver» and leaves the invoice off", async () => {
+  it("closes the sheet with its X and leaves the invoice off", async () => {
     const { screen } = await openPaymentWithReceipt();
 
     await fireEvent.press(invoiceSwitch(screen));
     const sheet = within(await screen.findByTestId("invoice-data-sheet"));
-    await fireEvent.press(sheet.getByRole("button", { name: "Volver" }));
+    await fireEvent.press(sheet.getByRole("button", { name: "Cerrar" }));
 
     await waitFor(() => expect(screen.queryByTestId("invoice-data-sheet")).toBeNull());
     expect(invoiceSwitch(screen)).toHaveProp("accessibilityState", { checked: false });
@@ -284,6 +286,7 @@ describe("Client payment invoice row", () => {
     expect(screen.getByText("Monto exacto a transferir")).toBeOnTheScreen();
     expect(screen.getByText("1 · Paga con el QR del estudio")).toBeOnTheScreen();
     expect(screen.getByText("2 · Sube tu comprobante")).toBeOnTheScreen();
-    expect(screen.getByText("El estudio revisa tu pago y te avisa por la app")).toBeOnTheScreen();
+    // Round 2 (C10b): no loose line over «Enviar comprobante».
+    expect(screen.queryByText("El estudio revisa tu pago y te avisa por la app")).toBeNull();
   });
 });

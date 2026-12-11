@@ -13,10 +13,7 @@ import {
 
 type NotificationsNavigation = {
   goBack: () => void;
-  navigate: (
-    ...route:
-      ClientNotificationRoute | ClientNotificationActionRoute | ["HomeTab", { screen: "Home" }]
-  ) => void;
+  navigate: (...route: ClientNotificationRoute | ClientNotificationActionRoute) => void;
 };
 
 export function ClientNotificationsScreen() {
@@ -36,11 +33,6 @@ export function ClientNotificationsScreen() {
           ? null
           : { label: action.label, onPress: () => navigation.navigate(...action.route) };
       }}
-      emptyAction={{
-        label: "Volver al inicio",
-        onPress: () => navigation.navigate("HomeTab", { screen: "Home" }),
-      }}
-      emptySupport="Aquí te avisaremos sobre tus clases, pagos y evaluaciones."
       fetcher={fetcher}
       backLabel={backLabel}
       onBack={() => navigation.goBack()}

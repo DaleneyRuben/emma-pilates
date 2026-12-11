@@ -32,12 +32,15 @@ import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import {
   DateTile,
+  LastDayField,
   Pill,
+  missingChoice,
   pillRow,
   problemMessage,
   saveFailureMessage,
 } from "./availability-block-form-parts";
 import { BlockChangeSheet, type Confirmation } from "./availability-block-sheets";
+import { CivilDateSheet } from "./civil-date-sheet";
 import {
   addCivilDays,
   boliviaToday,
@@ -82,6 +85,11 @@ export function AvailabilityBlockFormScreen({
   const [startsAtLocal, setStartsAtLocal] = useState<string | null>(block?.startsAtLocal ?? null);
   const [endsAtLocal, setEndsAtLocal] = useState<string | null>(block?.endsAtLocal ?? null);
   const [effectiveFrom, setEffectiveFrom] = useState(today);
+  // BG-6: the block's last day; effectiveUntil is exclusive, so it is the day before.
+  const [lastDay, setLastDay] = useState<string | null>(
+    block?.effectiveUntil == null ? null : addCivilDays(block.effectiveUntil, -1),
+  );
+  const [pickingLastDay, setPickingLastDay] = useState(false);
   const [picking, setPicking] = useState<TimeField | null>(null);
   // Each opening starts the wheel afresh; closing keeps it mounted so it slides out.
   const [openings, setOpenings] = useState(0);
@@ -96,11 +104,23 @@ export function AvailabilityBlockFormScreen({
     startsAtLocal !== null && endsAtLocal !== null ? turnosIn(startsAtLocal, endsAtLocal) : 0;
   const input: AvailabilityBlockInputDto | null =
     weekday !== null && branchId !== null && startsAtLocal !== null && endsAtLocal !== null
-      ? { branchId, weekday, startsAtLocal, endsAtLocal, effectiveFrom }
+      ? {
+          branchId,
+          weekday,
+          startsAtLocal,
+          endsAtLocal,
+          effectiveFrom,
+          // Left out when open-ended, so a 1.5.0 retry replays the same request.
+          ...(lastDay === null ? {} : { effectiveUntil: addCivilDays(lastDay, 1) }),
+        }
       : null;
   const valid =
     input !== null && minutesOf(input.endsAtLocal) - minutesOf(input.startsAtLocal) >= slotMinutes;
+  const missing = missingChoice({ branchId, endsAtLocal, startsAtLocal, weekday });
   const booked = block?.upcomingBookedCount ?? 0;
+  // A replacement without an end keeps the replaced block's end (BG-6), so an
+  // end already set cannot be taken away here.
+  const clearable = block?.effectiveUntil == null;
 
   const idempotencyFor = (body: AvailabilityBlockInputDto) => {
     const serialized = JSON.stringify(body);
@@ -175,7 +195,7 @@ export function AvailabilityBlockFormScreen({
 
   const Frame = embedded ? View : Screen;
   // Boards N07–N08: the band stays fixed, each step is a white card with its
-  // label inside, and the white footer holds «Guardar» (and «Eliminar horario»).
+  // label inside, and the white footer holds «Guardar» (and «Quitar horario»).
   return (
     <Frame style={embedded ? styles.panel : styles.screen}>
       {embedded ? (
@@ -249,13 +269,18 @@ export function AvailabilityBlockFormScreen({
                   accessibilityLabel={`Fecha ${civilDateChip(date, today)}`}
                   date={date}
                   key={date}
-                  onPress={() => setEffectiveFrom(date)}
+                  onPress={() => {
+                    setEffectiveFrom(date);
+                    // The last day can never come before the first.
+                    if (lastDay !== null && lastDay < date) setLastDay(null);
+                  }}
                   selected={effectiveFrom === date}
                   today={today}
                 />
               );
             })}
           </ScrollView>
+          <LastDayField onPress={() => setPickingLastDay(true)} value={lastDay} />
           {turnos > 0 ? (
             <View style={styles.turnos}>
               <Glyph color={colors.text} name="clock" size={22} strokeWidth={1.6} />
@@ -268,15 +293,6 @@ export function AvailabilityBlockFormScreen({
                 ].join(" · ")}
               </Text>
             </View>
-          ) : (
-            <Text variant="cuerpo">
-              El sistema generará turnos de evaluación individuales dentro de este horario.
-            </Text>
-          )}
-          {booked > 0 && editing ? (
-            <Text variant="secundario">
-              {`${countLabel(booked, "evaluación reservada se mantiene", "evaluaciones reservadas se mantienen")}.`}
-            </Text>
           ) : null}
         </View>
         {message !== null ? (
@@ -284,12 +300,18 @@ export function AvailabilityBlockFormScreen({
             <NoticeRow bordered message={message} />
           </View>
         ) : null}
-        {/* Redesign (rule 27): the actions end the form; decision 10 for «Eliminar horario». */}
+        {/* Redesign (rule 27): the actions end the form; E-N08 «Quitar horario» in outline Destructivo. */}
         <View style={bodyScroll.end}>
-          <PrimaryButton busy={submitting} disabled={!valid} label="Guardar" onPress={save} />
+          <PrimaryButton
+            busy={submitting}
+            disabled={!valid}
+            disabledReason={missing}
+            label="Guardar"
+            onPress={save}
+          />
           {editing ? (
             <OutlinedButton
-              label="Eliminar horario"
+              label="Quitar horario"
               onPress={() => setConfirming("end")}
               tone="error"
             />
@@ -312,6 +334,24 @@ export function AvailabilityBlockFormScreen({
         picking={picking}
         start={startsAtLocal}
         value={picking === "start" ? startsAtLocal : endsAtLocal}
+      />
+      <CivilDateSheet
+        clearLabel={clearable ? "Sin fecha de fin" : undefined}
+        first={effectiveFrom}
+        last={addCivilDays(effectiveFrom, 365)}
+        onClear={() => {
+          setLastDay(null);
+          setPickingLastDay(false);
+        }}
+        onClose={() => setPickingLastDay(false)}
+        onPick={(day) => {
+          setLastDay(day);
+          setPickingLastDay(false);
+        }}
+        title="Hasta"
+        today={today}
+        value={lastDay}
+        visible={pickingLastDay}
       />
       <BlockChangeSheet
         booked={booked}

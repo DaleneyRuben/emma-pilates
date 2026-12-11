@@ -74,7 +74,9 @@ describe("Mi plan with a Freeze", () => {
       },
     });
 
-    expect(screen.getByText("En revisión · te avisamos cuando respondan")).toBeOnTheScreen();
+    // Round 2 C12c: the tag alone, without its «· …» tail.
+    expect(screen.getByText("En revisión")).toBeOnTheScreen();
+    expect(screen.queryByText(/^En revisión ·/)).toBeNull();
     expect(screen.getByText(freezeRange(start, end))).toBeOnTheScreen();
     const card = screen.getByTestId("freeze-card");
     expect(
@@ -88,6 +90,7 @@ describe("Mi plan with a Freeze", () => {
     expect(screen.getByText("Tu plan vencería el")).toBeOnTheScreen();
     expect(screen.getByText(dayMonth(addCivilDays(termEndsOn, 7)))).toBeOnTheScreen();
     expect(screen.queryByText("Tu solicitud de congelamiento está en revisión.")).toBeNull();
+    expect(screen.queryByText("Te avisamos cuando la administración responda.")).toBeNull();
     expect(screen.queryByRole("button", { name: /^Congelar plan/ })).toBeNull();
 
     // Owner 2026-11-08 («LO APRUEBO»): a discreet link, a sheet like
@@ -97,12 +100,10 @@ describe("Mi plan with a Freeze", () => {
       expect(screen.getByText("¿Retirar tu solicitud?")).toBeOnTheScreen();
     });
     expect(
-      screen.getByText(
-        `Tu plan sigue igual y vence el ${dayMonth(termEndsOn)}. Puedes pedir otro congelamiento después.`,
-      ),
+      screen.getByText(`Vence el ${dayMonth(termEndsOn)}. Podrás pedir otro después.`),
     ).toBeOnTheScreen();
-    // The sheet adds its own «Volver» beside the top bar's «Volver a Inicio».
-    expect(screen.getAllByRole("button", { name: /^Volver/ })).toHaveLength(2);
+    // The sheet closes from its X; only the top bar says «Volver a Inicio».
+    expect(screen.getAllByRole("button", { name: /^Volver/ })).toHaveLength(1);
     const confirm = screen.getAllByRole("button", { name: "Retirar solicitud" });
     // Audit CF-06 (C12c2, decision 10): the confirming action is the Destructivo outline.
     expect(confirm[confirm.length - 1]).toHaveStyle({
@@ -133,12 +134,13 @@ describe("Mi plan with a Freeze", () => {
         ),
     });
 
-    expect(screen.getByText("Aprobado · esos días no puedes reservar")).toBeOnTheScreen();
+    expect(screen.getByText("Aprobado")).toBeOnTheScreen();
     expect(
       screen.getByText(`Congelado ${freezeRange(start, end).toLowerCase()}`),
     ).toBeOnTheScreen();
     await openFreezeRow(screen);
     expect(screen.getByText("Ahora vence el")).toBeOnTheScreen();
+    expect(screen.getByText("Tus reservas de esos días volvieron a tu plan.")).toBeOnTheScreen();
     expect(screen.queryByText(/está congelado hasta/)).toBeNull();
   });
 
@@ -155,12 +157,13 @@ describe("Mi plan with a Freeze", () => {
         ),
     });
 
-    expect(
-      screen.getByText(`Congelado · vuelves a reservar el ${dayMonth(addCivilDays(end, 1))}`),
-    ).toBeOnTheScreen();
+    // Round 2 C12e: the title alone, no tag and no note.
+    expect(screen.queryByText(/^Congelado ·/)).toBeNull();
     expect(screen.getByText(`Congelado hasta el ${dayMonth(end)}`)).toBeOnTheScreen();
     await openFreezeRow(screen);
+    expect(screen.getByText("Vuelves a reservar")).toBeOnTheScreen();
     expect(screen.getByText(dayMonth(addCivilDays(end, 1)))).toBeOnTheScreen();
+    expect(screen.queryByText(/^Tus clases y tus días/)).toBeNull();
   });
 
   it("shows a refused request and offers another", async () => {
@@ -179,7 +182,8 @@ describe("Mi plan with a Freeze", () => {
         ),
     });
 
-    expect(screen.getByText("No aprobado · puedes pedir otro")).toBeOnTheScreen();
+    expect(screen.getByText("No aprobado")).toBeOnTheScreen();
+    expect(screen.queryByText(/no aprobó este congelamiento/)).toBeNull();
     expect(screen.getByRole("button", { name: /^Pedir otro congelamiento/ })).toBeOnTheScreen();
   });
 
@@ -189,11 +193,9 @@ describe("Mi plan with a Freeze", () => {
         jsonResponse(view({ queuedPlanStartsOn: addCivilDays(termEndsOn, 1) })),
     });
 
-    expect(
-      screen.getByText(
-        `Tu plan siguiente empieza el ${dayMonth(addCivilDays(termEndsOn, 1))}, al día siguiente de que vence este: ya no se puede congelar.`,
-      ),
-    ).toBeOnTheScreen();
+    // Round 2 C12h: the row's subtitle is short; the notice says the date.
+    expect(screen.getByText("Ya no se puede congelar")).toBeOnTheScreen();
+    expect(screen.queryByText(/al día siguiente de que vence este/)).toBeNull();
     expect(screen.queryByRole("button", { name: /^Congelar plan/ })).toBeNull();
   });
 
@@ -250,11 +252,9 @@ describe("Mi plan with a Freeze", () => {
     await fireEvent.press(confirm[confirm.length - 1]);
 
     await waitFor(() => {
-      expect(screen.getByText("Aprobado · esos días no puedes reservar")).toBeOnTheScreen();
+      expect(screen.getByText("Aprobado")).toBeOnTheScreen();
     });
-    expect(
-      screen.getByText("La administración ya decidió tu solicitud. Mira cómo quedó."),
-    ).toBeOnTheScreen();
+    expect(screen.getByText("La administración ya decidió tu solicitud.")).toBeOnTheScreen();
   });
 
   // E14 (redesign-coverage, CP-C-45): withdrawn on another phone, the card

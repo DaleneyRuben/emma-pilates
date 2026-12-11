@@ -62,7 +62,7 @@ describe("Client Session detail keeping her own Booking current", () => {
       color: "#A04640",
       fontSize: 13,
     });
-    expect(screen.getByText("Ya reservaste esta clase")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Cancelar reserva" })).toBeOnTheScreen();
   });
 
   // Review: two taps in the same frame both saw «busy» still false and sent

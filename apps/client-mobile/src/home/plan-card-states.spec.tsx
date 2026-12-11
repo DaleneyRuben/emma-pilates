@@ -145,7 +145,7 @@ describe("Inicio and Mi plan plan cards", () => {
         }),
     });
 
-    expect(screen.getByText("No te quedan clases en tu plan.")).toBeOnTheScreen();
+    expect(screen.getByText("Sin clases en tu plan")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeDisabled();
   });
 
@@ -161,7 +161,7 @@ describe("Inicio and Mi plan plan cards", () => {
         }),
     });
 
-    expect(screen.getByText("Usarás 1 de tus 12 clases.")).toBeOnTheScreen();
+    expect(screen.queryByText("Sin clases en tu plan")).toBeNull();
     expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeEnabled();
   });
 });

@@ -81,15 +81,12 @@ function createFetcher(pages: unknown[]) {
 async function renderScreen(
   fetcher: typeof globalThis.fetch,
   onOpen = jest.fn(),
-  emptyAction?: { label: string; onPress: () => void },
   actionFor?: NotificationsScreenProps["actionFor"],
 ) {
   const screen = await render(
     <MobileQueryProvider>
       <NotificationsScreen
         actionFor={actionFor}
-        emptyAction={emptyAction}
-        emptySupport="Aquí te avisaremos sobre tus clases, pagos y evaluaciones."
         fetcher={fetcher}
         now={now}
         onBack={jest.fn()}
@@ -204,7 +201,7 @@ describe("NotificationsScreen", () => {
     const fetcher = createFetcher([{ items, hasMore: false, nextCursor: null }]);
     const onPress = jest.fn();
     const onOpen = jest.fn();
-    const screen = await renderScreen(fetcher, onOpen, undefined, (item) =>
+    const screen = await renderScreen(fetcher, onOpen, (item) =>
       item.id === "n1" ? { label: "Reservar otra clase", onPress } : null,
     );
 
@@ -249,16 +246,14 @@ describe("NotificationsScreen", () => {
     expect(screen.queryByText(/^Nuevas/)).not.toBeOnTheScreen();
   });
 
-  it("offers the app's own action from the empty state (C19b)", async () => {
-    const onPress = jest.fn();
+  // Round 2 (C19b, C19g, 19Tb): the empty inbox has no button; the header goes back.
+  it("offers no button in the empty state", async () => {
     const screen = await renderScreen(
       createFetcher([{ items: [], hasMore: false, nextCursor: null }]),
-      jest.fn(),
-      { label: "Volver al inicio", onPress },
     );
 
-    await fireEvent.press(await screen.findByRole("button", { name: "Volver al inicio" }));
-    expect(onPress).toHaveBeenCalled();
+    expect(await screen.findByText("No tienes notificaciones.")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Volver al inicio" })).toBeNull();
   });
 
   it("shows the empty state without the mark-all action", async () => {
@@ -279,9 +274,10 @@ describe("NotificationsScreen", () => {
     expect(
       screen.queryByTestId("empty-state-icon-bell", { includeHiddenElements: true }),
     ).toBeNull();
+    // C19b (§3.6): the drawing and one sentence, no second line.
     expect(
-      screen.getByText("Aquí te avisaremos sobre tus clases, pagos y evaluaciones."),
-    ).toHaveStyle({ color: "#93615D", fontSize: 15 });
+      screen.queryByText("Aquí te avisaremos sobre tus clases, pagos y evaluaciones."),
+    ).toBeNull();
     expect(screen.queryByRole("button", { name: "Marcar leídas" })).not.toBeOnTheScreen();
   });
 
@@ -293,7 +289,6 @@ describe("NotificationsScreen", () => {
           value={{ permissionStatus: "denied", offerPermission: jest.fn(), openSettings }}
         >
           <NotificationsScreen
-            emptySupport="Aquí te avisaremos sobre tus clases, pagos y evaluaciones."
             fetcher={createFetcher([{ items, hasMore: false, nextCursor: null }])}
             now={now}
             onBack={jest.fn()}
@@ -302,8 +297,9 @@ describe("NotificationsScreen", () => {
       </MobileQueryProvider>,
     );
 
+    // Round 2 (C19b, C19h): one short sentence.
     await waitFor(() => {
-      expect(screen.getByText(/Las notificaciones están desactivadas/)).toBeOnTheScreen();
+      expect(screen.getByText("Las notificaciones están desactivadas.")).toBeOnTheScreen();
     });
     // C19b: the kit aviso (white strip, bell, compacto) with its 44 pt link inside.
     const notice = screen.getByTestId("notifications-denied-notice");
@@ -347,12 +343,7 @@ describe("NotificationsScreen on a tablet", () => {
     const fetcher = createFetcher([{ items, hasMore: false, nextCursor: null }]);
     const screen = await render(
       <MobileQueryProvider>
-        <NotificationsScreen
-          emptySupport="Aquí te avisaremos."
-          fetcher={fetcher}
-          now={now}
-          onBack={jest.fn()}
-        />
+        <NotificationsScreen fetcher={fetcher} now={now} onBack={jest.fn()} />
       </MobileQueryProvider>,
       { wrapper },
     );

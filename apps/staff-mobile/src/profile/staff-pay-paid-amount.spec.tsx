@@ -32,13 +32,13 @@ describe("Mis pagos when the amount paid differs from the total", () => {
   });
 
   it("keeps the statement's total and says what she was paid", async () => {
-    const screen = await openStatement("Liquidación de octubre 2026", {
+    const screen = await openStatement("Pago de octubre", {
       statements: () => jsonResponse([approvedOctober]),
       payments: paidLess,
     });
 
     const total = within(screen.getByTestId("pay-statement-total"));
     expect(total.getByText("Bs 322")).toBeOnTheScreen();
-    expect(total.getByText("Aprobada · pagada el dom 1 nov · te pagamos Bs 300")).toBeOnTheScreen();
+    expect(total.getByText("Revisado · te pagamos Bs 300")).toBeOnTheScreen();
   });
 });

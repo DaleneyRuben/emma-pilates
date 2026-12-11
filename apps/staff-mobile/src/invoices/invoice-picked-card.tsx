@@ -1,6 +1,18 @@
-import { colors, Glyph, radii, spacing, surfaces, Text } from "@pilates/mobile-core";
+import { getGetStaffInvoiceUploadPageUrl } from "@pilates/api-contracts";
+import {
+  colors,
+  Glyph,
+  PdfInvoice,
+  radii,
+  spacing,
+  StatePill,
+  surfaces,
+  Text,
+} from "@pilates/mobile-core";
+import { useState, type ReactNode } from "react";
 import { Image, Pressable, StyleSheet, View } from "react-native";
 
+import { useStaffFetcher } from "../staff-fetcher";
 import type { PickedImage } from "../uploads/image-upload";
 import type { PickedUpload } from "./use-picked-pdf-upload";
 
@@ -22,16 +34,17 @@ const pages = (count: number) => (count === 1 ? "1 página" : `${count} páginas
 
 /**
  * E-D27 / E-D28 (walkthrough n.º 24): the file she chose, before it is sent,
- * like the Client's receipt (C10b): a PDF by its name with its pages and size,
- * a photo by its thumbnail, which opens it big; «Cambiar» and the × beside.
- * A PDF uploads at once with its progress (C10u) and, once up, opens its
- * pages (E-D29).
+ * like the Client's receipt (C10b): a photo by its thumbnail, which opens it
+ * big; «Cambiar» and the × beside. A PDF uploads at once with its progress
+ * (C10u); once up, its first page shows like a photo and opens the shared
+ * dark viewer of every page (E-D29, decision 5.12), `pdfFooter` under it.
  */
 export function PickedInvoiceCard({
   busy = false,
   onChange,
   onOpen,
   onRemove,
+  pdfFooter,
   picked,
   upload = { status: "idle" },
 }: {
@@ -40,6 +53,8 @@ export function PickedInvoiceCard({
   onChange: () => void;
   onOpen: () => void;
   onRemove: () => void;
+  /** E-D29's «Cambiar archivo» under the PDF's pages. */
+  pdfFooter?: ReactNode;
   picked: PickedImage;
   upload?: PickedUpload;
 }) {
@@ -47,7 +62,7 @@ export function PickedInvoiceCard({
   return (
     <View style={styles.card} testID="invoice-picked">
       {pdf ? (
-        <PickedPdf onOpen={onOpen} picked={picked} upload={upload} />
+        <PickedPdf footer={pdfFooter} picked={picked} upload={upload} />
       ) : (
         <View style={styles.file}>
           <Pressable
@@ -59,7 +74,7 @@ export function PickedInvoiceCard({
           </Pressable>
           <View style={styles.text}>
             <Text variant="titulo-fila">Factura lista</Text>
-            <Text variant="secundario">Foto · toca la miniatura para verla</Text>
+            <Text variant="secundario">Foto</Text>
           </View>
         </View>
       )}
@@ -89,14 +104,18 @@ export function PickedInvoiceCard({
 }
 
 function PickedPdf({
-  onOpen,
+  footer,
   picked,
   upload,
 }: {
-  onOpen: () => void;
+  footer?: ReactNode;
   picked: PickedImage;
   upload: PickedUpload;
 }) {
+  const fetcher = useStaffFetcher();
+  // E-D27: the thumbnail and its «Ver · N páginas» tag open the same viewer.
+  const [viewing, setViewing] = useState(false);
+  const fileName = picked.fileName ?? "factura.pdf";
   const icon = (
     <View style={styles.icon}>
       <Glyph color={colors.text} name="document" size={22} strokeWidth={1.6} />
@@ -127,37 +146,62 @@ function PickedPdf({
       </View>
     );
   }
-  const body = (
-    <>
+  const name = (
+    <Text numberOfLines={1} variant="titulo-fila">
+      {fileName}
+    </Text>
+  );
+  // E-D27 (5.12 final): once up, the API draws its pages (ADR-0110); only her
+  // own unattached upload is served.
+  if (upload.status === "ready") {
+    return (
+      <View style={styles.file}>
+        <PdfInvoice
+          cacheKey={["staff-invoice-upload-pages", upload.assetId]}
+          compact
+          // E-D29a: pages the API cannot draw still open, saying so.
+          failedNote="No pudimos mostrar las páginas. Puedes subirla igual."
+          fetcher={fetcher}
+          fileName={fileName}
+          footer={footer}
+          onOpenChange={setViewing}
+          open={viewing}
+          pageUrl={(page) => getGetStaffInvoiceUploadPageUrl(upload.assetId, page)}
+          title={fileName}
+        />
+        <View style={styles.readyText}>
+          <Pressable
+            accessibilityRole="button"
+            hitSlop={spacing.sm}
+            onPress={() => setViewing(true)}
+            style={({ pressed }) => [styles.tag, pressed && styles.pressed]}
+          >
+            <StatePill tone="solid">{`Ver · ${pages(pdfPageCount(picked.bytes))}`}</StatePill>
+          </Pressable>
+          {name}
+          <Text variant="secundario">{`PDF · ${kilobytes(picked.bytes.byteLength)}`}</Text>
+        </View>
+      </View>
+    );
+  }
+  // E-D27b: when it did not go up, the red aviso below says so.
+  return (
+    <View style={styles.file}>
       {icon}
       <View style={styles.text}>
-        <Text numberOfLines={1} variant="titulo-fila">
-          {picked.fileName ?? "factura.pdf"}
-        </Text>
-        <Text variant="secundario">
-          {upload.status === "failed"
-            ? "No se pudo subir"
-            : `PDF · ${pages(pdfPageCount(picked.bytes))} · ${kilobytes(picked.bytes.byteLength)}`}
-        </Text>
+        {name}
+        {upload.status === "failed" ? null : (
+          <Text variant="secundario">
+            {`PDF · ${pages(pdfPageCount(picked.bytes))} · ${kilobytes(picked.bytes.byteLength)}`}
+          </Text>
+        )}
       </View>
-    </>
-  );
-  // E-D29 opens once the file is up: the API draws its pages.
-  return upload.status === "ready" ? (
-    <Pressable
-      accessibilityLabel="Ver factura en grande"
-      accessibilityRole="button"
-      onPress={onOpen}
-      style={({ pressed }) => [styles.file, pressed && styles.pressed]}
-    >
-      {body}
-    </Pressable>
-  ) : (
-    <View style={styles.file}>{body}</View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  tag: { alignSelf: "flex-start" },
   card: {
     ...surfaces.card,
     alignItems: "center",
@@ -196,6 +240,8 @@ const styles = StyleSheet.create({
     width: 36,
   },
   progress: { alignItems: "center", flexDirection: "row", gap: spacing.sm },
+  // E-D27: the tag, the name and the size stacked 6 pt apart.
+  readyText: { alignItems: "flex-start", flex: 1, gap: spacing.smd },
   text: { flex: 1, gap: 2 },
   thumbnail: { borderRadius: radii.control, height: 50, width: 40 },
   // C10u's track: 6 pt, 50 with its hairline, filled in 600.

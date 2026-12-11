@@ -16,14 +16,17 @@ import {
   spacing,
   Text,
   OutlinedButton,
+  BrandToast,
   usePullToRefresh,
   useRefetchOnFocus,
+  useTransientNotice,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { ClientContactPanel } from "../coordinator/client-contact-panel";
+import { ClientContactActions, ClientContactsCard } from "../coordinator/client-contact-blocks";
+import { useContactLogging } from "../coordinator/contact-logging";
 import { useStaffFetcher } from "../staff-fetcher";
 import { bodyScroll } from "../ui/card-pieces";
 import { useStaffRole } from "../staff-role";
@@ -36,6 +39,7 @@ import { ClientPlanCard } from "./client-plan-card";
 import { StateCard } from "./state-card";
 import { PendingInvitationCard } from "./pending-invitation-card";
 import { describeContact } from "./assistant-format";
+import { ClientSalesCard } from "./client-sales-card";
 
 /** Whose behalf the Assistant acts on, carried from her file to each step. */
 export type ClientContext = {
@@ -64,9 +68,14 @@ export function ClientOverviewScreen({
   const { clientId, reopened = false } = route.params;
   const navigation = useNavigation<OverviewNavigation>();
   const fetcher = useStaffFetcher();
-  // ADR-0102: the Coordinator books but never sells. She follows up the
-  // invitations of the Clients she registers (FIX-040).
-  const sells = useStaffRole() !== "coordinator";
+  // Redesign round 2 (decision 1.5): the Coordinator sells too, from rows under
+  // her contact block (E-C14); she follows up the invitations of the Clients
+  // she registers (FIX-040).
+  const coordinator = useStaffRole() === "coordinator";
+  // ST-CONTACTS: the contact sheet and its notices sit over the tab bar.
+  const logging = useContactLogging();
+  const [reported, setReported] = useState<string | undefined>(undefined);
+  const reportedToast = useTransientNotice(reported, 4000, () => setReported(undefined));
   const overview = useGetAssistantClientOverview(clientId, {
     fetcher,
     query: { refetchOnMount: "always" },
@@ -121,13 +130,17 @@ export function ClientOverviewScreen({
   // The API's subscription_not_expired rule: a queued Plan blocks a new one
   // (BKM-006), so the cash action is only offered when she can buy (UX-003).
   const futurePlan = data.subscription.nextSubscription ?? null;
-  const canBuy = sells && futurePlan === null;
+  const canBuy = futurePlan === null;
   const pending = client.accountStatus === "pending";
   const cash = {
     label: "Registrar pago",
     onPress: () => navigation.navigate("SelectPlan", context),
     testID: "client-overview-cash-payment",
   };
+  const contactTarget = { clientId: client.id, name: client.name, phone: client.phone ?? null };
+  // E-C10b: with no plan the Coordinator's solid action is «Registrar pago».
+  const noPlanSale =
+    coordinator && subscription === null && data.pendingPayment === undefined && canBuy;
   const book = {
     label: "Reservar clase",
     onPress: () => navigation.navigate("BrowseSessions", context),
@@ -187,73 +200,75 @@ export function ClientOverviewScreen({
           />
         ) : null}
         {subscription === null && data.pendingPayment !== undefined ? (
-          // Test session (item 3): a QR payment in review, as the Client sees
-          // it; no cash action, the API would refuse a second payment.
+          // E-C10a: a QR payment waiting for administration; no cash action,
+          // the API would refuse a second payment.
           <StateCard
             display
             icon="document"
-            note={`${data.pendingPayment.planName} · Administración lo revisa y activa el plan de ${client.name.split(" ")[0]}.`}
+            note={`${data.pendingPayment.planName} · lo confirma administración`}
             testID="client-payment-in-review"
-            title="Pago en revisión"
+            title="Pago por confirmar"
           />
         ) : subscription === null ? (
+          // E-C10 draws the state alone; a pending Account (E-C12) and the
+          // Coordinator's file (E-C10b) keep their sentence.
           <StateCard
-            action={canBuy ? cash : undefined}
+            action={canBuy && !coordinator ? cash : undefined}
             display
             icon="money"
             testID="client-no-plan"
             note={
-              !sells
-                ? "La clienta necesita un plan activo para reservar."
-                : pending
-                  ? "Puede comprar su plan ahora, aunque todavía no haya activado su cuenta."
-                  : "Registra un pago para activar un plan y poder reservarle clases."
+              pending
+                ? "Puede comprar su plan ahora, aunque todavía no haya activado su cuenta."
+                : coordinator
+                  ? "Registra un pago para activar un plan y poder reservarle clases."
+                  : undefined
             }
             title="Sin plan activo"
           />
         ) : (
           <>
-            <ClientPlanCard
-              active={active}
-              nextPlan={futurePlan}
-              sells={sells}
-              subscription={subscription}
-            />
+            <ClientPlanCard active={active} nextPlan={futurePlan} subscription={subscription} />
             <ClientFreezeRow freeze={data.subscription.freeze} />
           </>
         )}
-        {/* Staff pick E4 A: the actions on top according to the role. */}
-        {sells ? (
-          subscription !== null && (canBook || canBuy) ? (
-            <View style={styles.pair} testID="client-overview-actions">
-              {canBook ? (
-                <View style={styles.wide}>
-                  <PrimaryButton {...book} />
-                </View>
-              ) : null}
-              {canBuy && canBook ? (
-                <View style={styles.wide}>
-                  <OutlinedButton {...cash} />
-                </View>
-              ) : null}
-              {canBuy && !canBook ? (
-                <View style={styles.wide}>
-                  <PrimaryButton {...cash} />
-                </View>
-              ) : null}
-            </View>
-          ) : null
-        ) : (
+        {coordinator ? (
           <>
-            <ClientContactPanel
-              clientId={client.id}
-              contact={data.contact}
-              phone={client.phone ?? null}
+            {/* E-C14 / C10b: WhatsApp and the phone, outline when «Registrar pago» is the solid one. */}
+            <ClientContactActions
+              logging={logging}
+              look={noPlanSale ? "outline" : "solid"}
+              target={contactTarget}
             />
-            {canBook ? <OutlinedButton {...book} /> : null}
+            {noPlanSale ? <PrimaryButton {...cash} /> : null}
+            <ClientContactsCard logging={logging} target={contactTarget} />
           </>
-        )}
+        ) : subscription !== null && (canBook || canBuy) ? (
+          // Staff pick E4 A: «Reservar clase» solid, «Registrar pago» beside it.
+          <View style={styles.pair} testID="client-overview-actions">
+            {canBook ? (
+              <View style={styles.wide}>
+                <PrimaryButton {...book} />
+              </View>
+            ) : null}
+            {canBuy ? (
+              <View style={styles.wide}>
+                {canBook ? <OutlinedButton {...cash} /> : <PrimaryButton {...cash} />}
+              </View>
+            ) : null}
+          </View>
+        ) : null}
+        <ClientSalesCard
+          clientId={client.id}
+          onReported={() => setReported("Avisamos a administración")}
+        />
         <PlainRowGroup testID="client-overview-rows">
+          {coordinator && subscription !== null && canBook ? (
+            <PlainRow icon="calendar" {...book} />
+          ) : null}
+          {coordinator && subscription !== null && canBuy ? (
+            <PlainRow icon="money" {...cash} />
+          ) : null}
           {/* Redesign E-C08: each row's icon on a disc, the next booking under its title. */}
           <PlainRow
             accessibilityLabel={
@@ -277,6 +292,8 @@ export function ClientOverviewScreen({
           />
         </PlainRowGroup>
       </FootScrollView>
+      {reportedToast === null ? null : <BrandToast brief title={reportedToast} />}
+      {logging.overlay}
     </Screen>
   );
 }

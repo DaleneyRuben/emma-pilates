@@ -5,10 +5,9 @@ import {
   useGetSession,
   staffRoleLabel,
   formatListDate,
+  formatTitleDate,
 } from "@pilates/api-contracts";
 import {
-  boliviaCivilDate,
-  formatSessionMinutes,
   formatTimeRange,
   IconRow,
   IconRowGroup,
@@ -31,8 +30,8 @@ import { bodyScroll } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { FaceRow } from "../ui/face-row";
-import { dayHeading } from "../ui/session-time";
 import { CenteredCard } from "./assistant-layout";
+import { bookingRefusal } from "./booking-refusals";
 import { CapacitySummary } from "./capacity-summary";
 import { AssistantApiError, createAssistantApi } from "./assistant-api";
 import { canBookFor, classesLeftLabel } from "./bookable-classes";
@@ -52,15 +51,6 @@ export type ConfirmedBooking = {
 type DetailNavigation = {
   goBack: () => void;
   navigate: (screen: "SelectPlan", params: ClientContext) => void;
-};
-
-const bookingProblems: Record<string, string> = {
-  booking_overlap: "La clienta ya tiene una reserva a esa hora.",
-  active_booking_exists: "La clienta ya tiene una reserva en esta clase.",
-  active_waitlist_entry_exists: "La clienta ya está en la lista de espera.",
-  no_eligible_subscription: "La clienta no tiene clases disponibles en su plan.",
-  booking_access_denied: "Solo puedes reservar en tus sucursales.",
-  booking_window_exceeded: "Esa clase todavía no abre para reservar.",
 };
 
 const fallback = "No pudimos completar la reserva. Inténtalo de nuevo.";
@@ -88,6 +78,8 @@ export function AssistantSessionDetailScreen({
   const [waitlisted, setWaitlisted] = useState(false);
 
   const firstName = clientName.trim().split(/\s+/)[0] ?? clientName;
+  const alreadyBooked = bookingRefusal("active_booking_exists");
+  const alreadyWaiting = bookingRefusal("active_waitlist_entry_exists");
   const left =
     overview.data?.status === 200
       ? classesLeftLabel(overview.data.data.subscription.subscription)
@@ -152,7 +144,7 @@ export function AssistantSessionDetailScreen({
       }
     }
     const code = error instanceof AssistantApiError ? error.code : null;
-    return (code !== null ? bookingProblems[code] : undefined) ?? fallback;
+    return bookingRefusal(code) ?? fallback;
   };
 
   const book = async () => {
@@ -215,7 +207,8 @@ export function AssistantSessionDetailScreen({
             full={full}
             title={detail.classType.name}
             waitlistCount={detail.waitlistCount}
-            when={`${dayHeading(boliviaCivilDate(new Date(detail.startsAt)))} · ${formatTimeRange(detail.startsAt, detail.endsAt).split(" – ")[0]}`}
+            // Redesign E-R03: the date alone; the time is in its own row.
+            when={formatTitleDate(detail.startsAt)}
           />
           <IconRowGroup>
             <FaceRow
@@ -232,62 +225,44 @@ export function AssistantSessionDetailScreen({
               value={staffRoleLabel("trainer", detail.trainerGender)}
             />
             <IconRow icon="pin" label={`Sucursal ${detail.branch.name}`} />
-            <IconRow
-              icon="clock"
-              label={formatTimeRange(detail.startsAt, detail.endsAt)}
-              value={formatSessionMinutes(detail.startsAt, detail.endsAt)}
-            />
+            <IconRow icon="clock" label={formatTimeRange(detail.startsAt, detail.endsAt)} />
           </IconRowGroup>
           {/* Redesign (rule 27): the actions end the content, no footer panel. */}
           <View style={bodyScroll.end} testID="session-detail-actions">
             {message !== null ? (
               <View accessibilityLabel={message} accessibilityRole="alert">
-                <NoticeRow bordered message={message} />
+                <NoticeRow bordered danger message={message} />
               </View>
             ) : null}
+            {/* Redesign E-R03–R05: the state or the button alone, no loose lines. */}
             {booked ? (
               <Text style={styles.note} variant="secundario">
-                La clienta ya tiene esta clase reservada.
+                {alreadyBooked}
               </Text>
             ) : full ? (
               waitlisted ? (
                 <Text style={styles.note} variant="secundario">
-                  La clienta ya está en la lista de espera.
+                  {alreadyWaiting}
                 </Text>
               ) : (
-                <>
-                  <Text style={styles.note} variant="secundario">
-                    {`Si se libera un lugar, le avisamos a ${firstName}.`}
-                  </Text>
-                  <PrimaryButton
-                    busy={submitting}
-                    label="Anotarla en la lista de espera"
-                    onPress={() => void joinWaitlist()}
-                    testID="session-join-waitlist"
-                  />
-                </>
-              )
-            ) : hasAllowance ? (
-              <>
-                {/* Audit E4 (E37): after a rejection only its notice speaks. */}
-                {message === null ? (
-                  <Text style={styles.note} variant="secundario">
-                    Se descuenta 1 clase de su plan. Le avisamos por notificación.
-                  </Text>
-                ) : null}
                 <PrimaryButton
                   busy={submitting}
-                  label={`Reservar para ${firstName}`}
-                  onPress={() => void book()}
-                  testID="session-book"
+                  label="Anotarla en la lista de espera"
+                  onPress={() => void joinWaitlist()}
+                  testID="session-join-waitlist"
                 />
-              </>
+              )
+            ) : hasAllowance ? (
+              <PrimaryButton
+                busy={submitting}
+                label={`Reservar para ${firstName}`}
+                onPress={() => void book()}
+                testID="session-book"
+              />
             ) : (
               <>
+                {/* E-R05: the banner's «0 clases disponibles» says why. */}
                 <PrimaryButton disabled label={`Reservar para ${firstName}`} />
-                <Text style={styles.note} variant="secundario">
-                  La clienta no tiene clases disponibles en su plan.
-                </Text>
                 <TextButton
                   label="Registrar pago"
                   onPress={() =>

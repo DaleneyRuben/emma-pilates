@@ -204,14 +204,14 @@
    "y": 2828,
    "w": 390,
    "h": 844,
-   "title": "N02 · Mi agenda · ¿cancelar esta evaluación?"
+   "title": "N02 · RETIRADO · ¿cancelar esta evaluación? (ya no cancela)"
   },
   "E-N03.dc.html": {
    "x": 940,
    "y": 2828,
    "w": 390,
    "h": 844,
-   "title": "N03 · Mi agenda · evaluación cancelada"
+   "title": "N03 · RETIRADO · evaluación cancelada (ya no cancela)"
   },
   "E-N04.dc.html": {
    "x": 1410,
@@ -421,7 +421,7 @@
    "y": 5356,
    "w": 390,
    "h": 844,
-   "title": "C14 · Ficha · coordinadora (contacto en lugar de venta)"
+   "title": "C14 · Ficha · coordinadora: contactos con resultado y nota, «Registrar pago»"
   },
   "E-R01.dc.html": {
    "x": 0,
@@ -561,14 +561,14 @@
    "y": 9148,
    "w": 390,
    "h": 844,
-   "title": "K01 · Para contactar · lista"
+   "title": "K01 · Para contactar · «Ver todas» desde Inicio, con los motivos nuevos y «Llamar»"
   },
   "E-K02.dc.html": {
    "x": 470,
    "y": 9148,
    "w": 390,
    "h": 844,
-   "title": "K02 · Para contactar · hoja de la clienta"
+   "title": "K02 · Para contactar · hoja de la clienta, «Llamar» y «Anotar contacto»"
   },
   "E-K03.dc.html": {
    "x": 940,
@@ -582,7 +582,7 @@
    "y": 9148,
    "w": 390,
    "h": 844,
-   "title": "K04 · Para contactar · contactada"
+   "title": "K04 · Para contactar · «Contacto anotado · Va a renovar» con «Deshacer»"
   },
   "E-K05.dc.html": {
    "x": 1880,
@@ -603,14 +603,14 @@
    "y": 9148,
    "w": 390,
    "h": 844,
-   "title": "H02 · Horario · administradora (solo lectura), al final"
+   "title": "H02 · Horario · administradora: «Clases · Evaluaciones», cada clase abre quién viene"
   },
   "E-H03.dc.html": {
    "x": 3290,
    "y": 9148,
    "w": 390,
    "h": 844,
-   "title": "H03 · Horario · coordinadora (solo lectura), con fallas abiertas"
+   "title": "H03 · Horario · coordinadora, con «Clases · Evaluaciones»; tocar una clase abre su lista"
   },
   "E-H04.dc.html": {
    "x": 3760,
@@ -911,7 +911,7 @@
    "y": 14204,
    "w": 390,
    "h": 844,
-   "title": "M01 · Mis pagos · periodo en curso (instructora)"
+   "title": "M01 · Mis pagos · mes en curso con 3 clases sin asistencia: una línea «no se pagan todavía ›» abre la agenda"
   },
   "E-M02.dc.html": {
    "x": 470,
@@ -1485,14 +1485,14 @@
    "y": 26056,
    "w": 390,
    "h": 844,
-   "title": "N02a · Mi agenda · ¿cancelar? una evaluación sin pagar"
+   "title": "N02a · RETIRADO · ¿cancelar? sin pagar (ya no cancela)"
   },
   "E-N03a.dc.html": {
    "x": 18330,
    "y": 26056,
    "w": 390,
    "h": 844,
-   "title": "N03a · Mi agenda · no se pudo cancelar"
+   "title": "N03a · RETIRADO · no se pudo cancelar (ya no cancela)"
   },
   "E-N05a.dc.html": {
    "x": 18800,
@@ -1605,34 +1605,6 @@
    "w": 390,
    "h": 844,
    "title": "S05b · Caja · el conteo cuadra"
-  },
-  "E-S05c.dc.html": {
-   "x": 26320,
-   "y": 26056,
-   "w": 390,
-   "h": 844,
-   "title": "S05c · Caja · sobra efectivo"
-  },
-  "E-S05d.dc.html": {
-   "x": 26790,
-   "y": 26056,
-   "w": 390,
-   "h": 844,
-   "title": "S05d · Caja · con una venta en efectivo anulada"
-  },
-  "E-S05e.dc.html": {
-   "x": 27260,
-   "y": 26056,
-   "w": 390,
-   "h": 844,
-   "title": "S05e · Caja · conteo en un día sin ventas en efectivo (Norte)"
-  },
-  "E-S05f.dc.html": {
-   "x": 27730,
-   "y": 26056,
-   "w": 390,
-   "h": 844,
-   "title": "S05f · Caja · no se pudo cerrar (igual «Solo puedes cerrar la caja de tus sucursales.»)"
   },
   "E-S06a.dc.html": {
    "x": 28200,
@@ -1863,7 +1835,7 @@
    "y": 27600,
    "w": 390,
    "h": 844,
-   "title": "C10b · Ficha · coordinadora, sin plan activo"
+   "title": "C10b · Ficha · coordinadora, sin plan activo, con «Registrar pago»"
   },
   "E-R01a.dc.html": {
    "x": 13160,
@@ -2052,7 +2024,7 @@
    "y": 27600,
    "w": 390,
    "h": 844,
-   "title": "K02a · Para contactar · hoja, no se pudo marcar"
+   "title": "K02a · Para contactar · hoja con «Su plan vence en 5 días o menos»"
   },
   "E-K03a.dc.html": {
    "x": 25850,
@@ -2108,14 +2080,14 @@
    "y": 29144,
    "w": 390,
    "h": 844,
-   "title": "D01b · Hoy · pago confirmado"
+   "title": "D01b · Inicio · confirmaste el último pago de la fila: «Todo al día ✓»"
   },
   "E-D01c.dc.html": {
    "x": 940,
    "y": 29144,
    "w": 390,
    "h": 844,
-   "title": "D01c · Hoy · pago rechazado"
+   "title": "D01c · Inicio · rechazaste el último pago de la fila: «Todo al día ✓»"
   },
   "E-D01d.dc.html": {
    "x": 1410,
@@ -3144,7 +3116,7 @@
    "y": 35892,
    "w": 390,
    "h": 844,
-   "title": "M01f · Mis pagos · periodo abierto de la nutricionista (dato de este tablero: el octubre de Gabriela se pagó el jue 26 nov)"
+   "title": "M01f · Mis pagos · nutricionista, mes en curso con 2 evaluaciones sin marcar: la línea abre Mi agenda"
   },
   "E-M01g.dc.html": {
    "x": 1410,
@@ -3242,7 +3214,7 @@
    "y": 35892,
    "w": 390,
    "h": 844,
-   "title": "M07a · Liquidación · un concepto: líneas sin fecha unidas en una fila (dato de este tablero: administración liquidó a Andrea Suárez del dom 1 nov al mar 17 nov, con líneas que no dicen su clase)"
+   "title": "RETIRADO · M07a · Liquidación · un concepto: líneas sin fecha unidas en una fila (dato de este tablero: administración liquidó a Andrea Suárez del dom 1 nov al mar 17 nov, con líneas que no dicen su clase)"
   },
   "E-M07b.dc.html": {
    "x": 7990,
@@ -3348,6 +3320,412 @@
    "w": 390,
    "h": 1010,
    "title": "D06e · Revisar pago · anulado, quién aprobó, quién anuló y por qué"
+  },
+  "E-I10e.dc.html": {
+   "x": 0,
+   "y": 39066,
+   "w": 390,
+   "h": 844,
+   "title": "I10e · Reportar una falla · abierta desde Perfil (sin clase)"
+  },
+  "E-I13b.dc.html": {
+   "x": 470,
+   "y": 39066,
+   "w": 390,
+   "h": 844,
+   "title": "I13b · Reportar una falla · enviado desde Perfil"
+  },
+  "E-I17.dc.html": {
+   "x": 940,
+   "y": 39066,
+   "w": 390,
+   "h": 844,
+   "title": "I17 · Reportar una falla desde Perfil · ¿en qué sucursal?"
+  },
+  "E-I14.dc.html": {
+   "x": 1410,
+   "y": 39066,
+   "w": 390,
+   "h": 844,
+   "title": "I14 · Mi agenda · la clase terminó sin asistencia: «Falta tomar asistencia» en la tarjeta y en su fila"
+  },
+  "E-I15.dc.html": {
+   "x": 1880,
+   "y": 39066,
+   "w": 390,
+   "h": 844,
+   "title": "I15 · Aviso push 30 min después de terminar · «Falta tomar asistencia»"
+  },
+  "E-I15a.dc.html": {
+   "x": 2350,
+   "y": 39066,
+   "w": 390,
+   "h": 844,
+   "title": "I15a · Notificaciones · «Falta tomar asistencia» arriba"
+  },
+  "E-I16.dc.html": {
+   "x": 2820,
+   "y": 39066,
+   "w": 390,
+   "h": 844,
+   "title": "I16 · Tomar asistencia · dos llegaron a recepción (ya marcadas «Vino»), «Marcar a todas: vino»"
+  },
+  "E-N12.dc.html": {
+   "x": 3290,
+   "y": 39066,
+   "w": 390,
+   "h": 844,
+   "title": "N12 · Mi agenda · evaluación marcada «No vino»"
+  },
+  "E-N11.dc.html": {
+   "x": 3760,
+   "y": 39066,
+   "w": 390,
+   "h": 844,
+   "title": "N11 · Bloquear días · sin evaluaciones, se bloquean al instante"
+  },
+  "E-N11a.dc.html": {
+   "x": 4230,
+   "y": 39066,
+   "w": 390,
+   "h": 844,
+   "title": "N11a · Bloquear días · hay evaluaciones: pedido a administración"
+  },
+  "E-N11b.dc.html": {
+   "x": 4700,
+   "y": 39066,
+   "w": 390,
+   "h": 1000,
+   "title": "N11b · Mi disponibilidad · pedido enviado, esperando aprobación"
+  },
+  "E-N11c.dc.html": {
+   "x": 5170,
+   "y": 39066,
+   "w": 390,
+   "h": 930,
+   "title": "N11c · Mi disponibilidad · días bloqueados al instante (aviso)"
+  },
+  "E-N11d.dc.html": {
+   "x": 0,
+   "y": 40136,
+   "w": 390,
+   "h": 990,
+   "title": "N11d · Mi disponibilidad · pedido rechazado con motivo"
+  },
+  "E-H12.dc.html": {
+   "x": 470,
+   "y": 39990,
+   "w": 390,
+   "h": 844,
+   "title": "H12 · Clase (asistente) · quién viene, «Llegó», lista de espera, «Agregar una clienta»"
+  },
+  "E-H12a.dc.html": {
+   "x": 940,
+   "y": 39990,
+   "w": 390,
+   "h": 844,
+   "title": "H12a · Clase · dos marcadas «Llegó» (se puede deshacer)"
+  },
+  "E-H12b.dc.html": {
+   "x": 1410,
+   "y": 39990,
+   "w": 390,
+   "h": 844,
+   "title": "H12b · Clase · «Agregar una clienta», buscar"
+  },
+  "E-H12c.dc.html": {
+   "x": 1880,
+   "y": 39990,
+   "w": 390,
+   "h": 844,
+   "title": "H12c · Clase · confirmar «Reservar a Lucía» (después: aviso «Reserva confirmada»)"
+  },
+  "E-H12d.dc.html": {
+   "x": 2350,
+   "y": 39990,
+   "w": 390,
+   "h": 844,
+   "title": "H12d · Clase llena · «Anotar en lista de espera»"
+  },
+  "E-H13.dc.html": {
+   "x": 2820,
+   "y": 39990,
+   "w": 390,
+   "h": 844,
+   "title": "H13 · Clase · administradora y coordinadora: quién viene («Llegó» lo marca recepción), agregar, cancelar"
+  },
+  "E-H14.dc.html": {
+   "x": 3290,
+   "y": 39990,
+   "w": 390,
+   "h": 844,
+   "title": "H14 · Horario · «Clases · Evaluaciones» en Evaluaciones (citas del día)"
+  },
+  "E-H15.dc.html": {
+   "x": 3760,
+   "y": 39990,
+   "w": 390,
+   "h": 844,
+   "title": "H15 · Evaluación pagada · detalle con vencimiento del plan y «Liberar horario» (no se cancela)"
+  },
+  "E-H15b.dc.html": {
+   "x": 4230,
+   "y": 39990,
+   "w": 390,
+   "h": 844,
+   "title": "H15b · Evaluación incluida en el plan · detalle con «Cancelar evaluación»"
+  },
+  "E-H15a.dc.html": {
+   "x": 4700,
+   "y": 39990,
+   "w": 390,
+   "h": 844,
+   "title": "H15a · ¿Liberar este horario? · evaluación pagada (su pago sigue vigente)"
+  },
+  "E-H15c.dc.html": {
+   "x": 5170,
+   "y": 39990,
+   "w": 390,
+   "h": 844,
+   "title": "H15c · ¿Cancelar esta evaluación? · incluida en el plan"
+  },
+  "E-R13.dc.html": {
+   "x": 0,
+   "y": 40914,
+   "w": 390,
+   "h": 844,
+   "title": "R13 · Reservas · cancelar tarde (faltan menos de 2 h 30): se descuenta la clase"
+  },
+  "E-C15.dc.html": {
+   "x": 470,
+   "y": 40914,
+   "w": 390,
+   "h": 844,
+   "title": "C15 · Ficha · ventas con «Avisar a administración» (y «Avisaste… el 3 nov»)"
+  },
+  "E-C16.dc.html": {
+   "x": 940,
+   "y": 40914,
+   "w": 390,
+   "h": 844,
+   "title": "C16 · Ficha · historial de contactos de la clienta (resultado, nota y quién lo anotó)"
+  },
+  "E-P08.dc.html": {
+   "x": 1410,
+   "y": 40914,
+   "w": 390,
+   "h": 844,
+   "title": "P08 · Pago registrado · «¿Te equivocaste?» avisar a administración"
+  },
+  "E-P08a.dc.html": {
+   "x": 1880,
+   "y": 40914,
+   "w": 390,
+   "h": 844,
+   "title": "P08a · Pago registrado · ya avisaste a administración"
+  },
+  "E-P09.dc.html": {
+   "x": 2350,
+   "y": 40914,
+   "w": 390,
+   "h": 844,
+   "title": "P09 · Registrar pago (coordinadora) · efectivo: elige la sucursal; solo ve el precio del plan"
+  },
+  "E-P09a.dc.html": {
+   "x": 2820,
+   "y": 40914,
+   "w": 390,
+   "h": 844,
+   "title": "P09a · Registrar pago (coordinadora) · QR con comprobante, pendiente para administración"
+  },
+  "E-P09b.dc.html": {
+   "x": 3290,
+   "y": 40914,
+   "w": 390,
+   "h": 844,
+   "title": "P09b · Pago registrado (coordinadora) · «Reservar clase para Valentina», «Volver a la ficha», «Avisar a administración»"
+  },
+  "E-K06.dc.html": {
+   "x": 3760,
+   "y": 41246,
+   "w": 390,
+   "h": 1010,
+   "title": "K06 · Inicio coordinadora · «Para contactar» (6, las 3 primeras, «Ver todas»), mosaicos y «Facturas por subir»"
+  },
+  "E-K06a.dc.html": {
+   "x": 4230,
+   "y": 41086,
+   "w": 390,
+   "h": 930,
+   "title": "K06a · Inicio coordinadora · todo al día"
+  },
+  "E-K07.dc.html": {
+   "x": 4700,
+   "y": 40914,
+   "w": 390,
+   "h": 844,
+   "title": "K07 · Anotar contacto · resultado y nota opcional, «Guardar»"
+  },
+  "E-K07a.dc.html": {
+   "x": 5170,
+   "y": 40914,
+   "w": 390,
+   "h": 844,
+   "title": "K07a · Anotar contacto · no se pudo guardar"
+  },
+  "E-K08.dc.html": {
+   "x": 0,
+   "y": 41838,
+   "w": 390,
+   "h": 844,
+   "title": "K08 · Para contactar · al volver de WhatsApp: «¿Anotar el contacto con Carla?» (se va solo si no lo tocas)"
+  },
+  "E-D01f.dc.html": {
+   "x": 470,
+   "y": 41838,
+   "w": 390,
+   "h": 844,
+   "title": "D01f · Inicio · caja cerrada con diferencia en una sucursal"
+  },
+  "E-D09b4.dc.html": {
+   "x": 940,
+   "y": 41838,
+   "w": 390,
+   "h": 844,
+   "title": "D09b4 · Revisar congelamiento · ya fue rechazado"
+  },
+  "E-D36f.dc.html": {
+   "x": 1410,
+   "y": 41838,
+   "w": 390,
+   "h": 844,
+   "title": "D36f · QR de cobro del personal · guardado en Fotos"
+  },
+  "E-D39.dc.html": {
+   "x": 1880,
+   "y": 41838,
+   "w": 390,
+   "h": 844,
+   "title": "D39 · Confirmar pago de Fabiola · se abrió sola tras confirmar el de Sofía («3 de 3»)"
+  },
+  "E-D39a.dc.html": {
+   "x": 2350,
+   "y": 41838,
+   "w": 390,
+   "h": 844,
+   "title": "D39a · Pagos · fin de la fila: «Todo al día ✓» y vuelve a Inicio (también desde una notificación)"
+  },
+  "E-D40.dc.html": {
+   "x": 2820,
+   "y": 41838,
+   "w": 390,
+   "h": 844,
+   "title": "D40 · Pago confirmado · Sofía pidió factura: «Subir factura ahora» o «Después»"
+  },
+  "E-D41.dc.html": {
+   "x": 3290,
+   "y": 41838,
+   "w": 390,
+   "h": 844,
+   "title": "D41 · Asistencia por revisar · clases (desde Inicio o una notificación)"
+  },
+  "E-D41a.dc.html": {
+   "x": 3760,
+   "y": 41838,
+   "w": 390,
+   "h": 844,
+   "title": "D41a · Asistencia por revisar · «¿Vino alguien?» Sí (completa) / No (mitad)"
+  },
+  "E-D42.dc.html": {
+   "x": 4230,
+   "y": 41838,
+   "w": 390,
+   "h": 844,
+   "title": "D42 · Venta por QR de la administradora · «Confirma el pago para que Fabiola pueda reservar»"
+  },
+  "E-D43.dc.html": {
+   "x": 4700,
+   "y": 41838,
+   "w": 390,
+   "h": 844,
+   "title": "D43 · Aviso de venta con error · vendedora, venta y motivo (anular en la web)"
+  },
+  "E-D44.dc.html": {
+   "x": 5170,
+   "y": 41838,
+   "w": 390,
+   "h": 844,
+   "title": "D44 · Pedido de días bloqueados (nutricionista) · evaluaciones afectadas, «Aprobar» / «Rechazar»"
+  },
+  "E-D44a.dc.html": {
+   "x": 0,
+   "y": 42762,
+   "w": 390,
+   "h": 844,
+   "title": "D44a · Rechazar el pedido de días bloqueados · motivo para la nutricionista"
+  },
+  "E-M12.dc.html": {
+   "x": 470,
+   "y": 42762,
+   "w": 390,
+   "h": 844,
+   "title": "M12 · Tu pago de noviembre · solo lo que cuenta, más la línea «3 clases sin asistencia ›» que abre la agenda"
+  },
+  "E-M12a.dc.html": {
+   "x": 940,
+   "y": 42762,
+   "w": 390,
+   "h": 844,
+   "title": "M12a · Clases de noviembre por día · solo clases con asistencia guardada, con su monto"
+  },
+  "E-M12b.dc.html": {
+   "x": 1410,
+   "y": 42762,
+   "w": 390,
+   "h": 844,
+   "title": "M12b · Mis pagos · nutricionista · «Tu pago de noviembre» · mes cerrado, administración lo revisa desde el 3 dic"
+  },
+  "E-I14b.dc.html": {
+   "x": 0,
+   "y": 43806,
+   "w": 390,
+   "h": 844,
+   "title": "I14b · Mi agenda · 3 clases sin asistencia: arriba la más antigua con «+2 clases más sin asistencia ›»"
+  },
+  "E-I14c.dc.html": {
+   "x": 470,
+   "y": 43806,
+   "w": 390,
+   "h": 844,
+   "title": "I14c · Hoja «Clases sin asistencia» · fecha, hora y clase; cada fila abre Tomar asistencia"
+  },
+  "E-I14d.dc.html": {
+   "x": 940,
+   "y": 43806,
+   "w": 390,
+   "h": 844,
+   "title": "I14d · Mi agenda · tras guardar la más antigua: «Asistencia guardada» y arriba la siguiente"
+  },
+  "E-N13.dc.html": {
+   "x": 1410,
+   "y": 43806,
+   "w": 390,
+   "h": 844,
+   "title": "N13 · Mi agenda · «Sin marcar» arriba: evaluaciones pasadas sin Asistió / Faltó, sin límite de tiempo"
+  },
+  "E-N13a.dc.html": {
+   "x": 1880,
+   "y": 43806,
+   "w": 390,
+   "h": 844,
+   "title": "N13a · Evaluación pasada sin marcar · «¿Asistió Valeria?» con Asistió / Faltó"
+  },
+  "E-N13b.dc.html": {
+   "x": 2350,
+   "y": 43806,
+   "w": 390,
+   "h": 844,
+   "title": "N13b · Mi agenda · tras marcar: aviso «Asistencia guardada», queda 1 sin marcar"
   }
  },
  "order": [
@@ -3581,10 +3959,6 @@
   "E-S03b.dc.html",
   "E-S05a.dc.html",
   "E-S05b.dc.html",
-  "E-S05c.dc.html",
-  "E-S05d.dc.html",
-  "E-S05e.dc.html",
-  "E-S05f.dc.html",
   "E-S06a.dc.html",
   "E-S07a.dc.html",
   "E-S07b.dc.html",
@@ -3827,7 +4201,65 @@
   "E-D06d.dc.html",
   "E-D02d.dc.html",
   "E-D02e.dc.html",
-  "E-D06e.dc.html"
+  "E-D06e.dc.html",
+  "E-I10e.dc.html",
+  "E-I13b.dc.html",
+  "E-I17.dc.html",
+  "E-I14.dc.html",
+  "E-I15.dc.html",
+  "E-I15a.dc.html",
+  "E-I16.dc.html",
+  "E-N12.dc.html",
+  "E-N11.dc.html",
+  "E-N11a.dc.html",
+  "E-N11b.dc.html",
+  "E-N11c.dc.html",
+  "E-N11d.dc.html",
+  "E-H12.dc.html",
+  "E-H12a.dc.html",
+  "E-H12b.dc.html",
+  "E-H12c.dc.html",
+  "E-H12d.dc.html",
+  "E-H13.dc.html",
+  "E-H14.dc.html",
+  "E-H15.dc.html",
+  "E-H15b.dc.html",
+  "E-H15a.dc.html",
+  "E-H15c.dc.html",
+  "E-R13.dc.html",
+  "E-C15.dc.html",
+  "E-C16.dc.html",
+  "E-P08.dc.html",
+  "E-P08a.dc.html",
+  "E-P09.dc.html",
+  "E-P09a.dc.html",
+  "E-P09b.dc.html",
+  "E-K06.dc.html",
+  "E-K06a.dc.html",
+  "E-K07.dc.html",
+  "E-K07a.dc.html",
+  "E-K08.dc.html",
+  "E-D01f.dc.html",
+  "E-D09b4.dc.html",
+  "E-D36f.dc.html",
+  "E-D39.dc.html",
+  "E-D39a.dc.html",
+  "E-D40.dc.html",
+  "E-D41.dc.html",
+  "E-D41a.dc.html",
+  "E-D42.dc.html",
+  "E-D43.dc.html",
+  "E-D44.dc.html",
+  "E-D44a.dc.html",
+  "E-M12.dc.html",
+  "E-M12a.dc.html",
+  "E-M12b.dc.html",
+  "E-I14b.dc.html",
+  "E-I14c.dc.html",
+  "E-I14d.dc.html",
+  "E-N13.dc.html",
+  "E-N13a.dc.html",
+  "E-N13b.dc.html"
  ],
  "notes": {
   "t0": {
@@ -3968,6 +4400,20 @@
    "text": "Rediseño · tableros nuevos",
    "kind": "title1",
    "maxW": 3000
+  },
+  "r335": {
+   "x": 0,
+   "y": 38946,
+   "text": "Ronda 2 del rediseño · pantallas nuevas (follow-up 335)",
+   "kind": "title1",
+   "maxW": 5640
+  },
+  "r4": {
+   "x": 0,
+   "y": 43686,
+   "text": "Ronda 4 de la dueña · asistencia fuera de Mis pagos, evaluaciones sin marcar (follow-up 336)",
+   "kind": "title1",
+   "maxW": 5640
   }
  },
  "designSystems": []

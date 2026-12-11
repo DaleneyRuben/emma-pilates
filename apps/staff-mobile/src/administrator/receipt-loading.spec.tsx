@@ -74,10 +74,10 @@ describe("Revisar pago while the receipt loads", () => {
     await openToConfirm(screen);
     await waitFor(() => {
       expect(
-        screen.getByRole("button", { name: "Revisar pago de Carla Mendoza" }),
+        screen.getByRole("button", { name: "Confirmar pago de Carla Mendoza" }),
       ).toBeOnTheScreen();
     });
-    await fireEvent.press(screen.getByRole("button", { name: "Revisar pago de Carla Mendoza" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Confirmar pago de Carla Mendoza" }));
 
     expect(await screen.findByTestId("receipt-frame")).toHaveStyle({ height: 320, width: "100%" });
     expect(screen.getByLabelText("Cargando: Comprobante de transferencia")).toHaveStyle({

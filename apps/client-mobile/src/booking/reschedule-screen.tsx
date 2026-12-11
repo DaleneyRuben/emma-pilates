@@ -1,6 +1,7 @@
 import {
   formatListDate,
   listSessionAvailability,
+  listUpcomingBookings,
   rescheduleBooking,
   useListBranches,
   type SessionAvailabilityDto,
@@ -24,7 +25,7 @@ import {
   TabletColumns,
   Text,
 } from "@pilates/mobile-core";
-import { otherClassesCopy } from "./reschedule-copy";
+import { currentBookingDetail, otherClassesCopy } from "./reschedule-copy";
 import { useNavigation } from "@react-navigation/native";
 import { useQuery } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
@@ -37,12 +38,7 @@ import { bookingRejectionMessage, problemCode } from "./booking-rejection-copy";
 import { RescheduleLoading } from "./booking-loading";
 import { RescheduleOption, RescheduleOptions } from "./reschedule-option";
 import type { ConfirmedBooking } from "./session-detail-screen";
-import {
-  boliviaCivilDate,
-  civilDateRange,
-  formatTimeRange,
-  hasStarted,
-} from "@pilates/mobile-core";
+import { boliviaCivilDate, civilDateRange, hasStarted } from "@pilates/mobile-core";
 
 type RescheduleNavigation = {
   goBack: () => void;
@@ -56,19 +52,26 @@ async function loadSameDayAlternatives(
 ): Promise<SessionAvailabilityDto[]> {
   const { from, until } = civilDateRange(boliviaCivilDate(new Date(booking.startsAt)));
   const now = new Date();
-  const lists = await Promise.all(
-    branchIds.map((branchId) =>
-      listSessionAvailability({ branchId, from, until, limit: 100 }, undefined, fetcher),
+  const [lists, own] = await Promise.all([
+    Promise.all(
+      branchIds.map((branchId) =>
+        listSessionAvailability({ branchId, from, until, limit: 100 }, undefined, fetcher),
+      ),
     ),
-  );
+    listUpcomingBookings(undefined, fetcher),
+  ]);
+  // Tester iPad 2c: every class she already holds a booking for is left out,
+  // not only the one she is moving.
+  const held = new Set([booking.sessionId]);
+  if (own.status === 200) {
+    for (const item of own.data) if (item.kind === "booking") held.add(item.sessionId);
+  }
 
   return lists
     .flatMap((response) => (response.status === 200 ? response.data : []))
     .filter(
       (session) =>
-        session.id !== booking.sessionId &&
-        session.availableSeats > 0 &&
-        !hasStarted(session.startsAt, now),
+        !held.has(session.id) && session.availableSeats > 0 && !hasStarted(session.startsAt, now),
     )
     .sort((left, right) => left.startsAt.localeCompare(right.startsAt));
 }
@@ -149,7 +152,7 @@ export function RescheduleScreen({
   const options = alternatives.data ?? [];
   const bookingDay = boliviaCivilDate(new Date(booking.startsAt));
   const currentWhen = `${bookingDay === boliviaCivilDate(new Date()) ? "Hoy" : formatListDate(bookingDay)} · ${formatStartTime(booking.startsAt)}`;
-  const currentDetail = `${formatTimeRange(booking.startsAt, booking.endsAt)} · ${booking.trainerName}`;
+  const currentDetail = currentBookingDetail(booking);
 
   return (
     <Screen style={styles.screen}>
@@ -201,8 +204,9 @@ export function RescheduleScreen({
                   illustration={illustrations.side}
                   layout="inList"
                   note="Tu reserva sigue en pie. Si no puedes asistir, escríbenos al estudio."
+                  // Round 2 (C06b, 06Tb): a finished flow ends with «Listo».
                   primaryAction={{
-                    label: "Volver a mis reservas",
+                    label: "Listo",
                     onPress: () => navigation.goBack(),
                   }}
                   title={dayCopy.empty}
@@ -233,16 +237,12 @@ export function RescheduleScreen({
             <NoticeRow danger message={failure} testID="reschedule-failure" />
           ) : null}
           {!failed && options.length > 0 ? (
-            // Redesign C06 (lote 3, rule 27): the line and the button end the list.
+            // Round 2 (C06, C06n): only the button ends the list, disabled
+            // until a class is picked, with no line above or under it.
             <View style={styles.end} testID="reschedule-footer">
-              <Text style={styles.note} variant="secundario">
-                {`Tu lugar de las ${formatStartTime(booking.startsAt)} se libera al confirmar`}
-              </Text>
               <PrimaryButton
                 busy={submitting}
                 disabled={selectedId === null}
-                // FIX-089: an off button says why on its own line.
-                disabledReason="Elige una clase para continuar"
                 label="Confirmar cambio"
                 onPress={() => void confirm()}
                 testID="reschedule-confirm"
@@ -267,7 +267,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.smLg,
   },
-  note: { textAlign: "center" },
   replaced: { marginTop: spacing.xs },
   screen: { gap: spacing.md },
 });

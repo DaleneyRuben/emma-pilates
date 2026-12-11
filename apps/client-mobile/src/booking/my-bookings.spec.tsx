@@ -179,7 +179,7 @@ describe("Client My Bookings", () => {
     await waitFor(() => {
       expect(screen.getByText("Aún no tienes reservas")).toBeOnTheScreen();
     });
-    expect(screen.getByText("Cuando reserves una clase, aparecerá aquí.")).toBeOnTheScreen();
+    expect(screen.queryByText("Cuando reserves una clase, aparecerá aquí.")).toBeNull();
     // Audit (C05e): the board's side drawing, not a small icon.
     expect(
       screen.getAllByTestId(/-illustration$/, { includeHiddenElements: true }),
@@ -246,7 +246,7 @@ describe("Client My Bookings", () => {
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "Sí, cancelar reserva" })).toBeBusy();
     });
-    expect(screen.getByRole("button", { name: "Volver" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Cerrar" })).toBeDisabled();
   });
 
   // FIX-089: leaving is destructive, so it asks first like a cancellation.
@@ -270,6 +270,7 @@ describe("Client My Bookings", () => {
     await waitFor(() => {
       expect(screen.getByText("¿Salir de la lista de espera?")).toBeOnTheScreen();
     });
+    expect(screen.queryByText(/^Dejas tu lugar/)).toBeNull(); // Round 2 (C05f): the question only.
     expect(left).not.toHaveBeenCalled();
     await fireEvent.press(screen.getByRole("button", { name: "Sí, salir de la lista" }));
 
@@ -359,11 +360,8 @@ describe("Client My Bookings", () => {
       expect(screen.getByRole("button", { name: /^Reformer Pilates \d/ })).toBeOnTheScreen();
     });
     expect(screen.getByRole("button", { name: "Confirmar cambio" })).toBeDisabled();
-    // FIX-089: an off button says why on its own line.
-    expect(screen.getByRole("button", { name: "Confirmar cambio" })).toHaveProp(
-      "accessibilityHint",
-      "Elige una clase para continuar",
-    );
+    // Round 2 (C06n): just disabled, with no reason line or hint.
+    expect(screen.queryByText("Elige una clase para continuar")).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: /^Reformer Pilates \d/ }));
     await waitFor(() => {
       expect(screen.getByRole("button", { name: /^Reformer Pilates \d/ })).toHaveProp(

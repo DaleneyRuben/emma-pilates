@@ -4,6 +4,7 @@ import {
   formatMoney,
 } from "@pilates/api-contracts";
 import {
+  BrandToast,
   ClientFace,
   colors,
   DetailPanel,
@@ -13,6 +14,7 @@ import {
   Glyph,
   ListDetail,
   LoadingState,
+  PrimaryButton,
   QueryFailure,
   Screen,
   SegmentedTabs,
@@ -23,6 +25,7 @@ import {
   useListDetail,
   usePullToRefresh,
   useRefetchOnFocus,
+  useTransientNotice,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
@@ -35,7 +38,6 @@ import { useStaffFetcher } from "../staff-fetcher";
 import { PersonRow } from "../ui/person-row";
 import { useIsTablet } from "../ui/use-is-tablet";
 import { ReviewPaymentScreen } from "./review-payment-screen";
-import { paymentCount } from "./reviewed-payments-format";
 import {
   reviewedItems,
   reviewedPaymentsKey,
@@ -46,7 +48,7 @@ import {
 type PaymentsTab = "pending" | "reviewed";
 
 const paymentTabs = [
-  { key: "pending", label: "Por revisar", testID: "payments-tab-pending" },
+  { key: "pending", label: "Por confirmar", testID: "payments-tab-pending" },
   { key: "reviewed", label: "Revisados", testID: "payments-tab-reviewed" },
 ] as const;
 
@@ -59,17 +61,37 @@ export type PaymentsNotice =
 
 type PendingPaymentsNavigation = {
   goBack: () => void;
-  navigate: (screen: "ReviewPayment", params: { paymentId: string }) => void;
+  navigate: {
+    (screen: "ReviewPayment", params: { paymentId: string; queue: true }): void;
+    (screen: "Payments"): void;
+  };
 };
+
+const briefMilliseconds = 4000;
 
 /**
  * The payments to confirm, opened from the block on the Administrator's home
- * (E-D01); confirming one goes back to the home with its toast (E-D03).
- * Follow-up 329: «Pagos», with «Por revisar | Revisados» under the total;
- * «Revisados» lists the decided ones and who decided each.
+ * (E-D01). Follow-up 329: «Pagos», with «Por confirmar | Revisados» under the
+ * total (decision 5.3); «Revisados» lists the decided ones and who decided
+ * each. A row opens Confirmar pago's queue; its end comes back here with
+ * `done` (E-D39a): a brief notice, «Todo al día» and «Listo» to Inicio.
  */
-export function PendingPaymentsScreen() {
+export function PendingPaymentsScreen({ route }: { route?: { params?: { done?: string } } }) {
   const navigation = useNavigation<PendingPaymentsNavigation>();
+  // E-D39a: the queue ended here, from a phone's review or the tablet's panel.
+  const doneParam = route?.params?.done;
+  const [seenDone, setSeenDone] = useState(doneParam);
+  const [ended, setEnded] = useState(doneParam !== undefined);
+  const [brief, setBrief] = useState(doneParam);
+  if (doneParam !== seenDone) {
+    setSeenDone(doneParam);
+    if (doneParam !== undefined) {
+      setEnded(true);
+      setBrief(doneParam);
+    }
+  }
+  const toast = useTransientNotice(brief, briefMilliseconds, () => setBrief(undefined));
+  const [revision, setRevision] = useState(0);
   const fetcher = useStaffFetcher();
   const pending = useListPendingPayments({
     fetcher,
@@ -118,8 +140,11 @@ export function PendingPaymentsScreen() {
   const payments = pending.data.data;
   const total = payments.reduce((sum, payment) => sum + payment.amountDueCentavos, 0);
   const now = new Date();
-  const open = (paymentId: string) =>
-    split ? panel.choose(paymentId) : navigation.navigate("ReviewPayment", { paymentId });
+  const open = (paymentId: string) => {
+    if (!split) return navigation.navigate("ReviewPayment", { paymentId, queue: true });
+    panel.choose(paymentId);
+    setRevision((current) => current + 1);
+  };
   const selector = (
     <SegmentedTabs
       accessibilityLabel="Pagos"
@@ -138,35 +163,40 @@ export function PendingPaymentsScreen() {
       testID="pending-payments-list"
     >
       {payments.length === 0 ? (
-        // FIX-083 (Ronda 2 pick A): one small line, not half a screen.
-        <View
-          accessibilityLabel="Todo al día. No hay pagos por confirmar"
-          accessible
-          style={styles.allClear}
-          testID="pending-payments-all-clear"
-        >
-          <Glyph color={colors.successText} name="check" size={22} strokeWidth={1.7} />
-          <View style={styles.allClearText}>
-            <Text variant="titulo-fila">Todo al día</Text>
-            <Text variant="secundario">No hay pagos por confirmar</Text>
+        <>
+          {/* E-D02 (FIX-083): one small line, not half a screen. */}
+          <View
+            accessibilityLabel="Todo al día"
+            accessible
+            accessibilityRole="text"
+            style={styles.allClear}
+            testID="pending-payments-all-clear"
+          >
+            <Glyph color={colors.successText} name="check" size={22} strokeWidth={1.7} />
+            {/* Tester iPad 3b, E-D39a: the glyph is the check; no second ✓. */}
+            <Text style={styles.allClearText} variant="titulo-fila">
+              Todo al día
+            </Text>
           </View>
-        </View>
+          {ended ? (
+            <PrimaryButton
+              label="Listo"
+              onPress={() => navigation.navigate("Payments")}
+              testID="pending-payments-done"
+            />
+          ) : null}
+        </>
       ) : (
-        // E-D01: the pending total is the screen's one 600 hero.
+        // E-D02a: the pending total is the screen's one 600 hero.
         <View
-          accessibilityLabel={`Por confirmar · ${payments.length} · ${formatMoney(total)} en total`}
+          accessibilityLabel={`Por confirmar · ${payments.length} · ${formatMoney(total)}`}
           accessible
           testID="pending-payments-total"
         >
           <EmphasisCard eyebrow={`Por confirmar · ${payments.length}`}>
-            <View style={styles.totalLine}>
-              <Text tone="onDark" variant="cifra-grande">
-                {formatMoney(total)}
-              </Text>
-              <Text tone="onDark" variant="compacto-600">
-                en total
-              </Text>
-            </View>
+            <Text tone="onDark" variant="cifra-grande">
+              {formatMoney(total)}
+            </Text>
           </EmphasisCard>
         </View>
       )}
@@ -179,15 +209,14 @@ export function PendingPaymentsScreen() {
           selectedId={split ? panel.chosenId : null}
         />
       ) : payments.length === 0 ? null : (
-        // Audit E8 (decision 6, E-D02a): the list's title, its count at the end.
-        <RowCard label="Por revisar" labelEnd={paymentCount(payments.length)}>
+        // E-D02a: the rows straight under the selector, no title or count.
+        <RowCard>
           {payments.map((payment) => (
             <PersonRow
-              accessibilityLabel={`Revisar pago de ${payment.clientName}`}
+              accessibilityLabel={`Confirmar pago de ${payment.clientName}`}
               amount={formatMoney(payment.amountDueCentavos)}
-              // Audit E6 (E-D02a): the time takes a second line, never «…».
-              detailLines={2}
-              detail={`${describeSale(payment)} · ${formatNotificationTime(payment.submittedAt, now).toLowerCase()}`}
+              // §4 and S10 (E-D02a): one line, «hace 34 min».
+              detail={`${describeSale(payment)} · ${formatNotificationTime(payment.submittedAt, now, { short: true })}`}
               face={
                 <ClientFace
                   fetcher={fetcher}
@@ -202,10 +231,10 @@ export function PendingPaymentsScreen() {
               selected={split && payment.id === panel.chosenId}
               testID={`pending-payment-${payment.id}`}
               amountTag={
-                // Follow-up 331 S4: a new receipt for an observed sale.
+                // Follow-up 331 S4, E-D02e: a new receipt for an observed sale.
                 payment.regularization === true ? (
                   <StatePill testID={`pending-payment-tag-${payment.id}`} tone="soft">
-                    Regularización
+                    Nuevo comprobante
                   </StatePill>
                 ) : undefined
               }
@@ -216,6 +245,8 @@ export function PendingPaymentsScreen() {
     </FootScrollView>
   );
 
+  const toastView =
+    toast === undefined || toast === null ? null : <BrandToast brief title={toast} />;
   if (split && panel.chosenId !== null) {
     return (
       <Screen style={styles.screen}>
@@ -223,8 +254,14 @@ export function PendingPaymentsScreen() {
           detail={
             <DetailPanel onClose={panel.close}>
               <ReviewPaymentScreen
-                key={panel.chosenId}
-                route={{ params: { paymentId: panel.chosenId } }}
+                onQueueEnd={(title) => {
+                  panel.close();
+                  setEnded(true);
+                  setBrief(title);
+                }}
+                onQueueMove={panel.choose}
+                revision={revision}
+                route={{ params: { paymentId: panel.chosenId, queue: true } }}
               />
             </DetailPanel>
           }
@@ -235,6 +272,7 @@ export function PendingPaymentsScreen() {
             </>
           }
         />
+        {toastView}
       </Screen>
     );
   }
@@ -242,6 +280,7 @@ export function PendingPaymentsScreen() {
     <Screen style={styles.screen}>
       {header}
       {list}
+      {toastView}
     </Screen>
   );
 }
@@ -255,7 +294,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.mdLg,
   },
-  allClearText: { flex: 1, gap: spacing.xxs },
+  allClearText: { flex: 1 },
   screen: { paddingHorizontal: spacing.lg },
-  totalLine: { alignItems: "baseline", flexDirection: "row", flexWrap: "wrap", gap: spacing.smLg },
 });

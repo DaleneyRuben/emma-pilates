@@ -42,15 +42,10 @@ describe("Buying a Plan on a tablet", () => {
     // 09T: the price and what it includes beside the start and the breakdown.
     const left = screen.getByTestId("tablet-columns-left");
     expect(left).toHaveStyle({ flex: 1 });
-    expect(within(left).getByTestId("plan-hero")).toBeOnTheScreen();
-    // Redesign C09: the white side drawing on the price's main card.
-    expect(
-      within(left).getByTestId("plan-hero-figure", { includeHiddenElements: true }),
-    ).toBeOnTheScreen();
+    // Round 2 (C09): no price card; the price lives in the breakdown on the right.
+    expect(screen.queryByTestId("plan-hero")).toBeNull();
     expect(within(left).getByText("Qué incluye")).toBeOnTheScreen();
-    expect(
-      within(screen.getByTestId("tablet-columns-right")).getByText("Desglose"),
-    ).toBeOnTheScreen();
+    expect(within(screen.getByTestId("tablet-columns-right")).getByText("Total")).toBeOnTheScreen();
     const footer = screen.getByTestId("plan-detail-footer");
     expect(within(footer).getByTestId("tablet-column")).toHaveStyle({ maxWidth: 480 });
 
@@ -86,13 +81,13 @@ describe("Buying a Plan on a tablet", () => {
     expect(screen.queryByTestId("tablet-grid")).toBeNull();
   });
 
-  // Item 9: C09 and C10b's «pie-de-accion», the line 6 pt above the button off a tablet too.
-  it("keeps the line 6 pt above the button on a phone's Detalle del plan and Pago", async () => {
+  // Round 2 (C09, C10b): «Pagar» and «Enviar comprobante» end the page with no line above.
+  it("ends a phone's Detalle del plan and Pago with the button alone", async () => {
     windowWidth(390);
     const screen = await openPlanDetail(fetcher());
 
     const planFooter = within(screen.getByTestId("plan-detail-footer"));
-    expect(planFooter.getByText("Pagas por QR y subes tu comprobante")).toBeOnTheScreen();
+    expect(planFooter.queryByText("Pagas por QR y subes tu comprobante")).toBeNull();
     expect(planFooter.getByTestId("tablet-column-stack")).toHaveStyle({ gap: 6 });
     await fireEvent.press(screen.getByTestId("plan-continue-to-payment"));
     const paymentFooter = within(await screen.findByTestId("payment-footer"));
@@ -115,6 +110,6 @@ describe("Buying a Plan on a tablet", () => {
     const column = screen.getByTestId("tablet-column");
     expect(column).toHaveStyle({ maxWidth: 480 });
     expect(within(column).getByTestId("payment-status-facts")).toBeOnTheScreen();
-    expect(within(column).getByText("Volver al inicio")).toBeOnTheScreen();
+    expect(within(column).getByText("Listo")).toBeOnTheScreen();
   });
 });

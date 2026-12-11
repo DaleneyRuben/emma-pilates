@@ -1,10 +1,9 @@
 import { Keyboard, StyleSheet, View } from "react-native";
 
 import { Chip } from "../ui/chip";
-import { Glyph } from "../ui/glyph";
 import { InlineError } from "../ui/inline-error";
 import { Text } from "../ui/text";
-import { colors, spacing } from "../ui/tokens";
+import { spacing } from "../ui/tokens";
 
 /** BKM-011: the eight answers to «¿Cómo nos conociste?», in the owner's order. */
 export const acquisitionChannelOptions = [
@@ -31,7 +30,6 @@ export function AcquisitionChannelField({
   error,
   label = "¿Cómo nos conociste?",
   locked = false,
-  note,
   onChange,
   value,
 }: {
@@ -42,8 +40,6 @@ export function AcquisitionChannelField({
    * the server stores the code's channel anyway (#18).
    */
   locked?: boolean;
-  /** Why an answer is marked already, after a check: «La marcamos por el código de Lucía.» (C01b5) */
-  note?: string;
   onChange: (value: AcquisitionChannelChoice) => void;
   value: AcquisitionChannelChoice | null;
 }) {
@@ -68,20 +64,6 @@ export function AcquisitionChannelField({
           />
         ))}
       </View>
-      {note === undefined ? null : (
-        <View style={styles.note}>
-          <Glyph
-            color={colors.text}
-            name="check"
-            size={16}
-            strokeWidth={1.7}
-            testID="acquisition-channel-note-check"
-          />
-          <Text style={styles.noteText} variant="secundario">
-            {note}
-          </Text>
-        </View>
-      )}
       {error === undefined ? null : <InlineError field>{error}</InlineError>}
     </View>
   );
@@ -89,7 +71,5 @@ export function AcquisitionChannelField({
 
 const styles = StyleSheet.create({
   field: { gap: spacing.sm },
-  note: { alignItems: "center", flexDirection: "row", gap: spacing.smd },
-  noteText: { flexShrink: 1 },
   options: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
 });

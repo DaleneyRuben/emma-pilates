@@ -1,4 +1,8 @@
 import type { Prisma } from '../../generated/prisma/client';
+import {
+  attendanceOf,
+  type EvaluationAttendance,
+} from './evaluation-attendance';
 
 type Reader = Pick<Prisma.TransactionClient, 'evaluation'>;
 
@@ -6,7 +10,8 @@ export type HeldEvaluation = {
   nutritionistStaffMemberId: string;
   startsAt: Date;
   clientName: string;
-  noShow: boolean;
+  // Owner, 2026-12-10: unmarked (null) pays nothing until she marks it.
+  attendance: EvaluationAttendance;
 };
 
 // Booking's read of a month's Evaluations each Nutritionist held, for her pay
@@ -28,6 +33,7 @@ export const nutritionistEvaluationsOfMonth = async (
     orderBy: [{ slot: { startsAt: 'asc' } }, { id: 'asc' }],
     select: {
       state: true,
+      attendedAt: true,
       client: { select: { name: true } },
       slot: { select: { startsAt: true, nutritionistStaffMemberId: true } },
     },
@@ -36,6 +42,6 @@ export const nutritionistEvaluationsOfMonth = async (
     nutritionistStaffMemberId: row.slot.nutritionistStaffMemberId,
     startsAt: row.slot.startsAt,
     clientName: row.client.name,
-    noShow: row.state === 'NO_SHOW',
+    attendance: attendanceOf(row),
   }));
 };

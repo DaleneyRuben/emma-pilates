@@ -79,9 +79,7 @@ async function openClosure(routes = closureRoutes(), tablet = false) {
   // Follow-up 293: a link in Perfil's footer.
   await fireEvent.press(screen.getByRole("link", { name: "Cerrar mi cuenta" }));
   await waitFor(() => {
-    expect(
-      screen.getByText("Esto pasa al cerrar tu cuenta en Emma Pilates Studio:"),
-    ).toBeOnTheScreen();
+    expect(screen.getByText("Al cerrar tu cuenta:")).toBeOnTheScreen();
   });
 
   return { runtime, screen };
@@ -117,11 +115,10 @@ describe("Cerrar mi cuenta", () => {
     }
     expect(screen.queryByText(/crédito/)).toBeNull();
     expect(screen.getByRole("button", { name: "Cerrar mi cuenta" })).toBeDisabled();
-    // FIX-089: the off button says why, and closing keeps the secondary look.
-    expect(screen.getByRole("button", { name: "Cerrar mi cuenta" })).toHaveProp(
-      "accessibilityHint",
-      "Escribe tu contraseña para confirmar",
-    );
+    // C24: the off button keeps its own label; the field says what is needed,
+    // with no placeholder.
+    expect(screen.queryByText("Escribe tu contraseña para confirmar")).toBeNull();
+    expect(screen.queryByPlaceholderText("Tu contraseña")).toBeNull();
 
     await fireEvent.changeText(screen.getByLabelText("Tu contraseña, para confirmar"), "secret");
 
@@ -281,9 +278,7 @@ describe("Cerrar mi cuenta", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(
-          "Podrás cerrar tu cuenta cuando el estudio confirme o rechace tu transferencia.",
-        ),
+        screen.getByText("Podrás cerrarla cuando el estudio revise tu pago."),
       ).toBeOnTheScreen();
     });
     // C24b: the state in the kit's white resultado card, the hourglass on a
@@ -299,7 +294,7 @@ describe("Cerrar mi cuenta", () => {
       height: 64,
     });
     expect(screen.queryByLabelText("Tu contraseña, para confirmar")).toBeNull();
-    await fireEvent.press(screen.getByRole("button", { name: "Volver al perfil" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Listo" }));
     await waitFor(() => {
       expect(screen.getByText("Sofía Guzmán")).toBeOnTheScreen();
     });

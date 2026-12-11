@@ -6,15 +6,9 @@ import { bookableClasses } from "./bookable-classes";
 
 type Subscription = NonNullable<ClientOverviewDto["subscription"]["subscription"]>;
 
-function allowanceLine(subscription: Subscription, active: boolean): string {
-  const ends = `${active ? "vence" : "venció"} el ${formatListDate(subscription.endsOn)}`;
-  const extra = subscription.extraClasses ?? 0;
-  const left = subscription.remainingClassAllowance;
-  const plan =
-    extra > 0
-      ? `${left} del plan + ${extra} extra`
-      : `${left} de ${subscription.originalClassAllowance} del plan`;
-  return `${plan} · ${ends}`;
+// E-C08 / C11: only when it ends; the figure above already counts the classes.
+function endsLine(subscription: Subscription, active: boolean): string {
+  return `${active ? "Vence" : "Venció"} el ${formatListDate(subscription.endsOn)}`;
 }
 
 // An ended plan's leftovers cannot be booked, so they are not «disponibles».
@@ -25,19 +19,17 @@ function unitLabel(count: number, active: boolean): string {
 
 /**
  * Staff pick E4 A (E-C08): S06's Plan as the screen's 600 hero, white text. The
- * name as an `etiqueta` and «Activa» or «Plan vencido», the classes she can
- * still book in `cifra-grande` with their unit in `destacado`, where they come from and when they end, her extra or
- * campaign classes, and the next Plan when one is already paid.
+ * name as an `etiqueta` and «Activa» while it runs, the classes she can still
+ * book in `cifra-grande` with their unit in `destacado`, when the plan ends,
+ * her extra or campaign classes, and the next Plan when one is already paid.
  */
 export function ClientPlanCard({
   active,
   nextPlan,
-  sells,
   subscription,
 }: {
   active: boolean;
   nextPlan: Subscription | null;
-  sells: boolean;
   subscription: Subscription;
 }) {
   const available = bookableClasses(subscription);
@@ -47,8 +39,8 @@ export function ClientPlanCard({
         <Text style={styles.plan} tone="onDark" variant="etiqueta">
           {subscription.planName}
         </Text>
-        {/* Redesign E-C08: the state as a white label on the main card. */}
-        <StatePill tone="white">{active ? "Activa" : "Plan vencido"}</StatePill>
+        {/* Redesign E-C08: «Activa» as a white label; E-C11 draws none once it ended. */}
+        {active ? <StatePill tone="white">Activa</StatePill> : null}
       </View>
       <View style={styles.count}>
         <Text tone="onDark" variant="cifra-grande">
@@ -59,7 +51,7 @@ export function ClientPlanCard({
         </Text>
       </View>
       <Text tone="onDark" variant="cuerpo">
-        {allowanceLine(subscription, active)}
+        {endsLine(subscription, active)}
       </Text>
       {subscription.extraClassesLine ? (
         <Text tone="onDark" variant="cuerpo">
@@ -69,9 +61,9 @@ export function ClientPlanCard({
       {nextPlan === null ? null : (
         <>
           <View style={styles.rule} testID="client-plan-next-rule" />
-          {/* Walkthrough finding 117: which Plan is paid, and why no «Registrar pago». */}
+          {/* E-C09: which Plan is paid, with no sentence about selling. */}
           <Text tone="onDark" variant="cuerpo">
-            {`Próximo plan ya pagado: ${nextPlan.planName}, desde el ${formatListDate(nextPlan.startsOn)}.${sells ? " Podrás registrar otro pago cuando empiece." : ""}`}
+            {`Próximo plan ya pagado: ${nextPlan.planName}, desde el ${formatListDate(nextPlan.startsOn)}.`}
           </Text>
         </>
       )}

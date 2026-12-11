@@ -3,6 +3,7 @@ import {
   createTabStackScreenLayout,
   FloatingTabBar,
   EmailChangeLinkScreen,
+  homeButtonLabel,
   MobileQueryProvider,
   returnTabsToRoot,
   tabBarHidden,
@@ -223,6 +224,7 @@ function SignedInEmailChangeLink({
   return (
     <EmailChangeLinkScreen
       api={api}
+      doneLabel={homeButtonLabel("client")}
       onDone={(changed) => {
         if (changed) {
           void queryClient.invalidateQueries({

@@ -19,7 +19,8 @@ type QueryFailureProps = {
 /**
  * A screen's load failure (redesign, kit `states.cjs` error, rule 25): on the
  * ground at the top of the space under the header, the alert on a white disc,
- * what happened in `cuerpo`, centred, and «Reintentar» as the solid button
+ * what happened in `cuerpo`, centred, the glyph and the words in Destructivo
+ * (design principles §7b), and «Reintentar» as the solid button
  * every screen board draws (the kit sample's outline loses to them).
  */
 export function QueryFailure({ label, onRetry, variant = "screen" }: QueryFailureProps) {
@@ -34,9 +35,9 @@ export function QueryFailure({ label, onRetry, variant = "screen" }: QueryFailur
       testID="query-failure"
     >
       <View style={screen ? styles.disc : styles.softDisc} testID="query-failure-disc">
-        <Glyph color={colors.text} name="alert" size={screen ? 30 : 26} strokeWidth={1.7} />
+        <Glyph color={colors.destructivo} name="alert" size={screen ? 30 : 26} strokeWidth={1.7} />
       </View>
-      <Text accessibilityRole="alert" style={styles.label} variant="cuerpo">
+      <Text accessibilityRole="alert" style={styles.label} tone="destructivo" variant="cuerpo">
         {label}
       </Text>
       <View style={screen ? styles.action : styles.sectionAction}>

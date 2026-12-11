@@ -91,19 +91,22 @@ describe("Congelar plan", () => {
     expect(within(rules).queryByTestId("glyph-alert", { includeHiddenElements: true })).toBeNull();
   });
 
-  // Item 12 (owner, follow-up 328): a warmer Motivo and note.
-  it("asks for the reason and explains the cancelled classes in a warm voice", async () => {
+  // Round 2 C12i1: the rules in one sentence, the field without a placeholder,
+  // and the cancelled classes said plainly.
+  it("states the rules, asks for the reason and says what happens to bookings", async () => {
     const { screen } = await openFreeze({
       "/api/v1/clients/current/subscription": () => jsonResponse(view()),
     });
 
-    expect(await screen.findByPlaceholderText("Cuéntanos un poquito qué pasa")).toBeOnTheScreen();
     expect(
-      screen.getByText(
-        "Tranquila: si tienes clases reservadas esos días, las cancelamos por ti y vuelven a tu plan.",
-      ),
+      await screen.findByText("Puedes congelar hasta 15 días, una vez por plan."),
     ).toBeOnTheScreen();
-    expect(screen.queryByPlaceholderText("Cuéntale a la administración por qué")).toBeNull();
+    expect(screen.getByText("Toca el primer día.")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Motivo")).not.toHaveProp("placeholder", expect.any(String));
+    expect(
+      screen.getByText("Tus reservas de esos días se cancelan y vuelven a tu plan."),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText(/^Tranquila/)).toBeNull();
   });
 
   it("picks a range, shows the days and the moved end, and sends it", async () => {
@@ -132,9 +135,16 @@ describe("Congelar plan", () => {
 
     const shown = { month: 0 };
     await pressDay(screen, start, shown);
+    // Round 2 C12i5: the last day she can pick, in one short hint.
+    expect(
+      screen.getByText(`Toca el último día: hasta el ${dayMonth(addCivilDays(start, 14))}.`),
+    ).toBeOnTheScreen();
+    expect(screen.getByTestId("freeze-rules")).toBeOnTheScreen();
     await pressDay(screen, end, shown);
 
     expect(screen.getByText("7 días")).toBeOnTheScreen();
+    // Round 2 C12i: with the range chosen the summary says it, no rules line.
+    expect(screen.queryByTestId("freeze-rules")).toBeNull();
     expect(screen.getByText(dayMonth(addCivilDays(termEndsOn, 7)))).toBeOnTheScreen();
     expect(screen.getByText(`antes, el ${dayMonth(termEndsOn)}`)).toBeOnTheScreen();
     const left = within(screen.getByTestId("form-error-summary"));
@@ -145,7 +155,7 @@ describe("Congelar plan", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Enviar solicitud" }));
 
     await waitFor(() => {
-      expect(screen.getByText(/^En revisión · /)).toBeOnTheScreen();
+      expect(screen.getByText("En revisión")).toBeOnTheScreen();
     });
     expect(requests).toHaveLength(1);
     expect(requests).toEqual([
@@ -167,6 +177,10 @@ describe("Congelar plan", () => {
         `Puedes congelar hasta 15 días: el último día posible es el ${dayMonth(addCivilDays(start, 14))}.`,
       ),
     ).toBeOnTheScreen();
+    // Round 2 C12i9: the reason already names the date, so the hint does not,
+    // and the rules line goes (C12i3, C12i4 too).
+    expect(screen.getByText("Toca el último día.")).toBeOnTheScreen();
+    expect(screen.queryByTestId("freeze-rules")).toBeNull();
     expect(screen.queryByText("16 días")).toBeNull();
   });
 
@@ -189,8 +203,28 @@ describe("Congelar plan", () => {
     // Mi plan, under this task, says it too: check the alert on this screen.
     await waitFor(() => {
       expect(screen.getByRole("alert")).toHaveTextContent(
-        `Tu plan siguiente empieza el ${dayMonth(addCivilDays(termEndsOn, 1))}, al día siguiente de que vence este: ya no se puede congelar.`,
+        `Tu plan siguiente empieza el ${dayMonth(addCivilDays(termEndsOn, 1))}: ya no se puede congelar.`,
       );
     });
+  });
+
+  it("says a refusal it cannot explain in one sentence (C12q)", async () => {
+    const { screen } = await openFreeze({
+      "/api/v1/clients/current/subscription": () => jsonResponse(view()),
+      "POST /api/v1/freezes": () => jsonResponse({ code: "freeze_not_allowed", status: 409 }, 409),
+    });
+
+    const shown = { month: 0 };
+    await pressDay(screen, start, shown);
+    await pressDay(screen, end, shown);
+    await fireEvent.changeText(screen.getByLabelText("Motivo"), "Viaje");
+    await fireEvent.press(screen.getByRole("button", { name: "Enviar solicitud" }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "No pudimos congelar tu plan con esas fechas.",
+      );
+    });
+    expect(screen.queryByText(/Revisa las fechas/)).toBeNull();
   });
 });

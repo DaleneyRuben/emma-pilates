@@ -159,7 +159,8 @@ async function bootstrap(): Promise<void> {
       execute: async () => {
         const statements = createPrismaPayStatements(prisma, {
           now,
-          factsOfMonth: (from, until) => trainerMonthFacts(prisma, from, until),
+          factsOfMonth: (from, until, staffMemberId) =>
+            trainerMonthFacts(prisma, from, until, staffMemberId),
           coordinatorFactsOfMonth: (from, until) =>
             coordinatorMonthFacts(prisma, from, until),
           salariedFactsOfMonth: (from, until) =>

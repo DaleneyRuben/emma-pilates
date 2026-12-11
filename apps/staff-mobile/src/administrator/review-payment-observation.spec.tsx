@@ -85,7 +85,7 @@ async function openReview(
 // Booking ADR-0015 (follow-up 331): the Administrator observes a confirmed
 // Plan transfer whose money did not arrive (S1, S2), reviews the new receipt
 // (S4) and reads who approved, voided or observed it, and why (S5).
-describe("Observar pago", () => {
+describe("El dinero no llegó (Observar pago)", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
@@ -113,22 +113,19 @@ describe("Observar pago", () => {
     });
     await fireEvent.press(row);
 
-    expect(
-      await screen.findByText(
-        "Si el dinero no llegó, el plan queda en pausa hasta que la clienta lo regularice.",
-      ),
-    ).toBeOnTheScreen();
+    // E-D06c: «Pago de Valeria», «Monto pagado», and the outline «El dinero no llegó».
+    expect(await screen.findByRole("header", { name: "Pago de Valeria" })).toBeOnTheScreen();
+    expect(screen.getByText("Monto pagado")).toBeOnTheScreen();
+    expect(screen.queryByTestId("review-state")).toBeNull();
+    expect(screen.queryByText(/^Si el dinero no llegó/)).toBeNull();
+    expect(screen.getByTestId("review-observe")).toHaveTextContent("El dinero no llegó");
     await fireEvent.press(screen.getByTestId("review-observe"));
 
+    // E-D06d: the sheet's one line, the field's one rule, no example.
     const sheet = await screen.findByTestId("observe-sheet");
-    expect(
-      within(sheet).getByText(
-        "Valeria verá el motivo y su plan quedará en pausa hasta que envíe un comprobante nuevo. Sus clases reservadas siguen en pie.",
-      ),
-    ).toBeOnTheScreen();
-    expect(
-      within(sheet).getByText("La clienta lo verá tal cual. Máximo 300 caracteres."),
-    ).toBeOnTheScreen();
+    expect(within(sheet).getByText("El plan de Valeria queda en pausa.")).toBeOnTheScreen();
+    expect(within(sheet).getByText("Máximo 300 caracteres.")).toBeOnTheScreen();
+    expect(within(sheet).getByTestId("observe-reason")).not.toHaveProp("placeholder");
     expect(within(sheet).getByTestId("observe-confirm")).toBeDisabled();
     await fireEvent.changeText(
       within(sheet).getByTestId("observe-reason"),
@@ -141,9 +138,11 @@ describe("Observar pago", () => {
       reason: "El banco no muestra la transferencia.",
     });
 
-    // She stays on the review, which now reads the hold, not on Hoy.
+    // She stays on the review, which now reads the hold, not on Inicio.
     expect(await screen.findByText("Pago observado")).toBeOnTheScreen();
-    await waitFor(() => expect(screen.getByTestId("review-state")).toHaveTextContent("En pausa"));
+    await waitFor(() =>
+      expect(screen.getByTestId("review-state")).toHaveTextContent("Esperando nuevo comprobante"),
+    );
     expect(
       within(screen.getByTestId("review-observed-by")).getByText("Observado por Paola Mendoza"),
     ).toBeOnTheScreen();
@@ -166,7 +165,7 @@ describe("Observar pago", () => {
     expect(within(observed).getByText("Observado por Andrea Vaca Díez")).toBeOnTheScreen();
     expect(within(screen.getByTestId("review-reason")).getByText("Motivo")).toBeOnTheScreen();
     expect(screen.getByText("El banco no muestra la transferencia.")).toBeOnTheScreen();
-    expect(screen.getByTestId("review-state")).toHaveTextContent("En pausa");
+    expect(screen.getByTestId("review-state")).toHaveTextContent("Esperando nuevo comprobante");
     expect(screen.queryByTestId("review-observe")).toBeNull();
   });
 
@@ -181,10 +180,11 @@ describe("Observar pago", () => {
     );
     await fireEvent.press(row);
 
-    expect(await screen.findByText("Pago anulado")).toBeOnTheScreen();
-    expect(screen.getByTestId("review-state")).toHaveTextContent("Anulada");
+    // E-D06b: titled by her name, the hero tagged «Anulado».
+    expect(await screen.findByRole("header", { name: "Pago de Valeria" })).toBeOnTheScreen();
+    expect(screen.getByTestId("review-state")).toHaveTextContent("Anulado");
     expect(
-      within(screen.getByTestId("review-decided-by")).getByText("Aprobado por Paola Mendoza"),
+      within(screen.getByTestId("review-decided-by")).getByText("Confirmado por Paola Mendoza"),
     ).toBeOnTheScreen();
     expect(
       within(screen.getByTestId("review-voided-by")).getByText("Anulado por Emma Rojas"),
@@ -193,7 +193,7 @@ describe("Observar pago", () => {
     expect(screen.queryByTestId("review-observe")).toBeNull();
   });
 
-  it("queues a new receipt tagged «Regularización» and approves it", async () => {
+  it("queues a new receipt tagged «Nuevo comprobante» and approves it", async () => {
     const approve = jest.fn(() => new Response(null, { status: 204 }));
     const { row, screen } = await openReview(
       reviewOf({
@@ -206,7 +206,7 @@ describe("Observar pago", () => {
       { "POST /api/v1/administrator/payments/payment-1/regularization/approve": approve },
       { ...valeria, regularization: true },
     );
-    expect(within(row).getByText("Regularización")).toBeOnTheScreen();
+    expect(within(row).getByText("Nuevo comprobante")).toBeOnTheScreen();
     await fireEvent.press(row);
 
     await fireEvent.press(await screen.findByTestId("review-confirm"));
@@ -225,10 +225,8 @@ describe("Observar pago", () => {
     await fireEvent.press(row);
 
     await fireEvent.press(await screen.findByTestId("review-reject"));
-    await fireEvent.changeText(
-      await screen.findByTestId("review-reject-reason"),
-      "El monto no coincide.",
-    );
+    await fireEvent.press(await screen.findByRole("radio", { name: "Otro motivo" }));
+    await fireEvent.changeText(screen.getByTestId("review-reject-reason"), "El monto no coincide.");
     await fireEvent.press(screen.getByTestId("review-reject-confirm"));
 
     await waitFor(() => expect(reject).toHaveBeenCalled());

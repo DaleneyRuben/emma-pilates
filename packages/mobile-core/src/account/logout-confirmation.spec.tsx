@@ -13,12 +13,10 @@ describe("LogoutConfirmationSheet", () => {
 
     const sheet = within(screen.getByTestId("logout-sheet"));
     expect(sheet.getByText("¿Cerrar sesión?")).toBeOnTheScreen();
-    expect(
-      sheet.getByText(
-        "Vuelves al inicio de sesión y tendrás que entrar de nuevo con tu correo y contraseña.",
-      ),
-    ).toBeOnTheScreen();
-    await fireEvent.press(sheet.getByRole("button", { name: "Cancelar" }));
+    // C18l, E-F04: the question and the action, no note and no «Cancelar».
+    expect(sheet.queryByText(/Vuelves al inicio de sesión/)).toBeNull();
+    expect(sheet.queryByText("Cancelar")).toBeNull();
+    await fireEvent.press(sheet.getByRole("button", { name: "Cerrar" }));
     expect(onDismiss).toHaveBeenCalledTimes(1);
     expect(logout).not.toHaveBeenCalled();
 
@@ -27,7 +25,7 @@ describe("LogoutConfirmationSheet", () => {
   });
 
   // Owner decision 10 (2026-12-01): the confirm button is an outline in
-  // Destructivo, never filled; «Cancelar» stays a quiet link.
+  // Destructivo, never filled; the X closes the sheet.
   it("outlines «Cerrar sesión» in Destructivo", async () => {
     const screen = await render(
       <LogoutConfirmationSheet logout={jest.fn()} onDismiss={jest.fn()} visible />,

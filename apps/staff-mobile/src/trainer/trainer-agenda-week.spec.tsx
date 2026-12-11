@@ -115,13 +115,13 @@ describe("Trainer agenda week at a glance (E1 B)", () => {
     const hero = await screen.findByTestId("next-class-hero");
     expect(within(hero).queryAllByTestId("hero-attendee")).toHaveLength(0);
     expect(within(hero).getByText("Achumani · 60 min")).toBeOnTheScreen();
-    expect(within(hero).getByText("7 de 8")).toBeOnTheScreen();
+    expect(within(hero).getByText("7/8 reservas · queda 1 lugar")).toBeOnTheScreen();
     const column = screen.getByTestId("agenda-column");
     const order = column.props.children.flat().filter(Boolean);
     expect(order[0].props.session.sessionId).toBe("session-next");
 
     await fireEvent.press(within(hero).getByRole("link", { name: /Ver la lista$/ }));
-    expect(await screen.findByText("No hay reservas para esta clase.")).toBeOnTheScreen();
+    expect(await screen.findByText("Sin reservas")).toBeOnTheScreen();
   });
 
   // Redesign I01T (decision 7): on a tablet the day's classes are rows beside
@@ -140,7 +140,7 @@ describe("Trainer agenda week at a glance (E1 B)", () => {
       selected: true,
     });
     const panel = within(screen.getByTestId("agenda-roster-panel"));
-    expect(await panel.findByText("No hay reservas para esta clase.")).toBeOnTheScreen();
+    expect(await panel.findByText("Sin reservas")).toBeOnTheScreen();
     expect(panel.queryByRole("button", { name: /^Volver/ })).toBeNull();
     // I01T: no title bar and no second screen in the panel; the block leads.
     expect(panel.queryByTestId("back-bar-block")).toBeNull();

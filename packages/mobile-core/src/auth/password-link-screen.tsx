@@ -61,16 +61,12 @@ const deadLinkBadge = { icon: "clock", tone: "primary" } as const;
 
 const deadLinkCopy = {
   client: {
-    expired:
-      "Las invitaciones vencen a los 7 días y sirven una sola vez. Pide en el estudio que te envíen una nueva.",
-    removed:
-      "Pasaron 30 días sin activarla, así que se eliminó. Para tener una cuenta, el estudio tiene que crear una invitación nueva.",
+    expired: "Pide al estudio una invitación nueva.",
+    removed: "Pasaron 30 días sin activarla. Pide al estudio una nueva.",
   },
   staff: {
-    expired:
-      "Las invitaciones vencen a los 7 días y sirven una sola vez. Pide a administración que te envíe una nueva.",
-    removed:
-      "Pasaron 30 días sin activarla, así que se eliminó. Para tener una cuenta, administración tiene que crear una invitación nueva.",
+    expired: "Pide a administración una invitación nueva.",
+    removed: "Pasaron 30 días. Pide a administración una invitación nueva.",
   },
 } as const;
 
@@ -182,7 +178,6 @@ export function PasswordLinkScreen({
   if (state === "loading") {
     return (
       <AuthenticationScreen staff={audience === "staff"} title="Comprobando enlace">
-        <Text variant="cuerpo">Estamos comprobando tu enlace seguro.</Text>
         <LinkCheckSkeleton />
       </AuthenticationScreen>
     );
@@ -201,8 +196,7 @@ export function PasswordLinkScreen({
         title="Tu cuenta está activa"
       >
         <Text variant="cuerpo" style={text}>
-          Tu correo quedó verificado. Inicia sesión con tu correo y la contraseña que acabas de
-          crear.
+          Tu correo quedó verificado.
         </Text>
       </AuthenticationScreen>
     );
@@ -224,32 +218,39 @@ export function PasswordLinkScreen({
     );
   }
 
-  if (state === "expired") {
+  // C21e: an expired reset link is its title and two ways on; E-A09 keeps the disc.
+  if (state === "expired" && !activation) {
     return (
       <AuthenticationScreen
         actions={
-          activation ? (
-            toLogin
-          ) : (
-            <>
-              <PrimaryButton label="Pedir un enlace nuevo" onPress={onRequestRecovery} />
-              <TextButton
-                label="Volver a iniciar sesión"
-                onPress={onLogin}
-                style={staff ? undefined : authStyles.link}
-              />
-            </>
-          )
+          <>
+            <PrimaryButton label="Pedir un enlace nuevo" onPress={onRequestRecovery} />
+            <TextButton
+              label="Ir a iniciar sesión"
+              onPress={onLogin}
+              style={staff ? undefined : authStyles.link}
+            />
+          </>
         }
+        badge={staff ? deadLinkBadge : undefined}
+        brand={staff}
+        staff={staff}
+        title="Este enlace ya no es válido"
+      />
+    );
+  }
+
+  if (state === "expired") {
+    return (
+      <AuthenticationScreen
+        actions={toLogin}
         badge={deadLinkBadge}
         brand={staff}
         staff={staff}
         title="Este enlace ya no es válido"
       >
         <Text variant="cuerpo" style={text}>
-          {activation
-            ? deadLinkCopy[audience].expired
-            : "Los enlaces para restablecer la contraseña vencen a los 30 minutos y sirven una sola vez. Pide uno nuevo."}
+          {deadLinkCopy[audience].expired}
         </Text>
       </AuthenticationScreen>
     );
@@ -273,11 +274,6 @@ export function PasswordLinkScreen({
       staff={staff}
       title={activation ? "Crea tu contraseña" : "Crea una contraseña nueva"}
     >
-      <Text variant="cuerpo">
-        {activation
-          ? "Elegir tu contraseña activa tu cuenta y confirma tu correo. Luego inicias sesión con ella."
-          : "Elige una contraseña nueva para tu cuenta."}
-      </Text>
       {failed ? (
         <FormAlert surface={staff ? "sheet" : "ground"}>
           No pudimos guardar la contraseña. Inténtalo de nuevo.
@@ -309,7 +305,6 @@ export function PasswordLinkScreen({
             label="Confirmar contraseña"
             onBlur={onBlur}
             onChangeText={onChange}
-            placeholder="Repite la contraseña"
             secureTextEntry
             value={value}
           />

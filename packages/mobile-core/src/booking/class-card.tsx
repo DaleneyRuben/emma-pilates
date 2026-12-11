@@ -74,7 +74,8 @@ export function NextClassHero({
   /** Who else is coming, by initials. */
   attendees?: readonly string[];
   detail?: string;
-  eyebrow: string;
+  /** Left out (E-I05's «Quién viene»), the line goes unless the places show. */
+  eyebrow?: string;
   onPress?: () => void;
   places?: string;
   /** Rule 32 beside a panel: the hero's class is the one open there, ringed in rosa 300. */
@@ -94,25 +95,31 @@ export function NextClassHero({
           testID={`${testID}-figure`}
         />
       )}
-      <View style={styles.heroTop}>
-        <Text style={styles.heroEyebrow} tone="onDark" variant="etiqueta">
-          {eyebrow}
-        </Text>
-        {places === undefined ? null : placesPill ? (
-          <View style={styles.heroPlaces}>
-            <View style={styles.heroPill}>
-              <Text variant="pastilla">{places}</Text>
+      {eyebrow === undefined && places === undefined ? null : (
+        <View style={styles.heroTop} testID="next-class-hero-top">
+          {eyebrow === undefined ? (
+            <View style={styles.heroEyebrow} />
+          ) : (
+            <Text style={styles.heroEyebrow} tone="onDark" variant="etiqueta">
+              {eyebrow}
+            </Text>
+          )}
+          {places === undefined ? null : placesPill ? (
+            <View style={styles.heroPlaces}>
+              <View style={styles.heroPill}>
+                <Text variant="pastilla">{places}</Text>
+              </View>
+              {placesChevron ? (
+                <Chevron size={18} strokeWidth={1.7} testID="hero-places-chevron" tone="onDark" />
+              ) : null}
             </View>
-            {placesChevron ? (
-              <Chevron size={18} strokeWidth={1.7} testID="hero-places-chevron" tone="onDark" />
-            ) : null}
-          </View>
-        ) : (
-          <Text tone="onDark" variant="pastilla">
-            {places}
-          </Text>
-        )}
-      </View>
+          ) : (
+            <Text tone="onDark" variant="pastilla">
+              {places}
+            </Text>
+          )}
+        </View>
+      )}
       <Text tone="onDark" variant={figure === undefined ? "titulo-bloque" : "titulo-seccion"}>
         {title}
       </Text>
@@ -342,7 +349,9 @@ const styles = StyleSheet.create({
   // Rule 32: the chosen row is filled rosa profundo.
   selected: { backgroundColor: colors.primary },
   heroDetail: { alignItems: "center", flexDirection: "row", gap: spacing.smd },
-  heroDetailText: { flexShrink: 1 },
+  // Tester Android A1: a shrink-only line is measured one line tall on Android
+  // and the hidden overflow clipped «reservas»; filling the row it wraps.
+  heroDetailText: { flex: 1, minWidth: 0 },
   heroFigure: {
     height: 112 / 1.07,
     opacity: 0.9,

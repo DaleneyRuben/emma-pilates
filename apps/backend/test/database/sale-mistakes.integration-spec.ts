@@ -71,9 +71,12 @@ describe('coordinator sales and sale mistake reports', () => {
       ' Cobré el plan equivocado ',
       carolina,
     );
+    // BG-12: administration sees who sold it and who reported it.
     expect(first).toEqual({
       reason: 'Cobré el plan equivocado',
       reportedAt: fixtureNow,
+      soldByName: 'Carolina Rivas',
+      reportedByName: 'Carolina Rivas',
     });
     await expect(
       mistakes.report(sale.id, 'Otra vez', carolina),

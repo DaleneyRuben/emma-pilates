@@ -20,8 +20,9 @@ const amountQuestion = "¿Cuánto le pagas?";
 const typed = (centavos: number) => moneyWithCents(centavos).replace("Bs ", "").replace(/\./g, "");
 
 /**
- * E-D32's «Monto · Cambiar» (not drawn): the amount actually paid, in the
- * large amount field of Cerrar caja (S25), prefilled with what she is owed.
+ * E-D32e/f: «Cambiar monto» opens «Monto», the amount actually paid in the
+ * large amount field of Cerrar caja (S25), prefilled with what she is owed;
+ * the question is the field's VoiceOver label only, as the board draws none.
  */
 export function AmountSheet({
   centavos,
@@ -50,8 +51,6 @@ export function AmountSheet({
       tone="primary"
       visible={visible}
     >
-      {/* E41: the question is read on screen too, not only by VoiceOver. */}
-      <Text variant="compacto-600">{amountQuestion}</Text>
       <View style={styles.amount}>
         <Text variant="titulo-fila">Bs</Text>
         <TextInput
@@ -66,7 +65,6 @@ export function AmountSheet({
           value={text}
         />
       </View>
-      <Text variant="cuerpo">Si le pagas otro monto, en Mis pagos ve lo que le pagaste.</Text>
     </ConfirmationSheet>
   );
 }
@@ -74,7 +72,7 @@ export function AmountSheet({
 const monthOf = (day: string) => day.slice(0, 7);
 
 /**
- * E-D32's «Fecha del pago · Cambiar» (not drawn): the day she paid, in the
+ * E-D32g/h: «Fecha del pago · Cambiar» opens the day she paid, in the
  * current month up to today (`date_in_future`). The calendar opens on its
  * first month, so an earlier month would hide today.
  */

@@ -54,6 +54,12 @@ describe("Client App render errors (MOB-053)", () => {
     await waitFor(() => {
       expect(screen.getByText("Algo salió mal")).toBeOnTheScreen();
     });
+    // C02z: the client app's own sentence, in Destructivo.
+    expect(
+      screen.getByText(
+        "No pudimos mostrar esta pantalla. Si vuelve a pasar, cierra y abre la app.",
+      ),
+    ).toHaveStyle({ color: "#A04640" });
     expect(screen.getByRole("tab", { name: "Perfil" })).toBeOnTheScreen();
     expect(screen.queryByText("Inicio recuperado")).not.toBeOnTheScreen();
 

@@ -8,4 +8,14 @@
 export interface SaleMistakeDto {
   reason: string;
   reportedAt: string;
+  /**
+   * The Staff Member who recorded the sale (BG-12)
+   * @nullable
+   */
+  soldByName?: string | null;
+  /**
+   * The Staff Member who reported the mistake (BG-12)
+   * @nullable
+   */
+  reportedByName?: string | null;
 }

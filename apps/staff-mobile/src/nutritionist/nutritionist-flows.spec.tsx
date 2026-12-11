@@ -38,23 +38,16 @@ describe("Nutritionist agenda and availability", () => {
     jest.restoreAllMocks();
   });
 
-  it("leads with the next Evaluation and cancels a selected one after confirming", async () => {
-    let cancelled = false;
+  it("leads with the next Evaluation and lists the rest under «Después»", async () => {
     const fetcher = routeFetcher(
       routes({
         "/api/v1/nutritionist/evaluations": () =>
           jsonResponse(
             page([
-              ...(cancelled
-                ? []
-                : [entry("evaluation-1", today, "23:00", "Valeria Áñez", "first")]),
+              entry("evaluation-1", today, "23:00", "Valeria Áñez", "first"),
               entry("evaluation-2", inDays(1), "09:45", "Lucía Justiniano", "follow_up"),
             ]),
           ),
-        "DELETE /api/v1/nutritionist/evaluations/evaluation-1": () => {
-          cancelled = true;
-          return new Response(null, { status: 204 });
-        },
       }),
     );
     const screen = await openApp(fetcher);
@@ -67,29 +60,13 @@ describe("Nutritionist agenda and availability", () => {
     expect(screen.getByText("Hoy · 23:00")).toBeOnTheScreen();
     expect(screen.getByText("Primera evaluación · 45 min")).toBeOnTheScreen();
     expect(screen.getByText("Después")).toBeOnTheScreen();
-    expect(screen.getByText("Mañana · 09:45")).toBeOnTheScreen();
-    expect(screen.getByText("Seguimiento")).toBeOnTheScreen();
+    expect(screen.getByText("09:45")).toBeOnTheScreen();
+    expect(screen.getByText("Mañana · Seguimiento")).toBeOnTheScreen();
     expect(screen.getByText("Nutricionista · " + todayHeading())).toBeOnTheScreen();
-
-    await fireEvent.press(screen.getByTestId("cancel-evaluation-evaluation-1"));
-    const sheet = within(screen.getByTestId("cancel-evaluation-sheet"));
-    expect(sheet.getByText(/ · Valeria Áñez$/)).toBeOnTheScreen();
-    expect(sheet.getByText("Le avisamos y el horario queda libre")).toHaveStyle({
-      fontSize: 14,
-    });
-    // Audit SF-11 (E-N02): the facts sit on 40 pt rosa 100 discs, no card.
-    expect(sheet.getAllByTestId("sheet-fact-disc")[0]).toHaveStyle({
-      backgroundColor: "#F9E7DF",
-      height: 40,
-    });
-    await fireEvent.press(sheet.getByRole("button", { name: "Sí, cancelar evaluación" }));
-
-    await waitFor(() => {
-      expect(screen.getByText("Evaluación cancelada")).toBeOnTheScreen();
-    });
-    expect(screen.queryByText("Valeria Áñez")).toBeNull();
-    expect(fetcher).toHaveBeenCalledWith(
-      "/api/v1/nutritionist/evaluations/evaluation-1",
+    // Staff usability 2.5: she no longer cancels an Evaluation.
+    expect(screen.queryByText("Cancelar evaluación")).toBeNull();
+    expect(fetcher).not.toHaveBeenCalledWith(
+      expect.anything(),
       expect.objectContaining({ method: "DELETE" }),
     );
   });
@@ -107,9 +84,8 @@ describe("Nutritionist agenda and availability", () => {
       borderColor: "#F9E7DF",
       borderRadius: 20,
     });
-    expect(
-      screen.getByText("Revisa tu disponibilidad para que las clientas puedan reservar."),
-    ).toBeOnTheScreen();
+    // E-N04: the title alone, no note.
+    expect(screen.queryByText(/Revisa tu disponibilidad/)).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Ver mi disponibilidad" }));
     await waitFor(() =>
       expect(screen.getAllByRole("button", { name: "Nuevo horario" })[0]).toBeOnTheScreen(),
@@ -152,14 +128,13 @@ describe("Nutritionist agenda and availability", () => {
       "Editar horario Jueves, 15:00 – 18:00",
       "Editar horario Sábado, 9:00 – 12:00",
     ]);
-    expect(screen.getByText("5 turnos · 2 con reserva")).toBeOnTheScreen();
-    expect(screen.getByText("4 turnos · 1 con reserva")).toBeOnTheScreen();
-    expect(screen.getByText("4 turnos · sin reservas")).toBeOnTheScreen();
+    // E-N05: the branch first, then the turnos and «reservado(s)».
+    expect(screen.getByText("Centro · 5 turnos · 2 reservados")).toBeOnTheScreen();
+    expect(screen.getByText("Centro · 4 turnos · 1 reservado")).toBeOnTheScreen();
+    expect(screen.getByText("Centro · 4 turnos · sin reservas")).toBeOnTheScreen();
     expect(screen.getByText("Desde el jue 1 oct")).toBeOnTheScreen();
-    // v2 S16: a tab root with the fixed «Nuevo horario» under the rows.
-    expect(
-      screen.getByText("Las clientas eligen turnos de 45 min dentro de estos rangos."),
-    ).toBeOnTheScreen();
+    // E-N05: no SoftNote about the 45-minute turnos.
+    expect(screen.queryByText(/Las clientas eligen turnos/)).toBeNull();
     expect(screen.getByText("Lun")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: /^Volver/ })).toBeNull();
     expect(screen.getAllByRole("button", { name: "Nuevo horario" })).toHaveLength(1);
@@ -183,9 +158,8 @@ describe("Nutritionist agenda and availability", () => {
         borderRadius: 20,
       });
     });
-    expect(
-      screen.getByText("Publica un rango y las clientas podrán reservar su evaluación."),
-    ).toBeOnTheScreen();
+    // E-N06: the title alone, no note.
+    expect(screen.queryByText(/Publica un rango/)).toBeNull();
   });
 
   it("publishes a new block from today at the only Branch", async () => {
@@ -213,9 +187,13 @@ describe("Nutritionist agenda and availability", () => {
     });
     expect(screen.queryByRole("button", { name: "Sucursal Centro" })).toBeNull();
     expect(screen.getByRole("button", { name: "Guardar" })).toBeDisabled();
+    // Tester OBS4 (round 2 rule): the disabled «Guardar» names what is missing.
+    expect(screen.getByText("Elige un día")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Martes" }));
+    expect(screen.getByText("Elige la hora de inicio")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Hora de inicio: Elegir" }));
     await pickTime(screen, "10:00");
+    expect(screen.getByText("Elige la hora de fin")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Hora de fin: Elegir" }));
     await pickTime(screen, "12:15");
     expect(screen.getByText("3 turnos de 45 min")).toBeOnTheScreen();
@@ -260,6 +238,7 @@ describe("Nutritionist agenda and availability", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Hora de fin: Elegir" }));
     await pickTime(screen, "11:00");
     expect(screen.getByRole("button", { name: "Guardar" })).toBeDisabled();
+    expect(screen.getByText("Elige la sucursal")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Sucursal Urubó" }));
     await fireEvent.press(screen.getByRole("button", { name: "Guardar" }));
 
@@ -353,9 +332,10 @@ describe("Nutritionist agenda and availability", () => {
       screen.getByRole("button", { name: "Editar horario Lunes, 9:00 – 13:00" }),
     );
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Eliminar horario" })).toBeOnTheScreen();
+      expect(screen.getByRole("button", { name: "Quitar horario" })).toBeOnTheScreen();
     });
-    await fireEvent.press(screen.getByRole("button", { name: "Eliminar horario" }));
+    // E-N08: «Eliminar horario» is now «Quitar horario».
+    await fireEvent.press(screen.getByRole("button", { name: "Quitar horario" }));
 
     const sheet = within(screen.getByTestId("block-change-sheet"));
     expect(sheet.getByText("¿Quitar este horario?")).toBeOnTheScreen();

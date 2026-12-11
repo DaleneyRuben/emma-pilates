@@ -90,4 +90,22 @@ describe("OutlinedButton testID", () => {
       screen.getByRole("button", { name: "Registrar pago en efectivo" }),
     );
   });
+
+  // E-D36 «acciones-qr» (tester item 6): two buttons side by side keep 8 pt
+  // inside their outline, so «Guardar en fotos» stays on one line.
+  it("keeps 8 pt inside the outline when tight", async () => {
+    const screen = await render(
+      <OutlinedButton
+        icon="image"
+        label="Guardar en fotos"
+        onPress={jest.fn()}
+        size="compact"
+        tight
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Guardar en fotos" })).toHaveStyle({
+      paddingHorizontal: 8,
+    });
+  });
 });

@@ -92,9 +92,10 @@ describe("Mis facturas", () => {
       screen.getByTestId("empty-state-illustration", { includeHiddenElements: true }),
     ).toBeOnTheScreen();
     expect(screen.queryByTestId("empty-state-disc", { includeHiddenElements: true })).toBeNull();
+    // §3.6: an empty state is its drawing and one sentence, no second line.
     expect(
-      screen.getByText("Cuando pidas factura al pagar, el estudio la sube aquí y te avisamos."),
-    ).toBeOnTheScreen();
+      screen.queryByText("Cuando pidas factura al pagar, el estudio la sube aquí y te avisamos."),
+    ).toBeNull();
   });
 
   it("lists ready, in-preparation and voided invoices", async () => {
@@ -253,6 +254,10 @@ describe("Mis facturas", () => {
     expect(
       await screen.findByText("No pudimos descargar la factura. Inténtalo de nuevo."),
     ).toBeOnTheScreen();
+    // Round 2 (C17j): a failure is red.
+    expect(screen.getByText("No pudimos descargar la factura. Inténtalo de nuevo.")).toHaveStyle({
+      color: "#A04640",
+    });
     // Audit CH-08 (C17c, C17j): the notice and «Descargar» follow the data
     // card in the content, with no white panel of their own.
     const actions = screen.getByTestId("invoice-actions");

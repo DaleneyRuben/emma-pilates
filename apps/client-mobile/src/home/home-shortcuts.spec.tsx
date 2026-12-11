@@ -115,14 +115,15 @@ describe("Client Home shortcut tiles", () => {
     // Audit row 18: the rows share one white card, a hairline between them.
     expect(screen.getByTestId("shortcut-rows")).toHaveStyle({ backgroundColor: "#FFFBFB" });
     expect(screen.getAllByTestId("shortcut-divider")).toHaveLength(1);
-    expect(screen.getByText("Mira los horarios")).toBeOnTheScreen();
+    // Round 2 (C02b, 02Tb): one line per row, no note under the label.
+    expect(screen.queryByText("Mira los horarios")).toBeNull();
     expect(screen.queryByText("Necesitas un plan activo")).toBeNull();
     expect(screen.queryByTestId("shortcut-lock", hidden)).toBeNull();
     expect(screen.getAllByTestId("shortcut-row-chevron", hidden)).toHaveLength(2);
     // Audit CB-16 (C02b fila): gap 10, padding 10/12, min-height 48, a 16 pt chevron.
     expect(row).toHaveStyle({ gap: 10, minHeight: 48, paddingHorizontal: 12, paddingVertical: 10 });
     expect(screen.getAllByTestId("shortcut-row-chevron", hidden)[0]).toHaveProp("width", 16);
-    expect(screen.getByText("Agenda tu cita")).toBeOnTheScreen();
+    expect(screen.queryByText("Agenda tu cita")).toBeNull();
     // Walkthrough n.º 22 (C02b): only a paid plan can give a free class.
     expect(screen.queryByRole("button", { name: "Invita a una amiga" })).toBeNull();
     expect(screen.queryByText("Su primera clase es gratis")).toBeNull();

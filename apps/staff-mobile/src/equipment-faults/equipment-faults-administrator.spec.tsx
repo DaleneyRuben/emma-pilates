@@ -60,7 +60,7 @@ describe("Fallas de equipos for the Administrator", () => {
   it("opens the Branch's faults from the push, for both roles", () => {
     for (const [role, tab] of [
       ["administrator", "PaymentsTab"],
-      ["coordinator", "ScheduleTab"],
+      ["coordinator", "HomeTab"],
     ] as const) {
       expect(staffNotificationDestination(role, "equipment_issues", "branch-urubo")).toEqual([
         tab,

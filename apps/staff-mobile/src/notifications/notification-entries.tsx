@@ -11,7 +11,7 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { PlainRow, PlainRowGroup, rowIndent } from "../ui/plain-rows";
-import { type NotificationEntry, notificationIcon } from "./notification-groups";
+import { type NotificationEntry, notificationIcon, singleNoticeLabel } from "./notification-groups";
 import { feedbackLine } from "./review-notices";
 
 // ADR-0067: once permission is denied the app never asks again; the inbox
@@ -24,7 +24,7 @@ export function DeniedNotice() {
     <Aviso
       action={{ label: "Abrir Ajustes", onPress: openSettings }}
       icon="bell"
-      message="Las notificaciones están desactivadas en este dispositivo. Actívalas para enterarte a tiempo de cambios y recordatorios."
+      message="Las notificaciones están desactivadas."
       testID="notifications-denied-notice"
     />
   );
@@ -48,7 +48,7 @@ function NoticeRow({
   const line =
     notification.feedback === undefined || notification.feedback === null
       ? {
-          title: notification.message,
+          title: singleNoticeLabel(notification),
           detail: formatNotificationTime(notification.createdAt, now),
         }
       : feedbackLine(notification, now);
@@ -124,9 +124,10 @@ export function NotificationEntries({
             accessibilityLabel={`${entry.label}${unread}`}
             accessibilityState={{ expanded: open }}
             chevron={open ? "up" : "down"}
+            // E-F06b: an opened group drops the time; its notices carry theirs.
             detail={[
               entry.unreadCount > 0 ? `${entry.unreadCount} sin leer` : null,
-              newest === undefined ? null : formatNotificationTime(newest.createdAt, now),
+              open || newest === undefined ? null : formatNotificationTime(newest.createdAt, now),
             ]
               .filter(Boolean)
               .join(" · ")}

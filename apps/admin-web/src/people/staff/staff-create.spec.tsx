@@ -96,11 +96,7 @@ describe("AW24 Nuevo miembro on a desktop browser", () => {
     await user.click(within(panel).getByRole("button", { name: "Guardar" }));
     expect(await within(panel).findByText("Escribe el nombre.")).toBeVisible();
     expect(within(panel).getByText("Escribe un correo válido.")).toBeVisible();
-    expect(
-      within(panel).getByText(
-        "Escribe su celular. Lo necesitamos para escribirle por WhatsApp.",
-      ),
-    ).toBeVisible();
+    expect(within(panel).getByText("Escribe su celular.")).toBeVisible();
     expect(
       within(panel).getByText(
         "La asistente lo usa para escribirle por WhatsApp.",

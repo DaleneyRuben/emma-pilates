@@ -12,7 +12,6 @@ export type EmptyStateProps =
       icon: IconName;
       /** The board's drawing in place of the glyph (rule 24). */
       illustration?: number;
-      message: string;
       /** The glyph alone, without its disc (FIX-082). */
       plainIcon?: boolean;
       title: string;
@@ -29,7 +28,6 @@ export type EmptyStateProps =
       icon?: IconName;
       /** The board's drawing in place of the glyph (rule 24). */
       illustration?: number;
-      message?: string;
       title: string;
       /** `plain` is centred both ways on the screen. */
       variant: "plain";
@@ -37,9 +35,13 @@ export type EmptyStateProps =
 
 const layouts = { card: "card", framed: "ground", panel: "prompt", plain: "centred" } as const;
 
-/** An empty state drawn as v2's state block (follow-up 225 §6, `StateScreen`). */
+/**
+ * An empty state drawn as v2's state block (follow-up 225 §6, `StateScreen`):
+ * the drawing or glyph and one sentence, the title, and the next step if
+ * any; never a second line (design principles §3.6).
+ */
 export function EmptyState(props: EmptyStateProps) {
-  const { icon, illustration, message, title, variant = "framed" } = props;
+  const { icon, illustration, title, variant = "framed" } = props;
   const action = props.variant === "plain" ? props.action : undefined;
   const plainIcon = props.variant === "plain" ? false : props.plainIcon;
   const testID = props.variant === "plain" ? undefined : props.testID;
@@ -49,7 +51,6 @@ export function EmptyState(props: EmptyStateProps) {
       illustration={illustration}
       layout={layouts[variant]}
       plainIcon={plainIcon}
-      note={message}
       testID={testID}
       testIDPrefix="empty-state"
       title={title}

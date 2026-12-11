@@ -32,8 +32,8 @@ describe("Assistant Client flows", () => {
     });
     // Board E-C03: the side drawing in its 148 pt disc.
     expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({ height: 148 });
-    // v2 S04: the empty search offers the new file directly.
-    expect(screen.getByText("Revisa cómo lo escribiste o crea una ficha nueva.")).toBeOnTheScreen();
+    // E-C03: the empty search offers the new file directly, with no second line.
+    expect(screen.queryByText("Revisa cómo lo escribiste o crea una ficha nueva.")).toBeNull();
     expect(screen.getByTestId("client-search-empty-new-client")).toBeOnTheScreen();
     expect(screen.getByText("Asistente · Centro")).toBeOnTheScreen();
 
@@ -52,7 +52,7 @@ describe("Assistant Client flows", () => {
     // Follow-up 285: the count is `cifra-grande`, its unit `destacado`.
     expect(screen.getByText("5")).toHaveStyle({ fontFamily: "Lora_500Medium", fontSize: 34 });
     expect(screen.getByText("clases disponibles")).toBeOnTheScreen();
-    expect(screen.getByText("5 de 8 del plan · vence el lun 12 oct")).toBeOnTheScreen();
+    expect(screen.getByText("Vence el lun 12 oct")).toBeOnTheScreen();
     expect(screen.queryByText("Clases extra: 1 · Regalo de bienvenida")).toBeNull();
     expect(screen.getByText("Activa")).toBeOnTheScreen(); // E4 A: the 600 hero
     expect(screen.getByTestId("client-plan-card")).toHaveStyle({ backgroundColor: "#93615D" });
@@ -83,7 +83,7 @@ describe("Assistant Client flows", () => {
         }),
     });
     expect(screen.getByText("7")).toBeOnTheScreen();
-    expect(screen.getByText("5 del plan + 2 extra · vence el lun 12 oct")).toBeOnTheScreen();
+    expect(screen.getByText("Vence el lun 12 oct")).toBeOnTheScreen();
   });
 
   it("lists the Client's Bookings in their three states, cancels one after confirming, and shows the history by month", async () => {
@@ -104,15 +104,15 @@ describe("Assistant Client flows", () => {
     expect(screen.getByRole("tab", { name: "Próximas" })).toHaveProp("accessibilityState", {
       selected: true,
     });
+    // Staff usability 3.2 (E-R07): «Cambiar de clase» and «Cancelar» on each booking.
     await waitFor(() => {
-      expect(screen.getByText(/faltan menos de 2 h 30$/)).toBeOnTheScreen();
+      expect(screen.getAllByRole("button", { name: "Cambiar de clase" })).toHaveLength(2);
     });
     expect(screen.getByText("En lista de espera")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Reprogramar" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Salir de la lista" })).toBeDisabled();
     expect(screen.getByText("Solo en tus sucursales")).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Cancelar reserva" }));
+    await fireEvent.press(screen.getByTestId("booking-cancel-booking-far"));
     await waitFor(() => {
       expect(screen.getByText("¿Cancelar esta reserva de Lucía Fernández?")).toBeOnTheScreen();
     });
@@ -148,18 +148,20 @@ describe("Assistant Client flows", () => {
     await waitFor(() => {
       expect(screen.getByLabelText("Reservar una clase")).toBeOnTheScreen();
     });
-    expect(screen.getByText(/^Reservando para Lucía Fernández/)).toBeOnTheScreen();
+    // Redesign E-R01: the header names her, so the banner is gone here.
+    expect(screen.queryByTestId("client-banner")).toBeNull();
     await waitFor(() => {
       expect(screen.getByRole("button", { name: /^Reformer Pilates \d/ })).toBeOnTheScreen();
     });
     await fireEvent.press(screen.getByRole("button", { name: /^Reformer Pilates \d/ }));
     await waitFor(() => {
-      expect(screen.getByText("lugares libres de 12")).toBeOnTheScreen();
+      expect(screen.getByText("reservas")).toBeOnTheScreen();
     });
+    // E-R03 keeps the banner; the «Se descuenta…» line is gone.
     expect(screen.getByText(/^Reservando para Lucía Fernández/)).toBeOnTheScreen();
     expect(
-      screen.getByText("Se descuenta 1 clase de su plan. Le avisamos por notificación."),
-    ).toBeOnTheScreen();
+      screen.queryByText("Se descuenta 1 clase de su plan. Le avisamos por notificación."),
+    ).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Reservar para Lucía" }));
     await waitFor(() => {
@@ -196,12 +198,9 @@ describe("Assistant Client flows", () => {
     });
 
     await fireEvent.press(screen.getByTestId("client-overview-bookings"));
+    await fireEvent.press(await screen.findByTestId("booking-reschedule-booking-soon"));
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Reprogramar" })).toBeOnTheScreen();
-    });
-    await fireEvent.press(screen.getByRole("button", { name: "Reprogramar" }));
-    await waitFor(() => {
-      expect(screen.getByLabelText("Reprogramar clase")).toBeOnTheScreen();
+      expect(screen.getByRole("header", { name: "Cambiar de clase" })).toBeOnTheScreen();
     });
     await waitFor(() => {
       expect(screen.getByRole("button", { name: /^Reformer Pilates \d/ })).toBeOnTheScreen();
@@ -219,7 +218,7 @@ describe("Assistant Client flows", () => {
     await waitFor(() => {
       expect(screen.getByLabelText("Lucía Fernández")).toBeOnTheScreen();
     });
-    expect(screen.queryByLabelText("Reprogramar clase")).toBeNull();
+    expect(screen.queryByRole("header", { name: "Cambiar de clase" })).toBeNull();
   });
 
   it("records a cash Payment for the Plan's full price, never Credit, and returns to the overview (PAY-005)", async () => {
@@ -276,8 +275,9 @@ describe("Assistant Client flows", () => {
     });
     expect(screen.getByText("Bs 780")).toBeOnTheScreen();
     expect(screen.queryByText(/crédito/)).toBeNull();
-    // BKM-005: S09 states validity in days, never months.
-    expect(screen.getByText("8 clases · válido por 30 días")).toBeOnTheScreen();
+    // BKM-005: S09 states validity in days, never months; E-P01 «Válido 30 días».
+    expect(screen.getAllByText("Válido 30 días")).toHaveLength(2);
+    expect(screen.queryByText(/válido por/)).toBeNull();
     expect(screen.queryByText(/\bmes(es)?\b/)).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: /^Paquete de 8 clases,/ }));
@@ -291,7 +291,7 @@ describe("Assistant Client flows", () => {
     expect(screen.getByText("Lucía Fernández · Paquete de 8 clases")).toBeOnTheScreen();
     expect(screen.queryByText("Crédito aplicado")).toBeNull();
     expect(screen.getByText("A cobrar")).toBeOnTheScreen();
-    expect(screen.getByText("8 clases · Bs 560")).toBeOnTheScreen();
+    expect(screen.getByText("Precio · Bs 560")).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar Bs 560 en efectivo" }));
     await waitFor(() => {
@@ -307,14 +307,12 @@ describe("Assistant Client flows", () => {
       idempotencyKey: expect.stringMatching(/^[0-9a-f-]{36}$/),
     });
     // v2: a centred state, «8 clases» once.
-    expect(
-      screen.getByText("El plan de Lucía ya está activo y el efectivo entró en la caja de hoy."),
-    ).toBeOnTheScreen();
+    expect(screen.getByText("El plan de Lucía ya está activo.")).toBeOnTheScreen();
     expect(screen.getAllByText("8 clases")).toHaveLength(1);
     expect(screen.getByText("Cobrado en efectivo")).toBeOnTheScreen();
     expect(screen.getByText("jue 22 oct")).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByTestId("cash-back-to-client"));
+    await fireEvent.press(screen.getByRole("button", { name: "Volver a Clientas" }));
     await waitFor(() => {
       expect(screen.getByLabelText("Buscar clienta")).toBeOnTheScreen();
     });

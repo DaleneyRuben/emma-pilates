@@ -8,6 +8,7 @@ import {
   spacing,
   Text,
   useInDetailPanel,
+  useMobileIdentity,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
@@ -23,6 +24,8 @@ import { payGroups } from "./pay-groups";
 import { statementStatus, totalStateLine } from "./pay-ledger";
 import { payPeriodHeading } from "./pay-period-heading";
 import { PaymentStrip } from "./pay-statement-card";
+import { UnpaidWorkLinks } from "./unpaid-work-link";
+import { unpaidWork } from "./pay-unpaid-work";
 import { StatementGate } from "./statement-gate";
 import { useReceiptViewer } from "./receipt-viewer";
 import { useOwnPay } from "./use-own-pay";
@@ -32,8 +35,8 @@ import { FootColumn, FootColumnScrollView } from "../ui/foot-column";
 type StatementNavigation = {
   goBack: () => void;
   navigate: (
-    screen: "PayGroup" | "PayStatement",
-    params: { statementId: string; group: PayGroupKey },
+    ...args:
+      ["AgendaTab"] | ["PayGroup" | "PayStatement", { statementId: string; group: PayGroupKey }]
   ) => void;
 };
 
@@ -43,7 +46,7 @@ export type PayStatementParams = { statementId: string; group?: PayGroupKey };
 // its state lead in Palo de rosa; each concept is a row that opens by day.
 export function PayStatementScreen({ route }: { route: { params: PayStatementParams } }) {
   const navigation = useNavigation<StatementNavigation>();
-  // Audit E7 (rule 1): «‹ Mis pagos» or «‹ Liquidación», the screen under it.
+  // Audit E7 (rule 1): «‹ Mis pagos» or «‹ Tu pago», the screen under it.
   const backLabel = usePreviousScreenLabel();
   // Its own 560 pt column, except beside Mis pagos (M06T), where it fills the panel.
   const inPanel = useInDetailPanel();
@@ -54,6 +57,7 @@ export function PayStatementScreen({ route }: { route: { params: PayStatementPar
   const [picked, setPicked] = useState<PayGroupKey | null>(route.params.group ?? null);
   const pay = useOwnPay();
   const receipts = useReceiptViewer();
+  const role = useMobileIdentity().session?.role;
 
   const header = <BackBar back="Mis pagos" onBack={() => navigation.goBack()} />;
   return (
@@ -63,6 +67,7 @@ export function PayStatementScreen({ route }: { route: { params: PayStatementPar
         const status = statementStatus(statement, payments);
         const groups = payGroups(statement.lines);
         const chosen = groups.find((group) => group.key === picked)?.key ?? groups[0]?.key ?? null;
+        const unpaid = unpaidWork(statement, role);
         const open = (group: PayGroupKey) => {
           if (split) setPicked(group);
           // Beside Mis pagos the concept opens on the statement split of its own.
@@ -72,9 +77,9 @@ export function PayStatementScreen({ route }: { route: { params: PayStatementPar
         };
         const body = (
           <FootColumn style={styles.body} testID="pay-statement">
-            {/* E-M06: the period is the band's title under its «Liquidación» capsule. */}
+            {/* E-M06 (decision 1.4): the period is the title under its «Tu pago» capsule. */}
             <ScreenHeader
-              eyebrow={status.kind === "open" ? "Periodo en curso" : "Liquidación"}
+              eyebrow="Tu pago"
               backLabel={backLabel}
               onBack={() => navigation.goBack()}
               title={heading}
@@ -97,7 +102,18 @@ export function PayStatementScreen({ route }: { route: { params: PayStatementPar
               </EmphasisCard>
               <PaymentStrip onReceipt={receipts.show} status={status} />
               {receipts.error}
-              <PayGroupRows groups={groups} onOpen={open} selectedKey={split ? chosen : null} />
+              <PayGroupRows
+                groups={groups}
+                // E-M12, E-M01T: what is not paid yet, between the bar and the rows.
+                lead={
+                  <UnpaidWorkLinks
+                    lines={unpaid}
+                    onPress={() => navigation.navigate("AgendaTab")}
+                  />
+                }
+                onOpen={open}
+                selectedKey={split ? chosen : null}
+              />
             </FootColumnScrollView>
           </FootColumn>
         );

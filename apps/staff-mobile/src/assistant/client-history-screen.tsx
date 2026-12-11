@@ -55,7 +55,6 @@ export function ClientHistoryScreen({ route }: { route: { params: ClientContext 
         <EmptyState
           icon="clock"
           illustration={illustrations.cobra}
-          message="Aquí verás las clases a las que asistió."
           title="Todavía no tomó clases"
           variant="plain"
         />

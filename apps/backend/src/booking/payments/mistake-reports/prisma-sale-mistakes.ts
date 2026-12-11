@@ -9,7 +9,33 @@ import {
   type ReportedSale,
 } from './sale-mistake-rules';
 
-export type SaleMistakeView = { reason: string; reportedAt: Date };
+export type SaleMistakeView = {
+  reason: string;
+  reportedAt: Date;
+  soldByName: string | null;
+  reportedByName: string | null;
+};
+
+// BG-12: administration reads who sold the Payment and who reported it.
+const staffName = { select: { staffMember: { select: { name: true } } } };
+const reportSelect = {
+  reason: true,
+  reportedAt: true,
+  reportedByAccount: staffName,
+} as const;
+const toView = (
+  report: {
+    reason: string;
+    reportedAt: Date;
+    reportedByAccount: { staffMember: { name: string } | null };
+  },
+  seller: { staffMember: { name: string } | null },
+): SaleMistakeView => ({
+  reason: report.reason,
+  reportedAt: report.reportedAt,
+  soldByName: seller.staffMember?.name ?? null,
+  reportedByName: report.reportedByAccount.staffMember?.name ?? null,
+});
 
 const states: Record<string, ReportedSale['state']> = {
   PENDING: 'pending',
@@ -46,10 +72,11 @@ export const createPrismaSaleMistakes = (
                 id: true,
                 state: true,
                 submittedByAccountId: true,
+                submittedByAccount: staffName,
                 client: { select: { name: true } },
                 mistakeReports: {
                   where: { deletedAt: null },
-                  select: { reason: true, reportedAt: true },
+                  select: reportSelect,
                 },
               },
             });
@@ -69,7 +96,10 @@ export const createPrismaSaleMistakes = (
               },
               reason,
             );
-            if (decided.change === 'nothing') return existing;
+            // reportChange answers «nothing» only once a report exists.
+            if (decided.change === 'nothing' && existing !== null) {
+              return toView(existing, sale.submittedByAccount);
+            }
             const report = await transaction.paymentMistakeReport.create({
               data: {
                 paymentId: sale.id,
@@ -77,7 +107,7 @@ export const createPrismaSaleMistakes = (
                 reason: decided.reason,
                 reportedAt: instant,
               },
-              select: { id: true, reason: true, reportedAt: true },
+              select: { id: true, ...reportSelect },
             });
             const administrators = await transaction.account.findMany({
               where: {
@@ -101,7 +131,7 @@ export const createPrismaSaleMistakes = (
                 occurredAt: instant,
               });
             }
-            return { reason: report.reason, reportedAt: report.reportedAt };
+            return toView(report, sale.submittedByAccount);
           },
           { isolationLevel: 'Serializable' },
         ),
@@ -116,14 +146,15 @@ export const createPrismaSaleMistakes = (
       }
       const sale = await prisma.payment.findUnique({
         where: { id: paymentId },
-        select: { submittedByAccountId: true },
+        select: { submittedByAccountId: true, submittedByAccount: staffName },
       });
       if (sale === null) throw new AdministrationError('sale_not_found');
       requireSellerOrAdministrator(principal, sale);
-      return prisma.paymentMistakeReport.findFirst({
+      const report = await prisma.paymentMistakeReport.findFirst({
         where: { paymentId, deletedAt: null },
-        select: { reason: true, reportedAt: true },
+        select: reportSelect,
       });
+      return report === null ? null : toView(report, sale.submittedByAccount);
     },
   };
 };

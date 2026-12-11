@@ -96,7 +96,7 @@ export async function openPlanDetail(
   });
   await fireEvent.press(screen.getByRole("button", { name: /^Paquete de 8 clases,/ }));
   await waitFor(() => {
-    expect(screen.getByText("Desglose")).toBeOnTheScreen();
+    expect(screen.getByText("Total")).toBeOnTheScreen();
   });
   return screen;
 }

@@ -27,6 +27,7 @@ import {
   Chevron,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
+import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { faultsParams } from "../../equipment-faults/equipment-faults-row";
@@ -37,17 +38,23 @@ import { usePendingInvoiceCount } from "../../invoices/invoices-screen";
 import { useOwnRoleLabel } from "../../profile/staff-labels";
 import { useStaffFetcher } from "../../staff-fetcher";
 import { AllClearCard } from "../../ui/all-clear-card";
+import { allClearPill, HomeTile } from "../../ui/home-tile";
 import { bodyScroll } from "../../ui/card-pieces";
 import { RootHeader } from "../../ui/root-header";
+import { useIsTablet } from "../../ui/use-is-tablet";
 import type { PaymentsNotice } from "../pending-payments-screen";
 import { staffPayQueryKey, useStaffPay } from "../salaries/use-staff-pay";
-import { allClearPill, HomeTile } from "./home-tile";
-import { useCashToday } from "./use-cash-today";
+import { cashTile, useCashToday } from "./use-cash-today";
+import { pendingReviewKeys, usePendingReviews } from "./use-pending-reviews";
 
 type HomeNavigation = {
   navigate: {
     (screen: "EquipmentFaults", params: EquipmentFaultsParams): void;
-    (screen: "CashClose" | "Freezes" | "Invoices" | "PendingPayments" | "Salaries"): void;
+    (screen: "DaysOffRequest", params: { dayOffId: string }): void;
+    (
+      screen:
+        "AttendanceReviews" | "CashClose" | "Freezes" | "Invoices" | "PendingPayments" | "Salaries",
+    ): void;
   };
   setParams: (params: { notice?: PaymentsNotice }) => void;
 };
@@ -55,9 +62,21 @@ type HomeNavigation = {
 const counted = (count: number, label: string) => (count > 0 ? label : allClearPill);
 
 /**
- * E-D01 (owner, 2026-11-28, «Mosaico»): the Administrator's home. The
- * payments to confirm lead as the one 600 block; Sueldos, Caja de hoy,
- * Fallas de equipos and Congelamientos are tiles, Facturas por subir a row.
+ * E-D01b, E-D01c: a single decision lands here only once the queue is empty,
+ * so its notice names the last payment; the later-plan notices stay (E-D03).
+ */
+const homeNotice = (notice: string) =>
+  notice === "Pago confirmado"
+    ? "Confirmaste el último pago"
+    : notice === "Pago rechazado"
+      ? "Rechazaste el último pago"
+      : notice;
+
+/**
+ * E-D01 (owner, 2026-11-28, «Mosaico»; redesign round 2): the
+ * Administrator's home. The payments to confirm lead as the one 600 block;
+ * Sueldos, Caja de hoy, Fallas de equipos, Congelamientos, Asistencia por
+ * revisar and Días libres por aprobar are tiles, Facturas por subir a row.
  * «Cancelar una clase» lives in Horario only.
  */
 export function AdministratorHomeScreen({
@@ -77,7 +96,10 @@ export function AdministratorHomeScreen({
   const staffPay = useStaffPay();
   const toPay = staffPay.data?.status === 200 ? staffPay.data.data.toPay : undefined;
   const cash = useCashToday();
+  const tablet = useIsTablet();
+  const reviews = usePendingReviews();
   const queryKeys = [
+    ...pendingReviewKeys,
     getListPendingPaymentsQueryKey(),
     getListRequestedFreezesQueryKey(),
     getListStaffInvoicesQueryKey(),
@@ -101,10 +123,10 @@ export function AdministratorHomeScreen({
     notice === null ? null : (
       <BrandToast
         onClose={paymentsNotice !== null ? clearPaymentsNotice : impersonation.clearNotice}
-        title={notice}
+        title={homeNotice(notice)}
       />
     );
-  const header = <RootHeader bell eyebrow={roleLabel} label="Hoy" title="Hoy" />;
+  const header = <RootHeader bell eyebrow={roleLabel} title="Inicio" />;
 
   if (pending.isPending) {
     return (
@@ -131,6 +153,127 @@ export function AdministratorHomeScreen({
   const payments = pending.data.data;
   const total = payments.reduce((sum, payment) => sum + payment.amountDueCentavos, 0);
   const faultCount = faults?.count ?? 0;
+  const cashWords = cashTile(cash, tablet);
+  const { attendanceCount, daysOffCount, firstDayOffId } = reviews;
+
+  const hero =
+    payments.length === 0 ? (
+      // E-D02 in the new mould: one small card instead of the block.
+      <AllClearCard
+        message="No hay pagos por confirmar"
+        onPress={() => navigation.navigate("PendingPayments")}
+        testID="administrator-home-all-clear"
+      />
+    ) : (
+      <Pressable
+        accessibilityLabel={`Por confirmar · ${payments.length} · ${formatMoney(total)}`}
+        accessibilityRole="button"
+        onPress={() => navigation.navigate("PendingPayments")}
+        style={({ pressed }) => pressed && styles.pressed}
+        testID="administrator-home-to-confirm"
+      >
+        <EmphasisCard eyebrow={`Por confirmar · ${payments.length}`}>
+          <Text tone="onDark" variant="cifra-grande">
+            {formatMoney(total)}
+          </Text>
+          {/* Redesign round 2 (E-D01): «Confirmar ›» bottom right. */}
+          <View style={styles.review}>
+            <Text tone="onDark" variant="boton-chico">
+              Confirmar
+            </Text>
+            <Chevron size={16} strokeWidth={1.7} tone="onDark" />
+          </View>
+        </EmphasisCard>
+      </Pressable>
+    );
+  const invoices = (
+    <Pressable
+      accessibilityLabel={`Facturas por subir, ${invoiceCount > 0 ? invoiceCount : allClearPill}`}
+      accessibilityRole="button"
+      onPress={() => navigation.navigate("Invoices")}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      testID="pending-payments-invoices"
+    >
+      <View style={styles.disc}>
+        <Glyph color={colors.text} name="document" size={20} strokeWidth={1.7} />
+      </View>
+      <Text style={styles.rowLabel} variant="titulo-fila">
+        Facturas por subir
+      </Text>
+      {/* E-D01: the count centred on the row, beside its chevron. */}
+      <ExceptionPill style={styles.rowPill} testID="pending-payments-invoices-pill">
+        {invoiceCount > 0 ? String(invoiceCount) : allClearPill}
+      </ExceptionPill>
+      <Chevron size={16} strokeWidth={1.5} tone="quiet" />
+    </Pressable>
+  );
+  const tiles = (
+    <View style={styles.tiles} testID="administrator-home-tiles">
+      <TileRow>
+        <HomeTile
+          figure={formatMoney(toPay?.totalCentavos ?? 0)}
+          // Board E-D01 (audit E19): the bill, the padlock and the wrench.
+          icon="money"
+          label="Sueldos"
+          onPress={() => navigation.navigate("Salaries")}
+          pill={counted(toPay?.count ?? 0, `${toPay?.count ?? 0} por pagar`)}
+          testID="administrator-home-salaries"
+        />
+        <HomeTile
+          {...cashWords}
+          icon="lock"
+          label="Caja de hoy"
+          onPress={() => navigation.navigate("CashClose")}
+          testID="cash-close-entry"
+        />
+      </TileRow>
+      <TileRow>
+        <HomeTile
+          figure={String(faultCount)}
+          icon="tool"
+          label="Fallas de equipos"
+          onPress={() =>
+            navigation.navigate("EquipmentFaults", faultsParams(faults?.busiestBranchId))
+          }
+          pill={counted(faultCount, "Abiertas")}
+          testID="pending-payments-equipment-faults"
+        />
+        <HomeTile
+          figure={String(freezeCount)}
+          icon="snowflake"
+          label="Congelamientos"
+          onPress={() => navigation.navigate("Freezes")}
+          pill={counted(freezeCount, "Por revisar")}
+          testID="pending-payments-freezes"
+        />
+      </TileRow>
+      {/* Redesign round 2 (E-D01): the count alone while something waits, «Al día» when not. */}
+      <TileRow>
+        <HomeTile
+          figure={String(attendanceCount)}
+          // The board draws a clipboard with a check, which core has no glyph for.
+          icon="clipboardCheck"
+          label="Asistencia por revisar"
+          onPress={() => navigation.navigate("AttendanceReviews")}
+          pill={attendanceCount > 0 ? undefined : allClearPill}
+          testID="administrator-home-attendance"
+        />
+        <HomeTile
+          figure={String(daysOffCount)}
+          // E-D01: the calendar with a cross.
+          icon="calendarX"
+          label="Días libres por aprobar"
+          onPress={() => {
+            if (firstDayOffId !== undefined) {
+              navigation.navigate("DaysOffRequest", { dayOffId: firstDayOffId });
+            }
+          }}
+          pill={daysOffCount > 0 ? undefined : allClearPill}
+          testID="administrator-home-days-off"
+        />
+      </TileRow>
+    </View>
+  );
 
   return (
     <Screen style={styles.screen}>
@@ -140,102 +283,30 @@ export function AdministratorHomeScreen({
         refreshControl={refreshControl}
         style={bodyScroll.scroll}
       >
-        {payments.length === 0 ? (
-          // E-D02 in the new mould: one small card instead of the block.
-          <AllClearCard
-            message="No hay pagos por confirmar"
-            onPress={() => navigation.navigate("PendingPayments")}
-            testID="administrator-home-all-clear"
-          />
-        ) : (
-          <Pressable
-            accessibilityLabel={`Por confirmar · ${payments.length} · ${formatMoney(total)} en total`}
-            accessibilityRole="button"
-            onPress={() => navigation.navigate("PendingPayments")}
-            style={({ pressed }) => pressed && styles.pressed}
-            testID="administrator-home-to-confirm"
-          >
-            <EmphasisCard eyebrow={`Por confirmar · ${payments.length}`}>
-              <View style={styles.totalLine}>
-                <Text tone="onDark" variant="cifra-grande">
-                  {formatMoney(total)}
-                </Text>
-                <Text tone="onDark" variant="compacto-600">
-                  en total
-                </Text>
-              </View>
-              {/* E47 (redesign E-D01): the way in says itself, «Revisar ›» bottom right. */}
-              <View style={styles.review}>
-                <Text tone="onDark" variant="boton-chico">
-                  Revisar
-                </Text>
-                <Chevron size={16} strokeWidth={1.7} tone="onDark" />
-              </View>
-            </EmphasisCard>
-          </Pressable>
-        )}
-        <View style={styles.grid}>
-          <HomeTile
-            figure={formatMoney(toPay?.totalCentavos ?? 0)}
-            // Board E-D01 (audit E19): the bill, the padlock and the wrench.
-            icon="money"
-            label="Sueldos"
-            onPress={() => navigation.navigate("Salaries")}
-            pill={counted(toPay?.count ?? 0, `${toPay?.count ?? 0} por pagar`)}
-            testID="administrator-home-salaries"
-          />
-          <HomeTile
-            figure={formatMoney(cash?.expectedCentavos ?? 0)}
-            icon="lock"
-            label="Caja de hoy"
-            onPress={() => navigation.navigate("CashClose")}
-            pill={cash?.open === true ? "Sin cerrar" : allClearPill}
-            testID="cash-close-entry"
-          />
-        </View>
-        <View style={styles.grid}>
-          <HomeTile
-            figure={String(faultCount)}
-            icon="tool"
-            label="Fallas de equipos"
-            onPress={() =>
-              navigation.navigate("EquipmentFaults", faultsParams(faults?.busiestBranchId))
-            }
-            pill={counted(faultCount, "Abiertas")}
-            testID="pending-payments-equipment-faults"
-          />
-          <HomeTile
-            figure={String(freezeCount)}
-            icon="snowflake"
-            label="Congelamientos"
-            onPress={() => navigation.navigate("Freezes")}
-            pill={counted(freezeCount, "Por revisar")}
-            testID="pending-payments-freezes"
-          />
-        </View>
-        <Pressable
-          accessibilityLabel={`Facturas por subir, ${invoiceCount > 0 ? invoiceCount : allClearPill}`}
-          accessibilityRole="button"
-          onPress={() => navigation.navigate("Invoices")}
-          style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-          testID="pending-payments-invoices"
-        >
-          <View style={styles.disc}>
-            <Glyph color={colors.text} name="document" size={20} strokeWidth={1.7} />
+        {tablet ? (
+          // E-D01T: the payments and Facturas on the left, the six tiles on the right.
+          <View style={styles.columns}>
+            <View style={styles.column} testID="administrator-home-lead">
+              {hero}
+              {invoices}
+            </View>
+            <View style={styles.column}>{tiles}</View>
           </View>
-          <Text style={styles.rowLabel} variant="titulo-fila">
-            Facturas por subir
-          </Text>
-          {/* E-D01: the count centred on the row, beside its chevron. */}
-          <ExceptionPill style={styles.rowPill} testID="pending-payments-invoices-pill">
-            {invoiceCount > 0 ? String(invoiceCount) : allClearPill}
-          </ExceptionPill>
-          <Chevron size={16} strokeWidth={1.5} tone="quiet" />
-        </Pressable>
+        ) : (
+          <>
+            {hero}
+            {tiles}
+            {invoices}
+          </>
+        )}
       </FootScrollView>
       {toast}
     </Screen>
   );
+}
+
+function TileRow({ children }: { children: ReactNode }) {
+  return <View style={styles.grid}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
@@ -247,6 +318,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 40,
   },
+  column: { flex: 1, gap: spacing.smLg, minWidth: 0 },
+  // E-D01T: 24 between the two columns.
+  columns: { alignItems: "flex-start", flexDirection: "row", gap: spacing.xl },
   grid: { flexDirection: "row", gap: spacing.smLg },
   pressed: { opacity: 0.85 },
   row: {
@@ -267,5 +341,5 @@ const styles = StyleSheet.create({
   },
   rowPill: { alignSelf: "center" },
   screen: { paddingHorizontal: spacing.lg },
-  totalLine: { alignItems: "baseline", flexDirection: "row", flexWrap: "wrap", gap: spacing.smLg },
+  tiles: { gap: spacing.smLg },
 });

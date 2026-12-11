@@ -100,7 +100,8 @@ export const notifyPaymentConfirmed = async (
     type: 'payment_confirmed',
     businessEventKey: `payment-confirmed:${input.paymentId}`,
     title: 'Pago confirmado',
-    message: 'Tu pago fue confirmado. ¡Ya puedes reservar clases!',
+    // BG-2 (board C19): one short line.
+    message: '¡Ya puedes reservar clases!',
     destination: { type: 'subscription', id: input.subscriptionId },
     occurredAt: input.now,
   });

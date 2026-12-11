@@ -26,4 +26,21 @@ export interface AdminEvaluationDto {
   kind: AdminEvaluationDtoKind;
   /** «Pagada» or «Incluida» (staff usability 2.1). A paid one is only released («Liberar horario»), never cancelled. */
   coverage?: AdminEvaluationDtoCoverage;
+  /** The Client, to open her file from the detail (BG-9) */
+  clientId?: string;
+  /**
+   * The Client phone for «Escribirle por WhatsApp» (BG-9)
+   * @nullable
+   */
+  clientPhone?: string | null;
+  /**
+   * The Plan the Client has today (BG-9, owner decision 2.1); null without one
+   * @nullable
+   */
+  planName?: string | null;
+  /**
+   * That Plan’s last day (Bolivia date); null without one
+   * @nullable
+   */
+  planEndsOn?: string | null;
 }

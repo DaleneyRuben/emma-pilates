@@ -144,8 +144,9 @@ describe("Mi QR de cobro", () => {
     // module; opening the screen loads it before any tap.
     await waitFor(() => expect(imageUpload.loads).toBe(1));
 
-    expect(await screen.findByText(intro)).toBeOnTheScreen();
-    expect(screen.getByText("Subido el sáb 28 nov")).toBeOnTheScreen();
+    // E-M09: no explanation card above her QR.
+    expect(await screen.findByText("Subido el sáb 28 nov")).toBeOnTheScreen();
+    expect(screen.queryByText(intro)).toBeNull();
     expect(await screen.findByLabelText("Tu QR de cobro")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Cambiar QR" })).toBeOnTheScreen();
     expect(screen.queryByText(/Vale hasta|Vence|Venció/)).toBeNull();
@@ -181,12 +182,9 @@ describe("Mi QR de cobro", () => {
     // E42: opened from Perfil, the back control says so.
     expect(screen.getByRole("button", { name: "Volver a Perfil" })).toBeOnTheScreen();
     // E44: the quoted reason gets its period before «Sube…».
-    expect(
-      screen.getByText(
-        "Administración avisó: «No se puede leer.» Sube uno nuevo para que puedan pagarte.",
-      ),
-    ).toBeOnTheScreen();
-    expect(screen.getByText("Administración no lo está usando")).toBeOnTheScreen();
+    expect(screen.getByText("Administración avisó: «No se puede leer.»")).toBeOnTheScreen();
+    expect(screen.queryByText("Administración no lo está usando")).toBeNull();
+    expect(screen.queryByText(/Sube uno nuevo/)).toBeNull();
     expect(screen.getByRole("button", { name: "Subir un QR nuevo" })).toBeOnTheScreen();
   });
 
@@ -211,18 +209,15 @@ describe("Mi QR de cobro", () => {
     ).toBeOnTheScreen();
   });
 
-  it("says the problem without a quote when no reason was given", async () => {
+  it("shows only the problem title when no reason was given (E-M08a)", async () => {
     const screen = await openProfile(routeFetcher(routes(flagged(null))));
 
     await fireEvent.press(
       await screen.findByRole("button", { name: "Tu QR de cobro, Tiene un problema" }),
     );
 
-    expect(
-      await screen.findByText(
-        "Administración avisó que tu QR tiene un problema. Sube uno nuevo para que puedan pagarte.",
-      ),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText("Tu QR tiene un problema")).toBeOnTheScreen();
+    expect(screen.queryByText(/Administración avisó/)).toBeNull();
   });
 
   it("uploads her first QR from the gallery when she taps the empty box (E-M10, E-M11)", async () => {
@@ -248,11 +243,7 @@ describe("Mi QR de cobro", () => {
     const screen = await openProfile(fetcher);
 
     await fireEvent.press(await screen.findByRole("button", { name: "Tu QR de cobro, Sin subir" }));
-    expect(
-      await screen.findByText(
-        "Toca aquí para elegir la imagen del QR de tu banco desde tu galería.",
-      ),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText("Elige la imagen del QR de tu banco.")).toBeOnTheScreen();
     // E-M10: the dashed box draws the kit's QR grid at 40, stroke 1.7.
     const box = within(screen.getByTestId("payout-qr-empty"));
     const qrGlyph = box.getByTestId("glyph-qr", { includeHiddenElements: true });
@@ -265,7 +256,8 @@ describe("Mi QR de cobro", () => {
 
     expect(await screen.findByText("Subiendo tu QR")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Subir mi QR" })).toBeDisabled();
-    expect(screen.getByText("Espera a que termine de subir")).toBeOnTheScreen();
+    // E-M11: no reason under the disabled button.
+    expect(screen.queryByText("Espera a que termine de subir")).toBeNull();
     expect(ImagePicker.launchCameraAsync).not.toHaveBeenCalled();
     expect(screen.queryByText("¿Hasta cuándo vale?")).toBeNull();
 
@@ -296,7 +288,7 @@ describe("Mi QR de cobro", () => {
     await fireEvent.press(await screen.findByRole("button", { name: "Subir mi QR" }));
 
     // E-M10a: a white aviso, radius 14, the 200 rule, words in Destructivo 14/600.
-    expect(await screen.findByText("No pudimos guardar tu QR. Inténtalo de nuevo.")).toHaveStyle({
+    expect(await screen.findByText("No pudimos guardar tu QR.")).toHaveStyle({
       color: "#A04640",
       fontSize: 14,
     });

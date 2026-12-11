@@ -19,6 +19,7 @@ import { PaymentRuleError } from '../payments/payment-errors';
 import { paymentSubmittedKey } from '../payments/payment-submitted-notice';
 import { scheduleReceiptDeletion } from '../payments/purchase-intent-settlement';
 import { releaseSlot } from './evaluation-slot-release';
+import { readCancellationWindowMinutes } from '../studio-settings/prisma-studio-settings';
 import { isEvaluationBookable } from './evaluation-rules';
 
 type Transaction = Prisma.TransactionClient;
@@ -160,13 +161,14 @@ const rejectEvaluationTransfer = async (
   });
   // Board C13h (owner 2026-11-27): the Evaluation stays booked so she can
   // send another receipt; the worker releases it if none arrives in a day.
-  // Too close to send one (inside 3 hours), or with the slot already
+  // Too close to send one (inside the cancellation window), or with the slot already
   // released by the studio, it is cancelled as before.
   const evaluation = input.payment.evaluation;
+  const windowMinutes = await readCancellationWindowMinutes(transaction);
   const keepsSlot =
     evaluation.state === EvaluationState.BOOKED &&
     evaluation.slotReleasedAt === null &&
-    isEvaluationBookable(evaluation.slot.startsAt, input.now);
+    isEvaluationBookable(evaluation.slot.startsAt, input.now, windowMinutes);
   if (evaluation.state === EvaluationState.BOOKED && !keepsSlot) {
     await cancelEvaluationRow(transaction, {
       evaluation,

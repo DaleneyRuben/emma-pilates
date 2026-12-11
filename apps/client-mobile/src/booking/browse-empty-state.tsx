@@ -57,7 +57,10 @@ function useNextDayWithClassType({
   return later[0] ?? dates.find((date) => date !== selectedDate && days.has(date));
 }
 
-/** 03's two empty states, each with its action (walkthrough n.º 6, option A). */
+/**
+ * 03's two empty states, each with its action (walkthrough n.º 6, option A).
+ * Round 2 (C03b, C03c, C03l–C03o, 03Tc): the title is the one sentence.
+ */
 export function BrowseEmptyState({
   branchId,
   classTypeName,
@@ -93,7 +96,6 @@ export function BrowseEmptyState({
       <StateScreen
         // Boards C03b, C03c, 03Tc (audit row 20): the side drawing, not a disc.
         illustration={illustrations.side}
-        note="Prueba otro día o mira todas las clases de este día."
         primaryAction={{ label: "Ver todas las clases", onPress: onShowAll }}
         testID="browse-empty"
         textAction={
@@ -113,7 +115,6 @@ export function BrowseEmptyState({
   return (
     <StateScreen
       illustration={illustrations.side}
-      note="Elige otro día de la semana para reservar."
       primaryAction={
         next === undefined
           ? undefined

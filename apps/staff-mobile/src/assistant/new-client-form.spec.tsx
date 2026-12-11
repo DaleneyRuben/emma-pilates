@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache, textVariants } from "@pilates/mobile-core";
+import { ScrollView } from "react-native";
 
 import { jsonResponse } from "../test-support";
 import { assistantRoutes, openClientSearch } from "./assistant-fixtures";
@@ -26,9 +27,24 @@ describe("Nueva clienta form", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
+    jest.restoreAllMocks();
   });
 
-  it("draws white fields with a 400 outline and the example under the email", async () => {
+  // Tester OBS7: an empty save scrolls back up so «Faltan 4 datos» is in view.
+  it("scrolls back to the summary on each save with data missing", async () => {
+    const screen = await openNewClient();
+    const scrollTo = jest.spyOn(ScrollView.prototype, "scrollTo");
+
+    await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
+    await screen.findByText("Faltan 4 datos para guardar");
+    await waitFor(() => expect(scrollTo).toHaveBeenLastCalledWith({ animated: true, y: 0 }));
+
+    scrollTo.mockClear();
+    await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
+    await waitFor(() => expect(scrollTo).toHaveBeenLastCalledWith({ animated: true, y: 0 }));
+  });
+
+  it("draws white fields with a 400 outline and no example under the email", async () => {
     const screen = await openNewClient();
 
     expect(screen.getByLabelText("Nombre")).toHaveStyle({
@@ -37,7 +53,8 @@ describe("Nueva clienta form", () => {
       borderWidth: 1.5,
     });
     expect(screen.queryByPlaceholderText("correo@ejemplo.com")).toBeNull();
-    expect(screen.getByText("Ej.: lucia@gmail.com")).toHaveStyle(textVariants.secundario);
+    // E-C05: no «Ej.: …» hint.
+    expect(screen.queryByText(/^Ej\.:/)).toBeNull();
   });
 
   // Walkthrough n.º 6: «Crear cuenta» ends the form and scrolls with it.
@@ -80,5 +97,11 @@ describe("Nueva clienta form", () => {
     await fireEvent.changeText(screen.getByLabelText("Nombre"), "Ana Nueva");
     await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
     expect(await screen.findByText("Faltan 3 datos para guardar")).toBeOnTheScreen();
+
+    // OQ-3 (a), E-C06: with one or two wrong fields only the fields say it.
+    await fireEvent.changeText(screen.getByLabelText("Correo electrónico"), "ana@example.com");
+    await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
+    await waitFor(() => expect(screen.queryByTestId("form-error-summary")).toBeNull());
+    expect(screen.getByText("Escribe su celular.")).toBeOnTheScreen();
   });
 });

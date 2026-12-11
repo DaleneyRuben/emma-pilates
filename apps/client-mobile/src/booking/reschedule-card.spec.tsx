@@ -61,7 +61,7 @@ describe("Client reschedule option card", () => {
     clearMobileQueryCache();
   });
 
-  async function openRescheduleScreen(alternatives: unknown[]) {
+  async function openRescheduleScreen(alternatives: unknown[], others: unknown[] = []) {
     // The Booking's own civil day, not today's: within an hour of midnight in
     // Bolivia the Booking already falls on tomorrow.
     const { from, until } = civilDateRange(boliviaCivilDate(new Date(insideWindow.startsAt)));
@@ -71,7 +71,7 @@ describe("Client reschedule option card", () => {
           routeFetcher({
             "/api/v1/clients/current": () => jsonResponse(profile),
             "/api/v1/clients/current/subscription": () => jsonResponse(active),
-            "/api/v1/bookings": () => jsonResponse([insideWindow]),
+            "/api/v1/bookings": () => jsonResponse([insideWindow, ...others]),
             "/api/v1/branches": () =>
               jsonResponse([{ id: "branch-centro", name: "Centro", address: "Calle 1" }]),
             [`/api/v1/sessions?branchId=branch-centro&from=${encodeURIComponent(from)}&until=${encodeURIComponent(until)}&limit=100`]:
@@ -104,6 +104,36 @@ describe("Client reschedule option card", () => {
     const button = screen.getByRole("button", { name: /^Reformer Pilates \d/ });
     return { button, card: within(button), screen };
   }
+
+  // Tester iPad 2c: a class she already holds a booking for is no place to move to.
+  it("leaves out the classes she is already booked into", async () => {
+    const booked = {
+      ...alternative,
+      id: "session-booked",
+      classTypeName: "Barre Fit",
+      ...facts(new Date(Date.now() + 4 * hour)),
+    };
+    const screen = await openRescheduleScreen(
+      [alternative, booked],
+      [
+        {
+          ...insideWindow,
+          bookingId: "booking-barre",
+          sessionId: "session-booked",
+          classTypeName: "Barre Fit",
+          ...facts(new Date(Date.now() + 4 * hour)),
+        },
+      ],
+    );
+
+    const options = await screen.findByTestId("reschedule-options");
+    await waitFor(() => {
+      expect(
+        within(options).getByRole("button", { name: /^Reformer Pilates \d/ }),
+      ).toBeOnTheScreen();
+    });
+    expect(within(options).queryByRole("button", { name: /^Barre Fit/ })).toBeNull();
+  });
 
   // C06b/06Tb: with no other class that day, the side drawing in its 148 pt disc.
   it("draws the empty day with the side figure", async () => {
@@ -157,8 +187,25 @@ describe("Client reschedule option card", () => {
       backgroundColor: "#93615D",
     });
     expect(screen.getByTestId("reschedule-radio")).toHaveStyle({ backgroundColor: "#FFFBFB" });
-    expect(
-      screen.getByText(/^Tu lugar de las \d\d:\d\d se libera al confirmar$/),
-    ).toBeOnTheScreen();
+    // Round 2 (C06): no «Tu lugar de las … se libera» line above the button.
+    expect(screen.queryByText(/se libera al confirmar$/)).toBeNull();
+  });
+
+  // Round 2 (C06): the booking's line is the trainer and the length, the time
+  // already being in its title.
+  it("writes the current booking as «Daniela Ortiz · 50 min»", async () => {
+    const { screen } = await openReschedule();
+
+    const current = within(screen.getByTestId("reschedule-current"));
+    expect(current.getByText("Daniela Ortiz · 50 min")).toBeOnTheScreen();
+    expect(current.queryByText(/ – /)).toBeNull();
+  });
+
+  // Round 2 (C06b, 06Tb): no other class ends the flow with «Listo».
+  it("offers «Listo» when there is no other class", async () => {
+    const screen = await openRescheduleScreen([]);
+
+    expect(await screen.findByRole("button", { name: "Listo" })).toBeOnTheScreen();
+    expect(screen.queryByText("Volver a mis reservas")).toBeNull();
   });
 });

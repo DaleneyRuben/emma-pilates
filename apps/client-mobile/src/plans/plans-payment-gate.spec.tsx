@@ -52,7 +52,9 @@ describe("Client Plans with a payment in review or rejected", () => {
     const screen = await renewFromMyPlan(payment);
 
     await waitFor(() => {
-      expect(screen.getByText(/Nuestro equipo está revisando tu comprobante/)).toBeOnTheScreen();
+      expect(
+        screen.getByText("Suele tomar unos minutos en horario de atención."),
+      ).toBeOnTheScreen();
     });
     expect(screen.queryByText("Elige tu plan")).toBeNull();
   });
@@ -78,7 +80,7 @@ describe("Client Plans with a payment in review or rejected", () => {
     });
   });
 
-  // Review of FIX-043: «Volver al inicio» must not leave Perfil's stack on
+  // Review of FIX-043: «Listo» must not leave Perfil's stack on
   // the payment, where the tab bar is hidden.
   it("leaves Perfil on its own screen after the redirect", async () => {
     const fetcher = routeFetcher({
@@ -98,16 +100,14 @@ describe("Client Plans with a payment in review or rejected", () => {
       expect(screen.getByRole("button", { name: "Renovar mi plan" })).toBeOnTheScreen(),
     );
     await fireEvent.press(screen.getByRole("button", { name: "Renovar mi plan" }));
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Volver al inicio" })).toBeOnTheScreen(),
-    );
+    await waitFor(() => expect(screen.getByRole("button", { name: "Listo" })).toBeOnTheScreen());
 
-    await fireEvent.press(screen.getByRole("button", { name: "Volver al inicio" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Listo" }));
     await waitFor(() => expect(screen.getByTestId("home-plan-card")).toBeOnTheScreen());
     await fireEvent.press(screen.getByRole("tab", { name: /^Perfil$/ }));
 
     await waitFor(() => expect(screen.getByRole("header", { name: "Tu plan" })).toBeOnTheScreen());
-    expect(screen.queryByRole("button", { name: "Volver al inicio" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Listo" })).toBeNull();
   });
 
   // Review of FIX-043: a rejected Plan that is no longer sold must not lock

@@ -33,18 +33,19 @@ describe("Assistant Client Bookings empty state", () => {
     // Board E-R09: the side drawing in its 148 pt disc, in place of the glyph.
     expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
     expect(screen.queryByTestId("empty-state-icon-calendar", hidden)).toBeNull();
+    // §3.6: an empty state is its drawing and one sentence, no second line.
     expect(
-      screen.getByText("Puedes reservarle una clase desde el horario del estudio."),
-    ).toHaveStyle({ color: "#93615D", fontSize: 15 });
+      screen.queryByText("Puedes reservarle una clase desde el horario del estudio."),
+    ).toBeNull();
     const action = screen.getByTestId("empty-state-action");
     expect(action).toHaveStyle({ marginTop: 8, minWidth: 220 });
 
     await fireEvent.press(screen.getByRole("button", { name: "Reservar una clase" }));
-    // The banner shows while the Branches load; the Branch line follows them.
+    // Redesign E-R01: no banner, the header names her; the Branch line follows.
     await waitFor(() => {
-      expect(screen.getByText(/^Reservando para Lucía Fernández/)).toBeOnTheScreen();
       expect(screen.getByRole("button", { name: "Sucursal: Centro" })).toBeOnTheScreen();
     });
+    expect(screen.queryByTestId("client-banner")).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Sucursal: Centro" }));
     expect(screen.getByRole("button", { name: "Urubó" })).toBeOnTheScreen();
   });

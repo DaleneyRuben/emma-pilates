@@ -13,8 +13,6 @@ export const evaluationSlotMinutes = 45;
 const gridMinutes = 15;
 const minuteMilliseconds = 60 * 1_000;
 const hourMilliseconds = 60 * minuteMilliseconds;
-// D11: booking and Client cancellation close 3 hours before the start.
-const bookingLeadMilliseconds = 3 * hourMilliseconds;
 
 export type BlockTimes = { startMinutes: number; endMinutes: number };
 
@@ -93,11 +91,19 @@ export const plannedSlots = (
   return slots;
 };
 
-export const cancellableUntil = (startsAt: Date): Date =>
-  new Date(startsAt.getTime() - bookingLeadMilliseconds);
+// BG-1 (owner 2026-12-05, replacing D11's 3 hours): booking and Client
+// cancellation close at the Studio Settings cancellation window, as classes do.
+export const cancellableUntil = (
+  startsAt: Date,
+  cancellationWindowMinutes: number,
+): Date =>
+  new Date(startsAt.getTime() - cancellationWindowMinutes * minuteMilliseconds);
 
-export const isEvaluationBookable = (startsAt: Date, now: Date): boolean =>
-  now < cancellableUntil(startsAt);
+export const isEvaluationBookable = (
+  startsAt: Date,
+  now: Date,
+  cancellationWindowMinutes: number,
+): boolean => now < cancellableUntil(startsAt, cancellationWindowMinutes);
 
 // A transfer holds the slot for 24 hours, then the worker releases it.
 export const evaluationHoldMilliseconds = 24 * hourMilliseconds;
@@ -136,6 +142,22 @@ export const resolveBlockChangeDate = (input: {
   return selectedDate > block.effectiveFrom
     ? selectedDate
     : block.effectiveFrom;
+};
+
+// BG-6: a block created or replaced with «Hasta» ends after it starts; the
+// end is exclusive, as BlockDefinition's.
+export const endingAfter = (
+  effectiveFrom: Date,
+  input: { effectiveUntil?: Date | null },
+): Date | null => {
+  const until = input.effectiveUntil ?? null;
+  if (until !== null && until <= effectiveFrom) {
+    throw new EvaluationRuleError(
+      'availability_block_invalid_range',
+      'The block must end after it starts',
+    );
+  }
+  return until;
 };
 
 export type ReminderKind = 'day' | 'hour';

@@ -44,4 +44,15 @@ export const staffBatchAuthorizationRows = (): Record<string, MatrixRow> => ({
     ...both,
     body: { reason: 'Cobré el plan equivocado' },
   },
+  // OQ-22: the «Ventas» card on the client file; the API answers 404 for a
+  // Client that does not exist.
+  'GET /api/v1/assistant/clients/{clientId}/sales': both,
+  // BG-4: the Trainer's own classes without attendance.
+  'GET /api/v1/trainer/sessions/attendance-pending': deny,
+  // OQ-10: «Asistió» and clearing a mark, like «Faltó»: the Administrator
+  // corrects them, the Coordinator never.
+  'POST /api/v1/nutritionist/evaluations/{evaluationId}/attended':
+    administratorOnly(),
+  'DELETE /api/v1/nutritionist/evaluations/{evaluationId}/attendance':
+    administratorOnly(),
 });

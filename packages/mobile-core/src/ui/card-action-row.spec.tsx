@@ -37,4 +37,64 @@ describe("CardActionRow", () => {
   it("gives the card a bottom padding of 4", () => {
     expect(cardWithActionRow).toEqual({ paddingBottom: 4 });
   });
+
+  // E-R07: «Cambiar de clase» and «Cancelar» side by side on the right.
+  it("puts a second action before the first, both right-aligned", async () => {
+    const onChange = jest.fn();
+    const onCancel = jest.fn();
+    const screen = await render(
+      <CardActionRow
+        label="Cancelar"
+        onPress={onCancel}
+        secondary={{ label: "Cambiar de clase", onPress: onChange, testID: "change" }}
+        testID="cancel"
+      />,
+    );
+
+    const cancel = screen.getByTestId("cancel");
+    const change = screen.getByTestId("change");
+    expect(change.parent).toBe(cancel.parent);
+    expect(cancel.parent?.children.indexOf(change)).toBeLessThan(
+      cancel.parent!.children.indexOf(cancel),
+    );
+    expect(change).toHaveStyle({ minHeight: 44, paddingHorizontal: 12 });
+    await fireEvent.press(change);
+    await fireEvent.press(cancel);
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  // Tester NEW-A: a long disabled reason wraps inside the card, beside the
+  // main action, instead of running out of it on the left. Tester NEW-F: the
+  // short main action keeps its width, so «Cancelar» never breaks mid-word.
+  it("lets only the second action shrink and wrap within the card", async () => {
+    const screen = await render(
+      <CardActionRow
+        label="Cancelar"
+        onPress={jest.fn()}
+        secondary={{
+          disabled: true,
+          disabledReason: "Cambiar de clase · desde 2 h 30 antes",
+          label: "Cambiar de clase",
+          onPress: jest.fn(),
+          testID: "change",
+        }}
+        testID="cancel"
+      />,
+    );
+
+    expect(screen.getByTestId("change")).toHaveStyle({ flexShrink: 1 });
+    expect(screen.getByTestId("cancel")).toHaveStyle({ flexShrink: 0 });
+    expect(screen.getByText("Cambiar de clase · desde 2 h 30 antes")).toHaveStyle({
+      textAlign: "right",
+    });
+  });
+
+  it("lets a lone action shrink and wrap within the card", async () => {
+    const screen = await render(
+      <CardActionRow label="Ver factura" onPress={jest.fn()} testID="view" />,
+    );
+
+    expect(screen.getByTestId("view")).toHaveStyle({ flexShrink: 1 });
+  });
 });

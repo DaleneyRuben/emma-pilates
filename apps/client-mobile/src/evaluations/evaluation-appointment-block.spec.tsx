@@ -74,9 +74,8 @@ describe("Evaluation appointment block", () => {
     expect(within(block).getByText("09:45")).toBeOnTheScreen();
     expect(within(block).getByText("GR")).toBeOnTheScreen();
     expect(within(block).getByText("Gabriela Rojas · Centro · 45 min")).toBeOnTheScreen();
-    expect(
-      within(block).getByText("Gratis · primera del trimestre · llega 10 min antes"),
-    ).toBeOnTheScreen();
+    // Round 2: no «· llega 10 min antes» on the state line.
+    expect(within(block).getByText("Gratis · primera del trimestre")).toBeOnTheScreen();
     expect(within(block).getByRole("button", { name: "Cancelar evaluación" })).toBeOnTheScreen();
     expect(within(block).getByText("Cancelar")).toBeOnTheScreen();
     // An included one is cancelled, not moved: no Cambiar fecha.
@@ -93,7 +92,7 @@ describe("Evaluation appointment block", () => {
     const screen = await open([included(4)]);
 
     expect(await screen.findByText("¿Otra evaluación?")).toBeOnTheScreen();
-    expect(screen.getByText("Próximos horarios con Gabriela · Gratis")).toBeOnTheScreen();
+    expect(screen.getByText("Con Gabriela · Gratis")).toBeOnTheScreen();
     const first = screen.getByRole("button", { name: /^Turno .+ 09:00$/ });
     // C15 (audit CF-13): white boxes with the Arcilla outline, 56 high.
     expect(first).toHaveStyle({
@@ -130,8 +129,8 @@ describe("Evaluation appointment block", () => {
     });
 
     const block = await screen.findByTestId("next-evaluation");
-    expect(within(block).getByText("Bs 70 · Pagada · llega 10 min antes")).toBeOnTheScreen();
-    expect(screen.getByText("Próximos horarios con Gabriela · Bs 100")).toBeOnTheScreen();
+    expect(within(block).getByText("Bs 70 · Pagada")).toBeOnTheScreen();
+    expect(screen.getByText("Con Gabriela · Bs 100")).toBeOnTheScreen();
 
     await fireEvent.press(within(block).getByRole("button", { name: "Cambiar fecha" }));
 

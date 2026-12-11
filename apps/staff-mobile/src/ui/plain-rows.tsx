@@ -94,7 +94,12 @@ export function PlainRow({
       )}
       <View style={styles.body}>
         <Text variant={notice === "message" ? "compacto-600" : "titulo-fila"}>{label}</Text>
-        {detail === undefined ? null : <Text variant="secundario">{detail}</Text>}
+        {/* List row §4: the detail truncates on one line. */}
+        {detail === undefined ? null : (
+          <Text ellipsizeMode="tail" numberOfLines={1} variant="secundario">
+            {detail}
+          </Text>
+        )}
       </View>
       {value === undefined ? null : (
         <Text testID="plain-row-value" variant="compacto">

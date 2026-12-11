@@ -33,7 +33,7 @@ env:
 - extendedWaitUntil:
     visible: "Todavía no subiste tu QR de cobro"
     timeout: 15000
-- assertVisible: "Administración lo usa para pagarte.*"
+- assertNotVisible: "Administración lo usa para pagarte.*"
 - assertVisible:
     id: "payout-qr-upload"
 - takeScreenshot: fix072-2-empty

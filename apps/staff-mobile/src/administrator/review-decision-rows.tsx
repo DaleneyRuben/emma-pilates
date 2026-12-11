@@ -3,14 +3,14 @@ import { PersonAvatar } from "@pilates/mobile-core";
 
 import { PlainRow } from "../ui/plain-rows";
 
-// Follow-up 329 (board `C-ficha-quien-aprobo`): who decided it, by full
+// Follow-up 329 (board `C-ficha-quien-aprobo`, E-D06 «Confirmado por»): who decided it, by full
 // name, and when; a voided sale also says who voided it, and follow-up 331
 // who observed it and why.
 export function decisionRows(payment: PaymentReviewDto) {
   const rows = [];
   const decidedAt = payment.decidedAt;
   if (decidedAt != null && payment.state !== "pending") {
-    const verb = payment.state === "rejected" ? "Rechazado" : "Aprobado";
+    const verb = payment.state === "rejected" ? "Rechazado" : "Confirmado";
     const name = payment.decidedByName ?? "";
     rows.push(
       <PlainRow

@@ -13,7 +13,7 @@ type VerificationState = "loading" | "verified" | "invalid" | "used" | "failed";
 const outcome = {
   failed: {
     icon: "mail",
-    line: "Revisa tu conexión e inténtalo de nuevo.",
+    line: "Revisa tu conexión.",
     title: "No pudimos verificar tu enlace",
   },
   invalid: {
@@ -23,9 +23,10 @@ const outcome = {
   },
   // After a failed try the server may have verified and lost its answer, so
   // a used link then reads as possibly already verified (review).
+  // C01k3 (round 2): the title alone.
   used: {
     icon: "mail",
-    line: "Si ya verificaste tu correo, puedes iniciar sesión.",
+    line: undefined,
     title: "Enlace ya utilizado",
   },
   loading: {
@@ -35,7 +36,7 @@ const outcome = {
   },
   verified: {
     icon: "check",
-    line: "Tu cuenta está lista. Ahora puedes iniciar sesión.",
+    line: "Tu cuenta está lista.",
     title: "Correo verificado",
   },
 } as const;

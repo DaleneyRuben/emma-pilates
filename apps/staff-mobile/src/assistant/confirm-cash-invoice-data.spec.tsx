@@ -66,9 +66,8 @@ describe("Cash payment invoice data", () => {
     });
     expect(screen.getByRole("switch", { name: "Pide factura" })).toBeChecked();
     expect(screen.getByLabelText("Nombre o razón social")).toHaveProp("value", "Estudio Ana SRL");
-    expect(
-      screen.getByText("Datos de su última compra. Confírmalos con la clienta."),
-    ).toBeOnTheScreen();
+    // E-P03: the prefilled note is one short sentence.
+    expect(screen.getByText("Datos de su última compra.")).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar Bs 560 en efectivo" }));
 

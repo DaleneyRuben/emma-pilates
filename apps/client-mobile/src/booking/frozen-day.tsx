@@ -94,8 +94,9 @@ export function FrozenDayCard({
   onOpenFreeze: () => void;
   onShowDay: (day: string) => void;
 }) {
+  // Round 2 (C03g, C03p): «Del vie 27 al dom 29 nov. Tu plan vence el sáb 27 feb.»
   const moved =
-    freeze.planEndsOn === null ? "" : ` Tu plan ahora vence el ${dayMonth(freeze.planEndsOn)}.`;
+    freeze.planEndsOn === null ? "" : ` Tu plan vence el ${dayMonth(freeze.planEndsOn)}.`;
   return (
     <>
       <View style={styles.card} testID="browse-frozen-day">
@@ -113,7 +114,7 @@ export function FrozenDayCard({
         <Text
           tone="onDark"
           variant="cuerpo"
-        >{`Pediste congelar tu plan ${rangeInSentence(freeze)}.${moved}`}</Text>
+        >{`${freezeRange(freeze.startsOn, freeze.endsOn)}.${moved}`}</Text>
         <Pressable
           accessibilityLabel="Ver mi congelamiento"
           accessibilityRole="button"

@@ -13,9 +13,7 @@ export function UnconfirmedEmailCard({ email, onResend }: { email: string; onRes
   return (
     <View accessibilityRole="alert" style={styles.card} testID="login-unconfirmed-email">
       <Text variant="titulo-fila">Todavía no confirmaste tu correo</Text>
-      <Text variant="cuerpo">
-        {`Te enviamos un enlace a ${email}. Ábrelo para activar tu cuenta y después inicia sesión.`}
-      </Text>
+      <Text variant="cuerpo">{`Te enviamos un enlace a ${email}.`}</Text>
       <OutlinedButton label="Reenviar correo" onPress={onResend} size="compact" />
     </View>
   );
@@ -30,7 +28,7 @@ export function BouncedEmailCard({ email }: { email: string }) {
   return (
     <View accessibilityRole="alert" style={styles.bounced} testID="check-email-bounced">
       <Text variant="titulo-bloque">El correo rebotó</Text>
-      <Text variant="cuerpo">{`No pudimos entregar el correo a ${email}. Revisa la dirección.`}</Text>
+      <Text variant="cuerpo">{`No pudimos entregar el correo a ${email}.`}</Text>
     </View>
   );
 }

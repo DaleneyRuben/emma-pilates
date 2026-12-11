@@ -39,6 +39,7 @@ export function FormScrollView({
   contentContainerStyle,
   footer,
   footScroll = true,
+  keyboardDismissMode,
   keyboardVerticalOffset,
   revealEndWithKeyboard = false,
   revealTopOn = null,
@@ -52,6 +53,8 @@ export function FormScrollView({
   footer?: ReactNode;
   /** Off for a form whose wrapper reaches the foot itself (`useFootScroll`). */
   footScroll?: boolean;
+  /** «on-drag» lets a long form put the keyboard away (tester BUG2, Reportar una falla). */
+  keyboardDismissMode?: "interactive" | "none" | "on-drag";
   keyboardVerticalOffset?: number;
   revealEndWithKeyboard?: boolean;
   /**
@@ -127,6 +130,7 @@ export function FormScrollView({
               ? [bleed.contentContainerStyle, contentContainerStyle]
               : contentContainerStyle
         }
+        keyboardDismissMode={keyboardDismissMode}
         keyboardShouldPersistTaps="handled"
         // A line that appears under the last field, such as «Código de
         // Lucía», grows the content after the keyboard is up.

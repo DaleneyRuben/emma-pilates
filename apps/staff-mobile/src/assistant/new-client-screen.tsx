@@ -65,6 +65,8 @@ export function NewClientScreen() {
   const [referralCode, setReferralCode] = useState("");
   const [codeUnknown, setCodeUnknown] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  // Tester OBS7: each save with data missing scrolls up to the summary or first field.
+  const [incompleteSaves, setIncompleteSaves] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const [emailInUse, setEmailInUse] = useState(false);
@@ -77,7 +79,7 @@ export function NewClientScreen() {
 
   const nameError = submitted && name.trim().length === 0 ? "Escribe el nombre." : undefined;
   const emailError = emailInUse
-    ? "Este correo ya pertenece a otra cuenta. No se creó ni se cambió nada."
+    ? "Este correo ya pertenece a otra cuenta."
     : submitted && !emailPattern.test(email.trim())
       ? "Escribe un correo válido."
       : undefined;
@@ -87,7 +89,8 @@ export function NewClientScreen() {
   const phoneError = submitted && phoneMistake !== null ? phoneMistake : undefined;
   const channelError = submitted && channel === null ? acquisitionChannelRequired : undefined;
 
-  // FormB (FIX-089): what a save is missing, named at the top of the form.
+  // FormB (FIX-089): what a save is missing, named at the top of the form, only
+  // when 3 or more fields are wrong (OQ-3 a); fewer, the red fields say it.
   const missing = [
     nameError === undefined ? null : "Nombre",
     // Audit E5 (E38): a correo already in use is said on its field, not missing.
@@ -99,6 +102,8 @@ export function NewClientScreen() {
   const workspace = useAssistantWorkspace();
   const openClient = (clientId: string, reopened = false) => {
     if (workspace.split) {
+      // Tester 5b: the search beside her ficha no longer shows what found no one.
+      workspace.resetSearch();
       workspace.show({ view: "overview", clientId, reopened });
       // Back to the tab's root: Clientas' search, or Hoy when the sale began there (E7).
       navigation.popToTop();
@@ -119,6 +124,7 @@ export function NewClientScreen() {
       phoneMistake !== null ||
       channel === null
     ) {
+      setIncompleteSaves((count) => count + 1);
       return;
     }
     setSubmitting(true);
@@ -169,7 +175,7 @@ export function NewClientScreen() {
             </Text>
           ) : (
             <View accessibilityRole="alert">
-              <NoticeRow bordered message={failure} />
+              <NoticeRow bordered danger message={failure} />
             </View>
           )
         ) : null}
@@ -199,7 +205,10 @@ export function NewClientScreen() {
       <BackBar onBack={() => navigation.goBack()} title="Nueva clienta" />
       <CenteredCard maxWidth={560} style={styles.column}>
         <View style={bodyScroll.clip}>
-          <FormScrollView contentContainerStyle={bodyScroll.content}>
+          <FormScrollView
+            contentContainerStyle={bodyScroll.content}
+            revealTopOn={incompleteSaves === 0 ? null : `incomplete-${incompleteSaves}`}
+          >
             {selfRegistered !== null ? (
               <SelfRegisteredNotice
                 clientId={selfRegistered.clientId}
@@ -215,7 +224,7 @@ export function NewClientScreen() {
                     waitLabel="Podrás intentarlo en"
                   />
                 ) : null}
-                <FormErrorSummary fields={missing} />
+                {missing.length >= 3 ? <FormErrorSummary fields={missing} /> : null}
                 <View style={styles.card}>
                   <CardLabel>Datos</CardLabel>
                   <FormField
@@ -230,7 +239,6 @@ export function NewClientScreen() {
                     autoCapitalize="none"
                     autoCorrect={false}
                     error={emailError}
-                    hint="Ej.: lucia@gmail.com"
                     keyboardType="email-address"
                     label="Correo electrónico"
                     onChangeText={(value) => {
@@ -259,11 +267,7 @@ export function NewClientScreen() {
                     <FormField
                       autoCapitalize="characters"
                       autoCorrect={false}
-                      error={
-                        codeUnknown
-                          ? "No encontramos ese código. Revísalo o déjalo vacío."
-                          : undefined
-                      }
+                      error={codeUnknown ? "No encontramos ese código." : undefined}
                       label={referralLabel}
                       onChangeText={(value) => {
                         setReferralCode(value);

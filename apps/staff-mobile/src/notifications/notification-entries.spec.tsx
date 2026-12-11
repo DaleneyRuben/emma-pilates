@@ -3,8 +3,13 @@ import { fireEvent, render } from "@testing-library/react-native";
 
 import { StyleSheet } from "react-native";
 
-import { NotificationEntries } from "./notification-entries";
+import { DeniedNotice, NotificationEntries } from "./notification-entries";
 import { groupNotifications } from "./notification-groups";
+
+jest.mock("@pilates/mobile-core", () => ({
+  ...jest.requireActual<object>("@pilates/mobile-core"),
+  usePushNotifications: () => ({ openSettings: jest.fn(), permissionStatus: "denied" }),
+}));
 
 const now = new Date("2026-11-27T12:00:00.000Z");
 
@@ -76,5 +81,35 @@ describe("NotificationEntries", () => {
     await fireEvent.press(screen.getByTestId("notification-group-feedback_received"));
 
     expect(screen.getByTestId("see-all-comments")).toHaveStyle({ paddingLeft: 68 });
+  });
+
+  // E-F06b: an opened group says «1 sin leer» with no time.
+  it("drops the time from an opened group's line", async () => {
+    const screen = await renderEntries();
+    expect(screen.getByText(/^2 sin leer · /)).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByTestId("notification-group-session_assigned"));
+
+    expect(screen.getByText("2 sin leer")).toBeOnTheScreen();
+  });
+
+  it("reads a decided day off by its title and days (E-F06d)", async () => {
+    const dayOff = {
+      ...notice("d1", "day_off_approved", "Tus días libres del 14 al 16 dic están aprobados."),
+      title: "Días libres aprobados",
+    };
+    const screen = await render(
+      <NotificationEntries entries={groupNotifications([dayOff])} now={now} onOpen={jest.fn()} />,
+    );
+
+    expect(screen.getByText("Días libres aprobados · 14 al 16 dic")).toBeOnTheScreen();
+  });
+
+  // E-F06a: one short line and «Abrir Ajustes».
+  it("says notifications are off in one line", async () => {
+    const screen = await render(<DeniedNotice />);
+
+    expect(screen.getByText("Las notificaciones están desactivadas.")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Abrir Ajustes" })).toBeOnTheScreen();
   });
 });

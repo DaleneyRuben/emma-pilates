@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { BackOfficeError } from '../../src/back-office/back-office-errors';
 import { coordinatorMonthFacts } from '../../src/back-office/payroll/coordinator-pay-facts';
 import { createPrismaPayStatements } from '../../src/back-office/payroll/prisma-pay-statements';
 import { salariedMonthFacts } from '../../src/back-office/payroll/salaried-pay-facts';
@@ -8,9 +9,12 @@ import {
   startEvaluationTestWorld,
   type EvaluationTestWorld,
 } from './evaluation-test-support';
+import { readySalaryReceiptId } from './salary-receipt-test-support';
 
 const november = new Date('2026-11-01T00:00:00.000Z');
 const afterNovember = new Date('2026-12-02T13:00:00.000Z');
+const december = new Date('2026-12-01T00:00:00.000Z');
+const afterDecember = new Date('2027-01-02T13:00:00.000Z');
 const gabriela = deterministicId('staff-member:gabriela');
 const camila = deterministicId('staff-member:camila');
 const carolina = deterministicId('staff-member:carolina');
@@ -38,12 +42,15 @@ describe('salaried pay statements (PostgreSQL)', () => {
       state?: 'BOOKED' | 'NO_SHOW' | 'CANCELLED';
       nutritionistCostCentavos?: number | null;
       slotReleasedAt?: Date;
+      attendedAt?: Date;
+      month?: Date;
     } = {},
   ) => {
     const prisma = world.prisma;
     const admin = await world.principalOf('paola.mendoza@example.com');
     const branchId = branchIdOf('centro');
     const starts = new Date(startsAt);
+    const month = extra.month ?? november;
     // Her fixture block at Centro holds the slot; its hours do not matter here.
     const block = await prisma.availabilityBlock.findFirstOrThrow({
       where: { nutritionistStaffMemberId: gabriela, branchId },
@@ -55,7 +62,7 @@ describe('salaried pay statements (PostgreSQL)', () => {
         branchId,
         startsAt: starts,
         endsAt: new Date(starts.getTime() + 45 * 60_000),
-        localMonth: november,
+        localMonth: month,
       },
     });
     const plan = await prisma.plan.findFirstOrThrow({
@@ -72,9 +79,9 @@ describe('salaried pay statements (PostgreSQL)', () => {
             durationDaysSnapshot: 30,
             originalClassAllowance: 8,
             remainingClassAllowance: 8,
-            startsOn: november,
-            endsOn: new Date('2026-11-30T00:00:00.000Z'),
-            activatedAt: november,
+            startsOn: month,
+            endsOn: new Date(month.getTime() + 29 * 86_400_000),
+            activatedAt: month,
           },
         },
       },
@@ -88,15 +95,16 @@ describe('salaried pay statements (PostgreSQL)', () => {
         cancelledAt: cancelled ? starts : undefined,
         cancelledByAccountId: cancelled ? admin.accountId : undefined,
         cancellationCause: cancelled ? 'CLIENT_REQUEST' : undefined,
-        createdAt: new Date('2026-11-01T12:00:00.000Z'),
+        createdAt: new Date(month.getTime() + 12 * 3_600_000),
         evaluationSlotId: slot.id,
-        eligibilityMonth: november,
+        eligibilityMonth: month,
         nutritionistCostCentavos:
           extra.nutritionistCostCentavos === undefined
             ? 5_000
             : extra.nutritionistCostCentavos,
         state: extra.state ?? 'BOOKED',
         slotReleasedAt: extra.slotReleasedAt,
+        attendedAt: extra.attendedAt,
         createdByAccountId: admin.accountId,
       },
     });
@@ -104,7 +112,9 @@ describe('salaried pay statements (PostgreSQL)', () => {
 
   it('drafts the Assistant’s salary, the Nutritionist’s Evaluations, and the Coordinator’s base', async () => {
     const prisma = world.prisma;
-    await evaluation('Ana Justiniano', '2026-11-03T14:00:00.000Z');
+    await evaluation('Ana Justiniano', '2026-11-03T14:00:00.000Z', {
+      attendedAt: new Date('2026-11-03T14:30:00.000Z'),
+    });
     await evaluation('Bea Montaño', '2026-11-05T14:00:00.000Z', {
       state: 'NO_SHOW',
     });
@@ -117,6 +127,8 @@ describe('salaried pay statements (PostgreSQL)', () => {
     await evaluation('Eva Rocha', '2026-11-20T14:00:00.000Z', {
       nutritionistCostCentavos: null,
     });
+    // Unmarked, but held before marking started (2026-12-01): paid.
+    await evaluation('Flor Ríos', '2026-11-25T14:00:00.000Z');
     // A new salary from December leaves November's alone.
     await prisma.staffSalary.create({
       data: {
@@ -164,6 +176,8 @@ describe('salaried pay statements (PostgreSQL)', () => {
 
     expect(of(gabriela)).toEqual({
       staffMemberId: gabriela,
+      // Owner, 2026-12-10 («solo las que asistió»): Bea's «Faltó» pays
+      // nothing and leaves no line.
       totalCentavos: 10_000,
       lines: [
         {
@@ -173,7 +187,7 @@ describe('salaried pay statements (PostgreSQL)', () => {
         },
         {
           kind: 'EVALUATION',
-          detail: 'jue 5 nov · Bea Montaño · no vino',
+          detail: 'mié 25 nov · Flor Ríos',
           amountCentavos: 5_000,
         },
       ],
@@ -239,5 +253,87 @@ describe('salaried pay statements (PostgreSQL)', () => {
     });
     await draft();
     expect(await camilaNovember()).toBe(0);
+  });
+
+  // Owner, 2026-12-10 («(b) Como la instructora»): like a class waiting for
+  // its Attendance, an unmarked Evaluation holds her statement, and it stays
+  // out of «Mis pagos» until she marks it.
+  it('holds her statement while an Evaluation is unmarked', async () => {
+    const prisma = world.prisma;
+    await evaluation('Gina Soto', '2026-12-03T14:00:00.000Z', {
+      attendedAt: new Date('2026-12-03T14:30:00.000Z'),
+      month: december,
+    });
+    await evaluation('Inés Mar', '2026-12-04T14:00:00.000Z', {
+      state: 'NO_SHOW',
+      month: december,
+    });
+    await evaluation('Hilda Paz', '2026-12-09T14:00:00.000Z', {
+      month: december,
+    });
+    const admin = await world.principalOf('paola.mendoza@example.com');
+    const nutritionist = await world.principalOf('gabriela.flores@example.com');
+    const statements = createPrismaPayStatements(prisma, {
+      now: () => afterDecember,
+      factsOfMonth: () =>
+        Promise.resolve({
+          rates: {
+            classCentavos: 6_500,
+            includedStudents: 4,
+            extraStudentCentavos: 800,
+            minimumNotMetCentavos: 2_500,
+            commissionPercent: 10,
+          },
+          trainers: [],
+        }),
+      salariedFactsOfMonth: (from, until) =>
+        salariedMonthFacts(prisma, from, until, afterDecember),
+    });
+    await statements.draftMonth(december);
+    const approve = async () => {
+      const statement = await prisma.payStatement.findFirstOrThrow({
+        where: {
+          staffMemberId: gabriela,
+          periodStart: december,
+          deletedAt: null,
+        },
+      });
+      return statements
+        .approveStatement(
+          {
+            statementId: statement.id,
+            receiptImageAssetId: await readySalaryReceiptId(
+              prisma,
+              admin.accountId,
+            ),
+          },
+          admin,
+        )
+        .then(
+          () => 'approved',
+          (error: unknown) =>
+            error instanceof BackOfficeError ? error.code : String(error),
+        );
+    };
+
+    await expect(approve()).resolves.toBe('pay_statement_attendance_pending');
+    const [own] = await statements.listOwnStatements(nutritionist);
+    expect(own).toMatchObject({
+      totalCentavos: 5_000,
+      unmarkedEvaluations: 1,
+    });
+    expect(own.lines.map((line) => line.kind)).toEqual(['evaluation']);
+
+    await prisma.evaluation.updateMany({
+      where: { client: { name: 'Hilda Paz' } },
+      data: { attendedAt: new Date('2026-12-09T15:00:00.000Z') },
+    });
+    await statements.draftMonth(december);
+    const [marked] = await statements.listOwnStatements(nutritionist);
+    expect(marked).toMatchObject({
+      totalCentavos: 10_000,
+      unmarkedEvaluations: 0,
+    });
+    await expect(approve()).resolves.toBe('approved');
   });
 });

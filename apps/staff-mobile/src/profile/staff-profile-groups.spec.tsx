@@ -75,6 +75,8 @@ const titles = (screen: Screen) =>
 
 const settings = ["Notificaciones", "Cambiar contraseña", "Entrar con Face ID"];
 const help = ["Envíanos tu opinión", "Preguntas frecuentes"];
+// E-F01a, E-F02: the Trainer and the Assistant report a fault from Perfil.
+const helpWithFault = ["Reportar una falla", ...help];
 
 afterEach(async () => {
   await cleanup();
@@ -139,7 +141,7 @@ describe("Staff Perfil groups by Role", () => {
       expect(group.getByTestId(glyph, { includeHiddenElements: true })).toBeOnTheScreen();
     }
     expect(rowsOf(screen, "profile-group-settings")).toEqual(settings);
-    expect(rowsOf(screen, "profile-group-help")).toEqual(help);
+    expect(rowsOf(screen, "profile-group-help")).toEqual(helpWithFault);
   });
 
   it.each(["nutritionist", "coordinator"] as const)(
@@ -162,7 +164,7 @@ describe("Staff Perfil groups by Role", () => {
     expect(
       screen.getByRole("button", { name: "Historial de pagos, Último: Bs 410" }),
     ).toBeOnTheScreen();
-    expect(rowsOf(screen, "profile-group-help")).toEqual(help);
+    expect(rowsOf(screen, "profile-group-help")).toEqual(helpWithFault);
   });
 
   it("gives the Administradora Administración and Ajustes, and no Ayuda", async () => {
@@ -243,6 +245,24 @@ describe("Staff Perfil groups by Role", () => {
       expect(screen.queryByText(gone)).toBeNull();
     }
     expect(screen.queryByRole("button", { name: "Política de privacidad" })).toBeNull();
+  });
+
+  // E-I17: more than one Branch asks which first; one Branch goes straight to the form.
+  it("opens the branch picker from «Reportar una falla» when she works in two branches", async () => {
+    const screen = await openProfile("trainer");
+
+    await fireEvent.press(screen.getByRole("button", { name: "Reportar una falla" }));
+
+    await waitFor(() => expect(screen.getByTestId("fault-branch-picker")).toBeOnTheScreen());
+  });
+
+  it("opens the fault form for her only branch", async () => {
+    const screen = await openProfile("assistant");
+
+    await fireEvent.press(screen.getByRole("button", { name: "Reportar una falla" }));
+
+    await waitFor(() => expect(screen.queryByTestId("profile-group-help")).toBeNull());
+    expect(screen.queryByTestId("fault-branch-picker")).toBeNull();
   });
 
   it("opens Preguntas frecuentes on the studio's support page", async () => {

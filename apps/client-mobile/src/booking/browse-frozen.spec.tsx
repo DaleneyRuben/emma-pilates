@@ -122,8 +122,9 @@ describe("Client Reservar on a frozen day", () => {
 
     const card = await screen.findByTestId("browse-frozen-day");
     expect(within(card).getByText(`${dayName(frozenFrom)}: plan congelado`)).toBeOnTheScreen();
-    expect(within(card).getByText(/^Pediste congelar tu plan del /)).toBeOnTheScreen();
-    expect(within(card).getByText(/Tu plan ahora vence el /)).toBeOnTheScreen();
+    // Round 2 (C03g): «Del vie 27 al dom 29 nov. Tu plan vence el sáb 27 feb.»
+    expect(within(card).getByText(/^Del .+\. Tu plan vence el .+\.$/)).toBeOnTheScreen();
+    expect(within(card).queryByText(/Pediste congelar/)).toBeNull();
     expect(screen.queryByTestId("session-card-s-1")).toBeNull();
     // Audit CB-01 (C03g): a white disc with the snowflake opens the card, the
     // title is the 24 pt serif, and only «Ver mi congelamiento» stays inside;

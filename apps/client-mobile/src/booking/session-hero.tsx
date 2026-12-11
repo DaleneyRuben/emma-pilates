@@ -28,7 +28,19 @@ function capitalized(text: string): string {
  * end and the class drawing. `quiet` draws it on a white card for a day she
  * cannot book (FIX-082; C04j).
  */
-export function SessionHero({ detail, quiet = false }: { detail: HeroDetail; quiet?: boolean }) {
+export function SessionHero({
+  detail,
+  quiet = false,
+  showDay = true,
+  waitlisted = false,
+}: {
+  detail: HeroDetail;
+  quiet?: boolean;
+  /** 03Tr/04Tz: beside Reservar's list the day header already names the day. */
+  showDay?: boolean;
+  /** C04g, C04n: the tag «En lista de espera» under the day. */
+  waitlisted?: boolean;
+}) {
   const hour = formatStartTime(detail.startsAt);
   const day = capitalized(formatSessionDate(detail.startsAt));
   const note = `${formatSessionMinutes(detail.startsAt, detail.endsAt)} · termina ${formatStartTime(detail.endsAt)}`;
@@ -55,9 +67,20 @@ export function SessionHero({ detail, quiet = false }: { detail: HeroDetail; qui
         source={classFigureWhite(detail.classType.name)}
         style={styles.figure}
       />
-      <View style={styles.pill} testID="session-hero-day">
-        <Text variant="pastilla">{day}</Text>
-      </View>
+      {showDay || waitlisted ? (
+        <View style={styles.tags}>
+          {showDay ? (
+            <View style={styles.pill} testID="session-hero-day">
+              <Text variant="pastilla">{day}</Text>
+            </View>
+          ) : null}
+          {waitlisted ? (
+            <View style={styles.pill} testID="session-hero-waitlist">
+              <Text variant="pastilla">En lista de espera</Text>
+            </View>
+          ) : null}
+        </View>
+      ) : null}
       <Text style={styles.hour} tone="onDark" variant="hora-grande">
         {hour}
       </Text>
@@ -101,6 +124,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xxs,
   },
+  // C04g: the day and the waitlist tag stacked 6 pt apart, each as wide as its words.
+  tags: { alignItems: "flex-start", gap: 6 },
   quietHero: {
     ...surfaces.card,
     gap: spacing.smd,

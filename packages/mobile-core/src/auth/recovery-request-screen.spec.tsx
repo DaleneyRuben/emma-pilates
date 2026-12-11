@@ -31,23 +31,20 @@ describe("Recuperar contraseña (20, S18)", () => {
     const api = createApiMock();
     const screen = await requestLink(api);
 
-    expect(
-      screen.getByText("Te enviaremos un enlace para restablecer tu contraseña."),
-    ).toBeOnTheScreen();
+    // C20, E-A04: no intro; the field and the button say it.
+    expect(screen.queryByText(/Te enviaremos un enlace/)).toBeNull();
     await fireEvent.changeText(screen.getByLabelText("Correo electrónico"), "ana.paz@example.com");
     await fireEvent.press(screen.getByRole("button", { name: "Enviar enlace" }));
 
     expect(api.requestPasswordRecovery).toHaveBeenCalledWith("ana.paz@example.com");
     expect(screen.getByText("Revisa tu correo")).toBeOnTheScreen();
     expect(
-      screen.getByText(
-        "Si hay una cuenta con ana.paz@example.com, te enviamos un enlace para restablecer tu contraseña.",
-      ),
+      screen.getByText("Si hay una cuenta con ana.paz@example.com, te enviamos un enlace."),
     ).toBeOnTheScreen();
-    expect(
-      screen.getByText("El enlace vence en 30 minutos. Si no llega, revisa tu carpeta de spam."),
-    ).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Volver a iniciar sesión" }));
+    expect(screen.getByText("Vence en 30 minutos. Si no llega, revisa spam.")).toBeOnTheScreen();
+    // C20b, E-A05: the way back is the header's alone.
+    expect(screen.queryByRole("button", { name: "Volver a iniciar sesión" })).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: /^Volver/ }));
     expect(screen.getByRole("button", { name: "Iniciar sesión" })).toBeOnTheScreen();
   });
 
@@ -72,12 +69,13 @@ describe("Recuperar contraseña (20, S18)", () => {
 
     expect(
       screen.getByRole("alert", {
-        name: "Demasiadas solicitudes. Intenta de nuevo en un momento; si ya recibiste un enlace, sigue sirviendo.",
+        name: "Demasiadas solicitudes. Si ya recibiste un enlace, sigue sirviendo.",
       }),
     ).toBeOnTheScreen();
     expect(screen.getByText("Podrás pedirlo en 0:52.")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Enviar enlace" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Volver a iniciar sesión" })).toBeOnTheScreen();
+    // C20l, E-A04b: no body link under the button.
+    expect(screen.queryByRole("button", { name: "Volver a iniciar sesión" })).toBeNull();
   });
 
   // C20c: the client's failure is the danger aviso; the staff's E-A04c keeps

@@ -1,0 +1,130 @@
+import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { clearMobileQueryCache } from "@pilates/mobile-core";
+
+import App from "../../App";
+import { assistant, expiredOverview, lucia } from "../assistant/assistant-fixtures";
+import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
+import { sessionRoster } from "../test-support/usability-fixtures";
+import {
+  classRosterRoutes,
+  coordinator,
+  fabiola,
+  fullDetail,
+  mariana,
+  rosterPath,
+} from "./class-roster-fixtures";
+
+jest.setTimeout(20_000);
+
+type Route = (init?: RequestInit) => Response;
+
+const mamani = { ...lucia, id: "client-mamani", name: "Lucía Mamani" };
+
+async function openClass(
+  role: "assistant" | "coordinator",
+  profile: unknown,
+  extra: Record<string, Route> = {},
+) {
+  const fetcher = routeFetcher(
+    classRosterRoutes(profile, {
+      "/api/v1/assistant/clients?query=luc": () => jsonResponse([lucia, mamani]),
+      "/api/v1/assistant/clients/client-mamani": () =>
+        jsonResponse({ ...expiredOverview, client: mamani }),
+      ...extra,
+    }),
+  );
+  const screen = await render(<App runtime={createStaffRuntime(fetcher, role)} />);
+  await fireEvent.press(await screen.findByTestId("tab-schedule", {}, { timeout: 10_000 }));
+  await fireEvent.press(await screen.findByTestId("schedule-session-session-1"));
+  await waitFor(() => expect(screen.getByText("Mariana Peña")).toBeOnTheScreen());
+  return { fetcher, screen };
+}
+
+async function search(screen: Awaited<ReturnType<typeof openClass>>["screen"], action: string) {
+  await fireEvent.press(screen.getByRole("button", { name: action }));
+  const sheet = within(await screen.findByTestId("add-client-sheet"));
+  await fireEvent.changeText(sheet.getByLabelText("Buscar por nombre, teléfono o correo"), "luc");
+  await waitFor(() => expect(sheet.getByText("5 clases disponibles")).toBeOnTheScreen());
+  return sheet;
+}
+
+describe("Clase: «Agregar una clienta» (E-H12b–d)", () => {
+  afterEach(async () => {
+    await cleanup();
+    clearMobileQueryCache();
+  });
+
+  it("finds a Client with her classes left and books her after asking", async () => {
+    const book = jest.fn(() => jsonResponse({ id: "booking-new" }, 201));
+    const { screen } = await openClass("assistant", assistant, {
+      "POST /api/v1/sessions/session-1/bookings": book,
+    });
+
+    const sheet = await search(screen, "Agregar una clienta");
+    expect(sheet.getByText("Agregar una clienta")).toBeOnTheScreen();
+    expect(sheet.getByText(/^Reformer Pilates · hoy \d{2}:\d{2}$/)).toBeOnTheScreen();
+    expect(sheet.getByText("Buscar clienta")).toBeOnTheScreen();
+    // E-H12b: one with no Plan reads «Sin plan activo» and opens nothing.
+    await waitFor(() => expect(sheet.getByText("Sin plan activo")).toBeOnTheScreen());
+    expect(sheet.queryByRole("button", { name: /Lucía Mamani/ })).toBeNull();
+
+    await fireEvent.press(sheet.getByRole("button", { name: /Lucía Fernández/ }));
+
+    const confirm = within(await screen.findByTestId("add-client-confirm"));
+    expect(
+      confirm.getByText(/^¿Reservar a Lucía Fernández en Reformer Pilates, hoy \d{2}:\d{2}\?$/),
+    ).toBeOnTheScreen();
+    await fireEvent.press(confirm.getByRole("button", { name: "Reservar a Lucía" }));
+
+    await waitFor(() => expect(book).toHaveBeenCalledTimes(1));
+    const [init] = book.mock.calls[0] as unknown as [RequestInit];
+    expect(JSON.parse(String(init.body))).toEqual({ clientId: "client-lucia" });
+    expect(await screen.findByText("Reserva confirmada")).toBeOnTheScreen();
+    expect(screen.queryByTestId("add-client-confirm")).toBeNull();
+  });
+
+  it("says why the server refused the booking and keeps the question open", async () => {
+    const { screen } = await openClass("coordinator", coordinator, {
+      "POST /api/v1/sessions/session-1/bookings": () =>
+        jsonResponse({ code: "active_booking_exists", status: 409 }, 409),
+    });
+
+    const sheet = await search(screen, "Agregar una clienta");
+    await fireEvent.press(sheet.getByRole("button", { name: /Lucía Fernández/ }));
+    const confirm = within(await screen.findByTestId("add-client-confirm"));
+    await fireEvent.press(confirm.getByRole("button", { name: "Reservar a Lucía" }));
+
+    expect(await confirm.findByText("Ya tiene esta clase reservada.")).toBeOnTheScreen();
+  });
+
+  it("puts her on the waitlist of a full class, with her place", async () => {
+    const join = jest.fn(() => jsonResponse({ id: "waitlist-new" }, 201));
+    const { screen } = await openClass("assistant", assistant, {
+      "/api/v1/sessions/session-1": () => jsonResponse(fullDetail),
+      [rosterPath]: () => jsonResponse(sessionRoster([mariana], { waitlist: [fabiola] })),
+      "POST /api/v1/sessions/session-1/waitlist-entries": join,
+    });
+
+    const sheet = await search(screen, "Anotar en lista de espera");
+    await fireEvent.press(sheet.getByRole("button", { name: /Lucía Fernández/ }));
+
+    const confirm = within(await screen.findByTestId("add-client-confirm"));
+    expect(confirm.getByText("¿Anotar a Lucía Fernández en la lista de espera?")).toBeOnTheScreen();
+    expect(confirm.getByText("Queda 2.ª en la lista.")).toBeOnTheScreen();
+    await fireEvent.press(confirm.getByRole("button", { name: "Anotar en lista de espera" }));
+
+    await waitFor(() => expect(join).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.queryByTestId("add-client-confirm")).toBeNull());
+  });
+
+  it("goes back to the search from the question's X", async () => {
+    const { screen } = await openClass("assistant", assistant);
+
+    const sheet = await search(screen, "Agregar una clienta");
+    await fireEvent.press(sheet.getByRole("button", { name: /Lucía Fernández/ }));
+    const confirm = within(await screen.findByTestId("add-client-confirm"));
+    await fireEvent.press(confirm.getByRole("button", { name: "Cerrar" }));
+
+    expect(await screen.findByTestId("add-client-sheet")).toBeOnTheScreen();
+  });
+});

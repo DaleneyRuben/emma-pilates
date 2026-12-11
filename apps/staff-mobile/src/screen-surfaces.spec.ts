@@ -32,7 +32,7 @@ describe("screen surfaces", () => {
       "profile/pay-statement-card.tsx",
       "trainer/trainer-roster-screen.tsx",
       // Follow-up 325 (E-D04): the receipt's box, crema inside the Comprobante card.
-      "administrator/review-payment-screen.tsx",
+      "administrator/payment-receipt-card.tsx",
     ];
     const offenders = sourceFiles(__dirname)
       .filter((path) => /backgroundColor: colors\.surface\b/.test(readFileSync(path, "utf8")))

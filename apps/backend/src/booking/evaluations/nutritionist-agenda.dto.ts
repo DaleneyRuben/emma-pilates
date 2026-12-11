@@ -52,6 +52,15 @@ export class NutritionistAgendaEntryDto {
     deprecated: true,
   })
   paymentConfirmed!: boolean;
+
+  @ApiProperty({
+    enum: ['attended', 'no_show'],
+    nullable: true,
+    required: false,
+    description:
+      'BG-5: «Asistió» (attended), «Faltó» (no_show), or null while unmarked. Older builds ignore it.',
+  })
+  attendance?: 'attended' | 'no_show' | null;
 }
 
 export class NutritionistAgendaPageDto {

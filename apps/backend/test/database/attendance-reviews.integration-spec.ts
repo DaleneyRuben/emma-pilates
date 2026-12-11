@@ -124,7 +124,7 @@ describe('attendance reviews on PostgreSQL', () => {
     await context?.stop();
   });
 
-  it('opens on the saved attendance, closes on «Llegó», and opens again on its undo', async () => {
+  it('opens on the saved attendance, closes on «Llegó», and opens again on its undo without a second notice', async () => {
     const { session, bookings } = await sessionOn('2027-03-11');
     const afterClass = new Date(session.endsAt.getTime() + hour);
     await new PrismaBookingCommands(
@@ -159,7 +159,11 @@ describe('attendance reviews on PostgreSQL', () => {
 
     await arrivals.change(bookings[0].id, 'undo', assistant);
     expect(await liveReviews(session.id)).toHaveLength(1);
-    expect(await reviewNotices(session.id)).toBe(2 * firstNotices);
+    // PR #445 follow-up: toggling «Llegó» again tells administration once.
+    await arrivals.change(bookings[0].id, 'record', assistant);
+    await arrivals.change(bookings[0].id, 'undo', assistant);
+    expect(await liveReviews(session.id)).toHaveLength(1);
+    expect(await reviewNotices(session.id)).toBe(firstNotices);
   });
 
   it('opens nothing for a class under the rules before 2026-12-09', async () => {

@@ -2,7 +2,7 @@ import { Pressable, StyleSheet } from "react-native";
 
 import { ButtonLabel } from "./button-label";
 import type { GlyphName } from "./glyph";
-import { colors, radii } from "./tokens";
+import { colors, radii, spacing } from "./tokens";
 
 /**
  * The secondary action of the cards and confirmation sheets: white with a
@@ -19,6 +19,7 @@ export function OutlinedButton({
   onPress,
   size = "regular",
   testID,
+  tight = false,
   tone = "primary",
 }: {
   busy?: boolean;
@@ -30,6 +31,8 @@ export function OutlinedButton({
   /** «compact»: 44 pt with the `boton-chico` label, inside an aviso (C01e2) or a card (E-C12a). */
   size?: "compact" | "regular";
   testID?: string;
+  /** Two side by side (E-D36 «acciones-qr»): 8 pt inside the outline, so the words keep one line. */
+  tight?: boolean;
   tone?: "primary" | "error";
 }) {
   return (
@@ -42,6 +45,7 @@ export function OutlinedButton({
       style={[
         styles.outlined,
         size === "compact" && styles.compact,
+        tight && styles.tight,
         tone === "error" && styles.destructivo,
         disabled && !busy && styles.outlinedDisabled,
       ]}
@@ -72,6 +76,7 @@ const styles = StyleSheet.create({
   },
   compact: { minHeight: 44, paddingHorizontal: 16 },
   destructivo: { borderColor: colors.destructivo },
+  tight: { paddingHorizontal: spacing.sm },
   outlinedDisabled: {
     borderColor: colors.borderStrong,
     borderStyle: "dashed",

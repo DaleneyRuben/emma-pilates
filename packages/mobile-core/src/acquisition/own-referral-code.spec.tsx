@@ -104,13 +104,14 @@ describe("own referral code (BKM-017)", () => {
     });
 
     await fireEvent.press(await screen.findByRole("button", { name: "Editar código" }));
-    // Audit SE-18 (E-F14a, C16c): the sheet opens with the shared grabber, 10 pt below its top.
-    // Audit CH-02 (C16c): gap 12, 34 pt below, and 52 pt buttons.
+    // Design principles §2 (E-F14, C16c): 12/16/34, the X and no «Cancelar».
     expect(screen.getByTestId("referral-code-sheet")).toHaveStyle({
-      gap: 12,
       paddingBottom: 34,
-      paddingTop: 10,
+      paddingHorizontal: 16,
+      paddingTop: 12,
     });
+    expect(screen.queryByText("Cancelar")).toBeNull();
+    expect(screen.getByRole("button", { name: "Cerrar" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Guardar código" })).toHaveStyle({ minHeight: 52 });
     expect(screen.getByTestId("sheet-grabber")).toHaveStyle({ backgroundColor: "#DAB9AB" });
     const field = screen.getByLabelText("Tu nuevo código");
@@ -131,11 +132,10 @@ describe("own referral code (BKM-017)", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Guardar código" }));
 
     expect(
-      screen.getByText(
-        "Tu código anterior LUCIA dejará de funcionar. Las amigas que ya se registraron con él siguen contando para ti.",
-      ),
+      screen.getByText("LUCIA dejará de funcionar. Tus invitadas siguen contando."),
     ).toBeOnTheScreen();
-    expect(screen.getByTestId("referral-code-confirm-sheet")).toHaveStyle({ paddingTop: 10 });
+    expect(screen.getByTestId("referral-code-confirm-sheet")).toHaveStyle({ paddingTop: 12 });
+    expect(screen.queryByText("Volver")).toBeNull();
     expect(screen.getByTestId("sheet-grabber")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Cambiar código" })).toHaveStyle({ minHeight: 52 });
     await fireEvent.press(screen.getByRole("button", { name: "Cambiar código" }));
@@ -169,7 +169,7 @@ describe("own referral code (BKM-017)", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Guardar código" }));
     expect(
       await screen.findByText(
-        "Tu código anterior DANIELA dejará de funcionar. Las clientas que ya se registraron con él siguen contando para ti.",
+        "DANIELA dejará de funcionar. Tus clientas registradas siguen contigo.",
       ),
     ).toBeOnTheScreen();
     jest.useRealTimers();
@@ -214,5 +214,61 @@ describe("own referral code (BKM-017)", () => {
 
     expect(await screen.findByText(line)).toBeOnTheScreen();
     expect(onChanged).not.toHaveBeenCalled();
+  });
+
+  // E-F14e, E-F14f: on staff the rule under the field goes when the error says
+  // it; C16c4 (client) keeps the half the error does not say.
+  it.each([
+    ["amigas", "Puedes cambiarlo una vez cada 30 días."],
+    ["clientas", null],
+  ] as const)(
+    "keeps the other half of the rule under a malformed code (%s)",
+    async (invitees, kept) => {
+      const fetcher = fetcherFor({
+        "GET /api/v1/referral-codes/current": () =>
+          json({ referralCode: "LUCIA", editableFrom: null }),
+        "GET /api/v1/referral-codes/availability": availability,
+      });
+      const screen = await render(
+        <EditReferralCode fetcher={fetcher} invitees={invitees} onChanged={jest.fn()} />,
+        { wrapper },
+      );
+
+      await fireEvent.press(await screen.findByRole("button", { name: "Editar código" }));
+      await fireEvent.changeText(screen.getByLabelText("Tu nuevo código"), "DA");
+
+      expect(
+        await screen.findByText("Usa de 3 a 20 letras, números o guiones", {}, { timeout: 2000 }),
+      ).toBeOnTheScreen();
+      expect(screen.queryByText(/Usa de 3 a 20 letras, números o guiones\. Puedes/)).toBeNull();
+      if (kept === null) {
+        expect(screen.queryByText(/cada 30 días\./)).toBeNull();
+      } else {
+        expect(screen.getByText(kept)).toBeOnTheScreen();
+      }
+    },
+  );
+
+  // C16c5: the client's «too soon» keeps the format half of the rule.
+  it("keeps the format half under the client's too soon answer", async () => {
+    const fetcher = fetcherFor({
+      "GET /api/v1/referral-codes/current": () =>
+        json({ referralCode: "LUCIA", editableFrom: null }),
+      "GET /api/v1/referral-codes/availability": availability,
+      "PUT /api/v1/referral-codes/current": () =>
+        json({ code: "referral_code_change_too_soon", status: 409 }, 409),
+    });
+    const screen = await render(<EditReferralCode fetcher={fetcher} onChanged={jest.fn()} />, {
+      wrapper,
+    });
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Editar código" }));
+    await fireEvent.changeText(screen.getByLabelText("Tu nuevo código"), "LUPI");
+    expect(await screen.findByText("Disponible", {}, { timeout: 2000 })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Guardar código" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Cambiar código" }));
+
+    expect(await screen.findByText("Solo puedes cambiarlo una vez cada 30 días")).toBeOnTheScreen();
+    expect(screen.getByText("Usa de 3 a 20 letras, números o guiones.")).toBeOnTheScreen();
   });
 });

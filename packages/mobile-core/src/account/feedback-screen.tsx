@@ -71,13 +71,15 @@ function TypeChips({
         // C25c: the missing type stands out, with its icon, in titulo-fila.
         <View accessibilityRole="alert" style={styles.missing}>
           <Glyph
-            color={colors.text}
+            color={colors.destructivo}
             name="alert"
             size={16}
             strokeWidth={1.7}
             testID="feedback-type-error-icon"
           />
-          <Text variant="titulo-fila">{error}</Text>
+          <Text tone="destructivo" variant="titulo-fila">
+            {error}
+          </Text>
         </View>
       )}
     </View>
@@ -89,8 +91,7 @@ function Thanks({ onBack }: { onBack: () => void }) {
     <StateScreen
       icon="check"
       layout="result"
-      note="Lo recibió el equipo de Emma Pilates Studio y lo vamos a revisar."
-      primaryAction={{ label: "Volver al perfil", onPress: onBack }}
+      primaryAction={{ label: "Listo", onPress: onBack }}
       testID="feedback-thanks"
       title="¡Gracias por tu comentario!"
     />
@@ -140,9 +141,6 @@ export function FeedbackScreen({
           scrollRef={scroller}
         >
           <View style={styles.card}>
-            <Text variant="cuerpo">
-              Cuéntanos qué falló o qué mejorarías. Lo lee el equipo de Emma Pilates Studio.
-            </Text>
             <TypeChips
               error={typeMissing ? "Elige el tipo de comentario" : undefined}
               value={type}
@@ -154,14 +152,12 @@ export function FeedbackScreen({
                 maxLength={textLength.max}
                 multiline
                 onChangeText={setText}
-                placeholder="Escribe aquí tu comentario"
                 style={styles.textArea}
                 testID="feedback-text"
                 textAlignVertical="top"
                 value={text}
               />
               <View style={styles.counterRow}>
-                <Text variant="secundario">Mínimo 10 caracteres.</Text>
                 <Text variant="secundario">{`${text.length} / ${textLength.max}`}</Text>
               </View>
               {textShort ? <InlineError field>Escribe al menos 10 caracteres.</InlineError> : null}

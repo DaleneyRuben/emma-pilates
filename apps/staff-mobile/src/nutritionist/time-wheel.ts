@@ -55,13 +55,12 @@ export function minuteTarget(minute: number, draft: number, bounds: Bounds): num
   return target >= bounds[0] && target <= bounds[1] ? target : null;
 }
 
-// «3 h · 4 turnos de 45 min» under the end's time.
+// «3 h · 4 turnos de 45 min» under the end's time; under an hour the turnos
+// alone, «1 turno de 45 min» (E-N09b).
 export function lengthLine(minutes: number): string {
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
-  const length = hours === 0 ? `${rest} min` : rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
-  const turnos = Math.floor(minutes / slotMinutes);
-  return `${length} · ${countLabel(turnos, "turno", "turnos")} de 45 min`;
+  const turnos = `${countLabel(Math.floor(minutes / slotMinutes), "turno", "turnos")} de 45 min`;
+  if (hours === 0) return turnos;
+  return `${rest === 0 ? `${hours} h` : `${hours} h ${rest} min`} · ${turnos}`;
 }
-
-export const startLine = "Cada 15 minutos, de 6:00 a 22:00";

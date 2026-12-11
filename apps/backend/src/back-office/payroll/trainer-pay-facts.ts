@@ -69,6 +69,7 @@ const attendanceOf = (session: {
     saved: session.bookings.some(
       (booking) => booking.attendanceRecord !== null,
     ),
+    booked: session.bookings.length,
     attended: session.bookings.filter(
       (booking) => booking.attendanceRecord?.outcome === 'ATTENDED',
     ).length,
@@ -90,10 +91,13 @@ const attendanceOf = (session: {
 // instead. The commission is
 // the first real Plan of a Client the Trainer brought (never a single class,
 // and never again after a voided first one). The month is cut in Bolivia.
+// With a Staff Member, only her classes and commissions (one Trainer's
+// redraft after her Attendance changes).
 export const trainerMonthFacts = async (
   prisma: PrismaClient,
   from: Date,
   until: Date,
+  staffMemberId?: string,
 ): Promise<TrainerMonthFacts> => {
   const window = {
     from: boliviaInstant(from, 0),
@@ -104,6 +108,9 @@ export const trainerMonthFacts = async (
     prisma.session.findMany({
       where: {
         startsAt: { gte: window.from, lt: window.until },
+        ...(staffMemberId === undefined
+          ? {}
+          : { trainerStaffMemberId: staffMemberId }),
         trainer: { role: 'TRAINER', deletedAt: null },
         OR: [
           {
@@ -119,6 +126,7 @@ export const trainerMonthFacts = async (
         bookingsAtWindowClose: true,
         cancellationCause: true,
         startsAt: true,
+        endsAt: true,
         branch: { select: { name: true } },
         classType: { select: { name: true } },
         bookings: {
@@ -139,7 +147,8 @@ export const trainerMonthFacts = async (
       where: {
         deletedAt: null,
         channel: 'TRAINER',
-        referrerStaffMemberId: { not: null },
+        referrerStaffMemberId:
+          staffMemberId === undefined ? { not: null } : staffMemberId,
       },
       select: { clientId: true, referrerStaffMemberId: true },
     }),
@@ -169,6 +178,7 @@ export const trainerMonthFacts = async (
       bookingsAtWindowClose: session.bookingsAtWindowClose,
       cancellationCause: cancellationCause(session.cancellationCause),
       startsAt: session.startsAt,
+      endsAt: session.endsAt,
       branchName: session.branch.name,
       classTypeName: session.classType.name,
       rates: ratesOf(ruleOn(rules, boliviaDate(session.startsAt)) ?? rate),

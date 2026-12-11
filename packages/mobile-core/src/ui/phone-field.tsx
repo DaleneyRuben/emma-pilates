@@ -105,7 +105,8 @@ const styles = StyleSheet.create({
     minHeight: 52,
     overflow: "hidden",
   },
-  boxError: { borderColor: colors.error, borderWidth: 2 },
+  // Design principles §7b: the field's 2 pt error border in Destructivo.
+  boxError: { borderColor: colors.destructivo, borderWidth: 2 },
   field: { gap: spacing.smd },
   input: {
     flex: 1,

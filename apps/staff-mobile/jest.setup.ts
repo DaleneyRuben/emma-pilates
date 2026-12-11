@@ -74,6 +74,25 @@ jest.mock("@react-native-community/netinfo", () => ({
   addEventListener: () => () => undefined,
 }));
 
+// Inventory 3.19 (E-D36): «Guardar en fotos» writes the QR to the cache and
+// adds it to the library; «Compartir» opens the share sheet. Both modules ship
+// in native 1.5.0, so the screen is OTA-safe; tests only see these doubles.
+jest.mock("expo-file-system/legacy", () => ({
+  cacheDirectory: "file:///cache/",
+  EncodingType: { Base64: "base64" },
+  writeAsStringAsync: jest.fn().mockResolvedValue(undefined),
+}));
+
+jest.mock("expo-media-library/legacy", () => ({
+  requestPermissionsAsync: jest.fn().mockResolvedValue({ granted: true }),
+  saveToLibraryAsync: jest.fn().mockResolvedValue(undefined),
+}));
+
+jest.mock("expo-sharing", () => ({
+  isAvailableAsync: jest.fn().mockResolvedValue(true),
+  shareAsync: jest.fn().mockResolvedValue(undefined),
+}));
+
 // Follow-up 285: RNTL's cleanup checks every text a spec left on screen
 // against the type scale before it unmounts, whether the spec calls cleanup
 // itself or leaves it to the hook below, which runs after the hooks above.

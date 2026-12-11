@@ -41,10 +41,9 @@ export function SessionPanel({
   if (sessionId === null) {
     return (
       <View style={styles.empty} testID="session-panel-empty">
-        {/* Board 03Tc/17T (`elige`, audit row 32): the prompt on a white card. */}
+        {/* Board 03Tc (`elige`, S16): the drawing and the title on a white card, no prompt line. */}
         <EmptyState
           icon="calendar"
-          message="Toca una clase de la lista para ver el detalle y reservarla aquí."
           title="Elige una clase"
           testID="session-panel-empty-card"
           variant="panel"

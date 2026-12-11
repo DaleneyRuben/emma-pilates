@@ -17,11 +17,13 @@ import { executeCancelBooking } from './execute-cancel-booking';
 import { executeCreate as executeCreateBooking } from './execute-create-booking';
 import { executeJoinWaitlist } from './execute-join-waitlist';
 import { executeRecordAttendance } from './execute-record-attendance';
+import { redraftTrainerPayOfSession } from '../../back-office/payroll/trainer-statement-redraft';
 import { executeReschedule } from './execute-reschedule';
 import { executeSessionCancellation } from './execute-session-cancellation';
 import { leaveWaitlist } from './leave-waitlist';
 import { promoteWaitlistInTransaction } from './waitlist-promotion';
 import { retrySerializable } from '../../database/retry-serializable';
+import { raceForPlace } from './booking-race';
 
 export class PrismaBookingCommands {
   constructor(
@@ -34,7 +36,7 @@ export class PrismaBookingCommands {
     command: { sessionId: string; clientId?: string },
     principal: AuthenticatedPrincipal,
   ): Promise<{ id: string }> {
-    const result = await retrySerializable(() =>
+    const result = await raceForPlace(() =>
       this.prisma.$transaction(
         async (transaction) => {
           await this.executeWaitlistPromotion(transaction, command.sessionId);
@@ -79,7 +81,7 @@ export class PrismaBookingCommands {
       )
       .digest();
 
-    const result = await retrySerializable(() =>
+    const result = await raceForPlace(() =>
       this.prisma.$transaction(
         async (transaction) => {
           const existing = await transaction.idempotencyRecord.findFirst({
@@ -350,6 +352,11 @@ export class PrismaBookingCommands {
           ),
         { isolationLevel: 'Serializable' },
       ),
+    );
+    await redraftTrainerPayOfSession(
+      this.prisma,
+      command.sessionId,
+      this.now(),
     );
   }
 

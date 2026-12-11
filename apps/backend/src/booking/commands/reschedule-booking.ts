@@ -65,24 +65,27 @@ const sameBoliviaWeek = (left: Date, right: Date): boolean =>
   boliviaWeek(left).startsOn.getTime() ===
   boliviaWeek(right).startsOn.getTime();
 
-const assertAccess = (
+// A Client acts for herself; staff must act for Clients at the Booking's
+// Branch and at the target's (OBS19: checked before telling her its state).
+const assertActsForBooking = (
   booking: BookingForReschedule,
+  principal: AuthenticatedPrincipal,
+): void => {
+  const allowed =
+    principal.identity.kind === 'client'
+      ? principal.identity.clientId === booking.clientId
+      : actsForClientsAt(principal, booking.session.branchId);
+  if (!allowed) throw new BookingAccessDeniedError();
+};
+
+const assertActsAtTarget = (
   target: SessionForReschedule,
   principal: AuthenticatedPrincipal,
 ): void => {
-  if (principal.identity.kind === 'client') {
-    if (principal.identity.clientId === booking.clientId) return;
+  if (principal.identity.kind === 'client') return;
+  if (!actsForClientsAt(principal, target.branchId)) {
     throw new BookingAccessDeniedError();
   }
-
-  if (
-    actsForClientsAt(principal, booking.session.branchId) &&
-    actsForClientsAt(principal, target.branchId)
-  ) {
-    return;
-  }
-
-  throw new BookingAccessDeniedError();
 };
 
 export const rescheduleBooking = async (
@@ -91,22 +94,21 @@ export const rescheduleBooking = async (
 ): Promise<{ id: string }> => {
   const booking = await dependencies.loadBooking(command.bookingId);
 
-  if (
-    booking === null ||
-    booking.state !== 'booked' ||
-    booking.session.state !== 'scheduled' ||
-    booking.session.startsAt <= dependencies.now()
-  ) {
-    throw new BookingAccessDeniedError();
+  if (booking === null) throw new BookingAccessDeniedError();
+  assertActsForBooking(booking, dependencies.principal);
+
+  // OBS19: cancelled meanwhile is a 409 of its own, not an access denial.
+  if (booking.state !== 'booked' || booking.session.state !== 'scheduled') {
+    throw new Error('Booking is not reschedulable');
   }
 
   const target = await dependencies.loadSession(command.targetSessionId);
 
   if (target === null || target.state !== 'scheduled') {
-    throw new BookingAccessDeniedError();
+    throw new Error('Target Session is not eligible for Reschedule');
   }
 
-  assertAccess(booking, target, dependencies.principal);
+  assertActsAtTarget(target, dependencies.principal);
 
   const now = dependencies.now();
   if (

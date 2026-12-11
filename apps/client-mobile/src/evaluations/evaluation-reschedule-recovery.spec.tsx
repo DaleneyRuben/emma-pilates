@@ -71,10 +71,10 @@ describe("Around a paid Evaluation move", () => {
     const screen = await openPicker(fetcher);
     await pick(screen, firstDay, "09:00");
 
-    expect(
-      await screen.findByText("Ese horario ya no está disponible. Elige otro."),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText("Ese horario ya no está disponible.")).toBeOnTheScreen();
     expect(screen.queryByText("¿Mover tu evaluación?")).toBeNull();
+    // C13v2: the window line stays under the turnos.
+    expect(screen.getByText("Puedes reprogramarla hasta 2 h 30 antes.")).toBeOnTheScreen();
 
     await pick(screen, secondDay, "15:00");
     expect(await screen.findByText("Evaluación reprogramada")).toBeOnTheScreen();
@@ -149,7 +149,9 @@ describe("Around a paid Evaluation move", () => {
     await fireEvent.press(await screen.findByRole("button", { name: "Sí, mover evaluación" }));
 
     expect(await screen.findByText("No hay horarios disponibles por ahora.")).toBeOnTheScreen();
-    expect(screen.getByText("Ese horario ya no está disponible. Elige otro.")).toBeOnTheScreen();
+    // C13n (round 2): one sentence, no «Vuelve a revisar en unos días.».
+    expect(screen.queryByText("Vuelve a revisar en unos días.")).toBeNull();
+    expect(screen.getByText("Ese horario ya no está disponible.")).toBeOnTheScreen();
   });
 
   it("lets a Client whose plan ended move her paid Evaluation", async () => {
@@ -186,5 +188,23 @@ describe("Around a paid Evaluation move", () => {
     expect(await screen.findByText("No hay horarios disponibles por ahora.")).toBeOnTheScreen();
     expect(screen.queryByText(/Ya usaste tu evaluación/)).toBeNull();
     expect(screen.queryByText(/evaluación gratuita/)).toBeNull();
+  });
+
+  // C13v3 (BG-1): the refusal names the studio's window, so the line under
+  // the turnos steps aside rather than say it twice.
+  it("names the studio's window when the turno already closed", async () => {
+    const fetcher = routeFetcher({
+      ...baseRoutes(),
+      "/api/v1/evaluations?scope=upcoming": () => jsonResponse(page([paid])),
+      "POST /api/v1/evaluations/evaluation-paid/reschedule": () =>
+        jsonResponse({ code: "evaluation_reschedule_closed" }, 409),
+    });
+    const screen = await openPicker(fetcher);
+    await pick(screen, secondDay, "15:00");
+
+    expect(
+      await screen.findByText("Ese horario ya cerró: se puede reprogramar hasta 2 h 30 antes."),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText("Puedes reprogramarla hasta 2 h 30 antes.")).toBeNull();
   });
 });

@@ -45,7 +45,8 @@ describe("Client unread badges", () => {
     ).not.toBeOnTheScreen();
   });
 
-  it("leads back to Inicio from the empty inbox (C19b)", async () => {
+  // Round 2 (C19b, C19g, 19Tb): no «Volver al inicio»; the header goes back.
+  it("leaves the empty inbox through the header alone", async () => {
     const screen = await render(
       <App
         runtime={createClientRuntime(
@@ -60,7 +61,9 @@ describe("Client unread badges", () => {
     );
 
     await fireEvent.press(await screen.findByRole("button", { name: "Notificaciones" }));
-    await fireEvent.press(await screen.findByRole("button", { name: "Volver al inicio" }));
+    expect(await screen.findByText("No tienes notificaciones.")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Volver al inicio" })).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: /^Volver/ }));
 
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "Notificaciones" })).toBeOnTheScreen();

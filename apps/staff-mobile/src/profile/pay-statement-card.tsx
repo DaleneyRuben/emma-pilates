@@ -7,16 +7,11 @@ import { statusTone } from "./pay-history";
 import type { StatementStatus } from "./pay-ledger";
 import { ReceiptThumbnail } from "./receipt-viewer";
 
-function StripText({ title, note, link }: { title: string; note: string; link?: boolean }) {
-  return (
-    <View style={styles.stripBody}>
-      <Text variant="titulo-fila">{title}</Text>
-      <Text variant={link === true ? "enlace-secundario" : "secundario"}>{note}</Text>
-    </View>
-  );
-}
-
-/** Where the statement's money stands: its payment and receipt, or why not yet. */
+/**
+ * E-M06, E-M06d, E-M06f: a paid statement's payment and its receipt. Decision
+ * 1.4: the state line under the total says the rest, so a statement not yet
+ * paid draws no strip.
+ */
 export function PaymentStrip({
   onReceipt,
   status,
@@ -24,55 +19,20 @@ export function PaymentStrip({
   onReceipt: (payment: OwnSalaryPaymentDto) => void;
   status: StatementStatus;
 }) {
-  const tone = statusTone[status.kind];
-  const icon = (
-    // Board E-M06a (`franja`, audit E26): the state's icon on a rosa 100 disc.
-    <View style={styles.stripIcon} testID="pay-strip-disc">
-      <Glyph color={colors.text} name={tone.glyph} size={20} strokeWidth={1.6} />
-    </View>
-  );
-  if (status.kind === "open") {
-    return (
-      <View style={styles.strip}>
-        {icon}
-        <StripText
-          note="Puede cambiar hasta que administración lo apruebe."
-          title="Todavía sin aprobar"
-        />
-      </View>
-    );
-  }
-  if (status.kind === "closed") {
-    return (
-      <View style={styles.strip}>
-        {icon}
-        <StripText
-          note={
-            status.waiting && status.approvableOn !== null
-              ? `Administración la aprueba desde el ${formatListDate(status.approvableOn)}.`
-              : "Falta que administración la apruebe."
-          }
-          title="Cerrada · todavía sin aprobar"
-        />
-      </View>
-    );
-  }
-  if (status.kind === "unpaid") {
-    return (
-      <View style={styles.strip}>
-        {icon}
-        <StripText note="Administración ya aprobó este total." title="Aprobada · falta el pago" />
-      </View>
-    );
-  }
+  if (status.kind !== "paid") return null;
   const { payment } = status;
   const title = payment === undefined ? "Pagado" : `Pagado el ${formatListDate(payment.paidOn)}`;
   const receiptUrl = payment?.receiptUrl ?? null;
   if (payment === undefined || receiptUrl === null) {
     return (
       <View style={styles.strip}>
-        {icon}
-        <StripText note="Sin comprobante adjunto" title={title} />
+        {/* Board E-M06a (`franja`, audit E26): the state's icon on a rosa 100 disc. */}
+        <View style={styles.stripIcon} testID="pay-strip-disc">
+          <Glyph color={colors.text} name={statusTone.paid.glyph} size={20} strokeWidth={1.6} />
+        </View>
+        <Text style={styles.stripBody} variant="titulo-fila">
+          {title}
+        </Text>
       </View>
     );
   }
@@ -84,7 +44,10 @@ export function PaymentStrip({
       style={({ pressed }) => [styles.strip, pressed && styles.pressed]}
     >
       <ReceiptThumbnail url={receiptUrl} />
-      <StripText link note="Ver comprobante" title={title} />
+      <View style={styles.stripBody}>
+        <Text variant="titulo-fila">{title}</Text>
+        <Text variant="enlace-secundario">Ver comprobante</Text>
+      </View>
       <Chevron size={16} strokeWidth={1.5} tone="muted" />
     </Pressable>
   );

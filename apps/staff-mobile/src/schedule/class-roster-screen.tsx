@@ -1,0 +1,242 @@
+import { formatListDate, type SessionDetailDto } from "@pilates/api-contracts";
+import {
+  BrandToast,
+  boliviaCivilDate,
+  FootScrollView,
+  LoadingState,
+  NoticeRow,
+  OutlinedButton,
+  PrimaryButton,
+  QueryFailure,
+  Screen,
+  spacing,
+  UndoToast,
+  useTransientNotice,
+} from "@pilates/mobile-core";
+import { useNavigation } from "@react-navigation/native";
+import { useState } from "react";
+import { StyleSheet, View } from "react-native";
+
+import type { ClassRosterParams } from "../navigation/staff-route-params";
+import { useStaffFetcher } from "../staff-fetcher";
+import { useStaffRole } from "../staff-role";
+import { BackBar } from "../ui/back-bar";
+import { bodyScroll } from "../ui/card-pieces";
+import { minutesLabel, startTime } from "../ui/session-time";
+import { AddClientSheets } from "./add-client-sheet";
+import { BookedRows, ClassRosterHero, WaitlistRows } from "./class-roster-rows";
+import { useClassRoster } from "./use-class-roster";
+
+type ClientFile = { clientId: string };
+type RosterNavigation = {
+  getState: () => { routeNames: readonly string[] } | undefined;
+  goBack: () => void;
+  navigate: {
+    (screen: "ClientOverview", params: ClientFile): void;
+    (
+      tab: "ClientsTab",
+      nested: { screen: "ClientOverview"; params: ClientFile; initial: false },
+    ): void;
+    (screen: "CancelSession", params: { sessionId: string }): void;
+  };
+};
+
+const bookedNotice = "Reserva confirmada";
+const toastMilliseconds = 4000;
+
+type Day = { eyebrow: string; inSentence: string };
+
+/** «Hoy» / «hoy», or «Vie 27 nov» / «vie 27 nov», for the class's day. */
+function classDay(startsAt: string, now: Date): Day {
+  if (boliviaCivilDate(new Date(startsAt)) === boliviaCivilDate(now)) {
+    return { eyebrow: "Hoy", inSentence: "hoy" };
+  }
+  const date = formatListDate(startsAt);
+  return { eyebrow: date.charAt(0).toUpperCase() + date.slice(1), inSentence: date };
+}
+
+/**
+ * E-H12/H13 «Clase» on a phone: the class in the header («Cadillac · 11:00»),
+ * back to Horario or Hoy. Opened from a class row or the «Próxima» card.
+ */
+export function ClassRosterScreen({ route }: { route: { params: ClassRosterParams } }) {
+  return (
+    <Screen style={styles.screen} testID="class-roster">
+      <ClassRoster sessionId={route.params.sessionId} />
+    </Screen>
+  );
+}
+
+/** E-H12T/H02T: the same class beside Horario's list on a tablet. */
+export function ClassRosterPanel({ sessionId }: { sessionId: string }) {
+  return (
+    <Screen style={styles.screen} testID="class-roster-panel">
+      <ClassRoster panel sessionId={sessionId} />
+    </Screen>
+  );
+}
+
+function ClassRoster({ panel = false, sessionId }: { panel?: boolean; sessionId: string }) {
+  const navigation = useNavigation<RosterNavigation>();
+  const fetcher = useStaffFetcher();
+  // Cross-role decision: only the front desk marks «Llegó».
+  const assistant = useStaffRole() === "assistant";
+  const roster = useClassRoster(sessionId);
+  const [adding, setAdding] = useState(false);
+  const [booked, setBooked] = useState<string | undefined>(undefined);
+  const toast = useTransientNotice(booked, toastMilliseconds, () => setBooked(undefined));
+
+  const session = roster.session.data?.status === 200 ? roster.session.data.data : undefined;
+  const header = panel ? null : (
+    <BackBar
+      onBack={() => navigation.goBack()}
+      title={
+        session === undefined
+          ? "Clase"
+          : `${session.classType.name} · ${startTime(session.startsAt, session.endsAt)}`
+      }
+    />
+  );
+  if (roster.session.isPending || roster.roster.isPending) {
+    return (
+      <>
+        {header}
+        <LoadingState label="Cargando la clase" />
+      </>
+    );
+  }
+  const list = roster.roster.data?.status === 200 ? roster.roster.data.data : undefined;
+  if (session === undefined || list === undefined) {
+    return (
+      <>
+        {header}
+        <QueryFailure
+          label="No pudimos cargar la clase."
+          onRetry={() => {
+            void roster.session.refetch();
+            void roster.roster.refetch();
+          }}
+        />
+      </>
+    );
+  }
+
+  const day = classDay(session.startsAt, new Date());
+  const time = startTime(session.startsAt, session.endsAt);
+  const full = session.availableSeats <= 0;
+  const openFile = (clientId: string) => {
+    if (navigation.getState()?.routeNames.includes("ClientOverview") === true) {
+      navigation.navigate("ClientOverview", { clientId });
+      return;
+    }
+    navigation.navigate("ClientsTab", {
+      screen: "ClientOverview",
+      params: { clientId },
+      initial: false,
+    });
+  };
+  const add = async (clientId: string) => {
+    if (full) await roster.api.waitlistForClient(sessionId, clientId);
+    else await roster.api.bookForClient(sessionId, clientId);
+    await roster.refresh();
+  };
+  const addLabel = full ? "Anotar en lista de espera" : "Agregar una clienta";
+  const notice = roster.notice;
+
+  return (
+    <>
+      {header}
+      <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+        <Hero day={day} panel={panel} session={session} time={time} />
+        {roster.failure === null ? null : (
+          <View accessibilityLabel={roster.failure} accessibilityRole="alert">
+            <NoticeRow bordered danger message={roster.failure} />
+          </View>
+        )}
+        <BookedRows
+          bookings={list.bookings}
+          fetcher={fetcher}
+          marking={assistant}
+          onArrival={(booking) => {
+            const arrivedAt = booking.arrivedAt ?? null;
+            if (arrivedAt === null) void roster.markArrived(booking.bookingId, booking.clientName);
+            else void roster.undoArrival(booking.bookingId, arrivedAt);
+          }}
+          onOpen={assistant ? (booking) => openFile(booking.clientId) : undefined}
+        />
+        <WaitlistRows entries={list.waitlist} fetcher={fetcher} />
+        {/* E-H12: the Assistant's one outline action; E-H13: a solid add, an outline cancel. */}
+        <View style={bodyScroll.end}>
+          {assistant ? (
+            <OutlinedButton label={addLabel} onPress={() => setAdding(true)} />
+          ) : (
+            <>
+              <PrimaryButton label={addLabel} onPress={() => setAdding(true)} />
+              <OutlinedButton
+                label="Cancelar esta clase"
+                onPress={() => navigation.navigate("CancelSession", { sessionId })}
+                testID="class-roster-cancel"
+                tone="error"
+              />
+            </>
+          )}
+        </View>
+      </FootScrollView>
+      <AddClientSheets
+        klass={{
+          classTypeName: session.classType.name,
+          full,
+          nextPosition: list.waitlist.length + 1,
+          when: day.inSentence === "hoy" ? `hoy ${time}` : `${day.inSentence}, ${time}`,
+        }}
+        onAdd={add}
+        onClose={() => setAdding(false)}
+        onDone={() => {
+          setAdding(false);
+          if (!full) setBooked(bookedNotice);
+        }}
+        visible={adding}
+      />
+      {/* H12a, OQ-18 (a): one line on a phone and a tablet. */}
+      {notice === null ? null : (
+        <UndoToast
+          key={notice.bookingId}
+          onAction={() => void roster.undoArrival(notice.bookingId, new Date().toISOString())}
+          onExpire={roster.dismissNotice}
+          title={`${notice.name} llegó`}
+        />
+      )}
+      {toast === null ? null : <BrandToast brief title={toast} />}
+    </>
+  );
+}
+
+function Hero({
+  day,
+  panel,
+  session,
+  time,
+}: {
+  day: Day;
+  panel: boolean;
+  session: SessionDetailDto;
+  time: string;
+}) {
+  return (
+    <ClassRosterHero
+      booked={Math.max(0, session.capacity - Math.max(0, session.availableSeats))}
+      capacity={session.capacity}
+      detail={`${session.trainerName} · ${minutesLabel(session.startsAt, session.endsAt)}`}
+      // Phone (E-H12): «Hoy · Achumani», the class in the header. Tablet
+      // (H12T): «Hoy · 18:00» and the class on the card.
+      eyebrow={panel ? `${day.eyebrow} · ${time}` : `${day.eyebrow} · ${session.branch.name}`}
+      full={session.availableSeats <= 0}
+      title={panel ? session.classType.name : undefined}
+      waitlistCount={session.waitlistCount}
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { paddingHorizontal: spacing.lg },
+});

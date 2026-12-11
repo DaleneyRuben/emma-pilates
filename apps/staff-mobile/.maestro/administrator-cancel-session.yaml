@@ -45,12 +45,12 @@ env:
     visible:
       id: "cancel-session-confirm"
     timeout: 15000
-- assertVisible: "Esto no se puede deshacer"
+- assertVisible: "No se puede deshacer."
 - takeScreenshot: staff-cancel-2-confirm
 - tapOn:
     id: "cancel-session-confirm"
 - extendedWaitUntil:
-    visible: "Se notificó al cliente afectado."
+    visible: "Avisamos a la clienta."
     timeout: 15000
-- assertVisible: "Se reembolsó una clase a cada cliente."
+- assertVisible: "Listo"
 - takeScreenshot: staff-cancel-3-cancelled

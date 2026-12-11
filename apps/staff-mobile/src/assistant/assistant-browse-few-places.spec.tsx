@@ -46,15 +46,17 @@ describe("the Assistant's class list for a Client", () => {
     expect(screen.getByRole("button", { name: /^Volver a \S/ })).toBeOnTheScreen();
 
     expect(
-      within(screen.getByTestId("session-card-s-next")).getByText("Quedan 2 lugares"),
+      within(screen.getByTestId("session-card-s-next")).getByText(
+        "10/12 reservas · quedan 2 lugares",
+      ),
     ).toBeOnTheScreen();
     expect(
-      within(screen.getByTestId("session-card-s-four")).getByText("8 de 12"),
+      within(screen.getByTestId("session-card-s-four")).getByText("8/12 reservas"),
     ).toBeOnTheScreen();
-    // Test session (item 4): the warning on its own line, «9 de 12» at the end.
+    // Test session (item 4): the warning on its own line, «9/12 reservas» at the end.
     const three = within(screen.getByTestId("session-card-s-three"));
     expect(three.getByTestId("class-row-note")).toHaveTextContent("Quedan 3 lugares");
-    expect(three.getByText("9 de 12")).toBeOnTheScreen();
+    expect(three.getByText("9/12 reservas")).toBeOnTheScreen();
     expect(
       within(screen.getByTestId("session-card-s-one")).getByTestId("class-row-note"),
     ).toHaveTextContent("Queda 1 lugar");

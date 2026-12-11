@@ -48,11 +48,12 @@ describe("Trainer fault report unit picker", () => {
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Reformer 1, fuera de servicio" })).toBeSelected(),
     );
-    expect(screen.getByText("Es el único de esta sucursal.")).toBeOnTheScreen();
-    expect(screen.getByText("Para enviarlo, cuenta qué pasó.")).toBeOnTheScreen();
+    // Redesign E-I10c: no «Es el único…» and no «Para enviarlo» line.
+    expect(screen.queryByText("Es el único de esta sucursal.")).toBeNull();
+    expect(screen.queryByText(/^Para enviarlo/)).toBeNull();
+    expect(screen.getByRole("button", { name: "Enviar reporte" })).toBeDisabled();
 
     await fireEvent.changeText(screen.getByLabelText("¿Qué pasó?"), "Se rompió la correa.");
-    expect(screen.queryByText("Para enviarlo, cuenta qué pasó.")).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Enviar reporte" }));
 
     await waitFor(() => expect(screen.getByText("Gracias por avisar")).toBeOnTheScreen());
@@ -71,18 +72,17 @@ describe("Trainer fault report unit picker", () => {
     expect(screen.getByRole("button", { name: "Reformer 3" })).not.toBeSelected();
   });
 
-  it("says what is missing next to the disabled button", async () => {
+  // Redesign E-I10a/b: the disabled «Enviar reporte» says nothing under it.
+  it("enables «Enviar reporte» once a unit is chosen and described", async () => {
     const screen = await openReport(routeFetcher(routes(several())));
 
     await waitFor(() =>
-      expect(
-        screen.getByText("Para enviarlo, elige el número y cuenta qué pasó."),
-      ).toBeOnTheScreen(),
+      expect(screen.getByRole("button", { name: "Enviar reporte" })).toBeDisabled(),
     );
     await fireEvent.changeText(screen.getByLabelText("¿Qué pasó?"), "Chirría.");
-    expect(screen.getByText("Para enviarlo, elige el número del Reformer.")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Reformer 3" }));
+    expect(screen.getByRole("button", { name: "Enviar reporte" })).toBeDisabled();
     expect(screen.queryByText(/^Para enviarlo/)).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Reformer 3" }));
     expect(screen.getByRole("button", { name: "Enviar reporte" })).toBeEnabled();
   });
 
@@ -91,6 +91,7 @@ describe("Trainer fault report unit picker", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "Balones" })).toBeOnTheScreen());
     await fireEvent.press(screen.getByRole("button", { name: "Balones" }));
 
-    expect(screen.getByText("No hay ninguno que se pueda usar.")).toBeOnTheScreen();
+    expect(screen.getByText("Todos ya están reportados.")).toBeOnTheScreen();
+    expect(screen.queryByText("No hay ninguno que se pueda usar.")).toBeNull();
   });
 });

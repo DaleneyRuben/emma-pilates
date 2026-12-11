@@ -49,14 +49,25 @@ describe("Registration form summary", () => {
       "Escribe un correo válido",
       "Escribe tu número",
       "Usa al menos 8 caracteres",
-      "Repite la contraseña",
       "Elige una opción",
     ]) {
       expect(screen.getByRole("alert", { name: error })).toBeOnTheScreen();
     }
   });
 
-  it("names only what is still missing", async () => {
+  // C01b2a: with the summary up, the empty confirmation is marked by its red
+  // border alone, and the password rule gives way to the password's error.
+  it("marks an empty confirmation by its border while the summary names it", async () => {
+    const screen = await openRegistration();
+    await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
+
+    expect(screen.queryByRole("alert", { name: "Repite la contraseña" })).toBeNull();
+    expect(screen.getByLabelText("Confirmar contraseña")).toHaveStyle({ borderColor: "#A04640" });
+    expect(screen.queryByText("Mínimo 8 caracteres")).toBeNull();
+  });
+
+  // OQ-3 (a): one or two wrong fields are marked on the fields alone (C01b2d, C01b2e).
+  it("draws no summary for a single wrong field", async () => {
     const screen = await openRegistration();
     await fireEvent.changeText(screen.getByLabelText("Nombre"), "Lucía Mendoza");
     await fireEvent.changeText(screen.getByLabelText("Correo electrónico"), "lucia@example.com");
@@ -65,9 +76,39 @@ describe("Registration form summary", () => {
     await fireEvent.press(screen.getByRole("radio", { name: "Instagram" }));
     await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
 
-    expect(screen.getByText("Revisa 1 dato antes de seguir")).toBeOnTheScreen();
-    expect(within(screen.getByTestId("form-error-summary")).getByText("Celular")).toBeOnTheScreen();
-    expect(screen.getAllByRole("alert", { name: /^[A-ZÉ]/ })).toHaveLength(1);
+    expect(screen.queryByTestId("form-error-summary")).toBeNull();
+    expect(screen.getByRole("alert", { name: "Escribe tu número" })).toBeOnTheScreen();
+  });
+
+  it("draws no summary for two wrong fields, and names three", async () => {
+    const screen = await openRegistration();
+    await fireEvent.changeText(screen.getByLabelText("Nombre"), "Lucía Mendoza");
+    await fireEvent.changeText(screen.getByLabelText("Correo electrónico"), "lucia@example.com");
+    await fireEvent.changeText(screen.getByLabelText("Contraseña"), "pilates2026");
+    await fireEvent.changeText(screen.getByLabelText("Confirmar contraseña"), "pilates2026");
+    await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
+
+    expect(screen.queryByTestId("form-error-summary")).toBeNull();
+
+    await fireEvent.changeText(screen.getByLabelText("Nombre"), "");
+    expect(screen.getByText("Revisa 3 datos antes de seguir")).toBeOnTheScreen();
+    expect(
+      within(screen.getByTestId("form-error-summary")).getByText(
+        "Nombre · Celular · ¿Cómo nos conociste?",
+      ),
+    ).toBeOnTheScreen();
+  });
+
+  it("says «Repite la contraseña» under an empty confirmation when no summary shows", async () => {
+    const screen = await openRegistration();
+    await fireEvent.changeText(screen.getByLabelText("Nombre"), "Lucía Mendoza");
+    await fireEvent.changeText(screen.getByLabelText("Correo electrónico"), "lucia@example.com");
+    await fireEvent.changeText(screen.getByLabelText("Celular"), "70712345");
+    await fireEvent.changeText(screen.getByLabelText("Contraseña"), "pilates2026");
+    await fireEvent.press(screen.getByRole("radio", { name: "Instagram" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
+
+    expect(screen.getByRole("alert", { name: "Repite la contraseña" })).toBeOnTheScreen();
   });
 
   it("drops a field from the summary once it is right", async () => {
@@ -78,13 +119,13 @@ describe("Registration form summary", () => {
     expect(screen.getByText("Revisa 5 datos antes de seguir")).toBeOnTheScreen();
   });
 
-  it("gives the examples and the password rule under the fields, not in them", async () => {
+  it("keeps only the password rule under its field, no examples (§3.2, owner Q11)", async () => {
     const screen = await openRegistration();
 
     expect(screen.queryByPlaceholderText("tu@correo.com")).toBeNull();
-    expect(screen.getByText("Ej.: tu@correo.com")).toBeOnTheScreen();
+    expect(screen.queryByText("Ej.: tu@correo.com")).toBeNull();
     expect(screen.queryByPlaceholderText("Tu nombre y apellido")).toBeNull();
-    expect(screen.getByText("Ej.: Lucía Mendoza")).toBeOnTheScreen();
+    expect(screen.queryByText("Ej.: Lucía Mendoza")).toBeNull();
     expect(screen.queryByPlaceholderText("Mínimo 8 caracteres")).toBeNull();
     expect(screen.getByText("Mínimo 8 caracteres")).toBeOnTheScreen();
   });

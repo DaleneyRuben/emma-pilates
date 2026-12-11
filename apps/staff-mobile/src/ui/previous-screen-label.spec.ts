@@ -8,10 +8,19 @@ const stack = (...names: string[]) => ({
 // Audit E7 (rule 1): a back control names the screen it returns to.
 describe("previousScreenLabel", () => {
   it.each([
-    [["Payments", "PendingPayments"], "Hoy"],
+    // E-D02: the Administrator's home is «Inicio». Tester OBS12: Confirmar
+    // pago names the screen it returns to as that screen reads, «Pagos».
+    [["Payments", "PendingPayments"], "Inicio"],
     [["Payments", "PendingPayments", "ReviewPayment"], "Pagos"],
+    // Tester NEW-B: Clases and QR de cobro go back to «Pagar sueldo».
+    [["Payments", "Salaries", "PaySalary", "SalaryLines"], "Pagar sueldo"],
+    [["Payments", "Salaries", "PaySalary", "SalaryPayoutQr"], "Pagar sueldo"],
+    // E-K01: «Para contactar» opens from the Coordinator's Inicio.
+    [["CoordinatorHome", "ContactList"], "Inicio"],
+    [["Payments", "AttendanceReviews", "AttendanceReview"], "Asistencia por revisar"],
     [["Profile", "Notifications"], "Perfil"],
-    [["MyPay", "PayStatement", "PayGroup"], "Liquidación"],
+    // E-M12a: the statement is «Tu pago», never «Liquidación» (decision 1.4).
+    [["MyPay", "PayStatement", "PayGroup"], "Tu pago"],
     [["Availability", "AvailabilityBlockForm"], "Mi disponibilidad"],
   ])("names the screen under %j", (names, label) => {
     expect(previousScreenLabel(stack(...names))).toBe(label);

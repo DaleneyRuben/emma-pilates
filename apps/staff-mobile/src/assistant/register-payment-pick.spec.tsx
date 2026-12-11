@@ -73,7 +73,9 @@ describe("Registrar pago, pick E3 C", () => {
     expect(inside.getByText("LF")).toBeOnTheScreen();
     expect(inside.getByText("A cobrar")).toBeOnTheScreen();
     expect(inside.getByText("Bs 697")).toBeOnTheScreen();
-    expect(inside.getByText("12 clases · Bs 820")).toBeOnTheScreen();
+    expect(inside.getByText("Precio · Bs 820")).toBeOnTheScreen();
+    // D4: the cash sale is no pending one, so no «Por confirmar» tag.
+    expect(inside.queryByText("Por confirmar")).toBeNull();
     expect(inside.getByText("Descuento · −Bs 123")).toBeOnTheScreen();
     // Audit SG-21 (E-P02): the name line in compacto-600, the price lines in compacto.
     expect(inside.getByText("Lucía Fernández · Paquete de 12 clases")).toHaveStyle({
@@ -86,7 +88,7 @@ describe("Registrar pago, pick E3 C", () => {
     });
   });
 
-  it("offers Efectivo and QR as large options that say what happens next", async () => {
+  it("offers Efectivo and QR as large options with no line under them", async () => {
     const screen = await openRegisterPayment();
 
     const cash = screen.getByRole("radio", { name: /^Efectivo/ });
@@ -94,8 +96,10 @@ describe("Registrar pago, pick E3 C", () => {
     expect(cash).toHaveProp("accessibilityState", { checked: true, disabled: false });
     expect(cash).toHaveStyle({ backgroundColor: brand.rosaProfundo });
     expect(qr).toHaveStyle({ backgroundColor: brand.white, borderColor: brand.arcilla });
-    expect(screen.getByText("Entra a la caja de hoy")).toBeOnTheScreen();
-    expect(screen.getByText("Subes el comprobante")).toBeOnTheScreen();
+    // E-P02: the options carry only their names, and no loose line ends the form.
+    expect(screen.queryByText("Entra a la caja de hoy")).toBeNull();
+    expect(screen.queryByText("Subes el comprobante")).toBeNull();
+    expect(screen.queryByText(/Confirma con el efectivo en mano/)).toBeNull();
     expect(screen.getByRole("button", { name: "Confirmar Bs 697 en efectivo" })).toBeEnabled();
     // Redesign E-P02 (rules 1 and 27): back to «Elige un plan», the button ends the form.
     expect(screen.getByRole("button", { name: "Volver a Elige un plan" })).toBeOnTheScreen();
@@ -111,7 +115,13 @@ describe("Registrar pago, pick E3 C", () => {
     });
     expect(screen.queryByRole("button", { name: "Confirmar Bs 697 en efectivo" })).toBeNull();
     expect(screen.getByRole("button", { name: "Confirmar Bs 697 por QR" })).toBeDisabled();
-    expect(screen.getByText("Primero fotografía el comprobante")).toBeOnTheScreen();
+    // E-P05: the disabled button's label is the reason.
+    expect(screen.getByText("Falta el comprobante")).toBeOnTheScreen();
+    expect(screen.queryByText(/Queda pendiente hasta/)).toBeNull();
+    // D4 (E-P05): the QR sale is tagged «Por confirmar» in the hero.
+    expect(
+      within(screen.getByTestId("payment-charge-block")).getByText("Por confirmar"),
+    ).toBeOnTheScreen();
   });
 
   it("sends the photographed receipt from the one «por QR» button", async () => {
@@ -156,7 +166,9 @@ describe("Registrar pago, pick E3 C", () => {
       checked: true,
     });
     expect(screen.getByRole("button", { name: "Confirmar Bs 697 en efectivo" })).toBeDisabled();
-    expect(screen.getByText("Completa el NIT o CI, o cierra la factura")).toBeOnTheScreen();
+    expect(screen.getByText("Completa el NIT o CI")).toBeOnTheScreen();
+    // E-P02: the switch has no line under it.
+    expect(screen.queryByText("Sin factura si no la pide")).toBeNull();
 
     await fireEvent.changeText(screen.getByLabelText("NIT o CI"), "1020304050");
     await fireEvent.changeText(screen.getByLabelText("Nombre o razón social"), "Estudio Ana SRL");

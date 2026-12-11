@@ -53,7 +53,8 @@ describe("Client Evaluations", () => {
     expect(screen.getByRole("button", { name: dayName(secondDay) })).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: dayName(fullDay) })).toBeNull();
     expect(screen.getByRole("button", { name: "Turno 09:00" })).toBeOnTheScreen();
-    expect(screen.getByText("Puedes reservar hasta 3 horas antes.")).toBeOnTheScreen();
+    // C13 (round 2): no «Puedes reservar hasta…» line under the turnos.
+    expect(screen.queryByText(/^Puedes reservar hasta/)).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Turno 09:45" }));
     await waitFor(() => {
@@ -63,8 +64,9 @@ describe("Client Evaluations", () => {
     expect(screen.getByTestId("evaluation-hero")).toHaveStyle({ backgroundColor: "#93615D" });
     expect(screen.getByText("45 minutos · Gabriela Rojas · Centro")).toBeOnTheScreen();
     expect(screen.getByText("Es gratis: no usa clases de tu plan")).toBeOnTheScreen();
-    expect(screen.getByText("Te avisamos un día y una hora antes")).toBeOnTheScreen();
-    expect(screen.getByText("Cancela hasta 3 horas antes")).toBeOnTheScreen();
+    // C14 (round 2): no reminder row; the window is the studio's (BG-1).
+    expect(screen.queryByText("Te avisamos un día y una hora antes")).toBeNull();
+    expect(screen.getByText("Cancela hasta 2 h 30 antes")).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar evaluación" }));
 
@@ -225,9 +227,10 @@ describe("Client Evaluations", () => {
       expect(screen.getByText("Ya usaste tu evaluación de este mes.")).toBeOnTheScreen();
     });
     expect(
-      screen.getByText(`Podrás agendar la de ${nextMonthName} desde el 1 de ${nextMonthName}.`),
+      screen.getByText(`Podrás agendar otra desde el 1 de ${nextMonthName}.`),
     ).toBeOnTheScreen();
-    expect(screen.getByText("Tu última evaluación")).toBeOnTheScreen();
+    // C13u (round 2): no «Tu última evaluación» card.
+    expect(screen.queryByText("Tu última evaluación")).toBeNull();
     expect(screen.queryByRole("button", { name: /^Turno/ })).toBeNull();
   });
 
@@ -306,16 +309,15 @@ describe("Client Evaluations", () => {
       expect(screen.getByText("Ya no se puede cancelar.")).toBeOnTheScreen();
     });
     expect(screen.getByText("Tus próximas evaluaciones")).toBeOnTheScreen();
-    expect(screen.getByText("Puedes cancelarla hasta 3 horas antes.")).toBeOnTheScreen();
+    expect(screen.getByText("Puedes cancelarla hasta 2 h 30 antes.")).toBeOnTheScreen();
     expect(await screen.findByText("Anteriores")).toBeOnTheScreen();
     expect(screen.getByText("Incluida")).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Cancelar evaluación" }));
     const sheet = within(screen.getByTestId("cancel-evaluation-sheet"));
     expect(sheet.getByText("¿Cancelar esta evaluación?")).toBeOnTheScreen();
-    expect(
-      sheet.getByText("El horario queda libre y otras clientas podrán reservarlo."),
-    ).toBeOnTheScreen();
+    // C13x (round 2): no note about the freed turno.
+    expect(sheet.queryByText(/queda libre/)).toBeNull();
     expect(sheet.getByText("Podrás reservar otra evaluación para este mes.")).toBeOnTheScreen();
     await fireEvent.press(sheet.getByRole("button", { name: "Sí, cancelar evaluación" }));
 

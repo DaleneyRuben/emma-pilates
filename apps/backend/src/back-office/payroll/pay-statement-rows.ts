@@ -79,7 +79,59 @@ export const toView = (row: StatementRow) => ({
     detail: line.detail,
     amountCentavos: line.amountCentavos,
   })),
+  ...unmarkedEvaluationsOf(row),
+  ...classesWithoutAttendanceOf(row),
 });
+
+// Owner, 2026-12-10 («(b) Como la instructora»): a Nutritionist's Evaluations
+// still unmarked are her attendance_pending lines. Only her statements say it.
+const unmarkedEvaluationsOf = (
+  row: StatementRow,
+): { unmarkedEvaluations?: number } =>
+  row.staffMember.role === 'NUTRITIONIST'
+    ? {
+        unmarkedEvaluations: row.lines.filter(
+          (line) => line.kind === lineKinds.attendance_pending,
+        ).length,
+      }
+    : {};
+
+// Owner, round 4 (2026-12-10): a Trainer's classes still waiting for their
+// Attendance are her Bs 0 attendance_pending lines. A class in review had it
+// taken, so it is not counted (tester, round 4), though it still holds the
+// approval and stays off her own statement: it has a count of its own
+// (retest OBS22). Only her statements say them.
+const classesWithoutAttendanceOf = (
+  row: StatementRow,
+): { classesWithoutAttendance?: number; classesInReview?: number } => {
+  if (row.staffMember.role !== 'TRAINER') return {};
+  const count = (kind: string) =>
+    row.lines.filter((line) => line.kind === kind).length;
+  return {
+    classesWithoutAttendance: count(lineKinds.attendance_pending),
+    classesInReview: count(lineKinds.attendance_in_review),
+  };
+};
+
+// «Mis pagos» lists only what pays (owner, round 4): a Nutritionist's
+// unmarked Evaluations and a Trainer's classes without Attendance stay out of
+// her own statement and show as the count. The admin web keeps every line.
+export const toOwnView = (row: StatementRow) => {
+  const view = toView(row);
+  if (
+    row.staffMember.role !== 'NUTRITIONIST' &&
+    row.staffMember.role !== 'TRAINER'
+  )
+    return view;
+  return {
+    ...view,
+    lines: view.lines.filter(
+      (line) =>
+        line.kind !== 'attendance_pending' &&
+        line.kind !== 'attendance_in_review',
+    ),
+  };
+};
 
 // The draft is unchanged when it holds the same lines in the same order and
 // the same total: the hourly re-draft then writes nothing.

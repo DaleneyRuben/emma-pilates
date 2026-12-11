@@ -1,0 +1,64 @@
+import type { DayOffDto } from "@pilates/api-contracts";
+import { FormField, OutlinedButton, spacing, surfaces } from "@pilates/mobile-core";
+import { useState } from "react";
+import { StyleSheet, View } from "react-native";
+
+import { ActionBlock, bodyScroll, RowCard } from "../ui/card-pieces";
+import { ClippedFormScrollView } from "../ui/foot-column";
+import { PersonRow } from "../ui/person-row";
+import { daysOffCount, daysOffRange } from "./days-off-format";
+import { FailureNotice, firstNameOf } from "./review-pieces";
+
+/**
+ * E-D44a/D44aT «Rechazar el pedido»: who and which days, her reason, then the
+ * one outline Destructivo action (decision 10), live once a reason is written.
+ * The way back is the header's «‹ Días libres».
+ */
+export function DaysOffRejectStep({
+  busy,
+  dayOff,
+  failure,
+  onReject,
+}: {
+  busy: boolean;
+  dayOff: DayOffDto;
+  failure: string | null;
+  onReject: (reason: string) => void;
+}) {
+  const [reason, setReason] = useState("");
+  const trimmed = reason.trim();
+  return (
+    <ClippedFormScrollView contentContainerStyle={bodyScroll.content}>
+      <RowCard>
+        <PersonRow
+          amount={daysOffCount(dayOff)}
+          detail={daysOffRange(dayOff)}
+          name={dayOff.nutritionistName}
+          testID="days-off-reject-row"
+        />
+      </RowCard>
+      <View style={styles.card}>
+        <FormField
+          label={`Motivo para ${firstNameOf(dayOff.nutritionistName)}`}
+          multiline
+          onChangeText={setReason}
+          value={reason}
+        />
+      </View>
+      <ActionBlock>
+        <FailureNotice message={failure} />
+        <OutlinedButton
+          busy={busy}
+          disabled={trimmed === ""}
+          label="Rechazar el pedido"
+          onPress={() => onReject(trimmed)}
+          tone="error"
+        />
+      </ActionBlock>
+    </ClippedFormScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { ...surfaces.card, gap: spacing.smLg, padding: spacing.mdLg },
+});

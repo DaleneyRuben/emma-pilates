@@ -46,4 +46,33 @@ describe("Cerrar caja on the Assistant's tablet", () => {
     expect(header).toBeDefined();
     expect(insideCenteredColumn(header!)).toBe(false);
   });
+
+  // E-S07T: the closed day in S07's words, centred at 520, with no button.
+  it("shows the closed day in the centred column", async () => {
+    const screen = await openClientSearch({
+      ...assistantRoutes(),
+      "/api/v1/cash-closes/today?branchId=branch-centro": () =>
+        jsonResponse({
+          ...today,
+          close: {
+            id: "close-1",
+            branchId: "branch-centro",
+            businessDate: "2026-10-23",
+            expectedCentavos: 52_000,
+            cashPaymentCount: 3,
+            countedCentavos: 51_000,
+            differenceCentavos: -1_000,
+            note: "Faltó cambio",
+            closedAt: "2026-10-23T23:05:00.000Z",
+            closedByName: "Camila Rojas",
+          },
+        }),
+    });
+    await fireEvent.press(screen.getByTestId("tab-cash"));
+
+    const hero = await screen.findByLabelText("Faltan Bs 10");
+    expect(insideCenteredColumn(hero)).toBe(true);
+    expect(screen.getByText("Contaste")).toBeOnTheScreen();
+    expect(screen.queryByTestId("cash-close-done")).toBeNull();
+  });
 });

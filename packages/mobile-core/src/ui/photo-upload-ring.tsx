@@ -12,16 +12,22 @@ const ringGap = 6;
  */
 export function PhotoUploadRing({
   children,
+  label = "Subiendo foto",
   size,
   uploading,
-}: PropsWithChildren<{ size: number; uploading: boolean }>) {
+}: PropsWithChildren<{
+  /** What VoiceOver says while the ring shows (ST-PROFILE-NOTIF: «Quitando foto»). */
+  label?: string;
+  size: number;
+  uploading: boolean;
+}>) {
   const outer = size + ringGap * 2;
   return (
     <View style={{ height: size, width: size }}>
       {children}
       {uploading ? (
         <View
-          accessibilityLabel="Subiendo foto"
+          accessibilityLabel={label}
           pointerEvents="none"
           style={[
             styles.ring,

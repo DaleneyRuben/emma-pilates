@@ -36,9 +36,10 @@ describe("Client Session detail while the Plan is on hold", () => {
       within(screen.getByTestId("session-pause-notice")).getByText("Tu plan está en pausa"),
     ).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();
+    // C04p (round 2): the notice says it once; no line under the button.
     expect(
-      screen.getByText("Tu plan está en pausa: regulariza tu pago para reservar."),
-    ).toBeOnTheScreen();
+      screen.queryByText("Tu plan está en pausa: regulariza tu pago para reservar."),
+    ).toBeNull();
     // The class's facts stay, the free cancellation line included.
     expect(screen.getByText("Cancela y vuelve a tu plan hasta")).toBeOnTheScreen();
 
@@ -64,13 +65,11 @@ describe("Client Session detail while the Plan is on hold", () => {
     });
 
     expect(screen.getByText("Tu plan está en pausa")).toBeOnTheScreen();
-    expect(
-      screen.getByText(
-        "Te avisamos apenas el estudio lo confirme. Hasta entonces tu plan sigue en pausa.",
-      ),
-    ).toBeOnTheScreen();
+    // Principles §3.5: no loose line; the off button's label says why (as C04e).
+    expect(screen.queryByText(/^Te avisamos apenas el estudio lo confirme/)).toBeNull();
+    expect(screen.getByText("Pago en revisión")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeDisabled();
     expect(screen.queryByRole("button", { name: "Regularizar mi pago" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();
   });
 
   it("names the hold when the server refuses a Booking made before it showed", async () => {

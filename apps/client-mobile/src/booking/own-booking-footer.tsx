@@ -1,27 +1,21 @@
 import { cancelBooking, type SessionOwnBookingDto } from "@pilates/api-contracts";
 import {
-  colors,
   ConfirmationSheet,
-  formatCancellationDeadline,
   formatCancellationWindow,
   formatStartTime,
-  Glyph,
   InlineError,
   PrimaryButton,
-  spacing,
-  Text,
   TextButton,
-  useMountedAt,
 } from "@pilates/mobile-core";
 import { useRef, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
 import { bookingRejectionMessage, problemCode } from "./booking-rejection-copy";
 
-/** Why Reservar is off while she holds another class at that time (C04q). */
+/** Why Reservar is off while she holds another class at that time: the off button's label (C04q). */
 export const overlappingReason = (booking: SessionOwnBookingDto) =>
-  `Ya tienes ${booking.classTypeName} a las ${formatStartTime(booking.startsAt)} ese día. Cancélala antes si prefieres esta.`;
+  `Otra reserva a las ${formatStartTime(booking.startsAt)}`;
 
 /**
  * Walkthrough n.º 1 (C04p, C04q): the class detail's footer when she already
@@ -69,7 +63,6 @@ function BookedFooter({
   onCancelled: () => Promise<unknown>;
 }) {
   const fetcher = useClientFetcher();
-  const mountedAt = useMountedAt();
   // M13 (C04z2): inside the window the sheet warns the class is deducted.
   const [confirming, setConfirming] = useState<"usual" | "late" | null>(null);
   const [busy, setBusy] = useState(false);
@@ -80,12 +73,6 @@ function BookedFooter({
     cancellationWindowMinutes === undefined
       ? null
       : new Date(new Date(booking.startsAt).getTime() - cancellationWindowMinutes * 60_000);
-  // M12 (ADR-0016): until when the class returns to the plan, and after that
-  // it is deducted; never «gratis».
-  const returnLine =
-    deadline === null || deadline.getTime() <= mountedAt
-      ? null
-      : `Si cancelas hasta ${formatCancellationDeadline(deadline, new Date(mountedAt))}, la clase vuelve a tu plan. Después, se descuenta.`;
 
   const cancel = async () => {
     if (started.current) return;
@@ -113,17 +100,8 @@ function BookedFooter({
 
   return (
     <>
-      {/* C04p: a check before the status, centred. */}
-      <View style={styles.status}>
-        <Glyph
-          color={colors.text}
-          name="check"
-          size={18}
-          strokeWidth={1.7}
-          testID="own-booking-check"
-        />
-        <Text variant="titulo-fila">Ya reservaste esta clase</Text>
-      </View>
+      {/* C04p (round 2): only the outline Destructivo action; the facts
+          already say until when the class returns to the plan (M12). */}
       <PrimaryButton
         busy={busy}
         label="Cancelar reserva"
@@ -133,11 +111,6 @@ function BookedFooter({
         testID="session-cancel"
         tone="error"
       />
-      {returnLine === null ? null : (
-        <Text style={styles.centered} variant="secundario">
-          {returnLine}
-        </Text>
-      )}
       {failure === null ? null : (
         // C04p6, C04p7: a 13 pt sentence under the footer's action.
         <InlineError centered field style={styles.centered}>
@@ -164,7 +137,7 @@ function BookedFooter({
         note={
           cancellationWindowMinutes === undefined
             ? undefined
-            : `Faltan menos de ${formatCancellationWindow(cancellationWindowMinutes)}: si cancelas, esta clase se descuenta de tu plan. Tu lugar pasa a la lista de espera.`
+            : `Faltan menos de ${formatCancellationWindow(cancellationWindowMinutes)}: se descuenta de tu plan.`
         }
         onConfirm={() => void cancel()}
         onDismiss={() => setConfirming(null)}
@@ -178,11 +151,4 @@ function BookedFooter({
 
 const styles = StyleSheet.create({
   centered: { textAlign: "center" },
-  status: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.sm,
-    justifyContent: "center",
-    paddingVertical: spacing.sm,
-  },
 });

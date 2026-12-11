@@ -153,8 +153,7 @@ describe("the booking toast after a cancellation", () => {
 
     await fireEvent.press(screen.getByRole("tab", { name: /^Reservar$/ }));
     await fireEvent.press(await screen.findByRole("button", { name: /^Mat Pilates \d/ }));
-    await waitFor(() => expect(screen.getByText("Ya reservaste esta clase")).toBeOnTheScreen());
-    await fireEvent.press(screen.getByRole("button", { name: "Cancelar reserva" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Cancelar reserva" }));
     await fireEvent.press(await screen.findByRole("button", { name: "Sí, cancelar reserva" }));
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeEnabled(),

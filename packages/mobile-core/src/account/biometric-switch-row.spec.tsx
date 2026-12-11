@@ -51,7 +51,8 @@ describe("BiometricSwitchRow", () => {
 
     const toggle = await screen.findByRole("switch", { name: "Entrar con Face ID" });
     expect(toggle).not.toBeChecked();
-    expect(screen.getByText("Sin escribir tu contraseña")).toBeOnTheScreen();
+    // C18h1, C18h2, owner Q3: the row has no subtitle, on or off.
+    expect(screen.queryByText("Sin escribir tu contraseña")).toBeNull();
     expect(screen.getByTestId("glyph-faceId", { includeHiddenElements: true })).toBeOnTheScreen();
     // Audit SE-02 / CH-14 (E-F01, C18h1): the 40 pt 100 disc of the Perfil rows
     // with a 20 pt glyph, the row padded 8/12.
@@ -87,15 +88,13 @@ describe("BiometricSwitchRow", () => {
     expect(manager.enableBiometrics).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("switch", { name: "Entrar con Face ID" })).toBeChecked();
     expect(screen.getByTestId("switch-track")).toHaveStyle({ backgroundColor: "#93615D" });
-    expect(
-      screen.getByText("Sirve cualquier cara guardada en el Face ID de este iPhone"),
-    ).toBeOnTheScreen();
+    expect(screen.queryByText(/^Sirve cualquier cara/)).toBeNull();
 
     await act(async () => {
       await fireEvent.press(screen.getByRole("switch", { name: "Entrar con Face ID" }));
     });
     expect(manager.disableBiometrics).toHaveBeenCalledTimes(1);
-    expect(screen.getByText("Sin escribir tu contraseña")).toBeOnTheScreen();
+    expect(screen.getByRole("switch", { name: "Entrar con Face ID" })).not.toBeChecked();
   });
 
   it("names the fingerprint on Android", async () => {
@@ -105,15 +104,14 @@ describe("BiometricSwitchRow", () => {
     expect(await screen.findByRole("switch", { name: "Entrar con huella" })).toBeOnTheScreen();
   });
 
-  it("warns on Android that any fingerprint on the phone works", async () => {
+  it("keeps the fingerprint note off the row on Android (owner Q3)", async () => {
     jest.replaceProperty(Platform, "OS", "android");
     const screen = await renderRow(
       managerWith({ hasBiometricSession: jest.fn().mockResolvedValue(true) }),
     );
 
-    expect(
-      await screen.findByText("Sirve cualquier huella guardada en este celular"),
-    ).toBeOnTheScreen();
+    expect(await screen.findByRole("switch", { name: "Entrar con huella" })).toBeChecked();
+    expect(screen.queryByText(/^Sirve cualquier huella/)).toBeNull();
   });
 
   it("draws nothing on a phone without biometrics", async () => {
@@ -134,9 +132,7 @@ describe("BiometricSwitchRow", () => {
       await fireEvent.press(toggle);
     });
 
-    expect(
-      screen.getByText("Sirve cualquier cara guardada en el Face ID de este iPhone"),
-    ).toBeOnTheScreen();
+    expect(screen.getByRole("switch", { name: "Entrar con Face ID" })).toBeChecked();
   });
 
   // Owner, TestFlight 1.3.0: iOS refuses Face ID to an app whose permission
@@ -159,7 +155,7 @@ describe("BiometricSwitchRow", () => {
     expect(toggle).not.toBeChecked();
     const [title, message, buttons] = alert.mock.calls[0]!;
     expect(title).toBe("Face ID está desactivado");
-    expect(message).toBe("Para entrar con Face ID, permite que la app lo use en Ajustes.");
+    expect(message).toBe("Permite que la app lo use en Ajustes.");
     const open = buttons?.find((button) => button.text === "Abrir Ajustes");
     open?.onPress?.();
     expect(openSettings).toHaveBeenCalledTimes(1);

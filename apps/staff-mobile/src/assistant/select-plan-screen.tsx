@@ -7,7 +7,6 @@ import {
 import {
   Chevron,
   describePlanCardLabel,
-  describePlanTerms,
   FootScrollView,
   SectionTitle,
   LoadingState,
@@ -27,6 +26,7 @@ import { BackBar } from "../ui/back-bar";
 import { useIsTablet } from "../ui/use-is-tablet";
 import { TabletGrid } from "./assistant-layout";
 import { ClientBanner } from "./client-banner";
+import { staffPlanValidity } from "./staff-plan-terms";
 import type { ClientContext } from "./client-overview-screen";
 
 type SelectPlanNavigation = {
@@ -119,7 +119,7 @@ export function SelectPlanScreen({ route }: { route: { params: ClientContext } }
     >
       <View style={styles.rowBody}>
         <Text variant="titulo-fila">{plan.name}</Text>
-        <Text variant="secundario">{describePlanTerms(plan)}</Text>
+        <Text variant="secundario">{staffPlanValidity(plan)}</Text>
       </View>
       <View style={styles.prices}>
         {plan.listPriceCentavos === undefined ? null : (

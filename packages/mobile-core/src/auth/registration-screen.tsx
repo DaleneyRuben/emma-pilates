@@ -15,7 +15,7 @@ import { PrimaryButton } from "../ui/primary-button";
 import { Text } from "../ui/text";
 import { colors, spacing } from "../ui/tokens";
 import { AuthenticationScreen } from "./auth-layout";
-import { FooterPrompt, FormAlert, WaitNotice } from "./auth-parts";
+import { FormAlert, WaitNotice } from "./auth-parts";
 import { serverWaitSeconds, type AuthenticationApi } from "./authentication-api";
 import { useCountdown } from "./countdown";
 import { restartPendingWindow, type PendingRegistration } from "./pending-registration-screens";
@@ -28,6 +28,9 @@ export const minimumPasswordLength = 8;
 /** C6 B: the summary's line, «Revisa 2 datos antes de seguir». */
 const reviewTitle = (count: number) =>
   count === 1 ? "Revisa 1 dato antes de seguir" : `Revisa ${count} datos antes de seguir`;
+
+/** OQ-3 (a): the summary box shows from this many wrong fields (C01b2a vs C01b2d/e). */
+const summaryFromFields = 3;
 
 const referralProblems = new Set(["referral_code_invalid", "referral_self_reference"]);
 
@@ -110,24 +113,28 @@ export function RegistrationScreen({
         : phoneMistake;
   const passwordError =
     submitted && password.length < minimumPasswordLength ? "Usa al menos 8 caracteres" : undefined;
-  const confirmationError = !submitted
-    ? undefined
-    : confirmation === ""
-      ? "Repite la contraseña"
-      : passwordError === undefined && password !== confirmation
-        ? "Las contraseñas no coinciden"
-        : undefined;
+  const confirmationEmpty = submitted && confirmation === "";
+  const confirmationMismatch =
+    submitted && !confirmationEmpty && passwordError === undefined && password !== confirmation;
   const channelError = submitted && channel === null ? "Elige una opción" : undefined;
   const missing = [
     [nameError, "Nombre"],
     [emailError, "Correo electrónico"],
     [phoneError, "Celular"],
     [passwordError, "Contraseña"],
-    [confirmationError, "Confirmar contraseña"],
+    [confirmationEmpty || confirmationMismatch ? "wrong" : undefined, "Confirmar contraseña"],
     [channelError, "¿Cómo nos conociste?"],
   ]
     .filter(([problem]) => problem !== undefined)
     .map(([, label]) => label as string);
+  const summaryShown = missing.length >= summaryFromFields;
+  // C01b2a: under the summary an empty confirmation is marked by its red
+  // border alone; without the summary it still says what to do.
+  const confirmationError = confirmationMismatch
+    ? "Las contraseñas no coinciden"
+    : confirmationEmpty && !summaryShown
+      ? "Repite la contraseña"
+      : undefined;
 
   async function submit() {
     setSubmitted(true);
@@ -186,12 +193,17 @@ export function RegistrationScreen({
             label="Crear cuenta"
             onPress={submit}
           />
-          <FooterPrompt
-            action="Inicia sesión"
-            onPress={onBack}
-            prompt="¿Ya tienes una cuenta?"
-            tall
-          />
+          {/* C01b: the way back is the link alone, a plain 44 pt row. */}
+          <View style={styles.loginLink} testID="registration-login-link">
+            <Pressable
+              accessibilityLabel="Inicia sesión"
+              accessibilityRole="button"
+              hitSlop={spacing.md}
+              onPress={onBack}
+            >
+              <Text variant="enlace-cuerpo">Inicia sesión</Text>
+            </Pressable>
+          </View>
         </>
       }
       brand={false}
@@ -203,7 +215,7 @@ export function RegistrationScreen({
       topBar={{ backLabel: "Iniciar sesión", onBack, title: "Crea tu cuenta" }}
     >
       {error === null ? null : <FormAlert>{error}</FormAlert>}
-      <FormErrorSummary fields={missing} title={reviewTitle} />
+      {summaryShown ? <FormErrorSummary fields={missing} title={reviewTitle} /> : null}
       {waitSeconds > 0 ? (
         <WaitNotice
           message={limitKeepsAnyLink}
@@ -214,7 +226,6 @@ export function RegistrationScreen({
       <FormField
         autoCapitalize="words"
         error={nameError}
-        hint="Ej.: Lucía Mendoza"
         label="Nombre"
         onChangeText={setName}
         value={name}
@@ -224,7 +235,6 @@ export function RegistrationScreen({
         autoComplete="email"
         error={emailError}
         keyboardType="email-address"
-        hint="Ej.: tu@correo.com"
         label="Correo electrónico"
         onChangeText={setEmail}
         value={email}
@@ -233,7 +243,7 @@ export function RegistrationScreen({
       <FormField
         autoComplete="new-password"
         error={passwordError}
-        hint="Mínimo 8 caracteres"
+        hint={passwordError === undefined ? "Mínimo 8 caracteres" : undefined}
         label="Contraseña"
         onChangeText={setPassword}
         secureTextEntry
@@ -245,16 +255,12 @@ export function RegistrationScreen({
         label="Confirmar contraseña"
         onChangeText={setConfirmation}
         secureTextEntry
+        style={confirmationEmpty && summaryShown ? styles.markedField : undefined}
         value={confirmation}
       />
       <AcquisitionChannelField
         error={channelError}
         locked={markedBy !== null && codeCheck.status === "valid"}
-        note={
-          markedBy !== null && codeCheck.status === "valid"
-            ? `La marcamos por el código de ${markedBy}.`
-            : undefined
-        }
         onChange={setChannel}
         value={channel}
       />
@@ -283,7 +289,6 @@ export function RegistrationScreen({
             autoCorrect={false}
             error={unknownCode ?? (referralError ? "Revisa el código de referido" : undefined)}
             errorIcon={unknownCode === undefined ? undefined : "alert"}
-            hint="Ej.: LUCIA"
             label="Código de referido"
             onBlur={() => setCodeFocused(false)}
             onChangeText={setReferralCode}
@@ -295,9 +300,7 @@ export function RegistrationScreen({
               <Glyph color={colors.text} name="check" size={18} strokeWidth={1.7} />
               <Text variant="compacto-600">{`Código de ${codeCheck.holderFirstName}`}</Text>
             </View>
-          ) : (
-            <Text variant="secundario">De una amiga o de tu instructora.</Text>
-          )}
+          ) : null}
         </View>
       ) : null}
       <ClipboardInviteSheet
@@ -315,6 +318,9 @@ export function RegistrationScreen({
 
 const styles = StyleSheet.create({
   holder: { alignItems: "center", flexDirection: "row", gap: spacing.xs },
+  loginLink: { alignItems: "center", justifyContent: "center", minHeight: 44 },
+  // The field's 2 pt Destructivo error border, with no sentence under it.
+  markedField: { borderColor: colors.destructivo, borderWidth: 2 },
   referral: { gap: spacing.xs },
   referralQuestion: { flex: 1 },
   referralToggle: {

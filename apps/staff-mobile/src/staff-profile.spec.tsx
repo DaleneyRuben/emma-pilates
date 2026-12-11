@@ -67,9 +67,8 @@ describe("Staff Perfil", () => {
 
     expect(screen.getByText("emma.vargas@example.com")).toBeOnTheScreen();
     expect(screen.getByText("+591 707 45210")).toBeOnTheScreen();
-    expect(
-      screen.getByText("Tu nombre y tu correo los actualiza administración."),
-    ).toBeOnTheScreen();
+    // E-F01: no identity note under her details.
+    expect(screen.queryByText("Tu nombre y tu correo los actualiza administración.")).toBeNull();
     // Follow-up 293: her Role and Branches under her name.
     expect(screen.getByText("Instructora · Centro, Equipetrol")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Editar" })).not.toBeOnTheScreen();
@@ -121,19 +120,14 @@ describe("Staff Perfil", () => {
     await waitFor(() => {
       expect(screen.getByText("No tienes notificaciones.")).toBeOnTheScreen();
     });
+    // §3.6: an empty state is its drawing and one sentence, no second line.
     expect(
-      screen.getByText("Te avisaremos aquí cuando haya algo que necesite tu atención."),
-    ).toBeOnTheScreen();
+      screen.queryByText("Te avisaremos aquí cuando haya algo que necesite tu atención."),
+    ).toBeNull();
     // Boards E-F08/E-F08a: the side drawing in the 148 pt white disc.
     expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
-    // v2 S20: the empty inbox leads back to her agenda, as a secondary button:
-    // the back arrow and the tab bar already go there (FIX-089).
-    expect(screen.getByRole("button", { name: "Volver a mi agenda" })).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderWidth: 1.5,
-    });
-    await fireEvent.press(screen.getByRole("button", { name: "Volver a mi agenda" }));
-    await waitFor(() => expect(screen.getByLabelText("Mi agenda")).toBeOnTheScreen());
+    // E-F08: the title alone; the back arrow and the tab bar lead away.
+    expect(screen.queryByRole("button", { name: "Volver a mi agenda" })).toBeNull();
   });
 
   it("opens the change password step", async () => {
@@ -184,7 +178,7 @@ describe("Staff Perfil", () => {
     // UX-002: the design's sheet, not a native alert.
     const sheet = within(screen.getByTestId("logout-sheet"));
     expect(sheet.getByText("¿Cerrar sesión?")).toBeOnTheScreen();
-    await fireEvent.press(sheet.getByRole("button", { name: "Cancelar" }));
+    await fireEvent.press(sheet.getByRole("button", { name: "Cerrar" }));
     expect(screen.queryByTestId("logout-sheet")).toBeNull();
     expect(runtime.sessionManager.logout).not.toHaveBeenCalled();
 

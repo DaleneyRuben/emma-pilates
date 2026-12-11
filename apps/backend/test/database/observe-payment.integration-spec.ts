@@ -95,8 +95,7 @@ describe('observe a payment (PostgreSQL)', () => {
       accountId: client.accountId,
       type: 'payment_observed',
       title: 'Revisa tu pago',
-      message:
-        'No pudimos confirmar tu pago del plan Paquete de 8 clases. Tu plan queda en pausa hasta que lo regularices.',
+      message: 'Tu plan Paquete de 8 clases quedó en pausa.',
       destination: { type: 'payment', id: paymentId },
     });
   });

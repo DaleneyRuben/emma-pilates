@@ -10,7 +10,6 @@ import {
 import {
   addCivilDays,
   boliviaCivilDate,
-  NextPlanStartChooser,
   NoticeRow,
   PrimaryButton,
   QueryFailure,
@@ -32,9 +31,10 @@ import { ScrollView, StyleSheet, View } from "react-native";
 
 import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
-import { PlanBreakdown, PlanHero, PlanIncludes } from "./plan-detail-parts";
+import { PlanBreakdown, PlanIncludes } from "./plan-detail-parts";
 import { formatBolivianos } from "./plan-format";
 import { PlanDetailLoading } from "./plans-loading";
+import { RenewalStartChooser } from "./renewal-start-chooser";
 
 type PlanDetailNavigation = {
   goBack: () => void;
@@ -46,8 +46,7 @@ const purchaseErrorCopy: Record<string, string> = {
   plan_not_purchasable: "Este plan no está disponible para compra.",
   start_date_out_of_window: "Esa fecha de inicio no está disponible.",
   future_subscription_exists: "Ya tienes un plan siguiente.",
-  start_date_before_booked_class:
-    "Tienes una clase reservada con tu acceso actual. Elige un inicio después de esa clase.",
+  start_date_before_booked_class: "Elige un inicio después de tu clase reservada.",
 };
 
 const bookedClassRule = purchaseErrorCopy.start_date_before_booked_class;
@@ -181,11 +180,10 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
         title={detail.name}
       />
       <ScrollView contentContainerStyle={styles.content}>
-        {/* 09T: the price and what it includes beside the start and the breakdown. */}
+        {/* 09T: what it includes beside the start and the breakdown. */}
         <TabletColumns
           left={
             <>
-              <PlanHero plan={detail} />
               <PlanIncludes
                 activeBranchCount={activeBranchCount}
                 cancellationWindowMinutes={studioRules?.cancellationWindowMinutes}
@@ -196,8 +194,7 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
           right={
             <>
               {renewalStartsOn === undefined ? null : (
-                <NextPlanStartChooser
-                  currentPlan="Tu plan actual"
+                <RenewalStartChooser
                   firstDay={renewalStartsOn}
                   onSelect={setNextStart}
                   selected={nextStart ?? renewalStartsOn}
@@ -224,12 +221,9 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
             </>
           }
         />
-        {/* Redesign C09 and 09T (rule 27): the line and «Pagar» end the page, in a 480 column. */}
+        {/* Redesign C09 and 09T (rule 27): «Pagar» ends the page, in a 480 column. */}
         <View style={styles.footer} testID="plan-detail-footer">
           <TabletColumn gap={spacing.smd} width={480}>
-            <Text style={styles.note} variant="secundario">
-              Pagas por QR y subes tu comprobante
-            </Text>
             <PrimaryButton
               busy={busy}
               label={`Pagar ${price}`}
@@ -256,7 +250,6 @@ const styles = StyleSheet.create({
   content: { gap: spacing.sm, paddingBottom: spacing.lg },
   // «pie-de-accion»: 2 pt more above the line than the page's gap.
   footer: { marginTop: spacing.xxs },
-  note: { textAlign: "center" },
   rule: { ...surfaces.card, paddingHorizontal: spacing.mdLg, paddingVertical: spacing.md },
   screen: { gap: spacing.lg },
 });

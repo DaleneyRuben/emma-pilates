@@ -71,6 +71,9 @@ describe("Registrar pago by QR while the receipt uploads", () => {
     expect(screen.queryByRole("button", { name: "Fotografiar comprobante" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Elegir de la galería" })).toBeNull();
     expect(screen.getByRole("button", { name: "Confirmar Bs 560 por QR" })).toBeDisabled();
+    // E-P05d: the button only waits; it keeps its own words.
+    expect(screen.getByText("Confirmar Bs 560 por QR")).toBeOnTheScreen();
+    expect(screen.queryByText("Espera a que termine de subir")).toBeNull();
     expect(upload.calls).toBe(1);
 
     upload.finish?.();

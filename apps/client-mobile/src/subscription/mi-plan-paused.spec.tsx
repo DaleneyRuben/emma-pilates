@@ -61,7 +61,8 @@ describe("Mi plan on hold or voided", () => {
 
     expect(within(screen.getByTestId("subscription-hero")).getByText("En pausa")).toBeOnTheScreen();
     const card = within(screen.getByTestId("subscription-pause"));
-    expect(card.getByText("No pudimos confirmar tu pago")).toBeOnTheScreen();
+    // Round 2 C12s (S9): the heading is red on the white card.
+    expect(card.getByText("No pudimos confirmar tu pago")).toHaveStyle({ color: "#A04640" });
     expect(
       card.getByText(
         "El banco no muestra la transferencia. Mientras tanto no puedes reservar; tus clases reservadas siguen en pie.",
@@ -88,7 +89,7 @@ describe("Mi plan on hold or voided", () => {
     expect(screen.queryByRole("button", { name: "Regularizar mi pago" })).toBeNull();
   });
 
-  it("labels a voided Plan «Anulada» with the day (C8)", async () => {
+  it("says a voided Plan's day once, under the ring (C8, round 2 C12t)", async () => {
     const screen = await openMiPlan(voided, (perfil) => {
       expect(perfil.getByText("Anulada")).toBeOnTheScreen();
       expect(
@@ -99,12 +100,12 @@ describe("Mi plan on hold or voided", () => {
 
     const hero = within(screen.getByTestId("subscription-hero"));
     expect(hero.getByText("Último plan · 8 clases")).toBeOnTheScreen();
-    expect(hero.getByText("Anulada")).toBeOnTheScreen();
+    expect(hero.queryByText("Anulada")).toBeNull();
     expect(hero.getByText(`Compra anulada el ${formatCivilDate("2026-12-04")}`)).toBeOnTheScreen();
     expect(hero.queryByText("Plan vencido")).toBeNull();
     expect(screen.getByText("Empezó")).toBeOnTheScreen();
     expect(screen.getByText(formatCivilDate("2026-10-27"))).toBeOnTheScreen();
-    expect(screen.getAllByText("Anulada")).toHaveLength(2);
+    expect(screen.queryByText("Anulada")).toBeNull();
     expect(screen.queryByText("Venció")).toBeNull();
     expect(screen.getByRole("button", { name: "Comprar un plan" })).toBeOnTheScreen();
   });

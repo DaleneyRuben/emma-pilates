@@ -65,6 +65,43 @@ describe('nutritionist evaluations (e2e)', () => {
     );
   });
 
+  // BG-5 (OQ-10 b): «Asistió», «Faltó», and clearing the mark.
+  it('marks and clears an Evaluation’s attendance', async () => {
+    for (const [method, path, command] of [
+      ['post', 'attended', commands.recordEvaluationAttended],
+      ['post', 'no-show', commands.recordEvaluationNoShow],
+      ['delete', 'attendance', commands.clearEvaluationAttendance],
+    ] as const) {
+      await request(app.getHttpServer())
+        [method](`/api/v1/nutritionist/evaluations/${evaluationId}/${path}`)
+        .set('authorization', bearer)
+        .expect(204)
+        .expect('Cache-Control', 'no-store');
+      expect(command).toHaveBeenCalledWith(evaluationId, principal);
+    }
+  });
+
+  it('includes ended Evaluations and their attendance when asked', async () => {
+    await request(app.getHttpServer())
+      .get('/api/v1/nutritionist/evaluations')
+      .query({ includeEnded: 'true' })
+      .set('authorization', bearer)
+      .expect(200)
+      .expect(({ body }: { body: { items: { attendance: string }[] } }) =>
+        expect(body.items[0]?.attendance).toBe('attended'),
+      );
+    expect(commands.listNutritionistAgenda).toHaveBeenCalledWith(
+      { includeEnded: true },
+      principal,
+    );
+
+    await request(app.getHttpServer())
+      .get('/api/v1/nutritionist/evaluations')
+      .query({ includeEnded: 'yes' })
+      .set('authorization', bearer)
+      .expect(400);
+  });
+
   it('lists, creates, replaces, and ends the Nutritionist’s Availability Blocks', async () => {
     await request(app.getHttpServer())
       .get('/api/v1/nutritionist/availability-blocks')

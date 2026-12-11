@@ -66,8 +66,8 @@ describe("Trainer agenda with cancelled classes", () => {
     const screen = await rendering;
 
     await waitFor(() => {
-      // Owner, 2026-11-28: the heading counts only the classes that run.
-      expect(screen.getByText("Hoy · 2 clases")).toBeOnTheScreen();
+      // Redesign round 2 (E-I01): the heading names the day, no count.
+      expect(screen.getByRole("header", { name: "Hoy" })).toBeOnTheScreen();
     });
     expect(screen.queryByText(/Hoy · .*cancelada/)).toBeNull();
     const urls = (fetcher.mock.calls as [string][]).map(([url]) => String(url));
@@ -90,8 +90,8 @@ describe("Trainer agenda with cancelled classes", () => {
 
   it("shows a day whose classes were all cancelled instead of «Hoy no tienes clases»", async () => {
     const { screen: rendering } = renderAgenda([
-      session("s-1", "Mat Pilates", "12", minimum),
-      session("s-2", "Reformer Pilates", "13", minimum),
+      session("s-1", "Mat Pilates", "12", studio),
+      session("s-2", "Reformer Pilates", "13", studio),
     ]);
     const screen = await rendering;
 
@@ -100,8 +100,37 @@ describe("Trainer agenda with cancelled classes", () => {
     });
     expect(screen.queryByText("Hoy no tienes clases")).toBeNull();
     expect(screen.queryByTestId("next-class-hero")).toBeNull();
-    await fireEvent.press(screen.getByRole("button", { name: /^2 canceladas por mínimo/ }));
-    expect(screen.getAllByText("Cancelada · mínimo no alcanzado")).toHaveLength(2);
+    await fireEvent.press(screen.getByRole("button", { name: /^2 canceladas por el estudio/ }));
+    expect(screen.getAllByText("Cancelada por el estudio")).toHaveLength(2);
     expect(screen.queryAllByTestId("chevron", hidden)).toHaveLength(0);
+  });
+
+  // Redesign round 2 (§5, E-I02): a class cancelled for too few bookings is
+  // unpaid, so it leaves the trainer's agenda: no row, no fold, no count.
+  it("leaves out the classes cancelled for too few bookings", async () => {
+    const { screen: rendering } = renderAgenda([
+      session("s-1", "Reformer Pilates", "11"),
+      session("s-2", "Mat Pilates", "16", minimum),
+      session("s-3", "Reformer Pilates", "17", studio),
+      session("s-4", "Reformer Pilates", "22"),
+    ]);
+    const screen = await rendering;
+
+    await waitFor(() => expect(screen.getByRole("header", { name: "Hoy" })).toBeOnTheScreen());
+    expect(screen.getByRole("button", { name: /^1 cancelada por el estudio/ })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: /^1 cancelada por el estudio/ }));
+    expect(screen.queryByText("Mat Pilates")).toBeNull();
+    expect(screen.queryByText(/mínimo/)).toBeNull();
+  });
+
+  it("says «Hoy no tienes clases» when the day's only classes had too few bookings", async () => {
+    const { screen: rendering } = renderAgenda([
+      session("s-1", "Mat Pilates", "12", minimum),
+      session("s-2", "Reformer Pilates", "13", minimum),
+    ]);
+    const screen = await rendering;
+
+    expect(await screen.findByText("Hoy no tienes clases")).toBeOnTheScreen();
+    expect(screen.queryByText(/cancelada/)).toBeNull();
   });
 });

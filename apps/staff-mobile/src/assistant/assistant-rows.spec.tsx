@@ -51,16 +51,17 @@ describe("Assistant rows", () => {
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "Sucursal: Centro" })).toBeOnTheScreen();
     });
-    expect(screen.getByText(/^Reservando para Lucía Fernández/)).toBeOnTheScreen();
+    // Redesign E-R01: the header names her, so no banner.
+    expect(screen.queryByTestId("client-banner")).toBeNull();
     await waitFor(() => {
       expect(screen.getByRole("button", { name: /^Reformer Pilates \d/ })).toBeOnTheScreen();
     });
-    // FIX-089 (ClaseE): today's only class leads as the hero, the places
-    // «N de M», no pill.
+    // FIX-089 (ClaseE): today's only class leads as the hero, «N/M reservas»
+    // (redesign round 2), no pill; the trainer alone, the branch is in the filters.
     const card = within(screen.getByRole("button", { name: /^Reformer Pilates \d/ }));
     expect(card.getByText(/ · Reformer Pilates$/)).toHaveStyle({ color: "#FFFBFB" });
-    expect(card.getByText(/ · Emma Vargas$/)).toBeOnTheScreen();
-    expect(card.getByText("6 de 12")).toBeOnTheScreen();
+    expect(card.getByText("Emma Vargas")).toBeOnTheScreen();
+    expect(card.getByText("6/12 reservas")).toBeOnTheScreen();
     expect(card.queryByTestId("exception-pill")).toBeNull();
     expect(
       screen.getByText(/^(Hoy|[A-ZÁÉÍÓÚ][a-záéíóú]+ \d+ de [a-z]+) · 1 clase$/),
@@ -83,9 +84,9 @@ describe("Assistant rows", () => {
     const cards = screen
       .getAllByRole("button", { name: /^Reformer Pilates \d/ })
       .map((card) => within(card));
-    expect(cards[0].getByText("6 de 12")).toBeOnTheScreen();
+    expect(cards[0].getByText("6/12 reservas")).toBeOnTheScreen();
     expect(cards[0].queryByTestId("exception-pill")).toBeNull();
     expect(cards[1].getByTestId("exception-pill")).toHaveStyle({ backgroundColor: "#FFFBFB" });
-    expect(cards[1].getByText("Completa")).toBeOnTheScreen();
+    expect(cards[1].getByText("Llena")).toBeOnTheScreen();
   });
 });

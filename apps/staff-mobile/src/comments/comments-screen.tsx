@@ -32,13 +32,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
 import { bodyScroll } from "../ui/card-pieces";
-import {
-  commentCount,
-  filterCount,
-  filterSummary,
-  statusTabs,
-  type CommentFilters,
-} from "./comment-words";
+import { filterCount, filterSummary, statusTabs, type CommentFilters } from "./comment-words";
 import { CommentsFilterSheet } from "./comments-filter-sheet";
 import { CommentsList, FilterButton } from "./comments-list";
 import { CommentScreen } from "./comment-screen";
@@ -134,8 +128,8 @@ export function CommentsScreen() {
         selected={status}
       />
       <View style={styles.summary}>
+        {/* E-F18 (owner, F25): the tab already says the count. */}
         <View style={styles.summaryHead}>
-          <Text variant="titulo-fila">{commentCount(page.totalItems)}</Text>
           <FilterButton count={filtered} onPress={() => setFiltering(true)} />
         </View>
         {summary === null ? null : (
@@ -157,7 +151,6 @@ export function CommentsScreen() {
         <EmptyState
           icon="message"
           illustration={illustrations.side}
-          message="Cuando llegue un comentario, lo verás aquí."
           title="No hay comentarios aquí."
           variant="plain"
         />
@@ -251,5 +244,5 @@ const styles = StyleSheet.create({
   },
   screen: { paddingHorizontal: spacing.lg },
   summary: { ...surfaces.card, gap: spacing.smd, padding: spacing.sm, paddingLeft: spacing.lg },
-  summaryHead: { alignItems: "center", flexDirection: "row", justifyContent: "space-between" },
+  summaryHead: { alignItems: "center", flexDirection: "row", justifyContent: "flex-end" },
 });

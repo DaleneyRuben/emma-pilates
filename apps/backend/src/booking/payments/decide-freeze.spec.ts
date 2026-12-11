@@ -66,8 +66,7 @@ describe('decideFreeze', () => {
       title: 'Congelamiento aprobado',
       // Walkthrough finding 53: the dates in words and the new end, never an
       // ISO date, and no «está congelado» before the Freeze starts.
-      message:
-        'Aprobamos tu congelamiento del 1 al 10 de noviembre. Tu plan ahora vence el 9 de febrero.',
+      message: 'Del 1 al 10 nov: tu plan ahora vence el 9 feb.',
       destination: { type: 'subscription', id: 'subscription-1' },
       occurredAt: new Date('2026-10-23T15:00:00.000Z'),
     });
@@ -165,8 +164,7 @@ describe('decideFreeze', () => {
     );
     expect(record).toHaveBeenCalledWith(
       expect.objectContaining({
-        message:
-          'Aprobamos tu congelamiento del 30 de noviembre al 4 de diciembre. Tu plan ahora vence el 4 de febrero.',
+        message: 'Del 30 nov al 4 dic: tu plan ahora vence el 4 feb.',
       }),
     );
   });
@@ -190,8 +188,7 @@ describe('decideFreeze', () => {
     );
     expect(record).toHaveBeenCalledWith(
       expect.objectContaining({
-        message:
-          'Aprobamos tu congelamiento del 16 de noviembre. Tu plan ahora vence el 31 de enero.',
+        message: 'El 16 nov: tu plan ahora vence el 31 ene.',
       }),
     );
   });

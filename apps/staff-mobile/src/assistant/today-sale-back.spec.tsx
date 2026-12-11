@@ -73,11 +73,10 @@ describe("A sale started from Hoy", () => {
     await fireEvent.press(
       await screen.findByRole("button", { name: "Confirmar Bs 560 en efectivo" }),
     );
-    // The button names the same place as the back link above it.
-    const back = await screen.findByTestId("cash-back-to-client");
-    expect(screen.getAllByText("Volver a Hoy").length).toBeGreaterThan(0);
-    expect(screen.queryByText("Volver a Clientas")).toBeNull();
-    await fireEvent.press(back);
+    // E-P06: the back link names Hoy, the tab's root, where it returns.
+    await waitFor(() => expect(screen.getByText("¡Pago registrado!")).toBeOnTheScreen());
+    expect(screen.getByRole("button", { name: "Reservar clase para Lucía" })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Volver a Hoy" }));
 
     await waitFor(() => expect(screen.getByLabelText("Hoy en Centro")).toBeOnTheScreen());
     expect(screen.queryByLabelText("Buscar clienta")).toBeNull();

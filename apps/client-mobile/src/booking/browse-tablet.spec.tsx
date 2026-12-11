@@ -82,6 +82,8 @@ describe("Reservar on a tablet", () => {
     expect(list.getByTestId("browse-day-strip")).toBeOnTheScreen();
     expect(list.getByTestId("browse-class-type-strip")).toHaveStyle({ flexWrap: "wrap" });
     expect(list.getByTestId("browse-day-header")).toBeOnTheScreen();
+    // Round 2 (03T, 03Tr): the tablet's day header has no class count.
+    expect(list.queryByText(/^\d+ clases?$/)).toBeNull();
     // The days left the band; the Branch rides there as a pill, under the title.
     const band = within(screen.getByTestId("browse-header"));
     expect(band.queryByTestId("browse-day-strip")).toBeNull();
@@ -106,9 +108,10 @@ describe("Reservar on a tablet", () => {
       fontFamily: "WorkSans_600SemiBold",
       fontSize: 16,
     });
+    // §3.6: an empty state is its drawing and one sentence, no second line.
     expect(
-      empty.getByText("Toca una clase de la lista para ver el detalle y reservarla aquí."),
-    ).toBeOnTheScreen();
+      empty.queryByText("Toca una clase de la lista para ver el detalle y reservarla aquí."),
+    ).toBeNull();
   });
 
   // R3-1 (owner, iPad): «Reservar una clase» kept the class chosen in the split.
@@ -150,6 +153,13 @@ describe("Reservar on a tablet", () => {
     expect(detail.queryByTestId("back-bar")).toBeNull();
     // Redesign C04 (rule 27): the action ends the panel's content.
     expect(detail.getByTestId("session-footer")).toHaveStyle({ marginTop: 4 });
+    // 03Tr/04Tz (one fact once): the list header names the day and the band
+    // the Branch, so the panel has no day label and no «Sucursal» row; and no
+    // «Usarás 1 de tus 5 clases.» under the button.
+    expect(detail.queryByTestId("session-hero-day")).toBeNull();
+    expect(detail.queryByTestId("session-fact-branch")).toBeNull();
+    expect(detail.getByTestId("session-fact-places")).toBeOnTheScreen();
+    expect(detail.queryByText(/^Usarás/)).toBeNull();
 
     await fireEvent.press(detail.getByRole("button", { name: "Reservar esta clase" }));
     await waitFor(() => expect(screen.getByText("Reserva confirmada")).toBeOnTheScreen());

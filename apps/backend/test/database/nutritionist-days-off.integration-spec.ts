@@ -160,5 +160,20 @@ describe('nutritionist days off on PostgreSQL', () => {
       rejectionReason: 'Semana de evaluaciones',
     });
     expect(await notices('day_off_rejected')).toBe(1);
+
+    // Tester BUG9: the request she just rejected still opens; the withdrawn
+    // one does not, and the tiles count only the pending ones.
+    const listed = await daysOff().listForOperations(await carolina());
+    expect(listed).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          dayOffId: again.dayOffId,
+          state: 'rejected',
+          rejectionReason: 'Semana de evaluaciones',
+        }),
+      ]),
+    );
+    expect(listed.map((view) => view.dayOffId)).not.toContain(first.dayOffId);
+    expect(listed.at(-1)?.state).toBe('rejected');
   });
 });

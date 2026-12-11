@@ -1,4 +1,5 @@
 import type { NewNotification } from '../../notifications/prisma-notification-store';
+import { listMoment } from '../../time/list-moment';
 
 // The one-time Minimum Bookings check falls due at the lead time in Studio
 // Settings (3 hours, ADR-0007). A check missed while the worker was down
@@ -69,11 +70,18 @@ export const minimumNotMetTrainerNotice = (facts: {
   classTypeName: string;
   startsAt: Date;
   minimumBookings: number;
+  /** Live Bookings when it was cancelled; 0 reads «no tuvo reservas». */
+  bookedCount: number;
   occurredAt: Date;
 }): NewNotification =>
+  // BG-3 (board E-F06): one short line, never a pay word (§5).
   cancelledNotice(
     facts,
-    `Tu clase de ${facts.classTypeName} ${sessionMoment(facts.startsAt)} se canceló: no llegó al mínimo de ${facts.minimumBookings} ${facts.minimumBookings === 1 ? 'reserva' : 'reservas'}.`,
+    `Se canceló ${facts.classTypeName} del ${listMoment(facts.startsAt)}: ${
+      facts.bookedCount === 0
+        ? 'no tuvo reservas'
+        : 'no llegó al mínimo de reservas'
+    }.`,
     { type: 'trainer_schedule', id: null },
   );
 

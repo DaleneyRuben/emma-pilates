@@ -1,4 +1,7 @@
-import { listTrainerSchedule } from './trainer-schedule';
+import {
+  listTrainerPendingAttendance,
+  listTrainerSchedule,
+} from './trainer-schedule';
 
 describe('listTrainerSchedule', () => {
   const on = new Date('2026-09-10T00:00:00.000Z');
@@ -65,6 +68,44 @@ describe('listTrainerSchedule', () => {
           findSessions: jest.fn(),
         },
       ),
+    ).rejects.toThrow('Booking access is denied');
+  });
+});
+
+describe('listTrainerPendingAttendance', () => {
+  it('asks only for the authenticated Trainer’s earlier pending classes', async () => {
+    const findPending = jest.fn().mockResolvedValue([]);
+
+    await expect(
+      listTrainerPendingAttendance({
+        principal: {
+          accountId: 'trainer-account-id',
+          authenticationSessionId: 'authentication-session-id',
+          identity: {
+            kind: 'staff',
+            staffMemberId: 'trainer-id',
+            role: 'trainer',
+            branchIds: ['branch-id'],
+          },
+        },
+        findPending,
+      }),
+    ).resolves.toEqual([]);
+    expect(findPending).toHaveBeenCalledWith({
+      trainerStaffMemberId: 'trainer-id',
+    });
+  });
+
+  it('denies anyone but a Trainer', async () => {
+    await expect(
+      listTrainerPendingAttendance({
+        principal: {
+          accountId: 'client-account-id',
+          authenticationSessionId: 'authentication-session-id',
+          identity: { kind: 'client', clientId: 'client-id' },
+        },
+        findPending: jest.fn(),
+      }),
     ).rejects.toThrow('Booking access is denied');
   });
 });

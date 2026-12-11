@@ -99,5 +99,7 @@ describe("Assistant Client history (S22)", () => {
       illustrations.cobra,
     );
     expect(screen.queryByTestId("empty-state-icon-clock", hidden)).toBeNull();
+    // Redesign E-R11: one sentence, no second line.
+    expect(screen.queryByText("Aquí verás las clases a las que asistió.")).toBeNull();
   });
 });

@@ -3,11 +3,12 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { Text } from "./text";
 import { colors, spacing } from "./tokens";
 
-/** solid: needs attention («1 lugar», «3 sin leer») · outline: a neutral state · white: on the main card · danger: something ended · soft: a tag with a rosa 200 rule (follow-up 331 «En pausa», «Regularización», «Anulada»; white, since small text never sits on rosa 100). */
-export type StatePillTone = "danger" | "outline" | "soft" | "solid" | "white";
+/** solid: needs attention («1 lugar», «3 sin leer») · outline: a neutral state · white: on the main card · danger: something ended · destructivo: solid Destructivo for a figure that is wrong (E-D01f «Faltan Bs 20») · soft: a tag with a rosa 200 rule (follow-up 331 «En pausa», «Regularización», «Anulada»; white, since small text never sits on rosa 100). */
+export type StatePillTone = "danger" | "destructivo" | "outline" | "soft" | "solid" | "white";
 
 const grounds: Record<StatePillTone, ViewStyle> = {
   danger: { backgroundColor: colors.card, borderColor: colors.destructivo },
+  destructivo: { backgroundColor: colors.destructivo, borderColor: colors.destructivo },
   outline: { backgroundColor: colors.card, borderColor: colors.borderStrong },
   soft: { backgroundColor: colors.card, borderColor: colors.borderSoft },
   solid: { backgroundColor: colors.primary, borderColor: colors.primary },
@@ -24,17 +25,33 @@ export function StatePill({
   style,
   testID = "exception-pill",
   tone = "outline",
+  wrap = false,
 }: {
   children: string;
   /** A row that centres its children passes `alignSelf: "center"`. */
   style?: StyleProp<ViewStyle>;
   testID?: string;
   tone?: StatePillTone;
+  /** A long tag under a row's text wraps rather than cutting its words (tester, final recheck). */
+  wrap?: boolean;
 }) {
-  const ink = tone === "solid" ? "onDark" : tone === "danger" ? "destructivo" : "ink";
+  const ink =
+    tone === "solid" || tone === "destructivo"
+      ? "onDark"
+      : tone === "danger"
+        ? "destructivo"
+        : "ink";
   return (
-    <View style={[styles.pill, grounds[tone], style]} testID={testID}>
-      <Text numberOfLines={1} tone={ink} variant="pastilla">
+    <View
+      style={[styles.pill, grounds[tone], wrap ? styles.wrap : undefined, style]}
+      testID={testID}
+    >
+      <Text
+        numberOfLines={wrap ? undefined : 1}
+        style={wrap ? styles.wrapText : undefined}
+        tone={ink}
+        variant="pastilla"
+      >
         {children}
       </Text>
     </View>
@@ -55,4 +72,6 @@ const styles = StyleSheet.create({
     minHeight: 24,
     paddingHorizontal: spacing.sm,
   },
+  wrap: { flexShrink: 1, paddingVertical: 2 },
+  wrapText: { flexShrink: 1 },
 });

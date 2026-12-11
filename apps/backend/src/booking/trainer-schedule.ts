@@ -13,6 +13,8 @@ export type TrainerScheduleSession = {
   /** Who is coming, in booking order, by initials only. */
   attendeeInitials: string[];
   cancellation: SessionCancellation | null;
+  /** BG-4: ended, someone booked, and no Attendance saved yet. */
+  attendancePending: boolean;
 };
 
 type ListTrainerScheduleDependencies = {
@@ -24,20 +26,35 @@ type ListTrainerScheduleDependencies = {
   }): Promise<TrainerScheduleSession[]>;
 };
 
+const requireTrainer = (principal: AuthenticatedPrincipal): string => {
+  if (
+    principal.identity.kind !== 'staff' ||
+    principal.identity.role !== 'trainer'
+  ) {
+    throw new BookingAccessDeniedError();
+  }
+  return principal.identity.staffMemberId;
+};
+
 export const listTrainerSchedule = async (
   input: { on: Date; includeCancelled: boolean },
   dependencies: ListTrainerScheduleDependencies,
 ): Promise<TrainerScheduleSession[]> => {
-  if (
-    dependencies.principal.identity.kind !== 'staff' ||
-    dependencies.principal.identity.role !== 'trainer'
-  ) {
-    throw new BookingAccessDeniedError();
-  }
-
   return dependencies.findSessions({
-    trainerStaffMemberId: dependencies.principal.identity.staffMemberId,
+    trainerStaffMemberId: requireTrainer(dependencies.principal),
     on: input.on,
     includeCancelled: input.includeCancelled,
   });
 };
+
+// BG-4 «Pendiente de ayer»: the Trainer's earlier classes still without
+// Attendance.
+export const listTrainerPendingAttendance = async (dependencies: {
+  principal: AuthenticatedPrincipal;
+  findPending(input: {
+    trainerStaffMemberId: string;
+  }): Promise<TrainerScheduleSession[]>;
+}): Promise<TrainerScheduleSession[]> =>
+  dependencies.findPending({
+    trainerStaffMemberId: requireTrainer(dependencies.principal),
+  });

@@ -55,7 +55,7 @@ const mentionsPopToTop = (calls: unknown[][]) =>
 // FIX-090 (states review Y8): a rejected payment opened from Notificaciones
 // is the only screen of Perfil's stack. «Volver al inicio» raised «The action
 // 'POP_TO_TOP' was not handled» and left Perfil on the spent payment.
-describe("«Volver al inicio» on a payment opened from a notification", () => {
+describe("«Ir al inicio» on a payment opened from a notification", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
@@ -75,10 +75,10 @@ describe("«Volver al inicio» on a payment opened from a notification", () => {
     );
     await fireEvent.press(screen.getByText("No pudimos confirmar tu pago."));
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Volver al inicio" })).toBeOnTheScreen(),
+      expect(screen.getByRole("button", { name: "Ir al inicio" })).toBeOnTheScreen(),
     );
 
-    await fireEvent.press(screen.getByRole("button", { name: "Volver al inicio" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Ir al inicio" }));
 
     await waitFor(() =>
       expect(screen.getByRole("button", { name: /^Notificaciones/ })).toBeOnTheScreen(),
@@ -86,6 +86,6 @@ describe("«Volver al inicio» on a payment opened from a notification", () => {
     expect(mentionsPopToTop(errors.mock.calls)).toBe(false);
     await fireEvent.press(screen.getByRole("tab", { name: "Perfil" }));
     await waitFor(() => expect(screen.getByRole("header", { name: "Perfil" })).toBeOnTheScreen());
-    expect(screen.queryByRole("button", { name: "Volver al inicio" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Ir al inicio" })).toBeNull();
   });
 });

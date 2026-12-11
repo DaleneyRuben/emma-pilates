@@ -8,7 +8,6 @@ import {
   Screen,
   ShareableReferralCodeCard,
   spacing,
-  surfaces,
   Text,
   useRefetchOnFocus,
   useTransientNotice,
@@ -92,12 +91,6 @@ export function StaffReferralCodeScreen() {
             </View>
           ))}
         </RowCard>
-        <View style={styles.noteCard}>
-          <Text variant="secundario">
-            Puedes cambiar tu código una vez cada 30 días. Si lo cambias, el anterior deja de
-            funcionar; las clientas que ya se registraron siguen contigo.
-          </Text>
-        </View>
       </FootScrollView>
       {toast === null ? null : <BrandToast onClose={() => setNotice(undefined)} title={toast} />}
     </Screen>
@@ -106,8 +99,6 @@ export function StaffReferralCodeScreen() {
 
 const styles = StyleSheet.create({
   label: { flex: 1 },
-  // A quiet line goes in a white card, never on the 100 screen.
-  noteCard: { ...surfaces.card, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
   // FIX-089: the step number stands alone in `cifra`, with no disc behind it.
   number: { width: 24 },
   row: {

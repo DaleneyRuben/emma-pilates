@@ -1,15 +1,30 @@
-import type { ContactAlertItemDto } from "@pilates/api-contracts";
-import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
-import { Linking } from "react-native";
+import { AppState, type AppStateStatus, Linking } from "react-native";
 
 import App from "../../App";
 import { assistantRoutes, overview } from "../assistant/assistant-fixtures";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
+import { contactAlert, loggedContact } from "../test-support/usability-fixtures";
 
 jest.setTimeout(20_000);
 
 jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
+
+// K08: the banner waits for the app to come back from WhatsApp or the call.
+const appStateListeners = new Set<(state: AppStateStatus) => void>();
+jest.spyOn(AppState, "addEventListener").mockImplementation((type, listener) => {
+  const heard = listener as (state: AppStateStatus) => void;
+  if (type === "change") appStateListeners.add(heard);
+  return {
+    remove: () => appStateListeners.delete(heard),
+  } as unknown as ReturnType<typeof AppState.addEventListener>;
+});
+const appGoes = async (state: AppStateStatus) => {
+  await act(async () => {
+    appStateListeners.forEach((listener) => listener(state));
+  });
+};
 
 const carolina = {
   id: "staff-carolina",
@@ -20,256 +35,227 @@ const carolina = {
   branches: [],
 };
 
-const valeria: ContactAlertItemDto = {
-  clientId: "client-valeria",
-  name: "Valeria Quiroga",
-  phone: "+591 70011005",
-  photo: null,
-  startedOn: "2026-10-02",
-  reasons: ["no_booking_7_days"],
-};
-
-const daniela: ContactAlertItemDto = {
-  clientId: "client-daniela",
-  name: "Daniela Rojas",
+const carla = contactAlert({
+  clientId: "client-carla",
+  name: "Carla Mendoza",
+  phone: "+591 70077007",
+  startedOn: "2026-11-10",
+});
+const gabriela = contactAlert({
+  clientId: "client-gabriela",
+  name: "Gabriela Rojas",
+  phone: "+591 70022002",
+  reasons: [],
+  planReasons: ["plan_ends_within_5_days"],
+  planEndsOn: "2026-12-01",
+});
+const paola = contactAlert({
+  clientId: "client-paola",
+  name: "Paola Quiroga",
+  phone: "+591 70033003",
+  reasons: [],
+  planReasons: ["plan_expired_not_renewed"],
+  planEndsOn: "2026-11-18",
+});
+const rocio = contactAlert({
+  clientId: "client-rocio",
+  name: "Rocío Vargas",
   phone: null,
-  photo: null,
-  startedOn: "2026-10-05",
-  reasons: ["fewer_than_2_classes_by_day_15", "no_booking_7_days"],
-};
+  startedOn: "2026-11-12",
+});
+const jimena = contactAlert({
+  clientId: "client-jimena",
+  name: "Jimena Rocha",
+  phone: "7012345",
+  startedOn: "2026-11-14",
+});
 
-const list = (items: (typeof valeria)[]) => jsonResponse({ items, totalItems: items.length });
+const list = (items: (typeof carla)[]) => jsonResponse({ items, totalItems: items.length });
 
 const coordinatorRoutes = (extra: Parameters<typeof routeFetcher>[0] = {}) => ({
   ...assistantRoutes(),
   "/api/v1/staff-members/current": () => jsonResponse(carolina),
-  "/api/v1/administrator/contact-alerts": () => list([valeria, daniela]),
+  "/api/v1/administrator/contact-alerts": () => list([paola, carla, gabriela]),
+  "/api/v1/administrator/clients/client-carla/contacts": () => jsonResponse({ items: [] }),
   ...extra,
 });
 
 async function openContactList(routes = coordinatorRoutes()) {
   const fetcher = routeFetcher(routes);
   const screen = await render(<App runtime={createStaffRuntime(fetcher, "coordinator")} />);
-  await waitFor(() => {
-    expect(screen.getByLabelText("Buscar clienta")).toBeOnTheScreen();
-  });
-  await fireEvent.press(screen.getByTestId("tab-contacts"));
+  // E-K06: Para contactar opens from her Inicio («Ver todas»).
+  await fireEvent.press(await screen.findByRole("button", { name: "Ver todas" }));
   await waitFor(() => {
     expect(screen.getByRole("header", { name: "Para contactar" })).toBeOnTheScreen();
   });
   return { screen, fetcher };
 }
 
-describe("S28 Para contactar", () => {
+describe("E-K01 Para contactar", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
+    jest.mocked(Linking.openURL).mockClear();
+    appStateListeners.clear();
   });
 
-  // Walkthrough finding 113 (proposal A): one quiet list, no reason chips.
-  it("lists clientas as quiet rows, most reasons first, and no money", async () => {
+  it("lists one line per Client, most urgent first, under «‹ Inicio»", async () => {
     const { screen } = await openContactList();
 
-    expect(screen.getByText("2 clientas")).toBeOnTheScreen();
-    const rows = screen.getAllByTestId(/^contact-row-/);
-    expect(rows.map((row) => row.props.testID)).toEqual([
-      "contact-row-client-daniela",
-      "contact-row-client-valeria",
-    ]);
+    expect(screen.getByRole("button", { name: /Inicio/ })).toBeOnTheScreen();
+    expect(screen.getByText("3 clientas")).toBeOnTheScreen();
+    expect(screen.getAllByTestId(/^contact-row-/).map((row) => row.props.testID as string)).toEqual(
+      ["contact-row-client-gabriela", "contact-row-client-carla", "contact-row-client-paola"],
+    );
+    expect(screen.getByText("Vence el mar 1 dic")).toBeOnTheScreen();
+    expect(screen.getByText("Nueva · 7 días sin reservar")).toBeOnTheScreen();
+    expect(screen.getByText("Venció el mié 18 nov")).toBeOnTheScreen();
 
-    expect(screen.getByText("Daniela Rojas")).toBeOnTheScreen();
-    expect(
-      screen.getByText("7 días sin reservar · menos de 2 clases a los 15 días"),
-    ).toBeOnTheScreen();
-    expect(screen.getByText("Sin teléfono · empezó el lun 5 oct")).toBeOnTheScreen();
-
-    expect(screen.getByText("Valeria Quiroga")).toBeOnTheScreen();
-    expect(screen.getByText("Empezó el vie 2 oct")).toBeOnTheScreen();
-    expect(screen.queryByText("Menos de 2 clases a los 15 días")).toBeNull();
-
-    expect(
-      screen.getAllByRole("button", { name: "Abrir WhatsApp a Valeria Quiroga" }),
-    ).toHaveLength(1);
-    expect(screen.queryByRole("button", { name: /Abrir WhatsApp a Daniela/ })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Marcar contactada" })).toBeNull();
+    // No intro note, no start date, no WhatsApp in the rows, no money.
+    expect(screen.queryByText(/Clientas nuevas que conviene escribir/)).toBeNull();
+    expect(screen.queryByText(/Empezó el/)).toBeNull();
+    expect(screen.queryByRole("button", { name: /WhatsApp/ })).toBeNull();
     expect(screen.queryByText(/Bs/)).toBeNull();
   });
 
-  it("opens WhatsApp with the Client's number straight from her row", async () => {
-    const { screen } = await openContactList();
-    await fireEvent.press(screen.getByRole("button", { name: "Abrir WhatsApp a Valeria Quiroga" }));
-    expect(Linking.openURL).toHaveBeenCalledWith("https://wa.me/59170011005");
-  });
-
-  it("opens her detail sheet with the reasons and «Escribir por WhatsApp»", async () => {
-    const { screen } = await openContactList();
-    await fireEvent.press(screen.getByTestId("contact-row-client-valeria"));
-
-    await waitFor(() => {
-      expect(screen.getByText("Por qué está aquí")).toBeOnTheScreen();
-    });
-    expect(screen.getByText("🇧🇴 +591 70011005 · empezó el vie 2 oct")).toBeOnTheScreen();
-    // Audit SA-16 (E-K02): the boards' 40×4 rosa 300 grabber.
-    expect(within(screen.getByTestId("contact-sheet")).getByTestId("sheet-grabber")).toHaveStyle({
-      backgroundColor: "#DAB9AB",
-      borderRadius: 2,
-      height: 4,
-      width: 40,
-    });
-    await fireEvent.press(screen.getByRole("button", { name: "Escribir por WhatsApp" }));
-    expect(Linking.openURL).toHaveBeenCalledWith("https://wa.me/59170011005");
-
-    await fireEvent.press(screen.getByRole("button", { name: /^Volver/ }));
-    await waitFor(() => {
-      expect(screen.queryByText("Por qué está aquí")).toBeNull();
-    });
-  });
-
-  it("explains a missing phone and opens her file instead", async () => {
+  // E-K02: her name › opens the ficha; WhatsApp and the phone button.
+  it("opens her sheet with WhatsApp and «Llamar», and her name opens the ficha", async () => {
     const { screen } = await openContactList(
       coordinatorRoutes({
-        "/api/v1/assistant/clients/client-daniela": () =>
+        "/api/v1/assistant/clients/client-carla": () =>
           jsonResponse({
             ...overview,
-            client: { ...overview.client, id: "client-daniela", name: "Daniela Rojas" },
+            client: { ...overview.client, id: "client-carla", name: "Carla Mendoza" },
           }),
       }),
     );
-    await fireEvent.press(screen.getByTestId("contact-row-client-daniela"));
+    await fireEvent.press(screen.getByTestId("contact-row-client-carla"));
 
-    await waitFor(() => {
-      expect(
-        screen.getByText(
-          "No tiene teléfono registrado, así que no se puede abrir WhatsApp. Háblale en el estudio o revisa su ficha.",
-        ),
-      ).toBeOnTheScreen();
-    });
-    expect(screen.queryByRole("button", { name: "Escribir por WhatsApp" })).toBeNull();
-    const sheet = within(screen.getByTestId("contact-sheet"));
-    expect(sheet.getByText("7 días sin reservar")).toBeOnTheScreen();
-    expect(sheet.getByText("Menos de 2 clases a los 15 días")).toBeOnTheScreen();
+    const sheet = within(await screen.findByTestId("contact-sheet"));
+    expect(sheet.getByText("Nueva · 7 días sin reservar")).toBeOnTheScreen();
+    expect(sheet.queryByText("Por qué está aquí")).toBeNull();
+    expect(sheet.queryByRole("button", { name: "Marcar contactada" })).toBeNull();
+    expect(sheet.queryByRole("button", { name: "Anotar contacto" })).toBeNull();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Abrir su ficha" }));
+    await fireEvent.press(sheet.getByRole("button", { name: "Llamar a Carla Mendoza" }));
+    expect(Linking.openURL).toHaveBeenCalledWith("tel:+59170077007");
+    // Leaving for the call closes the sheet; K08 waits for her return.
+    await waitFor(() => expect(screen.queryByTestId("contact-sheet")).toBeNull());
+
+    await fireEvent.press(screen.getByTestId("contact-row-client-carla"));
+    const again = within(await screen.findByTestId("contact-sheet"));
+    await fireEvent.press(again.getByRole("button", { name: "Ver la ficha de Carla Mendoza" }));
     await waitFor(() => {
-      expect(screen.getByRole("header", { name: "Daniela Rojas" })).toBeOnTheScreen();
+      expect(screen.getByRole("header", { name: "Carla Mendoza" })).toBeOnTheScreen();
     });
   });
 
-  it("marks a Client contacted from her sheet and removes her row", async () => {
-    let items = [valeria, daniela];
+  // E-K03: no phone; OQ-19 (a) «Anotar contacto» stays.
+  it("tells her to talk in the studio when there is no phone", async () => {
+    const { screen } = await openContactList(
+      coordinatorRoutes({
+        "/api/v1/administrator/contact-alerts": () => list([rocio]),
+      }),
+    );
+    await fireEvent.press(screen.getByTestId("contact-row-client-rocio"));
+
+    const sheet = within(await screen.findByTestId("contact-sheet"));
+    expect(sheet.getByText("Sin teléfono")).toBeOnTheScreen();
+    expect(sheet.getByText("Háblale en el estudio.")).toBeOnTheScreen();
+    expect(sheet.queryByRole("button", { name: "WhatsApp" })).toBeNull();
+    expect(sheet.getByRole("button", { name: "Anotar contacto" })).toBeOnTheScreen();
+  });
+
+  // E-K03a: an incomplete number, and «Anotar contacto» opens K07.
+  it("names an incomplete number and logs a contact from the sheet", async () => {
+    const { screen } = await openContactList(
+      coordinatorRoutes({
+        "/api/v1/administrator/contact-alerts": () => list([jimena]),
+      }),
+    );
+    await fireEvent.press(screen.getByTestId("contact-row-client-jimena"));
+
+    const sheet = within(await screen.findByTestId("contact-sheet"));
+    expect(sheet.getByText("Celular 7012345 incompleto: háblale en el estudio.")).toBeOnTheScreen();
+    await fireEvent.press(sheet.getByRole("button", { name: "Anotar contacto" }));
+    const logSheet = within(await screen.findByTestId("log-contact-sheet"));
+    expect(logSheet.getByText("Jimena Rocha")).toBeOnTheScreen();
+  });
+
+  // E-K08 → K07 → K04: back from WhatsApp, «Anotar», «Guardar», «Deshacer».
+  it("offers to log the contact after WhatsApp, logs it and undoes it", async () => {
+    let items = [carla, gabriela];
+    const logged = jest.fn();
+    const undone = jest.fn();
     const { screen } = await openContactList(
       coordinatorRoutes({
         "/api/v1/administrator/contact-alerts": () => list(items),
-        "POST /api/v1/administrator/contact-alerts/client-valeria/contacted": () => {
-          items = [daniela];
+        "POST /api/v1/administrator/clients/client-carla/contacts": (init) => {
+          logged(JSON.parse(String(init?.body)));
+          items = [gabriela];
+          return jsonResponse(
+            loggedContact({ contactId: "contact-9", outcome: "will_renew" }),
+            201,
+          );
+        },
+        "DELETE /api/v1/administrator/clients/client-carla/contacts/contact-9": () => {
+          undone();
+          items = [carla, gabriela];
           return new Response(null, { status: 204 });
         },
       }),
     );
 
-    await fireEvent.press(screen.getByTestId("contact-row-client-valeria"));
-    await fireEvent.press(await screen.findByRole("button", { name: "Marcar contactada" }));
-    // v2 S28: the brand toast that stays until closed, with her first name.
+    await fireEvent.press(screen.getByTestId("contact-row-client-carla"));
+    const sheet = within(await screen.findByTestId("contact-sheet"));
+    await fireEvent.press(sheet.getByRole("button", { name: "WhatsApp" }));
+    expect(Linking.openURL).toHaveBeenCalledWith("https://wa.me/59170077007");
+
+    await appGoes("background");
+    await appGoes("active");
+    expect(await screen.findByText("¿Anotar el contacto con Carla?")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Anotar" }));
+
+    const logSheet = within(await screen.findByTestId("log-contact-sheet"));
+    expect(logSheet.getByText("Carla Mendoza · 🇧🇴 +591 70077007")).toBeOnTheScreen();
+    await fireEvent.press(logSheet.getByRole("radio", { name: "Va a renovar" }));
+    await fireEvent.press(logSheet.getByRole("button", { name: "Guardar" }));
+
+    expect(await screen.findByText("Contacto anotado · Va a renovar")).toBeOnTheScreen();
+    expect(logged).toHaveBeenCalledWith({ outcome: "will_renew" });
     await waitFor(() => {
-      expect(screen.getByText("Valeria, contactada")).toBeOnTheScreen();
+      expect(screen.queryByTestId("contact-row-client-carla")).toBeNull();
     });
-    expect(screen.getByText("Sale de la lista y queda registrado a tu nombre")).toBeOnTheScreen();
-    expect(screen.queryByText("Por qué está aquí")).toBeNull();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Deshacer" }));
     await waitFor(() => {
-      expect(screen.queryByText("Valeria Quiroga")).toBeNull();
+      expect(screen.getByTestId("contact-row-client-carla")).toBeOnTheScreen();
     });
-    expect(screen.getByText("1 clienta")).toBeOnTheScreen();
+    expect(undone).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps the sheet open and says so when marking fails", async () => {
-    const { screen } = await openContactList(
-      coordinatorRoutes({
-        "POST /api/v1/administrator/contact-alerts/client-valeria/contacted": () =>
-          jsonResponse({ message: "boom" }, 500),
-      }),
-    );
-
-    await fireEvent.press(screen.getByTestId("contact-row-client-valeria"));
-    await fireEvent.press(await screen.findByRole("button", { name: "Marcar contactada" }));
-    await waitFor(() => {
-      expect(
-        screen.getByText("No pudimos marcar a Valeria Quiroga. Inténtalo de nuevo."),
-      ).toBeOnTheScreen();
-    });
-    // E-K02a: the ruled kit aviso, its words in cuerpo.
-    expect(
-      screen.getByText("No pudimos marcar a Valeria Quiroga. Inténtalo de nuevo."),
-    ).toHaveStyle({ fontSize: 15 });
-    expect(screen.getByText("Por qué está aquí")).toBeOnTheScreen();
+  it("shows no banner when she never left the app", async () => {
+    const { screen } = await openContactList();
+    await fireEvent.press(screen.getByTestId("contact-row-client-carla"));
+    const sheet = within(await screen.findByTestId("contact-sheet"));
+    await fireEvent.press(sheet.getByRole("button", { name: "WhatsApp" }));
+    await appGoes("active");
+    expect(screen.queryByText("¿Anotar el contacto con Carla?")).toBeNull();
   });
 
-  // Review of finding 113: nothing else in the sheet reacts while she is marked.
-  it("locks the sheet while «Marcar contactada» is in flight", async () => {
-    let release: (response: Response) => void = () => undefined;
-    const { screen } = await openContactList(
-      coordinatorRoutes({
-        "POST /api/v1/administrator/contact-alerts/client-valeria/contacted": () =>
-          new Promise<Response>((resolve) => {
-            release = resolve;
-          }) as unknown as Response,
-      }),
-    );
-
-    await fireEvent.press(screen.getByTestId("contact-row-client-valeria"));
-    await fireEvent.press(await screen.findByRole("button", { name: "Marcar contactada" }));
-    await waitFor(() => {
-      expect(screen.getByRole("button", { name: /^Volver/ })).toBeDisabled();
-    });
-    expect(screen.getByRole("button", { name: "Escribir por WhatsApp" })).toBeDisabled();
-
-    release(new Response(null, { status: 204 }));
-    await waitFor(() => {
-      expect(screen.getByText("Valeria, contactada")).toBeOnTheScreen();
-    });
-  });
-
-  it("refreshes after a refusal and closes the sheet of a Client who left the list", async () => {
-    let items = [valeria, daniela];
-    const { screen } = await openContactList(
-      coordinatorRoutes({
-        "/api/v1/administrator/contact-alerts": () => list(items),
-        "POST /api/v1/administrator/contact-alerts/client-valeria/contacted": () => {
-          // She booked in the meantime, so the alert is gone.
-          items = [daniela];
-          return jsonResponse({ code: "not_found", status: 404 }, 404);
-        },
-      }),
-    );
-
-    await fireEvent.press(screen.getByTestId("contact-row-client-valeria"));
-    await fireEvent.press(await screen.findByRole("button", { name: "Marcar contactada" }));
-    await waitFor(() => {
-      expect(screen.queryByText("Valeria Quiroga")).toBeNull();
-    });
-    expect(screen.queryByText("Por qué está aquí")).toBeNull();
-    expect(screen.queryByText("Valeria, contactada")).toBeNull();
-    expect(screen.getByText("1 clienta")).toBeOnTheScreen();
-  });
-
+  // E-K05: the drawing, one sentence and the next step; no note.
   it("shows the empty state", async () => {
+    // E-K06a: an empty Inicio has no «Ver todas», so the list empties once open.
+    let calls = 0;
     const { screen } = await openContactList(
       coordinatorRoutes({
-        "/api/v1/administrator/contact-alerts": () => list([]),
+        "/api/v1/administrator/contact-alerts": () => list((calls += 1) === 1 ? [carla] : []),
       }),
     );
 
-    expect(screen.getByText("Nadie para contactar")).toBeOnTheScreen();
-    // Board E-K05: the side drawing in its 148 pt disc, inside the white tarjeta.
-    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({ height: 148 });
-    expect(screen.getByText("Nadie para contactar").parent?.parent).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderRadius: 20,
-    });
+    expect(await screen.findByText("Nadie para contactar")).toBeOnTheScreen();
+    expect(screen.getByTestId("state-screen-illustration")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Buscar una clienta" })).toBeOnTheScreen();
-    expect(
-      screen.getByText(
-        "Aquí aparecen las clientas nuevas que dejan de reservar o toman pocas clases.",
-      ),
-    ).toBeOnTheScreen();
+    expect(screen.queryByText(/Aquí aparecen/)).toBeNull();
   });
 });

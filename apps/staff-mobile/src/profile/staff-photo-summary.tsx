@@ -45,20 +45,17 @@ const avatarSize = 68;
 /**
  * S23's summary (follow-ups 240–242, 247), on the ground since the redesign
  * (E-F01, E-F03): her 56 px photo or initials, her
- * name, her Role and Branches (follow-up 293), email and phone, «Cambiar foto» («Quitar foto» once she has one) and
- * the role's note. The photo is saved the moment the upload finishes.
+ * name, her Role and Branches (follow-up 293), email and phone, and «Cambiar
+ * foto» («Quitar foto» once she has one). The photo is saved the moment the upload finishes.
  */
 export function StaffPhotoSummary({
   editable = true,
   member,
-  note,
   roleLine,
 }: {
   /** False while an Administrator sees the app as her (walkthrough finding 115). */
   editable?: boolean;
   member: StaffProfileDto;
-  /** Beside the photo actions; none leaves the actions alone. */
-  note?: string;
   /** Her Role and Branches under her name, «Instructora · Achumani, Norte» (follow-up 293). */
   roleLine: string;
 }) {
@@ -134,11 +131,16 @@ export function StaffPhotoSummary({
   };
 
   // Redesign E-F01: her identity stands on the ground; «Cambiar foto» is an
-  // outline capsule with the camera, the role's note beside it.
+  // outline capsule with the camera.
   return (
     <View style={styles.block} testID="profile-identity">
       <View style={styles.summary}>
-        <PhotoUploadRing size={avatarSize} uploading={state.status === "uploading"}>
+        {/* E-F01d: removing rings the photo as uploading does. */}
+        <PhotoUploadRing
+          label={state.status === "removing" ? "Quitando foto" : "Subiendo foto"}
+          size={avatarSize}
+          uploading={state.status === "uploading" || state.status === "removing"}
+        >
           <PersonAvatar name={member.name} photoUri={shownUri} serif size={avatarSize} />
         </PhotoUploadRing>
         <View style={styles.body}>
@@ -148,30 +150,19 @@ export function StaffPhotoSummary({
           {member.phone ? <Text variant="secundario">{phoneWithFlag(member.phone)}</Text> : null}
         </View>
       </View>
-      {!editable && note === undefined ? null : (
-        <View style={styles.actions}>
-          {!editable ? null : state.status === "removing" ? (
-            <Text variant="secundario">Quitando foto…</Text>
-          ) : (
-            <View style={styles.buttons}>
-              <Pressable
-                accessibilityLabel="Cambiar foto"
-                accessibilityRole="button"
-                onPress={() => void change()}
-                style={({ pressed }) => [styles.capsule, pressed && styles.pressed]}
-              >
-                <Glyph color={colors.text} name="camera" size={16} strokeWidth={1.7} />
-                <Text variant="boton-chico">Cambiar foto</Text>
-              </Pressable>
-              {member.photo === null ? null : (
-                <TextButton label="Quitar foto" onPress={() => void remove()} />
-              )}
-            </View>
-          )}
-          {note === undefined ? null : (
-            <Text style={styles.note} variant="secundario">
-              {note}
-            </Text>
+      {!editable || state.status === "removing" ? null : (
+        <View style={styles.buttons}>
+          <Pressable
+            accessibilityLabel="Cambiar foto"
+            accessibilityRole="button"
+            onPress={() => void change()}
+            style={({ pressed }) => [styles.capsule, pressed && styles.pressed]}
+          >
+            <Glyph color={colors.text} name="camera" size={16} strokeWidth={1.7} />
+            <Text variant="boton-chico">Cambiar foto</Text>
+          </Pressable>
+          {member.photo === null ? null : (
+            <TextButton label="Quitar foto" onPress={() => void remove()} />
           )}
         </View>
       )}
@@ -192,7 +183,6 @@ export function StaffPhotoSummary({
 }
 
 const styles = StyleSheet.create({
-  actions: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   block: { gap: spacing.md },
   body: { flex: 1, gap: spacing.xxs },
   buttons: { alignItems: "center", flexDirection: "row", gap: spacing.xs },
@@ -207,7 +197,6 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingHorizontal: spacing.md,
   },
-  note: { flex: 1 },
   pressed: { opacity: 0.7 },
   summary: { alignItems: "center", flexDirection: "row", gap: spacing.mdLg },
 });

@@ -166,7 +166,6 @@ export function MyInvoicesScreen() {
             icon="receipt"
             // Boards C17b, 17Tb (audit row 20): the side drawing, not a disc.
             illustration={illustrations.side}
-            message="Cuando pidas factura al pagar, el estudio la sube aquí y te avisamos."
             title="Aún no tienes facturas"
           />
         </FootScrollView>

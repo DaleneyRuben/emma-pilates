@@ -49,17 +49,14 @@ function RegistrationLapsed({
       actions={
         <>
           <PrimaryButton label="Registrarme de nuevo" onPress={onRegisterAgain} />
-          <TextButton label="Volver a iniciar sesión" onPress={onBack} style={authStyles.link} />
+          <TextButton label="Ir a iniciar sesión" onPress={onBack} style={authStyles.link} />
         </>
       }
       badge={{ icon: "clock", tone: "primary" }}
       brand={false}
       title="El registro venció"
     >
-      <Text variant="cuerpo">
-        Pasaron 7 días sin verificar el correo, así que eliminamos el registro pendiente. Puedes
-        registrarte de nuevo.
-      </Text>
+      <Text variant="cuerpo">Pasaron 7 días sin verificar tu correo y borramos el registro.</Text>
     </AuthenticationScreen>
   );
 }
@@ -159,7 +156,7 @@ export function CheckEmailScreen({
         actions={
           <>
             <PrimaryButton label="Cambiar correo" onPress={onCorrect} />
-            <TextButton label="Volver a iniciar sesión" onPress={onBack} style={authStyles.link} />
+            <TextButton label="Ir a iniciar sesión" onPress={onBack} style={authStyles.link} />
           </>
         }
         badge={{ icon: "mail", tone: "primary" }}
@@ -188,12 +185,14 @@ export function CheckEmailScreen({
           ) : null}
           {/* C01c6, C01c7: a failed resend or cancel, the danger aviso. */}
           {failure === null ? null : <FormAlert>{failure}</FormAlert>}
-          {/* C01c5: the server wait is the white aviso after the card as well. */}
+          {/* C01c5: the server wait is one ink sentence after the card; the
+              countdown lives on the resend button. */}
           {waiting ? (
-            <WaitNotice
-              message="Ya te enviamos uno hace poco. El enlace que tienes sigue sirviendo."
-              remainingSeconds={waitSeconds}
-              waitLabel="Podrás reenviarlo en"
+            <NoticeRow
+              bordered
+              icon="clock"
+              message="El enlace que te enviamos sigue sirviendo."
+              testID="wait-notice"
             />
           ) : null}
           <PrimaryButton disabled={submitting} label="Iniciar sesión" onPress={onBack} />
@@ -219,7 +218,7 @@ export function CheckEmailScreen({
         <Text variant="cuerpo">Te enviamos un enlace a</Text>
         <Text variant="titulo-fila">{pending.email}</Text>
       </View>
-      <Text variant="cuerpo">Ábrelo para activar tu cuenta y después inicia sesión.</Text>
+      <Text variant="cuerpo">Ábrelo para activar tu cuenta.</Text>
       <CheckEmailSheet
         kind={sheet}
         onAskCancel={() => setSheet("cancel")}
@@ -283,7 +282,6 @@ export function CorrectEmailScreen({
       brand={false}
       topBar={{ backLabel: "Revisa tu correo", onBack, title: "Cambiar correo" }}
     >
-      <Text variant="cuerpo">Escribe el correo correcto y te enviamos un enlace nuevo.</Text>
       <FormField
         autoCapitalize="none"
         error={error}
@@ -307,12 +305,10 @@ export function CorrectEmailScreen({
         label="Enviar enlace"
         onPress={submit}
       />
-      <TextButton label="Volver" onPress={onBack} style={styles.centered} />
     </AuthenticationScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  centered: { alignSelf: "center" },
   lines: { gap: spacing.xxs },
 });

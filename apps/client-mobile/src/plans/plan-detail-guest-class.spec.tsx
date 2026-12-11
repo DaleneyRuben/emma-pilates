@@ -6,8 +6,7 @@ import { jsonResponse, routeFetcher } from "../test-support";
 
 jest.setTimeout(30_000);
 
-const rule =
-  "Tienes una clase reservada con tu acceso actual. Elige un inicio después de esa clase.";
+const rule = "Elige un inicio después de tu clase reservada.";
 const today = boliviaCivilDate(new Date());
 const classDay = addCivilDays(today, 1);
 const firstValidDay = addCivilDays(today, 2);

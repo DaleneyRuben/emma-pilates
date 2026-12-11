@@ -11,12 +11,12 @@ function section(booked: boolean) {
       days={[]}
       failure={null}
       hasPlan
+      moveNote={null}
       moving={null}
       offer={null}
       onPick={() => undefined}
       onPlans={() => undefined}
       onRetry={() => undefined}
-      onStopMoving={() => undefined}
     />
   );
 }

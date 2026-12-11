@@ -51,7 +51,8 @@ describe("Staff Mis pagos receipts", () => {
     const screen = await openMyPay({ statements, payments, extra: receiptRoutes(asked) });
 
     const summary = within(await waitFor(() => screen.getByTestId("pay-summary")));
-    expect(summary.getByText("Liquidación de octubre 2026.")).toBeOnTheScreen();
+    // E-M01d: «Ver comprobante» on the card, with no line naming the period.
+    expect(summary.queryByText(/^Liquidación/)).toBeNull();
     await fireEvent.press(summary.getByRole("button", { name: "Ver comprobante" }));
 
     await waitFor(() => expect(asked).toContain("readable"));
@@ -63,7 +64,7 @@ describe("Staff Mis pagos receipts", () => {
 
   it("opens a statement's receipt from its payment", async () => {
     const asked: string[] = [];
-    const screen = await openStatement("Liquidación de octubre 2026", {
+    const screen = await openStatement("Pago de octubre", {
       statements,
       payments,
       extra: receiptRoutes(asked),
@@ -88,7 +89,7 @@ describe("Staff Mis pagos receipts", () => {
   it("says so when the receipt cannot be shown, and tries again on a tap", async () => {
     const asked: string[] = [];
     let readable = 0;
-    const screen = await openStatement("Liquidación de octubre 2026", {
+    const screen = await openStatement("Pago de octubre", {
       statements,
       payments,
       extra: receiptRoutes(asked, () => {

@@ -19,4 +19,9 @@ export interface AvailabilityBlockInputDto {
   endsAtLocal: string;
   /** First Bolivia date the block applies; today or later */
   effectiveFrom: string;
+  /**
+   * BG-6 «Hasta (opcional)»: exclusive end, the first Bolivia date without the block (the last day chosen + 1); after effectiveFrom. Omitted or null: open-ended, and a replacement keeps the replaced block’s end
+   * @nullable
+   */
+  effectiveUntil?: string | null;
 }

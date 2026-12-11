@@ -20,6 +20,7 @@ export type BackOfficeErrorCode =
   | 'pay_statement_period_overlaps'
   | 'pay_statement_already_paid'
   | 'pay_statement_attendance_in_review'
+  | 'pay_statement_attendance_pending'
   | 'expense_not_found'
   | 'expense_voided'
   | 'expense_category_not_found'
@@ -69,6 +70,7 @@ const statuses: Record<BackOfficeErrorCode, number> = {
   pay_statement_period_overlaps: 409,
   pay_statement_already_paid: 409,
   pay_statement_attendance_in_review: 409,
+  pay_statement_attendance_pending: 409,
   expense_not_found: 404,
   expense_voided: 409,
   expense_category_not_found: 404,

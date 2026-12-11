@@ -276,7 +276,7 @@ describe('Prisma payment lifecycle', () => {
         where: { accountId: buyer.accountId, type: 'payment_confirmed' },
       }),
     ).resolves.toMatchObject({
-      message: 'Tu pago fue confirmado. ¡Ya puedes reservar clases!',
+      message: '¡Ya puedes reservar clases!',
     });
     // Walkthrough n.º 13: the review notice settles with the decision.
     await expect(

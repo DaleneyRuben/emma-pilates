@@ -202,7 +202,8 @@ describe("Client Profile", () => {
     await waitFor(() => {
       expect(screen.getByText(/^Último plan · /)).toBeOnTheScreen();
     });
-    expect(screen.getByText("Plan vencido")).toBeOnTheScreen();
+    // Round 2 C12b: Mi plan drops the «Plan vencido» tag; «Venció el …» says it.
+    expect(screen.getByText(/^Venció el /)).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Comprar un plan" })).toBeOnTheScreen();
   });
 
@@ -215,7 +216,7 @@ describe("Client Profile", () => {
     // UX-002: the design's sheet, not a native alert.
     const sheet = within(screen.getByTestId("logout-sheet"));
     expect(sheet.getByText("¿Cerrar sesión?")).toBeOnTheScreen();
-    await fireEvent.press(sheet.getByRole("button", { name: "Cancelar" }));
+    await fireEvent.press(sheet.getByRole("button", { name: "Cerrar" }));
     expect(screen.queryByTestId("logout-sheet")).toBeNull();
     expect(runtime.sessionManager.logout).not.toHaveBeenCalled();
 
@@ -337,7 +338,7 @@ describe("Client Profile", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Guardar cambios" }));
     expect(
       screen.getByRole("alert", {
-        name: "Escribe tu celular. Lo necesitamos para escribirte por WhatsApp.",
+        name: "Escribe tu celular.",
       }),
     ).toBeOnTheScreen();
     expect(saved).not.toHaveBeenCalled();

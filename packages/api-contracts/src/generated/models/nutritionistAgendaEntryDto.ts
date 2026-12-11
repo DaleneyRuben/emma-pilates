@@ -5,6 +5,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { ClientPhotoDto } from "./clientPhotoDto";
+import type { NutritionistAgendaEntryDtoAttendance } from "./nutritionistAgendaEntryDtoAttendance";
 import type { NutritionistAgendaEntryDtoKind } from "./nutritionistAgendaEntryDtoKind";
 
 export interface NutritionistAgendaEntryDto {
@@ -32,4 +33,9 @@ export interface NutritionistAgendaEntryDto {
    * @deprecated
    */
   paymentConfirmed: boolean;
+  /**
+   * BG-5: «Asistió» (attended), «Faltó» (no_show), or null while unmarked. Older builds ignore it.
+   * @nullable
+   */
+  attendance?: NutritionistAgendaEntryDtoAttendance;
 }

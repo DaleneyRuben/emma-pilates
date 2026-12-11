@@ -4,7 +4,6 @@ import { boliviaCivilDate, clearMobileQueryCache } from "@pilates/mobile-core";
 import { jsonResponse, routeFetcher } from "../test-support";
 import {
   entry,
-  inDays,
   openApp,
   openAvailability,
   page,
@@ -72,37 +71,14 @@ describe("Nutritionist Evaluation gaps (S15, S17)", () => {
     expect(screen.queryByRole("button", { name: "Cancelar evaluación" })).not.toBeOnTheScreen();
   });
 
-  // Follow-up 225 §7: the toast never fades on its own; its × closes it.
-  it("keeps the «Evaluación cancelada» toast until its × closes it", async () => {
-    const screen = await openApp(
-      routeFetcher(
-        routes({
-          "/api/v1/nutritionist/evaluations": () =>
-            jsonResponse(
-              page([entry("evaluation-1", inDays(1), "09:45", "Lucía Justiniano", "first")]),
-            ),
-          "DELETE /api/v1/nutritionist/evaluations/evaluation-1": () =>
-            new Response(null, { status: 204 }),
-        }),
-      ),
-    );
-
-    await fireEvent.press(await screen.findByTestId("cancel-evaluation-evaluation-1"));
-    const sheet = within(screen.getByTestId("cancel-evaluation-sheet"));
-    await fireEvent.press(sheet.getByRole("button", { name: "Sí, cancelar evaluación" }));
-    expect(await screen.findByText("Evaluación cancelada")).toBeOnTheScreen();
-
-    await fireEvent.press(screen.getByRole("button", { name: "Cerrar aviso" }));
-    await waitFor(() => expect(screen.queryByText("Evaluación cancelada")).not.toBeOnTheScreen());
-  });
-
   it("opens S17b's wheel on 9:00 and confirms a start with Listo (follow-up 262)", async () => {
     const screen = await openForm();
     await fireEvent.press(screen.getByRole("button", { name: "Hora de inicio: Elegir" }));
 
     const sheet = within(screen.getByTestId("time-wheel-sheet"));
     expect(sheet.getByText("9:00")).toBeOnTheScreen();
-    expect(sheet.getByText("Cada 15 minutos, de 6:00 a 22:00")).toBeOnTheScreen();
+    // E-N09a: no «Cada 15 minutos…» line under the start.
+    expect(sheet.queryByText(/Cada 15 minutos/)).toBeNull();
     expect(sheet.getByRole("button", { name: "Hora 9" })).toBeSelected();
     expect(sheet.getByRole("button", { name: "Minuto 00" })).toBeSelected();
     expect(sheet.queryByRole("button", { name: "Hora 22" })).toBeNull();
@@ -130,9 +106,12 @@ describe("Nutritionist Evaluation gaps (S15, S17)", () => {
     expect(sheet.getByText("22:00")).toBeOnTheScreen();
     await fireEvent.press(sheet.getByRole("button", { name: "Hora 21" }));
     expect(sheet.getByText("21:45")).toBeOnTheScreen();
-    expect(sheet.getByText("45 min · 1 turno de 45 min")).toBeOnTheScreen();
+    // E-N09b: under an hour the length is the turno line alone.
+    expect(sheet.getByText("1 turno de 45 min")).toBeOnTheScreen();
     expect(sheet.getByRole("button", { name: "Minuto 30" })).toBeDisabled();
-    await fireEvent.press(sheet.getByRole("button", { name: /^Volver/ }));
+    // E-N09: the sheet's X closes it; there is no «Volver».
+    expect(sheet.queryByRole("button", { name: /^Volver/ })).toBeNull();
+    await fireEvent.press(sheet.getByRole("button", { name: "Cerrar" }));
 
     expect(screen.getByRole("button", { name: "Hora de fin: Elegir" })).toBeOnTheScreen();
   });

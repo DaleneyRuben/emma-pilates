@@ -33,14 +33,15 @@ env:
     visible:
       id: "session-join-waitlist"
     timeout: 15000
-- assertVisible: "Te avisamos si se libera un lugar"
 - takeScreenshot: client-waitlist-1-full
 - tapOn:
     id: "session-join-waitlist"
 - runFlow: subflows/dismiss-push-permission.yaml
+# C04g: the hero's tag and the outline «Salir de la lista de espera».
 - extendedWaitUntil:
-    visible: "Ya estás en la lista de espera."
+    visible: "Salir de la lista de espera"
     timeout: 15000
+- assertVisible: "En lista de espera"
 - takeScreenshot: client-waitlist-2-joined
 - tapOn:
     id: "tab-bookings"

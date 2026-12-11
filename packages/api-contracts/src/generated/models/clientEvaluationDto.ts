@@ -31,10 +31,10 @@ export interface ClientEvaluationDto {
   branchId: string;
   branchName: string;
   nutritionistName: string;
-  /** Start minus 3 hours; the Client cannot cancel after it */
+  /** Start minus the Studio Settings cancellation window; the Client cannot cancel after it */
   cancellableUntil: string;
   cancellable: boolean;
-  /** A Paid Evaluation, confirmed or under review, can move to another slot until 3 hours before the original start */
+  /** A Paid Evaluation, confirmed or under review, can move to another slot until the cancellation window before the original start */
   reschedulable: boolean;
   /** The studio released the slot of this confirmed Paid Evaluation; the Client picks another one. Older builds ignore it. */
   slotReleased: boolean;

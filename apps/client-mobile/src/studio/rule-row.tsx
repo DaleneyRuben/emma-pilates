@@ -1,18 +1,22 @@
 import { colors, Glyph, type GlyphName, rosa, spacing, Text } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
-/** A rule or tip as the 332 boards draw it: a 40 pt disc, a title and one line. */
-export type Rule = { icon: GlyphName; title: string; detail: string };
+/** A rule or tip as the 332 boards draw it: a 40 pt disc, a title and, when it adds one, a line. */
+export type Rule = { icon: GlyphName; title: string; detail?: string };
 
 export function RuleRow({ icon, title, detail }: Rule) {
   return (
-    <View accessible accessibilityLabel={`${title}. ${detail}`} style={styles.row}>
+    <View
+      accessible
+      accessibilityLabel={detail === undefined ? title : `${title}. ${detail}`}
+      style={styles.row}
+    >
       <View style={styles.disc}>
         <Glyph color={colors.text} name={icon} size={20} strokeWidth={1.7} />
       </View>
       <View style={styles.text}>
         <Text variant="titulo-fila">{title}</Text>
-        <Text variant="secundario">{detail}</Text>
+        {detail === undefined ? null : <Text variant="secundario">{detail}</Text>}
       </View>
     </View>
   );

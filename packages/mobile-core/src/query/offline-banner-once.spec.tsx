@@ -4,7 +4,7 @@ import { onlineManager } from "@tanstack/react-query";
 import { MobileQueryProvider } from "./provider";
 import { Text } from "../ui/text";
 
-const banner = "Sin conexión. Mostrando la última información guardada.";
+const banner = "Sin conexión. Mostrando lo último guardado.";
 
 // Walkthrough n.º 71: the app nests a signed-in provider inside the app-wide
 // one; offline, the screen showed the banner twice, the top one behind the

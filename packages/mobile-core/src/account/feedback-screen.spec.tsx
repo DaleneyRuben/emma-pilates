@@ -54,14 +54,19 @@ describe("FeedbackScreen (REL-012)", () => {
     expect(sendButton(screen)).toBeEnabled();
     await fireEvent.changeText(screen.getByLabelText("Comentario"), "  Muy mal  ");
     expect(screen.getByText("11 / 2000")).toBeOnTheScreen();
+    // C25, E-F11: no intro and no «Mínimo 10 caracteres.» beside the counter.
+    expect(screen.queryByText(/Cuéntanos qué falló/)).toBeNull();
+    expect(screen.queryByText("Mínimo 10 caracteres.")).toBeNull();
     await fireEvent.press(sendButton(screen));
 
     expect(screen.getByText("Elige el tipo de comentario")).toBeOnTheScreen();
     // C25c: the notice is titulo-fila with an alert icon, the three chips
     // share the width and take the 2 pt dark outline under the «TIPO» eyebrow.
-    expect(screen.getByText("Elige el tipo de comentario")).toHaveStyle(
-      textVariants["titulo-fila"],
-    );
+    // C25c, E-F11b: the error is red (§7b).
+    expect(screen.getByText("Elige el tipo de comentario")).toHaveStyle({
+      ...textVariants["titulo-fila"],
+      color: colors.destructivo,
+    });
     expect(
       screen.getByTestId("feedback-type-error-icon", { includeHiddenElements: true }),
     ).toBeOnTheScreen();
@@ -95,6 +100,13 @@ describe("FeedbackScreen (REL-012)", () => {
     for (const name of ["Problema", "Sugerencia", "Otro"]) {
       expect(screen.getByRole("button", { name })).toHaveStyle({ minHeight: 44 });
     }
+  });
+
+  // Design principles §3.2 (C25a): no placeholder that repeats the label.
+  it("leaves the comment field without a placeholder", async () => {
+    const screen = await renderScreen(jest.fn());
+
+    expect(screen.queryByPlaceholderText("Escribe aquí tu comentario")).toBeNull();
   });
 
   // Walkthrough n.º 6 and 15 (C25d): the button ends the form and scrolls
@@ -149,9 +161,8 @@ describe("FeedbackScreen (REL-012)", () => {
       expect(screen.getByText("¡Gracias por tu comentario!")).toBeOnTheScreen();
     });
     // Follow-up 227: the brand is «Emma Pilates Studio»; the sent state is the v2 block.
-    expect(
-      screen.getByText("Lo recibió el equipo de Emma Pilates Studio y lo vamos a revisar."),
-    ).toBeOnTheScreen();
+    // C25b, E-F12: the title alone, then «Listo».
+    expect(screen.queryByText(/Lo recibió el equipo/)).toBeNull();
     // C25b/E-F12: the thanks in the kit's white resultado card, the check on a
     // 64 pt rosa 100 disc.
     expect(screen.getByTestId("feedback-thanks")).toHaveStyle({
@@ -172,7 +183,7 @@ describe("FeedbackScreen (REL-012)", () => {
         body: JSON.stringify({ type: "suggestion", text: comment, ...metadata }),
       }),
     );
-    await fireEvent.press(screen.getByRole("button", { name: "Volver al perfil" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Listo" }));
     expect(onBack).toHaveBeenCalled();
   });
 
@@ -218,18 +229,19 @@ describe("FeedbackScreen (REL-012)", () => {
         screen.getByText("No pudimos enviar tu comentario. Inténtalo de nuevo."),
       ).toBeOnTheScreen();
     });
-    // C25g, E-F11d: one ink alert and the sentence in cuerpo ink inside the box.
+    // C25g, E-F11d, §7b: one Destructivo alert and the sentence in cuerpo
+    // Destructivo inside a white box with a Destructivo rule.
     const box = screen.getByTestId("feedback-failure");
     expect(box).toHaveStyle({
-      backgroundColor: "#FEF6F2",
-      borderColor: "#CDA697",
+      backgroundColor: "#FFFBFB",
+      borderColor: "#A04640",
       borderWidth: 1.5,
     });
     expect(
       within(box).getAllByTestId(/^glyph-|^inline-error-icon/, { includeHiddenElements: true }),
     ).toHaveLength(1);
     expect(screen.getByText("No pudimos enviar tu comentario. Inténtalo de nuevo.")).toHaveStyle({
-      color: "#93615D",
+      color: "#A04640",
       fontSize: 15,
     });
     await fireEvent.press(sendButton(screen));

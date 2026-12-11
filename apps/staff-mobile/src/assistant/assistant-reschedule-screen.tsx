@@ -1,4 +1,6 @@
 import {
+  getGetAssistantClientOverviewQueryKey,
+  getListAssistantClientBookingsQueryKey,
   listSessionAvailability,
   type AssistantClientBookingDto,
   type SessionAvailabilityDto,
@@ -21,7 +23,7 @@ import {
   Text,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
@@ -29,8 +31,8 @@ import { bodyScroll, CardLabel } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
 import { AssistantApiError, createAssistantApi } from "./assistant-api";
 import { BackBar } from "../ui/back-bar";
+import { reservationsLabel } from "../ui/capacity-text";
 import { startTime } from "../ui/session-time";
-import { ClientBanner } from "./client-banner";
 import { useShowClientBookings } from "./show-client-bookings";
 import type { ClientContext } from "./client-overview-screen";
 
@@ -68,10 +70,12 @@ export function AssistantRescheduleScreen({
   route: { params: ClientContext & { booking: AssistantClientBookingDto } };
 }) {
   const { booking, clientId, clientName, clientPhoto } = route.params;
+  // Redesign E-R12: no «Viendo reservas de» banner, the back label names her.
   const showClientBookings = useShowClientBookings();
   const navigation = useNavigation<RescheduleNavigation>();
   const fetcher = useStaffFetcher();
   const api = useMemo(() => createAssistantApi(fetcher), [fetcher]);
+  const queryClient = useQueryClient();
   const alternatives = useQuery({
     queryFn: () => loadSameDayAlternatives(fetcher, booking),
     queryKey: ["assistant-reschedule-alternatives", booking.bookingId],
@@ -100,8 +104,20 @@ export function AssistantRescheduleScreen({
         },
       });
     } catch (error) {
+      const code = error instanceof AssistantApiError ? error.code : null;
+      // OBS19: cancelled meanwhile; her Bookings reload so it leaves the list.
+      if (code === "booking_not_reschedulable") {
+        setFailure("Esta reserva ya no está activa.");
+        void queryClient.invalidateQueries({
+          queryKey: getListAssistantClientBookingsQueryKey(clientId),
+        });
+        void queryClient.invalidateQueries({
+          queryKey: getGetAssistantClientOverviewQueryKey(clientId),
+        });
+        return;
+      }
       setFailure(
-        error instanceof AssistantApiError && error.code === "booking_access_denied"
+        code === "booking_access_denied"
           ? "Solo puedes reprogramar entre tus sucursales."
           : "No pudimos reprogramar la reserva. Inténtalo de nuevo.",
       );
@@ -120,24 +136,14 @@ export function AssistantRescheduleScreen({
       <BackBar
         back={clientName.trim() === "" ? undefined : `Reservas de ${clientName.split(" ")[0]}`}
         onBack={() => navigation.goBack()}
-        title="Reprogramar clase"
+        title="Cambiar de clase"
       />
       <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
-        <ClientBanner
-          action="Viendo reservas de"
-          clientName={clientName}
-          clientPhoto={clientPhoto}
-        />
         <View style={styles.current}>
           <CardLabel>Reserva actual</CardLabel>
           <Text variant="titulo-fila">{booking.classTypeName}</Text>
           <Text variant="secundario">
             {`${booking.trainerName} · ${formatTimeRange(booking.startsAt, booking.endsAt)}`}
-          </Text>
-        </View>
-        <View style={styles.card}>
-          <Text variant="titulo-fila">
-            Puedes cambiarla por otra clase disponible el mismo día.
           </Text>
         </View>
         {alternatives.isPending ? (
@@ -186,7 +192,7 @@ export function AssistantRescheduleScreen({
 
 /**
  * One same-day class to move to (E-R12): the class row with its type bar and
- * Lora time, the free seats as a pill; once chosen it is filled 600 with
+ * Lora time, «N/M reservas» as a pill; once chosen it is filled 600 with
  * white words and a white pill (audit SB-04).
  */
 function RescheduleOption({
@@ -208,10 +214,9 @@ function RescheduleOption({
       <ClassRow
         detail={session.trainerName}
         end={
+          // Owner answer 13: «5/8 reservas», as everywhere in the staff app.
           <ExceptionPill tone={selected ? "white" : "outline"}>
-            {session.availableSeats === 1
-              ? "1 lugar libre"
-              : `${session.availableSeats} lugares libres`}
+            {reservationsLabel(session)}
           </ExceptionPill>
         }
         selected={selected}

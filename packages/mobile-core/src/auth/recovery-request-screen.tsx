@@ -4,9 +4,8 @@ import { Text } from "../ui/text";
 import { FormField } from "../ui/form-field";
 import { InlineError } from "../ui/inline-error";
 import { PrimaryButton } from "../ui/primary-button";
-import { TextButton } from "../ui/text-button";
 import { AuthenticationScreen, authStyles } from "./auth-layout";
-import { emailHint, FormAlert, WaitNotice } from "./auth-parts";
+import { FormAlert, WaitNotice } from "./auth-parts";
 import { serverWaitSeconds, type AuthenticationApi } from "./authentication-api";
 import { useCountdown } from "./countdown";
 import { limitKeepsAnyLink } from "./request-limit-copy";
@@ -58,18 +57,10 @@ export function RecoveryRequestScreen({
 
   const topBar = { backLabel: "Iniciar sesión", onBack, title: "Recuperar contraseña" };
 
+  // C20b, E-A05: the header's «Iniciar sesión» is the only way back.
   if (sentTo !== null) {
-    const back = (
-      <TextButton
-        label="Volver a iniciar sesión"
-        onPress={onBack}
-        style={teamAccess ? undefined : authStyles.link}
-        testID="recovery-back"
-      />
-    );
     return (
       <AuthenticationScreen
-        actions={back}
         badge={{ icon: "check", tone: "success" }}
         brand={false}
         staff={teamAccess}
@@ -77,10 +68,10 @@ export function RecoveryRequestScreen({
         topBar={topBar}
       >
         <Text variant="cuerpo" style={teamAccess ? authStyles.centered : undefined}>
-          {`Si hay una cuenta con ${sentTo}, te enviamos un enlace para restablecer tu contraseña.`}
+          {`Si hay una cuenta con ${sentTo}, te enviamos un enlace.`}
         </Text>
         <Text style={teamAccess ? authStyles.centered : undefined} variant="secundario">
-          El enlace vence en 30 minutos. Si no llega, revisa tu carpeta de spam.
+          Vence en 30 minutos. Si no llega, revisa spam.
         </Text>
       </AuthenticationScreen>
     );
@@ -89,7 +80,6 @@ export function RecoveryRequestScreen({
   return (
     // FIX-090: the bar names the screen; no wordmark repeats a title under it.
     <AuthenticationScreen brand={false} teamAccess={teamAccess} topBar={topBar}>
-      <Text variant="cuerpo">Te enviaremos un enlace para restablecer tu contraseña.</Text>
       {limited ? (
         <WaitNotice
           message={limitKeepsAnyLink}
@@ -105,7 +95,6 @@ export function RecoveryRequestScreen({
         keyboardType="email-address"
         label="Correo electrónico"
         onChangeText={setEmail}
-        hint={emailHint(teamAccess)}
         testID="recovery-email"
         value={email}
       />
@@ -123,9 +112,6 @@ export function RecoveryRequestScreen({
         onPress={submit}
         testID="recovery-submit"
       />
-      {limited ? (
-        <TextButton label="Volver a iniciar sesión" onPress={onBack} style={authStyles.link} />
-      ) : null}
     </AuthenticationScreen>
   );
 }

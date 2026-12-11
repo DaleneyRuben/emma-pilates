@@ -14,7 +14,7 @@ type QueryData = { data: PayoutQrResultDto; status: number; headers: Headers };
 /** E-M11: the picked image on its way up, and how far it got. */
 export type PayoutQrUploading = { localUri: string; progress: number } | { preparing: true };
 
-const saveFailed = "No pudimos guardar tu QR. Inténtalo de nuevo.";
+const saveFailed = "No pudimos guardar tu QR.";
 
 /**
  * Owner, 2026-11-28 (E-M10, E-M11): the gallery opens straight away; the

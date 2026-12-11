@@ -48,6 +48,7 @@ describe('Session start checks', () => {
         classTypeName: 'Mat Pilates',
         startsAt: session.startsAt,
         minimumBookings: 2,
+        bookedCount: 1,
         occurredAt: checkedAt,
       }),
     ).toEqual({
@@ -57,7 +58,7 @@ describe('Session start checks', () => {
       businessEventKey: 'session-cancelled:session-1',
       title: 'Clase cancelada',
       message:
-        'Tu clase de Mat Pilates del martes 22 de septiembre, 18:00 se canceló: no llegó al mínimo de 2 reservas.',
+        'Se canceló Mat Pilates del mar 22 sep, 18:00: no llegó al mínimo de reservas.',
       destination: { type: 'trainer_schedule', id: null },
       occurredAt: checkedAt,
     });
@@ -72,15 +73,16 @@ describe('Session start checks', () => {
         // Wednesday 07:00 in Bolivia, checked on Tuesday evening.
         startsAt: at('2026-09-23T11:00:00.000Z'),
         minimumBookings: 3,
+        bookedCount: 2,
         occurredAt: at('2026-09-23T03:30:00.000Z'),
       }).message,
     ).toBe(
-      'Tu clase de Reformer del miércoles 23 de septiembre, 07:00 se canceló: no llegó al mínimo de 3 reservas.',
+      'Se canceló Reformer del mié 23 sep, 07:00: no llegó al mínimo de reservas.',
     );
   });
 
-  // Staff usability, side note: a Minimum of 1 reads in the singular.
-  it('names a minimum of one booking in the singular', () => {
+  // BG-3 (board E-F06): a class nobody booked says so.
+  it('says nobody booked it when it had no reservations', () => {
     expect(
       minimumNotMetTrainerNotice({
         accountId: 'trainer-account',
@@ -88,11 +90,10 @@ describe('Session start checks', () => {
         classTypeName: 'Reformer',
         startsAt: at('2026-09-23T11:00:00.000Z'),
         minimumBookings: 1,
+        bookedCount: 0,
         occurredAt: at('2026-09-23T03:30:00.000Z'),
       }).message,
-    ).toBe(
-      'Tu clase de Reformer del miércoles 23 de septiembre, 07:00 se canceló: no llegó al mínimo de 1 reserva.',
-    );
+    ).toBe('Se canceló Reformer del mié 23 sep, 07:00: no tuvo reservas.');
   });
 
   it('gives the booked Client her class back and names the other Sessions with places that day', () => {

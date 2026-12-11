@@ -51,9 +51,11 @@ describe("Trainer fault report", () => {
       expect(screen.getByRole("button", { name: "Reformer 3" })).toBeOnTheScreen(),
     );
     expect(screen.getByRole("button", { name: "Reformer 5, fuera de servicio" })).toBeOnTheScreen();
-    // FormB (FIX-089): the example goes under the field, never in it.
-    expect(screen.getByText("Ej.: el resorte rojo se soltó")).toBeOnTheScreen();
-    expect(screen.queryByPlaceholderText("Ej.: el resorte rojo se soltó")).toBeNull();
+    // Redesign E-I10 (S7): no «Ej.:» hint, no «Para enviarlo» line, and no
+    // sentence under «No se puede usar».
+    expect(screen.queryByText(/^Ej\.:/)).toBeNull();
+    expect(screen.queryByText(/^Para enviarlo/)).toBeNull();
+    expect(screen.queryByText("Nadie debería usarlo hasta que lo arreglen.")).toBeNull();
     expect(screen.queryByRole("button", { name: "Uno más" })).toBeNull();
     expect(screen.getByRole("button", { name: "Enviar reporte" })).toBeDisabled();
     // Audit E33 (E-I10, rule 27): the action ends the form inside its scroll.
@@ -81,14 +83,16 @@ describe("Trainer fault report", () => {
     ).toHaveStyle({ backgroundColor: "#F9E7DF", height: 56 });
     expect(
       screen.getByText(
-        "Administración ya puede ver la falla del Reformer 3 y lo marcará cuando esté resuelto.",
+        // Board E-I13: one sentence and one solid «Listo».
+        "Administración ya puede ver la falla del Reformer 3.",
       ),
     ).toBeOnTheScreen();
     expect(postedBody(fetcher)).toEqual([
       { equipmentId: "reformer-3", description: "El resorte rojo se soltó.", outOfService: true },
     ]);
 
-    await fireEvent.press(screen.getByRole("button", { name: "Volver a la lista" }));
+    expect(screen.queryByRole("button", { name: "Volver a la lista" })).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Listo" }));
     await waitFor(() =>
       expect(
         screen.getByRole("button", { name: "Reportar una falla de equipo" }),
@@ -121,6 +125,9 @@ describe("Trainer fault report", () => {
       borderRadius: 20,
     });
     expect(screen.queryByRole("button", { name: "Reformer" })).toBeNull();
+    // Redesign E-I12: the note sends her to coordinación; the header is the way out.
+    expect(screen.getByText("Avísale a coordinación para que los cargue.")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Volver" })).toBeNull();
     // Redesign E-I10b (E32): a white card with the side drawing.
     expect(
       screen.getByTestId("state-screen-illustration", { includeHiddenElements: true }),

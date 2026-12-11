@@ -7,7 +7,7 @@ import { assistantRoutes, openClientSearch } from "./assistant-fixtures";
 
 jest.setTimeout(20_000);
 
-const shortcutLabel = "Nueva clienta, crea su ficha si aún no está";
+const shortcutLabel = "Nueva clienta";
 const buttonLabel = "Crear clienta nueva";
 
 describe("Buscar clienta layout (redesign option A)", () => {
@@ -54,9 +54,11 @@ describe("Buscar clienta layout (redesign option A)", () => {
 
     expect(screen.getByRole("button", { name: shortcutLabel })).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: buttonLabel })).toBeNull();
+    // E-C01: the row has no hint under its title.
+    expect(screen.queryByText("Crea su ficha si aún no está")).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: shortcutLabel }));
-    await waitFor(() => expect(screen.getByLabelText("Nueva clienta")).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByTestId("new-client-submit")).toBeOnTheScreen());
   });
 
   it("puts the outlined button below the results and opens Nueva clienta from it", async () => {

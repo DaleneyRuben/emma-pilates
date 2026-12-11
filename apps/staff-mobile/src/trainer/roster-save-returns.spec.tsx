@@ -1,8 +1,9 @@
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
-import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { clearMobileQueryCache, deviceStorage } from "@pilates/mobile-core";
 
 import App from "../../App";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
+import { preClassMarksKey } from "./pre-class-marks";
 
 jest.setTimeout(20_000);
 
@@ -46,8 +47,8 @@ async function openRoster(saveStatus: number) {
     await screen.findByRole(/^(button|link)$/, { name: /^(Próxima[^:]*: )?Mat Pilates,/ }),
   );
   await screen.findByTestId("roster-block");
-  await fireEvent.press(screen.getByRole("button", { name: "Lucía Fernández: Vino" }));
-  await fireEvent.press(screen.getByRole("button", { name: "Elena Prueba: No vino" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Lucía Fernández: Asistió" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Elena Prueba: Faltó" }));
   await fireEvent.press(screen.getByRole("button", { name: "Guardar asistencia" }));
   return screen;
 }
@@ -59,6 +60,8 @@ describe("saving the Trainer's attendance", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
+    // Unsaved marks live on the device (decision 1.2b): each case starts clean.
+    await deviceStorage.setItem(preClassMarksKey, "{}");
   });
 
   it("goes back to the Agenda and says it was saved there", async () => {
@@ -66,26 +69,20 @@ describe("saving the Trainer's attendance", () => {
 
     await waitFor(() => expect(screen.queryByTestId("roster-block")).toBeNull());
     expect(screen.getByText("Asistencia guardada")).toBeOnTheScreen();
-    expect(screen.getByText(/^Hoy · 1 clase$/)).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Hoy" })).toBeOnTheScreen();
   });
 
   it("stays on the roster with the error and keeps the marks when saving fails", async () => {
     const screen = await openRoster(503);
 
-    // E-I06b: the ruled kit aviso, its words in cuerpo ink.
-    expect(await screen.findByText("No pudimos guardar la asistencia.")).toHaveStyle({
-      color: "#93615D",
-      fontSize: 15,
-    });
+    // E-I06b (tester Android A2): the ruled kit aviso, its words in Destructivo
+    // and announced as an alert, as the other round 2 errors.
+    const error = await screen.findByText("No pudimos guardar la asistencia.");
+    expect(error).toHaveStyle({ color: "#A04640", fontSize: 15 });
+    expect(error).toHaveProp("accessibilityRole", "alert");
     expect(screen.getByTestId("roster-block")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Lucía Fernández: Vino" })).toHaveProp(
-      "accessibilityState",
-      { selected: true },
-    );
-    expect(screen.getByRole("button", { name: "Elena Prueba: No vino" })).toHaveProp(
-      "accessibilityState",
-      { selected: true },
-    );
+    expect(screen.getByRole("button", { name: "Lucía Fernández: Asistió" })).toBeSelected();
+    expect(screen.getByRole("button", { name: "Elena Prueba: Faltó" })).toBeSelected();
     expect(screen.queryByText("Asistencia guardada")).toBeNull();
   });
 });

@@ -15,6 +15,7 @@ import {
   ApiOperation,
   ApiParam,
   ApiProperty,
+  ApiPropertyOptional,
 } from '@nestjs/swagger';
 import { authenticatedPrincipalResolver } from '../../../system-identity/authentication/authentication.controller';
 import {
@@ -29,6 +30,18 @@ export const saleMistakes = Symbol('saleMistakes');
 export class SaleMistakeDto {
   @ApiProperty() reason!: string;
   @ApiProperty({ format: 'date-time' }) reportedAt!: Date;
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description: 'The Staff Member who recorded the sale (BG-12)',
+  })
+  soldByName?: string | null;
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description: 'The Staff Member who reported the mistake (BG-12)',
+  })
+  reportedByName?: string | null;
 }
 
 export class SaleMistakeStateDto {

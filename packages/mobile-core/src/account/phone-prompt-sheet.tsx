@@ -1,14 +1,13 @@
-import { Modal, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
-import { KeyboardSheetFrame, KeyboardSheetScroll } from "../ui/keyboard-sheet";
+import { FormSheet } from "../ui/form-sheet";
+import { InlineError } from "../ui/inline-error";
 import { PhoneField, type PhoneValue } from "../ui/phone-field";
 import { PrimaryButton } from "../ui/primary-button";
-import { InlineError } from "../ui/inline-error";
-import { SheetGrabber, SheetLeadDisc } from "../ui/sheet-pieces";
-import { SheetTitle } from "../ui/sheet-title";
+import { SheetHeading } from "../ui/sheet-header";
+import { SheetLeadDisc } from "../ui/sheet-pieces";
 import { Text } from "../ui/text";
-import { TextButton } from "../ui/text-button";
-import { colors, radii, spacing } from "../ui/tokens";
+import { spacing } from "../ui/tokens";
 
 const reason = "El estudio te escribe por WhatsApp si cambia una clase o hay un aviso de tu plan.";
 
@@ -16,6 +15,8 @@ const reason = "El estudio te escribe por WhatsApp si cambia una clase o hay un 
  * Design follow-up 254 § 1 (walkthrough 2 n.º 34): the sheet that asks a
  * Client without a valid mobile for one, over Inicio. «Agrega tu celular»
  * when none is stored, «Revisa tu celular» when the stored one is not valid.
+ * Closing it (the X, the scrim, a swipe or back) is `onLater`, the snooze
+ * «Ahora no» used to carry (design principles §2; C02h, C02h2, C02h3).
  */
 export function PhonePromptSheet({
   busy,
@@ -39,53 +40,33 @@ export function PhonePromptSheet({
   visible: boolean;
 }) {
   return (
-    <Modal animationType="slide" onRequestClose={onLater} transparent visible={visible}>
-      <KeyboardSheetFrame>
-        <View style={styles.sheet} testID="phone-prompt-sheet">
-          <SheetGrabber />
-          <KeyboardSheetScroll contentContainerStyle={styles.content}>
-            <SheetLeadDisc icon="phone" testID="phone-prompt-disc" />
-            <SheetTitle>{missing ? "Agrega tu celular" : "Revisa tu celular"}</SheetTitle>
-            <Text variant="cuerpo">
-              {missing ? reason : `El número que tenemos no es un celular válido. ${reason}`}
-            </Text>
-            <PhoneField
-              error={error ?? undefined}
-              onChange={onChange}
-              testID="phone-prompt-field"
-              value={value}
-            />
-            {failed ? (
-              <InlineError field>No pudimos guardar tu celular. Inténtalo de nuevo.</InlineError>
-            ) : null}
-            <PrimaryButton
-              busy={busy}
-              label="Guardar"
-              onPress={onSave}
-              testID="phone-prompt-save"
-            />
-            <TextButton label="Ahora no" onPress={onLater} testID="phone-prompt-later" />
-          </KeyboardSheetScroll>
-        </View>
-      </KeyboardSheetFrame>
-    </Modal>
+    <FormSheet
+      closeTestID="phone-prompt-later"
+      locked={busy}
+      onClose={onLater}
+      testID="phone-prompt-sheet"
+      visible={visible}
+    >
+      <SheetLeadDisc icon="phone" testID="phone-prompt-disc" />
+      <SheetHeading>{missing ? "Agrega tu celular" : "Revisa tu celular"}</SheetHeading>
+      {/* C02h2: «Revisa tu celular» says it in the field's error, no paragraph. */}
+      {missing ? <Text variant="cuerpo">{reason}</Text> : null}
+      <PhoneField
+        error={error ?? undefined}
+        onChange={onChange}
+        testID="phone-prompt-field"
+        value={value}
+      />
+      {failed ? (
+        <InlineError field>No pudimos guardar tu celular. Inténtalo de nuevo.</InlineError>
+      ) : null}
+      <View style={styles.actions}>
+        <PrimaryButton busy={busy} label="Guardar" onPress={onSave} testID="phone-prompt-save" />
+      </View>
+    </FormSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { gap: spacing.md },
-  sheet: {
-    alignSelf: "center",
-    // White, never 100: small text sits on it (follow-up 285, audit d1).
-    backgroundColor: colors.card,
-    borderTopLeftRadius: radii.band,
-    borderTopRightRadius: radii.band,
-    flexShrink: 1,
-    gap: spacing.md,
-    maxWidth: 560,
-    paddingBottom: spacing.xxl + spacing.xxs,
-    paddingHorizontal: spacing.xlSm,
-    paddingTop: spacing.smLg,
-    width: "100%",
-  },
+  actions: { marginTop: spacing.smd },
 });

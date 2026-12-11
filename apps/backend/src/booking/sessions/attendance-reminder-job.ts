@@ -11,6 +11,7 @@ type DueReminder = {
   sessionId: string;
   accountId: string;
   classTypeName: string;
+  branchName: string;
   startsAt: Date;
 };
 
@@ -48,9 +49,11 @@ export const createAttendanceReminderJob = (
       `SELECT session.id AS "sessionId",
               account.id AS "accountId",
               class_type.name AS "classTypeName",
+              branch.name AS "branchName",
               session.starts_at AS "startsAt"
        FROM booking.sessions AS session
        JOIN booking.class_types AS class_type ON class_type.id = session.class_type_id
+       JOIN booking.branches AS branch ON branch.id = session.branch_id
        JOIN system.accounts AS account
          ON account.staff_member_id = session.trainer_staff_member_id
        WHERE session.ends_at <= $1

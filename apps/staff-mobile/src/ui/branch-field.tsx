@@ -45,38 +45,38 @@ export function BranchField({
   const choices = [...(allLabel === undefined ? [] : [{ id: "all", label: allLabel }])].concat(
     options.map((branch) => ({ id: branch.id, label: branch.name })),
   );
+  // E-D12c, E-D37a: open, the chips take the line's place; a choice closes them.
+  if (open) {
+    return (
+      <FilterChips
+        onSelect={(id) => {
+          onSelect(id);
+          setOpen(false);
+        }}
+        options={choices}
+        selected={selectedId}
+        testID="branch-field-options"
+      />
+    );
+  }
   return (
-    <View style={styles.field}>
-      <Pressable
-        accessibilityLabel={`Sucursal: ${selectedName}`}
-        accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
-        onPress={() => setOpen((current) => !current)}
-        style={[styles.line, styles.choosable]}
-        testID="branch-field"
-      >
-        {line}
-        <Chevron size={14} strokeWidth={1.5} tone="muted" />
-      </Pressable>
-      {open ? (
-        <FilterChips
-          onSelect={(id) => {
-            onSelect(id);
-            setOpen(false);
-          }}
-          options={choices}
-          selected={selectedId}
-          testID="branch-field-options"
-        />
-      ) : null}
-    </View>
+    <Pressable
+      accessibilityLabel={`Sucursal: ${selectedName}`}
+      accessibilityRole="button"
+      accessibilityState={{ expanded: false }}
+      onPress={() => setOpen(true)}
+      style={[styles.line, styles.choosable]}
+      testID="branch-field"
+    >
+      {line}
+      <Chevron size={14} strokeWidth={1.5} tone="muted" />
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   // E-D12, E-H11: a Branch to choose spans its card, the chevron at the end.
   choosable: { alignSelf: "stretch" },
-  field: { gap: spacing.sm },
   label: { flexShrink: 1 },
   labelFill: { flex: 1 },
   line: { alignItems: "center", alignSelf: "flex-start", flexDirection: "row", gap: spacing.sm },

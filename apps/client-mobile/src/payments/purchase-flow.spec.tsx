@@ -55,9 +55,9 @@ describe("Client purchase flow", () => {
     );
     expect(screen.getAllByText("Bs 560").length).toBeGreaterThan(0);
     expect(screen.queryByText(/crédito/)).toBeNull();
-    expect(
-      screen.getByText("Escanéalo con tu app bancaria y transfiere el monto exacto."),
-    ).toBeOnTheScreen();
+    // Round 2 (C10): no «Escanéalo…» line beside the QR.
+    expect(screen.queryByText(/Escanéalo/)).toBeNull();
+    expect(screen.queryByText("El estudio revisa tu pago y te avisa por la app")).toBeNull();
     await waitFor(() => {
       expect(screen.getByLabelText("Código QR del estudio")).toBeOnTheScreen();
     });
@@ -171,19 +171,15 @@ describe("Client purchase flow", () => {
     expect(calls.at(-1)).toBe("submit");
     // Review of FIX-043: the Plans screen under the payment must not open a
     // second Estado del pago when the payment turns pending.
-    expect(screen.getAllByText(/Nuestro equipo está revisando tu comprobante/)).toHaveLength(1);
-    // Walkthrough n.º 15: the owner's copy, centred, with the facts and a real button.
-    expect(
-      screen.getByText(
-        "Nuestro equipo está revisando tu comprobante. Suele tomar unos minutos en horario de atención. Te avisaremos apenas esté listo.",
-      ),
-    ).toBeOnTheScreen();
+    // Round 2 (C11): one short line, with the facts and «Listo».
+    expect(screen.getAllByText("Suele tomar unos minutos en horario de atención.")).toHaveLength(1);
+    expect(screen.queryByText(/Nuestro equipo está revisando/)).toBeNull();
     expect(screen.getByTestId("payment-status-facts")).toBeOnTheScreen();
     expect(screen.getByText("Monto")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Volver al inicio" })).toHaveStyle({
+    expect(screen.getByRole("button", { name: "Listo" })).toHaveStyle({
       backgroundColor: "#93615D",
     });
-    await fireEvent.press(screen.getByRole("button", { name: "Volver al inicio" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Listo" }));
     // Walkthrough n.º 22: Inicio says the payment is in review, never «Comprar un plan».
     await waitFor(() => {
       expect(screen.getByRole("link", { name: "Ver estado del pago" })).toBeOnTheScreen();
@@ -224,9 +220,7 @@ describe("Client purchase flow", () => {
     await fireEvent.press(screen.getByTestId("plan-continue-to-payment"));
 
     expect(
-      await screen.findByText(
-        "Tienes una clase reservada con tu acceso actual. Elige un inicio después de esa clase.",
-      ),
+      await screen.findByText("Elige un inicio después de tu clase reservada."),
     ).toBeOnTheScreen();
   });
 
@@ -281,9 +275,10 @@ describe("Client purchase flow", () => {
     await waitFor(() => {
       expect(screen.getByText("No pudimos confirmar tu pago")).toBeOnTheScreen();
     });
-    expect(
-      screen.getByText("El monto no coincide con el plan. Sube uno nuevo para activar tu plan."),
-    ).toBeOnTheScreen();
+    // Round 2 (C11c): the reason alone, no «Sube uno nuevo…».
+    expect(screen.getByText("El monto no coincide con el plan.")).toBeOnTheScreen();
+    expect(screen.queryByText(/Sube uno nuevo/)).toBeNull();
+    expect(screen.getByRole("button", { name: "Ir al inicio" })).toBeOnTheScreen();
     expect(screen.getByText("Monto esperado")).toBeOnTheScreen();
     expect(screen.queryByText(/crédito/)).toBeNull();
     expect(screen.getByRole("button", { name: "Subir otro comprobante" })).toBeOnTheScreen();

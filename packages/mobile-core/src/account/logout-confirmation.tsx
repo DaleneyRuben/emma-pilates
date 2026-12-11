@@ -2,8 +2,8 @@ import { useState } from "react";
 
 import { ConfirmationSheet } from "../ui/confirmation-sheet";
 
-/** «¿Cerrar sesión?» under Perfil in both apps (18, S23), as the confirmation sheet (UX-002),
- * its button filled with Destructivo (C18l, E-F04, E-F28; follow-up 292). */
+/** «¿Cerrar sesión?» under Perfil in both apps, as the confirmation sheet: the question
+ * and the outlined Destructivo action, no note (C18l, E-F04, E-F28; follow-up 292). */
 export function LogoutConfirmationSheet({
   logout,
   onDismiss,
@@ -27,8 +27,6 @@ export function LogoutConfirmationSheet({
       busy={busy}
       confirmLabel="Cerrar sesión"
       confirmTestID="logout-confirm"
-      dismissLabel="Cancelar"
-      note="Vuelves al inicio de sesión y tendrás que entrar de nuevo con tu correo y contraseña."
       onConfirm={() => void confirm()}
       onDismiss={onDismiss}
       testID="logout-sheet"

@@ -60,10 +60,10 @@ export function ReceiptRow({
         <View style={styles.icon}>
           <Glyph color={colors.text} name="upload" size={18} strokeWidth={1.7} />
         </View>
-        <View style={styles.body}>
-          <Text variant="titulo-fila">Elegir comprobante</Text>
-          <Text variant="secundario">JPG o PNG · hasta 5 MB</Text>
-        </View>
+        {/* Round 2 (C10): the title alone, no «JPG o PNG · hasta 5 MB». */}
+        <Text style={styles.body} variant="titulo-fila">
+          Elegir comprobante
+        </Text>
         <Chevron size={16} strokeWidth={1.7} tone="muted" />
       </Pressable>
     );

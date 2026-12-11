@@ -19,23 +19,24 @@ const background = (node: { props: { style?: StyleProp<ViewStyle> } }) =>
 // Redesign C01b, C01c, C20b (kit `enlace`): the links under the actions stand
 // plain on the ground, with no white capsule behind them.
 describe("the access pages' links", () => {
-  it("draws «¿Ya tienes una cuenta? Inicia sesión» as a plain 44 pt row", async () => {
+  it("draws «Inicia sesión» alone as a plain 44 pt row (C01b)", async () => {
     const screen = await render(<AuthenticationFlow allowClientRegistration api={api} />);
     await fireEvent.press(screen.getByRole("button", { name: "Regístrate" }));
 
-    const row = screen.getByTestId("footer-prompt-line");
+    const row = screen.getByTestId("registration-login-link");
+    expect(screen.queryByText("¿Ya tienes una cuenta?")).toBeNull();
     expect(background(row)).toBeUndefined();
     expect(StyleSheet.flatten(row.props.style)).toMatchObject({ minHeight: 44 });
   });
 
-  it("draws «Volver a iniciar sesión» plain after C20b's send", async () => {
+  it("draws no body link after C20b's send, only the header's way back", async () => {
     const screen = await render(<AuthenticationFlow allowClientRegistration api={api} />);
     await fireEvent.press(screen.getByRole("button", { name: "¿Olvidaste tu contraseña?" }));
     await fireEvent.changeText(screen.getByTestId("recovery-email"), "lucia@example.com");
     await fireEvent.press(screen.getByTestId("recovery-submit"));
 
-    const back = await screen.findByTestId("recovery-back");
-    expect(background(back)).toBeUndefined();
-    expect(StyleSheet.flatten(back.props.style)).toMatchObject({ alignSelf: "center" });
+    expect(await screen.findByText("Revisa tu correo")).toBeOnTheScreen();
+    expect(screen.queryByTestId("recovery-back")).toBeNull();
+    expect(screen.getByRole("button", { name: "Volver a Iniciar sesión" })).toBeOnTheScreen();
   });
 });

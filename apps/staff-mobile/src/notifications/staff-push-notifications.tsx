@@ -50,6 +50,7 @@ export function StaffPushNotifications({
         role,
         payload.destinationType,
         payload.destinationId,
+        payload.type,
       );
       if (route !== null) ref.navigate(...route);
     },
@@ -62,7 +63,7 @@ export function StaffPushNotifications({
       fetcher={fetcher}
       installationId={installationIdentifier}
       onOpen={opener.deliver}
-      permissionReason="Te avisamos apenas cambie una clase, llegue una reserva o haya un pago por revisar."
+      permissionReason="Te avisamos cuando cambie una clase o haya algo por revisar."
       permissionTitle="Entérate al momento"
       platform={platform}
       registrationEnabled={registrationEnabled}

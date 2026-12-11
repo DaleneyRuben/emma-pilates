@@ -74,9 +74,7 @@ describe("AW22 Editar perfil", () => {
       within(panel).getByRole("button", { name: "Guardar cambios" }),
     );
     expect(
-      await within(panel).findByText(
-        "Escribe su celular. Lo necesitamos para escribirle por WhatsApp.",
-      ),
+      await within(panel).findByText("Escribe su celular."),
     ).toBeInTheDocument();
     expect(saved).toEqual([]);
 

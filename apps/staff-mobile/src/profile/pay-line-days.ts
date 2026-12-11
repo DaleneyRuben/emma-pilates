@@ -40,6 +40,13 @@ const weekdays: Record<string, string> = {
 const classDetail =
   /^(dom|lun|mar|mié|jue|vie|sáb) (\d{1,2} [a-z]{3}) · (\d{2}:\d{2}) · ([^·]+) · ([^·]+?)(?: · (.+))?$/;
 
+/** E-M12a: a nobody-attended class's «50 % de Bs 65» reads «nadie asistió · 50 %». */
+function extraOf(kind: string, said: string | null): string | null {
+  if (kind !== "nobody_attended") return said;
+  const share = said?.split(" de ")[0] ?? null;
+  return share === null ? "nadie asistió" : `nadie asistió · ${share}`;
+}
+
 /**
  * E2 C: a group's lines by day, in the statement's order, with each day's
  * count and sum. A line whose text names no class (a commission, or a
@@ -56,7 +63,10 @@ export function linesByDay(lines: PayStatementLineDto[]): {
   for (const line of lines) {
     const match = classDetail.exec(line.detail);
     if (match === null) {
-      const [title = line.detail, ...rest] = line.detail.split(" · ");
+      const [said = line.detail, ...rest] = line.detail.split(" · ");
+      // E-M07a: an old month's «Mínimo no alcanzado» reads «Pocas reservas».
+      const title =
+        line.kind === "minimum_not_met" && said === "Mínimo no alcanzado" ? "Pocas reservas" : said;
       const note = rest.length === 0 ? null : rest.join(" · ");
       // Only class lines join: two commissions read alike for two Clients
       // with the same name and Plan.
@@ -83,7 +93,8 @@ export function linesByDay(lines: PayStatementLineDto[]): {
       }
       continue;
     }
-    const [, weekday = "", date = "", time = "", branch = "", classType = "", extra] = match;
+    const [, weekday = "", date = "", time = "", branch = "", classType = "", said] = match;
+    const extra = extraOf(line.kind, said ?? null);
     const title = `${weekdays[weekday] ?? weekday} ${date}`;
     let day = days.find((candidate) => candidate.title === title);
     if (day === undefined) {
@@ -94,7 +105,7 @@ export function linesByDay(lines: PayStatementLineDto[]): {
       time,
       classType: classType.trim(),
       branch: branch.trim(),
-      extra: extra ?? null,
+      extra,
       amountCentavos: line.amountCentavos,
     });
     day.centavos += line.amountCentavos;

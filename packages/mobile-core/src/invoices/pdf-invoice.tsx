@@ -31,20 +31,40 @@ const pagesLabel = (count: number) => (count === 1 ? "1 página" : `${count} pá
 export function PdfInvoice({
   cacheKey,
   compact = false,
+  failedNote,
   fetcher,
   fileName,
   footer,
+  onOpen,
+  onOpenChange,
+  open: openGiven,
   pageUrl,
+  title = "Factura",
 }: {
   cacheKey: readonly unknown[];
   compact?: boolean;
+  /** E-D29a: when the pages cannot be drawn, the tile opens a viewer saying this. */
+  failedNote?: string;
   fetcher: typeof globalThis.fetch;
   /** Shown with a document glyph when the first page cannot be drawn. */
   fileName: string;
   footer?: ReactNode;
+  /** Called when the viewer opens (the client clears a stale download notice). */
+  onOpen?: () => void;
+  /** With `open`, the caller holds the viewer's state (E-D27's «Ver · N páginas»). */
+  onOpenChange?: (open: boolean) => void;
+  open?: boolean;
   pageUrl: (page: number) => string;
+  /** The viewer's header before the page count (E-D29: the file's name). */
+  title?: string;
 }) {
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = openGiven ?? ownOpen;
+  const setOpen = (next: boolean) => {
+    if (openGiven === undefined) setOwnOpen(next);
+    if (next) onOpen?.();
+    onOpenChange?.(next);
+  };
   const first = useQuery({
     queryKey: [...cacheKey, "pdf-page", 1],
     queryFn: () => loadPdfPage(fetcher, pageUrl(1)),
@@ -53,18 +73,44 @@ export function PdfInvoice({
   const count = first.data?.pageCount ?? 1;
 
   if (first.isError) {
-    return (
-      <View
-        accessibilityLabel="Factura en PDF"
-        style={[styles.placeholder, compact && styles.compactPage]}
-      >
+    const tile = (
+      <>
         <Glyph name="document" size={compact ? 22 : 40} strokeWidth={compact ? 1.2 : 1.7} />
         {compact ? null : (
           <Text numberOfLines={2} style={styles.fileName} variant="secundario">
             {fileName}
           </Text>
         )}
-      </View>
+      </>
+    );
+    if (failedNote === undefined) {
+      return (
+        <View
+          accessibilityLabel="Factura en PDF"
+          style={[styles.placeholder, compact && styles.compactPage]}
+        >
+          {tile}
+        </View>
+      );
+    }
+    return (
+      <>
+        <Pressable
+          accessibilityLabel="Ver la factura"
+          accessibilityRole="button"
+          onPress={() => setOpen(true)}
+          style={[styles.placeholder, compact && styles.compactPage]}
+        >
+          {tile}
+        </Pressable>
+        <ViewerFrame footer={footer} onClose={() => setOpen(false)} title={title} visible={open}>
+          <View style={styles.pageless}>
+            <Text style={styles.fileName} tone="onDark" variant="cuerpo">
+              {failedNote}
+            </Text>
+          </View>
+        </ViewerFrame>
+      </>
     );
   }
 
@@ -109,6 +155,7 @@ export function PdfInvoice({
         key={open ? "open" : "closed"}
         onClose={() => setOpen(false)}
         pageUrl={pageUrl}
+        title={title}
         visible={open}
       />
     </>
@@ -122,6 +169,7 @@ function PdfInvoiceViewer({
   footer,
   onClose,
   pageUrl,
+  title,
   visible,
 }: {
   cacheKey: readonly unknown[];
@@ -130,6 +178,7 @@ function PdfInvoiceViewer({
   footer?: ReactNode;
   onClose: () => void;
   pageUrl: (page: number) => string;
+  title: string;
   visible: boolean;
 }) {
   const count = first.pageCount;
@@ -152,6 +201,66 @@ function PdfInvoiceViewer({
   };
 
   return (
+    <ViewerFrame
+      footer={footer}
+      onClose={onClose}
+      title={`${title} · ${current} de ${count}`}
+      visible={visible}
+    >
+      <ScrollView
+        contentContainerStyle={styles.pages}
+        maximumZoomScale={4}
+        minimumZoomScale={1}
+        onScroll={onScroll}
+        scrollEventThrottle={64}
+      >
+        {pages.map((page, index) => (
+          <View
+            key={index}
+            onLayout={(event) => {
+              const y = event.nativeEvent.layout.y;
+              setOffsets((known) => {
+                const next = [...known];
+                next[index] = y;
+                return next;
+              });
+            }}
+            style={styles.pageFrame}
+          >
+            {page === undefined ? (
+              <View style={styles.pendingPage}>
+                <ActivityIndicator color={colors.white} />
+              </View>
+            ) : (
+              <Image
+                accessibilityLabel={`Página ${index + 1} de ${count}`}
+                resizeMode="contain"
+                source={{ uri: page.uri }}
+                style={[styles.page, { aspectRatio: page.aspectRatio }]}
+              />
+            )}
+          </View>
+        ))}
+      </ScrollView>
+    </ViewerFrame>
+  );
+}
+
+/** The dark full-screen frame: the X, the title, the content and the app's footer. */
+function ViewerFrame({
+  children,
+  footer,
+  onClose,
+  title,
+  visible,
+}: {
+  children: ReactNode;
+  footer?: ReactNode;
+  onClose: () => void;
+  title: string;
+  visible: boolean;
+}) {
+  return (
     <Modal
       animationType="fade"
       onRequestClose={onClose}
@@ -173,46 +282,12 @@ function PdfInvoiceViewer({
                 <Line x1="18" x2="6" y1="6" y2="18" />
               </LineIcon>
             </Pressable>
-            <Text style={styles.title} tone="onDark" variant="titulo-fila">
-              {`Factura · ${current} de ${count}`}
+            <Text numberOfLines={1} style={styles.title} tone="onDark" variant="titulo-fila">
+              {title}
             </Text>
             <View style={styles.close} />
           </View>
-          <ScrollView
-            contentContainerStyle={styles.pages}
-            maximumZoomScale={4}
-            minimumZoomScale={1}
-            onScroll={onScroll}
-            scrollEventThrottle={64}
-          >
-            {pages.map((page, index) => (
-              <View
-                key={index}
-                onLayout={(event) => {
-                  const y = event.nativeEvent.layout.y;
-                  setOffsets((known) => {
-                    const next = [...known];
-                    next[index] = y;
-                    return next;
-                  });
-                }}
-                style={styles.pageFrame}
-              >
-                {page === undefined ? (
-                  <View style={styles.pendingPage}>
-                    <ActivityIndicator color={colors.white} />
-                  </View>
-                ) : (
-                  <Image
-                    accessibilityLabel={`Página ${index + 1} de ${count}`}
-                    resizeMode="contain"
-                    source={{ uri: page.uri }}
-                    style={[styles.page, { aspectRatio: page.aspectRatio }]}
-                  />
-                )}
-              </View>
-            ))}
-          </ScrollView>
+          {children}
           {footer === undefined ? null : <View style={styles.footer}>{footer}</View>}
         </SafeAreaView>
       </SafeAreaProvider>
@@ -222,10 +297,12 @@ function PdfInvoiceViewer({
 
 const styles = StyleSheet.create({
   close: { alignItems: "center", height: 44, justifyContent: "center", width: 44 },
-  compactPage: { alignSelf: "auto", borderColor: colors.hairline, width: 56 },
+  // E-D27: the Staff thumbnail is 64 × 90.
+  compactPage: { alignSelf: "auto", borderColor: colors.hairline, width: 64 },
   fileName: { textAlign: "center" },
   footer: { paddingBottom: spacing.lg, paddingHorizontal: spacing.xlSm, paddingTop: spacing.md },
   page: { backgroundColor: colors.white, width: "100%" },
+  pageless: { alignItems: "center", flex: 1, justifyContent: "center", padding: spacing.xl },
   pageFrame: { alignSelf: "center", maxWidth: 720, width: "100%" },
   pages: { gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
   pendingPage: {

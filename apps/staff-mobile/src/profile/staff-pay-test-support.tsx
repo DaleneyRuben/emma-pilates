@@ -66,9 +66,12 @@ export function staffRoutes(profile: unknown, pay: PayRoutes = {}) {
   };
 }
 
-export async function openMyPay(pay: PayRoutes = {}) {
+export async function openMyPay(
+  pay: PayRoutes = {},
+  profile: { role: "trainer" | "nutritionist" } = trainerProfile as { role: "trainer" },
+) {
   const screen = await render(
-    <App runtime={createStaffRuntime(routeFetcher(staffRoutes(trainerProfile, pay)))} />,
+    <App runtime={createStaffRuntime(routeFetcher(staffRoutes(profile, pay)), profile.role)} />,
   );
   // v2: Mis pagos is the Trainer's second tab (follow-up 225 §8).
   await waitFor(() => expect(screen.getByTestId("tab-pay")).toBeOnTheScreen(), {

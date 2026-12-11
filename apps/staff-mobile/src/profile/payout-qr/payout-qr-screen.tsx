@@ -69,7 +69,7 @@ export function PayoutQrScreen() {
   const qr = own.data.data.payoutQr;
   const flagged = qr !== null && qr.problem != null;
   const uploading = flow.uploading;
-  const waiting = uploading === null ? undefined : "Espera a que termine de subir";
+  const problemLine = flagged ? payoutQrProblemLine(qr.problem?.reason ?? null) : null;
 
   return (
     <Screen style={styles.screen}>
@@ -81,17 +81,10 @@ export function PayoutQrScreen() {
             <Glyph color={colors.text} name="alert" size={20} strokeWidth={1.6} />
             <View style={styles.bannerText}>
               <Text variant="titulo-fila">Tu QR tiene un problema</Text>
-              <Text variant="cuerpo">{payoutQrProblemLine(qr.problem?.reason ?? null)}</Text>
+              {problemLine === null ? null : <Text variant="cuerpo">{problemLine}</Text>}
             </View>
           </View>
-        ) : (
-          <View style={styles.intro}>
-            <Text variant="cuerpo">
-              Administración lo usa para pagarte tu sueldo. Si tu QR tiene algún problema, te
-              avisaremos para que subas uno nuevo.
-            </Text>
-          </View>
-        )}
+        ) : null}
         {uploading !== null ? (
           // E-M11: the Client app's upload row (C10u), «Subiendo tu QR».
           <View style={styles.uploading}>
@@ -110,7 +103,7 @@ export function PayoutQrScreen() {
         ) : qr === null ? (
           // E-M10: the white dashed box opens the gallery, as «Subir mi QR» does.
           <Pressable
-            accessibilityHint="Toca aquí para elegir la imagen del QR de tu banco desde tu galería."
+            accessibilityHint="Elige la imagen del QR de tu banco."
             accessibilityLabel="Todavía no subiste tu QR de cobro"
             accessibilityRole="button"
             onPress={flow.start}
@@ -122,7 +115,7 @@ export function PayoutQrScreen() {
               Todavía no subiste tu QR de cobro
             </Text>
             <Text style={styles.center} variant="cuerpo">
-              Toca aquí para elegir la imagen del QR de tu banco desde tu galería.
+              Elige la imagen del QR de tu banco.
             </Text>
           </Pressable>
         ) : (
@@ -143,7 +136,6 @@ export function PayoutQrScreen() {
           {qr === null || uploading !== null ? (
             <PrimaryButton
               disabled={uploading !== null}
-              disabledReason={waiting}
               label="Subir mi QR"
               onPress={flow.start}
               testID="payout-qr-upload"
@@ -181,7 +173,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.md,
   },
-  intro: { ...surfaces.card, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
   pressed: { opacity: 0.85 },
   problem: {
     ...surfaces.card,

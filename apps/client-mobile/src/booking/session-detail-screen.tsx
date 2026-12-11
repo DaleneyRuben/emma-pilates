@@ -40,6 +40,7 @@ import { SessionFacts } from "./session-facts";
 import { SessionHero } from "./session-hero";
 import { useInSessionPanel } from "./session-panel-context";
 import { type DetailNavigation, useSessionActions } from "./use-session-actions";
+import { WaitlistFooter } from "./waitlist-footer";
 
 export type ConfirmedBooking = {
   bookingId: string;
@@ -69,10 +70,8 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
   const subscription = useGetCurrentClientSubscription({ fetcher });
   const { pending: paymentPending, standing } = usePaymentStanding(fetcher);
   const resendReceipt = useResendReceipt();
-  const { book, forcedFull, joinWaitlist, message, submitting, waitlisted } = useSessionActions(
-    navigation,
-    session.refetch,
-  );
+  const actions = useSessionActions(navigation, session.refetch, route.params.sessionId);
+  const { book, forcedFull, joinWaitlist, message, submitting, waitlisted } = actions;
   // 03T: beside Reservar's list the class has no header of its own, and the
   // panel keeps its own 24 pt padding and footer.
   const inPanel = useInSessionPanel();
@@ -161,6 +160,13 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
   // Follow-up 331 (C6): the server refuses a Booking or a waitlist entry
   // while an observed payment holds the Plan.
   const pause = hasPlan ? view.pause : undefined;
+  // A paid Plan covering the day books first (owner, 2026-11-28). C04u keeps
+  // the guest line; C04t (OQ-5) only the last class; C04 nothing else.
+  const usesNote = nextCovers
+    ? usesLine(next)
+    : view?.subscription?.guestPass?.usedClassStartsAt === null
+      ? "Es tu clase gratis de invitada"
+      : usesLine(view?.subscription ?? null);
 
   return (
     <Screen {...screenProps}>
@@ -169,7 +175,12 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
         contentContainerStyle={[styles.content, (inPanel || wide) && styles.contentWide]}
         testID="session-detail-scroll"
       >
-        <SessionHero detail={detail} quiet={frozenOnClassDay} />
+        <SessionHero
+          detail={detail}
+          quiet={frozenOnClassDay}
+          showDay={!inPanel}
+          waitlisted={waitlisted}
+        />
         <SessionFacts
           // A frozen day books nothing, so there is nothing to cancel (FIX-082).
           cancellationWindowMinutes={
@@ -177,7 +188,7 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
           }
           detail={detail}
           full={full}
-          waitlistOpen={waitlistOpen}
+          hideBranch={inPanel}
         />
         {pause === undefined ? null : (
           // C6: the aviso strip with the calendar, in bold.
@@ -230,30 +241,16 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
             <FrozenBookingFooter
               endsOn={view.freeze.endsOn}
               onOtherDay={() => navigation.goBack()}
-              startsOn={view.freeze.startsOn}
             />
           ) : full ? (
-            waitlisted ? (
-              <Text style={[styles.status, styles.statusTall]} variant="titulo-fila">
-                Ya estás en la lista de espera.
-              </Text>
-            ) : !waitlistOpen ? (
-              <Text style={styles.status} variant="titulo-fila">
-                Falta poco para la clase, así que la lista de espera ya cerró.
-              </Text>
-            ) : (
-              <>
-                <Text style={styles.centered} variant="secundario">
-                  La lista de espera no usa clases de tu plan
-                </Text>
-                <PrimaryButton
-                  busy={submitting}
-                  label="Unirme a la lista de espera"
-                  onPress={() => void joinWaitlist(detail)}
-                  testID="session-join-waitlist"
-                />
-              </>
-            )
+            <WaitlistFooter
+              canLeave={actions.canLeaveWaitlist}
+              onJoin={() => void joinWaitlist(detail)}
+              onLeave={() => void actions.leaveWaitlist()}
+              open={waitlistOpen}
+              submitting={submitting}
+              waitlisted={waitlisted}
+            />
           ) : hasAllowance ? (
             <>
               <PrimaryButton
@@ -262,14 +259,11 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
                 onPress={() => void book(detail)}
                 testID="session-book"
               />
-              <Text style={styles.centered} variant="secundario">
-                {/* A paid Plan covering the day books first (owner, 2026-11-28). */}
-                {nextCovers
-                  ? usesLine(next)
-                  : view?.subscription?.guestPass?.usedClassStartsAt === null
-                    ? "Es tu clase gratis de invitada"
-                    : usesLine(view?.subscription ?? null)}
-              </Text>
+              {usesNote === null ? null : (
+                <Text style={styles.centered} variant="secundario">
+                  {usesNote}
+                </Text>
+              )}
             </>
           ) : paymentPending ? (
             // The reason waits for the Payment, so «Necesitas un plan» never
@@ -308,6 +302,4 @@ const styles = StyleSheet.create({
   panelScreen: { gap: spacing.md, padding: spacing.xl, paddingBottom: 0 },
   screen: { gap: spacing.md, paddingBottom: 0 },
   screenPhone: { gap: spacing.smd },
-  status: { paddingVertical: spacing.sm, textAlign: "center" },
-  statusTall: { paddingVertical: spacing.md },
 });

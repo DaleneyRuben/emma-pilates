@@ -49,17 +49,15 @@ describe("Client Session detail with her own Booking", () => {
     });
 
     const footer = within(screen.getByTestId("session-footer"));
-    await waitFor(() => expect(footer.getByText("Ya reservaste esta clase")).toBeOnTheScreen());
-    // C04p: a check before the status. M12 (ADR-0016): until when the class
-    // returns to the plan, and that it is deducted after, never «gratis».
-    expect(
-      footer.getByTestId("own-booking-check", { includeHiddenElements: true }),
-    ).toBeOnTheScreen();
-    expect(
-      footer.getByText(
-        /^Si cancelas hasta (hoy|mañana|el) .*a las \d\d:\d\d, la clase vuelve a tu plan\. Después, se descuenta\.$/,
-      ),
-    ).toBeOnTheScreen();
+    // C04p (round 2): the footer is only the outline Destructivo «Cancelar
+    // reserva»; no status line, no check and no rule line under it. The facts
+    // keep the deadline row, never «gratis» (OQ-1).
+    const cancel = await footer.findByRole("button", { name: "Cancelar reserva" });
+    expect(cancel).toHaveStyle({ borderColor: "#A04640" });
+    expect(footer.queryByText("Ya reservaste esta clase")).toBeNull();
+    expect(footer.queryByTestId("own-booking-check", { includeHiddenElements: true })).toBeNull();
+    expect(footer.queryByText(/^Si cancelas hasta/)).toBeNull();
+    expect(screen.getByText("Cancela y vuelve a tu plan hasta")).toBeOnTheScreen();
     expect(screen.queryByText(/gratis/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();
 
@@ -71,7 +69,7 @@ describe("Client Session detail with her own Booking", () => {
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeEnabled(),
     );
-    expect(screen.queryByText("Ya reservaste esta clase")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Cancelar reserva" })).toBeNull();
   });
 
   // M13 (C04z2, ADR-0016): inside the window Cancel stays, and the sheet
@@ -107,24 +105,26 @@ describe("Client Session detail with her own Booking", () => {
     );
 
     const footer = within(screen.getByTestId("session-footer"));
-    await waitFor(() => expect(footer.getByText("Ya reservaste esta clase")).toBeOnTheScreen());
-    expect(footer.queryByText(/la clase vuelve a tu plan/)).toBeNull();
+    await footer.findByRole("button", { name: "Cancelar reserva" });
 
     await fireEvent.press(screen.getByRole("button", { name: "Cancelar reserva" }));
     const sheet = within(await screen.findByTestId("session-late-cancel-sheet"));
     expect(sheet.getByText("¿Cancelar esta reserva?")).toBeOnTheScreen();
     expect(
       sheet.getByText(
-        "Faltan menos de 2 h 30: si cancelas, esta clase se descuenta de tu plan. Tu lugar pasa a la lista de espera.",
+        // C04z2, 04Tz2: one short line under the question.
+        "Faltan menos de 2 h 30: se descuenta de tu plan.",
       ),
     ).toBeOnTheScreen();
-    expect(sheet.getByRole("button", { name: "Volver" })).toBeOnTheScreen();
+    expect(sheet.getByRole("button", { name: "Cerrar" })).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Sí, cancelar reserva" })).toBeNull();
 
     await fireEvent.press(sheet.getByRole("button", { name: "Cancelar y descontar la clase" }));
 
     await waitFor(() => expect(cancelled).toHaveBeenCalledTimes(1));
-    await waitFor(() => expect(screen.queryByText("Ya reservaste esta clase")).toBeNull());
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Cancelar reserva" })).toBeNull(),
+    );
   });
 
   it("keeps the usual confirmation outside the window", async () => {
@@ -169,7 +169,8 @@ describe("Client Session detail with her own Booking", () => {
       "/api/v1/bookings": () => jsonResponse([]),
     });
 
-    const reason = `Ya tienes Mat Pilates a las ${formatStartTime(overlapping.startsAt)} ese día. Cancélala antes si prefieres esta.`;
+    // C04q: the off button's label is the short reason.
+    const reason = `Otra reserva a las ${formatStartTime(overlapping.startsAt)}`;
     await waitFor(() => expect(screen.getByText(reason)).toBeOnTheScreen());
     expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Reservar esta clase" })).toHaveProp(

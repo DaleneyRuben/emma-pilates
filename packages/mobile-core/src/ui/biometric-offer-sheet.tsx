@@ -1,24 +1,27 @@
-import { Modal, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { biometricCopy } from "../auth/biometric-copy";
+import { FormSheet } from "./form-sheet";
 import { PrimaryButton } from "./primary-button";
-import { SheetGrabber, SheetLeadDisc } from "./sheet-pieces";
-import { SheetTitle } from "./sheet-title";
-import { TextButton } from "./text-button";
-import { colors, radii, shadows, spacing } from "./tokens";
+import { SheetHeading } from "./sheet-header";
+import { SheetLeadDisc } from "./sheet-pieces";
+import { Text } from "./text";
+import { spacing } from "./tokens";
 
 type BiometricOfferSheetProps = {
-  /** The prompt is open: the action spins and «Ahora no» waits. */
+  /** The prompt is open: the action spins and the X waits. */
   busy?: boolean;
+  /** The X, the scrim, a swipe or Android back: the offer is declined. */
   onDismiss: () => void;
   onEnable: () => void;
   visible: boolean;
 };
 
 /**
- * Right after a password sign-in, a bottom sheet asks about Face ID or the
- * fingerprint: the glyph on the 56 pt lead disc, one question, two answers
- * (owner, 2026-11-23; redesign boards C01q, C02k, E-A11a).
+ * Right after a password sign-in, a sheet asks about Face ID or the
+ * fingerprint: the glyph on the 56 pt lead disc, one question and its one
+ * action; closing the sheet declines (owner, 2026-11-23; boards C01q, C02k,
+ * E-A11a; design principles §2).
  */
 export function BiometricOfferSheet({
   busy = false,
@@ -27,42 +30,35 @@ export function BiometricOfferSheet({
   visible,
 }: BiometricOfferSheetProps) {
   const copy = biometricCopy();
-  const dismiss = () => {
-    if (!busy) onDismiss();
-  };
-
   return (
-    <Modal animationType="slide" onRequestClose={dismiss} transparent visible={visible}>
-      <View style={styles.backdrop}>
-        <View style={styles.sheet} testID="biometric-offer-sheet">
-          <SheetGrabber />
-          <SheetLeadDisc icon={copy.glyph} testID="biometric-offer-disc" />
-          <SheetTitle style={styles.centered}>{copy.offerTitle}</SheetTitle>
-          <PrimaryButton
-            busy={busy}
-            icon={copy.glyph}
-            label={copy.offerAction}
-            onPress={onEnable}
-            testID="biometric-offer-enable"
-          />
-          <TextButton disabled={busy} label="Ahora no" onPress={dismiss} />
-        </View>
+    <FormSheet
+      closeTestID="biometric-offer-close"
+      contentStyle={styles.content}
+      locked={busy}
+      onClose={onDismiss}
+      testID="biometric-offer-sheet"
+      visible={visible}
+    >
+      <SheetLeadDisc icon={copy.glyph} testID="biometric-offer-disc" />
+      <SheetHeading centred>{copy.offerTitle}</SheetHeading>
+      <Text style={styles.note} variant="cuerpo">
+        {copy.offerNote}
+      </Text>
+      <View style={styles.action}>
+        <PrimaryButton
+          busy={busy}
+          icon={copy.glyph}
+          label={copy.offerAction}
+          onPress={onEnable}
+          testID="biometric-offer-enable"
+        />
       </View>
-    </Modal>
+    </FormSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: { backgroundColor: colors.scrim, flex: 1, justifyContent: "flex-end" },
-  centered: { textAlign: "center" },
-  sheet: {
-    ...shadows.sheet,
-    backgroundColor: colors.card,
-    borderTopLeftRadius: radii.band,
-    borderTopRightRadius: radii.band,
-    gap: spacing.mdLg,
-    paddingBottom: spacing.xxl + spacing.xxs,
-    paddingHorizontal: spacing.xlSm,
-    paddingTop: spacing.md,
-  },
+  action: { alignSelf: "stretch", marginTop: spacing.md },
+  content: { alignItems: "center", gap: spacing.md },
+  note: { textAlign: "center" },
 });

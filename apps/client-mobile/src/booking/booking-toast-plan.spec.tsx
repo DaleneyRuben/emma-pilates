@@ -107,7 +107,9 @@ async function bookOnThePlanBoughtOverAGuestPass() {
   await waitFor(() => expect(screen.getByTestId(`browse-day-${tomorrow}`)).toBeOnTheScreen());
   await fireEvent.press(screen.getByTestId(`browse-day-${tomorrow}`));
   await fireEvent.press(await screen.findByRole("button", { name: /^Mat Pilates \d/ }));
-  await waitFor(() => expect(screen.getByText("Usarás 1 de tus 34 clases.")).toBeOnTheScreen());
+  await waitFor(() =>
+    expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeEnabled(),
+  );
   await fireEvent.press(screen.getByRole("button", { name: "Reservar esta clase" }));
   await waitFor(() => expect(screen.getByText("Reserva confirmada")).toBeOnTheScreen());
 
@@ -123,7 +125,7 @@ describe("the booking toasts on a Plan bought over a Guest Pass", () => {
   it("confirms the class from the Plan it consumed, not the free class", async () => {
     const screen = await bookOnThePlanBoughtOverAGuestPass();
 
-    expect(screen.getByText("Te quedan 33 clases en tu plan")).toBeOnTheScreen();
+    expect(screen.getByText("Te quedan 33 clases")).toBeOnTheScreen(); // Round 2 (C05g)
     expect(screen.queryByText(/Usaste tu pase de invitada/)).toBeNull();
   });
 

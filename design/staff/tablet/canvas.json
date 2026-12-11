@@ -113,7 +113,7 @@
    "y": 2194,
    "w": 834,
    "h": 1194,
-   "title": "M01T · Mis pagos · historial con el periodo en curso al lado (instructora)"
+   "title": "M01T · Mis pagos · línea «3 clases sin asistencia · no se pagan todavía ›»"
   },
   "E-F01T-perfil.dc.html": {
    "x": 10054,
@@ -372,7 +372,7 @@
    "y": 4088,
    "w": 834,
    "h": 1194,
-   "title": "H02T · Horario · administradora, con «Cancelar una clase» y la clase elegida al lado"
+   "title": "H02T · Horario · administradora, con la clase elegida al lado: quién viene, agregar, cancelar"
   },
   "E-H03T-horario-coordinadora.dc.html": {
    "x": 31990,
@@ -527,6 +527,524 @@
    "w": 834,
    "h": 1194,
    "title": "D02bT · Pagos · Revisados, el rechazado de Mariana al lado"
+  },
+  "E-I07T-tomar-asistencia-antes.dc.html": {
+   "x": 0,
+   "y": 5482,
+   "w": 834,
+   "h": 1194,
+   "title": "I07T · Tomar asistencia · antes de empezar, marcas guardadas"
+  },
+  "E-I12T-reportar-sin-equipos.dc.html": {
+   "x": 914,
+   "y": 5482,
+   "w": 834,
+   "h": 1194,
+   "title": "I12T · Reportar una falla · sucursal sin equipos, con «Volver»"
+  },
+  "E-I10eT-reportar-desde-perfil.dc.html": {
+   "x": 1828,
+   "y": 5482,
+   "w": 834,
+   "h": 1194,
+   "title": "I10eT · Reportar una falla · abierta desde Perfil"
+  },
+  "E-I17T-reportar-elegir-sucursal.dc.html": {
+   "x": 2742,
+   "y": 5482,
+   "w": 834,
+   "h": 1194,
+   "title": "I17T · Reportar una falla desde Perfil · ¿en qué sucursal?"
+  },
+  "E-I14T-mi-agenda-asistencia-pendiente.dc.html": {
+   "x": 3656,
+   "y": 5482,
+   "w": 834,
+   "h": 1194,
+   "title": "I14T · Mi agenda · «Falta tomar asistencia» en la tarjeta y en su fila"
+  },
+  "E-I14aT-mi-agenda-pendiente-de-ayer.dc.html": {
+   "x": 4570,
+   "y": 5482,
+   "w": 834,
+   "h": 1194,
+   "title": "I14aT · Mi agenda · la clase de ayer con «Falta tomar asistencia»"
+  },
+  "E-I15T-aviso-falta-asistencia.dc.html": {
+   "x": 5484,
+   "y": 5482,
+   "w": 834,
+   "h": 1194,
+   "title": "I15T · Aviso push en tablet · «Falta tomar asistencia»"
+  },
+  "E-I15aT-notificaciones-falta-asistencia.dc.html": {
+   "x": 6398,
+   "y": 5482,
+   "w": 834,
+   "h": 1194,
+   "title": "I15aT · Notificaciones · «Falta tomar asistencia»"
+  },
+  "E-I16T-tomar-asistencia-con-recepcion.dc.html": {
+   "x": 7312,
+   "y": 5482,
+   "w": 834,
+   "h": 1194,
+   "title": "I16T · Tomar asistencia · marcadas por recepción"
+  },
+  "E-I16aT-tomar-asistencia-todas-marcadas.dc.html": {
+   "x": 8226,
+   "y": 5482,
+   "w": 834,
+   "h": 1194,
+   "title": "I16aT · Tomar asistencia · todas marcadas"
+  },
+  "E-N01aT-mi-agenda-en-curso.dc.html": {
+   "x": 9140,
+   "y": 5482,
+   "w": 834,
+   "h": 1194,
+   "title": "N01aT · Mi agenda · cita en curso con «Vino / No vino»"
+  },
+  "E-N12T-mi-agenda-no-vino.dc.html": {
+   "x": 10054,
+   "y": 5482,
+   "w": 834,
+   "h": 1194,
+   "title": "N12T · Mi agenda · evaluación marcada «No vino»"
+  },
+  "E-N11T-bloquear-dias.dc.html": {
+   "x": 0,
+   "y": 6756,
+   "w": 834,
+   "h": 1194,
+   "title": "N11T · Bloquear días · formulario al lado de la lista"
+  },
+  "E-N11aT-bloquear-con-evaluaciones.dc.html": {
+   "x": 914,
+   "y": 6756,
+   "w": 834,
+   "h": 1194,
+   "title": "N11aT · Bloquear días · hay evaluaciones: pedido a administración"
+  },
+  "E-N11bT-pedido-enviado.dc.html": {
+   "x": 1828,
+   "y": 6756,
+   "w": 834,
+   "h": 1194,
+   "title": "N11bT · Mi disponibilidad · pedido enviado, esperando aprobación"
+  },
+  "E-N11cT-dias-bloqueados.dc.html": {
+   "x": 2742,
+   "y": 6756,
+   "w": 834,
+   "h": 1194,
+   "title": "N11cT · Mi disponibilidad · días bloqueados al instante (aviso)"
+  },
+  "E-N11dT-pedido-rechazado.dc.html": {
+   "x": 3656,
+   "y": 6756,
+   "w": 834,
+   "h": 1194,
+   "title": "N11dT · Mi disponibilidad · pedido rechazado con motivo"
+  },
+  "E-S07T-caja-cerrada.dc.html": {
+   "x": 4570,
+   "y": 6756,
+   "w": 834,
+   "h": 1194,
+   "title": "S07T · Caja · cerrada (Esperado · Contaste · Faltan)"
+  },
+  "E-H12T-clase.dc.html": {
+   "x": 5484,
+   "y": 6756,
+   "w": 834,
+   "h": 1194,
+   "title": "H12T · Horario con la clase al lado · quién viene, «Llegó» (18:00 Mat Pilates)"
+  },
+  "E-H12T2-clase-android.dc.html": {
+   "x": 6398,
+   "y": 6756,
+   "w": 834,
+   "h": 1194,
+   "title": "H12T2 · Horario con la clase al lado · tablet Android (barra de Android)"
+  },
+  "E-H12aT-clase-llegaron.dc.html": {
+   "x": 7312,
+   "y": 6756,
+   "w": 834,
+   "h": 1194,
+   "title": "H12aT · Clase · dos marcadas «Llegó»"
+  },
+  "E-H12bT-agregar-una-clienta.dc.html": {
+   "x": 8226,
+   "y": 6756,
+   "w": 834,
+   "h": 1194,
+   "title": "H12bT · Clase · «Agregar una clienta», buscar"
+  },
+  "E-H12cT-reservar-a-lucia.dc.html": {
+   "x": 9140,
+   "y": 6756,
+   "w": 834,
+   "h": 1194,
+   "title": "H12cT · Clase · confirmar «Reservar a Lucía»"
+  },
+  "E-H12dT-anotar-en-lista-de-espera.dc.html": {
+   "x": 10054,
+   "y": 6756,
+   "w": 834,
+   "h": 1194,
+   "title": "H12dT · Clase llena · «Anotar en lista de espera»"
+  },
+  "E-H13T-clase-administradora.dc.html": {
+   "x": 0,
+   "y": 8030,
+   "w": 834,
+   "h": 1194,
+   "title": "H13T · Clase · quién viene, agregar una clienta, cancelar esta clase"
+  },
+  "E-H14T-horario-evaluaciones.dc.html": {
+   "x": 914,
+   "y": 8030,
+   "w": 834,
+   "h": 1194,
+   "title": "H14T · Horario · Evaluaciones"
+  },
+  "E-H15T-evaluacion-pagada.dc.html": {
+   "x": 1828,
+   "y": 8030,
+   "w": 834,
+   "h": 1194,
+   "title": "H15T · Evaluación pagada · «Liberar horario»"
+  },
+  "E-H15bT-evaluacion-incluida.dc.html": {
+   "x": 2742,
+   "y": 8030,
+   "w": 834,
+   "h": 1194,
+   "title": "H15bT · Evaluación incluida · «Cancelar evaluación»"
+  },
+  "E-H15aT-liberar-horario.dc.html": {
+   "x": 3656,
+   "y": 8030,
+   "w": 834,
+   "h": 1194,
+   "title": "H15aT · ¿Liberar este horario?"
+  },
+  "E-H15cT-cancelar-evaluacion.dc.html": {
+   "x": 4570,
+   "y": 8030,
+   "w": 834,
+   "h": 1194,
+   "title": "H15cT · ¿Cancelar esta evaluación? · incluida"
+  },
+  "E-R08T-cancelar-reserva.dc.html": {
+   "x": 5484,
+   "y": 8030,
+   "w": 834,
+   "h": 1194,
+   "title": "R08T · Reservas · ¿cancelar esta reserva? (vuelve a su plan)"
+  },
+  "E-R13T-cancelar-tarde.dc.html": {
+   "x": 6398,
+   "y": 8030,
+   "w": 834,
+   "h": 1194,
+   "title": "R13T · Reservas · cancelar tarde: se descuenta la clase"
+  },
+  "E-C15T-ficha-ventas.dc.html": {
+   "x": 7312,
+   "y": 8030,
+   "w": 834,
+   "h": 1194,
+   "title": "C15T · Buscar clienta con la ficha al lado · ventas con «Avisar a administración»"
+  },
+  "E-C16T-historial-de-contactos.dc.html": {
+   "x": 8226,
+   "y": 8030,
+   "w": 834,
+   "h": 1194,
+   "title": "C16T · Ficha · historial de contactos"
+  },
+  "E-P07T-comprobante-enviado.dc.html": {
+   "x": 9140,
+   "y": 8030,
+   "w": 834,
+   "h": 1194,
+   "title": "P07T · Comprobante enviado · QR (podrá reservar cuando administración confirme)"
+  },
+  "E-P08T-avisar-a-administracion.dc.html": {
+   "x": 10054,
+   "y": 8030,
+   "w": 834,
+   "h": 1194,
+   "title": "P08T · Pago registrado · avisar a administración"
+  },
+  "E-P08aT-avisaste-a-administracion.dc.html": {
+   "x": 0,
+   "y": 9304,
+   "w": 834,
+   "h": 1194,
+   "title": "P08aT · Pago registrado · ya avisaste a administración"
+  },
+  "E-P09T-registrar-pago-coordinadora.dc.html": {
+   "x": 914,
+   "y": 9304,
+   "w": 834,
+   "h": 1194,
+   "title": "P09T · Registrar pago (coordinadora) · efectivo"
+  },
+  "E-P09aT-registrar-pago-qr-coordinadora.dc.html": {
+   "x": 1828,
+   "y": 9304,
+   "w": 834,
+   "h": 1194,
+   "title": "P09aT · Registrar pago (coordinadora) · QR"
+  },
+  "E-P09bT-pago-registrado-coordinadora.dc.html": {
+   "x": 2742,
+   "y": 9304,
+   "w": 834,
+   "h": 1194,
+   "title": "P09bT · Pago registrado (coordinadora)"
+  },
+  "E-K06T-inicio-coordinadora.dc.html": {
+   "x": 3656,
+   "y": 9304,
+   "w": 834,
+   "h": 1194,
+   "title": "K06T · Inicio coordinadora · «Para contactar» y mosaicos"
+  },
+  "E-K06aT-inicio-coordinadora-al-dia.dc.html": {
+   "x": 4570,
+   "y": 9304,
+   "w": 834,
+   "h": 1194,
+   "title": "K06aT · Inicio coordinadora · todo al día"
+  },
+  "E-K07T-anotar-contacto.dc.html": {
+   "x": 5484,
+   "y": 9304,
+   "w": 834,
+   "h": 1194,
+   "title": "K07T · Anotar contacto · resultado y nota opcional, «Guardar»"
+  },
+  "E-K02T-para-contactar-hoja.dc.html": {
+   "x": 6398,
+   "y": 9304,
+   "w": 834,
+   "h": 1194,
+   "title": "K02T · Para contactar · hoja con «Llamar» y «Anotar contacto»"
+  },
+  "E-K07aT-anotar-contacto-error.dc.html": {
+   "x": 7312,
+   "y": 9304,
+   "w": 834,
+   "h": 1194,
+   "title": "K07aT · Anotar contacto · no se pudo guardar"
+  },
+  "E-K08T-anotar-al-volver.dc.html": {
+   "x": 8226,
+   "y": 9304,
+   "w": 834,
+   "h": 1194,
+   "title": "K08T · Para contactar · al volver de WhatsApp: «¿Anotar el contacto con Carla?» (se va solo si no lo tocas)"
+  },
+  "E-D01fT-inicio-caja-con-diferencia.dc.html": {
+   "x": 9140,
+   "y": 9304,
+   "w": 834,
+   "h": 1194,
+   "title": "D01fT · Inicio · caja cerrada con diferencia en una sucursal"
+  },
+  "E-D09bT-congelamiento-decidido.dc.html": {
+   "x": 10054,
+   "y": 9304,
+   "w": 834,
+   "h": 1194,
+   "title": "D09bT · Revisar congelamiento · ya fue aprobado"
+  },
+  "E-D09b4T-congelamiento-rechazado.dc.html": {
+   "x": 0,
+   "y": 10578,
+   "w": 834,
+   "h": 1194,
+   "title": "D09b4T · Revisar congelamiento · ya fue rechazado"
+  },
+  "E-D36fT-qr-guardado-en-fotos.dc.html": {
+   "x": 914,
+   "y": 10578,
+   "w": 834,
+   "h": 1194,
+   "title": "D36fT · QR de cobro del personal · guardado en Fotos"
+  },
+  "E-D27T-factura-del-pago.dc.html": {
+   "x": 1828,
+   "y": 10578,
+   "w": 834,
+   "h": 1194,
+   "title": "D27T · Factura del pago · PDF elegido, primera página como foto"
+  },
+  "E-D29T-factura-visor.dc.html": {
+   "x": 2742,
+   "y": 10578,
+   "w": 834,
+   "h": 1194,
+   "title": "D29T · Factura del pago · visor del PDF a pantalla completa"
+  },
+  "E-D05T-rechazar-pago.dc.html": {
+   "x": 3656,
+   "y": 10578,
+   "w": 834,
+   "h": 1194,
+   "title": "D05T · Confirmar pago · rechazar con motivos rápidos"
+  },
+  "E-D06T-pago-confirmado.dc.html": {
+   "x": 4570,
+   "y": 10578,
+   "w": 834,
+   "h": 1194,
+   "title": "D06T · Pago de Valeria · confirmado (solo lectura), anular en la web"
+  },
+  "E-D39T-confirmar-siguiente-pago.dc.html": {
+   "x": 5484,
+   "y": 10578,
+   "w": 834,
+   "h": 1194,
+   "title": "D39T · Confirmar pago · el siguiente se abre solo («3 de 3»)"
+  },
+  "E-D39aT-todo-al-dia.dc.html": {
+   "x": 6398,
+   "y": 10578,
+   "w": 834,
+   "h": 1194,
+   "title": "D39aT · Pagos · fin de la fila «Todo al día ✓»"
+  },
+  "E-D40T-pago-confirmado-pidio-factura.dc.html": {
+   "x": 7312,
+   "y": 10578,
+   "w": 834,
+   "h": 1194,
+   "title": "D40T · Pago confirmado · Sofía pidió factura"
+  },
+  "E-D41T-asistencia-por-revisar.dc.html": {
+   "x": 8226,
+   "y": 10578,
+   "w": 834,
+   "h": 1194,
+   "title": "D41T · Asistencia por revisar · clases"
+  },
+  "E-D41aT-vino-alguien.dc.html": {
+   "x": 9140,
+   "y": 10578,
+   "w": 834,
+   "h": 1194,
+   "title": "D41aT · Asistencia por revisar · «¿Vino alguien?»"
+  },
+  "E-D42T-venta-qr-confirmar-ahora.dc.html": {
+   "x": 10054,
+   "y": 10578,
+   "w": 834,
+   "h": 1194,
+   "title": "D42T · Venta por QR · «Confirmar ahora»"
+  },
+  "E-D43T-venta-con-error.dc.html": {
+   "x": 0,
+   "y": 11852,
+   "w": 834,
+   "h": 1194,
+   "title": "D43T · Aviso de venta con error"
+  },
+  "E-D44T-pedido-dias-bloqueados.dc.html": {
+   "x": 914,
+   "y": 11852,
+   "w": 834,
+   "h": 1194,
+   "title": "D44T · Pedido de días bloqueados · Aprobar / Rechazar"
+  },
+  "E-D44aT-rechazar-dias-bloqueados.dc.html": {
+   "x": 1828,
+   "y": 11852,
+   "w": 834,
+   "h": 1194,
+   "title": "D44aT · Rechazar el pedido de días bloqueados"
+  },
+  "E-M12T-tu-pago-lineas-nuevas.dc.html": {
+   "x": 2742,
+   "y": 11852,
+   "w": 834,
+   "h": 1194,
+   "title": "M12T · Tu pago de noviembre · con la línea «3 clases sin asistencia ›»"
+  },
+  "E-M12aT-clases-por-dia-marcas.dc.html": {
+   "x": 3656,
+   "y": 11852,
+   "w": 834,
+   "h": 1194,
+   "title": "M12aT · Clases de noviembre por día · solo clases con asistencia guardada"
+  },
+  "E-M12bT-mis-pagos-nutricionista-en-revision.dc.html": {
+   "x": 4570,
+   "y": 11852,
+   "w": 834,
+   "h": 1194,
+   "title": "M12bT · Mis pagos · nutricionista · mes en revisión"
+  },
+  "E-F07T-notificaciones-administradora.dc.html": {
+   "x": 5484,
+   "y": 11852,
+   "w": 834,
+   "h": 1194,
+   "title": "F07T · Notificaciones (administradora) · por revisar"
+  },
+  "E-I14bT-mi-agenda-varias-sin-asistencia.dc.html": {
+   "x": 0,
+   "y": 13246,
+   "w": 834,
+   "h": 1194,
+   "title": "I14bT · Mi agenda · la más antigua arriba con «+2 clases más sin asistencia ›»"
+  },
+  "E-I14cT-clases-sin-asistencia.dc.html": {
+   "x": 914,
+   "y": 13246,
+   "w": 834,
+   "h": 1194,
+   "title": "I14cT · Hoja «Clases sin asistencia» (centrada, 540)"
+  },
+  "E-I14dT-mi-agenda-siguiente-sin-asistencia.dc.html": {
+   "x": 1828,
+   "y": 13246,
+   "w": 834,
+   "h": 1194,
+   "title": "I14dT · Mi agenda · tras guardar: arriba la siguiente"
+  },
+  "E-M01fT-mis-pagos-nutricionista-sin-marcar.dc.html": {
+   "x": 2742,
+   "y": 13246,
+   "w": 834,
+   "h": 1194,
+   "title": "M01fT · Mis pagos · nutricionista, mes en curso: «2 evaluaciones sin marcar · no se pagan todavía ›»"
+  },
+  "E-N13T-mi-agenda-sin-marcar.dc.html": {
+   "x": 3656,
+   "y": 13246,
+   "w": 834,
+   "h": 1194,
+   "title": "N13T · Mi agenda · «Sin marcar» arriba"
+  },
+  "E-N13aT-evaluacion-sin-marcar.dc.html": {
+   "x": 4570,
+   "y": 13246,
+   "w": 834,
+   "h": 1194,
+   "title": "N13aT · Mi agenda con la evaluación pasada al lado · Asistió / Faltó"
+  },
+  "E-N13bT-mi-agenda-asistencia-guardada.dc.html": {
+   "x": 5484,
+   "y": 13246,
+   "w": 834,
+   "h": 1194,
+   "title": "N13bT · Mi agenda · tras marcar: «Asistencia guardada»"
   }
  },
  "order": [
@@ -603,7 +1121,81 @@
   "E-R10T-historial-en-el-panel.dc.html",
   "E-R10T-historial.dc.html",
   "E-R12T-reprogramar-clase.dc.html",
-  "E-S01T2-hoy-android.dc.html"
+  "E-S01T2-hoy-android.dc.html",
+  "E-I07T-tomar-asistencia-antes.dc.html",
+  "E-I12T-reportar-sin-equipos.dc.html",
+  "E-I10eT-reportar-desde-perfil.dc.html",
+  "E-I17T-reportar-elegir-sucursal.dc.html",
+  "E-I14T-mi-agenda-asistencia-pendiente.dc.html",
+  "E-I14aT-mi-agenda-pendiente-de-ayer.dc.html",
+  "E-I15T-aviso-falta-asistencia.dc.html",
+  "E-I15aT-notificaciones-falta-asistencia.dc.html",
+  "E-I16T-tomar-asistencia-con-recepcion.dc.html",
+  "E-I16aT-tomar-asistencia-todas-marcadas.dc.html",
+  "E-N01aT-mi-agenda-en-curso.dc.html",
+  "E-N12T-mi-agenda-no-vino.dc.html",
+  "E-N11T-bloquear-dias.dc.html",
+  "E-N11aT-bloquear-con-evaluaciones.dc.html",
+  "E-N11bT-pedido-enviado.dc.html",
+  "E-N11cT-dias-bloqueados.dc.html",
+  "E-N11dT-pedido-rechazado.dc.html",
+  "E-S07T-caja-cerrada.dc.html",
+  "E-H12T-clase.dc.html",
+  "E-H12T2-clase-android.dc.html",
+  "E-H12aT-clase-llegaron.dc.html",
+  "E-H12bT-agregar-una-clienta.dc.html",
+  "E-H12cT-reservar-a-lucia.dc.html",
+  "E-H12dT-anotar-en-lista-de-espera.dc.html",
+  "E-H13T-clase-administradora.dc.html",
+  "E-H14T-horario-evaluaciones.dc.html",
+  "E-H15T-evaluacion-pagada.dc.html",
+  "E-H15bT-evaluacion-incluida.dc.html",
+  "E-H15aT-liberar-horario.dc.html",
+  "E-H15cT-cancelar-evaluacion.dc.html",
+  "E-R08T-cancelar-reserva.dc.html",
+  "E-R13T-cancelar-tarde.dc.html",
+  "E-C15T-ficha-ventas.dc.html",
+  "E-C16T-historial-de-contactos.dc.html",
+  "E-P07T-comprobante-enviado.dc.html",
+  "E-P08T-avisar-a-administracion.dc.html",
+  "E-P08aT-avisaste-a-administracion.dc.html",
+  "E-P09T-registrar-pago-coordinadora.dc.html",
+  "E-P09aT-registrar-pago-qr-coordinadora.dc.html",
+  "E-P09bT-pago-registrado-coordinadora.dc.html",
+  "E-K06T-inicio-coordinadora.dc.html",
+  "E-K06aT-inicio-coordinadora-al-dia.dc.html",
+  "E-K07T-anotar-contacto.dc.html",
+  "E-K02T-para-contactar-hoja.dc.html",
+  "E-K07aT-anotar-contacto-error.dc.html",
+  "E-K08T-anotar-al-volver.dc.html",
+  "E-D01fT-inicio-caja-con-diferencia.dc.html",
+  "E-D09bT-congelamiento-decidido.dc.html",
+  "E-D09b4T-congelamiento-rechazado.dc.html",
+  "E-D36fT-qr-guardado-en-fotos.dc.html",
+  "E-D27T-factura-del-pago.dc.html",
+  "E-D29T-factura-visor.dc.html",
+  "E-D05T-rechazar-pago.dc.html",
+  "E-D06T-pago-confirmado.dc.html",
+  "E-D39T-confirmar-siguiente-pago.dc.html",
+  "E-D39aT-todo-al-dia.dc.html",
+  "E-D40T-pago-confirmado-pidio-factura.dc.html",
+  "E-D41T-asistencia-por-revisar.dc.html",
+  "E-D41aT-vino-alguien.dc.html",
+  "E-D42T-venta-qr-confirmar-ahora.dc.html",
+  "E-D43T-venta-con-error.dc.html",
+  "E-D44T-pedido-dias-bloqueados.dc.html",
+  "E-D44aT-rechazar-dias-bloqueados.dc.html",
+  "E-M12T-tu-pago-lineas-nuevas.dc.html",
+  "E-M12aT-clases-por-dia-marcas.dc.html",
+  "E-M12bT-mis-pagos-nutricionista-en-revision.dc.html",
+  "E-F07T-notificaciones-administradora.dc.html",
+  "E-I14bT-mi-agenda-varias-sin-asistencia.dc.html",
+  "E-I14cT-clases-sin-asistencia.dc.html",
+  "E-I14dT-mi-agenda-siguiente-sin-asistencia.dc.html",
+  "E-M01fT-mis-pagos-nutricionista-sin-marcar.dc.html",
+  "E-N13T-mi-agenda-sin-marcar.dc.html",
+  "E-N13aT-evaluacion-sin-marcar.dc.html",
+  "E-N13bT-mi-agenda-asistencia-guardada.dc.html"
  ],
  "notes": {
   "n-rediseno-nuevos": {
@@ -612,6 +1204,20 @@
    "text": "Rediseño · tableros nuevos",
    "kind": "title1",
    "maxW": 3000
+  },
+  "r335": {
+   "x": 0,
+   "y": 5362,
+   "text": "Ronda 2 del rediseño · pantallas nuevas (follow-up 335)",
+   "kind": "title1",
+   "maxW": 10968
+  },
+  "r4": {
+   "x": 0,
+   "y": 13126,
+   "text": "Ronda 4 de la dueña · asistencia fuera de Mis pagos, evaluaciones sin marcar (follow-up 336)",
+   "kind": "title1",
+   "maxW": 10968
   }
  },
  "designSystems": []

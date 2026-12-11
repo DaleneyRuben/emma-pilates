@@ -75,7 +75,24 @@ describe("Staff push notifications (NOT-002)", () => {
       }),
     );
 
-    await waitFor(() => expect(screen.getByText("Revisar pago")).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByText("Confirmar pago")).toBeOnTheScreen());
+  });
+
+  // E-D43: «Venta con error» names the sale; it opens the report, not Confirmar pago.
+  it("opens the sale mistake from a tapped push", async () => {
+    const { device, screen } = await renderAdministrator();
+
+    await act(async () =>
+      device.tap({
+        notificationId,
+        type: "sale_mistake_reported",
+        destinationType: "payment",
+        destinationId: paymentId,
+      }),
+    );
+
+    expect(await screen.findByRole("header", { name: "Venta con error" })).toBeOnTheScreen();
+    expect(screen.queryByText("Confirmar pago")).toBeNull();
   });
 
   // ADR-0067: Staff see the explanation when their role's home first loads.
@@ -119,15 +136,13 @@ describe("Staff push notifications (NOT-002)", () => {
     await waitFor(() => expect(screen.getByTestId("push-permission-sheet")).toBeOnTheScreen());
     expect(screen.getByText("Entérate al momento")).toBeOnTheScreen();
     expect(
-      screen.getByText(
-        "Te avisamos apenas cambie una clase, llegue una reserva o haya un pago por revisar.",
-      ),
+      screen.getByText("Te avisamos cuando cambie una clase o haya algo por revisar."),
     ).toBeOnTheScreen();
-    // Audit SA-09 (E-A11): the 40×4 rosa 300 grabber, the bell on a 56 pt rosa 100 disc.
+    // E-A11: the 36×5 rosa 300 grabber, the bell on a 56 pt rosa 100 disc.
     const sheet = within(screen.getByTestId("push-permission-sheet"));
     expect(sheet.getByTestId("sheet-grabber")).toHaveStyle({
       backgroundColor: "#DAB9AB",
-      height: 4,
+      height: 5,
     });
     expect(sheet.getByTestId("push-permission-disc")).toHaveStyle({
       backgroundColor: "#F9E7DF",

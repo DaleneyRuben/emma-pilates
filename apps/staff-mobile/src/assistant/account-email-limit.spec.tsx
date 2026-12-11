@@ -6,8 +6,7 @@ import { assistantRoutes, invitation, newClient, openClientSearch } from "./assi
 
 jest.setTimeout(20_000);
 
-const accountLimit =
-  "Enviaste muchos correos en poco tiempo. Espera un momento para enviar otro; los enlaces que ya enviaste siguen sirviendo.";
+const accountLimit = "Enviaste muchos correos en poco tiempo.";
 
 const accountLimited = () =>
   new Response(JSON.stringify({ code: "staff_email_throttled", status: 429 }), {
@@ -51,7 +50,8 @@ describe("The staff Account's email limit (BE-013, follow-up 78)", () => {
     clearMobileQueryCache();
   });
 
-  it("draws a failed creation as the ruled kit aviso with ink words (E-C06f)", async () => {
+  // §7b: an error notice is red (E-C06f).
+  it("draws a failed creation as the ruled kit aviso with red words (E-C06f)", async () => {
     const screen = await openClientSearch({
       ...assistantRoutes(),
       "POST /api/v1/assistant/client-invitations": () =>
@@ -61,7 +61,7 @@ describe("The staff Account's email limit (BE-013, follow-up 78)", () => {
     await submitNewClient(screen);
 
     expect(await screen.findByText("No pudimos crear la cuenta. Inténtalo de nuevo.")).toHaveStyle({
-      color: "#93615D",
+      color: "#A04640",
       fontSize: 15,
     });
   });
@@ -104,11 +104,7 @@ describe("The staff Account's email limit (BE-013, follow-up 78)", () => {
     expect(await screen.findByRole("alert", { name: accountLimit })).toBeOnTheScreen();
     expect(screen.getByText("Podrás enviarlo en 14:52.")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Reenviar enlace" })).toBeDisabled();
-    expect(
-      screen.queryByText(
-        "Ya enviamos un correo a esa dirección hace poco. El enlace vigente sigue sirviendo.",
-      ),
-    ).toBeNull();
+    expect(screen.queryByText("Ya enviamos un correo a esa dirección hace poco.")).toBeNull();
   });
 
   it("keeps «Guardar correo» disabled while the Account waits", async () => {

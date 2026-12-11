@@ -1,5 +1,4 @@
 import {
-  getGetAssistantClientOverviewQueryKey,
   useGetAssistantClientInvoiceData,
   type AssistantCashPaymentDto,
   type PlanQuoteDto,
@@ -17,7 +16,6 @@ import {
   PrimaryButton,
   Screen,
   spacing,
-  Text,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
@@ -46,6 +44,7 @@ import { PaymentChargeBlock } from "./payment-charge-block";
 import { PaymentDone } from "./payment-done";
 import { PaymentMethodOptions, type PaymentMethod } from "./payment-method-options";
 import { PaymentStartDays } from "./payment-start-days";
+import { refreshClientAfterSale } from "./refresh-client-after-sale";
 
 type ConfirmNavigation = {
   goBack: () => void;
@@ -53,7 +52,10 @@ type ConfirmNavigation = {
   popToTop: () => void;
 };
 
-type Sent = { kind: "cash"; result: AssistantCashPaymentDto } | { kind: "transfer" };
+// The transfer keeps the payment id the API answered, for the sale result's
+// mistake report (ST-SALE-DONE).
+type Sent =
+  { kind: "cash"; result: AssistantCashPaymentDto } | { kind: "transfer"; paymentId: string };
 
 const paymentProblems: Record<string, string> = {
   subscription_not_expired: "La clienta ya tiene un plan activo.",
@@ -66,8 +68,6 @@ const paymentProblems: Record<string, string> = {
   start_date_before_booked_class:
     "La clienta tiene una clase reservada con su acceso actual. Elige un inicio después de esa clase.",
 };
-
-const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
 
 /**
  * S10 «Registrar pago», staff pick E3 C: what is collected on top, Efectivo
@@ -143,7 +143,7 @@ export function ConfirmCashPaymentScreen({
     setSubmitting(true);
     setFailure(null);
     try {
-      await api.recordFrontDeskTransfer(
+      const recorded = await api.recordFrontDeskTransfer(
         clientId,
         quote.id,
         branchId,
@@ -151,8 +151,9 @@ export function ConfirmCashPaymentScreen({
         start,
         invoiceData,
       );
+      void refreshClientAfterSale(queryClient, clientId);
       setLockedTo("qr");
-      setSent({ kind: "transfer" });
+      setSent({ kind: "transfer", paymentId: recorded.id });
     } catch (error) {
       refuse(error, "No pudimos enviar el comprobante. Inténtalo de nuevo.", "qr");
     } finally {
@@ -172,9 +173,7 @@ export function ConfirmCashPaymentScreen({
         start,
         invoiceData,
       );
-      await queryClient.invalidateQueries({
-        queryKey: getGetAssistantClientOverviewQueryKey(clientId),
-      });
+      await refreshClientAfterSale(queryClient, clientId);
       setLockedTo("cash");
       setSent({ kind: "cash", result: recorded });
     } catch (error) {
@@ -191,14 +190,15 @@ export function ConfirmCashPaymentScreen({
         <PaymentDone
           amount={result === null ? amount : formatMoney(result.payment.amountDueCentavos)}
           classes={describeClasses(result?.payment.classAllowance ?? quote.classAllowance)}
+          client={{ clientId, clientName, clientPhoto }}
           endsOn={result?.subscription ? formatListDate(result.subscription.endsOn) : undefined}
-          firstName={firstName(clientName)}
           kind={sent.kind}
           onBack={() => {
             if (workspace.split) workspace.show({ view: "overview", clientId });
             // Back to the tab's root: Clientas' search, or Hoy when the sale began there (E7).
             navigation.popToTop();
           }}
+          paymentId={sent.kind === "cash" ? sent.result.payment.id : sent.paymentId}
           scheduled={renewalStartsOn !== undefined}
           startsOn={nextStart === undefined ? undefined : formatListDate(nextStart)}
         />
@@ -207,25 +207,14 @@ export function ConfirmCashPaymentScreen({
   }
 
   const cash = method === "cash";
-  const branchMissing = branchId === null ? "Elige la sucursal de la venta" : undefined;
-  // E-P02: the hint and the button share the white footer panel.
-  // Redesign E-P02 (rule 27): the note and the button end the form, no footer panel.
+  // E-P02b, E-P03a/b, E-P05: a disabled button's label is its reason; while
+  // the photo uploads (E-P05c/d) it only waits, with its own words.
+  const branchMissing = branchId === null ? "Elige la sucursal" : undefined;
+  // Redesign E-P02 (rule 27): the refusal (red, E-P02c) and the button end
+  // the form, with no loose line.
   const footer = (
     <View style={styles.end} testID="payment-actions">
-      {failure !== null ? (
-        <View accessibilityLabel={failure} accessibilityRole="alert">
-          <NoticeRow bordered message={failure} />
-        </View>
-      ) : null}
-      <Text style={styles.note} variant="secundario">
-        {cash
-          ? `Confirma con el efectivo en mano: ${
-              renewalStartsOn === undefined
-                ? "el plan se activa al instante."
-                : "el plan queda programado para esa fecha."
-            }`
-          : "Queda pendiente hasta que administración lo apruebe. No entra en la caja."}
-      </Text>
+      {failure !== null ? <NoticeRow bordered danger message={failure} /> : null}
       {cash ? (
         <PrimaryButton
           busy={submitting}
@@ -248,9 +237,9 @@ export function ConfirmCashPaymentScreen({
           disabledReason={
             branchMissing ??
             (uploading !== null
-              ? "Espera a que termine de subir"
+              ? undefined
               : receipt === null
-                ? "Primero fotografía el comprobante"
+                ? "Falta el comprobante"
                 : (invoiceIncompleteNote(invoice) ?? undefined))
           }
           label={`Confirmar ${amount} por QR`}
@@ -268,7 +257,12 @@ export function ConfirmCashPaymentScreen({
       <CenteredCard maxWidth={520} style={styles.column}>
         <View style={bodyScroll.clip}>
           <FormScrollView contentContainerStyle={bodyScroll.content}>
-            <PaymentChargeBlock clientName={clientName} clientPhoto={clientPhoto} quote={quote} />
+            <PaymentChargeBlock
+              clientName={clientName}
+              clientPhoto={clientPhoto}
+              pending={!cash}
+              quote={quote}
+            />
             <PaymentMethodOptions
               lockedTo={lockedTo}
               onSelect={(next) => {
@@ -282,7 +276,7 @@ export function ConfirmCashPaymentScreen({
             />
             {cash ? null : (
               <>
-                <StudioQrCard amount={amount} />
+                <StudioQrCard />
                 <FrontDeskReceiptCard
                   onChoose={(source) => void chooseReceipt(source)}
                   receipt={receipt}
@@ -316,6 +310,5 @@ export function ConfirmCashPaymentScreen({
 const styles = StyleSheet.create({
   column: { gap: 0 },
   end: { gap: spacing.sm, marginTop: spacing.xs },
-  note: { textAlign: "center" },
   screen: { paddingHorizontal: spacing.lg },
 });

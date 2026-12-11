@@ -180,6 +180,6 @@ describe('rescheduleBooking', () => {
           now: () => new Date('2026-09-10T12:00:00Z'),
         },
       ),
-    ).rejects.toThrow('Booking access is denied');
+    ).rejects.toThrow('Booking is not reschedulable');
   });
 });

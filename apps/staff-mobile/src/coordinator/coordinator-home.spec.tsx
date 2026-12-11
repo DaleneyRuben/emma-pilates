@@ -1,0 +1,216 @@
+import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { Dimensions } from "react-native";
+
+import App from "../../App";
+import { requestedFreeze } from "../administrator/freeze-fixtures";
+import { session } from "../assistant/assistant-fixtures";
+import {
+  balonesFault,
+  faultsApi,
+  reformerFault,
+  withFaults,
+} from "../equipment-faults/equipment-faults-test-support";
+import { waiting } from "../invoices/invoices-flow-fixtures";
+import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
+import { contactAlert, dayOff, staffMember } from "../test-support/usability-fixtures";
+
+jest.setTimeout(20_000);
+
+type Route = (init?: RequestInit) => Response;
+
+const achumani = { id: "branch-achumani", name: "Achumani", address: "Calle 10 de Achumani" };
+
+const carla = contactAlert({ clientId: "client-carla", name: "Carla Mendoza" });
+const gabriela = contactAlert({
+  clientId: "client-gabriela",
+  name: "Gabriela Rojas",
+  reasons: [],
+  planReasons: ["plan_ends_within_5_days"],
+  planEndsOn: "2026-12-01",
+});
+const paola = contactAlert({
+  clientId: "client-paola",
+  name: "Paola Quiroga",
+  reasons: [],
+  planReasons: ["plan_expired_not_renewed"],
+  planEndsOn: "2026-11-18",
+});
+const rocio = contactAlert({
+  clientId: "client-rocio",
+  name: "Rocío Vargas",
+  phone: null,
+  reasons: [],
+  planReasons: ["plan_expired_not_renewed"],
+  planEndsOn: "2026-11-10",
+});
+
+const classToday = (id: string) => ({ ...session, id, branchId: achumani.id });
+
+const busy: Record<string, Route> = {
+  "/api/v1/administrator/contact-alerts": () =>
+    jsonResponse({ items: [rocio, paola, carla, gabriela], totalItems: 4 }),
+  "/api/v1/administrator/freezes": () => jsonResponse([requestedFreeze]),
+  "/api/v1/administrator/days-off": () =>
+    jsonResponse({
+      items: [
+        dayOff({ dayOffId: "day-off-old", state: "approved" }),
+        dayOff({ dayOffId: "day-off-new" }),
+      ],
+    }),
+  "/api/v1/sessions": () =>
+    jsonResponse([
+      classToday("session-a"),
+      classToday("session-b"),
+      classToday("session-c"),
+      {
+        ...classToday("session-cancelled"),
+        cancellation: { reason: "Instructora enferma", cancelledAt: new Date().toISOString() },
+      },
+    ]),
+  "/api/v1/staff/invoices": () =>
+    jsonResponse({
+      items: ["payment-1", "payment-2", "payment-3"].map((id) => ({ ...waiting, paymentId: id })),
+    }),
+};
+
+const allClear: Record<string, Route> = {
+  "/api/v1/administrator/contact-alerts": () => jsonResponse({ items: [], totalItems: 0 }),
+  "/api/v1/administrator/freezes": () => jsonResponse([]),
+  "/api/v1/administrator/days-off": () => jsonResponse({ items: [] }),
+  "/api/v1/sessions": () => jsonResponse([classToday("session-a")]),
+  "/api/v1/staff/invoices": () => jsonResponse({ items: [] }),
+};
+
+async function openHome(routes: Record<string, Route>, faults: unknown[] = []) {
+  const fetcher = withFaults(
+    routeFetcher({
+      "/api/v1/staff-members/current": () =>
+        jsonResponse(staffMember("coordinator", "Carolina Rivas", [achumani])),
+      "/api/v1/notifications/unread-count": () => jsonResponse({ unread: 0 }),
+      ...routes,
+    }),
+    faultsApi({ [achumani.id]: { open: faults, resolved: [] } }),
+  );
+  const screen = await render(<App runtime={createStaffRuntime(fetcher, "coordinator")} />);
+  await screen.findByRole("header", { name: "Inicio" });
+  return screen;
+}
+
+const tile = (screen: Awaited<ReturnType<typeof openHome>>, testID: string) =>
+  within(screen.getByTestId(testID));
+
+describe("the Coordinator's Inicio (E-K06)", () => {
+  afterEach(async () => {
+    await cleanup();
+    clearMobileQueryCache();
+    jest.restoreAllMocks();
+  });
+
+  it("leads with the first three to contact, the most urgent first", async () => {
+    const screen = await openHome(busy, [reformerFault, balonesFault]);
+
+    expect(await screen.findByRole("header", { name: "Para contactar · 4" })).toBeOnTheScreen();
+    expect(screen.getByText("Coordinadora")).toBeOnTheScreen();
+    const rows = screen.getAllByTestId(/^contact-row-/).map((row) => row.props.testID);
+    expect(rows).toEqual([
+      "contact-row-client-gabriela",
+      "contact-row-client-carla",
+      "contact-row-client-paola",
+    ]);
+    expect(screen.getByText("Vence el mar 1 dic")).toBeOnTheScreen();
+    expect(screen.getByText("Nueva · 7 días sin reservar")).toBeOnTheScreen();
+    expect(screen.queryByText("Rocío Vargas")).toBeNull();
+    // No money anywhere on her Inicio.
+    expect(screen.queryByText(/Bs/)).toBeNull();
+  });
+
+  it("counts what waits for her in tiles, and Facturas por subir across the row", async () => {
+    const screen = await openHome(busy, [reformerFault, balonesFault]);
+
+    await waitFor(() =>
+      expect(tile(screen, "coordinator-home-faults").getByText("2")).toBeTruthy(),
+    );
+    expect(tile(screen, "coordinator-home-freezes").getByText("1")).toBeTruthy();
+    expect(tile(screen, "coordinator-home-freezes").getByText("Por aprobar")).toBeTruthy();
+    expect(tile(screen, "coordinator-home-freezes").getByText("Congelamientos")).toBeTruthy();
+    // Only the pending request counts.
+    expect(tile(screen, "coordinator-home-days-off").getByText("1")).toBeTruthy();
+    expect(tile(screen, "coordinator-home-days-off").getByText("Por aprobar")).toBeTruthy();
+    expect(tile(screen, "coordinator-home-faults").getByText("Abiertas")).toBeTruthy();
+    // Today's standing classes at her Branch, the Branch as the tag.
+    await waitFor(() =>
+      expect(tile(screen, "coordinator-home-classes").getByText("3")).toBeTruthy(),
+    );
+    expect(tile(screen, "coordinator-home-classes").getByText("Achumani")).toBeTruthy();
+    expect(tile(screen, "coordinator-home-classes").getByText("Clases de hoy")).toBeTruthy();
+    await waitFor(() =>
+      expect(tile(screen, "coordinator-home-invoices").getByText("3")).toBeTruthy(),
+    );
+    expect(tile(screen, "coordinator-home-invoices").getByText("Facturas por subir")).toBeTruthy();
+    expect(screen.queryByTestId("coordinator-home-invoices-pill")).toBeNull();
+  });
+
+  it("says nobody waits and drops the tags when all is clear (E-K06a)", async () => {
+    const screen = await openHome(allClear);
+
+    expect(await screen.findByText("Nadie para contactar")).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Para contactar" })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Ver todas" })).toBeNull();
+    expect(tile(screen, "coordinator-home-freezes").getByText("0")).toBeTruthy();
+    expect(screen.queryByTestId("coordinator-home-freezes-pill")).toBeNull();
+    expect(screen.queryByTestId("coordinator-home-days-off-pill")).toBeNull();
+    expect(screen.queryByTestId("coordinator-home-faults-pill")).toBeNull();
+    expect(screen.queryByText("Por aprobar")).toBeNull();
+    await waitFor(() =>
+      expect(tile(screen, "coordinator-home-classes").getByText("Achumani")).toBeTruthy(),
+    );
+  });
+
+  it("opens Para contactar from «Ver todas» and a Client's sheet from her row", async () => {
+    const screen = await openHome(busy);
+
+    await fireEvent.press(await screen.findByTestId("contact-row-client-carla"));
+    expect(await screen.findByRole("button", { name: "Llamar a Carla Mendoza" })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Cerrar" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Llamar a Carla Mendoza" })).toBeNull(),
+    );
+
+    await fireEvent.press(screen.getByRole("button", { name: "Ver todas" }));
+    expect(await screen.findByRole("header", { name: "Para contactar" })).toBeOnTheScreen();
+    expect(await screen.findByText("Rocío Vargas")).toBeOnTheScreen();
+  });
+
+  it("opens each tile's list over Inicio", async () => {
+    const screen = await openHome(busy, [reformerFault]);
+
+    await fireEvent.press(await screen.findByTestId("coordinator-home-freezes"));
+    expect(await screen.findByRole("header", { name: "Congelamientos" })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: /Inicio/ }));
+
+    await fireEvent.press(await screen.findByTestId("coordinator-home-days-off"));
+    expect(await screen.findByRole("header", { name: "Días libres" })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: /Inicio/ }));
+
+    await fireEvent.press(await screen.findByTestId("coordinator-home-faults"));
+    expect(await screen.findByRole("header", { name: "Fallas de equipos" })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: /Inicio/ }));
+
+    await fireEvent.press(await screen.findByTestId("coordinator-home-invoices"));
+    expect(await screen.findByRole("header", { name: "Facturas" })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: /Inicio/ }));
+
+    await fireEvent.press(await screen.findByTestId("coordinator-home-classes"));
+    expect(await screen.findByRole("header", { name: "Horario" })).toBeOnTheScreen();
+  });
+
+  it("keeps the mosaic in a 560 column on a tablet (E-K06T)", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
+    const screen = await openHome(busy);
+
+    expect(await screen.findByTestId("coordinator-home-column")).toHaveStyle({ maxWidth: 560 });
+  });
+});

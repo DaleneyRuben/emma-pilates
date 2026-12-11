@@ -169,14 +169,24 @@ describe('slot materialization', () => {
 describe('booking and cancellation windows', () => {
   const startsAt = at('2026-09-28T13:00:00.000Z');
 
-  it('closes booking and Client cancellation exactly 3 hours before the start', () => {
-    expect(isEvaluationBookable(startsAt, at('2026-09-28T09:59:59.999Z'))).toBe(
-      true,
+  it('closes booking and Client cancellation at the studio cancellation window', () => {
+    // BG-1 (owner 2026-12-05): Evaluations follow the classes' window.
+    const window = 150;
+    expect(
+      isEvaluationBookable(startsAt, at('2026-09-28T10:29:59.999Z'), window),
+    ).toBe(true);
+    expect(
+      isEvaluationBookable(startsAt, at('2026-09-28T10:30:00.000Z'), window),
+    ).toBe(false);
+    expect(cancellableUntil(startsAt, window)).toEqual(
+      at('2026-09-28T10:30:00.000Z'),
     );
-    expect(isEvaluationBookable(startsAt, at('2026-09-28T10:00:00.000Z'))).toBe(
-      false,
+  });
+
+  it('follows a changed window', () => {
+    expect(cancellableUntil(startsAt, 60)).toEqual(
+      at('2026-09-28T12:00:00.000Z'),
     );
-    expect(cancellableUntil(startsAt)).toEqual(at('2026-09-28T10:00:00.000Z'));
   });
 
   it('holds a pending transfer for 24 hours and no longer', () => {

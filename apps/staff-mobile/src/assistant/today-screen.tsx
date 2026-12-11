@@ -61,7 +61,8 @@ export function TodayScreen() {
   const refreshControl = usePullToRefresh(refreshKeys);
   const branch = branches.branch;
   const eyebrow = `${roleLabel} · ${formatTitleDate(boliviaCivilDate(new Date()))}`;
-  const title = branch === null ? "Hoy" : `Hoy en ${branch.name}`;
+  // E-S01a: with several Branches the field under the title names the one picked.
+  const title = branch === null || branches.options.length > 1 ? "Hoy" : `Hoy en ${branch.name}`;
 
   const open = (clientId: string) => {
     if (!workspace.split) {

@@ -1,6 +1,6 @@
 import { addCivilDays } from "@pilates/mobile-core";
 
-import { type ApprovedFreeze, weekdayAndDay } from "../booking/frozen-day";
+import type { ApprovedFreeze } from "../booking/frozen-day";
 import { freezeRange } from "../subscription/freeze-window";
 import { HomeNotice } from "./home-notice";
 
@@ -16,7 +16,10 @@ export function freezeToAnnounce(
   return freeze.startsOn <= addCivilDays(today, announceDays) ? freeze : null;
 }
 
-/** C1 C (owner 2026-11-19): «Plan congelado» on Inicio, with the day she is back. */
+/**
+ * C1 C (owner 2026-11-19): «Plan congelado» on Inicio with its days. Round 2
+ * (C02g): the range is the whole message, without «No puedes reservar…».
+ */
 export function HomeFreezeNotice({
   freeze,
   onOpen,
@@ -24,11 +27,10 @@ export function HomeFreezeNotice({
   freeze: ApprovedFreeze;
   onOpen: () => void;
 }) {
-  const back = weekdayAndDay(addCivilDays(freeze.endsOn, 1)).toLowerCase();
   return (
     <HomeNotice
       eyebrow="Plan congelado"
-      lines={[`No puedes reservar esos días. Vuelves el ${back}.`]}
+      lines={[]}
       link={{ label: "Ver mi congelamiento", onPress: onOpen, testID: "home-freeze-open" }}
       onPress={onOpen}
       testID="home-freeze-notice"

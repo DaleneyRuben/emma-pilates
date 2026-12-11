@@ -61,8 +61,6 @@ describe("The Evaluación nutricional header", () => {
   it("says the free one of the quarter is used and gives the price", async () => {
     const screen = await openProfileRow(offered("used"), "Evaluación nutricional");
 
-    expect(
-      await screen.findByText("Ya usaste la gratis de este trimestre · Bs 70."),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText("Ya usaste la gratis de este trimestre.")).toBeOnTheScreen();
   });
 });

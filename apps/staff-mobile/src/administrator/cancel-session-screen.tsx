@@ -1,19 +1,19 @@
-import { capacityLabel } from "@pilates/api-contracts";
+import { useGetSession, type SessionDetailDto } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
+  colors,
   FootScrollView,
   formatTimeRange,
   IconRow,
-  InlineError,
+  LoadingState,
   NoticeRow,
   PrimaryButton,
+  QueryFailure,
   Screen,
   spacing,
   StateScreen,
   surfaces,
   Text,
-  TextButton,
-  useStudioRules,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
@@ -23,10 +23,39 @@ import { StyleSheet, View } from "react-native";
 import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
+import { capacityLine } from "../ui/capacity-text";
+import type { CancelSessionParams } from "../navigation/staff-route-params";
 import { dayHeading } from "../ui/session-time";
+import { useIsTablet } from "../ui/use-is-tablet";
 import { ValueRow } from "../ui/value-row";
 import { AdministratorApiError, createAdministratorApi } from "./administrator-api";
 import type { CancellableSession } from "./cancel-class-screen";
+
+/** What Cancelar clase shows of the class, from the picker or loaded by its id. */
+type CancelTarget = Pick<
+  CancellableSession,
+  | "availableSeats"
+  | "bookedCount"
+  | "branchName"
+  | "capacity"
+  | "classTypeName"
+  | "endsAt"
+  | "id"
+  | "startsAt"
+  | "trainerName"
+>;
+
+const targetOf = (session: SessionDetailDto): CancelTarget => ({
+  availableSeats: session.availableSeats,
+  bookedCount: session.bookedCount,
+  branchName: session.branch.name,
+  capacity: session.capacity,
+  classTypeName: session.classType.name,
+  endsAt: session.endsAt,
+  id: session.id,
+  startsAt: session.startsAt,
+  trainerName: session.trainerName,
+});
 
 type CancelSessionNavigation = { goBack: () => void };
 
@@ -47,22 +76,41 @@ function refusal(error: unknown): string {
   return "No hay conexión con el estudio. Revisa tu internet e inténtalo de nuevo.";
 }
 
-// «2 h 30» for the Studio Setting's minutes (BKM-004).
-const windowLabel = (minutes: number) =>
-  minutes % 60 === 0 ? `${minutes / 60} h` : `${Math.floor(minutes / 60)} h ${minutes % 60}`;
+/**
+ * S14 Cancelar clase (v2), with a short confirmation for an empty class. It
+ * opens from «Cancelar una clase» with the chosen class, or from a class
+ * roster (E-H12 «Cancelar esta clase») with only its id, and then loads it.
+ */
+export function CancelSessionScreen({ route }: { route: { params: CancelSessionParams } }) {
+  const { params } = route;
+  if ("session" in params) return <CancelSession session={params.session} />;
+  return <CancelSessionById sessionId={params.sessionId} />;
+}
 
-/** S14 Cancelar clase (v2), with a short confirmation for an empty class. */
-export function CancelSessionScreen({
-  route,
-}: {
-  route: { params: { session: CancellableSession } };
-}) {
+function CancelSessionById({ sessionId }: { sessionId: string }) {
+  const navigation = useNavigation<CancelSessionNavigation>();
+  const fetcher = useStaffFetcher();
+  const detail = useGetSession(sessionId, { fetcher });
+  if (detail.data?.status === 200) return <CancelSession session={targetOf(detail.data.data)} />;
+  return (
+    <Screen style={styles.screen}>
+      <BackBar onBack={() => navigation.goBack()} title="Cancelar clase" />
+      {detail.isPending ? (
+        <LoadingState label="Cargando la clase" />
+      ) : (
+        <QueryFailure label="No pudimos cargar la clase." onRetry={() => void detail.refetch()} />
+      )}
+    </Screen>
+  );
+}
+
+function CancelSession({ session }: { session: CancelTarget }) {
   const navigation = useNavigation<CancelSessionNavigation>();
   const fetcher = useStaffFetcher();
   const queryClient = useQueryClient();
   const api = useMemo(() => createAdministratorApi(fetcher), [fetcher]);
-  const rules = useStudioRules(fetcher);
-  const { session } = route.params;
+  // E-D14T: the filters beside the panel already name the Branch.
+  const tablet = useIsTablet();
   const [submitting, setSubmitting] = useState(false);
   const [affected, setAffected] = useState<number | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -85,7 +133,7 @@ export function CancelSessionScreen({
   const time = formatTimeRange(session.startsAt, session.endsAt);
   const header = <BackBar onBack={() => navigation.goBack()} title="Cancelar clase" />;
 
-  // E-D15: the state card, what was cancelled, and the way back on the footer.
+  // E-D15: the state card, what was cancelled, and one solid «Listo».
   if (affected !== null) {
     return (
       <Screen style={styles.screen}>
@@ -97,10 +145,10 @@ export function CancelSessionScreen({
             layout="result"
             note={
               affected === 0
-                ? "La clase no tenía reservas."
+                ? undefined
                 : affected === 1
-                  ? "Avisamos a la clienta y recuperó su clase."
-                  : `Avisamos a las ${affected} clientas y cada una recuperó su clase.`
+                  ? "Avisamos a la clienta."
+                  : `Avisamos a las ${affected} clientas.`
             }
             testID="cancel-session-done"
             tightResult
@@ -112,7 +160,7 @@ export function CancelSessionScreen({
           </RowCard>
           {/* Redesign (rule 27): the actions end the content, no footer panel. */}
           <View style={bodyScroll.end}>
-            <PrimaryButton label="Volver a las clases" onPress={() => navigation.goBack()} />
+            <PrimaryButton label="Listo" onPress={() => navigation.goBack()} />
           </View>
         </FootScrollView>
       </Screen>
@@ -127,8 +175,10 @@ export function CancelSessionScreen({
         <View style={styles.card}>
           <Text variant="titulo-bloque">{session.classTypeName}</Text>
           <Text variant="cuerpo">{`${day} · ${time}`}</Text>
-          <Text variant="cuerpo">{`${session.trainerName} · ${session.branchName}`}</Text>
-          <Text variant="cuerpo">{capacityLabel(session.bookedCount, session.capacity)}</Text>
+          <Text variant="cuerpo">
+            {tablet ? session.trainerName : `${session.trainerName} · ${session.branchName}`}
+          </Text>
+          <Text variant="cuerpo">{capacityLine(session)}</Text>
         </View>
         {empty ? null : (
           <RowCard label="Qué va a pasar">
@@ -141,37 +191,26 @@ export function CancelSessionScreen({
                   : `Se cancelan las ${session.bookedCount} reservas`
               }
             />
-            <IconRow
-              disc
-              icon="check"
-              label={
-                rules === undefined
-                  ? "Cada clienta recupera su clase, aun dentro del plazo de cancelación"
-                  : `Cada clienta recupera su clase, aun fuera del plazo de ${windowLabel(rules.cancellationWindowMinutes)}`
-              }
-            />
-            <IconRow disc icon="bell" label="Avisamos a cada clienta por notificación" />
+            <IconRow disc icon="check" label="Cada clienta recupera su clase" />
+            <IconRow disc icon="bell" label="Avisamos a cada clienta" />
           </RowCard>
         )}
-        {/* E-D14, E-D14a: the kit aviso with its rosa 200 rule. */}
-        <NoticeRow
-          bordered
-          testID="cancel-session-notice"
-          message={
-            empty
-              ? "Esto no se puede deshacer. La clase no tiene reservas."
-              : "Esto no se puede deshacer."
-          }
-        />
+        {/* E-D14, E-D14a: the kit aviso with its rosa 200 rule (kept, OQ-24). */}
+        <NoticeRow bordered message="No se puede deshacer." testID="cancel-session-notice" />
+        {failure === null ? null : (
+          <View accessibilityLabel={failure} accessibilityRole="alert">
+            {/* E-D14d: the refusal in a red notice box (§7b). */}
+            <NoticeRow
+              bordered
+              danger
+              message={failure}
+              style={styles.failure}
+              testID="cancel-session-failure"
+            />
+          </View>
+        )}
         {/* Redesign (rule 27): the actions end the content, no footer panel. */}
         <View style={bodyScroll.end}>
-          {failure === null ? null : (
-            <View accessibilityLabel={failure} accessibilityRole="alert">
-              <InlineError field style={styles.failure}>
-                {failure}
-              </InlineError>
-            </View>
-          )}
           <PrimaryButton
             busy={submitting}
             label="Sí, cancelar clase"
@@ -179,8 +218,6 @@ export function CancelSessionScreen({
             testID="cancel-session-confirm"
             tone="error"
           />
-          {/* E-D14T (audit SC-14): «Volver» ends the panel too; there it closes it. */}
-          <TextButton label="Volver" onPress={() => navigation.goBack()} />
         </View>
       </FootScrollView>
     </Screen>
@@ -189,6 +226,6 @@ export function CancelSessionScreen({
 
 const styles = StyleSheet.create({
   card: { ...surfaces.card, gap: spacing.smd, padding: spacing.lg },
-  failure: { textAlign: "center" },
+  failure: { borderColor: colors.destructivo },
   screen: { paddingHorizontal: spacing.lg },
 });

@@ -32,6 +32,7 @@ import { boliviaToday } from "../../../lib/bolivia-time";
 import { formatBolivianos, parseBolivianos } from "../../../lib/money";
 import { refreshAfterSalaryPayment } from "../../back-office-cache";
 import { backOfficeProblem } from "../../back-office-problems";
+import { attendancePendingMessage } from "../attendance-pending-message";
 import type { DoneNoticeText } from "../pay-done-notice";
 import { formatPayPeriod } from "../pay-period-search";
 import { PayoutQrSlot } from "../payout-qr/payout-qr-slot";
@@ -58,6 +59,12 @@ const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
 function failureOf(error: unknown, row: StaffPayRowDto): string {
   if (isApiError(error) && error.code === "pay_statement_month_open") {
     return `Todavía no se puede pagar: su sueldo se paga desde el ${formatListDate(row.statement.approvableOn)}.`;
+  }
+  if (isApiError(error) && error.code === "pay_statement_attendance_pending") {
+    return attendancePendingMessage(
+      row.statement.staffMemberName,
+      row.role === "nutritionist",
+    );
   }
   // Review: another Administrator paid her first.
   if (isApiError(error) && error.code === "pay_statement_already_paid") {

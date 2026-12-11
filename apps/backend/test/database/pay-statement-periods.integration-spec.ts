@@ -39,7 +39,10 @@ describe('pay statements for any period', () => {
   const branchId = deterministicId('branch:centro');
   const classTypeId = deterministicId('class-type:reformer');
 
-  const statements = (now: Date = fixtureNow) =>
+  // Drafts run after every class below has ended: a class still ahead pays
+  // nothing yet (tester, round 4, 2026-12-10).
+  const afterClasses = new Date('2027-08-01T12:00:00.000Z');
+  const statements = (now: Date = afterClasses) =>
     createPrismaPayStatements(world.prisma, {
       now: () => now,
       factsOfMonth: (from, until) =>

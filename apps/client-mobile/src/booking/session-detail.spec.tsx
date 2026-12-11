@@ -53,7 +53,8 @@ describe("Client Session detail", () => {
     expect(screen.getByText(/^75 minutos · termina /)).toBeOnTheScreen();
     expect(facts.getByText("3 lugares")).toBeOnTheScreen();
     expect(screen.getByText(classType.description)).toBeOnTheScreen();
-    expect(screen.getByText("Usarás 1 de tus 5 clases.")).toBeOnTheScreen();
+    // C04: the button stands alone, with no «Usarás 1 de tus 5 clases.».
+    expect(screen.queryByText(/^Usarás/)).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Reservar esta clase" }));
 
@@ -61,7 +62,7 @@ describe("Client Session detail", () => {
       expect(screen.getByText("Reserva confirmada")).toBeOnTheScreen();
     });
     expect(booked).toHaveBeenCalledWith(expect.stringMatching(/^[0-9a-f-]{36}$/));
-    expect(screen.getByText("Te quedan 4 clases en tu plan")).toBeOnTheScreen();
+    expect(screen.getByText("Te quedan 4 clases")).toBeOnTheScreen(); // Round 2 (C05g)
     // Follow-up 225 §7: the toast stays until its × closes it.
     await fireEvent.press(screen.getByRole("button", { name: "Cerrar aviso" }));
     await waitFor(() => expect(screen.queryByText("Reserva confirmada")).toBeNull());
@@ -89,13 +90,9 @@ describe("Client Session detail", () => {
     });
     await fireEvent.press(screen.getByRole("button", { name: "Reservar esta clase" }));
     await waitFor(() => expect(screen.getByText("Reserva confirmada")).toBeOnTheScreen());
-    expect(screen.queryByText(/Te quedan \d+ clases en tu plan/)).toBeNull();
-    // Walkthrough n.º 19 (C05j): good news, with the day and the time.
-    expect(
-      screen.getByText(
-        /^Usaste tu pase de invitada\. ¡Te esperamos el [a-zé]{3} \d{1,2} a las \d{2}:\d{2}!$/,
-      ),
-    ).toBeOnTheScreen();
+    expect(screen.queryByText(/Te quedan \d+ clases/)).toBeNull();
+    // Round 2 (C05j): one short sentence; never «gratis» (OQ-1, ADR-0016).
+    expect(screen.getByText("Usaste tu pase de invitada.")).toBeOnTheScreen();
     expect(screen.queryByText("Tu pase de invitada ya se usó.")).toBeNull();
   });
 
@@ -116,9 +113,10 @@ describe("Client Session detail", () => {
     expect(
       screen.queryByRole("button", { name: "Unirme a la lista de espera" }),
     ).not.toBeOnTheScreen();
-    expect(
-      screen.getByText("Falta poco para la clase, así que la lista de espera ya cerró."),
-    ).toBeOnTheScreen();
+    // C04h: the reason is the off button's own label.
+    expect(screen.getByRole("button", { name: "Lista de espera cerrada" })).toBeDisabled();
+    expect(screen.getByText("Lista de espera cerrada")).toBeOnTheScreen();
+    expect(screen.queryByText(/Falta poco para la clase/)).toBeNull();
   });
 
   it("offers the Waitlist when the Session is full", async () => {
@@ -134,15 +132,21 @@ describe("Client Session detail", () => {
       0,
     );
 
-    expect(screen.getByText("La lista de espera no usa clases de tu plan")).toBeOnTheScreen();
-    expect(screen.getByText("Te avisamos si se libera un lugar")).toBeOnTheScreen();
+    // C04b: no loose lines around the button.
+    expect(screen.queryByText("La lista de espera no usa clases de tu plan")).toBeNull();
+    expect(screen.queryByText("Te avisamos si se libera un lugar")).toBeNull();
     expect(screen.queryByRole("button", { name: "Reservar esta clase" })).not.toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Unirme a la lista de espera" }));
 
+    // C04g: the hero's tag says it, and the footer offers the way out.
     await waitFor(() => {
-      expect(screen.getByText("Ya estás en la lista de espera.")).toBeOnTheScreen();
+      expect(screen.getByRole("button", { name: "Salir de la lista de espera" })).toBeOnTheScreen();
     });
+    expect(
+      within(screen.getByTestId("session-hero")).getByText("En lista de espera"),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText("Ya estás en la lista de espera.")).toBeNull();
     expect(joined).toHaveBeenCalled();
   });
 
@@ -163,12 +167,10 @@ describe("Client Session detail", () => {
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "Activar notificaciones" })).toBeOnTheScreen();
     });
-    // Walkthrough n.º 16: the owner's global copy for the Client app.
+    // Walkthrough n.º 16, board CP and OQ-6: the one copy for the Client app.
     expect(screen.getByText("No te pierdas ninguna clase")).toBeOnTheScreen();
     expect(
-      screen.getByText(
-        "Te avisamos antes de cada clase y cuando haya novedades sobre tus reservas, tu plan o tus pagos.",
-      ),
+      screen.getByText("Te avisamos antes de cada clase y de novedades de tu plan."),
     ).toBeOnTheScreen();
   });
 
@@ -243,7 +245,9 @@ describe("Client Session detail", () => {
     const { screen } = await openDetail({}, 0, 3);
 
     expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeDisabled();
-    expect(screen.getByText("No te quedan clases en tu plan.")).toBeOnTheScreen();
+    // C04d: the reason is the off button's label, with no line under it.
+    expect(screen.getByText("Sin clases en tu plan")).toBeOnTheScreen();
+    expect(screen.queryByText("No te quedan clases en tu plan.")).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Comprar un plan" }));
 

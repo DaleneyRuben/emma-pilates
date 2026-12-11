@@ -38,7 +38,7 @@ describe("the plan card names the plan's Freeze", () => {
     expect(
       screen.getByText(`Congelado del ${formatListDate(startsOn)} al ${formatListDate(endsOn)}`),
     ).toBeOnTheScreen();
-    expect(screen.getByText("Aprobado · no puede reservar esos días")).toBeOnTheScreen();
+    expect(screen.getByText("Aprobado")).toBeOnTheScreen();
   });
 
   it("names a Freeze still in review", async () => {
@@ -51,7 +51,7 @@ describe("the plan card names the plan's Freeze", () => {
         `Pidió congelar del ${formatListDate(startsOn)} al ${formatListDate(endsOn)}`,
       ),
     ).toBeOnTheScreen();
-    expect(screen.getByText("Está por revisar")).toBeOnTheScreen();
+    expect(screen.getByText("Por revisar")).toBeOnTheScreen();
   });
 
   it("says nothing of a Freeze that ended, was refused or was withdrawn", async () => {

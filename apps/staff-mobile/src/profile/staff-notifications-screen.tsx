@@ -11,7 +11,6 @@ import {
   FootScrollView,
   illustrations,
   LoadingState,
-  OutlinedButton,
   QueryFailure,
   Screen,
   ScreenTopBar,
@@ -32,6 +31,7 @@ import {
   type StaffNotificationRoute,
 } from "../notifications/notification-destinations";
 import { groupNotifications } from "../notifications/notification-groups";
+import { openNoticeRoute } from "../notifications/open-notice-route";
 import { DeniedNotice, NotificationEntries } from "../notifications/notification-entries";
 import { splitStaffNotices } from "../notifications/review-notices";
 import { ReviewSections } from "../notifications/review-sections";
@@ -47,13 +47,12 @@ const queryKeys = [getListNotificationsQueryKey(params), getGetUnreadNotificatio
  * of the same kind collapse into one row, unread marked by a dot only.
  */
 export function StaffNotificationsScreen() {
-  const navigation = useNavigation<{
-    goBack: () => void;
-    navigate: {
-      (...route: StaffNotificationRoute): void;
-      (tab: "AgendaTab"): void;
-    };
-  }>();
+  const navigation = useNavigation<
+    Parameters<typeof openNoticeRoute>[0] & {
+      goBack: () => void;
+      navigate: (...route: StaffNotificationRoute) => void;
+    }
+  >();
   const backLabel = usePreviousScreenLabel();
   const fetcher = useStaffFetcher();
   const role = useMobileIdentity().session?.role;
@@ -108,20 +107,15 @@ export function StaffNotificationsScreen() {
 
   const items = notifications.data.data.items.filter((item) => !removal.isRemoved(item.id));
   if (items.length === 0) {
-    const back =
-      role === "trainer" || role === "nutritionist"
-        ? { label: "Volver a mi agenda", onPress: () => navigation.navigate("AgendaTab") }
-        : { label: "Volver", onPress: () => navigation.goBack() };
+    // E-F08, E-F08a: the drawing and the title; the header leads back.
     return (
       <Screen style={styles.screen}>
         {header()}
         <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
           <DeniedNotice />
           <EmptyState
-            action={<OutlinedButton label={back.label} onPress={back.onPress} />}
             icon="bell"
             illustration={illustrations.side}
-            message="Te avisaremos aquí cuando haya algo que necesite tu atención."
             title="No tienes notificaciones."
             variant="plain"
           />
@@ -138,8 +132,9 @@ export function StaffNotificationsScreen() {
       role,
       notification.destinationType ?? null,
       notification.destinationId ?? null,
+      notification.type,
     );
-    if (route !== null) navigation.navigate(...route);
+    if (route !== null) openNoticeRoute(navigation, route);
   };
 
   const anyUnread = items.some((item) => !item.readAt);

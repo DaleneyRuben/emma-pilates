@@ -126,11 +126,7 @@ describe("AW24 Editar miembro contact", () => {
       within(panel).getByRole("button", { name: "Guardar cambios" }),
     );
 
-    expect(
-      await within(panel).findByText(
-        "Escribe su celular. Lo necesitamos para escribirle por WhatsApp.",
-      ),
-    ).toBeVisible();
+    expect(await within(panel).findByText("Escribe su celular.")).toBeVisible();
     expect(sent).toEqual([]);
   });
 

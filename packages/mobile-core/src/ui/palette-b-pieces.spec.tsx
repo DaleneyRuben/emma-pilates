@@ -188,7 +188,7 @@ describe("PhoneField (FormB)", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Escribe 8 dígitos.");
     expect(screen.getByText("Escribe 8 dígitos.")).toHaveStyle(textVariants.secundario);
     expect(screen.getByTestId("phone-field-box")).toHaveStyle({
-      borderColor: "#93615D",
+      borderColor: "#A04640",
       borderWidth: 2,
     });
   });

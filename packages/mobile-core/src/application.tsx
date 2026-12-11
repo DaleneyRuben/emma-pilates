@@ -38,6 +38,7 @@ import { fontAssets } from "./ui/fonts";
 import { useReleaseLaunchSplash } from "./ui/launch-splash";
 import { LoadingState } from "./ui/loading-state";
 import { QueryFailure } from "./ui/query-failure";
+import { RecoveryCopyProvider } from "./ui/recovery-screen";
 import { RenderErrorBoundary } from "./ui/render-error-boundary";
 import { Screen } from "./ui/screen";
 
@@ -281,28 +282,31 @@ export function MobileApplication({
   // (recoveryScreenLayout) so a failed screen keeps the navigator (MOB-053).
   return (
     <SafeAreaProvider initialMetrics={windowMetrics}>
-      <RenderErrorBoundary>
-        <MobileQueryProvider>
-          <VerifiedLinkProvider
-            allowedHosts={mobileRuntime.allowedLinkHosts}
-            identityKind={mobileRuntime.linkIdentityKind}
-            source={mobileRuntime.linkSource}
-          >
-            <MobileIdentityProvider manager={mobileRuntime.sessionManager}>
-              <IdentityNavigation
-                Navigation={Navigation}
-                authenticationApi={mobileRuntime.authenticationApi}
-                apiBaseUrl={mobileRuntime.apiBaseUrl}
-                apiFetcher={mobileRuntime.apiFetcher}
-                installationIdentifier={mobileRuntime.installationIdentifier}
-                login={mobileRuntime.login}
-                pendingRegistrationStore={mobileRuntime.pendingRegistrationStore}
-                pushPlatform={mobileRuntime.pushPlatform}
-              />
-            </MobileIdentityProvider>
-          </VerifiedLinkProvider>
-        </MobileQueryProvider>
-      </RenderErrorBoundary>
+      {/* Each app's own «Algo salió mal» sentence (C02z, E-A13a). */}
+      <RecoveryCopyProvider app={mobileRuntime.linkIdentityKind}>
+        <RenderErrorBoundary>
+          <MobileQueryProvider>
+            <VerifiedLinkProvider
+              allowedHosts={mobileRuntime.allowedLinkHosts}
+              identityKind={mobileRuntime.linkIdentityKind}
+              source={mobileRuntime.linkSource}
+            >
+              <MobileIdentityProvider manager={mobileRuntime.sessionManager}>
+                <IdentityNavigation
+                  Navigation={Navigation}
+                  authenticationApi={mobileRuntime.authenticationApi}
+                  apiBaseUrl={mobileRuntime.apiBaseUrl}
+                  apiFetcher={mobileRuntime.apiFetcher}
+                  installationIdentifier={mobileRuntime.installationIdentifier}
+                  login={mobileRuntime.login}
+                  pendingRegistrationStore={mobileRuntime.pendingRegistrationStore}
+                  pushPlatform={mobileRuntime.pushPlatform}
+                />
+              </MobileIdentityProvider>
+            </VerifiedLinkProvider>
+          </MobileQueryProvider>
+        </RenderErrorBoundary>
+      </RecoveryCopyProvider>
       <StatusBar style="auto" />
     </SafeAreaProvider>
   );

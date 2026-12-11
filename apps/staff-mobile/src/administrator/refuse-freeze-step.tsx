@@ -1,12 +1,4 @@
-import {
-  Chip,
-  FormField,
-  OutlinedButton,
-  PrimaryButton,
-  spacing,
-  surfaces,
-  Text,
-} from "@pilates/mobile-core";
+import { Chip, FormField, PrimaryButton, spacing, surfaces, Text } from "@pilates/mobile-core";
 import { useState, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
@@ -23,24 +15,22 @@ import { FootColumnScrollView } from "../ui/foot-column";
 
 /**
  * E9 B (owner 2026-11-19, E-D11): the refusal's reason as chips in a white
- * card under «Motivo», an optional message, the «Esto no se puede deshacer»
- * card, then, on the white footer panel,
- * «Rechazar y avisar a <clienta>» and «Volver». This step is the destructive
- * decision's confirmation (FIX-089).
+ * card under «Motivo», an optional message, the card saying she may ask
+ * again, then «Rechazar y avisar a <clienta>». This step is the destructive
+ * decision's confirmation (FIX-089), so it carries no «No se puede deshacer.»
+ * (OQ-24 a). The way back is the header's.
  */
 export function RefuseFreezeStep({
   busy,
   error,
   firstName,
   header,
-  onBack,
   onRefuse,
 }: {
   busy: boolean;
   error: ReactNode;
   firstName: string;
   header: ReactNode;
-  onBack: () => void;
   onRefuse: (refusalReason: string) => void;
 }) {
   const [reason, setReason] = useState<RefusalReason | null>(null);
@@ -70,7 +60,6 @@ export function RefuseFreezeStep({
         </View>
         <View style={styles.card}>
           <FormField
-            hint="Ej.: Necesitamos 48 h de aviso para congelar."
             label={`Mensaje para ${firstName}`}
             maxLength={refusalMessageLimit(reason)}
             multiline
@@ -80,7 +69,6 @@ export function RefuseFreezeStep({
           />
         </View>
         <View style={styles.notice} testID="refuse-freeze-notice">
-          <Text variant="titulo-fila">Esto no se puede deshacer</Text>
           <Text variant="cuerpo">{`${firstName} podrá pedir otro congelamiento.`}</Text>
         </View>
         {error}
@@ -89,18 +77,12 @@ export function RefuseFreezeStep({
           <PrimaryButton
             busy={busy}
             disabled={text === undefined}
-            disabledReason={refusalDisabledReason(reason, message, firstName)}
+            disabledReason={refusalDisabledReason(reason, message)}
             label={`Rechazar y avisar a ${firstName}`}
             onPress={() => {
               if (text !== undefined) onRefuse(text);
             }}
             tone="error"
-          />
-          <OutlinedButton
-            disabled={busy}
-            label="Volver"
-            onPress={onBack}
-            testID="refuse-freeze-back"
           />
         </View>
       </FootColumnScrollView>

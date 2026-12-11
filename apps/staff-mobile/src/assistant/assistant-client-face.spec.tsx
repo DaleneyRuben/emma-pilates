@@ -61,7 +61,7 @@ describe("The Client's face on the Assistant's screens", () => {
     ).toBeOnTheScreen();
   });
 
-  it("shows her 56 px photo on her file and her face on the booking banner", async () => {
+  it("shows her 56 px photo on her file and her face on the class detail banner", async () => {
     const fetched: string[] = [];
     const screen = await openLucia(withPhoto(fetched));
 
@@ -74,6 +74,8 @@ describe("The Client's face on the Assistant's screens", () => {
     expect(fetched).toContain("display");
 
     await fireEvent.press(screen.getByRole("button", { name: "Reservar clase" }));
+    // Redesign E-R03: the banner lives on the class detail, not on the list (E-R01).
+    await fireEvent.press(await screen.findByRole("button", { name: /^Reformer Pilates \d/ }));
     const banner = await screen.findByTestId("client-banner");
     await waitFor(() =>
       expect(within(banner).getByLabelText("Foto de Lucía Fernández")).toHaveStyle({
@@ -86,6 +88,8 @@ describe("The Client's face on the Assistant's screens", () => {
     const screen = await openLucia(assistantRoutes());
 
     await fireEvent.press(screen.getByRole("button", { name: "Reservar clase" }));
+    // Redesign E-R03: the banner lives on the class detail, not on the list (E-R01).
+    await fireEvent.press(await screen.findByRole("button", { name: /^Reformer Pilates \d/ }));
     const banner = await screen.findByTestId("client-banner");
     expect(within(banner).getByText("LF")).toBeOnTheScreen();
     expect(within(banner).queryByLabelText("Foto de Lucía Fernández")).toBeNull();

@@ -1,7 +1,8 @@
-/** «Qué incluye»'s classes line (E9): singular for one class, the branches when there are several. */
-export function classesIncluded(count: number, activeBranchCount: number | undefined): string {
-  const classes = count === 1 ? "1 clase presencial" : `${count} clases presenciales`;
-  return activeBranchCount !== undefined && activeBranchCount > 1
-    ? `${classes} en cualquier sucursal`
-    : classes;
+/**
+ * Round 2 (C09): «Qué incluye» says where the classes can be taken; the
+ * title already says how many. Only with more than one active Branch
+ * (walkthrough finding 50).
+ */
+export function branchesIncluded(activeBranchCount: number | undefined): string | null {
+  return activeBranchCount !== undefined && activeBranchCount > 1 ? "En cualquier sucursal" : null;
 }

@@ -72,7 +72,7 @@ describe("Trainer agenda rows", () => {
     const hero = within(screen.getByTestId("next-class-hero"));
     expect(hero.getByText("Próxima · en 40 min")).toBeOnTheScreen();
     expect(hero.getByText("10:40 · Reformer Pilates")).toBeOnTheScreen();
-    expect(hero.getByText("2 de 8")).toBeOnTheScreen();
+    expect(hero.getByText("2/8 reservas")).toBeOnTheScreen();
     // E1 B: the branch and the length, «Sopocachi · 50 min».
     expect(hero.getByText("Sopocachi · 50 min")).toBeOnTheScreen();
 
@@ -80,12 +80,14 @@ describe("Trainer agenda rows", () => {
     expect(list.getByText("08:30")).toBeOnTheScreen();
     expect(list.getByText("13:00")).toBeOnTheScreen();
     expect(list.queryByText("10:40")).toBeNull();
-    expect(list.getByText("3 de 8")).toBeOnTheScreen();
-    expect(list.getByText("8 de 8")).toBeOnTheScreen();
-    expect(screen.getByText("Hoy · 3 clases")).toBeOnTheScreen();
+    expect(list.getByText("3/8 reservas")).toBeOnTheScreen();
+    // Redesign E-I01 (owner Q13): a full class wears «Llena» in its number's place.
+    expect(list.getByText("Llena")).toBeOnTheScreen();
+    expect(list.queryByText("8/8 reservas")).toBeNull();
+    expect(screen.getByRole("header", { name: "Hoy" })).toBeOnTheScreen();
     expect(screen.queryByText("Con cupos")).toBeNull();
     expect(screen.queryByText("Completa")).toBeNull();
-    expect(screen.queryByTestId("exception-pill")).toBeNull();
+    expect(screen.getAllByTestId("exception-pill")).toHaveLength(1);
 
     // Maestro's trainer-attendance flow opens the seeded class by its id,
     // even while it is the hero.

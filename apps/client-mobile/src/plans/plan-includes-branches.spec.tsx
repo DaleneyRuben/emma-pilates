@@ -38,7 +38,7 @@ async function openPlanDetail(branches: unknown[]) {
   });
   await fireEvent.press(screen.getByRole("button", { name: /^Trimestral 24 clases,/ }));
   await waitFor(() => {
-    expect(screen.getByText("Válido por 90 días")).toBeOnTheScreen();
+    expect(screen.getByText("90 días desde la fecha de inicio")).toBeOnTheScreen();
   });
   return screen;
 }
@@ -49,25 +49,27 @@ describe("Plan detail «Qué incluye» and the Branches", () => {
     clearMobileQueryCache();
   });
 
-  it("says only the classes when the studio has one Branch", async () => {
+  it("leaves the Branch line out when the studio has one Branch", async () => {
     const screen = await openPlanDetail([branch("b-1", "Achumani")]);
 
+    // Round 2 (C09): no «24 clases presenciales», the title says the classes.
     await waitFor(() => {
-      expect(screen.getByText("24 clases presenciales")).toBeOnTheScreen();
+      expect(screen.getByText("Cancela y vuelve a tu plan hasta 2 h 30 antes")).toBeOnTheScreen();
     });
-    expect(screen.queryByText(/cualquier sucursal/)).toBeNull();
-    // Redesign C09: the facts are compact words, not row titles.
-    expect(screen.getByText("24 clases presenciales")).toHaveStyle({
-      fontFamily: "WorkSans_400Regular",
-      fontSize: 14,
-    });
+    expect(screen.queryByText(/cualquier sucursal/i)).toBeNull();
+    expect(screen.queryByText(/presencial/)).toBeNull();
   });
 
   it("says any Branch when the studio has two or more", async () => {
     const screen = await openPlanDetail([branch("b-1", "Achumani"), branch("b-2", "Sopocachi")]);
 
     await waitFor(() => {
-      expect(screen.getByText("24 clases presenciales en cualquier sucursal")).toBeOnTheScreen();
+      expect(screen.getByText("En cualquier sucursal")).toBeOnTheScreen();
+    });
+    // Redesign C09: the facts are compact words, not row titles.
+    expect(screen.getByText("En cualquier sucursal")).toHaveStyle({
+      fontFamily: "WorkSans_400Regular",
+      fontSize: 14,
     });
   });
 });

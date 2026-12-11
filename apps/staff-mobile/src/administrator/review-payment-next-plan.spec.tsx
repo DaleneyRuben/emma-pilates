@@ -79,7 +79,7 @@ async function reviewAndConfirm(review: ReturnType<typeof reviewOf>) {
   await waitFor(() => expect(screen.getByText("Rocío Vaca")).toBeOnTheScreen(), {
     timeout: 10_000,
   });
-  await fireEvent.press(screen.getByRole("button", { name: "Revisar pago de Rocío Vaca" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Confirmar pago de Rocío Vaca" }));
   await waitFor(() =>
     expect(screen.getByLabelText("Comprobante de transferencia")).toBeOnTheScreen(),
   );
@@ -88,7 +88,7 @@ async function reviewAndConfirm(review: ReturnType<typeof reviewOf>) {
 
 // FIX-052 (walkthrough n.º 47): Ana confirms a Plan that starts weeks later,
 // so S12 and its notice say when, like S10's «Empieza» row (FIX-050).
-describe("Revisar pago names a Plan that starts later", () => {
+describe("Confirmar pago names a Plan that starts later", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
@@ -130,7 +130,8 @@ describe("Revisar pago names a Plan that starts later", () => {
     expect(screen.queryByText("Empieza")).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar pago" }));
-    await waitFor(() => expect(screen.getByText("Pago confirmado")).toBeOnTheScreen());
+    // E-D01b: the last of the queue lands on Inicio with «Confirmaste el último pago».
+    await waitFor(() => expect(screen.getByText("Confirmaste el último pago")).toBeOnTheScreen());
   });
 
   it.each([

@@ -5,7 +5,7 @@ describe("biometricCopy", () => {
     expect(biometricCopy("ios")).toEqual({
       blocked: {
         action: "Abrir Ajustes",
-        message: "Para entrar con Face ID, permite que la app lo use en Ajustes.",
+        message: "Permite que la app lo use en Ajustes.",
         title: "Face ID está desactivado",
       },
       unavailable: {
@@ -16,9 +16,9 @@ describe("biometricCopy", () => {
       glyph: "faceId",
       offerAction: "Usar Face ID",
       offerTitle: "¿Entrar con Face ID?",
+      offerNote: "Sirve cualquier cara guardada en el Face ID de este iPhone.",
       otherAccountNote: null,
       switchLabel: "Entrar con Face ID",
-      switchOnNote: "Sirve cualquier cara guardada en el Face ID de este iPhone",
       unlockLabel: "Entrar con Face ID",
     });
   });
@@ -27,7 +27,7 @@ describe("biometricCopy", () => {
     expect(biometricCopy("android")).toEqual({
       blocked: {
         action: "Abrir ajustes",
-        message: "Para entrar con tu huella, guarda una en los ajustes de seguridad del celular.",
+        message: "Guarda una en los ajustes de seguridad del celular.",
         title: "Tu huella no está disponible",
       },
       unavailable: null,
@@ -35,9 +35,9 @@ describe("biometricCopy", () => {
       glyph: "fingerprint",
       offerAction: "Usar mi huella",
       offerTitle: "¿Entrar con tu huella?",
+      offerNote: "Sirve cualquier huella guardada en este celular.",
       otherAccountNote: "«Usar otra cuenta» quita la huella de este celular.",
       switchLabel: "Entrar con huella",
-      switchOnNote: "Sirve cualquier huella guardada en este celular",
       unlockLabel: "Entrar con tu huella",
     });
   });
@@ -46,7 +46,7 @@ describe("biometricCopy", () => {
   it("names the iPad on an iPad", () => {
     const copy = biometricCopy("ios", true);
 
-    expect(copy.switchOnNote).toBe("Sirve cualquier cara guardada en el Face ID de este iPad");
+    expect(copy.offerNote).toBe("Sirve cualquier cara guardada en el Face ID de este iPad.");
     expect(copy.unavailable?.message).toBe(
       "Revisa Face ID en los ajustes del iPad e intenta de nuevo.",
     );

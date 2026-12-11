@@ -14,7 +14,7 @@ export const requireNoAttendanceInReview = async (
     periodEnd: Date;
   },
 ): Promise<void> => {
-  const [open, staleLine] = await Promise.all([
+  const [open, staleLine, pendingLine] = await Promise.all([
     transaction.attendanceReview.findFirst({
       where: {
         deletedAt: null,
@@ -37,8 +37,21 @@ export const requireNoAttendanceInReview = async (
       },
       select: { id: true },
     }),
+    // PR #445 follow-up: a class still waiting for Attendance pays Bs 0 in
+    // this draft; once she saves it, a fresh draft pays it.
+    transaction.payStatementLine.findFirst({
+      where: {
+        payStatementId: statement.id,
+        deletedAt: null,
+        kind: 'ATTENDANCE_PENDING',
+      },
+      select: { id: true },
+    }),
   ]);
   if (open !== null || staleLine !== null) {
     throw new BackOfficeError('pay_statement_attendance_in_review');
+  }
+  if (pendingLine !== null) {
+    throw new BackOfficeError('pay_statement_attendance_pending');
   }
 };

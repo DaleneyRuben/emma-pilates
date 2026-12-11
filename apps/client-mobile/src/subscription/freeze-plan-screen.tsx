@@ -31,8 +31,7 @@ import { freezeRequestFailure } from "./freeze-refusal-copy";
 import { FreezePlanLoading } from "./subscription-loading";
 import { dayMonth, freezeRefusal, freezeSummary, freezeWindow } from "./freeze-window";
 
-const genericRefusal =
-  "No pudimos congelar tu plan con esas fechas. Revisa las fechas e inténtalo de nuevo.";
+const genericRefusal = "No pudimos congelar tu plan con esas fechas.";
 
 /**
  * Walkthrough finding 51 (DES-015, follow-up 259 A): pick the first and the
@@ -103,13 +102,15 @@ export function FreezePlanScreen() {
   const choosingEnd = start !== null && end === null;
   const summary =
     start !== null && end !== null ? freezeSummary(subscription.endsOn, start, end) : null;
+  // Round 2 C12i5/C12i9: the last day she can pick, unless the reason above
+  // already names it.
   const prompt =
     start === null
       ? "Toca el primer día."
       : end === null
-        ? `Ahora toca el último día: puede ser hasta el ${dayMonth(
-            addDays(start, window.maxDays(start) - 1),
-          )}. Toca el mismo día para congelar solo uno.`
+        ? why === null
+          ? `Toca el último día: hasta el ${dayMonth(addDays(start, window.maxDays(start) - 1))}.`
+          : "Toca el último día."
         : null;
 
   const pressDay = (day: string) => {
@@ -194,12 +195,16 @@ export function FreezePlanScreen() {
         {/* A tablet keeps the form in a centred 560 pt column. */}
         <TabletColumn gap={spacing.md} phoneGap={spacing.sm} width={560}>
           {attempted && open ? <FormErrorSummary fields={missing} /> : null}
-          {/* Redesign C12i: the rules as an informative line, led by the info glyph. */}
-          <NoticeRow
-            icon="info"
-            message="Elige el primer y el último día. Puedes congelar hasta 15 días, una vez por plan."
-            testID="freeze-rules"
-          />
+          {/* Redesign C12i1: the rules as an informative line, led by the info glyph;
+              it goes once the range is chosen (C12i, C12i6) or a reason says the
+              rule (C12i3, C12i4, C12i9). The plan's end keeps it (C12i8). */}
+          {summary !== null || (why !== null && why !== window.endReason) ? null : (
+            <NoticeRow
+              icon="info"
+              message="Puedes congelar hasta 15 días, una vez por plan."
+              testID="freeze-rules"
+            />
+          )}
           {open ? (
             // Audit d4, d5: the calendar and its prompt on a white card, never
             // straight on the 100 screen (follow-up 285, rule 3).
@@ -238,15 +243,12 @@ export function FreezePlanScreen() {
               label="Motivo"
               maxLength={300}
               onChangeText={setReason}
-              // Item 12 (owner, follow-up 328): the warmer copy.
-              placeholder="Cuéntanos un poquito qué pasa"
               value={reason}
             />
             <View style={styles.info}>
               <Glyph color={colors.text} name="alert" size={18} strokeWidth={1.7} />
               <Text style={styles.infoText} variant="secundario">
-                Tranquila: si tienes clases reservadas esos días, las cancelamos por ti y vuelven a
-                tu plan.
+                Tus reservas de esos días se cancelan y vuelven a tu plan.
               </Text>
             </View>
           </View>

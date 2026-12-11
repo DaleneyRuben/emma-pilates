@@ -78,7 +78,7 @@ env:
 - tapOn:
     id: "pending-payment-${PAYMENT_ID}"
 - extendedWaitUntil:
-    visible: "Revisar pago"
+    visible: "Confirmar pago de .*"
     timeout: 20000
 - takeScreenshot: fix003-receipt
 - swipe:

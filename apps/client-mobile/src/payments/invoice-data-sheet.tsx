@@ -16,6 +16,8 @@ import { StyleSheet, View } from "react-native";
  * (C17e) its switch is «Pedir factura en cada pago» and it saves; from a
  * payment (C10y, C10z) it is «Guardar para próximos pagos» and «Usar en este
  * pago». Empty fields clear the data only where no invoice is asked for.
+ * While data is missing the button is off and says why, «Completa el NIT o
+ * CI» (P0A: the reason is the label). The X, the scrim and a swipe close it.
  * Mount it only while it is open.
  */
 export function InvoiceDataSheet({
@@ -49,7 +51,7 @@ export function InvoiceDataSheet({
   const needsData = requireData || switchOn;
   const waiting =
     (empty && needsData) || (!empty && payload === "incomplete")
-      ? sheetNote(invoiceIncompleteNote(fields))
+      ? (invoiceIncompleteNote(fields) ?? undefined)
       : undefined;
   return (
     <ConfirmationSheet
@@ -73,10 +75,6 @@ export function InvoiceDataSheet({
     </ConfirmationSheet>
   );
 }
-
-// The sheet has no invoice to close: «Completa el NIT o CI.» alone.
-const sheetNote = (note: string | null) =>
-  note === null ? undefined : `${note.replace(/, o cierra la factura$/, "")}.`;
 
 const choiceOf = (data: InvoiceData | null): InvoiceChoice => ({
   name: data?.name ?? "",

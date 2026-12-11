@@ -20,7 +20,7 @@ env:
 - extendedWaitUntil:
     visible: "Cambiar foto"
     timeout: 15000
-- assertVisible: "Tu nombre y tu correo los actualiza administración."
+- assertNotVisible: "Tu nombre y tu correo los actualiza administración."
 - assertNotVisible: "Quitar foto"
 - takeScreenshot: fix041-staff-1-perfil-initials
 - tapOn: "Cambiar foto"

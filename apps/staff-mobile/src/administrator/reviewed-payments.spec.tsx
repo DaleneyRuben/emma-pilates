@@ -125,12 +125,12 @@ describe("Pagos · Revisados (follow-up 329)", () => {
     });
 
     const approved = await screen.findByTestId("reviewed-payment-payment-sofia");
-    // The day's title, beside the back button's «Hoy».
-    expect(screen.getAllByText("Hoy")).toHaveLength(2);
+    // The day's title; the back button names «Inicio» since redesign round 2.
+    expect(screen.getByText("Hoy")).toBeOnTheScreen();
     expect(screen.getByText("2 pagos")).toBeOnTheScreen();
     const line = within(approved).getByText(/^Aprobado por Paola · \d\d:\d\d$/);
-    // Tester, item 13: a narrow row wraps the line rather than cut the time.
-    expect(line.props.numberOfLines).toBe(2);
+    // Redesign §4 (E-D02b): every row line stays on one line.
+    expect(line.props.numberOfLines).toBe(1);
     const rejected = screen.getByTestId("reviewed-payment-payment-mariana");
     expect(within(rejected).getByText(/^Rechazado por Andrea · \d\d:\d\d$/)).toBeOnTheScreen();
     // Board A: a rejected payment's amount is struck.
@@ -158,12 +158,14 @@ describe("Pagos · Revisados (follow-up 329)", () => {
     await fireEvent.press(await screen.findByTestId("reviewed-payment-payment-sofia"));
 
     const row = await screen.findByTestId("review-decided-by");
-    expect(within(row).getByText("Aprobado por Paola Mendoza")).toBeOnTheScreen();
+    // E-D06 (decision 5.3): «Confirmado por», with the full name.
+    expect(within(row).getByText("Confirmado por Paola Mendoza")).toBeOnTheScreen();
     expect(screen.queryByTestId("review-confirm")).toBeNull();
   });
 
   // Follow-up 331 (board S3): who observed a sale, on hold, and a voided one.
-  it("tags an observed sale «En pausa» and a voided one «Anulada»", async () => {
+  // E-D02d (decision 5.3): «Esperando nuevo comprobante»; a voided one says only who voided it.
+  it("tags an observed sale «Esperando nuevo comprobante» and names who voided one", async () => {
     const screen = await openReviewed({
       "/api/v1/administrator/payments/decided": {
         items: [
@@ -187,13 +189,27 @@ describe("Pagos · Revisados (follow-up 329)", () => {
 
     const observed = await screen.findByTestId("reviewed-payment-payment-valeria");
     expect(within(observed).getByText(/^Observado por Andrea · \d\d:\d\d$/)).toBeOnTheScreen();
-    expect(within(observed).getByText("En pausa")).toBeOnTheScreen();
+    expect(within(observed).getByText("Esperando nuevo comprobante")).toBeOnTheScreen();
+    // Tester BUG8: the long tag sits under the text, so the name keeps its width.
+    expect(
+      within(screen.getByTestId("reviewed-payment-payment-valeria-foot")).getByText(
+        "Esperando nuevo comprobante",
+      ),
+    ).toBeOnTheScreen();
+    // Tester (final recheck): on a phone the tag wraps instead of cutting to «comprob…».
+    expect(
+      within(observed).getByText("Esperando nuevo comprobante").props.numberOfLines,
+    ).toBeUndefined();
+    expect(screen.getByTestId("reviewed-payment-tag-payment-valeria")).toHaveStyle({
+      flexShrink: 1,
+    });
     expect(screen.getByTestId("reviewed-payment-amount-payment-valeria")).not.toHaveStyle({
       textDecorationLine: "line-through",
     });
     const voided = screen.getByTestId("reviewed-payment-payment-sofia");
-    expect(within(voided).getByText("Aprobado por Paola · anulado por Emma")).toBeOnTheScreen();
-    expect(within(voided).getByText("Anulada")).toBeOnTheScreen();
+    expect(within(voided).getByText("Anulado por Emma")).toBeOnTheScreen();
+    // One status per row (§4): the line says it, no tag.
+    expect(within(voided).queryByTestId("reviewed-payment-tag-payment-sofia")).toBeNull();
     expect(screen.getByTestId("reviewed-payment-amount-payment-sofia")).toHaveStyle({
       textDecorationLine: "line-through",
     });
@@ -234,7 +250,7 @@ describe("the Revisados words", () => {
     ]);
   });
 
-  it("names the decider by first name, and who approved and voided once voided", () => {
+  it("names the decider by first name, and who voided a voided one", () => {
     expect(decisionLine(at("2026-12-04T14:15:00.000Z"))).toBe("Aprobado por Paola · 10:15");
     expect(
       decisionLine(
@@ -246,7 +262,7 @@ describe("the Revisados words", () => {
           voidedByName: "Andrea Vaca Díez",
         }),
       ),
-    ).toBe("Aprobado por Paola · anulado por Andrea");
+    ).toBe("Anulado por Andrea");
     expect(
       decisionLine(
         decided({ ...mariana, decidedAt: "2026-12-04T13:40:00.000Z", decidedByName: "" }),

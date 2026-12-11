@@ -4,14 +4,12 @@ import {
   useListPlans,
 } from "@pilates/api-contracts";
 import {
-  addCivilDays,
   boliviaCivilDate,
   BrandToast,
   formatBolivianos,
   type GlyphName,
   illustrations,
   MainCard,
-  nextPlanStartWindowDays,
   PrimaryButton,
   QueryFailure,
   Screen,
@@ -111,7 +109,6 @@ export function SubscriptionScreen() {
             icon="card"
             illustration={illustrations.side}
             layout="ground"
-            note="Elige el paquete que mejor te acomode."
             title="Aún no tienes un plan."
           >
             <PrimaryButton label="Comprar un plan" onPress={() => navigation.navigate("Plans")} />
@@ -128,22 +125,20 @@ export function SubscriptionScreen() {
   // Walkthrough n.º 56 and 60: a Guest Pass is one free class, never renewed.
   const guestPass = guestPassCopy(data);
   const today = boliviaCivilDate(new Date());
-  const renewalStartsOn = data.renewalStartsOn ?? addCivilDays(subscription.endsOn, 1);
   const recommendation = planRecommendation(
     currentPlan(data, plans.data?.status === 200 ? plans.data.data : []) ?? undefined,
   );
+  // Round 2 (one fact once): the end and the next plan are said on the card
+  // and in the notice, so Detalles keeps the end only when no card says it
+  // (a used guest class, C12k2).
   const details: [string, string][] = [
     ...(recommendation === null ? [] : [["Recomendado", recommendation] as [string, string]]),
     ["Empezó", formatCivilDate(subscription.startsOn)],
-    voidedOn === undefined
-      ? [expired ? "Venció" : "Vence", formatCivilDate(subscription.endsOn)]
-      : ["Anulada", formatCivilDate(voidedOn)],
   ];
-  if (nextSubscription)
-    details.push(["Siguiente plan", formatCivilDate(nextSubscription.startsOn)]);
+  if (guestPass !== null && guestPass.next !== "book")
+    details.push(["Vence", formatCivilDate(subscription.endsOn)]);
 
-  // FIX-082 (Mi plan option A): the end is said once, on the card and in the
-  // details; the discount sits under «Renovar mi plan».
+  // FIX-082 (Mi plan option A): the discount sits under «Renovar mi plan».
   const notices: PlanNotice[] = [];
   if (nextSubscription) {
     notices.push({
@@ -165,10 +160,11 @@ export function SubscriptionScreen() {
     !expired && pause === undefined && guestPass === null && nextSubscription == null;
   // Walkthrough finding 98: a paid next Plan already kept the discount.
   // Finding 49: say why, never «fundadora».
+  // Round 2 C12: the renewal window is said on the plan detail, not here.
   const renewNote =
     founderRenewalDeadline != null
       ? `Renueva antes del ${formatCivilDate(founderRenewalDeadline)} y mantienes tu 15 % de descuento.`
-      : `Eliges cuándo empieza el nuevo: entre el ${formatCivilDate(renewalStartsOn)} y el ${formatCivilDate(addCivilDays(renewalStartsOn, nextPlanStartWindowDays - 1))}.`;
+      : null;
   const refused = freeze?.state === "refused";
 
   return (
@@ -212,9 +208,11 @@ export function SubscriptionScreen() {
                     label="Renovar mi plan"
                     onPress={() => navigation.navigate("Plans")}
                   />
-                  <Text style={styles.renewNote} variant="secundario">
-                    {renewNote}
-                  </Text>
+                  {renewNote === null ? null : (
+                    <Text style={styles.renewNote} variant="secundario">
+                      {renewNote}
+                    </Text>
+                  )}
                 </View>
               ) : null}
               {notices.length === 0 ? null : <NoticeList notices={notices} />}
@@ -239,9 +237,12 @@ export function SubscriptionScreen() {
                 <View>
                   <SectionTitle>Elige tu próximo plan</SectionTitle>
                   <View style={styles.purchase} testID="subscription-purchase">
-                    <Text variant="cuerpo">
-                      {purchaseNote(studioRules?.plansFromPriceCentavos)}
-                    </Text>
+                    {/* Round 2 C12b/C12b2: the lowest price alone, or no line. */}
+                    {studioRules?.plansFromPriceCentavos == null ? null : (
+                      <Text variant="cuerpo">
+                        {`Paquetes desde ${formatBolivianos(studioRules.plansFromPriceCentavos)}.`}
+                      </Text>
+                    )}
                     <PrimaryButton
                       label="Comprar un plan"
                       onPress={() => navigation.navigate("Plans")}
@@ -260,11 +261,7 @@ export function SubscriptionScreen() {
                         onPress={() => navigation.navigate("FreezePlan")}
                       />
                     ) : (
-                      <ActionRow
-                        icon="sun"
-                        label="Congelar plan"
-                        note={window.unavailableReason ?? ""}
-                      />
+                      <ActionRow icon="sun" label="Congelar plan" note="Ya no se puede congelar" />
                     )}
                   </ActionRows>
                 </View>
@@ -287,13 +284,6 @@ export function SubscriptionScreen() {
 function guestPassIcon(copy: { eyebrow?: string; title: string }): GlyphName {
   if (copy.eyebrow !== undefined) return "info";
   return copy.title === "Clase de invitada usada" ? "clock" : "calendar";
-}
-
-function purchaseNote(fromCentavos: number | null | undefined): string {
-  const pay = "Puedes pagar en el estudio o desde la app.";
-  return fromCentavos === null || fromCentavos === undefined
-    ? pay
-    : `Paquetes desde ${formatBolivianos(fromCentavos)}. ${pay}`;
 }
 
 const styles = StyleSheet.create({

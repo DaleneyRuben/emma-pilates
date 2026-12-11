@@ -81,7 +81,7 @@ async function openPayments(pending: Record<string, unknown>, review: ReturnType
 }
 
 async function review(screen: Awaited<ReturnType<typeof openPayments>>) {
-  await fireEvent.press(screen.getByRole("button", { name: "Revisar pago de Lucia Fernandez" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Confirmar pago de Lucia Fernandez" }));
   await waitFor(() =>
     expect(screen.getByLabelText("Comprobante de transferencia")).toBeOnTheScreen(),
   );
@@ -95,11 +95,11 @@ describe("Pagos pendientes names an Evaluation sale", () => {
     clearMobileQueryCache();
   });
 
-  it("names the Evaluation and its time in the queue and in Revisar pago", async () => {
+  it("names the Evaluation and its time in the queue and in Confirmar pago", async () => {
     const screen = await openPayments(lucia, reviewOf({ kind: "evaluation", evaluationStartsAt }));
 
     expect(
-      screen.getByText("Evaluación nutricional · lun 16 nov · 09:00 · hace 3 minutos"),
+      screen.getByText("Evaluación nutricional · lun 16 nov · 09:00 · hace 3 min"),
     ).toBeOnTheScreen();
 
     await review(screen);
@@ -113,7 +113,7 @@ describe("Pagos pendientes names an Evaluation sale", () => {
 });
 
 // Walkthrough n.º 73: a discounted Plan shows the breakdown she saw paying.
-describe("Revisar pago breaks down a discounted Plan", () => {
+describe("Confirmar pago folds the breakdown of a discounted Plan", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
@@ -140,7 +140,9 @@ describe("Revisar pago breaks down a discounted Plan", () => {
     );
     await review(screen);
 
-    expect(screen.getByText("Desglose")).toBeOnTheScreen();
+    // Decision 5.5 (E-D04): folded under «Ver desglose» until she opens it.
+    expect(screen.queryByText("Precio del plan")).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Ver desglose" }));
     expect(screen.getByText("Precio del plan")).toBeOnTheScreen();
     expect(screen.getByText("Bs 820")).toBeOnTheScreen();
     expect(screen.getByText("Descuento 15 %")).toBeOnTheScreen();
@@ -170,6 +172,6 @@ describe("Revisar pago breaks down a discounted Plan", () => {
     );
     await review(screen);
 
-    expect(screen.queryByText("Desglose")).toBeNull();
+    expect(screen.queryByText("Ver desglose")).toBeNull();
   });
 });

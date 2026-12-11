@@ -1,4 +1,5 @@
-import { cleanup, fireEvent, waitFor } from "@testing-library/react-native";
+import { formatListDate, formatTitleDate } from "@pilates/api-contracts";
+import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { boliviaCivilDate, civilDateRange, clearMobileQueryCache } from "@pilates/mobile-core";
 
 import { jsonResponse } from "../test-support";
@@ -59,9 +60,21 @@ describe("the Assistant's booking toast after a cancellation", () => {
     await fireEvent.press(await screen.findByRole("button", { name: /^Reformer Pilates \d/ }));
     await fireEvent.press(await screen.findByRole("button", { name: "Reservar para Lucía" }));
     await waitFor(() => expect(screen.getByText("Reserva confirmada")).toBeOnTheScreen());
+    // Redesign E-R07: the short date and the start time only.
+    expect(
+      screen.getByText(`Reformer Pilates · ${formatListDate(startsAt)}, 10:00`),
+    ).toBeOnTheScreen();
 
-    await fireEvent.press(await screen.findByRole("button", { name: "Cancelar reserva" }));
-    await fireEvent.press(await screen.findByRole("button", { name: "Sí, cancelar la reserva" }));
+    await fireEvent.press(await screen.findByTestId("booking-cancel-booking-new"));
+    // E-R08: outside the window the class goes back to her plan; the X closes it.
+    const sheet = within(await screen.findByTestId("assistant-cancel-booking-sheet"));
+    expect(sheet.getByText("¿Cancelar esta reserva de Lucía Fernández?")).toBeOnTheScreen();
+    expect(sheet.getByText("La clase vuelve a su plan.")).toBeOnTheScreen();
+    expect(
+      sheet.getByText(`Reformer Pilates · ${formatTitleDate(startsAt)}, 10:00`),
+    ).toBeOnTheScreen();
+    expect(sheet.queryByText(/le avisamos/)).toBeNull();
+    await fireEvent.press(sheet.getByRole("button", { name: "Sí, cancelar la reserva" }));
 
     await waitFor(() => expect(screen.getByText("No tiene reservas próximas")).toBeOnTheScreen());
     expect(screen.queryByText("Reserva confirmada")).toBeNull();

@@ -60,30 +60,30 @@ function Trainer({ name }: { name: string }) {
 
 /**
  * C4 A's facts on a white card (C04): the Trainer, the Branch, the free places, and until
- * when a cancellation returns the class to the plan (M12) (or, for a full class, that a freed place is
- * announced). A limit already past, or unknown, leaves its row out.
+ * when a cancellation returns the class to the plan (M12). A full class has no such row
+ * and no waitlist promise either (round 2, C04b–C04h). A limit already past, or unknown,
+ * leaves its row out.
  */
 export function SessionFacts({
   cancellationWindowMinutes,
   detail,
   full,
-  waitlistOpen = true,
+  hideBranch = false,
 }: {
   cancellationWindowMinutes: number | undefined;
   detail: Detail;
   full: boolean;
-  /** E4: once the waitlist closes, a full class promises no notice. */
-  waitlistOpen?: boolean;
+  /** 03Tr/04Tz: beside Reservar's list the band's pill already names the Branch. */
+  hideBranch?: boolean;
 }) {
   const mountedAt = useMountedAt();
   const deadline =
     cancellationWindowMinutes === undefined
       ? undefined
       : new Date(new Date(detail.startsAt).getTime() - cancellationWindowMinutes * 60_000);
+  // OQ-1 (a): the M12 wording everywhere, never «gratis».
   const lastRow: Fact | null = full
-    ? waitlistOpen
-      ? { key: "waitlist", label: "Te avisamos si se libera un lugar" }
-      : null
+    ? null
     : deadline === undefined || deadline.getTime() <= mountedAt
       ? null
       : {
@@ -98,7 +98,7 @@ export function SessionFacts({
       label: staffRoleLabel("trainer", detail.trainerGender),
       value: <Trainer name={detail.trainerName} />,
     },
-    { key: "branch", label: "Sucursal", value: detail.branch.name },
+    ...(hideBranch ? [] : [{ key: "branch", label: "Sucursal", value: detail.branch.name }]),
     {
       key: "places",
       label: "Lugares",

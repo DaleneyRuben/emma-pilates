@@ -18,12 +18,12 @@ export type PayGroup = {
   note: string | null;
 };
 
-// S29: the statement sums by concept in this order; E-M06b fills each in its
-// rosa tone. E2 B names the Trainer's
-// commission by what it pays for.
+// S29: the statement sums by concept in this order; E-M06b and E-M12 fill
+// each in its tone. E2 B names the Trainer's commission by what it pays for.
 const concepts: { kind: LineKind; label: string; fill: string }[] = [
   { kind: "class", label: "Clases dictadas", fill: colors.medio },
-  { kind: "minimum_not_met", label: "Canceladas por mínimo", fill: rosa[300] },
+  { kind: "nobody_attended", label: "Nadie asistió", fill: rosa[200] },
+  { kind: "minimum_not_met", label: "Clases canceladas por pocas reservas", fill: rosa[300] },
   { kind: "commission", label: "Comisiones de primer plan", fill: colors.primary },
   { kind: "base", label: "Base", fill: rosa[200] },
   { kind: "new_client", label: "Clientas nuevas", fill: colors.primary },
@@ -32,7 +32,14 @@ const concepts: { kind: LineKind; label: string; fill: string }[] = [
   { kind: "evaluation", label: "Evaluaciones", fill: colors.medio },
 ];
 
-const known = new Set<string>(concepts.map((concept) => concept.kind));
+// Owner, round 4 (E-M12): a class waiting for attendance or in review, and a
+// Nutritionist's unmarked Evaluation, are not paid yet: her pay leaves them
+// out (her own route already does) and says how many in one line instead.
+const waitingKinds = new Set<string>(["attendance_pending", "attendance_in_review"]);
+const known = new Set<string>([...concepts.map((concept) => concept.kind), ...waitingKinds]);
+
+/** The kinds that stand for one class each, shown together by day (E-M12a). */
+export const classKinds = new Set<PayGroupKey>(["class", "nobody_attended"]);
 
 // The kinds paid per unit: what one is called, to count them.
 const unitNouns = new Map<PayGroupKey, [string, string]>([
@@ -43,6 +50,7 @@ const unitNouns = new Map<PayGroupKey, [string, string]>([
 const clientKinds = new Set<PayGroupKey>(["commission", "new_client"]);
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
+const classCount = (count: number) => plural(count, "clase", "clases");
 
 /** The one amount every line pays, when they all pay the same. */
 function uniformAmount(lines: PayStatementLineDto[]): number | null {
@@ -53,9 +61,19 @@ function uniformAmount(lines: PayStatementLineDto[]): number | null {
     : null;
 }
 
+/** «1 clase × 50 % de Bs 65» when every line pays the same share. */
+function shareNote(lines: PayStatementLineDto[]): string {
+  const shares = new Set(lines.map((line) => line.detail.split(" · ").at(-1) ?? ""));
+  const [share] = shares;
+  return shares.size === 1 && share !== undefined && share.includes("%")
+    ? `${classCount(lines.length)} × ${share}`
+    : classCount(lines.length);
+}
+
 function noteOf(key: PayGroupKey, label: string, lines: PayStatementLineDto[]): string | null {
   const count = lines.length;
   if (clientKinds.has(key)) return plural(count, "clienta nueva", "clientas nuevas");
+  if (key === "nobody_attended") return shareNote(lines);
   const each = uniformAmount(lines);
   const nouns = unitNouns.get(key);
   if (nouns !== undefined) {
@@ -66,46 +84,71 @@ function noteOf(key: PayGroupKey, label: string, lines: PayStatementLineDto[]): 
   return each === null ? null : `${count} × ${formatMoney(each)}`;
 }
 
+/**
+ * Principle §5 and the owner's resolved list: a class cancelled for too few
+ * bookings that pays Bs 0 is gone from her pay; an old month's Bs 25 stays.
+ * Round 4: nothing waiting for attendance or a mark is listed either.
+ */
+export const staffLines = (lines: PayStatementLineDto[]) =>
+  lines.filter(
+    (line) =>
+      !waitingKinds.has(line.kind) &&
+      !(line.kind === "minimum_not_met" && line.amountCentavos === 0),
+  );
+
 /** E2 B: the statement's lines by concept, only the concepts it has. */
 export function payGroups(lines: PayStatementLineDto[]): PayGroup[] {
+  const shown = staffLines(lines);
   const groups = [
     ...concepts.map(({ kind, label, fill }) => ({
       key: kind as PayGroupKey,
       label,
       fill,
-      lines: lines.filter((line) => line.kind === kind),
+      lines: shown.filter((line) => line.kind === kind),
     })),
     // A kind a newer API adds still counts, so the rows add up to the total.
     {
       key: "other" as const,
       label: "Otros",
       fill: rosa[300],
-      lines: lines.filter((line) => !known.has(line.kind)),
+      lines: shown.filter((line) => !known.has(line.kind)),
     },
   ];
   return groups.flatMap(({ key, label, fill, lines: matching }) => {
     if (matching.length === 0) return [];
     const centavos = matching.reduce((total, line) => total + line.amountCentavos, 0);
-    return [{ key, label, fill, lines: matching, centavos, note: noteOf(key, label, matching) }];
+    return [
+      {
+        key,
+        label,
+        fill,
+        lines: matching,
+        centavos,
+        note: noteOf(key, label, matching),
+      },
+    ];
   });
 }
 
+/** E-M07b: a group's own screen calls the commissions «Comisiones». */
+export function groupTitle(group: PayGroup): string {
+  return group.key === "commission" ? "Comisiones" : group.label;
+}
+
 /**
- * E2 C: the sentence under a group's title, «54 clases × Bs 25 = Bs 1.350.»,
- * and why a class cancelled for its minimum still pays.
+ * E2 C: the sentence under a group's title, «54 clases × Bs 25 = Bs 1.350.»;
+ * «De primer plan · Bs 76,50 en total.» (E-M07b); «2 clases · Bs 0» (E-M07a).
  */
 export function groupSummary(group: PayGroup): string {
   const total = formatMoney(group.centavos);
+  if (group.key === "commission") return `De primer plan · ${total} en total.`;
   const count = group.lines.length;
   const nouns = unitNouns.get(group.key);
   if (nouns === undefined) return `${total} en total.`;
   const classes = plural(count, ...nouns);
+  if (group.key === "minimum_not_met") return `${classes} · ${total}`;
   const each = uniformAmount(group.lines);
-  const sum =
-    each === null
-      ? `${classes} · ${total} en total.`
-      : `${classes} × ${formatMoney(each)} = ${total}.`;
-  return group.key === "minimum_not_met"
-    ? `${sum} Se te pagan aunque no se llegue al mínimo.`
-    : sum;
+  return each === null
+    ? `${classes} · ${total} en total.`
+    : `${classes} × ${formatMoney(each)} = ${total}.`;
 }

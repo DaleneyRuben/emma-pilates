@@ -83,13 +83,9 @@ describe("phoneProblem", () => {
 
   it("asks for the number when it is blank, in the first or third person", () => {
     expect(phoneProblem(bolivia, "  ")).toBe(phoneRequiredMessage);
-    expect(phoneRequiredMessage).toBe(
-      "Escribe tu celular. Lo necesitamos para escribirte por WhatsApp.",
-    );
+    expect(phoneRequiredMessage).toBe("Escribe tu celular.");
     expect(phoneProblem(bolivia, "", "theirs")).toBe(theirPhoneRequiredMessage);
-    expect(theirPhoneRequiredMessage).toBe(
-      "Escribe su celular. Lo necesitamos para escribirle por WhatsApp.",
-    );
+    expect(theirPhoneRequiredMessage).toBe("Escribe su celular.");
     expect(phoneProblem(bolivia, "7000004", "theirs")).toBe(notMobile("Bolivia"));
   });
 });

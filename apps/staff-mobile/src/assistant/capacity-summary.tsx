@@ -1,12 +1,14 @@
 import { colors, EmphasisCard, spacing, StatePill, Text } from "@pilates/mobile-core";
 import { Image, StyleSheet, View } from "react-native";
 
+import { fullLabel } from "../ui/capacity-text";
+
 /**
- * S08's hero (E-R03): when, the class in Lora, the free seats in `cifra-grande`
- * with «de» in `destacado`, and
- * a white bar of the booked share on a 500 track; a full class wears
- * «Completa» on the white state label (E-R04). Beside Horario on a tablet it
- * also carries the class's white drawing (audit SF-08, E-H01T).
+ * S08's hero (E-R03, redesign round 2): when, the class in Lora, the booked
+ * share «5/8» in `cifra-grande` over «reservas» in `destacado`, and a white bar
+ * of the booked share on a 500 track; a full class wears «Llena» on the white
+ * state label and reads «8/8 reservas · 2 en espera» (E-R04). Beside Horario on
+ * a tablet it also carries the class's white drawing (audit SF-08, E-H01T).
  */
 export function CapacitySummary({
   availableSeats,
@@ -26,8 +28,9 @@ export function CapacitySummary({
   waitlistCount: number;
   when: string;
 }) {
-  const free = full ? 0 : availableSeats;
-  const booked = Math.min(1, Math.max(0, (capacity - free) / Math.max(capacity, 1)));
+  const free = full ? 0 : Math.max(0, availableSeats);
+  const bookedCount = Math.max(0, capacity - free);
+  const booked = Math.min(1, bookedCount / Math.max(capacity, 1));
   return (
     <EmphasisCard
       eyebrow={when}
@@ -48,17 +51,15 @@ export function CapacitySummary({
     >
       {full ? (
         <StatePill testID="capacity-full" tone="white">
-          Completa
+          {fullLabel}
         </StatePill>
       ) : null}
       <View style={styles.count}>
         <Text tone="onDark" variant="cifra-grande">
-          {String(free)}
+          {`${bookedCount}/${capacity}`}
         </Text>
         <Text style={styles.of} tone="onDark" variant="destacado">
-          {full && waitlistCount > 0
-            ? `lugares libres de ${capacity} · ${waitlistCount} en espera`
-            : `lugares libres de ${capacity}`}
+          {waitlistCount > 0 ? `reservas · ${waitlistCount} en espera` : "reservas"}
         </Text>
       </View>
       <View style={styles.track}>

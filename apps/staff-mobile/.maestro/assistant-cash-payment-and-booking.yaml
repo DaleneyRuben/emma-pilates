@@ -53,14 +53,9 @@ env:
     visible: "Cobrado en efectivo"
     timeout: 15000
 - takeScreenshot: staff-cash-3-recorded
+# E-P06: «Reservar clase para …» opens her class list straight from the result.
 - tapOn:
-    id: "cash-back-to-client"
-- extendedWaitUntil:
-    visible:
-      id: "client-overview-book"
-    timeout: 15000
-- tapOn:
-    id: "client-overview-book"
+    id: "payment-done-book"
 - extendedWaitUntil:
     visible:
       id: "assistant-day-${output.date}"

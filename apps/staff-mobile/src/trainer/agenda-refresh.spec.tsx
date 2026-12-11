@@ -48,16 +48,14 @@ describe("Trainer agenda refresh (UX-004)", () => {
     const screen = await openAgenda(() => schedule);
 
     await fireEvent.press(screen.getByRole("button", { name: /^Reformer Pilates,/ }));
-    await waitFor(() =>
-      expect(screen.getByText("No hay reservas para esta clase.")).toBeOnTheScreen(),
-    );
+    await waitFor(() => expect(screen.getByText("Sin reservas")).toBeOnTheScreen());
     schedule = [session("session-1", "Reformer Pilates", 7)];
 
     // Design follow-up 254 § 3: the roster is a browsing screen, so the bar stays.
     expect(screen.getByTestId("tab-agenda")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("back-bar"));
 
-    await waitFor(() => expect(screen.getByText("7 de 8")).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByText("7/8 reservas")).toBeOnTheScreen());
   });
 
   it("refetches the agenda on a pull", async () => {

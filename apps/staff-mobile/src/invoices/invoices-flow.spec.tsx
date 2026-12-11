@@ -60,16 +60,16 @@ describe("Invoices in the Staff app (FIX-044)", () => {
 
     await openToConfirm(screen);
     await fireEvent.press(
-      await screen.findByRole("button", { name: "Revisar pago de Mariana Quiroga" }),
+      await screen.findByRole("button", { name: "Confirmar pago de Mariana Quiroga" }),
     );
 
     expect(await screen.findByText(line)).toBeOnTheScreen();
     if (data === null) {
       expect(screen.getByText("Sin factura")).toBeOnTheScreen();
     } else {
-      expect(
-        screen.getByText("Podrás subir la factura cuando confirmes el pago."),
-      ).toBeOnTheScreen();
+      expect(screen.getByText("Factura")).toBeOnTheScreen();
+      // E-D04 (redesign round 2): the upload is offered after confirming (E-D40), not announced.
+      expect(screen.queryByText("Podrás subir la factura cuando confirmes el pago.")).toBeNull();
     }
   });
 
@@ -125,6 +125,8 @@ describe("Invoices in the Staff app (FIX-044)", () => {
     await fireEvent.press(await screen.findByRole("button", { name: "Subir factura" }));
 
     expect(await screen.findByText("Factura subida")).toBeOnTheScreen();
+    // E-D21 (round 2): the toast has no second line.
+    expect(screen.queryByText(/ya puede verla/)).toBeNull();
     // Audit SD-15 (E-D21): the toast sits 16 from the edges, no tab bar to clear.
     expect(screen.getByTestId("invoice-toast")).toHaveStyle({ bottom: 16, left: 16, right: 16 });
     expect(screen.getByText("factura-000123.jpg")).toBeOnTheScreen();
@@ -139,6 +141,9 @@ describe("Invoices in the Staff app (FIX-044)", () => {
     expect(screen.getByText("Reemplazar")).toHaveStyle({ color: "#93615D" });
     await fireEvent.press(screen.getByRole("button", { name: "Quitar factura" }));
     expect(await screen.findByText("¿Quitar la factura?")).toBeOnTheScreen();
+    // E-D21c (S1): one fact, the outline action, no «Cancelar».
+    expect(screen.getByText("Mariana dejará de verla en Mis facturas.")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Cancelar" })).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Sí, quitar factura" }));
 
     await waitFor(() => expect(removed).toHaveBeenCalledTimes(1));
@@ -253,6 +258,8 @@ describe("Invoices in the Staff app (FIX-044)", () => {
       await screen.findByText("Este archivo no sirve. Sube un PDF, JPG o PNG de hasta 10 MB."),
     ).toBeOnTheScreen();
     expect(mockUploadImage).not.toHaveBeenCalled();
+    // E-D19c: the box drops its hint while the refusal shows.
+    expect(screen.queryByText("PDF o imagen, hasta 10 MB")).toBeNull();
   });
 
   it("asks to update the app when this build has no file picker yet", async () => {
@@ -300,10 +307,10 @@ describe("Invoices in the Staff app (FIX-044)", () => {
         "No pudimos subir la factura. Revisa tu conexión e inténtalo de nuevo.",
       ),
     ).toBeOnTheScreen();
-    // E-D22: the ruled kit aviso, its words in cuerpo ink.
+    // E-D22 (S2): the ruled kit aviso, its words in cuerpo Destructivo.
     expect(
       screen.getByText("No pudimos subir la factura. Revisa tu conexión e inténtalo de nuevo."),
-    ).toHaveStyle({ color: "#93615D", fontSize: 15 });
+    ).toHaveStyle({ color: "#A04640", fontSize: 15 });
     expect(screen.getByRole("button", { name: "Reintentar" })).toBeOnTheScreen();
   });
 
@@ -339,9 +346,11 @@ describe("Invoices in the Staff app (FIX-044)", () => {
     expect(
       await screen.findByRole("button", { name: /Mariana Quiroga, NIT 123456/ }),
     ).toBeOnTheScreen();
+    // E-D16 (round 2): no intro line under the list.
+    expect(screen.queryByText(/Pagos confirmados/)).toBeNull();
   });
 
-  it("keeps Facturas por subir on Clientas when none is waiting, to reach Subidas", async () => {
+  it("keeps Facturas por subir on the Coordinator's Inicio when none is waiting, to reach Subidas", async () => {
     const screen = await render(
       <App
         runtime={createStaffRuntime(
@@ -354,12 +363,17 @@ describe("Invoices in the Staff app (FIX-044)", () => {
         )}
       />,
     );
-
-    expect(await screen.findByRole("button", { name: "Facturas por subir" })).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Facturas por subir" }));
+    // E-K06a: the Coordinator's «Facturas por subir» is on her Inicio (E-C04 dropped it from Clientas).
+    expect(await screen.findByTestId("coordinator-home-invoices")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("coordinator-home-invoices"));
     expect(await screen.findByText("No hay facturas por subir")).toBeOnTheScreen();
     // Boards E-D17a/E-D18: the side drawing in its 148 pt disc, not a receipt.
     expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
+    // Round 2: the empty states are their title only.
+    expect(screen.queryByText(/Cuando una clienta/)).toBeNull();
+    await fireEvent.press(screen.getByRole("tab", { name: "Subidas" }));
+    expect(await screen.findByText("Sin facturas")).toBeOnTheScreen();
+    expect(screen.queryByText(/Todavía no se subió/)).toBeNull();
   });
 
   it("retries only the attach when the upload already worked", async () => {

@@ -27,9 +27,8 @@ export function PayoutQrCard({ qr }: { qr: PayoutQrDto }) {
   const size =
     ratio >= 1 ? { width: box, height: box / ratio } : { width: box * ratio, height: box };
   const flagged = qr.problem != null;
-  const line = flagged
-    ? "Administración no lo está usando"
-    : `Subido el ${formatListDate(String(qr.uploadedAt))}`;
+  // E-M08: a flagged QR shows dimmed with no line; the problem card says why.
+  const line = flagged ? null : `Subido el ${formatListDate(String(qr.uploadedAt))}`;
 
   return (
     <View style={styles.card}>
@@ -49,18 +48,20 @@ export function PayoutQrCard({ qr }: { qr: PayoutQrDto }) {
           </Pressable>
         )}
       </View>
-      <View style={styles.state}>
-        <Glyph color={colors.text} name={flagged ? "alert" : "check"} size={18} strokeWidth={1.5} />
-        {/* The standing in words and weight, in the one ink (follow-up 285). */}
-        <Text style={styles.stateText} variant="titulo-fila">
-          {line}
-        </Text>
-      </View>
+      {line === null ? null : (
+        <View style={styles.state}>
+          <Glyph color={colors.text} name="check" size={18} strokeWidth={1.5} />
+          {/* The standing in words and weight, in the one ink (follow-up 285). */}
+          <Text style={styles.stateText} variant="titulo-fila">
+            {line}
+          </Text>
+        </View>
+      )}
       <FullScreenImage
         aspectRatio={ratio}
         framed
         label="Tu QR de cobro"
-        note={line}
+        note={line ?? undefined}
         onClose={() => setEnlarged(false)}
         title="Tu QR de cobro"
         tone="light"

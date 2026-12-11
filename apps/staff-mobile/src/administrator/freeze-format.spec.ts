@@ -3,6 +3,7 @@ import type { FreezeReviewDto } from "@pilates/api-contracts";
 import {
   freezeDays,
   freezeDecidedDetail,
+  freezeDecidedNotice,
   freezeDecision,
   freezePlanEndRow,
   freezeRequestLine,
@@ -98,9 +99,40 @@ describe("freeze format", () => {
   });
 
   it("sums up a decided freeze for its list row", () => {
-    expect(freezeDecidedDetail(approved)).toBe("Aprobada · ahora vence el vie 12 feb");
+    // Redesign round 2 (E-D07): «Aprobada · vence el …», without «ahora».
+    expect(freezeDecidedDetail(approved)).toBe("Aprobada · vence el vie 12 feb");
     expect(freezeDecidedDetail({ ...approved, planEndsOnAfter: undefined })).toBe("Aprobada");
     expect(freezeDecidedDetail(refused)).toBe("Rechazada");
+  });
+});
+
+// Redesign round 2 (E-D09b, E-D09b4): a freeze decided elsewhere while she
+// looked at it says who decided it and on which day, plus the refusal's reason.
+describe("the notice of a freeze already decided", () => {
+  it("names the first name of who approved it and the day", () => {
+    expect(freezeDecidedNotice({ ...approved, decidedByName: "Patricia Quispe" })).toEqual({
+      line: "Aprobado por Patricia el 8 nov",
+    });
+  });
+
+  it("adds the reason of a refusal", () => {
+    expect(
+      freezeDecidedNotice({
+        ...refused,
+        decidedByName: "Patricia Quispe",
+        refusalReason: "el viaje es después de que vence su plan.",
+      }),
+    ).toEqual({
+      line: "Rechazado por Patricia el 8 nov",
+      reason: "Motivo: el viaje es después de que vence su plan.",
+    });
+  });
+
+  it("names the Client for a withdrawal and drops what is missing", () => {
+    expect(freezeDecidedNotice({ ...base, state: "withdrawn", decidedAt: null })).toEqual({
+      line: "Retirado por la clienta",
+    });
+    expect(freezeDecidedNotice(base)).toBeUndefined();
   });
 });
 

@@ -11,7 +11,7 @@ jest.mock("@react-navigation/native", () => ({
 type Pay = ReturnType<typeof useOwnPay>;
 
 // Board E-M06h: a statement that is gone draws the side drawing in its 148 pt
-// disc, then the title and the way back to Mis pagos.
+// disc, then «Este pago ya no está» and «Listo» (decision 1.4).
 describe("StatementGate", () => {
   it("draws the side figure when the statement is no longer there", async () => {
     const pay = { loaded: { payments: [], statements: [] }, pending: false, retry: jest.fn() };
@@ -21,10 +21,26 @@ describe("StatementGate", () => {
       </StatementGate>,
     );
 
-    expect(screen.getByText("Esta liquidación ya no está")).toBeOnTheScreen();
+    expect(screen.getByText("Este pago ya no está")).toBeOnTheScreen();
+    expect(screen.queryByText(/^Puede que administración/)).toBeNull();
+    expect(screen.getByRole("button", { name: "Listo" })).toBeOnTheScreen();
     expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({ height: 148 });
     expect(
       screen.queryByTestId("state-screen-icon-card", { includeHiddenElements: true }),
     ).toBeNull();
+  });
+
+  // E-M06i: «No pudimos cargar tu pago.» in red, with «Reintentar».
+  it("says her pay could not load", async () => {
+    const retry = jest.fn();
+    const pay = { loaded: null, pending: false, retry };
+    const screen = await render(
+      <StatementGate header={null} pay={pay as unknown as Pay} statementId="statement-1">
+        {() => <></>}
+      </StatementGate>,
+    );
+
+    expect(screen.getByText("No pudimos cargar tu pago.")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Reintentar" })).toBeOnTheScreen();
   });
 });

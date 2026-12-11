@@ -23,12 +23,18 @@ export function QrSavedNotice({ onView = false }: { onView?: boolean }) {
 /**
  * The Error line under the action when saving was refused or failed. It sits
  * on its own white strip because the enlarged view's ground is 100, where a
- * `secundario` line may not stand (follow-up 285, rule 3).
+ * `secundario` line may not stand (follow-up 285, rule 3). Round 2 (C10a3,
+ * C10e): an error, so destructivo.
  */
 export function QrSaveFailure() {
   return (
     <View style={styles.failure}>
-      <Text accessibilityLiveRegion="polite" style={styles.centered} variant="secundario">
+      <Text
+        accessibilityLiveRegion="polite"
+        style={styles.centered}
+        tone="destructivo"
+        variant="secundario"
+      >
         No pudimos guardar el QR. Permite que Emma Pilates Studio agregue fotos en Ajustes.
       </Text>
     </View>

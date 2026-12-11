@@ -9,9 +9,10 @@ import { boliviaInstant, civilDateIn, upcomingEvaluation } from "./evaluation-te
 const hidden = { includeHiddenElements: true };
 const included = upcomingEvaluation("evaluation-1", boliviaInstant(civilDateIn(4), "09:45"));
 
-function draw(evaluation: unknown, secondary = false) {
+function draw(evaluation: unknown, secondary = false, cancelWindow: string | null = "2 h 30") {
   return render(
     <NextEvaluationCard
+      cancelWindow={cancelWindow}
       evaluation={evaluation as ClientEvaluationDto}
       moving={false}
       onAttachReceipt={jest.fn()}
@@ -22,6 +23,22 @@ function draw(evaluation: unknown, secondary = false) {
     />,
   );
 }
+
+// BG-1: the window is the studio's Cancellation Window, read from its rules.
+describe("NextEvaluationCard window line", () => {
+  it("says the studio's window under an open appointment", async () => {
+    const screen = await draw(included);
+
+    expect(screen.getByText("Puedes cancelarla hasta 2 h 30 antes.")).toBeOnTheScreen();
+  });
+
+  it("leaves the line out while the studio's window is unknown", async () => {
+    const screen = await draw(included, false, null);
+
+    expect(screen.queryByText(/^Puedes cancelarla/)).toBeNull();
+    expect(screen.queryByTestId("next-evaluation-line")).toBeNull();
+  });
+});
 
 // Audit CF-10 (C15, 15T, lote 5 «Tarjeta de la cita»): the lead on a label,
 // then the hour large with the short day beside it, and a 14 pt person line.

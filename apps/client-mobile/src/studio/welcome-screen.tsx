@@ -5,12 +5,14 @@ import {
   spacing,
   Text,
   TextButton,
+  useIsTablet,
 } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
+import { useClientFetcher } from "../client-fetcher";
 import { ProfileRowCard } from "../profile/profile-rows";
 import { RuleRow } from "./rule-row";
-import { welcomeTips } from "./studio-rules";
+import { useCancellationWindow, welcomeTips } from "./studio-rules";
 
 /** Follow-up 332 (M0): the one welcome, the first time a Client signs in. */
 export function WelcomeScreen({
@@ -22,6 +24,9 @@ export function WelcomeScreen({
   onRules: () => void;
   onStart: () => void;
 }) {
+  const window = useCancellationWindow(useClientFetcher());
+  // 27T: the tablet drops the lead line; the phone keeps it (C27).
+  const tablet = useIsTablet();
   return (
     <Screen decoration="rama" style={styles.screen} testID="welcome-screen">
       <FootScrollView contentContainerStyle={styles.content}>
@@ -30,10 +35,10 @@ export function WelcomeScreen({
           <Text accessibilityRole="header" variant="titulo-pagina">
             Bienvenida a Emma Pilates Studio
           </Text>
-          <Text variant="cuerpo">Tres cosas para tu primera clase:</Text>
+          {tablet ? null : <Text variant="cuerpo">Tres cosas para tu primera clase:</Text>}
         </View>
         <ProfileRowCard>
-          {welcomeTips.map((tip) => (
+          {welcomeTips(window).map((tip) => (
             <RuleRow key={tip.title} {...tip} />
           ))}
         </ProfileRowCard>

@@ -61,7 +61,15 @@ function Details({ invoice }: { invoice: ClientInvoiceDto }) {
 
 // Follow-up 256 § 3 (verification n.º 45): a PDF shows its first page and
 // opens every page in the viewer, whose footer downloads it too.
-function Preview({ invoice, footer }: { invoice: ClientInvoiceDto; footer: ReactNode }) {
+function Preview({
+  invoice,
+  footer,
+  onOpen,
+}: {
+  invoice: ClientInvoiceDto;
+  footer: ReactNode;
+  onOpen: () => void;
+}) {
   const fetcher = useClientFetcher();
   const pdf = invoice.file?.mediaType === "application/pdf";
   const image = useQuery({
@@ -77,6 +85,7 @@ function Preview({ invoice, footer }: { invoice: ClientInvoiceDto; footer: React
         fetcher={fetcher}
         fileName={invoice.file?.fileName ?? "Factura.pdf"}
         footer={footer}
+        onOpen={onOpen}
         pageUrl={(page) => getGetCurrentClientInvoicePageUrl(invoice.paymentId, page)}
       />
     );
@@ -154,11 +163,7 @@ export function InvoiceDetailScreen({ route }: { route: { params: { paymentId: s
     return (
       <Screen {...screenProps}>
         {header}
-        <EmptyState
-          icon="hourglass"
-          message="Te avisamos cuando esté lista."
-          title="El estudio está preparando tu factura"
-        />
+        <EmptyState icon="hourglass" title="El estudio está preparando tu factura" />
         <Details invoice={invoice} />
       </Screen>
     );
@@ -210,6 +215,8 @@ export function InvoiceDetailScreen({ route }: { route: { params: { paymentId: s
               />
             }
             invoice={invoice}
+            // Tester item 5: the failure notice belongs to the last try.
+            onOpen={() => setFailed(false)}
           />
         </View>
         <Details invoice={invoice} />
@@ -218,7 +225,7 @@ export function InvoiceDetailScreen({ route }: { route: { params: { paymentId: s
         <View style={styles.actions} testID="invoice-actions">
           {failed ? (
             <View accessibilityRole="alert">
-              <NoticeRow message="No pudimos descargar la factura. Inténtalo de nuevo." />
+              <NoticeRow danger message="No pudimos descargar la factura. Inténtalo de nuevo." />
             </View>
           ) : null}
           {downloadButton}

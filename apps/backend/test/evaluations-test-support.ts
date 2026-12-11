@@ -92,6 +92,9 @@ export type EvaluationCommandDoubles = {
   cancelClientEvaluation: CommandDouble;
   listNutritionistAgenda: CommandDouble;
   cancelEvaluationAsStaff: CommandDouble;
+  recordEvaluationNoShow: CommandDouble;
+  recordEvaluationAttended: CommandDouble;
+  clearEvaluationAttendance: CommandDouble;
   listAvailabilityBlocks: CommandDouble;
   createAvailabilityBlock: CommandDouble;
   replaceAvailabilityBlock: CommandDouble;
@@ -106,6 +109,10 @@ export const evaluationCommandDoubles = (): EvaluationCommandDoubles => ({
   cancelClientEvaluation: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
   listNutritionistAgenda: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
   cancelEvaluationAsStaff: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+  recordEvaluationNoShow: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+  recordEvaluationAttended: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+  clearEvaluationAttendance:
+    jest.fn<(...args: unknown[]) => Promise<unknown>>(),
   listAvailabilityBlocks: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
   createAvailabilityBlock: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
   replaceAvailabilityBlock: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
@@ -148,12 +155,16 @@ export const primeEvaluationCommands = (
         branchId,
         branchName: 'Centro',
         kind: 'first',
+        attendance: 'attended',
       },
     ],
     hasMore: true,
     nextCursor: 'next-page',
   });
   commands.cancelEvaluationAsStaff.mockResolvedValue(undefined);
+  commands.recordEvaluationNoShow.mockResolvedValue(undefined);
+  commands.recordEvaluationAttended.mockResolvedValue(undefined);
+  commands.clearEvaluationAttendance.mockResolvedValue(undefined);
   commands.listAvailabilityBlocks.mockResolvedValue([block]);
   commands.createAvailabilityBlock.mockResolvedValue(block);
   commands.replaceAvailabilityBlock.mockResolvedValue({

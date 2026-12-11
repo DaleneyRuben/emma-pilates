@@ -156,13 +156,13 @@ describe("Staff Notificaciones for the Administrator", () => {
     const { screen } = await openNotifications();
 
     expect(screen.getByText("Ana Pérez · Trimestral 36 clases · Bs 1.862")).toBeOnTheScreen();
-    expect(screen.getByText("Comprobante por revisar")).toBeOnTheScreen();
+    expect(screen.getByText("Comprobante por confirmar")).toBeOnTheScreen();
     expect(screen.getByText("Ya revisados")).toBeOnTheScreen();
     expect(
-      screen.getByText("Pago de Sofía Paredes aprobado por Gabriela · hace 15 minutos"),
+      screen.getByText("Pago de Sofía Paredes confirmado por Gabriela · hace 15 minutos"),
     ).toBeOnTheScreen();
     expect(
-      screen.queryByRole("button", { name: /Pago de Sofía Paredes aprobado/ }),
+      screen.queryByRole("button", { name: /Pago de Sofía Paredes confirmado/ }),
     ).not.toBeOnTheScreen();
     expect(screen.queryByText(/comprobantes recibidos/)).not.toBeOnTheScreen();
     // Board E-F07 (audit E24): a pending review leads with its kind's icon on a disc.

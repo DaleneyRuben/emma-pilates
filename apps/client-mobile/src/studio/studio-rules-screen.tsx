@@ -2,13 +2,15 @@ import { FootScrollView, Screen, ScreenTopBar, SectionTitle, spacing } from "@pi
 import { useNavigation } from "@react-navigation/native";
 import { StyleSheet, View } from "react-native";
 
+import { useClientFetcher } from "../client-fetcher";
 import { ProfileRowCard } from "../profile/profile-rows";
 import { RuleRow } from "./rule-row";
-import { studioRuleSections } from "./studio-rules";
+import { studioRuleSections, useCancellationWindow } from "./studio-rules";
 
 /** Follow-up 332 (M1): «Cómo funciona el estudio», every rule in one place. */
 export function StudioRulesScreen() {
   const navigation = useNavigation();
+  const window = useCancellationWindow(useClientFetcher());
   return (
     <Screen style={styles.screen}>
       <ScreenTopBar
@@ -18,7 +20,7 @@ export function StudioRulesScreen() {
         title="Cómo funciona el estudio"
       />
       <FootScrollView contentContainerStyle={styles.content}>
-        {studioRuleSections.map((section) => (
+        {studioRuleSections(window).map((section) => (
           <View key={section.title} testID={`studio-rules-${section.title}`}>
             <SectionTitle>{section.title}</SectionTitle>
             <ProfileRowCard>

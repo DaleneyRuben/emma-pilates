@@ -26,6 +26,15 @@ describe("PaymentMethodOptions", () => {
     ).toBeNull();
   });
 
+  // E-P02: the options carry only their names.
+  it("draws no line under an open way", async () => {
+    const screen = await options("cash");
+
+    expect(screen.queryByText("Entra a la caja de hoy")).toBeNull();
+    expect(screen.queryByText("Subes el comprobante")).toBeNull();
+    expect(screen.getByTestId("payment-method-cash")).toHaveProp("accessibilityLabel", "Efectivo");
+  });
+
   it("checks QR when it is the chosen way", async () => {
     const screen = await options("qr");
 
@@ -46,9 +55,15 @@ describe("PaymentMethodOptions", () => {
       borderColor: colors.borderStrong,
       borderStyle: "dashed",
     });
+    // OQ-16: the closed way says why with a tag on the option.
     expect(
-      within(screen.getByTestId("payment-method-qr")).getByText("Hay un pago en revisión"),
+      within(screen.getByTestId("payment-method-qr")).getByText("Pago en revisión"),
     ).toBeOnTheScreen();
+    expect(screen.getByTestId("payment-method-qr")).toHaveProp(
+      "accessibilityLabel",
+      "QR. Pago en revisión",
+    );
+    expect(screen.queryByText("Hay un pago en revisión")).toBeNull();
     expect(
       StyleSheet.flatten(screen.getByTestId("payment-method-cash").props.style).borderStyle,
     ).toBeUndefined();

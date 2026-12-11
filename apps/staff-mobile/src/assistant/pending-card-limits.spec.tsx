@@ -6,8 +6,7 @@ import { assistantRoutes, invitation, newClient, openClientSearch } from "./assi
 
 jest.setTimeout(20_000);
 
-const recipientLimit =
-  "Ya enviamos un correo a esa dirección hace poco. El enlace vigente sigue sirviendo.";
+const recipientLimit = "Ya enviamos un correo a esa dirección hace poco.";
 
 const limited = (code: string, retryAfter: number) =>
   new Response(JSON.stringify({ code, status: 429 }), {

@@ -110,6 +110,41 @@ describe('trainer pay with attendance', () => {
     ]);
   });
 
+  // BUG1 (owner, 2026-12-10): unsaved attendance pays Bs 0 under any rule,
+  // so the agenda's «pendiente» never sits on a class already paid.
+  it('pays Bs 0 until the attendance is saved, under the earlier rules too', () => {
+    const pay = trainerPay(earlierRates, {
+      sessions: [
+        session(
+          { saved: false, attended: 0, arrived: 0, review: null },
+          { rates: earlierRates },
+        ),
+      ],
+      firstPlans: [],
+    });
+    expect(pay).toEqual({
+      lines: [
+        {
+          kind: 'attendance_pending',
+          detail: `${place} · Falta tomar asistencia`,
+          amountCentavos: 0,
+        },
+      ],
+      totalCentavos: 0,
+    });
+  });
+
+  it('still pays an earlier-rule class nobody holds a place in, as the agenda never asks for it', () => {
+    expect(
+      linesOf(
+        session(
+          { saved: false, booked: 0, attended: 0, arrived: 0, review: null },
+          { rates: earlierRates },
+        ),
+      ),
+    ).toMatchObject([{ kind: 'class', amountCentavos: 8_100 }]);
+  });
+
   it('keeps the earlier rules for a class before 2026-12-09', () => {
     expect(
       linesOf(

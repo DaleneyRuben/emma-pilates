@@ -34,12 +34,13 @@ describe("Inicio while the Plan is on hold", () => {
     const card = within(screen.getByTestId("home-pause-card"));
     expect(card.getByText("Tu plan está en pausa")).toBeOnTheScreen();
     expect(card.getByText("Trimestral 36 clases")).toBeOnTheScreen();
+    // Round 2 (C02n): the reason, then one short line. The board's red reason
+    // waits for package Z (destructivo is off the scale on the 600 card).
     expect(
       card.getByText("No pudimos confirmar tu pago: El banco no muestra la transferencia."),
     ).toBeOnTheScreen();
-    expect(
-      card.getByText("Regularízalo para volver a reservar. Tus clases reservadas siguen en pie."),
-    ).toBeOnTheScreen();
+    expect(card.getByText("Tus clases reservadas siguen en pie.")).toBeOnTheScreen();
+    expect(card.queryByText(/^Regularízalo/)).toBeNull();
     expect(card.getByText("Bs 1.862")).toBeOnTheScreen();
     expect(
       within(screen.getByRole("button", { name: "Regularizar mi pago" })).getByTestId(
@@ -47,9 +48,9 @@ describe("Inicio while the Plan is on hold", () => {
         { includeHiddenElements: true },
       ),
     ).toBeOnTheScreen();
-    // The booking row is locked with the reason, and nothing else books.
+    // The booking row is locked without a note (C02n), and nothing else books.
     expect(screen.getByRole("button", { name: "Reservar una clase" })).toBeDisabled();
-    expect(screen.getByText("Tu pago no se confirmó")).toBeOnTheScreen();
+    expect(screen.queryByText("Tu pago no se confirmó")).toBeNull();
     expect(screen.getByText("Agenda tu cita")).toBeOnTheScreen();
     expect(screen.queryByTestId("home-book")).toBeNull();
     expect(screen.queryByRole("button", { name: /^Mi plan, / })).toBeNull();
@@ -76,17 +77,14 @@ describe("Inicio while the Plan is on hold", () => {
     const card = within(screen.getByTestId("home-pause-card"));
     expect(card.getByText("Tu pago está en revisión")).toBeOnTheScreen();
     expect(card.getByText("Trimestral 36 clases")).toBeOnTheScreen();
+    // Round 2 (C02n2): one line, and no lock note repeating the eyebrow.
     expect(
-      card.getByText(
-        "Te avisamos apenas el estudio lo confirme. Hasta entonces tu plan sigue en pausa.",
-      ),
+      card.getByText("Tu plan sigue en pausa hasta que el estudio lo confirme."),
     ).toBeOnTheScreen();
+    expect(screen.getAllByText("Tu pago está en revisión")).toHaveLength(1);
     expect(card.getByText("Bs 1.862")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Regularizar mi pago" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Reservar una clase" })).toHaveProp(
-      "accessibilityHint",
-      "Tu pago está en revisión",
-    );
+    expect(screen.getByRole("button", { name: "Reservar una clase" })).toBeDisabled();
 
     await fireEvent.press(screen.getByRole("link", { name: "Ver estado del pago" }));
 

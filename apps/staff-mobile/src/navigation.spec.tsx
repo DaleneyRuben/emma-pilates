@@ -56,14 +56,16 @@ describe("StaffNavigation", () => {
     ["trainer", "Mi agenda"],
     // E7 pick A: the Assistant opens on «Hoy», with the Client search on top.
     ["assistant", "Buscar por nombre, teléfono o correo"],
-    // E-D01: the Administrator's home is «Hoy».
-    ["administrator", "Hoy"],
+    // E-D01: the Administrator's home is «Inicio».
+    ["administrator", "Inicio"],
     ["nutritionist", "Mi agenda"],
-    ["coordinator", "Buscar clienta"],
+    // E-K06: the Coordinator opens on her own «Inicio».
+    ["coordinator", "Inicio"],
   ] as const)("routes %s to its Staff destination", async (role, label) => {
     const screen = await render(<StaffNavigation {...defaultProps} role={role} />);
 
-    expect(screen.getByLabelText(label)).toBeOnTheScreen();
+    // «Inicio» names both the tab and its screen.
+    expect(screen.getAllByLabelText(label)[0]).toBeOnTheScreen();
     expect(screen.queryByLabelText("Iniciar sesión")).not.toBeOnTheScreen();
   });
 
@@ -72,8 +74,8 @@ describe("StaffNavigation", () => {
     ["trainer", ["Agenda", "Mis pagos", "Perfil"]],
     ["assistant", ["Hoy", "Clientas", "Horario", "Caja", "Perfil"]],
     ["nutritionist", ["Agenda", "Disponibilidad", "Mis pagos", "Perfil"]],
-    ["administrator", ["Pagos", "Clientas", "Horario", "Perfil"]],
-    ["coordinator", ["Clientas", "Para contactar", "Horario", "Mis pagos", "Perfil"]],
+    ["administrator", ["Inicio", "Clientas", "Horario", "Perfil"]],
+    ["coordinator", ["Inicio", "Clientas", "Horario", "Mis pagos", "Perfil"]],
   ] as const)("gives %s its own tab bar", async (role, tabs) => {
     const screen = await render(<StaffNavigation {...defaultProps} role={role} />);
 
@@ -93,24 +95,27 @@ describe("StaffNavigation", () => {
 
   // FIX-039: the link the studio's email change sends to the new address
   // opens here, signed in or not, and completes without a session.
-  it.each([undefined, "trainer"] as const)(
-    "confirms a new email from its link (role %s)",
-    async (role) => {
-      const authenticationApi = createAuthenticationApiMock();
-      authenticationApi.completeEmailChange.mockResolvedValue({ status: "changed" });
-      const screen = await render(
-        <StaffNavigation
-          {...defaultProps}
-          authenticationApi={authenticationApi}
-          authenticationIntent={{ token: "change-secret", type: "confirm-email-change" }}
-          role={role}
-        />,
-      );
+  // OQ-9 (a): the button names the role's home; signed out it goes on to Login.
+  it.each([
+    [undefined, "Continuar"],
+    ["trainer", "Ir a mi agenda"],
+    ["assistant", "Ir a Hoy"],
+    ["administrator", "Ir a Inicio"],
+  ] as const)("confirms a new email from its link (role %s)", async (role, done) => {
+    const authenticationApi = createAuthenticationApiMock();
+    authenticationApi.completeEmailChange.mockResolvedValue({ status: "changed" });
+    const screen = await render(
+      <StaffNavigation
+        {...defaultProps}
+        authenticationApi={authenticationApi}
+        authenticationIntent={{ token: "change-secret", type: "confirm-email-change" }}
+        role={role}
+      />,
+    );
 
-      expect(await screen.findByText("Correo confirmado")).toBeOnTheScreen();
-      expect(authenticationApi.completeEmailChange).toHaveBeenCalledWith("change-secret");
-      await fireEvent.press(screen.getByRole("button", { name: "Continuar" }));
-      expect(screen.queryByText("Correo confirmado")).not.toBeOnTheScreen();
-    },
-  );
+    expect(await screen.findByText("Correo confirmado")).toBeOnTheScreen();
+    expect(authenticationApi.completeEmailChange).toHaveBeenCalledWith("change-secret");
+    await fireEvent.press(screen.getByRole("button", { name: done }));
+    expect(screen.queryByText("Correo confirmado")).not.toBeOnTheScreen();
+  });
 });

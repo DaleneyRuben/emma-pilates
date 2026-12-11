@@ -117,14 +117,97 @@ describe("freeze review", () => {
     expect(screen.getByText("Viaje de trabajo")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Aprobar" }));
     await waitFor(() =>
-      expect(
-        screen.getByText("El congelamiento ya empezó. Recházalo y pide uno desde mañana."),
-      ).toBeOnTheScreen(),
+      expect(screen.getByText("Ya empezó: recházalo y pide uno desde mañana.")).toBeOnTheScreen(),
     );
   });
 
   // FIX-089's confirmation for a refusal is now E9 B's own step: see
   // refuse-freeze.spec.tsx.
+
+  // Redesign round 2 (E-D09b, E-D09b4): someone else decided it meanwhile. The
+  // review reloads, drops its buttons and says who decided and when, instead
+  // of «Este congelamiento ya fue decidido.».
+  it.each([
+    [
+      "approved",
+      { ...approvedFreeze, id: requestedFreeze.id, decidedByName: "Patricia Quispe" },
+      ["Aprobado por Patricia el 8 nov"],
+    ],
+    [
+      "refused",
+      {
+        ...refusedFreeze,
+        id: requestedFreeze.id,
+        decidedByName: "Patricia Quispe",
+        refusalReason: "el viaje es después de que vence su plan.",
+      },
+      ["Rechazado por Patricia el 7 nov", "Motivo: el viaje es después de que vence su plan."],
+    ],
+  ] as const)(
+    "says who already %s it when the decision comes too late",
+    async (_state, decided, lines) => {
+      let current: FreezeReviewDto = requestedFreeze;
+      const fetcher = routeFetcher({
+        "/api/v1/staff-members/current": () => jsonResponse(profile),
+        "/api/v1/notifications/unread-count": () => jsonResponse({ unread: 0 }),
+        "/api/v1/administrator/payments/pending": () => jsonResponse([]),
+        "/api/v1/administrator/freezes": () => jsonResponse([requestedFreeze]),
+        "/api/v1/administrator/freezes/decided": () => jsonResponse([]),
+        [`/api/v1/administrator/freezes/${requestedFreeze.id}`]: () => jsonResponse(current),
+        [`POST /api/v1/administrator/freezes/${requestedFreeze.id}/decision`]: () => {
+          current = decided;
+          return jsonResponse({ code: "freeze_already_decided" }, 409);
+        },
+      });
+      const screen = await render(<App runtime={createStaffRuntime(fetcher, "administrator")} />);
+      await fireEvent.press(
+        await screen.findByRole(
+          "button",
+          { name: "Congelamientos, 1, Por revisar" },
+          { timeout: 10_000 },
+        ),
+      );
+      await fireEvent.press(
+        await screen.findByRole("button", { name: "Revisar congelamiento de Lucía Fernández" }),
+      );
+      await fireEvent.press(await screen.findByRole("button", { name: "Aprobar" }));
+
+      for (const line of lines) expect(await screen.findByText(line)).toBeOnTheScreen();
+      expect(screen.queryByText("Este congelamiento ya fue decidido.")).toBeNull();
+      expect(screen.queryByRole("button", { name: "Aprobar" })).toBeNull();
+      expect(screen.queryByRole("button", { name: "Rechazar con un motivo" })).toBeNull();
+    },
+  );
+
+  // Errors are red (§7b, E-D09b2, E-D09b3).
+  it("says a refused decision in Destructivo", async () => {
+    const fetcher = routeFetcher({
+      "/api/v1/staff-members/current": () => jsonResponse(profile),
+      "/api/v1/notifications/unread-count": () => jsonResponse({ unread: 0 }),
+      "/api/v1/administrator/payments/pending": () => jsonResponse([]),
+      "/api/v1/administrator/freezes": () => jsonResponse([requestedFreeze]),
+      "/api/v1/administrator/freezes/decided": () => jsonResponse([]),
+      [`/api/v1/administrator/freezes/${requestedFreeze.id}`]: () => jsonResponse(requestedFreeze),
+      [`POST /api/v1/administrator/freezes/${requestedFreeze.id}/decision`]: () =>
+        jsonResponse({ code: "freeze_access_denied" }, 403),
+    });
+    const screen = await render(<App runtime={createStaffRuntime(fetcher, "administrator")} />);
+    await fireEvent.press(
+      await screen.findByRole(
+        "button",
+        { name: "Congelamientos, 1, Por revisar" },
+        { timeout: 10_000 },
+      ),
+    );
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Revisar congelamiento de Lucía Fernández" }),
+    );
+    await fireEvent.press(await screen.findByRole("button", { name: "Aprobar" }));
+
+    expect(await screen.findByText("No puedes decidir un congelamiento.")).toHaveStyle({
+      color: "#A04640",
+    });
+  });
 
   it("shows the dates, the days and where the plan end moves on their own rows", async () => {
     const screen = await openReview(requestedFreeze, "Congelamientos, 1, Por revisar");

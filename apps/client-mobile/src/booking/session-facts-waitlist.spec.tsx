@@ -16,23 +16,30 @@ const detail = {
   trainerPhoto: null,
 };
 
-// E4 (redesign-coverage, C04h): once the waitlist has closed, the full
-// class no longer promises to tell her when a place frees up.
+// Redesign round 2 (C04b–C04h): a full class has no waitlist promise row,
+// open or closed; the footer's button says what she can do.
 describe("SessionFacts on a full class", () => {
-  it("promises the notice while the waitlist is open", async () => {
+  it("promises no notice", async () => {
     const screen = await render(
-      <SessionFacts cancellationWindowMinutes={150} detail={detail} full waitlistOpen />,
-    );
-
-    expect(screen.getByText("Te avisamos si se libera un lugar")).toBeOnTheScreen();
-  });
-
-  it("drops the promise once the waitlist has closed", async () => {
-    const screen = await render(
-      <SessionFacts cancellationWindowMinutes={150} detail={detail} full waitlistOpen={false} />,
+      <SessionFacts cancellationWindowMinutes={150} detail={detail} full />,
     );
 
     expect(screen.queryByText("Te avisamos si se libera un lugar")).toBeNull();
+    expect(screen.queryByTestId("session-fact-waitlist")).toBeNull();
+  });
+});
+
+// 03Tr, 04Tz: beside Reservar's list the branch pill already names the
+// Branch, so the panel's facts leave the «Sucursal» row out (one fact once).
+describe("SessionFacts beside the list", () => {
+  it("leaves the Branch out when the list already names it", async () => {
+    const screen = await render(
+      <SessionFacts cancellationWindowMinutes={150} detail={detail} full hideBranch />,
+    );
+
+    expect(screen.queryByText("Sucursal")).toBeNull();
+    expect(screen.queryByTestId("session-fact-branch")).toBeNull();
+    expect(screen.getByText("Lugares")).toBeOnTheScreen();
   });
 });
 
@@ -41,7 +48,7 @@ describe("SessionFacts on a full class", () => {
 describe("SessionFacts rows", () => {
   it("draws compact rows with inset hairlines", async () => {
     const screen = await render(
-      <SessionFacts cancellationWindowMinutes={150} detail={detail} full waitlistOpen />,
+      <SessionFacts cancellationWindowMinutes={150} detail={detail} full />,
     );
 
     const branch = screen.getByTestId("session-fact-branch");
@@ -56,7 +63,7 @@ describe("SessionFacts rows", () => {
       fontSize: 14,
     });
     expect(screen.getByTestId("session-trainer-name")).toHaveStyle({ fontSize: 14 });
-    expect(screen.getByText("Te avisamos si se libera un lugar")).toHaveStyle({
+    expect(screen.getByText("Lugares")).toHaveStyle({
       fontFamily: "WorkSans_400Regular",
       fontSize: 14,
     });

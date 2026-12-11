@@ -1,4 +1,5 @@
 # Critical journey (E7 pick A): the Assistant opens on «Hoy en <sucursal>»
+# («Hoy» with the branch field when she works at several, E-S01a)
 # with the Client search on top, today's next class with who is coming, what
 # is still to do («Facturas por subir», «Cerrar caja»), and the later classes.
 # Read-only: «Cerrar caja» only opens the Caja tab.
@@ -13,7 +14,7 @@ env:
     timeout: 30000
 - runFlow: subflows/park-dev-gear.yaml
 - extendedWaitUntil:
-    visible: "Hoy en .*"
+    visible: "Hoy( en .*)?"
     timeout: 15000
 - assertVisible:
     id: "client-search-input"

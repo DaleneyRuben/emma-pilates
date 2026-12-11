@@ -1,5 +1,6 @@
 import {
   cancelBooking,
+  cancelBookingLate,
   cancelClientInvitation,
   correctClientInvitationEmail,
   createBooking,
@@ -7,14 +8,19 @@ import {
   joinSessionWaitlist,
   leaveWaitlist,
   recordAssistantCashPayment,
+  recordBookingArrival,
+  reportSaleMistake,
   rescheduleBooking,
   resendClientInvitation,
   sendClientVerification,
+  undoBookingArrival,
   type AssistantCashPaymentDto,
+  type BookingArrivalDto,
   type ClientInvitationDto,
   type ClientInvitationResultDto,
   type InviteClientDto,
   type InvoiceDataDto,
+  type SaleMistakeDto,
 } from "@pilates/api-contracts";
 import { randomUUID } from "expo-crypto";
 
@@ -34,10 +40,17 @@ export class AssistantApiError extends Error {
 export type AssistantApi = {
   bookForClient: (sessionId: string, clientId: string) => Promise<{ id: string }>;
   cancelBooking: (bookingId: string) => Promise<void>;
+  /** E-R13: inside the window the class is spent; the app has said so. */
+  cancelBookingLate: (bookingId: string) => Promise<void>;
   cancelInvitation: (clientId: string) => Promise<void>;
   correctInvitationEmail: (clientId: string, email: string) => Promise<ClientInvitationDto>;
   inviteClient: (input: InviteClientDto) => Promise<ClientInvitationResultDto>;
   leaveWaitlist: (waitlistEntryId: string) => Promise<void>;
+  /** E-H12: reception's «Llegó», and its undo. */
+  recordArrival: (bookingId: string) => Promise<BookingArrivalDto>;
+  undoArrival: (bookingId: string) => Promise<void>;
+  /** E-P08a: «Avisar a administración» about a sale she made. */
+  reportSaleMistake: (paymentId: string, reason: string) => Promise<SaleMistakeDto>;
   recordCashPayment: (
     clientId: string,
     planId: string,
@@ -101,6 +114,9 @@ export function createAssistantApi(fetcher: typeof globalThis.fetch): AssistantA
     async cancelBooking(bookingId) {
       requireSuccess(await cancelBooking(bookingId, undefined, fetcher));
     },
+    async cancelBookingLate(bookingId) {
+      requireSuccess(await cancelBookingLate(bookingId, undefined, fetcher));
+    },
     async cancelInvitation(clientId) {
       requireSuccess(await cancelClientInvitation(clientId, undefined, fetcher));
     },
@@ -151,6 +167,17 @@ export function createAssistantApi(fetcher: typeof globalThis.fetch): AssistantA
         fetcher,
       );
       return requireSuccess(response) as AssistantCashPaymentDto;
+    },
+    async recordArrival(bookingId) {
+      const response = await recordBookingArrival(bookingId, undefined, fetcher);
+      return requireSuccess(response) as BookingArrivalDto;
+    },
+    async undoArrival(bookingId) {
+      requireSuccess(await undoBookingArrival(bookingId, undefined, fetcher));
+    },
+    async reportSaleMistake(paymentId, reason) {
+      const response = await reportSaleMistake(paymentId, { reason }, undefined, fetcher);
+      return requireSuccess(response) as SaleMistakeDto;
     },
     async rescheduleBooking(bookingId, targetSessionId) {
       const response = await rescheduleBooking(

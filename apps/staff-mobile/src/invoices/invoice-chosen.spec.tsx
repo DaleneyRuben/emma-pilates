@@ -79,9 +79,9 @@ describe("Factura del pago before uploading", () => {
   it("opens the choice from the dashed box and names the button «Elegir factura»", async () => {
     const screen = await openInvoice();
 
-    expect(
-      await screen.findByText("Toca para elegir un PDF o una imagen, hasta 10 MB"),
-    ).toBeOnTheScreen();
+    // E-D19 (round 2): the hint is short, and no loose line explains the upload.
+    expect(await screen.findByText("PDF o imagen, hasta 10 MB")).toBeOnTheScreen();
+    expect(screen.queryByText(/Al subirla/)).toBeNull();
     expect(screen.getByRole("button", { name: "Elegir factura" })).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Subir factura" })).toBeNull();
 
@@ -104,8 +104,10 @@ describe("Factura del pago before uploading", () => {
     await fireEvent.press(await screen.findByRole("button", { name: "Elegir un PDF" }));
     await sheetClosed();
 
-    expect(await screen.findByText("factura-000123.pdf")).toBeOnTheScreen();
-    expect(screen.getByText("PDF · 2 páginas · 1 KB")).toBeOnTheScreen();
+    // E-D27 (5.12 final): the first page like a photo, «Ver · 2 páginas», then the size.
+    expect(await screen.findByText("Ver · 2 páginas")).toBeOnTheScreen();
+    expect(screen.getByText("factura-000123.pdf")).toBeOnTheScreen();
+    expect(screen.getByText("PDF · 1 KB")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Subir factura" })).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Quitar archivo" }));
@@ -143,15 +145,15 @@ describe("Factura del pago before uploading", () => {
     await sheetClosed();
 
     expect(await screen.findByText("Factura lista")).toBeOnTheScreen();
-    expect(screen.getByText("Foto · toca la miniatura para verla")).toBeOnTheScreen();
+    // E-D28 (round 2): only «Foto» under it.
+    expect(screen.getByText("Foto")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Cambiar" })).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Ver factura en grande" }));
 
     expect(await screen.findByText("Tu factura")).toBeOnTheScreen();
-    expect(
-      screen.getByText("Pellizca para ampliar. Revisa que se lean el NIT, el nombre y el monto."),
-    ).toBeOnTheScreen();
+    // E-D30 (round 2): no note under the image.
+    expect(screen.queryByText(/Pellizca/)).toBeNull();
     await fireEvent.press(
       within(screen.getByTestId("full-screen-image")).getByRole("button", { name: "Cambiar" }),
     );

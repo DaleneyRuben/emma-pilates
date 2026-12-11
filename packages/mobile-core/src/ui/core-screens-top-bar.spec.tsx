@@ -40,7 +40,7 @@ describe("The shared account screens' top bar", () => {
   it("titles Notificaciones in the bar with «Marcar leídas» beside it", async () => {
     const screen = await render(
       <MobileQueryProvider>
-        <NotificationsScreen emptySupport="" fetcher={fetcher} onBack={jest.fn()} />
+        <NotificationsScreen fetcher={fetcher} onBack={jest.fn()} />
       </MobileQueryProvider>,
     );
 

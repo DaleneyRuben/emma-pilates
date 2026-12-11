@@ -29,7 +29,7 @@ describe("VerifyEmailScreen", () => {
     await waitFor(() => {
       expect(rendered.getByText("No pudimos verificar tu enlace")).toBeOnTheScreen();
     });
-    expect(rendered.getByText("Revisa tu conexión e inténtalo de nuevo.")).toBeOnTheScreen();
+    expect(rendered.getByText("Revisa tu conexión.")).toBeOnTheScreen();
     expect(rendered.getByRole("button", { name: "Reintentar" })).toBeOnTheScreen();
 
     await fireEvent.press(rendered.getByRole("button", { name: "Ir a iniciar sesión" }));
@@ -54,6 +54,8 @@ describe("VerifyEmailScreen", () => {
     await waitFor(() => {
       expect(rendered.getByText("Correo verificado")).toBeOnTheScreen();
     });
+    // C01k: one sentence; the button already says what comes next.
+    expect(rendered.getByText("Tu cuenta está lista.")).toBeOnTheScreen();
     expect(verifyClientEmail).toHaveBeenCalledTimes(2);
     expect(onVerified).toHaveBeenCalledTimes(1);
     expect(onSettled).toHaveBeenCalledTimes(1);
@@ -73,7 +75,8 @@ describe("VerifyEmailScreen", () => {
 
   // Review: the first answer may have been lost after the server verified,
   // so a used link after a retry does not claim the link was bad.
-  it("words a used link after a retry as possibly already verified", async () => {
+  // C01k3 (round 2): the title says it; no line and no card under it.
+  it("draws a used link after a retry as its title alone", async () => {
     const verifyClientEmail = jest
       .fn()
       .mockRejectedValueOnce(new Error("aborted"))
@@ -89,8 +92,8 @@ describe("VerifyEmailScreen", () => {
     await waitFor(() => {
       expect(rendered.getByText("Enlace ya utilizado")).toBeOnTheScreen();
     });
-    expect(
-      rendered.getByText("Si ya verificaste tu correo, puedes iniciar sesión."),
-    ).toBeOnTheScreen();
+    expect(rendered.queryByText("Si ya verificaste tu correo, puedes iniciar sesión.")).toBeNull();
+    expect(rendered.queryByTestId("status-card")).toBeNull();
+    expect(rendered.getByRole("button", { name: "Ir a iniciar sesión" })).toBeOnTheScreen();
   });
 });

@@ -71,11 +71,7 @@ describe("AuthenticationFlow with an unconfirmed registration", () => {
     await signIn(screen, "Carla@Example.com");
 
     expect(await screen.findByText("Todavía no confirmaste tu correo")).toBeOnTheScreen();
-    expect(
-      screen.getByText(
-        "Te enviamos un enlace a carla@example.com. Ábrelo para activar tu cuenta y después inicia sesión.",
-      ),
-    ).toBeOnTheScreen();
+    expect(screen.getByText("Te enviamos un enlace a carla@example.com.")).toBeOnTheScreen();
     expect(screen.queryByText("El correo o la contraseña no son correctos.")).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Reenviar correo" }));
@@ -107,9 +103,7 @@ describe("AuthenticationFlow with an unconfirmed registration", () => {
       <AuthenticationFlow api={api} onLogin={jest.fn()} pendingRegistrationStore={store} />,
     );
 
-    expect(
-      await screen.findByText("Tu correo ya está confirmado. Inicia sesión para entrar."),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText("Tu correo ya está confirmado.")).toBeOnTheScreen();
     expect(api.readRegistrationStatus).toHaveBeenCalledWith("continuation");
     expect(screen.queryByText("Revisa tu correo")).toBeNull();
     // C01c2: the email field already holds the registered address.
@@ -157,14 +151,12 @@ describe("AuthenticationFlow with an unconfirmed registration", () => {
     });
     expect(screen.queryByTestId("glyph-alert", { includeHiddenElements: true })).toBeNull();
     expect(
-      screen.getByText("No pudimos entregar el correo a carla@example.com. Revisa la dirección."),
+      screen.getByText("No pudimos entregar el correo a carla@example.com."),
     ).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Reenviar correo" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Volver a iniciar sesión" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Ir a iniciar sesión" })).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Cambiar correo" }));
-    expect(
-      screen.getByText("Escribe el correo correcto y te enviamos un enlace nuevo."),
-    ).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Cambiar correo" })).toBeOnTheScreen();
   });
 });

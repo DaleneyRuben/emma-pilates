@@ -32,5 +32,8 @@ describe("Assistant plan card labels", () => {
       await screen.findByRole("button", { name: "Paquete de 8 clases, Bs 476, antes Bs 560" }),
     ).not.toHaveProp("accessibilityHint");
     expect(screen.getByRole("button", { name: "Paquete de 12 clases, Bs 780" })).toBeOnTheScreen();
+    // E-P01: the card's one line says only how long the Plan lasts.
+    expect(screen.getAllByText("Válido 30 días")).toHaveLength(2);
+    expect(screen.queryByText(/8 clases ·/)).toBeNull();
   });
 });

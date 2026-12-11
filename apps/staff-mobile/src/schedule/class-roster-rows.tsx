@@ -1,0 +1,276 @@
+import type {
+  AdministratorRosterBookingDto,
+  AdministratorRosterWaitlistEntryDto,
+} from "@pilates/api-contracts";
+import {
+  chipStyles,
+  ClientFace,
+  colors,
+  EmphasisCard,
+  Glyph,
+  radii,
+  spacing,
+  StatePill,
+  Text,
+} from "@pilates/mobile-core";
+import type { ReactNode } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
+
+import { RowCard } from "../ui/card-pieces";
+import { fullLabel } from "../ui/capacity-text";
+
+/** «9.ª clase», or «Primera clase» for her first (E-H12). */
+export const classLine = (classNumber: number) =>
+  classNumber <= 1 ? "Primera clase" : `${classNumber}.ª clase`;
+
+/** OQ-17 (a): «1.ª en la lista», as «9.ª clase». */
+export const waitlistLine = (position: number) => `${position}.ª en la lista`;
+
+/**
+ * The class's Rosa Emma hero (E-H12, H12T): when, the class (beside Horario on
+ * a tablet, where the header does not name it), the Trainer and length, the
+ * booked share «3/8» over «reservas» and its bar; «Llena» and «· 2 en
+ * espera» on a full class (H12d).
+ */
+export function ClassRosterHero({
+  booked,
+  capacity,
+  detail,
+  eyebrow,
+  full,
+  title,
+  waitlistCount,
+}: {
+  booked: number;
+  capacity: number;
+  detail: string;
+  eyebrow: string;
+  full: boolean;
+  title?: string;
+  waitlistCount: number;
+}) {
+  const share = Math.min(1, booked / Math.max(capacity, 1));
+  return (
+    <EmphasisCard eyebrow={eyebrow} note={detail} testID="class-roster-hero" title={title}>
+      {full ? (
+        <StatePill testID="class-roster-full" tone="white">
+          {fullLabel}
+        </StatePill>
+      ) : null}
+      <View style={styles.count}>
+        <Text tone="onDark" variant="cifra-grande">{`${booked}/${capacity}`}</Text>
+        <Text style={styles.of} tone="onDark" variant="destacado">
+          {waitlistCount > 0 ? `reservas · ${waitlistCount} en espera` : "reservas"}
+        </Text>
+      </View>
+      <View style={styles.track}>
+        <View style={[styles.bar, { width: `${share * 100}%` }]} />
+      </View>
+    </EmphasisCard>
+  );
+}
+
+/**
+ * «Reservadas» (E-H12/H13): each Client with her class number. The Assistant
+ * marks «Llegó» (the one button allowed in a row, §4) and opens her file from
+ * her name; the Administrator and the Coordinator read «Llegó» / «Sin llegar».
+ */
+export function BookedRows({
+  bookings,
+  fetcher,
+  marking,
+  onArrival,
+  onOpen,
+}: {
+  bookings: readonly AdministratorRosterBookingDto[];
+  fetcher: typeof globalThis.fetch;
+  /** Only the Assistant marks arrivals; without it the tags are read-only. */
+  marking: boolean;
+  onArrival: (booking: AdministratorRosterBookingDto) => void;
+  onOpen?: (booking: AdministratorRosterBookingDto) => void;
+}) {
+  if (bookings.length === 0) {
+    return (
+      <RowCard label="Reservadas">
+        <View style={styles.emptyRow}>
+          <Text variant="cuerpo">Sin reservas</Text>
+        </View>
+      </RowCard>
+    );
+  }
+  return (
+    <RowCard label="Reservadas">
+      {bookings.map((booking) => {
+        const arrived = (booking.arrivedAt ?? null) !== null;
+        return (
+          <View
+            key={booking.bookingId}
+            style={styles.row}
+            testID={`class-roster-booking-${booking.bookingId}`}
+          >
+            <Person
+              detail={classLine(booking.classNumber)}
+              face={
+                <ClientFace
+                  fetcher={fetcher}
+                  name={booking.clientName}
+                  photo={booking.clientPhoto}
+                  size={40}
+                />
+              }
+              name={booking.clientName}
+              onPress={onOpen === undefined ? undefined : () => onOpen(booking)}
+            />
+            {marking ? (
+              <ArrivalToggle
+                arrived={arrived}
+                name={booking.clientName}
+                onPress={() => onArrival(booking)}
+              />
+            ) : arrived ? (
+              <StatePill tone="soft">Llegó</StatePill>
+            ) : (
+              <Text variant="secundario">Sin llegar</Text>
+            )}
+          </View>
+        );
+      })}
+    </RowCard>
+  );
+}
+
+/** «Lista de espera» (E-H12d/H13): her place; nothing while empty (tester OBS6). */
+export function WaitlistRows({
+  entries,
+  fetcher,
+}: {
+  entries: readonly AdministratorRosterWaitlistEntryDto[];
+  fetcher: typeof globalThis.fetch;
+}) {
+  if (entries.length === 0) return null;
+  return (
+    <RowCard label="Lista de espera">
+      {[...entries]
+        .sort((a, b) => a.position - b.position)
+        .map((entry) => (
+          <View
+            key={entry.waitlistEntryId}
+            style={styles.row}
+            testID={`class-roster-waitlist-${entry.waitlistEntryId}`}
+          >
+            <Person
+              detail={waitlistLine(entry.position)}
+              face={
+                <ClientFace
+                  fetcher={fetcher}
+                  name={entry.clientName}
+                  photo={entry.clientPhoto}
+                  size={40}
+                />
+              }
+              name={entry.clientName}
+            />
+          </View>
+        ))}
+    </RowCard>
+  );
+}
+
+function Person({
+  detail,
+  face,
+  name,
+  onPress,
+}: {
+  detail: string;
+  face: ReactNode;
+  name: string;
+  onPress?: () => void;
+}) {
+  const body = (
+    <>
+      {face}
+      <View style={styles.body}>
+        <Text numberOfLines={1} variant="titulo-fila">
+          {name}
+        </Text>
+        <Text numberOfLines={1} variant="secundario">
+          {detail}
+        </Text>
+      </View>
+    </>
+  );
+  if (onPress === undefined) return <View style={styles.person}>{body}</View>;
+  return (
+    <Pressable
+      accessibilityLabel={`Ver clienta ${name}`}
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [styles.person, pressed && styles.pressed]}
+    >
+      {body}
+    </Pressable>
+  );
+}
+
+/** H12/H12a: the outline «Llegó», filled with a check once she arrived; a tap takes it back. */
+function ArrivalToggle({
+  arrived,
+  name,
+  onPress,
+}: {
+  arrived: boolean;
+  name: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityLabel={`${name}: Llegó`}
+      accessibilityRole="button"
+      accessibilityState={{ selected: arrived }}
+      onPress={onPress}
+      style={[chipStyles.box, arrived && chipStyles.boxSelected, styles.toggle]}
+    >
+      {arrived ? (
+        <Glyph color={colors.onEmphasis} name="check" size={16} strokeWidth={1.8} />
+      ) : null}
+      <Text tone={arrived ? "onDark" : "ink"} variant="pastilla">
+        Llegó
+      </Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  bar: { backgroundColor: colors.onEmphasis, height: "100%" },
+  body: { flex: 1, gap: spacing.xxs },
+  count: { alignItems: "baseline", flexDirection: "row", flexWrap: "wrap", gap: spacing.smLg },
+  emptyRow: { paddingHorizontal: spacing.lg, paddingVertical: spacing.mdLg },
+  of: { flexShrink: 1 },
+  person: { alignItems: "center", flex: 1, flexDirection: "row", gap: spacing.smLg },
+  pressed: { opacity: 0.7 },
+  row: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.smLg,
+    minHeight: 64,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.smLg,
+  },
+  toggle: {
+    alignItems: "center",
+    borderRadius: radii.pill,
+    flexDirection: "row",
+    gap: spacing.xs,
+    justifyContent: "center",
+    minHeight: 44,
+    paddingHorizontal: spacing.mdLg,
+  },
+  track: {
+    backgroundColor: colors.medio,
+    borderRadius: spacing.xs,
+    height: spacing.sm,
+    marginTop: spacing.sm,
+    overflow: "hidden",
+  },
+});

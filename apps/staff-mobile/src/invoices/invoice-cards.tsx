@@ -25,8 +25,17 @@ import { useStaffFetcher } from "../staff-fetcher";
 
 // E-D19 «Por emitir»: the double-outlined box that says what to upload. It looks
 // tappable, so it is: it opens the same choice as «Elegir factura»
-// (walkthrough n.º 24).
-export function InvoiceDropCard({ busy, onPress }: { busy: boolean; onPress: () => void }) {
+// (walkthrough n.º 24). E-D19c: a refused file drops the hint while the
+// aviso under the box says what it takes.
+export function InvoiceDropCard({
+  busy,
+  hint = true,
+  onPress,
+}: {
+  busy: boolean;
+  hint?: boolean;
+  onPress: () => void;
+}) {
   return (
     <Pressable
       accessibilityLabel="Sube la factura emitida"
@@ -45,7 +54,7 @@ export function InvoiceDropCard({ busy, onPress }: { busy: boolean; onPress: () 
         )}
       </View>
       <Text variant="titulo-fila">{busy ? "Subiendo la factura…" : "Sube la factura emitida"}</Text>
-      <Text variant="secundario">Toca para elegir un PDF o una imagen, hasta 10 MB</Text>
+      {hint ? <Text variant="secundario">PDF o imagen, hasta 10 MB</Text> : null}
     </Pressable>
   );
 }
@@ -82,6 +91,8 @@ export function InvoiceFileCard({
             fetcher={fetcher}
             fileName={file.fileName}
             pageUrl={(page) => getGetStaffPaymentInvoicePageUrl(paymentId, page)}
+            // E-D29: the viewer names the file.
+            title={file.fileName}
           />
         )}
         <View style={styles.fileText}>

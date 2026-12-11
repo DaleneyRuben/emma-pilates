@@ -20,6 +20,7 @@ export function DayStrip({
   testIDPrefix,
   today,
   trailing,
+  unit = ["clase", "clases"],
 }: {
   counts?: Readonly<Record<string, number | undefined>>;
   dates: readonly string[];
@@ -29,6 +30,8 @@ export function DayStrip({
   testIDPrefix: string;
   today: string;
   trailing?: ReactNode;
+  /** What the counts count, singular and plural, for the screen reader. */
+  unit?: readonly [string, string];
 }) {
   return (
     <View style={[styles.strip, tall && styles.tallStrip]} testID={`${testIDPrefix}-strip`}>
@@ -40,7 +43,7 @@ export function DayStrip({
         const tone = isSelected ? "onDark" : "ink";
         return (
           <Pressable
-            accessibilityLabel={`${date === today ? "Hoy" : weekday} ${day}${countTail(count)}`}
+            accessibilityLabel={`${date === today ? "Hoy" : weekday} ${day}${countTail(count, unit)}`}
             accessibilityRole="button"
             accessibilityState={{ selected: isSelected }}
             key={date}
@@ -73,10 +76,10 @@ export function DayStrip({
   );
 }
 
-function countTail(count: number | undefined): string {
+function countTail(count: number | undefined, [one, many]: readonly [string, string]): string {
   if (count === undefined) return "";
-  if (count === 0) return ", sin clases";
-  return count === 1 ? ", 1 clase" : `, ${count} clases`;
+  if (count === 0) return `, sin ${many}`;
+  return count === 1 ? `, 1 ${one}` : `, ${count} ${many}`;
 }
 
 /** A chip the size of a day, for a strip's trailing action («Otra»). */

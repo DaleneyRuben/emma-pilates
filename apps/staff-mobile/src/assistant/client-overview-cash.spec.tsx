@@ -14,8 +14,7 @@ jest.setTimeout(20_000);
 
 // BKM-006: an effective Plan no longer blocks cash. Only a future Plan does,
 // and walkthrough finding 117 says which one and until when.
-const note =
-  "Próximo plan ya pagado: Paquete de 8 clases, desde el mar 13 oct. Podrás registrar otro pago cuando empiece.";
+const note = "Próximo plan ya pagado: Paquete de 8 clases, desde el mar 13 oct.";
 
 describe("Client overview cash action", () => {
   afterEach(async () => {
@@ -70,7 +69,7 @@ describe("Client overview cash action", () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText("0 de 8 del plan · vence el lun 12 oct")).toBeOnTheScreen();
+      expect(screen.getByText("Vence el lun 12 oct")).toBeOnTheScreen();
     });
     expect(screen.getByRole("button", { name: "Registrar pago" })).toBeEnabled();
     expect(screen.queryByText(note)).toBeNull();
@@ -91,7 +90,7 @@ describe("Client overview cash action", () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText("0 de 8 del plan · vence el lun 12 oct")).toBeOnTheScreen();
+      expect(screen.getByText("Vence el lun 12 oct")).toBeOnTheScreen();
     });
     expect(screen.getByRole("button", { name: "Registrar pago" })).toBeEnabled();
     expect(screen.queryByText(note)).toBeNull();
@@ -132,7 +131,7 @@ describe("Client overview cash action", () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText("Plan vencido")).toBeOnTheScreen();
+      expect(screen.getByText(/^Venció el /)).toBeOnTheScreen();
     });
     expect(screen.getByRole("button", { name: "Registrar pago" })).toBeEnabled();
     expect(screen.queryByText(note)).toBeNull();
@@ -153,9 +152,7 @@ describe("Client overview cash action", () => {
         }),
     });
 
-    await waitFor(() =>
-      expect(screen.getByText("0 del plan + 2 extra · vence el lun 12 oct")).toBeOnTheScreen(),
-    );
+    await waitFor(() => expect(screen.getByText("Vence el lun 12 oct")).toBeOnTheScreen());
     expect(screen.getByText("clases disponibles")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Reservar clase" })).toBeEnabled();
   });
@@ -173,7 +170,9 @@ describe("Client overview cash action", () => {
         }),
     });
 
-    await waitFor(() => expect(screen.getByText("Plan vencido")).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByText("Venció el sáb 12 sept")).toBeOnTheScreen());
+    // E-C11: no «Plan vencido» pill on the card.
+    expect(screen.queryByText("Plan vencido")).toBeNull();
     expect(screen.getByText("clases sin usar")).toBeOnTheScreen();
     expect(screen.queryByText(/disponible/)).toBeNull();
   });

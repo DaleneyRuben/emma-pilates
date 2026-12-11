@@ -213,6 +213,16 @@ describe('Prisma schedule administration', () => {
         { type: 'session_rescheduled_by_studio', destinationType: 'booking' },
       ]),
     );
+    // BG-3 (board E-F06): one short line.
+    const assigned = await world.prisma.notification.findFirstOrThrow({
+      where: {
+        businessEventKey: { contains: booked.id },
+        type: 'session_assigned',
+      },
+    });
+    expect(assigned.message).toMatch(
+      /^Se te asignó .+ del mié 14 oct, 14:00\.$/,
+    );
     await expect(
       world.prisma.auditRecord.count({
         where: { actionCode: 'session.updated', targetId: booked.id },

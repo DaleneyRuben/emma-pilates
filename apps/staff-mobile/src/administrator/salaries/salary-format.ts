@@ -25,10 +25,33 @@ const months = [
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
 const ofKind = (row: StaffPayRowDto, ...kinds: PayStatementLineDto["kind"][]) =>
-  row.statement.lines.filter((line) => kinds.includes(line.kind));
+  shownSalaryLines(row).filter((line) => kinds.includes(line.kind));
+
+// Every line that is one of the Trainer's classes, whatever it pays.
+const classKinds: PayStatementLineDto["kind"][] = [
+  "class",
+  "nobody_attended",
+  "minimum_not_met",
+  "attendance_pending",
+  "attendance_in_review",
+];
 
 // The Evaluation the Client missed without notice still pays (owner, 2026-11-28).
-const missed = (line: PayStatementLineDto) => line.detail.endsWith("· no vino");
+const missedSuffix = "· no vino";
+const missed = (line: PayStatementLineDto) => line.detail.endsWith(missedSuffix);
+
+// ST-MYPAY (owner resolved list): a class cancelled for few bookings at Bs 0
+// is shown nowhere; old months' Bs 25 cancellations still are.
+const hidden = (line: PayStatementLineDto) =>
+  line.kind === "minimum_not_met" && line.amountCentavos === 0;
+
+/** The statement's lines without the ones shown nowhere, in its order (E-D35). */
+export const shownSalaryLines = (row: StaffPayRowDto): PayStatementLineDto[] =>
+  row.statement.lines.filter((line) => !hidden(line));
+
+/** E-D35 (S12): «jue 8 oct · Sofía Guzmán · faltó», the glossary's word. */
+export const salaryLineDetail = (line: PayStatementLineDto): string =>
+  missed(line) ? `${line.detail.slice(0, -missedSuffix.length)}· faltó` : line.detail;
 
 /** «noviembre», the month the statement pays. */
 export const payMonthName = (row: StaffPayRowDto): string =>
@@ -68,7 +91,7 @@ export function salaryReason(row: StaffPayRowDto): string {
       ...(ofKind(row, "bonus").length > 0 ? ["bono"] : []),
     ]);
   }
-  const classes = ofKind(row, "class", "minimum_not_met").length;
+  const classes = ofKind(row, ...classKinds).length;
   const commissions = ofKind(row, "commission").length;
   return joined([
     plural(classes, "clase", "clases"),
@@ -77,7 +100,7 @@ export function salaryReason(row: StaffPayRowDto): string {
 }
 
 /**
- * E-D32's «Evaluaciones · 8 hechas · 1 no vino», which opens her lines. The
+ * E-D32's «Evaluaciones · 13 hechas · 1 faltó», which opens her lines. The
  * Trainer counts her classes and the Coordinator her new Clients; the
  * Assistant's one «Sueldo mensual» line has nothing more to open.
  */
@@ -88,14 +111,26 @@ export function salaryLinesRow(row: StaffPayRowDto): { label: string; value: str
     const held = `${lines.length - noShows} ${lines.length - noShows === 1 ? "hecha" : "hechas"}`;
     return {
       label: "Evaluaciones",
-      value: noShows === 0 ? held : `${held} · ${noShows} no vino`,
+      value: noShows === 0 ? held : `${held} · ${noShows} ${noShows === 1 ? "faltó" : "faltaron"}`,
     };
   }
   if (row.role === "trainer") {
-    const taught = ofKind(row, "class").length;
-    const minimum = ofKind(row, "minimum_not_met").length;
-    const value = `${taught} ${taught === 1 ? "dictada" : "dictadas"}`;
-    return { label: "Clases", value: minimum === 0 ? value : `${value} · ${minimum} por mínimo` };
+    // E-D32b (S12): «10 dictadas · 1 a mitad · 2 canceladas»; classes still
+    // waiting for attendance are named so, as on Mis pagos.
+    const count = (kind: PayStatementLineDto["kind"]) => ofKind(row, kind).length;
+    const parts: [number, string, string][] = [
+      [count("nobody_attended"), "a mitad", "a mitad"],
+      [count("minimum_not_met"), "cancelada", "canceladas"],
+      [count("attendance_pending"), "sin asistencia", "sin asistencia"],
+      [count("attendance_in_review"), "en revisión", "en revisión"],
+    ];
+    return {
+      label: "Clases",
+      value: [
+        plural(count("class"), "dictada", "dictadas"),
+        ...parts.filter(([n]) => n > 0).map(([n, one, many]) => plural(n, one, many)),
+      ].join(" · "),
+    };
   }
   if (row.role === "coordinator") {
     return { label: "Clientas nuevas", value: String(ofKind(row, "new_client").length) };
