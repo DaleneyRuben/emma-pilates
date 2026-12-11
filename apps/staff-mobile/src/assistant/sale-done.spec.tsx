@@ -133,33 +133,26 @@ describe("her ficha after a sale", () => {
     clearMobileQueryCache();
   });
 
-  const soldRoutes = (method: "cash" | "transfer") => {
+  const soldRoutes = () => {
     let sold = false;
-    const path = `POST /api/v1/assistant/clients/client-lucia/${method}-payments`;
-    const routes = saleRoutes();
-    const record = routes[path];
     return saleRoutes({
-      [path]: (init) => {
+      "POST /api/v1/assistant/clients/client-lucia/cash-payments": () => {
         sold = true;
-        return record(init);
+        return jsonResponse(cashSale, 201);
       },
       "/api/v1/assistant/clients/client-lucia/sales": () =>
-        jsonResponse({
-          items: sold ? [clientSale({ planName: "Paquete de 8 clases", method })] : [],
-        }),
+        jsonResponse({ items: sold ? [clientSale({ planName: "Paquete de 8 clases" })] : [] }),
     });
   };
 
   it("lists a cash sale on «Ventas»", async () => {
-    const screen = await openLucia(soldRoutes("cash"));
+    const screen = await openLucia(soldRoutes());
     await waitFor(() => expect(screen.getByTestId("client-plan-card")).toBeOnTheScreen());
     expect(screen.queryByTestId("client-sales")).toBeNull();
     await sellEightClasses(screen, "cash");
 
     await fireEvent.press(screen.getByRole("button", { name: "Reservar clase para Lucía" }));
-    await fireEvent.press(
-      await screen.findByRole("button", { name: "Volver a Lucía Fernández" }),
-    );
+    await fireEvent.press(await screen.findByRole("button", { name: "Volver a Lucía Fernández" }));
     const card = within(await screen.findByTestId("client-sales"));
     expect(card.getByText("Paquete de 8 clases")).toBeOnTheScreen();
   });
