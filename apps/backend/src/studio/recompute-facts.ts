@@ -155,6 +155,12 @@ export const recomputeFacts = (
       .filter((session) => taught(session, now))
       .map((session) => {
         const bookings = counted(session);
+        const attended = bookings.filter(
+          (booking) => booking.outcome === 'attended',
+        ).length;
+        const noShows = bookings.filter(
+          (booking) => booking.outcome === 'no_show',
+        ).length;
         return {
           sessionId: session.id,
           sessionDate: boliviaDate(session.startsAt),
@@ -163,13 +169,17 @@ export const recomputeFacts = (
           trainerStaffMemberId: session.trainerStaffMemberId,
           capacity: session.capacity,
           // The snapshot is what Trainer pay counts; the live count stands in
-          // only when the worker never took it.
-          bookingsAtWindowClose:
+          // only when the worker never took it. NEW-C: a Client moved in
+          // after the window closed (an in-window «Cambiar de clase», a staff
+          // booking) is not in the snapshot but did book and was marked, so
+          // the marked Bookings are the floor: occupancy counts her and the
+          // no-show rate never passes 100 %.
+          bookingsAtWindowClose: Math.max(
             session.bookingsAtWindowClose ?? bookings.length,
-          attended: bookings.filter((booking) => booking.outcome === 'attended')
-            .length,
-          noShows: bookings.filter((booking) => booking.outcome === 'no_show')
-            .length,
+            attended + noShows,
+          ),
+          attended,
+          noShows,
         };
       }),
     clientMonths: source.clients
