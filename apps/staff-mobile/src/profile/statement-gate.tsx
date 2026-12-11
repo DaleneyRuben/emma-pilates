@@ -12,6 +12,7 @@ import type { ReactElement, ReactNode } from "react";
 import { StyleSheet } from "react-native";
 
 import type { useOwnPay } from "./use-own-pay";
+import { useSamePeriodStatement } from "./use-same-period-statement";
 
 /**
  * A statement's screens (S29 and a concept by day) open from the cached «Mis
@@ -29,6 +30,7 @@ export function StatementGate({
   statementId: string;
 }) {
   const navigation = useNavigation();
+  const statement = useSamePeriodStatement(pay.loaded?.statements, statementId);
   if (pay.pending) {
     return (
       <Screen style={styles.screen}>
@@ -45,7 +47,6 @@ export function StatementGate({
       </Screen>
     );
   }
-  const statement = pay.loaded.statements.find((candidate) => candidate.id === statementId);
   if (statement === undefined) {
     return (
       <Screen style={styles.screen}>

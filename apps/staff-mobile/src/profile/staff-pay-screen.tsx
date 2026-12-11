@@ -24,6 +24,7 @@ import { useIsTablet } from "../ui/use-is-tablet";
 import { OtherPayments } from "./other-payments";
 import { PayHistory } from "./pay-history";
 import { PayStatementScreen } from "./pay-statement-screen";
+import { useSamePeriodStatement } from "./use-same-period-statement";
 import { otherPayments, paySummary, statementStatus } from "./pay-ledger";
 import { PaySummaryCard } from "./pay-summary-card";
 import { PayoutQrRow } from "./payout-qr/payout-qr-row";
@@ -55,6 +56,9 @@ export function StaffPayScreen() {
   const running =
     latest !== undefined && statementStatus(latest, pay.loaded?.payments ?? []).kind === "open";
   const split = tablet && panel.chosenId !== null && (running || tapped);
+  // Tester iPad R-2b: a statement recreated under a new id keeps its row filled.
+  const shownId =
+    useSamePeriodStatement(pay.loaded?.statements, panel.chosenId)?.id ?? panel.chosenId;
   const tab = useIsStackRoot();
   const role = useMobileIdentity().session?.role;
   // Only the Trainer and the Nutritionist have an agenda to go back to.
@@ -137,9 +141,9 @@ export function StaffPayScreen() {
             } else navigation.navigate("PayStatement", { statementId });
           }}
           payments={payments}
-          selectedId={split ? panel.chosenId : null}
+          selectedId={split ? shownId : null}
           statements={statements}
-          summaryId={split ? panel.chosenId : (summary?.statementId ?? null)}
+          summaryId={split ? shownId : (summary?.statementId ?? null)}
         />
       )}
       {others.length === 0 ? null : (
