@@ -4,7 +4,7 @@
 // Screenshots carry a label and a title only (owner, 2026-11-21). The Play
 // feature graphic and the App Store header (`brand`) carry only the studio's
 // wordmark, no tagline; the Staff app adds «Equipo» (owner, 2026-11-25). The
-// Staff app's grey icon never changes, but these graphics do not show it.
+// graphics do not show the app icons.
 export const apps = {
   client: {
     brand: { logo: "apps/admin-web/public/emma-logo.png" },

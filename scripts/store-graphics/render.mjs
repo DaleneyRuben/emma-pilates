@@ -3,12 +3,13 @@
 // rosa 600, and the real screen in a rosa 600 frame under it. No price or
 // launch discount on any image: the offer is temporary.
 //
-//   node scripts/store-graphics/render.mjs [client|staff] [header]
+//   node scripts/store-graphics/render.mjs [client|staff] [header|brand]
 //
 // Reads the raw captures in docs/store/graphics/raw/ and writes every size
 // to docs/store/graphics/{play,apple}/<device>/<app>/, and the App Store
 // product page header to docs/store/graphics/apple/header/<app>/. With
-// `header` it writes only the headers. Playwright comes from the admin web.
+// `header` it writes only the headers; with `brand`, the headers and the Play
+// feature graphics. Playwright comes from the admin web.
 import { createRequire } from "node:module";
 import { mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -50,6 +51,7 @@ const header = { width: 3840, height: 1646 };
 const args = process.argv.slice(2);
 const only = args.find((arg) => arg in apps);
 const headersOnly = args.includes("header");
+const brandOnly = args.includes("brand");
 
 const dataUri = (file) => `data:image/png;base64,${readFileSync(file).toString("base64")}`;
 
@@ -73,6 +75,10 @@ try {
       path.join(graphics, "apple", "header", app, "header.png"),
     );
     if (headersOnly) continue;
+    if (brandOnly) {
+      await shoot(featureHtml(brand), 1024, 500, path.join(graphics, "play", app, "feature-graphic.png"));
+      continue;
+    }
     for (const target of targets) {
       for (const shot of copy.shots) {
         const screen = dataUri(path.join(graphics, "raw", app, target.device, `${shot.file}.png`));
