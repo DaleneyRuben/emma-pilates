@@ -51,7 +51,7 @@ export function CardActionRow({
         disabledReason={disabledReason}
         label={label}
         onPress={onPress}
-        style={styles.button}
+        style={[styles.button, secondary === undefined ? null : styles.keepWidth]}
         testID={testID}
         textAlign="right"
       />
@@ -62,6 +62,9 @@ export function CardActionRow({
 const styles = StyleSheet.create({
   // Tester NEW-A: a long disabled reason wraps inside the card.
   button: { flexShrink: 1, paddingHorizontal: spacing.md },
+  // Tester NEW-F: beside a second action the short main one keeps its width,
+  // so «Cancelar» never breaks mid-word; only the second one wraps.
+  keepWidth: { flexShrink: 0 },
   row: {
     borderTopColor: colors.hairline,
     borderTopWidth: 1,
