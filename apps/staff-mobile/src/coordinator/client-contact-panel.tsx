@@ -92,7 +92,10 @@ export function ClientContactsCard({
   return (
     <View style={styles.card} testID="client-contacts-card">
       <View style={styles.cardHeader}>
-        <CardLabel>Contactos</CardLabel>
+        {/* Tester BUG6: the title takes what is left, so the link is never cut. */}
+        <View style={styles.title} testID="client-contacts-title">
+          <CardLabel>Contactos</CardLabel>
+        </View>
         <TextButton
           label="Anotar contacto"
           onPress={() => logging.startLog(target)}
@@ -167,11 +170,13 @@ const styles = StyleSheet.create({
   cardHeader: {
     alignItems: "center",
     flexDirection: "row",
+    gap: spacing.md,
     justifyContent: "space-between",
     marginBottom: -spacing.xs,
     marginTop: -spacing.sm,
   },
   latest: { alignItems: "center", flexDirection: "row", gap: spacing.sm, minHeight: 44 },
   latestText: { flex: 1 },
-  link: { paddingHorizontal: 0 },
+  link: { flexShrink: 0, paddingHorizontal: 0 },
+  title: { flex: 1, minWidth: 0 },
 });
