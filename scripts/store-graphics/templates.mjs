@@ -3,7 +3,7 @@
 // size keeps the same proportions. Colors are the apps' Rosa Emma scale
 // (packages/mobile-core/src/ui/tokens.ts). Small text sits only on white,
 // crema, rosa 50 or rosa 600.
-const rosa = { 50: "#FEF6F2", 100: "#F9E7DF", 200: "#E7CCBF", 300: "#DAB9AB", 600: "#93615D", white: "#FFFBFB", crema: "#F9F4F2" };
+const rosa = { 50: "#FEF6F2", 100: "#F9E7DF", 200: "#E7CCBF", 300: "#DAB9AB", 400: "#CDA697", 600: "#93615D", white: "#FFFBFB", crema: "#F9F4F2" };
 const shadow = "rgba(147,97,93,";
 
 const escape = (text) =>
@@ -51,9 +51,10 @@ export function shotHtml({ eyebrow, title, screen, width, device, fonts, phone }
   </body></html>`;
 }
 
-// The brand graphics share the look of App Store header A «Logo al centro»
-// (owner, 2026-11-25): the full Emma wordmark centred on rosa 100, with rosa
-// 200 discs and rosa 300 rings as atmosphere. The Staff app adds «Equipo»
+// The brand graphics use «1 · Círculos suaves» (owner, 2026-12-11): the full
+// Emma wordmark centred on crema, recoloured by render.mjs (`brandLogo`) to
+// rosa 600 lines and a rosa 400 (arcilla) disc, logo «B» (owner,
+// 2026-12-11), with rosa 100 discs and fine rosa 400 rings as atmosphere. Soft colours only: no strong grounds, no stripes. The Staff app adds «Equipo»
 // between two fine rules under the wordmark, in the same colours. Each layout
 // is drawn on its own grid (`grid` units across `width` pixels).
 function brandHtml({ logo, label, fonts, width, grid, shapes, box, sizes }) {
@@ -61,25 +62,25 @@ function brandHtml({ logo, label, fonts, width, grid, shapes, box, sizes }) {
   const px = (value) => `${(value * u).toFixed(2)}px`;
   const ring = grid / 640;
   const shape = ([left, top, size, fill]) =>
-    `<div style="position:absolute;left:${px(left)};top:${px(top)};width:${px(size)};height:${px(size)};border-radius:50%;${fill ? `background:${rosa[200]}` : `box-sizing:border-box;border:${px(ring)} solid ${rosa[300]}`}"></div>`;
+    `<div style="position:absolute;left:${px(left)};top:${px(top)};width:${px(size)};height:${px(size)};border-radius:50%;${fill ? `background:${rosa[100]}` : `box-sizing:border-box;border:${px(ring)} solid ${rosa[400]}`}"></div>`;
   const s = label === undefined ? sizes.client : sizes.staff;
   const tag = label === undefined ? "" : `<div class="tag"><span class="rule"></span><span>${escape(label)}</span><span class="rule"></span></div>`;
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><style>
   ${fontFaces(fonts)}
   html, body { margin: 0; }
-  body { width: 100vw; height: 100vh; overflow: hidden; background: ${rosa[100]}; color: ${rosa[600]}; font-family: Work, sans-serif; position: relative; }
+  body { width: 100vw; height: 100vh; overflow: hidden; background: ${rosa.crema}; color: ${rosa[600]}; font-family: Work, sans-serif; position: relative; }
   .box { position: absolute; ${box.map((value, i) => `${["left", "top", "width", "height"][i]}: ${px(value)};`).join(" ")} display: flex; flex-direction: column; align-items: center; justify-content: center; gap: ${px(s.gap ?? 0)}; }
   .wordmark { width: ${px(s.logo)}; }
   .tag { display: flex; align-items: center; gap: ${px(s.gap ?? 0)}; font-size: ${px(s.word ?? 0)}; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; }
   .rule { display: block; width: ${px(s.rule ?? 0)}; height: ${px(ring)}; background: ${rosa[600]}; }
   </style></head><body>
   ${shapes.map(shape).join("")}
-  <div class="box"><img class="wordmark" src="${logo.src}" alt="">${tag}</div>
+  <div class="box"><img class="wordmark" src="${logo.src}" alt="Emma Pilates Studio">${tag}</div>
   </body></html>`;
 }
 
 // The 1024 × 500 Play feature graphic, on a 1024 grid. The Staff word is set
-// at 20 px bold so it counts as large text on rosa 100.
+// at 20 px bold so it counts as large text on crema.
 export function featureHtml({ logo, label, fonts }) {
   return brandHtml({
     logo,

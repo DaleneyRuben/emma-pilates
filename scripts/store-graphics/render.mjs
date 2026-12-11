@@ -3,12 +3,13 @@
 // rosa 600, and the real screen in a rosa 600 frame under it. No price or
 // launch discount on any image: the offer is temporary.
 //
-//   node scripts/store-graphics/render.mjs [client|staff] [header]
+//   node scripts/store-graphics/render.mjs [client|staff] [header|brand]
 //
 // Reads the raw captures in docs/store/graphics/raw/ and writes every size
 // to docs/store/graphics/{play,apple}/<device>/<app>/, and the App Store
 // product page header to docs/store/graphics/apple/header/<app>/. With
-// `header` it writes only the headers. Playwright comes from the admin web.
+// `header` it writes only the headers; with `brand`, the headers and the Play
+// feature graphics. Playwright comes from the admin web.
 import { createRequire } from "node:module";
 import { mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -50,8 +51,36 @@ const header = { width: 3840, height: 1646 };
 const args = process.argv.slice(2);
 const only = args.find((arg) => arg in apps);
 const headersOnly = args.includes("header");
+const brandOnly = args.includes("brand");
 
 const dataUri = (file) => `data:image/png;base64,${readFileSync(file).toString("base64")}`;
+
+// The logo file is olive lines over a faint warm disc, both semi-transparent.
+// A flat recolour left the figure washed out, so logo «B» (owner,
+// 2026-12-11) maps the warm disc to rosa 400 (arcilla) and everything else to
+// rosa 600, raising each one's opacity so the silhouette reads.
+async function brandLogo(page, file) {
+  await page.setContent("<!doctype html><html><body></body></html>");
+  return page.evaluate(async (src) => {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    const canvas = Object.assign(document.createElement("canvas"), { width: img.width, height: img.height });
+    const context = canvas.getContext("2d");
+    context.drawImage(img, 0, 0);
+    const data = context.getImageData(0, 0, img.width, img.height);
+    const px = data.data;
+    for (let i = 0; i < px.length; i += 4) {
+      const [r, g, , a] = [px[i], px[i + 1], px[i + 2], px[i + 3]];
+      if (a === 0) continue;
+      const disc = r > 70 && r > g * 2.2 && a < 110;
+      const [nr, ng, nb, boost] = disc ? [0xcd, 0xa6, 0x97, 2.6] : [0x93, 0x61, 0x5d, 1.5];
+      px.set([nr, ng, nb, Math.min(255, Math.round(a * boost))], i);
+    }
+    context.putImageData(data, 0, 0);
+    return canvas.toDataURL("image/png");
+  }, dataUri(file));
+}
 
 const browser = await chromium.launch();
 try {
@@ -65,7 +94,7 @@ try {
   };
   for (const [app, copy] of Object.entries(apps)) {
     if (only !== undefined && only !== app) continue;
-    const brand = { label: copy.brand.label, logo: { src: dataUri(path.join(root, copy.brand.logo)) }, fonts };
+    const brand = { label: copy.brand.label, logo: { src: await brandLogo(page, path.join(root, copy.brand.logo)) }, fonts };
     await shoot(
       headerHtml({ ...brand, ...header }),
       header.width,
@@ -73,6 +102,10 @@ try {
       path.join(graphics, "apple", "header", app, "header.png"),
     );
     if (headersOnly) continue;
+    if (brandOnly) {
+      await shoot(featureHtml(brand), 1024, 500, path.join(graphics, "play", app, "feature-graphic.png"));
+      continue;
+    }
     for (const target of targets) {
       for (const shot of copy.shots) {
         const screen = dataUri(path.join(graphics, "raw", app, target.device, `${shot.file}.png`));
