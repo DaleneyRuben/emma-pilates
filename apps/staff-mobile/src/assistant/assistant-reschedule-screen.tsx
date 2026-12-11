@@ -1,4 +1,6 @@
 import {
+  getGetAssistantClientOverviewQueryKey,
+  getListAssistantClientBookingsQueryKey,
   listSessionAvailability,
   type AssistantClientBookingDto,
   type SessionAvailabilityDto,
@@ -21,7 +23,7 @@ import {
   Text,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
@@ -73,6 +75,7 @@ export function AssistantRescheduleScreen({
   const navigation = useNavigation<RescheduleNavigation>();
   const fetcher = useStaffFetcher();
   const api = useMemo(() => createAssistantApi(fetcher), [fetcher]);
+  const queryClient = useQueryClient();
   const alternatives = useQuery({
     queryFn: () => loadSameDayAlternatives(fetcher, booking),
     queryKey: ["assistant-reschedule-alternatives", booking.bookingId],
@@ -101,8 +104,20 @@ export function AssistantRescheduleScreen({
         },
       });
     } catch (error) {
+      const code = error instanceof AssistantApiError ? error.code : null;
+      // OBS19: cancelled meanwhile; her Bookings reload so it leaves the list.
+      if (code === "booking_not_reschedulable") {
+        setFailure("Esta reserva ya no está activa.");
+        void queryClient.invalidateQueries({
+          queryKey: getListAssistantClientBookingsQueryKey(clientId),
+        });
+        void queryClient.invalidateQueries({
+          queryKey: getGetAssistantClientOverviewQueryKey(clientId),
+        });
+        return;
+      }
       setFailure(
-        error instanceof AssistantApiError && error.code === "booking_access_denied"
+        code === "booking_access_denied"
           ? "Solo puedes reprogramar entre tus sucursales."
           : "No pudimos reprogramar la reserva. Inténtalo de nuevo.",
       );
