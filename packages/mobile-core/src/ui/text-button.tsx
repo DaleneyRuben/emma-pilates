@@ -5,6 +5,11 @@ import { spacing } from "./tokens";
 
 type TextButtonProps = {
   disabled?: boolean;
+  /**
+   * Why it cannot be pressed (tester OBS18): while disabled the link says it
+   * in its words and its hint, as «Cambiar de clase · desde 2 h 30 antes».
+   */
+  disabledReason?: string;
   label: string;
   onPress: () => void;
   style?: StyleProp<ViewStyle>;
@@ -24,14 +29,17 @@ type TextButtonProps = {
  */
 export function TextButton({
   disabled = false,
+  disabledReason,
   label,
   onPress,
   style,
   testID,
   tone = "ink",
 }: TextButtonProps) {
+  const reason = disabled && disabledReason ? disabledReason : undefined;
   return (
     <Pressable
+      accessibilityHint={reason}
       accessibilityLabel={label}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
@@ -41,8 +49,9 @@ export function TextButton({
       style={[styles.button, style]}
       testID={testID}
     >
-      <Text tone={tone} variant="enlace">
-        {label}
+      {/* Tester OBS18: an off link keeps the one ink but loses its underline. */}
+      <Text tone={tone} variant={disabled ? "boton-chico" : "enlace"}>
+        {reason ?? label}
       </Text>
     </Pressable>
   );

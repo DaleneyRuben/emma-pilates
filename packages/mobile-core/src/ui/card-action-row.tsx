@@ -5,6 +5,8 @@ import { colors, spacing } from "./tokens";
 
 type CardAction = {
   disabled?: boolean;
+  /** Said in place of the label while disabled (tester OBS18). */
+  disabledReason?: string;
   label: string;
   onPress: () => void;
   testID?: string;
@@ -23,12 +25,20 @@ export const cardWithActionRow = { paddingBottom: spacing.xs } as const;
  * text button, 44 tall with 12 side padding, no fill and no border; with a
  * `secondary` action the two sit side by side on the right (E-R07).
  */
-export function CardActionRow({ disabled, label, onPress, secondary, testID }: CardActionRowProps) {
+export function CardActionRow({
+  disabled,
+  disabledReason,
+  label,
+  onPress,
+  secondary,
+  testID,
+}: CardActionRowProps) {
   return (
     <View style={styles.row}>
       {secondary === undefined ? null : (
         <TextButton
           disabled={secondary.disabled}
+          disabledReason={secondary.disabledReason}
           label={secondary.label}
           onPress={secondary.onPress}
           style={styles.button}
@@ -37,6 +47,7 @@ export function CardActionRow({ disabled, label, onPress, secondary, testID }: C
       )}
       <TextButton
         disabled={disabled}
+        disabledReason={disabledReason}
         label={label}
         onPress={onPress}
         style={styles.button}
