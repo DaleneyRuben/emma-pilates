@@ -14690,3 +14690,78 @@ H. **Perfil and the rest (C16 to C25).** El estudio › Cómo funciona el
    cerrar tu cuenta:», «Tu contraseña, para confirmar», the button disabled
    until typed, and with a payment pending «Podrás cerrarla cuando el estudio
    revise tu pago.».
+
+## Test 239: the round 2 integration pass and the device-test fixes (2026-12-10)
+
+Leftovers of follow-ups 335 and 336 and the fixes from the iPhone, iPad and
+Android test rounds. Same backend and builds as Tests 236 to 238. Check on the
+iPhone 16 Pro, the iPad Pro 11, the Android phone emulator and the
+`Pilates_Tablet` AVD.
+
+A. **Pay (Staff, admin and trainer; admin web).**
+   - A class that hasn't ended has no line in Mis pagos and doesn't count in
+     «N clases sin asistencia»; a class she saved that waits for the
+     Administrator's review doesn't count either but still blocks approval.
+     Saving attendance, a front-desk arrival or the Administrator's review
+     answer updates her open statement at once; opening Mis pagos does too.
+   - A taught class with bookings and no saved attendance pays Bs 0 and counts
+     as pending under either pay rule.
+   - Approving or paying a salary with attendance pending: admin web «Daniela
+     tiene clases sin asistencia. Vuelve a calcular cuando la tome.» (a
+     Nutritionist «…evaluaciones sin marcar…»); Staff › Pagar sueldo «Podrás
+     pagar este sueldo cuando la tome.» and she stays on the screen. Paid
+     meanwhile: «Este sueldo no está por pagar» with «Ya está pagado o todavía
+     no se puede pagar.».
+   - Mis pagos: «1 turno», «no se paga todavía» in the singular.
+B. **Front desk (assistant and coordinator).**
+   - After a cash or QR sale, «‹ Clientas» shows her ficha with the new plan or
+     «Pago por confirmar» and the Ventas card, without picking another client.
+   - «Anotar contacto» fits the Contactos card header on phone and tablet.
+   - An empty waitlist draws nothing (class panel and Horario).
+   - Nueva clienta saved empty scrolls to the top so «Faltan 4 datos para
+     guardar» shows; on the tablet a client created from an empty search
+     clears «No encontramos a nadie».
+   - Report a fault: the keyboard never covers «Enviar reporte» and dragging
+     the form dismisses it. Pago registrado «¿Te equivocaste?» and ficha ›
+     Ventas «Avisar a administración» open the same sheet.
+   - Pagos rows (VoiceOver/TalkBack): «Confirmar pago de <name>».
+   - Cambiar de clase outside the 2 h 30 window: «Cambiar de clase · desde
+     2 h 30 antes», not underlined and announced as disabled.
+C. **Administrator.**
+   - Rejecting days off keeps the request on screen with «Estado ·
+     Rechazado» and the reason. One day reads «Pide días libres el lun 14 dic
+     (1 día)».
+   - «Rechazar» in the review sheet shows its spinner and never closes the
+     app; Pagos › Revisados shows «Esperando nuevo comprobante» under the row
+     text; an empty Pagos card reads «Todo al día» with one check.
+   - Horario › Evaluaciones has the branch picker and the week strip, sharing
+     the day with Clases. Inicio: «Días libres por aprobar» wraps; the cash
+     tag «Faltan Bs 20» is solid red; the attendance tile shows a clipboard.
+   - Back labels: Sueldos › Pagar sueldo «‹ Sueldos» from the first frame (also
+     its Clases and QR de cobro); Facturas reached from Hoy keeps «‹ Hoy». A
+     notice opened from Notificaciones goes back to the screen under the
+     inbox. QR de cobro «Guardar en fotos» on one line (1080-wide Android).
+D. **Trainer and nutritionist.**
+   - The agenda refreshes about 5 s after each class starts and ends; a past
+     day's attendance hero reads «jue 3 dic · terminó a las 08:50». «2/14
+     reservas» wraps on Android; the attendance save error is red.
+   - Nutritionist strip counts «evaluaciones» and leaves out an ended, marked
+     one; Disponibilidad's disabled «Guardar» names what's missing («Elige un
+     día», «Elige la sucursal», «Elige la hora de inicio», «Elige la hora de
+     fin»); an overlap error clears on changing the date.
+   - Perfil: removing the photo, VoiceOver says «Quitando foto».
+E. **Client.**
+   - A confirmed renewal that starts later: Estado del pago «Tu plan empieza
+     el sáb 9 ene.» with the renewal's own Vence. Estado del pago refreshes on
+     returning to the app and every 15 s while in review.
+   - Mi plan dates keep the month («Empezó jue 10 dic») on Android.
+   - Mis facturas: a download error goes after a retry or on opening the
+     viewer.
+   - Reprogramar doesn't offer a class she's booked in. After the studio
+     releases her evaluation, Inicio reads «Elige el nuevo horario»; Android
+     back cancels a move first.
+   - Revisa tu celular shows the error under the saved number from the start;
+     Editar tu código keeps the other half of its rule line; Congelar hides
+     its rules line once both days or a reason show.
+F. **Branch filter (staff).** Tapping «Sucursal X» swaps the line for the
+   chips alone; choosing one closes them back to «Sucursal <new>».
