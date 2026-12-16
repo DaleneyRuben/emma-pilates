@@ -1100,7 +1100,11 @@ export const createPrismaEvaluationCommands = (
   const lockSlot = async (transaction: Transaction, slotId: string) => {
     const rows = await transaction.$queryRaw<{ id: string }[]>`
       SELECT id FROM booking.evaluation_slots WHERE id = ${slotId}::uuid FOR UPDATE`;
-    return rows.length > 0;
+    // AFT-039: a slot behind the store-review wall is a missing one.
+    return (
+      rows.length > 0 &&
+      (await transaction.evaluationSlot.count({ where: { id: slotId } })) > 0
+    );
   };
 
   const bookEvaluation = async (
