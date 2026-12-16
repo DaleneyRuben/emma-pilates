@@ -13,6 +13,7 @@ import {
 import {
   type Logged,
   reviewEmails as emails,
+  bookableReviewSessions,
   reviewSessionsAhead,
 } from './store-review-seed-test-support';
 
@@ -161,7 +162,8 @@ describe('the store-review seed script (REL-016, AFT-039)', () => {
       }),
     ).toBe(6);
 
-    // Every class of the next 14 days has people and room for the reviewer.
+    // Classes are kept 14 days ahead; every one the Booking Window (7 days)
+    // lets a Client book has people and room for the reviewer.
     const sessions = await reviewSessionsAhead(
       world.prisma,
       branch.id,
@@ -169,7 +171,9 @@ describe('the store-review seed script (REL-016, AFT-039)', () => {
       14,
     );
     expect(sessions.length).toBeGreaterThanOrEqual(30);
-    for (const session of sessions) {
+    const bookable = await bookableReviewSessions(world.prisma, branch.id, now);
+    expect(bookable.length).toBeGreaterThanOrEqual(15);
+    for (const session of bookable) {
       expect(session.booked).toBeGreaterThanOrEqual(2);
       expect(session.capacity - session.booked).toBeGreaterThanOrEqual(3);
     }

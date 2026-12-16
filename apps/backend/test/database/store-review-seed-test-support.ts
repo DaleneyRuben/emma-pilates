@@ -1,4 +1,5 @@
 import type { PrismaClient } from '../../src/generated/prisma/client';
+import { isBeyondBookingWindow } from '../../src/booking/studio-settings/studio-settings';
 
 export type Logged = { event: string; fields: Record<string, unknown> };
 
@@ -40,3 +41,14 @@ export const reviewSessionsAhead = async (
     booked: session._count.bookings,
   }));
 };
+
+// The ones a Client can book now: the Booking Window counts civil days.
+export const bookableReviewSessions = async (
+  prisma: PrismaClient,
+  branchId: string,
+  from: Date,
+  windowDays = 7,
+) =>
+  (await reviewSessionsAhead(prisma, branchId, from, windowDays)).filter(
+    (session) => !isBeyondBookingWindow(session.startsAt, from, windowDays),
+  );

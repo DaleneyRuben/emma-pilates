@@ -7,6 +7,7 @@ import {
 } from './payment-lifecycle-test-support';
 import {
   reviewEmails,
+  bookableReviewSessions,
   reviewSessionsAhead,
 } from './store-review-seed-test-support';
 
@@ -60,7 +61,13 @@ describe('the store-review daily upkeep (AFT-039)', () => {
     expect(sessions[sessions.length - 1].startsAt.getTime()).toBeGreaterThan(
       later.getTime() + 12 * day,
     );
-    for (const session of sessions) {
+    const bookable = await bookableReviewSessions(
+      world.prisma,
+      branch.id,
+      later,
+    );
+    expect(bookable.length).toBeGreaterThanOrEqual(15);
+    for (const session of bookable) {
       expect(session.booked).toBeGreaterThanOrEqual(2);
       expect(session.capacity - session.booked).toBeGreaterThanOrEqual(3);
     }
