@@ -41,6 +41,9 @@ export const occurrenceJobs = () => ({
   trainerPayDrafts: {
     execute: jest.fn().mockResolvedValue({ drafted: 0 }),
   },
+  storeReviewUpkeep: {
+    execute: jest.fn().mockResolvedValue({ reviewBranch: false }),
+  },
   retentionSweeps: {
     execute: jest.fn().mockResolvedValue({
       idempotencyRecords: 0,

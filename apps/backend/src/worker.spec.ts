@@ -136,6 +136,7 @@ describe('worker entrypoint', () => {
     expect(subscriptionReminders.execute).toHaveBeenCalledTimes(1);
     expect(founderMemberships.execute).toHaveBeenCalledTimes(1);
     expect(purchaseIntentExpiry.execute).toHaveBeenCalledTimes(1);
+    expect(dependencies.storeReviewUpkeep.execute).toHaveBeenCalledTimes(1);
 
     // Purchase Intents expire on a five-minute sweep, the rest hourly.
     await jest.advanceTimersByTimeAsync(5 * 60 * 1_000);
@@ -149,6 +150,8 @@ describe('worker entrypoint', () => {
     expect(imageUploadCleanup.execute).toHaveBeenCalledTimes(2);
     expect(subscriptionReminders.execute).toHaveBeenCalledTimes(2);
     expect(founderMemberships.execute).toHaveBeenCalledTimes(2);
+    // The review agenda follows the Booking Window, which moves at midnight.
+    expect(dependencies.storeReviewUpkeep.execute).toHaveBeenCalledTimes(2);
 
     await jest.advanceTimersByTimeAsync(23 * 60 * 60 * 1_000);
     expect(dependencies.studioFacts.execute).toHaveBeenCalledTimes(2);
