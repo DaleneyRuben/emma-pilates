@@ -3,6 +3,7 @@ import {
   pgBossOptions,
   startInstalledPgBoss,
 } from './pg-boss-runtime';
+import { warmPoolOptions } from '../database/warm-pool';
 
 // The unit suite resolves pg-boss to the double in src/__mocks__.
 
@@ -41,6 +42,12 @@ describe('pg-boss runtime', () => {
     expect(pgBossOptions('postgresql://localhost/unused', 2)).toMatchObject({
       max: 2,
     });
+  });
+
+  it('keeps job client connections warm like the Prisma pool', () => {
+    expect(pgBossOptions('postgresql://localhost/unused')).toMatchObject(
+      warmPoolOptions,
+    );
   });
 
   it('tags pg-boss connections with the owning process', () => {
