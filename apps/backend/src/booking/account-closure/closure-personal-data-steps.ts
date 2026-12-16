@@ -17,10 +17,16 @@ export const createPersonalDataSteps = (
   }) => {
     const client = await transaction.client.findUniqueOrThrow({
       where: { id: input.clientId },
-      select: { name: true, phone: true, account: { select: { email: true } } },
+      select: {
+        name: true,
+        phone: true,
+        account: { select: { email: true, storeReview: true } },
+      },
     });
     // lockClient already refused a Client without a live Account.
     if (client.account === null) throw new Error('Client has no Account');
+    // AFT-039: a store reviewer never joins the studio's promotion list.
+    if (client.account.storeReview) return;
     await transaction.promotionContact.create({
       data: {
         name: client.name,
