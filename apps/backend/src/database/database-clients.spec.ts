@@ -6,7 +6,8 @@ const constructed: unknown[] = [];
 jest.mock('../generated/prisma/client', () => ({
   PrismaClient: jest.fn().mockImplementation((options: unknown) => {
     constructed.push(options);
-    return {};
+    const client = { $extends: () => client };
+    return client;
   }),
 }));
 
