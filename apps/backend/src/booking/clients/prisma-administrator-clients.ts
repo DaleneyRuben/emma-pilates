@@ -73,7 +73,7 @@ export const createPrismaAdministratorClients = (
             SELECT count(*) AS total
             FROM booking.clients c
             JOIN system.accounts a ON a.client_id = c.id
-            WHERE c.deleted_at IS NULL ${directoryFilterCondition(chip, today, now)}`;
+            WHERE c.deleted_at IS NULL AND NOT a.store_review ${directoryFilterCondition(chip, today, now)}`;
       const [
         matches,
         [counted],
@@ -87,14 +87,14 @@ export const createPrismaAdministratorClients = (
             SELECT c.id
             FROM booking.clients c
             JOIN system.accounts a ON a.client_id = c.id
-            WHERE c.deleted_at IS NULL ${search}
+            WHERE c.deleted_at IS NULL AND NOT a.store_review ${search}
             ORDER BY c.name, c.id
             LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}`,
         prisma.$queryRaw<{ total: bigint }[]>`
             SELECT count(*) AS total
             FROM booking.clients c
             JOIN system.accounts a ON a.client_id = c.id
-            WHERE c.deleted_at IS NULL ${search}`,
+            WHERE c.deleted_at IS NULL AND NOT a.store_review ${search}`,
         prisma.client.count({ where: withAccount }),
         prisma.client.count({
           where: { ...withAccount, subscriptions: { some: activeOn(today) } },
