@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { createCatalogRepository } from '../../src/booking/catalog/prisma-catalog-repository';
+import { lookUpReferralCode } from '../../src/booking/acquisition/referral-code-lookup';
 import { PrismaBookingCommands } from '../../src/booking/commands/prisma-booking-commands';
 import {
   listSessionAvailability,
@@ -133,5 +134,47 @@ describe('the store-review wall (AFT-039)', () => {
         world.prisma.client.count({ where: { id: world.review.clientId } }),
       ),
     ).resolves.toBe(1);
+  });
+
+  it("never lets a real Client join a review Session's waitlist", async () => {
+    const commands = new PrismaBookingCommands(
+      world.prisma,
+      () => bookingClock,
+    );
+
+    await expect(
+      world.as('real', () =>
+        commands.joinWaitlist(
+          { sessionId: world.review.sessionId },
+          world.clientPrincipal(world.real),
+        ),
+      ),
+    ).rejects.toThrow();
+    expect(
+      await world.raw.waitlistEntry.count({
+        where: { sessionId: world.review.sessionId },
+      }),
+    ).toBe(0);
+  });
+
+  it("answers the reviewer's referral code as unknown to the real studio", async () => {
+    const reviewCode = 'REVISION-1';
+    const realCode = 'LUCIA-1';
+    for (const [clientId, code] of [
+      [world.review.clientId, reviewCode],
+      [world.real.clientId, realCode],
+    ]) {
+      await world.raw.referralCode.updateMany({
+        where: { clientId, retiredAt: null },
+        data: { code },
+      });
+    }
+
+    await expect(
+      world.as('real', () => lookUpReferralCode(world.prisma, reviewCode)),
+    ).resolves.toMatchObject({ status: 'unknown' });
+    await expect(
+      world.as('real', () => lookUpReferralCode(world.prisma, realCode)),
+    ).resolves.toMatchObject({ status: 'valid' });
   });
 });
