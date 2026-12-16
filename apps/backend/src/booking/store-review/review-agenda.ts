@@ -17,9 +17,21 @@ type Person = { id: string; clientId: string };
 
 const dayMilliseconds = 24 * 60 * 60 * 1_000;
 
-// Two to four people a class, never fewer than three free places.
-const wanted = (index: number, capacity: number): number =>
-  Math.max(0, Math.min(2 + (index % 3), capacity - reviewFreePlaces));
+// Two to four people a class, never fewer than three free places. The count
+// follows the Session's own id, so it stays put as the days go by.
+const wanted = (sessionId: string, capacity: number): number =>
+  Math.max(
+    0,
+    Math.min(
+      2 + (Number.parseInt(sessionId.slice(-4), 16) % 3),
+      capacity - reviewFreePlaces,
+    ),
+  );
+
+// A rule that says no (already booked at that hour, her Evaluation used) is
+// left for the next pass; a database failure is not a refusal.
+const refusedByRule = (error: unknown): boolean =>
+  !(error instanceof Error && error.name.startsWith('PrismaClient'));
 
 const rotated = <T>(items: readonly T[], start: number): T[] =>
   items.map((_, offset) => items[(start + offset) % items.length]);
@@ -53,7 +65,7 @@ export const fillReviewClasses = async (
     // A Client cannot book past the Booking Window; a later pass fills it.
     if (isBeyondBookingWindow(session.startsAt, input.now, windowDays)) break;
     const taken = new Set(session.bookings.map((row) => row.clientId));
-    let missing = wanted(index, session.capacity) - taken.size;
+    let missing = wanted(session.id, session.capacity) - taken.size;
     for (const person of rotated(input.people, index)) {
       if (missing <= 0) break;
       if (taken.has(person.clientId)) continue;
@@ -64,8 +76,8 @@ export const fillReviewClasses = async (
         );
         booked += 1;
         missing -= 1;
-      } catch {
-        // A rule says no (she is booked at that hour): the next pass retries.
+      } catch (error) {
+        if (!refusedByRule(error)) throw error;
         refused += 1;
       }
     }
@@ -117,8 +129,9 @@ export const fillReviewEvaluations = async (
         );
         booked += 1;
         break;
-      } catch {
+      } catch (error) {
         // Her included Evaluation is used, or her Plan does not cover the day.
+        if (!refusedByRule(error)) throw error;
       }
     }
   }

@@ -11,7 +11,8 @@ import { createPrismaCourtesyAccess } from '../payments/prisma-courtesy-access';
 // AFT-039: every store-review Client always has classes to book. The
 // reviewer holds the «Plan de cortesía» (REL-011); a fictitious Client holds
 // a test Plan that includes an Evaluation, so the Nutritionist's agenda has
-// people too. Neither ever has a Payment: no money row exists for them.
+// people too. The courtesy grant's Payment is Bs 0, and a fictitious
+// Client's test Plan has none; the wall keeps both out of every report.
 export const reviewPlanDays = 90;
 const lowClasses = 4;
 const topUpClasses = 16;
