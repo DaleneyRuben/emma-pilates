@@ -137,10 +137,8 @@ async function bootstrap(): Promise<void> {
     classReminders: acrossStoreReviewWall(
       createClassReminderJob(prisma, now, recordNotification),
     ),
-    attendanceReminders: createAttendanceReminderJob(
-      prisma,
-      now,
-      recordNotification,
+    attendanceReminders: acrossStoreReviewWall(
+      createAttendanceReminderJob(prisma, now, recordNotification),
     ),
     minimumBookingsChecks: {
       execute: () => sessionStartChecks.checkMinimumBookings(),
@@ -148,9 +146,9 @@ async function bootstrap(): Promise<void> {
     windowCloseSnapshots: {
       execute: () => sessionStartChecks.recordWindowCloseBookings(),
     },
-    startedSessionWaitlists: {
+    startedSessionWaitlists: acrossStoreReviewWall({
       execute: () => sessionStartChecks.closeStartedWaitlists(),
-    },
+    }),
     ...createPushDeliveryRuntime({
       prisma,
       fetch,

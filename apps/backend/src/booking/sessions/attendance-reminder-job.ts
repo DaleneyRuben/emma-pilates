@@ -1,5 +1,6 @@
 import type { PrismaClient } from '../../generated/prisma/client';
 import { retrySerializable } from '../../database/retry-serializable';
+import { scopedBranchSql } from '../../database/store-review-sql';
 import { sweepEach } from '../../jobs/sweep-each';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
 import {
@@ -61,6 +62,7 @@ export const createAttendanceReminderJob = (
          AND account.deleted_at IS NULL
          AND account.disabled_at IS NULL
          AND ${stillDue}
+         AND ${scopedBranchSql('session.branch_id')}
        ORDER BY session.id`,
       endedBy,
       endedAfter,
