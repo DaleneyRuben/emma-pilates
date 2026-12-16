@@ -23,7 +23,7 @@ export const runIdempotent = async <Response extends Prisma.InputJsonObject>(
     request: unknown;
     now: () => Date;
     onKeyReused: () => Error;
-    /** Prisma's interactive transaction timeout, 5 s by default. */
+    /** Prisma's interactive transaction timeout; prismaTransactionOptions sets the default. */
     timeoutMilliseconds?: number;
   },
   work: (transaction: Transaction) => Promise<Response>,
