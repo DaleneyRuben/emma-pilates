@@ -1,5 +1,6 @@
 import { createHmac, randomUUID } from 'node:crypto';
 import { createDatabaseClients } from './database/database-clients';
+import { acrossStoreReviewWall } from './database/store-review-scope';
 import { validateEnvironment } from './config/environment';
 import { createAuthenticationEmailDelivery } from './jobs/authentication-email/create-authentication-email-delivery';
 import { SpanishAuthenticationEmailRenderer } from './jobs/authentication-email/spanish-authentication-email-renderer';
@@ -119,22 +120,23 @@ async function bootstrap(): Promise<void> {
       recordNotification,
     ),
     first90Days: createFirst90DaysJob(prisma, now, recordNotification),
-    purchaseIntentExpiry: createPurchaseIntentExpiryJob(
-      prisma,
-      now,
-      recordNotification,
+    // Holds, Purchase Intents and reminders reach the review side too.
+    purchaseIntentExpiry: acrossStoreReviewWall(
+      createPurchaseIntentExpiryJob(prisma, now, recordNotification),
     ),
     sessionSchedules: {
       execute: () => sessionMaterializer.materializeSessions(),
     },
     evaluationSlots: { execute: () => evaluations.materializeAvailability() },
-    evaluationReminders: {
+    evaluationReminders: acrossStoreReviewWall({
       execute: async () => {
         await evaluations.releaseExpiredEvaluationHolds();
         return evaluations.sendDueEvaluationReminders();
       },
-    },
-    classReminders: createClassReminderJob(prisma, now, recordNotification),
+    }),
+    classReminders: acrossStoreReviewWall(
+      createClassReminderJob(prisma, now, recordNotification),
+    ),
     attendanceReminders: createAttendanceReminderJob(
       prisma,
       now,

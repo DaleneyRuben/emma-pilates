@@ -40,3 +40,12 @@ export const adoptStoreReviewAccount = (storeReview: boolean): void => {
   if (holder.scope === 'all') return;
   holder.scope = storeReview ? 'review' : 'real';
 };
+
+// A worker job whose rows belong to whoever owns them, on either side of the
+// wall: expiring holds and Purchase Intents, and reminders. Every other
+// worker sweep stays in the real scope.
+export const acrossStoreReviewWall = <T>(job: {
+  execute(): Promise<T>;
+}): { execute(): Promise<T> } => ({
+  execute: () => runInStoreReviewScope('all', () => job.execute()),
+});
