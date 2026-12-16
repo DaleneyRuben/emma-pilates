@@ -11,4 +11,8 @@ describe('warm pool options', () => {
       allowExitOnIdle: true,
     });
   });
+
+  it('probes idle sockets after 30 s instead of the 2 h operating system default', () => {
+    expect(warmPoolOptions.keepAliveInitialDelayMillis).toBe(30_000);
+  });
 });
