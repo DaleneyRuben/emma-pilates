@@ -16,12 +16,12 @@ Apple's and Google's reviewers sign in with real Accounts on production (REL-016
 - Every request, worker pass and script runs in a store-review scope held in `AsyncLocalStorage` (`src/database/store-review-scope.ts`):
   - `real`, the default: the review Branch, its rows and the store-review Accounts do not exist;
   - `review`: only them. The principal resolver narrows a request to it when the Account is marked;
-  - `all`: no wall, only for the seed script, its upkeep job and the worker jobs that serve both sides (expiring holds and Purchase Intents, reminders).
+  - `all`: no wall, only for the seed script, its upkeep job and the worker jobs that serve both sides (expiring holds and Purchase Intents, class, evaluation and attendance reminders, closing the waitlists of started classes).
 - `createDatabasePrisma` returns a client extended by `isolateStoreReview` (`src/database/store-review-isolation.ts`): find, count, aggregate, groupBy and update operations get a per-model condition (the Branch, its Sessions, schedules, blocks and slots; Bookings, waitlists and attendance through the Session; Clients and Staff Members through their Account; and every Client- or Staff-owned row through its owner). The API, the worker and the script runner all build their client there, so no caller can forget it.
 - A hidden row answers exactly as a missing one: the same not-found, the same empty list.
 - Raw SQL is outside the extension. Reports, studio facts and the administrator lists that use it add `realClientSql` / `realBranchSql` (`src/database/store-review-sql.ts`); `real-plan-sale.ts` keeps its existing seam and now reads the mark.
 - A notification that would cross the wall is dropped where it is stored, so a reviewer's receipt never rings the Administrators.
-- The worker's sweeps run in the real scope. The hourly `store_review_upkeep` job keeps the review Branch 14 days ahead in the review scope, with the same materializers and the Client's own booking commands.
+- The other worker sweeps run in the real scope. The hourly `store_review_upkeep` job keeps the review Branch 14 days ahead in the review scope, with the same materializers and the Client's own booking commands.
 
 ## Consequences
 
