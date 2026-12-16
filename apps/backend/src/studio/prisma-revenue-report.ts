@@ -1,4 +1,4 @@
-import { realClientWhere } from '../database/store-review-sql';
+import { realClientWhere } from '../database/store-review-sql-fragments';
 import type { PrismaClient } from '../generated/prisma/client';
 import { boliviaDate } from '../time/bolivia-time';
 import { accrueRevenue, type AccrualPayment } from './accrue-revenue';

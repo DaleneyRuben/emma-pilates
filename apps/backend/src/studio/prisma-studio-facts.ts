@@ -1,5 +1,8 @@
 import type { Prisma, PrismaClient } from '../generated/prisma/client';
-import { realBranchWhere, realClientWhere } from '../database/store-review-sql';
+import {
+  realBranchWhere,
+  realClientWhere,
+} from '../database/store-review-sql-fragments';
 import { readPlanRenewals } from '../booking/payments/plan-renewals';
 import {
   recomputeFacts,

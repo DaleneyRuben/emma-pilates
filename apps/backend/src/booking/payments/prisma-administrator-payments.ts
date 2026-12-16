@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '../../generated/prisma/client';
-import { realClientWhere } from '../../database/store-review-sql';
+import { realClientWhere } from '../../database/store-review-sql-fragments';
 import { clientPhotoOf } from '../client/client-photo-of';
 import { containsPattern } from '../search-pattern';
 import type {
