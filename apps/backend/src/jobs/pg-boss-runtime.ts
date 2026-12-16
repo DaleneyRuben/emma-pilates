@@ -1,5 +1,6 @@
 import { PgBoss } from 'pg-boss';
 import type { ConstructorOptions } from 'pg-boss';
+import { warmPoolOptions } from '../database/warm-pool';
 
 export const PG_BOSS_SCHEMA_VERSION = 38;
 
@@ -13,9 +14,11 @@ export const pgBossOptions = (
   connectionString: string,
   poolMax = 10,
   applicationName?: string,
-): ConstructorOptions => ({
+): ConstructorOptions & typeof warmPoolOptions => ({
   connectionString,
   max: poolMax,
+  // pg-boss hands these options to its own pg Pool.
+  ...warmPoolOptions,
   ...(applicationName === undefined
     ? {}
     : { application_name: applicationName }),
