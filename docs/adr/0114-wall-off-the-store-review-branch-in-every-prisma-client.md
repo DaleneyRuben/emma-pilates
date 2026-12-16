@@ -28,4 +28,7 @@ Apple's and Google's reviewers sign in with real Accounts on production (REL-016
 - Nested `include`s are not filtered: a query that starts from a visible row and includes its children sees all of them. Every relation from a real row to a review row is across the wall by construction (a real Client never books a review Session), so this holds as long as the wall stops the first write.
 - A new model owned by a Client, a Staff Member, a Branch or a Session must join the filters map; the typed map and the isolation integration tests are where that shows.
 - A new raw-SQL report must add the SQL helpers itself.
+- A raw-SQL worker job that runs on both sides (the attendance reminders) uses `scopedBranchSql`, which follows the current scope.
+- The review staff are a Trainer and a Nutritionist only. Attendance records, arrivals, Branch assignments, expenses, equipment, supplies and payment invoices are not walled, because no review Account can write them today; a review Coordinator or Assistant would need them in the filters map first.
+- The seed and the upkeep act in the name of the oldest active Administrator, so their audit records (the courtesy grant, top-ups, the schedule) carry that name. No screen lists audit records today.
 - Past review Sessions are never closed or marked for attendance; they stay as the reviewer's history and never reach pay statements.
