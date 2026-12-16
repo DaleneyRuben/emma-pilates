@@ -9,37 +9,45 @@ import {
 } from './allowance-adjustment.controller';
 import { recordAdministratorAdjustment } from './record-allowance-adjustment';
 
+// The Administrator's «Agregar clases» command; the store-review upkeep
+// (AFT-039) tops up the reviewer's classes through the same one.
+export const createAllowanceAdjustmentCommand =
+  (
+    prisma: PrismaClient,
+    now: () => Date = () => new Date(),
+  ): AllowanceAdjustmentCommand =>
+  (command, principal: AuthenticatedPrincipal) =>
+    prisma.$transaction((transaction) =>
+      recordAdministratorAdjustment(command, {
+        principal,
+        now: now(),
+        findSubscription: async (clientId) => {
+          const active = await transaction.subscription.findFirst({
+            where: {
+              clientId,
+              state: 'ACTIVE',
+              startsOn: { lte: boliviaDate(now()) },
+              endsOn: { gte: boliviaDate(now()) },
+            },
+            select: { id: true },
+          });
+          return active;
+        },
+        record: (input) =>
+          recordAllowanceAdjustment(transaction, {
+            ...input,
+            author: {
+              accountId: input.authorAccountId,
+              role: 'ADMINISTRATOR',
+            },
+            correlationId: input.subscriptionId,
+          }),
+      }),
+    );
+
 export const allowanceAdjustmentProvider = (prismaToken: symbol): Provider => ({
   provide: allowanceAdjustmentCommand,
   inject: [prismaToken],
-  useFactory: (prisma: PrismaClient): AllowanceAdjustmentCommand => {
-    return (command, principal: AuthenticatedPrincipal) =>
-      prisma.$transaction((transaction) =>
-        recordAdministratorAdjustment(command, {
-          principal,
-          now: new Date(),
-          findSubscription: async (clientId) => {
-            const active = await transaction.subscription.findFirst({
-              where: {
-                clientId,
-                state: 'ACTIVE',
-                startsOn: { lte: boliviaDate(new Date()) },
-                endsOn: { gte: boliviaDate(new Date()) },
-              },
-              select: { id: true },
-            });
-            return active;
-          },
-          record: (input) =>
-            recordAllowanceAdjustment(transaction, {
-              ...input,
-              author: {
-                accountId: input.authorAccountId,
-                role: 'ADMINISTRATOR',
-              },
-              correlationId: input.subscriptionId,
-            }),
-        }),
-      );
-  },
+  useFactory: (prisma: PrismaClient): AllowanceAdjustmentCommand =>
+    createAllowanceAdjustmentCommand(prisma),
 });
