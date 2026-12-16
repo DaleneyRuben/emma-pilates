@@ -45,6 +45,7 @@ const retentionSweepIntervalMs = 60 * 60 * 1_000;
 const studioFactsIntervalMs = 24 * 60 * 60 * 1_000;
 const trainerPayDraftIntervalMs = 60 * 60 * 1_000;
 const pushReceiptIntervalMs = 5 * 60 * 1_000;
+const storeReviewUpkeepIntervalMs = 60 * 60 * 1_000;
 
 type QueueStatsSnapshot = {
   readyCount: number;
@@ -121,6 +122,9 @@ type WorkerDependencies = {
   };
   trainerPayDrafts: {
     execute(): Promise<{ drafted: number }>;
+  };
+  storeReviewUpkeep: {
+    execute(): Promise<{ reviewBranch: boolean }>;
   };
   retentionSweeps: {
     execute(): Promise<{
@@ -304,6 +308,17 @@ export const startWorker = async (
           {
             job: 'trainer_pay_draft',
             execute: () => dependencies.trainerPayDrafts.execute(),
+          },
+        ],
+      },
+      // The hidden review Branch keeps 14 days of classes, slots and people
+      // ahead (AFT-039); hourly follows the Booking Window past midnight.
+      {
+        intervalMs: storeReviewUpkeepIntervalMs,
+        steps: [
+          {
+            job: 'store_review_upkeep',
+            execute: () => dependencies.storeReviewUpkeep.execute(),
           },
         ],
       },

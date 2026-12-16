@@ -32,6 +32,7 @@ import { createPrismaPayStatements } from './back-office/payroll/prisma-pay-stat
 import { salariedMonthFacts } from './back-office/payroll/salaried-pay-facts';
 import { createSalaryReminders } from './back-office/payroll/salary-reminders';
 import { trainerMonthFacts } from './back-office/payroll/trainer-pay-facts';
+import { keepStoreReviewStudio } from './booking/store-review/review-upkeep';
 import { recomputeCurrentStudioMonth } from './studio/studio.module';
 import { boliviaDate } from './time/bolivia-time';
 import { startWorker } from './worker';
@@ -155,6 +156,9 @@ async function bootstrap(): Promise<void> {
       now,
     }),
     studioFacts: { execute: () => recomputeCurrentStudioMonth(prisma) },
+    storeReviewUpkeep: {
+      execute: () => keepStoreReviewStudio(prisma, { now }),
+    },
     trainerPayDrafts: {
       execute: async () => {
         const statements = createPrismaPayStatements(prisma, {

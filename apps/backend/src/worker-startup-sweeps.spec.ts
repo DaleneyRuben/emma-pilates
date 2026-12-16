@@ -68,6 +68,7 @@ describe('worker startup sweeps (EXT-002)', () => {
           failed: 0,
         }),
         studioFacts: idle({ sessions: 0, clientMonths: 0 }),
+        storeReviewUpkeep: idle({ reviewBranch: false }),
         retentionSweeps: idle({
           idempotencyRecords: 0,
           authenticationSessions: 0,
