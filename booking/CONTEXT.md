@@ -120,6 +120,10 @@ _Avoid_: Payment, cart, checkout session
 A physical studio location with a single studio room, so two Sessions at the same Branch never overlap in time — a Branch's schedule is one class after another. Every Branch uses Bolivia civil time rather than carrying its own time zone. Sessions, Evaluations/Availability Blocks, and staff assignments are scoped to a Branch. Plans and Subscriptions are studio-wide and not tied to a single Branch — a client's Subscription grants access at any Branch. A Branch may carry a Google Maps link and one or more WhatsApp numbers, each with an optional label, which the Client app shows in «El estudio». (See [ADR-0001](./docs/adr/0001-model-branch-as-first-class-entity.md).)
 _Avoid_: Location, studio (when referring to a single site), site
 
+**Review Branch**:
+The hidden «Sede Revisión» Branch, marked `store_review`, where Apple's and Google's reviewers and the fictitious Clients («Ana Prueba»…) book, teach and hold Evaluations. Real Clients, the admin web, reports and pay never see it, and a reviewer sees only it; a hidden row answers as a missing one (AFT-039, [ADR-0114](../docs/adr/0114-wall-off-the-store-review-branch-in-every-prisma-client.md)).
+_Avoid_: Test branch, demo studio
+
 **Client**:
 A studio customer who holds Subscriptions and creates Bookings/Evaluations. Has no home or default Branch — can book at any Branch. Account may be self-registered or created by an Assistant; an Assistant-created Account is activated by the Client through an emailed link rather than a staff-provided password. Carries an Acquisition Channel and, when relevant, the Referral Code she came with.
 _Avoid_: Customer, member, user

@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from '../generated/prisma/client';
 import { currentStoreReviewScope } from './store-review-scope';
 
-// AFT-039 (ADR-0110): the wall between the studio and the hidden «Sede
+// AFT-039 (ADR-0114): the wall between the studio and the hidden «Sede
 // Revisión». Every top-level read and update of a model below gets the
 // current scope's condition, so a by-id lookup across the wall finds nothing
 // and answers the same not-found a missing id gets. Nested includes are not
