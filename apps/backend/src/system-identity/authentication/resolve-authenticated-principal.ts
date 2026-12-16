@@ -38,6 +38,8 @@ export type AuthenticationSessionPrincipalRecord = {
   absoluteExpiresAt: Date;
   revokedAt: Date | null;
   accountDisabledAt: Date | null;
+  /** AFT-039: an Account Apple's or Google's reviewer signs in with. */
+  storeReview?: boolean;
   clientId: string | null;
   staffMember: StaffMemberRecord | null;
   impersonation?: ImpersonationPrincipalRecord | null;
@@ -54,6 +56,8 @@ export type AuthenticatedPrincipal = {
   accountId: string;
   authenticationSessionId: string;
   identity: { kind: 'client'; clientId: string } | StaffIdentity;
+  /** AFT-039: set on a store-review Account, which sees only the review Branch. */
+  storeReview?: true;
   /** Set while an Administrator sees the Staff app as this Staff Member. */
   impersonation?: {
     id: string;
@@ -156,11 +160,15 @@ export const resolveAuthenticatedPrincipal = async (
     });
   }
 
+  const storeReview =
+    session.storeReview === true ? { storeReview: true as const } : {};
+
   if (session.clientId !== null && session.staffMember === null) {
     return {
       accountId: session.accountId,
       authenticationSessionId: session.id,
       identity: { kind: 'client', clientId: session.clientId },
+      ...storeReview,
     };
   }
 
@@ -189,6 +197,7 @@ export const resolveAuthenticatedPrincipal = async (
       accountId: session.accountId,
       authenticationSessionId: session.id,
       identity: staffIdentity(session.staffMember),
+      ...storeReview,
     };
   }
 

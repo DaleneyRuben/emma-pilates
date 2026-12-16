@@ -218,6 +218,7 @@ export class PrismaAuthenticationGateway {
             select: {
               disabledAt: true,
               clientId: true,
+              storeReview: true,
               staffMember: {
                 select: {
                   id: true,
@@ -270,6 +271,7 @@ export class PrismaAuthenticationGateway {
               absoluteExpiresAt: session.absoluteExpiresAt,
               revokedAt: session.revokedAt,
               accountDisabledAt: session.account.disabledAt,
+              ...(session.account.storeReview ? { storeReview: true } : {}),
               clientId: session.account.clientId,
               staffMember:
                 session.account.staffMember === null

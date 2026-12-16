@@ -1,4 +1,5 @@
 import type { Provider } from '@nestjs/common';
+import { adoptStoreReviewAccount } from '../../database/store-review-scope';
 import { authenticationTokens } from '../security/authentication-token-service';
 import type { PrismaImpersonationGateway } from '../impersonation/prisma-impersonation-gateway';
 import { authenticatedPrincipalResolver } from './authentication.controller';
@@ -24,6 +25,8 @@ export const principalResolverProvider = (tokens: {
       meaningfulActivity: boolean,
       surface?: AuthenticationSurface,
     ): ReturnType<typeof resolveAuthenticatedPrincipal> =>
+      // AFT-039: the rest of the request sees the side of the store-review
+      // wall its Account belongs to.
       resolveAuthenticatedPrincipal(
         credential,
         meaningfulActivity,
@@ -40,5 +43,8 @@ export const principalResolverProvider = (tokens: {
           now: () => new Date(),
         },
         surface,
-      ),
+      ).then((principal) => {
+        adoptStoreReviewAccount(principal.storeReview === true);
+        return principal;
+      }),
 });
