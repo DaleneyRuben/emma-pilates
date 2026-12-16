@@ -4053,8 +4053,8 @@ The following are not ready for manual product testing:
   sends one until a new type ships;
 - real push delivery on iOS devices and the `InvalidCredentials` receipt
   Expo answers for them until the APNs key is uploaded (gate 9, Test 46);
-- store-review rows, which stay in the facts and in Test 99 until REL-016
-  marks them. Extra classes (BKM-008) are not counted in «Clases pendientes
+- store-review rows are left out of the facts and of Test 99 since AFT-039
+  (Test 240). Extra classes (BKM-008) are not counted in «Clases pendientes
   de dar». The renewal percent uses active clients as the denominator, not
   plans that expired this month: the fact table cannot see those;
 - client no-shows, a renewal gap, and the other twelve diagnosis rules are
@@ -6939,8 +6939,8 @@ the current month every night. Use a disposable database, never
    and no-shows. A Session with no Bookings still has a row, with zeros.
    `studio.client_month_facts` has the Client, the month, the plan days
    overlapping that month, classes booked, classes attended, and whether
-   she renewed. Cancelled Bookings are not counted. Store-review rows are
-   not marked yet (REL-016), so this pass excludes nothing.
+   she renewed. Cancelled Bookings are not counted. The review Branch's
+   Sessions and the store-review Clients are left out (AFT-039, Test 240).
 
 ## Test 99: read accrued revenue beside cash
 
@@ -14787,3 +14787,42 @@ G. **Last fixes (after the final recheck).**
      client's «Cancela y vuelve a tu plan hasta…» wrap inside their cards;
      «Esperando nuevo comprobante» wraps in full. Reportar una falla shows its
      header while the equipment loads. Quién viene refreshes on a pull.
+
+## Test 240: the hidden review Branch (AFT-039)
+
+Run the API and the worker on a copy of `pilates_golden` with migration
+`20261216120000_store_review_branch` applied, never on `pilates_dev_sim` or a
+shared database. Then run the store-review seed against that copy:
+
+```bash
+cd apps/backend
+pnpm build
+DATABASE_URL=postgresql://$USER@localhost:5433/<your copy> node dist/src/script-runner-main.js 20261031-store-review-accounts
+```
+
+It logs one `store_review_account_ready` line per Account with its password;
+use them only on the Simulators and the emulator. Check on the iPhone 16 Pro,
+the iPad, the Android emulator and the admin web.
+
+A. **Seed.** Admin web: no «Sede Revisión» in Sucursales, Horario, Clientas,
+   Pagos, Reporte, Finanzas or Sueldos, and no «Revisión tienda» or «Ana
+   Prueba» in any list. Rerun the script: the counts in
+   `store_review_agenda` are 0 for classes and slots, and each Account gets a
+   new password.
+B. **Review Client** (`revision-tiendas@emmapilatesstudio.com`). Horario and
+   «El estudio» show only «Sede Revisión», with classes Monday to Saturday for
+   the next two weeks, each with people booked and free places. Book a class,
+   join a waitlist on a full one if any, book an evaluation, then cancel.
+   Mi plan shows the «Plan de cortesía». No real class or Branch appears.
+C. **Real Client** (any Client of the golden copy). Horario, «El estudio»,
+   Evaluaciones and Mis reservas show no review Branch, class or slot. A
+   review Session or slot id typed into a deep link answers as a missing one.
+D. **Review Trainer and Nutritionist** (Staff app). The Trainer's Agenda has
+   3 classes a day at «Sede Revisión» with fictitious Clients; attendance can
+   be taken. The Nutritionist sees her evaluations from 10:00 to 12:00.
+E. **Totals unchanged.** Before and after B to D, Reporte, Finanzas, Sueldos
+   and the Inicio KPIs read the same; the Administrators get no notification
+   from the review Client (upload a receipt from her Mi plan to check).
+F. **Upkeep.** With the worker running, the log shows
+   `store_review_upkeep` once an hour; the review Branch keeps 14 days of
+   classes ahead.
