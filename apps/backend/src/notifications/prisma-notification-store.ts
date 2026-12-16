@@ -1,5 +1,6 @@
 import type { PgBoss } from 'pg-boss';
 import type { Prisma, PrismaClient } from '../generated/prisma/client';
+import { currentStoreReviewScope } from '../database/store-review-scope';
 import { schedulePushDispatch } from '../jobs/push-dispatch/schedule-push-dispatch';
 import { NotificationCategory as PrismaNotificationCategory } from '../generated/prisma/enums';
 import type {
@@ -47,26 +48,44 @@ const notificationSelect = {
   readAt: true,
 } as const;
 
-const insertNotification = (
+// AFT-039: a notice never crosses the store-review wall. A store-review
+// Client's receipt reaches no Administrator's bell, and nothing from the
+// studio reaches a store-review Account outside its own work.
+const crossesStoreReviewWall = async (
+  transaction: Prisma.TransactionClient,
+  accountId: string,
+): Promise<boolean> => {
+  const scope = currentStoreReviewScope();
+  if (scope === 'all') return false;
+  const account = await transaction.account.findUnique({
+    where: { id: accountId },
+    select: { storeReview: true },
+  });
+  return account !== null && account.storeReview !== (scope === 'review');
+};
+
+const insertNotification = async (
   transaction: Prisma.TransactionClient,
   notification: NewNotification,
 ): Promise<number> =>
-  transaction.notification
-    .createMany({
-      data: {
-        accountId: notification.accountId,
-        category: categories[notification.category],
-        type: notification.type,
-        businessEventKey: notification.businessEventKey,
-        title: notification.title,
-        message: notification.message,
-        destinationType: notification.destination?.type ?? null,
-        destinationId: notification.destination?.id ?? null,
-        createdAt: notification.occurredAt,
-      },
-      skipDuplicates: true,
-    })
-    .then((result) => result.count);
+  (await crossesStoreReviewWall(transaction, notification.accountId))
+    ? 0
+    : transaction.notification
+        .createMany({
+          data: {
+            accountId: notification.accountId,
+            category: categories[notification.category],
+            type: notification.type,
+            businessEventKey: notification.businessEventKey,
+            title: notification.title,
+            message: notification.message,
+            destinationType: notification.destination?.type ?? null,
+            destinationId: notification.destination?.id ?? null,
+            createdAt: notification.occurredAt,
+          },
+          skipDuplicates: true,
+        })
+        .then((result) => result.count);
 
 // Notifications are addressed to an Account and deduplicated per business event,
 // so an at-least-once producer can record the same event twice safely. This

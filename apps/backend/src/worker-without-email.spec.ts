@@ -47,6 +47,7 @@ describe('worker without an email provider', () => {
       pushDispatch: { dispatch: jest.fn() },
       pushReceipts: idle({ discarded: 0, checked: 0, delivered: 0, failed: 0 }),
       studioFacts: idle({ sessions: 0, clientMonths: 0 }),
+      storeReviewUpkeep: idle({ reviewBranch: false }),
       retentionSweeps: idle({
         idempotencyRecords: 0,
         authenticationSessions: 0,

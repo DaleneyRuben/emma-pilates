@@ -54,6 +54,7 @@ const startWithPush = async () => {
     pushDispatch: { dispatch },
     pushReceipts,
     studioFacts: idle({ sessions: 0, clientMonths: 0 }),
+    storeReviewUpkeep: idle({ reviewBranch: false }),
     retentionSweeps: idle({
       idempotencyRecords: 0,
       authenticationSessions: 0,

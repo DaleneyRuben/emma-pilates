@@ -34,23 +34,27 @@ instructions» once per app:
 | Field | Client app | Staff app |
 | --- | --- | --- |
 | Name | `Revisión tienda` | `Revisión tienda` |
-| Username | `revision-play@emmapilatesstudio.com` until the production reset, then `revision-tiendas@emmapilatesstudio.com` (the App Store's) | `revision-staff@emmapilatesstudio.com` |
+| Username | `revision-play@emmapilatesstudio.com` until the production reset, then `revision-tiendas@emmapilatesstudio.com` (the App Store's) | `revision-staff@emmapilatesstudio.com` (Trainer); after the reset add a second set of instructions for `revision-nutricion@emmapilatesstudio.com` (Nutritionist) |
 | Password | from the Run Script job log, typed only into this form, never stored in the repository | same |
-| Other information | «Inicia sesión con este correo y contraseña. La cuenta tiene un plan de cortesía de 16 clases presenciales, otorgado por la administración, así que puedes reservar una clase en el horario, ver Mi plan, Mis reservas y Perfil (con Soporte, Política de privacidad y Cerrar mi cuenta). Por favor cancela la reserva después de probar: es una clase real del estudio.» | «Inicia sesión con este correo y contraseña. Es una app interna del equipo del estudio; las cuentas las crea la administración. La cuenta es de una instructora sin clases asignadas, así que la Agenda aparece vacía: puedes ver Agenda, Mis pagos, Notificaciones y Perfil (foto, código de referidos, Soporte y Política de privacidad).» |
+| Other information | «Inicia sesión con este correo y contraseña. La cuenta tiene un plan de cortesía de 16 clases presenciales, otorgado por la administración, y ve solo la sede «Sede Revisión», con clases de lunes a sábado las próximas dos semanas y evaluaciones nutricionales cada mañana. Puedes reservar una clase o una evaluación, ver Mi plan, Mis reservas y Perfil (con Soporte, Política de privacidad y Cerrar mi cuenta). Las reservas no afectan a clientas reales, así que no hace falta cancelarlas.» | «Inicia sesión con este correo y contraseña. Es una app interna del equipo del estudio; las cuentas las crea la administración. La instructora de revisión tiene 3 clases al día, de lunes a sábado, en la sede «Sede Revisión», con clientas ficticias: puedes ver Agenda, tomar asistencia, Mis pagos, Notificaciones y Perfil (foto, código de referidos, Soporte y Política de privacidad). La cuenta de nutricionista ve sus evaluaciones de 10:00 a 12:00 en la misma sede.» |
 | Login needed every time | No (the session stays signed in) | No |
 
-The reviewer Accounts are made for Google, never a real person's, by the
+The reviewer Accounts are made for the stores, never a real person's, by the
 Run Script workflow's `20261031-store-review-accounts` on production
 ([runbook](../runbooks/run-script.md#store-review-accounts-20261031-store-review-accounts)):
-both are verified and active without an email, marked `store_review`, and
-their passwords appear once in the job run's log. The Client Account gets the
-hidden tester Plan of 16 classes (REL-011), granted in the Administrator's
-name, so the reviewer can book a class; that grant is a courtesy Payment of
-Bs 0 and counts toward no income report. After the production reset
-(REL-019) the script runs again with Force rerun and the new passwords go
-into this form. The Staff Account is a Trainer with **no Sessions**, since a real
-Session would be bookable by Clients; a Trainer rather than an Administrator
-keeps the reviewer away from payments and Account management.
+all are verified and active without an email, marked `store_review`, and
+their passwords appear once in the job run's log. Since AFT-039
+([ADR-0114](../adr/0114-wall-off-the-store-review-branch-in-every-prisma-client.md))
+they live only in the hidden «Sede Revisión» Branch, with fictitious Clients
+on `@revision.invalid` emails, and the API keeps them and real Clients apart:
+a reviewer never sees a real class and a real Client never sees a review
+one. The Client Account holds a «Plan de cortesía» of 16 classes, a Bs 0
+courtesy Payment in the Administrator's name that counts toward no report;
+the hourly worker job tops it up and keeps the Branch's next two weeks full.
+After the production reset (REL-019) the script runs again with Force rerun
+and the new passwords go into this form. The Staff Accounts are a Trainer
+and a Nutritionist rather than an Administrator, which keeps the reviewer
+away from payments and Account management.
 
 ## Content rating (IARC questionnaire)
 

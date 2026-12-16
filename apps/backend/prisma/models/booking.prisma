@@ -186,6 +186,10 @@ model Branch {
   createdAt        DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime                @updatedAt @map("updated_at") @db.Timestamptz(3)
   archivedAt       DateTime?               @map("archived_at") @db.Timestamptz(3)
+  // AFT-039: the hidden «Sede Revisión» Branch. Real Clients and the admin
+  // web never see it; store-review Accounts see only it. At most one: a
+  // partial unique index in the migration.
+  storeReview      Boolean                 @default(false) @map("store_review")
   staffAssignments StaffBranchAssignment[]
   auditRecords     AuditRecord[]
   schedules        SessionSchedule[]

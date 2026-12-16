@@ -40,6 +40,32 @@ describe('resolveAuthenticatedPrincipal', () => {
     );
   });
 
+  it('marks a store-review Account so the request sees only the review Branch (AFT-039)', async () => {
+    const resolve = (staff: boolean) =>
+      resolveAuthenticatedPrincipal('opaque-credential', false, {
+        digestCredential: () => Buffer.from('credential-digest'),
+        findSessionByCredentialDigest: jest.fn().mockResolvedValue({
+          ...activeSession,
+          storeReview: true,
+          ...(staff
+            ? {
+                clientId: null,
+                staffMember: {
+                  id: 'staff-member-id',
+                  role: 'TRAINER',
+                  branchIds: ['review-branch'],
+                },
+              }
+            : {}),
+        }),
+        recordMeaningfulActivity: jest.fn(),
+        now: () => now,
+      });
+
+    await expect(resolve(false)).resolves.toMatchObject({ storeReview: true });
+    await expect(resolve(true)).resolves.toMatchObject({ storeReview: true });
+  });
+
   it('resolves current Staff Role and Branch assignments instead of session claims', async () => {
     await expect(
       resolveAuthenticatedPrincipal('opaque-credential', false, {

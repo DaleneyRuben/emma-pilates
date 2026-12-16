@@ -1,0 +1,114 @@
+import { randomUUID } from 'node:crypto';
+import { createAttendanceReminderJob } from '../../src/booking/sessions/attendance-reminder-job';
+import { acrossStoreReviewWall } from '../../src/database/store-review-scope';
+import { createPrismaFeedbackStore } from '../../src/system-identity/feedback/prisma-feedback-store';
+import { bookingClock } from './booking-command-test-support';
+import {
+  startStoreReviewWorld,
+  type StoreReviewWorld,
+} from './store-review-test-support';
+
+const hour = 60 * 60 * 1_000;
+
+// AFT-039, from the branch review: the reviewers' feedback and the review
+// classes' attendance reminders, which the first pass of the wall missed.
+describe('the store-review wall, second pass (AFT-039)', () => {
+  let world: StoreReviewWorld;
+
+  beforeAll(async () => {
+    world = await startStoreReviewWorld();
+  });
+
+  afterAll(async () => {
+    await world?.stop();
+  });
+
+  it("keeps a reviewer's feedback out of the Administrators' inbox", async () => {
+    const feedback = (accountId: string, text: string) =>
+      world.raw.feedback.create({
+        data: {
+          id: randomUUID(),
+          accountId,
+          app: 'CLIENT',
+          senderRole: 'client',
+          type: 'PROBLEM',
+          text,
+          appVersion: '1.5.0',
+          appBuild: '1',
+          platform: 'IOS',
+          osVersion: '18.2',
+          createdAt: bookingClock,
+        },
+      });
+    await feedback(world.real.accountId, 'Real studio feedback');
+    await feedback(world.review.accountId, 'Reviewer feedback text');
+    const store = createPrismaFeedbackStore(world.prisma, {
+      recordNotification: () => Promise.resolve(),
+    });
+
+    const page = await world.as('real', () =>
+      store.list({ page: 1, pageSize: 50 }),
+    );
+    const all = await world.as('real', () => store.listAll());
+
+    expect(page.items.map((row) => row.text)).toEqual(['Real studio feedback']);
+    expect(page.totalItems).toBe(1);
+    expect(page.newCount).toBe(1);
+    expect(all.map((row) => row.text)).toEqual(['Real studio feedback']);
+  });
+
+  it('reminds the review Trainer of attendance and never fails the real sweep', async () => {
+    // Both classes ended 40 minutes ago, each with its Client booked; the
+    // real Trainer signs in too.
+    await world.raw.account.create({
+      data: {
+        email: `${randomUUID()}@example.com`,
+        staffMemberId: world.real.trainerId,
+      },
+    });
+    for (const side of [world.real, world.review]) {
+      await world.raw.session.update({
+        where: { id: side.sessionId },
+        data: {
+          startsAt: new Date(bookingClock.getTime() - 2 * hour),
+          endsAt: new Date(bookingClock.getTime() - hour + 20 * 60 * 1_000),
+        },
+      });
+      await world.raw.booking.create({
+        data: {
+          sessionId: side.sessionId,
+          clientId: side.clientId,
+          subscriptionId: side.subscriptionId,
+          state: 'BOOKED',
+          createdByAccountId: side.accountId,
+        },
+      });
+    }
+    const recipients: string[] = [];
+    const job = createAttendanceReminderJob(
+      world.prisma,
+      () => bookingClock,
+      (_transaction, notification) => {
+        recipients.push(notification.accountId);
+        return Promise.resolve();
+      },
+    );
+
+    // The worker's own scope sees only the real class, and fails on none.
+    await expect(world.as('real', () => job.execute())).resolves.toEqual({
+      sent: 1,
+    });
+    // Across the wall, the review class gets its reminder too.
+    await expect(acrossStoreReviewWall(job).execute()).resolves.toEqual({
+      sent: 1,
+    });
+    const sent = await world.raw.session.findMany({
+      where: { id: { in: [world.real.sessionId, world.review.sessionId] } },
+      select: { attendanceReminderSentAt: true },
+    });
+    expect(sent.every((row) => row.attendanceReminderSentAt !== null)).toBe(
+      true,
+    );
+    expect(recipients).toHaveLength(2);
+  });
+});

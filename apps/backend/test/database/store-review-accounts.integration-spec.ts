@@ -1,3 +1,8 @@
+import { randomUUID } from 'node:crypto';
+import { createPrismaEvaluationCommands } from '../../src/booking/evaluations/prisma-evaluation-commands';
+import { listSessionAvailability } from '../../src/booking/session-availability';
+import { isolateStoreReview } from '../../src/database/store-review-isolation';
+import { runInStoreReviewScope } from '../../src/database/store-review-scope';
 import { storeReviewAccounts } from '../../src/script-runner/scripts/store-review-accounts';
 import { verifyPassword } from '../../src/system-identity/security/argon2-password-hasher';
 import {
@@ -5,17 +10,20 @@ import {
   type PaymentWorld,
   startPaymentWorld,
 } from './payment-lifecycle-test-support';
+import {
+  type Logged,
+  reviewEmails as emails,
+  bookableReviewSessions,
+  reviewSessionsAhead,
+} from './store-review-seed-test-support';
 
-const clientEmail = 'revision-play@emmapilatesstudio.com';
-const trainerEmail = 'revision-staff@emmapilatesstudio.com';
+const day = 24 * 60 * 60 * 1_000;
 
-type Logged = { event: string; fields: Record<string, unknown> };
-
-describe('the store-review Accounts script (REL-016)', () => {
+describe('the store-review seed script (REL-016, AFT-039)', () => {
   let world: PaymentWorld;
 
   const run = async (
-    params: Record<string, unknown>,
+    params: Record<string, unknown> = {},
     dryRun = false,
     at: Date = now,
   ) => {
@@ -39,15 +47,26 @@ describe('the store-review Accounts script (REL-016)', () => {
     world.prisma.account.findFirst({
       where: { email, deletedAt: null },
       select: {
+        id: true,
         passwordHash: true,
-        emailVerifiedAt: true,
-        activatedAt: true,
         storeReview: true,
         client: { select: { id: true, name: true } },
         staffMember: {
-          select: { role: true, branchAssignments: { select: { id: true } } },
+          select: {
+            id: true,
+            role: true,
+            branchAssignments: {
+              where: { deletedAt: null },
+              select: { branch: { select: { storeReview: true } } },
+            },
+          },
         },
       },
+    });
+  const reviewBranch = () =>
+    world.prisma.branch.findFirstOrThrow({
+      where: { storeReview: true },
+      select: { id: true, name: true, archivedAt: true },
     });
 
   beforeAll(async () => {
@@ -58,196 +77,218 @@ describe('the store-review Accounts script (REL-016)', () => {
     await world?.stop();
   });
 
-  it('requires both emails', () => {
-    expect(storeReviewAccounts.requiredParams).toEqual([
-      'clientEmail',
-      'trainerEmail',
-    ]);
-  });
-
-  it('refuses to prepare a review when the schedule has no class to book', async () => {
-    const afterEverySession = new Date('2030-01-01T12:00:00.000Z');
-
-    for (const dryRun of [true, false]) {
-      await expect(
-        run({ clientEmail, trainerEmail }, dryRun, afterEverySession),
-      ).rejects.toThrow('no_upcoming_sessions');
-    }
-    expect(await accountOf(clientEmail)).toBeNull();
+  it('needs no parameters: the three addresses have defaults', () => {
+    expect(storeReviewAccounts.requiredParams ?? []).toEqual([]);
   });
 
   it('writes nothing on a dry run', async () => {
-    const logged = await run({ clientEmail, trainerEmail }, true);
+    const logged = await run({}, true);
 
-    expect(await accountOf(clientEmail)).toBeNull();
-    expect(await accountOf(trainerEmail)).toBeNull();
-    expect(logged.map((entry) => entry.event)).toEqual(
-      expect.arrayContaining(['store_review_dry_run']),
+    expect(
+      await world.prisma.branch.count({ where: { storeReview: true } }),
+    ).toBe(0);
+    expect(await accountOf(emails.client)).toBeNull();
+    expect(logged.map((entry) => entry.event)).toContain(
+      'store_review_dry_run',
     );
     expect(JSON.stringify(logged)).not.toContain('password');
   });
 
-  it('makes a verified Client with the tester Plan and a Trainer without classes, both marked', async () => {
-    const logged = await run({
-      clientEmail,
-      trainerEmail,
-      endsOn: '2026-12-31',
-    });
+  it('makes the hidden Branch, the three marked Accounts and a full agenda', async () => {
+    const logged = await run();
 
-    const client = await accountOf(clientEmail);
-    expect(client).toMatchObject({
-      emailVerifiedAt: now,
-      activatedAt: now,
-      storeReview: true,
-      client: { name: 'Revisión tienda' },
-      staffMember: null,
-    });
-    expect(
-      await verifyPassword(
-        client!.passwordHash!,
-        passwordOf(logged, clientEmail),
-      ),
-    ).toBe(true);
+    const branch = await reviewBranch();
+    expect(branch).toMatchObject({ name: 'Sede Revisión', archivedAt: null });
+
+    const client = await accountOf(emails.client);
+    expect(client).toMatchObject({ storeReview: true, staffMember: null });
     const subscription = await world.prisma.subscription.findFirstOrThrow({
       where: { clientId: client!.client!.id },
       select: {
         originalClassAllowance: true,
-        endsOn: true,
-        payment: { select: { method: true, amountDueCentavos: true } },
+        payment: { select: { method: true } },
       },
     });
     expect(subscription).toMatchObject({
       originalClassAllowance: 16,
-      endsOn: new Date('2026-12-31T00:00:00.000Z'),
-      payment: { method: 'COURTESY', amountDueCentavos: 0 },
+      payment: { method: 'COURTESY' },
     });
-
-    const trainer = await accountOf(trainerEmail);
-    expect(trainer).toMatchObject({
-      emailVerifiedAt: now,
-      activatedAt: now,
-      storeReview: true,
-      client: null,
-      staffMember: { role: 'TRAINER', branchAssignments: [] },
-    });
+    for (const [email, role] of [
+      [emails.trainer, 'TRAINER'],
+      [emails.nutritionist, 'NUTRITIONIST'],
+    ] as const) {
+      const staff = await accountOf(email);
+      expect(staff).toMatchObject({
+        storeReview: true,
+        client: null,
+        staffMember: {
+          role,
+          branchAssignments: [{ branch: { storeReview: true } }],
+        },
+      });
+      expect(
+        await verifyPassword(staff!.passwordHash!, passwordOf(logged, email)),
+      ).toBe(true);
+    }
     expect(
       await verifyPassword(
-        trainer!.passwordHash!,
-        passwordOf(logged, trainerEmail),
+        client!.passwordHash!,
+        passwordOf(logged, emails.client),
       ),
     ).toBe(true);
+
+    // Mon–Sat, three classes a day, for the review Trainer only.
+    const schedules = await world.prisma.sessionSchedule.findMany({
+      where: { branchId: branch.id },
+      select: { weekday: true, trainerStaffMemberId: true },
+    });
+    expect(new Set(schedules.map((row) => row.weekday))).toEqual(
+      new Set([1, 2, 3, 4, 5, 6]),
+    );
+    expect(schedules).toHaveLength(18);
+    const trainer = await accountOf(emails.trainer);
     expect(
-      logged.find((entry) => entry.event === 'store_review_schedule')?.fields
-        .upcomingSessions,
+      schedules.every(
+        (row) => row.trainerStaffMemberId === trainer!.staffMember!.id,
+      ),
+    ).toBe(true);
+    const nutritionist = await accountOf(emails.nutritionist);
+    expect(
+      await world.prisma.availabilityBlock.count({
+        where: {
+          branchId: branch.id,
+          nutritionistStaffMemberId: nutritionist!.staffMember!.id,
+        },
+      }),
+    ).toBe(6);
+
+    // Classes are kept 14 days ahead; every one the Booking Window (7 days)
+    // lets a Client book has people and room for the reviewer.
+    const sessions = await reviewSessionsAhead(
+      world.prisma,
+      branch.id,
+      now,
+      14,
+    );
+    expect(sessions.length).toBeGreaterThanOrEqual(30);
+    const bookable = await bookableReviewSessions(world.prisma, branch.id, now);
+    expect(bookable.length).toBeGreaterThanOrEqual(15);
+    for (const session of bookable) {
+      expect(session.booked).toBeGreaterThanOrEqual(2);
+      expect(session.capacity - session.booked).toBeGreaterThanOrEqual(3);
+    }
+    const fictitious = await world.prisma.account.findMany({
+      where: { email: { endsWith: '.invalid' } },
+      select: { storeReview: true, passwordHash: true },
+    });
+    expect(fictitious.length).toBeGreaterThanOrEqual(6);
+    expect(
+      fictitious.every((row) => row.storeReview && row.passwordHash === null),
+    ).toBe(true);
+    expect(
+      await world.prisma.evaluation.count({
+        where: { slot: { branchId: branch.id }, state: 'BOOKED' },
+      }),
     ).toBeGreaterThan(0);
   });
 
-  it('gives fresh passwords on a rerun without new Accounts or a second Plan', async () => {
-    const before = await accountOf(clientEmail);
-    // Accounts made before the rename still carry the Play reviewer's name.
-    await world.prisma.client.update({
-      where: { id: before!.client!.id },
-      data: { name: 'Revisión Google Play' },
+  it('shows the agenda to the reviewer and nothing of it to a real Client', async () => {
+    const branch = await reviewBranch();
+    const isolated = isolateStoreReview(world.prisma);
+    const list = (scope: 'real' | 'review') =>
+      runInStoreReviewScope(scope, () =>
+        listSessionAvailability(isolated)({
+          branchId: branch.id,
+          from: now,
+          until: new Date(now.getTime() + 14 * day),
+          limit: 200,
+        }),
+      );
+    expect(await list('real')).toEqual([]);
+    expect((await list('review')).length).toBeGreaterThanOrEqual(30);
+
+    const slot = await world.prisma.evaluationSlot.findFirstOrThrow({
+      where: {
+        branchId: branch.id,
+        state: 'PUBLISHED',
+        startsAt: { gt: new Date(now.getTime() + day) },
+      },
+      select: { id: true },
     });
-
-    const logged = await run({ clientEmail, trainerEmail });
-
-    const after = await accountOf(clientEmail);
-    expect(after!.client!.id).toBe(before!.client!.id);
-    expect(after!.client!.name).toBe('Revisión tienda');
-    expect(
-      (
-        await world.prisma.account.findFirstOrThrow({
-          where: { email: trainerEmail },
-          select: { staffMember: { select: { name: true } } },
-        })
-      ).staffMember!.name,
-    ).toBe('Revisión tienda');
-    expect(after!.passwordHash).not.toBe(before!.passwordHash);
-    expect(
-      await verifyPassword(
-        after!.passwordHash!,
-        passwordOf(logged, clientEmail),
+    const luciaAccount = await accountOf('lucia@example.com');
+    const evaluations = createPrismaEvaluationCommands(isolated, {
+      now: () => now,
+    });
+    await expect(
+      runInStoreReviewScope('real', () =>
+        evaluations.bookEvaluation(
+          slot.id,
+          {
+            accountId: luciaAccount!.id,
+            authenticationSessionId: randomUUID(),
+            identity: { kind: 'client', clientId: luciaAccount!.client!.id },
+          },
+          randomUUID(),
+        ),
       ),
-    ).toBe(true);
-    expect(
-      await world.prisma.subscription.count({
-        where: { clientId: before!.client!.id },
-      }),
-    ).toBe(1);
-    expect(
-      await world.prisma.account.count({
-        where: { email: { in: [clientEmail, trainerEmail] }, deletedAt: null },
-      }),
-    ).toBe(2);
+    ).rejects.toMatchObject({ code: 'evaluation_slot_not_found' });
   });
 
-  it('renames on a rerun the reviewer courtesy Plan still called «Acceso de prueba»', async () => {
-    const reviewer = await accountOf(clientEmail);
-    const clientId = reviewer!.client!.id;
-    const { planId } = await world.prisma.subscription.findFirstOrThrow({
-      where: { clientId },
-      select: { planId: true },
+  it('reruns without a second Branch, Account, schedule or fictitious Client', async () => {
+    const count = async () => ({
+      branches: await world.prisma.branch.count({
+        where: { storeReview: true },
+      }),
+      accounts: await world.prisma.account.count({
+        where: { storeReview: true, deletedAt: null },
+      }),
+      schedules: await world.prisma.sessionSchedule.count(),
+      blocks: await world.prisma.availabilityBlock.count(),
+      subscriptions: await world.prisma.subscription.count(),
+      bookings: await world.prisma.booking.count(),
     });
-    // A grant made before 2026-11-22 carries the old name. Payments keep
-    // their snapshot (the database refuses to change it).
-    await world.prisma.plan.update({
-      where: { id: planId },
-      data: { name: 'Acceso de prueba' },
-    });
-    await world.prisma.subscription.updateMany({
-      where: { clientId },
-      data: { planNameSnapshot: 'Acceso de prueba' },
-    });
-    const lucia = await accountOf('lucia@example.com');
-    const luciaSubscriptions = await world.prisma.subscription.findMany({
-      where: { clientId: lucia!.client!.id },
-      select: { id: true, planNameSnapshot: true },
+    const before = await count();
+    const passwordBefore = (await accountOf(emails.trainer))!.passwordHash;
+
+    await run();
+
+    expect(await count()).toEqual(before);
+    expect((await accountOf(emails.trainer))!.passwordHash).not.toBe(
+      passwordBefore,
+    );
+  });
+
+  it('makes the Account again when a reviewer closed it', async () => {
+    const closed = await accountOf(emails.client);
+    await world.prisma.account.update({
+      where: { id: closed!.id },
+      data: { deletedAt: now },
     });
 
-    await run({ clientEmail, trainerEmail });
+    await run();
 
-    expect(
-      await world.prisma.subscription.findMany({
-        where: { clientId },
-        select: { planNameSnapshot: true },
-      }),
-    ).toEqual([{ planNameSnapshot: 'Plan de cortesía' }]);
-    expect(
-      (await world.prisma.plan.findUniqueOrThrow({ where: { id: planId } }))
-        .name,
-    ).toBe('Plan de cortesía');
-    // Only the reviewer's own rows: a Client's history keeps its snapshot.
-    expect(
-      await world.prisma.subscription.findMany({
-        where: { clientId: lucia!.client!.id },
-        select: { id: true, planNameSnapshot: true },
-      }),
-    ).toEqual(luciaSubscriptions);
+    const again = await accountOf(emails.client);
+    expect(again).not.toBeNull();
+    expect(again!.id).not.toBe(closed!.id);
+    expect(again!.storeReview).toBe(true);
   });
 
   it('never takes over an Account of the wrong kind', async () => {
+    await expect(run({ trainerEmail: 'lucia@example.com' })).rejects.toThrow(
+      'email_taken',
+    );
     await expect(
-      run({ clientEmail, trainerEmail: 'lucia@example.com' }),
-    ).rejects.toThrow('email_taken');
-    await expect(
-      run({ clientEmail: 'emma.vargas@example.com', trainerEmail }),
+      run({ clientEmail: 'emma.vargas@example.com' }),
     ).rejects.toThrow('email_taken');
     expect((await accountOf('lucia@example.com'))!.storeReview).toBe(false);
   });
 
-  it('refuses one email for both Accounts before writing anything', async () => {
-    const shared = 'revision-unica@emmapilatesstudio.com';
-
+  it('refuses one email for two Accounts and an email that is not one', async () => {
     await expect(
-      run({ clientEmail: shared, trainerEmail: shared.toUpperCase() }),
+      run({ clientEmail: emails.trainer.toUpperCase() }),
     ).rejects.toThrow('emails_equal');
-    expect(await accountOf(shared)).toBeNull();
-  });
-
-  it('refuses an email that is not one', async () => {
-    await expect(
-      run({ clientEmail: 'not-an-email', trainerEmail }),
-    ).rejects.toThrow('email_invalid');
+    await expect(run({ clientEmail: 'not-an-email' })).rejects.toThrow(
+      'email_invalid',
+    );
   });
 });

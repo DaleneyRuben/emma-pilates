@@ -107,4 +107,27 @@ describe('closing an Account with a Promotions Consent (PostgreSQL)', () => {
     });
     expect(audit.metadata).toMatchObject({ endedPromotionsConsent: true });
   });
+
+  // AFT-039: a store reviewer who closes the review Account with the box
+  // ticked never joins the studio's promotion list.
+  it('keeps no Promotion Contact for a store-review Account', async () => {
+    const reviewer = await world.newClient('Revisión tienda');
+    await world.prisma.account.update({
+      where: { id: reviewer.accountId },
+      data: { storeReview: true },
+    });
+
+    await closure().close(
+      {
+        clientId: reviewer.clientId,
+        password: closurePassword,
+        keepPromotions: true,
+      },
+      reviewer.principal,
+    );
+
+    await expect(
+      world.prisma.promotionContact.count({ where: { email: reviewer.email } }),
+    ).resolves.toBe(0);
+  });
 });

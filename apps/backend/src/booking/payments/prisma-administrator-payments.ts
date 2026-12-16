@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '../../generated/prisma/client';
+import { realClientWhere } from '../../database/store-review-sql-fragments';
 import { clientPhotoOf } from '../client/client-photo-of';
 import { containsPattern } from '../search-pattern';
 import type {
@@ -119,7 +120,9 @@ export const createPrismaAdministratorPayments = (
   list: async ({ page, pageSize, status, invoice, query, clientId }) => {
     // Transfers and cash sales are the accountant's list (PAY-007). A voided
     // cash sale is a mistake the Administrator must still see (PAY-006).
+    // AFT-039: a store-review Client's sale never reaches the Administrator.
     const where = Prisma.sql`WHERE p.method IN ('transfer', 'cash')
+      AND ${realClientWhere('p.client_id')}
       ${stateCondition(status)} ${invoiceCondition(invoice)}
       ${searchCondition(query)} ${clientCondition(clientId)}`;
     const [rows, [counted], pendingCount] = await Promise.all([

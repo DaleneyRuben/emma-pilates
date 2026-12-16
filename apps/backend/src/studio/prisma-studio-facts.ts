@@ -1,4 +1,8 @@
 import type { Prisma, PrismaClient } from '../generated/prisma/client';
+import {
+  realBranchWhere,
+  realClientWhere,
+} from '../database/store-review-sql-fragments';
 import { readPlanRenewals } from '../booking/payments/plan-renewals';
 import {
   recomputeFacts,
@@ -56,6 +60,7 @@ const readSource = async (
     LEFT JOIN booking.attendance_records a ON a.booking_id = b.id
     WHERE (s.starts_at AT TIME ZONE 'America/La_Paz')::date >= ${month}::date
       AND (s.starts_at AT TIME ZONE 'America/La_Paz')::date < ${until}::date
+      AND ${realBranchWhere('s.branch_id')}
   `;
   const clients = await prisma.$queryRaw<ClientRow[]>`
     SELECT c.id AS client_id,
@@ -79,6 +84,7 @@ const readSource = async (
            ), 0)::int AS plan_days
     FROM booking.clients c
     WHERE c.deleted_at IS NULL
+      AND ${realClientWhere('c.id')}
   `;
   // Owner decision 5: the KPIs read the same «renovó» as the bonus.
   const renewedClients = new Set(

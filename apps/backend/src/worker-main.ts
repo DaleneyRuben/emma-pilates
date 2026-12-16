@@ -1,5 +1,6 @@
 import { createHmac, randomUUID } from 'node:crypto';
 import { createDatabaseClients } from './database/database-clients';
+import { acrossStoreReviewWall } from './database/store-review-scope';
 import { validateEnvironment } from './config/environment';
 import { createAuthenticationEmailDelivery } from './jobs/authentication-email/create-authentication-email-delivery';
 import { SpanishAuthenticationEmailRenderer } from './jobs/authentication-email/spanish-authentication-email-renderer';
@@ -32,6 +33,7 @@ import { createPrismaPayStatements } from './back-office/payroll/prisma-pay-stat
 import { salariedMonthFacts } from './back-office/payroll/salaried-pay-facts';
 import { createSalaryReminders } from './back-office/payroll/salary-reminders';
 import { trainerMonthFacts } from './back-office/payroll/trainer-pay-facts';
+import { keepStoreReviewStudio } from './booking/store-review/review-upkeep';
 import { recomputeCurrentStudioMonth } from './studio/studio.module';
 import { boliviaDate } from './time/bolivia-time';
 import { startWorker } from './worker';
@@ -118,26 +120,25 @@ async function bootstrap(): Promise<void> {
       recordNotification,
     ),
     first90Days: createFirst90DaysJob(prisma, now, recordNotification),
-    purchaseIntentExpiry: createPurchaseIntentExpiryJob(
-      prisma,
-      now,
-      recordNotification,
+    // Holds, Purchase Intents and reminders reach the review side too.
+    purchaseIntentExpiry: acrossStoreReviewWall(
+      createPurchaseIntentExpiryJob(prisma, now, recordNotification),
     ),
     sessionSchedules: {
       execute: () => sessionMaterializer.materializeSessions(),
     },
     evaluationSlots: { execute: () => evaluations.materializeAvailability() },
-    evaluationReminders: {
+    evaluationReminders: acrossStoreReviewWall({
       execute: async () => {
         await evaluations.releaseExpiredEvaluationHolds();
         return evaluations.sendDueEvaluationReminders();
       },
-    },
-    classReminders: createClassReminderJob(prisma, now, recordNotification),
-    attendanceReminders: createAttendanceReminderJob(
-      prisma,
-      now,
-      recordNotification,
+    }),
+    classReminders: acrossStoreReviewWall(
+      createClassReminderJob(prisma, now, recordNotification),
+    ),
+    attendanceReminders: acrossStoreReviewWall(
+      createAttendanceReminderJob(prisma, now, recordNotification),
     ),
     minimumBookingsChecks: {
       execute: () => sessionStartChecks.checkMinimumBookings(),
@@ -145,9 +146,9 @@ async function bootstrap(): Promise<void> {
     windowCloseSnapshots: {
       execute: () => sessionStartChecks.recordWindowCloseBookings(),
     },
-    startedSessionWaitlists: {
+    startedSessionWaitlists: acrossStoreReviewWall({
       execute: () => sessionStartChecks.closeStartedWaitlists(),
-    },
+    }),
     ...createPushDeliveryRuntime({
       prisma,
       fetch,
@@ -155,6 +156,9 @@ async function bootstrap(): Promise<void> {
       now,
     }),
     studioFacts: { execute: () => recomputeCurrentStudioMonth(prisma) },
+    storeReviewUpkeep: {
+      execute: () => keepStoreReviewStudio(prisma, { now }),
+    },
     trainerPayDrafts: {
       execute: async () => {
         const statements = createPrismaPayStatements(prisma, {

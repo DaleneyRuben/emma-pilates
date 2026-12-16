@@ -8,6 +8,7 @@ import {
 } from './connection-budget';
 import { createPrismaAdapter } from './prisma-adapter';
 import { prismaTransactionOptions } from './prisma-transaction-options';
+import { isolateStoreReview } from './store-review-isolation';
 
 export interface DatabaseClients {
   prisma: PrismaClient;
@@ -23,14 +24,17 @@ export const createDatabasePrisma = (
   process: DatabaseProcess,
   settings: DatabaseSettings,
 ): PrismaClient =>
-  new PrismaClient({
-    adapter: createPrismaAdapter(
-      settings.DATABASE_URL,
-      connectionBudget(process, settings.DATABASE_POOL_MAX).prisma,
-      applicationName(process, 'prisma'),
-    ),
-    transactionOptions: prismaTransactionOptions,
-  });
+  // AFT-039: every process reads behind the store-review wall.
+  isolateStoreReview(
+    new PrismaClient({
+      adapter: createPrismaAdapter(
+        settings.DATABASE_URL,
+        connectionBudget(process, settings.DATABASE_POOL_MAX).prisma,
+        applicationName(process, 'prisma'),
+      ),
+      transactionOptions: prismaTransactionOptions,
+    }),
+  );
 
 // The pg-boss instance is returned unstarted; callers start it with
 // startInstalledPgBoss once the process is ready to use jobs.

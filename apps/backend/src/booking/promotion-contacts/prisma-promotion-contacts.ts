@@ -46,7 +46,7 @@ const contacts = Prisma.sql`(
   FROM booking.clients client
   JOIN system.accounts account
     ON account.client_id = client.id AND account.deleted_at IS NULL
-  WHERE client.deleted_at IS NULL
+  WHERE client.deleted_at IS NULL AND NOT account.store_review
 ) AS contacts`;
 
 type ContactRecord = {

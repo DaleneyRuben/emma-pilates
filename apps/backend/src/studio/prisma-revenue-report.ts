@@ -1,3 +1,4 @@
+import { realClientWhere } from '../database/store-review-sql-fragments';
 import type { PrismaClient } from '../generated/prisma/client';
 import { boliviaDate } from '../time/bolivia-time';
 import { accrueRevenue, type AccrualPayment } from './accrue-revenue';
@@ -17,6 +18,7 @@ type PaymentRow = {
   starts_on: Date | null;
   ends_on: Date | null;
   state: string;
+  real_client: boolean;
 };
 
 // Booking exposes no studio query yet, so Studio Management reads the booking
@@ -38,7 +40,8 @@ export const readRevenueMonth = async (
            (p.decided_at AT TIME ZONE 'America/La_Paz')::date AS decided_on,
            s.starts_on,
            s.ends_on,
-           lower(p.state::text) AS state
+           lower(p.state::text) AS state,
+           ${realClientWhere('p.client_id')} AS real_client
     FROM booking.payments p
     LEFT JOIN booking.subscriptions s ON s.payment_id = p.id
     WHERE p.state = 'confirmed'
@@ -50,6 +53,7 @@ export const readRevenueMonth = async (
     WHERE s.state = 'active'
       AND s.starts_on <= ${today}::date
       AND s.ends_on >= ${today}::date
+      AND ${realClientWhere('s.client_id')}
   `;
   const payments: AccrualPayment[] = rows.map((row) => ({
     id: row.id,
@@ -59,9 +63,8 @@ export const readRevenueMonth = async (
     startsOn: row.starts_on,
     endsOn: row.ends_on,
     state: row.state === 'confirmed' ? 'confirmed' : 'voided',
-    // REL-016 has not added the store-review flag. The seam takes it;
-    // until the column exists every confirmed Payment is included.
-    excludedFromAnalytics: false,
+    // REL-016 / AFT-039: a store-review Account's Payment never counts.
+    excludedFromAnalytics: !row.real_client,
   }));
   return {
     ...accrueRevenue(payments, month, today),
