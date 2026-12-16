@@ -60,38 +60,55 @@ for 30 days.
 
 ## Store-review Accounts (`20261031-store-review-accounts`)
 
-Makes the Accounts Apple's and Google's reviewers sign in with, both marked
-`store_review`:
+Builds everything Apple's and Google's reviewers see, in one run and with no
+manual step (AFT-039, [ADR-0114](../adr/0114-wall-off-the-store-review-branch-in-every-prisma-client.md)):
 
-- a verified Client, «Revisión tienda», holding the hidden tester Plan
-  «Plan de cortesía» of 16 classes (REL-011) until `endsOn` (default: 90
-  days), granted in the name of the oldest active Administrator;
-- a Trainer of the same name with no Branch and no classes.
+- the hidden «Sede Revisión» Branch, marked `store_review`. The admin web,
+  reports, finance and pay never show it, and real Clients cannot see or book
+  it by any path;
+- three verified Accounts marked `store_review` and assigned only to that
+  Branch: the Client `revision-tiendas@`, the Trainer `revision-staff@` and
+  the Nutritionist `revision-nutricion@` (all `@emmapilatesstudio.com`, all
+  named «Revisión tienda»). The Client holds a «Plan de cortesía» of 16
+  classes (REL-011) until `endsOn` (default: 90 days), granted in the name of
+  the oldest active Administrator;
+- the Trainer's weekly schedule (09:00, 18:00 and 19:00, Monday to Saturday)
+  and the Nutritionist's availability (10:00 to 12:00, Monday to Saturday),
+  made through the same services the admin web uses;
+- eight fictitious Clients («Ana Prueba», «Lucía Demo»…) on
+  `@revision.invalid` emails, with no password, each with a test Plan; they
+  book 2 to 4 places of every class the Booking Window opens and one
+  evaluation a day, always leaving free places.
 
-It refuses with `no_upcoming_sessions` (dry run too) while no scheduled
-class lies ahead, since a reviewer who cannot book rejects the app. A rerun
-renames Accounts made under the old «Revisión Google Play», and renames the
-reviewer's own courtesy Subscription and the hidden Plan still called
-«Acceso de prueba» (granted before 2026-11-22) to «Plan de cortesía», with a
-`store_review_plan_renamed` line. Its Bs 0 Payment in «Mis pagos» keeps the
-old name, since the database never lets a Payment snapshot change, and so do
-the closed-test testers' Subscriptions; the production reset (REL-019) clears
-both.
+The worker's hourly `store_review_upkeep` job keeps the next 14 days of
+review classes and evaluation slots, books the fictitious Clients into the
+days the Booking Window opens, and tops up or renews the reviewer's courtesy
+Plan, so nothing needs doing between reviews.
 
-Params: `{"clientEmail": "revision-play@emmapilatesstudio.com",
-"trainerEmail": "revision-staff@emmapilatesstudio.com"}`, and optionally
-`"endsOn": "2027-01-31"`. After the production reset (REL-019) the Client
-Account is `revision-tiendas@emmapilatesstudio.com` for both stores.
+Params: none. Optionally `clientEmail`, `trainerEmail`, `nutritionistEmail`
+(the defaults above) and `"endsOn": "2027-01-31"`.
 
-Each run gives both Accounts new passwords and logs them once, in
+Each run gives the three Accounts new passwords and logs them once, in
 `store_review_account_ready` lines; copy them into Play Console → App content
-→ Sign in details (and App Store Connect's review notes), never anywhere
-else. A rerun reuses the Accounts and keeps a tester Plan that is still
-active. The script refuses an email that belongs to any Account it did not
-mark (`email_taken`), so a real person's Account is never taken over, and
-one email for both (`emails_equal`). The `store_review_schedule` line counts
-upcoming Sessions: the reviewer can only book if the schedule has some, so
-load the test schedule on the admin web first when it says 0.
+→ Sign in details and App Store Connect's review notes, never anywhere else.
+A rerun (Force rerun) reuses the Branch, the Accounts, the schedule and the
+fictitious Clients, keeps a courtesy Plan that is still active
+(`store_review_plan_already_active`) and recreates an Account a reviewer
+closed. The other lines are `store_review_branch`, `store_review_schedule`,
+`store_review_availability`, `store_review_fictitious_clients` and
+`store_review_agenda` (classes, slots and bookings added). A rerun also
+renames Accounts made under the old «Revisión Google Play», and the
+reviewer's courtesy Subscription and the hidden Plan still called «Acceso de
+prueba» (granted before 2026-11-22), to «Plan de cortesía», with a
+`store_review_plan_renamed` line; the old Bs 0 Payment keeps its name, and
+the production reset (REL-019) clears it.
+
+The script refuses an email that belongs to any Account it did not mark
+(`email_taken`), so a real person's Account is never taken over; one email
+for two Accounts (`emails_equal`); an email that is not one
+(`email_invalid`); and a production with no active Administrator
+(`administrator_missing`). A dry run logs `store_review_dry_run` and writes
+nothing.
 
 ## Android closed-test studio (`20261120-android-test-studio`)
 

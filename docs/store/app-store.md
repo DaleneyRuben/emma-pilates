@@ -92,7 +92,7 @@ pilates,clases,reservas,horario,estudio,bienestar,reformer,entrenamiento,salud
 ### Review notes, to paste
 
 ```text
-Demo account: revision-tiendas@emmapilatesstudio.com (password sent separately, never in the repository). It holds a complimentary 16-class plan («Plan de cortesía») so the reviewer can book a class. Please cancel the booking after testing: it is a real class on the studio's schedule.
+Demo account: revision-tiendas@emmapilatesstudio.com (password sent separately, never in the repository). It holds a complimentary 16-class plan («Plan de cortesía») and sees only a review location, «Sede Revisión», with classes Monday to Saturday for the next two weeks and nutrition evaluations every weekday morning. Bookings there never affect real clients, so there is no need to cancel them; every class keeps free places.
 
 Plans are in-person classes at the studio («clases presenciales»), paid outside the app, by bank transfer or in cash at the studio. The app shows a QR and stores the receipt photo. No digital content is sold, so Guideline 3.1.3(e) applies and there is no in-app purchase.
 
@@ -126,26 +126,29 @@ No location, contacts, health data, browsing history, or usage analytics.
    instructors: no «(prueba)» staff names from the Android closed test. The
    reset also matters for the reviewer Account: a courtesy grant made before
    2026-11-22 keeps the name «Acceso de prueba» until it ends.
-2. Run `store-review-accounts` with `revision-tiendas@emmapilatesstudio.com`
-   as `clientEmail` (the review notes' address) and update Play Console's
-   App access to the same Account; it refuses (`no_upcoming_sessions`) while the
-   schedule has no class ahead. Check by hand that the next two weeks have
-   classes with free places, and name those days in the review notes.
+2. Run `store-review-accounts` (no params needed; [runbook](../runbooks/run-script.md#store-review-accounts-20261031-store-review-accounts))
+   with Force rerun, and type the new passwords into App Store Connect and
+   Play Console. The hourly worker job keeps the review Branch's next two
+   weeks full, so there is nothing to check by hand.
 
 ## REL-016 · Reviewer Accounts, created after the reset
 
-Two Accounts on the studio's domain, never a real person's:
+Three Accounts on the studio's domain, never a real person's, all marked
+`store_review` and assigned only to the hidden «Sede Revisión» Branch
+(AFT-039, [ADR-0114](../adr/0114-wall-off-the-store-review-branch-in-every-prisma-client.md)):
 
 | Account | What it is |
 | --- | --- |
-| `revision-tiendas@emmapilatesstudio.com` | A Client with an active «Plan de cortesía» of 16 classes, renewed before each review |
-| `revision-staff@emmapilatesstudio.com` | A Trainer with no Sessions |
+| `revision-tiendas@emmapilatesstudio.com` | A Client with an active «Plan de cortesía» of 16 classes, topped up when it runs low and renewed when it ends |
+| `revision-staff@emmapilatesstudio.com` | A Trainer with 3 classes a day, Monday to Saturday, at the review Branch |
+| `revision-nutricion@emmapilatesstudio.com` | A Nutritionist with evaluations from 10:00 to 12:00, Monday to Saturday, at the review Branch |
 
-Both are marked `store_review` and created after the production reset
-(REL-019), so their rows never count toward income, founders, the gift class,
-commissions, or pay statements. REL-005's Play reviewer login moves to these
-same Accounts. An operational step cancels any booking a reviewer leaves
-behind.
+Fictitious Clients («Ana Prueba», «Lucía Demo»…, on `@revision.invalid`
+emails that cannot receive mail or sign in) fill 2 to 4 places of each class
+and one evaluation a day, always leaving free places. Real Clients, the admin
+web, reports, finance and pay never see any of it, and the reviewers see only
+it, so a reviewer's booking needs no cleanup. REL-005's Play reviewer login
+moves to these same Accounts.
 
 ## REL-017 · Staff app on iPhone
 
