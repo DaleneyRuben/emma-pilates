@@ -7,6 +7,7 @@ import {
   type DatabaseProcess,
 } from './connection-budget';
 import { createPrismaAdapter } from './prisma-adapter';
+import { prismaTransactionOptions } from './prisma-transaction-options';
 
 export interface DatabaseClients {
   prisma: PrismaClient;
@@ -28,6 +29,7 @@ export const createDatabasePrisma = (
       connectionBudget(process, settings.DATABASE_POOL_MAX).prisma,
       applicationName(process, 'prisma'),
     ),
+    transactionOptions: prismaTransactionOptions,
   });
 
 // The pg-boss instance is returned unstarted; callers start it with
