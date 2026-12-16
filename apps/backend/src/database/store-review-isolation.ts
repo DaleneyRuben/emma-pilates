@@ -88,6 +88,10 @@ const filters = {
     host: client(r),
     friend: client(r),
   }),
+  // A reviewer's «Enviar comentarios» never reaches the Administrators.
+  Feedback: (r): Prisma.FeedbackWhereInput => ({
+    account: { is: { storeReview: r } },
+  }),
   PaymentMistakeReport: (r): Prisma.PaymentMistakeReportWhereInput => ({
     payment: { client: client(r) },
   }),
