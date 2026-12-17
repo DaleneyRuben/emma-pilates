@@ -116,4 +116,30 @@ describe("the light invoice viewer", () => {
     // (52) and their two 12 pt gaps leave 636 pt: a 450 pt A4 page.
     expect(styleOf(screen.getByTestId("pdf-invoice-column"))).toMatchObject({ width: 450 });
   });
+
+  // Final round 2, finding 1 (Pilates_Tablet): a zoomed page may use the
+  // whole width; the pages area spans the screen and keeps the cards in
+  // the column with its side padding.
+  it("lets a zoomed page use the whole width beside the column", async () => {
+    const screen = await openViewer(1194, 834);
+    const gutter = (1194 - 450) / 2;
+
+    expect(styleOf(screen.getByTestId("pdf-invoice-pages-area"))).toMatchObject({
+      marginHorizontal: -gutter,
+    });
+    expect(
+      StyleSheet.flatten(screen.getByTestId("pdf-invoice-pages").props.contentContainerStyle),
+    ).toMatchObject({ paddingHorizontal: gutter });
+  });
+
+  it("keeps the phone's 16 pt sides", async () => {
+    const screen = await openViewer(390, 844);
+
+    expect(styleOf(screen.getByTestId("pdf-invoice-pages-area"))).toMatchObject({
+      marginHorizontal: -16,
+    });
+    expect(
+      StyleSheet.flatten(screen.getByTestId("pdf-invoice-pages").props.contentContainerStyle),
+    ).toMatchObject({ paddingHorizontal: 16 });
+  });
 });

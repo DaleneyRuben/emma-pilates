@@ -225,6 +225,32 @@ describe("The PDF viewer's zoom on Android", () => {
     expect(viewer.getByText("Factura · 1 de 2")).toBeOnTheScreen();
   });
 
+  // Final round 2, finding 5: the counter follows the page that fills most
+  // of the view, not the one a third of the way down it.
+  it("counts the page that fills most of the view", async () => {
+    const { viewer } = await openViewer();
+    await layOutPages(viewer);
+    const scrollTo = (y: number) =>
+      fireEvent.scroll(viewer.getByTestId("pdf-invoice-pages"), {
+        nativeEvent: { contentOffset: { x: 0, y }, layoutMeasurement: { height: 700, width: 400 } },
+      });
+
+    // 600–1300: 390 pt of page 1, 300 of page 2.
+    await scrollTo(600);
+    expect(viewer.getByText("Factura · 1 de 2")).toBeOnTheScreen();
+    // 700–1400: 290 pt of page 1, 400 of page 2.
+    await scrollTo(700);
+    expect(viewer.getByText("Factura · 2 de 2")).toBeOnTheScreen();
+  });
+
+  // Final round 2, finding 6: two quick swipes were taken for a double tap
+  // and zoomed the page; a finger that moves is no tap.
+  it("takes no swipe for a double tap", async () => {
+    await openViewer();
+
+    expect(getByGestureTestId("pdf-invoice-double-tap").config).toMatchObject({ maxDist: 10 });
+  });
+
   it("never scrolls the pages past their end", async () => {
     const { viewer } = await openViewer();
     await layOutPages(viewer);
