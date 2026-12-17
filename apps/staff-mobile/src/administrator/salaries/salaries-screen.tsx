@@ -61,11 +61,14 @@ function SalaryRow({
   const name = row.statement.staffMemberName;
   const amount = formatMoney(salaryAmount(row));
   const subtitle = salarySubtitle(row, today);
-  // A problem with her QR is worth hearing before paying (E-D31).
-  const warning = subtitle.strong === true ? `, ${subtitle.text}` : "";
+  // AFT-027: which period, since one person can have several rows; and a
+  // problem with her QR is worth hearing before paying (E-D31).
+  const period = row.statement.periodLabel === undefined ? "" : `, ${row.statement.periodLabel}`;
+  const warning =
+    row.standing === "to_pay" && row.payoutQr === "flagged" ? ", QR con problema" : "";
   return (
     <PersonRow
-      accessibilityLabel={`Pagar a ${name}, ${amount}${warning}`}
+      accessibilityLabel={`Pagar a ${name}, ${amount}${period}${warning}`}
       amount={amount}
       detail={subtitle.text}
       detailIcon={subtitle.icon}

@@ -143,8 +143,8 @@ const dayMonth = (day: string) => formatListDate(day).split(" ").slice(1).join("
 
 export type SalarySubtitle = { text: string; icon?: GlyphName; strong?: boolean };
 
-/** E-D31: the role, «QR con problema», «Desde el 8 dic» or «Pagado el 25 nov». */
-export function salarySubtitle(row: StaffPayRowDto, today: string): SalarySubtitle {
+/** E-D31, for an older API with no period label: the role, «QR con problema», «Desde el 8 dic» or «Pagado el 25 nov». */
+function roleSubtitle(row: StaffPayRowDto, today: string): SalarySubtitle {
   if (row.standing === "paid") {
     const day = row.paidOn ?? today;
     return { text: day === today ? "Pagado hoy" : `Pagado el ${dayMonth(day)}`, icon: "check" };
@@ -154,6 +154,39 @@ export function salarySubtitle(row: StaffPayRowDto, today: string): SalarySubtit
   }
   if (row.payoutQr === "flagged") return { text: "QR con problema", icon: "alert", strong: true };
   return { text: salaryRoleLabel(row) };
+}
+
+/**
+ * AFT-027 (E-D31p): «Semana 7–13 dic», then why it waits («· desde el
+ * 18 dic», «· falta 1 asistencia») or when it was paid («· pagado el
+ * 16 dic»). A paid Evaluation reads «Evaluación de Sofía».
+ */
+export function salarySubtitle(row: StaffPayRowDto, today: string): SalarySubtitle {
+  const label = row.statement.periodLabel;
+  if (label === undefined) return roleSubtitle(row, today);
+  if (row.standing === "paid") {
+    const day = row.paidOn ?? today;
+    const paid = label.replace(/^Evaluación · /, "Evaluación de ");
+    return {
+      text: `${paid} · ${day === today ? "pagado hoy" : `pagado el ${dayMonth(day)}`}`,
+      icon: "check",
+    };
+  }
+  if (row.standing === "later") {
+    const missing =
+      ofKind(row, "attendance_pending").length + ofKind(row, "attendance_in_review").length;
+    if (missing > 0) {
+      return {
+        text: `${label} · ${missing === 1 ? "falta 1 asistencia" : `faltan ${missing} asistencias`}`,
+        icon: "clock",
+      };
+    }
+    return { text: `${label} · desde el ${dayMonth(row.statement.approvableOn)}`, icon: "clock" };
+  }
+  if (row.payoutQr === "flagged") {
+    return { text: `${label} · QR con problema`, icon: "alert", strong: true };
+  }
+  return { text: label };
 }
 
 /** What the row shows at its end: what was paid, or what is owed. */
