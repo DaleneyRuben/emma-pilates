@@ -8157,6 +8157,69 @@
    "w": 390,
    "h": 1528,
    "title": "Clientas · filtro «Avísame»: quienes pidieron aviso de la preventa · celular"
+  },
+  "RW-personal-nuevo-periodo.dc.html": {
+   "x": 0,
+   "y": 316792,
+   "w": 1440,
+   "h": 1360,
+   "title": "Personal · nuevo miembro: una instructora con su período de pago, mensual de entrada · laptop"
+  },
+  "RW-personal-periodo.dc.html": {
+   "x": 1520,
+   "y": 316792,
+   "w": 1440,
+   "h": 1742,
+   "title": "Personal · período de pago de una instructora: semanal hoy, quincenal desde su próximo período · laptop"
+  },
+  "RW-sueldos-por-periodo.dc.html": {
+   "x": 3040,
+   "y": 316792,
+   "w": 1440,
+   "h": 1313,
+   "title": "Sueldos · cada fila con su período, y el pago de una evaluación de la nutricionista al lado · laptop"
+  },
+  "RW-sueldos-periodo-falta-asistencia.dc.html": {
+   "x": 4560,
+   "y": 316792,
+   "w": 1440,
+   "h": 900,
+   "title": "Sueldos · otro período: una semana para aprobar y una quincena frenada por una asistencia (opción A) · laptop"
+  },
+  "RW-personal-nuevo-periodo-cel.dc.html": {
+   "x": 0,
+   "y": 318674,
+   "w": 390,
+   "h": 1145,
+   "title": "Personal · nuevo miembro: una instructora con su período de pago, mensual de entrada · celular"
+  },
+  "RW-personal-periodo-cel.dc.html": {
+   "x": 470,
+   "y": 318674,
+   "w": 390,
+   "h": 1592,
+   "title": "Personal · período de pago de una instructora: semanal hoy, quincenal desde su próximo período · celular"
+  },
+  "RW-sueldos-por-periodo-cel.dc.html": {
+   "x": 940,
+   "y": 318674,
+   "w": 390,
+   "h": 1556,
+   "title": "Sueldos · cada fila con su período · celular"
+  },
+  "RW-sueldos-por-periodo-nutricionista-cel.dc.html": {
+   "x": 1410,
+   "y": 318674,
+   "w": 390,
+   "h": 1134,
+   "title": "Sueldos · pagar una evaluación a la nutricionista · celular"
+  },
+  "RW-sueldos-periodo-falta-asistencia-cel.dc.html": {
+   "x": 1880,
+   "y": 318674,
+   "w": 390,
+   "h": 1248,
+   "title": "Sueldos · otro período: una semana para aprobar y una quincena frenada por una asistencia (opción A) · celular"
   }
  },
  "order": [
@@ -9323,7 +9386,16 @@
   "RW-ajustes-sucursal-dos-numeros.dc.html",
   "RW-ajustes-reglas-sin-tope.dc.html",
   "RW-clientas-avisame.dc.html",
-  "RW-clientas-avisame-cel.dc.html"
+  "RW-clientas-avisame-cel.dc.html",
+  "RW-personal-nuevo-periodo.dc.html",
+  "RW-personal-periodo.dc.html",
+  "RW-sueldos-por-periodo.dc.html",
+  "RW-sueldos-periodo-falta-asistencia.dc.html",
+  "RW-personal-nuevo-periodo-cel.dc.html",
+  "RW-personal-periodo-cel.dc.html",
+  "RW-sueldos-por-periodo-cel.dc.html",
+  "RW-sueldos-por-periodo-nutricionista-cel.dc.html",
+  "RW-sueldos-periodo-falta-asistencia-cel.dc.html"
  ],
  "notes": {
   "s_acceso": {
@@ -9603,6 +9675,13 @@
    "x": 0,
    "y": 314264,
    "text": "Muy pronto · sin planes visibles (338b)",
+   "kind": "title1",
+   "maxW": 6000
+  },
+  "n-periodos-339a": {
+   "x": 0,
+   "y": 316532,
+   "text": "Períodos de pago flexibles y lo que ganaste por mes (339 y 339a)",
    "kind": "title1",
    "maxW": 6000
   }
