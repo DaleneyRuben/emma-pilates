@@ -87,6 +87,22 @@ describe("the light invoice viewer", () => {
     expect(styleOf(screen.getByTestId("pdf-invoice-column"))).toMatchObject({ width: 358 });
   });
 
+  // Independent review: the button keeps 16 pt from the bottom edge where
+  // there is no home indicator to stand it off (an iPhone SE, Android).
+  it("keeps the button 16 pt from the bottom without a home indicator", async () => {
+    const screen = await openViewer(375, 667, { top: 20, bottom: 0 });
+
+    expect(styleOf(screen.getByTestId("pdf-invoice-column"))).toMatchObject({
+      paddingBottom: 16,
+    });
+  });
+
+  it("adds nothing over a home indicator", async () => {
+    const screen = await openViewer(390, 844);
+
+    expect(styleOf(screen.getByTestId("pdf-invoice-column")).paddingBottom ?? 0).toBe(0);
+  });
+
   it("centres a 560 pt column on a tablet in portrait", async () => {
     const screen = await openViewer(834, 1194);
 
