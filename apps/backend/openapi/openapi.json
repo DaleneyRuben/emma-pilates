@@ -17240,6 +17240,10 @@
           "paused": {
             "type": "boolean",
             "description": "Follow-up 331: true while the Observation holds her Plan"
+          },
+          "regularizationPending": {
+            "type": "boolean",
+            "description": "AFT-042: her new receipt arrived and waits in «Por confirmar». Older builds ignore it."
           }
         },
         "required": [
