@@ -42,6 +42,7 @@ import {
 import { useStaffChange } from "./staff-queries";
 import { StaffReadOnly } from "./staff-read-only";
 import { StaffRoleFields } from "./staff-role-fields";
+import { PayPeriodField } from "./pay-period/pay-period-field";
 
 const contactFields = [
   ["name", "Nombre", "text", "name"],
@@ -66,7 +67,7 @@ function StaffCreateForm({ onDone }: { onDone: (notice?: string) => void }) {
   const role = useWatch({ control: form.control, name: "role" });
   const gender = useWatch({ control: form.control, name: "gender" });
 
-  const submit = form.handleSubmit(async (values) => {
+  const submit = form.handleSubmit(async ({ payPeriod, ...values }) => {
     setFailure(null);
     try {
       const created = await change.mutateAsync({
@@ -74,6 +75,8 @@ function StaffCreateForm({ onDone }: { onDone: (notice?: string) => void }) {
         input: {
           ...values,
           branchIds: holdsEveryBranch(values.role) ? [] : values.branchIds,
+          // AFT-026: only a Trainer chooses one; the API refuses it otherwise.
+          ...(values.role === "trainer" ? { payPeriod } : {}),
         },
       });
       onDone(
@@ -130,6 +133,9 @@ function StaffCreateForm({ onDone }: { onDone: (notice?: string) => void }) {
             description="La asistente lo usa para escribirle por WhatsApp."
           />
           <StaffRoleFields control={form.control} role={role} gender={gender} />
+          {role === "trainer" ? (
+            <PayPeriodField control={form.control} />
+          ) : null}
           {failure === null ? null : <InlineError>{failure}</InlineError>}
         </SidePanelBody>
         <SidePanelFooter>
