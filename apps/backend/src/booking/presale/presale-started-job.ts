@@ -57,13 +57,20 @@ export const createPresaleStartedJob = (
       waiting,
       (row) => row.interestId,
       async (row) => {
-        await prisma.$transaction(async (transaction) => {
-          // Told by another sweep or removed since the read: nothing.
+        const told = await prisma.$transaction(async (transaction) => {
+          // Told by another sweep or removed since the read: nothing. A
+          // request stamped after this instant (the API's clock a little
+          // ahead) waits for the next sweep, as notified_at may not precede it.
           const claimed = await transaction.presaleInterest.updateMany({
-            where: { id: row.interestId, notifiedAt: null, deletedAt: null },
+            where: {
+              id: row.interestId,
+              notifiedAt: null,
+              deletedAt: null,
+              requestedAt: { lte: instant },
+            },
             data: { notifiedAt: instant },
           });
-          if (claimed.count === 0) return;
+          if (claimed.count === 0) return false;
           await recordNotification(transaction, {
             accountId: row.accountId,
             category: 'announcement',
@@ -72,8 +79,9 @@ export const createPresaleStartedJob = (
             destination: { type: 'plans', id: null },
             occurredAt: instant,
           });
-          sent += 1;
+          return true;
         });
+        if (told) sent += 1;
       },
     );
 
