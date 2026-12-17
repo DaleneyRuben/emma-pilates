@@ -4,8 +4,8 @@ import { Chevron, colors, Glyph, rosa, spacing, Text } from "@pilates/mobile-cor
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { RowCard } from "../ui/card-pieces";
-import { type StatementStatus, paidCentavos, statementStatus, statusLine } from "./pay-ledger";
-import { payPeriodHeading } from "./pay-period-heading";
+import { historyEntries } from "./pay-history-entries";
+import type { StatementStatus } from "./pay-ledger";
 
 // Each status keeps one icon, here and on the statement screen; its words say
 // the status in the one ink (follow-up 285: never a colour of its own).
@@ -15,6 +15,7 @@ export const statusTone = {
   // Board E-M01 (audit E26): what is not paid yet is the clock.
   open: { glyph: "clock", tone: "ink" },
   closed: { glyph: "clock", tone: "ink" },
+  blocked: { glyph: "clock", tone: "ink" },
 } as const satisfies Record<StatementStatus["kind"], { glyph: string; tone: "ink" | "onDark" }>;
 
 // Finding 111, proposal B: one compact row per statement, newest first; a
@@ -36,21 +37,20 @@ export function PayHistory({
 }) {
   return (
     <RowCard label="Historial">
-      {statements.map((statement) => {
-        const { label, short } = payPeriodHeading(statement);
-        const status = statementStatus(statement, payments);
-        const line = statusLine(status, { inSummary: statement.id === summaryId });
-        const tone = statusTone[status.kind];
-        const amount = formatMoney(paidCentavos(statement, status));
-        const selected = statement.id === selectedId;
+      {historyEntries(statements, payments, undefined, summaryId).map((entry) => {
+        const { label, line, statementId, title: short } = entry;
+        const tone = statusTone[entry.status];
+        const amount = formatMoney(entry.centavos);
+        const selected = statementId !== null && statementId === selectedId;
         const ink = selected ? "onDark" : "ink";
         return (
           <Pressable
-            accessibilityLabel={`${label}, ${line}, ${amount}`}
-            accessibilityRole="button"
+            accessibilityLabel={`${statementId === null ? short : label}, ${line}, ${amount}`}
+            accessibilityRole={statementId === null ? undefined : "button"}
             accessibilityState={selected ? { selected } : undefined}
-            key={statement.id}
-            onPress={() => onOpen(statement.id)}
+            disabled={statementId === null}
+            key={entry.key}
+            onPress={() => (statementId === null ? undefined : onOpen(statementId))}
             style={({ pressed }) => [
               styles.row,
               selected && styles.selected,
@@ -73,7 +73,9 @@ export function PayHistory({
             <Text tone={ink} variant="titulo-lista">
               {amount}
             </Text>
-            {selected ? null : <Chevron size={16} strokeWidth={1.5} tone="muted" />}
+            {selected || statementId === null ? null : (
+              <Chevron size={16} strokeWidth={1.5} tone="muted" />
+            )}
           </Pressable>
         );
       })}
