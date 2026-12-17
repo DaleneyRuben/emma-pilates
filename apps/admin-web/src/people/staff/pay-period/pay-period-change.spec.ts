@@ -37,6 +37,28 @@ describe("a Trainer's pay period change", () => {
     });
   });
 
+  // Independent review (AFT-027): during the short period of a change still
+  // waiting, that short period is the one in progress, as the API counts it.
+  it("starts after a short period already running", () => {
+    const running = { from: "2026-12-28", until: "2027-01-01" };
+    expect(changeOf("WEEKLY", "MONTHLY", "2026-12-29", running)).toEqual({
+      period: "MONTHLY",
+      startsOn: "2027-01-01",
+      short: null,
+    });
+    expect(changeOf("WEEKLY", "DAILY", "2026-12-29", running)).toEqual({
+      period: "DAILY",
+      startsOn: "2027-01-01",
+      short: null,
+    });
+    // Before it starts, the week in force decides.
+    expect(changeOf("WEEKLY", "DAILY", "2026-12-24", running)).toEqual({
+      period: "DAILY",
+      startsOn: "2026-12-28",
+      short: null,
+    });
+  });
+
   it("says how she is paid today, when the change starts and the days paid apart", () => {
     expect(
       changeLine("WEEKLY", {
