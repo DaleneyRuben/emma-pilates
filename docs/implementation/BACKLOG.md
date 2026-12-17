@@ -2022,6 +2022,7 @@ after that. The UI strings are the owner's Spanish words.
 | AFT-020 | P2       | Content | Check that the FAQ page matches the new rules: never «gratis», 10 min tolerance, socks mandatory                                     | ready  |
 | AFT-021 | P3       | Docs    | Tidy this backlog: several November rows (FIX-053, 054, 055, 057, 059…) still say «in progress» although they have shipped           | ready  |
 | AFT-022 | P2       | Design  | Delete every design canvas and artifact together, with the owner present (the owner's rule: nothing is deleted before the PR merges) | ready  |
+| AFT-044 | P3       | Design  | Boards for iPad landscape and the Android tablet of the invoice viewer (staff E-D29, client C17v) and the payout QR (E-D36); the screens were built without them (AFT-014, AFT-015) | ready  |
 
 ### F. Later (already decided)
 
