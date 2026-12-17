@@ -3,6 +3,7 @@ import type { PrismaClient } from '../../generated/prisma/client';
 import { addCivilDays } from '../../time/bolivia-time';
 import { civilListDate } from './pay-line-detail';
 import { monthOf, type PayPeriod } from './pay-period';
+import { databaseCause } from '../back-office-errors';
 import { rethrowPeriodOverlap, withdrawDraft } from './pay-statement-drafts';
 import { lineKinds, sameLines, type DraftLine } from './pay-statement-rows';
 import { attendanceMarkingSince, type PaidEvaluation } from './salaried-pay';
@@ -38,6 +39,13 @@ const draftOne = async (
   prisma
     .$transaction(async (transaction) => {
       const day = input.evaluation.day;
+      // Independent review: the row lock serializes this with an approval of
+      // the same statement (H11), so an approved one is never rewritten.
+      await transaction.$queryRaw`
+        SELECT "id" FROM "back_office"."pay_statements"
+         WHERE "evaluation_id" = ${input.evaluation.evaluationId}::uuid
+           AND "deleted_at" IS NULL
+           FOR UPDATE`;
       const existing = await transaction.payStatement.findFirst({
         where: { evaluationId: input.evaluation.evaluationId, deletedAt: null },
         select: {
@@ -104,7 +112,14 @@ const draftOne = async (
       });
       return 'drafted' as const;
     })
-    .catch(rethrowPeriodOverlap);
+    .catch((error: unknown) => {
+      // Another draft of the same Evaluation created it first: that one
+      // stands, and this draft has nothing left to do.
+      if (databaseCause(error).includes('pay_statements_evaluation_live_key')) {
+        return 'skipped' as const;
+      }
+      return rethrowPeriodOverlap(error);
+    });
 
 // AFT-027 (follow-up 339a, owner answers 1 and 6): every Evaluation a
 // Nutritionist held is paid, «Asistió», «Faltó» or unmarked, with a statement
