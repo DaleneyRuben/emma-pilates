@@ -18,18 +18,17 @@ test("refuses to close a Client with a transfer in review, then closes another",
   const refused = page.getByRole("alertdialog", {
     name: "¿Cerrar la cuenta de Sofía Guzmán?",
   });
-  // Refused at once: the closure button never enables.
-  await expect(
-    refused.getByText(
-      "No se puede cerrar todavía: tiene un pago por QR en revisión. Confírmalo o recházalo en Pagos y vuelve a intentarlo.",
-    ),
-  ).toBeVisible();
+  // Refused at once (follow-up 337i, Option A): the reason in one neutral
+  // line and «Ir a Pagos», with no closure button at all.
+  await expect(refused.getByRole("status")).toHaveText(
+    "No se puede cerrar todavía: tiene un pago por QR en revisión.",
+  );
   await expect(
     refused.getByRole("link", { name: "Ir a Pagos" }),
   ).toHaveAttribute("href", "/dinero/pagos");
   await expect(
     refused.getByRole("button", { name: "Cerrar cuenta" }),
-  ).toBeDisabled();
+  ).toHaveCount(0);
   await refused.getByRole("button", { name: "Volver" }).click();
   await expect(refused).toHaveCount(0);
   await page.keyboard.press("Escape");
