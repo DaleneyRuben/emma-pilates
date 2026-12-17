@@ -76,7 +76,9 @@ describe("the light invoice viewer", () => {
       boxShadow: shadows.card.boxShadow,
     });
     expect(styleOf(screen.getByText("Factura · 1 de 2"))).toMatchObject({ color: colors.text });
-    expect(screen.getByTestId("pdf-invoice-close-icon")).toHaveProp("color", colors.text);
+    expect(
+      screen.getByTestId("pdf-invoice-close-icon", { includeHiddenElements: true }),
+    ).toHaveProp("stroke", colors.text);
   });
 
   it("keeps the phone's pages 16 pt from each edge", async () => {

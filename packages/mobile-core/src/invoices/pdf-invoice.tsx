@@ -1,14 +1,24 @@
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
-import { ActivityIndicator, Image, Modal, Pressable, StyleSheet, View } from "react-native";
+import { StatusBar } from "expo-status-bar";
+import {
+  ActivityIndicator,
+  Image,
+  Modal,
+  Pressable,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Line } from "react-native-svg";
 
 import { Glyph } from "../ui/glyph";
 import { LineIcon } from "../ui/line-icon";
 import { Text } from "../ui/text";
-import { colors, radii, spacing } from "../ui/tokens";
+import { useIsTablet } from "../ui/tablet-layout";
+import { colors, radii, shadows, spacing } from "../ui/tokens";
 import { loadPdfPage, type PdfPage } from "./load-pdf-page";
 import { ZoomablePages } from "./zoomable-pages";
 import type { PagesView } from "./zoom-math";
@@ -17,8 +27,9 @@ const pagesLabel = (count: number) => (count === 1 ? "1 página" : `${count} pá
 
 /**
  * Design follow-up 256 § 3 (V-A1, V-A2, V-A3): a PDF invoice's first page
- * like a photo, with «Ver · N páginas»; a tap opens every page in a dark
- * full-screen viewer, pinch to zoom, with the app's `footer` under it.
+ * like a photo, with «Ver · N páginas»; a tap opens every page in a
+ * full-screen viewer on the screens' light ground (follow-up 341a), pinch to
+ * zoom, with the app's `footer` (a primary button) under it.
  * `compact` is the Staff app's small thumbnail beside the file's name.
  */
 export function PdfInvoice({
@@ -98,7 +109,7 @@ export function PdfInvoice({
         </Pressable>
         <ViewerFrame footer={footer} onClose={() => setOpen(false)} title={title} visible={open}>
           <View style={styles.pageless}>
-            <Text style={styles.fileName} tone="onDark" variant="cuerpo">
+            <Text style={styles.fileName} variant="cuerpo">
               {failedNote}
             </Text>
           </View>
@@ -218,14 +229,14 @@ function PdfInvoiceViewer({
           >
             {page === undefined ? (
               <View style={styles.pendingPage}>
-                <ActivityIndicator color={colors.white} />
+                <ActivityIndicator color={colors.primary} />
               </View>
             ) : (
               <Image
                 accessibilityLabel={`Página ${index + 1} de ${count}`}
                 resizeMode="contain"
                 source={{ uri: page.uri }}
-                style={[styles.page, { aspectRatio: page.aspectRatio }]}
+                style={[styles.page, styles.viewerPage, { aspectRatio: page.aspectRatio }]}
               />
             )}
           </View>
@@ -235,7 +246,39 @@ function PdfInvoiceViewer({
   );
 }
 
-/** The dark full-screen frame: the X, the title, the content and the app's footer. */
+const a4 = 210 / 297;
+/** E-D29T: the tablet column in portrait. */
+const tabletColumn = 560;
+const headerHeight = 44;
+const buttonHeight = 52;
+const columnGap = spacing.md;
+
+/**
+ * Follow-up 341 (C17v, E-D29, E-D29T, E-D29TH, 17Tv): the width the header,
+ * the pages and the button share. A phone keeps 16 pt from each edge; a
+ * tablet centres 560 pt, narrowed in landscape to an A4 page that fits the
+ * height left by the bars, the header and the button.
+ */
+export function viewerColumnWidth(input: {
+  tablet: boolean;
+  width: number;
+  height: number;
+  insets: { top: number; bottom: number };
+  footer: boolean;
+}): number {
+  const phone = input.width - 2 * spacing.lg;
+  if (!input.tablet) return phone;
+  const pagesHeight =
+    input.height -
+    input.insets.top -
+    input.insets.bottom -
+    headerHeight -
+    columnGap -
+    (input.footer ? buttonHeight + columnGap : 0);
+  return Math.round(Math.min(tabletColumn, phone, pagesHeight * a4));
+}
+
+/** The full-screen frame: the X, the title, the pages and the app's footer. */
 function ViewerFrame({
   children,
   footer,
@@ -249,6 +292,16 @@ function ViewerFrame({
   title: string;
   visible: boolean;
 }) {
+  const tablet = useIsTablet();
+  const { height, width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const column = viewerColumnWidth({
+    tablet,
+    width,
+    height,
+    insets,
+    footer: footer !== undefined,
+  });
   return (
     <Modal
       animationType="fade"
@@ -258,27 +311,38 @@ function ViewerFrame({
     >
       <GestureHandlerRootView style={styles.root}>
         <SafeAreaProvider>
-          <SafeAreaView style={styles.viewer}>
-            <View style={styles.topRow}>
-              <Pressable
-                accessibilityLabel="Cerrar"
-                accessibilityRole="button"
-                hitSlop={spacing.md}
-                onPress={onClose}
-                style={styles.close}
-              >
-                <LineIcon color={colors.white} size={22} strokeWidth={1.3}>
-                  <Line x1="6" x2="18" y1="6" y2="18" />
-                  <Line x1="18" x2="6" y1="6" y2="18" />
-                </LineIcon>
-              </Pressable>
-              <Text numberOfLines={1} style={styles.title} tone="onDark" variant="titulo-fila">
-                {title}
-              </Text>
-              <View style={styles.close} />
+          {/* The light ground takes the dark status bar (follow-up 341a). */}
+          {visible ? <StatusBar style="dark" /> : null}
+          <SafeAreaView style={styles.viewer} testID="pdf-invoice-ground">
+            <View style={[styles.column, { width: column }]} testID="pdf-invoice-column">
+              <View style={styles.topRow}>
+                <Pressable
+                  accessibilityLabel="Cerrar"
+                  accessibilityRole="button"
+                  hitSlop={spacing.md}
+                  onPress={onClose}
+                  style={styles.close}
+                >
+                  <LineIcon
+                    color={colors.text}
+                    size={22}
+                    strokeWidth={1.3}
+                    testID="pdf-invoice-close-icon"
+                  >
+                    <Line x1="6" x2="18" y1="6" y2="18" />
+                    <Line x1="18" x2="6" y1="6" y2="18" />
+                  </LineIcon>
+                </Pressable>
+                <Text numberOfLines={1} style={styles.title} variant="titulo-fila">
+                  {title}
+                </Text>
+                <View style={styles.close} />
+              </View>
+              {/* The pages reach 16 pt past the column, so a zoomed page and
+                its shadow are not cut at its edge (E-D29's -16 margin). */}
+              <View style={styles.pagesArea}>{children}</View>
+              {footer}
             </View>
-            {children}
-            {footer === undefined ? null : <View style={styles.footer}>{footer}</View>}
           </SafeAreaView>
         </SafeAreaProvider>
       </GestureHandlerRootView>
@@ -291,15 +355,23 @@ const styles = StyleSheet.create({
   // E-D27: the Staff thumbnail is 64 × 90.
   compactPage: { alignSelf: "auto", borderColor: colors.hairline, width: 64 },
   fileName: { textAlign: "center" },
-  footer: { paddingBottom: spacing.lg, paddingHorizontal: spacing.xlSm, paddingTop: spacing.md },
+  column: { alignSelf: "center", flex: 1, gap: columnGap },
   page: { backgroundColor: colors.white, width: "100%" },
   pageless: { alignItems: "center", flex: 1, justifyContent: "center", padding: spacing.xl },
-  pageFrame: { alignSelf: "center", maxWidth: 720, width: "100%" },
-  pages: { gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
+  // Follow-up 341a: a white card with the Rosa arcilla rule and the card shadow.
+  pageFrame: {
+    ...shadows.card,
+    backgroundColor: colors.card,
+    borderColor: colors.borderStrong,
+    borderRadius: 8,
+    borderWidth: 1,
+    width: "100%",
+  },
+  pages: { gap: columnGap, paddingBottom: spacing.md, paddingHorizontal: spacing.lg },
+  pagesArea: { flex: 1, marginHorizontal: -spacing.lg },
   pendingPage: {
     alignItems: "center",
-    aspectRatio: 210 / 297,
-    backgroundColor: colors.text,
+    aspectRatio: a4,
     justifyContent: "center",
     width: "100%",
   },
@@ -339,6 +411,12 @@ const styles = StyleSheet.create({
     width: 140,
   },
   title: { flex: 1, textAlign: "center" },
-  topRow: { alignItems: "center", flexDirection: "row", paddingHorizontal: spacing.sm },
-  viewer: { backgroundColor: colors.text, flex: 1 },
+  topRow: {
+    alignItems: "center",
+    flexDirection: "row",
+    height: headerHeight,
+    marginHorizontal: -spacing.sm,
+  },
+  viewer: { backgroundColor: colors.background, flex: 1 },
+  viewerPage: { borderRadius: 7 },
 });

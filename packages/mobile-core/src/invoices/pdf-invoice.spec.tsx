@@ -9,7 +9,7 @@ import { colors, rosa } from "../ui/tokens";
 import { PdfInvoice } from "./pdf-invoice";
 
 // FIX-051 (verification n.º 45, design follow-up 256 § 3, ADR-0110): a PDF
-// invoice shows its first page like a photo and opens every page in a dark
+// invoice shows its first page like a photo and opens every page in a
 // full-screen viewer; the API draws each page as a PNG.
 
 /** A PNG header for a page 1400 × 1980 (only the IHDR size is read). */
@@ -42,11 +42,8 @@ const failing = jest.fn(() =>
   Promise.resolve(new Response(null, { status: 500 })),
 ) as unknown as typeof globalThis.fetch;
 
-const footer = (
-  <ScaleText tone="onDark" variant="cuerpo">
-    Descargar
-  </ScaleText>
-);
+// Follow-up 341a: the viewer's ground is light, so its footer is too.
+const footer = <ScaleText variant="cuerpo">Descargar</ScaleText>;
 
 const renderInvoice = (
   fetcher: typeof globalThis.fetch,
