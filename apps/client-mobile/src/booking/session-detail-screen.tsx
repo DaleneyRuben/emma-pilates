@@ -22,6 +22,7 @@ import {
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { useBackLabel } from "../ui/back-label";
@@ -68,6 +69,8 @@ export function SessionDetailScreen({
     query: { refetchOnMount: "always" },
   });
   const studioRules = useStudioRules(fetcher);
+  // AFT-017a: asked for once, until she closes or answers the late sheet.
+  const [lateAsked, setLateAsked] = useState(route.params.lateCancel === true);
   const ownBookingId =
     session.data?.status === 200 && session.data.data.yourBooking?.relation === "this_class"
       ? session.data.data.yourBooking.bookingId
@@ -196,7 +199,7 @@ export function SessionDetailScreen({
           full={full}
           hideBranch={inPanel}
           // AFT-016: the class returns to a paid Plan, the one in force or the next one.
-          paidPlan={holdsPaidPlan(view) || nextCovers}
+          paidPlan={view === null ? undefined : holdsPaidPlan(view) || nextCovers}
         />
         {pause === undefined ? null : (
           // C6: the aviso strip with the calendar, in bold.
@@ -229,7 +232,8 @@ export function SessionDetailScreen({
             <OwnBookingFooter
               booking={detail.yourBooking}
               cancellationWindowMinutes={studioRules?.cancellationWindowMinutes}
-              openLateCancel={route.params.lateCancel === true}
+              onLateHandled={() => setLateAsked(false)}
+              openLateCancel={lateAsked}
               onCancelled={() =>
                 Promise.all([
                   session.refetch(),

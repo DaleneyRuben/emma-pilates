@@ -26,12 +26,15 @@ export function OwnBookingFooter({
   booking,
   cancellationWindowMinutes,
   onCancelled,
+  onLateHandled,
   onOpenBooking,
   openLateCancel = false,
 }: {
   booking: SessionOwnBookingDto;
   cancellationWindowMinutes: number | undefined;
   onCancelled: () => Promise<unknown>;
+  /** Kept by the screen, so a remounted footer does not open the sheet again. */
+  onLateHandled?: () => void;
   onOpenBooking: () => void;
   /** AFT-017a: past the deadline, the late-cancel sheet opens by itself. */
   openLateCancel?: boolean;
@@ -53,6 +56,7 @@ export function OwnBookingFooter({
       booking={booking}
       cancellationWindowMinutes={cancellationWindowMinutes}
       onCancelled={onCancelled}
+      onLateHandled={onLateHandled}
       openLateCancel={openLateCancel}
     />
   );
@@ -62,11 +66,13 @@ function BookedFooter({
   booking,
   cancellationWindowMinutes,
   onCancelled,
+  onLateHandled = () => undefined,
   openLateCancel,
 }: {
   booking: SessionOwnBookingDto;
   cancellationWindowMinutes: number | undefined;
   onCancelled: () => Promise<unknown>;
+  onLateHandled?: () => void;
   openLateCancel: boolean;
 }) {
   const fetcher = useClientFetcher();
@@ -82,11 +88,10 @@ function BookedFooter({
       : new Date(new Date(booking.startsAt).getTime() - cancellationWindowMinutes * 60_000);
   // AFT-017a: asked for on arrival, the late sheet stands until she closes or
   // answers it, and only once the window is known to have started.
-  const [lateOnArrival, setLateOnArrival] = useState(openLateCancel);
   const arrivedAt = useMountedAt();
   const lateSheet =
     confirming === "late" ||
-    (lateOnArrival &&
+    (openLateCancel &&
       confirming === null &&
       !busy &&
       deadline !== null &&
@@ -95,7 +100,7 @@ function BookedFooter({
   const cancel = async () => {
     if (started.current) return;
     started.current = true;
-    setLateOnArrival(false);
+    onLateHandled();
     setConfirming(null);
     setBusy(true);
     setFailure(null);
@@ -160,7 +165,7 @@ function BookedFooter({
         }
         onConfirm={() => void cancel()}
         onDismiss={() => {
-          setLateOnArrival(false);
+          onLateHandled();
           setConfirming(null);
         }}
         testID="session-late-cancel-sheet"

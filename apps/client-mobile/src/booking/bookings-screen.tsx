@@ -198,9 +198,9 @@ export function BookingsScreen({
   // ClaseE (FIX-089): the first booked class tops the list as the hero.
   const next = nextBookedClass(items);
   const today = boliviaCivilDate(new Date(useMountedAt()));
-  // AFT-016: a guest class returns to no plan; until her plan loads, say the usual.
+  // AFT-016: a guest class returns to no plan; until her plan is read, no line.
   const paidPlanFor = (item: UpcomingBookingDto) => {
-    if (view === null) return true;
+    if (view === null) return undefined;
     const consumed = bookedSubscription(view, item.subscriptionId);
     return consumed === null ? holdsPaidPlan(view) : !isGuestPass(consumed);
   };

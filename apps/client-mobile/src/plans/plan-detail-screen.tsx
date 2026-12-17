@@ -188,7 +188,7 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
               <PlanIncludes
                 activeBranchCount={activeBranchCount}
                 cancellationWindowMinutes={studioRules?.cancellationWindowMinutes}
-                paidPlan={holdsPaidPlan(view)}
+                paidPlan={view === undefined ? undefined : holdsPaidPlan(view)}
                 plan={detail}
               />
             </>

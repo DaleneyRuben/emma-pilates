@@ -4,7 +4,8 @@ type SubscriptionView = Pick<ClientSubscriptionDto, "subscription" | "nextSubscr
 
 /**
  * AFT-016 (owner, 2026-12-16): whether she holds a paid Plan in force, the
- * one a cancellation returns a class to. A Guest Pass is not one.
+ * one a cancellation returns a class to. A Guest Pass is not one. Pass a
+ * view only once it is read: an unread one is not «no plan».
  */
 export function holdsPaidPlan(
   view: Pick<ClientSubscriptionDto, "status" | "subscription"> | null | undefined,

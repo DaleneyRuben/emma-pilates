@@ -77,8 +77,11 @@ export function SessionFacts({
   full: boolean;
   /** 03Tr/04Tz: beside Reservar's list the band's pill already names the Branch. */
   hideBranch?: boolean;
-  /** AFT-016: a guest or a client without a Plan has no plan to return a class to. */
-  paidPlan: boolean;
+  /**
+   * AFT-016: a guest or a client without a Plan has no plan to return a class
+   * to. Unknown (her plan is not read yet, or failed): no deadline row.
+   */
+  paidPlan: boolean | undefined;
 }) {
   const mountedAt = useMountedAt();
   const deadline =
@@ -88,7 +91,7 @@ export function SessionFacts({
   // OQ-1 (a): the M12 wording everywhere, never «gratis».
   const lastRow: Fact | null = full
     ? null
-    : deadline === undefined || deadline.getTime() <= mountedAt
+    : deadline === undefined || paidPlan === undefined || deadline.getTime() <= mountedAt
       ? null
       : {
           key: "cancel",
