@@ -1,5 +1,6 @@
 import type { AdministratorSessionAvailabilityDto } from "@pilates/api-contracts";
-import { useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { TextLink } from "../components/ui/text-link";
 import { addDays, formatDayTab } from "../lib/bolivia-time";
 import { cn } from "../lib/cn";
@@ -55,7 +56,21 @@ export function WeekGrid({
     (_, index) => first + index,
   );
   // Follow-up 311, owner's decision 4: the empty hours start folded.
+  // The page keys the grid on the week, so each week starts folded.
   const [folded, setFolded] = useState(true);
+  // Focus follows the toggle that replaced the one clicked (review).
+  const firstStrip = useRef<HTMLButtonElement>(null);
+  const foldAgain = useRef<HTMLButtonElement>(null);
+  const focusAfterToggle = useRef(false);
+  const toggle = (next: boolean) => {
+    focusAfterToggle.current = true;
+    setFolded(next);
+  };
+  useEffect(() => {
+    if (!focusAfterToggle.current) return;
+    focusAfterToggle.current = false;
+    (folded ? firstStrip : foldAgain).current?.focus();
+  }, [folded]);
   const segments = weekSegments(hours, sessions, folded);
   const axis = weekAxis(segments, hourHeight);
   const { height } = axis;
@@ -111,6 +126,40 @@ export function WeekGrid({
             );
           })}
         </div>
+        {segments.map((segment, index) =>
+          segment.kind === "fold" ? (
+            // RW-horario: one strip across the days (after the hour column)
+            // opens the full day. It comes first in the DOM, so Tab reaches
+            // it before the day's slots and classes.
+            <div
+              key={`fold-${segment.from}`}
+              role="cell"
+              className="absolute right-0 left-[50px] z-10 lg:left-0 xl:left-[70px]"
+              style={{
+                top: (axis.starts[index] ?? 0) + 2,
+                height: hourHeight - 4,
+              }}
+            >
+              <button
+                ref={
+                  segments.findIndex((each) => each.kind === "fold") === index
+                    ? firstStrip
+                    : undefined
+                }
+                type="button"
+                aria-expanded={false}
+                onClick={() => toggle(false)}
+                className="flex size-full items-center justify-center gap-1 rounded-panel border border-dashed border-borde-fuerte bg-superficie px-3 tipo-compacto text-texto hover:bg-superficie-hundida focus-visible:shadow-foco"
+              >
+                <span className="tipo-compacto-600">
+                  {`Ver de ${hourLabel(segment.from)} a ${hourLabel(segment.to)}`}
+                </span>
+                <span>{" · sin clases esta semana"}</span>
+                <ChevronDown size={18} strokeWidth={1.6} aria-hidden="true" />
+              </button>
+            </div>
+          ) : null,
+        )}
         {days.map((day) => (
           <div
             key={day}
@@ -150,7 +199,7 @@ export function WeekGrid({
                     key={session.id}
                     session={session}
                     onOpen={onOpen}
-                    className="absolute inset-x-1"
+                    className="absolute inset-x-1 z-20"
                     style={{ top, height: cancelledLineHeight }}
                   />
                 );
@@ -164,7 +213,7 @@ export function WeekGrid({
                   key={session.id}
                   session={session}
                   onOpen={onOpen}
-                  className="absolute inset-x-1"
+                  className="absolute inset-x-1 z-20"
                   style={{
                     top,
                     // Room for both lines even when the type wraps (W2).
@@ -178,30 +227,14 @@ export function WeekGrid({
             })}
           </div>
         ))}
-        {segments.map((segment, index) =>
-          segment.kind === "fold" ? (
-            // RW-horario: one strip across the week opens the full day.
-            <button
-              key={segment.from}
-              type="button"
-              onClick={() => setFolded(false)}
-              className="absolute inset-x-0 z-10 flex items-center justify-center gap-1 rounded-panel border border-dashed border-borde-fuerte bg-superficie px-3 tipo-compacto text-texto hover:bg-superficie-hundida focus-visible:shadow-foco"
-              style={{
-                top: (axis.starts[index] ?? 0) + 2,
-                height: hourHeight - 4,
-              }}
-            >
-              <span className="tipo-compacto-600">
-                {`Ver de ${hourLabel(segment.from)} a ${hourLabel(segment.to)}`}
-              </span>
-              <span>{" · sin clases esta semana"}</span>
-            </button>
-          ) : null,
-        )}
       </div>
       {!folded && hasFolds(hours, sessions) ? (
         // RW-horario-desplegado: the open week folds again.
-        <TextLink className="self-center" onClick={() => setFolded(true)}>
+        <TextLink
+          ref={foldAgain}
+          className="self-center"
+          onClick={() => toggle(true)}
+        >
           Plegar las horas sin clases
         </TextLink>
       ) : null}

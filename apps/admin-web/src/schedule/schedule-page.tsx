@@ -153,6 +153,7 @@ function BranchSchedule({
             ) : (
               <>
                 <WeekGrid
+                  key={monday}
                   monday={monday}
                   today={today}
                   sessions={sessions.data}

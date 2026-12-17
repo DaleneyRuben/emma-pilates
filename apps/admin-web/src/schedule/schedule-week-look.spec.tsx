@@ -42,7 +42,10 @@ describe("W2 Horario: today marked softly, compact classes, cancelled lines", ()
 
     const week = await screen.findByRole("table", { name: "Semana" });
     const headers = within(week).getAllByRole("columnheader");
-    const cells = within(week).getAllByRole("cell");
+    // The day columns, not the strips of folded hours.
+    const cells = within(week)
+      .getAllByRole("cell")
+      .filter((cell) => cell.querySelector("[aria-expanded]") === null);
     const todayIndex = headers.findIndex((header) =>
       header.textContent?.includes("hoy"),
     );
