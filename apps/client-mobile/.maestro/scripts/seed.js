@@ -135,9 +135,10 @@ if (SEED === "full-session") {
     .slice(11, 16);
   output.date = boliviaDate(new Date(source.startsAt));
 } else if (SEED === "late-cancel") {
-  var late = createSession(roundedUp(new Date(Date.now() + 10 * minute), 5), 10, undefined);
-  book(login("lucia@example.com"), late.id);
+  // The second Client and her Plan first, then the class and both bookings
+  // back to back: the worker sweeps the Minimum Bookings check every minute.
   var camila = login("camila.rojas@example.com");
+  var lucia = login("lucia@example.com");
   var stamp = Date.now();
   var second = must(
     request("POST", "/assistant/client-invitations", camila, {
@@ -158,6 +159,8 @@ if (SEED === "full-session") {
     ),
     "cash sale",
   );
+  var late = createSession(roundedUp(new Date(Date.now() + 10 * minute), 5), 10, undefined);
+  book(lucia, late.id);
   must(
     request(
       "POST",
