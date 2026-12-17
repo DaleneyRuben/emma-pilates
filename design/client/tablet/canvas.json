@@ -695,6 +695,195 @@
    "w": 834,
    "h": 1194,
    "title": "04Tk5 · Detalle · una invitada no toma el último lugar"
+  },
+  "08Tm-elige-tu-plan.dc.html": {
+   "x": 0,
+   "y": 15278,
+   "w": 834,
+   "h": 1194,
+   "title": "08Tm · Muy pronto · Elige tu plan sin planes"
+  },
+  "08Tm3-elige-tu-plan-agrega-tu-celular.dc.html": {
+   "x": 914,
+   "y": 15278,
+   "w": 834,
+   "h": 1194,
+   "title": "08Tm3 · Muy pronto · Elige tu plan · hoja «Agrega tu celular» tras «Avísame»"
+  },
+  "08Tm4-elige-tu-plan-permiso-notificaciones.dc.html": {
+   "x": 1828,
+   "y": 15278,
+   "w": 834,
+   "h": 1194,
+   "title": "08Tm4 · Muy pronto · Elige tu plan · permiso de notificaciones tras «Avísame»"
+  },
+  "08Tm2-elige-tu-plan-te-avisaremos.dc.html": {
+   "x": 2742,
+   "y": 15278,
+   "w": 834,
+   "h": 1194,
+   "title": "08Tm2 · Muy pronto · Elige tu plan · después de «Avísame»"
+  },
+  "02Tm-inicio.dc.html": {
+   "x": 3656,
+   "y": 15278,
+   "w": 834,
+   "h": 1194,
+   "title": "02Tm · Muy pronto · Inicio sin planes"
+  },
+  "02Tm2-inicio-te-avisaremos.dc.html": {
+   "x": 4570,
+   "y": 15278,
+   "w": 834,
+   "h": 1194,
+   "title": "02Tm2 · Muy pronto · Inicio · después de «Avísame»"
+  },
+  "12Tv-mi-plan.dc.html": {
+   "x": 5484,
+   "y": 15278,
+   "w": 834,
+   "h": 1194,
+   "title": "12Tv · Muy pronto · Mi plan sin planes"
+  },
+  "03Ts-reservar.dc.html": {
+   "x": 6398,
+   "y": 15278,
+   "w": 834,
+   "h": 1194,
+   "title": "03Ts · Muy pronto · Reservar sin horario"
+  },
+  "19Tp-notificaciones-empezo-la-preventa.dc.html": {
+   "x": 7312,
+   "y": 15278,
+   "w": 834,
+   "h": 1194,
+   "title": "19Tp · Muy pronto · Notificaciones · «¡Empezó la preventa!»"
+  },
+  "08Tm-elige-tu-plan-horizontal.dc.html": {
+   "x": 0,
+   "y": 16592,
+   "w": 1194,
+   "h": 834,
+   "title": "08Tm · Muy pronto · Elige tu plan sin planes · iPad horizontal"
+  },
+  "08Tm3-elige-tu-plan-agrega-tu-celular-horizontal.dc.html": {
+   "x": 1274,
+   "y": 16592,
+   "w": 1194,
+   "h": 834,
+   "title": "08Tm3 · Muy pronto · Elige tu plan · hoja «Agrega tu celular» tras «Avísame» · iPad horizontal"
+  },
+  "08Tm4-elige-tu-plan-permiso-notificaciones-horizontal.dc.html": {
+   "x": 2548,
+   "y": 16592,
+   "w": 1194,
+   "h": 834,
+   "title": "08Tm4 · Muy pronto · Elige tu plan · permiso de notificaciones tras «Avísame» · iPad horizontal"
+  },
+  "08Tm2-elige-tu-plan-te-avisaremos-horizontal.dc.html": {
+   "x": 3822,
+   "y": 16592,
+   "w": 1194,
+   "h": 834,
+   "title": "08Tm2 · Muy pronto · Elige tu plan · después de «Avísame» · iPad horizontal"
+  },
+  "02Tm-inicio-horizontal.dc.html": {
+   "x": 5096,
+   "y": 16592,
+   "w": 1194,
+   "h": 834,
+   "title": "02Tm · Muy pronto · Inicio sin planes · iPad horizontal"
+  },
+  "02Tm2-inicio-te-avisaremos-horizontal.dc.html": {
+   "x": 6370,
+   "y": 16592,
+   "w": 1194,
+   "h": 834,
+   "title": "02Tm2 · Muy pronto · Inicio · después de «Avísame» · iPad horizontal"
+  },
+  "12Tv-mi-plan-horizontal.dc.html": {
+   "x": 7644,
+   "y": 16592,
+   "w": 1194,
+   "h": 834,
+   "title": "12Tv · Muy pronto · Mi plan sin planes · iPad horizontal"
+  },
+  "03Ts-reservar-horizontal.dc.html": {
+   "x": 8918,
+   "y": 16592,
+   "w": 1194,
+   "h": 834,
+   "title": "03Ts · Muy pronto · Reservar sin horario · iPad horizontal"
+  },
+  "19Tp-notificaciones-empezo-la-preventa-horizontal.dc.html": {
+   "x": 10192,
+   "y": 16592,
+   "w": 1194,
+   "h": 834,
+   "title": "19Tp · Muy pronto · Notificaciones · «¡Empezó la preventa!» · iPad horizontal"
+  },
+  "08Tm-elige-tu-plan-android.dc.html": {
+   "x": 0,
+   "y": 17546,
+   "w": 800,
+   "h": 1280,
+   "title": "08Tm · Muy pronto · Elige tu plan sin planes · tablet Android"
+  },
+  "08Tm3-elige-tu-plan-agrega-tu-celular-android.dc.html": {
+   "x": 880,
+   "y": 17546,
+   "w": 800,
+   "h": 1280,
+   "title": "08Tm3 · Muy pronto · Elige tu plan · hoja «Agrega tu celular» tras «Avísame» · tablet Android"
+  },
+  "08Tm4-elige-tu-plan-permiso-notificaciones-android.dc.html": {
+   "x": 1760,
+   "y": 17546,
+   "w": 800,
+   "h": 1280,
+   "title": "08Tm4 · Muy pronto · Elige tu plan · permiso de notificaciones tras «Avísame» · tablet Android"
+  },
+  "08Tm2-elige-tu-plan-te-avisaremos-android.dc.html": {
+   "x": 2640,
+   "y": 17546,
+   "w": 800,
+   "h": 1280,
+   "title": "08Tm2 · Muy pronto · Elige tu plan · después de «Avísame» · tablet Android"
+  },
+  "02Tm-inicio-android.dc.html": {
+   "x": 3520,
+   "y": 17546,
+   "w": 800,
+   "h": 1280,
+   "title": "02Tm · Muy pronto · Inicio sin planes · tablet Android"
+  },
+  "02Tm2-inicio-te-avisaremos-android.dc.html": {
+   "x": 4400,
+   "y": 17546,
+   "w": 800,
+   "h": 1280,
+   "title": "02Tm2 · Muy pronto · Inicio · después de «Avísame» · tablet Android"
+  },
+  "12Tv-mi-plan-android.dc.html": {
+   "x": 5280,
+   "y": 17546,
+   "w": 800,
+   "h": 1280,
+   "title": "12Tv · Muy pronto · Mi plan sin planes · tablet Android"
+  },
+  "03Ts-reservar-android.dc.html": {
+   "x": 6160,
+   "y": 17546,
+   "w": 800,
+   "h": 1280,
+   "title": "03Ts · Muy pronto · Reservar sin horario · tablet Android"
+  },
+  "19Tp-notificaciones-empezo-la-preventa-android.dc.html": {
+   "x": 7040,
+   "y": 17546,
+   "w": 800,
+   "h": 1280,
+   "title": "19Tp · Muy pronto · Notificaciones · «¡Empezó la preventa!» · tablet Android"
   }
  },
  "order": [
@@ -792,7 +981,34 @@
   "04Tk7-detalle-ya-tienes-reserva-en-esta-clase.dc.html",
   "04Tq-detalle-otra-reserva-a-esa-hora.dc.html",
   "04Tk-detalle-error-al-reservar.dc.html",
-  "04Tk8-detalle-ya-no-quedan-clases.dc.html"
+  "04Tk8-detalle-ya-no-quedan-clases.dc.html",
+  "08Tm-elige-tu-plan.dc.html",
+  "08Tm3-elige-tu-plan-agrega-tu-celular.dc.html",
+  "08Tm4-elige-tu-plan-permiso-notificaciones.dc.html",
+  "08Tm2-elige-tu-plan-te-avisaremos.dc.html",
+  "02Tm-inicio.dc.html",
+  "02Tm2-inicio-te-avisaremos.dc.html",
+  "12Tv-mi-plan.dc.html",
+  "03Ts-reservar.dc.html",
+  "19Tp-notificaciones-empezo-la-preventa.dc.html",
+  "08Tm-elige-tu-plan-horizontal.dc.html",
+  "08Tm3-elige-tu-plan-agrega-tu-celular-horizontal.dc.html",
+  "08Tm4-elige-tu-plan-permiso-notificaciones-horizontal.dc.html",
+  "08Tm2-elige-tu-plan-te-avisaremos-horizontal.dc.html",
+  "02Tm-inicio-horizontal.dc.html",
+  "02Tm2-inicio-te-avisaremos-horizontal.dc.html",
+  "12Tv-mi-plan-horizontal.dc.html",
+  "03Ts-reservar-horizontal.dc.html",
+  "19Tp-notificaciones-empezo-la-preventa-horizontal.dc.html",
+  "08Tm-elige-tu-plan-android.dc.html",
+  "08Tm3-elige-tu-plan-agrega-tu-celular-android.dc.html",
+  "08Tm4-elige-tu-plan-permiso-notificaciones-android.dc.html",
+  "08Tm2-elige-tu-plan-te-avisaremos-android.dc.html",
+  "02Tm-inicio-android.dc.html",
+  "02Tm2-inicio-te-avisaremos-android.dc.html",
+  "12Tv-mi-plan-android.dc.html",
+  "03Ts-reservar-android.dc.html",
+  "19Tp-notificaciones-empezo-la-preventa-android.dc.html"
  ],
  "notes": {
   "n-rediseno-nuevos": {
@@ -808,6 +1024,13 @@
    "text": "Mejoras de uso · tableros nuevos (seguimiento 334)",
    "kind": "title1",
    "maxW": 9000
+  },
+  "n-muy-pronto-338b": {
+   "x": 0,
+   "y": 14938,
+   "text": "Muy pronto · sin planes visibles (338b)",
+   "kind": "title1",
+   "maxW": 6000
   }
  },
  "designSystems": []

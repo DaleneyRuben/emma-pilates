@@ -8143,6 +8143,20 @@
    "w": 1440,
    "h": 1063,
    "title": "Ajustes · Reglas del estudio · sin límite semanal y cancelación tardía · laptop"
+  },
+  "RW-clientas-avisame.dc.html": {
+   "x": 0,
+   "y": 314604,
+   "w": 1440,
+   "h": 1195,
+   "title": "Clientas · filtro «Avísame»: quienes pidieron aviso de la preventa · laptop"
+  },
+  "RW-clientas-avisame-cel.dc.html": {
+   "x": 1520,
+   "y": 314604,
+   "w": 390,
+   "h": 1528,
+   "title": "Clientas · filtro «Avísame»: quienes pidieron aviso de la preventa · celular"
   }
  },
  "order": [
@@ -9307,7 +9321,9 @@
   "RW-ajustes-plan-etiqueta-repetida.dc.html",
   "RW-ajustes-sucursal-editar-contacto.dc.html",
   "RW-ajustes-sucursal-dos-numeros.dc.html",
-  "RW-ajustes-reglas-sin-tope.dc.html"
+  "RW-ajustes-reglas-sin-tope.dc.html",
+  "RW-clientas-avisame.dc.html",
+  "RW-clientas-avisame-cel.dc.html"
  ],
  "notes": {
   "s_acceso": {
@@ -9582,6 +9598,13 @@
    "text": "Mejoras de uso · Planes, Sucursales y Reglas",
    "kind": "title1",
    "maxW": 9000
+  },
+  "n-muy-pronto-338b": {
+   "x": 0,
+   "y": 314264,
+   "text": "Muy pronto · sin planes visibles (338b)",
+   "kind": "title1",
+   "maxW": 6000
   }
  },
  "designSystems": []

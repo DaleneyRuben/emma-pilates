@@ -3516,6 +3516,69 @@
    "w": 390,
    "h": 844,
    "title": "C27b · Bienvenida · invitada con su pase"
+  },
+  "C08m-elige-tu-plan.dc.html": {
+   "x": 0,
+   "y": 30818,
+   "w": 390,
+   "h": 844,
+   "title": "C08m · Muy pronto · Elige tu plan sin planes"
+  },
+  "C08m3-elige-tu-plan-agrega-tu-celular.dc.html": {
+   "x": 470,
+   "y": 30818,
+   "w": 390,
+   "h": 844,
+   "title": "C08m3 · Muy pronto · Elige tu plan · hoja «Agrega tu celular» tras «Avísame»"
+  },
+  "C08m4-elige-tu-plan-permiso-notificaciones.dc.html": {
+   "x": 940,
+   "y": 30818,
+   "w": 390,
+   "h": 844,
+   "title": "C08m4 · Muy pronto · Elige tu plan · permiso de notificaciones tras «Avísame»"
+  },
+  "C08m2-elige-tu-plan-te-avisaremos.dc.html": {
+   "x": 1410,
+   "y": 30818,
+   "w": 390,
+   "h": 844,
+   "title": "C08m2 · Muy pronto · Elige tu plan · después de «Avísame»"
+  },
+  "C02m-inicio.dc.html": {
+   "x": 1880,
+   "y": 30818,
+   "w": 390,
+   "h": 844,
+   "title": "C02m · Muy pronto · Inicio sin planes"
+  },
+  "C02m2-inicio-te-avisaremos.dc.html": {
+   "x": 2350,
+   "y": 30818,
+   "w": 390,
+   "h": 844,
+   "title": "C02m2 · Muy pronto · Inicio · después de «Avísame»"
+  },
+  "C12v-mi-plan.dc.html": {
+   "x": 2820,
+   "y": 30818,
+   "w": 390,
+   "h": 844,
+   "title": "C12v · Muy pronto · Mi plan sin planes"
+  },
+  "C03s-reservar.dc.html": {
+   "x": 3290,
+   "y": 30818,
+   "w": 390,
+   "h": 844,
+   "title": "C03s · Muy pronto · Reservar sin horario"
+  },
+  "C19p-notificaciones-empezo-la-preventa.dc.html": {
+   "x": 3760,
+   "y": 30818,
+   "w": 390,
+   "h": 844,
+   "title": "C19p · Muy pronto · Notificaciones · «¡Empezó la preventa!»"
   }
  },
  "order": [
@@ -4017,7 +4080,16 @@
   "C04z4-detalle-cancelacion-tardia-invitada.dc.html",
   "C04z3-detalle-primera-reserva.dc.html",
   "C12u-mi-plan-recomendacion.dc.html",
-  "C03r-reservar-sin-limite.dc.html"
+  "C03r-reservar-sin-limite.dc.html",
+  "C08m-elige-tu-plan.dc.html",
+  "C08m3-elige-tu-plan-agrega-tu-celular.dc.html",
+  "C08m4-elige-tu-plan-permiso-notificaciones.dc.html",
+  "C08m2-elige-tu-plan-te-avisaremos.dc.html",
+  "C02m-inicio.dc.html",
+  "C02m2-inicio-te-avisaremos.dc.html",
+  "C12v-mi-plan.dc.html",
+  "C03s-reservar.dc.html",
+  "C19p-notificaciones-empezo-la-preventa.dc.html"
  ],
  "notes": {
   "n-inicio": {
@@ -4124,6 +4196,13 @@
    "text": "Rediseño · tableros nuevos",
    "kind": "title1",
    "maxW": 3000
+  },
+  "n-muy-pronto-338b": {
+   "x": 0,
+   "y": 30478,
+   "text": "Muy pronto · sin planes visibles (338b)",
+   "kind": "title1",
+   "maxW": 6000
   }
  },
  "designSystems": []
