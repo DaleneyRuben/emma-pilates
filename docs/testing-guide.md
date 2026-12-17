@@ -15267,9 +15267,8 @@ E. **«¿Entrar con Face ID?» (C01q, C02k, E-A11a, E-A11b).** After the first
    does not come back on its own; Perfil still has the switch. Sign out and in
    again: no offer. Without biometrics: no offer.
 F. **Tablet.** On the staff tablet the offer is the centred dialog (E-A11aT).
-   On the client tablet it is the app's centred tablet sheet: 02Tf draws a
-   full-width bottom sheet, which the design principles' tablet rule does not
-   use; this is waiting for Diseño to confirm.
+   On the client tablet it is the app's centred 540 pt tablet sheet (design
+   principles §2, as decided on 2026-12-17; board 02Tf is to be aligned).
 G. **Notifications after it (staff).** On the staff app's first landing with
    the Face ID offer, after it is answered the notifications offer does **not**
    open; close the app completely (swipe it away, not just to the background)
