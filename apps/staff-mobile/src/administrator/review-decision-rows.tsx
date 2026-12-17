@@ -48,7 +48,8 @@ export function decisionRows(payment: PaymentReviewDto) {
         face={name === "" ? undefined : <PersonAvatar name={name} photoUri={null} size={40} />}
         icon="pause"
         key="observed"
-        label={name === "" ? "Observado" : `Observado por ${name}`}
+        // AFT-013 (decision 5.3): «Observado» reads as the action she took.
+        label={name === "" ? "El dinero no llegó" : `El dinero no llegó · ${name}`}
         testID="review-observed-by"
       />,
     );

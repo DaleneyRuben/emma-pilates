@@ -49,7 +49,7 @@ export function PersonRow({
   detailSecond?: string;
   /** Follow-up 329: a glyph before the second line, as «Revisados»' ✓ or ✕. */
   detailSecondIcon?: GlyphName;
-  /** Follow-up 329: the second line in `compacto-600`, as «Aprobado por Paola · 10:15». */
+  /** Follow-up 329: the second line in `compacto-600`, as «Confirmado por Paola · 10:15». */
   detailSecondStrong?: boolean;
   /** The quiet line in `compacto-600` (audit SD-02), for a standing that needs her (E-D31's «QR con problema»). */
   detailStrong?: boolean;
