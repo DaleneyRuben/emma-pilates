@@ -15319,8 +15319,9 @@ E. **Plan: recommendation.** Ajustes › Planes › a Plan. «Tope semanal» is 
    «Clases recomendadas por semana (opcional)» offers «Sin recomendación» and 1
    to 7, on 30-, 60- and 90-day Plans alike, with «Solo es una sugerencia para
    la clienta; no limita sus reservas.». Pick 2 on a 30-day Plan and save: the
-   list's «Recomendado» column says «2 por semana» (others «—»), and the client
-   app shows «Recomendado: 2 clases por semana».
+   list's «Recomendado» column says «2 por semana» (others «—»); in the client
+   app the plan card says «Recomendado: 2 por semana» and the plan's detail
+   «… 2 clases por semana». A hidden Plan's tag never triggers the hint in G.
 F. **Plan: tag.** «Etiqueta (opcional)» counts «12/20» as you type «Mejor
    precio», stops at 20 characters, and shows the tag as a pill after «Hasta 20
    caracteres. En la app el plan se destaca con borde y esta etiqueta:». Save:

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { useFieldArray, useFormContext } from "react-hook-form";
 import {
   FormControl,
@@ -16,10 +17,20 @@ import { whatsappNumbersLimit, type ContactValues } from "./branch-contact";
 // «Escríbenos por WhatsApp», labelled so the Client knows whom she writes.
 export function BranchContactFields() {
   const form = useFormContext<ContactValues>();
+  const addButton = useRef<HTMLButtonElement>(null);
   const numbers = useFieldArray({
     control: form.control,
     name: "whatsappNumbers",
   });
+  // Focus stays in the list after «Quitar»: on the row that moves up, or
+  // on «+ Agregar número» when the last row goes (independent review).
+  const focusAfterRemove = useRef<number | "add" | null>(null);
+  useEffect(() => {
+    const target = focusAfterRemove.current;
+    focusAfterRemove.current = null;
+    if (target === "add") addButton.current?.focus();
+    else if (target !== null) form.setFocus(`whatsappNumbers.${target}.phone`);
+  }, [numbers.fields, form]);
 
   return (
     <>
@@ -90,7 +101,11 @@ export function BranchContactFields() {
               variant="link"
               className="min-h-[44px]"
               aria-label={`Quitar el número ${index + 1}`}
-              onClick={() => numbers.remove(index)}
+              onClick={() => {
+                focusAfterRemove.current =
+                  numbers.fields.length > index + 1 ? index : "add";
+                numbers.remove(index);
+              }}
             >
               Quitar
             </Button>
@@ -98,6 +113,7 @@ export function BranchContactFields() {
         ))}
         {numbers.fields.length < whatsappNumbersLimit ? (
           <Button
+            ref={addButton}
             variant="link"
             className="self-start"
             onClick={() => numbers.append({ phone: "", label: "" })}

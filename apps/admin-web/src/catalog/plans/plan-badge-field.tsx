@@ -15,7 +15,8 @@ import { planListQueryOptions } from "./plan-queries";
 
 type BadgeValues = { badge: string; durationDays: string };
 
-// Every Plan at once (100 is the list's largest page; the catalogue is far
+// Every Plan at once, of which only the visible ones count: Clients never
+// see a hidden Plan's tag (100 is the list's largest page; the catalogue is far
 // smaller), to find a tag already set in the same duration.
 const everyPlan = planListQueryOptions({
   visibility: "all",
@@ -38,6 +39,7 @@ export function PlanBadgeField({ planId }: { planId: string | undefined }) {
   const other = plans.find(
     (plan) =>
       plan.id !== planId &&
+      plan.hiddenAt === null &&
       plan.badge !== null &&
       plan.durationDays === Number(durationDays),
   );
@@ -54,7 +56,7 @@ export function PlanBadgeField({ planId }: { planId: string | undefined }) {
               aria-hidden="true"
               className="tabular tipo-secundario text-texto"
             >
-              {`${badge.length}/${planBadgeMaxLength}`}
+              {`${tag.length}/${planBadgeMaxLength}`}
             </span>
           </div>
           <FormControl>
@@ -69,11 +71,14 @@ export function PlanBadgeField({ planId }: { planId: string | undefined }) {
               </span>
             )}
           </FormDescription>
-          {tag === "" || other === undefined ? null : (
-            <p className="rounded-control border border-borde bg-superficie px-3 py-2 tipo-compacto text-texto">
-              {`«${other.name}» también tiene etiqueta en ${durationName(other.durationDays)}. Te recomendamos una sola etiqueta por duración para que destaque. Puedes guardar igual.`}
-            </p>
-          )}
+          {/* Always mounted, so a screen reader hears the hint appear. */}
+          <div role="status">
+            {tag === "" || other === undefined ? null : (
+              <p className="rounded-control border border-borde bg-superficie px-3 py-2 tipo-compacto text-texto">
+                {`«${other.name}» también tiene etiqueta en ${durationName(other.durationDays)}. Te recomendamos una sola etiqueta por duración para que destaque. Puedes guardar igual.`}
+              </p>
+            )}
+          </div>
           <FormMessage />
         </FormItem>
       )}
