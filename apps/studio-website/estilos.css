@@ -1,0 +1,379 @@
+/* The «Muy pronto» page, option A («Portada marfil») of the owner-approved
+   canvas: the desktop board is 1440 wide, the phone board 390. ADR-0115. */
+
+:root {
+  --marfil: #faf7f2;
+  --arena: #d8c9bb;
+  --rosa-empolvado: #dabdb8;
+  --palo-de-rosa: #b68382;
+  /* Palo de rosa is 2.997:1 on Marfil, a hair under WCAG AA's 3:1 for large
+     text, so «Muy pronto» uses this shade (3.09:1); the eye cannot tell them
+     apart. Borders and decorations keep the brand value. */
+  --palo-de-rosa-texto: #b38180;
+  --plomo: #4a4a4a;
+  --serif: "Crimson Pro", Georgia, serif;
+  --sans: "Fira Sans", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --guion: "Alex Brush", cursive;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--marfil);
+  color: var(--plomo);
+  font: 300 16px/1.5 var(--sans);
+}
+
+a {
+  color: var(--plomo);
+}
+
+a:focus-visible {
+  outline: 2px solid var(--plomo);
+  outline-offset: 3px;
+}
+
+.pagina {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+}
+
+/* The two circles breathe slowly behind everything. */
+.circulo {
+  position: absolute;
+  border-radius: 50%;
+  animation: respira 7s ease-in-out infinite alternate;
+}
+
+.circulo-rosa {
+  top: -190px;
+  left: -170px;
+  width: 520px;
+  height: 520px;
+  background: var(--rosa-empolvado);
+  opacity: 0.4;
+}
+
+.circulo-arena {
+  right: -180px;
+  bottom: -220px;
+  width: 560px;
+  height: 560px;
+  background: var(--arena);
+  opacity: 0.55;
+}
+
+.cabecera {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  margin: 0 4%;
+  padding: 28px 0 14px;
+  border-bottom: 1px solid var(--plomo);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.portada {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 26px;
+  align-items: center;
+  justify-content: center;
+  padding: 56px 6% 48px;
+  text-align: center;
+  animation: aparece 1.4s ease-out both;
+}
+
+.logo {
+  margin: 0;
+  line-height: 0;
+}
+
+.logo img {
+  width: min(620px, 88vw);
+  height: auto;
+}
+
+.pronto {
+  margin: 8px 0 0;
+  padding-left: 0.42em;
+  color: var(--palo-de-rosa-texto);
+  font: 600 26px/1.3 var(--serif);
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+}
+
+.idea {
+  margin: 0;
+  font: 400 44px/1.1 var(--guion);
+}
+
+.texto {
+  max-width: 520px;
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.65;
+}
+
+.grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.etiqueta {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  justify-content: center;
+}
+
+.tienda {
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  width: 190px;
+  min-height: 56px;
+  border-radius: 14px;
+  background: var(--plomo);
+  color: var(--marfil);
+  text-align: left;
+  text-decoration: none;
+}
+
+/* The board turns the button Palo de rosa on hover, but Marfil text on it is
+   3:1, under AA for this size, so the hover is a Rosa empolvado ring. */
+.tienda:hover {
+  box-shadow: 0 0 0 3px var(--rosa-empolvado);
+}
+
+.tienda-texto {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.tienda-antes {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+
+.tienda-nombre {
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.red {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  min-width: 190px;
+  min-height: 50px;
+  padding: 0 28px;
+  border: 1.5px solid var(--palo-de-rosa);
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+}
+
+/* Rosa empolvado under Plomo (5:1) instead of the board's Palo de rosa under
+   Marfil (3:1). */
+.red:hover {
+  background: var(--rosa-empolvado);
+}
+
+.pie {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 4%;
+  padding: 8px 0 16px;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+/* A 44 px target; the hover keeps Plomo text and colours the underline. */
+.pie a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-underline-offset: 3px;
+}
+
+.pie a:hover {
+  text-decoration-color: var(--palo-de-rosa);
+  text-decoration-thickness: 2px;
+}
+
+.perdida {
+  max-width: 520px;
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.65;
+}
+
+.perdida a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+@keyframes respira {
+  from {
+    transform: scale(0.96);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes aparece {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .circulo,
+  .portada {
+    animation: none;
+  }
+}
+
+/* The phone board (390 wide). */
+@media (max-width: 600px) {
+  .solo-ancho {
+    display: none;
+  }
+
+  .circulo-rosa {
+    top: -140px;
+    left: -130px;
+    width: 300px;
+    height: 300px;
+  }
+
+  .circulo-arena {
+    right: -150px;
+    bottom: -150px;
+    width: 320px;
+    height: 320px;
+  }
+
+  .cabecera {
+    margin: 0 20px;
+    padding: 24px 0 12px;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+  }
+
+  .portada {
+    gap: 20px;
+    padding: 40px 26px;
+  }
+
+  .logo img {
+    width: min(330px, 100%);
+  }
+
+  .pronto {
+    margin-top: 4px;
+    padding-left: 0.36em;
+    font-size: 24px;
+    letter-spacing: 0.36em;
+  }
+
+  .idea {
+    font-size: 34px;
+    line-height: 1.15;
+  }
+
+  .texto {
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .grupo {
+    gap: 12px;
+    margin-top: 0;
+  }
+
+  .etiqueta {
+    font-size: 12px;
+    letter-spacing: 0.22em;
+  }
+
+  .botones {
+    gap: 12px;
+  }
+
+  .tienda {
+    gap: 10px;
+    width: 156px;
+  }
+
+  .tienda-antes {
+    letter-spacing: 0;
+  }
+
+  .tienda-nombre {
+    font-size: 17px;
+  }
+
+  .red {
+    gap: 8px;
+    width: 156px;
+    min-width: 0;
+    padding: 0;
+    letter-spacing: 0.04em;
+  }
+
+  .pie {
+    flex-direction: column;
+    gap: 0;
+    margin: 0 20px;
+    padding: 12px 0 18px;
+  }
+}

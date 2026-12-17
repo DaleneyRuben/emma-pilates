@@ -2086,6 +2086,18 @@ Review Accounts, the same for Apple and Google, never a real person's and never 
 
 Open questions: none from the owner; AFT-039 must land before REL-019 so the post-reset Accounts start isolated. Estimate 2–3 d with device checks.
 
+### K. Studio website (owner, 2026-12-17)
+
+The owner sent the official Brand Book on 2026-12-17 and approved option A («Portada marfil») of the «Muy pronto» canvas (Claude Design, slug `474a8fee-0475-4063-859f-2d73c49caa23`), to publish free on Cloudflare Pages on the apex and `www` ([ADR-0115](../adr/0115-host-the-studio-website-on-its-own-cloudflare-pages-project.md)).
+
+| ID      | Priority | Surface        | Work item                                                                                                                                                                                                 | Status      |
+| ------- | -------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| AFT-044 | P2       | Studio website | Build the «Muy pronto» page as a static site in `apps/studio-website/` from the approved boards (desktop 1440, phone 390): self-hosted brand fonts, the official logo, app and social links, `_headers`, 404 | done        |
+| AFT-045 | P2       | Studio website | After AFT-044 merges: create the Pages project `emma-pilates-website`, attach the apex and `www`, add the `www` → apex Redirect Rule, and run Test 242 «On production» (infrastructure.md)                  | blocked     |
+| AFT-046 | P3       | CI             | A CI check for `apps/studio-website` like `check-public-site.mjs` (`_headers`, complete Spanish pages, local links resolve); the public-site script hard-codes that site's header, so it cannot be reused as is | ready       |
+
+**AFT-044 (2026-12-17).** Branch `feature/studio-website`: ADR `ed889800e`, page `f7c45284e`, hosting docs `b9d7feabf`, Test 242 `62c38d6d6`. Reused `apps/public-site`'s conventions (no build, `_headers` with a strict CSP, a Spanish 404, no trackers); nothing to share in code, since the two sites have different looks and the public site's stylesheet is its own. Decisions (ADR-0115): a separate Pages project; self-hosted Fontsource Latin subsets with the OFL; «MUY PRONTO» in `#B38180` because Palo de rosa on Marfil is 2.997:1, under AA's 3:1; hovers changed where the boards' Palo de rosa fills fail AA; the favicon is the head of the logo's figure. Verified 2026-12-17 in the built-in browser at 1440 × 1000, 1024 × 768, 1024 × 1366, 768 × 1024, 390 × 844, and 320 × 640 against both boards: same order and copy, no horizontal scroll, the logo at 620 and 330 px, the five fonts loaded, every link at least 44 px, focus outline visible, the 404 page; with the `_headers` CSP applied by a local server, no console errors and every font and image loaded. Every link answered `200` with curl.
+
 ## Deferred
 
 Nothing is deferred today. FUT-001, the only row this table ever held, moved to the mobile-first queue on 2026-10-22 when the user chose to build it.

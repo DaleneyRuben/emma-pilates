@@ -31,6 +31,7 @@ numbered tests.
 | Automated checks             | Run mobile identity, backend, API-contract, type, lint, and build checks                                                        | Database integration tests require Docker Desktop or an explicitly disposable PostgreSQL test database                                                        |
 | Admin web                    | Log in as the fixture Administrator, see the neutral rejection and the throttling countdown, request recovery, use the user menu, change the password, and log out (Test 24); then open the admin shell: the nine-destination rail and its tabs, the old addresses that still work, the global search, the Branch cell, and the narrow-browser menu (Test 23); build the week in Horario (one-off Sessions, weekly schedules from a date, Trainer swaps, last-resort cancellation, who booked a class and its waitlist, booking a Client into it) and manage Sucursales, Tipos de clase, and Planes (Test 25); look up Clients with the plan and Fundadora chips, «Le quedan», «Vence» and «Invitada por», open the Client file's Resumen, Reservas, Pagos, and Evaluaciones tabs, and create, change (name, phone, Role, Branches), and deactivate Staff Members, and correct, resend, reopen, or cancel a pending invitation (Test 26); review, confirm, and reject transfer Payments with the enlarged receipt, then mark invoices issued, filter the unbilled sales, and export the accountant's CSV (Test 27); run Supplies, Withdrawals, payroll, Expenses, and Expense Categories (Test 28); register Equipment, record and resolve its faults, and see Horario flag the Sessions with more places than working machines (Test 82); read the Evaluation and Referral lists (Test 29); read the income and expense report for every Branch or one, and the accrued, cash, and deferred figures (Tests 30 and 99); read the month's indicators (Test 100), its narrated report (Test 103), and its recommendations (Test 102); run the Playwright critical journeys against the built app and a disposable database (Test 31); create, publish, reorder, unpublish, and delete Promotions with their images (Test 33); reach the production API through the production admin web and see its origin and cookie checks (Test 38); make a page crash and recover inside the shell (Test 64); see the logo while the admin web loads and while a slow page arrives (Test 66); see that the Client detail offers no «Acceso de prueba» or courtesy class (Test 78); void a confirmed sale with a reason from Pagos (Test 89); grant campaign extra classes from Clientes (Test 90); type dates as `dd/mm/aaaa` and times as `09:00` on the Session, payroll, expense, promotion, and report forms (Test 111); tell an expired Plan from a Client who never bought one on Clientes (Test 113); read Horario and the report at 1024 px (Test 114) | Activation and recovery links are read from `.data/email-capture` (Test 34), not from a mailbox; the Playwright journeys run in Chromium only |
 | Public pages                 | Open the privacy, support, and account-deletion pages locally or at `app.emmapilatesstudio.com` and check their headers (Test 58) | Static text with no form: a deletion request is an email to `soporte@`, closed by an operator from AW22 |
+| Studio website               | Open the «Muy pronto» page locally at 390, 768, 1024, and 1440 px, follow its five links, and once it is live check the apex, the `www` redirect, and its headers (Test 242) | One page, no form; the Cloudflare project and domains are set up by hand (ADR-0115) |
 | Promotion Contacts           | Open Clientas › Cuenta cerrada (AW35 until FIX-065), search, export the CSV, and erase a contact on a copy of the fixtures (Tests 59, 159) | Personal data of former Clients; erasing is permanent, so never on `pilates_dev_sim` itself |
 | One Evaluación nutricional   | Perfil has one evaluation row; the screen puts the next Evaluation on top with its state (gratis, pago en revisión, pagada, turno liberado) and actions, the turnos below, «Anteriores» at the foot, and reschedules on the same screen (Test 151, FIX-057) | Walkthrough finding 70, the owner's option A (design follow-up 264) |
 | Cash Close                   | Close the day's cash from the Staff app (S25) as the Assistant or the Administrator, and review the history with differences and unclosed days on AW151 (Test 76) | One close a day per Branch and never undone, so use a copy of the fixtures; a sale voided after the close lowers the day's «Ajuste» (Test 89) |
@@ -3961,6 +3962,10 @@ Specs: `evaluation-courtesy-plans.integration-spec.ts`,
 
 The following are not ready for manual product testing:
 
+- the studio website on `emmapilatesstudio.com` (Test 242, «On
+  production») until the `emma-pilates-website` Pages project, its two
+  custom domains, and the `www` Redirect Rule are created after the merge
+  (AFT-045); until then only the local check runs;
 - from the walkthrough fixes without new design (Test 198): the app copy for
   a host whose code is not active yet («Activa tu código comprando un plan»,
   «El código de Lucía todavía no está activo») waits for its design; the
@@ -14918,3 +14923,57 @@ K. **Admin web (follow-ups 337i, 337j).** Each blocked state is the white «avis
    «Confirmar la reserva»); Clientas › Cerrar cuenta with a QR payment in review
    («No se puede cerrar todavía: tiene un pago por QR en revisión.», then two
    outlined buttons, «Ir a Pagos» first and «Volver», no «Cerrar cuenta»). Check at 1440 px and at phone width.
+
+## Test 242: the studio website «Muy pronto» (AFT-044, ADR-0115)
+
+The studio's public website is one static Spanish page in
+`apps/studio-website/`, option A («Portada marfil») of the owner-approved
+canvas: the desktop board (1440 × 1000) and the phone board (390 × 844) of the
+same page. Cloudflare Pages project `emma-pilates-website` publishes it on the
+apex on every merge to `main` that touches the folder.
+
+### Locally
+
+1. `python3 -m http.server 4391 --bind 127.0.0.1 --directory apps/studio-website`,
+   then open `http://localhost:4391/`.
+2. At 1440 px: three items spread across the top, «EMMA PILATES STUDIO»,
+   «MUY PRONTO», and «LA PAZ, BOLIVIA», over a thin Plomo rule, the logo, «MUY PRONTO» in rosa, «La calma de
+   moverte con intención.» in Alex Brush, the paragraph, «DESCARGA LA APP»
+   with the two dark buttons, «SÍGUENOS» with the two outlined Instagram and
+   Facebook buttons, and the footer «© 2026 Emma Pilates Studio» on the left
+   and «Soporte y privacidad de las apps» on the right. A Rosa empolvado
+   circle top left and an Arena circle bottom right breathe slowly; the page
+   fades in once.
+3. At 390 px: the header reads only «EMMA PILATES STUDIO» and «LA PAZ», the
+   buttons sit two by two, and the footer is centred on two lines, with no
+   horizontal scroll. At 768 × 1024, 1024 × 768, and 1024 × 1366 the desktop
+   layout fits (1024 × 768 scrolls a little). At 320 px the buttons stack.
+4. Links: «App Store» opens the Client app's App Store page
+   (`id6838534444`), «Google Play» its Play page
+   (`com.emmapilates.client`), Instagram `@emmapilates.bo`, Facebook the
+   studio's page, and the footer link `https://app.emmapilatesstudio.com/`.
+5. Tab through the page: each link shows a Plomo outline. Hover: the app
+   buttons get a pale rosa ring, the social buttons fill pale rosa, the
+   footer link's underline turns rosa.
+6. With «Reduce motion» on (macOS Accessibility → Display), reload: the
+   circles stand still and the page does not fade in.
+7. `http://localhost:4391/nada` answers `404`; open `/404.html` to see
+   «No encontramos esta página.» with «Volver al inicio». The local server
+   does not apply `_headers`; check those on production.
+
+### On production
+
+Once AFT-045 has created the project and domains:
+
+1. `curl -sI https://emmapilatesstudio.com/`. Expected: `200` with
+   `content-security-policy: default-src 'none'; style-src 'self';
+   font-src 'self'; img-src 'self'; …`, `referrer-policy: no-referrer`, and
+   `x-content-type-options: nosniff`. An unknown path answers `404`.
+2. `curl -sI "https://www.emmapilatesstudio.com/hola?x=1"`. Expected: `301`
+   to `https://emmapilatesstudio.com/hola?x=1`.
+3. Open the page in a browser. Expected: no console errors, and the network
+   panel shows requests to `emmapilatesstudio.com` only (no Google Fonts).
+4. Paste `https://emmapilatesstudio.com/` into WhatsApp: the preview shows
+   the logo on Marfil with the title «Emma Pilates Studio · Muy pronto».
+5. `https://app.emmapilatesstudio.com/privacidad/` still answers `200`, and
+   an email to `soporte@emmapilatesstudio.com` still arrives.
