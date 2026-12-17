@@ -114,6 +114,26 @@ describe('pay statement view', () => {
       expect(view.lines.map((line) => line.kind)).toEqual(['class']);
     });
 
+    // AFT-027 (E-M01q): her closed period names the class to save.
+    it('names her classes still without Attendance', () => {
+      const view = toOwnView(
+        row('TRAINER', [
+          {
+            kind: 'ATTENDANCE_PENDING',
+            detail:
+              'mar 15 dic · 19:00 · Centro · Reformer · Falta tomar asistencia',
+            amountCentavos: 0,
+          },
+        ]),
+      );
+      expect(view.missingAttendance).toEqual([
+        { day: 'mar 15 dic', time: '19:00', classType: 'Reformer' },
+      ]);
+      expect(toView(row('TRAINER', lines))).not.toHaveProperty(
+        'missingAttendance',
+      );
+    });
+
     it('never gives a Nutritionist or a Coordinator the class counts', () => {
       for (const role of ['NUTRITIONIST', 'COORDINATOR'] as const) {
         const view = toView(row(role, lines));
