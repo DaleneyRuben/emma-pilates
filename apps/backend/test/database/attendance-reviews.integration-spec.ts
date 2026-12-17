@@ -164,6 +164,17 @@ describe('attendance reviews on PostgreSQL', () => {
     await arrivals.change(bookings[0].id, 'undo', assistant);
     expect(await liveReviews(session.id)).toHaveLength(1);
     expect(await reviewNotices(session.id)).toBe(firstNotices);
+    // AFT-035: the toggles reopen the Session's one review instead of a new
+    // review each time; the first stays, with its opening time.
+    const [first] = await prisma.attendanceReview.findMany({
+      where: { sessionId: session.id },
+    });
+    expect(
+      await prisma.attendanceReview.count({ where: { sessionId: session.id } }),
+    ).toBe(1);
+    expect(await liveReviews(session.id)).toEqual([
+      expect.objectContaining({ id: first.id, openedAt: afterClass }),
+    ]);
   });
 
   it('opens nothing for a class under the rules before 2026-12-09', async () => {
