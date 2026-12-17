@@ -86,7 +86,7 @@ describe('salary reminders (PostgreSQL)', () => {
       {
         type: 'salaries_due',
         title: 'Sueldos por pagar · Bs 2.800',
-        message: 'Camila ya se puede pagar.',
+        message: 'Camila ya se puede pagar',
         destinationType: 'staff_pay',
         destinationId: null,
         createdAt: laPaz('2026-12-01', 9),
@@ -203,8 +203,30 @@ describe('salary reminders (PostgreSQL)', () => {
     expect(
       notices.slice(-2).map((notice) => [notice.title, notice.message]),
     ).toEqual([
-      ['Sueldos por pagar · Bs 130', 'Emma ya se puede pagar.'],
-      ['Sueldos por pagar · Bs 650', 'Daniela ya se puede pagar.'],
+      ['Sueldos por pagar · Bs 130', 'Emma ya se puede pagar'],
+      ['Sueldos por pagar · Bs 650', 'Daniela ya se puede pagar'],
+    ]);
+    // 339b (E-F07p): the Administrator hears of the held quincena too.
+    const paola = await prisma.account.findFirstOrThrow({
+      where: { email: 'paola.mendoza@example.com' },
+    });
+    await expect(
+      prisma.notification.findMany({
+        where: { accountId: paola.id, type: 'salary_held' },
+        select: {
+          title: true,
+          message: true,
+          destinationType: true,
+          createdAt: true,
+        },
+      }),
+    ).resolves.toEqual([
+      {
+        title: 'Andrea Suárez · 1–15 ene',
+        message: 'Sueldo sin revisar · falta 1 asistencia',
+        destinationType: 'staff_pay_statement',
+        createdAt: laPaz('2027-01-16', 9),
+      },
     ]);
     const andrea = await prisma.account.findFirstOrThrow({
       where: { staffMember: { id: deterministicId('staff-member:andrea') } },
