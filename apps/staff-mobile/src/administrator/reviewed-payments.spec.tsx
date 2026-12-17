@@ -128,7 +128,7 @@ describe("Pagos · Revisados (follow-up 329)", () => {
     // The day's title; the back button names «Inicio» since redesign round 2.
     expect(screen.getByText("Hoy")).toBeOnTheScreen();
     expect(screen.getByText("2 pagos")).toBeOnTheScreen();
-    const line = within(approved).getByText(/^Aprobado por Paola · \d\d:\d\d$/);
+    const line = within(approved).getByText(/^Confirmado por Paola · \d\d:\d\d$/);
     // Redesign §4 (E-D02b): every row line stays on one line.
     expect(line.props.numberOfLines).toBe(1);
     const rejected = screen.getByTestId("reviewed-payment-payment-mariana");
@@ -188,7 +188,7 @@ describe("Pagos · Revisados (follow-up 329)", () => {
     });
 
     const observed = await screen.findByTestId("reviewed-payment-payment-valeria");
-    expect(within(observed).getByText(/^Observado por Andrea · \d\d:\d\d$/)).toBeOnTheScreen();
+    expect(within(observed).getByText(/^El dinero no llegó · Andrea · \d\d:\d\d$/)).toBeOnTheScreen();
     expect(within(observed).getByText("Esperando nuevo comprobante")).toBeOnTheScreen();
     // Tester BUG8: the long tag sits under the text, so the name keeps its width.
     expect(
@@ -251,7 +251,7 @@ describe("the Revisados words", () => {
   });
 
   it("names the decider by first name, and who voided a voided one", () => {
-    expect(decisionLine(at("2026-12-04T14:15:00.000Z"))).toBe("Aprobado por Paola · 10:15");
+    expect(decisionLine(at("2026-12-04T14:15:00.000Z"))).toBe("Confirmado por Paola · 10:15");
     expect(
       decisionLine(
         decided({

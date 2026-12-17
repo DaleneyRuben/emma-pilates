@@ -139,12 +139,16 @@ describe("El dinero no llegó (Observar pago)", () => {
     });
 
     // She stays on the review, which now reads the hold, not on Inicio.
-    expect(await screen.findByText("Pago observado")).toBeOnTheScreen();
+    expect(await screen.findByTestId("review-observed-toast")).toHaveTextContent(
+      "Esperando nuevo comprobante",
+    );
     await waitFor(() =>
       expect(screen.getByTestId("review-state")).toHaveTextContent("Esperando nuevo comprobante"),
     );
     expect(
-      within(screen.getByTestId("review-observed-by")).getByText("Observado por Paola Mendoza"),
+      within(screen.getByTestId("review-observed-by")).getByText(
+        "El dinero no llegó · Paola Mendoza",
+      ),
     ).toBeOnTheScreen();
     expect(screen.queryByTestId("review-observe")).toBeNull();
     expect(screen.queryByTestId("observe-sheet")).toBeNull();
@@ -162,7 +166,7 @@ describe("El dinero no llegó (Observar pago)", () => {
     await fireEvent.press(row);
 
     const observed = await screen.findByTestId("review-observed-by");
-    expect(within(observed).getByText("Observado por Andrea Vaca Díez")).toBeOnTheScreen();
+    expect(within(observed).getByText("El dinero no llegó · Andrea Vaca Díez")).toBeOnTheScreen();
     expect(within(screen.getByTestId("review-reason")).getByText("Motivo")).toBeOnTheScreen();
     expect(screen.getByText("El banco no muestra la transferencia.")).toBeOnTheScreen();
     expect(screen.getByTestId("review-state")).toHaveTextContent("Esperando nuevo comprobante");
