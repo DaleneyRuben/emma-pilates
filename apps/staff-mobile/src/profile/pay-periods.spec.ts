@@ -1,7 +1,7 @@
 import type { OwnSalaryPaymentDto, PayStatementDto } from "@pilates/api-contracts";
 
 import { historyEntries } from "./pay-history-entries";
-import { paySummary, statementStatus, statusLine } from "./pay-ledger";
+import { paySummary, statementStatus, statusLine, totalStateLine } from "./pay-ledger";
 import { periodKind } from "./pay-period-heading";
 
 const today = "2026-12-17";
@@ -209,5 +209,41 @@ describe("Mis pagos by pay period", () => {
       ["1–6 dic", "Pagado el lun 7 dic"],
       ["Noviembre 2026", "En revisión"],
     ]);
+  });
+
+  // Final round 2, finding 3: a closed day, week or quincena in review names
+  // its own period, never «Mes cerrado» (Emma, a daily Trainer).
+  describe("a closed short period in review", () => {
+    const cases = [
+      ["day", "2026-12-16", "2026-12-17", "Día cerrado · administración lo está revisando"],
+      ["week", "2026-12-07", "2026-12-14", "Semana cerrada · administración la está revisando"],
+      ["half", "2026-12-01", "2026-12-16", "Quincena cerrada · administración la está revisando"],
+      ["month", "2026-11-01", "2026-12-01", "Mes cerrado · administración lo está revisando"],
+    ] as const;
+
+    it.each(cases)("says so on the card for a %s", (_kind, from, until, line) => {
+      const closed = statement("c", from, until, { approvableOn: "2026-12-16" });
+
+      expect(paySummary([closed], [], today)).toMatchObject({
+        note: `${line}. 6 clases dictadas.`,
+      });
+      expect(totalStateLine(closed, statementStatus(closed, [], today))).toBe(line);
+    });
+
+    it("dates a review still to come with the period's own noun", () => {
+      const week = statement("w", "2026-12-07", "2026-12-14", { approvableOn: "2026-12-18" });
+
+      expect(totalStateLine(week, statementStatus(week, [], today))).toBe(
+        "Semana cerrada · administración la revisa desde el vie 18 dic",
+      );
+    });
+
+    it("says a running day, week or quincena is «En curso» on its statement", () => {
+      const week = statement("r", "2026-12-14", "2026-12-21", { approvableOn: "2026-12-21" });
+
+      expect(totalStateLine(week, statementStatus(week, [], today))).toBe(
+        "En curso · administración la revisa desde el lun 21 dic",
+      );
+    });
   });
 });
