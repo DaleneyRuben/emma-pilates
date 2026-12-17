@@ -6,6 +6,7 @@ import {
   InlineError,
   PrimaryButton,
   TextButton,
+  useMountedAt,
 } from "@pilates/mobile-core";
 import { useRef, useState } from "react";
 import { StyleSheet } from "react-native";
@@ -26,11 +27,14 @@ export function OwnBookingFooter({
   cancellationWindowMinutes,
   onCancelled,
   onOpenBooking,
+  openLateCancel = false,
 }: {
   booking: SessionOwnBookingDto;
   cancellationWindowMinutes: number | undefined;
   onCancelled: () => Promise<unknown>;
   onOpenBooking: () => void;
+  /** AFT-017a: past the deadline, the late-cancel sheet opens by itself. */
+  openLateCancel?: boolean;
 }) {
   if (booking.relation === "overlapping") {
     return (
@@ -49,6 +53,7 @@ export function OwnBookingFooter({
       booking={booking}
       cancellationWindowMinutes={cancellationWindowMinutes}
       onCancelled={onCancelled}
+      openLateCancel={openLateCancel}
     />
   );
 }
@@ -57,10 +62,12 @@ function BookedFooter({
   booking,
   cancellationWindowMinutes,
   onCancelled,
+  openLateCancel,
 }: {
   booking: SessionOwnBookingDto;
   cancellationWindowMinutes: number | undefined;
   onCancelled: () => Promise<unknown>;
+  openLateCancel: boolean;
 }) {
   const fetcher = useClientFetcher();
   // M13 (C04z2): inside the window the sheet warns the class is deducted.
@@ -73,10 +80,22 @@ function BookedFooter({
     cancellationWindowMinutes === undefined
       ? null
       : new Date(new Date(booking.startsAt).getTime() - cancellationWindowMinutes * 60_000);
+  // AFT-017a: asked for on arrival, the late sheet stands until she closes or
+  // answers it, and only once the window is known to have started.
+  const [lateOnArrival, setLateOnArrival] = useState(openLateCancel);
+  const arrivedAt = useMountedAt();
+  const lateSheet =
+    confirming === "late" ||
+    (lateOnArrival &&
+      confirming === null &&
+      !busy &&
+      deadline !== null &&
+      deadline.getTime() <= arrivedAt);
 
   const cancel = async () => {
     if (started.current) return;
     started.current = true;
+    setLateOnArrival(false);
     setConfirming(null);
     setBusy(true);
     setFailure(null);
@@ -140,10 +159,13 @@ function BookedFooter({
             : `Faltan menos de ${formatCancellationWindow(cancellationWindowMinutes)}: se descuenta de tu plan.`
         }
         onConfirm={() => void cancel()}
-        onDismiss={() => setConfirming(null)}
+        onDismiss={() => {
+          setLateOnArrival(false);
+          setConfirming(null);
+        }}
         testID="session-late-cancel-sheet"
         title="¿Cancelar esta reserva?"
-        visible={confirming === "late"}
+        visible={lateSheet}
       />
     </>
   );

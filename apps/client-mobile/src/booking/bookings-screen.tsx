@@ -60,7 +60,7 @@ type BookingsNavigation = {
     (screen: "ClassHistory"): void;
     (screen: "Booking", params: BookingListParams): void;
     (screen: "Reschedule", params: { booking: UpcomingBookingDto }): void;
-    (screen: "SessionDetail", params: { sessionId: string }): void;
+    (screen: "SessionDetail", params: { sessionId: string; lateCancel?: boolean }): void;
   };
   setParams: (params: { confirmed?: ConfirmedBooking; tab?: BookingsTab }) => void;
 };
@@ -122,8 +122,10 @@ export function BookingsScreen({
 
   const lateNow = (item: UpcomingBookingDto) =>
     insideWindowNow(item, studioRules?.cancellationWindowMinutes);
-  const openDetail = (item: UpcomingBookingDto) =>
-    navigation.navigate("SessionDetail", { sessionId: item.sessionId });
+  // AFT-017a (owner, 2026-12-16): past the deadline the class opens with its
+  // late-cancel sheet up, so «Cancelar reserva» is one tap away, not two.
+  const openLateCancel = (item: UpcomingBookingDto) =>
+    navigation.navigate("SessionDetail", { sessionId: item.sessionId, lateCancel: true });
 
   const confirmCancel = async () => {
     if (
@@ -136,7 +138,7 @@ export function BookingsScreen({
     }
     if (lateNow(cancelling)) {
       setCancelling(null);
-      openDetail(cancelling);
+      openLateCancel(cancelling);
       return;
     }
     cancelStarted.current = true;
@@ -205,10 +207,10 @@ export function BookingsScreen({
   const cardProps = (item: UpcomingBookingDto) => ({
     cancellationWindowMinutes: studioRules?.cancellationWindowMinutes,
     item,
-    onCancel: () => (lateNow(item) ? openDetail(item) : setCancelling(item)),
+    onCancel: () => (lateNow(item) ? openLateCancel(item) : setCancelling(item)),
     onLeave: () => setLeaving(item),
     // M13: a late cancellation is confirmed on the class detail (C04z2).
-    onOpen: () => navigation.navigate("SessionDetail", { sessionId: item.sessionId }),
+    onOpen: () => openLateCancel(item),
     onReschedule: () => navigation.navigate("Reschedule", { booking: item }),
   });
 

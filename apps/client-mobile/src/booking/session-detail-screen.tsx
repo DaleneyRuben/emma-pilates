@@ -54,7 +54,12 @@ export type ConfirmedBooking = {
   rescheduled?: boolean;
 };
 
-export function SessionDetailScreen({ route }: { route: { params: { sessionId: string } } }) {
+export function SessionDetailScreen({
+  route,
+}: {
+  /** `lateCancel`: AFT-017a, opened from «Cancelar reserva» past the deadline. */
+  route: { params: { sessionId: string; lateCancel?: boolean } };
+}) {
   const navigation = useNavigation<DetailNavigation>();
   const fetcher = useClientFetcher();
   const queryClient = useQueryClient();
@@ -224,6 +229,7 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
             <OwnBookingFooter
               booking={detail.yourBooking}
               cancellationWindowMinutes={studioRules?.cancellationWindowMinutes}
+              openLateCancel={route.params.lateCancel === true}
               onCancelled={() =>
                 Promise.all([
                   session.refetch(),
