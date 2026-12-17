@@ -1,15 +1,14 @@
 import { isApiError } from "../api/problem";
 
 // WEB-039: why the backend refused to book a Client from Horario, by its
-// stable code (the booking commands' problems), naming the Client.
+// stable code (the booking commands' problems), naming the Client. Weekly
+// limits were removed on 2026-12-05, so no code names them.
 const problems: Record<string, (name: string) => string> = {
-  session_full: () =>
-    "La clase se llenó mientras elegías. Vuelve y agrégala a la lista de espera.",
+  session_full: () => "La clase se llenó mientras elegías.",
   session_has_capacity: () =>
     "Se liberó un lugar. Vuelve y resérvala directamente.",
   no_eligible_subscription: (name) =>
     `${name} no tiene un plan activo con clases para esta fecha.`,
-  weekly_cap_reached: (name) => `${name} ya usó sus clases de esta semana.`,
   booking_overlap: (name) => `${name} ya tiene otra clase a esa hora.`,
   active_booking_exists: (name) => `${name} ya está reservada en esta clase.`,
   active_waitlist_entry_exists: (name) =>
@@ -25,12 +24,19 @@ const problems: Record<string, (name: string) => string> = {
     "No tienes permiso para reservar por una clienta.",
 };
 
-export function bookingProblem(error: unknown, clientName: string): string {
+export type BookingProblem = { refused: boolean; text: string };
+
+// Follow-up 337i (Option A): a known refusal is a reason the Administrator
+// cannot fix here; anything else is a failure that a retry may fix.
+export function bookingProblem(
+  error: unknown,
+  clientName: string,
+): BookingProblem {
   if (isApiError(error)) {
     const known = problems[error.code];
-    if (known !== undefined) return known(clientName);
+    if (known !== undefined) return { refused: true, text: known(clientName) };
   }
-  return "No pudimos reservar. Inténtalo de nuevo.";
+  return { refused: false, text: "No pudimos reservar. Inténtalo de nuevo." };
 }
 
 // W1: why the backend refused «Quitar», by its stable code.
