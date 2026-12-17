@@ -209,12 +209,12 @@ describe("AW02 Horario on a desktop browser", () => {
     const { router, user } = renderAdmin(`/horario?week=${nextMonday}`);
     await heading();
 
-    expect(
+    const notice = (
       await screen.findByText(
         "Todavía no hay sucursales activas. Crea una en Sucursales para armar su horario.",
-      ),
-    ).toBeInTheDocument();
-    expect(screen.getByText("Sin sucursal")).toBeInTheDocument();
+      )
+    ).parentElement as HTMLElement;
+    expect(within(notice).getByText("Sin sucursal")).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Nueva clase" }),
     ).not.toBeInTheDocument();

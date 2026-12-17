@@ -25,6 +25,9 @@ import { weekSessionLimit, weekSessionsQueryOptions } from "./schedule-queries";
 import type { ScheduleSearch } from "./schedule-search";
 import { SessionPanel, type SessionPanelState } from "./session-panel";
 import { WeekGrid } from "./week-grid";
+import { Link } from "@tanstack/react-router";
+import { TextLink } from "../components/ui/text-link";
+import { useAdminRole } from "../session/admin-role";
 
 type Session = AdministratorSessionAvailabilityDto;
 const sessionCount = (count: number) =>
@@ -201,6 +204,7 @@ export function SchedulePage({
   onWeekChange: (week: string) => void;
 }) {
   const { selectedBranch, status } = useBranchSelection();
+  const role = useAdminRole();
   if (selectedBranch === undefined) {
     return (
       <NoBranchPage
@@ -208,6 +212,16 @@ export function SchedulePage({
         pending={status === "pending"}
         loadingMessage="Cargando el horario…"
         emptyMessage="Todavía no hay sucursales activas. Crea una en Sucursales para armar su horario."
+        emptyTitle="Sin sucursal"
+        // RW-horario-sin-sucursales (owner 2026-12-17): the Administrator,
+        // who alone creates Branches, goes straight to Sucursales.
+        emptyAction={
+          role === "administrator" ? (
+            <TextLink asChild>
+              <Link to="/ajustes/sucursales">Ir a Sucursales</Link>
+            </TextLink>
+          ) : undefined
+        }
       />
     );
   }
