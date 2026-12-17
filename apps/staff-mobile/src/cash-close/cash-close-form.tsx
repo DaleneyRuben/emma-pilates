@@ -5,12 +5,12 @@ import {
   fieldTextProps,
   FormField,
   NoticeRow,
+  OutlinedButton,
   PrimaryButton,
   radii,
   spacing,
   surfaces,
   Text,
-  TextButton,
 } from "@pilates/mobile-core";
 import { randomUUID } from "expo-crypto";
 import { useState, type ReactNode } from "react";
@@ -129,10 +129,10 @@ export function CashCloseForm({
         testID="cash-close-submit"
       />
       {onNoCash === undefined ? null : (
-        <TextButton
+        // 337d (E-S05k): a secondary action is the outlined button.
+        <OutlinedButton
           label="No hay efectivo"
           onPress={onNoCash}
-          style={styles.noCash}
           testID="cash-close-no-cash-link"
         />
       )}
@@ -251,7 +251,6 @@ export function CashCloseForm({
 }
 
 const styles = StyleSheet.create({
-  noCash: { alignSelf: "stretch" },
   amount: {
     alignItems: "center",
     backgroundColor: colors.card,
