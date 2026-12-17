@@ -9,15 +9,17 @@ import { useState } from "react";
 import { adminFetch } from "../../api/fetcher";
 import { isApiError } from "../../api/problem";
 import { ActionRow } from "../../components/panel/action-rows";
+import { avisoClass } from "../../components/ui/aviso";
+import { Button } from "../../components/ui/button";
 import { ConfirmDialog } from "../../components/ui/confirm-dialog";
 import { InlineError } from "../../components/ui/inline-error";
-import { TextLink } from "../../components/ui/text-link";
 import { describeClosureForAdministrator } from "./close-client-account-lines";
 
 type Outcome = "refused" | "failed" | null;
 
 // BE-007 G2: the Administrator closes a Client's Account from AW22 after
-// reading what it does; a pending transfer blocks it (G3).
+// reading what it does; a pending transfer blocks it (G3) and «Ir a Pagos»
+// takes the place of «Cerrar cuenta».
 export function CloseClientAccountAction({
   client,
   onClosed,
@@ -66,7 +68,13 @@ export function CloseClientAccountAction({
         title={`¿Cerrar la cuenta de ${client.name}?`}
         confirmLabel="Cerrar cuenta"
         busy={close.isPending}
-        pending={refused}
+        blockedAction={
+          refused ? (
+            <Button variant="outline" asChild>
+              <Link to="/dinero/pagos">Ir a Pagos</Link>
+            </Button>
+          ) : undefined
+        }
         onConfirm={() => void confirm()}
       >
         <ul className="flex list-disc flex-col gap-1.5 pl-4 text-texto">
@@ -78,18 +86,10 @@ export function CloseClientAccountAction({
           Esta acción no se puede deshacer.
         </p>
         {refused ? (
-          <div
-            role="alert"
-            className="flex flex-col items-start gap-1.5 rounded-[16px] bg-aviso px-[18px] py-3.5 tipo-titulo-fila text-texto inset-ring-[1.5px] inset-ring-borde-fuerte"
-          >
-            <span>
-              No se puede cerrar todavía: tiene un pago por QR en revisión.
-              Confírmalo o recházalo en Pagos y vuelve a intentarlo.
-            </span>
-            <TextLink asChild>
-              <Link to="/dinero/pagos">Ir a Pagos</Link>
-            </TextLink>
-          </div>
+          // Follow-up 337i (Option A): the reason once, in one neutral line.
+          <p role="status" className={avisoClass}>
+            No se puede cerrar todavía: tiene un pago por QR en revisión.
+          </p>
         ) : null}
         {outcome === "failed" ? (
           <InlineError>

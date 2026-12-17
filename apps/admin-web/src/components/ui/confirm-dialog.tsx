@@ -21,6 +21,7 @@ export function ConfirmDialog({
   busy = false,
   wide = false,
   confirmDescribedBy,
+  blockedAction,
   onConfirm,
 }: {
   open: boolean;
@@ -39,6 +40,12 @@ export function ConfirmDialog({
   wide?: boolean;
   /** The id of what explains a grey confirming button. */
   confirmDescribedBy?: string;
+  /**
+   * Follow-up 337i (Option A): the action cannot happen for a reason the
+   * dialog says once; this one next step takes the confirming button's
+   * place, so no grey button is shown.
+   */
+  blockedAction?: ReactNode;
   onConfirm: () => void;
 }) {
   return (
@@ -68,15 +75,17 @@ export function ConfirmDialog({
                 {cancelLabel}
               </Button>
             </AlertDialog.Cancel>
-            <Button
-              variant="primary"
-              busy={busy}
-              disabled={pending}
-              aria-describedby={confirmDescribedBy}
-              onClick={onConfirm}
-            >
-              {confirmLabel}
-            </Button>
+            {blockedAction ?? (
+              <Button
+                variant="primary"
+                busy={busy}
+                disabled={pending}
+                aria-describedby={confirmDescribedBy}
+                onClick={onConfirm}
+              >
+                {confirmLabel}
+              </Button>
+            )}
           </div>
         </AlertDialog.Content>
       </AlertDialog.Portal>
