@@ -14865,3 +14865,54 @@ E. **Payment words (Staff).** Administrator › Pagos › Revisados: confirmed r
    and the Assistant see «Por confirmar» after a QR sale and no «Aprobado»,
    «Observado» or «Regularización» anywhere on a payment. Freezes and days off
    keep «Aprobar» and «Aprobado».
+F. **Guest copy (Client, follow-ups 337c and 337e).** With a Guest Pass: «Cancelar
+   reserva» on her booked class in Mis reservas shows «Podrás reservar otra clase
+   con tu pase» under the class (C05c3). Inside the last 2 h 30 the class detail's
+   sheet reads «Faltan menos de 2 h 30: pierdes tu clase de invitada.» with
+   «Cancelar y perder mi clase» (C04z4). Perfil › El estudio › Cómo funciona el
+   estudio reads «Así podrás reservar otra clase con tu pase.», «Si cancelas
+   después, la pierdes», «Si faltas, pierdes tu clase de invitada», and under «Tu
+   plan» only «Cuando compres tu plan, verás aquí sus reglas» (C28b). Her welcome's
+   cancel tip reads «Así podrás reservar otra clase con tu pase.» (C27b). A Client
+   with a paid plan still reads the plan's words everywhere.
+G. **Blocked class detail (Client, owner's Option A, follow-up 337h).** Each
+   state says its reason once in one neutral line led by the info glyph (ink, never
+   red), with at most one outlined button, no grey «Reservar esta clase» and no
+   «Cancela y vuelve a tu plan hasta» row. No classes left: «No te quedan clases en
+   tu plan.» + «Comprar un plan». Payment in review: «Tu pago está en revisión.
+   Podrás reservar cuando lo confirmemos.» + «Ver mi pago». Payment rejected: «No
+   pudimos confirmar tu pago.» + «Subir otro comprobante». Waitlist closed: «La
+   lista de espera ya está cerrada.» alone. Frozen day: «Tu plan está congelado
+   hasta el …» + «Elegir otro día» over the usual dark hero. Another booking at
+   that time: «Ya tienes otra reserva a las HH:MM.» + «Ver esa reserva».
+H. **Refused bookings (Client).** Book while the server refuses: before the plan
+   starts «Podrás reservar a partir del …» alone; a frozen date «Tu plan está
+   congelado en esa fecha.» + «Elegir otro día»; a guest on the last place «Un pase
+   de invitada no puede tomar el último lugar.» + «Elegir otra clase» (back to
+   Reservar); a used pass «Ya usaste tu pase de invitada.» + «Comprar un plan»;
+   already booked «Ya tienes una reserva en esta clase.» + «Ver mi reserva». A
+   booking at the same time reloads the class onto the state of G. With the API
+   stopped the line is red, «No pudimos reservar. Revisa tu conexión e inténtalo
+   otra vez.», and «Reservar esta clase» stays on.
+I. **Congelar plan blocked (Client, follow-up 337k).** With a next plan that
+   starts the day after this one ends (or a freeze already asked): Congelar plan
+   shows only the neutral line (e.g. «Tu plan siguiente empieza el …: ya no se
+   puede congelar.»), with no rules line, no Motivo, no bookings note and no
+   «Enviar solicitud».
+J. **Staff (follow-ups 337c, 337d, 337i).** Revisados' decision line wraps to two
+   lines with no «…» on the iPhone and on the iPad in both orientations, the tag
+   just under it. Caja on the iPad in landscape: the blind count stays in view
+   while typing. «No hay efectivo» is the outlined button. Registrar pago for a
+   Client whose QR payment went into review meanwhile: only the summary and «La
+   clienta tiene un pago en revisión.». An Assistant's class detail for a Client
+   with no classes left: «<Nombre> no tiene clases disponibles.» + outlined
+   «Registrar pago», and no «· 0 clases disponibles» in the header.
+K. **Admin web (follow-ups 337i, 337j).** Each blocked state is the white «aviso»
+   with its glyph: Sueldos waiting to be approved («Su bono espera las
+   renovaciones: se aprueba desde el …» or «El rango llega hasta el …: se aprueba
+   desde el …», with the clock, no grey button); Horario › Reservar refused («La
+   clase se llenó mientras elegías.» and the other refusals, with an outlined
+   «Elegir otra clase» and no «Confirmar la reserva»; a failure stays red with
+   «Confirmar la reserva»); Clientas › Cerrar cuenta with a QR payment in review
+   («No se puede cerrar todavía: tiene un pago por QR en revisión.», outlined «Ir a
+   Pagos», «Volver», no «Cerrar cuenta»). Check at 1440 px and at phone width.
