@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { addCivilDays, boliviaCivilDate, clearMobileQueryCache } from "@pilates/mobile-core";
+import { StyleSheet } from "react-native";
 
 import App from "../../App";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
@@ -184,7 +185,7 @@ describe("Congelar plan", () => {
     expect(screen.queryByText("16 días")).toBeNull();
   });
 
-  it("names what failed when the server refuses after a next plan was bought", async () => {
+  it("turns blocked in one neutral line when a next plan was bought meanwhile", async () => {
     let current: Record<string, unknown> = view();
     const { screen } = await openFreeze({
       "/api/v1/clients/current/subscription": () => jsonResponse(current),
@@ -200,12 +201,19 @@ describe("Congelar plan", () => {
     await fireEvent.changeText(screen.getByLabelText("Motivo"), "Viaje");
     await fireEvent.press(screen.getByRole("button", { name: "Enviar solicitud" }));
 
-    // Mi plan, under this task, says it too: check the alert on this screen.
-    await waitFor(() => {
-      expect(screen.getByRole("alert")).toHaveTextContent(
-        `Tu plan siguiente empieza el ${dayMonth(addCivilDays(termEndsOn, 1))}: ya no se puede congelar.`,
-      );
-    });
+    // Follow-up 337k (owner, Option A; C12j3, 12Tj3): she can no longer
+    // freeze, so the screen is one neutral line and nothing else: no rules
+    // line, no Motivo, no bookings note and no «Enviar solicitud».
+    const reason = `Tu plan siguiente empieza el ${dayMonth(addCivilDays(termEndsOn, 1))}: ya no se puede congelar.`;
+    const notice = await screen.findByTestId("freeze-blocked");
+    const words = within(notice).getByText(reason);
+    expect(StyleSheet.flatten(words.props.style)?.color).not.toBe("#A04640");
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(within(notice).getByTestId("glyph-info", { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.queryByTestId("freeze-rules")).toBeNull();
+    expect(screen.queryByLabelText("Motivo")).toBeNull();
+    expect(screen.queryByText(/vuelven a tu plan/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Enviar solicitud" })).toBeNull();
   });
 
   it("says a refusal it cannot explain in one sentence (C12q)", async () => {
