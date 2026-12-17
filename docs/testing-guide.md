@@ -15348,7 +15348,8 @@ A. **Folded hours (follow-up 311, decision 4; boards `web/RW-horario`,
    cancelled class keeps its hour open.
 B. **Open and fold again.** Click a strip: every hour shows, with its empty
    slots for «Nueva clase», and «Plegar las horas sin clases» appears under the
-   week; click it and the strips come back. A week with no classes is one
+   week, with the focus on it; click it and the strips come back, the focus on
+   the first. Moving to another week folds again. A week with no classes is one
    strip, «Ver de 06:00 a 22:00 · sin clases esta semana». At a phone width the
    day list is unchanged (no strips).
 C. **«Ir a Sucursales» (`RW-horario-sin-sucursales`).** With no active Branch,
