@@ -108,7 +108,7 @@ describe("Client copy from the Studio Settings", () => {
     await fireEvent.press(screen.getByRole("button", { name: /^8 clases,/ }));
 
     await waitFor(() => {
-      expect(screen.getByText("Cancela y vuelve a tu plan hasta 3 h antes")).toBeOnTheScreen();
+      expect(screen.getByText("Puedes cancelar hasta 3 h antes")).toBeOnTheScreen();
     });
   });
 

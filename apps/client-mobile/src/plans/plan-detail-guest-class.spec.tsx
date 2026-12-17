@@ -54,6 +54,8 @@ describe("Elige tu plan with a booked guest class", () => {
     expect(screen.getByTestId(`start-date-${today}`)).not.toBeSelected();
     expect(screen.getByText(rule)).toBeOnTheScreen();
     expect(screen.queryByRole("alert")).toBeNull();
+    // AFT-016 (owner, 2026-12-16): a Guest Pass is not a plan to return to.
+    expect(screen.getByText(/^Puedes cancelar hasta .+ antes$/)).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByTestId("plan-continue-to-payment"));
 

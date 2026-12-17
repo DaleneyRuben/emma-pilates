@@ -53,9 +53,11 @@ describe("Plan detail «Qué incluye» and the Branches", () => {
     const screen = await openPlanDetail([branch("b-1", "Achumani")]);
 
     // Round 2 (C09): no «24 clases presenciales», the title says the classes.
+    // AFT-016 (owner, 2026-12-16): without a plan nothing returns to a plan.
     await waitFor(() => {
-      expect(screen.getByText("Cancela y vuelve a tu plan hasta 2 h 30 antes")).toBeOnTheScreen();
+      expect(screen.getByText("Puedes cancelar hasta 2 h 30 antes")).toBeOnTheScreen();
     });
+    expect(screen.queryByText(/vuelve a tu plan/)).toBeNull();
     expect(screen.queryByText(/cualquier sucursal/i)).toBeNull();
     expect(screen.queryByText(/presencial/)).toBeNull();
   });
