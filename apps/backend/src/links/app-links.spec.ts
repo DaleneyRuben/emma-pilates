@@ -71,6 +71,7 @@ describe('app links', () => {
   it('claims no iOS app until the Apple Team ID exists', () => {
     expect(appleAppSiteAssociation(null)).toEqual({
       applinks: { details: [] },
+      webcredentials: { apps: [] },
     });
   });
 
@@ -112,6 +113,25 @@ describe('app links', () => {
           },
         ],
       },
+      webcredentials: {
+        apps: [
+          'TEAM123456.com.emmapilates.client',
+          'TEAM123456.com.emmapilates.client.staging',
+          'TEAM123456.com.emmapilates.staff',
+          'TEAM123456.com.emmapilates.staff.staging',
+        ],
+      },
     });
+  });
+
+  // Follow-up 340 (phase 1): both apps save and fill passwords for the
+  // links domain, so the phone offers them on sign-in.
+  it('lets both iOS apps save passwords for the links domain', () => {
+    expect(appleAppSiteAssociation(appleTeamId).webcredentials.apps).toEqual(
+      expect.arrayContaining([
+        'SN44D2645V.com.emmapilates.client',
+        'SN44D2645V.com.emmapilates.staff',
+      ]),
+    );
   });
 });
