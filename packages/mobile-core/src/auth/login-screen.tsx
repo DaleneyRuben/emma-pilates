@@ -8,7 +8,7 @@ import { z } from "zod";
 import { BrandLogoImage } from "./brand-logo-image";
 import { TeamAccessBadge } from "./auth-layout";
 import { UnconfirmedEmailCard } from "./unconfirmed-email-card";
-import { emailAutofill } from "./email-autofill";
+import { emailAutofill } from "./autofill-fields";
 import { FooterPrompt, FormAlert, WaitNotice } from "./auth-parts";
 import { useCountdown } from "./countdown";
 import { BiometricWelcome } from "../ui/biometric-login-button";

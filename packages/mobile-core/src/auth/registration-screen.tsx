@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { emailAutofill, newPasswordAutofill } from "./email-autofill";
+import { emailAutofill, newPasswordAutofill } from "./autofill-fields";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import {

@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { newPasswordAutofill } from "./email-autofill";
+import { newPasswordAutofill } from "./autofill-fields";
 import { useEffect, useState } from "react";
 import { AppState, StyleSheet, View } from "react-native";
 import { Controller, useForm } from "react-hook-form";

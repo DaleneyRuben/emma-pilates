@@ -207,7 +207,7 @@ export function InvoiceDetailScreen({ route }: { route: { params: { paymentId: s
           {/* C17v (follow-up 341a): the viewer's «Descargar» is the standard
               primary button on its light ground. */}
           <Preview
-            footer={<PrimaryButton busy={busy} label="Descargar" onPress={() => void download()} />}
+            footer={downloadButton}
             invoice={invoice}
             // Tester item 5: the failure notice belongs to the last try.
             onOpen={() => setFailed(false)}
