@@ -12232,6 +12232,88 @@
         ]
       }
     },
+    "/api/v1/administrator/staff-members/{staffMemberId}/pay-period": {
+      "get": {
+        "operationId": "getStaffMemberPayPeriod",
+        "parameters": [
+          {
+            "name": "staffMemberId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffPayPeriodDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "StaffPayPeriods"
+        ]
+      },
+      "put": {
+        "operationId": "changeStaffMemberPayPeriod",
+        "parameters": [
+          {
+            "name": "staffMemberId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeStaffPayPeriodDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffPayPeriodDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "StaffPayPeriods"
+        ]
+      }
+    },
     "/api/v1/administrator/staff-pay": {
       "get": {
         "operationId": "getStaffPay",
@@ -15259,6 +15341,16 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          "payPeriod": {
+            "type": "string",
+            "enum": [
+              "DAILY",
+              "WEEKLY",
+              "SEMIMONTHLY",
+              "MONTHLY"
+            ],
+            "description": "AFT-026: a Trainer only; how she is paid from the day she is created. MONTHLY when left out"
           }
         },
         "required": [
@@ -23437,6 +23529,16 @@
             "format": "date",
             "description": "BKO-009: the day after the last day paid (exclusive)"
           },
+          "evaluationId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "AFT-027: the Evaluation a Nutritionist’s statement pays, one statement each; null for a period. Optional for older readers."
+          },
+          "periodLabel": {
+            "type": "string",
+            "description": "AFT-027: the label every surface shows, «Miércoles 16 dic», «Semana 7–13 dic», «1–15 dic», «Diciembre» or «Evaluación · Mariana Peña». Optional for older readers."
+          },
           "approvableOn": {
             "type": "string",
             "format": "date",
@@ -23999,6 +24101,105 @@
         "required": [
           "amountCentavos",
           "effectiveFrom"
+        ]
+      },
+      "StaffPayPeriodShortDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "example": "2026-12-21",
+            "description": "Its first day"
+          },
+          "until": {
+            "type": "string",
+            "example": "2027-01-01",
+            "description": "The day after its last day (exclusive)"
+          }
+        },
+        "required": [
+          "from",
+          "until"
+        ]
+      },
+      "StaffPayPeriodChangeDto": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "enum": [
+              "DAILY",
+              "WEEKLY",
+              "SEMIMONTHLY",
+              "MONTHLY"
+            ]
+          },
+          "startsOn": {
+            "type": "string",
+            "example": "2027-01-01",
+            "description": "Its first day"
+          },
+          "short": {
+            "nullable": true,
+            "description": "The days before it, paid apart as one short period",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StaffPayPeriodShortDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "period",
+          "startsOn",
+          "short"
+        ]
+      },
+      "StaffPayPeriodDto": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "enum": [
+              "DAILY",
+              "WEEKLY",
+              "SEMIMONTHLY",
+              "MONTHLY"
+            ],
+            "description": "How she is paid today: daily, weekly (Monday to Sunday), per quincena (1-15 / 16-end) or monthly"
+          },
+          "change": {
+            "nullable": true,
+            "description": "A change waiting to start, if any",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StaffPayPeriodChangeDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "period",
+          "change"
+        ]
+      },
+      "ChangeStaffPayPeriodDto": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "enum": [
+              "DAILY",
+              "WEEKLY",
+              "SEMIMONTHLY",
+              "MONTHLY"
+            ]
+          }
+        },
+        "required": [
+          "period"
         ]
       },
       "StaffPayTotalDto": {

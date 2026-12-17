@@ -85,6 +85,7 @@ import type {
   ChangeOwnReferralCodeDto,
   ChangeStaffBranchesDto,
   ChangeStaffContactDto,
+  ChangeStaffPayPeriodDto,
   ChangeStaffRoleDto,
   ClassHistoryEntryDto,
   ClassTypeDto,
@@ -320,6 +321,7 @@ import type {
   StaffMemberDto,
   StaffMemberPageDto,
   StaffPayDto,
+  StaffPayPeriodDto,
   StaffPhotoResultDto,
   StaffProfileDto,
   StaffSalariesDto,
@@ -47244,6 +47246,355 @@ export const useSetStaffMemberSalary = <TError = unknown, TContext = unknown>(
 > => {
   return useMutation(
     getSetStaffMemberSalaryMutationOptions(options),
+    queryClient,
+  );
+};
+
+export type getStaffMemberPayPeriodResponse200 = {
+  data: StaffPayPeriodDto;
+  status: 200;
+};
+
+export type getStaffMemberPayPeriodResponseSuccess =
+  getStaffMemberPayPeriodResponse200 & {
+    headers: Headers;
+  };
+export type getStaffMemberPayPeriodResponse =
+  getStaffMemberPayPeriodResponseSuccess;
+
+export const getGetStaffMemberPayPeriodUrl = (staffMemberId: string) => {
+  return `/api/v1/administrator/staff-members/${staffMemberId}/pay-period`;
+};
+
+export const getStaffMemberPayPeriod = async (
+  staffMemberId: string,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<getStaffMemberPayPeriodResponse> => {
+  const res = await (fetchFn ?? fetch)(
+    getGetStaffMemberPayPeriodUrl(staffMemberId),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getStaffMemberPayPeriodResponse["data"] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as getStaffMemberPayPeriodResponse;
+};
+
+export const getGetStaffMemberPayPeriodQueryKey = (staffMemberId: string) => {
+  return [
+    `/api/v1/administrator/staff-members/${staffMemberId}/pay-period`,
+  ] as const;
+};
+
+export const getGetStaffMemberPayPeriodQueryOptions = <
+  TData = Awaited<ReturnType<typeof getStaffMemberPayPeriod>>,
+  TError = unknown,
+>(
+  staffMemberId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getStaffMemberPayPeriod>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+) => {
+  const {
+    query: queryOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetStaffMemberPayPeriodQueryKey(staffMemberId);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getStaffMemberPayPeriod>>
+  > = ({ signal }) =>
+    getStaffMemberPayPeriod(
+      staffMemberId,
+      { signal, ...fetchOptions },
+      fetcherFn,
+    );
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: staffMemberId !== null && staffMemberId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getStaffMemberPayPeriod>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetStaffMemberPayPeriodQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getStaffMemberPayPeriod>>
+>;
+export type GetStaffMemberPayPeriodQueryError = unknown;
+
+export function useGetStaffMemberPayPeriod<
+  TData = Awaited<ReturnType<typeof getStaffMemberPayPeriod>>,
+  TError = unknown,
+>(
+  staffMemberId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getStaffMemberPayPeriod>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getStaffMemberPayPeriod>>,
+          TError,
+          Awaited<ReturnType<typeof getStaffMemberPayPeriod>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetStaffMemberPayPeriod<
+  TData = Awaited<ReturnType<typeof getStaffMemberPayPeriod>>,
+  TError = unknown,
+>(
+  staffMemberId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getStaffMemberPayPeriod>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getStaffMemberPayPeriod>>,
+          TError,
+          Awaited<ReturnType<typeof getStaffMemberPayPeriod>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetStaffMemberPayPeriod<
+  TData = Awaited<ReturnType<typeof getStaffMemberPayPeriod>>,
+  TError = unknown,
+>(
+  staffMemberId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getStaffMemberPayPeriod>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useGetStaffMemberPayPeriod<
+  TData = Awaited<ReturnType<typeof getStaffMemberPayPeriod>>,
+  TError = unknown,
+>(
+  staffMemberId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getStaffMemberPayPeriod>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetStaffMemberPayPeriodQueryOptions(
+    staffMemberId,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type changeStaffMemberPayPeriodResponse200 = {
+  data: StaffPayPeriodDto;
+  status: 200;
+};
+
+export type changeStaffMemberPayPeriodResponseSuccess =
+  changeStaffMemberPayPeriodResponse200 & {
+    headers: Headers;
+  };
+export type changeStaffMemberPayPeriodResponse =
+  changeStaffMemberPayPeriodResponseSuccess;
+
+export const getChangeStaffMemberPayPeriodUrl = (staffMemberId: string) => {
+  return `/api/v1/administrator/staff-members/${staffMemberId}/pay-period`;
+};
+
+export const changeStaffMemberPayPeriod = async (
+  staffMemberId: string,
+  changeStaffPayPeriodDto: ChangeStaffPayPeriodDto,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<changeStaffMemberPayPeriodResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+  const res = await (fetchFn ?? fetch)(
+    getChangeStaffMemberPayPeriodUrl(staffMemberId),
+    {
+      ...options,
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        ...getHeaders(options?.headers),
+      },
+      body: JSON.stringify(changeStaffPayPeriodDto),
+    },
+  );
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: changeStaffMemberPayPeriodResponse["data"] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as changeStaffMemberPayPeriodResponse;
+};
+
+export const getChangeStaffMemberPayPeriodMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof changeStaffMemberPayPeriod>>,
+    TError,
+    ChangeStaffMemberPayPeriodMutationVariables,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof changeStaffMemberPayPeriod>>,
+  TError,
+  ChangeStaffMemberPayPeriodMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["changeStaffMemberPayPeriod"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof changeStaffMemberPayPeriod>>,
+    ChangeStaffMemberPayPeriodMutationVariables
+  > = (props) => {
+    const { staffMemberId, data } = props ?? {};
+
+    return changeStaffMemberPayPeriod(
+      staffMemberId,
+      data,
+      fetchOptions,
+      fetcherFn,
+    );
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ChangeStaffMemberPayPeriodMutationResult = NonNullable<
+  Awaited<ReturnType<typeof changeStaffMemberPayPeriod>>
+>;
+export type ChangeStaffMemberPayPeriodMutationBody = ChangeStaffPayPeriodDto;
+export type ChangeStaffMemberPayPeriodMutationError = unknown;
+export type ChangeStaffMemberPayPeriodMutationVariables = {
+  staffMemberId: string;
+  data: ChangeStaffPayPeriodDto;
+};
+
+export const useChangeStaffMemberPayPeriod = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof changeStaffMemberPayPeriod>>,
+      TError,
+      ChangeStaffMemberPayPeriodMutationVariables,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof changeStaffMemberPayPeriod>>,
+  TError,
+  ChangeStaffMemberPayPeriodMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getChangeStaffMemberPayPeriodMutationOptions(options),
     queryClient,
   );
 };

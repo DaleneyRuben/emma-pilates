@@ -5,6 +5,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { CreateStaffMemberDtoGender } from "./createStaffMemberDtoGender";
+import type { CreateStaffMemberDtoPayPeriod } from "./createStaffMemberDtoPayPeriod";
 import type { CreateStaffMemberDtoRole } from "./createStaffMemberDtoRole";
 
 export interface CreateStaffMemberDto {
@@ -20,4 +21,6 @@ export interface CreateStaffMemberDto {
   /** How her Role reads (FIX-081) */
   gender?: CreateStaffMemberDtoGender;
   branchIds: string[];
+  /** AFT-026: a Trainer only; how she is paid from the day she is created. MONTHLY when left out */
+  payPeriod?: CreateStaffMemberDtoPayPeriod;
 }

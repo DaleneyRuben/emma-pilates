@@ -1,5 +1,6 @@
 import type { Prisma } from '../../generated/prisma/client';
 import { addCivilDays } from '../../time/bolivia-time';
+import { payPeriodLabel } from './pay-period-label';
 
 export const lineKinds = {
   class: 'CLASS',
@@ -72,6 +73,16 @@ export const approvableOn = (statement: {
     : statement.periodEnd;
 };
 
+// An Evaluation's statement holds one line, «mié 16 dic · Mariana Peña …»:
+// its Client is read from that snapshot, never from Booking (ADR-0103).
+export const evaluationClientOf = (row: {
+  evaluationId: string | null;
+  lines: { detail: string }[];
+}): string | null =>
+  row.evaluationId === null
+    ? null
+    : (row.lines[0]?.detail.split(' · ')[1] ?? null);
+
 export const toView = (row: StatementRow) => ({
   id: row.id,
   staffMemberId: row.staffMemberId,
@@ -79,6 +90,12 @@ export const toView = (row: StatementRow) => ({
   month: row.month,
   periodStart: row.periodStart,
   periodEnd: row.periodEnd,
+  evaluationId: row.evaluationId,
+  periodLabel: payPeriodLabel({
+    from: row.periodStart,
+    until: row.periodEnd,
+    evaluationClientName: evaluationClientOf(row),
+  }),
   approvableOn: approvableOn(row),
   state: row.state === 'APPROVED' ? ('approved' as const) : ('draft' as const),
   totalCentavos: row.totalCentavos,

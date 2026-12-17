@@ -49,6 +49,19 @@ export class PayStatementDto {
     description: 'BKO-009: the day after the last day paid (exclusive)',
   })
   periodEnd!: string;
+  @ApiPropertyOptional({
+    format: 'uuid',
+    nullable: true,
+    type: String,
+    description:
+      'AFT-027: the Evaluation a Nutritionist’s statement pays, one statement each; null for a period. Optional for older readers.',
+  })
+  evaluationId?: string | null;
+  @ApiPropertyOptional({
+    description:
+      'AFT-027: the label every surface shows, «Miércoles 16 dic», «Semana 7–13 dic», «1–15 dic», «Diciembre» or «Evaluación · Mariana Peña». Optional for older readers.',
+  })
+  periodLabel?: string;
   @ApiProperty({
     format: 'date',
     description:

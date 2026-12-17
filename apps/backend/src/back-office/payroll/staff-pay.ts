@@ -3,16 +3,29 @@ import type { AuthenticatedPrincipal } from '../../system-identity/authenticatio
 import { boliviaInstant } from '../../time/bolivia-time';
 import { requireAdministrator } from '../back-office-errors';
 import { monthPeriod } from './pay-period';
-import { approvableOn, statementSelect, toView } from './pay-statement-rows';
+import {
+  approvableOn,
+  lineKinds,
+  statementSelect,
+  toView,
+} from './pay-statement-rows';
 
 export type StaffPayStanding = 'to_pay' | 'later' | 'paid';
 export type PayoutQrState = 'none' | 'available' | 'flagged';
 
+// AFT-027 (follow-up 339b): a closed period still held by a class without
+// its Attendance waits in Más adelante with the periods still running.
 export const staffPayStanding = (
-  row: { state: string; approvableOn: Date; paidOn: Date | null },
+  row: {
+    state: string;
+    approvableOn: Date;
+    paidOn: Date | null;
+    heldByAttendance?: boolean;
+  },
   now: Date,
 ): StaffPayStanding => {
   if (row.state === 'APPROVED') return 'paid';
+  if (row.heldByAttendance === true) return 'later';
   return now >= boliviaInstant(row.approvableOn, 0) ? 'to_pay' : 'later';
 };
 
@@ -28,9 +41,9 @@ export const summarizeStaffPay = (
 ): { toPay: Total; later: Total; paid: Total } => {
   const totalOf = (standing: StaffPayStanding): Total => {
     const matching = rows.filter((row) => row.standing === standing);
-    // People, not statements: two unpaid periods of one Trainer are one.
+    // AFT-027 (E-D31p, «Por pagar · 4 · Bs 880»): payments, not people.
     return {
-      count: new Set(matching.map((row) => row.staffMemberId)).size,
+      count: matching.length,
       totalCentavos: matching.reduce(
         (total, row) => total + (row.paidAmountCentavos ?? row.totalCentavos),
         0,
@@ -121,6 +134,11 @@ export const createPrismaStaffPay = (
             state: row.state,
             approvableOn: approvableOn(row),
             paidOn: salaryPayment?.paidOn ?? null,
+            heldByAttendance: row.lines.some(
+              (line) =>
+                line.kind === lineKinds.attendance_pending ||
+                line.kind === lineKinds.attendance_in_review,
+            ),
           },
           now,
         ),

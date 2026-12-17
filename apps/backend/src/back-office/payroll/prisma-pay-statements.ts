@@ -19,6 +19,7 @@ import {
 } from './pay-statement-drafts';
 import {
   approvableOn,
+  evaluationClientOf,
   statementSelect,
   toOwnView,
   toView,
@@ -48,18 +49,6 @@ export type CoordinatorMonthFacts = {
 };
 
 const redraftLogger = new Logger('PayStatements');
-
-// Booking owns the Evaluation; its Client's name is only read for the notice.
-const evaluationClientName = async (
-  transaction: Pick<PrismaClient, 'evaluation'>,
-  evaluationId: string,
-): Promise<string | null> =>
-  (
-    await transaction.evaluation.findUnique({
-      where: { id: evaluationId },
-      select: { client: { select: { name: true } } },
-    })
-  )?.client.name ?? null;
 
 const approvableFrom = (statement: {
   periodStart: Date;
@@ -370,13 +359,7 @@ export const createPrismaPayStatements = (
                 from: statement.periodStart,
                 until: statement.periodEnd,
               },
-              evaluationClientName:
-                statement.evaluationId === null
-                  ? null
-                  : await evaluationClientName(
-                      transaction,
-                      statement.evaluationId,
-                    ),
+              evaluationClientName: evaluationClientOf(statement),
               occurredAt: now,
             }),
           );

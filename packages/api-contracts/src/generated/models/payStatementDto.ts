@@ -17,6 +17,13 @@ export interface PayStatementDto {
   periodStart: string;
   /** BKO-009: the day after the last day paid (exclusive) */
   periodEnd: string;
+  /**
+   * AFT-027: the Evaluation a Nutritionist’s statement pays, one statement each; null for a period. Optional for older readers.
+   * @nullable
+   */
+  evaluationId?: string | null;
+  /** AFT-027: the label every surface shows, «Miércoles 16 dic», «Semana 7–13 dic», «1–15 dic», «Diciembre» or «Evaluación · Mariana Peña». Optional for older readers. */
+  periodLabel?: string;
   /** Finding 105: the first Bolivia day the statement can be approved (a Trainer the day after the period, the Coordinator seven days later) */
   approvableOn: string;
   state: PayStatementDtoState;
