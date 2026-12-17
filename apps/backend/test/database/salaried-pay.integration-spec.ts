@@ -14,7 +14,6 @@ import { readySalaryReceiptId } from './salary-receipt-test-support';
 const november = new Date('2026-11-01T00:00:00.000Z');
 const afterNovember = new Date('2026-12-02T13:00:00.000Z');
 const december = new Date('2026-12-01T00:00:00.000Z');
-const afterDecember = new Date('2027-01-02T13:00:00.000Z');
 const gabriela = deterministicId('staff-member:gabriela');
 const camila = deterministicId('staff-member:camila');
 const carolina = deterministicId('staff-member:carolina');
