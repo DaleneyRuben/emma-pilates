@@ -15272,12 +15272,16 @@ F. **Tablet.** On the staff tablet the offer is the centred dialog (E-A11aT).
    use; this is waiting for Diseño to confirm.
 G. **Notifications after it (staff).** On the staff app's first landing with
    the Face ID offer, after it is answered the notifications offer does **not**
-   open; close and open the app: «Entérate al momento» opens then. A Client's
+   open; close the app completely (swipe it away, not just to the background)
+   and open it again: «Entérate al momento» opens then. A Client's
    «Avísame» still asks for notifications at once after the Face ID offer.
 H. **After a password reset.** Open a reset link, create a new password: she
    lands on Inicio signed in and, with biometrics enrolled and the offer never
    answered, «¿Entrar con Face ID?» opens there.
-I. **Staging build.** A staging build claims
+I. **Android.** Google saves passwords per app with no setup; the
+   `delegate_permission/common.get_login_creds` relation in `assetlinks.json`
+   (sharing them with a website) is not needed in phase 1 and is not added.
+J. **Staging build.** A staging build claims
    `webcredentials:links-staging.emmapilatesstudio.com`, never the production
    host.
 
