@@ -82,6 +82,7 @@ export function CashCloseForm({
   branch,
   expectedCentavos,
   fetcher,
+  keyboardOffset,
   lead,
   onClosed,
   onNoCash,
@@ -93,6 +94,7 @@ export function CashCloseForm({
   branch: { id: string; name: string };
   expectedCentavos: number;
   fetcher: typeof globalThis.fetch;
+  keyboardOffset?: number;
   /** What leads the body, such as the Branch chips. */
   lead?: ReactNode;
   onClosed: (close: CashCloseDto | null, failure: string | null) => Promise<void>;
@@ -105,6 +107,7 @@ export function CashCloseForm({
   const [note, setNote] = useState("");
   const [confirming, setConfirming] = useState(false);
   const [focused, setFocused] = useState(false);
+  const [noting, setNoting] = useState(false);
   const { failure, record, submitting } = useRecordCashClose(branch.id, fetcher, onClosed);
   const countedCentavos = parseCountedCentavos(counted);
   const differenceCentavos = countedCentavos === null ? null : countedCentavos - expectedCentavos;
@@ -136,7 +139,12 @@ export function CashCloseForm({
   );
 
   return (
-    <CashCloseFrame footer={footer} root={root}>
+    <CashCloseFrame
+      footer={footer}
+      keyboardOffset={keyboardOffset}
+      revealEnd={focused || noting}
+      root={root}
+    >
       {lead}
       <View style={styles.card}>
         <Text variant="titulo-fila">{question}</Text>
@@ -202,7 +210,9 @@ export function CashCloseForm({
           label="Nota"
           optional
           maxLength={500}
+          onBlur={() => setNoting(false)}
           onChangeText={setNote}
+          onFocus={() => setNoting(true)}
           testID="cash-close-note"
           value={note}
         />

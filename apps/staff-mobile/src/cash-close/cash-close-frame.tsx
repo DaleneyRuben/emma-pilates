@@ -13,13 +13,24 @@ import { ClippedFormScrollView } from "../ui/foot-column";
 export function CashCloseFrame({
   children,
   footer,
+  keyboardOffset,
+  revealEnd = false,
 }: {
   children: ReactNode;
   footer?: ReactNode;
+  /** AFT-018: the band's bottom, where the keyboard's avoidance measures from. */
+  keyboardOffset?: number;
+  /** AFT-018: while she types, the buttons and the hint scroll above the keyboard. */
+  revealEnd?: boolean;
   root?: boolean;
 }) {
   return (
-    <ClippedFormScrollView>
+    <ClippedFormScrollView
+      keyboardDismissMode="on-drag"
+      keyboardVerticalOffset={keyboardOffset}
+      revealEndWithKeyboard={revealEnd}
+      testID="cash-close"
+    >
       {children}
       {footer === undefined ? null : (
         <View style={styles.end} testID="cash-close-actions">

@@ -38,6 +38,8 @@ export function CashCloseScreen() {
   const [notice, setNotice] = useState<string | null>(null);
   // Pick C's «Sí hay efectivo en la caja» opens the count after all.
   const [countAnyway, setCountAnyway] = useState(false);
+  // AFT-018: the keyboard's avoidance measures from the body's top, under the band.
+  const [bandBottom, setBandBottom] = useState(0);
   const day = today.data?.status === 200 ? today.data.data : undefined;
   const blind = day?.blindCount === true;
 
@@ -128,6 +130,7 @@ export function CashCloseScreen() {
         branch={branches.branch}
         expectedCentavos={day.expectedCentavos}
         fetcher={fetcher}
+        keyboardOffset={bandBottom}
         key={branchId}
         lead={lead}
         onClosed={refresh}
@@ -159,11 +162,19 @@ export function CashCloseScreen() {
       style={[styles.screen, !root && bodyScroll.taskScreen]}
     >
       {/* E-S05T: the header spans the screen at the gutter; the count is centred. */}
-      {root ? (
-        <RootHeader eyebrow={where} label="Cerrar caja" title={title} />
-      ) : (
-        <BackBar back="Pagos" onBack={() => navigation.goBack()} subtitle={where} title={title} />
-      )}
+      <View
+        onLayout={(event) => {
+          const { height, y } = event.nativeEvent.layout;
+          setBandBottom(y + height);
+        }}
+        testID="cash-close-band"
+      >
+        {root ? (
+          <RootHeader eyebrow={where} label="Cerrar caja" title={title} />
+        ) : (
+          <BackBar back="Pagos" onBack={() => navigation.goBack()} subtitle={where} title={title} />
+        )}
+      </View>
       <CenteredCard maxWidth={520} style={styles.column}>
         {body}
       </CenteredCard>

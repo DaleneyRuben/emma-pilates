@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, waitFor } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
-import { DeviceEventEmitter, ScrollView } from "react-native";
+import { DeviceEventEmitter, KeyboardAvoidingView, ScrollView } from "react-native";
 
 import { assistantRoutes, openClientSearch } from "../assistant/assistant-fixtures";
 import { jsonResponse } from "../test-support";
@@ -49,13 +49,21 @@ describe("Cerrar caja with the keyboard up", () => {
   });
 
   it("measures the keyboard from under the band", async () => {
+    const offsets: unknown[] = [];
+    const render = KeyboardAvoidingView.prototype.render;
+    jest.spyOn(KeyboardAvoidingView.prototype, "render").mockImplementation(function (
+      this: KeyboardAvoidingView,
+    ) {
+      if (this.props.testID === "cash-close") offsets.push(this.props.keyboardVerticalOffset);
+      return render.call(this);
+    });
     const screen = await openCashClose();
 
     await fireEvent(screen.getByTestId("cash-close-band"), "layout", {
       nativeEvent: { layout: { height: 96, width: 390, x: 0, y: 47 } },
     });
 
-    expect(screen.getByTestId("cash-close")).toHaveProp("keyboardVerticalOffset", 143);
+    expect(offsets.at(-1)).toBe(143);
   });
 
   it("scrolls «Cerrar caja» above the keyboard only while she types the note", async () => {
