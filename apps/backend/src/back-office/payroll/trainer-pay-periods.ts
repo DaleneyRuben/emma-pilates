@@ -136,16 +136,14 @@ export const trainerPeriodOn = (
   trainerPeriodsBetween(rows, day, addDays(day, 1))[0] ?? null;
 
 // The day a change to `kind`, made on `today`, starts: the first start of the
-// new period once the one in force today has run out. Rows that start after
-// today are the change being replaced, so they are left out.
+// new period once the one in progress today has run out. A change still
+// waiting is replaced, but the short period it already began is the one in
+// progress (independent review, AFT-027).
 export const changeStartsOn = (
   rows: TrainerPeriodRow[],
   kind: TrainerPeriodKind,
   today: Date,
 ): Date => {
-  const inForce = rows.filter(
-    (row) => row.effectiveFrom.getTime() <= today.getTime(),
-  );
-  const current = trainerPeriodOn(inForce, today);
+  const current = trainerPeriodOn(rows, today);
   return firstStartFrom(kind, current === null ? today : current.until);
 };
