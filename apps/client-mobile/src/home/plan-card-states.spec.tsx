@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/re
 import { boliviaCivilDate, clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
+import { expectNeutralReason } from "../booking/blocked-footer-test-support";
 import { openDetail } from "../booking/session-detail-test-support";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
 
@@ -145,8 +146,8 @@ describe("Inicio and Mi plan plan cards", () => {
         }),
     });
 
-    expect(screen.getByText("Sin clases en tu plan")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeDisabled();
+    expectNeutralReason(screen, "Ya usaste tu pase de invitada.");
+    expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();
   });
 
   // Independent review: the Plan she bought covers a class on or after its

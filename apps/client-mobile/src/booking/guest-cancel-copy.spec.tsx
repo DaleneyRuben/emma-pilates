@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
-import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { boliviaCivilDate, clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
@@ -101,5 +101,52 @@ describe("Cancelling her guest class", () => {
     ).toBeOnTheScreen();
     expect(sheet.getByRole("button", { name: "Cancelar y perder mi clase" })).toBeOnTheScreen();
     expect(sheet.queryByText(/descuenta/)).toBeNull();
+  });
+
+  // Review of PR 455: a class on the days of a Plan bought over the pass is
+  // that Plan's, even once it took the Plan's last class.
+  it("keeps the plan's words for a class of the Plan bought over the pass", async () => {
+    const startsAt = insideWindowStartsAt;
+    const endsAt = new Date(startsAt.getTime() + 50 * 60 * 1_000);
+    const { screen } = await openDetail(
+      {
+        "/api/v1/clients/current/subscription": () =>
+          jsonResponse({
+            ...guestPass("2026-09-12T14:00:00.000Z"),
+            nextSubscription: {
+              id: "subscription-plan",
+              planName: "Mensual 12 clases",
+              originalClassAllowance: 12,
+              remainingClassAllowance: 0,
+              startsOn: boliviaCivilDate(new Date(Date.now() - 24 * hour)),
+              endsOn: boliviaCivilDate(new Date(Date.now() + 29 * 24 * hour)),
+            },
+          }),
+        "/api/v1/sessions/session-1": () =>
+          jsonResponse({
+            ...detail(3),
+            startsAt: startsAt.toISOString(),
+            endsAt: endsAt.toISOString(),
+            yourBooking: {
+              relation: "this_class",
+              bookingId: "booking-1",
+              classTypeName: "Reformer Pilates",
+              startsAt: startsAt.toISOString(),
+              endsAt: endsAt.toISOString(),
+            },
+          }),
+      },
+      5,
+      3,
+      {},
+      startsAt,
+    );
+
+    const footer = within(screen.getByTestId("session-footer"));
+    await fireEvent.press(await footer.findByRole("button", { name: "Cancelar reserva" }));
+
+    const sheet = within(await screen.findByTestId("session-late-cancel-sheet"));
+    expect(sheet.getByText("Faltan menos de 2 h 30: se descuenta de tu plan.")).toBeOnTheScreen();
+    expect(sheet.getByRole("button", { name: "Cancelar y descontar la clase" })).toBeOnTheScreen();
   });
 });

@@ -54,6 +54,37 @@ describe("the studio's rules for a guest", () => {
     }
   });
 
+  // Review of PR 455: a Plan bought over her pass waits in nextSubscription
+  // (FIX-019); she has bought one, so the plan's rules show.
+  it("keeps the plan's rules once she bought a Plan over her pass", async () => {
+    const screen = await openProfile(
+      createClientRuntime(
+        routeFetcher({
+          ...guestRoutes,
+          "/api/v1/clients/current/subscription": () =>
+            jsonResponse({
+              ...guestPass,
+              nextSubscription: {
+                id: "subscription-plan",
+                planName: "Mensual 12 clases",
+                originalClassAllowance: 12,
+                remainingClassAllowance: 12,
+                startsOn: "2026-10-12",
+                endsOn: "2026-11-11",
+              },
+            }),
+        }),
+      ),
+    );
+    await fireEvent.press(screen.getByRole("button", { name: /^El estudio/ }));
+    await fireEvent.press(await screen.findByRole("button", { name: /^Cómo funciona el estudio/ }));
+
+    await waitFor(() =>
+      expect(screen.getByText("Si cancelas después, se descuenta")).toBeOnTheScreen(),
+    );
+    expect(screen.queryByText("Cuando compres tu plan, verás aquí sus reglas")).toBeNull();
+  });
+
   it("says what an on-time cancel keeps in the welcome (C27b)", async () => {
     const screen = await openProfile(
       createClientRuntime(

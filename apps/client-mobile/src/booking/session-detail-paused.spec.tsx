@@ -2,7 +2,7 @@ import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-nati
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import { jsonResponse } from "../test-support";
-import { expectNeutralReason } from "./blocked-footer-test-support";
+import { expectNeutralReason, expectNoCancelRow } from "./blocked-footer-test-support";
 import { detail, openDetail, subscription } from "./session-detail-test-support";
 
 jest.setTimeout(20_000);
@@ -71,6 +71,8 @@ describe("Client Session detail while the Plan is on hold", () => {
     expectNeutralReason(screen, "Tu pago está en revisión. Podrás reservar cuando lo confirmemos.");
     expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Regularizar mi pago" })).toBeNull();
+    // Review of PR 455: a blocked state drops the cancel row (337h).
+    expectNoCancelRow(screen);
   });
 
   it("names the hold when the server refuses a Booking made before it showed", async () => {

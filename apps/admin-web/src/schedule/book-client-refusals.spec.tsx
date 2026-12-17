@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { http } from "msw";
 import {
   apiUrl,
@@ -88,11 +88,28 @@ describe("A refused booking from Horario", () => {
       ),
     ).toBeNull();
 
+    // Review of PR 455: another class, so the panel closes back to the week.
     await user.click(
       within(panel).getByRole("button", { name: "Elegir otra clase" }),
     );
-    expect(within(panel).getByLabelText("Buscar clienta")).toBeInTheDocument();
-    expect(within(panel).queryByRole("status")).toBeNull();
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("dialog", { name: "Reservar a una clienta" }),
+      ).toBeNull(),
+    );
+    expect(
+      screen.getByRole("button", { name: /Reformer Pilates, 07:00/ }),
+    ).toBeInTheDocument();
+  });
+
+  // RW-horario-reservar-confirmar (337i): the board's words for no classes left.
+  it("says the client has no classes left in her plan", async () => {
+    refuseWith(409, "no_eligible_subscription");
+    const { panel } = await confirmMariana();
+
+    expect(await within(panel).findByRole("status")).toHaveTextContent(
+      /^Mariana Peña no tiene clases disponibles en su plan\.$/,
+    );
   });
 
   it("says the class filled up without pointing to the waiting list", async () => {

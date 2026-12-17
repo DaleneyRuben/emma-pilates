@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/re
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
+import { expectNeutralReason } from "../booking/blocked-footer-test-support";
 import { openDetail } from "../booking/session-detail-test-support";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
 
@@ -111,8 +112,9 @@ describe("Guest Pass copy", () => {
       "/api/v1/clients/current/subscription": () => jsonResponse(guestPass(usedOn)),
     });
 
-    expect(screen.getByText("Sin clases en tu plan")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeDisabled();
+    // Review of PR 455: a spent pass reads as C04k6, before she taps too.
+    expectNeutralReason(screen, "Ya usaste tu pase de invitada.");
+    expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();
     expect(screen.getByRole("button", { name: "Comprar un plan" })).toBeOnTheScreen();
   });
 });

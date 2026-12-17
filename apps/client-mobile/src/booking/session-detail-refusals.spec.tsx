@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, waitFor } from "@testing-library/react-native";
+import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache, formatStartTime } from "@pilates/mobile-core";
 
 import { formatCivilDate } from "../home/home-format";
@@ -72,6 +72,22 @@ describe("Client Session detail after a refused Booking", () => {
 
     await waitFor(() => expect(screen.queryByText("Sobre la clase")).toBeNull());
     expect(screen.getByTestId("browse-day-strip")).toBeOnTheScreen();
+  });
+
+  // Review of PR 455: back from Comprar un plan, the class is read afresh.
+  it("forgets the refusal once she comes back from the plans", async () => {
+    const screen = await bookRefused({
+      "POST /api/v1/sessions/session-1/bookings": refuse("no_eligible_subscription"),
+    });
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Comprar un plan" }));
+    await waitFor(() => expect(screen.getByText("Elige tu plan")).toBeOnTheScreen());
+    await fireEvent.press(within(screen.getAllByTestId("screen-top-bar").at(-1)!).getAllByRole("button")[0]);
+
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeEnabled(),
+    );
+    expect(screen.queryByTestId("session-blocked-reason")).toBeNull();
   });
 
   // C04k: the owner's copy; Reservar stays on, as a retry may work.
