@@ -176,6 +176,8 @@ export const authorizationMatrix: Record<string, MatrixRow> = {
   'GET /api/v1/clients/current': both('deny'),
   'PATCH /api/v1/clients/current': both('deny'),
   'GET /api/v1/clients/current/subscription': both('deny'),
+  // AFT-048: «Avísame» is the Client's own.
+  'POST /api/v1/clients/current/presale-interest': both('deny'),
   'GET /api/v1/bookings': both('deny'),
   'POST /api/v1/purchase-intents': both('deny'),
   'GET /api/v1/purchase-intents/current': both('deny'),
