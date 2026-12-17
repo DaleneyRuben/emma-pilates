@@ -7,6 +7,10 @@ import { runScript } from '../../src/script-runner/run-script';
 import { scripts } from '../../src/script-runner/scripts';
 import { productionReset } from '../../src/script-runner/scripts/20261217-production-reset';
 import { confirmationPhrase } from '../../src/script-runner/scripts/production-reset/reset-guard';
+import {
+  listResetTables,
+  tablesWithoutPrivilege,
+} from '../../src/script-runner/scripts/production-reset/reset-tables';
 import { bootstrapFirstAdministrator } from '../../src/system-identity/bootstrap/bootstrap-first-administrator';
 import { PrismaAdministratorBootstrapUnitOfWork } from '../../src/system-identity/bootstrap/prisma-administrator-bootstrap-unit-of-work';
 import { AuthenticationLinkCipher } from '../../src/system-identity/security/authentication-link-cipher';
@@ -219,6 +223,37 @@ describe('the production reset script (REL-019)', () => {
         'production_reset_dry_run',
       ]),
     );
+  });
+
+  it('names a table it does not know, and leaves it alone', async () => {
+    await query(`create table public.reset_extra (id int)`);
+    try {
+      const logged = await run({ confirmation: confirmationPhrase }, true);
+      expect(
+        logged
+          .filter((l) => l.event === 'production_reset_table_skipped')
+          .map((l) => l.fields.table),
+      ).toEqual(['public.reset_extra']);
+    } finally {
+      await query(`drop table public.reset_extra`);
+    }
+  });
+
+  it('finds every table a role that does not own them could not empty', async () => {
+    const rollback = new Error('rollback');
+    await expect(
+      prisma.$transaction(async (tx) => {
+        const tables = await listResetTables(tx);
+        expect(await tablesWithoutPrivilege(tx, tables)).toEqual([]);
+        await tx.$executeRawUnsafe('create role production_reset_probe');
+        await tx.$executeRawUnsafe('set local role production_reset_probe');
+        const missing = await tablesWithoutPrivilege(tx, tables);
+        expect(missing).toHaveLength(
+          tables.filter((t) => t.action !== 'keep').length,
+        );
+        throw rollback;
+      }),
+    ).rejects.toBe(rollback);
   });
 
   it('changes nothing when any step fails: a table outside the reset that points at an Account stops the TRUNCATE', async () => {

@@ -6,7 +6,8 @@ import {
   resetTables,
   rowCount,
   rowsAfter,
-  unknownSchemas,
+  tablesWithoutPrivilege,
+  unknownTables,
 } from './production-reset/reset-tables';
 
 // The images bucket the reset leaves behind; emptied by hand (step 2 of
@@ -37,15 +38,19 @@ export const productionReset: ScriptDefinition = {
     if (refusal !== null) throw new Error(refusal);
     log('production_reset_target', { database, dryRun: context.dryRun });
 
-    for (const schema of await unknownSchemas(prisma)) {
-      log('production_reset_schema_skipped', { schema });
+    for (const table of await unknownTables(prisma)) {
+      log('production_reset_table_skipped', { table });
     }
     const tables = await listResetTables(prisma);
+    const unprivileged = await tablesWithoutPrivilege(prisma, tables);
+    if (unprivileged.length > 0) {
+      throw new Error(`reset_privilege_missing: ${unprivileged.join(', ')}`);
+    }
     let rowsRemoved = 0;
     for (const table of tables) {
       const rowsNow = await rowCount(prisma, table.sql);
       const after = await rowsAfter(prisma, table);
-      if (table.action === 'empty') rowsRemoved += rowsNow;
+      rowsRemoved += rowsNow - after;
       log('production_reset_table', {
         table: table.table,
         action: table.action,

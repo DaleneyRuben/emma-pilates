@@ -77,21 +77,54 @@ export const listResetTables = async (db: Db): Promise<ResetTable[]> => {
   return tables;
 };
 
-// Schemas with tables the reset neither empties nor knows, such as an
-// extension's; logged so a surprise is seen, never touched.
-export const unknownSchemas = async (db: Db): Promise<string[]> =>
+// pg-boss's configuration and Prisma's history, which the reset keeps.
+const knownKeptTables = [
+  'public._prisma_migrations',
+  'pgboss.bam',
+  'pgboss.queue',
+  'pgboss.schedule',
+  'pgboss.subscription',
+  'pgboss.version',
+];
+
+// Tables the reset neither empties nor knows (in `public`, `pgboss`, or an
+// extension's schema); logged so a surprise is seen, never touched.
+export const unknownTables = async (db: Db): Promise<string[]> =>
   (
-    await db.$queryRawUnsafe<{ schema: string }[]>(
-      `select distinct n.nspname as "schema"
+    await db.$queryRawUnsafe<{ table: string }[]>(
+      `select n.nspname || '.' || c.relname as "table"
          from pg_class c join pg_namespace n on n.oid = c.relnamespace
-        where c.relkind in ('r', 'p')
-          and n.nspname not in ('pg_catalog', 'information_schema', 'pg_toast',
-                                'public', 'pgboss')
+        where c.relkind in ('r', 'p') and not c.relispartition
+          and n.nspname not in ('pg_catalog', 'information_schema', 'pg_toast')
           and not (n.nspname = any($1::text[]))
+          and not (n.nspname = 'pgboss' and c.relname = any($2::text[]))
+          and not (n.nspname || '.' || c.relname = any($3::text[]))
         order by 1`,
       [...emptiedSchemas],
+      pgBossJobTables,
+      knownKeptTables,
     )
-  ).map((row) => row.schema);
+  ).map((row) => row.table);
+
+// Tables the connected role could not empty: TRUNCATE needs the privilege,
+// and switching a trigger off needs ownership. Checked on the dry run too, so
+// Aiven's non-superuser role is proven before the real run.
+export const tablesWithoutPrivilege = async (
+  db: Db,
+  tables: ResetTable[],
+): Promise<string[]> =>
+  (
+    await db.$queryRawUnsafe<{ table: string }[]>(
+      `select n.nspname || '.' || c.relname as "table"
+         from pg_class c join pg_namespace n on n.oid = c.relnamespace
+        where n.nspname || '.' || c.relname = any($1::text[])
+          and (not has_schema_privilege(n.oid, 'USAGE')
+               or not has_table_privilege(c.oid, 'TRUNCATE')
+               or not pg_has_role(current_user, c.relowner, 'USAGE'))
+        order by 1`,
+      tables.filter((t) => t.action !== 'keep').map((t) => t.table),
+    )
+  ).map((row) => row.table);
 
 export const rowCount = async (db: Db, sql: string): Promise<number> => {
   const [row] = await db.$queryRawUnsafe<{ count: number }[]>(
