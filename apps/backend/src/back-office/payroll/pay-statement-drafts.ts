@@ -20,7 +20,8 @@ export const rethrowPeriodOverlap = (error: unknown): never => {
   if (
     databaseCause(error).includes(
       'pay_statements_staff_member_period_no_overlap',
-    )
+    ) ||
+    databaseCause(error).includes('pay_statements_evaluation_outside_periods')
   ) {
     throw new BackOfficeError('pay_statement_period_overlaps');
   }
@@ -41,6 +42,25 @@ const withdraw = async (
     data: { deletedAt: now, updatedAt: now },
   });
 };
+
+// A draft that is no longer one of her periods is withdrawn with its lines;
+// one approved meanwhile is left as it is.
+export const withdrawDraft = (
+  prisma: PrismaClient,
+  statementId: string,
+  now: Date,
+): Promise<void> =>
+  prisma.$transaction(async (transaction) => {
+    const withdrawn = await transaction.payStatement.updateMany({
+      where: { id: statementId, state: 'DRAFT', deletedAt: null },
+      data: { deletedAt: now, updatedAt: now },
+    });
+    if (withdrawn.count === 0) return;
+    await transaction.payStatementLine.updateMany({
+      where: { payStatementId: statementId, deletedAt: null },
+      data: { deletedAt: now },
+    });
+  });
 
 export const replaceDraft = async (
   transaction: Transaction,

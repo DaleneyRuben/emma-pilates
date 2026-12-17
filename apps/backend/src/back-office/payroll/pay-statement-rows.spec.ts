@@ -9,6 +9,7 @@ const row = (
   month: new Date('2026-11-01T00:00:00.000Z'),
   periodStart: new Date('2026-11-01T00:00:00.000Z'),
   periodEnd: new Date('2026-12-01T00:00:00.000Z'),
+  evaluationId: null,
   state: 'DRAFT',
   totalCentavos: 350_000,
   salaryPaymentId: null,

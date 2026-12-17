@@ -1,3 +1,4 @@
+import { payTrainerBy } from './taught-class-support';
 import { BackOfficeError } from '../../src/back-office/back-office-errors';
 import { createPrismaPayStatements } from '../../src/back-office/payroll/prisma-pay-statements';
 import { trainerMonthFacts } from '../../src/back-office/payroll/trainer-pay-facts';
@@ -156,6 +157,8 @@ describe('trainer pay facts with attendance', () => {
       data: { sessionId: session.id, openedAt: new Date() },
     });
     const admin = await world.principalOf('paola.mendoza@example.com');
+    // AFT-027: a day is a statement of its own when she is paid daily.
+    await payTrainerBy(world, emmaId, 'DAILY', '2027-08-01');
     const day = {
       from: new Date('2027-08-02T00:00:00.000Z'),
       until: new Date('2027-08-03T00:00:00.000Z'),

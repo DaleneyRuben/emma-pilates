@@ -119,6 +119,29 @@ describe('trainer pay periods', () => {
     ]);
   });
 
+  it('runs a row whole up to a change recorded before the row began', () => {
+    const rows: TrainerPeriodRow[] = [
+      {
+        period: 'DAILY',
+        effectiveFrom: day('2027-06-01'),
+        createdAt: day('2027-05-20'),
+      },
+      {
+        period: 'MONTHLY',
+        effectiveFrom: day('2027-06-04'),
+        createdAt: day('2027-05-20'),
+      },
+    ];
+    expect(
+      shown(trainerPeriodsBetween(rows, day('2027-06-01'), day('2027-06-05'))),
+    ).toEqual([
+      'DAILY 2027-06-01..2027-06-02',
+      'DAILY 2027-06-02..2027-06-03',
+      'DAILY 2027-06-03..2027-06-04',
+      'MONTHLY 2027-06-04..2027-07-01',
+    ]);
+  });
+
   it('has no period before her first row and none for no rows', () => {
     expect(
       trainerPeriodsBetween([], day('2026-12-01'), day('2027-01-01')),

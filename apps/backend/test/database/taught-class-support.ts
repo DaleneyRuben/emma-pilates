@@ -57,3 +57,22 @@ export const taughtClassOn = async (
     },
   });
 };
+
+// AFT-027: from a day on she is paid by this period.
+export const payTrainerBy = (
+  world: EvaluationTestWorld,
+  staffMemberId: string,
+  period: 'DAILY' | 'WEEKLY' | 'SEMIMONTHLY' | 'MONTHLY',
+  effectiveFrom: string,
+) =>
+  world.prisma.staffPayPeriod.create({
+    data: {
+      staffMemberId,
+      period,
+      effectiveFrom: new Date(`${effectiveFrom}T00:00:00.000Z`),
+      // Chosen the day before it starts.
+      createdAt: new Date(
+        new Date(`${effectiveFrom}T12:00:00.000Z`).getTime() - 86_400_000,
+      ),
+    },
+  });

@@ -118,15 +118,21 @@ describe('a pay statement per evaluation', () => {
       { from: civil('2028-02-16'), until: civil('2028-02-17') },
       admin,
     );
-    expect(listed.map((row) => row.approvableOn)).toEqual([
-      civil('2028-02-16'),
-      civil('2028-02-16'),
-    ]);
+    expect(
+      listed
+        .filter((row) => row.staffMemberId === gabrielaId)
+        .map((row) => row.approvableOn),
+    ).toEqual([civil('2028-02-16'), civil('2028-02-16')]);
 
     // A redraft writes nothing new; a cancelled one is withdrawn.
     await world.prisma.evaluation.update({
       where: { id: unmarked.id },
-      data: { state: 'CANCELLED', cancelledAt: now },
+      data: {
+        state: 'CANCELLED',
+        cancelledAt: now,
+        cancelledByAccountId: admin.accountId,
+        cancellationCause: 'STAFF_CANCELLED',
+      },
     });
     await statements(now).draftMonth(civil('2028-02-01'));
     expect((await liveOf()).map((row) => row.evaluationId)).toEqual([

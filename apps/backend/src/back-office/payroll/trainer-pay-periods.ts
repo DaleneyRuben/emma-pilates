@@ -62,7 +62,6 @@ const firstStartFrom = (kind: TrainerPeriodKind, day: Date): Date => {
   return holding.from.getTime() === day.getTime() ? day : holding.until;
 };
 
-const later = (a: Date, b: Date) => (a.getTime() >= b.getTime() ? a : b);
 const earlier = (a: Date, b: Date) => (a.getTime() <= b.getTime() ? a : b);
 
 const sorted = (rows: TrainerPeriodRow[]) =>
@@ -86,13 +85,16 @@ export const trainerPeriodsBetween = (
     const start = row.effectiveFrom;
     let alignedUntil: Date | null = null;
     if (next !== undefined) {
-      const madeOn = later(boliviaDate(next.createdAt), start);
-      alignedUntil = earlier(
-        madeOn.getTime() >= next.effectiveFrom.getTime()
+      // A change recorded before this row began (or once its start was
+      // reached) leaves no short period: the row's periods run up to it.
+      const madeOn = boliviaDate(next.createdAt);
+      alignedUntil =
+        madeOn < start || madeOn >= next.effectiveFrom
           ? next.effectiveFrom
-          : calendarPeriodOf(row.period, madeOn).until,
-        next.effectiveFrom,
-      );
+          : earlier(
+              calendarPeriodOf(row.period, madeOn).until,
+              next.effectiveFrom,
+            );
     }
     let cursor = start;
     while (

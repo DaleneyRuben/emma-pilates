@@ -32,6 +32,7 @@ export const statementSelect = {
   month: true,
   periodStart: true,
   periodEnd: true,
+  evaluationId: true,
   state: true,
   totalCentavos: true,
   salaryPaymentId: true,
@@ -51,14 +52,25 @@ export type StatementRow = Prisma.PayStatementGetPayload<{
 // A period's pay is approved once it is over in Bolivia. The Coordinator's
 // renewal bonus counts purchases up to 7 days after the month's last Plans
 // end, so hers waits those 7 days too. The civil day it opens is shown on the
-// admin web so «Aprobar» is never offered before it (finding 105).
+// admin web so «Aprobar» is never offered before it (finding 105). AFT-027:
+// an Evaluation's statement is payable on its own day, as soon as it is held.
 export const approvableOn = (statement: {
+  periodStart?: Date;
   periodEnd: Date;
+  evaluationId?: string | null;
   staffMember: { role: string };
-}): Date =>
-  statement.staffMember.role === 'COORDINATOR'
+}): Date => {
+  if (
+    statement.evaluationId !== undefined &&
+    statement.evaluationId !== null &&
+    statement.periodStart !== undefined
+  ) {
+    return statement.periodStart;
+  }
+  return statement.staffMember.role === 'COORDINATOR'
     ? addCivilDays(statement.periodEnd, 7)
     : statement.periodEnd;
+};
 
 export const toView = (row: StatementRow) => ({
   id: row.id,

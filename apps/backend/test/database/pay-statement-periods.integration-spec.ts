@@ -1,3 +1,4 @@
+import { payTrainerBy } from './taught-class-support';
 import { randomUUID } from 'node:crypto';
 import { BackOfficeError } from '../../src/back-office/back-office-errors';
 import { coordinatorMonthFacts } from '../../src/back-office/payroll/coordinator-pay-facts';
@@ -172,6 +173,9 @@ describe('pay statements for any period', () => {
 
   it('drafts a Trainer’s day and approves it once the day is over in Bolivia', async () => {
     const admin = await administrator();
+    // AFT-027: Emma is paid daily in June, by month again from July.
+    await payTrainerBy(world, emmaId, 'DAILY', '2027-06-01');
+    await payTrainerBy(world, emmaId, 'MONTHLY', '2027-07-01');
     await classOn(emmaId, '2027-06-07');
     await classOn(emmaId, '2027-06-14');
     const day = period('2027-06-07', '2027-06-08');
@@ -211,7 +215,9 @@ describe('pay statements for any period', () => {
     expect(approved.state).toBe('approved');
   });
 
-  it('skips a month that holds an approved day, for the worker and the Administrator', async () => {
+  // AFT-027: whoever asks and for whichever window, each Trainer is drafted
+  // by her own periods, and an approved day is never drafted again.
+  it('drafts each Trainer by her own period, for the worker and the Administrator', async () => {
     const admin = await administrator();
     await classOn(danielaId, '2027-06-09');
     const june = civil('2027-06-01');
@@ -228,6 +234,11 @@ describe('pay statements for any period', () => {
       expect.objectContaining({
         periodStart: civil('2027-06-07'),
         state: 'APPROVED',
+      }),
+      expect.objectContaining({
+        periodStart: civil('2027-06-14'),
+        periodEnd: civil('2027-06-15'),
+        state: 'DRAFT',
       }),
     ]);
     await expect(liveOf(danielaId)).resolves.toEqual(
@@ -261,45 +272,27 @@ describe('pay statements for any period', () => {
     );
   });
 
-  it('replaces only drafts: a week replaces the month draft, and the worker then leaves the month alone', async () => {
+  it('never splits a monthly Trainer’s month for a shorter window', async () => {
     const admin = await administrator();
     const july = civil('2027-07-01');
     await classOn(emmaId, '2027-07-05');
     await classOn(emmaId, '2027-07-20');
 
     await statements().draftMonth(july);
-    await expect(liveOf(emmaId)).resolves.toContainEqual(
-      expect.objectContaining({ periodStart: july, totalCentavos: 13_000 }),
-    );
-
     await statements().draftPeriodAsAdministrator(
       period('2027-07-05', '2027-07-12'),
       admin,
     );
     await statements().draftMonth(july);
-    const afterWeek = (await liveOf(emmaId)).filter(
-      (row) => row.periodStart >= july,
-    );
-    expect(afterWeek).toEqual([
-      expect.objectContaining({
-        periodStart: civil('2027-07-05'),
-        periodEnd: civil('2027-07-12'),
-        state: 'DRAFT',
-        totalCentavos: 6_500,
-      }),
-    ]);
 
-    await statements().draftPeriodAsAdministrator(
-      period('2027-07-01', '2027-08-01'),
-      admin,
-    );
-    const afterMonth = (await liveOf(emmaId)).filter(
+    const inJuly = (await liveOf(emmaId)).filter(
       (row) => row.periodStart >= july,
     );
-    expect(afterMonth).toEqual([
+    expect(inJuly).toEqual([
       expect.objectContaining({
         periodStart: july,
         periodEnd: civil('2027-08-01'),
+        state: 'DRAFT',
         totalCentavos: 13_000,
       }),
     ]);

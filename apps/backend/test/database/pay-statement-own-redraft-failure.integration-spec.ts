@@ -1,3 +1,5 @@
+import { deterministicId } from '../../src/development-fixtures/deterministic-id';
+import { payTrainerBy } from './taught-class-support';
 import type { AuthenticatedPrincipal } from '../../src/system-identity/authentication/resolve-authenticated-principal';
 import {
   startEvaluationTestWorld,
@@ -15,6 +17,13 @@ describe('her own statements when the redraft fails', () => {
 
   beforeAll(async () => {
     world = await startEvaluationTestWorld();
+    // AFT-027: a day is a statement of its own when she is paid daily.
+    await payTrainerBy(
+      world,
+      deterministicId('staff-member:emma'),
+      'DAILY',
+      '2027-01-01',
+    );
     admin = await world.principalOf('paola.mendoza@example.com');
     emma = await world.principalOf('emma.vargas@example.com');
   });
