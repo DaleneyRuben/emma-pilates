@@ -3,6 +3,7 @@ import type {
   AdminClientDto,
   ClientAcquisitionDto,
   StaffMemberDto,
+  StaffPayPeriodDto,
 } from "@pilates/api-contracts";
 import { http } from "msw";
 import { centro, equipetrol, norte } from "./booking-handlers";
@@ -194,6 +195,15 @@ export const acquisitionHandler = (
   body: ClientAcquisitionDto = luciaAcquisition,
 ) =>
   http.get(apiUrl(`${clientsPath}/:clientId/acquisition`), () =>
+    jsonResponse(body),
+  );
+
+// AFT-026: a Trainer's pay period on AW24; Mensual with no change waiting by
+// default.
+export const payPeriodHandler = (
+  body: StaffPayPeriodDto = { period: "MONTHLY", change: null },
+) =>
+  http.get(apiUrl(`${staffMembersPath}/:staffMemberId/pay-period`), () =>
     jsonResponse(body),
   );
 

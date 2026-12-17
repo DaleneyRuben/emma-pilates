@@ -6,6 +6,7 @@ import {
   allBranchesHandler,
   emma,
   paolaMember,
+  payPeriodHandler,
   referralCodeHandler,
   rita,
   staffMembersPath,
@@ -45,6 +46,7 @@ describe("the member panel's photo upload", () => {
       ...signedInHandlers(),
       allBranchesHandler(),
       referralCodeHandler(),
+      payPeriodHandler(),
       http.get(apiUrl(staffMembersPath), () => {
         listReads += 1;
         return jsonResponse(staffPage([emma, paolaMember, rita, valentina]));

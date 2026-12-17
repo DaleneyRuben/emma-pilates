@@ -12,6 +12,7 @@ import {
   camila,
   emma,
   paolaMember,
+  payPeriodHandler,
   referralCodeHandler,
   staffMembersPath,
   staffPage,
@@ -46,6 +47,7 @@ describe("AW24 Editar miembro contact", () => {
       ...signedInHandlers(),
       allBranchesHandler(),
       referralCodeHandler(),
+      payPeriodHandler(),
     );
   });
 
