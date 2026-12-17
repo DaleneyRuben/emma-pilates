@@ -2,7 +2,10 @@ import type { PrismaClient } from '../../generated/prisma/client';
 import { boliviaDate } from '../../time/bolivia-time';
 import { withdrawDraft } from './pay-statement-drafts';
 import { civilText, type PayPeriod } from './pay-period';
-import { trainerPeriodsBetween } from './trainer-pay-periods';
+import {
+  trainerPeriodsBetween,
+  withMonthlyFromCreation,
+} from './trainer-pay-periods';
 import {
   redraftTrainerStatement,
   type TrainerFactsOfPeriod,
@@ -57,11 +60,18 @@ export const draftTrainerPeriods = async (
       createdAt: true,
     },
   });
-  const trainers = [...new Set(rows.map((row) => row.staffMemberId))];
+  // Every live Trainer, whether or not a row covers her from the start.
+  const trainers = await prisma.staffMember.findMany({
+    where: { role: 'TRAINER', deletedAt: null },
+    select: { id: true, createdAt: true },
+  });
   let drafted = 0;
-  for (const staffMemberId of trainers) {
+  for (const { id: staffMemberId, createdAt } of trainers) {
     const periods = trainerPeriodsBetween(
-      rows.filter((row) => row.staffMemberId === staffMemberId),
+      withMonthlyFromCreation(
+        rows.filter((row) => row.staffMemberId === staffMemberId),
+        createdAt,
+      ),
       input.window.from,
       input.window.until,
     ).filter((period) => period.from <= today);

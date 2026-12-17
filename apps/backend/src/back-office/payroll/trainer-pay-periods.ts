@@ -128,6 +128,27 @@ export const trainerPeriodsBetween = (
   );
 };
 
+// Independent review (AFT-027): a Trainer no row covers from the start (one
+// restored, or made another way) is paid by month from the month she was
+// created, as the migration seeded every Trainer; her later rows follow.
+export const withMonthlyFromCreation = (
+  rows: TrainerPeriodRow[],
+  createdAt: Date,
+): TrainerPeriodRow[] => {
+  const created = boliviaDate(createdAt);
+  const month = new Date(
+    Date.UTC(created.getUTCFullYear(), created.getUTCMonth(), 1),
+  );
+  const sorted = [...rows].sort(
+    (a, b) => a.effectiveFrom.getTime() - b.effectiveFrom.getTime(),
+  );
+  const first = sorted[0];
+  if (first !== undefined && first.effectiveFrom.getTime() <= month.getTime()) {
+    return sorted;
+  }
+  return [{ period: 'MONTHLY', effectiveFrom: month, createdAt }, ...sorted];
+};
+
 /** Her period that holds a civil day, or null before her first row. */
 export const trainerPeriodOn = (
   rows: TrainerPeriodRow[],
