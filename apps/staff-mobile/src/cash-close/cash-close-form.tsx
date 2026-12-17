@@ -142,7 +142,9 @@ export function CashCloseForm({
     <CashCloseFrame
       footer={footer}
       keyboardOffset={keyboardOffset}
-      revealEnd={focused || noting}
+      // Review of PR 455: a blind count fits above the keyboard with its
+      // buttons; otherwise the difference grows under the count, which stays.
+      revealEnd={noting || (blind && focused)}
       root={root}
     >
       {lead}
