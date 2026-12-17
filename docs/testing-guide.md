@@ -15061,7 +15061,7 @@ F. **Studio rules copy (AFT-020).** Perfil › El estudio › Cómo funciona el
    later cancel deducts the class, 10 minutes of tolerance, anti-slip socks are
    mandatory, and never call a cancellation «gratis». Nothing changed: this
    check found them already right.
-G. **The password stays filled while signing in (both apps, AFT-047).** On a
+G. **Superseded by Test 248 (follow-up 340): skip.** **The password stays filled while signing in (both apps, AFT-047).** On a
    phone with Face ID or a fingerprint enrolled (where the app offers biometric
    sign-in; elsewhere the field was never emptied), type the email and password
    and tap «Iniciar sesión»: while the button spins the
@@ -15195,3 +15195,89 @@ I. **Notices at 09:00 (E-F06p, E-F07p).** Run the worker on the day a period
    the next notice names both days' payments. A period with a class still in
    review reads «Sueldo sin revisar · 1 clase en revisión», stays out of
    «Sueldos por pagar», and sends the Trainer nothing.
+
+## Test 247: the invoice viewer on the light ground and on tablets, and the payout QR on tablets (AFT-049, AFT-053, follow-ups 341 and 341a, 2026-12-17)
+
+Same setup as Test 243. Boards: phone `staff/phone/E-D29`, `client/phone/C17v`;
+tablet `staff/tablet/E-D29T`, `E-D29TH`, `E-D29T2`, `client/tablet/17Tv` (and its
+`-horizontal` and `-android`), `E-D36T`, `E-D36TH`, `E-D36T2`, `E-D36fT`,
+`E-D36fTH`, `E-D36fT2`. Check on all four devices, the iPad in both
+orientations.
+
+A. **Light ground (phone and tablet, both apps).** Open a two-page PDF invoice
+   (Staff «Factura del pago», Client Factura). The viewer has the screens'
+   `rosa[50]` ground, not Rosa profundo; the status bar text is dark; the ✕ and
+   «… · 1 de 2» are Rosa profundo; each page is a white card with a 1 pt Rosa
+   arcilla rule and the soft card shadow, 12 pt apart; «Cambiar archivo»
+   (staff) and «Descargar» (client) are the solid Rosa profundo button.
+B. **Phone.** The page fills the width less 16 pt on each side; the button is
+   under the pages.
+C. **Tablet portrait (iPad, `Pilates_Tablet` in portrait if available).** One
+   centred 560 pt column: the header, the pages and the button all 560 pt wide.
+D. **Tablet landscape (iPad, `Pilates_Tablet`).** Each page fits the height
+   (about 450 × 636 on the iPad); the header and the button narrow to the
+   page's width; the button is in view without scrolling; the next page comes
+   with a scroll.
+E. **Zoom.** Pinch (and double tap on Android) still zoom as in Test 243, on
+   phones and tablets; a zoomed page is not cut at the column's edge.
+F. **Not changed.** The invoice photo (E-D21b), the payment receipt (E-D04g) and
+   the receipt in Mis pagos (E-M01i) still open on Rosa profundo.
+G. **Payout QR on tablets (E-D36T, E-D36fT).** As the Administrator: Sueldos ›
+   a Staff Member with a payout QR › «Ver QR», on the iPad in landscape and the
+   `Pilates_Tablet`. Pagar sueldo stays on the left and the QR on the right,
+   with «Guardar en fotos», «Compartir» and «Avisar un problema»; «Guardar en
+   fotos» shows «Guardado en Fotos.».
+
+## Test 248: passwords saved by the phone (AFT-052, follow-up 340, 2026-12-17)
+
+The phone's own password saving needs a signed build with the
+`webcredentials` entitlement and an `apple-app-site-association` it can reach,
+so the iOS «Save Password?» and the filled password are checked on a
+TestFlight or store build on a real iPhone (an owner check, like Test 244 G
+was). Before that, ship the backend first and check
+`https://app-site-association.cdn-apple.com/a/v1/links.emmapilatesstudio.com`
+lists `webcredentials` with both apps. On Simulators and emulators check the
+rest. Boards: `client/phone/C01r-iniciar-sesion-contrasena-del-telefono`,
+`C01b11`, `C21s`, `C01q`, `C02k`; `staff/phone/E-A01g`, `E-A06g`, `E-A06bg`,
+`E-A11a`, `E-A11b`; and their tablet boards (`01Tr`, `01Tb2`, `21Ts`, `02Tf`,
+`E-A14gT`, `E-A06gT`, `E-A06bgT`, `E-A11aT`).
+
+A. **The association file.** `GET /.well-known/apple-app-site-association` on
+   this branch's API answers `applinks` as before and `webcredentials` with
+   `SN44D2645V.com.emmapilates.client`, `….client.staging`,
+   `….staff` and `….staff.staging`.
+B. **Sign-in fields (both apps).** On Iniciar sesión, with Face ID or a
+   fingerprint enrolled: the e-mail field offers the phone's saved accounts
+   (iOS QuickType «Contraseñas», Android autofill) and the password is filled
+   with it. While she signs in the password stays as typed (no emptied or
+   locked field).
+C. **Save Password? (real iPhone, owner check).** Sign in with a password not
+   saved yet: iOS offers «¿Guardar la contraseña?» for
+   «links.emmapilatesstudio.com». Accept: the next sign-in fills it. On Android
+   Google offers to save it.
+D. **New passwords.** Crea tu cuenta (client), Activar cuenta (staff) and Crea
+   una contraseña nueva (both): iOS suggests a strong password in «Contraseña»
+   and fills «Confirmar contraseña» with it; after saving, the phone offers to
+   keep it.
+E. **«¿Entrar con Face ID?» (C01q, C02k, E-A11a, E-A11b).** After the first
+   password sign-in on a phone with biometrics enrolled: it opens on Inicio
+   (client) or Mi agenda (staff) about a second and a half after landing,
+   never over Iniciar sesión and never on top of the system's save prompt
+   (with the prompt up it waits until it is answered). ✕ declines it and it
+   does not come back on its own; Perfil still has the switch. Sign out and in
+   again: no offer. Without biometrics: no offer.
+F. **Tablet.** On the staff tablet the offer is the centred dialog (E-A11aT).
+   On the client tablet it is the app's centred tablet sheet: 02Tf draws a
+   full-width bottom sheet, which the design principles' tablet rule does not
+   use; this is waiting for Diseño to confirm.
+G. **Notifications after it (staff).** On the staff app's first landing with
+   the Face ID offer, after it is answered the notifications offer does **not**
+   open; close and open the app: «Entérate al momento» opens then. A Client's
+   «Avísame» still asks for notifications at once after the Face ID offer.
+H. **After a password reset.** Open a reset link, create a new password: she
+   lands on Inicio signed in and, with biometrics enrolled and the offer never
+   answered, «¿Entrar con Face ID?» opens there.
+I. **Staging build.** A staging build claims
+   `webcredentials:links-staging.emmapilatesstudio.com`, never the production
+   host.
+
