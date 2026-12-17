@@ -174,6 +174,8 @@ describe("AW22 Cerrar cuenta", () => {
     expect(await within(dialog).findByRole("status")).toHaveTextContent(
       /^No se puede cerrar todavía: tiene un pago por QR en revisión\.$/,
     );
+    expect(within(dialog).getByRole("status")).toHaveAttribute("data-notice", "neutral");
+    expect(within(dialog).getByRole("status")).toHaveAttribute("data-icon", "info");
     expect(within(dialog).queryByRole("alert")).toBeNull();
     expect(
       within(dialog).getByRole("link", { name: "Ir a Pagos" }),

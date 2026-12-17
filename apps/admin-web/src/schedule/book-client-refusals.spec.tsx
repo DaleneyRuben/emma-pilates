@@ -102,6 +102,9 @@ describe("A refused booking from Horario", () => {
     expect(await within(panel).findByRole("status")).toHaveTextContent(
       /^La clase se llenó mientras elegías\.$/,
     );
+    // RW-horario-reservar-rechazada: the boards' white «aviso» led by the info glyph.
+    expect(within(panel).getByRole("status")).toHaveAttribute("data-notice", "neutral");
+    expect(within(panel).getByRole("status")).toHaveAttribute("data-icon", "info");
     expect(
       within(panel).getByRole("button", { name: "Elegir otra clase" }),
     ).toBeInTheDocument();
