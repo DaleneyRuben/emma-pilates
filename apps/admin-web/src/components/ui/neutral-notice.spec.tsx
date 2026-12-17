@@ -5,7 +5,9 @@ import { NeutralNotice } from "./neutral-notice";
 // white (#FFFBFB) with no ring, an 18 px glyph before the words in ink.
 describe("NeutralNotice", () => {
   it("draws the white aviso with its glyph before the words", () => {
-    render(<NeutralNotice icon="info">No se puede cerrar todavía.</NeutralNotice>);
+    render(
+      <NeutralNotice icon="info">No se puede cerrar todavía.</NeutralNotice>,
+    );
 
     const notice = screen.getByRole("status");
     expect(notice).toHaveTextContent("No se puede cerrar todavía.");
@@ -17,7 +19,11 @@ describe("NeutralNotice", () => {
   });
 
   it("can lead with the clock for a date to wait for", () => {
-    render(<NeutralNotice icon="clock">Se aprueba desde el 8 de diciembre.</NeutralNotice>);
+    render(
+      <NeutralNotice icon="clock">
+        Se aprueba desde el 8 de diciembre.
+      </NeutralNotice>,
+    );
 
     expect(screen.getByRole("status")).toHaveAttribute("data-icon", "clock");
   });

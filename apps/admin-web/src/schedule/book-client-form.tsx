@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Search } from "lucide-react";
 import { useState } from "react";
 import { avisoClass } from "../components/ui/aviso";
+import { NeutralNotice } from "../components/ui/neutral-notice";
 import { Button } from "../components/ui/button";
 import { InlineError } from "../components/ui/inline-error";
 import { Input } from "../components/ui/input";
@@ -149,9 +150,7 @@ export function BookClientForm({
             // Follow-ups 337i and 337j (Option A): the refusal once, in one
             // neutral line, and one way on; no grey «Confirmar la reserva».
             <>
-              <p role="status" className={avisoClass}>
-                {failure.text}
-              </p>
+              <NeutralNotice icon="info">{failure.text}</NeutralNotice>
               <div className="flex flex-wrap gap-2">
                 <Button variant="outline" onClick={pickAnother}>
                   Elegir otra clase

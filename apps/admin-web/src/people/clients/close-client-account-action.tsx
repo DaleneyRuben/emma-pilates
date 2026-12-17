@@ -9,7 +9,7 @@ import { useState } from "react";
 import { adminFetch } from "../../api/fetcher";
 import { isApiError } from "../../api/problem";
 import { ActionRow } from "../../components/panel/action-rows";
-import { avisoClass } from "../../components/ui/aviso";
+import { NeutralNotice } from "../../components/ui/neutral-notice";
 import { Button } from "../../components/ui/button";
 import { ConfirmDialog } from "../../components/ui/confirm-dialog";
 import { InlineError } from "../../components/ui/inline-error";
@@ -87,9 +87,9 @@ export function CloseClientAccountAction({
         </p>
         {refused ? (
           // Follow-up 337i (Option A): the reason once, in one neutral line.
-          <p role="status" className={avisoClass}>
+          <NeutralNotice icon="info">
             No se puede cerrar todavía: tiene un pago por QR en revisión.
-          </p>
+          </NeutralNotice>
         ) : null}
         {outcome === "failed" ? (
           <InlineError>

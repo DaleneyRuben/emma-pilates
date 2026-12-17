@@ -4,7 +4,7 @@ import {
   type StaffMemberDto,
 } from "@pilates/api-contracts";
 import { useId, useState } from "react";
-import { avisoClass } from "../../components/ui/aviso";
+import { NeutralNotice } from "../../components/ui/neutral-notice";
 import { Button } from "../../components/ui/button";
 import { TextLink } from "../../components/ui/text-link";
 import { addDays, boliviaToday, formatDayMonth } from "../../lib/bolivia-time";
@@ -101,13 +101,13 @@ export function StatementCard({
         {waits ? (
           // Follow-up 337i (Option A): why it waits and from when, once, in
           // one neutral line; no grey button (BKO-007 for her bonus).
-          <p className={avisoClass}>
+          <NeutralNotice icon="clock">
             {`${
               member?.role === "coordinator"
                 ? "Su bono espera las renovaciones"
                 : `El rango llega hasta el ${formatDayMonth(addDays(statement.periodEnd, -1))}`
             }: se aprueba desde el ${formatDayMonth(statement.approvableOn)}.`}
-          </p>
+          </NeutralNotice>
         ) : null}
       </div>
       <ApproveStatementDialog
