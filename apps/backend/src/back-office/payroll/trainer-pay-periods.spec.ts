@@ -69,6 +69,37 @@ describe('trainer pay periods', () => {
     );
   });
 
+  // Independent review (AFT-027): a short period already running is the
+  // period in progress, so a later change starts once it runs out.
+  it('starts a change made during a short period once that one runs out', () => {
+    const waiting: TrainerPeriodRow[] = [
+      {
+        period: 'WEEKLY',
+        effectiveFrom: day('2026-12-07'),
+        createdAt: day('2026-11-20'),
+      },
+      // Chosen on Wednesday 23 December: short 28-31 December.
+      {
+        period: 'SEMIMONTHLY',
+        effectiveFrom: day('2027-01-01'),
+        createdAt: day('2026-12-23'),
+      },
+    ];
+    expect(
+      text(changeStartsOn(waiting, 'SEMIMONTHLY', day('2026-12-29'))),
+    ).toBe('2027-01-01');
+    expect(text(changeStartsOn(waiting, 'MONTHLY', day('2026-12-29')))).toBe(
+      '2027-01-01',
+    );
+    // Before the short period starts, the week in force still decides.
+    expect(text(changeStartsOn(waiting, 'MONTHLY', day('2026-12-24')))).toBe(
+      '2027-01-01',
+    );
+    expect(text(changeStartsOn(waiting, 'DAILY', day('2026-12-24')))).toBe(
+      '2026-12-28',
+    );
+  });
+
   it('walks her periods, the leftover days of a change as one short period', () => {
     const rows: TrainerPeriodRow[] = [
       {
