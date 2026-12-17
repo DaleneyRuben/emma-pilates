@@ -81,12 +81,15 @@ export function BookClientForm({
   full,
   nextPosition,
   onBooked,
+  onChooseAnotherClass,
 }: {
   session: AdministratorSessionAvailabilityDto;
   branchId: string;
   full: boolean;
   nextPosition: number;
   onBooked: (notice: string) => void;
+  /** 337i: a refused booking goes back to the week to pick another class. */
+  onChooseAnotherClass: () => void;
 }) {
   const [q, setQ] = useState("");
   const [picked, setPicked] = useState<AdminClientDto | null>(null);
@@ -152,7 +155,7 @@ export function BookClientForm({
             <>
               <NeutralNotice icon="info">{failure.text}</NeutralNotice>
               <div className="flex flex-wrap gap-2">
-                <Button variant="outline" onClick={pickAnother}>
+                <Button variant="outline" onClick={onChooseAnotherClass}>
                   Elegir otra clase
                 </Button>
               </div>

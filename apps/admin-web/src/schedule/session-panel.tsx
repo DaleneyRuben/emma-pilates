@@ -29,11 +29,13 @@ function BookingView({
   branchId,
   onBack,
   onBooked,
+  onClose,
 }: {
   session: Session;
   branchId: string;
   onBack: () => void;
   onBooked: (notice: string) => void;
+  onClose: () => void;
 }) {
   const roster = useQuery(sessionRosterQueryOptions(session.id));
   const waiting = roster.data?.waitlist.length ?? session.waitlistCount;
@@ -54,6 +56,7 @@ function BookingView({
         }
         nextPosition={waiting + 1}
         onBooked={onBooked}
+        onChooseAnotherClass={onClose}
       />
     </div>
   );
@@ -131,6 +134,7 @@ export function SessionPanel({
           session={session}
           branchId={branch.id}
           onBack={() => setBookingFor(null)}
+          onClose={close}
           onBooked={(text) => {
             setBookingFor(null);
             setNotice({ id: session.id, text });

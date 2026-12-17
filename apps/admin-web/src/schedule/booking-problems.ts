@@ -7,8 +7,9 @@ const problems: Record<string, (name: string) => string> = {
   session_full: () => "La clase se llenó mientras elegías.",
   session_has_capacity: () =>
     "Se liberó un lugar. Vuelve y resérvala directamente.",
+  // RW-horario-reservar-confirmar (follow-up 337i).
   no_eligible_subscription: (name) =>
-    `${name} no tiene un plan activo con clases para esta fecha.`,
+    `${name} no tiene clases disponibles en su plan.`,
   booking_overlap: (name) => `${name} ya tiene otra clase a esa hora.`,
   active_booking_exists: (name) => `${name} ya está reservada en esta clase.`,
   active_waitlist_entry_exists: (name) =>
