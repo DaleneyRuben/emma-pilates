@@ -15130,4 +15130,9 @@ I. **Notices at 09:00 (E-F06p, E-F07p).** Run the worker on the day a period
    in «Por revisar» and opening Sueldos; on the lock screen they read «Sueldos
    por pagar» and «Un sueldo sin revisar». Andrea gets «Falta la asistencia de
    Reformer (mar 15 dic)» / «Guárdala para revisar tu quincena.», which opens
-   Mis pagos. Running the worker again that day sends nothing new.
+   Mis pagos. Running the worker again that day sends nothing new. The
+   notice names what became payable since the last one: an Evaluation held
+   after 09:00 is named the next morning, and after a day the worker missed,
+   the next notice names both days' payments. A period with a class still in
+   review reads «Sueldo sin revisar · 1 clase en revisión», stays out of
+   «Sueldos por pagar», and sends the Trainer nothing.
