@@ -56,6 +56,9 @@ function NativeZoom({ children, contentContainerStyle, onScroll }: PagesProps) {
 
 function AndroidZoomablePages({ children, contentContainerStyle, onScroll }: PagesProps) {
   const [zoomed, setZoomed] = useState(false);
+  // Second review of PR #458: a pinch from 1× stops the pages' scroll too, or
+  // the leading finger would scroll them under the zoom.
+  const [pinchingPages, setPinchingPages] = useState(false);
   const scale = useSharedValue(minZoom);
   const x = useSharedValue(0);
   const y = useSharedValue(0);
@@ -108,6 +111,7 @@ function AndroidZoomablePages({ children, contentContainerStyle, onScroll }: Pag
     .simultaneousWithExternalGesture(pages)
     .onStart((event) => {
       pinching.value = true;
+      runOnJS(setPinchingPages)(true);
       beginPinch(event.focalX, event.focalY);
     })
     .onUpdate((event) => {
@@ -115,6 +119,7 @@ function AndroidZoomablePages({ children, contentContainerStyle, onScroll }: Pag
     })
     .onFinalize(() => {
       pinching.value = false;
+      runOnJS(setPinchingPages)(false);
       settle();
     });
 
@@ -172,7 +177,7 @@ function AndroidZoomablePages({ children, contentContainerStyle, onScroll }: Pag
             <ScrollView
               contentContainerStyle={contentContainerStyle}
               onScroll={onScroll}
-              scrollEnabled={!zoomed}
+              scrollEnabled={!zoomed && !pinchingPages}
               scrollEventThrottle={64}
               testID="pdf-invoice-pages"
             >
