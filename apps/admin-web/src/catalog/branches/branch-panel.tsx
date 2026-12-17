@@ -23,14 +23,21 @@ import { Button } from "../../components/ui/button";
 import { ConfirmDialog } from "../../components/ui/confirm-dialog";
 import { InlineError } from "../../components/ui/inline-error";
 import { Input } from "../../components/ui/input";
+import {
+  BranchContactFields,
+  contactDefaults,
+  contactSchema,
+} from "./branch-contact-fields";
 import { useBranchChange } from "./branch-queries";
 
 const branchSchema = z.object({
   name: z.string().trim().min(1, "Escribe el nombre.").max(80),
   address: z.string().trim().min(1, "Escribe la dirección.").max(160),
+  ...contactSchema,
 });
 
-type BranchValues = z.infer<typeof branchSchema>;
+type BranchInput = z.input<typeof branchSchema>;
+type BranchOutput = z.output<typeof branchSchema>;
 
 const failureMessage = (error: unknown): string => {
   if (!isApiError(error)) return "No pudimos guardar. Inténtalo de nuevo.";
@@ -49,7 +56,8 @@ const failureMessage = (error: unknown): string => {
   }
 };
 
-// AW20: name and address; an existing Branch can also be archived, which
+// AW20: name and address, with the Maps link and WhatsApp numbers the
+// Client app shows (RW-ajustes-sucursal-editar-contacto); an existing Branch can also be archived, which
 // the backend refuses while upcoming work still depends on it (ADM-001 A1).
 export function BranchPanelForm({
   branch,
@@ -61,9 +69,13 @@ export function BranchPanelForm({
   const change = useBranchChange();
   const [failure, setFailure] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
-  const form = useForm<BranchValues>({
+  const form = useForm<BranchInput, unknown, BranchOutput>({
     resolver: zodResolver(branchSchema),
-    defaultValues: { name: branch?.name ?? "", address: branch?.address ?? "" },
+    defaultValues: {
+      name: branch?.name ?? "",
+      address: branch?.address ?? "",
+      ...contactDefaults(branch),
+    },
   });
 
   const submit = form.handleSubmit(async (input) => {
@@ -133,6 +145,7 @@ export function BranchPanelForm({
               </FormItem>
             )}
           />
+          <BranchContactFields />
           {branch === undefined ? null : (
             <p className="rounded-control border border-borde bg-superficie px-3 py-2 tipo-compacto text-texto">
               Esta sucursal ya aparece en el selector de la barra superior y en
