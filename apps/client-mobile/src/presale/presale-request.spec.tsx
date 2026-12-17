@@ -101,6 +101,12 @@ describe("«Avísame cuando empiece la preventa»", () => {
     expect(screen.queryByText(offerTitle)).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Cerrar" }));
 
+    // Review of PR #458: iOS shows one modal at a time, so the offer waits
+    // until the mobile sheet has slid away.
+    expect(screen.queryByText(offerTitle)).toBeNull();
+    for (const sheet of screen.getAllByTestId("phone-prompt-sheet-modal")) {
+      await fireEvent(sheet, "dismiss");
+    }
     expect(await screen.findByText(offerTitle)).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Activar notificaciones" }));
     expect(await screen.findByText("Te avisaremos cuando empiece la preventa.")).toBeOnTheScreen();
