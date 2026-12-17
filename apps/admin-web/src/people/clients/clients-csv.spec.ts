@@ -10,6 +10,8 @@ const isabel: AdminClientExportRowDto = {
   phone: "+591 70011003",
   clientSince: "2026-09-02",
   lastClassOn: "2026-11-19",
+  // Follow-up 338b: 21:30 on 16 December in Bolivia.
+  presaleRequestedAt: "2026-12-17T01:30:00.000Z",
 };
 
 // FIX-065 (walkthrough finding 91): Clientas › «Exportar CSV», the columns
@@ -26,14 +28,15 @@ describe("the Clientas CSV", () => {
           subscriptionStatus: "expired",
           phone: null,
           lastClassOn: null,
+          presaleRequestedAt: null,
         },
         { ...isabel, name: "Mariana Peña", subscriptionStatus: "none" },
       ]),
     ).toBe(
-      "﻿Nombre,Estado,Correo,Teléfono,Desde,Última clase\r\n" +
-        "Isabel Arce,Activo,isabel@example.com,+591 70011003,02/09/2026,19/11/2026\r\n" +
-        "Sofía Guzmán,Expirado,isabel@example.com,,02/09/2026,\r\n" +
-        "Mariana Peña,Sin plan,isabel@example.com,+591 70011003,02/09/2026,19/11/2026\r\n",
+      "﻿Nombre,Estado,Correo,Teléfono,Desde,Última clase,Pidió aviso\r\n" +
+        "Isabel Arce,Activo,isabel@example.com,+591 70011003,02/09/2026,19/11/2026,16/12/2026\r\n" +
+        "Sofía Guzmán,Expirado,isabel@example.com,,02/09/2026,,\r\n" +
+        "Mariana Peña,Sin plan,isabel@example.com,+591 70011003,02/09/2026,19/11/2026,16/12/2026\r\n",
     );
   });
 
@@ -51,7 +54,7 @@ describe("the Clientas CSV", () => {
         { ...isabel, name: 'Ana "Anita" Rojas, hija', phone: "a\nb" },
       ]).split("\r\n")[1],
     ).toBe(
-      '"Ana ""Anita"" Rojas, hija",Activo,isabel@example.com,"a\nb",02/09/2026,19/11/2026',
+      '"Ana ""Anita"" Rojas, hija",Activo,isabel@example.com,"a\nb",02/09/2026,19/11/2026,16/12/2026',
     );
   });
 
@@ -73,6 +76,7 @@ describe("the Clientas CSV", () => {
     ["founder", "clientas-fundadora-2026-10-20.csv"],
     ["expiring", "clientas-por-vencer-2026-10-20.csv"],
     ["unbooked", "clientas-sin-reservar-2026-10-20.csv"],
+    ["presale", "clientas-avisame-2026-10-20.csv"],
     ["closed", "clientas-cuenta-cerrada-2026-10-20.csv"],
   ] as const)(
     "names the file after the chip %s and the Bolivia date",

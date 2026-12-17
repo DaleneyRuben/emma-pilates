@@ -70,6 +70,7 @@ export const clientPage = (
     founderClientCount: number;
     expiringClientCount: number;
     unbookedClientCount: number;
+    presaleClientCount: number;
   }> = {},
 ) => ({
   items,
@@ -81,6 +82,7 @@ export const clientPage = (
   founderClientCount: extra.founderClientCount ?? 12,
   expiringClientCount: extra.expiringClientCount ?? 4,
   unbookedClientCount: extra.unbookedClientCount ?? 9,
+  presaleClientCount: extra.presaleClientCount ?? 3,
 });
 
 export const luciaDetail: AdminClientDetailDto = {
