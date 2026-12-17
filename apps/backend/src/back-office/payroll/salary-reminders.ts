@@ -3,8 +3,13 @@ import { dateTriggeredPushInstant } from '../../notifications/date-triggered-pus
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
 import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
 import { bolivianosText } from './pay-line-detail';
-import { civilText, isWholeMonth } from './pay-period';
-import { monthName, payPeriodLabel } from './pay-period-label';
+import { civilText } from './pay-period';
+import {
+  monthName,
+  payPeriodLabel,
+  payPeriodShape,
+  type PayPeriodShape,
+} from './pay-period-label';
 import { approvableOn, lineKinds } from './pay-statement-rows';
 
 // A worker that was down for a few days still says a waiting statement
@@ -23,6 +28,32 @@ const administratorAccounts = (prisma: PrismaClient) =>
 
 const firstName = (name: string) => name.split(' ')[0];
 
+// The last day before today, within the lookback, whose `salaries_due` was
+// recorded; the start of the lookback when none was.
+const lastAnnouncedDay = async (
+  prisma: PrismaClient,
+  from: Date,
+  today: Date,
+): Promise<Date> => {
+  const days: Date[] = [];
+  for (let day = from; day < today; day = addCivilDays(day, 1)) days.push(day);
+  const told = await prisma.notification.findMany({
+    where: {
+      type: 'salaries_due',
+      businessEventKey: {
+        in: days.map((day) => `salaries-due:${civilText(day)}`),
+      },
+    },
+    select: { businessEventKey: true },
+  });
+  const toldKeys = new Set(told.map((notice) => notice.businessEventKey));
+  return (
+    days
+      .filter((day) => toldKeys.has(`salaries-due:${civilText(day)}`))
+      .at(-1) ?? from
+  );
+};
+
 // «Mónica, Daniela y Gabriela ya se pueden pagar», at most three names.
 const payableText = (names: string[]): string => {
   if (names.length === 1) return `${names[0]} ya se puede pagar`;
@@ -33,16 +64,25 @@ const payableText = (names: string[]): string => {
   return `${shown.slice(0, -1).join(', ')} y ${shown.at(-1)} ya se pueden pagar`;
 };
 
-// «quincena», «semana», «mes» or «día»: what her held period is.
-const periodNoun = (period: { from: Date; until: Date }): string => {
-  const days = Math.round(
-    (period.until.getTime() - period.from.getTime()) / 86_400_000,
-  );
-  if (isWholeMonth(period)) return 'mes';
-  if (days === 1) return 'día';
-  if (days === 7 && period.from.getUTCDay() === 1) return 'semana';
-  return 'quincena';
+// «quincena», «semana», «mes», «día» or «período»: what her held period is.
+const periodNouns: Record<PayPeriodShape, string> = {
+  day: 'día',
+  week: 'semana',
+  half: 'quincena',
+  month: 'mes',
+  short: 'período',
 };
+
+const plural = (count: number, one: string, many: string) =>
+  `${count} ${count === 1 ? one : many}`;
+
+// «falta 1 asistencia», or «1 clase en revisión» when only review holds it.
+const heldText = (pending: number, inReview: number): string =>
+  pending > 0
+    ? pending === 1
+      ? 'falta 1 asistencia'
+      : `faltan ${pending} asistencias`
+    : `${plural(inReview, 'clase', 'clases')} en revisión`;
 
 // «vie 15 ene · 19:00 · Centro · Reformer · Falta tomar asistencia».
 const missingClass = (detail: string) => {
@@ -52,7 +92,7 @@ const missingClass = (detail: string) => {
 
 // Owner, 2026-11-28 (staff payments) and AFT-027 (follow-ups 339 and 339b),
 // each at 09:00 in Bolivia and once per business event (ADR-0024):
-// `salaries_due`: the Administrator hears what became payable today,
+// `salaries_due`: the Administrator hears what became payable since the last notice,
 // «Sueldos por pagar · Bs …», a Trainer's held by a missing Attendance left
 // out. `salary_ready`: the Coordinator's statement, which waited a week past
 // her month, can now be paid. `salary_attendance_missing`: a Trainer whose
@@ -82,9 +122,17 @@ export const createSalaryReminders = (
         totalCentavos: true,
         staffMember: { select: { name: true, role: true } },
         lines: {
-          where: { deletedAt: null, kind: lineKinds.attendance_pending },
+          where: {
+            deletedAt: null,
+            kind: {
+              in: [
+                lineKinds.attendance_pending,
+                lineKinds.attendance_in_review,
+              ],
+            },
+          },
           orderBy: { position: 'asc' },
-          select: { detail: true },
+          select: { kind: true, detail: true },
         },
       },
     });
@@ -93,13 +141,22 @@ export const createSalaryReminders = (
     let ready = 0;
     let held = 0;
 
-    const openedToday = drafts.filter(
-      (draft) => approvableOn(draft).getTime() === today.getTime(),
-    );
-    const payable = openedToday.filter(
-      (draft) =>
-        draft.lines.length === 0 && draft.staffMember.role !== 'COORDINATOR',
-    );
+    // Independent review (AFT-027): what became payable since the last
+    // notice, so a day the worker missed is told the next one. A period
+    // counts from the day it can be paid; an Evaluation, held during its own
+    // day, from the next morning, so it is never told twice.
+    const lookbackFrom = addCivilDays(today, -readyLookbackDays);
+    const since = await lastAnnouncedDay(prisma, lookbackFrom, today);
+    const opensOn = (draft: (typeof drafts)[number]) =>
+      approvableOn(draft).getTime();
+    const payable = drafts.filter((draft) => {
+      if (draft.lines.length > 0 || draft.staffMember.role === 'COORDINATOR') {
+        return false;
+      }
+      return draft.evaluationId === null
+        ? opensOn(draft) > since.getTime() && opensOn(draft) <= today.getTime()
+        : opensOn(draft) >= since.getTime() && opensOn(draft) < today.getTime();
+    });
     if (payable.length > 0) {
       const total = payable.reduce(
         (sum, draft) => sum + draft.totalCentavos,
@@ -125,12 +182,21 @@ export const createSalaryReminders = (
       });
     }
 
-    const heldByAttendance = openedToday.filter(
-      (draft) => draft.staffMember.role === 'TRAINER' && draft.lines.length > 0,
+    // A period that opened in the lookback held by a missing Attendance or a
+    // class in review: told once each (its key), the day it is first seen.
+    const heldByAttendance = drafts.filter(
+      (draft) =>
+        draft.staffMember.role === 'TRAINER' &&
+        draft.lines.length > 0 &&
+        opensOn(draft) >= lookbackFrom.getTime() &&
+        opensOn(draft) <= today.getTime(),
     );
     for (const draft of heldByAttendance) {
       const period = { from: draft.periodStart, until: draft.periodEnd };
-      const missing = draft.lines.length;
+      const pending = draft.lines.filter(
+        (line) => line.kind === lineKinds.attendance_pending,
+      );
+      const inReview = draft.lines.length - pending.length;
       // 339b (E-F07p): «Andrea Suárez · 1–15 dic», «Sueldo sin revisar ·
       // falta 1 asistencia».
       await prisma.$transaction(async (transaction) => {
@@ -141,7 +207,7 @@ export const createSalaryReminders = (
             type: 'salary_held',
             businessEventKey: `salary-held:${draft.id}`,
             title: `${draft.staffMember.name} · ${payPeriodLabel(period)}`,
-            message: `Sueldo sin revisar · ${missing === 1 ? 'falta 1 asistencia' : `faltan ${missing} asistencias`}`,
+            message: `Sueldo sin revisar · ${heldText(pending.length, inReview)}`,
             // It opens Sueldos, where it waits in «Más adelante».
             destination: { type: 'staff_pay', id: null },
             occurredAt,
@@ -156,9 +222,12 @@ export const createSalaryReminders = (
         },
         select: { id: true },
       });
-      if (trainer === null) continue;
-      const first = missingClass(draft.lines[0].detail);
-      const one = draft.lines.length === 1;
+      held += 1;
+      // A class in review waits on the Administrator, not on her.
+      const [firstPending] = pending;
+      if (trainer === null || firstPending === undefined) continue;
+      const first = missingClass(firstPending.detail);
+      const one = pending.length === 1;
       await prisma.$transaction((transaction) =>
         dependencies.record(transaction, {
           accountId: trainer.id,
@@ -167,13 +236,12 @@ export const createSalaryReminders = (
           businessEventKey: `salary-attendance-missing:${draft.id}`,
           title: one
             ? `Falta la asistencia de ${first.classType} (${first.day})`
-            : `Faltan ${draft.lines.length} asistencias de tus clases`,
-          message: `${one ? 'Guárdala' : 'Guárdalas'} para revisar tu ${periodNoun(period)}.`,
+            : `Faltan ${pending.length} asistencias de tus clases`,
+          message: `${one ? 'Guárdala' : 'Guárdalas'} para revisar tu ${periodNouns[payPeriodShape(period)]}.`,
           destination: { type: 'own_pay', id: null },
           occurredAt,
         }),
       );
-      held += 1;
     }
 
     const opened = drafts.filter((draft) => {
