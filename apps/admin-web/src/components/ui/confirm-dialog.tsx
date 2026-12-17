@@ -69,13 +69,13 @@ export function ConfirmDialog({
               {children}
             </div>
           </AlertDialog.Description>
-          <div className="flex flex-wrap items-center justify-end gap-3 pt-1.5">
-            <AlertDialog.Cancel asChild>
-              <Button variant="link" className="px-2">
-                {cancelLabel}
-              </Button>
-            </AlertDialog.Cancel>
-            {blockedAction ?? (
+          {blockedAction === undefined ? (
+            <div className="flex flex-wrap items-center justify-end gap-3 pt-1.5">
+              <AlertDialog.Cancel asChild>
+                <Button variant="link" className="px-2">
+                  {cancelLabel}
+                </Button>
+              </AlertDialog.Cancel>
               <Button
                 variant="primary"
                 busy={busy}
@@ -85,8 +85,17 @@ export function ConfirmDialog({
               >
                 {confirmLabel}
               </Button>
-            )}
-          </div>
+            </div>
+          ) : (
+            // RW-clientas-cerrar-cuenta-bloqueada: the next step first, then
+            // «Volver» drawn the same way, two outlined buttons 10 apart.
+            <div className="flex flex-wrap items-center gap-2.5">
+              {blockedAction}
+              <AlertDialog.Cancel asChild>
+                <Button variant="outline">{cancelLabel}</Button>
+              </AlertDialog.Cancel>
+            </div>
+          )}
         </AlertDialog.Content>
       </AlertDialog.Portal>
     </AlertDialog.Root>
