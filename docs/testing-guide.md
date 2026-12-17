@@ -15061,3 +15061,69 @@ F. **The preventa push (C19p).** Make one Plan visible (Planes › «Mostrar»).
    each one told.
 G. **Plans visible again.** With a Plan visible, Inicio, Elige tu plan, Mi plan
    and Horario show their usual screens; Clientas keeps the «Avísame» chip.
+
+## Test 245: pay periods, each Evaluation paid apart and «Lo que ganaste por mes» (AFT-026 to AFT-030, ADR-0116, 2026-12-17)
+
+Same setup as Test 242, with migration `20261218120000_staff_pay_periods`
+applied (every live Trainer starts Mensual from the month she was created). On
+the admin web, as the Administrator, give the fixture Trainers the boards'
+periods: Mónica Diario, Daniela Semanal, Andrea Quincenal. Leave one class of
+Andrea's in her last closed quincena without Attendance. Check each staff
+screen on the phone and the tablet (landscape on Android).
+
+A. **Nuevo miembro (RW-personal-nuevo-periodo, laptop and phone width).**
+   «Período de pago» shows after «Sucursales asignadas» only for Instructora,
+   with Mensual chosen. Create one as Semanal: `back_office.staff_pay_periods`
+   has her `WEEKLY` row from today. A Coordinadora or an Asistente shows no
+   chips.
+B. **Editar miembro (RW-personal-periodo).** Change an Instructora's period:
+   the help line says from which day it applies and that the leftover days are
+   paid apart. Pick her current period again: the waiting change is withdrawn.
+   The audit has `staff_member.pay_period_changed`.
+C. **Sueldos on the phone (E-D31p).** «Por pagar · N» counts payments. Each row
+   names its period: «Miércoles 16 dic», «Semana 7–13 dic», «Evaluación ·
+   Mariana Peña». «Más adelante» lists the running periods with «· desde el
+   18 dic» and Andrea's held quincena with «· falta 1 asistencia». «Pagado»
+   says «· pagado el 16 dic», an Evaluation «Evaluación de Sofía · pagado el
+   15 dic».
+D. **Pagar sueldo (E-D32p, E-D32r, E-D32q, E-D35q).** Daniela's week reads
+   «Instructora · semana 7–13 dic» and «10 clases × Bs 65». Mónica's day reads
+   «Instructora · miércoles 16 dic». Gabriela's Evaluation reads «Evaluación
+   del mié 16 dic», «1 evaluación × Bs 50», and the «Evaluación» row «Mariana
+   Peña · sin marcar» opens the detail with «Cada evaluación se paga por
+   separado, apenas se hace: con «Asistió», «Faltó» o sin marcar.». Pay it
+   with a receipt: the Nutritionist gets «Te pagamos Bs 50 por una
+   evaluación.» / «Mariana Peña, mié 16 dic.», a Trainer «Te pagamos Bs 650
+   por la semana 7–13 dic.».
+E. **Sueldos on the web (RW-sueldos-por-periodo, -nutricionista-cel,
+   -periodo-falta-asistencia).** The cards Por pagar, Ya pagado and «Se paga
+   más adelante» (the same total as the phone's «Más adelante»), one row per
+   Evaluation, the pay panel, and Andrea's quincena held by its Attendance. The
+   Día · Semana · Rango picker is gone.
+F. **Mis pagos, Trainer (E-M01p, E-M01r, E-M01q).** Daniela: «Tu pago de esta
+   semana», «Semana 14–20 dic · 6 clases dictadas · puede cambiar»; Historial
+   «En curso», «En revisión», «1–6 dic · Pagado el lun 7 dic». Mónica: «Tu pago
+   de hoy». Andrea: «Tu pago del 1 al 15 dic», «Quincena cerrada · 19 clases
+   dictadas», the aviso «Falta guardar la asistencia de Reformer del mar 15
+   dic, 19:00. Tu quincena se revisa cuando la guardes.» and the outlined
+   «Guardar asistencia», which opens her agenda; Historial «Falta 1
+   asistencia».
+G. **Mis pagos, Nutritionist and Coordinator (E-M03p, E-M02p).** Gabriela:
+   «Por cobrar», «2 evaluaciones · cada una se paga aparte»; one row per
+   Evaluation this week («Evaluación · mié 16 dic», «Mariana Peña · por
+   cobrar»), earlier paid weeks as one row, November «Por mes, antes del
+   cambio». The Coordinator's screen is as before plus the new row.
+H. **«Lo que ganaste por mes» (E-M10p, E-M10q, E-M10c, E-M10n).** The row
+   above «Mi QR de cobro» opens the month: its total, «pagado / por cobrar»,
+   its periods (a week across two months counts only this month's classes),
+   and earlier months, each of which opens. The Coordinator's month shows
+   base, new clients and «Por calcular» for the bonus with «hasta hoy»; the
+   Nutritionist's counts her Evaluations.
+I. **Notices at 09:00 (E-F06p, E-F07p).** Run the worker on the day a period
+   becomes payable. The Administrator gets «Sueldos por pagar · Bs …» /
+   «Mónica, Daniela y Gabriela ya se pueden pagar» and, for Andrea, «Andrea
+   Suárez · 1–15 dic» / «Sueldo sin revisar · falta 1 asistencia», both first
+   in «Por revisar» and opening Sueldos; on the lock screen they read «Sueldos
+   por pagar» and «Un sueldo sin revisar». Andrea gets «Falta la asistencia de
+   Reformer (mar 15 dic)» / «Guárdala para revisar tu quincena.», which opens
+   Mis pagos. Running the worker again that day sends nothing new.

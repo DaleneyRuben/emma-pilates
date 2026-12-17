@@ -43,6 +43,7 @@ Accepted architecture decisions:
 - [x] Reset production once after Google approves the Client app, the only exception to soft deletion (ADR-0104).
 - [x] Calculate Trainer and Coordinator Pay Statements in the system from dated rates, approved by the Administrator (ADR-0105).
 - [x] Let a Trainer's Pay Statement cover a day, a week, a date range, or a month without paying a class twice; the Coordinator stays monthly (ADR-0109).
+- [x] Pay each Trainer by her own pay period, chosen on the web, and each Nutritionist Evaluation apart (ADR-0116).
 - [x] Draw PDF invoice pages on the server as images so both apps show and open them without a native viewer (ADR-0110).
 - [x] Preview a chosen PDF invoice page by page before attaching it, from the uploader's own unattached upload (ADR-0113, extends ADR-0110).
 - [x] Let every paid Staff Member read her own Pay Statements, Salary Payments, and receipts through Role-neutral routes keyed on the signed-in Staff Member (ADR-0111).
