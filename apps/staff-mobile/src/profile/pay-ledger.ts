@@ -70,11 +70,40 @@ export function paidCentavos(
   return status.payment?.amountCentavos ?? statement.paidAmountCentavos ?? statement.totalCentavos;
 }
 
-/** «Mes cerrado · administración lo revisa desde el mié 2 dic». */
-const closedLine = (status: { approvableOn: string | null; waiting: boolean }) =>
+const closedNoun: Record<PeriodKind, string> = {
+  day: "Día cerrado",
+  week: "Semana cerrada",
+  half: "Quincena cerrada",
+  month: "Mes cerrado",
+  short: "Período cerrado",
+  evaluation: "Evaluación hecha",
+};
+
+// «la» for a semana, quincena or evaluación; «lo» for a día, mes or período.
+const pronoun = (kind: PeriodKind) =>
+  kind === "week" || kind === "half" || kind === "evaluation" ? "la" : "lo";
+
+/**
+ * «Mes cerrado · administración lo revisa desde el mié 2 dic»; a day, a week
+ * or a quincena names itself (final round 2, finding 3).
+ */
+const closedLine = (status: { approvableOn: string | null; waiting: boolean }, kind: PeriodKind) =>
   status.waiting && status.approvableOn !== null
-    ? `Mes cerrado · administración lo revisa desde el ${formatListDate(status.approvableOn)}`
-    : "Mes cerrado · administración lo está revisando";
+    ? `${closedNoun[kind]} · administración ${pronoun(kind)} revisa desde el ${formatListDate(status.approvableOn)}`
+    : `${closedNoun[kind]} · administración ${pronoun(kind)} está revisando`;
+
+const kindOf = (statement: {
+  periodStart?: string;
+  periodEnd?: string;
+  evaluationId?: string | null;
+}): PeriodKind =>
+  statement.periodStart === undefined || statement.periodEnd === undefined
+    ? "month"
+    : periodKind({
+        periodStart: statement.periodStart,
+        periodEnd: statement.periodEnd,
+        evaluationId: statement.evaluationId,
+      });
 
 /**
  * E-M06–M06g (decision 1.4): the state under the statement's total, with its
@@ -82,19 +111,24 @@ const closedLine = (status: { approvableOn: string | null; waiting: boolean }) =
  */
 export function totalStateLine(
   statement: {
+    periodStart?: string;
+    periodEnd?: string;
+    evaluationId?: string | null;
     approvableOn?: string | null;
     totalCentavos?: number;
     paidAmountCentavos?: number | null;
   },
   status: StatementStatus,
 ): string {
+  const kind = kindOf(statement);
   if (status.kind === "open") {
     const approvableOn = statement.approvableOn ?? null;
+    const running = kind === "month" ? "Mes en curso" : "En curso";
     return approvableOn === null
-      ? "Mes en curso · puede cambiar"
-      : `Mes en curso · administración lo revisa desde el ${formatListDate(approvableOn)}`;
+      ? `${running} · puede cambiar`
+      : `${running} · administración ${pronoun(kind)} revisa desde el ${formatListDate(approvableOn)}`;
   }
-  if (status.kind === "closed") return closedLine(status);
+  if (status.kind === "closed") return closedLine(status, kind);
   if (status.kind === "blocked") return statusLine(status);
   if (status.kind === "unpaid") return "Revisado · falta pagarte";
   if (statement.totalCentavos === undefined) return "Revisado";
@@ -126,15 +160,6 @@ export type PaySummary = {
   statementId: string | null;
   /** AFT-027 (E-M01q, option A): the aviso and «Guardar asistencia» under the card. */
   blocked?: { text: string };
-};
-
-const closedNoun: Record<PeriodKind, string> = {
-  day: "Día cerrado",
-  week: "Semana cerrada",
-  half: "Quincena cerrada",
-  month: "Mes cerrado",
-  short: "Período cerrado",
-  evaluation: "Evaluación hecha",
 };
 
 /** «Falta guardar la asistencia de Reformer del mar 15 dic, 19:00. Tu quincena se revisa cuando la guardes.» */
@@ -246,7 +271,7 @@ export function paySummary(
   if (closed !== undefined) {
     const status = statusOf(closed);
     const work = workSoFar(closed);
-    const line = status.kind === "closed" ? closedLine(status) : "";
+    const line = status.kind === "closed" ? closedLine(status, periodKind(closed)) : "";
     return {
       eyebrow: payPeriodHeading(closed).hero,
       centavos: closed.totalCentavos,
