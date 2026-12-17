@@ -20,7 +20,7 @@ import { useIsFocused, useNavigation } from "@react-navigation/native";
 import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
-import { ComingSoonWelcome } from "../presale/coming-soon";
+import { ComingSoonWelcome, comingSoonTitle } from "../presale/coming-soon";
 import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { usePaymentStanding } from "../payments/payment-standing";
@@ -114,7 +114,11 @@ export function PlansScreen({ route }: { route?: { params?: PlansParams } }) {
         backLabel={backLabel}
         fullBleed
         onBack={() => navigation.goBack()}
-        title="Elige tu plan"
+        title={
+          plans.data?.status === 200 && plans.data.data.length === 0
+            ? comingSoonTitle
+            : "Elige tu plan"
+        }
       />
       {plans.isPending || paymentPending || blocked ? (
         <PlansLoading />

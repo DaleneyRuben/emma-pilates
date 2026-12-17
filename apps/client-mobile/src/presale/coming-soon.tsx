@@ -3,8 +3,10 @@ import {
   NoticeRow,
   PrimaryButton,
   spacing,
+  TabletColumn,
   Text,
   useStudioRules,
+  useWideScreen,
 } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
@@ -22,6 +24,8 @@ export function useNoVisiblePlan(): boolean | undefined {
   return rules === undefined ? undefined : rules.plansFromPriceCentavos === null;
 }
 
+/** C08m's title, in the screen's own header under «Inicio». */
+export const comingSoonTitle = "Muy pronto abrimos Emma Pilates Studio";
 export const askLabel = "Avísame cuando empiece la preventa";
 export const askedLine = "Te avisaremos cuando empiece la preventa.";
 export const seeWhatsComing = "Ver lo que viene";
@@ -38,7 +42,8 @@ const offer: readonly Rule[] = [
 ];
 
 /**
- * Elige tu plan while no Plan is visible (C08m, 08Tm): what the studio offers
+ * Elige tu plan while no Plan is visible (C08m, 08Tm), under the screen's
+ * header with `comingSoonTitle`: what the studio offers
  * and «Avísame», or, once she asked, the neutral line in its place (C08m2).
  * Without `onAsk` the button is left out.
  */
@@ -51,23 +56,26 @@ export function ComingSoonWelcome({
   busy?: boolean;
   onAsk?: () => void;
 }) {
+  const wide = useWideScreen();
   return (
     <FootScrollView contentContainerStyle={styles.content} testID="coming-soon">
-      <Text accessibilityRole="header" variant="titulo-pagina">
-        Muy pronto abrimos Emma Pilates Studio
-      </Text>
-      <Text variant="cuerpo">Esto es lo que vas a encontrar:</Text>
-      <ProfileRowCard>
-        {offer.map((rule) => (
-          <RuleRow key={rule.title} {...rule} />
-        ))}
-      </ProfileRowCard>
-      <View style={styles.spacer} />
-      {asked ? (
-        <NoticeRow icon="check" message={askedLine} testID="coming-soon-asked" />
-      ) : onAsk === undefined ? null : (
-        <PrimaryButton busy={busy} label={askLabel} onPress={onAsk} testID="coming-soon-ask" />
-      )}
+      <TabletColumn gap={spacing.smLg} width={720}>
+        <Text variant="cuerpo">Esto es lo que vas a encontrar:</Text>
+        <ProfileRowCard>
+          {offer.map((rule) => (
+            <RuleRow key={rule.title} {...rule} />
+          ))}
+        </ProfileRowCard>
+      </TabletColumn>
+      {/* C08m: the button sits at the phone's foot; 08Tm: right under the list. */}
+      {wide ? null : <View style={styles.spacer} />}
+      <TabletColumn width={720}>
+        {asked ? (
+          <NoticeRow icon="check" message={askedLine} testID="coming-soon-asked" />
+        ) : onAsk === undefined ? null : (
+          <PrimaryButton busy={busy} label={askLabel} onPress={onAsk} testID="coming-soon-ask" />
+        )}
+      </TabletColumn>
     </FootScrollView>
   );
 }
