@@ -215,13 +215,17 @@ export function salarySubtitle(row: StaffPayRowDto, today: string): SalarySubtit
     };
   }
   if (row.standing === "later") {
-    const missing =
-      ofKind(row, "attendance_pending").length + ofKind(row, "attendance_in_review").length;
+    // As the web's tag: a missing Attendance first, then one in review
+    // (final round 2, finding 4).
+    const missing = ofKind(row, "attendance_pending").length;
     if (missing > 0) {
       return {
         text: `${label} · ${missing === 1 ? "falta 1 asistencia" : `faltan ${missing} asistencias`}`,
         icon: "clock",
       };
+    }
+    if (ofKind(row, "attendance_in_review").length > 0) {
+      return { text: `${label} · asistencia en revisión`, icon: "clock" };
     }
     return { text: `${label} · desde el ${dayMonth(row.statement.approvableOn)}`, icon: "clock" };
   }
