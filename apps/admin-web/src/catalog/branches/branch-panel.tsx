@@ -23,11 +23,8 @@ import { Button } from "../../components/ui/button";
 import { ConfirmDialog } from "../../components/ui/confirm-dialog";
 import { InlineError } from "../../components/ui/inline-error";
 import { Input } from "../../components/ui/input";
-import {
-  BranchContactFields,
-  contactDefaults,
-  contactSchema,
-} from "./branch-contact-fields";
+import { contactDefaults, contactSchema } from "./branch-contact";
+import { BranchContactFields } from "./branch-contact-fields";
 import { useBranchChange } from "./branch-queries";
 
 const branchSchema = z.object({
