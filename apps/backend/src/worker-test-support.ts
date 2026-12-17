@@ -35,6 +35,9 @@ export const occurrenceJobs = () => ({
   attendanceReminders: {
     execute: jest.fn().mockResolvedValue({ sent: 0 }),
   },
+  presaleStarted: {
+    execute: jest.fn().mockResolvedValue({ sent: 0 }),
+  },
   studioFacts: {
     execute: jest.fn().mockResolvedValue({ sessions: 0, clientMonths: 0 }),
   },

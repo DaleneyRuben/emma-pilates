@@ -110,6 +110,9 @@ type WorkerDependencies = {
   attendanceReminders: {
     execute(): Promise<{ sent: number }>;
   };
+  presaleStarted: {
+    execute(): Promise<{ sent: number }>;
+  };
   startedSessionWaitlists: {
     execute(): Promise<{ closed: number }>;
   };
@@ -276,6 +279,11 @@ export const startWorker = async (
           {
             job: 'attendance_reminders',
             execute: () => dependencies.attendanceReminders.execute(),
+          },
+          // Follow-up 338b: «¡Empezó la preventa…!» once a Plan is visible.
+          {
+            job: 'presale_started',
+            execute: () => dependencies.presaleStarted.execute(),
           },
         ],
       },
