@@ -2023,6 +2023,8 @@ after that. The UI strings are the owner's Spanish words.
 | AFT-021 | P3       | Docs    | Tidy this backlog: several November rows (FIX-053, 054, 055, 057, 059…) still say «in progress» although they have shipped           | ready  |
 | AFT-022 | P2       | Design  | Delete every design canvas and artifact together, with the owner present (the owner's rule: nothing is deleted before the PR merges) | ready  |
 | AFT-044 | P3       | Design  | Boards for iPad landscape and the Android tablet of the invoice viewer (staff E-D29, client C17v) and the payout QR (E-D36); the screens were built without them (AFT-014, AFT-015) | ready  |
+| AFT-045 | P1       | Release | Fingerprint drift: the new icons (3623bca43, be103b798, 2026-12-11) changed both apps' native fingerprint after the 1.5.0 store builds (staff from 5fc19985b: iOS ca51f7a…/Android 79d6342…; client: 23634ec…/1cca1f…). The #455 OTA went to runtimes no store build has (staff 5d14201…/560745c…, client e270620…/1dc303f…), so it reached no installed app. Owner (2026-12-17, Option B): keep the icons, publish no OTA, ship them in the next native build (AFT-046) | open (resolved by AFT-046) |
+| AFT-046 | P1       | Release | Release plan (owner, 2026-12-17): the next native store version of both apps is a `minor` (1.5.0 → 1.6.0, Create native release) and holds the new icons, #455's staff and client changes, PR #458 (AFT-014, AFT-015, AFT-042, AFT-043, AFT-035, AFT-019, AFT-036, AFT-020), «Muy pronto» once its design is chosen, and the pay periods AFT-026 to AFT-030 once their boards and migration are approved. No OTA until then; the builds and submits stay with the owner | blocked (waiting on «Muy pronto» and AFT-026 to AFT-030) |
 
 ### F. Later (already decided)
 
