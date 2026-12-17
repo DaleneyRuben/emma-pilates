@@ -75,6 +75,23 @@ describe("Mi plan, round 2", () => {
     expect(screen.getByRole("button", { name: "Comprar un plan" })).toBeOnTheScreen();
   });
 
+  // Follow-up 338b (C12v, 12Tv): while no Plan is visible there is nothing to
+  // buy, so Mi plan says the plans are coming and opens the coming-soon page.
+  it("says the plans are coming while none is visible (C12v)", async () => {
+    const screen = await openMiPlan({ status: "none", subscription: null }, null);
+
+    expect(await screen.findByText("Los planes llegan muy pronto.")).toBeOnTheScreen();
+    expect(screen.queryByText("Aún no tienes un plan.")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Comprar un plan" })).toBeNull();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Ver lo que viene" }));
+    await waitFor(() => {
+      expect(
+        screen.getByRole("header", { name: "Muy pronto abrimos Emma Pilates Studio" }),
+      ).toBeOnTheScreen();
+    });
+  });
+
   it("prices the next plan in one sentence (C12b)", async () => {
     const screen = await openMiPlan(expired);
 
