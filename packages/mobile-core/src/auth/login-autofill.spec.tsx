@@ -1,4 +1,5 @@
 import { act, fireEvent, render } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import { LoginScreen } from "./login-screen";
 
@@ -57,6 +58,42 @@ describe("Login and the system's password autofill", () => {
     expect(refused).toHaveProp("value", "emma-local-2026");
     expect(refused).toHaveProp("secureTextEntry", true);
     expect(refused).not.toHaveProp("editable", false);
+  });
+
+  // Third review of PR #458: a sign-in the server accepts may still leave her
+  // on Login (an Account of the other app). The field never stays locked as
+  // dots: it is empty and can be typed in again, as before AFT-047.
+  it("frees the field if she is still on Login after the sign-in answers", async () => {
+    const onSubmit = jest.fn(() => Promise.resolve(undefined));
+    const screen = await render(<LoginScreen onSubmit={onSubmit} passwordAutofill={false} />);
+    await fireEvent.changeText(screen.getByLabelText("Correo electrónico"), "lucia@example.com");
+    await fireEvent.changeText(screen.getByLabelText("Contraseña"), "emma-local-2026");
+
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("login-submit"));
+    });
+
+    const field = screen.getByLabelText("Contraseña");
+    expect(field).toHaveProp("value", "");
+    expect(field).not.toHaveProp("editable", false);
+    expect(field).toHaveProp("secureTextEntry", true);
+  });
+
+  // The dots are her password's stand-in, never the italic example's face.
+  it("draws the dots in the field's own face while she signs in", async () => {
+    const onSubmit = jest.fn(() => new Promise<undefined>(() => undefined));
+    const screen = await render(<LoginScreen onSubmit={onSubmit} passwordAutofill={false} />);
+    await fireEvent.changeText(screen.getByLabelText("Correo electrónico"), "lucia@example.com");
+    await fireEvent.changeText(screen.getByLabelText("Contraseña"), "emma-local-2026");
+    const typedStyle = StyleSheet.flatten(screen.getByLabelText("Contraseña").props.style);
+
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("login-submit"));
+    });
+
+    const maskedStyle = StyleSheet.flatten(screen.getByLabelText("Contraseña").props.style);
+    expect(maskedStyle.fontFamily).toBe(typedStyle.fontFamily);
+    expect(maskedStyle.fontStyle).toBe(typedStyle.fontStyle);
   });
 
   it("leaves the password alone where the phone has no biometrics", async () => {
