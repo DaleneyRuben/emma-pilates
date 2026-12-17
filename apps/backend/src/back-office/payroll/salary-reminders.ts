@@ -142,7 +142,8 @@ export const createSalaryReminders = (
             businessEventKey: `salary-held:${draft.id}`,
             title: `${draft.staffMember.name} · ${payPeriodLabel(period)}`,
             message: `Sueldo sin revisar · ${missing === 1 ? 'falta 1 asistencia' : `faltan ${missing} asistencias`}`,
-            destination: { type: 'staff_pay_statement', id: draft.id },
+            // It opens Sueldos, where it waits in «Más adelante».
+            destination: { type: 'staff_pay', id: null },
             occurredAt,
           });
         }

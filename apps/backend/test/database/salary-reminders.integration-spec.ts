@@ -224,7 +224,7 @@ describe('salary reminders (PostgreSQL)', () => {
       {
         title: 'Andrea Suárez · 1–15 ene',
         message: 'Sueldo sin revisar · falta 1 asistencia',
-        destinationType: 'staff_pay_statement',
+        destinationType: 'staff_pay',
         createdAt: laPaz('2027-01-16', 9),
       },
     ]);
