@@ -5119,7 +5119,8 @@
                 "none",
                 "founder",
                 "expiring",
-                "unbooked"
+                "unbooked",
+                "presale"
               ],
               "type": "string"
             }
@@ -5189,7 +5190,8 @@
                 "none",
                 "founder",
                 "expiring",
-                "unbooked"
+                "unbooked",
+                "presale"
               ],
               "type": "string"
             }
@@ -18388,6 +18390,12 @@
             "format": "date",
             "nullable": true,
             "description": "Bolivia civil date of the latest class she kept that already started, not counting a no-show; null if none (FIX-091)"
+          },
+          "presaleRequestedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When she asked «Avísame cuando empiece la preventa»; null if she did not (follow-up 338b)"
           }
         },
         "required": [
@@ -18454,6 +18462,11 @@
             "type": "number",
             "minimum": 0,
             "description": "Clients of the studio with an active Plan and no class booked ahead: «Sin reservar» (FIX-091)"
+          },
+          "presaleClientCount": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Clients of the studio who asked to hear when the preventa starts: «Avísame» (follow-up 338b)"
           }
         },
         "required": [
@@ -18502,6 +18515,12 @@
             "format": "date",
             "nullable": true,
             "description": "Bolivia civil date of her latest class kept, as the list’s «Última clase»; null if none (FIX-091)"
+          },
+          "presaleRequestedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When she asked «Avísame cuando empiece la preventa»; null if she did not (follow-up 338b)"
           }
         },
         "required": [

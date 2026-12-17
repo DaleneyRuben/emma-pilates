@@ -150,6 +150,7 @@ describe('Administrator Client directory (PostgreSQL)', () => {
       // FIX-091: her active Plan ends later and she has no class ahead.
       expiringClientCount: 0,
       unbookedClientCount: 1,
+      presaleClientCount: 0,
     };
 
     await expect(
@@ -175,6 +176,7 @@ describe('Administrator Client directory (PostgreSQL)', () => {
           invitedByName: 'Lucía Fernández',
           clientSince: expect.any(Date) as Date,
           lastClassOn: null,
+          presaleRequestedAt: null,
         },
         {
           id: ids.lucia,
@@ -195,6 +197,7 @@ describe('Administrator Client directory (PostgreSQL)', () => {
           // 2025-07-02 23:00 in Bolivia (FIX-065's CSV «Desde»).
           clientSince: new Date('2025-07-02T00:00:00.000Z'),
           lastClassOn: null,
+          presaleRequestedAt: null,
         },
       ],
       page: 1,

@@ -24,6 +24,7 @@ export const clientDirectoryFilters = [
   'founder',
   'expiring',
   'unbooked',
+  'presale',
 ] as const satisfies readonly (ClientDirectoryFilter | 'all')[];
 
 export class AdminClientDto {
@@ -135,6 +136,16 @@ export class AdminClientDto {
       'Bolivia civil date of the latest class she kept that already started, not counting a no-show; null if none (FIX-091)',
   })
   lastClassOn?: string | null;
+
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    nullable: true,
+    required: false,
+    description:
+      'When she asked «Avísame cuando empiece la preventa»; null if she did not (follow-up 338b)',
+  })
+  presaleRequestedAt?: string | null;
 }
 
 export class AdminClientPageDto {
@@ -183,6 +194,14 @@ export class AdminClientPageDto {
       'Clients of the studio with an active Plan and no class booked ahead: «Sin reservar» (FIX-091)',
   })
   unbookedClientCount?: number;
+
+  @ApiProperty({
+    minimum: 0,
+    required: false,
+    description:
+      'Clients of the studio who asked to hear when the preventa starts: «Avísame» (follow-up 338b)',
+  })
+  presaleClientCount?: number;
 }
 
 export class AdminClientClosureOutlookDto {
@@ -299,6 +318,16 @@ export class AdminClientExportRowDto {
       'Bolivia civil date of her latest class kept, as the list’s «Última clase»; null if none (FIX-091)',
   })
   lastClassOn?: string | null;
+
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    nullable: true,
+    required: false,
+    description:
+      'When she asked «Avísame cuando empiece la preventa»; null if she did not (follow-up 338b)',
+  })
+  presaleRequestedAt?: string | null;
 }
 
 export class AdminClientExportDto {
