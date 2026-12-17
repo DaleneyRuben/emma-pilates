@@ -4,6 +4,8 @@ import {
   moneyWithCents,
   paidOnLabel,
   salaryLineDetail,
+  payEyebrow,
+  salaryLinesNote,
   salaryLinesRow,
   salaryReason,
   salarySubtitle,
@@ -85,6 +87,66 @@ describe("salary format", () => {
         ]),
       ),
     ).toBe("3 clases");
+    // AFT-027 (E-D32p, E-D32r): classes all at one rate say it.
+    expect(
+      salaryReason(row("trainer", [line("class", "a", 6_500), line("class", "b", 6_500)])),
+    ).toBe("2 clases × Bs 65");
+  });
+
+  // AFT-027 (E-D32p, E-D32r, E-D32q): the role and the period over her name;
+  // an Evaluation's payment names its day.
+  it("names what the payment is for over her name", () => {
+    const labelled = (
+      role: StaffPayRowDto["role"],
+      periodLabel: string,
+      periodStart = "2026-12-07",
+    ) =>
+      row(role, [], {
+        statement: { ...row(role, []).statement, periodLabel, periodStart, evaluationId: null },
+      });
+    expect(payEyebrow(labelled("trainer", "Semana 7–13 dic"))).toBe(
+      "Instructora · semana 7–13 dic",
+    );
+    expect(payEyebrow(labelled("trainer", "Miércoles 16 dic"))).toBe(
+      "Instructora · miércoles 16 dic",
+    );
+    expect(payEyebrow(labelled("assistant", "Diciembre"))).toBe("Asistente · diciembre");
+    expect(
+      payEyebrow(
+        row("nutritionist", [], {
+          statement: {
+            ...row("nutritionist", []).statement,
+            periodLabel: "Evaluación · Mariana Peña",
+            periodStart: "2026-12-16",
+            evaluationId: "evaluation-1",
+          },
+        }),
+      ),
+    ).toBe("Evaluación del mié 16 dic");
+  });
+
+  it("opens one Evaluation by its Client (E-D32q)", () => {
+    expect(
+      salaryLinesRow(
+        row("nutritionist", [line("evaluation", "mié 16 dic · Mariana Peña · sin marcar", 5_000)], {
+          statement: {
+            ...row("nutritionist", []).statement,
+            evaluationId: "evaluation-1",
+            lines: [line("evaluation", "mié 16 dic · Mariana Peña · sin marcar", 5_000)],
+          },
+        }),
+      ),
+    ).toEqual({ label: "Evaluación", value: "Mariana Peña · sin marcar" });
+  });
+
+  it("says every Evaluation is paid apart, whatever its mark (E-D35q)", () => {
+    const evaluation = row("nutritionist", [], {
+      statement: { ...row("nutritionist", []).statement, evaluationId: "evaluation-1" },
+    });
+    expect(salaryLinesNote(evaluation)).toBe(
+      "Cada evaluación se paga por separado, apenas se hace: con «Asistió», «Faltó» o sin marcar.",
+    );
+    expect(salaryLinesNote(row("trainer", []))).toBeNull();
   });
 
   it("counts the lines each role can open, and none for the Assistant", () => {
