@@ -235,7 +235,9 @@ export function LoginScreen({
                       {...(autofill ? { autoComplete: "current-password" as const } : autofillOff)}
                       error={errors.password?.message}
                       label="Contraseña"
-                      maskedLength={maskedLength}
+                      // Third review of PR #458: only while signing in, so a sign-in
+                      // that answers but leaves her here frees the field.
+                      maskedLength={isSubmitting ? maskedLength : undefined}
                       onBlur={onBlur}
                       onChangeText={onChange}
                       secureTextEntry

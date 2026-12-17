@@ -53,11 +53,12 @@ export function FormField({
   const reveal = useRevealFocusedField();
   const isPassword = secureTextEntry === true;
   const disabled = inputProps.editable === false;
-  const masked = maskedLength !== undefined;
   // An uncontrolled field keeps its own text: follow it so the example's
   // italic leaves once something is typed (follow-up 285 rule 7).
   const [typed, setTyped] = useState(inputProps.defaultValue ?? "");
-  const fieldText = fieldTextProps(inputProps.value ?? typed);
+  const masked = maskedLength !== undefined;
+  // The dots stand for her typed password: its face, not the example's italic.
+  const fieldText = fieldTextProps(masked ? "•" : (inputProps.value ?? typed));
 
   return (
     <View style={styles.field}>
