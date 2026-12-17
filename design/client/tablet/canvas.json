@@ -325,6 +325,27 @@
    "h": 1194,
    "title": "12Ti · Congelar plan · fechas elegidas"
   },
+  "12Tj-congelar-plan-bloqueado.dc.html": {
+   "x": 20108,
+   "y": 4174,
+   "w": 834,
+   "h": 1194,
+   "title": "12Tj · Congelar plan · bloqueado: ya pidió un congelamiento"
+  },
+  "12Tj2-congelar-plan-plan-de-menos-de-90-dias.dc.html": {
+   "x": 21022,
+   "y": 4174,
+   "w": 834,
+   "h": 1194,
+   "title": "12Tj2 · Congelar plan · bloqueado: plan de menos de 90 días"
+  },
+  "12Tj3-congelar-plan-siguiente-al-dia-siguiente.dc.html": {
+   "x": 21936,
+   "y": 4174,
+   "w": 834,
+   "h": 1194,
+   "title": "12Tj3 · Congelar plan · bloqueado: el plan siguiente empieza al día siguiente"
+  },
   "12Ta-mi-plan-sin-plan.dc.html": {
    "x": 11882,
    "y": 4174,
@@ -562,6 +583,118 @@
    "w": 834,
    "h": 1194,
    "title": "29Tb · Más adelante: con dos o más sucursales, una tarjeta por sucursal"
+  },
+  "04Tu-detalle-clase-de-invitada.dc.html": {
+   "x": 0,
+   "y": 11850,
+   "w": 834,
+   "h": 1194,
+   "title": "04Tu · Detalle · clase gratis de invitada"
+  },
+  "05Tj-mis-reservas-clase-de-invitada.dc.html": {
+   "x": 934,
+   "y": 11850,
+   "w": 834,
+   "h": 1194,
+   "title": "05Tj · Mis reservas · clase gratis de invitada"
+  },
+  "04Tk2-detalle-plan-aun-no-empieza.dc.html": {
+   "x": 0,
+   "y": 13344,
+   "w": 834,
+   "h": 1194,
+   "title": "04Tk2 · Detalle · el plan aún no empieza (con fecha)"
+  },
+  "04Tk3-detalle-plan-aun-no-empieza-sin-fecha.dc.html": {
+   "x": 934,
+   "y": 13344,
+   "w": 834,
+   "h": 1194,
+   "title": "04Tk3 · Detalle · el plan aún no empieza (sin fecha)"
+  },
+  "04Tk4-detalle-rechazo-plan-congelado.dc.html": {
+   "x": 1868,
+   "y": 13344,
+   "w": 834,
+   "h": 1194,
+   "title": "04Tk4 · Detalle · rechazo por plan congelado (con fecha)"
+  },
+  "04Tk4b-detalle-rechazo-plan-congelado-sin-fecha.dc.html": {
+   "x": 2802,
+   "y": 13344,
+   "w": 834,
+   "h": 1194,
+   "title": "04Tk4b · Detalle · rechazo por plan congelado (sin fecha)"
+  },
+  "04Tk6-detalle-pase-de-invitada-usado.dc.html": {
+   "x": 3736,
+   "y": 13344,
+   "w": 834,
+   "h": 1194,
+   "title": "04Tk6 · Detalle · el pase de invitada ya se usó"
+  },
+  "04Tk7-detalle-ya-tienes-reserva-en-esta-clase.dc.html": {
+   "x": 4670,
+   "y": 13344,
+   "w": 834,
+   "h": 1194,
+   "title": "04Tk7 · Detalle · ya tenía una reserva en esta clase"
+  },
+  "04Tk8-detalle-ya-no-quedan-clases.dc.html": {
+   "x": 5604,
+   "y": 13344,
+   "w": 834,
+   "h": 1194,
+   "title": "04Tk8 · Detalle · ya no quedan clases en el plan"
+  },
+  "05Tc3-cancelar-reserva-invitada.dc.html": {
+   "x": 4590,
+   "y": 2280,
+   "w": 834,
+   "h": 1194,
+   "title": "05Tc3 · Mis reservas · hoja «¿Cancelar esta reserva?» · invitada"
+  },
+  "04Tz4-detalle-cancelacion-tardia-invitada.dc.html": {
+   "x": 9340,
+   "y": 8962,
+   "w": 834,
+   "h": 1194,
+   "title": "04Tz4 · Cancelar tarde: la invitada pierde su clase"
+  },
+  "28Tb-como-funciona-el-estudio-invitada.dc.html": {
+   "x": 9340,
+   "y": 10356,
+   "w": 834,
+   "h": 1194,
+   "title": "28Tb · Perfil › Cómo funciona el estudio · invitada con su pase"
+  },
+  "27Tb-bienvenida-invitada.dc.html": {
+   "x": 10274,
+   "y": 10356,
+   "w": 834,
+   "h": 1194,
+   "title": "27Tb · Bienvenida · invitada con su pase"
+  },
+  "04Tk-detalle-error-al-reservar.dc.html": {
+   "x": 6538,
+   "y": 13344,
+   "w": 834,
+   "h": 1194,
+   "title": "04Tk · Detalle · error al reservar"
+  },
+  "04Tq-detalle-otra-reserva-a-esa-hora.dc.html": {
+   "x": 7472,
+   "y": 13344,
+   "w": 834,
+   "h": 1194,
+   "title": "04Tq · Detalle · otra reserva a esa hora"
+  },
+  "04Tk5-detalle-invitada-ultimo-lugar.dc.html": {
+   "x": 8406,
+   "y": 13344,
+   "w": 834,
+   "h": 1194,
+   "title": "04Tk5 · Detalle · una invitada no toma el último lugar"
   }
  },
  "order": [
@@ -595,6 +728,7 @@
   "08Tr-elige-tu-plan-renovar.dc.html",
   "05Tb-mis-reservas-vacio.dc.html",
   "05Tc-cancelar-reserva.dc.html",
+  "05Tc3-cancelar-reserva-invitada.dc.html",
   "06Td-reprogramar-error.dc.html",
   "06Tb-reprogramar-sin-otras-clases.dc.html",
   "01Tb-crea-tu-cuenta.dc.html",
@@ -632,6 +766,7 @@
   "03Tr-reservar-sin-limite.dc.html",
   "04Tz-detalle-reservada-sin-gratis.dc.html",
   "04Tz2-detalle-cancelacion-tardia.dc.html",
+  "04Tz4-detalle-cancelacion-tardia-invitada.dc.html",
   "04Tz3-detalle-primera-reserva.dc.html",
   "08Tc-elige-tu-plan-estilo-a.dc.html",
   "08Tc2-elige-tu-plan-trimestral.dc.html",
@@ -641,9 +776,23 @@
   "12Tu-mi-plan-recomendacion.dc.html",
   "18Tu-perfil-el-estudio.dc.html",
   "27T-bienvenida.dc.html",
+  "27Tb-bienvenida-invitada.dc.html",
   "28T-como-funciona-el-estudio.dc.html",
+  "28Tb-como-funciona-el-estudio-invitada.dc.html",
   "29T-el-estudio-una-sucursal.dc.html",
-  "29Tb-el-estudio-varias-sucursales.dc.html"
+  "29Tb-el-estudio-varias-sucursales.dc.html",
+  "04Tu-detalle-clase-de-invitada.dc.html",
+  "05Tj-mis-reservas-clase-de-invitada.dc.html",
+  "04Tk2-detalle-plan-aun-no-empieza.dc.html",
+  "04Tk3-detalle-plan-aun-no-empieza-sin-fecha.dc.html",
+  "04Tk4-detalle-rechazo-plan-congelado.dc.html",
+  "04Tk4b-detalle-rechazo-plan-congelado-sin-fecha.dc.html",
+  "04Tk5-detalle-invitada-ultimo-lugar.dc.html",
+  "04Tk6-detalle-pase-de-invitada-usado.dc.html",
+  "04Tk7-detalle-ya-tienes-reserva-en-esta-clase.dc.html",
+  "04Tq-detalle-otra-reserva-a-esa-hora.dc.html",
+  "04Tk-detalle-error-al-reservar.dc.html",
+  "04Tk8-detalle-ya-no-quedan-clases.dc.html"
  ],
  "notes": {
   "n-rediseno-nuevos": {

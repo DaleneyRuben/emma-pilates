@@ -3488,6 +3488,34 @@
    "w": 390,
    "h": 844,
    "title": "C03r · Reservar · sin límite semanal"
+  },
+  "C05c3-cancelar-reserva-invitada.dc.html": {
+   "x": 5640,
+   "y": 3388,
+   "w": 390,
+   "h": 844,
+   "title": "C05c3 · Hoja «¿Cancelar esta reserva?» · invitada"
+  },
+  "C04z4-detalle-cancelacion-tardia-invitada.dc.html": {
+   "x": 7990,
+   "y": 28548,
+   "w": 390,
+   "h": 844,
+   "title": "C04z4 · Detalle · cancelar tarde, la invitada pierde su clase"
+  },
+  "C28b-como-funciona-el-estudio-invitada.dc.html": {
+   "x": 8460,
+   "y": 28548,
+   "w": 390,
+   "h": 1530,
+   "title": "C28b · Cómo funciona el estudio · invitada con su pase"
+  },
+  "C27b-bienvenida-invitada.dc.html": {
+   "x": 8930,
+   "y": 28548,
+   "w": 390,
+   "h": 844,
+   "title": "C27b · Bienvenida · invitada con su pase"
   }
  },
  "order": [
@@ -3531,6 +3559,7 @@
   "C05a-mis-reservas-cargando-error.dc.html",
   "C05b-mis-reservas-vacio.dc.html",
   "C05c-cancelar-reserva.dc.html",
+  "C05c3-cancelar-reserva-invitada.dc.html",
   "C05f-salir-de-la-lista.dc.html",
   "C05g-mis-reservas-avisos.dc.html",
   "C05d-historial.dc.html",
@@ -3970,7 +3999,9 @@
   "C19k-notificaciones-compra-anulada.dc.html",
   "C12t-mi-plan-anulada.dc.html",
   "C27-bienvenida.dc.html",
+  "C27b-bienvenida-invitada.dc.html",
   "C28-como-funciona-el-estudio.dc.html",
+  "C28b-como-funciona-el-estudio-invitada.dc.html",
   "C29-el-estudio-una-sucursal.dc.html",
   "C29b-el-estudio-varias-sucursales.dc.html",
   "C18u-perfil-el-estudio.dc.html",
@@ -3983,6 +4014,7 @@
   "C08c2-elige-tu-plan-trimestral.dc.html",
   "C04z-detalle-reservada-sin-gratis.dc.html",
   "C04z2-detalle-cancelacion-tardia.dc.html",
+  "C04z4-detalle-cancelacion-tardia-invitada.dc.html",
   "C04z3-detalle-primera-reserva.dc.html",
   "C12u-mi-plan-recomendacion.dc.html",
   "C03r-reservar-sin-limite.dc.html"

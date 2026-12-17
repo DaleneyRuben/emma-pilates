@@ -3726,6 +3726,20 @@
    "w": 390,
    "h": 844,
    "title": "N13b · Mi agenda · tras marcar: aviso «Asistencia guardada», queda 1 sin marcar"
+  },
+  "E-S05k.dc.html": {
+   "x": 0,
+   "y": 44850,
+   "w": 390,
+   "h": 844,
+   "title": "S05k · Caja · escribiendo la nota con el teclado (iPhone)"
+  },
+  "E-S05kA.dc.html": {
+   "x": 470,
+   "y": 44850,
+   "w": 390,
+   "h": 844,
+   "title": "S05kA · Caja · escribiendo la nota con el teclado (Android)"
   }
  },
  "order": [
@@ -4259,7 +4273,9 @@
   "E-I14d.dc.html",
   "E-N13.dc.html",
   "E-N13a.dc.html",
-  "E-N13b.dc.html"
+  "E-N13b.dc.html",
+  "E-S05k.dc.html",
+  "E-S05kA.dc.html"
  ],
  "notes": {
   "t0": {
