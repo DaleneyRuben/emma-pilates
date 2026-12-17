@@ -57,6 +57,29 @@ export const salaryLineDetail = (line: PayStatementLineDto): string =>
 export const payMonthName = (row: StaffPayRowDto): string =>
   months[Number(row.statement.month.slice(5, 7)) - 1] ?? "";
 
+/** AFT-027: a Nutritionist's payment of one Evaluation. */
+const isEvaluationPayment = (row: StaffPayRowDto): boolean =>
+  row.statement.evaluationId !== undefined && row.statement.evaluationId !== null;
+
+/**
+ * AFT-027 (E-D32p, E-D32r, E-D32q): «Instructora · semana 7–13 dic» over her
+ * name, or «Evaluación del mié 16 dic». An older API names the month.
+ */
+export function payEyebrow(row: StaffPayRowDto): string {
+  if (isEvaluationPayment(row))
+    return `Evaluación del ${formatListDate(row.statement.periodStart)}`;
+  const label = row.statement.periodLabel;
+  const period =
+    label === undefined ? payMonthName(row) : `${label.charAt(0).toLowerCase()}${label.slice(1)}`;
+  return `${salaryRoleLabel(row)} · ${period}`;
+}
+
+/** E-D35q: under one Evaluation's line, why it is paid whatever its mark. */
+export const salaryLinesNote = (row: StaffPayRowDto): string | null =>
+  isEvaluationPayment(row)
+    ? "Cada evaluación se paga por separado, apenas se hace: con «Asistió», «Faltó» o sin marcar."
+    : null;
+
 /** «Nutricionista», in the feminine the list has no gender for. */
 export const salaryRoleLabel = (row: StaffPayRowDto): string => staffRoleLabel(row.role);
 
@@ -91,10 +114,21 @@ export function salaryReason(row: StaffPayRowDto): string {
       ...(ofKind(row, "bonus").length > 0 ? ["bono"] : []),
     ]);
   }
-  const classes = ofKind(row, ...classKinds).length;
+  const classLines = ofKind(row, ...classKinds);
+  const classes = classLines.length;
   const commissions = ofKind(row, "commission").length;
+  // AFT-027 (E-D32p): «10 clases × Bs 65» when every class pays the same.
+  const [firstClass] = classLines;
+  const rate =
+    commissions === 0 &&
+    firstClass !== undefined &&
+    classLines.every(
+      (line) => line.kind === "class" && line.amountCentavos === firstClass.amountCentavos,
+    )
+      ? ` × ${formatMoney(firstClass.amountCentavos)}`
+      : "";
   return joined([
-    plural(classes, "clase", "clases"),
+    `${plural(classes, "clase", "clases")}${rate}`,
     ...(commissions > 0 ? [plural(commissions, "comisión", "comisiones")] : []),
   ]);
 }
@@ -105,6 +139,14 @@ export function salaryReason(row: StaffPayRowDto): string {
  * Assistant's one «Sueldo mensual» line has nothing more to open.
  */
 export function salaryLinesRow(row: StaffPayRowDto): { label: string; value: string } | null {
+  // AFT-027 (E-D32q): one Evaluation's payment names its Client and mark.
+  if (isEvaluationPayment(row)) {
+    const [evaluation] = ofKind(row, "evaluation");
+    return {
+      label: "Evaluación",
+      value: evaluation === undefined ? "" : evaluation.detail.split(" · ").slice(1).join(" · "),
+    };
+  }
   if (row.role === "nutritionist") {
     const lines = ofKind(row, "evaluation");
     const noShows = lines.filter(missed).length;
