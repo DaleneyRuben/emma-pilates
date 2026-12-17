@@ -15012,3 +15012,52 @@ G. **The password stays filled while signing in (both apps, AFT-047).** On a
    offers no «Save Password?»; on Android no «Save password to Google?». Sign
    a Client in to the Staff app: she stays on Login and the field is empty and
    can be typed in again.
+
+## Test 244: «Muy pronto» and «Avísame» while no Plan is visible (AFT-048, follow-up 338b, 2026-12-17)
+
+Same setup as Test 242, with migration `20261217120000_presale_interests`
+applied. As the Administrator, hide every Plan (Planes › each Plan ›
+«Ocultar»; a Bs 0 courtesy Plan does not count). Use three Clients: one with a
+valid mobile, one without a mobile, and one who already asked. Check each
+screen on the phone and the tablet (landscape on Android).
+
+A. **Coming-soon screens (C02m, C08m, C12v, C03s).** Inicio
+   shows the «Muy pronto» card «Abrimos Emma Pilates Studio», «Ver lo que
+   viene», «Avísame cuando empiece la preventa», and the shortcuts «El estudio»
+   and «Cómo funciona el estudio». Elige tu plan has the title «Muy pronto
+   abrimos Emma Pilates Studio» and the three offer rows. Mi plan reads «Los
+   planes llegan muy pronto.» with «Ver lo que viene». Horario on an empty day
+   with no filter reads «El horario llega muy pronto.».
+B. **«Avísame» with a valid mobile, notifications never asked (C08m4,
+   C02m2).** Tap «Avísame…» on Inicio: the request is saved at once
+   (`booking.presale_interests` has her row), no mobile sheet opens, and the
+   «Te avisamos cuando empiece la preventa» sheet with «Activar
+   notificaciones» does. Whatever she answers, the button is gone, the card's
+   label reads «Te avisaremos», and Elige tu plan says «Te avisaremos cuando
+   empiece la preventa.».
+C. **«Avísame» without a mobile (C08m3).** Dismiss Inicio's own «Agrega tu
+   celular», open Elige tu plan and tap «Avísame…»: her row is saved first,
+   then «Agrega tu celular» opens. Close it with ✕: the request stays, and the
+   notifications offer opens right after (check it is not lost on iOS as the
+   first sheet slides away). Repeat with a new Client and save a mobile
+   instead: «Celular guardado», then the offer.
+D. **Already allowed or denied.** With notifications allowed (or denied in
+   Settings), «Avísame» shows no offer; the confirmation shows at once.
+E. **Clientas › «Avísame» (RW-clientas-avisame, laptop and phone width).**
+   The chip «Avísame · N» is second, after «Todas». Under it: the bell line
+   «N clientas pidieron que les avisemos cuando empiece la preventa. Les llega
+   una notificación cuando hagas visibles los planes.», newest first, each row
+   with «Pidió aviso el …» under her name and her mobile or «Sin celular».
+   «Exportar CSV» downloads `clientas-avisame-<día>.csv` whose last column
+   «Pidió aviso» holds the Bolivia day. A Client who closes her account leaves
+   the list and the count.
+F. **The preventa push (C19p).** Make one Plan visible (Planes › «Mostrar»).
+   Within a minute each Client who asked (and still has an open Account) gets
+   «¡Empezó la preventa de Emma Pilates Studio!» / «Ya puedes elegir tu plan
+   en la app.»; tapping it opens Elige tu plan. Notificaciones keeps it with
+   «Ver los planes». Hide and show the Plan again: nobody gets it twice. A
+   Client who asks after the Plan is visible gets it within a minute. A closed
+   account gets nothing. `booking.presale_interests.notified_at` is set for
+   each one told.
+G. **Plans visible again.** With a Plan visible, Inicio, Elige tu plan, Mi plan
+   and Horario show their usual screens; Clientas keeps the «Avísame» chip.
