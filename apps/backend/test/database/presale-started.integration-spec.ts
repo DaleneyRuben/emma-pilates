@@ -138,6 +138,46 @@ describe('the preventa notice worker (PostgreSQL)', () => {
     expect(await noticesOf(jimena.accountId)).toHaveLength(1);
   });
 
+  // Review of PR #458: a request stamped after the sweep's own instant (the
+  // API's clock a little ahead) waits for the next sweep instead of failing
+  // notified_at >= requested_at.
+  it('leaves a request newer than its instant for the next sweep', async () => {
+    const valeria = await newClient('Valeria Rojas');
+    const sweep = new Date(later.getTime() + 3 * 60_000);
+    await ask(valeria.clientId, new Date(sweep.getTime() + 500));
+
+    clock = sweep;
+    await expect(job().execute()).resolves.toEqual({ sent: 0 });
+
+    clock = new Date(sweep.getTime() + 60_000);
+    await expect(job().execute()).resolves.toEqual({ sent: 1 });
+    expect(await noticesOf(valeria.accountId)).toHaveLength(1);
+  });
+
+  // Review of PR #458: a notice that fails leaves her untold, for the next
+  // sweep to retry.
+  it('keeps a request untold when its notice fails', async () => {
+    const lucia = await newClient('Lucía Arce');
+    await ask(lucia.clientId);
+    clock = new Date(later.getTime() + 5 * 60_000);
+
+    await expect(
+      createPresaleStartedJob(
+        prisma,
+        () => clock,
+        () => Promise.reject(new Error('push queue down')),
+      ).execute(),
+    ).rejects.toThrow();
+    await expect(
+      prisma.presaleInterest.findUniqueOrThrow({
+        where: { clientId: lucia.clientId },
+        select: { notifiedAt: true },
+      }),
+    ).resolves.toEqual({ notifiedAt: null });
+
+    await expect(job().execute()).resolves.toEqual({ sent: 1 });
+  });
+
   // Owner decision 2, and the store-review wall (AFT-039).
   it('leaves out closed, disabled and store-review Accounts', async () => {
     const closed = await newClient('Cerrada', { deletedAt: asked });
