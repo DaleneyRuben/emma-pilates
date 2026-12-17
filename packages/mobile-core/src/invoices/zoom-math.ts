@@ -18,6 +18,18 @@ export function clampShift(shift: number, scale: number, length: number) {
   return Math.min(limit, Math.max(-limit, shift));
 }
 
+/** The part of the pages in view, in the pages' own points at 1×. */
+export type PagesView = { top: number; height: number };
+
+/**
+ * What a view `height` tall shows of pages scrolled `scrolled` down, zoomed to
+ * `scale` around its centre and shifted `shift` down (review of PR #458, 1.A).
+ */
+export function pagesInView(scrolled: number, scale: number, shift: number, height: number) {
+  "worklet";
+  return { top: scrolled + height / 2 - (height / 2 + shift) / scale, height: height / scale };
+}
+
 /**
  * The shift along one side that keeps the point under the fingers
  * (`focal`, from the view's centre) where it was while the zoom goes from

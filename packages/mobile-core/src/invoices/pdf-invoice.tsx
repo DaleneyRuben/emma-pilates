@@ -1,15 +1,6 @@
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
-import {
-  ActivityIndicator,
-  Image,
-  Modal,
-  Pressable,
-  StyleSheet,
-  View,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
-} from "react-native";
+import { ActivityIndicator, Image, Modal, Pressable, StyleSheet, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { Line } from "react-native-svg";
@@ -20,6 +11,7 @@ import { Text } from "../ui/text";
 import { colors, radii, spacing } from "../ui/tokens";
 import { loadPdfPage, type PdfPage } from "./load-pdf-page";
 import { ZoomablePages } from "./zoomable-pages";
+import type { PagesView } from "./zoom-math";
 
 const pagesLabel = (count: number) => (count === 1 ? "1 página" : `${count} páginas`);
 
@@ -195,9 +187,10 @@ function PdfInvoiceViewer({
   });
   const pages: (PdfPage | undefined)[] = [first, ...rest.map((query) => query.data)];
 
-  const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const top = event.nativeEvent.contentOffset.y + event.nativeEvent.layoutMeasurement.height / 3;
-    const reached = offsets.filter((offset) => offset <= top).length;
+  // The page a third of the way down what is in view, at any zoom.
+  const onView = ({ top, height }: PagesView) => {
+    const line = top + height / 3;
+    const reached = offsets.filter((offset) => offset <= line).length;
     setCurrent(Math.min(count, Math.max(1, reached)));
   };
 
@@ -208,7 +201,7 @@ function PdfInvoiceViewer({
       title={`${title} · ${current} de ${count}`}
       visible={visible}
     >
-      <ZoomablePages contentContainerStyle={styles.pages} onScroll={onScroll}>
+      <ZoomablePages contentContainerStyle={styles.pages} onView={onView}>
         {pages.map((page, index) => (
           <View
             key={index}
@@ -221,6 +214,7 @@ function PdfInvoiceViewer({
               });
             }}
             style={styles.pageFrame}
+            testID={`pdf-invoice-page-${index + 1}`}
           >
             {page === undefined ? (
               <View style={styles.pendingPage}>

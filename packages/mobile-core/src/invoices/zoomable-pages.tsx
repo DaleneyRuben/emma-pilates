@@ -4,20 +4,27 @@ import {
   ScrollView,
   StyleSheet,
   View,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
   type StyleProp,
   type ViewStyle,
 } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 
-import { clampShift, clampZoom, maxZoom, minZoom, zoomAround } from "./zoom-math";
+import {
+  clampShift,
+  clampZoom,
+  maxZoom,
+  minZoom,
+  pagesInView,
+  type PagesView,
+  zoomAround,
+} from "./zoom-math";
 
 type PagesProps = {
   children: ReactNode;
   contentContainerStyle: StyleProp<ViewStyle>;
-  onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+  /** The part of the pages in view, at 1×, whatever the zoom (the «N de M»). */
+  onView: (view: PagesView) => void;
 };
 
 const doubleTapZoom = 2;
@@ -26,8 +33,9 @@ const doubleTapZoom = 2;
  * AFT-014: the viewer's pages, zoomable with a pinch. iOS keeps the
  * ScrollView's own zoom; Android has none, so there a pinch scales the
  * viewport, a drag moves the zoomed page within its edges, and a double tap
- * zooms in where it lands or back out. The pages hold still while zoomed:
- * zoom out to scroll to another page.
+ * zooms in where it lands or back out. The pages' own scroll holds still
+ * while zoomed; a drag past the zoomed view's edge scrolls them on instead,
+ * so every page stays in reach (partial round of PR #458, 1.A).
  */
 export function ZoomablePages(props: PagesProps) {
   return Platform.OS === "android" ? (
@@ -37,14 +45,21 @@ export function ZoomablePages(props: PagesProps) {
   );
 }
 
-function NativeZoom({ children, contentContainerStyle, onScroll }: PagesProps) {
+function NativeZoom({ children, contentContainerStyle, onView }: PagesProps) {
   return (
     <View style={styles.viewport} testID="pdf-invoice-viewport">
       <ScrollView
         contentContainerStyle={contentContainerStyle}
         maximumZoomScale={maxZoom}
         minimumZoomScale={minZoom}
-        onScroll={onScroll}
+        onScroll={({ nativeEvent }) => {
+          // 1.B: a zoomed offset is in zoomed points.
+          const zoom = nativeEvent.zoomScale ?? minZoom;
+          onView({
+            top: nativeEvent.contentOffset.y / zoom,
+            height: nativeEvent.layoutMeasurement.height / zoom,
+          });
+        }}
         scrollEventThrottle={64}
         testID="pdf-invoice-pages"
       >
@@ -54,7 +69,7 @@ function NativeZoom({ children, contentContainerStyle, onScroll }: PagesProps) {
   );
 }
 
-function AndroidZoomablePages({ children, contentContainerStyle, onScroll }: PagesProps) {
+function AndroidZoomablePages({ children, contentContainerStyle, onView }: PagesProps) {
   const [zoomed, setZoomed] = useState(false);
   // Second review of PR #458: a pinch from 1× stops the pages' scroll too, or
   // the leading finger would scroll them under the zoom.
@@ -67,11 +82,37 @@ function AndroidZoomablePages({ children, contentContainerStyle, onScroll }: Pag
   // in the middle of a pinch must not move the pinch's reference.
   const pinchStart = useSharedValue({ focalX: 0, focalY: 0, scale: minZoom, x: 0, y: 0 });
   const panStart = useSharedValue({ x: 0, y: 0 });
+  // The drag's last vertical translation: what goes past the zoomed view's
+  // edge scrolls the pages on.
+  const lastDragY = useSharedValue(0);
   const pinching = useSharedValue(false);
+  // Held as state, not a ref: the gestures built here call it later.
+  const [pagesView, setPagesView] = useState<ScrollView | null>(null);
+  const scrollPagesTo = (offset: number) => {
+    pagesView?.scrollTo({ animated: false, y: offset });
+  };
+  const scrolled = useSharedValue(0);
+  const contentHeight = useSharedValue(0);
+
+  const report = () => {
+    "worklet";
+    runOnJS(onView)(pagesInView(scrolled.value, scale.value, y.value, size.value.height));
+  };
 
   const settle = () => {
     "worklet";
     runOnJS(setZoomed)(scale.value > minZoom);
+    report();
+  };
+
+  // Scrolls the pages by `by` of their own points, never past either end.
+  const scrollPages = (by: number) => {
+    "worklet";
+    const end = Math.max(0, contentHeight.value - size.value.height);
+    const next = Math.min(end, Math.max(0, scrolled.value + by));
+    if (next === scrolled.value) return;
+    scrolled.value = next;
+    runOnJS(scrollPagesTo)(next);
   };
 
   const fromCentre = (focalX: number, focalY: number) => {
@@ -129,15 +170,22 @@ function AndroidZoomablePages({ children, contentContainerStyle, onScroll }: Pag
     .averageTouches(true)
     .onStart(() => {
       panStart.value = { x: x.value, y: y.value };
+      lastDragY.value = 0;
     })
     .onUpdate((event) => {
+      const moved = event.translationY - lastDragY.value;
+      lastDragY.value = event.translationY;
       if (pinching.value) {
         // The pinch moves the page; once a finger lifts, the drag goes on from here.
         panStart.value = { x: x.value - event.translationX, y: y.value - event.translationY };
         return;
       }
       x.value = clampShift(panStart.value.x + event.translationX, scale.value, size.value.width);
-      y.value = clampShift(panStart.value.y + event.translationY, scale.value, size.value.height);
+      const wanted = y.value + moved;
+      y.value = clampShift(wanted, scale.value, size.value.height);
+      // 1.A: past the edge the drag scrolls the pages, at the zoom's pace.
+      scrollPages((y.value - wanted) / scale.value);
+      report();
     });
 
   const doubleTap = Gesture.Tap()
@@ -176,7 +224,21 @@ function AndroidZoomablePages({ children, contentContainerStyle, onScroll }: Pag
           <GestureDetector gesture={pages}>
             <ScrollView
               contentContainerStyle={contentContainerStyle}
-              onScroll={onScroll}
+              onContentSizeChange={(_, height) => {
+                contentHeight.value = height;
+              }}
+              onScroll={({ nativeEvent }) => {
+                scrolled.value = nativeEvent.contentOffset.y;
+                onView(
+                  pagesInView(
+                    nativeEvent.contentOffset.y,
+                    scale.value,
+                    y.value,
+                    nativeEvent.layoutMeasurement.height,
+                  ),
+                );
+              }}
+              ref={setPagesView}
               scrollEnabled={!zoomed && !pinchingPages}
               scrollEventThrottle={64}
               testID="pdf-invoice-pages"

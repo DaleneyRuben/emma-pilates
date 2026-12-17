@@ -207,22 +207,22 @@ describe("The PDF viewer's zoom on Android", () => {
     await layOutPages(viewer);
     // 4× at the top of page 1.
     await pinch(4, 200, 0);
-    expect(viewer.getByText("Factura 204.pdf · 1 de 2")).toBeOnTheScreen();
+    expect(viewer.getByText("Factura · 1 de 2")).toBeOnTheScreen();
 
     // 2100 pt takes the zoomed view from its top edge to its bottom one; the
     // next 2000 pt scroll the pages 500 pt on (2000 ÷ 4).
     await drag(-2100);
     expect(transformValue(viewer, "translateY")).toBe(-1050);
-    expect(viewer.getByText("Factura 204.pdf · 1 de 2")).toBeOnTheScreen();
+    expect(viewer.getByText("Factura · 1 de 2")).toBeOnTheScreen();
     await drag(-2000);
 
     expect(transformValue(viewer, "translateY")).toBe(-1050);
-    expect(viewer.getByText("Factura 204.pdf · 2 de 2")).toBeOnTheScreen();
+    expect(viewer.getByText("Factura · 2 de 2")).toBeOnTheScreen();
 
     // And back up, past the top edge, to page 1.
     await drag(4100);
     expect(transformValue(viewer, "translateY")).toBe(1050);
-    expect(viewer.getByText("Factura 204.pdf · 1 de 2")).toBeOnTheScreen();
+    expect(viewer.getByText("Factura · 1 de 2")).toBeOnTheScreen();
   });
 
   it("never scrolls the pages past their end", async () => {
@@ -235,7 +235,7 @@ describe("The PDF viewer's zoom on Android", () => {
     // drag and 400 of scroll (1600 ÷ 4) leaves 900, page 1.
     await drag(3700);
 
-    expect(viewer.getByText("Factura 204.pdf · 1 de 2")).toBeOnTheScreen();
+    expect(viewer.getByText("Factura · 1 de 2")).toBeOnTheScreen();
   });
 
   it("counts the page in view while scrolling at the page's size", async () => {
@@ -249,7 +249,7 @@ describe("The PDF viewer's zoom on Android", () => {
       },
     });
 
-    expect(viewer.getByText("Factura 204.pdf · 2 de 2")).toBeOnTheScreen();
+    expect(viewer.getByText("Factura · 2 de 2")).toBeOnTheScreen();
   });
 
   it("opens again at the page's size", async () => {
@@ -295,10 +295,10 @@ describe("The PDF viewer's zoom on iOS", () => {
 
     // At 2× an offset of 900 shows 450 to 800 of the pages: page 1.
     await scroll(900);
-    expect(viewer.getByText("Factura 204.pdf · 1 de 2")).toBeOnTheScreen();
+    expect(viewer.getByText("Factura · 1 de 2")).toBeOnTheScreen();
 
     // 2100 shows 1050 on: page 2.
     await scroll(2100);
-    expect(viewer.getByText("Factura 204.pdf · 2 de 2")).toBeOnTheScreen();
+    expect(viewer.getByText("Factura · 2 de 2")).toBeOnTheScreen();
   });
 });
