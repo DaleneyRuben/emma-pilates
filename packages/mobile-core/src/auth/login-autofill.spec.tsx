@@ -27,8 +27,10 @@ describe("Login and the system's password autofill", () => {
 
   // Testing session (#5, iOS 26): iOS still offers «Save Password?» when a
   // filled password field leaves the screen after a sign-in, autofill off or
-  // not. The field is emptied as she signs in, and restored if refused.
-  it("empties the password as she signs in where biometrics can be used", async () => {
+  // not, so the secure field is emptied as she signs in. Owner (2026-12-17,
+  // AFT-047): it must not look erased: it shows as many dots, read-only and no
+  // longer a password field, and her password comes back if refused.
+  it("keeps the password looking filled, not as a password field, while she signs in", async () => {
     let answer: (result: { status: "rejected" } | undefined) => void = () => undefined;
     const onSubmit = jest.fn(
       () => new Promise<{ status: "rejected" } | undefined>((resolve) => (answer = resolve)),
@@ -45,9 +47,16 @@ describe("Login and the system's password autofill", () => {
       email: "lucia@example.com",
       password: "emma-local-2026",
     });
-    expect(screen.getByLabelText("Contraseña")).toHaveProp("value", "");
+    const signingIn = screen.getByLabelText("Contraseña");
+    expect(signingIn).toHaveProp("value", "•".repeat("emma-local-2026".length));
+    expect(signingIn).toHaveProp("secureTextEntry", false);
+    expect(signingIn).toHaveProp("editable", false);
+    expect(screen.getByRole("button", { name: "Mostrar contraseña" })).toBeOnTheScreen();
     await act(async () => answer({ status: "rejected" }));
-    expect(screen.getByLabelText("Contraseña")).toHaveProp("value", "emma-local-2026");
+    const refused = screen.getByLabelText("Contraseña");
+    expect(refused).toHaveProp("value", "emma-local-2026");
+    expect(refused).toHaveProp("secureTextEntry", true);
+    expect(refused).not.toHaveProp("editable", false);
   });
 
   it("leaves the password alone where the phone has no biometrics", async () => {
