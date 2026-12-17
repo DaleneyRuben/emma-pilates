@@ -110,6 +110,15 @@ for two Accounts (`emails_equal`); an email that is not one
 (`administrator_missing`). A dry run logs `store_review_dry_run` and writes
 nothing.
 
+## Production reset (`20261217-production-reset`)
+
+Empties production's test data once, before the first real Client (REL-019).
+Param `confirmation` must be exactly `VACIAR PRODUCCION EMMA`; it refuses on
+staging and on any database but `emma` or a disposable `pilates_test_*` one,
+and after 31 January 2027. What it empties, keeps and restores, and the whole
+procedure (dry run, real run, images, bootstrap, store-review Accounts, store
+logins), are in [production-reset.md](../store/production-reset.md).
+
 ## Android closed-test studio (`20261120-android-test-studio`)
 
 Makes production, which holds no real Clients and is reset after the Google
