@@ -29,7 +29,7 @@ import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { usePaymentStanding } from "../payments/payment-standing";
 import { useResendReceipt } from "../payments/use-resend-receipt";
-import { holdsPaidPlan } from "./booked-subscription";
+import { holdsPaidPlan, isGuestPass } from "./booked-subscription";
 import { SessionDetailLoading } from "./booking-loading";
 import { BlockedFooter, refusalAction } from "./blocked-footer";
 import { BookingOffFooter, bookingOffReason } from "./booking-off-footer";
@@ -170,6 +170,7 @@ export function SessionDetailScreen({
   // Follow-up 331 (C6): the server refuses a Booking or a waitlist entry
   // while an observed payment holds the Plan.
   const pause = hasPlan ? view.pause : undefined;
+  const paidPlan = view === null ? undefined : holdsPaidPlan(view) || nextCovers;
   // Follow-up 337h (owner): a class she cannot book drops the cancel row.
   const ownBooking = detail.yourBooking ?? null;
   const blocked =
@@ -198,11 +199,7 @@ export function SessionDetailScreen({
         contentContainerStyle={[styles.content, (inPanel || wide) && styles.contentWide]}
         testID="session-detail-scroll"
       >
-        <SessionHero
-          detail={detail}
-          showDay={!inPanel}
-          waitlisted={waitlisted}
-        />
+        <SessionHero detail={detail} showDay={!inPanel} waitlisted={waitlisted} />
         <SessionFacts
           // A class she cannot book has nothing to cancel (FIX-082, follow-up 337h).
           cancellationWindowMinutes={blocked ? undefined : studioRules?.cancellationWindowMinutes}
@@ -210,7 +207,7 @@ export function SessionDetailScreen({
           full={full}
           hideBranch={inPanel}
           // AFT-016: the class returns to a paid Plan, the one in force or the next one.
-          paidPlan={view === null ? undefined : holdsPaidPlan(view) || nextCovers}
+          paidPlan={paidPlan}
         />
         {pause === undefined ? null : (
           // C6: the aviso strip with the calendar, in bold.
@@ -243,6 +240,8 @@ export function SessionDetailScreen({
             <OwnBookingFooter
               booking={detail.yourBooking}
               cancellationWindowMinutes={studioRules?.cancellationWindowMinutes}
+              // C04z4: a class her Guest Pass holds, with no paid Plan behind it.
+              guest={paidPlan === false && isGuestPass(view?.subscription ?? null)}
               onLateHandled={() => setLateAsked(false)}
               openLateCancel={lateAsked}
               onCancelled={() =>

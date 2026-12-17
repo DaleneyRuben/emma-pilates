@@ -171,9 +171,16 @@ export function BookingRow({
 
 /**
  * C05c's facts inside the cancel sheet: the class, then that it returns to
- * the Plan, as rows with icon discs and no card (audit row 24).
+ * the Plan, as rows with icon discs and no card (audit row 24). A guest class
+ * returns to no plan: C05c3 says she can book another one with her pass.
  */
-export function CancelBookingFacts({ booking }: { booking: UpcomingBookingDto }) {
+export function CancelBookingFacts({
+  booking,
+  guest = false,
+}: {
+  booking: UpcomingBookingDto;
+  guest?: boolean;
+}) {
   return (
     <View style={styles.facts} testID="cancel-facts">
       <SheetFact
@@ -181,7 +188,10 @@ export function CancelBookingFacts({ booking }: { booking: UpcomingBookingDto })
         note={`${booking.trainerName} · ${booking.branchName}`}
         text={`${booking.classTypeName} · ${formatDateTime(booking.startsAt)}`}
       />
-      <SheetFact icon="undo" text="La clase vuelve a tu plan" />
+      <SheetFact
+        icon="undo"
+        text={guest ? "Podrás reservar otra clase con tu pase" : "La clase vuelve a tu plan"}
+      />
     </View>
   );
 }

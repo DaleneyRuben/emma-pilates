@@ -54,7 +54,9 @@ describe("Cancelling her guest class", () => {
       await screen.findByRole("tab", { name: /^Mis reservas$/ }, { timeout: 10_000 }),
     );
     const hero = await screen.findByTestId("bookings-next-class");
-    await waitFor(() => expect(within(hero).getByText(/^Puedes cancelar hasta /)).toBeOnTheScreen());
+    await waitFor(() =>
+      expect(within(hero).getByText(/^Puedes cancelar hasta /)).toBeOnTheScreen(),
+    );
 
     await fireEvent.press(within(hero).getByRole("button", { name: "Cancelar reserva" }));
 

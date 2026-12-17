@@ -35,9 +35,7 @@ describe("the studio's rules for a guest", () => {
   it("speaks of her pass and leaves the plan's rules for later (C28b)", async () => {
     const screen = await openProfile(createClientRuntime(routeFetcher(guestRoutes)));
     await fireEvent.press(screen.getByRole("button", { name: /^El estudio/ }));
-    await fireEvent.press(
-      await screen.findByRole("button", { name: /^Cómo funciona el estudio/ }),
-    );
+    await fireEvent.press(await screen.findByRole("button", { name: /^Cómo funciona el estudio/ }));
 
     await waitFor(() =>
       expect(screen.getByText("Si cancelas después, la pierdes")).toBeOnTheScreen(),

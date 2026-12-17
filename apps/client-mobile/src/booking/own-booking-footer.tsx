@@ -25,6 +25,7 @@ const overlappingReason = (booking: SessionOwnBookingDto) =>
 export function OwnBookingFooter({
   booking,
   cancellationWindowMinutes,
+  guest = false,
   onCancelled,
   onLateHandled,
   onOpenBooking,
@@ -32,6 +33,8 @@ export function OwnBookingFooter({
 }: {
   booking: SessionOwnBookingDto;
   cancellationWindowMinutes: number | undefined;
+  /** C04z4: her class came from her Guest Pass, which a late cancel loses. */
+  guest?: boolean;
   onCancelled: () => Promise<unknown>;
   /** Kept by the screen, so a remounted footer does not open the sheet again. */
   onLateHandled?: () => void;
@@ -51,6 +54,7 @@ export function OwnBookingFooter({
     <BookedFooter
       booking={booking}
       cancellationWindowMinutes={cancellationWindowMinutes}
+      guest={guest}
       onCancelled={onCancelled}
       onLateHandled={onLateHandled}
       openLateCancel={openLateCancel}
@@ -61,12 +65,14 @@ export function OwnBookingFooter({
 function BookedFooter({
   booking,
   cancellationWindowMinutes,
+  guest,
   onCancelled,
   onLateHandled = () => undefined,
   openLateCancel,
 }: {
   booking: SessionOwnBookingDto;
   cancellationWindowMinutes: number | undefined;
+  guest: boolean;
   onCancelled: () => Promise<unknown>;
   onLateHandled?: () => void;
   openLateCancel: boolean;
@@ -152,12 +158,12 @@ function BookedFooter({
         visible={confirming === "usual"}
       />
       <ConfirmationSheet
-        confirmLabel="Cancelar y descontar la clase"
+        confirmLabel={guest ? "Cancelar y perder mi clase" : "Cancelar y descontar la clase"}
         confirmTestID="session-late-cancel-confirm"
         note={
           cancellationWindowMinutes === undefined
             ? undefined
-            : `Faltan menos de ${formatCancellationWindow(cancellationWindowMinutes)}: se descuenta de tu plan.`
+            : `Faltan menos de ${formatCancellationWindow(cancellationWindowMinutes)}: ${guest ? "pierdes tu clase de invitada" : "se descuenta de tu plan"}.`
         }
         onConfirm={() => void cancel()}
         onDismiss={() => {

@@ -1,16 +1,25 @@
-import { FootScrollView, Screen, ScreenTopBar, SectionTitle, spacing } from "@pilates/mobile-core";
+import {
+  FootScrollView,
+  Screen,
+  ScreenTopBar,
+  SectionTitle,
+  spacing,
+  Text,
+} from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
 import { ProfileRowCard } from "../profile/profile-rows";
 import { RuleRow } from "./rule-row";
-import { studioRuleSections, useCancellationWindow } from "./studio-rules";
+import { studioRuleSections, useCancellationWindow, useIsGuest } from "./studio-rules";
 
 /** Follow-up 332 (M1): «Cómo funciona el estudio», every rule in one place. */
 export function StudioRulesScreen() {
   const navigation = useNavigation();
-  const window = useCancellationWindow(useClientFetcher());
+  const fetcher = useClientFetcher();
+  const window = useCancellationWindow(fetcher);
+  const guest = useIsGuest(fetcher);
   return (
     <Screen style={styles.screen}>
       <ScreenTopBar
@@ -20,13 +29,18 @@ export function StudioRulesScreen() {
         title="Cómo funciona el estudio"
       />
       <FootScrollView contentContainerStyle={styles.content}>
-        {studioRuleSections(window).map((section) => (
+        {studioRuleSections(window, guest).map((section) => (
           <View key={section.title} testID={`studio-rules-${section.title}`}>
             <SectionTitle>{section.title}</SectionTitle>
             <ProfileRowCard>
-              {section.rules.map((rule) => (
-                <RuleRow key={rule.title} {...rule} />
-              ))}
+              {section.note === undefined ? (
+                section.rules.map((rule) => <RuleRow key={rule.title} {...rule} />)
+              ) : (
+                // C28b: until she buys a plan, one line in the card's row padding.
+                <Text style={styles.note} variant="secundario">
+                  {section.note}
+                </Text>
+              )}
             </ProfileRowCard>
           </View>
         ))}
@@ -37,5 +51,6 @@ export function StudioRulesScreen() {
 
 const styles = StyleSheet.create({
   content: { gap: spacing.smLg, paddingBottom: spacing.xl },
+  note: { paddingHorizontal: spacing.md, paddingVertical: spacing.smLg },
   screen: { gap: spacing.lg },
 });
