@@ -152,14 +152,21 @@ export const toOwnView = (row: StatementRow) => {
     row.staffMember.role !== 'TRAINER'
   )
     return view;
-  return {
-    ...view,
-    lines: view.lines.filter(
-      (line) =>
-        line.kind !== 'attendance_pending' &&
-        line.kind !== 'attendance_in_review',
-    ),
-  };
+  const lines = view.lines.filter(
+    (line) =>
+      line.kind !== 'attendance_pending' &&
+      line.kind !== 'attendance_in_review',
+  );
+  if (row.staffMember.role !== 'TRAINER') return { ...view, lines };
+  // AFT-027 (E-M01q): «Falta guardar la asistencia de Reformer del mar 15
+  // dic, 19:00»; the line reads «mar 15 dic · 19:00 · Centro · Reformer · …».
+  const missingAttendance = view.lines
+    .filter((line) => line.kind === 'attendance_pending')
+    .map((line) => {
+      const [day = '', time = '', , classType = ''] = line.detail.split(' · ');
+      return { day, time, classType };
+    });
+  return { ...view, lines, missingAttendance };
 };
 
 // The draft is unchanged when it holds the same lines in the same order and

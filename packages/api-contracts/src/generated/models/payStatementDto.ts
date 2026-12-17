@@ -4,6 +4,7 @@
  * Emma Pilates API
  * OpenAPI spec version: 1.0.0
  */
+import type { MissingAttendanceDto } from "./missingAttendanceDto";
 import type { PayStatementDtoState } from "./payStatementDtoState";
 import type { PayStatementLineDto } from "./payStatementLineDto";
 
@@ -43,4 +44,6 @@ export interface PayStatementDto {
   classesWithoutAttendance?: number;
   /** Retest OBS22: a Trainer's classes in the period in review (attendance_in_review: she marked someone attended, the front desk recorded no arrival; Bs 0 until the Administrator answers). Only on Trainer statements; her own statements leave those lines out. */
   classesInReview?: number;
+  /** AFT-027 (E-M01q): on a Trainer's own statement, each class still waiting for its Attendance. Only on her own Trainer statements. */
+  missingAttendance?: MissingAttendanceDto[];
 }

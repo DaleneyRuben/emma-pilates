@@ -33,6 +33,12 @@ export class PayStatementLineDto {
   @ApiProperty({ description: 'BOB centavos' }) amountCentavos!: number;
 }
 
+export class MissingAttendanceDto {
+  @ApiProperty({ example: 'mar 15 dic' }) day!: string;
+  @ApiProperty({ example: '19:00' }) time!: string;
+  @ApiProperty({ example: 'Reformer' }) classType!: string;
+}
+
 export class PayStatementDto {
   @ApiProperty({ format: 'uuid' }) id!: string;
   @ApiProperty({ format: 'uuid' }) staffMemberId!: string;
@@ -100,6 +106,13 @@ export class PayStatementDto {
       "Retest OBS22: a Trainer's classes in the period in review (attendance_in_review: she marked someone attended, the front desk recorded no arrival; Bs 0 until the Administrator answers). Only on Trainer statements; her own statements leave those lines out.",
   })
   classesInReview?: number;
+  @ApiPropertyOptional({
+    type: MissingAttendanceDto,
+    isArray: true,
+    description:
+      "AFT-027 (E-M01q): on a Trainer's own statement, each class still waiting for its Attendance. Only on her own Trainer statements.",
+  })
+  missingAttendance?: MissingAttendanceDto[];
 }
 
 // Finding 112: approving records the Salary Payment, so it carries the photo

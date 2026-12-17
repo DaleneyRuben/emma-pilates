@@ -23566,6 +23566,28 @@
           "amountCentavos"
         ]
       },
+      "MissingAttendanceDto": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "example": "mar 15 dic"
+          },
+          "time": {
+            "type": "string",
+            "example": "19:00"
+          },
+          "classType": {
+            "type": "string",
+            "example": "Reformer"
+          }
+        },
+        "required": [
+          "day",
+          "time",
+          "classType"
+        ]
+      },
       "PayStatementDto": {
         "type": "object",
         "properties": {
@@ -23648,6 +23670,13 @@
           "classesInReview": {
             "type": "number",
             "description": "Retest OBS22: a Trainer's classes in the period in review (attendance_in_review: she marked someone attended, the front desk recorded no arrival; Bs 0 until the Administrator answers). Only on Trainer statements; her own statements leave those lines out."
+          },
+          "missingAttendance": {
+            "description": "AFT-027 (E-M01q): on a Trainer's own statement, each class still waiting for its Attendance. Only on her own Trainer statements.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MissingAttendanceDto"
+            }
           }
         },
         "required": [

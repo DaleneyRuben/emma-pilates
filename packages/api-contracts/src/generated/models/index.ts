@@ -388,6 +388,7 @@ export * from "./loggedClientContactDtoOutcome";
 export * from "./loggedClientContactListDto";
 export * from "./lookUpReferralCodeParams";
 export * from "./markedNotificationsDto";
+export * from "./missingAttendanceDto";
 export * from "./monthKpisDto";
 export * from "./monthResultDto";
 export * from "./narrativeActionDto";
