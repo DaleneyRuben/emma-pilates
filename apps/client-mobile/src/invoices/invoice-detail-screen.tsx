@@ -204,16 +204,10 @@ export function InvoiceDetailScreen({ route }: { route: { params: { paymentId: s
       <FormScrollView contentContainerStyle={styles.content}>
         {header}
         <View style={styles.previewCard}>
-          {/* C17v: the viewer's «Descargar» is white on its dark 600 ground. */}
+          {/* C17v (follow-up 341a): the viewer's «Descargar» is the standard
+              primary button on its light ground. */}
           <Preview
-            footer={
-              <PrimaryButton
-                busy={busy}
-                label="Descargar"
-                onPress={() => void download()}
-                tone="onDark"
-              />
-            }
+            footer={<PrimaryButton busy={busy} label="Descargar" onPress={() => void download()} />}
             invoice={invoice}
             // Tester item 5: the failure notice belongs to the last try.
             onOpen={() => setFailed(false)}
