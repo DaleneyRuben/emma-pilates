@@ -173,6 +173,11 @@ export function PushNotificationsProvider({
 
   // iOS presents one modal at a time: wait for «¿Entrar con Face ID?».
   const biometricOfferOpen = useBiometricOfferOpen();
+  // Follow-up 340 (decision 1): once it was offered in this launch, the
+  // home's own offer waits for the next one; an offer she asks for with its
+  // own words («Avísame») still opens once it is answered.
+  const [biometricOfferedThisLaunch, setBiometricOfferedThisLaunch] = useState(false);
+  if (biometricOfferOpen && !biometricOfferedThisLaunch) setBiometricOfferedThisLaunch(true);
   const offerPermission = useCallback(
     (copy?: PermissionOfferCopy) => {
       if (platform === undefined || !registrationEnabled) return;
@@ -217,7 +222,9 @@ export function PushNotificationsProvider({
         onDecline={() => void decline()}
         reason={offerCopy?.reason ?? permissionReason}
         title={offerCopy?.title ?? permissionTitle}
-        visible={offering && !biometricOfferOpen}
+        visible={
+          offering && !biometricOfferOpen && !(biometricOfferedThisLaunch && offerCopy === null)
+        }
       />
     </PushNotificationsContext.Provider>
   );
