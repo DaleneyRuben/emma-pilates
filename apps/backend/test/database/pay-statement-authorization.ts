@@ -26,6 +26,12 @@ export const payStatementAuthorizationRows = (): Record<string, MatrixRow> => ({
     administratorOnly(),
   'GET /api/v1/staff-members/current/pay-statements': ownPay(),
   'GET /api/v1/staff-members/current/salary-payments': ownPay(),
+  // Follow-up 339a: «Lo que ganaste por mes».
+  'GET /api/v1/staff-members/current/earnings': {
+    ...ownPay(),
+    query: '?month=2026-10',
+  },
+  'GET /api/v1/staff-members/current/earnings/months': ownPay(),
   'GET /api/v1/staff-members/current/salary-payments/{salaryPaymentId}/receipt':
     ownPay(),
   // The released Staff app's routes answer under the same rule.
