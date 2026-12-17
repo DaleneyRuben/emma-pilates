@@ -271,31 +271,6 @@ describe("WEB-039 who booked a class and booking a Client from Horario", () => {
     );
   });
 
-  it("shows the backend's refusal by its code and keeps the pick", async () => {
-    server.use(
-      http.post(apiUrl(bookingsPath(mondayReformer.id)), () =>
-        problemResponse(409, "weekly_cap_reached"),
-      ),
-    );
-    const view = await openSession(/Reformer Pilates, 07:00/);
-    const panel = await searchFor(view, "Reservar a una clienta");
-    await view.user.click(
-      await within(panel).findByRole("button", {
-        name: `Elegir a ${mariana.name}`,
-      }),
-    );
-    await view.user.click(
-      within(panel).getByRole("button", { name: "Confirmar la reserva" }),
-    );
-
-    expect(await within(panel).findByRole("alert")).toHaveTextContent(
-      "Mariana Peña ya usó sus clases de esta semana.",
-    );
-    expect(
-      within(panel).getByRole("button", { name: "Confirmar la reserva" }),
-    ).toBeInTheDocument();
-  });
-
   it("keeps a past class read-only, with no booking control", async () => {
     server.use(
       http.get(apiUrl(rosterPath(pastReformer.id)), () =>

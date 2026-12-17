@@ -1,0 +1,124 @@
+import { screen, within } from "@testing-library/react";
+import { http } from "msw";
+import {
+  apiUrl,
+  jsonResponse,
+  problemResponse,
+  server,
+  useMockServer,
+} from "../test/msw";
+import { renderAdmin } from "../test/render-admin";
+import { clientPage, clientRow, clientsPath } from "../test/people-fixtures";
+import { bookingsPath, roster, rosterPath } from "../test/roster-fixtures";
+import {
+  mondayReformer,
+  nextMonday,
+  sessionFormHandlers,
+  sessionsPath,
+} from "../test/schedule-fixtures";
+import { signedInHandlers } from "../test/session-handlers";
+import { classPanelName } from "../test/class-panel";
+
+const mariana = clientRow("Mariana Peña");
+
+const refuseWith = (status: number, code: string) =>
+  server.use(
+    http.post(apiUrl(bookingsPath(mondayReformer.id)), () =>
+      problemResponse(status, code),
+    ),
+  );
+
+// Picks Mariana in «Reservar a una clienta» and confirms the booking.
+const confirmMariana = async () => {
+  const view = renderAdmin(`/horario?week=${nextMonday}`);
+  await view.user.click(
+    await screen.findByRole("button", { name: /Reformer Pilates, 07:00/ }),
+  );
+  const detail = await screen.findByRole("dialog", { name: classPanelName });
+  await view.user.click(
+    await within(detail).findByRole("button", {
+      name: "Reservar a una clienta",
+    }),
+  );
+  const panel = await screen.findByRole("dialog", {
+    name: "Reservar a una clienta",
+  });
+  await view.user.type(within(panel).getByLabelText("Buscar clienta"), "Ma");
+  await view.user.click(
+    await within(panel).findByRole("button", {
+      name: `Elegir a ${mariana.name}`,
+    }),
+  );
+  await view.user.click(
+    within(panel).getByRole("button", { name: "Confirmar la reserva" }),
+  );
+  return { ...view, panel };
+};
+
+// Follow-ups 337i and 337j (Option A): a refusal the Administrator cannot fix
+// here is said once in a neutral line, with one outlined «Elegir otra clase»
+// and no grey «Confirmar la reserva»; red stays for a failure a retry fixes.
+describe("A refused booking from Horario", () => {
+  useMockServer();
+  beforeEach(() => {
+    server.use(...signedInHandlers(), ...sessionFormHandlers());
+    server.use(
+      http.get(apiUrl(sessionsPath), () => jsonResponse([mondayReformer])),
+      http.get(apiUrl(rosterPath(mondayReformer.id)), () =>
+        jsonResponse(roster(mondayReformer.id, ["Ana Quiroga"])),
+      ),
+      http.get(apiUrl(clientsPath), () => jsonResponse(clientPage([mariana]))),
+    );
+  });
+
+  it("says the reason once in a neutral line and offers only «Elegir otra clase»", async () => {
+    refuseWith(409, "booking_overlap");
+    const { panel, user } = await confirmMariana();
+
+    expect(await within(panel).findByRole("status")).toHaveTextContent(
+      "Mariana Peña ya tiene otra clase a esa hora.",
+    );
+    expect(within(panel).queryByRole("alert")).toBeNull();
+    expect(
+      within(panel).queryByRole("button", { name: "Confirmar la reserva" }),
+    ).toBeNull();
+    expect(
+      within(panel).queryByText(
+        "La reserva usa una clase de su plan y le llega el aviso como si reservara ella.",
+      ),
+    ).toBeNull();
+
+    await user.click(
+      within(panel).getByRole("button", { name: "Elegir otra clase" }),
+    );
+    expect(within(panel).getByLabelText("Buscar clienta")).toBeInTheDocument();
+    expect(within(panel).queryByRole("status")).toBeNull();
+  });
+
+  it("says the class filled up without pointing to the waiting list", async () => {
+    refuseWith(409, "session_full");
+    const { panel } = await confirmMariana();
+
+    expect(await within(panel).findByRole("status")).toHaveTextContent(
+      /^La clase se llenó mientras elegías\.$/,
+    );
+    expect(
+      within(panel).getByRole("button", { name: "Elegir otra clase" }),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps a failure red with «Confirmar la reserva» to try again", async () => {
+    refuseWith(500, "internal_error");
+    const { panel } = await confirmMariana();
+
+    expect(await within(panel).findByRole("alert")).toHaveTextContent(
+      "No pudimos reservar. Inténtalo de nuevo.",
+    );
+    expect(
+      within(panel).getByRole("button", { name: "Confirmar la reserva" }),
+    ).toBeEnabled();
+    expect(
+      within(panel).queryByRole("button", { name: "Elegir otra clase" }),
+    ).toBeNull();
+  });
+});
