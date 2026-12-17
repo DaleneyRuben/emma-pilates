@@ -253,6 +253,9 @@ export class PrismaStaffManagementUnitOfWork implements StaffManagementUnitOfWor
             branchAssignments: {
               create: input.branchIds.map((branchId) => ({ branchId })),
             },
+            ...(input.payPeriod === null
+              ? {}
+              : { payPeriods: { create: input.payPeriod } }),
           },
         });
         await accounts.createPendingAccount({
@@ -288,6 +291,22 @@ export class PrismaStaffManagementUnitOfWork implements StaffManagementUnitOfWor
           data: { role: roles[input.role] },
           select: { name: true, referralCode: true },
         });
+        // AFT-026: made a Trainer, she is paid by month unless she already
+        // has a period from before.
+        if (input.monthlyPayFrom !== undefined) {
+          const periods = await transaction.staffPayPeriod.count({
+            where: { staffMemberId: input.staffMemberId, deletedAt: null },
+          });
+          if (periods === 0) {
+            await transaction.staffPayPeriod.create({
+              data: {
+                staffMemberId: input.staffMemberId,
+                period: 'MONTHLY',
+                effectiveFrom: input.monthlyPayFrom,
+              },
+            });
+          }
+        }
         // BKM-017: becoming a Trainer gives her a code if she has none.
         if (input.role === 'trainer' && member.referralCode === null) {
           await transaction.staffMember.update({

@@ -35,7 +35,11 @@ export type StaffManagementErrorCode =
   | 'email_belongs_to_client'
   | 'email_unchanged'
   | 'staff_member_not_active'
-  | 'email_change_not_pending';
+  | 'email_change_not_pending'
+  | 'pay_period_trainer_only';
+
+// AFT-026: how a Trainer is paid; other Roles have no period to choose.
+export type StaffPayPeriodName = 'DAILY' | 'WEEKLY' | 'SEMIMONTHLY' | 'MONTHLY';
 
 export class StaffManagementError extends Error {
   constructor(
@@ -151,6 +155,8 @@ export interface StaffManagementTransaction {
     role: StaffRoleName;
     gender: StaffGenderName;
     branchIds: string[];
+    /** AFT-026: a Trainer's first pay period, from the day she is created. */
+    payPeriod: { period: StaffPayPeriodName; effectiveFrom: Date } | null;
     pendingExpiresAt: Date;
     activationExpiresAt: Date;
   }) => Promise<void>;
@@ -178,6 +184,8 @@ export interface StaffManagementTransaction {
   setRole: (input: {
     staffMemberId: string;
     role: StaffRoleName;
+    /** AFT-026: made a Trainer, she is paid by month from this day. */
+    monthlyPayFrom?: Date;
   }) => Promise<void>;
   replaceBranches: (input: {
     staffMemberId: string;

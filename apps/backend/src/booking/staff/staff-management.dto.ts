@@ -7,6 +7,7 @@ import {
 } from '../../system-identity/authentication/staff-gender';
 import type {
   StaffDirectoryQuery,
+  StaffPayPeriodName,
   StaffRoleName,
   StaffStatus,
 } from './staff-management';
@@ -18,6 +19,12 @@ const staffRoles = [
   'administrator',
   'coordinator',
 ] as const satisfies readonly StaffRoleName[];
+export const staffPayPeriods = [
+  'DAILY',
+  'WEEKLY',
+  'SEMIMONTHLY',
+  'MONTHLY',
+] as const satisfies readonly StaffPayPeriodName[];
 const staffStatuses = [
   'pending',
   'active',
@@ -162,6 +169,13 @@ export class CreateStaffMemberDto {
 
   @ApiProperty({ type: String, format: 'uuid', isArray: true })
   branchIds!: string[];
+
+  @ApiPropertyOptional({
+    enum: staffPayPeriods,
+    description:
+      'AFT-026: a Trainer only; how she is paid from the day she is created. MONTHLY when left out',
+  })
+  payPeriod?: StaffPayPeriodName;
 }
 
 export class ChangeStaffRoleDto {
@@ -193,6 +207,7 @@ const createSchema = z.strictObject({
   role: z.enum(staffRoles),
   gender: z.enum(staffGenders).default('female'),
   branchIds: branchIdsSchema,
+  payPeriod: z.enum(staffPayPeriods).optional(),
 });
 
 const roleSchema = z.strictObject({

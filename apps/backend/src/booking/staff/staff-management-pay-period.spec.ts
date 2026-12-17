@@ -91,11 +91,13 @@ describe('a new Trainer’s pay period', () => {
   });
 
   it('reads the period from the request', () => {
+    const sent = {
+      ...command,
+      branchIds: ['6f1c2d3e-4a5b-4c6d-8e7f-0a1b2c3d4e5f'],
+    };
     expect(
-      parseCreateStaffMember({ ...command, payPeriod: 'SEMIMONTHLY' }),
+      parseCreateStaffMember({ ...sent, payPeriod: 'SEMIMONTHLY' }),
     ).toMatchObject({ payPeriod: 'SEMIMONTHLY' });
-    expect(
-      parseCreateStaffMember({ ...command, payPeriod: 'YEARLY' }),
-    ).toBeNull();
+    expect(parseCreateStaffMember({ ...sent, payPeriod: 'YEARLY' })).toBeNull();
   });
 });
