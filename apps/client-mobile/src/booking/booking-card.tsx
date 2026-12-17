@@ -16,6 +16,8 @@ import {
 } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
+import { bookedSubscription, isGuestPass } from "./booked-subscription";
+
 type BookingAction = {
   label: string;
   onPress: () => void;
@@ -176,11 +178,13 @@ export function BookingRow({
  */
 export function CancelBookingFacts({
   booking,
-  guest = false,
+  view,
 }: {
   booking: UpcomingBookingDto;
-  guest?: boolean;
+  /** Her plan as read, to tell the Guest Pass the class took (C05c3). */
+  view: Parameters<typeof bookedSubscription>[0];
 }) {
+  const guest = isGuestPass(bookedSubscription(view, booking.subscriptionId));
   return (
     <View style={styles.facts} testID="cancel-facts">
       <SheetFact

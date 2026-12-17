@@ -333,12 +333,7 @@ export function BookingsScreen({
         title="¿Cancelar esta reserva?"
         visible={cancelling !== null}
       >
-        {cancelling !== null ? (
-          <CancelBookingFacts
-            booking={cancelling}
-            guest={isGuestPass(bookedSubscription(view, cancelling.subscriptionId))}
-          />
-        ) : null}
+        {cancelling !== null ? <CancelBookingFacts booking={cancelling} view={view} /> : null}
       </ConfirmationSheet>
       <ConfirmationSheet
         confirmLabel="Sí, salir de la lista"
