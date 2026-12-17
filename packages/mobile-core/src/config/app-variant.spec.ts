@@ -65,6 +65,25 @@ describe("withAppVariant", () => {
     });
   });
 
+  // Follow-up 340: the staging app saves its passwords for the staging host,
+  // never for the production one.
+  it("moves the password domain to the staging host as well", () => {
+    const withPasswords = {
+      ...store,
+      ios: {
+        ...store.ios,
+        associatedDomains: [
+          "applinks:links.emmapilatesstudio.com",
+          "webcredentials:links.emmapilatesstudio.com",
+        ],
+      },
+    };
+    expect(withAppVariant(withPasswords, "staging").ios?.associatedDomains).toEqual([
+      "applinks:links-staging.emmapilatesstudio.com",
+      "webcredentials:links-staging.emmapilatesstudio.com",
+    ]);
+  });
+
   it("refuses an unknown variant", () => {
     expect(() => withAppVariant(store, "preview")).toThrow(
       'APP_VARIANT must be empty or "staging", not "preview"',
