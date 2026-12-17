@@ -25,7 +25,8 @@
         "usesNonExemptEncryption": false
       },
       "associatedDomains": [
-        "applinks:links.emmapilatesstudio.com"
+        "applinks:links.emmapilatesstudio.com",
+        "webcredentials:links.emmapilatesstudio.com"
       ]
     },
     "android": {
