@@ -1,6 +1,7 @@
 import {
   calendarPeriodOf,
   changeStartsOn,
+  withMonthlyFromCreation,
   trainerPeriodsBetween,
   type TrainerPeriodRow,
 } from './trainer-pay-periods';
@@ -98,6 +99,42 @@ describe('trainer pay periods', () => {
     expect(text(changeStartsOn(waiting, 'DAILY', day('2026-12-24')))).toBe(
       '2026-12-28',
     );
+  });
+
+  // Independent review (AFT-027): a Trainer with no row covering her start
+  // (restored, or made another way) is paid by month from the month she was
+  // created, as the migration seeded everyone.
+  it('pays by month from her creation month when no row covers it', () => {
+    const created = new Date('2026-11-20T02:00:00.000Z'); // 19 Nov in La Paz
+    expect(withMonthlyFromCreation([], created)).toEqual([
+      {
+        period: 'MONTHLY',
+        effectiveFrom: day('2026-11-01'),
+        createdAt: created,
+      },
+    ]);
+    const weekly: TrainerPeriodRow = {
+      period: 'WEEKLY',
+      effectiveFrom: day('2026-12-07'),
+      createdAt: day('2026-12-01'),
+    };
+    expect(withMonthlyFromCreation([weekly], created)).toEqual([
+      {
+        period: 'MONTHLY',
+        effectiveFrom: day('2026-11-01'),
+        createdAt: created,
+      },
+      weekly,
+    ]);
+    const seeded: TrainerPeriodRow = {
+      period: 'MONTHLY',
+      effectiveFrom: day('2026-11-01'),
+      createdAt: day('2026-12-18'),
+    };
+    expect(withMonthlyFromCreation([seeded, weekly], created)).toEqual([
+      seeded,
+      weekly,
+    ]);
   });
 
   it('walks her periods, the leftover days of a change as one short period', () => {
