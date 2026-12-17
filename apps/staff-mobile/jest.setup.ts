@@ -1,8 +1,16 @@
 import "react-native-gesture-handler/jestSetup";
+import { configure } from "@testing-library/react-native";
 import * as matchers from "@testing-library/react-native/matchers";
 import { notifyManager, timeoutManager } from "@tanstack/react-query";
 
 expect.extend(matchers);
+
+// CI's two-core runner runs the whole suite in band about three times slower
+// than a Mac, so a findBy or waitFor that settles in well under a second
+// locally can miss RNTL's one-second default there (PR 455: a different
+// search or upload spec timed out on each of three runs). Five seconds stays
+// far inside each spec's own Jest timeout.
+configure({ asyncUtilTimeout: 5_000 });
 
 // React 18+ wants a test environment to say so; RNTL only switches the flag on
 // inside its own act() and off inside waitFor, and leaves it unset otherwise,

@@ -24,11 +24,8 @@ async function openBooking(bookingWindowDays: number | Promise<number>, routes: 
   await fireEvent.press(await screen.findByTestId("tab-clients"));
   await waitFor(() => expect(screen.getByLabelText("Buscar clienta")).toBeOnTheScreen());
   await fireEvent.changeText(screen.getByPlaceholderText("Nombre, teléfono o correo"), "luc");
-  // The search waits for its debounce; the 2-core CI runner needs longer.
-  await waitFor(
-    () =>
-      expect(screen.getByRole("button", { name: "Ver clienta Lucía Fernández" })).toBeOnTheScreen(),
-    { timeout: 5_000 },
+  await waitFor(() =>
+    expect(screen.getByRole("button", { name: "Ver clienta Lucía Fernández" })).toBeOnTheScreen(),
   );
   await fireEvent.press(screen.getByRole("button", { name: "Ver clienta Lucía Fernández" }));
   await waitFor(() => expect(screen.getByLabelText("Lucía Fernández")).toBeOnTheScreen());
