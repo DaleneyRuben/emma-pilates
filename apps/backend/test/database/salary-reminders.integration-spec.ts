@@ -13,9 +13,11 @@ const november = new Date('2026-11-01T00:00:00.000Z');
 const laPaz = (iso: string, hour: number) =>
   new Date(`${iso}T${String(hour + 4).padStart(2, '0')}:00:00.000Z`);
 
-// Owner, 2026-11-28 (staff payments): the 1st at 09:00 the Administrator hears
-// how many are owed for the month before; a statement that waited (the
-// Coordinator's, until the 8th) says when it can be paid.
+// Owner, 2026-11-28 (staff payments), AFT-027 (follow-ups 339 and 339b): at
+// 09:00 the Administrator hears what became payable that day, «Sueldos por
+// pagar · Bs …»; a statement that waited (the Coordinator's, until the 8th)
+// says when it can be paid; a Trainer hears her period is held by a missing
+// Attendance.
 describe('salary reminders (PostgreSQL)', () => {
   let world: EvaluationTestWorld;
 
@@ -48,7 +50,7 @@ describe('salary reminders (PostgreSQL)', () => {
     });
   };
 
-  it('tells the Administrator on the 1st, and again when the Coordinator’s opens', async () => {
+  it('tells the Administrator the day a statement opens, and again when the Coordinator’s opens', async () => {
     const prisma = world.prisma;
     await createPrismaPayStatements(prisma, {
       now: () => laPaz('2026-11-30', 19),
@@ -83,9 +85,8 @@ describe('salary reminders (PostgreSQL)', () => {
     await expect(noticesOf()).resolves.toEqual([
       {
         type: 'salaries_due',
-        title: 'Sueldos de noviembre por pagar',
-        message:
-          'Hay 1 persona por pagar. Toca para ver cuánto le toca a cada una.',
+        title: 'Sueldos por pagar · Bs 2.800',
+        message: 'Camila ya se puede pagar.',
         destinationType: 'staff_pay',
         destinationId: null,
         createdAt: laPaz('2026-12-01', 9),
@@ -111,5 +112,120 @@ describe('salary reminders (PostgreSQL)', () => {
       destinationId: carolinaStatement.id,
       createdAt: laPaz('2026-12-08', 9),
     });
+  });
+
+  it('tells the Trainer her period waits on a missing Attendance, and the Administrator only what is payable', async () => {
+    const prisma = world.prisma;
+    const statement = (input: {
+      staffMemberId: string;
+      from: string;
+      until: string;
+      evaluationId?: string;
+      lines: {
+        kind: 'CLASS' | 'ATTENDANCE_PENDING' | 'EVALUATION';
+        detail: string;
+        amountCentavos: number;
+      }[];
+    }) =>
+      prisma.payStatement.create({
+        data: {
+          staffMemberId: input.staffMemberId,
+          month: new Date(`${input.from.slice(0, 7)}-01T00:00:00.000Z`),
+          periodStart: new Date(`${input.from}T00:00:00.000Z`),
+          periodEnd: new Date(`${input.until}T00:00:00.000Z`),
+          totalCentavos: input.lines.reduce(
+            (sum, line) => sum + line.amountCentavos,
+            0,
+          ),
+          lines: {
+            create: input.lines.map((line, position) => ({
+              ...line,
+              position,
+            })),
+          },
+        },
+      });
+    // Andrea's quincena 1-15 January opens on the 16th, held by one class.
+    await statement({
+      staffMemberId: deterministicId('staff-member:andrea'),
+      from: '2027-01-01',
+      until: '2027-01-16',
+      lines: [
+        {
+          kind: 'CLASS',
+          detail: 'lun 4 ene · 10:00 · Centro · Reformer · 3 alumnas',
+          amountCentavos: 6_500,
+        },
+        {
+          kind: 'ATTENDANCE_PENDING',
+          detail:
+            'vie 15 ene · 19:00 · Centro · Reformer · Falta tomar asistencia',
+          amountCentavos: 0,
+        },
+      ],
+    });
+    // Daniela's week 11-17 January opens on Monday the 18th.
+    await statement({
+      staffMemberId: deterministicId('staff-member:daniela'),
+      from: '2027-01-11',
+      until: '2027-01-18',
+      lines: [
+        {
+          kind: 'CLASS',
+          detail: 'mar 12 ene · 10:00 · Centro · Reformer · 3 alumnas',
+          amountCentavos: 65_000,
+        },
+      ],
+    });
+    // Emma's day, Friday 15 January, opens on the 16th.
+    await statement({
+      staffMemberId: deterministicId('staff-member:emma'),
+      from: '2027-01-15',
+      until: '2027-01-16',
+      lines: [
+        {
+          kind: 'CLASS',
+          detail: 'vie 15 ene · 10:00 · Centro · Reformer · 3 alumnas',
+          amountCentavos: 13_000,
+        },
+      ],
+    });
+    const reminders = (at: Date) =>
+      createSalaryReminders(prisma, {
+        now: () => at,
+        record: recordNotification,
+      });
+
+    await reminders(laPaz('2027-01-16', 9)).execute();
+    await reminders(laPaz('2027-01-18', 9)).execute();
+
+    const notices = await noticesOf();
+    expect(
+      notices.slice(-2).map((notice) => [notice.title, notice.message]),
+    ).toEqual([
+      ['Sueldos por pagar · Bs 130', 'Emma ya se puede pagar.'],
+      ['Sueldos por pagar · Bs 650', 'Daniela ya se puede pagar.'],
+    ]);
+    const andrea = await prisma.account.findFirstOrThrow({
+      where: { staffMember: { id: deterministicId('staff-member:andrea') } },
+    });
+    await expect(
+      prisma.notification.findMany({
+        where: { accountId: andrea.id, type: 'salary_attendance_missing' },
+        select: {
+          title: true,
+          message: true,
+          destinationType: true,
+          createdAt: true,
+        },
+      }),
+    ).resolves.toEqual([
+      {
+        title: 'Falta la asistencia de Reformer (vie 15 ene)',
+        message: 'Guárdala para revisar tu quincena.',
+        destinationType: 'own_pay',
+        createdAt: laPaz('2027-01-16', 9),
+      },
+    ]);
   });
 });
