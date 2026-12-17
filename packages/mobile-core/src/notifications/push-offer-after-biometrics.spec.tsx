@@ -51,64 +51,106 @@ const fetcher = jest.fn((input: RequestInfo | URL) =>
 ) as unknown as typeof fetch;
 
 // A Staff role's first home offers notifications right after the password
-// sign-in, while «¿Entrar con Face ID?» is up (ADR-0067).
-function SignInThenHome() {
+// sign-in, while «¿Entrar con Face ID?» is up (ADR-0067). The Client's
+// «Avísame» asks with its own words (`contextual`).
+function SignInThenHome({ contextual = false }: { contextual?: boolean }) {
   const identity = useMobileIdentity();
   const { offerPermission } = usePushNotifications();
   return (
-    <Pressable
-      accessibilityLabel="Sign in"
-      accessibilityRole="button"
-      onPress={() =>
-        void identity.start("password", { offerBiometrics: true }).then(() => offerPermission())
-      }
-    >
-      <Text variant="boton">{identity.status}</Text>
-    </Pressable>
+    <>
+      <Pressable
+        accessibilityLabel="Sign in"
+        accessibilityRole="button"
+        onPress={() =>
+          void identity.start("password", { offerBiometrics: true }).then(() => offerPermission())
+        }
+      >
+        <Text variant="boton">{identity.status}</Text>
+      </Pressable>
+      {contextual ? (
+        <Pressable
+          accessibilityLabel="Avísame"
+          accessibilityRole="button"
+          onPress={() => offerPermission({ reason: "Te avisamos.", title: "Te avisamos" })}
+        >
+          <Text variant="boton">Avísame</Text>
+        </Pressable>
+      ) : null}
+    </>
   );
+}
+
+const launch = (contextual = false) =>
+  render(
+    <MobileQueryProvider>
+      <MobileIdentityProvider manager={manager}>
+        <PushNotificationsProvider
+          fetcher={fetcher}
+          installationId={() => Promise.resolve("installation-1")}
+          onOpen={jest.fn()}
+          permissionReason="Te avisamos de lo que pase en el estudio."
+          platform={platform}
+        >
+          <SignInThenHome contextual={contextual} />
+          <BiometricOffer settleMs={0} />
+        </PushNotificationsProvider>
+      </MobileIdentityProvider>
+    </MobileQueryProvider>,
+  );
+
+async function signInAndAnswerTheOffer(screen: Awaited<ReturnType<typeof launch>>) {
+  await waitFor(() => expect(screen.getByText("signed-out")).toBeOnTheScreen());
+  await act(async () => {
+    await fireEvent.press(screen.getByRole("button", { name: "Sign in" }));
+  });
+  await waitFor(() => expect(platform.getPermissionStatus).toHaveBeenCalled());
+  expect(await screen.findByRole("header", { name: "¿Entrar con Face ID?" })).toBeOnTheScreen();
+  expect(screen.queryByTestId("push-permission-sheet")).toBeNull();
+  await act(async () => {
+    await fireEvent.press(screen.getByRole("button", { name: "Cerrar" }));
+  });
+  expect(screen.queryByRole("header", { name: "¿Entrar con Face ID?" })).toBeNull();
 }
 
 // Testing session (#5, Staff): iOS presents one modal at a time, so the
 // notification sheet opened under the Face ID offer left the app frozen
-// once «Ahora no» closed it. The notification sheet waits for the offer.
+// once «Ahora no» closed it. Follow-up 340 (decision 1): on that first
+// landing the Face ID offer comes first and the notification offer waits
+// until she opens the app again, so two offers never follow each other.
 describe("the notification offer after a password sign-in", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
     await AsyncStorage.clear();
+    manager.wasBiometricOfferDeclined.mockResolvedValue(false);
   });
 
-  it("waits until «¿Entrar con Face ID?» is answered", async () => {
-    const screen = await render(
-      <MobileQueryProvider>
-        <MobileIdentityProvider manager={manager}>
-          <PushNotificationsProvider
-            fetcher={fetcher}
-            installationId={() => Promise.resolve("installation-1")}
-            onOpen={jest.fn()}
-            permissionReason="Te avisamos de lo que pase en el estudio."
-            platform={platform}
-          >
-            <SignInThenHome />
-            <BiometricOffer />
-          </PushNotificationsProvider>
-        </MobileIdentityProvider>
-      </MobileQueryProvider>,
-    );
-    await waitFor(() => expect(screen.getByText("signed-out")).toBeOnTheScreen());
+  it("waits for the next launch once «¿Entrar con Face ID?» was offered", async () => {
+    const first = await launch();
+    await signInAndAnswerTheOffer(first);
     await act(async () => {
-      await fireEvent.press(screen.getByRole("button", { name: "Sign in" }));
+      await new Promise((resolve) => setTimeout(resolve, 50));
     });
-    await waitFor(() => expect(platform.getPermissionStatus).toHaveBeenCalled());
+    expect(first.queryByTestId("push-permission-sheet")).toBeNull();
+    await cleanup();
 
-    expect(screen.getByRole("header", { name: "¿Entrar con Face ID?" })).toBeOnTheScreen();
-    expect(screen.queryByTestId("push-permission-sheet")).toBeNull();
+    // The next launch: the offer was answered, so the home offers notifications.
+    manager.wasBiometricOfferDeclined.mockResolvedValue(true);
+    const next = await launch();
+    await waitFor(() => expect(next.getByText("signed-out")).toBeOnTheScreen());
+    await act(async () => {
+      await fireEvent.press(next.getByRole("button", { name: "Sign in" }));
+    });
+    await waitFor(() => expect(next.getByTestId("push-permission-sheet")).toBeOnTheScreen());
+  });
+
+  it("still asks when she taps something that needs notifications", async () => {
+    const screen = await launch(true);
+    await signInAndAnswerTheOffer(screen);
 
     await act(async () => {
-      await fireEvent.press(screen.getByRole("button", { name: "Cerrar" }));
+      await fireEvent.press(screen.getByRole("button", { name: "Avísame" }));
     });
-
     await waitFor(() => expect(screen.getByTestId("push-permission-sheet")).toBeOnTheScreen());
-    expect(screen.queryByRole("header", { name: "¿Entrar con Face ID?" })).toBeNull();
   });
 });
