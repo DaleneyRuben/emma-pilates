@@ -108,6 +108,7 @@ export function CashCloseForm({
   const [confirming, setConfirming] = useState(false);
   const [focused, setFocused] = useState(false);
   const [noting, setNoting] = useState(false);
+  const [countTop, setCountTop] = useState<number | null>(null);
   const { failure, record, submitting } = useRecordCashClose(branch.id, fetcher, onClosed);
   const countedCentavos = parseCountedCentavos(counted);
   const differenceCentavos = countedCentavos === null ? null : countedCentavos - expectedCentavos;
@@ -142,13 +143,19 @@ export function CashCloseForm({
     <CashCloseFrame
       footer={footer}
       keyboardOffset={keyboardOffset}
-      // Review of PR 455: a blind count fits above the keyboard with its
-      // buttons; otherwise the difference grows under the count, which stays.
-      revealEnd={noting || (blind && focused)}
+      // Review of PR 455: a blind count may show its buttons above the
+      // keyboard; otherwise the difference grows under the count, which stays.
+      // E-S05kTH: on a landscape iPad they do not fit, so the count stays too.
+      revealEnd={noting}
+      revealEndFrom={blind && focused ? countTop : null}
       root={root}
     >
       {lead}
-      <View style={styles.card}>
+      <View
+        onLayout={(event) => setCountTop(event.nativeEvent.layout.y)}
+        style={styles.card}
+        testID="cash-close-count"
+      >
         <Text variant="titulo-fila">{question}</Text>
         <View
           style={[styles.amount, (focused || counted !== "") && styles.amountFocused]}
