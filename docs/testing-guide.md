@@ -15225,7 +15225,8 @@ E. **Zoom.** Pinch (and double tap on Android) still zoom as in Test 243, on
    at the column's edge (final round 2: it was cut on `Pilates_Tablet`). Two
    quick swipes never zoom (a moving finger is no double tap). The counter
    names the page that fills most of the view: with page 2 over half of it,
-   «2 de 2».
+   «2 de 2»; a short last page counts once the scroll reaches its end. A
+   double tap still zooms when the two taps land a little apart.
 F. **Not changed.** The invoice photo (E-D21b), the payment receipt (E-D04g) and
    the receipt in Mis pagos (E-M01i) still open on Rosa profundo.
 G. **Payout QR on tablets (E-D36T, E-D36fT).** As the Administrator: Sueldos ›
@@ -15378,6 +15379,7 @@ K. **A daily Trainer the day after a class (Emma).** With no class today and
    1 clase dictada.», never «Mes cerrado». Its statement says the same under
    the total. A weekly Trainer reads «Semana cerrada · administración la está
    revisando», a quincena «Quincena cerrada · administración la está
-   revisando», and while running, the statement says «En curso · administración
-   la revisa desde el …», never «Mes en curso». «Historial» keeps «En revisión».
+   revisando», and while running, the statement says «Semana en curso ·
+   administración la revisa desde el …» («Día en curso», «Quincena en curso»),
+   never «Mes en curso». «Historial» keeps «En revisión».
 

@@ -39,6 +39,11 @@ env:
     element: "Preguntas frecuentes"
     direction: DOWN
     timeout: 15000
+# A little further, so «El estudio» is well above the bar on any screen
+# (independent review: «Preguntas frecuentes» may count as visible under it).
+- swipe:
+    start: "50%,60%"
+    end: "50%,40%"
 - assertVisible: "El estudio.*"
 - takeScreenshot: client-usability-3-profile
 - tapOn: "El estudio.*"

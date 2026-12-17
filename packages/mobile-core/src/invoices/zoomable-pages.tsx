@@ -191,8 +191,9 @@ function AndroidZoomablePages({ children, contentContainerStyle, onView }: Pages
   const doubleTap = Gesture.Tap()
     .withTestId("pdf-invoice-double-tap")
     .numberOfTaps(2)
-    // Final round 2, finding 6: two quick swipes are no double tap.
-    .maxDistance(10)
+    // Final round 2, finding 6: two quick swipes are no double tap; a real
+    // one's second tap lands within a fingertip of the first.
+    .maxDistance(40)
     .onEnd((event) => {
       if (scale.value > minZoom) {
         scale.value = minZoom;

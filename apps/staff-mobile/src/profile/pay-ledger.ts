@@ -123,7 +123,8 @@ export function totalStateLine(
   const kind = kindOf(statement);
   if (status.kind === "open") {
     const approvableOn = statement.approvableOn ?? null;
-    const running = kind === "month" ? "Mes en curso" : "En curso";
+    // «Semana en curso · administración la revisa…»: the noun «la» refers to.
+    const running = `${periodNoun[kind].charAt(0).toUpperCase()}${periodNoun[kind].slice(1)} en curso`;
     return approvableOn === null
       ? `${running} · puede cambiar`
       : `${running} · administración ${pronoun(kind)} revisa desde el ${formatListDate(approvableOn)}`;

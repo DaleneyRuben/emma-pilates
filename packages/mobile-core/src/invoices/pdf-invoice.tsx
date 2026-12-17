@@ -95,11 +95,7 @@ export function PdfInvoice({
           {tile}
         </Pressable>
         <ViewerFrame footer={footer} onClose={() => setOpen(false)} title={title} visible={open}>
-          <View style={styles.pageless}>
-            <Text style={styles.fileName} variant="cuerpo">
-              {failedNote}
-            </Text>
-          </View>
+          <Pageless>{failedNote}</Pageless>
         </ViewerFrame>
       </>
     );
@@ -237,6 +233,12 @@ export function mostInView(
   view: PagesView,
   frames: readonly ({ y: number; height: number } | undefined)[],
 ): number {
+  // A last page shorter than the view counts once the scroll reaches its end.
+  const lastIndex = frames.length - 1;
+  const last = frames[lastIndex];
+  if (last !== undefined && lastIndex > 0 && view.top + view.height >= last.y + last.height) {
+    return lastIndex + 1;
+  }
   let best = 1;
   let shown = 0;
   frames.forEach((frame, index) => {
@@ -249,6 +251,18 @@ export function mostInView(
     }
   });
   return best;
+}
+
+/** E-D29a's note, kept in the frame's column (independent review). */
+function Pageless({ children }: { children: string }) {
+  const gutter = useViewerGutter();
+  return (
+    <View style={[styles.pageless, { marginHorizontal: gutter }]} testID="pdf-invoice-pageless">
+      <Text style={styles.fileName} variant="cuerpo">
+        {children}
+      </Text>
+    </View>
+  );
 }
 
 /** The zoomable pages, padded into the frame's column (final round 2, finding 1). */
