@@ -32,11 +32,14 @@ env:
     id: "tab-profile"
 - tapOn:
     id: "tab-profile"
-# On an Android phone «El estudio» sits below the fold (AFT-019).
+# On an Android phone «El estudio» sits below the fold (AFT-019). Scrolling
+# until a row two below it shows keeps «El estudio» clear of the floating tab
+# bar, which on iPhone covered it and took the tap (final round 2, 6.1).
 - scrollUntilVisible:
-    element: "El estudio.*"
+    element: "Preguntas frecuentes"
     direction: DOWN
     timeout: 15000
+- assertVisible: "El estudio.*"
 - takeScreenshot: client-usability-3-profile
 - tapOn: "El estudio.*"
 - extendedWaitUntil:
