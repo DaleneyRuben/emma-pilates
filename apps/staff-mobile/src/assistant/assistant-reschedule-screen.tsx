@@ -175,7 +175,7 @@ export function AssistantRescheduleScreen({
         ) : null}
         {/* Redesign (rule 27): the actions end the content, no footer panel. */}
         {offered ? (
-          <View style={bodyScroll.end} testID="reschedule-actions">
+          <View style={bodyScroll.endTight} testID="reschedule-actions">
             {failure !== null ? <InlineError style={styles.failure}>{failure}</InlineError> : null}
             <PrimaryButton
               busy={submitting}

@@ -229,7 +229,7 @@ export function AssistantSessionDetailScreen({
             <IconRow icon="clock" label={formatTimeRange(detail.startsAt, detail.endsAt)} />
           </IconRowGroup>
           {/* Redesign (rule 27): the actions end the content, no footer panel. */}
-          <View style={bodyScroll.end} testID="session-detail-actions">
+          <View style={bodyScroll.endTight} testID="session-detail-actions">
             {message !== null ? (
               <View accessibilityLabel={message} accessibilityRole="alert">
                 <NoticeRow bordered danger message={message} />

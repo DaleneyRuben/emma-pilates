@@ -172,6 +172,9 @@ export const bodyScroll = StyleSheet.create({
   // Redesign (rule 27, action block §6): a screen's actions end its content,
   // 24 under it (the content's 10 plus 14), 12 between them.
   end: { gap: spacing.md, marginTop: spacing.mdLg },
+  // The Assistant's class boards (E-R03–E-R06, E-R12 and their T twins)
+  // draw their «pie-de-accion» 4 under the content, 8 between its parts.
+  endTight: { gap: spacing.sm, marginTop: spacing.xs },
 });
 
 const styles = StyleSheet.create({
