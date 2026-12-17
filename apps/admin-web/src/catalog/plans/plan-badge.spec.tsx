@@ -109,6 +109,76 @@ describe("Planes: the Plan's tag", () => {
     await waitFor(() => expect(body).toMatchObject({ badge: "Mejor precio" }));
   });
 
+  // Independent review: Clients never see a hidden Plan, so its tag does not
+  // compete; the hint is read out as it appears.
+  it("leaves a hidden Plan's tag out of the hint and announces the hint", async () => {
+    server.use(
+      http.get(apiUrl(plansPath), ({ request }) => {
+        const params = new URL(request.url).searchParams;
+        expect(params.get("visibility")).toBe("all");
+        return jsonResponse(
+          page([
+            bimestral16,
+            plan({
+              id: "7a1b2c3d-0000-5000-8000-000000000008",
+              name: "Bimestral antiguo",
+              badge: "Oferta",
+              hiddenAt: "2026-09-20T12:00:00.000Z",
+            }),
+            trimestral,
+          ]),
+        );
+      }),
+    );
+    const { user } = renderAdmin("/ajustes/planes");
+    await user.click(
+      await screen.findByRole("button", { name: "Bimestral 16 clases" }),
+    );
+    const panel = await screen.findByRole("dialog", { name: "Editar plan" });
+
+    await user.type(
+      within(panel).getByLabelText("Etiqueta (opcional)"),
+      "Mejor precio",
+    );
+    expect(within(panel).getByText("12/20")).toBeInTheDocument();
+    expect(within(panel).queryByText(/también tiene etiqueta/)).toBeNull();
+    await user.selectOptions(within(panel).getByLabelText("Vigencia"), "90");
+    expect(within(panel).getByRole("status")).toHaveTextContent(
+      "«Trimestral 36 clases» también tiene etiqueta en Trimestral.",
+    );
+  });
+
+  it("keeps a recommendation of 6 when only the price changes", async () => {
+    let body: unknown;
+    server.use(
+      http.get(apiUrl(plansPath), () =>
+        jsonResponse(page([plan({ recommendedWeeklyClasses: 6 })])),
+      ),
+      http.put(
+        apiUrl(`${plansPath}/${bimestral16.id}`),
+        async ({ request }) => {
+          body = await request.json();
+          return jsonResponse(bimestral16);
+        },
+      ),
+    );
+    const { user } = renderAdmin("/ajustes/planes");
+    await user.click(
+      await screen.findByRole("button", { name: "Bimestral 16 clases" }),
+    );
+    const panel = await screen.findByRole("dialog", { name: "Editar plan" });
+    await user.clear(within(panel).getByLabelText("Precio"));
+    await user.type(within(panel).getByLabelText("Precio"), "1.150,00");
+    await user.click(within(panel).getByRole("button", { name: "Guardar" }));
+
+    await waitFor(() =>
+      expect(body).toMatchObject({
+        recommendedWeeklyClasses: 6,
+        priceCentavos: 115_000,
+      }),
+    );
+  });
+
   it("clears a tag", async () => {
     let body: unknown;
     server.use(

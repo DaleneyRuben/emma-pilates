@@ -165,6 +165,47 @@ describe("Sucursales: a Branch's Maps link and WhatsApp numbers", () => {
     expect(body).toBeUndefined();
   });
 
+  // Independent review: focus stays in the list after «Quitar», a blank
+  // label is no label, and the summary names the row that failed.
+  it("keeps the focus after removing a number, drops a blank label and names a failed row", async () => {
+    let body: unknown;
+    const { user, panel } = await editBranch(
+      { ...centro, mapsUrl: null, whatsappNumbers: [reception, onDuty] },
+      (sent) => (body = sent),
+    );
+
+    await user.click(
+      within(panel).getByRole("button", { name: "Quitar el número 1" }),
+    );
+    expect(within(panel).getByLabelText("Número 1")).toHaveFocus();
+    await user.click(
+      within(panel).getByRole("button", { name: "Quitar el número 1" }),
+    );
+    expect(
+      within(panel).getByRole("button", { name: "+ Agregar número" }),
+    ).toHaveFocus();
+
+    await user.click(
+      within(panel).getByRole("button", { name: "+ Agregar número" }),
+    );
+    await user.type(within(panel).getByLabelText("Número 1"), "591");
+    await user.type(
+      within(panel).getByLabelText("Etiqueta del número 1"),
+      "   ",
+    );
+    await user.click(within(panel).getByRole("button", { name: "Guardar" }));
+    expect(within(panel).getByRole("alert")).toHaveTextContent("Número 1");
+
+    await user.clear(within(panel).getByLabelText("Número 1"));
+    await user.type(within(panel).getByLabelText("Número 1"), "+59169041516");
+    await user.click(within(panel).getByRole("button", { name: "Guardar" }));
+    await waitFor(() =>
+      expect(body).toMatchObject({
+        whatsappNumbers: [{ phone: "+59169041516", label: null }],
+      }),
+    );
+  });
+
   it("allows up to five numbers", async () => {
     const five = [1, 2, 3, 4, 5].map((n) => ({
       phone: `+5916904151${n}`,
