@@ -96,6 +96,22 @@ describe('own earnings by month', () => {
     ]);
   });
 
+  // E-M10p, E-M10q: «Semana 7–13 dic · 10 clases», «Noviembre, por mes».
+  it('says what kind each period is and how many classes it holds in the month', () => {
+    const december = monthEarnings(daniela, day('2026-12-01'), today);
+    expect(december.periods.map((row) => [row.kind, row.classCount])).toEqual([
+      ['week', 1],
+      ['short', 1],
+      ['week', 1],
+      ['week', 1],
+    ]);
+    expect(
+      monthEarnings(daniela, day('2026-11-01'), today).periods.map(
+        (row) => row.kind,
+      ),
+    ).toEqual(['month', 'week']);
+  });
+
   it('lists the earlier months with their totals, newest first', () => {
     expect(earlierMonths(daniela, day('2026-12-01'))).toEqual([
       {
@@ -105,6 +121,7 @@ describe('own earnings by month', () => {
         lastPaidOn: day('2026-12-07'),
         baseCentavos: null,
         bonusesCentavos: null,
+        statementId: null,
       },
     ]);
   });
@@ -160,6 +177,22 @@ describe('own earnings by month', () => {
         },
       ],
     });
+  });
+
+  // E-M10c: her earlier month opens her statement (E-M06e).
+  it('names the Coordinator’s statement of an earlier month', () => {
+    const paula = [
+      statement({
+        from: '2026-11-01',
+        until: '2026-12-01',
+        state: 'APPROVED',
+        paidOn: day('2026-12-08'),
+        lines: [{ kind: 'BASE', detail: 'Base', amountCentavos: 350_000 }],
+      }),
+    ];
+    expect(earlierMonths(paula, day('2026-12-01'))).toMatchObject([
+      { statementId: '2026-11-01..2026-12-01', baseCentavos: 350_000 },
+    ]);
   });
 
   it('counts the Nutritionist’s Evaluations paid and to collect', () => {
