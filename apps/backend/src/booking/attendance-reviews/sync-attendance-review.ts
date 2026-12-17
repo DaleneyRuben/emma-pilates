@@ -61,23 +61,24 @@ export const syncAttendanceReview = async (
     return;
   }
   // AFT-035: toggling «Llegó» and «Deshacer» reopens the review the toggle
-  // withdrew, never answered, instead of opening one more; its notice went out.
+  // withdrew, never answered, instead of opening one more. Its notice went out
+  // already; the store skips it for everyone but an Administrator who joined since.
   const withdrawn = await transaction.attendanceReview.findFirst({
     where: { sessionId, deletedAt: { not: null }, answer: null },
     orderBy: [{ deletedAt: 'desc' }, { id: 'desc' }],
     select: { id: true },
   });
-  if (withdrawn !== null) {
+  if (withdrawn === null) {
+    await transaction.attendanceReview.create({
+      data: { sessionId, openedAt: now },
+      select: { id: true },
+    });
+  } else {
     await transaction.attendanceReview.update({
       where: { id: withdrawn.id },
       data: { deletedAt: null },
     });
-    return;
   }
-  await transaction.attendanceReview.create({
-    data: { sessionId, openedAt: now },
-    select: { id: true },
-  });
   const administrators = await transaction.account.findMany({
     where: {
       activatedAt: { not: null },
