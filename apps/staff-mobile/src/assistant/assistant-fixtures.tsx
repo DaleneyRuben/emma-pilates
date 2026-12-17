@@ -245,9 +245,14 @@ export async function openClientSearch(routes: Parameters<typeof routeFetcher>[0
 export async function openLucia(routes: Parameters<typeof routeFetcher>[0]) {
   const screen = await openClientSearch(routes);
   await fireEvent.changeText(screen.getByPlaceholderText("Nombre, teléfono o correo"), "luc");
-  await waitFor(() => {
-    expect(screen.getByRole("button", { name: "Ver clienta Lucía Fernández" })).toBeOnTheScreen();
-  });
+  // The search waits out its debounce before it asks; a busy CI runner can
+  // take longer than waitFor's 1 s default (flaky on main, 2026-12-16).
+  await waitFor(
+    () => {
+      expect(screen.getByRole("button", { name: "Ver clienta Lucía Fernández" })).toBeOnTheScreen();
+    },
+    { timeout: 5000 },
+  );
   await fireEvent.press(screen.getByRole("button", { name: "Ver clienta Lucía Fernández" }));
   await waitFor(() => {
     expect(screen.getByLabelText("Lucía Fernández")).toBeOnTheScreen();
