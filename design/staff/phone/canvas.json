@@ -1247,14 +1247,14 @@
    "y": 26056,
    "w": 390,
    "h": 844,
-   "title": "A11a · Mi agenda · hoja «¿Entrar con Face ID?» tras iniciar sesión"
+   "title": "A11a · Mi agenda · primera vez tras iniciar sesión: «¿Entrar con Face ID?» · teléfono"
   },
   "E-A11b.dc.html": {
    "x": 2350,
    "y": 26056,
    "w": 390,
    "h": 844,
-   "title": "A11b · Mi agenda · hoja «¿Entrar con tu huella?» (Android)"
+   "title": "A11b · Mi agenda · primera vez tras iniciar sesión: «¿Entrar con tu huella?» · teléfono"
   },
   "E-A11c.dc.html": {
    "x": 2820,
@@ -3852,6 +3852,27 @@
    "w": 390,
    "h": 844,
    "title": "F07p · Notificaciones (administradora) · recordatorio de sueldos por pagar según el período de cada persona"
+  },
+  "E-A01g-iniciar-sesion-contrasena-del-telefono.dc.html": {
+   "x": 0,
+   "y": 50810,
+   "w": 390,
+   "h": 844,
+   "title": "A01g · Iniciar sesión · el teléfono ofrece la contraseña guardada y guarda la nueva · teléfono"
+  },
+  "E-A06g-crear-contrasena-guardar.dc.html": {
+   "x": 470,
+   "y": 50810,
+   "w": 390,
+   "h": 844,
+   "title": "A06g · Crear contraseña · activar cuenta · el teléfono ofrece guardarla · teléfono"
+  },
+  "E-A06bg-contrasena-nueva-guardar.dc.html": {
+   "x": 940,
+   "y": 50810,
+   "w": 390,
+   "h": 844,
+   "title": "A06bg · Restablecer contraseña · el teléfono ofrece guardar la nueva · teléfono"
   }
  },
  "order": [
@@ -4403,7 +4424,10 @@
   "E-M10c.dc.html",
   "E-M10n.dc.html",
   "E-F06p.dc.html",
-  "E-F07p.dc.html"
+  "E-F07p.dc.html",
+  "E-A01g-iniciar-sesion-contrasena-del-telefono.dc.html",
+  "E-A06g-crear-contrasena-guardar.dc.html",
+  "E-A06bg-contrasena-nueva-guardar.dc.html"
  ],
  "notes": {
   "t0": {
@@ -4563,6 +4587,13 @@
    "x": 0,
    "y": 46094,
    "text": "Períodos de pago flexibles y lo que ganaste por mes (339 y 339a)",
+   "kind": "title1",
+   "maxW": 3000
+  },
+  "n-contrasenas-340": {
+   "x": 0,
+   "y": 50550,
+   "text": "Contraseñas guardadas por el teléfono · fase 1 (340)",
    "kind": "title1",
    "maxW": 3000
   }

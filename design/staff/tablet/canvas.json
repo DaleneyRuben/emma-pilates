@@ -1374,6 +1374,90 @@
    "w": 834,
    "h": 1194,
    "title": "F07pT · Notificaciones (administradora) · sueldos por pagar según el período de cada persona (estirado) · tablet Android"
+  },
+  "E-A14gT-iniciar-sesion-contrasena-del-telefono.dc.html": {
+   "x": 0,
+   "y": 35690,
+   "w": 834,
+   "h": 1194,
+   "title": "A01g · Iniciar sesión · el teléfono ofrece la contraseña guardada y guarda la nueva · iPad vertical"
+  },
+  "E-A14gT-iniciar-sesion-contrasena-del-telefono-horizontal.dc.html": {
+   "x": 914,
+   "y": 35690,
+   "w": 1194,
+   "h": 834,
+   "title": "A01g · Iniciar sesión · el teléfono ofrece la contraseña guardada y guarda la nueva · iPad horizontal"
+  },
+  "E-A14gT-iniciar-sesion-contrasena-del-telefono-android.dc.html": {
+   "x": 2188,
+   "y": 35690,
+   "w": 834,
+   "h": 1194,
+   "title": "A01g · Iniciar sesión · el teléfono ofrece la contraseña guardada y guarda la nueva · tablet Android"
+  },
+  "E-A06gT-crear-contrasena-guardar.dc.html": {
+   "x": 3102,
+   "y": 35690,
+   "w": 834,
+   "h": 1194,
+   "title": "A06g · Crear contraseña · activar cuenta · el teléfono ofrece guardarla · iPad vertical"
+  },
+  "E-A06gT-crear-contrasena-guardar-horizontal.dc.html": {
+   "x": 0,
+   "y": 37024,
+   "w": 1194,
+   "h": 834,
+   "title": "A06g · Crear contraseña · activar cuenta · el teléfono ofrece guardarla · iPad horizontal"
+  },
+  "E-A06gT-crear-contrasena-guardar-android.dc.html": {
+   "x": 1274,
+   "y": 37024,
+   "w": 834,
+   "h": 1194,
+   "title": "A06g · Crear contraseña · activar cuenta · el teléfono ofrece guardarla · tablet Android"
+  },
+  "E-A06bgT-contrasena-nueva-guardar.dc.html": {
+   "x": 2188,
+   "y": 37024,
+   "w": 834,
+   "h": 1194,
+   "title": "A06bg · Restablecer contraseña · el teléfono ofrece guardar la nueva · iPad vertical"
+  },
+  "E-A06bgT-contrasena-nueva-guardar-horizontal.dc.html": {
+   "x": 3102,
+   "y": 37024,
+   "w": 1194,
+   "h": 834,
+   "title": "A06bg · Restablecer contraseña · el teléfono ofrece guardar la nueva · iPad horizontal"
+  },
+  "E-A06bgT-contrasena-nueva-guardar-android.dc.html": {
+   "x": 0,
+   "y": 38358,
+   "w": 834,
+   "h": 1194,
+   "title": "A06bg · Restablecer contraseña · el teléfono ofrece guardar la nueva · tablet Android"
+  },
+  "E-A11aT-oferta-de-face-id.dc.html": {
+   "x": 914,
+   "y": 38358,
+   "w": 834,
+   "h": 1194,
+   "title": "A11a · Mi agenda · primera vez tras iniciar sesión: «¿Entrar con Face ID?» · iPad vertical"
+  },
+  "E-A11aT-oferta-de-face-id-horizontal.dc.html": {
+   "x": 1828,
+   "y": 38358,
+   "w": 1194,
+   "h": 834,
+   "title": "A11a · Mi agenda · primera vez tras iniciar sesión: «¿Entrar con Face ID?» · iPad horizontal"
+  },
+  "E-A11aT-oferta-de-face-id-android.dc.html": {
+   "x": 3102,
+   "y": 38358,
+   "w": 834,
+   "h": 1194,
+   "title": "A11b · Mi agenda · primera vez tras iniciar sesión: «¿Entrar con tu huella?» · tablet Android"
   }
  },
  "order": [
@@ -1569,7 +1653,19 @@
   "E-F06pT2-notificaciones-asistencia-quincena-android.dc.html",
   "E-F07pT-notificaciones-sueldos-por-pagar.dc.html",
   "E-F07pTH-notificaciones-sueldos-por-pagar-horizontal.dc.html",
-  "E-F07pT2-notificaciones-sueldos-por-pagar-android.dc.html"
+  "E-F07pT2-notificaciones-sueldos-por-pagar-android.dc.html",
+  "E-A14gT-iniciar-sesion-contrasena-del-telefono.dc.html",
+  "E-A14gT-iniciar-sesion-contrasena-del-telefono-horizontal.dc.html",
+  "E-A14gT-iniciar-sesion-contrasena-del-telefono-android.dc.html",
+  "E-A06gT-crear-contrasena-guardar.dc.html",
+  "E-A06gT-crear-contrasena-guardar-horizontal.dc.html",
+  "E-A06gT-crear-contrasena-guardar-android.dc.html",
+  "E-A06bgT-contrasena-nueva-guardar.dc.html",
+  "E-A06bgT-contrasena-nueva-guardar-horizontal.dc.html",
+  "E-A06bgT-contrasena-nueva-guardar-android.dc.html",
+  "E-A11aT-oferta-de-face-id.dc.html",
+  "E-A11aT-oferta-de-face-id-horizontal.dc.html",
+  "E-A11aT-oferta-de-face-id-android.dc.html"
  ],
  "notes": {
   "n-rediseno-nuevos": {
@@ -1599,6 +1695,13 @@
    "text": "Períodos de pago flexibles y lo que ganaste por mes (339 y 339a)",
    "kind": "title1",
    "maxW": 3022
+  },
+  "n-contrasenas-340": {
+   "x": 0,
+   "y": 35430,
+   "text": "Contraseñas guardadas por el teléfono · fase 1 (340)",
+   "kind": "title1",
+   "maxW": 4296
   }
  },
  "designSystems": []

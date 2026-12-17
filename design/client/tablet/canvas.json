@@ -884,6 +884,90 @@
    "w": 800,
    "h": 1280,
    "title": "19Tp · Muy pronto · Notificaciones · «¡Empezó la preventa!» · tablet Android"
+  },
+  "01Tr-iniciar-sesion-contrasena-del-telefono.dc.html": {
+   "x": 0,
+   "y": 19486,
+   "w": 834,
+   "h": 1194,
+   "title": "C01r · Iniciar sesión · el teléfono ofrece la contraseña guardada y guarda la nueva · iPad vertical"
+  },
+  "01Tr-iniciar-sesion-contrasena-del-telefono-horizontal.dc.html": {
+   "x": 914,
+   "y": 19486,
+   "w": 1194,
+   "h": 834,
+   "title": "C01r · Iniciar sesión · el teléfono ofrece la contraseña guardada y guarda la nueva · iPad horizontal"
+  },
+  "01Tr-iniciar-sesion-contrasena-del-telefono-android.dc.html": {
+   "x": 2188,
+   "y": 19486,
+   "w": 800,
+   "h": 1280,
+   "title": "C01r · Iniciar sesión · el teléfono ofrece la contraseña guardada y guarda la nueva · tablet Android"
+  },
+  "01Tb2-crea-tu-cuenta-guardar-contrasena.dc.html": {
+   "x": 3068,
+   "y": 19486,
+   "w": 834,
+   "h": 1194,
+   "title": "C01b11 · Crea tu cuenta · el teléfono ofrece guardar la contraseña · iPad vertical"
+  },
+  "01Tb2-crea-tu-cuenta-guardar-contrasena-horizontal.dc.html": {
+   "x": 3982,
+   "y": 19486,
+   "w": 1194,
+   "h": 834,
+   "title": "C01b11 · Crea tu cuenta · el teléfono ofrece guardar la contraseña · iPad horizontal"
+  },
+  "01Tb2-crea-tu-cuenta-guardar-contrasena-android.dc.html": {
+   "x": 0,
+   "y": 20906,
+   "w": 800,
+   "h": 1280,
+   "title": "C01b11 · Crea tu cuenta · el teléfono ofrece guardar la contraseña · tablet Android"
+  },
+  "21Ts-crear-contrasena-nueva-guardar.dc.html": {
+   "x": 880,
+   "y": 20906,
+   "w": 834,
+   "h": 1194,
+   "title": "C21s · Crea una contraseña nueva · el teléfono ofrece guardarla · iPad vertical"
+  },
+  "21Ts-crear-contrasena-nueva-guardar-horizontal.dc.html": {
+   "x": 1794,
+   "y": 20906,
+   "w": 1194,
+   "h": 834,
+   "title": "C21s · Crea una contraseña nueva · el teléfono ofrece guardarla · iPad horizontal"
+  },
+  "21Ts-crear-contrasena-nueva-guardar-android.dc.html": {
+   "x": 3068,
+   "y": 20906,
+   "w": 800,
+   "h": 1280,
+   "title": "C21s · Crea una contraseña nueva · el teléfono ofrece guardarla · tablet Android"
+  },
+  "02Tf-inicio-oferta-de-face-id.dc.html": {
+   "x": 3948,
+   "y": 20906,
+   "w": 834,
+   "h": 1194,
+   "title": "C01q · Inicio · primera vez tras iniciar sesión: «¿Entrar con Face ID?» · iPad vertical"
+  },
+  "02Tf-inicio-oferta-de-face-id-horizontal.dc.html": {
+   "x": 0,
+   "y": 22326,
+   "w": 1194,
+   "h": 834,
+   "title": "C01q · Inicio · primera vez tras iniciar sesión: «¿Entrar con Face ID?» · iPad horizontal"
+  },
+  "02Tf-inicio-oferta-de-face-id-android.dc.html": {
+   "x": 1274,
+   "y": 22326,
+   "w": 800,
+   "h": 1280,
+   "title": "C02k · Inicio · primera vez tras iniciar sesión: «¿Entrar con tu huella?» · tablet Android"
   }
  },
  "order": [
@@ -1008,7 +1092,19 @@
   "02Tm2-inicio-te-avisaremos-android.dc.html",
   "12Tv-mi-plan-android.dc.html",
   "03Ts-reservar-android.dc.html",
-  "19Tp-notificaciones-empezo-la-preventa-android.dc.html"
+  "19Tp-notificaciones-empezo-la-preventa-android.dc.html",
+  "01Tr-iniciar-sesion-contrasena-del-telefono.dc.html",
+  "01Tr-iniciar-sesion-contrasena-del-telefono-horizontal.dc.html",
+  "01Tr-iniciar-sesion-contrasena-del-telefono-android.dc.html",
+  "01Tb2-crea-tu-cuenta-guardar-contrasena.dc.html",
+  "01Tb2-crea-tu-cuenta-guardar-contrasena-horizontal.dc.html",
+  "01Tb2-crea-tu-cuenta-guardar-contrasena-android.dc.html",
+  "21Ts-crear-contrasena-nueva-guardar.dc.html",
+  "21Ts-crear-contrasena-nueva-guardar-horizontal.dc.html",
+  "21Ts-crear-contrasena-nueva-guardar-android.dc.html",
+  "02Tf-inicio-oferta-de-face-id.dc.html",
+  "02Tf-inicio-oferta-de-face-id-horizontal.dc.html",
+  "02Tf-inicio-oferta-de-face-id-android.dc.html"
  ],
  "notes": {
   "n-rediseno-nuevos": {
@@ -1031,6 +1127,13 @@
    "text": "Muy pronto · sin planes visibles (338b)",
    "kind": "title1",
    "maxW": 6000
+  },
+  "n-contrasenas-340": {
+   "x": 0,
+   "y": 19226,
+   "text": "Contraseñas guardadas por el teléfono · fase 1 (340)",
+   "kind": "title1",
+   "maxW": 5176
   }
  },
  "designSystems": []
