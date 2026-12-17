@@ -4,9 +4,10 @@ import {
   type StaffMemberDto,
 } from "@pilates/api-contracts";
 import { useId, useState } from "react";
+import { avisoClass } from "../../components/ui/aviso";
 import { Button } from "../../components/ui/button";
 import { TextLink } from "../../components/ui/text-link";
-import { boliviaToday, formatDayMonth } from "../../lib/bolivia-time";
+import { addDays, boliviaToday, formatDayMonth } from "../../lib/bolivia-time";
 import { formatBolivianos } from "../../lib/money";
 import {
   ApproveStatementDialog,
@@ -16,8 +17,8 @@ import { formatPayPeriod, type PayPeriodQuery } from "./pay-period-search";
 import { ConceptRows, StatementLines } from "./statement-concepts";
 
 // FIX-084 (Sueldos B): one card per person still to approve, with her total,
-// what it pays, every line on demand, and one solid «Aprobar Bs X». Until it
-// can be approved the button stays grey with the date it opens.
+// what it pays, every line on demand, and one «Aprobar Bs X». Until it can
+// be approved a neutral line says why and the date it opens.
 export function StatementCard({
   statement,
   period,
@@ -71,42 +72,43 @@ export function StatementCard({
         {showLines ? (
           <StatementLines id={linesId} lines={statement.lines} />
         ) : null}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          {count === 0 ? (
-            <span />
-          ) : (
-            <TextLink
-              aria-expanded={showLines}
-              aria-controls={showLines ? linesId : undefined}
-              onClick={() => setShowLines((open) => !open)}
-              className="rounded-control"
-            >
-              {showLines
-                ? "Ocultar las líneas"
-                : count === 1
-                  ? "Ver la línea"
-                  : `Ver las ${count} líneas`}
-            </TextLink>
-          )}
-          {waits ? (
-            <span className="flex flex-wrap items-center justify-end gap-3">
-              {/* BKO-007: her approval waits for the renewals. */}
-              {member?.role === "coordinator" ? (
-                <span className="tipo-secundario text-texto">
-                  Su bono espera las renovaciones
-                </span>
-              ) : null}
-              <Button variant="secondary" disabled>
-                {`Se aprueba desde el ${formatDayMonth(statement.approvableOn)}`}
+        {count === 0 && waits ? null : (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {count === 0 ? (
+              <span />
+            ) : (
+              <TextLink
+                aria-expanded={showLines}
+                aria-controls={showLines ? linesId : undefined}
+                onClick={() => setShowLines((open) => !open)}
+                className="rounded-control"
+              >
+                {showLines
+                  ? "Ocultar las líneas"
+                  : count === 1
+                    ? "Ver la línea"
+                    : `Ver las ${count} líneas`}
+              </TextLink>
+            )}
+            {waits ? null : (
+              // FIX-089: one card per member, so no solid button.
+              <Button variant="secondary" onClick={() => setConfirming(true)}>
+                {`Aprobar ${total}`}
               </Button>
-            </span>
-          ) : (
-            // FIX-089: one card per member, so no solid button.
-            <Button variant="secondary" onClick={() => setConfirming(true)}>
-              {`Aprobar ${total}`}
-            </Button>
-          )}
-        </div>
+            )}
+          </div>
+        )}
+        {waits ? (
+          // Follow-up 337i (Option A): why it waits and from when, once, in
+          // one neutral line; no grey button (BKO-007 for her bonus).
+          <p className={avisoClass}>
+            {`${
+              member?.role === "coordinator"
+                ? "Su bono espera las renovaciones"
+                : `El rango llega hasta el ${formatDayMonth(addDays(statement.periodEnd, -1))}`
+            }: se aprueba desde el ${formatDayMonth(statement.approvableOn)}.`}
+          </p>
+        ) : null}
       </div>
       <ApproveStatementDialog
         statement={statement}
