@@ -8,6 +8,7 @@ Pilates is a TypeScript pnpm workspace containing the mobile app, admin web, and
 - `apps/admin-web` — Vite and React
 - `apps/backend` — NestJS
 - `apps/public-site` — static Spanish privacy, support, and account-deletion pages on Cloudflare Pages (ADR-0096)
+- `apps/studio-website` — the studio's static «Muy pronto» website on the apex, its own Cloudflare Pages project (ADR-0115)
 
 ## Local setup
 
