@@ -1,0 +1,151 @@
+import { formatMoney, type OwnEarlierMonthDto } from "@pilates/api-contracts";
+import { Chevron, colors, Glyph, rosa, spacing, Text } from "@pilates/mobile-core";
+import { Pressable, StyleSheet, View } from "react-native";
+
+import { RowCard } from "../../ui/card-pieces";
+import { earlierMonthLine, type EarningLine, monthTitle } from "./earnings-text";
+
+/**
+ * E-M10p, E-M10c, E-M10n: how the month is made up, one row per period,
+ * concept or side, with its dot, its line and its amount, as the statement's
+ * concept rows (E-M06e). A row opens its statement when it has one.
+ */
+export function EarningRows({
+  label,
+  lines,
+  onOpen,
+}: {
+  label: string;
+  lines: EarningLine[];
+  onOpen: (statementId: string) => void;
+}) {
+  return (
+    <RowCard label={label}>
+      {lines.map((line) => {
+        const name = [line.label, line.detail, line.amount]
+          .filter((part) => part !== null)
+          .join(", ");
+        const content = (
+          <>
+            <View style={[styles.dot, line.quiet === true && styles.quietDot]} />
+            <View style={styles.body}>
+              <Text variant="titulo-fila">{line.label}</Text>
+              {line.detail === null ? null : <Text variant="secundario">{line.detail}</Text>}
+            </View>
+            <Text variant="cifra">{line.amount}</Text>
+          </>
+        );
+        const { statementId } = line;
+        if (statementId === null) {
+          return (
+            <View
+              accessibilityLabel={name}
+              accessible
+              key={line.key}
+              style={styles.row}
+              testID="earning-row"
+            >
+              {content}
+            </View>
+          );
+        }
+        return (
+          <Pressable
+            accessibilityLabel={name}
+            accessibilityRole="button"
+            key={line.key}
+            onPress={() => onOpen(statementId)}
+            style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+            testID="earning-row"
+          >
+            {content}
+            <Chevron size={16} strokeWidth={1.5} tone="muted" />
+          </Pressable>
+        );
+      })}
+    </RowCard>
+  );
+}
+
+/** «Meses anteriores»: each month with its total and whether it is paid; each opens. */
+export function EarlierMonths({
+  months,
+  onOpen,
+}: {
+  months: OwnEarlierMonthDto[];
+  onOpen: (month: string) => void;
+}) {
+  return (
+    <RowCard label="Meses anteriores">
+      {months.map((month) => {
+        const title = monthTitle(month.month);
+        const amount = formatMoney(month.totalCentavos);
+        const { paid, line } = earlierMonthLine(month);
+        return (
+          <Pressable
+            accessibilityLabel={`${title}, ${amount}, ${line}`}
+            accessibilityRole="button"
+            key={month.month}
+            onPress={() => onOpen(month.month)}
+            style={({ pressed }) => [styles.monthRow, pressed && styles.pressed]}
+            testID="earlier-month-row"
+          >
+            <View style={styles.disc}>
+              <Glyph
+                color={colors.text}
+                name={paid ? "check" : "clock"}
+                size={20}
+                strokeWidth={1.7}
+              />
+            </View>
+            <View style={styles.monthBody}>
+              <View style={styles.monthTop}>
+                <Text style={styles.monthTitle} variant="titulo-fila">
+                  {title}
+                </Text>
+                <Text variant="titulo-lista">{amount}</Text>
+              </View>
+              <Text variant="secundario">{line}</Text>
+            </View>
+            <Chevron size={16} strokeWidth={1.5} tone="muted" />
+          </Pressable>
+        );
+      })}
+    </RowCard>
+  );
+}
+
+const styles = StyleSheet.create({
+  body: { flex: 1, gap: 2 },
+  disc: {
+    alignItems: "center",
+    backgroundColor: rosa[100],
+    borderRadius: 20,
+    height: 40,
+    justifyContent: "center",
+    width: 40,
+  },
+  dot: { backgroundColor: colors.primary, borderRadius: 4, height: 8, width: 8 },
+  monthBody: { flex: 1, gap: 1 },
+  monthRow: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: 10,
+    minHeight: 48,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 10,
+  },
+  monthTitle: { flex: 1 },
+  monthTop: { alignItems: "baseline", flexDirection: "row", gap: spacing.sm },
+  pressed: { backgroundColor: colors.surfaceSubtle },
+  quietDot: { backgroundColor: rosa[200] },
+  row: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.md,
+    minHeight: 64,
+    paddingLeft: spacing.lg,
+    paddingRight: spacing.md,
+    paddingVertical: spacing.md,
+  },
+});

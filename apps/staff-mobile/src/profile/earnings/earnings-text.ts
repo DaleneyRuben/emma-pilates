@@ -1,0 +1,146 @@
+import { formatListDate, formatMoney } from "@pilates/api-contracts";
+import type {
+  EarningConceptDto,
+  EarningEvaluationsDto,
+  EarningPeriodDto,
+  OwnEarlierMonthDto,
+  OwnMonthEarningsDto,
+} from "@pilates/api-contracts";
+import { boliviaCivilDate, formatMonthHeading } from "@pilates/mobile-core";
+
+// Follow-up 339a «Lo que ganaste por mes» (E-M10p, E-M10q, E-M10c, E-M10n):
+// what each line of the screen says.
+
+/** «2026-12», the Bolivia month of today. */
+export const currentMonth = (now: Date) => boliviaCivilDate(now).slice(0, 7);
+
+/** «Diciembre 2026» from «2026-12»; noon in Bolivia keeps the day in its month. */
+export const monthTitle = (month: string) => formatMonthHeading(`${month}-01T12:00:00-04:00`);
+
+/** «8 ene» from «2027-01-08». */
+const dayMonth = (date: string) => formatListDate(date).split(" ").slice(1).join(" ");
+
+const paidOn = (date: string | null) =>
+  date === null ? "pagado" : `pagado el ${formatListDate(date)}`;
+
+export type EarningLine = {
+  key: string;
+  label: string;
+  detail: string | null;
+  amount: string;
+  /** E-M10c: the base's dot is rosa 200, every other dot rosa profundo. */
+  quiet?: boolean;
+  /** The statement the row opens, when there is one. */
+  statementId: string | null;
+};
+
+/** The card's eyebrow: «hasta hoy» while a bonus is still to be decided. */
+export const totalEyebrow = (earnings: OwnMonthEarningsDto) =>
+  earnings.untilToday ? "Total del mes hasta hoy" : "Total del mes";
+
+/** The line under the total, or none for a month with nothing earned. */
+export function totalNote(earnings: OwnMonthEarningsDto): string | null {
+  const paid = earnings.paidCentavos;
+  const decidedOn = earnings.concepts?.find((concept) => concept.decidedOn !== null)?.decidedOn;
+  if (earnings.untilToday && decidedOn !== undefined && decidedOn !== null) {
+    const done = paid === 0 ? "nada pagado todavía" : `${formatMoney(paid)} pagado`;
+    return `Por cobrar desde el ${dayMonth(decidedOn)}, más el bono · ${done}`;
+  }
+  if (earnings.totalCentavos === 0) return null;
+  if (earnings.pendingCentavos === 0) return "Todo pagado";
+  return `${formatMoney(paid)} pagado · ${formatMoney(earnings.pendingCentavos)} por cobrar`;
+}
+
+const standingText: Record<EarningPeriodDto["standing"], string> = {
+  paid: "pagado",
+  in_review: "en revisión",
+  running: "en curso",
+};
+
+/** «Tus pagos del mes»: one row per period, clipped to the month. */
+export const periodLines = (periods: EarningPeriodDto[]): EarningLine[] =>
+  periods.map((period) => ({
+    key: period.statementId,
+    label: period.label,
+    detail: period.standing === "paid" ? paidOn(period.paidOn) : standingText[period.standing],
+    amount: formatMoney(period.amountCentavos),
+    statementId: period.statementId,
+  }));
+
+const conceptLabel: Record<EarningConceptDto["kind"], string> = {
+  base: "Base",
+  new_clients: "Clientas nuevas",
+  renewal_bonus: "Bono de renovación",
+};
+
+/** «Cómo se compone»: the Coordinator's base, new Clients and bonus, each opening her statement. */
+export const conceptLines = (
+  concepts: EarningConceptDto[],
+  statementId: string | null,
+): EarningLine[] =>
+  concepts.map((concept) => ({
+    key: concept.kind,
+    label: conceptLabel[concept.kind],
+    detail:
+      concept.decidedOn === null ? concept.detail : `Se calcula el ${dayMonth(concept.decidedOn)}`,
+    amount: concept.amountCentavos === null ? "Por calcular" : formatMoney(concept.amountCentavos),
+    quiet: concept.kind === "base",
+    statementId,
+  }));
+
+// «7 evaluaciones × Bs 50»; without one price for all, only the count.
+function evaluationCount(count: number, centavos: number): string {
+  const noun = count === 1 ? "1 evaluación" : `${count} evaluaciones`;
+  return centavos % count === 0 ? `${noun} × ${formatMoney(centavos / count)}` : noun;
+}
+
+/** «Tus evaluaciones del mes»: what is paid and what is to collect, each side only when it has any. */
+export function evaluationLines(evaluations: EarningEvaluationsDto): EarningLine[] {
+  const sides = [
+    {
+      key: "paid",
+      label: "Pagadas",
+      count: evaluations.paidCount,
+      centavos: evaluations.paidCentavos,
+    },
+    {
+      key: "pending",
+      label: "Por cobrar",
+      count: evaluations.pendingCount,
+      centavos: evaluations.pendingCentavos,
+    },
+  ];
+  return sides
+    .filter((side) => side.count > 0)
+    .map((side) => ({
+      key: side.key,
+      label: side.label,
+      detail: evaluationCount(side.count, side.centavos),
+      amount: formatMoney(side.centavos),
+      statementId: null,
+    }));
+}
+
+/** «Meses anteriores»: whether it is all paid, and its line. */
+export function earlierMonthLine(month: OwnEarlierMonthDto): { paid: boolean; line: string } {
+  const pending = month.totalCentavos - month.paidCentavos;
+  const paid = pending <= 0;
+  const state = paid
+    ? paidOn(month.lastPaidOn)
+    : `${formatMoney(month.paidCentavos)} pagado · ${formatMoney(pending)} por cobrar`;
+  if (month.baseCentavos !== null) {
+    const bonuses =
+      month.bonusesCentavos === null || month.bonusesCentavos === 0
+        ? "sin bonos"
+        : `bonos ${formatMoney(month.bonusesCentavos)}`;
+    return { paid, line: `Base ${formatMoney(month.baseCentavos)} · ${bonuses} · ${state}` };
+  }
+  if (!paid) return { paid, line: state };
+  return {
+    paid,
+    line:
+      month.lastPaidOn === null
+        ? "Todo pagado"
+        : `Todo pagado · el ${formatListDate(month.lastPaidOn)}`,
+  };
+}
