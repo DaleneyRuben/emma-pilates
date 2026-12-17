@@ -267,7 +267,8 @@ describe("Client Plans", () => {
     expect(screen.getByRole("button", { name: "Pagar Bs 80" })).toBeOnTheScreen();
   });
 
-  it("shows an empty state when no Plan is visible", async () => {
+  // Follow-up 338b (C08m): without a visible Plan, Elige tu plan says what is coming.
+  it("shows what is coming when no Plan is visible", async () => {
     const fetcher = routeFetcher({
       "/api/v1/clients/current": () => jsonResponse(profile),
       "/api/v1/clients/current/subscription": () =>
@@ -282,7 +283,9 @@ describe("Client Plans", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Comprar un plan" }));
 
     await waitFor(() => {
-      expect(screen.getByText("Por ahora no hay planes disponibles.")).toBeOnTheScreen();
+      expect(
+        screen.getByRole("header", { name: "Muy pronto abrimos Emma Pilates Studio" }),
+      ).toBeOnTheScreen();
     });
   });
 });

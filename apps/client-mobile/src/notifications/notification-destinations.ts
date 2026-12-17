@@ -7,6 +7,7 @@ export type ClientNotificationRoute =
           | "EvaluationAvailability"
           | "PaymentStatus"
           | "MyInvoices"
+          | "Plans"
           | "RegularizePayment";
       },
     ]
@@ -22,6 +23,8 @@ const routes: Readonly<Record<string, ClientNotificationRoute>> = {
   booking: ["Bookings", { screen: "MyBookings" }],
   // A cancelled Session has no detail to open; its Bookings do.
   session: ["Bookings", { screen: "MyBookings" }],
+  // Follow-up 338b (C19p): the preventa started; Elige tu plan.
+  plans: ["ProfileTab", { screen: "Plans" }],
 };
 
 // Follow-up 331 (C1): these payment notices open where she sends a new

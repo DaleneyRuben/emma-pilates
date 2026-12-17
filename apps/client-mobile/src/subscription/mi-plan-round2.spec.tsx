@@ -49,6 +49,7 @@ async function openMiPlan(view: unknown, plansFromPriceCentavos: number | null =
             jsonResponse({ id: "client-1", name: "Carla Ríos", email: "carla@example.com" }),
           "/api/v1/clients/current/subscription": () => jsonResponse(view),
           "/api/v1/studio-rules": () => jsonResponse({ ...studioRules, plansFromPriceCentavos }),
+          "/api/v1/plans": () => jsonResponse([]),
         }),
       )}
     />,
