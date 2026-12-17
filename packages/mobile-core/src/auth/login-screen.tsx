@@ -94,6 +94,8 @@ export function LoginScreen({
 }: LoginScreenProps) {
   // The address the last refusal was for.
   const [rejected, setRejected] = useState<string | null>(null);
+  // AFT-047: the password's length while it is emptied for signing in.
+  const [maskedLength, setMaskedLength] = useState<number | undefined>(undefined);
   const biometricsAvailable = useOptionalMobileIdentity()?.biometrics.available === true;
   const autofill = passwordAutofill ?? !biometricsAvailable;
   // Until the launch's own prompt answers, only the logo shows (canvas Main, iOS-1).
@@ -133,15 +135,23 @@ export function LoginScreen({
     // Testing session (#5, iOS 26): iOS offers «Save Password?» when a filled
     // password field leaves the screen after a sign-in, so where biometrics
     // are the offer the field is emptied now and refilled only if refused.
-    if (!autofill) setValue("password", "");
+    // Owner (AFT-047): meanwhile it shows as many dots, so it never looks erased.
+    const restore = () => {
+      setValue("password", values.password);
+      setMaskedLength(undefined);
+    };
+    if (!autofill) {
+      setMaskedLength(values.password.length);
+      setValue("password", "");
+    }
     let result: LoginSubmissionResult | void;
     try {
       result = await onSubmit(values);
     } catch (error) {
-      if (!autofill) setValue("password", values.password);
+      if (!autofill) restore();
       throw error;
     }
-    if (!autofill && result !== undefined) setValue("password", values.password);
+    if (!autofill && result !== undefined) restore();
 
     if (result?.status === "rejected") {
       setRejected(values.email.trim().toLowerCase());
@@ -225,6 +235,7 @@ export function LoginScreen({
                       {...(autofill ? { autoComplete: "current-password" as const } : autofillOff)}
                       error={errors.password?.message}
                       label="Contraseña"
+                      maskedLength={maskedLength}
                       onBlur={onBlur}
                       onChangeText={onChange}
                       secureTextEntry
