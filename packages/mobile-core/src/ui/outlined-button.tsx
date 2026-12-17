@@ -69,6 +69,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderColor: colors.primary,
     borderRadius: radii.button,
+    // AFT-043: Android keeps a dashed style no style resets.
+    borderStyle: "solid",
     borderWidth: 1.5,
     justifyContent: "center",
     minHeight: 52,
