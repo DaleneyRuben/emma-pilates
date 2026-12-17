@@ -71,7 +71,7 @@ describe("Staff statement by concept", () => {
     expect(total.getByText("Total")).toBeOnTheScreen();
     expect(total.getByText("Bs 264,90")).toHaveStyle({ fontSize: 34 });
     expect(
-      total.getByText("En curso · administración lo revisa desde el mié 18 nov"),
+      total.getByText("Período en curso · administración lo revisa desde el mié 18 nov"),
     ).toBeOnTheScreen();
     // Decision 1.4 (E-M06a): the state line replaces the strip card.
     expect(detail.queryByText("Todavía sin aprobar")).toBeNull();

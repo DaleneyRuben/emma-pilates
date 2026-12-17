@@ -1,6 +1,6 @@
 import { fireEvent, render, waitFor } from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Text } from "react-native";
+import { StyleSheet, Text } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { loadPdfPage } from "./load-pdf-page";
@@ -202,5 +202,10 @@ describe("PdfInvoice", () => {
       screen.getByText("No pudimos mostrar las páginas. Puedes subirla igual."),
     ).toBeOnTheScreen();
     expect(screen.getAllByText("Descargar")).toHaveLength(1);
+    // Independent review: the note stays in the column, not across the full
+    // width the pages area now spans.
+    expect(
+      StyleSheet.flatten(screen.getByTestId("pdf-invoice-pageless").props.style),
+    ).toMatchObject({ marginHorizontal: 16 });
   });
 });

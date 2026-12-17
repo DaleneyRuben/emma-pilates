@@ -238,11 +238,11 @@ describe("Mis pagos by pay period", () => {
       );
     });
 
-    it("says a running day, week or quincena is «En curso» on its statement", () => {
+    it("names a running day, week or quincena on its statement", () => {
       const week = statement("r", "2026-12-14", "2026-12-21", { approvableOn: "2026-12-21" });
 
       expect(totalStateLine(week, statementStatus(week, [], today))).toBe(
-        "En curso · administración la revisa desde el lun 21 dic",
+        "Semana en curso · administración la revisa desde el lun 21 dic",
       );
     });
   });

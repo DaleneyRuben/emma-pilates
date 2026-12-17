@@ -243,12 +243,36 @@ describe("The PDF viewer's zoom on Android", () => {
     expect(viewer.getByText("Factura · 2 de 2")).toBeOnTheScreen();
   });
 
+  // Independent review: a last page shorter than the view is counted once
+  // the scroll reaches its end.
+  it("counts a short last page at the end", async () => {
+    const { viewer } = await openViewer();
+    for (const [page, y, height] of [
+      [1, 0, 990],
+      [2, 1000, 300],
+    ] as const) {
+      await fireEvent(viewer.getByTestId(`pdf-invoice-page-${page}`), "layout", {
+        nativeEvent: { layout: { height, width: 400, x: 0, y } },
+      });
+    }
+    // 612–1312: 378 pt of page 1, all 300 of page 2, and the end reached.
+    await fireEvent.scroll(viewer.getByTestId("pdf-invoice-pages"), {
+      nativeEvent: {
+        contentOffset: { x: 0, y: 612 },
+        layoutMeasurement: { height: 700, width: 400 },
+      },
+    });
+    expect(viewer.getByText("Factura · 2 de 2")).toBeOnTheScreen();
+  });
+
   // Final round 2, finding 6: two quick swipes were taken for a double tap
-  // and zoomed the page; a finger that moves is no tap.
+  // and zoomed the page. A swipe travels far; the second tap of a real
+  // double tap lands within a fingertip of the first (independent review:
+  // 10 pt refused real double taps).
   it("takes no swipe for a double tap", async () => {
     await openViewer();
 
-    expect(getByGestureTestId("pdf-invoice-double-tap").config).toMatchObject({ maxDist: 10 });
+    expect(getByGestureTestId("pdf-invoice-double-tap").config).toMatchObject({ maxDist: 40 });
   });
 
   it("never scrolls the pages past their end", async () => {
