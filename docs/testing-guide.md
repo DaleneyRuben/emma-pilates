@@ -15142,7 +15142,9 @@ B. **Editar miembro (RW-personal-periodo).** Change an Instructora's period:
 C. **Sueldos on the phone (E-D31p).** «Por pagar · N» counts payments. Each row
    names its period: «Miércoles 16 dic», «Semana 7–13 dic», «Evaluación ·
    Mariana Peña». «Más adelante» lists the running periods with «· desde el
-   18 dic» and Andrea's held quincena with «· falta 1 asistencia». «Pagado»
+   18 dic» and Andrea's held quincena with «· falta 1 asistencia»; a period
+   held only by a class in review reads «· asistencia en revisión», as the web
+   (final round 2). «Pagado»
    says «· pagado el 16 dic», an Evaluation «Evaluación de Sofía · pagado el
    15 dic».
 D. **Pagar sueldo (E-D32p, E-D32r, E-D32q, E-D35q).** Daniela's week reads
@@ -15219,7 +15221,11 @@ D. **Tablet landscape (iPad, `Pilates_Tablet`).** Each page fits the height
    page's width; the button is in view without scrolling; the next page comes
    with a scroll.
 E. **Zoom.** Pinch (and double tap on Android) still zoom as in Test 243, on
-   phones and tablets; a zoomed page is not cut at the column's edge.
+   phones and tablets; a zoomed page uses the screen's whole width, never cut
+   at the column's edge (final round 2: it was cut on `Pilates_Tablet`). Two
+   quick swipes never zoom (a moving finger is no double tap). The counter
+   names the page that fills most of the view: with page 2 over half of it,
+   «2 de 2».
 F. **Not changed.** The invoice photo (E-D21b), the payment receipt (E-D04g) and
    the receipt in Mis pagos (E-M01i) still open on Rosa profundo.
 G. **Payout QR on tablets (E-D36T, E-D36fT).** As the Administrator: Sueldos ›
@@ -15363,3 +15369,15 @@ D. **Reglas fijas (`RW-ajustes-reglas-sin-tope`).** Ajustes › Reglas del
    antes la clase vuelve al plan; después se puede cancelar y la clase se
    descuenta» (the window from the Studio Settings). The Coordinator's
    read-only page shows the same.
+
+### Test 246, addendum after final round 2: short periods in Mis pagos
+
+K. **A daily Trainer the day after a class (Emma).** With no class today and
+   yesterday's statement closed but not approved, the Mis pagos card reads
+   «Pago del mié 16 dic», «Día cerrado · administración lo está revisando.
+   1 clase dictada.», never «Mes cerrado». Its statement says the same under
+   the total. A weekly Trainer reads «Semana cerrada · administración la está
+   revisando», a quincena «Quincena cerrada · administración la está
+   revisando», and while running, the statement says «En curso · administración
+   la revisa desde el …», never «Mes en curso». «Historial» keeps «En revisión».
+
