@@ -148,3 +148,16 @@ describe("PrimaryButton on a dark ground", () => {
     expect(screen.getByText("Descargar")).toHaveStyle({ color: "#93615D" });
   });
 });
+
+// AFT-043: Android keeps a border style a style stops setting, so «Confirmar
+// cambio» stayed dashed after a class was chosen. Enabled, it says solid.
+describe("PrimaryButton once enabled", () => {
+  it("draws a solid outline after being disabled", async () => {
+    const screen = await render(<PrimaryButton disabled label="Confirmar cambio" />);
+    await screen.rerender(<PrimaryButton label="Confirmar cambio" />);
+
+    expect(screen.getByRole("button", { name: "Confirmar cambio" })).toHaveStyle({
+      borderStyle: "solid",
+    });
+  });
+});
