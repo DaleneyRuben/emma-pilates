@@ -219,6 +219,7 @@ export * from "./earningConceptDto";
 export * from "./earningConceptDtoKind";
 export * from "./earningEvaluationsDto";
 export * from "./earningPeriodDto";
+export * from "./earningPeriodDtoKind";
 export * from "./earningPeriodDtoStanding";
 export * from "./emailChangeCompletionResultDto";
 export * from "./emailChangeCompletionResultDtoStatus";

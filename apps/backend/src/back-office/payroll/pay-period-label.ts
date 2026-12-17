@@ -100,3 +100,14 @@ export const paidForText = (period: PayPeriod): string => {
   if (isQuincena(period)) return `la quincena ${rangeText(period)}`;
   return `los días ${rangeText(period)}`;
 };
+
+export type PayPeriodShape = 'day' | 'week' | 'half' | 'month' | 'short';
+
+// AFT-027: what a period is, read from its dates.
+export const payPeriodShape = (period: PayPeriod): PayPeriodShape => {
+  if (isWholeMonth(period)) return 'month';
+  if (daysOf(period) === 1) return 'day';
+  if (isWeek(period)) return 'week';
+  if (isQuincena(period)) return 'half';
+  return 'short';
+};

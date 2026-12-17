@@ -23,4 +23,9 @@ export interface OwnEarlierMonthDto {
    * @nullable
    */
   bonusesCentavos: number | null;
+  /**
+   * Coordinator only: her statement of that month (E-M06e)
+   * @nullable
+   */
+  statementId: string | null;
 }

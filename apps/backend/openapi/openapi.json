@@ -23779,6 +23779,21 @@
             "type": "number",
             "description": "BOB centavos earned in the month read"
           },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "day",
+              "week",
+              "half",
+              "month",
+              "short"
+            ],
+            "description": "short: the leftover days of a change of period"
+          },
+          "classCount": {
+            "type": "number",
+            "description": "Her classes in it dated in the month read"
+          },
           "standing": {
             "type": "string",
             "enum": [
@@ -23800,6 +23815,8 @@
           "periodStart",
           "periodEnd",
           "amountCentavos",
+          "kind",
+          "classCount",
           "standing",
           "paidOn"
         ]
@@ -23952,6 +23969,12 @@
             "type": "number",
             "nullable": true,
             "description": "Coordinator only: new Clients and the bonus"
+          },
+          "statementId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Coordinator only: her statement of that month (E-M06e)"
           }
         },
         "required": [
@@ -23960,7 +23983,8 @@
           "paidCentavos",
           "lastPaidOn",
           "baseCentavos",
-          "bonusesCentavos"
+          "bonusesCentavos",
+          "statementId"
         ]
       },
       "CashCloseDto": {

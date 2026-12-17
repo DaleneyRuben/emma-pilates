@@ -1,6 +1,10 @@
 import { bolivianosText } from './pay-line-detail';
 import { monthOf, type PayPeriod } from './pay-period';
-import { payPeriodLabel } from './pay-period-label';
+import {
+  payPeriodLabel,
+  payPeriodShape,
+  type PayPeriodShape,
+} from './pay-period-label';
 
 // Follow-up 339a, «Lo que ganaste por mes» (owner, 2026-12-17): computed from
 // her statements and their lines, nothing stored. A month counts the work
@@ -25,6 +29,9 @@ export type EarningPeriod = {
   periodStart: Date;
   periodEnd: Date;
   amountCentavos: number;
+  kind: PayPeriodShape;
+  // Her classes in it dated in the month read.
+  classCount: number;
   // paid; in_review: over, waiting to be paid; running: still going.
   standing: 'paid' | 'in_review' | 'running';
   paidOn: Date | null;
@@ -80,6 +87,9 @@ const lineDay = (
   }
   return period.periodStart;
 };
+
+// What counts as a class taught: as on Mis pagos, a class nobody came to is one.
+const classKinds = ['CLASS', 'NOBODY_ATTENDED'];
 
 const sameMonth = (a: Date, b: Date) => monthOf(a).getTime() === b.getTime();
 
@@ -221,6 +231,15 @@ export const monthEarnings = (
         periodStart: statement.periodStart,
         periodEnd: statement.periodEnd,
         amountCentavos: shareIn(statement, month),
+        kind: payPeriodShape({
+          from: statement.periodStart,
+          until: statement.periodEnd,
+        }),
+        classCount: statement.lines.filter(
+          (line) =>
+            classKinds.includes(line.kind) &&
+            sameMonth(lineDay(line.detail, statement), month),
+        ).length,
         standing: standingOf(statement, today),
         paidOn: statement.paidOn,
       })),
@@ -284,9 +303,10 @@ export const earlierMonths = (statements: EarningStatement[], month: Date) => {
             ),
           )
           .reduce((sum, line) => sum + line.amountCentavos, 0);
-      const coordinator = inMonth.some((statement) =>
+      const base = inMonth.find((statement) =>
         statement.lines.some((line) => line.kind === 'BASE'),
       );
+      const coordinator = base !== undefined;
       return {
         month: earned,
         totalCentavos: inMonth.reduce(
@@ -300,6 +320,8 @@ export const earlierMonths = (statements: EarningStatement[], month: Date) => {
         lastPaidOn: lastPaidOn ?? null,
         baseCentavos: coordinator ? sumOf(['BASE']) : null,
         bonusesCentavos: coordinator ? sumOf(['NEW_CLIENT', 'BONUS']) : null,
+        // E-M10c: her earlier month opens her statement (E-M06e).
+        statementId: base?.id ?? null,
       };
     });
 };

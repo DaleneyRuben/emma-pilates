@@ -3,6 +3,13 @@ import type { MonthEarnings } from './own-earnings';
 import type { OwnEarnings } from './prisma-own-earnings';
 import { civilText } from './pay-period';
 
+export const payPeriodShapes = [
+  'day',
+  'week',
+  'half',
+  'month',
+  'short',
+] as const;
 export const earningStandings = ['paid', 'in_review', 'running'] as const;
 export const earningConceptKinds = [
   'base',
@@ -18,6 +25,13 @@ export class EarningPeriodDto {
   @ApiProperty({ format: 'date', description: 'Exclusive' }) periodEnd!: string;
   @ApiProperty({ description: 'BOB centavos earned in the month read' })
   amountCentavos!: number;
+  @ApiProperty({
+    enum: payPeriodShapes,
+    description: 'short: the leftover days of a change of period',
+  })
+  kind!: (typeof payPeriodShapes)[number];
+  @ApiProperty({ description: 'Her classes in it dated in the month read' })
+  classCount!: number;
   @ApiProperty({
     enum: earningStandings,
     description: 'in_review: over, waiting to be paid; running: still going',
@@ -104,6 +118,13 @@ export class OwnEarlierMonthDto {
     description: 'Coordinator only: new Clients and the bonus',
   })
   bonusesCentavos!: number | null;
+  @ApiProperty({
+    format: 'uuid',
+    nullable: true,
+    type: String,
+    description: 'Coordinator only: her statement of that month (E-M06e)',
+  })
+  statementId!: string | null;
 }
 
 const monthText = (month: Date) => civilText(month).slice(0, 7);

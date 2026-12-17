@@ -4,6 +4,7 @@
  * Emma Pilates API
  * OpenAPI spec version: 1.0.0
  */
+import type { EarningPeriodDtoKind } from "./earningPeriodDtoKind";
 import type { EarningPeriodDtoStanding } from "./earningPeriodDtoStanding";
 
 export interface EarningPeriodDto {
@@ -15,6 +16,10 @@ export interface EarningPeriodDto {
   periodEnd: string;
   /** BOB centavos earned in the month read */
   amountCentavos: number;
+  /** short: the leftover days of a change of period */
+  kind: EarningPeriodDtoKind;
+  /** Her classes in it dated in the month read */
+  classCount: number;
   /** in_review: over, waiting to be paid; running: still going */
   standing: EarningPeriodDtoStanding;
   /** @nullable */
