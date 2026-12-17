@@ -1,4 +1,5 @@
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { Platform } from "react-native";
 import { clearMobileQueryCache, createMemoryPushPlatform } from "@pilates/mobile-core";
 
 import App from "../../App";
@@ -69,6 +70,7 @@ describe("«Avísame cuando empiece la preventa»", () => {
   });
 
   afterEach(async () => {
+    jest.restoreAllMocks();
     await cleanup();
     clearMobileQueryCache();
   });
@@ -99,18 +101,32 @@ describe("«Avísame cuando empiece la preventa»", () => {
     expect(await screen.findByText("Agrega tu celular")).toBeOnTheScreen();
     expect(calls).toEqual(["presale-interest"]);
     expect(screen.queryByText(offerTitle)).toBeNull();
+    // Review of PR #458: iOS shows one modal at a time, so the offer waits
+    // until the mobile sheet has slid away. Jest's Modal unmounts when it
+    // hides, so the spec says «dismissed» as iOS would, after the close.
+    const [sheet] = screen.getAllByTestId("phone-prompt-sheet-modal");
+    const dismissed = sheet?.props.onDismiss as () => void;
     await fireEvent.press(screen.getByRole("button", { name: "Cerrar" }));
 
-    // Review of PR #458: iOS shows one modal at a time, so the offer waits
-    // until the mobile sheet has slid away.
     expect(screen.queryByText(offerTitle)).toBeNull();
-    for (const sheet of screen.getAllByTestId("phone-prompt-sheet-modal")) {
-      await fireEvent(sheet, "dismiss");
-    }
+    await act(() => dismissed());
     expect(await screen.findByText(offerTitle)).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Activar notificaciones" }));
     expect(await screen.findByText("Te avisaremos cuando empiece la preventa.")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: ask })).toBeNull();
+  });
+
+  it("offers notifications as soon as the mobile sheet hides on Android", async () => {
+    jest.replaceProperty(Platform, "OS", "android");
+    const { screen } = await openHome({ profile: { ...withPhone, phone: null } });
+    await fireEvent.press(await screen.findByRole("button", { name: "Cerrar" }));
+    await fireEvent.press(screen.getByRole("link", { name: "Ver lo que viene" }));
+    await fireEvent.press(await screen.findByRole("button", { name: ask }));
+    expect(await screen.findByText("Agrega tu celular")).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Cerrar" }));
+
+    expect(await screen.findByText(offerTitle)).toBeOnTheScreen();
   });
 
   it("skips the offer once she already answered the system's prompt", async () => {

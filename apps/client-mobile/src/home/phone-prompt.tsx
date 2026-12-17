@@ -60,11 +60,14 @@ export function PhonePrompt({ client }: { client: ClientProfileDto }) {
 export function PhoneSheet({
   client,
   onClose,
+  onDismissed,
   onLater,
   open,
 }: {
   client: ClientProfileDto;
   onClose: () => void;
+  /** It has left the screen, so another sheet may open. */
+  onDismissed?: () => void;
   onLater?: () => void;
   open: boolean;
 }) {
@@ -129,6 +132,7 @@ export function PhoneSheet({
           setPhone(next);
           setTouched(true);
         }}
+        onDismissed={onDismissed}
         onLater={later}
         onSave={() => void save()}
         value={phone}

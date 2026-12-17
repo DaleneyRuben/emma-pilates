@@ -1,9 +1,11 @@
 import {
   getGetCurrentClientHomeQueryKey,
+  getGetCurrentClientProfileQueryKey,
   requestCurrentClientPresaleInterest,
   useGetCurrentClientHome,
   useGetCurrentClientProfile,
   type getCurrentClientHomeResponse,
+  type getCurrentClientProfileResponse,
 } from "@pilates/api-contracts";
 import { BrandToast, usePushNotifications, useTransientNotice } from "@pilates/mobile-core";
 import { useQueryClient } from "@tanstack/react-query";
@@ -44,6 +46,7 @@ function usePresaleRequest() {
     setFailed(false),
   );
   const client = profile.data?.status === 200 ? profile.data.data : null;
+  const homeKey = getGetCurrentClientHomeQueryKey();
   const asked = home.data?.status === 200 && home.data.data.presaleInterestRequested;
 
   const ask = async () => {
@@ -55,14 +58,21 @@ function usePresaleRequest() {
         setFailed(true);
         return;
       }
-      queryClient.setQueryData<getCurrentClientHomeResponse>(
-        getGetCurrentClientHomeQueryKey(),
-        (current) =>
-          current?.status === 200
-            ? { ...current, data: { ...current.data, presaleInterestRequested: true } }
-            : current,
+      // Review of PR #458: a read already under way must not bring the
+      // button back, and a home not read yet reads the saved request.
+      await queryClient.cancelQueries({ queryKey: homeKey });
+      queryClient.setQueryData<getCurrentClientHomeResponse>(homeKey, (current) =>
+        current?.status === 200
+          ? { ...current, data: { ...current.data, presaleInterestRequested: true } }
+          : current,
       );
-      if (client !== null && needsPhone(client.phone)) setPhoneOpen(true);
+      void queryClient.invalidateQueries({ queryKey: homeKey });
+      // Her mobile as it stands now, not as it was when the screen drew.
+      const latest = queryClient.getQueryData<getCurrentClientProfileResponse>(
+        getGetCurrentClientProfileQueryKey(),
+      );
+      const stored = latest?.status === 200 ? latest.data.phone : client?.phone;
+      if (stored !== undefined && needsPhone(stored)) setPhoneOpen(true);
       else offerPermission(presalePermissionCopy);
     } catch {
       setFailed(true);
@@ -76,10 +86,9 @@ function usePresaleRequest() {
       {client === null ? null : (
         <PhoneSheet
           client={client}
-          onClose={() => {
-            setPhoneOpen(false);
-            offerPermission(presalePermissionCopy);
-          }}
+          onClose={() => setPhoneOpen(false)}
+          // C08m4 follows once C08m3 has slid away, saved or not.
+          onDismissed={() => offerPermission(presalePermissionCopy)}
           open={phoneOpen}
         />
       )}
