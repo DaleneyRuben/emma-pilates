@@ -8,6 +8,7 @@ import { type ComponentType, useCallback, useMemo, useState } from "react";
 import { createAuthenticationApi, type AuthenticationApi } from "./auth/authentication-api";
 import { createBiometricKeyApi } from "./auth/biometric-key-api";
 import { BiometricOffer } from "./auth/biometric-offer";
+import { signInAfterPasswordReset } from "./auth/sign-in-after-reset";
 import { MobileIdentityProvider, useMobileIdentity } from "./auth/identity-provider";
 import type { BiometricLock, LoginSubmissionResult, LoginValues } from "./auth/login-screen";
 import type { PendingRegistrationStore } from "./auth/pending-registration-store";
@@ -251,7 +252,7 @@ function IdentityNavigation({
         }
         onAuthenticationIntentHandled={clearIntent}
         onLogin={handleLogin}
-        onRecoveryCredential={identity.start}
+        onRecoveryCredential={signInAfterPasswordReset(identity.start)}
         pendingRegistrationStore={pendingRegistrationStore}
         pushPlatform={pushPlatform}
         refreshSession={identity.refresh}
