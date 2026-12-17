@@ -1,3 +1,4 @@
+import { draftEvaluationStatements } from '../../src/back-office/payroll/evaluation-statements';
 import { createPrismaPayStatements } from '../../src/back-office/payroll/prisma-pay-statements';
 import { salariedMonthFacts } from '../../src/back-office/payroll/salaried-pay-facts';
 import { civil } from './payroll-finance-test-support';
@@ -189,5 +190,39 @@ describe('a pay statement per evaluation', () => {
       select: { deletedAt: true },
     });
     expect(withdrawn.deletedAt).not.toBeNull();
+  });
+
+  // Independent review (AFT-027): two drafts at once of one new Evaluation
+  // leave one statement and fail neither, so the hourly job goes on.
+  it('drafts a new Evaluation once when two drafts race', async () => {
+    await evaluationWithGabriela(
+      world,
+      new Date('2028-06-14T13:00:00.000Z'),
+      'Rocío Vaca',
+    );
+    const may = civil('2028-06-01');
+    const now = new Date('2028-06-15T13:00:00.000Z');
+
+    const facts = await salariedMonthFacts(
+      world.prisma,
+      may,
+      civil('2028-07-01'),
+      now,
+    );
+    const draft = () =>
+      draftEvaluationStatements(world.prisma, {
+        window: { from: may, until: civil('2028-07-01') },
+        nutritionists: facts.nutritionists.filter(
+          (row) => row.staffMemberId === gabrielaId,
+        ),
+        now,
+      });
+
+    await expect(Promise.all([draft(), draft()])).resolves.toHaveLength(2);
+
+    const mine = (await liveOf()).filter(
+      (row) => row.periodStart.getTime() === civil('2028-06-14').getTime(),
+    );
+    expect(mine).toHaveLength(1);
   });
 });
