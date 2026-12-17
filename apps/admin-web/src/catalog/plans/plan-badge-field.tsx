@@ -1,0 +1,82 @@
+import { useQuery } from "@tanstack/react-query";
+import { useFormContext, useWatch } from "react-hook-form";
+import {
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "../../components/form/form";
+import { Input } from "../../components/ui/input";
+import { StatusPill } from "../../components/ui/status-pill";
+import { durationName, planBadgeMaxLength } from "./plan-format";
+import { planListQueryOptions } from "./plan-queries";
+
+type BadgeValues = { badge: string; durationDays: string };
+
+// Every Plan at once (100 is the list's largest page; the catalogue is far
+// smaller), to find a tag already set in the same duration.
+const everyPlan = planListQueryOptions({
+  visibility: "all",
+  page: 1,
+  pageSize: 100,
+});
+
+// RW-ajustes-plan-editar-recomendacion and RW-ajustes-plan-etiqueta-repetida
+// (follow-up 333): an optional tag of up to 20 characters, shown as the app
+// will show it, with a soft hint when its duration already has one. The
+// hint never blocks the save.
+export function PlanBadgeField({ planId }: { planId: string | undefined }) {
+  const form = useFormContext<BadgeValues>();
+  const [badge, durationDays] = useWatch({
+    control: form.control,
+    name: ["badge", "durationDays"],
+  });
+  const plans = useQuery(everyPlan).data?.items ?? [];
+  const tag = badge.trim();
+  const other = plans.find(
+    (plan) =>
+      plan.id !== planId &&
+      plan.badge !== null &&
+      plan.durationDays === Number(durationDays),
+  );
+
+  return (
+    <FormField
+      control={form.control}
+      name="badge"
+      render={({ field }) => (
+        <FormItem>
+          <div className="flex items-baseline justify-between gap-2">
+            <FormLabel>Etiqueta (opcional)</FormLabel>
+            <span
+              aria-hidden="true"
+              className="tabular tipo-secundario text-texto"
+            >
+              {`${badge.length}/${planBadgeMaxLength}`}
+            </span>
+          </div>
+          <FormControl>
+            <Input maxLength={planBadgeMaxLength} {...field} />
+          </FormControl>
+          <FormDescription className="flex flex-wrap items-center gap-2">
+            Hasta 20 caracteres. En la app el plan se destaca con borde y esta
+            etiqueta:
+            {tag === "" ? null : (
+              <span data-testid="plan-badge-preview">
+                <StatusPill tone="neutral">{tag}</StatusPill>
+              </span>
+            )}
+          </FormDescription>
+          {tag === "" || other === undefined ? null : (
+            <p className="rounded-control border border-borde bg-superficie px-3 py-2 tipo-compacto text-texto">
+              {`«${other.name}» también tiene etiqueta en ${durationName(other.durationDays)}. Te recomendamos una sola etiqueta por duración para que destaque. Puedes guardar igual.`}
+            </p>
+          )}
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  );
+}

@@ -10,7 +10,7 @@ import type {
   PlanVisibility,
   SearchChange,
 } from "../catalog-search";
-import { allowanceLabel, durationLabel, weeklyCapLabel } from "./plan-format";
+import { allowanceLabel, durationLabel, recommendedLabel } from "./plan-format";
 import { PlanPanelForm } from "./plan-panel";
 import { planListQueryOptions } from "./plan-queries";
 
@@ -25,25 +25,27 @@ const columns = createColumnHelper<AdminPlanDto>();
 const planColumns = (open: (row: AdminPlanDto) => void) => [
   columns.accessor("name", {
     header: "Nombre",
+    // RW-ajustes-planes-recomendacion: the tag beside the name.
     cell: ({ row }) => (
-      <RowOpener label={row.original.name} onOpen={() => open(row.original)} />
+      <span className="flex flex-wrap items-center gap-2">
+        <RowOpener
+          label={row.original.name}
+          onOpen={() => open(row.original)}
+        />
+        {row.original.badge === null ? null : (
+          <StatusPill tone="neutral">{row.original.badge}</StatusPill>
+        )}
+      </span>
     ),
   }),
   columns.accessor("durationDays", {
     header: "Vigencia",
     cell: ({ getValue }) => durationLabel(getValue()),
   }),
-  columns.accessor("weeklyClassCap", {
-    header: "Tope semanal",
+  columns.accessor("recommendedWeeklyClasses", {
+    header: "Recomendado",
     meta: { card: "hidden" },
-    cell: ({ getValue }) => {
-      const cap = getValue();
-      return cap === null ? (
-        <span className="text-texto">{weeklyCapLabel(cap)}</span>
-      ) : (
-        weeklyCapLabel(cap)
-      );
-    },
+    cell: ({ getValue }) => recommendedLabel(getValue()),
   }),
   columns.accessor("classAllowance", {
     header: "Clases incluidas",

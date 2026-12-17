@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { AdminPlanDto, PlanInputDto } from "@pilates/api-contracts";
 import { useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { isApiError } from "../../api/problem";
 import {
@@ -29,7 +29,14 @@ import { ConfirmDialog } from "../../components/ui/confirm-dialog";
 import { InlineError } from "../../components/ui/inline-error";
 import { Input } from "../../components/ui/input";
 import { Select } from "../../components/ui/select";
-import { durationLabel, planDurations, weeklyClassCaps } from "./plan-format";
+import { PlanBadgeField } from "./plan-badge-field";
+import {
+  durationLabel,
+  planBadgeMaxLength,
+  planDurations,
+  recommendationOption,
+  weeklyRecommendations,
+} from "./plan-format";
 import { usePlanChange } from "./plan-queries";
 
 const priceMessage = "Escribe un monto como 1.050,00.";
@@ -39,11 +46,14 @@ const planSchema = z.object({
   durationDays: z
     .enum(["30", "60", "90"])
     .transform((days) => Number(days) as PlanInputDto["durationDays"]),
-  weeklyClassCap: z
-    .enum(["", "3", "4"])
-    .transform((cap) =>
-      cap === "" ? null : (Number(cap) as PlanInputDto["weeklyClassCap"]),
-    ),
+  badge: z
+    .string()
+    .trim()
+    .max(planBadgeMaxLength, "Hasta 20 caracteres.")
+    .transform((badge) => (badge === "" ? null : badge)),
+  recommendedWeeklyClasses: z
+    .enum(["", "1", "2", "3", "4", "5", "6", "7"])
+    .transform((classes) => (classes === "" ? null : Number(classes))),
   classAllowance: wholeNumberField(1, 1000, "Entre 1 y 1.000 clases."),
   priceCentavos: bolivianosField({
     invalid: priceMessage,
@@ -78,14 +88,14 @@ const textFields = [
 ] as const;
 
 const helpers: Partial<Record<keyof PlanInput, string>> = {
-  classAllowance:
-    "Cantidad fija para todo el periodo; ningún plan es ilimitado.",
+  classAllowance: "Cantidad fija para todo el periodo.",
   priceCentavos: "En bolivianos.",
   displayOrder: "Los planes se muestran a las clientas de menor a mayor.",
 };
 
-// AW05: name, a 30/60/90-day validity with an optional Weekly Cap on the
-// 60- and 90-day Plans (follow-up 175), a fixed class count, and the price.
+// AW05 with RW-ajustes-plan-editar-recomendacion (follow-up 333): name, an
+// optional tag, a 30/60/90-day validity, a fixed class count, an optional
+// recommendation of classes a week that never limits bookings, and the price.
 // Prices are audited and never touch Subscriptions or open purchases
 // (ADM-001 A3); hiding a Plan only removes it from the Client catalog.
 export function PlanPanelForm({
@@ -107,9 +117,10 @@ export function PlanPanelForm({
       durationDays: String(
         plan?.durationDays ?? 30,
       ) as PlanInput["durationDays"],
-      weeklyClassCap: String(
-        plan?.weeklyClassCap ?? "",
-      ) as PlanInput["weeklyClassCap"],
+      badge: plan?.badge ?? "",
+      recommendedWeeklyClasses: String(
+        plan?.recommendedWeeklyClasses ?? "",
+      ) as PlanInput["recommendedWeeklyClasses"],
       classAllowance: plan === undefined ? "" : String(plan.classAllowance),
       priceCentavos:
         plan === undefined ? "" : bolivianosText(plan.priceCentavos),
@@ -137,9 +148,7 @@ export function PlanPanelForm({
     ),
   );
 
-  const [nameField, ...numberFields] = textFields;
-  const shortPlan =
-    useWatch({ control: form.control, name: "durationDays" }) === "30";
+  const [nameField, allowanceField, ...moneyFields] = textFields;
   const renderText = ([
     name,
     label,
@@ -171,6 +180,7 @@ export function PlanPanelForm({
         <SidePanelBody>
           <FormErrorSummary />
           {renderText(nameField)}
+          <PlanBadgeField planId={plan?.id} />
           <FormField
             control={form.control}
             name="durationDays"
@@ -178,15 +188,7 @@ export function PlanPanelForm({
               <FormItem>
                 <FormLabel>Vigencia</FormLabel>
                 <FormControl>
-                  <Select
-                    {...field}
-                    onChange={(event) => {
-                      field.onChange(event);
-                      if (event.target.value === "30") {
-                        form.setValue("weeklyClassCap", "");
-                      }
-                    }}
-                  >
+                  <Select {...field}>
                     {planDurations.map((days) => (
                       <option key={days} value={String(days)}>
                         {durationLabel(days)}
@@ -198,30 +200,32 @@ export function PlanPanelForm({
               </FormItem>
             )}
           />
+          {renderText(allowanceField)}
           <FormField
             control={form.control}
-            name="weeklyClassCap"
+            name="recommendedWeeklyClasses"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Tope semanal</FormLabel>
+                <FormLabel>Clases recomendadas por semana (opcional)</FormLabel>
                 <FormControl>
-                  <Select {...field} disabled={shortPlan}>
-                    <option value="">Sin tope</option>
-                    {weeklyClassCaps.map((cap) => (
-                      <option key={cap} value={String(cap)}>
-                        {`${cap} clases por semana`}
+                  <Select {...field}>
+                    <option value="">Sin recomendación</option>
+                    {weeklyRecommendations.map((classes) => (
+                      <option key={classes} value={String(classes)}>
+                        {recommendationOption(classes)}
                       </option>
                     ))}
                   </Select>
                 </FormControl>
                 <FormDescription>
-                  Solo en planes de 60 y 90 días. Las clases extra no cuentan.
+                  Solo es una sugerencia para la clienta; no limita sus
+                  reservas.
                 </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
           />
-          {numberFields.map(renderText)}
+          {moneyFields.map(renderText)}
           {plan === undefined ? null : (
             <p className="rounded-control border border-borde bg-superficie px-3 py-2 tipo-compacto text-texto">
               Las suscripciones vigentes y las compras ya iniciadas conservan su
