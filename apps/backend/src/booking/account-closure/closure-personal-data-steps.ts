@@ -71,6 +71,12 @@ export const createPersonalDataSteps = (
         invoiceDataUpdatedAt: null,
       },
     });
+    // Follow-up 338b (owner, 2026-12-17): her «Avísame» request stays,
+    // removed, so the preventa push and Clientas leave her out.
+    await transaction.presaleInterest.updateMany({
+      where: { clientId: input.clientId, deletedAt: null },
+      data: { deletedAt: input.occurredAt },
+    });
     // PAY-007: her sales stay, without the NIT or CI and name she gave.
     await transaction.payment.updateMany({
       where: { clientId: input.clientId, invoiceTaxId: { not: null } },
