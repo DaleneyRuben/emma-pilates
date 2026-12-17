@@ -14906,7 +14906,9 @@ J. **Staff (follow-ups 337c, 337d, 337i).** Revisados' decision line wraps to tw
    Client whose QR payment went into review meanwhile: only the summary and «La
    clienta tiene un pago en revisión.». An Assistant's class detail for a Client
    with no classes left: «<Nombre> no tiene clases disponibles.» + outlined
-   «Registrar pago», and no «· 0 clases disponibles» in the header.
+   «Registrar pago», and no «· 0 clases disponibles» in the header. The
+   Assistant's class detail and «Cambiar de clase» actions sit 4 under the
+   content and 8 apart (E-R boards).
 K. **Admin web (follow-ups 337i, 337j).** Each blocked state is the white «aviso»
    with its glyph: Sueldos waiting to be approved («Su bono espera las
    renovaciones: se aprueba desde el …» or «El rango llega hasta el …: se aprueba
@@ -14914,5 +14916,5 @@ K. **Admin web (follow-ups 337i, 337j).** Each blocked state is the white «avis
    clase se llenó mientras elegías.» and the other refusals, with an outlined
    «Elegir otra clase» and no «Confirmar la reserva»; a failure stays red with
    «Confirmar la reserva»); Clientas › Cerrar cuenta with a QR payment in review
-   («No se puede cerrar todavía: tiene un pago por QR en revisión.», outlined «Ir a
-   Pagos», «Volver», no «Cerrar cuenta»). Check at 1440 px and at phone width.
+   («No se puede cerrar todavía: tiene un pago por QR en revisión.», then two
+   outlined buttons, «Ir a Pagos» first and «Volver», no «Cerrar cuenta»). Check at 1440 px and at phone width.
