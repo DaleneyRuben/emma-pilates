@@ -1,5 +1,5 @@
 import { StatusBar } from "expo-status-bar";
-import type { ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import { Modal, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
@@ -51,6 +51,14 @@ export function viewerColumnWidth(input: {
   return Math.round(Math.min(tabletColumn, phone, pagesHeight * a4));
 }
 
+/**
+ * Final round 2, finding 1: the pages area spans the whole safe width, so a
+ * zoomed page is never cut at the column; the pages pad themselves back in
+ * by this much to sit in the column at 1×.
+ */
+const ViewerGutter = createContext<number>(spacing.lg);
+export const useViewerGutter = () => useContext(ViewerGutter);
+
 /** The full-screen frame: the X, the title, the pages and the app's footer. */
 export function ViewerFrame({
   children,
@@ -75,6 +83,7 @@ export function ViewerFrame({
     insets,
     footer: footer !== undefined,
   });
+  const gutter = (width - insets.left - insets.right - column) / 2;
   return (
     <Modal
       animationType="fade"
@@ -117,9 +126,12 @@ export function ViewerFrame({
                 </Text>
                 <View style={styles.close} />
               </View>
-              {/* The pages reach 16 pt past the column, so a zoomed page and
-                its shadow are not cut at its edge (E-D29's -16 margin). */}
-              <View style={styles.pagesArea}>{children}</View>
+              <View
+                style={[styles.pagesArea, { marginHorizontal: -gutter }]}
+                testID="pdf-invoice-pages-area"
+              >
+                <ViewerGutter.Provider value={gutter}>{children}</ViewerGutter.Provider>
+              </View>
               {footer}
             </View>
           </SafeAreaView>
@@ -132,8 +144,7 @@ export function ViewerFrame({
 const styles = StyleSheet.create({
   close: { alignItems: "center", height: 44, justifyContent: "center", width: 44 },
   column: { alignSelf: "center", flex: 1, gap: viewerGap },
-  // The pages reach 16 pt past the column, so a zoomed page is not cut at its edge.
-  pagesArea: { flex: 1, marginHorizontal: -spacing.lg },
+  pagesArea: { flex: 1 },
   root: { flex: 1 },
   title: { flex: 1, textAlign: "center" },
   topRow: {

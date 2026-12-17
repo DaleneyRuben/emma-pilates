@@ -6,7 +6,7 @@ import { Glyph } from "../ui/glyph";
 import { Text } from "../ui/text";
 import { colors, radii, shadows, spacing } from "../ui/tokens";
 import { loadPdfPage, type PdfPage } from "./load-pdf-page";
-import { ViewerFrame, viewerGap } from "./viewer-frame";
+import { useViewerGutter, ViewerFrame, viewerGap } from "./viewer-frame";
 import { ZoomablePages } from "./zoomable-pages";
 import type { PagesView } from "./zoom-math";
 
@@ -174,7 +174,7 @@ function PdfInvoiceViewer({
 }) {
   const count = first.pageCount;
   const [current, setCurrent] = useState(1);
-  const [offsets, setOffsets] = useState<number[]>([]);
+  const [frames, setFrames] = useState<{ y: number; height: number }[]>([]);
   const rest = useQueries({
     queries: Array.from({ length: count - 1 }, (_, index) => ({
       queryKey: [...cacheKey, "pdf-page", index + 2],
@@ -185,11 +185,10 @@ function PdfInvoiceViewer({
   });
   const pages: (PdfPage | undefined)[] = [first, ...rest.map((query) => query.data)];
 
-  // The page a third of the way down what is in view, at any zoom.
-  const onView = ({ top, height }: PagesView) => {
-    const line = top + height / 3;
-    const reached = offsets.filter((offset) => offset <= line).length;
-    setCurrent(Math.min(count, Math.max(1, reached)));
+  // The page that fills most of what is in view, at any zoom (final round 2,
+  // finding 5: a third of the way down kept «1 de 2» over a mostly page 2).
+  const onView = (view: PagesView) => {
+    setCurrent(Math.min(count, mostInView(view, frames)));
   };
 
   return (
@@ -199,15 +198,15 @@ function PdfInvoiceViewer({
       title={`${title} · ${current} de ${count}`}
       visible={visible}
     >
-      <ZoomablePages contentContainerStyle={styles.pages} onView={onView}>
+      <Pages onView={onView}>
         {pages.map((page, index) => (
           <View
             key={index}
             onLayout={(event) => {
-              const y = event.nativeEvent.layout.y;
-              setOffsets((known) => {
+              const { height, y } = event.nativeEvent.layout;
+              setFrames((known) => {
                 const next = [...known];
-                next[index] = y;
+                next[index] = { height, y };
                 return next;
               });
             }}
@@ -228,8 +227,40 @@ function PdfInvoiceViewer({
             )}
           </View>
         ))}
-      </ZoomablePages>
+      </Pages>
     </ViewerFrame>
+  );
+}
+
+/** The 1-based page with the most points in `view`; the first when none. */
+export function mostInView(
+  view: PagesView,
+  frames: readonly ({ y: number; height: number } | undefined)[],
+): number {
+  let best = 1;
+  let shown = 0;
+  frames.forEach((frame, index) => {
+    if (frame === undefined) return;
+    const overlap =
+      Math.min(view.top + view.height, frame.y + frame.height) - Math.max(view.top, frame.y);
+    if (overlap > shown) {
+      shown = overlap;
+      best = index + 1;
+    }
+  });
+  return best;
+}
+
+/** The zoomable pages, padded into the frame's column (final round 2, finding 1). */
+function Pages({ children, onView }: { children: ReactNode; onView: (view: PagesView) => void }) {
+  const gutter = useViewerGutter();
+  return (
+    <ZoomablePages
+      contentContainerStyle={[styles.pages, { paddingHorizontal: gutter }]}
+      onView={onView}
+    >
+      {children}
+    </ZoomablePages>
   );
 }
 
@@ -248,7 +279,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     width: "100%",
   },
-  pages: { gap: viewerGap, paddingBottom: spacing.md, paddingHorizontal: spacing.lg },
+  pages: { gap: viewerGap, paddingBottom: spacing.md },
   pendingPage: {
     alignItems: "center",
     aspectRatio: 210 / 297,
