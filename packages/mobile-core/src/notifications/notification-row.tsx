@@ -67,7 +67,9 @@ function NotificationRow({
     <View style={styles.row}>
       <Pressable
         {...removeAction}
-        accessibilityLabel={`${notification.title}. ${message}`}
+        accessibilityLabel={
+          message === "" ? notification.title : `${notification.title}. ${message}`
+        }
         accessibilityRole="button"
         onPress={onPress}
         style={styles.main}
@@ -97,7 +99,8 @@ function NotificationRow({
               {unread ? <View style={styles.dot} testID="notification-new-dot" /> : null}
             </View>
           </View>
-          <Text variant="secundario">{message}</Text>
+          {/* 339b: a notice may be its title alone. */}
+          {message === "" ? null : <Text variant="secundario">{message}</Text>}
         </View>
       </Pressable>
       {action === null ? null : <ActionLink action={action} />}
