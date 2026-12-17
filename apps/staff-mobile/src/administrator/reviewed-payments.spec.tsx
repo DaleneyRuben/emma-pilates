@@ -30,6 +30,7 @@ type Decided = {
   observedAt?: string;
   observedByName?: string;
   paused?: boolean;
+  regularizationPending?: boolean;
 };
 const decided = (input: Decided) => ({
   amountDueCentavos: input.outcome === "rejected" ? 47_600 : 69_700,
@@ -223,6 +224,35 @@ describe("Pagos · Revisados (follow-up 329)", () => {
     expect(screen.getByTestId("reviewed-payment-amount-payment-sofia")).toHaveStyle({
       textDecorationLine: "line-through",
     });
+  });
+
+  // AFT-042: one state per payment. Once her new receipt arrived, Revisados
+  // stops saying it waits and reads «Nuevo comprobante», as Por confirmar does.
+  it("tags an observed sale whose new receipt arrived «Nuevo comprobante»", async () => {
+    const screen = await openReviewed({
+      "/api/v1/administrator/payments/decided": {
+        items: [
+          {
+            ...valeria,
+            decidedAt: justNow,
+            observedAt: justNow,
+            observedByName: "Andrea Vaca Díez",
+            paused: true,
+            regularizationPending: true,
+          },
+        ],
+        nextCursor: null,
+      },
+    });
+
+    const observed = await screen.findByTestId("reviewed-payment-payment-valeria");
+    expect(screen.getByTestId("reviewed-payment-tag-payment-valeria")).toHaveTextContent(
+      "Nuevo comprobante",
+    );
+    expect(within(observed).queryByText("Esperando nuevo comprobante")).toBeNull();
+    expect(
+      within(observed).getByText(/^El dinero no llegó · Andrea · \d\d:\d\d$/),
+    ).toBeOnTheScreen();
   });
 
   it("says so when nothing has been reviewed yet", async () => {
