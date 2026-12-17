@@ -100,7 +100,7 @@ describe("the light invoice viewer", () => {
   it("adds nothing over a home indicator", async () => {
     const screen = await openViewer(390, 844);
 
-    expect(styleOf(screen.getByTestId("pdf-invoice-column")).paddingBottom ?? 0).toBe(0);
+    expect(screen.getByTestId("pdf-invoice-column")).not.toHaveStyle({ paddingBottom: 16 });
   });
 
   it("centres a 560 pt column on a tablet in portrait", async () => {

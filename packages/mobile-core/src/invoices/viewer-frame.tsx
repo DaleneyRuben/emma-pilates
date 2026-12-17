@@ -19,6 +19,13 @@ const buttonHeight = 52;
 export const viewerGap = spacing.md;
 
 /**
+ * The button stands 16 pt off the bottom edge; a home indicator's inset
+ * already does that (the boards' 34 pt), so only the shortfall is added
+ * (independent review).
+ */
+const bottomMargin = (insetBottom: number) => Math.max(0, spacing.lg - insetBottom);
+
+/**
  * Follow-up 341 (C17v, E-D29, E-D29T, E-D29TH, 17Tv): the width the header,
  * the pages and the button share. A phone keeps 16 pt from each edge; a
  * tablet centres 560 pt, narrowed in landscape to an A4 page that fits the
@@ -37,6 +44,7 @@ export function viewerColumnWidth(input: {
     input.height -
     input.insets.top -
     input.insets.bottom -
+    bottomMargin(input.insets.bottom) -
     headerHeight -
     viewerGap -
     (input.footer ? buttonHeight + viewerGap : 0);
@@ -79,7 +87,13 @@ export function ViewerFrame({
           {/* The light ground takes the dark status bar (follow-up 341a). */}
           {visible ? <StatusBar style="dark" /> : null}
           <SafeAreaView style={styles.viewer} testID="pdf-invoice-ground">
-            <View style={[styles.column, { width: column }]} testID="pdf-invoice-column">
+            <View
+              style={[
+                styles.column,
+                { paddingBottom: bottomMargin(insets.bottom) || undefined, width: column },
+              ]}
+              testID="pdf-invoice-column"
+            >
               <View style={styles.topRow}>
                 <Pressable
                   accessibilityLabel="Cerrar"
