@@ -5,6 +5,10 @@ import { createSalaryReminders } from '../../src/back-office/payroll/salary-remi
 import { deterministicId } from '../../src/development-fixtures/deterministic-id';
 import { recordNotification } from '../../src/notifications/prisma-notification-store';
 import {
+  evaluationWithGabriela,
+  gabrielaId,
+} from './nutritionist-evaluation-support';
+import {
   startEvaluationTestWorld,
   type EvaluationTestWorld,
 } from './evaluation-test-support';
@@ -247,6 +251,154 @@ describe('salary reminders (PostgreSQL)', () => {
         message: 'Guárdala para revisar tu quincena.',
         destinationType: 'own_pay',
         createdAt: laPaz('2027-01-16', 9),
+      },
+    ]);
+  });
+
+  // Independent review (AFT-027): an Evaluation held after 09:00 is named
+  // the next morning; a day the worker missed is told the next one; a class
+  // in review holds a statement as a missing Attendance does.
+  it('names what became payable since the last notice, and holds a class in review', async () => {
+    const prisma = world.prisma;
+    const statement = async (input: {
+      staffMemberId: string;
+      from: string;
+      until: string;
+      evaluationId?: string;
+      lines: {
+        kind: 'CLASS' | 'ATTENDANCE_IN_REVIEW' | 'EVALUATION';
+        detail: string;
+        amountCentavos: number;
+      }[];
+    }) =>
+      prisma.payStatement.create({
+        data: {
+          staffMemberId: input.staffMemberId,
+          evaluationId: input.evaluationId ?? null,
+          month: new Date(`${input.from.slice(0, 7)}-01T00:00:00.000Z`),
+          periodStart: new Date(`${input.from}T00:00:00.000Z`),
+          periodEnd: new Date(`${input.until}T00:00:00.000Z`),
+          totalCentavos: input.lines.reduce(
+            (sum, line) => sum + line.amountCentavos,
+            0,
+          ),
+          lines: {
+            create: input.lines.map((line, position) => ({
+              ...line,
+              position,
+            })),
+          },
+        },
+      });
+    const reminders = (at: Date) =>
+      createSalaryReminders(prisma, {
+        now: () => at,
+        record: recordNotification,
+      });
+
+    // Mon 1 Mar 2027: Emma's day of Sun 28 Feb opens.
+    await statement({
+      staffMemberId: deterministicId('staff-member:emma'),
+      from: '2027-02-28',
+      until: '2027-03-01',
+      lines: [
+        {
+          kind: 'CLASS',
+          detail: 'dom 28 feb · 10:00 · Centro · Reformer · 3 alumnas',
+          amountCentavos: 6_500,
+        },
+      ],
+    });
+    await reminders(laPaz('2027-03-01', 9)).execute();
+    // Gabriela holds an Evaluation at 11:00 that day; it is drafted at once.
+    const evaluation = await evaluationWithGabriela(
+      world,
+      laPaz('2027-03-01', 11),
+      'Mariana Peña',
+    );
+    await statement({
+      staffMemberId: gabrielaId,
+      evaluationId: evaluation.id,
+      from: '2027-03-01',
+      until: '2027-03-02',
+      lines: [
+        {
+          kind: 'EVALUATION',
+          detail: 'lun 1 mar · Mariana Peña · sin marcar',
+          amountCentavos: 5_000,
+        },
+      ],
+    });
+    // Daniela's week 22–28 Feb has a class in review.
+    await statement({
+      staffMemberId: deterministicId('staff-member:daniela'),
+      from: '2027-02-22',
+      until: '2027-03-01',
+      lines: [
+        {
+          kind: 'CLASS',
+          detail: 'mar 23 feb · 10:00 · Centro · Reformer · 3 alumnas',
+          amountCentavos: 6_500,
+        },
+        {
+          kind: 'ATTENDANCE_IN_REVIEW',
+          detail: 'jue 25 feb · 10:00 · Centro · Reformer · En revisión',
+          amountCentavos: 0,
+        },
+      ],
+    });
+    // Andrea's day of Tue 2 Mar opens on the 3rd, when the worker is down.
+    await statement({
+      staffMemberId: deterministicId('staff-member:andrea'),
+      from: '2027-03-02',
+      until: '2027-03-03',
+      lines: [
+        {
+          kind: 'CLASS',
+          detail: 'mar 2 mar · 10:00 · Centro · Reformer · 3 alumnas',
+          amountCentavos: 6_500,
+        },
+      ],
+    });
+    await reminders(laPaz('2027-03-02', 9)).execute();
+    await reminders(laPaz('2027-03-04', 9)).execute();
+
+    const paola = await prisma.account.findFirstOrThrow({
+      where: { email: 'paola.mendoza@example.com' },
+    });
+    const due = await prisma.notification.findMany({
+      where: {
+        accountId: paola.id,
+        type: 'salaries_due',
+        createdAt: { gte: laPaz('2027-03-01', 0) },
+      },
+      orderBy: { createdAt: 'asc' },
+      select: { title: true, message: true },
+    });
+    expect(due).toEqual([
+      { title: 'Sueldos por pagar · Bs 65', message: 'Emma ya se puede pagar' },
+      {
+        title: 'Sueldos por pagar · Bs 50',
+        message: 'Gabriela ya se puede pagar',
+      },
+      {
+        title: 'Sueldos por pagar · Bs 65',
+        message: 'Andrea ya se puede pagar',
+      },
+    ]);
+    await expect(
+      prisma.notification.findMany({
+        where: {
+          accountId: paola.id,
+          type: 'salary_held',
+          createdAt: { gte: laPaz('2027-03-01', 0) },
+        },
+        select: { title: true, message: true },
+      }),
+    ).resolves.toEqual([
+      {
+        title: 'Daniela Ortiz · Semana 22–28 feb',
+        message: 'Sueldo sin revisar · 1 clase en revisión',
       },
     ]);
   });
