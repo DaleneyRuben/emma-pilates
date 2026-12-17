@@ -24,9 +24,10 @@ import { classDayWord } from "./next-class-hero";
  * coming, and its action as a white underlined link at the hero's foot.
  */
 export function NextBookingHero({
+  paidPlan,
   today,
   ...props
-}: Parameters<typeof useBookingAction>[0] & { today: string }) {
+}: Parameters<typeof useBookingAction>[0] & { paidPlan: boolean; today: string }) {
   const { action, insideWindow, lateCancel } = useBookingAction(props);
   // M13: inside the window Reprogramar and a late Cancelar stand side by side.
   const links = [action, lateCancel].filter((link) => link !== null);
@@ -40,7 +41,7 @@ export function NextBookingHero({
   // E23 (owner decision 6, C05; M12): outside the window the card says until
   // when a cancellation returns the class; inside it the detail line says the time left.
   const freeUntil =
-    insideWindow || window === undefined ? undefined : planReturnLine(item.startsAt, window, today);
+    insideWindow || window === undefined ? undefined : planReturnLine(item.startsAt, window, today, paidPlan);
   // A server older than the attendee read leaves the places out.
   const places =
     item.capacity === undefined || item.bookedCount === undefined

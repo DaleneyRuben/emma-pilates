@@ -28,6 +28,7 @@ import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { usePaymentStanding } from "../payments/payment-standing";
 import { useResendReceipt } from "../payments/use-resend-receipt";
+import { holdsPaidPlan } from "./booked-subscription";
 import { SessionDetailLoading } from "./booking-loading";
 import { BookingOffFooter, bookingOffReason } from "./booking-off-footer";
 import { FirstClassCard, useIsFirstBooking } from "./first-class-card";
@@ -189,6 +190,8 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
           detail={detail}
           full={full}
           hideBranch={inPanel}
+          // AFT-016: the class returns to a paid Plan, the one in force or the next one.
+          paidPlan={holdsPaidPlan(view) || nextCovers}
         />
         {pause === undefined ? null : (
           // C6: the aviso strip with the calendar, in bold.

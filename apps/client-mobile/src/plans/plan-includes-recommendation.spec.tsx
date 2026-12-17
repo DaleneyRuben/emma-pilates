@@ -19,6 +19,7 @@ describe("Plan detail recommendation", () => {
   it("ends «Qué incluye» with the recommended weekly classes", async () => {
     const screen = await render(
       <PlanIncludes
+        paidPlan
         activeBranchCount={2}
         cancellationWindowMinutes={150}
         plan={{ ...plan, recommendedWeeklyClasses: 4 }}
@@ -31,6 +32,7 @@ describe("Plan detail recommendation", () => {
   it("says one class in the singular", async () => {
     const screen = await render(
       <PlanIncludes
+        paidPlan
         activeBranchCount={1}
         cancellationWindowMinutes={150}
         plan={{ ...plan, recommendedWeeklyClasses: 1 }}
@@ -42,7 +44,7 @@ describe("Plan detail recommendation", () => {
 
   it("leaves the row out when the Plan has no recommendation", async () => {
     const screen = await render(
-      <PlanIncludes activeBranchCount={2} cancellationWindowMinutes={150} plan={plan} />,
+      <PlanIncludes paidPlan activeBranchCount={2} cancellationWindowMinutes={150} plan={plan} />,
     );
 
     expect(screen.queryByText(/^Recomendado/)).toBeNull();

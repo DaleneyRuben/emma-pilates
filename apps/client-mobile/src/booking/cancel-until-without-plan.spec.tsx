@@ -58,8 +58,7 @@ describe("Until when she may cancel, without a paid Plan", () => {
     const startsAt = new Date(Date.now() + 30 * hour);
     const fetcher = routeFetcher({
       "/api/v1/clients/current": () => jsonResponse(profile),
-      "/api/v1/clients/current/subscription": () =>
-        jsonResponse(guestPass(startsAt.toISOString())),
+      "/api/v1/clients/current/subscription": () => jsonResponse(guestPass(startsAt.toISOString())),
       "/api/v1/bookings": () =>
         jsonResponse([
           {

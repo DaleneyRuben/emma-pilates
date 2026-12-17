@@ -3,6 +3,7 @@ import { formatDateTime, staffRoleLabel, type StaffGenderCode } from "@pilates/a
 import { Fragment, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
+import { cancelUntilLead } from "./cancellation-deadline";
 import { placesWords } from "./session-row";
 
 type Detail = {
@@ -69,12 +70,15 @@ export function SessionFacts({
   detail,
   full,
   hideBranch = false,
+  paidPlan,
 }: {
   cancellationWindowMinutes: number | undefined;
   detail: Detail;
   full: boolean;
   /** 03Tr/04Tz: beside Reservar's list the band's pill already names the Branch. */
   hideBranch?: boolean;
+  /** AFT-016: a guest or a client without a Plan has no plan to return a class to. */
+  paidPlan: boolean;
 }) {
   const mountedAt = useMountedAt();
   const deadline =
@@ -88,7 +92,7 @@ export function SessionFacts({
       ? null
       : {
           key: "cancel",
-          label: "Cancela y vuelve a tu plan hasta",
+          label: cancelUntilLead(paidPlan),
           oneLine: true,
           value: formatDateTime(deadline),
         };

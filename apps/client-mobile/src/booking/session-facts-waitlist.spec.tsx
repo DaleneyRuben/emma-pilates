@@ -21,7 +21,7 @@ const detail = {
 describe("SessionFacts on a full class", () => {
   it("promises no notice", async () => {
     const screen = await render(
-      <SessionFacts cancellationWindowMinutes={150} detail={detail} full />,
+      <SessionFacts paidPlan cancellationWindowMinutes={150} detail={detail} full />,
     );
 
     expect(screen.queryByText("Te avisamos si se libera un lugar")).toBeNull();
@@ -34,7 +34,7 @@ describe("SessionFacts on a full class", () => {
 describe("SessionFacts beside the list", () => {
   it("leaves the Branch out when the list already names it", async () => {
     const screen = await render(
-      <SessionFacts cancellationWindowMinutes={150} detail={detail} full hideBranch />,
+      <SessionFacts paidPlan cancellationWindowMinutes={150} detail={detail} full hideBranch />,
     );
 
     expect(screen.queryByText("Sucursal")).toBeNull();
@@ -48,7 +48,7 @@ describe("SessionFacts beside the list", () => {
 describe("SessionFacts rows", () => {
   it("draws compact rows with inset hairlines", async () => {
     const screen = await render(
-      <SessionFacts cancellationWindowMinutes={150} detail={detail} full />,
+      <SessionFacts paidPlan cancellationWindowMinutes={150} detail={detail} full />,
     );
 
     const branch = screen.getByTestId("session-fact-branch");

@@ -49,7 +49,7 @@ import { NextBookingHero } from "./next-booking-hero";
 import { nextBookedClass } from "./next-class-hero";
 import type { ConfirmedBooking } from "./session-detail-screen";
 import { formatTimeRange } from "@pilates/mobile-core";
-import { bookedSubscription, isGuestPass } from "./booked-subscription";
+import { bookedSubscription, holdsPaidPlan, isGuestPass } from "./booked-subscription";
 import { bookingList, type BookingListParams } from "./booking-list";
 import { classesLeftNote, usedFreeClass } from "./free-class-notice";
 
@@ -196,6 +196,12 @@ export function BookingsScreen({
   // ClaseE (FIX-089): the first booked class tops the list as the hero.
   const next = nextBookedClass(items);
   const today = boliviaCivilDate(new Date(useMountedAt()));
+  // AFT-016: a guest class returns to no plan; until her plan loads, say the usual.
+  const paidPlanFor = (item: UpcomingBookingDto) => {
+    if (view === null) return true;
+    const consumed = bookedSubscription(view, item.subscriptionId);
+    return consumed === null ? holdsPaidPlan(view) : !isGuestPass(consumed);
+  };
   const cardProps = (item: UpcomingBookingDto) => ({
     cancellationWindowMinutes: studioRules?.cancellationWindowMinutes,
     item,
@@ -244,7 +250,9 @@ export function BookingsScreen({
       refreshControl={refreshControl}
       testID="bookings-scroll"
     >
-      {next === undefined ? null : <NextBookingHero {...cardProps(next)} today={today} />}
+      {next === undefined ? null : (
+        <NextBookingHero {...cardProps(next)} paidPlan={paidPlanFor(next)} today={today} />
+      )}
       {/* Redesign C05 (decision 6, C05l2): «Después» over the following
           bookings and waitlist places, one list in date order. */}
       {/* C05l: with only waitlist places there is no next booking, and the
