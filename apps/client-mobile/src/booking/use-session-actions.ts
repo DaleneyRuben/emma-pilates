@@ -12,7 +12,8 @@ import {
 import { usePushNotifications } from "@pilates/mobile-core";
 import { useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
-import { useState } from "react";
+import { useFocusEffect } from "@react-navigation/native";
+import { useCallback, useState } from "react";
 
 import { useClientFetcher } from "../client-fetcher";
 import { blocksBooking } from "./blocked-footer";
@@ -58,6 +59,9 @@ export function useSessionActions(
   const [message, setMessage] = useState<string | null>(null);
   // Follow-up 337h (C04k2–C04k8): a refusal a retry cannot fix blocks the class.
   const [refusal, setRefusal] = useState<{ code: string; reason: string } | null>(null);
+  // Review of PR 455: back from where its button led (a plan bought, another
+  // day chosen), the class is read afresh instead of keeping the refusal.
+  useFocusEffect(useCallback(() => setRefusal(null), []));
   const [forcedFull, setForcedFull] = useState(false);
   const [local, setLocal] = useState<LocalEntry>(null);
   const upcoming = useListUpcomingBookings({ fetcher, query: { refetchOnMount: "always" } });

@@ -29,6 +29,7 @@ import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { usePaymentStanding } from "../payments/payment-standing";
 import { useResendReceipt } from "../payments/use-resend-receipt";
+import { awaitsReceipt } from "../subscription/pause-copy";
 import { holdsPaidPlan, isGuestPass } from "./booked-subscription";
 import { SessionDetailLoading } from "./booking-loading";
 import { BlockedFooter, refusalAction } from "./blocked-footer";
@@ -171,18 +172,25 @@ export function SessionDetailScreen({
   // while an observed payment holds the Plan.
   const pause = hasPlan ? view.pause : undefined;
   const paidPlan = view === null ? undefined : holdsPaidPlan(view) || nextCovers;
+  // C04z4, C04k6: the class falls on her Guest Pass, before any Plan bought over it.
+  const guestClass =
+    view !== null &&
+    !holdsPaidPlan(view) &&
+    isGuestPass(view.subscription ?? null) &&
+    (next == null || classDay < next.startsOn);
   // Follow-up 337h (owner): a class she cannot book drops the cancel row.
   const ownBooking = detail.yourBooking ?? null;
   const blocked =
     ownBooking === null
       ? refusal !== null ||
-        (pause === undefined &&
-          (frozenOnClassDay ||
+        (pause !== undefined
+          ? !awaitsReceipt(pause)
+          : frozenOnClassDay ||
             (full
               ? !waitlisted && !waitlistOpen
               : !hasAllowance &&
                 !paymentPending &&
-                bookingOffReason(standing, hasPlan) !== "no_plan")))
+                bookingOffReason(standing, hasPlan) !== "no_plan"))
       : ownBooking.relation === "overlapping";
   // A paid Plan covering the day books first (owner, 2026-11-28). C04u keeps
   // the guest line; C04t (OQ-5) only the last class; C04 nothing else.
@@ -241,7 +249,7 @@ export function SessionDetailScreen({
               booking={detail.yourBooking}
               cancellationWindowMinutes={studioRules?.cancellationWindowMinutes}
               // C04z4: a class her Guest Pass holds, with no paid Plan behind it.
-              guest={paidPlan === false && isGuestPass(view?.subscription ?? null)}
+              guest={guestClass}
               onLateHandled={() => setLateAsked(false)}
               openLateCancel={lateAsked}
               onCancelled={() =>
@@ -310,6 +318,7 @@ export function SessionDetailScreen({
                 else if (standing.kind === "rejected") void resendReceipt.resend(standing.payment);
                 else navigation.navigate("Plans");
               }}
+              guestPassUsed={guestClass}
               reason={bookingOffReason(standing, hasPlan)}
             />
           )}

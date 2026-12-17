@@ -44,7 +44,13 @@ export function useCancellationWindow(fetcher: typeof globalThis.fetch): string 
 export function useIsGuest(fetcher: typeof globalThis.fetch): boolean {
   const subscription = useGetCurrentClientSubscription({ fetcher });
   const view = subscription.data?.status === 200 ? subscription.data.data : null;
-  return view !== null && !holdsPaidPlan(view) && isGuestPass(view.subscription ?? null);
+  // A Plan bought over her pass waits as the next one (FIX-019): she has a plan.
+  return (
+    view !== null &&
+    !holdsPaidPlan(view) &&
+    isGuestPass(view.subscription ?? null) &&
+    (view.nextSubscription == null || isGuestPass(view.nextSubscription))
+  );
 }
 
 /** What an on-time cancel keeps: the class for a plan, another class for a pass. */

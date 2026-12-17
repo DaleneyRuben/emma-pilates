@@ -27,11 +27,14 @@ const copy: Record<Exclude<BookingOffReason, "no_plan">, { reason: string; actio
 export function BookingOffFooter({
   busy,
   error,
+  guestPassUsed = false,
   onAction,
   reason,
 }: {
   busy: boolean;
   error: string | null;
+  /** C04k6: her only «plan» is a Guest Pass she already used. */
+  guestPassUsed?: boolean;
   onAction: () => void;
   reason: BookingOffReason;
 }) {
@@ -42,7 +45,11 @@ export function BookingOffFooter({
       <BlockedFooter
         // C04f2: the label stays while the new payment is prepared, with the spinner.
         action={{ busy, label: copy[reason].action, onPress: onAction }}
-        reason={copy[reason].reason}
+        reason={
+          reason === "no_classes" && guestPassUsed
+            ? "Ya usaste tu pase de invitada."
+            : copy[reason].reason
+        }
       />
       {/* C04f3: a centred group, a 16 pt alert and a 13 pt sentence. */}
       {error === null ? null : (
