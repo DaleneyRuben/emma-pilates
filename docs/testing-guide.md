@@ -14936,8 +14936,8 @@ apex on every merge to `main` that touches the folder.
 
 1. `python3 -m http.server 4391 --bind 127.0.0.1 --directory apps/studio-website`,
    then open `http://localhost:4391/`.
-2. At 1440 px: the line «EMMA PILATES STUDIO · MUY PRONTO · LA PAZ, BOLIVIA»
-   over a thin Plomo rule, the logo, «MUY PRONTO» in rosa, «La calma de
+2. At 1440 px: three items spread across the top, «EMMA PILATES STUDIO»,
+   «MUY PRONTO», and «LA PAZ, BOLIVIA», over a thin Plomo rule, the logo, «MUY PRONTO» in rosa, «La calma de
    moverte con intención.» in Alex Brush, the paragraph, «DESCARGA LA APP»
    with the two dark buttons, «SÍGUENOS» with the two outlined Instagram and
    Facebook buttons, and the footer «© 2026 Emma Pilates Studio» on the left
@@ -14974,7 +14974,6 @@ Once AFT-045 has created the project and domains:
 3. Open the page in a browser. Expected: no console errors, and the network
    panel shows requests to `emmapilatesstudio.com` only (no Google Fonts).
 4. Paste `https://emmapilatesstudio.com/` into WhatsApp: the preview shows
-   the logo on Marfil with the title «Emma Pilates Studio · Muy pronto en La
-   Paz».
+   the logo on Marfil with the title «Emma Pilates Studio · Muy pronto».
 5. `https://app.emmapilatesstudio.com/privacidad/` still answers `200`, and
    an email to `soporte@emmapilatesstudio.com` still arrives.

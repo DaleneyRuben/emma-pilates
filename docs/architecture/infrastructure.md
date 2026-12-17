@@ -278,8 +278,8 @@ so the store-required pages never move. Set it up once in the dashboard:
 1. Workers & Pages → Create → Pages → Connect to Git → the `emma-pilates`
    repository (the «Cloudflare Workers and Pages» app already has access).
    Project name `emma-pilates-website`, production branch `main`, framework
-   preset None, no build command, build output directory
-   `apps/studio-website`, no environment variables.
+   preset None, no build command, root directory `apps/studio-website`,
+   build output directory empty, no environment variables.
 2. Settings → Builds: build watch paths include `apps/studio-website/*` and
    exclude nothing; Branch control: preview deployments off.
 3. Custom domains → add `emmapilatesstudio.com`, then
@@ -289,7 +289,7 @@ so the store-required pages never move. Set it up once in the dashboard:
    Resend's `send`, `rsend`, `resend._domainkey`, and `_dmarc`, the proxied
    `app` CNAME, and the DNS-only `links` and `links-staging` CNAMEs with their
    `verify-…` TXT records must all still be there afterwards.
-4. Rules → Redirect Rules → Create from template «Redirect from WWW to root»:
+4. Rules → Redirect Rules → Create rule (custom), named «www a la raíz»:
    when the hostname equals `www.emmapilatesstudio.com`, redirect dynamically
    to `concat("https://emmapilatesstudio.com", http.request.uri.path)` with
    status `301` and the query string kept.
