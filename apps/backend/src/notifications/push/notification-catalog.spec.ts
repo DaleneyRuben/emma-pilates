@@ -32,6 +32,7 @@ const silent = [
   'salary_ready',
   'salary_paid',
   'salary_attendance_missing',
+  'salary_held',
 ];
 // Their inbox text names an Evaluation, a Client, a rejection reason, or an
 // amount, so the lock screen shows generic copy instead (ADR-0025).
@@ -45,8 +46,9 @@ const privateTypes = [
   'evaluation_cancelled',
   'payment_rejected',
   'freeze_refused',
-  // A salary's amount stays off the lock screen.
+  // A salary's amount stays off the lock screen, and a held one's name.
   'salaries_due',
+  'salary_held',
   'salary_ready',
   'salary_paid',
 ];

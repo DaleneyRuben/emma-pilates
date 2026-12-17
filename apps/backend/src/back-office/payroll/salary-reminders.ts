@@ -4,7 +4,7 @@ import type { NotificationRecorder } from '../../notifications/prisma-notificati
 import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
 import { bolivianosText } from './pay-line-detail';
 import { civilText, isWholeMonth } from './pay-period';
-import { monthName } from './pay-period-label';
+import { monthName, payPeriodLabel } from './pay-period-label';
 import { approvableOn, lineKinds } from './pay-statement-rows';
 
 // A worker that was down for a few days still says a waiting statement
@@ -23,14 +23,14 @@ const administratorAccounts = (prisma: PrismaClient) =>
 
 const firstName = (name: string) => name.split(' ')[0];
 
-// «Mónica, Daniela y Gabriela ya se pueden pagar.», at most three names.
+// «Mónica, Daniela y Gabriela ya se pueden pagar», at most three names.
 const payableText = (names: string[]): string => {
-  if (names.length === 1) return `${names[0]} ya se puede pagar.`;
+  if (names.length === 1) return `${names[0]} ya se puede pagar`;
   const shown =
     names.length > 3
       ? [...names.slice(0, 2), `${names.length - 2} más`]
       : names;
-  return `${shown.slice(0, -1).join(', ')} y ${shown.at(-1)} ya se pueden pagar.`;
+  return `${shown.slice(0, -1).join(', ')} y ${shown.at(-1)} ya se pueden pagar`;
 };
 
 // «quincena», «semana», «mes» or «día»: what her held period is.
@@ -129,6 +129,24 @@ export const createSalaryReminders = (
       (draft) => draft.staffMember.role === 'TRAINER' && draft.lines.length > 0,
     );
     for (const draft of heldByAttendance) {
+      const period = { from: draft.periodStart, until: draft.periodEnd };
+      const missing = draft.lines.length;
+      // 339b (E-F07p): «Andrea Suárez · 1–15 dic», «Sueldo sin revisar ·
+      // falta 1 asistencia».
+      await prisma.$transaction(async (transaction) => {
+        for (const account of administrators) {
+          await dependencies.record(transaction, {
+            accountId: account.id,
+            category: 'reminder',
+            type: 'salary_held',
+            businessEventKey: `salary-held:${draft.id}`,
+            title: `${draft.staffMember.name} · ${payPeriodLabel(period)}`,
+            message: `Sueldo sin revisar · ${missing === 1 ? 'falta 1 asistencia' : `faltan ${missing} asistencias`}`,
+            destination: { type: 'staff_pay_statement', id: draft.id },
+            occurredAt,
+          });
+        }
+      });
       const trainer = await prisma.account.findFirst({
         where: {
           staffMemberId: draft.staffMemberId,
@@ -138,7 +156,6 @@ export const createSalaryReminders = (
         select: { id: true },
       });
       if (trainer === null) continue;
-      const period = { from: draft.periodStart, until: draft.periodEnd };
       const first = missingClass(draft.lines[0].detail);
       const one = draft.lines.length === 1;
       await prisma.$transaction((transaction) =>

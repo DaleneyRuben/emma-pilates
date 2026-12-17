@@ -120,6 +120,14 @@ const catalog: Record<string, PushPresentation> = {
   },
   // AFT-027: a Trainer's period held by a class without its Attendance.
   salary_attendance_missing: { sound: false, lockScreen: 'entry' },
+  // 339b (E-F07p): the Administrator's «Andrea Suárez · 1–15 dic».
+  salary_held: {
+    sound: false,
+    lockScreen: {
+      title: 'Un sueldo sin revisar',
+      body: 'Míralo en Sueldos del personal.',
+    },
+  },
   salary_ready: {
     sound: false,
     lockScreen: {
