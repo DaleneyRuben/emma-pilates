@@ -26,19 +26,54 @@ export function resetPhonePrompt() {
   snoozedClientId = null;
 }
 
+/** Whether her stored mobile is missing or no longer valid (follow-up 254). */
+export function needsPhone(stored: string | null | undefined): boolean {
+  if (stored === null || stored === undefined || stored.trim() === "") return true;
+  const start = parseStoredPhone(stored);
+  return phoneProblem(start.country, start.digits) !== null;
+}
+
 /**
  * Design follow-up 254 § 1 (walkthrough 2 n.º 34, option A): a Client without
  * a valid mobile, registered before the phone rule, is asked for one in a
  * sheet over Inicio. It never blocks booking.
  */
 export function PhonePrompt({ client }: { client: ClientProfileDto }) {
+  const [open, setOpen] = useState(snoozedClientId !== client.id);
+  return (
+    <PhoneSheet
+      client={client}
+      onClose={() => setOpen(false)}
+      onLater={() => {
+        snoozedClientId = client.id;
+      }}
+      open={open}
+    />
+  );
+}
+
+/**
+ * The «Agrega tu celular» sheet itself (C02h), also opened by «Avísame» on
+ * the coming-soon pages (follow-up 338b, C08m3). onClose follows both «Ahora
+ * no» and a saved mobile.
+ */
+export function PhoneSheet({
+  client,
+  onClose,
+  onLater,
+  open,
+}: {
+  client: ClientProfileDto;
+  onClose: () => void;
+  onLater?: () => void;
+  open: boolean;
+}) {
   const fetcher = useClientFetcher();
   const queryClient = useQueryClient();
   const stored = client.phone ?? null;
   const start = parseStoredPhone(stored);
   const missing = stored === null || stored.trim() === "";
-  const needed = missing || phoneProblem(start.country, start.digits) !== null;
-  const [open, setOpen] = useState(snoozedClientId !== client.id);
+  const needed = needsPhone(stored);
   const [phone, setPhone] = useState<PhoneValue>(start);
   // E1: «Agrega tu celular» opens without an error; it shows once she types or
   // saves. C02h2: «Revisa tu celular» has no paragraph, so the error shows at once.
@@ -54,8 +89,8 @@ export function PhonePrompt({ client }: { client: ClientProfileDto }) {
   const problem = touched ? phoneProblem(phone.country, phone.digits) : null;
 
   const later = () => {
-    snoozedClientId = client.id;
-    setOpen(false);
+    onLater?.();
+    onClose();
   };
 
   const save = async () => {
@@ -74,7 +109,7 @@ export function PhonePrompt({ client }: { client: ClientProfileDto }) {
         return;
       }
       queryClient.setQueryData(getGetCurrentClientProfileQueryKey(), response);
-      setOpen(false);
+      onClose();
       setSaved(true);
     } catch {
       setFailed(true);

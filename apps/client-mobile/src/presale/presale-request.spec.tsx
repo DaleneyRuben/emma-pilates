@@ -81,7 +81,8 @@ describe("«Avísame cuando empiece la preventa»", () => {
     expect(await screen.findByText(offerTitle)).toBeOnTheScreen();
     expect(calls).toEqual(["presale-interest"]);
     expect(screen.queryByText("Agrega tu celular")).toBeNull();
-    await fireEvent.press(screen.getByRole("button", { name: "Cerrar" }));
+    // «Cerrar» would snooze the offer for 30 days, across these tests too.
+    await fireEvent.press(screen.getByRole("button", { name: "Activar notificaciones" }));
 
     await waitFor(() => expect(screen.queryByRole("button", { name: ask })).toBeNull());
     expect(screen.getByText("Te avisaremos")).toBeOnTheScreen();
@@ -101,7 +102,7 @@ describe("«Avísame cuando empiece la preventa»", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Cerrar" }));
 
     expect(await screen.findByText(offerTitle)).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Cerrar" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Activar notificaciones" }));
     expect(await screen.findByText("Te avisaremos cuando empiece la preventa.")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: ask })).toBeNull();
   });

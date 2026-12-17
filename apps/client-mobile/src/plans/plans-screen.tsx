@@ -20,7 +20,8 @@ import { useIsFocused, useNavigation } from "@react-navigation/native";
 import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
-import { ComingSoonWelcome, comingSoonTitle } from "../presale/coming-soon";
+import { comingSoonTitle } from "../presale/coming-soon";
+import { PresaleWelcome } from "../presale/presale-request";
 import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { usePaymentStanding } from "../payments/payment-standing";
@@ -126,7 +127,7 @@ export function PlansScreen({ route }: { route?: { params?: PlansParams } }) {
         <QueryFailure label="No pudimos cargar los planes." onRetry={() => void plans.refetch()} />
       ) : plans.data.data.length === 0 ? (
         // Follow-up 338b (C08m): no Plan is visible yet, so what is coming.
-        <ComingSoonWelcome asked={false} />
+        <PresaleWelcome />
       ) : (
         <PlanList
           onOpen={(planId) => navigation.navigate("PlanDetail", { planId })}

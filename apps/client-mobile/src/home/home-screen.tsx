@@ -44,7 +44,7 @@ import { HomeUpcomingList } from "./home-upcoming-list";
 import { NextClassCard, nextBookedClass } from "./next-class-card";
 import { PhonePrompt } from "./phone-prompt";
 import { HomeStandingNotice } from "./home-standing-notice";
-import { ComingSoonHomeCard, ComingSoonShortcuts } from "../presale/coming-soon-home";
+import { ComingSoonShortcuts, PresaleHomeCard } from "../presale/presale-request";
 import { bookingList, type BookingListParams } from "../booking/booking-list";
 import { promotionCardMaxWidth } from "./promotion-image";
 import { PromotionsCarousel } from "./promotions-carousel";
@@ -213,7 +213,7 @@ export function HomeScreen() {
         />
       ) : null
     ) : planOnTheWay ? (
-      <ComingSoonHomeCard asked={false} onSeeWhatsComing={() => navigation.navigate("Plans")} />
+      <PresaleHomeCard onSeeWhatsComing={() => navigation.navigate("Plans")} />
     ) : standing.kind === "none" ? (
       <>
         {view?.inactiveInvite === undefined ? null : (
