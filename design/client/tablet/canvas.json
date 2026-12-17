@@ -968,6 +968,27 @@
    "w": 800,
    "h": 1280,
    "title": "C02k · Inicio · primera vez tras iniciar sesión: «¿Entrar con tu huella?» · tablet Android"
+  },
+  "17Tv-factura-visor-del-pdf.dc.html": {
+   "x": 0,
+   "y": 24266,
+   "w": 834,
+   "h": 1194,
+   "title": "17Tv · Factura · visor del PDF a pantalla completa · iPad vertical"
+  },
+  "17Tv-factura-visor-del-pdf-horizontal.dc.html": {
+   "x": 914,
+   "y": 24266,
+   "w": 1194,
+   "h": 834,
+   "title": "17Tv · Factura · visor del PDF a pantalla completa · iPad horizontal"
+  },
+  "17Tv-factura-visor-del-pdf-android.dc.html": {
+   "x": 2188,
+   "y": 24266,
+   "w": 800,
+   "h": 1280,
+   "title": "17Tv · Factura · visor del PDF a pantalla completa · tablet Android"
   }
  },
  "order": [
@@ -1104,7 +1125,10 @@
   "21Ts-crear-contrasena-nueva-guardar-android.dc.html",
   "02Tf-inicio-oferta-de-face-id.dc.html",
   "02Tf-inicio-oferta-de-face-id-horizontal.dc.html",
-  "02Tf-inicio-oferta-de-face-id-android.dc.html"
+  "02Tf-inicio-oferta-de-face-id-android.dc.html",
+  "17Tv-factura-visor-del-pdf.dc.html",
+  "17Tv-factura-visor-del-pdf-horizontal.dc.html",
+  "17Tv-factura-visor-del-pdf-android.dc.html"
  ],
  "notes": {
   "n-rediseno-nuevos": {
@@ -1134,6 +1158,13 @@
    "text": "Contraseñas guardadas por el teléfono · fase 1 (340)",
    "kind": "title1",
    "maxW": 5176
+  },
+  "n-visor-qr-341": {
+   "x": 0,
+   "y": 24006,
+   "text": "Visor de factura y QR de cobro en tablet, con fondo claro (341 y 341a)",
+   "kind": "title1",
+   "maxW": 3000
   }
  },
  "designSystems": []

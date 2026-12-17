@@ -904,7 +904,7 @@
    "y": 10578,
    "w": 834,
    "h": 1194,
-   "title": "D29T · Factura del pago · visor del PDF a pantalla completa"
+   "title": "D29T · Factura del pago · PDF en grande · fondo claro · iPad vertical"
   },
   "E-D05T-rechazar-pago.dc.html": {
    "x": 3656,
@@ -1458,6 +1458,48 @@
    "w": 834,
    "h": 1194,
    "title": "A11b · Mi agenda · primera vez tras iniciar sesión: «¿Entrar con tu huella?» · tablet Android"
+  },
+  "E-D29TH-factura-visor-horizontal.dc.html": {
+   "x": 0,
+   "y": 40212,
+   "w": 1194,
+   "h": 834,
+   "title": "D29T · Factura del pago · PDF en grande · iPad horizontal"
+  },
+  "E-D29T2-factura-visor-android.dc.html": {
+   "x": 1274,
+   "y": 40212,
+   "w": 834,
+   "h": 1194,
+   "title": "D29T · Factura del pago · PDF en grande · tablet Android"
+  },
+  "E-D36TH-qr-de-cobro-del-personal-horizontal.dc.html": {
+   "x": 2188,
+   "y": 40212,
+   "w": 1194,
+   "h": 834,
+   "title": "D36T · QR de cobro del personal · QR visible · iPad horizontal"
+  },
+  "E-D36T2-qr-de-cobro-del-personal-android.dc.html": {
+   "x": 3462,
+   "y": 40212,
+   "w": 834,
+   "h": 1194,
+   "title": "D36T · QR de cobro del personal · QR visible · tablet Android"
+  },
+  "E-D36fTH-qr-guardado-en-fotos-horizontal.dc.html": {
+   "x": 4376,
+   "y": 40212,
+   "w": 1194,
+   "h": 834,
+   "title": "D36fT · QR de cobro del personal · guardado en Fotos · iPad horizontal"
+  },
+  "E-D36fT2-qr-guardado-en-fotos-android.dc.html": {
+   "x": 5650,
+   "y": 40212,
+   "w": 834,
+   "h": 1194,
+   "title": "D36fT · QR de cobro del personal · guardado en Fotos · tablet Android"
   }
  },
  "order": [
@@ -1665,7 +1707,13 @@
   "E-A06bgT-contrasena-nueva-guardar-android.dc.html",
   "E-A11aT-oferta-de-face-id.dc.html",
   "E-A11aT-oferta-de-face-id-horizontal.dc.html",
-  "E-A11aT-oferta-de-face-id-android.dc.html"
+  "E-A11aT-oferta-de-face-id-android.dc.html",
+  "E-D29TH-factura-visor-horizontal.dc.html",
+  "E-D29T2-factura-visor-android.dc.html",
+  "E-D36TH-qr-de-cobro-del-personal-horizontal.dc.html",
+  "E-D36T2-qr-de-cobro-del-personal-android.dc.html",
+  "E-D36fTH-qr-guardado-en-fotos-horizontal.dc.html",
+  "E-D36fT2-qr-guardado-en-fotos-android.dc.html"
  ],
  "notes": {
   "n-rediseno-nuevos": {
@@ -1702,6 +1750,13 @@
    "text": "Contraseñas guardadas por el teléfono · fase 1 (340)",
    "kind": "title1",
    "maxW": 4296
+  },
+  "n-visor-qr-341": {
+   "x": 0,
+   "y": 39952,
+   "text": "Visor de factura y QR de cobro en tablet, con fondo claro (341 y 341a)",
+   "kind": "title1",
+   "maxW": 6484
   }
  },
  "designSystems": []
