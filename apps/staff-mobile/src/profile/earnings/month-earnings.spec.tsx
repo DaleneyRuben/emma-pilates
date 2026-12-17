@@ -49,19 +49,21 @@ describe("Lo que ganaste por mes · Trainer", () => {
 
     await waitFor(() => expect(screen.getByText("Tus pagos del mes")).toBeOnTheScreen());
     expect(
-      screen.getByRole("button", { name: "1–6 dic, pagado el lun 7 dic, Bs 390" }),
+      screen.getByRole("button", { name: "1–6 dic, 6 clases · pagado el lun 7 dic, Bs 390" }),
     ).toBeOnTheScreen();
     expect(
-      screen.getByRole("button", { name: "Semana 7–13 dic, en revisión, Bs 650" }),
+      screen.getByRole("button", { name: "Semana 7–13 dic, 10 clases · en revisión, Bs 650" }),
     ).toBeOnTheScreen();
     expect(
-      screen.getByRole("button", { name: "Semana 14–20 dic, en curso, Bs 390" }),
+      screen.getByRole("button", {
+        name: "Semana 14–20 dic, 6 clases hasta hoy · en curso, Bs 390",
+      }),
     ).toBeOnTheScreen();
     expect(screen.getAllByTestId("earning-row").map((row) => row.props.accessibilityLabel)).toEqual(
       [
-        "1–6 dic, pagado el lun 7 dic, Bs 390",
-        "Semana 7–13 dic, en revisión, Bs 650",
-        "Semana 14–20 dic, en curso, Bs 390",
+        "1–6 dic, 6 clases · pagado el lun 7 dic, Bs 390",
+        "Semana 7–13 dic, 10 clases · en revisión, Bs 650",
+        "Semana 14–20 dic, 6 clases hasta hoy · en curso, Bs 390",
       ],
     );
   });
@@ -122,10 +124,31 @@ describe("Lo que ganaste por mes · Trainer", () => {
     expect(card.getByText("Bs 1.950")).toBeOnTheScreen();
     expect(card.getByText("Todo pagado")).toBeOnTheScreen();
     expect(
-      screen.getByRole("button", { name: "Noviembre, pagado el mar 1 dic, Bs 1.950" }),
+      screen.getByRole("button", {
+        name: "Noviembre, por mes, 30 clases · pagado el 1 dic, Bs 1.950",
+      }),
     ).toBeOnTheScreen();
     expect(screen.queryByText("Meses anteriores")).toBeNull();
     expect(screen.getByRole("button", { name: "Volver a Mis pagos" })).toBeOnTheScreen();
+  });
+
+  it("names one class in the singular and leaves out a period with none", async () => {
+    const [short, week] = danielaDecember.periods;
+    const december = {
+      ...danielaDecember,
+      periods: [
+        { ...short, classCount: 1 },
+        { ...week, classCount: 0 },
+      ],
+    };
+    const screen = await renderMonthEarnings(
+      earningsFetcher({ "2026-12": () => jsonResponse(december) }, () => jsonResponse([])),
+    );
+
+    await waitFor(() => expect(screen.getByText("Tus pagos del mes")).toBeOnTheScreen());
+    expect(screen.getAllByTestId("earning-row").map((row) => row.props.accessibilityLabel)).toEqual(
+      ["1–6 dic, 1 clase · pagado el lun 7 dic, Bs 390", "Semana 7–13 dic, en revisión, Bs 650"],
+    );
   });
 
   it("opens the month it is given", async () => {

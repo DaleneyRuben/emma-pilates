@@ -21,6 +21,8 @@ export const danielaDecember = {
     {
       statementId: "statement-1-6",
       label: "1–6 dic",
+      kind: "short",
+      classCount: 6,
       periodStart: "2026-12-01",
       periodEnd: "2026-12-07",
       amountCentavos: 39_000,
@@ -30,6 +32,8 @@ export const danielaDecember = {
     {
       statementId: "statement-7-13",
       label: "Semana 7–13 dic",
+      kind: "week",
+      classCount: 10,
       periodStart: "2026-12-07",
       periodEnd: "2026-12-14",
       amountCentavos: 65_000,
@@ -39,6 +43,8 @@ export const danielaDecember = {
     {
       statementId: "statement-14-20",
       label: "Semana 14–20 dic",
+      kind: "week",
+      classCount: 6,
       periodStart: "2026-12-14",
       periodEnd: "2026-12-21",
       amountCentavos: 39_000,
@@ -58,6 +64,7 @@ export const danielaMonths = [
     lastPaidOn: "2026-12-01",
     baseCentavos: null,
     bonusesCentavos: null,
+    statementId: null,
   },
   {
     month: "2026-10",
@@ -66,6 +73,7 @@ export const danielaMonths = [
     lastPaidOn: "2026-11-02",
     baseCentavos: null,
     bonusesCentavos: null,
+    statementId: null,
   },
   {
     month: "2026-09",
@@ -74,6 +82,7 @@ export const danielaMonths = [
     lastPaidOn: "2026-10-01",
     baseCentavos: null,
     bonusesCentavos: null,
+    statementId: null,
   },
 ];
 
@@ -88,6 +97,8 @@ export const danielaNovember = {
     {
       statementId: "statement-november",
       label: "Noviembre",
+      kind: "month",
+      classCount: 30,
       periodStart: "2026-11-01",
       periodEnd: "2026-12-01",
       amountCentavos: 195_000,
@@ -110,6 +121,8 @@ export const paulaDecember = {
     {
       statementId: "statement-paula-december",
       label: "Diciembre",
+      kind: "month",
+      classCount: 0,
       periodStart: "2026-12-01",
       periodEnd: "2027-01-01",
       amountCentavos: 378_000,
@@ -138,6 +151,7 @@ export const paulaMonths = [
     lastPaidOn: "2026-12-08",
     baseCentavos: 350_000,
     bonusesCentavos: 48_000,
+    statementId: "statement-paula-november",
   },
   {
     month: "2026-10",
@@ -146,6 +160,7 @@ export const paulaMonths = [
     lastPaidOn: "2026-11-09",
     baseCentavos: 350_000,
     bonusesCentavos: 0,
+    statementId: "statement-paula-october",
   },
 ];
 
@@ -169,8 +184,33 @@ export const gabrielaMonths = [
     lastPaidOn: "2026-12-03",
     baseCentavos: null,
     bonusesCentavos: null,
+    statementId: null,
   },
 ];
+
+/** Her November, paid as a month before per-evaluation pay started. */
+export const gabrielaNovember = {
+  month: "2026-11",
+  totalCentavos: 70_000,
+  paidCentavos: 70_000,
+  pendingCentavos: 0,
+  untilToday: false,
+  periods: [
+    {
+      statementId: "statement-gabriela-november",
+      label: "Noviembre",
+      kind: "month",
+      classCount: 0,
+      periodStart: "2026-11-01",
+      periodEnd: "2026-12-01",
+      amountCentavos: 70_000,
+      standing: "paid",
+      paidOn: "2026-12-03",
+    },
+  ],
+  concepts: null,
+  evaluations: { paidCount: 14, paidCentavos: 70_000, pendingCount: 0, pendingCentavos: 0 },
+};
 
 type Answer = () => Response | Promise<Response>;
 

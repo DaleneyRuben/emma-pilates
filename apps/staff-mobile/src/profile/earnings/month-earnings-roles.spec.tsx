@@ -6,6 +6,7 @@ import { pinPayDay } from "../staff-pay-test-support";
 import {
   earningsFetcher,
   gabrielaDecember,
+  gabrielaNovember,
   gabrielaMonths,
   paulaDecember,
   paulaMonths,
@@ -86,6 +87,21 @@ describe("Lo que ganaste por mes · Coordinator", () => {
     );
   });
 
+  // E-M10c: an earlier month opens her liquidación (E-M06e).
+  it("opens an earlier month's statement", async () => {
+    const screen = await renderMonthEarnings(paula());
+
+    await fireEvent.press(
+      await waitFor(() => screen.getByRole("button", { name: /^Noviembre 2026,/ })),
+    );
+
+    await waitFor(() =>
+      expect(screen.getByTestId("pay-statement-stub")).toHaveTextContent(
+        "statement-paula-november",
+      ),
+    );
+  });
+
   it("names the base and the bonuses of each earlier month", async () => {
     const screen = await renderMonthEarnings(paula());
 
@@ -124,6 +140,21 @@ describe("Lo que ganaste por mes · Nutritionist", () => {
     expect(rows(screen, "earlier-month-row")).toEqual([
       "Noviembre 2026, Bs 700, Todo pagado · el jue 3 dic",
     ]);
+  });
+
+  // E-M10n: the month she was paid as a month, before per-evaluation pay.
+  it("says a month paid as a month came before the change", async () => {
+    const screen = await renderMonthEarnings(
+      earningsFetcher({ "2026-11": () => jsonResponse(gabrielaNovember) }, () => jsonResponse([])),
+      "2026-11",
+    );
+
+    await waitFor(() => expect(screen.getByText("Tus pagos del mes")).toBeOnTheScreen());
+    expect(
+      screen.getByRole("button", {
+        name: "Noviembre, Por mes, antes del cambio · pagado el jue 3 dic, Bs 700",
+      }),
+    ).toBeOnTheScreen();
   });
 
   it("names one evaluation in the singular and leaves out an empty side", async () => {
