@@ -56,7 +56,10 @@ const openViewer = async () => {
 };
 
 const zoomOf = (viewer: ReturnType<typeof within>) =>
-  getAnimatedStyle(viewer.getByTestId("pdf-invoice-zoom")).transform as Record<string, number>[];
+  getAnimatedStyle(viewer.getByTestId("pdf-invoice-zoom")).transform as unknown as readonly Record<
+    string,
+    number
+  >[];
 
 const transformValue = (viewer: ReturnType<typeof within>, key: string) =>
   zoomOf(viewer).find((part) => key in part)?.[key];

@@ -5,12 +5,12 @@ import {
   Image,
   Modal,
   Pressable,
-  ScrollView,
   StyleSheet,
   View,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { Line } from "react-native-svg";
 
@@ -19,6 +19,7 @@ import { LineIcon } from "../ui/line-icon";
 import { Text } from "../ui/text";
 import { colors, radii, spacing } from "../ui/tokens";
 import { loadPdfPage, type PdfPage } from "./load-pdf-page";
+import { ZoomablePages } from "./zoomable-pages";
 
 const pagesLabel = (count: number) => (count === 1 ? "1 página" : `${count} páginas`);
 
@@ -207,13 +208,7 @@ function PdfInvoiceViewer({
       title={`${title} · ${current} de ${count}`}
       visible={visible}
     >
-      <ScrollView
-        contentContainerStyle={styles.pages}
-        maximumZoomScale={4}
-        minimumZoomScale={1}
-        onScroll={onScroll}
-        scrollEventThrottle={64}
-      >
+      <ZoomablePages contentContainerStyle={styles.pages} onScroll={onScroll}>
         {pages.map((page, index) => (
           <View
             key={index}
@@ -241,7 +236,7 @@ function PdfInvoiceViewer({
             )}
           </View>
         ))}
-      </ScrollView>
+      </ZoomablePages>
     </ViewerFrame>
   );
 }
@@ -267,30 +262,32 @@ function ViewerFrame({
       testID="pdf-invoice-viewer"
       visible={visible}
     >
-      <SafeAreaProvider>
-        <SafeAreaView style={styles.viewer}>
-          <View style={styles.topRow}>
-            <Pressable
-              accessibilityLabel="Cerrar"
-              accessibilityRole="button"
-              hitSlop={spacing.md}
-              onPress={onClose}
-              style={styles.close}
-            >
-              <LineIcon color={colors.white} size={22} strokeWidth={1.3}>
-                <Line x1="6" x2="18" y1="6" y2="18" />
-                <Line x1="18" x2="6" y1="6" y2="18" />
-              </LineIcon>
-            </Pressable>
-            <Text numberOfLines={1} style={styles.title} tone="onDark" variant="titulo-fila">
-              {title}
-            </Text>
-            <View style={styles.close} />
-          </View>
-          {children}
-          {footer === undefined ? null : <View style={styles.footer}>{footer}</View>}
-        </SafeAreaView>
-      </SafeAreaProvider>
+      <GestureHandlerRootView style={styles.root}>
+        <SafeAreaProvider>
+          <SafeAreaView style={styles.viewer}>
+            <View style={styles.topRow}>
+              <Pressable
+                accessibilityLabel="Cerrar"
+                accessibilityRole="button"
+                hitSlop={spacing.md}
+                onPress={onClose}
+                style={styles.close}
+              >
+                <LineIcon color={colors.white} size={22} strokeWidth={1.3}>
+                  <Line x1="6" x2="18" y1="6" y2="18" />
+                  <Line x1="18" x2="6" y1="6" y2="18" />
+                </LineIcon>
+              </Pressable>
+              <Text numberOfLines={1} style={styles.title} tone="onDark" variant="titulo-fila">
+                {title}
+              </Text>
+              <View style={styles.close} />
+            </View>
+            {children}
+            {footer === undefined ? null : <View style={styles.footer}>{footer}</View>}
+          </SafeAreaView>
+        </SafeAreaProvider>
+      </GestureHandlerRootView>
     </Modal>
   );
 }
@@ -336,6 +333,7 @@ const styles = StyleSheet.create({
     width: 140,
   },
   pressed: { opacity: 0.8 },
+  root: { flex: 1 },
   // C17c: a small page, 140 pt wide, on rosa 100 with a rosa 200 rule.
   thumbnail: {
     alignSelf: "center",
