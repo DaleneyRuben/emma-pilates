@@ -40,9 +40,8 @@ const statementsPath = "/api/v1/administrator/pay-statements";
 describe("Sueldos › otro período by each Trainer's period", () => {
   useMockServer();
   beforeEach(() => {
+    server.use(...signedInHandlers(), payrollStaffHandler());
     server.use(
-      ...signedInHandlers(),
-      payrollStaffHandler(),
       http.get(apiUrl(statementsPath), () =>
         jsonResponse([
           statement(
@@ -106,9 +105,11 @@ describe("Sueldos › otro período by each Trainer's period", () => {
       within(card).queryByRole("button", { name: /^Aprobar/ }),
     ).not.toBeInTheDocument();
     expect(
-      within(card).getByText(
-        "Falta guardar la asistencia de Reformer del mar 15 dic, 19:00: se aprueba cuando se guarde.",
-      ),
+      within(card)
+        .getByText(
+          "Falta guardar la asistencia de Reformer del mar 15 dic, 19:00: se aprueba cuando se guarde.",
+        )
+        .closest("[data-notice]"),
     ).toHaveAttribute("data-icon", "info");
   });
 });

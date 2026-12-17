@@ -2,7 +2,7 @@ import type { StaffPayRowDto } from "@pilates/api-contracts";
 import { useId, useState } from "react";
 import { TextLink } from "../../../components/ui/text-link";
 import { formatBolivianos } from "../../../lib/money";
-import { owedSummary } from "./staff-pay-format";
+import { evaluationLine, owedSummary } from "./staff-pay-format";
 
 const shownAtFirst = 3;
 
@@ -18,6 +18,9 @@ export function OwedBlock({ row }: { row: StaffPayRowDto }) {
   const lines = row.statement.lines;
   const shown = all ? lines : lines.slice(0, shownAtFirst);
   const noun = row.role === "nutritionist" ? "evaluaciones" : "líneas";
+  // AFT-027 (RW-sueldos-por-periodo): one Evaluation, its Client and mark
+  // beside its day.
+  const perEvaluation = (row.statement.evaluationId ?? null) !== null;
   return (
     <section
       aria-labelledby={headingId}
@@ -37,10 +40,21 @@ export function OwedBlock({ row }: { row: StaffPayRowDto }) {
           id={listId}
           className="flex max-h-[320px] flex-col gap-0.5 overflow-y-auto tipo-secundario"
         >
-          {shown.map((line, index) => (
+          {shown.map((line, index) =>
             // Lines have no identity of their own; their order is the statement's.
-            <li key={index}>{line.detail}</li>
-          ))}
+            perEvaluation ? (
+              <li key={index} className="flex justify-between gap-3">
+                <span className="min-w-0">
+                  {evaluationLine(line.detail).who}
+                </span>
+                <span className="whitespace-nowrap">
+                  {evaluationLine(line.detail).day}
+                </span>
+              </li>
+            ) : (
+              <li key={index}>{line.detail}</li>
+            ),
+          )}
         </ul>
       )}
       {lines.length <= shownAtFirst ? null : (

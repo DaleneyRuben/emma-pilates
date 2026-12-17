@@ -18,9 +18,9 @@ import { cn } from "../../../lib/cn";
 import { formatBolivianos } from "../../../lib/money";
 import { ReceiptDialog } from "../../../payments/receipt-dialog";
 import {
-  owedSummary,
   payoutQrText,
-  roleOf,
+  roleLine,
+  rowSummary,
   standingText,
 } from "./staff-pay-format";
 
@@ -104,7 +104,8 @@ function ReceiptAction({ row }: { row: StaffPayRowDto }) {
 
 /**
  * Owner, 2026-11-28 (RW-sueldos-personal): one row per person with what
- * she is owed, where it stands, her payout QR and «Pagar», greyed while the
+ * she is owed (AFT-027, RW-sueldos-por-periodo: one per period or
+ * Evaluation, named by it), where it stands, her payout QR and «Pagar», greyed while the
  * API would still refuse it (before `approvableOn`).
  */
 export function StaffPayTable({
@@ -141,7 +142,9 @@ export function StaffPayTable({
               <TableCell data-label="Persona">
                 <span className="flex flex-col max-md:items-end">
                   <span className="tipo-titulo-fila">{name}</span>
-                  <span className="tipo-secundario">{roleOf(row, staff)}</span>
+                  <span className="tipo-secundario">
+                    {roleLine(row, staff)}
+                  </span>
                 </span>
               </TableCell>
               <TableCell data-label="Lo que se le debe">
@@ -149,7 +152,7 @@ export function StaffPayTable({
                   <span className="tipo-titulo-fila tabular">
                     {formatBolivianos(amount)}
                   </span>
-                  <span className="tipo-secundario">{owedSummary(row)}</span>
+                  <span className="tipo-secundario">{rowSummary(row)}</span>
                 </span>
               </TableCell>
               <TableCell data-label="Estado">
@@ -164,7 +167,12 @@ export function StaffPayTable({
                 ) : (
                   <Button
                     size="sm"
-                    aria-label={`Pagar a ${name}`}
+                    // Two rows may be hers (AFT-027): the period tells them apart.
+                    aria-label={
+                      row.statement.periodLabel === undefined
+                        ? `Pagar a ${name}`
+                        : `Pagar a ${name} · ${row.statement.periodLabel}`
+                    }
                     disabled={row.standing === "later"}
                     onClick={() => onPay(row)}
                   >
