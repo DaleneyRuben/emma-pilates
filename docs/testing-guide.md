@@ -14928,7 +14928,8 @@ K. **Admin web (follow-ups 337i, 337j).** Each blocked state is the white «avis
 
 The invoice viewer is the shared `PdfInvoice` in both apps. iOS zooms with the
 native scroll view as before; Android now zooms with gesture-handler and
-Reanimated, both already in the 1.5.0 binaries, so this ships as an OTA. Use a
+Reanimated, both already in the 1.5.0 binaries, so it would fit an OTA, but it
+reaches users with the 1.6.0 native build (AFT-046). Use a
 copy of `emma_vacia` with the API of this branch, a cash sale for a Client with
 invoice data and a two-page PDF invoice attached by the Staff, and a payout QR
 uploaded by a Trainer or the Assistant. Check on the iPhone 16 Pro, the iPad, the
@@ -14943,8 +14944,10 @@ B. **Pinch (both platforms).** Pinch out with two fingers: the page grows around
    do not scroll; back at 1× they scroll again. On iOS the native zoom is
    unchanged.
 C. **Double tap (Android).** Double-tap a line of small print: it zooms to 2×
-   around that point. Double-tap again: back to 1×, the page centred. Close the
-   viewer and open it again: it starts at 1×.
+   around that point. Double-tap again: back to 1×, the page centred. While
+   zoomed, two fingers both zoom and move the page; lift one and the drag goes
+   on without a jump. Start a pinch with one finger already moving down the
+   pages: it still zooms. Close the viewer and open it again: it starts at 1×.
 D. **Client viewer.** As the Client: Mis facturas › the invoice › «Ver · 2
    páginas»: the same viewer, «Factura · 1 de 2», with B and C.
 E. **Payout QR (Staff, Administrator).** Sueldos › a Staff Member with a QR ›
