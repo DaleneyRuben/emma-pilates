@@ -5,6 +5,7 @@ import { LoginScreen } from "./login-screen";
 
 // A phone with Face ID enrolled: before 340 it kept the phone from saving.
 jest.mock("./identity-provider", () => ({
+  ...jest.requireActual("./identity-provider"),
   useOptionalMobileIdentity: () => ({ biometrics: { available: true } }),
 }));
 import { PasswordLinkScreen } from "./password-link-screen";
