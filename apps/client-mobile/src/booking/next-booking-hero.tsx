@@ -41,7 +41,9 @@ export function NextBookingHero({
   // E23 (owner decision 6, C05; M12): outside the window the card says until
   // when a cancellation returns the class; inside it the detail line says the time left.
   const freeUntil =
-    insideWindow || window === undefined ? undefined : planReturnLine(item.startsAt, window, today, paidPlan);
+    insideWindow || window === undefined
+      ? undefined
+      : planReturnLine(item.startsAt, window, today, paidPlan);
   // A server older than the attendee read leaves the places out.
   const places =
     item.capacity === undefined || item.bookedCount === undefined
