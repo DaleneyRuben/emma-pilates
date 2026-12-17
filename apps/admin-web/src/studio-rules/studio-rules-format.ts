@@ -32,10 +32,16 @@ const evaluationRule = (settings: StudioSettingsDto): Rule => ({
 });
 
 // AW36's «Reglas fijas»: the Studio Settings only a release changes.
+// RW-ajustes-reglas-sin-tope (follow-up 333): no weekly limit, and a late
+// cancellation is allowed and deducts the class (booking ADR-0016).
 export const fixedRules = (settings: StudioSettingsDto): Rule[] => [
   {
+    label: "Clases por semana",
+    value: "Sin límite · cada plan puede recomendar cuántas",
+  },
+  {
     label: "Ventana de cancelación",
-    value: `${formatCancellationWindow(settings.cancellationWindowMinutes)} antes de cada clase`,
+    value: `Hasta ${formatCancellationWindow(settings.cancellationWindowMinutes)} antes la clase vuelve al plan; después se puede cancelar y la clase se descuenta`,
   },
   {
     label: "Revisión del mínimo de reservas",
