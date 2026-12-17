@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { newPasswordAutofill } from "./email-autofill";
 import { useEffect, useState } from "react";
 import { AppState, StyleSheet, View } from "react-native";
 import { Controller, useForm } from "react-hook-form";
@@ -284,7 +285,7 @@ export function PasswordLinkScreen({
         name="password"
         render={({ field: { onBlur, onChange, value } }) => (
           <FormField
-            autoComplete="new-password"
+            {...newPasswordAutofill}
             error={errors.password?.message}
             label="Contraseña nueva"
             onBlur={onBlur}
@@ -300,7 +301,7 @@ export function PasswordLinkScreen({
         name="confirmation"
         render={({ field: { onBlur, onChange, value } }) => (
           <FormField
-            autoComplete="new-password"
+            {...newPasswordAutofill}
             error={errors.confirmation?.message}
             label="Confirmar contraseña"
             onBlur={onBlur}

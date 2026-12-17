@@ -12,11 +12,6 @@ import { colors, radii, spacing } from "./tokens";
 const dotsOnly = /^[\s•·*.●]+$/;
 
 type FormFieldProps = TextInputProps & {
-  /**
-   * AFT-047: a password shown as this many dots, read-only and not a password
-   * field, so it looks filled while iOS has no filled password to save.
-   */
-  maskedLength?: number;
   error?: string;
   /** A line icon before the error, where a board draws one (C01b6). */
   errorIcon?: GlyphName;
@@ -40,7 +35,6 @@ export function FormField({
   errorIcon,
   hint,
   label,
-  maskedLength,
   optional = false,
   placeholder,
   ref,
@@ -56,9 +50,7 @@ export function FormField({
   // An uncontrolled field keeps its own text: follow it so the example's
   // italic leaves once something is typed (follow-up 285 rule 7).
   const [typed, setTyped] = useState(inputProps.defaultValue ?? "");
-  const masked = maskedLength !== undefined;
-  // The dots stand for her typed password: its face, not the example's italic.
-  const fieldText = fieldTextProps(masked ? "•" : (inputProps.value ?? typed));
+  const fieldText = fieldTextProps(inputProps.value ?? typed);
 
   return (
     <View style={styles.field}>
@@ -83,8 +75,7 @@ export function FormField({
           // A password field never shows dots as its placeholder (FIX-089).
           placeholder={isPassword && dotsOnly.test(placeholder ?? "") ? undefined : placeholder}
           placeholderTextColor={fieldText.placeholderTextColor}
-          secureTextEntry={isPassword && !shown && !masked}
-          {...(masked ? { editable: false, value: "•".repeat(maskedLength) } : {})}
+          secureTextEntry={isPassword && !shown}
           // The field's text last: a caller's style places the box, never
           // its face, size or colour (follow-up 285).
           style={[
@@ -99,8 +90,8 @@ export function FormField({
           <Pressable
             accessibilityLabel={shown ? "Ocultar contraseña" : "Mostrar contraseña"}
             accessibilityRole="button"
-            accessibilityState={{ disabled: disabled || masked }}
-            disabled={disabled || masked}
+            accessibilityState={{ disabled }}
+            disabled={disabled}
             onPress={() => setShown((current) => !current)}
             style={styles.eye}
           >
