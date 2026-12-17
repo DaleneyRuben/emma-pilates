@@ -89,6 +89,7 @@ numbered tests.
 | Staff app redesign round 2 | Every sheet closes from its X; a disabled button reads its reason; errors in red; «N/8 reservas»; the Assistant's «Clase» with «Llegó» and «Agregar una clienta»; a blind cash count; Ventas and «¿Te equivocaste?»; the Administrator's Inicio, the Confirmar pago queue, Asistencia por revisar, Días libres and Venta con error; Evaluaciones in Horario with «Liberar horario» or «Cancelar evaluación»; the Coordinator's Inicio, Para contactar and Anotar contacto; Pedir días libres and a «Hasta» on availability (Test 236) | Needs the API and migrations from `feature/staff-usability-batch`; voiding a sale stays on the admin web |
 | Classes without attendance and unmarked evaluations | The Trainer's agenda card «Falta tomar asistencia» with «+N clases más sin asistencia» and its sheet; Mis pagos lists only what is paid with «N clases sin asistencia · no se pagan todavía»; the Nutritionist's «Sin marcar» section and «Asistió» / «Faltó» from the start time with no limit; approval refused while something is unmarked (Test 237) | The cutoff `attendanceMarkingSince` = 1 Dec 2026 waits for the owner's confirmation |
 | Client app redesign round 2 | No loose helper lines; «Cancela y vuelve a tu plan hasta» everywhere; the waitlist tag and «Lista de espera cerrada»; blocked bookings as disabled buttons with their reason; plans as «8 clases» with «Clase suelta · Bs 80 · 30 días»; shorter Mi plan, evaluation, Perfil and access copy (Test 238) | Lines that follow the cancellation window need the studio rules from the same API |
+| Six fixes for 1.6.0 | Revisados tags an observed sale «Nuevo comprobante» once her new receipt arrived, as Por confirmar does; an enabled button's outline is solid on Android («Confirmar cambio», «Guardar en fotos»); toggling «Llegó» reopens the Session's one attendance review; the Maestro flows welcome-and-studio and late-cancel run on Android; the staff email budget waits its turn under load (Test 243) | Revisados needs the API of the same release; the Maestro flows need API_URL and a disposable database |
 | Invoice zoom and the payout QR | The invoice PDF viewer (Staff «Factura del pago», Client Factura) zooms on Android too: a two-finger pinch from 1× to 4× around the fingers, a drag while zoomed, a double tap for 2× and back; the Staff Administrator saves Pagar sueldo's «QR de cobro» to Photos and shares it (Test 242) | On the Android emulator a two-finger pinch needs a real trackpad or Ctrl-drag; `adb` cannot inject one |
 
 ## Where each designed screen is tested
@@ -14956,3 +14957,48 @@ E. **Payout QR (Staff, Administrator).** Sueldos › a Staff Member with a QR �
    reads «Guardado en Fotos.» and the image `qr-de-cobro-….jpg` is in the
    gallery. «Compartir» opens the system share sheet with that JPEG (on the iPad
    a popover).
+
+## Test 243: six fixes for the 1.6.0 build (AFT-042, AFT-043, AFT-035, AFT-019, AFT-036, AFT-020, 2026-12-17)
+
+Same setup as Test 242: a copy of `emma_vacia`, the API and worker of this
+branch, and both apps on this branch. These reach users with the 1.6.0 native
+build (AFT-046), with no OTA before it.
+
+A. **One state per observed payment (Staff, Administrator, AFT-042).** Mark a
+   confirmed transfer «El dinero no llegó». Pagos › Revisados: its row reads
+   «El dinero no llegó · <name> · <hh:mm>» with the tag «Esperando nuevo
+   comprobante». As the Client, upload a new receipt from «Regularizar mi
+   pago». Back in Revisados (pull to refresh): the same row now has the tag
+   «Nuevo comprobante», as its row in Por confirmar does, and never «Esperando
+   nuevo comprobante». Confirm the new receipt: the row loses the tag.
+   `GET /api/v1/administrator/payments/decided` answers
+   `regularizationPending: true` for it while the receipt waits.
+B. **Solid outlines on Android (AFT-043).** As the Assistant: a class › a
+   Client › «Cambiar de clase». «Confirmar cambio» is dashed until a class is
+   chosen, then solid, in Rosa profundo, filled. As the Administrator: Sueldos ›
+   a Staff Member › «QR de cobro · Ver»: «Guardar en fotos» and «Compartir» are
+   solid outlines on the Android phone and tablet (they were dashed). iOS looks
+   as before.
+C. **One attendance review per Session (Staff, AFT-035).** A Trainer saves
+   attendance with someone «Asistió» whom the front desk never marked «Llegó»:
+   Inicio › «Asistencia por revisar» lists the class once and every
+   Administrator gets one notice. As the Assistant, mark her «Llegó»: the review
+   leaves the list. «Deshacer»: it comes back, the same review with its first
+   time, and no new notice. Repeat «Llegó» and «Deshacer» a few times: still one
+   review, one notice. In the database `back_office.attendance_reviews` holds
+   one row for that Session.
+D. **Maestro flows (Client, AFT-019).** On a disposable database with the
+   API: `welcome-and-studio` passes on the Android phone (it scrolls to «El
+   estudio») and on the iPhone; `late-cancel` passes on both: it seeds a class
+   about 10 minutes away booked by Lucía and a new Client, «Cancelar reserva»
+   opens the class with the late sheet up (AFT-017a), and «Cancelar y descontar
+   la clase» cancels it.
+E. **Integration suite (AFT-036).** `pnpm --filter @pilates/backend
+   test:integration` runs with a 4 GB heap like CI;
+   `staff-email-budget.integration-spec.ts` passes, including a request that
+   waits six seconds behind another on the same Account's lock.
+F. **Studio rules copy (AFT-020).** Perfil › El estudio › Cómo funciona el
+   estudio and the public page /soporte say: cancel up to 2 h 30 before, a
+   later cancel deducts the class, 10 minutes of tolerance, anti-slip socks are
+   mandatory, and never call a cancellation «gratis». Nothing changed: this
+   check found them already right.
