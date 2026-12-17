@@ -182,74 +182,75 @@ enum ImageVariantVisibility {
 }
 
 model Account {
-  id                        String                  @id @default(uuid()) @db.Uuid
+  id                            String                        @id @default(uuid()) @db.Uuid
   // Unique among live rows only: a partial index in the BE-011 migration.
-  email                     String
-  passwordHash              String?                 @map("password_hash")
-  passwordChangedAt         DateTime?               @map("password_changed_at") @db.Timestamptz(3)
-  emailVerifiedAt           DateTime?               @map("email_verified_at") @db.Timestamptz(3)
-  activatedAt               DateTime?               @map("activated_at") @db.Timestamptz(3)
-  disabledAt                DateTime?               @map("disabled_at") @db.Timestamptz(3)
-  pendingExpiresAt          DateTime?               @map("pending_expires_at") @db.Timestamptz(3)
-  clientId                  String?                 @unique @map("client_id") @db.Uuid
-  staffMemberId             String?                 @unique @map("staff_member_id") @db.Uuid
-  createdAt                 DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt                 DateTime                @updatedAt @map("updated_at") @db.Timestamptz(3)
-  deletedAt                 DateTime?               @map("deleted_at") @db.Timestamptz(3)
+  email                         String
+  passwordHash                  String?                       @map("password_hash")
+  passwordChangedAt             DateTime?                     @map("password_changed_at") @db.Timestamptz(3)
+  emailVerifiedAt               DateTime?                     @map("email_verified_at") @db.Timestamptz(3)
+  activatedAt                   DateTime?                     @map("activated_at") @db.Timestamptz(3)
+  disabledAt                    DateTime?                     @map("disabled_at") @db.Timestamptz(3)
+  pendingExpiresAt              DateTime?                     @map("pending_expires_at") @db.Timestamptz(3)
+  clientId                      String?                       @unique @map("client_id") @db.Uuid
+  staffMemberId                 String?                       @unique @map("staff_member_id") @db.Uuid
+  createdAt                     DateTime                      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                     DateTime                      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt                     DateTime?                     @map("deleted_at") @db.Timestamptz(3)
   // REL-016: an Account Apple's or Google's reviewer signs in with.
-  storeReview               Boolean                 @default(false) @map("store_review")
-  client                    Client?                 @relation(fields: [clientId], references: [id], onDelete: Restrict)
-  staffMember               StaffMember?            @relation(fields: [staffMemberId], references: [id], onDelete: Restrict)
-  authenticationTokens      AuthenticationToken[]
-  authenticationSessions    AuthenticationSession[]
-  biometricKeys             BiometricKey[]
-  emailChanges              AccountEmailChange[]
-  staffEmailRequests        AuthenticationThrottleEvent[]
-  emailSuppressionsResolved EmailSuppression[]      @relation("EmailSuppressionResolver")
-  auditRecords              AuditRecord[]           @relation("AuditActor")
-  impersonationsAsAdministrator ImpersonationSession[] @relation("ImpersonationAdministrator")
-  cancelledSessions         Session[]
-  createdBookings           Booking[]               @relation("BookingCreatedBy")
-  cancelledBookings         Booking[]               @relation("BookingCancelledBy")
-  rescheduledBookings       Booking[]               @relation("BookingRescheduledBy")
-  attendanceRecords         AttendanceRecord[]      @relation("AttendanceRecordedBy")
-  joinedWaitlistEntries     WaitlistEntry[]         @relation("WaitlistJoinedBy")
-  closedWaitlistEntries     WaitlistEntry[]         @relation("WaitlistClosedBy")
-  idempotencyRecords        IdempotencyRecord[]
-  notifications             Notification[]
-  devices                   AccountDevice[]
-  ownedImageAssets          ImageAsset[]            @relation("ImageAssetOwner")
-  createdPurchaseIntents    PurchaseIntent[]        @relation("PurchaseIntentCreatedBy")
-  submittedPayments         Payment[]               @relation("PaymentSubmittedBy")
-  decidedPayments           Payment[]               @relation("PaymentDecidedBy")
-  decidedFreezes            Freeze[]                @relation("FreezeDecidedBy")
-  voidedPayments            Payment[]               @relation("PaymentVoidedBy")
-  invoiceIssuedPayments     Payment[]               @relation("PaymentInvoiceIssuedBy")
-  invoicesUploaded          PaymentInvoice[]        @relation("PaymentInvoiceUploadedBy")
-  invoicesRemoved           PaymentInvoice[]        @relation("PaymentInvoiceRemovedBy")
-  paymentsObserved          PaymentObservation[]    @relation("PaymentObservedBy")
-  observationsEnded         PaymentObservation[]    @relation("PaymentObservationEndedBy")
-  regularizationsSubmitted  PaymentRegularization[] @relation("PaymentRegularizationSubmittedBy")
-  regularizationsDecided    PaymentRegularization[] @relation("PaymentRegularizationDecidedBy")
-  creditLedgerEntries       CreditLedgerEntry[]     @relation("CreditLedgerActor")
-  createdAvailabilityBlocks AvailabilityBlock[]     @relation("AvailabilityBlockCreatedBy")
-  endedAvailabilityBlocks   AvailabilityBlock[]     @relation("AvailabilityBlockEndedBy")
-  createdEvaluations        Evaluation[]            @relation("EvaluationCreatedBy")
-  cancelledEvaluations      Evaluation[]            @relation("EvaluationCancelledBy")
-  createdSupplies           Supply[]                @relation("SupplyCreatedBy")
-  recordedWithdrawals       Withdrawal[]            @relation("WithdrawalRecordedBy")
-  recordedSupplyRestocks    SupplyRestock[]         @relation("SupplyRestockRecordedBy")
-  studioSettingsVersions    StudioSettingsVersion[] @relation("StudioSettingsVersionCreatedBy")
-  recordedSalaryPayments    SalaryPayment[]         @relation("SalaryPaymentRecordedBy")
-  uploadedPayoutQrs         StaffPayoutQr[]         @relation("StaffPayoutQrUploadedBy")
-  payoutQrProblemsReported  StaffPayoutQr[]         @relation("StaffPayoutQrProblemReportedBy")
-  approvedPayStatements     PayStatement[]          @relation("PayStatementApprovedBy")
-  staffSalariesCreated      StaffSalary[]           @relation("StaffSalaryCreatedBy")
-  recordedExpenses          Expense[]               @relation("ExpenseRecordedBy")
-  voidedExpenses            Expense[]               @relation("ExpenseVoidedBy")
-  allowanceAdjustments      AllowanceAdjustment[]   @relation("AllowanceAdjustmentAuthor")
-  owedCampaignClasses       OwedCampaignClass[]     @relation("OwedCampaignClassAuthor")
-  contactedAlerts           ContactAlert[]          @relation("ContactAlertContactedBy")
+  storeReview                   Boolean                       @default(false) @map("store_review")
+  client                        Client?                       @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  staffMember                   StaffMember?                  @relation(fields: [staffMemberId], references: [id], onDelete: Restrict)
+  authenticationTokens          AuthenticationToken[]
+  authenticationSessions        AuthenticationSession[]
+  biometricKeys                 BiometricKey[]
+  emailChanges                  AccountEmailChange[]
+  staffEmailRequests            AuthenticationThrottleEvent[]
+  emailSuppressionsResolved     EmailSuppression[]            @relation("EmailSuppressionResolver")
+  auditRecords                  AuditRecord[]                 @relation("AuditActor")
+  impersonationsAsAdministrator ImpersonationSession[]        @relation("ImpersonationAdministrator")
+  cancelledSessions             Session[]
+  createdBookings               Booking[]                     @relation("BookingCreatedBy")
+  cancelledBookings             Booking[]                     @relation("BookingCancelledBy")
+  rescheduledBookings           Booking[]                     @relation("BookingRescheduledBy")
+  attendanceRecords             AttendanceRecord[]            @relation("AttendanceRecordedBy")
+  joinedWaitlistEntries         WaitlistEntry[]               @relation("WaitlistJoinedBy")
+  closedWaitlistEntries         WaitlistEntry[]               @relation("WaitlistClosedBy")
+  idempotencyRecords            IdempotencyRecord[]
+  notifications                 Notification[]
+  devices                       AccountDevice[]
+  ownedImageAssets              ImageAsset[]                  @relation("ImageAssetOwner")
+  createdPurchaseIntents        PurchaseIntent[]              @relation("PurchaseIntentCreatedBy")
+  submittedPayments             Payment[]                     @relation("PaymentSubmittedBy")
+  decidedPayments               Payment[]                     @relation("PaymentDecidedBy")
+  decidedFreezes                Freeze[]                      @relation("FreezeDecidedBy")
+  voidedPayments                Payment[]                     @relation("PaymentVoidedBy")
+  invoiceIssuedPayments         Payment[]                     @relation("PaymentInvoiceIssuedBy")
+  invoicesUploaded              PaymentInvoice[]              @relation("PaymentInvoiceUploadedBy")
+  invoicesRemoved               PaymentInvoice[]              @relation("PaymentInvoiceRemovedBy")
+  paymentsObserved              PaymentObservation[]          @relation("PaymentObservedBy")
+  observationsEnded             PaymentObservation[]          @relation("PaymentObservationEndedBy")
+  regularizationsSubmitted      PaymentRegularization[]       @relation("PaymentRegularizationSubmittedBy")
+  regularizationsDecided        PaymentRegularization[]       @relation("PaymentRegularizationDecidedBy")
+  creditLedgerEntries           CreditLedgerEntry[]           @relation("CreditLedgerActor")
+  createdAvailabilityBlocks     AvailabilityBlock[]           @relation("AvailabilityBlockCreatedBy")
+  endedAvailabilityBlocks       AvailabilityBlock[]           @relation("AvailabilityBlockEndedBy")
+  createdEvaluations            Evaluation[]                  @relation("EvaluationCreatedBy")
+  cancelledEvaluations          Evaluation[]                  @relation("EvaluationCancelledBy")
+  createdSupplies               Supply[]                      @relation("SupplyCreatedBy")
+  recordedWithdrawals           Withdrawal[]                  @relation("WithdrawalRecordedBy")
+  recordedSupplyRestocks        SupplyRestock[]               @relation("SupplyRestockRecordedBy")
+  studioSettingsVersions        StudioSettingsVersion[]       @relation("StudioSettingsVersionCreatedBy")
+  recordedSalaryPayments        SalaryPayment[]               @relation("SalaryPaymentRecordedBy")
+  uploadedPayoutQrs             StaffPayoutQr[]               @relation("StaffPayoutQrUploadedBy")
+  payoutQrProblemsReported      StaffPayoutQr[]               @relation("StaffPayoutQrProblemReportedBy")
+  approvedPayStatements         PayStatement[]                @relation("PayStatementApprovedBy")
+  staffSalariesCreated          StaffSalary[]                 @relation("StaffSalaryCreatedBy")
+  staffPayPeriodsCreated        StaffPayPeriod[]              @relation("StaffPayPeriodCreatedBy")
+  recordedExpenses              Expense[]                     @relation("ExpenseRecordedBy")
+  voidedExpenses                Expense[]                     @relation("ExpenseVoidedBy")
+  allowanceAdjustments          AllowanceAdjustment[]         @relation("AllowanceAdjustmentAuthor")
+  owedCampaignClasses           OwedCampaignClass[]           @relation("OwedCampaignClassAuthor")
+  contactedAlerts               ContactAlert[]                @relation("ContactAlertContactedBy")
   arrivalsRecorded              BookingArrival[]              @relation("BookingArrivalRecordedBy")
   arrivalsDeleted               BookingArrival[]              @relation("BookingArrivalDeletedBy")
   attendanceReviewsDecided      AttendanceReview[]            @relation("AttendanceReviewDecidedBy")
@@ -258,12 +259,12 @@ model Account {
   daysOffEnded                  NutritionistDayOff[]          @relation("DayOffEndedBy")
   clientContacts                ClientContact[]               @relation("ClientContactContactedBy")
   paymentMistakesReported       PaymentMistakeReport[]        @relation("PaymentMistakeReportedBy")
-  createdEquipment          Equipment[]             @relation("EquipmentCreatedBy")
-  createdEquipmentTypes     EquipmentType[]         @relation("EquipmentTypeCreatedBy")
-  reportedEquipmentIssues   EquipmentIssue[]        @relation("EquipmentIssueReportedBy")
-  resolvedEquipmentIssues   EquipmentIssue[]        @relation("EquipmentIssueResolvedBy")
-  feedback                  Feedback[]
-  closedCashCloses          CashClose[]             @relation("CashCloseClosedBy")
+  createdEquipment              Equipment[]                   @relation("EquipmentCreatedBy")
+  createdEquipmentTypes         EquipmentType[]               @relation("EquipmentTypeCreatedBy")
+  reportedEquipmentIssues       EquipmentIssue[]              @relation("EquipmentIssueReportedBy")
+  resolvedEquipmentIssues       EquipmentIssue[]              @relation("EquipmentIssueResolvedBy")
+  feedback                      Feedback[]
+  closedCashCloses              CashClose[]                   @relation("CashCloseClosedBy")
 
   @@map("accounts")
   @@schema("system")
@@ -422,22 +423,22 @@ model EmailSuppression {
 }
 
 model AuditRecord {
-  id             String         @id @default(uuid()) @db.Uuid
-  actionCode     String         @map("action_code")
-  outcome        AuditOutcome
-  actorKind      AuditActorKind @map("actor_kind")
-  actorAccountId String?        @map("actor_account_id") @db.Uuid
-  actorRole      StaffRole?     @map("actor_role")
-  targetType     String         @map("target_type")
-  targetId       String?        @map("target_id") @db.Uuid
-  branchId       String?        @map("branch_id") @db.Uuid
-  correlationId  String         @map("correlation_id") @db.Uuid
-  impersonationId String?       @map("impersonation_id") @db.Uuid
-  metadata       Json?
-  occurredAt     DateTime       @default(now()) @map("occurred_at") @db.Timestamptz(3)
-  actorAccount   Account?       @relation("AuditActor", fields: [actorAccountId], references: [id], onDelete: Restrict)
-  branch         Branch?        @relation(fields: [branchId], references: [id], onDelete: Restrict)
-  impersonation  ImpersonationSession? @relation(fields: [impersonationId], references: [id], onDelete: Restrict)
+  id              String                @id @default(uuid()) @db.Uuid
+  actionCode      String                @map("action_code")
+  outcome         AuditOutcome
+  actorKind       AuditActorKind        @map("actor_kind")
+  actorAccountId  String?               @map("actor_account_id") @db.Uuid
+  actorRole       StaffRole?            @map("actor_role")
+  targetType      String                @map("target_type")
+  targetId        String?               @map("target_id") @db.Uuid
+  branchId        String?               @map("branch_id") @db.Uuid
+  correlationId   String                @map("correlation_id") @db.Uuid
+  impersonationId String?               @map("impersonation_id") @db.Uuid
+  metadata        Json?
+  occurredAt      DateTime              @default(now()) @map("occurred_at") @db.Timestamptz(3)
+  actorAccount    Account?              @relation("AuditActor", fields: [actorAccountId], references: [id], onDelete: Restrict)
+  branch          Branch?               @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  impersonation   ImpersonationSession? @relation(fields: [impersonationId], references: [id], onDelete: Restrict)
 
   @@index([actorAccountId, occurredAt])
   @@index([targetType, targetId, occurredAt])
@@ -449,17 +450,17 @@ model AuditRecord {
 }
 
 model IdempotencyRecord {
-  id             String   @id @default(uuid()) @db.Uuid
-  accountId      String   @map("account_id") @db.Uuid
+  id             String    @id @default(uuid()) @db.Uuid
+  accountId      String    @map("account_id") @db.Uuid
   command        String
-  idempotencyKey String   @map("idempotency_key") @db.Uuid
-  requestHash    Bytes    @map("request_hash") @db.ByteA
-  responseStatus Int      @map("response_status")
-  responseBody   Json?    @map("response_body")
-  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  expiresAt      DateTime @map("expires_at") @db.Timestamptz(3)
+  idempotencyKey String    @map("idempotency_key") @db.Uuid
+  requestHash    Bytes     @map("request_hash") @db.ByteA
+  responseStatus Int       @map("response_status")
+  responseBody   Json?     @map("response_body")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt      DateTime  @map("expires_at") @db.Timestamptz(3)
   deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(3)
-  account        Account  @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  account        Account   @relation(fields: [accountId], references: [id], onDelete: Restrict)
 
   // (accountId, command, idempotencyKey) is unique among live rows only: a
   // partial index in the BE-011 migration.
@@ -533,39 +534,39 @@ model NotificationDelivery {
 }
 
 model ImageAsset {
-  id                String            @id @default(uuid()) @db.Uuid
-  ownerAccountId    String            @map("owner_account_id") @db.Uuid
-  purpose           ImageAssetPurpose
-  state             ImageAssetState   @default(PENDING)
-  pendingObjectKey  String            @unique @map("pending_object_key")
-  declaredMediaType ImageMediaType    @map("declared_media_type")
-  declaredByteSize  Int               @map("declared_byte_size")
-  declaredChecksum  Bytes             @map("declared_checksum") @db.ByteA
-  verifiedMediaType ImageMediaType?   @map("verified_media_type")
-  verifiedByteSize  Int?              @map("verified_byte_size")
-  verifiedChecksum  Bytes?            @map("verified_checksum") @db.ByteA
-  verifiedWidth     Int?              @map("verified_width")
-  verifiedHeight    Int?              @map("verified_height")
-  createdAt         DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
-  expiresAt         DateTime          @map("expires_at") @db.Timestamptz(3)
-  finalizedAt       DateTime?         @map("finalized_at") @db.Timestamptz(3)
-  processingStartedAt DateTime?       @map("processing_started_at") @db.Timestamptz(3)
-  failedAt          DateTime?         @map("failed_at") @db.Timestamptz(3)
-  failureCode       String?           @map("failure_code")
-  attachedAt        DateTime?         @map("attached_at") @db.Timestamptz(3)
-  deletionDueAt     DateTime?         @map("deletion_due_at") @db.Timestamptz(3)
-  deleteRequestedAt DateTime?         @map("delete_requested_at") @db.Timestamptz(3)
-  deletedAt         DateTime?         @map("deleted_at") @db.Timestamptz(3)
-  ownerAccount      Account           @relation("ImageAssetOwner", fields: [ownerAccountId], references: [id], onDelete: Restrict)
-  clientProfile     Client?           @relation("ClientProfileImage")
-  staffProfile      StaffMember?      @relation("StaffProfileImage")
-  promotions        Promotion[]
-  variants          ImageVariant[]
-  receiptPurchaseIntent PurchaseIntent? @relation("PurchaseIntentReceipt")
-  receiptPayment        Payment?        @relation("PaymentReceipt")
-  salaryPaymentReceipt  SalaryPayment?  @relation("SalaryPaymentReceipt")
-  staffPayoutQr         StaffPayoutQr?  @relation("StaffPayoutQrImage")
-  paymentInvoice        PaymentInvoice? @relation("PaymentInvoiceFile")
+  id                    String                 @id @default(uuid()) @db.Uuid
+  ownerAccountId        String                 @map("owner_account_id") @db.Uuid
+  purpose               ImageAssetPurpose
+  state                 ImageAssetState        @default(PENDING)
+  pendingObjectKey      String                 @unique @map("pending_object_key")
+  declaredMediaType     ImageMediaType         @map("declared_media_type")
+  declaredByteSize      Int                    @map("declared_byte_size")
+  declaredChecksum      Bytes                  @map("declared_checksum") @db.ByteA
+  verifiedMediaType     ImageMediaType?        @map("verified_media_type")
+  verifiedByteSize      Int?                   @map("verified_byte_size")
+  verifiedChecksum      Bytes?                 @map("verified_checksum") @db.ByteA
+  verifiedWidth         Int?                   @map("verified_width")
+  verifiedHeight        Int?                   @map("verified_height")
+  createdAt             DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt             DateTime               @map("expires_at") @db.Timestamptz(3)
+  finalizedAt           DateTime?              @map("finalized_at") @db.Timestamptz(3)
+  processingStartedAt   DateTime?              @map("processing_started_at") @db.Timestamptz(3)
+  failedAt              DateTime?              @map("failed_at") @db.Timestamptz(3)
+  failureCode           String?                @map("failure_code")
+  attachedAt            DateTime?              @map("attached_at") @db.Timestamptz(3)
+  deletionDueAt         DateTime?              @map("deletion_due_at") @db.Timestamptz(3)
+  deleteRequestedAt     DateTime?              @map("delete_requested_at") @db.Timestamptz(3)
+  deletedAt             DateTime?              @map("deleted_at") @db.Timestamptz(3)
+  ownerAccount          Account                @relation("ImageAssetOwner", fields: [ownerAccountId], references: [id], onDelete: Restrict)
+  clientProfile         Client?                @relation("ClientProfileImage")
+  staffProfile          StaffMember?           @relation("StaffProfileImage")
+  promotions            Promotion[]
+  variants              ImageVariant[]
+  receiptPurchaseIntent PurchaseIntent?        @relation("PurchaseIntentReceipt")
+  receiptPayment        Payment?               @relation("PaymentReceipt")
+  salaryPaymentReceipt  SalaryPayment?         @relation("SalaryPaymentReceipt")
+  staffPayoutQr         StaffPayoutQr?         @relation("StaffPayoutQrImage")
+  paymentInvoice        PaymentInvoice?        @relation("PaymentInvoiceFile")
   paymentRegularization PaymentRegularization? @relation("PaymentRegularizationReceipt")
 
   @@index([ownerAccountId, state])
@@ -631,23 +632,23 @@ enum FeedbackPlatform {
 }
 
 model Feedback {
-  id          String           @id @db.Uuid
-  accountId   String           @map("account_id") @db.Uuid
-  app         FeedbackApp
+  id         String           @id @db.Uuid
+  accountId  String           @map("account_id") @db.Uuid
+  app        FeedbackApp
   // The sender's Role when it was sent (`client` or a StaffRole value).
-  senderRole  String           @map("sender_role")
-  type        FeedbackType
-  text        String
-  appVersion  String           @map("app_version")
-  appBuild    String           @map("app_build")
-  platform    FeedbackPlatform
-  osVersion   String           @map("os_version")
-  status      FeedbackStatus   @default(NEW)
-  changeNote  String?          @map("change_note")
-  triagedAt   DateTime?        @map("triaged_at") @db.Timestamptz(3)
-  createdAt   DateTime         @map("created_at") @db.Timestamptz(3)
-  deletedAt   DateTime?        @map("deleted_at") @db.Timestamptz(3)
-  account     Account          @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  senderRole String           @map("sender_role")
+  type       FeedbackType
+  text       String
+  appVersion String           @map("app_version")
+  appBuild   String           @map("app_build")
+  platform   FeedbackPlatform
+  osVersion  String           @map("os_version")
+  status     FeedbackStatus   @default(NEW)
+  changeNote String?          @map("change_note")
+  triagedAt  DateTime?        @map("triaged_at") @db.Timestamptz(3)
+  createdAt  DateTime         @map("created_at") @db.Timestamptz(3)
+  deletedAt  DateTime?        @map("deleted_at") @db.Timestamptz(3)
+  account    Account          @relation(fields: [accountId], references: [id], onDelete: Restrict)
 
   @@index([accountId, createdAt])
   @@index([createdAt])

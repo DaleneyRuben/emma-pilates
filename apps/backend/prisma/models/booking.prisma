@@ -37,50 +37,50 @@ enum StaffGender {
 }
 
 model Client {
-  id                  String          @id @default(uuid()) @db.Uuid
-  name                String
-  phone               String?
-  profileImageAssetId String?         @unique @map("profile_image_asset_id") @db.Uuid
-  referralCode        String          @unique @map("referral_code")
+  id                    String                    @id @default(uuid()) @db.Uuid
+  name                  String
+  phone                 String?
+  profileImageAssetId   String?                   @unique @map("profile_image_asset_id") @db.Uuid
+  referralCode          String                    @unique @map("referral_code")
   // BKM-017: when she last changed her own code (one change every 30 days).
-  referralCodeChangedAt DateTime?     @map("referral_code_changed_at") @db.Timestamptz(3)
+  referralCodeChangedAt DateTime?                 @map("referral_code_changed_at") @db.Timestamptz(3)
   // Follow-up 294 §3: the Invoice Data she saves once, both or neither, and
   // whether her payments ask for the invoice by default.
-  invoiceTaxId          String?       @map("invoice_tax_id")
-  invoiceName           String?       @map("invoice_name")
-  invoiceEveryPayment   Boolean       @default(false) @map("invoice_every_payment")
-  invoiceDataUpdatedAt  DateTime?     @map("invoice_data_updated_at") @db.Timestamptz(3)
+  invoiceTaxId          String?                   @map("invoice_tax_id")
+  invoiceName           String?                   @map("invoice_name")
+  invoiceEveryPayment   Boolean                   @default(false) @map("invoice_every_payment")
+  invoiceDataUpdatedAt  DateTime?                 @map("invoice_data_updated_at") @db.Timestamptz(3)
   // Board M0: when she closed the welcome screen; it shows once.
-  welcomeSeenAt         DateTime?     @map("welcome_seen_at") @db.Timestamptz(3)
-  createdAt           DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt           DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
-  deletedAt           DateTime?       @map("deleted_at") @db.Timestamptz(3)
-  account             Account?
-  subscriptions       Subscription[]
-  allowanceAdjustments AllowanceAdjustment[]
-  owedCampaignClasses OwedCampaignClass[]
-  bookings            Booking[]
-  waitlistEntries     WaitlistEntry[]
-  profileImageAsset   ImageAsset?     @relation("ClientProfileImage", fields: [profileImageAssetId], references: [id], onDelete: Restrict)
-  purchaseIntents     PurchaseIntent[]
-  payments            Payment[]
-  creditReservations  CreditReservation[]
-  creditLedgerEntries CreditLedgerEntry[]
-  referralsMade       Referral[]      @relation("ReferralReferrer")
-  referralReceived    Referral?       @relation("ReferralReferred")
-  referralCodes       ReferralCode[]
-  guestPassesHosted   GuestPass[]     @relation("GuestPassHost")
-  guestPassesReceived GuestPass[]     @relation("GuestPassFriend")
-  evaluations         Evaluation[]
-  promotionsConsents  ClientPromotionsConsent[]
-  founderMembership   FounderMembership?
-  freezes             Freeze[]
-  lifecycleMessages   LifecycleMessage[]
-  contactAlerts       ContactAlert[]
-  presaleInterest     PresaleInterest?
+  welcomeSeenAt         DateTime?                 @map("welcome_seen_at") @db.Timestamptz(3)
+  createdAt             DateTime                  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime                  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt             DateTime?                 @map("deleted_at") @db.Timestamptz(3)
+  account               Account?
+  subscriptions         Subscription[]
+  allowanceAdjustments  AllowanceAdjustment[]
+  owedCampaignClasses   OwedCampaignClass[]
+  bookings              Booking[]
+  waitlistEntries       WaitlistEntry[]
+  profileImageAsset     ImageAsset?               @relation("ClientProfileImage", fields: [profileImageAssetId], references: [id], onDelete: Restrict)
+  purchaseIntents       PurchaseIntent[]
+  payments              Payment[]
+  creditReservations    CreditReservation[]
+  creditLedgerEntries   CreditLedgerEntry[]
+  referralsMade         Referral[]                @relation("ReferralReferrer")
+  referralReceived      Referral?                 @relation("ReferralReferred")
+  referralCodes         ReferralCode[]
+  guestPassesHosted     GuestPass[]               @relation("GuestPassHost")
+  guestPassesReceived   GuestPass[]               @relation("GuestPassFriend")
+  evaluations           Evaluation[]
+  promotionsConsents    ClientPromotionsConsent[]
+  founderMembership     FounderMembership?
+  freezes               Freeze[]
+  lifecycleMessages     LifecycleMessage[]
+  contactAlerts         ContactAlert[]
+  presaleInterest       PresaleInterest?
   contacts              ClientContact[]
-  acquisitions        ClientAcquisition[] @relation("AcquiredClient")
-  acquisitionsReferred ClientAcquisition[] @relation("AcquisitionReferrerClient")
+  acquisitions          ClientAcquisition[]       @relation("AcquiredClient")
+  acquisitionsReferred  ClientAcquisition[]       @relation("AcquisitionReferrerClient")
 
   @@map("clients")
   @@schema("booking")
@@ -118,21 +118,21 @@ model FounderMembership {
 // Subscription. A refused row does not count, so the unique index is partial
 // (migration 20261029200000). Prisma cannot model that predicate.
 model Freeze {
-  id                 String      @id @default(uuid()) @db.Uuid
-  subscriptionId     String      @map("subscription_id") @db.Uuid
-  clientId           String      @map("client_id") @db.Uuid
-  startsOn           DateTime    @map("starts_on") @db.Date
-  endsOn             DateTime    @map("ends_on") @db.Date
+  id                 String       @id @default(uuid()) @db.Uuid
+  subscriptionId     String       @map("subscription_id") @db.Uuid
+  clientId           String       @map("client_id") @db.Uuid
+  startsOn           DateTime     @map("starts_on") @db.Date
+  endsOn             DateTime     @map("ends_on") @db.Date
   reason             String
-  state              FreezeState @default(REQUESTED)
+  state              FreezeState  @default(REQUESTED)
   // W16 B/C (owner 2026-11-19): why it was refused, sent to the Client.
-  refusalReason      String?     @map("refusal_reason")
-  decidedByAccountId String?     @map("decided_by_account_id") @db.Uuid
-  decidedAt          DateTime?   @map("decided_at") @db.Timestamptz(3)
-  auditRecordId      String?     @map("audit_record_id") @db.Uuid
-  createdAt          DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt          DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
-  deletedAt          DateTime?   @map("deleted_at") @db.Timestamptz(3)
+  refusalReason      String?      @map("refusal_reason")
+  decidedByAccountId String?      @map("decided_by_account_id") @db.Uuid
+  decidedAt          DateTime?    @map("decided_at") @db.Timestamptz(3)
+  auditRecordId      String?      @map("audit_record_id") @db.Uuid
+  createdAt          DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt          DateTime?    @map("deleted_at") @db.Timestamptz(3)
   subscription       Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Restrict)
   client             Client       @relation(fields: [clientId], references: [id], onDelete: Restrict)
   decidedByAccount   Account?     @relation("FreezeDecidedBy", fields: [decidedByAccountId], references: [id], onDelete: Restrict)
@@ -144,34 +144,35 @@ model Freeze {
 }
 
 model StaffMember {
-  id                  String                  @id @default(uuid()) @db.Uuid
-  name                String
-  phone               String?
-  role                StaffRole
-  gender              StaffGender             @default(FEMALE)
+  id                    String                  @id @default(uuid()) @db.Uuid
+  name                  String
+  phone                 String?
+  role                  StaffRole
+  gender                StaffGender             @default(FEMALE)
   // BKM-011: a Trainer's personal Referral Code, set by the Administrator.
   // Unique among live rows: a partial index in the BKM-011 migration.
-  referralCode        String?                 @map("referral_code")
+  referralCode          String?                 @map("referral_code")
   // BKM-017: when she last changed her own code (one change every 30 days).
-  referralCodeChangedAt DateTime?             @map("referral_code_changed_at") @db.Timestamptz(3)
-  profileImageAssetId String?                 @unique @map("profile_image_asset_id") @db.Uuid
-  createdAt           DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt           DateTime                @updatedAt @map("updated_at") @db.Timestamptz(3)
-  deletedAt           DateTime?               @map("deleted_at") @db.Timestamptz(3)
-  account             Account?
-  profileImageAsset   ImageAsset?             @relation("StaffProfileImage", fields: [profileImageAssetId], references: [id], onDelete: Restrict)
-  branchAssignments   StaffBranchAssignment[]
-  schedules           SessionSchedule[]
-  sessions            Session[]
-  availabilityBlocks  AvailabilityBlock[]
-  evaluationSlots     EvaluationSlot[]
-  salaryPayments      SalaryPayment[]
-  payStatements       PayStatement[]
-  payoutQrs           StaffPayoutQr[]
-  salaries            StaffSalary[]
-  impersonations      ImpersonationSession[]
-  acquisitionsReferred ClientAcquisition[]
-  referralCodes       ReferralCode[]
+  referralCodeChangedAt DateTime?               @map("referral_code_changed_at") @db.Timestamptz(3)
+  profileImageAssetId   String?                 @unique @map("profile_image_asset_id") @db.Uuid
+  createdAt             DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime                @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt             DateTime?               @map("deleted_at") @db.Timestamptz(3)
+  account               Account?
+  profileImageAsset     ImageAsset?             @relation("StaffProfileImage", fields: [profileImageAssetId], references: [id], onDelete: Restrict)
+  branchAssignments     StaffBranchAssignment[]
+  schedules             SessionSchedule[]
+  sessions              Session[]
+  availabilityBlocks    AvailabilityBlock[]
+  evaluationSlots       EvaluationSlot[]
+  salaryPayments        SalaryPayment[]
+  payStatements         PayStatement[]
+  payoutQrs             StaffPayoutQr[]
+  salaries              StaffSalary[]
+  payPeriods            StaffPayPeriod[]
+  impersonations        ImpersonationSession[]
+  acquisitionsReferred  ClientAcquisition[]
+  referralCodes         ReferralCode[]
   daysOff               NutritionistDayOff[]
 
   @@map("staff_members")
@@ -179,31 +180,31 @@ model StaffMember {
 }
 
 model Branch {
-  id               String                  @id @default(uuid()) @db.Uuid
-  name             String
-  address          String
+  id                 String                  @id @default(uuid()) @db.Uuid
+  name               String
+  address            String
   // «El estudio»: the Google Maps link behind «Cómo llegar» (https only).
-  mapsUrl          String?                 @map("maps_url")
-  createdAt        DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt        DateTime                @updatedAt @map("updated_at") @db.Timestamptz(3)
-  archivedAt       DateTime?               @map("archived_at") @db.Timestamptz(3)
+  mapsUrl            String?                 @map("maps_url")
+  createdAt          DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime                @updatedAt @map("updated_at") @db.Timestamptz(3)
+  archivedAt         DateTime?               @map("archived_at") @db.Timestamptz(3)
   // AFT-039: the hidden «Sede Revisión» Branch. Real Clients and the admin
   // web never see it; store-review Accounts see only it. At most one: a
   // partial unique index in the migration.
-  storeReview      Boolean                 @default(false) @map("store_review")
-  staffAssignments StaffBranchAssignment[]
-  auditRecords     AuditRecord[]
-  schedules        SessionSchedule[]
-  sessions         Session[]
-  cashPayments     Payment[]
+  storeReview        Boolean                 @default(false) @map("store_review")
+  staffAssignments   StaffBranchAssignment[]
+  auditRecords       AuditRecord[]
+  schedules          SessionSchedule[]
+  sessions           Session[]
+  cashPayments       Payment[]
   availabilityBlocks AvailabilityBlock[]
-  evaluationSlots  EvaluationSlot[]
-  supplies         Supply[]
-  expenses         Expense[]
-  equipment        Equipment[]
-  equipmentStocks  EquipmentStock[]
-  cashCloses       CashClose[]
-  whatsappNumbers  BranchWhatsappNumber[]
+  evaluationSlots    EvaluationSlot[]
+  supplies           Supply[]
+  expenses           Expense[]
+  equipment          Equipment[]
+  equipmentStocks    EquipmentStock[]
+  cashCloses         CashClose[]
+  whatsappNumbers    BranchWhatsappNumber[]
 
   @@map("branches")
   @@schema("booking")

@@ -34,27 +34,27 @@ enum AllowanceAdjustmentReason {
 }
 
 model Plan {
-  id             String         @id @default(uuid()) @db.Uuid
-  name           String
+  id                       String           @id @default(uuid()) @db.Uuid
+  name                     String
   // Deprecated (booking ADR-0005): nothing writes it; the contract derives
   // durationMonths from durationDays for old builds.
-  durationMonths Int?           @map("duration_months") @db.SmallInt
-  durationDays   Int            @map("duration_days") @db.SmallInt
+  durationMonths           Int?             @map("duration_months") @db.SmallInt
+  durationDays             Int              @map("duration_days") @db.SmallInt
   // Deprecated (booking ADR-0016): the Weekly Cap is gone; nothing reads it.
-  weeklyClassCap Int?           @map("weekly_class_cap") @db.SmallInt
+  weeklyClassCap           Int?             @map("weekly_class_cap") @db.SmallInt
   // Booking ADR-0016: advice the apps show, never enforced (1 to 7).
-  recommendedWeeklyClasses Int? @map("recommended_weekly_classes") @db.SmallInt
+  recommendedWeeklyClasses Int?             @map("recommended_weekly_classes") @db.SmallInt
   // A short label on its card in «Elige tu plan» (1 to 20 characters).
-  badge          String?
-  classAllowance Int            @map("class_allowance")
-  priceCentavos  Int            @map("price_centavos")
-  displayOrder   Int            @map("display_order")
-  hiddenAt       DateTime?      @map("hidden_at") @db.Timestamptz(3)
-  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
-  subscriptions  Subscription[]
-  purchaseIntents PurchaseIntent[]
-  payments       Payment[]
+  badge                    String?
+  classAllowance           Int              @map("class_allowance")
+  priceCentavos            Int              @map("price_centavos")
+  displayOrder             Int              @map("display_order")
+  hiddenAt                 DateTime?        @map("hidden_at") @db.Timestamptz(3)
+  createdAt                DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  subscriptions            Subscription[]
+  purchaseIntents          PurchaseIntent[]
+  payments                 Payment[]
 
   @@index([hiddenAt, displayOrder, id])
   @@map("plans")
@@ -108,38 +108,38 @@ model SessionSchedule {
 }
 
 model Session {
-  id                           String                    @id @default(uuid()) @db.Uuid
-  sessionScheduleId            String?                   @map("session_schedule_id") @db.Uuid
-  branchId                     String                    @map("branch_id") @db.Uuid
-  classTypeId                  String                    @map("class_type_id") @db.Uuid
-  trainerStaffMemberId         String                    @map("trainer_staff_member_id") @db.Uuid
-  startsAt                     DateTime                  @map("starts_at") @db.Timestamptz(3)
+  id                              String                    @id @default(uuid()) @db.Uuid
+  sessionScheduleId               String?                   @map("session_schedule_id") @db.Uuid
+  branchId                        String                    @map("branch_id") @db.Uuid
+  classTypeId                     String                    @map("class_type_id") @db.Uuid
+  trainerStaffMemberId            String                    @map("trainer_staff_member_id") @db.Uuid
+  startsAt                        DateTime                  @map("starts_at") @db.Timestamptz(3)
   // The schedule occurrence a generated Session stands for; never moves (ADM-001).
-  occurrenceStartsAt           DateTime?                 @map("occurrence_starts_at") @db.Timestamptz(3)
-  endsAt                       DateTime                  @map("ends_at") @db.Timestamptz(3)
-  capacity                     Int                       @db.SmallInt
-  state                        SessionState              @default(SCHEDULED)
-  isException                  Boolean                   @default(false) @map("is_exception")
-  cancellationCause            SessionCancellationCause? @map("cancellation_cause")
-  cancelledAt                  DateTime?                 @map("cancelled_at") @db.Timestamptz(3)
-  cancelledByAccountId         String?                   @map("cancelled_by_account_id") @db.Uuid
-  cancellationNote             String?                   @map("cancellation_note")
+  occurrenceStartsAt              DateTime?                 @map("occurrence_starts_at") @db.Timestamptz(3)
+  endsAt                          DateTime                  @map("ends_at") @db.Timestamptz(3)
+  capacity                        Int                       @db.SmallInt
+  state                           SessionState              @default(SCHEDULED)
+  isException                     Boolean                   @default(false) @map("is_exception")
+  cancellationCause               SessionCancellationCause? @map("cancellation_cause")
+  cancelledAt                     DateTime?                 @map("cancelled_at") @db.Timestamptz(3)
+  cancelledByAccountId            String?                   @map("cancelled_by_account_id") @db.Uuid
+  cancellationNote                String?                   @map("cancellation_note")
   // The one-time Minimum Bookings check (ADR-0007, BKM-009); the column kept
   // BOOK-004's name when the zero-booking check became this check.
-  minimumBookingsCheckCompletedAt DateTime?              @map("empty_booking_check_completed_at") @db.Timestamptz(3)
+  minimumBookingsCheckCompletedAt DateTime?                 @map("empty_booking_check_completed_at") @db.Timestamptz(3)
   // Live Bookings when the Cancellation Window closed; Trainer pay counts them.
-  bookingsAtWindowClose        Int?                      @map("bookings_at_window_close") @db.SmallInt
+  bookingsAtWindowClose           Int?                      @map("bookings_at_window_close") @db.SmallInt
   // The one «Falta tomar asistencia» push, 30 minutes after the end.
   attendanceReminderSentAt        DateTime?                 @map("attendance_reminder_sent_at") @db.Timestamptz(3)
-  createdAt                    DateTime                  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt                    DateTime                  @updatedAt @map("updated_at") @db.Timestamptz(3)
-  sessionSchedule              SessionSchedule?          @relation(fields: [sessionScheduleId], references: [id], onDelete: Restrict)
-  branch                       Branch                    @relation(fields: [branchId], references: [id], onDelete: Restrict)
-  classType                    ClassType                 @relation(fields: [classTypeId], references: [id], onDelete: Restrict)
-  trainer                      StaffMember               @relation(fields: [trainerStaffMemberId], references: [id], onDelete: Restrict)
-  cancelledByAccount           Account?                  @relation(fields: [cancelledByAccountId], references: [id], onDelete: Restrict)
-  bookings                     Booking[]
-  waitlistEntries              WaitlistEntry[]
+  createdAt                       DateTime                  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                       DateTime                  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  sessionSchedule                 SessionSchedule?          @relation(fields: [sessionScheduleId], references: [id], onDelete: Restrict)
+  branch                          Branch                    @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  classType                       ClassType                 @relation(fields: [classTypeId], references: [id], onDelete: Restrict)
+  trainer                         StaffMember               @relation(fields: [trainerStaffMemberId], references: [id], onDelete: Restrict)
+  cancelledByAccount              Account?                  @relation(fields: [cancelledByAccountId], references: [id], onDelete: Restrict)
+  bookings                        Booking[]
+  waitlistEntries                 WaitlistEntry[]
   attendanceReviews               AttendanceReview[]
 
   @@unique([sessionScheduleId, occurrenceStartsAt])
@@ -152,29 +152,29 @@ model Session {
 }
 
 model Subscription {
-  id                      String            @id @default(uuid()) @db.Uuid
-  clientId                String            @map("client_id") @db.Uuid
-  planId                  String            @map("plan_id") @db.Uuid
-  planNameSnapshot        String            @map("plan_name_snapshot")
+  id                      String                @id @default(uuid()) @db.Uuid
+  clientId                String                @map("client_id") @db.Uuid
+  planId                  String                @map("plan_id") @db.Uuid
+  planNameSnapshot        String                @map("plan_name_snapshot")
   // Deprecated (booking ADR-0005): nothing writes it.
-  durationMonthsSnapshot  Int?              @map("duration_months_snapshot") @db.SmallInt
-  durationDaysSnapshot    Int               @map("duration_days_snapshot") @db.SmallInt
-  weeklyClassCapSnapshot  Int?              @map("weekly_class_cap_snapshot") @db.SmallInt
-  originalClassAllowance  Int               @map("original_class_allowance")
-  remainingClassAllowance Int               @map("remaining_class_allowance")
-  startsOn                DateTime          @map("starts_on") @db.Date
-  endsOn                  DateTime          @map("ends_on") @db.Date
+  durationMonthsSnapshot  Int?                  @map("duration_months_snapshot") @db.SmallInt
+  durationDaysSnapshot    Int                   @map("duration_days_snapshot") @db.SmallInt
+  weeklyClassCapSnapshot  Int?                  @map("weekly_class_cap_snapshot") @db.SmallInt
+  originalClassAllowance  Int                   @map("original_class_allowance")
+  remainingClassAllowance Int                   @map("remaining_class_allowance")
+  startsOn                DateTime              @map("starts_on") @db.Date
+  endsOn                  DateTime              @map("ends_on") @db.Date
   // A void may end the Subscription the day before it started (ADR-0012).
-  endedByVoid             Boolean           @default(false) @map("ended_by_void")
-  state                   SubscriptionState @default(ACTIVE)
-  activatedAt             DateTime          @map("activated_at") @db.Timestamptz(3)
-  expiredAt               DateTime?         @map("expired_at") @db.Timestamptz(3)
-  paymentId               String?           @unique @map("payment_id") @db.Uuid
-  createdAt               DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt               DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
-  client                  Client            @relation(fields: [clientId], references: [id], onDelete: Restrict)
-  plan                    Plan              @relation(fields: [planId], references: [id], onDelete: Restrict)
-  payment                 Payment?          @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  endedByVoid             Boolean               @default(false) @map("ended_by_void")
+  state                   SubscriptionState     @default(ACTIVE)
+  activatedAt             DateTime              @map("activated_at") @db.Timestamptz(3)
+  expiredAt               DateTime?             @map("expired_at") @db.Timestamptz(3)
+  paymentId               String?               @unique @map("payment_id") @db.Uuid
+  createdAt               DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt               DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
+  client                  Client                @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  plan                    Plan                  @relation(fields: [planId], references: [id], onDelete: Restrict)
+  payment                 Payment?              @relation(fields: [paymentId], references: [id], onDelete: Restrict)
   bookings                Booking[]
   evaluations             Evaluation[]
   freezes                 Freeze[]

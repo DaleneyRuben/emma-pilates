@@ -194,6 +194,24 @@ export const applyDevelopmentFixtures = async (
           });
         }
 
+        // AFT-027: a Trainer is paid by month until the Administrator picks
+        // another period, as the migration started every Trainer.
+        const periodless =
+          member.role === 'trainer' &&
+          (await transaction.staffPayPeriod.findFirst({
+            where: { staffMemberId: member.id, deletedAt: null },
+            select: { id: true },
+          })) === null;
+        if (periodless) {
+          await transaction.staffPayPeriod.create({
+            data: {
+              staffMemberId: member.id,
+              period: 'MONTHLY',
+              effectiveFrom: salariesFrom,
+            },
+          });
+        }
+
         await upsertAccount(transaction, {
           email: member.email,
           passwordHash: input.passwordHash,
