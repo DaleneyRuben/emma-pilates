@@ -190,11 +190,12 @@ describe("Mis facturas", () => {
 
     expect(await screen.findByText("Factura · 1 de 2")).toBeOnTheScreen();
     expect(await screen.findByLabelText("Página 2 de 2")).toBeOnTheScreen();
-    // C17v: the viewer's «Descargar» is white on the dark 600 ground.
+    // C17v (follow-up 341a): the viewer's «Descargar» is the standard
+    // primary button on its light ground.
     const viewer = within(screen.getByTestId("pdf-invoice-viewer"));
     expect(viewer.getByRole("button", { name: "Descargar" })).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#FFFBFB",
+      backgroundColor: "#93615D",
+      borderColor: "#93615D",
     });
     const downloads = screen.getAllByRole("button", { name: "Descargar" });
     await fireEvent.press(downloads[downloads.length - 1]);
