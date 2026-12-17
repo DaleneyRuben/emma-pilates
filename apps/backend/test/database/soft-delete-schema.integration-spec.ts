@@ -32,6 +32,7 @@ describe('soft delete schema', () => {
       'back_office.expense_categories',
       'back_office.pay_statement_lines',
       'back_office.pay_statements',
+      'back_office.staff_pay_periods',
       'back_office.staff_salaries',
       'booking.allowance_adjustments',
       'booking.booking_arrivals',
