@@ -284,16 +284,9 @@ export const earlierMonths = (statements: EarningStatement[], month: Date) => {
             ),
           )
           .reduce((sum, line) => sum + line.amountCentavos, 0);
-      const coordinator =
-        inMonth.some((statement) =>
-          statement.lines.some((line) => line.kind === 'BASE'),
-        ) &&
-        inMonth.some(
-          (statement) =>
-            statement.lines.some(
-              (line) => line.kind === 'NEW_CLIENT' || line.kind === 'BONUS',
-            ) || statement.lines.some((line) => line.detail === 'Base'),
-        );
+      const coordinator = inMonth.some((statement) =>
+        statement.lines.some((line) => line.kind === 'BASE'),
+      );
       return {
         month: earned,
         totalCentavos: inMonth.reduce(
