@@ -57,15 +57,45 @@ const standingText: Record<EarningPeriodDto["standing"], string> = {
   running: "en curso",
 };
 
-/** «Tus pagos del mes»: one row per period, clipped to the month. */
-export const periodLines = (periods: EarningPeriodDto[]): EarningLine[] =>
-  periods.map((period) => ({
-    key: period.statementId,
-    label: period.label,
-    detail: period.standing === "paid" ? paidOn(period.paidOn) : standingText[period.standing],
-    amount: formatMoney(period.amountCentavos),
-    statementId: period.statementId,
-  }));
+// «6 clases», «6 clases hasta hoy» while the period runs; nothing with none.
+function classes(period: EarningPeriodDto): string | null {
+  const count = period.classCount;
+  if (count <= 0) return null;
+  const noun = count === 1 ? "1 clase" : `${count} clases`;
+  return period.standing === "running" ? `${noun} hasta hoy` : noun;
+}
+
+/** E-M10q: a whole month's payment day has no weekday, «pagado el 1 dic». */
+const monthPaidOn = (date: string | null) =>
+  date === null ? "pagado" : `pagado el ${dayMonth(date)}`;
+
+/**
+ * «Tus pagos del mes»: one row per period, clipped to the month, with her
+ * classes in it. A whole month reads «Noviembre, por mes» (E-M10q); for the
+ * Nutritionist (`perEvaluation`) it is the month paid before she was paid
+ * per evaluation (E-M10n), which its line says instead.
+ */
+export const periodLines = (periods: EarningPeriodDto[], perEvaluation: boolean): EarningLine[] =>
+  periods.map((period) => {
+    const month = period.kind === "month";
+    const before = month && perEvaluation;
+    const state =
+      period.standing !== "paid"
+        ? standingText[period.standing]
+        : month && !before
+          ? monthPaidOn(period.paidOn)
+          : paidOn(period.paidOn);
+    const detail = [before ? "Por mes, antes del cambio" : classes(period), state]
+      .filter((part) => part !== null)
+      .join(" · ");
+    return {
+      key: period.statementId,
+      label: month && !before ? `${period.label}, por mes` : period.label,
+      detail,
+      amount: formatMoney(period.amountCentavos),
+      statementId: period.statementId,
+    };
+  });
 
 const conceptLabel: Record<EarningConceptDto["kind"], string> = {
   base: "Base",

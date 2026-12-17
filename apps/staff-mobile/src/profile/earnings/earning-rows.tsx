@@ -67,13 +67,13 @@ export function EarningRows({
   );
 }
 
-/** «Meses anteriores»: each month with its total and whether it is paid; each opens. */
+/** «Meses anteriores»: each month with its total and whether it is paid; each opens (its month, or the Coordinator's liquidación). */
 export function EarlierMonths({
   months,
   onOpen,
 }: {
   months: OwnEarlierMonthDto[];
-  onOpen: (month: string) => void;
+  onOpen: (month: OwnEarlierMonthDto) => void;
 }) {
   return (
     <RowCard label="Meses anteriores">
@@ -86,7 +86,7 @@ export function EarlierMonths({
             accessibilityLabel={`${title}, ${amount}, ${line}`}
             accessibilityRole="button"
             key={month.month}
-            onPress={() => onOpen(month.month)}
+            onPress={() => onOpen(month)}
             style={({ pressed }) => [styles.monthRow, pressed && styles.pressed]}
             testID="earlier-month-row"
           >

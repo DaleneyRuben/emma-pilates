@@ -67,7 +67,11 @@ function MonthMakeUp({
         />
       )}
       {periods.length === 0 ? null : (
-        <EarningRows label="Tus pagos del mes" lines={periodLines(periods)} onOpen={onOpen} />
+        <EarningRows
+          label="Tus pagos del mes"
+          lines={periodLines(periods, evaluations !== null)}
+          onOpen={onOpen}
+        />
       )}
     </>
   );
@@ -150,7 +154,12 @@ export function MonthEarningsScreen({
             {earnings.months.length === 0 ? null : (
               <EarlierMonths
                 months={earnings.months}
-                onOpen={(earlier) => navigation.replace("MonthEarnings", { month: earlier })}
+                onOpen={(earlier) =>
+                  // E-M10c: the Coordinator's earlier month opens her liquidación (E-M06e).
+                  earlier.statementId === null
+                    ? navigation.replace("MonthEarnings", { month: earlier.month })
+                    : openStatement(earlier.statementId)
+                }
               />
             )}
           </FootColumnScrollView>
