@@ -11661,6 +11661,72 @@
         ]
       }
     },
+    "/api/v1/staff-members/current/earnings": {
+      "get": {
+        "operationId": "getCurrentStaffEarnings",
+        "parameters": [
+          {
+            "name": "month",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "2026-12"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnMonthEarningsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "OwnPay"
+        ]
+      }
+    },
+    "/api/v1/staff-members/current/earnings/months": {
+      "get": {
+        "operationId": "listCurrentStaffEarningMonths",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OwnEarlierMonthDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "OwnPay"
+        ]
+      }
+    },
     "/api/v1/staff-members/current/salary-payments": {
       "get": {
         "operationId": "listCurrentStaffSalaryPayments",
@@ -23658,6 +23724,214 @@
           "amountCentavos",
           "paidOn",
           "receiptUrl"
+        ]
+      },
+      "EarningPeriodDto": {
+        "type": "object",
+        "properties": {
+          "statementId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string",
+            "description": "«Semana 7–13 dic», «1–15 dic», «Diciembre»"
+          },
+          "periodStart": {
+            "type": "string",
+            "format": "date"
+          },
+          "periodEnd": {
+            "type": "string",
+            "format": "date",
+            "description": "Exclusive"
+          },
+          "amountCentavos": {
+            "type": "number",
+            "description": "BOB centavos earned in the month read"
+          },
+          "standing": {
+            "type": "string",
+            "enum": [
+              "paid",
+              "in_review",
+              "running"
+            ],
+            "description": "in_review: over, waiting to be paid; running: still going"
+          },
+          "paidOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          }
+        },
+        "required": [
+          "statementId",
+          "label",
+          "periodStart",
+          "periodEnd",
+          "amountCentavos",
+          "standing",
+          "paidOn"
+        ]
+      },
+      "EarningConceptDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "base",
+              "new_clients",
+              "renewal_bonus"
+            ]
+          },
+          "amountCentavos": {
+            "type": "number",
+            "nullable": true,
+            "description": "BOB centavos; null while «Por calcular»"
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true,
+            "description": "«4 × Bs 50 · 1 × Bs 80»"
+          },
+          "decidedOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "The day a bonus still to be decided is decided"
+          }
+        },
+        "required": [
+          "kind",
+          "amountCentavos",
+          "detail",
+          "decidedOn"
+        ]
+      },
+      "EarningEvaluationsDto": {
+        "type": "object",
+        "properties": {
+          "paidCount": {
+            "type": "number"
+          },
+          "paidCentavos": {
+            "type": "number",
+            "description": "BOB centavos"
+          },
+          "pendingCount": {
+            "type": "number"
+          },
+          "pendingCentavos": {
+            "type": "number",
+            "description": "BOB centavos"
+          }
+        },
+        "required": [
+          "paidCount",
+          "paidCentavos",
+          "pendingCount",
+          "pendingCentavos"
+        ]
+      },
+      "OwnMonthEarningsDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "example": "2026-12"
+          },
+          "totalCentavos": {
+            "type": "number",
+            "description": "BOB centavos earned on the month’s dates"
+          },
+          "paidCentavos": {
+            "type": "number",
+            "description": "BOB centavos of it already paid"
+          },
+          "pendingCentavos": {
+            "type": "number",
+            "description": "BOB centavos of it to collect"
+          },
+          "untilToday": {
+            "type": "boolean",
+            "description": "«hasta hoy»: a part is still to be decided (Coordinator)"
+          },
+          "periods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EarningPeriodDto"
+            }
+          },
+          "concepts": {
+            "nullable": true,
+            "description": "Only for the Coordinator",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EarningConceptDto"
+            }
+          },
+          "evaluations": {
+            "nullable": true,
+            "description": "Only for a Nutritionist",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EarningEvaluationsDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "month",
+          "totalCentavos",
+          "paidCentavos",
+          "pendingCentavos",
+          "untilToday",
+          "periods",
+          "concepts",
+          "evaluations"
+        ]
+      },
+      "OwnEarlierMonthDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "example": "2026-11"
+          },
+          "totalCentavos": {
+            "type": "number",
+            "description": "BOB centavos"
+          },
+          "paidCentavos": {
+            "type": "number",
+            "description": "BOB centavos"
+          },
+          "lastPaidOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "baseCentavos": {
+            "type": "number",
+            "nullable": true,
+            "description": "Coordinator only: her base"
+          },
+          "bonusesCentavos": {
+            "type": "number",
+            "nullable": true,
+            "description": "Coordinator only: new Clients and the bonus"
+          }
+        },
+        "required": [
+          "month",
+          "totalCentavos",
+          "paidCentavos",
+          "lastPaidOn",
+          "baseCentavos",
+          "bonusesCentavos"
         ]
       },
       "CashCloseDto": {

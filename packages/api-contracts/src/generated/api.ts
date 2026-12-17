@@ -167,6 +167,7 @@ import type {
   GetAdminPromotionImageParams,
   GetClientPhotoForStaffParams,
   GetCurrentClientPhotoParams,
+  GetCurrentStaffEarningsParams,
   GetCurrentStaffSalaryPaymentReceiptParams,
   GetExpenseReportParams,
   GetIncomeReportParams,
@@ -236,6 +237,8 @@ import type {
   ObservePaymentDto,
   ObservedPaymentDto,
   OpeningBudgetSeedDto,
+  OwnEarlierMonthDto,
+  OwnMonthEarningsDto,
   OwnReferralCodeDto,
   OwnSalaryPaymentDto,
   PasswordRecoveryRequestResultDto,
@@ -44818,6 +44821,401 @@ export function useListCurrentStaffPayStatements<
   queryKey: DataTag<QueryKey, TData, TError>;
 } {
   const queryOptions = getListCurrentStaffPayStatementsQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type getCurrentStaffEarningsResponse200 = {
+  data: OwnMonthEarningsDto;
+  status: 200;
+};
+
+export type getCurrentStaffEarningsResponseSuccess =
+  getCurrentStaffEarningsResponse200 & {
+    headers: Headers;
+  };
+export type getCurrentStaffEarningsResponse =
+  getCurrentStaffEarningsResponseSuccess;
+
+export const getGetCurrentStaffEarningsUrl = (
+  params: GetCurrentStaffEarningsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/staff-members/current/earnings?${stringifiedParams}`
+    : `/api/v1/staff-members/current/earnings`;
+};
+
+export const getCurrentStaffEarnings = async (
+  params: GetCurrentStaffEarningsParams,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<getCurrentStaffEarningsResponse> => {
+  const res = await (fetchFn ?? fetch)(getGetCurrentStaffEarningsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getCurrentStaffEarningsResponse["data"] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as getCurrentStaffEarningsResponse;
+};
+
+export const getGetCurrentStaffEarningsQueryKey = (
+  params?: GetCurrentStaffEarningsParams,
+) => {
+  return [
+    `/api/v1/staff-members/current/earnings`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getGetCurrentStaffEarningsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCurrentStaffEarnings>>,
+  TError = unknown,
+>(
+  params: GetCurrentStaffEarningsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCurrentStaffEarnings>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+) => {
+  const {
+    query: queryOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetCurrentStaffEarningsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getCurrentStaffEarnings>>
+  > = ({ signal }) =>
+    getCurrentStaffEarnings(params, { signal, ...fetchOptions }, fetcherFn);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCurrentStaffEarnings>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetCurrentStaffEarningsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCurrentStaffEarnings>>
+>;
+export type GetCurrentStaffEarningsQueryError = unknown;
+
+export function useGetCurrentStaffEarnings<
+  TData = Awaited<ReturnType<typeof getCurrentStaffEarnings>>,
+  TError = unknown,
+>(
+  params: GetCurrentStaffEarningsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCurrentStaffEarnings>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCurrentStaffEarnings>>,
+          TError,
+          Awaited<ReturnType<typeof getCurrentStaffEarnings>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetCurrentStaffEarnings<
+  TData = Awaited<ReturnType<typeof getCurrentStaffEarnings>>,
+  TError = unknown,
+>(
+  params: GetCurrentStaffEarningsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCurrentStaffEarnings>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCurrentStaffEarnings>>,
+          TError,
+          Awaited<ReturnType<typeof getCurrentStaffEarnings>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetCurrentStaffEarnings<
+  TData = Awaited<ReturnType<typeof getCurrentStaffEarnings>>,
+  TError = unknown,
+>(
+  params: GetCurrentStaffEarningsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCurrentStaffEarnings>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useGetCurrentStaffEarnings<
+  TData = Awaited<ReturnType<typeof getCurrentStaffEarnings>>,
+  TError = unknown,
+>(
+  params: GetCurrentStaffEarningsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCurrentStaffEarnings>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetCurrentStaffEarningsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type listCurrentStaffEarningMonthsResponse200 = {
+  data: OwnEarlierMonthDto[];
+  status: 200;
+};
+
+export type listCurrentStaffEarningMonthsResponseSuccess =
+  listCurrentStaffEarningMonthsResponse200 & {
+    headers: Headers;
+  };
+export type listCurrentStaffEarningMonthsResponse =
+  listCurrentStaffEarningMonthsResponseSuccess;
+
+export const getListCurrentStaffEarningMonthsUrl = () => {
+  return `/api/v1/staff-members/current/earnings/months`;
+};
+
+export const listCurrentStaffEarningMonths = async (
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<listCurrentStaffEarningMonthsResponse> => {
+  const res = await (fetchFn ?? fetch)(getListCurrentStaffEarningMonthsUrl(), {
+    ...options,
+    method: "GET",
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listCurrentStaffEarningMonthsResponse["data"] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as listCurrentStaffEarningMonthsResponse;
+};
+
+export const getListCurrentStaffEarningMonthsQueryKey = () => {
+  return [`/api/v1/staff-members/current/earnings/months`] as const;
+};
+
+export const getListCurrentStaffEarningMonthsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listCurrentStaffEarningMonths>>,
+  TError = unknown,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<
+      Awaited<ReturnType<typeof listCurrentStaffEarningMonths>>,
+      TError,
+      TData
+    >
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}) => {
+  const {
+    query: queryOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListCurrentStaffEarningMonthsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listCurrentStaffEarningMonths>>
+  > = ({ signal }) =>
+    listCurrentStaffEarningMonths({ signal, ...fetchOptions }, fetcherFn);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listCurrentStaffEarningMonths>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListCurrentStaffEarningMonthsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listCurrentStaffEarningMonths>>
+>;
+export type ListCurrentStaffEarningMonthsQueryError = unknown;
+
+export function useListCurrentStaffEarningMonths<
+  TData = Awaited<ReturnType<typeof listCurrentStaffEarningMonths>>,
+  TError = unknown,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCurrentStaffEarningMonths>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCurrentStaffEarningMonths>>,
+          TError,
+          Awaited<ReturnType<typeof listCurrentStaffEarningMonths>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListCurrentStaffEarningMonths<
+  TData = Awaited<ReturnType<typeof listCurrentStaffEarningMonths>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCurrentStaffEarningMonths>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCurrentStaffEarningMonths>>,
+          TError,
+          Awaited<ReturnType<typeof listCurrentStaffEarningMonths>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListCurrentStaffEarningMonths<
+  TData = Awaited<ReturnType<typeof listCurrentStaffEarningMonths>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCurrentStaffEarningMonths>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useListCurrentStaffEarningMonths<
+  TData = Awaited<ReturnType<typeof listCurrentStaffEarningMonths>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCurrentStaffEarningMonths>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getListCurrentStaffEarningMonthsQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
