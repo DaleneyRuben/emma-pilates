@@ -152,32 +152,50 @@ describe("salary format", () => {
     ).toEqual(["a", "jue 5 nov · 08:00"]);
   });
 
-  it("subtitles each row by its standing (E-D31, E-D34)", () => {
-    const today = "2026-11-28";
-    expect(salarySubtitle(row("nutritionist", evaluations), today)).toEqual({
-      text: "Nutricionista",
+  // AFT-027 (E-D31p): each row names its period, then why it waits or when
+  // it was paid.
+  it("subtitles each row by its period and standing (E-D31p)", () => {
+    const today = "2026-12-17";
+    const labelled = (label: string, extra: Partial<StaffPayRowDto> = {}) =>
+      row("trainer", [], {
+        ...extra,
+        statement: {
+          ...row("trainer", []).statement,
+          periodLabel: label,
+          approvableOn: "2026-12-18",
+          ...extra.statement,
+        },
+      });
+    expect(salarySubtitle(labelled("Miércoles 16 dic"), today)).toEqual({
+      text: "Miércoles 16 dic",
     });
-    expect(salarySubtitle(row("trainer", [], { payoutQr: "flagged" }), today)).toEqual({
-      text: "QR con problema",
+    expect(salarySubtitle(labelled("Semana 7–13 dic", { payoutQr: "flagged" }), today)).toEqual({
+      text: "Semana 7–13 dic · QR con problema",
       icon: "alert",
       strong: true,
     });
+    expect(salarySubtitle(labelled("Jueves 17 dic", { standing: "later" }), today)).toEqual({
+      text: "Jueves 17 dic · desde el 18 dic",
+      icon: "clock",
+    });
     expect(
       salarySubtitle(
-        row("coordinator", [], {
+        row("trainer", [line("attendance_pending", "vie 4 dic · 19:00", 0)], {
           standing: "later",
-          statement: { ...row("coordinator", []).statement, approvableOn: "2026-12-08" },
+          statement: {
+            ...row("trainer", [line("attendance_pending", "vie 4 dic · 19:00", 0)]).statement,
+            periodLabel: "1–15 dic",
+          },
         }),
         today,
       ),
-    ).toEqual({ text: "Desde el 8 dic", icon: "clock" });
+    ).toEqual({ text: "1–15 dic · falta 1 asistencia", icon: "clock" });
     expect(
-      salarySubtitle(row("trainer", [], { standing: "paid", paidOn: "2026-11-25" }), today),
-    ).toEqual({ text: "Pagado el 25 nov", icon: "check" });
-    expect(salarySubtitle(row("trainer", [], { standing: "paid", paidOn: today }), today)).toEqual({
-      text: "Pagado hoy",
-      icon: "check",
-    });
+      salarySubtitle(labelled("Martes 15 dic", { standing: "paid", paidOn: "2026-12-16" }), today),
+    ).toEqual({ text: "Martes 15 dic · pagado el 16 dic", icon: "check" });
+    expect(
+      salarySubtitle(labelled("Evaluación · Sofía", { standing: "paid", paidOn: today }), today),
+    ).toEqual({ text: "Evaluación de Sofía · pagado hoy", icon: "check" });
   });
 
   it("writes the day paid and the amount as the pay screen shows them (E-D32)", () => {
