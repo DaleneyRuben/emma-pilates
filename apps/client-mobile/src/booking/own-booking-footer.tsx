@@ -5,18 +5,18 @@ import {
   formatStartTime,
   InlineError,
   PrimaryButton,
-  TextButton,
   useMountedAt,
 } from "@pilates/mobile-core";
 import { useRef, useState } from "react";
 import { StyleSheet } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
+import { BlockedFooter } from "./blocked-footer";
 import { bookingRejectionMessage, problemCode } from "./booking-rejection-copy";
 
-/** Why Reservar is off while she holds another class at that time: the off button's label (C04q). */
-export const overlappingReason = (booking: SessionOwnBookingDto) =>
-  `Otra reserva a las ${formatStartTime(booking.startsAt)}`;
+/** Why she cannot book while she holds another class at that time (C04q, follow-up 337h). */
+const overlappingReason = (booking: SessionOwnBookingDto) =>
+  `Ya tienes otra reserva a las ${formatStartTime(booking.startsAt)}.`;
 
 /**
  * Walkthrough n.º 1 (C04p, C04q): the class detail's footer when she already
@@ -41,14 +41,10 @@ export function OwnBookingFooter({
 }) {
   if (booking.relation === "overlapping") {
     return (
-      <>
-        <PrimaryButton
-          disabled
-          disabledReason={overlappingReason(booking)}
-          label="Reservar esta clase"
-        />
-        <TextButton label="Ver esa reserva" onPress={onOpenBooking} testID="session-own-booking" />
-      </>
+      <BlockedFooter
+        action={{ label: "Ver esa reserva", onPress: onOpenBooking, testID: "session-own-booking" }}
+        reason={overlappingReason(booking)}
+      />
     );
   }
   return (

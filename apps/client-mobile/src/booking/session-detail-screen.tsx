@@ -31,6 +31,7 @@ import { usePaymentStanding } from "../payments/payment-standing";
 import { useResendReceipt } from "../payments/use-resend-receipt";
 import { holdsPaidPlan } from "./booked-subscription";
 import { SessionDetailLoading } from "./booking-loading";
+import { BlockedFooter, refusalAction } from "./blocked-footer";
 import { BookingOffFooter, bookingOffReason } from "./booking-off-footer";
 import { FirstClassCard, useIsFirstBooking } from "./first-class-card";
 import { FooterNotice } from "./footer-notice";
@@ -80,7 +81,7 @@ export function SessionDetailScreen({
   const { pending: paymentPending, standing } = usePaymentStanding(fetcher);
   const resendReceipt = useResendReceipt();
   const actions = useSessionActions(navigation, session.refetch, route.params.sessionId);
-  const { book, forcedFull, joinWaitlist, message, submitting, waitlisted } = actions;
+  const { book, forcedFull, joinWaitlist, message, refusal, submitting, waitlisted } = actions;
   // 03T: beside Reservar's list the class has no header of its own, and the
   // panel keeps its own 24 pt padding and footer.
   const inPanel = useInSessionPanel();
@@ -169,6 +170,19 @@ export function SessionDetailScreen({
   // Follow-up 331 (C6): the server refuses a Booking or a waitlist entry
   // while an observed payment holds the Plan.
   const pause = hasPlan ? view.pause : undefined;
+  // Follow-up 337h (owner): a class she cannot book drops the cancel row.
+  const ownBooking = detail.yourBooking ?? null;
+  const blocked =
+    ownBooking === null
+      ? refusal !== null ||
+        (pause === undefined &&
+          (frozenOnClassDay ||
+            (full
+              ? !waitlisted && !waitlistOpen
+              : !hasAllowance &&
+                !paymentPending &&
+                bookingOffReason(standing, hasPlan) !== "no_plan")))
+      : ownBooking.relation === "overlapping";
   // A paid Plan covering the day books first (owner, 2026-11-28). C04u keeps
   // the guest line; C04t (OQ-5) only the last class; C04 nothing else.
   const usesNote = nextCovers
@@ -186,15 +200,12 @@ export function SessionDetailScreen({
       >
         <SessionHero
           detail={detail}
-          quiet={frozenOnClassDay}
           showDay={!inPanel}
           waitlisted={waitlisted}
         />
         <SessionFacts
-          // A frozen day books nothing, so there is nothing to cancel (FIX-082).
-          cancellationWindowMinutes={
-            frozenOnClassDay ? undefined : studioRules?.cancellationWindowMinutes
-          }
+          // A class she cannot book has nothing to cancel (FIX-082, follow-up 337h).
+          cancellationWindowMinutes={blocked ? undefined : studioRules?.cancellationWindowMinutes}
           detail={detail}
           full={full}
           hideBranch={inPanel}
@@ -244,6 +255,15 @@ export function SessionDetailScreen({
                 ])
               }
               onOpenBooking={() => navigation.navigate("Bookings", { screen: "MyBookings" })}
+            />
+          ) : refusal !== null ? (
+            <BlockedFooter
+              action={refusalAction(refusal.code, {
+                anotherClass: () => navigation.goBack(),
+                myBookings: () => navigation.navigate("Bookings", { screen: "MyBookings" }),
+                plans: () => navigation.navigate("Plans"),
+              })}
+              reason={refusal.reason}
             />
           ) : pause !== undefined ? (
             <PausedBookingFooter

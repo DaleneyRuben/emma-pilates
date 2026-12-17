@@ -242,13 +242,12 @@ describe("Client Session detail", () => {
     expect(screen.queryByText("No te quedan clases en tu plan.")).toBeNull();
   });
 
-  it("disables booking without remaining classes and links to the Plans", async () => {
+  it("says no classes are left and links to the Plans", async () => {
     const { screen } = await openDetail({}, 0, 3);
 
-    expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeDisabled();
-    // C04d: the reason is the off button's label, with no line under it.
-    expect(screen.getByText("Sin clases en tu plan")).toBeOnTheScreen();
-    expect(screen.queryByText("No te quedan clases en tu plan.")).toBeNull();
+    // Follow-up 337h (C04d): one neutral line, no off button.
+    expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();
+    expectNeutralReason(screen, "No te quedan clases en tu plan.");
 
     await fireEvent.press(screen.getByRole("button", { name: "Comprar un plan" }));
 
@@ -268,19 +267,6 @@ describe("Client Session detail", () => {
     expect(screen.queryByTestId("session-week-notice")).toBeNull();
     expect(screen.queryByText(/semana/)).toBeNull();
     expect(screen.queryByText(/Podrás reservar de nuevo/)).toBeNull();
-  });
-
-  it("explains a rejected Booking with the problem code", async () => {
-    const { screen } = await openDetail({
-      "POST /api/v1/sessions/session-1/bookings": () =>
-        jsonResponse({ code: "booking_overlap", status: 409, title: "Conflict" }, 409),
-    });
-
-    await fireEvent.press(screen.getByRole("button", { name: "Reservar esta clase" }));
-
-    await waitFor(() => {
-      expect(screen.getByText("Ya tienes una reserva a esa hora.")).toBeOnTheScreen();
-    });
   });
 
   it.each([
