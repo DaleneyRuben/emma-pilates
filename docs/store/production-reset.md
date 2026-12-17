@@ -44,17 +44,24 @@ Acquisition channels are an enum and stay.
   was. There is no `CASCADE`: a foreign key from a table outside the reset
   makes the TRUNCATE fail and nothing changes. A lock it waits on for more than
   30 seconds also fails the run with nothing changed; run it again.
-- The API and worker keep running. Everyone is signed out, since their
-  sessions are gone.
+- Everyone is signed out, since their sessions are gone.
+- The reset locks every table at once. The API keeps running and its requests
+  wait a few seconds; the worker is paused for the real run so its jobs do not
+  hold locks the reset waits on.
 
 ### The procedure
 
-Before anything else, confirm the last daily dump finished and note its name:
-it is the only copy of the test data and expires with the 30-day `daily/` rule.
+The owner decided (2026-12-17) that everything is emptied, Branches, Class
+Types, Plans, Expense Categories and the cost budget included: only the pay
+rules, Studio Settings version 1 and the three Equipment Types stay as the
+studio's structural rules. Real data is then entered through the admin web.
 
 1. **Release.** The pull request that carries the script is merged and
    production is released (**Release Production**), so the `migrate` job runs
-   an image that has it.
+   an image that has it. Production only takes a commit staging passed, so
+   resume staging first and pause it again afterwards
+   ([production-release.md](../runbooks/production-release.md)). The release
+   ships everything else on `main` too.
 2. **Dry run.** GitHub → Actions → **Run Script** → `main`, environment
    `production`, script `20261217-production-reset`, params
    `{"confirmation": "VACIAR PRODUCCION EMMA"}`, **Dry run** ticked. In the
@@ -65,14 +72,22 @@ it is the only copy of the test data and expires with the 30-day `daily/` rule.
    - `production_reset_kept`: Studio Settings version 1, the two pay rules,
      and Reformer, Cadillac, Mat;
    - `production_reset_images`: how many image rows exist;
-   - `production_reset_schema_skipped` lines, if any: a schema the reset does
-     not know. Stop and ask before going on.
-3. **Real run.** The same, with **Dry run** unticked. It ends with
+   - `production_reset_table_skipped` lines, if any: a table the reset does
+     not know (outside its schemas, or in `public` or `pgboss`), left alone.
+     Stop and ask before going on.
+   A dry run that ends in `reset_privilege_missing` names the tables the job's
+   role could not empty (it must own them); nothing was changed.
+3. **Real run.** First run the `backup` job once by hand in Northflank (team
+   `emma-pilates` → job `backup` → Run) and note the `daily/emma-….dump` it
+   writes: the only copy of the test data afterwards, kept 30 days. Then
+   pause the `worker` in Northflank. Then the same as step 2, with **Dry run**
+   unticked. Resume the `worker` when it ends. It ends with
    `production_reset_done` and `script_success`. A failure changed nothing:
    read `script_failed` and run it again once the cause is fixed.
-4. **Images.** Cloudflare → R2 → `emma-pilates-prod-images` → delete every
-   object (receipts and profile photos; their rows are gone). The job has no
-   R2 keys, so this step is by hand.
+4. **Images.** Right after the reset, before anyone uses the apps again:
+   Cloudflare → R2 → `emma-pilates-prod-images` → delete every object uploaded
+   before the reset (receipts and profile photos; their rows are gone). The
+   job has no R2 keys, so this step is by hand.
 5. **First Administrator.** Run the
    [first-Administrator bootstrap](../runbooks/first-administrator-bootstrap.md)
    from the production `api` shell with the owner's email and name, and open
@@ -96,10 +111,13 @@ After the reset, check:
 
 1. Load the eight Plans of the decisions document, table 2.1, and hide the old
    monthly ones. REL-018 loads them; no item before it does.
-2. Load the weekly schedule from the admin web: 6 classes Monday to Friday, 3
-   on Saturday.
+2. Create the Branch (address, map link, WhatsApp numbers) and the Class
+   Types, then load the weekly schedule from the admin web: 6 classes Monday
+   to Friday, 3 on Saturday.
+   Also the Expense Categories and the monthly cost budget for finance.
 3. Invite the Staff: the Trainers with their personal codes, the Assistant,
-   the Coordinator, and the Nutritionist with her availability.
+   the Coordinator, and the Nutritionist with her availability; then their
+   salaries and payout QRs.
 4. Enter the Studio Settings values and the Opening Date.
 5. Promote the release and open the presale, which offers the Opening Date as
    a Start Date (BKM-006).
