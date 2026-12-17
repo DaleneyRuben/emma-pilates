@@ -28,4 +28,6 @@ export interface OwnEarlierMonthDto {
    * @nullable
    */
   statementId: string | null;
+  /** A Nutritionist’s month paid as a month, before each Evaluation was paid apart (E-M10n) */
+  paidByMonth: boolean;
 }

@@ -23975,6 +23975,10 @@
             "format": "uuid",
             "nullable": true,
             "description": "Coordinator only: her statement of that month (E-M06e)"
+          },
+          "paidByMonth": {
+            "type": "boolean",
+            "description": "A Nutritionist’s month paid as a month, before each Evaluation was paid apart (E-M10n)"
           }
         },
         "required": [
@@ -23984,7 +23988,8 @@
           "lastPaidOn",
           "baseCentavos",
           "bonusesCentavos",
-          "statementId"
+          "statementId",
+          "paidByMonth"
         ]
       },
       "CashCloseDto": {

@@ -322,6 +322,12 @@ export const earlierMonths = (statements: EarningStatement[], month: Date) => {
         bonusesCentavos: coordinator ? sumOf(['NEW_CLIENT', 'BONUS']) : null,
         // E-M10c: her earlier month opens her statement (E-M06e).
         statementId: base?.id ?? null,
+        // E-M10n: a Nutritionist's month from before AFT-027.
+        paidByMonth: inMonth.some(
+          (statement) =>
+            statement.evaluationId === null &&
+            statement.lines.some((line) => line.kind === 'EVALUATION'),
+        ),
       };
     });
 };

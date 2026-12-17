@@ -125,6 +125,11 @@ export class OwnEarlierMonthDto {
     description: 'Coordinator only: her statement of that month (E-M06e)',
   })
   statementId!: string | null;
+  @ApiProperty({
+    description:
+      'A Nutritionist’s month paid as a month, before each Evaluation was paid apart (E-M10n)',
+  })
+  paidByMonth!: boolean;
 }
 
 const monthText = (month: Date) => civilText(month).slice(0, 7);
