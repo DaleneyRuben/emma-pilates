@@ -177,10 +177,9 @@ async function bootstrap(): Promise<void> {
         const previous = new Date(
           Date.UTC(current.getUTCFullYear(), current.getUTCMonth() - 1, 1),
         );
-        const [past, present] = await Promise.all([
-          statements.draftMonth(previous),
-          statements.draftMonth(current),
-        ]);
+        // One after the other: a Trainer's period can cross the two months.
+        const past = await statements.draftMonth(previous);
+        const present = await statements.draftMonth(current);
         // Owner, 2026-11-28: the Administrator's salary notices follow the
         // drafts they read.
         const notices = await createSalaryReminders(prisma, {

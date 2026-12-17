@@ -3,9 +3,9 @@ import { dateTriggeredPushInstant } from '../../notifications/date-triggered-pus
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
 import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
 import { bolivianosText } from './pay-line-detail';
-import { civilText, monthOf } from './pay-period';
-import { approvableOn } from './pay-statement-rows';
-import { monthName } from './salary-notices';
+import { civilText, isWholeMonth } from './pay-period';
+import { monthName } from './pay-period-label';
+import { approvableOn, lineKinds } from './pay-statement-rows';
 
 // A worker that was down for a few days still says a waiting statement
 // opened, but an old one never comes back as news.
@@ -21,14 +21,42 @@ const administratorAccounts = (prisma: PrismaClient) =>
     select: { id: true },
   });
 
-const peopleText = (count: number) =>
-  count === 1 ? 'Hay 1 persona por pagar.' : `Hay ${count} personas por pagar.`;
+const firstName = (name: string) => name.split(' ')[0];
 
-// Owner, 2026-11-28 (staff payments): two notices for the Administrator,
-// each at 09:00 in Bolivia and once per business event (ADR-0024).
-// `salaries_due` on the 1st: how many people the month before still owes and
-// can be paid. `salary_ready`: a statement that waited past its period (the
-// Coordinator's renewal week) can now be paid.
+// «Mónica, Daniela y Gabriela ya se pueden pagar.», at most three names.
+const payableText = (names: string[]): string => {
+  if (names.length === 1) return `${names[0]} ya se puede pagar.`;
+  const shown =
+    names.length > 3
+      ? [...names.slice(0, 2), `${names.length - 2} más`]
+      : names;
+  return `${shown.slice(0, -1).join(', ')} y ${shown.at(-1)} ya se pueden pagar.`;
+};
+
+// «quincena», «semana», «mes» or «día»: what her held period is.
+const periodNoun = (period: { from: Date; until: Date }): string => {
+  const days = Math.round(
+    (period.until.getTime() - period.from.getTime()) / 86_400_000,
+  );
+  if (isWholeMonth(period)) return 'mes';
+  if (days === 1) return 'día';
+  if (days === 7 && period.from.getUTCDay() === 1) return 'semana';
+  return 'quincena';
+};
+
+// «vie 15 ene · 19:00 · Centro · Reformer · Falta tomar asistencia».
+const missingClass = (detail: string) => {
+  const [day, , , classType] = detail.split(' · ');
+  return { day, classType };
+};
+
+// Owner, 2026-11-28 (staff payments) and AFT-027 (follow-ups 339 and 339b),
+// each at 09:00 in Bolivia and once per business event (ADR-0024):
+// `salaries_due`: the Administrator hears what became payable today,
+// «Sueldos por pagar · Bs …», a Trainer's held by a missing Attendance left
+// out. `salary_ready`: the Coordinator's statement, which waited a week past
+// her month, can now be paid. `salary_attendance_missing`: a Trainer whose
+// period opened today hears which class still needs its Attendance.
 export const createSalaryReminders = (
   prisma: PrismaClient,
   dependencies: { now: () => Date; record: NotificationRecorder },
@@ -36,53 +64,98 @@ export const createSalaryReminders = (
   execute: async () => {
     const instant = dependencies.now();
     const occurredAt = dateTriggeredPushInstant(instant);
-    if (occurredAt === null) return { due: 0, ready: 0 };
+    if (occurredAt === null) return { due: 0, ready: 0, held: 0 };
     const today = boliviaDate(instant);
-    const thisMonth = monthOf(today);
-    const lastMonth = monthOf(addCivilDays(thisMonth, -1));
     const drafts = await prisma.payStatement.findMany({
       where: {
         state: 'DRAFT',
         deletedAt: null,
-        periodStart: { gte: addCivilDays(lastMonth, -366), lt: thisMonth },
+        periodStart: { gte: addCivilDays(today, -400), lte: today },
       },
+      orderBy: [{ periodStart: 'asc' }, { createdAt: 'asc' }],
       select: {
         id: true,
         staffMemberId: true,
         periodStart: true,
         periodEnd: true,
+        evaluationId: true,
         totalCentavos: true,
         staffMember: { select: { name: true, role: true } },
+        lines: {
+          where: { deletedAt: null, kind: lineKinds.attendance_pending },
+          orderBy: { position: 'asc' },
+          select: { detail: true },
+        },
       },
     });
     const administrators = await administratorAccounts(prisma);
     let due = 0;
     let ready = 0;
+    let held = 0;
 
-    const owed = new Set(
-      drafts
-        .filter(
-          (draft) =>
-            draft.periodStart >= lastMonth && approvableOn(draft) <= today,
-        )
-        .map((draft) => draft.staffMemberId),
+    const openedToday = drafts.filter(
+      (draft) => approvableOn(draft).getTime() === today.getTime(),
     );
-    if (today.getUTCDate() === 1 && owed.size > 0) {
+    const payable = openedToday.filter(
+      (draft) =>
+        draft.lines.length === 0 && draft.staffMember.role !== 'COORDINATOR',
+    );
+    if (payable.length > 0) {
+      const total = payable.reduce(
+        (sum, draft) => sum + draft.totalCentavos,
+        0,
+      );
+      const names = [
+        ...new Set(payable.map((draft) => firstName(draft.staffMember.name))),
+      ];
       await prisma.$transaction(async (transaction) => {
         for (const account of administrators) {
           await dependencies.record(transaction, {
             accountId: account.id,
             category: 'reminder',
             type: 'salaries_due',
-            businessEventKey: `salaries-due:${civilText(lastMonth).slice(0, 7)}`,
-            title: `Sueldos de ${monthName(lastMonth)} por pagar`,
-            message: `${peopleText(owed.size)} Toca para ver cuánto le toca a cada una.`,
+            businessEventKey: `salaries-due:${civilText(today)}`,
+            title: `Sueldos por pagar · ${bolivianosText(total)}`,
+            message: payableText(names),
             destination: { type: 'staff_pay', id: null },
             occurredAt,
           });
           due += 1;
         }
       });
+    }
+
+    const heldByAttendance = openedToday.filter(
+      (draft) => draft.staffMember.role === 'TRAINER' && draft.lines.length > 0,
+    );
+    for (const draft of heldByAttendance) {
+      const trainer = await prisma.account.findFirst({
+        where: {
+          staffMemberId: draft.staffMemberId,
+          deletedAt: null,
+          disabledAt: null,
+        },
+        select: { id: true },
+      });
+      if (trainer === null) continue;
+      const period = { from: draft.periodStart, until: draft.periodEnd };
+      const first = missingClass(draft.lines[0].detail);
+      const one = draft.lines.length === 1;
+      await prisma.$transaction((transaction) =>
+        dependencies.record(transaction, {
+          accountId: trainer.id,
+          category: 'reminder',
+          type: 'salary_attendance_missing',
+          businessEventKey: `salary-attendance-missing:${draft.id}`,
+          title: one
+            ? `Falta la asistencia de ${first.classType} (${first.day})`
+            : `Faltan ${draft.lines.length} asistencias de tus clases`,
+          message: `${one ? 'Guárdala' : 'Guárdalas'} para revisar tu ${periodNoun(period)}.`,
+          destination: { type: 'own_pay', id: null },
+          occurredAt,
+        }),
+      );
+      held += 1;
     }
 
     const opened = drafts.filter((draft) => {
@@ -101,7 +174,7 @@ export const createSalaryReminders = (
             category: 'reminder',
             type: 'salary_ready',
             businessEventKey: `salary-ready:${draft.id}`,
-            title: `Ya puedes pagarle a ${draft.staffMember.name.split(' ')[0]}`,
+            title: `Ya puedes pagarle a ${firstName(draft.staffMember.name)}`,
             message: `Su sueldo de ${monthName(draft.periodStart)} está listo: ${bolivianosText(draft.totalCentavos)}.`,
             destination: { type: 'staff_pay_statement', id: draft.id },
             occurredAt,
@@ -110,6 +183,6 @@ export const createSalaryReminders = (
         }
       });
     }
-    return { due, ready };
+    return { due, ready, held };
   },
 });
