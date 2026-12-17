@@ -1,19 +1,35 @@
 import type { Prisma } from '../../generated/prisma/client';
 import { AllowanceAdjustmentReason } from '../../generated/prisma/client';
+import { runInStoreReviewScope } from '../../database/store-review-scope';
 
 type Transaction = Prisma.TransactionClient;
+
+type RestoreInput = {
+  bookingId: string;
+  subscriptionId: string;
+  clientId: string;
+  now: Date;
+};
 
 // An extra-funded Booking names its consumption row. Returning that class
 // to the base allowance can break remaining <= original. Reverse the
 // consumption instead, and leave the base pool alone.
-export const restoreBookedClass = async (
+//
+// AFT-039 (ADR-0114): the class goes back to whoever owns the Booking, on
+// either side of the store-review wall. A Booking passes the wall by its
+// Session's Branch, but the Plan and its adjustments by their Client's
+// Account, so a reviewer's Booking made in a real class before the wall
+// (REL-016) would otherwise find no Plan and fail the whole cancellation.
+// The rows are keyed by the Booking's own ids, never by a request value.
+export const restoreBookedClass = (
   transaction: Transaction,
-  input: {
-    bookingId: string;
-    subscriptionId: string;
-    clientId: string;
-    now: Date;
-  },
+  input: RestoreInput,
+): Promise<void> =>
+  runInStoreReviewScope('all', () => restoreAcrossWall(transaction, input));
+
+const restoreAcrossWall = async (
+  transaction: Transaction,
+  input: RestoreInput,
 ): Promise<void> => {
   const reversed = await transaction.allowanceAdjustment.updateMany({
     where: {
@@ -42,7 +58,14 @@ export const restoreBookedClass = async (
 
 // A same-week reschedule keeps the class already spent: the consumption
 // moves to the replacement Booking, so cancelling it later returns that class.
-export const moveConsumptionToBooking = async (
+// Across the wall for the same reason as restoreBookedClass.
+export const moveConsumptionToBooking = (
+  transaction: Transaction,
+  input: { fromBookingId: string; toBookingId: string },
+): Promise<void> =>
+  runInStoreReviewScope('all', () => moveAcrossWall(transaction, input));
+
+const moveAcrossWall = async (
   transaction: Transaction,
   input: { fromBookingId: string; toBookingId: string },
 ): Promise<void> => {
