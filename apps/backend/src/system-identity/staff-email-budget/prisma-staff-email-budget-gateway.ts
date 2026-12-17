@@ -9,6 +9,10 @@ import {
   staffEmailDayMilliseconds,
 } from './staff-email-budget-policy';
 
+// AFT-036: a request may queue behind others on the Account's lock, so it
+// gets longer than Prisma's defaults (2 s for a connection, 5 s in all).
+const lockedTransaction = { maxWait: 10_000, timeout: 20_000 } as const;
+
 const purposes: Record<StaffEmailPurpose, AuthenticationThrottlePurpose> = {
   activation: AuthenticationThrottlePurpose.ACTIVATION,
   verification: AuthenticationThrottlePurpose.VERIFICATION,
@@ -53,6 +57,6 @@ export class PrismaStaffEmailBudgetGateway implements StaffEmailBudgetGateway {
       });
 
       return 0;
-    });
+    }, lockedTransaction);
   }
 }
