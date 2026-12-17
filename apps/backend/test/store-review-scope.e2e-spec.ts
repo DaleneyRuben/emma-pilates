@@ -38,7 +38,9 @@ describe('store-review scope per request (AFT-039)', () => {
     }).compile();
     app = moduleRef.createNestApplication();
     configureApplication(app);
-    await app.init();
+    // Listen once: supertest on an unbound server opens a server per request,
+    // and ten at once reset connections on CI (ECONNRESET, 2026-12-16).
+    await app.listen(0);
   });
 
   afterAll(async () => {
