@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { createPrismaPayStatements } from '../../src/back-office/payroll/prisma-pay-statements';
 import { trainerMonthFacts } from '../../src/back-office/payroll/trainer-pay-facts';
+import { createAssistantClientRepository } from '../../src/booking/assistant/prisma-assistant-client-repository';
 import { moveConsumptionToBooking } from '../../src/booking/commands/restore-class';
 import { cancelBelowMinimum } from '../../src/booking/sessions/prisma-minimum-bookings-cancellation';
 import { recordNotification } from '../../src/notifications/prisma-notification-store';
@@ -222,5 +223,27 @@ describe('rows made before the store-review wall (AFT-039)', () => {
         select: { bookingId: true },
       }),
     ).resolves.toEqual({ bookingId: to.id });
+  });
+
+  it('fills the Assistant’s search with real Clients only', async () => {
+    const { raw, prisma, real, review } = world;
+    // The reviewer sorts first, so she would take the only slot.
+    await raw.client.update({
+      where: { id: review.clientId },
+      data: { name: 'Ana Aaa' },
+    });
+    await raw.client.update({
+      where: { id: real.clientId },
+      data: { name: 'Ana Bbb' },
+    });
+
+    const found = await world.as('real', () =>
+      createAssistantClientRepository(prisma).searchClients({
+        query: 'Ana',
+        limit: 1,
+      }),
+    );
+
+    expect(found.map((client) => client.id)).toEqual([real.clientId]);
   });
 });
