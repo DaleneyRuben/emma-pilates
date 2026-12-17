@@ -215,6 +215,7 @@ export const startPaymentWorld = async () => {
 
   return {
     prisma,
+    pool: context.pool,
     commands,
     staffPrincipal,
     newClient,
