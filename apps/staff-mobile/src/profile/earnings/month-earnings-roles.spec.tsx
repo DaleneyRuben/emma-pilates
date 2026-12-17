@@ -138,7 +138,7 @@ describe("Lo que ganaste por mes · Nutritionist", () => {
       "Por cobrar, 2 evaluaciones × Bs 50, Bs 100",
     ]);
     expect(rows(screen, "earlier-month-row")).toEqual([
-      "Noviembre 2026, Bs 700, Todo pagado · el jue 3 dic",
+      "Noviembre 2026, Bs 700, Por mes, antes del cambio · pagado el jue 3 dic",
     ]);
   });
 

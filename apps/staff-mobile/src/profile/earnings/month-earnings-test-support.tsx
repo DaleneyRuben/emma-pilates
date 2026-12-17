@@ -65,6 +65,7 @@ export const danielaMonths = [
     baseCentavos: null,
     bonusesCentavos: null,
     statementId: null,
+    paidByMonth: false,
   },
   {
     month: "2026-10",
@@ -74,6 +75,7 @@ export const danielaMonths = [
     baseCentavos: null,
     bonusesCentavos: null,
     statementId: null,
+    paidByMonth: false,
   },
   {
     month: "2026-09",
@@ -83,6 +85,7 @@ export const danielaMonths = [
     baseCentavos: null,
     bonusesCentavos: null,
     statementId: null,
+    paidByMonth: false,
   },
 ];
 
@@ -152,6 +155,7 @@ export const paulaMonths = [
     baseCentavos: 350_000,
     bonusesCentavos: 48_000,
     statementId: "statement-paula-november",
+    paidByMonth: false,
   },
   {
     month: "2026-10",
@@ -161,6 +165,7 @@ export const paulaMonths = [
     baseCentavos: 350_000,
     bonusesCentavos: 0,
     statementId: "statement-paula-october",
+    paidByMonth: false,
   },
 ];
 
@@ -185,6 +190,7 @@ export const gabrielaMonths = [
     baseCentavos: null,
     bonusesCentavos: null,
     statementId: null,
+    paidByMonth: true,
   },
 ];
 
