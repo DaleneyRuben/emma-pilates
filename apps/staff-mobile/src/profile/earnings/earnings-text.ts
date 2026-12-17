@@ -166,6 +166,8 @@ export function earlierMonthLine(month: OwnEarlierMonthDto): { paid: boolean; li
     return { paid, line: `Base ${formatMoney(month.baseCentavos)} · ${bonuses} · ${state}` };
   }
   if (!paid) return { paid, line: state };
+  // E-M10n: a Nutritionist's month paid as a month, before each Evaluation was paid apart.
+  if (month.paidByMonth) return { paid, line: `Por mes, antes del cambio · ${state}` };
   return {
     paid,
     line:
