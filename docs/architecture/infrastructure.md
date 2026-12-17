@@ -69,7 +69,7 @@ Details are in the sections below.
 | **Northflank** | Project `default` (US Central): services `api` and `worker`, jobs `migrate` and `backup` (daily cron), secret group `production` (15 variables, 2 files), API token `github-actions-release-v2` with role `github-production-release`; logs and metrics | Builds the backend's Docker image and runs the **production API** and the **worker** (image processing, scheduled jobs); runs **database migrations** before each release and the **daily database dump** to R2; holds production settings and secrets | Its own CI (off: GitHub starts builds), addons (the database is Aiven), alert integrations (Better Stack alerts instead) |
 | **Aiven** | One PostgreSQL 18 service, `emma-pilates-prod-db` (Free-1-1gb), holding the databases `emma` (production) and `emma_staging` (staging, its own role); its CA certificate | The **production and staging databases** | The $50 trial credit, point-in-time restore, any paid plan |
 | **Vercel** | Projects `emma-pilates-admin` and `emma-pilates-admin-staging` (Hobby), each deployed only by its release workflow with the Vercel CLI (Git deployments off in `vercel.json`); `vercel.json` rewrites, `middleware.ts`, the error-envelope Function, Production environment variables; one project-scoped token per project | Hosts the **admin web** and forwards its `/api/v1` calls to the matching API with that environment's proxy proof | Vercel Pro, Git deployments and pull-request previews (off since ADR-0091 and ADR-0092), custom domain (gate 7) |
-| **Cloudflare** | R2: private bucket `emma-pilates-prod-images` with a 3-day `pending/` lifecycle rule; private bucket `emma-pilates-staging-images` with the same rule and its own token `northflank-staging-images` (EXT-017); private bucket `emma-pilates-prod-backups` with 30-day `daily/` and 365-day `monthly/` rules and a 25-day lock on `daily/`; Account API tokens `northflank-production-images` (Object Read & Write, images bucket), `northflank-production-backups` (Object Read & Write, backup bucket), and `mac-backup-restore` (Object Read only, backup bucket) ; Registrar: domain `emmapilatesstudio.com` (since 2026-10-15, auto-renew on) with its DNS zone; Email Routing on that zone: addresses `soporte@` and `no-responder@` forwarded to the owner's verified Gmail, catch-all off; Resend's records added through Domain Connect on 2026-10-19 (`resend._domainkey` TXT, `send` and `rsend` CNAMEs, all DNS only) and `links` and `links-staging` CNAMEs to Northflank (DNS only) with their `verify-….links` and `verify-….links-staging` TXT ownership records (LNK-001, 2026-10-19); `_dmarc` TXT `v=DMARC1; p=none; rua=mailto:soporte@emmapilatesstudio.com` by hand; the root keeps its one SPF and Email Routing's MX records; Pages: project `emma-pilates-public` (Git integration on `DaleneyRuben/emma-pilates`, root directory `apps/public-site`, no build command) with custom domain `app.emmapilatesstudio.com` and its proxied `app` CNAME (WEB-021, ADR-0096) | Stores **uploaded images** (receipts, profile photos, Promotions) and the **daily database dumps** for production; holds the project's **domain** and receives its **email**; serves the **public privacy, support, and account-deletion pages** | Other hostnames on the domain (the apex and `www` are kept for the studio's future website; a custom API or admin host), Email Sending (Resend sends instead, ADR-0094), public buckets and custom bucket domains, Workers, every other product |
+| **Cloudflare** | R2: private bucket `emma-pilates-prod-images` with a 3-day `pending/` lifecycle rule; private bucket `emma-pilates-staging-images` with the same rule and its own token `northflank-staging-images` (EXT-017); private bucket `emma-pilates-prod-backups` with 30-day `daily/` and 365-day `monthly/` rules and a 25-day lock on `daily/`; Account API tokens `northflank-production-images` (Object Read & Write, images bucket), `northflank-production-backups` (Object Read & Write, backup bucket), and `mac-backup-restore` (Object Read only, backup bucket) ; Registrar: domain `emmapilatesstudio.com` (since 2026-10-15, auto-renew on) with its DNS zone; Email Routing on that zone: addresses `soporte@` and `no-responder@` forwarded to the owner's verified Gmail, catch-all off; Resend's records added through Domain Connect on 2026-10-19 (`resend._domainkey` TXT, `send` and `rsend` CNAMEs, all DNS only) and `links` and `links-staging` CNAMEs to Northflank (DNS only) with their `verify-….links` and `verify-….links-staging` TXT ownership records (LNK-001, 2026-10-19); `_dmarc` TXT `v=DMARC1; p=none; rua=mailto:soporte@emmapilatesstudio.com` by hand; the root keeps its one SPF and Email Routing's MX records; Pages: project `emma-pilates-public` (Git integration on `DaleneyRuben/emma-pilates`, root directory `apps/public-site`, no build command) with custom domain `app.emmapilatesstudio.com` and its proxied `app` CNAME (WEB-021, ADR-0096); Pages: project `emma-pilates-website` (root directory `apps/studio-website`, no build command) with custom domains on the apex and `www`, and a Redirect Rule from `www` to the apex (AFT-044, ADR-0115) | Stores **uploaded images** (receipts, profile photos, Promotions) and the **daily database dumps** for production; holds the project's **domain** and receives its **email**; serves the **public privacy, support, and account-deletion pages** | Other hostnames on the domain (the apex and `www` belong to the studio website's own Pages project `emma-pilates-website`, ADR-0115; a custom API or admin host), Email Sending (Resend sends instead, ADR-0094), public buckets and custom bucket domains, Workers, every other product |
 | **Expo (EAS)** | Organization `emma-pilates` (Free) with projects `emma-pilates-client` and `emma-pilates-staff`; EAS Build with the `development` and `staging` profiles; one EAS-generated Android keystore per app; each app's EAS Update URL in `app.json`; each project's FCM V1 service account key (Android credentials); **Expo Push Service** with enhanced push security on; robot user `push-sender` (role Viewer) with the access token `northflank-production` | Builds the **mobile development clients** (iOS Simulator `.app`, Android `.apk`); delivers the **push notifications** the worker sends (NOT-002) and returns their tickets and receipts | Paid plans, EAS Submit and store builds (gates 8–9), published updates, EAS Workflows, EAS Hosting, Expo's observability |
 | **Firebase** | One Spark (no-cost) project, `emma-pilates`, with the Android apps `com.emmapilates.client` («Emma Pilates»), `com.emmapilates.staff` («Emma Pilates Staff»), and their staging variants `com.emmapilates.client.staging` and `com.emmapilates.staff.staging` (EXT-017); Cloud Messaging; the Admin SDK service account `firebase-adminsdk-fbsvc@emma-pilates.iam.gserviceaccount.com`, whose key is held by EAS | Google's only delivery channel for Android push: Expo hands each Android push to FCM | Google Analytics and Gemini (both off at creation), every other Firebase product, the Firebase SDKs (the apps only carry the public `google-services.json`) |
 | **Google Play Console** | Personal developer account «Daleney Labs» (ID `5688059300530668770`) owned by the user's Google account, identity verified 2026-10-15; draft apps `com.emmapilates.client` («Emma Pilates») and `com.emmapilates.staff` («Emma Pilates Staff»), Spanish (Latin America), free, Play App Signing accepted, automatic protection on | Distributes the **Android apps**: Internal testing first, then the Client app's closed test and production release (REL-002 to REL-007); Staff stays on a closed track | Paid apps and in-app purchases (earning money is off, which keeps the legal address private), organization verification, the developer website |
@@ -267,6 +267,43 @@ Every account belongs to the project owner and is shared with no one else.
   fonts, or third-party resources and set no cookies.
 - Free plan: 500 builds a month and unlimited static requests; nothing to
   pause or pay.
+
+### Cloudflare Pages (studio website)
+
+Project `emma-pilates-website` (ADR-0115) serves `apps/studio-website/`, the
+«Muy pronto» page, at `https://emmapilatesstudio.com` (also
+`emma-pilates-website.pages.dev`). It is separate from `emma-pilates-public`
+so the store-required pages never move. Set it up once in the dashboard:
+
+1. Workers & Pages → Create → Pages → Connect to Git → the `emma-pilates`
+   repository (the «Cloudflare Workers and Pages» app already has access).
+   Project name `emma-pilates-website`, production branch `main`, framework
+   preset None, no build command, root directory `apps/studio-website`,
+   build output directory empty, no environment variables.
+2. Settings → Builds: build watch paths include `apps/studio-website/*` and
+   exclude nothing; Branch control: preview deployments off.
+3. Custom domains → add `emmapilatesstudio.com`, then
+   `www.emmapilatesstudio.com`. Cloudflare adds a proxied `CNAME` at the apex
+   (flattened) and one for `www`. Nothing else in the zone changes: the
+   apex's Email Routing MX records and single SPF, `cf2024-1._domainkey`,
+   Resend's `send`, `rsend`, `resend._domainkey`, and `_dmarc`, the proxied
+   `app` CNAME, and the DNS-only `links` and `links-staging` CNAMEs with their
+   `verify-…` TXT records must all still be there afterwards.
+4. Rules → Redirect Rules → Create rule (custom), named «www a la raíz»:
+   when the hostname equals `www.emmapilatesstudio.com`, redirect dynamically
+   to `concat("https://emmapilatesstudio.com", http.request.uri.path)` with
+   status `301` and the query string kept.
+
+Check afterwards: `curl -sI https://emmapilatesstudio.com/` answers `200`
+with `content-security-policy: default-src 'none'; style-src 'self';
+font-src 'self'; img-src 'self'; …`; `curl -sI
+https://www.emmapilatesstudio.com/una-ruta?x=1` answers `301` to
+`https://emmapilatesstudio.com/una-ruta?x=1`; an unknown path answers `404`
+with «No encontramos esta página»; `https://app.emmapilatesstudio.com/privacidad/`
+still answers `200`; and an email to `soporte@emmapilatesstudio.com` still
+arrives. `_headers` there sets the same security headers as the public pages
+plus `font-src 'self'` for the self-hosted fonts. The 500 builds a month are
+per account, shared with `emma-pilates-public`.
 
 ### Vercel (production side)
 
@@ -621,7 +658,7 @@ at every console below. Write the month's numbers in the issue and close it.
 | **Aiven Free** | 1 GB disk, 20 connections, one service; powered off after a notice when idle | Writes fail on a full disk; Aiven emails before powering off an idle service | Aiven → the service → Overview (disk) and Metrics (connections) |
 | **Better Stack** | 10 monitors, 10 heartbeats, 100k error events a month | Error events beyond the quota are dropped for the month | Better Stack → team → **Usage** |
 | **GitHub Actions** | 2,000 minutes a month on a private repository (every push to `main` runs the whole CI plus a staging release; EXT-022's evidence has the runner minutes per run) and 500 MB of artifacts | Workflows stop, so releases stop, until the month resets | GitHub → Settings → Billing → **Usage this month** |
-| **Cloudflare Pages** | 500 builds a month | A merge touching `apps/public-site` is not published until the month resets | Cloudflare → Workers & Pages → `emma-pilates-public` → Deployments |
+| **Cloudflare Pages** | 500 builds a month for the account, shared by both projects | A merge touching `apps/public-site` or `apps/studio-website` is not published until the month resets | Cloudflare → Workers & Pages → `emma-pilates-public` or `emma-pilates-website` → Deployments |
 | **Firebase Spark, Expo Push, Google Play** | No metered limit for what the project uses (FCM, push tickets, store distribution) | — | — |
 
 ## Known gaps

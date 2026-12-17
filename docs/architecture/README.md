@@ -32,6 +32,7 @@ Accepted architecture decisions:
 - [x] Send transactional authentication email through a project-owned interface backed by Resend (ADR-0094; SendPulse in ADR-0031 until 2026-10-19).
 - [x] Serve authentication email links from `links.emmapilatesstudio.com` (staging `links-staging.`) on the API, with an app prefix per Account, the app-link verification files, and a browser page that never consumes the token (ADR-0095).
 - [x] Publish the store-required privacy, support, and account-deletion pages as static Spanish HTML on Cloudflare Pages at `app.emmapilatesstudio.com`, keeping the apex for the studio website (ADR-0096).
+- [x] Serve the studio's static «Muy pronto» website from `apps/studio-website/` on its own Cloudflare Pages project at the apex, with self-hosted brand fonts and a Redirect Rule from `www` (ADR-0115).
 - [x] Erase a closing Client's name, email, phone, password, and profile photo while every row stays soft-deleted, and keep a Promotion Contact only when the Client ticks the promotions box (ADR-0097).
 - [x] Let a live Client give or withdraw a Promotions Consent from Perfil, one row per period, ended by closure and carried into the Promotion Contact when the closure box is ticked (ADR-0098).
 - [x] Limit every request to 1,200 a minute per network address and 600 a minute per credential in the API's memory, answering `429` `rate_limit_exceeded` with `Retry-After` (ADR-0099).
