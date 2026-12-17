@@ -11,6 +11,8 @@ export type ClientHome = {
   attendedThisWeek: number;
   hasBooked: boolean;
   firstClass: { bookingId: string; startsAt: Date } | null;
+  // Follow-up 338b: she asked to hear when the preventa starts.
+  presaleInterestRequested: boolean;
 };
 
 // Follow-up 332: what Inicio's plan card and the one-time welcome need. Only
@@ -27,7 +29,10 @@ export const readClientHome = async (
   const [client, attendedThisWeek, started, next, booked] = await Promise.all([
     prisma.client.findUniqueOrThrow({
       where: { id: clientId },
-      select: { welcomeSeenAt: true },
+      select: {
+        welcomeSeenAt: true,
+        presaleInterest: { select: { deletedAt: true } },
+      },
     }),
     prisma.attendanceRecord.count({
       where: {
@@ -70,6 +75,9 @@ export const readClientHome = async (
       started === 0 && next !== null
         ? { bookingId: next.id, startsAt: next.session.startsAt }
         : null,
+    presaleInterestRequested:
+      client.presaleInterest !== null &&
+      client.presaleInterest.deletedAt === null,
   };
 };
 
@@ -82,5 +90,19 @@ export const markWelcomeSeen = async (
   await prisma.client.updateMany({
     where: { id: clientId, welcomeSeenAt: null },
     data: { welcomeSeenAt: now },
+  });
+};
+
+// Follow-up 338b: «Avísame cuando empiece la preventa». One request per
+// Client; asking again keeps the first time. The worker tells her once a Plan
+// is visible, within a minute even if one already is (owner, 2026-12-17).
+export const requestPresaleInterest = async (
+  prisma: Prisma.TransactionClient,
+  clientId: string,
+  now: Date,
+): Promise<void> => {
+  await prisma.presaleInterest.createMany({
+    data: [{ clientId, requestedAt: now }],
+    skipDuplicates: true,
   });
 };

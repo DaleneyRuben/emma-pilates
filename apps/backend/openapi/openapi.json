@@ -7558,6 +7558,26 @@
         ]
       }
     },
+    "/api/v1/clients/current/presale-interest": {
+      "post": {
+        "operationId": "requestCurrentClientPresaleInterest",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "ClientHome"
+        ]
+      }
+    },
     "/api/v1/staff-members/current/photo": {
       "put": {
         "operationId": "setCurrentStaffMemberPhoto",
@@ -20565,13 +20585,18 @@
                 "$ref": "#/components/schemas/ClientFirstClassDto"
               }
             ]
+          },
+          "presaleInterestRequested": {
+            "type": "boolean",
+            "description": "Whether the Client asked to hear when the preventa starts (follow-up 338b)."
           }
         },
         "required": [
           "welcomeSeen",
           "attendedThisWeek",
           "hasBooked",
-          "firstClass"
+          "firstClass",
+          "presaleInterestRequested"
         ]
       },
       "SetStaffPhotoDto": {

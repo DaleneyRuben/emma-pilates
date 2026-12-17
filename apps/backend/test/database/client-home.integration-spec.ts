@@ -176,6 +176,7 @@ describe('the client home on PostgreSQL', () => {
       attendedThisWeek: 2,
       hasBooked: true,
       firstClass: null,
+      presaleInterestRequested: false,
     });
   });
 });

@@ -29657,6 +29657,120 @@ export const useMarkCurrentClientWelcomeSeen = <
   );
 };
 
+export type requestCurrentClientPresaleInterestResponse204 = {
+  data: void;
+  status: 204;
+};
+
+export type requestCurrentClientPresaleInterestResponseSuccess =
+  requestCurrentClientPresaleInterestResponse204 & {
+    headers: Headers;
+  };
+export type requestCurrentClientPresaleInterestResponse =
+  requestCurrentClientPresaleInterestResponseSuccess;
+
+export const getRequestCurrentClientPresaleInterestUrl = () => {
+  return `/api/v1/clients/current/presale-interest`;
+};
+
+export const requestCurrentClientPresaleInterest = async (
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<requestCurrentClientPresaleInterestResponse> => {
+  const res = await (fetchFn ?? fetch)(
+    getRequestCurrentClientPresaleInterestUrl(),
+    {
+      ...options,
+      method: "POST",
+    },
+  );
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: requestCurrentClientPresaleInterestResponse["data"] = body
+    ? JSON.parse(body)
+    : undefined;
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as requestCurrentClientPresaleInterestResponse;
+};
+
+export const getRequestCurrentClientPresaleInterestMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof requestCurrentClientPresaleInterest>>,
+    TError,
+    void,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof requestCurrentClientPresaleInterest>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = ["requestCurrentClientPresaleInterest"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof requestCurrentClientPresaleInterest>>,
+    void
+  > = () => {
+    return requestCurrentClientPresaleInterest(fetchOptions, fetcherFn);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RequestCurrentClientPresaleInterestMutationResult = NonNullable<
+  Awaited<ReturnType<typeof requestCurrentClientPresaleInterest>>
+>;
+
+export type RequestCurrentClientPresaleInterestMutationError = unknown;
+
+export const useRequestCurrentClientPresaleInterest = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof requestCurrentClientPresaleInterest>>,
+      TError,
+      void,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof requestCurrentClientPresaleInterest>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(
+    getRequestCurrentClientPresaleInterestMutationOptions(options),
+    queryClient,
+  );
+};
+
 export type setCurrentStaffMemberPhotoResponse200 = {
   data: StaffPhotoResultDto;
   status: 200;

@@ -21,4 +21,6 @@ export interface ClientHomeDto {
    * @nullable
    */
   firstClass: ClientFirstClassDto | null;
+  /** Whether the Client asked to hear when the preventa starts (follow-up 338b). */
+  presaleInterestRequested: boolean;
 }

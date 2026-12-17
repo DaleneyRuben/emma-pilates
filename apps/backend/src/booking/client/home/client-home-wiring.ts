@@ -5,7 +5,11 @@ import {
   clientHomeOperations,
   type ClientHomeOperations,
 } from './client-home.controller';
-import { markWelcomeSeen, readClientHome } from './prisma-client-home';
+import {
+  markWelcomeSeen,
+  readClientHome,
+  requestPresaleInterest,
+} from './prisma-client-home';
 
 // Follow-up 332's client home, wired here so booking.module.ts, already past
 // the file-size limit, gains two lines (the client-photo pattern).
@@ -19,6 +23,8 @@ export const clientHomeWiring = {
         read: (clientId) => readClientHome(prisma, clientId, new Date()),
         markWelcomeSeen: (clientId) =>
           markWelcomeSeen(prisma, clientId, new Date()),
+        requestPresaleInterest: (clientId) =>
+          requestPresaleInterest(prisma, clientId, new Date()),
       }),
     },
   ],
