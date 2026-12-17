@@ -43,14 +43,19 @@ const periodHolding = (kind: PayPeriod, day: string): DayRange => {
  * AFT-026 (follow-ups 339 and 339a): what saving another period would do,
  * the way the API schedules it. The period in force runs out; the new one
  * starts at its first start after that, and the days between are one short
- * period paid apart («Pagar aparte»).
+ * period paid apart («Pagar aparte»). The short period of a change still
+ * waiting, once it runs, is the one in progress instead.
  */
 export function changeOf(
   current: PayPeriod,
   chosen: PayPeriod,
   today: string,
+  running: DayRange | null = null,
 ): PayPeriodChange {
-  const after = periodHolding(current, today).until;
+  const after =
+    running !== null && running.from <= today && today < running.until
+      ? running.until
+      : periodHolding(current, today).until;
   const holding = periodHolding(chosen, after);
   const startsOn = holding.from === after ? after : holding.until;
   return {

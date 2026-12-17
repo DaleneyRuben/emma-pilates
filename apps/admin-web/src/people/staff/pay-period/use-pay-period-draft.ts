@@ -52,7 +52,12 @@ export function usePayPeriodDraft(staffMemberId: string, trainer: boolean) {
           data.period,
           data.change !== null && data.change.period === value
             ? data.change
-            : changeOf(data.period, value, boliviaToday()),
+            : changeOf(
+                data.period,
+                value,
+                boliviaToday(),
+                data.change?.short ?? null,
+              ),
         );
 
   /** Saves a new choice; false when refused (the reason shows). */
