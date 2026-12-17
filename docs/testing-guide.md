@@ -14826,3 +14826,42 @@ E. **Totals unchanged.** Before and after B to D, Reporte, Finanzas, Sueldos
 F. **Upkeep.** With the worker running, the log shows
    `store_review_upkeep` once an hour; the review Branch keeps 14 days of
    classes ahead.
+
+## Test 241: the owner's small decisions (AFT-013, AFT-016, AFT-017, AFT-018, 2026-12-16)
+
+The owner answered the last small questions on 2026-12-16 (design follow-up 337).
+Use a copy of `emma_vacia` (password «Password») with the API of this branch and
+the Client and Staff builds on 1.5.0 pointed at it. Check on the iPhone 16 Pro,
+the iPad, the Android phone emulator and the `Pilates_Tablet` AVD.
+
+A. **Until when she may cancel (Client).** With a paid plan: the class detail
+   reads «Cancela y vuelve a tu plan hasta …», Mis reservas' next class «Cancela
+   y vuelve a tu plan hasta … · …», and the plan detail (Renovar mi plan) «Cancela
+   y vuelve a tu plan hasta 2 h 30 antes». With no plan (a new Client) and with a
+   Guest Pass: the class detail reads «Puedes cancelar hasta», the plan detail
+   «Puedes cancelar hasta 2 h 30 antes», and the guest's booked class in Mis
+   reservas «Puedes cancelar hasta … · …». No screen says «gratis».
+B. **Late cancel from the card (Client).** Book a class that starts in less than
+   2 h 30 (or wait until it does). Mis reservas › «Cancelar reserva» on the next
+   class opens the class with the sheet «¿Cancelar esta reserva?» and «Faltan
+   menos de 2 h 30: se descuenta de tu plan.» already up. «Cerrar» leaves the
+   class detail with its «Cancelar reserva»; «Cancelar y descontar la clase»
+   cancels it. «Después» rows keep only «Reprogramar» (AFT-017b).
+C. **Welcome (Client and API).** A Client who never booked reads «¡Bienvenida!
+   Reserva tu primera clase» on Inicio's plan card. Book a class and cancel it
+   with nothing else booked: Inicio now reads «Te quedan N clases» (or the plan's
+   usual line), never the welcome. `GET /api/v1/clients/current/home` answers
+   `hasBooked: true` for her.
+D. **Caja on phones (Staff, Assistant on the Caja tab; Administrator from
+   Pagos).** Type the count, then «Nota»: «Cerrar caja», «No hay efectivo» (when
+   shown) and the line under «Nota» stay above the keyboard on the iPhone and on
+   Android. Dragging the form puts the keyboard away. On the iPad and the tablet
+   AVD the centred column is unchanged.
+E. **Payment words (Staff).** Administrator › Pagos › Revisados: confirmed rows
+   read «Confirmado por Paola · 10:15», never «Aprobado». Mark a payment «El
+   dinero no llegó»: the toast reads «Esperando nuevo comprobante», the ficha's
+   row «El dinero no llegó · <name>», and its Revisados row «El dinero no llegó ·
+   <name> · <hh:mm>» with the tag «Esperando nuevo comprobante». The Coordinator
+   and the Assistant see «Por confirmar» after a QR sale and no «Aprobado»,
+   «Observado» or «Regularización» anywhere on a payment. Freezes and days off
+   keep «Aprobar» and «Aprobado».
