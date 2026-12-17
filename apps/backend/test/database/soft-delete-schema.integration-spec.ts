@@ -46,6 +46,7 @@ describe('soft delete schema', () => {
       'booking.lifecycle_messages',
       'booking.owed_campaign_classes',
       'booking.payment_mistake_reports',
+      'booking.presale_interests',
       'booking.promotion_contacts',
       'booking.staff_branch_assignments',
       'booking.staff_members',
