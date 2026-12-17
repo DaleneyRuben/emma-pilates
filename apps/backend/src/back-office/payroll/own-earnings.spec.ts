@@ -122,6 +122,7 @@ describe('own earnings by month', () => {
         baseCentavos: null,
         bonusesCentavos: null,
         statementId: null,
+        paidByMonth: false,
       },
     ]);
   });
@@ -192,6 +193,31 @@ describe('own earnings by month', () => {
     ];
     expect(earlierMonths(paula, day('2026-12-01'))).toMatchObject([
       { statementId: '2026-11-01..2026-12-01', baseCentavos: 350_000 },
+    ]);
+  });
+
+  // E-M10n: her month from before AFT-027 says it was paid by month.
+  it('says a Nutritionist’s earlier month was paid by month', () => {
+    const gabriela = [
+      statement({
+        from: '2026-11-01',
+        until: '2026-12-01',
+        state: 'APPROVED',
+        paidOn: day('2026-12-03'),
+        lines: [
+          {
+            kind: 'EVALUATION',
+            detail: 'mar 10 nov · Ana',
+            amountCentavos: 5_000,
+          },
+        ],
+      }),
+    ];
+    expect(earlierMonths(gabriela, day('2026-12-01'))).toMatchObject([
+      { paidByMonth: true },
+    ]);
+    expect(earlierMonths(daniela, day('2026-12-01'))).toMatchObject([
+      { paidByMonth: false },
     ]);
   });
 
