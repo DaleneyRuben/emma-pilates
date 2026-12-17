@@ -122,4 +122,28 @@ describe('pay statement view', () => {
       }
     });
   });
+
+  // AFT-027: one label for each statement on every surface.
+  describe('period label', () => {
+    it('names the period, or the Evaluation by its Client', () => {
+      expect(toView(row('COORDINATOR')).periodLabel).toBe('Noviembre');
+      expect(
+        toView({
+          ...row('NUTRITIONIST', [
+            {
+              kind: 'EVALUATION',
+              detail: 'mié 16 dic · Mariana Peña · sin marcar',
+              amountCentavos: 5_000,
+            },
+          ]),
+          evaluationId: '33333333-3333-4333-8333-333333333333',
+          periodStart: new Date('2026-12-16T00:00:00.000Z'),
+          periodEnd: new Date('2026-12-17T00:00:00.000Z'),
+        }),
+      ).toMatchObject({
+        periodLabel: 'Evaluación · Mariana Peña',
+        evaluationId: '33333333-3333-4333-8333-333333333333',
+      });
+    });
+  });
 });
