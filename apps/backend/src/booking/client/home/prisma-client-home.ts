@@ -16,13 +16,15 @@ export type ClientHome = {
 // Follow-up 332: what Inicio's plan card and the one-time welcome need. Only
 // attended classes count toward the week, Monday to Sunday in Bolivia; the
 // first class is the next one of a client who has never had a class start.
+// AFT-017c (owner, 2026-12-16): any Booking she ever made, a cancelled one
+// too, ends the welcome.
 export const readClientHome = async (
   prisma: Prisma.TransactionClient,
   clientId: string,
   now: Date,
 ): Promise<ClientHome> => {
   const week = boliviaWeek(now);
-  const [client, attendedThisWeek, started, next] = await Promise.all([
+  const [client, attendedThisWeek, started, next, booked] = await Promise.all([
     prisma.client.findUniqueOrThrow({
       where: { id: clientId },
       select: { welcomeSeenAt: true },
@@ -57,12 +59,13 @@ export const readClientHome = async (
       orderBy: [{ session: { startsAt: 'asc' } }, { id: 'asc' }],
       select: { id: true, session: { select: { startsAt: true } } },
     }),
+    prisma.booking.findFirst({ where: { clientId }, select: { id: true } }),
   ]);
 
   return {
     welcomeSeen: client.welcomeSeenAt !== null,
     attendedThisWeek,
-    hasBooked: started > 0 || next !== null,
+    hasBooked: booked !== null,
     firstClass:
       started === 0 && next !== null
         ? { bookingId: next.id, startsAt: next.session.startsAt }

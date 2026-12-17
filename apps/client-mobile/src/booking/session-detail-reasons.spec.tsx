@@ -3,7 +3,10 @@ import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import { payment } from "../payments/purchase-test-support";
 import { jsonResponse } from "../test-support";
+import { expectNeutralReason, expectNoCancelRow } from "./blocked-footer-test-support";
 import { openDetail } from "./session-detail-test-support";
+
+const inReview = "Tu pago está en revisión. Podrás reservar cuando lo confirmemos.";
 
 jest.setTimeout(20_000);
 
@@ -45,13 +48,16 @@ describe("Client Session detail when Reservar is off", () => {
     });
   });
 
-  it("labels the off button «Sin clases en tu plan» (C04d)", async () => {
+  // Follow-up 337h (Option A): the reason once, in a neutral line, and the
+  // next step as the outlined button; no off button and no cancel row.
+  it("says there are no classes left and offers a plan (C04d)", async () => {
     const { screen } = await openDetail({}, 0);
 
-    expect(screen.getByText("Sin clases en tu plan")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeDisabled();
-    expect(screen.queryByText("No te quedan clases en tu plan.")).toBeNull();
+    expectNeutralReason(screen, "No te quedan clases en tu plan.");
+    expect(screen.queryByText("Sin clases en tu plan")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();
     expect(screen.getByRole("button", { name: "Comprar un plan" })).toBeOnTheScreen();
+    expectNoCancelRow(screen);
   });
 
   it("says the payment is in review and opens Estado del pago (C04e)", async () => {
@@ -60,12 +66,13 @@ describe("Client Session detail when Reservar is off", () => {
       "/api/v1/payments/current": () => jsonResponse(pendingPayment),
     });
 
-    expect(screen.getByText("Pago en revisión")).toBeOnTheScreen();
-    expect(screen.queryByText(/Podrás reservar cuando el estudio lo confirme/)).toBeNull();
-    expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeDisabled();
+    expectNeutralReason(screen, inReview);
+    expect(screen.queryByText("Pago en revisión")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Comprar un plan" })).toBeNull();
+    expectNoCancelRow(screen);
 
-    await fireEvent.press(screen.getByRole("button", { name: "Ver estado del pago" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Ver mi pago" }));
     await waitFor(() => {
       expect(screen.getByText("Tu pago está en revisión")).toBeOnTheScreen();
     });
@@ -77,8 +84,8 @@ describe("Client Session detail when Reservar is off", () => {
       0,
     );
 
-    expect(screen.getByText("Pago en revisión")).toBeOnTheScreen();
-    expect(screen.queryByText("Sin clases en tu plan")).toBeNull();
+    expect(screen.getByText(inReview)).toBeOnTheScreen();
+    expect(screen.queryByText("No te quedan clases en tu plan.")).toBeNull();
   });
 
   it("still books with classes left while a renewal is in review", async () => {
@@ -87,7 +94,7 @@ describe("Client Session detail when Reservar is off", () => {
     });
 
     expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeEnabled();
-    expect(screen.queryByText("Pago en revisión")).toBeNull();
+    expect(screen.queryByText(inReview)).toBeNull();
   });
 
   it("offers another receipt for the same Plan after a rejection (C04f)", async () => {
@@ -101,9 +108,11 @@ describe("Client Session detail when Reservar is off", () => {
       },
     });
 
-    expect(screen.getByText("Pago no confirmado")).toBeOnTheScreen();
-    expect(screen.queryByText("No pudimos confirmar tu pago.")).toBeNull();
+    expectNeutralReason(screen, "No pudimos confirmar tu pago.");
+    expect(screen.queryByText("Pago no confirmado")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Comprar un plan" })).toBeNull();
+    expectNoCancelRow(screen);
 
     await fireEvent.press(screen.getByRole("button", { name: "Subir otro comprobante" }));
     await waitFor(() => {

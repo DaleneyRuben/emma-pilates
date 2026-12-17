@@ -29,6 +29,7 @@ import { randomUUID } from "expo-crypto";
 import { useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
+import { holdsPaidPlan } from "../booking/booked-subscription";
 import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { PlanBreakdown, PlanIncludes } from "./plan-detail-parts";
@@ -187,6 +188,7 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
               <PlanIncludes
                 activeBranchCount={activeBranchCount}
                 cancellationWindowMinutes={studioRules?.cancellationWindowMinutes}
+                paidPlan={view === undefined ? undefined : holdsPaidPlan(view)}
                 plan={detail}
               />
             </>

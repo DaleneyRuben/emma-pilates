@@ -20550,7 +20550,7 @@
           },
           "hasBooked": {
             "type": "boolean",
-            "description": "Whether the Client has a kept Booking, past or upcoming; a cancelled one does not count."
+            "description": "Whether the Client ever made a Booking, past or upcoming, a cancelled one included."
           },
           "firstClass": {
             "nullable": true,

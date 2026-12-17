@@ -179,27 +179,30 @@ describe("Registrar pago by QR (S10)", () => {
     expect(screen.getByText("mar 20 oct")).toBeOnTheScreen();
   });
 
-  it("says why the cash is refused while a receipt is in review", async () => {
+  // 337k (E-P02a, E-P02aT): a payment in review leaves only the header, the
+  // client and «A cobrar» with one neutral line; the form that cannot be sent goes.
+  it("drops the form and says the payment is in review", async () => {
     const screen = await openRegisterPayment({
       "POST /api/v1/assistant/clients/client-lucia/cash-payments": () =>
         jsonResponse({ code: "payment_pending_exists" }, 409),
     });
 
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar Bs 560 en efectivo" }));
-    // E-P02a / E-P02c: the refusal in red at the foot.
-    expect(await screen.findByText("La clienta tiene un pago en revisión.")).toHaveStyle({
+
+    const notice = await screen.findByTestId("payment-in-review");
+    expect(within(notice).getByText("La clienta tiene un pago en revisión.")).not.toHaveStyle({
       color: colors.destructivo,
     });
-    // FIX-028: a receipt is pending, so the cash way is off.
-    expect(screen.getByRole("radio", { name: /^Efectivo/ })).toHaveProp("accessibilityState", {
-      checked: true,
-      disabled: true,
-    });
-    // OQ-16: the closed option says why with a tag, not a line.
     expect(
-      within(screen.getByTestId("payment-method-cash")).getByText("Pago en revisión"),
+      within(notice).getByTestId("glyph-info", { includeHiddenElements: true }),
     ).toBeOnTheScreen();
-    expect(screen.queryByText("Hay un pago en revisión")).toBeNull();
-    expect(screen.getByRole("button", { name: "Confirmar Bs 560 en efectivo" })).toBeDisabled();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByLabelText("Registrar pago")).toBeOnTheScreen();
+    expect(screen.getByTestId("payment-charge-block")).toBeOnTheScreen();
+    expect(screen.getByText("A cobrar")).toBeOnTheScreen();
+    expect(screen.queryByRole("radiogroup", { name: "Cómo paga" })).toBeNull();
+    expect(screen.queryByText("Empieza")).toBeNull();
+    expect(screen.queryByText("Pide factura")).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Confirmar Bs 560/ })).toBeNull();
   });
 });

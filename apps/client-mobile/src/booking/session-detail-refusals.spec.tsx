@@ -1,0 +1,139 @@
+import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
+import { clearMobileQueryCache, formatStartTime } from "@pilates/mobile-core";
+
+import { formatCivilDate } from "../home/home-format";
+import { jsonResponse } from "../test-support";
+import { expectNeutralReason, expectNoCancelRow } from "./blocked-footer-test-support";
+import { detail, openDetail, startsAt } from "./session-detail-test-support";
+
+jest.setTimeout(20_000);
+
+const refuse = (code: string, detailText?: string) => () =>
+  jsonResponse({ code, status: 409, title: "Conflict", detail: detailText }, 409);
+
+async function bookRefused(routes: Parameters<typeof openDetail>[0]) {
+  const { screen } = await openDetail(routes);
+  await fireEvent.press(screen.getByRole("button", { name: "Reservar esta clase" }));
+  return screen;
+}
+
+// Follow-up 337h (Option A, C04k2–C04k8): a refusal a retry cannot fix says its
+// reason once, in a neutral line, with at most one outlined next step and no
+// Reservar; only a failure a retry fixes stays red over an enabled Reservar (C04k).
+describe("Client Session detail after a refused Booking", () => {
+  afterEach(async () => {
+    await cleanup();
+    clearMobileQueryCache();
+  });
+
+  it("names the day her plan starts, with nothing to tap (C04k2)", async () => {
+    const screen = await bookRefused({
+      "POST /api/v1/sessions/session-1/bookings": refuse(
+        "booking_before_start_date",
+        "Booking is not allowed before the subscription start date: 2026-12-07",
+      ),
+    });
+
+    const reason = `Podrás reservar a partir del ${formatCivilDate("2026-12-07")}.`;
+    await waitFor(() => expect(screen.getByText(reason)).toBeOnTheScreen());
+    expectNeutralReason(screen, reason);
+    expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();
+    expectNoCancelRow(screen);
+  });
+
+  it.each([
+    ["booking_during_freeze", "Tu plan está congelado en esa fecha.", "Elegir otro día"],
+    [
+      "guest_pass_last_place",
+      "Un pase de invitada no puede tomar el último lugar.",
+      "Elegir otra clase",
+    ],
+    ["guest_pass_already_used", "Ya usaste tu pase de invitada.", "Comprar un plan"],
+    ["active_booking_exists", "Ya tienes una reserva en esta clase.", "Ver mi reserva"],
+    ["no_eligible_subscription", "No te quedan clases en tu plan.", "Comprar un plan"],
+  ])("says %s once and offers one next step", async (code, reason, action) => {
+    const screen = await bookRefused({
+      "POST /api/v1/sessions/session-1/bookings": refuse(code),
+    });
+
+    await waitFor(() => expect(screen.getByText(reason)).toBeOnTheScreen());
+    expectNeutralReason(screen, reason);
+    expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();
+    expect(screen.getByRole("button", { name: action })).toBeOnTheScreen();
+    expectNoCancelRow(screen);
+  });
+
+  it("goes back to the class list from «Elegir otra clase» (C04k5)", async () => {
+    const screen = await bookRefused({
+      "POST /api/v1/sessions/session-1/bookings": refuse("guest_pass_last_place"),
+    });
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Elegir otra clase" }));
+
+    await waitFor(() => expect(screen.queryByText("Sobre la clase")).toBeNull());
+    expect(screen.getByTestId("browse-day-strip")).toBeOnTheScreen();
+  });
+
+  // Review of PR 455: back from Comprar un plan, the class is read afresh.
+  it("forgets the refusal once she comes back from the plans", async () => {
+    const screen = await bookRefused({
+      "POST /api/v1/sessions/session-1/bookings": refuse("no_eligible_subscription"),
+    });
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Comprar un plan" }));
+    await waitFor(() => expect(screen.getByText("Elige tu plan")).toBeOnTheScreen());
+    await fireEvent.press(
+      within(screen.getAllByTestId("screen-top-bar").at(-1)!).getAllByRole("button")[0],
+    );
+
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeEnabled(),
+    );
+    expect(screen.queryByTestId("session-blocked-reason")).toBeNull();
+  });
+
+  // C04k: the owner's copy; Reservar stays on, as a retry may work.
+  it("keeps Reservar on under the red network line (C04k)", async () => {
+    const screen = await bookRefused({
+      "POST /api/v1/sessions/session-1/bookings": () => jsonResponse({}, 500),
+    });
+
+    const line = "No pudimos reservar. Revisa tu conexión e inténtalo otra vez.";
+    await waitFor(() => expect(screen.getByText(line)).toBeOnTheScreen());
+    expect(screen.getByText(line)).toHaveStyle({ color: "#A04640" });
+    expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeEnabled();
+    expect(screen.queryByTestId("session-blocked-reason")).toBeNull();
+  });
+
+  // Follow-up 337d: a booking at that time lands on C04q, read again from the server.
+  it("reads the class again on an overlap and shows the other booking (C04q)", async () => {
+    const otherStartsAt = new Date(startsAt.getTime() - 30 * 60 * 1_000);
+    let refused = false;
+    const screen = await bookRefused({
+      "/api/v1/sessions/session-1": () =>
+        jsonResponse(
+          refused
+            ? {
+                ...detail(3),
+                yourBooking: {
+                  relation: "overlapping",
+                  bookingId: "booking-2",
+                  classTypeName: "Mat Pilates",
+                  startsAt: otherStartsAt.toISOString(),
+                  endsAt: new Date(otherStartsAt.getTime() + 60 * 60 * 1_000).toISOString(),
+                },
+              }
+            : detail(3),
+        ),
+      "POST /api/v1/sessions/session-1/bookings": () => {
+        refused = true;
+        return refuse("booking_overlap")();
+      },
+    });
+
+    const reason = `Ya tienes otra reserva a las ${formatStartTime(otherStartsAt.toISOString())}.`;
+    await waitFor(() => expect(screen.getByText(reason)).toBeOnTheScreen());
+    expect(screen.queryByText("Ya tienes una reserva a esa hora.")).toBeNull();
+    expect(screen.getByRole("button", { name: "Ver esa reserva" })).toBeOnTheScreen();
+  });
+});

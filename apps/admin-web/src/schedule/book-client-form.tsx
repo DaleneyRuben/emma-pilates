@@ -6,11 +6,12 @@ import { useQuery } from "@tanstack/react-query";
 import { Search } from "lucide-react";
 import { useState } from "react";
 import { avisoClass } from "../components/ui/aviso";
+import { NeutralNotice } from "../components/ui/neutral-notice";
 import { Button } from "../components/ui/button";
 import { InlineError } from "../components/ui/inline-error";
 import { Input } from "../components/ui/input";
 import { StatusPill } from "../components/ui/status-pill";
-import { bookingProblem } from "./booking-problems";
+import { bookingProblem, type BookingProblem } from "./booking-problems";
 import {
   clientSearchQueryOptions,
   minimumClientQuery,
@@ -80,16 +81,19 @@ export function BookClientForm({
   full,
   nextPosition,
   onBooked,
+  onChooseAnotherClass,
 }: {
   session: AdministratorSessionAvailabilityDto;
   branchId: string;
   full: boolean;
   nextPosition: number;
   onBooked: (notice: string) => void;
+  /** 337i: a refused booking goes back to the week to pick another class. */
+  onChooseAnotherClass: () => void;
 }) {
   const [q, setQ] = useState("");
   const [picked, setPicked] = useState<AdminClientDto | null>(null);
-  const [failure, setFailure] = useState<string | null>(null);
+  const [failure, setFailure] = useState<BookingProblem | null>(null);
   const book = useBookClient(session.id, branchId);
 
   const confirm = async (client: AdminClientDto) => {
@@ -104,6 +108,11 @@ export function BookClientForm({
     } catch (error) {
       setFailure(bookingProblem(error, client.name));
     }
+  };
+
+  const pickAnother = () => {
+    setFailure(null);
+    setPicked(null);
   };
 
   return (
@@ -140,28 +149,44 @@ export function BookClientForm({
               ? `¿Agregar a ${picked.name} a la lista de espera?`
               : `¿Reservar a ${picked.name} en esta clase?`}
           </p>
-          {failure === null ? null : <InlineError>{failure}</InlineError>}
-          <div className="flex flex-wrap justify-end gap-2">
-            <Button
-              variant="neutral"
-              onClick={() => {
-                setFailure(null);
-                setPicked(null);
-              }}
-            >
-              Elegir otra
-            </Button>
-            <Button busy={book.isPending} onClick={() => void confirm(picked)}>
-              {full ? "Agregar a la lista" : "Confirmar la reserva"}
-            </Button>
-          </div>
+          {failure?.refused === true ? (
+            // Follow-ups 337i and 337j (Option A): the refusal once, in one
+            // neutral line, and one way on; no grey «Confirmar la reserva».
+            <>
+              <NeutralNotice icon="info">{failure.text}</NeutralNotice>
+              <div className="flex flex-wrap gap-2">
+                <Button variant="outline" onClick={onChooseAnotherClass}>
+                  Elegir otra clase
+                </Button>
+              </div>
+            </>
+          ) : (
+            <>
+              {failure === null ? null : (
+                <InlineError>{failure.text}</InlineError>
+              )}
+              <div className="flex flex-wrap justify-end gap-2">
+                <Button variant="neutral" onClick={pickAnother}>
+                  Elegir otra
+                </Button>
+                <Button
+                  busy={book.isPending}
+                  onClick={() => void confirm(picked)}
+                >
+                  {full ? "Agregar a la lista" : "Confirmar la reserva"}
+                </Button>
+              </div>
+            </>
+          )}
         </div>
       )}
-      <p className="tipo-secundario text-texto">
-        {full
-          ? "Si se libera un lugar, entra sola y le llega el aviso."
-          : "La reserva usa una clase de su plan y le llega el aviso como si reservara ella."}
-      </p>
+      {failure?.refused === true ? null : (
+        <p className="tipo-secundario text-texto">
+          {full
+            ? "Si se libera un lugar, entra sola y le llega el aviso."
+            : "La reserva usa una clase de su plan y le llega el aviso como si reservara ella."}
+        </p>
+      )}
     </div>
   );
 }

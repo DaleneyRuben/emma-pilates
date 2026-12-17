@@ -21,6 +21,7 @@ export function ConfirmDialog({
   busy = false,
   wide = false,
   confirmDescribedBy,
+  blockedAction,
   onConfirm,
 }: {
   open: boolean;
@@ -39,6 +40,12 @@ export function ConfirmDialog({
   wide?: boolean;
   /** The id of what explains a grey confirming button. */
   confirmDescribedBy?: string;
+  /**
+   * Follow-up 337i (Option A): the action cannot happen for a reason the
+   * dialog says once; this one next step takes the confirming button's
+   * place, so no grey button is shown.
+   */
+  blockedAction?: ReactNode;
   onConfirm: () => void;
 }) {
   return (
@@ -62,22 +69,33 @@ export function ConfirmDialog({
               {children}
             </div>
           </AlertDialog.Description>
-          <div className="flex flex-wrap items-center justify-end gap-3 pt-1.5">
-            <AlertDialog.Cancel asChild>
-              <Button variant="link" className="px-2">
-                {cancelLabel}
+          {blockedAction === undefined ? (
+            <div className="flex flex-wrap items-center justify-end gap-3 pt-1.5">
+              <AlertDialog.Cancel asChild>
+                <Button variant="link" className="px-2">
+                  {cancelLabel}
+                </Button>
+              </AlertDialog.Cancel>
+              <Button
+                variant="primary"
+                busy={busy}
+                disabled={pending}
+                aria-describedby={confirmDescribedBy}
+                onClick={onConfirm}
+              >
+                {confirmLabel}
               </Button>
-            </AlertDialog.Cancel>
-            <Button
-              variant="primary"
-              busy={busy}
-              disabled={pending}
-              aria-describedby={confirmDescribedBy}
-              onClick={onConfirm}
-            >
-              {confirmLabel}
-            </Button>
-          </div>
+            </div>
+          ) : (
+            // RW-clientas-cerrar-cuenta-bloqueada: the next step first, then
+            // «Volver» drawn the same way, two outlined buttons 10 apart.
+            <div className="flex flex-wrap items-center gap-2.5">
+              {blockedAction}
+              <AlertDialog.Cancel asChild>
+                <Button variant="outline">{cancelLabel}</Button>
+              </AlertDialog.Cancel>
+            </div>
+          )}
         </AlertDialog.Content>
       </AlertDialog.Portal>
     </AlertDialog.Root>

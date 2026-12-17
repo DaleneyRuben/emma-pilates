@@ -169,17 +169,34 @@ describe("AW22 Cerrar cuenta", () => {
       within(dialog).getByRole("button", { name: "Cerrar cuenta" }),
     );
 
-    expect(
-      await within(dialog).findByText(
-        "No se puede cerrar todavía: tiene un pago por QR en revisión. Confírmalo o recházalo en Pagos y vuelve a intentarlo.",
-      ),
-    ).toBeInTheDocument();
+    // Follow-up 337i (Option A): the reason once in a neutral line, one
+    // outlined next step and «Volver», no grey «Cerrar cuenta».
+    expect(await within(dialog).findByRole("status")).toHaveTextContent(
+      /^No se puede cerrar todavía: tiene un pago por QR en revisión\.$/,
+    );
+    expect(within(dialog).getByRole("status")).toHaveAttribute(
+      "data-notice",
+      "neutral",
+    );
+    expect(within(dialog).getByRole("status")).toHaveAttribute(
+      "data-icon",
+      "info",
+    );
+    expect(within(dialog).queryByRole("alert")).toBeNull();
     expect(
       within(dialog).getByRole("link", { name: "Ir a Pagos" }),
     ).toHaveAttribute("href", "/dinero/pagos");
     expect(
-      within(dialog).getByRole("button", { name: "Cerrar cuenta" }),
-    ).toBeDisabled();
+      within(dialog).queryByRole("button", { name: "Cerrar cuenta" }),
+    ).toBeNull();
+    // RW-clientas-cerrar-cuenta-bloqueada: two outlined buttons, «Ir a
+    // Pagos» first, then «Volver» drawn the same way.
+    const pagos = within(dialog).getByRole("link", { name: "Ir a Pagos" });
+    const volver = within(dialog).getByRole("button", { name: "Volver" });
+    expect(
+      pagos.compareDocumentPosition(volver) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(volver.className).toBe(pagos.className);
   });
 
   it("refuses up front when the summary already shows a pending transfer", async () => {
@@ -191,12 +208,15 @@ describe("AW22 Cerrar cuenta", () => {
     );
     const { dialog } = await openDialog();
 
+    expect(within(dialog).getByRole("status")).toHaveTextContent(
+      "No se puede cerrar todavía: tiene un pago por QR en revisión.",
+    );
     expect(
       within(dialog).getByRole("link", { name: "Ir a Pagos" }),
     ).toBeInTheDocument();
     expect(
-      within(dialog).getByRole("button", { name: "Cerrar cuenta" }),
-    ).toBeDisabled();
+      within(dialog).queryByRole("button", { name: "Cerrar cuenta" }),
+    ).toBeNull();
   });
 
   it("explains a failure and lets the Administrator try again", async () => {

@@ -29,11 +29,7 @@ describe("Client Session detail keeping her own Booking current", () => {
       "/api/v1/sessions/session-1": () => jsonResponse({ ...detail(3), yourBooking }),
       "/api/v1/bookings": () => jsonResponse([]),
     });
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeDisabled(),
-    );
-
-    await fireEvent.press(screen.getByRole("button", { name: "Ver esa reserva" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Ver esa reserva" }));
     await waitFor(() => expect(screen.getByText("Aún no tienes reservas")).toBeOnTheScreen());
     // She cancelled that other class meanwhile.
     yourBooking = null;

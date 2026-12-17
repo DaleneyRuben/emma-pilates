@@ -49,7 +49,7 @@ import { NextBookingHero } from "./next-booking-hero";
 import { nextBookedClass } from "./next-class-hero";
 import type { ConfirmedBooking } from "./session-detail-screen";
 import { formatTimeRange } from "@pilates/mobile-core";
-import { bookedSubscription, isGuestPass } from "./booked-subscription";
+import { bookedSubscription, holdsPaidPlan, isGuestPass } from "./booked-subscription";
 import { bookingList, type BookingListParams } from "./booking-list";
 import { classesLeftNote, usedFreeClass } from "./free-class-notice";
 
@@ -60,7 +60,7 @@ type BookingsNavigation = {
     (screen: "ClassHistory"): void;
     (screen: "Booking", params: BookingListParams): void;
     (screen: "Reschedule", params: { booking: UpcomingBookingDto }): void;
-    (screen: "SessionDetail", params: { sessionId: string }): void;
+    (screen: "SessionDetail", params: { sessionId: string; lateCancel?: boolean }): void;
   };
   setParams: (params: { confirmed?: ConfirmedBooking; tab?: BookingsTab }) => void;
 };
@@ -122,8 +122,10 @@ export function BookingsScreen({
 
   const lateNow = (item: UpcomingBookingDto) =>
     insideWindowNow(item, studioRules?.cancellationWindowMinutes);
-  const openDetail = (item: UpcomingBookingDto) =>
-    navigation.navigate("SessionDetail", { sessionId: item.sessionId });
+  // AFT-017a (owner, 2026-12-16): past the deadline the class opens with its
+  // late-cancel sheet up, so «Cancelar reserva» is one tap away, not two.
+  const openLateCancel = (item: UpcomingBookingDto) =>
+    navigation.navigate("SessionDetail", { sessionId: item.sessionId, lateCancel: true });
 
   const confirmCancel = async () => {
     if (
@@ -136,7 +138,7 @@ export function BookingsScreen({
     }
     if (lateNow(cancelling)) {
       setCancelling(null);
-      openDetail(cancelling);
+      openLateCancel(cancelling);
       return;
     }
     cancelStarted.current = true;
@@ -196,13 +198,19 @@ export function BookingsScreen({
   // ClaseE (FIX-089): the first booked class tops the list as the hero.
   const next = nextBookedClass(items);
   const today = boliviaCivilDate(new Date(useMountedAt()));
+  // AFT-016: a guest class returns to no plan; until her plan is read, no line.
+  const paidPlanFor = (item: UpcomingBookingDto) => {
+    if (view === null) return undefined;
+    const consumed = bookedSubscription(view, item.subscriptionId);
+    return consumed === null ? holdsPaidPlan(view) : !isGuestPass(consumed);
+  };
   const cardProps = (item: UpcomingBookingDto) => ({
     cancellationWindowMinutes: studioRules?.cancellationWindowMinutes,
     item,
-    onCancel: () => (lateNow(item) ? openDetail(item) : setCancelling(item)),
+    onCancel: () => (lateNow(item) ? openLateCancel(item) : setCancelling(item)),
     onLeave: () => setLeaving(item),
     // M13: a late cancellation is confirmed on the class detail (C04z2).
-    onOpen: () => navigation.navigate("SessionDetail", { sessionId: item.sessionId }),
+    onOpen: () => openLateCancel(item),
     onReschedule: () => navigation.navigate("Reschedule", { booking: item }),
   });
 
@@ -244,7 +252,9 @@ export function BookingsScreen({
       refreshControl={refreshControl}
       testID="bookings-scroll"
     >
-      {next === undefined ? null : <NextBookingHero {...cardProps(next)} today={today} />}
+      {next === undefined ? null : (
+        <NextBookingHero {...cardProps(next)} paidPlan={paidPlanFor(next)} today={today} />
+      )}
       {/* Redesign C05 (decision 6, C05l2): «Después» over the following
           bookings and waitlist places, one list in date order. */}
       {/* C05l: with only waitlist places there is no next booking, and the
@@ -323,7 +333,7 @@ export function BookingsScreen({
         title="¿Cancelar esta reserva?"
         visible={cancelling !== null}
       >
-        {cancelling !== null ? <CancelBookingFacts booking={cancelling} /> : null}
+        {cancelling !== null ? <CancelBookingFacts booking={cancelling} view={view} /> : null}
       </ConfirmationSheet>
       <ConfirmationSheet
         confirmLabel="Sí, salir de la lista"

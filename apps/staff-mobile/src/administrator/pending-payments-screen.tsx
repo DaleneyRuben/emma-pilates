@@ -54,7 +54,7 @@ const paymentTabs = [
 
 export type PaymentsNotice =
   | "Pago confirmado"
-  | "Pago observado"
+  | "Esperando nuevo comprobante"
   | "Pago rechazado"
   | `Plan siguiente programado desde el ${string}`
   | `Plan programado desde el ${string}`;

@@ -246,7 +246,13 @@ export function PaymentReview({
         }
         visible={observing}
       />
-      {observed ? <BrandToast onClose={() => setObserved(false)} title="Pago observado" /> : null}
+      {observed ? (
+        <BrandToast
+          onClose={() => setObserved(false)}
+          testID="review-observed-toast"
+          title="Esperando nuevo comprobante"
+        />
+      ) : null}
     </>
   );
 }

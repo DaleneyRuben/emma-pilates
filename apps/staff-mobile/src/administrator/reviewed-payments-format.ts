@@ -38,16 +38,19 @@ const by = (name: string | undefined) => {
 };
 
 /**
- * The row's decision line: «Aprobado por Paola · 10:15», «Rechazado por
- * Andrea · 09:40». A sale on hold reads «Observado por Andrea · 11:20»
- * (follow-up 331); a voided one says only who voided it, «Anulado por Emma»
- * (E-D02d, decision 5.3).
+ * The row's decision line: «Confirmado por Paola · 10:15», «Rechazado por
+ * Andrea · 09:40». A sale on hold reads «El dinero no llegó · Andrea · 11:20»
+ * (follow-up 331, AFT-013); a voided one says only who voided it, «Anulado
+ * por Emma» (E-D02d, decision 5.3).
  */
 export function decisionLine(payment: DecidedPaymentDto): string {
   if (payment.outcome === "voided") return `Anulado${by(payment.voidedByName)}`;
   if (payment.paused === true && payment.observedAt !== undefined) {
-    return `Observado${by(payment.observedByName)} · ${formatStartTime(payment.observedAt)}`;
+    const first = firstName(payment.observedByName ?? null);
+    return ["El dinero no llegó", first, formatStartTime(payment.observedAt)]
+      .filter((part) => part !== "")
+      .join(" · ");
   }
-  const verb = payment.outcome === "rejected" ? "Rechazado" : "Aprobado";
+  const verb = payment.outcome === "rejected" ? "Rechazado" : "Confirmado";
   return `${verb}${by(payment.decidedByName)} · ${formatStartTime(payment.decidedAt)}`;
 }

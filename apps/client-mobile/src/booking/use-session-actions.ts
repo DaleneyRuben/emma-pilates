@@ -12,13 +12,17 @@ import {
 import { usePushNotifications } from "@pilates/mobile-core";
 import { useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
-import { useState } from "react";
+import { useFocusEffect } from "@react-navigation/native";
+import { useCallback, useState } from "react";
 
 import { useClientFetcher } from "../client-fetcher";
+import { blocksBooking } from "./blocked-footer";
 import { problemMessage } from "./session-detail-copy";
 import type { ConfirmedBooking } from "./session-detail-screen";
 
 const leaveFailure = "No pudimos sacarte de la lista de espera. Inténtalo de nuevo.";
+/** C04k (owner, follow-up 337c): a failure a retry may fix, with Reservar still on. */
+const bookingFailure = "No pudimos reservar. Revisa tu conexión e inténtalo otra vez.";
 
 export type DetailNavigation = {
   goBack: () => void;
@@ -47,12 +51,22 @@ export function useSessionActions(
   navigation: DetailNavigation,
   refetch: () => unknown,
   sessionId: string,
+  /** Her plan as the screen read it; a refusal holds while it stays the same. */
+  plan: unknown,
 ) {
   const fetcher = useClientFetcher();
   const { offerPermission: offerPushPermission } = usePushNotifications();
   const queryClient = useQueryClient();
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  // Follow-up 337h (C04k2–C04k8): a refusal a retry cannot fix blocks the class.
+  // `plan` is the read it was refused against: a changed plan ends it.
+  const [refusal, setRefusal] = useState<{ code: string; plan: unknown; reason: string } | null>(
+    null,
+  );
+  // Review of PR 455: back from where its button led (a plan bought, another
+  // day chosen), the class is read afresh instead of keeping the refusal.
+  useFocusEffect(useCallback(() => setRefusal(null), []));
   const [forcedFull, setForcedFull] = useState(false);
   const [local, setLocal] = useState<LocalEntry>(null);
   const upcoming = useListUpcomingBookings({ fetcher, query: { refetchOnMount: "always" } });
@@ -112,11 +126,27 @@ export function useSessionActions(
         setForcedFull(true);
         return;
       }
-      setMessage(
-        problemMessage(response.data) ?? "No pudimos completar la reserva. Inténtalo de nuevo.",
-      );
+      // Follow-up 337d: another class at that time; reading the class again
+      // brings that booking (C04q) instead of a notice of its own.
+      if (code === "booking_overlap") {
+        void refreshUpcoming();
+        void refetch();
+        return;
+      }
+      const reason = problemMessage(response.data);
+      if (code !== undefined && reason !== null && blocksBooking(code)) {
+        setRefusal({ code, plan, reason });
+        // Stale, not re-read now: the next screen that shows her plan (Elige
+        // tu plan, Mi plan) reads it again, and that read ends the refusal.
+        void queryClient.invalidateQueries({
+          queryKey: getGetCurrentClientSubscriptionQueryKey(),
+          refetchType: "none",
+        });
+        return;
+      }
+      setMessage(reason ?? bookingFailure);
     } catch {
-      setMessage("No pudimos completar la reserva. Inténtalo de nuevo.");
+      setMessage(bookingFailure);
     } finally {
       setSubmitting(false);
     }
@@ -194,6 +224,7 @@ export function useSessionActions(
     joinWaitlist,
     leaveWaitlist: leaveWaitlistEntry,
     message,
+    refusal,
     submitting,
     waitlisted,
   };

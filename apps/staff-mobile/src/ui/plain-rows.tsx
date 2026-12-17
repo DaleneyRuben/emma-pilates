@@ -56,7 +56,7 @@ export function PlainRow({
   detail?: string;
   /** The unread mark, by the chevron (E-F06); it also fills the icon's disc. */
   dot?: boolean;
-  /** Follow-up 329: a person's disc in the icon's place, as «Aprobado por Paola Mendoza». */
+  /** Follow-up 329: a person's disc in the icon's place, as «Confirmado por Paola Mendoza». */
   face?: ReactNode;
   /** Redesign (kit `rows` with `icon`): the row's glyph on a 36 pt rosa 100 disc. */
   icon?: GlyphName;

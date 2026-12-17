@@ -12,6 +12,7 @@ import {
 } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
+import { cancelUntilLead } from "../booking/cancellation-deadline";
 import { planRecommendation } from "./plan-catalog";
 import { formatBolivianos } from "./plan-format";
 import { branchesIncluded } from "./plan-includes-copy";
@@ -24,10 +25,16 @@ import { branchesIncluded } from "./plan-includes-copy";
 export function PlanIncludes({
   activeBranchCount,
   cancellationWindowMinutes,
+  paidPlan,
   plan,
 }: {
   activeBranchCount: number | undefined;
   cancellationWindowMinutes: number | undefined;
+  /**
+   * AFT-016: a guest or a client without a Plan has no plan to return a class
+   * to. Unknown (her plan is not read yet, or failed): no cancel line.
+   */
+  paidPlan: boolean | undefined;
   plan: PlanDto;
 }) {
   const branches = branchesIncluded(activeBranchCount);
@@ -38,10 +45,10 @@ export function PlanIncludes({
       {/* Redesign C09: icon and words, nothing to tap, compact rows without dividers. */}
       <View style={styles.includes} testID="plan-includes">
         {branches === null ? null : <Fact icon="calendar" text={branches} />}
-        {cancellationWindowMinutes === undefined ? null : (
+        {cancellationWindowMinutes === undefined || paidPlan === undefined ? null : (
           <Fact
             icon="undo"
-            text={`Cancela y vuelve a tu plan hasta ${formatCancellationWindow(cancellationWindowMinutes)} antes`}
+            text={`${cancelUntilLead(paidPlan)} ${formatCancellationWindow(cancellationWindowMinutes)} antes`}
           />
         )}
         <Fact icon="sun" text={`${plan.durationDays} días desde la fecha de inicio`} />

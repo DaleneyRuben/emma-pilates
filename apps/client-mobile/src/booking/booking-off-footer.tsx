@@ -1,7 +1,8 @@
-import { InlineError, PrimaryButton, TextButton } from "@pilates/mobile-core";
+import { InlineError, PrimaryButton } from "@pilates/mobile-core";
 import { StyleSheet } from "react-native";
 
 import type { PaymentStanding } from "../payments/payment-standing";
+import { BlockedFooter } from "./blocked-footer";
 
 /** Why Reservar is off on the class detail (follow-up 246, C04c–C04f). */
 export type BookingOffReason = "no_plan" | "no_classes" | "in_review" | "rejected";
@@ -12,21 +13,28 @@ export function bookingOffReason(standing: PaymentStanding, hasPlan: boolean): B
   return hasPlan ? "no_classes" : "no_plan";
 }
 
-/** Round 2 (C04d–C04f): the reason is the off button's own label; the link is the way out. */
-const copy: Record<Exclude<BookingOffReason, "no_plan">, { label: string; action: string }> = {
-  no_classes: { label: "Sin clases en tu plan", action: "Comprar un plan" },
-  in_review: { label: "Pago en revisión", action: "Ver estado del pago" },
-  rejected: { label: "Pago no confirmado", action: "Subir otro comprobante" },
+/** C04e's sentence, also said by a Plan on hold whose new receipt is in review. */
+export const paymentInReviewReason =
+  "Tu pago está en revisión. Podrás reservar cuando lo confirmemos.";
+
+/** Follow-up 337h (Option A, C04d–C04f): the reason once, then the way out. */
+const copy: Record<Exclude<BookingOffReason, "no_plan">, { reason: string; action: string }> = {
+  no_classes: { reason: "No te quedan clases en tu plan.", action: "Comprar un plan" },
+  in_review: { reason: paymentInReviewReason, action: "Ver mi pago" },
+  rejected: { reason: "No pudimos confirmar tu pago.", action: "Subir otro comprobante" },
 };
 
 export function BookingOffFooter({
   busy,
   error,
+  guestPassUsed = false,
   onAction,
   reason,
 }: {
   busy: boolean;
   error: string | null;
+  /** C04k6: her only «plan» is a Guest Pass she already used. */
+  guestPassUsed?: boolean;
   onAction: () => void;
   reason: BookingOffReason;
 }) {
@@ -34,12 +42,14 @@ export function BookingOffFooter({
   if (reason === "no_plan") return <PrimaryButton label="Ver planes" onPress={onAction} />;
   return (
     <>
-      <PrimaryButton disabled disabledReason={copy[reason].label} label="Reservar esta clase" />
-      <TextButton
-        label={busy ? "Preparando…" : copy[reason].action}
-        onPress={() => {
-          if (!busy) onAction();
-        }}
+      <BlockedFooter
+        // C04f2: the label stays while the new payment is prepared, with the spinner.
+        action={{ busy, label: copy[reason].action, onPress: onAction }}
+        reason={
+          reason === "no_classes" && guestPassUsed
+            ? "Ya usaste tu pase de invitada."
+            : copy[reason].reason
+        }
       />
       {/* C04f3: a centred group, a 16 pt alert and a 13 pt sentence. */}
       {error === null ? null : (

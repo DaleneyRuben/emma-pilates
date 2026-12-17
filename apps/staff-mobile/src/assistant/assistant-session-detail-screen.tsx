@@ -13,13 +13,13 @@ import {
   IconRowGroup,
   LoadingState,
   NoticeRow,
+  OutlinedButton,
   PrimaryButton,
   QueryFailure,
   Screen,
   spacing,
   StaffFace,
   Text,
-  TextButton,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
@@ -80,8 +80,9 @@ export function AssistantSessionDetailScreen({
   const firstName = clientName.trim().split(/\s+/)[0] ?? clientName;
   const alreadyBooked = bookingRefusal("active_booking_exists");
   const alreadyWaiting = bookingRefusal("active_waitlist_entry_exists");
+  // E-R05: with nothing to book the banner gives no count; the actions say why.
   const left =
-    overview.data?.status === 200
+    overview.data?.status === 200 && canBookFor(overview.data.data.subscription)
       ? classesLeftLabel(overview.data.data.subscription.subscription)
       : undefined;
   const back = <BackBar back="Reservar una clase" onBack={() => navigation.goBack()} />;
@@ -228,7 +229,7 @@ export function AssistantSessionDetailScreen({
             <IconRow icon="clock" label={formatTimeRange(detail.startsAt, detail.endsAt)} />
           </IconRowGroup>
           {/* Redesign (rule 27): the actions end the content, no footer panel. */}
-          <View style={bodyScroll.end} testID="session-detail-actions">
+          <View style={bodyScroll.endTight} testID="session-detail-actions">
             {message !== null ? (
               <View accessibilityLabel={message} accessibilityRole="alert">
                 <NoticeRow bordered danger message={message} />
@@ -261,9 +262,9 @@ export function AssistantSessionDetailScreen({
               />
             ) : (
               <>
-                {/* E-R05: the banner's «0 clases disponibles» says why. */}
-                <PrimaryButton disabled label={`Reservar para ${firstName}`} />
-                <TextButton
+                {/* 337i/337k (E-R05, E-R05T): one neutral line, no disabled booking. */}
+                <NoticeRow icon="info" message={`${firstName} no tiene clases disponibles.`} />
+                <OutlinedButton
                   label="Registrar pago"
                   onPress={() =>
                     navigation.navigate("SelectPlan", { clientId, clientName, clientPhoto })

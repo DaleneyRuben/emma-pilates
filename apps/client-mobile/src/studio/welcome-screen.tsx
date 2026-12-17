@@ -12,7 +12,7 @@ import { StyleSheet, View } from "react-native";
 import { useClientFetcher } from "../client-fetcher";
 import { ProfileRowCard } from "../profile/profile-rows";
 import { RuleRow } from "./rule-row";
-import { useCancellationWindow, welcomeTips } from "./studio-rules";
+import { useCancellationWindow, useIsGuest, welcomeTips } from "./studio-rules";
 
 /** Follow-up 332 (M0): the one welcome, the first time a Client signs in. */
 export function WelcomeScreen({
@@ -24,7 +24,9 @@ export function WelcomeScreen({
   onRules: () => void;
   onStart: () => void;
 }) {
-  const window = useCancellationWindow(useClientFetcher());
+  const fetcher = useClientFetcher();
+  const window = useCancellationWindow(fetcher);
+  const guest = useIsGuest(fetcher);
   // 27T: the tablet drops the lead line; the phone keeps it (C27).
   const tablet = useIsTablet();
   return (
@@ -38,7 +40,7 @@ export function WelcomeScreen({
           {tablet ? null : <Text variant="cuerpo">Tres cosas para tu primera clase:</Text>}
         </View>
         <ProfileRowCard>
-          {welcomeTips(window).map((tip) => (
+          {welcomeTips(window, guest).map((tip) => (
             <RuleRow key={tip.title} {...tip} />
           ))}
         </ProfileRowCard>

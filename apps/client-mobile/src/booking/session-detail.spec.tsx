@@ -2,6 +2,7 @@ import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-nati
 import { clearMobileQueryCache, createMemoryPushPlatform } from "@pilates/mobile-core";
 
 import { jsonResponse, studioRules } from "../test-support";
+import { expectNeutralReason } from "./blocked-footer-test-support";
 import {
   classType,
   detail,
@@ -93,7 +94,7 @@ describe("Client Session detail", () => {
     expect(screen.queryByText(/Te quedan \d+ clases/)).toBeNull();
     // Round 2 (C05j): one short sentence; never «gratis» (OQ-1, ADR-0016).
     expect(screen.getByText("Usaste tu pase de invitada.")).toBeOnTheScreen();
-    expect(screen.queryByText("Tu pase de invitada ya se usó.")).toBeNull();
+    expect(screen.queryByText("Ya usaste tu pase de invitada.")).toBeNull();
   });
 
   // MOB-070: joining inside the Cancellation Window is refused, so the
@@ -113,9 +114,9 @@ describe("Client Session detail", () => {
     expect(
       screen.queryByRole("button", { name: "Unirme a la lista de espera" }),
     ).not.toBeOnTheScreen();
-    // C04h: the reason is the off button's own label.
-    expect(screen.getByRole("button", { name: "Lista de espera cerrada" })).toBeDisabled();
-    expect(screen.getByText("Lista de espera cerrada")).toBeOnTheScreen();
+    // Follow-up 337h (Option A, C04h): one neutral line, no off button.
+    expectNeutralReason(screen, "La lista de espera ya está cerrada.");
+    expect(screen.queryByRole("button", { name: "Lista de espera cerrada" })).toBeNull();
     expect(screen.queryByText(/Falta poco para la clase/)).toBeNull();
   });
 
@@ -241,13 +242,12 @@ describe("Client Session detail", () => {
     expect(screen.queryByText("No te quedan clases en tu plan.")).toBeNull();
   });
 
-  it("disables booking without remaining classes and links to the Plans", async () => {
+  it("says no classes are left and links to the Plans", async () => {
     const { screen } = await openDetail({}, 0, 3);
 
-    expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeDisabled();
-    // C04d: the reason is the off button's label, with no line under it.
-    expect(screen.getByText("Sin clases en tu plan")).toBeOnTheScreen();
-    expect(screen.queryByText("No te quedan clases en tu plan.")).toBeNull();
+    // Follow-up 337h (C04d): one neutral line, no off button.
+    expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();
+    expectNeutralReason(screen, "No te quedan clases en tu plan.");
 
     await fireEvent.press(screen.getByRole("button", { name: "Comprar un plan" }));
 
@@ -269,22 +269,9 @@ describe("Client Session detail", () => {
     expect(screen.queryByText(/Podrás reservar de nuevo/)).toBeNull();
   });
 
-  it("explains a rejected Booking with the problem code", async () => {
-    const { screen } = await openDetail({
-      "POST /api/v1/sessions/session-1/bookings": () =>
-        jsonResponse({ code: "booking_overlap", status: 409, title: "Conflict" }, 409),
-    });
-
-    await fireEvent.press(screen.getByRole("button", { name: "Reservar esta clase" }));
-
-    await waitFor(() => {
-      expect(screen.getByText("Ya tienes una reserva a esa hora.")).toBeOnTheScreen();
-    });
-  });
-
   it.each([
     ["guest_pass_last_place", "Un pase de invitada no puede tomar el último lugar."],
-    ["guest_pass_already_used", "Tu pase de invitada ya se usó."],
+    ["guest_pass_already_used", "Ya usaste tu pase de invitada."],
     ["booking_window_exceeded", "Esa clase todavía no abre para reservar."],
   ])("names a refused booking by %s", async (code, message) => {
     const { screen } = await openDetail({

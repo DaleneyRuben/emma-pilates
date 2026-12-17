@@ -122,6 +122,17 @@ describe('the client home on PostgreSQL', () => {
     });
   });
 
+  // AFT-017c (owner, 2026-12-16): the welcome is for a client who never
+  // booked; one who only cancelled reads Inicio's usual lines.
+  it('no longer welcomes a client who only cancelled', async () => {
+    const fixture = await createFixture(prisma, { now });
+    await bookAt(fixture, '2026-09-19T14:00:00.000Z', undefined, 'CANCELLED');
+
+    await expect(
+      readClientHome(prisma, fixture.clientId, now),
+    ).resolves.toMatchObject({ hasBooked: true, firstClass: null });
+  });
+
   it('counts only the classes attended this Bolivia week', async () => {
     const fixture = await createFixture(prisma, { now });
     // Sunday 13 at 23:00 in Bolivia still belongs to last week.

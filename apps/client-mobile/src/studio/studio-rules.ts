@@ -1,4 +1,7 @@
+import { useGetCurrentClientSubscription } from "@pilates/api-contracts";
 import { formatCancellationWindow, useStudioRules } from "@pilates/mobile-core";
+
+import { holdsPaidPlan, isGuestPass } from "../booking/booked-subscription";
 
 import type { Rule } from "./rule-row";
 
@@ -34,36 +37,65 @@ export function useCancellationWindow(fetcher: typeof globalThis.fetch): string 
   return minutes === undefined ? null : formatCancellationWindow(minutes);
 }
 
+/**
+ * Follow-up 337c (owner, C27b, C28b): a Client on her Guest Pass, with no paid
+ * Plan a class returns to. False until her plan is read.
+ */
+export function useIsGuest(fetcher: typeof globalThis.fetch): boolean {
+  const subscription = useGetCurrentClientSubscription({ fetcher });
+  const view = subscription.data?.status === 200 ? subscription.data.data : null;
+  // A Plan bought over her pass waits as the next one (FIX-019): she has a plan.
+  return (
+    view !== null &&
+    !holdsPaidPlan(view) &&
+    isGuestPass(view.subscription ?? null) &&
+    (view.nextSubscription == null || isGuestPass(view.nextSubscription))
+  );
+}
+
+/** What an on-time cancel keeps: the class for a plan, another class for a pass. */
+const keptByGuest = "Así podrás reservar otra clase con tu pase.";
+
 const cancelRule = (window: string, detail: string): Rule => ({
   icon: "refresh",
   title: `Cancela hasta ${window} antes`,
   detail,
 });
 
-/** M0: three things for the first class. */
-export function welcomeTips(window: string | null): readonly Rule[] {
+/** M0: three things for the first class (C27b: a guest keeps another class). */
+export function welcomeTips(window: string | null, guest = false): readonly Rule[] {
   return [
     firstClassTips.socks,
     firstClassTips.arrive,
-    ...(window === null ? [] : [cancelRule(window, "Así la clase vuelve a tu plan.")]),
+    ...(window === null
+      ? []
+      : [cancelRule(window, guest ? keptByGuest : "Así la clase vuelve a tu plan.")]),
   ];
 }
 
-type RuleSection = { title: string; rules: readonly Rule[] };
+/** A section lists its rules, or C28b's one line until she has a plan. */
+type RuleSection = { title: string; rules: readonly Rule[]; note?: string };
 
-/** M1: every rule, by section. */
-export function studioRuleSections(window: string | null): readonly RuleSection[] {
+/** M1: every rule, by section; C28b speaks of a guest's pass. */
+export function studioRuleSections(window: string | null, guest = false): readonly RuleSection[] {
   return [
     {
       title: "Tus reservas",
       rules: [
-        ...(window === null ? [] : [cancelRule(window, "La clase vuelve a tu plan.")]),
+        ...(window === null
+          ? []
+          : [cancelRule(window, guest ? keptByGuest : "La clase vuelve a tu plan.")]),
         {
           icon: "clock",
-          title: "Si cancelas después, se descuenta",
+          title: guest ? "Si cancelas después, la pierdes" : "Si cancelas después, se descuenta",
           detail: "Tu lugar pasa a la lista de espera.",
         },
-        { icon: "calendar", title: "Si faltas, la clase se descuenta" },
+        {
+          icon: "calendar",
+          title: guest
+            ? "Si faltas, pierdes tu clase de invitada"
+            : "Si faltas, la clase se descuenta",
+        },
         {
           icon: "list",
           title: "Clase llena: únete a la lista de espera",
@@ -71,21 +103,23 @@ export function studioRuleSections(window: string | null): readonly RuleSection[
         },
       ],
     },
-    {
-      title: "Tu plan",
-      rules: [
-        {
-          icon: "calendar",
-          title: "Sin límite de clases por semana",
-          detail: "Cada plan recomienda cuántas tomar.",
+    guest
+      ? { title: "Tu plan", rules: [], note: "Cuando compres tu plan, verás aquí sus reglas" }
+      : {
+          title: "Tu plan",
+          rules: [
+            {
+              icon: "calendar",
+              title: "Sin límite de clases por semana",
+              detail: "Cada plan recomienda cuántas tomar.",
+            },
+            {
+              icon: "snowflake",
+              title: "Congela tu plan una vez",
+              detail: "Hasta 15 días: tu plan se alarga.",
+            },
+          ],
         },
-        {
-          icon: "snowflake",
-          title: "Congela tu plan una vez",
-          detail: "Hasta 15 días: tu plan se alarga.",
-        },
-      ],
-    },
     {
       title: "En el estudio",
       rules: [

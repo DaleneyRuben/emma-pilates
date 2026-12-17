@@ -5,12 +5,12 @@ import {
   fieldTextProps,
   FormField,
   NoticeRow,
+  OutlinedButton,
   PrimaryButton,
   radii,
   spacing,
   surfaces,
   Text,
-  TextButton,
 } from "@pilates/mobile-core";
 import { randomUUID } from "expo-crypto";
 import { useState, type ReactNode } from "react";
@@ -82,6 +82,7 @@ export function CashCloseForm({
   branch,
   expectedCentavos,
   fetcher,
+  keyboardOffset,
   lead,
   onClosed,
   onNoCash,
@@ -93,6 +94,7 @@ export function CashCloseForm({
   branch: { id: string; name: string };
   expectedCentavos: number;
   fetcher: typeof globalThis.fetch;
+  keyboardOffset?: number;
   /** What leads the body, such as the Branch chips. */
   lead?: ReactNode;
   onClosed: (close: CashCloseDto | null, failure: string | null) => Promise<void>;
@@ -105,6 +107,8 @@ export function CashCloseForm({
   const [note, setNote] = useState("");
   const [confirming, setConfirming] = useState(false);
   const [focused, setFocused] = useState(false);
+  const [noting, setNoting] = useState(false);
+  const [countTop, setCountTop] = useState<number | null>(null);
   const { failure, record, submitting } = useRecordCashClose(branch.id, fetcher, onClosed);
   const countedCentavos = parseCountedCentavos(counted);
   const differenceCentavos = countedCentavos === null ? null : countedCentavos - expectedCentavos;
@@ -125,10 +129,10 @@ export function CashCloseForm({
         testID="cash-close-submit"
       />
       {onNoCash === undefined ? null : (
-        <TextButton
+        // 337d (E-S05k): a secondary action is the outlined button.
+        <OutlinedButton
           label="No hay efectivo"
           onPress={onNoCash}
-          style={styles.noCash}
           testID="cash-close-no-cash-link"
         />
       )}
@@ -136,9 +140,22 @@ export function CashCloseForm({
   );
 
   return (
-    <CashCloseFrame footer={footer} root={root}>
+    <CashCloseFrame
+      footer={footer}
+      keyboardOffset={keyboardOffset}
+      // Review of PR 455: a blind count may show its buttons above the
+      // keyboard; otherwise the difference grows under the count, which stays.
+      // E-S05kTH: on a landscape iPad they do not fit, so the count stays too.
+      revealEnd={noting}
+      revealEndFrom={blind && focused ? countTop : null}
+      root={root}
+    >
       {lead}
-      <View style={styles.card}>
+      <View
+        onLayout={(event) => setCountTop(event.nativeEvent.layout.y)}
+        style={styles.card}
+        testID="cash-close-count"
+      >
         <Text variant="titulo-fila">{question}</Text>
         <View
           style={[styles.amount, (focused || counted !== "") && styles.amountFocused]}
@@ -202,7 +219,9 @@ export function CashCloseForm({
           label="Nota"
           optional
           maxLength={500}
+          onBlur={() => setNoting(false)}
           onChangeText={setNote}
+          onFocus={() => setNoting(true)}
           testID="cash-close-note"
           value={note}
         />
@@ -232,7 +251,6 @@ export function CashCloseForm({
 }
 
 const styles = StyleSheet.create({
-  noCash: { alignSelf: "stretch" },
   amount: {
     alignItems: "center",
     backgroundColor: colors.card,

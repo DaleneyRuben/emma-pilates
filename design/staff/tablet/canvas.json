@@ -80,6 +80,13 @@
    "h": 1194,
    "title": "P02T · Registrar pago · efectivo"
   },
+  "E-P02aT-registrar-pago-pago-en-revision.dc.html": {
+   "x": 11882,
+   "y": 2194,
+   "w": 834,
+   "h": 1194,
+   "title": "P02aT · Registrar pago · efectivo cerrado por un pago en revisión"
+  },
   "E-D09T-revisar-congelamiento.dc.html": {
    "x": 5484,
    "y": 2194,
@@ -478,6 +485,13 @@
    "w": 834,
    "h": 1194,
    "title": "R03T · Detalle de clase · puede reservar"
+  },
+  "E-R05T-detalle-sin-clases-disponibles.dc.html": {
+   "x": 52098,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "R05T · Detalle de clase · sin clases disponibles"
   },
   "E-R07T-reservas-en-el-panel.dc.html": {
    "x": 45700,
@@ -1045,6 +1059,27 @@
    "w": 834,
    "h": 1194,
    "title": "N13bT · Mi agenda · tras marcar: «Asistencia guardada»"
+  },
+  "E-S05kT-cerrar-caja-teclado.dc.html": {
+   "x": 0,
+   "y": 14640,
+   "w": 834,
+   "h": 1194,
+   "title": "S05kT · Caja · escribiendo la nota con el teclado (tablet)"
+  },
+  "E-D02dT-pagos-revisados-dinero-no-llego.dc.html": {
+   "x": 914,
+   "y": 14640,
+   "w": 834,
+   "h": 1194,
+   "title": "D02dT · Pagos · Revisados con un pago donde el dinero no llegó y uno anulado, el rechazado de Mariana al lado"
+  },
+  "E-S05kTH-cerrar-caja-teclado-horizontal.dc.html": {
+   "x": 1828,
+   "y": 14640,
+   "w": 1194,
+   "h": 834,
+   "title": "S05kTH · Caja · contando con el teclado (tablet horizontal)"
   }
  },
  "order": [
@@ -1195,7 +1230,10 @@
   "E-M01fT-mis-pagos-nutricionista-sin-marcar.dc.html",
   "E-N13T-mi-agenda-sin-marcar.dc.html",
   "E-N13aT-evaluacion-sin-marcar.dc.html",
-  "E-N13bT-mi-agenda-asistencia-guardada.dc.html"
+  "E-N13bT-mi-agenda-asistencia-guardada.dc.html",
+  "E-S05kT-cerrar-caja-teclado.dc.html",
+  "E-S05kTH-cerrar-caja-teclado-horizontal.dc.html",
+  "E-D02dT-pagos-revisados-dinero-no-llego.dc.html"
  ],
  "notes": {
   "n-rediseno-nuevos": {

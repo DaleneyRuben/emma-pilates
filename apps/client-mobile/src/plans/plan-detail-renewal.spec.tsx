@@ -65,6 +65,8 @@ describe("Renewing from the Plan detail", () => {
     });
     expect(screen.getByTestId("start-date-2026-10-22")).toBeOnTheScreen();
     expect(screen.queryByTestId("start-date-2026-10-23")).toBeNull();
+    // AFT-016: with a plan, a cancellation still returns the class to it.
+    expect(screen.getByText("Cancela y vuelve a tu plan hasta 2 h 30 antes")).toBeOnTheScreen();
     expect(screen.queryByText(/al terminar el actual/)).toBeNull();
     await fireEvent.press(screen.getByTestId("start-date-2026-10-01"));
     // Round 2 (C09r): one line with the first and the last day she can pick.

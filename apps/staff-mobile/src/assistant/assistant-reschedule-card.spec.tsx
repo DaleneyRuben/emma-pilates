@@ -75,6 +75,8 @@ describe("Assistant reschedule option card", () => {
       screen.queryByText("Puedes cambiarla por otra clase disponible el mismo día."),
     ).toBeNull();
     expect(screen.getByText("Reserva actual")).toBeOnTheScreen();
+    // E-R12, E-R12T «pie-de-accion»: 4 under the options, 8 between actions.
+    expect(screen.getByTestId("reschedule-actions")).toHaveStyle({ gap: 8, marginTop: 4 });
   });
 
   it("fills the chosen option 600 with white words and a white pill", async () => {

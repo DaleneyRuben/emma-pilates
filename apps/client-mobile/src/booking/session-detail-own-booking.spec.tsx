@@ -2,6 +2,7 @@ import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-nati
 import { clearMobileQueryCache, formatStartTime } from "@pilates/mobile-core";
 
 import { jsonResponse } from "../test-support";
+import { expectNeutralReason, expectNoCancelRow } from "./blocked-footer-test-support";
 import {
   detail,
   endsAt,
@@ -169,14 +170,12 @@ describe("Client Session detail with her own Booking", () => {
       "/api/v1/bookings": () => jsonResponse([]),
     });
 
-    // C04q: the off button's label is the short reason.
-    const reason = `Otra reserva a las ${formatStartTime(overlapping.startsAt)}`;
+    // Follow-up 337h (Option A, C04q): one neutral line and the outlined way to it.
+    const reason = `Ya tienes otra reserva a las ${formatStartTime(overlapping.startsAt)}.`;
     await waitFor(() => expect(screen.getByText(reason)).toBeOnTheScreen());
-    expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Reservar esta clase" })).toHaveProp(
-      "accessibilityHint",
-      reason,
-    );
+    expectNeutralReason(screen, reason);
+    expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();
+    expectNoCancelRow(screen);
 
     await fireEvent.press(screen.getByRole("button", { name: "Ver esa reserva" }));
     // Mis reservas opens on its upcoming list (empty here).

@@ -24,7 +24,7 @@ export class ClientHomeDto {
 
   @ApiProperty({
     description:
-      'Whether the Client has a kept Booking, past or upcoming; a cancelled one does not count.',
+      'Whether the Client ever made a Booking, past or upcoming, a cancelled one included.',
   })
   hasBooked!: boolean;
 

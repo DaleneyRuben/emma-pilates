@@ -5,17 +5,18 @@ import {
   formatStartTime,
   InlineError,
   PrimaryButton,
-  TextButton,
+  useMountedAt,
 } from "@pilates/mobile-core";
 import { useRef, useState } from "react";
 import { StyleSheet } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
+import { BlockedFooter } from "./blocked-footer";
 import { bookingRejectionMessage, problemCode } from "./booking-rejection-copy";
 
-/** Why Reservar is off while she holds another class at that time: the off button's label (C04q). */
-export const overlappingReason = (booking: SessionOwnBookingDto) =>
-  `Otra reserva a las ${formatStartTime(booking.startsAt)}`;
+/** Why she cannot book while she holds another class at that time (C04q, follow-up 337h). */
+const overlappingReason = (booking: SessionOwnBookingDto) =>
+  `Ya tienes otra reserva a las ${formatStartTime(booking.startsAt)}.`;
 
 /**
  * Walkthrough n.º 1 (C04p, C04q): the class detail's footer when she already
@@ -24,31 +25,39 @@ export const overlappingReason = (booking: SessionOwnBookingDto) =>
 export function OwnBookingFooter({
   booking,
   cancellationWindowMinutes,
+  guest = false,
   onCancelled,
+  onLateHandled,
   onOpenBooking,
+  openLateCancel = false,
 }: {
   booking: SessionOwnBookingDto;
   cancellationWindowMinutes: number | undefined;
+  /** C04z4: her class came from her Guest Pass, which a late cancel loses. */
+  guest?: boolean;
   onCancelled: () => Promise<unknown>;
+  /** Kept by the screen, so a remounted footer does not open the sheet again. */
+  onLateHandled?: () => void;
   onOpenBooking: () => void;
+  /** AFT-017a: past the deadline, the late-cancel sheet opens by itself. */
+  openLateCancel?: boolean;
 }) {
   if (booking.relation === "overlapping") {
     return (
-      <>
-        <PrimaryButton
-          disabled
-          disabledReason={overlappingReason(booking)}
-          label="Reservar esta clase"
-        />
-        <TextButton label="Ver esa reserva" onPress={onOpenBooking} testID="session-own-booking" />
-      </>
+      <BlockedFooter
+        action={{ label: "Ver esa reserva", onPress: onOpenBooking, testID: "session-own-booking" }}
+        reason={overlappingReason(booking)}
+      />
     );
   }
   return (
     <BookedFooter
       booking={booking}
       cancellationWindowMinutes={cancellationWindowMinutes}
+      guest={guest}
       onCancelled={onCancelled}
+      onLateHandled={onLateHandled}
+      openLateCancel={openLateCancel}
     />
   );
 }
@@ -56,11 +65,17 @@ export function OwnBookingFooter({
 function BookedFooter({
   booking,
   cancellationWindowMinutes,
+  guest,
   onCancelled,
+  onLateHandled = () => undefined,
+  openLateCancel,
 }: {
   booking: SessionOwnBookingDto;
   cancellationWindowMinutes: number | undefined;
+  guest: boolean;
   onCancelled: () => Promise<unknown>;
+  onLateHandled?: () => void;
+  openLateCancel: boolean;
 }) {
   const fetcher = useClientFetcher();
   // M13 (C04z2): inside the window the sheet warns the class is deducted.
@@ -73,10 +88,21 @@ function BookedFooter({
     cancellationWindowMinutes === undefined
       ? null
       : new Date(new Date(booking.startsAt).getTime() - cancellationWindowMinutes * 60_000);
+  // AFT-017a: asked for on arrival, the late sheet stands until she closes or
+  // answers it, and only once the window is known to have started.
+  const arrivedAt = useMountedAt();
+  const lateSheet =
+    confirming === "late" ||
+    (openLateCancel &&
+      confirming === null &&
+      !busy &&
+      deadline !== null &&
+      deadline.getTime() <= arrivedAt);
 
   const cancel = async () => {
     if (started.current) return;
     started.current = true;
+    onLateHandled();
     setConfirming(null);
     setBusy(true);
     setFailure(null);
@@ -132,18 +158,21 @@ function BookedFooter({
         visible={confirming === "usual"}
       />
       <ConfirmationSheet
-        confirmLabel="Cancelar y descontar la clase"
+        confirmLabel={guest ? "Cancelar y perder mi clase" : "Cancelar y descontar la clase"}
         confirmTestID="session-late-cancel-confirm"
         note={
           cancellationWindowMinutes === undefined
             ? undefined
-            : `Faltan menos de ${formatCancellationWindow(cancellationWindowMinutes)}: se descuenta de tu plan.`
+            : `Faltan menos de ${formatCancellationWindow(cancellationWindowMinutes)}: ${guest ? "pierdes tu clase de invitada" : "se descuenta de tu plan"}.`
         }
         onConfirm={() => void cancel()}
-        onDismiss={() => setConfirming(null)}
+        onDismiss={() => {
+          onLateHandled();
+          setConfirming(null);
+        }}
         testID="session-late-cancel-sheet"
         title="¿Cancelar esta reserva?"
-        visible={confirming === "late"}
+        visible={lateSheet}
       />
     </>
   );

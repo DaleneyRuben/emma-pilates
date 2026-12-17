@@ -74,7 +74,12 @@ describe("the Trainer's face", () => {
   // Redesign batch 3 (audit row 11): the class detail names her, with no face.
   it("names her on the class detail without her photo", async () => {
     const { fetcher, screen } = await renderWithFetcher(
-      <SessionFacts cancellationWindowMinutes={150} detail={detail(daniela)} full={false} />,
+      <SessionFacts
+        paidPlan
+        cancellationWindowMinutes={150}
+        detail={detail(daniela)}
+        full={false}
+      />,
     );
 
     expect(screen.getByTestId("session-trainer-name")).toHaveTextContent("Daniela Ortiz");
@@ -84,7 +89,7 @@ describe("the Trainer's face", () => {
 
   it("shows no initials on the class detail when she has no photo", async () => {
     const { screen } = await renderWithFetcher(
-      <SessionFacts cancellationWindowMinutes={150} detail={detail(null)} full={false} />,
+      <SessionFacts paidPlan cancellationWindowMinutes={150} detail={detail(null)} full={false} />,
     );
 
     expect(screen.queryByText("DO")).toBeNull();

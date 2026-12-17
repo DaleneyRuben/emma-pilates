@@ -28,6 +28,7 @@ export function PersonRow({
   detailIcon,
   detailSecond,
   detailSecondIcon,
+  detailSecondLines = 1,
   detailSecondStrong = false,
   detailStrong = false,
   face,
@@ -49,12 +50,14 @@ export function PersonRow({
   detailSecond?: string;
   /** Follow-up 329: a glyph before the second line, as «Revisados»' ✓ or ✕. */
   detailSecondIcon?: GlyphName;
-  /** Follow-up 329: the second line in `compacto-600`, as «Aprobado por Paola · 10:15». */
+  /** Small decisions (E-D02b): «Revisados»' decision line wraps to two lines instead of «…». */
+  detailSecondLines?: number;
+  /** Follow-up 329: the second line in `compacto-600`, as «Confirmado por Paola · 10:15». */
   detailSecondStrong?: boolean;
   /** The quiet line in `compacto-600` (audit SD-02), for a standing that needs her (E-D31's «QR con problema»). */
   detailStrong?: boolean;
   face?: ReactNode;
-  /** A long tag under the text, so the name keeps its width (tester BUG8). */
+  /** A long tag under the text, 2 pt under its last line (tester BUG8, E-D02d). */
   foot?: ReactNode;
   name: string;
   onPress?: () => void;
@@ -109,7 +112,7 @@ export function PersonRow({
             )}
             <Text
               ellipsizeMode="tail"
-              numberOfLines={1}
+              numberOfLines={detailSecondLines}
               style={styles.detailText}
               tone={tone}
               variant={detailSecondStrong ? "compacto-600" : "secundario"}
@@ -202,7 +205,7 @@ const styles = StyleSheet.create({
   body: { flex: 1 },
   detail: { alignItems: "flex-start", flexDirection: "row", gap: spacing.xs },
   detailText: { flexShrink: 1 },
-  foot: { alignItems: "flex-start", marginTop: spacing.xs },
+  foot: { alignItems: "flex-start", marginTop: spacing.xxs },
   glyphCentre: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center" },
   glyphLine: { width: 14 },
   pressed: { opacity: 0.7 },

@@ -57,10 +57,11 @@ type ConfirmNavigation = {
 type Sent =
   { kind: "cash"; result: AssistantCashPaymentDto } | { kind: "transfer"; paymentId: string };
 
+const inReviewLine = "La clienta tiene un pago en revisión.";
+
 const paymentProblems: Record<string, string> = {
   subscription_not_expired: "La clienta ya tiene un plan activo.",
   purchase_intent_open_exists: "La clienta tiene una compra en curso desde la app.",
-  payment_pending_exists: "La clienta tiene un pago en revisión.",
   branch_not_assigned: "Solo puedes registrar pagos en tus sucursales.",
   plan_not_purchasable: "Este plan ya no está disponible.",
   start_date_out_of_window: "Esa fecha de inicio no está disponible.",
@@ -94,6 +95,8 @@ export function ConfirmCashPaymentScreen({
   const [failure, setFailure] = useState<string | null>(null);
   // The path the API holds as pending, from this screen or before it.
   const [lockedTo, setLockedTo] = useState<PaymentMethod | null>(null);
+  // 337k (E-P02a): the API holds a payment in review, so nothing here can be sent.
+  const [inReview, setInReview] = useState(false);
   const [sent, setSent] = useState<Sent | null>(null);
   const today = boliviaCivilDate(new Date());
   const [startsOn, setStartsOn] = useState(today);
@@ -115,10 +118,13 @@ export function ConfirmCashPaymentScreen({
   const start = renewalStartsOn === undefined ? startsOn : nextStart;
   const amount = formatMoney(quote.priceCentavos);
 
-  const refuse = (error: unknown, fallback: string, path: PaymentMethod) => {
+  const refuse = (error: unknown, fallback: string) => {
     const code = error instanceof AssistantApiError ? error.code : null;
-    // The API already holds a pending payment: the other path is closed too.
-    if (code === "payment_pending_exists") setLockedTo(path === "cash" ? "qr" : "cash");
+    // The API already holds a pending payment: the form gives way to its line.
+    if (code === "payment_pending_exists") {
+      setInReview(true);
+      return;
+    }
     setFailure((code !== null ? paymentProblems[code] : undefined) ?? fallback);
   };
 
@@ -155,7 +161,7 @@ export function ConfirmCashPaymentScreen({
       setLockedTo("qr");
       setSent({ kind: "transfer", paymentId: recorded.id });
     } catch (error) {
-      refuse(error, "No pudimos enviar el comprobante. Inténtalo de nuevo.", "qr");
+      refuse(error, "No pudimos enviar el comprobante. Inténtalo de nuevo.");
     } finally {
       setSubmitting(false);
     }
@@ -177,7 +183,7 @@ export function ConfirmCashPaymentScreen({
       setLockedTo("cash");
       setSent({ kind: "cash", result: recorded });
     } catch (error) {
-      refuse(error, "No pudimos registrar el pago. Inténtalo de nuevo.", "cash");
+      refuse(error, "No pudimos registrar el pago. Inténtalo de nuevo.");
     } finally {
       setSubmitting(false);
     }
@@ -260,46 +266,55 @@ export function ConfirmCashPaymentScreen({
             <PaymentChargeBlock
               clientName={clientName}
               clientPhoto={clientPhoto}
-              pending={!cash}
+              pending={!cash && !inReview}
               quote={quote}
             />
-            <PaymentMethodOptions
-              lockedTo={lockedTo}
-              onSelect={(next) => {
-                setMethod(next);
-                setFailure(null);
-                // The receipt's module loads while she reads the QR, so the
-                // first photo does not wait for it (test session, Android).
-                if (next !== "cash") void loadReceiptUpload().catch(() => undefined);
-              }}
-              selected={method}
-            />
-            {cash ? null : (
+            {inReview ? (
+              // 337k (E-P02a, E-P02aT): the summary and one neutral line, no form.
+              <View style={styles.end}>
+                <NoticeRow icon="info" message={inReviewLine} testID="payment-in-review" />
+              </View>
+            ) : (
               <>
-                <StudioQrCard />
-                <FrontDeskReceiptCard
-                  onChoose={(source) => void chooseReceipt(source)}
-                  receipt={receipt}
-                  uploading={uploading}
+                <PaymentMethodOptions
+                  lockedTo={lockedTo}
+                  onSelect={(next) => {
+                    setMethod(next);
+                    setFailure(null);
+                    // The receipt's module loads while she reads the QR, so the
+                    // first photo does not wait for it (test session, Android).
+                    if (next !== "cash") void loadReceiptUpload().catch(() => undefined);
+                  }}
+                  selected={method}
                 />
+                {cash ? null : (
+                  <>
+                    <StudioQrCard />
+                    <FrontDeskReceiptCard
+                      onChoose={(source) => void chooseReceipt(source)}
+                      receipt={receipt}
+                      uploading={uploading}
+                    />
+                  </>
+                )}
+                <PaymentStartDays
+                  onSelect={renewalStartsOn === undefined ? setStartsOn : setNextStart}
+                  renewalStartsOn={renewalStartsOn}
+                  selected={start ?? startsOn}
+                  today={today}
+                />
+                {/* PAY-007: cash and QR alike (owner, 2026-11-28). */}
+                <InvoiceSwitch onChange={setInvoiceEdit} value={invoice} />
+                <BranchCard
+                  label={cash ? "Sucursal donde recibes el efectivo" : "Sucursal de la venta"}
+                  onSelect={branches.select}
+                  options={branches.options}
+                  selectedId={branchId}
+                  testIDPrefix="cash-branch"
+                />
+                {footer}
               </>
             )}
-            <PaymentStartDays
-              onSelect={renewalStartsOn === undefined ? setStartsOn : setNextStart}
-              renewalStartsOn={renewalStartsOn}
-              selected={start ?? startsOn}
-              today={today}
-            />
-            {/* PAY-007: cash and QR alike (owner, 2026-11-28). */}
-            <InvoiceSwitch onChange={setInvoiceEdit} value={invoice} />
-            <BranchCard
-              label={cash ? "Sucursal donde recibes el efectivo" : "Sucursal de la venta"}
-              onSelect={branches.select}
-              options={branches.options}
-              selectedId={branchId}
-              testIDPrefix="cash-branch"
-            />
-            {footer}
           </FormScrollView>
         </View>
       </CenteredCard>

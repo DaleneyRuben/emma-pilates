@@ -21,7 +21,7 @@ const detail = {
 describe("The cancellation deadline row", () => {
   it("keeps the date and time on one line", async () => {
     const screen = await render(
-      <SessionFacts cancellationWindowMinutes={150} detail={detail} full={false} />,
+      <SessionFacts paidPlan cancellationWindowMinutes={150} detail={detail} full={false} />,
     );
     const row = screen.getByTestId("session-fact-cancel");
     const [label, value] = within(row).getAllByText(/./);
@@ -34,7 +34,7 @@ describe("The cancellation deadline row", () => {
 
   it("lets the other values wrap", async () => {
     const screen = await render(
-      <SessionFacts cancellationWindowMinutes={150} detail={detail} full={false} />,
+      <SessionFacts paidPlan cancellationWindowMinutes={150} detail={detail} full={false} />,
     );
     const [, value] = within(screen.getByTestId("session-fact-branch")).getAllByText(/./);
 

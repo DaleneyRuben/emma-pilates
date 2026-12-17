@@ -22,13 +22,17 @@ import {
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { usePaymentStanding } from "../payments/payment-standing";
 import { useResendReceipt } from "../payments/use-resend-receipt";
+import { awaitsReceipt } from "../subscription/pause-copy";
+import { holdsPaidPlan, isGuestPass } from "./booked-subscription";
 import { SessionDetailLoading } from "./booking-loading";
+import { BlockedFooter, refusalAction } from "./blocked-footer";
 import { BookingOffFooter, bookingOffReason } from "./booking-off-footer";
 import { FirstClassCard, useIsFirstBooking } from "./first-class-card";
 import { FooterNotice } from "./footer-notice";
@@ -53,7 +57,12 @@ export type ConfirmedBooking = {
   rescheduled?: boolean;
 };
 
-export function SessionDetailScreen({ route }: { route: { params: { sessionId: string } } }) {
+export function SessionDetailScreen({
+  route,
+}: {
+  /** `lateCancel`: AFT-017a, opened from «Cancelar reserva» past the deadline. */
+  route: { params: { sessionId: string; lateCancel?: boolean } };
+}) {
   const navigation = useNavigation<DetailNavigation>();
   const fetcher = useClientFetcher();
   const queryClient = useQueryClient();
@@ -62,6 +71,8 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
     query: { refetchOnMount: "always" },
   });
   const studioRules = useStudioRules(fetcher);
+  // AFT-017a: asked for once, until she closes or answers the late sheet.
+  const [lateAsked, setLateAsked] = useState(route.params.lateCancel === true);
   const ownBookingId =
     session.data?.status === 200 && session.data.data.yourBooking?.relation === "this_class"
       ? session.data.data.yourBooking.bookingId
@@ -70,8 +81,18 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
   const subscription = useGetCurrentClientSubscription({ fetcher });
   const { pending: paymentPending, standing } = usePaymentStanding(fetcher);
   const resendReceipt = useResendReceipt();
-  const actions = useSessionActions(navigation, session.refetch, route.params.sessionId);
+  const actions = useSessionActions(
+    navigation,
+    session.refetch,
+    route.params.sessionId,
+    subscription.data,
+  );
   const { book, forcedFull, joinWaitlist, message, submitting, waitlisted } = actions;
+  // Tester (iPad, PR 455): beside Reservar's list the panel gets no focus
+  // back, so a refusal holds only while her plan reads the same; a new read
+  // that changed it (classes given back, a plan bought) lets the class decide.
+  const refusal =
+    actions.refusal !== null && actions.refusal.plan === subscription.data ? actions.refusal : null;
   // 03T: beside Reservar's list the class has no header of its own, and the
   // panel keeps its own 24 pt padding and footer.
   const inPanel = useInSessionPanel();
@@ -160,6 +181,27 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
   // Follow-up 331 (C6): the server refuses a Booking or a waitlist entry
   // while an observed payment holds the Plan.
   const pause = hasPlan ? view.pause : undefined;
+  const paidPlan = view === null ? undefined : holdsPaidPlan(view) || nextCovers;
+  // C04z4, C04k6: the class falls on her Guest Pass, before any Plan bought over it.
+  const guestClass =
+    view !== null &&
+    !holdsPaidPlan(view) &&
+    isGuestPass(view.subscription ?? null) &&
+    (next == null || classDay < next.startsOn);
+  // Follow-up 337h (owner): a class she cannot book drops the cancel row.
+  const ownBooking = detail.yourBooking ?? null;
+  const blocked =
+    ownBooking === null
+      ? refusal !== null ||
+        (pause !== undefined
+          ? !awaitsReceipt(pause)
+          : frozenOnClassDay ||
+            (full
+              ? !waitlisted && !waitlistOpen
+              : !hasAllowance &&
+                !paymentPending &&
+                bookingOffReason(standing, hasPlan) !== "no_plan"))
+      : ownBooking.relation === "overlapping";
   // A paid Plan covering the day books first (owner, 2026-11-28). C04u keeps
   // the guest line; C04t (OQ-5) only the last class; C04 nothing else.
   const usesNote = nextCovers
@@ -175,20 +217,15 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
         contentContainerStyle={[styles.content, (inPanel || wide) && styles.contentWide]}
         testID="session-detail-scroll"
       >
-        <SessionHero
-          detail={detail}
-          quiet={frozenOnClassDay}
-          showDay={!inPanel}
-          waitlisted={waitlisted}
-        />
+        <SessionHero detail={detail} showDay={!inPanel} waitlisted={waitlisted} />
         <SessionFacts
-          // A frozen day books nothing, so there is nothing to cancel (FIX-082).
-          cancellationWindowMinutes={
-            frozenOnClassDay ? undefined : studioRules?.cancellationWindowMinutes
-          }
+          // A class she cannot book has nothing to cancel (FIX-082, follow-up 337h).
+          cancellationWindowMinutes={blocked ? undefined : studioRules?.cancellationWindowMinutes}
           detail={detail}
           full={full}
           hideBranch={inPanel}
+          // AFT-016: the class returns to a paid Plan, the one in force or the next one.
+          paidPlan={paidPlan}
         />
         {pause === undefined ? null : (
           // C6: the aviso strip with the calendar, in bold.
@@ -221,6 +258,10 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
             <OwnBookingFooter
               booking={detail.yourBooking}
               cancellationWindowMinutes={studioRules?.cancellationWindowMinutes}
+              // C04z4: a class her Guest Pass holds, with no paid Plan behind it.
+              guest={guestClass}
+              onLateHandled={() => setLateAsked(false)}
+              openLateCancel={lateAsked}
               onCancelled={() =>
                 Promise.all([
                   session.refetch(),
@@ -231,6 +272,15 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
                 ])
               }
               onOpenBooking={() => navigation.navigate("Bookings", { screen: "MyBookings" })}
+            />
+          ) : refusal !== null ? (
+            <BlockedFooter
+              action={refusalAction(refusal.code, {
+                anotherClass: () => navigation.goBack(),
+                myBookings: () => navigation.navigate("Bookings", { screen: "MyBookings" }),
+                plans: () => navigation.navigate("Plans"),
+              })}
+              reason={refusal.reason}
             />
           ) : pause !== undefined ? (
             <PausedBookingFooter
@@ -278,6 +328,7 @@ export function SessionDetailScreen({ route }: { route: { params: { sessionId: s
                 else if (standing.kind === "rejected") void resendReceipt.resend(standing.payment);
                 else navigation.navigate("Plans");
               }}
+              guestPassUsed={guestClass}
               reason={bookingOffReason(standing, hasPlan)}
             />
           )}

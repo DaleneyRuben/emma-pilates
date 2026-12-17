@@ -14,7 +14,7 @@ export interface ClientHomeDto {
    * @minimum 0
    */
   attendedThisWeek: number;
-  /** Whether the Client has a kept Booking, past or upcoming; a cancelled one does not count. */
+  /** Whether the Client ever made a Booking, past or upcoming, a cancelled one included. */
   hasBooked: boolean;
   /**
    * The next class of a Client who has never had a class start; null otherwise.

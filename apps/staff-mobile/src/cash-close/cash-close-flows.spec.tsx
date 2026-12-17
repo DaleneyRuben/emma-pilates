@@ -318,7 +318,12 @@ describe("Cerrar caja (S25)", () => {
     await fireEvent.press(
       await screen.findByRole("button", { name: "Sí hay efectivo en la caja" }),
     );
-    await fireEvent.press(await screen.findByRole("button", { name: "No hay efectivo" }));
+    // 337d (E-S05k): the board's outlined button for a secondary action.
+    expect(await screen.findByRole("button", { name: "No hay efectivo" })).toHaveStyle({
+      borderWidth: 1.5,
+      minHeight: 52,
+    });
+    await fireEvent.press(screen.getByRole("button", { name: "No hay efectivo" }));
 
     expect(await screen.findByText("Hoy no hubo pagos en efectivo")).toBeOnTheScreen();
     expect(screen.queryByLabelText("¿Cuánto efectivo hay en la caja?")).toBeNull();
