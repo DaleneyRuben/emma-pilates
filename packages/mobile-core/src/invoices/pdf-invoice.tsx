@@ -1,25 +1,12 @@
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
-import { StatusBar } from "expo-status-bar";
-import {
-  ActivityIndicator,
-  Image,
-  Modal,
-  Pressable,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-} from "react-native";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import { Line } from "react-native-svg";
+import { ActivityIndicator, Image, Pressable, StyleSheet, View } from "react-native";
 
 import { Glyph } from "../ui/glyph";
-import { LineIcon } from "../ui/line-icon";
 import { Text } from "../ui/text";
-import { useIsTablet } from "../ui/tablet-layout";
 import { colors, radii, shadows, spacing } from "../ui/tokens";
 import { loadPdfPage, type PdfPage } from "./load-pdf-page";
+import { ViewerFrame, viewerGap } from "./viewer-frame";
 import { ZoomablePages } from "./zoomable-pages";
 import type { PagesView } from "./zoom-math";
 
@@ -246,116 +233,10 @@ function PdfInvoiceViewer({
   );
 }
 
-const a4 = 210 / 297;
-/** E-D29T: the tablet column in portrait. */
-const tabletColumn = 560;
-const headerHeight = 44;
-const buttonHeight = 52;
-const columnGap = spacing.md;
-
-/**
- * Follow-up 341 (C17v, E-D29, E-D29T, E-D29TH, 17Tv): the width the header,
- * the pages and the button share. A phone keeps 16 pt from each edge; a
- * tablet centres 560 pt, narrowed in landscape to an A4 page that fits the
- * height left by the bars, the header and the button.
- */
-export function viewerColumnWidth(input: {
-  tablet: boolean;
-  width: number;
-  height: number;
-  insets: { top: number; bottom: number };
-  footer: boolean;
-}): number {
-  const phone = input.width - 2 * spacing.lg;
-  if (!input.tablet) return phone;
-  const pagesHeight =
-    input.height -
-    input.insets.top -
-    input.insets.bottom -
-    headerHeight -
-    columnGap -
-    (input.footer ? buttonHeight + columnGap : 0);
-  return Math.round(Math.min(tabletColumn, phone, pagesHeight * a4));
-}
-
-/** The full-screen frame: the X, the title, the pages and the app's footer. */
-function ViewerFrame({
-  children,
-  footer,
-  onClose,
-  title,
-  visible,
-}: {
-  children: ReactNode;
-  footer?: ReactNode;
-  onClose: () => void;
-  title: string;
-  visible: boolean;
-}) {
-  const tablet = useIsTablet();
-  const { height, width } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
-  const column = viewerColumnWidth({
-    tablet,
-    width,
-    height,
-    insets,
-    footer: footer !== undefined,
-  });
-  return (
-    <Modal
-      animationType="fade"
-      onRequestClose={onClose}
-      testID="pdf-invoice-viewer"
-      visible={visible}
-    >
-      <GestureHandlerRootView style={styles.root}>
-        <SafeAreaProvider>
-          {/* The light ground takes the dark status bar (follow-up 341a). */}
-          {visible ? <StatusBar style="dark" /> : null}
-          <SafeAreaView style={styles.viewer} testID="pdf-invoice-ground">
-            <View style={[styles.column, { width: column }]} testID="pdf-invoice-column">
-              <View style={styles.topRow}>
-                <Pressable
-                  accessibilityLabel="Cerrar"
-                  accessibilityRole="button"
-                  hitSlop={spacing.md}
-                  onPress={onClose}
-                  style={styles.close}
-                >
-                  <LineIcon
-                    color={colors.text}
-                    size={22}
-                    strokeWidth={1.3}
-                    testID="pdf-invoice-close-icon"
-                  >
-                    <Line x1="6" x2="18" y1="6" y2="18" />
-                    <Line x1="18" x2="6" y1="6" y2="18" />
-                  </LineIcon>
-                </Pressable>
-                <Text numberOfLines={1} style={styles.title} variant="titulo-fila">
-                  {title}
-                </Text>
-                <View style={styles.close} />
-              </View>
-              {/* The pages reach 16 pt past the column, so a zoomed page and
-                its shadow are not cut at its edge (E-D29's -16 margin). */}
-              <View style={styles.pagesArea}>{children}</View>
-              {footer}
-            </View>
-          </SafeAreaView>
-        </SafeAreaProvider>
-      </GestureHandlerRootView>
-    </Modal>
-  );
-}
-
 const styles = StyleSheet.create({
-  close: { alignItems: "center", height: 44, justifyContent: "center", width: 44 },
   // E-D27: the Staff thumbnail is 64 × 90.
   compactPage: { alignSelf: "auto", borderColor: colors.hairline, width: 64 },
   fileName: { textAlign: "center" },
-  column: { alignSelf: "center", flex: 1, gap: columnGap },
   page: { backgroundColor: colors.white, width: "100%" },
   pageless: { alignItems: "center", flex: 1, justifyContent: "center", padding: spacing.xl },
   // Follow-up 341a: a white card with the Rosa arcilla rule and the card shadow.
@@ -367,11 +248,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     width: "100%",
   },
-  pages: { gap: columnGap, paddingBottom: spacing.md, paddingHorizontal: spacing.lg },
-  pagesArea: { flex: 1, marginHorizontal: -spacing.lg },
+  pages: { gap: viewerGap, paddingBottom: spacing.md, paddingHorizontal: spacing.lg },
   pendingPage: {
     alignItems: "center",
-    aspectRatio: a4,
+    aspectRatio: 210 / 297,
     justifyContent: "center",
     width: "100%",
   },
@@ -399,7 +279,6 @@ const styles = StyleSheet.create({
     width: 140,
   },
   pressed: { opacity: 0.8 },
-  root: { flex: 1 },
   // C17c: a small page, 140 pt wide, on rosa 100 with a rosa 200 rule.
   thumbnail: {
     alignSelf: "center",
@@ -410,13 +289,5 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     width: 140,
   },
-  title: { flex: 1, textAlign: "center" },
-  topRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    height: headerHeight,
-    marginHorizontal: -spacing.sm,
-  },
-  viewer: { backgroundColor: colors.background, flex: 1 },
   viewerPage: { borderRadius: 7 },
 });
