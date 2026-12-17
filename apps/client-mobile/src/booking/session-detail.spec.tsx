@@ -2,6 +2,7 @@ import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-nati
 import { clearMobileQueryCache, createMemoryPushPlatform } from "@pilates/mobile-core";
 
 import { jsonResponse, studioRules } from "../test-support";
+import { expectNeutralReason } from "./blocked-footer-test-support";
 import {
   classType,
   detail,
@@ -113,9 +114,9 @@ describe("Client Session detail", () => {
     expect(
       screen.queryByRole("button", { name: "Unirme a la lista de espera" }),
     ).not.toBeOnTheScreen();
-    // C04h: the reason is the off button's own label.
-    expect(screen.getByRole("button", { name: "Lista de espera cerrada" })).toBeDisabled();
-    expect(screen.getByText("Lista de espera cerrada")).toBeOnTheScreen();
+    // Follow-up 337h (Option A, C04h): one neutral line, no off button.
+    expectNeutralReason(screen, "La lista de espera ya está cerrada.");
+    expect(screen.queryByRole("button", { name: "Lista de espera cerrada" })).toBeNull();
     expect(screen.queryByText(/Falta poco para la clase/)).toBeNull();
   });
 

@@ -2,6 +2,7 @@ import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-nati
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import { jsonResponse } from "../test-support";
+import { expectNeutralReason } from "./blocked-footer-test-support";
 import { detail, openDetail, subscription } from "./session-detail-test-support";
 
 jest.setTimeout(20_000);
@@ -65,10 +66,10 @@ describe("Client Session detail while the Plan is on hold", () => {
     });
 
     expect(screen.getByText("Tu plan está en pausa")).toBeOnTheScreen();
-    // Principles §3.5: no loose line; the off button's label says why (as C04e).
+    // Follow-up 337h (Option A): the same neutral line as C04e, no off button.
     expect(screen.queryByText(/^Te avisamos apenas el estudio lo confirme/)).toBeNull();
-    expect(screen.getByText("Pago en revisión")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeDisabled();
+    expectNeutralReason(screen, "Tu pago está en revisión. Podrás reservar cuando lo confirmemos.");
+    expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Regularizar mi pago" })).toBeNull();
   });
 
@@ -85,5 +86,8 @@ describe("Client Session detail while the Plan is on hold", () => {
         screen.getByText("Tu plan está en pausa: regulariza tu pago para reservar."),
       ).toBeOnTheScreen(),
     );
+    // Option A: a refusal a retry cannot fix is the neutral line, Reservar goes.
+    expectNeutralReason(screen, "Tu plan está en pausa: regulariza tu pago para reservar.");
+    expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();
   });
 });
