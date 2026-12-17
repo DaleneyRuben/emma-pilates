@@ -15098,8 +15098,12 @@ D. **Pagar sueldo (E-D32p, E-D32r, E-D32q, E-D35q).** Daniela's week reads
 E. **Sueldos on the web (RW-sueldos-por-periodo, -nutricionista-cel,
    -periodo-falta-asistencia).** The cards Por pagar, Ya pagado and «Se paga
    más adelante» (the same total as the phone's «Más adelante»), one row per
-   Evaluation, the pay panel, and Andrea's quincena held by its Attendance. The
-   Día · Semana · Rango picker is gone.
+   Evaluation («Evaluación de Mariana Peña, mié 16 dic»), each row with its role
+   and period, the pay panel («Nutricionista · evaluación del mié 16 dic»,
+   «Pagar Bs 50»), and Andrea's quincena with «Falta 1 asistencia» and «Pagar»
+   disabled. In «Otro período» a week reads «Semana del lun 7 al dom 13 dic»
+   and the held quincena shows «Falta guardar la asistencia de Reformer del
+   mar 15 dic, 19:00: se aprueba cuando se guarde.» with no «Aprobar».
 F. **Mis pagos, Trainer (E-M01p, E-M01r, E-M01q).** Daniela: «Tu pago de esta
    semana», «Semana 14–20 dic · 6 clases dictadas · puede cambiar»; Historial
    «En curso», «En revisión», «1–6 dic · Pagado el lun 7 dic». Mónica: «Tu pago

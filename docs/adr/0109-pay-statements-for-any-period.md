@@ -1,6 +1,6 @@
 # Pay Statements for any period
 
-Status: accepted (2026-11-04); changes the monthly Pay Statement of [ADR-0105](./0105-calculate-staff-pay-in-the-system.md); its drafting rules and period picker are superseded by [ADR-0116](./0116-pay-each-trainer-by-her-own-pay-period.md)
+Status: accepted (2026-11-04); changes the monthly Pay Statement of [ADR-0105](./0105-calculate-staff-pay-in-the-system.md); its drafting rules are superseded by [ADR-0116](./0116-pay-each-trainer-by-her-own-pay-period.md)
 
 While reviewing the admin web's redesign, the owner asked for flexible trainer pay: «Los pagos a instructoras se pueden hacer por día, semana, rango de fechas o mes. Debe ser flexible» (BKO-009). The Coordinator's pay stays monthly (owner, 2026-11-03), because her renewal bonus is measured over a month.
 

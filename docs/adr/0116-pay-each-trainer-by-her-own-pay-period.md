@@ -1,6 +1,6 @@
 # Pay each Trainer by her own pay period
 
-Status: accepted (2026-12-17). It supersedes the drafting rules and the Día · Semana · Rango picker of [ADR-0109](./0109-pay-statements-for-any-period.md). It keeps ADR-0109's periods, its no-overlap constraint and its reading routes.
+Status: accepted (2026-12-17). It supersedes the drafting rules of [ADR-0109](./0109-pay-statements-for-any-period.md). It keeps ADR-0109's periods, its no-overlap constraint and its reading routes.
 
 The owner approved design follow-ups 339, 339a and 339b and the migration proposal for AFT-026 and AFT-027 on 2026-12-17 («Aprobado»).
 
@@ -20,7 +20,7 @@ Under ADR-0109, the Administrator chose a period every time she drafted. In prac
   - The hourly worker and `POST /v1/administrator/pay-statements/draft` both reconcile each Trainer to her own periods that overlap the window and have started.
   - An approved statement is never redrafted. The days of her period around it are drafted as their own parts.
   - A draft that is not one of those parts is withdrawn.
-  - The Día · Semana · Rango picker is gone from Sueldos. `?from=&until=` stays for reading.
+  - Sueldos keeps its month view and «Otro período» (`?from=&until=`), as the 339 boards draw them. Drafting from either reconciles each Trainer to her own periods instead of drafting the chosen dates.
 - **A Nutritionist is paid per Evaluation.**
   - Each Evaluation she held, with «Asistió», «Faltó» or no mark, gets a statement of its own, `[day, day + 1)`, carrying its `evaluation_id`.
   - It can be approved on its day.
