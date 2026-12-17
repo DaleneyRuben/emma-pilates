@@ -187,7 +187,7 @@ describe("Sueldos por aprobar", () => {
 
   // Owner, 2026-11-28: the month is Sueldos › Personal; «Otro período»
   // still opens these cards, up to yesterday inside the open month.
-  it("greys the button until the period can be paid, and opens Otro período up to yesterday", async () => {
+  it("says once when the period can be approved, with no grey button, and opens Otro período up to yesterday", async () => {
     const month = boliviaMonth();
     const today = boliviaToday();
     server.use(
@@ -219,11 +219,15 @@ describe("Sueldos por aprobar", () => {
       }),
     );
     const card = await screen.findByRole("article", { name: "Emma Vargas" });
+    // Follow-up 337i (Option A): the reason once, in one neutral line.
     expect(
-      within(card).getByRole("button", { name: /^Se aprueba desde el 1 de / }),
-    ).toBeDisabled();
+      within(card).getByText(
+        "El rango llega hasta el 30 de septiembre: se aprueba desde el 1 de enero.",
+      ),
+    ).toBeInTheDocument();
+    expect(within(card).queryByText(/^Se aprueba desde/)).toBeNull();
     expect(
-      within(card).queryByRole("button", { name: /^Aprobar/ }),
+      within(card).queryByRole("button", { name: /aprueba|^Aprobar/ }),
     ).not.toBeInTheDocument();
   });
 
@@ -273,11 +277,13 @@ describe("Sueldos por aprobar", () => {
       await within(card).findByText("Coordinadora · Septiembre de 2026"),
     ).toBeInTheDocument();
     expect(
-      within(card).getByText("Su bono espera las renovaciones"),
+      within(card).getByText(
+        "Su bono espera las renovaciones: se aprueba desde el 8 de diciembre.",
+      ),
     ).toBeInTheDocument();
     expect(
-      within(card).getByRole("button", { name: /^Se aprueba desde el 8 de / }),
-    ).toBeDisabled();
+      within(card).queryByRole("button", { name: /aprueba|^Aprobar/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("explains a refused approval instead of a bare failure", async () => {
