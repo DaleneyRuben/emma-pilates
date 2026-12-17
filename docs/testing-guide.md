@@ -15002,9 +15002,13 @@ F. **Studio rules copy (AFT-020).** Perfil › El estudio › Cómo funciona el
    later cancel deducts the class, 10 minutes of tolerance, anti-slip socks are
    mandatory, and never call a cancellation «gratis». Nothing changed: this
    check found them already right.
-G. **The password stays filled while signing in (both apps, AFT-047).** Type the
-   email and password and tap «Iniciar sesión»: while the button spins the
+G. **The password stays filled while signing in (both apps, AFT-047).** On a
+   phone with Face ID or a fingerprint enrolled (where the app offers biometric
+   sign-in; elsewhere the field was never emptied), type the email and password
+   and tap «Iniciar sesión»: while the button spins the
    password field keeps its dots, never blank, in both apps on iOS and Android.
    With a wrong password the refusal shows and the field holds what she typed
    (the eye shows it). On iOS 26 with Face ID enrolled a successful sign-in
-   offers no «Save Password?»; on Android no «Save password to Google?».
+   offers no «Save Password?»; on Android no «Save password to Google?». Sign
+   a Client in to the Staff app: she stays on Login and the field is empty and
+   can be typed in again.
