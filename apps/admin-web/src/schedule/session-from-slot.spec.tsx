@@ -36,9 +36,15 @@ const slotName = (date: string, time: string) =>
 const weekHandler = (sessions: readonly unknown[] = weekSessions) =>
   http.get(apiUrl(sessionsPath), () => jsonResponse(sessions));
 
+// The empty hours start folded (follow-up 311, decision 4): these specs
+// open the full day first, as an Administrator does to reach any hour.
 const openWeek = async (week = nextMonday) => {
   const view = renderAdmin(`/horario?week=${week}`);
   await screen.findByRole("table", { name: "Semana" });
+  const [strip] = await screen.findAllByRole("button", {
+    name: /sin clases esta semana$/,
+  });
+  if (strip !== undefined) await view.user.click(strip);
   return view;
 };
 
