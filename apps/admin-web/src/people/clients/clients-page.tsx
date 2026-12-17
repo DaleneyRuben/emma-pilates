@@ -1,9 +1,10 @@
 import type { AdminPromotionContactDto } from "@pilates/api-contracts";
 import { ClientCounts } from "./client-counts";
 import { useQuery } from "@tanstack/react-query";
-import { Download } from "lucide-react";
+import { Bell, Download } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { CatalogPage } from "../../catalog/catalog-page";
+import { cn } from "../../lib/cn";
 import { ClientPhoto } from "../../components/client-photo";
 import type { SearchChange } from "../../catalog/catalog-search";
 import { PageNotice } from "../../components/page/page-notice";
@@ -48,6 +49,21 @@ function FounderPlaces() {
   );
 }
 
+// Follow-up 338b (RW-clientas-avisame): what reaches those who asked.
+function PresaleLine({ count }: { count: number }) {
+  if (count === 0) return null;
+  const one = count === 1;
+  return (
+    <p className={cn(whitePill, "flex items-center gap-2")}>
+      <Bell size={16} strokeWidth={1.8} aria-hidden="true" />
+      {clientas(count)}{" "}
+      {one ? "pidió que le avisemos" : "pidieron que les avisemos"} cuando
+      empiece la preventa. {one ? "Le llega" : "Les llega"} una notificación
+      cuando hagas visibles los planes.
+    </p>
+  );
+}
+
 const origin =
   "Las cuentas se crean desde la app del personal o cuando la clienta se registra.";
 
@@ -61,6 +77,8 @@ const emptyChip: Record<Exclude<ClientFilter, "closed">, string> = {
   // FIX-091 (W8 A).
   expiring: "Ninguna clienta con el plan por vencer.",
   unbooked: "Todas las clientas con plan tienen una clase reservada.",
+  // Follow-up 338b.
+  presale: "Ninguna clienta pidió aviso de la preventa.",
 };
 
 function EmptyDirectory({
@@ -174,12 +192,16 @@ export function ClientsPage({
         value={search.filter}
         onChange={(chip) => changeSearch({ filter: chip, page: 1 })}
         counts={{
+          presale: query.data?.presaleClientCount,
           expiring: query.data?.expiringClientCount,
           unbooked: query.data?.unbookedClientCount,
         }}
       />
       {search.filter === "founder" && role === "administrator" ? (
         <FounderPlaces />
+      ) : null}
+      {search.filter === "presale" && query.data !== undefined ? (
+        <PresaleLine count={query.data.presaleClientCount ?? 0} />
       ) : null}
       {closed ? (
         <p className="self-start rounded-tarjeta bg-superficie px-4 py-3 tipo-compacto text-texto shadow-tarjeta">
@@ -245,7 +267,9 @@ export function ClientsPage({
       query={query}
       openRowId={search.cliente}
       onLinkSettled={onLinkedClientSettled}
-      columns={clientColumns}
+      columns={(open) =>
+        clientColumns(open, { presale: search.filter === "presale" })
+      }
       avatar={(client) => (
         <ClientPhoto name={client.name} photo={client.photo} size={40} />
       )}
