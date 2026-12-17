@@ -3,6 +3,21 @@ import type { ClientSubscriptionDto, ClientSubscriptionSummaryDto } from "@pilat
 type SubscriptionView = Pick<ClientSubscriptionDto, "subscription" | "nextSubscription">;
 
 /**
+ * AFT-016 (owner, 2026-12-16): whether she holds a paid Plan in force, the
+ * one a cancellation returns a class to. A Guest Pass is not one.
+ */
+export function holdsPaidPlan(
+  view: Pick<ClientSubscriptionDto, "status" | "subscription"> | null | undefined,
+): boolean {
+  return (
+    view != null &&
+    (view.status === "active" || view.status === "expiring_soon") &&
+    view.subscription != null &&
+    !isGuestPass(view.subscription)
+  );
+}
+
+/**
  * The Subscription a Booking consumed, which is not always the one in force
  * today: a Plan bought over a Guest Pass starts after its class (FIX-019) and
  * covers the classes from then on. Owner's iPhone, 2026-11-28: each of those
