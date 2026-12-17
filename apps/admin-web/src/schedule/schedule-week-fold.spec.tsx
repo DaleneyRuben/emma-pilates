@@ -123,4 +123,49 @@ describe("Horario: the hours with no class fold", () => {
         .map((label) => label.textContent),
     ).toEqual(["07:00", "16:00"]);
   });
+
+  // Independent review: the strip is a cell of the week that says it is
+  // folded, focus follows the toggles, and a new week starts folded again.
+  it("keeps the focus on the toggles and folds each new week again", async () => {
+    server.use(
+      http.get(apiUrl(sessionsPath), () =>
+        jsonResponse([mondayReformer, wednesdayMat]),
+      ),
+    );
+    const { user } = renderAdmin(`/horario?week=${nextMonday}`);
+    const week = await screen.findByRole("table", { name: "Semana" });
+    await within(week).findByRole("button", { name: /^Mat Pilates, 16:00/ });
+    const [strip] = within(week).getAllByRole("button", {
+      name: /sin clases esta semana$/,
+    });
+
+    expect(strip).toHaveAttribute("aria-expanded", "false");
+    expect(strip?.closest('[role="cell"]')).not.toBeNull();
+    await user.click(strip as HTMLElement);
+    expect(
+      screen.getByRole("button", { name: "Plegar las horas sin clases" }),
+    ).toHaveFocus();
+    await user.click(
+      screen.getByRole("button", { name: "Plegar las horas sin clases" }),
+    );
+    expect(
+      within(week).getByRole("button", {
+        name: "Ver de 08:00 a 16:00 · sin clases esta semana",
+      }),
+    ).toHaveFocus();
+
+    await user.click(
+      within(week).getByRole("button", {
+        name: "Ver de 08:00 a 16:00 · sin clases esta semana",
+      }),
+    );
+    await user.click(screen.getByRole("button", { name: "Semana siguiente" }));
+    expect(
+      (
+        await screen.findAllByRole("button", {
+          name: /sin clases esta semana$/,
+        })
+      ).length,
+    ).toBeGreaterThan(0);
+  });
 });

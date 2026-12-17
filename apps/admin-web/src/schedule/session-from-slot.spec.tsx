@@ -44,7 +44,7 @@ const openWeek = async (week = nextMonday) => {
   const [strip] = await screen.findAllByRole("button", {
     name: /sin clases esta semana$/,
   });
-  if (strip !== undefined) await view.user.click(strip);
+  await view.user.click(strip as HTMLElement);
   return view;
 };
 
