@@ -1,12 +1,21 @@
-# Set plan recommendations, plan badges, and branch contact details by SQL
+# Set plan recommendations, plan badges, and branch contact details by SQL (fallback)
 
-Until the admin web redesign is built (boards W1–W6, follow-up 332), the
-owner's four new details are set by hand with these queries. The current admin
-web keeps working ([booking ADR-0016](../../booking/docs/adr/0016-no-weekly-cap-and-late-cancellation-deducts.md)):
-its «Tope semanal» 3 or 4 sets a Plan's recommendation, and «Sin tope» leaves
-it as it is. A recommendation other than 3 or 4 shows there as «Sin tope», and
-saving the Plan keeps it. Saving a Plan or a Branch there never changes its
-badge, Maps link or WhatsApp numbers.
+**Use the admin web first.** Since PR #458 (AFT-055, owner 2026-12-17) an
+Administrator sets all four details in the current admin web:
+
+- **Ajustes › Planes › a Plan:** «Etiqueta (opcional)» and «Clases recomendadas
+  por semana (opcional)» (boards `RW-ajustes-plan-editar-recomendacion` and
+  `RW-ajustes-plan-etiqueta-repetida`). The list shows the tag beside the name
+  and a «Recomendado» column.
+- **Ajustes › Sucursales › a Branch:** «Link de Google Maps» and the WhatsApp
+  numbers, each with an optional label, up to five, in the order shown (boards
+  `RW-ajustes-sucursal-editar-contacto` and `RW-ajustes-sucursal-dos-numeros`).
+  Saving a changed list archives the old numbers; nothing is deleted.
+
+Saving a Plan or a Branch there now sends these details as the form shows them.
+The queries below are only a fallback: when the admin web cannot be reached, or
+to fix many rows at once. They follow the same rules the web and the API check
+([booking ADR-0016](../../booking/docs/adr/0016-no-weekly-cap-and-late-cancellation-deducts.md)).
 
 Run them in `psql` against the database you mean to change, one block at a
 time. Each block runs in a transaction and ends with a `SELECT` that shows the

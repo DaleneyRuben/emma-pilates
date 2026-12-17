@@ -15284,3 +15284,51 @@ J. **Staging build.** A staging build claims
    `webcredentials:links-staging.emmapilatesstudio.com`, never the production
    host.
 
+
+## Test 249: a Branch's Maps link and WhatsApp numbers, and a Plan's recommendation and tag, in the admin web (AFT-055, owner 2026-12-17)
+
+The current admin web, in today's look, gains the fields of the approved
+boards `web/RW-ajustes-sucursal-editar-contacto`, `RW-ajustes-sucursal-dos-numeros`,
+`RW-ajustes-plan-editar-recomendacion`, `RW-ajustes-plan-etiqueta-repetida` and
+the list of `RW-ajustes-planes-recomendacion`. No migration and no API change:
+the backend already took these fields. Sign in as an Administrator in a
+desktop browser; repeat B and F at a phone width.
+
+A. **Branch: Maps link.** Ajustes › Sucursales › a Branch. «Link de Google
+   Maps» shows the stored link (empty when none), with «Opcional. Lo abre el
+   botón «Cómo llegar» en la app de clientas.». Paste
+   `https://maps.app.goo.gl/mnNDYQfm1F5TAUGy7` and save: in the client app's
+   «El estudio», «Cómo llegar» opens it. Clear it and save: «Cómo llegar» is
+   gone.
+B. **Branch: WhatsApp numbers.** «+ Agregar número» adds a row with «Número»
+   and «Etiqueta (opcional)» («Ej.: Recepción»). Add `+591 6904 1516`
+   «Recepción» and `+591 71234567` «Instructora de turno», save and reopen: both
+   show, in that order, with the spaces dropped. «Quitar» removes a row. After
+   five numbers «+ Agregar número» gives way to «Hasta 5 números.». In the
+   client app each number is one «Escríbenos por WhatsApp» with its label.
+C. **Branch: refusals.** A link without `https://` says «Pega un link que
+   empiece con https://.»; a number without the country code says «Escribe el
+   número con el código del país, como +591 69041516.»; the same number twice
+   says «Este número ya está en la lista.»; nothing is saved. (These three
+   messages are not drawn on the boards.)
+D. **Branch: history.** After replacing the list, the old numbers are archived,
+   not deleted: `SELECT phone, label, archived_at FROM booking.branch_whatsapp_numbers
+   WHERE branch_id = '<id>' ORDER BY archived_at NULLS FIRST;`. Saving without
+   changing the numbers archives nothing.
+E. **Plan: recommendation.** Ajustes › Planes › a Plan. «Tope semanal» is gone;
+   «Clases recomendadas por semana (opcional)» offers «Sin recomendación» and 1
+   to 7, on 30-, 60- and 90-day Plans alike, with «Solo es una sugerencia para
+   la clienta; no limita sus reservas.». Pick 2 on a 30-day Plan and save: the
+   list's «Recomendado» column says «2 por semana» (others «—»), and the client
+   app shows «Recomendado: 2 clases por semana».
+F. **Plan: tag.** «Etiqueta (opcional)» counts «12/20» as you type «Mejor
+   precio», stops at 20 characters, and shows the tag as a pill after «Hasta 20
+   caracteres. En la app el plan se destaca con borde y esta etiqueta:». Save:
+   the list shows it beside the name, and the client app's plan card shows it.
+   Clear it and save: it is gone everywhere.
+G. **Plan: a second tag in the same duration.** With another 60-day Plan
+   tagged, type a tag on a 60-day Plan: ««…» también tiene etiqueta en
+   Bimestral. Te recomendamos una sola etiqueta por duración para que destaque.
+   Puedes guardar igual.» shows, and saving still works.
+H. **Unchanged.** Creating a Branch or a Plan, archiving a Branch and hiding a
+   Plan work as before; a Coordinator still only reads these pages.
