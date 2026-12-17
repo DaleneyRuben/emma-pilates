@@ -1,5 +1,6 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { jest } from '@jest/globals';
+import { Pool } from 'pg';
 import { createPrismaAdapter } from '../../src/database/prisma-adapter';
 import {
   AuthenticationThrottleEventKind,
@@ -162,4 +163,27 @@ describe('Staff email budget persistence (BE-013)', () => {
     expect(waits.filter((wait) => wait === 0)).toHaveLength(3);
     expect(await eventsFor(accountId)).toHaveLength(3);
   });
+
+  // AFT-036: under load a request waits its turn on the Account's lock for
+  // longer than Prisma's default five seconds; it must still be answered.
+  it('waits its turn behind a lock held for longer than five seconds', async () => {
+    const accountId = await newStaffAccount();
+    const holder = new Pool({ connectionString: context.databaseUrl, max: 1 });
+    const connection = await holder.connect();
+    try {
+      await connection.query('BEGIN');
+      await connection.query(
+        'SELECT pg_advisory_xact_lock(hashtextextended($1::text, 0))',
+        [`staff-email:${accountId}`],
+      );
+      const admitted = admit(accountId, () => 0);
+      await new Promise((resolve) => setTimeout(resolve, 6_000));
+      await connection.query('COMMIT');
+
+      await expect(admitted).resolves.toBe(0);
+    } finally {
+      connection.release();
+      await holder.end();
+    }
+  }, 30_000);
 });
