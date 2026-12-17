@@ -94,7 +94,7 @@ describe("Client Session detail", () => {
     expect(screen.queryByText(/Te quedan \d+ clases/)).toBeNull();
     // Round 2 (C05j): one short sentence; never «gratis» (OQ-1, ADR-0016).
     expect(screen.getByText("Usaste tu pase de invitada.")).toBeOnTheScreen();
-    expect(screen.queryByText("Tu pase de invitada ya se usó.")).toBeNull();
+    expect(screen.queryByText("Ya usaste tu pase de invitada.")).toBeNull();
   });
 
   // MOB-070: joining inside the Cancellation Window is refused, so the
@@ -271,7 +271,7 @@ describe("Client Session detail", () => {
 
   it.each([
     ["guest_pass_last_place", "Un pase de invitada no puede tomar el último lugar."],
-    ["guest_pass_already_used", "Tu pase de invitada ya se usó."],
+    ["guest_pass_already_used", "Ya usaste tu pase de invitada."],
     ["booking_window_exceeded", "Esa clase todavía no abre para reservar."],
   ])("names a refused booking by %s", async (code, message) => {
     const { screen } = await openDetail({
