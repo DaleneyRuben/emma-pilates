@@ -125,6 +125,26 @@ describe("The PDF viewer's zoom on Android", () => {
     expect(transformValue(viewer, "translateY")).toBe(50);
   });
 
+  // Review of PR #458: two fingers both zoom and move the page; the pinch
+  // carries the move itself, so the one-finger drag never fights it.
+  it("moves the zoomed page with the two pinching fingers", async () => {
+    const { viewer } = await openViewer();
+    await pinch(2);
+
+    await act(() =>
+      fireGestureHandler(getByGestureTestId("pdf-invoice-pinch"), [
+        { state: State.BEGAN, scale: 1, focalX: 200, focalY: 350 },
+        { state: State.ACTIVE, scale: 1, focalX: 200, focalY: 350 },
+        { state: State.ACTIVE, scale: 1, focalX: 260, focalY: 310 },
+        { state: State.END, scale: 1, focalX: 260, focalY: 310 },
+      ]),
+    );
+
+    expect(transformValue(viewer, "scale")).toBe(2);
+    expect(transformValue(viewer, "translateX")).toBe(60);
+    expect(transformValue(viewer, "translateY")).toBe(-40);
+  });
+
   it("moves the zoomed page with a drag, only as far as its edges", async () => {
     const { viewer } = await openViewer();
     await pinch(2);
@@ -169,6 +189,10 @@ describe("The PDF viewer's zoom on Android", () => {
 });
 
 describe("The PDF viewer's zoom on iOS", () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   it("keeps the ScrollView's own pinch zoom up to four times", async () => {
     jest.replaceProperty(Platform, "OS", "ios");
     const { viewer } = await openViewer();
@@ -176,6 +200,5 @@ describe("The PDF viewer's zoom on iOS", () => {
     const pages = viewer.getByTestId("pdf-invoice-pages");
     expect(pages).toHaveProp("maximumZoomScale", 4);
     expect(pages).toHaveProp("minimumZoomScale", 1);
-    jest.restoreAllMocks();
   });
 });
