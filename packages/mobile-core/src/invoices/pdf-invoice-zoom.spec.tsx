@@ -83,6 +83,30 @@ const doubleTap = (x = 200, y = 350) =>
     ]),
   );
 
+// Two tall pages, the second starting 1000 pt down: the counter turns to
+// «2 de 2» once a third of the view's height reaches past 1000.
+const layOutPages = async (viewer: ReturnType<typeof within>) => {
+  for (const [page, y] of [
+    [1, 0],
+    [2, 1000],
+  ] as const) {
+    await fireEvent(viewer.getByTestId(`pdf-invoice-page-${page}`), "layout", {
+      nativeEvent: { layout: { height: 990, width: 400, x: 0, y } },
+    });
+  }
+  await fireEvent(viewer.getByTestId("pdf-invoice-pages"), "contentSizeChange", 400, 2000);
+};
+
+const drag = (translationY: number) =>
+  act(() =>
+    fireGestureHandler(getByGestureTestId("pdf-invoice-pan"), [
+      { state: State.BEGAN, translationX: 0, translationY: 0 },
+      { state: State.ACTIVE, translationX: 0, translationY: 0 },
+      { state: State.ACTIVE, translationX: 0, translationY },
+      { state: State.END, translationX: 0, translationY },
+    ]),
+  );
+
 describe("The PDF viewer's zoom on Android", () => {
   beforeEach(() => {
     jest.replaceProperty(Platform, "OS", "android");
@@ -176,6 +200,58 @@ describe("The PDF viewer's zoom on Android", () => {
     expect(viewer.getByTestId("pdf-invoice-pages")).toHaveProp("scrollEnabled", true);
   });
 
+  // Partial round of PR #458 (1.A): at 4× a drag stopped at the zoomed
+  // view's edge, so page 2 was out of reach, and the counter never moved.
+  it("drags a zoomed page on into the next one and counts the page in view", async () => {
+    const { viewer } = await openViewer();
+    await layOutPages(viewer);
+    // 4× at the top of page 1.
+    await pinch(4, 200, 0);
+    expect(viewer.getByText("Factura 204.pdf · 1 de 2")).toBeOnTheScreen();
+
+    // 2100 pt takes the zoomed view from its top edge to its bottom one; the
+    // next 2000 pt scroll the pages 500 pt on (2000 ÷ 4).
+    await drag(-2100);
+    expect(transformValue(viewer, "translateY")).toBe(-1050);
+    expect(viewer.getByText("Factura 204.pdf · 1 de 2")).toBeOnTheScreen();
+    await drag(-2000);
+
+    expect(transformValue(viewer, "translateY")).toBe(-1050);
+    expect(viewer.getByText("Factura 204.pdf · 2 de 2")).toBeOnTheScreen();
+
+    // And back up, past the top edge, to page 1.
+    await drag(4100);
+    expect(transformValue(viewer, "translateY")).toBe(1050);
+    expect(viewer.getByText("Factura 204.pdf · 1 de 2")).toBeOnTheScreen();
+  });
+
+  it("never scrolls the pages past their end", async () => {
+    const { viewer } = await openViewer();
+    await layOutPages(viewer);
+    await pinch(4, 200, 0);
+
+    await drag(-20000);
+    // 1300 pt of scroll is all there is (2000 − 700): back up by 2100 pt of
+    // drag and 400 of scroll (1600 ÷ 4) leaves 900, page 1.
+    await drag(3700);
+
+    expect(viewer.getByText("Factura 204.pdf · 1 de 2")).toBeOnTheScreen();
+  });
+
+  it("counts the page in view while scrolling at the page's size", async () => {
+    const { viewer } = await openViewer();
+    await layOutPages(viewer);
+
+    await fireEvent.scroll(viewer.getByTestId("pdf-invoice-pages"), {
+      nativeEvent: {
+        contentOffset: { x: 0, y: 900 },
+        layoutMeasurement: { height: 700, width: 400 },
+      },
+    });
+
+    expect(viewer.getByText("Factura 204.pdf · 2 de 2")).toBeOnTheScreen();
+  });
+
   it("opens again at the page's size", async () => {
     const { screen, viewer } = await openViewer();
     await pinch(3);
@@ -200,5 +276,29 @@ describe("The PDF viewer's zoom on iOS", () => {
     const pages = viewer.getByTestId("pdf-invoice-pages");
     expect(pages).toHaveProp("maximumZoomScale", 4);
     expect(pages).toHaveProp("minimumZoomScale", 1);
+  });
+
+  // Partial round of PR #458 (1.B): the zoomed offset was read as if at 1×,
+  // so page 1 zoomed in read «2 de 2».
+  it("counts the page in view while zoomed", async () => {
+    jest.replaceProperty(Platform, "OS", "ios");
+    const { viewer } = await openViewer();
+    await layOutPages(viewer);
+    const scroll = (y: number) =>
+      fireEvent.scroll(viewer.getByTestId("pdf-invoice-pages"), {
+        nativeEvent: {
+          contentOffset: { x: 0, y },
+          layoutMeasurement: { height: 700, width: 400 },
+          zoomScale: 2,
+        },
+      });
+
+    // At 2× an offset of 900 shows 450 to 800 of the pages: page 1.
+    await scroll(900);
+    expect(viewer.getByText("Factura 204.pdf · 1 de 2")).toBeOnTheScreen();
+
+    // 2100 shows 1050 on: page 2.
+    await scroll(2100);
+    expect(viewer.getByText("Factura 204.pdf · 2 de 2")).toBeOnTheScreen();
   });
 });
