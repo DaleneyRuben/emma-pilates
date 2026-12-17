@@ -18,7 +18,7 @@ const bookingRejections: Record<string, string> = {
   subscription_paused: pausedBookingLine,
   booking_window_exceeded: "Esa clase todavía no abre para reservar.",
   guest_pass_last_place: "Un pase de invitada no puede tomar el último lugar.",
-  guest_pass_already_used: "Tu pase de invitada ya se usó.",
+  guest_pass_already_used: "Ya usaste tu pase de invitada.",
   // Session detail (04) raises these. Reprogramar raises booking_overlap too
   // and used to show its generic line for it.
   booking_overlap: "Ya tienes una reserva a esa hora.",
