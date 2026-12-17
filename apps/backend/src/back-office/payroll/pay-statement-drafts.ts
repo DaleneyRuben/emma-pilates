@@ -53,6 +53,14 @@ export const replaceDraft = async (
     now: Date;
   },
 ): Promise<DraftOutcome> => {
+  // AFT-039 (ADR-0114): a Staff Member behind the store-review wall is never
+  // drafted from this side. The raw lock below would see her statements and
+  // the walled reads after it would not (P2025), so she is left alone first.
+  const visible = await transaction.staffMember.findUnique({
+    where: { id: input.staffMemberId },
+    select: { id: true },
+  });
+  if (visible === null) return 'skipped';
   const from = civilText(input.period.from);
   const until = civilText(input.period.until);
   // The row locks serialize a re-draft with an approval of the same
