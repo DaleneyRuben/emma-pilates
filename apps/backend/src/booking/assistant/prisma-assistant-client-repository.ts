@@ -79,6 +79,9 @@ export const createAssistantClientRepository = (
       FROM booking.clients c
       JOIN system.accounts a ON a.client_id = c.id
       WHERE c.deleted_at IS NULL
+        -- AFT-039: like the Administrator's list, so a store-review Client
+        -- never takes a slot the wall would then empty.
+        AND NOT a.store_review
         AND (booking.search_text(c.name) LIKE booking.search_text(${pattern})
           OR booking.search_text(a.email) LIKE booking.search_text(${pattern})
           OR c.phone ILIKE ${pattern})
