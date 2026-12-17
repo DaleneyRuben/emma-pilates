@@ -126,7 +126,7 @@ describe('pay statement view', () => {
           },
         ]),
       );
-      expect(view.missingAttendance).toEqual([
+      expect(view).toHaveProperty('missingAttendance', [
         { day: 'mar 15 dic', time: '19:00', classType: 'Reformer' },
       ]);
       expect(toView(row('TRAINER', lines))).not.toHaveProperty(
