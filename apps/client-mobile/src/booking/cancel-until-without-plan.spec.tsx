@@ -54,6 +54,16 @@ describe("Until when she may cancel, without a paid Plan", () => {
     expect(within(row).getByText("Cancela y vuelve a tu plan hasta")).toBeOnTheScreen();
   });
 
+  // Review of PR 455: until her plan is known the row would guess the words.
+  it("leaves the deadline row out while her plan cannot be read", async () => {
+    const { screen } = await openDetail({
+      "/api/v1/clients/current/subscription": () => jsonResponse({}, 503),
+    });
+
+    expect(screen.getByTestId("session-fact-places")).toBeOnTheScreen();
+    expect(screen.queryByTestId("session-fact-cancel")).toBeNull();
+  });
+
   it("says «Puedes cancelar hasta» on her booked guest class in Mis reservas", async () => {
     const startsAt = new Date(Date.now() + 30 * hour);
     const fetcher = routeFetcher({

@@ -49,4 +49,19 @@ describe("Plan detail recommendation", () => {
 
     expect(screen.queryByText(/^Recomendado/)).toBeNull();
   });
+
+  // Review of PR 455: until her plan is known the cancel line would guess its words.
+  it("leaves the cancel line out while her plan is unknown", async () => {
+    const screen = await render(
+      <PlanIncludes
+        activeBranchCount={2}
+        cancellationWindowMinutes={150}
+        paidPlan={undefined}
+        plan={plan}
+      />,
+    );
+
+    expect(screen.queryByText(/cancelar|Cancela/)).toBeNull();
+    expect(screen.getByText("90 días desde la fecha de inicio")).toBeOnTheScreen();
+  });
 });

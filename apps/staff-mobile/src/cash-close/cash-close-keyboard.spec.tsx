@@ -23,10 +23,10 @@ const keyboardShown = () =>
     });
   });
 
-async function openCashClose() {
+async function openCashClose(day: object = today) {
   const screen = await openClientSearch({
     ...assistantRoutes(),
-    "/api/v1/cash-closes/today?branchId=branch-centro": () => jsonResponse(today),
+    "/api/v1/cash-closes/today?branchId=branch-centro": () => jsonResponse(day),
   });
   await fireEvent.press(screen.getByTestId("tab-cash"));
   await waitFor(() => expect(screen.getByTestId("cash-close-note")).toBeOnTheScreen());
@@ -90,5 +90,21 @@ describe("Cerrar caja with the keyboard up", () => {
     await keyboardShown();
 
     expect(scrollToEnd).toHaveBeenCalled();
+  });
+
+  // Review of PR 455: once she has counted, the expected cash and the
+  // difference appear under the count; scrolling to the end would push the
+  // count she is typing behind the band, so only the note reveals the end.
+  it("keeps the count in view while she types it on a count that is not blind", async () => {
+    const scrollToEnd = jest
+      .spyOn(ScrollView.prototype as { scrollToEnd: () => void }, "scrollToEnd")
+      .mockImplementation(() => undefined);
+    const screen = await openCashClose({ ...today, blindCount: false });
+
+    await fireEvent(screen.getByTestId("cash-close-counted"), "focus");
+    await keyboardShown();
+    await fireEvent.changeText(screen.getByTestId("cash-close-counted"), "510");
+
+    expect(scrollToEnd).not.toHaveBeenCalled();
   });
 });
