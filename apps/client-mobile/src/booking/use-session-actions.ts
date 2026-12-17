@@ -51,6 +51,8 @@ export function useSessionActions(
   navigation: DetailNavigation,
   refetch: () => unknown,
   sessionId: string,
+  /** Her plan as the screen read it; a refusal holds while it stays the same. */
+  plan: unknown,
 ) {
   const fetcher = useClientFetcher();
   const { offerPermission: offerPushPermission } = usePushNotifications();
@@ -58,7 +60,10 @@ export function useSessionActions(
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   // Follow-up 337h (C04k2–C04k8): a refusal a retry cannot fix blocks the class.
-  const [refusal, setRefusal] = useState<{ code: string; reason: string } | null>(null);
+  // `plan` is the read it was refused against: a changed plan ends it.
+  const [refusal, setRefusal] = useState<{ code: string; plan: unknown; reason: string } | null>(
+    null,
+  );
   // Review of PR 455: back from where its button led (a plan bought, another
   // day chosen), the class is read afresh instead of keeping the refusal.
   useFocusEffect(useCallback(() => setRefusal(null), []));
@@ -130,7 +135,13 @@ export function useSessionActions(
       }
       const reason = problemMessage(response.data);
       if (code !== undefined && reason !== null && blocksBooking(code)) {
-        setRefusal({ code, reason });
+        setRefusal({ code, plan, reason });
+        // Stale, not re-read now: the next screen that shows her plan (Elige
+        // tu plan, Mi plan) reads it again, and that read ends the refusal.
+        void queryClient.invalidateQueries({
+          queryKey: getGetCurrentClientSubscriptionQueryKey(),
+          refetchType: "none",
+        });
         return;
       }
       setMessage(reason ?? bookingFailure);

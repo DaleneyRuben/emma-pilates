@@ -81,8 +81,18 @@ export function SessionDetailScreen({
   const subscription = useGetCurrentClientSubscription({ fetcher });
   const { pending: paymentPending, standing } = usePaymentStanding(fetcher);
   const resendReceipt = useResendReceipt();
-  const actions = useSessionActions(navigation, session.refetch, route.params.sessionId);
-  const { book, forcedFull, joinWaitlist, message, refusal, submitting, waitlisted } = actions;
+  const actions = useSessionActions(
+    navigation,
+    session.refetch,
+    route.params.sessionId,
+    subscription.data,
+  );
+  const { book, forcedFull, joinWaitlist, message, submitting, waitlisted } = actions;
+  // Tester (iPad, PR 455): beside Reservar's list the panel gets no focus
+  // back, so a refusal holds only while her plan reads the same; a new read
+  // that changed it (classes given back, a plan bought) lets the class decide.
+  const refusal =
+    actions.refusal !== null && actions.refusal.plan === subscription.data ? actions.refusal : null;
   // 03T: beside Reservar's list the class has no header of its own, and the
   // panel keeps its own 24 pt padding and footer.
   const inPanel = useInSessionPanel();
