@@ -189,9 +189,14 @@ describe("AW22 Cerrar cuenta", () => {
     expect(
       within(dialog).queryByRole("button", { name: "Cerrar cuenta" }),
     ).toBeNull();
+    // RW-clientas-cerrar-cuenta-bloqueada: two outlined buttons, «Ir a
+    // Pagos» first, then «Volver» drawn the same way.
+    const pagos = within(dialog).getByRole("link", { name: "Ir a Pagos" });
+    const volver = within(dialog).getByRole("button", { name: "Volver" });
     expect(
-      within(dialog).getByRole("button", { name: "Volver" }),
-    ).toBeInTheDocument();
+      pagos.compareDocumentPosition(volver) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(volver.className).toBe(pagos.className);
   });
 
   it("refuses up front when the summary already shows a pending transfer", async () => {

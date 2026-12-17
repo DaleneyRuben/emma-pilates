@@ -35,6 +35,8 @@ describe("the class detail for a Client with no classes left", () => {
     await fireEvent.press(await screen.findByRole("button", { name: /^Reformer Pilates \d/ }));
 
     const actions = await screen.findByTestId("session-detail-actions");
+    // E-R03–E-R06 «pie-de-accion»: 4 under the content, 8 between its parts.
+    expect(actions).toHaveStyle({ gap: 8, marginTop: 4 });
     await waitFor(() =>
       expect(within(actions).getByText("Lucía no tiene clases disponibles.")).toBeOnTheScreen(),
     );
