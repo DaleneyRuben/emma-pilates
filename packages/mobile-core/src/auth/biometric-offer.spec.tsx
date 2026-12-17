@@ -53,13 +53,15 @@ async function signInWith(manager: SessionManager) {
     <MobileIdentityProvider manager={manager}>
       <SignIn />
       <FloatingTabBar {...tabBar} />
-      <BiometricOffer />
+      <BiometricOffer settleMs={0} />
     </MobileIdentityProvider>,
   );
   await waitFor(() => expect(screen.getByText("signed-out")).toBeOnTheScreen());
   await act(async () => {
     await fireEvent.press(screen.getByRole("button", { name: "Sign in" }));
   });
+  // Follow-up 340: the offer opens once the sign-in settles.
+  await screen.findByRole("header", { name: "¿Entrar con Face ID?" });
   return screen;
 }
 
