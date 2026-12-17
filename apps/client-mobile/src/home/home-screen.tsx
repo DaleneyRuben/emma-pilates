@@ -26,13 +26,10 @@ import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { approvedFreeze, isFrozen } from "../booking/frozen-day";
 import { useClientFetcher } from "../client-fetcher";
 import { usePaymentStanding } from "../payments/payment-standing";
-import { useResendReceipt } from "../payments/use-resend-receipt";
 import { freezeToAnnounce, HomeFreezeNotice } from "./home-freeze-notice";
 import { HomeHeader } from "./home-header";
 import { HomeLoading } from "./home-loading";
-import { HomePauseNotice } from "./home-pause-notice";
 import { evaluationShortcut, referralShortcut } from "./home-format";
-import { PaymentInReviewCard, PaymentRejectedCard } from "./home-payment-card";
 import { GuestPassCard, InactiveInviteNotice, PurchasePlanCard } from "./home-plan-card";
 import { PlanRow } from "./home-plan-row";
 import {
@@ -46,6 +43,8 @@ import {
 import { HomeUpcomingList } from "./home-upcoming-list";
 import { NextClassCard, nextBookedClass } from "./next-class-card";
 import { PhonePrompt } from "./phone-prompt";
+import { HomeStandingNotice } from "./home-standing-notice";
+import { ComingSoonHomeCard, ComingSoonShortcuts } from "../presale/coming-soon-home";
 import { bookingList, type BookingListParams } from "../booking/booking-list";
 import { promotionCardMaxWidth } from "./promotion-image";
 import { PromotionsCarousel } from "./promotions-carousel";
@@ -66,6 +65,7 @@ type HomeNavigation = {
         | "ProfileTab"
         | "Referrals",
     ): void;
+    (screen: "ProfileTab", params: { screen: "Studio" | "StudioRules"; initial: false }): void;
   };
 };
 
@@ -81,7 +81,6 @@ export function HomeScreen() {
   const bookings = useListUpcomingBookings(queryOptions);
   const studioRules = useStudioRules(fetcher);
   const { pending: paymentPending, standing } = usePaymentStanding(fetcher);
-  const resendReceipt = useResendReceipt();
   const wide = useWideScreen();
   const { width: windowWidth } = useWindowDimensions();
   const { loadedProfile, loadedSubscription, offlineNotice, refetchHome, refreshControl } =
@@ -118,6 +117,9 @@ export function HomeScreen() {
     view.subscription !== null &&
     view.subscription !== undefined;
 
+  // Follow-up 338b: before any Plan is visible there is nothing to buy or book.
+  const planOnTheWay =
+    studioRules?.plansFromPriceCentavos === null && !hasActivePlan && standing.kind === "none";
   // C02f: a Guest Pass is not a paid Plan; its card is the screen's offer.
   const guestPass = hasActivePlan && view.subscription?.guestPass !== undefined;
   // Follow-up 331 (C2, C5): an observed payment holds the Plan, so Inicio
@@ -210,6 +212,8 @@ export function HomeScreen() {
           subscription={view.subscription!}
         />
       ) : null
+    ) : planOnTheWay ? (
+      <ComingSoonHomeCard asked={false} onSeeWhatsComing={() => navigation.navigate("Plans")} />
     ) : standing.kind === "none" ? (
       <>
         {view?.inactiveInvite === undefined ? null : (
@@ -230,7 +234,12 @@ export function HomeScreen() {
   const narrowPair = pairedOnTablet && windowWidth < narrowTabletWidth;
   const iPadPairs = pairedOnTablet && !narrowPair;
 
-  const shortcutsBlock = (
+  const shortcutsBlock = planOnTheWay ? (
+    <ComingSoonShortcuts
+      onRules={() => navigation.navigate("ProfileTab", { screen: "StudioRules", initial: false })}
+      onStudio={() => navigation.navigate("ProfileTab", { screen: "Studio", initial: false })}
+    />
+  ) : (
     <ShortcutSection>
       {bookable ? (
         <ShortcutTiles stacked={pairedOnTablet && !narrowPair}>
@@ -299,29 +308,15 @@ export function HomeScreen() {
               testID="home-offline-notice"
             />
           ) : null}
-          {pause !== undefined ? (
-            <HomePauseNotice
-              // C5: Mi plan says where the new receipt stands.
-              onOpenStatus={() => navigation.navigate("Subscription")}
-              onRegularize={() => navigation.navigate("RegularizePayment")}
-              pause={pause}
-              planName={view.subscription?.planName ?? ""}
-            />
-          ) : standing.kind === "in_review" ? (
-            <PaymentInReviewCard
-              hasActivePlan={hasActivePlan}
-              onOpen={() => navigation.navigate("PaymentStatus")}
-              payment={standing.payment}
-            />
-          ) : standing.kind === "rejected" ? (
-            <PaymentRejectedCard
-              busy={resendReceipt.busy}
-              error={resendReceipt.error}
-              hasActivePlan={hasActivePlan}
-              onResend={() => void resendReceipt.resend(standing.payment)}
-              payment={standing.payment}
-            />
-          ) : null}
+          <HomeStandingNotice
+            hasActivePlan={hasActivePlan}
+            onOpenPayment={() => navigation.navigate("PaymentStatus")}
+            onOpenSubscription={() => navigation.navigate("Subscription")}
+            onRegularize={() => navigation.navigate("RegularizePayment")}
+            pause={pause}
+            planName={view.subscription?.planName ?? ""}
+            standing={standing}
+          />
           {freezeNotice === null ? null : (
             <HomeFreezeNotice
               freeze={freezeNotice}
@@ -394,8 +389,7 @@ export function HomeScreen() {
 
 /** Under this width a tablet's Inicio is the 02T Android board's single column. */
 const narrowTabletWidth = 820;
-// 02T: the iPad's two columns share the width 1.15 : 1.
-const iPadRatio = [1.15, 1] as const;
+const iPadRatio = [1.15, 1] as const; // 02T: the iPad's two columns share the width 1.15 : 1.
 
 const styles = StyleSheet.create({
   // On a tablet the blocks line up with the carousel, which starts at the left edge.

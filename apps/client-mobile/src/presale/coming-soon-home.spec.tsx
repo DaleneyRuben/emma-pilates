@@ -50,7 +50,7 @@ describe("Inicio while no plan is visible", () => {
     expect(screen.getByRole("button", { name: "El estudio" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Cómo funciona el estudio" })).toBeOnTheScreen();
 
-    await fireEvent.press(card.getByRole("button", { name: "Ver lo que viene" }));
+    await fireEvent.press(card.getByRole("link", { name: "Ver lo que viene" }));
     await waitFor(() => {
       expect(
         screen.getByRole("header", { name: "Muy pronto abrimos Emma Pilates Studio" }),
