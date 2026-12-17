@@ -89,6 +89,7 @@ numbered tests.
 | Staff app redesign round 2 | Every sheet closes from its X; a disabled button reads its reason; errors in red; «N/8 reservas»; the Assistant's «Clase» with «Llegó» and «Agregar una clienta»; a blind cash count; Ventas and «¿Te equivocaste?»; the Administrator's Inicio, the Confirmar pago queue, Asistencia por revisar, Días libres and Venta con error; Evaluaciones in Horario with «Liberar horario» or «Cancelar evaluación»; the Coordinator's Inicio, Para contactar and Anotar contacto; Pedir días libres and a «Hasta» on availability (Test 236) | Needs the API and migrations from `feature/staff-usability-batch`; voiding a sale stays on the admin web |
 | Classes without attendance and unmarked evaluations | The Trainer's agenda card «Falta tomar asistencia» with «+N clases más sin asistencia» and its sheet; Mis pagos lists only what is paid with «N clases sin asistencia · no se pagan todavía»; the Nutritionist's «Sin marcar» section and «Asistió» / «Faltó» from the start time with no limit; approval refused while something is unmarked (Test 237) | The cutoff `attendanceMarkingSince` = 1 Dec 2026 waits for the owner's confirmation |
 | Client app redesign round 2 | No loose helper lines; «Cancela y vuelve a tu plan hasta» everywhere; the waitlist tag and «Lista de espera cerrada»; blocked bookings as disabled buttons with their reason; plans as «8 clases» with «Clase suelta · Bs 80 · 30 días»; shorter Mi plan, evaluation, Perfil and access copy (Test 238) | Lines that follow the cancellation window need the studio rules from the same API |
+| Invoice zoom and the payout QR | The invoice PDF viewer (Staff «Factura del pago», Client Factura) zooms on Android too: a two-finger pinch from 1× to 4× around the fingers, a drag while zoomed, a double tap for 2× and back; the Staff Administrator saves Pagar sueldo's «QR de cobro» to Photos and shares it (Test 242) | On the Android emulator a two-finger pinch needs a real trackpad or Ctrl-drag; `adb` cannot inject one |
 
 ## Where each designed screen is tested
 
@@ -3961,6 +3962,10 @@ Specs: `evaluation-courtesy-plans.integration-spec.ts`,
 
 The following are not ready for manual product testing:
 
+- from the invoice zoom (Test 242): an automated two-finger pinch on the
+  Android emulator. `adb shell input` has one finger and the emulator
+  console's multi-touch events arrive as a scroll; pinch by hand with Ctrl and
+  a drag in the emulator window, or on a real phone;
 - from the walkthrough fixes without new design (Test 198): the app copy for
   a host whose code is not active yet («Activa tu código comprando un plan»,
   «El código de Lucía todavía no está activo») waits for its design; the
@@ -14918,3 +14923,33 @@ K. **Admin web (follow-ups 337i, 337j).** Each blocked state is the white «avis
    «Confirmar la reserva»); Clientas › Cerrar cuenta with a QR payment in review
    («No se puede cerrar todavía: tiene un pago por QR en revisión.», then two
    outlined buttons, «Ir a Pagos» first and «Volver», no «Cerrar cuenta»). Check at 1440 px and at phone width.
+
+## Test 242: invoice zoom on Android and the payout QR (AFT-014, AFT-015, 2026-12-17)
+
+The invoice viewer is the shared `PdfInvoice` in both apps. iOS zooms with the
+native scroll view as before; Android now zooms with gesture-handler and
+Reanimated, both already in the 1.5.0 binaries, so this ships as an OTA. Use a
+copy of `emma_vacia` with the API of this branch, a cash sale for a Client with
+invoice data and a two-page PDF invoice attached by the Staff, and a payout QR
+uploaded by a Trainer or the Assistant. Check on the iPhone 16 Pro, the iPad, the
+Android phone emulator and the `Pilates_Tablet` AVD.
+
+A. **Staff viewer.** As the Administrator: Inicio › Facturas por subir ›
+   Subidas › the Client › «Ver la factura». The viewer opens with «<file>.pdf ·
+   1 de 2» and the first page at full width.
+B. **Pinch (both platforms).** Pinch out with two fingers: the page grows around
+   the fingers up to 4× and no further; pinching in stops at 1×. On Android,
+   while zoomed one finger drags the page and stops at its edges, and the pages
+   do not scroll; back at 1× they scroll again. On iOS the native zoom is
+   unchanged.
+C. **Double tap (Android).** Double-tap a line of small print: it zooms to 2×
+   around that point. Double-tap again: back to 1×, the page centred. Close the
+   viewer and open it again: it starts at 1×.
+D. **Client viewer.** As the Client: Mis facturas › the invoice › «Ver · 2
+   páginas»: the same viewer, «Factura · 1 de 2», with B and C.
+E. **Payout QR (Staff, Administrator).** Sueldos › a Staff Member with a QR ›
+   «QR de cobro · Ver» (E-D36; on a tablet beside the pay screen, E-D36T and
+   E-D36fT). «Guardar en fotos» asks once for permission to add photos, then
+   reads «Guardado en Fotos.» and the image `qr-de-cobro-….jpg` is in the
+   gallery. «Compartir» opens the system share sheet with that JPEG (on the iPad
+   a popover).
