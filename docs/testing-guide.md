@@ -15333,3 +15333,32 @@ G. **Plan: a second tag in the same duration.** With another 60-day Plan
    Puedes guardar igual.» shows, and saving still works.
 H. **Unchanged.** Creating a Branch or a Plan, archiving a Branch and hiding a
    Plan work as before; a Coordinator still only reads these pages.
+
+## Test 250: Horario's folded hours, «Ir a Sucursales» and the Reglas fijas wording (AFT-056, owner 2026-12-17)
+
+The current admin web in today's look; admin web only. Desktop browser,
+signed in as an Administrator unless a step says otherwise.
+
+A. **Folded hours (follow-up 311, decision 4; boards `web/RW-horario`,
+   `RW-horario-desplegado`).** Horario, a week with classes at 07:00 and 16:00
+   only. Two or more hours with no class on any day fold into a dashed strip
+   across the week, «Ver de 08:00 a 16:00 · sin clases esta semana» and «Ver de
+   17:00 a 22:00 · sin clases esta semana»; one empty hour alone (06:00) stays
+   open. The hour labels and the classes stay in step with the strips; a
+   cancelled class keeps its hour open.
+B. **Open and fold again.** Click a strip: every hour shows, with its empty
+   slots for «Nueva clase», and «Plegar las horas sin clases» appears under the
+   week; click it and the strips come back. A week with no classes is one
+   strip, «Ver de 06:00 a 22:00 · sin clases esta semana». At a phone width the
+   day list is unchanged (no strips).
+C. **«Ir a Sucursales» (`RW-horario-sin-sucursales`).** With no active Branch,
+   Horario shows «Sin sucursal», «Todavía no hay sucursales activas. Crea una
+   en Sucursales para armar su horario.» and the link «Ir a Sucursales», which
+   opens Ajustes › Sucursales. Signed in as the Coordinator, the notice has no
+   link (Sucursales is not hers).
+D. **Reglas fijas (`RW-ajustes-reglas-sin-tope`).** Ajustes › Reglas del
+   estudio › Reglas fijas starts with «Clases por semana · Sin límite · cada
+   plan puede recomendar cuántas», then «Ventana de cancelación · Hasta 2 h 30
+   antes la clase vuelve al plan; después se puede cancelar y la clase se
+   descuenta» (the window from the Studio Settings). The Coordinator's
+   read-only page shows the same.
