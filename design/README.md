@@ -27,6 +27,10 @@ The owner approved «option 3» as the visual direction for both apps on 2026-11
 - A redrawn folder carries an `ill/` folder with the illustrations its boards load. Keep it beside the boards.
 - [`docs/design/audit-2026-11.md`](../docs/design/audit-2026-11.md) lists where the boards not yet redrawn no longer match the apps.
 
+## The Brand Book sample
+
+[Follow-up 344](../docs/design/prompts/followups/344-apps-brand-book.md) proposes both apps in the official Brand Book (2026-12-17). `system/marca-344/` holds its sample: ten screens of the two apps on every phone and tablet board they have, each three times in a device frame (`antes-…` today's board, `a-…` with Plomo cálido ink, `b-…` with Rosa profundo ink), and `SYS-marca` with the palette and type. `docs/design/redesign/kit/marca.cjs` draws them from the boards above. They are a proposal for the owner to choose from; the boards in `client/` and `staff/` stay as they are until she approves one.
+
 ## Opening a board
 
 - Open any `.html` file in a browser. Each folder carries the `support.js` its boards load and, where a board draws the logo, `emma-logo.png`. Keep them beside the boards.
