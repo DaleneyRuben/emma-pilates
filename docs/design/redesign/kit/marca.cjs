@@ -39,9 +39,9 @@ const SHARED = [
   ['rgba(254,246,242,', 'rgba(250,247,242,'], ['rgba(255,251,251,', 'rgba(255,253,250,'],
 ];
 const VARIANTS = {
-  antes: { key: 'antes', label: 'Antes', sub: 'Rosa Emma, hoy' },
-  a: { key: 'a', label: 'A · Plomo cálido', sub: 'tinta #4A4A4A, la del Brand Book', ink: MARCA.plomo, inkSoft: '#5E5A59', shadow: 'rgba(74,74,74,', hero: 'light' },
-  b: { key: 'b', label: 'B · Rosa profundo', sub: 'tinta #93615D, la de hoy', ink: '#93615D', inkSoft: '#9C6864', shadow: 'rgba(147,97,93,', hero: 'dark' },
+  antes: { key: 'antes', label: 'Antes', sub: 'la app hoy' },
+  a: { key: 'a', label: 'Después A · Plomo cálido', short: 'A · Plomo cálido', sub: 'tinta del Brand Book', ink: MARCA.plomo, inkSoft: '#5E5A59', shadow: 'rgba(74,74,74,', hero: 'light' },
+  b: { key: 'b', label: 'Después B · Rosa profundo', short: 'B · Rosa profundo', sub: 'tinta de hoy', ink: '#93615D', inkSoft: '#9C6864', shadow: 'rgba(147,97,93,', hero: 'dark' },
 };
 
 // --- Type: Lora → Oranienbaum (page titles, the big hour and figures) or Crimson Pro SemiBold; Work Sans → Fira Sans. ----
@@ -100,14 +100,40 @@ const lightHero = (html, v) => {
 // initials discs Rosa empolvado with Plomo letters, the active tab's disc Palo de rosa (white icon, 3.2:1 for a non-text mark),
 // the row icon discs Rosa empolvado and the plan ring's arc Palo de rosa.
 const colourDots = (html) => html
-  .replace(/background:#93615D;color:#FFFBFB;(display:inline-flex;align-items:center;justify-content:center;[^"]*"[^>]*>)(?=<span)/g, `background:${MARCA.rosaEmpolvado};color:${MARCA.plomo};$1`)
-  .replace(/background:#93615D;color:#FFFBFB;(display:inline-flex;align-items:center;justify-content:center;[^"]*"[^>]*>)(?=<svg)/g, `background:${MARCA.paloDeRosa};color:#FFFFFF;$1`)
+  .replace(/background:#93615D;color:#FFFBFB;(display:inline-flex;align-items:center;justify-content:center[^"]*"[^>]*>)(?=<span)/g, `background:${MARCA.rosaEmpolvado};color:${MARCA.plomo};$1`)
+  .replace(/background:#93615D;color:#FFFBFB;(display:inline-flex;align-items:center;justify-content:center[^"]*"[^>]*>)(?=<svg)/g, `background:${MARCA.paloDeRosa};color:#FFFFFF;$1`)
   .replace(/background:#F9E7DF;display:inline-flex/g, `background:${MARCA.rosaEmpolvado};display:inline-flex`)
   .replace(/stroke="#93615D"( stroke-width="[\d.]+" stroke-linecap="round" stroke-dasharray)/g, `stroke="${MARCA.paloDeRosa}"$1`);
 
+// The element whose opening tag matches re, with its whole subtree: fn(openTag, inner) returns the new markup.
+const subtree = (html, re, fn) => {
+  let res = ''; let last = 0; let m;
+  const g = new RegExp(re.source, 'g');
+  while ((m = g.exec(html))) {
+    const tagName = m[0].match(/^<([a-z]+)/)[1];
+    const tag = new RegExp(`<\\/?${tagName}\\b`, 'g'); tag.lastIndex = g.lastIndex; let depth = 1; let t;
+    while (depth && (t = tag.exec(html))) depth += t[0].startsWith('</') ? -1 : 1;
+    res += html.slice(last, m.index) + fn(m[0], html.slice(g.lastIndex, t.index));
+    last = t.index; g.lastIndex = t.index;
+  }
+  return res + html.slice(last);
+};
+// In A «selected» (the chosen day, chip and list row) is a Rosa empolvado block with Plomo text, so the solid button stays the one dark block.
+const lightSelection = (html) => subtree(html, /<(?:a|div|span|button) style="(?=[^"]*background:#93615D)(?=[^"]*color:#FFFBFB)[^"]*"[^>]*data-sel="1"[^>]*>/, (open, inner) =>
+  open.replace('background:#93615D', `background:${MARCA.rosaEmpolvado}`).replace(/(^|[;"])color:#FFFBFB/, `$1color:${MARCA.plomo}`).replace('border:1px solid #93615D', `border:1px solid ${MARCA.rosaEmpolvado}`).replace(/box-shadow:0 2px 6px rgba\(147,97,93,\.14\)/, 'box-shadow:none')
+  + inner.replace(/style="([^"]*)"/g, (m, st) => (st.includes('background:#93615D') ? m : `style="${st.split('color:#FFFBFB').join(`color:${MARCA.plomo}`)}"`)).split('stroke="#FFFBFB"').join(`stroke="${MARCA.plomo}"`));
+// In A the ground's two soft blobs are larger, so a screen with no main card (Iniciar sesión, Clientas) still shows brand colour.
+const widerGround = (html) => html
+  .replace(/radial-gradient\((\d+)px (\d+)px at 100% 0/, (_, w, h) => `radial-gradient(${Math.round(w * 1.8)}px ${Math.round(h * 1.9)}px at 100% 0`)
+  .replace(/radial-gradient\((\d+)px (\d+)px at 0 100%/, (_, w, h) => `radial-gradient(${Math.round(w * 1.6)}px ${Math.round(h * 1.7)}px at 0 100%`);
+// Inside A's light main card: the illustration in its Rosa profundo line instead of white, and the bookings bar filled in Plomo on a white track.
+const heroDetails = (html) => subtree(html, /<div style="[^"]*"[^>]*data-c="tarjeta-principal"[^>]*>/, (open, inner) => open + inner
+  .replace(/src="ill\/([a-z]+)_w\.png"/g, 'src="ill/$1.png"')
+  .replace(/(<div style="height:8px;border-radius:4px;background:)#B78380([^>]*>)<span style="([^"]*?)background:#FFFBFB/g, `$1#FFFBFB$2<span style="$3background:${MARCA.plomo}`));
+
 const theme = (body, v) => {
   let html = body.replace(/style="([^"]*)"/g, (_, s) => `style="${retype(s)}"`);
-  if (v.hero === 'light') html = colourDots(html);
+  if (v.hero === 'light') html = heroDetails(widerGround(lightSelection(colourDots(html))));
   html = recolour(html, v);
   if (v.hero === 'light') html = lightHero(html, v);
   return html;
@@ -122,8 +148,8 @@ const relink = (html, vk) => html.replace(/href="([^"#][^"]*\.dc\.html)"/g, (_, 
 const FAM = "'Fira Sans',sans-serif";
 const chrome = (b, vk, w) => {
   const pill = (k) => { const on = k === vk; const v = VARIANTS[k];
-    return `<a href="${name(k, b.id)}" style="text-decoration:none;display:flex;flex-direction:column;gap:2px;padding:10px 18px;border-radius:999px;${on ? `background:${MARCA.plomo};color:${MARCA.marfil}` : `background:#FFFFFF;color:${MARCA.plomo};box-shadow:inset 0 0 0 1px ${MARCA.arena}`}"><span style="font-family:${FAM};font-size:16px;font-weight:500">${v.label}</span><span style="font-family:${FAM};font-size:12px;opacity:.8">${v.sub}</span></a>`; };
-  return `<div style="width:${w}px;display:flex;flex-direction:column;gap:12px;margin-bottom:24px"><div style="font-family:${FAM};font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:${MARCA.paloDeRosa}">${b.app} · ${b.screen}</div><div style="display:flex;gap:10px;flex-wrap:wrap">${['antes', 'a', 'b'].map(pill).join('')}</div></div>`;
+    return `<a href="${name(k, b.id)}" style="text-decoration:none;display:flex;flex-direction:column;gap:2px;padding:10px 18px;border-radius:999px;${on ? `background:${MARCA.plomo};color:${MARCA.marfil}` : `background:#FFFFFF;color:${MARCA.plomo};box-shadow:inset 0 0 0 1px ${MARCA.arena}`}"><span style="font-family:${FAM};font-size:16px;font-weight:500">${v.short || v.label}</span><span style="font-family:${FAM};font-size:12px;opacity:.8">${v.sub}</span></a>`; };
+  return `<div style="width:${w}px;display:flex;flex-direction:column;gap:12px;margin-bottom:24px"><div style="font-family:${FAM};font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:${MARCA.paloDeRosa}">${b.app} · ${b.screen}</div><div style="font-family:Oranienbaum,serif;font-size:44px;line-height:1;color:${MARCA.plomo}">${VARIANTS[vk].label}</div><div style="display:flex;gap:10px;flex-wrap:wrap">${['antes', 'a', 'b'].map(pill).join('')}</div></div>`;
 };
 const frame = (inner, w, h, kind) => {
   const pad = kind === 'phone' ? 12 : 20; const rad = kind === 'phone' ? 58 : 44;
@@ -149,7 +175,7 @@ for (const b of ids) {
     const v = VARIANTS[vk];
     const screenHtml = relink(vk === 'antes' ? body : theme(body, v), vk);
     const css = vk === 'antes' ? style : recolour(style, v);
-    const fw = pw + (kind === 'phone' ? 24 : 40); const bw = Math.max(fw, 560) + 64; const bh = ph + (kind === 'phone' ? 24 : 40) + 120 + 64;
+    const fw = pw + (kind === 'phone' ? 24 : 40); const bw = Math.max(fw, 560) + 64; const bh = ph + (kind === 'phone' ? 24 : 40) + 176 + 64;
     const html = `<!doctype html>
 <html lang="es">
 <head>
@@ -168,6 +194,7 @@ class Component extends DCLogic { renderVals() { return {}; } }
 </body>
 </html>
 `;
+    for (const m of screenHtml.matchAll(/src="(ill\/[A-Za-z0-9_-]+\.png)"/g)) assets.add(`${path.dirname(b.file)}/${m[1]}`);
     fs.writeFileSync(path.join(proj, name(vk, b.id)), html);
     boards.push({ file: name(vk, b.id), title: `${v.label} · ${title}`, w: bw, h: bh, section: `${b.app} · ${b.screen}`, vk, kind, screen: { w: pw, h: ph } });
   }
@@ -176,10 +203,10 @@ for (const a of assets) { const base = a.replace(/^.*?\/(?:phone|tablet)\//, '')
 fs.writeFileSync(path.join(proj, 'support.js'), SUPPORT);
 
 // --- The system board: the palette, its roles in A and B, and the type scale. --------------------------------------------
-const sw = (hex, nameTxt, role, dark) => `<div style="display:flex;flex-direction:column;gap:8px;width:200px"><div style="height:120px;border-radius:20px;background:${hex};box-shadow:inset 0 0 0 1px rgba(74,74,74,.08);display:flex;align-items:flex-end;padding:14px;box-sizing:border-box;color:${dark ? MARCA.marfil : MARCA.plomo};font-family:${FAM};font-size:14px">${hex}</div><span style="font-family:'Crimson Pro',serif;font-weight:600;font-size:20px;color:${MARCA.plomo}">${nameTxt}</span><span style="font-family:${FAM};font-size:14px;line-height:1.4;color:${MARCA.plomo}">${role}</span></div>`;
+const sw = (hex, nameTxt, role, dark) => `<div style="display:flex;flex-direction:column;gap:8px;width:200px"><div style="height:120px;border-radius:20px;background:${hex};box-shadow:inset 0 0 0 1px rgba(74,74,74,.08);display:flex;align-items:flex-end;padding:14px;box-sizing:border-box"></div><span style="font-family:'Crimson Pro',serif;font-weight:600;font-size:20px;color:${MARCA.plomo}">${nameTxt} · ${hex}</span><span style="font-family:${FAM};font-size:14px;line-height:1.4;color:${MARCA.plomo}">${role}</span></div>`;
 const typeRow = (sample, spec, css) => `<div style="display:flex;align-items:baseline;gap:24px;padding:14px 0;border-bottom:1px solid ${TINT.hilo}"><span style="width:300px;font-family:${FAM};font-size:14px;color:${MARCA.plomo}">${spec}</span><span style="${css};color:${MARCA.plomo}">${sample}</span></div>`;
-const inkCol = (v) => `<div style="flex:1;display:flex;flex-direction:column;gap:14px;padding:28px;border-radius:24px;background:${MARCA.marfil};box-shadow:inset 0 0 0 1px ${TINT.hilo}"><span style="font-family:Oranienbaum,serif;font-size:34px;color:${v.ink}">${v.label}</span><span style="font-family:${FAM};font-size:15px;line-height:1.45;color:${v.ink}">Títulos, textos, botones y lo elegido en ${v.ink}. ${v.hero === 'light' ? 'La tarjeta principal pasa a Rosa empolvado con texto Plomo; el botón sólido es el único bloque oscuro.' : 'La tarjeta principal sigue en Rosa profundo con texto blanco, como hoy.'}</span><div style="display:flex;gap:12px;align-items:center"><span style="padding:14px 22px;border-radius:18px;background:${v.ink};color:${TINT.tarjeta};font-family:${FAM};font-weight:600;font-size:16px">Reservar esta clase</span><span style="padding:13px 21px;border-radius:18px;border:1.5px solid ${v.ink};color:${v.ink};font-family:${FAM};font-weight:600;font-size:16px">Ver mi reserva</span></div><div style="height:120px;border-radius:24px;padding:18px;box-sizing:border-box;${v.hero === 'light' ? `background:linear-gradient(150deg,${MARCA.rosaEmpolvado},${MARCA.arena});color:${v.ink}` : `background:linear-gradient(150deg,${v.inkSoft},${v.ink} 60%);color:${TINT.tarjeta}`}"><div style="font-family:${FAM};font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600">Tu próxima clase · lun 30</div><div style="font-family:'Crimson Pro',serif;font-weight:600;font-size:24px;margin-top:6px">09:00 · Mat Pilates</div><div style="font-family:${FAM};font-size:14px;margin-top:4px">Achumani · Daniela Ortiz</div></div></div>`;
-const sysW = 1400; const sysH = 1640;
+const inkCol = (v) => `<div style="flex:1;display:flex;flex-direction:column;gap:14px;padding:28px;border-radius:24px;background:${MARCA.marfil};box-shadow:inset 0 0 0 1px ${TINT.hilo}"><span style="font-family:Oranienbaum,serif;font-size:34px;color:${v.ink}">${v.short}</span><span style="font-family:${FAM};font-size:15px;line-height:1.45;color:${v.ink}">Títulos, textos, botones y lo elegido en ${v.ink}. ${v.hero === 'light' ? 'La tarjeta principal pasa a Rosa empolvado con texto Plomo; el botón sólido es el único bloque oscuro.' : 'La tarjeta principal sigue en Rosa profundo con texto blanco, como hoy.'}</span><div style="display:flex;gap:12px;align-items:center"><span style="padding:14px 22px;border-radius:18px;background:${v.ink};color:${TINT.tarjeta};font-family:${FAM};font-weight:600;font-size:16px">Reservar esta clase</span><span style="padding:13px 21px;border-radius:18px;border:1.5px solid ${v.ink};color:${v.ink};font-family:${FAM};font-weight:600;font-size:16px">Ver mi reserva</span></div><div style="height:120px;border-radius:24px;padding:18px;box-sizing:border-box;${v.hero === 'light' ? `background:linear-gradient(150deg,${MARCA.rosaEmpolvado},${MARCA.arena});color:${v.ink}` : `background:linear-gradient(150deg,${v.inkSoft},${v.ink} 60%);color:${TINT.tarjeta}`}"><div style="font-family:${FAM};font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600">Tu próxima clase · lun 30</div><div style="font-family:'Crimson Pro',serif;font-weight:600;font-size:24px;margin-top:6px">09:00 · Mat Pilates</div><div style="font-family:${FAM};font-size:14px;margin-top:4px">Achumani · Daniela Ortiz</div></div></div>`;
+const sysW = 1400; const sysH = 1340;
 const sys = `<div style="width:${sysW}px;height:${sysH}px;box-sizing:border-box;padding:56px;background:#FFFFFF;display:flex;flex-direction:column;gap:36px">
 <div style="display:flex;flex-direction:column;gap:8px"><span style="font-family:${FAM};font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:${MARCA.paloDeRosa}">Seguimiento 344 · el sistema</span><span style="font-family:Oranienbaum,serif;font-size:54px;color:${MARCA.plomo}">Las apps con el Brand Book</span><span style="font-family:${FAM};font-size:17px;line-height:1.5;color:${MARCA.plomo};max-width:900px">Los colores y las letras cambian en un solo lugar y llegan a todas las pantallas de las dos apps. Lo único por decidir es el color de la tinta: A o B.</span></div>
 <div style="display:flex;gap:24px">${sw(MARCA.plomo, 'Plomo cálido', 'Tinta en A: títulos, textos, el botón sólido.', true)}${sw(MARCA.paloDeRosa, 'Palo de rosa', 'Detalles, líneas, bloques medianos con letra grande.', true)}${sw(MARCA.rosaEmpolvado, 'Rosa empolvado', 'La franja de arriba, los bloques de color, la tarjeta principal en A.')}${sw(MARCA.arena, 'Arena cálida', 'Fondos secundarios, el difuminado de abajo del fondo.')}${sw(MARCA.marfil, 'Marfil', 'El fondo de todas las pantallas.')}${sw('#93615D', 'Rosa profundo', 'Tinta en B, como hoy. No está en el Brand Book.', true)}</div>
