@@ -15386,3 +15386,25 @@ K. **A daily Trainer the day after a class (Emma).** With no class today and
    administración la revisa desde el …» («Día en curso», «Quincena en curso»),
    never «Mes en curso». «Historial» keeps «En revisión».
 
+
+## Test 251: one image zoom on iOS and Android (Testeo 2, owner approved 2026-12-17)
+
+Every full-screen image now zooms the same way on iPhone, Android phones, iPad and Android tablets. It uses the gesture zoom of the invoice PDF viewer (Test 243). Nothing about the screens' look changes.
+
+The rules in every viewer below:
+- a pinch zooms around the fingers, up to 4×;
+- a double tap zooms in to 2×, and another double tap goes back to 1×;
+- while zoomed, one finger pans the image, never past its edges;
+- closing and reopening starts again at 1×;
+- two quick swipes never zoom.
+
+A. **Client.**
+   - Mis pagos › a payment's receipt photo (dark).
+   - Pagar › the studio's transfer QR (light, framed).
+   - Inicio › a promotion. While zoomed, its headline and text hide and the swipe between promotions does nothing. Back at 1×, the text returns, a sideways swipe turns to the next promotion, and a swipe down closes.
+B. **Staff.**
+   - A Trainer's invoice photo (Facturas: the invoice screen and its cards).
+   - Perfil › a receipt in Mis pagos.
+   - Perfil › the payout QR.
+   - Administrator › a payment's receipt (Pagos).
+C. **Not changed.** The invoice PDF viewer keeps Test 243's behaviour, and iOS keeps its native zoom there.
