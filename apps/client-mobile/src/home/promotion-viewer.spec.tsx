@@ -1,6 +1,8 @@
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
-import { ScrollView, StatusBar } from "react-native";
+import { Platform, ScrollView, StatusBar } from "react-native";
+import { State } from "react-native-gesture-handler";
+import { fireGestureHandler, getByGestureTestId } from "react-native-gesture-handler/jest-utils";
 
 import App from "../../App";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
@@ -78,6 +80,43 @@ describe("Client promotion viewer", () => {
     await cleanup();
     clearMobileQueryCache();
     jest.restoreAllMocks();
+  });
+
+  // Testeo 2 (owner approved): the promotion pinched only on iOS and only
+  // double-tapped on Android; both now share the image zoom of the other
+  // viewers, and at 1× the swipe between promotions still turns the page.
+  describe.each(["ios", "android"] as const)("the zoom on %s", (os) => {
+    beforeEach(() => {
+      jest.replaceProperty(Platform, "OS", os);
+    });
+
+    const zoomGesture = (kind: "pinch" | "double-tap") =>
+      getByGestureTestId(`promotion-viewer-zoom-promotion-1-${kind}`);
+
+    it("pinches the promotion, hides its copy, and swipes again at 1×", async () => {
+      const screen = await openViewer();
+
+      await act(() =>
+        fireGestureHandler(zoomGesture("pinch"), [
+          { state: State.BEGAN, scale: 1, focalX: 100, focalY: 100 },
+          { state: State.ACTIVE, scale: 1, focalX: 100, focalY: 100 },
+          { state: State.ACTIVE, scale: 2.5, focalX: 100, focalY: 100 },
+          { state: State.END, scale: 2.5, focalX: 100, focalY: 100 },
+        ]),
+      );
+      expect(screen.queryByText("Desde el lunes 5 abrimos la segunda sala.")).toBeNull();
+
+      const tap = [
+        { state: State.BEGAN, x: 100, y: 100 },
+        { state: State.ACTIVE, x: 100, y: 100 },
+        { state: State.END, x: 100, y: 100 },
+      ];
+      await act(() => fireGestureHandler(zoomGesture("double-tap"), tap));
+      expect(screen.getByText("Desde el lunes 5 abrimos la segunda sala.")).toBeOnTheScreen();
+
+      await drag(screen, -300, 10);
+      await waitFor(() => expect(screen.getByText("2 de 2")).toBeOnTheScreen());
+    });
   });
 
   it("turns the page on a sideways drag and closes on a drag down", async () => {

@@ -1,0 +1,78 @@
+import { act, render } from "@testing-library/react-native";
+import { Platform } from "react-native";
+import { State } from "react-native-gesture-handler";
+import { fireGestureHandler, getByGestureTestId } from "react-native-gesture-handler/jest-utils";
+import { getAnimatedStyle } from "react-native-reanimated";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+
+import { FullScreenImage } from "./full-screen-image";
+
+const metrics = {
+  frame: { height: 874, width: 402, x: 0, y: 0 },
+  insets: { bottom: 34, left: 0, right: 0, top: 62 },
+};
+
+const viewer = (visible: boolean, tone: "dark" | "light" = "dark") => (
+  <SafeAreaProvider initialMetrics={metrics}>
+    <FullScreenImage
+      label="Comprobante ampliado"
+      onClose={jest.fn()}
+      tone={tone}
+      uri="data:image/png;base64,AA=="
+      visible={visible}
+    />
+  </SafeAreaProvider>
+);
+
+const scaleOf = (screen: Awaited<ReturnType<typeof render>>) =>
+  (
+    getAnimatedStyle(screen.getByTestId("full-screen-image-zoom-content"))
+      .transform as unknown as readonly Record<string, number>[]
+  ).find((part) => "scale" in part)?.scale;
+
+const doubleTap = () =>
+  act(() =>
+    fireGestureHandler(getByGestureTestId("full-screen-image-zoom-double-tap"), [
+      { state: State.BEGAN, x: 100, y: 100 },
+      { state: State.ACTIVE, x: 100, y: 100 },
+      { state: State.END, x: 100, y: 100 },
+    ]),
+  );
+
+// Testeo 2 (owner approved): the receipt, invoice and QR viewers zoomed only
+// through iOS's ScrollView, so Android had no zoom and neither a double tap.
+// Both now share the gesture-handler zoom.
+describe.each(["ios", "android"] as const)("FullScreenImage's zoom on %s", (os) => {
+  beforeEach(() => {
+    jest.replaceProperty(Platform, "OS", os);
+  });
+
+  afterEach(() => jest.restoreAllMocks());
+
+  it.each(["dark", "light"] as const)(
+    "zooms the %s view with the shared zoom, not the scroll's own",
+    async (tone) => {
+      const screen = await render(viewer(true, tone));
+
+      expect(screen.getByTestId("full-screen-image-scroll")).not.toHaveProp("maximumZoomScale");
+      await doubleTap();
+      expect(scaleOf(screen)).toBe(2);
+      // Zoomed, one finger pans the image; the scroll holds still.
+      expect(screen.getByTestId("full-screen-image-scroll")).toHaveProp("scrollEnabled", false);
+      await doubleTap();
+      expect(scaleOf(screen)).toBe(1);
+      expect(screen.getByTestId("full-screen-image-scroll")).toHaveProp("scrollEnabled", true);
+    },
+  );
+
+  it("opens again at 1×", async () => {
+    const screen = await render(viewer(true));
+    await doubleTap();
+    expect(scaleOf(screen)).toBe(2);
+
+    await screen.rerender(viewer(false));
+    await screen.rerender(viewer(true));
+
+    expect(scaleOf(screen)).toBe(1);
+  });
+});
