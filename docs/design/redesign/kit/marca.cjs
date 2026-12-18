@@ -47,7 +47,7 @@ const VARIANTS = {
 const VKS = ['antes', 'despues'];
 
 // --- Type: Lora → Oranienbaum (page titles, the big hour and figures) or Crimson Pro SemiBold; Work Sans → Fira Sans. ----
-const FONTS = 'https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600&family=Fira+Sans:wght@300;400;500;600&family=Oranienbaum&display=swap';
+const FONTS = 'https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600&family=Fira+Sans:wght@300;400;500;600;700&family=Oranienbaum&display=swap';
 const BEFORE_FONTS = 'https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&family=Work+Sans:wght@400;500;600;700&display=swap';
 const DISPLAY_MIN = 30; // Lora at 30 px and up (titulo-pagina, cifra-grande, hora-grande) becomes Oranienbaum
 const SANS_WEIGHT = { 700: 600, 600: 500, 500: 500, 400: 400 };
@@ -143,15 +143,23 @@ const plainLinks = (html) => subtree(html, /<a [^>]*>/, (open, inner) => (open.i
   ? hold(open.replace(/text-decoration:none;?/, '').replace('style="', 'style="text-decoration:none;') + inner.split('text-decoration:underline').join('text-decoration:none'))
   : open + inner));
 
+// 344d: the solid button in the Brand Book's own button colour, Palo de rosa, with a white label at 19 px Bold.
+// White on Palo de rosa is 3.20:1, which passes as large text (14 pt Bold and up) but not at 16 px.
+const paloButtons = (html) => subtree(html, /<[a-z]+ [^>]*data-c="boton-solido"[^>]*>/, (open, inner) => open
+  .replace('background:#93615D', `background:${MARCA.paloDeRosa}`).replace('color:#FFFBFB', 'color:#FFFFFF').replace('border:1.5px solid #93615D', `border:1.5px solid ${MARCA.paloDeRosa}`)
+  + inner.replace(/font-size:16px/g, 'font-size:19px').replace(/font-weight:600/g, 'font-weight:700'));
+
 const theme = (body, v) => {
   let html = body.replace(/style="([^"]*)"/g, (_, s) => `style="${retype(s)}"`);
-  html = plainLinks(heroDetails(widerGround(lightSelection(colourDots(html)))));
+  html = paloButtons(plainLinks(heroDetails(widerGround(lightSelection(colourDots(html))))));
   html = lightHero(recolour(html, v), v);
   return release(html);
 };
 
 // --- The prototype frame: a device around the screen and the before/A/B switch above it. ----------------------------------
-const ids = SAMPLE.flatMap((s) => s.boards.map(([id, file]) => ({ ...s, id, file })));
+// 344d: the owner's five key phone screens for now; tablet and Android come with the full conversion.
+const SHOWN = ['C01h', 'C02', 'C03', 'C04', 'E-I01'];
+const ids = SAMPLE.flatMap((s) => s.boards.map(([id, file]) => ({ ...s, id, file }))).filter((b) => SHOWN.includes(b.id));
 const byFile = new Map(ids.map((b) => [path.basename(b.file), b]));
 const name = (vk, id) => `${vk}-${id}.dc.html`;
 const relink = (html, vk) => html.replace(/href="([^"#][^"]*\.dc\.html)"/g, (_, f) => (byFile.has(f) ? `href="${name(vk, byFile.get(f).id)}"` : 'href="#"'));
@@ -218,14 +226,14 @@ const sw = (hex, nameTxt, role, dark) => `<div style="display:flex;flex-directio
 const typeRow = (sample, spec, css) => `<div style="display:flex;align-items:baseline;gap:24px;padding:14px 0;border-bottom:1px solid ${TINT.hilo}"><span style="width:300px;font-family:${FAM};font-size:14px;color:${MARCA.plomo}">${spec}</span><span style="${css};color:${MARCA.plomo}">${sample}</span></div>`;
 const RP = '#93615D'; const W = TINT.tarjeta; const PL = MARCA.plomo; const RE = MARCA.rosaEmpolvado;
 const roleCard = () => `<div style="display:flex;gap:40px;padding:32px;border-radius:24px;background:${MARCA.marfil};box-shadow:inset 0 0 0 1px ${TINT.hilo}">
-<div style="flex:1;display:flex;flex-direction:column;gap:14px"><span style="font-family:Oranienbaum,serif;font-size:34px;color:${PL}">Después · A · Plomo cálido</span><span style="font-family:${FAM};font-size:15px;line-height:1.5;color:${PL}">Títulos, textos y el botón sólido en Plomo cálido. La tarjeta principal, lo elegido y las iniciales en Rosa empolvado con texto Plomo. Los enlaces de texto en Rosa profundo, sin subrayar.</span>
-<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="padding:14px 22px;border-radius:18px;background:${PL};color:${W};font-family:${FAM};font-weight:600;font-size:16px">Reservar esta clase</span><span style="padding:13px 21px;border-radius:18px;border:1.5px solid ${PL};background:${W};color:${PL};font-family:${FAM};font-weight:600;font-size:16px">Ver mi reserva</span><span style="padding:12px 8px;color:${RP};font-family:${FAM};font-weight:600;font-size:14px">¿Olvidaste tu contraseña?</span></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:14px"><span style="font-family:Oranienbaum,serif;font-size:34px;color:${PL}">Después · A · Plomo cálido</span><span style="font-family:${FAM};font-size:15px;line-height:1.5;color:${PL}">Títulos y textos en Plomo cálido. El botón sólido en Palo de rosa con texto blanco grande. La tarjeta principal, lo elegido y las iniciales en Rosa empolvado con texto Plomo. Los enlaces de texto en Rosa profundo, sin subrayar.</span>
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="padding:13px 22px;border-radius:18px;background:${MARCA.paloDeRosa};color:#FFFFFF;font-family:${FAM};font-weight:700;font-size:19px">Reservar esta clase</span><span style="padding:13px 21px;border-radius:18px;border:1.5px solid ${PL};background:${W};color:${PL};font-family:${FAM};font-weight:600;font-size:16px">Ver mi reserva</span><span style="padding:12px 8px;color:${RP};font-family:${FAM};font-weight:600;font-size:14px">¿Olvidaste tu contraseña?</span></div>
 <div style="display:flex;gap:12px;align-items:center"><span style="width:40px;height:40px;border-radius:20px;background:${RE};color:${PL};display:inline-flex;align-items:center;justify-content:center;font-family:${FAM};font-weight:600;font-size:14px">GT</span><span style="padding:8px 16px;border-radius:999px;background:${RE};color:${PL};font-family:${FAM};font-weight:600;font-size:14px">Todas</span><span style="padding:7px 15px;border-radius:999px;border:1px solid ${TINT.contorno};background:${W};color:${PL};font-family:${FAM};font-weight:600;font-size:14px">Cadillac</span></div></div>
 <div style="width:440px;height:170px;border-radius:24px;padding:22px;box-sizing:border-box;background:linear-gradient(150deg,${RE},${MARCA.arena});color:${PL}"><div style="font-family:${FAM};font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600">Tu próxima clase · lun 30</div><div style="font-family:'Crimson Pro',serif;font-weight:600;font-size:26px;margin-top:8px">09:00 · Mat Pilates</div><div style="font-family:${FAM};font-size:14px;margin-top:4px">Achumani · Daniela Ortiz</div><div style="font-family:${FAM};font-size:14px;font-weight:600;margin-top:26px">Ver mi reserva ›</div></div></div>`;
 const sysW = 1400; const sysH = 1300;
 const sys = `<div style="width:${sysW}px;height:${sysH}px;box-sizing:border-box;padding:56px;background:#FFFFFF;display:flex;flex-direction:column;gap:36px">
-<div style="display:flex;flex-direction:column;gap:8px"><span style="font-family:${FAM};font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:${MARCA.paloDeRosa}">Seguimiento 344 · el sistema</span><span style="font-family:Oranienbaum,serif;font-size:54px;color:${MARCA.plomo}">Las apps con el Brand Book</span><span style="font-family:${FAM};font-size:17px;line-height:1.5;color:${MARCA.plomo};max-width:900px">Los colores y las letras cambian en un solo lugar y llegan a todas las pantallas de las dos apps. La dueña eligió la tinta Plomo cálido (A), con los enlaces de texto en Rosa profundo.</span></div>
-<div style="display:flex;gap:24px">${sw(MARCA.plomo, 'Plomo cálido', 'Títulos, textos y el botón sólido.', true)}${sw(MARCA.paloDeRosa, 'Palo de rosa', 'Detalles, líneas, bloques medianos con letra grande.', true)}${sw(MARCA.rosaEmpolvado, 'Rosa empolvado', 'La tarjeta principal, lo elegido, las iniciales y los bloques de color.')}${sw(MARCA.arena, 'Arena cálida', 'Fondos secundarios, el difuminado de abajo del fondo.')}${sw(MARCA.marfil, 'Marfil', 'El fondo de todas las pantallas.')}${sw('#93615D', 'Rosa profundo', 'Solo los enlaces de texto, como hoy. No está en el Brand Book.', true)}</div>
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-family:${FAM};font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:${MARCA.paloDeRosa}">Seguimiento 344 · el sistema</span><span style="font-family:Oranienbaum,serif;font-size:54px;color:${MARCA.plomo}">Las apps con el Brand Book</span><span style="font-family:${FAM};font-size:17px;line-height:1.5;color:${MARCA.plomo};max-width:900px">Los colores y las letras cambian en un solo lugar y llegan a todas las pantallas de las dos apps. La dueña eligió la tinta Plomo cálido (A), con el botón en Palo de rosa y los enlaces de texto en Rosa profundo.</span></div>
+<div style="display:flex;gap:24px">${sw(MARCA.plomo, 'Plomo cálido', 'Títulos y textos.', true)}${sw(MARCA.paloDeRosa, 'Palo de rosa', 'El botón sólido, con texto blanco grande. Detalles y líneas.', true)}${sw(MARCA.rosaEmpolvado, 'Rosa empolvado', 'La tarjeta principal, lo elegido, las iniciales y los bloques de color.')}${sw(MARCA.arena, 'Arena cálida', 'Fondos secundarios, el difuminado de abajo del fondo.')}${sw(MARCA.marfil, 'Marfil', 'El fondo de todas las pantallas.')}${sw('#93615D', 'Rosa profundo', 'Solo los enlaces de texto, como hoy. No está en el Brand Book.', true)}</div>
 <div style="display:flex;gap:24px">${roleCard()}</div>
 <div style="display:flex;flex-direction:column">
 ${typeRow('Reservar', 'Título de página · Oranienbaum 34', 'font-family:Oranienbaum,serif;font-size:34px')}
