@@ -15226,7 +15226,10 @@ E. **Zoom.** Pinch (and double tap on Android) still zoom as in Test 243, on
    quick swipes never zoom (a moving finger is no double tap). The counter
    names the page that fills most of the view: with page 2 over half of it,
    «2 de 2»; a short last page counts once the scroll reaches its end. A
-   double tap still zooms when the two taps land a little apart.
+   double tap still zooms when the two taps land a little apart. A zoomed page
+   pans only to its own edges: a hard pan either way never shows a blank strip
+   beside it, on any device. On a tablet a double tap zooms the page to the
+   screen's whole width (at least 2×).
 F. **Not changed.** The invoice photo (E-D21b), the payment receipt (E-D04g) and
    the receipt in Mis pagos (E-M01i) still open on Rosa profundo.
 G. **Payout QR on tablets (E-D36T, E-D36fT).** As the Administrator: Sueldos ›
