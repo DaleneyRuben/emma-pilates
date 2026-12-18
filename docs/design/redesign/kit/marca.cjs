@@ -97,7 +97,7 @@ const widerGround = (html) => html
   .replace(/radial-gradient\((\d+)px (\d+)px at 0 100%/, (_, w, h) => `radial-gradient(${Math.round(w * 1.6)}px ${Math.round(h * 1.7)}px at 0 100%`);
 
 // Rosa profundo is set aside (#93615E, #9C6865) where it carries colour, the ink then turns Plomo, and it is put back:
-// - whole subtrees: the main card, links, outlined buttons, tags and chips, the filter chips, the row icon discs;
+// - whole subtrees: the main card, links and the back control, outlined buttons, tags and chips, the filter chips, the branch selector, the row icon discs;
 // - chevrons (their svg tag);
 // - opening tags: every solid Rosa profundo block (buttons, the chosen day, row and chip, initials, counts) and the active tab;
 // - the plan ring's arc.
@@ -105,15 +105,17 @@ const KEEP = [['#93615D', '#93615E'], ['#9C6864', '#9C6865'], ['rgba(147,97,93,'
 const hold = (t) => KEEP.reduce((x, [a, b]) => x.split(a).join(b), t);
 const release = (t) => KEEP.reduce((x, [a, b]) => x.split(b).join(a), t);
 const keepRosa = (html) => {
-  let h = subtree(html, /<[a-z]+ [^>]*data-c="(?:tarjeta-principal|enlace|boton|etiqueta|filtros)"[^>]*>/, (open, inner) => hold(open) + hold(inner));
+  let h = subtree(html, /<[a-z]+ [^>]*data-c="(?:tarjeta-principal|enlace|boton|etiqueta|filtros|selector|selector-de-lista)"[^>]*>/, (open, inner) => hold(open) + hold(inner));
   h = subtree(h, /<[a-z]+ style="[^"]*background:#F9E7DF;display:inline-flex[^"]*"[^>]*>/, (open, inner) => hold(open) + hold(inner));
   h = h.replace(/<[a-z]+ style="[^"]*background(?:-color)?:#93615D[^"]*"[^>]*>/gi, hold).replace(/<a [^>]*aria-current="page"[^>]*>/g, hold);
   h = h.replace(/<svg [^>]*style="color:#93615D;[^"]*">/g, hold);
   return h.replace(/stroke="#93615D"( stroke-width="[\d.]+" stroke-linecap="round" stroke-dasharray)/g, 'stroke="#93615E"$1');
 };
-// Links stay in Rosa profundo without the underline the owner found odd (337d), as a text button with its 44 px touch area.
-const plainLinks = (html) => subtree(html, /<a [^>]*data-c="enlace"[^>]*>/, (open, inner) => open.replace('style="', 'style="text-decoration:none;')
-  + inner.split('text-decoration:underline').join('text-decoration:none'));
+// Every text link (the «enlace» and any other underlined link, such as «Regístrate» and «Política de privacidad») and the back
+// control stay in Rosa profundo; links lose the underline the owner found odd (337d) and keep their 44 px touch area.
+const plainLinks = (html) => subtree(html, /<a [^>]*>/, (open, inner) => (open.includes('data-c="enlace"') || inner.includes('text-decoration:underline') || inner.includes('d="M15 5l-7 7 7 7"')
+  ? hold(open.replace(/text-decoration:none;?/, '').replace('style="', 'style="text-decoration:none;') + inner.split('text-decoration:underline').join('text-decoration:none'))
+  : open + inner));
 // Row icons and chevrons inherit the row's text colour; they keep Rosa profundo as today, so lists don't read grey.
 // Inside the main card and a chosen row they stay white, as today.
 const rosaIcons = (html) => subtree(html
