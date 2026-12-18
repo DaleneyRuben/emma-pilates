@@ -132,7 +132,9 @@ describe("the light invoice viewer", () => {
     const pages = screen.getByTestId("pdf-invoice-pages");
     expect(pages).toHaveProp("centerContent", true);
     const content = StyleSheet.flatten(pages.props.contentContainerStyle);
-    expect(content).toMatchObject({ width: 450 });
+    // At least the view's height, so a single page is centred only across,
+    // never down the middle (independent review).
+    expect(content).toMatchObject({ flexGrow: 1, width: 450 });
     expect(content.paddingHorizontal).toBeUndefined();
   });
 
