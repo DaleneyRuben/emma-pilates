@@ -99,6 +99,8 @@ pilates,clases,reservas,horario,estudio,bienestar,reformer,entrenamiento,salud
 
 Emma Staff keeps iPad support, since it goes out ad hoc (REL-017).
 
+**Emma Pilates Staff graphics**, ready for when Staff gets a listing: the same Brand Book look since 2026-12-18 (design follow-ups 343, 343a and 343c; see [play-listings.md](./play-listings.md#emma-pilates-staff-the-brand-book-look)). The five frames, `1-agenda.png` … `5-codigo.png`, are in `graphics/apple/iphone-6.3/staff/` (1206 × 2622), `graphics/apple/iphone-6.9/staff/` (1320 × 2868) and `graphics/apple/ipad-13/staff/` (2064 × 2752). The product page header is `graphics/apple/header/staff/header.png` (3840 × 1646, 343c option S-C): the reformer room's lit arches from the front, with «EQUIPO» under the logo. Its photo is a render by the architect (Núcleo Diseño Interior), who granted permission on 2026-12-18, and it comes from the presentation PDF, where no higher-resolution originals exist.
+
 ### Review notes, to paste
 
 ```text
