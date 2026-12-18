@@ -104,7 +104,8 @@ describe("Client promotion viewer", () => {
           { state: State.END, scale: 2.5, focalX: 100, focalY: 100 },
         ]),
       );
-      expect(screen.queryByText("Desde el lunes 5 abrimos la segunda sala.")).toBeNull();
+      // The shown page's copy hides while zoomed (the other page's is hidden from queries).
+      expect(screen.queryAllByTestId("promotion-viewer-copy")).toHaveLength(0);
 
       const tap = [
         { state: State.BEGAN, x: 100, y: 100 },
@@ -112,10 +113,11 @@ describe("Client promotion viewer", () => {
         { state: State.END, x: 100, y: 100 },
       ];
       await act(() => fireGestureHandler(zoomGesture("double-tap"), tap));
-      expect(screen.getByText("Desde el lunes 5 abrimos la segunda sala.")).toBeOnTheScreen();
+      expect(screen.getAllByTestId("promotion-viewer-copy")).toHaveLength(1);
 
       await drag(screen, -300, 10);
       await waitFor(() => expect(screen.getByText("2 de 2")).toBeOnTheScreen());
+      await close(screen);
     });
   });
 

@@ -1,5 +1,5 @@
 import { act, fireEvent, render } from "@testing-library/react-native";
-import { Platform, Text } from "react-native";
+import { Platform, View } from "react-native";
 import { State } from "react-native-gesture-handler";
 import { fireGestureHandler, getByGestureTestId } from "react-native-gesture-handler/jest-utils";
 import { getAnimatedStyle } from "react-native-reanimated";
@@ -15,7 +15,7 @@ const transformValue = (screen: Awaited<ReturnType<typeof render>>, key: string)
 async function renderZoom(onZoomChange = jest.fn()) {
   const screen = await render(
     <ZoomableView onZoomChange={onZoomChange} testID="photo-zoom">
-      <Text>La foto</Text>
+      <View testID="photo" />
     </ZoomableView>,
   );
   // A 300 × 400 pt view.

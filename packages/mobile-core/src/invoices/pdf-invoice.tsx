@@ -8,7 +8,7 @@ import { colors, radii, shadows, spacing } from "../ui/tokens";
 import { loadPdfPage, type PdfPage } from "./load-pdf-page";
 import { useViewerColumn, useViewerGutter, ViewerFrame, viewerGap } from "./viewer-frame";
 import { ZoomablePages } from "./zoomable-pages";
-import type { PagesView } from "./zoom-math";
+import type { PagesView } from "../ui/zoom-math";
 
 const pagesLabel = (count: number) => (count === 1 ? "1 página" : `${count} páginas`);
 

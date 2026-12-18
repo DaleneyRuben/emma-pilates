@@ -1,5 +1,6 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Image, Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { Line } from "react-native-svg";
 
@@ -7,9 +8,11 @@ import { LineIcon } from "./line-icon";
 import { SmallButton } from "./small-button";
 import { Text } from "./text";
 import { colors, rosa, spacing, surfaces } from "./tokens";
+import { ZoomableView } from "./zoomable-view";
 
 /**
- * An image over the whole screen, drawn whole and pinch-zoomable, closed by
+ * An image over the whole screen, drawn whole and zoomable by a pinch or a
+ * double tap the same on iOS and Android (Testeo 2), closed by
  * «Cerrar» or the back gesture. «dark» is the photo viewer of a receipt
  * (S12). «light» is a white page (E-D30): the `titulo-pagina` title and the
  * kit's «Cerrar» outline pill (`boton-chico`, 16 pt ×) on one row, the image
@@ -43,6 +46,7 @@ export function FullScreenImage({
   visible: boolean;
 }) {
   const light = tone === "light";
+  const [zoomed, setZoomed] = useState(false);
   const image =
     uri === null ? null : (
       <Image
@@ -72,65 +76,74 @@ export function FullScreenImage({
       testID="full-screen-image"
       visible={visible && uri !== null}
     >
-      <SafeAreaProvider>
-        <SafeAreaView
-          style={[
-            styles.viewer,
-            light ? (framed ? styles.framedViewer : styles.lightViewer) : styles.darkViewer,
-          ]}
-          testID="full-screen-image-page"
-        >
-          <View style={light ? styles.lightTopRow : styles.topRow} testID="full-screen-image-top">
-            {title === undefined ? (
-              <View />
-            ) : (
-              <Text
-                accessibilityRole="header"
-                style={styles.title}
-                tone={light ? "ink" : "onDark"}
-                variant={light ? "titulo-pagina" : "titulo-seccion"}
-              >
-                {title}
-              </Text>
-            )}
-            {light ? (
-              <SmallButton
-                icon="cross"
-                label="Cerrar"
-                onPress={onClose}
-                style={styles.lightClose}
-              />
-            ) : (
-              <Pressable
-                accessibilityLabel="Cerrar"
-                accessibilityRole="button"
-                hitSlop={spacing.md}
-                onPress={onClose}
-                style={styles.close}
-              >
-                <LineIcon color={colors.white} size={22} strokeWidth={1.3}>
-                  <Line x1="6" x2="18" y1="6" y2="18" />
-                  <Line x1="18" x2="6" y1="6" y2="18" />
-                </LineIcon>
-              </Pressable>
-            )}
-          </View>
-          {banner === undefined ? null : <View style={styles.banner}>{banner}</View>}
-          <ScrollView
-            contentContainerStyle={light ? styles.lightContent : styles.darkContent}
-            maximumZoomScale={4}
-            minimumZoomScale={1}
+      {/* A Modal is its own window on Android: the zoom's gestures need a root in it. */}
+      <GestureHandlerRootView style={styles.viewer}>
+        <SafeAreaProvider>
+          <SafeAreaView
+            style={[
+              styles.viewer,
+              light ? (framed ? styles.framedViewer : styles.lightViewer) : styles.darkViewer,
+            ]}
+            testID="full-screen-image-page"
           >
-            {framedImage}
-            {note === undefined ? null : (
-              <Text style={styles.note} tone={light ? "ink" : "onDark"} variant="cuerpo">
-                {note}
-              </Text>
-            )}
-          </ScrollView>
-          {footer === undefined ? null : <View style={styles.footer}>{footer}</View>}
-        </SafeAreaView>
-      </SafeAreaProvider>
+            <View style={light ? styles.lightTopRow : styles.topRow} testID="full-screen-image-top">
+              {title === undefined ? (
+                <View />
+              ) : (
+                <Text
+                  accessibilityRole="header"
+                  style={styles.title}
+                  tone={light ? "ink" : "onDark"}
+                  variant={light ? "titulo-pagina" : "titulo-seccion"}
+                >
+                  {title}
+                </Text>
+              )}
+              {light ? (
+                <SmallButton
+                  icon="cross"
+                  label="Cerrar"
+                  onPress={onClose}
+                  style={styles.lightClose}
+                />
+              ) : (
+                <Pressable
+                  accessibilityLabel="Cerrar"
+                  accessibilityRole="button"
+                  hitSlop={spacing.md}
+                  onPress={onClose}
+                  style={styles.close}
+                >
+                  <LineIcon color={colors.white} size={22} strokeWidth={1.3}>
+                    <Line x1="6" x2="18" y1="6" y2="18" />
+                    <Line x1="18" x2="6" y1="6" y2="18" />
+                  </LineIcon>
+                </Pressable>
+              )}
+            </View>
+            {banner === undefined ? null : <View style={styles.banner}>{banner}</View>}
+            <ZoomableView
+              onZoomChange={setZoomed}
+              style={styles.viewer}
+              testID="full-screen-image-zoom"
+            >
+              <ScrollView
+                contentContainerStyle={light ? styles.lightContent : styles.darkContent}
+                scrollEnabled={!zoomed}
+                testID="full-screen-image-scroll"
+              >
+                {framedImage}
+                {note === undefined ? null : (
+                  <Text style={styles.note} tone={light ? "ink" : "onDark"} variant="cuerpo">
+                    {note}
+                  </Text>
+                )}
+              </ScrollView>
+            </ZoomableView>
+            {footer === undefined ? null : <View style={styles.footer}>{footer}</View>}
+          </SafeAreaView>
+        </SafeAreaProvider>
+      </GestureHandlerRootView>
     </Modal>
   );
 }
