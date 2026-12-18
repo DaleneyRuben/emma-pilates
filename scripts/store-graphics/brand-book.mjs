@@ -16,8 +16,8 @@
 // Each store size is laid out at its own aspect ratio (the board is 540 CSS px
 // wide on the phone and 1032 on the tablet, and as tall as the size needs),
 // then scaled so the PNG comes out at the store's exact pixel size. No image
-// shows a price or the launch discount. The Staff graphics are not made here:
-// they stay with render.mjs.
+// shows a price or the launch discount. The Staff graphics come from
+// brand-book-staff.mjs.
 //
 // Sources, in scripts/store-graphics/brand-book/: the app screens (cap/), the
 // architect's renders and the logo files (img/). The fonts come from Google

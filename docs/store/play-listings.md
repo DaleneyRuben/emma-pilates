@@ -96,7 +96,7 @@ Si eres cliente del estudio, descarga la app Emma Pilates.
 
 ## Graphics
 
-The two apps no longer share a look.
+Both apps use the studio's Brand Book look, each with its own frames and header.
 
 ### Emma Pilates: the Brand Book look
 
@@ -165,32 +165,64 @@ node scripts/store-graphics/brand-book.mjs [shots|brand]
 
   If the screen's layout moved, check the callout rectangles (`CALL` in the script).
 
-### Emma Pilates Staff: «Rosa Emma»
+### Emma Pilates Staff: the Brand Book look
 
-Remade on 2026-11-21 in «Rosa Emma», approved by the owner from a sample:
-- a rosa 100 ground, with the label on a white pill
-- a Lora title in rosa 600
-- the real Rosa Emma screen in a rosa 600 frame under the title (on the phone and the iPad 13 it runs off the bottom)
+Remade on 2026-12-18 in the same Brand Book look as Emma Pilates and approved by the owner (design follow-ups [343](../design/prompts/followups/343-staff-store-graphics-brand-book.md) and [343a](../design/prompts/followups/343a-staff-store-frame-1-render.md) for the screenshots, [343c](../design/prompts/followups/343c-staff-store-header-centred.md) option S-C for the feature graphic and App Store header).
 
-Screenshots carry no subtitle line, because small text may not sit on rosa 100; the feature graphic puts its subtitle on a white card. No image shows a price or the launch discount. The layout keeps the editorial idea the owner chose on 2026-11-03.
+**Screenshots**
+- The same system as Emma Pilates: a Marfil ground, Oranienbaum headlines over a Palo de rosa rule, an architect's render in a large circle, a plain black iPhone or iPad with the real 1.5.0 staff screen and one piece of it lifted out as a callout.
+- The first frame carries the colour logo and «Para instructoras y recepción de Emma Pilates Studio».
+- The renders are reception (page 9), the lockers and shop (page 11), the lockers (page 12) and the reformer room (page 13, shown from a different side than on Emma Pilates). No frame shows a restroom sign or door, the studio's wall logo or a cut-off sign (343a).
 
-| Play field | Emma Pilates Staff |
+**Feature graphic and header (S-C)**
+- The reformer room's lit arches seen from the front, under a warm shade, with the centre arch behind the logo, so the iPhone band and the Play graphic are symmetric.
+- The line-only Marfil logo with «PILATES STUDIO» above «Emma» as on Emma Pilates, and «EQUIPO» under the logo in the same Fira Sans Medium, wider tracked.
+
+**No image shows a price or the launch discount**, because the offer is temporary (owner, 2026-11-03).
+
+The five screenshots, in store order:
+
+| File | Headline | Screen |
+| --- | --- | --- |
+| `1-agenda.png` | Tu agenda del día, clara | the logo, the team sub-line and Daniela's agenda, with her next class lifted out |
+| `2-asistentes.png` | Marca asistencia en un toque | Asistencia, with the roster and its Asistió and Faltó buttons lifted out |
+| `3-buscar.png` | Encuentra a cualquier clienta | reception's client search, with the search field lifted out |
+| `4-clienta.png` | Su plan y sus clases, a la vista | a client's profile, with her plan lifted out |
+| `5-codigo.png` | Suma clientas con tu código | Tu código de referido, with the code lifted out |
+
+| Play field | File |
 | --- | --- |
 | Feature graphic (1024 × 500) | `graphics/play/staff/feature-graphic.png` |
 | Phone screenshots (1080 × 1920) | `graphics/play/phone/staff/1-agenda.png` … `5-codigo.png` |
 | 7- and 10-inch tablet screenshots (1440 × 2560, the same set for both) | `graphics/play/tablet/staff/` |
 
-The App Store sizes come from the same captures, in the `staff` folder of each:
+The App Store set is the same five frames:
 
 | Folder | Size |
 | --- | --- |
-| `graphics/apple/iphone-6.3/` | 1206 × 2622 |
-| `graphics/apple/iphone-6.9/` | 1320 × 2868 |
-| `graphics/apple/ipad-13/` | 2064 × 2752 |
+| `graphics/apple/iphone-6.3/staff/` | 1206 × 2622 |
+| `graphics/apple/iphone-6.9/staff/` | 1320 × 2868 |
+| `graphics/apple/ipad-13/staff/` | 2064 × 2752 |
 
-Staff goes out ad hoc. The screenshots were last captured on 2026-12-11 from the redesigned 1.5.0 screens (AFT-032), with tablet captures in the real tablet layouts. The client's 2026-12-11 raw captures are still in `graphics/raw/client/`, but nothing uses them now.
+The product page header is `graphics/apple/header/staff/header.png` (3840 × 1646).
 
-**To make them again** after a screen changes:
+As for Emma Pilates, each size is laid out at its own aspect ratio, and every file is an opaque PNG with no alpha channel. The Play files are under 1 MB, and the feature graphic is 0.6 MB.
+
+**About the renders.** The permission, source and processing are the same as for Emma Pilates (see above): renders by the architect (Núcleo Diseño Interior), used with permission granted on 2026-12-18, taken from the presentation PDF (pages 9 and 11–14), where the embedded images are the only source. The files in `scripts/store-graphics/brand-book/staff/img/` are those images upscaled with Lanczos and a light unsharp mask; `arcos-frente.jpg` is page 14 cropped to the header's ratio around its centre arch and upscaled to 3840 px wide. None is retouched.
+
+Staff goes out ad hoc. The screens were captured on 2026-12-11 from the redesigned 1.5.0 screens (AFT-032), with tablet captures in the real tablet layouts. The client's 2026-12-11 raw captures are still in `graphics/raw/client/`, but nothing uses them now.
+
+**To make them again**, run:
+
+```sh
+node scripts/store-graphics/brand-book-staff.mjs [shots|brand]
+```
+
+- With no argument it writes everything. `shots` writes only the screenshots; `brand` writes only the feature graphic and the header.
+- The script reads its sources from `scripts/store-graphics/brand-book/`: the staff screens in `staff/cap/phone/` and `staff/cap/tablet/`, the renders in `staff/img/`, and the logo files in `img/`. The copy and the layout are in the script.
+- The fonts load from Google Fonts, so it needs network access. Playwright comes from the admin web, so run `yarn install` first.
+
+After a screen changes:
 
 1. Load the fixtures into a fresh database and run
    `scripts/store-graphics/seed.mjs` against its API and worker. It turns
@@ -213,8 +245,8 @@ Staff goes out ad hoc. The screenshots were last captured on 2026-12-11 from the
    switch, not its label) so the gear is not in the shot, and open the app
    from the home screen so the status bar shows no «◀ app» link. Lucía
    (Client), Daniela (Trainer) and Camila (Assistant) take the shots. They go
-   to `graphics/raw/<app>/<phone|tablet>/`, with the file names
-   `scripts/store-graphics/copy.mjs` lists.
-3. Run `node scripts/store-graphics/render.mjs` (or `… staff`). It writes
-   every Play and App Store size of the Staff app. The copy for each image is in
-   `copy.mjs`; the layout is in `templates.mjs`.
+   to `graphics/raw/staff/<phone|tablet>/`, named as in the table above.
+3. Save each raw capture as a JPEG (quality 90) with the same name in
+   `scripts/store-graphics/brand-book/staff/cap/<phone|tablet>/` and run
+   `node scripts/store-graphics/brand-book-staff.mjs shots`. If the screen's
+   layout moved, check the callout rectangles (`CALL` in the script).
