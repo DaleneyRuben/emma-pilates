@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from "react";
-import { Image, Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import type { ReactNode } from "react";
+import { Image, Modal, Pressable, StyleSheet, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { Line } from "react-native-svg";
@@ -46,7 +46,6 @@ export function FullScreenImage({
   visible: boolean;
 }) {
   const light = tone === "light";
-  const [zoomed, setZoomed] = useState(false);
   const image =
     uri === null ? null : (
       <Image
@@ -123,22 +122,19 @@ export function FullScreenImage({
             </View>
             {banner === undefined ? null : <View style={styles.banner}>{banner}</View>}
             <ZoomableView
-              onZoomChange={setZoomed}
+              scroll={{
+                contentContainerStyle: light ? styles.lightContent : styles.darkContent,
+                testID: "full-screen-image-scroll",
+              }}
               style={styles.viewer}
               testID="full-screen-image-zoom"
             >
-              <ScrollView
-                contentContainerStyle={light ? styles.lightContent : styles.darkContent}
-                scrollEnabled={!zoomed}
-                testID="full-screen-image-scroll"
-              >
-                {framedImage}
-                {note === undefined ? null : (
-                  <Text style={styles.note} tone={light ? "ink" : "onDark"} variant="cuerpo">
-                    {note}
-                  </Text>
-                )}
-              </ScrollView>
+              {framedImage}
+              {note === undefined ? null : (
+                <Text style={styles.note} tone={light ? "ink" : "onDark"} variant="cuerpo">
+                  {note}
+                </Text>
+              )}
             </ZoomableView>
             {footer === undefined ? null : <View style={styles.footer}>{footer}</View>}
           </SafeAreaView>
