@@ -22,6 +22,21 @@ describe('raceForPlace', () => {
     });
   });
 
+  // OBS20 CI: every racer for one Session reads its Bookings, so each round
+  // commits only one of them; with six racers the last commits on attempt six.
+  it('keeps racing while other Clients take places ahead of it', async () => {
+    const execute = jest.fn();
+    for (let lost = 0; lost < 11; lost += 1) {
+      execute.mockRejectedValueOnce(commitConflict());
+    }
+    execute.mockResolvedValueOnce({ id: 'booking-id' });
+
+    await expect(raceForPlace(execute, { sleep })).resolves.toEqual({
+      id: 'booking-id',
+    });
+    expect(execute).toHaveBeenCalledTimes(12);
+  });
+
   it('reports a full Session when every retry conflicts', async () => {
     const execute = jest.fn().mockRejectedValue(commitConflict());
 

@@ -120,4 +120,35 @@ describe('retrySerializable', () => {
     expect(execute).toHaveBeenCalledTimes(5);
     expect(sleep).toHaveBeenCalledTimes(4);
   });
+
+  it('retries as many times as the caller allows', async () => {
+    const failure = { code: 'P2034' };
+    const execute = jest.fn().mockRejectedValue(failure);
+    const sleep = jest.fn().mockResolvedValue(undefined);
+
+    await expect(
+      retrySerializable(execute, { sleep, maxAttempts: 8 }),
+    ).rejects.toBe(failure);
+    expect(execute).toHaveBeenCalledTimes(8);
+  });
+
+  // A long race must not back off for seconds: the base stops doubling at
+  // the fifth attempt's 160 ms.
+  it('caps the backoff of a long race', async () => {
+    const execute = jest.fn().mockRejectedValue({ code: 'P2034' });
+    const sleep = jest.fn().mockResolvedValue(undefined);
+
+    await expect(
+      retrySerializable(execute, { sleep, random: () => 0, maxAttempts: 8 }),
+    ).rejects.toEqual({ code: 'P2034' });
+    expect(sleep.mock.calls).toEqual([
+      [10],
+      [20],
+      [40],
+      [80],
+      [160],
+      [160],
+      [160],
+    ]);
+  });
 });
