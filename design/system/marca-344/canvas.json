@@ -2,7 +2,7 @@
  "v": 3,
  "createdOnFiles": {
   "v": 1,
-  "at": "2026-12-18T23:24:47Z"
+  "at": "2026-12-18T23:47:10Z"
  },
  "title": "Seguimiento 344 · las apps con el Brand Book",
  "launch": {
@@ -34,25 +34,9 @@
    "title": "Después · C01h · Iniciar sesión",
    "is_interactive": true
   },
-  "antes-01T.dc.html": {
-   "x": 1568,
-   "y": 2300,
-   "w": 938,
-   "h": 1474,
-   "title": "Antes · 01T · Iniciar sesión",
-   "is_interactive": true
-  },
-  "despues-01T.dc.html": {
-   "x": 2566,
-   "y": 2300,
-   "w": 938,
-   "h": 1474,
-   "title": "Después · 01T · Iniciar sesión",
-   "is_interactive": true
-  },
   "antes-C02.dc.html": {
    "x": 0,
-   "y": 4474,
+   "y": 4108,
    "w": 624,
    "h": 1108,
    "title": "Antes · C02 · Inicio con plan y próxima clase · textos nuevos",
@@ -60,47 +44,15 @@
   },
   "despues-C02.dc.html": {
    "x": 684,
-   "y": 4474,
+   "y": 4108,
    "w": 624,
    "h": 1108,
    "title": "Después · C02 · Inicio con plan y próxima clase · textos nuevos",
    "is_interactive": true
   },
-  "antes-02T.dc.html": {
-   "x": 1568,
-   "y": 4474,
-   "w": 938,
-   "h": 1474,
-   "title": "Antes · 02T · Inicio · textos nuevos",
-   "is_interactive": true
-  },
-  "despues-02T.dc.html": {
-   "x": 2566,
-   "y": 4474,
-   "w": 938,
-   "h": 1474,
-   "title": "Después · 02T · Inicio · textos nuevos",
-   "is_interactive": true
-  },
-  "antes-02T-android.dc.html": {
-   "x": 3764,
-   "y": 4474,
-   "w": 904,
-   "h": 1560,
-   "title": "Antes · 02T · Inicio · tablet Android · textos nuevos",
-   "is_interactive": true
-  },
-  "despues-02T-android.dc.html": {
-   "x": 4728,
-   "y": 4474,
-   "w": 904,
-   "h": 1560,
-   "title": "Después · 02T · Inicio · tablet Android · textos nuevos",
-   "is_interactive": true
-  },
   "antes-C03.dc.html": {
    "x": 0,
-   "y": 6734,
+   "y": 5916,
    "w": 624,
    "h": 1108,
    "title": "Antes · C03 · Reservar · textos nuevos",
@@ -108,47 +60,15 @@
   },
   "despues-C03.dc.html": {
    "x": 684,
-   "y": 6734,
+   "y": 5916,
    "w": 624,
    "h": 1108,
    "title": "Después · C03 · Reservar · textos nuevos",
    "is_interactive": true
   },
-  "antes-03T.dc.html": {
-   "x": 1568,
-   "y": 6734,
-   "w": 938,
-   "h": 1474,
-   "title": "Antes · 03T · Reservar con el detalle al lado",
-   "is_interactive": true
-  },
-  "despues-03T.dc.html": {
-   "x": 2566,
-   "y": 6734,
-   "w": 938,
-   "h": 1474,
-   "title": "Después · 03T · Reservar con el detalle al lado",
-   "is_interactive": true
-  },
-  "antes-03T-horizontal.dc.html": {
-   "x": 3764,
-   "y": 6734,
-   "w": 1298,
-   "h": 1114,
-   "title": "Antes · 03T · Reservar · horizontal, la clase elegida al lado de la lista",
-   "is_interactive": true
-  },
-  "despues-03T-horizontal.dc.html": {
-   "x": 5122,
-   "y": 6734,
-   "w": 1298,
-   "h": 1114,
-   "title": "Después · 03T · Reservar · horizontal, la clase elegida al lado de la lista",
-   "is_interactive": true
-  },
   "antes-C04.dc.html": {
    "x": 0,
-   "y": 8908,
+   "y": 7724,
    "w": 624,
    "h": 1108,
    "title": "Antes · C04 · Detalle de clase · puede reservar",
@@ -156,95 +76,15 @@
   },
   "despues-C04.dc.html": {
    "x": 684,
-   "y": 8908,
+   "y": 7724,
    "w": 624,
    "h": 1108,
    "title": "Después · C04 · Detalle de clase · puede reservar",
    "is_interactive": true
   },
-  "antes-04T.dc.html": {
-   "x": 1568,
-   "y": 8908,
-   "w": 938,
-   "h": 1474,
-   "title": "Antes · 04T · Detalle de clase en el panel de Reservar",
-   "is_interactive": true
-  },
-  "despues-04T.dc.html": {
-   "x": 2566,
-   "y": 8908,
-   "w": 938,
-   "h": 1474,
-   "title": "Después · 04T · Detalle de clase en el panel de Reservar",
-   "is_interactive": true
-  },
-  "antes-C18.dc.html": {
-   "x": 0,
-   "y": 11082,
-   "w": 624,
-   "h": 1108,
-   "title": "Antes · C18 · Perfil",
-   "is_interactive": true
-  },
-  "despues-C18.dc.html": {
-   "x": 684,
-   "y": 11082,
-   "w": 624,
-   "h": 1108,
-   "title": "Después · C18 · Perfil",
-   "is_interactive": true
-  },
-  "antes-18T.dc.html": {
-   "x": 1568,
-   "y": 11082,
-   "w": 938,
-   "h": 1474,
-   "title": "Antes · 18T · Perfil",
-   "is_interactive": true
-  },
-  "despues-18T.dc.html": {
-   "x": 2566,
-   "y": 11082,
-   "w": 938,
-   "h": 1474,
-   "title": "Después · 18T · Perfil",
-   "is_interactive": true
-  },
-  "antes-E-A14.dc.html": {
-   "x": 0,
-   "y": 13256,
-   "w": 624,
-   "h": 1108,
-   "title": "Antes · A14 · Iniciar sesión del equipo",
-   "is_interactive": true
-  },
-  "despues-E-A14.dc.html": {
-   "x": 684,
-   "y": 13256,
-   "w": 624,
-   "h": 1108,
-   "title": "Después · A14 · Iniciar sesión del equipo",
-   "is_interactive": true
-  },
-  "antes-E-A14T.dc.html": {
-   "x": 1568,
-   "y": 13256,
-   "w": 938,
-   "h": 1474,
-   "title": "Antes · A14T · Iniciar sesión del equipo",
-   "is_interactive": true
-  },
-  "despues-E-A14T.dc.html": {
-   "x": 2566,
-   "y": 13256,
-   "w": 938,
-   "h": 1474,
-   "title": "Después · A14T · Iniciar sesión del equipo",
-   "is_interactive": true
-  },
   "antes-E-I01.dc.html": {
    "x": 0,
-   "y": 15430,
+   "y": 9532,
    "w": 624,
    "h": 1108,
    "title": "Antes · I01 · Mi agenda · hoy con próxima clase",
@@ -252,138 +92,10 @@
   },
   "despues-E-I01.dc.html": {
    "x": 684,
-   "y": 15430,
+   "y": 9532,
    "w": 624,
    "h": 1108,
    "title": "Después · I01 · Mi agenda · hoy con próxima clase",
-   "is_interactive": true
-  },
-  "antes-E-I01T.dc.html": {
-   "x": 1568,
-   "y": 15430,
-   "w": 938,
-   "h": 1474,
-   "title": "Antes · I01T · Mi agenda · hoy con próxima clase (columna de 560)",
-   "is_interactive": true
-  },
-  "despues-E-I01T.dc.html": {
-   "x": 2566,
-   "y": 15430,
-   "w": 938,
-   "h": 1474,
-   "title": "Después · I01T · Mi agenda · hoy con próxima clase (columna de 560)",
-   "is_interactive": true
-  },
-  "antes-E-H12.dc.html": {
-   "x": 0,
-   "y": 17604,
-   "w": 624,
-   "h": 1108,
-   "title": "Antes · H12 · Clase (asistente) · quién viene, «Llegó», lista de espera, «Agregar una clienta»",
-   "is_interactive": true
-  },
-  "despues-E-H12.dc.html": {
-   "x": 684,
-   "y": 17604,
-   "w": 624,
-   "h": 1108,
-   "title": "Después · H12 · Clase (asistente) · quién viene, «Llegó», lista de espera, «Agregar una clienta»",
-   "is_interactive": true
-  },
-  "antes-E-H12T.dc.html": {
-   "x": 1568,
-   "y": 17604,
-   "w": 938,
-   "h": 1474,
-   "title": "Antes · H12T · Horario con la clase al lado · quién viene, «Llegó» (18:00 Mat Pilates)",
-   "is_interactive": true
-  },
-  "despues-E-H12T.dc.html": {
-   "x": 2566,
-   "y": 17604,
-   "w": 938,
-   "h": 1474,
-   "title": "Después · H12T · Horario con la clase al lado · quién viene, «Llegó» (18:00 Mat Pilates)",
-   "is_interactive": true
-  },
-  "antes-E-H12T2-android.dc.html": {
-   "x": 3764,
-   "y": 17604,
-   "w": 938,
-   "h": 1474,
-   "title": "Antes · H12T2 · Horario con la clase al lado · tablet Android (barra de Android)",
-   "is_interactive": true
-  },
-  "despues-E-H12T2-android.dc.html": {
-   "x": 4762,
-   "y": 17604,
-   "w": 938,
-   "h": 1474,
-   "title": "Después · H12T2 · Horario con la clase al lado · tablet Android (barra de Android)",
-   "is_interactive": true
-  },
-  "antes-E-C01.dc.html": {
-   "x": 0,
-   "y": 19778,
-   "w": 624,
-   "h": 1108,
-   "title": "Antes · C01 · Buscar clienta · inicio",
-   "is_interactive": true
-  },
-  "despues-E-C01.dc.html": {
-   "x": 684,
-   "y": 19778,
-   "w": 624,
-   "h": 1108,
-   "title": "Después · C01 · Buscar clienta · inicio",
-   "is_interactive": true
-  },
-  "antes-E-C01T.dc.html": {
-   "x": 1568,
-   "y": 19778,
-   "w": 938,
-   "h": 1474,
-   "title": "Antes · C01T · Buscar clienta · asistente, nada elegido («Selecciona una clienta…»)",
-   "is_interactive": true
-  },
-  "despues-E-C01T.dc.html": {
-   "x": 2566,
-   "y": 19778,
-   "w": 938,
-   "h": 1474,
-   "title": "Después · C01T · Buscar clienta · asistente, nada elegido («Selecciona una clienta…»)",
-   "is_interactive": true
-  },
-  "antes-E-F01.dc.html": {
-   "x": 0,
-   "y": 21952,
-   "w": 624,
-   "h": 1108,
-   "title": "Antes · F01 · Perfil · instructora",
-   "is_interactive": true
-  },
-  "despues-E-F01.dc.html": {
-   "x": 684,
-   "y": 21952,
-   "w": 624,
-   "h": 1108,
-   "title": "Después · F01 · Perfil · instructora",
-   "is_interactive": true
-  },
-  "antes-E-F01T.dc.html": {
-   "x": 1568,
-   "y": 21952,
-   "w": 938,
-   "h": 1474,
-   "title": "Antes · F01T · Perfil · instructora (estirado)",
-   "is_interactive": true
-  },
-  "despues-E-F01T.dc.html": {
-   "x": 2566,
-   "y": 21952,
-   "w": 938,
-   "h": 1474,
-   "title": "Después · F01T · Perfil · instructora (estirado)",
    "is_interactive": true
   }
  },
@@ -391,56 +103,20 @@
   "SYS-marca.dc.html",
   "antes-C01h.dc.html",
   "despues-C01h.dc.html",
-  "antes-01T.dc.html",
-  "despues-01T.dc.html",
   "antes-C02.dc.html",
   "despues-C02.dc.html",
-  "antes-02T.dc.html",
-  "despues-02T.dc.html",
-  "antes-02T-android.dc.html",
-  "despues-02T-android.dc.html",
   "antes-C03.dc.html",
   "despues-C03.dc.html",
-  "antes-03T.dc.html",
-  "despues-03T.dc.html",
-  "antes-03T-horizontal.dc.html",
-  "despues-03T-horizontal.dc.html",
   "antes-C04.dc.html",
   "despues-C04.dc.html",
-  "antes-04T.dc.html",
-  "despues-04T.dc.html",
-  "antes-C18.dc.html",
-  "despues-C18.dc.html",
-  "antes-18T.dc.html",
-  "despues-18T.dc.html",
-  "antes-E-A14.dc.html",
-  "despues-E-A14.dc.html",
-  "antes-E-A14T.dc.html",
-  "despues-E-A14T.dc.html",
   "antes-E-I01.dc.html",
-  "despues-E-I01.dc.html",
-  "antes-E-I01T.dc.html",
-  "despues-E-I01T.dc.html",
-  "antes-E-H12.dc.html",
-  "despues-E-H12.dc.html",
-  "antes-E-H12T.dc.html",
-  "despues-E-H12T.dc.html",
-  "antes-E-H12T2-android.dc.html",
-  "despues-E-H12T2-android.dc.html",
-  "antes-E-C01.dc.html",
-  "despues-E-C01.dc.html",
-  "antes-E-C01T.dc.html",
-  "despues-E-C01T.dc.html",
-  "antes-E-F01.dc.html",
-  "despues-E-F01.dc.html",
-  "antes-E-F01T.dc.html",
-  "despues-E-F01T.dc.html"
+  "despues-E-I01.dc.html"
  ],
  "notes": {
   "n-sys": {
    "x": 0,
    "y": 20,
-   "text": "El sistema: colores y letras del Brand Book, Plomo y Rosa profundo",
+   "text": "El sistema: colores y letras del Brand Book, tinta Plomo cálido",
    "kind": "title1",
    "maxW": 9000
   },
@@ -453,64 +129,29 @@
   },
   "n-1": {
    "x": 0,
-   "y": 4194,
+   "y": 3828,
    "text": "Emma Pilates · Inicio",
    "kind": "title1",
    "maxW": 9000
   },
   "n-2": {
    "x": 0,
-   "y": 6454,
+   "y": 5636,
    "text": "Emma Pilates · Reservar",
    "kind": "title1",
    "maxW": 9000
   },
   "n-3": {
    "x": 0,
-   "y": 8628,
+   "y": 7444,
    "text": "Emma Pilates · Detalle de clase",
    "kind": "title1",
    "maxW": 9000
   },
   "n-4": {
    "x": 0,
-   "y": 10802,
-   "text": "Emma Pilates · Perfil",
-   "kind": "title1",
-   "maxW": 9000
-  },
-  "n-5": {
-   "x": 0,
-   "y": 12976,
-   "text": "Emma Pilates Staff · Iniciar sesión",
-   "kind": "title1",
-   "maxW": 9000
-  },
-  "n-6": {
-   "x": 0,
-   "y": 15150,
+   "y": 9252,
    "text": "Emma Pilates Staff · Mi agenda",
-   "kind": "title1",
-   "maxW": 9000
-  },
-  "n-7": {
-   "x": 0,
-   "y": 17324,
-   "text": "Emma Pilates Staff · Detalle de clase",
-   "kind": "title1",
-   "maxW": 9000
-  },
-  "n-8": {
-   "x": 0,
-   "y": 19498,
-   "text": "Emma Pilates Staff · Clientas",
-   "kind": "title1",
-   "maxW": 9000
-  },
-  "n-9": {
-   "x": 0,
-   "y": 21672,
-   "text": "Emma Pilates Staff · Perfil",
    "kind": "title1",
    "maxW": 9000
   }
