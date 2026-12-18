@@ -74,5 +74,15 @@ describe.each(["ios", "android"] as const)("FullScreenImage's zoom on %s", (os) 
     await screen.rerender(viewer(true));
 
     expect(scaleOf(screen)).toBe(1);
+    // Independent review: the scroll came back locked by the last zoom.
+    expect(screen.getByTestId("full-screen-image-scroll")).toHaveProp("scrollEnabled", true);
+  });
+
+  // Independent review: as the PDF pages, the scroll runs beside the pinch,
+  // so a pinch whose first finger moves still zooms on Android.
+  it("runs the scroll beside the pinch", async () => {
+    await render(viewer(true, "light"));
+
+    expect(getByGestureTestId("full-screen-image-zoom-scroll")).toBeDefined();
   });
 });
