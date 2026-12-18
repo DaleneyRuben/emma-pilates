@@ -29,7 +29,7 @@ The owner approved «option 3» as the visual direction for both apps on 2026-11
 
 ## The Brand Book sample
 
-[Follow-up 344](../docs/design/prompts/followups/344-apps-brand-book.md) proposes both apps in the official Brand Book (2026-12-17). `system/marca-344/` holds its sample: ten screens of the two apps on every phone and tablet board they have, each four times in a device frame (`antes-…` today's board, `a-…` with Plomo cálido ink, `b-…` with Rosa profundo ink, `c-…` with Plomo cálido ink and Rosa profundo buttons and selected states, from [344b](../docs/design/prompts/followups/344b-brand-book-variant-c-mezcla.md)), and `SYS-marca` with the palette and type. `docs/design/redesign/kit/marca.cjs` draws them from the boards above. They are a proposal for the owner to choose from; the boards in `client/` and `staff/` stay as they are until she approves one.
+[Follow-up 344](../docs/design/prompts/followups/344-apps-brand-book.md) proposes both apps in the official Brand Book (2026-12-17). `system/marca-344/` holds its sample: ten screens of the two apps on every phone and tablet board they have, each twice in a device frame (`antes-…` today's board, `despues-…` the owner's choice, variant C polished in [344c](../docs/design/prompts/followups/344c-brand-book-c-polished.md): Plomo cálido text with Rosa profundo for everything that is tapped or carries colour), and `SYS-marca` with the palette and type. `docs/design/redesign/kit/marca.cjs` draws them from the boards above. They are a proposal for the owner to approve; the boards in `client/` and `staff/` stay as they are until she does.
 
 ## Opening a board
 
