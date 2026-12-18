@@ -22,8 +22,11 @@
 // Sources, in scripts/store-graphics/brand-book/: the app screens (cap/), the
 // architect's renders and the logo files (img/). The fonts come from Google
 // Fonts, so the script needs network access. Playwright comes from the admin
-// web. The renders are used pending the architect's written permission; when
-// the full-resolution originals arrive, replace img/ and run the script again.
+// web. The renders are the architect's (Núcleo Diseño Interior), used with
+// written permission (2026-12-18). No higher-resolution originals exist: the
+// img/ files are the images embedded in the presentation PDF (about 1700 ×
+// 900), upscaled with Lanczos and a light unsharp mask; arcos-hd.jpg is 4800
+// wide so the 3840 header is not scaled up again by the browser.
 import { createRequire } from "node:module";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
