@@ -61,7 +61,9 @@ function NativeZoom({ children, column, contentContainerStyle, gutter, onView }:
         centerContent
         contentContainerStyle={[
           contentContainerStyle,
-          column === undefined ? { paddingHorizontal: gutter } : { width: column },
+          // flexGrow: at least the view's height, so centerContent centres the
+          // pages only across, never a single page down the middle.
+          column === undefined ? { paddingHorizontal: gutter } : { flexGrow: 1, width: column },
         ]}
         maximumZoomScale={maxZoom}
         minimumZoomScale={minZoom}
