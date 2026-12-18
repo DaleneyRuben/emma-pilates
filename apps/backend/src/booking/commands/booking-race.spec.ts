@@ -22,12 +22,28 @@ describe('raceForPlace', () => {
     });
   });
 
+  // Each round commits only one racer for a Session, so a Client can lose
+  // more rounds than the shared five attempts while places remain.
+  it('keeps racing while other Clients take places ahead of it', async () => {
+    const execute = jest.fn();
+    for (let lost = 0; lost < 11; lost += 1) {
+      execute.mockRejectedValueOnce(commitConflict());
+    }
+    execute.mockResolvedValueOnce({ id: 'booking-id' });
+
+    await expect(raceForPlace(execute, { sleep })).resolves.toEqual({
+      id: 'booking-id',
+    });
+    expect(execute).toHaveBeenCalledTimes(12);
+  });
+
   it('reports a full Session when every retry conflicts', async () => {
     const execute = jest.fn().mockRejectedValue(commitConflict());
 
     await expect(raceForPlace(execute, { sleep })).rejects.toThrow(
       'Session is full',
     );
+    expect(execute).toHaveBeenCalledTimes(20);
   });
 
   it('passes any other failure through', async () => {
