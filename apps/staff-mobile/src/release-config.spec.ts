@@ -27,6 +27,15 @@ describe("staff release configuration", () => {
     expect(appConfig.expo.ios.config).toEqual({ usesNonExemptEncryption: false });
   });
 
+  // Owner approved (PR #458): the App Store listed «English» because the
+  // binary declared no language; the app is in Spanish only.
+  it("declares Spanish as its one language", () => {
+    expect(appConfig.expo.ios.infoPlist).toMatchObject({
+      CFBundleDevelopmentRegion: "es",
+      CFBundleLocalizations: ["es"],
+    });
+  });
+
   it("is linked to its own EAS project in the studio's Expo organization", () => {
     expect(appConfig.expo).toMatchObject({
       owner: "emma-pilates",
