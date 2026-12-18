@@ -15409,3 +15409,7 @@ B. **Staff.**
    - Perfil › the payout QR.
    - Administrator › a payment's receipt (Pagos).
 C. **Not changed.** The invoice PDF viewer keeps Test 243's behaviour, and iOS keeps its native zoom there.
+D. **Tablets in landscape (Testeo 2).**
+   - The staff «Tu factura» photo («Ver factura en grande») is centred in its 480 pt column above «Cambiar», as in portrait, and a pinch back returns it to that frame.
+   - In the invoice PDF viewer, a page that fits the height opens without scrolling, and a pinch back returns it exactly to where it opened.
+   - Every viewer opened after a rotation is laid out for the new orientation.
