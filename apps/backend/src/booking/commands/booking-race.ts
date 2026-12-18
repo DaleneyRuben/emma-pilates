@@ -3,14 +3,14 @@ import {
   retrySerializable,
 } from '../../database/retry-serializable';
 
-type RaceOptions = Parameters<typeof retrySerializable>[1];
+type RaceOptions = Omit<
+  NonNullable<Parameters<typeof retrySerializable>[1]>,
+  'maxAttempts'
+>;
 
 // Every racer for one Session reads its Bookings, so each round commits only
-// one of them (2026-12-18: six racers lost 5, 4, 3, 2 and 1 rounds), and a
-// Client may lose a round to every Client ahead of her. The shared five
-// attempts told the sixth of six racers that a Session with eight places was
-// full; twenty cover a class opening to a full room, with the capped backoff
-// keeping the slowest racer within a few seconds.
+// one of them and a Client may lose a round to every Client racing with her:
+// the bound must cover the Clients booking one Session at the same moment.
 const raceAttempts = 20;
 
 // OBS20: Bookings racing into one Session conflict at COMMIT; the losers
@@ -23,8 +23,8 @@ export const raceForPlace = async <Result>(
 ): Promise<Result> => {
   try {
     return await retrySerializable(execute, {
-      maxAttempts: raceAttempts,
       ...options,
+      maxAttempts: raceAttempts,
     });
   } catch (error) {
     if (isWriteConflict(error)) {
