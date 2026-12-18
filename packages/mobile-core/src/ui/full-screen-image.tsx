@@ -59,11 +59,17 @@ export function FullScreenImage({
         }
       />
     );
+  // Testeo 2: the light photo's 480 pt column is a frame around it; on the
+  // image itself «max 480» left its height to the screen's width.
   const framedImage =
-    image === null || !framed || !light ? (
+    image === null || !light ? (
       image
-    ) : (
+    ) : framed ? (
       <View style={styles.imageCard} testID="full-screen-image-card">
+        {image}
+      </View>
+    ) : (
+      <View style={styles.lightFrame} testID="full-screen-image-frame">
         {image}
       </View>
     );
@@ -72,6 +78,8 @@ export function FullScreenImage({
     <Modal
       animationType="fade"
       onRequestClose={onClose}
+      // Testeo 2 (iPad): a portrait-only Modal could open laid out for the old orientation.
+      supportedOrientations={["portrait", "landscape"]}
       testID="full-screen-image"
       visible={visible && uri !== null}
     >
@@ -175,7 +183,8 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.lg,
   },
   // A phone column on a tablet: the QR stays scannable without leaving the screen.
-  lightImage: { borderRadius: spacing.lg, maxWidth: 480, width: "100%" },
+  lightFrame: { maxWidth: 480, width: "100%" },
+  lightImage: { borderRadius: spacing.lg, width: "100%" },
   lightTopRow: {
     alignItems: "center",
     flexDirection: "row",

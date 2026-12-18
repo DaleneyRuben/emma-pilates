@@ -17,6 +17,8 @@ const headerHeight = 44;
 const buttonHeight = 52;
 /** The 12 pt between the header, the pages and the button, and between pages. */
 export const viewerGap = spacing.md;
+/** The space under the last page, for its shadow. */
+export const pagesBottomPadding = spacing.md;
 
 /**
  * The button stands 16 pt off the bottom edge; a home indicator's inset
@@ -47,7 +49,10 @@ export function viewerColumnWidth(input: {
     bottomMargin(input.insets.bottom) -
     headerHeight -
     viewerGap -
-    (input.footer ? buttonHeight + viewerGap : 0);
+    (input.footer ? buttonHeight + viewerGap : 0) -
+    // Testeo 2: the pages' own bottom padding, or a page that fits scrolled
+    // ~11 pt and a pinch back left it higher than it opened.
+    pagesBottomPadding;
   return Math.round(Math.min(tabletColumn, phone, pagesHeight * a4));
 }
 
@@ -90,6 +95,8 @@ export function ViewerFrame({
     <Modal
       animationType="fade"
       onRequestClose={onClose}
+      // Testeo 2 (iPad): a portrait-only Modal could open laid out for the old orientation.
+      supportedOrientations={["portrait", "landscape"]}
       testID="pdf-invoice-viewer"
       visible={visible}
     >

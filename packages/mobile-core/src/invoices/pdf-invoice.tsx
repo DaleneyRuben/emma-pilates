@@ -6,7 +6,13 @@ import { Glyph } from "../ui/glyph";
 import { Text } from "../ui/text";
 import { colors, radii, shadows, spacing } from "../ui/tokens";
 import { loadPdfPage, type PdfPage } from "./load-pdf-page";
-import { useViewerColumn, useViewerGutter, ViewerFrame, viewerGap } from "./viewer-frame";
+import {
+  pagesBottomPadding,
+  useViewerColumn,
+  useViewerGutter,
+  ViewerFrame,
+  viewerGap,
+} from "./viewer-frame";
 import { ZoomablePages } from "./zoomable-pages";
 import type { PagesView } from "../ui/zoom-math";
 
@@ -296,7 +302,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     width: "100%",
   },
-  pages: { gap: viewerGap, paddingBottom: spacing.md },
+  pages: { gap: viewerGap, paddingBottom: pagesBottomPadding },
   pendingPage: {
     alignItems: "center",
     aspectRatio: 210 / 297,
