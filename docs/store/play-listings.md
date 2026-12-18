@@ -142,7 +142,13 @@ The product page header is `graphics/apple/header/client/header.png` (3840 × 16
 
 Each size is laid out at its own aspect ratio, not scaled from another, so nothing is cropped: on the taller sizes everything under the headlines moves down. Every file is an opaque PNG with no alpha channel. The Play files are under 2 MB, and the feature graphic is 0.6 MB.
 
-> **The renders are pending.** The studio photos are the architect's renders, used while the studio waits for the architect's written permission and the full-resolution originals. The images in use came from a page export, at 3307 px wide. When the originals arrive, replace the files in `scripts/store-graphics/brand-book/img/` (keep the names and the crop) and run the script again. Re-export the App Store header in particular, since it is the image that needs the most resolution.
+**About the renders.**
+- **Permission:** the studio photos are renders by the architect (Núcleo Diseño Interior), who granted permission on 2026-12-18 to use them in the stores and on the web.
+- **Source:** the renders come from the presentation PDF (`PRESENTACION A-035.pdf`, pages 13–16). No higher-resolution originals exist: the embedded images, about 1700 × 900, are the only source.
+- **Processing:** the files in `scripts/store-graphics/brand-book/img/` are those embedded images upscaled with Lanczos and a light unsharp mask (radius 1.2, 45 %, threshold 2):
+  - `arcos-hd.jpg` is 4800 px wide, for the App Store header, so the browser does not scale it up again.
+  - The others are 2 × the embedded size.
+- **Result:** at 100 % the header's photo is soft but clean, with no halos. The logo and «PILATES STUDIO» are drawn by the browser, so they stay sharp.
 
 **To make them again**, run:
 

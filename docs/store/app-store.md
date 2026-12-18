@@ -95,7 +95,7 @@ pilates,clases,reservas,horario,estudio,bienestar,reformer,entrenamiento,salud
 | `graphics/apple/iphone-6.9/client/` | 1320 × 2868 | Optional large display. |
 | `graphics/apple/ipad-13/client/` | 2064 × 2752 | Uploaded with the iPhone set, because Emma Pilates supports tablets (`supportsTablet: true` since follow-up 289, 2026-11-24, in the 1.2.x builds; it was iPhone-only from 2026-11-22 until then). Drawn in the tablet layout. |
 
-**Product page header:** `graphics/apple/header/client/header.png` (3840 × 1646, 342p). It uses the architect's render pending written permission and the full-resolution original; re-export it with `node scripts/store-graphics/brand-book.mjs brand` when the original arrives.
+**Product page header:** `graphics/apple/header/client/header.png` (3840 × 1646, 342p). The photo is a render by the architect (Núcleo Diseño Interior), who granted permission on 2026-12-18. It comes from the presentation PDF, and no higher-resolution originals exist ([play-listings.md](./play-listings.md#graphics)).
 
 Emma Staff keeps iPad support, since it goes out ad hoc (REL-017).
 
