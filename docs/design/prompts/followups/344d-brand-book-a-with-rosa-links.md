@@ -23,7 +23,8 @@ Every text link is Rosa profundo `#93615D`, SemiBold, with no underline. It keep
 
 - «¿Olvidaste tu contraseña?» on `C01h`, `01T`, `E-A14` and `E-A14T`;
 - «Regístrate» on `C01h` and `01T`;
-- «Política de privacidad» on `18T` and `E-F01T`.
+- «Política de privacidad» on `18T` and `E-F01T`;
+- «Cerrar mi cuenta» on `18T`.
 
 Rosa profundo on Marfil or on the white sheet is at least 4.7:1.
 
@@ -31,6 +32,11 @@ Rosa profundo on Marfil or on the white sheet is at least 4.7:1.
 
 - The rows stay «Antes | Después», with 23 boards each. The switch pill reads «Después · A · Plomo cálido».
 - Apart from the links, every «Después» screen is identical to its `a-…` board in the 344a export.
+
+## Known and accepted
+
+- **«1 lugar» inside the chosen row.** It is a white tag with Plomo text on `03T`, and a Plomo tag with white text on `03T Horizontal`, `04T` and `C03`. The approved boards and the 344a A export already differ this way, and 344d keeps A exactly.
+- **Links on the main card.** «Ver mi reserva ›» and «Ver la lista ›» stay Plomo, as in A. They sit on the light card.
 
 ## System board
 
