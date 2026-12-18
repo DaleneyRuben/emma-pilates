@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 import { Linking, StyleSheet } from "react-native";
 
@@ -58,6 +58,12 @@ async function openProfile(role: Role, { biometrics = true } = {}) {
   if (role === "assistant") {
     await waitFor(() => expect(screen.getByText("Último: Bs 410")).toBeOnTheScreen());
   }
+  // React Navigation's bottom tabs clear their «animating» flag in a 32 ms
+  // timer of their own once the switch to Perfil settles (BottomTabView). On
+  // CI's loaded two-core runner it fired after a spec's last assertion,
+  // outside act, and failed the spec. The timer is already set by now, so a
+  // longer wait inside act lets it land there.
+  await act(() => new Promise((resolve) => setTimeout(resolve, 64)));
   return screen;
 }
 
