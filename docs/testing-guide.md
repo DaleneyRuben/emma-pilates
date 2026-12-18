@@ -15396,7 +15396,8 @@ The rules in every viewer below:
 - a double tap zooms in to 2×, and another double tap goes back to 1×;
 - while zoomed, one finger pans the image, never past its edges;
 - closing and reopening starts again at 1×;
-- two quick swipes never zoom.
+- two quick swipes never zoom;
+- a pinch let go just above 1× (under 1.05×) springs back to 1×; on a promotion, its text returns and the swipe works again.
 
 A. **Client.**
    - Mis pagos › a payment's receipt photo (dark).
