@@ -19,7 +19,7 @@ Written 2026-12-18. The owner chose variant C from [344b](./344b-brand-book-vari
 
 ## Owner's polish items
 
-1. **Links.** «¿Olvidaste tu contraseña?» (`C01h`, `01T`, `E-A14`, `E-A14T`) uses the approved «enlace» pattern: Rosa profundo text, SemiBold, with its 44 px touch area. It has no underline, because the owner dislikes underlined links ([337d](./337d-secondary-actions-as-outlined-buttons.md)). Outlined buttons, such as «Editar», «Cambiar foto», «Agregar una clienta», «Llegó» and «Hoy», are again the approved outlined button: Rosa profundo text and 1.5 px border on white.
+1. **Links.** Every text link uses the approved «enlace» pattern: «¿Olvidaste tu contraseña?» (`C01h`, `01T`, `E-A14`, `E-A14T`), «Regístrate» (`C01h`, `01T`) and «Política de privacidad» (`18T`, `E-F01T`). That means Rosa profundo text, SemiBold, with its 44 px touch area. It has no underline, because the owner dislikes underlined links ([337d](./337d-secondary-actions-as-outlined-buttons.md)). Outlined buttons, such as «Editar», «Cambiar foto», «Agregar una clienta», «Llegó» and «Hoy», are again the approved outlined button: Rosa profundo text and 1.5 px border on white.
 2. **Main card.** «Tu próxima clase» (`C02`, `02T`), «Próxima» (`E-I01`, `E-I01T`), the class block on `03T`/`04T` and the class card on `E-H12*` are again the solid Rosa profundo block with white text, as in «Antes». That includes the white illustration, the white «En 3 días» tag, and the bookings bar in white on a Palo de rosa track.
    - **The solid button stays solid.** On `C02`, `02T`, `03T`, `04T` and `E-H12T2`, the main card and the solid button now make two dark blocks on one screen. The approved «Antes» boards draw both, the main card is not a button, and the approved rule is «at most one solid button per screen». So «Reservar otra clase», «Reservar esta clase» and «Reservar para una clienta» stay solid Rosa profundo.
 3. **Initials and small tags.** These use the approved colours, with nothing grey or washed out:
@@ -34,7 +34,8 @@ Written 2026-12-18. The owner chose variant C from [344b](./344b-brand-book-vari
 7. **Active tab.** The active tab's label is Rosa profundo under its Rosa profundo disc. Before, the label was Plomo, so the tab read half-selected. Inactive tabs stay Plomo.
 8. **«1 lugar» inside the chosen row** (`03T Horizontal`, `04T`). It was Rosa profundo on the Rosa profundo row, so its outline disappeared, both in «Antes» and in C. It is now white with Rosa profundo text, as `03T` already draws it, so all three tablet boards match.
 9. **The plan ring's arc** (`C02`, `02T`, `C18`, `18T`) is Rosa profundo, as today. It was Palo de rosa.
-10. **The ground** keeps 344a's larger blobs, Rosa empolvado top right and Arena cálida bottom left, so screens without a main card (Iniciar sesión, Clientas, Perfil) still show brand colour.
+10. **Back control and branch selector.** «‹ Reservar» (`C04`), «‹ Horario» (`E-H12`) and «Sucursal: Achumani» (`C03`, `03T`, `03T Horizontal`, `04T`) are tappable, so they keep Rosa profundo, as today.
+11. **The ground** keeps 344a's larger blobs, Rosa empolvado top right and Arena cálida bottom left, so screens without a main card (Iniciar sesión, Clientas, Perfil) still show brand colour.
 
 ## System board
 
