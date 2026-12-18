@@ -35,8 +35,8 @@ If a release mixes fixes and something new, it is `minor`. The build number (And
 
 ## 3. The path, always through the workflows
 
-1. Merge the change into `main` and wait for that commit's CI to pass.
-2. Run **Create native release** with the app and the bump. It opens a `release/<app>-x.y.z` pull request. Merge that pull request only after the version is published in the stores.
+1. Once the owner says to merge, merge the change into `main` and wait for that commit's CI to pass.
+2. Run **Create native release** with the app and the bump. It opens a `release/<app>-x.y.z` pull request. It merges only after the version is published in the stores, and on her word.
 3. Run **Store deploy** from that release branch, with the app and `android`, then `ios`. Android submits to Play's internal track; iOS uploads to App Store Connect and lands in TestFlight. Neither sends anything to App Review. iOS needs the owner's one-time credential setup first ([runbook](../../../docs/runbooks/mobile-release.md#ios-first-testflight-build)).
 4. For an OTA, run **Publish OTA** on `preview` first and on `production` after.
 
@@ -47,3 +47,28 @@ A local `eas build` is only the fallback for when Actions or EAS are down. It ne
 - Every store build spends one of the month's 15 free builds per platform. State the count before dispatching one.
 - **Store deploy** submits to Play by itself. Run it only with the owner's OK for that release, or let the owner run it herself.
 - Staging costs money while it runs. Resume `api` and `worker` to test a release against it and pause them after (AGENTS.md).
+
+## 5. Store checklist
+
+Run this list for **both apps** on every store version and every listing change. The two apps have drifted apart before: Staff had managed publishing off, and both still had old Alpha testers weeks later.
+
+**Before building**
+- Decide **OTA or store build** when the batch is planned, not when it ships (§1). Write the decision in the pull request.
+- A native version holds every native change that is waiting, such as a new icon or a new module. Count what installed builds will stop receiving over OTA.
+
+**Before sending for review**
+- **Graphics first.** Upload the screenshots, the feature graphic and the App Store header **before** the version goes to Apple review. While it is «Waiting for Review», Apple locks them. The only way to change them then is to remove the version from review, which needs her OK.
+- **Play listing upload:** upload one file at a time, about 10 s apart. Parallel uploads overwrite each other.
+- **AI asset declaration** (Play): ask her every time. Until now the answer has been «No etiquetar».
+- **Review accounts** in Play «App content → App access» and App Store «Sign-in information» match the store-review Accounts ([run-script runbook](../../../docs/runbooks/run-script.md)). She types the passwords.
+- **Release notes** in es-419: short bullets in her words, one per change a user can notice.
+
+**Store settings, both apps alike** (if one differs, tell her and change it only with her OK)
+- Managed publishing is **on** in Play for both apps, so she decides when an approved change goes live.
+- Testers: Alpha holds only the studio's own account. Internal testing keeps the «Equipo interno» list for test builds.
+- Countries: Bolivia plus every other country, so clients with a foreign store account can install the app.
+- Spanish is the only declared language.
+
+**After approval**
+- She publishes. Then, on her word, merge the `release/<app>-x.y.z` pull request, and tell her which installed builds still need the new store version before they get OTAs again.
+- If Play warns that the deobfuscation file is missing, record it in the backlog. Do not treat it as a blocker.
