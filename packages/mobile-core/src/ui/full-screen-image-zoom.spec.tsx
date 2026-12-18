@@ -1,4 +1,4 @@
-import { act, render } from "@testing-library/react-native";
+import { act, fireEvent, render as renderScreen } from "@testing-library/react-native";
 import { Platform } from "react-native";
 import { State } from "react-native-gesture-handler";
 import { fireGestureHandler, getByGestureTestId } from "react-native-gesture-handler/jest-utils";
@@ -24,7 +24,19 @@ const viewer = (visible: boolean, tone: "dark" | "light" = "dark") => (
   </SafeAreaProvider>
 );
 
-const scaleOf = (screen: Awaited<ReturnType<typeof render>>) =>
+// The viewer settled and laid out, as on a device, before any gesture: the
+// Modal attaches its gestures a tick after rendering, and a gesture fired
+// before then reached the previous spec's handler.
+const render = async (element: ReturnType<typeof viewer>) => {
+  const screen = await renderScreen(element);
+  await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+  await fireEvent(screen.getByTestId("full-screen-image-zoom"), "layout", {
+    nativeEvent: { layout: { height: 700, width: 400, x: 0, y: 0 } },
+  });
+  return screen;
+};
+
+const scaleOf = (screen: Awaited<ReturnType<typeof renderScreen>>) =>
   (
     getAnimatedStyle(screen.getByTestId("full-screen-image-zoom-content"))
       .transform as unknown as readonly Record<string, number>[]

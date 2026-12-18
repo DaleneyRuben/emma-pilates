@@ -18,6 +18,9 @@ async function renderZoom(onZoomChange = jest.fn()) {
       <View testID="photo" />
     </ZoomableView>,
   );
+  // Settled first: the gestures attach a tick after rendering, and a gesture
+  // fired before then reached the previous spec's handler.
+  await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
   // A 300 × 400 pt view.
   await fireEvent(screen.getByTestId("photo-zoom"), "layout", {
     nativeEvent: { layout: { height: 400, width: 300, x: 0, y: 0 } },
