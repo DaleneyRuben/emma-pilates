@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import type { LayoutChangeEvent } from "react-native";
 import { Gesture, type GestureType } from "react-native-gesture-handler";
-import { runOnJS, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
 import { clampShift, clampZoom, minZoom, zoomAround } from "./zoom-math";
 
 const doubleTapZoom = 2;
+/** A pinch let go under this springs back to 1× (owner, PR #458). */
+const snapBelow = 1.05;
+const snapMs = 150;
 /** A double tap's second tap lands within a fingertip of the first; a swipe travels further. */
 const doubleTapReach = 40;
 
@@ -135,6 +138,15 @@ export function useZoom({
     .onFinalize(() => {
       pinchingNow.value = false;
       runOnJS(setPinching)(false);
+      if (scale.value > minZoom && scale.value < snapBelow) {
+        // Barely zoomed: back to 1×, so the promotion's copy and swipe return.
+        scale.value = withTiming(minZoom, { duration: snapMs });
+        x.value = withTiming(0, { duration: snapMs });
+        y.value = withTiming(0, { duration: snapMs });
+        runOnJS(setZoomed)(false);
+        onMove?.({ height: size.value.height, scale: minZoom, y: 0 });
+        return;
+      }
       settle();
     });
 
