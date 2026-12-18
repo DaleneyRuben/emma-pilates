@@ -1,3 +1,7 @@
+// What each Staff store image says, in store order. The Emma Pilates (client)
+// graphics moved to the Brand Book look on 2026-12-18 and are made by
+// brand-book.mjs, which holds their copy.
+//
 // What each store image says, per app, in store order. Literal Spanish and
 // never a price or the launch discount: the offer is temporary (owner,
 // 2026-11-03). A shot's `file` names its raw capture in raw/<app>/<device>/.
@@ -6,16 +10,6 @@
 // wordmark, no tagline; the Staff app adds «Equipo» (owner, 2026-11-25). The
 // graphics do not show the app icons.
 export const apps = {
-  client: {
-    brand: { logo: "apps/admin-web/public/emma-logo.png" },
-    shots: [
-      { file: "1-reservar", eyebrow: "Reservar", title: "Reserva tu lugar en segundos" },
-      { file: "2-clase", eyebrow: "Cada clase", title: "Quién la da y cuántos cupos quedan" },
-      { file: "3-inicio", eyebrow: "Tu plan", title: "Tus clases, de un vistazo" },
-      { file: "4-reservas", eyebrow: "Mis reservas", title: "Tus reservas, siempre a mano" },
-      { file: "5-invita", eyebrow: "Invita a una amiga", title: "Comparte tu código con tus amigas" },
-    ],
-  },
   staff: {
     brand: { logo: "apps/admin-web/public/emma-logo.png", label: "Equipo" },
     shots: [
