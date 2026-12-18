@@ -93,6 +93,25 @@ describe("Client promotion viewer", () => {
     const zoomGesture = (kind: "pinch" | "double-tap") =>
       getByGestureTestId(`promotion-viewer-zoom-promotion-1-${kind}`);
 
+    // Owner (PR #458): a pinch let go under 1.05× springs back with the copy.
+    it("springs back with its copy from a pinch let go just above 1×", async () => {
+      const screen = await openViewer();
+
+      await act(() =>
+        fireGestureHandler(zoomGesture("pinch"), [
+          { state: State.BEGAN, scale: 1, focalX: 100, focalY: 100 },
+          { state: State.ACTIVE, scale: 1, focalX: 100, focalY: 100 },
+          { state: State.ACTIVE, scale: 1.03, focalX: 100, focalY: 100 },
+          { state: State.END, scale: 1.03, focalX: 100, focalY: 100 },
+        ]),
+      );
+
+      expect(screen.getAllByTestId("promotion-viewer-copy")).toHaveLength(1);
+      await drag(screen, -300, 10);
+      await waitFor(() => expect(screen.getByText("2 de 2")).toBeOnTheScreen());
+      await close(screen);
+    });
+
     it("pinches the promotion, hides its copy, and swipes again at 1×", async () => {
       const screen = await openViewer();
 

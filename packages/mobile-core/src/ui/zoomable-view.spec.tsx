@@ -1,4 +1,4 @@
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { Platform, View } from "react-native";
 import { State } from "react-native-gesture-handler";
 import { fireGestureHandler, getByGestureTestId } from "react-native-gesture-handler/jest-utils";
@@ -89,6 +89,28 @@ describe.each(["ios", "android"] as const)("the image zoom on %s", (os) => {
     expect(transformValue(screen, "scale")).toBe(1);
     expect(transformValue(screen, "translateX")).toBe(0);
     expect(onZoomChange).toHaveBeenLastCalledWith(false);
+  });
+
+  // Owner (PR #458): a pinch let go just above 1× springs back to 1×, as
+  // the promotion's old zoom did, so its copy and swipe come back.
+  it("springs back to 1× from a pinch let go under 1.05×", async () => {
+    const { onZoomChange, screen } = await renderZoom();
+
+    await pinch(1.03, 200, 200);
+
+    await waitFor(() => expect(transformValue(screen, "scale")).toBe(1));
+    expect(transformValue(screen, "translateX")).toBe(0);
+    expect(onZoomChange).not.toHaveBeenCalledWith(true);
+    expect(getByGestureTestId("photo-zoom-pan").config).toMatchObject({ enabled: false });
+  });
+
+  it("stays zoomed from a pinch let go at 1.05× or more", async () => {
+    const { onZoomChange, screen } = await renderZoom();
+
+    await pinch(1.05, 150, 200);
+
+    expect(transformValue(screen, "scale")).toBe(1.05);
+    expect(onZoomChange).toHaveBeenLastCalledWith(true);
   });
 
   it("takes no swipe for a double tap", async () => {
