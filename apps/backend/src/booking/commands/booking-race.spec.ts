@@ -22,8 +22,8 @@ describe('raceForPlace', () => {
     });
   });
 
-  // OBS20 CI: every racer for one Session reads its Bookings, so each round
-  // commits only one of them; with six racers the last commits on attempt six.
+  // Each round commits only one racer for a Session, so a Client can lose
+  // more rounds than the shared five attempts while places remain.
   it('keeps racing while other Clients take places ahead of it', async () => {
     const execute = jest.fn();
     for (let lost = 0; lost < 11; lost += 1) {
@@ -43,6 +43,7 @@ describe('raceForPlace', () => {
     await expect(raceForPlace(execute, { sleep })).rejects.toThrow(
       'Session is full',
     );
+    expect(execute).toHaveBeenCalledTimes(20);
   });
 
   it('passes any other failure through', async () => {
