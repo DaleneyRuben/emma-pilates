@@ -111,7 +111,7 @@ If the lock exists, retry every 2 minutes. A lock older than 2 hours whose owner
 - Their `subflows/` handle login, iOS's «Open in …?» prompt, the developer-menu intro, the notification sheet, a photo pick, and the developer gear (`park-dev-gear.yaml`).
 - Reuse them with `runFlow`. A scratch flow outside the app folder can `runFlow` them by absolute path.
 
-**One flow, three devices.**
+**One flow, three devices, at most two running at a time** (walk them in turn; `owner-workflow` §7).
 
 ```sh
 cd apps/client-mobile
@@ -201,5 +201,5 @@ At the end of the batch, and before reporting:
 - stop your processes by their PIDs;
 - release the lock;
 - drop your `pilates_<item>_dev` copies and `pilates_test_<item>` databases;
-- leave the devices booted, unless you booted them and nobody else uses them;
+- shut down every device you booted, unless another session is using it (check the lock and the linked sessions), along with the Gradle daemon and Metro;
 - revert any temporary change that is not part of the PR, such as a debug line or a log toggle, and confirm with `git status` that only the PR's files changed.

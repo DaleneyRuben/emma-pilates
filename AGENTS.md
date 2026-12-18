@@ -1,6 +1,6 @@
 # AI contributor guide
 
-This is the tool-neutral entrypoint for any AI-assisted work in this repository. Project skills are plain Markdown under `.agents/skills/`; read the relevant skill completely before acting, whether or not the current AI supports native skill discovery or slash commands.
+This is the tool-neutral entrypoint for any AI-assisted work in this repository. Project skills are plain Markdown under `.agents/skills/` (linked from `.claude/skills/` so Claude Code discovers them natively); read the relevant skill completely before acting, whether or not the current AI supports native skill discovery or slash commands.
 
 ## Read first
 
@@ -13,6 +13,7 @@ This is the tool-neutral entrypoint for any AI-assisted work in this repository.
 
 - [`coding-standards`](./.agents/skills/coding-standards/SKILL.md) is always active for code, tests, database work, business logic, and engineering documentation.
 - [`commit`](./.agents/skills/commit/SKILL.md) is mandatory for every commit. Invoke `$commit` in Codex, `/commit` in clients that expose slash skills, or follow the linked workflow directly when native skill invocation is unavailable.
+- [`owner-workflow`](./.agents/skills/owner-workflow/SKILL.md) is mandatory at the start of every session: how to work with the owner, the three-session model, questions, notifications, merges, devices, usage and cleanup.
 - [`design-workflow`](./.agents/skills/design-workflow/SKILL.md) is mandatory before inspecting or changing design prompts or generated design output.
 - [`surface-verification`](./.agents/skills/surface-verification/SKILL.md) is mandatory before walking a change on the Simulators, the emulator, or the admin web, and before writing walk evidence. It covers the databases, ports, devices, Maestro, and Playwright.
 - [`mobile-release`](./.agents/skills/mobile-release/SKILL.md) is mandatory before publishing an OTA, building with EAS, or creating a release branch. It holds the patch/minor/major version standard and the workflow path.
