@@ -1,9 +1,11 @@
-// Store graphics for Google Play and the App Store in «Rosa Emma» (owner,
-// 2026-11-21): rosa 100 ground, the label on a white pill, a Lora title in
-// rosa 600, and the real screen in a rosa 600 frame under it. No price or
-// launch discount on any image: the offer is temporary.
+// The Emma Pilates Staff store graphics for Google Play and the App Store in
+// «Rosa Emma» (owner, 2026-11-21): rosa 100 ground, the label on a white pill,
+// a Lora title in rosa 600, and the real screen in a rosa 600 frame under it.
+// No price or launch discount on any image: the offer is temporary. The client
+// app's graphics are in the Brand Book look since 2026-12-18 and come from
+// brand-book.mjs.
 //
-//   node scripts/store-graphics/render.mjs [client|staff] [header|brand]
+//   node scripts/store-graphics/render.mjs [staff] [header|brand]
 //
 // Reads the raw captures in docs/store/graphics/raw/ and writes every size
 // to docs/store/graphics/{play,apple}/<device>/<app>/, and the App Store

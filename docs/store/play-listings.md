@@ -96,32 +96,99 @@ Si eres cliente del estudio, descarga la app Emma Pilates.
 
 ## Graphics
 
-Remade 2026-11-21 in «Rosa Emma», approved by the owner from a sample: a
-rosa 100 ground, the label on a white pill, a Lora title in rosa 600, and the
-real Rosa Emma screen in a rosa 600 frame under the title (on the phone and
-the iPad 13 it runs off the bottom).
-Screenshots carry no subtitle line, because small text may not sit on rosa
-100; the feature graphics put theirs on a white card. **No image shows a
-price or the launch discount**, because the offer is temporary (owner,
-2026-11-03). The layout keeps the editorial idea the owner chose on
-2026-11-03.
+The two apps no longer share a look.
 
-| Play field | Emma Pilates | Emma Pilates Staff |
+### Emma Pilates: the Brand Book look
+
+Remade on 2026-12-18 in the studio's Brand Book look and approved by the owner (design follow-ups [342i](../design/prompts/followups/342i-store-screenshots-polish.md) for the screenshots and [342p](../design/prompts/followups/342p-client-graphics-descriptor-clear.md) for the feature graphic and App Store header).
+
+**Screenshots**
+- A Marfil ground with Oranienbaum headlines in Plomo cálido over a Palo de rosa rule.
+- The colour logo on the first frame.
+- The architect's renders of the studio in large circles, with soft Arena and Rosa empolvado circles crossing the frame edges.
+- A plain black iPhone or iPad showing the real 1.5.0 screen, with one piece of it lifted out as a callout.
+
+**Feature graphic and header**
+- The reformer room render under a warm shade.
+- The line-only Marfil logo, with «PILATES STUDIO» re-set above «Emma» in Fira Sans Medium.
+
+**No image shows a price or the launch discount**, because the offer is temporary (owner, 2026-11-03).
+
+The five screenshots, in store order:
+
+| File | Headline | Screen |
 | --- | --- | --- |
-| Feature graphic (1024 × 500) | `graphics/play/client/feature-graphic.png` | `graphics/play/staff/feature-graphic.png` |
-| Phone screenshots (1080 × 1920) | `graphics/play/phone/client/1-reservar.png` … `5-invita.png` | `graphics/play/phone/staff/1-agenda.png` … `5-codigo.png` |
-| 7- and 10-inch tablet screenshots (1440 × 2560, the same set for both) | `graphics/play/tablet/client/` | `graphics/play/tablet/staff/` |
+| `1-espacio.png` | Tu espacio de calma en La Paz | the logo, «Reserva, paga y sigue tu plan desde tu celular» and the arches room |
+| `2-reservar.png` | Reserva tu clase en segundos | Reservar, with the days and the class filters lifted out |
+| `3-clase.png` | Mat, Barre, Prenatal y 60+ | the class detail, with its date, time and type lifted out |
+| `4-inicio.png` | Tu próxima clase, a la vista | Inicio, with «Tu próxima clase» lifted out |
+| `5-invita.png` | Muévete junto a tus amigas | Invita a una amiga, with the code lifted out |
 
-The App Store sizes come from the same captures: `graphics/apple/iphone-6.3/`
-(1206 × 2622, the required iPhone size), `graphics/apple/iphone-6.9/`
-(1320 × 2868) and `graphics/apple/ipad-13/` (2064 × 2752), one folder per app
-([app-store.md](./app-store.md)); App Store Connect takes the Emma Pilates
-iPhone and iPad sets (the client supports tablets since follow-up 289, 2026-11-24),
-while Staff goes out ad hoc.
+| Play field | File |
+| --- | --- |
+| Feature graphic (1024 × 500) | `graphics/play/client/feature-graphic.png` |
+| Phone screenshots (1080 × 1920) | `graphics/play/phone/client/1-espacio.png` … `5-invita.png` |
+| 7- and 10-inch tablet screenshots (1440 × 2560, the same set for both) | `graphics/play/tablet/client/` |
 
-The screenshots were last captured on 2026-12-11 from the redesigned 1.5.0
-screens (AFT-032): the same five screens and titles per app, with tablet
-captures in the real tablet layouts.
+The App Store set is the same five frames:
+
+| Folder | Size |
+| --- | --- |
+| `graphics/apple/iphone-6.3/client/` | 1206 × 2622 |
+| `graphics/apple/iphone-6.9/client/` | 1320 × 2868 |
+| `graphics/apple/ipad-13/client/` | 2064 × 2752 |
+
+The product page header is `graphics/apple/header/client/header.png` (3840 × 1646). See [app-store.md](./app-store.md).
+
+Each size is laid out at its own aspect ratio, not scaled from another, so nothing is cropped: on the taller sizes everything under the headlines moves down. Every file is an opaque PNG with no alpha channel. The Play files are under 2 MB, and the feature graphic is 0.6 MB.
+
+**About the renders.**
+- **Permission:** the studio photos are renders by the architect (Núcleo Diseño Interior), who granted permission on 2026-12-18 to use them in the stores and on the web.
+- **Source:** the renders come from the presentation PDF (`PRESENTACION A-035.pdf`, pages 13–16). No higher-resolution originals exist: the embedded images, about 1700 × 900, are the only source.
+- **Processing:** the files in `scripts/store-graphics/brand-book/img/` are those embedded images upscaled with Lanczos and a light unsharp mask (radius 1.2, 45 %, threshold 2):
+  - `arcos-hd.jpg` is 4800 px wide, for the App Store header, so the browser does not scale it up again.
+  - The others are 2 × the embedded size.
+- **Result:** at 100 % the header's photo is soft but clean, with no halos. The logo and «PILATES STUDIO» are drawn by the browser, so they stay sharp.
+
+**To make them again**, run:
+
+```sh
+node scripts/store-graphics/brand-book.mjs [shots|brand]
+```
+
+- With no argument it writes everything. `shots` writes only the screenshots; `brand` writes only the feature graphic and the header.
+- The script reads its sources from `scripts/store-graphics/brand-book/`: the app screens in `cap/phone/` and `cap/tablet/`, the renders and logo files in `img/`. The copy and the layout are in the script.
+- The fonts load from Google Fonts, so it needs network access. Playwright comes from the admin web, so run `yarn install` first.
+- After a screen changes, replace its capture in `cap/`:
+  - phone: 1170 × 2532, an iPhone at 390 pt
+  - tablet: 1668 × 2388, an iPad Pro 11 in the tablet layout
+
+  If the screen's layout moved, check the callout rectangles (`CALL` in the script).
+
+### Emma Pilates Staff: «Rosa Emma»
+
+Remade on 2026-11-21 in «Rosa Emma», approved by the owner from a sample:
+- a rosa 100 ground, with the label on a white pill
+- a Lora title in rosa 600
+- the real Rosa Emma screen in a rosa 600 frame under the title (on the phone and the iPad 13 it runs off the bottom)
+
+Screenshots carry no subtitle line, because small text may not sit on rosa 100; the feature graphic puts its subtitle on a white card. No image shows a price or the launch discount. The layout keeps the editorial idea the owner chose on 2026-11-03.
+
+| Play field | Emma Pilates Staff |
+| --- | --- |
+| Feature graphic (1024 × 500) | `graphics/play/staff/feature-graphic.png` |
+| Phone screenshots (1080 × 1920) | `graphics/play/phone/staff/1-agenda.png` … `5-codigo.png` |
+| 7- and 10-inch tablet screenshots (1440 × 2560, the same set for both) | `graphics/play/tablet/staff/` |
+
+The App Store sizes come from the same captures, in the `staff` folder of each:
+
+| Folder | Size |
+| --- | --- |
+| `graphics/apple/iphone-6.3/` | 1206 × 2622 |
+| `graphics/apple/iphone-6.9/` | 1320 × 2868 |
+| `graphics/apple/ipad-13/` | 2064 × 2752 |
+
+Staff goes out ad hoc. The screenshots were last captured on 2026-12-11 from the redesigned 1.5.0 screens (AFT-032), with tablet captures in the real tablet layouts. The client's 2026-12-11 raw captures are still in `graphics/raw/client/`, but nothing uses them now.
 
 **To make them again** after a screen changes:
 
@@ -148,6 +215,6 @@ captures in the real tablet layouts.
    (Client), Daniela (Trainer) and Camila (Assistant) take the shots. They go
    to `graphics/raw/<app>/<phone|tablet>/`, with the file names
    `scripts/store-graphics/copy.mjs` lists.
-3. Run `node scripts/store-graphics/render.mjs` (or `… client`, `… staff`).
-   It writes every Play and App Store size. The copy for each image is in
+3. Run `node scripts/store-graphics/render.mjs` (or `… staff`). It writes
+   every Play and App Store size of the Staff app. The copy for each image is in
    `copy.mjs`; the layout is in `templates.mjs`.

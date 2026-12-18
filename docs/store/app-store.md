@@ -87,7 +87,17 @@ pilates,clases,reservas,horario,estudio,bienestar,reformer,entrenamiento,salud
 | Privacy | `https://app.emmapilatesstudio.com/privacidad` |
 | Marketing | `https://app.emmapilatesstudio.com` |
 
-**Screenshots:** ready in `graphics/apple/iphone-6.3/<app>/` (1206 × 2622, the iPhone size App Store Connect requires: «iPhone with Dynamic Island (medium display)») and `graphics/apple/iphone-6.9/<app>/` (1320 × 2868, optional large display), five per app (only Emma Pilates is uploaded; Staff goes out ad hoc), made with the Play set ([play-listings.md](./play-listings.md#graphics)). Emma Pilates supports tablets (`supportsTablet: true` since follow-up 289, 2026-11-24, in the 1.2.x builds; it was iPhone-only from 2026-11-22 until then), so App Store Connect also asks for iPad screenshots: `graphics/apple/ipad-13/client/` (2064 × 2752), rendered from real iPad Pro 11 captures in the tablet layout (2026-12-11, AFT-032), is uploaded with the iPhone set. Emma Staff keeps iPad support, since it goes out ad hoc (REL-017).
+**Screenshots:** Emma Pilates is the only app uploaded; Staff goes out ad hoc. Emma Pilates is in the Brand Book look since 2026-12-18 (Marfil ground, Oranienbaum headlines, the architect's renders; design follow-ups 342i and 342p; see [play-listings.md](./play-listings.md#graphics)). Each set has five frames, `1-espacio.png` … `5-invita.png`:
+
+| Folder | Size | Note |
+| --- | --- | --- |
+| `graphics/apple/iphone-6.3/client/` | 1206 × 2622 | The iPhone size App Store Connect requires: «iPhone with Dynamic Island (medium display)». |
+| `graphics/apple/iphone-6.9/client/` | 1320 × 2868 | Optional large display. |
+| `graphics/apple/ipad-13/client/` | 2064 × 2752 | Uploaded with the iPhone set, because Emma Pilates supports tablets (`supportsTablet: true` since follow-up 289, 2026-11-24, in the 1.2.x builds; it was iPhone-only from 2026-11-22 until then). Drawn in the tablet layout. |
+
+**Product page header:** `graphics/apple/header/client/header.png` (3840 × 1646, 342p). The photo is a render by the architect (Núcleo Diseño Interior), who granted permission on 2026-12-18. It comes from the presentation PDF, and no higher-resolution originals exist ([play-listings.md](./play-listings.md#graphics)).
+
+Emma Staff keeps iPad support, since it goes out ad hoc (REL-017).
 
 ### Review notes, to paste
 
