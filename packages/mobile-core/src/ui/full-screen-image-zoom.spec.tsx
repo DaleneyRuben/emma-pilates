@@ -1,5 +1,5 @@
 import { act, fireEvent, render as renderScreen } from "@testing-library/react-native";
-import { Platform } from "react-native";
+import { Platform, StyleSheet } from "react-native";
 import { State } from "react-native-gesture-handler";
 import { fireGestureHandler, getByGestureTestId } from "react-native-gesture-handler/jest-utils";
 import { getAnimatedStyle } from "react-native-reanimated";
@@ -88,6 +88,35 @@ describe.each(["ios", "android"] as const)("FullScreenImage's zoom on %s", (os) 
     expect(scaleOf(screen)).toBe(1);
     // Independent review: the scroll came back locked by the last zoom.
     expect(screen.getByTestId("full-screen-image-scroll")).toHaveProp("scrollEnabled", true);
+  });
+
+  // Testeo 2 (tablet landscape): «width 100%, max 480 pt» on the image itself
+  // took its height from the screen's width, so a 480 pt wide photo sat in a
+  // box ~1160 pt tall, centred under «Cambiar». The 480 pt column is a frame
+  // around it now, and the image fills the frame's width.
+  it("keeps the light photo in a 480 pt frame, so its height follows that width", async () => {
+    const screen = await render(viewer(true, "light"));
+
+    expect(
+      StyleSheet.flatten(screen.getByTestId("full-screen-image-frame").props.style),
+    ).toMatchObject({
+      maxWidth: 480,
+      width: "100%",
+    });
+    const image = StyleSheet.flatten(screen.getByLabelText("Comprobante ampliado").props.style);
+    expect(image).toMatchObject({ aspectRatio: 1, width: "100%" });
+    expect(image.maxWidth).toBeUndefined();
+  });
+
+  // Testeo 2 (iPad): the viewer's Modal declared portrait only, so its first
+  // open after a rotation could be laid out for the old orientation.
+  it("follows the screen into landscape", async () => {
+    const screen = await render(viewer(true));
+
+    expect(screen.getByTestId("full-screen-image")).toHaveProp("supportedOrientations", [
+      "portrait",
+      "landscape",
+    ]);
   });
 
   // Independent review: as the PDF pages, the scroll runs beside the pinch,

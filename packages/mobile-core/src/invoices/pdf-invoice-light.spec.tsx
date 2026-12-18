@@ -113,8 +113,10 @@ describe("the light invoice viewer", () => {
     const screen = await openViewer(1194, 834);
 
     // E-D29TH: 834 less the bars (44 + 34), the header (44), the button
-    // (52) and their two 12 pt gaps leave 636 pt: a 450 pt A4 page.
-    expect(styleOf(screen.getByTestId("pdf-invoice-column"))).toMatchObject({ width: 450 });
+    // (52) and their two 12 pt gaps leave 636 pt. Testeo 2: less the pages'
+    // own 12 pt bottom padding too, or the page scrolled ~11 pt and a pinch
+    // back left it higher than it opened: 624 pt, a 441 pt A4 page.
+    expect(styleOf(screen.getByTestId("pdf-invoice-column"))).toMatchObject({ width: 441 });
   });
 
   // Final round 2, finding 1 (Pilates_Tablet): a zoomed page may use the
@@ -122,7 +124,7 @@ describe("the light invoice viewer", () => {
   // the column with its side padding.
   it("lets a zoomed page use the whole width beside the column", async () => {
     const screen = await openViewer(1194, 834);
-    const gutter = (1194 - 450) / 2;
+    const gutter = (1194 - 441) / 2;
 
     expect(styleOf(screen.getByTestId("pdf-invoice-pages-area"))).toMatchObject({
       marginHorizontal: -gutter,
@@ -134,8 +136,18 @@ describe("the light invoice viewer", () => {
     const content = StyleSheet.flatten(pages.props.contentContainerStyle);
     // At least the view's height, so a single page is centred only across,
     // never down the middle (independent review).
-    expect(content).toMatchObject({ flexGrow: 1, width: 450 });
+    expect(content).toMatchObject({ flexGrow: 1, width: 441 });
     expect(content.paddingHorizontal).toBeUndefined();
+  });
+
+  // Testeo 2 (iPad): the frame's Modal declared portrait only.
+  it("follows the screen into landscape", async () => {
+    const screen = await openViewer(1194, 834);
+
+    expect(screen.getByTestId("pdf-invoice-viewer")).toHaveProp("supportedOrientations", [
+      "portrait",
+      "landscape",
+    ]);
   });
 
   it("keeps the phone's 16 pt sides", async () => {
