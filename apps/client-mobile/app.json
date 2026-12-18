@@ -11,6 +11,10 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
+      "icon": {
+        "light": "./assets/icon.png",
+        "dark": "./assets/icon.png"
+      },
       "bundleIdentifier": "com.emmapilates.client",
       "supportsTablet": true,
       "infoPlist": {

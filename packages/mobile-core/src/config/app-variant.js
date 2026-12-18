@@ -31,6 +31,10 @@ function withAppVariant(config, variant) {
     ios: {
       ...config.ios,
       bundleIdentifier: `${config.ios.bundleIdentifier}.staging`,
+      // An app that sets an iOS icon per appearance keeps staging's marker in each.
+      ...(config.ios.icon === undefined || typeof config.ios.icon === "string"
+        ? {}
+        : { icon: { light: `${stagingAssets}/icon.png`, dark: `${stagingAssets}/icon.png` } }),
       ...(config.ios.associatedDomains === undefined
         ? {}
         : {

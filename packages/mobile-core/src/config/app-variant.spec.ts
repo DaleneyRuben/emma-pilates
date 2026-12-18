@@ -65,6 +65,24 @@ describe("withAppVariant", () => {
     });
   });
 
+  // The client app gives iOS one icon for its light and dark modes; staging
+  // must mark both, or its iOS build keeps the store icon.
+  it("marks the staging iOS icon in light and dark mode", () => {
+    const withIosIcon = {
+      ...store,
+      ios: {
+        ...store.ios,
+        icon: { light: "./assets/icon.png", dark: "./assets/icon.png" },
+      },
+    };
+
+    expect(withAppVariant(withIosIcon, "staging").ios?.icon).toEqual({
+      light: "./assets/staging/icon.png",
+      dark: "./assets/staging/icon.png",
+    });
+    expect(withAppVariant(store, "staging").ios).not.toHaveProperty("icon");
+  });
+
   // Follow-up 340: the staging app saves its passwords for the staging host,
   // never for the production one.
   it("moves the password domain to the staging host as well", () => {
