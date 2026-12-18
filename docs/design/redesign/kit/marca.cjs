@@ -42,7 +42,10 @@ const VARIANTS = {
   antes: { key: 'antes', label: 'Antes', sub: 'la app hoy' },
   a: { key: 'a', label: 'Después A · Plomo cálido', short: 'A · Plomo cálido', sub: 'tinta del Brand Book', ink: MARCA.plomo, inkSoft: '#5E5A59', shadow: 'rgba(74,74,74,', hero: 'light' },
   b: { key: 'b', label: 'Después B · Rosa profundo', short: 'B · Rosa profundo', sub: 'tinta de hoy', ink: '#93615D', inkSoft: '#9C6864', shadow: 'rgba(147,97,93,', hero: 'dark' },
+  // C (344b): A's Plomo ink and light main card, but every solid Rosa profundo block of today (buttons, what is selected, the tab disc, «1 lugar») stays Rosa profundo with white text.
+  c: { key: 'c', label: 'Después C · Mezcla', short: 'C · Mezcla', sub: 'Plomo y Rosa profundo', ink: MARCA.plomo, inkSoft: '#5E5A59', shadow: 'rgba(74,74,74,', hero: 'light', solid: '#93615D' },
 };
+const VKS = ['antes', 'a', 'b', 'c'];
 
 // --- Type: Lora → Oranienbaum (page titles, the big hour and figures) or Crimson Pro SemiBold; Work Sans → Fira Sans. ----
 const FONTS = 'https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600&family=Fira+Sans:wght@300;400;500;600&family=Oranienbaum&display=swap';
@@ -99,9 +102,10 @@ const lightHero = (html, v) => {
 // A also moves the small solid circles to brand colour, so a screen with no main card (Perfil, Clientas) is not grey:
 // initials discs Rosa empolvado with Plomo letters, the active tab's disc Palo de rosa (white icon, 3.2:1 for a non-text mark),
 // the row icon discs Rosa empolvado and the plan ring's arc Palo de rosa.
-const colourDots = (html) => html
+// C keeps the tab disc Rosa profundo (tabDisc false): it is a selected state.
+const colourDots = (html, tabDisc = true) => (tabDisc ? html
+  .replace(/background:#93615D;color:#FFFBFB;(display:inline-flex;align-items:center;justify-content:center[^"]*"[^>]*>)(?=<svg)/g, `background:${MARCA.paloDeRosa};color:#FFFFFF;$1`) : html)
   .replace(/background:#93615D;color:#FFFBFB;(display:inline-flex;align-items:center;justify-content:center[^"]*"[^>]*>)(?=<span)/g, `background:${MARCA.rosaEmpolvado};color:${MARCA.plomo};$1`)
-  .replace(/background:#93615D;color:#FFFBFB;(display:inline-flex;align-items:center;justify-content:center[^"]*"[^>]*>)(?=<svg)/g, `background:${MARCA.paloDeRosa};color:#FFFFFF;$1`)
   .replace(/background:#F9E7DF;display:inline-flex/g, `background:${MARCA.rosaEmpolvado};display:inline-flex`)
   .replace(/stroke="#93615D"( stroke-width="[\d.]+" stroke-linecap="round" stroke-dasharray)/g, `stroke="${MARCA.paloDeRosa}"$1`);
 
@@ -131,11 +135,20 @@ const heroDetails = (html) => subtree(html, /<div style="[^"]*"[^>]*data-c="tarj
   .replace(/src="ill\/([a-z]+)_w\.png"/g, 'src="ill/$1.png"')
   .replace(/(<div style="height:8px;border-radius:4px;background:)#B78380([^>]*>)<span style="([^"]*?)background:#FFFBFB/g, `$1#FFFBFB$2<span style="$3background:${MARCA.plomo}`));
 
+// In C every opening tag with a solid Rosa profundo background (outside the main card) is set aside before the ink changes
+// and put back after, so buttons, the selected day, chip, row and tab, and «1 lugar» keep Rosa profundo with white text.
+const KEEP = ['#93615D', '#93615E', 'rgba(147,97,93,', 'rgba(147,97,94,'];
+const keepSolid = (html) => html.replace(/<[a-z]+ style="[^"]*background(?:-color)?:#93615D[^"]*"[^>]*>/gi, (open) => (open.includes('data-c="tarjeta-principal"') ? open
+  : open.split(KEEP[0]).join(KEEP[1]).split(KEEP[2]).join(KEEP[3])));
+const restoreSolid = (html) => html.split(KEEP[1]).join(KEEP[0]).split(KEEP[3]).join(KEEP[2]);
+
 const theme = (body, v) => {
   let html = body.replace(/style="([^"]*)"/g, (_, s) => `style="${retype(s)}"`);
-  if (v.hero === 'light') html = heroDetails(widerGround(lightSelection(colourDots(html))));
+  if (v.solid) html = keepSolid(heroDetails(widerGround(colourDots(html, false))));
+  else if (v.hero === 'light') html = heroDetails(widerGround(lightSelection(colourDots(html))));
   html = recolour(html, v);
   if (v.hero === 'light') html = lightHero(html, v);
+  if (v.solid) html = restoreSolid(html);
   return html;
 };
 
@@ -149,7 +162,7 @@ const FAM = "'Fira Sans',sans-serif";
 const chrome = (b, vk, w) => {
   const pill = (k) => { const on = k === vk; const v = VARIANTS[k];
     return `<a href="${name(k, b.id)}" style="text-decoration:none;display:flex;flex-direction:column;gap:2px;padding:10px 18px;border-radius:999px;${on ? `background:${MARCA.plomo};color:${MARCA.marfil}` : `background:#FFFFFF;color:${MARCA.plomo};box-shadow:inset 0 0 0 1px ${MARCA.arena}`}"><span style="font-family:${FAM};font-size:16px;font-weight:500">${v.short || v.label}</span><span style="font-family:${FAM};font-size:12px;opacity:.8">${v.sub}</span></a>`; };
-  return `<div style="width:${w}px;display:flex;flex-direction:column;gap:12px;margin-bottom:24px"><div style="font-family:${FAM};font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:${MARCA.paloDeRosa}">${b.app} · ${b.screen}</div><div style="font-family:Oranienbaum,serif;font-size:44px;line-height:1;color:${MARCA.plomo}">${VARIANTS[vk].label}</div><div style="display:flex;gap:10px;flex-wrap:wrap">${['antes', 'a', 'b'].map(pill).join('')}</div></div>`;
+  return `<div style="width:${w}px;display:flex;flex-direction:column;gap:12px;margin-bottom:24px"><div style="font-family:${FAM};font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:${MARCA.paloDeRosa}">${b.app} · ${b.screen}</div><div style="font-family:Oranienbaum,serif;font-size:44px;line-height:1;color:${MARCA.plomo}">${VARIANTS[vk].label}</div><div style="display:flex;gap:10px;flex-wrap:wrap">${VKS.map(pill).join('')}</div></div>`;
 };
 const frame = (inner, w, h, kind) => {
   const pad = kind === 'phone' ? 12 : 20; const rad = kind === 'phone' ? 58 : 44;
@@ -171,11 +184,11 @@ for (const b of ids) {
   const style = src.match(/<style>([^<]*)<\/style>/)[1];
   for (const m of src.matchAll(/src="((?:ill\/)?[A-Za-z0-9_-]+\.png)"/g)) assets.add(`${path.dirname(b.file)}/${m[1]}`);
   const kind = b.file.includes('/phone/') ? 'phone' : 'tablet';
-  for (const vk of ['antes', 'a', 'b']) {
+  for (const vk of VKS) {
     const v = VARIANTS[vk];
     const screenHtml = relink(vk === 'antes' ? body : theme(body, v), vk);
     const css = vk === 'antes' ? style : recolour(style, v);
-    const fw = pw + (kind === 'phone' ? 24 : 40); const bw = Math.max(fw, 560) + 64; const bh = ph + (kind === 'phone' ? 24 : 40) + 176 + 64;
+    const fw = pw + (kind === 'phone' ? 24 : 40); const bw = Math.max(fw, 760) + 64; const bh = ph + (kind === 'phone' ? 24 : 40) + 176 + 64;
     const html = `<!doctype html>
 <html lang="es">
 <head>
@@ -205,12 +218,12 @@ fs.writeFileSync(path.join(proj, 'support.js'), SUPPORT);
 // --- The system board: the palette, its roles in A and B, and the type scale. --------------------------------------------
 const sw = (hex, nameTxt, role, dark) => `<div style="display:flex;flex-direction:column;gap:8px;width:200px"><div style="height:120px;border-radius:20px;background:${hex};box-shadow:inset 0 0 0 1px rgba(74,74,74,.08);display:flex;align-items:flex-end;padding:14px;box-sizing:border-box"></div><span style="font-family:'Crimson Pro',serif;font-weight:600;font-size:20px;color:${MARCA.plomo}">${nameTxt} · ${hex}</span><span style="font-family:${FAM};font-size:14px;line-height:1.4;color:${MARCA.plomo}">${role}</span></div>`;
 const typeRow = (sample, spec, css) => `<div style="display:flex;align-items:baseline;gap:24px;padding:14px 0;border-bottom:1px solid ${TINT.hilo}"><span style="width:300px;font-family:${FAM};font-size:14px;color:${MARCA.plomo}">${spec}</span><span style="${css};color:${MARCA.plomo}">${sample}</span></div>`;
-const inkCol = (v) => `<div style="flex:1;display:flex;flex-direction:column;gap:14px;padding:28px;border-radius:24px;background:${MARCA.marfil};box-shadow:inset 0 0 0 1px ${TINT.hilo}"><span style="font-family:Oranienbaum,serif;font-size:34px;color:${v.ink}">${v.short}</span><span style="font-family:${FAM};font-size:15px;line-height:1.45;color:${v.ink}">Títulos, textos, botones y lo elegido en ${v.ink}. ${v.hero === 'light' ? 'La tarjeta principal pasa a Rosa empolvado con texto Plomo; el botón sólido es el único bloque oscuro.' : 'La tarjeta principal sigue en Rosa profundo con texto blanco, como hoy.'}</span><div style="display:flex;gap:12px;align-items:center"><span style="padding:14px 22px;border-radius:18px;background:${v.ink};color:${TINT.tarjeta};font-family:${FAM};font-weight:600;font-size:16px">Reservar esta clase</span><span style="padding:13px 21px;border-radius:18px;border:1.5px solid ${v.ink};color:${v.ink};font-family:${FAM};font-weight:600;font-size:16px">Ver mi reserva</span></div><div style="height:120px;border-radius:24px;padding:18px;box-sizing:border-box;${v.hero === 'light' ? `background:linear-gradient(150deg,${MARCA.rosaEmpolvado},${MARCA.arena});color:${v.ink}` : `background:linear-gradient(150deg,${v.inkSoft},${v.ink} 60%);color:${TINT.tarjeta}`}"><div style="font-family:${FAM};font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600">Tu próxima clase · lun 30</div><div style="font-family:'Crimson Pro',serif;font-weight:600;font-size:24px;margin-top:6px">09:00 · Mat Pilates</div><div style="font-family:${FAM};font-size:14px;margin-top:4px">Achumani · Daniela Ortiz</div></div></div>`;
-const sysW = 1400; const sysH = 1340;
+const inkCol = (v) => `<div style="flex:1;display:flex;flex-direction:column;gap:14px;padding:28px;border-radius:24px;background:${MARCA.marfil};box-shadow:inset 0 0 0 1px ${TINT.hilo}"><span style="font-family:Oranienbaum,serif;font-size:34px;color:${v.ink}">${v.short}</span><span style="font-family:${FAM};font-size:15px;line-height:1.45;color:${v.ink}">${v.solid ? `Títulos y textos en ${v.ink}. Botones, lo elegido y «1 lugar» en Rosa profundo ${v.solid} con texto blanco. La tarjeta principal en Rosa empolvado con texto Plomo, como en A.` : `Títulos, textos, botones y lo elegido en ${v.ink}. ${v.hero === 'light' ? 'La tarjeta principal pasa a Rosa empolvado con texto Plomo; el botón sólido es el único bloque oscuro.' : 'La tarjeta principal sigue en Rosa profundo con texto blanco, como hoy.'}`}</span><div style="display:flex;gap:12px;align-items:center"><span style="padding:14px 22px;border-radius:18px;background:${v.solid || v.ink};color:${TINT.tarjeta};font-family:${FAM};font-weight:600;font-size:16px">Reservar esta clase</span><span style="padding:13px 21px;border-radius:18px;border:1.5px solid ${v.ink};color:${v.ink};font-family:${FAM};font-weight:600;font-size:16px">Ver mi reserva</span></div><div style="height:120px;border-radius:24px;padding:18px;box-sizing:border-box;${v.hero === 'light' ? `background:linear-gradient(150deg,${MARCA.rosaEmpolvado},${MARCA.arena});color:${v.ink}` : `background:linear-gradient(150deg,${v.inkSoft},${v.ink} 60%);color:${TINT.tarjeta}`}"><div style="font-family:${FAM};font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600">Tu próxima clase · lun 30</div><div style="font-family:'Crimson Pro',serif;font-weight:600;font-size:24px;margin-top:6px">09:00 · Mat Pilates</div><div style="font-family:${FAM};font-size:14px;margin-top:4px">Achumani · Daniela Ortiz</div></div></div>`;
+const sysW = 1400; const sysH = 1400;
 const sys = `<div style="width:${sysW}px;height:${sysH}px;box-sizing:border-box;padding:56px;background:#FFFFFF;display:flex;flex-direction:column;gap:36px">
-<div style="display:flex;flex-direction:column;gap:8px"><span style="font-family:${FAM};font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:${MARCA.paloDeRosa}">Seguimiento 344 · el sistema</span><span style="font-family:Oranienbaum,serif;font-size:54px;color:${MARCA.plomo}">Las apps con el Brand Book</span><span style="font-family:${FAM};font-size:17px;line-height:1.5;color:${MARCA.plomo};max-width:900px">Los colores y las letras cambian en un solo lugar y llegan a todas las pantallas de las dos apps. Lo único por decidir es el color de la tinta: A o B.</span></div>
-<div style="display:flex;gap:24px">${sw(MARCA.plomo, 'Plomo cálido', 'Tinta en A: títulos, textos, el botón sólido.', true)}${sw(MARCA.paloDeRosa, 'Palo de rosa', 'Detalles, líneas, bloques medianos con letra grande.', true)}${sw(MARCA.rosaEmpolvado, 'Rosa empolvado', 'La franja de arriba, los bloques de color, la tarjeta principal en A.')}${sw(MARCA.arena, 'Arena cálida', 'Fondos secundarios, el difuminado de abajo del fondo.')}${sw(MARCA.marfil, 'Marfil', 'El fondo de todas las pantallas.')}${sw('#93615D', 'Rosa profundo', 'Tinta en B, como hoy. No está en el Brand Book.', true)}</div>
-<div style="display:flex;gap:24px">${inkCol(VARIANTS.a)}${inkCol(VARIANTS.b)}</div>
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-family:${FAM};font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:${MARCA.paloDeRosa}">Seguimiento 344 · el sistema</span><span style="font-family:Oranienbaum,serif;font-size:54px;color:${MARCA.plomo}">Las apps con el Brand Book</span><span style="font-family:${FAM};font-size:17px;line-height:1.5;color:${MARCA.plomo};max-width:900px">Los colores y las letras cambian en un solo lugar y llegan a todas las pantallas de las dos apps. Lo único por decidir es el color de la tinta: A, B o C.</span></div>
+<div style="display:flex;gap:24px">${sw(MARCA.plomo, 'Plomo cálido', 'Tinta en A y C: títulos y textos; en A también el botón sólido.', true)}${sw(MARCA.paloDeRosa, 'Palo de rosa', 'Detalles, líneas, bloques medianos con letra grande.', true)}${sw(MARCA.rosaEmpolvado, 'Rosa empolvado', 'La franja de arriba, los bloques de color, la tarjeta principal en A.')}${sw(MARCA.arena, 'Arena cálida', 'Fondos secundarios, el difuminado de abajo del fondo.')}${sw(MARCA.marfil, 'Marfil', 'El fondo de todas las pantallas.')}${sw('#93615D', 'Rosa profundo', 'Tinta en B, como hoy; en C, botones y lo elegido. No está en el Brand Book.', true)}</div>
+<div style="display:flex;gap:24px">${inkCol(VARIANTS.a)}${inkCol(VARIANTS.b)}${inkCol(VARIANTS.c)}</div>
 <div style="display:flex;flex-direction:column">
 ${typeRow('Reservar', 'Título de página · Oranienbaum 34', 'font-family:Oranienbaum,serif;font-size:34px')}
 ${typeRow('09:00', 'Hora grande · Oranienbaum 54', 'font-family:Oranienbaum,serif;font-size:54px;line-height:1')}
@@ -242,13 +255,13 @@ class Component extends DCLogic { renderVals() { return {}; } }
 // --- canvas.json: the system first, then one row per screen: every board of it in Antes, A and B side by side. -------------
 const index = { v: 3, createdOnFiles: { v: 1, at: new Date().toISOString().replace(/\.\d+Z$/, 'Z') }, title: 'Seguimiento 344 · las apps con el Brand Book', launch: { view: 'canvas' }, pages: [], boards: {}, order: [], notes: {}, designSystems: [] };
 index.boards['SYS-marca.dc.html'] = { x: 0, y: 300, w: sysW, h: sysH, title: 'Seguimiento 344 · el sistema con el Brand Book', is_interactive: true }; index.order.push('SYS-marca.dc.html');
-index.notes['n-sys'] = { x: 0, y: 20, text: 'El sistema: colores y letras del Brand Book, tinta A o B', kind: 'title1', maxW: 9000 };
+index.notes['n-sys'] = { x: 0, y: 20, text: 'El sistema: colores y letras del Brand Book, tinta A, B o C', kind: 'title1', maxW: 9000 };
 let y = 300 + sysH + 700;
 [...new Set(boards.map((b) => b.section))].forEach((s, i) => {
   index.notes[`n-${i}`] = { x: 0, y: y - 280, text: s, kind: 'title1', maxW: 9000 };
   let x = 0; let rowH = 0;
-  for (const id of [...new Set(boards.filter((b) => b.section === s).map((b) => b.file.replace(/^(antes|a|b)-/, '')))]) {
-    for (const vk of ['antes', 'a', 'b']) {
+  for (const id of [...new Set(boards.filter((b) => b.section === s).map((b) => b.file.replace(/^(antes|a|b|c)-/, '')))]) {
+    for (const vk of VKS) {
       const b = boards.find((q) => q.file === `${vk}-${id}`);
       index.boards[b.file] = { x, y, w: b.w, h: b.h, title: b.title, is_interactive: true }; index.order.push(b.file);
       x += b.w + 60; rowH = Math.max(rowH, b.h);
