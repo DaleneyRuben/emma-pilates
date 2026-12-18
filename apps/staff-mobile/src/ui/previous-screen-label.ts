@@ -31,6 +31,8 @@ export const screenTitles: Readonly<Record<string, string>> = {
   Freezes: "Congelamientos",
   Invoice: "Factura del pago",
   Invoices: "Facturas",
+  // Follow-up 339a (E-M10p): the eyebrow of «Lo que ganaste por mes».
+  MonthEarnings: "Lo que ganaste",
   MyPay: "Mis pagos",
   NewClient: "Nueva clienta",
   Notifications: "Notificaciones",

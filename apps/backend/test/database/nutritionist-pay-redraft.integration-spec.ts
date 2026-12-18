@@ -15,8 +15,8 @@ const january = new Date('2027-01-01T00:00:00.000Z');
 const midJanuary = new Date('2027-01-15T13:00:00.000Z');
 
 // Review finding 5 (PR #447): marking an Evaluation «Asistió» or «Faltó»
-// redrafts her open statement at once, like a Trainer's Attendance, so the
-// approval is not held for up to an hour by a stale «sin marcar» line.
+// redrafts its statement at once. AFT-027: the mark no longer changes the
+// pay, only how its line reads.
 describe('nutritionist pay redrafted on evaluation attendance', () => {
   let world: EvaluationTestWorld;
 
@@ -85,7 +85,7 @@ describe('nutritionist pay redrafted on evaluation attendance', () => {
     });
   };
 
-  it('pays the Evaluation in her open draft as soon as she marks it', async () => {
+  it('rewrites her Evaluation’s line as soon as she marks it', async () => {
     const prisma = world.prisma;
     const evaluation = await unmarkedEvaluation(
       new Date('2027-01-12T14:00:00.000Z'),
@@ -108,19 +108,24 @@ describe('nutritionist pay redrafted on evaluation attendance', () => {
     }).draftMonth(january);
     const open = () =>
       prisma.payStatement.findFirstOrThrow({
-        where: {
-          staffMemberId: gabriela,
-          periodStart: january,
-          deletedAt: null,
-        },
+        where: { evaluationId: evaluation.id, deletedAt: null },
         select: {
           id: true,
           totalCentavos: true,
-          lines: { where: { deletedAt: null }, select: { kind: true } },
+          lines: {
+            where: { deletedAt: null },
+            select: { kind: true, detail: true },
+          },
         },
       });
+    // AFT-027 (follow-up 339a, owner answer 1): paid unmarked too.
     const drafted = await open();
-    expect(drafted.lines).toEqual([{ kind: 'ATTENDANCE_PENDING' }]);
+    expect(drafted).toMatchObject({
+      totalCentavos: 5_000,
+      lines: [
+        { kind: 'EVALUATION', detail: 'mar 12 ene · Julia Rocha · sin marcar' },
+      ],
+    });
 
     await createPrismaEvaluationAttendance(
       prisma,
@@ -133,7 +138,7 @@ describe('nutritionist pay redrafted on evaluation attendance', () => {
     expect(await open()).toEqual({
       id: drafted.id,
       totalCentavos: 5_000,
-      lines: [{ kind: 'EVALUATION' }],
+      lines: [{ kind: 'EVALUATION', detail: 'mar 12 ene · Julia Rocha' }],
     });
   });
 });

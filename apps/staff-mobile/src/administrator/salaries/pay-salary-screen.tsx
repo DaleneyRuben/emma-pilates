@@ -26,13 +26,7 @@ import { useIsTablet } from "../../ui/use-is-tablet";
 import { PaySalaryHero } from "./pay-salary-hero";
 import { ChangeRow, LinkRow, ValueLinkRow } from "./pay-salary-rows";
 import type { SalariesParams } from "./salaries-screen";
-import {
-  firstName,
-  paidOnLabel,
-  payMonthName,
-  salaryLinesRow,
-  salaryRoleLabel,
-} from "./salary-format";
+import { firstName, paidOnLabel, payEyebrow, salaryLinesRow } from "./salary-format";
 import { approvalRefusal } from "./salary-refusals";
 import { SalaryLinesScreen } from "./salary-lines-screen";
 import { SalaryPayoutQrScreen } from "./salary-payout-qr-screen";
@@ -145,7 +139,7 @@ function PayRow({ initialSide, row }: { initialSide?: PaySalarySide; row: StaffP
   const header = (
     <ScreenHeader
       backLabel={backLabel}
-      eyebrow={`${salaryRoleLabel(row)} · ${payMonthName(row)}`}
+      eyebrow={payEyebrow(row)}
       eyebrowBare
       onBack={() => navigation.goBack()}
       title={name}

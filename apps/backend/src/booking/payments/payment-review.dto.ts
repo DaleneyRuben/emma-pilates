@@ -222,6 +222,12 @@ export class DecidedPaymentDto {
     description: 'Follow-up 331: true while the Observation holds her Plan',
   })
   paused?: boolean;
+
+  @ApiPropertyOptional({
+    description:
+      'AFT-042: her new receipt arrived and waits in «Por confirmar». Older builds ignore it.',
+  })
+  regularizationPending?: boolean;
 }
 
 export class DecidedPaymentPageDto {

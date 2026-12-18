@@ -24,7 +24,7 @@ env:
     visible: "Cómo funciona el estudio"
     timeout: 15000
 - scrollUntilVisible:
-    element: "Sin límite de clases por semana"
+    element: ".*Sin límite de clases por semana.*"
     direction: DOWN
 - takeScreenshot: client-usability-2-rules
 # A second tap on the focused tab returns Perfil to its first screen.
@@ -32,9 +32,19 @@ env:
     id: "tab-profile"
 - tapOn:
     id: "tab-profile"
-- extendedWaitUntil:
-    visible: "El estudio.*"
+# On an Android phone «El estudio» sits below the fold (AFT-019). Scrolling
+# until a row two below it shows keeps «El estudio» clear of the floating tab
+# bar, which on iPhone covered it and took the tap (final round 2, 6.1).
+- scrollUntilVisible:
+    element: "Preguntas frecuentes"
+    direction: DOWN
     timeout: 15000
+# A little further, so «El estudio» is well above the bar on any screen
+# (independent review: «Preguntas frecuentes» may count as visible under it).
+- swipe:
+    start: "50%,60%"
+    end: "50%,40%"
+- assertVisible: "El estudio.*"
 - takeScreenshot: client-usability-3-profile
 - tapOn: "El estudio.*"
 - extendedWaitUntil:

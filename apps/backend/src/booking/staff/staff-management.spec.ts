@@ -58,6 +58,10 @@ describe('createStaffMember', () => {
       // FIX-081: unsent, the gender is the feminine form labels used so far.
       gender: 'female',
       branchIds: ['centro'],
+      payPeriod: {
+        period: 'MONTHLY',
+        effectiveFrom: new Date('2026-09-23T00:00:00.000Z'),
+      },
       pendingExpiresAt: new Date(now.getTime() + 30 * day),
       activationExpiresAt: new Date(now.getTime() + 7 * day),
     });

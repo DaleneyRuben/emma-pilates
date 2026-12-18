@@ -9,6 +9,7 @@ const row = (
   month: new Date('2026-11-01T00:00:00.000Z'),
   periodStart: new Date('2026-11-01T00:00:00.000Z'),
   periodEnd: new Date('2026-12-01T00:00:00.000Z'),
+  evaluationId: null,
   state: 'DRAFT',
   totalCentavos: 350_000,
   salaryPaymentId: null,
@@ -113,12 +114,56 @@ describe('pay statement view', () => {
       expect(view.lines.map((line) => line.kind)).toEqual(['class']);
     });
 
+    // AFT-027 (E-M01q): her closed period names the class to save.
+    it('names her classes still without Attendance', () => {
+      const view = toOwnView(
+        row('TRAINER', [
+          {
+            kind: 'ATTENDANCE_PENDING',
+            detail:
+              'mar 15 dic · 19:00 · Centro · Reformer · Falta tomar asistencia',
+            amountCentavos: 0,
+          },
+        ]),
+      );
+      expect(view).toHaveProperty('missingAttendance', [
+        { day: 'mar 15 dic', time: '19:00', classType: 'Reformer' },
+      ]);
+      expect(toView(row('TRAINER', lines))).not.toHaveProperty(
+        'missingAttendance',
+      );
+    });
+
     it('never gives a Nutritionist or a Coordinator the class counts', () => {
       for (const role of ['NUTRITIONIST', 'COORDINATOR'] as const) {
         const view = toView(row(role, lines));
         expect(view).not.toHaveProperty('classesWithoutAttendance');
         expect(view).not.toHaveProperty('classesInReview');
       }
+    });
+  });
+
+  // AFT-027: one label for each statement on every surface.
+  describe('period label', () => {
+    it('names the period, or the Evaluation by its Client', () => {
+      expect(toView(row('COORDINATOR')).periodLabel).toBe('Noviembre');
+      expect(
+        toView({
+          ...row('NUTRITIONIST', [
+            {
+              kind: 'EVALUATION',
+              detail: 'mié 16 dic · Mariana Peña · sin marcar',
+              amountCentavos: 5_000,
+            },
+          ]),
+          evaluationId: '33333333-3333-4333-8333-333333333333',
+          periodStart: new Date('2026-12-16T00:00:00.000Z'),
+          periodEnd: new Date('2026-12-17T00:00:00.000Z'),
+        }),
+      ).toMatchObject({
+        periodLabel: 'Evaluación · Mariana Peña',
+        evaluationId: '33333333-3333-4333-8333-333333333333',
+      });
     });
   });
 });

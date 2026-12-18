@@ -28,6 +28,8 @@ import { useSamePeriodStatement } from "./use-same-period-statement";
 import { otherPayments, paySummary, statementStatus } from "./pay-ledger";
 import { PaySummaryCard } from "./pay-summary-card";
 import { PayoutQrRow } from "./payout-qr/payout-qr-row";
+import { HeldPeriodNotice } from "./held-period-notice";
+import { ProfileRow } from "./profile-row";
 import { UnpaidWorkLinks } from "./unpaid-work-link";
 import { latestUnpaidWork } from "./pay-unpaid-work";
 import { useOwnPay } from "./use-own-pay";
@@ -35,7 +37,8 @@ import { useOwnPay } from "./use-own-pay";
 type PayNavigation = {
   goBack: () => void;
   navigate: (
-    ...args: ["AgendaTab"] | ["PayoutQr"] | ["PayStatement", { statementId: string }]
+    ...args:
+      ["AgendaTab"] | ["PayoutQr"] | ["MonthEarnings"] | ["PayStatement", { statementId: string }]
   ) => void;
 };
 
@@ -72,6 +75,18 @@ export function StaffPayScreen() {
   const qrRow = tab ? (
     <IconRowGroup>
       <PayoutQrRow label="Mi QR de cobro" onPress={() => navigation.navigate("PayoutQr")} />
+    </IconRowGroup>
+  ) : null;
+  // Follow-up 339a (E-M01p, E-M02p, E-M03p): its own card over her QR.
+  // The Assistant opens Mis pagos from Perfil and has no board for it.
+  const monthsRow = tab ? (
+    <IconRowGroup>
+      <ProfileRow
+        icon="bars"
+        label="Lo que ganaste por mes"
+        onPress={() => navigation.navigate("MonthEarnings")}
+        testID="pay-month-earnings"
+      />
     </IconRowGroup>
   ) : null;
   if (pay.pending) {
@@ -128,8 +143,15 @@ export function StaffPayScreen() {
     >
       {/* E-M01T: beside the statement the panel shows the total; the list holds no summary. */}
       {summary === null || split ? null : <PaySummaryCard summary={summary} />}
+      {/* AFT-027 (E-M01q, option A): the aviso and the outlined way to save it. */}
+      {summary?.blocked === undefined || split ? null : (
+        <HeldPeriodNotice
+          onSave={() => navigation.navigate("AgendaTab")}
+          text={summary.blocked.text}
+        />
+      )}
       {/* E-M01, E-M01f: under the card; beside the statement (M01T) the panel carries it. */}
-      {split ? null : (
+      {split || summary?.blocked !== undefined ? null : (
         <UnpaidWorkLinks lines={unpaid} onPress={() => navigation.navigate("AgendaTab")} />
       )}
       {statements.length === 0 ? null : (
@@ -152,6 +174,7 @@ export function StaffPayScreen() {
           title={statements.length === 0 ? "Pagos" : "Otros pagos"}
         />
       )}
+      {monthsRow}
       {qrRow}
     </FootScrollView>
   );

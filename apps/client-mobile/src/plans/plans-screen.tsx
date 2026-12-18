@@ -6,12 +6,10 @@ import {
 import {
   colors,
   Glyph,
-  illustrations,
   QueryFailure,
   radii,
   Screen,
   ScreenTopBar,
-  StateScreen,
   spacing,
   surfaces,
   TabletGrid,
@@ -22,6 +20,8 @@ import { useIsFocused, useNavigation } from "@react-navigation/native";
 import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
+import { comingSoonTitle } from "../presale/coming-soon";
+import { PresaleWelcome } from "../presale/presale-request";
 import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { usePaymentStanding } from "../payments/payment-standing";
@@ -115,18 +115,19 @@ export function PlansScreen({ route }: { route?: { params?: PlansParams } }) {
         backLabel={backLabel}
         fullBleed
         onBack={() => navigation.goBack()}
-        title="Elige tu plan"
+        title={
+          plans.data?.status === 200 && plans.data.data.length === 0
+            ? comingSoonTitle
+            : "Elige tu plan"
+        }
       />
       {plans.isPending || paymentPending || blocked ? (
         <PlansLoading />
       ) : plans.isError || plans.data.status !== 200 ? (
         <QueryFailure label="No pudimos cargar los planes." onRetry={() => void plans.refetch()} />
       ) : plans.data.data.length === 0 ? (
-        <StateScreen
-          illustration={illustrations.side}
-          layout="ground"
-          title="Por ahora no hay planes disponibles."
-        />
+        // Follow-up 338b (C08m): no Plan is visible yet, so what is coming.
+        <PresaleWelcome />
       ) : (
         <PlanList
           onOpen={(planId) => navigation.navigate("PlanDetail", { planId })}

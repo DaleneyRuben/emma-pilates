@@ -4,6 +4,7 @@
  * Emma Pilates API
  * OpenAPI spec version: 1.0.0
  */
+import type { MissingAttendanceDto } from "./missingAttendanceDto";
 import type { PayStatementDtoState } from "./payStatementDtoState";
 import type { PayStatementLineDto } from "./payStatementLineDto";
 
@@ -17,6 +18,13 @@ export interface PayStatementDto {
   periodStart: string;
   /** BKO-009: the day after the last day paid (exclusive) */
   periodEnd: string;
+  /**
+   * AFT-027: the Evaluation a Nutritionist’s statement pays, one statement each; null for a period. Optional for older readers.
+   * @nullable
+   */
+  evaluationId?: string | null;
+  /** AFT-027: the label every surface shows, «Miércoles 16 dic», «Semana 7–13 dic», «1–15 dic», «Diciembre» or «Evaluación · Mariana Peña». Optional for older readers. */
+  periodLabel?: string;
   /** Finding 105: the first Bolivia day the statement can be approved (a Trainer the day after the period, the Coordinator seven days later) */
   approvableOn: string;
   state: PayStatementDtoState;
@@ -36,4 +44,6 @@ export interface PayStatementDto {
   classesWithoutAttendance?: number;
   /** Retest OBS22: a Trainer's classes in the period in review (attendance_in_review: she marked someone attended, the front desk recorded no arrival; Bs 0 until the Administrator answers). Only on Trainer statements; her own statements leave those lines out. */
   classesInReview?: number;
+  /** AFT-027 (E-M01q): on a Trainer's own statement, each class still waiting for its Attendance. Only on her own Trainer statements. */
+  missingAttendance?: MissingAttendanceDto[];
 }

@@ -90,6 +90,8 @@ numbered tests.
 | Staff app redesign round 2 | Every sheet closes from its X; a disabled button reads its reason; errors in red; «N/8 reservas»; the Assistant's «Clase» with «Llegó» and «Agregar una clienta»; a blind cash count; Ventas and «¿Te equivocaste?»; the Administrator's Inicio, the Confirmar pago queue, Asistencia por revisar, Días libres and Venta con error; Evaluaciones in Horario with «Liberar horario» or «Cancelar evaluación»; the Coordinator's Inicio, Para contactar and Anotar contacto; Pedir días libres and a «Hasta» on availability (Test 236) | Needs the API and migrations from `feature/staff-usability-batch`; voiding a sale stays on the admin web |
 | Classes without attendance and unmarked evaluations | The Trainer's agenda card «Falta tomar asistencia» with «+N clases más sin asistencia» and its sheet; Mis pagos lists only what is paid with «N clases sin asistencia · no se pagan todavía»; the Nutritionist's «Sin marcar» section and «Asistió» / «Faltó» from the start time with no limit; approval refused while something is unmarked (Test 237) | The cutoff `attendanceMarkingSince` = 1 Dec 2026 waits for the owner's confirmation |
 | Client app redesign round 2 | No loose helper lines; «Cancela y vuelve a tu plan hasta» everywhere; the waitlist tag and «Lista de espera cerrada»; blocked bookings as disabled buttons with their reason; plans as «8 clases» with «Clase suelta · Bs 80 · 30 días»; shorter Mi plan, evaluation, Perfil and access copy (Test 238) | Lines that follow the cancellation window need the studio rules from the same API |
+| Six fixes for 1.6.0 | Revisados tags an observed sale «Nuevo comprobante» once her new receipt arrived, as Por confirmar does; an enabled button's outline is solid on Android («Confirmar cambio», «Guardar en fotos»); toggling «Llegó» reopens the Session's one attendance review; the Maestro flows welcome-and-studio and late-cancel run on Android; the staff email budget waits its turn under load; the password stays filled while signing in (Test 244) | Revisados needs the API of the same release; the Maestro flows need API_URL and a disposable database |
+| Invoice zoom and the payout QR | The invoice PDF viewer (Staff «Factura del pago», Client Factura) zooms on Android too: a two-finger pinch from 1× to 4× around the fingers, a drag while zoomed, a double tap for 2× and back; the Staff Administrator saves Pagar sueldo's «QR de cobro» to Photos and shares it (Test 243) | On the Android emulator a two-finger pinch needs a real trackpad or Ctrl-drag; `adb` cannot inject one |
 
 ## Where each designed screen is tested
 
@@ -3966,6 +3968,10 @@ The following are not ready for manual product testing:
   production») until the `emma-pilates-website` Pages project, its two
   custom domains, and the `www` Redirect Rule are created after the merge
   (AFT-045); until then only the local check runs;
+- from the invoice zoom (Test 243): an automated two-finger pinch on the
+  Android emulator. `adb shell input` has one finger and the emulator
+  console's multi-touch events arrive as a scroll; pinch by hand with Ctrl and
+  a drag in the emulator window, or on a real phone;
 - from the walkthrough fixes without new design (Test 198): the app copy for
   a host whose code is not active yet («Activa tu código comprando un plan»,
   «El código de Lucía todavía no está activo») waits for its design; the
@@ -14977,3 +14983,433 @@ Once AFT-045 has created the project and domains:
    the logo on Marfil with the title «Emma Pilates Studio · Muy pronto».
 5. `https://app.emmapilatesstudio.com/privacidad/` still answers `200`, and
    an email to `soporte@emmapilatesstudio.com` still arrives.
+
+## Test 243: invoice zoom on Android and the payout QR (AFT-014, AFT-015, 2026-12-17)
+
+The invoice viewer is the shared `PdfInvoice` in both apps. iOS zooms with the
+native scroll view as before; Android now zooms with gesture-handler and
+Reanimated, both already in the 1.5.0 binaries, so it would fit an OTA, but it
+reaches users with the 1.6.0 native build (AFT-051). Use a
+copy of `emma_vacia` with the API of this branch, a cash sale for a Client with
+invoice data and a two-page PDF invoice attached by the Staff, and a payout QR
+uploaded by a Trainer or the Assistant. Check on the iPhone 16 Pro, the iPad, the
+Android phone emulator and the `Pilates_Tablet` AVD.
+
+A. **Staff viewer.** As the Administrator: Inicio › Facturas por subir ›
+   Subidas › the Client › «Ver la factura». The viewer opens with «<file>.pdf ·
+   1 de 2» and the first page at full width.
+B. **Pinch (both platforms).** Pinch out with two fingers: the page grows around
+   the fingers up to 4× and no further; pinching in stops at 1×. On Android,
+   while zoomed one finger drags the page and stops at its edges, and the pages
+   do not scroll; back at 1× they scroll again. On iOS the native zoom is
+   unchanged.
+C. **Double tap (Android).** Double-tap a line of small print: it zooms to 2×
+   around that point. Double-tap again: back to 1×, the page centred. While
+   zoomed, two fingers both zoom and move the page; lift one and the drag goes
+   on without a jump. Start a pinch with one finger already moving down the
+   pages: it still zooms. Close the viewer and open it again: it starts at 1×.
+D. **Client viewer.** As the Client: Mis facturas › the invoice › «Ver · 2
+   páginas»: the same viewer, «Factura · 1 de 2», with B and C.
+E. **Payout QR (Staff, Administrator).** Sueldos › a Staff Member with a QR ›
+   «QR de cobro · Ver» (E-D36; on a tablet beside the pay screen, E-D36T and
+   E-D36fT). «Guardar en fotos» asks once for permission to add photos, then
+   reads «Guardado en Fotos.» and the image `qr-de-cobro-….jpg` is in the
+   gallery. «Compartir» opens the system share sheet with that JPEG (on the iPad
+   a popover).
+
+## Test 244: fixes for the 1.6.0 build (AFT-042, AFT-043, AFT-035, AFT-019, AFT-036, AFT-020, AFT-047, 2026-12-17)
+
+Same setup as Test 243: a copy of `emma_vacia`, the API and worker of this
+branch, and both apps on this branch. These reach users with the 1.6.0 native
+build (AFT-051), with no OTA before it.
+
+A. **One state per observed payment (Staff, Administrator, AFT-042).** Mark a
+   confirmed transfer «El dinero no llegó». Pagos › Revisados: its row reads
+   «El dinero no llegó · <name> · <hh:mm>» with the tag «Esperando nuevo
+   comprobante». As the Client, upload a new receipt from «Regularizar mi
+   pago». Back in Revisados (pull to refresh): the same row now has the tag
+   «Nuevo comprobante», as its row in Por confirmar does, and never «Esperando
+   nuevo comprobante». Confirm the new receipt: the row loses the tag.
+   `GET /api/v1/administrator/payments/decided` answers
+   `regularizationPending: true` for it while the receipt waits.
+B. **Solid outlines on Android (AFT-043).** As the Assistant: a class › a
+   Client › «Cambiar de clase». «Confirmar cambio» is dashed until a class is
+   chosen, then solid, in Rosa profundo, filled. As the Administrator: Sueldos ›
+   a Staff Member › «QR de cobro · Ver»: «Guardar en fotos» and «Compartir» are
+   solid outlines on the Android phone and tablet (they were dashed). iOS looks
+   as before.
+C. **One attendance review per Session (Staff, AFT-035).** A Trainer saves
+   attendance with someone «Asistió» whom the front desk never marked «Llegó»:
+   Inicio › «Asistencia por revisar» lists the class once and every
+   Administrator gets one notice. As the Assistant, mark her «Llegó»: the review
+   leaves the list. «Deshacer»: it comes back, the same review with its first
+   time, and no new notice (an Administrator added since gets hers, once).
+   Repeat «Llegó» and «Deshacer» a few times: still one review, one notice. In the database `back_office.attendance_reviews` holds
+   one row for that Session.
+D. **Maestro flows (Client, AFT-019).** On a disposable database with the
+   API: `welcome-and-studio` passes on the Android phone (it scrolls to «El
+   estudio») and on the iPhone; `late-cancel` passes on both: it seeds a class
+   about 10 minutes away booked by Lucía and a new Client, «Cancelar reserva»
+   opens the class with the late sheet up (AFT-017a), and «Cancelar y descontar
+   la clase» cancels it.
+E. **Integration suite (AFT-036).** `pnpm --filter @pilates/backend
+   test:integration` runs with a 4 GB heap like CI;
+   `staff-email-budget.integration-spec.ts` passes, including a request that
+   waits six seconds behind another on the same Account's lock.
+F. **Studio rules copy (AFT-020).** Perfil › El estudio › Cómo funciona el
+   estudio and the public page /soporte say: cancel up to 2 h 30 before, a
+   later cancel deducts the class, 10 minutes of tolerance, anti-slip socks are
+   mandatory, and never call a cancellation «gratis». Nothing changed: this
+   check found them already right.
+G. **Superseded by Test 248 (follow-up 340): skip.** **The password stays filled while signing in (both apps, AFT-047).** On a
+   phone with Face ID or a fingerprint enrolled (where the app offers biometric
+   sign-in; elsewhere the field was never emptied), type the email and password
+   and tap «Iniciar sesión»: while the button spins the
+   password field keeps its dots, never blank, in both apps on iOS and Android.
+   With a wrong password the refusal shows and the field holds what she typed
+   (the eye shows it). On iOS 26 with Face ID enrolled a successful sign-in
+   offers no «Save Password?»; on Android no «Save password to Google?». Sign
+   a Client in to the Staff app: she stays on Login and the field is empty and
+   can be typed in again.
+
+## Test 245: «Muy pronto» and «Avísame» while no Plan is visible (AFT-048, follow-up 338b, 2026-12-17)
+
+Same setup as Test 243, with migration `20261217120000_presale_interests`
+applied. As the Administrator, hide every Plan (Planes › each Plan ›
+«Ocultar»; a Bs 0 courtesy Plan does not count). Use three Clients: one with a
+valid mobile, one without a mobile, and one who already asked. Check each
+screen on the phone and the tablet (landscape on Android).
+
+A. **Coming-soon screens (C02m, C08m, C12v, C03s).** Inicio
+   shows the «Muy pronto» card «Abrimos Emma Pilates Studio», «Ver lo que
+   viene», «Avísame cuando empiece la preventa», and the shortcuts «El estudio»
+   and «Cómo funciona el estudio». Elige tu plan has the title «Muy pronto
+   abrimos Emma Pilates Studio» and the three offer rows. Mi plan reads «Los
+   planes llegan muy pronto.» with «Ver lo que viene». Horario on an empty day
+   with no filter reads «El horario llega muy pronto.».
+B. **«Avísame» with a valid mobile, notifications never asked (C08m4,
+   C02m2).** Tap «Avísame…» on Inicio: the request is saved at once
+   (`booking.presale_interests` has her row), no mobile sheet opens, and the
+   «Te avisamos cuando empiece la preventa» sheet with «Activar
+   notificaciones» does. Whatever she answers, the button is gone, the card's
+   label reads «Te avisaremos», and Elige tu plan says «Te avisaremos cuando
+   empiece la preventa.».
+C. **«Avísame» without a mobile (C08m3).** Dismiss Inicio's own «Agrega tu
+   celular», open Elige tu plan and tap «Avísame…»: her row is saved first,
+   then «Agrega tu celular» opens. Close it with ✕: the request stays, and the
+   notifications offer opens right after (check it is not lost on iOS as the
+   first sheet slides away). Repeat with a new Client and save a mobile
+   instead: «Celular guardado», then the offer.
+D. **Already allowed or denied.** With notifications allowed (or denied in
+   Settings), «Avísame» shows no offer; the confirmation shows at once.
+E. **Clientas › «Avísame» (RW-clientas-avisame, laptop and phone width).**
+   The chip «Avísame · N» is second, after «Todas». Under it: the bell line
+   «N clientas pidieron que les avisemos cuando empiece la preventa. Les llega
+   una notificación cuando hagas visibles los planes.», newest first, each row
+   with «Pidió aviso el …» under her name and her mobile or «Sin celular».
+   «Exportar CSV» downloads `clientas-avisame-<día>.csv` whose last column
+   «Pidió aviso» holds the Bolivia day. A Client who closes her account leaves
+   the list and the count.
+F. **The preventa push (C19p).** Make one Plan visible (Planes › «Mostrar»).
+   Within a minute each Client who asked (and still has an open Account) gets
+   «¡Empezó la preventa de Emma Pilates Studio!» / «Ya puedes elegir tu plan
+   en la app.»; tapping it opens Elige tu plan. Notificaciones keeps it with
+   «Ver los planes». Hide and show the Plan again: nobody gets it twice. A
+   Client who asks after the Plan is visible gets it within a minute. A closed
+   account gets nothing. `booking.presale_interests.notified_at` is set for
+   each one told.
+G. **Plans visible again.** With a Plan visible, Inicio, Elige tu plan, Mi plan
+   and Horario show their usual screens; Clientas keeps the «Avísame» chip.
+
+## Test 246: pay periods, each Evaluation paid apart and «Lo que ganaste por mes» (AFT-026 to AFT-030, ADR-0116, 2026-12-17)
+
+Same setup as Test 243, with migration `20261218120000_staff_pay_periods`
+applied (every live Trainer starts Mensual from the month she was created). On
+the admin web, as the Administrator, give the fixture Trainers the boards'
+periods: Mónica Diario, Daniela Semanal, Andrea Quincenal. Leave one class of
+Andrea's in her last closed quincena without Attendance. Check each staff
+screen on the phone and the tablet (landscape on Android).
+
+A. **Nuevo miembro (RW-personal-nuevo-periodo, laptop and phone width).**
+   «Período de pago» shows after «Sucursales asignadas» only for Instructora,
+   with Mensual chosen. Create one as Semanal: `back_office.staff_pay_periods`
+   has her `WEEKLY` row from today. A Coordinadora or an Asistente shows no
+   chips.
+B. **Editar miembro (RW-personal-periodo).** Change an Instructora's period:
+   the help line says from which day it applies and that the leftover days are
+   paid apart. Pick her current period again: the waiting change is withdrawn.
+   The audit has `staff_member.pay_period_changed`.
+C. **Sueldos on the phone (E-D31p).** «Por pagar · N» counts payments. Each row
+   names its period: «Miércoles 16 dic», «Semana 7–13 dic», «Evaluación ·
+   Mariana Peña». «Más adelante» lists the running periods with «· desde el
+   18 dic» and Andrea's held quincena with «· falta 1 asistencia»; a period
+   held only by a class in review reads «· asistencia en revisión», as the web
+   (final round 2). «Pagado»
+   says «· pagado el 16 dic», an Evaluation «Evaluación de Sofía · pagado el
+   15 dic».
+D. **Pagar sueldo (E-D32p, E-D32r, E-D32q, E-D35q).** Daniela's week reads
+   «Instructora · semana 7–13 dic» and «10 clases × Bs 65». Mónica's day reads
+   «Instructora · miércoles 16 dic». Gabriela's Evaluation reads «Evaluación
+   del mié 16 dic», «1 evaluación × Bs 50», and the «Evaluación» row «Mariana
+   Peña · sin marcar» opens the detail with «Cada evaluación se paga por
+   separado, apenas se hace: con «Asistió», «Faltó» o sin marcar.». Pay it
+   with a receipt: the Nutritionist gets «Te pagamos Bs 50 por una
+   evaluación.» / «Mariana Peña, mié 16 dic.», a Trainer «Te pagamos Bs 650
+   por la semana 7–13 dic.».
+E. **Sueldos on the web (RW-sueldos-por-periodo, -nutricionista-cel,
+   -periodo-falta-asistencia).** The cards Por pagar, Ya pagado and «Se paga
+   más adelante» (the same total as the phone's «Más adelante»), one row per
+   Evaluation («Evaluación de Mariana Peña, mié 16 dic»), each row with its role
+   and period, the pay panel («Nutricionista · evaluación del mié 16 dic»,
+   «Pagar Bs 50»), and Andrea's quincena with «Falta 1 asistencia» and «Pagar»
+   disabled. In «Otro período» a week reads «Semana del lun 7 al dom 13 dic»
+   and the held quincena shows «Falta guardar la asistencia de Reformer del
+   mar 15 dic, 19:00: se aprueba cuando se guarde.» with no «Aprobar».
+F. **Mis pagos, Trainer (E-M01p, E-M01r, E-M01q).** Daniela: «Tu pago de esta
+   semana», «Semana 14–20 dic · 6 clases dictadas · puede cambiar»; Historial
+   «En curso», «En revisión», «1–6 dic · Pagado el lun 7 dic». Mónica: «Tu pago
+   de hoy». Andrea: «Tu pago del 1 al 15 dic», «Quincena cerrada · 19 clases
+   dictadas», the aviso «Falta guardar la asistencia de Reformer del mar 15
+   dic, 19:00. Tu quincena se revisa cuando la guardes.» and the outlined
+   «Guardar asistencia», which opens her agenda; Historial «Falta 1
+   asistencia».
+G. **Mis pagos, Nutritionist and Coordinator (E-M03p, E-M02p).** Gabriela:
+   «Por cobrar», «2 evaluaciones · cada una se paga aparte»; one row per
+   Evaluation this week («Evaluación · mié 16 dic», «Mariana Peña · por
+   cobrar»), earlier paid weeks as one row, November «Por mes, antes del
+   cambio». The Coordinator's screen is as before plus the new row.
+H. **«Lo que ganaste por mes» (E-M10p, E-M10q, E-M10c, E-M10n).** The row
+   above «Mi QR de cobro» opens the month: its total, «pagado / por cobrar»,
+   its periods (a week across two months counts only this month's classes),
+   and earlier months, each of which opens. The Coordinator's month shows
+   base, new clients and «Por calcular» for the bonus with «hasta hoy»; the
+   Nutritionist's counts her Evaluations.
+I. **Notices at 09:00 (E-F06p, E-F07p).** Run the worker on the day a period
+   becomes payable. The Administrator gets «Sueldos por pagar · Bs …» /
+   «Mónica, Daniela y Gabriela ya se pueden pagar» and, for Andrea, «Andrea
+   Suárez · 1–15 dic» / «Sueldo sin revisar · falta 1 asistencia», both first
+   in «Por revisar» and opening Sueldos; on the lock screen they read «Sueldos
+   por pagar» and «Un sueldo sin revisar». Andrea gets «Falta la asistencia de
+   Reformer (mar 15 dic)» / «Guárdala para revisar tu quincena.», which opens
+   Mis pagos. Running the worker again that day sends nothing new. The
+   notice names what became payable since the last one: an Evaluation held
+   after 09:00 is named the next morning, and after a day the worker missed,
+   the next notice names both days' payments. A period with a class still in
+   review reads «Sueldo sin revisar · 1 clase en revisión», stays out of
+   «Sueldos por pagar», and sends the Trainer nothing.
+
+## Test 247: the invoice viewer on the light ground and on tablets, and the payout QR on tablets (AFT-049, AFT-053, follow-ups 341 and 341a, 2026-12-17)
+
+Same setup as Test 243. Boards: phone `staff/phone/E-D29`, `client/phone/C17v`;
+tablet `staff/tablet/E-D29T`, `E-D29TH`, `E-D29T2`, `client/tablet/17Tv` (and its
+`-horizontal` and `-android`), `E-D36T`, `E-D36TH`, `E-D36T2`, `E-D36fT`,
+`E-D36fTH`, `E-D36fT2`. Check on all four devices, the iPad in both
+orientations.
+
+A. **Light ground (phone and tablet, both apps).** Open a two-page PDF invoice
+   (Staff «Factura del pago», Client Factura). The viewer has the screens'
+   `rosa[50]` ground, not Rosa profundo; the status bar text is dark; the ✕ and
+   «… · 1 de 2» are Rosa profundo; each page is a white card with a 1 pt Rosa
+   arcilla rule and the soft card shadow, 12 pt apart; «Cambiar archivo»
+   (staff) and «Descargar» (client) are the solid Rosa profundo button.
+B. **Phone.** The page fills the width less 16 pt on each side; the button is
+   under the pages.
+C. **Tablet portrait (iPad, `Pilates_Tablet` in portrait if available).** One
+   centred 560 pt column: the header, the pages and the button all 560 pt wide.
+D. **Tablet landscape (iPad, `Pilates_Tablet`).** Each page fits the height
+   (about 450 × 636 on the iPad); the header and the button narrow to the
+   page's width; the button is in view without scrolling; the next page comes
+   with a scroll.
+E. **Zoom.** Pinch (and double tap on Android) still zoom as in Test 243, on
+   phones and tablets; a zoomed page uses the screen's whole width, never cut
+   at the column's edge (final round 2: it was cut on `Pilates_Tablet`). Two
+   quick swipes never zoom (a moving finger is no double tap). The counter
+   names the page that fills most of the view: with page 2 over half of it,
+   «2 de 2»; a short last page counts once the scroll reaches its end. A
+   double tap still zooms when the two taps land a little apart. A zoomed page
+   pans only to its own edges: a hard pan either way never shows a blank strip
+   beside it, on any device. On a tablet a double tap zooms the page to the
+   screen's whole width (at least 2×).
+F. **Not changed.** The invoice photo (E-D21b), the payment receipt (E-D04g) and
+   the receipt in Mis pagos (E-M01i) still open on Rosa profundo.
+G. **Payout QR on tablets (E-D36T, E-D36fT).** As the Administrator: Sueldos ›
+   a Staff Member with a payout QR › «Ver QR», on the iPad in landscape and the
+   `Pilates_Tablet`. Pagar sueldo stays on the left and the QR on the right,
+   with «Guardar en fotos», «Compartir» and «Avisar un problema»; «Guardar en
+   fotos» shows «Guardado en Fotos.».
+
+## Test 248: passwords saved by the phone (AFT-052, follow-up 340, 2026-12-17)
+
+The phone's own password saving needs a signed build with the
+`webcredentials` entitlement and an `apple-app-site-association` it can reach,
+so the iOS «Save Password?» and the filled password are checked on a
+TestFlight or store build on a real iPhone (an owner check, like Test 244 G
+was). Before that, ship the backend first and check
+`https://app-site-association.cdn-apple.com/a/v1/links.emmapilatesstudio.com`
+lists `webcredentials` with both apps. On Simulators and emulators check the
+rest. Boards: `client/phone/C01r-iniciar-sesion-contrasena-del-telefono`,
+`C01b11`, `C21s`, `C01q`, `C02k`; `staff/phone/E-A01g`, `E-A06g`, `E-A06bg`,
+`E-A11a`, `E-A11b`; and their tablet boards (`01Tr`, `01Tb2`, `21Ts`, `02Tf`,
+`E-A14gT`, `E-A06gT`, `E-A06bgT`, `E-A11aT`).
+
+A. **The association file.** `GET /.well-known/apple-app-site-association` on
+   this branch's API answers `applinks` as before and `webcredentials` with
+   `SN44D2645V.com.emmapilates.client`, `….client.staging`,
+   `….staff` and `….staff.staging`.
+B. **Sign-in fields (both apps).** On Iniciar sesión, with Face ID or a
+   fingerprint enrolled: the e-mail field offers the phone's saved accounts
+   (iOS QuickType «Contraseñas», Android autofill) and the password is filled
+   with it. While she signs in the password stays as typed (no emptied or
+   locked field).
+C. **Save Password? (real iPhone, owner check).** Sign in with a password not
+   saved yet: iOS offers «¿Guardar la contraseña?» for
+   «links.emmapilatesstudio.com». Accept: the next sign-in fills it. On Android
+   Google offers to save it.
+D. **New passwords.** Crea tu cuenta (client), Activar cuenta (staff) and Crea
+   una contraseña nueva (both): iOS suggests a strong password in «Contraseña»
+   and fills «Confirmar contraseña» with it; after saving, the phone offers to
+   keep it.
+E. **«¿Entrar con Face ID?» (C01q, C02k, E-A11a, E-A11b).** After the first
+   password sign-in on a phone with biometrics enrolled: it opens on Inicio
+   (client) or Mi agenda (staff) about a second and a half after landing,
+   never over Iniciar sesión and never on top of the system's save prompt
+   (with the prompt up it waits until it is answered). ✕ declines it and it
+   does not come back on its own; Perfil still has the switch. Sign out and in
+   again: no offer. Without biometrics: no offer.
+F. **Tablet.** On the staff tablet the offer is the centred dialog (E-A11aT).
+   On the client tablet it is the app's centred 540 pt tablet sheet (design
+   principles §2, as decided on 2026-12-17; board 02Tf is to be aligned).
+G. **Notifications after it (staff).** On the staff app's first landing with
+   the Face ID offer, after it is answered the notifications offer does **not**
+   open; close the app completely (swipe it away, not just to the background)
+   and open it again: «Entérate al momento» opens then. A Client's
+   «Avísame» still asks for notifications at once after the Face ID offer.
+H. **After a password reset.** Open a reset link, create a new password: she
+   lands on Inicio signed in and, with biometrics enrolled and the offer never
+   answered, «¿Entrar con Face ID?» opens there.
+I. **Android.** Google saves passwords per app with no setup; the
+   `delegate_permission/common.get_login_creds` relation in `assetlinks.json`
+   (sharing them with a website) is not needed in phase 1 and is not added.
+J. **Staging build.** A staging build claims
+   `webcredentials:links-staging.emmapilatesstudio.com`, never the production
+   host.
+
+
+## Test 249: a Branch's Maps link and WhatsApp numbers, and a Plan's recommendation and tag, in the admin web (AFT-055, owner 2026-12-17)
+
+The current admin web, in today's look, gains the fields of the approved
+boards `web/RW-ajustes-sucursal-editar-contacto`, `RW-ajustes-sucursal-dos-numeros`,
+`RW-ajustes-plan-editar-recomendacion`, `RW-ajustes-plan-etiqueta-repetida` and
+the list of `RW-ajustes-planes-recomendacion`. No migration and no API change:
+the backend already took these fields. Sign in as an Administrator in a
+desktop browser; repeat B and F at a phone width.
+
+A. **Branch: Maps link.** Ajustes › Sucursales › a Branch. «Link de Google
+   Maps» shows the stored link (empty when none), with «Opcional. Lo abre el
+   botón «Cómo llegar» en la app de clientas.». Paste
+   `https://maps.app.goo.gl/mnNDYQfm1F5TAUGy7` and save: in the client app's
+   «El estudio», «Cómo llegar» opens it. Clear it and save: «Cómo llegar» is
+   gone.
+B. **Branch: WhatsApp numbers.** «+ Agregar número» adds a row with «Número»
+   and «Etiqueta (opcional)» («Ej.: Recepción»). Add `+591 6904 1516`
+   «Recepción» and `+591 71234567` «Instructora de turno», save and reopen: both
+   show, in that order, with the spaces dropped. «Quitar» removes a row. After
+   five numbers «+ Agregar número» gives way to «Hasta 5 números.». In the
+   client app each number is one «Escríbenos por WhatsApp» with its label.
+C. **Branch: refusals.** A link without `https://` says «Pega un link que
+   empiece con https://.»; a number without the country code says «Escribe el
+   número con el código del país, como +591 69041516.»; the same number twice
+   says «Este número ya está en la lista.»; nothing is saved. (These three
+   messages are not drawn on the boards.)
+D. **Branch: history.** After replacing the list, the old numbers are archived,
+   not deleted: `SELECT phone, label, archived_at FROM booking.branch_whatsapp_numbers
+   WHERE branch_id = '<id>' ORDER BY archived_at NULLS FIRST;`. Saving without
+   changing the numbers archives nothing.
+E. **Plan: recommendation.** Ajustes › Planes › a Plan. «Tope semanal» is gone;
+   «Clases recomendadas por semana (opcional)» offers «Sin recomendación» and 1
+   to 7, on 30-, 60- and 90-day Plans alike, with «Solo es una sugerencia para
+   la clienta; no limita sus reservas.». Pick 2 on a 30-day Plan and save: the
+   list's «Recomendado» column says «2 por semana» (others «—»); in the client
+   app the plan card says «Recomendado: 2 por semana» and the plan's detail
+   «… 2 clases por semana». A hidden Plan's tag never triggers the hint in G.
+F. **Plan: tag.** «Etiqueta (opcional)» counts «12/20» as you type «Mejor
+   precio», stops at 20 characters, and shows the tag as a pill after «Hasta 20
+   caracteres. En la app el plan se destaca con borde y esta etiqueta:». Save:
+   the list shows it beside the name, and the client app's plan card shows it.
+   Clear it and save: it is gone everywhere.
+G. **Plan: a second tag in the same duration.** With another 60-day Plan
+   tagged, type a tag on a 60-day Plan: ««…» también tiene etiqueta en
+   Bimestral. Te recomendamos una sola etiqueta por duración para que destaque.
+   Puedes guardar igual.» shows, and saving still works.
+H. **Unchanged.** Creating a Branch or a Plan, archiving a Branch and hiding a
+   Plan work as before; a Coordinator still only reads these pages.
+
+## Test 250: Horario's folded hours, «Ir a Sucursales» and the Reglas fijas wording (AFT-056, owner 2026-12-17)
+
+The current admin web in today's look; admin web only. Desktop browser,
+signed in as an Administrator unless a step says otherwise.
+
+A. **Folded hours (follow-up 311, decision 4; boards `web/RW-horario`,
+   `RW-horario-desplegado`).** Horario, a week with classes at 07:00 and 16:00
+   only. Two or more hours with no class on any day fold into a dashed strip
+   across the week, «Ver de 08:00 a 16:00 · sin clases esta semana» and «Ver de
+   17:00 a 22:00 · sin clases esta semana»; one empty hour alone (06:00) stays
+   open. The hour labels and the classes stay in step with the strips; a
+   cancelled class keeps its hour open.
+B. **Open and fold again.** Click a strip: every hour shows, with its empty
+   slots for «Nueva clase», and «Plegar las horas sin clases» appears under the
+   week, with the focus on it; click it and the strips come back, the focus on
+   the first. Moving to another week folds again. A week with no classes is one
+   strip, «Ver de 06:00 a 22:00 · sin clases esta semana». At a phone width the
+   day list is unchanged (no strips).
+C. **«Ir a Sucursales» (`RW-horario-sin-sucursales`).** With no active Branch,
+   Horario shows «Sin sucursal», «Todavía no hay sucursales activas. Crea una
+   en Sucursales para armar su horario.» and the link «Ir a Sucursales», which
+   opens Ajustes › Sucursales. Signed in as the Coordinator, the notice has no
+   link (Sucursales is not hers).
+D. **Reglas fijas (`RW-ajustes-reglas-sin-tope`).** Ajustes › Reglas del
+   estudio › Reglas fijas starts with «Clases por semana · Sin límite · cada
+   plan puede recomendar cuántas», then «Ventana de cancelación · Hasta 2 h 30
+   antes la clase vuelve al plan; después se puede cancelar y la clase se
+   descuenta» (the window from the Studio Settings). The Coordinator's
+   read-only page shows the same.
+
+### Test 246, addendum after final round 2: short periods in Mis pagos
+
+K. **A daily Trainer the day after a class (Emma).** With no class today and
+   yesterday's statement closed but not approved, the Mis pagos card reads
+   «Pago del mié 16 dic», «Día cerrado · administración lo está revisando.
+   1 clase dictada.», never «Mes cerrado». Its statement says the same under
+   the total. A weekly Trainer reads «Semana cerrada · administración la está
+   revisando», a quincena «Quincena cerrada · administración la está
+   revisando», and while running, the statement says «Semana en curso ·
+   administración la revisa desde el …» («Día en curso», «Quincena en curso»),
+   never «Mes en curso». «Historial» keeps «En revisión».
+
+
+## Test 251: one image zoom on iOS and Android (Testeo 2, owner approved 2026-12-17)
+
+Every full-screen image now zooms the same way on iPhone, Android phones, iPad and Android tablets. It uses the gesture zoom of the invoice PDF viewer (Test 243). Nothing about the screens' look changes.
+
+The rules in every viewer below:
+- a pinch zooms around the fingers, up to 4×;
+- a double tap zooms in to 2×, and another double tap goes back to 1×;
+- while zoomed, one finger pans the image, never past its edges;
+- closing and reopening starts again at 1×;
+- two quick swipes never zoom;
+- a pinch let go just above 1× (under 1.05×) springs back to 1×; on a promotion, its text returns and the swipe works again.
+
+A. **Client.**
+   - Mis pagos › a payment's receipt photo (dark).
+   - Pagar › the studio's transfer QR (light, framed).
+   - Inicio › a promotion. While zoomed, its headline and text hide and the swipe between promotions does nothing. Back at 1×, the text returns, a sideways swipe turns to the next promotion, and a swipe down closes.
+B. **Staff.**
+   - A Trainer's invoice photo (Facturas: the invoice screen and its cards).
+   - Perfil › a receipt in Mis pagos.
+   - Perfil › the payout QR.
+   - Administrator › a payment's receipt (Pagos).
+C. **Not changed.** The invoice PDF viewer keeps Test 243's behaviour, and iOS keeps its native zoom there.
+D. **Tablets in landscape (Testeo 2).**
+   - The staff «Tu factura» photo («Ver factura en grande») is centred in its 480 pt column above «Cambiar», as in portrait, and a pinch back returns it to that frame.
+   - In the invoice PDF viewer, a page that fits the height opens without scrolling, and a pinch back returns it exactly to where it opened.
+   - Every viewer opened after a rotation is laid out for the new orientation.

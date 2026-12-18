@@ -7,6 +7,7 @@ import {
   type PhoneValue,
 } from "../../components/form/phone-value";
 import { holdsEveryBranch, staffRoles, type StaffRole } from "../people-search";
+import { defaultPayPeriod, payPeriods } from "./pay-period/pay-period-options";
 
 const needsBranches = (role: unknown): boolean =>
   staffRoles.includes(role as StaffRole) && !holdsEveryBranch(role);
@@ -30,6 +31,8 @@ const staffSchema = (phone: z.ZodType<string | null, PhoneValue>) =>
       // FIX-081 (finding 118): how her Role reads; chosen, never assumed.
       gender: z.enum(["female", "male"], "Elige el género."),
       branchIds: z.array(z.string()),
+      // AFT-026: a new Trainer's pay period; «Editar» saves it on its own.
+      payPeriod: z.enum(payPeriods).optional(),
     })
     .refine(
       (values) => !needsBranches(values.role) || values.branchIds.length > 0,
@@ -63,4 +66,5 @@ export const emptyStaffForm = (): StaffFormInput => ({
   role: "" as StaffRole,
   gender: "" as StaffGenderCode,
   branchIds: [],
+  payPeriod: defaultPayPeriod,
 });

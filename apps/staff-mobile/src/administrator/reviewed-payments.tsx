@@ -125,7 +125,13 @@ function ReviewedRow({
   // outlined disc; a voided one says so in its line (one status per row);
   // only one that kept no money has its amount struck.
   const paused = payment.outcome === "approved" && payment.paused === true;
-  const tag = paused ? "Esperando nuevo comprobante" : null;
+  // AFT-042: one state per payment; once her new receipt arrived it no longer
+  // waits, and reads as it does in Por confirmar (E-D02e).
+  const tag = !paused
+    ? null
+    : payment.regularizationPending === true
+      ? "Nuevo comprobante"
+      : "Esperando nuevo comprobante";
   const outlined = rejected || paused;
   const line = decisionLine(payment);
   const amount = formatMoney(payment.amountDueCentavos);

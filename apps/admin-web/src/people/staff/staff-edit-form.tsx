@@ -45,6 +45,8 @@ import { TrainerReferralCodeField } from "./trainer-referral-code-field";
 import { useReferralCodeDraft } from "./use-referral-code-draft";
 import { StaffSalarySection } from "./salary/staff-salary-section";
 import { useStaffSalaryDraft } from "./salary/use-staff-salary-draft";
+import { StaffPayPeriodSection } from "./pay-period/staff-pay-period-section";
+import { usePayPeriodDraft } from "./pay-period/use-pay-period-draft";
 
 const sameSet = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((id) => b.includes(id));
@@ -90,6 +92,8 @@ export function StaffEditForm({
   // Owner, 2026-11-28: the salary saves with «Guardar cambios», after the
   // code and before the contact, so a refused one changes nothing.
   const salary = useStaffSalaryDraft(member.id, member.role as StaffRole);
+  // AFT-026: a Trainer's period saves the same way, after her salary.
+  const payPeriod = usePayPeriodDraft(member.id, trainer);
 
   // A Branch archived since the assignment has no chip and the backend
   // refuses its id (`invalid_branch_assignment`): only the ids the chips
@@ -116,6 +120,8 @@ export function StaffEditForm({
     const contactChanged =
       name !== member.name || phone !== member.phone || genderChanged;
     const roleChanged = next !== member.role;
+    // Her period only while she stays a Trainer (the API refuses the rest).
+    const periodChanged = next === "trainer" && payPeriod.changed;
     const branchesChanged =
       !holdsEveryBranch(next) && !sameSet(branchIds, shown(member.branchIds));
     if (
@@ -124,13 +130,15 @@ export function StaffEditForm({
       !branchesChanged &&
       !emailChanged &&
       !referral.changed &&
-      !salary.changed
+      !salary.changed &&
+      !periodChanged
     ) {
       onDone();
       return;
     }
     if (!(await referral.save())) return;
     if (!(await salary.save())) return;
+    if (periodChanged && !(await payPeriod.save())) return;
     let contactSaved = false;
     let othersSaved = false;
     try {
@@ -281,6 +289,9 @@ export function StaffEditForm({
               }`}
             />
           </StaffFormSection>
+          {trainer && role === "trainer" ? (
+            <StaffPayPeriodSection draft={payPeriod} />
+          ) : null}
           {trainer ? (
             <StaffFormSection title="Código de invitación">
               <TrainerReferralCodeField draft={referral} />

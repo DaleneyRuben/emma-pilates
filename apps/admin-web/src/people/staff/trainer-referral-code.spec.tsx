@@ -11,6 +11,7 @@ import {
   allBranchesHandler,
   camila,
   emma,
+  payPeriodHandler,
   referralCodeHandler,
   staffMembersPath,
   staffPage,
@@ -43,6 +44,7 @@ describe("AW24 «Código personal» of a Trainer", () => {
         jsonResponse(staffPage([emma, camila])),
       ),
       referralCodeHandler(),
+      payPeriodHandler(),
     );
   });
 
@@ -96,6 +98,7 @@ describe("AW24 «Código personal» of a Trainer", () => {
   it("removes the current code when emptied", async () => {
     server.use(
       referralCodeHandler("EMMA"),
+      payPeriodHandler(),
       http.put(apiUrl(codePath), async ({ request }) => {
         saved.push(await request.json());
         return jsonResponse({ staffMemberId: emma.id, referralCode: null });
@@ -119,6 +122,7 @@ describe("AW24 «Código personal» of a Trainer", () => {
   it("sends no code when it did not change", async () => {
     server.use(
       referralCodeHandler("EMMA"),
+      payPeriodHandler(),
       http.put(apiUrl(codePath), async ({ request }) => {
         saved.push(await request.json());
         return jsonResponse({ staffMemberId: emma.id, referralCode: "EMMA" });

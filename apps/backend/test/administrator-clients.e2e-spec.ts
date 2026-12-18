@@ -35,6 +35,8 @@ const row = {
   clientSince: new Date('2025-07-02T00:00:00.000Z'),
   // FIX-091 (W8 A): «Última clase», her latest class already started.
   lastClassOn: new Date('2026-09-18T00:00:00.000Z'),
+  // Follow-up 338b: when she asked «Avísame cuando empiece la preventa».
+  presaleRequestedAt: new Date('2026-09-17T14:00:00.000Z'),
 };
 const directoryPage = {
   items: [row],
@@ -46,6 +48,7 @@ const directoryPage = {
   founderClientCount: 12,
   expiringClientCount: 4,
   unbookedClientCount: 9,
+  presaleClientCount: 3,
 };
 const detail = {
   id: clientId,
@@ -148,6 +151,7 @@ describe('administrator Client endpoints (e2e)', () => {
               planEndsOn: '2026-09-30',
               clientSince: '2025-07-02',
               lastClassOn: '2026-09-18',
+              presaleRequestedAt: '2026-09-17T14:00:00.000Z',
             },
           ],
         }),
@@ -189,7 +193,8 @@ describe('administrator Client endpoints (e2e)', () => {
 
   // FIX-091 (W8 A): «Por vencer» and «Sin reservar», each with its count.
   it('takes the «Por vencer» and «Sin reservar» chips and answers their counts', async () => {
-    for (const filter of ['expiring', 'unbooked']) {
+    // Follow-up 338b: «Avísame · N» too.
+    for (const filter of ['expiring', 'unbooked', 'presale']) {
       const response = await request(app.getHttpServer())
         .get(`/api/v1/administrator/clients?filter=${filter}`)
         .set('authorization', bearer)
@@ -201,6 +206,7 @@ describe('administrator Client endpoints (e2e)', () => {
       expect(response.body).toMatchObject({
         expiringClientCount: 4,
         unbookedClientCount: 9,
+        presaleClientCount: 3,
       });
     }
   });
@@ -224,6 +230,7 @@ describe('administrator Client endpoints (e2e)', () => {
               phone: '+591 70011001',
               clientSince: '2025-07-02',
               lastClassOn: '2026-09-18',
+              presaleRequestedAt: '2026-09-17T14:00:00.000Z',
             },
           ],
         }),

@@ -11,6 +11,7 @@ import {
   allBranchesHandler,
   camila,
   paolaMember,
+  payPeriodHandler,
   referralCodeHandler,
   staffMembersPath,
   staffPage,
@@ -48,6 +49,7 @@ describe("AW24 Editar miembro email change", () => {
       ...signedInHandlers(),
       allBranchesHandler(),
       referralCodeHandler(),
+      payPeriodHandler(),
     );
   });
 

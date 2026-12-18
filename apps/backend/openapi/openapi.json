@@ -5119,7 +5119,8 @@
                 "none",
                 "founder",
                 "expiring",
-                "unbooked"
+                "unbooked",
+                "presale"
               ],
               "type": "string"
             }
@@ -5189,7 +5190,8 @@
                 "none",
                 "founder",
                 "expiring",
-                "unbooked"
+                "unbooked",
+                "presale"
               ],
               "type": "string"
             }
@@ -7541,6 +7543,26 @@
     "/api/v1/clients/current/welcome": {
       "post": {
         "operationId": "markCurrentClientWelcomeSeen",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "ClientHome"
+        ]
+      }
+    },
+    "/api/v1/clients/current/presale-interest": {
+      "post": {
+        "operationId": "requestCurrentClientPresaleInterest",
         "parameters": [],
         "responses": {
           "204": {
@@ -11639,6 +11661,72 @@
         ]
       }
     },
+    "/api/v1/staff-members/current/earnings": {
+      "get": {
+        "operationId": "getCurrentStaffEarnings",
+        "parameters": [
+          {
+            "name": "month",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "2026-12"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnMonthEarningsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "OwnPay"
+        ]
+      }
+    },
+    "/api/v1/staff-members/current/earnings/months": {
+      "get": {
+        "operationId": "listCurrentStaffEarningMonths",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OwnEarlierMonthDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "OwnPay"
+        ]
+      }
+    },
     "/api/v1/staff-members/current/salary-payments": {
       "get": {
         "operationId": "listCurrentStaffSalaryPayments",
@@ -12207,6 +12295,88 @@
         "summary": "",
         "tags": [
           "StaffSalaries"
+        ]
+      }
+    },
+    "/api/v1/administrator/staff-members/{staffMemberId}/pay-period": {
+      "get": {
+        "operationId": "getStaffMemberPayPeriod",
+        "parameters": [
+          {
+            "name": "staffMemberId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffPayPeriodDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "StaffPayPeriods"
+        ]
+      },
+      "put": {
+        "operationId": "changeStaffMemberPayPeriod",
+        "parameters": [
+          {
+            "name": "staffMemberId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeStaffPayPeriodDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffPayPeriodDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "StaffPayPeriods"
         ]
       }
     },
@@ -15237,6 +15407,16 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          "payPeriod": {
+            "type": "string",
+            "enum": [
+              "DAILY",
+              "WEEKLY",
+              "SEMIMONTHLY",
+              "MONTHLY"
+            ],
+            "description": "AFT-026: a Trainer only; how she is paid from the day she is created. MONTHLY when left out"
           }
         },
         "required": [
@@ -17240,6 +17420,10 @@
           "paused": {
             "type": "boolean",
             "description": "Follow-up 331: true while the Observation holds her Plan"
+          },
+          "regularizationPending": {
+            "type": "boolean",
+            "description": "AFT-042: her new receipt arrived and waits in «Por confirmar». Older builds ignore it."
           }
         },
         "required": [
@@ -18364,6 +18548,12 @@
             "format": "date",
             "nullable": true,
             "description": "Bolivia civil date of the latest class she kept that already started, not counting a no-show; null if none (FIX-091)"
+          },
+          "presaleRequestedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When she asked «Avísame cuando empiece la preventa»; null if she did not (follow-up 338b)"
           }
         },
         "required": [
@@ -18430,6 +18620,11 @@
             "type": "number",
             "minimum": 0,
             "description": "Clients of the studio with an active Plan and no class booked ahead: «Sin reservar» (FIX-091)"
+          },
+          "presaleClientCount": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Clients of the studio who asked to hear when the preventa starts: «Avísame» (follow-up 338b)"
           }
         },
         "required": [
@@ -18478,6 +18673,12 @@
             "format": "date",
             "nullable": true,
             "description": "Bolivia civil date of her latest class kept, as the list’s «Última clase»; null if none (FIX-091)"
+          },
+          "presaleRequestedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When she asked «Avísame cuando empiece la preventa»; null if she did not (follow-up 338b)"
           }
         },
         "required": [
@@ -20561,13 +20762,18 @@
                 "$ref": "#/components/schemas/ClientFirstClassDto"
               }
             ]
+          },
+          "presaleInterestRequested": {
+            "type": "boolean",
+            "description": "Whether the Client asked to hear when the preventa starts (follow-up 338b)."
           }
         },
         "required": [
           "welcomeSeen",
           "attendedThisWeek",
           "hasBooked",
-          "firstClass"
+          "firstClass",
+          "presaleInterestRequested"
         ]
       },
       "SetStaffPhotoDto": {
@@ -23360,6 +23566,28 @@
           "amountCentavos"
         ]
       },
+      "MissingAttendanceDto": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "example": "mar 15 dic"
+          },
+          "time": {
+            "type": "string",
+            "example": "19:00"
+          },
+          "classType": {
+            "type": "string",
+            "example": "Reformer"
+          }
+        },
+        "required": [
+          "day",
+          "time",
+          "classType"
+        ]
+      },
       "PayStatementDto": {
         "type": "object",
         "properties": {
@@ -23388,6 +23616,16 @@
             "type": "string",
             "format": "date",
             "description": "BKO-009: the day after the last day paid (exclusive)"
+          },
+          "evaluationId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "AFT-027: the Evaluation a Nutritionist’s statement pays, one statement each; null for a period. Optional for older readers."
+          },
+          "periodLabel": {
+            "type": "string",
+            "description": "AFT-027: the label every surface shows, «Miércoles 16 dic», «Semana 7–13 dic», «1–15 dic», «Diciembre» or «Evaluación · Mariana Peña». Optional for older readers."
           },
           "approvableOn": {
             "type": "string",
@@ -23432,6 +23670,13 @@
           "classesInReview": {
             "type": "number",
             "description": "Retest OBS22: a Trainer's classes in the period in review (attendance_in_review: she marked someone attended, the front desk recorded no arrival; Bs 0 until the Administrator answers). Only on Trainer statements; her own statements leave those lines out."
+          },
+          "missingAttendance": {
+            "description": "AFT-027 (E-M01q): on a Trainer's own statement, each class still waiting for its Attendance. Only on her own Trainer statements.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MissingAttendanceDto"
+            }
           }
         },
         "required": [
@@ -23508,6 +23753,243 @@
           "amountCentavos",
           "paidOn",
           "receiptUrl"
+        ]
+      },
+      "EarningPeriodDto": {
+        "type": "object",
+        "properties": {
+          "statementId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string",
+            "description": "«Semana 7–13 dic», «1–15 dic», «Diciembre»"
+          },
+          "periodStart": {
+            "type": "string",
+            "format": "date"
+          },
+          "periodEnd": {
+            "type": "string",
+            "format": "date",
+            "description": "Exclusive"
+          },
+          "amountCentavos": {
+            "type": "number",
+            "description": "BOB centavos earned in the month read"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "day",
+              "week",
+              "half",
+              "month",
+              "short"
+            ],
+            "description": "short: the leftover days of a change of period"
+          },
+          "classCount": {
+            "type": "number",
+            "description": "Her classes in it dated in the month read"
+          },
+          "standing": {
+            "type": "string",
+            "enum": [
+              "paid",
+              "in_review",
+              "running"
+            ],
+            "description": "in_review: over, waiting to be paid; running: still going"
+          },
+          "paidOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          }
+        },
+        "required": [
+          "statementId",
+          "label",
+          "periodStart",
+          "periodEnd",
+          "amountCentavos",
+          "kind",
+          "classCount",
+          "standing",
+          "paidOn"
+        ]
+      },
+      "EarningConceptDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "base",
+              "new_clients",
+              "renewal_bonus"
+            ]
+          },
+          "amountCentavos": {
+            "type": "number",
+            "nullable": true,
+            "description": "BOB centavos; null while «Por calcular»"
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true,
+            "description": "«4 × Bs 50 · 1 × Bs 80»"
+          },
+          "decidedOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "The day a bonus still to be decided is decided"
+          }
+        },
+        "required": [
+          "kind",
+          "amountCentavos",
+          "detail",
+          "decidedOn"
+        ]
+      },
+      "EarningEvaluationsDto": {
+        "type": "object",
+        "properties": {
+          "paidCount": {
+            "type": "number"
+          },
+          "paidCentavos": {
+            "type": "number",
+            "description": "BOB centavos"
+          },
+          "pendingCount": {
+            "type": "number"
+          },
+          "pendingCentavos": {
+            "type": "number",
+            "description": "BOB centavos"
+          }
+        },
+        "required": [
+          "paidCount",
+          "paidCentavos",
+          "pendingCount",
+          "pendingCentavos"
+        ]
+      },
+      "OwnMonthEarningsDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "example": "2026-12"
+          },
+          "totalCentavos": {
+            "type": "number",
+            "description": "BOB centavos earned on the month’s dates"
+          },
+          "paidCentavos": {
+            "type": "number",
+            "description": "BOB centavos of it already paid"
+          },
+          "pendingCentavos": {
+            "type": "number",
+            "description": "BOB centavos of it to collect"
+          },
+          "untilToday": {
+            "type": "boolean",
+            "description": "«hasta hoy»: a part is still to be decided (Coordinator)"
+          },
+          "periods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EarningPeriodDto"
+            }
+          },
+          "concepts": {
+            "nullable": true,
+            "description": "Only for the Coordinator",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EarningConceptDto"
+            }
+          },
+          "evaluations": {
+            "nullable": true,
+            "description": "Only for a Nutritionist",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EarningEvaluationsDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "month",
+          "totalCentavos",
+          "paidCentavos",
+          "pendingCentavos",
+          "untilToday",
+          "periods",
+          "concepts",
+          "evaluations"
+        ]
+      },
+      "OwnEarlierMonthDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "example": "2026-11"
+          },
+          "totalCentavos": {
+            "type": "number",
+            "description": "BOB centavos"
+          },
+          "paidCentavos": {
+            "type": "number",
+            "description": "BOB centavos"
+          },
+          "lastPaidOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "baseCentavos": {
+            "type": "number",
+            "nullable": true,
+            "description": "Coordinator only: her base"
+          },
+          "bonusesCentavos": {
+            "type": "number",
+            "nullable": true,
+            "description": "Coordinator only: new Clients and the bonus"
+          },
+          "statementId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Coordinator only: her statement of that month (E-M06e)"
+          },
+          "paidByMonth": {
+            "type": "boolean",
+            "description": "A Nutritionist’s month paid as a month, before each Evaluation was paid apart (E-M10n)"
+          }
+        },
+        "required": [
+          "month",
+          "totalCentavos",
+          "paidCentavos",
+          "lastPaidOn",
+          "baseCentavos",
+          "bonusesCentavos",
+          "statementId",
+          "paidByMonth"
         ]
       },
       "CashCloseDto": {
@@ -23951,6 +24433,105 @@
         "required": [
           "amountCentavos",
           "effectiveFrom"
+        ]
+      },
+      "StaffPayPeriodShortDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "example": "2026-12-21",
+            "description": "Its first day"
+          },
+          "until": {
+            "type": "string",
+            "example": "2027-01-01",
+            "description": "The day after its last day (exclusive)"
+          }
+        },
+        "required": [
+          "from",
+          "until"
+        ]
+      },
+      "StaffPayPeriodChangeDto": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "enum": [
+              "DAILY",
+              "WEEKLY",
+              "SEMIMONTHLY",
+              "MONTHLY"
+            ]
+          },
+          "startsOn": {
+            "type": "string",
+            "example": "2027-01-01",
+            "description": "Its first day"
+          },
+          "short": {
+            "nullable": true,
+            "description": "The days before it, paid apart as one short period",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StaffPayPeriodShortDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "period",
+          "startsOn",
+          "short"
+        ]
+      },
+      "StaffPayPeriodDto": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "enum": [
+              "DAILY",
+              "WEEKLY",
+              "SEMIMONTHLY",
+              "MONTHLY"
+            ],
+            "description": "How she is paid today: daily, weekly (Monday to Sunday), per quincena (1-15 / 16-end) or monthly"
+          },
+          "change": {
+            "nullable": true,
+            "description": "A change waiting to start, if any",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StaffPayPeriodChangeDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "period",
+          "change"
+        ]
+      },
+      "ChangeStaffPayPeriodDto": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "enum": [
+              "DAILY",
+              "WEEKLY",
+              "SEMIMONTHLY",
+              "MONTHLY"
+            ]
+          }
+        },
+        "required": [
+          "period"
         ]
       },
       "StaffPayTotalDto": {

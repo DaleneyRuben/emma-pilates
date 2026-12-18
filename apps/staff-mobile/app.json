@@ -17,8 +17,15 @@
         "usesNonExemptEncryption": false
       },
       "associatedDomains": [
-        "applinks:links.emmapilatesstudio.com"
-      ]
+        "applinks:links.emmapilatesstudio.com",
+        "webcredentials:links.emmapilatesstudio.com"
+      ],
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "es",
+        "CFBundleLocalizations": [
+          "es"
+        ]
+      }
     },
     "android": {
       "package": "com.emmapilates.staff",

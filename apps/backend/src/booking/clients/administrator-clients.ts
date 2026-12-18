@@ -21,10 +21,11 @@ export type DirectorySubscriptionStatus = 'active' | 'expired' | 'none';
 
 /**
  * Clientas › Todas's chips (follow-up 232); «Todas» is no filter. FIX-091
- * (W8 A) adds «Por vencer» (`expiring`) and «Sin reservar» (`unbooked`).
+ * (W8 A) adds «Por vencer» (`expiring`) and «Sin reservar» (`unbooked`);
+ * follow-up 338b «Avísame» (`presale`), who asked to hear of the preventa.
  */
 export type ClientDirectoryFilter =
-  DirectorySubscriptionStatus | 'founder' | 'expiring' | 'unbooked';
+  DirectorySubscriptionStatus | 'founder' | 'expiring' | 'unbooked' | 'presale';
 
 export type AdministratorClientRow = {
   id: string;
@@ -55,6 +56,8 @@ export type AdministratorClientRow = {
   clientSince: Date;
   /** «Última clase»: the Bolivia day of her latest class kept (FIX-091). */
   lastClassOn: Date | null;
+  /** Follow-up 338b: when she asked «Avísame»; null if she did not. */
+  presaleRequestedAt: Date | null;
 };
 
 export type AdministratorClientPage = {
@@ -72,6 +75,8 @@ export type AdministratorClientPage = {
   expiringClientCount: number;
   /** «Sin reservar»: an active Plan and no class ahead (FIX-091). */
   unbookedClientCount: number;
+  /** «Avísame»: live Clients who asked to hear of the preventa (338b). */
+  presaleClientCount: number;
 };
 
 export type AdministratorClientRecord = {

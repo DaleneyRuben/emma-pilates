@@ -15,11 +15,14 @@ import { findBrandedLoading } from "../../test/branded-loading";
 
 const plansPath = "/api/v1/administrator/plans";
 
-// BKM-005: Plans last 30, 60, or 90 days; the long ones may cap the week.
+// BKM-005: Plans last 30, 60, or 90 days; any Plan may recommend classes a
+// week, which never limits bookings (booking ADR-0016).
 const mensual = {
   id: "7a1b2c3d-0000-5000-8000-000000000003",
   name: "Bimestral 16 clases",
   durationDays: 60,
+  recommendedWeeklyClasses: 3,
+  badge: null,
   weeklyClassCap: 3,
   durationMonths: 2,
   classAllowance: 16,
@@ -31,6 +34,8 @@ const anual = {
   id: "7a1b2c3d-0000-5000-8000-000000000006",
   name: "Paquete de 12 clases",
   durationDays: 30,
+  recommendedWeeklyClasses: null,
+  badge: "Mejor precio",
   weeklyClassCap: null,
   durationMonths: 1,
   classAllowance: 12,
@@ -60,7 +65,7 @@ describe("AW04 Planes on a desktop browser", () => {
     server.use(...signedInHandlers());
   });
 
-  it("lists Plans with a fixed class count, their validity in days, the Weekly Cap, and the price in BOB", async () => {
+  it("lists Plans with their tag, a fixed class count, their validity in days, the recommendation, and the price in BOB", async () => {
     server.use(planTable(() => jsonResponse(page([mensual, anual]))));
     renderAdmin("/ajustes/planes");
 
@@ -72,10 +77,12 @@ describe("AW04 Planes on a desktop browser", () => {
       "data-label",
       "Vigencia",
     );
-    expect(within(row).getByRole("cell", { name: "Sin tope" })).toHaveAttribute(
+    // RW-ajustes-planes-recomendacion: «—» without one, the tag by the name.
+    expect(within(row).getByRole("cell", { name: "—" })).toHaveAttribute(
       "data-label",
-      "Tope semanal",
+      "Recomendado",
     );
+    expect(within(row).getByText("Mejor precio")).toBeInTheDocument();
     expect(
       within(row).getByRole("cell", { name: "12 clases" }),
     ).toBeInTheDocument();
@@ -139,7 +146,7 @@ describe("AW04 Planes on a desktop browser", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("creates a Plan of 30, 60, or 90 days with an optional Weekly Cap and the price in centavos", async () => {
+  it("creates a Plan of 30, 60, or 90 days with an optional recommendation and the price in centavos", async () => {
     let body: unknown;
     server.use(
       planTable(() => jsonResponse(page([mensual]))),
@@ -156,20 +163,34 @@ describe("AW04 Planes on a desktop browser", () => {
         .getAllByRole("option")
         .map((option) => option.textContent),
     ).toEqual(["30 días", "60 días", "90 días"]);
+    const recommended = () =>
+      within(panel).getByLabelText("Clases recomendadas por semana (opcional)");
     expect(
-      within(within(panel).getByLabelText("Tope semanal"))
+      within(recommended())
         .getAllByRole("option")
         .map((option) => option.textContent),
-    ).toEqual(["Sin tope", "3 clases por semana", "4 clases por semana"]);
-    // 30-day Plans have no cap (booking ADR-0006).
-    expect(within(panel).getByLabelText("Tope semanal")).toBeDisabled();
+    ).toEqual([
+      "Sin recomendación",
+      "1 clase por semana",
+      "2 clases por semana",
+      "3 clases por semana",
+      "4 clases por semana",
+      "5 clases por semana",
+      "6 clases por semana",
+      "7 clases por semana",
+    ]);
+    expect(recommended()).toHaveAccessibleDescription(
+      "Solo es una sugerencia para la clienta; no limita sus reservas.",
+    );
+    expect(
+      within(panel).queryByLabelText("Tope semanal"),
+    ).not.toBeInTheDocument();
     await user.type(
       within(panel).getByLabelText("Nombre"),
       "Trimestral 36 clases",
     );
     await user.selectOptions(within(panel).getByLabelText("Vigencia"), "90");
-    expect(within(panel).getByLabelText("Tope semanal")).toBeEnabled();
-    await user.selectOptions(within(panel).getByLabelText("Tope semanal"), "4");
+    await user.selectOptions(recommended(), "4");
     await user.type(within(panel).getByLabelText("Clases incluidas"), "36");
     await user.type(within(panel).getByLabelText("Precio"), "dos mil");
     await user.type(within(panel).getByLabelText("Orden en la app"), "4");
@@ -187,7 +208,8 @@ describe("AW04 Planes on a desktop browser", () => {
       expect(body).toEqual({
         name: "Trimestral 36 clases",
         durationDays: 90,
-        weeklyClassCap: 4,
+        recommendedWeeklyClasses: 4,
+        badge: null,
         classAllowance: 36,
         priceCentavos: 210_000,
         displayOrder: 4,
@@ -212,7 +234,9 @@ describe("AW04 Planes on a desktop browser", () => {
 
     expect(within(panel).getByLabelText("Precio")).toHaveValue("1.120,00");
     expect(within(panel).getByLabelText("Vigencia")).toHaveValue("60");
-    expect(within(panel).getByLabelText("Tope semanal")).toHaveValue("3");
+    expect(
+      within(panel).getByLabelText("Clases recomendadas por semana (opcional)"),
+    ).toHaveValue("3");
     expect(
       within(panel).getByText(
         "Las suscripciones vigentes y las compras ya iniciadas conservan su precio.",
@@ -221,16 +245,16 @@ describe("AW04 Planes on a desktop browser", () => {
 
     await user.clear(within(panel).getByLabelText("Precio"));
     await user.type(within(panel).getByLabelText("Precio"), "1100");
-    // Back to 30 days drops the cap, which only 60- and 90-day Plans carry.
+    // A 30-day Plan may recommend too: the advice stays.
     await user.selectOptions(within(panel).getByLabelText("Vigencia"), "30");
-    expect(within(panel).getByLabelText("Tope semanal")).toHaveValue("");
     await user.click(within(panel).getByRole("button", { name: "Guardar" }));
 
     await waitFor(() =>
       expect(body).toEqual({
         name: "Bimestral 16 clases",
         durationDays: 30,
-        weeklyClassCap: null,
+        recommendedWeeklyClasses: 3,
+        badge: null,
         classAllowance: 16,
         priceCentavos: 110_000,
         displayOrder: 3,

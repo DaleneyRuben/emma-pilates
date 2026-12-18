@@ -61,7 +61,7 @@ export type MobileBiometrics = {
   useAnotherAccount: () => Promise<void>;
 };
 
-type StartOptions = {
+export type StartOptions = {
   /** A password sign-in, which may offer biometrics next. */
   offerBiometrics?: boolean;
 };

@@ -104,9 +104,26 @@ describe("AW36 Reglas del estudio", () => {
     ).toHaveValue("7");
 
     const fixed = screen.getByRole("region", { name: "Reglas fijas" });
+    // RW-ajustes-reglas-sin-tope (follow-up 333, owner 2026-12-17): no
+    // weekly limit, and a late cancellation is allowed and deducts the class.
+    const rule = (label: string) =>
+      within(fixed).getByText(label).closest("div") as HTMLElement;
     expect(
-      within(fixed).getByText("2 h 30 antes de cada clase"),
-    ).toBeInTheDocument();
+      within(rule("Clases por semana")).getByText(
+        "Sin límite · cada plan puede recomendar cuántas",
+      ),
+    ).toBeVisible();
+    expect(
+      within(rule("Ventana de cancelación")).getByText(
+        "Hasta 2 h 30 antes la clase vuelve al plan; después se puede cancelar y la clase se descuenta",
+      ),
+    ).toBeVisible();
+    expect(
+      within(fixed)
+        .getAllByText(/./, { selector: "dt" })
+        .map((term) => term.textContent)
+        .slice(0, 2),
+    ).toEqual(["Clases por semana", "Ventana de cancelación"]);
     expect(within(fixed).getByText("3 h antes de cada clase")).toBeVisible();
     expect(
       within(fixed).getByText("Hasta 14 días después de la compra"),

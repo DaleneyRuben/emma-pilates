@@ -1,5 +1,6 @@
 import type { Prisma } from '../../generated/prisma/client';
 import { addCivilDays } from '../../time/bolivia-time';
+import { payPeriodLabel } from './pay-period-label';
 
 export const lineKinds = {
   class: 'CLASS',
@@ -32,6 +33,7 @@ export const statementSelect = {
   month: true,
   periodStart: true,
   periodEnd: true,
+  evaluationId: true,
   state: true,
   totalCentavos: true,
   salaryPaymentId: true,
@@ -51,14 +53,35 @@ export type StatementRow = Prisma.PayStatementGetPayload<{
 // A period's pay is approved once it is over in Bolivia. The Coordinator's
 // renewal bonus counts purchases up to 7 days after the month's last Plans
 // end, so hers waits those 7 days too. The civil day it opens is shown on the
-// admin web so «Aprobar» is never offered before it (finding 105).
+// admin web so «Aprobar» is never offered before it (finding 105). AFT-027:
+// an Evaluation's statement is payable on its own day, as soon as it is held.
 export const approvableOn = (statement: {
+  periodStart?: Date;
   periodEnd: Date;
+  evaluationId?: string | null;
   staffMember: { role: string };
-}): Date =>
-  statement.staffMember.role === 'COORDINATOR'
+}): Date => {
+  if (
+    statement.evaluationId !== undefined &&
+    statement.evaluationId !== null &&
+    statement.periodStart !== undefined
+  ) {
+    return statement.periodStart;
+  }
+  return statement.staffMember.role === 'COORDINATOR'
     ? addCivilDays(statement.periodEnd, 7)
     : statement.periodEnd;
+};
+
+// An Evaluation's statement holds one line, «mié 16 dic · Mariana Peña …»:
+// its Client is read from that snapshot, never from Booking (ADR-0103).
+export const evaluationClientOf = (row: {
+  evaluationId: string | null;
+  lines: { detail: string }[];
+}): string | null =>
+  row.evaluationId === null
+    ? null
+    : (row.lines[0]?.detail.split(' · ')[1] ?? null);
 
 export const toView = (row: StatementRow) => ({
   id: row.id,
@@ -67,6 +90,12 @@ export const toView = (row: StatementRow) => ({
   month: row.month,
   periodStart: row.periodStart,
   periodEnd: row.periodEnd,
+  evaluationId: row.evaluationId,
+  periodLabel: payPeriodLabel({
+    from: row.periodStart,
+    until: row.periodEnd,
+    evaluationClientName: evaluationClientOf(row),
+  }),
   approvableOn: approvableOn(row),
   state: row.state === 'APPROVED' ? ('approved' as const) : ('draft' as const),
   totalCentavos: row.totalCentavos,
@@ -123,14 +152,21 @@ export const toOwnView = (row: StatementRow) => {
     row.staffMember.role !== 'TRAINER'
   )
     return view;
-  return {
-    ...view,
-    lines: view.lines.filter(
-      (line) =>
-        line.kind !== 'attendance_pending' &&
-        line.kind !== 'attendance_in_review',
-    ),
-  };
+  const lines = view.lines.filter(
+    (line) =>
+      line.kind !== 'attendance_pending' &&
+      line.kind !== 'attendance_in_review',
+  );
+  if (row.staffMember.role !== 'TRAINER') return { ...view, lines };
+  // AFT-027 (E-M01q): «Falta guardar la asistencia de Reformer del mar 15
+  // dic, 19:00»; the line reads «mar 15 dic · 19:00 · Centro · Reformer · …».
+  const missingAttendance = view.lines
+    .filter((line) => line.kind === 'attendance_pending')
+    .map((line) => {
+      const [day = '', time = '', , classType = ''] = line.detail.split(' · ');
+      return { day, time, classType };
+    });
+  return { ...view, lines, missingAttendance };
 };
 
 // The draft is unchanged when it holds the same lines in the same order and

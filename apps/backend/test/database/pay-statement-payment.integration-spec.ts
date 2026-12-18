@@ -161,8 +161,9 @@ describe('paying a Pay Statement (PostgreSQL)', () => {
         category: 'subscription_payment',
         type: 'salary_paid',
         businessEventKey: `salary-paid:${approved.salaryPaymentId}`,
-        title: 'Te pagamos tu sueldo',
-        message: 'Te pagamos Bs 2.850,50 por noviembre.',
+        // 339b: one short line that names the period.
+        title: 'Te pagamos Bs 2.850,50 por noviembre.',
+        message: '',
         destination: { type: 'own_pay', id: approved.salaryPaymentId },
       }),
     ]);

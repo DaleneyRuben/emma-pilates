@@ -35,7 +35,7 @@ describe("Sueldos › Personal", () => {
 
     expect(
       await screen.findByText(
-        "Todo el personal del mes en un solo lugar: lo que se le debe a cada una y lo que ya pagaste.",
+        "Todo el personal en un solo lugar: lo que se le debe a cada una según su período y lo que ya pagaste.",
       ),
     ).toBeInTheDocument();
     const toPay = await screen.findByRole("region", { name: "Por pagar" });
@@ -43,7 +43,9 @@ describe("Sueldos › Personal", () => {
     expect(within(toPay).getByText("4 personas")).toBeInTheDocument();
     const paid = screen.getByRole("region", { name: "Ya pagado" });
     expect(within(paid).getByText("Bs 975")).toBeInTheDocument();
-    expect(within(paid).getByText("1 persona")).toBeInTheDocument();
+    expect(
+      within(paid).getByText("1 persona · períodos de noviembre"),
+    ).toBeInTheDocument();
     const later = screen.getByRole("region", {
       name: "Se paga más adelante",
     });

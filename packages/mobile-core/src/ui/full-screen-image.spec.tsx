@@ -107,8 +107,9 @@ describe("FullScreenImage", () => {
 
     expect(screen.getByLabelText("Código QR ampliado")).toHaveProp("resizeMode", "contain");
     expect(screen.getByLabelText("Código QR ampliado")).toHaveStyle({ aspectRatio: 0.7 });
-    // On a tablet the image stops at the 480 pt column instead of filling the screen.
-    expect(screen.getByLabelText("Código QR ampliado")).toHaveStyle({ maxWidth: 480 });
+    // On a tablet the image stops at the 480 pt column instead of filling the
+    // screen; the column is the image's frame (Testeo 2, tablet landscape).
+    expect(screen.getByTestId("full-screen-image-frame")).toHaveStyle({ maxWidth: 480 });
   });
 
   it("closes from «Cerrar»", async () => {

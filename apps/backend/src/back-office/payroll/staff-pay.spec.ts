@@ -40,7 +40,25 @@ describe('staff pay standing', () => {
     ).toBe('paid');
   });
 
-  it('counts people, not statements, and adds up each standing at what was paid', () => {
+  // AFT-027 (follow-up 339b): a period closed but held by a missing
+  // Attendance waits in Más adelante with the running ones.
+  it('keeps a statement held by Attendance for later', () => {
+    expect(
+      staffPayStanding(
+        {
+          state: 'DRAFT',
+          approvableOn: civil('2026-12-01'),
+          paidOn: null,
+          heldByAttendance: true,
+        },
+        now,
+      ),
+    ).toBe('later');
+  });
+
+  // AFT-027 (follow-up 339a, E-D31p): «Por pagar · 4 · Bs 880» counts what
+  // is paid, one payment per period or Evaluation, not people.
+  it('counts statements and adds up each standing at what was paid', () => {
     const row = (
       staffMemberId: string,
       standing: 'to_pay' | 'later' | 'paid',
@@ -51,14 +69,14 @@ describe('staff pay standing', () => {
     expect(
       summarizeStaffPay([
         row('daniela', 'to_pay', 143_000),
-        // Review: a second unpaid period of hers is not a second person.
+        // A second unpaid period of hers is a second payment.
         row('daniela', 'to_pay', 10_000),
         row('sofia', 'to_pay', 45_000),
         row('paula', 'later', 378_000),
         row('lucia', 'paid', 97_500, 100_000),
       ]),
     ).toEqual({
-      toPay: { count: 2, totalCentavos: 198_000 },
+      toPay: { count: 3, totalCentavos: 198_000 },
       later: { count: 1, totalCentavos: 378_000 },
       paid: { count: 1, totalCentavos: 100_000 },
     });

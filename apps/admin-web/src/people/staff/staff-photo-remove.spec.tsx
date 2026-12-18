@@ -13,6 +13,7 @@ import {
   emma,
   member,
   paolaMember,
+  payPeriodHandler,
   referralCodeHandler,
   staffMembersPath,
   staffPage,
@@ -52,7 +53,7 @@ describe("the member panel's photo removal", () => {
   const calls: PhotoCalls = [];
   beforeEach(() => {
     calls.length = 0;
-    server.use(allBranchesHandler(), referralCodeHandler());
+    server.use(allBranchesHandler(), referralCodeHandler(), payPeriodHandler());
   });
 
   it("removes the photo and brings the initials back", async () => {

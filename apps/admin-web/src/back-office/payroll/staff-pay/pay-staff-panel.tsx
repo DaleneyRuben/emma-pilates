@@ -34,14 +34,13 @@ import { refreshAfterSalaryPayment } from "../../back-office-cache";
 import { backOfficeProblem } from "../../back-office-problems";
 import { attendancePendingMessage } from "../attendance-pending-message";
 import type { DoneNoticeText } from "../pay-done-notice";
-import { formatPayPeriod } from "../pay-period-search";
 import { PayoutQrSlot } from "../payout-qr/payout-qr-slot";
 import {
   SalaryReceiptField,
   type SalaryReceipt,
 } from "../salary-receipt-field";
 import { OwedBlock } from "./owed-block";
-import { calculatedHelp, roleOf } from "./staff-pay-format";
+import { calculatedHelp, panelLine } from "./staff-pay-format";
 import { payStatementRequest, staffPayKeyPrefix } from "./staff-pay-queries";
 
 const paySchema = z.object({
@@ -224,11 +223,7 @@ export function PayStaffPanel({
         if (!open) onClose();
       }}
       title={row === null ? "" : `Pagar a ${row.statement.staffMemberName}`}
-      description={
-        row === null
-          ? undefined
-          : `${roleOf(row, staff)} · ${formatPayPeriod(row.statement.periodStart, row.statement.periodEnd)}`
-      }
+      description={row === null ? undefined : panelLine(row, staff)}
     >
       {row === null ? null : (
         <PayStaffForm key={row.statement.id} row={row} onPaid={onPaid} />

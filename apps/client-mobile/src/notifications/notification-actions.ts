@@ -63,6 +63,8 @@ const byType: Readonly<Record<string, (notice: Notice) => ClientNotificationActi
   freeze_refused: () => myPlan,
   subscription_expiring: () => ({ ...plans, label: "Renovar mi plan" }),
   founder_membership_lost: () => plans,
+  // Follow-up 338b (C19p): «¡Empezó la preventa de Emma Pilates Studio!».
+  presale_started: () => ({ ...plans, label: "Ver los planes" }),
   session_cancelled: () => ({ ...book, label: "Reservar otra clase" }),
   session_rescheduled_by_studio: () => myBookings,
   waitlist_promoted: () => myBookings,

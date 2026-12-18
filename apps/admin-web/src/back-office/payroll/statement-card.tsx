@@ -13,8 +13,14 @@ import {
   ApproveStatementDialog,
   type ApprovedNotice,
 } from "./approve-statement-dialog";
-import { formatPayPeriod, type PayPeriodQuery } from "./pay-period-search";
+import type { PayPeriodQuery } from "./pay-period-search";
 import { ConceptRows, StatementLines } from "./statement-concepts";
+import {
+  attendanceHold,
+  cardPeriodText,
+  isMissingAttendance,
+  payPeriodName,
+} from "./statement-period";
 
 // FIX-084 (Sueldos B): one card per person still to approve, with her total,
 // what it pays, every line on demand, and one «Aprobar Bs X». Until it can
@@ -43,11 +49,16 @@ export function StatementCard({
       ? undefined
       : staffRoleLabel(member.role, member.gender);
   const total = formatBolivianos(statement.totalCentavos);
-  const count = statement.lines.length;
-  const periodText = formatPayPeriod(
-    statement.periodStart,
-    statement.periodEnd,
-  );
+  // AFT-027 (Option A): a class without its Attendance holds the period;
+  // one neutral line says which instead of its Bs 0 line and «Aprobar».
+  const hold = waits ? null : attendanceHold(statement.lines);
+  const lines = statement.lines.filter((line) => !isMissingAttendance(line));
+  const count = lines.length;
+  const periodText = cardPeriodText(statement.periodStart, statement.periodEnd);
+  const payPeriod =
+    member?.role === "trainer"
+      ? payPeriodName(statement.periodStart, statement.periodEnd)
+      : null;
 
   return (
     <article
@@ -68,10 +79,15 @@ export function StatementCard({
         <p className="tipo-cifra-grande whitespace-nowrap">{total}</p>
       </div>
       <div className="flex flex-col gap-3.5 px-5 pt-2 pb-5 md:px-[22px]">
-        <ConceptRows lines={statement.lines} />
-        {showLines ? (
-          <StatementLines id={linesId} lines={statement.lines} />
-        ) : null}
+        <ConceptRows
+          lines={lines}
+          extra={
+            payPeriod === null
+              ? undefined
+              : { label: "Período de pago", value: payPeriod }
+          }
+        />
+        {showLines ? <StatementLines id={linesId} lines={lines} /> : null}
         {count === 0 && waits ? null : (
           <div className="flex flex-wrap items-center justify-between gap-3">
             {count === 0 ? (
@@ -90,7 +106,7 @@ export function StatementCard({
                     : `Ver las ${count} líneas`}
               </TextLink>
             )}
-            {waits ? null : (
+            {waits || hold !== null ? null : (
               // FIX-089: one card per member, so no solid button.
               <Button variant="secondary" onClick={() => setConfirming(true)}>
                 {`Aprobar ${total}`}
@@ -109,6 +125,9 @@ export function StatementCard({
             }: se aprueba desde el ${formatDayMonth(statement.approvableOn)}.`}
           </NeutralNotice>
         ) : null}
+        {hold === null ? null : (
+          <NeutralNotice icon="info">{hold}</NeutralNotice>
+        )}
       </div>
       <ApproveStatementDialog
         statement={statement}

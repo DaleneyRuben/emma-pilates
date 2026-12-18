@@ -127,14 +127,18 @@ describe("A chosen PDF invoice before sending it", () => {
 
     await act(async () => upload.resolve("asset-7"));
     // E-D27 / E-D29 (5.12 final): the shared PdfInvoice draws the first page
-    // and opens the dark viewer of every page, with «Cambiar archivo».
+    // and opens the viewer of every page, with «Cambiar archivo».
     await fireEvent.press(await screen.findByRole("button", { name: "Ver la factura, 2 páginas" }));
 
     const viewer = within(await screen.findByTestId("pdf-invoice-viewer"));
     expect(await viewer.findByLabelText("Página 2 de 2")).toBeOnTheScreen();
     // E-D29: the header names the file.
     expect(viewer.getByText("factura-000123.pdf · 1 de 2")).toBeOnTheScreen();
-    expect(viewer.getByRole("button", { name: "Cambiar archivo" })).toBeOnTheScreen();
+    // E-D29 (follow-up 341a): the standard primary button on the light ground.
+    expect(viewer.getByRole("button", { name: "Cambiar archivo" })).toHaveStyle({
+      backgroundColor: "#93615D",
+      borderColor: "#93615D",
+    });
     expect(viewer.queryByText("Página 1 de 2")).toBeNull();
     expect(viewer.queryByText(/Desliza/)).toBeNull();
 
@@ -190,7 +194,11 @@ describe("A chosen PDF invoice before sending it", () => {
     expect(
       viewer.getByText("No pudimos mostrar las páginas. Puedes subirla igual."),
     ).toBeOnTheScreen();
-    expect(viewer.getByRole("button", { name: "Cambiar archivo" })).toBeOnTheScreen();
+    // E-D29 (follow-up 341a): the standard primary button on the light ground.
+    expect(viewer.getByRole("button", { name: "Cambiar archivo" })).toHaveStyle({
+      backgroundColor: "#93615D",
+      borderColor: "#93615D",
+    });
   });
 
   it("waits for the upload before «Subir factura» sends it", async () => {

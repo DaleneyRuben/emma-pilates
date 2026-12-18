@@ -315,7 +315,8 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
               onChange={() => setChoosing(true)}
               onOpen={() => setViewing(true)}
               onRemove={reset}
-              pdfFooter={<OutlinedButton label="Cambiar archivo" onPress={changeFromViewer} />}
+              // E-D29 (follow-up 341a): the standard primary button.
+              pdfFooter={<PrimaryButton label="Cambiar archivo" onPress={changeFromViewer} />}
               picked={picked}
               upload={pdfUpload.state}
             />

@@ -14,13 +14,13 @@ enum EvaluationState {
 }
 
 enum EvaluationCancellationCause {
-  CLIENT_REQUEST  @map("client_request")
-  STAFF_CANCELLED @map("staff_cancelled")
-  ACCOUNT_CLOSED  @map("account_closed")
+  CLIENT_REQUEST   @map("client_request")
+  STAFF_CANCELLED  @map("staff_cancelled")
+  ACCOUNT_CLOSED   @map("account_closed")
   // A transfer was not approved within 24 hours (booking ADR-0011).
-  PAYMENT_EXPIRED @map("payment_expired")
+  PAYMENT_EXPIRED  @map("payment_expired")
   // The Administrator voided the Evaluation Payment.
-  PAYMENT_VOIDED  @map("payment_voided")
+  PAYMENT_VOIDED   @map("payment_voided")
   // The Administrator rejected the transfer (booking ADR-0011).
   PAYMENT_REJECTED @map("payment_rejected")
 
@@ -83,37 +83,38 @@ model EvaluationSlot {
 }
 
 model Evaluation {
-  id                     String                       @id @default(uuid()) @db.Uuid
-  clientId               String                       @map("client_id") @db.Uuid
-  evaluationSlotId       String                       @map("evaluation_slot_id") @db.Uuid
-  eligibilityMonth       DateTime                     @map("eligibility_month") @db.Date
-  subscriptionId         String?                      @map("subscription_id") @db.Uuid
+  id                       String                       @id @default(uuid()) @db.Uuid
+  clientId                 String                       @map("client_id") @db.Uuid
+  evaluationSlotId         String                       @map("evaluation_slot_id") @db.Uuid
+  eligibilityMonth         DateTime                     @map("eligibility_month") @db.Date
+  subscriptionId           String?                      @map("subscription_id") @db.Uuid
   // Null while a transfer holds the slot; set when the Evaluation is held.
-  paymentId              String?                      @unique @map("payment_id") @db.Uuid
+  paymentId                String?                      @unique @map("payment_id") @db.Uuid
   // Written when the Evaluation is held, read by BKO-005.
-  nutritionistCostCentavos Int?                       @map("nutritionist_cost_centavos")
-  state                  EvaluationState              @default(BOOKED)
-  createdByAccountId     String                       @map("created_by_account_id") @db.Uuid
-  cancelledAt            DateTime?                    @map("cancelled_at") @db.Timestamptz(3)
-  cancelledByAccountId   String?                      @map("cancelled_by_account_id") @db.Uuid
-  cancellationCause      EvaluationCancellationCause? @map("cancellation_cause")
+  nutritionistCostCentavos Int?                         @map("nutritionist_cost_centavos")
+  state                    EvaluationState              @default(BOOKED)
+  createdByAccountId       String                       @map("created_by_account_id") @db.Uuid
+  cancelledAt              DateTime?                    @map("cancelled_at") @db.Timestamptz(3)
+  cancelledByAccountId     String?                      @map("cancelled_by_account_id") @db.Uuid
+  cancellationCause        EvaluationCancellationCause? @map("cancellation_cause")
   // Set when the studio frees the slot of a confirmed Paid Evaluation. The
   // row stays booked so the client can pick another slot (owner, 2026-10-29).
-  slotReleasedAt         DateTime?                    @map("slot_released_at") @db.Timestamptz(3)
+  slotReleasedAt           DateTime?                    @map("slot_released_at") @db.Timestamptz(3)
   // BG-5 (owner, OQ-10 b, 2026-12-10): when the Nutritionist marked
   // «Asistió»; only on a booked Evaluation (a CHECK in the migration).
   // «Faltó» stays the no_show state.
-  attendedAt             DateTime?                    @map("attended_at") @db.Timestamptz(3)
-  dayReminderRecordedAt  DateTime?                    @map("day_reminder_recorded_at") @db.Timestamptz(3)
-  hourReminderRecordedAt DateTime?                    @map("hour_reminder_recorded_at") @db.Timestamptz(3)
-  createdAt              DateTime                     @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt              DateTime                     @updatedAt @map("updated_at") @db.Timestamptz(3)
-  client                 Client                       @relation(fields: [clientId], references: [id], onDelete: Restrict)
-  slot                   EvaluationSlot               @relation(fields: [evaluationSlotId, eligibilityMonth], references: [id, localMonth], onDelete: Restrict, map: "evaluations_slot_month_fkey")
-  subscription           Subscription?                @relation(fields: [subscriptionId, clientId], references: [id, clientId], onDelete: Restrict, map: "evaluations_subscription_client_fkey")
-  payment                Payment?                     @relation(fields: [paymentId], references: [id], onDelete: Restrict)
-  createdByAccount       Account                      @relation("EvaluationCreatedBy", fields: [createdByAccountId], references: [id], onDelete: Restrict)
-  cancelledByAccount     Account?                     @relation("EvaluationCancelledBy", fields: [cancelledByAccountId], references: [id], onDelete: Restrict)
+  attendedAt               DateTime?                    @map("attended_at") @db.Timestamptz(3)
+  dayReminderRecordedAt    DateTime?                    @map("day_reminder_recorded_at") @db.Timestamptz(3)
+  hourReminderRecordedAt   DateTime?                    @map("hour_reminder_recorded_at") @db.Timestamptz(3)
+  createdAt                DateTime                     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                DateTime                     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  client                   Client                       @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  slot                     EvaluationSlot               @relation(fields: [evaluationSlotId, eligibilityMonth], references: [id, localMonth], onDelete: Restrict, map: "evaluations_slot_month_fkey")
+  subscription             Subscription?                @relation(fields: [subscriptionId, clientId], references: [id, clientId], onDelete: Restrict, map: "evaluations_subscription_client_fkey")
+  payment                  Payment?                     @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  createdByAccount         Account                      @relation("EvaluationCreatedBy", fields: [createdByAccountId], references: [id], onDelete: Restrict)
+  cancelledByAccount       Account?                     @relation("EvaluationCancelledBy", fields: [cancelledByAccountId], references: [id], onDelete: Restrict)
+  payStatements            PayStatement[]
 
   @@index([clientId, state])
   @@index([evaluationSlotId])

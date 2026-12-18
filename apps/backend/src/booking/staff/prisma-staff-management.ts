@@ -3,6 +3,7 @@ import {
   toStaffGender,
 } from '../../system-identity/authentication/staff-gender';
 import { staffPhotoOf } from './photo/staff-photo-of';
+import { startMonthlyPayUnlessSet } from './start-monthly-pay';
 import type { PgBoss } from 'pg-boss';
 import { retrySerializable } from '../../database/retry-serializable';
 import {
@@ -253,6 +254,7 @@ export class PrismaStaffManagementUnitOfWork implements StaffManagementUnitOfWor
             branchAssignments: {
               create: input.branchIds.map((branchId) => ({ branchId })),
             },
+            payPeriods: { create: input.payPeriod ?? [] },
           },
         });
         await accounts.createPendingAccount({
@@ -288,6 +290,11 @@ export class PrismaStaffManagementUnitOfWork implements StaffManagementUnitOfWor
           data: { role: roles[input.role] },
           select: { name: true, referralCode: true },
         });
+        await startMonthlyPayUnlessSet(
+          transaction,
+          input.staffMemberId,
+          input.monthlyPayFrom,
+        );
         // BKM-017: becoming a Trainer gives her a code if she has none.
         if (input.role === 'trainer' && member.referralCode === null) {
           await transaction.staffMember.update({

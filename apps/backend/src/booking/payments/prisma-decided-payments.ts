@@ -84,6 +84,8 @@ export type DecidedPaymentSummary = {
   observedAt?: Date;
   observedByName?: string;
   paused?: boolean;
+  /** AFT-042: her new receipt arrived and waits in «Por confirmar». */
+  regularizationPending?: boolean;
 };
 
 export type DecidedPaymentPage = {
@@ -150,7 +152,8 @@ export const listDecidedTransfers = async (
   return {
     items: shown.map((row) => {
       const kind = row.kind === PaymentKind.EVALUATION ? 'evaluation' : 'plan';
-      const { observedAt, observedByName, paused } = observationFieldsOf(row);
+      const { observedAt, observedByName, paused, regularizationPending } =
+        observationFieldsOf(row);
       return {
         id: row.id,
         ...clientNameAndPhoto(row.client),
@@ -163,7 +166,7 @@ export const listDecidedTransfers = async (
         ...decisionNamesOnList(row),
         ...(observedAt === undefined
           ? {}
-          : { observedAt, observedByName, paused }),
+          : { observedAt, observedByName, paused, regularizationPending }),
       };
     }),
     nextCursor:

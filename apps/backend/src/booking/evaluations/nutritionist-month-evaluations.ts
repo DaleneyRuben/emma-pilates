@@ -7,10 +7,12 @@ import {
 type Reader = Pick<Prisma.TransactionClient, 'evaluation'>;
 
 export type HeldEvaluation = {
+  id: string;
   nutritionistStaffMemberId: string;
   startsAt: Date;
   clientName: string;
-  // Owner, 2026-12-10: unmarked (null) pays nothing until she marks it.
+  // «Asistió», «Faltó» or unmarked (null); every one is paid (owner,
+  // 2026-12-17, follow-up 339a answer 1).
   attendance: EvaluationAttendance;
 };
 
@@ -32,6 +34,7 @@ export const nutritionistEvaluationsOfMonth = async (
     },
     orderBy: [{ slot: { startsAt: 'asc' } }, { id: 'asc' }],
     select: {
+      id: true,
       state: true,
       attendedAt: true,
       client: { select: { name: true } },
@@ -39,6 +42,7 @@ export const nutritionistEvaluationsOfMonth = async (
     },
   });
   return rows.map((row) => ({
+    id: row.id,
     nutritionistStaffMemberId: row.slot.nutritionistStaffMemberId,
     startsAt: row.slot.startsAt,
     clientName: row.client.name,

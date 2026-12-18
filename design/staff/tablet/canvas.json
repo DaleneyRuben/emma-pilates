@@ -904,7 +904,7 @@
    "y": 10578,
    "w": 834,
    "h": 1194,
-   "title": "D29T · Factura del pago · visor del PDF a pantalla completa"
+   "title": "D29T · Factura del pago · PDF en grande · fondo claro · iPad vertical"
   },
   "E-D05T-rechazar-pago.dc.html": {
    "x": 3656,
@@ -1080,6 +1080,426 @@
    "w": 1194,
    "h": 834,
    "title": "S05kTH · Caja · contando con el teclado (tablet horizontal)"
+  },
+  "E-D31pT-sueldos-por-periodo.dc.html": {
+   "x": 0,
+   "y": 16494,
+   "w": 834,
+   "h": 1194,
+   "title": "D31pT · Sueldos del personal · cada fila con su período, con la semana de Daniela al lado · iPad vertical"
+  },
+  "E-D31pTH-sueldos-por-periodo-horizontal.dc.html": {
+   "x": 914,
+   "y": 16494,
+   "w": 1194,
+   "h": 834,
+   "title": "D31pT · Sueldos del personal · cada fila con su período, con la semana de Daniela al lado · iPad horizontal"
+  },
+  "E-D31pT2-sueldos-por-periodo-android.dc.html": {
+   "x": 2188,
+   "y": 16494,
+   "w": 834,
+   "h": 1194,
+   "title": "D31pT · Sueldos del personal · cada fila con su período, con la semana de Daniela al lado · tablet Android"
+  },
+  "E-D32qT-pagar-sueldo-nutricionista.dc.html": {
+   "x": 0,
+   "y": 17828,
+   "w": 834,
+   "h": 1194,
+   "title": "D32qT · Pagar sueldo · nutricionista: una evaluación por pago, al lado de Sueldos · iPad vertical"
+  },
+  "E-D32qTH-pagar-sueldo-nutricionista-horizontal.dc.html": {
+   "x": 914,
+   "y": 17828,
+   "w": 1194,
+   "h": 834,
+   "title": "D32qT · Pagar sueldo · nutricionista: una evaluación por pago, al lado de Sueldos · iPad horizontal"
+  },
+  "E-D32qT2-pagar-sueldo-nutricionista-android.dc.html": {
+   "x": 2188,
+   "y": 17828,
+   "w": 834,
+   "h": 1194,
+   "title": "D32qT · Pagar sueldo · nutricionista: una evaluación por pago, al lado de Sueldos · tablet Android"
+  },
+  "E-D35qT-detalle-evaluacion.dc.html": {
+   "x": 0,
+   "y": 19162,
+   "w": 834,
+   "h": 1194,
+   "title": "D35qT · Detalle del sueldo · nutricionista: la evaluación del pago, al lado de Pagar sueldo · iPad vertical"
+  },
+  "E-D35qTH-detalle-evaluacion-horizontal.dc.html": {
+   "x": 914,
+   "y": 19162,
+   "w": 1194,
+   "h": 834,
+   "title": "D35qT · Detalle del sueldo · nutricionista: la evaluación del pago, al lado de Pagar sueldo · iPad horizontal"
+  },
+  "E-D35qT2-detalle-evaluacion-android.dc.html": {
+   "x": 2188,
+   "y": 19162,
+   "w": 834,
+   "h": 1194,
+   "title": "D35qT · Detalle del sueldo · nutricionista: la evaluación del pago, al lado de Pagar sueldo · tablet Android"
+  },
+  "E-M01rT-mis-pagos-diario.dc.html": {
+   "x": 0,
+   "y": 20496,
+   "w": 834,
+   "h": 1194,
+   "title": "M01rT · Mis pagos · instructora diaria (columna de 560) · iPad vertical"
+  },
+  "E-M01rTH-mis-pagos-diario-horizontal.dc.html": {
+   "x": 914,
+   "y": 20496,
+   "w": 1194,
+   "h": 834,
+   "title": "M01rT · Mis pagos · instructora diaria (columna de 560) · iPad horizontal"
+  },
+  "E-M01rT2-mis-pagos-diario-android.dc.html": {
+   "x": 2188,
+   "y": 20496,
+   "w": 834,
+   "h": 1194,
+   "title": "M01rT · Mis pagos · instructora diaria (columna de 560) · tablet Android"
+  },
+  "E-M01pT-mis-pagos-semanal.dc.html": {
+   "x": 0,
+   "y": 21830,
+   "w": 834,
+   "h": 1194,
+   "title": "M01pT · Mis pagos · instructora semanal (columna de 560) · iPad vertical"
+  },
+  "E-M01pTH-mis-pagos-semanal-horizontal.dc.html": {
+   "x": 914,
+   "y": 21830,
+   "w": 1194,
+   "h": 834,
+   "title": "M01pT · Mis pagos · instructora semanal (columna de 560) · iPad horizontal"
+  },
+  "E-M01pT2-mis-pagos-semanal-android.dc.html": {
+   "x": 2188,
+   "y": 21830,
+   "w": 834,
+   "h": 1194,
+   "title": "M01pT · Mis pagos · instructora semanal (columna de 560) · tablet Android"
+  },
+  "E-M01qT-mis-pagos-quincena-falta-asistencia.dc.html": {
+   "x": 0,
+   "y": 23164,
+   "w": 834,
+   "h": 1194,
+   "title": "M01qT · Mis pagos · quincena cerrada, falta 1 asistencia (opción A, columna de 560) · iPad vertical"
+  },
+  "E-M01qTH-mis-pagos-quincena-falta-asistencia-horizontal.dc.html": {
+   "x": 914,
+   "y": 23164,
+   "w": 1194,
+   "h": 834,
+   "title": "M01qT · Mis pagos · quincena cerrada, falta 1 asistencia (opción A, columna de 560) · iPad horizontal"
+  },
+  "E-M01qT2-mis-pagos-quincena-falta-asistencia-android.dc.html": {
+   "x": 2188,
+   "y": 23164,
+   "w": 834,
+   "h": 1194,
+   "title": "M01qT · Mis pagos · quincena cerrada, falta 1 asistencia (opción A, columna de 560) · tablet Android"
+  },
+  "E-M03pT-mis-pagos-nutricionista-por-evaluacion.dc.html": {
+   "x": 0,
+   "y": 24498,
+   "w": 834,
+   "h": 1194,
+   "title": "M03pT · Mis pagos · nutricionista: una fila por evaluación (columna de 560) · iPad vertical"
+  },
+  "E-M03pTH-mis-pagos-nutricionista-por-evaluacion-horizontal.dc.html": {
+   "x": 914,
+   "y": 24498,
+   "w": 1194,
+   "h": 834,
+   "title": "M03pT · Mis pagos · nutricionista: una fila por evaluación (columna de 560) · iPad horizontal"
+  },
+  "E-M03pT2-mis-pagos-nutricionista-por-evaluacion-android.dc.html": {
+   "x": 2188,
+   "y": 24498,
+   "w": 834,
+   "h": 1194,
+   "title": "M03pT · Mis pagos · nutricionista: una fila por evaluación (columna de 560) · tablet Android"
+  },
+  "E-M10pT-lo-que-ganaste-por-mes.dc.html": {
+   "x": 0,
+   "y": 25832,
+   "w": 834,
+   "h": 1194,
+   "title": "M10pT · Lo que ganaste por mes · instructora semanal (columna de 560) · iPad vertical"
+  },
+  "E-M10pTH-lo-que-ganaste-por-mes-horizontal.dc.html": {
+   "x": 914,
+   "y": 25832,
+   "w": 1194,
+   "h": 834,
+   "title": "M10pT · Lo que ganaste por mes · instructora semanal (columna de 560) · iPad horizontal"
+  },
+  "E-M10pT2-lo-que-ganaste-por-mes-android.dc.html": {
+   "x": 2188,
+   "y": 25832,
+   "w": 834,
+   "h": 1194,
+   "title": "M10pT · Lo que ganaste por mes · instructora semanal (columna de 560) · tablet Android"
+  },
+  "E-M10qT-lo-que-ganaste-mes-anterior.dc.html": {
+   "x": 0,
+   "y": 27166,
+   "w": 834,
+   "h": 1194,
+   "title": "M10qT · Lo que ganaste por mes · un mes anterior, todo pagado (columna de 560) · iPad vertical"
+  },
+  "E-M10qTH-lo-que-ganaste-mes-anterior-horizontal.dc.html": {
+   "x": 914,
+   "y": 27166,
+   "w": 1194,
+   "h": 834,
+   "title": "M10qT · Lo que ganaste por mes · un mes anterior, todo pagado (columna de 560) · iPad horizontal"
+  },
+  "E-M10qT2-lo-que-ganaste-mes-anterior-android.dc.html": {
+   "x": 2188,
+   "y": 27166,
+   "w": 834,
+   "h": 1194,
+   "title": "M10qT · Lo que ganaste por mes · un mes anterior, todo pagado (columna de 560) · tablet Android"
+  },
+  "E-M02pT-mis-pagos-coordinadora.dc.html": {
+   "x": 0,
+   "y": 28500,
+   "w": 834,
+   "h": 1194,
+   "title": "M02pT · Mis pagos · coordinadora, con «Lo que ganaste por mes» (columna de 560) · iPad vertical"
+  },
+  "E-M02pTH-mis-pagos-coordinadora-horizontal.dc.html": {
+   "x": 914,
+   "y": 28500,
+   "w": 1194,
+   "h": 834,
+   "title": "M02pT · Mis pagos · coordinadora, con «Lo que ganaste por mes» (columna de 560) · iPad horizontal"
+  },
+  "E-M02pT2-mis-pagos-coordinadora-android.dc.html": {
+   "x": 2188,
+   "y": 28500,
+   "w": 834,
+   "h": 1194,
+   "title": "M02pT · Mis pagos · coordinadora, con «Lo que ganaste por mes» (columna de 560) · tablet Android"
+  },
+  "E-M10cT-lo-que-ganaste-coordinadora.dc.html": {
+   "x": 0,
+   "y": 29834,
+   "w": 834,
+   "h": 1194,
+   "title": "M10cT · Lo que ganaste por mes · coordinadora: base y bonos aparte (columna de 560) · iPad vertical"
+  },
+  "E-M10cTH-lo-que-ganaste-coordinadora-horizontal.dc.html": {
+   "x": 914,
+   "y": 29834,
+   "w": 1194,
+   "h": 834,
+   "title": "M10cT · Lo que ganaste por mes · coordinadora: base y bonos aparte (columna de 560) · iPad horizontal"
+  },
+  "E-M10cT2-lo-que-ganaste-coordinadora-android.dc.html": {
+   "x": 2188,
+   "y": 29834,
+   "w": 834,
+   "h": 1194,
+   "title": "M10cT · Lo que ganaste por mes · coordinadora: base y bonos aparte (columna de 560) · tablet Android"
+  },
+  "E-M10nT-lo-que-ganaste-nutricionista.dc.html": {
+   "x": 0,
+   "y": 31168,
+   "w": 834,
+   "h": 1194,
+   "title": "M10nT · Lo que ganaste por mes · nutricionista (columna de 560) · iPad vertical"
+  },
+  "E-M10nTH-lo-que-ganaste-nutricionista-horizontal.dc.html": {
+   "x": 914,
+   "y": 31168,
+   "w": 1194,
+   "h": 834,
+   "title": "M10nT · Lo que ganaste por mes · nutricionista (columna de 560) · iPad horizontal"
+  },
+  "E-M10nT2-lo-que-ganaste-nutricionista-android.dc.html": {
+   "x": 2188,
+   "y": 31168,
+   "w": 834,
+   "h": 1194,
+   "title": "M10nT · Lo que ganaste por mes · nutricionista (columna de 560) · tablet Android"
+  },
+  "E-F06pT-notificaciones-asistencia-quincena.dc.html": {
+   "x": 0,
+   "y": 32502,
+   "w": 834,
+   "h": 1194,
+   "title": "F06pT · Notificaciones · instructora: la asistencia que frena su quincena (estirado) · iPad vertical"
+  },
+  "E-F06pTH-notificaciones-asistencia-quincena-horizontal.dc.html": {
+   "x": 914,
+   "y": 32502,
+   "w": 1194,
+   "h": 834,
+   "title": "F06pT · Notificaciones · instructora: la asistencia que frena su quincena (estirado) · iPad horizontal"
+  },
+  "E-F06pT2-notificaciones-asistencia-quincena-android.dc.html": {
+   "x": 2188,
+   "y": 32502,
+   "w": 834,
+   "h": 1194,
+   "title": "F06pT · Notificaciones · instructora: la asistencia que frena su quincena (estirado) · tablet Android"
+  },
+  "E-F07pT-notificaciones-sueldos-por-pagar.dc.html": {
+   "x": 0,
+   "y": 33836,
+   "w": 834,
+   "h": 1194,
+   "title": "F07pT · Notificaciones (administradora) · sueldos por pagar según el período de cada persona (estirado) · iPad vertical"
+  },
+  "E-F07pTH-notificaciones-sueldos-por-pagar-horizontal.dc.html": {
+   "x": 914,
+   "y": 33836,
+   "w": 1194,
+   "h": 834,
+   "title": "F07pT · Notificaciones (administradora) · sueldos por pagar según el período de cada persona (estirado) · iPad horizontal"
+  },
+  "E-F07pT2-notificaciones-sueldos-por-pagar-android.dc.html": {
+   "x": 2188,
+   "y": 33836,
+   "w": 834,
+   "h": 1194,
+   "title": "F07pT · Notificaciones (administradora) · sueldos por pagar según el período de cada persona (estirado) · tablet Android"
+  },
+  "E-A14gT-iniciar-sesion-contrasena-del-telefono.dc.html": {
+   "x": 0,
+   "y": 35690,
+   "w": 834,
+   "h": 1194,
+   "title": "A01g · Iniciar sesión · el teléfono ofrece la contraseña guardada y guarda la nueva · iPad vertical"
+  },
+  "E-A14gT-iniciar-sesion-contrasena-del-telefono-horizontal.dc.html": {
+   "x": 914,
+   "y": 35690,
+   "w": 1194,
+   "h": 834,
+   "title": "A01g · Iniciar sesión · el teléfono ofrece la contraseña guardada y guarda la nueva · iPad horizontal"
+  },
+  "E-A14gT-iniciar-sesion-contrasena-del-telefono-android.dc.html": {
+   "x": 2188,
+   "y": 35690,
+   "w": 834,
+   "h": 1194,
+   "title": "A01g · Iniciar sesión · el teléfono ofrece la contraseña guardada y guarda la nueva · tablet Android"
+  },
+  "E-A06gT-crear-contrasena-guardar.dc.html": {
+   "x": 3102,
+   "y": 35690,
+   "w": 834,
+   "h": 1194,
+   "title": "A06g · Crear contraseña · activar cuenta · el teléfono ofrece guardarla · iPad vertical"
+  },
+  "E-A06gT-crear-contrasena-guardar-horizontal.dc.html": {
+   "x": 0,
+   "y": 37024,
+   "w": 1194,
+   "h": 834,
+   "title": "A06g · Crear contraseña · activar cuenta · el teléfono ofrece guardarla · iPad horizontal"
+  },
+  "E-A06gT-crear-contrasena-guardar-android.dc.html": {
+   "x": 1274,
+   "y": 37024,
+   "w": 834,
+   "h": 1194,
+   "title": "A06g · Crear contraseña · activar cuenta · el teléfono ofrece guardarla · tablet Android"
+  },
+  "E-A06bgT-contrasena-nueva-guardar.dc.html": {
+   "x": 2188,
+   "y": 37024,
+   "w": 834,
+   "h": 1194,
+   "title": "A06bg · Restablecer contraseña · el teléfono ofrece guardar la nueva · iPad vertical"
+  },
+  "E-A06bgT-contrasena-nueva-guardar-horizontal.dc.html": {
+   "x": 3102,
+   "y": 37024,
+   "w": 1194,
+   "h": 834,
+   "title": "A06bg · Restablecer contraseña · el teléfono ofrece guardar la nueva · iPad horizontal"
+  },
+  "E-A06bgT-contrasena-nueva-guardar-android.dc.html": {
+   "x": 0,
+   "y": 38358,
+   "w": 834,
+   "h": 1194,
+   "title": "A06bg · Restablecer contraseña · el teléfono ofrece guardar la nueva · tablet Android"
+  },
+  "E-A11aT-oferta-de-face-id.dc.html": {
+   "x": 914,
+   "y": 38358,
+   "w": 834,
+   "h": 1194,
+   "title": "A11a · Mi agenda · primera vez tras iniciar sesión: «¿Entrar con Face ID?» · iPad vertical"
+  },
+  "E-A11aT-oferta-de-face-id-horizontal.dc.html": {
+   "x": 1828,
+   "y": 38358,
+   "w": 1194,
+   "h": 834,
+   "title": "A11a · Mi agenda · primera vez tras iniciar sesión: «¿Entrar con Face ID?» · iPad horizontal"
+  },
+  "E-A11aT-oferta-de-face-id-android.dc.html": {
+   "x": 3102,
+   "y": 38358,
+   "w": 834,
+   "h": 1194,
+   "title": "A11b · Mi agenda · primera vez tras iniciar sesión: «¿Entrar con tu huella?» · tablet Android"
+  },
+  "E-D29TH-factura-visor-horizontal.dc.html": {
+   "x": 0,
+   "y": 40212,
+   "w": 1194,
+   "h": 834,
+   "title": "D29T · Factura del pago · PDF en grande · iPad horizontal"
+  },
+  "E-D29T2-factura-visor-android.dc.html": {
+   "x": 1274,
+   "y": 40212,
+   "w": 834,
+   "h": 1194,
+   "title": "D29T · Factura del pago · PDF en grande · tablet Android"
+  },
+  "E-D36TH-qr-de-cobro-del-personal-horizontal.dc.html": {
+   "x": 2188,
+   "y": 40212,
+   "w": 1194,
+   "h": 834,
+   "title": "D36T · QR de cobro del personal · QR visible · iPad horizontal"
+  },
+  "E-D36T2-qr-de-cobro-del-personal-android.dc.html": {
+   "x": 3462,
+   "y": 40212,
+   "w": 834,
+   "h": 1194,
+   "title": "D36T · QR de cobro del personal · QR visible · tablet Android"
+  },
+  "E-D36fTH-qr-guardado-en-fotos-horizontal.dc.html": {
+   "x": 4376,
+   "y": 40212,
+   "w": 1194,
+   "h": 834,
+   "title": "D36fT · QR de cobro del personal · guardado en Fotos · iPad horizontal"
+  },
+  "E-D36fT2-qr-guardado-en-fotos-android.dc.html": {
+   "x": 5650,
+   "y": 40212,
+   "w": 834,
+   "h": 1194,
+   "title": "D36fT · QR de cobro del personal · guardado en Fotos · tablet Android"
   }
  },
  "order": [
@@ -1233,7 +1653,67 @@
   "E-N13bT-mi-agenda-asistencia-guardada.dc.html",
   "E-S05kT-cerrar-caja-teclado.dc.html",
   "E-S05kTH-cerrar-caja-teclado-horizontal.dc.html",
-  "E-D02dT-pagos-revisados-dinero-no-llego.dc.html"
+  "E-D02dT-pagos-revisados-dinero-no-llego.dc.html",
+  "E-D31pT-sueldos-por-periodo.dc.html",
+  "E-D31pTH-sueldos-por-periodo-horizontal.dc.html",
+  "E-D31pT2-sueldos-por-periodo-android.dc.html",
+  "E-D32qT-pagar-sueldo-nutricionista.dc.html",
+  "E-D32qTH-pagar-sueldo-nutricionista-horizontal.dc.html",
+  "E-D32qT2-pagar-sueldo-nutricionista-android.dc.html",
+  "E-D35qT-detalle-evaluacion.dc.html",
+  "E-D35qTH-detalle-evaluacion-horizontal.dc.html",
+  "E-D35qT2-detalle-evaluacion-android.dc.html",
+  "E-M01rT-mis-pagos-diario.dc.html",
+  "E-M01rTH-mis-pagos-diario-horizontal.dc.html",
+  "E-M01rT2-mis-pagos-diario-android.dc.html",
+  "E-M01pT-mis-pagos-semanal.dc.html",
+  "E-M01pTH-mis-pagos-semanal-horizontal.dc.html",
+  "E-M01pT2-mis-pagos-semanal-android.dc.html",
+  "E-M01qT-mis-pagos-quincena-falta-asistencia.dc.html",
+  "E-M01qTH-mis-pagos-quincena-falta-asistencia-horizontal.dc.html",
+  "E-M01qT2-mis-pagos-quincena-falta-asistencia-android.dc.html",
+  "E-M03pT-mis-pagos-nutricionista-por-evaluacion.dc.html",
+  "E-M03pTH-mis-pagos-nutricionista-por-evaluacion-horizontal.dc.html",
+  "E-M03pT2-mis-pagos-nutricionista-por-evaluacion-android.dc.html",
+  "E-M10pT-lo-que-ganaste-por-mes.dc.html",
+  "E-M10pTH-lo-que-ganaste-por-mes-horizontal.dc.html",
+  "E-M10pT2-lo-que-ganaste-por-mes-android.dc.html",
+  "E-M10qT-lo-que-ganaste-mes-anterior.dc.html",
+  "E-M10qTH-lo-que-ganaste-mes-anterior-horizontal.dc.html",
+  "E-M10qT2-lo-que-ganaste-mes-anterior-android.dc.html",
+  "E-M02pT-mis-pagos-coordinadora.dc.html",
+  "E-M02pTH-mis-pagos-coordinadora-horizontal.dc.html",
+  "E-M02pT2-mis-pagos-coordinadora-android.dc.html",
+  "E-M10cT-lo-que-ganaste-coordinadora.dc.html",
+  "E-M10cTH-lo-que-ganaste-coordinadora-horizontal.dc.html",
+  "E-M10cT2-lo-que-ganaste-coordinadora-android.dc.html",
+  "E-M10nT-lo-que-ganaste-nutricionista.dc.html",
+  "E-M10nTH-lo-que-ganaste-nutricionista-horizontal.dc.html",
+  "E-M10nT2-lo-que-ganaste-nutricionista-android.dc.html",
+  "E-F06pT-notificaciones-asistencia-quincena.dc.html",
+  "E-F06pTH-notificaciones-asistencia-quincena-horizontal.dc.html",
+  "E-F06pT2-notificaciones-asistencia-quincena-android.dc.html",
+  "E-F07pT-notificaciones-sueldos-por-pagar.dc.html",
+  "E-F07pTH-notificaciones-sueldos-por-pagar-horizontal.dc.html",
+  "E-F07pT2-notificaciones-sueldos-por-pagar-android.dc.html",
+  "E-A14gT-iniciar-sesion-contrasena-del-telefono.dc.html",
+  "E-A14gT-iniciar-sesion-contrasena-del-telefono-horizontal.dc.html",
+  "E-A14gT-iniciar-sesion-contrasena-del-telefono-android.dc.html",
+  "E-A06gT-crear-contrasena-guardar.dc.html",
+  "E-A06gT-crear-contrasena-guardar-horizontal.dc.html",
+  "E-A06gT-crear-contrasena-guardar-android.dc.html",
+  "E-A06bgT-contrasena-nueva-guardar.dc.html",
+  "E-A06bgT-contrasena-nueva-guardar-horizontal.dc.html",
+  "E-A06bgT-contrasena-nueva-guardar-android.dc.html",
+  "E-A11aT-oferta-de-face-id.dc.html",
+  "E-A11aT-oferta-de-face-id-horizontal.dc.html",
+  "E-A11aT-oferta-de-face-id-android.dc.html",
+  "E-D29TH-factura-visor-horizontal.dc.html",
+  "E-D29T2-factura-visor-android.dc.html",
+  "E-D36TH-qr-de-cobro-del-personal-horizontal.dc.html",
+  "E-D36T2-qr-de-cobro-del-personal-android.dc.html",
+  "E-D36fTH-qr-guardado-en-fotos-horizontal.dc.html",
+  "E-D36fT2-qr-guardado-en-fotos-android.dc.html"
  ],
  "notes": {
   "n-rediseno-nuevos": {
@@ -1256,6 +1736,27 @@
    "text": "Ronda 4 de la dueña · asistencia fuera de Mis pagos, evaluaciones sin marcar (follow-up 336)",
    "kind": "title1",
    "maxW": 10968
+  },
+  "n-periodos-339a": {
+   "x": 0,
+   "y": 16234,
+   "text": "Períodos de pago flexibles y lo que ganaste por mes (339 y 339a)",
+   "kind": "title1",
+   "maxW": 3022
+  },
+  "n-contrasenas-340": {
+   "x": 0,
+   "y": 35430,
+   "text": "Contraseñas guardadas por el teléfono · fase 1 (340)",
+   "kind": "title1",
+   "maxW": 4296
+  },
+  "n-visor-qr-341": {
+   "x": 0,
+   "y": 39952,
+   "text": "Visor de factura y QR de cobro en tablet, con fondo claro (341 y 341a)",
+   "kind": "title1",
+   "maxW": 6484
   }
  },
  "designSystems": []

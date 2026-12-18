@@ -30,12 +30,16 @@ describe('client home (e2e)', () => {
   const operations = {
     read: jest.fn<ClientHomeOperations['read']>(),
     markWelcomeSeen: jest.fn<ClientHomeOperations['markWelcomeSeen']>(),
+    requestPresaleInterest:
+      jest.fn<ClientHomeOperations['requestPresaleInterest']>(),
   };
 
   beforeEach(async () => {
     resolvePrincipal.mockResolvedValue(client);
     operations.read.mockReset();
     operations.markWelcomeSeen.mockReset();
+    operations.requestPresaleInterest.mockReset();
+    operations.requestPresaleInterest.mockResolvedValue(undefined);
     operations.read.mockResolvedValue({
       welcomeSeen: false,
       attendedThisWeek: 0,
@@ -44,6 +48,7 @@ describe('client home (e2e)', () => {
         bookingId: '11111111-1111-4111-8111-111111111111',
         startsAt: new Date('2026-12-10T14:00:00.000Z'),
       },
+      presaleInterestRequested: true,
     });
     operations.markWelcomeSeen.mockResolvedValue(undefined);
 
@@ -79,6 +84,7 @@ describe('client home (e2e)', () => {
           bookingId: '11111111-1111-4111-8111-111111111111',
           startsAt: '2026-12-10T14:00:00.000Z',
         },
+        presaleInterestRequested: true,
       });
     expect(operations.read).toHaveBeenCalledWith('client-id');
   });
@@ -89,6 +95,15 @@ describe('client home (e2e)', () => {
       .set('authorization', bearer)
       .expect(204);
     expect(operations.markWelcomeSeen).toHaveBeenCalledWith('client-id');
+  });
+
+  // Follow-up 338b: «Avísame cuando empiece la preventa».
+  it('records her request to hear when the preventa starts', async () => {
+    await request(app.getHttpServer())
+      .post('/api/v1/clients/current/presale-interest')
+      .set('authorization', bearer)
+      .expect(204);
+    expect(operations.requestPresaleInterest).toHaveBeenCalledWith('client-id');
   });
 
   it('refuses a Staff Member', async () => {
@@ -111,5 +126,10 @@ describe('client home (e2e)', () => {
       .post('/api/v1/clients/current/welcome')
       .set('authorization', bearer)
       .expect(403);
+    await request(app.getHttpServer())
+      .post('/api/v1/clients/current/presale-interest')
+      .set('authorization', bearer)
+      .expect(403);
+    expect(operations.requestPresaleInterest).not.toHaveBeenCalled();
   });
 });

@@ -1,3 +1,4 @@
+import { payTrainerBy } from './taught-class-support';
 import { createPrismaPayStatements } from '../../src/back-office/payroll/prisma-pay-statements';
 import { trainerMonthFacts } from '../../src/back-office/payroll/trainer-pay-facts';
 import { createPrismaBookingArrivals } from '../../src/booking/arrivals/prisma-booking-arrivals';
@@ -26,6 +27,8 @@ describe('trainer pay redrafted on attendance', () => {
 
   beforeAll(async () => {
     world = await startEvaluationTestWorld();
+    // AFT-027: a day is a statement of its own when she is paid daily.
+    await payTrainerBy(world, emmaId, 'DAILY', '2027-01-01');
     admin = await world.principalOf('paola.mendoza@example.com');
     emma = await world.principalOf('emma.vargas@example.com');
     camila = await world.principalOf('camila.rojas@example.com');

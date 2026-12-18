@@ -24,6 +24,7 @@ export function PhonePromptSheet({
   failed,
   missing,
   onChange,
+  onDismissed,
   onLater,
   onSave,
   value,
@@ -35,6 +36,8 @@ export function PhonePromptSheet({
   missing: boolean;
   onChange: (next: PhoneValue) => void;
   onLater: () => void;
+  /** It has left the screen (FormSheet's onDismissed). */
+  onDismissed?: () => void;
   onSave: () => void;
   value: PhoneValue;
   visible: boolean;
@@ -44,6 +47,7 @@ export function PhonePromptSheet({
       closeTestID="phone-prompt-later"
       locked={busy}
       onClose={onLater}
+      onDismissed={onDismissed}
       testID="phone-prompt-sheet"
       visible={visible}
     >

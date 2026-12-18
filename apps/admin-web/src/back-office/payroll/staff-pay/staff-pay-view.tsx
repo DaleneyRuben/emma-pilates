@@ -11,7 +11,7 @@ import { formatBolivianos } from "../../../lib/money";
 import type { DoneNoticeText } from "../pay-done-notice";
 import { payrollStaffQueryOptions } from "../payroll-queries";
 import { PayStaffPanel } from "./pay-staff-panel";
-import { laterNote, peopleCount } from "./staff-pay-format";
+import { laterNote, paidNote, peopleCount, peopleIn } from "./staff-pay-format";
 import { staffPayQueryOptions } from "./staff-pay-queries";
 import { StaffPayTable } from "./staff-pay-table";
 
@@ -47,23 +47,26 @@ export function StaffPayView({
     return <LoadingNotice>Cargando los sueldos…</LoadingNotice>;
   }
   const pay = query.data;
+  const standing = (which: StaffPayRowDto["standing"]) =>
+    pay.rows.filter((row) => row.standing === which);
   return (
     <>
       <StatTiles className="md:grid-cols-3 md:grid-flow-row">
         <StatTile
           label="Por pagar"
           figure={formatBolivianos(pay.toPay.totalCentavos)}
-          line={peopleCount(pay.toPay.count)}
+          // AFT-027: the API counts payments; the cards count people.
+          line={peopleCount(peopleIn(standing("to_pay")))}
         />
         <StatTile
           label="Ya pagado"
           figure={formatBolivianos(pay.paid.totalCentavos)}
-          line={peopleCount(pay.paid.count)}
+          line={paidNote(standing("paid"), month)}
         />
         <StatTile
           label="Se paga más adelante"
           figure={formatBolivianos(pay.later.totalCentavos)}
-          line={laterNote(pay.rows.filter((row) => row.standing === "later"))}
+          line={laterNote(standing("later"))}
         />
       </StatTiles>
       {pay.rows.length === 0 ? (

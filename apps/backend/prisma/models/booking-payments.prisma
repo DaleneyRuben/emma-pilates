@@ -106,62 +106,62 @@ model PurchaseIntent {
 }
 
 model Payment {
-  id                     String             @id @default(uuid()) @db.Uuid
-  clientId               String             @map("client_id") @db.Uuid
-  planId                 String             @map("plan_id") @db.Uuid
-  purchaseIntentId       String?            @unique @map("purchase_intent_id") @db.Uuid
-  planNameSnapshot       String             @map("plan_name_snapshot")
+  id                       String                 @id @default(uuid()) @db.Uuid
+  clientId                 String                 @map("client_id") @db.Uuid
+  planId                   String                 @map("plan_id") @db.Uuid
+  purchaseIntentId         String?                @unique @map("purchase_intent_id") @db.Uuid
+  planNameSnapshot         String                 @map("plan_name_snapshot")
   // Deprecated (booking ADR-0005): nothing writes it.
-  durationMonthsSnapshot Int?               @map("duration_months_snapshot") @db.SmallInt
-  durationDaysSnapshot   Int                @map("duration_days_snapshot") @db.SmallInt
-  weeklyClassCapSnapshot Int?               @map("weekly_class_cap_snapshot") @db.SmallInt
-  classAllowanceSnapshot Int                @map("class_allowance_snapshot")
-  planPriceCentavos      Int                @map("plan_price_centavos")
-  creditAppliedCentavos  Int                @map("credit_applied_centavos")
+  durationMonthsSnapshot   Int?                   @map("duration_months_snapshot") @db.SmallInt
+  durationDaysSnapshot     Int                    @map("duration_days_snapshot") @db.SmallInt
+  weeklyClassCapSnapshot   Int?                   @map("weekly_class_cap_snapshot") @db.SmallInt
+  classAllowanceSnapshot   Int                    @map("class_allowance_snapshot")
+  planPriceCentavos        Int                    @map("plan_price_centavos")
+  creditAppliedCentavos    Int                    @map("credit_applied_centavos")
   // The founder discount, stored beside the list price (booking ADR-0008).
-  discountCentavos       Int                @default(0) @map("discount_centavos")
-  discountReason         String?            @map("discount_reason")
-  amountDueCentavos      Int                @map("amount_due_centavos")
-  startsOn               DateTime           @map("starts_on") @db.Date
-  method                 PaymentMethod
+  discountCentavos         Int                    @default(0) @map("discount_centavos")
+  discountReason           String?                @map("discount_reason")
+  amountDueCentavos        Int                    @map("amount_due_centavos")
+  startsOn                 DateTime               @map("starts_on") @db.Date
+  method                   PaymentMethod
   // A Plan sale unless said otherwise (booking ADR-0011).
-  kind                   PaymentKind        @default(PLAN)
-  state                  PaymentState
-  collectedAtBranchId    String?            @map("collected_at_branch_id") @db.Uuid
-  submittedByAccountId   String             @map("submitted_by_account_id") @db.Uuid
-  submittedAt            DateTime           @map("submitted_at") @db.Timestamptz(3)
-  decidedByAccountId     String?            @map("decided_by_account_id") @db.Uuid
-  decidedAt              DateTime?          @map("decided_at") @db.Timestamptz(3)
-  rejectionReason        String?            @map("rejection_reason")
+  kind                     PaymentKind            @default(PLAN)
+  state                    PaymentState
+  collectedAtBranchId      String?                @map("collected_at_branch_id") @db.Uuid
+  submittedByAccountId     String                 @map("submitted_by_account_id") @db.Uuid
+  submittedAt              DateTime               @map("submitted_at") @db.Timestamptz(3)
+  decidedByAccountId       String?                @map("decided_by_account_id") @db.Uuid
+  decidedAt                DateTime?              @map("decided_at") @db.Timestamptz(3)
+  rejectionReason          String?                @map("rejection_reason")
   // A void corrects a mistake: who, when, and why (booking ADR-0012).
-  voidedAt               DateTime?          @map("voided_at") @db.Timestamptz(3)
-  voidedByAccountId      String?            @map("voided_by_account_id") @db.Uuid
-  voidReason             String?            @map("void_reason")
+  voidedAt                 DateTime?              @map("voided_at") @db.Timestamptz(3)
+  voidedByAccountId        String?                @map("voided_by_account_id") @db.Uuid
+  voidReason               String?                @map("void_reason")
   // An Evaluation transfer has no Purchase Intent, so its receipt lives here
   // (booking ADR-0011). A Plan receipt stays on the Purchase Intent.
-  receiptImageAssetId    String?            @unique @map("receipt_image_asset_id") @db.Uuid
-  createdAt              DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt              DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
-  client                 Client             @relation(fields: [clientId], references: [id], onDelete: Restrict)
-  plan                   Plan               @relation(fields: [planId], references: [id], onDelete: Restrict)
-  purchaseIntent         PurchaseIntent?    @relation(fields: [purchaseIntentId], references: [id], onDelete: Restrict)
-  collectedAtBranch      Branch?            @relation(fields: [collectedAtBranchId], references: [id], onDelete: Restrict)
-  submittedByAccount     Account            @relation("PaymentSubmittedBy", fields: [submittedByAccountId], references: [id], onDelete: Restrict)
-  decidedByAccount       Account?           @relation("PaymentDecidedBy", fields: [decidedByAccountId], references: [id], onDelete: Restrict)
-  voidedByAccount        Account?           @relation("PaymentVoidedBy", fields: [voidedByAccountId], references: [id], onDelete: Restrict)
-  receiptImageAsset      ImageAsset?        @relation("PaymentReceipt", fields: [receiptImageAssetId], references: [id], onDelete: Restrict)
-  subscription           Subscription?
-  evaluation             Evaluation?
-  creditReservation      CreditReservation?
-  qualifiedReferral      Referral?
-  founderMembership      FounderMembership?
+  receiptImageAssetId      String?                @unique @map("receipt_image_asset_id") @db.Uuid
+  createdAt                DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  client                   Client                 @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  plan                     Plan                   @relation(fields: [planId], references: [id], onDelete: Restrict)
+  purchaseIntent           PurchaseIntent?        @relation(fields: [purchaseIntentId], references: [id], onDelete: Restrict)
+  collectedAtBranch        Branch?                @relation(fields: [collectedAtBranchId], references: [id], onDelete: Restrict)
+  submittedByAccount       Account                @relation("PaymentSubmittedBy", fields: [submittedByAccountId], references: [id], onDelete: Restrict)
+  decidedByAccount         Account?               @relation("PaymentDecidedBy", fields: [decidedByAccountId], references: [id], onDelete: Restrict)
+  voidedByAccount          Account?               @relation("PaymentVoidedBy", fields: [voidedByAccountId], references: [id], onDelete: Restrict)
+  receiptImageAsset        ImageAsset?            @relation("PaymentReceipt", fields: [receiptImageAssetId], references: [id], onDelete: Restrict)
+  subscription             Subscription?
+  evaluation               Evaluation?
+  creditReservation        CreditReservation?
+  qualifiedReferral        Referral?
+  founderMembership        FounderMembership?
   // PAY-007 (ADR-0012): the NIT or CI and the name or business name for the
   // invoice, both or neither («Sin factura»), and the «Factura emitida» mark.
-  invoiceTaxId             String?   @map("invoice_tax_id")
-  invoiceName              String?   @map("invoice_name")
-  invoiceIssuedAt          DateTime? @map("invoice_issued_at") @db.Timestamptz(3)
-  invoiceIssuedByAccountId String?   @map("invoice_issued_by_account_id") @db.Uuid
-  invoiceIssuedByAccount   Account?  @relation("PaymentInvoiceIssuedBy", fields: [invoiceIssuedByAccountId], references: [id], onDelete: Restrict)
+  invoiceTaxId             String?                @map("invoice_tax_id")
+  invoiceName              String?                @map("invoice_name")
+  invoiceIssuedAt          DateTime?              @map("invoice_issued_at") @db.Timestamptz(3)
+  invoiceIssuedByAccountId String?                @map("invoice_issued_by_account_id") @db.Uuid
+  invoiceIssuedByAccount   Account?               @relation("PaymentInvoiceIssuedBy", fields: [invoiceIssuedByAccountId], references: [id], onDelete: Restrict)
   invoices                 PaymentInvoice[]
   observations             PaymentObservation[]
   mistakeReports           PaymentMistakeReport[]
@@ -185,22 +185,22 @@ model Payment {
 // removed_at is null, in the migration); a replaced or removed one stays,
 // hidden, with who removed it and why (ADR-0086).
 model PaymentInvoice {
-  id                 String    @id @default(uuid()) @db.Uuid
-  paymentId          String    @map("payment_id") @db.Uuid
-  imageAssetId       String    @unique @map("image_asset_id") @db.Uuid
-  fileName           String    @map("file_name")
-  uploadedByAccountId String   @map("uploaded_by_account_id") @db.Uuid
-  uploadedAt         DateTime  @map("uploaded_at") @db.Timestamptz(3)
-  removedAt          DateTime? @map("removed_at") @db.Timestamptz(3)
-  removedByAccountId String?   @map("removed_by_account_id") @db.Uuid
+  id                  String     @id @default(uuid()) @db.Uuid
+  paymentId           String     @map("payment_id") @db.Uuid
+  imageAssetId        String     @unique @map("image_asset_id") @db.Uuid
+  fileName            String     @map("file_name")
+  uploadedByAccountId String     @map("uploaded_by_account_id") @db.Uuid
+  uploadedAt          DateTime   @map("uploaded_at") @db.Timestamptz(3)
+  removedAt           DateTime?  @map("removed_at") @db.Timestamptz(3)
+  removedByAccountId  String?    @map("removed_by_account_id") @db.Uuid
   // 'replaced' or 'removed' (a CHECK in the migration).
-  removalReason      String?   @map("removal_reason")
-  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
-  payment            Payment   @relation(fields: [paymentId], references: [id], onDelete: Restrict)
-  imageAsset         ImageAsset @relation("PaymentInvoiceFile", fields: [imageAssetId], references: [id], onDelete: Restrict)
-  uploadedByAccount  Account   @relation("PaymentInvoiceUploadedBy", fields: [uploadedByAccountId], references: [id], onDelete: Restrict)
-  removedByAccount   Account?  @relation("PaymentInvoiceRemovedBy", fields: [removedByAccountId], references: [id], onDelete: Restrict)
+  removalReason       String?    @map("removal_reason")
+  createdAt           DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  payment             Payment    @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  imageAsset          ImageAsset @relation("PaymentInvoiceFile", fields: [imageAssetId], references: [id], onDelete: Restrict)
+  uploadedByAccount   Account    @relation("PaymentInvoiceUploadedBy", fields: [uploadedByAccountId], references: [id], onDelete: Restrict)
+  removedByAccount    Account?   @relation("PaymentInvoiceRemovedBy", fields: [removedByAccountId], references: [id], onDelete: Restrict)
 
   @@index([paymentId])
   @@index([uploadedByAccountId])

@@ -1,9 +1,13 @@
 import type { AdministratorSessionAvailabilityDto } from "@pilates/api-contracts";
+import { ChevronDown } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { TextLink } from "../components/ui/text-link";
 import { addDays, formatDayTab } from "../lib/bolivia-time";
 import { cn } from "../lib/cn";
 import type { SessionStart } from "./session-create-form";
 import { SessionBlock } from "./session-block";
 import { EmptySlot } from "./empty-slot";
+import { hasFolds, weekAxis, weekSegments } from "./week-folds";
 import { dayItems, hourLabel, sessionSpan } from "./week-slots";
 
 type Session = AdministratorSessionAvailabilityDto;
@@ -51,7 +55,25 @@ export function WeekGrid({
     { length: last - first },
     (_, index) => first + index,
   );
-  const height = (last - first) * hourHeight;
+  // Follow-up 311, owner's decision 4: the empty hours start folded.
+  // The page keys the grid on the week, so each week starts folded.
+  const [folded, setFolded] = useState(true);
+  // Focus follows the toggle that replaced the one clicked (review).
+  const firstStrip = useRef<HTMLButtonElement>(null);
+  const foldAgain = useRef<HTMLButtonElement>(null);
+  const focusAfterToggle = useRef(false);
+  const toggle = (next: boolean) => {
+    focusAfterToggle.current = true;
+    setFolded(next);
+  };
+  useEffect(() => {
+    if (!focusAfterToggle.current) return;
+    focusAfterToggle.current = false;
+    (folded ? firstStrip : foldAgain).current?.focus();
+  }, [folded]);
+  const segments = weekSegments(hours, sessions, folded);
+  const axis = weekAxis(segments, hourHeight);
+  const { height } = axis;
 
   return (
     <div role="table" aria-label="Semana" className="flex flex-col gap-2">
@@ -82,7 +104,7 @@ export function WeekGrid({
       </div>
       <div
         role="row"
-        className="grid grid-cols-[44px_repeat(7,minmax(0,1fr))] gap-1.5 lg:grid-cols-7 xl:grid-cols-[64px_repeat(7,minmax(0,1fr))]"
+        className="relative grid grid-cols-[44px_repeat(7,minmax(0,1fr))] gap-1.5 lg:grid-cols-7 xl:grid-cols-[64px_repeat(7,minmax(0,1fr))]"
         style={{ backgroundImage: hourLines("--color-borde") }}
       >
         <div
@@ -90,16 +112,54 @@ export function WeekGrid({
           className="relative lg:hidden xl:block"
           style={{ height }}
         >
-          {hours.map((hour, index) => (
-            <span
-              key={hour}
-              className="absolute left-0 -translate-y-1/2 tipo-destacado text-texto tabular"
-              style={{ top: index * hourHeight }}
-            >
-              {index === 0 ? null : hourLabel(hour)}
-            </span>
-          ))}
+          {axis.openHours.map((hour) => {
+            const top = axis.top(hour * 60);
+            return top === 0 ? null : (
+              <span
+                key={hour}
+                data-hour-label=""
+                className="absolute left-0 -translate-y-1/2 tipo-destacado text-texto tabular"
+                style={{ top }}
+              >
+                {hourLabel(hour)}
+              </span>
+            );
+          })}
         </div>
+        {segments.map((segment, index) =>
+          segment.kind === "fold" ? (
+            // RW-horario: one strip across the days (after the hour column)
+            // opens the full day. It comes first in the DOM, so Tab reaches
+            // it before the day's slots and classes.
+            <div
+              key={`fold-${segment.from}`}
+              role="cell"
+              className="absolute right-0 left-[50px] z-10 lg:left-0 xl:left-[70px]"
+              style={{
+                top: (axis.starts[index] ?? 0) + 2,
+                height: hourHeight - 4,
+              }}
+            >
+              <button
+                ref={
+                  segments.findIndex((each) => each.kind === "fold") === index
+                    ? firstStrip
+                    : undefined
+                }
+                type="button"
+                aria-expanded={false}
+                onClick={() => toggle(false)}
+                className="flex size-full items-center justify-center gap-1 rounded-panel border border-dashed border-borde-fuerte bg-superficie px-3 tipo-compacto text-texto hover:bg-superficie-hundida focus-visible:shadow-foco"
+              >
+                <span className="tipo-compacto-600">
+                  {`Ver de ${hourLabel(segment.from)} a ${hourLabel(segment.to)}`}
+                </span>
+                <span>{" · sin clases esta semana"}</span>
+                <ChevronDown size={18} strokeWidth={1.6} aria-hidden="true" />
+              </button>
+            </div>
+          ) : null,
+        )}
         {days.map((day) => (
           <div
             key={day}
@@ -116,7 +176,7 @@ export function WeekGrid({
                 : {}),
             }}
           >
-            {dayItems(day, hours, sessions).map((item) => {
+            {dayItems(day, axis.openHours, sessions).map((item) => {
               if (item.kind === "slot") {
                 return (
                   <EmptySlot
@@ -125,21 +185,21 @@ export function WeekGrid({
                     hour={item.hour}
                     onCreate={onCreate}
                     style={{
-                      top: (item.hour - first) * hourHeight + 1,
+                      top: axis.top(item.hour * 60) + 1,
                       height: hourHeight - 2,
                     }}
                   />
                 );
               }
               const { session } = item;
-              const top = ((item.minutes - first * 60) / 60) * hourHeight + 1;
+              const top = axis.top(item.minutes) + 1;
               if ((session.cancellation ?? null) !== null) {
                 return (
                   <SessionBlock
                     key={session.id}
                     session={session}
                     onOpen={onOpen}
-                    className="absolute inset-x-1"
+                    className="absolute inset-x-1 z-20"
                     style={{ top, height: cancelledLineHeight }}
                   />
                 );
@@ -153,7 +213,7 @@ export function WeekGrid({
                   key={session.id}
                   session={session}
                   onOpen={onOpen}
-                  className="absolute inset-x-1"
+                  className="absolute inset-x-1 z-20"
                   style={{
                     top,
                     // Room for both lines even when the type wraps (W2).
@@ -168,6 +228,16 @@ export function WeekGrid({
           </div>
         ))}
       </div>
+      {!folded && hasFolds(hours, sessions) ? (
+        // RW-horario-desplegado: the open week folds again.
+        <TextLink
+          ref={foldAgain}
+          className="self-center"
+          onClick={() => toggle(true)}
+        >
+          Plegar las horas sin clases
+        </TextLink>
+      ) : null}
     </div>
   );
 }

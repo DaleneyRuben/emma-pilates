@@ -26,7 +26,10 @@ import {
   sessionsPath,
   weekSessions,
 } from "../test/schedule-fixtures";
-import { signedInHandlers } from "../test/session-handlers";
+import {
+  coordinatorHandlers,
+  signedInHandlers,
+} from "../test/session-handlers";
 import { useNarrowViewport } from "../test/viewport";
 import { findBrandedLoading } from "../test/branded-loading";
 
@@ -199,10 +202,31 @@ describe("AW02 Horario on a desktop browser", () => {
     ).toBeInTheDocument();
   });
 
-  it("asks for a Branch first when none is active", async () => {
+  // RW-horario-sin-sucursales (owner 2026-12-17): «Sin sucursal» with a way
+  // to Sucursales, for the Administrator who can create one.
+  it("asks for a Branch first when none is active and leads to Sucursales", async () => {
     server.use(activeBranchesHandler([]));
-    renderAdmin(`/horario?week=${nextMonday}`);
+    const { router, user } = renderAdmin(`/horario?week=${nextMonday}`);
     await heading();
+
+    const notice = (
+      await screen.findByText(
+        "Todavía no hay sucursales activas. Crea una en Sucursales para armar su horario.",
+      )
+    ).parentElement as HTMLElement;
+    expect(within(notice).getByText("Sin sucursal")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Nueva clase" }),
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByRole("link", { name: "Ir a Sucursales" }));
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe("/ajustes/sucursales"),
+    );
+  });
+
+  it("does not lead a Coordinator to Sucursales, which is not hers", async () => {
+    server.use(activeBranchesHandler([]), ...coordinatorHandlers());
+    renderAdmin(`/horario?week=${nextMonday}`);
 
     expect(
       await screen.findByText(
@@ -210,7 +234,7 @@ describe("AW02 Horario on a desktop browser", () => {
       ),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Nueva clase" }),
+      screen.queryByRole("link", { name: "Ir a Sucursales" }),
     ).not.toBeInTheDocument();
   });
 

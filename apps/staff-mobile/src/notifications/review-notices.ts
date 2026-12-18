@@ -58,6 +58,12 @@ const plainReviewTypes: ReadonlySet<string> = new Set([
 ]);
 
 /**
+ * AFT-027 (E-F07p): «Sueldos por pagar · Bs 880» and «Andrea Suárez · 1–15
+ * dic» lead «Por revisar», each read as its title over its body.
+ */
+const salaryReviewTypes: ReadonlySet<string> = new Set(["salaries_due", "salary_held"]);
+
+/**
  * Walkthrough n.º 12 (E-F07): the Administrator's receipt and Freeze
  * notices, no longer grouped: pending ones on top, decided ones below, and
  * every other notice as before. A server without `review` keeps the old rows.
@@ -67,17 +73,19 @@ export function splitStaffNotices(items: readonly NotificationDto[]): {
   decided: NotificationDto[];
   rest: NotificationDto[];
 } {
+  const salaries: NotificationDto[] = [];
   const plain: NotificationDto[] = [];
   const pending: NotificationDto[] = [];
   const decided: NotificationDto[] = [];
   const rest: NotificationDto[] = [];
   for (const item of items) {
-    if (plainReviewTypes.has(item.type)) plain.push(item);
+    if (salaryReviewTypes.has(item.type)) salaries.push(item);
+    else if (plainReviewTypes.has(item.type)) plain.push(item);
     else if (item.review === undefined || item.review === null) rest.push(item);
     else if (item.review.outcome === "pending") pending.push(item);
     else decided.push(item);
   }
-  return { pending: [...plain, ...pending], decided, rest };
+  return { pending: [...salaries, ...plain, ...pending], decided, rest };
 }
 
 /** The two lines of a review notice (E-F07). */

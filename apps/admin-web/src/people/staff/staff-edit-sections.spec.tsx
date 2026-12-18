@@ -2,6 +2,7 @@ import { within } from "@testing-library/react";
 import { useMockServer, server } from "../../test/msw";
 import {
   allBranchesHandler,
+  payPeriodHandler,
   referralCodeHandler,
 } from "../../test/people-fixtures";
 import { signedInHandlers } from "../../test/session-handlers";
@@ -17,6 +18,7 @@ describe("AW24 Editar miembro by sections", () => {
       ...signedInHandlers(),
       allBranchesHandler(),
       referralCodeHandler(),
+      payPeriodHandler(),
       list(),
     );
   });

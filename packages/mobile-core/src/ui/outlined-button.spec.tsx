@@ -109,3 +109,18 @@ describe("OutlinedButton testID", () => {
     });
   });
 });
+
+// AFT-043: as PrimaryButton, an enabled outline says solid, so Android never
+// keeps the dashed outline of a disabled state (E-D36's «Guardar en fotos»).
+describe("OutlinedButton once enabled", () => {
+  it("draws a solid outline after being disabled", async () => {
+    const screen = await render(
+      <OutlinedButton disabled label="Guardar en fotos" onPress={jest.fn()} />,
+    );
+    await screen.rerender(<OutlinedButton label="Guardar en fotos" onPress={jest.fn()} />);
+
+    expect(screen.getByRole("button", { name: "Guardar en fotos" })).toHaveStyle({
+      borderStyle: "solid",
+    });
+  });
+});

@@ -3,6 +3,7 @@ import { PrismaClient } from '../../src/generated/prisma/client';
 import {
   markWelcomeSeen,
   readClientHome,
+  requestPresaleInterest,
 } from '../../src/booking/client/home/prisma-client-home';
 import { createFixture } from './booking-command-test-support';
 import {
@@ -89,6 +90,7 @@ describe('the client home on PostgreSQL', () => {
       attendedThisWeek: 0,
       hasBooked: false,
       firstClass: null,
+      presaleInterestRequested: false,
     });
 
     await markWelcomeSeen(prisma, fixture.clientId, now);
@@ -103,6 +105,31 @@ describe('the client home on PostgreSQL', () => {
     await expect(
       readClientHome(prisma, fixture.clientId, now),
     ).resolves.toMatchObject({ welcomeSeen: true });
+  });
+
+  // Follow-up 338b: «Avísame cuando empiece la preventa», once per Client;
+  // asking again keeps the first time.
+  it('records her presale request once and says she asked', async () => {
+    const fixture = await createFixture(prisma, { now });
+
+    await requestPresaleInterest(prisma, fixture.clientId, now);
+    await requestPresaleInterest(
+      prisma,
+      fixture.clientId,
+      new Date(now.getTime() + 60_000),
+    );
+
+    await expect(
+      prisma.presaleInterest.findMany({
+        where: { clientId: fixture.clientId },
+        select: { requestedAt: true, notifiedAt: true, deletedAt: true },
+      }),
+    ).resolves.toEqual([
+      { requestedAt: now, notifiedAt: null, deletedAt: null },
+    ]);
+    await expect(
+      readClientHome(prisma, fixture.clientId, now),
+    ).resolves.toMatchObject({ presaleInterestRequested: true });
   });
 
   it('names the first class of a client who booked but never had one', async () => {
@@ -149,6 +176,7 @@ describe('the client home on PostgreSQL', () => {
       attendedThisWeek: 2,
       hasBooked: true,
       firstClass: null,
+      presaleInterestRequested: false,
     });
   });
 });

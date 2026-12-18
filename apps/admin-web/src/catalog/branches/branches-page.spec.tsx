@@ -166,6 +166,8 @@ describe("AW19 Sucursales on a desktop browser", () => {
     expect(created).toEqual({
       name: "Norte",
       address: "Av. Banzer, 4.º anillo",
+      mapsUrl: null,
+      whatsappNumbers: [],
     });
     expect(await screen.findByRole("cell", { name: "Norte" })).toBeVisible();
   });
@@ -198,6 +200,8 @@ describe("AW19 Sucursales on a desktop browser", () => {
       expect(updated).toEqual({
         name: "Centro histórico",
         address: "Calle Ayacucho 245",
+        mapsUrl: null,
+        whatsappNumbers: [],
       }),
     );
   });

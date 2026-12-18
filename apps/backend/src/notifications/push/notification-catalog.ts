@@ -110,7 +110,24 @@ const catalog: Record<string, PushPresentation> = {
   payout_qr_problem: { sound: false, lockScreen: 'entry' },
   // Owner, 2026-11-28 (staff payments): the month and how many, never an
   // amount; the two with an amount keep it off the lock screen (ADR-0025).
-  salaries_due: { sound: false, lockScreen: 'entry' },
+  // AFT-027 (follow-up 339b): its title now says the total to pay.
+  salaries_due: {
+    sound: false,
+    lockScreen: {
+      title: 'Sueldos por pagar',
+      body: 'Míralos en Sueldos del personal.',
+    },
+  },
+  // AFT-027: a Trainer's period held by a class without its Attendance.
+  salary_attendance_missing: { sound: false, lockScreen: 'entry' },
+  // 339b (E-F07p): the Administrator's «Andrea Suárez · 1–15 dic».
+  salary_held: {
+    sound: false,
+    lockScreen: {
+      title: 'Un sueldo sin revisar',
+      body: 'Míralo en Sueldos del personal.',
+    },
+  },
   salary_ready: {
     sound: false,
     lockScreen: {

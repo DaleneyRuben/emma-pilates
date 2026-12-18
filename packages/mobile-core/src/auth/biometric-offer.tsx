@@ -7,16 +7,21 @@ import { floatingTabBarTop, tabBarNoticeGap, useNoticeOverTabBar } from "../ui/f
 import { useTransientNotice } from "../ui/transient-notice";
 import { biometricCopy } from "./biometric-copy";
 import { useMobileIdentity } from "./identity-provider";
+import { useSettledActive } from "./settled-active";
 
 const noticeMs = 5_000;
+// Follow-up 340: long enough for iOS to ask «Save Password?» first.
+const settleAfterSignInMs = 1_500;
 
 /**
  * Drawn over the navigators: the offer after a password sign-in, and the
  * toast that confirms biometrics were turned on (here or from Perfil), which
  * floats over the tab bar.
  */
-export function BiometricOffer() {
+export function BiometricOffer({ settleMs = settleAfterSignInMs }: { settleMs?: number } = {}) {
   const { biometrics } = useMobileIdentity();
+  // Follow-up 340: on her first screen, never over the system's save prompt.
+  const visible = useSettledActive(biometrics.offer, settleMs);
   const [busy, setBusy] = useState(false);
   const bottomInset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   const notice = useTransientNotice(
@@ -41,7 +46,7 @@ export function BiometricOffer() {
         busy={busy}
         onDismiss={() => void biometrics.dismissOffer()}
         onEnable={() => void enable()}
-        visible={biometrics.offer}
+        visible={visible}
       />
       {notice === null ? null : (
         <BrandToast

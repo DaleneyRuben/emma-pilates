@@ -14,8 +14,11 @@ import type { ClientFilter } from "../people-search";
 // the owner asked for.
 const header = ["Nombre", "Estado", "Correo", "Teléfono", "Desde"];
 
-/** FIX-091 (W8 A): the list's «Última clase», for the live Clients only. */
-const clientsHeader = [...header, "Última clase"];
+/**
+ * FIX-091 (W8 A): the list's «Última clase», for the live Clients only;
+ * follow-up 338b: the Bolivia day she asked «Avísame».
+ */
+const clientsHeader = [...header, "Última clase", "Pidió aviso"];
 
 /** The row's «Estado» pill, as the table says it. */
 const stateLabel: Record<
@@ -48,6 +51,9 @@ export const clientsCsv = (rows: readonly AdminClientExportRowDto[]): string =>
       row.phone ?? "",
       formatCivilDate(row.clientSince),
       row.lastClassOn == null ? "" : formatCivilDate(row.lastClassOn),
+      row.presaleRequestedAt == null
+        ? ""
+        : formatCivilDate(boliviaParts(row.presaleRequestedAt).date),
     ]),
   ]);
 
@@ -73,6 +79,7 @@ const fileSlug: Record<ClientFilter | "all", string> = {
   founder: "fundadora",
   expiring: "por-vencer",
   unbooked: "sin-reservar",
+  presale: "avisame",
   closed: "cuenta-cerrada",
 };
 

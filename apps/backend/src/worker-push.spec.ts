@@ -47,6 +47,7 @@ const startWithPush = async () => {
     evaluationReminders: idle({ sent: 0 }),
     classReminders: idle({ sent: 0 }),
     attendanceReminders: idle({ sent: 0 }),
+    presaleStarted: idle({ sent: 0 }),
     minimumBookingsChecks: idle({ checked: 0, cancelled: 0 }),
     windowCloseSnapshots: idle({ recorded: 0 }),
     startedSessionWaitlists: idle({ closed: 0 }),

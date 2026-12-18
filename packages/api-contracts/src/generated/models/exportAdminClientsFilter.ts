@@ -16,4 +16,5 @@ export const ExportAdminClientsFilter = {
   founder: "founder",
   expiring: "expiring",
   unbooked: "unbooked",
+  presale: "presale",
 } as const;

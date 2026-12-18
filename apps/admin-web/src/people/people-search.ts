@@ -4,9 +4,11 @@ import { listSearchSchema } from "../components/table/pagination";
 /**
  * Clientas › Todas's chips after «Todas» (follow-up 232, WEB-040); «closed»
  * lists the former Clients who asked for promotions (FIX-065); «expiring»
- * and «unbooked» are W8 A's «Por vencer» and «Sin reservar» (FIX-091).
+ * and «unbooked» are W8 A's «Por vencer» and «Sin reservar» (FIX-091);
+ * «presale» is «Avísame», who asked to hear of the preventa (338b).
  */
 export const clientFilters = [
+  "presale",
   "expiring",
   "unbooked",
   "active",

@@ -18,6 +18,7 @@ import { createNotificationRecorder } from './notifications/prisma-notification-
 import { createPushDeliveryRuntime } from './notifications/push/push-delivery-runtime';
 import { createClassReminderJob } from './notifications/class-reminder-job';
 import { createAttendanceReminderJob } from './booking/sessions/attendance-reminder-job';
+import { createPresaleStartedJob } from './booking/presale/presale-started-job';
 import { createFirst90DaysJob } from './booking/first-90-days/prisma-first-90-days';
 import { createSubscriptionReminderJob } from './notifications/subscription-reminder-job';
 import { createFounderMembershipJob } from './booking/payments/founder-membership-job';
@@ -140,6 +141,8 @@ async function bootstrap(): Promise<void> {
     attendanceReminders: acrossStoreReviewWall(
       createAttendanceReminderJob(prisma, now, recordNotification),
     ),
+    // Real studio only: the preventa is the studio's, not the review side's.
+    presaleStarted: createPresaleStartedJob(prisma, now, recordNotification),
     minimumBookingsChecks: {
       execute: () => sessionStartChecks.checkMinimumBookings(),
     },
@@ -174,10 +177,9 @@ async function bootstrap(): Promise<void> {
         const previous = new Date(
           Date.UTC(current.getUTCFullYear(), current.getUTCMonth() - 1, 1),
         );
-        const [past, present] = await Promise.all([
-          statements.draftMonth(previous),
-          statements.draftMonth(current),
-        ]);
+        // One after the other: a Trainer's period can cross the two months.
+        const past = await statements.draftMonth(previous);
+        const present = await statements.draftMonth(current);
         // Owner, 2026-11-28: the Administrator's salary notices follow the
         // drafts they read.
         const notices = await createSalaryReminders(prisma, {

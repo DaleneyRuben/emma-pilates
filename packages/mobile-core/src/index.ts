@@ -91,6 +91,7 @@ export * from "./ui/phone-field";
 export * from "./ui/form-scroll-view";
 export * from "./ui/keyboard-sheet";
 export * from "./ui/full-screen-image";
+export * from "./ui/zoomable-view";
 export * from "./invoices/load-pdf-page";
 export * from "./invoices/pdf-invoice";
 export * from "./ui/glyph";

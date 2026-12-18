@@ -91,7 +91,7 @@ export function PayStatementsPage({
         title="Sueldos"
         subtitle={
           month
-            ? "Todo el personal del mes en un solo lugar: lo que se le debe a cada una y lo que ya pagaste."
+            ? "Todo el personal en un solo lugar: lo que se le debe a cada una según su período y lo que ya pagaste."
             : "Todo el estudio · instructoras y coordinadora, con las tarifas vigentes."
         }
         actions={

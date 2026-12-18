@@ -62,6 +62,7 @@ import { AdministratorFinanceController } from './finance/finance.controller';
 import { payrollControllers } from './payroll/pay-statements.controller';
 import { AdministratorSalaryPaymentsController } from './payroll/salary-payments.controller';
 import { StaffSalariesController } from './payroll/staff-salaries.controller';
+import { StaffPayPeriodsController } from './payroll/staff-pay-periods.controller';
 import { StaffPayController } from './payroll/staff-pay.controller';
 import { AdministratorSuppliesController } from './supplies/supplies.controller';
 
@@ -338,5 +339,6 @@ export const backOfficeControllers = [
   ...cashCloseControllers,
   ...payoutQrControllers,
   StaffSalariesController,
+  StaffPayPeriodsController,
   StaffPayController,
 ];

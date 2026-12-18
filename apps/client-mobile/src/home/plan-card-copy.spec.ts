@@ -35,7 +35,13 @@ describe("planCardTitle", () => {
   });
 });
 
-const home = { welcomeSeen: true, attendedThisWeek: 0, hasBooked: true, firstClass: null };
+const home = {
+  welcomeSeen: true,
+  attendedThisWeek: 0,
+  hasBooked: true,
+  firstClass: null,
+  presaleInterestRequested: false,
+};
 // Saturday 5 December 2026 in La Paz.
 const today = "2026-12-05";
 

@@ -78,6 +78,15 @@ describe('trainer pay with attendance still pending', () => {
         admin,
       );
 
+    // AFT-027: a day is a statement of its own when she is paid daily.
+    await world.prisma.staffPayPeriod.create({
+      data: {
+        staffMemberId: emmaId,
+        period: 'DAILY',
+        effectiveFrom: new Date('2027-09-01T00:00:00.000Z'),
+        createdAt: new Date('2027-08-01T12:00:00.000Z'),
+      },
+    });
     await statements.draftPeriodAsAdministrator(day, admin);
     expect((await emmaStatement()).totalCentavos).toBe(0);
     await expect(

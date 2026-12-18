@@ -1,5 +1,7 @@
 import type { StaffPay } from './payroll/staff-pay';
 import type { StaffSalaries } from './payroll/staff-salaries';
+import type { StaffPayPeriods } from './payroll/staff-pay-periods';
+import type { OwnEarnings } from './payroll/prisma-own-earnings';
 import {
   BadRequestException,
   HttpException,
@@ -49,6 +51,8 @@ export type BackOfficeOperations = {
   cashCloses: CashCloses;
   payoutQrs: PayoutQrs;
   staffSalaries: StaffSalaries;
+  staffPayPeriods: StaffPayPeriods;
+  ownEarnings: OwnEarnings;
   staffPay: StaffPay;
 };
 

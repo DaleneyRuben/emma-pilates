@@ -73,4 +73,9 @@ export interface AdminClientDto {
    * @nullable
    */
   lastClassOn?: string | null;
+  /**
+   * When she asked «Avísame cuando empiece la preventa»; null if she did not (follow-up 338b)
+   * @nullable
+   */
+  presaleRequestedAt?: string | null;
 }

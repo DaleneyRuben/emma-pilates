@@ -8,6 +8,8 @@ describe("clientNotificationDestination", () => {
     ["booking", ["Bookings", { screen: "MyBookings" }]],
     // A cancelled Session has no detail to open; its Bookings do.
     ["session", ["Bookings", { screen: "MyBookings" }]],
+    // Follow-up 338b (C19p): the preventa's push opens Elige tu plan.
+    ["plans", ["ProfileTab", { screen: "Plans" }]],
   ])("opens %s where the inbox does", (destinationType, route) => {
     expect(clientNotificationDestination(destinationType)).toEqual(route);
   });

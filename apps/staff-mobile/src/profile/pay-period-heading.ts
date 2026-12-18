@@ -78,3 +78,36 @@ export function payPeriodHeading(statement: {
     classes: `Clases del ${from} al ${to}`,
   };
 }
+
+/** AFT-027: what a statement pays, from its dates (or its Evaluation). */
+export type PeriodKind = "day" | "week" | "half" | "month" | "short" | "evaluation";
+
+export function periodKind(statement: {
+  periodStart: string;
+  periodEnd: string;
+  evaluationId?: string | null;
+}): PeriodKind {
+  if (statement.evaluationId !== undefined && statement.evaluationId !== null) return "evaluation";
+  const start = civilUtc(statement.periodStart);
+  const end = civilUtc(statement.periodEnd);
+  const days = Math.round((end.getTime() - start.getTime()) / (24 * 60 * 60 * 1_000));
+  const nextMonth = Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 1);
+  if (start.getUTCDate() === 1 && end.getTime() === nextMonth) return "month";
+  if (days === 1) return "day";
+  // Semanal runs lunes–domingo.
+  if (days === 7 && start.getUTCDay() === 1) return "week";
+  const sixteenth = Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), 16);
+  if (start.getUTCDate() === 1 && end.getTime() === sixteenth) return "half";
+  if (start.getUTCDate() === 16 && end.getTime() === nextMonth) return "half";
+  return "short";
+}
+
+/** «quincena», «semana», «mes», «día» or «período», for «Tu quincena se revisa…». */
+export const periodNoun: Record<PeriodKind, string> = {
+  day: "día",
+  week: "semana",
+  half: "quincena",
+  month: "mes",
+  short: "período",
+  evaluation: "evaluación",
+};

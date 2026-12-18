@@ -64,6 +64,16 @@ describe('authentication links (e2e)', () => {
         'SN44D2645V.com.emmapilates.staff',
       ]),
     );
+    // Follow-up 340: the same file lets both apps save passwords.
+    expect(
+      (response.body as { webcredentials: { apps: string[] } }).webcredentials
+        .apps,
+    ).toEqual(
+      expect.arrayContaining([
+        'SN44D2645V.com.emmapilates.client',
+        'SN44D2645V.com.emmapilates.staff',
+      ]),
+    );
   });
 
   it('answers a Client link opened in a browser with a page that keeps the token private', async () => {

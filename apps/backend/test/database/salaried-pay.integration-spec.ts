@@ -14,7 +14,6 @@ import { readySalaryReceiptId } from './salary-receipt-test-support';
 const november = new Date('2026-11-01T00:00:00.000Z');
 const afterNovember = new Date('2026-12-02T13:00:00.000Z');
 const december = new Date('2026-12-01T00:00:00.000Z');
-const afterDecember = new Date('2027-01-02T13:00:00.000Z');
 const gabriela = deterministicId('staff-member:gabriela');
 const camila = deterministicId('staff-member:camila');
 const carolina = deterministicId('staff-member:carolina');
@@ -174,24 +173,34 @@ describe('salaried pay statements (PostgreSQL)', () => {
     const of = (staffMemberId: string) =>
       drafted.find((statement) => statement.staffMemberId === staffMemberId);
 
-    expect(of(gabriela)).toEqual({
-      staffMemberId: gabriela,
-      // Owner, 2026-12-10 («solo las que asistió»): Bea's «Faltó» pays
-      // nothing and leaves no line.
-      totalCentavos: 10_000,
-      lines: [
-        {
-          kind: 'EVALUATION',
-          detail: 'mar 3 nov · Ana Justiniano',
-          amountCentavos: 5_000,
+    // AFT-027 (follow-up 339a, owner answers 1 and 6): every Evaluation
+    // held is paid on its own statement, Bea's «Faltó» too.
+    const perEvaluation = await prisma.payStatement.findMany({
+      where: {
+        staffMemberId: gabriela,
+        deletedAt: null,
+        evaluationId: { not: null },
+      },
+      orderBy: { periodStart: 'asc' },
+      select: {
+        totalCentavos: true,
+        lines: {
+          where: { deletedAt: null },
+          select: { kind: true, detail: true, amountCentavos: true },
         },
-        {
-          kind: 'EVALUATION',
-          detail: 'mié 25 nov · Flor Ríos',
-          amountCentavos: 5_000,
-        },
-      ],
+      },
     });
+    expect(perEvaluation).toEqual(
+      [
+        'mar 3 nov · Ana Justiniano',
+        'jue 5 nov · Bea Montaño · faltó',
+        'mié 25 nov · Flor Ríos',
+      ].map((detail) => ({
+        totalCentavos: 5_000,
+        lines: [{ kind: 'EVALUATION', detail, amountCentavos: 5_000 }],
+      })),
+    );
+    expect(of(gabriela)).toBeUndefined();
     expect(of(camila)).toEqual({
       staffMemberId: camila,
       totalCentavos: 280_000,
@@ -258,7 +267,7 @@ describe('salaried pay statements (PostgreSQL)', () => {
   // Owner, 2026-12-10 («(b) Como la instructora»): like a class waiting for
   // its Attendance, an unmarked Evaluation holds her statement, and it stays
   // out of «Mis pagos» until she marks it.
-  it('holds her statement while an Evaluation is unmarked', async () => {
+  it('pays each December Evaluation apart and at once, whatever its mark', async () => {
     const prisma = world.prisma;
     await evaluation('Gina Soto', '2026-12-03T14:00:00.000Z', {
       attendedAt: new Date('2026-12-03T14:30:00.000Z'),
@@ -273,8 +282,10 @@ describe('salaried pay statements (PostgreSQL)', () => {
     });
     const admin = await world.principalOf('paola.mendoza@example.com');
     const nutritionist = await world.principalOf('gabriela.flores@example.com');
+    // 18:00 on Wednesday 9 December in La Paz, the day Hilda was seen.
+    const sameDay = new Date('2026-12-09T22:00:00.000Z');
     const statements = createPrismaPayStatements(prisma, {
-      now: () => afterDecember,
+      now: () => sameDay,
       factsOfMonth: () =>
         Promise.resolve({
           rates: {
@@ -287,21 +298,57 @@ describe('salaried pay statements (PostgreSQL)', () => {
           trainers: [],
         }),
       salariedFactsOfMonth: (from, until) =>
-        salariedMonthFacts(prisma, from, until, afterDecember),
+        salariedMonthFacts(prisma, from, until, sameDay),
     });
     await statements.draftMonth(december);
-    const approve = async () => {
-      const statement = await prisma.payStatement.findFirstOrThrow({
-        where: {
-          staffMemberId: gabriela,
-          periodStart: december,
-          deletedAt: null,
-        },
-      });
-      return statements
+
+    const own = (await statements.listOwnStatements(nutritionist)).filter(
+      (row) => row.periodStart >= december,
+    );
+    expect(
+      own.map((row) => [row.totalCentavos, row.unmarkedEvaluations, row.lines]),
+    ).toEqual([
+      [
+        5_000,
+        0,
+        [
+          {
+            kind: 'evaluation',
+            detail: 'mié 9 dic · Hilda Paz · sin marcar',
+            amountCentavos: 5_000,
+          },
+        ],
+      ],
+      [
+        5_000,
+        0,
+        [
+          {
+            kind: 'evaluation',
+            detail: 'vie 4 dic · Inés Mar · faltó',
+            amountCentavos: 5_000,
+          },
+        ],
+      ],
+      [
+        5_000,
+        0,
+        [
+          {
+            kind: 'evaluation',
+            detail: 'jue 3 dic · Gina Soto',
+            amountCentavos: 5_000,
+          },
+        ],
+      ],
+    ]);
+
+    // Hilda's is payable the same day, unmarked.
+    await expect(
+      statements
         .approveStatement(
           {
-            statementId: statement.id,
+            statementId: own[0].id,
             receiptImageAssetId: await readySalaryReceiptId(
               prisma,
               admin.accountId,
@@ -313,27 +360,7 @@ describe('salaried pay statements (PostgreSQL)', () => {
           () => 'approved',
           (error: unknown) =>
             error instanceof BackOfficeError ? error.code : String(error),
-        );
-    };
-
-    await expect(approve()).resolves.toBe('pay_statement_attendance_pending');
-    const [own] = await statements.listOwnStatements(nutritionist);
-    expect(own).toMatchObject({
-      totalCentavos: 5_000,
-      unmarkedEvaluations: 1,
-    });
-    expect(own.lines.map((line) => line.kind)).toEqual(['evaluation']);
-
-    await prisma.evaluation.updateMany({
-      where: { client: { name: 'Hilda Paz' } },
-      data: { attendedAt: new Date('2026-12-09T15:00:00.000Z') },
-    });
-    await statements.draftMonth(december);
-    const [marked] = await statements.listOwnStatements(nutritionist);
-    expect(marked).toMatchObject({
-      totalCentavos: 10_000,
-      unmarkedEvaluations: 0,
-    });
-    await expect(approve()).resolves.toBe('approved');
+        ),
+    ).resolves.toBe('approved');
   });
 });

@@ -65,17 +65,27 @@ const iosApps = [
   },
 ] as const;
 
+const appIdsOf = (teamId: string, bundleIdentifier: string) => [
+  `${teamId}.${bundleIdentifier}`,
+  `${teamId}.${bundleIdentifier}.staging`,
+];
+
 export const appleAppSiteAssociation = (teamId: string | null) => ({
   applinks: {
     details:
       teamId === null
         ? []
         : iosApps.map((app) => ({
-            appIDs: [
-              `${teamId}.${app.bundleIdentifier}`,
-              `${teamId}.${app.bundleIdentifier}.staging`,
-            ],
+            appIDs: appIdsOf(teamId, app.bundleIdentifier),
             components: app.paths.map((path) => ({ '/': path })),
           })),
+  },
+  // Follow-up 340 (phase 1): the phone saves and fills both apps' passwords
+  // under this domain.
+  webcredentials: {
+    apps:
+      teamId === null
+        ? []
+        : iosApps.flatMap((app) => appIdsOf(teamId, app.bundleIdentifier)),
   },
 });

@@ -34,7 +34,7 @@
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "TZ=America/La_Paz NODE_OPTIONS=\"--experimental-vm-modules ${NODE_OPTIONS:-}\" jest --config ./test/jest-e2e.json",
-    "test:integration": "TZ=America/La_Paz NODE_OPTIONS=\"--experimental-vm-modules ${NODE_OPTIONS:-}\" jest --config ./test/jest-integration.json --runInBand",
+    "test:integration": "TZ=America/La_Paz NODE_OPTIONS=\"--experimental-vm-modules --max-old-space-size=4096 ${NODE_OPTIONS:-}\" jest --config ./test/jest-integration.json --runInBand",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

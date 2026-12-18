@@ -45,4 +45,9 @@ export interface AdminClientPageDto {
    * @minimum 0
    */
   unbookedClientCount?: number;
+  /**
+   * Clients of the studio who asked to hear when the preventa starts: «Avísame» (follow-up 338b)
+   * @minimum 0
+   */
+  presaleClientCount?: number;
 }

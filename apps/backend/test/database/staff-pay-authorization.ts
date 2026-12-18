@@ -19,6 +19,11 @@ export const staffPayAuthorizationRows = (): Record<string, MatrixRow> => ({
         effectiveFrom: `${new Date().getUTCFullYear() + 1}-01`,
       },
     }),
+  // AFT-026: an Instructora's «Período de pago».
+  'GET /api/v1/administrator/staff-members/{staffMemberId}/pay-period':
+    administratorOnly(),
+  'PUT /api/v1/administrator/staff-members/{staffMemberId}/pay-period':
+    administratorOnly({ body: { period: 'WEEKLY' } }),
   'GET /api/v1/administrator/staff-pay': administratorOnly({
     query: '?month=2026-11',
   }),

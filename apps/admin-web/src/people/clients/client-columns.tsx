@@ -37,7 +37,12 @@ const endsSoon = (client: AdminClientDto): boolean =>
 // Plan, Le quedan, Vence, Invitada por, Estado. FIX-091 (W8 A): «Última
 // clase» right after «Vence», so what she needs and when she last came read
 // together.
-export const clientColumns = (open: (row: AdminClientDto) => void) => [
+// Follow-up 338b (RW-clientas-avisame): under «Avísame» each row also says
+// the day she asked, and a missing mobile reads «Sin celular».
+export const clientColumns = (
+  open: (row: AdminClientDto) => void,
+  { presale = false }: { presale?: boolean } = {},
+) => [
   columns.accessor("name", {
     header: "Clienta",
     cell: ({ row }) => (
@@ -53,6 +58,11 @@ export const clientColumns = (open: (row: AdminClientDto) => void) => [
               Fundadora n.º {row.original.founderNumber}
             </span>
           )}
+          {!presale || row.original.presaleRequestedAt == null ? null : (
+            <span className="tipo-secundario text-texto tabular">
+              Pidió aviso el {formatListDate(row.original.presaleRequestedAt)}
+            </span>
+          )}
         </span>
       </span>
     ),
@@ -63,7 +73,11 @@ export const clientColumns = (open: (row: AdminClientDto) => void) => [
     cell: ({ row }) => (
       <span className="flex flex-col tipo-secundario text-texto">
         <span>{row.original.email}</span>
-        <ClientPhone phone={row.original.phone} tone="text-texto" />
+        <ClientPhone
+          phone={row.original.phone}
+          tone="text-texto"
+          empty={presale ? "Sin celular" : undefined}
+        />
       </span>
     ),
   }),

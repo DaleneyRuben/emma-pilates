@@ -68,6 +68,7 @@ describe('an Observation on the Staff reads (PostgreSQL)', () => {
       observedAt: now,
       observedByName: 'Paola Mendoza',
       paused: true,
+      regularizationPending: false,
     });
   });
 
@@ -93,6 +94,11 @@ describe('an Observation on the Staff reads (PostgreSQL)', () => {
       paused: true,
       regularizationPending: true,
       receipt: { imageAssetId: receipt.id },
+    });
+    // AFT-042: «Revisados» knows her new receipt arrived, as «Por confirmar» does.
+    await expect(decidedRow(paymentId)).resolves.toMatchObject({
+      paused: true,
+      regularizationPending: true,
     });
     const asset = await world.prisma.imageAsset.findUniqueOrThrow({
       where: { id: receipt.id },

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { emailAutofill, newPasswordAutofill } from "./autofill-fields";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import {
@@ -232,7 +233,7 @@ export function RegistrationScreen({
       />
       <FormField
         autoCapitalize="none"
-        autoComplete="email"
+        {...emailAutofill}
         error={emailError}
         keyboardType="email-address"
         label="Correo electrónico"
@@ -241,7 +242,7 @@ export function RegistrationScreen({
       />
       <PhoneField error={phoneError} onChange={setPhone} value={phone} />
       <FormField
-        autoComplete="new-password"
+        {...newPasswordAutofill}
         error={passwordError}
         hint={passwordError === undefined ? "Mínimo 8 caracteres" : undefined}
         label="Contraseña"
@@ -250,7 +251,7 @@ export function RegistrationScreen({
         value={password}
       />
       <FormField
-        autoComplete="new-password"
+        {...newPasswordAutofill}
         error={confirmationError}
         label="Confirmar contraseña"
         onChangeText={setConfirmation}

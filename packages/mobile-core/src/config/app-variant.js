@@ -35,7 +35,11 @@ function withAppVariant(config, variant) {
         ? {}
         : {
             associatedDomains: config.ios.associatedDomains.map((domain) =>
-              domain === `applinks:${productionLinkHost}` ? `applinks:${stagingLinkHost}` : domain,
+              // Follow-up 340: the password domain moves with the links.
+              ["applinks", "webcredentials"].includes(domain.split(":")[0]) &&
+              domain.endsWith(`:${productionLinkHost}`)
+                ? domain.replace(productionLinkHost, stagingLinkHost)
+                : domain,
             ),
           }),
     },

@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Controller,
   Get,
   Header,
@@ -32,6 +33,13 @@ import {
 } from '../back-office-http';
 import { civilStatement, ownSalaryPayment } from './own-pay-views';
 import { OwnSalaryPaymentDto, PayStatementDto } from './pay-statements.dto';
+import { parseCivilMonth } from '../civil-month';
+import {
+  OwnEarlierMonthDto,
+  OwnMonthEarningsDto,
+  toOwnEarlierMonthDtos,
+  toOwnMonthEarningsDto,
+} from './own-earnings.dto';
 
 // ADR-0111: «Mis pagos» for every paid Staff Member, beside her payout QR.
 // Each read is keyed on the signed-in Staff Member, never on an identifier
@@ -59,6 +67,45 @@ export class OwnPayController extends BackOfficeController {
       this.operations.payStatements.listOwnStatements(principal),
     );
     return statements.map(civilStatement);
+  }
+
+  // Follow-up 339a, «Lo que ganaste por mes» (M10p): the month asked for.
+  @Get('earnings')
+  @ApiOperation({ operationId: 'getCurrentStaffEarnings' })
+  @ApiQuery({ name: 'month', required: true, example: '2026-12' })
+  @ApiOkResponse({ type: OwnMonthEarningsDto })
+  @Header('Cache-Control', 'no-store')
+  async earnings(
+    @Headers('authorization') authorization: string | undefined,
+    @Query('month') month: string | undefined,
+  ): Promise<OwnMonthEarningsDto> {
+    const parsedMonth = parseCivilMonth(month);
+    if (parsedMonth === null) {
+      throw new BadRequestException({
+        code: 'invalid_request',
+        detail: 'month must be YYYY-MM',
+      });
+    }
+    const principal = await this.authenticate(authorization);
+    return toOwnMonthEarningsDto(
+      await run(() =>
+        this.operations.ownEarnings.readMonth(parsedMonth, principal),
+      ),
+    );
+  }
+
+  // «Meses anteriores»: each earlier month she earned in, newest first.
+  @Get('earnings/months')
+  @ApiOperation({ operationId: 'listCurrentStaffEarningMonths' })
+  @ApiOkResponse({ type: OwnEarlierMonthDto, isArray: true })
+  @Header('Cache-Control', 'no-store')
+  async earningMonths(
+    @Headers('authorization') authorization: string | undefined,
+  ): Promise<OwnEarlierMonthDto[]> {
+    const principal = await this.authenticate(authorization);
+    return toOwnEarlierMonthDtos(
+      await run(() => this.operations.ownEarnings.listMonths(principal)),
+    );
   }
 
   @Get('salary-payments')

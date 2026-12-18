@@ -218,7 +218,7 @@ export const createPrismaSalaryPayments = (
                 accountId: payee.id,
                 salaryPaymentId: payment.id,
                 amountCentavos: payment.amountCentavos,
-                month: null,
+                period: null,
                 occurredAt: now,
               }),
             );

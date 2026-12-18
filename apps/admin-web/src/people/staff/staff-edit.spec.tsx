@@ -13,6 +13,7 @@ import {
   allBranchesHandler,
   emma,
   paolaMember,
+  payPeriodHandler,
   referralCodeHandler,
   staffMembersPath,
   staffPage,
@@ -41,6 +42,7 @@ describe("AW24 Editar miembro", () => {
       ...signedInHandlers(),
       allBranchesHandler(),
       referralCodeHandler(),
+      payPeriodHandler(),
     );
   });
 

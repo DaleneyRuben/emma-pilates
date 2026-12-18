@@ -141,6 +141,30 @@ describe("the Administrator's review and feedback notices", () => {
     });
   });
 
+  // AFT-027 (E-F07p): what became payable and what a missing Attendance
+  // holds sit first in «Por revisar», their title over their body.
+  it("puts the salary notices on top of «Por revisar», title first", () => {
+    const plain = (id: string, type: string, title: string, message: string) =>
+      ({ ...base, id, type, title, message }) as NotificationDto;
+    const split = splitStaffNotices([
+      plain("r", "attendance_review", "Asistencia por revisar", "Daniela marcó asistencia."),
+      plain("d", "salaries_due", "Sueldos por pagar · Bs 880", "Mónica ya se puede pagar"),
+      plain(
+        "h",
+        "salary_held",
+        "Andrea Suárez · 1–15 dic",
+        "Sueldo sin revisar · falta 1 asistencia",
+      ),
+      payment("b", "pending"),
+    ]);
+
+    expect(split.pending.map((item) => item.id)).toEqual(["d", "h", "r", "b"]);
+    expect(reviewLine(split.pending[1]!, now)).toEqual({
+      title: "Andrea Suárez · 1–15 dic",
+      detail: "Sueldo sin revisar · falta 1 asistencia",
+    });
+  });
+
   it("says who wrote a comment and how it begins", () => {
     const notice = {
       ...base,

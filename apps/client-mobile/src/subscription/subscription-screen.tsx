@@ -10,6 +10,7 @@ import {
   type GlyphName,
   illustrations,
   MainCard,
+  OutlinedButton,
   PrimaryButton,
   QueryFailure,
   Screen,
@@ -29,6 +30,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
+import { seeWhatsComing } from "../presale/coming-soon";
 import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { guestPassCopy } from "../home/guest-pass-copy";
@@ -105,14 +107,25 @@ export function SubscriptionScreen() {
         {header}
         {/* Rosa Emma C12a/12Ta: the white tarjeta (4/14/14) around the side drawing. */}
         <View style={styles.noneCard} testID="subscription-none">
-          <StateScreen
-            icon="card"
-            illustration={illustrations.side}
-            layout="ground"
-            title="Aún no tienes un plan."
-          >
-            <PrimaryButton label="Comprar un plan" onPress={() => navigation.navigate("Plans")} />
-          </StateScreen>
+          {/* Follow-up 338b (C12v, 12Tv): no Plan is visible yet. */}
+          {studioRules?.plansFromPriceCentavos === null ? (
+            <StateScreen
+              illustration={illustrations.side}
+              layout="ground"
+              title="Los planes llegan muy pronto."
+            >
+              <OutlinedButton label={seeWhatsComing} onPress={() => navigation.navigate("Plans")} />
+            </StateScreen>
+          ) : (
+            <StateScreen
+              icon="card"
+              illustration={illustrations.side}
+              layout="ground"
+              title="Aún no tienes un plan."
+            >
+              <PrimaryButton label="Comprar un plan" onPress={() => navigation.navigate("Plans")} />
+            </StateScreen>
+          )}
         </View>
       </Screen>
     );

@@ -164,6 +164,40 @@ describe('attendance reviews on PostgreSQL', () => {
     await arrivals.change(bookings[0].id, 'undo', assistant);
     expect(await liveReviews(session.id)).toHaveLength(1);
     expect(await reviewNotices(session.id)).toBe(firstNotices);
+    // AFT-035: the toggles reopen the Session's one review instead of a new
+    // review each time; the first stays, with its opening time.
+    const [first] = await prisma.attendanceReview.findMany({
+      where: { sessionId: session.id },
+    });
+    expect(
+      await prisma.attendanceReview.count({ where: { sessionId: session.id } }),
+    ).toBe(1);
+    expect(await liveReviews(session.id)).toEqual([
+      expect.objectContaining({ id: first.id, openedAt: afterClass }),
+    ]);
+
+    // An Administrator who joined since still hears of the reopened review,
+    // once; everyone else keeps their one notice.
+    const joined = await prisma.account.create({
+      data: {
+        email: `${randomUUID()}@example.com`,
+        activatedAt: afterClass,
+        emailVerifiedAt: afterClass,
+        staffMember: {
+          create: { name: 'Nueva Administradora', role: 'ADMINISTRATOR' },
+        },
+      },
+    });
+    await arrivals.change(bookings[0].id, 'record', assistant);
+    await arrivals.change(bookings[0].id, 'undo', assistant);
+    await arrivals.change(bookings[0].id, 'record', assistant);
+    await arrivals.change(bookings[0].id, 'undo', assistant);
+    expect(
+      await prisma.notification.count({
+        where: { accountId: joined.id, type: 'attendance_review' },
+      }),
+    ).toBe(1);
+    expect(await reviewNotices(session.id)).toBe(firstNotices + 1);
   });
 
   it('opens nothing for a class under the rules before 2026-12-09', async () => {

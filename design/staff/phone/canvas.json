@@ -1002,7 +1002,7 @@
    "y": 15748,
    "w": 390,
    "h": 844,
-   "title": "D29 · Factura del pago · PDF en grande"
+   "title": "D29 · Factura del pago · PDF en grande · fondo claro"
   },
   "E-D30.dc.html": {
    "x": 1410,
@@ -1247,14 +1247,14 @@
    "y": 26056,
    "w": 390,
    "h": 844,
-   "title": "A11a · Mi agenda · hoja «¿Entrar con Face ID?» tras iniciar sesión"
+   "title": "A11a · Mi agenda · primera vez tras iniciar sesión: «¿Entrar con Face ID?» · teléfono"
   },
   "E-A11b.dc.html": {
    "x": 2350,
    "y": 26056,
    "w": 390,
    "h": 844,
-   "title": "A11b · Mi agenda · hoja «¿Entrar con tu huella?» (Android)"
+   "title": "A11b · Mi agenda · primera vez tras iniciar sesión: «¿Entrar con tu huella?» · teléfono"
   },
   "E-A11c.dc.html": {
    "x": 2820,
@@ -2444,7 +2444,7 @@
    "y": 31072,
    "w": 390,
    "h": 844,
-   "title": "D29a · Factura del pago · PDF en grande sin páginas"
+   "title": "D29a · Factura del pago · sin páginas · fondo claro"
   },
   "E-D21a.dc.html": {
    "x": 5640,
@@ -3740,6 +3740,139 @@
    "w": 390,
    "h": 844,
    "title": "S05kA · Caja · escribiendo la nota con el teclado (Android)"
+  },
+  "E-D31p.dc.html": {
+   "x": 0,
+   "y": 46354,
+   "w": 390,
+   "h": 844,
+   "title": "D31p · Sueldos del personal · cada fila con su período (diario, semanal, quincenal, mensual y por evaluación)"
+  },
+  "E-D32p.dc.html": {
+   "x": 470,
+   "y": 46354,
+   "w": 390,
+   "h": 844,
+   "title": "D32p · Pagar sueldo · instructora semanal (dato de este tablero: la semana 7–13 dic de Daniela)"
+  },
+  "E-D32r.dc.html": {
+   "x": 940,
+   "y": 46354,
+   "w": 390,
+   "h": 844,
+   "title": "D32r · Pagar sueldo · instructora diaria (dato de este tablero: el mié 16 dic de Mónica)"
+  },
+  "E-D32q.dc.html": {
+   "x": 1410,
+   "y": 46354,
+   "w": 390,
+   "h": 844,
+   "title": "D32q · Pagar sueldo · nutricionista: una evaluación por pago, apenas se hace (dato de este tablero: Mariana Peña, sin marcar)"
+  },
+  "E-D35q.dc.html": {
+   "x": 1880,
+   "y": 46354,
+   "w": 390,
+   "h": 844,
+   "title": "D35q · Detalle del sueldo · nutricionista: la evaluación del pago; se paga con «Asistió», «Faltó» o sin marcar"
+  },
+  "E-M01r.dc.html": {
+   "x": 0,
+   "y": 47338,
+   "w": 390,
+   "h": 844,
+   "title": "M01r · Mis pagos · instructora diaria (dato de este tablero: Mónica cobra por día)"
+  },
+  "E-M01p.dc.html": {
+   "x": 470,
+   "y": 47338,
+   "w": 390,
+   "h": 844,
+   "title": "M01p · Mis pagos · instructora semanal (dato de este tablero: Daniela cobra por semana desde el lun 7 dic; del 1 al 6 dic fue un período corto)"
+  },
+  "E-M01q.dc.html": {
+   "x": 940,
+   "y": 47338,
+   "w": 390,
+   "h": 844,
+   "title": "M01q · Mis pagos · quincena cerrada sin poder revisarse: falta 1 asistencia (opción A) (dato de este tablero: Andrea cobra por quincena)"
+  },
+  "E-M03p.dc.html": {
+   "x": 1410,
+   "y": 47338,
+   "w": 390,
+   "h": 844,
+   "title": "M03p · Mis pagos · nutricionista: una fila por evaluación, cada una se cobra aparte"
+  },
+  "E-M10p.dc.html": {
+   "x": 0,
+   "y": 48322,
+   "w": 390,
+   "h": 844,
+   "title": "M10p · Lo que ganaste por mes · instructora semanal: el mes, pagado y por cobrar, y los meses anteriores (Daniela)"
+  },
+  "E-M10q.dc.html": {
+   "x": 470,
+   "y": 48322,
+   "w": 390,
+   "h": 844,
+   "title": "M10q · Lo que ganaste por mes · un mes anterior, todo pagado (noviembre de Daniela)"
+  },
+  "E-M02p.dc.html": {
+   "x": 940,
+   "y": 48322,
+   "w": 390,
+   "h": 844,
+   "title": "M02p · Mis pagos · coordinadora, con «Lo que ganaste por mes» (Paula Rivas)"
+  },
+  "E-M10c.dc.html": {
+   "x": 1410,
+   "y": 48322,
+   "w": 390,
+   "h": 844,
+   "title": "M10c · Lo que ganaste por mes · coordinadora: base y bonos aparte (Paula Rivas)"
+  },
+  "E-M10n.dc.html": {
+   "x": 1880,
+   "y": 48322,
+   "w": 390,
+   "h": 844,
+   "title": "M10n · Lo que ganaste por mes · nutricionista: sus evaluaciones del mes, pagadas y por cobrar (Gabriela Rojas)"
+  },
+  "E-F06p.dc.html": {
+   "x": 0,
+   "y": 49306,
+   "w": 390,
+   "h": 844,
+   "title": "F06p · Notificaciones · instructora: recordatorio de asistencia que frena su quincena (dato de este tablero: Andrea)"
+  },
+  "E-F07p.dc.html": {
+   "x": 470,
+   "y": 49306,
+   "w": 390,
+   "h": 844,
+   "title": "F07p · Notificaciones (administradora) · recordatorio de sueldos por pagar según el período de cada persona"
+  },
+  "E-A01g-iniciar-sesion-contrasena-del-telefono.dc.html": {
+   "x": 0,
+   "y": 50810,
+   "w": 390,
+   "h": 844,
+   "title": "A01g · Iniciar sesión · el teléfono ofrece la contraseña guardada y guarda la nueva · teléfono"
+  },
+  "E-A06g-crear-contrasena-guardar.dc.html": {
+   "x": 470,
+   "y": 50810,
+   "w": 390,
+   "h": 844,
+   "title": "A06g · Crear contraseña · activar cuenta · el teléfono ofrece guardarla · teléfono"
+  },
+  "E-A06bg-contrasena-nueva-guardar.dc.html": {
+   "x": 940,
+   "y": 50810,
+   "w": 390,
+   "h": 844,
+   "title": "A06bg · Restablecer contraseña · el teléfono ofrece guardar la nueva · teléfono"
   }
  },
  "order": [
@@ -4275,7 +4408,26 @@
   "E-N13a.dc.html",
   "E-N13b.dc.html",
   "E-S05k.dc.html",
-  "E-S05kA.dc.html"
+  "E-S05kA.dc.html",
+  "E-D31p.dc.html",
+  "E-D32p.dc.html",
+  "E-D32r.dc.html",
+  "E-D32q.dc.html",
+  "E-D35q.dc.html",
+  "E-M01r.dc.html",
+  "E-M01p.dc.html",
+  "E-M01q.dc.html",
+  "E-M03p.dc.html",
+  "E-M10p.dc.html",
+  "E-M10q.dc.html",
+  "E-M02p.dc.html",
+  "E-M10c.dc.html",
+  "E-M10n.dc.html",
+  "E-F06p.dc.html",
+  "E-F07p.dc.html",
+  "E-A01g-iniciar-sesion-contrasena-del-telefono.dc.html",
+  "E-A06g-crear-contrasena-guardar.dc.html",
+  "E-A06bg-contrasena-nueva-guardar.dc.html"
  ],
  "notes": {
   "t0": {
@@ -4430,6 +4582,20 @@
    "text": "Ronda 4 de la dueña · asistencia fuera de Mis pagos, evaluaciones sin marcar (follow-up 336)",
    "kind": "title1",
    "maxW": 5640
+  },
+  "n-periodos-339a": {
+   "x": 0,
+   "y": 46094,
+   "text": "Períodos de pago flexibles y lo que ganaste por mes (339 y 339a)",
+   "kind": "title1",
+   "maxW": 3000
+  },
+  "n-contrasenas-340": {
+   "x": 0,
+   "y": 50550,
+   "text": "Contraseñas guardadas por el teléfono · fase 1 (340)",
+   "kind": "title1",
+   "maxW": 3000
   }
  },
  "designSystems": []

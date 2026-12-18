@@ -11,7 +11,12 @@ import { useNavigation } from "@react-navigation/native";
 import { StyleSheet, View } from "react-native";
 
 import { bodyScroll, RowCard } from "../../ui/card-pieces";
-import { salaryLineDetail, salaryLinesRow, shownSalaryLines } from "./salary-format";
+import {
+  salaryLineDetail,
+  salaryLinesNote,
+  salaryLinesRow,
+  shownSalaryLines,
+} from "./salary-format";
 import { useStaffPay } from "./use-staff-pay";
 import { usePreviousScreenLabel } from "../../ui/previous-screen-label";
 
@@ -51,6 +56,9 @@ export function SalaryLinesScreen({ route }: { route: { params: { statementId: s
               </View>
             ))}
           </RowCard>
+          {salaryLinesNote(row) === null ? null : (
+            <Text variant="compacto">{salaryLinesNote(row)}</Text>
+          )}
         </FootScrollView>
       )}
     </Screen>

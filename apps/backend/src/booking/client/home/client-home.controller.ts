@@ -30,6 +30,7 @@ export const clientHomeOperations = Symbol('clientHomeOperations');
 export type ClientHomeOperations = {
   read: (clientId: string) => Promise<ClientHome>;
   markWelcomeSeen: (clientId: string) => Promise<void>;
+  requestPresaleInterest: (clientId: string) => Promise<void>;
 };
 
 const clientIdOf = (principal: AuthenticatedPrincipal): string => {
@@ -50,6 +51,7 @@ const toDto = (home: ClientHome): ClientHomeDto => ({
           bookingId: home.firstClass.bookingId,
           startsAt: home.firstClass.startsAt.toISOString(),
         },
+  presaleInterestRequested: home.presaleInterestRequested,
 });
 
 // Follow-up 332: Inicio's plan card and the one-time welcome screen. Personal
@@ -91,6 +93,21 @@ export class ClientHomeController {
     const principal = await this.authenticate(authorization);
     await denyNonClients(() =>
       this.operations.markWelcomeSeen(clientIdOf(principal)),
+    );
+  }
+
+  // Follow-up 338b: «Avísame cuando empiece la preventa»; asking again is a
+  // no-op.
+  @Post('presale-interest')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ operationId: 'requestCurrentClientPresaleInterest' })
+  @ApiNoContentResponse()
+  async presaleInterest(
+    @Headers('authorization') authorization: string | undefined,
+  ): Promise<void> {
+    const principal = await this.authenticate(authorization);
+    await denyNonClients(() =>
+      this.operations.requestPresaleInterest(clientIdOf(principal)),
     );
   }
 }

@@ -6,6 +6,7 @@ import {
   allBranchesHandler,
   emma,
   paolaMember,
+  payPeriodHandler,
   referralCodeHandler,
   staffMembersPath,
   staffPage,
@@ -108,6 +109,7 @@ describe("staff photos on the admin web", () => {
     let photo: { imageAssetId: string } | null = null;
     server.use(
       referralCodeHandler(),
+      payPeriodHandler(),
       http.get(apiUrl(staffProfilePath), () =>
         jsonResponse({ ...paolaProfile, photo }),
       ),

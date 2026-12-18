@@ -77,6 +77,8 @@ describe("Clientas › Todas chips and columns", () => {
     expect(
       [
         "Todas",
+        // Follow-up 338b (RW-clientas-avisame).
+        "Avísame · 3",
         "Por vencer · 4",
         "Sin reservar · 9",
         "Con plan",
@@ -87,6 +89,7 @@ describe("Clientas › Todas chips and columns", () => {
       ].map((name) => chip(name).getAttribute("aria-pressed")),
     ).toEqual([
       "true",
+      "false",
       "false",
       "false",
       "false",

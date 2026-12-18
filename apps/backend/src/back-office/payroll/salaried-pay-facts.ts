@@ -93,6 +93,7 @@ export const salariedMonthFacts = async (
         evaluations: evaluations
           .filter((held) => held.nutritionistStaffMemberId === staffMemberId)
           .map((held) => ({
+            evaluationId: held.id,
             day: boliviaDate(held.startsAt),
             clientName: held.clientName,
             attendance: held.attendance,

@@ -54,6 +54,17 @@ describe("NotificationGroup", () => {
     expect(screen.getByText("Hace 40 minutos")).toBeOnTheScreen();
   });
 
+  // 339b: a notice may be its title alone («Te pagamos Bs 3.780 por diciembre.»).
+  it("shows a notice with no message as its title alone", async () => {
+    const paid = notification({ title: "Te pagamos Bs 3.780 por diciembre.", message: "" });
+    const screen = await render(<NotificationGroup items={[paid]} now={now} onOpen={jest.fn()} />);
+
+    expect(
+      screen.getByRole("button", { name: "Te pagamos Bs 3.780 por diciembre." }),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText("", { exact: true })).toBeNull();
+  });
+
   it("puts a new notice's topic icon in Crema on a Palo de rosa circle, with a dot by the time", async () => {
     const screen = await render(
       <NotificationGroup items={[confirmed]} now={now} onOpen={jest.fn()} />,

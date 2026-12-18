@@ -8,7 +8,7 @@ import { z } from "zod";
 import { BrandLogoImage } from "./brand-logo-image";
 import { TeamAccessBadge } from "./auth-layout";
 import { UnconfirmedEmailCard } from "./unconfirmed-email-card";
-import { useOptionalMobileIdentity } from "./identity-provider";
+import { emailAutofill } from "./autofill-fields";
 import { FooterPrompt, FormAlert, WaitNotice } from "./auth-parts";
 import { useCountdown } from "./countdown";
 import { BiometricWelcome } from "../ui/biometric-login-button";
@@ -65,20 +65,7 @@ type LoginScreenProps = {
   onSubmit?: (
     values: LoginValues,
   ) => Promise<LoginSubmissionResult | void> | LoginSubmissionResult | void;
-  /**
-   * Walkthrough n.º 5 (C01q, C01r): the system may fill and save the password
-   * only on a phone without Face ID or a fingerprint; elsewhere the app's own
-   * biometric offer is the only one. Read from the identity when omitted.
-   */
-  passwordAutofill?: boolean;
 };
-
-// No autofill, no «Save password?»: email and password fields alike.
-const autofillOff = {
-  autoComplete: "off",
-  importantForAutofill: "no",
-  textContentType: "none",
-} as const;
 
 export function LoginScreen({
   biometricLock,
@@ -88,14 +75,11 @@ export function LoginScreen({
   onRegister,
   onResendConfirmation,
   onSubmit = () => undefined,
-  passwordAutofill,
   teamAccess = false,
   unconfirmedEmail = null,
 }: LoginScreenProps) {
   // The address the last refusal was for.
   const [rejected, setRejected] = useState<string | null>(null);
-  const biometricsAvailable = useOptionalMobileIdentity()?.biometrics.available === true;
-  const autofill = passwordAutofill ?? !biometricsAvailable;
   // Until the launch's own prompt answers, only the logo shows (canvas Main, iOS-1).
   const [autoPrompting, setAutoPrompting] = useState(biometricLock?.autoPrompt === true);
   // A development build mounts effects twice; the phone takes one prompt at a time.
@@ -123,25 +107,15 @@ export function LoginScreen({
     control,
     formState: { errors, isSubmitting },
     handleSubmit,
-    setValue,
   } = useForm<LoginValues>({
     defaultValues: { email: initialEmail, password: "" },
     resolver: zodResolver(loginSchema),
   });
   const submitLogin = handleSubmit(async (values) => {
     setRejected(null);
-    // Testing session (#5, iOS 26): iOS offers «Save Password?» when a filled
-    // password field leaves the screen after a sign-in, so where biometrics
-    // are the offer the field is emptied now and refilled only if refused.
-    if (!autofill) setValue("password", "");
-    let result: LoginSubmissionResult | void;
-    try {
-      result = await onSubmit(values);
-    } catch (error) {
-      if (!autofill) setValue("password", values.password);
-      throw error;
-    }
-    if (!autofill && result !== undefined) setValue("password", values.password);
+    // Follow-up 340: the password stays as typed, so the phone can offer to
+    // save it once she is in.
+    const result = await onSubmit(values);
 
     if (result?.status === "rejected") {
       setRejected(values.email.trim().toLowerCase());
@@ -206,7 +180,8 @@ export function LoginScreen({
                   render={({ field: { onBlur, onChange, value } }) => (
                     <FormField
                       autoCapitalize="none"
-                      {...(autofill ? { autoComplete: "email" as const } : autofillOff)}
+                      // Follow-up 340: the phone fills and saves the sign-in.
+                      {...emailAutofill}
                       error={errors.email?.message}
                       keyboardType="email-address"
                       label="Correo electrónico"
@@ -222,13 +197,14 @@ export function LoginScreen({
                   name="password"
                   render={({ field: { onBlur, onChange, value } }) => (
                     <FormField
-                      {...(autofill ? { autoComplete: "current-password" as const } : autofillOff)}
+                      autoComplete="current-password"
                       error={errors.password?.message}
                       label="Contraseña"
                       onBlur={onBlur}
                       onChangeText={onChange}
                       secureTextEntry
                       testID="login-password"
+                      textContentType="password"
                       value={value}
                     />
                   )}

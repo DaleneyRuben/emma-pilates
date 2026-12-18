@@ -2,6 +2,11 @@ import "react-native-gesture-handler/jestSetup";
 import * as matchers from "@testing-library/react-native/matchers";
 import { notifyManager, timeoutManager } from "@tanstack/react-query";
 
+// AFT-014: the PDF viewer's Android zoom runs on Reanimated, whose worklets
+// need their JavaScript stand-in under Jest.
+jest.mock("react-native-worklets", () => require("react-native-worklets/src/mock"));
+require("react-native-reanimated").setUpTests();
+
 expect.extend(matchers);
 
 // React 18+ wants a test environment to say so; RNTL only switches the flag on

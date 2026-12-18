@@ -6,6 +6,10 @@
 //   (inside the 2 h 30 cancellation window, so 05 offers «Reprogramar») and
 //   a later Session the same day booked by Valeria (a booked Session survives
 //   the worker's empty-class check) to move it to.
+// - "late-cancel": Lucía's booking on a Session starting in about 10 minutes,
+//   booked by a second, new Client too (invited by Camila, with a cash Plan):
+//   the Minimum Bookings check is due 3 h before a class and cancels one
+//   booked by a single Client (AFT-019).
 // - "campaign": a one-class campaign «Inicio de año» for every active Client
 //   (FIX-064), so Mi plan shows «Clases extra: … · …».
 // - "studio-contact": Centro's Google Maps link and two WhatsApp numbers, one
@@ -130,6 +134,45 @@ if (SEED === "full-session") {
     .toISOString()
     .slice(11, 16);
   output.date = boliviaDate(new Date(source.startsAt));
+} else if (SEED === "late-cancel") {
+  // The second Client and her Plan first, then the class and both bookings
+  // back to back: the worker sweeps the Minimum Bookings check every minute.
+  var camila = login("camila.rojas@example.com");
+  var lucia = login("lucia@example.com");
+  var stamp = Date.now();
+  var second = must(
+    request("POST", "/assistant/client-invitations", camila, {
+      name: "Clienta Tarde " + stamp,
+      email: "clienta.tarde." + stamp + "@example.com",
+    }),
+    "invitation",
+  );
+  var plans = must(request("GET", "/plans", camila), "plans");
+  var plan = (plans.items || plans)[0];
+  must(
+    request(
+      "POST",
+      "/assistant/clients/" + second.clientId + "/cash-payments",
+      camila,
+      { planId: plan.id, branchId: centro.id },
+      { "Idempotency-Key": uuid() },
+    ),
+    "cash sale",
+  );
+  var late = createSession(roundedUp(new Date(Date.now() + 10 * minute), 5), 10, undefined);
+  book(lucia, late.id);
+  must(
+    request(
+      "POST",
+      "/sessions/" + late.id + "/bookings",
+      camila,
+      { clientId: second.clientId },
+      { "Idempotency-Key": uuid() },
+    ),
+    "second booking",
+  );
+  output.sessionId = late.id;
+  output.date = boliviaDate(new Date(late.startsAt));
 } else if (SEED === "studio-contact") {
   must(
     request("PUT", "/administrator/branches/" + centro.id, admin, {

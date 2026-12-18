@@ -19,7 +19,15 @@ const conceptName = (concept: PayConcept): string => {
 
 // Follow-up 274, FIX-084 (Sueldos B): one line per concept with its
 // subtotal; the card's «Ver las N líneas» opens every class or Client paid.
-export function ConceptRows({ lines }: { lines: PayStatementLineDto[] }) {
+// AFT-027 (RW-sueldos-periodo-falta-asistencia): a last row may name what
+// the statement is, «Período de pago · Quincenal».
+export function ConceptRows({
+  lines,
+  extra,
+}: {
+  lines: PayStatementLineDto[];
+  extra?: { label: string; value: string };
+}) {
   return (
     <ul className="flex flex-col">
       {conceptsOf(lines).map((concept) => (
@@ -35,6 +43,14 @@ export function ConceptRows({ lines }: { lines: PayStatementLineDto[] }) {
           </span>
         </li>
       ))}
+      {extra === undefined ? null : (
+        <li className="flex items-baseline justify-between gap-3 py-2.5">
+          <span className="min-w-0 tipo-cuerpo text-texto">{extra.label}</span>
+          <span className="tipo-titulo-fila whitespace-nowrap text-texto">
+            {extra.value}
+          </span>
+        </li>
+      )}
     </ul>
   );
 }

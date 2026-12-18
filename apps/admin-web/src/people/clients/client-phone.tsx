@@ -10,13 +10,16 @@ import { phoneWithFlag } from "../../lib/phone-number";
 export function ClientPhone({
   phone,
   tone = "",
+  empty = "Sin teléfono",
 }: {
   phone: string | null;
+  /** «Sin celular» under «Avísame», as RW-clientas-avisame says it. */
+  empty?: string;
   /** The colour of a complete phone; an incomplete one is always a warning. */
   tone?: string;
 }) {
   if (phone === null || phone.trim() === "") {
-    return <span className="text-texto">Sin teléfono</span>;
+    return <span className="text-texto">{empty}</span>;
   }
   if (!isCompletePhone(phone)) {
     return <span className="text-texto">Celular incompleto</span>;

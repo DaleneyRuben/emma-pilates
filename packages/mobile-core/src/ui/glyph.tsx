@@ -150,6 +150,8 @@ export const glyphShapes = {
     </>
   ),
   trend: <Polyline points="4,16 9,10.5 13,14 20,6.5" />,
+  // Follow-up 339a (E-M01p): «Lo que ganaste por mes».
+  bars: <Path d="M4.5 19.5h15M7.5 16v-5M12 16V6.5M16.5 16v-7.5" />,
   // The client v2 boards (follow-up 227).
   copy: (
     <>

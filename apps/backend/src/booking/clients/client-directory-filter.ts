@@ -41,6 +41,12 @@ const liveFounderPlace = Prisma.sql`EXISTS (
   SELECT 1 FROM booking.founder_memberships f
   WHERE f.client_id = c.id AND f.status = 'active' AND f.deleted_at IS NULL)`;
 
+// Follow-up 338b: she asked «Avísame cuando empiece la preventa»; a closed
+// Account's request is removed.
+export const livePresaleInterest = Prisma.sql`EXISTS (
+  SELECT 1 FROM booking.presale_interests p
+  WHERE p.client_id = c.id AND p.deleted_at IS NULL)`;
+
 // WEB-040: Clientas › Todas's chips as a condition on the directory's
 // `booking.clients c`. `expired` and `none` mirror the row's
 // `subscriptionStatus`; FIX-091's «Sin reservar» is an active Plan with no
@@ -61,6 +67,8 @@ export const directoryFilterCondition = (
       return Prisma.sql`AND ${liveFounderPlace}`;
     case 'expiring':
       return Prisma.sql`AND ${expiringSubscription(today)}`;
+    case 'presale':
+      return Prisma.sql`AND ${livePresaleInterest}`;
     case 'unbooked':
       return Prisma.sql`AND ${activeSubscription(today)} AND NOT ${classAhead(now)}`;
     default:

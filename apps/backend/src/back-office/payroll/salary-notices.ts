@@ -1,43 +1,43 @@
 import type { NewNotification } from '../../notifications/prisma-notification-store';
-import { bolivianosText } from './pay-line-detail';
+import { bolivianosText, civilListDate } from './pay-line-detail';
+import type { PayPeriod } from './pay-period';
+import { paidForText } from './pay-period-label';
 
-const monthNames = [
-  'enero',
-  'febrero',
-  'marzo',
-  'abril',
-  'mayo',
-  'junio',
-  'julio',
-  'agosto',
-  'septiembre',
-  'octubre',
-  'noviembre',
-  'diciembre',
-] as const;
+export { monthName } from './pay-period-label';
 
-/** «noviembre», of a civil date at UTC midnight. */
-export const monthName = (month: Date): string =>
-  monthNames[month.getUTCMonth()];
-
-// Owner, 2026-11-28 (staff payments): the person paid hears it, with the
-// month when the payment pays a whole one. It opens Mis pagos. BG-3 (board
-// E-F15): one short line, «Te pagamos Bs 2.340 por octubre.».
+// Owner, 2026-11-28 (staff payments): the person paid hears it; it opens
+// Mis pagos. Follow-up 339b (owner, 2026-12-17): short, the period in the
+// title, «Te pagamos Bs 845 por la quincena 16–30 nov.», nothing under it; an
+// Evaluation names its Client and day under it. A payment with no statement
+// says only the amount.
 export const salaryPaidNotice = (input: {
   accountId: string;
   salaryPaymentId: string;
   amountCentavos: number;
-  month: Date | null;
+  period: PayPeriod | null;
+  evaluationClientName?: string | null;
   occurredAt: Date;
-}): NewNotification => ({
-  accountId: input.accountId,
-  category: 'subscription_payment',
-  type: 'salary_paid',
-  businessEventKey: `salary-paid:${input.salaryPaymentId}`,
-  title: 'Te pagamos tu sueldo',
-  message: `Te pagamos ${bolivianosText(input.amountCentavos)}${
-    input.month === null ? '' : ` por ${monthName(input.month)}`
-  }.`,
-  destination: { type: 'own_pay', id: input.salaryPaymentId },
-  occurredAt: input.occurredAt,
-});
+}): NewNotification => {
+  const amount = bolivianosText(input.amountCentavos);
+  const evaluation =
+    input.period !== null &&
+    input.evaluationClientName !== undefined &&
+    input.evaluationClientName !== null;
+  const title = evaluation
+    ? `Te pagamos ${amount} por una evaluación.`
+    : input.period === null
+      ? `Te pagamos ${amount}.`
+      : `Te pagamos ${amount} por ${paidForText(input.period)}.`;
+  return {
+    accountId: input.accountId,
+    category: 'subscription_payment',
+    type: 'salary_paid',
+    businessEventKey: `salary-paid:${input.salaryPaymentId}`,
+    title,
+    message: evaluation
+      ? `${input.evaluationClientName}, ${civilListDate(input.period!.from)}.`
+      : '',
+    destination: { type: 'own_pay', id: input.salaryPaymentId },
+    occurredAt: input.occurredAt,
+  };
+};

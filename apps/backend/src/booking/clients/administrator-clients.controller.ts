@@ -79,6 +79,7 @@ const toPageDto = (page: AdministratorClientPage): AdminClientPageDto => ({
     planStartsOn: item.planStartsOn === null ? null : civil(item.planStartsOn),
     clientSince: civil(item.clientSince),
     lastClassOn: item.lastClassOn === null ? null : civil(item.lastClassOn),
+    presaleRequestedAt: item.presaleRequestedAt?.toISOString() ?? null,
   })),
 });
 
@@ -201,6 +202,7 @@ export class AdministratorClientsController {
         phone: row.phone,
         clientSince: civil(row.clientSince),
         lastClassOn: row.lastClassOn === null ? null : civil(row.lastClassOn),
+        presaleRequestedAt: row.presaleRequestedAt?.toISOString() ?? null,
       })),
     };
   }

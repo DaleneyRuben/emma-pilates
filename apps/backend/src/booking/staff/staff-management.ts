@@ -16,9 +16,11 @@ import {
   StaffManagementError,
   type StaffManagementDependencies,
   type StaffMemberRecord,
+  type StaffPayPeriodName,
   type StaffRoleName,
   type StaffStatus,
 } from './staff-management-model';
+import { boliviaDate } from '../../time/bolivia-time';
 import { reopenStaffInvitation } from './staff-invitations';
 import type { StaffGenderName } from '../../system-identity/authentication/staff-gender';
 
@@ -32,6 +34,7 @@ export const createStaffMember = async (
     role: StaffRoleName;
     gender?: StaffGenderName;
     branchIds: string[];
+    payPeriod?: StaffPayPeriodName;
   },
   principal: AuthenticatedPrincipal,
   dependencies: StaffManagementDependencies,
@@ -40,6 +43,9 @@ export const createStaffMember = async (
   const now = dependencies.now();
   const email = command.email.trim().toLowerCase();
   const phone = normalizeContactPhone(command.phone);
+  if (command.role !== 'trainer' && command.payPeriod !== undefined) {
+    throw new StaffManagementError('pay_period_trainer_only');
+  }
 
   return dependencies.unitOfWork.execute(async (transaction) => {
     const existing = await transaction.findAccountByEmail(email);
@@ -76,6 +82,13 @@ export const createStaffMember = async (
       role: command.role,
       gender,
       branchIds,
+      payPeriod:
+        command.role === 'trainer'
+          ? {
+              period: command.payPeriod ?? 'MONTHLY',
+              effectiveFrom: boliviaDate(now),
+            }
+          : null,
       ...activationWindow(now),
     });
     await transaction.recordAudit(
@@ -163,7 +176,13 @@ export const changeStaffRole = async (
       });
     }
 
-    await transaction.setRole({ staffMemberId: member.id, role: command.role });
+    await transaction.setRole({
+      staffMemberId: member.id,
+      role: command.role,
+      ...(command.role === 'trainer'
+        ? { monthlyPayFrom: boliviaDate(now) }
+        : {}),
+    });
     const current = [...member.branchIds].sort().join();
     if ([...branchIds].sort().join() !== current) {
       await transaction.replaceBranches({

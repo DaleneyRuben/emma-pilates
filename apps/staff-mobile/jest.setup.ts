@@ -3,6 +3,11 @@ import { configure } from "@testing-library/react-native";
 import * as matchers from "@testing-library/react-native/matchers";
 import { notifyManager, timeoutManager } from "@tanstack/react-query";
 
+// AFT-014: the PDF viewer's Android zoom runs on Reanimated, whose worklets
+// need their JavaScript stand-in under Jest.
+jest.mock("react-native-worklets", () => require("react-native-worklets/src/mock"));
+require("react-native-reanimated").setUpTests();
+
 expect.extend(matchers);
 
 // CI's two-core runner runs the whole suite in band about three times slower

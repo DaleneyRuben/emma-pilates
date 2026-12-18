@@ -13,6 +13,7 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { Line } from "react-native-svg";
 
@@ -223,117 +224,122 @@ export function PromotionViewer({
       testID="promotion-viewer"
       visible={startIndex !== null && count > 0}
     >
-      <SafeAreaProvider>
-        {/* Light clock and battery over the near-black ground; closing the
+      {/* A Modal is its own window on Android: the zoom's gestures need a root in it. */}
+      <GestureHandlerRootView style={styles.root}>
+        <SafeAreaProvider>
+          {/* Light clock and battery over the near-black ground; closing the
             viewer unmounts it and the app's own style comes back. */}
-        <StatusBar barStyle="light-content" />
-        <SafeAreaView style={styles.viewer}>
-          <View style={styles.topRow}>
-            <View style={styles.soft}>
-              <Text tone="onDark" variant="compacto-600">
-                {count > 1 ? `${shown + 1} de ${count}` : ""}
-              </Text>
+          <StatusBar barStyle="light-content" />
+          <SafeAreaView style={styles.viewer}>
+            <View style={styles.topRow}>
+              <View style={styles.soft}>
+                <Text tone="onDark" variant="compacto-600">
+                  {count > 1 ? `${shown + 1} de ${count}` : ""}
+                </Text>
+              </View>
+              <Pressable
+                accessibilityLabel="Cerrar"
+                accessibilityRole="button"
+                hitSlop={spacing.sm}
+                onPress={onClose}
+                style={styles.close}
+              >
+                <LineIcon color="#FFFBFB" size={22} strokeWidth={1.6}>
+                  <Line x1="6" x2="18" y1="6" y2="18" />
+                  <Line x1="18" x2="6" y1="6" y2="18" />
+                </LineIcon>
+              </Pressable>
             </View>
-            <Pressable
-              accessibilityLabel="Cerrar"
-              accessibilityRole="button"
-              hitSlop={spacing.sm}
-              onPress={onClose}
-              style={styles.close}
-            >
-              <LineIcon color="#FFFBFB" size={22} strokeWidth={1.6}>
-                <Line x1="6" x2="18" y1="6" y2="18" />
-                <Line x1="18" x2="6" y1="6" y2="18" />
-              </LineIcon>
-            </Pressable>
-          </View>
-          <Animated.View
-            {...handlers}
-            onLayout={(event) => {
-              const { height: bodyHeight, width: bodyWidth } = event.nativeEvent.layout;
-              setBody({ height: bodyHeight, width: bodyWidth });
-            }}
-            style={[
-              styles.body,
-              {
-                opacity: drop.interpolate({
-                  inputRange: [0, 300],
-                  outputRange: [1, 0.4],
-                  extrapolate: "clamp",
-                }),
-                transform: [{ translateY: drop }],
-              },
-            ]}
-            testID="promotion-viewer-body"
-          >
             <Animated.View
-              style={[styles.row, { width: width * count, transform: [{ translateX: slide }] }]}
-              testID="promotion-viewer-pages"
+              {...handlers}
+              onLayout={(event) => {
+                const { height: bodyHeight, width: bodyWidth } = event.nativeEvent.layout;
+                setBody({ height: bodyHeight, width: bodyWidth });
+              }}
+              style={[
+                styles.body,
+                {
+                  opacity: drop.interpolate({
+                    inputRange: [0, 300],
+                    outputRange: [1, 0.4],
+                    extrapolate: "clamp",
+                  }),
+                  transform: [{ translateY: drop }],
+                },
+              ]}
+              testID="promotion-viewer-body"
             >
-              {promotions.map((item, i) => {
-                const source = choosePromotionImageSource(
-                  item.image.sources,
-                  image.width,
-                  PixelRatio.get(),
-                );
-                const current = i === shown;
-                return (
-                  <View
-                    // A screen reader cannot swipe the row: the shown page is
-                    // one adjustable element that steps between promotions.
-                    accessibilityActions={count > 1 ? adjustActions : undefined}
-                    accessibilityElementsHidden={!current}
-                    accessibilityLabel={`${item.headline}. ${item.description}`}
-                    accessibilityRole={count > 1 ? "adjustable" : "image"}
-                    accessibilityValue={count > 1 ? { text: `${i + 1} de ${count}` } : undefined}
-                    accessible={current}
-                    onAccessibilityAction={turn}
-                    importantForAccessibility={current ? "auto" : "no-hide-descendants"}
-                    key={item.id}
-                    style={[styles.page, { width }]}
-                    testID="promotion-viewer-page"
-                  >
-                    {source === undefined ? null : (
-                      <ZoomableImage
-                        height={image.height}
-                        label={item.headline}
-                        onError={() => onImageMissing(item.id)}
-                        onZoomChange={setZoomed}
-                        uri={resolve(source.url)}
-                        width={image.width}
-                      />
-                    )}
-                    {zoomed && current ? null : (
-                      <View
-                        style={[
-                          styles.copy,
-                          // 02Tv: the copy lines up with a fitted image's edges.
-                          { paddingHorizontal: fitted ? 0 : spacing.xlSm, width: image.width },
-                        ]}
-                        testID="promotion-viewer-copy"
-                      >
-                        <Text tone="onDark" variant="titulo-seccion">
-                          {item.headline}
-                        </Text>
-                        <View style={styles.soft}>
-                          <Text tone="onDark" variant="cuerpo">
-                            {item.description}
+              <Animated.View
+                style={[styles.row, { width: width * count, transform: [{ translateX: slide }] }]}
+                testID="promotion-viewer-pages"
+              >
+                {promotions.map((item, i) => {
+                  const source = choosePromotionImageSource(
+                    item.image.sources,
+                    image.width,
+                    PixelRatio.get(),
+                  );
+                  const current = i === shown;
+                  return (
+                    <View
+                      // A screen reader cannot swipe the row: the shown page is
+                      // one adjustable element that steps between promotions.
+                      accessibilityActions={count > 1 ? adjustActions : undefined}
+                      accessibilityElementsHidden={!current}
+                      accessibilityLabel={`${item.headline}. ${item.description}`}
+                      accessibilityRole={count > 1 ? "adjustable" : "image"}
+                      accessibilityValue={count > 1 ? { text: `${i + 1} de ${count}` } : undefined}
+                      accessible={current}
+                      onAccessibilityAction={turn}
+                      importantForAccessibility={current ? "auto" : "no-hide-descendants"}
+                      key={item.id}
+                      style={[styles.page, { width }]}
+                      testID="promotion-viewer-page"
+                    >
+                      {source === undefined ? null : (
+                        <ZoomableImage
+                          height={image.height}
+                          id={item.id}
+                          label={item.headline}
+                          onError={() => onImageMissing(item.id)}
+                          onZoomChange={setZoomed}
+                          uri={resolve(source.url)}
+                          width={image.width}
+                        />
+                      )}
+                      {zoomed && current ? null : (
+                        <View
+                          style={[
+                            styles.copy,
+                            // 02Tv: the copy lines up with a fitted image's edges.
+                            { paddingHorizontal: fitted ? 0 : spacing.xlSm, width: image.width },
+                          ]}
+                          testID="promotion-viewer-copy"
+                        >
+                          <Text tone="onDark" variant="titulo-seccion">
+                            {item.headline}
                           </Text>
+                          <View style={styles.soft}>
+                            <Text tone="onDark" variant="cuerpo">
+                              {item.description}
+                            </Text>
+                          </View>
                         </View>
-                      </View>
-                    )}
-                  </View>
-                );
-              })}
+                      )}
+                    </View>
+                  );
+                })}
+              </Animated.View>
             </Animated.View>
-          </Animated.View>
-        </SafeAreaView>
-      </SafeAreaProvider>
+          </SafeAreaView>
+        </SafeAreaProvider>
+      </GestureHandlerRootView>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1 },
   // C02v2: a zoomed image stays under «1 de 3» and «Cerrar», never over them.
   body: { flex: 1, overflow: "hidden" },
   close: {

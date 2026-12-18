@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { LoadingNotice } from "./query-failure";
 import { PageHeader } from "./page-header";
 import { EmptyState } from "../ui/empty-state";
@@ -9,11 +10,15 @@ export function NoBranchPage({
   pending,
   loadingMessage,
   emptyMessage,
+  emptyTitle,
+  emptyAction,
 }: {
   title: string;
   pending: boolean;
   loadingMessage: string;
   emptyMessage: string;
+  emptyTitle?: string;
+  emptyAction?: ReactNode;
 }) {
   return (
     <article className="flex flex-col gap-5">
@@ -21,7 +26,9 @@ export function NoBranchPage({
       {pending ? (
         <LoadingNotice>{loadingMessage}</LoadingNotice>
       ) : (
-        <EmptyState>{emptyMessage}</EmptyState>
+        <EmptyState title={emptyTitle} action={emptyAction}>
+          {emptyMessage}
+        </EmptyState>
       )}
     </article>
   );

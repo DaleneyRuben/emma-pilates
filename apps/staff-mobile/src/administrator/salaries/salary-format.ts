@@ -57,6 +57,29 @@ export const salaryLineDetail = (line: PayStatementLineDto): string =>
 export const payMonthName = (row: StaffPayRowDto): string =>
   months[Number(row.statement.month.slice(5, 7)) - 1] ?? "";
 
+/** AFT-027: a Nutritionist's payment of one Evaluation. */
+const isEvaluationPayment = (row: StaffPayRowDto): boolean =>
+  row.statement.evaluationId !== undefined && row.statement.evaluationId !== null;
+
+/**
+ * AFT-027 (E-D32p, E-D32r, E-D32q): «Instructora · semana 7–13 dic» over her
+ * name, or «Evaluación del mié 16 dic». An older API names the month.
+ */
+export function payEyebrow(row: StaffPayRowDto): string {
+  if (isEvaluationPayment(row))
+    return `Evaluación del ${formatListDate(row.statement.periodStart)}`;
+  const label = row.statement.periodLabel;
+  const period =
+    label === undefined ? payMonthName(row) : `${label.charAt(0).toLowerCase()}${label.slice(1)}`;
+  return `${salaryRoleLabel(row)} · ${period}`;
+}
+
+/** E-D35q: under one Evaluation's line, why it is paid whatever its mark. */
+export const salaryLinesNote = (row: StaffPayRowDto): string | null =>
+  isEvaluationPayment(row)
+    ? "Cada evaluación se paga por separado, apenas se hace: con «Asistió», «Faltó» o sin marcar."
+    : null;
+
 /** «Nutricionista», in the feminine the list has no gender for. */
 export const salaryRoleLabel = (row: StaffPayRowDto): string => staffRoleLabel(row.role);
 
@@ -91,10 +114,21 @@ export function salaryReason(row: StaffPayRowDto): string {
       ...(ofKind(row, "bonus").length > 0 ? ["bono"] : []),
     ]);
   }
-  const classes = ofKind(row, ...classKinds).length;
+  const classLines = ofKind(row, ...classKinds);
+  const classes = classLines.length;
   const commissions = ofKind(row, "commission").length;
+  // AFT-027 (E-D32p): «10 clases × Bs 65» when every class pays the same.
+  const [firstClass] = classLines;
+  const rate =
+    commissions === 0 &&
+    firstClass !== undefined &&
+    classLines.every(
+      (line) => line.kind === "class" && line.amountCentavos === firstClass.amountCentavos,
+    )
+      ? ` × ${formatMoney(firstClass.amountCentavos)}`
+      : "";
   return joined([
-    plural(classes, "clase", "clases"),
+    `${plural(classes, "clase", "clases")}${rate}`,
     ...(commissions > 0 ? [plural(commissions, "comisión", "comisiones")] : []),
   ]);
 }
@@ -105,6 +139,14 @@ export function salaryReason(row: StaffPayRowDto): string {
  * Assistant's one «Sueldo mensual» line has nothing more to open.
  */
 export function salaryLinesRow(row: StaffPayRowDto): { label: string; value: string } | null {
+  // AFT-027 (E-D32q): one Evaluation's payment names its Client and mark.
+  if (isEvaluationPayment(row)) {
+    const [evaluation] = ofKind(row, "evaluation");
+    return {
+      label: "Evaluación",
+      value: evaluation === undefined ? "" : evaluation.detail.split(" · ").slice(1).join(" · "),
+    };
+  }
   if (row.role === "nutritionist") {
     const lines = ofKind(row, "evaluation");
     const noShows = lines.filter(missed).length;
@@ -143,8 +185,8 @@ const dayMonth = (day: string) => formatListDate(day).split(" ").slice(1).join("
 
 export type SalarySubtitle = { text: string; icon?: GlyphName; strong?: boolean };
 
-/** E-D31: the role, «QR con problema», «Desde el 8 dic» or «Pagado el 25 nov». */
-export function salarySubtitle(row: StaffPayRowDto, today: string): SalarySubtitle {
+/** E-D31, for an older API with no period label: the role, «QR con problema», «Desde el 8 dic» or «Pagado el 25 nov». */
+function roleSubtitle(row: StaffPayRowDto, today: string): SalarySubtitle {
   if (row.standing === "paid") {
     const day = row.paidOn ?? today;
     return { text: day === today ? "Pagado hoy" : `Pagado el ${dayMonth(day)}`, icon: "check" };
@@ -154,6 +196,43 @@ export function salarySubtitle(row: StaffPayRowDto, today: string): SalarySubtit
   }
   if (row.payoutQr === "flagged") return { text: "QR con problema", icon: "alert", strong: true };
   return { text: salaryRoleLabel(row) };
+}
+
+/**
+ * AFT-027 (E-D31p): «Semana 7–13 dic», then why it waits («· desde el
+ * 18 dic», «· falta 1 asistencia») or when it was paid («· pagado el
+ * 16 dic»). A paid Evaluation reads «Evaluación de Sofía».
+ */
+export function salarySubtitle(row: StaffPayRowDto, today: string): SalarySubtitle {
+  const label = row.statement.periodLabel;
+  if (label === undefined) return roleSubtitle(row, today);
+  if (row.standing === "paid") {
+    const day = row.paidOn ?? today;
+    const paid = label.replace(/^Evaluación · /, "Evaluación de ");
+    return {
+      text: `${paid} · ${day === today ? "pagado hoy" : `pagado el ${dayMonth(day)}`}`,
+      icon: "check",
+    };
+  }
+  if (row.standing === "later") {
+    // As the web's tag: a missing Attendance first, then one in review
+    // (final round 2, finding 4).
+    const missing = ofKind(row, "attendance_pending").length;
+    if (missing > 0) {
+      return {
+        text: `${label} · ${missing === 1 ? "falta 1 asistencia" : `faltan ${missing} asistencias`}`,
+        icon: "clock",
+      };
+    }
+    if (ofKind(row, "attendance_in_review").length > 0) {
+      return { text: `${label} · asistencia en revisión`, icon: "clock" };
+    }
+    return { text: `${label} · desde el ${dayMonth(row.statement.approvableOn)}`, icon: "clock" };
+  }
+  if (row.payoutQr === "flagged") {
+    return { text: `${label} · QR con problema`, icon: "alert", strong: true };
+  }
+  return { text: label };
 }
 
 /** What the row shows at its end: what was paid, or what is owed. */

@@ -4,7 +4,9 @@ import {
   type StaffMemberDto,
   type StaffPayRowDto,
 } from "@pilates/api-contracts";
+import { boliviaToday, monthName } from "../../../lib/bolivia-time";
 import { formatBolivianos } from "../../../lib/money";
+import { formatPayPeriod } from "../pay-period-search";
 
 const counted = (count: number, one: string, many: string) =>
   `${count} ${count === 1 ? one : many}`;
@@ -105,15 +107,41 @@ export function owedSummary(
   }
 }
 
+// AFT-027 (follow-up 339a): a Nutritionist's statement pays one Evaluation.
+const isEvaluation = (row: StaffPayRowDto) =>
+  (row.statement.evaluationId ?? null) !== null;
+
 /** The help under Monto (RW-sueldos-personal-nutricionista). */
 export const calculatedHelp = (row: StaffPayRowDto): string =>
-  `Calculado: ${lowerFirst(owedSummary(row))}. Puedes cambiarlo.`;
+  isEvaluation(row)
+    ? `Calculado: ${lowerFirst(owedSummary(row))}. Se paga con «Asistió», «Faltó» o sin marcar. Puedes cambiarlo.`
+    : `Calculado: ${lowerFirst(owedSummary(row))}. Puedes cambiarlo.`;
+
+// The Bs 0 lines that hold a closed period (AFT-027): classes without their
+// Attendance, and those whose Attendance the Administrator still reviews.
+const heldBy = (row: StaffPayRowDto) => ({
+  missing: linesOf(row, "attendance_pending").length,
+  inReview: linesOf(row, "attendance_in_review").length,
+});
+
+const isHeld = (row: StaffPayRowDto) => {
+  const held = heldBy(row);
+  return row.standing === "later" && held.missing + held.inReview > 0;
+};
 
 export function standingText(row: StaffPayRowDto): string {
   if (row.standing === "paid" && row.paidOn !== null) {
     return `Pagado el ${formatListDate(row.paidOn)}`;
   }
   if (row.standing === "later") {
+    const { missing, inReview } = heldBy(row);
+    // RW-sueldos-por-periodo: the blocked quincena's tag.
+    if (missing > 0) {
+      return missing === 1
+        ? "Falta 1 asistencia"
+        : `Faltan ${missing} asistencias`;
+    }
+    if (inReview > 0) return "Asistencia en revisión";
     return `Se paga desde el ${shortDay(row.statement.approvableOn)}`;
   }
   return "Por pagar";
@@ -131,11 +159,57 @@ export const payoutQrText = (qr: StaffPayRowDto["payoutQr"]): string =>
 export const peopleCount = (count: number): string =>
   count === 0 ? "Nadie" : counted(count, "persona", "personas");
 
+/** How many people the rows pay: a card counts people, not payments. */
+export const peopleIn = (rows: StaffPayRowDto[]): number =>
+  new Set(rows.map((row) => row.statement.staffMemberId)).size;
+
+/** «Ya pagado»: «3 personas · períodos de diciembre». */
+export const paidNote = (rows: StaffPayRowDto[], month: string): string =>
+  rows.length === 0
+    ? "Nadie"
+    : `${peopleCount(peopleIn(rows))} · períodos de ${monthName(month)}`;
+
 /**
- * The «Se paga más adelante» card names who waits and why: the
- * Coordinator's bonus waits for the renewals (BKO-007).
+ * Follow-up 339b: «Se paga más adelante» names who waits for an Attendance
+ * and counts the periods still running; any other wait is named as before.
  */
-export function laterNote(rows: StaffPayRowDto[]): string {
+export function laterNote(
+  rows: StaffPayRowDto[],
+  today: string = boliviaToday(),
+): string {
+  const held = rows.filter(isHeld);
+  const running = rows.filter(
+    (row) => !isHeld(row) && row.statement.periodEnd > today,
+  );
+  const rest = rows.filter(
+    (row) => !held.includes(row) && !running.includes(row),
+  );
+  const parts: string[] = [];
+  if (held.length > 0) {
+    const names = [
+      ...new Set(held.map((row) => firstName(row.statement.staffMemberName))),
+    ];
+    const count = held.reduce((sum, row) => {
+      const { missing, inReview } = heldBy(row);
+      return sum + missing + inReview;
+    }, 0);
+    parts.push(
+      names.length === 1
+        ? `${names[0] ?? ""} espera ${counted(count, "asistencia", "asistencias")}`
+        : `${joined(names)} esperan asistencias`,
+    );
+  }
+  if (running.length > 0) {
+    parts.push(
+      counted(running.length, "período en curso", "períodos en curso"),
+    );
+  }
+  if (rest.length > 0) parts.push(waitingNote(rest));
+  return parts.length === 0 ? "Nadie" : parts.join(" · ");
+}
+
+// The Coordinator's bonus waits for the renewals (BKO-007).
+function waitingNote(rows: StaffPayRowDto[]): string {
   const [only] = rows;
   if (only === undefined) return "Nadie";
   const names = rows.map((row) => firstName(row.statement.staffMemberName));
@@ -158,3 +232,57 @@ export const roleOf = (
     row.role,
     staff?.find((member) => member.id === row.statement.staffMemberId)?.gender,
   );
+
+const periodLabelOf = (row: StaffPayRowDto): string =>
+  row.statement.periodLabel ??
+  formatPayPeriod(row.statement.periodStart, row.statement.periodEnd);
+
+/**
+ * RW-sueldos-por-periodo: her Role and the period the row pays,
+ * «Instructora · Semana 7–13 dic»; an Evaluation is named in what she is
+ * owed instead.
+ */
+export const roleLine = (
+  row: StaffPayRowDto,
+  staff: StaffMemberDto[] | undefined,
+): string =>
+  isEvaluation(row) || row.statement.periodLabel === undefined
+    ? roleOf(row, staff)
+    : `${roleOf(row, staff)} · ${row.statement.periodLabel}`;
+
+/** The pay panel's line under her name. */
+export const panelLine = (
+  row: StaffPayRowDto,
+  staff: StaffMemberDto[] | undefined,
+): string =>
+  isEvaluation(row)
+    ? `${roleOf(row, staff)} · evaluación del ${formatListDate(row.statement.periodStart)}`
+    : `${roleOf(row, staff)} · ${periodLabelOf(row)}`;
+
+// «Evaluación · Mariana Peña» names the Client; an older answer only has
+// the line, «mié 16 dic · Mariana Peña · sin marcar».
+const evaluatedClient = (row: StaffPayRowDto): string =>
+  row.statement.periodLabel?.replace(/^Evaluación · /, "") ??
+  row.statement.lines[0]?.detail.split(" · ")[1] ??
+  "";
+
+/** What a row of Sueldos says she is owed for (RW-sueldos-por-periodo). */
+export function rowSummary(row: StaffPayRowDto): string {
+  if (isEvaluation(row)) {
+    return `Evaluación de ${evaluatedClient(row)}, ${formatListDate(row.statement.periodStart)}`;
+  }
+  if (
+    row.role === "coordinator" &&
+    row.standing === "later" &&
+    linesOf(row, "bonus").length === 0
+  ) {
+    return `${owedSummary(row)}; el bono se calcula el ${shortDay(row.statement.approvableOn)}`;
+  }
+  return owedSummary(row);
+}
+
+/** One evaluation line: the Client and her mark, then the day. */
+export function evaluationLine(detail: string): { who: string; day: string } {
+  const [day = "", ...rest] = detail.split(" · ");
+  return { who: rest.join(" · "), day };
+}

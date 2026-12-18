@@ -19,6 +19,7 @@ import {
 } from './pay-statement-drafts';
 import {
   approvableOn,
+  evaluationClientOf,
   statementSelect,
   toOwnView,
   toView,
@@ -28,12 +29,13 @@ import {
   attachSalaryReceipt,
   requireSalaryReceipt,
 } from './salary-receipt-attachment';
-import { assistantPay, nutritionistPay } from './salaried-pay';
+import { draftEvaluationStatements } from './evaluation-statements';
+import { assistantPay } from './salaried-pay';
 import type { SalariedMonthFacts } from './salaried-pay-facts';
 import { salaryPaidNotice } from './salary-notices';
 import { parsePayment } from './statement-payment';
-import { trainerPay } from './trainer-pay';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
+import { draftTrainerPeriods } from './trainer-period-drafts';
 import {
   redraftOpenTrainerStatement,
   redraftTrainerStatement,
@@ -49,7 +51,9 @@ export type CoordinatorMonthFacts = {
 const redraftLogger = new Logger('PayStatements');
 
 const approvableFrom = (statement: {
+  periodStart: Date;
   periodEnd: Date;
+  evaluationId: string | null;
   staffMember: { role: string };
 }): Date => boliviaInstant(approvableOn(statement), 0);
 
@@ -78,10 +82,18 @@ export const createPrismaPayStatements = (
     record?: NotificationRecorder;
   },
 ) => {
+  // AFT-027: Trainers are drafted by their own periods and the Nutritionist
+  // per Evaluation, whoever asks and for whichever window; the Coordinator
+  // and the Assistant keep whole months.
   const draftPeriod = async (period: PayPeriod, mode: DraftMode) => {
-    const facts = await dependencies.factsOfMonth(period.from, period.until);
     const now = dependencies.now();
-    let drafted = 0;
+    let drafted = (
+      await draftTrainerPeriods(prisma, {
+        window: period,
+        now,
+        factsOfPeriod: dependencies.factsOfMonth,
+      })
+    ).drafted;
     const current = new Set<string>();
     const draft = async (
       staffMemberId: string,
@@ -112,11 +124,6 @@ export const createPrismaPayStatements = (
         });
       if (outcome !== 'skipped') drafted += 1;
     };
-    for (const trainer of facts.trainers) {
-      const pay = trainerPay(facts.rates, { ...trainer, now });
-      if (pay.lines.length === 0) continue;
-      await draft(trainer.staffMemberId, pay);
-    }
     const coordinatorFacts =
       dependencies.coordinatorFactsOfMonth && isWholeMonth(period)
         ? await dependencies.coordinatorFactsOfMonth(period.from, period.until)
@@ -136,23 +143,21 @@ export const createPrismaPayStatements = (
         assistantPay(assistant.monthlyCentavos),
       );
     }
-    for (const nutritionist of salariedFacts?.nutritionists ?? []) {
-      const pay = nutritionistPay(
-        nutritionist.perEvaluationCentavos,
-        nutritionist.evaluations,
-      );
-      if (pay.lines.length === 0) continue;
-      await draft(nutritionist.staffMemberId, pay);
+    if (salariedFacts !== null) {
+      drafted += (
+        await draftEvaluationStatements(prisma, {
+          window: period,
+          nutritionists: salariedFacts.nutritionists,
+          now,
+        })
+      ).drafted;
     }
     await withdrawStaleDrafts(prisma, {
       period,
       current,
       roles: [
-        'TRAINER',
         ...(coordinatorFacts === null ? [] : (['COORDINATOR'] as const)),
-        ...(salariedFacts === null
-          ? []
-          : (['ASSISTANT', 'NUTRITIONIST'] as const)),
+        ...(salariedFacts === null ? [] : (['ASSISTANT'] as const)),
       ],
       now,
     });
@@ -350,12 +355,11 @@ export const createPrismaPayStatements = (
               accountId: payee.id,
               salaryPaymentId: payment.id,
               amountCentavos,
-              month: isWholeMonth({
+              period: {
                 from: statement.periodStart,
                 until: statement.periodEnd,
-              })
-                ? statement.periodStart
-                : null,
+              },
+              evaluationClientName: evaluationClientOf(statement),
               occurredAt: now,
             }),
           );

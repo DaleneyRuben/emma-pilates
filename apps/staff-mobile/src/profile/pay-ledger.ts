@@ -2,7 +2,7 @@ import { formatListDate, formatMoney } from "@pilates/api-contracts";
 import type { OwnSalaryPaymentDto, PayStatementDto } from "@pilates/api-contracts";
 import { boliviaCivilDate } from "@pilates/mobile-core";
 
-import { payPeriodHeading } from "./pay-period-heading";
+import { type PeriodKind, payPeriodHeading, periodKind, periodNoun } from "./pay-period-heading";
 
 /**
  * Finding 111: where a statement stands. An approved statement with a
@@ -15,7 +15,9 @@ export type StatementStatus =
   | { kind: "open" }
   // Its period is over but it is not approved yet (test session, item 12):
   // never «Mes en curso». `waiting` while its approval day has not come.
-  | { kind: "closed"; approvableOn: string | null; waiting: boolean };
+  | { kind: "closed"; approvableOn: string | null; waiting: boolean }
+  // AFT-027 (E-M01q): over, and held by classes without their Attendance.
+  | { kind: "blocked"; missing: number };
 
 export function statementStatus(
   statement: PayStatementDto,
@@ -24,6 +26,8 @@ export function statementStatus(
 ): StatementStatus {
   if (statement.state !== "approved") {
     if (statement.periodEnd > today) return { kind: "open" };
+    const missing = statement.classesWithoutAttendance ?? 0;
+    if (missing > 0) return { kind: "blocked", missing };
     const approvableOn = statement.approvableOn ?? null;
     return { kind: "closed", approvableOn, waiting: approvableOn !== null && approvableOn > today };
   }
@@ -39,9 +43,14 @@ export function statementStatus(
  */
 export function statusLine(
   status: StatementStatus,
-  { inSummary = false }: { inSummary?: boolean } = {},
+  { inSummary = false, kind = "month" }: { inSummary?: boolean; kind?: PeriodKind } = {},
 ): string {
+  // AFT-027 (E-M01p, E-M01r): a day, a week or a quincena is «En curso».
+  if (status.kind === "open" && kind !== "month") return "En curso";
   if (status.kind === "open") return inSummary ? "Mes en curso" : "Mes en curso · puede cambiar";
+  if (status.kind === "blocked") {
+    return status.missing === 1 ? "Falta 1 asistencia" : `Faltan ${status.missing} asistencias`;
+  }
   if (status.kind === "closed") return "En revisión";
   if (status.kind === "unpaid") return inSummary ? "Revisado" : "Revisado · falta pagarte";
   return status.payment === undefined
@@ -61,11 +70,40 @@ export function paidCentavos(
   return status.payment?.amountCentavos ?? statement.paidAmountCentavos ?? statement.totalCentavos;
 }
 
-/** «Mes cerrado · administración lo revisa desde el mié 2 dic». */
-const closedLine = (status: { approvableOn: string | null; waiting: boolean }) =>
+const closedNoun: Record<PeriodKind, string> = {
+  day: "Día cerrado",
+  week: "Semana cerrada",
+  half: "Quincena cerrada",
+  month: "Mes cerrado",
+  short: "Período cerrado",
+  evaluation: "Evaluación hecha",
+};
+
+// «la» for a semana, quincena or evaluación; «lo» for a día, mes or período.
+const pronoun = (kind: PeriodKind) =>
+  kind === "week" || kind === "half" || kind === "evaluation" ? "la" : "lo";
+
+/**
+ * «Mes cerrado · administración lo revisa desde el mié 2 dic»; a day, a week
+ * or a quincena names itself (final round 2, finding 3).
+ */
+const closedLine = (status: { approvableOn: string | null; waiting: boolean }, kind: PeriodKind) =>
   status.waiting && status.approvableOn !== null
-    ? `Mes cerrado · administración lo revisa desde el ${formatListDate(status.approvableOn)}`
-    : "Mes cerrado · administración lo está revisando";
+    ? `${closedNoun[kind]} · administración ${pronoun(kind)} revisa desde el ${formatListDate(status.approvableOn)}`
+    : `${closedNoun[kind]} · administración ${pronoun(kind)} está revisando`;
+
+const kindOf = (statement: {
+  periodStart?: string;
+  periodEnd?: string;
+  evaluationId?: string | null;
+}): PeriodKind =>
+  statement.periodStart === undefined || statement.periodEnd === undefined
+    ? "month"
+    : periodKind({
+        periodStart: statement.periodStart,
+        periodEnd: statement.periodEnd,
+        evaluationId: statement.evaluationId,
+      });
 
 /**
  * E-M06–M06g (decision 1.4): the state under the statement's total, with its
@@ -73,19 +111,26 @@ const closedLine = (status: { approvableOn: string | null; waiting: boolean }) =
  */
 export function totalStateLine(
   statement: {
+    periodStart?: string;
+    periodEnd?: string;
+    evaluationId?: string | null;
     approvableOn?: string | null;
     totalCentavos?: number;
     paidAmountCentavos?: number | null;
   },
   status: StatementStatus,
 ): string {
+  const kind = kindOf(statement);
   if (status.kind === "open") {
     const approvableOn = statement.approvableOn ?? null;
+    // «Semana en curso · administración la revisa…»: the noun «la» refers to.
+    const running = `${periodNoun[kind].charAt(0).toUpperCase()}${periodNoun[kind].slice(1)} en curso`;
     return approvableOn === null
-      ? "Mes en curso · puede cambiar"
-      : `Mes en curso · administración lo revisa desde el ${formatListDate(approvableOn)}`;
+      ? `${running} · puede cambiar`
+      : `${running} · administración ${pronoun(kind)} revisa desde el ${formatListDate(approvableOn)}`;
   }
-  if (status.kind === "closed") return closedLine(status);
+  if (status.kind === "closed") return closedLine(status, kind);
+  if (status.kind === "blocked") return statusLine(status);
   if (status.kind === "unpaid") return "Revisado · falta pagarte";
   if (statement.totalCentavos === undefined) return "Revisado";
   const paid = paidCentavos(
@@ -114,7 +159,35 @@ export type PaySummary = {
   receipt: OwnSalaryPaymentDto | null;
   /** The one statement the card names, whose «Historial» row then says less. */
   statementId: string | null;
+  /** AFT-027 (E-M01q, option A): the aviso and «Guardar asistencia» under the card. */
+  blocked?: { text: string };
 };
+
+/** «Falta guardar la asistencia de Reformer del mar 15 dic, 19:00. Tu quincena se revisa cuando la guardes.» */
+function blockedText(statement: PayStatementDto, missing: number): string {
+  const noun = periodNoun[periodKind(statement)];
+  const [only] = statement.missingAttendance ?? [];
+  if (missing === 1 && only !== undefined) {
+    return `Falta guardar la asistencia de ${only.classType} del ${only.day}, ${only.time}. Tu ${noun} se revisa cuando la guardes.`;
+  }
+  return `Falta guardar la asistencia de ${missing} ${missing === 1 ? "clase" : "clases"}. Tu ${noun} se revisa cuando ${missing === 1 ? "la guardes" : "las guardes"}.`;
+}
+
+/** «Tu pago del 1 al 15 dic» from «Pago del 1 al 15 dic». */
+const yourPayOf = (statement: PayStatementDto) => {
+  const { label } = payPeriodHeading(statement);
+  return `Tu ${label.charAt(0).toLowerCase()}${label.slice(1)}`;
+};
+
+/** AFT-027 (E-M01p, E-M01r): the card over a period still running. */
+function openEyebrow(statement: PayStatementDto, today: string): string {
+  const kind = periodKind(statement);
+  if (kind === "day" && statement.periodStart === today) return "Tu pago de hoy";
+  if (kind === "week") return "Tu pago de esta semana";
+  if (kind === "half") return "Tu pago de esta quincena";
+  if (kind === "month") return payPeriodHeading(statement).hero;
+  return yourPayOf(statement);
+}
 
 // What a period counts: a Trainer's classes or a Nutritionist's Evaluations;
 // a monthly salary or a base counts no work (review).
@@ -138,6 +211,19 @@ export function paySummary(
   today: string = boliviaCivilDate(new Date()),
 ): PaySummary | null {
   const statusOf = (statement: PayStatementDto) => statementStatus(statement, payments, today);
+  // AFT-027 (E-M03p): a Nutritionist collects each Evaluation apart.
+  const evaluations = statements.filter(
+    (statement) => periodKind(statement) === "evaluation" && statement.state !== "approved",
+  );
+  if (evaluations.length > 0) {
+    return {
+      eyebrow: "Por cobrar",
+      centavos: evaluations.reduce((total, statement) => total + statement.totalCentavos, 0),
+      note: `${evaluations.length === 1 ? "1 evaluación · se paga aparte" : `${evaluations.length} evaluaciones · cada una se paga aparte`}`,
+      receipt: null,
+      statementId: evaluations.length === 1 ? (evaluations[0]?.id ?? null) : null,
+    };
+  }
   const unpaid = statements.filter((statement) => statusOf(statement).kind === "unpaid");
   const [onlyUnpaid] = unpaid;
   if (onlyUnpaid !== undefined) {
@@ -152,13 +238,32 @@ export function paySummary(
       statementId: one ? onlyUnpaid.id : null,
     };
   }
+  // AFT-027 (E-M01q): a closed period a missing Attendance holds comes first.
+  const held = statements.find((statement) => statusOf(statement).kind === "blocked");
+  if (held !== undefined) {
+    const status = statusOf(held);
+    const work = workSoFar(held);
+    const closed = closedNoun[periodKind(held)];
+    return {
+      eyebrow: yourPayOf(held),
+      centavos: held.totalCentavos,
+      note: work === null ? closed : `${closed} · ${work}`,
+      receipt: null,
+      statementId: held.id,
+      blocked: { text: blockedText(held, status.kind === "blocked" ? status.missing : 1) },
+    };
+  }
   const open = statements.find((statement) => statusOf(statement).kind === "open");
   if (open !== undefined) {
     const work = workSoFar(open);
+    const monthly = periodKind(open) === "month";
+    const label = open.periodLabel ?? payPeriodHeading(open).name;
     return {
-      eyebrow: payPeriodHeading(open).hero,
+      eyebrow: openEyebrow(open, today),
       centavos: open.totalCentavos,
-      note: `${work ?? "Mes en curso"} · puede cambiar`,
+      note: monthly
+        ? `${work ?? "Mes en curso"} · puede cambiar`
+        : `${[label, ...(work === null ? [] : [work])].join(" · ")} · puede cambiar`,
       receipt: null,
       statementId: open.id,
     };
@@ -167,7 +272,7 @@ export function paySummary(
   if (closed !== undefined) {
     const status = statusOf(closed);
     const work = workSoFar(closed);
-    const line = status.kind === "closed" ? closedLine(status) : "";
+    const line = status.kind === "closed" ? closedLine(status, periodKind(closed)) : "";
     return {
       eyebrow: payPeriodHeading(closed).hero,
       centavos: closed.totalCentavos,

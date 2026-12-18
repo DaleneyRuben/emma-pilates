@@ -35,4 +35,10 @@ export class ClientHomeDto {
       'The next class of a Client who has never had a class start; null otherwise.',
   })
   firstClass!: ClientFirstClassDto | null;
+
+  @ApiProperty({
+    description:
+      'Whether the Client asked to hear when the preventa starts (follow-up 338b).',
+  })
+  presaleInterestRequested!: boolean;
 }

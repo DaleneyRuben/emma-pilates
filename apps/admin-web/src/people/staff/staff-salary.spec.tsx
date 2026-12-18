@@ -13,6 +13,7 @@ import {
   camila,
   emma,
   member,
+  payPeriodHandler,
   referralCodeHandler,
   staffMembersPath,
   staffPage,
@@ -78,6 +79,7 @@ describe("AW24 Editar miembro › Sueldo", () => {
       ...signedInHandlers(),
       allBranchesHandler(),
       referralCodeHandler(),
+      payPeriodHandler(),
       http.get(apiUrl(staffMembersPath), () =>
         jsonResponse(staffPage([emma, camila, paula, sofia])),
       ),

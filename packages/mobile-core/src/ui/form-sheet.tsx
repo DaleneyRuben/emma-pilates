@@ -1,8 +1,9 @@
-import { useState, type PropsWithChildren } from "react";
+import { useEffect, useRef, useState, type PropsWithChildren } from "react";
 import {
   Animated,
   Modal,
   PanResponder,
+  Platform,
   Pressable,
   type StyleProp,
   StyleSheet,
@@ -33,6 +34,11 @@ type FormSheetProps = PropsWithChildren<{
   /** The X, a tap on the scrim, a swipe down and Android back. A sheet whose
    * «Ahora no» meant something (decline, snooze) passes that handler. */
   onClose: () => void;
+  /**
+   * The sheet has left the screen. iOS presents one modal at a time, so a
+   * sheet that follows this one waits for it (review of PR #458).
+   */
+  onDismissed?: () => void;
   /** A request is in flight: nothing closes the sheet, the X is disabled. */
   locked?: boolean;
   closeTestID?: string;
@@ -60,9 +66,17 @@ export function FormSheet({
   layout = "scroll",
   locked = false,
   onClose,
+  onDismissed,
   testID,
   visible,
 }: FormSheetProps) {
+  // iOS says so once the slide ends (Modal's onDismiss); elsewhere the
+  // next modal may open as soon as this one hides.
+  const wasVisible = useRef(visible);
+  useEffect(() => {
+    if (Platform.OS !== "ios" && wasVisible.current && !visible) onDismissed?.();
+    wasVisible.current = visible;
+  }, [onDismissed, visible]);
   const tablet = useIsTablet();
   const { width } = useWindowDimensions();
   const close = () => {
@@ -101,6 +115,7 @@ export function FormSheet({
   return (
     <Modal
       animationType={tablet ? "fade" : "slide"}
+      onDismiss={onDismissed}
       onRequestClose={close}
       testID={testID === undefined ? undefined : `${testID}-modal`}
       transparent

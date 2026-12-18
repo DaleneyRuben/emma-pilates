@@ -93,6 +93,27 @@ describe('erasing a closed Client Account (PostgreSQL)', () => {
     ).resolves.toEqual({ deleteRequestedAt: closureNow });
   });
 
+  // Follow-up 338b (owner, 2026-12-17): her «Avísame» request stays, marked
+  // removed, so the preventa push and the Clientas list leave her out.
+  it('removes her presale request with the Account', async () => {
+    const ana = await world.newClient('Ana Justiniano');
+    await world.prisma.presaleInterest.create({
+      data: { clientId: ana.clientId, requestedAt: anHourBefore },
+    });
+
+    await closure().close(
+      { clientId: ana.clientId, password: closurePassword },
+      ana.principal,
+    );
+
+    await expect(
+      world.prisma.presaleInterest.findUniqueOrThrow({
+        where: { clientId: ana.clientId },
+        select: { requestedAt: true, deletedAt: true },
+      }),
+    ).resolves.toEqual({ requestedAt: anHourBefore, deletedAt: closureNow });
+  });
+
   it('erases the address of a pending email change', async () => {
     const ana = await world.newClient('Ana Justiniano');
     const token = await world.prisma.authenticationToken.create({

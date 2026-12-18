@@ -56,6 +56,13 @@ const searchCondition = (query: string | undefined): Prisma.Sql => {
     OR c.phone ILIKE ${pattern})`;
 };
 
+// Follow-up 338b (RW-clientas-avisame): «Avísame» lists who asked newest first.
+const presaleOrder = (filter: string | undefined): Prisma.Sql =>
+  filter === 'presale'
+    ? Prisma.sql`(SELECT p.requested_at FROM booking.presale_interests p
+        WHERE p.client_id = c.id AND p.deleted_at IS NULL) DESC,`
+    : Prisma.empty;
+
 // WEB-004: the Administrator's studio-wide directory (AW21) and one Client's
 // summary (AW22), read page by page (ADR-0061) with search as its only
 // filter (ADR-0062).
@@ -68,7 +75,7 @@ export const createPrismaAdministratorClients = (
     list: async ({ page, pageSize, query, filter, today, now }) => {
       const search = Prisma.sql`${searchCondition(query)} ${directoryFilterCondition(filter, today, now)}`;
       // FIX-091: «Por vencer» and «Sin reservar» say how many they hold.
-      const chipCount = (chip: 'expiring' | 'unbooked') =>
+      const chipCount = (chip: 'expiring' | 'unbooked' | 'presale') =>
         prisma.$queryRaw<{ total: bigint }[]>`
             SELECT count(*) AS total
             FROM booking.clients c
@@ -82,13 +89,14 @@ export const createPrismaAdministratorClients = (
         founderClientCount,
         [expiring],
         [unbooked],
+        [presale],
       ] = await Promise.all([
         prisma.$queryRaw<{ id: string }[]>`
             SELECT c.id
             FROM booking.clients c
             JOIN system.accounts a ON a.client_id = c.id
             WHERE c.deleted_at IS NULL AND NOT a.store_review ${search}
-            ORDER BY c.name, c.id
+            ORDER BY ${presaleOrder(filter)} c.name, c.id
             LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}`,
         prisma.$queryRaw<{ total: bigint }[]>`
             SELECT count(*) AS total
@@ -104,6 +112,7 @@ export const createPrismaAdministratorClients = (
         }),
         chipCount('expiring'),
         chipCount('unbooked'),
+        chipCount('presale'),
       ]);
       const pageIds = matches.map(({ id }) => id);
       const [rows, lastEnds, nextPlans, lastClasses] = await Promise.all([
@@ -124,6 +133,9 @@ export const createPrismaAdministratorClients = (
 
             founderMembership: {
               select: { number: true, status: true, deletedAt: true },
+            },
+            presaleInterest: {
+              select: { requestedAt: true, deletedAt: true },
             },
             acquisitions: {
               where: { deletedAt: null },
@@ -208,6 +220,11 @@ export const createPrismaAdministratorClients = (
                   null,
                 clientSince: boliviaDate(row.createdAt),
                 lastClassOn: lastClasses.get(row.id) ?? null,
+                presaleRequestedAt:
+                  row.presaleInterest === null ||
+                  row.presaleInterest.deletedAt !== null
+                    ? null
+                    : row.presaleInterest.requestedAt,
               },
             ],
           ];
@@ -223,6 +240,7 @@ export const createPrismaAdministratorClients = (
         founderClientCount,
         expiringClientCount: Number(expiring?.total ?? 0),
         unbookedClientCount: Number(unbooked?.total ?? 0),
+        presaleClientCount: Number(presale?.total ?? 0),
       };
     },
 
