@@ -1,6 +1,6 @@
 import { act, fireEvent, render, within } from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Platform } from "react-native";
+import { Dimensions, Platform, StyleSheet } from "react-native";
 import { State } from "react-native-gesture-handler";
 import { fireGestureHandler, getByGestureTestId } from "react-native-gesture-handler/jest-utils";
 import { getAnimatedStyle } from "react-native-reanimated";
@@ -32,9 +32,15 @@ const metrics = {
   insets: { bottom: 34, left: 0, right: 0, top: 62 },
 };
 
-const openViewer = async () => {
+const openViewer = async (
+  frame = { height: 874, width: 402 },
+  viewport = { height: 700, width: 400 },
+) => {
+  jest
+    .spyOn(Dimensions, "get")
+    .mockReturnValue({ fontScale: 1, height: frame.height, scale: 2, width: frame.width });
   const screen = await render(
-    <SafeAreaProvider initialMetrics={metrics}>
+    <SafeAreaProvider initialMetrics={{ ...metrics, frame: { ...frame, x: 0, y: 0 } }}>
       <QueryClientProvider client={new QueryClient()}>
         <PdfInvoice
           cacheKey={["invoice", "payment-1"]}
@@ -48,9 +54,10 @@ const openViewer = async () => {
   await fireEvent.press(await screen.findByRole("button", { name: "Ver la factura, 2 páginas" }));
   const viewer = within(await screen.findByTestId("pdf-invoice-viewer"));
   await viewer.findByLabelText("Página 2 de 2");
-  // The viewport the pages are drawn in, 400 × 700 pt.
+  // The viewport the pages are drawn in: on the phone 400 × 700 pt, which
+  // less the 16 pt on each side leaves a 368 pt page.
   await fireEvent(viewer.getByTestId("pdf-invoice-viewport"), "layout", {
-    nativeEvent: { layout: { height: 700, width: 400, x: 0, y: 0 } },
+    nativeEvent: { layout: { ...viewport, x: 0, y: 0 } },
   });
   return { screen, viewer };
 };
@@ -182,9 +189,54 @@ describe("The PDF viewer's zoom on Android", () => {
       ]),
     );
 
-    // At 2× a 400 × 700 viewport hides 200 pt past each side, 350 past top and bottom.
-    expect(transformValue(viewer, "translateX")).toBe(200);
+    // Final round 2, 11.5: the page, not the viewport, sets the side edges.
+    // The 400 pt viewport holds a 368 pt page (16 pt each side): at 2× it is
+    // 736 pt wide, so it moves 168 pt; 350 past the top and bottom.
+    expect(transformValue(viewer, "translateX")).toBe(168);
     expect(transformValue(viewer, "translateY")).toBe(-120);
+  });
+
+  // Final round 2, 11.5 (Pilates_Tablet landscape): a hard pan right left
+  // the gutter blank on the left, and a 2× page used ~1830 of 2420 px.
+  describe("on a tablet in landscape", () => {
+    const openTablet = async () => {
+      const opened = await openViewer({ height: 834, width: 1194 }, { height: 700, width: 1194 });
+      const column = StyleSheet.flatten(opened.viewer.getByTestId("pdf-invoice-column").props.style)
+        .width as number;
+      return { ...opened, column };
+    };
+    const dragX = (translationX: number) =>
+      act(() =>
+        fireGestureHandler(getByGestureTestId("pdf-invoice-pan"), [
+          { state: State.BEGAN, translationX: 0, translationY: 0 },
+          { state: State.ACTIVE, translationX: 0, translationY: 0 },
+          { state: State.ACTIVE, translationX, translationY: 0 },
+          { state: State.END, translationX, translationY: 0 },
+        ]),
+      );
+
+    it("zooms a double-tapped page to the screen's whole width", async () => {
+      const { viewer, column } = await openTablet();
+
+      await doubleTap(597, 350);
+
+      expect(transformValue(viewer, "scale")).toBeCloseTo(1194 / column, 5);
+      // Edge to edge, a drag either way has nowhere to go.
+      await dragX(800);
+      expect(transformValue(viewer, "translateX")).toBeCloseTo(0, 5);
+      await dragX(-800);
+      expect(transformValue(viewer, "translateX")).toBeCloseTo(0, 5);
+    });
+
+    it("never pans the zoomed page off its own edge", async () => {
+      const { viewer, column } = await openTablet();
+      await pinch(4, 597, 350);
+
+      await dragX(3000);
+      expect(transformValue(viewer, "translateX")).toBeCloseTo((column * 4 - 1194) / 2, 5);
+      await dragX(-6000);
+      expect(transformValue(viewer, "translateX")).toBeCloseTo(-(column * 4 - 1194) / 2, 5);
+    });
   });
 
   it("zooms in with a double tap and back out with another", async () => {

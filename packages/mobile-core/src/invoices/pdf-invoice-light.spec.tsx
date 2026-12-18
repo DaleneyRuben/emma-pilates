@@ -127,9 +127,13 @@ describe("the light invoice viewer", () => {
     expect(styleOf(screen.getByTestId("pdf-invoice-pages-area"))).toMatchObject({
       marginHorizontal: -gutter,
     });
-    expect(
-      StyleSheet.flatten(screen.getByTestId("pdf-invoice-pages").props.contentContainerStyle),
-    ).toMatchObject({ paddingHorizontal: gutter });
+    // Final round 2, 11.5 on iOS: the pages are as wide as the column and
+    // the native zoom centres them, so no gutter is ever zoomed into view.
+    const pages = screen.getByTestId("pdf-invoice-pages");
+    expect(pages).toHaveProp("centerContent", true);
+    const content = StyleSheet.flatten(pages.props.contentContainerStyle);
+    expect(content).toMatchObject({ width: 450 });
+    expect(content.paddingHorizontal).toBeUndefined();
   });
 
   it("keeps the phone's 16 pt sides", async () => {
@@ -140,6 +144,6 @@ describe("the light invoice viewer", () => {
     });
     expect(
       StyleSheet.flatten(screen.getByTestId("pdf-invoice-pages").props.contentContainerStyle),
-    ).toMatchObject({ paddingHorizontal: 16 });
+    ).toMatchObject({ width: 358 });
   });
 });

@@ -20,6 +20,16 @@ describe("clampShift", () => {
     expect(clampShift(120, 2, 400)).toBe(120);
   });
 
+  // Final round 2, 11.5: the view is wider than the page (the tablet's
+  // gutters); the page moves only until its own edge meets the view's.
+  it("stops at the page's own edges when the view is wider than the page", () => {
+    // A 368 pt page at 2× is 736 pt wide in a 400 pt view: 168 pt past each side.
+    expect(clampShift(350, 2, 400, 368)).toBe(168);
+    expect(clampShift(-350, 2, 400, 368)).toBe(-168);
+    // Zoomed but still narrower than the view: it stays centred.
+    expect(clampShift(50, 1.05, 400, 368)).toBe(0);
+  });
+
   it("keeps an unzoomed page centred", () => {
     expect(clampShift(80, 1, 400)).toBe(0);
   });
