@@ -8,12 +8,14 @@ export function clampZoom(scale: number) {
 }
 
 /**
- * How far a page zoomed to `scale` may move along one side of a view
- * `length` long: until its edge reaches the view's edge.
+ * How far a page `content` long (the view's length by default), centred in
+ * a view `length` long and zoomed to `scale` around its centre, may move
+ * along that side: until the page's own edge reaches the view's edge
+ * (final round 2, 11.5: the tablet's gutters are not the page).
  */
-export function clampShift(shift: number, scale: number, length: number) {
+export function clampShift(shift: number, scale: number, length: number, content = length) {
   "worklet";
-  const limit = (length * (scale - 1)) / 2;
+  const limit = (content * scale - length) / 2;
   if (limit <= 0) return 0;
   return Math.min(limit, Math.max(-limit, shift));
 }

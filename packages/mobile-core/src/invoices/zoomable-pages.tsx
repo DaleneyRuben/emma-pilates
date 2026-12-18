@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   Platform,
   ScrollView,
@@ -22,7 +22,11 @@ import {
 
 type PagesProps = {
   children: ReactNode;
+  /** The frame's column, the pages' width at 1×. */
+  column?: number;
   contentContainerStyle: StyleProp<ViewStyle>;
+  /** How far the viewport reaches past the column on each side. */
+  gutter: number;
   /** The part of the pages in view, at 1×, whatever the zoom (the «N de M»). */
   onView: (view: PagesView) => void;
 };
@@ -45,11 +49,20 @@ export function ZoomablePages(props: PagesProps) {
   );
 }
 
-function NativeZoom({ children, contentContainerStyle, onView }: PagesProps) {
+/**
+ * Final round 2, 11.5: the pages are the column's width and the native zoom
+ * centres them while narrower than the view, so a zoomed page never shows
+ * the gutter beside it and moves only to its own edges.
+ */
+function NativeZoom({ children, column, contentContainerStyle, gutter, onView }: PagesProps) {
   return (
     <View style={styles.viewport} testID="pdf-invoice-viewport">
       <ScrollView
-        contentContainerStyle={contentContainerStyle}
+        centerContent
+        contentContainerStyle={[
+          contentContainerStyle,
+          column === undefined ? { paddingHorizontal: gutter } : { width: column },
+        ]}
         maximumZoomScale={maxZoom}
         minimumZoomScale={minZoom}
         onScroll={({ nativeEvent }) => {
@@ -69,7 +82,7 @@ function NativeZoom({ children, contentContainerStyle, onView }: PagesProps) {
   );
 }
 
-function AndroidZoomablePages({ children, contentContainerStyle, onView }: PagesProps) {
+function AndroidZoomablePages({ children, contentContainerStyle, gutter, onView }: PagesProps) {
   const [zoomed, setZoomed] = useState(false);
   // Second review of PR #458: a pinch from 1× stops the pages' scroll too, or
   // the leading finger would scroll them under the zoom.
@@ -78,6 +91,16 @@ function AndroidZoomablePages({ children, contentContainerStyle, onView }: Pages
   const x = useSharedValue(0);
   const y = useSharedValue(0);
   const size = useSharedValue({ height: 0, width: 0 });
+  // Final round 2, 11.5: the page is narrower than the viewport by the
+  // gutters; it moves only to its own edges.
+  const side = useSharedValue(gutter);
+  useEffect(() => {
+    side.value = gutter;
+  }, [gutter, side]);
+  const pageWidth = () => {
+    "worklet";
+    return Math.max(0, size.value.width - 2 * side.value);
+  };
   // Each gesture keeps its own start (review of PR #458): the drag starting
   // in the middle of a pinch must not move the pinch's reference.
   const pinchStart = useSharedValue({ focalX: 0, focalY: 0, scale: minZoom, x: 0, y: 0 });
@@ -136,6 +159,7 @@ function AndroidZoomablePages({ children, contentContainerStyle, onView }: Pages
       zoomAround(from.x, from.scale, from.focalX, target) + fx - from.focalX,
       target,
       size.value.width,
+      pageWidth(),
     );
     y.value = clampShift(
       zoomAround(from.y, from.scale, from.focalY, target) + fy - from.focalY,
@@ -180,7 +204,12 @@ function AndroidZoomablePages({ children, contentContainerStyle, onView }: Pages
         panStart.value = { x: x.value - event.translationX, y: y.value - event.translationY };
         return;
       }
-      x.value = clampShift(panStart.value.x + event.translationX, scale.value, size.value.width);
+      x.value = clampShift(
+        panStart.value.x + event.translationX,
+        scale.value,
+        size.value.width,
+        pageWidth(),
+      );
       const wanted = y.value + moved;
       y.value = clampShift(wanted, scale.value, size.value.height);
       // 1.A: past the edge the drag scrolls the pages, at the zoom's pace.
@@ -201,7 +230,13 @@ function AndroidZoomablePages({ children, contentContainerStyle, onView }: Pages
         y.value = 0;
       } else {
         beginPinch(event.x, event.y);
-        pinchTo(doubleTapZoom, event.x, event.y);
+        // 11.5: at least 2×, and as far as the page reaching both sides.
+        const page = pageWidth();
+        pinchTo(
+          page > 0 ? Math.max(doubleTapZoom, size.value.width / page) : doubleTapZoom,
+          event.x,
+          event.y,
+        );
       }
       settle();
     });
@@ -226,7 +261,7 @@ function AndroidZoomablePages({ children, contentContainerStyle, onView }: Pages
               starts with one finger moving still zooms. */}
           <GestureDetector gesture={pages}>
             <ScrollView
-              contentContainerStyle={contentContainerStyle}
+              contentContainerStyle={[contentContainerStyle, { paddingHorizontal: gutter }]}
               onContentSizeChange={(_, height) => {
                 contentHeight.value = height;
               }}

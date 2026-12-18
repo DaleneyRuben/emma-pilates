@@ -6,7 +6,7 @@ import { Glyph } from "../ui/glyph";
 import { Text } from "../ui/text";
 import { colors, radii, shadows, spacing } from "../ui/tokens";
 import { loadPdfPage, type PdfPage } from "./load-pdf-page";
-import { useViewerGutter, ViewerFrame, viewerGap } from "./viewer-frame";
+import { useViewerColumn, useViewerGutter, ViewerFrame, viewerGap } from "./viewer-frame";
 import { ZoomablePages } from "./zoomable-pages";
 import type { PagesView } from "./zoom-math";
 
@@ -268,9 +268,12 @@ function Pageless({ children }: { children: string }) {
 /** The zoomable pages, padded into the frame's column (final round 2, finding 1). */
 function Pages({ children, onView }: { children: ReactNode; onView: (view: PagesView) => void }) {
   const gutter = useViewerGutter();
+  const column = useViewerColumn();
   return (
     <ZoomablePages
-      contentContainerStyle={[styles.pages, { paddingHorizontal: gutter }]}
+      column={column}
+      contentContainerStyle={styles.pages}
+      gutter={gutter}
       onView={onView}
     >
       {children}

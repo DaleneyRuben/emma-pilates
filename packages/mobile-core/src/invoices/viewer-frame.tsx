@@ -56,8 +56,10 @@ export function viewerColumnWidth(input: {
  * zoomed page is never cut at the column; the pages pad themselves back in
  * by this much to sit in the column at 1×.
  */
-const ViewerGutter = createContext<number>(spacing.lg);
-export const useViewerGutter = () => useContext(ViewerGutter);
+const ViewerSides = createContext<{ column?: number; gutter: number }>({ gutter: spacing.lg });
+export const useViewerGutter = () => useContext(ViewerSides).gutter;
+/** The column's width, for pages laid out at it (undefined outside a frame). */
+export const useViewerColumn = () => useContext(ViewerSides).column;
 
 /** The full-screen frame: the X, the title, the pages and the app's footer. */
 export function ViewerFrame({
@@ -130,7 +132,7 @@ export function ViewerFrame({
                 style={[styles.pagesArea, { marginHorizontal: -gutter }]}
                 testID="pdf-invoice-pages-area"
               >
-                <ViewerGutter.Provider value={gutter}>{children}</ViewerGutter.Provider>
+                <ViewerSides.Provider value={{ column, gutter }}>{children}</ViewerSides.Provider>
               </View>
               {footer}
             </View>
