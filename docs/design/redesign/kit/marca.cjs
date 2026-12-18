@@ -240,7 +240,7 @@ ${typeRow('Reservar', 'Título de página · Oranienbaum 34', 'font-family:Orani
 ${typeRow('09:00', 'Hora grande · Oranienbaum 54', 'font-family:Oranienbaum,serif;font-size:54px;line-height:1')}
 ${typeRow('Martes 1 de diciembre', 'Título de sección · Crimson Pro SemiBold 26', "font-family:'Crimson Pro',serif;font-weight:600;font-size:26px")}
 ${typeRow('Mat Pilates', 'Título de lista · Crimson Pro SemiBold 20', "font-family:'Crimson Pro',serif;font-weight:600;font-size:20px")}
-${typeRow('Reservar esta clase', 'Botón · Fira Sans SemiBold 16', `font-family:${FAM};font-weight:600;font-size:16px`)}
+${typeRow('Reservar esta clase', 'Botón · Fira Sans Bold 19', `font-family:${FAM};font-weight:700;font-size:19px`)}
 ${typeRow('Puedes cancelar hasta 2 h 30 antes de la clase.', 'Cuerpo · Fira Sans Regular 15', `font-family:${FAM};font-size:15px`)}
 ${typeRow('Daniela Ortiz · 50 min', 'Secundario · Fira Sans Regular 13', `font-family:${FAM};font-size:13px`)}
 </div></div>`;

@@ -70,4 +70,5 @@ The tablet and Android boards come later, with the full conversion. This is the 
 - Palo de rosa is for «El botón sólido, con texto blanco grande. Detalles y líneas».
 - Rosa empolvado is for «La tarjeta principal, lo elegido, las iniciales y los bloques de color».
 - Rosa profundo is for «Solo los enlaces de texto, como hoy».
+- The type scale lists «Botón · Fira Sans Bold 19».
 - The card shows the Palo de rosa solid button, A's outlined button, the Rosa profundo link, the Rosa empolvado initials and selected chip, and the light main card.
