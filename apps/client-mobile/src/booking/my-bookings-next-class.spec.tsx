@@ -132,7 +132,7 @@ describe("Client Mis reservas, palette B", () => {
     expect(
       screen.getByTestId("bookings-next-class-figure", { includeHiddenElements: true }),
     ).toHaveProp("source", illustrations.sideWhite);
-    expect(screen.getByTestId("bookings-next-class")).toHaveStyle({ paddingBottom: 4 });
+    expect(screen.getByTestId("bookings-next-class")).toHaveStyle({ paddingBottom: 8 }); // 344n: 8 under a card that ends in a link.
   });
 
   // Audit CD-15 (C05k): without an action link the card closes with 16 pt.
