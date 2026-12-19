@@ -12,6 +12,7 @@
 //   imagen       an image that does not load
 //   desborde     text wider than its box, or taller than a box of fixed height
 //   viejo        an old colour or font left in the source (Rosa Emma tints, Lora, Work Sans)
+// A promotion's artwork (a 120° gradient box) is the studio's image and is skipped.
 const fs = require('fs');
 const path = require('path');
 // Playwright comes from the admin web's dependencies, in this checkout or, from a worktree, in the main one.
@@ -57,6 +58,8 @@ const inPage = () => {
   const add = (regla, el, detalle) => out.push({ regla, texto: name(el), detalle });
   const screen = document.querySelector('[data-c="pantalla"]') || document.body;
   for (const el of screen.querySelectorAll('*')) {
+    // A promotion's artwork stands for the studio's uploaded image (344o, piece 7): its colours are its own.
+    if (el.closest('[style*="linear-gradient(120deg"]')) continue;
     const s = getComputedStyle(el);
     if (el.tagName === 'IMG' && (!el.complete || el.naturalWidth === 0) && el.getAttribute('src')) add('imagen', el, el.getAttribute('src'));
     const bgc = hex(s.backgroundColor);
@@ -115,7 +118,7 @@ const inPage = () => {
     for (let f; (f = queue.shift());) {
       const src = fs.readFileSync(path.join(dir, f), 'utf8');
       const body = src.slice(src.indexOf('<helmet>'));
-      const found = VIEJO.filter((k) => body.includes(k)).map((k) => ({ regla: 'viejo', texto: k, detalle: '' }));
+      const found = VIEJO.filter((k) => body.replace(/linear-gradient\(120deg,[^)]*\)/g, '').includes(k)).map((k) => ({ regla: 'viejo', texto: k, detalle: '' }));
       await page.goto(`file://${path.join(dir, f)}`, { waitUntil: 'load' });
       await page.waitForTimeout(150);
       const fails = [...found, ...(await page.evaluate(inPage))];

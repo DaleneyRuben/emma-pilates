@@ -330,6 +330,7 @@ const covered = (html) => onCard(html, (h) => {
   r = r.replace(/(<a style="[^"]*background:#93615D;color:#FFFFFF;border:1\.5px solid #93615D"[^>]*data-c="boton"[^>]*>)([\s\S]*?)<\/a>/g, (m, o, i) => `${o}${i.replace(/(<span style="[^"]*?)font-size:\d+px;font-weight:\d+/, `$1font-size:${i.replace(/<[^>]+>/g, '').trim().length > 30 ? 17 : 19}px;font-weight:700`)}</a>`);
   // «Sube tu comprobante de transferencia» is wider than the card at 19 px (about 308 px in 316): that one label is drawn at 17.
   // 2: the initials circle.
+  r = r.replace(/(<span style="width:(30|32|40)px;height:\2px;border-radius:(?:\d+px|50%);)background:#FFFDFA;(?:border:1px solid #FFFDFA;)?([^"]*"><span style="[^"]*?)font-size:12px/g, '$1background:#EFE1DD;$3font-size:14px');
   r = r.replace(/(<span style="width:(30|32|40)px;height:\2px;border-radius:(?:\d+px|50%);)background:#FFFDFA;(?:border:1px solid #FFFDFA;)?/g, '$1background:#EFE1DD;');
   // 3: the plan ring.
   r = r.replace(/(<span style="width:84px;height:84px;border-radius:42px;)background:#FFFDFA;([\s\S]*?stroke="#EFE1DD"[^>]*\/><circle[^>]*?stroke=")#93615D/g, `$1background:transparent;$2${CACAO_INK}`);
@@ -346,10 +347,20 @@ const noWhite = (html) => onCard(html, (h) => h
   .replace(/(<div style="height:8px;border-radius:4px;)background:#FFFDFA(;[^"]*" role="img"[^>]*><span style="[^"]*?)background:#4A4A4A/g, `$1background:#EFE1DD$2background:${CACAO_INK}`)
   .replace(/<span style="display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:8px;box-sizing:border-box;white-space:nowrap;flex-shrink:0;background:#FFFDFA;color:#6A4643;border:1px solid #FFFDFA" data-c="etiqueta"><span style="[^"]*">/g,
     `<span style="display:inline-flex;align-items:center;white-space:nowrap;flex-shrink:0;color:${CACAO_INK}" data-c="etiqueta"><span style="${EYEBROW}">`)
+  // An amount keeps its own case («Bs 502», not «BS 502»).
+  .replace(/(data-c="etiqueta"><span style="[^"]*?);text-transform:uppercase">(Bs )/g, '$1">$2')
   .replace(/(<span style="display:inline-flex;align-items:center;gap:4px;)height:32px;padding:0 8px 0 12px;border-radius:999px;box-sizing:border-box;background:#FFFDFA;border:1px solid #6A4643"><span style="([^"]*?)font-weight:500/g, '$1"><span style="$2font-weight:600')
   .replace(/(<span style="width:60px;height:60px;border-radius:12px;)background:#FFFDFA/g, '$1background:transparent'));
 
-const theme = (body, v) => {
+// 344o, piece 7: a promotion's artwork stands for the image the studio uploads. It is kept out of the theme; only its words take
+// the app's fonts, since the mock draws them as text.
+const ARTWORK = /<div style="position:relative;width:[\d.]+px;height:[\d.]+px;overflow:hidden;background:linear-gradient\(120deg,[^"]*font-family:'Work Sans',sans-serif;color:#[0-9A-F]{6}">/;
+const theme = (raw, v) => {
+  const art = [];
+  const body = subtree(raw, ARTWORK, (open, inner) => { art.push((open + inner).replace(/style="([^"]*)"/g, (_, st) => `style="${retype(st)}"`)); return `<!--arte-${art.length - 1}-->`; });
+  return themed(body, v).replace(/<!--arte-(\d+)--><\/div>/g, (_, i) => `${art[+i]}</div>`);
+};
+const themed = (body, v) => {
   let html = (v.key === 'propuesta' ? markProposals(body) : body).replace(/style="([^"]*)"/g, (_, s) => `style="${retype(s)}"`);
   html = plainTabs(readable(largerHours(keepSolidRosa(paloButtons(plainLinks(heroDetails(widerGround(colourDots(html)))))))));
   html = lightHero(recolour(html, v), v);
