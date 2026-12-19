@@ -53,6 +53,28 @@ These boards did not come out right from the rules alone. Each was fitted with a
 
 The push notification preview (`E-I15`, `E-I15T`) is the phone's own notification, so it stays translucent white.
 
+## After the eight reviewers (2026-12-19)
+
+The reviewers found no text changes except 344p's. Their findings are fixed in `marca.cjs` for every board that has the same piece, all within the table:
+
+| Finding | Fix |
+|---|---|
+| E-D20: the conversion flattened the cards of the «Elegir factura» sheet, so the rows lay over the button behind | A card inside a floating sheet keeps its box: #FFFDFA, radius 20 (table, «Hoja»). No other board has this structure. |
+| 03T, 03Tr: the class detail beside the list was a white boxed card | Flat on Marfil with a #DABDB8 line above, as on 04T and the landscape boards. This applies to every `panel` (also E-D02aT, E-I01T). |
+| C16f, C16f2, E-F13c, E-F14g: copy icon beside the code | When the code was changed lately, the note goes under the code and «Copiar» sits bottom left. |
+| E-F21 at 26 px; CW01, CW01c, CW01d in Oranienbaum 38 | Every referral code follows 344p: Crimson Pro SemiBold, 34 / 30 / 28 px by length. |
+| E-H12T2, E-R12, E-R12b: the filled selected row had no inside padding | Every row filled in Rosa profundo has `padding:12px 16px` and radius 16. |
+| C05d4, C05d5 and the other Historial banners: the headline ran into the illustration | The headline stops at 210 px. |
+| C04 family: two lines 10 px apart above «Sobre la clase»; inner dividers #EFE1DD | One line. Lines between rows are #DABDB8 everywhere (344p #2), so about 670 boards change only that. |
+| C02v Crimson Pro italic, C02v2 slanted Oranienbaum | Both use Crimson Pro's own italic, and the boards that use it load it. |
+| C29b: «Cómo llegar» on two lines | Two buttons side by side keep their labels on one line, with 8 px side padding. |
+| C12h, C12h2, C12n: «clases» alone on a second line | When the title and the tag can't share the row, the tag goes above the title. |
+
+- **Checker change:** the checker now loads the boards' own web fonts and waits for them, because the wider fallback font had flagged «INSTRUCTORA-DANI» falsely.
+- **Hour column:** with the real fonts, «08:00» is 57 px in a 56 px hour column (E-I14c, E-N agenda boards). The column is now 60 px.
+- **Not changed:** the solid Rosa profundo discs on the notification rows (E-F06, E-F07, E-F15, 19Tp) wait for the owner.
+- **Result:** 0 failures on 1418 boards. A light independent check of 16 touched boards passed every fix.
+
 ## Catálogo 1.7.0
 
 `design/system/catalogo-1-7-0/` holds the catalogue. **The owner does not see it until the reviewers have finished.**
