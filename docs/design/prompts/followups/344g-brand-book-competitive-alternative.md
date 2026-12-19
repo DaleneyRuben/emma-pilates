@@ -23,7 +23,7 @@ Each screen now has three columns: **Antes | Tu diseño (344f) | Alternativa**. 
    - the white cards (class list, detail rows, «Sobre la clase», the plan, the week strip, quick links) become plain sections on Marfil, separated by thin `#EFE1DD` dividers, with no card inside a card;
    - rows have a little more vertical space (12 px).
 4. **The main card** on `C02` and `E-I01`, and the hour card on `C04`, become a flat, very soft Rosa empolvado fill (`#EFE1DD`) with no shadow. The illustration stays and the text stays Plomo.
-5. **Initials and row icon discs** are the very soft Rosa empolvado. Inputs on `C01h` are outlined in Arena cálida `#D8C9BB`.
+5. **Initials and row icon discs** are the very soft Rosa empolvado. Inputs on `C01h` have a thin 1 px Plomo cálido outline, about 8.7:1. The owner chose it (2026-12-18) over Arena cálida, which was only 1.6:1, under the 3:1 a field's edge needs. It is a neutral, not an accent. Initials and the quick-link discs on `C02` use the same soft tint as the row discs.
 6. **One-tap booking in the class list (`C03`):**
    - Each bookable row has, on its right, a small outlined «Reservar» button: Rosa profundo outline and label, Fira Sans SemiBold 14 px (4.7:1 on Marfil), 36 px tall inside a 44 px touch area.
    - The places move into the meta line: «Daniela Ortiz · 50 min · 7 lugares».
