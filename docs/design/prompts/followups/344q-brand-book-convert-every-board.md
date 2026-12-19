@@ -52,3 +52,25 @@ These boards did not come out right from the rules alone. Each was fitted with a
 ## Not converted
 
 The push notification preview (`E-I15`, `E-I15T`) is the phone's own notification, so it stays translucent white.
+
+## Catálogo 1.7.0
+
+`design/system/catalogo-1-7-0/` holds the catalogue. **The owner does not see it until the reviewers have finished.**
+
+- `CAT-elementos` shows 38 elements, each cropped from the converted board it names. Next to each are the rows of the table it shows.
+- The script stops unless every one of the table's 65 rows is shown.
+- Twelve representative screens sit beside it in their device frames:
+  - client phone: C02, C03, C04, C13c, C16;
+  - client tablet: iPad 02T, iPad landscape 03T, Android tablet 02T;
+  - staff phone: E-I01, E-C01;
+  - staff tablet: iPad landscape E-N12T, Android tablet E-S01T2.
+
+To redraw it:
+
+```
+node docs/design/redesign/kit/catalogo-1-7-0.cjs <out>
+```
+
+## Review
+
+[`docs/design/review-slices-1-7-0.md`](../../review-slices-1-7-0.md) splits the 1418 boards into eight slices, one reviewer each.
