@@ -14,7 +14,7 @@ Written 2026-12-18. The owner approved the «Alternativa pulida (1.7.0)» of [34
 ## Exceptions, each with its reason
 
 - **The main card's hour** is Crimson 28 and **a list's hour** is Crimson 22, larger than titles of the same size before. The hour is read first ([344e](./344e-brand-book-larger-hours.md)).
-- **A link on the main card** stays Plomo, not Rosa profundo. Rosa profundo on `#DABDB8` is 2.91:1.
+- **On a Rosa empolvado surface** (the main card and the quick links), text, icons and links are rosa cacao `#6A4643` (4.65:1), not Plomo or Rosa profundo. Rosa profundo on `#DABDB8` is 2.91:1, and the owner found Plomo there too close to black ([344l](./344l-brand-book-rosa-cacao-on-rosa-empolvado.md)).
 - **The primary button's label** is `#FFFFFF`; white text elsewhere on Rosa profundo is `#FFFDFA`. That is how [344d](./344d-brand-book-a-with-rosa-links.md) drew the button. Both pass: 5.11:1 and 5.03:1.
 - **The class description** grows from 14 to 15 ([344f](./344f-brand-book-readable-text-plain-tabs.md)).
 - **Chips, day names, counts and tags** keep 12 px so their shape does not change (344f).
@@ -29,8 +29,8 @@ Written 2026-12-18. The owner approved the «Alternativa pulida (1.7.0)» of [34
 | Fondo de pantalla | background, rosa 50 #FEF6F2; manchas rosa 200 #E7CCBF | Marfil #FAF7F2; mancha arriba a la derecha Rosa empolvado (rgba 218,189,184), abajo a la izquierda Arena (rgba 216,201,187), más grandes | Todas las pantallas | C01h C02 C03 C04 E-I01 |
 | Tarjeta blanca (toda tarjeta blanca de radio 20; no los botones, el pie fijo ni las hojas) | card #FFFBFB, borde 1 px rosa 100 #F9E7DF, radio 20, sombra card | Sin caja: transparente sobre Marfil, línea #EFE1DD arriba y abajo, radio 0, sin sombra; el relleno de cada pieza no cambia | Listas, Detalle, Inicio, Agenda | C02 C03 C04 E-I01 |
 | Hoja (acceso, formularios, confirmaciones) | card #FFFBFB, sombra floating | #FFFDFA, sin sombra | Iniciar sesión y toda hoja | C01h |
-| Tarjeta principal (y tarjeta de hora en Detalle) | emphasis #93615D con degradado #9C6864 → #93615D, radio 24, sombra hero, texto blanco, ilustración blanca | Rosa empolvado #DABDB8 plano, radio 24, sin sombra, texto Plomo #4A4A4A (5,04:1), ilustración en su línea Rosa profundo | Inicio, Detalle de clase, Mi agenda | C02 C04 E-I01 |
-| Accesos rápidos | card #FFFBFB, borde #F9E7DF, radio 20, sombra card; disco rosa 100 #F9E7DF | Caja #DABDB8 plana, radio 20, sin borde ni sombra; disco #EFE1DD; texto Plomo Fira 500 14 | Inicio | C02 |
+| Tarjeta principal (y tarjeta de hora en Detalle) | emphasis #93615D con degradado #9C6864 → #93615D, radio 24, sombra hero, texto blanco, ilustración blanca | Rosa empolvado #DABDB8 plano, radio 24, sin sombra; texto, iconos y enlaces en rosa cacao #6A4643 (4,65:1, 344l); ilustración en su línea, también en cacao | Inicio, Detalle de clase, Mi agenda | C02 C04 E-I01 |
+| Accesos rápidos | card #FFFBFB, borde #F9E7DF, radio 20, sombra card; disco rosa 100 #F9E7DF | Caja #DABDB8 plana, radio 20, sin borde ni sombra; disco #EFE1DD; texto e icono en rosa cacao #6A4643, Fira 500 14 (344l) | Inicio | C02 |
 | Barra de pestañas | #FFFBFB, borde #F9E7DF, sombra rgba(147,97,93,.55); fundido #FEF6F2 | #FFFDFA, borde #EFE1DD, sombra rgba(74,74,74,.55) (la única sombra); fundido #FAF7F2 | Todas las pantallas con pestañas | C02 C03 C04 E-I01 |
 | Línea divisoria | hairline / divider, rosa 100 #F9E7DF | #EFE1DD, 1 px, de borde a borde en las listas | Listas y secciones | C02 C03 C04 E-I01 |
 | Anillo del disco de una fila | rule / borderSoft, rosa 200 #E7CCBF, anillo interior de 1 px | Rosa empolvado #DABDB8, anillo interior de 1 px | Discos de 48 px con ilustración en Reservar y Mi agenda | C03 E-I01 |
@@ -40,7 +40,7 @@ Written 2026-12-18. The owner approved the «Alternativa pulida (1.7.0)» of [34
 
 | Rol | Antes | 1.7.0 | Dónde aparece | Tableros |
 |---|---|---|---|---|
-| Tinta de todo texto | ink #93615D | Plomo cálido #4A4A4A | Ambas apps | C01h C02 C03 C04 E-I01 |
+| Tinta de todo texto | ink #93615D | Plomo cálido #4A4A4A; sobre Rosa empolvado #DABDB8, rosa cacao #6A4643 (344l) | Ambas apps | C01h C02 C03 C04 E-I01 |
 | Título de página | titulo-pagina, Lora Medium 30 | Oranienbaum 34 | Saludo, Reservar, Hola | C02 C03 E-I01 |
 | Hora grande | hora-grande, Lora Medium 48 | Oranienbaum 54 | Detalle de clase | C04 |
 | Título de sección y cifra | titulo-seccion y cifra, Lora Medium 24 | Crimson Pro SemiBold 26 | Detalle («Mat Pilates»), plan («35») | C02 C04 |
@@ -52,7 +52,7 @@ Written 2026-12-18. The owner approved the «Alternativa pulida (1.7.0)» of [34
 | Compacto | compacto, Work Sans Regular 14 | Fira Sans Regular 14 | Líneas de la tarjeta, datos | C02 C04 E-I01 |
 | Compacto fuerte (nombre en fila, etiqueta de campo, volver) | compacto-600, Work Sans SemiBold 14 | Fira Sans Medium 14 | «Cadillac», «Correo electrónico», «‹ Reservar» | C01h C03 C04 E-I01 |
 | Secundario | secundario, Work Sans Regular 13 | Fira Sans Regular 14 (344f) | «Daniela Ortiz · 50 min», avisos cortos | C02 C03 E-I01 |
-| Etiqueta en mayúsculas (eyebrow) | etiqueta, Work Sans Bold 12, mayúsculas | Fira Sans SemiBold 14, mayúsculas (344f), Plomo | «Tu próxima clase», «Próxima», rol del staff | C02 E-I01 |
+| Etiqueta en mayúsculas (eyebrow) | etiqueta, Work Sans Bold 12, mayúsculas | Fira Sans SemiBold 14, mayúsculas (344f), Plomo; sobre la tarjeta principal, rosa cacao #6A4643 | «Tu próxima clase», «Próxima», rol del staff | C02 E-I01 |
 | Pastilla (chips, nombres de día, contadores, etiquetas) | pastilla, Work Sans Bold 12 | Fira Sans SemiBold 12 (mantiene 12 para no cambiar la forma) | Chips, tira de días, contadores | C02 C03 E-I01 |
 
 ### Acciones
@@ -62,7 +62,8 @@ Written 2026-12-18. The owner approved the «Alternativa pulida (1.7.0)» of [34
 | Botón principal | primary #93615D, texto #FFFBFB Work Sans Bold 16, sombra button | Rosa profundo #93615D, texto #FFFFFF Fira Sans Bold 19, sin sombra (5,11:1) | Ambas apps | C01h C02 C04 |
 | Botón chico con borde | #FFFBFB, borde 1 px rosa 400 #CDA697, texto ink Work Sans Bold 14, sombra | #FFFDFA, borde 1 px #C8A09D, texto Plomo Fira Sans SemiBold 14, sin sombra | «Hoy» en Mi agenda | E-I01 |
 | Enlace | enlace, Work Sans Bold 14 subrayado, ink | Rosa profundo #93615D Fira Sans SemiBold, sin subrayado, del tamaño de su línea, área táctil 44 px (4,78:1 en Marfil) | «¿Olvidaste tu contraseña?», «Regístrate» | C01h |
-| Enlace dentro de la tarjeta principal | Work Sans Bold 14, blanco | Plomo Fira Sans SemiBold 14 (excepción: Rosa profundo sobre #DABDB8 da 2,91:1) | «Ver mi reserva ›», «Ver la lista» | C02 E-I01 |
+| Enlace dentro de la tarjeta principal | Work Sans Bold 14, blanco | Rosa cacao #6A4643 Fira Sans SemiBold 14, con flecha › (344l; Rosa profundo sobre #DABDB8 da 2,91:1) | «Ver mi reserva ›», «Ver la lista» | C02 E-I01 |
+| Acción dentro de la tarjeta principal sin flecha («Cancelar reserva») | texto Work Sans Bold 14 blanco, sin forma de botón | Botón chico blanco: #FFFDFA, borde 1 px rosa cacao #6A4643, texto cacao Fira SemiBold 14, radio 999, 44 px de alto; abre la misma confirmación de hoy (344m) | Mis reservas (tarjeta de la próxima clase) | C05g |
 
 ### Selección y estados
 
@@ -74,7 +75,7 @@ Written 2026-12-18. The owner approved the «Alternativa pulida (1.7.0)» of [34
 | Pestaña sin elegir | pestana, Work Sans Medium 12, ink | Fira Sans Medium 14, Plomo | Barra de pestañas | C02 C03 C04 E-I01 |
 | Etiqueta sólida («1 lugar») | #93615D, texto #FFFBFB Work Sans Bold 12 | Rosa profundo #93615D, texto #FFFDFA Fira SemiBold 12 | Reservar | C03 |
 | Etiqueta con borde («Llena») | #FFFBFB, borde #CDA697, texto ink | #FFFDFA, borde #C8A09D, texto Plomo | Reservar | C03 |
-| Etiqueta sobre la tarjeta principal («En 3 días», la fecha) | #FFFBFB, texto ink | #FFFDFA, texto Plomo Fira SemiBold 12 | Inicio, Detalle de clase | C02 C04 |
+| Etiqueta sobre la tarjeta principal («En 3 días», la fecha) | #FFFBFB, texto ink | #FFFDFA, texto rosa cacao #6A4643 Fira SemiBold 12 (344m, 8,05:1); si lleva borde, 1 px cacao | Inicio, Detalle de clase | C02 C04 C05g |
 | Contador | #93615D, texto blanco Bold 12, anillo blanco 2 px | Rosa profundo, texto #FFFDFA Fira SemiBold 12, sin anillo | Campana de Inicio y Mi agenda | C02 E-I01 |
 | Lugares de una fila («7 lugares ›») | Work Sans SemiBold 14, ink, flecha ink | Fira Sans Medium 14, Plomo, flecha Plomo | Reservar | C03 |
 | Anillo del plan | arco #93615D, pista rosa 100 #F9E7DF | arco Rosa profundo #93615D, pista #EFE1DD | Inicio | C02 |
@@ -86,7 +87,7 @@ Written 2026-12-18. The owner approved the «Alternativa pulida (1.7.0)» of [34
 | Campo de texto | #FFFBFB, borde 1 px rosa 400 #CDA697, radio 14 | #FFFDFA, borde 1 px Plomo #4A4A4A (8,73:1), radio 14 | Formularios de ambas apps | C01h |
 | Círculo de iniciales | secondaryAccent #93615D, letras blancas Bold 14 | #EFE1DD, letras Plomo Fira SemiBold 14 | Inicio, listas de clientas | C02 |
 | Disco de icono | rosa 100 #F9E7DF | #EFE1DD | Accesos rápidos, filas con icono | C02 |
-| Iconos y flechas | ink #93615D | Plomo #4A4A4A; Rosa profundo solo en la pestaña activa | Ambas apps | C02 C03 C04 E-I01 |
+| Iconos y flechas | ink #93615D | Plomo #4A4A4A; Rosa profundo solo en la pestaña activa; sobre Rosa empolvado, rosa cacao #6A4643 | Ambas apps | C02 C03 C04 E-I01 |
 | Sombras | button, card, hero, disc, footer, sheet, toast (rgba 147,97,93) y las fijas de plan-cards y trainer-roster | Ninguna; solo la barra de pestañas conserva la suya en rgba(74,74,74,.55) | Ambas apps | C01h C02 C03 C04 E-I01 |
 | Fundido de la ilustración en la tarjeta principal | máscara de transparencia en los tableros; main-card.tsx la pinta con rgba(147,97,93,1 → 0) | Máscara de transparencia sin color, como dibujan los tableros | Tarjeta principal | C02 C04 E-I01 |
 
@@ -114,7 +115,7 @@ These roles do not appear on the five approved boards or the system board, so th
 | 9 | Avisos, banners y toasts | aviso de error #FFFBFB con borde y texto #A04640; aviso breve (toast) #93615D con texto blanco y sombra; aviso de línea en ink; línea blanca translúcida en la tarjeta principal | aviso de error #FFFDFA con borde y texto #A04640; aviso breve Rosa profundo con texto #FFFDFA, sin sombra; aviso de línea en Plomo; en la tarjeta principal la línea #C8A09D | Avisos, sin conexión, deshacer |
 | 10 | Deshabilitado | en los tableros: el botón principal al 40 % de opacidad, con su motivo (tokens: rosa 50 con contorno rosa 400) | el botón principal 1.7.0 (Rosa profundo, Fira Bold 19) al 40 %, con su motivo | Botones y opciones sin acción |
 | 11 | Campo con error | en los tableros: borde 1,5 o 2 px #A04640 y el texto del error #A04640 (los tokens dicen error = ink) | se queda #A04640, borde y texto, en Fira Sans (6,0:1 sobre #FFFDFA) | Formularios de ambas apps |
-| 12 | Bordes blancos translúcidos sobre la tarjeta principal | relleno rgba(255,251,251,.14), borde rgba(255,251,251,.55 / .75): chips de asistencia y sueldo del staff | relleno #FFFDFA y borde 1 px Plomo, porque el blanco no se ve sobre #DABDB8 | Staff: asistencia, sueldo |
+| 12 | Bordes blancos translúcidos sobre la tarjeta principal | relleno rgba(255,251,251,.14), borde rgba(255,251,251,.55 / .75): chips de asistencia y sueldo del staff | relleno #FFFDFA, borde 1 px y texto rosa cacao #6A4643, como las demás pastillas blancas de la tarjeta (344m) | Staff: asistencia, sueldo |
 | 13 | Velo detrás de una hoja | scrim rgba(147,97,93,.5) | rgba(74,74,74,.5) | Hojas y diálogos |
 | 14 | Cerrar una hoja (×) | rgba(147,97,93,.7) | Plomo al 70 %, rgba(74,74,74,.7) | Cabecera de hoja |
 | 15 | Visor de promociones | fondo #1E1716, controles #FFFBFB | se queda oscuro #1E1716, controles #FFFDFA | Promociones (clienta) |
@@ -149,3 +150,7 @@ The independent check (round 14) and the search for boards in 344k found errors.
 - Every board in `design/` (client and staff; phone, tablet and Android tablet) moves to 1.7.0 through the generator, following this table exactly.
 - An automated check compares every board against the table, not a sample.
 - Deferred behaviour stays out: one-tap booking, «Reservada ✓» with «Deshacer», «¡Listo!» and the haptic (344i).
+
+## Amended after 344l and 344m (2026-12-18)
+
+The owner approved «rosa cacao» (344l) for 1.7.0. Text, icons and links on Rosa empolvado #DABDB8 surfaces are #6A4643 (4,65:1), and the card illustration follows. [344m](./344m-brand-book-cacao-pills-and-card-action.md) adds two things. The white pills on those cards take cacao text, and a cacao outline where they have one. The one plain-text action on a card, «Cancelar reserva», becomes a small white button. The rows for the main card, quick links, text ink, eyebrow, in-card link, card tag and icons record this, and a new row covers the in-card action. Open question 12 now proposes the same cacao pill.
