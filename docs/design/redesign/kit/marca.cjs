@@ -55,8 +55,8 @@ const VKS = ['antes', 'pulida'];
 // 344k: the fewest real boards that together show every open question of 344j (both apps, phone, tablet and Android tablet).
 // Each board names the open questions it visibly shows (checked by eye); each number must also match the table's signal in the board.
 const PROPUESTAS = [
-  ['E-H12c', 'staff/phone/E-H12c.dc.html', [2, 3, 4, 13, 14, 17, 18, 19]],
-  ['C01b2b', 'client/phone/C01b2b-registrate-todos-los-errores-final.dc.html', [5, 11]],
+  ['E-H12c', 'staff/phone/E-H12c.dc.html', [2, 3, 4, 7, 13, 14, 17, 18, 19]],
+  ['C01b2b', 'client/phone/C01b2b-registrate-todos-los-errores-final.dc.html', [5, 9, 11]],
   ['C18s', 'client/phone/C18s-perfil-abajo.dc.html', [6, 8]],
   ['C18l', 'client/phone/C18l-perfil-cerrar-sesion.dc.html', [3, 8, 13, 14, 18]],
   ['C05g', 'client/phone/C05g-mis-reservas-avisos.dc.html', [9, 19]],
@@ -146,6 +146,8 @@ const colourDots = (html) => html
   .replace(/background:#93615D;color:#FFFBFB;(display:inline-flex;align-items:center;justify-content:center[^"]*"[^>]*>)(?=<span[^>]*>(?!\d+<))/g, `background:${MARCA.rosaEmpolvado};color:${MARCA.plomo};$1`)
   .replace(/background:#93615D;color:#FFFBFB;(display:inline-flex;align-items:center;justify-content:center[^"]*"[^>]*>)(?=<svg)/g, `background:${MARCA.paloDeRosa};color:#FFFFFF;$1`)
   .replace(/background:#F9E7DF;display:inline-flex/g, `background:${MARCA.rosaEmpolvado};display:inline-flex`)
+  // 344k: initials are Fira SemiBold 14 wherever the board drew them at 12.
+  .replace(/(background:#DABDB8;color:#4A4A4A;display:inline-flex[^>]*><span style="[^"]*?font-size:)12px/g, '$114px')
   .replace(/stroke="#93615D"( stroke-width="[\d.]+" stroke-linecap="round" stroke-dasharray)/g, `stroke="${MARCA.paloDeRosa}"$1`);
 
 // Inside A's light main card: the illustration in its Rosa profundo line instead of white, and the bookings bar filled in Plomo on a white track.
@@ -158,7 +160,10 @@ const heroDetails = (html) => subtree(html, /<div style="[^"]*"[^>]*data-c="tarj
 // It is set aside as #93615E so the Plomo ink does not reach it, and put back after.
 const hold = (t) => t.split('#93615D').join('#93615E');
 const release = (t) => t.split('#93615E').join('#93615D');
-const plainLinks = (html) => subtree(html, /<a [^>]*>/, (open, inner) => (open.includes('data-c="enlace"') || inner.includes('text-decoration:underline')
+// 344k: in a list row only the row's own link («Cambiar») is Rosa profundo, never the whole row.
+const rowLink = (inner) => inner.replace(/<span style="([^"]*)">/g, (m, st) => (/text-decoration:underline/.test(st) || (/color:#93615D/.test(st) && /font-weight:(?:600|700)/.test(st) && !/background:/.test(st))
+  ? `<span style="${hold(st.replace('text-decoration:underline', 'text-decoration:none').replace(/;?$/, st.includes('color:#93615D') ? '' : ';color:#93615D'))}">` : m));
+const plainLinks = (html) => subtree(html, /<a [^>]*>/, (open, inner) => (open.includes('data-c="fila"') && !open.includes('data-c="enlace"') ? open + rowLink(inner) : open.includes('data-c="enlace"') || inner.includes('text-decoration:underline')
   ? hold(open.replace(/text-decoration:none;?/, '').replace('style="', 'style="text-decoration:none;') + inner.split('text-decoration:underline').join('text-decoration:none'))
   : open + inner));
 
@@ -193,7 +198,7 @@ const readable = (html) => html
 // 344f: a simpler tab bar. No disc behind the active tab: its icon and label are Rosa profundo, the others stay Plomo cálido.
 const plainTabs = (html) => html.replace(/<nav [^>]*data-c="barra-de-pestanas"[^>]*>[\s\S]*?<\/nav>/g, (nav) => nav
   .replace(/(<a style="[^"]*?)color:#[0-9A-Fa-f]{6}([^"]*"[^>]*aria-current="page")/g, (_, x, y) => `${x}color:#93615E${y}`)
-  .replace(/<span style="width:36px;height:36px;border-radius:18px;background:#B68382;color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;margin-top:-6px">/g, '<span style="display:inline-flex;align-items:center;justify-content:center">')
+  .replace(/<span style="width:\d+px;height:\d+px;border-radius:\d+px;background:#B68382;color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center(?:;margin-top:-?\d+(?:px)?)?(?:;width:\d+px;height:\d+px)?">/g, '<span style="display:inline-flex;align-items:center;justify-content:center">')
   .replace(/(aria-current="page"><span style="display:inline-flex;align-items:center;justify-content:center"><svg width=")20(" height=")20"/g, '$122$222"'));
 
 // 344g, «Alternativa competitiva»: starts from «Tu diseño» (344f) and changes only this.
@@ -248,12 +253,26 @@ const proposal = (html) => subtree(html, /<div style="[^"]*"[^>]*data-c="tarjeta
   .replace(/(<img src="ill\/rama\.png"[^>]*?style=")([^"]*)"/g, (_, a, st) => `${a}${st};filter:url(#rama-propuesta)"`)
   .replace(/^/, '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rama-propuesta" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.7843 0 0 0 0 0.6275 0 0 0 0 0.6157 0 0 0 1 0"/></filter></svg>');
 
+// 344k: a small outlined pill button (44 px, round) is «Botón chico con borde»: 1 px #C8A09D, whatever outline its board drew.
+const smallOutlined = (html) => html.replace(/(<a style="[^"]*min-height:44px[^"]*border-radius:999px;background:#FFFDFA;color:#4A4A4A;)border:1\.5px solid #4A4A4A;([^"]*" [^>]*data-c="boton")/g, '$1border:1px solid #C8A09D;$2');
+
+// 344k, owner's choice (a) for 16 and 17, still proposals: chart segments and their legend dots in three distinct colours
+// (Plomo, Rosa profundo, Rosa empolvado), and the main card's loading placeholder in #DABDB8 with #EFE1DD bars.
+// They are set aside as CSS names before the shared rules and given their colours after.
+const MARK = { 'var(--grafico-1)': MARCA.plomo, 'var(--grafico-2)': MARCA.rosaEmpolvado, 'var(--grafico-3)': '#93615D', 'var(--esqueleto-tarjeta)': MARCA.rosaEmpolvado };
+const chartColour = { '#B78380': 'var(--grafico-1)', '#E7CCBF': 'var(--grafico-2)', '#93615D': 'var(--grafico-3)' };
+const markProposals = (html) => html
+  .replace(/(<div style="display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden" role="img"[^>]*>)([\s\S]*?)<\/div>/g, (_, open, inner) => open + inner.replace(/background:(#[0-9A-F]{6})/g, (m, c) => (chartColour[c] ? `background:${chartColour[c]}` : m)) + '</div>')
+  .replace(/(<span style="width:8px;height:8px;border-radius:4px;background:)(#[0-9A-F]{6})/g, (m, a, c) => (chartColour[c] ? a + chartColour[c] : m))
+  .replace(/(<div style="height:\d+px;border-radius:24px;)background:#E7CCBF(;[^"]*" data-c="cargando")/g, '$1background:var(--esqueleto-tarjeta)$2');
+const unmark = (html) => Object.entries(MARK).reduce((h, [k, c]) => h.split(k).join(c), html);
+
 const theme = (body, v) => {
-  let html = body.replace(/style="([^"]*)"/g, (_, s) => `style="${retype(s)}"`);
+  let html = (v.key === 'propuesta' ? markProposals(body) : body).replace(/style="([^"]*)"/g, (_, s) => `style="${retype(s)}"`);
   html = plainTabs(readable(largerHours(keepSolidRosa(paloButtons(plainLinks(heroDetails(widerGround(colourDots(html)))))))));
   html = lightHero(recolour(html, v), v);
   if (v.key === 'pulida') return polished(alternative(release(html), false));
-  if (v.key === 'propuesta') return proposal(polished(alternative(release(html), false)));
+  if (v.key === 'propuesta') return unmark(smallOutlined(proposal(polished(alternative(release(html), false)))));
   return v.key === 'alternativa' ? alternative(release(html)) : release(html);
 };
 
