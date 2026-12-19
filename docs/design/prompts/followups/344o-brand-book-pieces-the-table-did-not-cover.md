@@ -37,3 +37,5 @@ Nothing else changes. Deferred behaviour stays out.
 ## Open in this proposal
 
 - `C15c2`, the uploading state, puts a spinner next to «Sube tu comprobante de transferencia». Even at 17 px the two together are wider than the card. It needs a decision, for example a shorter label while uploading. That is a copy change, so it is not drawn here.
+
+**Approved by the owner on 2026-12-19, as changed by [344p](./344p-brand-book-summary-card-and-actions-below.md).** Every board takes it in [344q](./344q-brand-book-convert-every-board.md).

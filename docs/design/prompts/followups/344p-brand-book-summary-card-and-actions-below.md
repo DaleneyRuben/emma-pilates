@@ -43,3 +43,5 @@ At 22 px the code looked small and weak in the card. It is now the card's hero a
 - **4. The referral card** (C16 and its family, the staff E-F13 and E-F14 families, and the tablet boards):
   - The copy icon beside the code is gone. A cacao «Copiar» link with its icon (Fira SemiBold 14, 44 px) sits at the bottom left, on the same row as «Editar código ›» at the bottom right. Copy feedback stays as today.
   - The code is alone on its row, with the card's full width (318 px on a phone). Its size by length: 34 px up to 16 characters, 30 up to 18, and 28 (the minimum) for 19 or 20. Measured: «ANDREA-GUTIERREZ» is 308 px at 34, «CAROLINA-MENDOZA-V» 311 at 30, «MARIA-FERNANDA-ROJAS» 312 at 28.
+
+**Approved by the owner on 2026-12-19, as on the canvas.** Every board takes it in [344q](./344q-brand-book-convert-every-board.md).
