@@ -429,6 +429,7 @@ const P344 = [
   ['C02-344p', 'client/phone/C02-inicio-con-plan.dc.html', [1, 2], ['antes', 'p344']],
   ['C12', 'client/phone/C12-mi-plan.dc.html', [2], ['antes', 'p344']],
   ['C13c', 'client/phone/C13c-evaluacion-pagada-sin-comprobante.dc.html', [2, 3], ['antes', 'p344']],
+  ['C13e', 'client/phone/C13e-evaluacion-pago-en-revision.dc.html', [2, 3], ['antes', 'p344']],
   ['C16', 'client/phone/C16-invita-a-una-amiga.dc.html', [2, 3, 4], ['antes', 'p344']],
   ['C03g', 'client/phone/C03g-reservar-dia-congelado.dc.html', [5], ['antes', 'p344a', 'p344b']],
   ['E-N12T', 'staff/tablet/E-N12T-mi-agenda-no-vino.dc.html', [2, 3], ['antes', 'p344']],
