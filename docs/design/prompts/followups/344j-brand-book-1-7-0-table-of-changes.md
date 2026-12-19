@@ -107,19 +107,19 @@ These roles do not appear on the five approved boards or the system board, so th
 | 2 | Destacado | destacado, Work Sans Bold 19 | Fira Sans SemiBold 19 | Montos y frases destacadas |
 | 3 | Título de bloque | titulo-bloque, Lora Medium 22 | Crimson Pro SemiBold 24 | Títulos de hojas y bloques |
 | 4 | Cifra grande | cifra-grande, Lora Medium 34 | Oranienbaum 38 | Montos grandes (pagos, sueldos) |
-| 5 | Texto de ejemplo en un campo vacío | Work Sans Italic 14, ink | Fira Sans Italic 14, Plomo | Campos vacíos |
+| 5 | Texto de ejemplo en un campo vacío | Work Sans Italic, del tamaño del campo (15), ink | Fira Sans Italic 15, Plomo | Campos vacíos |
 | 6 | Pie de Perfil | Work Sans 13, ink; enlaces Bold 13 subrayados (tokens: pie 12, texto-pie #8A5B57) | Fira Sans 14 Plomo; enlaces Rosa profundo SemiBold sin subrayado | Perfil (clienta y staff) |
 | 7 | Botón grande con borde | boton-contorno: borde 1,5 px #93615D, texto #93615D Work Sans Bold 16 | borde 1,5 px Plomo, texto Plomo Fira Sans SemiBold 16 | Acciones secundarias de página |
-| 8 | Acción destructiva | en los tableros: texto #A04640 sobre botón blanco; en la confirmación, borde 1,5 px y texto #A04640 (tokens: destructivo #A04640 con texto blanco) | se queda #A04640 (fuera del Brand Book), texto y borde sobre #FFFDFA, Fira SemiBold; 6,0:1 | Perfil, confirmación de cierre |
-| 9 | Avisos, banners y toasts | aviso de error #FFFBFB con borde y texto #A04640; aviso breve (toast) #93615D con texto blanco y sombra; aviso de línea en ink | aviso de error #FFFDFA con borde y texto #A04640; aviso breve Rosa profundo con texto #FFFDFA, sin sombra; aviso de línea en Plomo | Avisos, sin conexión, deshacer |
+| 8 | Acción destructiva | en los tableros: texto #A04640 en un botón blanco con línea; en la confirmación, borde 1,5 px y texto #A04640 (tokens: destructivo #A04640 con texto blanco) | se queda #A04640 (fuera del Brand Book): el texto en el botón #FFFDFA con línea #EFE1DD; en la confirmación, texto y borde; 6,0:1 | Perfil, confirmación de cierre |
+| 9 | Avisos, banners y toasts | aviso de error #FFFBFB con borde y texto #A04640; aviso breve (toast) #93615D con texto blanco y sombra; aviso de línea en ink; línea blanca translúcida en la tarjeta principal | aviso de error #FFFDFA con borde y texto #A04640; aviso breve Rosa profundo con texto #FFFDFA, sin sombra; aviso de línea en Plomo; en la tarjeta principal la línea #C8A09D | Avisos, sin conexión, deshacer |
 | 10 | Deshabilitado | en los tableros: el botón principal al 40 % de opacidad, con su motivo (tokens: rosa 50 con contorno rosa 400) | el botón principal 1.7.0 (Rosa profundo, Fira Bold 19) al 40 %, con su motivo | Botones y opciones sin acción |
 | 11 | Campo con error | en los tableros: borde 1,5 o 2 px #A04640 y el texto del error #A04640 (los tokens dicen error = ink) | se queda #A04640, borde y texto, en Fira Sans (6,0:1 sobre #FFFDFA) | Formularios de ambas apps |
 | 12 | Bordes blancos translúcidos sobre la tarjeta principal | relleno rgba(255,251,251,.14), borde rgba(255,251,251,.55 / .75): chips de asistencia y sueldo del staff | relleno #FFFDFA y borde 1 px Plomo, porque el blanco no se ve sobre #DABDB8 | Staff: asistencia, sueldo |
 | 13 | Velo detrás de una hoja | scrim rgba(147,97,93,.5) | rgba(74,74,74,.5) | Hojas y diálogos |
 | 14 | Cerrar una hoja (×) | rgba(147,97,93,.7) | Plomo al 70 %, rgba(74,74,74,.7) | Cabecera de hoja |
 | 15 | Visor de promociones | fondo #1E1716, controles #FFFBFB | se queda oscuro #1E1716, controles #FFFDFA | Promociones (clienta) |
-| 16 | Esqueletos de carga | rosa 200 #E7CCBF | #EFE1DD | Pantallas cargando |
-| 17 | Barras de progreso y de gráfico | pista rosa 500 #B78380 en la tarjeta principal; barras #B78380 y #E7CCBF en los pagos | en la tarjeta principal pista #FFFDFA y relleno Plomo; en los gráficos barras Rosa profundo y #EFE1DD | Reservas de una clase, pagos del staff |
+| 16 | Esqueletos de carga | rosa 200 #E7CCBF; en el lugar de la tarjeta principal, #E7CCBF con barras rosa 100 #F9E7DF | #EFE1DD sobre Marfil; en el lugar de la tarjeta principal, #DABDB8 con barras #EFE1DD, como la tarjeta cargada | Pantallas cargando |
+| 17 | Barras de progreso y de gráfico | pista rosa 500 #B78380 en la tarjeta principal; gráfico de pagos en #B78380, #E7CCBF y #93615D con puntos iguales | en la tarjeta principal pista #FFFDFA y relleno Plomo; en los gráficos segmentos y puntos en Plomo, Rosa empolvado y Rosa profundo, con los montos escritos al lado | Reservas de una clase, pagos del staff |
 | 18 | Asa de la hoja | rosa 300 #DAB9AB | Arena #D8C9BB | Toda hoja |
 | 19 | Rama decorativa | ill/rama.png en rosa 400 #CDA697 (también en C02 y E-I01 aprobados) | #C8A09D, el contorno de la paleta | Cabeceras con rama |
 
