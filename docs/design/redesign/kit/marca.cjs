@@ -54,10 +54,9 @@ const VARIANTS = {
   // 344k: the open questions of 344j drawn as proposals on real boards, not approved.
   propuesta: { key: 'propuesta', label: '1.7.0 propuesta', sub: 'sin aprobar', ink: MARCA.plomo, inkSoft: '#5E5A59', shadow: 'rgba(74,74,74,' },
 };
-// 344p: the owner's answer to 344o, drawn as proposals over the 1.7.0 look; the frozen-plan icon in two options.
+// 344p: the owner's answer to 344o, drawn as proposals over the 1.7.0 look.
 VARIANTS.p344 = { ...VARIANTS.propuesta, key: 'p344', label: '1.7.0 propuesta', sub: '344p, sin aprobar' };
-VARIANTS.p344a = { ...VARIANTS.propuesta, key: 'p344a', label: 'Opción A', sub: 'disco Rosa profundo' };
-VARIANTS.p344b = { ...VARIANTS.propuesta, key: 'p344b', label: 'Opción B', sub: 'disco con contorno cacao' };
+
 const VKS = ['antes', 'pulida'];
 // 344k: the fewest real boards that together show every open question of 344j (both apps, phone, tablet and Android tablet).
 // Each board names the open questions it visibly shows (checked by eye); each number must also match the table's signal in the board.
@@ -365,22 +364,26 @@ const ARTWORK = /<div style="position:relative;width:[\d.]+px;height:[\d.]+px;ov
 // 3 rose cards hold information only: their buttons go below the card as the app's primary button, like «Reservar otra clase»
 //   under the Inicio card; «Sube tu comprobante de transferencia» becomes «Subir comprobante», and «Cambiar fecha» and «Cancelar»
 //   become centred Rosa profundo links «Cambiar fecha · Cancelar cita» under it; in-card «… ›» links stay;
-// 4 the referral code in Crimson Pro SemiBold, 34 px for a typical code and down to 22 px for a 20-character one;
-// 5 the frozen-plan icon gets its 44 px disc back: A Rosa profundo with a #FFFDFA icon, B no fill with a 1 px cacao outline.
+// 4 the referral code is the card's hero, alone on its row in Crimson Pro SemiBold, 34 px down to 28 px for a 20-character code;
+//   the copy icon beside it becomes a cacao «Copiar» link with its icon, bottom left, on the row of «Editar código ›»;
+// 5 the frozen-plan card has no icon: it starts with «Viernes 27: plan congelado».
 const LINK = "display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:#93615D;text-decoration:none";
 const LINK_TEXT = "font-family:'Fira Sans',sans-serif;font-size:14px;font-weight:600;line-height:1.2";
 const SOLID = 'display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:0 16px;box-sizing:border-box;border-radius:18px;text-decoration:none;cursor:pointer;background:#93615D;color:#FFFFFF;border:1.5px solid #93615D';
 const textOf = (html) => html.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, '').trim();
-// The code is the card's hero: 34 px up to 12 characters, then smaller steps so a 20-character code still fits on one line in the
-// 262 px beside the copy icon on a phone (measured: «MARIA-FERNANDA-ROJAS» is 245 px at 22, «GABRIELA-ROJAS» 251 at 34).
-const codeSize = (code) => { const n = code.trim().length; return n <= 12 ? 34 : n <= 14 ? 32 : n <= 16 ? 28 : n <= 18 ? 25 : 22; };
+// The code has the card's full width (318 px on a phone): 34 px up to 16 characters, 30 up to 18 and 28 for 19 or 20, so
+// «MARIA-FERNANDA-ROJAS» still fits on one line.
+const codeSize = (code) => { const n = code.trim().length; return n <= 16 ? 34 : n <= 18 ? 30 : 28; };
 const p344 = (html, key) => {
   let r = html
     .replace(/(style="[^"]*?)background:transparent;border-radius:0;border:0;border-top:1px solid #EFE1DD;border-bottom:1px solid #EFE1DD;([^"]*"[^>]*data-c="plan")/g, '$1background:#FFFDFA;border-radius:20px;border:1px solid #DABDB8;$2');
   r = r.replace(/(<nav\b[\s\S]*?<\/nav>)|((?:border(?:-top|-bottom|-left|-right)?):1px solid )#EFE1DD/g, (m, nav, b) => (nav ? m : `${b}#DABDB8`));
   r = r.replace(/(<span style=")font-family:Oranienbaum,serif;font-size:\d+px;font-weight:400;line-height:1;([^"]*?)letter-spacing:-\.01em(">)([^<]*)(<\/span><a [^>]*aria-label="Copiar código")/g, (m, a, b, c, code, d) => `${a}font-family:'Crimson Pro',serif;font-size:${codeSize(code)}px;font-weight:600;line-height:1.1;${b}letter-spacing:0${c}${code}${d}`);
-  if (key === 'p344a') r = r.replace(/(<span style="width:44px;height:44px;border-radius:22px;)background:transparent;color:#6A4643;/g, '$1background:#93615D;color:#FFFDFA;');
-  if (key === 'p344b') r = r.replace(/(<span style="width:44px;height:44px;border-radius:22px;)background:transparent;color:#6A4643;/g, '$1background:transparent;border:1px solid #6A4643;box-sizing:border-box;color:#6A4643;');
+  // 5: the frozen-plan card loses its icon and the space it took.
+  r = r.replace(/<span style="width:44px;height:44px;border-radius:22px;background:transparent;color:#6A4643;[^"]*"><svg[\s\S]*?<\/svg><\/span>(<span style="[^"]*?);margin-top:4px">/g, '$1">');
+  // 4: the copy icon leaves the code's row and becomes «Copiar» at the bottom left, on the row of «Editar código ›».
+  r = r.replace(/<div style="display:flex;align-items:center;gap:12px">(<span style="font-family:'Crimson Pro'[^"]*">[^<]*<\/span>)<a style="[^"]*"( href="[^"]*") aria-label="Copiar código">(<svg[\s\S]*?<\/svg>)<\/a><\/div>([\s\S]*?)<div style="display:flex;justify-content:center;min-height:44px;align-items:center"><div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:4px;position:relative;min-height:44px;width:100%;box-sizing:border-box">(<a [\s\S]*?<\/a>)<\/div><\/div>/g,
+    (m, code, href, icon, between, edit) => `<div style="display:flex;align-items:center">${code}</div>${between}<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative;min-height:44px"><a style="display:inline-flex;align-items:center;gap:6px;min-height:44px;color:#6A4643;text-decoration:none;position:relative"${href} aria-label="Copiar código">${icon.replace(/width="20" height="20"/, 'width="18" height="18"')}<span style="${LINK_TEXT}">Copiar</span></a>${edit}</div>`);
   // 3: the card's buttons and their companion links go below it.
   // The actions sit 12 px under the card, as «Reservar otra clase» does on Inicio, whatever the screen's own gap.
   const before = r.slice(0, r.lastIndexOf('<div', r.search(/data-c="tarjeta-principal"/)));
@@ -439,7 +442,7 @@ const P344 = [
   ['C13c', 'client/phone/C13c-evaluacion-pagada-sin-comprobante.dc.html', [2, 3], ['antes', 'p344']],
   ['C13e', 'client/phone/C13e-evaluacion-pago-en-revision.dc.html', [2, 3], ['antes', 'p344']],
   ['C16', 'client/phone/C16-invita-a-una-amiga.dc.html', [2, 3, 4], ['antes', 'p344']],
-  ['C03g', 'client/phone/C03g-reservar-dia-congelado.dc.html', [5], ['antes', 'p344a', 'p344b']],
+  ['C03g', 'client/phone/C03g-reservar-dia-congelado.dc.html', [5], ['antes', 'p344']],
   ['E-N12T', 'staff/tablet/E-N12T-mi-agenda-no-vino.dc.html', [2, 3], ['antes', 'p344']],
 ];
 const { TABLA } = require('./tabla-1-7-0.cjs');
@@ -625,7 +628,7 @@ let y = 300 + Math.max(sysH, tabH) + 700;
 [...new Set(boards.map((b) => b.section))].forEach((s, i) => {
   index.notes[`n-${i}`] = { x: 0, y: y - 280, text: s, kind: 'title1', maxW: 9000 };
   let x = 0; let rowH = 0;
-  for (const id of [...new Set(boards.filter((b) => b.section === s).map((b) => b.file.replace(/^(antes|despues|alternativa|pulida|propuesta|p344|p344a|p344b)-/, '')))]) {
+  for (const id of [...new Set(boards.filter((b) => b.section === s).map((b) => b.file.replace(/^(antes|despues|alternativa|pulida|propuesta|p344)-/, '')))]) {
     for (const vk of boards.find((q) => q.file.endsWith(`-${id}`) && q.section === s).vks) {
       const b = boards.find((q) => q.file === `${vk}-${id}`);
       index.boards[b.file] = { x, y, w: b.w, h: b.h, title: b.title, is_interactive: true }; index.order.push(b.file);
