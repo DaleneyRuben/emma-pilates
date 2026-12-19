@@ -1,4 +1,5 @@
 import {
+  Chevron,
   colors,
   formatCancellationWindow,
   formatStartTime,
@@ -117,6 +118,7 @@ export function NextBookingHero({
               <Text tone="onRose" variant="enlace">
                 {link.label}
               </Text>
+              <Chevron size={16} strokeWidth={1.7} tone="onRose" />
             </Pressable>
           ))}
         </View>
@@ -126,7 +128,8 @@ export function NextBookingHero({
 }
 
 const styles = StyleSheet.create({
-  action: { alignSelf: "flex-start", justifyContent: "center", minHeight: 44 },
+  // 344n: «Cancelar reserva ›», a cacao link with its arrow, right-aligned at the card's foot.
+  action: { alignItems: "center", flexDirection: "row", gap: spacing.xxs, minHeight: 44 },
   content: { gap: 5 },
   figure: { height: 110, opacity: 0.9, position: "absolute", right: -12, top: 14, width: 150 },
   // The kit's note line: a rule of Arcilla over it, the clock and the deadline.
@@ -142,14 +145,15 @@ const styles = StyleSheet.create({
   hero: {
     ...surfaces.emphasis,
     overflow: "hidden",
-    paddingBottom: spacing.xs,
+    // 344n: 8 under a card that ends in a link.
+    paddingBottom: spacing.sm,
     paddingHorizontal: spacing.xlSm,
     paddingTop: spacing.lg,
   },
   heroBare: { paddingBottom: spacing.lg },
   hour: { marginTop: spacing.smd },
   line: { alignItems: "center", flexDirection: "row", gap: spacing.smd },
-  links: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xl },
+  links: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xl, justifyContent: "flex-end" },
   lineText: { flexShrink: 1 },
   pill: {
     alignSelf: "flex-start",
