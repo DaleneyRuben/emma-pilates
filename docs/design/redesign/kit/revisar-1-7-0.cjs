@@ -19,9 +19,9 @@ const path = require('path');
 // Playwright comes from the admin web's dependencies, in this checkout or, from a worktree, in the main one.
 const { chromium } = require(require.resolve('@playwright/test', { paths: [path.join(__dirname, '../../../../apps/admin-web'), path.join(__dirname, '../../../../../../../apps/admin-web')] }));
 
-const dir = process.argv[2];
+if (!process.argv[2]) throw new Error('usage: node revisar-1-7-0.cjs <design dir> [report.json]');
+const dir = path.resolve(process.argv[2]);
 const report = process.argv[3];
-if (!dir) throw new Error('usage: node revisar-1-7-0.cjs <design dir> [report.json]');
 const files = ['client/phone', 'client/tablet', 'staff/phone', 'staff/tablet']
   .flatMap((d) => fs.readdirSync(path.join(dir, d)).filter((f) => f.endsWith('.dc.html')).sort().map((f) => `${d}/${f}`));
 const VIEJO = ['#FEF6F2', '#F9F4F2', '#FFFBFB', '#F9E7DF', '#E7CCBF', '#DAB9AB', '#CDA697', '#B78380', '#9C6864', '#B68382', 'rgba(147,97,93', 'rgba(231,204,191', 'rgba(255,251,251', 'rgba(254,246,242', 'Lora', 'Work Sans'];
