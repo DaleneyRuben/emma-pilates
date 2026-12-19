@@ -27,9 +27,13 @@ The type families and colours do not change. Only these sizes do:
 
 The effect: list rows grow 1 px, the main card grows 2–3 px, and nothing wraps or overflows.
 
+On `E-I01`, the wider eyebrow pill «INSTRUCTORA · VIERNES 27 DE NOVIEMBRE» (302 px to 349 px) now ends close to the bell's «2» badge. They are 2 px apart and do not touch. This is accepted for the sample; the full conversion can shorten the label or move the badge.
+
 ## 2. A simpler tab bar
 
 The coloured disc behind the active tab is removed. The active tab's icon and label are Rosa profundo `#93615D`, which is 5.0:1 on the bar. The other tabs stay Plomo cálido.
+
+The active icon goes from 20 px, the size that fitted inside the disc, to 22 px like the others.
 
 ## 3. Booking confirmation: an implementation note only, not drawn
 
