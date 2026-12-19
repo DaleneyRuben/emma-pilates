@@ -31,6 +31,16 @@ describe("the Rosa Emma type scale", () => {
         fontSize: 20,
         lineHeight: 24,
       },
+      "hora-tarjeta": {
+        fontFamily: "CrimsonPro_600SemiBold",
+        fontSize: 28,
+        lineHeight: 32,
+      },
+      "hora-lista": {
+        fontFamily: "CrimsonPro_600SemiBold",
+        fontSize: 22,
+        lineHeight: 26,
+      },
       "cifra-grande": {
         fontFamily: "Oranienbaum_400Regular",
         fontSize: 38,
@@ -164,6 +174,8 @@ describe("the Rosa Emma type scale", () => {
       "titulo-seccion",
       "titulo-bloque",
       "titulo-lista",
+      "hora-tarjeta",
+      "hora-lista",
       "cifra-grande",
       "cifra",
       "destacado",

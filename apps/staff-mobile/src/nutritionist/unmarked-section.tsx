@@ -67,7 +67,7 @@ function UnmarkedRow({
       testID={`unmarked-${entry.evaluationId}`}
     >
       <View style={styles.timeColumn}>
-        <Text numberOfLines={1} tone={tone} variant="titulo-lista">
+        <Text numberOfLines={1} tone={tone} variant="hora-lista">
           {time}
         </Text>
         <Text tone={tone} variant="secundario">{`${entry.durationMinutes} min`}</Text>

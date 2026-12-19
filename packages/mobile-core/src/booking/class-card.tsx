@@ -245,7 +245,7 @@ export function ClassRow({
       <ClassThumb classType={typeName ?? title} />
       <View style={styles.body}>
         {/* No numberOfLines: at a large text size «08:00» grows, never «08:…». */}
-        <Text testID="class-row-time" tone={tone} variant="titulo-lista">
+        <Text testID="class-row-time" tone={tone} variant="hora-lista">
           {time}
         </Text>
         <Text tone={tone} variant="compacto-600">

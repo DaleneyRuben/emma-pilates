@@ -51,6 +51,10 @@ export const textVariants = {
   "titulo-bloque": face(typeFaces.serif, 24, 1.2),
   /** Redesign: a section's title over a list. */
   "titulo-lista": face(typeFaces.serif, 20, 1.2),
+  /** The main card's hour (344e, 344j): Crimson Pro SemiBold 28. */
+  "hora-tarjeta": face(typeFaces.serif, 28, 1.15),
+  /** A list's hour (344e, 344j): Crimson Pro SemiBold 22, read before the row's title. */
+  "hora-lista": face(typeFaces.serif, 22, 1.2),
   "cifra-grande": face(typeFaces.display, 38, 1.1),
   /** The referral code (344p): Crimson Pro SemiBold, 34 / 30 / 28 by length. */
   "codigo-34": face(typeFaces.serif, 34, 1.15),
@@ -105,6 +109,8 @@ export const largeTextVariants: readonly TextVariant[] = [
   "titulo-seccion",
   "titulo-bloque",
   "titulo-lista",
+  "hora-tarjeta",
+  "hora-lista",
   "cifra-grande",
   "cifra",
   "destacado",

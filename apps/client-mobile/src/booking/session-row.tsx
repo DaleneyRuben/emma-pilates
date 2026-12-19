@@ -65,7 +65,7 @@ export function SessionRow({
     >
       <ClassThumb classType={session.classTypeName} />
       <View style={styles.texts}>
-        <Text tone={tone} variant="titulo-lista">
+        <Text tone={tone} variant="hora-lista">
           {formatStartTime(session.startsAt)}
         </Text>
         <Text tone={tone} variant="compacto-600">

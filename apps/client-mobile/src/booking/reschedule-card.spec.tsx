@@ -161,7 +161,7 @@ describe("Client reschedule option card", () => {
     expect(card.getByTestId("class-thumb")).toBeOnTheScreen();
     expect(card.getByText(/^\d\d:\d\d$/)).toHaveStyle({
       fontFamily: "CrimsonPro_600SemiBold",
-      fontSize: 20,
+      fontSize: 22,
     });
     expect(card.getByText("Reformer Pilates")).toHaveStyle({ fontSize: 14 });
     expect(card.getByText("Emma Vargas · 8 lugares")).toHaveStyle({

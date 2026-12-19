@@ -108,7 +108,7 @@ describe("ClassRow in a ClassList", () => {
     expect(screen.queryByTestId("type-bar")).toBeNull();
     expect(screen.getByText("16:00")).toHaveStyle({
       fontFamily: "CrimsonPro_600SemiBold",
-      fontSize: 20,
+      fontSize: 22,
     });
     expect(screen.getByText("Reformer")).toHaveStyle({ fontFamily: "FiraSans_500Medium" });
     expect(screen.getByText("1 de 8")).toHaveStyle({ fontFamily: "FiraSans_500Medium" });

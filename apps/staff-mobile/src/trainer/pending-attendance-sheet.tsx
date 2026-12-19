@@ -64,7 +64,7 @@ export function PendingAttendanceSheet({
               testID={`pending-attendance-row-${item.sessionId}`}
             >
               <View style={styles.time}>
-                <Text variant="titulo-lista">{time}</Text>
+                <Text variant="hora-lista">{time}</Text>
                 <Text variant="secundario">{length}</Text>
               </View>
               <View style={styles.body}>

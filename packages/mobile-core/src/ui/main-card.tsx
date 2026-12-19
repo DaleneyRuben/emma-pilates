@@ -35,6 +35,8 @@ export type MainCardProps = {
   /** The text column's width, so a long title wraps before the drawing (kit `textW`). */
   textWidth?: number;
   title: string;
+  /** The title starts with the class's hour (344e, 344j): Crimson 28, read first. */
+  titleIsHour?: boolean;
 };
 
 // The drawing's aspect: the `_w` files are about 2 : 1 or square; height follows width.
@@ -59,6 +61,7 @@ export function MainCard({
   testID,
   textWidth = 230,
   title,
+  titleIsHour = false,
 }: MainCardProps) {
   const footer = emptyFooter || pill !== undefined || link !== undefined;
   return (
@@ -103,7 +106,7 @@ export function MainCard({
             {tag}
           </Text>
         )}
-        <Text tone="onRose" variant="titulo-seccion">
+        <Text tone="onRose" variant={titleIsHour ? "hora-tarjeta" : "titulo-seccion"}>
           {title}
         </Text>
         {lines.map((line) => (

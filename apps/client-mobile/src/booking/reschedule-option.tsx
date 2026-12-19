@@ -56,7 +56,7 @@ export function RescheduleOption({
     >
       <ClassThumb classType={session.classTypeName} />
       <View style={styles.body}>
-        <Text testID="reschedule-time" tone={tone} variant="titulo-lista">
+        <Text testID="reschedule-time" tone={tone} variant="hora-lista">
           {formatStartTime(session.startsAt)}
         </Text>
         <Text tone={tone} variant="compacto-600">
