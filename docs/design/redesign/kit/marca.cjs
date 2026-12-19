@@ -400,7 +400,7 @@ const cell = (w, txt, extra = '') => `<div style="width:${w}px;flex-shrink:0;pad
 const tabRows = TABLA.map((t, i) => `${i === 0 || TABLA[i - 1].grupo !== t.grupo ? `<div style="padding:28px 0 8px;font-family:'Crimson Pro',serif;font-weight:600;font-size:26px;color:${PL}">${t.grupo}</div>` : ''}<div style="display:flex;border-top:1px solid ${TINT.hilo};${t.fuente === 'abierta' ? `background:${MARCA.marfil};box-shadow:inset 4px 0 0 ${RP};padding-left:16px` : 'padding-left:20px'}">${cell(COLS[0], t.rol, 'font-weight:500')}${cell(COLS[1], t.antes)}${cell(COLS[2], t.nuevo, t.fuente === 'abierta' ? 'font-style:italic' : '')}${cell(COLS[3], t.donde)}${cell(COLS[4], t.fuente === 'abierta' ? `Pregunta abierta ${t.numero}` : t.tableros.split('-').join('\u2011'), `font-size:14px;${t.fuente === 'abierta' ? `color:${RP};font-weight:600` : ''}`)}</div>`).join('');
 const abiertas = TABLA.filter((t) => t.fuente === 'abierta').length;
 const tabHead = `<div style="display:flex;padding-left:20px;border-bottom:1px solid ${PL}">${['Rol', 'Antes (token o valor, letra, tamaño)', '1.7.0 (color, letra, tamaño)', 'Dónde aparece', 'De dónde sale'].map((h, i) => cell(COLS[i], h, 'font-weight:600;font-size:14px;letter-spacing:.08em;text-transform:uppercase')).join('')}</div>`;
-const tabH = 380 + TABLA.length * 53 + new Set(TABLA.map((t) => t.grupo)).size * 72;
+const tabH = 380 + TABLA.length * 56 + new Set(TABLA.map((t) => t.grupo)).size * 72;
 fs.writeFileSync(path.join(proj, 'TABLA-cambios.dc.html'), `<!doctype html>
 <html lang="es">
 <head>
