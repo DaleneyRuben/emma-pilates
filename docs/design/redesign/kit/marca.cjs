@@ -180,7 +180,7 @@ const plainTabs = (html) => html.replace(/<nav [^>]*data-c="barra-de-pestanas"[^
 // The main card is a flat, very soft Rosa empolvado tint (hilo); initials too; inputs are outlined in Arena cálida.
 // One-tap booking in the class list: an outlined «Reservar» button on each bookable row, the places in the meta line.
 const DIV = '1px solid #EFE1DD';
-const BOOK = '<span style="display:inline-flex;align-items:center;min-height:44px;flex-shrink:0"><span role="button" style="display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 14px;box-sizing:border-box;border-radius:18px;border:1.5px solid #93615D;color:#93615D;font-family:\'Fira Sans\',sans-serif;font-size:14px;font-weight:600;line-height:1;white-space:nowrap">Reservar</span></span>';
+const BOOK = '<span role="button" style="display:inline-flex;align-items:center;min-height:44px;flex-shrink:0"><span style="display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 14px;box-sizing:border-box;border-radius:18px;border:1.5px solid #93615D;color:#93615D;font-family:\'Fira Sans\',sans-serif;font-size:14px;font-weight:600;line-height:1;white-space:nowrap">Reservar</span></span>';
 const bookable = (row) => {
   const places = row.match(/<span style="[^"]*white-space:nowrap">(\d+ lugares)<\/span>/);
   const one = row.match(/<span style="[^"]*background:#93615D[^"]*" data-c="etiqueta">[\s\S]*?1 lugar<\/span><\/span>/);
