@@ -48,8 +48,26 @@ const VARIANTS = {
   // 344h: the owner chose the alternative and discarded «Tu diseño»; «pulida» fills the main card and quick links in Rosa empolvado.
   // 344i: release 1.7.0 is visual only, so the class list keeps today's rows (no per-row «Reservar»); one-tap waits for a later release.
   pulida: { key: 'pulida', label: 'Alternativa pulida', sub: 'versión 1.7.0', ink: MARCA.plomo, inkSoft: '#5E5A59', shadow: 'rgba(74,74,74,' },
+  // 344k: the open questions of 344j drawn as proposals on real boards, not approved.
+  propuesta: { key: 'propuesta', label: '1.7.0 propuesta', sub: 'sin aprobar', ink: MARCA.plomo, inkSoft: '#5E5A59', shadow: 'rgba(74,74,74,' },
 };
 const VKS = ['antes', 'pulida'];
+// 344k: the fewest real boards that together show every open question of 344j (both apps, phone, tablet and Android tablet).
+// Each board names the open questions it visibly shows (checked by eye); each number must also match the table's signal in the board.
+const PROPUESTAS = [
+  ['E-H12c', 'staff/phone/E-H12c.dc.html', [2, 3, 4, 13, 14, 17, 18, 19]],
+  ['C01b2b', 'client/phone/C01b2b-registrate-todos-los-errores-final.dc.html', [5, 11]],
+  ['C18s', 'client/phone/C18s-perfil-abajo.dc.html', [6, 8]],
+  ['C18l', 'client/phone/C18l-perfil-cerrar-sesion.dc.html', [3, 8, 13, 14, 18]],
+  ['C05g', 'client/phone/C05g-mis-reservas-avisos.dc.html', [9, 19]],
+  ['C05d2', 'client/phone/C05d2-historial-cargando.dc.html', [16, 19]],
+  ['C02v', 'client/phone/C02v-promocion-pantalla-completa.dc.html', [15]],
+  ['E-I14c', 'staff/phone/E-I14c.dc.html', [3, 12, 13, 14, 18, 19]],
+  ['E-D06c', 'staff/phone/E-D06c.dc.html', [4, 7]],
+  ['E-M12', 'staff/phone/E-M12.dc.html', [4, 9, 17]],
+  ['E-D35T', 'staff/tablet/E-D35T-detalle-del-sueldo.dc.html', [1, 4, 10]],
+  ['E-D31pT2', 'staff/tablet/E-D31pT2-sueldos-por-periodo-android.dc.html', [1, 4]],
+];
 
 // --- Type: Lora → Oranienbaum (page titles, the big hour and figures) or Crimson Pro SemiBold; Work Sans → Fira Sans. ----
 const FONTS = 'https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600&family=Fira+Sans:wght@300;400;500;600;700&family=Oranienbaum&display=swap';
@@ -111,7 +129,7 @@ const lightHero = (html, v) => {
     while (depth && (t = tag.exec(html))) depth += t[0] === '<div' ? 1 : -1;
     const end = t.index;
     const outer = m[1].replace(/background-color:[^;]*/, `background-color:${MARCA.rosaEmpolvado}`)
-      .replace(/background-image:linear-gradient\([^;]*\)\)?/, `background-image:linear-gradient(150deg,${MARCA.rosaEmpolvado},${MARCA.arena})`)
+      .replace(/background-image:linear-gradient\([^;]*\)\)?/g, `background-image:linear-gradient(150deg,${MARCA.rosaEmpolvado},${MARCA.arena})`)
       .replace(/color:#FFFDFA/, `color:${v.ink}`);
     const inner = html.slice(re.lastIndex, end).split(`color:${TINT.tarjeta}`).join(`color:${v.ink}`).split('rgba(255,253,250,').join('rgba(74,74,74,')
       .replace(/stroke="#FFFDFA"/g, `stroke="${v.ink}"`);
@@ -125,7 +143,7 @@ const lightHero = (html, v) => {
 // initials discs Rosa empolvado with Plomo letters, the active tab's disc Palo de rosa (white icon, 3.2:1 for a non-text mark),
 // the row icon discs Rosa empolvado and the plan ring's arc Palo de rosa.
 const colourDots = (html) => html
-  .replace(/background:#93615D;color:#FFFBFB;(display:inline-flex;align-items:center;justify-content:center[^"]*"[^>]*>)(?=<span)/g, `background:${MARCA.rosaEmpolvado};color:${MARCA.plomo};$1`)
+  .replace(/background:#93615D;color:#FFFBFB;(display:inline-flex;align-items:center;justify-content:center[^"]*"[^>]*>)(?=<span[^>]*>(?!\d+<))/g, `background:${MARCA.rosaEmpolvado};color:${MARCA.plomo};$1`)
   .replace(/background:#93615D;color:#FFFBFB;(display:inline-flex;align-items:center;justify-content:center[^"]*"[^>]*>)(?=<svg)/g, `background:${MARCA.paloDeRosa};color:#FFFFFF;$1`)
   .replace(/background:#F9E7DF;display:inline-flex/g, `background:${MARCA.rosaEmpolvado};display:inline-flex`)
   .replace(/stroke="#93615D"( stroke-width="[\d.]+" stroke-linecap="round" stroke-dasharray)/g, `stroke="${MARCA.paloDeRosa}"$1`);
@@ -146,14 +164,15 @@ const plainLinks = (html) => subtree(html, /<a [^>]*>/, (open, inner) => (open.i
 
 // 344d: the solid button in the Brand Book's own button colour, Palo de rosa, with a white label at 19 px Bold.
 // White on Palo de rosa is 3.20:1, which passes as large text (14 pt Bold and up) but not at 16 px.
-const paloButtons = (html) => subtree(html, /<[a-z]+ [^>]*data-c="boton-solido"[^>]*>/, (open, inner) => open
+// 344k: a solid button is the same role whether its board tags it boton-solido or boton with a solid Rosa profundo fill.
+const paloButtons = (html) => subtree(html, /<[a-z]+ (?:[^>]*data-c="boton-solido"[^>]*|[^>]*style="[^"]*background:#93615D;color:#FFFBFB;border:1\.5px solid #93615D[^"]*"[^>]*data-c="boton"[^>]*)>/, (open, inner) => open
   .replace('background:#93615D', `background:${MARCA.paloDeRosa}`).replace('color:#FFFBFB', 'color:#FFFFFF').replace('border:1.5px solid #93615D', `border:1.5px solid ${MARCA.paloDeRosa}`)
   + inner.replace(/font-size:16px/g, 'font-size:19px').replace(/font-weight:600/g, 'font-weight:700'));
 
 // 344d: what is selected (the chosen day, chip and row), the solid tags («1 lugar») and the counts keep today's Rosa profundo with
 // white text (5.11:1 at any size); Palo de rosa would be 3.20:1 on their 12 px labels. Every other solid Rosa profundo block
 // was already moved (buttons to Palo de rosa, initials to Rosa empolvado, the tab disc to Palo de rosa), so what is left is held.
-const keepSolidRosa = (html) => html.replace(/<[a-z]+ style="[^"]*background:#93615D[^"]*"[^>]*>/g, (open) => (open.includes('data-c="tarjeta-principal"') ? open : hold(open)));
+const keepSolidRosa = (html) => html.replace(/<[a-z]+ (?:[a-z-]+="[^"]*" )*style="[^"]*background:#93615D[^"]*"[^>]*>/g, (open) => (open.includes('data-c="tarjeta-principal"') ? open : hold(open)));
 
 // 344e: the hours a little larger. The main card's time line («09:00 · Mat Pilates») from Crimson 26 to 28 px, and the list
 // hours («09:00» alone) from Crimson 20 to 22 px. Only text that starts with an hour is touched.
@@ -196,14 +215,16 @@ const bookable = (row) => {
     .replace(/<\/a>$/, `${BOOK}</a>`);
 };
 const FLAT = ['lista', 'datos', 'sobre-la-clase', 'tarjeta', 'plan', 'acceso'];
+// 344k: every other white card (radius 20) goes flat too, as 344g says; a fixed footer and sheets keep their box.
+const KEEP_BOX = ['acceso', 'boton', 'boton-solido', 'boton-contorno', 'pie-de-accion', 'panel-de-pie', 'hoja', 'hoja-de-acceso'];
 const alternative = (html, book = true) => {
   const [head, nav = '', tail = ''] = html.split(/(<nav [^>]*data-c="barra-de-pestanas"[^>]*>[\s\S]*?<\/nav>)/);
   const flat = (h) => h
     .split('#B68382').join('#93615D')
     .replace(/box-shadow:(?!inset)[^;"]*;?/g, '')
-    .replace(/<([a-z]+) style="([^"]*)"([^>]*data-c="([a-z-]+)"[^>]*)>/g, (m, tag, st, rest, c) => (FLAT.includes(c)
+    .replace(/<([a-z]+) style="([^"]*)"([^>]*data-c="([a-z-]+)"[^>]*)>/g, (m, tag, st, rest, c) => (FLAT.includes(c) || (!KEEP_BOX.includes(c) && st.includes('background:#FFFDFA') && st.includes('border-radius:20px'))
       ? `<${tag} style="${st.replace('background:#FFFDFA', 'background:transparent').replace('border-radius:20px', 'border-radius:0').replace(`border:${DIV}`, c === 'acceso' ? 'border:0' : `border:0;border-top:${DIV};border-bottom:${DIV}`).replace(/padding:10px 8px 10px|padding:10px 14px/, 'padding:12px 0')}"${rest}>` : m))
-    .replace(/<div style="[^"]*" data-c="tarjeta-principal"/g, (m) => m.replace('background-color:#DABDB8', 'background-color:#EFE1DD').replace(/background-image:linear-gradient\(150deg,#DABDB8,#D8C9BB\)/, 'background-image:none'))
+    .replace(/<div style="[^"]*" data-c="tarjeta-principal"/g, (m) => m.replace('background-color:#DABDB8', 'background-color:#EFE1DD').replace(/background-image:linear-gradient\(150deg,#DABDB8,#D8C9BB\)/g, 'background-image:none'))
     .split('background:#DABDB8').join('background:#EFE1DD')
     .replace(/border-radius:14px;background:#FFFDFA;border:1px solid #C8A09D/g, 'border-radius:14px;background:#FFFDFA;border:1px solid #4A4A4A')
     .replace(/padding:10px 12px;min-height:48px/g, 'padding:12px 0;min-height:48px')
@@ -219,27 +240,45 @@ const polished = (html) => html
   .replace(/<div style="[^"]*" data-c="tarjeta-principal"/g, (m) => m.replace('background-color:#EFE1DD', 'background-color:#DABDB8'))
   .replace(/<a style="background:transparent;border-radius:0;border:0;([^"]*)" data-c="acceso"/g, '<a style="background:#DABDB8;border-radius:20px;border:0;$1" data-c="acceso"');
 
+// 344k: the proposals the 1.7.0 rules alone do not draw. On the light main card the staff's translucent white chips become
+// #FFFDFA with a 1 px Plomo outline; the decorative branch is recoloured to the palette's outline colour #C8A09D with an SVG colour filter.
+const proposal = (html) => subtree(html, /<div style="[^"]*"[^>]*data-c="tarjeta-principal"[^>]*>/, (open, inner) => open + inner
+  .split('background:rgba(74,74,74,.14)').join('background:#FFFDFA')
+  .replace(/border:1px solid rgba\(74,74,74,\.(?:55|75)\)/g, 'border:1px solid #4A4A4A'))
+  .replace(/(<img src="ill\/rama\.png"[^>]*?style=")([^"]*)"/g, (_, a, st) => `${a}${st};filter:url(#rama-propuesta)"`)
+  .replace(/^/, '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rama-propuesta" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.7843 0 0 0 0 0.6275 0 0 0 0 0.6157 0 0 0 1 0"/></filter></svg>');
+
 const theme = (body, v) => {
   let html = body.replace(/style="([^"]*)"/g, (_, s) => `style="${retype(s)}"`);
   html = plainTabs(readable(largerHours(keepSolidRosa(paloButtons(plainLinks(heroDetails(widerGround(colourDots(html)))))))));
   html = lightHero(recolour(html, v), v);
   if (v.key === 'pulida') return polished(alternative(release(html), false));
+  if (v.key === 'propuesta') return proposal(polished(alternative(release(html), false)));
   return v.key === 'alternativa' ? alternative(release(html)) : release(html);
 };
 
 // --- The prototype frame: a device around the screen and the before/A/B switch above it. ----------------------------------
 // 344d: the owner's five key phone screens for now; tablet and Android come with the full conversion.
 const SHOWN = ['C01h', 'C02', 'C03', 'C04', 'E-I01'];
-const ids = SAMPLE.flatMap((s) => s.boards.map(([id, file]) => ({ ...s, id, file }))).filter((b) => SHOWN.includes(b.id));
+const { TABLA } = require('./tabla-1-7-0.cjs');
+const ABIERTAS = TABLA.filter((t) => t.fuente === 'abierta');
+if (ABIERTAS.some((t) => !PROPUESTAS.some((b) => b[2].includes(t.numero)))) throw new Error('an open question is on no proposal board');
+const shownIds = SAMPLE.flatMap((s) => s.boards.map(([id, file]) => ({ ...s, id, file, vks: VKS }))).filter((b) => SHOWN.includes(b.id));
+const propIds = PROPUESTAS.map(([id, file, numeros]) => {
+  const src = fs.readFileSync(path.join(root, 'design', file), 'utf8'); const body = src.slice(src.indexOf('</helmet>'));
+  for (const n of numeros) if (!new RegExp(ABIERTAS.find((t) => t.numero === n).senal).test(body)) throw new Error(`${id} does not show open question ${n}`);
+  return { app: file.startsWith('staff/') ? 'Emma Pilates Staff' : 'Emma Pilates', screen: src.match(/<title>([^<]*)<\/title>/)[1].replace(/^[A-Z0-9-]+ (?:· )?/, ''), id, file, vks: ['antes', 'propuesta'], numeros };
+});
+const ids = [...shownIds, ...propIds];
 const byFile = new Map(ids.map((b) => [path.basename(b.file), b]));
 const name = (vk, id) => `${vk}-${id}.dc.html`;
-const relink = (html, vk) => html.replace(/href="([^"#][^"]*\.dc\.html)"/g, (_, f) => (byFile.has(f) ? `href="${name(vk, byFile.get(f).id)}"` : 'href="#"'));
+const relink = (html, vk) => html.replace(/href="([^"#][^"]*\.dc\.html)"/g, (_, f) => (byFile.has(f) && byFile.get(f).vks.includes(vk) ? `href="${name(vk, byFile.get(f).id)}"` : 'href="#"'));
 
 const FAM = "'Fira Sans',sans-serif";
 const chrome = (b, vk, w) => {
   const pill = (k) => { const on = k === vk; const v = VARIANTS[k];
     return `<a href="${name(k, b.id)}" style="text-decoration:none;display:flex;flex-direction:column;gap:2px;padding:10px 18px;border-radius:999px;${on ? `background:${MARCA.plomo};color:${MARCA.marfil}` : `background:#FFFFFF;color:${MARCA.plomo};box-shadow:inset 0 0 0 1px ${MARCA.arena}`}"><span style="font-family:${FAM};font-size:16px;font-weight:500">${v.short || v.label}</span><span style="font-family:${FAM};font-size:12px;opacity:.8">${v.sub}</span></a>`; };
-  return `<div style="width:${w}px;display:flex;flex-direction:column;gap:12px;margin-bottom:24px"><div style="font-family:${FAM};font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:${MARCA.paloDeRosa}">${b.app} · ${b.screen}</div><div style="font-family:Oranienbaum,serif;font-size:44px;line-height:1;color:${MARCA.plomo}">${VARIANTS[vk].label}</div><div style="display:flex;gap:10px;flex-wrap:wrap">${VKS.map(pill).join('')}</div></div>`;
+  return `<div style="width:${w}px;display:flex;flex-direction:column;gap:12px;margin-bottom:24px"><div style="font-family:${FAM};font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:${MARCA.paloDeRosa}">${b.app} · ${b.screen}</div><div style="font-family:Oranienbaum,serif;font-size:44px;line-height:1;color:${MARCA.plomo}">${VARIANTS[vk].label}</div><div style="display:flex;gap:10px;flex-wrap:wrap">${b.vks.map(pill).join('')}</div>${b.numeros ? `<div style="font-family:${FAM};font-size:16px;font-weight:600;color:#93615D">Preguntas abiertas de 344j que muestra: ${b.numeros.join(' · ')}</div>` : ''}</div>`;
 };
 const frame = (inner, w, h, kind) => {
   const pad = kind === 'phone' ? 12 : 20; const rad = kind === 'phone' ? 58 : 44;
@@ -261,11 +300,11 @@ for (const b of ids) {
   const style = src.match(/<style>([^<]*)<\/style>/)[1];
   for (const m of src.matchAll(/src="((?:ill\/)?[A-Za-z0-9_-]+\.png)"/g)) assets.add(`${path.dirname(b.file)}/${m[1]}`);
   const kind = b.file.includes('/phone/') ? 'phone' : 'tablet';
-  for (const vk of VKS) {
+  for (const vk of b.vks) {
     const v = VARIANTS[vk];
     const screenHtml = relink(vk === 'antes' ? body : theme(body, v), vk);
     const css = vk === 'antes' ? style : recolour(style, v);
-    const fw = pw + (kind === 'phone' ? 24 : 40); const bw = Math.max(fw, 560) + 64; const bh = ph + (kind === 'phone' ? 24 : 40) + 176 + 64;
+    const fw = pw + (kind === 'phone' ? 24 : 40); const bw = Math.max(fw, 560) + 64; const bh = ph + (kind === 'phone' ? 24 : 40) + 176 + 64 + (b.numeros ? 36 : 0);
     const html = `<!doctype html>
 <html lang="es">
 <head>
@@ -286,7 +325,7 @@ class Component extends DCLogic { renderVals() { return {}; } }
 `;
     for (const m of screenHtml.matchAll(/src="(ill\/[A-Za-z0-9_-]+\.png)"/g)) assets.add(`${path.dirname(b.file)}/${m[1]}`);
     fs.writeFileSync(path.join(proj, name(vk, b.id)), html);
-    boards.push({ file: name(vk, b.id), title: `${v.label} · ${title}`, w: bw, h: bh, section: `${b.app} · ${b.screen}`, vk, kind, screen: { w: pw, h: ph } });
+    boards.push({ file: name(vk, b.id), title: `${v.label} · ${title}`, w: bw, h: bh, section: b.numeros ? `344k · propuesta sin aprobar · preguntas ${b.numeros.join(', ')} · ${b.app} · ${b.screen}` : `${b.app} · ${b.screen}`, vk, kind, screen: { w: pw, h: ph }, vks: b.vks });
   }
 }
 for (const a of assets) { const base = a.replace(/^.*?\/(?:phone|tablet)\//, ''); const to = base.startsWith('ill/') ? base : base.replace('.png', `-${path.dirname(a).replace('/', '-')}.png`); fs.copyFileSync(path.join(root, 'design', a), path.join(proj, to)); }
@@ -300,7 +339,7 @@ const RP = '#93615D'; const W = TINT.tarjeta; const PL = MARCA.plomo; const RE =
 const roleCard = () => `<div style="display:flex;gap:40px;padding:32px;border-radius:24px;background:${MARCA.marfil};box-shadow:inset 0 0 0 1px ${TINT.hilo}">
 <div style="flex:1;display:flex;flex-direction:column;gap:14px"><span style="font-family:Oranienbaum,serif;font-size:34px;color:${PL}">Alternativa pulida</span><span style="font-family:${FAM};font-size:15px;line-height:1.5;color:${PL}">Títulos y textos en Plomo cálido. Un solo acento, Rosa profundo: el botón, lo elegido, las etiquetas, los contadores y los enlaces. La tarjeta principal y los accesos rápidos en Rosa empolvado, planos y sin sombra. Las listas sin cajas, con líneas finas. Los campos con borde Plomo.</span>
 <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="padding:13px 22px;border-radius:18px;background:${RP};color:#FFFFFF;font-family:${FAM};font-weight:700;font-size:19px">Reservar esta clase</span><span style="padding:12px 8px;color:${RP};font-family:${FAM};font-weight:600;font-size:14px">¿Olvidaste tu contraseña?</span></div>
-<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="width:40px;height:40px;border-radius:20px;background:${TINT.hilo};color:${PL};display:inline-flex;align-items:center;justify-content:center;font-family:${FAM};font-weight:600;font-size:14px">GT</span><span style="padding:8px 16px;border-radius:999px;background:${RP};color:${W};font-family:${FAM};font-weight:600;font-size:14px">Todas</span><span style="padding:4px 10px;border-radius:8px;background:${RP};color:${W};font-family:${FAM};font-weight:600;font-size:13px">1 lugar</span><span style="padding:7px 15px;border-radius:999px;border:1px solid ${TINT.contorno};background:${W};color:${PL};font-family:${FAM};font-weight:600;font-size:14px">Cadillac</span><span style="display:inline-flex;align-items:center;width:200px;height:44px;padding:0 14px;box-sizing:border-box;border-radius:14px;border:1px solid ${PL};background:${W};color:${PL};font-family:${FAM};font-size:14px">Correo electrónico</span></div></div>
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="width:40px;height:40px;border-radius:20px;background:${TINT.hilo};color:${PL};display:inline-flex;align-items:center;justify-content:center;font-family:${FAM};font-weight:600;font-size:14px">GT</span><span style="padding:8px 16px;border-radius:999px;background:${RP};color:${W};font-family:${FAM};font-weight:600;font-size:12px">Todas</span><span style="padding:4px 10px;border-radius:8px;background:${RP};color:${W};font-family:${FAM};font-weight:600;font-size:12px">1 lugar</span><span style="padding:7px 15px;border-radius:999px;border:1px solid ${TINT.contorno};background:${W};color:${PL};font-family:${FAM};font-weight:600;font-size:12px">Cadillac</span><span style="display:inline-flex;align-items:center;width:200px;height:44px;padding:0 14px;box-sizing:border-box;border-radius:14px;border:1px solid ${PL};background:${W};color:${PL};font-family:${FAM};font-size:14px">Correo electrónico</span></div></div>
 <div style="display:flex;flex-direction:column;gap:14px;width:440px"><div style="height:170px;border-radius:24px;padding:22px;box-sizing:border-box;background:${RE};color:${PL}"><div style="font-family:${FAM};font-size:14px;letter-spacing:.12em;text-transform:uppercase;font-weight:600">Tu próxima clase · lun 30</div><div style="font-family:'Crimson Pro',serif;font-weight:600;font-size:28px;margin-top:8px">09:00 · Mat Pilates</div><div style="font-family:${FAM};font-size:14px;margin-top:4px">Achumani · Daniela Ortiz</div><div style="font-family:${FAM};font-size:14px;font-weight:600;margin-top:20px">Ver mi reserva ›</div></div>
 <div style="display:flex;align-items:center;gap:10px;width:214px;padding:12px;box-sizing:border-box;border-radius:20px;background:${RE};color:${PL}"><span style="width:40px;height:40px;border-radius:20px;background:${TINT.hilo};flex-shrink:0"></span><span style="font-family:${FAM};font-size:14px;font-weight:500;line-height:1.3">Evaluación nutricional</span></div></div></div>`;
 const sysW = 1400; const sysH = 1380;
@@ -337,10 +376,9 @@ class Component extends DCLogic { renderVals() { return {}; } }
 `);
 
 // --- 344j: the «Tabla de cambios» board, one row per role, from tabla-1-7-0.cjs. Open questions are marked, never decided. -----------
-const { TABLA } = require('./tabla-1-7-0.cjs');
 const tabW = 2000; const COLS = [300, 500, 610, 300, 150];
 const cell = (w, txt, extra = '') => `<div style="width:${w}px;flex-shrink:0;padding:12px 16px 12px 0;box-sizing:border-box;font-family:${FAM};font-size:15px;line-height:1.4;color:${PL};${extra}">${txt}</div>`;
-const tabRows = TABLA.map((t, i) => `${i === 0 || TABLA[i - 1].grupo !== t.grupo ? `<div style="padding:28px 0 8px;font-family:'Crimson Pro',serif;font-weight:600;font-size:26px;color:${PL}">${t.grupo}</div>` : ''}<div style="display:flex;border-top:1px solid ${TINT.hilo};${t.fuente === 'abierta' ? `background:${MARCA.marfil};box-shadow:inset 4px 0 0 ${RP};padding-left:16px` : 'padding-left:20px'}">${cell(COLS[0], t.rol, 'font-weight:500')}${cell(COLS[1], t.antes)}${cell(COLS[2], t.nuevo, t.fuente === 'abierta' ? 'font-style:italic' : '')}${cell(COLS[3], t.donde)}${cell(COLS[4], t.fuente === 'abierta' ? 'Pregunta abierta' : t.tableros.split('-').join('\u2011'), `font-size:14px;${t.fuente === 'abierta' ? `color:${RP};font-weight:600` : ''}`)}</div>`).join('');
+const tabRows = TABLA.map((t, i) => `${i === 0 || TABLA[i - 1].grupo !== t.grupo ? `<div style="padding:28px 0 8px;font-family:'Crimson Pro',serif;font-weight:600;font-size:26px;color:${PL}">${t.grupo}</div>` : ''}<div style="display:flex;border-top:1px solid ${TINT.hilo};${t.fuente === 'abierta' ? `background:${MARCA.marfil};box-shadow:inset 4px 0 0 ${RP};padding-left:16px` : 'padding-left:20px'}">${cell(COLS[0], t.rol, 'font-weight:500')}${cell(COLS[1], t.antes)}${cell(COLS[2], t.nuevo, t.fuente === 'abierta' ? 'font-style:italic' : '')}${cell(COLS[3], t.donde)}${cell(COLS[4], t.fuente === 'abierta' ? `Pregunta abierta ${t.numero}` : t.tableros.split('-').join('\u2011'), `font-size:14px;${t.fuente === 'abierta' ? `color:${RP};font-weight:600` : ''}`)}</div>`).join('');
 const abiertas = TABLA.filter((t) => t.fuente === 'abierta').length;
 const tabHead = `<div style="display:flex;padding-left:20px;border-bottom:1px solid ${PL}">${['Rol', 'Antes (token o valor, letra, tamaño)', '1.7.0 (color, letra, tamaño)', 'Dónde aparece', 'De dónde sale'].map((h, i) => cell(COLS[i], h, 'font-weight:600;font-size:14px;letter-spacing:.08em;text-transform:uppercase')).join('')}</div>`;
 const tabH = 380 + TABLA.length * 53 + new Set(TABLA.map((t) => t.grupo)).size * 72;
@@ -376,8 +414,8 @@ let y = 300 + Math.max(sysH, tabH) + 700;
 [...new Set(boards.map((b) => b.section))].forEach((s, i) => {
   index.notes[`n-${i}`] = { x: 0, y: y - 280, text: s, kind: 'title1', maxW: 9000 };
   let x = 0; let rowH = 0;
-  for (const id of [...new Set(boards.filter((b) => b.section === s).map((b) => b.file.replace(/^(antes|despues|alternativa|pulida)-/, '')))]) {
-    for (const vk of VKS) {
+  for (const id of [...new Set(boards.filter((b) => b.section === s).map((b) => b.file.replace(/^(antes|despues|alternativa|pulida|propuesta)-/, '')))]) {
+    for (const vk of boards.find((q) => q.file.endsWith(`-${id}`) && q.section === s).vks) {
       const b = boards.find((q) => q.file === `${vk}-${id}`);
       index.boards[b.file] = { x, y, w: b.w, h: b.h, title: b.title, is_interactive: true }; index.order.push(b.file);
       x += b.w + 60; rowH = Math.max(rowH, b.h);
