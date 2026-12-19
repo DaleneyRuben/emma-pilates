@@ -1,5 +1,5 @@
 // Follow-up 344: the apps in the Brand Book (2026-12-17) on a small sample of boards, as a clickable before/after on a Claude Design canvas.
-// It reads the approved boards from design/ unchanged («Antes») and re-themes them the way the shared tokens would («Después»):
+// It reads the boards as they were before 1.7.0 («Antes», commit ANTES below) and re-themes them the way the shared tokens would («Después»):
 // the Rosa Emma scale moves to the Brand Book palette, Lora and Work Sans move to Oranienbaum, Crimson Pro and Fira Sans.
 // «Después» is the owner's choice (344d): variant A of 344a, Plomo cálido ink with a light Rosa empolvado main card,
 // plus text links in Rosa profundo without underline.
@@ -9,11 +9,20 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.join(__dirname, '..', '..', '..', '..');
+// Since 344q the boards in design/ are themselves 1.7.0. The generator draws from the boards as they were before it, which
+// commit ANTES holds: git archive puts that design/ in a folder beside <out> once, and the generator reads «Antes» from there.
+const ANTES = '01c056dc8';
 // Phase 2 (owner, 2026-12-18): `node marca.cjs --convertir <out dir>` converts every client and staff board in design/ to 1.7.0
 // (the approved table of 344j with its 19 questions as drawn in 344k, rosa cacao of 344l–344n) into <out dir>/design/…, same names.
 const CONVERT = process.argv[2] === '--convertir';
 const out = CONVERT ? process.argv[3] : process.argv[2];
 if (!out) throw new Error('usage: node marca.cjs [--convertir] <out dir>');
+const antes = path.join(path.dirname(path.resolve(out)), `.antes-${ANTES}`);
+if (!fs.existsSync(path.join(antes, 'design'))) {
+  fs.mkdirSync(antes, { recursive: true });
+  require('child_process').execSync(`git -C "${root}" archive ${ANTES} design/client design/staff design/system/support.js | tar -x -C "${antes}"`);
+}
+const BEFORE_DESIGN = path.join(antes, 'design');
 
 // --- The sample: five screens per app, every phone and tablet board each one has. -------------------------------------
 const SAMPLE = [
@@ -132,23 +141,13 @@ const widerGround = (html) => html
 
 // In A the main card is the one large colour block: Rosa empolvado to Arena cálida with Plomo text (5.0:1 and 5.5:1);
 // the solid button stays the screen's one dark block.
-const lightHero = (html, v) => {
-  const re = /<div style="([^"]*)"([^>]*data-c="tarjeta-principal"[^>]*)>/g;
-  let res = ''; let last = 0; let m;
-  while ((m = re.exec(html))) {
-    let depth = 1; let i = re.lastIndex; const tag = /<\/?div\b/g; tag.lastIndex = i; let t;
-    while (depth && (t = tag.exec(html))) depth += t[0] === '<div' ? 1 : -1;
-    const end = t.index;
-    const outer = m[1].replace(/background-color:[^;]*/, `background-color:${MARCA.rosaEmpolvado}`)
-      .replace(/background-image:linear-gradient\([^;]*\)\)?/g, `background-image:linear-gradient(150deg,${MARCA.rosaEmpolvado},${MARCA.arena})`)
-      .replace(/color:#FFFDFA/, `color:${v.ink}`);
-    const inner = html.slice(re.lastIndex, end).split(`color:${TINT.tarjeta}`).join(`color:${v.ink}`).split('rgba(255,253,250,').join('rgba(74,74,74,')
-      .replace(/stroke="#FFFDFA"/g, `stroke="${v.ink}"`);
-    res += html.slice(last, m.index) + `<div style="${outer}"${m[2]}>` + inner;
-    last = end;
-  }
-  return res + html.slice(last);
-};
+// The main card may be a <div> or, where the whole card opens the class, an <a>.
+const lightHero = (html, v) => subtree(html, /<(?:div|a) style="[^"]*"[^>]*data-c="tarjeta-principal"[^>]*>/, (open, inner) => open
+  .replace(/style="([^"]*)"/, (_, st) => `style="${st.replace(/background-color:[^;]*/, `background-color:${MARCA.rosaEmpolvado}`)
+    .replace(/background-image:linear-gradient\([^;]*\)\)?/g, `background-image:linear-gradient(150deg,${MARCA.rosaEmpolvado},${MARCA.arena})`)
+    .replace(/color:#FFFDFA/, `color:${v.ink}`)}"`)
+  + inner.split(`color:${TINT.tarjeta}`).join(`color:${v.ink}`).split('rgba(255,253,250,').join('rgba(74,74,74,')
+    .replace(/stroke="#FFFDFA"/g, `stroke="${v.ink}"`));
 
 // A also moves the small solid circles to brand colour, so a screen with no main card (Perfil, Clientas) is not grey:
 // initials discs Rosa empolvado with Plomo letters, the active tab's disc Palo de rosa (white icon, 3.2:1 for a non-text mark),
@@ -162,7 +161,7 @@ const colourDots = (html) => html
   .replace(/stroke="#93615D"( stroke-width="[\d.]+" stroke-linecap="round" stroke-dasharray)/g, `stroke="${MARCA.paloDeRosa}"$1`);
 
 // Inside A's light main card: the illustration in its Rosa profundo line instead of white, and the bookings bar filled in Plomo on a white track.
-const heroDetails = (html) => subtree(html, /<div style="[^"]*"[^>]*data-c="tarjeta-principal"[^>]*>/, (open, inner) => open + inner
+const heroDetails = (html) => subtree(html, /<(?:div|a) style="[^"]*"[^>]*data-c="tarjeta-principal"[^>]*>/, (open, inner) => open + inner
   .replace(/src="ill\/([a-z]+)_w\.png"/g, 'src="ill/$1.png"')
   .replace(/(<div style="height:8px;border-radius:4px;background:)#B78380([^>]*>)<span style="([^"]*?)background:#FFFBFB/g, `$1#FFFBFB$2<span style="$3background:${MARCA.plomo}`));
 
@@ -240,7 +239,7 @@ const alternative = (html, book = true) => {
     .replace(/box-shadow:(?!inset)[^;"]*;?/g, '')
     .replace(/<([a-z]+) style="([^"]*)"([^>]*data-c="([a-z-]+)"[^>]*)>/g, (m, tag, st, rest, c) => (FLAT.includes(c) || (!KEEP_BOX.includes(c) && st.includes('background:#FFFDFA') && st.includes('border-radius:20px'))
       ? `<${tag} style="${st.replace('background:#FFFDFA', 'background:transparent').replace('border-radius:20px', 'border-radius:0').replace(`border:${DIV}`, c === 'acceso' ? 'border:0' : `border:0;border-top:${DIV};border-bottom:${DIV}`).replace(/padding:10px 8px 10px|padding:10px 14px/, 'padding:12px 0')}"${rest}>` : m))
-    .replace(/<div style="[^"]*" data-c="tarjeta-principal"/g, (m) => m.replace('background-color:#DABDB8', 'background-color:#EFE1DD').replace(/background-image:linear-gradient\(150deg,#DABDB8,#D8C9BB\)/g, 'background-image:none'))
+    .replace(/<(?:div|a) style="[^"]*"(?: href="[^"]*")? data-c="tarjeta-principal"/g, (m) => m.replace('background-color:#DABDB8', 'background-color:#EFE1DD').replace(/background-image:linear-gradient\(150deg,#DABDB8,#D8C9BB\)/g, 'background-image:none'))
     .split('background:#DABDB8').join('background:#EFE1DD')
     .replace(/border-radius:14px;background:#FFFDFA;border:1px solid #C8A09D/g, 'border-radius:14px;background:#FFFDFA;border:1px solid #4A4A4A')
     .replace(/padding:10px 12px;min-height:48px/g, 'padding:12px 0;min-height:48px')
@@ -253,12 +252,12 @@ const alternative = (html, book = true) => {
 // 344h, «Alternativa pulida»: the alternative with only two changes. The main card (and the C04 hour card) is filled with
 // Rosa empolvado #DABDB8 itself, flat; the quick links on Inicio become flat boxes in the same fill. Plomo on it is 5.04:1.
 const polished = (html) => html
-  .replace(/<div style="[^"]*" data-c="tarjeta-principal"/g, (m) => m.replace('background-color:#EFE1DD', 'background-color:#DABDB8'))
+  .replace(/<(?:div|a) style="[^"]*"(?: href="[^"]*")? data-c="tarjeta-principal"/g, (m) => m.replace('background-color:#EFE1DD', 'background-color:#DABDB8'))
   .replace(/<a style="background:transparent;border-radius:0;border:0;([^"]*)" data-c="acceso"/g, '<a style="background:#DABDB8;border-radius:20px;border:0;$1" data-c="acceso"');
 
 // 344k: the proposals the 1.7.0 rules alone do not draw. On the light main card the staff's translucent white chips become
 // #FFFDFA with a 1 px Plomo outline; the decorative branch is recoloured to the palette's outline colour #C8A09D with an SVG colour filter.
-const proposal = (html) => subtree(html, /<div style="[^"]*"[^>]*data-c="tarjeta-principal"[^>]*>/, (open, inner) => open + inner
+const proposal = (html) => subtree(html, /<(?:div|a) style="[^"]*"[^>]*data-c="tarjeta-principal"[^>]*>/, (open, inner) => open + inner
   .split('background:rgba(74,74,74,.14)').join('background:#FFFDFA')
   .replace(/border:1px solid rgba\(74,74,74,\.(?:55|75)\)/g, 'border:1px solid #4A4A4A'))
   .replace(/(<img src="ill\/rama\.png"[^>]*?style=")([^"]*)"/g, (_, a, st) => `${a}${st};filter:url(#rama-propuesta)"`)
@@ -307,7 +306,7 @@ const cacao = (html) => subtree(html, /<[a-z]+ [^>]*style="[^"]*background(?:-co
 // Tags become plain cacao text in the eyebrow style (Fira SemiBold 14, uppercase), the «+2 clases» chip a cacao link with its arrow,
 // the QR thumbnail (an icon, not a code) loses its box, and the bookings track is #EFE1DD with a cacao fill.
 const EYEBROW = "font-family:'Fira Sans',sans-serif;font-size:14px;font-weight:600;line-height:1.2;letter-spacing:.12em;text-transform:uppercase";
-const onCard = (html, fn) => subtree(html, /<div style="[^"]*background-color:#DABDB8[^"]*"[^>]*data-c="tarjeta-principal"[^>]*>/, (open, inner) => open + fn(inner));
+const onCard = (html, fn) => subtree(html, /<(?:div|a) style="[^"]*background-color:#DABDB8[^"]*"[^>]*data-c="tarjeta-principal"[^>]*>/, (open, inner) => open + fn(inner));
 // 344o (proposal, not approved): the white pieces 344j did not cover on the rose cards of the other screens.
 // 1 a button on the card is the app's primary button: solid Rosa profundo, white Fira Bold 19, 52 px; where a card carries two,
 //   the first stays the button and the second becomes a cacao link with an arrow on its own row, like «Cancelar reserva ›»;
@@ -456,16 +455,16 @@ const ABIERTAS = TABLA.filter((t) => t.fuente === 'abierta');
 if (ABIERTAS.some((t) => !PROPUESTAS.some((b) => b[2].includes(t.numero)))) throw new Error('an open question is on no proposal board');
 const shownIds = SAMPLE.flatMap((s) => s.boards.map(([id, file]) => ({ ...s, id, file, vks: VKS }))).filter((b) => SHOWN.includes(b.id));
 const propIds = PROPUESTAS.map(([id, file, numeros]) => {
-  const src = fs.readFileSync(path.join(root, 'design', file), 'utf8'); const body = src.slice(src.indexOf('</helmet>'));
+  const src = fs.readFileSync(path.join(BEFORE_DESIGN, file), 'utf8'); const body = src.slice(src.indexOf('</helmet>'));
   for (const n of numeros) if (!new RegExp(ABIERTAS.find((t) => t.numero === n).senal).test(body)) throw new Error(`${id} does not show open question ${n}`);
   return { app: file.startsWith('staff/') ? 'Emma Pilates Staff' : 'Emma Pilates', screen: src.match(/<title>([^<]*)<\/title>/)[1].replace(/^[A-Z0-9-]+ (?:· )?/, ''), id, file, vks: ['antes', 'propuesta'], numeros };
 });
 const coveredIds = CUBIERTOS.map(([id, file, roles]) => {
-  const src = fs.readFileSync(path.join(root, 'design', file), 'utf8');
+  const src = fs.readFileSync(path.join(BEFORE_DESIGN, file), 'utf8');
   return { app: file.startsWith('staff/') ? 'Emma Pilates Staff' : 'Emma Pilates', screen: src.match(/<title>([^<]*)<\/title>/)[1].replace(/^[A-Z0-9-]+ (?:· )?/, ''), id, file, vks: ['antes', 'propuesta'], roles };
 });
 const p344Ids = P344.map(([id, file, piezas, vks]) => {
-  const src = fs.readFileSync(path.join(root, 'design', file), 'utf8');
+  const src = fs.readFileSync(path.join(BEFORE_DESIGN, file), 'utf8');
   return { app: file.startsWith('staff/') ? 'Emma Pilates Staff' : 'Emma Pilates', screen: src.match(/<title>([^<]*)<\/title>/)[1].replace(/^[A-Z0-9-]+ (?:· )?/, ''), id, file, vks, piezas };
 });
 const ids = [...shownIds, ...propIds, ...coveredIds, ...p344Ids];
@@ -513,7 +512,7 @@ if (CONVERT) {
   const v = VARIANTS.p344;
   let n = 0;
   for (const dir of ['client/phone', 'client/tablet', 'staff/phone', 'staff/tablet']) {
-    const from = path.join(root, 'design', dir); const to = path.join(out, 'design', dir);
+    const from = path.join(BEFORE_DESIGN, dir); const to = path.join(out, 'design', dir);
     fs.mkdirSync(to, { recursive: true });
     for (const f of fs.readdirSync(from).filter((x) => x.endsWith('.dc.html')).sort()) {
       const src = fs.readFileSync(path.join(from, f), 'utf8');
@@ -537,7 +536,7 @@ fs.mkdirSync(path.join(proj, 'ill'), { recursive: true });
 const assets = new Set();
 const boards = [];
 for (const b of ids) {
-  const src = fs.readFileSync(path.join(root, 'design', b.file), 'utf8');
+  const src = fs.readFileSync(path.join(BEFORE_DESIGN, b.file), 'utf8');
   const title = src.match(/<title>([^<]*)<\/title>/)[1];
   const [, pw, ph] = src.match(/"\$preview":\{"width":(\d+),"height":(\d+)\}/).map(Number);
   const folder = path.dirname(b.file).replace('/', '-'); // the client tablet carries its own emma-logo.png, so each folder's logo keeps its own name

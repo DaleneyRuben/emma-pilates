@@ -10,6 +10,9 @@
 //   fondo        a background colour outside the 1.7.0 surfaces
 //   contraste    text under 4.5:1 (3:1 when large) or an icon under 3:1, unless it is disabled (opacity under 1)
 //   imagen       an image that does not load
+//   tarjeta-principal  a main card that is not flat Rosa empolvado
+//   oscuro       a large Plomo or black surface outside the keyboard and the system's own windows (the promotion viewer's
+//                #1E1716 is the table's, row 58)
 //   tarjeta-blanca  a white box with the card radius 20 left as a card (the table makes it flat; not the plan summary)
 //   desborde     text wider than its box, or taller than a box of fixed height
 //   viejo        an old colour or font left in the source (Rosa Emma tints, Lora, Work Sans)
@@ -59,6 +62,7 @@ const inPage = () => {
   const add = (regla, el, detalle) => out.push({ regla, texto: name(el), detalle });
   const screen = document.querySelector('[data-c="pantalla"]') || document.body;
   for (const el of screen.querySelectorAll('*')) {
+    if (['SCRIPT', 'STYLE', 'TEMPLATE', 'HELMET'].includes(el.tagName) || el.closest('script,style,template,helmet')) continue;
     // A promotion's artwork stands for the studio's uploaded image (344o, piece 7): its colours are its own.
     if (el.closest('[style*="linear-gradient(120deg"]')) continue;
     const s = getComputedStyle(el);
@@ -72,7 +76,10 @@ const inPage = () => {
     // A white card left as a box (the table makes white cards flat; only the plan summary, sheets, fields and the tab bar keep one).
     { const q = el.getBoundingClientRect();
       if (['#FFFDFA', '#FFFFFF'].includes(bgc.hex) && parseFloat(s.borderTopLeftRadius) === 20 && q.width >= 240 && q.height >= 56 && !el.closest('nav,[data-c="aviso-push"],[data-c="plan"],[data-c^="hoja"],[role="dialog"],[data-c="campo"],[data-c="pie-de-accion"],[data-c="panel-de-pie"],[style*="linear-gradient(120deg"]') && !el.querySelector('input,textarea') && !hidden(el)) add('tarjeta-blanca', el, `${Math.round(q.width)}x${Math.round(q.height)} r=${s.borderTopLeftRadius}`); }
-    if (hidden(el)) continue;
+    // The main card is flat Rosa empolvado; nothing large is dark outside the promotion viewer.
+    if (el.getAttribute('data-c') === 'tarjeta-principal' && !hidden(el) && (bgc.hex !== '#DABDB8' || s.backgroundImage !== 'none')) add('tarjeta-principal', el, `${bgc.hex} ${s.backgroundImage.slice(0, 60)}`);
+    { const q = el.getBoundingClientRect();
+      if ((['#4A4A4A', '#000000'].includes(bgc.hex) && bgc.a > 0.5 || /rgb\(94, 90, 89\)|rgb\(74, 74, 74\)/.test(s.backgroundImage)) && q.width >= 200 && q.height >= 60 && !el.closest('[data-c="visor"],[data-c="teclado"],[data-c="ventana-del-sistema"],[data-c="velo"]') && !hidden(el)) add('oscuro', el, `${bgc.hex} ${Math.round(q.width)}x${Math.round(q.height)}`); }
     // Text that draws outside its own box or a box around it (a label wider than its button, an eyebrow that wraps out of a
     // 26 px pill). Absolutely placed pieces (badges, rings) and boxes that clip or scroll are left alone.
     const texts = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim());
