@@ -1,0 +1,35 @@
+# Follow-up 344h: «Alternativa pulida»
+
+Targets: the 344 sample in `design/system/marca-344/`, five new `pulida-…` boards (`C01h`, `C02`, `C03`, `C04`, `E-I01`).
+
+Written 2026-12-18. The owner prefers the «Alternativa competitiva» of [344g](./344g-brand-book-competitive-alternative.md) and discards «Tu diseño» ([344f](./344f-brand-book-readable-text-plain-tabs.md)). «Alternativa pulida» is 344g with only these two changes.
+
+## 1. The main card in Rosa empolvado
+
+- The main card on `C02` («Tu próxima clase») and `E-I01` («Próxima»), and the hour card on `C04`, go from the soft tint `#EFE1DD` to the Brand Book's Rosa empolvado `#DABDB8` itself.
+- They stay flat, with no shadow. The illustration stays and the text stays Plomo cálido.
+- Plomo on `#DABDB8` is 5.04:1, which passes at every size on the card: the eyebrow, the time line, the meta and the in-card links («Ver mi reserva ›», «Ver la lista ›»). The white pills on the card («En 3 días», the `C04` date) keep their own background.
+
+## 2. The quick links as flat boxes
+
+- On `C02`, «Evaluación nutricional» and «Invita a una amiga» become flat boxes in the same `#DABDB8` as the card, with 20 px corners and no shadow or border.
+- Their icon discs stay the soft `#EFE1DD`, slightly lighter than the box. The Plomo icons stay above 3:1.
+
+## Nothing else changes
+
+Every other part of the five screens is identical to 344g. Screen-area pixel difference after rendering, counting only pixels that change by more than a small threshold:
+
+| Screen | vs 344g | vs Antes | 344g vs Antes |
+|---|---|---|---|
+| `C01h` | 0.0% | 13.8% | 13.8% |
+| `C02` | 25.1%, only the card and quick-link area | 49.3% | 44.0% |
+| `C03` | 0.0% | 30.1% | 30.1% |
+| `C04` | 17.3%, only the hour card | 38.5% | 38.0% |
+| `E-I01` | 19.7%, only the main card | 43.2% | 42.8% |
+
+Every «pulida» board is at least as far from «Antes» as 344g is, so nothing drifted back toward today's app.
+
+## Canvas
+
+- Each screen has three columns: **Antes | Alternativa | Alternativa pulida**.
+- «Tu diseño» leaves the canvas and the export. Its `despues-…` boards remain in git history only.
