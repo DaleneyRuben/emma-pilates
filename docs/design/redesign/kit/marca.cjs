@@ -150,9 +150,15 @@ const paloButtons = (html) => subtree(html, /<[a-z]+ [^>]*data-c="boton-solido"[
 // was already moved (buttons to Palo de rosa, initials to Rosa empolvado, the tab disc to Palo de rosa), so what is left is held.
 const keepSolidRosa = (html) => html.replace(/<[a-z]+ style="[^"]*background:#93615D[^"]*"[^>]*>/g, (open) => (open.includes('data-c="tarjeta-principal"') ? open : hold(open)));
 
+// 344e: the hours a little larger. The main card's time line («09:00 · Mat Pilates») from Crimson 26 to 28 px, and the list
+// hours («09:00» alone) from Crimson 20 to 22 px. Only text that starts with an hour is touched.
+const largerHours = (html) => html
+  .replace(/(<span style="font-family:'Crimson Pro',serif;font-size:)26(px;[^"]*">\d\d:\d\d · )/g, '$128$2')
+  .replace(/(<span style="font-family:'Crimson Pro',serif;font-size:)20(px;[^"]*">\d\d:\d\d<)/g, '$122$2');
+
 const theme = (body, v) => {
   let html = body.replace(/style="([^"]*)"/g, (_, s) => `style="${retype(s)}"`);
-  html = keepSolidRosa(paloButtons(plainLinks(heroDetails(widerGround(colourDots(html))))));
+  html = largerHours(keepSolidRosa(paloButtons(plainLinks(heroDetails(widerGround(colourDots(html)))))));
   html = lightHero(recolour(html, v), v);
   return release(html);
 };
