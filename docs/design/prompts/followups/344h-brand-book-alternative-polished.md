@@ -29,6 +29,24 @@ Every other part of the five screens is identical to 344g. Screen-area pixel dif
 
 Every «pulida» board is at least as far from «Antes» as 344g is, so nothing drifted back toward today's app.
 
+## The system board
+
+`SYS-marca` now documents the chosen direction (owner, 2026-12-18), with no new visual decisions:
+
+- The intro says the owner chose the Alternativa pulida: Plomo cálido text and one accent, Rosa profundo.
+- The swatch roles:
+  - Plomo cálido: titles, text and the field outline.
+  - Palo de rosa: a Brand Book colour not used in the apps.
+  - Rosa empolvado: the main card and quick links, flat; its very soft tint `#EFE1DD` for initials and icon circles.
+  - Rosa profundo: the only accent, for the button, what is selected, tags, counts and links.
+  - Arena cálida and Marfil: unchanged.
+- The card «Alternativa pulida» shows:
+  - the Rosa profundo solid button, the outlined «Reservar» and a Rosa profundo link;
+  - the soft «GT», the Rosa profundo «Todas» and «1 lugar», the «Cadillac» chip;
+  - a field with a Plomo outline;
+  - the flat Rosa empolvado main card and one quick-link box.
+- The board is 1400 × 1380 px.
+
 ## Canvas
 
 - Each screen has three columns: **Antes | Alternativa | Alternativa pulida**.
