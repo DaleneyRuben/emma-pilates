@@ -17,15 +17,15 @@ Written 2026-12-18. The owner prefers the «Alternativa competitiva» of [344g](
 
 ## Nothing else changes
 
-Every other part of the five screens is identical to 344g. Screen-area pixel difference after rendering, counting only pixels that change by more than a small threshold:
+Every other part of the five screens is identical to 344g. The screen-area pixel difference after rendering (390 × 844) counts a pixel as changed when any colour channel differs by more than 8. The independent check measured the same numbers:
 
 | Screen | vs 344g | vs Antes | 344g vs Antes |
 |---|---|---|---|
-| `C01h` | 0.0% | 13.8% | 13.8% |
-| `C02` | 25.1%, only the card and quick-link area | 49.3% | 44.0% |
-| `C03` | 0.0% | 30.1% | 30.1% |
-| `C04` | 17.3%, only the hour card | 38.5% | 38.0% |
-| `E-I01` | 19.7%, only the main card | 43.2% | 42.8% |
+| `C01h` | 0.0% | 14.6% | 14.6% |
+| `C02` | 25.2%, only the card and quick-link area | 63.1% | 61.4% |
+| `C03` | 0.0% | 64.1% | 64.1% |
+| `C04` | 17.3%, only the hour card | 62.5% | 62.0% |
+| `E-I01` | 19.7%, only the main card | 66.2% | 65.8% |
 
 Every «pulida» board is at least as far from «Antes» as 344g is, so nothing drifted back toward today's app.
 
