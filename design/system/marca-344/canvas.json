@@ -2,7 +2,7 @@
  "v": 3,
  "createdOnFiles": {
   "v": 1,
-  "at": "2026-12-19T00:15:43Z"
+  "at": "2026-12-19T00:26:00Z"
  },
  "title": "Seguimiento 344 · las apps con el Brand Book",
  "launch": {
@@ -31,7 +31,15 @@
    "y": 2300,
    "w": 624,
    "h": 1108,
-   "title": "Después · C01h · Iniciar sesión",
+   "title": "Tu diseño · C01h · Iniciar sesión",
+   "is_interactive": true
+  },
+  "alternativa-C01h.dc.html": {
+   "x": 1368,
+   "y": 2300,
+   "w": 624,
+   "h": 1108,
+   "title": "Alternativa · C01h · Iniciar sesión",
    "is_interactive": true
   },
   "antes-C02.dc.html": {
@@ -47,7 +55,15 @@
    "y": 4108,
    "w": 624,
    "h": 1108,
-   "title": "Después · C02 · Inicio con plan y próxima clase · textos nuevos",
+   "title": "Tu diseño · C02 · Inicio con plan y próxima clase · textos nuevos",
+   "is_interactive": true
+  },
+  "alternativa-C02.dc.html": {
+   "x": 1368,
+   "y": 4108,
+   "w": 624,
+   "h": 1108,
+   "title": "Alternativa · C02 · Inicio con plan y próxima clase · textos nuevos",
    "is_interactive": true
   },
   "antes-C03.dc.html": {
@@ -63,7 +79,15 @@
    "y": 5916,
    "w": 624,
    "h": 1108,
-   "title": "Después · C03 · Reservar · textos nuevos",
+   "title": "Tu diseño · C03 · Reservar · textos nuevos",
+   "is_interactive": true
+  },
+  "alternativa-C03.dc.html": {
+   "x": 1368,
+   "y": 5916,
+   "w": 624,
+   "h": 1108,
+   "title": "Alternativa · C03 · Reservar · textos nuevos",
    "is_interactive": true
   },
   "antes-C04.dc.html": {
@@ -79,7 +103,15 @@
    "y": 7724,
    "w": 624,
    "h": 1108,
-   "title": "Después · C04 · Detalle de clase · puede reservar",
+   "title": "Tu diseño · C04 · Detalle de clase · puede reservar",
+   "is_interactive": true
+  },
+  "alternativa-C04.dc.html": {
+   "x": 1368,
+   "y": 7724,
+   "w": 624,
+   "h": 1108,
+   "title": "Alternativa · C04 · Detalle de clase · puede reservar",
    "is_interactive": true
   },
   "antes-E-I01.dc.html": {
@@ -95,7 +127,15 @@
    "y": 9532,
    "w": 624,
    "h": 1108,
-   "title": "Después · I01 · Mi agenda · hoy con próxima clase",
+   "title": "Tu diseño · I01 · Mi agenda · hoy con próxima clase",
+   "is_interactive": true
+  },
+  "alternativa-E-I01.dc.html": {
+   "x": 1368,
+   "y": 9532,
+   "w": 624,
+   "h": 1108,
+   "title": "Alternativa · I01 · Mi agenda · hoy con próxima clase",
    "is_interactive": true
   }
  },
@@ -103,14 +143,19 @@
   "SYS-marca.dc.html",
   "antes-C01h.dc.html",
   "despues-C01h.dc.html",
+  "alternativa-C01h.dc.html",
   "antes-C02.dc.html",
   "despues-C02.dc.html",
+  "alternativa-C02.dc.html",
   "antes-C03.dc.html",
   "despues-C03.dc.html",
+  "alternativa-C03.dc.html",
   "antes-C04.dc.html",
   "despues-C04.dc.html",
+  "alternativa-C04.dc.html",
   "antes-E-I01.dc.html",
-  "despues-E-I01.dc.html"
+  "despues-E-I01.dc.html",
+  "alternativa-E-I01.dc.html"
  ],
  "notes": {
   "n-sys": {
