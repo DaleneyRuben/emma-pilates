@@ -92,6 +92,17 @@ describe("NextClassHero attendees", () => {
 describe("ClassRow in a ClassList", () => {
   // Audit E30 (kit `row` with its type): the thumbnail, the hour in
   // titulo-lista, the class, the quiet line and the places at the end.
+  it("draws a tile as a closed outlined card (344q)", async () => {
+    const screen = await render(<ClassRow testID="tile" tile time="18:00" title="Mat Pilates" />);
+
+    expect(screen.getByTestId("tile")).toHaveStyle({
+      backgroundColor: "#FFFDFA",
+      borderColor: "#DABDB8",
+      borderRadius: 20,
+      borderWidth: 1,
+    });
+  });
+
   it("puts the class's thumbnail, the hour, the class and branch, and the places at the end", async () => {
     const screen = await render(
       <ClassList>

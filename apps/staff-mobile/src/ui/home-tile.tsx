@@ -11,7 +11,7 @@ import {
 import { Pressable, StyleSheet, View } from "react-native";
 
 /**
- * One white tile of an Inicio (E-D01 «Mosaico», E-K06; stat card §6): its line
+ * One closed tile of an Inicio (E-D01 «Mosaico», E-K06; stat card §6): its line
  * icon on a 36 pt rosa 100 disc and an optional tag on top, the figure in
  * `cifra` (counts and amounts alike, audit SC-09), what it counts, and an
  * optional sub-line («Esperado», «Contado · 2 sucursales»). Tiles in a row
@@ -65,7 +65,7 @@ export function HomeTile({
         {figure}
       </Text>
       {/* Tester Android A3 (E-D01): the label wraps, never «Días libres por aprob…». */}
-      <Text style={styles.label} variant="compacto-600">
+      <Text style={styles.label} textBreakStrategy="balanced" variant="compacto-600">
         {label}
       </Text>
       {sub === undefined ? null : (
@@ -93,7 +93,8 @@ const styles = StyleSheet.create({
   label: { marginTop: spacing.xs },
   pressed: { opacity: 0.85 },
   tile: {
-    ...surfaces.card,
+    // 344q (owner, 2026-12-19): a closed outlined card like the plan card, never a flat row.
+    ...surfaces.outlined,
     flex: 1,
     gap: spacing.xxs,
     // Stat card (§6): the tiles of a row share one height (E-D01: 148).

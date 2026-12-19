@@ -136,7 +136,8 @@ const styles = StyleSheet.create({
   absenceNote: { paddingHorizontal: spacing.sm, textAlign: "center" },
   body: { flex: 1, gap: 1, minWidth: 0 },
   // 07T: a class card is padded 12 all round.
-  card: { ...surfaces.card, flex: 1, paddingVertical: spacing.md },
+  // 344q: a card in the tablet grid is closed, like the plan card.
+  card: { ...surfaces.outlined, flex: 1, paddingVertical: spacing.md },
   content: { gap: spacing.md, paddingBottom: spacing.xxl },
   group: { ...surfaces.card, overflow: "hidden" },
   row: {

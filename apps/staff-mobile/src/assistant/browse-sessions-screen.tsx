@@ -162,7 +162,7 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
         note={exception === undefined ? fewPlacesNote(session) : undefined}
         onPress={() => openSession(session)}
         places={places}
-        standalone={tablet}
+        tile={tablet}
         subtitle={session.trainerName}
         testID={`session-card-${session.id}`}
         time={startTime(session.startsAt, session.endsAt)}

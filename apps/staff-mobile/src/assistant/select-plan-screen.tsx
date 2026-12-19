@@ -156,7 +156,8 @@ export function SelectPlanScreen({ route }: { route: { params: ClientContext } }
 }
 
 const styles = StyleSheet.create({
-  card: surfaces.card,
+  // 344q: a card in the tablet grid is closed, like the plan card.
+  card: surfaces.outlined,
   gapped: { gap: spacing.md },
   pressed: { opacity: 0.7 },
   prices: { alignItems: "flex-end" },

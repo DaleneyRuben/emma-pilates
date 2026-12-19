@@ -202,6 +202,7 @@ export function ClassList({
  * Any other class (kit `row` with its type; audit E30, E11): the class's
  * thumbnail, the hour in `titulo-lista`, the class and one quiet line, the
  * places «N de M» at the end. `standalone` gives a lone row its own card;
+ * `tile` makes it a closed card in a tablet grid (344q);
  * otherwise put rows in a `ClassList`.
  */
 export function ClassRow({
@@ -215,6 +216,7 @@ export function ClassRow({
   selected = false,
   standalone = false,
   testID,
+  tile = false,
   time,
   title,
   typeName,
@@ -233,6 +235,8 @@ export function ClassRow({
   selected?: boolean;
   standalone?: boolean;
   testID?: string;
+  /** A closed outlined card in a tablet grid. */
+  tile?: boolean;
   time: string;
   title: string;
   /** The class type that colours the bar, when the title is not its name. */
@@ -276,7 +280,12 @@ export function ClassRow({
   );
   const label =
     accessibilityLabel ?? [time, title, detail, places, note].filter(Boolean).join(", ");
-  const rowStyle = [styles.row, standalone && styles.standalone, selected && styles.selected];
+  const rowStyle = [
+    styles.row,
+    standalone && styles.standalone,
+    tile && styles.tile,
+    selected && styles.selected,
+  ];
   if (onPress === undefined) {
     return (
       <View accessibilityLabel={label} accessible style={rowStyle} testID={testID}>
@@ -392,4 +401,5 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.smLg,
   },
   standalone: { ...surfaces.card },
+  tile: { ...surfaces.outlined },
 });

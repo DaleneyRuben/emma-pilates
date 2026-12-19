@@ -21,6 +21,7 @@ export function SessionRow({
   selected,
   standalone = false,
   subtitle,
+  tile = false,
   testID,
   time,
   title,
@@ -38,6 +39,8 @@ export function SessionRow({
   selected?: boolean;
   standalone?: boolean;
   subtitle: string;
+  /** A closed outlined card in a tablet grid (344q). */
+  tile?: boolean;
   testID?: string;
   time: string;
   title: string;
@@ -58,6 +61,7 @@ export function SessionRow({
       selected={selected}
       standalone={standalone}
       testID={testID}
+      tile={tile}
       time={time}
       title={title}
     />
