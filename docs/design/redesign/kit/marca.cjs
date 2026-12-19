@@ -365,17 +365,20 @@ const ARTWORK = /<div style="position:relative;width:[\d.]+px;height:[\d.]+px;ov
 // 3 rose cards hold information only: their buttons go below the card as the app's primary button, like «Reservar otra clase»
 //   under the Inicio card; «Sube tu comprobante de transferencia» becomes «Subir comprobante», and «Cambiar fecha» and «Cancelar»
 //   become centred Rosa profundo links «Cambiar fecha · Cancelar cita» under it; in-card «… ›» links stay;
-// 4 the referral code in Crimson Pro SemiBold 22, which fits a 20-character code next to the copy icon;
+// 4 the referral code in Crimson Pro SemiBold, 34 px for a typical code and down to 22 px for a 20-character one;
 // 5 the frozen-plan icon gets its 44 px disc back: A Rosa profundo with a #FFFDFA icon, B no fill with a 1 px cacao outline.
 const LINK = "display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:#93615D;text-decoration:none";
 const LINK_TEXT = "font-family:'Fira Sans',sans-serif;font-size:14px;font-weight:600;line-height:1.2";
 const SOLID = 'display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:0 16px;box-sizing:border-box;border-radius:18px;text-decoration:none;cursor:pointer;background:#93615D;color:#FFFFFF;border:1.5px solid #93615D';
 const textOf = (html) => html.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, '').trim();
+// The code is the card's hero: 34 px up to 12 characters, then smaller steps so a 20-character code still fits on one line in the
+// 262 px beside the copy icon on a phone (measured: «MARIA-FERNANDA-ROJAS» is 245 px at 22, «GABRIELA-ROJAS» 251 at 34).
+const codeSize = (code) => { const n = code.trim().length; return n <= 12 ? 34 : n <= 14 ? 32 : n <= 16 ? 28 : n <= 18 ? 25 : 22; };
 const p344 = (html, key) => {
   let r = html
     .replace(/(style="[^"]*?)background:transparent;border-radius:0;border:0;border-top:1px solid #EFE1DD;border-bottom:1px solid #EFE1DD;([^"]*"[^>]*data-c="plan")/g, '$1background:#FFFDFA;border-radius:20px;border:1px solid #DABDB8;$2');
   r = r.replace(/(<nav\b[\s\S]*?<\/nav>)|((?:border(?:-top|-bottom|-left|-right)?):1px solid )#EFE1DD/g, (m, nav, b) => (nav ? m : `${b}#DABDB8`));
-  r = r.replace(/(<span style=")font-family:Oranienbaum,serif;font-size:\d+px;font-weight:400;line-height:1;([^"]*?)letter-spacing:-\.01em(">[^<]*<\/span><a [^>]*aria-label="Copiar código")/g, "$1font-family:'Crimson Pro',serif;font-size:22px;font-weight:600;line-height:1.2;$2letter-spacing:0$3");
+  r = r.replace(/(<span style=")font-family:Oranienbaum,serif;font-size:\d+px;font-weight:400;line-height:1;([^"]*?)letter-spacing:-\.01em(">)([^<]*)(<\/span><a [^>]*aria-label="Copiar código")/g, (m, a, b, c, code, d) => `${a}font-family:'Crimson Pro',serif;font-size:${codeSize(code)}px;font-weight:600;line-height:1.1;${b}letter-spacing:0${c}${code}${d}`);
   if (key === 'p344a') r = r.replace(/(<span style="width:44px;height:44px;border-radius:22px;)background:transparent;color:#6A4643;/g, '$1background:#93615D;color:#FFFDFA;');
   if (key === 'p344b') r = r.replace(/(<span style="width:44px;height:44px;border-radius:22px;)background:transparent;color:#6A4643;/g, '$1background:transparent;border:1px solid #6A4643;box-sizing:border-box;color:#6A4643;');
   // 3: the card's buttons and their companion links go below it.
