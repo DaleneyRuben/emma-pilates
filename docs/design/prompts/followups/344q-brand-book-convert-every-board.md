@@ -12,7 +12,7 @@ The generator draws every board in its approved 1.7.0 look:
 node docs/design/redesign/kit/marca.cjs --convertir <out>
 ```
 
-It writes `<out>/design/<app>/<device>/<board>`. The boards are copied back into `design/` unchanged. Behaviour is not touched: one-tap booking, undo, «¡Listo!» and haptics stay deferred.
+It writes `<out>/design/<app>/<device>/<board>`. The boards are copied back into `design/` unchanged. Because `design/` now holds the 1.7.0 boards, the generator reads the boards as they were before from commit `01c056dc8` (`ANTES` in `marca.cjs`). Behaviour is not touched: one-tap booking, undo, «¡Listo!» and haptics stay deferred.
 
 The checker reads every converted board in a browser:
 
@@ -30,7 +30,9 @@ It checks the following:
 - images load;
 - no leftover old hex or fonts in the source;
 - text that spills out of its box;
-- no white card of radius 20 left as a box.
+- no white card of radius 20 left as a box;
+- every main card is flat Rosa empolvado;
+- no large Plomo or black surface.
 
 The result is **0 failures on 1418 boards.**
 
@@ -44,6 +46,7 @@ These boards did not come out right from the rules alone. Each was fitted with a
 | Staff tab bar with «Disponibilidad», 7 boards | The label is wider than a quarter of the bar | The four columns take their labels' width (each at least 56 px), spread evenly |
 | `C19c` notification swiped open | The squeezed title ran under the actions | It ends in an ellipsis, as a swiped row does |
 | `02Tp`, `02Tp2` (tablet Inicio with promotions, drawn by hand) | White cards and the old tab bar | Each piece takes its role on `02T`: the next class is the rose main card, the plan the outlined plan card, a quick link the rose access box, an upcoming class a flat row; the tab bar is the table's |
+| The staff boards whose whole main card opens the class (`E-S01`, `E-R01`, `E-D12`, `E-H01` families and their tablets), 17 boards | The card is a link, which the rules first missed, so it came out Plomo with white text | It is the main card like any other: flat Rosa empolvado with cacao text; its «3/8 reservas» tag is cacao text and its initials are #EFE1DD |
 | Promotions in the swipe row on Inicio (`C02p`, `02Tp`, `02Tp2`) | A white card of radius 20 | Flat with a #DABDB8 line above and below, as the table says for every white card of radius 20 |
 
 ## Not converted
