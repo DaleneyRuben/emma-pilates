@@ -163,12 +163,14 @@ const readable = (html) => html
   .split(`${FIRA}13px`).join(`${FIRA}14px`)
   .replace(new RegExp(`${FIRA}12px(;[^"]*text-transform:uppercase)`, 'g'), `${FIRA}14px$1`)
   .replace(/<nav [^>]*data-c="barra-de-pestanas"[^>]*>[\s\S]*?<\/nav>/g, (nav) => nav.split(`${FIRA}12px`).join(`${FIRA}14px`))
-  .replace(`${FIRA}14px;font-weight:400;line-height:1.4">Fortalece`, `${FIRA}15px;font-weight:400;line-height:1.4">Fortalece`);
+  .replace(`${FIRA}14px;font-weight:400;line-height:1.4">Fortalece`, `${FIRA}15px;font-weight:400;line-height:1.4">Fortalece`)
+  .split('<span style="font-size:13px;font-weight:400;line-height:1.35">').join('<span style="font-size:14px;font-weight:400;line-height:1.35">');
 
 // 344f: a simpler tab bar. No disc behind the active tab: its icon and label are Rosa profundo, the others stay Plomo cálido.
 const plainTabs = (html) => html.replace(/<nav [^>]*data-c="barra-de-pestanas"[^>]*>[\s\S]*?<\/nav>/g, (nav) => nav
   .replace(/(<a style="[^"]*?)color:#[0-9A-Fa-f]{6}([^"]*"[^>]*aria-current="page")/g, (_, x, y) => `${x}color:#93615E${y}`)
-  .replace(/<span style="width:36px;height:36px;border-radius:18px;background:#B68382;color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;margin-top:-6px">/g, '<span style="display:inline-flex;align-items:center;justify-content:center">'));
+  .replace(/<span style="width:36px;height:36px;border-radius:18px;background:#B68382;color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;margin-top:-6px">/g, '<span style="display:inline-flex;align-items:center;justify-content:center">')
+  .replace(/(aria-current="page"><span style="display:inline-flex;align-items:center;justify-content:center"><svg width=")20(" height=")20"/g, '$122$222"'));
 
 const theme = (body, v) => {
   let html = body.replace(/style="([^"]*)"/g, (_, s) => `style="${retype(s)}"`);
