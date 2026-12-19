@@ -9,8 +9,9 @@
     "./testing": "./src/testing.ts"
   },
   "dependencies": {
-    "@expo-google-fonts/lora": "^0.4.2",
-    "@expo-google-fonts/work-sans": "^0.4.2",
+    "@expo-google-fonts/crimson-pro": "^0.4.2",
+    "@expo-google-fonts/fira-sans": "^0.4.1",
+    "@expo-google-fonts/oranienbaum": "^0.4.1",
     "@hookform/resolvers": "^5.9.1",
     "@pilates/api-contracts": "workspace:*",
     "@pilates/phone-number": "workspace:*",
