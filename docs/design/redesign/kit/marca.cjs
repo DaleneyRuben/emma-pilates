@@ -281,12 +281,15 @@ const BUTTON = `display:inline-flex;align-items:center;justify-content:center;mi
 const cardActions = [];
 const cacao = (html) => subtree(html, /<[a-z]+ [^>]*style="[^"]*background(?:-color)?:#DABDB8[^"]*"[^>]*data-c="(?:tarjeta-principal|acceso)"[^>]*>/, (open, inner) => {
   const ink = (t) => t.replace(/((?:^|[;"\s])color:)#4A4A4A/g, `$1${CACAO_INK}`).replace(/(border(?:-[a-z]+)?:1px solid )#4A4A4A/g, `$1${CACAO_INK}`).replace(/(stroke|fill)="#4A4A4A"/g, `$1="${CACAO_INK}"`);
+  let made = false;
   const buttons = subtree(inner, /<a style="[^"]*"[^>]*>/, (o, i) => {
     if (/background:/.test(o) || /<svg/.test(i) || /data-c=/.test(o)) return o + i;
-    cardActions.push(i.replace(/<[^>]+>/g, ''));
+    cardActions.push(i.replace(/<[^>]+>/g, '')); made = true;
     return o.replace(/style="([^"]*)"/, (_, st) => `style="${BUTTON}${st.replace(/display:inline-flex;|align-items:center;|min-height:44px;/g, '')}"`) + i;
   });
-  return ink(open) + ink(buttons)
+  // A card that ends in the button gets the same bottom padding as its sides (the 4 px was for a text link's 44 px touch area).
+  const pad = (o) => (made ? o.replace(/padding:(\d+)px (\d+)px \d+px;/, (_, t, x) => `padding:${t}px ${x}px ${x}px;`) : o);
+  return ink(pad(open)) + ink(buttons)
     .replace(/(<img src="ill\/[a-z]+\.png"[^>]*?style=")([^"]*)"/g, (_, a, st) => `${a}${st};filter:url(#ilustracion-cacao)"`);
 }).replace(/^(?=[\s\S]*filter:url\(#ilustracion-cacao\))/, '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ilustracion-cacao" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.4157 0 0 0 0 0.2745 0 0 0 0 0.2627 0 0 0 1 0"/></filter></svg>');
 
