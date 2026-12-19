@@ -154,7 +154,7 @@ export function NextEvaluationCard({
           {state.needsReceipt ? (
             <PrimaryButton
               busy={uploading}
-              label="Sube tu comprobante de transferencia"
+              label="Subir comprobante"
               onPress={onAttachReceipt}
             />
           ) : null}

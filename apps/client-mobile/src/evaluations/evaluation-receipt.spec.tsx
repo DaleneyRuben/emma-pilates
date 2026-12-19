@@ -192,9 +192,7 @@ describe("Paid Evaluation receipt", () => {
     );
     const screen = await openProfileRow(fetcher, "Evaluación nutricional");
 
-    await fireEvent.press(
-      await screen.findByRole("button", { name: "Sube tu comprobante de transferencia" }),
-    );
+    await fireEvent.press(await screen.findByRole("button", { name: "Subir comprobante" }));
     // Audit CF-16 (C15c): the shared 40×4 rosa 300 grabber.
     expect(
       within(screen.getByTestId("evaluation-receipt-sheet")).getByTestId("sheet-grabber"),
@@ -206,9 +204,7 @@ describe("Paid Evaluation receipt", () => {
     );
 
     await waitFor(() => {
-      expect(
-        screen.queryByRole("button", { name: "Sube tu comprobante de transferencia" }),
-      ).toBeNull();
+      expect(screen.queryByRole("button", { name: "Subir comprobante" })).toBeNull();
     });
     expect(attached).toEqual([JSON.stringify({ imageAssetId: "asset-1" })]);
     expect(await screen.findByText("Bs 70 · Pago en revisión")).toBeOnTheScreen();
@@ -247,9 +243,7 @@ describe("Paid Evaluation receipt", () => {
     // C13h (round 2): the state says it; no aviso under the card.
     expect(await screen.findByText("Bs 70 · Pago rechazado")).toBeOnTheScreen();
     expect(screen.queryByText(/no aprobó tu comprobante/)).toBeNull();
-    await fireEvent.press(
-      screen.getByRole("button", { name: "Sube tu comprobante de transferencia" }),
-    );
+    await fireEvent.press(screen.getByRole("button", { name: "Subir comprobante" }));
     await fireEvent.press(
       within(screen.getByTestId("evaluation-receipt-sheet")).getByRole("button", {
         name: "Sube tu comprobante de transferencia",
@@ -308,9 +302,7 @@ describe("Paid Evaluation receipt", () => {
       }),
     );
     const screen = await openProfileRow(fetcher, "Evaluación nutricional");
-    await fireEvent.press(
-      await screen.findByRole("button", { name: "Sube tu comprobante de transferencia" }),
-    );
+    await fireEvent.press(await screen.findByRole("button", { name: "Subir comprobante" }));
     const upload = within(screen.getByTestId("evaluation-receipt-sheet")).getByRole("button", {
       name: "Sube tu comprobante de transferencia",
     });
@@ -348,9 +340,7 @@ describe("Paid Evaluation receipt", () => {
     );
     const screen = await openProfileRow(fetcher, "Evaluación nutricional");
 
-    expect(
-      screen.queryByRole("button", { name: "Sube tu comprobante de transferencia" }),
-    ).toBeNull();
+    expect(screen.queryByRole("button", { name: "Subir comprobante" })).toBeNull();
   });
 
   it("names a network failure after the booking as an attach failure", async () => {

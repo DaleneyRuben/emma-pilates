@@ -139,7 +139,7 @@ describe("NextEvaluationCard hero actions", () => {
     ).toHaveStyle({ color: "#93615D" });
     expect(screen.getByTestId("evaluation-action-row")).toHaveStyle({ justifyContent: "center" });
 
-    const receipt = screen.getByRole("button", { name: "Sube tu comprobante de transferencia" });
+    const receipt = screen.getByRole("button", { name: "Subir comprobante" });
     expect(receipt).toHaveStyle({ backgroundColor: "#93615D" });
   });
 
