@@ -10,6 +10,7 @@
 //   fondo        a background colour outside the 1.7.0 surfaces
 //   contraste    text under 4.5:1 (3:1 when large) or an icon under 3:1, unless it is disabled (opacity under 1)
 //   imagen       an image that does not load
+//   tarjeta-blanca  a white box with the card radius 20 left as a card (the table makes it flat; not the plan summary)
 //   desborde     text wider than its box, or taller than a box of fixed height
 //   viejo        an old colour or font left in the source (Rosa Emma tints, Lora, Work Sans)
 // A promotion's artwork (a 120° gradient box) is the studio's image and is skipped.
@@ -68,6 +69,9 @@ const inPage = () => {
     if (bgc.a > 0 && ['#FFFDFA', '#FFFFFF'].includes(bgc.hex) && insideRose(el) && !hidden(el)) add('blanco', el, `${bgc.hex} en ${insideRose(el).getAttribute('data-c') || insideRose(el).tagName.toLowerCase()} · ${el.getAttribute('data-c') || el.tagName.toLowerCase()}`);
     const edge = ['Top', 'Right', 'Bottom', 'Left'].find((k) => parseFloat(s[`border${k}Width`]) > 0 && ['#FFFDFA', '#FFFFFF'].includes(hex(s[`border${k}Color`]).hex));
     if (edge && bgc.hex !== hex(s[`border${edge}Color`]).hex && insideRose(el) && !hidden(el)) add('blanco', el, `borde ${hex(s[`border${edge}Color`]).hex} en ${insideRose(el).getAttribute('data-c') || 'rosa'}`);
+    // A white card left as a box (the table makes white cards flat; only the plan summary, sheets, fields and the tab bar keep one).
+    { const q = el.getBoundingClientRect();
+      if (['#FFFDFA', '#FFFFFF'].includes(bgc.hex) && parseFloat(s.borderTopLeftRadius) === 20 && q.width >= 240 && q.height >= 56 && !el.closest('nav,[data-c="aviso-push"],[data-c="plan"],[data-c^="hoja"],[role="dialog"],[data-c="campo"],[data-c="pie-de-accion"],[data-c="panel-de-pie"],[style*="linear-gradient(120deg"]') && !el.querySelector('input,textarea') && !hidden(el)) add('tarjeta-blanca', el, `${Math.round(q.width)}x${Math.round(q.height)} r=${s.borderTopLeftRadius}`); }
     if (hidden(el)) continue;
     // Text that draws outside its own box or a box around it (a label wider than its button, an eyebrow that wraps out of a
     // 26 px pill). Absolutely placed pieces (badges, rings) and boxes that clip or scroll are left alone.
@@ -94,7 +98,7 @@ const inPage = () => {
     const dim = faded(el);
     const onDark = bg.solidHex === '#1E1716' || el.closest('[data-c="visor"]');
     if (!INKS.includes(ink.hex) && !onDark && !(ink.hex === '#4A4A4A' && ink.a < 1)) add('color', el, `${ink.hex} a=${ink.a}`);
-    if (ink.hex === '#93615D' && !icon && !linky(el) && !el.closest('[data-c="etiqueta"],[data-c="aviso"],[data-c="toast"]')) add('rosa-texto', el, '#93615D');
+    if (ink.hex === '#93615D' && !icon && !linky(el) && el.getAttribute('aria-hidden') !== 'true' && !el.closest('[data-c="etiqueta"],[data-c="aviso"],[data-c="toast"]')) add('rosa-texto', el, '#93615D');
     const rose = bg.solidHex === '#DABDB8';
     if (rose && ink.hex !== '#6A4643' && !dim) add('cacao', el, `${ink.hex} sobre #DABDB8`);
     if (!rose && ink.hex === '#6A4643' && !insideRose(el)) add('cacao', el, `cacao fuera de Rosa empolvado (${bg.solidHex})`);

@@ -379,6 +379,12 @@ const p344 = (html, key) => {
     .replace(/(style="[^"]*?)background:transparent;border-radius:0;border:0;border-top:1px solid #EFE1DD;border-bottom:1px solid #EFE1DD;([^"]*"[^>]*data-c="plan")/g, '$1background:#FFFDFA;border-radius:20px;border:1px solid #DABDB8;$2');
   r = r.replace(/(<nav\b[\s\S]*?<\/nav>)|((?:border(?:-top|-bottom|-left|-right)?):1px solid )#EFE1DD/g, (m, nav, b) => (nav ? m : `${b}#DABDB8`));
   r = r.replace(/(<span style=")font-family:Oranienbaum,serif;font-size:\d+px;font-weight:400;line-height:1;([^"]*?)letter-spacing:-\.01em(">)([^<]*)(<\/span><a [^>]*aria-label="Copiar código")/g, (m, a, b, c, code, d) => `${a}font-family:'Crimson Pro',serif;font-size:${codeSize(code)}px;font-weight:600;line-height:1.1;${b}letter-spacing:0${c}${code}${d}`);
+  // Phase 2, within the table: the staff role pill («Nutricionista · Viernes 27 de noviembre») is a «Pastilla», Fira SemiBold 12,
+  // which keeps it on one line in its 26 px pill; and a 4-tab bar whose label is wider than a quarter («Disponibilidad») sizes its
+  // columns to their labels, each at least 56 px wide.
+  r = subtree(r, /<div style="[^"]*"[^>]*data-c="rol"[^>]*>/, (o, i) => o + i.replace(/font-size:14px;font-weight:600;line-height:1\.2;letter-spacing:\.12em;text-transform:uppercase/g, 'font-size:12px;font-weight:600;line-height:1.2;letter-spacing:.12em;text-transform:uppercase'));
+  r = r.replace(/<nav style="([^"]*?)grid-template-columns:repeat\(4,minmax\(0,1fr\)\);([^"]*)" data-c="barra-de-pestanas">([\s\S]*?)<\/nav>/g, (m, a, b, inner) => (/>Disponibilidad</.test(inner)
+    ? `<nav style="${a}grid-template-columns:repeat(4,auto);justify-content:space-around;${b}" data-c="barra-de-pestanas">${inner.replace(/(<a style="display:flex;flex-direction:column;)/g, '$1min-width:56px;')}</nav>` : m));
   // 5: the frozen-plan card loses its icon and the space it took.
   r = r.replace(/<span style="width:44px;height:44px;border-radius:22px;background:transparent;color:#6A4643;[^"]*"><svg[\s\S]*?<\/svg><\/span>(<span style="[^"]*?);margin-top:4px">/g, '$1">');
   // 4: the copy icon leaves the code's row and becomes «Copiar» at the bottom left, on the row of «Editar código ›».
@@ -480,8 +486,31 @@ const frame = (inner, w, h, kind) => {
 };
 const SUPPORT = fs.readFileSync(path.join(root, 'design/system/support.js'));
 
+// Phase 2: cards some boards wrote by hand, without the data-c the theme reads, take the role their twin on 02T has.
+// A promotion in the swipe row is a white card of radius 20, so the table makes it flat with a line above and below;
+// on the hand-drawn tablet Inicio (02Tp, 02Tp2) the next class is the main card, the plan keeps the outlined plan card,
+// a quick link is the Rosa empolvado access box and an upcoming class is a flat row.
+const OUTLINED = 'background:#FFFDFA;border-radius:20px;border:1px solid #DABDB8;';
+const handDrawn = (html) => html
+  // Their tab bar is the table's: no disc on the active tab, its icon 22 and label Rosa profundo Fira SemiBold 14, the
+  // others Fira Medium 14 in Plomo, and the one shadow the table keeps.
+  .replace(/<nav style="(position:absolute;left:50%;transform:translateX\(-50%\);[^"]*?border-radius:34px;background:#FFFDFA;)(border:1px solid #EFE1DD;[^"]*)">([\s\S]*?)<\/nav>/g, (m, a, b, inner) => `<nav style="${a}box-shadow:0 8px 22px -8px rgba(74,74,74,.55);${b}" data-c="barra-de-pestanas">${inner
+    .replace(/(<span style="display:flex;flex-direction:column;align-items:center;gap:3px")(><span style="width:36px;height:36px;border-radius:18px;background:#93615D)/g, '$1 aria-current="page"$2')
+    .replace(/<span style="width:36px;height:36px;border-radius:18px;background:#93615D;color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center"><svg width="20" height="20"/g, '<span style="display:inline-flex;align-items:center;justify-content:center;color:#93615D"><svg width="22" height="22"')
+    .replace(/font-family:'Fira Sans',sans-serif;font-size:12px;font-weight:600">/g, "font-family:'Fira Sans',sans-serif;font-size:14px;font-weight:600;line-height:1.2;color:#93615D\">")
+    .replace(/font-family:'Fira Sans',sans-serif;font-size:12px">/g, "font-family:'Fira Sans',sans-serif;font-size:14px;font-weight:500;line-height:1.2\">")}</nav>`)
+  .replace(new RegExp(`<a (href="[^"]*" )?style="${OUTLINED}([^"]*)"`, 'g'), (m, href = '', rest) => {
+    if (/flex:none;width:100%;scroll-snap-align:start/.test(rest)) return `<a ${href}style="background:transparent;border-radius:0;border:0;border-top:1px solid #DABDB8;border-bottom:1px solid #DABDB8;${rest}"`;
+    if (/flex-direction:column;gap:6px;padding:18px;min-height:150px/.test(rest)) return `<a ${href}style="background:#DABDB8;border-radius:24px;border:0;${rest.replace('color:#4A4A4A', 'color:#6A4643')}" data-c="tarjeta-principal"`;
+    if (/gap:14px;padding:14px/.test(rest)) return `<a ${href}style="${OUTLINED}${rest}" data-c="plan"`;
+    if (/gap:10px;padding:12px/.test(rest)) return `<a ${href}style="background:#DABDB8;border-radius:20px;border:0;${rest.replace('color:#4A4A4A', 'color:#6A4643')}" data-c="acceso"`;
+    if (/justify-content:space-between;padding:1/.test(rest)) return `<a ${href}style="background:transparent;border-radius:0;border:0;border-top:1px solid #DABDB8;border-bottom:1px solid #DABDB8;${rest}" data-c="fila"`;
+    return m;
+  });
+
 if (CONVERT) {
-  const v = VARIANTS.propuesta;
+  // The approved 1.7.0 look: the table of 344j with 344k, 344l–344n, and 344o as changed by 344p.
+  const v = VARIANTS.p344;
   let n = 0;
   for (const dir of ['client/phone', 'client/tablet', 'staff/phone', 'staff/tablet']) {
     const from = path.join(root, 'design', dir); const to = path.join(out, 'design', dir);
@@ -491,7 +520,10 @@ if (CONVERT) {
       const a = src.indexOf('</helmet>') + 9; const b = src.indexOf('</x-dc>');
       const head = src.slice(0, a).split(BEFORE_FONTS).join(FONTS).replace(/<style>([^<]*)<\/style>/, (_, css) => `<style>${recolour(css, v)}</style>`);
       // E-D32T drew its QR thumbnail's label in white on a white card (copied from the phone's dark card); text is Plomo.
-      const screen = theme(src.slice(a, b), v).replace(/(<a style="[^"]*?color:)#FFFDFA(;[^"]*"[^>]*data-c="qr-miniatura")/g, (m, x, y) => (f.startsWith('E-D32T') ? `${x}#4A4A4A${y}` : m));
+      let screen = theme(src.slice(a, b), v).replace(/(<a style="[^"]*?color:)#FFFDFA(;[^"]*"[^>]*data-c="qr-miniatura")/g, (m, x, y) => (f.startsWith('E-D32T') ? `${x}#4A4A4A${y}` : m));
+      screen = handDrawn(screen);
+      // C19c draws a notification swiped open: its squeezed title ends in an ellipsis instead of running under the action.
+      if (f.startsWith('C19c-')) screen = screen.replace(/(<span style="font-family:'Fira Sans',sans-serif;font-size:16px;font-weight:500;line-height:1\.25;flex:1;min-width:0)">/g, '$1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">');
       fs.writeFileSync(path.join(to, f), head + screen + src.slice(b));
       n += 1;
     }
