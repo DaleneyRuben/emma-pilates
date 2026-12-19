@@ -488,7 +488,7 @@ const frame = (inner, w, h, kind) => {
 const SUPPORT = fs.readFileSync(path.join(root, 'design/system/support.js'));
 
 // Phase 2: cards some boards wrote by hand, without the data-c the theme reads, take the role their twin on 02T has.
-// A promotion in the swipe row is a white card of radius 20, so the table makes it flat with a line above and below;
+// A promotion in the swipe row stays the closed outlined card (344q, owner 2026-12-19);
 // on the hand-drawn tablet Inicio (02Tp, 02Tp2) the next class is the main card, the plan keeps the outlined plan card,
 // a quick link is the Rosa empolvado access box and an upcoming class is a flat row.
 const OUTLINED = 'background:#FFFDFA;border-radius:20px;border:1px solid #DABDB8;';
@@ -501,7 +501,7 @@ const handDrawn = (html) => html
     .replace(/font-family:'Fira Sans',sans-serif;font-size:12px;font-weight:600">/g, "font-family:'Fira Sans',sans-serif;font-size:14px;font-weight:600;line-height:1.2;color:#93615D\">")
     .replace(/font-family:'Fira Sans',sans-serif;font-size:12px">/g, "font-family:'Fira Sans',sans-serif;font-size:14px;font-weight:500;line-height:1.2\">")}</nav>`)
   .replace(new RegExp(`<a (href="[^"]*" )?style="${OUTLINED}([^"]*)"`, 'g'), (m, href = '', rest) => {
-    if (/flex:none;width:100%;scroll-snap-align:start/.test(rest)) return `<a ${href}style="background:transparent;border-radius:0;border:0;border-top:1px solid #DABDB8;border-bottom:1px solid #DABDB8;${rest}"`;
+    if (/flex:none;width:100%;scroll-snap-align:start/.test(rest)) return m; // 344q: a promotion stays a closed card
     if (/flex-direction:column;gap:6px;padding:18px;min-height:150px/.test(rest)) return `<a ${href}style="background:#DABDB8;border-radius:24px;border:0;${rest.replace('color:#4A4A4A', 'color:#6A4643')}" data-c="tarjeta-principal"`;
     if (/gap:14px;padding:14px/.test(rest)) return `<a ${href}style="${OUTLINED}${rest}" data-c="plan"`;
     if (/gap:10px;padding:12px/.test(rest)) return `<a ${href}style="background:#DABDB8;border-radius:20px;border:0;${rest.replace('color:#4A4A4A', 'color:#6A4643')}" data-c="acceso"`;
@@ -543,6 +543,8 @@ const reviewFixes = (html) => {
   r = subtree(r, /<div style="[^"]*" data-c="cuadricula">/, (open, inner) => open + inner
     .split(`style="${FLAT_TILE}`).join(`style="${OUTLINED}`)
     .replace(/(data-c="tarjeta"[^>]*>(?:<[^>]*>)*?<[a-z]+ style="[^"]*?)padding:12px 0;/g, '$1padding:10px 12px;'));
+  // The owner, the same day: a promotion card in the swipe row is closed the same way; its artwork is not touched.
+  r = subtree(r, /<div style="[^"]*" data-c="promociones">/, (open, inner) => open + inner.split(`style="${FLAT_TILE}`).join(`style="${OUTLINED}`));
   r = r.replace(/(line-height:1\.3;margin-top:6px)(">Días libres por aprobar<)/g, '$1;text-wrap:balance$2');
   // The data block and «Sobre la clase» below it share one line.
   r = r.replace(/<div style="background:transparent;border-radius:0;border:0;border-top:1px solid #DABDB8;(border-bottom:1px solid #DABDB8;[^"]*" data-c="sobre-la-clase")/g, (m, rest, at) => (/[^]*data-c="([a-z-]+)"/.exec(r.slice(Math.max(0, at - 4000), at))?.[1] === 'datos' ? `<div style="background:transparent;border-radius:0;border:0;${rest}` : m));
