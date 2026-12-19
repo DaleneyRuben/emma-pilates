@@ -2,7 +2,7 @@
  "v": 3,
  "createdOnFiles": {
   "v": 1,
-  "at": "2026-12-19T03:49:14Z"
+  "at": "2026-12-19T04:29:29Z"
  },
  "title": "Seguimiento 344 · las apps con el Brand Book",
  "launch": {
@@ -298,89 +298,9 @@
    "title": "1.7.0 propuesta · D31pT · Sueldos del personal · cada fila con su período, con la semana de Daniela al lado · tablet Android",
    "is_interactive": true
   },
-  "antes-C13c.dc.html": {
-   "x": 0,
-   "y": 37583,
-   "w": 624,
-   "h": 1144,
-   "title": "Antes · C13c · Evaluación · pago en revisión, falta el comprobante",
-   "is_interactive": true
-  },
-  "propuesta-C13c.dc.html": {
-   "x": 684,
-   "y": 37583,
-   "w": 624,
-   "h": 1144,
-   "title": "1.7.0 propuesta · C13c · Evaluación · pago en revisión, falta el comprobante",
-   "is_interactive": true
-  },
-  "antes-C16.dc.html": {
-   "x": 0,
-   "y": 39427,
-   "w": 624,
-   "h": 1144,
-   "title": "Antes · C16 · Invita a una amiga · código activo (sin la lista de invitadas)",
-   "is_interactive": true
-  },
-  "propuesta-C16.dc.html": {
-   "x": 684,
-   "y": 39427,
-   "w": 624,
-   "h": 1144,
-   "title": "1.7.0 propuesta · C16 · Invita a una amiga · código activo (sin la lista de invitadas)",
-   "is_interactive": true
-  },
-  "antes-C12.dc.html": {
-   "x": 0,
-   "y": 41271,
-   "w": 624,
-   "h": 1144,
-   "title": "Antes · C12 · Mi plan · activo",
-   "is_interactive": true
-  },
-  "propuesta-C12.dc.html": {
-   "x": 684,
-   "y": 41271,
-   "w": 624,
-   "h": 1144,
-   "title": "1.7.0 propuesta · C12 · Mi plan · activo",
-   "is_interactive": true
-  },
-  "antes-C03g.dc.html": {
-   "x": 0,
-   "y": 43115,
-   "w": 624,
-   "h": 1144,
-   "title": "Antes · C03g · Reservar · día con plan congelado",
-   "is_interactive": true
-  },
-  "propuesta-C03g.dc.html": {
-   "x": 684,
-   "y": 43115,
-   "w": 624,
-   "h": 1144,
-   "title": "1.7.0 propuesta · C03g · Reservar · día con plan congelado",
-   "is_interactive": true
-  },
-  "antes-E-N12T.dc.html": {
-   "x": 0,
-   "y": 44959,
-   "w": 938,
-   "h": 1510,
-   "title": "Antes · N12T · Mi agenda · evaluación marcada «No vino»",
-   "is_interactive": true
-  },
-  "propuesta-E-N12T.dc.html": {
-   "x": 998,
-   "y": 44959,
-   "w": 938,
-   "h": 1510,
-   "title": "1.7.0 propuesta · N12T · Mi agenda · evaluación marcada «No vino»",
-   "is_interactive": true
-  },
   "antes-C02d.dc.html": {
    "x": 0,
-   "y": 47169,
+   "y": 37583,
    "w": 624,
    "h": 1144,
    "title": "Antes · C02d · Inicio · pago rechazado (sin plan)",
@@ -388,7 +308,7 @@
   },
   "propuesta-C02d.dc.html": {
    "x": 684,
-   "y": 47169,
+   "y": 37583,
    "w": 624,
    "h": 1144,
    "title": "1.7.0 propuesta · C02d · Inicio · pago rechazado (sin plan)",
@@ -396,7 +316,7 @@
   },
   "antes-02Tv.dc.html": {
    "x": 0,
-   "y": 49013,
+   "y": 39427,
    "w": 1298,
    "h": 1150,
    "title": "Antes · 02Tv · La promoción en pantalla completa · iPad horizontal",
@@ -404,10 +324,130 @@
   },
   "propuesta-02Tv.dc.html": {
    "x": 1358,
-   "y": 49013,
+   "y": 39427,
    "w": 1298,
    "h": 1150,
    "title": "1.7.0 propuesta · 02Tv · La promoción en pantalla completa · iPad horizontal",
+   "is_interactive": true
+  },
+  "antes-C02-344p.dc.html": {
+   "x": 0,
+   "y": 41277,
+   "w": 624,
+   "h": 1144,
+   "title": "Antes · C02 · Inicio con plan y próxima clase · textos nuevos",
+   "is_interactive": true
+  },
+  "p344-C02-344p.dc.html": {
+   "x": 684,
+   "y": 41277,
+   "w": 624,
+   "h": 1144,
+   "title": "1.7.0 propuesta · C02 · Inicio con plan y próxima clase · textos nuevos",
+   "is_interactive": true
+  },
+  "antes-C12.dc.html": {
+   "x": 0,
+   "y": 43121,
+   "w": 624,
+   "h": 1144,
+   "title": "Antes · C12 · Mi plan · activo",
+   "is_interactive": true
+  },
+  "p344-C12.dc.html": {
+   "x": 684,
+   "y": 43121,
+   "w": 624,
+   "h": 1144,
+   "title": "1.7.0 propuesta · C12 · Mi plan · activo",
+   "is_interactive": true
+  },
+  "antes-C13c.dc.html": {
+   "x": 0,
+   "y": 44965,
+   "w": 624,
+   "h": 1144,
+   "title": "Antes · C13c · Evaluación · pago en revisión, falta el comprobante",
+   "is_interactive": true
+  },
+  "p344-C13c.dc.html": {
+   "x": 684,
+   "y": 44965,
+   "w": 624,
+   "h": 1144,
+   "title": "1.7.0 propuesta · C13c · Evaluación · pago en revisión, falta el comprobante",
+   "is_interactive": true
+  },
+  "antes-C13e.dc.html": {
+   "x": 0,
+   "y": 46809,
+   "w": 624,
+   "h": 1144,
+   "title": "Antes · C13e · Evaluación · pago en revisión",
+   "is_interactive": true
+  },
+  "p344-C13e.dc.html": {
+   "x": 684,
+   "y": 46809,
+   "w": 624,
+   "h": 1144,
+   "title": "1.7.0 propuesta · C13e · Evaluación · pago en revisión",
+   "is_interactive": true
+  },
+  "antes-C16.dc.html": {
+   "x": 0,
+   "y": 48653,
+   "w": 624,
+   "h": 1144,
+   "title": "Antes · C16 · Invita a una amiga · código activo (sin la lista de invitadas)",
+   "is_interactive": true
+  },
+  "p344-C16.dc.html": {
+   "x": 684,
+   "y": 48653,
+   "w": 624,
+   "h": 1144,
+   "title": "1.7.0 propuesta · C16 · Invita a una amiga · código activo (sin la lista de invitadas)",
+   "is_interactive": true
+  },
+  "antes-C03g.dc.html": {
+   "x": 0,
+   "y": 50497,
+   "w": 624,
+   "h": 1144,
+   "title": "Antes · C03g · Reservar · día con plan congelado",
+   "is_interactive": true
+  },
+  "p344a-C03g.dc.html": {
+   "x": 684,
+   "y": 50497,
+   "w": 624,
+   "h": 1144,
+   "title": "Opción A · C03g · Reservar · día con plan congelado",
+   "is_interactive": true
+  },
+  "p344b-C03g.dc.html": {
+   "x": 1368,
+   "y": 50497,
+   "w": 624,
+   "h": 1144,
+   "title": "Opción B · C03g · Reservar · día con plan congelado",
+   "is_interactive": true
+  },
+  "antes-E-N12T.dc.html": {
+   "x": 0,
+   "y": 52341,
+   "w": 938,
+   "h": 1510,
+   "title": "Antes · N12T · Mi agenda · evaluación marcada «No vino»",
+   "is_interactive": true
+  },
+  "p344-E-N12T.dc.html": {
+   "x": 998,
+   "y": 52341,
+   "w": 938,
+   "h": 1510,
+   "title": "1.7.0 propuesta · N12T · Mi agenda · evaluación marcada «No vino»",
    "is_interactive": true
   }
  },
@@ -448,20 +488,25 @@
   "propuesta-E-D35T.dc.html",
   "antes-E-D31pT2.dc.html",
   "propuesta-E-D31pT2.dc.html",
-  "antes-C13c.dc.html",
-  "propuesta-C13c.dc.html",
-  "antes-C16.dc.html",
-  "propuesta-C16.dc.html",
-  "antes-C12.dc.html",
-  "propuesta-C12.dc.html",
-  "antes-C03g.dc.html",
-  "propuesta-C03g.dc.html",
-  "antes-E-N12T.dc.html",
-  "propuesta-E-N12T.dc.html",
   "antes-C02d.dc.html",
   "propuesta-C02d.dc.html",
   "antes-02Tv.dc.html",
-  "propuesta-02Tv.dc.html"
+  "propuesta-02Tv.dc.html",
+  "antes-C02-344p.dc.html",
+  "p344-C02-344p.dc.html",
+  "antes-C12.dc.html",
+  "p344-C12.dc.html",
+  "antes-C13c.dc.html",
+  "p344-C13c.dc.html",
+  "antes-C13e.dc.html",
+  "p344-C13e.dc.html",
+  "antes-C16.dc.html",
+  "p344-C16.dc.html",
+  "antes-C03g.dc.html",
+  "p344a-C03g.dc.html",
+  "p344b-C03g.dc.html",
+  "antes-E-N12T.dc.html",
+  "p344-E-N12T.dc.html"
  ],
  "notes": {
   "n-tabla": {
@@ -600,49 +645,63 @@
   "n-17": {
    "x": 0,
    "y": 37303,
-   "text": "344o · propuesta sin aprobar · piezas 1, 2 · Emma Pilates · C13c · Evaluación · pago en revisión, falta el comprobante",
+   "text": "344o · propuesta sin aprobar · piezas 6 · Emma Pilates · C02d · Inicio · pago rechazado (sin plan)",
    "kind": "title1",
    "maxW": 9000
   },
   "n-18": {
    "x": 0,
    "y": 39147,
-   "text": "344o · propuesta sin aprobar · piezas 1, 4 · Emma Pilates · Invita a una amiga · código activo (sin la lista de invitadas)",
+   "text": "344o · propuesta sin aprobar · piezas 7 · Emma Pilates · 02Tv · La promoción en pantalla completa · iPad horizontal",
    "kind": "title1",
    "maxW": 9000
   },
   "n-19": {
    "x": 0,
-   "y": 40991,
-   "text": "344o · propuesta sin aprobar · piezas 3 · Emma Pilates · Mi plan · activo",
+   "y": 40997,
+   "text": "344p · propuesta sin aprobar · piezas 1, 2 · Emma Pilates · Inicio con plan y próxima clase · textos nuevos",
    "kind": "title1",
    "maxW": 9000
   },
   "n-20": {
    "x": 0,
-   "y": 42835,
-   "text": "344o · propuesta sin aprobar · piezas 4 · Emma Pilates · C03g · Reservar · día con plan congelado",
+   "y": 42841,
+   "text": "344p · propuesta sin aprobar · piezas 2 · Emma Pilates · Mi plan · activo",
    "kind": "title1",
    "maxW": 9000
   },
   "n-21": {
    "x": 0,
-   "y": 44679,
-   "text": "344o · propuesta sin aprobar · piezas 1, 2, 5 · Emma Pilates Staff · Mi agenda · evaluación marcada «No vino»",
+   "y": 44685,
+   "text": "344p · propuesta sin aprobar · piezas 2, 3 · Emma Pilates · C13c · Evaluación · pago en revisión, falta el comprobante",
    "kind": "title1",
    "maxW": 9000
   },
   "n-22": {
    "x": 0,
-   "y": 46889,
-   "text": "344o · propuesta sin aprobar · piezas 6 · Emma Pilates · C02d · Inicio · pago rechazado (sin plan)",
+   "y": 46529,
+   "text": "344p · propuesta sin aprobar · piezas 2, 3 · Emma Pilates · C13e · Evaluación · pago en revisión",
    "kind": "title1",
    "maxW": 9000
   },
   "n-23": {
    "x": 0,
-   "y": 48733,
-   "text": "344o · propuesta sin aprobar · piezas 7 · Emma Pilates · 02Tv · La promoción en pantalla completa · iPad horizontal",
+   "y": 48373,
+   "text": "344p · propuesta sin aprobar · piezas 2, 3, 4 · Emma Pilates · Invita a una amiga · código activo (sin la lista de invitadas)",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "n-24": {
+   "x": 0,
+   "y": 50217,
+   "text": "344p · propuesta sin aprobar · piezas 5 · Emma Pilates · C03g · Reservar · día con plan congelado",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "n-25": {
+   "x": 0,
+   "y": 52061,
+   "text": "344p · propuesta sin aprobar · piezas 2, 3 · Emma Pilates Staff · Mi agenda · evaluación marcada «No vino»",
    "kind": "title1",
    "maxW": 9000
   }
