@@ -401,7 +401,7 @@ const p344 = (html, key) => {
     h = h.replace(/<div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;[^"]*"><a style="[^"]*"( href="[^"]*")><span[^>]*>Cancelar<\/span><svg[\s\S]*?<\/svg><\/a><\/div>/g, (m, x) => { links.push({ attrs: x, label: 'Cancelar' }); return ''; });
     for (let k = 0; k < 4; k += 1) h = h.replace(/<div style="[^"]*">\s*<\/div>/g, '');
     let o = open;
-    if (!/justify-content:flex-end;gap:8px;margin-top:4px;[^"]*"><a [^>]*>[\s\S]*?<\/a><\/div>(?:<\/div>)*\s*$/.test(h)) o = o.replace(/padding:(\d+)px (\d+)px \d+px;/, (m, t, x) => `padding:${t}px ${x}px ${x}px;`);
+    if (!/justify-content:(?:flex-end;gap:8px;margin-top:4px;|space-between;gap:8px;position:relative;min-height:44px)[^"]*"><a [^>]*>[\s\S]*?<\/a><\/div>(?:<\/div>)*\s*$/.test(h)) o = o.replace(/padding:(\d+)px (\d+)px \d+px;/, (m, t, x) => `padding:${t}px ${x}px ${x}px;`);
     // With nothing to upload (the C13e family) «Cambiar fecha» is not a step she must take: it joins the links, with no solid button.
     if (primary.label === 'Cambiar fecha') { links.unshift(primary); primary = null; }
     const label = primary && (primary.label === 'Sube tu comprobante de transferencia' ? 'Subir comprobante' : primary.label);
