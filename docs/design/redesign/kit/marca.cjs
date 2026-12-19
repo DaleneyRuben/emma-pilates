@@ -50,14 +50,8 @@ const VARIANTS = {
   pulida: { key: 'pulida', label: 'Alternativa pulida', sub: 'versión 1.7.0', ink: MARCA.plomo, inkSoft: '#5E5A59', shadow: 'rgba(74,74,74,' },
   // 344k: the open questions of 344j drawn as proposals on real boards, not approved.
   propuesta: { key: 'propuesta', label: '1.7.0 propuesta', sub: 'sin aprobar', ink: MARCA.plomo, inkSoft: '#5E5A59', shadow: 'rgba(74,74,74,' },
-  opcionA: { key: 'opcionA', label: 'Opción A', sub: 'como la instructora' },
-  opcionB: { key: 'opcionB', label: 'Opción B', sub: 'tono sobre tono' },
 };
 const VKS = ['antes', 'pulida'];
-// 344n: the owner finds the white pills, boxes and button on the rose card out of place. Two options, neither approved,
-// on the boards that have them, each drawn from that board's 1.7.0 look.
-const OPCIONES = { C02: 'pulida', C04: 'pulida', C05g: 'propuesta', 'E-D35T': 'propuesta', 'E-H12c': 'propuesta', 'E-I14c': 'propuesta' };
-const TRACK = true; // the white bookings track on E-H12c (344k question 17) is drawn in both options
 // 344k: the fewest real boards that together show every open question of 344j (both apps, phone, tablet and Android tablet).
 // Each board names the open questions it visibly shows (checked by eye); each number must also match the table's signal in the board.
 const PROPUESTAS = [
@@ -279,52 +273,43 @@ const unmark = (html) => Object.entries(MARK).reduce((h, [k, c]) => h.split(k).j
 // 344l, «rosa cacao», approved by the owner (2026-12-18) for 1.7.0: a deeper Rosa profundo, #6A4643 (4.65:1 on #DABDB8), for
 // every text, icon and link on a Rosa empolvado surface (the main card and the quick links). The card's line illustration follows
 // in cacao too, through an SVG colour filter. Everything off those surfaces stays as it is.
-// 344m: the white pills on those surfaces join the family: cacao text and, where they have one, a cacao outline (#FFFDFA, 8.05:1).
-// A plain-text action on the card (only «Cancelar reserva» on C05g) becomes a small white button in the same family:
-// #FFFDFA fill, 1 px cacao outline, cacao label, 44 px tall. A «… ›» link stays a link.
+// 344n (owner, Opción A plus a change): a plain-text action on the card (only «Cancelar reserva» on C05g) becomes a cacao link
+// with an arrow, exactly like «Ver mi reserva ›»: Fira SemiBold 14, right-aligned on its own row at the card's bottom, 44 px tall,
+// and the card's bottom padding is 8 px like the other cards that end in a link. A «… ›» link stays as it is.
 const CACAO_INK = '#6A4643';
-const BUTTON = `display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;box-sizing:border-box;border-radius:999px;background:#FFFDFA;border:1px solid ${CACAO_INK};`;
+const CHEVRON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="M9 5l7 7-7 7"/></svg>';
 const cardActions = [];
 const cacao = (html) => subtree(html, /<[a-z]+ [^>]*style="[^"]*background(?:-color)?:#DABDB8[^"]*"[^>]*data-c="(?:tarjeta-principal|acceso)"[^>]*>/, (open, inner) => {
   const ink = (t) => t.replace(/((?:^|[;"\s])color:)#4A4A4A/g, `$1${CACAO_INK}`).replace(/(border(?:-[a-z]+)?:1px solid )#4A4A4A/g, `$1${CACAO_INK}`).replace(/(stroke|fill)="#4A4A4A"/g, `$1="${CACAO_INK}"`);
   let made = false;
   const buttons = subtree(inner, /<a style="[^"]*"[^>]*>/, (o, i) => {
     if (/background:/.test(o) || /<svg/.test(i) || /data-c=/.test(o)) return o + i;
-    cardActions.push(i.replace(/<[^>]+>/g, '')); made = true;
-    return o.replace(/style="([^"]*)"/, (_, st) => `style="${BUTTON}${st.replace(/display:inline-flex;|align-items:center;|min-height:44px;/g, '')}"`) + i;
+    const label = i.replace(/<[^>]+>/g, ''); cardActions.push(label); made = true;
+    return `<div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:4px;position:relative;min-height:44px"><a style="display:inline-flex;align-items:center;gap:2px;min-height:44px;color:#4A4A4A;text-decoration:none;position:relative" href="${o.match(/href="([^"]*)"/)[1]}"><span style="font-family:'Fira Sans',sans-serif;font-size:14px;font-weight:600;line-height:1.2">${label}</span>${CHEVRON}</a></div>`;
   });
-  // A card that ends in the button gets the same bottom padding as its sides (the 4 px was for a text link's 44 px touch area).
-  const pad = (o) => (made ? o.replace(/padding:(\d+)px (\d+)px \d+px;/, (_, t, x) => `padding:${t}px ${x}px ${x}px;`) : o);
+  const pad = (o) => (made ? o.replace(/padding:(\d+)px (\d+)px \d+px;/, (_, t, x) => `padding:${t}px ${x}px 8px;`) : o);
   return ink(pad(open)) + ink(buttons)
     .replace(/(<img src="ill\/[a-z]+\.png"[^>]*?style=")([^"]*)"/g, (_, a, st) => `${a}${st};filter:url(#ilustracion-cacao)"`);
 }).replace(/^(?=[\s\S]*filter:url\(#ilustracion-cacao\))/, '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ilustracion-cacao" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.4157 0 0 0 0 0.2745 0 0 0 0 0.2627 0 0 0 1 0"/></filter></svg>');
 
-// 344n, Opción A «como la instructora»: no white on the card. Tags become plain cacao text in the eyebrow style (Fira SemiBold 14,
-// uppercase), the «+2 clases» chip a cacao link with its arrow, the cancel button keeps its cacao outline with no fill, and the QR
-// thumbnail (an icon, not a code) loses its box. Opción B «tono sobre tono»: the same shapes filled with #EFE1DD instead of white,
-// cacao text, no outline, except the button, which keeps its cacao outline (#EFE1DD on #DABDB8 is about 1.2:1).
-// In both, the bookings track is #EFE1DD with a cacao fill.
+// 344n, Opción A «como la instructora», chosen by the owner (Opción B «tono sobre tono» discarded): no white on the rose card.
+// Tags become plain cacao text in the eyebrow style (Fira SemiBold 14, uppercase), the «+2 clases» chip a cacao link with its arrow,
+// the QR thumbnail (an icon, not a code) loses its box, and the bookings track is #EFE1DD with a cacao fill.
 const EYEBROW = "font-family:'Fira Sans',sans-serif;font-size:14px;font-weight:600;line-height:1.2;letter-spacing:.12em;text-transform:uppercase";
 const onCard = (html, fn) => subtree(html, /<div style="[^"]*background-color:#DABDB8[^"]*"[^>]*data-c="tarjeta-principal"[^>]*>/, (open, inner) => open + fn(inner));
-const track = (h) => (TRACK ? h.replace(/(<div style="height:8px;border-radius:4px;)background:#FFFDFA(;[^"]*" role="img"[^>]*><span style="[^"]*?)background:#4A4A4A/g, `$1background:#EFE1DD$2background:${CACAO_INK}`) : h);
-const optionA = (html) => onCard(html, (h) => track(h)
+const noWhite = (html) => onCard(html, (h) => h
+  .replace(/(<div style="height:8px;border-radius:4px;)background:#FFFDFA(;[^"]*" role="img"[^>]*><span style="[^"]*?)background:#4A4A4A/g, `$1background:#EFE1DD$2background:${CACAO_INK}`)
   .replace(/<span style="display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:8px;box-sizing:border-box;white-space:nowrap;flex-shrink:0;background:#FFFDFA;color:#6A4643;border:1px solid #FFFDFA" data-c="etiqueta"><span style="[^"]*">/g,
     `<span style="display:inline-flex;align-items:center;white-space:nowrap;flex-shrink:0;color:${CACAO_INK}" data-c="etiqueta"><span style="${EYEBROW}">`)
   .replace(/(<span style="display:inline-flex;align-items:center;gap:4px;)height:32px;padding:0 8px 0 12px;border-radius:999px;box-sizing:border-box;background:#FFFDFA;border:1px solid #6A4643"><span style="([^"]*?)font-weight:500/g, '$1"><span style="$2font-weight:600')
-  .replace(/(min-height:44px;padding:0 16px;box-sizing:border-box;border-radius:999px;)background:#FFFDFA(;border:1px solid #6A4643)/g, '$1background:transparent$2')
   .replace(/(<span style="width:60px;height:60px;border-radius:12px;)background:#FFFDFA/g, '$1background:transparent'));
-const optionB = (html) => onCard(html, (h) => track(h)
-  .replace(/background:#FFFDFA;color:#6A4643;border:1px solid #FFFDFA" data-c="etiqueta"/g, 'background:#EFE1DD;color:#6A4643;border:1px solid #EFE1DD" data-c="etiqueta"')
-  .replace(/background:#FFFDFA;border:1px solid #6A4643">/g, 'background:#EFE1DD;border:1px solid #EFE1DD">')
-  .replace(/(border-radius:999px;)background:#FFFDFA(;border:1px solid #6A4643;)/g, '$1background:#EFE1DD$2')
-  .replace(/(<span style="width:60px;height:60px;border-radius:12px;)background:#FFFDFA/g, '$1background:#EFE1DD'));
 
 const theme = (body, v) => {
   let html = (v.key === 'propuesta' ? markProposals(body) : body).replace(/style="([^"]*)"/g, (_, s) => `style="${retype(s)}"`);
   html = plainTabs(readable(largerHours(keepSolidRosa(paloButtons(plainLinks(heroDetails(widerGround(colourDots(html)))))))));
   html = lightHero(recolour(html, v), v);
-  if (v.key === 'pulida') return cacao(polished(alternative(release(html), false)));
-  if (v.key === 'propuesta') return cacao(unmark(smallOutlined(proposal(polished(alternative(release(html), false))))));
+  if (v.key === 'pulida') return noWhite(cacao(polished(alternative(release(html), false))));
+  if (v.key === 'propuesta') return noWhite(cacao(unmark(smallOutlined(proposal(polished(alternative(release(html), false)))))));
   return v.key === 'alternativa' ? alternative(release(html)) : release(html);
 };
 
@@ -334,12 +319,11 @@ const SHOWN = ['C01h', 'C02', 'C03', 'C04', 'E-I01'];
 const { TABLA } = require('./tabla-1-7-0.cjs');
 const ABIERTAS = TABLA.filter((t) => t.fuente === 'abierta');
 if (ABIERTAS.some((t) => !PROPUESTAS.some((b) => b[2].includes(t.numero)))) throw new Error('an open question is on no proposal board');
-const optVks = (id, base) => (OPCIONES[id] ? ['antes', 'opcionA', 'opcionB'] : ['antes', base]);
-const shownIds = SAMPLE.flatMap((s) => s.boards.map(([id, file]) => ({ ...s, id, file, vks: optVks(id, 'pulida'), base: 'pulida' }))).filter((b) => SHOWN.includes(b.id));
+const shownIds = SAMPLE.flatMap((s) => s.boards.map(([id, file]) => ({ ...s, id, file, vks: VKS }))).filter((b) => SHOWN.includes(b.id));
 const propIds = PROPUESTAS.map(([id, file, numeros]) => {
   const src = fs.readFileSync(path.join(root, 'design', file), 'utf8'); const body = src.slice(src.indexOf('</helmet>'));
   for (const n of numeros) if (!new RegExp(ABIERTAS.find((t) => t.numero === n).senal).test(body)) throw new Error(`${id} does not show open question ${n}`);
-  return { app: file.startsWith('staff/') ? 'Emma Pilates Staff' : 'Emma Pilates', screen: src.match(/<title>([^<]*)<\/title>/)[1].replace(/^[A-Z0-9-]+ (?:· )?/, ''), id, file, vks: optVks(id, 'propuesta'), numeros, base: 'propuesta' };
+  return { app: file.startsWith('staff/') ? 'Emma Pilates Staff' : 'Emma Pilates', screen: src.match(/<title>([^<]*)<\/title>/)[1].replace(/^[A-Z0-9-]+ (?:· )?/, ''), id, file, vks: ['antes', 'propuesta'], numeros };
 });
 const ids = [...shownIds, ...propIds];
 const byFile = new Map(ids.map((b) => [path.basename(b.file), b]));
@@ -374,9 +358,8 @@ for (const b of ids) {
   const kind = b.file.includes('/phone/') ? 'phone' : 'tablet';
   for (const vk of b.vks) {
     const v = VARIANTS[vk];
-    const opt = { opcionA: optionA, opcionB: optionB }[vk];
-    const screenHtml = relink(vk === 'antes' ? body : opt ? opt(theme(body, VARIANTS[b.base])) : theme(body, v), vk);
-    const css = vk === 'antes' ? style : recolour(style, opt ? VARIANTS[b.base] : v);
+    const screenHtml = relink(vk === 'antes' ? body : theme(body, v), vk);
+    const css = vk === 'antes' ? style : recolour(style, v);
     const fw = pw + (kind === 'phone' ? 24 : 40); const bw = Math.max(fw, 560) + 64; const bh = ph + (kind === 'phone' ? 24 : 40) + 176 + 64 + (b.numeros ? 36 : 0);
     const html = `<!doctype html>
 <html lang="es">
@@ -411,7 +394,7 @@ const typeRow = (sample, spec, css) => `<div style="display:flex;align-items:bas
 const RP = '#93615D'; const W = TINT.tarjeta; const PL = MARCA.plomo; const RE = MARCA.rosaEmpolvado;
 // 344h: the system board documents the owner's chosen direction, «Alternativa pulida».
 const roleCard = () => `<div style="display:flex;gap:40px;padding:32px;border-radius:24px;background:${MARCA.marfil};box-shadow:inset 0 0 0 1px ${TINT.hilo}">
-<div style="flex:1;display:flex;flex-direction:column;gap:14px"><span style="font-family:Oranienbaum,serif;font-size:34px;color:${PL}">Alternativa pulida</span><span style="font-family:${FAM};font-size:15px;line-height:1.5;color:${PL}">Títulos y textos en Plomo cálido. Un solo acento, Rosa profundo: el botón, lo elegido, las etiquetas, los contadores y los enlaces. La tarjeta principal y los accesos rápidos en Rosa empolvado, planos y sin sombra, con textos, iconos y enlaces en rosa cacao #6A4643; sus pastillas blancas también en cacao. Las listas sin cajas, con líneas finas. Los campos con borde Plomo.</span>
+<div style="flex:1;display:flex;flex-direction:column;gap:14px"><span style="font-family:Oranienbaum,serif;font-size:34px;color:${PL}">Alternativa pulida</span><span style="font-family:${FAM};font-size:15px;line-height:1.5;color:${PL}">Títulos y textos en Plomo cálido. Un solo acento, Rosa profundo: el botón, lo elegido, las etiquetas, los contadores y los enlaces. La tarjeta principal y los accesos rápidos en Rosa empolvado, planos y sin sombra, con textos, iconos y enlaces en rosa cacao #6A4643 y sin nada blanco: sus etiquetas son texto en mayúsculas. Las listas sin cajas, con líneas finas. Los campos con borde Plomo.</span>
 <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="padding:13px 22px;border-radius:18px;background:${RP};color:#FFFFFF;font-family:${FAM};font-weight:700;font-size:19px">Reservar esta clase</span><span style="padding:12px 8px;color:${RP};font-family:${FAM};font-weight:600;font-size:14px">¿Olvidaste tu contraseña?</span></div>
 <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="width:40px;height:40px;border-radius:20px;background:${TINT.hilo};color:${PL};display:inline-flex;align-items:center;justify-content:center;font-family:${FAM};font-weight:600;font-size:14px">GT</span><span style="padding:8px 16px;border-radius:999px;background:${RP};color:${W};font-family:${FAM};font-weight:600;font-size:12px">Todas</span><span style="padding:4px 10px;border-radius:8px;background:${RP};color:${W};font-family:${FAM};font-weight:600;font-size:12px">1 lugar</span><span style="padding:7px 15px;border-radius:999px;border:1px solid ${TINT.contorno};background:${W};color:${PL};font-family:${FAM};font-weight:600;font-size:12px">Cadillac</span><span style="display:inline-flex;align-items:center;width:200px;height:44px;padding:0 14px;box-sizing:border-box;border-radius:14px;border:1px solid ${PL};background:${W};color:${PL};font-family:${FAM};font-size:14px">Correo electrónico</span></div></div>
 <div style="display:flex;flex-direction:column;gap:14px;width:440px"><div style="height:170px;border-radius:24px;padding:22px;box-sizing:border-box;background:${RE};color:${CACAO_INK}"><div style="font-family:${FAM};font-size:14px;letter-spacing:.12em;text-transform:uppercase;font-weight:600">Tu próxima clase · lun 30</div><div style="font-family:'Crimson Pro',serif;font-weight:600;font-size:28px;margin-top:8px">09:00 · Mat Pilates</div><div style="font-family:${FAM};font-size:14px;margin-top:4px">Achumani · Daniela Ortiz</div><div style="font-family:${FAM};font-size:14px;font-weight:600;margin-top:20px">Ver mi reserva ›</div></div>
@@ -455,7 +438,7 @@ const cell = (w, txt, extra = '') => `<div style="width:${w}px;flex-shrink:0;pad
 const tabRows = TABLA.map((t, i) => `${i === 0 || TABLA[i - 1].grupo !== t.grupo ? `<div style="padding:28px 0 8px;font-family:'Crimson Pro',serif;font-weight:600;font-size:26px;color:${PL}">${t.grupo}</div>` : ''}<div style="display:flex;border-top:1px solid ${TINT.hilo};${t.fuente === 'abierta' ? `background:${MARCA.marfil};box-shadow:inset 4px 0 0 ${RP};padding-left:16px` : 'padding-left:20px'}">${cell(COLS[0], t.rol, 'font-weight:500')}${cell(COLS[1], t.antes)}${cell(COLS[2], t.nuevo, t.fuente === 'abierta' ? 'font-style:italic' : '')}${cell(COLS[3], t.donde)}${cell(COLS[4], t.fuente === 'abierta' ? `Pregunta abierta ${t.numero}` : t.tableros.split('-').join('\u2011'), `font-size:14px;${t.fuente === 'abierta' ? `color:${RP};font-weight:600` : ''}`)}</div>`).join('');
 const abiertas = TABLA.filter((t) => t.fuente === 'abierta').length;
 const tabHead = `<div style="display:flex;padding-left:20px;border-bottom:1px solid ${PL}">${['Rol', 'Antes (token o valor, letra, tamaño)', '1.7.0 (color, letra, tamaño)', 'Dónde aparece', 'De dónde sale'].map((h, i) => cell(COLS[i], h, 'font-weight:600;font-size:14px;letter-spacing:.08em;text-transform:uppercase')).join('')}</div>`;
-const tabH = 380 + TABLA.length * 56 + new Set(TABLA.map((t) => t.grupo)).size * 72;
+const tabH = 380 + TABLA.length * 57 + new Set(TABLA.map((t) => t.grupo)).size * 72;
 fs.writeFileSync(path.join(proj, 'TABLA-cambios.dc.html'), `<!doctype html>
 <html lang="es">
 <head>
@@ -488,7 +471,7 @@ let y = 300 + Math.max(sysH, tabH) + 700;
 [...new Set(boards.map((b) => b.section))].forEach((s, i) => {
   index.notes[`n-${i}`] = { x: 0, y: y - 280, text: s, kind: 'title1', maxW: 9000 };
   let x = 0; let rowH = 0;
-  for (const id of [...new Set(boards.filter((b) => b.section === s).map((b) => b.file.replace(/^(antes|despues|alternativa|pulida|propuesta|opcionA|opcionB)-/, '')))]) {
+  for (const id of [...new Set(boards.filter((b) => b.section === s).map((b) => b.file.replace(/^(antes|despues|alternativa|pulida|propuesta)-/, '')))]) {
     for (const vk of boards.find((q) => q.file.endsWith(`-${id}`) && q.section === s).vks) {
       const b = boards.find((q) => q.file === `${vk}-${id}`);
       index.boards[b.file] = { x, y, w: b.w, h: b.h, title: b.title, is_interactive: true }; index.order.push(b.file);
