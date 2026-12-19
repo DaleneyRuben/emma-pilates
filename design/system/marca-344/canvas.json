@@ -2,7 +2,7 @@
  "v": 3,
  "createdOnFiles": {
   "v": 1,
-  "at": "2026-12-19T00:52:03Z"
+  "at": "2026-12-19T01:06:06Z"
  },
  "title": "Seguimiento 344 · las apps con el Brand Book",
  "launch": {
@@ -26,16 +26,8 @@
    "title": "Antes · C01h · Iniciar sesión",
    "is_interactive": true
   },
-  "alternativa-C01h.dc.html": {
-   "x": 684,
-   "y": 2380,
-   "w": 624,
-   "h": 1108,
-   "title": "Alternativa · C01h · Iniciar sesión",
-   "is_interactive": true
-  },
   "pulida-C01h.dc.html": {
-   "x": 1368,
+   "x": 684,
    "y": 2380,
    "w": 624,
    "h": 1108,
@@ -50,16 +42,8 @@
    "title": "Antes · C02 · Inicio con plan y próxima clase · textos nuevos",
    "is_interactive": true
   },
-  "alternativa-C02.dc.html": {
-   "x": 684,
-   "y": 4188,
-   "w": 624,
-   "h": 1108,
-   "title": "Alternativa · C02 · Inicio con plan y próxima clase · textos nuevos",
-   "is_interactive": true
-  },
   "pulida-C02.dc.html": {
-   "x": 1368,
+   "x": 684,
    "y": 4188,
    "w": 624,
    "h": 1108,
@@ -74,16 +58,8 @@
    "title": "Antes · C03 · Reservar · textos nuevos",
    "is_interactive": true
   },
-  "alternativa-C03.dc.html": {
-   "x": 684,
-   "y": 5996,
-   "w": 624,
-   "h": 1108,
-   "title": "Alternativa · C03 · Reservar · textos nuevos",
-   "is_interactive": true
-  },
   "pulida-C03.dc.html": {
-   "x": 1368,
+   "x": 684,
    "y": 5996,
    "w": 624,
    "h": 1108,
@@ -98,16 +74,8 @@
    "title": "Antes · C04 · Detalle de clase · puede reservar",
    "is_interactive": true
   },
-  "alternativa-C04.dc.html": {
-   "x": 684,
-   "y": 7804,
-   "w": 624,
-   "h": 1108,
-   "title": "Alternativa · C04 · Detalle de clase · puede reservar",
-   "is_interactive": true
-  },
   "pulida-C04.dc.html": {
-   "x": 1368,
+   "x": 684,
    "y": 7804,
    "w": 624,
    "h": 1108,
@@ -122,16 +90,8 @@
    "title": "Antes · I01 · Mi agenda · hoy con próxima clase",
    "is_interactive": true
   },
-  "alternativa-E-I01.dc.html": {
-   "x": 684,
-   "y": 9612,
-   "w": 624,
-   "h": 1108,
-   "title": "Alternativa · I01 · Mi agenda · hoy con próxima clase",
-   "is_interactive": true
-  },
   "pulida-E-I01.dc.html": {
-   "x": 1368,
+   "x": 684,
    "y": 9612,
    "w": 624,
    "h": 1108,
@@ -142,19 +102,14 @@
  "order": [
   "SYS-marca.dc.html",
   "antes-C01h.dc.html",
-  "alternativa-C01h.dc.html",
   "pulida-C01h.dc.html",
   "antes-C02.dc.html",
-  "alternativa-C02.dc.html",
   "pulida-C02.dc.html",
   "antes-C03.dc.html",
-  "alternativa-C03.dc.html",
   "pulida-C03.dc.html",
   "antes-C04.dc.html",
-  "alternativa-C04.dc.html",
   "pulida-C04.dc.html",
   "antes-E-I01.dc.html",
-  "alternativa-E-I01.dc.html",
   "pulida-E-I01.dc.html"
  ],
  "notes": {
