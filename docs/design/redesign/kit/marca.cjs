@@ -42,9 +42,11 @@ const SHARED = [
 const VARIANTS = {
   antes: { key: 'antes', label: 'Antes', sub: 'la app hoy' },
   // 344d: the owner's choice, variant A of 344a (Plomo cálido ink, light main card) with Rosa profundo text links.
-  despues: { key: 'despues', label: 'Después', sub: 'A · Plomo cálido', ink: MARCA.plomo, inkSoft: '#5E5A59', shadow: 'rgba(74,74,74,' },
+  despues: { key: 'despues', label: 'Tu diseño', sub: 'A · Plomo cálido', ink: MARCA.plomo, inkSoft: '#5E5A59', shadow: 'rgba(74,74,74,' },
+  // 344g: the competitive alternative, «Tu diseño» made flat with one accent and one-tap booking.
+  alternativa: { key: 'alternativa', label: 'Alternativa', sub: 'competitiva', ink: MARCA.plomo, inkSoft: '#5E5A59', shadow: 'rgba(74,74,74,' },
 };
-const VKS = ['antes', 'despues'];
+const VKS = ['antes', 'despues', 'alternativa'];
 
 // --- Type: Lora → Oranienbaum (page titles, the big hour and figures) or Crimson Pro SemiBold; Work Sans → Fira Sans. ----
 const FONTS = 'https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600&family=Fira+Sans:wght@300;400;500;600;700&family=Oranienbaum&display=swap';
@@ -172,11 +174,47 @@ const plainTabs = (html) => html.replace(/<nav [^>]*data-c="barra-de-pestanas"[^
   .replace(/<span style="width:36px;height:36px;border-radius:18px;background:#B68382;color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;margin-top:-6px">/g, '<span style="display:inline-flex;align-items:center;justify-content:center">')
   .replace(/(aria-current="page"><span style="display:inline-flex;align-items:center;justify-content:center"><svg width=")20(" height=")20"/g, '$122$222"'));
 
+// 344g, «Alternativa competitiva»: starts from «Tu diseño» (344f) and changes only this.
+// One accent: Rosa profundo for the button, the selection, tags, counts and links; Palo de rosa goes (button, plan ring).
+// Flat: no shadows except the tab bar; white cards become plain sections on Marfil with thin dividers; no card inside a card.
+// The main card is a flat, very soft Rosa empolvado tint (hilo); initials too; inputs are outlined in Arena cálida.
+// One-tap booking in the class list: an outlined «Reservar» button on each bookable row, the places in the meta line.
+const DIV = '1px solid #EFE1DD';
+const BOOK = '<span style="display:inline-flex;align-items:center;min-height:44px;flex-shrink:0"><span role="button" style="display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 14px;box-sizing:border-box;border-radius:18px;border:1.5px solid #93615D;color:#93615D;font-family:\'Fira Sans\',sans-serif;font-size:14px;font-weight:600;line-height:1;white-space:nowrap">Reservar</span></span>';
+const bookable = (row) => {
+  const places = row.match(/<span style="[^"]*white-space:nowrap">(\d+ lugares)<\/span>/);
+  const one = row.match(/<span style="[^"]*background:#93615D[^"]*" data-c="etiqueta">[\s\S]*?1 lugar<\/span><\/span>/);
+  if (!places && !one) return row;
+  const extra = places ? ` · ${places[1]}` : '</span><span style="font-family:\'Fira Sans\',sans-serif;font-size:14px;font-weight:600;line-height:1.35;color:#93615D">Queda 1 lugar';
+  return row
+    .replace(places ? places[0] : one[0], '')
+    .replace(/(font-size:14px;font-weight:400;line-height:1.35">[^<]*)<\/span>/, `$1${extra}</span>`)
+    .replace(/<svg [^>]*>(?:(?!<\/svg>)[\s\S])*<\/svg>(<\/a>)$/, '$1')
+    .replace(/<\/a>$/, `${BOOK}</a>`);
+};
+const FLAT = ['lista', 'datos', 'sobre-la-clase', 'tarjeta', 'plan', 'acceso'];
+const alternative = (html) => {
+  const [head, nav = '', tail = ''] = html.split(/(<nav [^>]*data-c="barra-de-pestanas"[^>]*>[\s\S]*?<\/nav>)/);
+  const flat = (h) => h
+    .split('#B68382').join('#93615D')
+    .replace(/box-shadow:(?!inset)[^;"]*;?/g, '')
+    .replace(/<([a-z]+) style="([^"]*)"([^>]*data-c="([a-z-]+)"[^>]*)>/g, (m, tag, st, rest, c) => (FLAT.includes(c)
+      ? `<${tag} style="${st.replace('background:#FFFDFA', 'background:transparent').replace('border-radius:20px', 'border-radius:0').replace(`border:${DIV}`, c === 'acceso' ? 'border:0' : `border:0;border-top:${DIV};border-bottom:${DIV}`).replace(/padding:10px 8px 10px|padding:10px 14px/, 'padding:12px 0')}"${rest}>` : m))
+    .replace(/<div style="[^"]*" data-c="tarjeta-principal"/g, (m) => m.replace('background-color:#DABDB8', 'background-color:#EFE1DD').replace(/background-image:linear-gradient\(150deg,#DABDB8,#D8C9BB\)/, 'background-image:none'))
+    .replace(/(<a style="[^"]*?)background:#DABDB8([^"]*" aria-label="Perfil")/g, '$1background:#EFE1DD$2')
+    .replace(/border-radius:14px;background:#FFFDFA;border:1px solid #C8A09D/g, 'border-radius:14px;background:#FFFDFA;border:1px solid #D8C9BB')
+    .replace(/padding:10px 12px;min-height:48px/g, 'padding:12px 0;min-height:48px')
+    .replace(/padding:9px 14px/g, 'padding:11px 0')
+    .replace(/margin:0 1[24]px"><\/div>/g, 'margin:0"></div>')
+    .replace(/<a style="[^"]*" href="[^"]*" data-c="fila">[\s\S]*?<\/a>/g, bookable);
+  return flat(head) + nav + flat(tail);
+};
+
 const theme = (body, v) => {
   let html = body.replace(/style="([^"]*)"/g, (_, s) => `style="${retype(s)}"`);
   html = plainTabs(readable(largerHours(keepSolidRosa(paloButtons(plainLinks(heroDetails(widerGround(colourDots(html)))))))));
   html = lightHero(recolour(html, v), v);
-  return release(html);
+  return v.key === 'alternativa' ? alternative(release(html)) : release(html);
 };
 
 // --- The prototype frame: a device around the screen and the before/A/B switch above it. ----------------------------------
@@ -294,7 +332,7 @@ let y = 300 + sysH + 700;
 [...new Set(boards.map((b) => b.section))].forEach((s, i) => {
   index.notes[`n-${i}`] = { x: 0, y: y - 280, text: s, kind: 'title1', maxW: 9000 };
   let x = 0; let rowH = 0;
-  for (const id of [...new Set(boards.filter((b) => b.section === s).map((b) => b.file.replace(/^(antes|despues)-/, '')))]) {
+  for (const id of [...new Set(boards.filter((b) => b.section === s).map((b) => b.file.replace(/^(antes|despues|alternativa)-/, '')))]) {
     for (const vk of VKS) {
       const b = boards.find((q) => q.file === `${vk}-${id}`);
       index.boards[b.file] = { x, y, w: b.w, h: b.h, title: b.title, is_interactive: true }; index.order.push(b.file);
