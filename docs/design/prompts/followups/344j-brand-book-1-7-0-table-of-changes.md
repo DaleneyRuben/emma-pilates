@@ -63,7 +63,7 @@ Written 2026-12-18. The owner approved the «Alternativa pulida (1.7.0)» of [34
 | Botón chico con borde | #FFFBFB, borde 1 px rosa 400 #CDA697, texto ink Work Sans Bold 14, sombra | #FFFDFA, borde 1 px #C8A09D, texto Plomo Fira Sans SemiBold 14, sin sombra | «Hoy» en Mi agenda | E-I01 |
 | Enlace | enlace, Work Sans Bold 14 subrayado, ink | Rosa profundo #93615D Fira Sans SemiBold, sin subrayado, del tamaño de su línea, área táctil 44 px (4,78:1 en Marfil) | «¿Olvidaste tu contraseña?», «Regístrate» | C01h |
 | Enlace dentro de la tarjeta principal | Work Sans Bold 14, blanco | Rosa cacao #6A4643 Fira Sans SemiBold 14, con flecha › (344l; Rosa profundo sobre #DABDB8 da 2,91:1) | «Ver mi reserva ›», «Ver la lista» | C02 E-I01 |
-| Acción dentro de la tarjeta principal sin flecha («Cancelar reserva») | texto Work Sans Bold 14 blanco, sin forma de botón | Botón chico blanco: #FFFDFA, borde 1 px rosa cacao #6A4643, texto cacao Fira SemiBold 14, radio 999, 44 px de alto; abre la misma confirmación de hoy (344m) | Mis reservas (tarjeta de la próxima clase) | C05g |
+| Acción dentro de la tarjeta principal sin flecha («Cancelar reserva») | texto Work Sans Bold 14 blanco, sin forma de botón | Enlace rosa cacao con flecha, «Cancelar reserva ›», igual que «Ver mi reserva ›»: Fira SemiBold 14, a la derecha en su propia línea al pie de la tarjeta, 44 px; abre la misma confirmación de hoy (344n) | Mis reservas (tarjeta de la próxima clase) | C05g |
 
 ### Selección y estados
 
@@ -75,7 +75,7 @@ Written 2026-12-18. The owner approved the «Alternativa pulida (1.7.0)» of [34
 | Pestaña sin elegir | pestana, Work Sans Medium 12, ink | Fira Sans Medium 14, Plomo | Barra de pestañas | C02 C03 C04 E-I01 |
 | Etiqueta sólida («1 lugar») | #93615D, texto #FFFBFB Work Sans Bold 12 | Rosa profundo #93615D, texto #FFFDFA Fira SemiBold 12 | Reservar | C03 |
 | Etiqueta con borde («Llena») | #FFFBFB, borde #CDA697, texto ink | #FFFDFA, borde #C8A09D, texto Plomo | Reservar | C03 |
-| Etiqueta sobre la tarjeta principal («En 3 días», la fecha) | #FFFBFB, texto ink | #FFFDFA, texto rosa cacao #6A4643 Fira SemiBold 12 (344m, 8,05:1); si lleva borde, 1 px cacao | Inicio, Detalle de clase | C02 C04 C05g |
+| Etiqueta sobre la tarjeta principal («En 3 días», la fecha) | #FFFBFB, texto ink | Sin caja: texto rosa cacao #6A4643 como la etiqueta en mayúsculas, Fira SemiBold 14 (344n, opción A) | Inicio, Detalle de clase | C02 C04 C05g |
 | Contador | #93615D, texto blanco Bold 12, anillo blanco 2 px | Rosa profundo, texto #FFFDFA Fira SemiBold 12, sin anillo | Campana de Inicio y Mi agenda | C02 E-I01 |
 | Lugares de una fila («7 lugares ›») | Work Sans SemiBold 14, ink, flecha ink | Fira Sans Medium 14, Plomo, flecha Plomo | Reservar | C03 |
 | Anillo del plan | arco #93615D, pista rosa 100 #F9E7DF | arco Rosa profundo #93615D, pista #EFE1DD | Inicio | C02 |
@@ -115,12 +115,12 @@ These roles do not appear on the five approved boards or the system board, so th
 | 9 | Avisos, banners y toasts | aviso de error #FFFBFB con borde y texto #A04640; aviso breve (toast) #93615D con texto blanco y sombra; aviso de línea en ink; línea blanca translúcida en la tarjeta principal | aviso de error #FFFDFA con borde y texto #A04640; aviso breve Rosa profundo con texto #FFFDFA, sin sombra; aviso de línea en Plomo; en la tarjeta principal la línea #C8A09D | Avisos, sin conexión, deshacer |
 | 10 | Deshabilitado | en los tableros: el botón principal al 40 % de opacidad, con su motivo (tokens: rosa 50 con contorno rosa 400) | el botón principal 1.7.0 (Rosa profundo, Fira Bold 19) al 40 %, con su motivo | Botones y opciones sin acción |
 | 11 | Campo con error | en los tableros: borde 1,5 o 2 px #A04640 y el texto del error #A04640 (los tokens dicen error = ink) | se queda #A04640, borde y texto, en Fira Sans (6,0:1 sobre #FFFDFA) | Formularios de ambas apps |
-| 12 | Bordes blancos translúcidos sobre la tarjeta principal | relleno rgba(255,251,251,.14), borde rgba(255,251,251,.55 / .75): chips de asistencia y sueldo del staff | relleno #FFFDFA, borde 1 px y texto rosa cacao #6A4643, como las demás pastillas blancas de la tarjeta (344m) | Staff: asistencia, sueldo |
+| 12 | Bordes blancos translúcidos sobre la tarjeta principal | relleno rgba(255,251,251,.14), borde rgba(255,251,251,.55 / .75): chips de asistencia y sueldo del staff | sin caja ni borde; la etiqueta como texto cacao en mayúsculas y el chip como enlace cacao con flecha (344n, opción A) | Staff: asistencia, sueldo |
 | 13 | Velo detrás de una hoja | scrim rgba(147,97,93,.5) | rgba(74,74,74,.5) | Hojas y diálogos |
 | 14 | Cerrar una hoja (×) | rgba(147,97,93,.7) | Plomo al 70 %, rgba(74,74,74,.7) | Cabecera de hoja |
 | 15 | Visor de promociones | fondo #1E1716, controles #FFFBFB | se queda oscuro #1E1716, controles #FFFDFA | Promociones (clienta) |
 | 16 | Esqueletos de carga | rosa 200 #E7CCBF; en el lugar de la tarjeta principal, #E7CCBF con barras rosa 100 #F9E7DF | #EFE1DD sobre Marfil; en el lugar de la tarjeta principal, #DABDB8 con barras #EFE1DD, como la tarjeta cargada | Pantallas cargando |
-| 17 | Barras de progreso y de gráfico | pista rosa 500 #B78380 en la tarjeta principal; gráfico de pagos en #B78380, #E7CCBF y #93615D con puntos iguales | en la tarjeta principal pista #FFFDFA y relleno Plomo; en los gráficos segmentos y puntos en Plomo, Rosa empolvado y Rosa profundo, con los montos escritos al lado | Reservas de una clase, pagos del staff |
+| 17 | Barras de progreso y de gráfico | pista rosa 500 #B78380 en la tarjeta principal; gráfico de pagos en #B78380, #E7CCBF y #93615D con puntos iguales | en la tarjeta principal pista #EFE1DD y relleno rosa cacao (344n); en los gráficos segmentos y puntos en Plomo, Rosa empolvado y Rosa profundo, con los montos escritos al lado | Reservas de una clase, pagos del staff |
 | 18 | Asa de la hoja | rosa 300 #DAB9AB | Arena #D8C9BB | Toda hoja |
 | 19 | Rama decorativa | ill/rama.png en rosa 400 #CDA697 (también en C02 y E-I01 aprobados) | #C8A09D, el contorno de la paleta | Cabeceras con rama |
 
@@ -154,3 +154,7 @@ The independent check (round 14) and the search for boards in 344k found errors.
 ## Amended after 344l and 344m (2026-12-18)
 
 The owner approved «rosa cacao» (344l) for 1.7.0. Text, icons and links on Rosa empolvado #DABDB8 surfaces are #6A4643 (4,65:1), and the card illustration follows. [344m](./344m-brand-book-cacao-pills-and-card-action.md) adds two things. The white pills on those cards take cacao text, and a cacao outline where they have one. The one plain-text action on a card, «Cancelar reserva», becomes a small white button. The rows for the main card, quick links, text ink, eyebrow, in-card link, card tag and icons record this, and a new row covers the in-card action. Open question 12 now proposes the same cacao pill.
+
+## Amended after 344n (2026-12-18)
+
+The owner chose [344n](./344n-brand-book-no-white-on-rose-cards.md)'s Opción A, so there is no white on the rose cards. The card tags are cacao text in the eyebrow style. «Cancelar reserva ›» is a cacao link with an arrow like «Ver mi reserva ›», replacing 344m's white button. The rows for the card tag and the in-card action, and open questions 12 and 17, record this.

@@ -49,3 +49,15 @@ The staff class card's progress track was white with a Plomo fill (344k open que
 | `E-I14c` | 344k | «Falta tomar asistencia», «+2 clases más sin asistencia ›» |
 
 Every other board stays as it is. The 344k boards keep their open-question labels.
+
+## Decision (owner, 2026-12-18)
+
+**Opción A is chosen, with one change: «Cancelar reserva» is not a button.** It becomes a cacao text link with an arrow, «Cancelar reserva ›», exactly like «Ver mi reserva ›» and «Ver la lista ›»:
+- Fira SemiBold 14;
+- right-aligned on its own row at the card's bottom;
+- a 44 px touch area;
+- it still opens today's confirmation.
+
+The card's bottom padding goes back to 8 px, as on the other cards that end in a link. **Opción B is discarded.**
+
+The 1.7.0 boards now draw Opción A with the link, and the canvas shows Antes next to 1.7.0 again. [344j](./344j-brand-book-1-7-0-table-of-changes.md) records the card tag and the in-card action. Open questions 12 and 17 now propose the same treatment on the card.
