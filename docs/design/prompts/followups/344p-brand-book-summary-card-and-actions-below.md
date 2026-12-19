@@ -9,7 +9,7 @@ Written 2026-12-19, from the owner's answer to [344o](./344o-brand-book-pieces-t
 | 1 | The plan summary card («Trimestral 36 clases» with its ring), on Inicio and wherever it appears (67 boards) | Stays a card, as today: #FFFDFA, radius 20, a 1 px Rosa empolvado #DABDB8 outline on all four sides, no shadow. The thin #EFE1DD lines do not show on Marfil. The other flat lists do not change. |
 | 2 | List dividers, everywhere | Rosa empolvado #DABDB8 instead of #EFE1DD: 1.64:1 on Marfil (1.73:1 on #FFFDFA), against 1.19:1 today. The tab bar's outline does not change. |
 | 3 | Actions on a rose card | Rose cards hold information only. A button on the card goes below it as the app's primary button (solid Rosa profundo, white Fira Bold 19, 52 px), like «Reservar otra clase» under the Inicio card. On the Evaluación card (C13c family) it is «Subir comprobante», with centred Rosa profundo links «Cambiar fecha · Cancelar cita» below it (Fira SemiBold 14, 44 px, 4.78:1 on Marfil). The same goes for «Compartir tu código», «Escribirle por WhatsApp» and «Comprar un plan». In-card «… ›» links stay, such as «Editar código ›». The actions sit 12 px under the card, as on Inicio. |
-| 4 | The referral code («GILIAN») | Crimson Pro SemiBold 22 instead of Oranienbaum 38. A code has 3 to 20 letters, numbers or hyphens. At 22, «MARIA-FERNANDA-ROJAS» measures 245 px of the 262 px beside the copy icon on a phone; at 24 it would not fit (267). |
+| 4 | The referral code («GILIAN») | The card's hero in Crimson Pro SemiBold, wide and firm, instead of Oranienbaum 38. A code has 3 to 20 letters, numbers or hyphens, so its size steps down only for long codes: 34 px up to 12 characters, 32 up to 14, 28 up to 16, 25 up to 18 and 22 (the minimum) up to 20. Each fits on one line in the 262 px beside the copy icon on a phone; «MARIA-FERNANDA-ROJAS» is 245 px at 22. |
 | 5 | The frozen-plan icon (C03g, C03p) | Its 44 px disc comes back, in two options. **A:** a Rosa profundo #93615D disc with a #FFFDFA icon (5.03:1 on the disc). The disc is 2.91:1 against the card, just under 3:1, and its light icon is the one light element left on a rose card. **B:** no fill, a 1 px cacao outline and a cacao icon (4.65:1). |
 
 ## Where each piece shows
@@ -32,3 +32,7 @@ Written 2026-12-19, from the owner's answer to [344o](./344o-brand-book-pieces-t
 - **«Asistió / Faltó»** on the staff card is a choice about the class shown on the card, not a button, so it stays in the card.
 
 Nothing else changes. Deferred behaviour stays out.
+
+## Corrected before the owner saw it (2026-12-19)
+
+At 22 px the code looked small and weak in the card. It is now the card's hero at 34 px for a typical code, stepping down only for long codes as the table says.
