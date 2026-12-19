@@ -379,6 +379,11 @@ const p344 = (html, key) => {
   if (key === 'p344a') r = r.replace(/(<span style="width:44px;height:44px;border-radius:22px;)background:transparent;color:#6A4643;/g, '$1background:#93615D;color:#FFFDFA;');
   if (key === 'p344b') r = r.replace(/(<span style="width:44px;height:44px;border-radius:22px;)background:transparent;color:#6A4643;/g, '$1background:transparent;border:1px solid #6A4643;box-sizing:border-box;color:#6A4643;');
   // 3: the card's buttons and their companion links go below it.
+  // The actions sit 12 px under the card, as «Reservar otra clase» does on Inicio, whatever the screen's own gap.
+  const before = r.slice(0, r.lastIndexOf('<div', r.search(/data-c="tarjeta-principal"/)));
+  const open = []; for (const m of before.matchAll(/<div\b[^>]*>|<\/div>/g)) { if (m[0] === '</div>') open.pop(); else open.push(m[0]); }
+  const parentGap = +(((open[open.length - 1] || '').match(/gap:(\d+)px/) || [0, 12])[1]);
+  const gapFix = Math.max(0, 12 - parentGap);
   return subtree(r, /<div style="[^"]*background-color:#DABDB8[^"]*"[^>]*data-c="tarjeta-principal"[^>]*>/, (open, inner) => {
     let primary = null; const links = [];
     let h = inner.replace(/<a style="[^"]*background:#93615D;color:#FFFFFF;border:1\.5px solid #93615D"([^>]*?)data-c="boton"([^>]*)>([\s\S]*?)<\/a>/g, (m, x, y, i) => {
@@ -396,7 +401,7 @@ const p344 = (html, key) => {
     const label = primary && (primary.label === 'Sube tu comprobante de transferencia' ? 'Subir comprobante' : primary.label);
     const solid = primary && `<a style="${SOLID}"${primary.attrs}data-c="boton-solido">${primary.icon}<span style="font-family:'Fira Sans',sans-serif;font-size:19px;font-weight:700;line-height:1.2">${label}</span></a>`;
     const line = links.length ? `<div style="display:flex;align-items:center;justify-content:center;gap:4px">${links.map((l) => `<a style="${LINK}"${l.attrs.replace(/\s*data-c="[^"]*"/, '')}><span style="${LINK_TEXT}">${l.label === 'Cancelar' ? 'Cancelar cita' : l.label}</span></a>`).join(`<span style="color:#93615D;${LINK_TEXT}" aria-hidden="true">·</span>`)}</div>` : '';
-    return `${o}${h}</div><div style="display:flex;flex-direction:column;gap:4px" data-c="acciones-de-la-tarjeta">${solid || ''}${line}`;
+    return `${o}${h}</div><div style="display:flex;flex-direction:column;gap:4px;margin-top:${gapFix}px" data-c="acciones-de-la-tarjeta">${solid || ''}${line}`;
   });
 };
 
@@ -454,7 +459,8 @@ const p344Ids = P344.map(([id, file, piezas, vks]) => {
 const ids = [...shownIds, ...propIds, ...coveredIds, ...p344Ids];
 const byFile = new Map(); for (const b of ids) if (!byFile.has(path.basename(b.file))) byFile.set(path.basename(b.file), b);
 const name = (vk, id) => `${vk}-${id}.dc.html`;
-const relink = (html, vk) => html.replace(/href="([^"#][^"]*\.dc\.html)"/g, (_, f) => (byFile.has(f) && byFile.get(f).vks.includes(vk) ? `href="${name(vk, byFile.get(f).id)}"` : 'href="#"'));
+const relink = (html, vk) => html.replace(/href="([^"#][^"]*\.dc\.html)"/g, (_, f) => { const b = byFile.get(f); if (!b) return 'href="#"';
+  const k = b.vks.includes(vk) ? vk : vk === 'propuesta' && b.vks.includes('p344') ? 'p344' : null; return k ? `href="${name(k, b.id)}"` : 'href="#"'; });
 
 const FAM = "'Fira Sans',sans-serif";
 const chrome = (b, vk, w) => {
