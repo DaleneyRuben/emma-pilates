@@ -1,0 +1,33 @@
+# Follow-up 344p: the plan summary card, visible dividers and actions below the rose cards
+
+Targets: the 344 sample in `design/system/marca-344/`. Six rows show **Antes | 1.7.0 propuesta**; the frozen-plan icon shows **Antes | Opción A | Opción B**.
+
+Written 2026-12-19, from the owner's answer to [344o](./344o-brand-book-pieces-the-table-did-not-cover.md). **These are proposals; none is approved.** Everything else on these boards is their 1.7.0 look. These rows replace the 344o rows for C12, C13c, C16, C03g and E-N12T; the 344o rows for C02d and 02Tv stay.
+
+| N.º | Piece | Proposal |
+|---|---|---|
+| 1 | The plan summary card («Trimestral 36 clases» with its ring), on Inicio and wherever it appears (67 boards) | Stays a card, as today: #FFFDFA, radius 20, a 1 px Rosa empolvado #DABDB8 outline on all four sides, no shadow. The thin #EFE1DD lines do not show on Marfil. The other flat lists do not change. |
+| 2 | List dividers, everywhere | Rosa empolvado #DABDB8 instead of #EFE1DD: 1.64:1 on Marfil (1.73:1 on #FFFDFA), against 1.19:1 today. The tab bar's outline does not change. |
+| 3 | Actions on a rose card | Rose cards hold information only. A button on the card goes below it as the app's primary button (solid Rosa profundo, white Fira Bold 19, 52 px), like «Reservar otra clase» under the Inicio card. On the Evaluación card (C13c family) it is «Subir comprobante», with centred Rosa profundo links «Cambiar fecha · Cancelar cita» below it (Fira SemiBold 14, 44 px, 4.78:1 on Marfil). The same goes for «Compartir tu código», «Escribirle por WhatsApp» and «Comprar un plan». In-card «… ›» links stay, such as «Editar código ›». |
+| 4 | The referral code («GILIAN») | Crimson Pro SemiBold 22 instead of Oranienbaum 38. A code has 3 to 20 letters, numbers or hyphens. At 22, «MARIA-FERNANDA-ROJAS» measures 245 px of the 262 px beside the copy icon on a phone; at 24 it would not fit (267). |
+| 5 | The frozen-plan icon (C03g, C03p) | Its 44 px disc comes back, in two options. **A:** a Rosa profundo #93615D disc with a #FFFDFA icon (5.1:1 on the disc; the disc is 2.91:1 against the card). **B:** no fill, a 1 px cacao outline and a cacao icon (4.65:1). |
+
+## Where each piece shows
+
+| Board | Pieces |
+|---|---|
+| `C02` Inicio con plan | 1, 2 |
+| `C12` Mi plan | 2 |
+| `C13c` Evaluación, falta el comprobante | 2, 3 |
+| `C16` Invita a una amiga | 2, 3, 4 |
+| `C03g` Reservar, día congelado | 5 (Opción A and Opción B) |
+| `E-N12T` Mi agenda, «No vino» (tablet) | 2, 3 |
+
+## Choices made in drawing
+
+- **C13e family** (C13e, C13f, C13k, C13t2, C13t3): «Cambiar fecha» is the card's only button and nothing needs uploading. Below the card go only the links «Cambiar fecha · Cancelar cita», with no solid button.
+- **C13h**: «Subir comprobante» below the card, then «Cancelar cita».
+- **Screens with a sheet open** (the C16c and E-F14 families, C16e and E-F14b): the sheet's own primary («Guardar código», «Cambiar código») is the only active button; the one below the card sits under the sheet's backdrop.
+- **«Asistió / Faltó»** on the staff card is a choice about the class shown on the card, not a button, so it stays in the card.
+
+Nothing else changes. Deferred behaviour stays out.
