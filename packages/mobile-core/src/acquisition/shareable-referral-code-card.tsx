@@ -104,9 +104,12 @@ const styles = StyleSheet.create({
   },
   copy: { alignItems: "center", flexDirection: "row", gap: spacing.smd, minHeight: 44 },
   emphasis: surfaces.emphasis,
+  // C16f2 / E-F13c: inside the 30 days the wait line takes a full line of its
+  // own; wrap-reverse lifts it above «Copiar», under the code, as on the board.
   footer: {
     alignItems: "center",
     flexDirection: "row",
+    flexWrap: "wrap-reverse",
     justifyContent: "space-between",
     minHeight: 44,
   },

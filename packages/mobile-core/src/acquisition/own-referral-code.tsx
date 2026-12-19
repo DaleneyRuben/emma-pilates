@@ -127,5 +127,5 @@ export function EditReferralCode({
 
 const styles = StyleSheet.create({
   edit: { minHeight: 44, paddingHorizontal: 0 },
-  waitLine: { paddingVertical: spacing.sm },
+  waitLine: { paddingVertical: spacing.sm, width: "100%" },
 });
