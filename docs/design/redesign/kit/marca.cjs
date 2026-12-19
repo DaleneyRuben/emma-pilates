@@ -156,9 +156,23 @@ const largerHours = (html) => html
   .replace(/(<span style="font-family:'Crimson Pro',serif;font-size:)26(px;[^"]*">\d\d:\d\d · )/g, '$128$2')
   .replace(/(<span style="font-family:'Crimson Pro',serif;font-size:)20(px;[^"]*">\d\d:\d\d<)/g, '$122$2');
 
+// 344f: larger reading text. Secondary text at 13 px becomes 14 px; the 12 px eyebrows (uppercase labels) and tab labels become
+// 14 px; the class description becomes 15 px. Chips, tags, badges, day chips and the ring's «de 36» keep 12 px to keep their shape.
+const FIRA = "font-family:'Fira Sans',sans-serif;font-size:";
+const readable = (html) => html
+  .split(`${FIRA}13px`).join(`${FIRA}14px`)
+  .replace(new RegExp(`${FIRA}12px(;[^"]*text-transform:uppercase)`, 'g'), `${FIRA}14px$1`)
+  .replace(/<nav [^>]*data-c="barra-de-pestanas"[^>]*>[\s\S]*?<\/nav>/g, (nav) => nav.split(`${FIRA}12px`).join(`${FIRA}14px`))
+  .replace(`${FIRA}14px;font-weight:400;line-height:1.4">Fortalece`, `${FIRA}15px;font-weight:400;line-height:1.4">Fortalece`);
+
+// 344f: a simpler tab bar. No disc behind the active tab: its icon and label are Rosa profundo, the others stay Plomo cálido.
+const plainTabs = (html) => html.replace(/<nav [^>]*data-c="barra-de-pestanas"[^>]*>[\s\S]*?<\/nav>/g, (nav) => nav
+  .replace(/(<a style="[^"]*?)color:#[0-9A-Fa-f]{6}([^"]*"[^>]*aria-current="page")/g, (_, x, y) => `${x}color:#93615E${y}`)
+  .replace(/<span style="width:36px;height:36px;border-radius:18px;background:#B68382;color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;margin-top:-6px">/g, '<span style="display:inline-flex;align-items:center;justify-content:center">'));
+
 const theme = (body, v) => {
   let html = body.replace(/style="([^"]*)"/g, (_, s) => `style="${retype(s)}"`);
-  html = largerHours(keepSolidRosa(paloButtons(plainLinks(heroDetails(widerGround(colourDots(html)))))));
+  html = plainTabs(readable(largerHours(keepSolidRosa(paloButtons(plainLinks(heroDetails(widerGround(colourDots(html)))))))));
   html = lightHero(recolour(html, v), v);
   return release(html);
 };
@@ -249,7 +263,7 @@ ${typeRow('Martes 1 de diciembre', 'Título de sección · Crimson Pro SemiBold 
 ${typeRow('Mat Pilates', 'Título de lista · Crimson Pro SemiBold 20', "font-family:'Crimson Pro',serif;font-weight:600;font-size:20px")}
 ${typeRow('Reservar esta clase', 'Botón · Fira Sans Bold 19', `font-family:${FAM};font-weight:700;font-size:19px`)}
 ${typeRow('Puedes cancelar hasta 2 h 30 antes de la clase.', 'Cuerpo · Fira Sans Regular 15', `font-family:${FAM};font-size:15px`)}
-${typeRow('Daniela Ortiz · 50 min', 'Secundario · Fira Sans Regular 13', `font-family:${FAM};font-size:13px`)}
+${typeRow('Daniela Ortiz · 50 min', 'Secundario · Fira Sans Regular 14', `font-family:${FAM};font-size:14px`)}
 </div></div>`;
 fs.writeFileSync(path.join(proj, 'SYS-marca.dc.html'), `<!doctype html>
 <html lang="es">
