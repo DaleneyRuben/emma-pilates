@@ -535,6 +535,15 @@ const reviewFixes = (html) => {
     // A plan title too long to share its row with the tag goes under it, whole.
     .replace(/<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;position:relative">(<span style="font-family:'Crimson Pro',serif;font-size:26px;[^"]*flex:1;min-width:0">([^<]*)<\/span>)(<span style="[^"]*" data-c="etiqueta"><span style="[^"]*">([^<]*)<\/span><\/span>)<\/div>/g,
       (m, title, t, tag, tg) => (t.length * 12.5 + tg.length * 11 + 10 > 355 ? `<div style="display:flex;flex-direction:column;align-items:flex-start;gap:4px;position:relative">${tag}${title}</div>` : m));
+  // 344q (owner, 2026-12-19): a tile in a grid is a closed card like the plan card of 344p, never a flat row with only lines
+  // above and below: the summary tiles of the staff Inicio and the cards of a tablet «cuadricula». Their 10 px 12 px inside
+  // comes back too. «Días libres por aprobar» breaks into two even lines.
+  const FLAT_TILE = 'background:transparent;border-radius:0;border:0;border-top:1px solid #DABDB8;border-bottom:1px solid #DABDB8;';
+  r = r.replace(new RegExp(`style="${FLAT_TILE}([^"]*"[^>]*data-c="cifra-del-dia")`, 'g'), `style="${OUTLINED}$1`);
+  r = subtree(r, /<div style="[^"]*" data-c="cuadricula">/, (open, inner) => open + inner
+    .split(`style="${FLAT_TILE}`).join(`style="${OUTLINED}`)
+    .replace(/(data-c="tarjeta"[^>]*>(?:<[^>]*>)*?<[a-z]+ style="[^"]*?)padding:12px 0;/g, '$1padding:10px 12px;'));
+  r = r.replace(/(line-height:1\.3;margin-top:6px)(">Días libres por aprobar<)/g, '$1;text-wrap:balance$2');
   // The data block and «Sobre la clase» below it share one line.
   r = r.replace(/<div style="background:transparent;border-radius:0;border:0;border-top:1px solid #DABDB8;(border-bottom:1px solid #DABDB8;[^"]*" data-c="sobre-la-clase")/g, (m, rest, at) => (/[^]*data-c="([a-z-]+)"/.exec(r.slice(Math.max(0, at - 4000), at))?.[1] === 'datos' ? `<div style="background:transparent;border-radius:0;border:0;${rest}` : m));
   // A referral card that now ends in its link row keeps 8 px under it, like every card that ends in links.
