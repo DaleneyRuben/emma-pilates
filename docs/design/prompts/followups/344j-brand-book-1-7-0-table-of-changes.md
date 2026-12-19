@@ -63,7 +63,7 @@ Written 2026-12-18. The owner approved the «Alternativa pulida (1.7.0)» of [34
 | Botón chico con borde | #FFFBFB, borde 1 px rosa 400 #CDA697, texto ink Work Sans Bold 14, sombra | #FFFDFA, borde 1 px #C8A09D, texto Plomo Fira Sans SemiBold 14, sin sombra | «Hoy» en Mi agenda | E-I01 |
 | Enlace | enlace, Work Sans Bold 14 subrayado, ink | Rosa profundo #93615D Fira Sans SemiBold, sin subrayado, del tamaño de su línea, área táctil 44 px (4,78:1 en Marfil) | «¿Olvidaste tu contraseña?», «Regístrate» | C01h |
 | Enlace dentro de la tarjeta principal | Work Sans Bold 14, blanco | Rosa cacao #6A4643 Fira Sans SemiBold 14, con flecha › (344l; Rosa profundo sobre #DABDB8 da 2,91:1) | «Ver mi reserva ›», «Ver la lista» | C02 E-I01 |
-| Acción dentro de la tarjeta principal sin flecha («Cancelar reserva») | texto Work Sans Bold 14 blanco, sin forma de botón | Enlace rosa cacao con flecha, «Cancelar reserva ›», igual que «Ver mi reserva ›»: Fira SemiBold 14, a la derecha en su propia línea al pie de la tarjeta, 44 px; abre la misma confirmación de hoy (344n) | Mis reservas (tarjeta de la próxima clase) | C05g |
+| Acción dentro de la tarjeta principal («Cancelar reserva») | texto Work Sans Bold 14 blanco, sin forma de botón | Enlace rosa cacao con flecha, «Cancelar reserva ›», igual que «Ver mi reserva ›»: Fira SemiBold 14, a la derecha en su propia línea al pie de la tarjeta, 44 px; abre la misma confirmación de hoy (344n) | Mis reservas (tarjeta de la próxima clase) | C05g |
 
 ### Selección y estados
 
