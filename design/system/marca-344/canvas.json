@@ -2,7 +2,7 @@
  "v": 3,
  "createdOnFiles": {
   "v": 1,
-  "at": "2026-12-19T04:29:29Z"
+  "at": "2026-12-19T04:45:45Z"
  },
  "title": "Seguimiento 344 · las apps con el Brand Book",
  "launch": {
@@ -418,20 +418,12 @@
    "title": "Antes · C03g · Reservar · día con plan congelado",
    "is_interactive": true
   },
-  "p344a-C03g.dc.html": {
+  "p344-C03g.dc.html": {
    "x": 684,
    "y": 50497,
    "w": 624,
    "h": 1144,
-   "title": "Opción A · C03g · Reservar · día con plan congelado",
-   "is_interactive": true
-  },
-  "p344b-C03g.dc.html": {
-   "x": 1368,
-   "y": 50497,
-   "w": 624,
-   "h": 1144,
-   "title": "Opción B · C03g · Reservar · día con plan congelado",
+   "title": "1.7.0 propuesta · C03g · Reservar · día con plan congelado",
    "is_interactive": true
   },
   "antes-E-N12T.dc.html": {
@@ -503,8 +495,7 @@
   "antes-C16.dc.html",
   "p344-C16.dc.html",
   "antes-C03g.dc.html",
-  "p344a-C03g.dc.html",
-  "p344b-C03g.dc.html",
+  "p344-C03g.dc.html",
   "antes-E-N12T.dc.html",
   "p344-E-N12T.dc.html"
  ],
