@@ -1,6 +1,6 @@
 import { cleanup, within } from "@testing-library/react-native";
 import { formatListDate } from "@pilates/api-contracts";
-import { brand, clearMobileQueryCache } from "@pilates/mobile-core";
+import { clearMobileQueryCache } from "@pilates/mobile-core";
 import { Linking } from "react-native";
 
 import { jsonResponse } from "../test-support";
@@ -28,11 +28,11 @@ describe("Ficha de la clienta, pick E4 A", () => {
     const screen = await openLucia(assistantRoutes());
 
     const block = screen.getByTestId("client-plan-card");
-    expect(block).toHaveStyle({ backgroundColor: brand.rosaProfundo });
+    expect(block).toHaveStyle({ backgroundColor: "#DABDB8" });
     const inside = within(block);
     expect(inside.getByText("Paquete de 8 clases")).toBeOnTheScreen();
     // Redesign E-C08: the state is a white label on the plan's main card.
-    expect(inside.getByText("Activa")).toHaveStyle({ color: "#93615D" });
+    expect(inside.getByText("Activa")).toHaveStyle({ color: "#4A4A4A" });
     expect(inside.getByText("5")).toBeOnTheScreen();
     expect(inside.getByText("clases disponibles")).toBeOnTheScreen();
     expect(inside.getByText("Vence el lun 12 oct")).toBeOnTheScreen();
@@ -70,7 +70,7 @@ describe("Ficha de la clienta, pick E4 A", () => {
     });
 
     const row = screen.getByTestId("client-freeze-row");
-    expect(row).toHaveStyle({ backgroundColor: brand.white, borderRadius: 20 });
+    expect(row).toHaveStyle({ backgroundColor: "transparent", borderRadius: 0 });
     expect(
       within(row).getByText(
         `Congelado del ${formatListDate(startsOn)} al ${formatListDate(endsOn)}`,

@@ -53,7 +53,7 @@ describe("TextButton", () => {
     );
 
     expect(screen.getByText("Cancelar reserva")).toHaveStyle({ color: "#93615D" });
-    expect(screen.getByText("Volver")).toHaveStyle({ color: "#93615D" });
+    expect(screen.getByText("Volver")).toHaveStyle({ color: "#4A4A4A" });
     expect(screen.getByText("Volver")).not.toHaveStyle({ textDecorationLine: "underline" });
     expect(screen.getByRole("button", { name: "Volver" })).toBeDisabled();
   });

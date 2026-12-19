@@ -32,7 +32,7 @@ describe("LogoutConfirmationSheet", () => {
     );
 
     expect(screen.getByTestId("logout-confirm")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       borderColor: "#A04640",
     });
     const sheet = within(screen.getByTestId("logout-sheet"));

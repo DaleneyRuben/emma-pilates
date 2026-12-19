@@ -41,7 +41,7 @@ describe("E-F18 comments list", () => {
 
     const row = within(screen.getByRole("button", { name: /^Lucía Fernández/ }));
     // Board E-F18 (audit E25): the initials white on a filled rosa 600 disc.
-    expect(row.getByText("LF")).toHaveStyle({ color: "#FFFBFB" });
+    expect(row.getByText("LF")).toHaveStyle({ color: "#4A4A4A" });
     // Audit SE-23 (E-F18): a 40 pt disc, the initials still in pastilla.
     let disc: ReturnType<typeof row.getByText> | null = row.getByText("LF");
     while (disc !== null && StyleSheet.flatten(disc.props.style)?.width === undefined) {
@@ -65,8 +65,8 @@ describe("E-F18 comments list", () => {
     const screen = await render(<FilterButton count={0} onPress={noop} />);
 
     expect(screen.getByRole("button", { name: "Filtrar" })).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#CDA697",
+      backgroundColor: "#FFFDFA",
+      borderColor: "#C8A09D",
       borderWidth: 1,
       minHeight: 44,
     });

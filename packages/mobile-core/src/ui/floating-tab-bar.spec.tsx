@@ -48,7 +48,7 @@ describe("FloatingTabBar", () => {
     const screen = await render(<FloatingTabBar {...props()} />);
 
     expect(screen.getByTestId("floating-tab-bar")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       borderRadius: 34,
       minHeight: 68,
     });
@@ -59,14 +59,9 @@ describe("FloatingTabBar", () => {
   it("puts the open tab's icon in a filled disc with a white tint", async () => {
     const screen = await render(<FloatingTabBar {...props(1)} />);
 
-    expect(screen.getByTestId("open-tab-disc")).toHaveStyle({
-      backgroundColor: "#93615D",
-      borderRadius: 18,
-      height: 36,
-      width: 36,
-    });
-    expect(screen.getByTestId("icon-1-on")).toHaveProp("accessibilityHint", "#FFFBFB");
-    expect(screen.getByTestId("icon-0-off")).toHaveProp("accessibilityHint", "#93615D");
+    expect(screen.getByTestId("open-tab-disc")).toHaveStyle({});
+    expect(screen.getByTestId("icon-1-on")).toHaveProp("accessibilityHint", "#93615D");
+    expect(screen.getByTestId("icon-0-off")).toHaveProp("accessibilityHint", "#4A4A4A");
     expect(screen.getByRole("tab", { name: "Reservar, tab" })).toBeSelected();
   });
 

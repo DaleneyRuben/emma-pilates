@@ -55,9 +55,9 @@ export function OutlinedButton({
         busy={busy}
         icon={icon}
         label={label}
-        spinnerColor={tone === "error" ? colors.destructivo : colors.primary}
+        spinnerColor={tone === "error" ? colors.destructivo : colors.text}
         tone={tone === "error" && !disabled ? "destructivo" : "ink"}
-        variant={size === "compact" ? "boton-chico" : "boton"}
+        variant={size === "compact" ? "boton-chico" : "boton-contorno"}
       />
     </Pressable>
   );
@@ -67,7 +67,8 @@ const styles = StyleSheet.create({
   outlined: {
     alignItems: "center",
     backgroundColor: colors.card,
-    borderColor: colors.primary,
+    // Open question 7: a 1.5 pt Plomo outline with a Plomo label.
+    borderColor: colors.fieldBorder,
     borderRadius: radii.button,
     // AFT-043: Android keeps a dashed style no style resets.
     borderStyle: "solid",

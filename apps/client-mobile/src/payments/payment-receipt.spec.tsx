@@ -91,7 +91,7 @@ describe("the transfer receipt on Pago por transferencia", () => {
     expect(await screen.findByText("Tu comprobante")).toBeOnTheScreen();
     // C10v: the receipt in a white card on the rosa 50 ground.
     expect(screen.getByTestId("full-screen-image-page")).toHaveStyle({
-      backgroundColor: "#FEF6F2",
+      backgroundColor: "#EFE1DD",
     });
     expect(screen.getByTestId("full-screen-image-card")).toBeOnTheScreen();
     expect(

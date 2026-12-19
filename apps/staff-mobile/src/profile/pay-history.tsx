@@ -1,6 +1,6 @@
 import { formatMoney } from "@pilates/api-contracts";
 import type { OwnSalaryPaymentDto, PayStatementDto } from "@pilates/api-contracts";
-import { Chevron, colors, Glyph, rosa, spacing, Text } from "@pilates/mobile-core";
+import { Chevron, colors, Glyph, spacing, Text } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { RowCard } from "../ui/card-pieces";
@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
   },
   disc: {
     alignItems: "center",
-    backgroundColor: rosa[100],
+    backgroundColor: colors.secondaryTint,
     borderRadius: 20,
     height: 40,
     justifyContent: "center",

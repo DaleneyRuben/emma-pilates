@@ -34,12 +34,16 @@ describe("Staff tab bar", () => {
     // The file's back control also says «Clientas» (redesign E-C08): read the tab's.
     const open = within(screen.getByTestId("tab-clients")).getByText("Clientas");
     const closed = screen.getByText("Horario");
-    expect(open).toHaveStyle({ color: "#93615D", fontFamily: "WorkSans_700Bold", fontSize: 12 });
-    expect(screen.getByTestId("open-tab-disc")).toHaveStyle({ backgroundColor: "#93615D" });
-    expect(closed).toHaveStyle({
+    expect(open).toHaveStyle({
       color: "#93615D",
-      fontFamily: "WorkSans_500Medium",
-      fontSize: 12,
+      fontFamily: "FiraSans_600SemiBold",
+      fontSize: 14,
+    });
+    expect(screen.getByTestId("open-tab-disc")).not.toHaveStyle({ backgroundColor: "#93615D" });
+    expect(closed).toHaveStyle({
+      color: "#4A4A4A",
+      fontFamily: "FiraSans_500Medium",
+      fontSize: 14,
     });
     for (const label of [open, closed]) {
       expect(label.props.adjustsFontSizeToFit).toBeFalsy();

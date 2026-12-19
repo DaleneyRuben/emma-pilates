@@ -52,7 +52,7 @@ export function AttendanceChoice({
             }
             testID={testIDFor?.(choice.outcome)}
           >
-            <Text tone={selected === dark ? "ink" : "onDark"} variant="pastilla">
+            <Text tone={selected ? "onDark" : dark ? "onRose" : "ink"} variant="pastilla">
               {choice.label}
             </Text>
           </Pressable>
@@ -74,10 +74,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.smLg,
   },
   choices: { flexDirection: "row", gap: spacing.smd },
-  // Board N01a: 44 pt pills, 76 wide, a white 75 % outline, 6 apart.
+  // 1.7.0 on the rose card: 44 pt pills, 76 wide, a rosa cacao outline, 6 apart.
   darkChoice: {
     alignItems: "center",
-    borderColor: "rgba(255,251,251,0.75)",
+    borderColor: colors.onEmphasis,
     borderRadius: radii.pill,
     borderWidth: 1,
     justifyContent: "center",
@@ -86,5 +86,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
   },
   darkChoices: { flexDirection: "row", flexShrink: 0, gap: 6 },
-  darkChosen: { backgroundColor: colors.onEmphasis, borderColor: colors.onEmphasis },
+  darkChosen: { backgroundColor: colors.primary, borderColor: colors.primary },
 });

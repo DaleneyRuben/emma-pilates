@@ -217,9 +217,9 @@ describe("Invoices in the Staff app (FIX-044)", () => {
     ).toBeOnTheScreen();
     await waitFor(() => expect(screen.getByText("Anulado")).toBeOnTheScreen());
     // E-D19 / E-D20 (audits SC-06, SD-11): the state is the hero's white label.
-    expect(screen.getByText("Anulado")).toHaveStyle({ color: "#93615D" });
+    expect(screen.getByText("Anulado")).toHaveStyle({ color: "#4A4A4A" });
     expect(screen.getByTestId("invoice-state")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       borderRadius: 8,
       minHeight: 24,
     });

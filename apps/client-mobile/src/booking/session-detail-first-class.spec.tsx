@@ -45,8 +45,8 @@ describe("Client Session detail of her first booking", () => {
     expect(card.getByTestId("glyph-walk", hidden)).toBeOnTheScreen();
     // C04z3: a white card outlined in 400, between the facts and «Sobre la clase».
     expect(screen.getByTestId("session-first-class")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#CDA697",
+      backgroundColor: "transparent",
+      borderColor: "#C8A09D",
       borderWidth: 1.5,
     });
     const order = screen

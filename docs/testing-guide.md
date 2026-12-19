@@ -10063,7 +10063,7 @@ E. **Paid Confirma tu cita (n.º 63).** As Lucía, **Perfil › Evaluación
    quarterly Plan's first) shows no QR and no receipt.
 F. **Receipt later, from the next evaluation's card.** Book a paid evaluation whose
    receipt failed to attach (or seed one with a pending payment and no
-   receipt). **Sube tu comprobante de transferencia** on its card opens
+   receipt). **Subir comprobante** under its card opens
    «Sube tu comprobante» with the same two steps. **Volver** closes it;
    choosing a receipt uploads it, the sheet closes and the line under the
    card reads «El estudio revisa tu comprobante de Bs 70 y te avisa por la

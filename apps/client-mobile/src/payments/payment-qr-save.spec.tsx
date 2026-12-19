@@ -50,7 +50,7 @@ describe("Client payment QR saving", () => {
     });
     // C10q3: the soft aviso strip on the card, an 18 pt plain check, 14/600 words.
     expect(screen.getByTestId("qr-saved-notice")).toHaveStyle({
-      backgroundColor: "#FEF6F2",
+      backgroundColor: "#FAF7F2",
       borderRadius: 14,
       gap: 8,
       paddingHorizontal: 12,
@@ -61,7 +61,7 @@ describe("Client payment QR saving", () => {
       18,
     );
     expect(screen.getByText(saved)).toHaveStyle({
-      fontFamily: "WorkSans_600SemiBold",
+      fontFamily: "FiraSans_500Medium",
       fontSize: 14,
     });
     expect(MediaLibrary.requestPermissionsAsync).toHaveBeenCalledWith(true, ["photo"]);
@@ -126,6 +126,6 @@ describe("Client payment QR saving", () => {
     });
     expect(view.getByRole("button", { name: "Guardar QR" })).not.toBeBusy();
     // C10a2: on the enlarged view the strip is white.
-    expect(view.getByTestId("qr-saved-notice")).toHaveStyle({ backgroundColor: "#FFFBFB" });
+    expect(view.getByTestId("qr-saved-notice")).toHaveStyle({ backgroundColor: "#FFFDFA" });
   });
 });

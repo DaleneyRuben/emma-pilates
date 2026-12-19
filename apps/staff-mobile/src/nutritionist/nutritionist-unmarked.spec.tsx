@@ -53,11 +53,11 @@ describe("Nutritionist agenda: «Sin marcar»", () => {
     const screen = await openApp(fetcher);
 
     const section = within(await screen.findByTestId("unmarked-section"));
-    expect(section.getByText("Sin marcar")).toHaveStyle({ fontFamily: "Lora_500Medium" });
+    expect(section.getByText("Sin marcar")).toHaveStyle({ fontFamily: "CrimsonPro_600SemiBold" });
     expect(section.getByLabelText("2 sin marcar")).toBeOnTheScreen();
     expect(section.getByText("Valeria Quiroga")).toBeOnTheScreen();
     expect(section.getByText(`${formatListDate(inDays(-2))} · Seguimiento`)).toBeOnTheScreen();
-    expect(section.getByText("09:00")).toHaveStyle({ fontSize: 18 });
+    expect(section.getByText("09:00")).toHaveStyle({ fontSize: 22 });
     expect(
       section.getByText(`${formatListDate(inDays(-1))} · Primera evaluación`),
     ).toBeOnTheScreen();

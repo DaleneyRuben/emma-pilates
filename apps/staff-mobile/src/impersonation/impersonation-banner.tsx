@@ -89,6 +89,6 @@ const styles = StyleSheet.create({
   },
   // Over the top inset; navigation.tsx pushes the screens down by the inset
   // plus the strip, so their own safe-area views add nothing more.
-  strip: { backgroundColor: colors.emphasis, left: 0, position: "absolute", right: 0, top: 0 },
+  strip: { backgroundColor: colors.primary, left: 0, position: "absolute", right: 0, top: 0 },
   text: { flex: 1 },
 });

@@ -37,19 +37,22 @@ describe("Nutritionist agenda rows", () => {
     await waitFor(() => {
       expect(screen.getByText("Valeria Áñez")).toBeOnTheScreen();
     });
-    // Redesign E-N01: the column holds the hour alone in Lora 18 (`titulo-lista`)
+    // Redesign E-N01: the column holds the hour alone in Crimson 22 (`hora-lista`, 344e)
     // and its length; the quiet line carries the day and the kind.
-    expect(screen.getByText("09:00")).toHaveStyle({ fontFamily: "Lora_500Medium", fontSize: 18 });
+    expect(screen.getByText("09:00")).toHaveStyle({
+      fontFamily: "CrimsonPro_600SemiBold",
+      fontSize: 22,
+    });
     expect(screen.getByText("09:00")).toHaveProp("numberOfLines", 1);
-    expect(screen.getAllByText("45 min")[0]).toHaveStyle({ color: "#93615D", fontSize: 13 });
-    expect(screen.getByText("Valeria Áñez")).toHaveStyle({ color: "#93615D", fontSize: 16 });
+    expect(screen.getAllByText("45 min")[0]).toHaveStyle({ color: "#4A4A4A", fontSize: 14 });
+    expect(screen.getByText("Valeria Áñez")).toHaveStyle({ color: "#4A4A4A", fontSize: 16 });
     expect(screen.getByText(`${formatListDate(inDays(2))} · Primera evaluación`)).toHaveStyle({
-      color: "#93615D",
-      fontSize: 13,
+      color: "#4A4A4A",
+      fontSize: 14,
     });
     expect(screen.getByLabelText("09:00 Valeria Áñez")).toBeOnTheScreen();
     // Today's card says «Hoy»; the payment word and the cancel are gone (§5, 2.5).
-    expect(screen.getByText("23:30")).toHaveStyle({ fontSize: 18 });
+    expect(screen.getByText("23:30")).toHaveStyle({ fontSize: 22 });
     expect(screen.getByText("Hoy · Seguimiento")).toBeOnTheScreen();
     expect(screen.queryByText(/Pagada/)).toBeNull();
     expect(screen.queryByText("Cancelar evaluación")).toBeNull();

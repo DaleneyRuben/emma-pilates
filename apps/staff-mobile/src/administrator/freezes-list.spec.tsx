@@ -59,7 +59,7 @@ describe("freezes list", () => {
     // Cancelar una clase, instead of a cramped subtitle under it.
     expect(
       StyleSheet.flatten(screen.getByRole("header", { name: "Congelamientos" }).props.style),
-    ).toMatchObject({ fontSize: 30 });
+    ).toMatchObject({ fontSize: 34 });
     // Redesign round 2 (E-D07): the note «Pausan el plan…» is gone.
     expect(screen.queryByText(explanation)).toBeNull();
   });

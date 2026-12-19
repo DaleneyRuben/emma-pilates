@@ -117,7 +117,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   divided: { borderTopColor: colors.hairline, borderTopWidth: 1 },
-  group: { ...surfaces.card, overflow: "hidden" },
+  // 344q: a card in a floating sheet keeps its opaque #FFFDFA box, radius 20.
+  group: { ...surfaces.outlined, overflow: "hidden" },
   pressed: { backgroundColor: colors.primaryTint },
   sheet: {
     bottom: spacing.xl,

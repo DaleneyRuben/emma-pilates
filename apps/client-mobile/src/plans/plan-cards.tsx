@@ -6,7 +6,6 @@ import {
   Glyph,
   ListRow,
   radii,
-  rosa,
   shadows,
   spacing,
   surfaces,
@@ -146,7 +145,7 @@ const styles = StyleSheet.create({
   anchor: { ...surfaces.card, overflow: "hidden" },
   band: {
     alignItems: "center",
-    backgroundColor: colors.emphasis,
+    backgroundColor: colors.primary,
     flexDirection: "row",
     gap: spacing.smd,
     paddingHorizontal: spacing.mdLg,
@@ -164,14 +163,14 @@ const styles = StyleSheet.create({
   card: { ...surfaces.card, overflow: "hidden" },
   // Style A: the 600 border and a deeper shadow mark the badged Plan.
   cardBadged: {
-    borderColor: colors.emphasis,
+    borderColor: colors.primary,
     borderWidth: 2,
     boxShadow: "0 8px 18px -10px rgba(147,97,93,0.7)",
   },
   cardWide: { flex: 1 },
   disc: {
     alignItems: "center",
-    backgroundColor: rosa[100],
+    backgroundColor: colors.secondaryTint,
     borderRadius: 20,
     height: 40,
     justifyContent: "center",

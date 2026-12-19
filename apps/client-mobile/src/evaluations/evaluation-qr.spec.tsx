@@ -96,9 +96,7 @@ describe("The studio QR on a paid Evaluation", () => {
     );
     const screen = await openProfileRow(fetcher, "Evaluación nutricional");
 
-    await fireEvent.press(
-      await screen.findByRole("button", { name: "Sube tu comprobante de transferencia" }),
-    );
+    await fireEvent.press(await screen.findByRole("button", { name: "Subir comprobante" }));
 
     const sheet = within(screen.getByTestId("evaluation-receipt-sheet"));
     expect(sheet.getByText("Sube tu comprobante")).toBeOnTheScreen();
@@ -145,7 +143,7 @@ describe("The studio QR on a paid Evaluation", () => {
     );
     const screen = await openProfileRow(fetcher, "Evaluación nutricional");
     const cardButtons = await screen.findAllByRole("button", {
-      name: "Sube tu comprobante de transferencia",
+      name: "Subir comprobante",
     });
     await fireEvent.press(cardButtons[0]!);
     await act(async () => {
@@ -160,9 +158,7 @@ describe("The studio QR on a paid Evaluation", () => {
         name: "Cerrar",
       }),
     );
-    await fireEvent.press(
-      screen.getAllByRole("button", { name: "Sube tu comprobante de transferencia" })[1]!,
-    );
+    await fireEvent.press(screen.getAllByRole("button", { name: "Subir comprobante" })[1]!);
     // The second sheet waits for the first upload instead of looking ready.
     expect(
       within(screen.getByTestId("evaluation-receipt-sheet")).getByTestId(

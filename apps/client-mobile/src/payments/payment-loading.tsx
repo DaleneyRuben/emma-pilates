@@ -8,8 +8,8 @@ import {
   BoneTitle,
   LoadingState,
   radii,
-  rosa,
   spacing,
+  colors,
 } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
@@ -101,7 +101,7 @@ export function InviteLoading() {
 const styles = StyleSheet.create({
   centered: { alignItems: "center" },
   hero: {
-    backgroundColor: rosa[200],
+    backgroundColor: colors.skeleton,
     borderRadius: radii.hero,
     gap: spacing.mdLg,
     height: 218,

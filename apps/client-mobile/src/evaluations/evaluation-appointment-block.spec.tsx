@@ -69,15 +69,17 @@ describe("Evaluation appointment block", () => {
     const screen = await open([included(4)]);
 
     const block = await screen.findByTestId("next-evaluation");
-    expect(block).toHaveStyle({ backgroundColor: "#93615D" });
+    expect(block).toHaveStyle({ backgroundColor: "#DABDB8" });
     expect(within(block).getByText("Tu cita · en 4 días")).toBeOnTheScreen();
     expect(within(block).getByText("09:45")).toBeOnTheScreen();
     expect(within(block).getByText("GR")).toBeOnTheScreen();
     expect(within(block).getByText("Gabriela Rojas · Centro · 45 min")).toBeOnTheScreen();
     // Round 2: no «· llega 10 min antes» on the state line.
     expect(within(block).getByText("Gratis · primera del trimestre")).toBeOnTheScreen();
-    expect(within(block).getByRole("button", { name: "Cancelar evaluación" })).toBeOnTheScreen();
-    expect(within(block).getByText("Cancelar")).toBeOnTheScreen();
+    // 344p #3: the actions sit under the rose card.
+    expect(within(block).queryByRole("button")).toBeNull();
+    expect(screen.getByRole("button", { name: "Cancelar evaluación" })).toBeOnTheScreen();
+    expect(screen.getByText("Cancelar cita")).toBeOnTheScreen();
     // An included one is cancelled, not moved: no Cambiar fecha.
     expect(screen.queryByRole("button", { name: "Cambiar fecha" })).toBeNull();
   });
@@ -96,8 +98,8 @@ describe("Evaluation appointment block", () => {
     const first = screen.getByRole("button", { name: /^Turno .+ 09:00$/ });
     // C15 (audit CF-13): white boxes with the Arcilla outline, 56 high.
     expect(first).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#CDA697",
+      backgroundColor: "#FFFDFA",
+      borderColor: "#C8A09D",
       minHeight: 56,
       paddingHorizontal: 4,
       paddingVertical: 6,
@@ -132,7 +134,7 @@ describe("Evaluation appointment block", () => {
     expect(within(block).getByText("Bs 70 · Pagada")).toBeOnTheScreen();
     expect(screen.getByText("Con Gabriela · Bs 100")).toBeOnTheScreen();
 
-    await fireEvent.press(within(block).getByRole("button", { name: "Cambiar fecha" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Cambiar fecha" }));
 
     expect(await screen.findByText("Elige el nuevo horario")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Turno 09:00" })).toBeOnTheScreen();

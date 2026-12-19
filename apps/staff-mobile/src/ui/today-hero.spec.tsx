@@ -44,7 +44,7 @@ describe("TodayHero", () => {
 
     expect(screen.getByTestId("next-class-hero")).toBeOnTheScreen();
     expect(screen.getByText("Próxima · en 49 min")).toBeOnTheScreen();
-    expect(screen.getByText("12:00 · Mat Pilates")).toHaveStyle({ color: "#FFFBFB" });
+    expect(screen.getByText("12:00 · Mat Pilates")).toHaveStyle({ color: "#6A4643" });
     await fireEvent.press(screen.getByTestId("schedule-session-b"));
     expect(onPress).toHaveBeenCalled();
   });

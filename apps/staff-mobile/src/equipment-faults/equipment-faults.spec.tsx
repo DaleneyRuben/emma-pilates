@@ -98,8 +98,8 @@ describe("Fallas de equipos for the Coordinator", () => {
     expect(screen.getAllByTestId("fault-fact")).toHaveLength(2);
     // Audit SF-10 (E-H07 aviso): «Fuera de servicio» on a white card ringed in rosa 400.
     expect(screen.getByTestId("fault-out-of-service")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#CDA697",
+      backgroundColor: "#FFFDFA",
+      borderColor: "#C8A09D",
       borderWidth: 1,
     });
     expect(screen.getByText("Lo que escribió")).toBeOnTheScreen();
@@ -107,11 +107,11 @@ describe("Fallas de equipos for the Coordinator", () => {
     // Audit SD-06 (E-D38 datos): each fact on its own 12/14 row, the label in
     // compacto, the value in compacto-600, hairlines inset by 14 between them.
     expect(screen.getByText("Reportó")).toHaveStyle({
-      fontFamily: "WorkSans_400Regular",
+      fontFamily: "FiraSans_400Regular",
       fontSize: 14,
     });
     expect(screen.getByText("Daniela Ortiz")).toHaveStyle({
-      fontFamily: "WorkSans_600SemiBold",
+      fontFamily: "FiraSans_500Medium",
       fontSize: 14,
     });
     expect(screen.getAllByTestId("fault-fact")[0]).toHaveStyle({
@@ -166,13 +166,13 @@ describe("Fallas de equipos for the Coordinator", () => {
 
     const notice = await screen.findByTestId("fault-resolve-failure");
     expect(notice).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#E7CCBF",
+      backgroundColor: "#FFFDFA",
+      borderColor: "#DABDB8",
       borderWidth: 1,
     });
     expect(
       within(notice).getByText("No pudimos marcar resuelta la falla. Inténtalo de nuevo."),
-    ).toHaveStyle({ color: "#93615D", fontSize: 15 });
+    ).toHaveStyle({ color: "#4A4A4A", fontSize: 15 });
   });
 
   it("asks about a counted type in its own words", async () => {
@@ -208,9 +208,9 @@ describe("Fallas de equipos for the Coordinator", () => {
     // Board E-H11: the empty block sits in the kit's white tarjeta.
     expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
     expect(screen.getByText("No hay fallas abiertas").parent?.parent).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#F9E7DF",
-      borderRadius: 20,
+      backgroundColor: "transparent",
+      borderColor: "#DABDB8",
+      borderRadius: 0,
     });
     // §3.6: an empty state is its drawing and one sentence, no second line.
     expect(

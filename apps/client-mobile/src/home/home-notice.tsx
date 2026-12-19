@@ -48,7 +48,7 @@ export function HomeNotice({
       title={title}
     >
       {lines.map((line) => (
-        <Text key={line} tone="onDark" variant="compacto">
+        <Text key={line} tone="onRose" variant="compacto">
           {line}
         </Text>
       ))}

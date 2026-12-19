@@ -1,20 +1,22 @@
-import { Lora_500Medium } from "@expo-google-fonts/lora";
+import { CrimsonPro_600SemiBold } from "@expo-google-fonts/crimson-pro";
 import {
-  WorkSans_400Regular,
-  WorkSans_400Regular_Italic,
-  WorkSans_500Medium,
-  WorkSans_600SemiBold,
-  WorkSans_700Bold,
-} from "@expo-google-fonts/work-sans";
+  FiraSans_400Regular,
+  FiraSans_400Regular_Italic,
+  FiraSans_500Medium,
+  FiraSans_600SemiBold,
+  FiraSans_700Bold,
+} from "@expo-google-fonts/fira-sans";
+import { Oranienbaum_400Regular } from "@expo-google-fonts/oranienbaum";
 
 import { typeFaces } from "./type-scale";
 
-/** The faces the type scale draws with (follow-up 285), loaded at launch. */
+/** The Brand Book faces the type scale draws with (344j), loaded at launch. */
 export const fontAssets = {
-  [typeFaces.serif]: Lora_500Medium,
-  [typeFaces.regular]: WorkSans_400Regular,
-  [typeFaces.italic]: WorkSans_400Regular_Italic,
-  [typeFaces.medium]: WorkSans_500Medium,
-  [typeFaces.semibold]: WorkSans_600SemiBold,
-  [typeFaces.bold]: WorkSans_700Bold,
+  [typeFaces.display]: Oranienbaum_400Regular,
+  [typeFaces.serif]: CrimsonPro_600SemiBold,
+  [typeFaces.regular]: FiraSans_400Regular,
+  [typeFaces.italic]: FiraSans_400Regular_Italic,
+  [typeFaces.medium]: FiraSans_500Medium,
+  [typeFaces.semibold]: FiraSans_600SemiBold,
+  [typeFaces.bold]: FiraSans_700Bold,
 };

@@ -48,17 +48,17 @@ describe("NextEvaluationCard appointment", () => {
 
     const block = within(screen.getByTestId("next-evaluation"));
     expect(screen.getByTestId("evaluation-lead")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
+      borderColor: "#FFFDFA",
     });
     expect(block.getByText("Tu cita · en 4 días")).toHaveStyle(textVariants.pastilla);
     expect(block.getByText("09:45")).toHaveStyle({
       fontFamily: textVariants["hora-grande"].fontFamily,
-      fontSize: 48,
+      fontSize: 54,
     });
     expect(block.getByText(/^[A-ZÁÉ][a-zé]{2} \d+ [a-z]{3}$/)).toHaveStyle({
       fontFamily: textVariants["titulo-lista"].fontFamily,
-      fontSize: 18,
+      fontSize: 20,
     });
     expect(block.getByText("Gabriela Rojas · Centro · 45 min")).toHaveStyle({ fontSize: 14 });
   });
@@ -67,11 +67,11 @@ describe("NextEvaluationCard appointment", () => {
     const screen = await draw(included, true);
 
     expect(screen.getByTestId("evaluation-lead")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#CDA697",
+      backgroundColor: "#FFFDFA",
+      borderColor: "#C8A09D",
     });
     expect(within(screen.getByTestId("next-evaluation")).getByText("09:45")).toHaveStyle({
-      fontSize: 34,
+      fontSize: 38,
     });
   });
 });
@@ -97,28 +97,23 @@ describe("NextEvaluationCard figure", () => {
   });
 });
 
-// Audit CG-01 (C13c–C13t): the hero's padding is 16/20 with 10 under its
-// actions, 18 without them (C13f2), and its blocks are 6 pt apart.
+// 1.7.0 (344p #3): the hero holds information only, so its padding no longer
+// depends on the actions, and its blocks stay 6 pt apart.
 describe("NextEvaluationCard hero frame", () => {
-  it("tightens the hero to the board's padding and gap", async () => {
+  it("keeps the actions out of the rose card", async () => {
     const withActions = await draw(included);
-    expect(withActions.getByTestId("next-evaluation")).toHaveStyle({
-      gap: 6,
-      paddingBottom: 10,
-      paddingHorizontal: 20,
-      paddingTop: 16,
-    });
+    const card = withActions.getByTestId("next-evaluation");
+    expect(card).toHaveStyle({ gap: 6, paddingHorizontal: 20, paddingTop: 16 });
+    expect(within(card).queryByRole("button")).toBeNull();
     await withActions.unmount();
 
     const without = await draw({ ...included, cancellable: false });
     expect(without.queryByRole("button")).toBeNull();
-    expect(without.getByTestId("next-evaluation")).toHaveStyle({ paddingBottom: 18 });
   });
 });
 
-// Audit CG-02 (C13c, C13e): on the hero «Cancelar» is a white underlined link
-// beside a stretching white «Cambiar fecha», and «Sube tu comprobante de
-// transferencia» is the same white 44 pt button across the card.
+// 344p #3 (C13c, C13e): «Sube tu comprobante» is the solid primary under the
+// card; «Cambiar fecha · Cancelar cita» are centred Rosa profundo links.
 describe("NextEvaluationCard hero actions", () => {
   const unpaid = upcomingEvaluation("evaluation-2", boliviaInstant(civilDateIn(4), "09:45"), {
     included: false,
@@ -129,45 +124,40 @@ describe("NextEvaluationCard hero actions", () => {
     reschedulable: true,
   });
 
-  it("draws Cancelar as a white link and the others as white buttons", async () => {
+  it("draws the upload as the solid button and the others as centred links", async () => {
     const screen = await draw(unpaid);
 
     const cancel = screen.getByRole("button", { name: "Cancelar evaluación" });
-    expect(cancel).toHaveStyle({ minHeight: 44, paddingHorizontal: 6 });
-    expect(StyleSheet.flatten(cancel.props.style).flex).toBeUndefined();
+    expect(cancel).toHaveStyle({ minHeight: 44 });
     expect(StyleSheet.flatten(cancel.props.style).backgroundColor).toBeUndefined();
-    expect(within(cancel).getByText("Cancelar")).toHaveStyle({
+    expect(within(cancel).getByText("Cancelar cita")).toHaveStyle({
       ...textVariants.enlace,
-      color: "#FFFBFB",
+      color: "#93615D",
     });
+    expect(
+      within(screen.getByRole("button", { name: "Cambiar fecha" })).getByText("Cambiar fecha"),
+    ).toHaveStyle({ color: "#93615D" });
+    expect(screen.getByTestId("evaluation-action-row")).toHaveStyle({ justifyContent: "center" });
 
-    expect(screen.getByRole("button", { name: "Cambiar fecha" })).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      flex: 1,
-      paddingHorizontal: 14,
-    });
-    expect(screen.getByTestId("evaluation-action-row")).toHaveStyle({ gap: 12 });
-
-    const receipt = screen.getByRole("button", { name: "Sube tu comprobante de transferencia" });
-    expect(receipt).toHaveStyle({ backgroundColor: "#FFFBFB", minHeight: 44 });
-    expect(within(receipt).getByText("Sube tu comprobante de transferencia")).toHaveStyle(
-      textVariants["boton-chico"],
-    );
+    const receipt = screen.getByRole("button", { name: "Subir comprobante" });
+    expect(receipt).toHaveStyle({ backgroundColor: "#93615D" });
   });
 
-  it("keeps Cancelar a link on the later appointment's white card", async () => {
+  it("keeps the links under the later appointment's card too", async () => {
     const screen = await draw(unpaid, true);
 
     expect(
-      within(screen.getByRole("button", { name: "Cancelar evaluación" })).getByText("Cancelar"),
-    ).toHaveStyle({ ...textVariants.enlace, color: "#93615D" });
+      within(screen.getByRole("button", { name: "Cancelar evaluación" })).getByText(
+        "Cancelar cita",
+      ),
+    ).toHaveStyle({ color: "#93615D" });
   });
 });
 
 // Audit CF-15 (C15): the later appointment's buttons keep a 600 outline and
 // its initials disc a 200 rule.
 describe("NextEvaluationCard later appointment", () => {
-  it("outlines Cambiar fecha in 600 and rules the initials disc", async () => {
+  it("offers Cambiar fecha and rules the initials disc", async () => {
     const screen = await draw(
       upcomingEvaluation("evaluation-3", boliviaInstant(civilDateIn(12), "09:00"), {
         included: false,
@@ -180,15 +170,12 @@ describe("NextEvaluationCard later appointment", () => {
       true,
     );
 
-    expect(screen.getByRole("button", { name: "Cambiar fecha" })).toHaveStyle({
-      borderColor: "#93615D",
-      borderWidth: 1.5,
-    });
+    expect(screen.getByRole("button", { name: "Cambiar fecha" })).toBeOnTheScreen();
     let disc = screen.getByText("GR").parent;
     while (disc && typeof disc.type !== "string") disc = disc.parent;
     expect(disc).toHaveStyle({
-      backgroundColor: "#FEF6F2",
-      borderColor: "#E7CCBF",
+      backgroundColor: "#EFE1DD",
+      borderColor: "#DABDB8",
       borderWidth: 1,
     });
   });

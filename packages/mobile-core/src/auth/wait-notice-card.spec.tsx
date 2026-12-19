@@ -20,7 +20,7 @@ describe("WaitNotice inside a pending card (S06 «Reenvío limitado», «Verific
 
     expect(screen.getByTestId("wait-notice")).toHaveStyle({
       backgroundColor: colors.card,
-      borderColor: "#E7CCBF",
+      borderColor: "#DABDB8",
       borderRadius: 14,
       gap: 10,
       paddingHorizontal: 14,
@@ -32,8 +32,8 @@ describe("WaitNotice inside a pending card (S06 «Reenvío limitado», «Verific
     const screen = await notice("sheet");
 
     expect(screen.getByTestId("wait-notice")).toHaveStyle({
-      backgroundColor: colors.secondaryTint,
-      borderColor: "#E7CCBF",
+      backgroundColor: "#FAF7F2",
+      borderColor: "#DABDB8",
       borderRadius: 14,
     });
   });

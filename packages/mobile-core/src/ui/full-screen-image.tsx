@@ -7,7 +7,7 @@ import { Line } from "react-native-svg";
 import { LineIcon } from "./line-icon";
 import { SmallButton } from "./small-button";
 import { Text } from "./text";
-import { colors, rosa, spacing, surfaces } from "./tokens";
+import { colors, spacing, surfaces } from "./tokens";
 import { ZoomableView } from "./zoomable-view";
 
 /**
@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
   footer: { paddingBottom: spacing.xl, paddingHorizontal: spacing.lg },
   // The image in its white card, the card at the 480 pt phone column.
   framedImage: { borderRadius: spacing.mdLg, width: "100%" },
-  framedViewer: { backgroundColor: rosa[50] },
+  framedViewer: { backgroundColor: colors.secondaryTint },
   imageCard: {
     ...surfaces.card,
     alignItems: "center",

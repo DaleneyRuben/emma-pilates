@@ -3,7 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { Glyph } from "./glyph";
 import { PrimaryButton } from "./primary-button";
 import { Text } from "./text";
-import { colors, rosa, shadows, spacing, surfaces } from "./tokens";
+import { colors, shadows, spacing, surfaces } from "./tokens";
 
 type QueryFailureProps = {
   label: string;
@@ -73,8 +73,8 @@ const styles = StyleSheet.create({
   sectionBlock: { alignItems: "center", gap: spacing.md },
   softDisc: {
     alignItems: "center",
-    backgroundColor: rosa[50],
-    borderColor: rosa[200],
+    backgroundColor: colors.secondaryTint,
+    borderColor: colors.borderSoft,
     borderRadius: 28,
     borderWidth: 1,
     height: 56,

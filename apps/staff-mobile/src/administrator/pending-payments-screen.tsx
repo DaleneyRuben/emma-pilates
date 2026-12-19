@@ -194,7 +194,7 @@ export function PendingPaymentsScreen({ route }: { route?: { params?: { done?: s
           testID="pending-payments-total"
         >
           <EmphasisCard eyebrow={`Por confirmar · ${payments.length}`}>
-            <Text tone="onDark" variant="cifra-grande">
+            <Text tone="onRose" variant="cifra-grande">
               {formatMoney(total)}
             </Text>
           </EmphasisCard>

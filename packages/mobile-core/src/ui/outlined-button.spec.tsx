@@ -11,15 +11,15 @@ describe("OutlinedButton", () => {
     const screen = await render(<OutlinedButton label="Ver historial" onPress={jest.fn()} />);
 
     expect(screen.getByRole("button", { name: "Ver historial" })).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#93615D",
+      backgroundColor: "#FFFDFA",
+      borderColor: "#4A4A4A",
       borderRadius: 18,
       borderWidth: 1.5,
       minHeight: 52,
     });
     expect(screen.getByText("Ver historial")).toHaveStyle({
-      ...textVariants.boton,
-      color: "#93615D",
+      ...textVariants["boton-contorno"],
+      color: "#4A4A4A",
     });
   });
 
@@ -38,7 +38,7 @@ describe("OutlinedButton", () => {
 
     const button = screen.getByTestId("logout-confirm");
     expect(button).toBe(screen.getByRole("button", { name: "Cerrar sesión" }));
-    expect(button).toHaveStyle({ backgroundColor: "#FFFBFB", borderColor: "#A04640" });
+    expect(button).toHaveStyle({ backgroundColor: "#FFFDFA", borderColor: "#A04640" });
     expect(screen.getByText("Cerrar sesión")).toHaveStyle({ color: "#A04640" });
     await fireEvent.press(button);
     expect(onPress).toHaveBeenCalledTimes(1);
@@ -47,7 +47,7 @@ describe("OutlinedButton", () => {
   it("draws disabled with an Arcilla border", async () => {
     const screen = await render(<OutlinedButton disabled label="Ver" onPress={jest.fn()} />);
 
-    expect(screen.getByRole("button", { name: "Ver" })).toHaveStyle({ borderColor: "#CDA697" });
+    expect(screen.getByRole("button", { name: "Ver" })).toHaveStyle({ borderColor: "#C8A09D" });
   });
 
   it("shows a spinner in place of the label and ignores taps while busy", async () => {

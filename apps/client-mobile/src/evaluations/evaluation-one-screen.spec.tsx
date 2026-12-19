@@ -107,8 +107,8 @@ describe("One Evaluación nutricional screen", () => {
     const card = await screen.findByTestId("next-evaluation");
     // FIX-089: a normal state is a Crema line on the hero, not a chip.
     const state = within(card).getByText("Gratis · primera del trimestre");
-    expect(state).toHaveStyle({ color: "#FFFBFB" });
-    expect(ancestorBackgrounds(state)[0]).toBe("#93615D");
+    expect(state).toHaveStyle({ color: "#6A4643" });
+    expect(ancestorBackgrounds(state)[0]).toBe("#DABDB8");
     expect(within(card).getByText("09:00")).toBeOnTheScreen();
     expect(screen.getByText("Puedes cancelarla hasta 2 h 30 antes.")).toBeOnTheScreen();
     expect(screen.getByText("¿Otra evaluación?")).toBeOnTheScreen();

@@ -102,7 +102,7 @@ describe("Cancelar una clase on a tablet", () => {
     expect(list().getByTestId("next-class-hero")).toBeOnTheScreen();
     expect(screen.getByTestId("cancel-class-card-session-1")).toBeSelected();
     expect(screen.getByTestId("cancel-class-card-session-1")).toHaveStyle({
-      outlineColor: "#DAB9AB",
+      outlineColor: "#C8A09D",
       outlineWidth: 3,
     });
   });

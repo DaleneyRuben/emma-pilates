@@ -14,6 +14,6 @@ describe("text on a tint", () => {
   it("draws the team access pill in the on-tint tone", async () => {
     const screen = await render(<TeamAccessBadge />);
 
-    expect(screen.getByText("Acceso del equipo")).toHaveStyle({ color: "#93615D" });
+    expect(screen.getByText("Acceso del equipo")).toHaveStyle({ color: "#4A4A4A" });
   });
 });

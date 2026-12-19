@@ -98,10 +98,10 @@ describe("Client Mis reservas, palette B", () => {
     const screen = await openMyBookings([waitlisted, soon, later]);
 
     const hero = screen.getByTestId("bookings-next-class");
-    expect(hero).toHaveStyle({ backgroundColor: "#93615D" });
+    expect(hero).toHaveStyle({ backgroundColor: "#DABDB8" });
     // Redesign C05 (rule 21): the hour first, large, then the class.
-    expect(within(hero).getByText(/^\d\d:\d\d$/)).toHaveStyle({ color: "#FFFBFB", fontSize: 48 });
-    expect(within(hero).getByText("Mat Pilates")).toHaveStyle({ color: "#FFFBFB" });
+    expect(within(hero).getByText(/^\d\d:\d\d$/)).toHaveStyle({ color: "#6A4643", fontSize: 54 });
+    expect(within(hero).getByText("Mat Pilates")).toHaveStyle({ color: "#6A4643" });
     expect(within(hero).getByText("Urubó · Daniela Ortiz")).toBeOnTheScreen();
     // E23 (owner decision 6, C05; M12): until when the class returns to the plan.
     // Tester NEW-D: beside its clock the line wraps inside the card, never past its edge.
@@ -110,7 +110,7 @@ describe("Client Mis reservas, palette B", () => {
     });
     expect(within(hero).queryByText(/gratis/)).toBeNull();
     // The day is the card's white label (kit heroBig).
-    expect(within(hero).getByText(/^Próxima · /)).toHaveStyle({ color: "#93615D" });
+    expect(within(hero).getByText(/^Próxima · /)).toHaveStyle({ color: "#4A4A4A" });
     // A screen reader hears the eyebrow in sentence case, not spelled out.
     expect(within(hero).getByLabelText(/^Próxima · /)).toBeOnTheScreen();
     // Decision 6: only the next booking carries its link; the rest open their detail.
@@ -132,7 +132,7 @@ describe("Client Mis reservas, palette B", () => {
     expect(
       screen.getByTestId("bookings-next-class-figure", { includeHiddenElements: true }),
     ).toHaveProp("source", illustrations.sideWhite);
-    expect(screen.getByTestId("bookings-next-class")).toHaveStyle({ paddingBottom: 4 });
+    expect(screen.getByTestId("bookings-next-class")).toHaveStyle({ paddingBottom: 8 }); // 344n: 8 under a card that ends in a link.
   });
 
   // Audit CD-15 (C05k): without an action link the card closes with 16 pt.
@@ -149,7 +149,7 @@ describe("Client Mis reservas, palette B", () => {
     const screen = await openMyBookings([waitlisted, soon]);
 
     const words = screen.getByText("En lista de espera");
-    expect(words).toHaveStyle({ color: "#93615D", fontFamily: "WorkSans_700Bold" });
+    expect(words).toHaveStyle({ color: "#4A4A4A", fontFamily: "FiraSans_600SemiBold" });
     expect(ancestorBackgrounds(words)).not.toContain("#E7CCBF");
   });
 
@@ -159,7 +159,7 @@ describe("Client Mis reservas, palette B", () => {
     const screen = await openMyBookings([{ ...soon, capacity: 8, bookedCount: 7 }]);
 
     const places = within(screen.getByTestId("bookings-next-class")).getByText("1 lugar");
-    expect(places).toHaveStyle({ color: "#93615D" });
-    expect(ancestorBackgrounds(places)[0]).toBe("#FFFBFB");
+    expect(places).toHaveStyle({ color: "#4A4A4A" });
+    expect(ancestorBackgrounds(places)[0]).toBe("#FFFDFA");
   });
 });

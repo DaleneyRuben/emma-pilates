@@ -14,6 +14,13 @@ import {
   type TextVariant,
 } from "./type-scale";
 
+const linkVariants: ReadonlySet<TextVariant> = new Set([
+  "enlace",
+  "enlace-cuerpo",
+  "enlace-secundario",
+  "enlace-pie",
+]);
+
 /** What a variant owns: a caller's style can never set these (follow-up 285). */
 const typographyKeys = [
   "color",
@@ -50,7 +57,7 @@ export type TextProps = Omit<NativeTextProps, "style"> & {
   /** Crossed out, for a struck price or a past day; never instead of words. */
   strike?: boolean;
   style?: StyleProp<TextLayoutStyle>;
-  /** `ink` (#93615D) everywhere; `onDark` (white) only on 600. */
+  /** `ink` (Plomo) by default, `link` for link variants; `onDark` on Rosa profundo; `onRose` (cacao) on Rosa empolvado. */
   tone?: TextTone;
   variant: TextVariant;
 };
@@ -65,10 +72,12 @@ export function Text({
   maxFontSizeMultiplier,
   strike = false,
   style,
-  tone = "ink",
+  tone,
   variant,
   ...props
 }: TextProps) {
+  // A link on Marfil is Rosa profundo unless the caller names its surface (344j).
+  const color = textTones[tone ?? (linkVariants.has(variant) ? "link" : "ink")];
   return (
     <NativeText
       {...props}
@@ -78,7 +87,7 @@ export function Text({
       style={[
         layoutOnly(style),
         textVariants[variant],
-        { color: textTones[tone] },
+        { color },
         strike && { textDecorationLine: "line-through" },
       ]}
     />

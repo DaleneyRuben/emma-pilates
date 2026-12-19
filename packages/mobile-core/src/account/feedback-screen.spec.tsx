@@ -166,12 +166,12 @@ describe("FeedbackScreen (REL-012)", () => {
     // C25b/E-F12: the thanks in the kit's white resultado card, the check on a
     // 64 pt rosa 100 disc.
     expect(screen.getByTestId("feedback-thanks")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderRadius: 20,
+      backgroundColor: "transparent",
+      borderRadius: 0,
       paddingTop: 24,
     });
     expect(screen.getByTestId("state-screen-disc")).toHaveStyle({
-      backgroundColor: "#F9E7DF",
+      backgroundColor: "#EFE1DD",
       height: 64,
     });
     expect(fetcher).toHaveBeenCalledTimes(1);
@@ -233,7 +233,7 @@ describe("FeedbackScreen (REL-012)", () => {
     // Destructivo inside a white box with a Destructivo rule.
     const box = screen.getByTestId("feedback-failure");
     expect(box).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       borderColor: "#A04640",
       borderWidth: 1.5,
     });

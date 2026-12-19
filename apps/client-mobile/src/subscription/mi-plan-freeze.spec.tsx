@@ -107,7 +107,7 @@ describe("Mi plan with a Freeze", () => {
     const confirm = screen.getAllByRole("button", { name: "Retirar solicitud" });
     // Audit CF-06 (C12c2, decision 10): the confirming action is the Destructivo outline.
     expect(confirm[confirm.length - 1]).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       borderColor: "#A04640",
     });
     await fireEvent.press(confirm[confirm.length - 1]);

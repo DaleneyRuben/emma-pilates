@@ -1,4 +1,4 @@
-import { colors, Glyph, type GlyphName, rosa, spacing, Text } from "@pilates/mobile-core";
+import { colors, Glyph, type GlyphName, spacing, Text } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
 /** A rule or tip as the 332 boards draw it: a 40 pt disc, a title and, when it adds one, a line. */
@@ -25,7 +25,7 @@ export function RuleRow({ icon, title, detail }: Rule) {
 const styles = StyleSheet.create({
   disc: {
     alignItems: "center",
-    backgroundColor: rosa[100],
+    backgroundColor: colors.secondaryTint,
     borderRadius: 20,
     height: 40,
     justifyContent: "center",

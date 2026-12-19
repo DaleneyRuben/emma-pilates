@@ -153,23 +153,23 @@ describe("Client reschedule option card", () => {
     const { button, card, screen } = await openReschedule();
 
     expect(screen.getByTestId("reschedule-options")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderRadius: 20,
+      backgroundColor: "transparent",
+      borderRadius: 0,
     });
     expect(button).toHaveStyle({ minHeight: 64 });
     // Redesign C06: the class drawing, the hour first in Lora 18, the free places in words.
     expect(card.getByTestId("class-thumb")).toBeOnTheScreen();
     expect(card.getByText(/^\d\d:\d\d$/)).toHaveStyle({
-      fontFamily: "Lora_500Medium",
-      fontSize: 18,
+      fontFamily: "CrimsonPro_600SemiBold",
+      fontSize: 22,
     });
     expect(card.getByText("Reformer Pilates")).toHaveStyle({ fontSize: 14 });
     expect(card.getByText("Emma Vargas · 8 lugares")).toHaveStyle({
-      color: "#93615D",
-      fontSize: 13,
+      color: "#4A4A4A",
+      fontSize: 14,
     });
     // C06 (audit CD-19): an unselected mark is rosa 500.
-    expect(card.getByTestId("reschedule-radio")).toHaveStyle({ borderColor: "#B78380" });
+    expect(card.getByTestId("reschedule-radio")).toHaveStyle({ borderColor: "#C8A09D" });
   });
 
   // Redesign (lote 3): the chosen option is a filled rosa profundo row with a white mark.
@@ -186,7 +186,7 @@ describe("Client reschedule option card", () => {
     expect(screen.getByRole("button", { name: /^Reformer Pilates \d/ })).toHaveStyle({
       backgroundColor: "#93615D",
     });
-    expect(screen.getByTestId("reschedule-radio")).toHaveStyle({ backgroundColor: "#FFFBFB" });
+    expect(screen.getByTestId("reschedule-radio")).toHaveStyle({ backgroundColor: "#FFFDFA" });
     // Round 2 (C06): no «Tu lugar de las … se libera» line above the button.
     expect(screen.queryByText(/se libera al confirmar$/)).toBeNull();
   });

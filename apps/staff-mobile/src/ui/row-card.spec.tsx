@@ -33,7 +33,7 @@ describe("RowCard", () => {
     );
 
     expect(screen.getByTestId("row-card-hairline")).toHaveStyle({
-      backgroundColor: "#F9E7DF",
+      backgroundColor: "#DABDB8",
       height: 1,
       marginHorizontal: 12,
     });

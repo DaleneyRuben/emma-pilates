@@ -251,8 +251,8 @@ describe("Client profile photo", () => {
     // C22d: a full-width soft strip, a 20 pt Destructivo alert and 14 pt words,
     // red since round 2 (§7b).
     const notice = screen.getByTestId("photo-upload-failed");
-    expect(notice).toHaveStyle({ alignSelf: "stretch", backgroundColor: "#FEF6F2" });
-    expect(notice).toHaveStyle({ borderColor: "#E7CCBF", paddingHorizontal: 14 });
+    expect(notice).toHaveStyle({ alignSelf: "stretch", backgroundColor: "#FAF7F2" });
+    expect(notice).toHaveStyle({ borderColor: "#DABDB8", paddingHorizontal: 14 });
     const glyph = within(notice).getByTestId("glyph-alert", { includeHiddenElements: true });
     expect(glyph).toHaveProp("stroke", "#A04640");
     expect(screen.getByRole("alert", { name: /No pudimos subir tu foto/ })).toBeOnTheScreen();

@@ -4,11 +4,11 @@ import {
   Chevron,
   ClassThumb,
   formatStartTime,
-  rosa,
   SectionTitle,
   spacing,
   surfaces,
   Text,
+  colors,
 } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
@@ -64,8 +64,8 @@ export function HomeUpcomingList({
 
 const styles = StyleSheet.create({
   card: { ...surfaces.card, overflow: "hidden" },
-  hairline: { backgroundColor: rosa[100], height: 1, marginHorizontal: spacing.md },
-  pressed: { backgroundColor: rosa[50] },
+  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.md },
+  pressed: { backgroundColor: colors.secondaryTint },
   row: {
     alignItems: "center",
     flexDirection: "row",

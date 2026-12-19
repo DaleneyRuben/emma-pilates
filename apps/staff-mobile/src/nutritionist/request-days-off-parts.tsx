@@ -53,7 +53,7 @@ export function BookedPreview({ booked }: { booked: NutritionistAgendaEntryDto[]
         {booked.map((entry) => (
           <View key={entry.evaluationId} style={styles.row}>
             <View style={styles.time}>
-              <Text numberOfLines={1} variant="titulo-lista">
+              <Text numberOfLines={1} variant="hora-lista">
                 {clockTime(entry.startsAt)}
               </Text>
               <Text variant="secundario">{`${entry.durationMinutes} min`}</Text>

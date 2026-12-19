@@ -90,7 +90,7 @@ describe("Hoy, the Assistant's first tab (E7 pick A)", () => {
         includeHiddenElements: true,
       }),
     ).toBeOnTheScreen();
-    expect(within(hero).getByText("3/8 reservas")).toHaveStyle({ color: "#93615D" });
+    expect(within(hero).getByText("3/8 reservas")).toHaveStyle({ color: "#4A4A4A" });
     expect(within(screen.getByTestId("today-later")).getByText("Reformer Pilates")).toBeTruthy();
     expect(screen.queryByTestId("schedule-session-session-early")).toBeNull();
   });
@@ -105,7 +105,7 @@ describe("Hoy, the Assistant's first tab (E7 pick A)", () => {
     expect(screen.queryByText("Al final del día")).toBeNull();
     expect(screen.queryByText(/facturas? pendientes?/)).toBeNull();
     // Redesign E-S01: «Pendientes» is the group's title, each row's icon on a disc.
-    expect(screen.getByRole("header", { name: "Pendientes" })).toHaveStyle({ fontSize: 18 });
+    expect(screen.getByRole("header", { name: "Pendientes" })).toHaveStyle({ fontSize: 20 });
     expect(
       within(screen.getByTestId("today-pending")).getAllByTestId("plain-row-disc", {
         includeHiddenElements: true,

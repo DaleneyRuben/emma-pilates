@@ -54,10 +54,10 @@ describe("Client Inicio, option A", () => {
     const screen = await openHome({ status: "active", subscription: trimestral });
 
     expect(screen.getByRole("header", { name: "Inicio" })).toHaveStyle({
-      fontFamily: "Lora_500Medium",
-      fontSize: 30,
+      fontFamily: "Oranienbaum_400Regular",
+      fontSize: 34,
     });
-    expect(screen.getByTestId("glyph-bell", hidden)).toHaveProp("stroke", "#93615D");
+    expect(screen.getByTestId("glyph-bell", hidden)).toHaveProp("stroke", "#4A4A4A");
   });
 
   it("makes «Reservar una clase» the one solid button", async () => {
@@ -70,7 +70,7 @@ describe("Client Inicio, option A", () => {
     await fireEvent.press(book);
     // The Reservar tab's Lora 30 heading, not the tab button of the same name.
     await waitFor(() =>
-      expect(screen.getByRole("header", { name: "Reservar" })).toHaveStyle({ fontSize: 30 }),
+      expect(screen.getByRole("header", { name: "Reservar" })).toHaveStyle({ fontSize: 34 }),
     );
   });
 
@@ -79,9 +79,9 @@ describe("Client Inicio, option A", () => {
 
     const row = screen.getByTestId("home-plan-card");
     // Redesign C02 (rule 20): the ring says what is left of how many.
-    expect(row).toHaveStyle({ backgroundColor: "#FFFBFB" });
+    expect(row).toHaveStyle({ backgroundColor: "#FFFDFA" });
     const inRow = within(row);
-    expect(inRow.getByText("25")).toHaveStyle({ color: "#93615D", fontSize: 24 });
+    expect(inRow.getByText("25")).toHaveStyle({ color: "#4A4A4A", fontSize: 26 });
     expect(inRow.getByText(/^de \d+$/)).toHaveStyle({ fontSize: 12 });
     expect(inRow.getByText("Trimestral")).toBeOnTheScreen();
     // Follow-up 332 (C02o2): no weekly cap and no end date on Inicio.
@@ -174,10 +174,10 @@ describe("Client Inicio, option A", () => {
 
     for (const label of ["Evaluación nutricional", "Invita a una amiga"]) {
       expect(screen.getByRole("button", { name: label })).toHaveStyle({
-        backgroundColor: "#FFFBFB",
+        backgroundColor: "transparent",
       });
     }
-    expect(screen.getByTestId("glyph-leaf", hidden)).toHaveProp("stroke", "#93615D");
+    expect(screen.getByTestId("glyph-leaf", hidden)).toHaveProp("stroke", "#4A4A4A");
     expect(screen.queryByTestId("glyph-calendar", hidden)).toBeNull();
   });
 });

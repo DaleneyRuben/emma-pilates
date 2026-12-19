@@ -99,7 +99,7 @@ describe("Client booking rejection messages", () => {
     });
     // C05i: one white aviso strip, one Destructivo alert, compacto words.
     const notice = screen.getByTestId("bookings-failure");
-    expect(notice).toHaveStyle({ backgroundColor: "#FFFBFB", borderRadius: 14 });
+    expect(notice).toHaveStyle({ backgroundColor: "#FFFDFA", borderRadius: 14 });
     expect(notice).not.toHaveStyle({ borderWidth: 1.5 });
     expect(within(notice).getAllByTestId(/^glyph-|^inline-error-icon/, hidden)).toHaveLength(1);
     expect(screen.getByText(message)).toHaveStyle({ color: "#A04640", fontSize: 14 });
@@ -181,7 +181,7 @@ describe("Client booking rejection messages", () => {
     });
     // C06f–C06j: the Destructivo aviso strip sits between the options and the footer.
     expect(screen.getByTestId("reschedule-failure")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       borderRadius: 14,
     });
     expect(screen.getByText(message)).toHaveStyle({ color: "#A04640", fontSize: 14 });

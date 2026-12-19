@@ -37,7 +37,7 @@ describe("Staff Mis pagos", () => {
     const summary = within(await waitFor(() => screen.getByTestId("pay-summary")));
     // Decision 1.4 (E-M01): «Tu pago de noviembre», its count and «puede cambiar».
     expect(summary.getByText("Tu pago de noviembre")).toBeOnTheScreen();
-    expect(summary.getByText("Bs 65")).toHaveStyle({ fontSize: 34 });
+    expect(summary.getByText("Bs 65")).toHaveStyle({ fontSize: 38 });
     expect(summary.getByText("1 clase dictada · puede cambiar")).toBeOnTheScreen();
 
     expect(screen.getByText("Historial")).toBeOnTheScreen();
@@ -49,12 +49,15 @@ describe("Staff Mis pagos", () => {
     expect(october.getByText("Octubre 2026")).toBeOnTheScreen();
     expect(october.getByText("Pagado el dom 1 nov")).toBeOnTheScreen();
     // Audit SG-02 (E-M01): the history row's amount in Lora 18.
-    expect(october.getByText("Bs 322")).toHaveStyle({ fontFamily: "Lora_500Medium", fontSize: 18 });
+    expect(october.getByText("Bs 322")).toHaveStyle({
+      fontFamily: "CrimsonPro_600SemiBold",
+      fontSize: 20,
+    });
     // Board E-M01 (audit E26): each row starts with its state's disc, the
     // clock while open and the check once paid.
     expect(november.getByTestId("glyph-clock", { includeHiddenElements: true })).toBeOnTheScreen();
     expect(october.getByTestId("glyph-check", { includeHiddenElements: true })).toBeOnTheScreen();
-    expect(october.getByTestId("pay-history-disc")).toHaveStyle({ backgroundColor: "#F9E7DF" });
+    expect(october.getByTestId("pay-history-disc")).toHaveStyle({ backgroundColor: "#EFE1DD" });
     // The payment lives on its statement's row, not in a list of its own.
     expect(screen.queryByText("Pagos recibidos")).toBeNull();
     expect(screen.queryByText("Otros pagos")).toBeNull();
@@ -144,7 +147,7 @@ describe("Staff Mis pagos", () => {
     expect(detail.getByText("Octubre 2026")).toBeOnTheScreen();
     // E2 B: the state is a line in the Palo de rosa block, never a pill.
     const total = within(detail.getByTestId("pay-statement-total"));
-    expect(total.getByText("Bs 322")).toHaveStyle({ fontSize: 34 });
+    expect(total.getByText("Bs 322")).toHaveStyle({ fontSize: 38 });
     expect(total.getByText("Revisado").parent).not.toHaveStyle({
       borderRadius: 999,
     });

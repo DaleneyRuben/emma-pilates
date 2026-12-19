@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "rea
 import { Chevron } from "./chevron";
 import { Glyph, type GlyphName } from "./glyph";
 import { Text } from "./text";
-import { colors, rosa, spacing, surfaces } from "./tokens";
+import { colors, spacing, surfaces } from "./tokens";
 
 export type IconRowProps = {
   /** A quiet chevron at the end, for a row that opens something. */
@@ -108,7 +108,7 @@ export function IconRowGroup({
 const styles = StyleSheet.create({
   disc: {
     alignItems: "center",
-    backgroundColor: rosa[100],
+    backgroundColor: colors.secondaryTint,
     borderRadius: 20,
     height: 40,
     justifyContent: "center",

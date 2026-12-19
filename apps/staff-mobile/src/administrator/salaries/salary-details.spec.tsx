@@ -86,7 +86,7 @@ describe("a salary's details", () => {
     expect(list().getByRole("button", { name: "Evaluaciones, 8 hechas · 1 faltó" })).toHaveStyle({
       backgroundColor: "#93615D",
     });
-    expect(list().getByText("Evaluaciones")).toHaveStyle({ color: "#FFFBFB" });
+    expect(list().getByText("Evaluaciones")).toHaveStyle({ color: "#FFFDFA" });
 
     await fireEvent.press(list().getByRole("button", { name: "QR de cobro, Ver" }));
     expect(await detail().findByLabelText("QR de cobro de Sofía Mercado")).toBeOnTheScreen();

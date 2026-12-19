@@ -12,7 +12,7 @@ describe("E-D19 invoice drop box", () => {
     const screen = await render(<InvoiceDropCard busy={false} onPress={noop} />);
     const box = screen.getByRole("button", { name: "Sube la factura emitida" });
     expect(StyleSheet.flatten(box.props.style)).toMatchObject({
-      borderColor: "#CDA697",
+      borderColor: "#C8A09D",
       borderRadius: 20,
       borderWidth: 1.5,
     });
@@ -20,7 +20,7 @@ describe("E-D19 invoice drop box", () => {
 
     const dashed = screen.getByTestId("invoice-drop-dashes");
     expect(StyleSheet.flatten(dashed.props.style)).toMatchObject({
-      borderColor: "#CDA697",
+      borderColor: "#C8A09D",
       borderStyle: "dashed",
       borderWidth: 1.5,
       // 6 pt from the outer edge, measured inside the 1.5 pt solid line.

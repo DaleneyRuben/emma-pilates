@@ -2,7 +2,7 @@ import { StyleSheet, View } from "react-native";
 
 import { Glyph, type GlyphName } from "./glyph";
 import { Text } from "./text";
-import { colors, rosa, spacing } from "./tokens";
+import { colors, spacing } from "./tokens";
 
 /** Every board's sheet grabber (design principles §6): 36×5, rosa 300, radius 3, centred. */
 export function SheetGrabber() {
@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
   disc: {
     alignItems: "center",
     alignSelf: "center",
-    backgroundColor: rosa[100],
+    backgroundColor: colors.secondaryTint,
     borderRadius: 28,
     height: 56,
     justifyContent: "center",
@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
   fact: { alignItems: "center", flexDirection: "row", gap: spacing.md, minHeight: 44 },
   factDisc: {
     alignItems: "center",
-    backgroundColor: rosa[100],
+    backgroundColor: colors.secondaryTint,
     borderRadius: 20,
     height: 40,
     justifyContent: "center",
@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
   factTexts: { flex: 1, gap: 1, minWidth: 0 },
   grabber: {
     alignSelf: "center",
-    backgroundColor: rosa[300],
+    backgroundColor: colors.handle,
     borderRadius: 3,
     height: 5,
     width: 36,

@@ -56,6 +56,7 @@ export function NextClassCard({
         pill={daysUntilLabel(boliviaCivilDate(new Date(booking.startsAt)), today)}
         testID="home-next-class"
         title={title}
+        titleIsHour
       />
     );
   }

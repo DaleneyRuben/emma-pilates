@@ -37,8 +37,8 @@ describe("The Client tab bar", () => {
     });
     const open = within(screen.getByTestId("tab-home", hidden)).getByText("Inicio", hidden);
     const closed = within(screen.getByTestId("tab-booking", hidden)).getByText("Reservar", hidden);
-    expect(open).toHaveStyle({ color: "#93615D", fontFamily: "WorkSans_700Bold" });
-    expect(closed).toHaveStyle({ color: "#93615D", fontFamily: "WorkSans_500Medium" });
-    expect(closed).toHaveStyle({ fontSize: 12 });
+    expect(open).toHaveStyle({ color: "#93615D", fontFamily: "FiraSans_600SemiBold" });
+    expect(closed).toHaveStyle({ color: "#4A4A4A", fontFamily: "FiraSans_500Medium" });
+    expect(closed).toHaveStyle({ fontSize: 14 });
   });
 });

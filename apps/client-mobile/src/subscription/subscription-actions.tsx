@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
   // Redesign kit `fila`: the icon on a 36 pt 100 disc, 10 by 14 around the row.
   disc: {
     alignItems: "center",
-    backgroundColor: colors.hairline,
+    backgroundColor: colors.secondaryTint,
     borderRadius: 18,
     height: 36,
     justifyContent: "center",

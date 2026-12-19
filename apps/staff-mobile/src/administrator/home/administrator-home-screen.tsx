@@ -173,15 +173,15 @@ export function AdministratorHomeScreen({
         testID="administrator-home-to-confirm"
       >
         <EmphasisCard eyebrow={`Por confirmar · ${payments.length}`}>
-          <Text tone="onDark" variant="cifra-grande">
+          <Text tone="onRose" variant="cifra-grande">
             {formatMoney(total)}
           </Text>
           {/* Redesign round 2 (E-D01): «Confirmar ›» bottom right. */}
           <View style={styles.review}>
-            <Text tone="onDark" variant="boton-chico">
+            <Text tone="onRose" variant="boton-chico">
               Confirmar
             </Text>
-            <Chevron size={16} strokeWidth={1.7} tone="onDark" />
+            <Chevron size={16} strokeWidth={1.7} tone="onRose" />
           </View>
         </EmphasisCard>
       </Pressable>
@@ -312,7 +312,7 @@ function TileRow({ children }: { children: ReactNode }) {
 const styles = StyleSheet.create({
   disc: {
     alignItems: "center",
-    backgroundColor: colors.hairline,
+    backgroundColor: colors.secondaryTint,
     borderRadius: 20,
     height: 40,
     justifyContent: "center",

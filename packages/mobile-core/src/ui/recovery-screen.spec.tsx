@@ -17,7 +17,7 @@ describe("RecoveryScreen", () => {
       justifyContent: "center",
     });
     expect(screen.getByTestId("recovery-screen-disc", hidden)).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       height: 64,
       width: 64,
     });

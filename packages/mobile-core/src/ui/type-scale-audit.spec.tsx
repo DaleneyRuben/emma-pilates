@@ -18,7 +18,7 @@ describe("offScaleTexts", () => {
   it("passes every variant in both tones on white, 50 and 600", async () => {
     expect(
       await audit(
-        <View style={{ backgroundColor: "#FFFBFB" }}>
+        <View style={{ backgroundColor: "#FFFDFA" }}>
           <Text variant="titulo-pagina">Mis reservas</Text>
           <Text variant="etiqueta">Próxima clase</Text>
           <Text strike variant="secundario">
@@ -41,7 +41,7 @@ describe("offScaleTexts", () => {
     expect(
       await audit(
         <>
-          <NativeText style={{ fontFamily: "WorkSans_400Regular", fontSize: 17 }}>
+          <NativeText style={{ fontFamily: "FiraSans_400Regular", fontSize: 17 }}>
             Diecisiete
           </NativeText>
           <NativeText
@@ -57,7 +57,7 @@ describe("offScaleTexts", () => {
         </>,
       ),
     ).toEqual([
-      "«Diecisiete» is off the scale (WorkSans_400Regular 17/–)",
+      "«Diecisiete» is off the scale (FiraSans_400Regular 17/–)",
       "«No pudimos cargar tus reservas.» is off the scale (Lora_400Regular 24/29)",
     ]);
   });
@@ -67,7 +67,7 @@ describe("offScaleTexts", () => {
       <NativeText
         style={{
           color: "#CDA697",
-          fontFamily: "WorkSans_400Regular",
+          fontFamily: "FiraSans_400Regular",
           fontSize: 15,
           lineHeight: 23,
         }}
@@ -118,7 +118,7 @@ describe("offScaleTexts", () => {
     expect(
       await audit(
         <>
-          <View style={{ backgroundColor: "#FFFBFB" }}>
+          <View style={{ backgroundColor: "#FFFDFA" }}>
             <Text tone="onDark" variant="titulo-fila">
               Todas
             </Text>
@@ -136,7 +136,7 @@ describe("offScaleTexts", () => {
           </View>
         </>,
       ),
-    ).toEqual(["«Todas» is white on #FFFBFB", "«Reservar» is ink on #93615D"]);
+    ).toEqual(["«Todas» is white on #FFFDFA", "«Reservar» is ink on #93615D"]);
   });
 
   // Follow-up 292: Destructivo is for white cards only (5.93:1 there).
@@ -144,7 +144,7 @@ describe("offScaleTexts", () => {
     expect(
       await audit(
         <>
-          <View style={{ backgroundColor: "#FFFBFB" }}>
+          <View style={{ backgroundColor: "#FFFDFA" }}>
             <Text tone="destructivo" variant="boton">
               Cerrar sesión
             </Text>
@@ -159,13 +159,12 @@ describe("offScaleTexts", () => {
     ).toEqual(["«Salir» is destructivo on #93615D"]);
   });
 
-  // Follow-up 293: Perfil's footer is the one small text on Fondo, in its own
-  // tone and styles, which appear nowhere else.
-  it("lets the footer styles stand on the ground in texto-pie and nowhere else", async () => {
+  // 1.7.0: Perfil's footer styles stand on Marfil only.
+  it("lets the footer styles stand on Marfil and nowhere else", async () => {
     expect(
       await audit(
         <>
-          <View style={{ backgroundColor: "#FEF6F2" }}>
+          <View style={{ backgroundColor: "#FAF7F2" }}>
             <Text tone="texto-pie" variant="pie">
               Emma Pilates Studio · versión 1.3.0
             </Text>
@@ -177,18 +176,14 @@ describe("offScaleTexts", () => {
               Otro estilo
             </Text>
           </View>
-          <View style={{ backgroundColor: "#FFFBFB" }}>
+          <View style={{ backgroundColor: "#FFFDFA" }}>
             <Text tone="texto-pie" variant="pie">
               En blanco
             </Text>
           </View>
         </>,
       ),
-    ).toEqual([
-      "«Tinta» is pie outside texto-pie",
-      "«Otro estilo» is texto-pie outside the footer styles",
-      "«En blanco» is pie on #FFFBFB",
-    ]);
+    ).toEqual(["«En blanco» is pie on #FFFDFA"]);
   });
 
   it("lets only initials stop growing with the phone's text size", async () => {

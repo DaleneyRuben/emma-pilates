@@ -11,7 +11,7 @@ describe("FailureBox", () => {
     );
 
     expect(screen.getByTestId("failure")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       borderColor: "#A04640",
     });
     expect(screen.getByRole("alert")).toHaveStyle({ color: "#A04640" });

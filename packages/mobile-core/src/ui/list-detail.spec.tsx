@@ -41,7 +41,7 @@ describe("ListDetail", () => {
       marginHorizontal: -16,
     });
     expect(screen.getByTestId("list-detail-list")).toHaveStyle({
-      borderRightColor: "#E7CCBF",
+      borderRightColor: "#DABDB8",
       borderRightWidth: 1,
       paddingHorizontal: 16,
       width: listColumnWidth,

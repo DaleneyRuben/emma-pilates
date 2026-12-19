@@ -24,7 +24,7 @@ describe("Buscar clienta layout (redesign option A)", () => {
     const screen = await openClientSearch(assistantRoutes());
 
     expect(screen.getByTestId("client-search-panel")).toHaveStyle({
-      borderRightColor: "#E7CCBF",
+      borderRightColor: "#DABDB8",
       borderRightWidth: 1,
       width: 377,
     });
@@ -45,7 +45,7 @@ describe("Buscar clienta layout (redesign option A)", () => {
     const screen = await openClientSearch(assistantRoutes());
 
     const input = screen.getByTestId("client-search-input");
-    expect(input).toHaveStyle({ fontFamily: "WorkSans_400Regular" });
+    expect(input).toHaveStyle({ fontFamily: "FiraSans_400Regular" });
     expect(input.parent).toHaveStyle({ borderColor: colors.border, borderWidth: 1 });
   });
 
@@ -104,7 +104,7 @@ describe("Buscar clienta layout (redesign option A)", () => {
 
     await waitFor(() =>
       expect(screen.getByTestId("client-search-invoice-count")).toHaveStyle({
-        backgroundColor: "#FFFBFB",
+        backgroundColor: "#FFFDFA",
         borderRadius: 8,
       }),
     );

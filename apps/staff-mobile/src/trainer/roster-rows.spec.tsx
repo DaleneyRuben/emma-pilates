@@ -37,15 +37,15 @@ describe("AttendanceRow", () => {
     const screen = await renderRow(12);
 
     expect(screen.queryByTestId("roster-class-number")).toBeNull();
-    expect(screen.getByText("12.ª clase")).toHaveStyle({ fontSize: 13 });
+    expect(screen.getByText("12.ª clase")).toHaveStyle({ fontSize: 14 });
   });
 
   it("writes «Primera clase» as a quiet line too", async () => {
     const screen = await renderRow(1);
 
     expect(screen.getByText("Primera clase")).toHaveStyle({
-      fontFamily: "WorkSans_400Regular",
-      fontSize: 13,
+      fontFamily: "FiraSans_400Regular",
+      fontSize: 14,
     });
   });
 
@@ -60,7 +60,7 @@ describe("AttendanceRow", () => {
     expect(screen.getByTestId("roster-no_show-booking-12")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Lucía Fernández: Asistió" })).toBeOnTheScreen();
     expect(screen.getByText("Faltó")).toHaveStyle({
-      fontFamily: "WorkSans_700Bold",
+      fontFamily: "FiraSans_600SemiBold",
       fontSize: 12,
     });
     expect(screen.getByText("LF").parent).toHaveStyle({ height: 40, width: 40 });

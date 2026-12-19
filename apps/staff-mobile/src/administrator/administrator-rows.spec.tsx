@@ -96,20 +96,20 @@ describe("Administrator rows", () => {
 
     // FIX-089 (ListaC): bold Crema initials on a Palo de rosa circle.
     expect(screen.getByText("CM")).toHaveStyle({
-      color: "#FFFBFB",
-      fontFamily: "WorkSans_700Bold",
+      color: "#4A4A4A",
+      fontFamily: "FiraSans_600SemiBold",
     });
-    expect(screen.getByText("Carla Mendoza")).toHaveStyle({ color: "#93615D", fontSize: 16 });
+    expect(screen.getByText("Carla Mendoza")).toHaveStyle({ color: "#4A4A4A", fontSize: 16 });
     expect(screen.getByText("Paquete de 8 clases · hace 20 min")).toHaveStyle({
-      color: "#93615D",
-      fontSize: 13,
+      color: "#4A4A4A",
+      fontSize: 14,
     });
     // Rosa Emma (E-D01): the total leads as the hero, so the row's own amount is read in its row.
     const row = within(screen.getByRole("button", { name: "Confirmar pago de Carla Mendoza" }));
     // Audit SC-11 (E-D02a): the row's amount in Lora 18.
     expect(row.getByText("Bs 560")).toHaveStyle({
-      fontFamily: "Lora_500Medium",
-      fontSize: 18,
+      fontFamily: "CrimsonPro_600SemiBold",
+      fontSize: 20,
     });
   });
 
@@ -128,7 +128,7 @@ describe("Administrator rows", () => {
     const cards = screen
       .getAllByRole("button", { name: /^Reformer Pilates \d/ })
       .map((card) => within(card));
-    expect(cards[0].getByText(/ · Reformer Pilates$/)).toHaveStyle({ color: "#FFFBFB" });
+    expect(cards[0].getByText(/ · Reformer Pilates$/)).toHaveStyle({ color: "#6A4643" });
     expect(cards[0].getByText("6/12 reservas")).toBeOnTheScreen();
     expect(screen.getByTestId("next-class-hero")).toBeOnTheScreen();
     // E-D12a (redesign round 2): with one branch in the filters the detail
@@ -138,11 +138,11 @@ describe("Administrator rows", () => {
     expect(cards[0].getByTestId("glyph-person", hidden)).toBeOnTheScreen();
     expect(cards[0].queryByTestId("glyph-pin", hidden)).toBeNull();
     const chevron = cards[0].getByTestId("hero-places-chevron", hidden);
-    expect(chevron).toHaveProp("stroke", "#FFFBFB");
+    expect(chevron).toHaveProp("stroke", "#6A4643");
     expect(chevron).toHaveProp("width", 18);
     expect(cards[1].getByText("Reformer Pilates")).toHaveStyle({ fontSize: 14 });
-    expect(cards[1].getByText("Emma Vargas")).toHaveStyle({ color: "#93615D", fontSize: 13 });
-    expect(cards[1].getByText("0/12 reservas")).toHaveStyle({ fontFamily: "WorkSans_600SemiBold" });
+    expect(cards[1].getByText("Emma Vargas")).toHaveStyle({ color: "#4A4A4A", fontSize: 14 });
+    expect(cards[1].getByText("0/12 reservas")).toHaveStyle({ fontFamily: "FiraSans_500Medium" });
     expect(screen.queryByTestId("exception-pill")).toBeNull();
     expect(screen.getByTestId("class-list")).toBeOnTheScreen();
   });

@@ -78,7 +78,7 @@ describe("PhoneField", () => {
         borderTopRightRadius: 28,
       });
       expect(screen.getByTestId("sheet-grabber")).toHaveStyle({
-        backgroundColor: "#DAB9AB",
+        backgroundColor: "#D8C9BB",
         height: 5,
         width: 36,
       });

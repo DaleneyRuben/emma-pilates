@@ -64,7 +64,7 @@ describe("Client payment QR", () => {
     expect(screen.getByText("QR del estudio")).toBeOnTheScreen();
     // C10a: the QR in a white card on the rosa 50 ground.
     expect(screen.getByTestId("full-screen-image-page")).toHaveStyle({
-      backgroundColor: "#FEF6F2",
+      backgroundColor: "#EFE1DD",
     });
     expect(screen.getByTestId("full-screen-image-card")).toBeOnTheScreen();
     // Round 2 (C10a): no note under the enlarged QR.

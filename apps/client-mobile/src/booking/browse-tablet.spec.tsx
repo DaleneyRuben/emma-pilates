@@ -95,17 +95,17 @@ describe("Reservar on a tablet", () => {
     expect(empty.getByText("Elige una clase")).toBeOnTheScreen();
     // Board 03Tc (`elige`, audit row 32): the prompt stands on a white card.
     expect(empty.getByTestId("session-panel-empty-card")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "transparent",
     });
     // Board 03Tc: a rosa 50 disc ringed in rosa 200 and a Work Sans 16/600 title.
     expect(empty.getByTestId("empty-state-disc", hidden)).toHaveStyle({
-      backgroundColor: "#FEF6F2",
-      borderColor: "#E7CCBF",
+      backgroundColor: "#EFE1DD",
+      borderColor: "#DABDB8",
       borderWidth: 1,
       height: 64,
     });
     expect(empty.getByText("Elige una clase")).toHaveStyle({
-      fontFamily: "WorkSans_600SemiBold",
+      fontFamily: "FiraSans_500Medium",
       fontSize: 16,
     });
     // §3.6: an empty state is its drawing and one sentence, no second line.

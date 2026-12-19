@@ -64,15 +64,15 @@ describe("Mi plan, option A", () => {
     const screen = await openMiPlan(view());
 
     const hero = screen.getByTestId("subscription-hero");
-    expect(hero).toHaveStyle({ backgroundColor: "#93615D", borderRadius: 24 });
+    expect(hero).toHaveStyle({ backgroundColor: "#DABDB8", borderRadius: 24 });
     const card = within(hero);
     expect(card.getByText("Trimestral 24 clases")).toBeOnTheScreen();
     expect(card.getByText("Activo")).toHaveStyle({
-      color: "#93615D",
-      fontFamily: "WorkSans_700Bold",
+      color: "#4A4A4A",
+      fontFamily: "FiraSans_600SemiBold",
     });
     expect(card.queryByTestId("subscription-status-dot")).toBeNull();
-    expect(card.getByText("25")).toHaveStyle({ color: "#93615D", fontSize: 24 });
+    expect(card.getByText("25")).toHaveStyle({ color: "#4A4A4A", fontSize: 26 });
     expect(card.getByText("de 25")).toBeOnTheScreen();
     expect(card.getByText("clases restantes")).toBeOnTheScreen();
     expect(
@@ -134,8 +134,8 @@ describe("Mi plan, option A", () => {
     // Redesign C12n: on the main card the exception is a white label.
     const hero = within(screen.getByTestId("subscription-hero"));
     expect(hero.getByText("Por vencer")).toHaveStyle({
-      color: "#93615D",
-      fontFamily: "WorkSans_700Bold",
+      color: "#4A4A4A",
+      fontFamily: "FiraSans_600SemiBold",
     });
   });
 
@@ -167,6 +167,6 @@ describe("Mi plan, option A", () => {
     const screen = await openMiPlan(view());
 
     expect(screen.getByRole("button", { name: "Congelar plan" })).toBeOnTheScreen();
-    expect(screen.getByTestId("glyph-sun", hidden)).toHaveProp("stroke", "#93615D");
+    expect(screen.getByTestId("glyph-sun", hidden)).toHaveProp("stroke", "#4A4A4A");
   });
 });

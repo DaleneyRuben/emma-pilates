@@ -36,25 +36,25 @@ export function ClientPlanCard({
   return (
     <View style={styles.card} testID="client-plan-card">
       <View style={styles.top}>
-        <Text style={styles.plan} tone="onDark" variant="etiqueta">
+        <Text style={styles.plan} tone="onRose" variant="etiqueta">
           {subscription.planName}
         </Text>
         {/* Redesign E-C08: «Activa» as a white label; E-C11 draws none once it ended. */}
         {active ? <StatePill tone="white">Activa</StatePill> : null}
       </View>
       <View style={styles.count}>
-        <Text tone="onDark" variant="cifra-grande">
+        <Text tone="onRose" variant="cifra-grande">
           {String(available)}
         </Text>
-        <Text style={styles.unit} tone="onDark" variant="destacado">
+        <Text style={styles.unit} tone="onRose" variant="destacado">
           {unitLabel(available, active)}
         </Text>
       </View>
-      <Text tone="onDark" variant="cuerpo">
+      <Text tone="onRose" variant="cuerpo">
         {endsLine(subscription, active)}
       </Text>
       {subscription.extraClassesLine ? (
-        <Text tone="onDark" variant="cuerpo">
+        <Text tone="onRose" variant="cuerpo">
           {subscription.extraClassesLine}
         </Text>
       ) : null}
@@ -62,7 +62,7 @@ export function ClientPlanCard({
         <>
           <View style={styles.rule} testID="client-plan-next-rule" />
           {/* E-C09: which Plan is paid, with no sentence about selling. */}
-          <Text tone="onDark" variant="cuerpo">
+          <Text tone="onRose" variant="cuerpo">
             {`Próximo plan ya pagado: ${nextPlan.planName}, desde el ${formatListDate(nextPlan.startsOn)}.`}
           </Text>
         </>

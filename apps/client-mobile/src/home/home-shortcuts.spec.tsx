@@ -79,26 +79,26 @@ describe("Client Home shortcut tiles", () => {
     const screen = await openHome(active);
 
     expect(screen.getByText("Accesos rápidos")).toHaveStyle({
-      color: "#93615D",
-      fontFamily: "Lora_500Medium",
-      fontSize: 18,
+      color: "#4A4A4A",
+      fontFamily: "CrimsonPro_600SemiBold",
+      fontSize: 20,
     });
     for (const label of ["Evaluación nutricional", "Invita a una amiga"]) {
       expect(screen.getByRole("button", { name: label })).toHaveStyle({
-        backgroundColor: "#FFFBFB",
-        borderRadius: 20,
+        backgroundColor: "transparent",
+        borderRadius: 0,
       });
       expect(screen.getByRole("button", { name: label })).toHaveStyle({ flexDirection: "row" });
       expect(screen.getByText(label)).toHaveStyle({
-        fontFamily: "WorkSans_600SemiBold",
+        fontFamily: "FiraSans_500Medium",
         fontSize: 14,
       });
     }
     expect(screen.getAllByTestId("shortcut-disc")[0]).toHaveStyle({
-      backgroundColor: "#F9E7DF",
+      backgroundColor: "#EFE1DD",
       width: 40,
     });
-    expect(screen.getByTestId("glyph-leaf", hidden)).toHaveProp("stroke", "#93615D");
+    expect(screen.getByTestId("glyph-leaf", hidden)).toHaveProp("stroke", "#4A4A4A");
     expect(screen.getByTestId("glyph-leaf", hidden)).toHaveProp("width", 20);
     expect(screen.getByTestId("glyph-heart", hidden)).toHaveProp("width", 20);
     expect(screen.getByTestId("shortcut-tiles")).toHaveStyle({ flexDirection: "row", gap: 10 });
@@ -113,7 +113,7 @@ describe("Client Home shortcut tiles", () => {
     expect(row).toBeEnabled();
     expect(row).toHaveStyle({ flexDirection: "row" });
     // Audit row 18: the rows share one white card, a hairline between them.
-    expect(screen.getByTestId("shortcut-rows")).toHaveStyle({ backgroundColor: "#FFFBFB" });
+    expect(screen.getByTestId("shortcut-rows")).toHaveStyle({ backgroundColor: "transparent" });
     expect(screen.getAllByTestId("shortcut-divider")).toHaveLength(1);
     // Round 2 (C02b, 02Tb): one line per row, no note under the label.
     expect(screen.queryByText("Mira los horarios")).toBeNull();

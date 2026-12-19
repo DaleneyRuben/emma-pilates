@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from "react-native";
 
+import { Chevron } from "./chevron";
 import { Text } from "./text";
 import { spacing } from "./tokens";
 
@@ -21,13 +22,23 @@ type TextButtonProps = {
    * (E-F01c) or for a link that removes something («Quitar factura», E-D21),
    * instead of ink.
    */
-  tone?: "destructivo" | "ink" | "onDark";
+  tone?: "destructivo" | "ink" | "onDark" | "onRose";
+  /** A › after the words, as «Editar código ›» on a rose card (344p). */
+  trailingChevron?: boolean;
 };
+
+// 1.7.0 (344j): a link on Marfil is Rosa profundo; on a rose card, rosa cacao.
+const linkTones = {
+  destructivo: "destructivo",
+  ink: "link",
+  onDark: "onRose",
+  onRose: "onRose",
+} as const;
 
 /**
  * A standalone link or action, such as «Volver» or «¿Olvidaste tu
- * contraseña?» (follow-up 285): `enlace`, Work Sans 14 · 700, underlined, in
- * ink, with a 44 pt tap height.
+ * contraseña?» (344j): `enlace`, Fira Sans SemiBold 14 with no underline, in
+ * Rosa profundo, with a 44 pt tap height.
  */
 export function TextButton({
   disabled = false,
@@ -38,6 +49,7 @@ export function TextButton({
   testID,
   textAlign,
   tone = "ink",
+  trailingChevron = false,
 }: TextButtonProps) {
   const reason = disabled && disabledReason ? disabledReason : undefined;
   return (
@@ -55,11 +67,14 @@ export function TextButton({
       {/* Tester OBS18: an off link keeps the one ink but loses its underline. */}
       <Text
         style={textAlign === undefined ? undefined : { textAlign }}
-        tone={tone}
+        tone={disabled ? "ink" : linkTones[tone]}
         variant={disabled ? "boton-chico" : "enlace"}
       >
         {reason ?? label}
       </Text>
+      {trailingChevron && !disabled ? (
+        <Chevron size={16} strokeWidth={1.7} tone={tone === "ink" ? "link" : "onRose"} />
+      ) : null}
     </Pressable>
   );
 }
@@ -67,6 +82,8 @@ export function TextButton({
 const styles = StyleSheet.create({
   button: {
     alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.xxs,
     minHeight: 44,
     justifyContent: "center",
     paddingHorizontal: spacing.sm,

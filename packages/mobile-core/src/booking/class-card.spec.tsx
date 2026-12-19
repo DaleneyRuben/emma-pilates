@@ -24,19 +24,19 @@ describe("NextClassHero", () => {
       />,
     );
 
-    expect(screen.getByTestId("next-class-hero")).toHaveStyle({ backgroundColor: "#93615D" });
+    expect(screen.getByTestId("next-class-hero")).toHaveStyle({ backgroundColor: "#DABDB8" });
     expect(screen.getByText("08:00 · Mat Pilates")).toHaveStyle({
-      color: "#FFFBFB",
-      fontFamily: "Lora_500Medium",
-      fontSize: 22,
+      color: "#6A4643",
+      fontFamily: "CrimsonPro_600SemiBold",
+      fontSize: 24,
     });
     // The eyebrow is upper case by its variant, never by `.toUpperCase()`.
     expect(screen.getByText("Próxima · en 40 min")).toHaveStyle({
-      fontFamily: "WorkSans_700Bold",
+      fontFamily: "FiraSans_600SemiBold",
       textTransform: "uppercase",
     });
     expect(screen.getByText("2 de 8")).toBeOnTheScreen();
-    expect(screen.getByText("Achumani · Lucía y Elena")).toHaveStyle({ color: "#FFFBFB" });
+    expect(screen.getByText("Achumani · Lucía y Elena")).toHaveStyle({ color: "#6A4643" });
     await fireEvent.press(screen.getByRole("button"));
     expect(onPress).toHaveBeenCalled();
   });
@@ -62,8 +62,8 @@ describe("NextClassHero attendees", () => {
 
     const circles = screen.getAllByTestId("hero-attendee");
     expect(circles).toHaveLength(2);
-    expect(circles[0]).toHaveStyle({ backgroundColor: "#FFFBFB" });
-    expect(screen.getByText("LM")).toHaveStyle({ color: "#93615D" });
+    expect(circles[0]).toHaveStyle({ backgroundColor: "#6A4643" });
+    expect(screen.getByText("LM")).toHaveStyle({ color: "#4A4A4A" });
     expect(screen.getByTestId("next-class-hero").props.accessibilityLabel).toMatch(/Vienen 2 más$/);
   });
 
@@ -92,6 +92,17 @@ describe("NextClassHero attendees", () => {
 describe("ClassRow in a ClassList", () => {
   // Audit E30 (kit `row` with its type): the thumbnail, the hour in
   // titulo-lista, the class, the quiet line and the places at the end.
+  it("draws a tile as a closed outlined card (344q)", async () => {
+    const screen = await render(<ClassRow testID="tile" tile time="18:00" title="Mat Pilates" />);
+
+    expect(screen.getByTestId("tile")).toHaveStyle({
+      backgroundColor: "#FFFDFA",
+      borderColor: "#DABDB8",
+      borderRadius: 20,
+      borderWidth: 1,
+    });
+  });
+
   it("puts the class's thumbnail, the hour, the class and branch, and the places at the end", async () => {
     const screen = await render(
       <ClassList>
@@ -101,14 +112,17 @@ describe("ClassRow in a ClassList", () => {
     );
 
     expect(screen.getByTestId("class-list")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderRadius: 20,
+      backgroundColor: "transparent",
+      borderRadius: 0,
     });
     expect(screen.getAllByTestId("class-thumb")).toHaveLength(2);
     expect(screen.queryByTestId("type-bar")).toBeNull();
-    expect(screen.getByText("16:00")).toHaveStyle({ fontFamily: "Lora_500Medium", fontSize: 18 });
-    expect(screen.getByText("Reformer")).toHaveStyle({ fontFamily: "WorkSans_600SemiBold" });
-    expect(screen.getByText("1 de 8")).toHaveStyle({ fontFamily: "WorkSans_600SemiBold" });
+    expect(screen.getByText("16:00")).toHaveStyle({
+      fontFamily: "CrimsonPro_600SemiBold",
+      fontSize: 22,
+    });
+    expect(screen.getByText("Reformer")).toHaveStyle({ fontFamily: "FiraSans_500Medium" });
+    expect(screen.getByText("1 de 8")).toHaveStyle({ fontFamily: "FiraSans_500Medium" });
     expect(screen.getAllByTestId("class-list-divider")).toHaveLength(1);
   });
 
@@ -126,8 +140,8 @@ describe("ClassRow in a ClassList", () => {
     );
 
     expect(screen.getByTestId("row")).toHaveStyle({ backgroundColor: "#93615D" });
-    expect(screen.getByText("Reformer")).toHaveStyle({ color: "#FFFBFB" });
-    expect(screen.getByText("1 de 8")).toHaveStyle({ color: "#FFFBFB" });
+    expect(screen.getByText("Reformer")).toHaveStyle({ color: "#FFFDFA" });
+    expect(screen.getByText("1 de 8")).toHaveStyle({ color: "#FFFDFA" });
     // Its panel already shows it: no chevron (H01T).
     expect(screen.queryByTestId("chevron", { includeHiddenElements: true })).toBeNull();
   });

@@ -26,21 +26,21 @@ describe("StateScreen", () => {
     expect(block).toHaveStyle({ alignItems: "center", gap: 10 });
     expect(StyleSheet.flatten(block?.props.style)).not.toHaveProperty("backgroundColor");
     expect(screen.getByTestId("state-screen-disc", hidden)).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       height: 64,
       width: 64,
     });
     const glyph = screen.getByTestId("state-screen-icon-calendar", hidden);
-    expect(glyph).toHaveProp("stroke", "#93615D");
+    expect(glyph).toHaveProp("stroke", "#4A4A4A");
     expect(glyph).toHaveProp("width", 28);
     expect(screen.getByText("Aún no tienes reservas")).toHaveStyle({
       ...textVariants["titulo-bloque"],
-      color: "#93615D",
+      color: "#4A4A4A",
       textAlign: "center",
     });
     expect(screen.getByText("Cuando reserves una clase, aparecerá aquí.")).toHaveStyle({
       ...textVariants.cuerpo,
-      color: "#93615D",
+      color: "#4A4A4A",
       textAlign: "center",
     });
     expect(screen.getByText("Aún no tienes reservas")).toHaveProp("accessibilityRole", "header");
@@ -52,7 +52,7 @@ describe("StateScreen", () => {
     );
 
     expect(screen.getByTestId("state-screen-disc", hidden)).toBeOnTheScreen();
-    expect(screen.getByTestId("state-screen-icon-cross", hidden)).toHaveProp("stroke", "#93615D");
+    expect(screen.getByTestId("state-screen-icon-cross", hidden)).toHaveProp("stroke", "#4A4A4A");
   });
 
   it("puts a primary button and an optional text button under the note", async () => {
@@ -102,10 +102,9 @@ describe("StateScreen", () => {
     );
 
     expect(screen.getByTestId("card")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#F9E7DF",
-      borderRadius: 20,
-      borderWidth: 1,
+      backgroundColor: "transparent",
+      borderColor: "#DABDB8",
+      borderRadius: 0,
       paddingBottom: 8,
       paddingHorizontal: 16,
     });
@@ -119,16 +118,15 @@ describe("StateScreen", () => {
 
     expect(screen.getByTestId("result")).toHaveStyle({
       alignItems: "center",
-      backgroundColor: "#FFFBFB",
-      borderRadius: 20,
-      borderWidth: 1,
+      backgroundColor: "transparent",
+      borderRadius: 0,
       gap: 10,
       paddingBottom: 20,
       paddingHorizontal: 18,
       paddingTop: 24,
     });
     const disc = StyleSheet.flatten(screen.getByTestId("state-screen-disc", hidden).props.style);
-    expect(disc).toMatchObject({ backgroundColor: "#F9E7DF", borderRadius: 28, height: 56 });
+    expect(disc).toMatchObject({ backgroundColor: "#EFE1DD", borderRadius: 28, height: 56 });
     expect(disc).not.toHaveProperty("boxShadow");
     expect(screen.getByText("Listo")).toHaveStyle(textVariants["titulo-bloque"]);
   });
@@ -146,14 +144,14 @@ describe("StateScreen", () => {
 
     // 03Tc, 17T, E-C01T (audit row 32): the prompt draws its own 28/24 card.
     expect(screen.getByTestId("prompt")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderRadius: 20,
+      backgroundColor: "transparent",
+      borderRadius: 0,
       gap: 12,
       paddingHorizontal: 24,
       paddingVertical: 28,
     });
     const disc = StyleSheet.flatten(screen.getByTestId("state-screen-disc", hidden).props.style);
-    expect(disc).toMatchObject({ backgroundColor: "#FEF6F2", borderColor: "#E7CCBF", height: 64 });
+    expect(disc).toMatchObject({ backgroundColor: "#EFE1DD", borderColor: "#DABDB8", height: 64 });
     expect(disc).not.toHaveProperty("boxShadow");
     expect(screen.getByText("Elige una clase")).toHaveStyle(textVariants["titulo-fila"]);
   });
@@ -176,7 +174,7 @@ describe("StateScreen", () => {
     );
 
     expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       borderRadius: 74,
       height: 148,
       width: 148,

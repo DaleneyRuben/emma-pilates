@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { Glyph } from "../ui/glyph";
 import { SwipeToRemove, useRemoveAction } from "../ui/swipe-to-remove";
 import { Text } from "../ui/text";
-import { colors, radii, rosa, spacing, surfaces } from "../ui/tokens";
+import { colors, radii, spacing, surfaces } from "../ui/tokens";
 import { formatNotificationTime } from "./notification-time";
 import { notificationTopicIcon } from "./notification-topic";
 
@@ -79,7 +79,7 @@ function NotificationRow({
           testID={`notification-icon-${notification.id}`}
         >
           <Glyph
-            color={unread ? colors.onEmphasis : colors.text}
+            color={unread ? colors.white : colors.text}
             name={icon}
             size={20}
             strokeWidth={1.8}
@@ -183,9 +183,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: iconSize,
   },
-  iconNew: { backgroundColor: colors.emphasis },
-  // Audit CH-17 (C19, E-F06T): rosa 100, so the read disc shows on white.
-  iconRead: { backgroundColor: rosa[100] },
+  iconNew: { backgroundColor: colors.primary },
+  // 344q (owner 2026-12-19): solid Rosa profundo = unread, #EFE1DD = read.
+  iconRead: { backgroundColor: colors.secondaryTint },
   main: { flexDirection: "row", gap: spacing.md },
   row: { gap: spacing.sm, minHeight: 60, paddingHorizontal: spacing.lg, paddingVertical: 14 },
   title: { flex: 1 },

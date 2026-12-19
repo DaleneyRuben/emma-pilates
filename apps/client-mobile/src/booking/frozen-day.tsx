@@ -1,8 +1,6 @@
 import { formatTitleDate, useGetCurrentClientSubscription } from "@pilates/api-contracts";
 import {
   addCivilDays,
-  colors,
-  Glyph,
   NoticeRow,
   PrimaryButton,
   spacing,
@@ -94,25 +92,18 @@ export function FrozenDayCard({
   onOpenFreeze: () => void;
   onShowDay: (day: string) => void;
 }) {
+  // 344p (owner 2026-12-19): no icon; the card starts with its title.
   // Round 2 (C03g, C03p): «Del vie 27 al dom 29 nov. Tu plan vence el sáb 27 feb.»
   const moved =
     freeze.planEndsOn === null ? "" : ` Tu plan vence el ${dayMonth(freeze.planEndsOn)}.`;
   return (
     <>
       <View style={styles.card} testID="browse-frozen-day">
-        <View style={styles.disc} testID="browse-frozen-disc">
-          <Glyph color={colors.primary} name="snowflake" size={22} strokeWidth={1.7} />
-        </View>
-        <Text
-          accessibilityRole="header"
-          style={styles.title}
-          tone="onDark"
-          variant="titulo-seccion"
-        >
+        <Text accessibilityRole="header" tone="onRose" variant="titulo-seccion">
           {`${weekdayAndDay(day)}: plan congelado`}
         </Text>
         <Text
-          tone="onDark"
+          tone="onRose"
           variant="cuerpo"
         >{`${freezeRange(freeze.startsOn, freeze.endsOn)}.${moved}`}</Text>
         <Pressable
@@ -121,7 +112,7 @@ export function FrozenDayCard({
           onPress={onOpenFreeze}
           style={styles.link}
         >
-          <Text tone="onDark" variant="enlace">
+          <Text tone="onRose" variant="enlace">
             Ver mi congelamiento
           </Text>
         </Pressable>
@@ -151,14 +142,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xlSm,
     paddingTop: spacing.xlSm,
   },
-  disc: {
-    alignItems: "center",
-    backgroundColor: colors.card,
-    borderRadius: 22,
-    height: 44,
-    justifyContent: "center",
-    width: 44,
-  },
   link: { alignSelf: "flex-start", justifyContent: "center", minHeight: 44 },
-  title: { marginTop: spacing.xs },
 });

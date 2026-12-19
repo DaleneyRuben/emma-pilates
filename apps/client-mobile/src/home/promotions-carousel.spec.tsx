@@ -90,12 +90,18 @@ describe("Client Home Promotions carousel", () => {
       expect(screen.getByText("Nueva sala de Reformer en Urubó")).toBeOnTheScreen();
     });
     expect(screen.queryByText("Novedades del estudio")).toBeNull();
-    expect(screen.getByText("Nueva sala de Reformer en Urubó")).toHaveStyle({ fontSize: 18 });
+    expect(screen.getByText("Nueva sala de Reformer en Urubó")).toHaveStyle({ fontSize: 20 });
     expect(screen.getByText("Promoción · 1 de 2")).toBeOnTheScreen();
     expect(screen.getByText("Promoción · 2 de 2")).toBeOnTheScreen();
     expect(screen.getByText("Clases de Barre los sábados")).toBeOnTheScreen();
     // Jest's window is 750 pt wide: the card spans the column, less two 16 pt margins.
-    expect(screen.getAllByTestId("promotion-card")[0]).toHaveStyle({ width: 718 });
+    expect(screen.getAllByTestId("promotion-card")[0]).toHaveStyle({
+      backgroundColor: "#FFFDFA",
+      borderColor: "#DABDB8",
+      borderRadius: 20,
+      borderWidth: 1,
+      width: 718,
+    });
     expect(screen.getAllByTestId("promotion-expand")).toHaveLength(2);
     // The dots are hidden from screen readers: «1 de 2» already says it.
     const hidden = { includeHiddenElements: true };

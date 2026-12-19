@@ -17,7 +17,7 @@ describe("BookingOffFooter", () => {
     );
 
     const sentence = screen.getByText("No pudimos iniciar un nuevo pago. Inténtalo de nuevo.");
-    expect(sentence).toHaveStyle({ color: "#A04640", fontSize: 13 });
+    expect(sentence).toHaveStyle({ color: "#A04640", fontSize: 14 });
     let row = sentence.parent;
     while (row !== null && StyleSheet.flatten(row.props.style)?.flexDirection !== "row") {
       row = row.parent;

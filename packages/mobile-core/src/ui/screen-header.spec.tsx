@@ -22,7 +22,7 @@ describe("ScreenHeader", () => {
 
     expect(screen.getByRole("header", { name: "Mi plan" })).toHaveStyle({
       ...textVariants["titulo-pagina"],
-      color: "#93615D",
+      color: "#4A4A4A",
     });
     const back = screen.getByRole("button", { name: "Volver" });
     expect(back).toHaveStyle({ minHeight: 44, minWidth: 44 });
@@ -67,7 +67,7 @@ describe("ScreenHeader", () => {
     expect(holder.paddingHorizontal).toBeUndefined();
     expect(screen.getByText("3 sin leer")).toHaveStyle({
       ...textVariants.compacto,
-      color: "#93615D",
+      color: "#4A4A4A",
     });
   });
 
@@ -87,7 +87,7 @@ describe("ScreenHeader", () => {
     );
 
     expect(screen.getByTestId("back-disc")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       borderRadius: 18,
       height: 36,
       width: 36,
@@ -139,7 +139,7 @@ describe("ScreenHeader", () => {
 
     expect(screen.getByText("Instructora · Jueves 19")).toHaveStyle(textVariants.etiqueta);
     expect(screen.getByText("Instructora · Jueves 19").parent).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
     });
     expect(screen.getByText("Campana")).toBeOnTheScreen();
   });

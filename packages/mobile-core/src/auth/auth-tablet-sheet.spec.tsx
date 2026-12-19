@@ -42,7 +42,6 @@ describe("pre-session pages on a tablet", () => {
     const disc = screen.getByTestId("back-disc");
     expect(disc).toHaveStyle({
       borderRadius: 18,
-      boxShadow: "0 2px 6px rgba(147,97,93,0.14)",
       height: 36,
       width: 36,
     });

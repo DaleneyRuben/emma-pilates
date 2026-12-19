@@ -34,34 +34,34 @@ describe("PushPermissionSheet", () => {
     );
 
     expect(screen.getByRole("header", { name: "No te pierdas ninguna clase" })).toHaveStyle({
-      fontFamily: "Lora_500Medium",
-      fontSize: 22,
+      fontFamily: "CrimsonPro_600SemiBold",
+      fontSize: 24,
       textAlign: "center",
     });
     expect(screen.getByText("Te avisamos antes de cada clase.")).toHaveStyle({
-      color: "#93615D",
+      color: "#4A4A4A",
       textAlign: "center",
     });
     expect(screen.getByTestId("push-permission-sheet")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       borderTopLeftRadius: 28,
     });
     // Audit CA-15, CE-6 (CP, C11n, E-A11): a 56 pt rosa 100 disc without a
     // rule, a 28 pt bell.
     const disc = screen.getByTestId("push-permission-disc");
     expect(disc).toHaveStyle({
-      backgroundColor: "#F9E7DF",
+      backgroundColor: "#EFE1DD",
       borderRadius: 28,
       height: 56,
       width: 56,
     });
     expect(StyleSheet.flatten(disc.props.style).borderWidth).toBeUndefined();
     const bell = screen.getByTestId("glyph-bell", hidden);
-    expect(bell).toHaveProp("stroke", "#93615D");
+    expect(bell).toHaveProp("stroke", "#4A4A4A");
     expect(bell).toHaveProp("width", 28);
     // Design principles §6: the boards' 36×5 rosa 300 grabber, radius 3.
     expect(screen.getByTestId("sheet-grabber")).toHaveStyle({
-      backgroundColor: "#DAB9AB",
+      backgroundColor: "#D8C9BB",
       borderRadius: 3,
       height: 5,
       width: 36,

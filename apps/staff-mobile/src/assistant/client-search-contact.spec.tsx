@@ -26,7 +26,7 @@ describe("Assistant search result contact", () => {
       const contact = screen.getByText(line);
       expect(contact).toHaveProp("numberOfLines", 1);
       expect(contact).toHaveProp("ellipsizeMode", "tail");
-      expect(contact).toHaveStyle({ fontSize: 13 });
+      expect(contact).toHaveStyle({ fontSize: 14 });
     }
     expect(screen.queryByText("🇧🇴 +591 70011001 · lucia@example.com")).toBeNull();
   });

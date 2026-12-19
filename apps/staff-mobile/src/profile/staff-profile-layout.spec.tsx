@@ -80,7 +80,7 @@ describe("Staff Perfil layout", () => {
     for (const [testID, title] of groups) {
       const group = within(screen.getByTestId(testID));
       expect(group.getByRole("header", { name: title })).toHaveStyle({
-        fontFamily: "Lora_500Medium",
+        fontFamily: "CrimsonPro_600SemiBold",
       });
     }
     const order = drawnOrder(screen.toJSON());
@@ -97,7 +97,7 @@ describe("Staff Perfil layout", () => {
 
     const discs = screen.getAllByTestId("profile-row-disc");
     expect(discs.length).toBeGreaterThan(5);
-    expect(discs[0]).toHaveStyle({ backgroundColor: "#F9E7DF", borderRadius: 20, height: 40 });
+    expect(discs[0]).toHaveStyle({ backgroundColor: "#EFE1DD", borderRadius: 20, height: 40 });
     // Audit SE-01 (E-F01 fila): gap 10, padding 5/12, at least 48 pt.
     expect(screen.getByRole("button", { name: "Preguntas frecuentes" })).toHaveStyle({
       gap: 10,

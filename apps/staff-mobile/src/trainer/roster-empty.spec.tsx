@@ -62,19 +62,19 @@ describe("Trainer roster empty state (UX-009)", () => {
 
     await waitFor(() => {
       expect(screen.getByText("Sin reservas")).toHaveStyle({
-        fontFamily: "Lora_500Medium",
-        fontSize: 22,
+        fontFamily: "CrimsonPro_600SemiBold",
+        fontSize: 24,
         textAlign: "center",
       });
     });
     // Redesign E-I09a: the title alone, no loose sentence under it.
     expect(screen.queryByText("No hay reservas para esta clase.")).toBeNull();
     expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
-    // Board E-I09: the empty block sits in the kit's white tarjeta.
+    // 1.7.0: the empty block is flat on Marfil with a line above and below.
     expect(screen.getByText("Sin reservas").parent?.parent).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#F9E7DF",
-      borderRadius: 20,
+      backgroundColor: "transparent",
+      borderColor: "#DABDB8",
+      borderRadius: 0,
     });
     expect(screen.getByRole("button", { name: "Guardar asistencia" })).toHaveProp(
       "accessibilityState",

@@ -1,5 +1,5 @@
 import type { PromotionDto } from "@pilates/api-contracts";
-import { LineIcon, spacing, Text } from "@pilates/mobile-core";
+import { colors, LineIcon, spacing, Text } from "@pilates/mobile-core";
 import { useEffect, useState } from "react";
 import {
   type AccessibilityActionEvent,
@@ -244,7 +244,7 @@ export function PromotionViewer({
                 onPress={onClose}
                 style={styles.close}
               >
-                <LineIcon color="#FFFBFB" size={22} strokeWidth={1.6}>
+                <LineIcon color={colors.white} size={22} strokeWidth={1.6}>
                   <Line x1="6" x2="18" y1="6" y2="18" />
                   <Line x1="18" x2="6" y1="6" y2="18" />
                 </LineIcon>

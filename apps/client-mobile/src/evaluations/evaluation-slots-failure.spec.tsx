@@ -29,12 +29,12 @@ describe("Evaluation slots failure", () => {
     const screen = await render(section(false));
 
     expect(screen.getByTestId("query-failure")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "transparent",
       paddingHorizontal: 18,
       paddingVertical: 20,
     });
     expect(screen.getByTestId("query-failure-disc")).toHaveStyle({
-      backgroundColor: "#FEF6F2",
+      backgroundColor: "#EFE1DD",
       height: 56,
     });
   });

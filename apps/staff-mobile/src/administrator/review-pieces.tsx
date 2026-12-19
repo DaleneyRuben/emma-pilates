@@ -70,12 +70,12 @@ export function PersonHero({
       {name === undefined ? null : (
         <View style={styles.identity}>
           {face}
-          <Text style={styles.name} tone="onDark" variant="cifra">
+          <Text style={styles.name} tone="onRose" variant="cifra">
             {name}
           </Text>
         </View>
       )}
-      <Text tone="onDark" variant="compacto">
+      <Text tone="onRose" variant="compacto">
         {line}
       </Text>
     </View>

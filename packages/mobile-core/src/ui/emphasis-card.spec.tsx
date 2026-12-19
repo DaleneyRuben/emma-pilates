@@ -21,7 +21,7 @@ describe("EmphasisCard", () => {
     );
 
     expect(screen.getByTestId("hero")).toHaveStyle({
-      backgroundColor: "#93615D",
+      backgroundColor: "#DABDB8",
       borderRadius: 24,
       gap: 8,
       padding: 20,
@@ -29,21 +29,21 @@ describe("EmphasisCard", () => {
     // Follow-up 285: etiqueta, pastilla, titulo-bloque and cuerpo, all white.
     expect(screen.getByText("Tu plan · 12 clases")).toHaveStyle({
       ...textVariants.etiqueta,
-      color: "#FFFBFB",
+      color: "#6A4643",
     });
     // FIX-089: a normal fact on the hero is white text, not a pill.
     expect(screen.getByText("Desde Bs 80")).toHaveStyle({
       ...textVariants.pastilla,
-      color: "#FFFBFB",
+      color: "#6A4643",
     });
     expect(screen.getByText("Desde Bs 80").parent).not.toHaveStyle({ borderRadius: 999 });
     expect(screen.getByText("Elige tu plan y empieza a moverte")).toHaveStyle({
       ...textVariants["titulo-bloque"],
-      color: "#FFFBFB",
+      color: "#6A4643",
     });
     expect(screen.getByText("Mat y Reformer · paga por QR o en el estudio")).toHaveStyle({
       ...textVariants.cuerpo,
-      color: "#FFFBFB",
+      color: "#6A4643",
     });
     await fireEvent.press(screen.getByRole("button", { name: "Comprar un plan" }));
     expect(onPress).toHaveBeenCalledTimes(1);
@@ -52,7 +52,7 @@ describe("EmphasisCard", () => {
   it("holds custom content and leaves out what it is not given", async () => {
     const screen = await render(
       <EmphasisCard testID="hero">
-        <Text tone="onDark" variant="cuerpo">
+        <Text tone="onRose" variant="cuerpo">
           9 clases restantes
         </Text>
       </EmphasisCard>,
@@ -64,19 +64,12 @@ describe("EmphasisCard", () => {
 });
 
 describe("OnEmphasisButton", () => {
-  it("is a 44 pt white pill with an ink boton label", async () => {
+  // 344p #3: a rose card's action is the app's solid primary button.
+  it("is the solid primary button", async () => {
     const screen = await render(<OnEmphasisButton label="Comprar un plan" onPress={jest.fn()} />);
 
     expect(screen.getByRole("button", { name: "Comprar un plan" })).toHaveStyle({
-      alignSelf: "flex-start",
-      backgroundColor: "#FFFBFB",
-      borderRadius: 999,
-      minHeight: 44,
-      paddingHorizontal: 20,
-    });
-    expect(screen.getByText("Comprar un plan")).toHaveStyle({
-      ...textVariants.boton,
-      color: "#93615D",
+      backgroundColor: "#93615D",
     });
   });
 
@@ -90,9 +83,9 @@ describe("OnEmphasisButton", () => {
     );
 
     expect(screen.getByTestId("hero")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "transparent",
       experimental_backgroundImage: [],
     });
-    expect(screen.getByText("Vas a pagar")).toHaveStyle({ color: "#93615D" });
+    expect(screen.getByText("Vas a pagar")).toHaveStyle({ color: "#4A4A4A" });
   });
 });

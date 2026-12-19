@@ -4,7 +4,7 @@ import { Platform, Pressable, StyleSheet, View } from "react-native";
 
 import { useIsTablet } from "./tablet-layout";
 import { Text } from "./text";
-import { colors, rosa, shadows, spacing } from "./tokens";
+import { brand, colors, shadows, spacing } from "./tokens";
 
 type TabOptions = {
   tabBarAccessibilityLabel?: string;
@@ -109,8 +109,8 @@ export function floatingTabBarClearance(bottomInset: number) {
 
 /**
  * The tab bar of both apps in the redesign (rule 5, kit `tabBar`): a white
- * floating capsule, a label on every tab, the open tab's icon in a filled 600
- * disc. Tabs share the width by content so five staff tabs keep «Para
+ * floating capsule, a label on every tab, the open tab in Rosa profundo with
+ * no disc (344j). Tabs share the width by content so five staff tabs keep «Para
  * contactar» whole. It hides while a task's `tabBarStyle` says `display: none`.
  */
 export function FloatingTabBar({ descriptors, insets, navigation, state }: FloatingTabBarProps) {
@@ -161,9 +161,9 @@ export function FloatingTabBar({ descriptors, insets, navigation, state }: Float
           const icon = options.tabBarIcon?.({
             // React Navigation's icon contract names the tint `color`.
             // eslint-disable-next-line no-restricted-syntax
-            color: focused ? colors.onPrimary : colors.text,
+            color: focused ? colors.primary : colors.text,
             focused,
-            size: focused ? 20 : 22,
+            size: 22,
           });
           return (
             <Pressable
@@ -176,14 +176,12 @@ export function FloatingTabBar({ descriptors, insets, navigation, state }: Float
               style={styles.tab}
               testID={options.tabBarButtonTestID}
             >
-              {focused ? (
-                <View style={styles.disc} testID="open-tab-disc">
-                  {icon}
-                </View>
-              ) : (
-                icon
-              )}
-              <Text numberOfLines={1} variant={focused ? "pastilla" : "pestana"}>
+              {focused ? <View testID="open-tab-disc">{icon}</View> : icon}
+              <Text
+                numberOfLines={1}
+                tone={focused ? "link" : "ink"}
+                variant={focused ? "pestana-activa" : "pestana"}
+              >
                 {options.title ?? route.name}
               </Text>
             </Pressable>
@@ -204,10 +202,10 @@ const styles = StyleSheet.create({
     right: 0,
   },
   bar: {
-    ...shadows.floating,
+    ...shadows.tabBar,
     alignItems: "center",
     backgroundColor: colors.card,
-    borderColor: rosa[100],
+    borderColor: brand.tint,
     borderRadius: 34,
     borderWidth: 1,
     flexDirection: "row",
@@ -216,21 +214,11 @@ const styles = StyleSheet.create({
   },
   fade: {
     bottom: 0,
-    experimental_backgroundImage: `linear-gradient(to top, ${colors.background} 55%, rgba(254, 246, 242, 0) 100%)`,
+    experimental_backgroundImage: `linear-gradient(to top, ${colors.background} 55%, rgba(250, 247, 242, 0) 100%)`,
     height: 126,
     left: 0,
     position: "absolute",
     right: 0,
-  },
-  // The open tab's disc rises 6 pt so its label lines up with the others'.
-  disc: {
-    alignItems: "center",
-    backgroundColor: colors.primary,
-    borderRadius: 18,
-    height: 36,
-    justifyContent: "center",
-    marginTop: -6,
-    width: 36,
   },
   tab: {
     alignItems: "center",

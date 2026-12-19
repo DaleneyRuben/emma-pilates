@@ -40,8 +40,11 @@ describe("Assistant Session detail capacity summary", () => {
   it("puts the booked share on the 600 hero with its progress bar", async () => {
     const { box, screen, summary } = await openDetail(sessionDetail);
 
-    expect(box).toHaveStyle({ backgroundColor: "#93615D", borderRadius: 24 });
-    expect(summary.getByText("6/12")).toHaveStyle({ fontFamily: "Lora_500Medium", fontSize: 34 });
+    expect(box).toHaveStyle({ backgroundColor: "#DABDB8", borderRadius: 24 });
+    expect(summary.getByText("6/12")).toHaveStyle({
+      fontFamily: "Oranienbaum_400Regular",
+      fontSize: 38,
+    });
     expect(summary.getByText("reservas")).toBeOnTheScreen();
     expect(summary.getByTestId("capacity-bar")).toBeOnTheScreen();
     // Redesign E-R03: the date alone over the class, the time is in its row.
@@ -64,8 +67,8 @@ describe("Assistant Session detail capacity summary", () => {
     expect(summary.getByText("Llena")).toBeOnTheScreen();
     // E-R04 (audit SB-14): the white state label, 24 pt with an 8 pt radius.
     expect(summary.getByTestId("capacity-full")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
+      borderColor: "#FFFDFA",
       borderRadius: 8,
       minHeight: 24,
       paddingHorizontal: 8,

@@ -73,14 +73,14 @@ describe("Trainer fault report", () => {
     // 56 pt rosa 100 disc inside the white result card.
     expect(screen.getByText("Reformer Intermedio · 08:00")).toBeOnTheScreen();
     expect(screen.getByTestId("report-fault-sent")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderRadius: 20,
+      backgroundColor: "transparent",
+      borderRadius: 0,
     });
     expect(
       within(screen.getByTestId("report-fault-sent")).getByTestId("state-screen-disc", {
         includeHiddenElements: true,
       }),
-    ).toHaveStyle({ backgroundColor: "#F9E7DF", height: 56 });
+    ).toHaveStyle({ backgroundColor: "#EFE1DD", height: 56 });
     expect(
       screen.getByText(
         // Board E-I13: one sentence and one solid «Listo».
@@ -120,9 +120,9 @@ describe("Trainer fault report", () => {
     await waitFor(() => expect(screen.getByText("Sin equipos registrados")).toBeOnTheScreen());
     // Board E-I12: the empty block sits in the kit's white tarjeta.
     expect(screen.getByText("Sin equipos registrados").parent?.parent).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#F9E7DF",
-      borderRadius: 20,
+      backgroundColor: "transparent",
+      borderColor: "#DABDB8",
+      borderRadius: 0,
     });
     expect(screen.queryByRole("button", { name: "Reformer" })).toBeNull();
     // Redesign E-I12: the note sends her to coordinación; the header is the way out.

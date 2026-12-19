@@ -16,7 +16,6 @@ import {
   Glyph,
   PrimaryButton,
   QueryFailure,
-  rosa,
   Screen,
   ScreenTopBar,
   spacing,
@@ -255,7 +254,7 @@ const styles = StyleSheet.create({
   // Kit `icoDisc` (audit row 28): rosa 100, so the disc shows on the white card.
   disc: {
     alignItems: "center",
-    backgroundColor: rosa[100],
+    backgroundColor: colors.secondaryTint,
     borderRadius: 16,
     height: 32,
     justifyContent: "center",

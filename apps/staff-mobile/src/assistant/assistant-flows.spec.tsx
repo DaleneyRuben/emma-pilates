@@ -50,12 +50,15 @@ describe("Assistant Client flows", () => {
     // FIX-083 (Ficha pick A): one clear Lino plan card, then «Reservar clase».
     expect(screen.getByText("Paquete de 8 clases")).toBeOnTheScreen();
     // Follow-up 285: the count is `cifra-grande`, its unit `destacado`.
-    expect(screen.getByText("5")).toHaveStyle({ fontFamily: "Lora_500Medium", fontSize: 34 });
+    expect(screen.getByText("5")).toHaveStyle({
+      fontFamily: "Oranienbaum_400Regular",
+      fontSize: 38,
+    });
     expect(screen.getByText("clases disponibles")).toBeOnTheScreen();
     expect(screen.getByText("Vence el lun 12 oct")).toBeOnTheScreen();
     expect(screen.queryByText("Clases extra: 1 · Regalo de bienvenida")).toBeNull();
     expect(screen.getByText("Activa")).toBeOnTheScreen(); // E4 A: the 600 hero
-    expect(screen.getByTestId("client-plan-card")).toHaveStyle({ backgroundColor: "#93615D" });
+    expect(screen.getByTestId("client-plan-card")).toHaveStyle({ backgroundColor: "#DABDB8" });
     expect(screen.getByRole("button", { name: "Reservar clase" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Registrar pago" })).toBeOnTheScreen();
     expect(screen.getByTestId("client-overview-bookings")).toBeOnTheScreen();

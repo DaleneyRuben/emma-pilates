@@ -32,8 +32,8 @@ describe("AttendanceChoice", () => {
     const attended = screen.getByTestId("roster-attended-b1");
     expect(attended).toHaveStyle({ backgroundColor: "#93615D" });
     expect(attended).toBeSelected();
-    expect(screen.getByText("Asistió")).toHaveStyle({ color: "#FFFBFB" });
-    expect(screen.getByTestId("roster-no_show-b1")).toHaveStyle({ backgroundColor: "#FFFBFB" });
+    expect(screen.getByText("Asistió")).toHaveStyle({ color: "#FFFDFA" });
+    expect(screen.getByTestId("roster-no_show-b1")).toHaveStyle({ backgroundColor: "#FFFDFA" });
   });
 
   it("locks both answers while disabled", async () => {
@@ -54,11 +54,11 @@ describe("AttendanceChoice", () => {
     );
 
     const missed = screen.getByRole("button", { name: "Mariana Peña: Faltó" });
-    expect(missed).toHaveStyle({ backgroundColor: "#FFFBFB", minHeight: 44, minWidth: 76 });
-    expect(screen.getByText("Faltó")).toHaveStyle({ color: "#93615D" });
+    expect(missed).toHaveStyle({ backgroundColor: "#93615D", minHeight: 44, minWidth: 76 });
+    expect(screen.getByText("Faltó")).toHaveStyle({ color: "#FFFDFA" });
     expect(screen.getByRole("button", { name: "Mariana Peña: Asistió" })).toHaveStyle({
-      borderColor: "rgba(255,251,251,0.75)",
+      borderColor: "#6A4643",
     });
-    expect(screen.getByText("Asistió")).toHaveStyle({ color: "#FFFBFB" });
+    expect(screen.getByText("Asistió")).toHaveStyle({ color: "#6A4643" });
   });
 });

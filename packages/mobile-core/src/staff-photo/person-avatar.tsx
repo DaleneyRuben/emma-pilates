@@ -45,7 +45,7 @@ export function PersonAvatar({
       {/* A fixed disc: the initials never scale out of it (follow-up 285). */}
       <Text
         allowFontScaling={false}
-        tone={onEmphasis ? "ink" : "onDark"}
+        tone="ink"
         variant={serif ? "titulo-lista" : size >= largeDisc ? "destacado" : "pastilla"}
       >
         {initials(name)}
@@ -57,9 +57,10 @@ export function PersonAvatar({
 const styles = StyleSheet.create({
   initials: {
     alignItems: "center",
-    backgroundColor: colors.emphasis,
+    // 1.7.0 (344j): initials on #EFE1DD in Plomo, also on the main card.
+    backgroundColor: colors.secondaryAccent,
     justifyContent: "center",
   },
-  initialsLight: { backgroundColor: colors.card },
-  photo: { backgroundColor: colors.emphasis },
+  initialsLight: { backgroundColor: colors.secondaryAccent },
+  photo: { backgroundColor: colors.secondaryAccent },
 });

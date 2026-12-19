@@ -4,7 +4,7 @@ import { Circle, Line, Path, Polyline, Rect } from "react-native-svg";
 
 import { LineIcon } from "../ui/line-icon";
 import type { OutcomeBadgeProps } from "../ui/outcome-badge";
-import { colors, rosa } from "../ui/tokens";
+import { colors } from "../ui/tokens";
 
 const icons: Record<OutcomeBadgeProps["icon"], ReactElement> = {
   // Audit (C26d): the alert circle.
@@ -92,11 +92,11 @@ const styles = StyleSheet.create({
   },
   result: {
     alignItems: "center",
-    backgroundColor: rosa[100],
+    backgroundColor: colors.secondaryTint,
     borderRadius: 28,
     height: 56,
     justifyContent: "center",
     width: 56,
   },
-  soft: { backgroundColor: rosa[50], borderColor: rosa[200], borderWidth: 1 },
+  soft: { backgroundColor: colors.secondaryTint, borderColor: colors.borderSoft, borderWidth: 1 },
 });

@@ -150,12 +150,15 @@ describe("Client Plans", () => {
     expect(screen.getAllByText("Bs 560")).toHaveLength(1);
     expect(screen.getByText("Bs 60 por clase")).toBeOnTheScreen();
     // Redesign C08: the price is the row's Lora figure, on the name's line.
-    expect(screen.getByText("Bs 476")).toHaveStyle({ fontFamily: "Lora_500Medium", fontSize: 18 });
+    expect(screen.getByText("Bs 476")).toHaveStyle({
+      fontFamily: "CrimsonPro_600SemiBold",
+      fontSize: 20,
+    });
     // Walkthrough n.º 13: the launch banner, never «fundadora».
     expect(screen.getByText("Oferta por tiempo limitado · 15 % en tu plan")).toBeOnTheScreen();
     // Redesign C08: the offer is an informative line on a white strip, radius 14.
     expect(screen.getByTestId("plans-launch-banner")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       borderRadius: 14,
     });
     expect(screen.queryByText(/fundadora/i)).toBeNull();
@@ -169,7 +172,7 @@ describe("Client Plans", () => {
     expect(screen.queryByText("15 % de descuento")).toBeNull();
     expect(screen.getByText("Precio del plan")).toBeOnTheScreen();
     expect(screen.getByText("Descuento 15 %")).toBeOnTheScreen();
-    expect(screen.getByText("−Bs 84")).toHaveStyle({ color: "#93615D" });
+    expect(screen.getByText("−Bs 84")).toHaveStyle({ color: "#4A4A4A" });
     expect(screen.getAllByText("Bs 476").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Bs 560").length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: "Pagar Bs 476" })).toBeOnTheScreen();
@@ -255,7 +258,7 @@ describe("Client Plans", () => {
     expect(
       within(screen.getByTestId("plan-badge-plan-8")).getByText("Ideal para empezar"),
     ).toHaveStyle({
-      color: "#FFFBFB",
+      color: "#FFFDFA",
       textTransform: "uppercase",
     });
     expect(screen.getByTestId("plan-badge-plan-8")).toHaveStyle({ backgroundColor: "#93615D" });

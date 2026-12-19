@@ -9,7 +9,7 @@ export type StatePillTone = "danger" | "destructivo" | "outline" | "soft" | "sol
 const grounds: Record<StatePillTone, ViewStyle> = {
   danger: { backgroundColor: colors.card, borderColor: colors.destructivo },
   destructivo: { backgroundColor: colors.destructivo, borderColor: colors.destructivo },
-  outline: { backgroundColor: colors.card, borderColor: colors.borderStrong },
+  outline: { backgroundColor: colors.card, borderColor: colors.border },
   soft: { backgroundColor: colors.card, borderColor: colors.borderSoft },
   solid: { backgroundColor: colors.primary, borderColor: colors.primary },
   white: { backgroundColor: colors.card, borderColor: colors.card },

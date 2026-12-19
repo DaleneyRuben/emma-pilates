@@ -178,10 +178,9 @@ describe("Trainer roster before and during the class (E6 B + A)", () => {
     // Audit SF-07 (E-I01T): the hero, rows and actions sit on one white panel.
     const sheet = panel.getByTestId("roster-sheet");
     expect(sheet).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#F9E7DF",
+      backgroundColor: "transparent",
+      borderColor: "#DABDB8",
       borderRadius: 26,
-      borderWidth: 1,
       gap: 12,
       padding: 14,
     });

@@ -56,7 +56,7 @@ describe("ReviewSections", () => {
       expect(hairlines).toHaveLength(rules);
       for (const hairline of hairlines) {
         expect(StyleSheet.flatten(hairline.props.style)).toMatchObject({
-          backgroundColor: "#F9E7DF",
+          backgroundColor: "#DABDB8",
           height: 1,
           marginHorizontal: 14,
         });

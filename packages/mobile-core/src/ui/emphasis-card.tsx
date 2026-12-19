@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { useInDetailPanel } from "./detail-panel-context";
-import { Glyph, type GlyphName } from "./glyph";
+import type { GlyphName } from "./glyph";
+import { PrimaryButton } from "./primary-button";
 import { Text } from "./text";
-import { colors, radii, spacing, surfaces } from "./tokens";
+import { spacing, surfaces } from "./tokens";
 
 type Action = {
   /** A line icon before the label, such as «Compartir tu código»'s share (C16, E-F13). */
@@ -12,12 +13,12 @@ type Action = {
   label: string;
   onPress: () => void;
   testID?: string;
-  /** Fills the card's width at 48 pt, radius 16: C02f's «Reservar mi clase gratis», E-F13. */
+  /** Ignored since 1.7.0: the action under the card is always the full-width solid button. */
   wide?: boolean;
 };
 
 export type EmphasisCardProps = {
-  /** At most one «On emphasis» white pill button. */
+  /** At most one action: the solid button under the card (344p #3). */
   action?: Action;
   /** Custom content between the note and the action: a big number, a progress bar. */
   children?: ReactNode;
@@ -40,9 +41,9 @@ export type EmphasisCardProps = {
  * The tone for words a screen puts inside a `whiteInPanel` hero: white on the
  * 600 hero, ink once it is a white card beside its list (rule 19, D32T).
  */
-export function useHeroTone(whiteInPanel = true): "ink" | "onDark" {
+export function useHeroTone(whiteInPanel = true): "ink" | "onRose" {
   const inPanel = useInDetailPanel();
-  return whiteInPanel && inPanel ? "ink" : "onDark";
+  return whiteInPanel && inPanel ? "ink" : "onRose";
 }
 
 /**
@@ -62,7 +63,7 @@ export function EmphasisCard({
   whiteInPanel = false,
 }: EmphasisCardProps) {
   const tone = useHeroTone(whiteInPanel);
-  return (
+  const card = (
     <View style={[styles.card, tone === "ink" && styles.cardInPanel]} testID={testID}>
       {lead}
       {eyebrow === undefined ? null : (
@@ -88,44 +89,29 @@ export function EmphasisCard({
         </Text>
       )}
       {children}
-      {action === undefined ? null : <OnEmphasisButton {...action} />}
+    </View>
+  );
+  if (action === undefined) return card;
+  // 344p #3: a rose card holds information only; its action is the solid button 12 under it.
+  return (
+    <View style={styles.withAction}>
+      {card}
+      <OnEmphasisButton {...action} />
     </View>
   );
 }
 
-/** The white pill action on the hero block, 44 high (follow-up 225 §4), in ink `boton`. */
-export function OnEmphasisButton({ icon, label, onPress, testID, wide = false }: Action) {
-  return (
-    <Pressable
-      accessibilityLabel={label}
-      accessibilityRole="button"
-      onPress={onPress}
-      style={({ pressed }) => [styles.button, wide && styles.wide, pressed && styles.pressed]}
-      testID={testID}
-    >
-      {icon === undefined ? null : (
-        <Glyph color={colors.text} name={icon} size={18} strokeWidth={1.7} />
-      )}
-      <Text variant="boton">{label}</Text>
-    </Pressable>
-  );
+/**
+ * A rose card's action (1.7.0, 344p #3): the app's solid primary button, placed under the card
+ * by its screen, never inside it.
+ */
+export function OnEmphasisButton({ icon, label, onPress, testID }: Action) {
+  return <PrimaryButton icon={icon} label={label} onPress={onPress} testID={testID} />;
 }
 
 const styles = StyleSheet.create({
-  button: {
-    alignItems: "center",
-    alignSelf: "flex-start",
-    backgroundColor: colors.white,
-    borderRadius: radii.pill,
-    flexDirection: "row",
-    gap: spacing.sm,
-    justifyContent: "center",
-    minHeight: 44,
-    paddingHorizontal: spacing.xlSm,
-  },
   card: { ...surfaces.emphasis, gap: spacing.sm, padding: spacing.xlSm },
   // The hero's gradient is an image over its colour: clear it, or it paints over the white.
   cardInPanel: { ...surfaces.card, experimental_backgroundImage: [] },
-  wide: { alignSelf: "stretch", borderRadius: radii.button, minHeight: 48 },
-  pressed: { opacity: 0.85 },
+  withAction: { gap: spacing.md },
 });

@@ -1,4 +1,4 @@
-import { Chevron, colors, Glyph, type GlyphName, rosa, spacing, Text } from "@pilates/mobile-core";
+import { Chevron, colors, Glyph, type GlyphName, spacing, Text } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
 /**
@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
   // Walkthrough n.º 16 (E-F01): the 40 pt disc on rosa 100.
   disc: {
     alignItems: "center",
-    backgroundColor: rosa[100],
+    backgroundColor: colors.secondaryTint,
     borderRadius: 20,
     height: 40,
     justifyContent: "center",

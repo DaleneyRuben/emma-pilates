@@ -6,7 +6,7 @@ import { Glyph, type GlyphName } from "../ui/glyph";
 import { Text } from "../ui/text";
 import { ClassThumb } from "../ui/redesign-pieces";
 import { attendeesLabel, HeroAttendees } from "./hero-attendees";
-import { colors, rosa, spacing, surfaces } from "../ui/tokens";
+import { colors, spacing, surfaces } from "../ui/tokens";
 
 /** The places of a class, «N de M» (FIX-089). */
 export function placesLabel(booked: number, capacity: number): string {
@@ -100,7 +100,7 @@ export function NextClassHero({
           {eyebrow === undefined ? (
             <View style={styles.heroEyebrow} />
           ) : (
-            <Text style={styles.heroEyebrow} tone="onDark" variant="etiqueta">
+            <Text style={styles.heroEyebrow} tone="onRose" variant="etiqueta">
               {eyebrow}
             </Text>
           )}
@@ -110,17 +110,17 @@ export function NextClassHero({
                 <Text variant="pastilla">{places}</Text>
               </View>
               {placesChevron ? (
-                <Chevron size={18} strokeWidth={1.7} testID="hero-places-chevron" tone="onDark" />
+                <Chevron size={18} strokeWidth={1.7} testID="hero-places-chevron" tone="onRose" />
               ) : null}
             </View>
           ) : (
-            <Text tone="onDark" variant="pastilla">
+            <Text tone="onRose" variant="pastilla">
               {places}
             </Text>
           )}
         </View>
       )}
-      <Text tone="onDark" variant={figure === undefined ? "titulo-bloque" : "titulo-seccion"}>
+      <Text tone="onRose" variant={figure === undefined ? "titulo-bloque" : "titulo-seccion"}>
         {title}
       </Text>
       {detail === undefined ? null : (
@@ -130,7 +130,7 @@ export function NextClassHero({
           )}
           <Text
             style={styles.heroDetailText}
-            tone="onDark"
+            tone="onRose"
             variant={detailIcon === undefined ? "cuerpo" : "compacto"}
           >
             {detail}
@@ -202,6 +202,7 @@ export function ClassList({
  * Any other class (kit `row` with its type; audit E30, E11): the class's
  * thumbnail, the hour in `titulo-lista`, the class and one quiet line, the
  * places «N de M» at the end. `standalone` gives a lone row its own card;
+ * `tile` makes it a closed card in a tablet grid (344q);
  * otherwise put rows in a `ClassList`.
  */
 export function ClassRow({
@@ -215,6 +216,7 @@ export function ClassRow({
   selected = false,
   standalone = false,
   testID,
+  tile = false,
   time,
   title,
   typeName,
@@ -233,6 +235,8 @@ export function ClassRow({
   selected?: boolean;
   standalone?: boolean;
   testID?: string;
+  /** A closed outlined card in a tablet grid. */
+  tile?: boolean;
   time: string;
   title: string;
   /** The class type that colours the bar, when the title is not its name. */
@@ -245,7 +249,7 @@ export function ClassRow({
       <ClassThumb classType={typeName ?? title} />
       <View style={styles.body}>
         {/* No numberOfLines: at a large text size «08:00» grows, never «08:…». */}
-        <Text testID="class-row-time" tone={tone} variant="titulo-lista">
+        <Text testID="class-row-time" tone={tone} variant="hora-lista">
           {time}
         </Text>
         <Text tone={tone} variant="compacto-600">
@@ -276,7 +280,12 @@ export function ClassRow({
   );
   const label =
     accessibilityLabel ?? [time, title, detail, places, note].filter(Boolean).join(", ");
-  const rowStyle = [styles.row, standalone && styles.standalone, selected && styles.selected];
+  const rowStyle = [
+    styles.row,
+    standalone && styles.standalone,
+    tile && styles.tile,
+    selected && styles.selected,
+  ];
   if (onPress === undefined) {
     return (
       <View accessibilityLabel={label} accessible style={rowStyle} testID={testID}>
@@ -345,7 +354,12 @@ const styles = StyleSheet.create({
   },
   hero: { ...surfaces.emphasis, gap: spacing.smd, overflow: "hidden", padding: spacing.xlSm },
   // The hero is already rosa profundo, so the chosen one takes a rosa 300 ring.
-  heroChosen: { outlineColor: rosa[300], outlineOffset: 2, outlineStyle: "solid", outlineWidth: 3 },
+  heroChosen: {
+    outlineColor: colors.border,
+    outlineOffset: 2,
+    outlineStyle: "solid",
+    outlineWidth: 3,
+  },
   // Rule 32: the chosen row is filled rosa profundo.
   selected: { backgroundColor: colors.primary },
   heroDetail: { alignItems: "center", flexDirection: "row", gap: spacing.smd },
@@ -387,4 +401,5 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.smLg,
   },
   standalone: { ...surfaces.card },
+  tile: { ...surfaces.outlined },
 });

@@ -107,8 +107,8 @@ describe("Crear contraseña (21, S19)", () => {
   // E-A06e: on the staff's white sheet the failure fills rosa 50; the client's
   // form on the ground keeps the white box.
   it.each([
-    [false, "#FFFBFB"],
-    [true, "#FEF6F2"],
+    [false, "#FFFDFA"],
+    [true, "#FFFDFA"],
   ])("says a failed save on the form alert (staff %s)", async (staff, fill) => {
     const api = createApiMock(
       { purpose: "password_recovery", status: "current" },

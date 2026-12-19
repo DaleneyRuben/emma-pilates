@@ -73,13 +73,13 @@ describe("Calendar", () => {
   ])("keeps today's number white when it is %s", async (_, rangeEnd) => {
     const screen = await render(<Calendar {...base} />);
     expect(within(screen.getByTestId("calendar-day-2026-11-08")).getByText("8")).toHaveStyle({
-      color: "#93615D",
+      color: "#4A4A4A",
     });
 
     await screen.rerender(<Calendar {...base} rangeEnd={rangeEnd} rangeStart="2026-11-08" />);
 
     const today = within(screen.getByTestId("calendar-day-2026-11-08"));
-    expect(today.getByText("8")).toHaveStyle({ color: "#FFFBFB" });
+    expect(today.getByText("8")).toHaveStyle({ color: "#FFFDFA" });
     expect(today.getByTestId("calendar-dot")).toHaveStyle({
       backgroundColor: "#93615D",
       borderWidth: 0,

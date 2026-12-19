@@ -64,7 +64,7 @@ describe("Evaluación nutricional on a tablet", () => {
     // C13, 13T: the offer is the white aviso strip, no border or shadow, 14/600 words.
     const offer = within(left).getByTestId("evaluation-offer");
     expect(offer).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       borderRadius: 14,
       gap: 8,
       minHeight: 44,
@@ -73,7 +73,7 @@ describe("Evaluación nutricional on a tablet", () => {
     });
     expect(offer).not.toHaveStyle({ borderWidth: 1 });
     expect(within(offer).getByText(/./)).toHaveStyle({
-      fontFamily: "WorkSans_600SemiBold",
+      fontFamily: "FiraSans_500Medium",
       fontSize: 14,
     });
     expect(within(left).getByText("Gabriela Rojas")).toBeOnTheScreen();

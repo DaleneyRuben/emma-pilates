@@ -10,7 +10,7 @@ describe("SectionTitle", () => {
     const screen = await render(<SectionTitle testID="section-title">Qué incluye</SectionTitle>);
 
     const title = screen.getByText("Qué incluye");
-    expect(title).toHaveStyle({ ...textVariants["titulo-lista"], color: "#93615D" });
+    expect(title).toHaveStyle({ ...textVariants["titulo-lista"], color: "#4A4A4A" });
     expect(title).toHaveProp("accessibilityRole", "header");
     expect(screen.getByTestId("section-title")).toHaveStyle({ marginBottom: 12 });
   });

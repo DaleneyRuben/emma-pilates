@@ -89,7 +89,7 @@ describe("Trainer agenda week at a glance (E1 B)", () => {
     expect(screen.getByLabelText("Vie 23, sin clases")).toBeOnTheScreen();
     // «Hoy» stays next to the strip's title, in bold (board E-I01, audit E29).
     expect(within(screen.getByRole("button", { name: "Hoy" })).getByText("Hoy")).toHaveStyle({
-      fontFamily: "WorkSans_700Bold",
+      fontFamily: "FiraSans_600SemiBold",
     });
     // Audit SF-14 (E-I04): the kit's small button, 44 pt with a 1 pt outline.
     expect(screen.getByRole("button", { name: "Hoy" })).toHaveStyle({
@@ -158,9 +158,9 @@ describe("Trainer agenda week at a glance (E1 B)", () => {
     expect(await screen.findByText("Hoy no tienes clases")).toBeOnTheScreen();
     // Board E-I04: the empty block sits in the kit's white tarjeta.
     expect(screen.getByText("Hoy no tienes clases").parent?.parent).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#F9E7DF",
-      borderRadius: 20,
+      backgroundColor: "transparent",
+      borderColor: "#DABDB8",
+      borderRadius: 0,
     });
     // Redesign E-I02 (E32): the empty day is a white card with the side drawing.
     expect(

@@ -102,7 +102,7 @@ describe("Client Reservar on a frozen day", () => {
       const chip = screen.getByTestId(`browse-day-${day}`);
       expect(within(chip).getByTestId("glyph-lock", hidden)).toBeTruthy();
       expect(chip.props.accessibilityLabel).toMatch(/, congelado$/);
-      expect(chip).toHaveStyle({ backgroundColor: "#FFFBFB" });
+      expect(chip).toHaveStyle({ backgroundColor: "#FFFDFA" });
     }
     const after = screen.getByTestId(`browse-day-${backOn}`);
     expect(within(after).queryByTestId("glyph-lock", hidden)).toBeNull();
@@ -126,15 +126,11 @@ describe("Client Reservar on a frozen day", () => {
     expect(within(card).getByText(/^Del .+\. Tu plan vence el .+\.$/)).toBeOnTheScreen();
     expect(within(card).queryByText(/Pediste congelar/)).toBeNull();
     expect(screen.queryByTestId("session-card-s-1")).toBeNull();
-    // Audit CB-01 (C03g): a white disc with the snowflake opens the card, the
-    // title is the 24 pt serif, and only «Ver mi congelamiento» stays inside;
-    // the day she is back is the solid 600 button under the card.
-    expect(within(card).getByTestId("browse-frozen-disc")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      height: 44,
-      width: 44,
-    });
-    expect(within(card).getByTestId("glyph-snowflake", hidden)).toBeOnTheScreen();
+    // 344p (C03g): no icon, the card starts with its serif title, and only
+    // «Ver mi congelamiento» stays inside; the day she is back is the solid
+    // button under the card.
+    expect(within(card).queryByTestId("browse-frozen-disc")).toBeNull();
+    expect(within(card).queryByTestId("glyph-snowflake", hidden)).toBeNull();
     expect(within(card).getByRole("header")).toHaveStyle({
       fontFamily: textVariants["titulo-seccion"].fontFamily,
       fontSize: textVariants["titulo-seccion"].fontSize,

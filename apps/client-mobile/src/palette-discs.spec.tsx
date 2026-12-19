@@ -11,7 +11,6 @@ import { ancestorBackgrounds } from "./test-support";
 
 const hidden = { includeHiddenElements: true };
 const rubor = "#E7CCBF";
-const initialsCircle = { backgroundColor: "#93615D" };
 
 // FIX-089 (palette B): no tinted disc behind an icon, and every initials
 // circle is Palo de rosa with Crema initials, like the shared PersonAvatar.
@@ -50,8 +49,8 @@ describe("Client icons and initials in palette B", () => {
 
     // Redesign C16s (decision 2): her friend's initial, white compacto-600 on 600.
     const initial = screen.getByText("C", hidden);
-    expect(initial).toHaveStyle({ color: "#FFFBFB", ...textVariants["compacto-600"] });
-    expect(ancestorBackgrounds(initial)[0]).toBe("#93615D");
+    expect(initial).toHaveStyle({ color: "#FFFDFA", ...textVariants["compacto-600"] });
+    expect(ancestorBackgrounds(initial)[0]).toBe("#4A4A4A");
   });
 
   it("draws the Client's own initials on a Palo de rosa circle", async () => {
@@ -59,8 +58,8 @@ describe("Client icons and initials in palette B", () => {
 
     // Follow-up 285: initials on a 44 pt disc or larger are `destacado`.
     const initials = screen.getByText("CM");
-    expect(initials).toHaveStyle({ color: "#FFFBFB", ...textVariants.destacado });
-    expect(ancestorBackgrounds(initials)[0]).toBe(initialsCircle.backgroundColor);
+    expect(initials).toHaveStyle({ color: "#4A4A4A", ...textVariants.destacado });
+    expect(ancestorBackgrounds(initials)[0]).toBe("#EFE1DD");
   });
 
   it("draws the Nutritionist's initials on a rosa profundo circle", async () => {
@@ -81,7 +80,7 @@ describe("Client icons and initials in palette B", () => {
     );
 
     const initials = screen.getByText("GF");
-    expect(initials).toHaveStyle({ color: "#FFFBFB" });
-    expect(ancestorBackgrounds(initials)[0]).toBe(initialsCircle.backgroundColor);
+    expect(initials).toHaveStyle({ color: "#4A4A4A" });
+    expect(ancestorBackgrounds(initials)[0]).toBe("#EFE1DD");
   });
 });

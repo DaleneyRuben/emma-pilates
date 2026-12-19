@@ -13,7 +13,7 @@ describe("IconRow", () => {
     );
 
     const label = screen.getByText("30 días desde la fecha de inicio");
-    expect(label).toHaveStyle({ ...textVariants["titulo-fila"], color: "#93615D" });
+    expect(label).toHaveStyle({ ...textVariants["titulo-fila"], color: "#4A4A4A" });
     expect(label.parent).toHaveStyle({
       alignItems: "center",
       flexDirection: "row",
@@ -24,7 +24,7 @@ describe("IconRow", () => {
     expect(screen.queryByTestId("icon-row-disc", hidden)).toBeNull();
     const glyph = screen.getByTestId("glyph-calendar", hidden);
     expect(glyph).toHaveProp("width", 18);
-    expect(glyph).toHaveProp("stroke", "#93615D");
+    expect(glyph).toHaveProp("stroke", "#4A4A4A");
     expect(glyph).toHaveProp("strokeWidth", 1.5);
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.queryByTestId("chevron", hidden)).toBeNull();
@@ -38,10 +38,10 @@ describe("IconRow", () => {
 
     expect(screen.getByText("Activadas")).toHaveStyle({
       ...textVariants.compacto,
-      color: "#93615D",
+      color: "#4A4A4A",
     });
     const chevron = screen.getByTestId("chevron", hidden);
-    expect(chevron).toHaveProp("stroke", "#93615D");
+    expect(chevron).toHaveProp("stroke", "#4A4A4A");
     expect(chevron).toHaveProp("width", 16);
     const row = screen.getByRole("button", { name: "Notificaciones, Activadas" });
     await fireEvent.press(row);
@@ -90,12 +90,12 @@ describe("IconRowGroup", () => {
 
     const group = screen.getByTestId("group");
     expect(group).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderRadius: 20,
+      backgroundColor: "transparent",
+      borderRadius: 0,
     });
     const hairlines = screen.getAllByTestId("icon-row-hairline");
     expect(hairlines).toHaveLength(2);
-    expect(hairlines[0]).toHaveStyle({ backgroundColor: "#F9E7DF", height: 1, marginLeft: 46 });
+    expect(hairlines[0]).toHaveStyle({ backgroundColor: "#DABDB8", height: 1, marginLeft: 46 });
   });
 
   // Verification n.º 44 (follow-up 256 § 2): «Cerrar sesión» is the Error last
@@ -108,7 +108,7 @@ describe("IconRowGroup", () => {
     expect(screen.queryByTestId("icon-row-disc", hidden)).toBeNull();
     expect(screen.getByText("Cerrar sesión")).toHaveStyle({
       ...textVariants["titulo-fila"],
-      color: "#93615D",
+      color: "#4A4A4A",
     });
     expect(screen.queryByTestId("chevron", hidden)).toBeNull();
   });
@@ -127,8 +127,8 @@ describe("IconRowGroup plain", () => {
     );
 
     expect(screen.queryByTestId("icon-row-disc", hidden)).toBeNull();
-    expect(screen.getByTestId("glyph-pin", hidden)).toHaveProp("stroke", "#93615D");
-    expect(screen.getByTestId("glyph-logout", hidden)).toHaveProp("stroke", "#93615D");
+    expect(screen.getByTestId("glyph-pin", hidden)).toHaveProp("stroke", "#4A4A4A");
+    expect(screen.getByTestId("glyph-logout", hidden)).toHaveProp("stroke", "#4A4A4A");
     expect(screen.getByTestId("icon-row-hairline")).toHaveStyle({ marginLeft: 46 });
   });
 });
@@ -139,7 +139,7 @@ describe("IconRow with a disc", () => {
     const screen = await render(<IconRow disc icon="bell" label="Avisamos a cada clienta" />);
 
     expect(screen.getByTestId("icon-row-disc")).toHaveStyle({
-      backgroundColor: "#F9E7DF",
+      backgroundColor: "#EFE1DD",
       borderRadius: 20,
       height: 40,
       width: 40,

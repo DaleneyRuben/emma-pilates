@@ -3,7 +3,6 @@ import {
   colors,
   Glyph,
   type GlyphName,
-  rosa,
   spacing,
   StatePill,
   type StatePillTone,
@@ -94,7 +93,7 @@ const styles = StyleSheet.create({
   // Redesign (kit `menu`): the icon on a 40 pt 100 disc.
   disc: {
     alignItems: "center",
-    backgroundColor: rosa[100],
+    backgroundColor: colors.secondaryTint,
     borderRadius: 20,
     height: 40,
     justifyContent: "center",

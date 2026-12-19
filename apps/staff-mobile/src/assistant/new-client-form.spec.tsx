@@ -48,8 +48,8 @@ describe("Nueva clienta form", () => {
     const screen = await openNewClient();
 
     expect(screen.getByLabelText("Nombre")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#CDA697",
+      backgroundColor: "#FFFDFA",
+      borderColor: "#4A4A4A",
       borderWidth: 1.5,
     });
     expect(screen.queryByPlaceholderText("correo@ejemplo.com")).toBeNull();

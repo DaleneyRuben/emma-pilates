@@ -46,7 +46,7 @@ describe("ClassThumb", () => {
     const screen = await render(<ClassThumb classType="Mat Pilates" />);
 
     expect(screen.getByTestId("class-thumb")).toHaveStyle({
-      backgroundColor: "#F9E7DF",
+      backgroundColor: "#EFE1DD",
       borderRadius: 24,
       height: 48,
       width: 48,
@@ -115,8 +115,8 @@ describe("PlanRingCard", () => {
 
     expect(screen.getByRole("image", { name: "6 de 36" })).toBeOnTheScreen();
     expect(screen.getByText("Plan actual")).toHaveStyle(textVariants.etiqueta);
-    expect(screen.getByText("Por vencer")).toHaveStyle({ color: "#FFFBFB" });
-    expect(screen.getByTestId("plan-ring-card")).toHaveStyle({ backgroundColor: "#FFFBFB" });
+    expect(screen.getByText("Por vencer")).toHaveStyle({ color: "#FFFDFA" });
+    expect(screen.getByTestId("plan-ring-card")).toHaveStyle({ backgroundColor: "#FFFDFA" });
     await fireEvent.press(
       screen.getByRole("button", { name: "Plan actual, Trimestral 36 clases" }),
     );

@@ -17,7 +17,7 @@ describe("QueryFailure", () => {
     const block = screen.getByTestId("query-failure");
     expect(StyleSheet.flatten(block.props.style)).not.toHaveProperty("backgroundColor");
     expect(screen.getByTestId("query-failure-disc")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       height: 64,
       width: 64,
     });
@@ -43,16 +43,16 @@ describe("QueryFailure in a card", () => {
     );
 
     expect(screen.getByTestId("query-failure")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderRadius: 20,
+      backgroundColor: "transparent",
+      borderRadius: 0,
       gap: 12,
       paddingHorizontal: 18,
       paddingVertical: 20,
     });
     const disc = StyleSheet.flatten(screen.getByTestId("query-failure-disc").props.style);
     expect(disc).toMatchObject({
-      backgroundColor: "#FEF6F2",
-      borderColor: "#E7CCBF",
+      backgroundColor: "#EFE1DD",
+      borderColor: "#DABDB8",
       borderWidth: 1,
       height: 56,
       width: 56,

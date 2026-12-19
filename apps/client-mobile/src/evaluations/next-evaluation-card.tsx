@@ -1,14 +1,12 @@
 import type { ClientEvaluationDto } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
-  ButtonLabel,
   colors,
   illustrationAspect,
   illustrations,
   initials,
   NoticeRow,
   PrimaryButton,
-  radii,
   spacing,
   StatePill,
   surfaces,
@@ -25,54 +23,25 @@ import {
 import { clockTime, evaluationDate } from "./evaluation-format";
 import { nextEvaluationState } from "./next-evaluation-state";
 
-/**
- * A white 44 pt action inside the 600 block (C13c, C13d); `stretch` shares
- * its row with «Cancelar», otherwise it spans the card.
- */
-function BlockButton({
-  busy = false,
+/** A centred Rosa profundo link under the card (344p #3: «Cambiar fecha · Cancelar cita»). */
+function ActionLink({
+  accessibilityLabel,
   label,
   onPress,
-  outlined,
-  stretch = false,
 }: {
-  busy?: boolean;
+  accessibilityLabel?: string;
   label: string;
   onPress: () => void;
-  /** On a white card the action keeps a 600 outline. */
-  outlined: boolean;
-  stretch?: boolean;
 }) {
   return (
     <Pressable
-      accessibilityLabel={label}
-      accessibilityRole="button"
-      accessibilityState={{ busy, disabled: busy }}
-      disabled={busy}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.blockButton,
-        stretch && styles.blockButtonStretch,
-        outlined && styles.blockButtonOutlined,
-        pressed && styles.pressed,
-      ]}
-    >
-      <ButtonLabel busy={busy} label={label} spinnerColor={colors.primary} variant="boton-chico" />
-    </Pressable>
-  );
-}
-
-/** «Cancelar» as an underlined link beside «Cambiar fecha» (C13e). */
-function CancelLink({ onPress, tone }: { onPress: () => void; tone: "ink" | "onDark" }) {
-  return (
-    <Pressable
-      accessibilityLabel="Cancelar evaluación"
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.cancelLink, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.link, pressed && styles.pressed]}
     >
-      <Text tone={tone} variant="enlace">
-        Cancelar
+      <Text tone="link" variant="enlace">
+        {label}
       </Text>
     </Pressable>
   );
@@ -81,7 +50,9 @@ function CancelLink({ onPress, tone }: { onPress: () => void; tone: "ink" | "onD
 /**
  * C5 pick C «Todo en la cita»: the appointment in the 600 hero,
  * «Tu cita · en N días» on a label, the hour large with the day beside it, the Nutritionist's
- * initials with the Branch and the duration and what she pays, with «Cambiar fecha» and «Cancelar» inside. The state's line sits
+ * initials with the Branch and the duration and what she pays. 1.7.0 (344p #3): the card holds
+ * information only; the receipt upload is the solid button under it and «Cambiar fecha · Cancelar
+ * cita» are centred links. The state's line sits
  * on a white card under it. A slot the studio released draws a white card with
  * the time struck through and the exception on a 600 pill, then the line and
  * «Elegir turno» on their own white card (C13g). `secondary` draws a later
@@ -136,15 +107,10 @@ export function NextEvaluationCard({
   const today = boliviaCivilDate(new Date(shownAt));
   const showActions = !moving && (state.needsReceipt || state.canMove || state.canCancel);
   // White on the 600 hero; ink on a later appointment's white card.
-  const tone = secondary ? "ink" : "onDark";
+  const tone = secondary ? "ink" : "onRose";
   return (
     <View style={styles.wrapper}>
-      <View
-        style={
-          secondary ? styles.cardBlock : [styles.block, !showActions && styles.blockWithoutActions]
-        }
-        testID="next-evaluation"
-      >
+      <View style={secondary ? styles.cardBlock : styles.block} testID="next-evaluation">
         {secondary ? null : (
           // C15: the white side figure top right of the hero.
           <Image
@@ -182,32 +148,35 @@ export function NextEvaluationCard({
         <Text tone={tone} variant="titulo-fila">
           {appointmentPayment(evaluation)}
         </Text>
-        {showActions ? (
-          <View style={styles.actions}>
-            {state.needsReceipt ? (
-              <BlockButton
-                busy={uploading}
-                label="Sube tu comprobante de transferencia"
-                onPress={onAttachReceipt}
-                outlined={secondary}
-              />
-            ) : null}
-            {state.canMove || state.canCancel ? (
-              <View style={styles.actionRow} testID="evaluation-action-row">
-                {state.canMove ? (
-                  <BlockButton
-                    label="Cambiar fecha"
-                    onPress={onMove}
-                    outlined={secondary}
-                    stretch
-                  />
-                ) : null}
-                {state.canCancel ? <CancelLink onPress={onCancel} tone={tone} /> : null}
-              </View>
-            ) : null}
-          </View>
-        ) : null}
       </View>
+      {showActions ? (
+        <View style={styles.actions}>
+          {state.needsReceipt ? (
+            <PrimaryButton
+              busy={uploading}
+              label="Subir comprobante"
+              onPress={onAttachReceipt}
+            />
+          ) : null}
+          {state.canMove || state.canCancel ? (
+            <View style={styles.actionRow} testID="evaluation-action-row">
+              {state.canMove ? <ActionLink label="Cambiar fecha" onPress={onMove} /> : null}
+              {state.canMove && state.canCancel ? (
+                <Text tone="link" variant="enlace">
+                  ·
+                </Text>
+              ) : null}
+              {state.canCancel ? (
+                <ActionLink
+                  accessibilityLabel="Cancelar evaluación"
+                  label="Cancelar cita"
+                  onPress={onCancel}
+                />
+              ) : null}
+            </View>
+          ) : null}
+        </View>
+      ) : null}
       {/* C13d, C13f, C15: the deadline on the kit's aviso strip with its clock;
           while she moves it, the line under the turnos says it (C13v, C13w). */}
       {state.line === null || moving ? null : (
@@ -218,31 +187,22 @@ export function NextEvaluationCard({
 }
 
 const styles = StyleSheet.create({
-  actionRow: { alignItems: "center", flexDirection: "row", gap: spacing.md },
-  actions: { gap: spacing.sm, marginTop: spacing.smd },
-  // C13c: 16/20 with 10 under the actions; 18 without them (C13f2).
+  actionRow: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.xs,
+    justifyContent: "center",
+  },
+  actions: { gap: spacing.xs },
+  // C13c: the card holds information only (344p #3).
   block: {
     ...surfaces.emphasis,
     gap: spacing.smd,
     overflow: "hidden",
-    paddingBottom: spacing.smLg,
+    paddingBottom: spacing.lgXl,
     paddingHorizontal: spacing.xlSm,
     paddingTop: spacing.lg,
   },
-  blockWithoutActions: { paddingBottom: spacing.lgXl },
-  blockButton: {
-    alignItems: "center",
-    backgroundColor: colors.card,
-    borderColor: colors.card,
-    borderRadius: radii.button,
-    borderWidth: 1.5,
-    justifyContent: "center",
-    minHeight: 44,
-    paddingHorizontal: spacing.mdLg,
-  },
-  blockButtonOutlined: { borderColor: colors.primary },
-  blockButtonStretch: { flex: 1 },
-  cancelLink: { justifyContent: "center", minHeight: 44, paddingHorizontal: spacing.smd },
   cardBlock: { ...surfaces.card, gap: spacing.xs, padding: spacing.lg },
   figure: {
     height: 116 / illustrationAspect.side,
@@ -266,6 +226,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   // The state's line on its own white card under the block.
+  link: { justifyContent: "center", minHeight: 44, paddingHorizontal: spacing.sm },
   lineCard: {
     ...surfaces.card,
     gap: spacing.md,

@@ -21,7 +21,7 @@ describe("RemoteImageFrame", () => {
 
     expect(screen.getByTestId("invoice-image")).toHaveStyle({ height: 300, width: "100%" });
     expect(screen.getByTestId("invoice-image-skeleton")).toHaveStyle({
-      backgroundColor: "#F9E7DF",
+      backgroundColor: "#EFE1DD",
     });
     expect(screen.queryByTestId("invoice-image-image")).toBeNull();
   });

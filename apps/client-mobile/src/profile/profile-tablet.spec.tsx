@@ -53,7 +53,7 @@ describe("Perfil on a tablet", () => {
     expect(within(left).getByText("Sofía Guzmán")).toBeOnTheScreen();
     // Audit row 14: the identity is a centred white card with «Editar» inside it.
     const identity = within(left).getByTestId("profile-identity");
-    expect(identity).toHaveStyle({ alignItems: "center", backgroundColor: "#FFFBFB" });
+    expect(identity).toHaveStyle({ alignItems: "center", backgroundColor: "transparent" });
     expect(within(identity).getByRole("button", { name: "Editar" })).toBeOnTheScreen();
     expect(within(left).getByRole("button", { name: "Cerrar sesión" })).toBeOnTheScreen();
     // Audit CH-15 (18T, decision 10): «Cerrar sesión» is the Destructivo outline.

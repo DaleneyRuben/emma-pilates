@@ -20,7 +20,7 @@ export function LaterAppointmentCard({
     <View style={styles.card}>
       <View accessibilityLabel={`${time} ${entry.clientName}`} accessible style={styles.cardBody}>
         <View style={styles.timeColumn}>
-          <Text numberOfLines={1} variant="titulo-lista">
+          <Text numberOfLines={1} variant="hora-lista">
             {time}
           </Text>
           <Text variant="secundario">{`${entry.durationMinutes} min`}</Text>

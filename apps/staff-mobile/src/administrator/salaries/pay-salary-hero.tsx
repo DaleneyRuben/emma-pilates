@@ -21,7 +21,7 @@ function QrThumbnail({ onOpen, qr }: { onOpen: () => void; qr: StaffPayRowDto["p
   if (qr === "none") return null;
   const flagged = qr === "flagged";
   const label = flagged ? "Con problema" : "Ver QR";
-  const onDark = tone === "onDark";
+  const onDark = tone === "onRose";
   return (
     <Pressable
       accessibilityLabel={`QR de cobro: ${label}`}
@@ -88,7 +88,7 @@ export function PaySalaryHero({
 
 const styles = StyleSheet.create({
   flagged: {
-    borderColor: "rgba(255,251,251,0.75)",
+    borderColor: colors.onEmphasis,
     borderStyle: "dashed",
     borderWidth: 1.5,
   },

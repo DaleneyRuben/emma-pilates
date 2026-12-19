@@ -81,10 +81,10 @@ export function ClassHistoryList({ entries, lead, refreshControl }: ClassHistory
           style={[styles.figure, wide && styles.wideFigure]}
           testID="class-history-figure"
         />
-        <Text tone="onDark" variant="compacto">
+        <Text tone="onRose" variant="compacto">
           {lead}
         </Text>
-        <Text tone="onDark" variant="titulo-seccion">
+        <Text tone="onRose" variant="titulo-seccion">
           {summarizeClassHistory(entries)}
         </Text>
       </View>
@@ -136,7 +136,8 @@ const styles = StyleSheet.create({
   absenceNote: { paddingHorizontal: spacing.sm, textAlign: "center" },
   body: { flex: 1, gap: 1, minWidth: 0 },
   // 07T: a class card is padded 12 all round.
-  card: { ...surfaces.card, flex: 1, paddingVertical: spacing.md },
+  // 344q: a card in the tablet grid is closed, like the plan card.
+  card: { ...surfaces.outlined, flex: 1, paddingVertical: spacing.md },
   content: { gap: spacing.md, paddingBottom: spacing.xxl },
   group: { ...surfaces.card, overflow: "hidden" },
   row: {

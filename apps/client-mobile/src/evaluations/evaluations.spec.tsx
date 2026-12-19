@@ -61,7 +61,7 @@ describe("Client Evaluations", () => {
       expect(screen.getByText("Confirma tu cita")).toBeOnTheScreen();
     });
     // C14: the appointment on the hero card, its terms as icon rows.
-    expect(screen.getByTestId("evaluation-hero")).toHaveStyle({ backgroundColor: "#93615D" });
+    expect(screen.getByTestId("evaluation-hero")).toHaveStyle({ backgroundColor: "#DABDB8" });
     expect(screen.getByText("45 minutos · Gabriela Rojas · Centro")).toBeOnTheScreen();
     expect(screen.getByText("Es gratis: no usa clases de tu plan")).toBeOnTheScreen();
     // C14 (round 2): no reminder row; the window is the studio's (BG-1).

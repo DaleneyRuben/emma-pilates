@@ -5,7 +5,7 @@ import { FormSheet } from "../ui/form-sheet";
 import { Glyph, type GlyphName } from "../ui/glyph";
 import { SheetHeading } from "../ui/sheet-header";
 import { Text } from "../ui/text";
-import { colors, radii, rosa, shadows, spacing } from "../ui/tokens";
+import { colors, radii, shadows, spacing } from "../ui/tokens";
 import { SecondaryButton } from "./auth-parts";
 
 export type CheckEmailSheetKind = "cancel" | "options" | null;
@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
   },
   optionDisc: {
     alignItems: "center",
-    backgroundColor: rosa[100],
+    backgroundColor: colors.secondaryTint,
     borderRadius: 20,
     height: 40,
     justifyContent: "center",

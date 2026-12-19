@@ -1,6 +1,6 @@
 import type { PayStatementLineDto } from "@pilates/api-contracts";
 
-import { colors, rosa } from "@pilates/mobile-core";
+import { colors } from "@pilates/mobile-core";
 
 import { groupSummary, groupTitle, payGroups } from "./pay-groups";
 
@@ -87,14 +87,15 @@ describe("payGroups fills", () => {
     ]);
 
     expect(Object.fromEntries(groups.map(({ key, fill }) => [key, fill]))).toEqual({
-      class: colors.medio,
-      nobody_attended: rosa[200],
-      minimum_not_met: rosa[300],
+      // 344j/344k #17 and board E-M12: Plomo, Rosa empolvado and Rosa profundo only.
+      class: "#4A4A4A",
+      nobody_attended: "#DABDB8",
+      minimum_not_met: "#DABDB8",
       commission: colors.primary,
-      base: rosa[200],
+      base: "#DABDB8",
       new_client: colors.primary,
-      bonus: rosa[400],
-      other: rosa[300],
+      bonus: "#93615D",
+      other: "#DABDB8",
     });
   });
 });

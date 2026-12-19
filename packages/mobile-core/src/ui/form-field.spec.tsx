@@ -69,11 +69,11 @@ describe("FormField example text", () => {
     const screen = await render(<FormField label="Nombre" placeholder="Tu nombre" />);
     const field = screen.getByLabelText("Nombre");
 
-    expect(field).toHaveStyle({ fontFamily: "WorkSans_400Regular_Italic" });
+    expect(field).toHaveStyle({ fontFamily: "FiraSans_400Regular_Italic" });
 
     await fireEvent.changeText(field, "Lucía");
 
-    expect(screen.getByLabelText("Nombre")).toHaveStyle({ fontFamily: "WorkSans_400Regular" });
+    expect(screen.getByLabelText("Nombre")).toHaveStyle({ fontFamily: "FiraSans_400Regular" });
   });
 });
 
@@ -83,7 +83,7 @@ describe("FormField text", () => {
     const screen = await render(<FormField label="Nombre" style={loose} value="Lucía" />);
 
     expect(screen.getByLabelText("Nombre")).toHaveStyle({
-      fontFamily: "WorkSans_400Regular",
+      fontFamily: "FiraSans_400Regular",
       fontSize: 15,
       marginTop: 4,
     });

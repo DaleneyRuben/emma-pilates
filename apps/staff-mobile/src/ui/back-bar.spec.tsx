@@ -18,7 +18,7 @@ describe("BackBar", () => {
   it("titles the screen in large Lora and names the screen it returns to", async () => {
     const screen = await render(<BackBar back="Mi agenda" onBack={jest.fn()} title="Reformer" />);
 
-    expect(screen.getByRole("header", { name: "Reformer" })).toHaveStyle({ fontSize: 30 });
+    expect(screen.getByRole("header", { name: "Reformer" })).toHaveStyle({ fontSize: 34 });
     expect(screen.getByText("Mi agenda")).toBeOnTheScreen();
   });
 });

@@ -45,7 +45,7 @@ describe("Client card surfaces (MOB-039)", () => {
     });
     // Redesign C02: one white card with the plan's ring.
     expect(screen.getByTestId("home-plan-card")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       borderRadius: 20,
     });
     expect(screen.getByRole("image", { name: /^\d+ de \d+$/ })).toBeOnTheScreen();

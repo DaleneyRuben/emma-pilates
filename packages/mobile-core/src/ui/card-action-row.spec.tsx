@@ -15,7 +15,7 @@ describe("CardActionRow", () => {
     const button = screen.getByTestId("reschedule");
     expect(button).toHaveStyle({ minHeight: 44, paddingHorizontal: 12 });
     expect(button.parent).toHaveStyle({
-      borderTopColor: "#F9E7DF",
+      borderTopColor: "#DABDB8",
       borderTopWidth: 1,
       flexDirection: "row",
       justifyContent: "flex-end",

@@ -33,8 +33,8 @@ describe("Client Perfil biometrics", () => {
     expect(screen.queryByText("Sin escribir tu contraseña")).toBeNull();
     // Audit CH-14 (C18h1): the board's outlined switch, off with the 600 knob.
     expect(screen.getByTestId("switch-track")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#B78380",
+      backgroundColor: "#FFFDFA",
+      borderColor: "#DABDB8",
     });
     await act(async () => {
       await fireEvent.press(toggle);

@@ -26,8 +26,8 @@ describe("StartDateChooser", () => {
 
     expect(screen.getAllByText("Fecha de inicio")).toHaveLength(1);
     expect(screen.getByRole("header", { name: "Fecha de inicio" })).toHaveStyle({
-      fontFamily: "Lora_500Medium",
-      fontSize: 18,
+      fontFamily: "CrimsonPro_600SemiBold",
+      fontSize: 20,
     });
   });
 
@@ -43,7 +43,10 @@ describe("StartDateChooser", () => {
     expect(screen.getByTestId("start-date-2026-11-02")).toHaveStyle({
       backgroundColor: colors.primary,
     });
-    expect(screen.getByText("3")).toHaveStyle({ fontFamily: "Lora_500Medium", fontSize: 18 });
+    expect(screen.getByText("3")).toHaveStyle({
+      fontFamily: "CrimsonPro_600SemiBold",
+      fontSize: 20,
+    });
   });
 
   // Staff pick E3 C: Registrar pago titles the days «Empieza» and notes the
