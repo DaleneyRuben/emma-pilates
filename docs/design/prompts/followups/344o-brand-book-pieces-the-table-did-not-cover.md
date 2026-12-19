@@ -8,7 +8,7 @@ Written 2026-12-18. The owner approved the 1.7.0 table ([344j](./344j-brand-book
 
 | N.º | Piece | Boards in design/ | Proposal |
 |---|---|---|---|
-| 1 | A button on the card («Compartir tu código», «Escribirle por WhatsApp», «Cambiar fecha», «Sube tu comprobante de transferencia», «Comprar un plan») | 59 | The app's primary button: solid Rosa profundo #93615D, white Fira Sans Bold 19 label, 52 px tall, radius 18, full width. Not outlined: the owner disliked the outlined «Cancelar reserva». |
+| 1 | A button on the card («Compartir tu código», «Escribirle por WhatsApp», «Cambiar fecha», «Sube tu comprobante de transferencia», «Comprar un plan») | 59 | The app's primary button: solid Rosa profundo #93615D, white Fira Sans Bold 19 label, 52 px tall, radius 18, full width. Not outlined: the owner disliked the outlined «Cancelar reserva». «Sube tu comprobante de transferencia» is about 308 px at 19 and the card leaves 316 for the whole button, so that label is drawn at 17. Where one card holds two buttons (`C13c`, `C13e3`, `C15c`, `C15c2`), the first is the button and the second is a cacao link with an arrow, «Cambiar fecha ›», right-aligned on the row with «Cancelar ›». |
 | 2 | The initials circle («GR», «MP») | 75 | #EFE1DD with cacao letters, the table's initials circle. It is about 1.2:1 against the card; the letters carry it. |
 | 3 | The white disc behind the plan ring («35 de 36») | 21 | No disc; the ring keeps its #EFE1DD track and draws its arc in cacao, like the bookings track on `E-H12c`. |
 | 4 | An icon in a white disc («día congelado») or a white outline («Copiar código») | 33 | A bare cacao icon with its 44 px tap area, like «Ver QR». |
@@ -31,3 +31,7 @@ Written 2026-12-18. The owner approved the 1.7.0 table ([344j](./344j-brand-book
 A plain-text action on a card («Cancelar», «Editar código», «Ver mi congelamiento») already follows the approved 344j row for the in-card action: a cacao link with an arrow.
 
 Nothing else changes. Deferred behaviour stays out.
+
+## Open in this proposal
+
+- `C15c2`, the uploading state, puts a spinner next to «Sube tu comprobante de transferencia». Even at 17 px the two together are wider than the card. It needs a decision, for example a shorter label while uploading. That is a copy change, so it is not drawn here.
