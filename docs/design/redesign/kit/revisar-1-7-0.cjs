@@ -125,13 +125,13 @@ const inPage = () => {
   const queue = [...files];
   const worker = async () => {
     const page = await browser.newPage({ viewport: { width: 1300, height: 1300 } });
-    await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+    // The boards' own web fonts load, so overflow is measured in the faces the boards use, not a wider fallback.
     for (let f; (f = queue.shift());) {
       const src = fs.readFileSync(path.join(dir, f), 'utf8');
       const body = src.slice(src.indexOf('<helmet>'));
       const found = VIEJO.filter((k) => body.replace(/linear-gradient\(120deg,[^)]*\)/g, '').includes(k)).map((k) => ({ regla: 'viejo', texto: k, detalle: '' }));
       await page.goto(`file://${path.join(dir, f)}`, { waitUntil: 'load' });
-      await page.waitForTimeout(150);
+      await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(150);
       const fails = [...found, ...(await page.evaluate(inPage))];
       if (fails.length) results[f] = fails;
     }

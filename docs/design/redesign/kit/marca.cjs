@@ -231,7 +231,7 @@ const bookable = (row) => {
 };
 const FLAT = ['lista', 'datos', 'sobre-la-clase', 'tarjeta', 'plan', 'acceso'];
 // 344k: every other white card (radius 20) goes flat too, as 344g says; a fixed footer and sheets keep their box.
-const KEEP_BOX = ['acceso', 'boton', 'boton-solido', 'boton-contorno', 'pie-de-accion', 'panel-de-pie', 'hoja', 'hoja-de-acceso'];
+const KEEP_BOX = ['tarjeta-de-hoja', 'acceso', 'boton', 'boton-solido', 'boton-contorno', 'pie-de-accion', 'panel-de-pie', 'hoja', 'hoja-de-acceso'];
 const alternative = (html, book = true) => {
   const [head, nav = '', tail = ''] = html.split(/(<nav [^>]*data-c="barra-de-pestanas"[^>]*>[\s\S]*?<\/nav>)/);
   const flat = (h) => h
@@ -418,9 +418,11 @@ const p344 = (html, key) => {
 
 const theme = (raw, v) => {
   const art = [];
-  const body = subtree(raw, ARTWORK, (open, inner) => { art.push((open + inner).replace(/style="([^"]*)"/g, (_, st) => `style="${retype(st)}"`)); return `<!--arte-${art.length - 1}-->`; });
+  // A card inside a floating sheet («Elegir factura», E-D20) is the sheet itself, so it keeps its box (table, «Hoja»).
+  const sheets = subtree(raw, /<div style="[^"]*"[^>]*data-c="hoja"[^>]*>/, (open, inner) => open + inner.split('data-c="tarjeta"').join('data-c="tarjeta-de-hoja"'));
+  const body = subtree(sheets, ARTWORK, (open, inner) => { art.push((open + inner).replace(/style="([^"]*)"/g, (_, st) => `style="${retype(st)}"`)); return `<!--arte-${art.length - 1}-->`; });
   const t = v.key.startsWith('p344') ? p344(themed(body, VARIANTS.propuesta), v.key) : themed(body, v);
-  return t.replace(/<!--arte-(\d+)--><\/div>/g, (_, i) => `${art[+i]}</div>`);
+  return t.replace(/<!--arte-(\d+)--><\/div>/g, (_, i) => `${art[+i]}</div>`).split('data-c="tarjeta-de-hoja"').join('data-c="tarjeta"');
 };
 const themed = (body, v) => {
   let html = (v.key === 'propuesta' ? markProposals(body) : body).replace(/style="([^"]*)"/g, (_, s) => `style="${retype(s)}"`);
@@ -507,6 +509,39 @@ const handDrawn = (html) => html
     return m;
   });
 
+// Phase 2 review (2026-12-19): what the eight reviewers found on the converted boards, fixed within the table.
+const reviewFixes = (html) => {
+  let r = html
+    // The detail panel beside the list on a portrait tablet is flat on Marfil with a line above, like 04T and the landscape boards.
+    .replace(/<div style="padding:14px;background:#FFFDFA;border-radius:26px;border:1px solid #DABDB8;([^"]*)" data-c="panel"/g, '<div style="padding:14px 0;background:transparent;border-radius:0;border:0;border-top:1px solid #DABDB8;$1" data-c="panel"')
+    // A referral card whose code was changed lately has a note instead of «Editar código ›»: the note goes under the code, «Copiar» bottom left.
+    .replace(/<div style="display:flex;align-items:center;gap:12px">(<span style="font-family:'Crimson Pro'[^"]*">[^<]*<\/span>)<a style="[^"]*"( href="[^"]*") aria-label="Copiar código">(<svg[\s\S]*?<\/svg>)<\/a><\/div><div style="display:flex;justify-content:center;min-height:44px;align-items:center">(<span style="[^"]*)">([^<]*)<\/span><\/div>/g,
+      (m, code, href, icon, st, note) => `<div style="display:flex;align-items:center">${code}</div>${st}">${note}</span><div style="display:flex;align-items:center;position:relative;min-height:44px"><a style="display:inline-flex;align-items:center;gap:6px;min-height:44px;color:#6A4643;text-decoration:none;position:relative;flex-shrink:0"${href} aria-label="Copiar código">${icon.replace(/width="20" height="20"/, 'width="18" height="18"')}<span style="${LINK_TEXT}">Copiar</span></a></div>`)
+    // Every referral code follows 344p's size by length, the web invitation's too.
+    .replace(/(<div style="display:flex;align-items:center"><span style="font-family:'Crimson Pro',serif;font-size:)\d+px(;font-weight:600;line-height:)[\d.]+(;flex:1;min-width:0;white-space:nowrap)(?:;letter-spacing:0)?(">)([^<]+)/g, (m, a, b, c, d, code) => `${a}${codeSize(code)}px${b}1.1${c};letter-spacing:0${d}${code}`)
+    .replace(/(>Su código<\/span><span style=")font-family:Oranienbaum,serif;font-size:\d+px;font-weight:400;line-height:1;letter-spacing:-\.01em(">)([^<]+)/g, (m, a, b, code) => `${a}font-family:'Crimson Pro',serif;font-size:${codeSize(code)}px;font-weight:600;line-height:1.1;white-space:nowrap${b}${code}`)
+    // A selected row filled in Rosa profundo keeps 16 px inside on both sides, with a 16 px radius.
+    .replace(/(<a style="display:flex;align-items:center;gap:\d+px;)padding:12px 0;([^"]*background:#93615D[^"]*"[^>]*data-c="fila"[^>]*data-sel="1")/g, '$1padding:12px 16px;border-radius:16px;$2')
+    // An hour column fits «08:00» in Crimson Pro SemiBold 22 (57 px).
+    .replace(/flex-shrink:0;width:56px(">)(<span style="font-family:'Crimson Pro',serif;font-size:22px;font-weight:600;line-height:1\.2;white-space:nowrap">\d\d:\d\d<)/g, 'flex-shrink:0;width:60px$1$2')
+    // The Historial banner's headline stops left of the illustration.
+    .replace(/(>Has asistido a<\/span><span style="[^"]*?)max-width:270px/g, '$1max-width:210px')
+    // Lines between rows are Rosa empolvado too (344p).
+    .replace(/height:1px;background:#EFE1DD/g, 'height:1px;background:#DABDB8')
+    // The promotion headline in italic is Crimson Pro's own italic, never a slanted Oranienbaum.
+    .replace(/font-family:Oranienbaum,serif;font-style:italic;([^"]*?)font-weight:400/g, "font-family:'Crimson Pro',serif;font-style:italic;$1font-weight:600")
+    // Two buttons side by side keep their labels on one line.
+    .replace(/(<div style="display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\);gap:8px">)((?:(?!<\/?div)[\s\S])*)(<\/div>)/g, (m, a, inner, c) => a + inner.replace(/padding:0 16px/g, 'padding:0 8px').replace(/(font-weight:(?:700|600);line-height:1\.2)">/g, '$1;white-space:nowrap">') + c)
+    // A plan title too long to share its row with the tag goes under it, whole.
+    .replace(/<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;position:relative">(<span style="font-family:'Crimson Pro',serif;font-size:26px;[^"]*flex:1;min-width:0">([^<]*)<\/span>)(<span style="[^"]*" data-c="etiqueta"><span style="[^"]*">([^<]*)<\/span><\/span>)<\/div>/g,
+      (m, title, t, tag, tg) => (t.length * 12.5 + tg.length * 11 + 10 > 355 ? `<div style="display:flex;flex-direction:column;align-items:flex-start;gap:4px;position:relative">${tag}${title}</div>` : m));
+  // The data block and «Sobre la clase» below it share one line.
+  r = r.replace(/<div style="background:transparent;border-radius:0;border:0;border-top:1px solid #DABDB8;(border-bottom:1px solid #DABDB8;[^"]*" data-c="sobre-la-clase")/g, (m, rest, at) => (/[^]*data-c="([a-z-]+)"/.exec(r.slice(Math.max(0, at - 4000), at))?.[1] === 'datos' ? `<div style="background:transparent;border-radius:0;border:0;${rest}` : m));
+  // A referral card that now ends in its link row keeps 8 px under it, like every card that ends in links.
+  return subtree(r, /<div style="[^"]*padding:20px 20px 20px;[^"]*"[^>]*data-c="tarjeta-principal"[^>]*>/, (open, inner) => (/aria-label="Copiar código"[\s\S]*<\/a><\/div>$/.test(inner) ? open.replace('padding:20px 20px 20px', 'padding:20px 20px 8px') : open) + inner);
+};
+const ITALIC = 'https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@1,600&display=swap';
+
 if (CONVERT) {
   // The approved 1.7.0 look: the table of 344j with 344k, 344l–344n, and 344o as changed by 344p.
   const v = VARIANTS.p344;
@@ -520,10 +555,10 @@ if (CONVERT) {
       const head = src.slice(0, a).split(BEFORE_FONTS).join(FONTS).replace(/<style>([^<]*)<\/style>/, (_, css) => `<style>${recolour(css, v)}</style>`);
       // E-D32T drew its QR thumbnail's label in white on a white card (copied from the phone's dark card); text is Plomo.
       let screen = theme(src.slice(a, b), v).replace(/(<a style="[^"]*?color:)#FFFDFA(;[^"]*"[^>]*data-c="qr-miniatura")/g, (m, x, y) => (f.startsWith('E-D32T') ? `${x}#4A4A4A${y}` : m));
-      screen = handDrawn(screen);
+      screen = reviewFixes(handDrawn(screen));
       // C19c draws a notification swiped open: its squeezed title ends in an ellipsis instead of running under the action.
       if (f.startsWith('C19c-')) screen = screen.replace(/(<span style="font-family:'Fira Sans',sans-serif;font-size:16px;font-weight:500;line-height:1\.25;flex:1;min-width:0)">/g, '$1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">');
-      fs.writeFileSync(path.join(to, f), head + screen + src.slice(b));
+      fs.writeFileSync(path.join(to, f), (screen.includes("'Crimson Pro',serif;font-style:italic") ? head.replace('</helmet>', `<link rel="stylesheet" href="${ITALIC}"></helmet>`) : head) + screen + src.slice(b));
       n += 1;
     }
   }
