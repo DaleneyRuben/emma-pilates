@@ -336,11 +336,43 @@ class Component extends DCLogic { renderVals() { return {}; } }
 </html>
 `);
 
+// --- 344j: the «Tabla de cambios» board, one row per role, from tabla-1-7-0.cjs. Open questions are marked, never decided. -----------
+const { TABLA } = require('./tabla-1-7-0.cjs');
+const tabW = 2000; const COLS = [300, 500, 610, 300, 150];
+const cell = (w, txt, extra = '') => `<div style="width:${w}px;flex-shrink:0;padding:12px 16px 12px 0;box-sizing:border-box;font-family:${FAM};font-size:15px;line-height:1.4;color:${PL};${extra}">${txt}</div>`;
+const tabRows = TABLA.map((t, i) => `${i === 0 || TABLA[i - 1].grupo !== t.grupo ? `<div style="padding:28px 0 8px;font-family:'Crimson Pro',serif;font-weight:600;font-size:26px;color:${PL}">${t.grupo}</div>` : ''}<div style="display:flex;border-top:1px solid ${TINT.hilo};${t.fuente === 'abierta' ? `background:${MARCA.marfil};box-shadow:inset 4px 0 0 ${RP};padding-left:16px` : 'padding-left:20px'}">${cell(COLS[0], t.rol, 'font-weight:500')}${cell(COLS[1], t.antes)}${cell(COLS[2], t.nuevo, t.fuente === 'abierta' ? 'font-style:italic' : '')}${cell(COLS[3], t.donde)}${cell(COLS[4], t.fuente === 'abierta' ? 'Pregunta abierta' : t.tableros.split('-').join('\u2011'), `font-size:14px;${t.fuente === 'abierta' ? `color:${RP};font-weight:600` : ''}`)}</div>`).join('');
+const abiertas = TABLA.filter((t) => t.fuente === 'abierta').length;
+const tabHead = `<div style="display:flex;padding-left:20px;border-bottom:1px solid ${PL}">${['Rol', 'Antes (token o valor, letra, tamaño)', '1.7.0 (color, letra, tamaño)', 'Dónde aparece', 'De dónde sale'].map((h, i) => cell(COLS[i], h, 'font-weight:600;font-size:14px;letter-spacing:.08em;text-transform:uppercase')).join('')}</div>`;
+const tabH = 380 + TABLA.length * 53 + new Set(TABLA.map((t) => t.grupo)).size * 72;
+fs.writeFileSync(path.join(proj, 'TABLA-cambios.dc.html'), `<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Seguimiento 344j · Tabla de cambios 1.7.0</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link rel="stylesheet" href="${FONTS}"><style>body{margin:0}</style></helmet>
+<div style="width:${tabW}px;height:${tabH}px;box-sizing:border-box;padding:56px;background:#FFFFFF;display:flex;flex-direction:column">
+<span style="font-family:${FAM};font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:${RP}">Seguimiento 344j · versión 1.7.0</span><span style="font-family:Oranienbaum,serif;font-size:54px;color:${PL};margin-top:8px">Tabla de cambios</span><span style="font-family:${FAM};font-size:17px;line-height:1.5;color:${PL};max-width:1300px;margin:12px 0 24px">Un rol, un resultado, igual en las dos apps (clienta y staff; teléfono, tablet y tablet Android). Cada valor de 1.7.0 sale de los tableros aprobados de 344i. Las ${abiertas} filas marcadas no aparecen en esos tableros: son preguntas abiertas para la dueña, y su propuesta no está decidida.</span>
+${tabHead}${tabRows}
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":${tabW},"height":${tabH}}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>
+`);
+
 // --- canvas.json: the system first, then one row per screen: every board of it in Antes, A and B side by side. -------------
 const index = { v: 3, createdOnFiles: { v: 1, at: new Date().toISOString().replace(/\.\d+Z$/, 'Z') }, title: 'Seguimiento 344 · las apps con el Brand Book', launch: { view: 'canvas' }, pages: [], boards: {}, order: [], notes: {}, designSystems: [] };
-index.boards['SYS-marca.dc.html'] = { x: 0, y: 300, w: sysW, h: sysH, title: 'Seguimiento 344 · el sistema con el Brand Book', is_interactive: true }; index.order.push('SYS-marca.dc.html');
-index.notes['n-sys'] = { x: 0, y: 20, text: 'El sistema: colores y letras del Brand Book, Alternativa pulida', kind: 'title1', maxW: 9000 };
-let y = 300 + sysH + 700;
+index.boards['TABLA-cambios.dc.html'] = { x: 0, y: 300, w: tabW, h: tabH, title: 'Seguimiento 344j · Tabla de cambios 1.7.0', is_interactive: true }; index.order.push('TABLA-cambios.dc.html');
+index.notes['n-tabla'] = { x: 0, y: 20, text: 'Tabla de cambios 1.7.0: un rol, un resultado, en las dos apps', kind: 'title1', maxW: 9000 };
+index.boards['SYS-marca.dc.html'] = { x: tabW + 200, y: 300, w: sysW, h: sysH, title: 'Seguimiento 344 · el sistema con el Brand Book', is_interactive: true }; index.order.push('SYS-marca.dc.html');
+index.notes['n-sys'] = { x: tabW + 200, y: 20, text: 'El sistema: colores y letras del Brand Book, Alternativa pulida', kind: 'title1', maxW: 9000 };
+let y = 300 + Math.max(sysH, tabH) + 700;
 [...new Set(boards.map((b) => b.section))].forEach((s, i) => {
   index.notes[`n-${i}`] = { x: 0, y: y - 280, text: s, kind: 'title1', maxW: 9000 };
   let x = 0; let rowH = 0;
