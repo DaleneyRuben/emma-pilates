@@ -50,8 +50,14 @@ const VARIANTS = {
   pulida: { key: 'pulida', label: 'Alternativa pulida', sub: 'versión 1.7.0', ink: MARCA.plomo, inkSoft: '#5E5A59', shadow: 'rgba(74,74,74,' },
   // 344k: the open questions of 344j drawn as proposals on real boards, not approved.
   propuesta: { key: 'propuesta', label: '1.7.0 propuesta', sub: 'sin aprobar', ink: MARCA.plomo, inkSoft: '#5E5A59', shadow: 'rgba(74,74,74,' },
+  opcionA: { key: 'opcionA', label: 'Opción A', sub: 'como la instructora' },
+  opcionB: { key: 'opcionB', label: 'Opción B', sub: 'tono sobre tono' },
 };
 const VKS = ['antes', 'pulida'];
+// 344n: the owner finds the white pills, boxes and button on the rose card out of place. Two options, neither approved,
+// on the boards that have them, each drawn from that board's 1.7.0 look.
+const OPCIONES = { C02: 'pulida', C04: 'pulida', C05g: 'propuesta', 'E-D35T': 'propuesta', 'E-H12c': 'propuesta', 'E-I14c': 'propuesta' };
+const TRACK = true; // the white bookings track on E-H12c (344k question 17) is drawn in both options
 // 344k: the fewest real boards that together show every open question of 344j (both apps, phone, tablet and Android tablet).
 // Each board names the open questions it visibly shows (checked by eye); each number must also match the table's signal in the board.
 const PROPUESTAS = [
@@ -293,6 +299,26 @@ const cacao = (html) => subtree(html, /<[a-z]+ [^>]*style="[^"]*background(?:-co
     .replace(/(<img src="ill\/[a-z]+\.png"[^>]*?style=")([^"]*)"/g, (_, a, st) => `${a}${st};filter:url(#ilustracion-cacao)"`);
 }).replace(/^(?=[\s\S]*filter:url\(#ilustracion-cacao\))/, '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ilustracion-cacao" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.4157 0 0 0 0 0.2745 0 0 0 0 0.2627 0 0 0 1 0"/></filter></svg>');
 
+// 344n, Opción A «como la instructora»: no white on the card. Tags become plain cacao text in the eyebrow style (Fira SemiBold 14,
+// uppercase), the «+2 clases» chip a cacao link with its arrow, the cancel button keeps its cacao outline with no fill, and the QR
+// thumbnail (an icon, not a code) loses its box. Opción B «tono sobre tono»: the same shapes filled with #EFE1DD instead of white,
+// cacao text, no outline, except the button, which keeps its cacao outline (#EFE1DD on #DABDB8 is about 1.2:1).
+// In both, the bookings track is #EFE1DD with a cacao fill.
+const EYEBROW = "font-family:'Fira Sans',sans-serif;font-size:14px;font-weight:600;line-height:1.2;letter-spacing:.12em;text-transform:uppercase";
+const onCard = (html, fn) => subtree(html, /<div style="[^"]*background-color:#DABDB8[^"]*"[^>]*data-c="tarjeta-principal"[^>]*>/, (open, inner) => open + fn(inner));
+const track = (h) => (TRACK ? h.replace(/(<div style="height:8px;border-radius:4px;)background:#FFFDFA(;[^"]*" role="img"[^>]*><span style="[^"]*?)background:#4A4A4A/g, `$1background:#EFE1DD$2background:${CACAO_INK}`) : h);
+const optionA = (html) => onCard(html, (h) => track(h)
+  .replace(/<span style="display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:8px;box-sizing:border-box;white-space:nowrap;flex-shrink:0;background:#FFFDFA;color:#6A4643;border:1px solid #FFFDFA" data-c="etiqueta"><span style="[^"]*">/g,
+    `<span style="display:inline-flex;align-items:center;white-space:nowrap;flex-shrink:0;color:${CACAO_INK}" data-c="etiqueta"><span style="${EYEBROW}">`)
+  .replace(/(<span style="display:inline-flex;align-items:center;gap:4px;)height:32px;padding:0 8px 0 12px;border-radius:999px;box-sizing:border-box;background:#FFFDFA;border:1px solid #6A4643"><span style="([^"]*?)font-weight:500/g, '$1"><span style="$2font-weight:600')
+  .replace(/(min-height:44px;padding:0 16px;box-sizing:border-box;border-radius:999px;)background:#FFFDFA(;border:1px solid #6A4643)/g, '$1background:transparent$2')
+  .replace(/(<span style="width:60px;height:60px;border-radius:12px;)background:#FFFDFA/g, '$1background:transparent'));
+const optionB = (html) => onCard(html, (h) => track(h)
+  .replace(/background:#FFFDFA;color:#6A4643;border:1px solid #FFFDFA" data-c="etiqueta"/g, 'background:#EFE1DD;color:#6A4643;border:1px solid #EFE1DD" data-c="etiqueta"')
+  .replace(/background:#FFFDFA;border:1px solid #6A4643">/g, 'background:#EFE1DD;border:1px solid #EFE1DD">')
+  .replace(/(border-radius:999px;)background:#FFFDFA(;border:1px solid #6A4643;)/g, '$1background:#EFE1DD$2')
+  .replace(/(<span style="width:60px;height:60px;border-radius:12px;)background:#FFFDFA/g, '$1background:#EFE1DD'));
+
 const theme = (body, v) => {
   let html = (v.key === 'propuesta' ? markProposals(body) : body).replace(/style="([^"]*)"/g, (_, s) => `style="${retype(s)}"`);
   html = plainTabs(readable(largerHours(keepSolidRosa(paloButtons(plainLinks(heroDetails(widerGround(colourDots(html)))))))));
@@ -308,11 +334,12 @@ const SHOWN = ['C01h', 'C02', 'C03', 'C04', 'E-I01'];
 const { TABLA } = require('./tabla-1-7-0.cjs');
 const ABIERTAS = TABLA.filter((t) => t.fuente === 'abierta');
 if (ABIERTAS.some((t) => !PROPUESTAS.some((b) => b[2].includes(t.numero)))) throw new Error('an open question is on no proposal board');
-const shownIds = SAMPLE.flatMap((s) => s.boards.map(([id, file]) => ({ ...s, id, file, vks: VKS }))).filter((b) => SHOWN.includes(b.id));
+const optVks = (id, base) => (OPCIONES[id] ? ['antes', 'opcionA', 'opcionB'] : ['antes', base]);
+const shownIds = SAMPLE.flatMap((s) => s.boards.map(([id, file]) => ({ ...s, id, file, vks: optVks(id, 'pulida'), base: 'pulida' }))).filter((b) => SHOWN.includes(b.id));
 const propIds = PROPUESTAS.map(([id, file, numeros]) => {
   const src = fs.readFileSync(path.join(root, 'design', file), 'utf8'); const body = src.slice(src.indexOf('</helmet>'));
   for (const n of numeros) if (!new RegExp(ABIERTAS.find((t) => t.numero === n).senal).test(body)) throw new Error(`${id} does not show open question ${n}`);
-  return { app: file.startsWith('staff/') ? 'Emma Pilates Staff' : 'Emma Pilates', screen: src.match(/<title>([^<]*)<\/title>/)[1].replace(/^[A-Z0-9-]+ (?:· )?/, ''), id, file, vks: ['antes', 'propuesta'], numeros };
+  return { app: file.startsWith('staff/') ? 'Emma Pilates Staff' : 'Emma Pilates', screen: src.match(/<title>([^<]*)<\/title>/)[1].replace(/^[A-Z0-9-]+ (?:· )?/, ''), id, file, vks: optVks(id, 'propuesta'), numeros, base: 'propuesta' };
 });
 const ids = [...shownIds, ...propIds];
 const byFile = new Map(ids.map((b) => [path.basename(b.file), b]));
@@ -347,8 +374,9 @@ for (const b of ids) {
   const kind = b.file.includes('/phone/') ? 'phone' : 'tablet';
   for (const vk of b.vks) {
     const v = VARIANTS[vk];
-    const screenHtml = relink(vk === 'antes' ? body : theme(body, v), vk);
-    const css = vk === 'antes' ? style : recolour(style, v);
+    const opt = { opcionA: optionA, opcionB: optionB }[vk];
+    const screenHtml = relink(vk === 'antes' ? body : opt ? opt(theme(body, VARIANTS[b.base])) : theme(body, v), vk);
+    const css = vk === 'antes' ? style : recolour(style, opt ? VARIANTS[b.base] : v);
     const fw = pw + (kind === 'phone' ? 24 : 40); const bw = Math.max(fw, 560) + 64; const bh = ph + (kind === 'phone' ? 24 : 40) + 176 + 64 + (b.numeros ? 36 : 0);
     const html = `<!doctype html>
 <html lang="es">
@@ -460,7 +488,7 @@ let y = 300 + Math.max(sysH, tabH) + 700;
 [...new Set(boards.map((b) => b.section))].forEach((s, i) => {
   index.notes[`n-${i}`] = { x: 0, y: y - 280, text: s, kind: 'title1', maxW: 9000 };
   let x = 0; let rowH = 0;
-  for (const id of [...new Set(boards.filter((b) => b.section === s).map((b) => b.file.replace(/^(antes|despues|alternativa|pulida|propuesta)-/, '')))]) {
+  for (const id of [...new Set(boards.filter((b) => b.section === s).map((b) => b.file.replace(/^(antes|despues|alternativa|pulida|propuesta|opcionA|opcionB)-/, '')))]) {
     for (const vk of boards.find((q) => q.file.endsWith(`-${id}`) && q.section === s).vks) {
       const b = boards.find((q) => q.file === `${vk}-${id}`);
       index.boards[b.file] = { x, y, w: b.w, h: b.h, title: b.title, is_interactive: true }; index.order.push(b.file);
