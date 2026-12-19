@@ -2,7 +2,7 @@
  "v": 3,
  "createdOnFiles": {
   "v": 1,
-  "at": "2026-12-19T05:41:19Z"
+  "at": "2026-12-19T06:22:58Z"
  },
  "title": "Seguimiento 344q · Catálogo 1.7.0",
  "launch": {
@@ -14,7 +14,7 @@
    "x": 0,
    "y": 300,
    "w": 2000,
-   "h": 7166,
+   "h": 7165,
    "title": "Catálogo 1.7.0 · elementos",
    "is_interactive": true
   },
