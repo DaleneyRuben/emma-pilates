@@ -14,7 +14,9 @@ const { TABLA } = require('./tabla-1-7-0.cjs');
 
 const root = path.join(__dirname, '../../../..');
 const design = path.join(root, 'design');
-if (!process.argv[2]) throw new Error('usage: node catalogo-1-7-0.cjs <out>');
+if (!process.argv[2]) throw new Error('usage: node catalogo-1-7-0.cjs <out> [<design dir before 1.7.0>]');
+// With a second folder (design/ at commit 01c056dc8, before 1.7.0), each screen also gets its «Antes» board, side by side.
+const antes = process.argv[3] && path.resolve(process.argv[3]);
 const out = path.resolve(process.argv[2]);
 const proj = path.join(out, 'project');
 
@@ -191,41 +193,55 @@ class Component extends DCLogic { renderVals() { return {}; } }
     ['Clienta · tablet Android', 'client/tablet/02T Inicio (Tablet Android).dc.html'],
     ['Staff · teléfono', 'staff/phone/E-I01.dc.html'],
     ['Staff · teléfono', 'staff/phone/E-C01.dc.html'],
-    ['Staff · iPad horizontal', 'staff/tablet/E-N12T-mi-agenda-no-vino.dc.html'],
+    ['Staff · iPad', 'staff/tablet/E-N12T-mi-agenda-no-vino.dc.html'],
     ['Staff · tablet Android', 'staff/tablet/E-S01T2-hoy-android.dc.html'],
   ];
   const assets = new Set();
-  const screens = SCREENS.map(([kindLabel, rel], i) => {
-    const src = fs.readFileSync(path.join(design, rel), 'utf8');
+  const frame = ([kindLabel, rel], i, from, tag) => {
+    const before = from !== design; const dir = before ? 'antes/' : '';
+    const src = fs.readFileSync(path.join(from, rel), 'utf8');
     const folder = path.dirname(rel).replace('/', '-');
-    const title = src.match(/<title>([^<]*)<\/title>/)[1];
+    const title = src.match(/<title>([^<]*)<\/title>/)[1].replace(' · textos nuevos', '');
     const { w, h } = preview(src);
     const helmet = src.slice(src.indexOf('<helmet>') + 8, src.indexOf('</helmet>'));
-    const screen = src.slice(src.indexOf('</helmet>') + 9, src.indexOf('</x-dc>')).trim().split('src="emma-logo.png"').join(`src="emma-logo-${folder}.png"`).replace(/href="[^"#][^"]*\.dc\.html"/g, 'href="#"');
-    for (const m of src.matchAll(/src="((?:ill\/)?[A-Za-z0-9_-]+\.png)"/g)) assets.add(`${path.dirname(rel)}/${m[1]}`);
+    const screen = src.slice(src.indexOf('</helmet>') + 9, src.indexOf('</x-dc>')).trim().split('src="emma-logo.png"').join(`src="${dir}emma-logo-${folder}.png"`).replace(/src="((?:ill\/)?[A-Za-z0-9_-]+\.png)"/g, (m, a) => (before ? `src="antes/${a.startsWith('ill/') ? a : a.replace('.png', `-${folder}.png`)}"` : m)).replace(/href="[^"#][^"]*\.dc\.html"/g, 'href="#"');
+    for (const m of src.matchAll(/src="((?:ill\/)?[A-Za-z0-9_-]+\.png)"/g)) assets.add(`${dir}${path.dirname(rel)}/${m[1]}`);
     const phone = rel.includes('/phone/'); const pad = phone ? 12 : 20; const rad = phone ? 58 : 44;
     const bw = Math.max(w + pad * 2, 520) + 64; const bh = h + pad * 2 + 64 + 110;
-    const id = `S${String(i + 1).padStart(2, '0')}-${path.basename(rel, '.dc.html').split(' ')[0]}.dc.html`;
+    const id = `${before ? 'A' : 'S'}${String(i + 1).padStart(2, '0')}-${path.basename(rel, '.dc.html').split(' ')[0]}.dc.html`;
     const inner = `<div style="width:${bw}px;height:${bh}px;box-sizing:border-box;padding:32px;background:${MARFIL}">
-<div style="font-family:${FAM};font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:${RP}">${kindLabel} · 1.7.0</div><div style="font-family:Oranienbaum,serif;font-size:36px;line-height:1.1;color:${PL};margin:6px 0 24px">${esc(title.replace(/^[^·]*· /, ''))}</div>
+<div style="font-family:${FAM};font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:${RP}">${kindLabel} · ${tag}</div><div style="font-family:Oranienbaum,serif;font-size:36px;line-height:1.1;color:${PL};margin:6px 0 24px">${esc(title.replace(/^[^·]*· /, ''))}</div>
 <div style="width:${w + pad * 2}px;height:${h + pad * 2}px;box-sizing:border-box;padding:${pad}px;border-radius:${rad}px;background:#1C1B1B;box-shadow:0 30px 60px -30px rgba(74,74,74,.6)"><div style="width:${w}px;height:${h}px;border-radius:${rad - pad}px;overflow:hidden;position:relative">${screen}</div></div>
 </div>`;
-    fs.writeFileSync(path.join(proj, id), doc(`Catálogo 1.7.0 · ${title}`, inner, bw, bh).replace('<style>body{margin:0}</style>', helmet.replace(/<link rel="stylesheet" href="[^"]*">/g, '') + '<style>body{margin:0}</style>'));
-    return { id, title: `${kindLabel} · ${title}`, w: bw, h: bh, phone };
-  });
+    fs.writeFileSync(path.join(proj, id), doc(`${tag} · ${title}`, inner, bw, bh).replace('<style>body{margin:0}</style>', (before ? helmet : helmet.replace(/<link rel="stylesheet" href="[^"]*">/g, '')) + '<style>body{margin:0}</style>'));
+    return { id, title: `${tag} · ${kindLabel} · ${title}`, w: bw, h: bh, phone };
+  };
+  const screens = SCREENS.map((s, i) => frame(s, i, design, '1.7.0'));
+  const befores = antes ? SCREENS.map((s, i) => frame(s, i, antes, 'Antes')) : [];
   fs.mkdirSync(path.join(proj, 'ill'), { recursive: true });
-  for (const a of assets) { const base = a.replace(/^.*?\/(?:phone|tablet)\//, ''); const to = base.startsWith('ill/') ? base : base.replace('.png', `-${path.dirname(a).replace('/', '-')}.png`); fs.copyFileSync(path.join(design, a), path.join(proj, to)); }
+  for (const a of assets) { if (a.startsWith('antes/')) { const r = a.slice(6); const base = r.replace(/^.*?\/(?:phone|tablet)\//, ''); const to = path.join(proj, 'antes', base.startsWith('ill/') ? base : base.replace('.png', `-${path.dirname(r).replace('/', '-')}.png`)); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(path.join(antes, r), to); continue; }
+    const base = a.replace(/^.*?\/(?:phone|tablet)\//, ''); const to = base.startsWith('ill/') ? base : base.replace('.png', `-${path.dirname(a).replace('/', '-')}.png`); fs.copyFileSync(path.join(design, a), path.join(proj, to)); }
 
   const index = { v: 3, createdOnFiles: { v: 1, at: new Date().toISOString().replace(/\.\d+Z$/, 'Z') }, title: 'Seguimiento 344q · Catálogo 1.7.0', launch: { view: 'canvas' }, pages: [], boards: {}, order: [], notes: {}, designSystems: [] };
   index.notes['n-cat'] = { x: 0, y: 20, text: 'Catálogo 1.7.0: cada pieza como la dibujan los tableros', kind: 'title1', maxW: 9000 };
   index.boards['CAT-elementos.dc.html'] = { x: 0, y: 300, w: W, h: catH, title: 'Catálogo 1.7.0 · elementos', is_interactive: true }; index.order.push('CAT-elementos.dc.html');
   let x = W + 300; let y = 300; let rowH = 0; index.notes['n-pant'] = { x, y: 20, text: 'Doce pantallas en 1.7.0: las dos apps, teléfono, iPad y tablet Android', kind: 'title1', maxW: 9000 };
-  for (const [i, s] of screens.entries()) {
+  if (antes) {
+    // Each screen as a pair, «Antes» left and 1.7.0 right; a row holds pairs up to about 6000 px.
+    index.notes['n-pant'].text = 'Doce pantallas: a la izquierda cómo se ven hoy, a la derecha cómo quedan en 1.7.0';
+    for (const [i, s] of screens.entries()) {
+      const a = befores[i]; const pw = a.w + 40 + s.w;
+      if (x > W + 300 && x + pw > W + 300 + 6000) { x = W + 300; y += rowH + 300; rowH = 0; }
+      index.boards[a.id] = { x, y, w: a.w, h: a.h, title: a.title, is_interactive: true }; index.order.push(a.id);
+      index.boards[s.id] = { x: x + a.w + 40, y, w: s.w, h: s.h, title: s.title, is_interactive: true }; index.order.push(s.id);
+      x += pw + 160; rowH = Math.max(rowH, a.h, s.h);
+    }
+  } else for (const [i, s] of screens.entries()) {
     if (i === 5 || i === 8) { x = W + 300; y += rowH + 300; rowH = 0; }
     index.boards[s.id] = { x, y, w: s.w, h: s.h, title: s.title, is_interactive: true }; index.order.push(s.id);
     x += s.w + 80; rowH = Math.max(rowH, s.h);
   }
   fs.writeFileSync(path.join(proj, 'canvas.json'), `${JSON.stringify(index, null, 1)}\n`);
   await browser.close();
-  console.log(`${shots.length} elements over ${TABLA.length} rows of the table, ${screens.length} screens, ${assets.size} assets`);
+  console.log(`${shots.length} elements over ${TABLA.length} rows of the table, ${screens.length} screens${antes ? ' with their Antes' : ''}, ${assets.size} assets`);
 })().catch((e) => { console.error(e.message); process.exit(1); });
