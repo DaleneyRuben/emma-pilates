@@ -2,7 +2,7 @@
  "v": 3,
  "createdOnFiles": {
   "v": 1,
-  "at": "2026-12-19T06:22:58Z"
+  "at": "2026-12-19T06:28:57Z"
  },
  "title": "Seguimiento 344q · Catálogo 1.7.0",
  "launch": {
@@ -18,116 +18,224 @@
    "title": "Catálogo 1.7.0 · elementos",
    "is_interactive": true
   },
-  "S01-C02-inicio-con-plan.dc.html": {
+  "A01-C02-inicio-con-plan.dc.html": {
    "x": 2300,
    "y": 300,
    "w": 584,
    "h": 1042,
-   "title": "Clienta · teléfono · C02 · Inicio con plan y próxima clase · textos nuevos",
+   "title": "Antes · Clienta · teléfono · C02 · Inicio con plan y próxima clase",
+   "is_interactive": true
+  },
+  "S01-C02-inicio-con-plan.dc.html": {
+   "x": 2924,
+   "y": 300,
+   "w": 584,
+   "h": 1042,
+   "title": "1.7.0 · Clienta · teléfono · C02 · Inicio con plan y próxima clase",
+   "is_interactive": true
+  },
+  "A02-C03-reservar.dc.html": {
+   "x": 3668,
+   "y": 300,
+   "w": 584,
+   "h": 1042,
+   "title": "Antes · Clienta · teléfono · C03 · Reservar",
    "is_interactive": true
   },
   "S02-C03-reservar.dc.html": {
-   "x": 2964,
-   "y": 300,
-   "w": 584,
-   "h": 1042,
-   "title": "Clienta · teléfono · C03 · Reservar · textos nuevos",
-   "is_interactive": true
-  },
-  "S03-C04-detalle-clase.dc.html": {
-   "x": 3628,
-   "y": 300,
-   "w": 584,
-   "h": 1042,
-   "title": "Clienta · teléfono · C04 · Detalle de clase · puede reservar",
-   "is_interactive": true
-  },
-  "S04-C13c-evaluacion-pagada-sin-comprobante.dc.html": {
    "x": 4292,
    "y": 300,
    "w": 584,
    "h": 1042,
-   "title": "Clienta · teléfono · C13c · Evaluación · pago en revisión, falta el comprobante",
+   "title": "1.7.0 · Clienta · teléfono · C03 · Reservar",
    "is_interactive": true
   },
-  "S05-C16-invita-a-una-amiga.dc.html": {
-   "x": 4956,
+  "A03-C04-detalle-clase.dc.html": {
+   "x": 5036,
    "y": 300,
    "w": 584,
    "h": 1042,
-   "title": "Clienta · teléfono · C16 · Invita a una amiga · código activo (sin la lista de invitadas)",
+   "title": "Antes · Clienta · teléfono · C04 · Detalle de clase · puede reservar",
+   "is_interactive": true
+  },
+  "S03-C04-detalle-clase.dc.html": {
+   "x": 5660,
+   "y": 300,
+   "w": 584,
+   "h": 1042,
+   "title": "1.7.0 · Clienta · teléfono · C04 · Detalle de clase · puede reservar",
+   "is_interactive": true
+  },
+  "A04-C13c-evaluacion-pagada-sin-comprobante.dc.html": {
+   "x": 6404,
+   "y": 300,
+   "w": 584,
+   "h": 1042,
+   "title": "Antes · Clienta · teléfono · C13c · Evaluación · pago en revisión, falta el comprobante",
+   "is_interactive": true
+  },
+  "S04-C13c-evaluacion-pagada-sin-comprobante.dc.html": {
+   "x": 7028,
+   "y": 300,
+   "w": 584,
+   "h": 1042,
+   "title": "1.7.0 · Clienta · teléfono · C13c · Evaluación · pago en revisión, falta el comprobante",
+   "is_interactive": true
+  },
+  "A05-C16-invita-a-una-amiga.dc.html": {
+   "x": 2300,
+   "y": 1642,
+   "w": 584,
+   "h": 1042,
+   "title": "Antes · Clienta · teléfono · C16 · Invita a una amiga · código activo (sin la lista de invitadas)",
+   "is_interactive": true
+  },
+  "S05-C16-invita-a-una-amiga.dc.html": {
+   "x": 2924,
+   "y": 1642,
+   "w": 584,
+   "h": 1042,
+   "title": "1.7.0 · Clienta · teléfono · C16 · Invita a una amiga · código activo (sin la lista de invitadas)",
+   "is_interactive": true
+  },
+  "A06-02T.dc.html": {
+   "x": 3668,
+   "y": 1642,
+   "w": 938,
+   "h": 1408,
+   "title": "Antes · Clienta · iPad · 02T · Inicio",
    "is_interactive": true
   },
   "S06-02T.dc.html": {
-   "x": 2300,
+   "x": 4646,
    "y": 1642,
    "w": 938,
    "h": 1408,
-   "title": "Clienta · iPad · 02T · Inicio · textos nuevos",
+   "title": "1.7.0 · Clienta · iPad · 02T · Inicio",
+   "is_interactive": true
+  },
+  "A07-03T.dc.html": {
+   "x": 2300,
+   "y": 3350,
+   "w": 1298,
+   "h": 1048,
+   "title": "Antes · Clienta · iPad horizontal · 03T · Reservar · horizontal, la clase elegida al lado de la lista",
    "is_interactive": true
   },
   "S07-03T.dc.html": {
-   "x": 3318,
-   "y": 1642,
+   "x": 3638,
+   "y": 3350,
    "w": 1298,
    "h": 1048,
-   "title": "Clienta · iPad horizontal · 03T · Reservar · horizontal, la clase elegida al lado de la lista",
+   "title": "1.7.0 · Clienta · iPad horizontal · 03T · Reservar · horizontal, la clase elegida al lado de la lista",
+   "is_interactive": true
+  },
+  "A08-02T.dc.html": {
+   "x": 5096,
+   "y": 3350,
+   "w": 904,
+   "h": 1494,
+   "title": "Antes · Clienta · tablet Android · 02T · Inicio · tablet Android",
    "is_interactive": true
   },
   "S08-02T.dc.html": {
-   "x": 4696,
-   "y": 1642,
+   "x": 6040,
+   "y": 3350,
    "w": 904,
    "h": 1494,
-   "title": "Clienta · tablet Android · 02T · Inicio · tablet Android · textos nuevos",
+   "title": "1.7.0 · Clienta · tablet Android · 02T · Inicio · tablet Android",
+   "is_interactive": true
+  },
+  "A09-E-I01.dc.html": {
+   "x": 2300,
+   "y": 5144,
+   "w": 584,
+   "h": 1042,
+   "title": "Antes · Staff · teléfono · I01 · Mi agenda · hoy con próxima clase",
    "is_interactive": true
   },
   "S09-E-I01.dc.html": {
-   "x": 2300,
-   "y": 3436,
+   "x": 2924,
+   "y": 5144,
    "w": 584,
    "h": 1042,
-   "title": "Staff · teléfono · I01 · Mi agenda · hoy con próxima clase",
+   "title": "1.7.0 · Staff · teléfono · I01 · Mi agenda · hoy con próxima clase",
+   "is_interactive": true
+  },
+  "A10-E-C01.dc.html": {
+   "x": 3668,
+   "y": 5144,
+   "w": 584,
+   "h": 1042,
+   "title": "Antes · Staff · teléfono · C01 · Buscar clienta · inicio",
    "is_interactive": true
   },
   "S10-E-C01.dc.html": {
-   "x": 2964,
-   "y": 3436,
+   "x": 4292,
+   "y": 5144,
    "w": 584,
    "h": 1042,
-   "title": "Staff · teléfono · C01 · Buscar clienta · inicio",
+   "title": "1.7.0 · Staff · teléfono · C01 · Buscar clienta · inicio",
+   "is_interactive": true
+  },
+  "A11-E-N12T-mi-agenda-no-vino.dc.html": {
+   "x": 5036,
+   "y": 5144,
+   "w": 938,
+   "h": 1408,
+   "title": "Antes · Staff · iPad · N12T · Mi agenda · evaluación marcada «No vino»",
    "is_interactive": true
   },
   "S11-E-N12T-mi-agenda-no-vino.dc.html": {
-   "x": 3628,
-   "y": 3436,
+   "x": 6014,
+   "y": 5144,
    "w": 938,
    "h": 1408,
-   "title": "Staff · iPad horizontal · N12T · Mi agenda · evaluación marcada «No vino»",
+   "title": "1.7.0 · Staff · iPad · N12T · Mi agenda · evaluación marcada «No vino»",
+   "is_interactive": true
+  },
+  "A12-E-S01T2-hoy-android.dc.html": {
+   "x": 2300,
+   "y": 6852,
+   "w": 938,
+   "h": 1408,
+   "title": "Antes · Staff · tablet Android · S01T2 · Hoy · asistente en tablet Android (barra de pestañas de Android)",
    "is_interactive": true
   },
   "S12-E-S01T2-hoy-android.dc.html": {
-   "x": 4646,
-   "y": 3436,
+   "x": 3278,
+   "y": 6852,
    "w": 938,
    "h": 1408,
-   "title": "Staff · tablet Android · S01T2 · Hoy · asistente en tablet Android (barra de pestañas de Android)",
+   "title": "1.7.0 · Staff · tablet Android · S01T2 · Hoy · asistente en tablet Android (barra de pestañas de Android)",
    "is_interactive": true
   }
  },
  "order": [
   "CAT-elementos.dc.html",
+  "A01-C02-inicio-con-plan.dc.html",
   "S01-C02-inicio-con-plan.dc.html",
+  "A02-C03-reservar.dc.html",
   "S02-C03-reservar.dc.html",
+  "A03-C04-detalle-clase.dc.html",
   "S03-C04-detalle-clase.dc.html",
+  "A04-C13c-evaluacion-pagada-sin-comprobante.dc.html",
   "S04-C13c-evaluacion-pagada-sin-comprobante.dc.html",
+  "A05-C16-invita-a-una-amiga.dc.html",
   "S05-C16-invita-a-una-amiga.dc.html",
+  "A06-02T.dc.html",
   "S06-02T.dc.html",
+  "A07-03T.dc.html",
   "S07-03T.dc.html",
+  "A08-02T.dc.html",
   "S08-02T.dc.html",
+  "A09-E-I01.dc.html",
   "S09-E-I01.dc.html",
+  "A10-E-C01.dc.html",
   "S10-E-C01.dc.html",
+  "A11-E-N12T-mi-agenda-no-vino.dc.html",
   "S11-E-N12T-mi-agenda-no-vino.dc.html",
+  "A12-E-S01T2-hoy-android.dc.html",
   "S12-E-S01T2-hoy-android.dc.html"
  ],
  "notes": {
@@ -141,7 +249,7 @@
   "n-pant": {
    "x": 2300,
    "y": 20,
-   "text": "Doce pantallas en 1.7.0: las dos apps, teléfono, iPad y tablet Android",
+   "text": "Doce pantallas: a la izquierda cómo se ven hoy, a la derecha cómo quedan en 1.7.0",
    "kind": "title1",
    "maxW": 9000
   }
