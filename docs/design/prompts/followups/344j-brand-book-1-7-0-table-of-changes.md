@@ -27,13 +27,13 @@ Written 2026-12-18. The owner approved the «Alternativa pulida (1.7.0)» of [34
 | Rol | Antes | 1.7.0 | Dónde aparece | Tableros |
 |---|---|---|---|---|
 | Fondo de pantalla | background, rosa 50 #FEF6F2; manchas rosa 200 #E7CCBF | Marfil #FAF7F2; mancha arriba a la derecha Rosa empolvado (rgba 218,189,184), abajo a la izquierda Arena (rgba 216,201,187), más grandes | Todas las pantallas | C01h C02 C03 C04 E-I01 |
-| Tarjeta blanca (listas, datos, plan, sobre la clase) | card #FFFBFB, borde 1 px rosa 100 #F9E7DF, radio 20, sombra card | Sin caja: transparente sobre Marfil, línea #EFE1DD arriba y abajo, radio 0, sin sombra, relleno 12 px vertical | Listas, Detalle, Inicio, Agenda | C02 C03 C04 E-I01 |
+| Tarjeta blanca (toda tarjeta blanca de radio 20; no los botones, el pie fijo ni las hojas) | card #FFFBFB, borde 1 px rosa 100 #F9E7DF, radio 20, sombra card | Sin caja: transparente sobre Marfil, línea #EFE1DD arriba y abajo, radio 0, sin sombra; el relleno de cada pieza no cambia | Listas, Detalle, Inicio, Agenda | C02 C03 C04 E-I01 |
 | Hoja (acceso, formularios, confirmaciones) | card #FFFBFB, sombra floating | #FFFDFA, sin sombra | Iniciar sesión y toda hoja | C01h |
 | Tarjeta principal (y tarjeta de hora en Detalle) | emphasis #93615D con degradado #9C6864 → #93615D, radio 24, sombra hero, texto blanco, ilustración blanca | Rosa empolvado #DABDB8 plano, radio 24, sin sombra, texto Plomo #4A4A4A (5,04:1), ilustración en su línea Rosa profundo | Inicio, Detalle de clase, Mi agenda | C02 C04 E-I01 |
 | Accesos rápidos | card #FFFBFB, borde #F9E7DF, radio 20, sombra card; disco rosa 100 #F9E7DF | Caja #DABDB8 plana, radio 20, sin borde ni sombra; disco #EFE1DD; texto Plomo Fira 500 14 | Inicio | C02 |
 | Barra de pestañas | #FFFBFB, borde #F9E7DF, sombra rgba(147,97,93,.55); fundido #FEF6F2 | #FFFDFA, borde #EFE1DD, sombra rgba(74,74,74,.55) (la única sombra); fundido #FAF7F2 | Todas las pantallas con pestañas | C02 C03 C04 E-I01 |
 | Línea divisoria | hairline / divider, rosa 100 #F9E7DF | #EFE1DD, 1 px, de borde a borde en las listas | Listas y secciones | C02 C03 C04 E-I01 |
-| Contorno suave (casilla de día sin elegir) | rule / borderSoft, rosa 200 #E7CCBF | Rosa empolvado #DABDB8 | Tira de días | C03 E-I01 |
+| Anillo del disco de una fila | rule / borderSoft, rosa 200 #E7CCBF, anillo interior de 1 px | Rosa empolvado #DABDB8, anillo interior de 1 px | Discos de 48 px con ilustración en Reservar y Mi agenda | C03 E-I01 |
 | Blanco de piezas (chips, casillas, campos, brillo de imagen) | white #FFFBFB | #FFFDFA | Ambas apps | C01h C02 C03 E-I01 |
 
 ### Texto
@@ -74,7 +74,7 @@ Written 2026-12-18. The owner approved the «Alternativa pulida (1.7.0)» of [34
 | Pestaña sin elegir | pestana, Work Sans Medium 12, ink | Fira Sans Medium 14, Plomo | Barra de pestañas | C02 C03 C04 E-I01 |
 | Etiqueta sólida («1 lugar») | #93615D, texto #FFFBFB Work Sans Bold 12 | Rosa profundo #93615D, texto #FFFDFA Fira SemiBold 12 | Reservar | C03 |
 | Etiqueta con borde («Llena») | #FFFBFB, borde #CDA697, texto ink | #FFFDFA, borde #C8A09D, texto Plomo | Reservar | C03 |
-| Etiqueta sobre la tarjeta principal («En 3 días») | #FFFBFB, texto ink | #FFFDFA, texto Plomo | Inicio | C02 |
+| Etiqueta sobre la tarjeta principal («En 3 días», la fecha) | #FFFBFB, texto ink | #FFFDFA, texto Plomo Fira SemiBold 12 | Inicio, Detalle de clase | C02 C04 |
 | Contador | #93615D, texto blanco Bold 12, anillo blanco 2 px | Rosa profundo, texto #FFFDFA Fira SemiBold 12, sin anillo | Campana de Inicio y Mi agenda | C02 E-I01 |
 | Lugares de una fila («7 lugares ›») | Work Sans SemiBold 14, ink, flecha ink | Fira Sans Medium 14, Plomo, flecha Plomo | Reservar | C03 |
 | Anillo del plan | arco #93615D, pista rosa 100 #F9E7DF | arco Rosa profundo #93615D, pista #EFE1DD | Inicio | C02 |
@@ -88,6 +88,7 @@ Written 2026-12-18. The owner approved the «Alternativa pulida (1.7.0)» of [34
 | Disco de icono | rosa 100 #F9E7DF | #EFE1DD | Accesos rápidos, filas con icono | C02 |
 | Iconos y flechas | ink #93615D | Plomo #4A4A4A; Rosa profundo solo en la pestaña activa | Ambas apps | C02 C03 C04 E-I01 |
 | Sombras | button, card, hero, disc, footer, sheet, toast (rgba 147,97,93) y las fijas de plan-cards y trainer-roster | Ninguna; solo la barra de pestañas conserva la suya en rgba(74,74,74,.55) | Ambas apps | C01h C02 C03 C04 E-I01 |
+| Fundido de la ilustración en la tarjeta principal | máscara de transparencia en los tableros; main-card.tsx la pinta con rgba(147,97,93,1 → 0) | Máscara de transparencia sin color, como dibujan los tableros | Tarjeta principal | C02 C04 E-I01 |
 
 ### Letras
 
@@ -98,27 +99,50 @@ Written 2026-12-18. The owner approved the «Alternativa pulida (1.7.0)» of [34
 
 ## Open questions for the owner
 
-These roles do not appear on the five approved boards or the system board, so the table does not decide them. Each «Propuesta» is only what the 344 rule would give.
+These roles do not appear on the five approved boards or the system board, so the table does not decide them. Each proposal is what the 344 rule gives; [344k](./344k-brand-book-open-questions-drawn.md) draws them on real boards so the owner can decide by looking.
 
-1. **Franja de cabecera** (Cabeceras con franja). Antes: band, rosa 200 #E7CCBF. Propuesta: Rosa empolvado #DABDB8.
-2. **Bloque medio (texto blanco grande)** (Bloques secundarios). Antes: medio, rosa 500 #B78380. Propuesta: igual que la tarjeta principal (#DABDB8, texto Plomo), porque el único acento es Rosa profundo y Palo de rosa no se usa.
-3. **Panel de detalle en tablet (lista y detalle lado a lado)** (Tablet y tablet Android). Antes: card #FFFBFB con borde y sombra. Propuesta: plano como las tarjetas, separado por una línea #EFE1DD.
-4. **Destacado** (Montos y frases destacadas). Antes: destacado, Work Sans Bold 19. Propuesta: Fira Sans SemiBold 19.
-5. **Título de bloque** (Títulos de hojas y bloques). Antes: titulo-bloque, Lora Medium 22. Propuesta: Crimson Pro SemiBold 24.
-6. **Cifra grande** (Montos grandes (pagos, sueldos)). Antes: cifra-grande, Lora Medium 34. Propuesta: Oranienbaum 38.
-7. **Texto de ejemplo en un campo vacío** (Campos vacíos). Antes: Work Sans Italic 14, ink. Propuesta: Fira Sans Italic 14, Plomo.
-8. **Pie de Perfil** (Perfil (clienta y staff)). Antes: pie y enlace-pie 12, texto-pie #8A5B57 sobre Fondo. Propuesta: Fira Sans 12, Plomo #4A4A4A (8,29:1 sobre Marfil), enlace sin subrayado.
-9. **Botón grande con borde** (Acciones secundarias de página). Antes: outlined-button: borde rosa 400, texto ink Work Sans Bold 16. Propuesta: borde 1,5 px Rosa profundo, texto Rosa profundo Fira Sans Bold 19, como el botón principal.
-10. **Acción destructiva** (Perfil, confirmación de cierre). Antes: destructivo #A04640, texto blanco. Propuesta: se queda #A04640 (fuera del Brand Book, solo «Cerrar sesión»).
-11. **Avisos, banners y toasts** (Avisos, sin conexión, deshacer). Antes: primaryTint rosa 50 sobre blanco, contorno rosa 200; sombra toast. Propuesta: #FFFDFA con línea #EFE1DD, texto Plomo, sin sombra.
-12. **Deshabilitado** (Botones y opciones sin acción). Antes: rosa 50 con contorno rosa 400, texto ink, con su motivo. Propuesta: Marfil con contorno #C8A09D, texto Plomo, con su motivo.
-13. **Campo con error** (Formularios). Antes: error = ink; errorSurface rosa 50; contorno rosa 400. Propuesta: texto y borde Plomo, el error dicho con palabras.
-14. **Barras de tipo de clase** (Calendarios y agendas). Antes: Reformer ink #93615D, Mat rosa 300 #DAB9AB, Cadillac rosa 500 #B78380, otra rosa 400 #CDA697. Propuesta: Reformer Rosa profundo, Mat Arena #D8C9BB, Cadillac Rosa empolvado #DABDB8, otra #C8A09D.
-15. **Fundido de la ilustración en la tarjeta principal** (Tarjeta principal). Antes: main-card.tsx: rgba(147,97,93,1 → 0). Propuesta: sin fundido, como en los tableros (tarjeta plana).
-16. **Bordes blancos translúcidos sobre la tarjeta principal** (Staff: sueldo, asistencia). Antes: rgba(255,251,251,.75 / .55 / .14): pay-salary-hero, attendance-choice, pending-attendance-card. Propuesta: borde 1 px Plomo y relleno #FFFDFA, porque el blanco no se ve sobre #DABDB8.
-17. **Velo detrás de una hoja** (Hojas y diálogos). Antes: scrim rgba(147,97,93,.5). Propuesta: rgba(74,74,74,.5).
-18. **Cerrar una hoja (×)** (Cabecera de hoja). Antes: rgba(147,97,93,.7). Propuesta: Plomo #4A4A4A.
-19. **Visor de promociones** (Promociones (clienta)). Antes: fondo #1E1716, controles #FFFBFB. Propuesta: se queda oscuro #1E1716, controles #FFFDFA.
+| N.º | Rol | Antes | Propuesta (sin aprobar) | Dónde aparece |
+|---|---|---|---|---|
+| 1 | Panel de detalle en tablet (lista y detalle lado a lado) | columnas con tarjetas blancas #FFFBFB, borde y sombra | columnas planas sobre Marfil, filas con líneas #EFE1DD, la columna separada por su línea; lo elegido en Rosa profundo | Tablet y tablet Android |
+| 2 | Destacado | destacado, Work Sans Bold 19 | Fira Sans SemiBold 19 | Montos y frases destacadas |
+| 3 | Título de bloque | titulo-bloque, Lora Medium 22 | Crimson Pro SemiBold 24 | Títulos de hojas y bloques |
+| 4 | Cifra grande | cifra-grande, Lora Medium 34 | Oranienbaum 38 | Montos grandes (pagos, sueldos) |
+| 5 | Texto de ejemplo en un campo vacío | Work Sans Italic 14, ink | Fira Sans Italic 14, Plomo | Campos vacíos |
+| 6 | Pie de Perfil | Work Sans 13, ink; enlaces Bold 13 subrayados (tokens: pie 12, texto-pie #8A5B57) | Fira Sans 14 Plomo; enlaces Rosa profundo SemiBold sin subrayado | Perfil (clienta y staff) |
+| 7 | Botón grande con borde | boton-contorno: borde 1,5 px #93615D, texto #93615D Work Sans Bold 16 | borde 1,5 px Plomo, texto Plomo Fira Sans SemiBold 16 | Acciones secundarias de página |
+| 8 | Acción destructiva | en los tableros: texto #A04640 sobre botón blanco; en la confirmación, borde 1,5 px y texto #A04640 (tokens: destructivo #A04640 con texto blanco) | se queda #A04640 (fuera del Brand Book), texto y borde sobre #FFFDFA, Fira SemiBold; 6,0:1 | Perfil, confirmación de cierre |
+| 9 | Avisos, banners y toasts | aviso de error #FFFBFB con borde y texto #A04640; aviso breve (toast) #93615D con texto blanco y sombra; aviso de línea en ink | aviso de error #FFFDFA con borde y texto #A04640; aviso breve Rosa profundo con texto #FFFDFA, sin sombra; aviso de línea en Plomo | Avisos, sin conexión, deshacer |
+| 10 | Deshabilitado | en los tableros: el botón principal al 40 % de opacidad, con su motivo (tokens: rosa 50 con contorno rosa 400) | el botón principal 1.7.0 (Rosa profundo, Fira Bold 19) al 40 %, con su motivo | Botones y opciones sin acción |
+| 11 | Campo con error | en los tableros: borde 1,5 o 2 px #A04640 y el texto del error #A04640 (los tokens dicen error = ink) | se queda #A04640, borde y texto, en Fira Sans (6,0:1 sobre #FFFDFA) | Formularios de ambas apps |
+| 12 | Bordes blancos translúcidos sobre la tarjeta principal | relleno rgba(255,251,251,.14), borde rgba(255,251,251,.55 / .75): chips de asistencia y sueldo del staff | relleno #FFFDFA y borde 1 px Plomo, porque el blanco no se ve sobre #DABDB8 | Staff: asistencia, sueldo |
+| 13 | Velo detrás de una hoja | scrim rgba(147,97,93,.5) | rgba(74,74,74,.5) | Hojas y diálogos |
+| 14 | Cerrar una hoja (×) | rgba(147,97,93,.7) | Plomo al 70 %, rgba(74,74,74,.7) | Cabecera de hoja |
+| 15 | Visor de promociones | fondo #1E1716, controles #FFFBFB | se queda oscuro #1E1716, controles #FFFDFA | Promociones (clienta) |
+| 16 | Esqueletos de carga | rosa 200 #E7CCBF | #EFE1DD | Pantallas cargando |
+| 17 | Barras de progreso y de gráfico | pista rosa 500 #B78380 en la tarjeta principal; barras #B78380 y #E7CCBF en los pagos | en la tarjeta principal pista #FFFDFA y relleno Plomo; en los gráficos barras Rosa profundo y #EFE1DD | Reservas de una clase, pagos del staff |
+| 18 | Asa de la hoja | rosa 300 #DAB9AB | Arena #D8C9BB | Toda hoja |
+| 19 | Rama decorativa | ill/rama.png en rosa 400 #CDA697 (también en C02 y E-I01 aprobados) | #C8A09D, el contorno de la paleta | Cabeceras con rama |
+
+## Amended before publishing (2026-12-18)
+
+The independent check (round 14) and the search for boards in 344k found errors. The owner chose option (a):
+
+- **Three rows fixed.**
+  - The #DABDB8 outline is the ring on the list-row discs, not the day boxes.
+  - Flat cards keep each piece's own padding.
+  - The tag on the main card also appears on C04.
+- **The illustration fade is decided by the approved boards.** They use a transparency mask with no colour.
+- **Three proposals are dropped**, because they are on no board and no screen: the header band, the «medio» block, and the class-type bars (`TypeBar` is unused).
+- **Five real roles are added as open questions:**
+  - the field-error colour #A04640;
+  - loading skeletons;
+  - progress and chart bars;
+  - the sheet's grab handle;
+  - the decorative branch.
+- **Rows rewritten from what the boards actually draw:**
+  - the field error, the Perfil footer, the large outlined button, notices and disabled buttons;
+  - the white card, which now covers every radius-20 white card except buttons, the fixed footer and sheets, as 344g says.
+- **`SYS-marca` chips:** «Todas», «Cadillac» and «1 lugar» are 12 px, matching the approved screens.
 
 ## Phase 2, after the owner's answers
 
