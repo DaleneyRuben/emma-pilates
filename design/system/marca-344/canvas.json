@@ -2,7 +2,7 @@
  "v": 3,
  "createdOnFiles": {
   "v": 1,
-  "at": "2026-12-19T00:26:00Z"
+  "at": "2026-12-19T00:52:03Z"
  },
  "title": "Seguimiento 344 · las apps con el Brand Book",
  "launch": {
@@ -14,188 +14,188 @@
    "x": 0,
    "y": 300,
    "w": 1400,
-   "h": 1300,
+   "h": 1380,
    "title": "Seguimiento 344 · el sistema con el Brand Book",
    "is_interactive": true
   },
   "antes-C01h.dc.html": {
    "x": 0,
-   "y": 2300,
+   "y": 2380,
    "w": 624,
    "h": 1108,
    "title": "Antes · C01h · Iniciar sesión",
    "is_interactive": true
   },
-  "despues-C01h.dc.html": {
-   "x": 684,
-   "y": 2300,
-   "w": 624,
-   "h": 1108,
-   "title": "Tu diseño · C01h · Iniciar sesión",
-   "is_interactive": true
-  },
   "alternativa-C01h.dc.html": {
-   "x": 1368,
-   "y": 2300,
+   "x": 684,
+   "y": 2380,
    "w": 624,
    "h": 1108,
    "title": "Alternativa · C01h · Iniciar sesión",
    "is_interactive": true
   },
+  "pulida-C01h.dc.html": {
+   "x": 1368,
+   "y": 2380,
+   "w": 624,
+   "h": 1108,
+   "title": "Alternativa pulida · C01h · Iniciar sesión",
+   "is_interactive": true
+  },
   "antes-C02.dc.html": {
    "x": 0,
-   "y": 4108,
+   "y": 4188,
    "w": 624,
    "h": 1108,
    "title": "Antes · C02 · Inicio con plan y próxima clase · textos nuevos",
    "is_interactive": true
   },
-  "despues-C02.dc.html": {
-   "x": 684,
-   "y": 4108,
-   "w": 624,
-   "h": 1108,
-   "title": "Tu diseño · C02 · Inicio con plan y próxima clase · textos nuevos",
-   "is_interactive": true
-  },
   "alternativa-C02.dc.html": {
-   "x": 1368,
-   "y": 4108,
+   "x": 684,
+   "y": 4188,
    "w": 624,
    "h": 1108,
    "title": "Alternativa · C02 · Inicio con plan y próxima clase · textos nuevos",
    "is_interactive": true
   },
+  "pulida-C02.dc.html": {
+   "x": 1368,
+   "y": 4188,
+   "w": 624,
+   "h": 1108,
+   "title": "Alternativa pulida · C02 · Inicio con plan y próxima clase · textos nuevos",
+   "is_interactive": true
+  },
   "antes-C03.dc.html": {
    "x": 0,
-   "y": 5916,
+   "y": 5996,
    "w": 624,
    "h": 1108,
    "title": "Antes · C03 · Reservar · textos nuevos",
    "is_interactive": true
   },
-  "despues-C03.dc.html": {
-   "x": 684,
-   "y": 5916,
-   "w": 624,
-   "h": 1108,
-   "title": "Tu diseño · C03 · Reservar · textos nuevos",
-   "is_interactive": true
-  },
   "alternativa-C03.dc.html": {
-   "x": 1368,
-   "y": 5916,
+   "x": 684,
+   "y": 5996,
    "w": 624,
    "h": 1108,
    "title": "Alternativa · C03 · Reservar · textos nuevos",
    "is_interactive": true
   },
+  "pulida-C03.dc.html": {
+   "x": 1368,
+   "y": 5996,
+   "w": 624,
+   "h": 1108,
+   "title": "Alternativa pulida · C03 · Reservar · textos nuevos",
+   "is_interactive": true
+  },
   "antes-C04.dc.html": {
    "x": 0,
-   "y": 7724,
+   "y": 7804,
    "w": 624,
    "h": 1108,
    "title": "Antes · C04 · Detalle de clase · puede reservar",
    "is_interactive": true
   },
-  "despues-C04.dc.html": {
-   "x": 684,
-   "y": 7724,
-   "w": 624,
-   "h": 1108,
-   "title": "Tu diseño · C04 · Detalle de clase · puede reservar",
-   "is_interactive": true
-  },
   "alternativa-C04.dc.html": {
-   "x": 1368,
-   "y": 7724,
+   "x": 684,
+   "y": 7804,
    "w": 624,
    "h": 1108,
    "title": "Alternativa · C04 · Detalle de clase · puede reservar",
    "is_interactive": true
   },
+  "pulida-C04.dc.html": {
+   "x": 1368,
+   "y": 7804,
+   "w": 624,
+   "h": 1108,
+   "title": "Alternativa pulida · C04 · Detalle de clase · puede reservar",
+   "is_interactive": true
+  },
   "antes-E-I01.dc.html": {
    "x": 0,
-   "y": 9532,
+   "y": 9612,
    "w": 624,
    "h": 1108,
    "title": "Antes · I01 · Mi agenda · hoy con próxima clase",
    "is_interactive": true
   },
-  "despues-E-I01.dc.html": {
-   "x": 684,
-   "y": 9532,
-   "w": 624,
-   "h": 1108,
-   "title": "Tu diseño · I01 · Mi agenda · hoy con próxima clase",
-   "is_interactive": true
-  },
   "alternativa-E-I01.dc.html": {
-   "x": 1368,
-   "y": 9532,
+   "x": 684,
+   "y": 9612,
    "w": 624,
    "h": 1108,
    "title": "Alternativa · I01 · Mi agenda · hoy con próxima clase",
+   "is_interactive": true
+  },
+  "pulida-E-I01.dc.html": {
+   "x": 1368,
+   "y": 9612,
+   "w": 624,
+   "h": 1108,
+   "title": "Alternativa pulida · I01 · Mi agenda · hoy con próxima clase",
    "is_interactive": true
   }
  },
  "order": [
   "SYS-marca.dc.html",
   "antes-C01h.dc.html",
-  "despues-C01h.dc.html",
   "alternativa-C01h.dc.html",
+  "pulida-C01h.dc.html",
   "antes-C02.dc.html",
-  "despues-C02.dc.html",
   "alternativa-C02.dc.html",
+  "pulida-C02.dc.html",
   "antes-C03.dc.html",
-  "despues-C03.dc.html",
   "alternativa-C03.dc.html",
+  "pulida-C03.dc.html",
   "antes-C04.dc.html",
-  "despues-C04.dc.html",
   "alternativa-C04.dc.html",
+  "pulida-C04.dc.html",
   "antes-E-I01.dc.html",
-  "despues-E-I01.dc.html",
-  "alternativa-E-I01.dc.html"
+  "alternativa-E-I01.dc.html",
+  "pulida-E-I01.dc.html"
  ],
  "notes": {
   "n-sys": {
    "x": 0,
    "y": 20,
-   "text": "El sistema: colores y letras del Brand Book, tinta Plomo cálido",
+   "text": "El sistema: colores y letras del Brand Book, Alternativa pulida",
    "kind": "title1",
    "maxW": 9000
   },
   "n-0": {
    "x": 0,
-   "y": 2020,
+   "y": 2100,
    "text": "Emma Pilates · Iniciar sesión",
    "kind": "title1",
    "maxW": 9000
   },
   "n-1": {
    "x": 0,
-   "y": 3828,
+   "y": 3908,
    "text": "Emma Pilates · Inicio",
    "kind": "title1",
    "maxW": 9000
   },
   "n-2": {
    "x": 0,
-   "y": 5636,
+   "y": 5716,
    "text": "Emma Pilates · Reservar",
    "kind": "title1",
    "maxW": 9000
   },
   "n-3": {
    "x": 0,
-   "y": 7444,
+   "y": 7524,
    "text": "Emma Pilates · Detalle de clase",
    "kind": "title1",
    "maxW": 9000
   },
   "n-4": {
    "x": 0,
-   "y": 9252,
+   "y": 9332,
    "text": "Emma Pilates Staff · Mi agenda",
    "kind": "title1",
    "maxW": 9000
