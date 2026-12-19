@@ -9,8 +9,11 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.join(__dirname, '..', '..', '..', '..');
-const out = process.argv[2];
-if (!out) throw new Error('usage: node marca.cjs <out dir>');
+// Phase 2 (owner, 2026-12-18): `node marca.cjs --convertir <out dir>` converts every client and staff board in design/ to 1.7.0
+// (the approved table of 344j with its 19 questions as drawn in 344k, rosa cacao of 344l–344n) into <out dir>/design/…, same names.
+const CONVERT = process.argv[2] === '--convertir';
+const out = CONVERT ? process.argv[3] : process.argv[2];
+if (!out) throw new Error('usage: node marca.cjs [--convertir] <out dir>');
 
 // --- The sample: five screens per app, every phone and tablet board each one has. -------------------------------------
 const SAMPLE = [
@@ -75,7 +78,12 @@ const BEFORE_FONTS = 'https://fonts.googleapis.com/css2?family=Lora:wght@400;500
 const DISPLAY_MIN = 30; // Lora at 30 px and up (titulo-pagina, cifra-grande, hora-grande) becomes Oranienbaum
 const SANS_WEIGHT = { 700: 600, 600: 500, 500: 500, 400: 400 };
 const retype = (style) => {
-  const decl = style.split(';');
+  let decl = style.split(';');
+  // A style that declares a font property twice uses the last one (C29: Work Sans, then Lora); keep only that one.
+  const prop = (d) => d.slice(0, d.indexOf(':')).trim();
+  if (decl.some((d, i) => d.includes(':') && /^font-/.test(prop(d)) && decl.slice(i + 1).some((e) => e.includes(':') && prop(e) === prop(d)))) {
+    decl = decl.filter((d, i) => !(d.includes(':') && /^font-/.test(prop(d)) && decl.slice(i + 1).some((e) => e.includes(':') && prop(e) === prop(d))));
+  }
   const get = (k) => { const d = decl.find((x) => x.trim().startsWith(`${k}:`)); return d ? d.slice(d.indexOf(':') + 1).trim() : null; };
   const set = (k, v) => { const i = decl.findIndex((x) => x.trim().startsWith(`${k}:`)); if (i >= 0) decl[i] = `${k}:${v}`; else decl.push(`${k}:${v}`); };
   const fam = get('font-family');
@@ -342,6 +350,25 @@ const frame = (inner, w, h, kind) => {
 };
 const SUPPORT = fs.readFileSync(path.join(root, 'design/system/support.js'));
 
+if (CONVERT) {
+  const v = VARIANTS.propuesta;
+  let n = 0;
+  for (const dir of ['client/phone', 'client/tablet', 'staff/phone', 'staff/tablet']) {
+    const from = path.join(root, 'design', dir); const to = path.join(out, 'design', dir);
+    fs.mkdirSync(to, { recursive: true });
+    for (const f of fs.readdirSync(from).filter((x) => x.endsWith('.dc.html')).sort()) {
+      const src = fs.readFileSync(path.join(from, f), 'utf8');
+      const a = src.indexOf('</helmet>') + 9; const b = src.indexOf('</x-dc>');
+      const head = src.slice(0, a).split(BEFORE_FONTS).join(FONTS).replace(/<style>([^<]*)<\/style>/, (_, css) => `<style>${recolour(css, v)}</style>`);
+      // E-D32T drew its QR thumbnail's label in white on a white card (copied from the phone's dark card); text is Plomo.
+      const screen = theme(src.slice(a, b), v).replace(/(<a style="[^"]*?color:)#FFFDFA(;[^"]*"[^>]*data-c="qr-miniatura")/g, (m, x, y) => (f.startsWith('E-D32T') ? `${x}#4A4A4A${y}` : m));
+      fs.writeFileSync(path.join(to, f), head + screen + src.slice(b));
+      n += 1;
+    }
+  }
+  console.log(`${n} boards converted`);
+  return;
+}
 const proj = path.join(out, 'project');
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(path.join(proj, 'ill'), { recursive: true });
