@@ -254,7 +254,10 @@ const proposal = (html) => subtree(html, /<div style="[^"]*"[^>]*data-c="tarjeta
   .replace(/^/, '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rama-propuesta" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.7843 0 0 0 0 0.6275 0 0 0 0 0.6157 0 0 0 1 0"/></filter></svg>');
 
 // 344k: a small outlined pill button (44 px, round) is «Botón chico con borde»: 1 px #C8A09D, whatever outline its board drew.
-const smallOutlined = (html) => html.replace(/(<a style="[^"]*min-height:44px[^"]*border-radius:999px;background:#FFFDFA;color:#4A4A4A;)border:1\.5px solid #4A4A4A;([^"]*" [^>]*data-c="boton")/g, '$1border:1px solid #C8A09D;$2');
+const smallOutlined = (html) => html
+  // Initials in a round 40 px circle are Fira SemiBold 14, the selected row's light circle included.
+  .replace(/(<span style="width:40px;height:40px;border-radius:50%;[^"]*"><span style="[^"]*?font-size:)12px/g, '$114px')
+  .replace(/(<a style="[^"]*min-height:44px[^"]*border-radius:999px;background:#FFFDFA;color:#4A4A4A;)border:1\.5px solid #4A4A4A;([^"]*" [^>]*data-c="boton")/g, '$1border:1px solid #C8A09D;$2');
 
 // 344k, owner's choice (a) for 16 and 17, still proposals: chart segments and their legend dots in three distinct colours
 // (Plomo, Rosa profundo, Rosa empolvado), and the main card's loading placeholder in #DABDB8 with #EFE1DD bars.
