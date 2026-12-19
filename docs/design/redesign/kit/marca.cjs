@@ -46,9 +46,10 @@ const VARIANTS = {
   // 344g: the competitive alternative, «Tu diseño» made flat with one accent and one-tap booking.
   alternativa: { key: 'alternativa', label: 'Alternativa', sub: 'competitiva', ink: MARCA.plomo, inkSoft: '#5E5A59', shadow: 'rgba(74,74,74,' },
   // 344h: the owner chose the alternative and discarded «Tu diseño»; «pulida» fills the main card and quick links in Rosa empolvado.
-  pulida: { key: 'pulida', label: 'Alternativa pulida', sub: 'Rosa empolvado', ink: MARCA.plomo, inkSoft: '#5E5A59', shadow: 'rgba(74,74,74,' },
+  // 344i: release 1.7.0 is visual only, so the class list keeps today's rows (no per-row «Reservar»); one-tap waits for a later release.
+  pulida: { key: 'pulida', label: 'Alternativa pulida', sub: 'versión 1.7.0', ink: MARCA.plomo, inkSoft: '#5E5A59', shadow: 'rgba(74,74,74,' },
 };
-const VKS = ['antes', 'alternativa', 'pulida'];
+const VKS = ['antes', 'pulida'];
 
 // --- Type: Lora → Oranienbaum (page titles, the big hour and figures) or Crimson Pro SemiBold; Work Sans → Fira Sans. ----
 const FONTS = 'https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600&family=Fira+Sans:wght@300;400;500;600;700&family=Oranienbaum&display=swap';
@@ -195,7 +196,7 @@ const bookable = (row) => {
     .replace(/<\/a>$/, `${BOOK}</a>`);
 };
 const FLAT = ['lista', 'datos', 'sobre-la-clase', 'tarjeta', 'plan', 'acceso'];
-const alternative = (html) => {
+const alternative = (html, book = true) => {
   const [head, nav = '', tail = ''] = html.split(/(<nav [^>]*data-c="barra-de-pestanas"[^>]*>[\s\S]*?<\/nav>)/);
   const flat = (h) => h
     .split('#B68382').join('#93615D')
@@ -208,7 +209,7 @@ const alternative = (html) => {
     .replace(/padding:10px 12px;min-height:48px/g, 'padding:12px 0;min-height:48px')
     .replace(/padding:9px 14px/g, 'padding:11px 0')
     .replace(/margin:0 1[24]px"><\/div>/g, 'margin:0"></div>')
-    .replace(/<a style="[^"]*" href="[^"]*" data-c="fila">[\s\S]*?<\/a>/g, bookable);
+    .replace(/<a style="[^"]*" href="[^"]*" data-c="fila">[\s\S]*?<\/a>/g, (row) => (book ? bookable(row) : row));
   return flat(head) + nav + flat(tail);
 };
 
@@ -222,7 +223,7 @@ const theme = (body, v) => {
   let html = body.replace(/style="([^"]*)"/g, (_, s) => `style="${retype(s)}"`);
   html = plainTabs(readable(largerHours(keepSolidRosa(paloButtons(plainLinks(heroDetails(widerGround(colourDots(html)))))))));
   html = lightHero(recolour(html, v), v);
-  if (v.key === 'pulida') return polished(alternative(release(html)));
+  if (v.key === 'pulida') return polished(alternative(release(html), false));
   return v.key === 'alternativa' ? alternative(release(html)) : release(html);
 };
 
