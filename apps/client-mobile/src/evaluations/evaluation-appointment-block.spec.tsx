@@ -76,8 +76,10 @@ describe("Evaluation appointment block", () => {
     expect(within(block).getByText("Gabriela Rojas · Centro · 45 min")).toBeOnTheScreen();
     // Round 2: no «· llega 10 min antes» on the state line.
     expect(within(block).getByText("Gratis · primera del trimestre")).toBeOnTheScreen();
-    expect(within(block).getByRole("button", { name: "Cancelar evaluación" })).toBeOnTheScreen();
-    expect(within(block).getByText("Cancelar")).toBeOnTheScreen();
+    // 344p #3: the actions sit under the rose card.
+    expect(within(block).queryByRole("button")).toBeNull();
+    expect(screen.getByRole("button", { name: "Cancelar evaluación" })).toBeOnTheScreen();
+    expect(screen.getByText("Cancelar cita")).toBeOnTheScreen();
     // An included one is cancelled, not moved: no Cambiar fecha.
     expect(screen.queryByRole("button", { name: "Cambiar fecha" })).toBeNull();
   });
@@ -132,7 +134,7 @@ describe("Evaluation appointment block", () => {
     expect(within(block).getByText("Bs 70 · Pagada")).toBeOnTheScreen();
     expect(screen.getByText("Con Gabriela · Bs 100")).toBeOnTheScreen();
 
-    await fireEvent.press(within(block).getByRole("button", { name: "Cambiar fecha" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Cambiar fecha" }));
 
     expect(await screen.findByText("Elige el nuevo horario")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Turno 09:00" })).toBeOnTheScreen();

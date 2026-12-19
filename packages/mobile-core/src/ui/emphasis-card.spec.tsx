@@ -64,19 +64,12 @@ describe("EmphasisCard", () => {
 });
 
 describe("OnEmphasisButton", () => {
-  it("is a 44 pt white pill with an ink boton label", async () => {
+  // 344p #3: a rose card's action is the app's solid primary button.
+  it("is the solid primary button", async () => {
     const screen = await render(<OnEmphasisButton label="Comprar un plan" onPress={jest.fn()} />);
 
     expect(screen.getByRole("button", { name: "Comprar un plan" })).toHaveStyle({
-      alignSelf: "flex-start",
-      backgroundColor: "#FFFDFA",
-      borderRadius: 999,
-      minHeight: 44,
-      paddingHorizontal: 20,
-    });
-    expect(screen.getByText("Comprar un plan")).toHaveStyle({
-      ...textVariants.boton,
-      color: "#4A4A4A",
+      backgroundColor: "#93615D",
     });
   });
 

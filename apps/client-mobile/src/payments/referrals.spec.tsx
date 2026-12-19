@@ -169,12 +169,13 @@ describe("Invita a una amiga (BKM-014)", () => {
     expect(screen.queryByRole("button", { name: "Compartir tu código" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Editar código" })).toBeNull();
     expect(screen.getByRole("button", { name: "Comprar un plan" })).toBeOnTheScreen();
-    // C16h: the deep-rose hero with a white «Comprar un plan», and no
-    // «Tus invitadas» while there are none.
-    expect(screen.getByTestId("referral-code-card")).toHaveStyle({ backgroundColor: "#DABDB8" });
+    // C16h: the rose card with the solid «Comprar un plan» under it (344p #3),
+    // and no «Tus invitadas» while there are none.
+    const card = screen.getByTestId("referral-code-card");
+    expect(card).toHaveStyle({ backgroundColor: "#DABDB8" });
+    expect(within(card).queryByRole("button")).toBeNull();
     expect(screen.getByRole("button", { name: "Comprar un plan" })).toHaveStyle({
-      alignSelf: "stretch",
-      backgroundColor: "#FFFDFA",
+      backgroundColor: "#93615D",
     });
     expect(screen.queryByText("Tus invitadas")).toBeNull();
   });

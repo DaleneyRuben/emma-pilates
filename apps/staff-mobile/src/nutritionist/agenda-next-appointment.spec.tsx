@@ -46,7 +46,8 @@ describe("Nutritionist agenda: next appointment", () => {
     expect(hero.getByText("Primera evaluación · 45 min")).toBeOnTheScreen();
     expect(hero.queryByText("Cancelar evaluación")).toBeNull();
 
-    await fireEvent.press(hero.getByRole("button", { name: "Escribirle por WhatsApp" }));
+    // 344p #3: the action sits under the rose card.
+    await fireEvent.press(screen.getByRole("button", { name: "Escribirle por WhatsApp" }));
     expect(Linking.openURL).toHaveBeenCalledWith("https://wa.me/59170011001");
   });
 

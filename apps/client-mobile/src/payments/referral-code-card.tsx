@@ -28,21 +28,25 @@ export function InactiveReferralCodeCard({
   onPurchase: () => void;
 }) {
   return (
-    <View style={styles.card} testID="referral-code-card">
-      <Text tone="onRose" variant="etiqueta">
-        Tu código
-      </Text>
-      <Text selectable tone="onRose" variant="cifra-grande">
-        {code}
-      </Text>
-      <Text tone="onRose" variant="cuerpo">
-        Se activa cuando compres un plan.
-      </Text>
-      <OnEmphasisButton label="Comprar un plan" onPress={onPurchase} wide />
+    <View style={styles.wrapper}>
+      <View style={styles.card} testID="referral-code-card">
+        <Text tone="onRose" variant="etiqueta">
+          Tu código
+        </Text>
+        <Text selectable tone="onRose" variant="cifra-grande">
+          {code}
+        </Text>
+        <Text tone="onRose" variant="cuerpo">
+          Se activa cuando compres un plan.
+        </Text>
+      </View>
+      {/* 344p #3: the action goes under the rose card as the solid button. */}
+      <OnEmphasisButton label="Comprar un plan" onPress={onPurchase} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: { ...surfaces.emphasis, gap: spacing.smLg, padding: spacing.xlSm },
+  wrapper: { gap: spacing.md },
 });
