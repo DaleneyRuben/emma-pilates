@@ -177,7 +177,7 @@ const plainTabs = (html) => html.replace(/<nav [^>]*data-c="barra-de-pestanas"[^
 // 344g, «Alternativa competitiva»: starts from «Tu diseño» (344f) and changes only this.
 // One accent: Rosa profundo for the button, the selection, tags, counts and links; Palo de rosa goes (button, plan ring).
 // Flat: no shadows except the tab bar; white cards become plain sections on Marfil with thin dividers; no card inside a card.
-// The main card is a flat, very soft Rosa empolvado tint (hilo); initials too; inputs are outlined in Arena cálida.
+// The main card is a flat, very soft Rosa empolvado tint (hilo); initials too; inputs are outlined in Plomo cálido, 1 px (owner, for 3:1).
 // One-tap booking in the class list: an outlined «Reservar» button on each bookable row, the places in the meta line.
 const DIV = '1px solid #EFE1DD';
 const BOOK = '<span role="button" style="display:inline-flex;align-items:center;min-height:44px;flex-shrink:0"><span style="display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 14px;box-sizing:border-box;border-radius:18px;border:1.5px solid #93615D;color:#93615D;font-family:\'Fira Sans\',sans-serif;font-size:14px;font-weight:600;line-height:1;white-space:nowrap">Reservar</span></span>';
@@ -202,7 +202,7 @@ const alternative = (html) => {
       ? `<${tag} style="${st.replace('background:#FFFDFA', 'background:transparent').replace('border-radius:20px', 'border-radius:0').replace(`border:${DIV}`, c === 'acceso' ? 'border:0' : `border:0;border-top:${DIV};border-bottom:${DIV}`).replace(/padding:10px 8px 10px|padding:10px 14px/, 'padding:12px 0')}"${rest}>` : m))
     .replace(/<div style="[^"]*" data-c="tarjeta-principal"/g, (m) => m.replace('background-color:#DABDB8', 'background-color:#EFE1DD').replace(/background-image:linear-gradient\(150deg,#DABDB8,#D8C9BB\)/, 'background-image:none'))
     .split('background:#DABDB8').join('background:#EFE1DD')
-    .replace(/border-radius:14px;background:#FFFDFA;border:1px solid #C8A09D/g, 'border-radius:14px;background:#FFFDFA;border:1px solid #D8C9BB')
+    .replace(/border-radius:14px;background:#FFFDFA;border:1px solid #C8A09D/g, 'border-radius:14px;background:#FFFDFA;border:1px solid #4A4A4A')
     .replace(/padding:10px 12px;min-height:48px/g, 'padding:12px 0;min-height:48px')
     .replace(/padding:9px 14px/g, 'padding:11px 0')
     .replace(/margin:0 1[24]px"><\/div>/g, 'margin:0"></div>')
