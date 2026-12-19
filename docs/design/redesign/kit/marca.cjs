@@ -50,8 +50,12 @@ const VARIANTS = {
   pulida: { key: 'pulida', label: 'Alternativa pulida', sub: 'versión 1.7.0', ink: MARCA.plomo, inkSoft: '#5E5A59', shadow: 'rgba(74,74,74,' },
   // 344k: the open questions of 344j drawn as proposals on real boards, not approved.
   propuesta: { key: 'propuesta', label: '1.7.0 propuesta', sub: 'sin aprobar', ink: MARCA.plomo, inkSoft: '#5E5A59', shadow: 'rgba(74,74,74,' },
+  // 344l: on every Rosa empolvado surface, text, icons and links in «rosa cacao» #6A4643 instead of Plomo. A proposal, not approved.
+  cacao: { key: 'cacao', label: 'Propuesta cacao', sub: 'sin aprobar', ink: MARCA.plomo, inkSoft: '#5E5A59', shadow: 'rgba(74,74,74,' },
 };
 const VKS = ['antes', 'pulida'];
+// 344l: the boards with a Rosa empolvado card that carries text (C05d2's loading card has none), shown with a third look.
+const CACAO = ['C02', 'C04', 'E-I01', 'C05g', 'E-D06c', 'E-D31pT2', 'E-D35T', 'E-H12c', 'E-I14c', 'E-M12'];
 // 344k: the fewest real boards that together show every open question of 344j (both apps, phone, tablet and Android tablet).
 // Each board names the open questions it visibly shows (checked by eye); each number must also match the table's signal in the board.
 const PROPUESTAS = [
@@ -270,6 +274,18 @@ const markProposals = (html) => html
   .replace(/(<div style="height:\d+px;border-radius:24px;)background:#E7CCBF(;[^"]*" data-c="cargando")/g, '$1background:var(--esqueleto-tarjeta)$2');
 const unmark = (html) => Object.entries(MARK).reduce((h, [k, c]) => h.split(k).join(c), html);
 
+// 344l, «rosa cacao»: a deeper Rosa profundo, #6A4643 (4.65:1 on #DABDB8), for every text, icon and link on a Rosa empolvado
+// surface (the main card and the quick links). White pills on the card keep their own Plomo text. The card's line illustration
+// follows in cacao too, through an SVG colour filter. Everything off those surfaces stays as it is.
+const CACAO_INK = '#6A4643';
+const cacao = (html) => subtree(html, /<[a-z]+ [^>]*style="[^"]*background(?:-color)?:#DABDB8[^"]*"[^>]*data-c="(?:tarjeta-principal|acceso)"[^>]*>/, (open, inner) => {
+  const pill = /<[a-z]+ style="[^"]*background:#FFFDFA[^"]*"[^>]*>/;
+  const kept = subtree(inner, pill, (o, i) => (/(?:^|[;"])color:/.test(o) ? o : o.replace('style="', 'style="color:#4A4A4A;')).split('#4A4A4A').join('#4A4A4B') + i.split('#4A4A4A').join('#4A4A4B'));
+  const ink = (t) => t.replace(/((?:^|[;"\s])color:)#4A4A4A/g, `$1${CACAO_INK}`).replace(/(stroke|fill)="#4A4A4A"/g, `$1="${CACAO_INK}"`);
+  return ink(open) + ink(kept).split('#4A4A4B').join('#4A4A4A')
+    .replace(/(<img src="ill\/[a-z]+\.png"[^>]*?style=")([^"]*)"/g, (_, a, st) => `${a}${st};filter:url(#ilustracion-cacao)"`);
+}).replace(/^/, '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ilustracion-cacao" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.4157 0 0 0 0 0.2745 0 0 0 0 0.2627 0 0 0 1 0"/></filter></svg>');
+
 const theme = (body, v) => {
   let html = (v.key === 'propuesta' ? markProposals(body) : body).replace(/style="([^"]*)"/g, (_, s) => `style="${retype(s)}"`);
   html = plainTabs(readable(largerHours(keepSolidRosa(paloButtons(plainLinks(heroDetails(widerGround(colourDots(html)))))))));
@@ -285,11 +301,11 @@ const SHOWN = ['C01h', 'C02', 'C03', 'C04', 'E-I01'];
 const { TABLA } = require('./tabla-1-7-0.cjs');
 const ABIERTAS = TABLA.filter((t) => t.fuente === 'abierta');
 if (ABIERTAS.some((t) => !PROPUESTAS.some((b) => b[2].includes(t.numero)))) throw new Error('an open question is on no proposal board');
-const shownIds = SAMPLE.flatMap((s) => s.boards.map(([id, file]) => ({ ...s, id, file, vks: VKS }))).filter((b) => SHOWN.includes(b.id));
+const shownIds = SAMPLE.flatMap((s) => s.boards.map(([id, file]) => ({ ...s, id, file, vks: CACAO.includes(id) ? [...VKS, 'cacao'] : VKS, base: 'pulida' }))).filter((b) => SHOWN.includes(b.id));
 const propIds = PROPUESTAS.map(([id, file, numeros]) => {
   const src = fs.readFileSync(path.join(root, 'design', file), 'utf8'); const body = src.slice(src.indexOf('</helmet>'));
   for (const n of numeros) if (!new RegExp(ABIERTAS.find((t) => t.numero === n).senal).test(body)) throw new Error(`${id} does not show open question ${n}`);
-  return { app: file.startsWith('staff/') ? 'Emma Pilates Staff' : 'Emma Pilates', screen: src.match(/<title>([^<]*)<\/title>/)[1].replace(/^[A-Z0-9-]+ (?:· )?/, ''), id, file, vks: ['antes', 'propuesta'], numeros };
+  return { app: file.startsWith('staff/') ? 'Emma Pilates Staff' : 'Emma Pilates', screen: src.match(/<title>([^<]*)<\/title>/)[1].replace(/^[A-Z0-9-]+ (?:· )?/, ''), id, file, vks: CACAO.includes(id) ? ['antes', 'propuesta', 'cacao'] : ['antes', 'propuesta'], numeros, base: 'propuesta' };
 });
 const ids = [...shownIds, ...propIds];
 const byFile = new Map(ids.map((b) => [path.basename(b.file), b]));
@@ -324,8 +340,8 @@ for (const b of ids) {
   const kind = b.file.includes('/phone/') ? 'phone' : 'tablet';
   for (const vk of b.vks) {
     const v = VARIANTS[vk];
-    const screenHtml = relink(vk === 'antes' ? body : theme(body, v), vk);
-    const css = vk === 'antes' ? style : recolour(style, v);
+    const screenHtml = relink(vk === 'antes' ? body : vk === 'cacao' ? cacao(theme(body, VARIANTS[b.base])) : theme(body, v), vk);
+    const css = vk === 'antes' ? style : recolour(style, vk === 'cacao' ? VARIANTS[b.base] : v);
     const fw = pw + (kind === 'phone' ? 24 : 40); const bw = Math.max(fw, 560) + 64; const bh = ph + (kind === 'phone' ? 24 : 40) + 176 + 64 + (b.numeros ? 36 : 0);
     const html = `<!doctype html>
 <html lang="es">
@@ -347,7 +363,7 @@ class Component extends DCLogic { renderVals() { return {}; } }
 `;
     for (const m of screenHtml.matchAll(/src="(ill\/[A-Za-z0-9_-]+\.png)"/g)) assets.add(`${path.dirname(b.file)}/${m[1]}`);
     fs.writeFileSync(path.join(proj, name(vk, b.id)), html);
-    boards.push({ file: name(vk, b.id), title: `${v.label} · ${title}`, w: bw, h: bh, section: b.numeros ? `344k · propuesta sin aprobar · preguntas ${b.numeros.join(', ')} · ${b.app} · ${b.screen}` : `${b.app} · ${b.screen}`, vk, kind, screen: { w: pw, h: ph }, vks: b.vks });
+    boards.push({ file: name(vk, b.id), title: `${v.label} · ${title}`, w: bw, h: bh, section: (b.numeros ? `344k · propuesta sin aprobar · preguntas ${b.numeros.join(', ')} · ${b.app} · ${b.screen}` : `${b.app} · ${b.screen}`) + (b.vks.includes('cacao') ? ' · con 344l, propuesta cacao' : ''), vk, kind, screen: { w: pw, h: ph }, vks: b.vks });
   }
 }
 for (const a of assets) { const base = a.replace(/^.*?\/(?:phone|tablet)\//, ''); const to = base.startsWith('ill/') ? base : base.replace('.png', `-${path.dirname(a).replace('/', '-')}.png`); fs.copyFileSync(path.join(root, 'design', a), path.join(proj, to)); }
@@ -436,7 +452,7 @@ let y = 300 + Math.max(sysH, tabH) + 700;
 [...new Set(boards.map((b) => b.section))].forEach((s, i) => {
   index.notes[`n-${i}`] = { x: 0, y: y - 280, text: s, kind: 'title1', maxW: 9000 };
   let x = 0; let rowH = 0;
-  for (const id of [...new Set(boards.filter((b) => b.section === s).map((b) => b.file.replace(/^(antes|despues|alternativa|pulida|propuesta)-/, '')))]) {
+  for (const id of [...new Set(boards.filter((b) => b.section === s).map((b) => b.file.replace(/^(antes|despues|alternativa|pulida|propuesta|cacao)-/, '')))]) {
     for (const vk of boards.find((q) => q.file.endsWith(`-${id}`) && q.section === s).vks) {
       const b = boards.find((q) => q.file === `${vk}-${id}`);
       index.boards[b.file] = { x, y, w: b.w, h: b.h, title: b.title, is_interactive: true }; index.order.push(b.file);
